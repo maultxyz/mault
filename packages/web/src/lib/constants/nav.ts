@@ -2,8 +2,6 @@ import { AUTH_PROVIDER } from "@/lib/constants/auth";
 import { DOWNLOAD_PATH } from "@/lib/constants/download";
 import { SELF_HOST_PATH } from "@/lib/constants/self-host";
 import { SETTINGS_PATHS } from "@/lib/constants/settings";
-import { STATS_PATH } from "@/lib/constants/stats";
-import { WHATS_NEW_PATH } from "@/lib/constants/feature-highlights";
 import { ORDERS_PATH } from "@/lib/constants/business";
 import { PRINT_FILES_URL, SHOP_URL } from "@/lib/constants/links";
 import { STORAGE_PATH } from "@/lib/constants/storage";
@@ -86,16 +84,6 @@ export const MOBILE_SORTER_PATH = "/app/sorter";
 export const MOBILE_ACCOUNT_PATH = "/app/me";
 export const ACCOUNT_PATH = "/app/account";
 export const ACCOUNT_SETTINGS_PATH = `${ACCOUNT_PATH}/settings`;
-export const MOBILE_ACCOUNT_TAB_PATHS = [
-  MOBILE_ACCOUNT_PATH,
-  "/app/admin",
-  ACCOUNT_PATH,
-  "/app/health",
-  SETTINGS_PATHS.root,
-  STATS_PATH,
-  ORDERS_PATH,
-  WHATS_NEW_PATH,
-];
 export const MOBILE_NAV_HIDDEN_PATTERN = /^\/app\/collections\/[^/]+\/camera\/?$/;
 export const MOBILE_IMMERSIVE_PATTERN = /^\/app\/scan\/?$/;
 export const MOBILE_IMMERSIVE_PANEL_CLASS = "bg-black dark:bg-black";

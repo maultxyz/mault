@@ -418,9 +418,7 @@ export default function CardDetailScreen() {
   const goToNextInReview = async (leavingCard: "accepted" | "skipped" = "accepted") => {
     const finishReview = () => {
       router.back();
-      if (leavingCard === "accepted") {
-        Alert.alert(t("cardDetail.reviewCompleteTitle"), t("cardDetail.reviewCompleteDescription"));
-      }
+      if (leavingCard === "accepted") showToast({ message: t("cardDetail.reviewCompleteTitle"), tone: "success" });
     };
     if (storageReview && storageGuid) {
       const context = await queryClient

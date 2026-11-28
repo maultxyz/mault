@@ -689,6 +689,7 @@
       "finish": "Einrichtung abschließen"
     },
     "runSelfTest": "Selbsttest ausführen",
+    "startScanning": "Scannen starten",
     "resetEmergencyStop": "Sortierer zurücksetzen",
     "neutral": "Zurück in Neutralstellung",
     "dropCard": "Gehaltene Karte fallen lassen",
@@ -979,7 +980,9 @@
       "title": "Diese Sitzung",
       "empty": "In dieser Sitzung wurden noch keine Karten gescannt.",
       "noMatch": "Kein Treffer",
-      "bin": "Fach {{number}}"
+      "bin": "Fach {{number}}",
+      "openCollection": "Sammlung öffnen",
+      "identify": "Zum Bestimmen tippen"
     },
     "controls": {
       "open": "Scanner-Steuerung",
@@ -1086,7 +1089,6 @@
     },
     "tips": {
       "title": "Tipps zum Scannen",
-      "open": "Tipps zum Scannen",
       "done": "Verstanden",
       "holdCard": {
         "title": "Karte in den Rahmen halten",
@@ -1192,7 +1194,8 @@
       "title": "Starte deine Sammlung",
       "description": "Lege eine Sammlung an und scanne dann deine ersten Karten, um zu sehen, was sie wert sind.",
       "createCollection": "Neue Sammlung",
-      "startScanning": "Scannen starten"
+      "startScanning": "Scannen starten",
+      "scanDescription": "Scanne deine ersten Karten, um zu sehen, was sie wert sind."
     },
     "hero": {
       "value": "Sammlungswert",
@@ -1244,6 +1247,7 @@
     "unique": "{{count}} verschiedene",
     "searchPlaceholder": "Karten suchen",
     "noCardsYet": "Noch keine Karten gescannt",
+    "noCardsYetDescription": "Scanne Karten, füge eine per Name hinzu oder importiere eine Liste.",
     "noMatches": "Keine Karten passen zu deiner Suche",
     "noFilterMatches": "Keine Karten passen zu deinen Filtern",
     "noFilterMatchesDescription": "Setze die Filter zurück, um alle Karten dieser Sammlung zu sehen.",
@@ -1391,7 +1395,6 @@
     "saveFailed": "Diese Karte konnte nicht gespeichert werden",
     "discardDescription": "Deine Änderungen an dieser Karte wurden nicht gespeichert.",
     "reviewCompleteTitle": "Überprüfung abgeschlossen",
-    "reviewCompleteDescription": "Jede Karte, die einen Blick brauchte, wurde geprüft.",
     "prices": "Preise",
     "binLocation": "Fachposition",
     "scanOrigin": {
@@ -4724,10 +4727,8 @@
     "noCollection": "Erstelle eine {{game}}-Sammlung, um diese Karte hinzuzufügen."
   },
   "library": {
-    "valueModes": {
-      "value": "Wert",
-      "change": "Änderung"
-    },
+    "showChange": "Wertänderung anzeigen",
+    "showValue": "Sammlungswert anzeigen",
     "noChange": "Noch kein Verlauf",
     "changeLoadFailed": "Wertänderungen konnten nicht geladen werden"
   },

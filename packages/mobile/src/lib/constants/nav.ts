@@ -5,7 +5,6 @@ export const TAB_ICONS: Record<string, IconName> = {
   scan: "scan",
   collections: "collections",
   "buy-and-sell": "store",
-  account: "menu",
 };
 
 export const SCAN_TAB_PATHNAME = "/scan";
@@ -55,5 +54,4 @@ export const ANDROID_TAB_SYMBOLS = {
   scan: "document_scanner",
   collections: "collections_bookmark",
   "buy-and-sell": "storefront",
-  account: "menu",
 } as const;

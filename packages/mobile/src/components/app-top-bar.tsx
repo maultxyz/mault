@@ -31,7 +31,7 @@ import {
 import { OPEN_NOTIFICATIONS_LINK_PARAM } from "@/lib/constants/widgets";
 import type { AppTopBarProps, AppTopBarSheet } from "@/lib/interfaces/ui";
 
-export function AppTopBar({ opensNotificationsFromWidgetLink = false }: AppTopBarProps) {
+export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMoreButton = false }: AppTopBarProps) {
   const { t } = useTranslation();
   const colors = useTheme();
   const org = useActiveOrg();
@@ -116,6 +116,24 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false }: AppTopBa
           </View>
         ) : null}
       </Pressable>
+      {showsMoreButton ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("tabs.more")}
+          hitSlop={(MIN_TOUCH_TARGET - TOP_BAR_SWITCHER_HEIGHT) / 2}
+          onPress={() => router.push("/more")}
+          style={({ pressed }) => ({
+            width: TOP_BAR_SWITCHER_HEIGHT,
+            height: TOP_BAR_SWITCHER_HEIGHT,
+            borderRadius: CONTROL_RADIUS,
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: pressed ? colors.shellAccent : "transparent",
+          })}
+        >
+          <Icon name="menu" size={20} color={colors.foreground} />
+        </Pressable>
+      ) : null}
       <AlertsSheet
         visible={openSheet === "alerts"}
         alerts={alerts}

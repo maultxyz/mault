@@ -689,6 +689,7 @@
       "finish": "Finish setup"
     },
     "runSelfTest": "Run self-test",
+    "startScanning": "Start scanning",
     "resetEmergencyStop": "Reset sorter",
     "neutral": "Return to neutral",
     "dropCard": "Drop held card",
@@ -979,7 +980,9 @@
       "title": "This session",
       "empty": "No cards scanned yet this session.",
       "noMatch": "No match",
-      "bin": "Bin {{number}}"
+      "bin": "Bin {{number}}",
+      "openCollection": "Open collection",
+      "identify": "Tap to identify"
     },
     "controls": {
       "open": "Scanner controls",
@@ -1086,7 +1089,6 @@
     },
     "tips": {
       "title": "Scanning tips",
-      "open": "Scanning tips",
       "done": "Got it",
       "holdCard": {
         "title": "Hold a card in the frame",
@@ -1192,7 +1194,8 @@
       "title": "Start your collection",
       "description": "Create a collection, then scan your first cards to see what they're worth.",
       "createCollection": "New collection",
-      "startScanning": "Start scanning"
+      "startScanning": "Start scanning",
+      "scanDescription": "Scan your first cards to see what they're worth."
     },
     "hero": {
       "value": "Collection value",
@@ -1244,6 +1247,7 @@
     "unique": "{{count}} unique",
     "searchPlaceholder": "Search cards",
     "noCardsYet": "No cards scanned yet",
+    "noCardsYetDescription": "Scan cards, add one by name or import a list.",
     "noMatches": "No cards match your search",
     "noFilterMatches": "No cards match your filters",
     "noFilterMatchesDescription": "Clear the filters to see every card in this collection.",
@@ -1391,7 +1395,6 @@
     "saveFailed": "Couldn't save this card",
     "discardDescription": "Your changes to this card haven't been saved.",
     "reviewCompleteTitle": "Review complete",
-    "reviewCompleteDescription": "Every card that needed a look has been checked.",
     "prices": "Prices",
     "binLocation": "Bin location",
     "scanOrigin": {
@@ -4724,10 +4727,8 @@
     "noCollection": "Create a {{game}} collection to add this card."
   },
   "library": {
-    "valueModes": {
-      "value": "Value",
-      "change": "Change"
-    },
+    "showChange": "Show value change",
+    "showValue": "Show collection value",
     "noChange": "No history yet",
     "changeLoadFailed": "Couldn't load value changes"
   },

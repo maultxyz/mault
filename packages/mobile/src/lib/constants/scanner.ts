@@ -58,7 +58,6 @@ export const LIVE_OUTLINE_DEADBAND_RATIO = 0.012;
 export const LIVE_OUTLINE_MISSES_BEFORE_HIDE = 2;
 export const LIVE_DETECTION_PAUSED_PHASES: ScannerPhase[] = ["loading-models", "capturing", "identifying", "error"];
 
-export const NOT_FOIL_OPTION = "none";
 export const ANY_SET_OPTION = "any";
 export const CARD_SET_PICKER_LIMIT = 100;
 

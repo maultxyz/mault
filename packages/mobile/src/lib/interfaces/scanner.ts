@@ -385,15 +385,16 @@ export interface ScanOptionsSheetProps {
   showPreset: boolean;
   cameraName: string | null;
   showCamera: boolean;
-  foilTypeName: string;
-  showFoilType: boolean;
+  foilTypes: string[];
+  forcedFoilType: string | null;
+  onForcedFoilTypeChange: (foilType: string | null) => void;
   setName: string;
-  conditionName: string;
+  scanCondition: CardCondition;
+  onScanConditionChange: (condition: CardCondition) => void;
   onChoosePreset: () => void;
   onChooseCamera: () => void;
-  onChooseFoilType: () => void;
   onChooseSet: () => void;
-  onChooseCondition: () => void;
+  onShowTips: () => void;
   onClose: () => void;
 }
 

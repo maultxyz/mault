@@ -996,7 +996,8 @@
       "title": "This session",
       "count_one": "{{count}} card this session",
       "count_other": "{{count}} cards this session",
-      "empty": "No cards scanned yet this session."
+      "empty": "No cards scanned yet this session.",
+      "openCollection": "Open collection"
     },
     "controls": {
       "open": "Scanner controls",
@@ -1035,6 +1036,7 @@
     "connectPi": "Connect the sorter on this Pi",
     "unsupported": "This browser can't connect to a sorter directly. Connect to one over Wi-Fi below, or use Chrome on Android.",
     "actions": "Actions",
+    "startScanning": "Start scanning",
     "selfTest": "Run self-test",
     "selfTestDescription": "Checks the sensors and moves every servo",
     "disconnect": "Disconnect",

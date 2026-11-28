@@ -1,17 +1,19 @@
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { CardImage } from "@/components/card-image";
 import { EmptyState } from "@/components/empty-state";
+import { Button } from "@/components/ui/button";
 import { MobileListSkeleton } from "@/components/mobile-list-skeleton";
 import { collectionCardsPageQueryOptions } from "@/features/collections/api/collection-cards";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { ALL_CARDS_QUERY } from "@/lib/constants/card-filters";
+import { monitorCollectionPath } from "@/lib/constants/collections";
 import {
   MOBILE_LIST_CLASS,
   MOBILE_LIST_ROW_CLASS,
 } from "@/lib/constants/nav";
 import { collectionCardPath } from "@/lib/constants/scanner";
 import type { MobileSessionScansSheetProps } from "@/lib/interfaces/scanner";
-import { IconScan } from "@tabler/icons-react";
+import { IconAlbum, IconScan } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -103,6 +105,17 @@ export function MobileSessionScansSheet({
                 );
               })}
             </div>
+          )}
+          {collectionGuid && (
+            <Button
+              variant="outline"
+              className="shrink-0"
+              nativeButton={false}
+              render={<Link to={monitorCollectionPath(collectionGuid)} />}
+            >
+              <IconAlbum />
+              {t("mobileScan.session.openCollection")}
+            </Button>
           )}
         </div>
       </DrawerContent>

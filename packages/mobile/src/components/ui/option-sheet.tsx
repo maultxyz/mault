@@ -20,6 +20,7 @@ export function OptionSheet({
   maxVisibleOptions,
   emptyMessage,
   description,
+  footer,
 }: OptionSheetProps) {
   const [query, setQuery] = useState("");
   const visibleOptions = useMemo(() => {
@@ -40,7 +41,7 @@ export function OptionSheet({
     onSelect(value);
   };
   return (
-    <Sheet visible={visible} onClose={close} title={title} scrollable={false}>
+    <Sheet visible={visible} onClose={close} title={title} scrollable={false} footer={footer}>
       {searchPlaceholder && options.length > 0 ? (
         <View style={{ paddingHorizontal: SCREEN_GUTTER, paddingBottom: SPACING.sm }}>
           <SearchInput

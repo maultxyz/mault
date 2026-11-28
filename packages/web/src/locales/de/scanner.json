@@ -996,7 +996,8 @@
       "title": "Diese Sitzung",
       "count_one": "{{count}} Karte in dieser Sitzung",
       "count_other": "{{count}} Karten in dieser Sitzung",
-      "empty": "In dieser Sitzung wurden noch keine Karten gescannt."
+      "empty": "In dieser Sitzung wurden noch keine Karten gescannt.",
+      "openCollection": "Sammlung öffnen"
     },
     "controls": {
       "open": "Scanner-Steuerung",
@@ -1035,6 +1036,7 @@
     "connectPi": "Sortierer an diesem Pi verbinden",
     "unsupported": "Dieser Browser kann sich nicht direkt mit einem Sortierer verbinden. Verbinde dich unten über WLAN oder nutze Chrome auf Android.",
     "actions": "Aktionen",
+    "startScanning": "Scannen starten",
     "selfTest": "Selbsttest ausführen",
     "selfTestDescription": "Prüft die Sensoren und bewegt alle Servos",
     "disconnect": "Trennen",

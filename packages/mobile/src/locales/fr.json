@@ -689,6 +689,7 @@
       "finish": "Terminer la configuration"
     },
     "runSelfTest": "Lancer l'autotest",
+    "startScanning": "Commencer à scanner",
     "resetEmergencyStop": "Réinitialiser la trieuse",
     "neutral": "Retour en position neutre",
     "dropCard": "Lâcher la carte retenue",
@@ -979,7 +980,9 @@
       "title": "Cette session",
       "empty": "Aucune carte scannée dans cette session pour l'instant.",
       "noMatch": "Aucune correspondance",
-      "bin": "Bac {{number}}"
+      "bin": "Bac {{number}}",
+      "openCollection": "Ouvrir la collection",
+      "identify": "Touchez pour identifier"
     },
     "controls": {
       "open": "Commandes du scanner",
@@ -1086,7 +1089,6 @@
     },
     "tips": {
       "title": "Conseils de scan",
-      "open": "Conseils de scan",
       "done": "Compris",
       "holdCard": {
         "title": "Tenez une carte dans le cadre",
@@ -1192,7 +1194,8 @@
       "title": "Commencez votre collection",
       "description": "Créez une collection, puis scannez vos premières cartes pour voir ce qu'elles valent.",
       "createCollection": "Nouvelle collection",
-      "startScanning": "Commencer à scanner"
+      "startScanning": "Commencer à scanner",
+      "scanDescription": "Scannez vos premières cartes pour voir ce qu'elles valent."
     },
     "hero": {
       "value": "Valeur de la collection",
@@ -1244,6 +1247,7 @@
     "unique": "{{count}} différentes",
     "searchPlaceholder": "Rechercher des cartes",
     "noCardsYet": "Aucune carte scannée pour le moment",
+    "noCardsYetDescription": "Scannez des cartes, ajoutez-en une par nom ou importez une liste.",
     "noMatches": "Aucune carte ne correspond à ta recherche",
     "noFilterMatches": "Aucune carte ne correspond à tes filtres",
     "noFilterMatchesDescription": "Efface les filtres pour voir toutes les cartes de cette collection.",
@@ -1391,7 +1395,6 @@
     "saveFailed": "Impossible d'enregistrer cette carte",
     "discardDescription": "Tes modifications de cette carte n'ont pas été enregistrées.",
     "reviewCompleteTitle": "Vérification terminée",
-    "reviewCompleteDescription": "Chaque carte qui devait être vérifiée l'a été.",
     "prices": "Prix",
     "binLocation": "Emplacement du bac",
     "scanOrigin": {
@@ -4724,10 +4727,8 @@
     "noCollection": "Créez une collection {{game}} pour ajouter cette carte."
   },
   "library": {
-    "valueModes": {
-      "value": "Valeur",
-      "change": "Variation"
-    },
+    "showChange": "Afficher la variation de valeur",
+    "showValue": "Afficher la valeur de la collection",
     "noChange": "Pas encore d'historique",
     "changeLoadFailed": "Impossible de charger les variations de valeur"
   },

@@ -35,6 +35,7 @@ import { usePricing } from "@/hooks/use-pricing";
 import { HOME_CARD_OF_THE_DAY_TILE_WIDTH, HOME_SKELETON_HEIGHTS, HOME_TOP_CARDS_LIST_COUNT } from "@/lib/constants/home";
 import { SPACING, SURFACE_RADIUS } from "@/lib/constants/theme";
 import { WIDGET_ONE_DAY_MS } from "@/lib/constants/widgets";
+import { readReviewLayout } from "@/lib/review-layout";
 
 export default function HomeScreen() {
   const { t, i18n } = useTranslation();
@@ -76,6 +77,15 @@ export default function HomeScreen() {
   const firstReviewCard = summaryData?.review.cards[0];
   const scanActivityByCollection = new Map((summaryData?.scanActivity ?? []).map((activity) => [activity.collectionGuid, activity]));
   const liveScanners = Object.entries(locks);
+  const openReview = () => {
+    if (!firstReviewCard) {
+      router.navigate("/collections");
+      return;
+    }
+    const { scanId, collectionGuid } = firstReviewCard;
+    if (readReviewLayout() === "grid") router.push({ pathname: "/review-grid", params: { guid: collectionGuid } });
+    else router.push({ pathname: "/card/[scanId]", params: { scanId, guid: collectionGuid, review: "1" } });
+  };
   const pendingTradeOfferList = pendingTradeOffers.data ?? [];
 
   const cardOfTheDayPriceChange = (card: OrgOverviewCard) => cardPriceChangeInLatestUpdateOf(card, pricing.format, locale);
@@ -145,6 +155,15 @@ export default function HomeScreen() {
             ]}
           />
 
+          {overviewData.cardCount === 0 && collections.data && collections.data.length > 0 ? (
+            <EmptyState
+              icon="scan"
+              title={t("home.firstRun.title")}
+              description={t("home.firstRun.scanDescription")}
+              action={<Button icon="scan" label={t("home.firstRun.startScanning")} onPress={() => router.navigate("/scan")} />}
+            />
+          ) : null}
+
           {overviewData.collectionCount === 0 && collections.data?.length === 0 ? (
             <EmptyState
               icon="collections"
@@ -196,11 +215,7 @@ export default function HomeScreen() {
                   title={t("home.review.title", { count: reviewCount })}
                   description={t("home.review.description")}
                   actionLabel={t("home.review.open")}
-                  onPress={() =>
-                    firstReviewCard
-                      ? router.push({ pathname: "/review-grid", params: { guid: firstReviewCard.collectionGuid } })
-                      : router.navigate("/collections")
-                  }
+                  onPress={openReview}
                 />
               ) : null}
               {pendingTradeOfferList.length > 0 ? (

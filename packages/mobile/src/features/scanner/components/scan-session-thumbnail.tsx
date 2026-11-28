@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { Pressable, View } from "react-native";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 import { CardArt } from "@/components/cards/card-art";
 import { AppText } from "@/components/ui/app-text";
 import { ScanGiftWrap } from "@/features/scanner/components/scan-gift-wrap";
@@ -6,7 +8,11 @@ import { useCompactCount } from "@/hooks/use-compact-count";
 import { useTheme } from "@/hooks/use-theme";
 import { CARD_ASPECT_RATIO } from "@/lib/constants/collections";
 import { CARD_THUMBNAIL_RADIUS } from "@/lib/constants/theme";
-import { SCAN_SESSION_THUMBNAIL_WIDTH } from "@/lib/constants/ui";
+import {
+  SCAN_SESSION_THUMBNAIL_POP_MS,
+  SCAN_SESSION_THUMBNAIL_POP_SCALE,
+  SCAN_SESSION_THUMBNAIL_WIDTH,
+} from "@/lib/constants/ui";
 import type { ScanSessionThumbnailProps } from "@/lib/interfaces/ui";
 
 export function ScanSessionThumbnail({
@@ -20,8 +26,19 @@ export function ScanSessionThumbnail({
 }: ScanSessionThumbnailProps) {
   const colors = useTheme();
   const compactCount = useCompactCount()(count);
+  const reduceMotion = useReducedMotion();
+  const popScale = useSharedValue(1);
+  useEffect(() => {
+    if (reduceMotion || count === 0) return;
+    popScale.value = withSequence(
+      withTiming(SCAN_SESSION_THUMBNAIL_POP_SCALE, { duration: SCAN_SESSION_THUMBNAIL_POP_MS }),
+      withTiming(1, { duration: SCAN_SESSION_THUMBNAIL_POP_MS }),
+    );
+  }, [count, reduceMotion, popScale]);
+  const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: popScale.value }] }));
   return (
     <ScanGiftWrap scanId={scanId} isVisible={isVisible}>
+      <Animated.View style={popStyle}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
@@ -61,6 +78,7 @@ export function ScanSessionThumbnail({
           </AppText>
         </View>
       </Pressable>
+      </Animated.View>
     </ScanGiftWrap>
   );
 }

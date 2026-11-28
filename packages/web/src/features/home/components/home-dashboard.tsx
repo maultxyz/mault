@@ -56,6 +56,7 @@ export function HomeDashboard() {
   const summaryData = summary.data;
   const collectionPath = collectionViewPath;
   const isFirstRun = !overview.isError && overviewData?.collectionCount === 0 && collections.length === 0;
+  const isAwaitingFirstScan = !overview.isError && overviewData?.cardCount === 0 && collections.length > 0;
 
   const change = summaryData ? valueChangeOf(summaryData.all, format, locale) : null;
   const previousDay = summaryData?.all.previousDay;
@@ -168,6 +169,23 @@ export function HomeDashboard() {
                   to={pendingTradeOffers.length === 1 ? tradeOfferPath(pendingTradeOffers[0].guid) : TRADES_PATH}
                 />
               )}
+            </div>
+          )}
+
+          {isAwaitingFirstScan && (
+            <div className="rounded-card bg-card px-4">
+              <EmptyState
+                icon={IconScan}
+                title={t("firstRun.title")}
+                titleAs="h2"
+                description={t("firstRun.scanDescription")}
+                action={
+                  <Button nativeButton={false} render={<Link to={isMobile ? MOBILE_SCAN_PATH : SCANNER_PATH} />}>
+                    <IconScan />
+                    {t("firstRun.startScanning")}
+                  </Button>
+                }
+              />
             </div>
           )}
 

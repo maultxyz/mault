@@ -28,6 +28,7 @@ import {
   IconCpu,
   IconLoader2,
   IconPlugConnectedX,
+  IconScan,
   IconStethoscope,
 } from "@tabler/icons-react";
 import { useState } from "react";
@@ -235,6 +236,13 @@ export default function SorterPage() {
           ) : (
             <MobileSection title={t("mobileSorter.actions")}>
               <div className={MOBILE_LIST_CLASS}>
+                {serial.isReady && (
+                  <MobileListRow
+                    icon={<IconScan />}
+                    label={t("mobileSorter.startScanning")}
+                    to={MOBILE_SCAN_PATH}
+                  />
+                )}
                 <MobileListRow
                   icon={
                     busy === "test" ? (
