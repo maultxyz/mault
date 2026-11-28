@@ -3,6 +3,7 @@ import { csvAdapter } from "./csv";
 import { manaboxAdapter } from "./manabox";
 import { moxfieldAdapter } from "./moxfield";
 import { powertoolsAdapter } from "./powertools";
+import { powertoolsCardmarketAdapter } from "./powertools-cardmarket";
 import { sortswiftAdapter } from "./sortswift";
 import { tcgQuickShipAdapter } from "./tcg-quick-ship";
 import { tcgplayerAdapter } from "./tcgplayer";
@@ -14,6 +15,7 @@ export {
   manaboxAdapter,
   moxfieldAdapter,
   powertoolsAdapter,
+  powertoolsCardmarketAdapter,
   sortswiftAdapter,
   tcgQuickShipAdapter,
   tcgplayerAdapter,
@@ -27,5 +29,6 @@ export const allExportAdapters = [
   tcgQuickShipAdapter,
   cardKingdomAdapter,
   powertoolsAdapter,
+  powertoolsCardmarketAdapter,
   csvAdapter,
 ];
