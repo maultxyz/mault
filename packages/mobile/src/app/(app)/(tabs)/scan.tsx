@@ -7,11 +7,9 @@ import { AccessibilityInfo, Alert, StyleSheet, View } from "react-native";
 import { TabBottomSafeAreaView } from "@/components/ui/tab-bottom-safe-area-view";
 import {
   binSetMode,
-  CARD_CONDITIONS,
   collectionGameLabel,
   DEFAULT_CARD_CONDITION,
   type IntakeLot,
-  isCardCondition,
   listScannerControlActions,
 } from "@magic-vault/shared";
 import {
@@ -76,7 +74,6 @@ import {
   CAPTURE_TARGET_RESOLUTION,
   CARD_SET_PICKER_LIMIT,
   LIVE_DETECTION_PAUSED_PHASES,
-  NOT_FOIL_OPTION,
   PAUSE_TONES,
   RUNNING_PHASES,
   SCAN_REMOVAL_NOTICE_TONES,
@@ -141,9 +138,7 @@ export default function ScanScreen() {
     : null;
   const [presetPickerOpen, setPresetPickerOpen] = useState(false);
   const [cameraPickerOpen, setCameraPickerOpen] = useState(false);
-  const [foilTypePickerOpen, setFoilTypePickerOpen] = useState(false);
   const [setPickerOpen, setSetPickerOpen] = useState(false);
-  const [conditionPickerOpen, setConditionPickerOpen] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const closePickerAndReturnToOptions = (setIsPickerOpen: (isOpen: boolean) => void) => {
     setIsPickerOpen(false);
@@ -361,9 +356,7 @@ export default function ScanScreen() {
     destinationPickerOpen ||
     presetPickerOpen ||
     cameraPickerOpen ||
-    foilTypePickerOpen ||
     setPickerOpen ||
-    conditionPickerOpen ||
     optionsOpen ||
     buySheetOpen ||
     sessionOpen ||
@@ -653,13 +646,6 @@ export default function ScanScreen() {
           </View>
           <TorchToggle torch={torch} />
           <IconButton
-            icon="help"
-            variant="camera"
-            size={MIN_TOUCH_TARGET}
-            accessibilityLabel={t("scan.tips.open")}
-            onPress={() => setTipsOpen(true)}
-          />
-          <IconButton
             icon="more"
             variant="camera"
             size={MIN_TOUCH_TARGET}
@@ -797,17 +783,15 @@ export default function ScanScreen() {
         showPreset={!!collection?.game && presets.length > 0}
         cameraName={selectedCameraIndex >= 0 ? cameraLabel(selectedCameraIndex) : null}
         showCamera={camera.devices.length > 1}
-        foilTypeName={session.forcedFoilType ?? t("scan.options.notFoil")}
-        showFoilType={foilTypes.length > 0}
+        foilTypes={foilTypes}
+        forcedFoilType={session.forcedFoilType}
+        onForcedFoilTypeChange={session.setForcedFoilType}
         setName={forcedSetName}
-        conditionName={t(`cardDetail.conditions.${session.scanCondition}`)}
-        onChooseCondition={() => {
+        scanCondition={session.scanCondition}
+        onScanConditionChange={session.setScanCondition}
+        onShowTips={() => {
           setOptionsOpen(false);
-          setConditionPickerOpen(true);
-        }}
-        onChooseFoilType={() => {
-          setOptionsOpen(false);
-          setFoilTypePickerOpen(true);
+          setTipsOpen(true);
         }}
         onChooseSet={() => {
           setOptionsOpen(false);
@@ -853,6 +837,17 @@ export default function ScanScreen() {
           setScanTargetGuid(guid);
         }}
         onClose={() => setCollectionPickerOpen(false)}
+        footer={
+          <Button
+            variant="secondary"
+            icon="plus"
+            label={t("collections.new")}
+            onPress={() => {
+              setCollectionPickerOpen(false);
+              router.push("/collection-new");
+            }}
+          />
+        }
       />
       <ScanDestinationSheet
         visible={destinationPickerOpen}
@@ -883,20 +878,6 @@ export default function ScanScreen() {
         onClose={() => closePickerAndReturnToOptions(setCameraPickerOpen)}
       />
       <OptionSheet
-        visible={foilTypePickerOpen}
-        title={t("scan.options.foilType")}
-        options={[
-          { value: NOT_FOIL_OPTION, label: t("scan.options.notFoil") },
-          ...foilTypes.map((foilType) => ({ value: foilType, label: foilType })),
-        ]}
-        selected={[session.forcedFoilType ?? NOT_FOIL_OPTION]}
-        onSelect={(value) => {
-          closePickerAndReturnToOptions(setFoilTypePickerOpen);
-          session.setForcedFoilType(value === NOT_FOIL_OPTION ? null : value);
-        }}
-        onClose={() => closePickerAndReturnToOptions(setFoilTypePickerOpen)}
-      />
-      <OptionSheet
         visible={setPickerOpen}
         title={t("scan.options.set")}
         searchPlaceholder={t("scan.options.searchSets")}
@@ -919,20 +900,6 @@ export default function ScanScreen() {
           );
         }}
         onClose={() => closePickerAndReturnToOptions(setSetPickerOpen)}
-      />
-      <OptionSheet
-        visible={conditionPickerOpen}
-        title={t("scan.options.condition")}
-        options={CARD_CONDITIONS.map((condition) => ({
-          value: condition,
-          label: t(`cardDetail.conditions.${condition}`),
-        }))}
-        selected={[session.scanCondition]}
-        onSelect={(value) => {
-          closePickerAndReturnToOptions(setConditionPickerOpen);
-          if (isCardCondition(value)) session.setScanCondition(value);
-        }}
-        onClose={() => closePickerAndReturnToOptions(setConditionPickerOpen)}
       />
       <ScanRemovalQueueSheet
         visible={removalQueueOpen}

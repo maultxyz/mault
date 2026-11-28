@@ -100,6 +100,7 @@ export interface MoveCardsToCollectionVariables {
 
 export interface FilterChipProps {
   label: string;
+  accessibilityLabel?: string;
   selected: boolean;
   selectionRole?: "checkbox" | "radio";
   swatch?: string;

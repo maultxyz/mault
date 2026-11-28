@@ -55,6 +55,27 @@ export const POWERTOOLS_FINISH_PATTERN_TOKENS: Record<string, string> = {
   "Professor Program Stamp": "ProfessorProgram",
 };
 
+export const POWERTOOLS_CONDITION_CODES: Record<CardCondition, string> = {
+  NM: "NM",
+  LP: "EX",
+  MP: "GD",
+  HP: "PL",
+  DMG: "PO",
+};
+
+export const POWERTOOLS_CARDMARKET_GAME_KEYS = [
+  "mtg",
+  "yugioh",
+  "onepiece",
+  "lorcana",
+  "fab",
+  "swu",
+  "digimon",
+  "gundam",
+  "riftbound",
+  "pokemonjp",
+];
+
 export const NONFOIL_FINISH_LABEL = "Normal";
 
 export const FOIL_FINISH_LABEL = "Foil";

@@ -375,6 +375,7 @@ export interface OptionSheetProps {
   maxVisibleOptions?: number;
   emptyMessage?: string;
   description?: string;
+  footer?: ReactNode;
 }
 
 export interface SelectFieldProps {
@@ -500,6 +501,7 @@ export type AppTopBarSheet = "alerts";
 
 export interface AppTopBarProps {
   opensNotificationsFromWidgetLink?: boolean;
+  showsMoreButton?: boolean;
 }
 
 export interface PickerCardProps {

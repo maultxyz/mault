@@ -17,11 +17,11 @@ import { SearchInput } from "@/components/ui/search-input";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TabStrip } from "@/components/ui/tab-strip";
 import { CollectionChangeTrend } from "@/features/collections/components/collection-change-trend";
 import { widgetSummaryQueryOptions } from "@/features/widgets/api/widget-summary";
 import { valueChangeOf } from "@magic-vault/shared";
-import { LIBRARY_CHANGE_PILL_MIN_WIDTH, LIBRARY_CHANGE_SPARKLINE, LIBRARY_VALUE_MODES } from "@/lib/constants/library";
+import { LIBRARY_CHANGE_PILL_MIN_WIDTH, LIBRARY_CHANGE_SPARKLINE } from "@/lib/constants/library";
+import { playSelectionHaptic } from "@/lib/haptics";
 import type { LibraryValueMode } from "@/lib/interfaces/library";
 import { useCollectionActions } from "@/features/collections/api/use-collection-actions";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
@@ -95,15 +95,23 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const [isSelecting, setIsSelecting] = useState(false);
+  const [listMenuOpen, setListMenuOpen] = useState(false);
+  const runListMenuAction = (action: string) => {
+    setListMenuOpen(false);
+    if (action === "select") setIsSelecting(true);
+    else setValueMode(valueMode === "value" ? "change" : "value");
+  };
   const [selectedGuids, setSelectedGuids] = useState<string[]>([]);
   const stopSelecting = () => {
     setIsSelecting(false);
     setSelectedGuids([]);
   };
-  const toggleSelected = (guid: string) =>
+  const toggleSelected = (guid: string) => {
+    playSelectionHaptic();
     setSelectedGuids((current) =>
       current.includes(guid) ? current.filter((selected) => selected !== guid) : [...current, guid],
     );
+  };
   const allSelected = filtered.length > 0 && filtered.every((collection) => selectedGuids.includes(collection.guid));
   const bulk = useMutation({
     mutationFn: async (action: "empty" | "delete") => {
@@ -156,9 +164,9 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
             <View style={{ flexDirection: "row", gap: SPACING.sm }}>
               {sorted.length > 0 ? (
                 <IconButton
-                  icon={isSelecting ? "close" : "checkAll"}
-                  accessibilityLabel={isSelecting ? t("collections.bulk.doneSelecting") : t("collections.bulk.select")}
-                  onPress={() => (isSelecting ? stopSelecting() : setIsSelecting(true))}
+                  icon={isSelecting ? "close" : "more"}
+                  accessibilityLabel={isSelecting ? t("collections.bulk.doneSelecting") : t("listRow.moreActions")}
+                  onPress={() => (isSelecting ? stopSelecting() : setListMenuOpen(true))}
                 />
               ) : null}
               <IconButton icon="search" accessibilityLabel={t("search.open")} onPress={() => router.push("/search")} />
@@ -207,14 +215,6 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
               onChangeText={setSearch}
               placeholder={t("home.searchPlaceholder")}
               accessibilityLabel={t("home.searchPlaceholder")}
-            />
-          ) : null}
-          {sorted.length > 0 ? (
-            <TabStrip<LibraryValueMode>
-              inline
-              value={valueMode}
-              onChange={setValueMode}
-              items={LIBRARY_VALUE_MODES.map((mode) => ({ value: mode, label: t(`library.valueModes.${mode}`) }))}
             />
           ) : null}
         </PageHeader>
@@ -316,6 +316,17 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
           })}
         </ListGroup>
       )}
+      <OptionSheet
+        visible={listMenuOpen}
+        title={title}
+        options={[
+          { value: "select", label: t("collections.bulk.select") },
+          { value: "valueMode", label: t(valueMode === "value" ? "library.showChange" : "library.showValue") },
+        ]}
+        selected={[]}
+        onSelect={runListMenuAction}
+        onClose={() => setListMenuOpen(false)}
+      />
       <OptionSheet
         visible={actionsCollection !== null}
         title={actionsCollection?.name ?? t("collections.actions")}

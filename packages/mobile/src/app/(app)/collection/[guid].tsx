@@ -380,10 +380,25 @@ export default function CollectionScreen() {
               ? t("collection.noMatches")
               : t("collection.noCardsYet")
         }
-        description={activeFilterCount > 0 ? t("collection.noFilterMatchesDescription") : undefined}
+        description={
+          activeFilterCount > 0
+            ? t("collection.noFilterMatchesDescription")
+            : isUnfilteredView
+              ? t("collection.noCardsYetDescription")
+              : undefined
+        }
         action={
           activeFilterCount > 0 ? (
             <Button variant="secondary" label={t("collection.clearFilters", { count: activeFilterCount })} onPress={clearFilters} />
+          ) : isUnfilteredView ? (
+            <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: SPACING.sm }}>
+              <Button variant="secondary" icon="search" label={t("collections.addCard")} onPress={() => runAction("addCard")} />
+              <Button
+                variant="secondary"
+                label={t("collections.importCsv.button")}
+                onPress={() => runAction("importCsv")}
+              />
+            </View>
           ) : undefined
         }
       />

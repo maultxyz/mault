@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
+import { playSelectionHaptic } from "@/lib/haptics";
 import type { CardSelectionReference, CardSelectionState } from "@/lib/interfaces/cards";
 
 export function useCardSelection(): CardSelectionState {
@@ -16,6 +17,7 @@ export function useCardSelection(): CardSelectionState {
   );
 
   const toggle = useCallback((toggled: CardSelectionReference[]) => {
+    playSelectionHaptic();
     setCollectionGuidByScanId((current) => {
       const next = { ...current };
       if (toggled.every((reference) => reference.scanId in current)) {

@@ -44,7 +44,8 @@
     "title": "Commencez votre collection",
     "description": "Créez une collection, puis scannez vos premières cartes pour voir ce qu'elles valent.",
     "createCollection": "Nouvelle collection",
-    "startScanning": "Commencer à scanner"
+    "startScanning": "Commencer à scanner",
+    "scanDescription": "Scannez vos premières cartes pour voir ce qu'elles valent."
   },
   "library": {
     "title": "Bibliothèque",

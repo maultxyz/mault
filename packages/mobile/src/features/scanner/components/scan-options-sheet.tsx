@@ -1,11 +1,14 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { CARD_CONDITIONS } from "@magic-vault/shared";
+import { AppText } from "@/components/ui/app-text";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { SectionHeader } from "@/components/ui/section-header";
 import { SwitchRow } from "@/components/ui/switch-row";
 import { Sheet } from "@/components/ui/sheet";
+import { FilterChip } from "@/features/collections/components/filter-chip";
 import { useSorter } from "@/features/sorter/api/use-sorter";
 import { SPACING } from "@/lib/constants/theme";
 import type { ScanOptionsSheetProps } from "@/lib/interfaces/scanner";
@@ -29,15 +32,16 @@ export function ScanOptionsSheet({
   showPreset,
   cameraName,
   showCamera,
-  foilTypeName,
-  showFoilType,
+  foilTypes,
+  forcedFoilType,
+  onForcedFoilTypeChange,
   setName,
-  conditionName,
+  scanCondition,
+  onScanConditionChange,
   onChoosePreset,
   onChooseCamera,
-  onChooseFoilType,
   onChooseSet,
-  onChooseCondition,
+  onShowTips,
   onClose,
 }: ScanOptionsSheetProps) {
   const { t } = useTranslation();
@@ -47,10 +51,6 @@ export function ScanOptionsSheet({
     <Sheet visible={visible} onClose={onClose} title={t("scan.options.title")} contentContainerStyle={{ gap: SPACING.lg }}>
       <ListGroup>
         <ListRow icon="filter" title={t("scan.options.set")} value={setName} onPress={onChooseSet} />
-        <ListRow icon="condition" title={t("scan.options.condition")} value={conditionName} onPress={onChooseCondition} />
-        {showFoilType ? (
-          <ListRow icon="sparkles" title={t("scan.options.foilType")} value={foilTypeName} onPress={onChooseFoilType} />
-        ) : null}
         {showCamera ? (
           <ListRow
             icon="camera"
@@ -61,6 +61,47 @@ export function ScanOptionsSheet({
           />
         ) : null}
       </ListGroup>
+      <View style={{ gap: SPACING.sm }}>
+        <AppText size="sm" weight="semibold" accessibilityRole="header">
+          {t("scan.options.condition")}
+        </AppText>
+        <View accessibilityRole="radiogroup" style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}>
+          {CARD_CONDITIONS.map((condition) => (
+            <FilterChip
+              key={condition}
+              label={condition}
+              accessibilityLabel={t(`cardDetail.conditions.${condition}`)}
+              selectionRole="radio"
+              selected={scanCondition === condition}
+              onPress={() => onScanConditionChange(condition)}
+            />
+          ))}
+        </View>
+      </View>
+      {foilTypes.length > 0 ? (
+        <View style={{ gap: SPACING.sm }}>
+          <AppText size="sm" weight="semibold" accessibilityRole="header">
+            {t("scan.options.foilType")}
+          </AppText>
+          <View accessibilityRole="radiogroup" style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}>
+            <FilterChip
+              label={t("scan.options.notFoil")}
+              selectionRole="radio"
+              selected={forcedFoilType === null}
+              onPress={() => onForcedFoilTypeChange(null)}
+            />
+            {foilTypes.map((foilType) => (
+              <FilterChip
+                key={foilType}
+                label={foilType}
+                selectionRole="radio"
+                selected={forcedFoilType === foilType}
+                onPress={() => onForcedFoilTypeChange(foilType)}
+              />
+            ))}
+          </View>
+        </View>
+      ) : null}
       <View style={{ gap: SPACING.sm }}>
         {!sorter.isReady ? (
           <SwitchRow
@@ -126,6 +167,9 @@ export function ScanOptionsSheet({
           />
         </ListGroup>
       </View>
+      <ListGroup>
+        <ListRow icon="help" title={t("scan.tips.title")} onPress={onShowTips} />
+      </ListGroup>
     </Sheet>
   );
 }

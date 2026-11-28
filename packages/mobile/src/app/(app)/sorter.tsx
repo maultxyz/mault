@@ -211,6 +211,9 @@ export default function SorterScreen() {
 
       {connected ? (
         <>
+          {sorter.isReady ? (
+            <Button size="lg" icon="scan" label={t("sorter.startScanning")} onPress={() => router.navigate("/scan")} />
+          ) : null}
           {sorter.phase === "testing" && canEmergencyStop ? (
             <Button
               size="lg"
@@ -223,6 +226,7 @@ export default function SorterScreen() {
           ) : (
             <Button
               size="lg"
+              variant={sorter.isReady ? "secondary" : "primary"}
               icon="selfTest"
               label={t("sorter.runSelfTest")}
               disabled={busy}

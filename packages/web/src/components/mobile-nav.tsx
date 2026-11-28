@@ -1,7 +1,5 @@
 import {
   LIBRARY_PATH,
-  MOBILE_ACCOUNT_PATH,
-  MOBILE_ACCOUNT_TAB_PATHS,
   MOBILE_HOME_PATH,
   MOBILE_NAV_TAB_ACTIVE_CLASS,
   MOBILE_NAV_TAB_ICON_ACTIVE_CLASS,
@@ -10,7 +8,6 @@ import {
   MOBILE_SCAN_PATH,
   MOBILE_SORTER_PATH,
 } from "@/lib/constants/nav";
-import { SORTING_RULES_PATH } from "@/lib/constants/bins";
 import { COLLECTIONS_PATH } from "@/lib/constants/collections";
 import {
   INTAKE_PATH,
@@ -28,7 +25,6 @@ import {
   IconAlbum,
   IconBuildingStore,
   IconHome,
-  IconMenu2,
   IconScan,
 } from "@tabler/icons-react";
 import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
@@ -105,7 +101,7 @@ export function MobileNav() {
       aria-label={t("a11y.mainNavigation")}
       className={cn(
         "absolute inset-x-0 bottom-0 z-40 grid bg-sidebar pb-[env(safe-area-inset-bottom)]",
-        hasBusinessTools ? "grid-cols-5" : "grid-cols-4",
+        hasBusinessTools ? "grid-cols-4" : "grid-cols-3",
       )}
     >
       <MobileNavTab
@@ -146,16 +142,6 @@ export function MobileNav() {
           active={isBusinessPath}
         />
       )}
-      <MobileNavTab
-        to={MOBILE_ACCOUNT_PATH}
-        icon={<IconMenu2 size={MOBILE_NAV_TAB_ICON_SIZE} />}
-        label={t("mobileTabs.more")}
-        active={
-          !(hasBusinessTools && isBusinessPath) &&
-          (MOBILE_ACCOUNT_TAB_PATHS.some((path) => pathname.startsWith(path)) ||
-            pathname.startsWith(SORTING_RULES_PATH))
-        }
-      />
     </nav>
   );
 }

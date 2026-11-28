@@ -32,7 +32,7 @@ import type { LanguagePreference } from "@/lib/interfaces/i18n";
 import type { ThemePreference } from "@/lib/interfaces/theme";
 import { SPACING } from "@/lib/constants/theme";
 
-export default function AccountScreen() {
+export default function MoreScreen() {
   const { t } = useTranslation();
   const { isStaff } = useRole();
   const queryClient = useQueryClient();
@@ -45,6 +45,7 @@ export default function AccountScreen() {
   const switchOrg = useSwitchOrg();
   const hasBusinessTools = useHasBusinessTools();
   const publicProfileUrl = usePublishedOrgProfileUrl();
+  const onlyOrganization = organizations.length === 1 ? organizations[0] : null;
   const confirmSignOut = () =>
     Alert.alert(
       t("account.signOutConfirm.title"),
@@ -65,7 +66,7 @@ export default function AccountScreen() {
     );
 
   return (
-    <Screen header={<PageHeader title={t("tabs.more")} />}>
+    <Screen header={<PageHeader title={t("tabs.more")} onBack={() => router.back()} />}>
       <Surface>
         <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
           <InitialBadge initials={getInitials(user?.name ?? user?.email)} tone="solid" size={PROFILE_INITIAL_BADGE_SIZE} />
@@ -78,6 +79,11 @@ export default function AccountScreen() {
                 {user.email}
               </AppText>
             ) : null}
+            {onlyOrganization ? (
+              <AppText size="sm" tone="secondary" numberOfLines={1}>
+                {`${onlyOrganization.name} · ${t(`account.roles.${onlyOrganization.role}`, { defaultValue: onlyOrganization.role })}`}
+              </AppText>
+            ) : null}
           </View>
         </View>
       </Surface>
@@ -88,6 +94,7 @@ export default function AccountScreen() {
           description={t("account.pendingSaves.description")}
         />
       ) : null}
+      {onlyOrganization ? null : (
       <View style={{ gap: SPACING.sm }}>
         <SectionHeader title={t("account.organizations")} />
         {organizations.length === 0 ? (
@@ -110,6 +117,7 @@ export default function AccountScreen() {
           </ListGroup>
         )}
       </View>
+      )}
       <View style={{ gap: SPACING.sm }}>
         <SectionHeader title={t("tabs.sorter")} />
         <ListGroup>

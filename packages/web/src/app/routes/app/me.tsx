@@ -15,6 +15,7 @@ import { usePlanLockedPath } from "@/hooks/use-plan-locked-path";
 import { useAuthSession } from "@/lib/auth";
 import { LANGUAGE_NATIVE_NAMES } from "@/lib/constants/languages";
 import {
+  MOBILE_HOME_PATH,
   MOBILE_LIST_CLASS,
   MOBILE_NAV_SCROLL_PADDING_CLASS,
   MOBILE_PAGE_BODY_CLASS,
@@ -75,7 +76,7 @@ export default function MePage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <MobilePageHeader title={t("mobileTabs.more")} />
+      <MobilePageHeader title={t("mobileTabs.more")} backTo={MOBILE_HOME_PATH} />
       <div
         className={cn(
           "min-h-0 flex-1 overflow-y-auto",
@@ -94,10 +95,13 @@ export default function MePage() {
               {name && email && (
                 <p className="truncate text-xs text-foreground/70">{email}</p>
               )}
+              {orgs.length === 1 && (
+                <p className="truncate text-xs text-foreground/70">{orgs[0].name}</p>
+              )}
             </div>
           </div>
 
-          {orgs.length > 0 && (
+          {orgs.length > 1 && (
             <MobileSection title={tCompanies("orgSwitcher.organizations")}>
               <div className={MOBILE_LIST_CLASS}>
                 {orgs.map((org) => {

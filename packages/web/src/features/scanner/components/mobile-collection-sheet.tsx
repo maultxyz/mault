@@ -6,7 +6,7 @@ import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { useCollections } from "@/features/collections/api/use-collections";
 import { MOBILE_LIST_CLASS } from "@/lib/constants/nav";
 import type { MobileCollectionSheetProps } from "@/lib/interfaces/scanner";
-import { IconAlbum } from "@tabler/icons-react";
+import { IconAlbum, IconPlus } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 export function MobileCollectionSheet({
@@ -58,6 +58,12 @@ export function MobileCollectionSheet({
               />
             ))}
           </div>
+          {collections.length > 0 && (
+            <Button variant="outline" onClick={onCreateCollection}>
+              <IconPlus />
+              {tCollections("newCollection")}
+            </Button>
+          )}
         </div>
       </DrawerContent>
     </Drawer>
