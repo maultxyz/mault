@@ -6,7 +6,7 @@ import { MobileListSkeleton } from "@/components/mobile-list-skeleton";
 import { collectionCardsPageQueryOptions } from "@/features/collections/api/collection-cards";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { ALL_CARDS_QUERY } from "@/lib/constants/card-filters";
-import { monitorCollectionPath } from "@/lib/constants/collections";
+import { collectionViewPath } from "@/lib/constants/collections";
 import {
   MOBILE_LIST_CLASS,
   MOBILE_LIST_ROW_CLASS,
@@ -111,7 +111,7 @@ export function MobileSessionScansSheet({
               variant="outline"
               className="shrink-0"
               nativeButton={false}
-              render={<Link to={monitorCollectionPath(collectionGuid)} />}
+              render={<Link to={collectionViewPath(collectionGuid)} />}
             >
               <IconAlbum />
               {t("mobileScan.session.openCollection")}
