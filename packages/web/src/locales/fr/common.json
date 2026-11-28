@@ -406,7 +406,9 @@
     "expiryDaysInvalid": "Saisissez des nombres entiers de jours entre 1 et {{max}}, séparés par des virgules.",
     "expiryDaysTooMany": "Saisissez au maximum {{max}} durées.",
     "organizationIdInvalid": "Saisissez un identifiant d'organisation (lettres, chiffres, - ou _, au moins 8 caractères).",
-    "piPairingCodeInvalid": "Saisissez le code à 8 caractères affiché par le Pi."
+    "piPairingCodeInvalid": "Saisissez le code à 8 caractères affiché par le Pi.",
+    "pricingInputsRequired": "Choisissez un prix de départ.",
+    "rangeInvalid": "Cette valeur doit être au moins égale à la valeur basse."
   },
   "memberSeatLock": {
     "title": "Cette organisation dépasse sa limite de membres",

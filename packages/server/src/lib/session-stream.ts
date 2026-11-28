@@ -24,6 +24,11 @@ const pendingCollectionCardsChanged = new Map<
   ReturnType<typeof setTimeout>
 >();
 const pendingCollectionCardsChangeIsOnlyScanSaves = new Map<string, boolean>();
+const collectionCardsChangedListeners = new Set<(orgId: string) => void>();
+
+export function onCollectionCardsChanged(listener: (orgId: string) => void): void {
+  collectionCardsChangedListeners.add(listener);
+}
 const lastPickListChangedAt = new Map<string, number>();
 const pendingPickListChanged = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -51,6 +56,7 @@ export function emitCollectionCardsChanged(
   cause: { isScanSave: boolean } = { isScanSave: false },
 ) {
   invalidateOrgCardReadCaches(orgId);
+  for (const listener of collectionCardsChangedListeners) listener(orgId);
   const isPending = pendingCollectionCardsChanged.has(orgId);
   pendingCollectionCardsChangeIsOnlyScanSaves.set(
     orgId,

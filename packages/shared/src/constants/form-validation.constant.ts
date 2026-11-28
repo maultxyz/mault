@@ -31,6 +31,8 @@ export const FORM_VALIDATION_MESSAGE_KEYS = [
   "percentageRequired",
   "tiersRequired",
   "tooManyTiers",
+  "pricingInputsRequired",
+  "rangeInvalid",
   "customerNameRequired",
   "buyNameRequired",
   "orderTextRequired",

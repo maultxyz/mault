@@ -205,7 +205,7 @@ export function collectionCardPriceRiseSql(pricing: OrgPricing): SQL<number | nu
 }
 
 function cardPriceHistoryValueSql(
-  card: CardPriceMoveColumns,
+  card: Pick<CardPriceMoveColumns, "gameKey" | "lang" | "cardId">,
   key: CardPriceKey,
   dayCondition: SQL,
 ): SQL<number | null> {
@@ -219,6 +219,19 @@ function cardPriceHistoryValueSql(
     ORDER BY h.day DESC
     LIMIT 1
   )`;
+}
+
+export function cardSourcePriceDaysAgoSql(
+  pricing: OrgPricing,
+  card: Pick<CardPriceMoveColumns, "gameKey" | "lang" | "cardId" | "isFoil">,
+  days: number,
+): SQL<number | null> {
+  const fields = PRICE_SOURCE_FIELDS[pricing.source];
+  const dayCondition = sql`h.day <= current_date - ${days}::int`;
+  return sql<number | null>`(CASE WHEN ${card.isFoil}
+    THEN ${cardPriceHistoryValueSql(card, fields.priceFoil, dayCondition)}
+    ELSE ${cardPriceHistoryValueSql(card, fields.price, dayCondition)}
+  END)`;
 }
 
 export function hasCurrentFoilPriceSql(pricing: OrgPricing, cardPricesAlias: string): SQL<boolean> {

@@ -15,14 +15,18 @@ import { useHasBusinessTools } from "@/features/business/api/use-has-business-to
 import { BuylistSettings } from "@/features/business/components/buylist-settings";
 import {
   BuylistSettingsSkeleton,
-  SellPriceSettingsSkeleton,
+  PricingRulesSettingsSkeleton,
 } from "@/features/business/components/pricing-settings-skeletons";
-import { SellPriceSettings } from "@/features/business/components/sell-price-settings";
+import { PricingRulesSettings } from "@/features/business/components/pricing-rules-settings";
 import { useOrgSettingsDraft } from "@/features/companies/api/use-org-settings-draft";
+import { ViewTabs } from "@/components/view-tabs";
+import { PRICING_SETTINGS_TAB_PARAM, PRICING_SETTINGS_TABS } from "@/lib/constants/business";
+import type { PricingSettingsTab } from "@/lib/interfaces/business";
 import type { MarketPricingSectionsProps } from "@/lib/interfaces/settings";
 import { CARD_CONDITIONS, PRICE_SOURCES } from "@magic-vault/shared";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 
 function MarketPricingSections({ draft }: MarketPricingSectionsProps) {
   const { t } = useTranslation("settings");
@@ -95,6 +99,11 @@ function MarketPricingSections({ draft }: MarketPricingSectionsProps) {
 
 function PricingSettingsWithBusiness() {
   const { t } = useTranslation("business");
+  const { t: tSettings } = useTranslation("settings");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab =
+    PRICING_SETTINGS_TABS.find((key) => key === searchParams.get(PRICING_SETTINGS_TAB_PARAM)) ??
+    PRICING_SETTINGS_TABS[0];
   const orgDraft = useOrgSettingsDraft();
   const businessDraft = useBusinessSettingsDraft();
   const businessDisabled =
@@ -108,35 +117,57 @@ function PricingSettingsWithBusiness() {
     orgDraft.discard();
     businessDraft.discard();
   };
+  const changeTab = (next: PricingSettingsTab) =>
+    setSearchParams(
+      (params) => {
+        params.set(PRICING_SETTINGS_TAB_PARAM, next);
+        return params;
+      },
+      { replace: true },
+    );
 
   return (
     <SettingsSections>
-      <MarketPricingSections draft={orgDraft} />
-      {!businessDraft.isLoading && !businessDraft.canManage && (
+      <ViewTabs
+        label={tSettings("pricing.tabsLabel")}
+        items={PRICING_SETTINGS_TABS.map((key) => ({ key, label: tSettings(`pricing.tabs.${key}`) }))}
+        value={tab}
+        onChange={changeTab}
+      />
+      {tab === "market" && <MarketPricingSections draft={orgDraft} />}
+      {tab !== "market" && !businessDraft.isLoading && !businessDraft.canManage && (
         <Callout variant="info">{t("settings.managersOnly")}</Callout>
       )}
-      <SettingsSection
-        heading={t("settings.sell.heading")}
-        description={t("settings.sell.description")}
-      >
-        {businessDraft.isLoading ? (
-          <SkeletonStatus>
-            <SellPriceSettingsSkeleton />
-          </SkeletonStatus>
-        ) : (
-          <SellPriceSettings control={businessDraft.control} disabled={businessDisabled} />
-        )}
-      </SettingsSection>
-      <SettingsSection
-        heading={t("settings.buylist.heading")}
-        description={t("settings.buylist.description")}
-      >
-        {businessDraft.isLoading ? (
-          <BuylistSettingsSkeleton />
-        ) : (
-          <BuylistSettings control={businessDraft.control} disabled={businessDisabled} />
-        )}
-      </SettingsSection>
+      {tab === "selling" && (
+          <SettingsSection
+            heading={t("pricingRules.heading")}
+            description={t("pricingRules.description")}
+          >
+            {businessDraft.isLoading ? (
+              <SkeletonStatus>
+                <PricingRulesSettingsSkeleton />
+              </SkeletonStatus>
+            ) : (
+              <PricingRulesSettings
+                control={businessDraft.control}
+                disabled={businessDisabled}
+                hasUnsavedChanges={businessDraft.isDirty}
+              />
+            )}
+          </SettingsSection>
+      )}
+      {tab === "buying" && (
+        <SettingsSection
+          heading={t("settings.buylist.heading")}
+          description={t("settings.buylist.description")}
+        >
+          {businessDraft.isLoading ? (
+            <BuylistSettingsSkeleton />
+          ) : (
+            <BuylistSettings control={businessDraft.control} disabled={businessDisabled} />
+          )}
+        </SettingsSection>
+      )}
       <SaveBar
         show={isDirty}
         isSaving={orgDraft.isSaving || businessDraft.isSaving}

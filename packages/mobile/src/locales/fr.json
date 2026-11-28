@@ -1428,22 +1428,21 @@
       "loadFailed": "Impossible de charger les prix de cette carte.",
       "editSellPriceHint": "Modifier le calcul du prix de vente de cette carte",
       "rules": {
-        "default": "Marge par défaut ({{percent}} %)",
         "markup": "Marché {{percent}} %",
-        "fixed": "Prix fixe"
+        "fixed": "Prix fixe",
+        "pricingRule": "Règle : {{name}}, prix fixé le {{date}}",
+        "everythingElse": "Règle Tout le reste"
       },
       "modes": {
-        "default": "Par défaut",
-        "markup": "Marché + %",
+        "default": "Utiliser les règles de prix",
         "fixed": "Prix fixe"
       },
       "sellPriceTitle": "Prix de vente",
       "sellPriceDescription": "Choisissez comment le prix de vente de cette carte est calculé.",
-      "defaultModeHint": "Utilise votre marge par défaut ({{percent}} %) et votre arrondi.",
-      "markupPercent": "Marge sur le prix du marché (%)",
       "fixedPrice": "Prix fixe ({{currency}})",
       "sellPriceSaved": "Prix de vente enregistré.",
-      "sellPriceSaveFailed": "Impossible d'enregistrer le prix de vente. Réessayez."
+      "sellPriceSaveFailed": "Impossible d'enregistrer le prix de vente. Réessayez.",
+      "rulesModeHint": "La carte suit vos règles de prix dans Paramètres > Prix."
     }
   },
   "reviewGrid": {
@@ -2426,25 +2425,17 @@
         "cardmarket": "Cardmarket",
         "cardkingdom": "Card Kingdom"
       },
-      "selling": {
-        "heading": "Prix de vente",
-        "description": "Le prix auquel vous vendez les cartes. Chaque carte utilise le prix du marché plus cette marge, sauf si elle a sa propre marge ou un prix fixe.",
-        "defaultMargin": "Marge par défaut (%)",
-        "defaultMarginHint": "Utilisez un nombre négatif pour vendre sous le prix du marché.",
-        "rounding": "Arrondi",
-        "roundingModes": {
-          "none": "Ne pas arrondir",
-          "quarter": "Au 0,25 supérieur",
-          "ninetyNine": "Au ,99 supérieur",
-          "whole": "Au montant entier supérieur"
-        },
-        "preview": "Une carte à {{market}} se vend {{price}}."
-      },
       "buying": {
         "heading": "Prix de rachat",
         "description": "Combien vous proposez pour chaque carte lors du rachat d'une collection. Les offres utilisent votre source de prix et vos valeurs d'état."
       },
-      "businessManagersOnly": "Seuls les propriétaires et les admins peuvent modifier les prix de vente et de rachat."
+      "businessManagersOnly": "Seuls les propriétaires et les admins peuvent modifier les prix de vente et de rachat.",
+      "tabsLabel": "Sections des prix",
+      "tabs": {
+        "market": "Prix du marché",
+        "selling": "Vente",
+        "buying": "Achat"
+      }
     },
     "conditionPricing": {
       "heading": "Prix selon l'état",
@@ -3440,7 +3431,9 @@
     "expiryDaysInvalid": "Saisissez des nombres entiers de jours entre 1 et {{max}}, séparés par des virgules.",
     "expiryDaysTooMany": "Saisissez au maximum {{max}} durées.",
     "organizationIdInvalid": "Saisissez un identifiant d'organisation (lettres, chiffres, - ou _, au moins 8 caractères).",
-    "piPairingCodeInvalid": "Saisissez le code à 8 caractères affiché par le Pi."
+    "piPairingCodeInvalid": "Saisissez le code à 8 caractères affiché par le Pi.",
+    "pricingInputsRequired": "Choisissez un prix de départ.",
+    "rangeInvalid": "Cette valeur doit être au moins égale à la valeur basse."
   },
   "cardTags": {
     "title": "Étiquettes",
@@ -5279,6 +5272,96 @@
       "uncostedNote_other": "{{count}} ventes n'ont pas de coût et n'entrent pas dans le bénéfice ni la marge.",
       "emptyTitle": "Aucune vente",
       "emptyDescription": "Les préparations terminées et les réservations retirées apparaissent ici."
+    },
+    "pricingRules": {
+      "heading": "Règles de prix",
+      "description": "Les prix de vente de votre boutique viennent de ces règles, avec les prix actuels de TCGplayer, Cardmarket et Card Kingdom.",
+      "off": "Désactivée",
+      "autoReprice": "Recalculer les prix après la mise à jour nocturne des prix",
+      "autoRepriceHint": "Applique vos règles à tout le stock dès l'arrivée des nouveaux prix. Chaque passage apparaît dans l'activité.",
+      "changedSinceReprice": "Vos règles ont changé depuis le dernier recalcul complet. Recalculez les prix de votre stock pour les appliquer.",
+      "editOnDesktop": "Les règles se créent et se modifient sur un écran plus grand.",
+      "reprice": "Recalculer les prix du stock",
+      "saveFirst": "Enregistrez vos modifications avant de recalculer les prix.",
+      "inputs": {
+        "orgMarket": "Prix du marché",
+        "tcgMarket": "Prix du marché TCGplayer",
+        "tcgLow": "Prix le plus bas TCGplayer",
+        "tcgConditionMarket": "Prix TCGplayer pour cet état",
+        "cmLow": "Prix le plus bas Cardmarket",
+        "cmTrend": "Tendance Cardmarket",
+        "cmAvg7": "Moyenne sur 7 jours Cardmarket",
+        "cmAvg30": "Moyenne sur 30 jours Cardmarket",
+        "ckRetail": "Prix Card Kingdom"
+      },
+      "summary": {
+        "heading": "Cette règle en bref",
+        "cardsLabel": "Cartes",
+        "priceLabel": "Prix",
+        "limitsLabel": "Limites",
+        "noLimits": "Aucune limite",
+        "allCards": "Toutes les cartes",
+        "game": "Jeu : {{value}}",
+        "sets": "Extensions : {{value}}",
+        "rarities": "Rareté : {{value}}",
+        "finish": {
+          "nonfoil": "Non foil uniquement",
+          "foil": "Foil uniquement"
+        },
+        "conditions": "État : {{value}}",
+        "value": "Valeur {{value}}",
+        "listings": "Offres TCGplayer : {{value}}",
+        "trend": {
+          "7": "Variation sur 7 jours : {{value}}",
+          "30": "Variation sur 30 jours : {{value}}"
+        },
+        "rangeBetween": "de {{min}} à {{max}}",
+        "rangeAtLeast": "{{min}} ou plus",
+        "rangeAtMost": "jusqu'à {{max}}",
+        "startsFrom": "Utilise : {{input}}",
+        "fallbacks": "Si absent : {{inputs}}",
+        "raise": "Puis l'augmente de {{amount}}",
+        "lower": "Puis le baisse de {{amount}}",
+        "floorInput": "Jamais sous : {{input}}",
+        "minPrice": "Jamais sous {{price}}",
+        "maxPrice": "Jamais au-dessus de {{price}}",
+        "margin": "Au moins {{percent}} de plus que votre prix d'achat",
+        "examples": "Exemples",
+        "exampleMarket": "Si le prix est",
+        "exampleSells": "Vous vendez à",
+        "examplesHint": "Les exemples supposent que chaque source de prix affiche le même montant.",
+        "everythingElse": "Toute carte qu'aucune règle au-dessus ne couvre"
+      },
+      "rounding": {
+        "quarter": "Arrondi au 0,25 supérieur",
+        "ninetyNine": "Arrondi pour finir en ,99",
+        "whole": "Arrondi au montant entier supérieur"
+      },
+      "everythingElse": "Tout le reste",
+      "alwaysLast": "Toujours en dernier"
+    },
+    "reprice": {
+      "title": "Recalculer avec vos règles",
+      "description": "Vérifiez ce que vos règles de prix changent, puis appliquez les nouveaux prix.",
+      "loadFailed": "Impossible de calculer les nouveaux prix.",
+      "cardCount": "Cartes vérifiées",
+      "changedCount": "Prix modifiés",
+      "unmatchedCount": "Cartes sans prix",
+      "listedValue": "Valeur affichée",
+      "byRule": "Cartes par règle",
+      "cards_one": "{{count}} carte",
+      "cards_other": "{{count}} cartes",
+      "deletedRule": "Règle supprimée",
+      "foil": "Foil",
+      "noChanges": "Tous les prix correspondent déjà à vos règles.",
+      "changesHeading": "Plus gros changements (jusqu'à {{count}})",
+      "apply_one": "Appliquer {{count}} nouveau prix",
+      "apply_other": "Appliquer {{count}} nouveaux prix",
+      "applied_one": "Prix recalculé pour {{count}} carte",
+      "applied_other": "Prix recalculés pour {{count}} cartes",
+      "applyFailed": "Impossible d'appliquer les nouveaux prix. Réessayez.",
+      "valueChange": "{{before}} à {{after}}",
+      "noRule": "Pas de prix"
     }
   },
   "machines": {

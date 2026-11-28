@@ -7,12 +7,14 @@ import type {
   BUSINESS_SECTION_VIEWS,
   PICK_IMPORT_CREATE_MODES,
   PICK_IMPORT_STEPS,
+  PRICING_SETTINGS_TABS,
   SET_PRICES_TABS,
 } from "@/lib/constants/business";
 import type { CardListFile } from "@/lib/interfaces/card-list-import";
 import type { UseCsvImportResult } from "@/lib/interfaces/csv-import";
 import type { ClientPagination } from "@/lib/interfaces/pagination";
 import type { PickImportFormValues } from "@/schemas/business.schema";
+import type { PricingRuleFormValues } from "@/schemas/pricing-rule-form.schema";
 import type {
   BusinessOverview,
   BusinessSettingsDraftValues,
@@ -33,6 +35,9 @@ import type {
   CardCondition,
   CardPricing,
   CardSellRule,
+  PricingInput,
+  PricingRule,
+  RepriceScope,
   OrderLineInput,
   OrderSource,
   PlayingCardImage,
@@ -42,8 +47,9 @@ import type {
   StatsRange,
   StatsReport,
 } from "@magic-vault/shared";
+import type { Icon } from "@tabler/icons-react";
 import type { ComponentProps, ComponentType, ReactNode } from "react";
-import type { Control } from "react-hook-form";
+import type { Control, FieldPath } from "react-hook-form";
 
 export type BusinessStatus =
   | IntakeLotStatus
@@ -66,11 +72,6 @@ export interface NumberInputProps extends Omit<
 }
 
 export interface BuylistSettingsProps {
-  control: Control<BusinessSettingsDraftValues>;
-  disabled: boolean;
-}
-
-export interface SellPriceSettingsProps {
   control: Control<BusinessSettingsDraftValues>;
   disabled: boolean;
 }
@@ -643,4 +644,81 @@ export interface PickImportChoiceProps<T extends string> {
   value: T;
   onChange: (value: T) => void;
   options: PickImportChoiceOption<T>[];
+}
+
+export interface PricingRulesSettingsProps {
+  control: Control<BusinessSettingsDraftValues>;
+  disabled: boolean;
+  hasUnsavedChanges: boolean;
+}
+
+export interface PricingRuleSummaryProps {
+  rule: PricingRule;
+  className?: string;
+}
+
+export interface PricingRuleTemplate {
+  key: string;
+  icon: Icon;
+  values: Partial<PricingRuleFormValues>;
+}
+
+export type PricingSettingsTab = (typeof PRICING_SETTINGS_TABS)[number];
+
+export interface PricingRuleNumberFieldProps {
+  control: Control<PricingRuleFormValues>;
+  name: FieldPath<PricingRuleFormValues>;
+  label: string;
+  step: number;
+  placeholder?: string;
+  allowsNegative?: boolean;
+}
+
+export interface PricingRuleStepProps {
+  number: number;
+  title: string;
+  description: string;
+  children: ReactNode;
+}
+
+export interface PricingInputSelectProps {
+  id: string;
+  value: PricingInput | null;
+  onChange: (value: PricingInput | null) => void;
+  currency: string;
+  noneLabel?: string;
+  excluded?: PricingInput[];
+  "aria-describedby"?: string;
+}
+
+export interface PricingRuleFormSectionProps {
+  control: Control<PricingRuleFormValues>;
+  currency: string;
+  stepNumber: number;
+}
+
+export interface PricingRuleEditorProps {
+  ruleId: string;
+  rule: PricingRule | null;
+  currency: string;
+}
+
+export interface CommaListInputProps {
+  id: string;
+  value: string[];
+  onChange: (value: string[]) => void;
+  disabled?: boolean;
+  placeholder?: string;
+  "aria-describedby"?: string;
+}
+
+export interface RepricePreviewProps {
+  scope: RepriceScope;
+  onDone: () => void;
+}
+
+export interface RepriceDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  scope: RepriceScope;
 }

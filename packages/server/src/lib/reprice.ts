@@ -1,0 +1,363 @@
+import {
+  cardSellPrice,
+  conditionFactor,
+  evaluatePricingRules,
+  PRICE_SOURCE_FIELDS,
+  sellPricingRules,
+  REPRICE_PREVIEW_MAX_ROWS,
+  toCardCondition,
+  type CardCondition,
+  type OrgPricing,
+  type PricingInputValues,
+  type RepriceCardInputs,
+  type RepriceChange,
+  type RepriceScope,
+  type RepriceSummary,
+  type SellPriceConfig,
+} from "@magic-vault/shared";
+import { sql, type SQL } from "drizzle-orm";
+import { db, type Transaction } from "../db";
+import { collectionCards, orgSettings } from "../db/schema";
+import { logActivity } from "./activity-log";
+import { loadSellPriceConfig, toSellRule } from "./card-pricing";
+import {
+  cardPricesJoinSql,
+  cardSourcePriceDaysAgoSql,
+  joinedScannedCardPriceSql,
+} from "./card-price-sql";
+import { CARD_PRICE_COLUMNS, CC_ALIAS_SQL_COLUMNS } from "./constants/card-prices";
+import {
+  REPRICE_CHANGES_TRIM_FACTOR,
+  REPRICE_PAGE_SIZE,
+  REPRICE_UPDATE_CHUNK_SIZE,
+} from "./constants/reprice";
+import type {
+  RepriceCardRow,
+  RepriceMarginConversion,
+  RepriceOptions,
+  RepriceRuleUpdate,
+} from "./interfaces/reprice";
+import { inventoryCardSql } from "./inventory-sql";
+import { orgHasFeature } from "./plan-config";
+import { loadOrgPricing } from "./price-source";
+import { uuidArraySql } from "./sql-arrays";
+
+type Runner = Transaction | typeof db;
+
+function toNumberOrNull(value: unknown): number | null {
+  if (value == null) return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+function scaled(value: number | null | undefined, factor: number): number | null {
+  return value == null || !Number.isFinite(value) ? null : value * factor;
+}
+
+function trendPercent(current: number | null, past: number | null): number | null {
+  if (current == null || past == null || past <= 0) return null;
+  return ((current - past) / past) * 100;
+}
+
+function scopeFilterSql(scope: RepriceScope): SQL {
+  const filters: SQL[] = [];
+  if (scope.collectionGuid) filters.push(sql`c.guid = ${scope.collectionGuid}::uuid`);
+  if (scope.scanIds) filters.push(sql`cc.guid = ANY(${uuidArraySql(scope.scanIds)})`);
+  return filters.length === 0 ? sql`true` : sql.join(filters, sql` AND `);
+}
+
+async function loadRepricePage(
+  runner: Runner,
+  orgId: string,
+  pricing: OrgPricing,
+  scope: RepriceScope,
+  options: RepriceOptions,
+  afterId: number,
+): Promise<RepriceCardRow[]> {
+  const fields = PRICE_SOURCE_FIELDS[pricing.source];
+  const historyCard = {
+    gameKey: sql`g.key`,
+    lang: sql`cp.lang`,
+    cardId: sql`cc.card_id`,
+    isFoil: sql`cc.is_foil`,
+  };
+  const currentSourcePrice = sql`(CASE WHEN cc.is_foil
+    THEN ${sql.raw(`cp.${CARD_PRICE_COLUMNS[fields.priceFoil]}`)}
+    ELSE ${sql.raw(`cp.${CARD_PRICE_COLUMNS[fields.price]}`)}
+  END)`;
+  const result = await runner.execute(sql`
+    SELECT cc.id, cc.guid, g.key AS game_key, cc.card_name, cc.card_set, cc.card_rarity,
+      cc.card_collector_number, cc.is_foil, cc.condition,
+      cc.sell_markup_percent, cc.sell_price_fixed, cc.sell_price_currency,
+      cc.rule_sell_price, cc.rule_sell_currency, cc.rule_sell_rule_id, cc.rule_priced_at,
+      cc.acquisition_cost, cc.acquisition_currency,
+      ${joinedScannedCardPriceSql(pricing, CC_ALIAS_SQL_COLUMNS, "cp")} AS org_market,
+      ${currentSourcePrice} AS current_source_price,
+      ${cardSourcePriceDaysAgoSql(pricing, historyCard, 7)} AS source_price_7_days_ago,
+      ${cardSourcePriceDaysAgoSql(pricing, historyCard, 30)} AS source_price_30_days_ago,
+      cp.price AS tcg_price, cp.price_foil AS tcg_price_foil,
+      cp.price_card_kingdom AS ck_price, cp.price_card_kingdom_foil AS ck_price_foil,
+      cp.details
+    FROM ${collectionCards} cc
+    JOIN collections c ON c.id = cc.collection_id AND c.is_deleted = false
+    JOIN games g ON g.id = c.game_id
+    ${cardPricesJoinSql("cp", { gameKey: sql`g.key`, lang: sql`c.lang` }, CC_ALIAS_SQL_COLUMNS)}
+    WHERE cc.org_id = ${orgId}
+      AND cc.id > ${afterId}
+      AND ${options.onlyUnpriced ? sql`cc.rule_priced_at IS NULL` : inventoryCardSql(sql`cc.intake_lot_id`)}
+      AND ${scopeFilterSql(scope)}
+    ORDER BY cc.id
+    LIMIT ${REPRICE_PAGE_SIZE}
+  `);
+  return result.rows as unknown as RepriceCardRow[];
+}
+
+export function repriceInputsFromRow(
+  row: RepriceCardRow,
+  pricing: OrgPricing,
+  currency: string,
+): RepriceCardInputs {
+  const isFoil = row.is_foil === true;
+  const condition: CardCondition | null = row.condition ? toCardCondition(row.condition) : null;
+  const factor = conditionFactor(condition, pricing.conditionMultipliers);
+  const details = row.details ?? {};
+  const range = isFoil ? details.priceRangeFoil : details.priceRange;
+  const cardmarket = isFoil ? details.cardmarketPriceFoil : details.cardmarketPrice;
+  const byCondition = isFoil ? details.priceFoilByCondition : details.priceByCondition;
+  const listingCounts = isFoil ? details.listingCountFoilByCondition : details.listingCountByCondition;
+  const tcgMarket = range?.market ?? toNumberOrNull(isFoil ? row.tcg_price_foil : row.tcg_price);
+  const prices: PricingInputValues = {
+    orgMarket: toNumberOrNull(row.org_market),
+    tcgMarket: scaled(tcgMarket, factor),
+    tcgLow: scaled(range?.low, factor),
+    tcgConditionMarket: byCondition?.[condition ?? "NM"] ?? null,
+    cmLow: scaled(cardmarket?.low, factor),
+    cmTrend: scaled(cardmarket?.trend, factor),
+    cmAvg7: scaled(cardmarket?.avg7, factor),
+    cmAvg30: scaled(cardmarket?.avg30, factor),
+    ckRetail: scaled(toNumberOrNull(isFoil ? row.ck_price_foil : row.ck_price), factor),
+  };
+  const currentSourcePrice = toNumberOrNull(row.current_source_price);
+  return {
+    gameKey: row.game_key,
+    setCode: row.card_set,
+    rarity: row.card_rarity,
+    isFoil,
+    condition,
+    prices,
+    listingCount: listingCounts?.[condition ?? "NM"] ?? null,
+    trendPercent: {
+      7: trendPercent(currentSourcePrice, toNumberOrNull(row.source_price_7_days_ago)),
+      30: trendPercent(currentSourcePrice, toNumberOrNull(row.source_price_30_days_ago)),
+    },
+    cost: row.acquisition_currency === currency ? toNumberOrNull(row.acquisition_cost) : null,
+  };
+}
+
+function keepLargestChanges(changes: RepriceChange[], limit: number): RepriceChange[] {
+  const delta = (change: RepriceChange) =>
+    Math.abs((change.nextPrice ?? 0) - (change.previousPrice ?? 0));
+  return changes.sort((a, b) => delta(b) - delta(a)).slice(0, limit);
+}
+
+async function writeRuleUpdates(
+  runner: Runner,
+  orgId: string,
+  updates: RepriceRuleUpdate[],
+  pricedAt: Date,
+): Promise<void> {
+  for (let i = 0; i < updates.length; i += REPRICE_UPDATE_CHUNK_SIZE) {
+    const values = sql.join(
+      updates
+        .slice(i, i + REPRICE_UPDATE_CHUNK_SIZE)
+        .map(
+          (update) =>
+            sql`(${update.id}::int, ${update.price}::float8, ${update.currency}::text, ${update.ruleId}::text)`,
+        ),
+      sql`, `,
+    );
+    await runner.execute(sql`
+      UPDATE ${collectionCards} AS cc
+      SET rule_sell_price = v.price,
+        rule_sell_currency = v.currency,
+        rule_sell_rule_id = v.rule_id,
+        rule_priced_at = ${pricedAt}
+      FROM (VALUES ${values}) AS v(id, price, currency, rule_id)
+      WHERE cc.id = v.id AND cc.org_id = ${orgId}
+    `);
+  }
+}
+
+async function convertMarginsToFixedPrices(
+  runner: Runner,
+  orgId: string,
+  conversions: RepriceMarginConversion[],
+  currency: string,
+): Promise<void> {
+  for (let i = 0; i < conversions.length; i += REPRICE_UPDATE_CHUNK_SIZE) {
+    const values = sql.join(
+      conversions
+        .slice(i, i + REPRICE_UPDATE_CHUNK_SIZE)
+        .map((conversion) => sql`(${conversion.id}::int, ${conversion.fixedPrice}::float8)`),
+      sql`, `,
+    );
+    await runner.execute(sql`
+      UPDATE ${collectionCards} AS cc
+      SET sell_price_fixed = v.fixed_price,
+        sell_price_currency = CASE WHEN v.fixed_price IS NULL THEN NULL ELSE ${currency}::text END,
+        sell_markup_percent = NULL
+      FROM (VALUES ${values}) AS v(id, fixed_price)
+      WHERE cc.id = v.id AND cc.org_id = ${orgId}
+    `);
+  }
+}
+
+export async function markOrgRepriced(runner: Runner, orgId: string, repricedAt: Date): Promise<void> {
+  await runner.execute(sql`
+    UPDATE ${orgSettings}
+    SET sell_config = jsonb_set(COALESCE(sell_config, '{}'::jsonb), '{lastRepricedAt}', to_jsonb(${repricedAt.toISOString()}::text))
+    WHERE org_id = ${orgId}
+  `);
+}
+
+export async function runReprice(
+  runner: Runner,
+  orgId: string,
+  pricing: OrgPricing,
+  config: SellPriceConfig,
+  scope: RepriceScope,
+  options: RepriceOptions,
+): Promise<RepriceSummary> {
+  const { apply } = options;
+  const rules = sellPricingRules(config);
+  const currency = PRICE_SOURCE_FIELDS[pricing.source].currency;
+  const pricedAt = new Date();
+  const ruleCounts = new Map<string, number>();
+  let changes: RepriceChange[] = [];
+  const summary: RepriceSummary = {
+    currency,
+    cardCount: 0,
+    changedCount: 0,
+    unmatchedCount: 0,
+    totalBefore: 0,
+    totalAfter: 0,
+    ruleCounts: [],
+    changes: [],
+    isApplied: apply,
+  };
+  let afterId = 0;
+  for (;;) {
+    const rows = await loadRepricePage(runner, orgId, pricing, scope, options, afterId);
+    if (rows.length === 0) break;
+    afterId = rows[rows.length - 1].id;
+    const updates: RepriceRuleUpdate[] = [];
+    const conversions: RepriceMarginConversion[] = [];
+    for (const row of rows) {
+      const inputs = repriceInputsFromRow(row, pricing, currency);
+      const result = evaluatePricingRules(inputs, rules, currency);
+      const currentRule = toSellRule({
+        sellMarkupPercent: row.sell_markup_percent,
+        sellPriceFixed: row.sell_price_fixed,
+        sellPriceCurrency: row.sell_price_currency,
+        ruleSellPrice: row.rule_sell_price,
+        ruleSellCurrency: row.rule_sell_currency,
+      });
+      const previousPrice = cardSellPrice(inputs.prices.orgMarket, currentRule, config, currency);
+      const convertsMargin = currentRule.markupPercent != null;
+      const nextRule = {
+        ...currentRule,
+        markupPercent: null,
+        fixedPrice: convertsMargin ? previousPrice : currentRule.fixedPrice,
+        fixedCurrency: convertsMargin ? (previousPrice == null ? null : currency) : currentRule.fixedCurrency,
+        rulePrice: result?.price ?? null,
+        ruleCurrency: result ? currency : null,
+      };
+      if (convertsMargin) conversions.push({ id: row.id, fixedPrice: previousPrice });
+      const nextPrice = cardSellPrice(inputs.prices.orgMarket, nextRule, config, currency);
+      summary.cardCount += 1;
+      summary.totalBefore += previousPrice ?? 0;
+      summary.totalAfter += nextPrice ?? 0;
+      if (result) ruleCounts.set(result.ruleId, (ruleCounts.get(result.ruleId) ?? 0) + 1);
+      else summary.unmatchedCount += 1;
+      if (previousPrice !== nextPrice) {
+        summary.changedCount += 1;
+        changes.push({
+          scanId: row.guid,
+          name: row.card_name ?? "",
+          setCode: row.card_set,
+          collectorNumber: row.card_collector_number,
+          isFoil: inputs.isFoil,
+          condition: inputs.condition,
+          previousPrice,
+          nextPrice,
+          ruleId: result?.ruleId ?? null,
+        });
+        if (changes.length > REPRICE_PREVIEW_MAX_ROWS * REPRICE_CHANGES_TRIM_FACTOR) {
+          changes = keepLargestChanges(changes, REPRICE_PREVIEW_MAX_ROWS);
+        }
+      }
+      const ruleId = result?.ruleId ?? null;
+      if (
+        row.rule_priced_at == null ||
+        nextRule.rulePrice !== row.rule_sell_price ||
+        nextRule.ruleCurrency !== row.rule_sell_currency ||
+        ruleId !== row.rule_sell_rule_id
+      ) {
+        updates.push({ id: row.id, price: nextRule.rulePrice, currency: nextRule.ruleCurrency, ruleId });
+      }
+    }
+    if (apply) {
+      await writeRuleUpdates(runner, orgId, updates, pricedAt);
+      await convertMarginsToFixedPrices(runner, orgId, conversions, currency);
+    }
+    if (rows.length < REPRICE_PAGE_SIZE) break;
+  }
+  if (apply && !scope.collectionGuid && !scope.scanIds && !options.onlyUnpriced) {
+    await markOrgRepriced(runner, orgId, pricedAt);
+  }
+  summary.totalBefore = Math.round(summary.totalBefore * 100) / 100;
+  summary.totalAfter = Math.round(summary.totalAfter * 100) / 100;
+  summary.ruleCounts = [...ruleCounts].map(([ruleId, count]) => ({ ruleId, count }));
+  summary.changes = keepLargestChanges(changes, REPRICE_PREVIEW_MAX_ROWS);
+  return summary;
+}
+
+export async function repriceOrgsWithAutoReprice(log: (message: string) => void): Promise<void> {
+  const orgs = await db
+    .select({ orgId: orgSettings.orgId })
+    .from(orgSettings)
+    .where(sql`${orgSettings.sellConfig} ->> 'autoRepriceAfterPriceSync' = 'true'`);
+  let repricedOrgs = 0;
+  let failedOrgs = 0;
+  for (const { orgId } of orgs) {
+    try {
+      const summary = await db.transaction(async (tx) => {
+        if (!(await orgHasFeature(tx, orgId, "businessTools"))) return null;
+        const config = await loadSellPriceConfig(tx, orgId);
+        const pricing = await loadOrgPricing(tx, orgId);
+        const result = await runReprice(tx, orgId, pricing, config, {}, { apply: true, onlyUnpriced: false });
+        if (result.changedCount > 0) {
+          await logActivity(tx, {
+            orgId,
+            userId: null,
+            action: "cards.repriced",
+            summary: `${result.changedCount}`,
+            details: {
+              count: result.changedCount,
+              totalBefore: result.totalBefore,
+              totalAfter: result.totalAfter,
+              currency: result.currency,
+              isAutomatic: true,
+            },
+          });
+        }
+        return result;
+      });
+      if (summary) repricedOrgs += 1;
+    } catch (err) {
+      failedOrgs += 1;
+      console.error("[reprice] Auto-reprice failed for org", orgId, err);
+    }
+  }
+  log(`Auto-reprice: ${repricedOrgs} orgs repriced, ${failedOrgs} failed.`);
+}

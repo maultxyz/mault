@@ -1,7 +1,7 @@
 import {
   toBusinessPermissions,
   toBuylistConfig,
-  toSellPriceConfig,
+  mergeSellPriceConfigUpdate,
   type BusinessSettings,
 } from "@magic-vault/shared";
 import { Hono } from "hono";
@@ -29,10 +29,11 @@ export const businessSettingsRoute = new Hono<AppEnv>()
     return businessQuery(c, async (tx, access) => {
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
+      const storedSell = (await loadBusinessSettings(tx, orgId)).sell;
       const sell =
         body.sell === undefined
-          ? (await loadBusinessSettings(tx, orgId)).sell
-          : toSellPriceConfig(body.sell);
+          ? storedSell
+          : mergeSellPriceConfigUpdate(storedSell, body.sell, new Date());
       const values = {
         buylistConfig: buylist,
         sellConfig: sell,

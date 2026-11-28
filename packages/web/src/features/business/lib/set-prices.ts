@@ -1,11 +1,15 @@
 import type { SetPricesTab } from "@/lib/interfaces/business";
 import type { BusinessAccess, CardSellRule, SellPriceMode } from "@magic-vault/shared";
 
-export function setPricesTabsFor(access: BusinessAccess | null): SetPricesTab[] {
+export function setPricesTabsFor(
+  access: BusinessAccess | null,
+  hasPricingRules: boolean,
+): SetPricesTab[] {
   if (!access || access.isLocked) return [];
   const tabs: SetPricesTab[] = [];
   if (access.canManageSettings) tabs.push("sell");
   if (access.canViewCosts) tabs.push("cost");
+  if (access.canManageSettings && hasPricingRules) tabs.push("reprice");
   return tabs;
 }
 

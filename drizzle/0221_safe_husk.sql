@@ -1,0 +1,1 @@
+CREATE INDEX "collection_cards_org_unpriced_idx" ON "collection_cards" USING btree ("org_id","id") WHERE "collection_cards"."rule_priced_at" IS NULL;

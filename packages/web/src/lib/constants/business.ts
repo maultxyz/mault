@@ -5,13 +5,20 @@ import type {
 import type {
   BusinessBadgeVariant,
   BusinessStatus,
+  PricingRuleTemplate,
   SetPricesTab,
 } from "@/lib/interfaces/business";
 import type { PickImportFormValues } from "@/schemas/business.schema";
+import type { PricingRuleFormValues } from "@/schemas/pricing-rule-form.schema";
 import {
   IconBookmark,
   IconCash,
+  IconCoins,
   IconPackageExport,
+  IconPencil,
+  IconShieldCheck,
+  IconSparkles,
+  IconTrendingDown,
   IconTruckDelivery,
 } from "@tabler/icons-react";
 import { CARD_RESERVATION_REQUEST_PARAM } from "@/lib/constants/card-reservations";
@@ -25,6 +32,7 @@ import {
   type CardCostFormValues,
   type SellPriceFormValues,
   type CsvImportField,
+  type RepriceScope,
 } from "@magic-vault/shared";
 
 export const ORDERS_PATH = "/app/orders";
@@ -190,13 +198,10 @@ export const INTAKE_CARD_PARAM = "card";
 export const INTAKE_REVIEW_PARAM = "review";
 export const RECEIPT_PRINT_PARAM = "print";
 
-export const SET_PRICES_TABS = ["sell", "cost"] as const;
+export const SET_PRICES_TABS = ["sell", "cost", "reprice"] as const;
 export const SELL_PRICE_ONLY_TABS: readonly SetPricesTab[] = ["sell"];
-export const SELL_PRICE_EXAMPLE_MARKET_PRICE = 10;
-export const SELL_PRICE_PREVIEW_MARKET_PRICES = [0.5, 3.37, 10, 48.2] as const;
 export const SELL_PRICE_FORM_DEFAULT_VALUES: SellPriceFormValues = {
   mode: "default",
-  markupPercent: 20,
   fixedPrice: 0,
 };
 export const CARD_COST_FORM_DEFAULT_VALUES: CardCostFormValues = {
@@ -279,3 +284,74 @@ export const SHOP_CATALOG_EDITOR_SKELETON_SECTIONS: readonly SettingsSectionSkel
   { fields: 1 },
   { fields: 2 },
 ];
+
+export const PRICING_RULE_NONE_OPTION = "none";
+export const PRICING_RULE_ANY_GAME_OPTION = "any";
+export const PRICING_RULE_NEW_ID = "new";
+export const PRICING_RULE_ADJUST_DIRECTIONS = ["none", "lower", "raise"] as const;
+export const PRICING_RULE_ADJUST_UNITS = ["percent", "amount"] as const;
+export const PRICING_RULE_LOWER_PERCENT_MAX = 90;
+export const PRICING_RULE_FALLBACK_SLOTS = 2;
+export const PRICING_RULE_EXAMPLE_MARKET_PRICES = [0.5, 5, 25, 100] as const;
+export const PRICING_SETTINGS_TABS = ["market", "selling", "buying"] as const;
+export const PRICING_SETTINGS_TAB_PARAM = "tab";
+export const PRICING_RULES_HOW_IT_WORKS_STEPS = ["first", "second", "third"] as const;
+export const PRICING_SETTINGS_SELLING_PATH = "/app/settings/pricing?tab=selling";
+export const PRICING_RULE_PATH_PATTERN = "/app/settings/pricing/rules/:ruleId";
+
+export function pricingRulePath(ruleId: string): string {
+  return `/app/settings/pricing/rules/${ruleId}`;
+}
+
+export const PRICING_RULE_FORM_DEFAULT_VALUES: PricingRuleFormValues = {
+  name: "",
+  isEnabled: true,
+  coversAllCards: true,
+  gameKey: "",
+  setCodes: [],
+  rarities: [],
+  finish: "any",
+  conditions: [],
+  minBasePrice: null,
+  maxBasePrice: null,
+  minListingCount: null,
+  maxListingCount: null,
+  trendDays: 7,
+  minTrendPercent: null,
+  maxTrendPercent: null,
+  startFrom: "orgMarket",
+  fallbackInputs: [],
+  adjustDirection: "none",
+  adjustValue: null,
+  adjustUnit: "percent",
+  floorInput: null,
+  minPrice: null,
+  maxPrice: null,
+  minMarginOverCostPercent: null,
+  rounding: "none",
+};
+
+export const PRICING_RULE_TEMPLATES: readonly PricingRuleTemplate[] = [
+  {
+    key: "undercut",
+    icon: IconTrendingDown,
+    values: { adjustDirection: "lower", adjustValue: 5, adjustUnit: "percent", rounding: "ninetyNine" },
+  },
+  {
+    key: "bulkMinimum",
+    icon: IconCoins,
+    values: { coversAllCards: false, maxBasePrice: 0.5, minPrice: 0.25 },
+  },
+  {
+    key: "protectMargin",
+    icon: IconShieldCheck,
+    values: { minMarginOverCostPercent: 20 },
+  },
+  {
+    key: "premiumFoils",
+    icon: IconSparkles,
+    values: { coversAllCards: false, finish: "foil", adjustDirection: "raise", adjustValue: 10, adjustUnit: "percent" },
+  },
+  { key: "scratch", icon: IconPencil, values: {} },
+];
+export const REPRICE_ALL_INVENTORY_SCOPE: RepriceScope = {};

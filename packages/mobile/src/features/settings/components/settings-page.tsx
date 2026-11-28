@@ -28,6 +28,7 @@ export function SettingsPage({
   isSaveBarVisible,
   onSaveBarDiscard,
   isLeavingWithoutGuard = false,
+  tabs,
   children,
 }: SettingsPageProps) {
   const { t } = useTranslation();
@@ -51,7 +52,7 @@ export function SettingsPage({
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <Screen
         onRefresh={onRefresh}
-        header={<PageHeader title={title} subtitle={subtitle ?? org?.name} onBack={() => router.back()} />}
+        header={<PageHeader title={title} subtitle={subtitle ?? org?.name} onBack={() => router.back()} tabs={tabs} />}
       >
         {isLoadError ? (
           <QueryErrorState

@@ -86,21 +86,6 @@
         "label": "Aktivität des Teams sehen",
         "description": "Durchsatz pro Person und das Aktivitätsprotokoll."
       }
-    },
-    "sell": {
-      "heading": "Verkaufspreise",
-      "description": "So bepreisen deine Shop-Kataloge und Preisetiketten Karten: Marktpreis plus deine Marge, danach gerundet. Eine andere Marge oder einen Festpreis legst du für ausgewählte Karten mit Preise festlegen fest.",
-      "defaultMarkup": "Standardmarge (%)",
-      "defaultMarkupHint": "Wird auf den Marktpreis aufgeschlagen. Eine negative Zahl gibt einen Rabatt.",
-      "rounding": "Preise runden",
-      "roundingModes": {
-        "none": "Nicht runden",
-        "quarter": "Auf die nächsten 0,25 aufrunden",
-        "ninetyNine": "Auf die nächsten ,99 aufrunden",
-        "whole": "Auf den nächsten ganzen Betrag aufrunden"
-      },
-      "preview": "Beispielhafte Verkaufspreise",
-      "previewItem": "Karte für {{market}} kostet {{price}}"
     }
   },
   "overview": {
@@ -763,7 +748,8 @@
       "orderSorterPickPresetsCleaned": "Verwendete Sorter-Vorlagen verworfen",
       "tradeRecorded": "Tausch erfasst",
       "reservationCollected": "Reservierung abgeholt",
-      "reservationReleased": "Reservierung freigegeben"
+      "reservationReleased": "Reservierung freigegeben",
+      "cardsRepriced": "Karten neu bepreist"
     },
     "messages": {
       "cardCorrected": "{{from}} zu {{to}} korrigiert",
@@ -799,7 +785,9 @@
       "orderSorterPickPresetsCleaned": "Hat {{summary}} verwendete Sorter-Vorlagen verworfen",
       "tradeRecorded": "Hat einen Tausch vor Ort mit {{summary}} erfasst",
       "reservationCollected": "Reservierung von {{summary}} als abgeholt markiert",
-      "reservationReleased": "Reservierung von {{summary}} freigegeben"
+      "reservationReleased": "Reservierung von {{summary}} freigegeben",
+      "cardsRepriced_one": "{{count}} Karte neu bepreist",
+      "cardsRepriced_other": "{{count}} Karten neu bepreist"
     }
   },
   "accuracy": {
@@ -1167,24 +1155,22 @@
     "tabsLabel": "Festzulegender Preis",
     "tabs": {
       "sell": "Verkaufspreis",
-      "cost": "Einkaufspreis"
+      "cost": "Einkaufspreis",
+      "reprice": "Regeln"
     },
     "sell": {
       "modeLabel": "Verkaufspreis",
       "modes": {
-        "default": "Standard verwenden",
-        "markup": "Markt + %",
+        "default": "Preisregeln verwenden",
         "fixed": "Festpreis"
       },
-      "markupLabel": "Marge (%)",
       "fixedLabel": "Preis pro Karte",
-      "example": "Eine Karte im Wert von {{market}} kostet {{price}}.",
       "fixedExample": "Jede Karte kostet {{price}}, egal wie sich der Markt entwickelt.",
-      "defaultHint": "Folgt der Standardmarge von {{percent}} % aus Einstellungen > Preise.",
       "apply_one": "Verkaufspreis für {{count}} Karte festlegen",
       "apply_other": "Verkaufspreis für {{count}} Karten festlegen",
       "applied_one": "Verkaufspreis für {{count}} Karte festgelegt",
-      "applied_other": "Verkaufspreis für {{count}} Karten festgelegt"
+      "applied_other": "Verkaufspreis für {{count}} Karten festgelegt",
+      "rulesHint": "Die Karte folgt deinen Preisregeln unter Einstellungen > Preise."
     },
     "cost": {
       "modeLabel": "Betrag ist",
@@ -1217,9 +1203,10 @@
     "market": "Marktpreis",
     "sell": "Angebotspreis",
     "rules": {
-      "default": "Standardmarge ({{percent}})",
       "markup": "Markt {{percent}}",
-      "fixed": "Festpreis"
+      "fixed": "Festpreis",
+      "pricingRule": "Regel: {{name}}, bepreist am {{date}}",
+      "everythingElse": "Regel Alles andere"
     },
     "editSellPrice": "Verkaufspreis bearbeiten",
     "costLabel": "Bezahlt ({{currency}})",
@@ -1297,5 +1284,260 @@
     "cardCount_one": "{{count}} Karte",
     "cardCount_other": "{{count}} Karten",
     "offer": "Angebot {{amount}}"
+  },
+  "pricingRules": {
+    "heading": "Preisregeln",
+    "description": "Die Verkaufspreise deines Shops kommen aus diesen Regeln, mit aktuellen Preisen von TCGplayer, Cardmarket und Card Kingdom.",
+    "howItWorks": {
+      "title": "So funktionieren Preisregeln",
+      "first": "Jede Regel wählt Karten aus und legt fest, wie sie bepreist werden.",
+      "second": "Regeln werden von oben nach unten geprüft. Die erste passende Regel setzt den Preis.",
+      "third": "Karten ohne passende Regel verwenden Alles andere ganz unten, damit jede Karte einen Preis hat."
+    },
+    "emptyTitle": "Noch keine Preisregeln",
+    "emptyDescription": "Füge eine Regel hinzu, um den Markt zu unterbieten, Mindestpreise festzulegen oder deinen Gewinn zu sichern. Beispiele helfen beim Einstieg.",
+    "add": "Regel hinzufügen",
+    "off": "Aus",
+    "enable": "{{name}} verwenden",
+    "edit": "{{name}} bearbeiten",
+    "moveUp": "{{name}} nach oben",
+    "moveDown": "{{name}} nach unten",
+    "autoReprice": "Nach dem nächtlichen Preisupdate automatisch neu bepreisen",
+    "autoRepriceHint": "Wendet deine Regeln auf den gesamten Bestand an, sobald neue Preise da sind. Jeder Lauf erscheint unter Aktivität.",
+    "changedSinceReprice": "Deine Regeln wurden nach der letzten vollständigen Neubepreisung geändert. Bepreise deinen Bestand neu, um sie zu verwenden.",
+    "editOnDesktop": "Regeln lassen sich auf einem größeren Bildschirm erstellen und bearbeiten.",
+    "reprice": "Bestand neu bepreisen",
+    "repriceHint": "Sieh dir die Änderungen an, bevor etwas aktualisiert wird.",
+    "saveFirst": "Speichere deine Änderungen vor dem Neubepreisen.",
+    "inputs": {
+      "orgMarket": "Marktpreis",
+      "tcgMarket": "TCGplayer Marktpreis",
+      "tcgLow": "TCGplayer Tiefstpreis",
+      "tcgConditionMarket": "TCGplayer Preis für diesen Zustand",
+      "cmLow": "Cardmarket Tiefstpreis",
+      "cmTrend": "Cardmarket Preistrend",
+      "cmAvg7": "Cardmarket 7-Tage-Durchschnitt",
+      "cmAvg30": "Cardmarket 30-Tage-Durchschnitt",
+      "ckRetail": "Card Kingdom Preis"
+    },
+    "inputHelp": {
+      "orgMarket": "Der Preis, den du überall in der App siehst, aus der Preisquelle unter Marktpreise.",
+      "tcgMarket": "Wofür Karten zuletzt auf TCGplayer verkauft wurden.",
+      "tcgLow": "Das günstigste Angebot auf TCGplayer. Gut zum Unterbieten.",
+      "tcgConditionMarket": "Wofür Karten im selben Zustand zuletzt auf TCGplayer verkauft wurden.",
+      "cmLow": "Das günstigste Angebot auf Cardmarket. Gut zum Unterbieten.",
+      "cmTrend": "Die Schätzung von Cardmarket für den aktuellen Preis.",
+      "cmAvg7": "Durchschnittlicher Verkaufspreis auf Cardmarket in der letzten Woche.",
+      "cmAvg30": "Durchschnittlicher Verkaufspreis auf Cardmarket im letzten Monat. Stabiler als der Trend.",
+      "ckRetail": "Wofür Card Kingdom die Karte verkauft."
+    },
+    "summary": {
+      "heading": "Diese Regel auf einen Blick",
+      "cardsLabel": "Karten",
+      "priceLabel": "Preis",
+      "limitsLabel": "Grenzen",
+      "noLimits": "Keine Grenzen",
+      "allCards": "Alle Karten",
+      "game": "Spiel: {{value}}",
+      "sets": "Sets: {{value}}",
+      "rarities": "Seltenheit: {{value}}",
+      "finish": {
+        "nonfoil": "Nur Nicht-Foil",
+        "foil": "Nur Foil"
+      },
+      "conditions": "Zustand: {{value}}",
+      "value": "Wert {{value}}",
+      "listings": "TCGplayer-Angebote: {{value}}",
+      "trend": {
+        "7": "Preisänderung in 7 Tagen: {{value}}",
+        "30": "Preisänderung in 30 Tagen: {{value}}"
+      },
+      "rangeBetween": "{{min}} bis {{max}}",
+      "rangeAtLeast": "{{min}} oder mehr",
+      "rangeAtMost": "bis {{max}}",
+      "startsFrom": "Verwendet: {{input}}",
+      "fallbacks": "Falls fehlend: {{inputs}}",
+      "raise": "Dann um {{amount}} erhöht",
+      "lower": "Dann um {{amount}} gesenkt",
+      "floorInput": "Nie unter: {{input}}",
+      "minPrice": "Nie unter {{price}}",
+      "maxPrice": "Nie über {{price}}",
+      "margin": "Mindestens {{percent}} über deinem Einkaufspreis",
+      "examples": "Beispiele",
+      "exampleMarket": "Wenn der Preis",
+      "exampleSells": "Verkaufst du für",
+      "examplesHint": "Die Beispiele gehen davon aus, dass jede Preisquelle denselben Betrag zeigt.",
+      "everythingElse": "Jede Karte, zu der keine Regel darüber passt"
+    },
+    "rounding": {
+      "quarter": "Auf die nächsten 0,25 aufgerundet",
+      "ninetyNine": "Auf ,99 aufgerundet",
+      "whole": "Auf einen ganzen Betrag aufgerundet"
+    },
+    "roundingOptions": {
+      "none": "Nicht runden",
+      "quarter": "Auf die nächsten 0,25",
+      "ninetyNine": "Auf die nächsten ,99",
+      "whole": "Auf den nächsten ganzen Betrag"
+    },
+    "conditions": {
+      "NM": "Near Mint",
+      "LP": "Leicht bespielt",
+      "MP": "Mäßig bespielt",
+      "HP": "Stark bespielt",
+      "DMG": "Beschädigt"
+    },
+    "finishes": {
+      "any": "Alle",
+      "nonfoil": "Nicht-Foil",
+      "foil": "Foil"
+    },
+    "trendDays": {
+      "7": "7 Tage",
+      "30": "30 Tage"
+    },
+    "templates": {
+      "undercut": {
+        "name": "Markt unterbieten",
+        "description": "Etwas unter dem Marktpreis verkaufen, damit deine Karten zuerst weggehen."
+      },
+      "bulkMinimum": {
+        "name": "Mindestpreis für günstige Karten",
+        "description": "Günstige Karten nie unter einem festen Betrag verkaufen."
+      },
+      "protectMargin": {
+        "name": "Gewinn sichern",
+        "description": "Eine Karte nie unter deinem Einkaufspreis plus Marge verkaufen."
+      },
+      "premiumFoils": {
+        "name": "Mehr für Foils verlangen",
+        "description": "Auf Foil-Karten etwas aufschlagen."
+      },
+      "scratch": {
+        "name": "Ohne Vorlage beginnen",
+        "description": "Alle Schritte selbst ausfüllen."
+      }
+    },
+    "editor": {
+      "newTitle": "Neue Preisregel",
+      "editTitle": "Preisregel bearbeiten",
+      "description": "Beantworte drei Fragen. Die Zusammenfassung rechts zeigt genau, was die Regel tut.",
+      "back": "Zurück zu den Preisen",
+      "save": "Regel speichern",
+      "delete": "Regel löschen",
+      "saved": "{{name}} gespeichert",
+      "deleted": "{{name}} gelöscht",
+      "deleteTitle": "{{name}} löschen?",
+      "deleteDescription": "Damit bepreiste Karten behalten ihren aktuellen Preis bis zur nächsten Neubepreisung.",
+      "fixErrors": "Einige Angaben brauchen eine Korrektur. Prüfe die markierten Felder.",
+      "notFound": "Regel nicht gefunden",
+      "notFoundDescription": "Sie wurde vielleicht gelöscht. Geh zurück zu den Preisen, um deine Regeln zu sehen.",
+      "defaultName": "Meine Preisregel",
+      "templatesTitle": "Mit einem Beispiel beginnen",
+      "templatesDescription": "Wähle das passendste Beispiel. Du kannst danach alles ändern.",
+      "name": "Name der Regel",
+      "nameHint": "Nur du siehst ihn. Wähle etwas, das dich an den Zweck der Regel erinnert.",
+      "enabled": "Regel ist aktiv",
+      "enabledHint": "Schalte sie aus, um sie zu behalten, ohne sie zu verwenden.",
+      "noLimit": "Keine Grenze",
+      "cards": {
+        "title": "Welche Karten soll die Regel bepreisen?",
+        "description": "Nimm alle Karten oder grenze sie mit Filtern ein.",
+        "all": "Alle meine Karten",
+        "allDescription": "Jede Karte in deinem Bestand.",
+        "some": "Nur bestimmte Karten",
+        "someDescription": "Nach Spiel, Ausführung, Wert, Zustand und mehr auswählen.",
+        "game": "Spiel",
+        "anyGame": "Jedes Spiel",
+        "finish": "Ausführung",
+        "minValue": "Wert mindestens ({{currency}})",
+        "maxValue": "Wert höchstens ({{currency}})",
+        "conditions": "Zustand",
+        "conditionsHint": "Nichts ankreuzen, um alle Zustände einzuschließen.",
+        "sets": "Set-Codes",
+        "setsPlaceholder": "zum Beispiel MKM, OTJ",
+        "setsHint": "Mit Kommas trennen. Leer lassen für alle Sets.",
+        "rarities": "Seltenheiten",
+        "raritiesPlaceholder": "zum Beispiel rare, mythic",
+        "raritiesHint": "Mit Kommas trennen. Leer lassen für alle Seltenheiten.",
+        "moreFilters": "Weitere Filter",
+        "listingsTitle": "Wie viele Verkäufer sie haben",
+        "listingsHint": "Basiert auf TCGplayer-Angeboten. Wenige Angebote bedeuten meist, dass du mehr verlangen kannst.",
+        "minListings": "Mindestens (Angebote)",
+        "maxListings": "Höchstens (Angebote)",
+        "trendTitle": "Wie sich der Preis entwickelt",
+        "trendHint": "Zum Beispiel nur Karten, deren Preis um 10 % oder mehr gestiegen ist. Negative Zahlen für fallende Preise.",
+        "trendDays": "In den letzten",
+        "minTrend": "Änderung mindestens (%)",
+        "maxTrend": "Änderung höchstens (%)"
+      },
+      "price": {
+        "title": "Welchen Preis sollen sie bekommen?",
+        "description": "Wähle einen Ausgangspreis und passe ihn bei Bedarf an.",
+        "startFrom": "Ausgehend von",
+        "adjust": "Dann",
+        "directions": {
+          "none": "So lassen",
+          "lower": "Senken",
+          "raise": "Erhöhen"
+        },
+        "amountLabels": {
+          "lower": "Senken um",
+          "raise": "Erhöhen um"
+        },
+        "unit": "Um einen",
+        "units": {
+          "percent": "Prozentsatz",
+          "amount": "Festen Betrag ({{currency}})"
+        },
+        "fallbacksTitle": "Ersatzpreise (optional)",
+        "fallbacksHint": "Manche Karten haben bei einer Quelle keinen Preis. Wähle, was stattdessen verwendet wird.",
+        "fallbackSlots": {
+          "0": "Falls fehlend",
+          "1": "Falls auch das fehlt"
+        },
+        "noFallback": "Kein Ersatz"
+      },
+      "limits": {
+        "title": "Grenzen? (optional)",
+        "description": "Sicherheitsnetze, damit ein Preis nie zu niedrig oder zu hoch wird.",
+        "floorInput": "Nie verkaufen unter",
+        "noFloor": "Keine Mindestpreisquelle",
+        "floorInputHint": "Zum Beispiel TCGplayers Tiefstpreis um 5 % senken, aber nie unter den Cardmarket-Trend.",
+        "minPrice": "Niedrigster Preis ({{currency}})",
+        "maxPrice": "Höchster Preis ({{currency}})",
+        "margin": "Gewinn über Einkaufspreis (%)",
+        "marginHint": "Gilt nur für Karten, bei denen du den Einkaufspreis eingetragen hast.",
+        "rounding": "Preise runden"
+      },
+      "fallbackTitle": "Alles andere bearbeiten",
+      "fallbackDescription": "Diese Regel bepreist jede Karte, zu der keine andere Regel passt.",
+      "fallbackNote": "Alles andere kommt immer zuletzt und deckt jede Karte ab, zu der keine andere Regel passt, damit jede Karte einen Preis hat. Sie kann nicht ausgeschaltet oder gelöscht werden."
+    },
+    "everythingElse": "Alles andere",
+    "alwaysLast": "Immer zuletzt",
+    "addHint": "Füge Regeln hinzu, um manche Karten anders zu bepreisen, zum Beispiel Foils oder günstige Karten. Sie werden vor Alles andere geprüft."
+  },
+  "reprice": {
+    "title": "Mit deinen Regeln neu bepreisen",
+    "description": "Prüfe, was deine Preisregeln ändern, und übernimm dann die neuen Preise.",
+    "loadFailed": "Die neuen Preise konnten nicht berechnet werden.",
+    "cardCount": "Geprüfte Karten",
+    "changedCount": "Geänderte Preise",
+    "unmatchedCount": "Karten ohne Preis",
+    "listedValue": "Gelisteter Wert",
+    "becomes": "wird zu",
+    "byRule": "Karten pro Regel",
+    "cards_one": "{{count}} Karte",
+    "cards_other": "{{count}} Karten",
+    "deletedRule": "Gelöschte Regel",
+    "foil": "Foil",
+    "noChanges": "Alle Preise entsprechen bereits deinen Regeln.",
+    "changesHeading": "Größte Änderungen (bis zu {{count}})",
+    "apply_one": "{{count}} neuen Preis übernehmen",
+    "apply_other": "{{count}} neue Preise übernehmen",
+    "applied_one": "{{count}} Karte neu bepreist",
+    "applied_other": "{{count}} Karten neu bepreist",
+    "noRule": "Kein Preis"
   }
 }

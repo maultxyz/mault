@@ -1,0 +1,112 @@
+import type {
+  PRICING_INPUTS,
+  PRICING_RULE_FINISHES,
+  PRICING_RULE_TREND_DAYS,
+} from "../constants/pricing-rules.constant";
+import type { CardCondition } from "./card-condition.interface";
+import type { PriceLabelRoundingMode } from "./price-labels.interface";
+
+export type PricingInput = (typeof PRICING_INPUTS)[number];
+
+export type PricingRuleFinish = (typeof PRICING_RULE_FINISHES)[number];
+
+export type PricingRuleTrendDays = (typeof PRICING_RULE_TREND_DAYS)[number];
+
+export interface PricingRuleMatch {
+  gameKeys: string[];
+  setCodes: string[];
+  rarities: string[];
+  finish: PricingRuleFinish;
+  conditions: CardCondition[];
+  minBasePrice: number | null;
+  maxBasePrice: number | null;
+  minListingCount: number | null;
+  maxListingCount: number | null;
+  trendDays: PricingRuleTrendDays;
+  minTrendPercent: number | null;
+  maxTrendPercent: number | null;
+}
+
+export interface PricingRulePrice {
+  inputs: PricingInput[];
+  adjustPercent: number;
+  adjustAmount: number;
+  floorInput: PricingInput | null;
+  minPrice: number | null;
+  maxPrice: number | null;
+  minMarginOverCostPercent: number | null;
+  rounding: PriceLabelRoundingMode;
+}
+
+export interface PricingRule {
+  id: string;
+  name: string;
+  isEnabled: boolean;
+  match: PricingRuleMatch;
+  price: PricingRulePrice;
+}
+
+export type PricingInputValues = Record<PricingInput, number | null>;
+
+export interface RepriceCardInputs {
+  gameKey: string;
+  setCode: string | null;
+  rarity: string | null;
+  isFoil: boolean;
+  condition: CardCondition | null;
+  prices: PricingInputValues;
+  listingCount: number | null;
+  trendPercent: Record<PricingRuleTrendDays, number | null>;
+  cost: number | null;
+}
+
+export interface PricingRuleResult {
+  price: number;
+  ruleId: string;
+}
+
+export interface RepriceScope {
+  collectionGuid?: string;
+  scanIds?: string[];
+}
+
+export interface RepriceChange {
+  scanId: string;
+  name: string;
+  setCode: string | null;
+  collectorNumber: string | null;
+  isFoil: boolean;
+  condition: CardCondition | null;
+  previousPrice: number | null;
+  nextPrice: number | null;
+  ruleId: string | null;
+}
+
+export interface RepriceRuleCount {
+  ruleId: string;
+  count: number;
+}
+
+export interface RepriceSummary {
+  currency: string;
+  cardCount: number;
+  changedCount: number;
+  unmatchedCount: number;
+  totalBefore: number;
+  totalAfter: number;
+  ruleCounts: RepriceRuleCount[];
+  changes: RepriceChange[];
+  isApplied: boolean;
+}
+
+export interface PricingRuleDescriptionContext {
+  translate: (key: string, values?: Record<string, string | number>) => string;
+  formatPrice: (value: number) => string;
+  gameName: (gameKey: string) => string;
+}
+
+export interface PricingRuleDescription {
+  cards: string[];
+  price: string[];
+  limits: string[];
+}

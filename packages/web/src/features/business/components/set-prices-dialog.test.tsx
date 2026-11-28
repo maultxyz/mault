@@ -67,9 +67,10 @@ describe("SetPricesDialog", () => {
     );
     fireEvent.click(screen.getByRole("tab", { name: "setPrices.tabs.cost" }));
     fireEvent.click(screen.getByRole("tab", { name: "setPrices.tabs.sell" }));
-    fireEvent.click(screen.getByRole("button", { name: "setPrices.sell.modes.markup" }));
+    expect(screen.queryByRole("button", { name: "setPrices.sell.modes.markup" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "setPrices.sell.modes.fixed" }));
     await waitFor(() => {
-      expect(screen.getByLabelText("setPrices.sell.markupLabel")).toBeTruthy();
+      expect(screen.getByLabelText("setPrices.sell.fixedLabel")).toBeTruthy();
     });
   });
 });

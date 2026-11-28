@@ -65,6 +65,7 @@ export function useBusinessSettingsDraft(): BusinessSettingsDraft {
     isDirty: !!data && form.formState.isDirty,
     isSaving: form.formState.isSubmitting,
     saveError,
+    savedSell: values.sell,
     save: () => {
       if (data) void form.handleSubmit(submit)();
     },

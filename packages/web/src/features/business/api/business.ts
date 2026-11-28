@@ -22,6 +22,7 @@ import type {
   CardSellPriceRequest,
   BusinessSettings,
   BusinessSettingsResponse,
+  BusinessSettingsUpdate,
   BuyPerformance,
   CardAcquisitionCost,
   CardAcquisitionCostInput,
@@ -66,6 +67,11 @@ import type {
   SorterPickReleaseResult,
   StatsRange,
   PosExportRequest,
+  PricingRule,
+  RepriceRequest,
+  RepriceScope,
+  SellPriceConfig,
+  RepriceSummary,
 } from "@magic-vault/shared";
 import {
   SALES_REPORT_BUY_PARAM,
@@ -84,6 +90,8 @@ export const businessKeys = {
     [...businessKeys.root(), "card-pricing", orgId, scanId] as const,
   overview: (orgId: string | undefined) =>
     [...businessKeys.root(), "overview", orgId] as const,
+  reprice: (orgId: string | undefined, scope: RepriceScope) =>
+    [...businessKeys.root(), "reprice", orgId, scope] as const,
   intakeRoot: () => [...businessKeys.root(), "intake"] as const,
   intakeList: (orgId: string | undefined, page: PageRequest) =>
     [...businessKeys.intakeRoot(), "list", orgId, page] as const,
@@ -196,7 +204,32 @@ export function setCardCost(request: CardCostRequest) {
   return apiPut<Result<CardPricesUpdateResult>>("/api/business/cards/cost", request);
 }
 
-export function saveBusinessSettings(settings: BusinessSettings) {
+export function previewReprice(request: RepriceRequest) {
+  return apiPost<Result<RepriceSummary>>("/api/business/reprice/preview", request);
+}
+
+export const repricePreviewQueryOptions = (orgId: string | undefined, scope: RepriceScope) =>
+  queryOptions({
+    queryKey: businessKeys.reprice(orgId, scope),
+    queryFn: () => previewReprice(scope).then(unwrap),
+    enabled: !!orgId,
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+export function applyReprice(request: RepriceRequest) {
+  return apiPost<Result<RepriceSummary>>("/api/business/reprice/apply", request);
+}
+
+export function savePricingRule(rule: PricingRule) {
+  return apiPut<Result<SellPriceConfig>>(`/api/business/pricing-rules/${rule.id}`, rule);
+}
+
+export function deletePricingRule(ruleId: string) {
+  return apiDelete<Result<SellPriceConfig>>(`/api/business/pricing-rules/${ruleId}`);
+}
+
+export function saveBusinessSettings(settings: BusinessSettingsUpdate) {
   return apiPut<Result<BusinessSettings>>("/api/business/settings", settings);
 }
 

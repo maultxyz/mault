@@ -86,21 +86,6 @@
         "label": "See staff activity",
         "description": "Throughput per person and the activity log."
       }
-    },
-    "sell": {
-      "heading": "Selling prices",
-      "description": "How your shop catalogs and price labels price cards: the market price plus your margin, then rounded. Set a different margin or a fixed price on selected cards with Set prices.",
-      "defaultMarkup": "Default margin (%)",
-      "defaultMarkupHint": "Added to the market price. Use a negative number for a discount.",
-      "rounding": "Round prices",
-      "roundingModes": {
-        "none": "Don't round",
-        "quarter": "Up to the next 0.25",
-        "ninetyNine": "Up to the next .99",
-        "whole": "Up to the next whole amount"
-      },
-      "preview": "Example sell prices",
-      "previewItem": "{{market}} card sells for {{price}}"
     }
   },
   "overview": {
@@ -763,7 +748,8 @@
       "orderSorterPickPresetsCleaned": "Used sorter presets discarded",
       "tradeRecorded": "Trade recorded",
       "reservationCollected": "Reservation picked up",
-      "reservationReleased": "Reservation released"
+      "reservationReleased": "Reservation released",
+      "cardsRepriced": "Cards repriced"
     },
     "messages": {
       "cardCorrected": "Corrected {{from}} to {{to}}",
@@ -799,7 +785,9 @@
       "orderSorterPickPresetsCleaned": "Discarded {{summary}} used sorter presets",
       "tradeRecorded": "Recorded an in-person trade with {{summary}}",
       "reservationCollected": "Marked the reservation of {{summary}} as picked up",
-      "reservationReleased": "Released the reservation of {{summary}}"
+      "reservationReleased": "Released the reservation of {{summary}}",
+      "cardsRepriced_one": "Repriced {{count}} card",
+      "cardsRepriced_other": "Repriced {{count}} cards"
     }
   },
   "accuracy": {
@@ -1167,24 +1155,22 @@
     "tabsLabel": "Price to set",
     "tabs": {
       "sell": "Sell price",
-      "cost": "Cost"
+      "cost": "Cost",
+      "reprice": "Rules"
     },
     "sell": {
       "modeLabel": "Sell price",
       "modes": {
-        "default": "Use default",
-        "markup": "Market + %",
+        "default": "Use pricing rules",
         "fixed": "Fixed price"
       },
-      "markupLabel": "Margin (%)",
       "fixedLabel": "Price per card",
-      "example": "A card worth {{market}} sells for {{price}}.",
       "fixedExample": "Each card sells for {{price}}, whatever the market does.",
-      "defaultHint": "Follows the default margin of {{percent}}% from Settings > Pricing.",
       "apply_one": "Set sell price for {{count}} card",
       "apply_other": "Set sell price for {{count}} cards",
       "applied_one": "Sell price set for {{count}} card",
-      "applied_other": "Sell price set for {{count}} cards"
+      "applied_other": "Sell price set for {{count}} cards",
+      "rulesHint": "The card follows your pricing rules from Settings > Pricing."
     },
     "cost": {
       "modeLabel": "Amount is",
@@ -1217,9 +1203,10 @@
     "market": "Market price",
     "sell": "Listed price",
     "rules": {
-      "default": "Default margin ({{percent}})",
       "markup": "Market {{percent}}",
-      "fixed": "Fixed price"
+      "fixed": "Fixed price",
+      "pricingRule": "Rule: {{name}}, priced {{date}}",
+      "everythingElse": "Everything else rule"
     },
     "editSellPrice": "Edit sell price",
     "costLabel": "Paid ({{currency}})",
@@ -1297,5 +1284,260 @@
     "cardCount_one": "{{count}} card",
     "cardCount_other": "{{count}} cards",
     "offer": "Offer {{amount}}"
+  },
+  "pricingRules": {
+    "heading": "Pricing rules",
+    "description": "Your shop's selling prices come from these rules, using live prices from TCGplayer, Cardmarket and Card Kingdom.",
+    "howItWorks": {
+      "title": "How pricing rules work",
+      "first": "Each rule picks some cards and says how to price them.",
+      "second": "Rules are checked from top to bottom. The first rule that fits a card sets its price.",
+      "third": "Cards that no rule fits use Everything else at the bottom, so every card has a price."
+    },
+    "emptyTitle": "No pricing rules yet",
+    "emptyDescription": "Add a rule to undercut the market, set minimum prices or protect your profit. Examples help you get started.",
+    "add": "Add rule",
+    "off": "Off",
+    "enable": "Use {{name}}",
+    "edit": "Edit {{name}}",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "autoReprice": "Reprice automatically after the nightly price update",
+    "autoRepriceHint": "Applies your rules to all inventory once new prices arrive. Each run shows up in Activity.",
+    "changedSinceReprice": "Your rules changed after the last full reprice. Reprice your inventory to use them.",
+    "editOnDesktop": "Rules can be created and edited on a larger screen.",
+    "reprice": "Reprice inventory",
+    "repriceHint": "See what changes before anything is updated.",
+    "saveFirst": "Save your changes before repricing.",
+    "inputs": {
+      "orgMarket": "Market price",
+      "tcgMarket": "TCGplayer market price",
+      "tcgLow": "TCGplayer lowest price",
+      "tcgConditionMarket": "TCGplayer price for this condition",
+      "cmLow": "Cardmarket lowest price",
+      "cmTrend": "Cardmarket trend price",
+      "cmAvg7": "Cardmarket 7-day average",
+      "cmAvg30": "Cardmarket 30-day average",
+      "ckRetail": "Card Kingdom price"
+    },
+    "inputHelp": {
+      "orgMarket": "The price you see everywhere in the app, from the price source you picked under Market prices.",
+      "tcgMarket": "What cards recently sold for on TCGplayer.",
+      "tcgLow": "The cheapest listing on TCGplayer right now. Good for undercutting.",
+      "tcgConditionMarket": "What cards in the same condition recently sold for on TCGplayer.",
+      "cmLow": "The cheapest listing on Cardmarket right now. Good for undercutting.",
+      "cmTrend": "Cardmarket's estimate of the current price.",
+      "cmAvg7": "Average Cardmarket sale price over the last week.",
+      "cmAvg30": "Average Cardmarket sale price over the last month. Steadier than the trend.",
+      "ckRetail": "What Card Kingdom sells the card for."
+    },
+    "summary": {
+      "heading": "This rule at a glance",
+      "cardsLabel": "Cards",
+      "priceLabel": "Price",
+      "limitsLabel": "Limits",
+      "noLimits": "No limits",
+      "allCards": "All cards",
+      "game": "Game: {{value}}",
+      "sets": "Sets: {{value}}",
+      "rarities": "Rarity: {{value}}",
+      "finish": {
+        "nonfoil": "Non-foil only",
+        "foil": "Foil only"
+      },
+      "conditions": "Condition: {{value}}",
+      "value": "Worth {{value}}",
+      "listings": "TCGplayer listings: {{value}}",
+      "trend": {
+        "7": "Price change in 7 days: {{value}}",
+        "30": "Price change in 30 days: {{value}}"
+      },
+      "rangeBetween": "{{min}} to {{max}}",
+      "rangeAtLeast": "{{min}} or more",
+      "rangeAtMost": "up to {{max}}",
+      "startsFrom": "Uses the {{input}}",
+      "fallbacks": "If missing, uses: {{inputs}}",
+      "raise": "Then raises it by {{amount}}",
+      "lower": "Then lowers it by {{amount}}",
+      "floorInput": "Never below the {{input}}",
+      "minPrice": "Never below {{price}}",
+      "maxPrice": "Never above {{price}}",
+      "margin": "At least {{percent}} more than you paid",
+      "examples": "Examples",
+      "exampleMarket": "If the price is",
+      "exampleSells": "You sell for",
+      "examplesHint": "Examples assume every price source shows the same amount.",
+      "everythingElse": "Every card no rule above fits"
+    },
+    "rounding": {
+      "quarter": "Rounded up to the next 0.25",
+      "ninetyNine": "Rounded up to end in .99",
+      "whole": "Rounded up to a whole amount"
+    },
+    "roundingOptions": {
+      "none": "Don't round",
+      "quarter": "Up to the next 0.25",
+      "ninetyNine": "Up to the next .99",
+      "whole": "Up to the next whole amount"
+    },
+    "conditions": {
+      "NM": "Near mint",
+      "LP": "Lightly played",
+      "MP": "Moderately played",
+      "HP": "Heavily played",
+      "DMG": "Damaged"
+    },
+    "finishes": {
+      "any": "Any",
+      "nonfoil": "Non-foil",
+      "foil": "Foil"
+    },
+    "trendDays": {
+      "7": "7 days",
+      "30": "30 days"
+    },
+    "templates": {
+      "undercut": {
+        "name": "Undercut the market",
+        "description": "Sell a little below the market price so your cards sell first."
+      },
+      "bulkMinimum": {
+        "name": "Minimum price for cheap cards",
+        "description": "Never sell low-value cards for less than a set amount."
+      },
+      "protectMargin": {
+        "name": "Protect my profit",
+        "description": "Never sell a card for less than what you paid plus a margin."
+      },
+      "premiumFoils": {
+        "name": "Charge more for foils",
+        "description": "Add a little extra to the price of foil cards."
+      },
+      "scratch": {
+        "name": "Start from scratch",
+        "description": "Fill in every step yourself."
+      }
+    },
+    "editor": {
+      "newTitle": "New pricing rule",
+      "editTitle": "Edit pricing rule",
+      "description": "Answer three questions. The summary on the right shows exactly what the rule will do.",
+      "back": "Back to pricing",
+      "save": "Save rule",
+      "delete": "Delete rule",
+      "saved": "Saved {{name}}",
+      "deleted": "Deleted {{name}}",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteDescription": "Cards it priced keep their current price until you reprice.",
+      "fixErrors": "Some answers need a look. Check the highlighted fields.",
+      "notFound": "Rule not found",
+      "notFoundDescription": "It may have been deleted. Go back to pricing to see your rules.",
+      "defaultName": "My pricing rule",
+      "templatesTitle": "Start with an example",
+      "templatesDescription": "Pick the one closest to what you want. You can change anything afterwards.",
+      "name": "Rule name",
+      "nameHint": "Only you see this. Pick something that reminds you what the rule is for.",
+      "enabled": "Rule is on",
+      "enabledHint": "Turn it off to keep the rule without using it.",
+      "noLimit": "No limit",
+      "cards": {
+        "title": "Which cards should this rule price?",
+        "description": "Use all your cards, or narrow it down with filters.",
+        "all": "All my cards",
+        "allDescription": "Every card in your inventory.",
+        "some": "Only some cards",
+        "someDescription": "Choose by game, finish, value, condition and more.",
+        "game": "Game",
+        "anyGame": "Any game",
+        "finish": "Finish",
+        "minValue": "Worth at least ({{currency}})",
+        "maxValue": "Worth at most ({{currency}})",
+        "conditions": "Condition",
+        "conditionsHint": "Leave all unticked to include every condition.",
+        "sets": "Set codes",
+        "setsPlaceholder": "for example MKM, OTJ",
+        "setsHint": "Separate with commas. Leave empty for every set.",
+        "rarities": "Rarities",
+        "raritiesPlaceholder": "for example rare, mythic",
+        "raritiesHint": "Separate with commas. Leave empty for every rarity.",
+        "moreFilters": "More filters",
+        "listingsTitle": "How many sellers have it",
+        "listingsHint": "Based on TCGplayer listings. Few listings usually means you can charge more.",
+        "minListings": "At least (listings)",
+        "maxListings": "At most (listings)",
+        "trendTitle": "How its price is moving",
+        "trendHint": "For example, only cards whose price went up 10% or more. Use negative numbers for falling prices.",
+        "trendDays": "Over the last",
+        "minTrend": "Change at least (%)",
+        "maxTrend": "Change at most (%)"
+      },
+      "price": {
+        "title": "What price should they get?",
+        "description": "Pick a price to start from, then adjust it if you like.",
+        "startFrom": "Start from",
+        "adjust": "Then",
+        "directions": {
+          "none": "Keep it as is",
+          "lower": "Lower it",
+          "raise": "Raise it"
+        },
+        "amountLabels": {
+          "lower": "Lower by",
+          "raise": "Raise by"
+        },
+        "unit": "By a",
+        "units": {
+          "percent": "Percentage",
+          "amount": "Fixed amount ({{currency}})"
+        },
+        "fallbacksTitle": "Backup prices (optional)",
+        "fallbacksHint": "Some cards have no price from one source. Pick what to use instead.",
+        "fallbackSlots": {
+          "0": "If missing, use",
+          "1": "If that is missing too, use"
+        },
+        "noFallback": "No backup"
+      },
+      "limits": {
+        "title": "Any limits? (optional)",
+        "description": "Safety nets so a price never ends up too low or too high.",
+        "floorInput": "Never sell below",
+        "noFloor": "No minimum price source",
+        "floorInputHint": "For example, lower TCGplayer's lowest price by 5% but never go below Cardmarket's trend.",
+        "minPrice": "Lowest price ({{currency}})",
+        "maxPrice": "Highest price ({{currency}})",
+        "margin": "Profit over what I paid (%)",
+        "marginHint": "Only applies to cards where you've entered what you paid.",
+        "rounding": "Round prices"
+      },
+      "fallbackTitle": "Edit Everything else",
+      "fallbackDescription": "This rule prices every card that no other rule fits.",
+      "fallbackNote": "Everything else always comes last and covers every card that no other rule fits, so every card has a price. It can't be turned off or deleted."
+    },
+    "everythingElse": "Everything else",
+    "alwaysLast": "Always last",
+    "addHint": "Add rules to price some cards differently, for example foils or cheap cards. They're checked before Everything else."
+  },
+  "reprice": {
+    "title": "Reprice with your rules",
+    "description": "Check what your pricing rules change, then apply the new prices.",
+    "loadFailed": "Couldn't work out the new prices.",
+    "cardCount": "Cards checked",
+    "changedCount": "Prices that change",
+    "unmatchedCount": "Cards without a price",
+    "listedValue": "Listed value",
+    "becomes": "becomes",
+    "byRule": "Cards per rule",
+    "cards_one": "{{count}} card",
+    "cards_other": "{{count}} cards",
+    "deletedRule": "Deleted rule",
+    "foil": "Foil",
+    "noChanges": "Every price already matches your rules.",
+    "changesHeading": "Biggest changes (up to {{count}})",
+    "apply_one": "Apply {{count}} new price",
+    "apply_other": "Apply {{count}} new prices",
+    "applied_one": "Repriced {{count}} card",
+    "applied_other": "Repriced {{count}} cards",
+    "noRule": "No price"
   }
 }

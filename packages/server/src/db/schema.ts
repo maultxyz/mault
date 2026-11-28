@@ -879,6 +879,10 @@ export const collectionCards = pgTable(
     sellMarkupPercent: doublePrecision("sell_markup_percent"),
     sellPriceFixed: doublePrecision("sell_price_fixed"),
     sellPriceCurrency: text("sell_price_currency"),
+    ruleSellPrice: doublePrecision("rule_sell_price"),
+    ruleSellCurrency: text("rule_sell_currency"),
+    ruleSellRuleId: text("rule_sell_rule_id"),
+    rulePricedAt: timestamp("rule_priced_at"),
     intakeOffer: doublePrecision("intake_offer"),
     intakeOfferCurrency: text("intake_offer_currency"),
     acquiredAt: timestamp("acquired_at"),
@@ -918,6 +922,9 @@ export const collectionCards = pgTable(
       .where(sql`${table.isReviewed} = false`),
     index("collection_cards_org_created_idx").on(table.orgId, table.createdAt),
     index("collection_cards_org_id_idx").on(table.orgId, table.id),
+    index("collection_cards_org_unpriced_idx")
+      .on(table.orgId, table.id)
+      .where(sql`${table.rulePricedAt} IS NULL`),
     index("collection_cards_card_name_trgm_idx").using(
       "gin",
       sql`lower(${table.cardName}) gin_trgm_ops`,

@@ -1428,22 +1428,21 @@
       "loadFailed": "Couldn't load this card's prices.",
       "editSellPriceHint": "Change how this card's sell price is set",
       "rules": {
-        "default": "Default margin ({{percent}}%)",
         "markup": "Market {{percent}}%",
-        "fixed": "Fixed price"
+        "fixed": "Fixed price",
+        "pricingRule": "Rule: {{name}}, priced {{date}}",
+        "everythingElse": "Everything else rule"
       },
       "modes": {
-        "default": "Default",
-        "markup": "Market + %",
+        "default": "Use pricing rules",
         "fixed": "Fixed price"
       },
       "sellPriceTitle": "Sell price",
       "sellPriceDescription": "Set how this card's sell price is worked out.",
-      "defaultModeHint": "Uses your default margin ({{percent}}%) and rounding.",
-      "markupPercent": "Margin over market (%)",
       "fixedPrice": "Fixed price ({{currency}})",
       "sellPriceSaved": "Sell price saved.",
-      "sellPriceSaveFailed": "Couldn't save the sell price. Try again."
+      "sellPriceSaveFailed": "Couldn't save the sell price. Try again.",
+      "rulesModeHint": "The card follows your pricing rules from Settings > Pricing."
     }
   },
   "reviewGrid": {
@@ -2426,25 +2425,17 @@
         "cardmarket": "Cardmarket",
         "cardkingdom": "Card Kingdom"
       },
-      "selling": {
-        "heading": "Selling prices",
-        "description": "What you sell cards for. Each card uses the market price plus this margin, unless it has its own margin or a fixed price.",
-        "defaultMargin": "Default margin (%)",
-        "defaultMarginHint": "Use a negative number to sell below market.",
-        "rounding": "Rounding",
-        "roundingModes": {
-          "none": "Don't round",
-          "quarter": "Up to the next 0.25",
-          "ninetyNine": "Up to the next .99",
-          "whole": "Up to the next whole amount"
-        },
-        "preview": "A {{market}} card sells for {{price}}."
-      },
       "buying": {
         "heading": "Buying prices",
         "description": "What you offer for each card when buying a collection. Offers use your price source and condition values."
       },
-      "businessManagersOnly": "Only owners and admins can change selling and buying prices."
+      "businessManagersOnly": "Only owners and admins can change selling and buying prices.",
+      "tabsLabel": "Pricing sections",
+      "tabs": {
+        "market": "Market prices",
+        "selling": "Selling",
+        "buying": "Buying"
+      }
     },
     "conditionPricing": {
       "heading": "Condition pricing",
@@ -3440,7 +3431,9 @@
     "expiryDaysInvalid": "Enter whole numbers of days from 1 to {{max}}, separated by commas.",
     "expiryDaysTooMany": "Enter no more than {{max}} lengths.",
     "organizationIdInvalid": "Enter an organization id (letters, numbers, - or _, at least 8 characters).",
-    "piPairingCodeInvalid": "Enter the 8-character code shown on the Pi."
+    "piPairingCodeInvalid": "Enter the 8-character code shown on the Pi.",
+    "pricingInputsRequired": "Pick a price to start from.",
+    "rangeInvalid": "Make this at least the lower value."
   },
   "cardTags": {
     "title": "Tags",
@@ -5279,6 +5272,96 @@
       "uncostedNote_other": "{{count}} sales have no cost, so they aren't in profit or margin.",
       "emptyTitle": "No sales yet",
       "emptyDescription": "Completed picks and reservation pickups show up here."
+    },
+    "pricingRules": {
+      "heading": "Pricing rules",
+      "description": "Your shop's selling prices come from these rules, using live prices from TCGplayer, Cardmarket and Card Kingdom.",
+      "off": "Off",
+      "autoReprice": "Reprice automatically after the nightly price update",
+      "autoRepriceHint": "Applies your rules to all inventory once new prices arrive. Each run shows up in Activity.",
+      "changedSinceReprice": "Your rules changed after the last full reprice. Reprice your inventory to use them.",
+      "editOnDesktop": "Rules can be created and edited on a larger screen.",
+      "reprice": "Reprice inventory",
+      "saveFirst": "Save your changes before repricing.",
+      "inputs": {
+        "orgMarket": "Market price",
+        "tcgMarket": "TCGplayer market price",
+        "tcgLow": "TCGplayer lowest price",
+        "tcgConditionMarket": "TCGplayer price for this condition",
+        "cmLow": "Cardmarket lowest price",
+        "cmTrend": "Cardmarket trend price",
+        "cmAvg7": "Cardmarket 7-day average",
+        "cmAvg30": "Cardmarket 30-day average",
+        "ckRetail": "Card Kingdom price"
+      },
+      "summary": {
+        "heading": "This rule at a glance",
+        "cardsLabel": "Cards",
+        "priceLabel": "Price",
+        "limitsLabel": "Limits",
+        "noLimits": "No limits",
+        "allCards": "All cards",
+        "game": "Game: {{value}}",
+        "sets": "Sets: {{value}}",
+        "rarities": "Rarity: {{value}}",
+        "finish": {
+          "nonfoil": "Non-foil only",
+          "foil": "Foil only"
+        },
+        "conditions": "Condition: {{value}}",
+        "value": "Worth {{value}}",
+        "listings": "TCGplayer listings: {{value}}",
+        "trend": {
+          "7": "Price change in 7 days: {{value}}",
+          "30": "Price change in 30 days: {{value}}"
+        },
+        "rangeBetween": "{{min}} to {{max}}",
+        "rangeAtLeast": "{{min}} or more",
+        "rangeAtMost": "up to {{max}}",
+        "startsFrom": "Uses the {{input}}",
+        "fallbacks": "If missing, uses: {{inputs}}",
+        "raise": "Then raises it by {{amount}}",
+        "lower": "Then lowers it by {{amount}}",
+        "floorInput": "Never below the {{input}}",
+        "minPrice": "Never below {{price}}",
+        "maxPrice": "Never above {{price}}",
+        "margin": "At least {{percent}} more than you paid",
+        "examples": "Examples",
+        "exampleMarket": "If the price is",
+        "exampleSells": "You sell for",
+        "examplesHint": "Examples assume every price source shows the same amount.",
+        "everythingElse": "Every card no rule above fits"
+      },
+      "rounding": {
+        "quarter": "Rounded up to the next 0.25",
+        "ninetyNine": "Rounded up to end in .99",
+        "whole": "Rounded up to a whole amount"
+      },
+      "everythingElse": "Everything else",
+      "alwaysLast": "Always last"
+    },
+    "reprice": {
+      "title": "Reprice with your rules",
+      "description": "Check what your pricing rules change, then apply the new prices.",
+      "loadFailed": "Couldn't work out the new prices.",
+      "cardCount": "Cards checked",
+      "changedCount": "Prices that change",
+      "unmatchedCount": "Cards without a price",
+      "listedValue": "Listed value",
+      "byRule": "Cards per rule",
+      "cards_one": "{{count}} card",
+      "cards_other": "{{count}} cards",
+      "deletedRule": "Deleted rule",
+      "foil": "Foil",
+      "noChanges": "Every price already matches your rules.",
+      "changesHeading": "Biggest changes (up to {{count}})",
+      "apply_one": "Apply {{count}} new price",
+      "apply_other": "Apply {{count}} new prices",
+      "applied_one": "Repriced {{count}} card",
+      "applied_other": "Repriced {{count}} cards",
+      "applyFailed": "Couldn't apply the new prices. Try again.",
+      "valueChange": "{{before}} to {{after}}",
+      "noRule": "No price"
     }
   },
   "machines": {

@@ -9,7 +9,7 @@ export const TAB_ICONS: Record<string, IconName> = {
 
 export const SCAN_TAB_PATHNAME = "/scan";
 
-export const SHEET_ROUTE_PATTERN = /^\/(card\/|trade-offer\/|sent-trade-offer\/|unmatched-card$|collection-new$|collection-edit$|collection-csv-import$|storage-name$|storage-series$|storage-plan$|storage-bulk-size$|preset-description$|sorter-name$|sorter-wifi$|share-link$|settings\/invite-member$|settings\/webhook-edit$|settings\/api-key-new$|settings\/raspberry-pi-link$|settings\/raspberry-pi-scan$|settings\/raspberry-pi-rename$|settings\/stats-sync-key-new$|settings\/stats-sync-connect$|settings\/sound-clip-name$|settings\/sound-rule$|settings\/notification-rule$|settings\/change-email$|settings\/change-password$|business\/intake-new$|business\/intake-accept$|business\/intake-transfer$|business\/pick-new$|business\/substitute$|business\/shop-catalog-link$)/;
+export const SHEET_ROUTE_PATTERN = /^\/(card\/|trade-offer\/|sent-trade-offer\/|unmatched-card$|collection-new$|collection-edit$|collection-csv-import$|storage-name$|storage-series$|storage-plan$|storage-bulk-size$|preset-description$|sorter-name$|sorter-wifi$|share-link$|settings\/invite-member$|settings\/webhook-edit$|settings\/api-key-new$|settings\/raspberry-pi-link$|settings\/raspberry-pi-scan$|settings\/raspberry-pi-rename$|settings\/stats-sync-key-new$|settings\/stats-sync-connect$|settings\/sound-clip-name$|settings\/sound-rule$|settings\/notification-rule$|settings\/change-email$|settings\/change-password$|business\/intake-new$|business\/intake-accept$|business\/intake-transfer$|business\/pick-new$|business\/substitute$|business\/shop-catalog-link$|business\/reprice$)/;
 export const UNFRAMED_STACK_ROUTE_NAMES = new Set([
   "(tabs)",
   "card/[scanId]",

@@ -10,6 +10,8 @@ import { createPiLinkDeviceRouter } from "./routes/pi-link";
 import { createPiHostCameraRouter } from "./routes/pi-hosts/camera";
 import { setPiScanApi } from "./lib/pi-scan/api";
 import { localPiScanApi } from "./lib/pi-scan/local-api";
+import { priceUnpricedCardsSoon } from "./lib/new-card-pricing";
+import { onCollectionCardsChanged } from "./lib/session-stream";
 import { PI_HOSTS_PATH, PI_LINK_DEVICE_PATH } from "@magic-vault/shared";
 import { piUpdateRouter } from "./routes/pi-update";
 import { createPiSerialRouter, createPiSorterRouter } from "./routes/pi-serial";
@@ -223,6 +225,7 @@ startShortLinkStartupSync();
 startStatsSyncSchedule();
 startPiHostMachineStatusPublisher();
 setPiScanApi(localPiScanApi);
+onCollectionCardsChanged(priceUnpricedCardsSoon);
 
 const server = serve(
   { fetch: app.fetch, port: API_PORT, hostname: getApiHost() },

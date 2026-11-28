@@ -99,6 +99,7 @@ import {
   SHOP_CATALOG_NEW_PATH,
   picksPath,
   LEGACY_REPORTS_PATH,
+  PRICING_RULE_PATH_PATTERN,
 } from "@/lib/constants/business";
 
 const loadAuthGuard = () => import("@/app/routes/auth-guard");
@@ -311,6 +312,9 @@ const SettingsScanningPage = lazyRoute(
 );
 const SettingsPricingPage = lazyRoute(
   () => import("@/app/routes/app/settings/pricing"),
+);
+const PricingRulePage = lazyRoute(
+  () => import("@/app/routes/app/settings/pricing-rule"),
 );
 const SettingsBusinessPage = lazyRoute(
   () => import("@/app/routes/app/settings/business"),
@@ -1001,6 +1005,10 @@ export const routes: RouteObject[] = [
               {
                 path: MOBILE_ACCOUNT_PATH,
                 element: <MePage />,
+              },
+              {
+                path: PRICING_RULE_PATH_PATTERN,
+                element: <PricingRulePage />,
               },
               {
                 path: SETTINGS_PATHS.root,
