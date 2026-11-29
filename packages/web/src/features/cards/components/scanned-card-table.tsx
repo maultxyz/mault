@@ -18,6 +18,7 @@ import {
 import { BinLocationDiagram } from "@/features/bins/components/bin-location-diagram";
 import { ReviewStatusIcon } from "@/features/cards/components/review-status-icon";
 import { StorageLocationBadge } from "@/features/cards/components/storage-location-badge";
+import { MarketplaceListedBadges } from "@/features/cards/components/marketplace-listed-badge";
 import { useShiftClick } from "@/hooks/use-shift-click";
 import { usePriceSource } from "@/hooks/use-price-source";
 import type { ScannedCardTableProps } from "@/lib/interfaces/cards";
@@ -178,6 +179,11 @@ export function ScannedCardTable({
                       <IconDownload className="size-3.5 text-foreground/70" />
                     </span>
                   )}
+                  <MarketplaceListedBadges
+                    listings={row.marketplaceListings}
+                    isReadyToList={row.isReadyToList}
+                    isCompact
+                  />
                 </div>
               </TableCell>
               <TableCell

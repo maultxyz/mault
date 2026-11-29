@@ -8,7 +8,7 @@ Native iOS and Android app (Expo SDK 58, React Native 0.88, Expo Router). It sca
 - **Sorter over Bluetooth**: ESP32-S3 and Uno R4 WiFi boards over the Nordic UART service (`firmware/PROTOCOL.md`, "BLE transport"). The Uno R4 Minima is USB only, and iOS can't talk USB serial, so it stays desktop only.
 - **On-device scanning**: corner detector and Milo embedder through `onnxruntime-react-native`, using the same pinned weights, preprocessing and matching flow as the web scanner (`shared/src/vision.ts`). Feed, capture, identify, route and save run in `features/scanner/api/use-scan-session.ts`.
 
-Not on the phone yet: calibration, bin/preset editing, repack and auto-assign presets, card corrections, billing, account creation and firmware flashing. Use the web app for these.
+Not on the phone yet: calibration, bin/preset editing, repack and auto-assign presets, card corrections, billing and firmware flashing. Use the web app for these.
 
 ## Requirements
 

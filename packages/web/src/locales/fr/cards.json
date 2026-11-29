@@ -675,7 +675,9 @@
       "downloaded": "Téléchargée",
       "reviewed": "Vérifiée à la main",
       "autoReviewed": "Vérifiée automatiquement",
-      "corrected": "Corrigée"
+      "corrected": "Corrigée",
+      "listedOnTcgplayer": "En vente sur TCGplayer",
+      "readyToList": "Prête à mettre en vente"
     }
   },
   "scanTimeline": {
@@ -924,6 +926,25 @@
       "logInRequiredHint": "Cette boutique vous demande de vous connecter avant de réserver des cartes.",
       "signedInHint": "Les réservations que vous faites apparaissent dans votre compte sous Échanges > Mes réservations.",
       "sentLogInPrompt": "Connectez-vous pour suivre votre réservation et la voir sur tous vos appareils."
+    }
+  },
+  "marketplaceListing": {
+    "listed": "En vente sur {{marketplace}}",
+    "listedSince": "En vente sur {{marketplace}} depuis le {{date}}",
+    "openListing": "Ouvrir l'annonce sur {{marketplace}}",
+    "filters": {
+      "listed": "En vente",
+      "unlisted": "Pas en vente"
+    }
+  },
+  "listingReadiness": {
+    "ready": "Prête à mettre en vente",
+    "readyShort": "Prête",
+    "heading": "Mise en vente",
+    "markReady": "Prête à mettre en vente",
+    "filters": {
+      "ready": "Prête à mettre en vente",
+      "notReady": "Non marquée prête"
     }
   }
 }

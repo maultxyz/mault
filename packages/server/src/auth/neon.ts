@@ -2,8 +2,8 @@ import type { AdminUserSummary, OrgRole } from "@magic-vault/shared";
 import { sql } from "drizzle-orm";
 import * as jose from "jose";
 import { db } from "../db";
-import { NEON_JWT_CLOCK_TOLERANCE_SECONDS } from "../lib/constants/auth";
-import type { AuthProvider } from "../lib/interfaces/auth";
+import { NEON_JWT_CLOCK_TOLERANCE_SECONDS, NEON_MANAGEMENT_API_URL } from "../lib/constants/auth";
+import type { AccountDeletionMembership, AuthProvider } from "../lib/interfaces/auth";
 
 let jwks: ReturnType<typeof jose.createRemoteJWKSet> | undefined;
 function getJwks() {
@@ -121,6 +121,48 @@ export const neonAuthProvider: AuthProvider = {
     return rows.rows;
   },
 
+  async searchOrganisations(query, limit) {
+    const pattern = `%${query}%`;
+    const rows = await db.execute<{ id: string; name: string; memberCount: number }>(sql`
+      SELECT o.id, o.name,
+        (SELECT count(*)::int FROM neon_auth.member m WHERE m."organizationId" = o.id) AS "memberCount"
+      FROM neon_auth.organization o
+      WHERE ${
+        query
+          ? sql`o.name ILIKE ${pattern} OR EXISTS (
+              SELECT 1
+              FROM neon_auth.member om
+              JOIN neon_auth.user ou ON ou.id = om."userId"
+              WHERE om."organizationId" = o.id
+                AND (ou.name ILIKE ${pattern} OR ou.email ILIKE ${pattern})
+            )`
+          : sql`true`
+      }
+      ORDER BY o.name
+      LIMIT ${limit}
+    `);
+    return rows.rows;
+  },
+
+  async listOrganisationUsers(orgId) {
+    const rows = await db.execute<{
+      id: string;
+      name: string | null;
+      email: string;
+      role: string;
+      orgs: AdminUserSummary["orgs"];
+    }>(sql`
+      SELECT u.id, u.name, u.email, u.role,
+        json_build_array(json_build_object('id', o.id, 'name', o.name, 'role', m.role)) AS orgs
+      FROM neon_auth.member m
+      JOIN neon_auth.user u ON u.id = m."userId"
+      JOIN neon_auth.organization o ON o.id = m."organizationId"
+      WHERE m."organizationId" = ${orgId}
+      ORDER BY u.email
+    `);
+    return rows.rows;
+  },
+
   async listUserOrganisations(userId) {
     const rows = await db.execute<{ id: string; name: string; role: string }>(
       sql`
@@ -174,5 +216,41 @@ export const neonAuthProvider: AuthProvider = {
       users: rows.rows[0]?.users ?? 0,
       organisations: rows.rows[0]?.organisations ?? 0,
     };
+  },
+
+  accountDeletion: {
+    isConfigured() {
+      return Boolean(
+        process.env.NEON_API_KEY && process.env.NEON_PROJECT_ID && process.env.NEON_BRANCH_ID,
+      );
+    },
+
+    async listMemberships(userId) {
+      const rows = await db.execute<AccountDeletionMembership>(sql`
+        SELECT o.id::text AS id, o.name, m.role,
+          (SELECT count(*)::int FROM neon_auth.member om
+            WHERE om."organizationId" = o.id AND om."userId" <> m."userId") AS "otherMemberCount",
+          (SELECT count(*)::int FROM neon_auth.member om
+            WHERE om."organizationId" = o.id AND om."userId" <> m."userId" AND om.role = 'owner') AS "otherOwnerCount"
+        FROM neon_auth.member m
+        JOIN neon_auth.organization o ON o.id = m."organizationId"
+        WHERE m."userId" = ${userId}
+        ORDER BY o.name
+      `);
+      return rows.rows;
+    },
+
+    async deleteUser(userId) {
+      const response = await fetch(
+        `${NEON_MANAGEMENT_API_URL}/projects/${encodeURIComponent(process.env.NEON_PROJECT_ID!)}/branches/${encodeURIComponent(process.env.NEON_BRANCH_ID!)}/auth/users/${encodeURIComponent(userId)}`,
+        {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${process.env.NEON_API_KEY}` },
+        },
+      );
+      if (!response.ok && response.status !== 404) {
+        throw new Error(`Neon Auth refused to delete the user (status ${response.status}).`);
+      }
+    },
   },
 };

@@ -62,9 +62,11 @@
       "social": "Die Anmeldung mit diesem Konto ist fehlgeschlagen. Versuche es erneut.",
       "invalid-credentials": "E-Mail-Adresse oder Passwort stimmt nicht. Prüfe beides und versuche es erneut.",
       "rate-limited": "Zu viele Versuche. Warte einen Moment und versuche es dann erneut.",
-      "sign-in-failed": "Anmeldung fehlgeschlagen. Versuche es erneut."
+      "sign-in-failed": "Anmeldung fehlgeschlagen. Versuche es erneut.",
+      "email-in-use": "Mit dieser E-Mail-Adresse gibt es schon ein Konto. Melde dich stattdessen an.",
+      "sign-up-failed": "Dein Konto konnte nicht erstellt werden. Versuche es noch einmal."
     },
-    "createAccountOnWeb": "Neu bei Mault? Erstelle ein Konto im Web",
+    "createAccount": "Neu bei Mault? Konto erstellen",
     "forgotPassword": "Passwort vergessen?",
     "opensInBrowser": "Wird im Browser geöffnet",
     "signedOut": {
@@ -73,7 +75,16 @@
       "access-revoked": "Dein Zugriff hat sich geändert, deshalb wurdest du abgemeldet. Melde dich erneut an, um fortzufahren."
     },
     "orContinueWith": "Oder weiter mit",
-    "continueWithProvider": "Weiter mit {{provider}}"
+    "continueWithProvider": "Weiter mit {{provider}}",
+    "signUp": {
+      "title": "Konto erstellen",
+      "name": "Name",
+      "submit": "Konto erstellen",
+      "failed": "Dein Konto konnte nicht erstellt werden",
+      "verifyEmailTitle": "Sieh in dein Postfach",
+      "verifyEmailDescription": "Wir haben einen Link an {{email}} gesendet. Öffne ihn, um deine Adresse zu bestätigen, und melde dich dann an.",
+      "backToSignIn": "Zurück zur Anmeldung"
+    }
   },
   "collections": {
     "bulk": {
@@ -121,8 +132,8 @@
     "experimental": "Experimentell",
     "create": "Erstellen",
     "createFailed": "Die Sammlung konnte nicht erstellt werden",
-    "limitReached_one": "Dein Plan enthält {{count}} Sammlung. Führe im Web ein Upgrade deines Plans durch, um mehr zu erstellen.",
-    "limitReached_other": "Dein Plan enthält {{count}} Sammlungen. Führe im Web ein Upgrade deines Plans durch, um mehr zu erstellen.",
+    "limitReached_one": "Dein Tarif enthält {{count}} Sammlung. Höhere Tarife enthalten mehr.",
+    "limitReached_other": "Dein Tarif enthält {{count}} Sammlungen. Höhere Tarife enthalten mehr.",
     "edit": "Bearbeiten",
     "editTitle": "Sammlung bearbeiten",
     "editDescription": "Ändere den Namen und die Scan-Sprache dieser Sammlung.",
@@ -263,7 +274,11 @@
     "reviewed": "Geprüft",
     "cardActions": "Kartenaktionen",
     "quantity_one": "{{count}} Exemplar",
-    "quantity_other": "{{count}} Exemplare"
+    "quantity_other": "{{count}} Exemplare",
+    "listedOnMarketplace": "Auf {{marketplace}} eingestellt",
+    "openMarketplaceListing": "Angebot auf {{marketplace}} öffnen",
+    "readyToList": "Bereit zum Einstellen",
+    "readyToListShort": "Bereit"
   },
   "monitor": {
     "scanError": "Scanfehler"
@@ -588,6 +603,21 @@
         "expiresIn": "Läuft in {{seconds}}s ab",
         "copyCode": "Code kopieren",
         "copied": "Code kopiert"
+      },
+      "deleteAccount": {
+        "entry": "Konto löschen",
+        "entrySubtitle": "Dein Konto und deine Daten dauerhaft löschen",
+        "title": "Konto löschen",
+        "description": "Damit werden dein Konto, deine Anmeldemethoden und deine persönlichen Einstellungen dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.",
+        "organizationsHeading": "Deine Organisationen",
+        "organizationDeleted": "Wird mit allen Daten gelöscht",
+        "organizationDeletedWithMembers_one": "Wird mit allen Daten gelöscht. {{count}} weiteres Mitglied verliert den Zugriff.",
+        "organizationDeletedWithMembers_other": "Wird mit allen Daten gelöscht. {{count}} weitere Mitglieder verlieren den Zugriff.",
+        "organizationLeft": "Du verlässt sie. Die Organisation bleibt bestehen.",
+        "subscriptionBlocks": "{{names}} hat ein aktives Abo. Kündige es zuerst. Sobald es zum Ende des Abrechnungszeitraums endet, kannst du dein Konto löschen.",
+        "confirmLabel": "Gib zur Bestätigung „{{email}}“ ein",
+        "confirm": "Mein Konto löschen",
+        "failed": "Dein Konto konnte nicht vollständig gelöscht werden. Versuche es noch einmal."
       }
     },
     "settingsRow": "Kontoeinstellungen",
@@ -597,7 +627,10 @@
     "language": "Sprache",
     "languageSystem": "Sprache des Telefons",
     "sorterConnection": "Sortierer-Verbindung",
-    "manageSection": "Verwalten"
+    "manageSection": "Verwalten",
+    "privacyPolicy": "Datenschutzerklärung",
+    "termsOfUse": "Nutzungsbedingungen",
+    "opensInBrowser": "Wird im Browser geöffnet"
   },
   "sorterWifi": {
     "title": "WLAN-Fernzugriff",
@@ -1176,8 +1209,9 @@
   "home": {
     "noOrganization": {
       "title": "Noch keine Organisation",
-      "description": "Nimm eine Einladung aus deinem Team an oder erstelle eine Organisation auf der Mault-Website. Ziehe danach zum Aktualisieren nach unten.",
-      "refresh": "Erneut prüfen"
+      "description": "Erstelle eine Organisation, um mit dem Scannen zu beginnen, oder nimm eine Einladung an und prüfe erneut.",
+      "refresh": "Erneut prüfen",
+      "create": "Organisation erstellen"
     },
     "searchPlaceholder": "Sammlungen durchsuchen",
     "noSearchResultsTitle": "Keine Sammlungen gefunden",
@@ -1231,7 +1265,14 @@
     },
     "topCards": "Top-Karten",
     "recentScans": "Zuletzt gescannt",
-    "seeAllStats": "Alle Statistiken"
+    "seeAllStats": "Alle Statistiken",
+    "organizationNew": {
+      "title": "Organisation erstellen",
+      "description": "Eine Organisation enthält deine Sammlungen, Sortierer und Einstellungen. Du kannst später andere dazu einladen.",
+      "nameLabel": "Name der Organisation",
+      "submit": "Organisation erstellen",
+      "failed": "Die Organisation konnte nicht erstellt werden. Versuche es noch einmal."
+    }
   },
   "collection": {
     "cardSize": {
@@ -1285,7 +1326,16 @@
       "findSet": "Set suchen",
       "setsShown": "{{shown, compact}} von {{count, compact}} Sets. Suche, um weitere zu finden.",
       "noSetMatches": "Keine passenden Sets",
-      "optionWithCount": "{{label}} ({{count, compact}})"
+      "optionWithCount": "{{label}} ({{count, compact}})",
+      "marketplaceListing": {
+        "listed": "Eingestellt",
+        "unlisted": "Nicht eingestellt"
+      },
+      "listing": "Einstellen",
+      "listingReadiness": {
+        "ready": "Bereit zum Einstellen",
+        "notReady": "Nicht als bereit markiert"
+      }
     },
     "sort": {
       "title": "Sortieren nach",
@@ -1428,22 +1478,21 @@
       "loadFailed": "Die Preise dieser Karte konnten nicht geladen werden.",
       "editSellPriceHint": "Ändern, wie der Verkaufspreis dieser Karte festgelegt wird",
       "rules": {
-        "default": "Standardmarge ({{percent}} %)",
         "markup": "Markt {{percent}} %",
-        "fixed": "Festpreis"
+        "fixed": "Festpreis",
+        "pricingRule": "Regel: {{name}}, bepreist am {{date}}",
+        "everythingElse": "Regel Alles andere"
       },
       "modes": {
-        "default": "Standard",
-        "markup": "Markt + %",
+        "default": "Preisregeln verwenden",
         "fixed": "Festpreis"
       },
       "sellPriceTitle": "Verkaufspreis",
       "sellPriceDescription": "Lege fest, wie der Verkaufspreis dieser Karte berechnet wird.",
-      "defaultModeHint": "Nutzt deine Standardmarge ({{percent}} %) und Rundung.",
-      "markupPercent": "Marge auf den Marktpreis (%)",
       "fixedPrice": "Festpreis ({{currency}})",
       "sellPriceSaved": "Verkaufspreis gespeichert.",
-      "sellPriceSaveFailed": "Der Verkaufspreis konnte nicht gespeichert werden. Versuch es noch einmal."
+      "sellPriceSaveFailed": "Der Verkaufspreis konnte nicht gespeichert werden. Versuch es noch einmal.",
+      "rulesModeHint": "Die Karte folgt deinen Preisregeln unter Einstellungen > Preise."
     }
   },
   "reviewGrid": {
@@ -1669,7 +1718,7 @@
     "mode": {
       "title": "Sortiermodus",
       "saveFailed": "Der Sortiermodus konnte nicht gespeichert werden",
-      "featureLocked": "Nicht in deinem Plan enthalten. Führe im Web ein Upgrade deines Plans durch, um es zu nutzen.",
+      "featureLocked": "Nicht in deinem Tarif enthalten. Höhere Tarife enthalten es.",
       "matchedBin": "Gescannte Karten",
       "matchedBinDescription": "Karten, die erkannt wurden",
       "unmatchedBin": "Nicht erkannte Karten",
@@ -2426,25 +2475,17 @@
         "cardmarket": "Cardmarket",
         "cardkingdom": "Card Kingdom"
       },
-      "selling": {
-        "heading": "Verkaufspreise",
-        "description": "Wofür du Karten verkaufst. Jede Karte nutzt den Marktpreis plus diese Marge, außer sie hat eine eigene Marge oder einen Festpreis.",
-        "defaultMargin": "Standardmarge (%)",
-        "defaultMarginHint": "Mit einer negativen Zahl verkaufst du unter Marktpreis.",
-        "rounding": "Rundung",
-        "roundingModes": {
-          "none": "Nicht runden",
-          "quarter": "Auf die nächsten 0,25 aufrunden",
-          "ninetyNine": "Auf die nächsten ,99 aufrunden",
-          "whole": "Auf den nächsten ganzen Betrag aufrunden"
-        },
-        "preview": "Eine Karte für {{market}} wird für {{price}} verkauft."
-      },
       "buying": {
         "heading": "Ankaufspreise",
         "description": "Wie viel du beim Ankauf einer Sammlung für jede Karte bietest. Angebote nutzen deine Preisquelle und Zustandswerte."
       },
-      "businessManagersOnly": "Nur Inhaber und Admins können Verkaufs- und Ankaufspreise ändern."
+      "businessManagersOnly": "Nur Inhaber und Admins können Verkaufs- und Ankaufspreise ändern.",
+      "tabsLabel": "Preisbereiche",
+      "tabs": {
+        "market": "Marktpreise",
+        "selling": "Verkaufen",
+        "buying": "Ankaufen"
+      }
     },
     "conditionPricing": {
       "heading": "Preise nach Zustand",
@@ -2505,12 +2546,12 @@
       "cancel": "Abbrechen",
       "membersUnavailable": "Mitglieder werden über die Admin-Werkzeuge deines selbst gehosteten Servers verwaltet.",
       "noInvites": "Keine offenen Einladungen",
-      "memberLimitReached_one": "Dein Plan enthält {{count}} Mitglied pro Organisation. Führe im Web ein Upgrade deines Plans durch, um mehr einzuladen.",
-      "memberLimitReached_other": "Dein Plan enthält {{count}} Mitglieder pro Organisation. Führe im Web ein Upgrade deines Plans durch, um mehr einzuladen.",
+      "memberLimitReached_one": "Dein Tarif enthält {{count}} Mitglied pro Organisation. Höhere Tarife enthalten mehr.",
+      "memberLimitReached_other": "Dein Tarif enthält {{count}} Mitglieder pro Organisation. Höhere Tarife enthalten mehr.",
       "seatLocked": {
         "title": "Du kannst {{name}} gerade nicht nutzen",
-        "description_one": "Der Plan dieser Organisation erlaubt {{count}} Mitglied. Bitte den Inhaber, ein Upgrade durchzuführen oder Mitglieder zu entfernen.",
-        "description_other": "Der Plan dieser Organisation erlaubt {{count}} Mitglieder. Bitte den Inhaber, ein Upgrade durchzuführen oder Mitglieder zu entfernen.",
+        "description_one": "Der Tarif dieser Organisation erlaubt {{count}} Mitglied. Bitte den Inhaber, den Tarif zu ändern oder Mitglieder zu entfernen.",
+        "description_other": "Der Tarif dieser Organisation erlaubt {{count}} Mitglieder. Bitte den Inhaber, den Tarif zu ändern oder Mitglieder zu entfernen.",
         "tryAgain": "Erneut versuchen",
         "switchHeading": "Organisation wechseln"
       }
@@ -2555,8 +2596,7 @@
         "scansThisMonth_other": "{{count}} Karten diesen Monat gescannt."
       },
       "cancelAtPeriodEnd": "Dein Abonnement endet am {{date}}.",
-      "manageOnWeb": "Tarifänderungen und Zahlungsdaten werden in der Web-App verwaltet.",
-      "openWeb": "Abrechnung im Web öffnen",
+      "notManagedInApp": "Tarifänderungen sind in der App nicht verfügbar.",
       "legacyPlanNote": "Du nutzt den ursprünglichen Business-Tarif, der nicht mehr angeboten wird. Du behältst ihn mit allem, was dazugehört, solange dein Abo aktiv bleibt. Ein Wechsel zu einem anderen Tarif oder eine Kündigung lässt sich nicht rückgängig machen.",
       "billingDisabled": "Die Abrechnung ist auf diesem Server nicht aktiviert, daher sind alle Funktionen ohne Limits verfügbar."
     },
@@ -2699,9 +2739,8 @@
         "edit": "{{name}} bearbeiten",
         "delete": "{{name}} löschen",
         "saveFailed": "Die Benachrichtigungsregeln konnten nicht gespeichert werden.",
-        "limitReached_one": "Dein Plan enthält {{count}} Discord-Benachrichtigungsregel. Führe ein Upgrade deines Plans durch, um mehr zu bekommen.",
-        "limitReached_other": "Dein Plan enthält {{count}} Discord-Benachrichtigungsregeln. Führe ein Upgrade deines Plans durch, um mehr zu bekommen.",
-        "upgrade": "Upgraden",
+        "limitReached_one": "Dein Tarif enthält {{count}} Discord-Benachrichtigungsregel. Höhere Tarife enthalten mehr.",
+        "limitReached_other": "Dein Tarif enthält {{count}} Discord-Benachrichtigungsregeln. Höhere Tarife enthalten mehr.",
         "andPings": "und pingt"
       },
       "ruleDialog": {
@@ -2824,9 +2863,8 @@
         "delete": "{{name}} löschen",
         "saved": "Soundregeln gespeichert.",
         "saveFailed": "Die Soundregeln konnten nicht gespeichert werden.",
-        "limitReached_one": "Dein Plan enthält {{count}} Soundregel. Führe ein Upgrade deines Plans durch, um mehr zu bekommen.",
-        "limitReached_other": "Dein Plan enthält {{count}} Soundregeln. Führe ein Upgrade deines Plans durch, um mehr zu bekommen.",
-        "upgrade": "Upgraden",
+        "limitReached_one": "Dein Tarif enthält {{count}} Soundregel. Höhere Tarife enthalten mehr.",
+        "limitReached_other": "Dein Tarif enthält {{count}} Soundregeln. Höhere Tarife enthalten mehr.",
         "deleteConfirm": "Diese Regel spielt dann keinen Sound mehr ab."
       },
       "ruleDialog": {
@@ -3440,7 +3478,9 @@
     "expiryDaysInvalid": "Gib ganze Tage von 1 bis {{max}} ein, durch Kommas getrennt.",
     "expiryDaysTooMany": "Gib höchstens {{max}} Laufzeiten ein.",
     "organizationIdInvalid": "Gib eine Organisations-ID ein (Buchstaben, Ziffern, - oder _, mindestens 8 Zeichen).",
-    "piPairingCodeInvalid": "Gib den 8-stelligen Code ein, den der Pi anzeigt."
+    "piPairingCodeInvalid": "Gib den 8-stelligen Code ein, den der Pi anzeigt.",
+    "pricingInputsRequired": "Wähle einen Ausgangspreis.",
+    "rangeInvalid": "Dieser Wert muss mindestens so groß wie der untere Wert sein."
   },
   "cardTags": {
     "title": "Markierungen",
@@ -3450,7 +3490,9 @@
       "downloaded": "Heruntergeladen",
       "reviewed": "Von Hand geprüft",
       "autoReviewed": "Automatisch geprüft",
-      "corrected": "Korrigiert"
+      "corrected": "Korrigiert",
+      "listedOnTcgplayer": "Auf TCGplayer eingestellt",
+      "readyToList": "Bereit zum Einstellen"
     }
   },
   "unmatchedCards": {
@@ -4736,7 +4778,7 @@
     "title": "Ankauf und Verkauf",
     "subtitle": "Nimm neuen Bestand auf, picke Bestellungen aus deinem Bestand und verfolge deinen Gewinn.",
     "locked": "Ankauf und Verkauf gehört zu einem höheren Tarif",
-    "lockedDescription": "Frühere Wareneingänge und Picks kannst du ansehen. Upgrade im Web, um neue zu starten.",
+    "lockedDescription": "Du kannst frühere Ankäufe und Picks ansehen. Neue zu starten ist in deinem Tarif nicht enthalten.",
     "loadFailed": "Diese Liste konnte nicht geladen werden.",
     "actionFailed": "Das hat nicht geklappt. Versuche es noch einmal.",
     "showMore": "Mehr anzeigen",
@@ -4764,7 +4806,11 @@
         "revenue": "Umsatz",
         "averageSale": "{{value}} pro Karte",
         "profit": "Gewinn",
-        "costOfSold": "{{value}} Einkauf"
+        "costOfSold": "{{value}} Einkauf",
+        "marketplaceListed": "Auf {{marketplace}} eingestellt",
+        "marketplaceRecentlyListed": "{{count}} in den letzten {{hours}} Stunden",
+        "readyToList": "Bereit zum Einstellen",
+        "notReadyToList": "{{count}} nicht als bereit markiert"
       },
       "sales": {
         "heading": "Letzte {{days}} Tage",
@@ -4837,6 +4883,11 @@
         "summary_one": "{{count}} Katalog für Kunden",
         "summary_other": "{{count}} Kataloge für Kunden",
         "link": "Zu den Katalogen"
+      },
+      "listing": {
+        "heading": "Karten zum Einstellen",
+        "description": "Nur Karten mit der Markierung Bereit zum Einstellen werden deinen Marktplätzen angeboten. Öffne eine Sammlung, wähle Karten aus und füge das Tag Bereit zum Einstellen hinzu.",
+        "collectionCounts": "{{ready}} bereit · {{notReady}} nicht bereit · {{listed}} eingestellt"
       }
     },
     "views": {
@@ -5279,6 +5330,96 @@
       "uncostedNote_other": "{{count}} Verkäufe haben keinen Einkaufspreis und zählen nicht zu Gewinn und Marge.",
       "emptyTitle": "Noch keine Verkäufe",
       "emptyDescription": "Abgeschlossene Picks und abgeholte Reservierungen erscheinen hier."
+    },
+    "pricingRules": {
+      "heading": "Preisregeln",
+      "description": "Die Verkaufspreise deines Shops kommen aus diesen Regeln, mit aktuellen Preisen von TCGplayer, Cardmarket und Card Kingdom.",
+      "off": "Aus",
+      "autoReprice": "Nach dem nächtlichen Preisupdate automatisch neu bepreisen",
+      "autoRepriceHint": "Wendet deine Regeln auf den gesamten Bestand an, sobald neue Preise da sind. Jeder Lauf erscheint unter Aktivität.",
+      "changedSinceReprice": "Deine Regeln wurden nach der letzten vollständigen Neubepreisung geändert. Bepreise deinen Bestand neu, um sie zu verwenden.",
+      "editOnDesktop": "Regeln lassen sich auf einem größeren Bildschirm erstellen und bearbeiten.",
+      "reprice": "Bestand neu bepreisen",
+      "saveFirst": "Speichere deine Änderungen vor dem Neubepreisen.",
+      "inputs": {
+        "orgMarket": "Marktpreis",
+        "tcgMarket": "TCGplayer Marktpreis",
+        "tcgLow": "TCGplayer Tiefstpreis",
+        "tcgConditionMarket": "TCGplayer Preis für diesen Zustand",
+        "cmLow": "Cardmarket Tiefstpreis",
+        "cmTrend": "Cardmarket Preistrend",
+        "cmAvg7": "Cardmarket 7-Tage-Durchschnitt",
+        "cmAvg30": "Cardmarket 30-Tage-Durchschnitt",
+        "ckRetail": "Card Kingdom Preis"
+      },
+      "summary": {
+        "heading": "Diese Regel auf einen Blick",
+        "cardsLabel": "Karten",
+        "priceLabel": "Preis",
+        "limitsLabel": "Grenzen",
+        "noLimits": "Keine Grenzen",
+        "allCards": "Alle Karten",
+        "game": "Spiel: {{value}}",
+        "sets": "Sets: {{value}}",
+        "rarities": "Seltenheit: {{value}}",
+        "finish": {
+          "nonfoil": "Nur Nicht-Foil",
+          "foil": "Nur Foil"
+        },
+        "conditions": "Zustand: {{value}}",
+        "value": "Wert {{value}}",
+        "listings": "TCGplayer-Angebote: {{value}}",
+        "trend": {
+          "7": "Preisänderung in 7 Tagen: {{value}}",
+          "30": "Preisänderung in 30 Tagen: {{value}}"
+        },
+        "rangeBetween": "{{min}} bis {{max}}",
+        "rangeAtLeast": "{{min}} oder mehr",
+        "rangeAtMost": "bis {{max}}",
+        "startsFrom": "Verwendet: {{input}}",
+        "fallbacks": "Falls fehlend: {{inputs}}",
+        "raise": "Dann um {{amount}} erhöht",
+        "lower": "Dann um {{amount}} gesenkt",
+        "floorInput": "Nie unter: {{input}}",
+        "minPrice": "Nie unter {{price}}",
+        "maxPrice": "Nie über {{price}}",
+        "margin": "Mindestens {{percent}} über deinem Einkaufspreis",
+        "examples": "Beispiele",
+        "exampleMarket": "Wenn der Preis",
+        "exampleSells": "Verkaufst du für",
+        "examplesHint": "Die Beispiele gehen davon aus, dass jede Preisquelle denselben Betrag zeigt.",
+        "everythingElse": "Jede Karte, zu der keine Regel darüber passt"
+      },
+      "rounding": {
+        "quarter": "Auf die nächsten 0,25 aufgerundet",
+        "ninetyNine": "Auf ,99 aufgerundet",
+        "whole": "Auf einen ganzen Betrag aufgerundet"
+      },
+      "everythingElse": "Alles andere",
+      "alwaysLast": "Immer zuletzt"
+    },
+    "reprice": {
+      "title": "Mit deinen Regeln neu bepreisen",
+      "description": "Prüfe, was deine Preisregeln ändern, und übernimm dann die neuen Preise.",
+      "loadFailed": "Die neuen Preise konnten nicht berechnet werden.",
+      "cardCount": "Geprüfte Karten",
+      "changedCount": "Geänderte Preise",
+      "unmatchedCount": "Karten ohne Preis",
+      "listedValue": "Gelisteter Wert",
+      "byRule": "Karten pro Regel",
+      "cards_one": "{{count}} Karte",
+      "cards_other": "{{count}} Karten",
+      "deletedRule": "Gelöschte Regel",
+      "foil": "Foil",
+      "noChanges": "Alle Preise entsprechen bereits deinen Regeln.",
+      "changesHeading": "Größte Änderungen (bis zu {{count}})",
+      "apply_one": "{{count}} neuen Preis übernehmen",
+      "apply_other": "{{count}} neue Preise übernehmen",
+      "applied_one": "{{count}} Karte neu bepreist",
+      "applied_other": "{{count}} Karten neu bepreist",
+      "applyFailed": "Die neuen Preise konnten nicht übernommen werden. Versuche es erneut.",
+      "valueChange": "{{before}} zu {{after}}",
+      "noRule": "Kein Preis"
     }
   },
   "machines": {

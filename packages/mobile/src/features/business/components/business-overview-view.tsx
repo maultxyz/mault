@@ -2,6 +2,8 @@ import {
   BUSINESS_OVERVIEW_SALES_DAYS,
   CARD_RESERVATION_OPEN_STAGES,
   MISSING_PRICE_TEXT,
+  MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS,
+  marketplaceByKey,
   businessOverviewAttentionItems,
   formatCompactNumber,
 } from "@magic-vault/shared";
@@ -126,6 +128,30 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
             hint={t("business.overview.tiles.beingPicked", { count: reservations.beingPicked })}
           />
         ) : null}
+        {data.listingReadiness ? (
+          <StatTile
+            icon="store"
+            label={t("business.overview.tiles.readyToList")}
+            {...compactCount(data.listingReadiness.readyCardCount)}
+            hint={t("business.overview.tiles.notReadyToList", { count: data.listingReadiness.notReadyCardCount })}
+          />
+        ) : null}
+        {(data.marketplaceListings ?? [])
+          .filter((listings) => listings.listedCardCount > 0)
+          .map((listings) => (
+            <StatTile
+              key={listings.marketplace}
+              icon="store"
+              label={t("business.overview.tiles.marketplaceListed", {
+                marketplace: marketplaceByKey(listings.marketplace)?.name ?? listings.marketplace,
+              })}
+              {...compactCount(listings.listedCardCount)}
+              hint={t("business.overview.tiles.marketplaceRecentlyListed", {
+                count: listings.recentlyListedCardCount,
+                hours: MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS,
+              })}
+            />
+          ))}
       </StatGroup>
 
       <StatGroup heading={t("business.overview.sales.heading", { days: BUSINESS_OVERVIEW_SALES_DAYS })}>
@@ -211,6 +237,29 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
           endLabel={t("business.overview.sales.today")}
         />
       </StatsSection>
+
+      {data.listingReadiness && data.listingReadiness.collections.length > 0 ? (
+        <View style={{ gap: SPACING.sm }}>
+          <SectionHeader title={t("business.overview.listing.heading")} />
+          <AppText size="sm" tone="secondary">
+            {t("business.overview.listing.description")}
+          </AppText>
+          <ListGroup>
+            {data.listingReadiness.collections.map((collection) => (
+              <ListRow
+                key={collection.guid}
+                title={collection.name}
+                subtitle={t("business.overview.listing.collectionCounts", {
+                  ready: collection.readyCardCount,
+                  notReady: collection.notReadyCardCount,
+                  listed: collection.listedCardCount,
+                })}
+                onPress={() => router.push({ pathname: "/collection/[guid]", params: { guid: collection.guid } })}
+              />
+            ))}
+          </ListGroup>
+        </View>
+      ) : null}
 
       <View style={{ gap: SPACING.sm }}>
         <SectionHeader title={t("business.views.intake")} />

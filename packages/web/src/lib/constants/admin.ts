@@ -8,6 +8,9 @@ import {
   type SyncState,
 } from "@magic-vault/shared";
 import { shareLinkLengthsToFormValues } from "@/features/admin/lib/share-link-lengths-form";
+import { featureFlagsToFormValues } from "@/features/admin/lib/feature-flags-form";
+import type { FeatureFlagsFormValues } from "@/schemas/feature-flags.schema";
+import { defaultFeatureFlagSettings } from "@magic-vault/shared";
 import type { ShareLinkLengthsFormValues } from "@/schemas/share-link-lengths.schema";
 import type { DeletedItemTypeFilter } from "@/lib/interfaces/admin";
 import type { PlatformDiscordChannelsFormValues } from "@/schemas/platform-discord-channels.schema";
@@ -20,8 +23,8 @@ import {
   IconCreditCard,
   IconLink,
   IconClockShare,
+  IconFlag,
   IconMusic,
-  IconRestore,
   IconRotate360,
   IconSparkles,
   IconUserScan,
@@ -80,6 +83,11 @@ export const SERVER_CACHES_QUERY_KEY = ["admin", "server-caches"] as const;
 export const SERVER_CACHE_ORG_FORM_ID = "server-cache-org-form";
 export const EMPTY_SERVER_CACHE_ORG_FORM: AdminCacheOrgFormValues = { orgId: "" };
 export const SERVER_CACHE_KEY_PART_DISPLAY_SEPARATOR = " · ";
+export const ADMIN_ORGANIZATIONS_QUERY_KEY = ["admin", "organizations"] as const;
+export const FEATURE_FLAGS_QUERY_KEY = ["admin", "feature-flags"] as const;
+export const EMPTY_FEATURE_FLAGS_FORM: FeatureFlagsFormValues = featureFlagsToFormValues(
+  defaultFeatureFlagSettings(),
+);
 export const SHARE_LINK_LENGTHS_QUERY_KEY = ["admin", "share-link-lengths"] as const;
 export const EMPTY_SHARE_LINK_LENGTHS_FORM: ShareLinkLengthsFormValues =
   shareLinkLengthsToFormValues(DEFAULT_SHARE_LINK_LENGTHS);
@@ -132,13 +140,6 @@ export const ADMIN_SECTIONS = [
     showsOnMobile: true,
   },
   {
-    path: "deleted",
-    icon: IconRestore,
-    labelKey: "sections.deleted",
-    adminOnly: false,
-    showsOnMobile: true,
-  },
-  {
     path: "short-links",
     icon: IconLink,
     labelKey: "sections.shortLinks",
@@ -149,6 +150,13 @@ export const ADMIN_SECTIONS = [
     path: "share-links",
     icon: IconClockShare,
     labelKey: "sections.shareLinks",
+    adminOnly: true,
+    showsOnMobile: false,
+  },
+  {
+    path: "feature-flags",
+    icon: IconFlag,
+    labelKey: "sections.featureFlags",
     adminOnly: true,
     showsOnMobile: false,
   },

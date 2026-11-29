@@ -38,6 +38,7 @@ import {
   subscribeSession,
 } from "../lib/session-stream";
 import { subscribeSSE } from "../lib/sync-job";
+import { startSseHeartbeat } from "../lib/sse-heartbeat";
 import {
   findOrgMembership,
   getUserDisplayName,
@@ -92,6 +93,7 @@ async function streamMonitorLink(c: Context<AppEnv>, shareToken: string) {
         sessionWrite,
       ),
       trackMonitorLinkStream(guid, () => close()),
+      startSseHeartbeat(stream),
     ];
     const expiryTimer = setTimeout(
       () => close(),
@@ -170,6 +172,7 @@ export const streamRoute = new Hono<AppEnv>().get("/", async (c) => {
         write(event === "error" ? "sync_error" : event, data),
       ),
       subscribeDeployNotice(write),
+      startSseHeartbeat(stream),
     ];
 
     let streamClosed = false;

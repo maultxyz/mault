@@ -20,6 +20,7 @@ import { scanMetricsRoute } from "./scan-metrics";
 import { scanVectorizeStatsRoute } from "./scan-vectorize-stats";
 import { shortLinksRoute } from "./short-links";
 import { shareLinkLengthsRoute } from "./share-link-lengths";
+import { featureFlagsRoute } from "./feature-flags";
 import { subscriptionSummaryRoute } from "./subscription-summary";
 import { syncApiKeysRoute } from "./sync-api-keys";
 import { syncCancelRoute } from "./sync-cancel";
@@ -59,6 +60,7 @@ const router = new Hono<AppEnv>()
   .route("/", apiUsageRoute)
   .route("/", shortLinksRoute)
   .route("/", shareLinkLengthsRoute)
+  .route("/", featureFlagsRoute)
   .route("/", featureHighlightsAdminRoute);
 
 export { router as adminRouter };

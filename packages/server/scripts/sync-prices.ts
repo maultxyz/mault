@@ -11,6 +11,7 @@ import {
   sendPlatformDiscordNotification,
 } from "../src/lib/discord";
 import type { PriceSyncSummary } from "../src/lib/interfaces/discord";
+import { repriceOrgsWithAutoReprice } from "../src/lib/reprice";
 import { syncTcgplayerPrices } from "../src/lib/tcgplayer-price-sync";
 import { syncGameFoilTypesFromTcgplayer } from "../src/lib/tcgplayer-foil-types";
 import { syncTcgplayerSkus } from "../src/lib/tcgplayer-sku-sync";
@@ -171,6 +172,14 @@ async function run(): Promise<boolean> {
   } catch (err) {
     console.error("[sync-prices] Collection value snapshots failed:", err);
     ok = false;
+  }
+  if (pulled) {
+    try {
+      await repriceOrgsWithAutoReprice(log);
+    } catch (err) {
+      console.error("[sync-prices] Auto-reprice failed:", err);
+      ok = false;
+    }
   }
   if (pulled) {
     await notifyDiscord({

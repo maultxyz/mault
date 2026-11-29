@@ -62,9 +62,11 @@
       "social": "Couldn't sign you in with that account. Try again.",
       "invalid-credentials": "That email or password isn't right. Check them and try again.",
       "rate-limited": "Too many attempts. Wait a moment, then try again.",
-      "sign-in-failed": "Couldn't sign you in. Try again."
+      "sign-in-failed": "Couldn't sign you in. Try again.",
+      "email-in-use": "An account with that email already exists. Sign in instead.",
+      "sign-up-failed": "Couldn't create your account. Try again."
     },
-    "createAccountOnWeb": "New to Mault? Create an account on the web",
+    "createAccount": "New to Mault? Create an account",
     "forgotPassword": "Forgot password?",
     "opensInBrowser": "Opens in your browser",
     "signedOut": {
@@ -73,7 +75,16 @@
       "access-revoked": "Your access changed, so you were signed out. Sign in again to continue."
     },
     "orContinueWith": "Or continue with",
-    "continueWithProvider": "Continue with {{provider}}"
+    "continueWithProvider": "Continue with {{provider}}",
+    "signUp": {
+      "title": "Create account",
+      "name": "Name",
+      "submit": "Create account",
+      "failed": "Couldn't create your account",
+      "verifyEmailTitle": "Check your email",
+      "verifyEmailDescription": "We sent a link to {{email}}. Open it to verify your address, then sign in.",
+      "backToSignIn": "Back to sign in"
+    }
   },
   "collections": {
     "bulk": {
@@ -121,8 +132,8 @@
     "experimental": "Experimental",
     "create": "Create",
     "createFailed": "Couldn't create the collection",
-    "limitReached_one": "Your plan includes {{count}} collection. Upgrade your plan on the web to create more.",
-    "limitReached_other": "Your plan includes {{count}} collections. Upgrade your plan on the web to create more.",
+    "limitReached_one": "Your plan includes {{count}} collection. Higher plans include more.",
+    "limitReached_other": "Your plan includes {{count}} collections. Higher plans include more.",
     "edit": "Edit",
     "editTitle": "Edit collection",
     "editDescription": "Change this collection's name and scan language.",
@@ -263,7 +274,11 @@
     "reviewed": "Reviewed",
     "cardActions": "Card actions",
     "quantity_one": "{{count}} copy",
-    "quantity_other": "{{count}} copies"
+    "quantity_other": "{{count}} copies",
+    "listedOnMarketplace": "Listed on {{marketplace}}",
+    "openMarketplaceListing": "Open listing on {{marketplace}}",
+    "readyToList": "Ready to list",
+    "readyToListShort": "Ready"
   },
   "monitor": {
     "scanError": "Scan error"
@@ -588,6 +603,21 @@
         "expiresIn": "Expires in {{seconds}}s",
         "copyCode": "Copy code",
         "copied": "Code copied"
+      },
+      "deleteAccount": {
+        "entry": "Delete account",
+        "entrySubtitle": "Permanently delete your account and your data",
+        "title": "Delete account",
+        "description": "This permanently deletes your account, your sign-in methods and your personal settings. It cannot be undone.",
+        "organizationsHeading": "Your organizations",
+        "organizationDeleted": "Deleted with all its data",
+        "organizationDeletedWithMembers_one": "Deleted with all its data. {{count}} other member loses access.",
+        "organizationDeletedWithMembers_other": "Deleted with all its data. {{count}} other members lose access.",
+        "organizationLeft": "You leave it. The organization stays.",
+        "subscriptionBlocks": "{{names}} has an active subscription. Cancel it first. Once it's set to end with the billing period, you can delete your account.",
+        "confirmLabel": "Type \"{{email}}\" to confirm",
+        "confirm": "Delete my account",
+        "failed": "Couldn't finish deleting your account. Try again."
       }
     },
     "settingsRow": "Account settings",
@@ -597,7 +627,10 @@
     "language": "Language",
     "languageSystem": "Phone language",
     "sorterConnection": "Sorter connection",
-    "manageSection": "Manage"
+    "manageSection": "Manage",
+    "privacyPolicy": "Privacy policy",
+    "termsOfUse": "Terms of use",
+    "opensInBrowser": "Opens in your browser"
   },
   "sorterWifi": {
     "title": "Wi-Fi remote access",
@@ -1176,8 +1209,9 @@
   "home": {
     "noOrganization": {
       "title": "No organization yet",
-      "description": "Accept an invite from a teammate, or create an organization on the Mault website. Then pull down to refresh.",
-      "refresh": "Check again"
+      "description": "Create an organization to start scanning, or accept an invite from a teammate and check again.",
+      "refresh": "Check again",
+      "create": "Create organization"
     },
     "searchPlaceholder": "Search collections",
     "noSearchResultsTitle": "No collections found",
@@ -1231,7 +1265,14 @@
     },
     "topCards": "Top cards",
     "recentScans": "Recently scanned",
-    "seeAllStats": "All stats"
+    "seeAllStats": "All stats",
+    "organizationNew": {
+      "title": "Create organization",
+      "description": "An organization holds your collections, sorters and settings. You can invite others to it later.",
+      "nameLabel": "Organization name",
+      "submit": "Create organization",
+      "failed": "Couldn't create the organization. Try again."
+    }
   },
   "collection": {
     "cardSize": {
@@ -1285,7 +1326,16 @@
       "findSet": "Find a set",
       "setsShown": "Showing {{shown, compact}} of {{count, compact}} sets. Search to find others.",
       "noSetMatches": "No sets match",
-      "optionWithCount": "{{label}} ({{count, compact}})"
+      "optionWithCount": "{{label}} ({{count, compact}})",
+      "marketplaceListing": {
+        "listed": "Listed",
+        "unlisted": "Not listed"
+      },
+      "listing": "Listing",
+      "listingReadiness": {
+        "ready": "Ready to list",
+        "notReady": "Not marked ready"
+      }
     },
     "sort": {
       "title": "Sort by",
@@ -1428,22 +1478,21 @@
       "loadFailed": "Couldn't load this card's prices.",
       "editSellPriceHint": "Change how this card's sell price is set",
       "rules": {
-        "default": "Default margin ({{percent}}%)",
         "markup": "Market {{percent}}%",
-        "fixed": "Fixed price"
+        "fixed": "Fixed price",
+        "pricingRule": "Rule: {{name}}, priced {{date}}",
+        "everythingElse": "Everything else rule"
       },
       "modes": {
-        "default": "Default",
-        "markup": "Market + %",
+        "default": "Use pricing rules",
         "fixed": "Fixed price"
       },
       "sellPriceTitle": "Sell price",
       "sellPriceDescription": "Set how this card's sell price is worked out.",
-      "defaultModeHint": "Uses your default margin ({{percent}}%) and rounding.",
-      "markupPercent": "Margin over market (%)",
       "fixedPrice": "Fixed price ({{currency}})",
       "sellPriceSaved": "Sell price saved.",
-      "sellPriceSaveFailed": "Couldn't save the sell price. Try again."
+      "sellPriceSaveFailed": "Couldn't save the sell price. Try again.",
+      "rulesModeHint": "The card follows your pricing rules from Settings > Pricing."
     }
   },
   "reviewGrid": {
@@ -1669,7 +1718,7 @@
     "mode": {
       "title": "Sorting mode",
       "saveFailed": "Couldn't save the sorting mode",
-      "featureLocked": "Not included in your plan. Upgrade your plan on the web to use it.",
+      "featureLocked": "Not included in your plan. Higher plans include it.",
       "matchedBin": "Scanned cards",
       "matchedBinDescription": "Cards that were identified",
       "unmatchedBin": "Unidentified cards",
@@ -2426,25 +2475,17 @@
         "cardmarket": "Cardmarket",
         "cardkingdom": "Card Kingdom"
       },
-      "selling": {
-        "heading": "Selling prices",
-        "description": "What you sell cards for. Each card uses the market price plus this margin, unless it has its own margin or a fixed price.",
-        "defaultMargin": "Default margin (%)",
-        "defaultMarginHint": "Use a negative number to sell below market.",
-        "rounding": "Rounding",
-        "roundingModes": {
-          "none": "Don't round",
-          "quarter": "Up to the next 0.25",
-          "ninetyNine": "Up to the next .99",
-          "whole": "Up to the next whole amount"
-        },
-        "preview": "A {{market}} card sells for {{price}}."
-      },
       "buying": {
         "heading": "Buying prices",
         "description": "What you offer for each card when buying a collection. Offers use your price source and condition values."
       },
-      "businessManagersOnly": "Only owners and admins can change selling and buying prices."
+      "businessManagersOnly": "Only owners and admins can change selling and buying prices.",
+      "tabsLabel": "Pricing sections",
+      "tabs": {
+        "market": "Market prices",
+        "selling": "Selling",
+        "buying": "Buying"
+      }
     },
     "conditionPricing": {
       "heading": "Condition pricing",
@@ -2505,12 +2546,12 @@
       "cancel": "Cancel",
       "membersUnavailable": "Members are managed by your self-hosted server's admin tools.",
       "noInvites": "No pending invites",
-      "memberLimitReached_one": "Your plan includes {{count}} member per organization. Upgrade your plan on the web to invite more.",
-      "memberLimitReached_other": "Your plan includes {{count}} members per organization. Upgrade your plan on the web to invite more.",
+      "memberLimitReached_one": "Your plan includes {{count}} member per organization. Higher plans include more.",
+      "memberLimitReached_other": "Your plan includes {{count}} members per organization. Higher plans include more.",
       "seatLocked": {
         "title": "You can't use {{name}} right now",
-        "description_one": "This organization's plan allows {{count}} member. Ask the owner to upgrade the plan or remove members.",
-        "description_other": "This organization's plan allows {{count}} members. Ask the owner to upgrade the plan or remove members.",
+        "description_one": "This organization's plan allows {{count}} member. Ask the owner to change the plan or remove members.",
+        "description_other": "This organization's plan allows {{count}} members. Ask the owner to change the plan or remove members.",
         "tryAgain": "Try again",
         "switchHeading": "Switch organization"
       }
@@ -2555,8 +2596,7 @@
         "scansThisMonth_other": "{{count}} cards scanned this month."
       },
       "cancelAtPeriodEnd": "Your subscription ends on {{date}}.",
-      "manageOnWeb": "Plan changes and payment details are handled on the web app.",
-      "openWeb": "Open billing on the web",
+      "notManagedInApp": "Plan changes aren't available in the app.",
       "legacyPlanNote": "You're on the original Business plan, which is no longer offered. You keep it, with everything it includes, for as long as your subscription stays active. Switching to another plan or cancelling can't be undone.",
       "billingDisabled": "Billing isn't turned on for this server, so every feature is available with no limits."
     },
@@ -2699,9 +2739,8 @@
         "edit": "Edit {{name}}",
         "delete": "Delete {{name}}",
         "saveFailed": "Couldn't save the notification rules.",
-        "limitReached_one": "Your plan includes {{count}} Discord notification rule. Upgrade your plan for more.",
-        "limitReached_other": "Your plan includes {{count}} Discord notification rules. Upgrade your plan for more.",
-        "upgrade": "Upgrade",
+        "limitReached_one": "Your plan includes {{count}} Discord notification rule. Higher plans include more.",
+        "limitReached_other": "Your plan includes {{count}} Discord notification rules. Higher plans include more.",
         "andPings": "and pings"
       },
       "ruleDialog": {
@@ -2824,9 +2863,8 @@
         "delete": "Delete {{name}}",
         "saved": "Sound rules saved.",
         "saveFailed": "Couldn't save the sound rules.",
-        "limitReached_one": "Your plan includes {{count}} sound rule. Upgrade your plan for more.",
-        "limitReached_other": "Your plan includes {{count}} sound rules. Upgrade your plan for more.",
-        "upgrade": "Upgrade",
+        "limitReached_one": "Your plan includes {{count}} sound rule. Higher plans include more.",
+        "limitReached_other": "Your plan includes {{count}} sound rules. Higher plans include more.",
         "deleteConfirm": "This rule stops playing its sound."
       },
       "ruleDialog": {
@@ -3440,7 +3478,9 @@
     "expiryDaysInvalid": "Enter whole numbers of days from 1 to {{max}}, separated by commas.",
     "expiryDaysTooMany": "Enter no more than {{max}} lengths.",
     "organizationIdInvalid": "Enter an organization id (letters, numbers, - or _, at least 8 characters).",
-    "piPairingCodeInvalid": "Enter the 8-character code shown on the Pi."
+    "piPairingCodeInvalid": "Enter the 8-character code shown on the Pi.",
+    "pricingInputsRequired": "Pick a price to start from.",
+    "rangeInvalid": "Make this at least the lower value."
   },
   "cardTags": {
     "title": "Tags",
@@ -3450,7 +3490,9 @@
       "downloaded": "Downloaded",
       "reviewed": "Reviewed by hand",
       "autoReviewed": "Auto-reviewed",
-      "corrected": "Corrected"
+      "corrected": "Corrected",
+      "listedOnTcgplayer": "Listed on TCGplayer",
+      "readyToList": "Ready to list"
     }
   },
   "unmatchedCards": {
@@ -4736,7 +4778,7 @@
     "title": "Buy and sell",
     "subtitle": "Bring in new inventory, pick orders from your stock and track your profit.",
     "locked": "Buy and sell is part of a higher plan",
-    "lockedDescription": "You can look at past intakes and picks. Upgrade on the web to start new ones.",
+    "lockedDescription": "You can look at past intakes and picks. Starting new ones isn't included in your plan.",
     "loadFailed": "Couldn't load this list.",
     "actionFailed": "That didn't work. Try again.",
     "showMore": "Show more",
@@ -4764,7 +4806,11 @@
         "revenue": "Revenue",
         "averageSale": "{{value}} per card",
         "profit": "Profit",
-        "costOfSold": "{{value}} cost of sold"
+        "costOfSold": "{{value}} cost of sold",
+        "marketplaceListed": "Listed on {{marketplace}}",
+        "marketplaceRecentlyListed": "{{count}} in the last {{hours}} hours",
+        "readyToList": "Ready to list",
+        "notReadyToList": "{{count}} not marked ready"
       },
       "sales": {
         "heading": "Last {{days}} days",
@@ -4837,6 +4883,11 @@
         "summary_one": "{{count}} catalog customers can browse",
         "summary_other": "{{count}} catalogs customers can browse",
         "link": "Go to catalogs"
+      },
+      "listing": {
+        "heading": "Cards to list",
+        "description": "Only cards marked Ready to list are offered to your marketplaces. Open a collection, select cards and add the Ready to list tag.",
+        "collectionCounts": "{{ready}} ready · {{notReady}} not ready · {{listed}} listed"
       }
     },
     "views": {
@@ -5279,6 +5330,96 @@
       "uncostedNote_other": "{{count}} sales have no cost, so they aren't in profit or margin.",
       "emptyTitle": "No sales yet",
       "emptyDescription": "Completed picks and reservation pickups show up here."
+    },
+    "pricingRules": {
+      "heading": "Pricing rules",
+      "description": "Your shop's selling prices come from these rules, using live prices from TCGplayer, Cardmarket and Card Kingdom.",
+      "off": "Off",
+      "autoReprice": "Reprice automatically after the nightly price update",
+      "autoRepriceHint": "Applies your rules to all inventory once new prices arrive. Each run shows up in Activity.",
+      "changedSinceReprice": "Your rules changed after the last full reprice. Reprice your inventory to use them.",
+      "editOnDesktop": "Rules can be created and edited on a larger screen.",
+      "reprice": "Reprice inventory",
+      "saveFirst": "Save your changes before repricing.",
+      "inputs": {
+        "orgMarket": "Market price",
+        "tcgMarket": "TCGplayer market price",
+        "tcgLow": "TCGplayer lowest price",
+        "tcgConditionMarket": "TCGplayer price for this condition",
+        "cmLow": "Cardmarket lowest price",
+        "cmTrend": "Cardmarket trend price",
+        "cmAvg7": "Cardmarket 7-day average",
+        "cmAvg30": "Cardmarket 30-day average",
+        "ckRetail": "Card Kingdom price"
+      },
+      "summary": {
+        "heading": "This rule at a glance",
+        "cardsLabel": "Cards",
+        "priceLabel": "Price",
+        "limitsLabel": "Limits",
+        "noLimits": "No limits",
+        "allCards": "All cards",
+        "game": "Game: {{value}}",
+        "sets": "Sets: {{value}}",
+        "rarities": "Rarity: {{value}}",
+        "finish": {
+          "nonfoil": "Non-foil only",
+          "foil": "Foil only"
+        },
+        "conditions": "Condition: {{value}}",
+        "value": "Worth {{value}}",
+        "listings": "TCGplayer listings: {{value}}",
+        "trend": {
+          "7": "Price change in 7 days: {{value}}",
+          "30": "Price change in 30 days: {{value}}"
+        },
+        "rangeBetween": "{{min}} to {{max}}",
+        "rangeAtLeast": "{{min}} or more",
+        "rangeAtMost": "up to {{max}}",
+        "startsFrom": "Uses the {{input}}",
+        "fallbacks": "If missing, uses: {{inputs}}",
+        "raise": "Then raises it by {{amount}}",
+        "lower": "Then lowers it by {{amount}}",
+        "floorInput": "Never below the {{input}}",
+        "minPrice": "Never below {{price}}",
+        "maxPrice": "Never above {{price}}",
+        "margin": "At least {{percent}} more than you paid",
+        "examples": "Examples",
+        "exampleMarket": "If the price is",
+        "exampleSells": "You sell for",
+        "examplesHint": "Examples assume every price source shows the same amount.",
+        "everythingElse": "Every card no rule above fits"
+      },
+      "rounding": {
+        "quarter": "Rounded up to the next 0.25",
+        "ninetyNine": "Rounded up to end in .99",
+        "whole": "Rounded up to a whole amount"
+      },
+      "everythingElse": "Everything else",
+      "alwaysLast": "Always last"
+    },
+    "reprice": {
+      "title": "Reprice with your rules",
+      "description": "Check what your pricing rules change, then apply the new prices.",
+      "loadFailed": "Couldn't work out the new prices.",
+      "cardCount": "Cards checked",
+      "changedCount": "Prices that change",
+      "unmatchedCount": "Cards without a price",
+      "listedValue": "Listed value",
+      "byRule": "Cards per rule",
+      "cards_one": "{{count}} card",
+      "cards_other": "{{count}} cards",
+      "deletedRule": "Deleted rule",
+      "foil": "Foil",
+      "noChanges": "Every price already matches your rules.",
+      "changesHeading": "Biggest changes (up to {{count}})",
+      "apply_one": "Apply {{count}} new price",
+      "apply_other": "Apply {{count}} new prices",
+      "applied_one": "Repriced {{count}} card",
+      "applied_other": "Repriced {{count}} cards",
+      "applyFailed": "Couldn't apply the new prices. Try again.",
+      "valueChange": "{{before}} to {{after}}",
+      "noRule": "No price"
     }
   },
   "machines": {

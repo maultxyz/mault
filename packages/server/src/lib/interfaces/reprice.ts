@@ -1,0 +1,62 @@
+import type { PlayingCard } from "@magic-vault/shared";
+
+export type RepriceCardPriceDetails = Partial<
+  Pick<
+    PlayingCard,
+    | "priceRange"
+    | "priceRangeFoil"
+    | "cardmarketPrice"
+    | "cardmarketPriceFoil"
+    | "priceByCondition"
+    | "priceFoilByCondition"
+    | "listingCountByCondition"
+    | "listingCountFoilByCondition"
+  >
+>;
+
+export interface RepriceCardRow extends Record<string, unknown> {
+  id: number;
+  guid: string;
+  game_key: string;
+  card_name: string | null;
+  card_set: string | null;
+  card_rarity: string | null;
+  card_collector_number: string | null;
+  is_foil: boolean | null;
+  condition: string | null;
+  sell_markup_percent: number | null;
+  sell_price_fixed: number | null;
+  sell_price_currency: string | null;
+  rule_sell_price: number | null;
+  rule_sell_currency: string | null;
+  rule_sell_rule_id: string | null;
+  rule_priced_at: Date | string | null;
+  acquisition_cost: number | null;
+  acquisition_currency: string | null;
+  org_market: number | string | null;
+  current_source_price: number | string | null;
+  source_price_7_days_ago: number | string | null;
+  source_price_30_days_ago: number | string | null;
+  tcg_price: number | string | null;
+  tcg_price_foil: number | string | null;
+  ck_price: number | string | null;
+  ck_price_foil: number | string | null;
+  details: RepriceCardPriceDetails | null;
+}
+
+export interface RepriceRuleUpdate {
+  id: number;
+  price: number | null;
+  currency: string | null;
+  ruleId: string | null;
+}
+
+export interface RepriceOptions {
+  apply: boolean;
+  onlyUnpriced: boolean;
+}
+
+export interface RepriceMarginConversion {
+  id: number;
+  fixedPrice: number | null;
+}

@@ -127,5 +127,19 @@
       "thanksgiving": "Thanksgiving",
       "christmas": "Christmas"
     }
+  },
+  "deleteAccount": {
+    "heading": "Delete account",
+    "description": "Permanently delete your account, your sign-in methods and your personal settings. This cannot be undone.",
+    "button": "Delete account",
+    "dialogDescription": "Your account is deleted for good. Organizations that only you own are deleted with all their data.",
+    "organizationsHeading": "Your organizations",
+    "organizationDeleted": "Deleted with all its data",
+    "organizationDeletedWithMembers_one": "Deleted with all its data. {{count}} other member loses access.",
+    "organizationDeletedWithMembers_other": "Deleted with all its data. {{count}} other members lose access.",
+    "organizationLeft": "You leave it. The organization stays.",
+    "subscriptionBlocks": "{{names}} has an active subscription. Cancel it in Billing first. Once it's set to end with the billing period, you can delete your account.",
+    "confirm": "Delete my account",
+    "failed": "Couldn't finish deleting your account. Try again."
   }
 }

@@ -1,4 +1,5 @@
 import type { ShareLinkLengths } from "./share-link-lengths.interface";
+import type { ResolvedFeatureFlags } from "./feature-flags.interface";
 import type {
   BILLING_INTERVALS,
   PAID_PLAN_KEYS,
@@ -98,6 +99,7 @@ export interface BillingStatus {
   reviewAutoCheck?: boolean;
   longShareLinks?: boolean;
   shareLinkLengths?: ShareLinkLengths;
+  featureFlags?: ResolvedFeatureFlags;
 }
 
 export type BillingPlanTableRow =

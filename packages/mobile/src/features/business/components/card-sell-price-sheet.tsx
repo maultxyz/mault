@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, View } from "react-native";
 import {
   type CardSellPriceRequest,
-  SELL_PRICE_MODES,
+  SELL_PRICE_FORM_MODES,
   sellPriceFormSchema,
   type SellPriceFormValues,
 } from "@magic-vault/shared";
@@ -17,7 +17,7 @@ import { DecimalTextField } from "@/components/ui/decimal-text-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Sheet } from "@/components/ui/sheet";
 import { setCardSellPrice } from "@/features/business/api/card-pricing";
-import { sellPriceFormValuesOf, signedPercentText } from "@/features/business/lib/card-sell-rule";
+import { sellPriceFormValuesOf } from "@/features/business/lib/card-sell-rule";
 import { translateFormErrorMessage } from "@/lib/form-validation";
 import { BUSINESS_CARD_PRICING_QUERY_KEY } from "@/lib/constants/business";
 import { SPACING } from "@/lib/constants/theme";
@@ -37,9 +37,7 @@ export function CardSellPriceSheet({ visible, pricing, onClose }: CardSellPriceS
       const request: CardSellPriceRequest =
         values.mode === "fixed"
           ? { scanIds: [pricing.scanId], mode: "fixed", fixedPrice: values.fixedPrice }
-          : values.mode === "markup"
-            ? { scanIds: [pricing.scanId], mode: "markup", markupPercent: values.markupPercent }
-            : { scanIds: [pricing.scanId], mode: "default" };
+          : { scanIds: [pricing.scanId], mode: "default" };
       return setCardSellPrice(request);
     },
     onSuccess: async () => {
@@ -60,7 +58,6 @@ export function CardSellPriceSheet({ visible, pricing, onClose }: CardSellPriceS
   const changeMode = (nextMode: SellPriceFormValues["mode"]) => {
     form.setValue("mode", nextMode, { shouldDirty: true });
     const fallback = sellPriceFormValuesOf(pricing);
-    if (form.getValues("markupPercent") == null) form.setValue("markupPercent", fallback.markupPercent);
     if (form.getValues("fixedPrice") == null) form.setValue("fixedPrice", fallback.fixedPrice);
     form.clearErrors();
   };
@@ -83,29 +80,14 @@ export function CardSellPriceSheet({ visible, pricing, onClose }: CardSellPriceS
       <View style={{ gap: SPACING.md }}>
         {save.isError ? <Callout tone="destructive" title={t("cardDetail.pricing.sellPriceSaveFailed")} /> : null}
         <SegmentedControl
-          options={SELL_PRICE_MODES.map((value) => ({ value, label: t(`cardDetail.pricing.modes.${value}`) }))}
+          options={SELL_PRICE_FORM_MODES.map((value) => ({ value, label: t(`cardDetail.pricing.modes.${value}`) }))}
           value={mode}
           onChange={changeMode}
         />
         {mode === "default" ? (
           <AppText size="sm" tone="secondary">
-            {t("cardDetail.pricing.defaultModeHint", { percent: signedPercentText(pricing.defaultMarkupPercent) })}
+            {t("cardDetail.pricing.rulesModeHint")}
           </AppText>
-        ) : mode === "markup" ? (
-          <Controller
-            control={form.control}
-            name="markupPercent"
-            render={({ field, fieldState }) => (
-              <DecimalTextField
-                label={t("cardDetail.pricing.markupPercent")}
-                value={field.value}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                allowsNegative
-                error={translateFormErrorMessage(t, fieldState.error?.message)}
-              />
-            )}
-          />
         ) : (
           <Controller
             control={form.control}

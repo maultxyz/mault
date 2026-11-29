@@ -14,6 +14,8 @@ pnpm --filter @magic-vault/web lint            # only package with a lint script
 pnpm --filter @magic-vault/server test         # node:test via tsx, tests/*.test.ts
 pnpm --filter @magic-vault/web test            # Vitest + jsdom + Testing Library
 pnpm --filter @magic-vault/shortener test      # node:test via tsx
+pnpm --filter @magic-vault/chrome-extension build # MV3 extension -> packages/chrome-extension/dist (load unpacked)
+pnpm --filter @magic-vault/chrome-extension test  # node:test via tsx
 python3 -m unittest scripts.pi.controller.test_controller scripts.pi.controller.test_detection_hardware # GPIO controller, mocked hardware
 python3 -m unittest discover -s scripts/pi/tests -p 'test_*.py' # Pi camera, installer, updater, mocked system commands
 pnpm --filter @magic-vault/server db:generate  # migration from schema.ts changes (db:migrate, db:push for local iteration)
@@ -23,6 +25,7 @@ pnpm --filter @magic-vault/web instruction-images # resize public/instructions p
 pnpm --filter @magic-vault/mobile start        # Expo dev server (see packages/mobile/README.md)
 pnpm --filter @magic-vault/desktop start       # Electron shell against MAULT_URL
 pnpm --filter @magic-vault/tutorials tutorial <name> # captioned tutorial video (see the `tutorial` skill)
+pnpm --filter @magic-vault/tutorials store-images # App Store, Google Play and Chrome Web Store images (see the `tutorial` skill)
 ```
 
 Build Check (`build-check.yml`, Node 26, Python 3.13) runs all the test suites above; it doesn't validate physical USB/GPIO motion or cameras. Type-check via the `web` build (`tsc -b`) and editor diagnostics. See `CONTRIBUTING.md` (migrations, shared scanning checklist) and `README.md` (env, Neon, self-hosting).
@@ -44,7 +47,8 @@ For every change (feature, fix, copy, setting, API):
 4. Add every new string to all locales with identical keys: web `locales/{en,de,fr}/*.json`, mobile `locales/{en,de,fr}.json`.
 5. Keep server and API changes compatible with mobile app versions already in the stores: missing new request fields keep old behavior; old endpoints stay.
 6. Meet WCAG 2.2 AA on every surface (see Accessibility).
-7. End with a per-surface summary: changed, unaffected, or not done.
+7. Put new user-facing features behind a feature flag (see Feature flags) and say which flag.
+8. End with a per-surface summary: changed, unaffected, or not done.
 
 ## Code style
 
@@ -73,7 +77,7 @@ pnpm + Turborepo, one root `.env`:
 - `shared`: types, constants, zod schemas, rule engine, vision, serial protocol; no build.
 - `server`: Hono 4, Drizzle, Postgres.
 - `web`: React 19 SPA. The Vite proxy strips `/api`, so server routes have no `/api` prefix.
-- `mobile` (Expo), `desktop` (Electron shell), `bot` (Discord), `api-docs` (Scalar), `shortener` (optional, :3003).
+- `mobile` (Expo), `desktop` (Electron shell), `bot` (Discord), `api-docs` (Scalar), `shortener` (optional, :3003), `chrome-extension` (Mault Pricing Tool).
 - `tutorials`: Playwright + Remotion, English only, never deployed.
 
 ## Server
@@ -110,6 +114,7 @@ pnpm + Turborepo, one root `.env`:
 - Hard-deleted only: `collection_cards`, unmatched scan photos, `cards`, `webhook_endpoints`, whole-org purges, closed trade offers and reservations. Everything else sets `is_deleted`.
 - Every read, count, limit check and lookup filters `is_deleted = false` (including `with:` blocks and raw SQL). Uniqueness uses partial indexes on live rows; upserts set `isDeleted: false`.
 - A new soft-deletable table needs the column, filtered reads, `DELETED_ITEM_TYPES` and `routes/admin/deleted-items-sources.ts`.
+- Staff restore deleted items per organization: the web admin Organizations page (path `users`) lists organizations with a Users drawer (impersonation) and a Deleted items drawer (`GET /admin/deleted?orgId=`, `platform` for items with no organization); without `orgId` the endpoint still lists everything for the Expo admin screen.
 - Audit tables have no foreign keys: their rows are permanent.
 
 ### Caches and in-process state
@@ -152,6 +157,7 @@ pnpm + Turborepo, one root `.env`:
 - Rules evaluate `toRuleCard(...)` with `withScanRuleFields`; never save a `$scan` card. Text comparisons are trimmed and lowercased.
 - TCGTracking (`lib/tcgtracking/`, English only) wraps sources in `TCGTRACKING_GAMES`: linked cards get `tcgtrackingProductId`, missing cards become `tcgp-<productId>` fallbacks, covered fallbacks get `supersededByCardId`.
 - Double-faced cards need `SyncSourceCard.backImageUrl` (sync embeds `back_embedding`) and `PlayingCard.backImage`.
+- TCGdex images fall back from `assets.tcgdex.net` (Canada) to `assets.eu-west.tcgdex.net` on a 5xx, timeout or network error (`IMAGE_FALLBACK_HOSTS`, `fallbackImageUrl`, used by the image proxy and sync image fetch); the hostname is undocumented upstream, found by probing.
 - Pokémon stamps are TCGdex variants inside one card (`PlayingCard.stamps`); a copy's `collection_cards.stamp` is priced on TCGplayer only. Only 1st Edition is detected (`detectCardStampRgba`).
 - One Piece printed language code is detected structurally by shared `detectPrintedLanguageCode` and sent as `printedLanguageCode`; no template region (art misreads).
 
@@ -194,6 +200,7 @@ pnpm + Turborepo, one root `.env`:
 - Every shown price is one stored record, never computed (no median, average or min across products, printings or finishes). A card resolving to several products gets no price (`onlyPriceRecord`). Missing prices are a dash (`MISSING_PRICE_TEXT`).
 - Never read `card.price` for display or totals: use `cardPriceFor`/`formatPrice` (web `usePriceSource().priceOf`) or server `loadOrgPricing`. Currencies never mix.
 - Below NM, TCGplayer uses the condition's SKU price when synced, else NM times the condition multiplier; SQL totals use multipliers only.
+- Sell prices come only from pricing rules: card fixed price, then a legacy card margin (converted to a fixed price on the next reprice), then the stored rule price (`collection_cards.rule_sell_*`, written only by `lib/reprice.ts` through shared `evaluatePricingRules` over `sellPricingRules`), then the "Everything else" `fallbackRule` applied live to the market price; keep `cardSellPrice` and `sellPriceSql` in step. The old `defaultMarkupPercent`/`rounding` survive only as the seed for `fallbackRule`. Never-priced cards (`rule_priced_at IS NULL`) are priced in the background after `emitCollectionCardsChanged` (`lib/new-card-pricing.ts`). Rules only read inputs in the org's currency. A rule is created and edited on its own page (desktop web only) and saved through `PUT`/`DELETE /business/pricing-rules/:id`; the pricing settings draft only reorders and switches rules. `PUT /business/settings` merges `sell` (`mergeSellPriceConfigUpdate`) so store apps without rules never wipe them.
 - Grids never sort by a game's own price fields: `cardSortableFields` adds `$price.usd`/`$price.eur`.
 - `scripts/sync-prices.ts` is scheduled only (hosted: `price-sync.yml`). TCGplayer prices come from TCGTracking per set, refetched only when its modified markers change.
 - `card_price_history` (cents, one row per card and UTC day, only changed rows) is written only by `refreshCardPrices`; clients fill gaps with `cardPriceHistorySeries`.
@@ -349,6 +356,15 @@ Install, updates and privileges:
 
 ## Features
 
+### Feature flags
+
+- Every new user-facing feature ships behind a flag and is released from the admin Feature flags page (admin only, desktop web), never by the deploy itself: merge and deploy with the flag off, then roll out off -> staff -> chosen organizations -> everyone.
+- A flag is a key in shared `FEATURE_FLAG_KEYS` plus its name and description in web `admin:featureFlags.flags.<key>` (all locales). Unknown or unsaved flags are off.
+- Server checks go through `isFeatureEnabled(key, { orgId, isStaff })` (`lib/feature-flags.ts`, settings in `platform_feature_flags`, plain `db`, cached per process and refreshed with the plan config and on save). API-key routes pass `isStaff: false`.
+- Clients read resolved flags from the billing response (`featureFlags`): web `useFeatureFlag`, Expo `billing.data.featureFlags`. A flag is combined with its plan feature, never a replacement for it (`useMarketplaceListingsEnabled`).
+- Gate entry points, writes and extra response data; flag-off responses omit the feature's fields so old and new clients behave the same. Migrations still deploy with the code, so they must be safe with the flag off.
+- Once a flag has been on for everyone for a release, delete the key and its checks.
+
 ### Presets
 
 - The UI calls a `bin_sets` row a "preset", never a "set". Presets carry only their game's `guid`, `key` and `name`: read field definitions from the collection's game or `/games`.
@@ -478,7 +494,9 @@ Product rules:
 
 - Hand-scan first: the app scans into a phone-local target and never calls `set-active`.
 - Sorters connect over BLE or the Wi-Fi relay, never USB. Android needs `ensureBlePermissions` first.
-- No in-app account creation (App Store would then require in-app deletion).
+- The app creates accounts (sign-up screen and social sign-in), so the App Store requires in-app deletion: Delete account (flag `accountDeletion`, hosted only, needs `NEON_API_KEY`/`NEON_PROJECT_ID`/`NEON_BRANCH_ID`) must stay reachable from Account on the app and the web. Clients delete or leave each organization from `GET /me/account-deletion` first, then `DELETE /me/account` removes user rows and the Neon Auth user.
+- A signed-in user with no organization creates one from Home (`organization-new`); the sign-in screen never links to web sign-up.
+- App copy and server messages the app can show never say "upgrade" or point at the web to buy or manage a plan (App Store 3.1.1): say what the plan includes, at most "Higher plans include more".
 - Admin is native for staff; hardware, developer and impersonation stay web-only.
 
 UI:
@@ -505,6 +523,16 @@ Camera and inference:
 Sign-in:
 
 - Expo social sign-in relies on nginx redirects to `MOBILE_SOCIAL_SIGN_IN_APP_CALLBACK_URL` (hardcoded in `nginx.conf`, keep in step); it must be a server redirect (Android Custom Tabs).
+
+### Chrome extension (`packages/chrome-extension`)
+
+- Talks to Mault only through `/v1` with an org API key (`/v1/tcgplayer/listings`, `/v1/tcgplayer/listings/listed`); TCGplayer only through the seller portal (CSV import for Level 4, or the checklist/autofill for any level), never TCGplayer APIs. Autofill fills the product page on open; it clicks TCGplayer's Save only from the user's Save and next press or while the user's Run automatically is on, and only once price and quantity are both filled. Automatic listing runs in the one tab that started it (`autoRunToken` matched against that tab's sessionStorage, so a second tab never saves the same card), only on seller portal product pages, and pauses itself on any fill, limit or save problem. A card counts as listed only when TCGplayer redirects to the catalog for its `productId` soon after the Save click (`savedItemIndex`); a failed save alerts and stays on the product page, and the success banner's text varies, so never match it. Listing logic (`planTcgplayerSync`, `buildTcgplayerImportCsv`, `buildTcgplayerHandListingItems`) lives in `shared`.
+- Import `shared` by relative module path, never the `@magic-vault/shared` barrel (its side-effect schema module bloats the bundle); type-only barrel imports are fine.
+- Strings live in `static/_locales/{en,de,fr}/messages.json`; the TCGplayer page panel renders in a shadow root.
+- A copy counts as sent once the user confirms the import (`collection_cards.tcgplayer_listed_at`); price-only syncs never change quantities.
+- The extension is a hosted-only feature: it always talks to `https://mault.xyz`, with no address setting, no optional host permissions and no self-hosting wording in its UI or store copy. `MAULT_EXTENSION_DEV_URL` at build time is the only override, for local testing, and such builds are never published.
+- Listing is opt-in: only copies with `collection_cards.ready_to_list_at` (the `readyToList` card tag) are offered to marketplaces, already listed copies stay for price updates, and delisting clears it. `BUSINESS_CARD_TAGS` (ready and listed tags) need `businessTools`: clients list tags through shared `cardTagsFor`, and the tags route answers 400 without the feature.
+- Listings are per marketplace: shared `MARKETPLACES` is the registry (key, name, listed tag), `collection_cards.marketplace_listings` is a jsonb map of marketplace key to listed date (read and written only through `lib/marketplace-listings.ts`), and clients get `ScannedCard.marketplaceListings` (collection and storage reads, hidden from guest links, the representative copy's on grouped tiles), the `marketplaceListing` card filter and one `listedOn…` card tag per marketplace for listing and delisting by hand. A new marketplace is a registry row plus its tag name in each locale. Whatever marks cards listed calls `emitCollectionCardsChanged`; a delisted copy counts as unlisted, so the extension offers it again.
 
 ### Desktop (`packages/desktop`)
 

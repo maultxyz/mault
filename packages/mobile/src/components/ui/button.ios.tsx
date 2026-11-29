@@ -52,6 +52,7 @@ export function Button({
     secondary: { tintColor: colors.primaryText, foregroundColor: colors.foreground },
     destructive: { tintColor: colors.destructive, foregroundColor: colors.onDestructive },
     ghost: { tintColor: colors.primaryText, foregroundColor: colors.foreground },
+    apple: { tintColor: colors.appleSignIn, foregroundColor: colors.onAppleSignIn },
   }[variant];
   const inactive = disabled || loading;
   const labelColor = disabled && !loading ? colors.foregroundSecondary : appearance.foregroundColor;

@@ -9,6 +9,7 @@ import type {
   AdminClearCachesResult,
   ApiUsageReport,
   ActiveScanningStats,
+  AdminOrganizationSummary,
   AdminUserSummary,
   ImpersonationAuditEntry,
   ImpersonationSession,
@@ -131,6 +132,22 @@ export async function searchAdminUsers(
   const params = new URLSearchParams();
   if (search) params.set("search", search);
   return apiGet<Result<AdminUserSummary[]>>(`/api/admin/users?${params}`);
+}
+
+export async function searchAdminOrganizations(
+  search: string,
+): Promise<Result<AdminOrganizationSummary[]>> {
+  const params = new URLSearchParams();
+  if (search) params.set("search", search);
+  return apiGet<Result<AdminOrganizationSummary[]>>(`/api/admin/organizations?${params}`);
+}
+
+export async function listAdminOrganizationUsers(
+  orgId: string,
+): Promise<Result<AdminUserSummary[]>> {
+  return apiGet<Result<AdminUserSummary[]>>(
+    `/api/admin/organizations/${encodeURIComponent(orgId)}/users`,
+  );
 }
 
 export async function startImpersonation(

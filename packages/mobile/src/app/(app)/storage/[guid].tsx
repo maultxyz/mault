@@ -75,11 +75,14 @@ import type { StorageLocationTab } from "@/lib/interfaces/storage";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import { readReviewLayout } from "@/lib/review-layout";
 import { cardArtSources } from "@/lib/card-art";
+import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
+import { listedMarketplaceNames } from "@/features/cards/lib/marketplace-listings";
 import { absoluteUrl } from "@/lib/url";
 
 export default function StorageLocationScreen() {
   const { guid } = useLocalSearchParams<{ guid: string }>();
   const { t } = useTranslation();
+  const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const pricing = usePricing();
   const queryClient = useQueryClient();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -388,6 +391,8 @@ export default function StorageLocationScreen() {
                     caption={[t("storage.position", { position: formatStorageSlot(entry.position, location?.batchSize) }), ...(value != null ? [pricing.format(value)] : [])].join(" · ")}
                     {...cardArtSources(entry.card.image)}
                     isFoil={entry.isFoil}
+                    listedMarketplaceNames={listedMarketplaceNames(canListOnMarketplaces ? entry.marketplaceListings : null)}
+                    isReadyToList={canListOnMarketplaces && entry.isReadyToList}
                     reviewStatus={cardReviewStatus({
                       hasAlternatives: entry.hasAlternatives,
                       lowConfidenceMatch: entry.lowConfidenceMatch,

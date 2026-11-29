@@ -4,8 +4,9 @@ import { Pressable, View } from "react-native";
 import { CardArt } from "@/components/cards/card-art";
 import { AppText } from "@/components/ui/app-text";
 import { Icon } from "@/components/ui/icon";
+import { Pill } from "@/components/ui/pill";
 import { useTheme } from "@/hooks/use-theme";
-import { CARD_ASPECT_RATIO } from "@/lib/constants/collections";
+import { CARD_ASPECT_RATIO, NO_LISTED_MARKETPLACES } from "@/lib/constants/collections";
 import { CARD_ART_RADIUS, CARD_THUMBNAIL_RADIUS, RADIUS, SPACING } from "@/lib/constants/theme";
 import type { CardTileProps } from "@/lib/interfaces/ui";
 
@@ -16,6 +17,8 @@ export const CardTile = memo(function CardTile({
   imageUrl,
   placeholderUrl,
   quantity,
+  listedMarketplaceNames = NO_LISTED_MARKETPLACES,
+  isReadyToList = false,
   reviewStatus = null,
   selected = false,
   disabled = false,
@@ -25,11 +28,14 @@ export const CardTile = memo(function CardTile({
 }: CardTileProps) {
   const { t } = useTranslation();
   const colors = useTheme();
+  const isAwaitingListing = isReadyToList && listedMarketplaceNames.length === 0;
   const accessibilityLabel = [
     name,
     captionHighlight?.text,
     caption,
     quantity && quantity > 1 ? t("cards.quantity", { count: quantity }) : null,
+    ...listedMarketplaceNames.map((marketplace) => t("cards.listedOnMarketplace", { marketplace })),
+    isAwaitingListing ? t("cards.readyToList") : null,
     reviewStatus === "reviewed" ? t("cards.reviewed") : reviewStatus === "needsAttention" ? t("cards.needsReview") : null,
   ]
     .filter(Boolean)
@@ -82,6 +88,21 @@ export const CardTile = memo(function CardTile({
             }}
           >
             <Icon name="check" size={12} color={colors.primaryForeground} />
+          </View>
+        ) : null}
+        {isAwaitingListing ? (
+          <View accessible={false} style={{ position: "absolute", top: SPACING.xs, left: SPACING.xs }}>
+            <Pill tone="info" icon="store" label={t("cards.readyToListShort")} />
+          </View>
+        ) : null}
+        {listedMarketplaceNames.length > 0 ? (
+          <View
+            accessible={false}
+            style={{ position: "absolute", top: SPACING.xs, left: SPACING.xs, gap: SPACING.xs }}
+          >
+            {listedMarketplaceNames.map((marketplace) => (
+              <Pill key={marketplace} tone="success" icon="store" label={marketplace} />
+            ))}
           </View>
         ) : null}
         {quantity && quantity > 1 ? (

@@ -1,4 +1,9 @@
 import type { SellPriceConfig } from "../interfaces/business.interface";
+import {
+  EMPTY_PRICING_RULE_MATCH,
+  FALLBACK_PRICING_RULE_ID,
+  FALLBACK_PRICING_RULE_NAME,
+} from "./pricing-rules.constant";
 import type {
   ActivityAction,
   BuylistConfig,
@@ -117,6 +122,7 @@ export const ACTIVITY_ACTIONS = [
   "cards.deleted",
   "cards.moved",
   "cards.sellPriceSet",
+  "cards.repriced",
   "cards.cleared",
   "cards.condition",
   "collection.deleted",
@@ -176,6 +182,7 @@ export const ACTIVITY_ACTION_KEYS: Record<ActivityAction, string> = {
   "cards.deleted": "cardsDeleted",
   "cards.moved": "cardsMoved",
   "cards.sellPriceSet": "cardsSellPriceSet",
+  "cards.repriced": "cardsRepriced",
   "cards.cleared": "cardsCleared",
   "cards.condition": "cardsCondition",
   "collection.deleted": "collectionDeleted",
@@ -241,10 +248,29 @@ export const BUSINESS_OVERVIEW_SALES_DAYS = 30;
 export const PRICE_MARKUP_PERCENT_MIN = -90;
 export const PRICE_MARKUP_PERCENT_MAX = 1000;
 export const SELL_PRICE_MODES = ["default", "markup", "fixed"] as const;
+export const SELL_PRICE_FORM_MODES = ["default", "fixed"] as const;
 export const CARD_COST_MODES = ["each", "spread"] as const;
 export const DEFAULT_SELL_PRICE_CONFIG: SellPriceConfig = {
-  defaultMarkupPercent: 0,
-  rounding: "none",
+  rules: [],
+  fallbackRule: {
+    id: FALLBACK_PRICING_RULE_ID,
+    name: FALLBACK_PRICING_RULE_NAME,
+    isEnabled: true,
+    match: EMPTY_PRICING_RULE_MATCH,
+    price: {
+      inputs: ["orgMarket"],
+      adjustPercent: 0,
+      adjustAmount: 0,
+      floorInput: null,
+      minPrice: null,
+      maxPrice: null,
+      minMarginOverCostPercent: null,
+      rounding: "none",
+    },
+  },
+  autoRepriceAfterPriceSync: false,
+  rulesUpdatedAt: null,
+  lastRepricedAt: null,
 };
 
 export const BUY_SOURCE_TYPES = ["customer", "vendor", "opened"] as const;

@@ -1,6 +1,6 @@
 ---
 name: tutorial
-description: Make a captioned tutorial video of part of the web app (desktop and mobile web, English only). Use when asked to create, update or re-record a tutorial or how-to video.
+description: Make a captioned tutorial video of part of the web app (desktop and mobile web, English only), or generate the store listing images for the iOS app, Android app and Chrome extension. Use when asked to create, update or re-record a tutorial or how-to video, or to make App Store, Google Play or Chrome Web Store screenshots and graphics.
 ---
 
 # Tutorial videos
@@ -46,3 +46,23 @@ pnpm --filter @magic-vault/tutorials render <name> ...   # re-render saved recor
 `TUTORIAL_BASE_URL` (root `.env`, default `http://localhost:5173`) picks the app; `pnpm dev` must be running for localhost. Each variant lands in `packages/tutorials/out/<name>/<viewport>/` as `tutorial.mp4`, `captions.vtt`, `transcript.txt` and `poster.jpg`. A failed step leaves `failure.png` there and the error names the step's URL; fix the locator and rerun only that `--viewport`.
 
 Look and timing live in `src/lib/constants/tutorial.ts` and `tutorial-style.ts`; change them there, then `render` without re-recording.
+
+## Store listing images
+
+`pnpm --filter @magic-vault/tutorials store-images [--store ios,android,chrome] [--skip-capture]` writes every image the three stores ask for to `packages/tutorials/out/store-images/<store>/`. It needs the same `sign-in` session and running app as a tutorial.
+
+- **iOS:** framed screenshots at 1320x2868 (6.9 inch) and 1284x2778 (6.5 inch), JPEG so there is no alpha channel. The app icon comes from the build, so none is generated.
+- **Android:** framed phone screenshots at 1080x1920, the 1024x500 feature graphic and the 512x512 icon (from `packages/mobile/assets/icon.png`).
+- **Chrome:** 1280x800 screenshots, the 440x280 small promo tile and the 1400x560 marquee tile. The 128px store icon ships inside the extension.
+
+How it works: Playwright screenshots each entry of `STORE_SHOTS` (`src/lib/constants/store-images.ts`: key, headline, viewport, app path, stores), then Remotion renders each one into every size its stores need (`STORE_SCREENSHOT_SIZES`, `STORE_GRAPHICS`). Add, reorder or reword screenshots by editing `STORE_SHOTS`; the order there is the upload order. Headlines are English only and never name a game or a publisher.
+
+Real screenshots win over captures: a PNG at `packages/tutorials/store-screens/<shot key>.png` replaces that shot's capture. Use this for:
+
+- **Native app screenshots.** Phone shots are captured from mobile web, which has the app's layout but not its native controls. Before submitting to the App Store, drop in screenshots from a real device or simulator under the same keys (any phone resolution; they are scaled into the frame).
+- **The Chrome extension.** `extension-listing-panel` and `extension-popup` have no app path because the panel only exists on the TCGplayer seller portal: capture them by hand (1920x1080 works best) and save them under those keys. Until then they are skipped with a note.
+- **The scan screen.** `scan` has no app path either: headless Chromium shows a "card detection stopped working" notice over the camera, so use a real phone screenshot.
+
+Captures wait for loading skeletons to clear. Each run deletes and rewrites the folders of the stores it renders, so numbering never mixes with an older run. Capturing against localhost shows the "Local environment" badge on desktop shots; point `TUTORIAL_BASE_URL` at the hosted app (and `sign-in` again) for final images.
+
+`--skip-capture` re-renders from the screens already in `out/store-images/.screens` after a headline or layout change. Layout lives in `src/render/components/store-image.tsx` and the `STORE_*_SHARE` constants.

@@ -38,14 +38,17 @@ import {
   IconCash,
   IconChartBar,
   IconDeviceDesktopAnalytics,
+  IconFileText,
   IconLanguage,
   IconLogout,
   IconSettings,
+  IconShieldCheck,
   IconSparkles,
   IconUserCircle,
   IconWorld,
 } from "@tabler/icons-react";
 import { WHATS_NEW_PATH } from "@/lib/constants/feature-highlights";
+import { MARKETING_PAGE_PATHS } from "@/lib/constants/marketing-pages";
 import { useTheme } from "next-themes";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -213,6 +216,16 @@ export default function MePage() {
                 label={t("featureHighlights.title")}
                 description={t("featureHighlights.entrySubtitle")}
                 to={WHATS_NEW_PATH}
+              />
+              <MobileListRow
+                icon={<IconShieldCheck />}
+                label={t("mobileMenu.privacyPolicy")}
+                to={MARKETING_PAGE_PATHS.privacy}
+              />
+              <MobileListRow
+                icon={<IconFileText />}
+                label={t("mobileMenu.termsOfUse")}
+                to={MARKETING_PAGE_PATHS.terms}
               />
             </div>
           </MobileSection>

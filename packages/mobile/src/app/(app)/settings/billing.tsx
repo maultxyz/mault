@@ -117,7 +117,7 @@ export default function BillingSettingsScreen() {
             </ListGroup>
           </SettingsSection>
           <AppText size="xs" tone="secondary">
-            {t("settings.billing.manageOnWeb")}
+            {t("settings.billing.notManagedInApp")}
           </AppText>
         </>
       ) : isPending || isError ? null : (

@@ -66,10 +66,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   icon: "./assets/icon.png",
   ios: {
     bundleIdentifier: optionalEnv("MOBILE_IOS_BUNDLE_ID"),
-    supportsTablet: true,
+    supportsTablet: false,
     infoPlist: {
       NSCameraUsageDescription:
-        "Mault uses the camera to identify cards as they pass through your sorter.",
+        "Mault uses the camera to identify the cards you scan and to read Mault QR codes.",
       NSBluetoothAlwaysUsageDescription:
         "Mault connects to your card sorter over Bluetooth.",
       ITSAppUsesNonExemptEncryption: false,

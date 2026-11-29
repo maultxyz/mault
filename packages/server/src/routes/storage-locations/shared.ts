@@ -45,6 +45,7 @@ import {
   joinedScannedCardPriceSql,
 } from "../../lib/card-price-sql";
 import { cardCatalogJoinSql } from "../../lib/card-catalog-sql";
+import { toCardMarketplaceListings } from "../../lib/marketplace-listings";
 import {
   STORED_CARD_CATALOG_SCOPE,
   STORED_CARD_COLLECTION_JOINS,
@@ -170,6 +171,8 @@ function storedCardColumns() {
     corrected: collectionCards.isCorrected,
     reviewed: collectionCards.isReviewed,
     autoReviewed: sql<boolean>`(${collectionCards.isReviewed} AND ${collectionCards.isAutoReviewed})`,
+    marketplaceListings: collectionCards.marketplaceListings,
+    isReadyToList: sql<boolean>`(${collectionCards.readyToListAt} IS NOT NULL)`,
     acquisitionCost: collectionCards.acquisitionCost,
     acquisitionCurrency: collectionCards.acquisitionCurrency,
     collectionGuid: collections.guid,
@@ -289,6 +292,8 @@ function toStoredCard(
     hasAlternatives: r.hasAlternatives,
     corrected: r.corrected,
     reviewed: r.reviewed,
+    marketplaceListings: toCardMarketplaceListings(r.marketplaceListings),
+    isReadyToList: r.isReadyToList || undefined,
     ...visibleAcquisitionCost(r, canViewCosts),
     collectionGuid: r.collectionGuid!,
     collectionName: r.collectionName,

@@ -1,4 +1,4 @@
-import type { AdminUserSummary, OrgRole } from "@magic-vault/shared";
+import type { AdminOrganizationSummary, AdminUserSummary, OrgRole } from "@magic-vault/shared";
 
 export interface AuthProvider {
   verifyToken(token: string): Promise<{ sub: string } | null>;
@@ -13,6 +13,8 @@ export interface AuthProvider {
   getUserDisplayName(userId: string): Promise<string>;
 
   searchUsers(query: string, limit: number): Promise<AdminUserSummary[]>;
+  searchOrganisations(query: string, limit: number): Promise<AdminOrganizationSummary[]>;
+  listOrganisationUsers(orgId: string): Promise<AdminUserSummary[]>;
   listUserOrganisations(
     userId: string,
   ): Promise<{ id: string; name: string; role: string }[]>;
@@ -22,6 +24,22 @@ export interface AuthProvider {
   getOrganisationNames(orgIds: string[]): Promise<Map<string, string>>;
 
   countUsersAndOrganisations(): Promise<{ users: number; organisations: number }>;
+
+  accountDeletion?: AccountDeletionSupport;
+}
+
+export interface AccountDeletionMembership {
+  id: string;
+  name: string;
+  role: string;
+  otherMemberCount: number;
+  otherOwnerCount: number;
+}
+
+export interface AccountDeletionSupport {
+  isConfigured(): boolean;
+  listMemberships(userId: string): Promise<AccountDeletionMembership[]>;
+  deleteUser(userId: string): Promise<void>;
 }
 
 export interface InviteCapture {

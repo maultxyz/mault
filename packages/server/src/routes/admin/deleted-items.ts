@@ -1,5 +1,6 @@
 import {
   PLATFORM_STAFF_ROLES,
+  DELETED_ITEMS_PLATFORM_ORG_ID,
   DELETED_ITEM_TYPES,
   type DeletedItem,
   type DeletedItemType,
@@ -28,10 +29,16 @@ export const deletedItemsRoute = new Hono<AppEnv>()
     const typeParam = c.req.query("type") ?? "";
     const types = isDeletedItemType(typeParam) ? [typeParam] : DELETED_ITEM_TYPES;
     const search = (c.req.query("q") ?? "").trim().toLowerCase();
+    const orgIdFilter = c.req.query("orgId") ?? null;
     const rows = (
       await Promise.all(types.map((type) => DELETED_ITEM_SOURCES[type].list()))
     )
       .flat()
+      .filter(
+        (row) =>
+          orgIdFilter === null ||
+          (orgIdFilter === DELETED_ITEMS_PLATFORM_ORG_ID ? row.orgId == null : row.orgId === orgIdFilter),
+      )
       .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
     const orgIdsOf = (items: DeletedItemRow[]) => [
       ...new Set(items.flatMap((r) => (r.orgId ? [r.orgId] : []))),

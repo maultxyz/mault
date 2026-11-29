@@ -29,6 +29,7 @@ export function Button({
     secondary: { MaterialComponent: FilledTonalButton, container: colors.tonal, content: colors.foreground },
     destructive: { MaterialComponent: MaterialButton, container: colors.destructive, content: colors.onDestructive },
     ghost: { MaterialComponent: TextButton, container: "transparent", content: colors.foreground },
+    apple: { MaterialComponent: MaterialButton, container: colors.appleSignIn, content: colors.onAppleSignIn },
   }[variant];
   const { MaterialComponent } = appearance;
   const inactive = disabled || loading;

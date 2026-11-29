@@ -1,3 +1,4 @@
+import type { RepriceScope } from "@magic-vault/shared";
 import type {
   BuySourceType,
   BuyStartFormValues,
@@ -89,7 +90,6 @@ export const BUSINESS_STATUS_TONES: Record<IntakeLotStatus | FulfilmentOrderStat
 };
 export const BUSINESS_LIST_SKELETON_ROWS = 5;
 export const BUSINESS_LIST_SEARCH_DEBOUNCE_MS = 300;
-export const SELL_PRICE_PREVIEW_MARKET_PRICE = 10;
 
 export const BUSINESS_TIPS_TOPICS = ["overview", "buys", "picks", "reservations", "sales", "catalogs", "scanBuy"] as const;
 
@@ -153,3 +153,8 @@ export const BUSINESS_TIPS_TOPIC_BY_VIEW: Record<(typeof BUSINESS_VIEWS)[number]
 export const BUSINESS_OVERVIEW_SKELETON_NOW_TILE_COUNT = 4;
 export const BUSINESS_OVERVIEW_SKELETON_SALES_TILE_COUNT = 2;
 export const BUSINESS_OVERVIEW_SKELETON_HIGHLIGHT_COUNT = 2;
+
+export const REPRICE_ROUTE = "/business/reprice";
+export const REPRICE_QUERY_KEY = [...BUSINESS_QUERY_KEY, "reprice"] as const;
+export const REPRICE_ALL_INVENTORY_SCOPE: RepriceScope = {};
+export const PRICING_SETTINGS_TABS = ["market", "selling", "buying"] as const;

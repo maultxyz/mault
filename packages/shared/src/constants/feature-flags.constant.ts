@@ -1,0 +1,7 @@
+export const FEATURE_FLAG_KEYS = ["marketplaceListings", "accountDeletion"] as const;
+
+export const FEATURE_FLAG_ROLLOUTS = ["off", "staff", "organizations", "everyone"] as const;
+
+export const FEATURE_FLAG_ORGANIZATION_IDS_MAX = 500;
+
+export const FEATURE_FLAG_ORGANIZATION_ID_MAX_LENGTH = 100;

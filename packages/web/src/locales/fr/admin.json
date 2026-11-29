@@ -5,16 +5,16 @@
   },
   "sections": {
     "cards": "Jeux et cartes",
-    "users": "Utilisateurs",
+    "users": "Organisations",
     "plans": "Offres",
     "discord": "Discord",
     "sounds": "Sons",
-    "deleted": "Supprimés et non reconnus",
     "shortLinks": "Liens courts",
     "shareLinks": "Liens de partage",
     "hardware": "Matériel",
     "developer": "Développeur",
-    "whatsNew": "Nouveautés"
+    "whatsNew": "Nouveautés",
+    "featureFlags": "Feature flags"
   },
   "kitTest": {
     "board": {
@@ -305,12 +305,7 @@
     "dumpError": "Échec de la suppression de la base de données"
   },
   "impersonationUsersManager": {
-    "heading": "Emprunter l'identité d'un utilisateur",
-    "description": "Recherche un utilisateur pour voir l'application comme lui, à des fins de support/débogage",
-    "searchPlaceholder": "Rechercher par nom, email ou organisation...",
-    "startTyping": "Commence à taper un nom, un email ou une organisation pour rechercher",
     "empty": "Aucun utilisateur trouvé",
-    "noOrgs": "Aucune organisation",
     "adminBadge": "Admin",
     "cannotImpersonateAdmin": "Impossible d'emprunter l'identité d'un autre admin",
     "moderatorBadge": "Modérateur",
@@ -509,13 +504,11 @@
   },
   "deletedItems": {
     "typeLabel": "Type d'élément",
-    "heading": "Éléments supprimés",
-    "description": "Tout ce qui a été supprimé dans une organisation, sauf les cartes scannées. La restauration remet un élément exactement dans son état d'origine.",
-    "searchPlaceholder": "Rechercher par nom ou organisation",
+    "description": "Tout ce qui a été supprimé ici, sauf les cartes scannées. La restauration remet un élément exactement tel qu'il était.",
+    "searchPlaceholder": "Rechercher par nom",
     "allTypes": "Tous les types",
     "empty": "Rien n'a été supprimé",
     "restore": "Restaurer",
-    "global": "Global",
     "lastUpdated": "Dernière modification {{date}}",
     "types": {
       "collection": "Collection",
@@ -830,5 +823,58 @@
       "title": "Supprimer la nouveauté ?",
       "description": "Elle ne sera plus affichée. Vous pouvez la restaurer depuis les éléments supprimés."
     }
+  },
+  "featureFlags": {
+    "heading": "Feature flags",
+    "description": "Les nouvelles fonctionnalités sont livrées désactivées. Activez-les ici pour l'équipe, pour des organisations choisies ou pour tout le monde, sans nouvelle version.",
+    "staffNote": "L'équipe voit une fonctionnalité dès que son déploiement n'est plus sur Désactivé. Les clés API ne comptent jamais comme l'équipe : ajoutez l'organisation pour tester une intégration.",
+    "loadFailed": "Impossible de charger les feature flags.",
+    "saved": "Feature flags enregistrés.",
+    "saveFailed": "Impossible d'enregistrer les feature flags.",
+    "rolloutLabel": "Qui reçoit {{name}}",
+    "rollouts": {
+      "off": "Désactivé",
+      "staff": "Équipe uniquement",
+      "organizations": "Organisations choisies",
+      "everyone": "Tout le monde"
+    },
+    "rolloutHints": {
+      "off": "Personne ne peut utiliser cette fonctionnalité.",
+      "staff": "Seule l'équipe de la plateforme peut utiliser cette fonctionnalité.",
+      "organizations": "L'équipe et les organisations listées ci-dessous peuvent utiliser cette fonctionnalité.",
+      "everyone": "Toutes les organisations peuvent utiliser cette fonctionnalité, selon leur offre."
+    },
+    "organizations": {
+      "label": "Identifiants d'organisation",
+      "description": "Un identifiant d'organisation par ligne."
+    },
+    "flags": {
+      "marketplaceListings": {
+        "name": "Annonces sur les places de marché",
+        "description": "Prête à mettre en vente, badges, tags et filtres des cartes en vente, le panneau de mise en vente d'Achat et vente, et l'API de l'extension Mault Pricing Tool."
+      },
+      "accountDeletion": {
+        "name": "Suppression du compte",
+        "description": "Supprimer le compte sur la page Compte de l'application web et de l'application mobile. Le serveur a aussi besoin de NEON_API_KEY, NEON_PROJECT_ID et NEON_BRANCH_ID."
+      }
+    }
+  },
+  "organizations": {
+    "heading": "Organisations",
+    "description": "Trouvez une organisation pour voir ses utilisateurs ou restaurer un élément supprimé. La recherche porte sur les noms d'organisation ainsi que sur les noms et e-mails des membres.",
+    "searchPlaceholder": "Rechercher des organisations ou des membres...",
+    "loadFailed": "Impossible de charger les organisations.",
+    "empty": "Aucune organisation trouvée",
+    "memberCount_one": "{{count}} membre",
+    "memberCount_other": "{{count}} membres",
+    "limitNote": "Affichage des {{count}} premières organisations. Recherchez pour réduire la liste.",
+    "usersButton": "Utilisateurs",
+    "deletedButton": "Éléments supprimés",
+    "usersTitle": "Utilisateurs de {{name}}",
+    "usersDescription": "Prenez l'identité d'un utilisateur pour voir l'application comme lui, pour l'assistance et le débogage.",
+    "usersLoadFailed": "Impossible de charger les utilisateurs de cette organisation.",
+    "deletedTitle": "Éléments supprimés de {{name}}",
+    "platform": "Plateforme",
+    "platformDetail": "Éléments qui n'appartiennent à aucune organisation, comme les jeux et les annonces"
   }
 }

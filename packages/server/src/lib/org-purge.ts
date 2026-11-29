@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { db, type Transaction } from "../db";
 import { deleteShortLinks } from "./shortener-client";
 import {
@@ -74,13 +74,37 @@ async function assertNoActiveSubscription(
     .from(orgBilling)
     .where(eq(orgBilling.orgId, orgId))
     .limit(1);
-  if (
-    billing?.subscriptionId &&
-    !billing.cancelAtPeriodEnd &&
-    !INACTIVE_SUBSCRIPTION_STATUSES.has(billing.status ?? "")
-  ) {
+  if (billing && isActiveSubscription(billing)) {
     throw new ActiveSubscriptionError();
   }
+}
+
+function isActiveSubscription(billing: {
+  subscriptionId: string | null;
+  status: string | null;
+  cancelAtPeriodEnd: boolean | null;
+}): boolean {
+  return (
+    !!billing.subscriptionId &&
+    !billing.cancelAtPeriodEnd &&
+    !INACTIVE_SUBSCRIPTION_STATUSES.has(billing.status ?? "")
+  );
+}
+
+export async function orgIdsWithActiveSubscription(
+  orgIds: string[],
+): Promise<Set<string>> {
+  if (orgIds.length === 0) return new Set();
+  const rows = await db
+    .select({
+      orgId: orgBilling.orgId,
+      subscriptionId: orgBilling.stripeSubscriptionId,
+      status: orgBilling.status,
+      cancelAtPeriodEnd: orgBilling.cancelAtPeriodEnd,
+    })
+    .from(orgBilling)
+    .where(inArray(orgBilling.orgId, orgIds));
+  return new Set(rows.filter(isActiveSubscription).map((row) => row.orgId));
 }
 
 export async function purgeOrgData(

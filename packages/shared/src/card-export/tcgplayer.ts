@@ -5,6 +5,7 @@ import {
   TCGPLAYER_PRODUCT_LINES,
 } from "../constants/card-export.constant";
 import { cardPriceFor } from "../price-source";
+import { TCGPLAYER_IMPORT_HEADERS } from "../constants/tcgplayer-listings.constant";
 import type {
   ExportAdapter,
   ExportContext,
@@ -42,7 +43,7 @@ function tcgplayerPrintingName(variant: string): string {
   return variant.replace(TCGPLAYER_NON_FOIL_PRINTING_WORD_PATTERN, "").trim();
 }
 
-function tcgplayerCondition(entry: GroupedEntry, ctx: ExportContext): string {
+export function tcgplayerCondition(entry: GroupedEntry, ctx: ExportContext): string {
   const skuMatch = skuMatchFor(entry, ctx);
   const label = conditionLabel(entry.condition);
   if (skuMatch?.skuId && skuMatch.variant) {
@@ -76,17 +77,7 @@ export const tcgplayerAdapter: ExportAdapter = {
   games: "all",
   usesTcgplayerSkus: true,
   rowKey: (entry, ctx) => tcgplayerIdForEntry(entry, ctx) || exportEntryKey(entry),
-  headers: () => [
-    "TCGplayer Id",
-    "Product Line",
-    "Set Name",
-    "Product Name",
-    "Number",
-    "Rarity",
-    "Condition",
-    "Add to Quantity",
-    "TCG Marketplace Price",
-  ],
+  headers: () => [...TCGPLAYER_IMPORT_HEADERS],
   row: (entry, ctx) => {
     const product = skuMatchFor(entry, ctx)?.product;
     return [

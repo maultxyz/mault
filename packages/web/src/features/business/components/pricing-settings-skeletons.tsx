@@ -10,21 +10,21 @@ function FieldPairSkeleton() {
   );
 }
 
-export function SellPriceSettingsSkeleton() {
+export function PricingRulesSettingsSkeleton() {
   return (
-    <div className="flex flex-col gap-4 md:gap-2">
-      <div className="flex flex-wrap items-start gap-4 md:gap-3">
-        <div className="w-40">
-          <FieldPairSkeleton />
-        </div>
-        <div className="w-64 max-w-full">
-          <FieldPairSkeleton />
-        </div>
+    <div className="flex flex-col gap-4 md:gap-3">
+      <div className="grid gap-2 md:grid-cols-3">
+        {Array.from({ length: 3 }, (_, index) => (
+          <Skeleton key={index} className="h-14 rounded-lg" />
+        ))}
       </div>
-      <Skeleton className="h-3 w-2/3" />
-      <div className="flex flex-col gap-1.5">
-        <Skeleton className="h-3.5 w-20" />
-        <Skeleton className="h-3 w-1/2" />
+      <div className="flex flex-col divide-y rounded-lg bg-foreground/6">
+        {Array.from({ length: 2 }, (_, index) => (
+          <div key={index} className="flex flex-col gap-1.5 px-3 py-2.5">
+            <Skeleton className="h-3.5 w-40" />
+            <Skeleton className="h-3 w-2/3" />
+          </div>
+        ))}
       </div>
     </div>
   );

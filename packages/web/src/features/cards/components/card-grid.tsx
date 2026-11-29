@@ -53,6 +53,7 @@ import { useMoveCardsToLocation } from "@/features/storage/api/use-storage-locat
 import { useMoveCardsToCollection } from "@/features/collections/api/use-move-cards-to-collection";
 import { SetPricesAction } from "@/features/business/components/set-prices-action";
 import { useOpenBuy } from "@/features/business/api/use-open-buy";
+import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import { useMoveTargetCollections } from "@/features/collections/api/use-move-target-collections";
 import { MoveToLocationDialog } from "@/features/storage/components/move-to-location-dialog";
 import {
@@ -126,11 +127,13 @@ import {
   IconRosette,
   IconSparkles,
   IconTag,
+  IconTagStarred,
 } from "@tabler/icons-react";
 import {
   buildCardGridTiles,
   CARD_CONDITIONS,
-  CARD_TAGS,
+  READY_TO_LIST_CARD_TAG,
+  cardTagsFor,
   computeBinCount,
   EMPTY_CARD_FILTERS,
   UNMATCHED_PREVIEW_COUNT,
@@ -225,6 +228,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
   const { filters, setFilters } = useCardFilters();
   const { openBuy, hasLoaded: hasLoadedOpenBuys } = useOpenBuy(collectionGuid);
   const openBuyGuid = openBuy?.guid ?? null;
+  const canListOnMarketplaces = useMarketplaceListingsEnabled();
   useEffect(() => {
     if (!filters.intakeLotGuid || !hasLoadedOpenBuys) return;
     if (filters.intakeLotGuid === openBuyGuid) return;
@@ -1041,6 +1045,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         isReviewed={openEntry.reviewed}
         isAutoReviewed={openEntry.autoReviewed}
         isDownloaded={openEntry.isDownloaded}
+        marketplaceListings={canListOnMarketplaces ? openEntry.marketplaceListings : undefined}
+        isReadyToList={canListOnMarketplaces && openEntry.isReadyToList}
         storageLocation={openEntry.storageLocation}
         isFoil={openEntry.isFoil}
         foilType={openEntry.foilType}
@@ -1110,6 +1116,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
     foilType: entry.foilType,
     condition: entry.condition,
     isDownloaded: entry.isDownloaded,
+    marketplaceListings: canListOnMarketplaces ? entry.marketplaceListings : undefined,
+    isReadyToList: canListOnMarketplaces && entry.isReadyToList,
     hasAlternatives: !!entry.alternativeMatches?.length,
     lowConfidenceMatch: entry.lowConfidenceMatch,
     wasCorrected: entry.corrected,
@@ -1139,6 +1147,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         foilType={entry.foilType}
         condition={entry.condition}
         isDownloaded={entry.isDownloaded}
+        marketplaceListings={canListOnMarketplaces ? entry.marketplaceListings : undefined}
+        isReadyToList={canListOnMarketplaces && entry.isReadyToList}
         quantity={entry.quantity}
         scanIds={entry.scanIds}
       />
@@ -1446,6 +1456,18 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
+              {canListOnMarketplaces && (
+                <Button
+                  variant="ghost"
+                  className={SELECTION_ACTION_BAR_BUTTON_CLASS}
+                  onClick={() =>
+                    setCardsTags(Array.from(selectedIds), [READY_TO_LIST_CARD_TAG], true)
+                  }
+                >
+                  <IconTagStarred />
+                  {t("listingReadiness.markReady")}
+                </Button>
+              )}
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={
@@ -1464,7 +1486,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
                     <DropdownMenuGroup key={labelKey}>
                       {index > 0 && <DropdownMenuSeparator />}
                       <DropdownMenuLabel>{t(labelKey)}</DropdownMenuLabel>
-                      {CARD_TAGS.map((tag) => (
+                      {cardTagsFor(canListOnMarketplaces).map((tag) => (
                         <DropdownMenuItem
                           key={tag}
                           onClick={() =>

@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import type {
+  signUpFormSchema,
   updateNameFormSchema,
   feederTestFormSchema,
   changeEmailFormSchema,
@@ -30,6 +31,8 @@ import type {
 } from "../schemas/shortener.schema";
 
 export type UpdateNameFormValues = z.infer<typeof updateNameFormSchema>;
+
+export type SignUpFormValues = z.infer<typeof signUpFormSchema>;
 export type ChangeEmailFormValues = z.infer<typeof changeEmailFormSchema>;
 export type ChangePasswordFormValues = z.infer<typeof changePasswordFormSchema>;
 export type CreateCollectionFormValues = z.infer<typeof createCollectionFormSchema>;

@@ -8,3 +8,16 @@ export interface LinkedSignInAccount {
   accountId: string;
   createdAt: string | Date;
 }
+
+export interface AccountDeletionOrganization {
+  id: string;
+  name: string;
+  role: string;
+  otherMemberCount: number;
+  isDeletedWithAccount: boolean;
+  hasActiveSubscription: boolean;
+}
+
+export interface AccountDeletionPlan {
+  organizations: AccountDeletionOrganization[];
+}

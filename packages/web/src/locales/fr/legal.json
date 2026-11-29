@@ -95,7 +95,7 @@
           "Supprimer une carte la supprime immédiatement avec ses photos de scan, et vider les scans non reconnus supprime leurs photos. Les autres éléments que tu supprimes, comme les collections, les emplacements de rangement et les préréglages, sont conservés à l'état supprimé afin de pouvoir être restaurés sur demande, jusqu'à la suppression des données de ton organisation.",
           "Lorsqu'un propriétaire d'organisation supprime les données de l'organisation dans les Paramètres, nous supprimons ses collections, cartes, photos de scan, trieuses, échanges, commandes, historiques de vente, liens de partage, clés d'API et journal d'activité, et nous résilions son abonnement. Nous conservons des statistiques de scan anonymes et des décomptes quotidiens de scans, qui ne sont plus liés à l'organisation.",
           "Les décomptes quotidiens d'utilisation de l'API sont conservés 90 jours. Les rapports d'erreur sont conservés pendant la durée limitée définie dans notre compte Better Stack. Les documents de facturation sont conservés aussi longtemps que l'exigent les règles fiscales et comptables. Les journaux des connexions de l'équipe en tant qu'utilisateur sont conservés pour des raisons de sécurité.",
-          "Pour supprimer ton compte lui-même, contacte-nous à l'adresse ci-dessous."
+          "Tu peux supprimer ton compte toi-même sur la page Compte de l'application. Si ce n'est pas disponible pour toi, contacte-nous à l'adresse ci-dessous."
         ]
       },
       {

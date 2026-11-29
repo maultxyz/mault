@@ -25,6 +25,7 @@ export const deletedItemsQueryOptions = (request: DeletedItemsRequest) =>
       });
       if (request.search) params.set("q", request.search);
       if (request.type) params.set("type", request.type);
+      params.set("orgId", request.orgId);
       return apiGet<Result<PagedList<DeletedItem>>>(
         `/api/admin/deleted?${params}`,
       ).then((r) => r.data ?? null);

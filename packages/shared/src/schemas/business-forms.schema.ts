@@ -12,14 +12,14 @@ import {
   ORDER_NAME_MAX_LENGTH,
   BUY_SOURCE_TYPES,
   CARD_COST_MODES,
-  SELL_PRICE_MODES,
+  SELL_PRICE_FORM_MODES,
   PRICE_MARKUP_PERCENT_MAX,
   PRICE_MARKUP_PERCENT_MIN,
 } from "../constants/business.constant";
 import { BULK_SCAN_IDS_MAX } from "../constants/collection-cards.constant";
 import { SET_NAME_MAX_LENGTH } from "../constants/sort-bins.constant";
-import { PRICE_LABEL_ROUNDING_MODES } from "../constants/price-labels.constant";
 import { formValidationMessage } from "../form-validation";
+import { pricingRuleSchema, pricingRulesSchema } from "./pricing-rules.schema";
 import { normalizePickListEntries, parseDecklist } from "../pick-list";
 
 export const businessMoneySchema = z
@@ -34,11 +34,9 @@ const buylistPercentSchema = (max: number) =>
     .max(max, formValidationMessage("atMost", { max }));
 
 export const sellPriceConfigSchema = z.object({
-  defaultMarkupPercent: z
-    .number({ message: formValidationMessage("percentageRequired") })
-    .min(PRICE_MARKUP_PERCENT_MIN, formValidationMessage("atLeast", { min: PRICE_MARKUP_PERCENT_MIN }))
-    .max(PRICE_MARKUP_PERCENT_MAX, formValidationMessage("atMost", { max: PRICE_MARKUP_PERCENT_MAX })),
-  rounding: z.enum(PRICE_LABEL_ROUNDING_MODES),
+  rules: pricingRulesSchema,
+  fallbackRule: pricingRuleSchema,
+  autoRepriceAfterPriceSync: z.boolean(),
 });
 
 export const businessSettingsDraftSchema = z.object({
@@ -148,12 +146,10 @@ export const priceMarkupPercentSchema = z
   .min(PRICE_MARKUP_PERCENT_MIN, formValidationMessage("atLeast", { min: PRICE_MARKUP_PERCENT_MIN }))
   .max(PRICE_MARKUP_PERCENT_MAX, formValidationMessage("atMost", { max: PRICE_MARKUP_PERCENT_MAX }));
 
-export const sellPriceFormSchema = z
-  .object({
-    mode: z.enum(SELL_PRICE_MODES),
-    markupPercent: priceMarkupPercentSchema,
-    fixedPrice: businessMoneySchema,
-  });
+export const sellPriceFormSchema = z.object({
+  mode: z.enum(SELL_PRICE_FORM_MODES),
+  fixedPrice: businessMoneySchema,
+});
 
 export type SellPriceFormValues = z.infer<typeof sellPriceFormSchema>;
 

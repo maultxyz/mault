@@ -31,6 +31,7 @@ export const IOS_SYMBOLS: Record<IconName, IosSymbolName> = {
   wifi: "wifi",
   offline: "wifi.slash",
   discord: "bubble.left.and.bubble.right",
+  apple: "apple.logo",
   camera: "camera",
   share: "square.and.arrow.up",
   store: "storefront",

@@ -6,12 +6,16 @@ import { router, useLocalSearchParams, useNavigation, usePreventRemove } from "e
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { AccessibilityInfo, Alert, Pressable, View } from "react-native";
+import { AccessibilityInfo, Alert, Linking, Pressable, View } from "react-native";
 import {
   CARD_CONDITIONS,
   CARD_LANGUAGES,
-  CARD_TAGS,
+  READY_TO_LIST_CARD_TAG,
+  cardTagsFor,
   cardTagNameKey,
+  cardMarketplaceListings,
+  marketplaceByListedTag,
+  marketplaceSellerListingUrl,
   cardTagsSetOn,
   cardFoilTypeOptions,
   cardStampOptionsFor,
@@ -33,6 +37,7 @@ import { Icon } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
+import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { PageHeader } from "@/components/ui/page-header";
 import { PinnedActionsLayout } from "@/components/ui/pinned-actions-layout";
@@ -146,6 +151,7 @@ export default function CardDetailScreen() {
   const collections = useQuery(collectionsQueryOptions(activeOrgId));
   const businessAccess = useQuery(businessAccessQueryOptions(activeOrgId));
   const hasBusinessTools = !!businessAccess.data && !businessAccess.data.isLocked;
+  const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const canViewCosts = hasBusinessTools && !!businessAccess.data?.canViewCosts;
   const canEditSellRule = hasBusinessTools && !!businessAccess.data?.canManageSettings;
   const cardPricing = useQuery(cardPricingQueryOptions(activeOrgId, scanId, hasBusinessTools));
@@ -210,7 +216,9 @@ export default function CardDetailScreen() {
   };
   const canConfirm = !!entry && (!!entry.lowConfidenceMatch || !!entry.alternativeMatches?.length) && !entry.corrected;
   const isReviewed = !!entry?.reviewed || !!entry?.corrected;
-  const tagsSet = entry ? cardTagsSetOn(entry) : [];
+  const availableTags = cardTagsFor(canListOnMarketplaces);
+  const tagsSet = entry ? cardTagsSetOn(entry).filter((tag) => availableTags.includes(tag)) : [];
+  const listedOnMarketplaces = cardMarketplaceListings(canListOnMarketplaces ? entry?.marketplaceListings : null);
   const setTagName = (tag: CardTag) => t(`cardTags.names.${entry ? cardTagNameKey(tag, entry) : tag}`);
   const areMatchesOpen = matchesOpenState?.scanId === scanId ? matchesOpenState.isOpen : !isReviewed;
 
@@ -766,6 +774,10 @@ export default function CardDetailScreen() {
                     tagsSet.map((tag) =>
                       tag === "reviewed" ? (
                         <Pill key={tag} tone="success" icon={entry?.autoReviewed ? "sparkles" : "check"} label={setTagName(tag)} />
+                      ) : tag === READY_TO_LIST_CARD_TAG ? (
+                        <Pill key={tag} tone="info" icon="store" label={setTagName(tag)} />
+                      ) : marketplaceByListedTag(tag) ? (
+                        <Pill key={tag} tone="success" icon="store" label={setTagName(tag)} />
                       ) : (
                         <Pill key={tag} tone="neutral" label={setTagName(tag)} />
                       ),
@@ -939,7 +951,7 @@ export default function CardDetailScreen() {
               />
             ) : null}
 
-            {hasScanOrigin || entry?.binNumber != null || (entry && origin.isLoading) ? (
+            {hasScanOrigin || entry?.binNumber != null || listedOnMarketplaces.length > 0 || (entry && origin.isLoading) ? (
               <CollapsibleSection title={t("cardDetail.thisScan")}>
                 {origin.data && hasScanOrigin ? (
                   <ListGroup>
@@ -966,6 +978,25 @@ export default function CardDetailScreen() {
                     ) : null}
                   </ListGroup>
                 ) : null}
+                {listedOnMarketplaces.map(({ marketplace, listedAt }) => {
+                  const listingUrl = card ? marketplaceSellerListingUrl(marketplace.key, card) : null;
+                  return (
+                    <ListGroup key={marketplace.key}>
+                      <ListRow
+                        icon="store"
+                        title={t("cards.listedOnMarketplace", { marketplace: marketplace.name })}
+                        value={formatDateTime(listedAt, i18n.language)}
+                      />
+                      {listingUrl ? (
+                        <ListRow
+                          icon="external"
+                          title={t("cards.openMarketplaceListing", { marketplace: marketplace.name })}
+                          onPress={() => void Linking.openURL(listingUrl)}
+                        />
+                      ) : null}
+                    </ListGroup>
+                  );
+                })}
                 {entry?.binNumber != null ? (
                   <Surface style={{ gap: SPACING.sm }}>
                     <AppText size="sm" weight="medium" tone="secondary">
@@ -1056,10 +1087,10 @@ export default function CardDetailScreen() {
       <OptionSheet
         visible={sheet === "tags"}
         title={t("cardTags.title")}
-        options={CARD_TAGS.map((tag) => ({ value: tag, label: setTagName(tag) }))}
+        options={cardTagsFor(canListOnMarketplaces).map((tag) => ({ value: tag, label: setTagName(tag) }))}
         selected={tagsSet}
         onSelect={(value) => {
-          const tag = CARD_TAGS.find((candidate) => candidate === value);
+          const tag = cardTagsFor(canListOnMarketplaces).find((candidate) => candidate === value);
           if (tag) toggleTag.mutate({ tag, enabled: !tagsSet.includes(tag) });
         }}
         onClose={() => setSheet(null)}

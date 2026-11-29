@@ -66,6 +66,7 @@ export interface SettingsPageProps {
   isSaveBarVisible?: boolean;
   onSaveBarDiscard?: () => void;
   isLeavingWithoutGuard?: boolean;
+  tabs?: ReactNode;
   children: ReactNode;
 }
 

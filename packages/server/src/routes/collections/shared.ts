@@ -13,6 +13,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import type { Transaction } from "../../db";
 import { collectionCards, collections, games } from "../../db/schema";
 import { cardCatalogJoinSql } from "../../lib/card-catalog-sql";
+import { toCardMarketplaceListings } from "../../lib/marketplace-listings";
 import { integerArraySql } from "../../lib/sql-arrays";
 import { CC_ALIAS_SQL_COLUMNS } from "../../lib/constants/card-prices";
 import { COLLECTION_PREVIEW_SCAN_WINDOW } from "../../lib/constants/collections";
@@ -79,6 +80,8 @@ export function toScannedCard(row: {
   condition?: string | null;
   language?: string | null;
   isDownloaded?: boolean | null;
+  marketplaceListings?: unknown;
+  isReadyToList?: boolean | null;
   alternativeMatches?: unknown;
   isCorrected?: boolean | null;
   lowConfidenceMatch?: boolean | null;
@@ -99,6 +102,8 @@ export function toScannedCard(row: {
     condition: toCardCondition(row.condition),
     language: row.language ?? undefined,
     isDownloaded: row.isDownloaded ?? undefined,
+    marketplaceListings: toCardMarketplaceListings(row.marketplaceListings),
+    isReadyToList: row.isReadyToList || undefined,
     alternativeMatches:
       (row.alternativeMatches as PlayingCardWithDistance[] | null) ?? undefined,
     corrected: row.isCorrected ?? undefined,

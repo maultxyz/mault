@@ -1,6 +1,13 @@
-import type { BusinessSettings, BusinessSettingsResponse, Result } from "@magic-vault/shared";
+import type {
+  BusinessSettings,
+  BusinessSettingsResponse,
+  BusinessSettingsUpdate,
+  RepriceRequest,
+  RepriceSummary,
+  Result,
+} from "@magic-vault/shared";
 import { queryOptions } from "@tanstack/react-query";
-import { apiGet, apiPut, unwrap } from "@/lib/api/client";
+import { apiGet, apiPost, apiPut, unwrap } from "@/lib/api/client";
 import { QUERY_STALE_MS } from "@/lib/constants/query";
 
 export const businessSettingsQueryOptions = (orgId: string | null) =>
@@ -17,6 +24,14 @@ export const businessAccessQueryOptions = (orgId: string | null) =>
     select: (response: BusinessSettingsResponse) => response.access,
   });
 
-export function saveBusinessSettings(settings: BusinessSettings): Promise<BusinessSettings> {
+export function saveBusinessSettings(settings: BusinessSettingsUpdate): Promise<BusinessSettings> {
   return unwrap(apiPut<Result<BusinessSettings>>("/api/business/settings", settings));
+}
+
+export function previewReprice(request: RepriceRequest): Promise<RepriceSummary> {
+  return unwrap(apiPost<Result<RepriceSummary>>("/api/business/reprice/preview", request));
+}
+
+export function applyReprice(request: RepriceRequest): Promise<RepriceSummary> {
+  return unwrap(apiPost<Result<RepriceSummary>>("/api/business/reprice/apply", request));
 }

@@ -1,4 +1,5 @@
 import type {
+  AdminOrganizationSummary,
   CustomShortLink,
   DeletedItemType,
   PlatformDiscordChannelKey,
@@ -175,7 +176,17 @@ export interface SyncWorkerRequest {
 export interface DeletedItemsRequest {
   page: number;
   search: string;
+  orgId: string;
   type: DeletedItemType | null;
+}
+
+export interface DeletedItemsListProps {
+  orgId: string;
+}
+
+export interface AdminOrganizationDrawerProps {
+  organization: AdminOrganizationSummary | null;
+  onClose: () => void;
 }
 
 export interface ServerCacheKeysDialogProps {

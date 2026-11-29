@@ -1,0 +1,52 @@
+import { tcgplayerId } from "./card-export/tcgplayer";
+import { MARKETPLACES } from "./constants/marketplaces.constant";
+import { TCGPLAYER_PRODUCT_MANAGE_URL_PREFIX } from "./constants/tcgplayer-listings.constant";
+import type { PlayingCard } from "./interfaces/card.interface";
+import type {
+  CardMarketplaceListing,
+  CardMarketplaceListings,
+  Marketplace,
+  MarketplaceKey,
+  MarketplaceListedTag,
+} from "./interfaces/marketplaces.interface";
+
+export function marketplaceByKey(key: string | null | undefined): Marketplace | null {
+  return MARKETPLACES.find((marketplace) => marketplace.key === key) ?? null;
+}
+
+export function marketplaceByListedTag(tag: string): Marketplace | null {
+  return MARKETPLACES.find((marketplace) => marketplace.listedTag === tag) ?? null;
+}
+
+export function cardMarketplaceListings(listings: CardMarketplaceListings | null | undefined): CardMarketplaceListing[] {
+  return MARKETPLACES.flatMap((marketplace) => {
+    const listedAt = listings?.[marketplace.key];
+    return listedAt ? [{ marketplace, listedAt }] : [];
+  });
+}
+
+export function withMarketplaceListedTags(
+  listings: CardMarketplaceListings | undefined,
+  tags: readonly string[],
+  enabled: boolean,
+  listedAt: string,
+): CardMarketplaceListings | undefined {
+  const changed = MARKETPLACES.filter((marketplace) => tags.includes(marketplace.listedTag));
+  if (changed.length === 0) return listings;
+  const next: CardMarketplaceListings = { ...listings };
+  for (const marketplace of changed) {
+    if (enabled) next[marketplace.key] = listedAt;
+    else delete next[marketplace.key];
+  }
+  return next;
+}
+
+export function marketplaceListedTagsSetOn(listings: CardMarketplaceListings | null | undefined): MarketplaceListedTag[] {
+  return cardMarketplaceListings(listings).map(({ marketplace }) => marketplace.listedTag);
+}
+
+export function marketplaceSellerListingUrl(marketplaceKey: MarketplaceKey, card: PlayingCard): string | null {
+  if (marketplaceKey !== "tcgplayer") return null;
+  const productId = tcgplayerId(card);
+  return productId ? `${TCGPLAYER_PRODUCT_MANAGE_URL_PREFIX}${productId}` : null;
+}

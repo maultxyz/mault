@@ -1,0 +1,100 @@
+import { Callout } from "@/components/callout";
+import { LoadErrorCallout } from "@/components/load-error-callout";
+import { ResponsiveSegmented } from "@/components/responsive-segmented";
+import { SaveBar } from "@/components/save-bar";
+import { SettingsSection } from "@/components/settings-section";
+import { SettingsSectionsSkeleton } from "@/components/settings-section-skeleton";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { Textarea } from "@/components/ui/textarea";
+import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
+import { useFeatureFlagsDraft } from "@/features/admin/api/use-feature-flags-draft";
+import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
+import { FEATURE_FLAG_KEYS, FEATURE_FLAG_ROLLOUTS } from "@magic-vault/shared";
+import { useId } from "react";
+import { Controller, useWatch } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+
+export function FeatureFlagsManager() {
+  const { t } = useTranslation("admin");
+  const idPrefix = useId();
+  const { form, isLoading, isError, refetch, save } = useFeatureFlagsDraft();
+  const { isDirty, isSubmitting } = form.formState;
+  const flags = useWatch({ control: form.control, name: "flags" });
+  const heading = t("featureFlags.heading");
+
+  if (isError) {
+    return (
+      <SettingsSection heading={heading}>
+        <LoadErrorCallout message={t("featureFlags.loadFailed")} onRetry={() => void refetch()} />
+      </SettingsSection>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <SettingsSectionsSkeleton
+        sections={FEATURE_FLAG_KEYS.map(() => ({ fields: 1, hasFieldDescriptions: true }))}
+      />
+    );
+  }
+
+  return (
+    <>
+      <SettingsSection heading={heading} description={t("featureFlags.description")}>
+        <Callout>{t("featureFlags.staffNote")}</Callout>
+      </SettingsSection>
+      {FEATURE_FLAG_KEYS.map((key) => {
+        const organizationsId = `${idPrefix}-${key}-organizations`;
+        const organizationsHintId = `${organizationsId}-hint`;
+        return (
+          <SettingsSection
+            key={key}
+            heading={t(`featureFlags.flags.${key}.name`)}
+            description={t(`featureFlags.flags.${key}.description`)}
+          >
+            <Controller
+              control={form.control}
+              name={`flags.${key}.rollout`}
+              render={({ field }) => (
+                <ResponsiveSegmented
+                  label={t("featureFlags.rolloutLabel", { name: t(`featureFlags.flags.${key}.name`) })}
+                  items={FEATURE_FLAG_ROLLOUTS.map((rollout) => ({
+                    key: rollout,
+                    label: t(`featureFlags.rollouts.${rollout}`),
+                  }))}
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              )}
+            />
+            <p className="text-xs text-foreground/70">
+              {t(`featureFlags.rolloutHints.${flags?.[key]?.rollout ?? "off"}`)}
+            </p>
+            {flags?.[key]?.rollout === "organizations" && (
+              <Field>
+                <FieldLabel htmlFor={organizationsId}>{t("featureFlags.organizations.label")}</FieldLabel>
+                <Textarea
+                  id={organizationsId}
+                  rows={4}
+                  className="max-w-xl font-mono"
+                  aria-describedby={organizationsHintId}
+                  {...form.register(`flags.${key}.organizationIdsText`)}
+                />
+                <FieldDescription id={organizationsHintId}>
+                  {t("featureFlags.organizations.description")}
+                </FieldDescription>
+              </Field>
+            )}
+          </SettingsSection>
+        );
+      })}
+      <SaveBar
+        show={isDirty}
+        onSave={() => void save()}
+        isSaving={isSubmitting}
+        onDiscard={() => form.reset(undefined, DISCARD_RESET_OPTIONS)}
+      />
+      <UnsavedChangesGuard isDirty={isDirty} />
+    </>
+  );
+}

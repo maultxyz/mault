@@ -4,6 +4,7 @@ import {
   cardSellPrice,
   DEFAULT_SELL_PRICE_CONFIG,
   EMPTY_CARD_SELL_RULE,
+  FALLBACK_PRICING_RULE_ID,
   toSellPriceConfig,
 } from "@magic-vault/shared";
 
@@ -12,19 +13,19 @@ describe("cardSellPrice", () => {
     assert.equal(cardSellPrice(10, EMPTY_CARD_SELL_RULE, DEFAULT_SELL_PRICE_CONFIG, "USD"), 10);
   });
 
-  it("applies the org default margin and rounding", () => {
-    const config = { defaultMarkupPercent: 20, rounding: "ninetyNine" as const };
+  it("prices cards that were never repriced with the everything-else rule", () => {
+    const config = toSellPriceConfig({ defaultMarkupPercent: 20, rounding: "ninetyNine" });
     assert.equal(cardSellPrice(10, EMPTY_CARD_SELL_RULE, config, "USD"), 12.99);
   });
 
-  it("prefers the card margin over the org default", () => {
-    const config = { defaultMarkupPercent: 20, rounding: "none" as const };
+  it("keeps a legacy card margin until it is converted", () => {
+    const config = toSellPriceConfig({ defaultMarkupPercent: 20, rounding: "none" });
     const rule = { ...EMPTY_CARD_SELL_RULE, markupPercent: 50 };
     assert.equal(cardSellPrice(10, rule, config, "USD"), 15);
   });
 
   it("uses a fixed price only in the org currency", () => {
-    const rule = { markupPercent: null, fixedPrice: 7.5, fixedCurrency: "USD" };
+    const rule = { ...EMPTY_CARD_SELL_RULE, fixedPrice: 7.5, fixedCurrency: "USD" };
     assert.equal(cardSellPrice(10, rule, DEFAULT_SELL_PRICE_CONFIG, "USD"), 7.5);
     assert.equal(cardSellPrice(10, rule, DEFAULT_SELL_PRICE_CONFIG, "EUR"), 10);
   });
@@ -35,11 +36,12 @@ describe("cardSellPrice", () => {
 });
 
 describe("toSellPriceConfig", () => {
-  it("falls back to defaults and clamps the margin", () => {
+  it("turns an old default margin into the everything-else rule", () => {
     assert.deepEqual(toSellPriceConfig(null), DEFAULT_SELL_PRICE_CONFIG);
-    assert.deepEqual(toSellPriceConfig({ defaultMarkupPercent: 5000, rounding: "whole" }), {
-      defaultMarkupPercent: 1000,
-      rounding: "whole",
-    });
+    const config = toSellPriceConfig({ defaultMarkupPercent: 5000, rounding: "whole" });
+    assert.equal(config.fallbackRule.id, FALLBACK_PRICING_RULE_ID);
+    assert.equal(config.fallbackRule.price.adjustPercent, 1000);
+    assert.equal(config.fallbackRule.price.rounding, "whole");
+    assert.deepEqual(config.fallbackRule.price.inputs, ["orgMarket"]);
   });
 });

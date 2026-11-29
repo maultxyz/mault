@@ -95,7 +95,7 @@
           "Deleting a card deletes it and its scan photos right away, and clearing unmatched scans deletes their photos. Other things you delete, such as collections, storage locations and presets, are kept in a deleted state so they can be restored if you ask, until your organization's data is deleted.",
           "When an organization owner deletes the organization's data in Settings, we delete its collections, cards, scan photos, sorters, trades, orders, sales records, share links, API keys and activity log, and cancel its subscription. We keep anonymous scan statistics and daily scan counts, which are no longer linked to the organization.",
           "Daily API usage counts are kept for 90 days. Error reports are kept for the limited period set in our Better Stack account. Billing records are kept as long as tax and accounting rules require. Logs of staff signing in as users are kept for security.",
-          "To delete your account itself, contact us at the address below."
+          "You can delete your account yourself on the Account page of the app. If that isn't available to you, contact us at the address below."
         ]
       },
       {

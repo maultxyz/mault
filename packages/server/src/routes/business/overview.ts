@@ -3,7 +3,11 @@ import {
   BUSINESS_OVERVIEW_SALES_DAYS,
   cardReservationGroupStage,
   groupCardReservationsByRequest,
+  MARKETPLACE_KEYS,
+  MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS,
   type BusinessOverview,
+  type BusinessOverviewListingReadiness,
+  type BusinessOverviewMarketplaceListings,
   type BusinessOverviewReservations,
 } from "@magic-vault/shared";
 import { and, desc, eq, sql } from "drizzle-orm";
@@ -11,9 +15,12 @@ import { Hono } from "hono";
 import type { Transaction } from "../../db";
 import { cardSales, collectionCards, fulfilmentOrders, intakeLots } from "../../db/schema";
 import { listOwnerCardReservations } from "../../lib/card-reservations";
+import { inventoryCardSql } from "../../lib/inventory-sql";
+import { isListedOnMarketplaceSql, marketplaceListedAtSql } from "../../lib/marketplace-listings";
 import { summarizeOrder, toOrderLines } from "../../lib/orders";
 import { loadOrgPricing } from "../../lib/price-source";
-import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import { isFeatureEnabled } from "../../lib/feature-flags";
+import { isPlatformStaff, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { businessQuery, pricingCurrency } from "./shared";
 
 async function loadIntakeOverview(tx: Transaction, orgId: string): Promise<BusinessOverview["intake"]> {
@@ -153,15 +160,85 @@ async function loadSalesOverview(
   };
 }
 
-export const overviewRoute = new Hono<AppEnv>().get("/overview", requireAuth, requireOrg, (c) =>
-  businessQuery(c, async (tx, access) => {
+async function loadMarketplaceListingsOverview(
+  tx: Transaction,
+  orgId: string,
+): Promise<BusinessOverviewMarketplaceListings[]> {
+  const overviews: BusinessOverviewMarketplaceListings[] = [];
+  for (const marketplace of MARKETPLACE_KEYS) {
+    const listings = sql`cc.marketplace_listings`;
+    const result = await tx.execute(sql`
+      SELECT
+        count(*)::int AS listed,
+        count(*) FILTER (
+          WHERE ${marketplaceListedAtSql(listings, marketplace)}
+            > now() - make_interval(hours => ${MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS}::int)
+        )::int AS recently_listed
+      FROM collection_cards cc
+      WHERE cc.org_id = ${orgId}
+        AND ${isListedOnMarketplaceSql(listings, marketplace)}
+        AND ${inventoryCardSql(sql`cc.intake_lot_id`)}
+    `);
+    const row = result.rows[0] as { listed: number; recently_listed: number } | undefined;
+    overviews.push({
+      marketplace,
+      listedCardCount: Number(row?.listed ?? 0),
+      recentlyListedCardCount: Number(row?.recently_listed ?? 0),
+    });
+  }
+  return overviews;
+}
+
+async function loadListingReadinessOverview(
+  tx: Transaction,
+  orgId: string,
+): Promise<BusinessOverviewListingReadiness> {
+  const result = await tx.execute(sql`
+    SELECT
+      c.guid::text AS guid,
+      c.name AS name,
+      count(*) FILTER (WHERE cc.marketplace_listings = '{}'::jsonb AND cc.ready_to_list_at IS NOT NULL)::int AS ready,
+      count(*) FILTER (WHERE cc.marketplace_listings = '{}'::jsonb AND cc.ready_to_list_at IS NULL)::int AS not_ready,
+      count(*) FILTER (WHERE cc.marketplace_listings <> '{}'::jsonb)::int AS listed
+    FROM collection_cards cc
+    JOIN collections c ON c.id = cc.collection_id AND c.is_deleted = false
+    WHERE cc.org_id = ${orgId}
+      AND ${inventoryCardSql(sql`cc.intake_lot_id`)}
+    GROUP BY c.id, c.guid, c.name
+    ORDER BY c.name
+  `);
+  const collectionRows = (
+    result.rows as { guid: string; name: string; ready: number; not_ready: number; listed: number }[]
+  ).map((row) => ({
+    guid: row.guid,
+    name: row.name,
+    readyCardCount: Number(row.ready),
+    notReadyCardCount: Number(row.not_ready),
+    listedCardCount: Number(row.listed),
+  }));
+  return {
+    readyCardCount: collectionRows.reduce((total, row) => total + row.readyCardCount, 0),
+    notReadyCardCount: collectionRows.reduce((total, row) => total + row.notReadyCardCount, 0),
+    collections: collectionRows,
+  };
+}
+
+export const overviewRoute = new Hono<AppEnv>().get("/overview", requireAuth, requireOrg, async (c) => {
+  const isStaff = await isPlatformStaff(c.get("userId"));
+  return businessQuery(c, async (tx, access) => {
     const orgId = c.get("orgId");
     const data: BusinessOverview = {
       intake: await loadIntakeOverview(tx, orgId),
       picks: await loadPicksOverview(tx, orgId, access.canViewCosts),
       reservations: access.canFulfilOrders ? await loadReservationsOverview(tx, orgId) : null,
       sales: await loadSalesOverview(tx, orgId, access.canViewCosts),
+      ...(isFeatureEnabled("marketplaceListings", { orgId, isStaff })
+        ? {
+            marketplaceListings: await loadMarketplaceListingsOverview(tx, orgId),
+            listingReadiness: await loadListingReadinessOverview(tx, orgId),
+          }
+        : {}),
     };
     return { success: true, data };
-  }),
-);
+  });
+});

@@ -127,5 +127,19 @@
       "thanksgiving": "Thanksgiving",
       "christmas": "Weihnachten"
     }
+  },
+  "deleteAccount": {
+    "heading": "Konto löschen",
+    "description": "Lösche dein Konto, deine Anmeldemethoden und deine persönlichen Einstellungen dauerhaft. Das kann nicht rückgängig gemacht werden.",
+    "button": "Konto löschen",
+    "dialogDescription": "Dein Konto wird endgültig gelöscht. Organisationen, die nur dir gehören, werden mit allen Daten gelöscht.",
+    "organizationsHeading": "Deine Organisationen",
+    "organizationDeleted": "Wird mit allen Daten gelöscht",
+    "organizationDeletedWithMembers_one": "Wird mit allen Daten gelöscht. {{count}} weiteres Mitglied verliert den Zugriff.",
+    "organizationDeletedWithMembers_other": "Wird mit allen Daten gelöscht. {{count}} weitere Mitglieder verlieren den Zugriff.",
+    "organizationLeft": "Du verlässt sie. Die Organisation bleibt bestehen.",
+    "subscriptionBlocks": "{{names}} hat ein aktives Abo. Kündige es zuerst unter Abrechnung. Sobald es zum Ende des Abrechnungszeitraums endet, kannst du dein Konto löschen.",
+    "confirm": "Mein Konto löschen",
+    "failed": "Dein Konto konnte nicht vollständig gelöscht werden. Versuche es noch einmal."
   }
 }

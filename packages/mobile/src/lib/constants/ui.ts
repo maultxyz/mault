@@ -9,6 +9,7 @@ export const IOS_BUTTON_STYLES = {
   secondary: "glass",
   destructive: "glassProminent",
   ghost: "borderless",
+  apple: "borderedProminent",
 } as const;
 export const IOS_ICON_BUTTON_STYLES = {
   neutral: "glass",

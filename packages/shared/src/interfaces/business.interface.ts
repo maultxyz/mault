@@ -3,7 +3,8 @@ import type {
   CARD_COST_MODES,
   SELL_PRICE_MODES,
 } from "../constants/business.constant";
-import type { PriceLabelRoundingMode } from "./price-labels.interface";
+import type { MarketplaceKey } from "./marketplaces.interface";
+import type { PricingRule } from "./pricing-rules.interface";
 import type {
   ORDER_BULK_ACTIONS,
   ORDER_SUBSTITUTE_DIFFERENCES,
@@ -37,13 +38,24 @@ export type BusinessPermissionKey = (typeof BUSINESS_PERMISSION_KEYS)[number];
 export type BusinessPermissions = Record<BusinessPermissionKey, boolean>;
 
 export interface SellPriceConfig {
-  defaultMarkupPercent: number;
-  rounding: PriceLabelRoundingMode;
+  rules: PricingRule[];
+  fallbackRule: PricingRule;
+  autoRepriceAfterPriceSync: boolean;
+  rulesUpdatedAt: string | null;
+  lastRepricedAt: string | null;
 }
 
 export interface BusinessSettings {
   buylist: BuylistConfig;
   sell: SellPriceConfig;
+  permissions: BusinessPermissions;
+}
+
+export type SellPriceConfigUpdate = Omit<SellPriceConfig, "rulesUpdatedAt" | "lastRepricedAt">;
+
+export interface BusinessSettingsUpdate {
+  buylist: BuylistConfig;
+  sell: SellPriceConfigUpdate;
   permissions: BusinessPermissions;
 }
 
@@ -632,6 +644,26 @@ export interface BusinessOverviewSales {
   history: BusinessOverviewSalesDay[];
 }
 
+export interface BusinessOverviewListingCollection {
+  guid: string;
+  name: string;
+  readyCardCount: number;
+  notReadyCardCount: number;
+  listedCardCount: number;
+}
+
+export interface BusinessOverviewListingReadiness {
+  readyCardCount: number;
+  notReadyCardCount: number;
+  collections: BusinessOverviewListingCollection[];
+}
+
+export interface BusinessOverviewMarketplaceListings {
+  marketplace: MarketplaceKey;
+  listedCardCount: number;
+  recentlyListedCardCount: number;
+}
+
 export interface BusinessOverview {
   intake: {
     openLotCount: number;
@@ -646,6 +678,8 @@ export interface BusinessOverview {
   };
   reservations: BusinessOverviewReservations | null;
   sales: BusinessOverviewSales;
+  marketplaceListings?: BusinessOverviewMarketplaceListings[];
+  listingReadiness?: BusinessOverviewListingReadiness;
 }
 
 export type BusinessOverviewAttentionKey =
@@ -670,6 +704,8 @@ export interface CardSellRule {
   markupPercent: number | null;
   fixedPrice: number | null;
   fixedCurrency: string | null;
+  rulePrice: number | null;
+  ruleCurrency: string | null;
 }
 
 export interface CardIntakeSummary {
@@ -690,6 +726,9 @@ export interface CardPricing {
   sellPrice: number | null;
   sellRule: CardSellRule;
   defaultMarkupPercent: number;
+  pricingRuleId: string | null;
+  pricingRuleName: string | null;
+  rulePricedAt: string | null;
   isInOpenIntake: boolean;
   openBuyUsesOffers: boolean;
   intakeOffer: number | null;

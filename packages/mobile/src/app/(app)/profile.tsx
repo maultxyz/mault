@@ -20,6 +20,7 @@ import {
   revokeOtherAuthSessions,
   updateName,
 } from "@/features/account/api/account";
+import { accountDeletionPlanQueryOptions } from "@/features/account/api/account-deletion";
 import { SignInMethodsSection } from "@/features/account/components/sign-in-methods-section";
 import { DiscordAccountSection } from "@/features/account/components/discord-account-section";
 import { describeUserAgent } from "@/features/account/lib/user-agent";
@@ -46,6 +47,7 @@ export default function ProfileScreen() {
     [showToast],
   );
   const sessions = useQuery({ ...authSessionsQueryOptions(), enabled: !isLocal });
+  const accountDeletionPlan = useQuery({ ...accountDeletionPlanQueryOptions(), enabled: !isLocal });
   const currentToken = getSessionToken();
 
   const nameValues = useMemo(() => ({ name: user?.name ?? "" }), [user?.name]);
@@ -221,6 +223,18 @@ export default function ProfileScreen() {
       )}
 
       <DiscordAccountSection onMessage={setMessage} />
+
+      {accountDeletionPlan.data ? (
+        <ListGroup>
+          <ListRow
+            icon="trash"
+            tone="destructive"
+            title={t("account.profile.deleteAccount.entry")}
+            subtitle={t("account.profile.deleteAccount.entrySubtitle")}
+            onPress={() => router.push("/settings/delete-account")}
+          />
+        </ListGroup>
+      ) : null}
     </SettingsPage>
   );
 }

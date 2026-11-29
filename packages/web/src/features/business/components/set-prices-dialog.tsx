@@ -11,12 +11,12 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { setCardCost, setCardSellPrice } from "@/features/business/api/business";
-import { useBusinessAccess, useBusinessAction } from "@/features/business/api/use-business";
+import { useBusinessAction } from "@/features/business/api/use-business";
 import { NumberInput } from "@/features/business/components/number-input";
+import { RepricePreview } from "@/features/business/components/reprice-preview";
 import { usePriceSource } from "@/hooks/use-price-source";
 import {
   CARD_COST_FORM_DEFAULT_VALUES,
-  SELL_PRICE_EXAMPLE_MARKET_PRICE,
   SELL_PRICE_FORM_DEFAULT_VALUES,
   SET_PRICES_TABS,
 } from "@/lib/constants/business";
@@ -30,10 +30,7 @@ import { toast } from "@/lib/toast";
 import {
   CARD_COST_MODES,
   cardCostFormSchema,
-  cardSellPrice,
-  DEFAULT_SELL_PRICE_CONFIG,
-  EMPTY_CARD_SELL_RULE,
-  SELL_PRICE_MODES,
+  SELL_PRICE_FORM_MODES,
   sellPriceFormSchema,
   type CardCostFormValues,
   type CardSellPriceRequest,
@@ -45,42 +42,29 @@ import { useId, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-function sellFormValuesOf(rule: CardSellRule | undefined, defaultMarkupPercent: number): SellPriceFormValues {
-  if (rule?.fixedPrice != null) {
-    return { mode: "fixed", markupPercent: defaultMarkupPercent, fixedPrice: rule.fixedPrice };
-  }
-  if (rule?.markupPercent != null) {
-    return { ...SELL_PRICE_FORM_DEFAULT_VALUES, mode: "markup", markupPercent: rule.markupPercent };
-  }
-  return { ...SELL_PRICE_FORM_DEFAULT_VALUES, markupPercent: defaultMarkupPercent };
+function sellFormValuesOf(rule: CardSellRule | undefined): SellPriceFormValues {
+  return rule?.fixedPrice != null
+    ? { mode: "fixed", fixedPrice: rule.fixedPrice }
+    : SELL_PRICE_FORM_DEFAULT_VALUES;
 }
 
 function sellPriceRequestOf(scanIds: string[], values: SellPriceFormValues): CardSellPriceRequest {
-  switch (values.mode) {
-    case "default":
-      return { scanIds, mode: "default" };
-    case "markup":
-      return { scanIds, mode: "markup", markupPercent: values.markupPercent };
-    case "fixed":
-      return { scanIds, mode: "fixed", fixedPrice: values.fixedPrice };
-  }
+  return values.mode === "fixed"
+    ? { scanIds, mode: "fixed", fixedPrice: values.fixedPrice }
+    : { scanIds, mode: "default" };
 }
 
 function SellPriceForm({ scanIds, sellRule, onDone }: SetPricesTabFormProps) {
   const { t } = useTranslation("business");
-  const { settings } = useBusinessAccess();
   const run = useBusinessAction();
   const { format } = usePriceSource();
   const formId = useId();
-  const markupId = useId();
   const fixedId = useId();
-  const sellConfig = settings?.sell ?? DEFAULT_SELL_PRICE_CONFIG;
   const form = useForm<SellPriceFormValues>({
     resolver: zodResolver(sellPriceFormSchema),
-    defaultValues: sellFormValuesOf(sellRule, sellConfig.defaultMarkupPercent),
+    defaultValues: sellFormValuesOf(sellRule),
   });
   const sellMode = useWatch({ control: form.control, name: "mode" });
-  const markupPercent = useWatch({ control: form.control, name: "markupPercent" });
   const fixedPrice = useWatch({ control: form.control, name: "fixedPrice" });
 
   const submit = async (values: SellPriceFormValues) => {
@@ -89,12 +73,6 @@ function SellPriceForm({ scanIds, sellRule, onDone }: SetPricesTabFormProps) {
     toast.success(t("setPrices.sell.applied", { count: result.data?.updated ?? scanIds.length }));
     onDone();
   };
-
-  const exampleRule: CardSellRule =
-    sellMode === "markup"
-      ? { ...EMPTY_CARD_SELL_RULE, markupPercent: Number.isFinite(markupPercent) ? markupPercent : 0 }
-      : EMPTY_CARD_SELL_RULE;
-  const examplePrice = cardSellPrice(SELL_PRICE_EXAMPLE_MARKET_PRICE, exampleRule, sellConfig, "");
 
   return (
     <>
@@ -109,7 +87,7 @@ function SellPriceForm({ scanIds, sellRule, onDone }: SetPricesTabFormProps) {
           render={({ field }) => (
             <ResponsiveSegmented
               label={t("setPrices.sell.modeLabel")}
-              items={SELL_PRICE_MODES.map((option) => ({
+              items={SELL_PRICE_FORM_MODES.map((option) => ({
                 key: option,
                 label: t(`setPrices.sell.modes.${option}`),
               }))}
@@ -118,67 +96,38 @@ function SellPriceForm({ scanIds, sellRule, onDone }: SetPricesTabFormProps) {
             />
           )}
         />
-        {sellMode === "markup" && (
-          <Controller
-            control={form.control}
-            name="markupPercent"
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid || undefined}>
-                <FieldLabel htmlFor={markupId}>{t("setPrices.sell.markupLabel")}</FieldLabel>
-                <NumberInput
-                  id={markupId}
-                  step={1}
-                  className="w-28 tabular-nums"
-                  aria-invalid={fieldState.invalid}
-                  name={field.name}
-                  ref={field.ref}
-                  onBlur={field.onBlur}
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-              </Field>
-            )}
-          />
-        )}
-        {sellMode === "fixed" && (
-          <Controller
-            control={form.control}
-            name="fixedPrice"
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid || undefined}>
-                <FieldLabel htmlFor={fixedId}>{t("setPrices.sell.fixedLabel")}</FieldLabel>
-                <NumberInput
-                  id={fixedId}
-                  min={0}
-                  step={0.01}
-                  className="w-32 tabular-nums"
-                  aria-invalid={fieldState.invalid}
-                  name={field.name}
-                  ref={field.ref}
-                  onBlur={field.onBlur}
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-              </Field>
-            )}
-          />
-        )}
-        <p className="text-xs text-foreground/70">
-          {sellMode === "fixed"
-            ? t("setPrices.sell.fixedExample", {
+        {sellMode === "fixed" ? (
+          <>
+            <Controller
+              control={form.control}
+              name="fixedPrice"
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid || undefined}>
+                  <FieldLabel htmlFor={fixedId}>{t("setPrices.sell.fixedLabel")}</FieldLabel>
+                  <NumberInput
+                    id={fixedId}
+                    min={0}
+                    step={0.01}
+                    className="w-32 tabular-nums"
+                    aria-invalid={fieldState.invalid}
+                    name={field.name}
+                    ref={field.ref}
+                    onBlur={field.onBlur}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
+            <p className="text-xs text-foreground/70">
+              {t("setPrices.sell.fixedExample", {
                 price: format(Number.isFinite(fixedPrice) ? fixedPrice : 0),
-              })
-            : t("setPrices.sell.example", {
-                market: format(SELL_PRICE_EXAMPLE_MARKET_PRICE),
-                price: format(examplePrice ?? 0),
               })}
-        </p>
-        {sellMode === "default" && (
-          <p className="text-xs text-foreground/70">
-            {t("setPrices.sell.defaultHint", { percent: sellConfig.defaultMarkupPercent })}
-          </p>
+            </p>
+          </>
+        ) : (
+          <p className="text-xs text-foreground/70">{t("setPrices.sell.rulesHint")}</p>
         )}
       </form>
       <DialogFooter>
@@ -298,11 +247,11 @@ function SetPricesForms({
           onChange={setTab}
         />
       )}
-      {tab === "sell" ? (
+      {tab === "sell" && (
         <SellPriceForm key="sell" scanIds={scanIds} sellRule={sellRule} onDone={onDone} />
-      ) : (
-        <CardCostForm key="cost" scanIds={scanIds} onDone={onDone} />
       )}
+      {tab === "cost" && <CardCostForm key="cost" scanIds={scanIds} onDone={onDone} />}
+      {tab === "reprice" && <RepricePreview key="reprice" scope={{ scanIds }} onDone={onDone} />}
     </>
   );
 }
@@ -318,7 +267,7 @@ export function SetPricesDialog({
   const { t } = useTranslation("business");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className={tabs.includes("reprice") ? "sm:max-w-2xl" : "sm:max-w-md"}>
         <DialogHeader>
           <DialogTitle>{t("setPrices.title", { count: scanIds.length })}</DialogTitle>
           <DialogDescription>{t("setPrices.description")}</DialogDescription>

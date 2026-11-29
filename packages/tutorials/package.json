@@ -8,6 +8,7 @@
     "record": "tsx --env-file-if-exists=../../.env src/record/record-tutorial.ts",
     "render": "tsx src/render/render-tutorial.ts",
     "tutorial": "tsx --env-file-if-exists=../../.env src/make-tutorial.ts",
+    "store-images": "tsx --env-file-if-exists=../../.env src/make-store-images.ts",
     "browsers": "playwright install chromium",
     "test": "tsx --test tests/*.test.ts"
   },

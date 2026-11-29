@@ -53,6 +53,8 @@ export interface ThemeColors {
   camera: string;
   cameraScrim: string;
   popoverShadow: string;
+  appleSignIn: string;
+  onAppleSignIn: string;
 }
 
 export type FontSize = keyof typeof FONT_SIZE;

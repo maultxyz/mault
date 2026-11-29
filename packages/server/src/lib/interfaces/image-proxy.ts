@@ -5,4 +5,5 @@ export interface ProxiedImage {
 
 export interface ProxiedImageFailure {
   failureReason: string;
+  upstreamStatus?: number;
 }

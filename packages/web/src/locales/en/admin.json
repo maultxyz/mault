@@ -5,16 +5,16 @@
   },
   "sections": {
     "cards": "Games and cards",
-    "users": "Users",
+    "users": "Organizations",
     "plans": "Plans",
     "discord": "Discord",
     "sounds": "Sounds",
-    "deleted": "Deleted and unmatched",
     "shortLinks": "Short links",
     "shareLinks": "Share links",
     "hardware": "Hardware",
     "developer": "Developer",
-    "whatsNew": "What's new"
+    "whatsNew": "What's new",
+    "featureFlags": "Feature flags"
   },
   "kitTest": {
     "board": {
@@ -305,12 +305,7 @@
     "dumpError": "Failed to dump database"
   },
   "impersonationUsersManager": {
-    "heading": "Impersonate User",
-    "description": "Search for a user to view the app as them, for support/debugging",
-    "searchPlaceholder": "Search by name, email or organization...",
-    "startTyping": "Start typing a name, email or organization to search",
     "empty": "No users found",
-    "noOrgs": "No organizations",
     "adminBadge": "Admin",
     "cannotImpersonateAdmin": "Can't impersonate another admin",
     "moderatorBadge": "Moderator",
@@ -572,13 +567,11 @@
   },
   "deletedItems": {
     "typeLabel": "Item type",
-    "heading": "Deleted items",
-    "description": "Everything deleted in any organization, except scanned cards. Restoring puts an item back exactly as it was.",
-    "searchPlaceholder": "Search by name or organization",
+    "description": "Everything deleted here, except scanned cards. Restoring puts an item back exactly as it was.",
+    "searchPlaceholder": "Search by name",
     "allTypes": "All types",
     "empty": "Nothing has been deleted",
     "restore": "Restore",
-    "global": "Global",
     "lastUpdated": "Last changed {{date}}",
     "types": {
       "collection": "Collection",
@@ -830,5 +823,58 @@
       "title": "Delete highlight?",
       "description": "Users stop seeing it. You can restore it from Deleted items."
     }
+  },
+  "featureFlags": {
+    "heading": "Feature flags",
+    "description": "New features ship switched off. Turn each one on here for staff, for chosen organizations, or for everyone, without a new release.",
+    "staffNote": "Staff see a feature as soon as its rollout is anything other than Off. API keys never count as staff, so add the organization to test an integration.",
+    "loadFailed": "Couldn't load the feature flags.",
+    "saved": "Feature flags saved.",
+    "saveFailed": "Couldn't save the feature flags.",
+    "rolloutLabel": "Who gets {{name}}",
+    "rollouts": {
+      "off": "Off",
+      "staff": "Staff only",
+      "organizations": "Chosen organizations",
+      "everyone": "Everyone"
+    },
+    "rolloutHints": {
+      "off": "Nobody can use this feature.",
+      "staff": "Only platform staff can use this feature.",
+      "organizations": "Staff and the organizations listed below can use this feature.",
+      "everyone": "Every organization can use this feature, subject to its plan."
+    },
+    "organizations": {
+      "label": "Organization IDs",
+      "description": "One organization ID per line."
+    },
+    "flags": {
+      "marketplaceListings": {
+        "name": "Marketplace listings",
+        "description": "Ready to list, listed badges, tags and filters, the Buy and sell listing panel, and the Mault Pricing Tool extension's API."
+      },
+      "accountDeletion": {
+        "name": "Account deletion",
+        "description": "Delete account on the Account page of the web app and the mobile app. It also needs NEON_API_KEY, NEON_PROJECT_ID and NEON_BRANCH_ID on the server."
+      }
+    }
+  },
+  "organizations": {
+    "heading": "Organizations",
+    "description": "Find an organization to see its users or restore something it deleted. Search matches organization names and member names or emails.",
+    "searchPlaceholder": "Search organizations or members...",
+    "loadFailed": "Couldn't load organizations.",
+    "empty": "No organizations found",
+    "memberCount_one": "{{count}} member",
+    "memberCount_other": "{{count}} members",
+    "limitNote": "Showing the first {{count}} organizations. Search to narrow the list.",
+    "usersButton": "Users",
+    "deletedButton": "Deleted items",
+    "usersTitle": "Users in {{name}}",
+    "usersDescription": "Impersonate a user to see the app as they do, for support and debugging.",
+    "usersLoadFailed": "Couldn't load this organization's users.",
+    "deletedTitle": "Deleted items in {{name}}",
+    "platform": "Platform",
+    "platformDetail": "Items that belong to no organization, such as games and announcements"
   }
 }

@@ -1,0 +1,398 @@
+{
+  "extensionName": {
+    "message": "Mault Pricing Tool"
+  },
+  "extensionDescription": {
+    "message": "Stelle deinen Mault-Bestand auf TCGplayer ein und halte deine Preise aktuell."
+  },
+  "errorGeneric": {
+    "message": "Etwas ist schiefgelaufen. Versuche es erneut."
+  },
+  "errorNetwork": {
+    "message": "Mault ist nicht erreichbar. Prüfe deine Verbindung."
+  },
+  "errorApiKey": {
+    "message": "Dieser API-Schlüssel funktioniert nicht. Prüfe ihn oder erstelle einen neuen in Mault."
+  },
+  "errorForbidden": {
+    "message": "Dein Mault-Tarif oder API-Schlüssel erlaubt das nicht."
+  },
+  "errorConnectFields": {
+    "message": "Gib einen API-Schlüssel ein."
+  },
+  "connectIntro": {
+    "message": "Verbinde dein Mault-Konto mit einem API-Schlüssel. Nutze einen Schlüssel mit Lese- und Schreibrechten, damit sich die Erweiterung merken kann, welche Karten schon eingestellt sind."
+  },
+  "connectKeyLabel": {
+    "message": "API-Schlüssel"
+  },
+  "connectKeyHint": {
+    "message": "Erstelle einen in Mault unter Einstellungen > Integrationen."
+  },
+  "connect": {
+    "message": "Verbinden"
+  },
+  "connecting": {
+    "message": "Verbinde…"
+  },
+  "createApiKey": {
+    "message": "API-Schlüssel erstellen"
+  },
+  "collectionLabel": {
+    "message": "Karten aus"
+  },
+  "allCollections": {
+    "message": "Alle Sammlungen"
+  },
+  "modeLegend": {
+    "message": "Was soll passieren"
+  },
+  "mode_listAndPrice": {
+    "message": "Neue Karten einstellen und Preise aktualisieren"
+  },
+  "mode_listAndPrice_hint": {
+    "message": "Fügt noch nicht gesendete Karten hinzu und setzt jeden Preis aus deinen Preisregeln."
+  },
+  "mode_priceOnly": {
+    "message": "Nur Preise aktualisieren"
+  },
+  "mode_priceOnly_hint": {
+    "message": "Ändert die Preise deiner TCGplayer-Angebote, ohne die Mengen zu ändern."
+  },
+  "loading": {
+    "message": "Prüfe deinen Bestand…"
+  },
+  "planTitle": {
+    "message": "Bereit für TCGplayer"
+  },
+  "statNewCopies": {
+    "message": "Neue Karten"
+  },
+  "statPrices": {
+    "message": "Zu setzende Preise"
+  },
+  "warningUnmatched": {
+    "message": "$1 Karten gibt es nicht auf TCGplayer. Sie werden übersprungen."
+  },
+  "warningMissingPrice": {
+    "message": "$1 Angebote haben noch keinen Preis und werden übersprungen."
+  },
+  "warningMixedPrices": {
+    "message": "Bei $1 Angeboten haben Exemplare unterschiedliche Preise. Der höchste Preis wird verwendet."
+  },
+  "openPricingRules": {
+    "message": "Preisregeln prüfen"
+  },
+  "previewLabel": {
+    "message": "Zu sendende Angebote"
+  },
+  "addQuantity": {
+    "message": "+$1"
+  },
+  "previewMore": {
+    "message": "und $1 weitere"
+  },
+  "nothingToSend": {
+    "message": "Keine Karten sind bereit. Markiere in Mault unter Kaufen und Verkaufen Karten als Bereit zum Einstellen und aktualisiere dann."
+  },
+  "downloadCsv": {
+    "message": "CSV herunterladen"
+  },
+  "sendHint_csvImport": {
+    "message": "Öffnet das TCGplayer-Verkäuferportal und hängt die Datei an den CSV-Import an. Den Import schließt du auf TCGplayer ab."
+  },
+  "sendHint_checklist": {
+    "message": "Öffnet jede Karte im Verkäuferportal von TCGplayer. Du trägst sie ein und speicherst, und Mault geht zur nächsten Karte weiter."
+  },
+  "sendHint_autofill": {
+    "message": "Öffnet jede Karte im Verkäuferportal von TCGplayer mit eingetragenem Preis und Menge. Drücke für jede Karte Speichern und weiter, oder Automatisch ausführen, damit Mault sie nacheinander speichert."
+  },
+  "methodLegend": {
+    "message": "So wird eingestellt"
+  },
+  "method_csvImport": {
+    "message": "CSV-Import"
+  },
+  "method_csvImport_hint": {
+    "message": "Am schnellsten. Erfordert TCGplayer-Verkäuferstufe 4."
+  },
+  "method_checklist": {
+    "message": "Karte für Karte, von Hand"
+  },
+  "method_checklist_hint": {
+    "message": "Jedes Verkäuferlevel. Mault zeigt jede Karte und du trägst sie auf TCGplayer ein."
+  },
+  "method_autofill": {
+    "message": "Karte für Karte, für dich ausgefüllt"
+  },
+  "method_autofill_hint": {
+    "message": "Jedes Verkäuferlevel. Mault trägt Preis und Menge ein. Du prüfst sie und drückst Speichern und weiter, oder lässt es automatisch laufen."
+  },
+  "handTitle": {
+    "message": "Einstellen auf TCGplayer"
+  },
+  "handProgress": {
+    "message": "$1 von $2 erledigt"
+  },
+  "handContinue": {
+    "message": "Auf TCGplayer fortfahren"
+  },
+  "handEnd": {
+    "message": "Einstellen beenden"
+  },
+  "handOpenProduct": {
+    "message": "Karte öffnen"
+  },
+  "handSaveAndNext": {
+    "message": "Speichern und weiter"
+  },
+  "handSaving": {
+    "message": "Wird auf TCGplayer gespeichert..."
+  },
+  "handListedInWindowWithLimit": {
+    "message": "$1 von $2 Exemplaren in den letzten 24 Stunden eingestellt (Level $3)."
+  },
+  "handOverListingLimit": {
+    "message": "Nicht gespeichert: Damit würdest du dein Limit für TCGplayer Level $1 von $2 Exemplaren in 24 Stunden überschreiten ($3 übrig). Mehr ist wieder möglich ab $4."
+  },
+  "handSaveButtonNotFound": {
+    "message": "Ausgefüllt, aber die Speichern-Schaltfläche von TCGplayer wurde nicht gefunden. Speichere die Karte selbst."
+  },
+  "handMarkListed": {
+    "message": "Als eingestellt markieren"
+  },
+  "handMarkDone": {
+    "message": "Als erledigt markieren"
+  },
+  "handSkip": {
+    "message": "Überspringen"
+  },
+  "handItemAction": {
+    "message": "$1 Stück zu je $2 hinzufügen"
+  },
+  "handItemActionPrice": {
+    "message": "Preis auf $1 setzen"
+  },
+  "handStatusTodo": {
+    "message": "Offen"
+  },
+  "handStatusListed": {
+    "message": "Eingestellt"
+  },
+  "handStatusSkipped": {
+    "message": "Übersprungen"
+  },
+  "handAllItems": {
+    "message": "Alle Karten ($1)"
+  },
+  "handFinished": {
+    "message": "Alle Karten sind erledigt."
+  },
+  "handOpeningNext": {
+    "message": "Auf TCGplayer gespeichert und als eingestellt markiert. Die nächste Karte wird geöffnet."
+  },
+  "autofillDone": {
+    "message": "Ausgefüllt. Prüfe die markierten Werte und drücke dann Speichern und weiter."
+  },
+  "autofillPriceOnly": {
+    "message": "Preis eingetragen. Kein Mengenfeld gefunden, füge $1 selbst hinzu und speichere dann."
+  },
+  "autofillNoCondition": {
+    "message": "Keine Zeile für $1 auf dieser Seite gefunden. Trage sie selbst ein."
+  },
+  "autofillNoPriceField": {
+    "message": "Kein Preisfeld für diese Karte gefunden. Trage ihn selbst ein."
+  },
+  "pendingTitle": {
+    "message": "Warte auf deinen TCGplayer-Import"
+  },
+  "pendingDescription": {
+    "message": "Sobald TCGplayer die Datei importiert hat, bestätige es hier, damit diese $1 Karten beim nächsten Mal nicht erneut hinzugefügt werden."
+  },
+  "pendingDescriptionPrices": {
+    "message": "Bestätige hier, sobald TCGplayer die neuen Preise importiert hat."
+  },
+  "pendingConfirm": {
+    "message": "TCGplayer hat importiert"
+  },
+  "pendingDiscard": {
+    "message": "Verwerfen"
+  },
+  "noticeAttached": {
+    "message": "Datei auf TCGplayer angehängt. Schließe den Import dort ab."
+  },
+  "noticeOpenImport": {
+    "message": "Öffne den CSV-Import von TCGplayer und drücke dann im Mault-Fenster auf Datei anhängen."
+  },
+  "noticeMarked": {
+    "message": "$1 Karten als auf TCGplayer eingestellt markiert."
+  },
+  "refresh": {
+    "message": "Aktualisieren"
+  },
+  "refreshing": {
+    "message": "Wird aktualisiert…"
+  },
+  "updatedAgo": {
+    "message": "Aktualisiert $1"
+  },
+  "listingPrice": {
+    "message": "Angebot $1"
+  },
+  "marketPrice": {
+    "message": "Markt $1"
+  },
+  "disconnect": {
+    "message": "Trennen"
+  },
+  "bannerTitle": {
+    "message": "Mault-Import bereit"
+  },
+  "bannerSummary": {
+    "message": "$1 neue Karten und $2 Preise sind bereit zum Import."
+  },
+  "bannerSummaryPrices": {
+    "message": "$1 Preise sind bereit zum Import."
+  },
+  "bannerStepOpenImport": {
+    "message": "Öffne den CSV-Import im Preisbereich von TCGplayer."
+  },
+  "bannerStepAttach": {
+    "message": "Drücke Datei anhängen und schließe den Import auf TCGplayer ab."
+  },
+  "bannerStepConfirm": {
+    "message": "Bestätige hier, wenn TCGplayer fertig ist."
+  },
+  "bannerAttach": {
+    "message": "Datei anhängen"
+  },
+  "bannerAttached": {
+    "message": "Datei angehängt. Schließe den Import auf TCGplayer ab."
+  },
+  "bannerNoInput": {
+    "message": "Auf dieser Seite gibt es keinen Datei-Upload. Öffne den CSV-Import von TCGplayer und drücke erneut auf Datei anhängen, oder lade die CSV herunter."
+  },
+  "bannerSeveralInputs": {
+    "message": "Diese Seite hat mehrere Datei-Uploads. Lade die CSV herunter und wähle sie selbst im Import von TCGplayer aus."
+  },
+  "bannerConfirm": {
+    "message": "Import fertig: $1 Karten markieren"
+  },
+  "bannerConfirmPrices": {
+    "message": "Import fertig"
+  },
+  "bannerMarked": {
+    "message": "Fertig. $1 Karten sind in Mault als eingestellt markiert."
+  },
+  "bannerDiscard": {
+    "message": "Verwerfen"
+  },
+  "bannerClose": {
+    "message": "Schließen"
+  },
+  "handProgressLabel": {
+    "message": "Fortschritt beim Einstellen"
+  },
+  "handGuideOpen": {
+    "message": "Öffne die Karte auf TCGplayer, um sie einzustellen."
+  },
+  "handGuideChecklist": {
+    "message": "Trage Preis und Menge ein und drücke dann Save auf TCGplayer. Mault geht zur nächsten Karte weiter."
+  },
+  "panelMore": {
+    "message": "Mehr"
+  },
+  "panelHide": {
+    "message": "Leiste ausblenden"
+  },
+  "panelShow": {
+    "message": "Mault anzeigen"
+  },
+  "panelShowProgress": {
+    "message": "Mault anzeigen ($1 von $2 erledigt)"
+  },
+  "commandPrimaryAction": {
+    "message": "Speichern und zur nächsten Karte gehen oder die aktuelle Karte öffnen"
+  },
+  "commandSkipCard": {
+    "message": "Aktuelle Karte überspringen"
+  },
+  "commandTogglePanel": {
+    "message": "Mault-Leiste ein- oder ausblenden"
+  },
+  "autofillWorking": {
+    "message": "Preis und Menge werden eingetragen..."
+  },
+  "handSaveFailed": {
+    "message": "TCGplayer hat diese Karte nicht gespeichert. Prüfe die Seite und versuche es erneut."
+  },
+  "handMarkingListed": {
+    "message": "Auf TCGplayer gespeichert. Wird als eingestellt markiert..."
+  },
+  "handOpeningCard": {
+    "message": "Karte wird geöffnet..."
+  },
+  "handInProgressTitle": {
+    "message": "Einstellen läuft"
+  },
+  "handNextCard": {
+    "message": "Nächste Karte"
+  },
+  "optionsTitle": {
+    "message": "Optionen"
+  },
+  "method_csvImport_locked": {
+    "message": "CSV-Import (erfordert Verkäuferlevel 4)"
+  },
+  "startListCards": {
+    "message": "Auf TCGplayer einstellen ($1 neu)"
+  },
+  "startUpdatePrices": {
+    "message": "Preise auf TCGplayer aktualisieren ($1)"
+  },
+  "limitWarning": {
+    "message": "Dieser Durchgang fügt $1 hinzu, aber heute passen nur noch $2. Mault stoppt, sobald das Limit erreicht ist."
+  },
+  "caughtUpTitle": {
+    "message": "Alles erledigt"
+  },
+  "previewToggle": {
+    "message": "Karten in diesem Durchgang ($1)"
+  },
+  "autoStart": {
+    "message": "Automatisch ausführen"
+  },
+  "autoPause": {
+    "message": "Pausieren"
+  },
+  "autoSavingSoon": {
+    "message": "Diese Karte wird gleich gespeichert. Drücke Pausieren, um anzuhalten."
+  },
+  "autoPaused": {
+    "message": "Pausiert. Drücke Automatisch ausführen, um fortzufahren."
+  },
+  "autoPausedNoProduct": {
+    "message": "Pausiert: Diese Karte hat keine TCGplayer-Produktseite. Stelle sie von Hand ein oder überspringe sie."
+  },
+  "autoUnavailable": {
+    "message": "Das automatische Einstellen konnte in diesem Tab nicht gestartet werden."
+  },
+  "commandToggleAuto": {
+    "message": "Automatisches Einstellen starten oder pausieren"
+  },
+  "handListedShort": {
+    "message": "$1 in 24 Stunden eingestellt"
+  },
+  "handListedShortWithLimit": {
+    "message": "$1 von $2 in 24 Stunden eingestellt"
+  },
+  "shortcutHint": {
+    "message": "Tastenkürzel: $1"
+  },
+  "shortcutsHeading": {
+    "message": "Tastenkürzel"
+  },
+  "connected": {
+    "message": "Mit Mault verbunden"
+  }
+}

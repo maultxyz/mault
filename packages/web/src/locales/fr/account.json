@@ -127,5 +127,19 @@
       "thanksgiving": "Thanksgiving",
       "christmas": "Noël"
     }
+  },
+  "deleteAccount": {
+    "heading": "Supprimer le compte",
+    "description": "Supprime définitivement ton compte, tes méthodes de connexion et tes réglages personnels. Cette action est irréversible.",
+    "button": "Supprimer le compte",
+    "dialogDescription": "Ton compte est supprimé définitivement. Les organisations dont tu es le seul propriétaire sont supprimées avec toutes leurs données.",
+    "organizationsHeading": "Tes organisations",
+    "organizationDeleted": "Supprimée avec toutes ses données",
+    "organizationDeletedWithMembers_one": "Supprimée avec toutes ses données. {{count}} autre membre perd l'accès.",
+    "organizationDeletedWithMembers_other": "Supprimée avec toutes ses données. {{count}} autres membres perdent l'accès.",
+    "organizationLeft": "Tu la quittes. L'organisation est conservée.",
+    "subscriptionBlocks": "{{names}} a un abonnement actif. Résilie-le d'abord dans Facturation. Une fois sa fin programmée à la fin de la période de facturation, tu pourras supprimer ton compte.",
+    "confirm": "Supprimer mon compte",
+    "failed": "La suppression de ton compte n'a pas pu être terminée. Réessaie."
   }
 }

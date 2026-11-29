@@ -17,6 +17,17 @@ test("turning a tag off only resets that tag", () => {
   assert.deepEqual(cardTagsSetOn(withCardTags(card, ["downloaded", "corrected"], false)), ["reviewed"]);
 });
 
+test("a marketplace listed tag stamps and clears only that marketplace", () => {
+  const listed = withCardTags({ isDownloaded: true }, ["listedOnTcgplayer"], true);
+  assert.equal(typeof listed.marketplaceListings?.tcgplayer, "string");
+  assert.deepEqual(cardTagsSetOn(listed), ["downloaded", "listedOnTcgplayer"]);
+  const delisted = withCardTags(listed, ["listedOnTcgplayer"], false);
+  assert.deepEqual(delisted.marketplaceListings, {});
+  assert.deepEqual(cardTagsSetOn(delisted), ["downloaded"]);
+  const untouched = { reviewed: true };
+  assert.equal("marketplaceListings" in withCardTags(untouched, ["downloaded"], true), false);
+});
+
 test("turning on reviewed or corrected resolves the review like an accept", () => {
   const card = { reviewed: false, corrected: false, lowConfidenceMatch: true };
   assert.deepEqual(withCardTags(card, ["corrected"], true), {

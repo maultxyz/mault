@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Control } from "react-hook-form";
 import type {
+  SellPriceConfig,
   BuyPerformance,
   BuySourceType,
   BusinessSettingsDraftValues,
@@ -16,7 +17,12 @@ import type {
   SaleRow,
   UnmovedBuy,
 } from "@magic-vault/shared";
-import type { BUSINESS_TIPS_TOPICS, BUSINESS_VIEWS, SALES_RANGES } from "@/lib/constants/business";
+import type {
+  BUSINESS_TIPS_TOPICS,
+  BUSINESS_VIEWS,
+  PRICING_SETTINGS_TABS,
+  SALES_RANGES,
+} from "@/lib/constants/business";
 import type { IconName } from "@/lib/interfaces/ui";
 
 export type BusinessView = (typeof BUSINESS_VIEWS)[number];
@@ -161,8 +167,16 @@ export interface BusinessSettingsDraft {
   isDirty: boolean;
   isSaving: boolean;
   saveError: boolean;
+  savedSell: SellPriceConfig;
   save: () => void;
   discard: () => void;
+}
+
+export interface PricingRulesOverviewProps {
+  control: Control<BusinessSettingsDraftValues>;
+  disabled: boolean;
+  savedSell: SellPriceConfig;
+  hasUnsavedChanges: boolean;
 }
 
 export interface BusinessSettingsFormProps {
@@ -227,3 +241,5 @@ export interface BusinessDetailSkeletonProps {
   hasStatHeading?: boolean;
   children?: ReactNode;
 }
+
+export type PricingSettingsTab = (typeof PRICING_SETTINGS_TABS)[number];

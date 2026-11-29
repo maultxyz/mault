@@ -1,0 +1,398 @@
+{
+  "extensionName": {
+    "message": "Mault Pricing Tool"
+  },
+  "extensionDescription": {
+    "message": "List your Mault inventory on TCGplayer and keep your prices up to date."
+  },
+  "errorGeneric": {
+    "message": "Something went wrong. Try again."
+  },
+  "errorNetwork": {
+    "message": "Couldn't reach Mault. Check your connection."
+  },
+  "errorApiKey": {
+    "message": "That API key didn't work. Check it, or create a new one in Mault."
+  },
+  "errorForbidden": {
+    "message": "Your Mault plan or API key doesn't allow this."
+  },
+  "errorConnectFields": {
+    "message": "Enter an API key."
+  },
+  "connectIntro": {
+    "message": "Connect your Mault account with an API key. Use a read and write key so the extension can remember which cards it has already listed."
+  },
+  "connectKeyLabel": {
+    "message": "API key"
+  },
+  "connectKeyHint": {
+    "message": "Create one in Mault under Settings > Integrations."
+  },
+  "connect": {
+    "message": "Connect"
+  },
+  "connecting": {
+    "message": "Connecting…"
+  },
+  "createApiKey": {
+    "message": "Create an API key"
+  },
+  "collectionLabel": {
+    "message": "Cards from"
+  },
+  "allCollections": {
+    "message": "All collections"
+  },
+  "modeLegend": {
+    "message": "What to do"
+  },
+  "mode_listAndPrice": {
+    "message": "List new cards and update prices"
+  },
+  "mode_listAndPrice_hint": {
+    "message": "Adds cards you haven't sent yet and sets every price from your pricing rules."
+  },
+  "mode_priceOnly": {
+    "message": "Only update prices"
+  },
+  "mode_priceOnly_hint": {
+    "message": "Changes prices of your TCGplayer listings without changing quantities."
+  },
+  "loading": {
+    "message": "Checking your inventory…"
+  },
+  "planTitle": {
+    "message": "Ready for TCGplayer"
+  },
+  "statNewCopies": {
+    "message": "New cards to list"
+  },
+  "statPrices": {
+    "message": "Prices to set"
+  },
+  "warningUnmatched": {
+    "message": "$1 cards aren't on TCGplayer and will be skipped."
+  },
+  "warningMissingPrice": {
+    "message": "$1 listings have no price yet and will be skipped."
+  },
+  "warningMixedPrices": {
+    "message": "$1 listings have copies with different prices. The highest price is used."
+  },
+  "openPricingRules": {
+    "message": "Check your pricing rules"
+  },
+  "previewLabel": {
+    "message": "Listings to send"
+  },
+  "addQuantity": {
+    "message": "+$1"
+  },
+  "previewMore": {
+    "message": "and $1 more"
+  },
+  "nothingToSend": {
+    "message": "No cards are ready. In Mault, mark cards as Ready to list under Buy and sell, then refresh."
+  },
+  "downloadCsv": {
+    "message": "Download CSV"
+  },
+  "sendHint_csvImport": {
+    "message": "Opens TCGplayer's seller portal and attaches the file to its CSV import. You finish the import on TCGplayer."
+  },
+  "sendHint_checklist": {
+    "message": "Opens each card in TCGplayer's seller portal. You enter and save it, and Mault moves on to the next card."
+  },
+  "sendHint_autofill": {
+    "message": "Opens each card in TCGplayer's seller portal with the price and quantity filled in. Press Save and next for each card, or Run automatically to let Mault save them one after another."
+  },
+  "methodLegend": {
+    "message": "How to list"
+  },
+  "method_csvImport": {
+    "message": "CSV import"
+  },
+  "method_csvImport_hint": {
+    "message": "Fastest. Needs TCGplayer seller Level 4."
+  },
+  "method_checklist": {
+    "message": "One card at a time, by hand"
+  },
+  "method_checklist_hint": {
+    "message": "Any seller level. Mault shows each card and you type it into TCGplayer."
+  },
+  "method_autofill": {
+    "message": "One card at a time, filled in for you"
+  },
+  "method_autofill_hint": {
+    "message": "Any seller level. Mault fills in the price and quantity. You check them and press Save and next, or let it run automatically."
+  },
+  "handTitle": {
+    "message": "Listing on TCGplayer"
+  },
+  "handProgress": {
+    "message": "$1 of $2 done"
+  },
+  "handContinue": {
+    "message": "Continue on TCGplayer"
+  },
+  "handEnd": {
+    "message": "Stop listing"
+  },
+  "handOpenProduct": {
+    "message": "Open card"
+  },
+  "handSaveAndNext": {
+    "message": "Save and next"
+  },
+  "handSaving": {
+    "message": "Saving on TCGplayer..."
+  },
+  "handListedInWindowWithLimit": {
+    "message": "$1 of $2 copies listed in the last 24 hours (Level $3)."
+  },
+  "handOverListingLimit": {
+    "message": "Not saved: this would pass your TCGplayer Level $1 limit of $2 copies in 24 hours ($3 left). More opens up $4."
+  },
+  "handSaveButtonNotFound": {
+    "message": "Filled in, but TCGplayer's Save button wasn't found. Save the card yourself."
+  },
+  "handMarkListed": {
+    "message": "Mark as listed"
+  },
+  "handMarkDone": {
+    "message": "Mark as done"
+  },
+  "handSkip": {
+    "message": "Skip"
+  },
+  "handItemAction": {
+    "message": "Add $1 at $2"
+  },
+  "handItemActionPrice": {
+    "message": "Set the price to $1"
+  },
+  "handStatusTodo": {
+    "message": "To do"
+  },
+  "handStatusListed": {
+    "message": "Listed"
+  },
+  "handStatusSkipped": {
+    "message": "Skipped"
+  },
+  "handAllItems": {
+    "message": "All cards ($1)"
+  },
+  "handFinished": {
+    "message": "Every card is done."
+  },
+  "handOpeningNext": {
+    "message": "Saved on TCGplayer and marked listed. Opening the next card."
+  },
+  "autofillDone": {
+    "message": "Filled in. Check the highlighted values, then press Save and next."
+  },
+  "autofillPriceOnly": {
+    "message": "Price filled in. No quantity field found, so add $1 yourself, then save."
+  },
+  "autofillNoCondition": {
+    "message": "Couldn't find a $1 row on this page. Enter it yourself."
+  },
+  "autofillNoPriceField": {
+    "message": "Couldn't find a price field for this card. Enter it yourself."
+  },
+  "pendingTitle": {
+    "message": "Waiting for your TCGplayer import"
+  },
+  "pendingDescription": {
+    "message": "Once TCGplayer has imported the file, confirm it here so these $1 cards aren't added again next time."
+  },
+  "pendingDescriptionPrices": {
+    "message": "Confirm here once TCGplayer has imported the new prices."
+  },
+  "pendingConfirm": {
+    "message": "TCGplayer imported it"
+  },
+  "pendingDiscard": {
+    "message": "Discard"
+  },
+  "noticeAttached": {
+    "message": "File attached on TCGplayer. Finish the import there."
+  },
+  "noticeOpenImport": {
+    "message": "Open TCGplayer's CSV import, then press Attach file in the Mault panel."
+  },
+  "noticeMarked": {
+    "message": "Marked $1 cards as listed on TCGplayer."
+  },
+  "refresh": {
+    "message": "Refresh"
+  },
+  "refreshing": {
+    "message": "Refreshing…"
+  },
+  "updatedAgo": {
+    "message": "Updated $1"
+  },
+  "listingPrice": {
+    "message": "List $1"
+  },
+  "marketPrice": {
+    "message": "Market $1"
+  },
+  "disconnect": {
+    "message": "Disconnect"
+  },
+  "bannerTitle": {
+    "message": "Mault import ready"
+  },
+  "bannerSummary": {
+    "message": "$1 new cards and $2 prices are ready to import."
+  },
+  "bannerSummaryPrices": {
+    "message": "$1 prices are ready to import."
+  },
+  "bannerStepOpenImport": {
+    "message": "Open the CSV import in TCGplayer's pricing section."
+  },
+  "bannerStepAttach": {
+    "message": "Press Attach file, then finish the import on TCGplayer."
+  },
+  "bannerStepConfirm": {
+    "message": "Confirm here when TCGplayer is done."
+  },
+  "bannerAttach": {
+    "message": "Attach file"
+  },
+  "bannerAttached": {
+    "message": "File attached. Finish the import on TCGplayer."
+  },
+  "bannerNoInput": {
+    "message": "No file upload found on this page. Open TCGplayer's CSV import, then press Attach file again, or download the CSV."
+  },
+  "bannerSeveralInputs": {
+    "message": "This page has several file uploads. Download the CSV and choose it in TCGplayer's import yourself."
+  },
+  "bannerConfirm": {
+    "message": "Import done: mark $1 cards as listed"
+  },
+  "bannerConfirmPrices": {
+    "message": "Import done"
+  },
+  "bannerMarked": {
+    "message": "Done. $1 cards are marked as listed in Mault."
+  },
+  "bannerDiscard": {
+    "message": "Discard"
+  },
+  "bannerClose": {
+    "message": "Close"
+  },
+  "handProgressLabel": {
+    "message": "Listing progress"
+  },
+  "handGuideOpen": {
+    "message": "Open the card on TCGplayer to list it."
+  },
+  "handGuideChecklist": {
+    "message": "Enter the price and quantity, then press TCGplayer's Save. Mault moves on to the next card."
+  },
+  "panelMore": {
+    "message": "More"
+  },
+  "panelHide": {
+    "message": "Hide panel"
+  },
+  "panelShow": {
+    "message": "Show Mault"
+  },
+  "panelShowProgress": {
+    "message": "Show Mault ($1 of $2 done)"
+  },
+  "commandPrimaryAction": {
+    "message": "Save and go to the next card, or open the current card"
+  },
+  "commandSkipCard": {
+    "message": "Skip the current card"
+  },
+  "commandTogglePanel": {
+    "message": "Show or hide the Mault bar"
+  },
+  "autofillWorking": {
+    "message": "Filling in the price and quantity..."
+  },
+  "handSaveFailed": {
+    "message": "TCGplayer didn't save this card. Check the page, then try again."
+  },
+  "handMarkingListed": {
+    "message": "Saved on TCGplayer. Marking it listed..."
+  },
+  "handOpeningCard": {
+    "message": "Opening the card..."
+  },
+  "handInProgressTitle": {
+    "message": "Listing in progress"
+  },
+  "handNextCard": {
+    "message": "Next card"
+  },
+  "optionsTitle": {
+    "message": "Options"
+  },
+  "method_csvImport_locked": {
+    "message": "CSV import (needs seller Level 4)"
+  },
+  "startListCards": {
+    "message": "List on TCGplayer ($1 new)"
+  },
+  "startUpdatePrices": {
+    "message": "Update prices on TCGplayer ($1)"
+  },
+  "limitWarning": {
+    "message": "This batch adds $1, but only $2 more fit today. Mault stops when you reach the limit."
+  },
+  "caughtUpTitle": {
+    "message": "You're all caught up"
+  },
+  "previewToggle": {
+    "message": "Cards in this batch ($1)"
+  },
+  "autoStart": {
+    "message": "Run automatically"
+  },
+  "autoPause": {
+    "message": "Pause"
+  },
+  "autoSavingSoon": {
+    "message": "Saving this card in a moment. Press Pause to stop."
+  },
+  "autoPaused": {
+    "message": "Paused. Press Run automatically to continue."
+  },
+  "autoPausedNoProduct": {
+    "message": "Paused: this card has no TCGplayer product page. List it by hand or skip it."
+  },
+  "autoUnavailable": {
+    "message": "Automatic listing couldn't start in this tab."
+  },
+  "commandToggleAuto": {
+    "message": "Start or pause automatic listing"
+  },
+  "handListedShort": {
+    "message": "$1 listed in 24 hours"
+  },
+  "handListedShortWithLimit": {
+    "message": "$1 of $2 listed in 24 hours"
+  },
+  "shortcutHint": {
+    "message": "Shortcut: $1"
+  },
+  "shortcutsHeading": {
+    "message": "Keyboard shortcuts"
+  },
+  "connected": {
+    "message": "Connected to Mault"
+  }
+}

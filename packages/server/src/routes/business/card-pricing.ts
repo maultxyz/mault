@@ -41,24 +41,21 @@ export const cardPricingRoute = new Hono<AppEnv>()
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
-      const currency = pricingCurrency(await loadOrgPricing(tx, orgId));
-      const values =
-        request.mode === "default"
-          ? { sellMarkupPercent: null, sellPriceFixed: null, sellPriceCurrency: null }
-          : request.mode === "markup"
-            ? {
-                sellMarkupPercent: request.markupPercent,
-                sellPriceFixed: null,
-                sellPriceCurrency: null,
-              }
-            : {
-                sellMarkupPercent: null,
-                sellPriceFixed: request.fixedPrice,
-                sellPriceCurrency: currency,
-              };
+      const pricing = await loadOrgPricing(tx, orgId);
+      const currency = pricingCurrency(pricing);
+      const fixedPriceSql =
+        request.mode === "markup"
+          ? sql`ROUND((${scannedCardPriceSql(pricing)} * (1 + ${request.markupPercent}::float8 / 100.0))::numeric, 2)::float8`
+          : request.mode === "fixed"
+            ? sql`${request.fixedPrice}::float8`
+            : sql`NULL::float8`;
       const updated = await tx
         .update(collectionCards)
-        .set(values)
+        .set({
+          sellMarkupPercent: null,
+          sellPriceFixed: fixedPriceSql,
+          sellPriceCurrency: request.mode === "default" ? null : currency,
+        })
         .where(
           and(
             eq(collectionCards.orgId, orgId),

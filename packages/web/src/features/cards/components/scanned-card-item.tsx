@@ -15,12 +15,14 @@ import type { ScannedCardItemProps } from "@/lib/interfaces/cards";
 import { reviewStatusLabel } from "@/features/cards/lib/review-tooltip";
 import { CARD_REVIEW_STATUS_BORDER_CLASS } from "@/lib/constants/cards";
 import { StorageLocationBadge } from "@/features/cards/components/storage-location-badge";
+import { MarketplaceListedBadges } from "@/features/cards/components/marketplace-listed-badge";
 import { useShiftClick } from "@/hooks/use-shift-click";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { modifierClickSelectHandlers } from "@/lib/modifier-click-select";
 import { cn, matchPercent as getMatchPercent } from "@/lib/utils";
 import { IconDownload, IconSparkles } from "@tabler/icons-react";
 import {
+  cardMarketplaceListings,
   cardReviewStatus,
   DEFAULT_CARD_CONDITION,
 } from "@magic-vault/shared";
@@ -43,6 +45,8 @@ export const ScannedCardItem = memo(function ScannedCardItem({
   foilType,
   condition,
   isDownloaded = false,
+  marketplaceListings,
+  isReadyToList = false,
   quantity = 1,
   showBinLocation = true,
   storageLocation,
@@ -59,6 +63,8 @@ export const ScannedCardItem = memo(function ScannedCardItem({
   const { priceOf, format } = usePriceSource();
   const { onMouseDown: onSelectMouseDown, consumeShift } = useShiftClick();
   const displayPrice = priceOf(card, { isFoil, foilType }, condition);
+  const hasMarketplaceListings =
+    isReadyToList || cardMarketplaceListings(marketplaceListings).length > 0;
   const reviewStatusInput = {
     hasAlternatives,
     lowConfidenceMatch,
@@ -90,17 +96,24 @@ export const ScannedCardItem = memo(function ScannedCardItem({
       >
         {reviewLabel && <span className="sr-only">{reviewLabel}</span>}
         <div className="aspect-[2.5/3.5] rounded-lg overflow-hidden relative">
-          {isFoil && (
-            <div
-              className={cn(
-                "absolute top-1 left-1 z-20 rounded-full p-0.5 shadow-md",
-                FOIL_GRADIENT_CLASS,
+          {(isFoil || hasMarketplaceListings) && (
+            <div className="absolute top-1 left-1 z-20 flex items-center gap-1">
+              {isFoil && (
+                <div
+                  className={cn("rounded-full p-0.5 shadow-md", FOIL_GRADIENT_CLASS)}
+                  title={foilType ?? t("foil")}
+                  role="img"
+                  aria-label={foilType ?? t("foil")}
+                >
+                  <IconSparkles className="size-3 text-white" />
+                </div>
               )}
-              title={foilType ?? t("foil")}
-              role="img"
-              aria-label={foilType ?? t("foil")}
-            >
-              <IconSparkles className="size-3 text-white" />
+              <MarketplaceListedBadges
+                listings={marketplaceListings}
+                isReadyToList={isReadyToList}
+                isCompact
+                className="shadow-md"
+              />
             </div>
           )}
           <div className="absolute bottom-1 left-1 right-1 z-20 flex flex-wrap-reverse items-center justify-between gap-1">

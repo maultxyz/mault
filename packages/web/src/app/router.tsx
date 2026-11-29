@@ -99,6 +99,7 @@ import {
   SHOP_CATALOG_NEW_PATH,
   picksPath,
   LEGACY_REPORTS_PATH,
+  PRICING_RULE_PATH_PATTERN,
 } from "@/lib/constants/business";
 
 const loadAuthGuard = () => import("@/app/routes/auth-guard");
@@ -258,9 +259,6 @@ const AdminSoundsPage = lazyRoute(
     ["admin", "sounds"],
   ),
 );
-const AdminDeletedPage = lazyRoute(
-  withNamespaces(() => import("@/app/routes/app/admin/deleted"), ["admin"]),
-);
 const AdminHardwarePage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/admin/hardware"), ["admin"]),
 );
@@ -273,6 +271,12 @@ const AdminShortLinksPage = lazyRoute(
 const AdminShareLinksPage = lazyRoute(
   withNamespaces(
     () => import("@/app/routes/app/admin/share-links"),
+    ["admin"],
+  ),
+);
+const AdminFeatureFlagsPage = lazyRoute(
+  withNamespaces(
+    () => import("@/app/routes/app/admin/feature-flags"),
     ["admin"],
   ),
 );
@@ -311,6 +315,9 @@ const SettingsScanningPage = lazyRoute(
 );
 const SettingsPricingPage = lazyRoute(
   () => import("@/app/routes/app/settings/pricing"),
+);
+const PricingRulePage = lazyRoute(
+  () => import("@/app/routes/app/settings/pricing-rule"),
 );
 const SettingsBusinessPage = lazyRoute(
   () => import("@/app/routes/app/settings/business"),
@@ -795,11 +802,11 @@ export const routes: RouteObject[] = [
                       },
                       {
                         path: "deleted",
-                        element: <AdminDeletedPage />,
+                        element: <Navigate to="../users" replace />,
                       },
                       {
                         path: "unmatched",
-                        element: <Navigate to="../deleted" replace />,
+                        element: <Navigate to="../users" replace />,
                       },
                       {
                         path: "short-links",
@@ -811,6 +818,10 @@ export const routes: RouteObject[] = [
                           {
                             path: "share-links",
                             element: <AdminShareLinksPage />,
+                          },
+                          {
+                            path: "feature-flags",
+                            element: <AdminFeatureFlagsPage />,
                           },
                         ],
                       },
@@ -1001,6 +1012,10 @@ export const routes: RouteObject[] = [
               {
                 path: MOBILE_ACCOUNT_PATH,
                 element: <MePage />,
+              },
+              {
+                path: PRICING_RULE_PATH_PATTERN,
+                element: <PricingRulePage />,
               },
               {
                 path: SETTINGS_PATHS.root,

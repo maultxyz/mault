@@ -51,6 +51,8 @@ export const LIGHT_COLORS: ThemeColors = {
   camera: "#000000",
   cameraScrim: "rgba(0, 0, 0, 0.6)",
   popoverShadow: "rgba(16, 24, 40, 0.14)",
+  appleSignIn: "#000000",
+  onAppleSignIn: "#ffffff",
 };
 
 export const DARK_COLORS: ThemeColors = {
@@ -103,6 +105,8 @@ export const DARK_COLORS: ThemeColors = {
   camera: "#000000",
   cameraScrim: "rgba(0, 0, 0, 0.6)",
   popoverShadow: "rgba(0, 0, 0, 0.5)",
+  appleSignIn: "#ffffff",
+  onAppleSignIn: "#000000",
 };
 
 export const RADIUS = Platform.select({

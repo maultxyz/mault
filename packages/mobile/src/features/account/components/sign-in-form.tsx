@@ -99,7 +99,8 @@ export function SignInForm() {
           {SOCIAL_SIGN_IN_PROVIDERS.map((provider) => (
             <Button
               key={provider}
-              variant="secondary"
+              variant={provider === "apple" ? "apple" : "secondary"}
+              icon={provider === "apple" ? "apple" : undefined}
               size="lg"
               label={t("auth.continueWithProvider", { provider: NEON_SOCIAL_PROVIDER_NAMES[provider] })}
               loading={pendingSocialProvider === provider}

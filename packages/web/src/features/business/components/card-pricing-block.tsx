@@ -8,6 +8,7 @@ import { formatSignedPercent, sellRuleKindOf } from "@/features/business/lib/set
 import { usePriceSource } from "@/hooks/use-price-source";
 import { intakeLotPath, SELL_PRICE_ONLY_TABS } from "@/lib/constants/business";
 import type { CardPricingBlockProps, CardPricingPanelProps } from "@/lib/interfaces/business";
+import { FALLBACK_PRICING_RULE_ID } from "@magic-vault/shared";
 import { IconPackageImport, IconPencil, IconTag } from "@tabler/icons-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -98,9 +99,12 @@ export function CardPricingBlock({
                 ? t("cardPricing.rules.markup", {
                     percent: formatSignedPercent(pricing.sellRule.markupPercent ?? 0),
                   })
-                : t("cardPricing.rules.default", {
-                    percent: formatSignedPercent(pricing.defaultMarkupPercent),
-                  })}
+                : pricing.pricingRuleId === FALLBACK_PRICING_RULE_ID
+                  ? t("cardPricing.rules.everythingElse")
+                  : t("cardPricing.rules.pricingRule", {
+                      name: pricing.pricingRuleName ?? t("reprice.deletedRule"),
+                      date: pricing.rulePricedAt ? formatDate(pricing.rulePricedAt) : "",
+                    })}
           </span>
           {canEditSellPrice && (
             <Button

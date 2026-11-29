@@ -1,5 +1,7 @@
 import {
   cardSellPrice,
+  FALLBACK_PRICING_RULE_ID,
+  sellPricingRules,
   INTAKE_LOT_STATUSES,
   type IntakeLotStatus,
   PRICE_SOURCE_FIELDS,
@@ -28,6 +30,13 @@ export async function loadSellPriceConfig(
   return (await loadBusinessSettings(runner, orgId)).sell;
 }
 
+function fallbackAdjustmentOf(config: SellPriceConfig): { percent: number; amount: number } {
+  const { price } = config.fallbackRule;
+  return price.inputs[0] === "orgMarket"
+    ? { percent: price.adjustPercent, amount: price.adjustAmount }
+    : { percent: 0, amount: 0 };
+}
+
 export function sellPriceSql(
   marketPrice: SQL,
   config: SellPriceConfig,
@@ -35,22 +44,43 @@ export function sellPriceSql(
   cardAlias = "cc",
 ): SQL {
   const column = (name: string) => sql.raw(`${cardAlias}.${name}`);
+  const fallback = fallbackAdjustmentOf(config);
   return sql`(CASE
     WHEN ${column("sell_price_fixed")} IS NOT NULL AND ${column("sell_price_currency")} = ${currency}
       THEN ${column("sell_price_fixed")}
-    ELSE ${marketPrice} * (1 + COALESCE(${column("sell_markup_percent")}, ${config.defaultMarkupPercent}::float8) / 100.0)
+    WHEN ${column("sell_markup_percent")} IS NOT NULL
+      THEN ${marketPrice} * (1 + ${column("sell_markup_percent")} / 100.0)
+    WHEN ${column("rule_sell_price")} IS NOT NULL AND ${column("rule_sell_currency")} = ${currency}
+      THEN ${column("rule_sell_price")}
+    ELSE ${marketPrice} * (1 + ${fallback.percent}::float8 / 100.0) + ${fallback.amount}::float8
   END)`;
 }
 
-function toSellRule(row: {
+export function legacyDefaultMarkupPercent(config: SellPriceConfig): number {
+  return fallbackAdjustmentOf(config).percent;
+}
+
+const sellRuleColumns = {
+  sellMarkupPercent: collectionCards.sellMarkupPercent,
+  sellPriceFixed: collectionCards.sellPriceFixed,
+  sellPriceCurrency: collectionCards.sellPriceCurrency,
+  ruleSellPrice: collectionCards.ruleSellPrice,
+  ruleSellCurrency: collectionCards.ruleSellCurrency,
+};
+
+export function toSellRule(row: {
   sellMarkupPercent: number | null;
   sellPriceFixed: number | null;
   sellPriceCurrency: string | null;
+  ruleSellPrice: number | null;
+  ruleSellCurrency: string | null;
 }): CardSellRule {
   return {
     markupPercent: row.sellMarkupPercent,
     fixedPrice: row.sellPriceFixed,
     fixedCurrency: row.sellPriceCurrency,
+    rulePrice: row.ruleSellPrice,
+    ruleCurrency: row.ruleSellCurrency,
   };
 }
 
@@ -68,9 +98,7 @@ export async function loadCardSellPrices(
     .select({
       scanId: collectionCards.guid,
       marketPrice: scannedCardPriceSql(orgPricing),
-      sellMarkupPercent: collectionCards.sellMarkupPercent,
-      sellPriceFixed: collectionCards.sellPriceFixed,
-      sellPriceCurrency: collectionCards.sellPriceCurrency,
+      ...sellRuleColumns,
     })
     .from(collectionCards)
     .where(
@@ -105,9 +133,9 @@ export async function loadCardPricing(
     .select({
       scanId: collectionCards.guid,
       marketPrice: scannedCardPriceSql(pricing),
-      sellMarkupPercent: collectionCards.sellMarkupPercent,
-      sellPriceFixed: collectionCards.sellPriceFixed,
-      sellPriceCurrency: collectionCards.sellPriceCurrency,
+      ...sellRuleColumns,
+      ruleSellRuleId: collectionCards.ruleSellRuleId,
+      rulePricedAt: collectionCards.rulePricedAt,
       acquisitionCost: collectionCards.acquisitionCost,
       acquisitionCurrency: collectionCards.acquisitionCurrency,
       intakeOffer: collectionCards.intakeOffer,
@@ -128,6 +156,15 @@ export async function loadCardPricing(
   if (!row) return null;
   const marketPrice = row.marketPrice == null ? null : Math.round(Number(row.marketPrice) * 100) / 100;
   const sellRule = toSellRule(row);
+  const followsRules =
+    !(sellRule.fixedPrice != null && sellRule.fixedCurrency === currency) &&
+    sellRule.markupPercent == null;
+  const isRulePriced = followsRules && sellRule.rulePrice != null && sellRule.ruleCurrency === currency;
+  const pricingRuleId = isRulePriced
+    ? (row.ruleSellRuleId ?? null)
+    : followsRules
+      ? FALLBACK_PRICING_RULE_ID
+      : null;
   const intake =
     row.intakeLotGuid && !row.intakeLotDeleted
       ? {
@@ -147,7 +184,10 @@ export async function loadCardPricing(
     marketPrice,
     sellPrice: cardSellPrice(marketPrice, sellRule, config, currency),
     sellRule,
-    defaultMarkupPercent: config.defaultMarkupPercent,
+    defaultMarkupPercent: legacyDefaultMarkupPercent(config),
+    pricingRuleId,
+    pricingRuleName: sellPricingRules(config).find((rule) => rule.id === pricingRuleId)?.name ?? null,
+    rulePricedAt: isRulePriced ? (row.rulePricedAt?.toISOString() ?? null) : null,
     isInOpenIntake: row.intakeLotStatus === "open",
     openBuyUsesOffers: row.intakeLotStatus === "open" && row.intakeLotSourceType !== "opened",
     intakeOffer:

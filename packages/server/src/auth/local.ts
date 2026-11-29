@@ -129,6 +129,54 @@ export const localAuthProvider: AuthProvider = {
     return rows.rows;
   },
 
+  async searchOrganisations(query, limit) {
+    const pattern = `%${query}%`;
+    const rows = await db.execute<{ id: string; name: string; memberCount: number }>(sql`
+      SELECT o.id, o.name,
+        (
+          SELECT count(*)::int
+          FROM own_auth_organisation_members m
+          WHERE m.organisation_id = o.id AND m.status = 'active'
+        ) AS "memberCount"
+      FROM own_auth_organisations o
+      WHERE ${
+        query
+          ? sql`o.name ILIKE ${pattern} OR EXISTS (
+              SELECT 1
+              FROM own_auth_organisation_members om
+              JOIN own_auth_users ou ON ou.id = om.user_id
+              WHERE om.organisation_id = o.id
+                AND om.status = 'active'
+                AND (ou.name ILIKE ${pattern} OR ou.email ILIKE ${pattern})
+            )`
+          : sql`true`
+      }
+      ORDER BY o.name
+      LIMIT ${limit}
+    `);
+    return rows.rows;
+  },
+
+  async listOrganisationUsers(orgId) {
+    const rows = await db.execute<{
+      id: string;
+      name: string | null;
+      email: string;
+      role: string;
+      orgs: AdminUserSummary["orgs"];
+    }>(sql`
+      SELECT u.id, u.name, u.email, COALESCE(r.role, 'user') AS role,
+        json_build_array(json_build_object('id', o.id, 'name', o.name, 'role', m.role)) AS orgs
+      FROM own_auth_organisation_members m
+      JOIN own_auth_users u ON u.id = m.user_id
+      JOIN own_auth_organisations o ON o.id = m.organisation_id
+      LEFT JOIN platform_user_roles r ON r.user_id = u.id
+      WHERE m.organisation_id = ${orgId} AND m.status = 'active'
+      ORDER BY u.email
+    `);
+    return rows.rows;
+  },
+
   async listUserOrganisations(userId) {
     const rows = await db.execute<{ id: string; name: string; role: string }>(
       sql`

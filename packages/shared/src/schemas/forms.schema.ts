@@ -78,6 +78,17 @@ export const updateNameFormSchema = z.object({
 
 export const changeEmailFormSchema = z.object({ newEmail: emailSchema });
 
+export const signUpFormSchema = z.object({
+  name: z.string().trim().min(1, formValidationMessage("nameRequired")),
+  email: emailSchema,
+  password: z
+    .string()
+    .min(
+      PASSWORD_MIN_LENGTH,
+      formValidationMessage("passwordTooShort", { min: PASSWORD_MIN_LENGTH }),
+    ),
+});
+
 export const changePasswordFormSchema = z
   .object({
     currentPassword: z

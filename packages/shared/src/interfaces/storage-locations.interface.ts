@@ -1,3 +1,4 @@
+import type { CardMarketplaceListings } from "./marketplaces.interface";
 import type { ShareLinkPurpose } from "./monitor-links.interface";
 import type { PlayingCardWithDistance } from "./card.interface";
 import type { CardCondition, ConditionMultipliers } from "./card-condition.interface";
@@ -86,6 +87,8 @@ export interface StorageLocationCard {
   corrected: boolean;
   reviewed: boolean;
   autoReviewed?: boolean;
+  marketplaceListings?: CardMarketplaceListings;
+  isReadyToList?: boolean;
   acquisitionCost: number | null;
   acquisitionCurrency: string | null;
 }

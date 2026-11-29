@@ -1,8 +1,11 @@
 import { CARD_API_USER_AGENT } from "./constants/card-search";
 import {
+  IMAGE_FALLBACK_MIN_UPSTREAM_STATUS,
   IMAGE_PROXY_MAX_BYTES,
   IMAGE_PROXY_MAX_REDIRECTS,
+  IMAGE_PROXY_PRIMARY_HOST_TIMEOUT_MS,
 } from "./constants/urls";
+import { fallbackImageUrl } from "./image-fallback-url";
 import type { ProxiedImage, ProxiedImageFailure } from "./interfaces/image-proxy";
 
 async function readBodyUpTo(
@@ -41,6 +44,28 @@ export async function fetchProxiedImage(
   url: string,
   isAllowedUrl: (url: URL) => boolean,
 ): Promise<ProxiedImage | ProxiedImageFailure> {
+  const fallbackUrl = fallbackImageUrl(url);
+  if (!fallbackUrl) return fetchImageFromHost(url, isAllowedUrl);
+  const image = await fetchImageFromHost(
+    url,
+    isAllowedUrl,
+    IMAGE_PROXY_PRIMARY_HOST_TIMEOUT_MS,
+  ).catch((): ProxiedImageFailure => ({
+    failureReason: "upstream could not be reached",
+    upstreamStatus: IMAGE_FALLBACK_MIN_UPSTREAM_STATUS,
+  }));
+  const isPrimaryHostDown =
+    "failureReason" in image &&
+    (image.upstreamStatus ?? 0) >= IMAGE_FALLBACK_MIN_UPSTREAM_STATUS;
+  return isPrimaryHostDown ? fetchImageFromHost(fallbackUrl, isAllowedUrl) : image;
+}
+
+async function fetchImageFromHost(
+  url: string,
+  isAllowedUrl: (url: URL) => boolean,
+  timeoutMs?: number,
+): Promise<ProxiedImage | ProxiedImageFailure> {
+  const signal = timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined;
   let currentUrl = new URL(url);
   for (let redirects = 0; redirects <= IMAGE_PROXY_MAX_REDIRECTS; redirects++) {
     if (!isAllowedUrl(currentUrl)) {
@@ -49,6 +74,7 @@ export async function fetchProxiedImage(
     const upstream = await fetch(currentUrl.toString(), {
       headers: { "User-Agent": CARD_API_USER_AGENT, Accept: "image/*" },
       redirect: "manual",
+      signal,
     });
     const location = upstream.headers.get("location");
     if (upstream.status >= 300 && upstream.status < 400 && location) {
@@ -59,7 +85,10 @@ export async function fetchProxiedImage(
     const contentType = upstream.headers.get("content-type") ?? "";
     if (!upstream.ok) {
       await upstream.body?.cancel();
-      return { failureReason: `upstream answered ${upstream.status}` };
+      return {
+        failureReason: `upstream answered ${upstream.status}`,
+        upstreamStatus: upstream.status,
+      };
     }
     if (!contentType.startsWith("image/") || contentType.startsWith("image/svg")) {
       await upstream.body?.cancel();

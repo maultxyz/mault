@@ -4,9 +4,11 @@ import type { CardCondition } from "../interfaces/card-condition.interface";
 import {
   API_FINISHES,
   PUBLIC_API_CARD_ID_FILTER_MAX,
+  PUBLIC_API_TCGPLAYER_LISTED_MAX,
   PUBLIC_API_PAGE_SIZE_MAX,
 } from "../constants/api-keys.constant";
 import { DEVICE_ALERT_TYPES } from "../constants/business.constant";
+import { TCGPLAYER_RECENTLY_LISTED_WINDOW_HOURS } from "../constants/tcgplayer-listings.constant";
 
 const timestamp = z.iso.datetime().describe("UTC ISO 8601 timestamp.");
 const price = z
@@ -352,3 +354,77 @@ export const apiMoveCardBodySchema = z
       ),
   })
   .meta({ id: "MoveCardRequest" });
+
+export const apiTcgplayerListingSchema = z
+  .object({
+    object: z.literal("tcgplayer_listing"),
+    sku_id: z
+      .string()
+      .nullable()
+      .describe("TCGplayer SKU id. Null when the cards can't be matched to a TCGplayer product."),
+    product_id: z.string().nullable(),
+    product_line: z.string(),
+    set_name: z.string(),
+    product_name: z.string(),
+    number: z.string(),
+    rarity: z.string(),
+    condition: z.string().describe("TCGplayer condition and printing, e.g. Near Mint Foil."),
+    quantity: z.number().int().describe("Copies in inventory for this SKU."),
+    unlisted_quantity: z
+      .number()
+      .int()
+      .describe("Copies not yet sent to TCGplayer. Add these to the TCGplayer quantity."),
+    price: z
+      .number()
+      .nullable()
+      .describe("Selling price from the organization's pricing rules, in USD. The highest copy price when copies differ."),
+    market_price: z
+      .number()
+      .nullable()
+      .describe("TCGplayer market price for this SKU's condition and printing, in USD. Null when TCGplayer has none."),
+    has_mixed_prices: z.boolean().describe("True when copies of this SKU have different selling prices."),
+    card_ids: z.array(z.guid()).describe("Every copy in this listing."),
+    unlisted_card_ids: z.array(z.guid()).describe("Copies not yet marked as sent to TCGplayer."),
+  })
+  .meta({ id: "TcgplayerListing" });
+
+export const apiTcgplayerListingListSchema = listSchema(apiTcgplayerListingSchema).meta({
+  id: "TcgplayerListingList",
+});
+
+export const apiTcgplayerListingsQuerySchema = z.object({
+  collection: z.guid().optional().describe("Only cards in this collection."),
+});
+
+export const apiMarkTcgplayerListedBodySchema = z
+  .object({
+    card_ids: z
+      .array(z.guid())
+      .min(1)
+      .max(PUBLIC_API_TCGPLAYER_LISTED_MAX)
+      .describe(`Copies that were sent to TCGplayer, up to ${PUBLIC_API_TCGPLAYER_LISTED_MAX} per request.`),
+  })
+  .meta({ id: "MarkTcgplayerListedRequest" });
+
+export const apiTcgplayerRecentlyListedSchema = z
+  .object({
+    object: z.literal("tcgplayer_recently_listed"),
+    since: timestamp.describe(`Start of the window, ${TCGPLAYER_RECENTLY_LISTED_WINDOW_HOURS} hours ago.`),
+    quantity: z.number().int().describe("Copies marked as sent to TCGplayer since then."),
+    batches: z
+      .array(
+        z.object({
+          listed_at: timestamp,
+          quantity: z.number().int(),
+        }),
+      )
+      .describe("Copies grouped by when they were marked, oldest first."),
+  })
+  .meta({ id: "TcgplayerRecentlyListed" });
+
+export const apiMarkTcgplayerListedResultSchema = z
+  .object({
+    object: z.literal("tcgplayer_listed"),
+    updated: z.number().int().describe("Copies marked as listed."),
+  })
+  .meta({ id: "MarkTcgplayerListedResult" });

@@ -3,6 +3,7 @@ import type { CardPriceDetails } from "../lib/interfaces/card-prices";
 import {
   REPACK_UNIQUE_BY_PRINTING,
   type AdminFeatureHighlightSlideInput,
+  type CardMarketplaceListings,
   type CardStatsAggregate,
   type PrintingMarkGroups,
   type CsvImportMapping,
@@ -766,6 +767,7 @@ export const intakeLots = pgTable(
       read: orgRls(table.orgId),
       modify: orgRls(table.orgId),
     }),
+    apiServiceOrgRead(table.orgId),
   ],
 ).enableRLS();
 
@@ -879,6 +881,15 @@ export const collectionCards = pgTable(
     sellMarkupPercent: doublePrecision("sell_markup_percent"),
     sellPriceFixed: doublePrecision("sell_price_fixed"),
     sellPriceCurrency: text("sell_price_currency"),
+    ruleSellPrice: doublePrecision("rule_sell_price"),
+    ruleSellCurrency: text("rule_sell_currency"),
+    ruleSellRuleId: text("rule_sell_rule_id"),
+    rulePricedAt: timestamp("rule_priced_at"),
+    readyToListAt: timestamp("ready_to_list_at"),
+    marketplaceListings: jsonb("marketplace_listings")
+      .$type<CardMarketplaceListings>()
+      .notNull()
+      .default({}),
     intakeOffer: doublePrecision("intake_offer"),
     intakeOfferCurrency: text("intake_offer_currency"),
     acquiredAt: timestamp("acquired_at"),
@@ -918,6 +929,9 @@ export const collectionCards = pgTable(
       .where(sql`${table.isReviewed} = false`),
     index("collection_cards_org_created_idx").on(table.orgId, table.createdAt),
     index("collection_cards_org_id_idx").on(table.orgId, table.id),
+    index("collection_cards_org_unpriced_idx")
+      .on(table.orgId, table.id)
+      .where(sql`${table.rulePricedAt} IS NULL`),
     index("collection_cards_card_name_trgm_idx").using(
       "gin",
       sql`lower(${table.cardName}) gin_trgm_ops`,
@@ -1316,6 +1330,7 @@ export const cardReservations = pgTable(
       read: orgRls(table.orgId),
       modify: orgRls(table.orgId),
     }),
+    apiServiceOrgRead(table.orgId),
   ],
 ).enableRLS();
 
@@ -1345,6 +1360,7 @@ export const fulfilmentOrders = pgTable(
       read: orgRls(table.orgId),
       modify: orgRls(table.orgId),
     }),
+    apiServiceOrgRead(table.orgId),
   ],
 ).enableRLS();
 
@@ -2149,6 +2165,13 @@ export const platformShareLinkSettings = pgTable("platform_share_link_settings",
   tradeLinkHours: integer("trade_link_hours").notNull(),
   restrictedShareLinkHours: integer("restricted_share_link_hours").notNull(),
   monitorLinkExpiryDays: integer("monitor_link_expiry_days").array().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const platformFeatureFlags = pgTable("platform_feature_flags", {
+  key: text("key").primaryKey(),
+  rollout: text("rollout").notNull(),
+  organizationIds: text("organization_ids").array().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 

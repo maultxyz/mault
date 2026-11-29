@@ -1,3 +1,4 @@
+import type { CardMarketplaceListings } from "./marketplaces.interface";
 import type { StampDetection } from "./card-stamps.interface";
 import type { PrintedFoilMarkerDetection } from "./printed-foil-marker.interface";
 import type { PrintingMarkMatch } from "./printing-regions.interface";
@@ -114,6 +115,8 @@ export interface ScannedCard {
   condition?: CardCondition;
   language?: string;
   isDownloaded?: boolean;
+  marketplaceListings?: CardMarketplaceListings;
+  isReadyToList?: boolean;
   corrected?: boolean;
   lowConfidenceMatch?: boolean;
   reviewed?: boolean;

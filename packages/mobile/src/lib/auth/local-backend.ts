@@ -1,6 +1,9 @@
 import { API_BASE } from "@/lib/constants/config";
 import type { AuthBackend } from "@/lib/interfaces/auth";
 import {
+  EMAIL_IN_USE_ERROR,
+  EMAIL_IN_USE_HTTP_STATUSES,
+  SIGN_UP_FAILED_ERROR,
   INVALID_CREDENTIALS_ERROR,
   INVALID_CREDENTIALS_HTTP_STATUSES,
   RATE_LIMITED_ERROR,
@@ -34,6 +37,17 @@ export const localBackend: AuthBackend = {
       return {
         error: INVALID_CREDENTIALS_HTTP_STATUSES.includes(status) ? INVALID_CREDENTIALS_ERROR : SIGN_IN_FAILED_ERROR,
       };
+    } catch {
+      return { error: "network" };
+    }
+  },
+
+  async signUp(name, email, password) {
+    try {
+      const { status, response } = await post("/api/local-auth/sign-up", { name, email, password });
+      if (response.success && response.data) return { sessionToken: response.data.token };
+      if (status === RATE_LIMITED_HTTP_STATUS) return { error: RATE_LIMITED_ERROR };
+      return { error: EMAIL_IN_USE_HTTP_STATUSES.includes(status) ? EMAIL_IN_USE_ERROR : SIGN_UP_FAILED_ERROR };
     } catch {
       return { error: "network" };
     }

@@ -127,6 +127,11 @@ export async function getUserRole(userId: string): Promise<string> {
   return userRoleCache.get(userId, () => authProvider.getUserRole(userId));
 }
 
+export async function isPlatformStaff(userId: string): Promise<boolean> {
+  const staffRoles: readonly string[] = PLATFORM_STAFF_ROLES;
+  return staffRoles.includes(await getUserRole(userId));
+}
+
 export async function getUserContact(
   userId: string,
 ): Promise<{ name: string | null; email: string | null }> {

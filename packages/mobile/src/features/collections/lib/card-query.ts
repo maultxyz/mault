@@ -45,7 +45,9 @@ export function countActiveCardFilters(filters: CardFilters): number {
     (filters.maxPrice === null ? 0 : 1) +
     (filters.hideDownloaded ? 1 : 0) +
     (filters.minMatchPercent > 0 ? 1 : 0) +
-    (filters.intakeLotGuid ? 1 : 0)
+    (filters.intakeLotGuid ? 1 : 0) +
+    (filters.marketplaceListing ? 1 : 0) +
+    (filters.listingReadiness ? 1 : 0)
   );
 }
 

@@ -311,7 +311,9 @@
   "mobileMenu": {
     "back": "Zurück",
     "theme": "Design",
-    "about": "Info"
+    "about": "Info",
+    "privacyPolicy": "Datenschutzerklärung",
+    "termsOfUse": "Nutzungsbedingungen"
   },
   "firmwareGate": {
     "requires": "Benötigt Firmware {{version}} oder neuer. Aktualisiere die Firmware deines Sortierers, um das zu nutzen."
@@ -406,7 +408,9 @@
     "expiryDaysInvalid": "Gib ganze Tage von 1 bis {{max}} ein, durch Kommas getrennt.",
     "expiryDaysTooMany": "Gib höchstens {{max}} Laufzeiten ein.",
     "organizationIdInvalid": "Gib eine Organisations-ID ein (Buchstaben, Ziffern, - oder _, mindestens 8 Zeichen).",
-    "piPairingCodeInvalid": "Gib den 8-stelligen Code ein, den der Pi anzeigt."
+    "piPairingCodeInvalid": "Gib den 8-stelligen Code ein, den der Pi anzeigt.",
+    "pricingInputsRequired": "Wähle einen Ausgangspreis.",
+    "rangeInvalid": "Dieser Wert muss mindestens so groß wie der untere Wert sein."
   },
   "memberSeatLock": {
     "title": "Diese Organisation hat ihr Mitgliederlimit überschritten",

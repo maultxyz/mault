@@ -1,26 +1,26 @@
 export const CHAOS_SORT_UPGRADE_MESSAGE =
-  "Chaos sort is not part of your plan. Upgrade your plan to use it.";
+  "Chaos sort is not part of your plan. Higher plans include it.";
 
 export const CUSTOM_SOUNDS_UPGRADE_MESSAGE =
-  "Custom sounds are not part of your plan. Upgrade your plan to upload your own clips.";
+  "Custom sounds are not part of your plan. Higher plans include them.";
 
 export const REPACK_UPGRADE_MESSAGE =
-  "Building repacks is not part of your plan. Upgrade your plan to use it.";
+  "Building repacks is not part of your plan. Higher plans include it.";
 
 export const STORAGE_UPGRADE_MESSAGE =
-  "Storage locations are not part of your plan. Upgrade your plan to use them.";
+  "Storage locations are not part of your plan. Higher plans include them.";
 
 export const FLEET_HEALTH_LOCKED_RESULT = {
   success: false,
   message:
-    "Fleet health is not part of your plan. Upgrade your plan to use it.",
+    "Fleet health is not part of your plan. Higher plans include it.",
   upgradeRequired: true,
 } as const;
 
 export const REVIEW_AUTO_CHECK_LOCKED_RESULT = {
   success: false,
   message:
-    "Auto-check is not part of your plan. Upgrade your plan to use it.",
+    "Auto-check is not part of your plan. Higher plans include it.",
   upgradeRequired: true,
 } as const;
 

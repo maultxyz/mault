@@ -104,6 +104,8 @@ import {
   cardStampOptionsFor,
   printingMarkRegionsFor,
   scanImageDownloadFileName,
+  cardMarketplaceListings,
+  marketplaceSellerListingUrl,
   type ScanImageSide,
 } from "@magic-vault/shared";
 import { usePriceSource } from "@/hooks/use-price-source";
@@ -129,11 +131,14 @@ import {
   IconSparkles,
   IconStar,
   IconSwitchHorizontal,
+  IconExternalLink,
+  IconTag,
   IconTrash,
   IconX,
   IconAlertTriangle,
 } from "@tabler/icons-react";
 import { Callout } from "@/components/callout";
+import { formatDateTime } from "@/lib/format";
 import {
   cardDiagnosticsQueryOptions,
   cardScanOriginQueryOptions,
@@ -172,6 +177,8 @@ export function CardDetailPanel({
   isReviewed = false,
   isAutoReviewed = false,
   isDownloaded = false,
+  marketplaceListings,
+  isReadyToList,
   storageLocation,
   isFoil = false,
   foilType,
@@ -258,6 +265,7 @@ export function CardDetailPanel({
     ...cardScanOriginQueryOptions(collection?.guid, scanId ?? ""),
     enabled: !!collection?.guid && !!scanId,
   });
+  const listedOnMarketplaces = cardMarketplaceListings(marketplaceListings);
   const hasScanOrigin =
     !!scanId &&
     !!scanOrigin &&
@@ -1079,6 +1087,8 @@ export function CardDetailPanel({
                   <CardTagsMenu
                     scanId={scanId}
                     isDownloaded={isDownloaded}
+                    marketplaceListings={marketplaceListings}
+                    isReadyToList={isReadyToList}
                     isReviewed={isReviewed}
                     isAutoReviewed={isAutoReviewed}
                     wasCorrected={wasCorrected}
@@ -1264,12 +1274,47 @@ export function CardDetailPanel({
                       />
                     )}
 
-                    {(hasScanOrigin || binNumber != null || canTestSort) && (
+                    {(hasScanOrigin || binNumber != null || canTestSort || listedOnMarketplaces.length > 0) && (
                       <DetailSection title={t("cardDetailPanel.thisScan")}>
                         <div className="flex flex-col gap-4 md:gap-2">
                           {scanOrigin && hasScanOrigin && (
                             <CardScanOriginList origin={scanOrigin} />
                           )}
+                          {listedOnMarketplaces.length > 0 && (
+                            <dl className="flex flex-col gap-1.5 text-sm">
+                              {listedOnMarketplaces.map(({ marketplace, listedAt }) => (
+                                <div key={marketplace.key} className="flex items-center gap-2">
+                                  <IconTag className="size-4 shrink-0 text-foreground/70" />
+                                  <dt className="text-foreground/70">
+                                    {t("marketplaceListing.listed", { marketplace: marketplace.name })}
+                                  </dt>
+                                  <dd className="min-w-0 truncate font-medium">
+                                    <time dateTime={listedAt}>{formatDateTime(listedAt)}</time>
+                                  </dd>
+                                </div>
+                              ))}
+                            </dl>
+                          )}
+                          {currentCard &&
+                            listedOnMarketplaces.some(
+                              ({ marketplace }) => marketplaceSellerListingUrl(marketplace.key, currentCard),
+                            ) && (
+                              <div className="flex flex-wrap gap-1.5">
+                                {listedOnMarketplaces.map(({ marketplace }) => {
+                                  const listingUrl = marketplaceSellerListingUrl(marketplace.key, currentCard);
+                                  return listingUrl ? (
+                                    <Button
+                                      key={marketplace.key}
+                                      variant="outline"
+                                      render={<a href={listingUrl} target="_blank" rel="noreferrer" />}
+                                    >
+                                      <IconExternalLink />
+                                      {t("marketplaceListing.openListing", { marketplace: marketplace.name })}
+                                    </Button>
+                                  ) : null;
+                                })}
+                              </div>
+                            )}
                           {binNumber != null && (
                             <div className="flex flex-col gap-1.5">
                               <Label>{t("cardDetailPanel.binLocation")}</Label>
