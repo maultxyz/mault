@@ -123,6 +123,7 @@ export const lorcanaAdapter: CardSearchAdapter = {
     siteGamePath: "Lorcana",
     productIdFromRaw: (card) =>
       (card.raw as LorcanaDeCard).externalLinks?.cardmarketId,
+    productIdSql: sql`(data->'externalLinks'->>'cardmarketId')`,
     productNames: (card) => [card.name],
   },
 };

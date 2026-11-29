@@ -1,7 +1,6 @@
 import {
+  appendPrintingMarksFormFields,
   IDENTIFY_REQUEST_TIMEOUT_MS,
-  printedLanguageCodeFormValue,
-  PRINTED_LANGUAGE_CODE_FORM_FIELD,
   requestIdentifyWithRetries,
   RESOLVED_GAME_KEY_FORM_FIELD,
   type CardSearchResult,
@@ -32,16 +31,7 @@ export function searchByVector(
   printingMarks: PrintingMarksPayload | null,
 ): Promise<CardSearchResult> {
   const form = scopeForm(embedding, scope);
-  if (printingMarks) {
-    form.append("printingMarks", printingMarks.encoded);
-    form.append("printingMarksGameKey", printingMarks.gameKey);
-    const printedLanguageCode = printedLanguageCodeFormValue(
-      printingMarks.printedLanguageCode,
-    );
-    if (printedLanguageCode) {
-      form.append(PRINTED_LANGUAGE_CODE_FORM_FIELD, printedLanguageCode);
-    }
-  }
+  appendPrintingMarksFormFields(form, printingMarks);
   return requestIdentifyWithRetries(() =>
     apiPostForm<CardSearchResult>("/api/cards/by-vector", form, IDENTIFY_REQUEST_TIMEOUT_MS),
   );

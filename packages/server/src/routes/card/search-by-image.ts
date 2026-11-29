@@ -19,8 +19,10 @@ import {
   findCardMatches,
   parsePreferredSetCodes,
 } from "./shared";
-import { printedLanguageCodeFromImageBuffer } from "../../lib/printing-marks/scan";
-import { databaseErrorResponse } from "../../lib/database-error-response";
+import {
+  playPokemonStampFromImageBuffer,
+  printedLanguageCodeFromImageBuffer,
+} from "../../lib/printing-marks/scan";import { databaseErrorResponse } from "../../lib/database-error-response";
 import { toPortraitCardImage } from "../../lib/card-image";
 
 export const searchByImageRoute = new Hono<AppEnv>().post(
@@ -80,6 +82,10 @@ export const searchByImageRoute = new Hono<AppEnv>().post(
       resolved.gameKey,
       buffer,
     );
+    const playPokemonStamp = await playPokemonStampFromImageBuffer(
+      resolved.gameKey,
+      buffer,
+    );
 
     try {
       const { result, scope } = await findBestMatchAcrossGames(
@@ -94,6 +100,8 @@ export const searchByImageRoute = new Hono<AppEnv>().post(
               matchScope.gameKey === resolved.gameKey
                 ? printedLanguageCode
                 : null,
+            playPokemonStamp:
+              matchScope.gameKey === resolved.gameKey ? playPokemonStamp : null,
           }),
       );
       const withEmbedding = result.diagnostics

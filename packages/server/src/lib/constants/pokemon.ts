@@ -74,3 +74,9 @@ export const POKEMON_STAMP_LABELS: Record<string, string> = {
 };
 
 export const POKEMON_STAMP_JOINER = " + ";
+
+export const POKEMON_NON_CARD_PRODUCT_RARITIES = new Set(["Code Card"]);
+export const POKEMON_NON_CARD_PRODUCT_NAME_PATTERN = /\[Set of \d+\]/i;
+
+export const POKEMON_PLAY_POKEMON_STAMP_SET_NAME = "Prize Pack Series Cards";
+export const POKEMON_PLAY_POKEMON_STAMP_PRODUCT_NAME_SQL_PATTERN = "play! ?pok[eé]mon";

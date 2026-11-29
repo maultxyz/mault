@@ -51,6 +51,7 @@ export function compareTextRankedPrintings(
     Number(b.setTotalMatch) - Number(a.setTotalMatch) ||
     Number(b.matchesPrintedLanguageCode) -
       Number(a.matchesPrintedLanguageCode) ||
+    Number(b.matchesPlayPokemonStamp) - Number(a.matchesPlayPokemonStamp) ||
     Number(a.rarePrinting) - Number(b.rarePrinting) ||
     a.distance - b.distance
   );

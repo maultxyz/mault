@@ -11,8 +11,8 @@ import {
 } from "@magic-vault/shared";
 import {
   buildCardMatchSegment,
-  closestPrintingWithLanguageCode,
-  printedLanguageCodeOfCard,
+  closestPrintingWithFlag,
+  flagOfCard,
   printedLanguageCodeOfRow,
 } from "../src/lib/card-match-search";
 import { MILO_EMBEDDING_DIM } from "../src/lib/constants/card-search";
@@ -176,12 +176,12 @@ test("the match index picks the closest printing with the detected language code
   assert.equal(printedLanguageCodeOfRow(segment, 0), false);
   assert.equal(printedLanguageCodeOfRow(segment, 1), true);
   assert.equal(printedLanguageCodeOfRow(segment, 3), null);
-  assert.equal(printedLanguageCodeOfCard([segment], "OP09-014_r1"), true);
-  assert.equal(printedLanguageCodeOfCard([segment], "missing"), null);
+  assert.equal(flagOfCard([segment], "OP09-014_r1", printedLanguageCodeOfRow), true);
+  assert.equal(flagOfCard([segment], "missing", printedLanguageCodeOfRow), null);
 
   const query = new Float32Array(MILO_EMBEDDING_DIM).fill(1);
-  const withCode = closestPrintingWithLanguageCode([segment], "Limejuice", true, query);
+  const withCode = closestPrintingWithFlag([segment], "Limejuice", printedLanguageCodeOfRow, true, query);
   assert.equal(withCode?.row, 2);
-  const withoutCode = closestPrintingWithLanguageCode([segment], "Limejuice", false, query);
+  const withoutCode = closestPrintingWithFlag([segment], "Limejuice", printedLanguageCodeOfRow, false, query);
   assert.equal(withoutCode?.row, 0);
 });

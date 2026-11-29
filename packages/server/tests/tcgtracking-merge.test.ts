@@ -26,8 +26,11 @@ async function merge(context: TestContext, game: string, cards: SyncSourceCard[]
   context.mock.method(db, "select", () => ({ from: () => ({ where: async () => stored }) }));
   context.mock.method(globalThis, "fetch", async (url: string | URL | Request) => {
     const path = String(url);
-    if (path.endsWith("/sets")) return Response.json({ sets: [{ ...entries[0].set, product_count: entries.length }] });
-    if (path.endsWith("/cards")) return Response.json({ products: entries.map(({ product }) => product) });
+    const sets = [...new Map(entries.map(({ set }) => [set.id, set])).values()];
+    const productsOf = (setId: number) => entries.filter(({ set }) => set.id === setId).map(({ product }) => product);
+    if (path.endsWith("/sets")) return Response.json({ sets: sets.map((set) => ({ ...set, product_count: productsOf(set.id).length })) });
+    const setId = Number(path.match(/\/sets\/(\d+)\/cards$/)?.[1]);
+    if (setId) return Response.json({ products: productsOf(setId) });
     throw new Error(`Unexpected network request: ${path}`);
   });
   return mergeTcgtrackingCatalog(game, cards, "en", () => {});
@@ -71,6 +74,44 @@ if (process.env.MAULT_MERGE_HEAP_FIXTURE === "1") {
     assert.deepEqual(result.map(({ id }) => id), ["1", "2", "3", "tcgp-4", "tcgp-1"]);
     assert.equal(JSON.parse(result[3].data).primarySetCode, "test");
     assert.equal(JSON.parse(result[4].data).supersededByCardId, "1");
+  });
+
+  test("Pokémon adds every TCGplayer printing TCGdex lacks as its own card", async (context) => {
+    const baseSet = { id: 1, name: "Base Set", abbreviation: "BS", published_on: "1999-01-09" };
+    const prizePack = { id: 2, name: "Prize Pack Series Cards", abbreviation: null, published_on: "2022-11-30" };
+    const inSet = (set: typeof baseSet | typeof prizePack, id: number, name: string, number: string | null, extra = {}) =>
+      ({ ...entry(id, name, "", extra), product: { ...entry(id, name, "", extra).product, number }, set });
+    const pokemon = (localId: string, name: string, extra = {}) =>
+      source(`base1-${localId}`, { id: `base1-${localId}`, localId, name, set: { id: "base1", name: "Base Set" }, ...extra });
+    const cards = [
+      pokemon("4", "Charizard"),
+      pokemon("58", "Pikachu"),
+      pokemon("2", "Blastoise", { variants_detailed: [{ type: "holo", stamp: ["1st-edition"], thirdParty: { tcgplayer: 105 } }] }),
+    ];
+    const result = await merge(context, "pokemon", cards, [
+      inSet(baseSet, 101, "Charizard", "4/102"),
+      inSet(baseSet, 102, "Pikachu", "58/102"),
+      inSet(baseSet, 103, "Pikachu (Red Cheeks)", "58/102"),
+      inSet(baseSet, 104, "Blastoise", "2/102"),
+      inSet(baseSet, 105, "Blastoise (1st Edition)", "2/102"),
+      inSet(prizePack, 201, "Charizard - 4/102", "4/102"),
+      inSet(prizePack, 202, "Water Energy (Prize Pack Series 3)", null),
+      inSet(prizePack, 203, "Code Card - Prize Pack Series Three", null, { rarity: "Code Card" }),
+      inSet(prizePack, 204, "Greninja V-UNION [Set of 4]", null),
+    ]);
+    assert.deepEqual(
+      result.slice(0, 3).map((card) => JSON.parse(card.data).tcgtrackingProductId),
+      [101, 102, 104],
+    );
+    const fallbacks = result.slice(3);
+    assert.deepEqual(fallbacks.map(({ id, name }) => [id, name]), [
+      ["tcgp-103", "Pikachu (Red Cheeks)"],
+      ["tcgp-201", "Charizard"],
+      ["tcgp-202", "Water Energy (Prize Pack Series 3)"],
+    ]);
+    assert.equal(fallbacks[0].setCode, "base1");
+    assert.equal(fallbacks[1].setCode, "2");
+    assert.equal(JSON.parse(fallbacks[1].data).name, "Charizard");
   });
 
   test("Gundam parallel matching still reads raw rarity and card number", async (context) => {

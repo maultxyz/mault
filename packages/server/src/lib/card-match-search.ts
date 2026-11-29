@@ -22,6 +22,7 @@ import {
 import { nearestCardFaceRowsOffMainThread } from "./card-match-search-pool";
 import type {
   CardFaceMatch,
+  CardMatchRowFlag,
   CardMatchSegment,
   NearestCardFaceRow,
   CardMatchSegmentBuilder,
@@ -159,6 +160,7 @@ export function createCardMatchSegmentBuilder(
   let promoPrinting = new Uint8Array(expectedRows);
   let printedLanguageCode = new Int8Array(expectedRows);
   let printedSetTotals = new Int32Array(expectedRows);
+  let playPokemonStamp = new Int8Array(expectedRows);
   const printingMarkRegionKeys = printingRegionsOf(gameKey).map(
     (region) => region.key,
   );
@@ -209,14 +211,11 @@ export function createCardMatchSegmentBuilder(
       promoPrinting = withCapacity(promoPrinting, rowCount);
       promoPrinting[rowIndex] = row.promoPrinting ? 1 : 0;
       printedLanguageCode = withCapacity(printedLanguageCode, rowCount);
-      printedLanguageCode[rowIndex] =
-        row.printedLanguageCode == null
-          ? PRINTED_LANGUAGE_CODE_UNKNOWN
-          : row.printedLanguageCode
-            ? 1
-            : 0;
+      printedLanguageCode[rowIndex] = triStateFlag(row.printedLanguageCode);
       printedSetTotals = withCapacity(printedSetTotals, rowCount);
       printedSetTotals[rowIndex] = row.printedSetTotal ?? 0;
+      playPokemonStamp = withCapacity(playPokemonStamp, rowCount);
+      playPokemonStamp[rowIndex] = triStateFlag(row.playPokemonStamp);
       printingMarkGroupIds = withCapacity(
         printingMarkGroupIds,
         rowCount * regionCount,
@@ -303,6 +302,7 @@ export function createCardMatchSegmentBuilder(
         promoPrinting: promoPrinting.slice(0, rowCount),
         printedLanguageCode: printedLanguageCode.slice(0, rowCount),
         printedSetTotals: printedSetTotals.slice(0, rowCount),
+        playPokemonStamp: playPokemonStamp.slice(0, rowCount),
         printingMarkRegionKeys,
         printingMarkGroupKeys,
         printingMarkGroupIds: printingMarkGroupIds.slice(
@@ -356,6 +356,7 @@ export function cardMatchSegmentBytes(segment: CardMatchSegment): number {
     segment.promoPrinting.byteLength +
     segment.printedLanguageCode.byteLength +
     segment.printedSetTotals.byteLength +
+    segment.playPokemonStamp.byteLength +
     segment.printingMarkGroupIds.byteLength
   );
 }
@@ -375,12 +376,26 @@ export function cardIdOfRow(segment: CardMatchSegment, row: number): string {
   );
 }
 
+function triStateFlag(value: boolean | null | undefined): number {
+  return value == null ? PRINTED_LANGUAGE_CODE_UNKNOWN : value ? 1 : 0;
+}
+
+function triStateFlagValue(flag: number): boolean | null {
+  return flag === PRINTED_LANGUAGE_CODE_UNKNOWN ? null : flag === 1;
+}
+
 export function printedLanguageCodeOfRow(
   segment: CardMatchSegment,
   row: number,
 ): boolean | null {
-  const flag = segment.printedLanguageCode[row];
-  return flag === PRINTED_LANGUAGE_CODE_UNKNOWN ? null : flag === 1;
+  return triStateFlagValue(segment.printedLanguageCode[row]);
+}
+
+export function playPokemonStampOfRow(
+  segment: CardMatchSegment,
+  row: number,
+): boolean | null {
+  return triStateFlagValue(segment.playPokemonStamp[row]);
 }
 
 export function nameOfRow(segment: CardMatchSegment, row: number): string {
@@ -523,10 +538,11 @@ export function closestRegularPrinting(
   return closest;
 }
 
-export function closestPrintingWithLanguageCode(
+export function closestPrintingWithFlag(
   segments: CardMatchSegment[],
   name: string,
-  printedLanguageCode: boolean,
+  flagOfRow: CardMatchRowFlag,
+  wanted: boolean,
   query: Float32Array,
 ): CardFaceMatch | null {
   let closest: CardFaceMatch | null = null;
@@ -534,7 +550,7 @@ export function closestPrintingWithLanguageCode(
   for (const segment of segments) {
     for (let row = 0; row < segment.rowCount; row++) {
       if (
-        printedLanguageCodeOfRow(segment, row) !== printedLanguageCode ||
+        flagOfRow(segment, row) !== wanted ||
         nameOfRow(segment, row) !== name
       ) {
         continue;
@@ -554,14 +570,15 @@ export function closestPrintingWithLanguageCode(
   return closest;
 }
 
-export function printedLanguageCodeOfCard(
+export function flagOfCard(
   segments: CardMatchSegment[],
   cardId: string,
+  flagOfRow: CardMatchRowFlag,
 ): boolean | null {
   for (const segment of segments) {
     for (let row = 0; row < segment.rowCount; row++) {
       if (cardIdOfRow(segment, row) === cardId) {
-        return printedLanguageCodeOfRow(segment, row);
+        return flagOfRow(segment, row);
       }
     }
   }

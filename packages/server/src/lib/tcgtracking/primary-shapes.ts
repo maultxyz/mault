@@ -21,9 +21,14 @@ import {
   TCGTRACKING_ENCLOSED_NAME_PATTERN,
   TCGTRACKING_EXT_KEYS,
   TCGTRACKING_PRINTED_SET_PREFIX_PATTERN,
+  TCGTRACKING_PRODUCT_NUMBER_SUFFIX_PATTERN,
 } from "../constants/tcgtracking";
 import type { TcgtrackingPrimaryShapedFieldsInput } from "../interfaces/tcgtracking";
 import { extText, extValues, htmlToPlainText } from "./fallback";
+
+export function pokemonProductCardName(productName: string): string {
+  return productName.replace(TCGTRACKING_PRODUCT_NUMBER_SUFFIX_PATTERN, "").trim();
+}
 
 function numberOrNull(value: string | undefined): number | null {
   if (value === undefined || value.trim() === "") return null;
@@ -277,7 +282,7 @@ export function pokemonPrimaryShape(
         : POKEMON_ENERGY_TYPE.basic
       : undefined;
   return {
-    name: input.name,
+    name: pokemonProductCardName(input.name),
     localId: input.collectorNumber,
     set: { id: input.setCode, name: pokemonSetName(input) },
     rarity: input.product.rarity ?? undefined,

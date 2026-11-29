@@ -71,7 +71,6 @@ export const ALLOWED_IMAGE_HOSTS = new Set([
 export const IMAGE_FALLBACK_HOSTS: Readonly<Record<string, string>> = {
   "assets.tcgdex.net": "assets.eu-west.tcgdex.net",
 };
-export const IMAGE_FALLBACK_MIN_UPSTREAM_STATUS = 500;
 export const IMAGE_PROXY_PRIMARY_HOST_TIMEOUT_MS = 8_000;
 
 export const IMAGE_PROXY_MAX_BYTES = 15 * 1024 * 1024;

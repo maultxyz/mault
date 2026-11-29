@@ -9,6 +9,8 @@ import {
   ORDER_SUBSTITUTES_LIMIT,
   orderSubstituteCost,
   orderSubstituteDifferences,
+  orderLineProductIdLabel,
+  parseProductId,
   toCardCondition,
   type FulfilmentOrder,
   type FulfilmentOrderStatus,
@@ -27,7 +29,11 @@ import type { Transaction } from "../db";
 import { fulfilmentOrders } from "../db/schema";
 import { getUserDisplayName } from "../middleware/auth";
 import { activelyReservedScanIds } from "./card-reservation-sql";
-import { ORDER_SUBSTITUTE_CANDIDATES_SCANNED } from "./constants/business";
+import {
+  ORDER_LINE_CARD_KEY_SEPARATOR,
+  ORDER_SUBSTITUTE_CANDIDATES_SCANNED,
+} from "./constants/business";
+import { resolveOrderLineProducts } from "./order-line-products";
 import type {
   OrderSubstituteCandidateRow,
   PullSheetRow,
@@ -70,10 +76,14 @@ export function normalizeOrderLines(value: unknown): OrderLineInput[] | null {
   for (const raw of value) {
     const line = (raw ?? {}) as Record<string, unknown>;
     const name = text(line.name);
-    if (!name) return null;
+    const tcgplayerProductId = parseProductId(line.tcgplayerProductId);
+    const cardmarketProductId = parseProductId(line.cardmarketProductId);
+    if (!name && !tcgplayerProductId && !cardmarketProductId) return null;
     const quantity = Number(line.quantity);
     lines.push({
-      name,
+      name: name ?? "",
+      tcgplayerProductId,
+      cardmarketProductId,
       setCode: text(line.setCode),
       setName: text(line.setName),
       collectorNumber: text(line.collectorNumber),
@@ -198,7 +208,8 @@ async function findCandidatesForLines(
     WITH requested_lines AS (
       SELECT * FROM jsonb_to_recordset(${JSON.stringify(requests)}::jsonb) AS l(
         line_index int, name text, set_code text, set_name text,
-        collector_number text, condition text, is_foil boolean, candidate_limit int
+        collector_number text, condition text, is_foil boolean, card_keys text[],
+        candidate_limit int
       )
     )
     SELECT l.line_index, candidate.scan_id
@@ -208,14 +219,19 @@ async function findCandidatesForLines(
         sl.name AS location_name, cc.location_position, cc.id AS row_id
       FROM collection_cards cc
       JOIN collections col ON col.id = cc.collection_id AND col.is_deleted = false
+      LEFT JOIN games g ON g.id = col.game_id
       LEFT JOIN intake_lots il ON il.id = cc.intake_lot_id
       LEFT JOIN storage_locations sl ON sl.id = cc.location_id AND sl.is_deleted = false
       WHERE cc.org_id = ${orgId}
         AND (il.id IS NULL OR il.status = 'accepted')
-        AND (
-          lower(cc.card_name) = l.name
-          OR lower(split_part(cc.card_name, ' // ', 1)) = l.name
-        )
+        AND CASE
+          WHEN l.card_keys IS NOT NULL
+            THEN (g.key || ${ORDER_LINE_CARD_KEY_SEPARATOR} || cc.card_id) = ANY(l.card_keys)
+          ELSE (
+            lower(cc.card_name) = l.name
+            OR lower(split_part(cc.card_name, ' // ', 1)) = l.name
+          )
+        END
         AND (l.set_code IS NULL OR lower(cc.card_set) = l.set_code)
         AND (l.set_name IS NULL OR regexp_replace(lower(cc.card_set_name), '[^a-z0-9]', '', 'g') = l.set_name)
         AND (l.collector_number IS NULL OR lower(cc.card_collector_number) = l.collector_number)
@@ -324,9 +340,12 @@ export async function allocateOrderLines(
   const missingByLine = lines.map(
     (line, index) => line.quantity - Math.min(kept[index].length, line.quantity),
   );
+  const productMatches = await resolveOrderLineProducts(tx, orgId, lines);
   const candidateLimits = orderLineCandidateLimits(
     lines.map((line, index) => ({
-      normalizedName: normalizeOrderLineCandidateName(line.name),
+      normalizedName: normalizeOrderLineCandidateName(
+        line.name || orderLineProductIdLabel(line),
+      ),
       missing: missingByLine[index],
     })),
   );
@@ -335,13 +354,23 @@ export async function allocateOrderLines(
     orgId,
     lines.flatMap((line, index) =>
       missingByLine[index] > 0
-        ? [toOrderLineCandidateRequest(line, index, candidateLimits[index])]
+        ? [
+            toOrderLineCandidateRequest(
+              line,
+              index,
+              candidateLimits[index],
+              productMatches.get(index),
+            ),
+          ]
         : [],
     ),
     excluded,
   );
   const result: OrderLine[] = [];
-  for (const [index, line] of lines.entries()) {
+  for (const [index, unnamedLine] of lines.entries()) {
+    const line = unnamedLine.name
+      ? unnamedLine
+      : { ...unnamedLine, name: productMatches.get(index)?.name ?? "" };
     const allocations = kept[index].slice(0, line.quantity);
     const missing = missingByLine[index];
     if (missing > 0) {

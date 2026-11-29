@@ -11,8 +11,14 @@ import {
   PRINTING_MARK_SUBSAMPLES_PER_CELL,
   PRINTING_REGIONS_BY_GAME_KEY,
 } from "./constants/printing-regions.constant";
+import { PLAY_POKEMON_STAMP_FORM_FIELD } from "./constants/play-pokemon-stamp.constant";
+import { PRINTED_LANGUAGE_CODE_FORM_FIELD } from "./constants/printed-language-code.constant";
 import type { ScanOrientation } from "./interfaces/scan-identify.interface";
-import { detectPrintedLanguageCode } from "./printed-language-code";
+import { detectPlayPokemonStamp } from "./play-pokemon-stamp";
+import {
+  detectPrintedLanguageCode,
+  printedLanguageCodeFormValue,
+} from "./printed-language-code";
 import type {
   PrintingMarkAccumulator,
   PrintingMarkAlignment,
@@ -20,6 +26,7 @@ import type {
   PrintingMarkReference,
   PrintingMarkScanGrid,
   PrintingMarkScanGrids,
+  PrintingMarksFormData,
   PrintingMarksPayload,
   PrintingRegion,
 } from "./interfaces/printing-regions.interface";
@@ -529,10 +536,35 @@ export function printingMarksPayload(
   const printedLanguageCode =
     detectPrintedLanguageCode(image, homography, gameKey, orientation)
       ?.present ?? null;
-  if (!grids && printedLanguageCode === null) return null;
+  const playPokemonStamp = detectPlayPokemonStamp(
+    image,
+    homography,
+    gameKey,
+    orientation,
+  );
+  if (!grids && printedLanguageCode === null && playPokemonStamp === null) {
+    return null;
+  }
   return {
     gameKey,
     encoded: grids ? encodePrintingMarkGrids(grids) : "",
     printedLanguageCode,
+    playPokemonStamp,
   };
+}
+
+export function appendPrintingMarksFormFields(
+  form: PrintingMarksFormData,
+  printingMarks: PrintingMarksPayload | null | undefined,
+): void {
+  if (!printingMarks) return;
+  form.append("printingMarks", printingMarks.encoded);
+  form.append("printingMarksGameKey", printingMarks.gameKey);
+  for (const [field, detected] of [
+    [PRINTED_LANGUAGE_CODE_FORM_FIELD, printingMarks.printedLanguageCode],
+    [PLAY_POKEMON_STAMP_FORM_FIELD, printingMarks.playPokemonStamp],
+  ] as const) {
+    const value = printedLanguageCodeFormValue(detected ?? null);
+    if (value) form.append(field, value);
+  }
 }

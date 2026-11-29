@@ -10,6 +10,10 @@ import {
   sorceryProductArtworkKey,
 } from "../adapters/sorcery/tcgplayer-products";
 import { onePiecePrintedName } from "../adapters/onepiece/printed-id";
+import {
+  POKEMON_NON_CARD_PRODUCT_NAME_PATTERN,
+  POKEMON_NON_CARD_PRODUCT_RARITIES,
+} from "../constants/pokemon";
 import { yugiohPrintingKeyOfCard } from "../adapters/yugioh/search";
 import {
   yugiohPrimaryShape,
@@ -23,6 +27,7 @@ import {
   gundamPrimaryShape,
   onePiecePrimaryShape,
   pokemonPrimaryShape,
+  pokemonProductCardName,
   riftboundPrimaryShape,
 } from "./primary-shapes";
 
@@ -76,7 +81,12 @@ export const TCGTRACKING_GAMES: Record<string, TcgtrackingGameConfig> = {
     comparableProductName: (name) =>
       name.replace(POKEMON_BASIC_ENERGY_PREFIX_PATTERN, ""),
     primaryShapedFieldsOf: pokemonPrimaryShape,
+    storedNameOf: pokemonProductCardName,
     normalizesFallbackThroughPrimaryAdapter: true,
+    fallbacksForEveryPrinting: true,
+    isNonCardProduct: (product) =>
+      POKEMON_NON_CARD_PRODUCT_RARITIES.has(product.rarity ?? "") ||
+      POKEMON_NON_CARD_PRODUCT_NAME_PATTERN.test(product.name),
   },
   lorcana: {
     numbering: "per-set",

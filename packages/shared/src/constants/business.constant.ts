@@ -69,6 +69,11 @@ export const ORDER_NAME_MAX_LENGTH = 120;
 export const ORDER_LINES_MAX = 2000;
 export const ORDER_LINE_QUANTITY_MAX = 999;
 export const ORDER_LINE_TEXT_MAX_LENGTH = 200;
+export const ORDER_LINE_PRODUCT_ID_MAX = 2_147_483_647;
+export const ORDER_LINE_IDENTIFYING_FIELDS = ["name", "tcgplayerId", "cardmarketId"] as const;
+export const ORDER_LINE_TCGPLAYER_ID_LABEL = "TCGplayer";
+export const ORDER_LINE_CARDMARKET_ID_LABEL = "Cardmarket";
+export const ORDER_LINE_PRODUCT_ID_LABEL_SEPARATOR = " · ";
 
 export const ORDER_IMPORT_HEADER_ALIASES = {
   name: ["product name", "card name", "name", "title", "card", "product"],
@@ -86,6 +91,24 @@ export const ORDER_IMPORT_HEADER_ALIASES = {
   quantity: ["quantity", "qty", "count", "order quantity"],
   unitPrice: ["price", "unit price", "price each", "sold price", "sale price"],
   orderRef: ["order #", "order number", "order", "order id"],
+  tcgplayerId: [
+    "tcgplayer id",
+    "tcgplayer product id",
+    "tcgplayer productid",
+    "tcgplayer_id",
+    "tcgplayerid",
+    "product id",
+    "productid",
+  ],
+  cardmarketId: [
+    "cardmarket id",
+    "cardmarket product id",
+    "cardmarket_id",
+    "cardmarketid",
+    "idproduct",
+    "mkm id",
+    "mkm product id",
+  ],
 } as const;
 
 export const SHOPIFY_ORDER_HEADERS = {

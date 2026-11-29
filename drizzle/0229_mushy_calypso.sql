@@ -1,0 +1,1 @@
+ALTER TABLE "cards" ADD COLUMN "play_pokemon_stamp" boolean;

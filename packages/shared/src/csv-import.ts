@@ -5,6 +5,7 @@ import {
   orderLineIdentity,
   parseCsvRows,
   parsePrice,
+  parseProductId,
   parseQuantity,
   splitShopifyName,
   stripNameSuffix,
@@ -15,6 +16,7 @@ import {
   CSV_IMPORT_FIELDS,
   CSV_IMPORT_HEADER_ALIASES,
   CSV_IMPORT_PRESET_ALIASES,
+  CSV_IMPORT_REQUIRED_ONE_OF,
   CSV_IMPORT_SINGLE_ORDER_DEFAULT_NAME,
 } from "./constants/csv-import.constant";
 import type { CsvImportPresetKey } from "./constants/csv-import.constant";
@@ -107,6 +109,15 @@ export function missingRequiredCsvFields(
   return CSV_IMPORT_FIELDS[type]
     .filter((spec) => spec.required && mapping.columns[spec.key] === undefined)
     .map((spec) => spec.key);
+}
+
+export function missingRequiredCsvFieldGroups(
+  type: CsvImportType,
+  mapping: CsvImportMapping,
+): (readonly CsvImportField[])[] {
+  return CSV_IMPORT_REQUIRED_ONE_OF[type].filter((fields) =>
+    fields.every((field) => mapping.columns[field] === undefined),
+  );
 }
 
 function itemFieldKeys(type: CsvImportType): CsvImportField[] {
@@ -216,14 +227,16 @@ function parseItemLine(
   mapping: CsvImportMapping,
 ): OrderLineInput | null {
   const rawName = cleanText(cell(row, mapping, "name"));
-  if (!rawName) return null;
+  const tcgplayerProductId = parseProductId(cell(row, mapping, "tcgplayerId"));
+  const cardmarketProductId = parseProductId(cell(row, mapping, "cardmarketId"));
+  if (!rawName && !tcgplayerProductId && !cardmarketProductId) return null;
   const conditionText = cell(row, mapping, "condition");
   const hasVariantColumns =
     mapping.columns.condition !== undefined || mapping.columns.foil !== undefined;
-  const split = hasVariantColumns
+  const split = hasVariantColumns || !rawName
     ? null
     : splitShopifyName(rawName);
-  const name = split?.name ?? (stripNameSuffix(rawName) || rawName);
+  const name = rawName ? (split?.name ?? (stripNameSuffix(rawName) || rawName)) : "";
   const condition = conditionFromText(conditionText) ?? split?.condition ?? null;
   const foilFromColumn = foilFromText(cell(row, mapping, "foil")) ?? split?.isFoil ?? null;
   const isFoil =
@@ -231,6 +244,8 @@ function parseItemLine(
     (conditionText && condition === null && /foil/i.test(conditionText) ? true : null);
   return {
     name,
+    tcgplayerProductId,
+    cardmarketProductId,
     setCode: cleanText(cell(row, mapping, "setCode")),
     setName: cleanText(cell(row, mapping, "setName")),
     collectorNumber: cleanText(cell(row, mapping, "collectorNumber")),

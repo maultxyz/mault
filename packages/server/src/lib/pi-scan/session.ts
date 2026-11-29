@@ -41,6 +41,7 @@ import {
   detectedStampOf,
   contourHomography,
   scanPrintingMarkGrids,
+  detectPlayPokemonStamp,
   detectPrintedLanguageCode,
   detectPrintedFoilMarkerRgba,
   PRINTED_FOIL_MARKER_BANDS_BY_GAME_KEY,
@@ -369,6 +370,15 @@ async function searchOrientation(
           orientation,
         )?.present ?? null)
       : null;
+  const playPokemonStamp =
+    markSource && markHomography
+      ? detectPlayPokemonStamp(
+          markSource.source,
+          markHomography,
+          context.gameKey,
+          orientation,
+        )
+      : null;
   const result = await matchThroughRoute(scanActor(session), {
     scopes: piMatchScopes(context),
     primaryGameKey: context.gameKey,
@@ -376,6 +386,7 @@ async function searchOrientation(
     preferredSetCodes: session.preferredSetCodes,
     printingMarkGrids,
     printedLanguageCode,
+    playPokemonStamp,
   });
   return {
     image,

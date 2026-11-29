@@ -1,7 +1,11 @@
 import { sql } from "drizzle-orm";
 import type { CardSearchAdapter } from "../interfaces/card-search";
 import { tcgtrackingCardImage } from "./catalog";
-import { TCGTRACKING_FALLBACK_SOURCE } from "../constants/tcgtracking";
+import {
+  TCGTRACKING_FALLBACK_SOURCE,
+  TCGTRACKING_PRODUCT_CARDMARKET_ID_SQL,
+  TCGTRACKING_PRODUCT_ID_SQL,
+} from "../constants/tcgtracking";
 import {
   isTcgtrackingFallbackData,
   normalizeTcgtrackingFallback,
@@ -45,8 +49,13 @@ export function withTcgtracking(
           }
         : card;
     },
+    tcgplayer: adapter.tcgplayer && {
+      ...adapter.tcgplayer,
+      productIdSql: sql`CASE WHEN ${isFallback} THEN ${TCGTRACKING_PRODUCT_ID_SQL} ELSE coalesce(data->>'tcgtrackingProductId', ${adapter.tcgplayer.productIdSql ?? sql`NULL`}) END`,
+    },
     cardmarket: adapter.cardmarket && {
       ...adapter.cardmarket,
+      productIdSql: sql`CASE WHEN ${isFallback} THEN ${TCGTRACKING_PRODUCT_CARDMARKET_ID_SQL} ELSE ${adapter.cardmarket.productIdSql ?? sql`NULL`} END`,
       productIdFromRaw(card) {
         if (isTcgtrackingFallbackData(card.raw)) {
           return card.raw.product.cardmarket_id;

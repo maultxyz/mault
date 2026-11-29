@@ -91,6 +91,7 @@ export const scryfallAdapter: CardSearchAdapter = {
       SCRYFALL_FOIL_TYPES_BY_TCGPLAYER_VARIANT[variant] ?? variant,
     subTypes: () => ({ price: ["Normal"], priceFoil: ["Foil"] }),
     productIdFromRaw: (card) => (card.raw as ScryfallApiCard).tcgplayer_id,
+    productIdSql: sql`(data->>'tcgplayer_id')`,
   },
   cardmarket: {
     gameId: 1,
@@ -99,6 +100,7 @@ export const scryfallAdapter: CardSearchAdapter = {
       const raw = card.raw as ScryfallApiCard;
       return raw.cardmarket_id ?? raw.englishPrintingCardmarketId;
     },
+    productIdSql: sql`coalesce(data->>'cardmarket_id', data->>'englishPrintingCardmarketId')`,
   },
   cardkingdom: {
     scryfallIdFromRaw: (card) => (card.raw as ScryfallApiCard | undefined)?.id,

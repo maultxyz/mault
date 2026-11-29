@@ -48,8 +48,7 @@ import {
   toScanMatchDetails,
   type CardContour,
   type CardTextSearchResult,
-  printedLanguageCodeFormValue,
-  PRINTED_LANGUAGE_CODE_FORM_FIELD,
+  appendPrintingMarksFormFields,
   type PrintingMarksPayload,
   type ScanOcrMode,
   type ScanOrientation,
@@ -78,16 +77,7 @@ function buildSearchFormData(
   if (image) formData.append("image", image, "card.jpg");
   appendMatchScope(formData, scope);
   formData.append("embedding", JSON.stringify(embedding));
-  if (printingMarks) {
-    formData.append("printingMarks", printingMarks.encoded);
-    formData.append("printingMarksGameKey", printingMarks.gameKey);
-    const printedLanguageCode = printedLanguageCodeFormValue(
-      printingMarks.printedLanguageCode,
-    );
-    if (printedLanguageCode) {
-      formData.append(PRINTED_LANGUAGE_CODE_FORM_FIELD, printedLanguageCode);
-    }
-  }
+  appendPrintingMarksFormFields(formData, printingMarks);
   return formData;
 }
 

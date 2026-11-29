@@ -11,7 +11,21 @@ export interface OrderLineCandidateRequest {
   collector_number: string | null;
   condition: string | null;
   is_foil: boolean | null;
+  card_keys: string[] | null;
   candidate_limit: number;
+}
+
+export interface OrderLineProductMatch {
+  cardKeys: string[];
+  name: string | null;
+}
+
+export interface OrderLineOwnedProductRow {
+  game_key: string;
+  card_id: string;
+  name: string;
+  tcgplayer_product_id: string | null;
+  cardmarket_product_id: string | null;
 }
 
 export interface OrderLineCandidateRow {

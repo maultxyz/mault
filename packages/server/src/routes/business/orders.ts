@@ -70,6 +70,10 @@ import {
   toOrderBins,
   toOrderLines,
 } from "../../lib/orders";
+import {
+  loadOrderLineProductNames,
+  withOrderLineNames,
+} from "../../lib/order-line-products";
 import { deactivatePresetWorkflows } from "../../lib/preset-workflows";
 import {
   activeBinSetWhere,
@@ -262,11 +266,15 @@ export const ordersRoute = new Hono<AppEnv>()
     if (!name || !lines) {
       return c.json({ success: false, message: "Invalid pick." }, 400);
     }
+    const productNames = await loadOrderLineProductNames(lines);
     return businessQuery(c, async (tx, access) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
-      const allocated = await allocateOrderLines(tx, orgId, null, lines);
+      const allocated = withOrderLineNames(
+        await allocateOrderLines(tx, orgId, null, lines),
+        productNames,
+      );
       const [created] = await tx
         .insert(fulfilmentOrders)
         .values({
@@ -344,6 +352,7 @@ export const ordersRoute = new Hono<AppEnv>()
     if (!name || !lines) {
       return c.json({ success: false, message: "Invalid pick." }, 400);
     }
+    const productNames = await loadOrderLineProductNames(lines);
     return businessQuery(c, async (tx, access) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
@@ -353,14 +362,17 @@ export const ordersRoute = new Hono<AppEnv>()
       if (row.status !== "open") {
         return { success: false, message: "This pick is closed." };
       }
-      const allocated = await allocateOrderLines(
-        tx,
-        orgId,
-        row.id,
-        carryOverOrderAllocations(lines, toOrderLines(row.lines), {
-          keepPreviousUnitPrices: !access.canViewCosts,
-        }),
-        releasedScanIds,
+      const allocated = withOrderLineNames(
+        await allocateOrderLines(
+          tx,
+          orgId,
+          row.id,
+          carryOverOrderAllocations(lines, toOrderLines(row.lines), {
+            keepPreviousUnitPrices: !access.canViewCosts,
+          }),
+          releasedScanIds,
+        ),
+        productNames,
       );
       await tx
         .update(fulfilmentOrders)

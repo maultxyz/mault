@@ -1,7 +1,10 @@
 import type { CardCondition } from "@magic-vault/shared";
+import { sql } from "drizzle-orm";
 
 export const TCGTRACKING_FALLBACK_ID_PREFIX = "tcgp-";
 export const TCGTRACKING_FALLBACK_SOURCE = "tcgtracking";
+export const TCGTRACKING_PRODUCT_ID_SQL = sql`(data->'product'->>'id')`;
+export const TCGTRACKING_PRODUCT_CARDMARKET_ID_SQL = sql`(data->'product'->>'cardmarket_id')`;
 export const TCGTRACKING_REQUEST_DELAY_MS = 150;
 export const TCGTRACKING_CATALOG_TTL_MS = 6 * 60 * 60 * 1000;
 export const TCGTRACKING_IMAGE_WIDTH_NORMAL = "1000w";

@@ -20,10 +20,12 @@ import type {
   TcgtrackingCatalogEntry,
   TcgtrackingFallbackData,
   TcgtrackingGameConfig,
+  TcgtrackingGroupAlignment,
   TcgtrackingPrimaryCard,
   TcgtrackingPrimarySet,
   TcgtrackingProduct,
   TcgtrackingSameNamePrimaryCard,
+  TcgtrackingSetAlignment,
 } from "../interfaces/tcgtracking";
 import {
   loadTcgtrackingCatalog,
@@ -77,6 +79,10 @@ function toPrimaryCard(
     numberKey: number,
     nameKey: cardNameKey(card.name),
     baseNameKey: baseCardNameKey(card.name),
+    variantProductIds: [
+      ...(context.adapter.tcgplayer?.finishProducts?.(card) ?? []),
+      ...(context.adapter.tcgplayer?.stampProducts?.(card) ?? []),
+    ].map((product) => product.productId),
   };
 }
 
@@ -161,10 +167,49 @@ function alignSets(
   productNumberKeys: Map<number, string | null>,
 ): Map<number, string> {
   if (config.alignsSetsByName) return setsAlignedByName(catalog, primaries);
+  const aligned = new Map(
+    [
+      ...setsAlignedByNumberAndName(
+        catalog,
+        primaries,
+        productNumberKeys,
+        (primary) => primary.nameKey,
+        (product) => cardNameKey(comparableProductName(config, product)),
+      ),
+    ].map(([groupId, alignment]) => [groupId, alignment.setCode]),
+  );
+  if (!config.fallbacksForEveryPrinting) return aligned;
+  const alignedSetCodes = new Set(aligned.values());
+  const bestBaseNameAlignmentBySetCode = new Map<string, TcgtrackingGroupAlignment>();
+  for (const [groupId, alignment] of setsAlignedByNumberAndName(
+    catalog.filter(({ set }) => !aligned.has(set.id)),
+    primaries,
+    productNumberKeys,
+    (primary) => primary.baseNameKey,
+    (product) => baseCardNameKey(comparableProductName(config, product)),
+  )) {
+    const best = bestBaseNameAlignmentBySetCode.get(alignment.setCode);
+    if (!alignedSetCodes.has(alignment.setCode) && (!best || alignment.sharedCount > best.sharedCount)) {
+      bestBaseNameAlignmentBySetCode.set(alignment.setCode, { ...alignment, groupId });
+    }
+  }
+  for (const { groupId, setCode } of bestBaseNameAlignmentBySetCode.values()) {
+    aligned.set(groupId, setCode);
+  }
+  return aligned;
+}
+
+function setsAlignedByNumberAndName(
+  catalog: TcgtrackingCatalogEntry[],
+  primaries: TcgtrackingPrimaryCard[],
+  productNumberKeys: Map<number, string | null>,
+  primaryNameKeyOf: (primary: TcgtrackingPrimaryCard) => string,
+  productNameKeyOf: (product: TcgtrackingProduct) => string,
+): Map<number, TcgtrackingSetAlignment> {
   const setsByPair = new Map<string, Set<string>>();
   for (const primary of primaries) {
     if (!primary.numberKey) continue;
-    const pair = `${primary.numberKey}|${primary.nameKey}`;
+    const pair = `${primary.numberKey}|${primaryNameKeyOf(primary)}`;
     setsByPair.set(
       pair,
       (setsByPair.get(pair) ?? new Set()).add(primary.card.set),
@@ -176,9 +221,7 @@ function alignSets(
     const number = productNumberKeys.get(product.id);
     if (!number) continue;
     pairCountByGroup.set(set.id, (pairCountByGroup.get(set.id) ?? 0) + 1);
-    const primarySets = setsByPair.get(
-      `${number}|${cardNameKey(comparableProductName(config, product))}`,
-    );
+    const primarySets = setsByPair.get(`${number}|${productNameKeyOf(product)}`);
     if (!primarySets) continue;
     const shared = sharedByGroup.get(set.id) ?? new Map<string, number>();
     for (const setCode of primarySets) {
@@ -186,7 +229,7 @@ function alignSets(
     }
     sharedByGroup.set(set.id, shared);
   }
-  const aligned = new Map<number, string>();
+  const aligned = new Map<number, TcgtrackingSetAlignment>();
   for (const [groupId, shared] of sharedByGroup) {
     const [setCode, count] = [...shared].sort((a, b) => b[1] - a[1])[0];
     const total = pairCountByGroup.get(groupId) ?? 0;
@@ -194,7 +237,7 @@ function alignSets(
       count >= TCGTRACKING_SET_ALIGNMENT_MIN_SHARED &&
       count >= total * TCGTRACKING_SET_ALIGNMENT_MIN_FRACTION
     ) {
-      aligned.set(groupId, setCode);
+      aligned.set(groupId, { setCode, sharedCount: count });
     }
   }
   return aligned;
@@ -409,7 +452,16 @@ export async function mergeTcgtrackingCatalog(
     entry: TcgtrackingCatalogEntry,
   ): TcgtrackingPrimarySet | undefined => {
     const code = alignedSets.get(entry.set.id);
-    return code ? { code, name: primarySetNameByCode.get(code) || undefined } : undefined;
+    if (!code) return undefined;
+    const isPrintingOfPrimarySetCard =
+      !config.fallbacksForEveryPrinting ||
+      (groupIdsWithLinkedProducts.has(entry.set.id) &&
+        !!primaryBaseNamesBySet
+          .get(code)
+          ?.has(baseCardNameKey(comparableProductName(config, entry.product))));
+    return isPrintingOfPrimarySetCard
+      ? { code, name: primarySetNameByCode.get(code) || undefined }
+      : undefined;
   };
   const primaryCountByKey = new Map<string, number>();
   const primaryIdByKey = new Map<string, string>();
@@ -441,6 +493,7 @@ export async function mergeTcgtrackingCatalog(
 
   const cardIdByProductId = new Map<number, string>();
   const linkedPrimaryCountByKey = new Map<string, number>();
+  const sameNumberLinkedPrimaryCountByKey = new Map<string, number>();
   for (let index = 0; index < primaryCards.length; index++) {
     const card = primaryCards[index];
     const primary = primaries[index];
@@ -464,18 +517,62 @@ export async function mergeTcgtrackingCatalog(
     cardIdByProductId.set(product.id, primary.id);
     if (key) {
       linkedPrimaryCountByKey.set(key, (linkedPrimaryCountByKey.get(key) ?? 0) + 1);
+      if (context.productNumberKeys.get(product.id) === primary.numberKey) {
+        sameNumberLinkedPrimaryCountByKey.set(
+          key,
+          (sameNumberLinkedPrimaryCountByKey.get(key) ?? 0) + 1,
+        );
+      }
     }
     primaryCards[index] = stampProductId(card, product.id, context);
   }
+
+  const variantProductIds = new Set(
+    knownPrimaries.flatMap((primary) => primary.variantProductIds),
+  );
+  const groupIdsWithLinkedProducts = new Set(
+    [...cardIdByProductId.keys()].flatMap((productId) => {
+      const entry = context.productsById.get(productId);
+      return entry ? [entry.set.id] : [];
+    }),
+  );
+  const isNumberMissingFromAlignedSet = (
+    entry: TcgtrackingCatalogEntry,
+    alignedSet: string,
+  ): boolean => {
+    const isPastPrimarySet =
+      Number(context.productNumberKeys.get(entry.product.id)) >
+      (primaryHighestNumberBySet.get(alignedSet) ?? Infinity);
+    return (
+      isPastPrimarySet ||
+      !primaryBaseNamesBySet
+        .get(alignedSet)
+        ?.has(baseCardNameKey(comparableProductName(config, entry.product)))
+    );
+  };
+  const isPrintingMissingFromPrimary = (
+    entry: TcgtrackingCatalogEntry,
+  ): boolean => {
+    if (config.isNonCardProduct?.(entry.product)) return false;
+    const alignedSet = alignedSets.get(entry.set.id);
+    const key = productKey(config, entry, alignedSets, context.productNumberKeys);
+    if (!alignedSet || !key) return true;
+    const primaryCount = primaryCountByKey.get(key) ?? 0;
+    return primaryCount === 0
+      ? isNumberMissingFromAlignedSet(entry, alignedSet)
+      : sameNumberLinkedPrimaryCountByKey.get(key) === primaryCount;
+  };
 
   const isMissingFromPrimary = (entry: TcgtrackingCatalogEntry): boolean => {
     if (
       config.fallbacks === false ||
       cardIdByProductId.has(entry.product.id) ||
-      !entry.product.number
+      variantProductIds.has(entry.product.id)
     ) {
       return false;
     }
+    if (config.fallbacksForEveryPrinting) return isPrintingMissingFromPrimary(entry);
+    if (!entry.product.number) return false;
     const baseName = baseCardNameKey(
       comparableProductName(config, entry.product),
     );
@@ -493,14 +590,10 @@ export async function mergeTcgtrackingCatalog(
     if (!alignedSet) {
       return isRecentSet(entry) && !primaryBaseNames.has(baseName);
     }
-    const isPastPrimarySet =
-      Number(context.productNumberKeys.get(entry.product.id)) >
-      (primaryHighestNumberBySet.get(alignedSet) ?? Infinity);
     return (
       !!key &&
       !primaryCountByKey.has(key) &&
-      (isPastPrimarySet ||
-        !primaryBaseNamesBySet.get(alignedSet)?.has(baseName))
+      isNumberMissingFromAlignedSet(entry, alignedSet)
     );
   };
 

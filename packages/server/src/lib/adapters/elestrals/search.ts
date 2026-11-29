@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { TCGTRACKING_PRODUCT_ID_SQL } from "../../constants/tcgtracking";
 import type { PlayingCard } from "@magic-vault/shared";
 import {
   ELESTRALS_COLLECTOR_NUMBER_SET_PATTERN,
@@ -93,6 +94,7 @@ export const elestralsAdapter: CardSearchAdapter = {
   tcgplayer: {
     categoryId: ELESTRALS_TCGPLAYER_CATEGORY_ID,
     productIdFromRaw: (card) => rawEntry(card).product.id,
+    productIdSql: TCGTRACKING_PRODUCT_ID_SQL,
     subTypes: () => ({
       price: ["Normal", "Holo"],
       priceFoil: ["Holo", "Reverse Holo"],

@@ -27,7 +27,6 @@ import {
   parsePreferredSetCodes,
   parseEmbeddingField,
 } from "./shared";
-
 export const searchByTextRoute = new Hono<AppEnv>().post(
   "/by-text",
   requireAuth,

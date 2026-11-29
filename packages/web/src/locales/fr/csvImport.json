@@ -33,10 +33,13 @@
     "foil": "Foil",
     "quantity": "Quantité",
     "unitPrice": "Prix unitaire",
-    "language": "Langue"
+    "language": "Langue",
+    "tcgplayerId": "ID TCGplayer",
+    "cardmarketId": "ID Cardmarket"
   },
   "validation": {
-    "missingFields": "Champs requis sans colonne : {{fields}}"
+    "missingFields": "Champs requis sans colonne : {{fields}}",
+    "missingOneOf": "Choisissez une colonne pour {{fields}} afin que chaque ligne corresponde à une carte."
   },
   "orders": {
     "lineCount_one": "{{count}} ligne",
@@ -112,6 +115,7 @@
       "layoutHint": "Une disposition enregistrée est choisie automatiquement quand un fichier a les mêmes colonnes.",
       "automatic": "Automatique",
       "required": "Obligatoire",
+      "oneOfRequired": "Nom ou un ID obligatoire",
       "notInFile": "Absent de ce fichier",
       "columnNumber": "Colonne {{index}}",
       "samples": "Par exemple : {{values}}",
@@ -134,6 +138,8 @@
       "condition": "NM, LP, MP, HP ou DMG, ou des mots comme Near Mint.",
       "foil": "Foil ou non. Oui/Non, Foil/Normal et similaires fonctionnent.",
       "language": "Langue de la carte, comme Anglais ou EN.",
+      "tcgplayerId": "ID produit TCGplayer. Prélève exactement cette version et complète le nom s'il manque.",
+      "cardmarketId": "ID produit Cardmarket. Prélève exactement cette version et complète le nom s'il manque.",
       "unitPrice": "Prix de vente par carte, pour le chiffre d'affaires."
     },
     "review": {

@@ -2,6 +2,11 @@ import {
   ORDER_CONDITION_PATTERNS,
   ORDER_FOIL_PATTERN,
   ORDER_IMPORT_HEADER_ALIASES,
+  ORDER_LINE_CARDMARKET_ID_LABEL,
+  ORDER_LINE_IDENTIFYING_FIELDS,
+  ORDER_LINE_PRODUCT_ID_LABEL_SEPARATOR,
+  ORDER_LINE_PRODUCT_ID_MAX,
+  ORDER_LINE_TCGPLAYER_ID_LABEL,
   ORDER_LINE_QUANTITY_MAX,
   ORDER_LINE_TEXT_MAX_LENGTH,
   ORDER_LINES_MAX,
@@ -97,6 +102,13 @@ export function parsePrice(value: string | undefined): number | null {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
 
+export function parseProductId(value: unknown): number | null {
+  const text = typeof value === "number" ? String(value) : typeof value === "string" ? value.trim() : "";
+  if (!/^\d+$/.test(text)) return null;
+  const id = Number(text);
+  return id > 0 && id <= ORDER_LINE_PRODUCT_ID_MAX ? id : null;
+}
+
 export function parseQuantity(value: string | undefined): number {
   const parsed = Number.parseInt(value?.replace(/[^0-9]/g, "") ?? "", 10);
   if (!Number.isFinite(parsed) || parsed < 1) return 1;
@@ -183,13 +195,17 @@ function parseMappedRows(headers: string[], rows: string[][]) {
   for (const row of rows) {
     const rawName = cleanText(cell(row, "name"));
     const name = rawName ? stripNameSuffix(rawName) : null;
-    if (!name) {
+    const tcgplayerProductId = parseProductId(cell(row, "tcgplayerId"));
+    const cardmarketProductId = parseProductId(cell(row, "cardmarketId"));
+    if (!name && !tcgplayerProductId && !cardmarketProductId) {
       skipped++;
       continue;
     }
     const conditionText = cell(row, "condition");
     lines.push({
-      name,
+      name: name ?? "",
+      tcgplayerProductId,
+      cardmarketProductId,
       setCode: cleanText(cell(row, "setCode")),
       setName: cleanText(cell(row, "setName")),
       collectorNumber: cleanText(cell(row, "collectorNumber")),
@@ -208,8 +224,9 @@ function parseMappedRows(headers: string[], rows: string[][]) {
 export function looksLikeCsv(rows: string[][]): boolean {
   if (rows.length < 2 || rows[0].length < 2) return false;
   const headers = rows[0].map((h) => h.trim().toLowerCase());
-  return findColumn(headers, ORDER_IMPORT_HEADER_ALIASES.name) !== -1 ||
-    headers.includes(SHOPIFY_ORDER_HEADERS.name);
+  return ORDER_LINE_IDENTIFYING_FIELDS.some(
+    (field) => findColumn(headers, ORDER_IMPORT_HEADER_ALIASES[field]) !== -1,
+  ) || headers.includes(SHOPIFY_ORDER_HEADERS.name);
 }
 
 export function parseOrderImport(text: string): OrderImport {
@@ -240,11 +257,23 @@ export function parseOrderImport(text: string): OrderImport {
   };
 }
 
+export function orderLineProductIdLabel(
+  line: Pick<OrderLineInput, "tcgplayerProductId" | "cardmarketProductId">,
+): string {
+  return [
+    line.tcgplayerProductId ? `${ORDER_LINE_TCGPLAYER_ID_LABEL} #${line.tcgplayerProductId}` : null,
+    line.cardmarketProductId ? `${ORDER_LINE_CARDMARKET_ID_LABEL} #${line.cardmarketProductId}` : null,
+  ]
+    .filter(Boolean)
+    .join(ORDER_LINE_PRODUCT_ID_LABEL_SEPARATOR);
+}
+
 export function orderLineLabel(line: OrderLineInput): string {
+  const name = line.name || orderLineProductIdLabel(line);
   const printing = [line.setCode ?? line.setName, line.collectorNumber]
     .filter(Boolean)
     .join(" ");
-  return printing ? `${line.name} (${printing})` : line.name;
+  return printing ? `${name} (${printing})` : name;
 }
 
 export function toOrderLineInput(line: OrderLine): OrderLineInput {
@@ -259,6 +288,8 @@ export function toOrderLineInput(line: OrderLine): OrderLineInput {
     quantity: line.quantity,
     unitPrice: line.unitPrice,
     orderRef: line.orderRef,
+    tcgplayerProductId: line.tcgplayerProductId ?? null,
+    cardmarketProductId: line.cardmarketProductId ?? null,
   };
 }
 
@@ -272,6 +303,8 @@ export function orderLineIdentity(line: OrderLineInput): string {
     line.isFoil ?? null,
     line.language ?? null,
     line.orderRef?.toLowerCase() ?? null,
+    line.tcgplayerProductId ?? null,
+    line.cardmarketProductId ?? null,
   ]);
 }
 

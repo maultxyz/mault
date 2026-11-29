@@ -61,6 +61,15 @@ export interface TcgtrackingFinishProduct {
   productId: number;
 }
 
+export interface TcgtrackingSetAlignment {
+  setCode: string;
+  sharedCount: number;
+}
+
+export interface TcgtrackingGroupAlignment extends TcgtrackingSetAlignment {
+  groupId: number;
+}
+
 export interface TcgtrackingPrimarySet {
   code: string;
   name?: string;
@@ -112,6 +121,8 @@ export interface TcgtrackingGameConfig {
     setProducts: TcgtrackingProduct[],
   ): TcgtrackingFinishProduct[];
   alignsSetsByName?: boolean;
+  fallbacksForEveryPrinting?: boolean;
+  isNonCardProduct?(product: TcgtrackingProduct): boolean;
 }
 
 export interface TcgtrackingPrimaryCard {
@@ -122,6 +133,7 @@ export interface TcgtrackingPrimaryCard {
   numberKey: string | null;
   nameKey: string;
   baseNameKey: string;
+  variantProductIds: number[];
 }
 
 export interface TcgtrackingSkuEntry {

@@ -1,4 +1,8 @@
 import { sql } from "drizzle-orm";
+import {
+  TCGTRACKING_PRODUCT_CARDMARKET_ID_SQL,
+  TCGTRACKING_PRODUCT_ID_SQL,
+} from "../../constants/tcgtracking";
 import type { PlayingCard } from "@magic-vault/shared";
 import {
   DIGIMON_CARDMARKET_GAME_ID,
@@ -101,6 +105,7 @@ export const digimonAdapter: CardSearchAdapter = {
   tcgplayer: {
     categoryId: DIGIMON_TCGPLAYER_CATEGORY_ID,
     productIdFromRaw: (card) => rawEntry(card).product.id,
+    productIdSql: TCGTRACKING_PRODUCT_ID_SQL,
     subTypes: () => ({
       price: ["Normal", "Foil"],
       priceFoil: ["Foil"],
@@ -110,5 +115,6 @@ export const digimonAdapter: CardSearchAdapter = {
     gameId: DIGIMON_CARDMARKET_GAME_ID,
     siteGamePath: "Digimon",
     productIdFromRaw: (card) => rawEntry(card).product.cardmarket_id,
+    productIdSql: TCGTRACKING_PRODUCT_CARDMARKET_ID_SQL,
   },
 };

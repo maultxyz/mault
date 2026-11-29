@@ -10,6 +10,7 @@ export interface CardMatchSourceRow {
   promoPrinting: boolean;
   printedLanguageCode?: boolean | null;
   printedSetTotal?: number | null;
+  playPokemonStamp?: boolean | null;
   printingMarkGroups?: PrintingMarkGroups | null;
   embedding: Float32Array;
   backEmbedding: Float32Array | null;
@@ -24,6 +25,7 @@ export interface CardMatchIndexPageRow extends Record<string, unknown> {
   promo_printing: boolean;
   printed_language_code: boolean | null;
   printed_set_total: number | null;
+  play_pokemon_stamp: boolean | null;
   match_flags_stored: boolean;
   printing_mark_groups: PrintingMarkGroups | null;
   embedding: Buffer;
@@ -93,6 +95,7 @@ export interface CardMatchSegment extends CardMatchEmbeddingArrays {
   promoPrinting: Uint8Array;
   printedLanguageCode: Int8Array;
   printedSetTotals: Int32Array;
+  playPokemonStamp: Int8Array;
   printingMarkRegionKeys: string[];
   printingMarkGroupKeys: string[];
   printingMarkGroupIds: Int32Array;
@@ -118,6 +121,11 @@ export interface CardMatchSegmentBuilder {
   add(row: CardMatchSourceRow): void;
   finish(): CardMatchSegment;
 }
+
+export type CardMatchRowFlag = (
+  segment: CardMatchSegment,
+  row: number,
+) => boolean | null;
 
 export interface CardFaceMatch {
   segment: CardMatchSegment;
@@ -182,6 +190,7 @@ export type CardMatchSnapshotArrayField =
   | "promoPrinting"
   | "printedLanguageCode"
   | "printedSetTotals"
+  | "playPokemonStamp"
   | "printingMarkGroupIds"
   | "frontEmbeddings"
   | "frontEmbeddingScales"
@@ -211,6 +220,7 @@ export interface CardMatchFlagsSql {
   promoPrinting: SQL;
   printedLanguageCode: SQL;
   printedSetTotal: SQL;
+  playPokemonStamp: SQL;
   excludedFromMatching: SQL;
   storedFlagsAreCurrent: SQL;
 }

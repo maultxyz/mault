@@ -12,7 +12,12 @@ import {
   pokemonListsNonFoilPrinting,
 } from "./finishes";
 import { CARD_API_HEADERS } from "../../constants/card-search";
-import { POKEMON_FOIL_TYPES_BY_TCGPLAYER_VARIANT } from "../../constants/pokemon";
+import {
+  POKEMON_FOIL_TYPES_BY_TCGPLAYER_VARIANT,
+  POKEMON_PLAY_POKEMON_STAMP_PRODUCT_NAME_SQL_PATTERN,
+  POKEMON_PLAY_POKEMON_STAMP_SET_NAME,
+} from "../../constants/pokemon";
+import { TCGTRACKING_FALLBACK_SOURCE } from "../../constants/tcgtracking";
 import { POKEMON_DEFAULT_URL } from "../../constants/urls";
 import type {
   PokemonCardDetail,
@@ -116,6 +121,7 @@ export const pokemonAdapter: CardSearchAdapter = {
   normalizeStored: (raw) => normalizePokemonCard(raw as PokemonCardDetail),
   excludedFromMatchingSql: sql`(data->>'image') LIKE '%/tcgp/%'`,
   printedSetTotalSql: sql`CASE WHEN data->'set'->'cardCount'->>'official' ~ '^[0-9]+$' THEN (data->'set'->'cardCount'->>'official')::int END`,
+  playPokemonStampSql: sql`(coalesce(data->>'source', '') = ${TCGTRACKING_FALLBACK_SOURCE} AND (coalesce(data->'tcgtrackingSet'->>'name', '') = ${POKEMON_PLAY_POKEMON_STAMP_SET_NAME} OR coalesce(data->'product'->>'name', '') ~* ${POKEMON_PLAY_POKEMON_STAMP_PRODUCT_NAME_SQL_PATTERN}))`,
   printingMarkGroups: pokemonPrintingMarkGroups,
   sourceListsNonFoilPrinting: (card) =>
     pokemonListsNonFoilPrinting(card.raw as PokemonCardDetail | undefined),
@@ -125,6 +131,7 @@ export const pokemonAdapter: CardSearchAdapter = {
       POKEMON_FOIL_TYPES_BY_TCGPLAYER_VARIANT[variant] ?? variant,
     productIdFromRaw: (card) =>
       resolveTcgplayerId((card.raw as PokemonCardDetail).pricing),
+    productIdSql: sql`coalesce(data->'pricing'->'tcgplayer'->'normal'->>'productId', data->'pricing'->'tcgplayer'->'holofoil'->>'productId', data->'pricing'->'tcgplayer'->'reverse-holofoil'->>'productId')`,
     finishProducts: pokemonFinishProducts,
     stampProducts: (card) => pokemonStampProducts(card.raw as PokemonCardDetail),
     subTypes: () => ({
@@ -149,5 +156,6 @@ export const pokemonAdapter: CardSearchAdapter = {
     siteGamePath: "Pokemon",
     productIdFromRaw: (card) =>
       (card.raw as PokemonCardDetail).pricing?.cardmarket?.idProduct,
+    productIdSql: sql`(data->'pricing'->'cardmarket'->>'idProduct')`,
   },
 };

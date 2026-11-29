@@ -3,7 +3,10 @@ import type {
   CsvImportFieldSpec,
   CsvImportType,
 } from "../interfaces/csv-import.interface";
-import { ORDER_IMPORT_HEADER_ALIASES } from "./business.constant";
+import {
+  ORDER_IMPORT_HEADER_ALIASES,
+  ORDER_LINE_IDENTIFYING_FIELDS,
+} from "./business.constant";
 
 export const CSV_IMPORT_TYPES: readonly CsvImportType[] = [
   "orders",
@@ -52,7 +55,9 @@ export const CSV_IMPORT_FIELDS: Record<CsvImportType, readonly CsvImportFieldSpe
     { key: "orderNote", scope: "order" },
     { key: "carrier", scope: "order" },
     { key: "trackingNumber", scope: "order" },
-    { key: "name", scope: "item", required: true },
+    { key: "name", scope: "item" },
+    { key: "tcgplayerId", scope: "item" },
+    { key: "cardmarketId", scope: "item" },
     { key: "setCode", scope: "item" },
     { key: "setName", scope: "item" },
     { key: "collectorNumber", scope: "item" },
@@ -87,6 +92,16 @@ export const CSV_IMPORT_FIELDS: Record<CsvImportType, readonly CsvImportFieldSpe
     { key: "labelUrl", scope: "order" },
     { key: "shippedDate", scope: "order" },
   ],
+};
+
+export const CSV_IMPORT_REQUIRED_ONE_OF: Record<
+  CsvImportType,
+  readonly (readonly CsvImportField[])[]
+> = {
+  orders: [ORDER_LINE_IDENTIFYING_FIELDS],
+  picks: [],
+  inventory: [],
+  shipments: [],
 };
 
 export const CSV_IMPORT_SINGLE_ORDER_DEFAULT_NAME = "Imported order";
