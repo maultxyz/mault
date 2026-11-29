@@ -152,6 +152,7 @@ async function loadSegment(
         ${storedOrComputedFlagSql(flags, "is_promo_printing", flags.promoPrinting)} AS promo_printing,
         ${storedOrComputedFlagSql(flags, "printed_language_code", flags.printedLanguageCode)} AS printed_language_code,
         ${storedOrComputedFlagSql(flags, "printed_set_total", flags.printedSetTotal)} AS printed_set_total,
+        ${storedOrComputedFlagSql(flags, "play_pokemon_stamp", flags.playPokemonStamp)} AS play_pokemon_stamp,
         ${flags.storedFlagsAreCurrent} AS match_flags_stored,
         CASE WHEN printing_mark_version = ${PRINTING_MARK_VERSION}
           THEN printing_mark_groups END AS printing_mark_groups,
@@ -204,6 +205,7 @@ async function loadSegment(
         promoPrinting: row.promo_printing === true,
         printedLanguageCode: row.printed_language_code,
         printedSetTotal: row.printed_set_total,
+        playPokemonStamp: row.play_pokemon_stamp,
         printingMarkGroups: row.printing_mark_groups,
         embedding: decodeFrontEmbedding(row.embedding)!,
         backEmbedding: decodeBackEmbedding(row.back_embedding),

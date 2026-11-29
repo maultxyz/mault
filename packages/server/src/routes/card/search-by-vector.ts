@@ -1,10 +1,10 @@
 import {
   decodePrintingMarkGrids,
   parsePrintedLanguageCodeFormValue,
+  PLAY_POKEMON_STAMP_FORM_FIELD,
   PRINTED_LANGUAGE_CODE_FORM_FIELD,
   type CardSearchEmbeddings,
-} from "@magic-vault/shared";
-import { Hono } from "hono";
+} from "@magic-vault/shared";import { Hono } from "hono";
 import {
   findBestMatchAcrossGames,
   matchScopesForGames,
@@ -67,6 +67,9 @@ export const searchByVectorRoute = new Hono<AppEnv>().post(
     const printedLanguageCode = parsePrintedLanguageCodeFormValue(
       body[PRINTED_LANGUAGE_CODE_FORM_FIELD],
     );
+    const playPokemonStamp = parsePrintedLanguageCodeFormValue(
+      body[PLAY_POKEMON_STAMP_FORM_FIELD],
+    );
 
     try {
       const { result, scope } = await findBestMatchAcrossGames(
@@ -87,6 +90,10 @@ export const searchByVectorRoute = new Hono<AppEnv>().post(
             printedLanguageCode:
               matchScope.gameKey === printingMarksGameKey
                 ? printedLanguageCode
+                : null,
+            playPokemonStamp:
+              matchScope.gameKey === printingMarksGameKey
+                ? playPokemonStamp
                 : null,
           }),
       );

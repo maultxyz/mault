@@ -33,8 +33,7 @@ import {
 import { PI_SCAN_PENDING_SAVE_EVENT } from "../../lib/constants/pi-scan";
 import { toPendingSaveEvent } from "../../lib/scan-host/pending-save";
 import { loadSets } from "../bins/shared";
-import { OcrBusyError } from "../../lib/ocr";
-import { attachMatchedCards, findCardMatches, findCardMatchesByOcr } from "../card/shared";
+import { OcrBusyError } from "../../lib/ocr";import { attachMatchedCards, findCardMatches, findCardMatchesByOcr } from "../card/shared";
 import { loadCollections } from "../collections/shared";
 
 function startErrorResponse(c: Context, error: unknown): Response {
@@ -91,6 +90,7 @@ export const scanHostRouter = new Hono<AppEnv>()
     const scopes = Array.isArray(body.scopes) ? body.scopes.filter(isKnownScope) : [];
     if (scopes.length === 0 || scopes.length > MATCH_GAME_KEYS_MAX + 1 || !Array.isArray(body.embeddings?.embedding))
       return c.json({ success: false, message: "Invalid match request." }, 400);
+    const playPokemonStamp = body.playPokemonStamp ?? null;
     const { result: nearest, scope } = await findBestMatchAcrossGames(scopes, (matchScope) =>
       findCardMatches({
         ...matchScope,
@@ -99,6 +99,7 @@ export const scanHostRouter = new Hono<AppEnv>()
         skipsUnloadedIndex: matchScope.gameKey !== body.primaryGameKey,
         printingMarkGrids: matchScope.gameKey === body.primaryGameKey ? body.printingMarkGrids : null,
         printedLanguageCode: matchScope.gameKey === body.primaryGameKey ? body.printedLanguageCode : null,
+        playPokemonStamp: matchScope.gameKey === body.primaryGameKey ? playPokemonStamp : null,
       }),
     );
     const attached = await attachMatchedCards(nearest, scope.gameKey, scope.lang);

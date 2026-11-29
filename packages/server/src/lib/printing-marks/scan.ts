@@ -1,4 +1,6 @@
 import {
+  detectPlayPokemonStampRgba,
+  PLAY_POKEMON_STAMP_GAME_KEYS,
   detectPrintedLanguageCodeRgba,
   PRINTED_LANGUAGE_CODE_BANDS_BY_GAME_KEY,
   printingRegionsOf,
@@ -20,6 +22,14 @@ export async function scanGridsFromImageBuffer(
     gameKey,
     "upright",
   );
+}
+
+export async function playPokemonStampFromImageBuffer(
+  gameKey: string,
+  buffer: Buffer,
+): Promise<boolean | null> {
+  if (!PLAY_POKEMON_STAMP_GAME_KEYS.includes(gameKey)) return null;
+  return detectPlayPokemonStampRgba(await rgbaFromImageBuffer(buffer), gameKey);
 }
 
 export async function printedLanguageCodeFromImageBuffer(

@@ -3,9 +3,7 @@ import { test } from "node:test";
 import {
   cardPriceFor,
   detectCardStampRgba,
-  detectedStampOf,
   FIRST_EDITION_STAMP,
-  PRIZE_PACK_STAMP,
   STAMP_TEMPLATES,
   type PlayingCard,
   type RgbaImage,
@@ -14,7 +12,6 @@ import {
   pokemonStampProducts,
   pokemonStamps,
 } from "../src/lib/adapters/pokemon/stamps";
-import { pokemonTcgtrackingStampProducts } from "../src/lib/adapters/pokemon/tcgtracking-stamps";
 import type { PokemonCardDetail } from "../src/lib/interfaces/pokemon";
 
 const WIDTH = 448;
@@ -85,86 +82,6 @@ test("a stamped copy is priced from its stamp on TCGplayer and from the regular 
   assert.equal(cardPriceFor(card, { isFoil: false, stamp: FIRST_EDITION_STAMP }, "tcgplayer"), 9000);
   assert.equal(cardPriceFor(card, { isFoil: true, stamp: "Staff" }, "tcgplayer"), 400);
   assert.equal(cardPriceFor(card, { isFoil: false, stamp: FIRST_EDITION_STAMP }, "cardmarket"), 250);
-});
-
-function prizePackTemplate() {
-  return STAMP_TEMPLATES.find((template) => template.stamp === PRIZE_PACK_STAMP)!;
-}
-
-function cardWithStampAt(x: number, y: number): RgbaImage {
-  const image = syntheticCard(false);
-  const { region, values } = prizePackTemplate();
-  for (let row = 0; row < region.gridHeight; row++) {
-    for (let column = 0; column < region.gridWidth; column++) {
-      const value = values[row * region.gridWidth + column];
-      const left = Math.floor((x + (column * region.width) / region.gridWidth) * WIDTH);
-      const right = Math.floor((x + ((column + 1) * region.width) / region.gridWidth) * WIDTH);
-      const top = Math.floor((y + (row * region.height) / region.gridHeight) * HEIGHT);
-      const bottom = Math.floor((y + ((row + 1) * region.height) / region.gridHeight) * HEIGHT);
-      for (let py = top; py < bottom; py++) {
-        for (let px = left; px < right; px++) {
-          const offset = (py * WIDTH + px) * 4;
-          image.data[offset] = value;
-          image.data[offset + 1] = value;
-          image.data[offset + 2] = value;
-        }
-      }
-    }
-  }
-  return image;
-}
-
-const prizePackCard = { stamps: [PRIZE_PACK_STAMP] };
-
-test("a Play! Pokémon stamp is found on either side of the art and in a basic Energy's bottom corner", () => {
-  for (const [x, y] of [[0.79, 0.38], [0.74, 0.52], [0.02, 0.55], [0.795, 0.84]]) {
-    const detection = detectCardStampRgba(cardWithStampAt(x, y), prizePackCard);
-    assert.equal(detection?.stamp, PRIZE_PACK_STAMP);
-    assert.equal(detection?.isStampDetected, true, `stamp at ${x}, ${y}`);
-  }
-  assert.equal(detectCardStampRgba(syntheticCard(false), prizePackCard)?.isStampDetected, false);
-  assert.equal(detectCardStampRgba(cardWithStampAt(0.79, 0.38), firstEditionCard)?.stamp, FIRST_EDITION_STAMP);
-});
-
-test("a detected Prize Pack stamp is only kept while its feature flag is on", () => {
-  const detection = { stamp: PRIZE_PACK_STAMP, score: 0.97, isStampDetected: true };
-  assert.equal(detectedStampOf(detection, { isPrizePackStampDetectionEnabled: false }), null);
-  assert.equal(detectedStampOf(detection, { isPrizePackStampDetectionEnabled: true }), PRIZE_PACK_STAMP);
-  assert.equal(
-    detectedStampOf({ stamp: FIRST_EDITION_STAMP, score: 0.9, isStampDetected: true }, { isPrizePackStampDetectionEnabled: false }),
-    FIRST_EDITION_STAMP,
-  );
-});
-
-test("Prize Pack products from TCGplayer add a stamp after TCGdex's own stamped variants", () => {
-  const raw = {
-    variants_detailed: [{ type: "holo", stamp: ["1st-edition"], thirdParty: { tcgplayer: 106999 } }],
-    tcgtrackingStampProducts: [
-      { stamp: PRIZE_PACK_STAMP, isFoil: false, productId: 489317, subTypes: ["Normal", "Holofoil"] },
-    ],
-  } as unknown as PokemonCardDetail;
-  assert.deepEqual(pokemonStamps(raw), ["1st Edition", PRIZE_PACK_STAMP]);
-  assert.deepEqual(pokemonStampProducts(raw).map(({ stamp, productId }) => [stamp, productId]), [
-    ["1st Edition", 106999],
-    [PRIZE_PACK_STAMP, 489317],
-  ]);
-});
-
-test("Prize Pack catalog products map to plain and Cosmos Holo stamp products", () => {
-  const set = { id: 20, name: "Prize Pack Series Cards", abbreviation: null };
-  const product = (id: number, name: string) => ({
-    product: { id, name, number: "193/264", rarity: null, ext_data: null, image_url: null },
-    set,
-  });
-  assert.deepEqual(
-    pokemonTcgtrackingStampProducts(product(1, "Latias - 193/264")).map(({ isFoil, isFinishProduct }) => [isFoil, isFinishProduct]),
-    [[false, false], [true, false]],
-  );
-  assert.deepEqual(
-    pokemonTcgtrackingStampProducts(product(2, "Latias - 193/264 (Cosmos Holo)")).map(({ isFoil, isFinishProduct }) => [isFoil, isFinishProduct]),
-    [[true, true]],
-  );
-  assert.deepEqual(pokemonTcgtrackingStampProducts({ ...product(3, "Latias"), set: { ...set, name: "SWSH08: Fusion Strike" } }), []);
 });
 
 test("Pokémon stamped variants become labelled stamps priced from their own products", () => {

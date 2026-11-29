@@ -868,10 +868,6 @@
       "shareLinkScanVisibility": {
         "name": "Visibilité des photos scannées dans les liens de partage",
         "description": "Ajoute un interrupteur Afficher les photos scannées aux liens de collection, de stockage et d'échange ainsi qu'aux catalogues."
-      },
-      "prizePackStampDetection": {
-        "name": "Détection du tampon Prize Pack",
-        "description": "Les scans marquent les cartes Pokémon portant le tampon Play! Pokémon comme exemplaires Prize Pack, au prix de leur produit Prize Pack sur TCGplayer."
       }
     }
   },

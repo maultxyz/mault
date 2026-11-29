@@ -260,7 +260,7 @@ export const ORG_OCR_SETTING_CACHE_MAX_ENTRIES = 5_000;
 export const CARD_IMAGE_PROXY_CACHE_CONTROL =
   "public, max-age=604800, stale-while-revalidate=86400";
 export const CARD_MATCH_SNAPSHOT_MAGIC = "MVCI";
-export const CARD_MATCH_SNAPSHOT_FORMAT_VERSION = 1;
+export const CARD_MATCH_SNAPSHOT_FORMAT_VERSION = 2;
 export const CARD_MATCH_SNAPSHOT_ALIGNMENT_BYTES = 8;
 export const CARD_MATCH_SNAPSHOT_OBJECT_PREFIX = "system/card-match-index/";
 export const CARD_MATCH_SNAPSHOT_DIRECTORY = "card-match-index";
@@ -276,6 +276,7 @@ export const CARD_MATCH_SNAPSHOT_ARRAY_FIELDS = [
   ["promoPrinting", Uint8Array],
   ["printedLanguageCode", Int8Array],
   ["printedSetTotals", Int32Array],
+  ["playPokemonStamp", Int8Array],
   ["printingMarkGroupIds", Int32Array],
   ["frontEmbeddings", Int8Array],
   ["frontEmbeddingScales", Float32Array],

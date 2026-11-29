@@ -1,3 +1,4 @@
+import type { PlayPokemonStampMatch } from "./play-pokemon-stamp.interface";
 import type { PrintedLanguageCodeMatch } from "./printed-language-code.interface";
 
 export type PrintingMarkKey =
@@ -7,7 +8,6 @@ export type PrintingMarkKey =
   | "editionMarker"
   | "setCodeAndRegulationMark"
   | "firstEditionStamp"
-  | "playPokemonStamp"
   | "foilMarker";
 
 export type PrintingRegionChannel = "luminance" | "redness";
@@ -90,10 +90,16 @@ export interface PrintingMarkMatch {
   skipped?: PrintingMarkSkipReason;
   scanAreas?: string;
   languageCode?: PrintedLanguageCodeMatch;
+  playPokemonStamp?: PlayPokemonStampMatch;
 }
 
 export interface PrintingMarksPayload {
   gameKey: string;
   encoded: string;
   printedLanguageCode: boolean | null;
+  playPokemonStamp: boolean | null;
+}
+
+export interface PrintingMarksFormData {
+  append(name: string, value: string): void;
 }

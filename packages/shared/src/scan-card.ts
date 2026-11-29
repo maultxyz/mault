@@ -20,9 +20,7 @@ export function resolveScanCard(
     isNudgeFoilDetectionEnabled: input.isNudgeFoilDetectionEnabled ?? false,
     isFoilStarDetectionEnabled: input.isFoilStarDetectionEnabled ?? false,
   });
-  const stamp = detectedStampOf(input.diagnostics?.stampDetection, {
-    isPrizePackStampDetectionEnabled: input.isPrizePackStampDetectionEnabled ?? false,
-  });
+  const stamp = detectedStampOf(input.diagnostics?.stampDetection);
   const ruleCard = toRuleCard(card, {
     isFoil: foilType != null,
     foilType,

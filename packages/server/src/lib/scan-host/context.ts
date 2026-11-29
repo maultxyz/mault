@@ -20,7 +20,6 @@ import {
 } from "@magic-vault/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Transaction } from "../../db";
-import { isFeatureEnabled } from "../feature-flags";
 import { collections, feederConfigs, games, orgSettings } from "../../db/schema";
 import { loadSets } from "../../routes/bins/shared";
 import { loadBinContents, loadBinCounts } from "../../routes/collections/cards-query";
@@ -269,10 +268,6 @@ async function loadRunContext(
     foilDetectionEnabled: settings?.foilDetectionEnabled === true,
     highAccuracyScans: settings?.highAccuracyScans === true,
     isFoilStarDetectionEnabled: settings?.foilStarDetectionEnabled === true,
-    isPrizePackStampDetectionEnabled: isFeatureEnabled("prizePackStampDetection", {
-      orgId,
-      isStaff: false,
-    }),
     cardThickness: collection.cardThickness,
     fieldDefinitions,
     foilTypes,

@@ -66,7 +66,6 @@ export interface PiScanRunContext extends PiScanSorterConfiguration {
   ocrEnabled: boolean;
   foilDetectionEnabled: boolean;
   isFoilStarDetectionEnabled: boolean;
-  isPrizePackStampDetectionEnabled?: boolean;
   highAccuracyScans: boolean;
   cardThickness: number | null;
   fieldDefinitions: FieldMeta[];

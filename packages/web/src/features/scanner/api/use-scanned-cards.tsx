@@ -246,10 +246,6 @@ export function ScannedCardsProvider({
   const isFoilStarDetectionEnabledRef = useRef(false);
   isFoilStarDetectionEnabledRef.current =
     orgSettings?.foilStarDetectionEnabled ?? false;
-  const isPrizePackStampDetectionEnabledRef = useRef(false);
-  const { data: billing } = useQuery(billingQueryOptions(activeOrg?.id));
-  isPrizePackStampDetectionEnabledRef.current =
-    billing?.featureFlags?.prizePackStampDetection === true;
 
   useEffect(() => {
     locksRef.current = locks;
@@ -773,8 +769,6 @@ export function ScannedCardsProvider({
       gameKey: collection.game?.key,
       isNudgeFoilDetectionEnabled: isNudgeFoilDetectionEnabledRef.current,
       isFoilStarDetectionEnabled: isFoilStarDetectionEnabledRef.current,
-      isPrizePackStampDetectionEnabled:
-        isPrizePackStampDetectionEnabledRef.current,
       sessionFoilType: scanSettingsRef.current.foilType,
       foilDetection: details?.diagnostics.foilDetection,
       fallbackFoilTypes: collection.game?.foilTypes ?? [],

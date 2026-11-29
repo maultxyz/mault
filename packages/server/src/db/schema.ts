@@ -119,6 +119,7 @@ export const cardImageVectors = pgTable(
     isPromoPrinting: boolean("is_promo_printing"),
     printedLanguageCode: boolean("printed_language_code"),
     printedSetTotal: integer("printed_set_total"),
+    playPokemonStamp: boolean("play_pokemon_stamp"),
     isExcludedFromMatching: boolean("is_excluded_from_matching"),
     matchFlagsFingerprint: integer("match_flags_fingerprint"),
     matchFlagsSourceUpdatedAt: timestamp("match_flags_source_updated_at"),

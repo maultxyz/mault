@@ -35,10 +35,9 @@ function stampedVariants(raw: PokemonCardDetail): PokemonCardVariant[] {
 
 export function pokemonStamps(raw: PokemonCardDetail): string[] {
   return [
-    ...new Set([
-      ...stampedVariants(raw).map((variant) => pokemonStampLabel(variant.stamp!)),
-      ...(raw.tcgtrackingStampProducts ?? []).map((product) => product.stamp),
-    ]),
+    ...new Set(
+      stampedVariants(raw).map((variant) => pokemonStampLabel(variant.stamp!)),
+    ),
   ];
 }
 
@@ -70,10 +69,6 @@ export function pokemonStampProducts(
       productId,
       subTypes: stampSubTypes(variant),
     });
-  }
-  for (const product of raw.tcgtrackingStampProducts ?? []) {
-    const key = `${product.stamp}|${product.isFoil}`;
-    if (!products.has(key)) products.set(key, product);
   }
   return [...products.values()];
 }

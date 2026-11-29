@@ -25,12 +25,14 @@ export function cardMatchFlagsSql(adapter: CardSearchAdapter | undefined): CardM
   const promoPrinting = sql`coalesce(${adapter?.promoPrintingSql ?? sql`false`}, false)`;
   const printedLanguageCode = sql`(${adapter?.printedLanguageCodeSql ?? sql`NULL`})::boolean`;
   const printedSetTotal = sql`(${adapter?.printedSetTotalSql ?? sql`NULL`})::int`;
+  const playPokemonStamp = sql`(${adapter?.playPokemonStampSql ?? sql`NULL`})::boolean`;
   const excludedFromMatching = sql`coalesce(${adapter?.excludedFromMatchingSql ?? sql`false`}, false)`;
   const fingerprint = fingerprintOf([
     rarePrinting,
     promoPrinting,
     printedLanguageCode,
     printedSetTotal,
+    playPokemonStamp,
     excludedFromMatching,
   ]);
   return {
@@ -39,6 +41,7 @@ export function cardMatchFlagsSql(adapter: CardSearchAdapter | undefined): CardM
     promoPrinting,
     printedLanguageCode,
     printedSetTotal,
+    playPokemonStamp,
     excludedFromMatching,
     storedFlagsAreCurrent: sql`coalesce(match_flags_fingerprint = ${fingerprint} AND match_flags_source_updated_at = updated_at, false)`,
   };
@@ -74,6 +77,7 @@ export function cardMatchFlagsFillBatchSql(
           is_promo_printing = ${flags.promoPrinting},
           printed_language_code = ${flags.printedLanguageCode},
           printed_set_total = ${flags.printedSetTotal},
+          play_pokemon_stamp = ${flags.playPokemonStamp},
           is_excluded_from_matching = ${flags.excludedFromMatching},
           match_flags_fingerprint = ${flags.fingerprint},
           match_flags_source_updated_at = updated_at

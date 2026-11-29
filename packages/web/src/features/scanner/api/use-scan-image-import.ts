@@ -6,7 +6,6 @@ import {
 } from "@/features/collections/lib/card-page-cache";
 import { orgSettingsQueryOptions } from "@/features/companies/api/org-settings";
 import { useOrg } from "@/features/companies/api/use-organization";
-import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { usePendingScanSaves } from "@/features/scanner/api/use-pending-scan-saves";
 import { releaseCanvases } from "@/features/scanner/lib/scan-canvas";
 import {
@@ -51,9 +50,6 @@ export function useScanImageImport(
   const { data: orgSettings } = useQuery(
     orgSettingsQueryOptions(activeOrg?.id),
   );
-  const isPrizePackStampDetectionEnabled = useFeatureFlag(
-    "prizePackStampDetection",
-  );
   const [items, setItems] = useState<ScanImageImportItem[]>([]);
   const [isRunning, setIsRunning] = useState(false);
   const [hasHaltedOnFailure, setHasHaltedOnFailure] = useState(false);
@@ -81,7 +77,6 @@ export function useScanImageImport(
     gameKey: gameKey || undefined,
     gameFoilTypes: targetGame?.foilTypes ?? [],
     isFoilStarDetectionEnabled: orgSettings?.foilStarDetectionEnabled ?? false,
-    isPrizePackStampDetectionEnabled,
   };
   const latestRef = useRef(latest);
   latestRef.current = latest;
@@ -120,7 +115,6 @@ export function useScanImageImport(
         gameKey: targetGameKey,
         gameFoilTypes,
         isFoilStarDetectionEnabled,
-        isPrizePackStampDetectionEnabled,
       } = latestRef.current;
       updateItem(item.id, { status: "identifying" });
       let sourceCanvas: HTMLCanvasElement | null = null;
@@ -190,9 +184,8 @@ export function useScanImageImport(
               isFoil: foilType != null || undefined,
               foilType: foilType ?? undefined,
               stamp:
-                detectedStampOf(outcome.matched?.diagnostics.stampDetection, {
-                  isPrizePackStampDetectionEnabled,
-                }) ?? undefined,
+                detectedStampOf(outcome.matched?.diagnostics.stampDetection) ??
+                undefined,
               scannedAt,
               capturedImageUrl,
               alternativeMatches: outcome.alternativeMatches.length

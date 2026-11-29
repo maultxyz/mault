@@ -56,6 +56,7 @@ function evidence(overrides: Partial<TextRankedPrintingEvidence>): TextRankedPri
     isPreferredSet: false,
     matchesPrintedPromo: true,
     matchesPrintedLanguageCode: true,
+    matchesPlayPokemonStamp: true,
     setLineMatch: false,
     letteredNumberMatch: false,
     numberMatch: false,
@@ -70,6 +71,12 @@ test("with the same text evidence, OCR prefers the regular printing over a close
   const promo = evidence({ rarePrinting: true, numberMatch: true, distance: 0.15 });
   const regular = evidence({ numberMatch: true, distance: 0.25 });
   assert.deepEqual([promo, regular].sort(compareTextRankedPrintings), [regular, promo]);
+});
+
+test("a printing that agrees with the detected Play! Pokémon stamp wins over a closer one with the same number", () => {
+  const stamped = evidence({ numberMatch: true, distance: 0.25 });
+  const plain = evidence({ numberMatch: true, matchesPlayPokemonStamp: false, distance: 0.1 });
+  assert.deepEqual([plain, stamped].sort(compareTextRankedPrintings), [stamped, plain]);
 });
 
 test("a promo the collector line points to wins over the regular printing", () => {

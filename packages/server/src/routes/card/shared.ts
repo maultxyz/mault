@@ -15,7 +15,6 @@ import {
   PRINTING_MARK_MAX_LEADER_DISTANCE_GAP,
   PRINTING_MARK_REORDER_MARGIN,
   readPrintedLanguage,
-  type PrintedLanguageCodeMatch,
   type PrintingMarkScanGrids,
 } from "@magic-vault/shared";
 import { sql, type SQL } from "drizzle-orm";
@@ -55,8 +54,9 @@ import {
   nameOfRow,
   setCodeOfRow,
   closestRegularPrinting,
-  closestPrintingWithLanguageCode,
-  printedLanguageCodeOfCard,
+  closestPrintingWithFlag,
+  flagOfCard,
+  playPokemonStampOfRow,
   printedLanguageCodeOfRow,
   printingMarkGroupsOfRow,
   faceDistance,
@@ -66,18 +66,22 @@ import {
 import { cardsWithSimilarName } from "../../lib/card-name-trigrams";
 import type {
   CardFaceMatch,
+  CardMatchRowFlag,
   CardMatchSegment,
   OcrCandidateRow,
 } from "../../lib/interfaces/card-match-index";
 import type {
   CardMatchCandidate,
+  CardMatchRow,
   CardMatchSearchResult,
+  DetectedFlagChoice,
   CardTextMatchParams,
   CardTextMatchResult,
   CollectionMatchScope,
 } from "../../lib/interfaces/card-search";
 import { ocrRegions } from "../../lib/ocr";
 import {
+  playPokemonStampFromImageBuffer,
   printedLanguageCodeFromImageBuffer,
   scanGridsFromImageBuffer,
 } from "../../lib/printing-marks/scan";
@@ -245,44 +249,33 @@ function regularPrintingOf(
     : undefined;
 }
 
-function agreesWithPrintedLanguageCode(
-  printingHasLanguageCode: boolean | null,
-  detectedLanguageCode: boolean | null,
+function agreesWithDetectedFlag(
+  printingFlag: boolean | null,
+  detected: boolean | null,
 ): boolean {
-  return (
-    detectedLanguageCode === null ||
-    printingHasLanguageCode === null ||
-    printingHasLanguageCode === detectedLanguageCode
-  );
+  return detected === null || printingFlag === null || printingFlag === detected;
 }
 
-function printingMatchingLanguageCode(
+function printingMatchingDetectedFlag(
   leader: { cardId: string; name: string; distance: number },
-  printedLanguageCode: boolean | null,
+  detected: boolean | null,
+  flagOfRow: CardMatchRowFlag,
   segments: CardMatchSegment[],
   query: Float32Array,
   nearestDistance: number,
-): { match: PrintedLanguageCodeMatch; face: CardFaceMatch | null } | null {
-  if (printedLanguageCode === null) return null;
-  const leaderLanguageCode = printedLanguageCodeOfCard(segments, leader.cardId);
+): DetectedFlagChoice | null {
+  if (detected === null) return null;
+  const leaderFlag = flagOfCard(segments, leader.cardId, flagOfRow);
   const unchanged = {
-    match: {
-      detected: printedLanguageCode,
-      cardId: null,
-      replacedCardId: null,
-    },
+    match: { detected, cardId: null, replacedCardId: null },
     face: null,
   };
-  if (
-    leaderLanguageCode === null ||
-    leaderLanguageCode === printedLanguageCode
-  ) {
-    return unchanged;
-  }
-  const face = closestPrintingWithLanguageCode(
+  if (leaderFlag === null || leaderFlag === detected) return unchanged;
+  const face = closestPrintingWithFlag(
     segments,
     leader.name,
-    printedLanguageCode,
+    flagOfRow,
+    detected,
     query,
   );
   if (
@@ -293,12 +286,31 @@ function printingMatchingLanguageCode(
   }
   return {
     match: {
-      detected: printedLanguageCode,
+      detected,
       cardId: cardIdOfRow(face.segment, face.row),
       replacedCardId: leader.cardId,
     },
     face,
   };
+}
+
+function withFaceAsLeader<T extends CardMatchRow>(
+  rows: T[],
+  face: CardFaceMatch | null | undefined,
+): T[] {
+  if (!face) return rows;
+  const cardId = cardIdOfRow(face.segment, face.row);
+  return [
+    {
+      ...rows[0],
+      id: cardId,
+      cardId,
+      lang: face.segment.lang,
+      setCode: setCodeOfRow(face.segment, face.row),
+      distance: face.distance,
+    },
+    ...rows.filter((row) => row.cardId !== cardId),
+  ];
 }
 
 export async function findCardMatches({
@@ -307,6 +319,7 @@ export async function findCardMatches({
   skipsUnloadedIndex = false,
   printingMarkGrids,
   printedLanguageCode = null,
+  playPokemonStamp = null,
   ...scope
 }: CollectionMatchScope & {
   embeddings: CardSearchEmbeddings;
@@ -314,6 +327,7 @@ export async function findCardMatches({
   skipsUnloadedIndex?: boolean;
   printingMarkGrids?: PrintingMarkScanGrids | null;
   printedLanguageCode?: boolean | null;
+  playPokemonStamp?: boolean | null;
 }): Promise<CardMatchSearchResult> {
   const { gameKey, lang } = scope;
   const segments = skipsUnloadedIndex
@@ -429,31 +443,27 @@ export async function findCardMatches({
     : rows;
   const languageCodeChoice = markWinner
     ? null
-    : printingMatchingLanguageCode(
+    : printingMatchingDetectedFlag(
         promotedRows[0],
         printedLanguageCode,
+        printedLanguageCodeOfRow,
         segments,
         query,
         nearest[0].distance,
       );
-  const languageCodeFace = languageCodeChoice?.face;
-  const ranked = languageCodeFace
-    ? [
-        {
-          ...promotedRows[0],
-          id: cardIdOfRow(languageCodeFace.segment, languageCodeFace.row),
-          cardId: cardIdOfRow(languageCodeFace.segment, languageCodeFace.row),
-          lang: languageCodeFace.segment.lang,
-          setCode: setCodeOfRow(languageCodeFace.segment, languageCodeFace.row),
-          distance: languageCodeFace.distance,
-        },
-        ...promotedRows.filter(
-          (row) =>
-            row.cardId !==
-            cardIdOfRow(languageCodeFace.segment, languageCodeFace.row),
-        ),
-      ]
-    : promotedRows;
+  const languageCodeRanked = withFaceAsLeader(
+    promotedRows,
+    languageCodeChoice?.face,
+  );
+  const stampChoice = printingMatchingDetectedFlag(
+    languageCodeRanked[0],
+    playPokemonStamp,
+    playPokemonStampOfRow,
+    segments,
+    query,
+    nearest[0].distance,
+  );
+  const ranked = withFaceAsLeader(languageCodeRanked, stampChoice?.face);
 
   const [leader] = ranked;
   const leaderSegment = segments.find(
@@ -495,9 +505,14 @@ export async function findCardMatches({
     success: true,
     data: matchList.length > 0 ? matchList : null,
     nearestDistance,
-    printingMarks: languageCodeChoice
-      ? { ...markRanking.diagnostics, languageCode: languageCodeChoice.match }
-      : markRanking.diagnostics,
+    printingMarks:
+      languageCodeChoice || stampChoice
+        ? {
+            ...markRanking.diagnostics,
+            ...(languageCodeChoice ? { languageCode: languageCodeChoice.match } : {}),
+            ...(stampChoice ? { playPokemonStamp: stampChoice.match } : {}),
+          }
+        : markRanking.diagnostics,
   };
 }
 
@@ -614,6 +629,7 @@ export async function findCardMatchesByText({
   preferredSetCodes,
   printedPromo = null,
   printedLanguageCode = null,
+  playPokemonStamp = null,
   printingMarkGrids,
   ...scope
 }: CardTextMatchParams): Promise<CardTextMatchResult> {
@@ -695,9 +711,13 @@ export async function findCardMatchesByText({
       matchesPrintedPromo:
         printedPromo == null ||
         (segment.promoPrinting[row] === 1) === printedPromo,
-      matchesPrintedLanguageCode: agreesWithPrintedLanguageCode(
+      matchesPrintedLanguageCode: agreesWithDetectedFlag(
         printedLanguageCodeOfRow(segment, row),
         printedLanguageCode,
+      ),
+      matchesPlayPokemonStamp: agreesWithDetectedFlag(
+        playPokemonStampOfRow(segment, row),
+        playPokemonStamp,
       ),
       rarePrinting: segment.rarePrinting[row] === 1,
       printingMarkGroups: printingMarkGroupsOfRow(segment, row),
@@ -710,6 +730,7 @@ export async function findCardMatchesByText({
       printing.matchesPrintedPromo === textLeader.matchesPrintedPromo &&
       printing.matchesPrintedLanguageCode ===
         textLeader.matchesPrintedLanguageCode &&
+      printing.matchesPlayPokemonStamp === textLeader.matchesPlayPokemonStamp &&
       printing.letteredNumberMatch === textLeader.letteredNumberMatch &&
       printing.numberMatch === textLeader.numberMatch &&
       printing.setTotalMatch === textLeader.setTotalMatch,
@@ -903,12 +924,15 @@ export async function findCardMatchesByOcr(
     { primary, fallback, regions: readRegions },
     printingMarkGrids,
     printedLanguageCode,
+    playPokemonStamp,
   ] = await Promise.all([
     ocrRegions(buffer, regions, trace, params.refusesWhenOcrIsBusy),
     params.printingMarkGrids ??
       scanGridsFromImageBuffer(params.gameKey, buffer),
     params.printedLanguageCode ??
       printedLanguageCodeFromImageBuffer(params.gameKey, buffer),
+    params.playPokemonStamp ??
+      playPokemonStampFromImageBuffer(params.gameKey, buffer),
   ]);
   const readout = mergeReadouts(primary, fallback);
   const scopedToPrintedLanguage = await printedLanguageScope(params, readout);
@@ -935,6 +959,7 @@ export async function findCardMatchesByOcr(
       ...scopedParams,
       printingMarkGrids,
       printedLanguageCode,
+      playPokemonStamp,
     });
     return imageMatchInPrintedLanguage.data
       ? { ...imageMatchInPrintedLanguage, ocr }
@@ -962,6 +987,7 @@ export async function findCardMatchesByOcr(
     ...scopedParams,
     printedPromo,
     printedLanguageCode,
+    playPokemonStamp,
     printingMarkGrids,
   };
   if (nameCandidates.length === 0) {

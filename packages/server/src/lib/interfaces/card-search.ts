@@ -4,12 +4,27 @@ import type {
   OcrDiagnostics,
   OcrReadout,
   PlayingCard,
+  PrintedLanguageCodeMatch,
   PrintingMarkGroups,
   PrintingMarkMatch,
   PrintingMarkScanGrids,
   SearchCardMatch,
 } from "@magic-vault/shared";
 import type { SQL } from "drizzle-orm";
+import type { CardFaceMatch } from "./card-match-index";
+
+export interface DetectedFlagChoice {
+  match: PrintedLanguageCodeMatch;
+  face: CardFaceMatch | null;
+}
+
+export interface CardMatchRow {
+  id: string;
+  cardId: string;
+  lang: string;
+  setCode: string;
+  distance: number;
+}
 
 export interface PrintingQuery {
   setCode: string | null;
@@ -81,6 +96,7 @@ export interface CardSearchAdapter {
   promoPrintingSql?: SQL;
   printedLanguageCodeSql?: SQL;
   printedSetTotalSql?: SQL;
+  playPokemonStampSql?: SQL;
   releasedAtSql?: SQL;
   releaseSequenceSql?: SQL;
   excludedFromMatchingSql?: SQL;
@@ -186,6 +202,7 @@ export interface TextRankedPrintingEvidence {
   isPreferredSet: boolean;
   matchesPrintedPromo: boolean;
   matchesPrintedLanguageCode: boolean;
+  matchesPlayPokemonStamp: boolean;
   setLineMatch: boolean;
   letteredNumberMatch: boolean;
   numberMatch: boolean;
@@ -222,6 +239,7 @@ export interface CardTextMatchParams {
   preferredSetCodes?: string[];
   printedPromo?: boolean | null;
   printedLanguageCode?: boolean | null;
+  playPokemonStamp?: boolean | null;
   printingMarkGrids?: PrintingMarkScanGrids | null;
   refusesWhenOcrIsBusy?: boolean;
 }

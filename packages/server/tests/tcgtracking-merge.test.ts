@@ -24,15 +24,13 @@ function mtg(id: string, number = "1", extra = {}): SyncSourceCard {
 
 async function merge(context: TestContext, game: string, cards: SyncSourceCard[], entries: TcgtrackingCatalogEntry[], stored: object[] = []) {
   context.mock.method(db, "select", () => ({ from: () => ({ where: async () => stored }) }));
-  const sets = [...new Map(entries.map(({ set }) => [set.id, set])).values()];
-  const entriesInSet = (setId: number) => entries.filter(({ set }) => set.id === setId);
   context.mock.method(globalThis, "fetch", async (url: string | URL | Request) => {
     const path = String(url);
-    if (path.endsWith("/sets")) {
-      return Response.json({ sets: sets.map((set) => ({ ...set, product_count: entriesInSet(set.id).length })) });
-    }
+    const sets = [...new Map(entries.map(({ set }) => [set.id, set])).values()];
+    const productsOf = (setId: number) => entries.filter(({ set }) => set.id === setId).map(({ product }) => product);
+    if (path.endsWith("/sets")) return Response.json({ sets: sets.map((set) => ({ ...set, product_count: productsOf(set.id).length })) });
     const setId = Number(path.match(/\/sets\/(\d+)\/cards$/)?.[1]);
-    if (setId) return Response.json({ products: entriesInSet(setId).map(({ product }) => product) });
+    if (setId) return Response.json({ products: productsOf(setId) });
     throw new Error(`Unexpected network request: ${path}`);
   });
   return mergeTcgtrackingCatalog(game, cards, "en", () => {});
@@ -78,6 +76,44 @@ if (process.env.MAULT_MERGE_HEAP_FIXTURE === "1") {
     assert.equal(JSON.parse(result[4].data).supersededByCardId, "1");
   });
 
+  test("Pokémon adds every TCGplayer printing TCGdex lacks as its own card", async (context) => {
+    const baseSet = { id: 1, name: "Base Set", abbreviation: "BS", published_on: "1999-01-09" };
+    const prizePack = { id: 2, name: "Prize Pack Series Cards", abbreviation: null, published_on: "2022-11-30" };
+    const inSet = (set: typeof baseSet | typeof prizePack, id: number, name: string, number: string | null, extra = {}) =>
+      ({ ...entry(id, name, "", extra), product: { ...entry(id, name, "", extra).product, number }, set });
+    const pokemon = (localId: string, name: string, extra = {}) =>
+      source(`base1-${localId}`, { id: `base1-${localId}`, localId, name, set: { id: "base1", name: "Base Set" }, ...extra });
+    const cards = [
+      pokemon("4", "Charizard"),
+      pokemon("58", "Pikachu"),
+      pokemon("2", "Blastoise", { variants_detailed: [{ type: "holo", stamp: ["1st-edition"], thirdParty: { tcgplayer: 105 } }] }),
+    ];
+    const result = await merge(context, "pokemon", cards, [
+      inSet(baseSet, 101, "Charizard", "4/102"),
+      inSet(baseSet, 102, "Pikachu", "58/102"),
+      inSet(baseSet, 103, "Pikachu (Red Cheeks)", "58/102"),
+      inSet(baseSet, 104, "Blastoise", "2/102"),
+      inSet(baseSet, 105, "Blastoise (1st Edition)", "2/102"),
+      inSet(prizePack, 201, "Charizard - 4/102", "4/102"),
+      inSet(prizePack, 202, "Water Energy (Prize Pack Series 3)", null),
+      inSet(prizePack, 203, "Code Card - Prize Pack Series Three", null, { rarity: "Code Card" }),
+      inSet(prizePack, 204, "Greninja V-UNION [Set of 4]", null),
+    ]);
+    assert.deepEqual(
+      result.slice(0, 3).map((card) => JSON.parse(card.data).tcgtrackingProductId),
+      [101, 102, 104],
+    );
+    const fallbacks = result.slice(3);
+    assert.deepEqual(fallbacks.map(({ id, name }) => [id, name]), [
+      ["tcgp-103", "Pikachu (Red Cheeks)"],
+      ["tcgp-201", "Charizard"],
+      ["tcgp-202", "Water Energy (Prize Pack Series 3)"],
+    ]);
+    assert.equal(fallbacks[0].setCode, "base1");
+    assert.equal(fallbacks[1].setCode, "2");
+    assert.equal(JSON.parse(fallbacks[1].data).name, "Charizard");
+  });
+
   test("Gundam parallel matching still reads raw rarity and card number", async (context) => {
     const cards = [source("GD01-001", { card_number: "GD01-001", name: "Pilot", rarity: "R" }), source("parallel", { product_id: "parallel", card_number: "GD01-001", name: "Pilot", rarity: "R+" })];
     const result = await merge(context, "gundam", cards, [entry(21, "Pilot", "GD01-001", { rarity: "R" }), entry(22, "Pilot (R+)", "GD01-001", { rarity: "R+" })]);
@@ -90,36 +126,6 @@ if (process.env.MAULT_MERGE_HEAP_FIXTURE === "1") {
     const result = await merge(context, "sorcery", cards, [entry(31, "Avatar", "1"), entry(32, "Avatar (Foil)", "1")]);
     assert.equal(JSON.parse(result[0].data).tcgtrackingProductId, 31);
     assert.deepEqual(JSON.parse(result[0].data).tcgtrackingFinishProducts, [{ foilType: "Foil", productId: 32 }]);
-  });
-
-  test("Pokémon Prize Pack products become stamp products on the one card they reprint", async (context) => {
-    const pokemon = (id: string, localId: string, name: string, setId: string, total: number, extra = {}) =>
-      source(id, { id, localId, name, set: { id: setId, name: setId, cardCount: { official: total } }, ...extra });
-    const cards = [
-      pokemon("swsh8-193", "193", "Latias", "swsh8", 264, { pricing: { tcgplayer: { normal: { productId: 253349 } } } }),
-      pokemon("sv01-193", "193", "Latias", "sv01", 198),
-      pokemon("a-010", "010", "Pikachu", "a", 100),
-      pokemon("b-010", "010", "Pikachu", "b", 100),
-    ];
-    const prizePack = { id: 20, name: "Prize Pack Series Cards", abbreviation: null, published_on: "2022-11-30" };
-    const inPrizePack = (id: number, name: string, number: string): TcgtrackingCatalogEntry => ({
-      ...entry(id, name, number),
-      set: prizePack,
-    });
-    const result = await merge(context, "pokemon", cards, [
-      entry(253349, "Latias", "193/264"),
-      inPrizePack(489317, "Latias - 193/264", "193/264"),
-      inPrizePack(489318, "Latias - 193/264 (Cosmos Holo)", "193/264"),
-      inPrizePack(489400, "Pikachu - 010/100", "010/100"),
-    ]);
-    assert.deepEqual(result.map(({ id }) => id), ["swsh8-193", "sv01-193", "a-010", "b-010"]);
-    assert.deepEqual(JSON.parse(result[0].data).tcgtrackingStampProducts, [
-      { stamp: "Prize Pack", isFoil: true, productId: 489318, subTypes: ["Holofoil", "Reverse Holofoil", "Normal"] },
-      { stamp: "Prize Pack", isFoil: false, productId: 489317, subTypes: ["Normal", "Holofoil"] },
-    ]);
-    assert.equal(JSON.parse(result[1].data).tcgtrackingStampProducts, undefined);
-    assert.equal(JSON.parse(result[2].data).tcgtrackingStampProducts, undefined);
-    assert.equal(JSON.parse(result[3].data).tcgtrackingStampProducts, undefined);
   });
 
   test("catalog merge does not retain every parsed raw card under a constrained heap", () => {

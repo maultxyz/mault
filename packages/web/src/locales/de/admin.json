@@ -868,10 +868,6 @@
       "shareLinkScanVisibility": {
         "name": "Sichtbarkeit gescannter Fotos in Freigabelinks",
         "description": "Fügt Sammlungs-, Lager- und Tauschlinks sowie Shop-Katalogen einen Schalter Gescannte Fotos zeigen hinzu."
-      },
-      "prizePackStampDetection": {
-        "name": "Prize-Pack-Stempelerkennung",
-        "description": "Scans markieren Pokémon-Karten mit dem Play!-Pokémon-Stempel als Prize-Pack-Exemplare, bepreist über ihr Prize-Pack-Produkt bei TCGplayer."
       }
     }
   },

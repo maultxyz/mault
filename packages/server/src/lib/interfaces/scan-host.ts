@@ -34,6 +34,7 @@ export interface ScanHostMatchRequest {
   preferredSetCodes: string[];
   printingMarkGrids: PrintingMarkScanGrids | null;
   printedLanguageCode: boolean | null;
+  playPokemonStamp?: boolean | null;
 }
 
 export interface ScanHostOcrRequest {

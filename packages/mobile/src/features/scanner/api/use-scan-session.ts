@@ -717,8 +717,6 @@ export function useScanSession({
           isNudgeFoilDetectionEnabled: false,
           isFoilStarDetectionEnabled:
             ctx.orgSettings?.foilStarDetectionEnabled ?? false,
-          isPrizePackStampDetectionEnabled:
-            ctx.billing?.featureFlags?.prizePackStampDetection === true,
           alternativeMatches: outcome.alternativeMatches,
           sessionFoilType: scanSettingsRef.current.foilType,
           fallbackFoilTypes: ctx.collection.game?.foilTypes ?? [],
