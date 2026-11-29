@@ -369,6 +369,104 @@
         "title": "Wareneingang abschließen",
         "content": "Schließe den Wareneingang hier ab, sobald du bezahlt hast, egal ob Kundschaft, Händlerrechnung oder Bulk-Posten, ohne den Scanner zu verlassen."
       }
+    },
+    "pricingRules": {
+      "triggerTooltip": "So funktionieren Preisregeln",
+      "welcome": {
+        "title": "Preisregeln bestimmen deine Preise",
+        "content": "Jede Regel wählt bestimmte Karten aus und legt fest, wie sie bepreist werden. Mault setzt damit den Verkaufspreis jeder Karte in deinem Bestand."
+      },
+      "list": {
+        "title": "Deine Regeln der Reihe nach",
+        "content": "Regeln werden von oben nach unten geprüft, und die erste passende Regel setzt den Preis einer Karte. Eine Regel mit Aus bleibt erhalten, wird aber übersprungen."
+      },
+      "controls": {
+        "title": "Schalten, sortieren und bearbeiten",
+        "content": "Mit dem Schalter aktivierst oder deaktivierst du eine Regel, mit den Pfeilen verschiebst du sie nach oben oder unten, und mit dem Stift öffnest du sie im Editor."
+      },
+      "everythingElse": {
+        "title": "Alles andere",
+        "content": "Diese Regel steht immer am Ende und bepreist jede Karte, zu der keine andere Regel passt. So hat jede Karte einen Preis. Du kannst sie bearbeiten, aber nicht verschieben oder entfernen."
+      },
+      "add": {
+        "title": "Regel hinzufügen",
+        "content": "Erstelle eine Regel aus einem Beispiel oder von Grund auf, zum Beispiel um den Markt zu unterbieten oder für Foils mehr zu verlangen."
+      },
+      "autoReprice": {
+        "title": "Automatisch neu bepreisen",
+        "content": "Wenn das aktiv ist, laufen deine Regeln nach dem nächtlichen Preisupdate über den ganzen Bestand. Jeder Lauf erscheint unter Aktivität."
+      },
+      "reprice": {
+        "title": "Jetzt neu bepreisen",
+        "content": "Wende deine Regeln sofort auf den ganzen Bestand an. Du siehst die Änderungen, bevor etwas aktualisiert wird. Speichere vorher deine Änderungen."
+      }
+    },
+    "pricingRuleEditor": {
+      "triggerTooltip": "So funktioniert diese Preisregel",
+      "welcome": {
+        "title": "Eine Preisregel erstellen",
+        "content": "Eine Regel beantwortet drei Fragen: welche Karten, welcher Preis und welche Grenzen. Diese Tour erklärt jede Option."
+      },
+      "templates": {
+        "title": "Mit einem Beispiel beginnen",
+        "content": "Wähle das Beispiel, das deinem Ziel am nächsten kommt, und es füllt alle Schritte für dich aus. Du kannst danach alles ändern."
+      },
+      "name": {
+        "title": "Name der Regel",
+        "content": "Nur du siehst den Namen. Wähle einen, der dich daran erinnert, wofür die Regel da ist."
+      },
+      "enabled": {
+        "title": "Regel ist aktiv",
+        "content": "Schalte das aus, um die Regel zu behalten, ohne sie zu nutzen. Karten gehen dann zur nächsten Regel weiter."
+      },
+      "cardsScope": {
+        "title": "Schritt 1: welche Karten",
+        "content": "Alle meine Karten bepreist jede Karte. Mit Nur bestimmte Karten grenzt du die Auswahl mit Filtern ein."
+      },
+      "cardsFilters": {
+        "title": "Kartenfilter",
+        "content": "Mit Nur bestimmte Karten: Spiel beschränkt die Regel auf ein Spiel, Ausführung auf Foil oder Nicht-Foil, die Wertfelder auf eine Preisspanne, Zustand auf die angehakten Zustände und Set-Codes oder Seltenheiten auf die, die du einträgst. Leere Filter passen zu jeder Karte."
+      },
+      "cardsMore": {
+        "title": "Weitere Filter",
+        "content": "Wie viele Verkäufer sie haben filtert nach der Zahl der TCGplayer-Angebote, denn wenige Angebote bedeuten meist, dass du mehr verlangen kannst. Wie sich der Preis entwickelt filtert nach der Preisänderung über 7 oder 30 Tage. Nutze negative Zahlen für fallende Preise."
+      },
+      "startFrom": {
+        "title": "Schritt 2: Ausgangspreis",
+        "content": "Wähle den Preis, von dem die Regel ausgeht: deinen Marktpreis, TCGplayer Markt oder günstigstes Angebot, den TCGplayer-Preis für den Zustand der Karte, Cardmarket günstigstes Angebot, Trend oder 7- und 30-Tage-Durchschnitt oder Card Kingdom. Der Hinweis darunter erklärt deine Auswahl."
+      },
+      "adjust": {
+        "title": "Preis anpassen",
+        "content": "Lass ihn unverändert oder senke beziehungsweise erhöhe ihn um einen Prozentsatz oder einen festen Betrag. Senke ihn zum Beispiel um 5 %, um den Markt zu unterbieten."
+      },
+      "backups": {
+        "title": "Ersatzpreise",
+        "content": "Manche Karten haben keinen Preis aus der gewählten Quelle. Wähle bis zu zwei andere Quellen, die stattdessen genutzt werden. Sie werden der Reihe nach geprüft."
+      },
+      "floor": {
+        "title": "Schritt 3: nie verkaufen unter",
+        "content": "Ein Sicherheitsnetz: Der Preis fällt nie unter eine andere Preisquelle, zum Beispiel den Cardmarket-Trend, auch wenn du ihn senkst."
+      },
+      "minMax": {
+        "title": "Niedrigster und höchster Preis",
+        "content": "Lege ein festes Minimum fest, etwa 0,25 für günstige Karten, und ein Maximum, damit ein Preissprung eine Karte nie zu teuer macht. Lass die Felder leer für keine Grenze."
+      },
+      "margin": {
+        "title": "Gewinn über Einkaufspreis",
+        "content": "Hält den Preis mindestens um diesen Prozentsatz über deinem Einkaufspreis. Das gilt nur für Karten, bei denen du einen Einkaufspreis eingetragen hast."
+      },
+      "rounding": {
+        "title": "Preise runden",
+        "content": "Rundet den Endpreis auf die nächsten 0,25, auf ,99 oder auf einen ganzen Betrag auf oder lässt ihn unverändert."
+      },
+      "summary": {
+        "title": "Diese Regel auf einen Blick",
+        "content": "Die Zusammenfassung beschreibt die Regel in einfachen Worten und zeigt Beispielpreise, damit du sie vor dem Speichern prüfen kannst."
+      },
+      "save": {
+        "title": "Regel speichern",
+        "content": "Speichere, um die Regel deiner Liste hinzuzufügen. Bepreise danach deinen Bestand unter Preise neu, um sie auf vorhandene Karten anzuwenden."
+      }
     }
   }
 }

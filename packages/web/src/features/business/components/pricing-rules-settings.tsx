@@ -70,7 +70,7 @@ export function PricingRulesSettings({
         <Callout variant="warning">{t("pricingRules.changedSinceReprice")}</Callout>
       )}
       {isMobile && <Callout variant="info">{t("pricingRules.editOnDesktop")}</Callout>}
-      <ol className="flex flex-col divide-y rounded-lg bg-foreground/6">
+      <ol className="flex flex-col divide-y rounded-lg bg-foreground/6" data-tour="pricing-rules-list">
         {fields.map((field, index) => {
           const rule = rules[index] ?? field;
           return (
@@ -86,7 +86,10 @@ export function PricingRulesSettings({
                 <PricingRuleSummaryText rule={rule} />
               </div>
               {canEdit && (
-                <div className="flex shrink-0 items-center gap-1.5">
+                <div
+                  className="flex shrink-0 items-center gap-1.5"
+                  data-tour={index === 0 ? "pricing-rule-row-controls" : undefined}
+                >
                   <Controller
                     control={control}
                     name={`sell.rules.${index}.isEnabled`}
@@ -130,7 +133,7 @@ export function PricingRulesSettings({
             </li>
           );
         })}
-        <li className="flex items-start gap-3 px-3 py-2.5">
+        <li className="flex items-start gap-3 px-3 py-2.5" data-tour="pricing-rules-everything-else">
           <span className="mt-0.5 w-5 shrink-0 text-xs text-foreground/70 tabular-nums">
             {fields.length + 1}
           </span>
@@ -159,6 +162,7 @@ export function PricingRulesSettings({
           <div>
             <Button
               variant="outline"
+              data-tour="pricing-rules-add"
               disabled={fields.length >= PRICING_RULES_MAX}
               nativeButton={false}
               render={<Link to={pricingRulePath(PRICING_RULE_NEW_ID)} />}
@@ -176,7 +180,7 @@ export function PricingRulesSettings({
         control={control}
         name="sell.autoRepriceAfterPriceSync"
         render={({ field }) => (
-          <div className="flex items-start gap-3">
+          <div className="flex items-start gap-3" data-tour="pricing-rules-auto-reprice">
             <Switch
               id="pricing-rules-auto-reprice"
               checked={field.value}
@@ -198,7 +202,11 @@ export function PricingRulesSettings({
       {access?.canManageSettings && savedRuleCount > 0 && (
         <div className="flex flex-col gap-1">
           <div>
-            <Button disabled={hasUnsavedChanges} onClick={() => setIsRepriceOpen(true)}>
+            <Button
+              data-tour="pricing-rules-reprice"
+              disabled={hasUnsavedChanges}
+              onClick={() => setIsRepriceOpen(true)}
+            >
               <IconWand />
               {t("pricingRules.reprice")}
             </Button>

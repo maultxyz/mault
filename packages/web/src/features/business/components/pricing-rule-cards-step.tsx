@@ -47,6 +47,7 @@ export function PricingRuleCardsStep({ control, currency, stepNumber }: PricingR
       number={stepNumber}
       title={t("pricingRules.editor.cards.title")}
       description={t("pricingRules.editor.cards.description")}
+      dataTour="pricing-rule-cards"
     >
       <Controller
         control={control}

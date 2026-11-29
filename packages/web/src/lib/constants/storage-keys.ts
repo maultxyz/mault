@@ -35,6 +35,10 @@ export const BUSINESS_SALES_TOUR_COMPLETED_KEY =
   "magic-vault:business-sales-tour-completed";
 export const SCANNER_BUY_TOUR_COMPLETED_KEY =
   "magic-vault:scanner-buy-tour-completed";
+export const PRICING_RULES_TOUR_COMPLETED_KEY =
+  "magic-vault:pricing-rules-tour-completed";
+export const PRICING_RULE_EDITOR_TOUR_COMPLETED_KEY =
+  "magic-vault:pricing-rule-editor-tour-completed";
 export const ONBOARDING_COMPLETED_KEY = "magic-vault:onboarding-completed";
 
 export const ACTIVE_COLLECTION_STORAGE_KEY = "activeCollectionGuid";

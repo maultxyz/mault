@@ -18,10 +18,10 @@ import { useId } from "react";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-export function PricingRuleStep({ number, title, description, children }: PricingRuleStepProps) {
+export function PricingRuleStep({ number, title, description, dataTour, children }: PricingRuleStepProps) {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-4 rounded-card bg-card p-4">
+    <section aria-labelledby={headingId} data-tour={dataTour} className="flex flex-col gap-4 rounded-card bg-card p-4">
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"

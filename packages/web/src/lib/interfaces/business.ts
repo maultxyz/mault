@@ -678,6 +678,7 @@ export interface PricingRuleStepProps {
   number: number;
   title: string;
   description: string;
+  dataTour?: string;
   children: ReactNode;
 }
 

@@ -31,7 +31,7 @@ export function PricingRuleLimitsStep({ control, currency, stepNumber }: Pricing
         control={control}
         name="floorInput"
         render={({ field }) => (
-          <Field className="max-w-md">
+          <Field className="max-w-md" data-tour="pricing-rule-floor">
             <FieldLabel htmlFor={`${id}-floor`}>{t("pricingRules.editor.limits.floorInput")}</FieldLabel>
             <PricingInputSelect
               id={`${id}-floor`}
@@ -47,7 +47,7 @@ export function PricingRuleLimitsStep({ control, currency, stepNumber }: Pricing
           </Field>
         )}
       />
-      <div className="flex flex-wrap gap-4">
+      <div className="flex flex-wrap gap-4" data-tour="pricing-rule-bounds">
         <PricingRuleNumberField
           control={control}
           name="minPrice"
@@ -75,7 +75,7 @@ export function PricingRuleLimitsStep({ control, currency, stepNumber }: Pricing
         control={control}
         name="rounding"
         render={({ field }) => (
-          <Field className="w-64 max-w-full">
+          <Field className="w-64 max-w-full" data-tour="pricing-rule-rounding">
             <FieldLabel htmlFor={`${id}-rounding`}>{t("pricingRules.editor.limits.rounding")}</FieldLabel>
             <Select
               value={field.value}

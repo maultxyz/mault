@@ -18,6 +18,9 @@ import {
   PricingRulesSettingsSkeleton,
 } from "@/features/business/components/pricing-settings-skeletons";
 import { PricingRulesSettings } from "@/features/business/components/pricing-rules-settings";
+import { BusinessTour } from "@/features/business/components/business-tour";
+import { PRICING_RULES_TOUR } from "@/features/business/lib/business-tours";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useOrgSettingsDraft } from "@/features/companies/api/use-org-settings-draft";
 import { ViewTabs } from "@/components/view-tabs";
 import { PRICING_SETTINGS_TAB_PARAM, PRICING_SETTINGS_TABS } from "@/lib/constants/business";
@@ -100,6 +103,7 @@ function MarketPricingSections({ draft }: MarketPricingSectionsProps) {
 function PricingSettingsWithBusiness() {
   const { t } = useTranslation("business");
   const { t: tSettings } = useTranslation("settings");
+  const isMobile = useIsMobile();
   const [searchParams, setSearchParams] = useSearchParams();
   const tab =
     PRICING_SETTINGS_TABS.find((key) => key === searchParams.get(PRICING_SETTINGS_TAB_PARAM)) ??
@@ -142,6 +146,7 @@ function PricingSettingsWithBusiness() {
           <SettingsSection
             heading={t("pricingRules.heading")}
             description={t("pricingRules.description")}
+            action={isMobile ? undefined : <BusinessTour tour={PRICING_RULES_TOUR} />}
           >
             {businessDraft.isLoading ? (
               <SkeletonStatus>
