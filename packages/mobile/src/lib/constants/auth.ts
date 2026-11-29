@@ -1,7 +1,14 @@
 export const JWT_REFRESH_MARGIN_MS = 60_000;
 export const SESSION_RESTORE_RETRY_MIN_MS = 2_000;
 export const SESSION_RESTORE_RETRY_MAX_MS = 30_000;
-export const WEB_SIGN_UP_PATH = "/auth/sign-up";
+export const EMAIL_IN_USE_ERROR = "email-in-use";
+export const VERIFY_EMAIL_ERROR = "verify-email";
+export const SIGN_UP_FAILED_ERROR = "sign-up-failed";
+export const EMAIL_IN_USE_HTTP_STATUSES: readonly number[] = [409, 422];
+export const NEON_EMAIL_IN_USE_ERROR_CODES: readonly string[] = [
+  "USER_ALREADY_EXISTS",
+  "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL",
+];
 export const WEB_FORGOT_PASSWORD_PATH = "/auth/forgot-password";
 export const WEB_PRIVACY_POLICY_PATH = "/privacy";
 export const WEB_TERMS_OF_USE_PATH = "/terms";

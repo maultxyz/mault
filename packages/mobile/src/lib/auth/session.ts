@@ -281,6 +281,10 @@ export async function signIn(email: string, password: string): Promise<SignInRes
   return startSession(await backend.signIn(email.trim(), password));
 }
 
+export async function signUp(name: string, email: string, password: string): Promise<SignInResult> {
+  return startSession(await backend.signUp(name.trim(), email.trim(), password));
+}
+
 export async function signInWithSocialProvider(provider: NeonSocialProvider): Promise<SignInResult> {
   if (!backend.signInWithSocialProvider) return { error: "social" };
   return startSession(await backend.signInWithSocialProvider(provider));

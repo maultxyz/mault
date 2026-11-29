@@ -74,5 +74,5 @@ export async function findMemberSeatOverflow(
 }
 
 export function memberSeatLimitMessage(limit: number): string {
-  return `This organization's plan allows ${limit} member${limit === 1 ? "" : "s"}. Ask the owner to upgrade the plan or remove members.`;
+  return `This organization's plan allows ${limit} member${limit === 1 ? "" : "s"}. Ask the owner to change the plan or remove members.`;
 }

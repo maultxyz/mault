@@ -62,9 +62,11 @@
       "social": "Couldn't sign you in with that account. Try again.",
       "invalid-credentials": "That email or password isn't right. Check them and try again.",
       "rate-limited": "Too many attempts. Wait a moment, then try again.",
-      "sign-in-failed": "Couldn't sign you in. Try again."
+      "sign-in-failed": "Couldn't sign you in. Try again.",
+      "email-in-use": "An account with that email already exists. Sign in instead.",
+      "sign-up-failed": "Couldn't create your account. Try again."
     },
-    "createAccountOnWeb": "New to Mault? Create an account on the web",
+    "createAccount": "New to Mault? Create an account",
     "forgotPassword": "Forgot password?",
     "opensInBrowser": "Opens in your browser",
     "signedOut": {
@@ -73,7 +75,16 @@
       "access-revoked": "Your access changed, so you were signed out. Sign in again to continue."
     },
     "orContinueWith": "Or continue with",
-    "continueWithProvider": "Continue with {{provider}}"
+    "continueWithProvider": "Continue with {{provider}}",
+    "signUp": {
+      "title": "Create account",
+      "name": "Name",
+      "submit": "Create account",
+      "failed": "Couldn't create your account",
+      "verifyEmailTitle": "Check your email",
+      "verifyEmailDescription": "We sent a link to {{email}}. Open it to verify your address, then sign in.",
+      "backToSignIn": "Back to sign in"
+    }
   },
   "collections": {
     "bulk": {
@@ -121,8 +132,8 @@
     "experimental": "Experimental",
     "create": "Create",
     "createFailed": "Couldn't create the collection",
-    "limitReached_one": "Your plan includes {{count}} collection.",
-    "limitReached_other": "Your plan includes {{count}} collections.",
+    "limitReached_one": "Your plan includes {{count}} collection. Higher plans include more.",
+    "limitReached_other": "Your plan includes {{count}} collections. Higher plans include more.",
     "edit": "Edit",
     "editTitle": "Edit collection",
     "editDescription": "Change this collection's name and scan language.",
@@ -1198,8 +1209,9 @@
   "home": {
     "noOrganization": {
       "title": "No organization yet",
-      "description": "Accept an invite from a teammate, or create an organization on the Mault website. Then pull down to refresh.",
-      "refresh": "Check again"
+      "description": "Create an organization to start scanning, or accept an invite from a teammate and check again.",
+      "refresh": "Check again",
+      "create": "Create organization"
     },
     "searchPlaceholder": "Search collections",
     "noSearchResultsTitle": "No collections found",
@@ -1253,7 +1265,14 @@
     },
     "topCards": "Top cards",
     "recentScans": "Recently scanned",
-    "seeAllStats": "All stats"
+    "seeAllStats": "All stats",
+    "organizationNew": {
+      "title": "Create organization",
+      "description": "An organization holds your collections, sorters and settings. You can invite others to it later.",
+      "nameLabel": "Organization name",
+      "submit": "Create organization",
+      "failed": "Couldn't create the organization. Try again."
+    }
   },
   "collection": {
     "cardSize": {
@@ -1699,7 +1718,7 @@
     "mode": {
       "title": "Sorting mode",
       "saveFailed": "Couldn't save the sorting mode",
-      "featureLocked": "Not included in your plan.",
+      "featureLocked": "Not included in your plan. Higher plans include it.",
       "matchedBin": "Scanned cards",
       "matchedBinDescription": "Cards that were identified",
       "unmatchedBin": "Unidentified cards",
@@ -2527,12 +2546,12 @@
       "cancel": "Cancel",
       "membersUnavailable": "Members are managed by your self-hosted server's admin tools.",
       "noInvites": "No pending invites",
-      "memberLimitReached_one": "Your plan includes {{count}} member per organization.",
-      "memberLimitReached_other": "Your plan includes {{count}} members per organization.",
+      "memberLimitReached_one": "Your plan includes {{count}} member per organization. Higher plans include more.",
+      "memberLimitReached_other": "Your plan includes {{count}} members per organization. Higher plans include more.",
       "seatLocked": {
         "title": "You can't use {{name}} right now",
-        "description_one": "This organization's plan allows {{count}} member. Ask the owner to make room.",
-        "description_other": "This organization's plan allows {{count}} members. Ask the owner to make room.",
+        "description_one": "This organization's plan allows {{count}} member. Ask the owner to change the plan or remove members.",
+        "description_other": "This organization's plan allows {{count}} members. Ask the owner to change the plan or remove members.",
         "tryAgain": "Try again",
         "switchHeading": "Switch organization"
       }
@@ -2720,8 +2739,8 @@
         "edit": "Edit {{name}}",
         "delete": "Delete {{name}}",
         "saveFailed": "Couldn't save the notification rules.",
-        "limitReached_one": "Your plan includes {{count}} Discord notification rule.",
-        "limitReached_other": "Your plan includes {{count}} Discord notification rules.",
+        "limitReached_one": "Your plan includes {{count}} Discord notification rule. Higher plans include more.",
+        "limitReached_other": "Your plan includes {{count}} Discord notification rules. Higher plans include more.",
         "andPings": "and pings"
       },
       "ruleDialog": {
@@ -2844,8 +2863,8 @@
         "delete": "Delete {{name}}",
         "saved": "Sound rules saved.",
         "saveFailed": "Couldn't save the sound rules.",
-        "limitReached_one": "Your plan includes {{count}} sound rule.",
-        "limitReached_other": "Your plan includes {{count}} sound rules.",
+        "limitReached_one": "Your plan includes {{count}} sound rule. Higher plans include more.",
+        "limitReached_other": "Your plan includes {{count}} sound rules. Higher plans include more.",
         "deleteConfirm": "This rule stops playing its sound."
       },
       "ruleDialog": {

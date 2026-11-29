@@ -10,6 +10,9 @@ import {
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 import {
+  EMAIL_IN_USE_ERROR,
+  NEON_EMAIL_IN_USE_ERROR_CODES,
+  SIGN_UP_FAILED_ERROR,
   INVALID_CREDENTIALS_ERROR,
   INVALID_CREDENTIALS_HTTP_STATUSES,
   NEON_EMAIL_NOT_VERIFIED_ERROR_CODE,
@@ -44,6 +47,12 @@ async function signInErrorFrom(res: Response): Promise<string> {
   if (body?.code === NEON_EMAIL_NOT_VERIFIED_ERROR_CODE) return "verify-email";
   if (res.status === RATE_LIMITED_HTTP_STATUS) return RATE_LIMITED_ERROR;
   return INVALID_CREDENTIALS_HTTP_STATUSES.includes(res.status) ? INVALID_CREDENTIALS_ERROR : SIGN_IN_FAILED_ERROR;
+}
+
+async function signUpErrorFrom(res: Response): Promise<string> {
+  const body = (await res.json().catch(() => null)) as { code?: string } | null;
+  if (res.status === RATE_LIMITED_HTTP_STATUS) return RATE_LIMITED_ERROR;
+  return NEON_EMAIL_IN_USE_ERROR_CODES.includes(body?.code ?? "") ? EMAIL_IN_USE_ERROR : SIGN_UP_FAILED_ERROR;
 }
 
 async function sessionFrom(res: Response): Promise<AuthBackendSignInResult> {
@@ -173,6 +182,21 @@ export const neonBackend: AuthBackend = {
         headers: neonHeaders(),
         body: JSON.stringify({ email, password }),
       });
+      return await sessionFrom(res);
+    } catch {
+      return { error: "network" };
+    }
+  },
+
+  async signUp(name, email, password) {
+    try {
+      const res = await fetch(`${NEON_AUTH_URL}/sign-up/email`, {
+        method: "POST",
+        credentials: "omit",
+        headers: neonHeaders(),
+        body: JSON.stringify({ name, email, password }),
+      });
+      if (!res.ok) return { error: await signUpErrorFrom(res) };
       return await sessionFrom(res);
     } catch {
       return { error: "network" };

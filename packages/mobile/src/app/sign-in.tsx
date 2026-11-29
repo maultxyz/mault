@@ -1,4 +1,5 @@
 import * as Linking from "expo-linking";
+import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { KeyboardAvoidingView, Platform, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
@@ -13,7 +14,6 @@ import {
   SIGN_IN_BRAND_ICON_SIZE,
   WEB_FORGOT_PASSWORD_PATH,
   WEB_PRIVACY_POLICY_PATH,
-  WEB_SIGN_UP_PATH,
   WEB_TERMS_OF_USE_PATH,
 } from "@/lib/constants/auth";
 import { WEB_URL } from "@/lib/constants/config";
@@ -51,8 +51,8 @@ export default function SignInScreen() {
         />
         <Button
           variant="ghost"
-          label={t("auth.createAccountOnWeb")}
-          onPress={() => void Linking.openURL(`${WEB_URL}${WEB_SIGN_UP_PATH}`)}
+          label={t("auth.createAccount")}
+          onPress={() => router.push("/sign-up")}
         />
         <Button
           variant="ghost"

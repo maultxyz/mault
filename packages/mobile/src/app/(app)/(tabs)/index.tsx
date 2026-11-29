@@ -123,7 +123,12 @@ export default function HomeScreen() {
           icon="account"
           title={t("home.noOrganization.title")}
           description={t("home.noOrganization.description")}
-          action={<Button variant="secondary" label={t("home.noOrganization.refresh")} onPress={() => void refreshOrganizations()} />}
+          action={
+            <View style={{ gap: SPACING.sm }}>
+              <Button label={t("home.noOrganization.create")} onPress={() => router.push("/organization-new")} />
+              <Button variant="secondary" label={t("home.noOrganization.refresh")} onPress={() => void refreshOrganizations()} />
+            </View>
+          }
         />
       ) : overview.isPending ? (
         <View style={{ gap: SPACING.lg + SPACING.xs }}>

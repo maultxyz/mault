@@ -16,7 +16,7 @@ export function dailyScanLimitForPlan(plan: string | undefined): number | null {
 }
 
 export function dailyScanLimitMessage(limit: number | null): string {
-  return `Daily scan limit reached (${limit ?? 0}/day). Upgrade your plan to scan more.`;
+  return `Daily scan limit reached (${limit ?? 0}/day). Higher plans allow more.`;
 }
 
 export async function consumeDailyScan(

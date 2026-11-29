@@ -62,9 +62,11 @@
       "social": "Impossible de vous connecter avec ce compte. Réessayez.",
       "invalid-credentials": "L'adresse e-mail ou le mot de passe est incorrect. Vérifiez-les et réessayez.",
       "rate-limited": "Trop de tentatives. Patientez un instant, puis réessayez.",
-      "sign-in-failed": "Connexion impossible. Réessayez."
+      "sign-in-failed": "Connexion impossible. Réessayez.",
+      "email-in-use": "Un compte existe déjà avec cet e-mail. Connectez-vous plutôt.",
+      "sign-up-failed": "Impossible de créer votre compte. Réessayez."
     },
-    "createAccountOnWeb": "Nouveau sur Mault ? Crée un compte sur le web",
+    "createAccount": "Nouveau sur Mault ? Créer un compte",
     "forgotPassword": "Mot de passe oublié ?",
     "opensInBrowser": "S'ouvre dans votre navigateur",
     "signedOut": {
@@ -73,7 +75,16 @@
       "access-revoked": "Votre accès a changé, vous avez donc été déconnecté. Reconnectez-vous pour continuer."
     },
     "orContinueWith": "Ou continuer avec",
-    "continueWithProvider": "Continuer avec {{provider}}"
+    "continueWithProvider": "Continuer avec {{provider}}",
+    "signUp": {
+      "title": "Créer un compte",
+      "name": "Nom",
+      "submit": "Créer un compte",
+      "failed": "Impossible de créer votre compte",
+      "verifyEmailTitle": "Consultez vos e-mails",
+      "verifyEmailDescription": "Nous avons envoyé un lien à {{email}}. Ouvrez-le pour vérifier votre adresse, puis connectez-vous.",
+      "backToSignIn": "Retour à la connexion"
+    }
   },
   "collections": {
     "bulk": {
@@ -121,8 +132,8 @@
     "experimental": "Expérimental",
     "create": "Créer",
     "createFailed": "Impossible de créer la collection",
-    "limitReached_one": "Votre forfait inclut {{count}} collection.",
-    "limitReached_other": "Votre forfait inclut {{count}} collections.",
+    "limitReached_one": "Votre forfait inclut {{count}} collection. Les forfaits supérieurs en incluent davantage.",
+    "limitReached_other": "Votre forfait inclut {{count}} collections. Les forfaits supérieurs en incluent davantage.",
     "edit": "Modifier",
     "editTitle": "Modifier la collection",
     "editDescription": "Modifie le nom et la langue de scan de cette collection.",
@@ -1198,8 +1209,9 @@
   "home": {
     "noOrganization": {
       "title": "Pas encore d’organisation",
-      "description": "Accepte une invitation de ton équipe ou crée une organisation sur le site de Mault. Tire ensuite vers le bas pour actualiser.",
-      "refresh": "Vérifier à nouveau"
+      "description": "Créez une organisation pour commencer à scanner, ou acceptez une invitation puis vérifiez à nouveau.",
+      "refresh": "Vérifier à nouveau",
+      "create": "Créer une organisation"
     },
     "searchPlaceholder": "Rechercher des collections",
     "noSearchResultsTitle": "Aucune collection trouvée",
@@ -1253,7 +1265,14 @@
     },
     "topCards": "Meilleures cartes",
     "recentScans": "Scannées récemment",
-    "seeAllStats": "Toutes les stats"
+    "seeAllStats": "Toutes les stats",
+    "organizationNew": {
+      "title": "Créer une organisation",
+      "description": "Une organisation contient vos collections, vos trieuses et vos réglages. Vous pourrez y inviter d'autres personnes plus tard.",
+      "nameLabel": "Nom de l'organisation",
+      "submit": "Créer l'organisation",
+      "failed": "Impossible de créer l'organisation. Réessayez."
+    }
   },
   "collection": {
     "cardSize": {
@@ -1699,7 +1718,7 @@
     "mode": {
       "title": "Mode de tri",
       "saveFailed": "Impossible d'enregistrer le mode de tri",
-      "featureLocked": "Non inclus dans votre forfait.",
+      "featureLocked": "Non inclus dans votre forfait. Les forfaits supérieurs l'incluent.",
       "matchedBin": "Cartes scannées",
       "matchedBinDescription": "Cartes qui ont été identifiées",
       "unmatchedBin": "Cartes non identifiées",
@@ -2527,12 +2546,12 @@
       "cancel": "Annuler",
       "membersUnavailable": "Les membres sont gérés avec les outils d'administration de ton serveur auto-hébergé.",
       "noInvites": "Aucune invitation en attente",
-      "memberLimitReached_one": "Votre forfait inclut {{count}} membre par organisation.",
-      "memberLimitReached_other": "Votre forfait inclut {{count}} membres par organisation.",
+      "memberLimitReached_one": "Votre forfait inclut {{count}} membre par organisation. Les forfaits supérieurs en incluent davantage.",
+      "memberLimitReached_other": "Votre forfait inclut {{count}} membres par organisation. Les forfaits supérieurs en incluent davantage.",
       "seatLocked": {
         "title": "Tu ne peux pas utiliser {{name}} pour le moment",
-        "description_one": "Le forfait de cette organisation autorise {{count}} membre. Demandez au propriétaire de libérer une place.",
-        "description_other": "Le forfait de cette organisation autorise {{count}} membres. Demandez au propriétaire de libérer une place.",
+        "description_one": "Le forfait de cette organisation autorise {{count}} membre. Demandez au propriétaire de changer de forfait ou de retirer des membres.",
+        "description_other": "Le forfait de cette organisation autorise {{count}} membres. Demandez au propriétaire de changer de forfait ou de retirer des membres.",
         "tryAgain": "Réessayer",
         "switchHeading": "Changer d'organisation"
       }
@@ -2720,8 +2739,8 @@
         "edit": "Modifier {{name}}",
         "delete": "Supprimer {{name}}",
         "saveFailed": "Impossible d'enregistrer les règles de notification.",
-        "limitReached_one": "Votre forfait inclut {{count}} règle de notification Discord.",
-        "limitReached_other": "Votre forfait inclut {{count}} règles de notification Discord.",
+        "limitReached_one": "Votre forfait inclut {{count}} règle de notification Discord. Les forfaits supérieurs en incluent davantage.",
+        "limitReached_other": "Votre forfait inclut {{count}} règles de notification Discord. Les forfaits supérieurs en incluent davantage.",
         "andPings": "et mentionne"
       },
       "ruleDialog": {
@@ -2844,8 +2863,8 @@
         "delete": "Supprimer {{name}}",
         "saved": "Règles sonores enregistrées.",
         "saveFailed": "Impossible d'enregistrer les règles sonores.",
-        "limitReached_one": "Votre forfait inclut {{count}} règle sonore.",
-        "limitReached_other": "Votre forfait inclut {{count}} règles sonores.",
+        "limitReached_one": "Votre forfait inclut {{count}} règle sonore. Les forfaits supérieurs en incluent davantage.",
+        "limitReached_other": "Votre forfait inclut {{count}} règles sonores. Les forfaits supérieurs en incluent davantage.",
         "deleteConfirm": "Cette règle ne jouera plus de son."
       },
       "ruleDialog": {

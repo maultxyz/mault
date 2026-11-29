@@ -39,6 +39,7 @@ export type AuthBackendSignInResult = { sessionToken: string } | { error: string
 
 export interface AuthBackend {
   signIn(email: string, password: string): Promise<AuthBackendSignInResult>;
+  signUp(name: string, email: string, password: string): Promise<AuthBackendSignInResult>;
   signInWithSocialProvider?(provider: NeonSocialProvider): Promise<AuthBackendSignInResult>;
   accessToken(sessionToken: string): Promise<string | null>;
   signOut(sessionToken: string): Promise<void>;

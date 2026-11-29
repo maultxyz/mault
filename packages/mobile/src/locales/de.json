@@ -62,9 +62,11 @@
       "social": "Die Anmeldung mit diesem Konto ist fehlgeschlagen. Versuche es erneut.",
       "invalid-credentials": "E-Mail-Adresse oder Passwort stimmt nicht. Prüfe beides und versuche es erneut.",
       "rate-limited": "Zu viele Versuche. Warte einen Moment und versuche es dann erneut.",
-      "sign-in-failed": "Anmeldung fehlgeschlagen. Versuche es erneut."
+      "sign-in-failed": "Anmeldung fehlgeschlagen. Versuche es erneut.",
+      "email-in-use": "Mit dieser E-Mail-Adresse gibt es schon ein Konto. Melde dich stattdessen an.",
+      "sign-up-failed": "Dein Konto konnte nicht erstellt werden. Versuche es noch einmal."
     },
-    "createAccountOnWeb": "Neu bei Mault? Erstelle ein Konto im Web",
+    "createAccount": "Neu bei Mault? Konto erstellen",
     "forgotPassword": "Passwort vergessen?",
     "opensInBrowser": "Wird im Browser geöffnet",
     "signedOut": {
@@ -73,7 +75,16 @@
       "access-revoked": "Dein Zugriff hat sich geändert, deshalb wurdest du abgemeldet. Melde dich erneut an, um fortzufahren."
     },
     "orContinueWith": "Oder weiter mit",
-    "continueWithProvider": "Weiter mit {{provider}}"
+    "continueWithProvider": "Weiter mit {{provider}}",
+    "signUp": {
+      "title": "Konto erstellen",
+      "name": "Name",
+      "submit": "Konto erstellen",
+      "failed": "Dein Konto konnte nicht erstellt werden",
+      "verifyEmailTitle": "Sieh in dein Postfach",
+      "verifyEmailDescription": "Wir haben einen Link an {{email}} gesendet. Öffne ihn, um deine Adresse zu bestätigen, und melde dich dann an.",
+      "backToSignIn": "Zurück zur Anmeldung"
+    }
   },
   "collections": {
     "bulk": {
@@ -121,8 +132,8 @@
     "experimental": "Experimentell",
     "create": "Erstellen",
     "createFailed": "Die Sammlung konnte nicht erstellt werden",
-    "limitReached_one": "Dein Tarif enthält {{count}} Sammlung.",
-    "limitReached_other": "Dein Tarif enthält {{count}} Sammlungen.",
+    "limitReached_one": "Dein Tarif enthält {{count}} Sammlung. Höhere Tarife enthalten mehr.",
+    "limitReached_other": "Dein Tarif enthält {{count}} Sammlungen. Höhere Tarife enthalten mehr.",
     "edit": "Bearbeiten",
     "editTitle": "Sammlung bearbeiten",
     "editDescription": "Ändere den Namen und die Scan-Sprache dieser Sammlung.",
@@ -1198,8 +1209,9 @@
   "home": {
     "noOrganization": {
       "title": "Noch keine Organisation",
-      "description": "Nimm eine Einladung aus deinem Team an oder erstelle eine Organisation auf der Mault-Website. Ziehe danach zum Aktualisieren nach unten.",
-      "refresh": "Erneut prüfen"
+      "description": "Erstelle eine Organisation, um mit dem Scannen zu beginnen, oder nimm eine Einladung an und prüfe erneut.",
+      "refresh": "Erneut prüfen",
+      "create": "Organisation erstellen"
     },
     "searchPlaceholder": "Sammlungen durchsuchen",
     "noSearchResultsTitle": "Keine Sammlungen gefunden",
@@ -1253,7 +1265,14 @@
     },
     "topCards": "Top-Karten",
     "recentScans": "Zuletzt gescannt",
-    "seeAllStats": "Alle Statistiken"
+    "seeAllStats": "Alle Statistiken",
+    "organizationNew": {
+      "title": "Organisation erstellen",
+      "description": "Eine Organisation enthält deine Sammlungen, Sortierer und Einstellungen. Du kannst später andere dazu einladen.",
+      "nameLabel": "Name der Organisation",
+      "submit": "Organisation erstellen",
+      "failed": "Die Organisation konnte nicht erstellt werden. Versuche es noch einmal."
+    }
   },
   "collection": {
     "cardSize": {
@@ -1699,7 +1718,7 @@
     "mode": {
       "title": "Sortiermodus",
       "saveFailed": "Der Sortiermodus konnte nicht gespeichert werden",
-      "featureLocked": "Nicht in deinem Tarif enthalten.",
+      "featureLocked": "Nicht in deinem Tarif enthalten. Höhere Tarife enthalten es.",
       "matchedBin": "Gescannte Karten",
       "matchedBinDescription": "Karten, die erkannt wurden",
       "unmatchedBin": "Nicht erkannte Karten",
@@ -2527,12 +2546,12 @@
       "cancel": "Abbrechen",
       "membersUnavailable": "Mitglieder werden über die Admin-Werkzeuge deines selbst gehosteten Servers verwaltet.",
       "noInvites": "Keine offenen Einladungen",
-      "memberLimitReached_one": "Dein Tarif enthält {{count}} Mitglied pro Organisation.",
-      "memberLimitReached_other": "Dein Tarif enthält {{count}} Mitglieder pro Organisation.",
+      "memberLimitReached_one": "Dein Tarif enthält {{count}} Mitglied pro Organisation. Höhere Tarife enthalten mehr.",
+      "memberLimitReached_other": "Dein Tarif enthält {{count}} Mitglieder pro Organisation. Höhere Tarife enthalten mehr.",
       "seatLocked": {
         "title": "Du kannst {{name}} gerade nicht nutzen",
-        "description_one": "Der Tarif dieser Organisation erlaubt {{count}} Mitglied. Bitte den Inhaber, Platz zu schaffen.",
-        "description_other": "Der Tarif dieser Organisation erlaubt {{count}} Mitglieder. Bitte den Inhaber, Platz zu schaffen.",
+        "description_one": "Der Tarif dieser Organisation erlaubt {{count}} Mitglied. Bitte den Inhaber, den Tarif zu ändern oder Mitglieder zu entfernen.",
+        "description_other": "Der Tarif dieser Organisation erlaubt {{count}} Mitglieder. Bitte den Inhaber, den Tarif zu ändern oder Mitglieder zu entfernen.",
         "tryAgain": "Erneut versuchen",
         "switchHeading": "Organisation wechseln"
       }
@@ -2720,8 +2739,8 @@
         "edit": "{{name}} bearbeiten",
         "delete": "{{name}} löschen",
         "saveFailed": "Die Benachrichtigungsregeln konnten nicht gespeichert werden.",
-        "limitReached_one": "Dein Tarif enthält {{count}} Discord-Benachrichtigungsregel.",
-        "limitReached_other": "Dein Tarif enthält {{count}} Discord-Benachrichtigungsregeln.",
+        "limitReached_one": "Dein Tarif enthält {{count}} Discord-Benachrichtigungsregel. Höhere Tarife enthalten mehr.",
+        "limitReached_other": "Dein Tarif enthält {{count}} Discord-Benachrichtigungsregeln. Höhere Tarife enthalten mehr.",
         "andPings": "und pingt"
       },
       "ruleDialog": {
@@ -2844,8 +2863,8 @@
         "delete": "{{name}} löschen",
         "saved": "Soundregeln gespeichert.",
         "saveFailed": "Die Soundregeln konnten nicht gespeichert werden.",
-        "limitReached_one": "Dein Tarif enthält {{count}} Soundregel.",
-        "limitReached_other": "Dein Tarif enthält {{count}} Soundregeln.",
+        "limitReached_one": "Dein Tarif enthält {{count}} Soundregel. Höhere Tarife enthalten mehr.",
+        "limitReached_other": "Dein Tarif enthält {{count}} Soundregeln. Höhere Tarife enthalten mehr.",
         "deleteConfirm": "Diese Regel spielt dann keinen Sound mehr ab."
       },
       "ruleDialog": {
