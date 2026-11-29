@@ -5,6 +5,7 @@ import {
   type DesktopWindowState,
 } from "@magic-vault/shared";
 import { appIconPath } from "./app-icon";
+import type { PipWindowSize } from "./interfaces/desktop";
 import {
   BrowserWindow,
   ipcMain,
@@ -32,6 +33,7 @@ import {
 const occludedWindows = new WeakSet<BrowserWindow>();
 const coveredWindows = new WeakSet<BrowserWindow>();
 const pipWindows = new Map<number, BrowserWindow>();
+const pipWindowSizes = new WeakMap<BrowserWindow, PipWindowSize>();
 
 function stateOf(window: BrowserWindow): DesktopWindowState {
   return {
@@ -82,6 +84,13 @@ function trackCoverage(window: BrowserWindow, onChange: () => void) {
 export function trackPipWindow(opener: WebContents, pip: BrowserWindow) {
   const id = opener.id;
   pipWindows.set(id, pip);
+  const rememberSize = () => {
+    const [width, height] = pip.getSize();
+    pipWindowSizes.set(pip, { width, height });
+  };
+  rememberSize();
+  if (process.platform === "linux") pip.on("resize", rememberSize);
+  else pip.on("resized", rememberSize);
   pip.on("closed", () => {
     if (pipWindows.get(id) === pip) pipWindows.delete(id);
   });
@@ -135,7 +144,12 @@ export function registerWindowStateIpc() {
     const pip = pipWindows.get(event.sender.id);
     if (!pip || pip.isDestroyed()) return;
     const [x, y] = pip.getPosition();
-    pip.setPosition(x + Math.round(offset.x), y + Math.round(offset.y));
+    const [width, height] = pip.getSize();
+    pip.setBounds({
+      x: x + Math.round(offset.x),
+      y: y + Math.round(offset.y),
+      ...(pipWindowSizes.get(pip) ?? { width, height }),
+    });
   });
 }
 

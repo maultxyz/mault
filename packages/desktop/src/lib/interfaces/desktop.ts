@@ -121,3 +121,8 @@ export interface DocumentScannerSession {
   ) => Promise<DesktopDocumentScannerFeedResult>;
   close: () => void;
 }
+
+export interface PipWindowSize {
+  width: number;
+  height: number;
+}

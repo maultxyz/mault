@@ -7,9 +7,9 @@ import type {
 } from "./interfaces/feature-flags.interface";
 
 export function defaultFeatureFlagSettings(): FeatureFlagSettings {
-  return Object.fromEntries(
-    FEATURE_FLAG_KEYS.map((key) => [key, { rollout: "off", organizationIds: [] }]),
-  ) as FeatureFlagSettings;
+  const settings: Partial<FeatureFlagSettings> = {};
+  for (const key of FEATURE_FLAG_KEYS) settings[key] = { rollout: "off", organizationIds: [] };
+  return settings as FeatureFlagSettings;
 }
 
 export function withFeatureFlagDefaults(stored: Partial<FeatureFlagSettings>): FeatureFlagSettings {
@@ -31,7 +31,7 @@ export function resolveFeatureFlags(
   settings: FeatureFlagSettings,
   audience: FeatureFlagAudience,
 ): ResolvedFeatureFlags {
-  return Object.fromEntries(
-    FEATURE_FLAG_KEYS.map((key) => [key, isFeatureFlagOn(settings[key], audience)]),
-  ) as ResolvedFeatureFlags;
+  const resolved: Partial<ResolvedFeatureFlags> = {};
+  for (const key of FEATURE_FLAG_KEYS) resolved[key] = isFeatureFlagOn(settings[key], audience);
+  return resolved as ResolvedFeatureFlags;
 }
