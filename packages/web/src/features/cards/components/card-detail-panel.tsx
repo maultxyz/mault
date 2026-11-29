@@ -55,6 +55,7 @@ import { loadCollectionScanImageDownload } from "@/features/cards/api/scan-image
 import { StorageDeleteWarning } from "@/features/cards/components/storage-delete-warning";
 import { CardTechnicalDetails } from "@/features/cards/components/card-technical-details";
 import { OcrRegionCrops } from "@/features/cards/components/ocr-region-crops";
+import { CardDetailViewModeMenu } from "@/features/cards/components/card-detail-view-mode-menu";
 import { OcrRegionOverlay } from "@/features/cards/components/ocr-region-overlay";
 import { CardDetailActionsSheet } from "@/features/cards/components/card-detail-actions-sheet";
 import { DetailSection } from "@/features/cards/components/detail-section";
@@ -1029,6 +1030,7 @@ export function CardDetailPanel({
                 <IconChevronDown />
               </Button>
             </ButtonGroup>
+            {!isMobile && !reviewMode && <CardDetailViewModeMenu />}
             <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-x-4 gap-y-1 text-xs text-foreground/70">
               {!isMobile && displayToggles}
             </div>

@@ -37,6 +37,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useStorageLocations } from "@/features/storage/api/use-storage-locations";
 import { useStorageLocationCardQuery } from "@/features/storage/api/use-storage-location-card-query";
 import { StorageCardDetail } from "@/features/storage/components/storage-card-detail";
+import { CardDetailOverlay } from "@/features/cards/components/card-detail-overlay";
+import { useEffectiveCardDetailViewMode } from "@/hooks/use-card-detail-view-mode";
 import { StorageExportMenu } from "@/features/storage/components/storage-export-menu";
 import { ShareLinkTriggerButton } from "@/components/share-link-trigger-button";
 import { ShareStorageLinkDialog } from "@/features/storage/components/share-storage-link-dialog";
@@ -150,6 +152,7 @@ function DesktopStoragePage() {
     !openScanId &&
     reviewParam === CARD_REVIEW_GRID_PARAM_VALUE;
   const isOneByOneReviewing = isCardOpen && isReviewing;
+  const detailViewMode = useEffectiveCardDetailViewMode(isReviewing);
   const reviewQueue = useStorageReviewQueue(
     selected?.guid,
     isOneByOneReviewing,
@@ -210,6 +213,21 @@ function DesktopStoragePage() {
     selected.cardCount > 0;
 
   const canQuickAdd = !!selected && !isLocked && collections.length > 0;
+
+  const storageCardDetail =
+    isCardOpen && selected && openScanId ? (
+      <StorageCardDetail
+        location={selected}
+        cardsQuery={cardQuery.cardsQuery}
+        scanId={openScanId}
+        reviewMode={isReviewing}
+        onNavigate={(scanId) => openCard(selected.guid, scanId)}
+        onShowReviewGrid={openReviewGrid}
+        onClose={closeCard}
+        onReviewed={reviewQueue.markReviewed}
+        onRemoved={reviewQueue.markRemoved}
+      />
+    ) : null;
 
   useHotkeys({
     reviewStart: canStartReview ? () => void startReview() : undefined,
@@ -342,19 +360,9 @@ function DesktopStoragePage() {
           </section>
         )}
 
-        {isCardOpen && selected && openScanId ? (
+        {isCardOpen && selected && openScanId && detailViewMode === "page" ? (
           <section className="col-span-8 flex min-h-0 flex-col overflow-hidden lg:col-span-9">
-            <StorageCardDetail
-              location={selected}
-              cardsQuery={cardQuery.cardsQuery}
-              scanId={openScanId}
-              reviewMode={isReviewing}
-              onNavigate={(scanId) => openCard(selected.guid, scanId)}
-              onShowReviewGrid={openReviewGrid}
-              onClose={closeCard}
-              onReviewed={reviewQueue.markReviewed}
-              onRemoved={reviewQueue.markRemoved}
-            />
+            {storageCardDetail}
           </section>
         ) : isGridReviewing && selected ? (
           <section className="col-span-8 flex min-h-0 flex-col overflow-y-auto lg:col-span-9">
@@ -565,6 +573,16 @@ function DesktopStoragePage() {
         )}
       </div>
 
+      {detailViewMode !== "page" && (
+        <CardDetailOverlay
+          mode={detailViewMode}
+          open={isCardOpen && !!storageCardDetail}
+          title={t("cardDetailPanel.cardDetailsFallback", { ns: "cards" })}
+          onClose={closeCard}
+        >
+          {storageCardDetail}
+        </CardDetailOverlay>
+      )}
       {selected && (
         <AddCardDialog
           open={addCardOpen}
