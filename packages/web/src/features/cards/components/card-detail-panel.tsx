@@ -72,6 +72,7 @@ import {
   CARD_DETAIL_BODY_COLUMNS_CLASS,
   CARD_DETAIL_IMAGE_WIDTH_CLASS,
   CARD_DETAIL_IMAGES_CLASS,
+  CARD_DETAIL_OVERLAY_IMAGES_CLASS,
   CARD_DETAIL_SCROLL_CLASS,
   CARD_DETAIL_SECTIONS_CLASS,
   CARD_DETAIL_TOP_BAR_CLASS,
@@ -81,6 +82,7 @@ import {
 } from "@/lib/constants/cards";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { CardDrawerContext } from "@/lib/card-drawer-context";
+import { CardDetailOverlayContext } from "@/lib/card-detail-overlay-context";
 import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import {
   CARD_OCR_REGIONS_STORAGE_KEY,
@@ -206,6 +208,7 @@ export function CardDetailPanel({
   const { t } = useTranslation("cards");
   const isMobile = useIsMobile();
   const inCardDrawer = useContext(CardDrawerContext);
+  const inCardDetailOverlay = useContext(CardDetailOverlayContext);
   const [actionsOpen, setActionsOpen] = useState(false);
   const { copyCardShareLink, isCopying: isCopyingShareLink } = useCopyCardShareLink();
   const [attributePicker, setAttributePicker] =
@@ -1217,7 +1220,7 @@ export function CardDetailPanel({
                 )}
               >
                 {!reviewMode && (
-                  <div className={CARD_DETAIL_IMAGES_CLASS}>{cardImages}</div>
+                  <div className={cn(CARD_DETAIL_IMAGES_CLASS, inCardDetailOverlay && CARD_DETAIL_OVERLAY_IMAGES_CLASS)}>{cardImages}</div>
                 )}
 
                 {!reviewMode && isMobile && similarMatches}

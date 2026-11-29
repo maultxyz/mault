@@ -1,4 +1,5 @@
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { CardDetailOverlayContext } from "@/lib/card-detail-overlay-context";
 import { CARD_DETAIL_OVERLAY_CLASSES } from "@/lib/constants/cards";
 import type { CardDetailOverlayProps } from "@/lib/interfaces/cards";
 
@@ -13,7 +14,7 @@ export function CardDetailOverlay({ mode, open, title, onClose, children }: Card
     >
       <DialogContent showCloseButton={false} className={CARD_DETAIL_OVERLAY_CLASSES[mode]}>
         <DialogTitle className="sr-only">{title}</DialogTitle>
-        {open ? children : null}
+        <CardDetailOverlayContext value>{open ? children : null}</CardDetailOverlayContext>
       </DialogContent>
     </Dialog>
   );
