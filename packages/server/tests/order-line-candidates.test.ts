@@ -8,6 +8,7 @@ import {
   takeOrderLineCandidates,
   toOrderLineCandidateRequest,
 } from "../src/lib/order-line-candidates";
+import { withOrderLineNames } from "../src/lib/order-line-products";
 
 function line(overrides: Partial<OrderLineInput>): OrderLineInput {
   return {
@@ -58,6 +59,7 @@ test("order line candidates: requests keep the filters the old per-line query us
       collector_number: "290a",
       condition: "LP",
       is_foil: false,
+      card_keys: null,
       candidate_limit: 9,
     },
   );
@@ -71,10 +73,39 @@ test("order line candidates: requests keep the filters the old per-line query us
       collector_number: null,
       condition: null,
       is_foil: null,
+      card_keys: null,
       candidate_limit: 1,
     },
   );
   assert.equal(toOrderLineCandidateRequest(line({ setName: "!!" }), 0, 1).set_name, null);
+});
+
+test("order line candidates: a line with a product ID matches only the owned printings with that ID", () => {
+  const request = toOrderLineCandidateRequest(
+    line({ setCode: "MH2", collectorNumber: "290A", condition: "NM", tcgplayerProductId: 245678 }),
+    0,
+    2,
+    { cardKeys: ["mtg:abc"], name: "Brainstorm" },
+  );
+  assert.deepEqual(request.card_keys, ["mtg:abc"]);
+  assert.equal(request.set_code, null);
+  assert.equal(request.collector_number, null);
+  assert.equal(request.condition, "NM");
+});
+
+test("order lines without a name take the product name, then a label of their IDs", () => {
+  const names = new Map([["tcgplayer:1", "Latias"]]);
+  const [named, labelled, kept] = withOrderLineNames(
+    [
+      line({ name: "", tcgplayerProductId: 1 }),
+      line({ name: "", cardmarketProductId: 2 }),
+      line({ name: "Brainstorm", tcgplayerProductId: 1 }),
+    ],
+    names,
+  );
+  assert.equal(named.name, "Latias");
+  assert.equal(labelled.name, "Cardmarket #2");
+  assert.equal(kept.name, "Brainstorm");
 });
 
 test("order line candidates: rows group per line in query order", () => {

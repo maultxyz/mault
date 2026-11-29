@@ -26,6 +26,8 @@ const CSV_IMPORT_FIELD_KEYS = [
   "quantity",
   "unitPrice",
   "language",
+  "tcgplayerId",
+  "cardmarketId",
 ] as const satisfies readonly CsvImportField[];
 
 export const csvImportMappingSchema = z.object({

@@ -33,10 +33,13 @@
     "foil": "Foil",
     "quantity": "Quantity",
     "unitPrice": "Unit price",
-    "language": "Language"
+    "language": "Language",
+    "tcgplayerId": "TCGplayer ID",
+    "cardmarketId": "Cardmarket ID"
   },
   "validation": {
-    "missingFields": "Required fields without a column: {{fields}}"
+    "missingFields": "Required fields without a column: {{fields}}",
+    "missingOneOf": "Choose a column for {{fields}} so each row can be matched to a card."
   },
   "orders": {
     "lineCount_one": "{{count}} line",
@@ -112,6 +115,7 @@
       "layoutHint": "A saved layout is picked automatically when a file has the same columns.",
       "automatic": "Automatic",
       "required": "Required",
+      "oneOfRequired": "Name or an ID required",
       "notInFile": "Not in this file",
       "columnNumber": "Column {{index}}",
       "samples": "For example: {{values}}",
@@ -126,6 +130,8 @@
     },
     "fieldHints": {
       "name": "The card to pull. Variant text like \"- Foil\" is read too.",
+      "tcgplayerId": "TCGplayer product ID. Pulls exactly that printing and fills in the name when it is missing.",
+      "cardmarketId": "Cardmarket product ID. Pulls exactly that printing and fills in the name when it is missing.",
       "quantity": "How many copies. Each row counts as 1 without it.",
       "orderRef": "Order number or name. Rows with the same value form one order.",
       "setCode": "Short set code, such as MH3. Narrows which printing is pulled.",

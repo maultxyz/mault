@@ -39,6 +39,7 @@ export interface UseCsvImportResult {
   assignFieldToColumn: (field: CsvImportField, columnIndex: number | null) => void;
   assignColumnToField: (columnIndex: number, field: CsvImportField | null) => void;
   missingFields: CsvImportField[];
+  missingFieldGroups: (readonly CsvImportField[])[];
   templates: ImportTemplateRow[];
   templateGuid: string;
   applyTemplate: (guid: string) => void;

@@ -167,6 +167,8 @@ export const PICK_IMPORT_COMPOSITIONS = [
 ] as const;
 export const PICK_IMPORT_FIELDS = [
   "name",
+  "tcgplayerId",
+  "cardmarketId",
   "quantity",
   "orderRef",
   "setCode",

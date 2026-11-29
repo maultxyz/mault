@@ -1,4 +1,8 @@
 import { sql } from "drizzle-orm";
+import {
+  TCGTRACKING_PRODUCT_CARDMARKET_ID_SQL,
+  TCGTRACKING_PRODUCT_ID_SQL,
+} from "../../constants/tcgtracking";
 import type { PlayingCard } from "@magic-vault/shared";
 import {
   POKEMON_JAPAN_CARDMARKET_GAME_ID,
@@ -84,6 +88,7 @@ export const pokemonJapanAdapter: CardSearchAdapter = {
     foilTypeOfVariant: (variant) =>
       POKEMON_FOIL_TYPES_BY_TCGPLAYER_VARIANT[variant] ?? variant,
     productIdFromRaw: (card) => rawEntry(card).product.id,
+    productIdSql: TCGTRACKING_PRODUCT_ID_SQL,
     subTypes: () => ({
       price: ["Normal", "Holofoil"],
       priceFoil: ["Holofoil", "Reverse Holofoil"],
@@ -93,5 +98,6 @@ export const pokemonJapanAdapter: CardSearchAdapter = {
     gameId: POKEMON_JAPAN_CARDMARKET_GAME_ID,
     siteGamePath: "Pokemon",
     productIdFromRaw: (card) => rawEntry(card).product.cardmarket_id,
+    productIdSql: TCGTRACKING_PRODUCT_CARDMARKET_ID_SQL,
   },
 };

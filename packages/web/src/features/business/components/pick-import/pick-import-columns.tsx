@@ -36,12 +36,14 @@ import {
   CSV_IMPORT_BUILT_IN_PRESETS,
   CSV_IMPORT_FIELDS,
   CSV_IMPORT_NAME_MAX_LENGTH,
+  CSV_IMPORT_REQUIRED_ONE_OF,
+  type CsvImportField,
 } from "@magic-vault/shared";
 import { IconDeviceFloppy, IconLoader2 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 export function PickImportColumns({ csvImport }: PickImportColumnsProps) {
-  const { t } = useTranslation("csvImport");
+  const { t, i18n } = useTranslation("csvImport");
   const { table, mapping } = csvImport;
   if (!mapping) return null;
 
@@ -51,6 +53,12 @@ export function PickImportColumns({ csvImport }: PickImportColumnsProps) {
   const isRequired = (field: string) =>
     CSV_IMPORT_FIELDS.orders.some(
       (spec) => spec.key === field && spec.required,
+    );
+  const isOneOfRequired = (field: CsvImportField) =>
+    CSV_IMPORT_REQUIRED_ONE_OF.orders.some((fields) => fields.includes(field));
+  const fieldList = (fields: readonly CsvImportField[]) =>
+    new Intl.ListFormat(i18n.language, { type: "disjunction" }).format(
+      fields.map((field) => t(`fields.${field}`)),
     );
   const templateLabel = (guid: string) => {
     if (guid === "") return t("pickImport.columns.automatic");
@@ -121,6 +129,11 @@ export function PickImportColumns({ csvImport }: PickImportColumnsProps) {
                       {t("pickImport.columns.required")}
                     </span>
                   )}
+                  {isOneOfRequired(field) && (
+                    <span className="ml-1.5 text-xs font-normal text-foreground/70">
+                      {t("pickImport.columns.oneOfRequired")}
+                    </span>
+                  )}
                 </label>
                 <p id={hintId} className="text-xs text-foreground/70">
                   {t(`pickImport.fieldHints.${field}`)}
@@ -178,15 +191,23 @@ export function PickImportColumns({ csvImport }: PickImportColumnsProps) {
         })}
       </ul>
 
-      {csvImport.missingFields.length > 0 && (
-        <div role="status">
-          <Callout variant="warning">
-            {t("validation.missingFields", {
-              fields: csvImport.missingFields
-                .map((field) => t(`fields.${field}`))
-                .join(", "),
-            })}
-          </Callout>
+      {(csvImport.missingFields.length > 0 ||
+        csvImport.missingFieldGroups.length > 0) && (
+        <div role="status" className="flex flex-col gap-1.5">
+          {csvImport.missingFields.length > 0 && (
+            <Callout variant="warning">
+              {t("validation.missingFields", {
+                fields: csvImport.missingFields
+                  .map((field) => t(`fields.${field}`))
+                  .join(", "),
+              })}
+            </Callout>
+          )}
+          {csvImport.missingFieldGroups.map((fields) => (
+            <Callout key={fields.join()} variant="warning">
+              {t("validation.missingOneOf", { fields: fieldList(fields) })}
+            </Callout>
+          ))}
         </div>
       )}
 

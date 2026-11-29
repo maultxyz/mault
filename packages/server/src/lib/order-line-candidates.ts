@@ -3,6 +3,7 @@ import type {
   OrderLineCandidateDemand,
   OrderLineCandidateRequest,
   OrderLineCandidateRow,
+  OrderLineProductMatch,
 } from "./interfaces/order-line-candidates";
 import { ORDER_LINE_CARD_NAME_FACE_SEPARATOR } from "./constants/business";
 
@@ -33,17 +34,19 @@ export function toOrderLineCandidateRequest(
   line: OrderLineInput,
   lineIndex: number,
   candidateLimit: number,
+  productMatch?: OrderLineProductMatch,
 ): OrderLineCandidateRequest {
   const setCode = line.setCode?.toLowerCase() || null;
   const setName = line.setName ? normalizeOrderLineSetName(line.setName) : null;
   return {
     line_index: lineIndex,
     name: normalizeOrderLineCandidateName(line.name),
-    set_code: setCode,
-    set_name: !setCode && setName ? setName : null,
-    collector_number: line.collectorNumber?.toLowerCase() || null,
+    set_code: productMatch ? null : setCode,
+    set_name: !productMatch && !setCode && setName ? setName : null,
+    collector_number: productMatch ? null : line.collectorNumber?.toLowerCase() || null,
     condition: line.condition || null,
     is_foil: line.isFoil ?? null,
+    card_keys: productMatch?.cardKeys ?? null,
     candidate_limit: candidateLimit,
   };
 }

@@ -69,6 +69,7 @@ export interface TcgplayerPricing {
   finishProducts?(card: PlayingCard): TcgplayerFinishProduct[];
   stampProducts?(card: PlayingCard): TcgplayerStampProduct[];
   productIdFromRaw?(card: PlayingCard): string | number | null | undefined;
+  productIdSql?: SQL;
   productMatch?(card: PlayingCard): TcgplayerProductMatch | null;
 }
 
@@ -76,6 +77,7 @@ export interface CardmarketPricing {
   gameId: number;
   siteGamePath?: string;
   productIdFromRaw?(card: PlayingCard): string | number | null | undefined;
+  productIdSql?: SQL;
   productNames?(card: PlayingCard): string[];
 }
 

@@ -19,6 +19,7 @@ import type {
 } from "@/lib/interfaces/csv-import";
 import { toast } from "@/lib/toast";
 import {
+  missingRequiredCsvFieldGroups,
   missingRequiredCsvFields,
   parseCsvTable,
   type CsvImportField,
@@ -194,6 +195,7 @@ export function useCsvImport({
     assignFieldToColumn,
     assignColumnToField,
     missingFields: mapping ? missingRequiredCsvFields(type, mapping) : [],
+    missingFieldGroups: mapping ? missingRequiredCsvFieldGroups(type, mapping) : [],
     templates,
     templateGuid,
     applyTemplate,

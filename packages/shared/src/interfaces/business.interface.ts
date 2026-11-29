@@ -220,6 +220,8 @@ export interface OrderLineInput {
   quantity: number;
   unitPrice?: number | null;
   orderRef?: string | null;
+  tcgplayerProductId?: number | null;
+  cardmarketProductId?: number | null;
 }
 
 export interface OrderImport {

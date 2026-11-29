@@ -143,7 +143,9 @@ export function PickImportPage() {
 
   const canLeaveSource = isTabular ? mapping !== null : plainListLines.length > 0;
   const canLeaveColumns =
-    csvImport.missingFields.length === 0 && rawOrders.length > 0;
+    csvImport.missingFields.length === 0 &&
+    csvImport.missingFieldGroups.length === 0 &&
+    rawOrders.length > 0;
   const canCreate =
     requests.length > 0 &&
     !access?.isLocked &&

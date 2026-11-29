@@ -33,10 +33,13 @@
     "foil": "Foil",
     "quantity": "Anzahl",
     "unitPrice": "Einzelpreis",
-    "language": "Sprache"
+    "language": "Sprache",
+    "tcgplayerId": "TCGplayer-ID",
+    "cardmarketId": "Cardmarket-ID"
   },
   "validation": {
-    "missingFields": "Pflichtfelder ohne Spalte: {{fields}}"
+    "missingFields": "Pflichtfelder ohne Spalte: {{fields}}",
+    "missingOneOf": "Wähle eine Spalte für {{fields}}, damit jede Zeile einer Karte zugeordnet werden kann."
   },
   "orders": {
     "lineCount_one": "{{count}} Position",
@@ -112,6 +115,7 @@
       "layoutHint": "Ein gespeichertes Layout wird automatisch gewählt, wenn eine Datei dieselben Spalten hat.",
       "automatic": "Automatisch",
       "required": "Pflicht",
+      "oneOfRequired": "Name oder eine ID erforderlich",
       "notInFile": "Nicht in dieser Datei",
       "columnNumber": "Spalte {{index}}",
       "samples": "Zum Beispiel: {{values}}",
@@ -134,6 +138,8 @@
       "condition": "NM, LP, MP, HP oder DMG, oder Wörter wie Near Mint.",
       "foil": "Foil oder nicht. Ja/Nein, Foil/Normal und Ähnliches funktioniert.",
       "language": "Kartensprache, etwa Englisch oder EN.",
+      "tcgplayerId": "TCGplayer-Produkt-ID. Zieht genau diese Version und ergänzt den Namen, wenn er fehlt.",
+      "cardmarketId": "Cardmarket-Produkt-ID. Zieht genau diese Version und ergänzt den Namen, wenn er fehlt.",
       "unitPrice": "Verkaufspreis pro Karte, für den Umsatz."
     },
     "review": {

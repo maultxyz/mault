@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { TCGTRACKING_PRODUCT_ID_SQL } from "../../constants/tcgtracking";
 import type { PlayingCard } from "@magic-vault/shared";
 import {
   UNION_ARENA_COLLECTOR_NUMBER_SET_PATTERN,
@@ -113,6 +114,7 @@ export const unionArenaAdapter: CardSearchAdapter = {
   tcgplayer: {
     categoryId: UNION_ARENA_TCGPLAYER_CATEGORY_ID,
     productIdFromRaw: (card) => rawEntry(card).product.id,
+    productIdSql: TCGTRACKING_PRODUCT_ID_SQL,
     subTypes: () => ({
       price: ["Normal", "Foil"],
       priceFoil: ["Foil"],

@@ -414,6 +414,7 @@ Install, updates and privileges:
 - Every path that inserts `collection_cards` stamps `intake_lot_id` via `findOpenIntakeLotId`. Cards in open or cancelled lots aren't inventory (`inventoryCardSql`).
 - Write costs through `updateAcquisitionCosts`. Fulfilling an order hard-deletes its cards and writes permanent `card_sales`.
 - Pick progress is server state (`PUT /business/orders/:guid/picked`).
+- Order lines need a name or a `tcgplayerProductId`/`cardmarketProductId`. A line with an ID is allocated only from owned cards whose adapter `productIdSql` matches (never by name); empty names fill from the matched card, then `tcgplayer_products`/`cardmarket_products`, then an ID label.
 - Cards allocated to open picks or held by reservations are hidden from trade links, trade offers and pick allocation (`lib/order-reservations.ts`, `notHeldByCardReservationsSql`); view links still show them.
 - Card reservations (`lib/card-reservations.ts`): one queue per `collection_card_id`, a single `ready` holder. Nothing runs on a timer: every read and write first settles lapsed holds (`settleCardReservations`) under a per-org advisory lock. Fulfilling a pick never sells a reserved card; the sale is recorded at pickup.
 - Customer lists stay live via `lib/customer-stream.ts`, which sends `my_*_changed` only to customers whose own visible state changed.

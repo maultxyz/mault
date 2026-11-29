@@ -9,8 +9,11 @@ import {
   inferComposition,
   inferCsvMapping,
   inferCsvMappingForPreset,
+  missingRequiredCsvFieldGroups,
   missingRequiredCsvFields,
+  orderLineLabel,
   parseCsvTable,
+  parseOrderImport,
 } from "@magic-vault/shared";
 import type { CsvImportMapping } from "@magic-vault/shared";
 
@@ -54,7 +57,10 @@ describe("inferCsvMapping", () => {
 
   it("reports missing required fields per type", () => {
     const orders = inferCsvMapping("orders", ["Quantity", "Set"]);
-    assert.deepEqual(missingRequiredCsvFields("orders", orders), ["name"]);
+    assert.deepEqual(missingRequiredCsvFields("orders", orders), []);
+    assert.deepEqual(missingRequiredCsvFieldGroups("orders", orders), [["name", "tcgplayerId", "cardmarketId"]]);
+    const ordersById = inferCsvMapping("orders", ["Quantity", "TCGplayer ID"]);
+    assert.deepEqual(missingRequiredCsvFieldGroups("orders", ordersById), []);
     const shipments = inferCsvMapping("shipments", ["Carrier", "Tracking Number"]);
     assert.deepEqual(missingRequiredCsvFields("shipments", shipments), ["orderRef"]);
     const picks = inferCsvMapping("picks", ["Quantity"]);
@@ -386,5 +392,46 @@ describe("CSV_IMPORT_FIELDS", () => {
     assert(orders.some((spec) => spec.key === "customerName" && spec.scope === "order"));
     assert(!CSV_IMPORT_FIELDS.picks.some((spec) => spec.key === "unitPrice"));
     assert(!CSV_IMPORT_FIELDS.shipments.some((spec) => spec.scope === "item"));
+  });
+});
+
+describe("product ids on order lines", () => {
+  it("keeps rows that have only a TCGplayer or Cardmarket ID", () => {
+    const headers = ["TCGplayer ID", "Cardmarket ID", "Card Name", "Quantity"];
+    const mapping = inferCsvMapping("orders", headers);
+    assert.equal(mapping.columns.tcgplayerId, 0);
+    assert.equal(mapping.columns.cardmarketId, 1);
+    const { orders, skippedRows } = composeCsvOrders(
+      [
+        ["245678", "", "", "2"],
+        ["", "561234", "", "1"],
+        ["", "", "Lightning Bolt", "1"],
+        ["not a number", "", "", "1"],
+      ],
+      mapping,
+    );
+    assert.equal(skippedRows, 1);
+    assert.deepEqual(
+      orders[0].lines.map(({ name, tcgplayerProductId, cardmarketProductId, quantity }) => [name, tcgplayerProductId, cardmarketProductId, quantity]),
+      [
+        ["", 245678, null, 2],
+        ["", null, 561234, 1],
+        ["Lightning Bolt", null, null, 1],
+      ],
+    );
+  });
+
+  it("labels a line without a name by its product IDs", () => {
+    assert.equal(orderLineLabel({ name: "", quantity: 1, tcgplayerProductId: 245678 }), "TCGplayer #245678");
+    assert.equal(
+      orderLineLabel({ name: "", quantity: 1, tcgplayerProductId: 1, cardmarketProductId: 2 }),
+      "TCGplayer #1 · Cardmarket #2",
+    );
+  });
+
+  it("reads product IDs from pasted order CSVs", () => {
+    const { lines, skipped } = parseOrderImport("Product ID,Quantity\n245678,3\n,1");
+    assert.equal(skipped, 1);
+    assert.deepEqual(lines.map(({ tcgplayerProductId, quantity }) => [tcgplayerProductId, quantity]), [[245678, 3]]);
   });
 });

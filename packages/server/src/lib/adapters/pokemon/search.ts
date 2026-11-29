@@ -131,6 +131,7 @@ export const pokemonAdapter: CardSearchAdapter = {
       POKEMON_FOIL_TYPES_BY_TCGPLAYER_VARIANT[variant] ?? variant,
     productIdFromRaw: (card) =>
       resolveTcgplayerId((card.raw as PokemonCardDetail).pricing),
+    productIdSql: sql`coalesce(data->'pricing'->'tcgplayer'->'normal'->>'productId', data->'pricing'->'tcgplayer'->'holofoil'->>'productId', data->'pricing'->'tcgplayer'->'reverse-holofoil'->>'productId')`,
     finishProducts: pokemonFinishProducts,
     stampProducts: (card) => pokemonStampProducts(card.raw as PokemonCardDetail),
     subTypes: () => ({
@@ -155,5 +156,6 @@ export const pokemonAdapter: CardSearchAdapter = {
     siteGamePath: "Pokemon",
     productIdFromRaw: (card) =>
       (card.raw as PokemonCardDetail).pricing?.cardmarket?.idProduct,
+    productIdSql: sql`(data->'pricing'->'cardmarket'->>'idProduct')`,
   },
 };
