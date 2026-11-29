@@ -60,8 +60,9 @@ const PRIZE_PACK_STAMP_TEMPLATE: StampTemplate = {
   searchAreas: [
     { x: 0.66, y: 0.28, width: 0.34, height: 0.42 },
     { x: 0, y: 0.28, width: 0.34, height: 0.42 },
+    { x: 0.62, y: 0.74, width: 0.38, height: 0.24 },
   ],
-  searchScales: [0.88, 1, 1.12],
+  searchScales: [0.88, 1, 1.12, 1.24],
 };
 
 export const STAMP_TEMPLATES: StampTemplate[] = [

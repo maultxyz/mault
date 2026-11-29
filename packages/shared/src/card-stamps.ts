@@ -18,11 +18,12 @@ import { PRINTED_FOIL_MARKER_BANDS_BY_GAME_KEY } from "./constants/printed-foil-
 
 function luminanceAt(image: RgbaImage, x: number, y: number): number {
   const offset = (y * image.width + x) * 4;
-  const [red, green, blue] =
-    image.channelOrder === "bgra"
-      ? [image.data[offset + 2], image.data[offset + 1], image.data[offset]]
-      : [image.data[offset], image.data[offset + 1], image.data[offset + 2]];
-  return 0.299 * red + 0.587 * green + 0.114 * blue;
+  const redOffset = image.channelOrder === "bgra" ? 2 : 0;
+  return (
+    0.299 * image.data[offset + redOffset] +
+    0.587 * image.data[offset + 1] +
+    0.114 * image.data[offset + 2 - redOffset]
+  );
 }
 
 export function sampleLuminanceGrid(
@@ -130,9 +131,19 @@ function sampleIntegralGrid(
   cellHeight: number,
   columns: number,
   rows: number,
-): number[] {
+  grid: Float64Array,
+  columnEdges: Int32Array,
+): void {
   const stride = integral.width + 1;
-  const grid: number[] = [];
+  for (let column = 0; column < columns; column++) {
+    const x0 = Math.max(0, Math.floor((left + column * cellWidth) * integral.width));
+    columnEdges[column * 2] = x0;
+    columnEdges[column * 2 + 1] = Math.min(
+      integral.width,
+      Math.max(x0 + 1, Math.ceil((left + (column + 1) * cellWidth) * integral.width)),
+    );
+  }
+  let cell = 0;
   for (let row = 0; row < rows; row++) {
     const y0 = Math.max(0, Math.floor((top + row * cellHeight) * integral.height));
     const y1 = Math.min(
@@ -140,24 +151,38 @@ function sampleIntegralGrid(
       Math.max(y0 + 1, Math.ceil((top + (row + 1) * cellHeight) * integral.height)),
     );
     for (let column = 0; column < columns; column++) {
-      const x0 = Math.max(0, Math.floor((left + column * cellWidth) * integral.width));
-      const x1 = Math.min(
-        integral.width,
-        Math.max(x0 + 1, Math.ceil((left + (column + 1) * cellWidth) * integral.width)),
-      );
+      const x0 = columnEdges[column * 2];
+      const x1 = columnEdges[column * 2 + 1];
       const area = (x1 - x0) * (y1 - y0);
-      grid.push(
+      grid[cell++] =
         area > 0
           ? (integral.sums[y1 * stride + x1] -
               integral.sums[y0 * stride + x1] -
               integral.sums[y1 * stride + x0] +
               integral.sums[y0 * stride + x0]) /
-              area
-          : 0,
-      );
+            area
+          : 0;
     }
   }
-  return grid;
+}
+
+function correlationWithCenteredTemplate(
+  grid: Float64Array,
+  centeredTemplate: Float64Array,
+  templateVariance: number,
+): number {
+  let gridSum = 0;
+  for (let cell = 0; cell < grid.length; cell++) gridSum += grid[cell];
+  const gridMean = gridSum / grid.length;
+  let covariance = 0;
+  let gridVariance = 0;
+  for (let cell = 0; cell < grid.length; cell++) {
+    const gridValue = grid[cell] - gridMean;
+    covariance += gridValue * centeredTemplate[cell];
+    gridVariance += gridValue * gridValue;
+  }
+  if (gridVariance === 0 || templateVariance === 0) return 0;
+  return covariance / Math.sqrt(gridVariance * templateVariance);
 }
 
 function searchedStampTemplateScore(
@@ -167,6 +192,19 @@ function searchedStampTemplateScore(
 ): number {
   const { region } = template;
   const integral = luminanceIntegralOf(image);
+  const cellCount = region.gridWidth * region.gridHeight;
+  const templateMean =
+    template.values.reduce((sum, value) => sum + value, 0) / cellCount;
+  const centeredTemplate = Float64Array.from(
+    template.values,
+    (value) => value - templateMean,
+  );
+  const templateVariance = centeredTemplate.reduce(
+    (sum, value) => sum + value * value,
+    0,
+  );
+  const grid = new Float64Array(cellCount);
+  const columnEdges = new Int32Array(region.gridWidth * 2);
   let best = -1;
   for (const scale of template.searchScales ?? [1]) {
     const windowWidth = region.width * scale;
@@ -178,7 +216,7 @@ function searchedStampTemplateScore(
       const lastLeft = area.x + Math.max(0, area.width - windowWidth);
       for (let top = area.y; top <= lastTop; top += cellHeight / 2) {
         for (let left = area.x; left <= lastLeft; left += cellWidth / 2) {
-          const grid = sampleIntegralGrid(
+          sampleIntegralGrid(
             integral,
             left,
             top,
@@ -186,17 +224,15 @@ function searchedStampTemplateScore(
             cellHeight,
             region.gridWidth,
             region.gridHeight,
+            grid,
+            columnEdges,
           );
           best = Math.max(
             best,
-            correlationAt(
+            correlationWithCenteredTemplate(
               grid,
-              region.gridWidth,
-              0,
-              0,
-              template.values,
-              region.gridWidth,
-              region.gridHeight,
+              centeredTemplate,
+              templateVariance,
             ),
           );
         }

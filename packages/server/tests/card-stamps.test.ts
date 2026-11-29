@@ -116,8 +116,8 @@ function cardWithStampAt(x: number, y: number): RgbaImage {
 
 const prizePackCard = { stamps: [PRIZE_PACK_STAMP] };
 
-test("a Play! Pokémon stamp is found on either side of the art", () => {
-  for (const [x, y] of [[0.79, 0.38], [0.74, 0.52], [0.02, 0.55]]) {
+test("a Play! Pokémon stamp is found on either side of the art and in a basic Energy's bottom corner", () => {
+  for (const [x, y] of [[0.79, 0.38], [0.74, 0.52], [0.02, 0.55], [0.795, 0.84]]) {
     const detection = detectCardStampRgba(cardWithStampAt(x, y), prizePackCard);
     assert.equal(detection?.stamp, PRIZE_PACK_STAMP);
     assert.equal(detection?.isStampDetected, true, `stamp at ${x}, ${y}`);
