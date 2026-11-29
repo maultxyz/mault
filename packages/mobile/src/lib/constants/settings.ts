@@ -22,6 +22,8 @@ export const THEME_COLORS: ThemeColorOption[] = [
   { name: "Rose", value: "#f43f5e", fg: "#ffffff" },
 ];
 
+export const BUSINESS_PRICING_SETTINGS_KEY = "pricing";
+
 export const SETTINGS_SECTION_LINKS: SettingsSectionLink[] = [
   { path: "/settings/general", key: "general", icon: "adjust" },
   { path: "/settings/scanning", key: "scanning", icon: "scan" },

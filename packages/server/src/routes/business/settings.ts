@@ -10,7 +10,10 @@ import { logActivity } from "../../lib/activity-log";
 import { loadBusinessSettings } from "../../lib/business-access";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { businessQuery, readJson } from "./shared";
-import { BUSINESS_FORBIDDEN_RESULT } from "../../lib/constants/business";
+import {
+  BUSINESS_FORBIDDEN_RESULT,
+  BUSINESS_UPGRADE_REQUIRED_RESULT,
+} from "../../lib/constants/business";
 
 export const businessSettingsRoute = new Hono<AppEnv>()
   .get("/settings", requireAuth, requireOrg, (c) =>
@@ -27,6 +30,7 @@ export const businessSettingsRoute = new Hono<AppEnv>()
     const buylist = toBuylistConfig(body.buylist);
     const permissions = toBusinessPermissions(body.permissions);
     return businessQuery(c, async (tx, access) => {
+      if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const storedSell = (await loadBusinessSettings(tx, orgId)).sell;

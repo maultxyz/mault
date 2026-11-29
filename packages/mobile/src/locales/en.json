@@ -1492,7 +1492,7 @@
       "fixedPrice": "Fixed price ({{currency}})",
       "sellPriceSaved": "Sell price saved.",
       "sellPriceSaveFailed": "Couldn't save the sell price. Try again.",
-      "rulesModeHint": "The card follows your pricing rules from Settings > Pricing."
+      "rulesModeHint": "The card follows your pricing rules from Buy and sell > Pricing."
     }
   },
   "reviewGrid": {
@@ -4895,7 +4895,8 @@
       "picks": "Picks",
       "reservations": "Reservations",
       "sales": "Sales",
-      "catalogs": "Catalogs"
+      "catalogs": "Catalogs",
+      "pricing": "Pricing"
     },
     "status": {
       "open": "Open",
@@ -5388,7 +5389,8 @@
         "exampleMarket": "If the price is",
         "exampleSells": "You sell for",
         "examplesHint": "Examples assume every price source shows the same amount.",
-        "everythingElse": "Every card no rule above fits"
+        "everythingElse": "Every card no rule above fits",
+        "costFloor": "Never below what you paid"
       },
       "rounding": {
         "quarter": "Rounded up to the next 0.25",
@@ -5420,6 +5422,10 @@
       "applyFailed": "Couldn't apply the new prices. Try again.",
       "valueChange": "{{before}} to {{after}}",
       "noRule": "No price"
+    },
+    "pricing": {
+      "link": "Open pricing",
+      "entrySubtitle": "Market prices, selling rules and your buylist"
     }
   },
   "machines": {

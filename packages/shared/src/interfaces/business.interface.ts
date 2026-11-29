@@ -12,6 +12,7 @@ import type {
 import type {
   ACTIVITY_ACTIONS,
   BUSINESS_PERMISSION_KEYS,
+  CARD_PRICE_CHANGE_SOURCES,
   DEVICE_ALERT_TYPES,
 } from "../constants/business.constant";
 import type { PlayingCard, PlayingCardWithDistance } from "./card.interface";
@@ -414,6 +415,34 @@ export interface ActivityEntry {
 
 export interface ActivityPage {
   entries: ActivityEntry[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export type CardPriceChangeSource = (typeof CARD_PRICE_CHANGE_SOURCES)[number];
+
+export interface CardPriceChange {
+  id: number;
+  changedAt: string;
+  scanId: string | null;
+  collectionGuid: string | null;
+  cardName: string;
+  setCode: string | null;
+  collectorNumber: string | null;
+  isFoil: boolean;
+  condition: string | null;
+  previousPrice: number | null;
+  nextPrice: number | null;
+  currency: string;
+  source: CardPriceChangeSource;
+  ruleId: string | null;
+  ruleName: string | null;
+  userName: string | null;
+}
+
+export interface CardPriceChangePage {
+  entries: CardPriceChange[];
   total: number;
   page: number;
   pageSize: number;

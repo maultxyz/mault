@@ -7,7 +7,7 @@ import { useBusinessAccess } from "@/features/business/api/use-business";
 import { PricingRuleEditor } from "@/features/business/components/pricing-rule-editor";
 import { PricingRuleSummaryCard } from "@/features/business/components/pricing-rule-summary";
 import { useIsMobile } from "@/hooks/use-is-mobile";
-import { PRICING_RULE_NEW_ID, PRICING_SETTINGS_SELLING_PATH } from "@/lib/constants/business";
+import { PRICING_RULE_NEW_ID, PRICING_SELLING_PATH } from "@/lib/constants/business";
 import { MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
 import { cn } from "@/lib/utils";
 import { FALLBACK_PRICING_RULE_ID, PRICE_SOURCE_FIELDS } from "@magic-vault/shared";
@@ -32,7 +32,7 @@ export default function PricingRulePage() {
   const fallbackHeader = (
     <PageHeader
       title={isNew ? t("pricingRules.editor.newTitle") : t("pricingRules.editor.editTitle")}
-      backTo={PRICING_SETTINGS_SELLING_PATH}
+      backTo={PRICING_SELLING_PATH}
       backLabel={t("pricingRules.editor.back")}
       maxWidthClassName="max-w-5xl"
     />

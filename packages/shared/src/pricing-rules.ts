@@ -183,7 +183,9 @@ export function describePricingRule(
     price.floorInput ? translate("summary.floorInput", { input: translate(`inputs.${price.floorInput}`) }) : null,
     price.minPrice != null ? translate("summary.minPrice", { price: formatPrice(price.minPrice) }) : null,
     price.maxPrice != null ? translate("summary.maxPrice", { price: formatPrice(price.maxPrice) }) : null,
-    price.minMarginOverCostPercent != null
+    price.minMarginOverCostPercent === 0
+      ? translate("summary.costFloor")
+      : price.minMarginOverCostPercent != null
       ? translate("summary.margin", { percent: percent(price.minMarginOverCostPercent) })
       : null,
     price.rounding === "none" ? null : translate(`rounding.${price.rounding}`),

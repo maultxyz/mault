@@ -23,7 +23,7 @@ import type {
   PriceLabelOptionsFormProps,
   PriceLabelSourceOption,
 } from "@/lib/interfaces/price-labels";
-import { SETTINGS_PATHS } from "@/lib/constants/settings";
+import { PRICING_SELLING_PATH } from "@/lib/constants/business";
 import { PRICE_LABEL_SOURCES, type PriceLabelSource } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useController, useWatch } from "react-hook-form";
@@ -153,7 +153,7 @@ export function PriceLabelOptionsForm({ form, orgId, loadedSourceName }: PriceLa
                 components={{
                   settingsLink: (
                     <Link
-                      to={SETTINGS_PATHS.pricing}
+                      to={PRICING_SELLING_PATH}
                       className="font-medium text-primary underline-offset-4 hover:underline"
                     />
                   ),

@@ -23,6 +23,8 @@ async function priceUnpricedCards(orgId: string): Promise<void> {
     const summary = await runReprice(db, orgId, context.pricing, context.config, {}, {
       apply: true,
       onlyUnpriced: true,
+      changeSource: "newCard",
+      userId: null,
     });
     if (summary.cardCount > 0) invalidateOrgReadCaches(orgId);
   } catch (err) {

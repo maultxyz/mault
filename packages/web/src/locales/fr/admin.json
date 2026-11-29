@@ -860,6 +860,10 @@
       "thermalRollLabels": {
         "name": "Étiquettes sur rouleau thermique",
         "description": "Ajoute le rouleau thermique 40 x 30 mm aux types d'étiquettes des pages d'étiquettes de rangement et d'étiquettes de prix."
+      },
+      "priceChangeHistory": {
+        "name": "Historique des changements de prix",
+        "description": "Ajoute l'onglet Prix à l'aperçu Achat & vente, qui liste chaque changement du prix de vente d'une carte dû aux recalculs, aux nouvelles cartes et aux prix fixés à la main."
       }
     }
   },

@@ -200,6 +200,7 @@ export function CardDetailPanel({
   onReviewed,
   extraActions,
   onRemoveShortcut,
+  startsWithOcrRegionsHidden = false,
 }: CardDetailPanelProps) {
   const { t } = useTranslation("cards");
   const isMobile = useIsMobile();
@@ -213,9 +214,16 @@ export function CardDetailPanel({
   );
   const [editing, setEditing] = useState(false);
   const [confirmRemoveOpen, setConfirmRemoveOpen] = useState(false);
-  const [showOcrRegions, setShowOcrRegions] = usePersistedFlag(
+  const [persistedShowOcrRegions, setPersistedShowOcrRegions] = usePersistedFlag(
     CARD_OCR_REGIONS_STORAGE_KEY,
   );
+  const [sessionShowOcrRegions, setSessionShowOcrRegions] = useState(false);
+  const showOcrRegions = startsWithOcrRegionsHidden
+    ? sessionShowOcrRegions
+    : persistedShowOcrRegions;
+  const setShowOcrRegions = startsWithOcrRegionsHidden
+    ? setSessionShowOcrRegions
+    : setPersistedShowOcrRegions;
   const [showTechnicalDetails, handleTechnicalDetailsChange] = usePersistedFlag(
     CARD_TECHNICAL_DETAILS_STORAGE_KEY,
   );

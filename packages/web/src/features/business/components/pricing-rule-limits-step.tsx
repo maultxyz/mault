@@ -14,12 +14,13 @@ import {
 import type { PricingRuleFormSectionProps } from "@/lib/interfaces/business";
 import { PRICE_LABEL_ROUNDING_MODES } from "@magic-vault/shared";
 import { useId } from "react";
-import { Controller } from "react-hook-form";
+import { Controller, useController } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 export function PricingRuleLimitsStep({ control, currency, stepNumber }: PricingRuleFormSectionProps) {
   const { t } = useTranslation("business");
   const id = useId();
+  const { field: marginField } = useController({ control, name: "minMarginOverCostPercent" });
 
   return (
     <PricingRuleStep
@@ -36,9 +37,21 @@ export function PricingRuleLimitsStep({ control, currency, stepNumber }: Pricing
             <PricingInputSelect
               id={`${id}-floor`}
               value={field.value}
-              onChange={field.onChange}
+              onChange={(nextFloorInput) => {
+                field.onChange(nextFloorInput);
+                if (nextFloorInput === null && marginField.value === 0) marginField.onChange(null);
+              }}
               currency={currency}
               noneLabel={t("pricingRules.editor.limits.noFloor")}
+              extraOption={{
+                label: t("pricingRules.editor.limits.floorCost"),
+                help: t("pricingRules.editor.limits.floorCostHint"),
+                isSelected: marginField.value != null,
+                onSelect: () => {
+                  field.onChange(null);
+                  if (marginField.value == null) marginField.onChange(0);
+                },
+              }}
               aria-describedby={`${id}-floor-hint`}
             />
             <FieldDescription id={`${id}-floor-hint`}>

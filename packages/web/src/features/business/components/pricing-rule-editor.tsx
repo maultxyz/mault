@@ -23,7 +23,7 @@ import {
 import {
   PRICING_RULE_FORM_DEFAULT_VALUES,
   PRICING_RULE_TEMPLATES,
-  PRICING_SETTINGS_SELLING_PATH,
+  PRICING_SELLING_PATH,
 } from "@/lib/constants/business";
 import type { PricingRuleEditorProps } from "@/lib/interfaces/business";
 import { toast } from "@/lib/toast";
@@ -63,7 +63,7 @@ export function PricingRuleEditor({ ruleId, rule, currency }: PricingRuleEditorP
   const hasErrors = Object.keys(form.formState.errors).length > 0;
 
   useEffect(() => {
-    if (isLeaving) navigate(PRICING_SETTINGS_SELLING_PATH);
+    if (isLeaving) navigate(PRICING_SELLING_PATH);
   }, [isLeaving, navigate]);
 
   const chooseTemplate = (key: string) => {
@@ -113,7 +113,7 @@ export function PricingRuleEditor({ ruleId, rule, currency }: PricingRuleEditorP
         description={
           isFallback ? t("pricingRules.editor.fallbackDescription") : t("pricingRules.editor.description")
         }
-        backTo={PRICING_SETTINGS_SELLING_PATH}
+        backTo={PRICING_SELLING_PATH}
         backLabel={t("pricingRules.editor.back")}
         maxWidthClassName="max-w-5xl"
         actions={

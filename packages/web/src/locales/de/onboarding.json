@@ -301,7 +301,7 @@
       },
       "prices": {
         "title": "Der Preis auf jedem Etikett",
-        "content": "Etiketten zeigen den Verkaufspreis jeder Karte. Ändere Marge und Rundung unter Einstellungen > Preise oder setze Preise für ausgewählte Karten mit Preise festlegen."
+        "content": "Etiketten zeigen den Verkaufspreis jeder Karte. Ändere Marge und Rundung unter An- & Verkauf > Preise oder setze Preise für ausgewählte Karten mit Preise festlegen."
       },
       "sheet": {
         "title": "Etikettenbogen wählen",
@@ -394,7 +394,7 @@
       },
       "autoReprice": {
         "title": "Automatisch neu bepreisen",
-        "content": "Wenn das aktiv ist, laufen deine Regeln nach dem nächtlichen Preisupdate über den ganzen Bestand. Jeder Lauf erscheint unter Aktivität."
+        "content": "Wenn das aktiv ist, laufen deine Regeln nach dem nächtlichen Preisupdate über den ganzen Bestand. Jede Preisänderung erscheint unter An- & Verkauf im Tab Preise."
       },
       "reprice": {
         "title": "Jetzt neu bepreisen",

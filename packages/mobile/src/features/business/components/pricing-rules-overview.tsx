@@ -17,8 +17,7 @@ import { SPACING } from "@/lib/constants/theme";
 import type { PricingRulesOverviewProps } from "@/lib/interfaces/business";
 
 function summaryOf(description: PricingRuleDescription): string {
-  return [description.cards.join(" · "), [...description.price, ...description.limits].join(" · ")].join("
-");
+  return [description.cards.join(" · "), [...description.price, ...description.limits].join(" · ")].join("\n");
 }
 
 export function PricingRulesOverview({

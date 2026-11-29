@@ -1,4 +1,4 @@
-import type { PlayingCard } from "@magic-vault/shared";
+import type { CardPriceChangeSource, PlayingCard } from "@magic-vault/shared";
 
 export type RepriceCardPriceDetails = Partial<
   Pick<
@@ -54,6 +54,8 @@ export interface RepriceRuleUpdate {
 export interface RepriceOptions {
   apply: boolean;
   onlyUnpriced: boolean;
+  changeSource: CardPriceChangeSource;
+  userId: string | null;
 }
 
 export interface RepriceMarginConversion {

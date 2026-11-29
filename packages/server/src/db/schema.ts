@@ -1424,6 +1424,37 @@ export const orgActivityLog = pgTable(
   ],
 ).enableRLS();
 
+export const cardPriceChanges = pgTable(
+  "card_price_changes",
+  {
+    id: serial().primaryKey(),
+    orgId: text("org_id").notNull(),
+    collectionCardId: integer("collection_card_id"),
+    scanGuid: uuid("scan_guid"),
+    cardName: text("card_name").notNull().default(""),
+    setCode: text("set_code"),
+    collectorNumber: text("collector_number"),
+    isFoil: boolean("is_foil").notNull().default(false),
+    condition: text("condition"),
+    previousPrice: doublePrecision("previous_price"),
+    nextPrice: doublePrecision("next_price"),
+    currency: text("currency").notNull(),
+    source: text("source").notNull(),
+    ruleId: text("rule_id"),
+    ruleName: text("rule_name"),
+    userId: text("user_id"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("card_price_changes_org_created_idx").on(table.orgId, table.createdAt.desc()),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
+  ],
+).enableRLS();
+
 export const deviceAlerts = pgTable(
   "device_alerts",
   {

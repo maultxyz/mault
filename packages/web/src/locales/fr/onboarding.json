@@ -301,7 +301,7 @@
       },
       "prices": {
         "title": "Le prix sur chaque étiquette",
-        "content": "Les étiquettes affichent le prix de vente de chaque carte. Modifiez votre marge et l'arrondi dans Paramètres > Prix, ou fixez le prix de cartes sélectionnées avec Définir les prix."
+        "content": "Les étiquettes affichent le prix de vente de chaque carte. Modifiez votre marge et l'arrondi dans Achat & vente > Prix, ou fixez le prix de cartes sélectionnées avec Définir les prix."
       },
       "sheet": {
         "title": "Choisir la planche",
@@ -394,7 +394,7 @@
       },
       "autoReprice": {
         "title": "Recalculer automatiquement",
-        "content": "Quand cette option est activée, vos règles s'appliquent à tout le stock après la mise à jour nocturne des prix. Chaque passage apparaît dans Activité."
+        "content": "Quand cette option est activée, vos règles s'appliquent à tout le stock après la mise à jour nocturne des prix. Chaque changement de prix apparaît dans Achat & vente, onglet Prix."
       },
       "reprice": {
         "title": "Recalculer maintenant",

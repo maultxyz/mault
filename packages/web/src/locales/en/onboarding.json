@@ -301,7 +301,7 @@
       },
       "prices": {
         "title": "The price on each label",
-        "content": "Labels show each card's sell price. Change your margin and rounding in Settings > Pricing, or set prices on selected cards with Set prices."
+        "content": "Labels show each card's sell price. Change your margin and rounding in Buy & sell > Pricing, or set prices on selected cards with Set prices."
       },
       "sheet": {
         "title": "Pick your label sheet",
@@ -394,7 +394,7 @@
       },
       "autoReprice": {
         "title": "Reprice automatically",
-        "content": "When this is on, your rules run on all inventory after the nightly price update. Each run shows up in Activity."
+        "content": "When this is on, your rules run on all inventory after the nightly price update. Every price change shows up in Buy & sell, on the Pricing tab."
       },
       "reprice": {
         "title": "Reprice now",

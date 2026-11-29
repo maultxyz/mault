@@ -860,6 +860,10 @@
       "thermalRollLabels": {
         "name": "Etiketten auf Thermorolle",
         "description": "Fügt die Thermorolle mit 40 x 30 mm als Etikettentyp auf den Seiten für Lager- und Preisetiketten hinzu."
+      },
+      "priceChangeHistory": {
+        "name": "Verlauf der Preisänderungen",
+        "description": "Fügt der Übersicht von An- & Verkauf den Tab Preise hinzu, der jede Änderung des Verkaufspreises einer Karte durch Neubepreisung, neue Karten und von Hand gesetzte Preise auflistet."
       }
     }
   },

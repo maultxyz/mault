@@ -4,16 +4,21 @@ import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { PageHeader } from "@/components/ui/page-header";
 import { Screen } from "@/components/ui/screen";
+import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
 import { useActiveOrg } from "@/hooks/use-org";
-import { SETTINGS_SECTION_LINKS } from "@/lib/constants/settings";
+import { BUSINESS_PRICING_SETTINGS_KEY, SETTINGS_SECTION_LINKS } from "@/lib/constants/settings";
 
 export default function SettingsHubScreen() {
   const { t } = useTranslation();
   const org = useActiveOrg();
+  const hasBusinessTools = useHasBusinessTools();
+  const sectionLinks = SETTINGS_SECTION_LINKS.filter(
+    (section) => !hasBusinessTools || section.key !== BUSINESS_PRICING_SETTINGS_KEY,
+  );
   return (
     <Screen header={<PageHeader title={t("settings.title")} subtitle={org?.name ?? t("settings.subtitle")} onBack={() => router.back()} />}>
       <ListGroup>
-        {SETTINGS_SECTION_LINKS.map((section) => (
+        {sectionLinks.map((section) => (
           <ListRow
             key={section.path}
             icon={section.icon}

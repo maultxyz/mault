@@ -94,6 +94,8 @@ import {
   PRICE_LABELS_PATH,
   RESERVATIONS_PATH,
   SALES_PATH,
+  BUSINESS_PRICING_PATH,
+  LEGACY_PRICING_RULE_PATH_PATTERN,
   SHOP_CATALOGS_PATH,
   SHOP_CATALOG_EDIT_ROUTE_PATH,
   SHOP_CATALOG_NEW_PATH,
@@ -319,6 +321,9 @@ const SettingsPricingPage = lazyRoute(
 const PricingRulePage = lazyRoute(
   () => import("@/app/routes/app/settings/pricing-rule"),
 );
+const LegacyPricingRuleRedirect = lazyRoute(
+  () => import("@/app/routes/app/settings/pricing-rule-redirect"),
+);
 const SettingsBusinessPage = lazyRoute(
   () => import("@/app/routes/app/settings/business"),
 );
@@ -375,6 +380,7 @@ const PicksPage = lazyRoute(() => import("@/app/routes/app/picks"));
 const PriceLabelsPage = lazyRoute(() => import("@/app/routes/app/price-labels"));
 const ReservationsPage = lazyRoute(() => import("@/app/routes/app/reservations"));
 const SalesPage = lazyRoute(() => import("@/app/routes/app/sales"));
+const BusinessPricingPage = lazyRoute(() => import("@/app/routes/app/business-pricing"));
 const ShopCatalogsPage = lazyRoute(() => import("@/app/routes/app/shop-catalogs"));
 const ShopCatalogEditorPage = lazyRoute(() => import("@/app/routes/app/shop-catalog-editor"));
 const PickBatchPage = lazyRoute(() => import("@/app/routes/app/pick-batch"));
@@ -977,6 +983,10 @@ export const routes: RouteObject[] = [
                 element: <SalesPage />,
               },
               {
+                path: BUSINESS_PRICING_PATH,
+                element: <BusinessPricingPage />,
+              },
+              {
                 path: SHOP_CATALOGS_PATH,
                 element: <ShopCatalogsPage />,
               },
@@ -1016,6 +1026,10 @@ export const routes: RouteObject[] = [
               {
                 path: PRICING_RULE_PATH_PATTERN,
                 element: <PricingRulePage />,
+              },
+              {
+                path: LEGACY_PRICING_RULE_PATH_PATTERN,
+                element: <LegacyPricingRuleRedirect />,
               },
               {
                 path: SETTINGS_PATHS.root,

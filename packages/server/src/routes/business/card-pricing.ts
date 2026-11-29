@@ -9,7 +9,9 @@ import { Hono } from "hono";
 import { collectionCards, intakeLots } from "../../db/schema";
 import { logActivity } from "../../lib/activity-log";
 import { scannedCardPriceSql } from "../../lib/card-price-sql";
-import { loadCardPricing } from "../../lib/card-pricing";
+import { loadCardPricing, loadSellPriceConfig } from "../../lib/card-pricing";
+import { recordManualSellPriceChanges } from "../../lib/card-price-changes";
+import { loadEffectiveSellPrices } from "../../lib/reprice";
 import {
   BUSINESS_FORBIDDEN_RESULT,
   BUSINESS_UPGRADE_REQUIRED_RESULT,
@@ -43,6 +45,8 @@ export const cardPricingRoute = new Hono<AppEnv>()
       const orgId = c.get("orgId");
       const pricing = await loadOrgPricing(tx, orgId);
       const currency = pricingCurrency(pricing);
+      const config = await loadSellPriceConfig(tx, orgId);
+      const pricesBefore = await loadEffectiveSellPrices(tx, orgId, pricing, config, request.scanIds);
       const fixedPriceSql =
         request.mode === "markup"
           ? sql`ROUND((${scannedCardPriceSql(pricing)} * (1 + ${request.markupPercent}::float8 / 100.0))::numeric, 2)::float8`
@@ -64,6 +68,15 @@ export const cardPricingRoute = new Hono<AppEnv>()
         )
         .returning({ guid: collectionCards.guid });
       if (updated.length > 0) {
+        await recordManualSellPriceChanges(tx, {
+          orgId,
+          currency,
+          userId: c.get("userId"),
+          config,
+          pricesBefore,
+          pricesAfter: await loadEffectiveSellPrices(tx, orgId, pricing, config, request.scanIds),
+          keepsRulePrice: request.mode === "default",
+        });
         await logActivity(tx, {
           orgId,
           userId: c.get("userId"),

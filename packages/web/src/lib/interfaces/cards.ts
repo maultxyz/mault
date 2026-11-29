@@ -651,6 +651,7 @@ export interface CardDetailPanelProps {
   onReviewed?: (scanId: string) => void;
   extraActions?: CardDetailAction[];
   onRemoveShortcut?: () => void;
+  startsWithOcrRegionsHidden?: boolean;
 }
 
 export type ReviewLayout = "grid" | "single";
@@ -1066,4 +1067,20 @@ export interface QuickAddResultItemProps {
 export interface QuickAddLogProps {
   entries: QuickAddLogEntry[];
   onUndo: (entry: QuickAddLogEntry) => void;
+}
+
+export interface CollectionCardReference {
+  collectionGuid: string;
+  scanId: string;
+}
+
+export interface CollectionCardDetailDrawerProps {
+  card: CollectionCardReference | null;
+  missingCardMessage: string;
+  onClose: () => void;
+}
+
+export interface CollectionCardDetailBodyProps extends CollectionCardReference {
+  missingCardMessage: string;
+  onClose: () => void;
 }

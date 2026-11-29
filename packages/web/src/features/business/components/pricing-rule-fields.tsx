@@ -7,7 +7,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { NumberInput } from "@/features/business/components/number-input";
-import { PRICING_RULE_NONE_OPTION } from "@/lib/constants/business";
+import { PRICING_RULE_EXTRA_OPTION, PRICING_RULE_NONE_OPTION } from "@/lib/constants/business";
 import type {
   PricingInputSelectProps,
   PricingRuleNumberFieldProps,
@@ -84,22 +84,40 @@ export function PricingInputSelect({
   currency,
   noneLabel,
   excluded = [],
+  extraOption,
   "aria-describedby": describedBy,
 }: PricingInputSelectProps) {
   const { t } = useTranslation("business");
   const available = pricingInputsForCurrency(currency).filter(
     (input) => input === value || !excluded.includes(input),
   );
+  const showsExtraOption = !value && extraOption?.isSelected;
   return (
     <Select
-      value={value ?? PRICING_RULE_NONE_OPTION}
-      onValueChange={(next) => onChange(PRICING_INPUTS.find((input) => input === next) ?? null)}
+      value={showsExtraOption ? PRICING_RULE_EXTRA_OPTION : (value ?? PRICING_RULE_NONE_OPTION)}
+      onValueChange={(next) => {
+        if (next === PRICING_RULE_EXTRA_OPTION) {
+          extraOption?.onSelect();
+          return;
+        }
+        onChange(PRICING_INPUTS.find((input) => input === next) ?? null);
+      }}
     >
       <SelectTrigger id={id} className="w-full" aria-describedby={describedBy}>
-        <SelectValue>{value ? t(`pricingRules.inputs.${value}`) : noneLabel}</SelectValue>
+        <SelectValue>
+          {value ? t(`pricingRules.inputs.${value}`) : showsExtraOption ? extraOption?.label : noneLabel}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {noneLabel && <SelectItem value={PRICING_RULE_NONE_OPTION}>{noneLabel}</SelectItem>}
+        {extraOption && (
+          <SelectItem value={PRICING_RULE_EXTRA_OPTION}>
+            <span className="flex flex-col">
+              <span>{extraOption.label}</span>
+              <span className="text-xs text-foreground/70">{extraOption.help}</span>
+            </span>
+          </SelectItem>
+        )}
         {available.map((input) => (
           <SelectItem key={input} value={input}>
             <span className="flex flex-col">

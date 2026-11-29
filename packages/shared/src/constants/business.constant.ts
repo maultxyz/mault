@@ -116,6 +116,10 @@ export const ORDER_CONDITION_PATTERNS: readonly {
 export const ORDER_FOIL_PATTERN = /\bfoil\b/i;
 export const ORDER_NON_FOIL_PATTERN = /\b(non[- ]?foil|normal|nonfoil)\b/i;
 
+export const CARD_PRICE_CHANGE_SOURCES = ["reprice", "autoReprice", "newCard", "manual"] as const;
+
+export const CARD_PRICE_CHANGES_PAGE_SIZE = 50;
+
 export const ACTIVITY_ACTIONS = [
   "card.corrected",
   "card.deleted",

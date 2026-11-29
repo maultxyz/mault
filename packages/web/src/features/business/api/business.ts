@@ -15,6 +15,8 @@ import type {
   AccuracySampleInput,
   ActivityAction,
   ActivityPage,
+  CardPriceChangePage,
+  CardPriceChangeSource,
   BusinessOverview,
   CardCostRequest,
   CardPricesUpdateResult,
@@ -151,6 +153,11 @@ export const businessKeys = {
       user,
       action,
     ] as const,
+  priceChanges: (
+    orgId: string | undefined,
+    page: number,
+    source: CardPriceChangeSource | null,
+  ) => [...businessKeys.reportsRoot(), "priceChanges", orgId, page, source] as const,
   accuracyRoot: () => [...businessKeys.root(), "accuracy"] as const,
   accuracy: (collectionGuid: string | null, lotGuid: string | null) =>
     [
@@ -574,6 +581,24 @@ export const activityQueryOptions = (
       if (action) params.set("action", action);
       return apiGet<Result<ActivityPage>>(
         `/api/business/activity?${params.toString()}`,
+      ).then(unwrap);
+    },
+    enabled: !!orgId,
+    placeholderData: keepPreviousData,
+  });
+
+export const priceChangesQueryOptions = (
+  orgId: string | undefined,
+  page: number,
+  source: CardPriceChangeSource | null,
+) =>
+  queryOptions({
+    queryKey: businessKeys.priceChanges(orgId, page, source),
+    queryFn: () => {
+      const params = new URLSearchParams({ page: String(page) });
+      if (source) params.set("source", source);
+      return apiGet<Result<CardPriceChangePage>>(
+        `/api/business/price-changes?${params.toString()}`,
       ).then(unwrap);
     },
     enabled: !!orgId,
