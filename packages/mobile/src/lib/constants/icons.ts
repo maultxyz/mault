@@ -42,6 +42,7 @@ import IconMusic from "@tabler/icons-react-native/IconMusic";
 import IconBluetooth from "@tabler/icons-react-native/IconBluetooth";
 import IconWifi from "@tabler/icons-react-native/IconWifi";
 import IconWifiOff from "@tabler/icons-react-native/IconWifiOff";
+import IconBrandAppleFilled from "@tabler/icons-react-native/IconBrandAppleFilled";
 import IconBrandDiscord from "@tabler/icons-react-native/IconBrandDiscord";
 import IconBox from "@tabler/icons-react-native/IconBox";
 import IconBrackets from "@tabler/icons-react-native/IconBrackets";
@@ -121,6 +122,7 @@ export const ICONS = {
   wifi: IconWifi,
   offline: IconWifiOff,
   discord: IconBrandDiscord,
+  apple: IconBrandAppleFilled,
   camera: IconCamera,
   share: IconShare,
   store: IconBuildingStore,

@@ -24,7 +24,7 @@ export interface AppTextProps extends TextProps {
   heading?: boolean;
 }
 
-export type ButtonVariant = "primary" | "secondary" | "destructive" | "ghost";
+export type ButtonVariant = "primary" | "secondary" | "destructive" | "ghost" | "apple";
 
 export interface ButtonProps {
   label: string;

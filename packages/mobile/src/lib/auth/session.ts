@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { Platform } from "react-native";
 import { localBackend } from "@/lib/auth/local-backend";
 import { neonBackend } from "@/lib/auth/neon-backend";
 import {
@@ -30,8 +31,13 @@ import { readSecure, writeSecure } from "@/lib/storage/secure";
 
 const backend = AUTH_PROVIDER === "local" ? localBackend : neonBackend;
 
+const socialSignInProvidersInPlatformOrder: readonly NeonSocialProvider[] =
+  Platform.OS === "ios"
+    ? ["apple", ...NEON_SOCIAL_PROVIDERS.filter((provider) => provider !== "apple")]
+    : NEON_SOCIAL_PROVIDERS;
+
 export const SOCIAL_SIGN_IN_PROVIDERS: readonly NeonSocialProvider[] = backend.signInWithSocialProvider
-  ? NEON_SOCIAL_PROVIDERS
+  ? socialSignInProvidersInPlatformOrder
   : [];
 
 let snapshot: SessionSnapshot = {
