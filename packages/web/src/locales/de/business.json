@@ -989,7 +989,7 @@
     "printForLot": "Preisetiketten drucken",
     "form": {
       "title": "Etiketten",
-      "description": "Wähle die Karten und den Avery-Bogen, auf den du druckst.",
+      "description": "Wähle die Karten und die Etiketten, auf die du druckst.",
       "source": "Karten aus",
       "showPrices": "Preise anzeigen",
       "showPricesHint": "Ausschalten, um Etiketten nur mit der Karte und ihrem Lagercode zu drucken.",

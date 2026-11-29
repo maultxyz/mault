@@ -247,7 +247,7 @@
     },
     "form": {
       "title": "Planche d'étiquettes",
-      "description": "Choisissez les emplacements et la planche Avery sur laquelle vous imprimez.",
+      "description": "Choisissez les emplacements et les étiquettes sur lesquelles vous imprimez.",
       "locations_one": "{{count}} emplacement sélectionné",
       "locations_other": "{{count}} emplacements sélectionnés",
       "selectAll": "Tout sélectionner",

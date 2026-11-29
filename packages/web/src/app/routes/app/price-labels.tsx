@@ -18,6 +18,7 @@ import { BusinessPageHeader } from "@/features/business/components/business-page
 import { PriceLabelCardList } from "@/features/business/components/price-label-card-list";
 import { PriceLabelOptionsForm } from "@/features/business/components/price-label-options-form";
 import { PriceLabelSheet } from "@/features/business/components/price-label-sheet";
+import { isLabelRoll, labelSheetPrintPageStyle } from "@/lib/label-sheet";
 import { PosExportMenu } from "@/features/business/components/pos-export-menu";
 import {
   buildPriceLabelItems,
@@ -26,7 +27,6 @@ import {
 } from "@/features/business/lib/price-labels";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
-  LABEL_SHEET_PRINT_PAGE_STYLE,
   LABEL_SHEET_TEMPLATES,
 } from "@/lib/constants/label-sheets";
 import {
@@ -191,7 +191,7 @@ function PriceLabelsView({ orgId }: PriceLabelsViewProps) {
   if (isMobile) {
     return (
       <div className="relative flex min-h-0 flex-1 flex-col">
-        <style>{LABEL_SHEET_PRINT_PAGE_STYLE}</style>
+        <style>{labelSheetPrintPageStyle(template)}</style>
         <MobilePageHeader
           title={t("priceLabels.title")}
           subtitle={t("priceLabels.description")}
@@ -208,7 +208,9 @@ function PriceLabelsView({ orgId }: PriceLabelsViewProps) {
           <div className="flex flex-col gap-4 p-4">
             <BusinessOverviewBackButton />
             {access?.isLocked && <BusinessUpgradeCallout />}
-            <Callout icon={IconInfoCircle}>{tCommon("labelSheets.printTip")}</Callout>
+            <Callout icon={IconInfoCircle}>
+              {tCommon(isLabelRoll(template) ? "labelSheets.rollPrintTip" : "labelSheets.printTip")}
+            </Callout>
             {optionsForm}
             {cardsContent}
           </div>
@@ -220,7 +222,7 @@ function PriceLabelsView({ orgId }: PriceLabelsViewProps) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <style>{LABEL_SHEET_PRINT_PAGE_STYLE}</style>
+      <style>{labelSheetPrintPageStyle(template)}</style>
       <BusinessPageHeader
         view="labels"
         description={t("priceLabels.description")}
@@ -239,7 +241,9 @@ function PriceLabelsView({ orgId }: PriceLabelsViewProps) {
         <section className="col-span-8 flex min-h-0 flex-col overflow-y-auto lg:col-span-9">
           <div className="flex flex-col gap-2 px-3 py-2">
             {access?.isLocked && <BusinessUpgradeCallout />}
-            <Callout icon={IconInfoCircle}>{tCommon("labelSheets.printTip")}</Callout>
+            <Callout icon={IconInfoCircle}>
+              {tCommon(isLabelRoll(template) ? "labelSheets.rollPrintTip" : "labelSheets.printTip")}
+            </Callout>
             {cardsContent}
           </div>
         </section>

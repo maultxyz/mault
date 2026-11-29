@@ -11,6 +11,7 @@ import { storageLocationsQueryOptions } from "@/features/storage/api/storage-loc
 import { BatchDividerSheet } from "@/features/storage-labels/components/batch-divider-sheet";
 import { StorageLabelOptionsForm } from "@/features/storage-labels/components/storage-label-options-form";
 import { StorageLabelSheet } from "@/features/storage-labels/components/storage-label-sheet";
+import { isLabelRoll, labelSheetPrintPageStyle } from "@/lib/label-sheet";
 import {
   LabelSheetPreviewSkeleton,
   StorageLabelOptionsFormSkeleton,
@@ -26,7 +27,7 @@ import {
   STORAGE_PATH,
 } from "@/lib/constants/storage";
 import {
-  LABEL_SHEET_PRINT_PAGE_STYLE,
+  LETTER_PAGE,
   LABEL_SHEET_TEMPLATES,
 } from "@/lib/constants/label-sheets";
 import { STORAGE_LABEL_DEFAULT_VALUES } from "@/lib/constants/storage-labels";
@@ -105,9 +106,12 @@ function StorageLabelsView({ orgId }: StorageLabelsViewProps) {
       startPosition={startPosition}
     />
   );
+  const printPageStyle = labelSheetPrintPageStyle(printsBatchDividers ? LETTER_PAGE : template);
   const printTip = (
     <Callout icon={IconInfoCircle}>
-      {printsBatchDividers ? t("labels.dividers.printTip") : tCommon("labelSheets.printTip")}
+      {printsBatchDividers
+        ? t("labels.dividers.printTip")
+        : tCommon(isLabelRoll(template) ? "labelSheets.rollPrintTip" : "labelSheets.printTip")}
     </Callout>
   );
   const printButton = (
@@ -173,7 +177,7 @@ function StorageLabelsView({ orgId }: StorageLabelsViewProps) {
   if (isMobile) {
     return (
       <div className={cn("min-h-0 flex-1 overflow-y-auto text-foreground", MOBILE_NAV_SCROLL_PADDING_CLASS)}>
-        <style>{LABEL_SHEET_PRINT_PAGE_STYLE}</style>
+        <style>{printPageStyle}</style>
         <MobilePageHeader
           title={t("labels.page.title")}
           subtitle={t("labels.page.description")}
@@ -203,7 +207,7 @@ function StorageLabelsView({ orgId }: StorageLabelsViewProps) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden text-foreground">
-      <style>{LABEL_SHEET_PRINT_PAGE_STYLE}</style>
+      <style>{printPageStyle}</style>
       <PageHeader
         title={t("labels.page.title")}
         description={t("labels.page.description")}

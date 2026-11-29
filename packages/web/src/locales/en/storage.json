@@ -247,7 +247,7 @@
     },
     "form": {
       "title": "Label sheet",
-      "description": "Pick the locations and the Avery sheet you are printing on.",
+      "description": "Pick the locations and the labels you are printing on.",
       "locations_one": "{{count}} location selected",
       "locations_other": "{{count}} locations selected",
       "selectAll": "Select all",
