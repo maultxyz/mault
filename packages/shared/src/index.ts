@@ -307,6 +307,7 @@ export * from "./schemas/org-profiles.schema";
 export * from "./org-profiles";
 export * from "./share-link-lengths";
 export * from "./schemas/share-link-lengths.schema";
+export * from "./account-deletion";
 export * from "./feature-flags";
 export * from "./constants/feature-flags.constant";
 export * from "./interfaces/feature-flags.interface";

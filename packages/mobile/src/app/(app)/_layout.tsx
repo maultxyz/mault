@@ -102,6 +102,7 @@ export default function AppLayout() {
           <Stack.Screen name="settings/change-password" options={sheetOptions} />
           <Stack.Screen name="trade-offer/[guid]" options={sheetOptions} />
           <Stack.Screen name="sent-trade-offer/[guid]" options={sheetOptions} />
+          <Stack.Screen name="settings/delete-account" />
           <Stack.Screen name="storage-pick-list" />
           <Stack.Screen name="business/index" />
           <Stack.Screen name="business/shop-catalog-edit" />

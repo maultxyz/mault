@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ApiKeysManager } from "@/features/account/components/api-keys-manager";
 import { ChangeEmailForm } from "@/features/account/components/change-email-form";
+import { DeleteAccountSection } from "@/features/account/components/delete-account-section";
 import { DiscordAccountLink } from "@/features/account/components/discord-account-link";
 import { ChangePasswordForm } from "@/features/account/components/change-password-form";
 import { SignInMethodsList } from "@/features/account/components/sign-in-methods-list";
@@ -99,6 +100,8 @@ export default function AccountPage() {
                 </SettingsSection>
               </SaveBarGroup>
             )}
+
+            {AUTH_PROVIDER !== "local" && <DeleteAccountSection />}
 
             <SettingsSection
               heading={t("discord.heading")}

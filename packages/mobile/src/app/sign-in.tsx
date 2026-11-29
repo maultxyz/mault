@@ -9,7 +9,13 @@ import { Screen } from "@/components/ui/screen";
 import { SignInForm } from "@/features/account/components/sign-in-form";
 import { useTheme } from "@/hooks/use-theme";
 import { useSession } from "@/lib/auth/session";
-import { SIGN_IN_BRAND_ICON_SIZE, WEB_FORGOT_PASSWORD_PATH, WEB_SIGN_UP_PATH } from "@/lib/constants/auth";
+import {
+  SIGN_IN_BRAND_ICON_SIZE,
+  WEB_FORGOT_PASSWORD_PATH,
+  WEB_PRIVACY_POLICY_PATH,
+  WEB_SIGN_UP_PATH,
+  WEB_TERMS_OF_USE_PATH,
+} from "@/lib/constants/auth";
 import { WEB_URL } from "@/lib/constants/config";
 import { SPACING } from "@/lib/constants/theme";
 
@@ -47,6 +53,18 @@ export default function SignInScreen() {
           variant="ghost"
           label={t("auth.createAccountOnWeb")}
           onPress={() => void Linking.openURL(`${WEB_URL}${WEB_SIGN_UP_PATH}`)}
+        />
+        <Button
+          variant="ghost"
+          label={t("account.privacyPolicy")}
+          accessibilityHint={t("auth.opensInBrowser")}
+          onPress={() => void Linking.openURL(`${WEB_URL}${WEB_PRIVACY_POLICY_PATH}`)}
+        />
+        <Button
+          variant="ghost"
+          label={t("account.termsOfUse")}
+          accessibilityHint={t("auth.opensInBrowser")}
+          onPress={() => void Linking.openURL(`${WEB_URL}${WEB_TERMS_OF_USE_PATH}`)}
         />
       </Screen>
     </KeyboardAvoidingView>

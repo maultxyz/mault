@@ -121,8 +121,8 @@
     "experimental": "Expérimental",
     "create": "Créer",
     "createFailed": "Impossible de créer la collection",
-    "limitReached_one": "Ton offre inclut {{count}} collection. Passe à une offre supérieure sur le web pour en créer plus.",
-    "limitReached_other": "Ton offre inclut {{count}} collections. Passe à une offre supérieure sur le web pour en créer plus.",
+    "limitReached_one": "Votre forfait inclut {{count}} collection.",
+    "limitReached_other": "Votre forfait inclut {{count}} collections.",
     "edit": "Modifier",
     "editTitle": "Modifier la collection",
     "editDescription": "Modifie le nom et la langue de scan de cette collection.",
@@ -592,6 +592,21 @@
         "expiresIn": "Expire dans {{seconds}}s",
         "copyCode": "Copier le code",
         "copied": "Code copié"
+      },
+      "deleteAccount": {
+        "entry": "Supprimer le compte",
+        "entrySubtitle": "Supprimer définitivement votre compte et vos données",
+        "title": "Supprimer le compte",
+        "description": "Cette action supprime définitivement votre compte, vos méthodes de connexion et vos réglages personnels. Elle est irréversible.",
+        "organizationsHeading": "Vos organisations",
+        "organizationDeleted": "Supprimée avec toutes ses données",
+        "organizationDeletedWithMembers_one": "Supprimée avec toutes ses données. {{count}} autre membre perd l'accès.",
+        "organizationDeletedWithMembers_other": "Supprimée avec toutes ses données. {{count}} autres membres perdent l'accès.",
+        "organizationLeft": "Vous la quittez. L'organisation est conservée.",
+        "subscriptionBlocks": "{{names}} a un abonnement actif. Résiliez-le d'abord. Une fois sa fin programmée à la fin de la période de facturation, vous pourrez supprimer votre compte.",
+        "confirmLabel": "Saisissez « {{email}} » pour confirmer",
+        "confirm": "Supprimer mon compte",
+        "failed": "La suppression de votre compte n'a pas pu être terminée. Réessayez."
       }
     },
     "settingsRow": "Paramètres du compte",
@@ -601,7 +616,10 @@
     "language": "Langue",
     "languageSystem": "Langue du téléphone",
     "sorterConnection": "Connexion de la trieuse",
-    "manageSection": "Gérer"
+    "manageSection": "Gérer",
+    "privacyPolicy": "Politique de confidentialité",
+    "termsOfUse": "Conditions d'utilisation",
+    "opensInBrowser": "S'ouvre dans votre navigateur"
   },
   "sorterWifi": {
     "title": "Accès à distance en Wi-Fi",
@@ -1681,7 +1699,7 @@
     "mode": {
       "title": "Mode de tri",
       "saveFailed": "Impossible d'enregistrer le mode de tri",
-      "featureLocked": "Non inclus dans ton offre. Passe à une offre supérieure sur le web pour l'utiliser.",
+      "featureLocked": "Non inclus dans votre forfait.",
       "matchedBin": "Cartes scannées",
       "matchedBinDescription": "Cartes qui ont été identifiées",
       "unmatchedBin": "Cartes non identifiées",
@@ -2509,12 +2527,12 @@
       "cancel": "Annuler",
       "membersUnavailable": "Les membres sont gérés avec les outils d'administration de ton serveur auto-hébergé.",
       "noInvites": "Aucune invitation en attente",
-      "memberLimitReached_one": "Ton offre inclut {{count}} membre par organisation. Passe à une offre supérieure sur le web pour en inviter plus.",
-      "memberLimitReached_other": "Ton offre inclut {{count}} membres par organisation. Passe à une offre supérieure sur le web pour en inviter plus.",
+      "memberLimitReached_one": "Votre forfait inclut {{count}} membre par organisation.",
+      "memberLimitReached_other": "Votre forfait inclut {{count}} membres par organisation.",
       "seatLocked": {
         "title": "Tu ne peux pas utiliser {{name}} pour le moment",
-        "description_one": "L'offre de cette organisation autorise {{count}} membre. Demande au propriétaire de changer d'offre ou de retirer des membres.",
-        "description_other": "L'offre de cette organisation autorise {{count}} membres. Demande au propriétaire de changer d'offre ou de retirer des membres.",
+        "description_one": "Le forfait de cette organisation autorise {{count}} membre. Demandez au propriétaire de libérer une place.",
+        "description_other": "Le forfait de cette organisation autorise {{count}} membres. Demandez au propriétaire de libérer une place.",
         "tryAgain": "Réessayer",
         "switchHeading": "Changer d'organisation"
       }
@@ -2559,8 +2577,7 @@
         "scansThisMonth_other": "{{count}} cartes scannées ce mois-ci."
       },
       "cancelAtPeriodEnd": "Ton abonnement se termine le {{date}}.",
-      "manageOnWeb": "Les changements de forfait et les informations de paiement se gèrent dans l'application web.",
-      "openWeb": "Ouvrir la facturation sur le web",
+      "notManagedInApp": "Les changements de forfait ne sont pas disponibles dans l'application.",
       "legacyPlanNote": "Vous avez l'offre Business d'origine, qui n'est plus proposée. Vous la conservez, avec tout ce qu'elle inclut, tant que votre abonnement reste actif. Passer à une autre offre ou résilier est définitif.",
       "billingDisabled": "La facturation n'est pas activée sur ce serveur, donc toutes les fonctionnalités sont disponibles sans limite."
     },
@@ -2703,9 +2720,8 @@
         "edit": "Modifier {{name}}",
         "delete": "Supprimer {{name}}",
         "saveFailed": "Impossible d'enregistrer les règles de notification.",
-        "limitReached_one": "Ton offre inclut {{count}} règle de notification Discord. Passe à une offre supérieure pour en avoir plus.",
-        "limitReached_other": "Ton offre inclut {{count}} règles de notification Discord. Passe à une offre supérieure pour en avoir plus.",
-        "upgrade": "Changer d'offre",
+        "limitReached_one": "Votre forfait inclut {{count}} règle de notification Discord.",
+        "limitReached_other": "Votre forfait inclut {{count}} règles de notification Discord.",
         "andPings": "et mentionne"
       },
       "ruleDialog": {
@@ -2828,9 +2844,8 @@
         "delete": "Supprimer {{name}}",
         "saved": "Règles sonores enregistrées.",
         "saveFailed": "Impossible d'enregistrer les règles sonores.",
-        "limitReached_one": "Ton offre inclut {{count}} règle sonore. Passe à une offre supérieure pour en avoir plus.",
-        "limitReached_other": "Ton offre inclut {{count}} règles sonores. Passe à une offre supérieure pour en avoir plus.",
-        "upgrade": "Changer d'offre",
+        "limitReached_one": "Votre forfait inclut {{count}} règle sonore.",
+        "limitReached_other": "Votre forfait inclut {{count}} règles sonores.",
         "deleteConfirm": "Cette règle ne jouera plus de son."
       },
       "ruleDialog": {
@@ -4744,7 +4759,7 @@
     "title": "Achat et vente",
     "subtitle": "Faites entrer du nouveau stock, préparez les commandes depuis votre stock et suivez vos bénéfices.",
     "locked": "L'achat et la vente font partie d'une offre supérieure",
-    "lockedDescription": "Vous pouvez consulter les entrées de stock et préparations passées. Passez à une offre supérieure sur le web pour en créer.",
+    "lockedDescription": "Vous pouvez consulter les anciens achats et préparations. En démarrer de nouveaux n'est pas inclus dans votre forfait.",
     "loadFailed": "Impossible de charger cette liste.",
     "actionFailed": "Cela n'a pas fonctionné. Réessayez.",
     "showMore": "Afficher plus",

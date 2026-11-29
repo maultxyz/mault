@@ -1,4 +1,4 @@
-export const FEATURE_FLAG_KEYS = ["marketplaceListings"] as const;
+export const FEATURE_FLAG_KEYS = ["marketplaceListings", "accountDeletion"] as const;
 
 export const FEATURE_FLAG_ROLLOUTS = ["off", "staff", "organizations", "everyone"] as const;
 

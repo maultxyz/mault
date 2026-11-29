@@ -852,6 +852,10 @@
       "marketplaceListings": {
         "name": "Marktplatz-Angebote",
         "description": "Bereit zum Einstellen, Abzeichen, Tags und Filter für eingestellte Karten, der Bereich zum Einstellen unter Kaufen und Verkaufen sowie die API der Erweiterung Mault Pricing Tool."
+      },
+      "accountDeletion": {
+        "name": "Kontolöschung",
+        "description": "Konto löschen auf der Kontoseite der Web-App und der mobilen App. Der Server braucht dafür außerdem NEON_API_KEY, NEON_PROJECT_ID und NEON_BRANCH_ID."
       }
     }
   },

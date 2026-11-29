@@ -24,6 +24,22 @@ export interface AuthProvider {
   getOrganisationNames(orgIds: string[]): Promise<Map<string, string>>;
 
   countUsersAndOrganisations(): Promise<{ users: number; organisations: number }>;
+
+  accountDeletion?: AccountDeletionSupport;
+}
+
+export interface AccountDeletionMembership {
+  id: string;
+  name: string;
+  role: string;
+  otherMemberCount: number;
+  otherOwnerCount: number;
+}
+
+export interface AccountDeletionSupport {
+  isConfigured(): boolean;
+  listMemberships(userId: string): Promise<AccountDeletionMembership[]>;
+  deleteUser(userId: string): Promise<void>;
 }
 
 export interface InviteCapture {

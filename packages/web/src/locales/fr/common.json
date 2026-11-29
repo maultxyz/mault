@@ -311,7 +311,9 @@
   "mobileMenu": {
     "back": "Retour",
     "theme": "Thème",
-    "about": "À propos"
+    "about": "À propos",
+    "privacyPolicy": "Politique de confidentialité",
+    "termsOfUse": "Conditions d'utilisation"
   },
   "firmwareGate": {
     "requires": "Nécessite le firmware {{version}} ou plus récent. Mets à jour le firmware de ton trieur pour l'utiliser."

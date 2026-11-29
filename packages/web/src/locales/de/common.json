@@ -311,7 +311,9 @@
   "mobileMenu": {
     "back": "Zurück",
     "theme": "Design",
-    "about": "Info"
+    "about": "Info",
+    "privacyPolicy": "Datenschutzerklärung",
+    "termsOfUse": "Nutzungsbedingungen"
   },
   "firmwareGate": {
     "requires": "Benötigt Firmware {{version}} oder neuer. Aktualisiere die Firmware deines Sortierers, um das zu nutzen."

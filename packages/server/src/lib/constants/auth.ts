@@ -5,6 +5,7 @@ export const CARD_SHARE_LINK_ISSUER = "magic-vault-card-share-link";
 export const SHOP_CATALOG_ISSUER = "magic-vault-shop-catalog";
 export const IMPERSONATION_TTL_SECONDS = 60 * 60;
 export const NEON_JWT_CLOCK_TOLERANCE_SECONDS = 30;
+export const NEON_MANAGEMENT_API_URL = "https://console.neon.tech/api/v2";
 export const IMPERSONATION_SESSION_CACHE_TTL_MS = 10_000;
 export const IMPERSONATION_SESSION_CACHE_MAX_ENTRIES = 500;
 export const ACCOUNT_CHANGES_BLOCKED_WHILE_IMPERSONATING_MESSAGE =
@@ -40,3 +41,7 @@ export const MONITOR_LINK_GUEST_SESSION_EVENTS: ReadonlySet<string> = new Set([
   "cards_condition_changed",
   "cards_foil_changed",
 ]);
+export const ACCOUNT_DELETION_UNAVAILABLE_RESPONSE = {
+  success: false,
+  message: "Account deletion is not available.",
+} as const;

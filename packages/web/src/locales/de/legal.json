@@ -95,7 +95,7 @@
           "Wenn du eine Karte löschst, werden sie und ihre Scanfotos sofort gelöscht, und das Leeren nicht erkannter Scans löscht deren Fotos. Andere gelöschte Elemente, etwa Sammlungen, Lagerorte und Vorlagen, bleiben in einem gelöschten Zustand erhalten, damit sie auf Anfrage wiederhergestellt werden können, bis die Daten deiner Organisation gelöscht werden.",
           "Wenn ein Organisationsinhaber die Daten der Organisation in den Einstellungen löscht, löschen wir ihre Sammlungen, Karten, Scanfotos, Sortierer, Tauschgeschäfte, Bestellungen, Verkaufsaufzeichnungen, Freigabelinks, API-Schlüssel und das Aktivitätsprotokoll und kündigen ihr Abonnement. Anonyme Scanstatistiken und tägliche Scanzahlen, die nicht mehr mit der Organisation verknüpft sind, behalten wir.",
           "Tägliche API-Nutzungszahlen werden 90 Tage aufbewahrt. Fehlerberichte werden für den begrenzten Zeitraum aufbewahrt, der in unserem Better-Stack-Konto eingestellt ist. Abrechnungsunterlagen bewahren wir so lange auf, wie Steuer- und Buchhaltungsvorschriften es verlangen. Protokolle über Anmeldungen von Mitarbeitenden als Nutzer bewahren wir aus Sicherheitsgründen auf.",
-          "Um dein Konto selbst zu löschen, kontaktiere uns unter der unten genannten Adresse."
+          "Du kannst dein Konto selbst auf der Kontoseite der App löschen. Falls das bei dir nicht verfügbar ist, kontaktiere uns unter der unten genannten Adresse."
         ]
       },
       {

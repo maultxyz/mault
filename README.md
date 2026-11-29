@@ -112,7 +112,7 @@ cp .env.docker.example .env    # local
 
 1. Create a project at [console.neon.tech](https://console.neon.tech) and run `CREATE EXTENSION IF NOT EXISTS vector;`.
 2. Enable **Neon Auth** (Dashboard > Auth) **before** migrating: the RLS policies use its `authenticated` role and `auth.user_id()`.
-3. Set `DATABASE_URL` (pooled), `NEON_AUTH_URL` and `VITE_NEON_AUTH_URL` (same URL) and `VITE_NEON_DATA_API_URL`.
+3. Set `DATABASE_URL` (pooled), `NEON_AUTH_URL` and `VITE_NEON_AUTH_URL` (same URL) and `VITE_NEON_DATA_API_URL`. For Delete account, also set `NEON_API_KEY`, `NEON_PROJECT_ID` and `NEON_BRANCH_ID` (the API deletes the sign-in identity through Neon's management API); without them the option stays hidden.
 4. Migrate and run:
    ```bash
    pnpm install

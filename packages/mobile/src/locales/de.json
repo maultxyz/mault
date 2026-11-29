@@ -121,8 +121,8 @@
     "experimental": "Experimentell",
     "create": "Erstellen",
     "createFailed": "Die Sammlung konnte nicht erstellt werden",
-    "limitReached_one": "Dein Plan enthält {{count}} Sammlung. Führe im Web ein Upgrade deines Plans durch, um mehr zu erstellen.",
-    "limitReached_other": "Dein Plan enthält {{count}} Sammlungen. Führe im Web ein Upgrade deines Plans durch, um mehr zu erstellen.",
+    "limitReached_one": "Dein Tarif enthält {{count}} Sammlung.",
+    "limitReached_other": "Dein Tarif enthält {{count}} Sammlungen.",
     "edit": "Bearbeiten",
     "editTitle": "Sammlung bearbeiten",
     "editDescription": "Ändere den Namen und die Scan-Sprache dieser Sammlung.",
@@ -592,6 +592,21 @@
         "expiresIn": "Läuft in {{seconds}}s ab",
         "copyCode": "Code kopieren",
         "copied": "Code kopiert"
+      },
+      "deleteAccount": {
+        "entry": "Konto löschen",
+        "entrySubtitle": "Dein Konto und deine Daten dauerhaft löschen",
+        "title": "Konto löschen",
+        "description": "Damit werden dein Konto, deine Anmeldemethoden und deine persönlichen Einstellungen dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.",
+        "organizationsHeading": "Deine Organisationen",
+        "organizationDeleted": "Wird mit allen Daten gelöscht",
+        "organizationDeletedWithMembers_one": "Wird mit allen Daten gelöscht. {{count}} weiteres Mitglied verliert den Zugriff.",
+        "organizationDeletedWithMembers_other": "Wird mit allen Daten gelöscht. {{count}} weitere Mitglieder verlieren den Zugriff.",
+        "organizationLeft": "Du verlässt sie. Die Organisation bleibt bestehen.",
+        "subscriptionBlocks": "{{names}} hat ein aktives Abo. Kündige es zuerst. Sobald es zum Ende des Abrechnungszeitraums endet, kannst du dein Konto löschen.",
+        "confirmLabel": "Gib zur Bestätigung „{{email}}“ ein",
+        "confirm": "Mein Konto löschen",
+        "failed": "Dein Konto konnte nicht vollständig gelöscht werden. Versuche es noch einmal."
       }
     },
     "settingsRow": "Kontoeinstellungen",
@@ -601,7 +616,10 @@
     "language": "Sprache",
     "languageSystem": "Sprache des Telefons",
     "sorterConnection": "Sortierer-Verbindung",
-    "manageSection": "Verwalten"
+    "manageSection": "Verwalten",
+    "privacyPolicy": "Datenschutzerklärung",
+    "termsOfUse": "Nutzungsbedingungen",
+    "opensInBrowser": "Wird im Browser geöffnet"
   },
   "sorterWifi": {
     "title": "WLAN-Fernzugriff",
@@ -1681,7 +1699,7 @@
     "mode": {
       "title": "Sortiermodus",
       "saveFailed": "Der Sortiermodus konnte nicht gespeichert werden",
-      "featureLocked": "Nicht in deinem Plan enthalten. Führe im Web ein Upgrade deines Plans durch, um es zu nutzen.",
+      "featureLocked": "Nicht in deinem Tarif enthalten.",
       "matchedBin": "Gescannte Karten",
       "matchedBinDescription": "Karten, die erkannt wurden",
       "unmatchedBin": "Nicht erkannte Karten",
@@ -2509,12 +2527,12 @@
       "cancel": "Abbrechen",
       "membersUnavailable": "Mitglieder werden über die Admin-Werkzeuge deines selbst gehosteten Servers verwaltet.",
       "noInvites": "Keine offenen Einladungen",
-      "memberLimitReached_one": "Dein Plan enthält {{count}} Mitglied pro Organisation. Führe im Web ein Upgrade deines Plans durch, um mehr einzuladen.",
-      "memberLimitReached_other": "Dein Plan enthält {{count}} Mitglieder pro Organisation. Führe im Web ein Upgrade deines Plans durch, um mehr einzuladen.",
+      "memberLimitReached_one": "Dein Tarif enthält {{count}} Mitglied pro Organisation.",
+      "memberLimitReached_other": "Dein Tarif enthält {{count}} Mitglieder pro Organisation.",
       "seatLocked": {
         "title": "Du kannst {{name}} gerade nicht nutzen",
-        "description_one": "Der Plan dieser Organisation erlaubt {{count}} Mitglied. Bitte den Inhaber, ein Upgrade durchzuführen oder Mitglieder zu entfernen.",
-        "description_other": "Der Plan dieser Organisation erlaubt {{count}} Mitglieder. Bitte den Inhaber, ein Upgrade durchzuführen oder Mitglieder zu entfernen.",
+        "description_one": "Der Tarif dieser Organisation erlaubt {{count}} Mitglied. Bitte den Inhaber, Platz zu schaffen.",
+        "description_other": "Der Tarif dieser Organisation erlaubt {{count}} Mitglieder. Bitte den Inhaber, Platz zu schaffen.",
         "tryAgain": "Erneut versuchen",
         "switchHeading": "Organisation wechseln"
       }
@@ -2559,8 +2577,7 @@
         "scansThisMonth_other": "{{count}} Karten diesen Monat gescannt."
       },
       "cancelAtPeriodEnd": "Dein Abonnement endet am {{date}}.",
-      "manageOnWeb": "Tarifänderungen und Zahlungsdaten werden in der Web-App verwaltet.",
-      "openWeb": "Abrechnung im Web öffnen",
+      "notManagedInApp": "Tarifänderungen sind in der App nicht verfügbar.",
       "legacyPlanNote": "Du nutzt den ursprünglichen Business-Tarif, der nicht mehr angeboten wird. Du behältst ihn mit allem, was dazugehört, solange dein Abo aktiv bleibt. Ein Wechsel zu einem anderen Tarif oder eine Kündigung lässt sich nicht rückgängig machen.",
       "billingDisabled": "Die Abrechnung ist auf diesem Server nicht aktiviert, daher sind alle Funktionen ohne Limits verfügbar."
     },
@@ -2703,9 +2720,8 @@
         "edit": "{{name}} bearbeiten",
         "delete": "{{name}} löschen",
         "saveFailed": "Die Benachrichtigungsregeln konnten nicht gespeichert werden.",
-        "limitReached_one": "Dein Plan enthält {{count}} Discord-Benachrichtigungsregel. Führe ein Upgrade deines Plans durch, um mehr zu bekommen.",
-        "limitReached_other": "Dein Plan enthält {{count}} Discord-Benachrichtigungsregeln. Führe ein Upgrade deines Plans durch, um mehr zu bekommen.",
-        "upgrade": "Upgraden",
+        "limitReached_one": "Dein Tarif enthält {{count}} Discord-Benachrichtigungsregel.",
+        "limitReached_other": "Dein Tarif enthält {{count}} Discord-Benachrichtigungsregeln.",
         "andPings": "und pingt"
       },
       "ruleDialog": {
@@ -2828,9 +2844,8 @@
         "delete": "{{name}} löschen",
         "saved": "Soundregeln gespeichert.",
         "saveFailed": "Die Soundregeln konnten nicht gespeichert werden.",
-        "limitReached_one": "Dein Plan enthält {{count}} Soundregel. Führe ein Upgrade deines Plans durch, um mehr zu bekommen.",
-        "limitReached_other": "Dein Plan enthält {{count}} Soundregeln. Führe ein Upgrade deines Plans durch, um mehr zu bekommen.",
-        "upgrade": "Upgraden",
+        "limitReached_one": "Dein Tarif enthält {{count}} Soundregel.",
+        "limitReached_other": "Dein Tarif enthält {{count}} Soundregeln.",
         "deleteConfirm": "Diese Regel spielt dann keinen Sound mehr ab."
       },
       "ruleDialog": {
@@ -4744,7 +4759,7 @@
     "title": "Ankauf und Verkauf",
     "subtitle": "Nimm neuen Bestand auf, picke Bestellungen aus deinem Bestand und verfolge deinen Gewinn.",
     "locked": "Ankauf und Verkauf gehört zu einem höheren Tarif",
-    "lockedDescription": "Frühere Wareneingänge und Picks kannst du ansehen. Upgrade im Web, um neue zu starten.",
+    "lockedDescription": "Du kannst frühere Ankäufe und Picks ansehen. Neue zu starten ist in deinem Tarif nicht enthalten.",
     "loadFailed": "Diese Liste konnte nicht geladen werden.",
     "actionFailed": "Das hat nicht geklappt. Versuche es noch einmal.",
     "showMore": "Mehr anzeigen",

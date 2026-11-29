@@ -852,6 +852,10 @@
       "marketplaceListings": {
         "name": "Marketplace listings",
         "description": "Ready to list, listed badges, tags and filters, the Buy and sell listing panel, and the Mault Pricing Tool extension's API."
+      },
+      "accountDeletion": {
+        "name": "Account deletion",
+        "description": "Delete account on the Account page of the web app and the mobile app. It also needs NEON_API_KEY, NEON_PROJECT_ID and NEON_BRANCH_ID on the server."
       }
     }
   },

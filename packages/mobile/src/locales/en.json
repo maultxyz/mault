@@ -121,8 +121,8 @@
     "experimental": "Experimental",
     "create": "Create",
     "createFailed": "Couldn't create the collection",
-    "limitReached_one": "Your plan includes {{count}} collection. Upgrade your plan on the web to create more.",
-    "limitReached_other": "Your plan includes {{count}} collections. Upgrade your plan on the web to create more.",
+    "limitReached_one": "Your plan includes {{count}} collection.",
+    "limitReached_other": "Your plan includes {{count}} collections.",
     "edit": "Edit",
     "editTitle": "Edit collection",
     "editDescription": "Change this collection's name and scan language.",
@@ -592,6 +592,21 @@
         "expiresIn": "Expires in {{seconds}}s",
         "copyCode": "Copy code",
         "copied": "Code copied"
+      },
+      "deleteAccount": {
+        "entry": "Delete account",
+        "entrySubtitle": "Permanently delete your account and your data",
+        "title": "Delete account",
+        "description": "This permanently deletes your account, your sign-in methods and your personal settings. It cannot be undone.",
+        "organizationsHeading": "Your organizations",
+        "organizationDeleted": "Deleted with all its data",
+        "organizationDeletedWithMembers_one": "Deleted with all its data. {{count}} other member loses access.",
+        "organizationDeletedWithMembers_other": "Deleted with all its data. {{count}} other members lose access.",
+        "organizationLeft": "You leave it. The organization stays.",
+        "subscriptionBlocks": "{{names}} has an active subscription. Cancel it first. Once it's set to end with the billing period, you can delete your account.",
+        "confirmLabel": "Type \"{{email}}\" to confirm",
+        "confirm": "Delete my account",
+        "failed": "Couldn't finish deleting your account. Try again."
       }
     },
     "settingsRow": "Account settings",
@@ -601,7 +616,10 @@
     "language": "Language",
     "languageSystem": "Phone language",
     "sorterConnection": "Sorter connection",
-    "manageSection": "Manage"
+    "manageSection": "Manage",
+    "privacyPolicy": "Privacy policy",
+    "termsOfUse": "Terms of use",
+    "opensInBrowser": "Opens in your browser"
   },
   "sorterWifi": {
     "title": "Wi-Fi remote access",
@@ -1681,7 +1699,7 @@
     "mode": {
       "title": "Sorting mode",
       "saveFailed": "Couldn't save the sorting mode",
-      "featureLocked": "Not included in your plan. Upgrade your plan on the web to use it.",
+      "featureLocked": "Not included in your plan.",
       "matchedBin": "Scanned cards",
       "matchedBinDescription": "Cards that were identified",
       "unmatchedBin": "Unidentified cards",
@@ -2509,12 +2527,12 @@
       "cancel": "Cancel",
       "membersUnavailable": "Members are managed by your self-hosted server's admin tools.",
       "noInvites": "No pending invites",
-      "memberLimitReached_one": "Your plan includes {{count}} member per organization. Upgrade your plan on the web to invite more.",
-      "memberLimitReached_other": "Your plan includes {{count}} members per organization. Upgrade your plan on the web to invite more.",
+      "memberLimitReached_one": "Your plan includes {{count}} member per organization.",
+      "memberLimitReached_other": "Your plan includes {{count}} members per organization.",
       "seatLocked": {
         "title": "You can't use {{name}} right now",
-        "description_one": "This organization's plan allows {{count}} member. Ask the owner to upgrade the plan or remove members.",
-        "description_other": "This organization's plan allows {{count}} members. Ask the owner to upgrade the plan or remove members.",
+        "description_one": "This organization's plan allows {{count}} member. Ask the owner to make room.",
+        "description_other": "This organization's plan allows {{count}} members. Ask the owner to make room.",
         "tryAgain": "Try again",
         "switchHeading": "Switch organization"
       }
@@ -2559,8 +2577,7 @@
         "scansThisMonth_other": "{{count}} cards scanned this month."
       },
       "cancelAtPeriodEnd": "Your subscription ends on {{date}}.",
-      "manageOnWeb": "Plan changes and payment details are handled on the web app.",
-      "openWeb": "Open billing on the web",
+      "notManagedInApp": "Plan changes aren't available in the app.",
       "legacyPlanNote": "You're on the original Business plan, which is no longer offered. You keep it, with everything it includes, for as long as your subscription stays active. Switching to another plan or cancelling can't be undone.",
       "billingDisabled": "Billing isn't turned on for this server, so every feature is available with no limits."
     },
@@ -2703,9 +2720,8 @@
         "edit": "Edit {{name}}",
         "delete": "Delete {{name}}",
         "saveFailed": "Couldn't save the notification rules.",
-        "limitReached_one": "Your plan includes {{count}} Discord notification rule. Upgrade your plan for more.",
-        "limitReached_other": "Your plan includes {{count}} Discord notification rules. Upgrade your plan for more.",
-        "upgrade": "Upgrade",
+        "limitReached_one": "Your plan includes {{count}} Discord notification rule.",
+        "limitReached_other": "Your plan includes {{count}} Discord notification rules.",
         "andPings": "and pings"
       },
       "ruleDialog": {
@@ -2828,9 +2844,8 @@
         "delete": "Delete {{name}}",
         "saved": "Sound rules saved.",
         "saveFailed": "Couldn't save the sound rules.",
-        "limitReached_one": "Your plan includes {{count}} sound rule. Upgrade your plan for more.",
-        "limitReached_other": "Your plan includes {{count}} sound rules. Upgrade your plan for more.",
-        "upgrade": "Upgrade",
+        "limitReached_one": "Your plan includes {{count}} sound rule.",
+        "limitReached_other": "Your plan includes {{count}} sound rules.",
         "deleteConfirm": "This rule stops playing its sound."
       },
       "ruleDialog": {
@@ -4744,7 +4759,7 @@
     "title": "Buy and sell",
     "subtitle": "Bring in new inventory, pick orders from your stock and track your profit.",
     "locked": "Buy and sell is part of a higher plan",
-    "lockedDescription": "You can look at past intakes and picks. Upgrade on the web to start new ones.",
+    "lockedDescription": "You can look at past intakes and picks. Starting new ones isn't included in your plan.",
     "loadFailed": "Couldn't load this list.",
     "actionFailed": "That didn't work. Try again.",
     "showMore": "Show more",

@@ -24,7 +24,8 @@ import { useLanguagePreference } from "@/hooks/use-language-preference";
 import { useSwitchOrg } from "@/hooks/use-org";
 import { useThemePreference } from "@/hooks/use-theme-preference";
 import { signOut, useSession } from "@/lib/auth/session";
-import { API_BASE, AUTH_PROVIDER } from "@/lib/constants/config";
+import { WEB_PRIVACY_POLICY_PATH, WEB_TERMS_OF_USE_PATH } from "@/lib/constants/auth";
+import { API_BASE, AUTH_PROVIDER, WEB_URL } from "@/lib/constants/config";
 import { APP_LANGUAGES, LANGUAGE_NAMES } from "@/lib/constants/i18n";
 import { PROFILE_INITIAL_BADGE_SIZE } from "@/lib/constants/account";
 import { THEME_PREFERENCES } from "@/lib/constants/ui";
@@ -196,6 +197,18 @@ export default function MoreScreen() {
             title={t("featureHighlights.title")}
             subtitle={t("featureHighlights.entrySubtitle")}
             onPress={() => router.push("/whats-new")}
+          />
+          <ListRow
+            icon="external"
+            title={t("account.privacyPolicy")}
+            accessibilityHint={t("account.opensInBrowser")}
+            onPress={() => void Linking.openURL(`${WEB_URL}${WEB_PRIVACY_POLICY_PATH}`)}
+          />
+          <ListRow
+            icon="external"
+            title={t("account.termsOfUse")}
+            accessibilityHint={t("account.opensInBrowser")}
+            onPress={() => void Linking.openURL(`${WEB_URL}${WEB_TERMS_OF_USE_PATH}`)}
           />
           <ListRow title={t("account.server")} value={API_BASE.replace(/^https?:\/\//, "")} />
           <ListRow title={t("account.version")} value={Constants.expoConfig?.version ?? ""} />

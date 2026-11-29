@@ -311,7 +311,9 @@
   "mobileMenu": {
     "back": "Back",
     "theme": "Theme",
-    "about": "About"
+    "about": "About",
+    "privacyPolicy": "Privacy policy",
+    "termsOfUse": "Terms of use"
   },
   "firmwareGate": {
     "requires": "Requires firmware {{version}} or newer. Update your sorter's firmware to use this."
