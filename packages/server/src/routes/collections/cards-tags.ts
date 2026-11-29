@@ -14,7 +14,8 @@ import { orgHasFeature } from "../../lib/plan-config";
 import { setScansCorrected } from "../../lib/scan-stats";
 import { emitCollectionCardsChanged, emitToSession } from "../../lib/session-stream";
 import { uuidArraySql } from "../../lib/sql-arrays";
-import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import { isFeatureEnabled } from "../../lib/feature-flags";
+import { isPlatformStaff, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 
 export const setCollectionCardTagsRoute = new Hono<AppEnv>().post(
   "/:guid/cards/tags",
@@ -31,8 +32,18 @@ export const setCollectionCardTagsRoute = new Hono<AppEnv>().post(
     }
     const { scanIds, tags, enabled } = parsed.data;
     const changes = cardTagChanges(tags, enabled);
+    const usesListingTags = tags.some(isBusinessCardTag);
+    const isStaff = usesListingTags && (await isPlatformStaff(c.get("userId")));
     const changedScanIds = await authQuery(c.get("jwtClaims"), async (tx) => {
-      if (tags.some(isBusinessCardTag) && !(await orgHasFeature(tx, orgId, "businessTools"))) return null;
+      if (
+        usesListingTags &&
+        !(
+          isFeatureEnabled("marketplaceListings", { orgId, isStaff }) &&
+          (await orgHasFeature(tx, orgId, "businessTools"))
+        )
+      ) {
+        return null;
+      }
       const rows = await tx
         .update(collectionCards)
         .set({

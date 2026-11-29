@@ -277,6 +277,12 @@ const AdminShareLinksPage = lazyRoute(
     ["admin"],
   ),
 );
+const AdminFeatureFlagsPage = lazyRoute(
+  withNamespaces(
+    () => import("@/app/routes/app/admin/feature-flags"),
+    ["admin"],
+  ),
+);
 const AdminDeveloperPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/admin/developer"), ["admin"]),
 );
@@ -815,6 +821,10 @@ export const routes: RouteObject[] = [
                           {
                             path: "share-links",
                             element: <AdminShareLinksPage />,
+                          },
+                          {
+                            path: "feature-flags",
+                            element: <AdminFeatureFlagsPage />,
                           },
                         ],
                       },

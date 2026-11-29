@@ -33,7 +33,7 @@ import {
   type PublicCardFinish,
 } from "@magic-vault/shared";
 import type { CardFilterFieldsProps } from "@/lib/interfaces/cards";
-import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
+import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 
 function isMarketplaceListingFilter(
   filters: CardFilters,
@@ -69,7 +69,7 @@ export function CardFilterFields({
   openBuyGuid,
 }: CardFilterFieldsProps) {
   const { t } = useTranslation("cards");
-  const hasBusinessTools = useHasBusinessTools();
+  const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const bins = Array.from({ length: binCount ?? 0 }, (_, i) => i + 1);
   const minMatchLabelId = useId();
   const conditionOptions = [...(filterFacets?.conditions ?? [])]
@@ -444,7 +444,7 @@ export function CardFilterFields({
         </button>
       </div>
 
-      {(hasBusinessTools || activeFilters.listingReadiness) && (
+      {(canListOnMarketplaces || activeFilters.listingReadiness) && (
         <div>
           <p className="text-xs font-medium text-foreground/70 mb-1.5 max-md:mb-2 max-md:text-sm max-md:font-semibold max-md:text-foreground">
             {t("listingReadiness.heading")}
@@ -477,7 +477,7 @@ export function CardFilterFields({
         </div>
       )}
 
-      {(hasBusinessTools || activeFilters.marketplaceListing) &&
+      {(canListOnMarketplaces || activeFilters.marketplaceListing) &&
         MARKETPLACES.map((marketplace) => (
         <div key={marketplace.key}>
           <p className="text-xs font-medium text-foreground/70 mb-1.5 max-md:mb-2 max-md:text-sm max-md:font-semibold max-md:text-foreground">

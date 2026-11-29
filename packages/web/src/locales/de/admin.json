@@ -14,7 +14,8 @@
     "shareLinks": "Freigabelinks",
     "hardware": "Hardware",
     "developer": "Entwickler",
-    "whatsNew": "Neuigkeiten"
+    "whatsNew": "Neuigkeiten",
+    "featureFlags": "Feature-Flags"
   },
   "kitTest": {
     "board": {
@@ -829,6 +830,37 @@
     "deleteDialog": {
       "title": "Neuigkeit löschen?",
       "description": "Sie wird niemandem mehr angezeigt. Du kannst sie unter Gelöschte Elemente wiederherstellen."
+    }
+  },
+  "featureFlags": {
+    "heading": "Feature-Flags",
+    "description": "Neue Funktionen werden ausgeschaltet ausgeliefert. Schalte sie hier für das Team, für ausgewählte Organisationen oder für alle frei, ohne neue Version.",
+    "staffNote": "Das Team sieht eine Funktion, sobald ihre Freigabe nicht auf Aus steht. API-Schlüssel zählen nie als Team. Füge die Organisation hinzu, um eine Integration zu testen.",
+    "loadFailed": "Die Feature-Flags konnten nicht geladen werden.",
+    "saved": "Feature-Flags gespeichert.",
+    "saveFailed": "Die Feature-Flags konnten nicht gespeichert werden.",
+    "rolloutLabel": "Wer {{name}} erhält",
+    "rollouts": {
+      "off": "Aus",
+      "staff": "Nur Team",
+      "organizations": "Ausgewählte Organisationen",
+      "everyone": "Alle"
+    },
+    "rolloutHints": {
+      "off": "Niemand kann diese Funktion nutzen.",
+      "staff": "Nur das Plattform-Team kann diese Funktion nutzen.",
+      "organizations": "Das Team und die unten aufgeführten Organisationen können diese Funktion nutzen.",
+      "everyone": "Jede Organisation kann diese Funktion nutzen, sofern ihr Tarif sie enthält."
+    },
+    "organizations": {
+      "label": "Organisations-IDs",
+      "description": "Eine Organisations-ID pro Zeile."
+    },
+    "flags": {
+      "marketplaceListings": {
+        "name": "Marktplatz-Angebote",
+        "description": "Bereit zum Einstellen, Abzeichen, Tags und Filter für eingestellte Karten, der Bereich zum Einstellen unter Kaufen und Verkaufen sowie die API der Erweiterung Mault Pricing Tool."
+      }
     }
   }
 }

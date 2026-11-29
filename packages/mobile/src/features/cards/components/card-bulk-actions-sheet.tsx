@@ -29,7 +29,9 @@ export function CardBulkActionsSheet({
   const moveTargets = (locations.data ?? []).filter((location) => location.guid !== storageLocationGuid);
   const bulk = useCardBulkActions({ references, storageLocationGuid, exportName, onFinished });
   const count = references.length;
-  const tagOptions = cardTagsFor(billing.data?.businessTools === true).map((tag) => ({
+  const tagOptions = cardTagsFor(
+    billing.data?.businessTools === true && billing.data.featureFlags?.marketplaceListings === true,
+  ).map((tag) => ({
     value: tag,
     label: t(`cardTags.names.${tag}`),
   }));

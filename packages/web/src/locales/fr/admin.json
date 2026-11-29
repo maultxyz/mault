@@ -14,7 +14,8 @@
     "shareLinks": "Liens de partage",
     "hardware": "Matériel",
     "developer": "Développeur",
-    "whatsNew": "Nouveautés"
+    "whatsNew": "Nouveautés",
+    "featureFlags": "Feature flags"
   },
   "kitTest": {
     "board": {
@@ -829,6 +830,37 @@
     "deleteDialog": {
       "title": "Supprimer la nouveauté ?",
       "description": "Elle ne sera plus affichée. Vous pouvez la restaurer depuis les éléments supprimés."
+    }
+  },
+  "featureFlags": {
+    "heading": "Feature flags",
+    "description": "Les nouvelles fonctionnalités sont livrées désactivées. Activez-les ici pour l'équipe, pour des organisations choisies ou pour tout le monde, sans nouvelle version.",
+    "staffNote": "L'équipe voit une fonctionnalité dès que son déploiement n'est plus sur Désactivé. Les clés API ne comptent jamais comme l'équipe : ajoutez l'organisation pour tester une intégration.",
+    "loadFailed": "Impossible de charger les feature flags.",
+    "saved": "Feature flags enregistrés.",
+    "saveFailed": "Impossible d'enregistrer les feature flags.",
+    "rolloutLabel": "Qui reçoit {{name}}",
+    "rollouts": {
+      "off": "Désactivé",
+      "staff": "Équipe uniquement",
+      "organizations": "Organisations choisies",
+      "everyone": "Tout le monde"
+    },
+    "rolloutHints": {
+      "off": "Personne ne peut utiliser cette fonctionnalité.",
+      "staff": "Seule l'équipe de la plateforme peut utiliser cette fonctionnalité.",
+      "organizations": "L'équipe et les organisations listées ci-dessous peuvent utiliser cette fonctionnalité.",
+      "everyone": "Toutes les organisations peuvent utiliser cette fonctionnalité, selon leur offre."
+    },
+    "organizations": {
+      "label": "Identifiants d'organisation",
+      "description": "Un identifiant d'organisation par ligne."
+    },
+    "flags": {
+      "marketplaceListings": {
+        "name": "Annonces sur les places de marché",
+        "description": "Prête à mettre en vente, badges, tags et filtres des cartes en vente, le panneau de mise en vente d'Achat et vente, et l'API de l'extension Mault Pricing Tool."
+      }
     }
   }
 }

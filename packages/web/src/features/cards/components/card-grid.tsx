@@ -53,7 +53,7 @@ import { useMoveCardsToLocation } from "@/features/storage/api/use-storage-locat
 import { useMoveCardsToCollection } from "@/features/collections/api/use-move-cards-to-collection";
 import { SetPricesAction } from "@/features/business/components/set-prices-action";
 import { useOpenBuy } from "@/features/business/api/use-open-buy";
-import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
+import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import { useMoveTargetCollections } from "@/features/collections/api/use-move-target-collections";
 import { MoveToLocationDialog } from "@/features/storage/components/move-to-location-dialog";
 import {
@@ -228,7 +228,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
   const { filters, setFilters } = useCardFilters();
   const { openBuy, hasLoaded: hasLoadedOpenBuys } = useOpenBuy(collectionGuid);
   const openBuyGuid = openBuy?.guid ?? null;
-  const hasBusinessTools = useHasBusinessTools();
+  const canListOnMarketplaces = useMarketplaceListingsEnabled();
   useEffect(() => {
     if (!filters.intakeLotGuid || !hasLoadedOpenBuys) return;
     if (filters.intakeLotGuid === openBuyGuid) return;
@@ -1456,7 +1456,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
-              {hasBusinessTools && (
+              {canListOnMarketplaces && (
                 <Button
                   variant="ghost"
                   className={SELECTION_ACTION_BAR_BUTTON_CLASS}
@@ -1486,7 +1486,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
                     <DropdownMenuGroup key={labelKey}>
                       {index > 0 && <DropdownMenuSeparator />}
                       <DropdownMenuLabel>{t(labelKey)}</DropdownMenuLabel>
-                      {cardTagsFor(hasBusinessTools).map((tag) => (
+                      {cardTagsFor(canListOnMarketplaces).map((tag) => (
                         <DropdownMenuItem
                           key={tag}
                           onClick={() =>

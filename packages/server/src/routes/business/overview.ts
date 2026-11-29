@@ -19,7 +19,8 @@ import { inventoryCardSql } from "../../lib/inventory-sql";
 import { isListedOnMarketplaceSql, marketplaceListedAtSql } from "../../lib/marketplace-listings";
 import { summarizeOrder, toOrderLines } from "../../lib/orders";
 import { loadOrgPricing } from "../../lib/price-source";
-import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import { isFeatureEnabled } from "../../lib/feature-flags";
+import { isPlatformStaff, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { businessQuery, pricingCurrency } from "./shared";
 
 async function loadIntakeOverview(tx: Transaction, orgId: string): Promise<BusinessOverview["intake"]> {
@@ -222,17 +223,22 @@ async function loadListingReadinessOverview(
   };
 }
 
-export const overviewRoute = new Hono<AppEnv>().get("/overview", requireAuth, requireOrg, (c) =>
-  businessQuery(c, async (tx, access) => {
+export const overviewRoute = new Hono<AppEnv>().get("/overview", requireAuth, requireOrg, async (c) => {
+  const isStaff = await isPlatformStaff(c.get("userId"));
+  return businessQuery(c, async (tx, access) => {
     const orgId = c.get("orgId");
     const data: BusinessOverview = {
       intake: await loadIntakeOverview(tx, orgId),
       picks: await loadPicksOverview(tx, orgId, access.canViewCosts),
       reservations: access.canFulfilOrders ? await loadReservationsOverview(tx, orgId) : null,
       sales: await loadSalesOverview(tx, orgId, access.canViewCosts),
-      marketplaceListings: await loadMarketplaceListingsOverview(tx, orgId),
-      listingReadiness: await loadListingReadinessOverview(tx, orgId),
+      ...(isFeatureEnabled("marketplaceListings", { orgId, isStaff })
+        ? {
+            marketplaceListings: await loadMarketplaceListingsOverview(tx, orgId),
+            listingReadiness: await loadListingReadinessOverview(tx, orgId),
+          }
+        : {}),
     };
     return { success: true, data };
-  }),
-);
+  });
+});

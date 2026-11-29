@@ -18,7 +18,7 @@ import { SearchInput } from "@/components/ui/search-input";
 import { Sheet } from "@/components/ui/sheet";
 import { CardPriceRangeFields } from "@/features/collections/components/card-price-range-fields";
 import { usePricing } from "@/hooks/use-pricing";
-import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
+import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import { FilterChip } from "@/features/collections/components/filter-chip";
 import {
   CARD_SIZES,
@@ -55,7 +55,7 @@ export function CardViewOptionsSheet({
   onClose,
 }: CardViewOptionsSheetProps) {
   const { t } = useTranslation();
-  const hasBusinessTools = useHasBusinessTools();
+  const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const scanTimelineIsOn = !!scanTimeline && scanTimeline !== "off";
   const bins = Array.from({ length: binCount ?? 0 }, (_, i) => i + 1);
   const pricing = usePricing();
@@ -360,7 +360,7 @@ export function CardViewOptionsSheet({
           onPress={() => onChange({ ...filters, hideDownloaded: !filters.hideDownloaded })}
         />,
       ])}
-      {hasBusinessTools || filters.listingReadiness
+      {canListOnMarketplaces || filters.listingReadiness
         ? section(
             t("collection.filters.listing"),
             LISTING_READINESS_FILTERS.map((option) => (
@@ -375,7 +375,7 @@ export function CardViewOptionsSheet({
             )),
           )
         : null}
-      {hasBusinessTools || filters.marketplaceListing
+      {canListOnMarketplaces || filters.marketplaceListing
         ? MARKETPLACES.map((marketplace) => (
             <View key={marketplace.key}>
             {section(

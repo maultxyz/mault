@@ -28,7 +28,7 @@ import {
   IconTrash,
 } from "@tabler/icons-react";
 import { CARD_CONDITIONS, cardTagsFor } from "@magic-vault/shared";
-import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
+import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -40,7 +40,7 @@ export function CardContextMenu({
   children,
 }: CardContextMenuProps) {
   const { t } = useTranslation("cards");
-  const hasBusinessTools = useHasBusinessTools();
+  const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const {
     canConfirm,
     currentFoil,
@@ -143,7 +143,7 @@ export function CardContextMenu({
               {t("cardTags.title")}
             </ContextMenuSubTrigger>
             <ContextMenuSubContent>
-              {cardTagsFor(hasBusinessTools).map((tag) => (
+              {cardTagsFor(canListOnMarketplaces).map((tag) => (
                 <ContextMenuItem key={tag} onClick={() => toggleTag(tag)}>
                   {tagsSet.includes(tag) ? (
                     <IconCheck />

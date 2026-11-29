@@ -11,6 +11,7 @@ import {
   TCGPLAYER_LISTING_CURRENCY,
 } from "../../lib/constants/api-keys";
 import type { ApiKeyEnv } from "../../lib/interfaces/api-keys";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 import { orgHasFeature } from "../../lib/plan-config";
 import { loadOrgPricing } from "../../lib/price-source";
 import { emitCollectionCardsChanged } from "../../lib/session-stream";
@@ -22,7 +23,8 @@ import {
   markTcgplayerListed,
 } from "../../lib/tcgplayer-listings";
 
-function hasBusinessTools(orgId: string): Promise<boolean> {
+async function hasBusinessTools(orgId: string): Promise<boolean> {
+  if (!isFeatureEnabled("marketplaceListings", { orgId, isStaff: false })) return false;
   return db.transaction((tx) => orgHasFeature(tx, orgId, "businessTools"));
 }
 

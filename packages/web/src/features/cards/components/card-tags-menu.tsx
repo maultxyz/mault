@@ -10,7 +10,7 @@ import { useCardDetailActions } from "@/features/cards/api/use-card-detail-scope
 import { CardDetailActionsSheet } from "@/features/cards/components/card-detail-actions-sheet";
 import { MarketplaceListedBadge } from "@/features/cards/components/marketplace-listed-badge";
 import type { CardTagsMenuProps } from "@/lib/interfaces/cards";
-import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
+import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import {
   cardTagsFor,
   cardTagNameKey,
@@ -43,8 +43,8 @@ export function CardTagsMenu({
     marketplaceListings,
     isReadyToList,
   };
-  const hasBusinessTools = useHasBusinessTools();
-  const availableTags = cardTagsFor(hasBusinessTools);
+  const canListOnMarketplaces = useMarketplaceListingsEnabled();
+  const availableTags = cardTagsFor(canListOnMarketplaces);
   const tagsSet = cardTagsSetOn(tagFlags);
   const setTagName = (tag: CardTag) =>
     t(`cardTags.names.${cardTagNameKey(tag, tagFlags)}`);

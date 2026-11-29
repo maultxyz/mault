@@ -37,6 +37,7 @@ import { Icon } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
+import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { PageHeader } from "@/components/ui/page-header";
 import { PinnedActionsLayout } from "@/components/ui/pinned-actions-layout";
@@ -150,6 +151,7 @@ export default function CardDetailScreen() {
   const collections = useQuery(collectionsQueryOptions(activeOrgId));
   const businessAccess = useQuery(businessAccessQueryOptions(activeOrgId));
   const hasBusinessTools = !!businessAccess.data && !businessAccess.data.isLocked;
+  const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const canViewCosts = hasBusinessTools && !!businessAccess.data?.canViewCosts;
   const canEditSellRule = hasBusinessTools && !!businessAccess.data?.canManageSettings;
   const cardPricing = useQuery(cardPricingQueryOptions(activeOrgId, scanId, hasBusinessTools));
@@ -1084,10 +1086,10 @@ export default function CardDetailScreen() {
       <OptionSheet
         visible={sheet === "tags"}
         title={t("cardTags.title")}
-        options={cardTagsFor(hasBusinessTools).map((tag) => ({ value: tag, label: setTagName(tag) }))}
+        options={cardTagsFor(canListOnMarketplaces).map((tag) => ({ value: tag, label: setTagName(tag) }))}
         selected={tagsSet}
         onSelect={(value) => {
-          const tag = cardTagsFor(hasBusinessTools).find((candidate) => candidate === value);
+          const tag = cardTagsFor(canListOnMarketplaces).find((candidate) => candidate === value);
           if (tag) toggleTag.mutate({ tag, enabled: !tagsSet.includes(tag) });
         }}
         onClose={() => setSheet(null)}

@@ -31,7 +31,7 @@ import { BULK_TAG_ACTIONS } from "@/lib/constants/card-tags";
 import type { StorageCardSelectionBarProps } from "@/lib/interfaces/storage";
 import { toast } from "@/lib/toast";
 import { CARD_CONDITIONS, cardTagsFor } from "@magic-vault/shared";
-import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
+import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import {
   IconBoxOff,
   IconChevronDown,
@@ -53,7 +53,7 @@ export function StorageCardSelectionBar({
 }: StorageCardSelectionBarProps) {
   const { t } = useTranslation("cards");
   const { t: tStorage } = useTranslation("storage");
-  const hasBusinessTools = useHasBusinessTools();
+  const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const { data: collections = [] } = useQuery(collectionsQueryOptions);
   const { isLocked: storageLocked } = useStorageAccess();
   const bulkActions = useStoredCardBulkActions();
@@ -258,7 +258,7 @@ export function StorageCardSelectionBar({
               <DropdownMenuGroup key={labelKey}>
                 {index > 0 && <DropdownMenuSeparator />}
                 <DropdownMenuLabel>{t(labelKey)}</DropdownMenuLabel>
-                {cardTagsFor(hasBusinessTools).map((tag) => (
+                {cardTagsFor(canListOnMarketplaces).map((tag) => (
                   <DropdownMenuItem
                     key={tag}
                     onClick={() =>

@@ -23,6 +23,7 @@ import {
 import { currentPreviewPlan } from "../../lib/plan-preview";
 import { isLegacyPricingActive } from "../../lib/pricing-mode";
 import { getShareLinkLengths } from "../../lib/share-link-lengths";
+import { resolvedFeatureFlags } from "../../lib/feature-flags";
 import {
   dailyScanLimitForPlan,
   getScansThisMonth,
@@ -32,7 +33,7 @@ import {
   countLiveStorageLocations,
 } from "../../lib/storage-access";
 import { findPlanForPriceId, getPaidPlanPrices } from "../../lib/stripe";
-import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import { isPlatformStaff, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 
 export const getBillingRoute = new Hono<AppEnv>().get(
   "/",
@@ -45,6 +46,7 @@ export const getBillingRoute = new Hono<AppEnv>().get(
       countOwnedOrganizations(c.get("userId")),
       authProvider.listOrgMemberUserIdsBySeat(orgId),
     ]);
+    const isStaff = await isPlatformStaff(c.get("userId"));
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const billing = await tx.query.orgBilling.findFirst({
         where: eq(orgBilling.orgId, orgId),
@@ -116,6 +118,7 @@ export const getBillingRoute = new Hono<AppEnv>().get(
           reviewAutoCheck: planHasFeature(plan, "reviewAutoCheck"),
           longShareLinks: planHasFeature(plan, "longShareLinks"),
           shareLinkLengths: getShareLinkLengths(),
+          featureFlags: resolvedFeatureFlags({ orgId, isStaff }),
         },
       };
     });

@@ -2168,6 +2168,13 @@ export const platformShareLinkSettings = pgTable("platform_share_link_settings",
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export const platformFeatureFlags = pgTable("platform_feature_flags", {
+  key: text("key").primaryKey(),
+  rollout: text("rollout").notNull(),
+  organizationIds: text("organization_ids").array().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 export const platformStatsSettings = pgTable("platform_stats_settings", {
   id: text("id").primaryKey(),
   stats: jsonb("stats").notNull().default([]),

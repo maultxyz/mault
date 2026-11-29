@@ -46,7 +46,8 @@ For every change (feature, fix, copy, setting, API):
 4. Add every new string to all locales with identical keys: web `locales/{en,de,fr}/*.json`, mobile `locales/{en,de,fr}.json`.
 5. Keep server and API changes compatible with mobile app versions already in the stores: missing new request fields keep old behavior; old endpoints stay.
 6. Meet WCAG 2.2 AA on every surface (see Accessibility).
-7. End with a per-surface summary: changed, unaffected, or not done.
+7. Put new user-facing features behind a feature flag (see Feature flags) and say which flag.
+8. End with a per-surface summary: changed, unaffected, or not done.
 
 ## Code style
 
@@ -351,6 +352,15 @@ Install, updates and privileges:
 - Images get login, SSH and Wi-Fi from boot-partition `mault-config.txt` (`boot-config.py`); OS patching is `unattended-upgrades`, never auto-rebooting.
 
 ## Features
+
+### Feature flags
+
+- Every new user-facing feature ships behind a flag and is released from the admin Feature flags page (admin only, desktop web), never by the deploy itself: merge and deploy with the flag off, then roll out off -> staff -> chosen organizations -> everyone.
+- A flag is a key in shared `FEATURE_FLAG_KEYS` plus its name and description in web `admin:featureFlags.flags.<key>` (all locales). Unknown or unsaved flags are off.
+- Server checks go through `isFeatureEnabled(key, { orgId, isStaff })` (`lib/feature-flags.ts`, settings in `platform_feature_flags`, plain `db`, cached per process and refreshed with the plan config and on save). API-key routes pass `isStaff: false`.
+- Clients read resolved flags from the billing response (`featureFlags`): web `useFeatureFlag`, Expo `billing.data.featureFlags`. A flag is combined with its plan feature, never a replacement for it (`useMarketplaceListingsEnabled`).
+- Gate entry points, writes and extra response data; flag-off responses omit the feature's fields so old and new clients behave the same. Migrations still deploy with the code, so they must be safe with the flag off.
+- Once a flag has been on for everyone for a release, delete the key and its checks.
 
 ### Presets
 
