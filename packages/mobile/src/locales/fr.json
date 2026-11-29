@@ -232,7 +232,9 @@
     "requireGuestAccount": "Exiger un compte",
     "requireGuestAccountDescription": "Seules les personnes connectées peuvent envoyer une offre d'échange via ce lien.",
     "shareDisplay": "Partager le lien de l'affichage TV",
-    "displayDescription": "Ouvre ceci sur une TV ou un grand écran pour afficher chaque carte en grand dès qu'elle est scannée."
+    "displayDescription": "Ouvre ceci sur une TV ou un grand écran pour afficher chaque carte en grand dès qu'elle est scannée.",
+    "showScans": "Afficher les photos scannées",
+    "showScansDescription": "Affiche la photo prise lors du scan de la carte, pas seulement l'image de référence."
   },
   "shareLinks": {
     "detailDescription": "Toute personne disposant de ce lien ou de ce QR code peut l'ouvrir sans se connecter.",
@@ -266,7 +268,9 @@
     "cardLinkCopied": "Lien copié.",
     "cardLinkCopyFailed": "Impossible de copier le lien.",
     "cardLinkCopyHint": "Copie le lien",
-    "created": "Créé le {{date}}"
+    "created": "Créé le {{date}}",
+    "scansShown": "Photos scannées visibles",
+    "scansHidden": "Photos scannées masquées"
   },
   "cards": {
     "bin": "Bac {{number}}",
@@ -2997,7 +3001,9 @@
       "visibilityHeading": "Qui peut le voir",
       "reservationsHeading": "Réservations",
       "contentsHeading": "Contenu",
-      "notFound": "Ce catalogue n'existe plus."
+      "notFound": "Ce catalogue n'existe plus.",
+      "showScans": "Afficher les photos scannées",
+      "showScansDescription": "Affiche la photo prise lors du scan de la carte, pas seulement l'image de référence."
     },
     "orgProfile": {
       "description": "Une page publique de type lien en bio pour votre organisation, avec vos liens, vos catalogues de boutique et une vitrine de cartes.",

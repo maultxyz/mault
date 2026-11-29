@@ -164,6 +164,7 @@ export const syncApiKeyFormSchema = z.object({
 const shopCatalogFieldsSchema = z.object({
   name: nameSchema(SHOP_CATALOG_NAME_MAX_LENGTH),
   showsPrices: z.boolean(),
+  showsScans: z.boolean(),
   isPublic: z.boolean(),
   collectionGuids: z.array(z.string()).max(SHOP_CATALOG_SOURCES_MAX),
   storageLocationGuids: z.array(z.string()).max(SHOP_CATALOG_SOURCES_MAX),

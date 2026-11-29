@@ -232,7 +232,9 @@
     "requireGuestAccount": "Konto verlangen",
     "requireGuestAccountDescription": "Nur wer sich anmeldet, kann über diesen Link ein Tauschangebot senden.",
     "shareDisplay": "Link zur TV-Anzeige teilen",
-    "displayDescription": "Öffne das auf einem Fernseher oder großen Bildschirm, um jede Karte groß anzuzeigen, sobald sie gescannt wird."
+    "displayDescription": "Öffne das auf einem Fernseher oder großen Bildschirm, um jede Karte groß anzuzeigen, sobald sie gescannt wird.",
+    "showScans": "Gescannte Fotos zeigen",
+    "showScansDescription": "Zeigt das Foto, das beim Scannen der Karte aufgenommen wurde, nicht nur das Referenzbild."
   },
   "shareLinks": {
     "detailDescription": "Jeder mit diesem Link oder QR-Code kann ihn ohne Anmeldung öffnen.",
@@ -266,7 +268,9 @@
     "cardLinkCopied": "Link kopiert.",
     "cardLinkCopyFailed": "Der Link konnte nicht kopiert werden.",
     "cardLinkCopyHint": "Kopiert den Link",
-    "created": "Erstellt am {{date}}"
+    "created": "Erstellt am {{date}}",
+    "scansShown": "Gescannte Fotos sichtbar",
+    "scansHidden": "Gescannte Fotos ausgeblendet"
   },
   "cards": {
     "bin": "Fach {{number}}",
@@ -2997,7 +3001,9 @@
       "visibilityHeading": "Wer ihn sehen kann",
       "reservationsHeading": "Reservierungen",
       "contentsHeading": "Inhalt",
-      "notFound": "Diesen Katalog gibt es nicht mehr."
+      "notFound": "Diesen Katalog gibt es nicht mehr.",
+      "showScans": "Gescannte Fotos zeigen",
+      "showScansDescription": "Zeigt das Foto, das beim Scannen der Karte aufgenommen wurde, nicht nur das Referenzbild."
     },
     "orgProfile": {
       "description": "Eine öffentliche Link-in-Bio-Seite für deine Organisation mit deinen Links, Shop-Katalogen und einer Vitrine mit Karten.",

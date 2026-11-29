@@ -8,6 +8,7 @@ import {
   DEFAULT_SHARE_LINK_REQUIRES_GUEST_ACCOUNT,
   DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT,
   DEFAULT_SHARE_LINK_SHOWS_PRICES,
+  DEFAULT_SHARE_LINK_SHOWS_SCANS,
   defaultMonitorLinkExpiryDays,
   HOURS_PER_DAY,
   longestMonitorLinkExpiryDays,
@@ -35,6 +36,7 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
   const orgId = useActiveOrgId();
   const [chosenExpiryDays, setChosenExpiryDays] = useState<number | null>(null);
   const [showsPrices, setShowsPrices] = useState(DEFAULT_SHARE_LINK_SHOWS_PRICES);
+  const [showsScans, setShowsScans] = useState(DEFAULT_SHARE_LINK_SHOWS_SCANS);
   const [requiresGuestContact, setRequiresGuestContact] = useState(DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT);
   const [requiresGuestAccount, setRequiresGuestAccount] = useState(DEFAULT_SHARE_LINK_REQUIRES_GUEST_ACCOUNT);
   const [purpose, setPurpose] = useState<ShareLinkPurpose>(initialPurpose ?? DEFAULT_SHARE_LINK_PURPOSE);
@@ -61,6 +63,7 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
               purpose,
               requiresGuestContact,
               requiresGuestAccount,
+              showsScans,
             )
           : await createMonitorLink(
               subjectGuid,
@@ -69,6 +72,7 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
               purpose,
               requiresGuestContact,
               requiresGuestAccount,
+              showsScans,
             );
       invalidateShareLinks(queryClient);
       const links = await queryClient.fetchQuery({ ...shareLinksQueryOptions(orgId, subjectGuid), staleTime: 0 });
@@ -133,6 +137,12 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
         description={t("shareLink.showPricesDescription")}
         value={showsPrices}
         onValueChange={setShowsPrices}
+      />
+      <SwitchRow
+        title={t("shareLink.showScans")}
+        description={t("shareLink.showScansDescription")}
+        value={showsScans}
+        onValueChange={setShowsScans}
       />
       {purpose === "trade" ? (
         <SwitchRow

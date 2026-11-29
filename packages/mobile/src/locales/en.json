@@ -232,7 +232,9 @@
     "requireGuestAccount": "Require an account",
     "requireGuestAccountDescription": "Only people who log in can send a trade offer on this link.",
     "shareDisplay": "Share TV display link",
-    "displayDescription": "Open this on a TV or large screen to show each card big as it's scanned."
+    "displayDescription": "Open this on a TV or large screen to show each card big as it's scanned.",
+    "showScans": "Show scanned photos",
+    "showScansDescription": "Show the photo taken when the card was scanned, not just the reference image."
   },
   "shareLinks": {
     "detailDescription": "Anyone with this link or QR code can open it without logging in.",
@@ -266,7 +268,9 @@
     "cardLinkCopied": "Link copied.",
     "cardLinkCopyFailed": "Couldn't copy the link.",
     "cardLinkCopyHint": "Copies the link",
-    "created": "Created {{date}}"
+    "created": "Created {{date}}",
+    "scansShown": "Scanned photos shown",
+    "scansHidden": "Scanned photos hidden"
   },
   "cards": {
     "bin": "Bin {{number}}",
@@ -2997,7 +3001,9 @@
       "visibilityHeading": "Who can see it",
       "reservationsHeading": "Reservations",
       "contentsHeading": "What's in it",
-      "notFound": "This catalog no longer exists."
+      "notFound": "This catalog no longer exists.",
+      "showScans": "Show scanned photos",
+      "showScansDescription": "Show the photo taken when the card was scanned, not just the reference image."
     },
     "orgProfile": {
       "description": "A public link in bio page for your organization with your links, shop catalogs and a showcase of cards.",

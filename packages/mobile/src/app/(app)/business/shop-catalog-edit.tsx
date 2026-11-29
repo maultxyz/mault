@@ -173,6 +173,18 @@ export default function ShopCatalogEditScreen() {
             />
             <Controller
               control={form.control}
+              name="showsScans"
+              render={({ field }) => (
+                <SwitchRow
+                  title={t("settings.shopCatalogs.showScans")}
+                  description={t("settings.shopCatalogs.showScansDescription")}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                />
+              )}
+            />
+            <Controller
+              control={form.control}
               name="isPublic"
               render={({ field }) => (
                 <SwitchRow

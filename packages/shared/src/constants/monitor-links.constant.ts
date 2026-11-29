@@ -6,6 +6,7 @@ export const WATCH_DISPLAY_PATH_SEGMENT = "display";
 export const SHARED_STORAGE_PATH_PREFIX = "/shared/storage";
 export const SHARED_CARD_PATH_PREFIX = "/shared/card";
 export const DEFAULT_SHARE_LINK_SHOWS_PRICES = true;
+export const DEFAULT_SHARE_LINK_SHOWS_SCANS = true;
 export const DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT = true;
 export const DEFAULT_SHARE_LINK_REQUIRES_GUEST_ACCOUNT = false;
 export const SHARE_LINK_PURPOSES = ["view", "trade"] as const;
