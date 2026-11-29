@@ -30,6 +30,8 @@ export function StorageCardGrid({
             isFoil={entry.isFoil}
             foilType={entry.foilType ?? undefined}
             condition={entry.condition}
+            marketplaceListings={entry.marketplaceListings}
+            isReadyToList={entry.isReadyToList}
             storageLocation={{
               guid: entry.locationGuid,
               name: entry.locationName,

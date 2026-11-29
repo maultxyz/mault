@@ -141,6 +141,8 @@ export function StorageCardDetail({
         isReviewed={stored.reviewed}
         isAutoReviewed={stored.autoReviewed}
         isDownloaded={scanned.isDownloaded}
+        marketplaceListings={stored.marketplaceListings}
+        isReadyToList={stored.isReadyToList}
         isFoil={stored.isFoil}
         foilType={stored.foilType ?? undefined}
         stamp={stored.stamp ?? undefined}

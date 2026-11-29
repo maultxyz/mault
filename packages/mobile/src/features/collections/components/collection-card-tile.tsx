@@ -3,6 +3,7 @@ import { cardReviewStatus } from "@magic-vault/shared";
 import { View } from "react-native";
 import { CardTile } from "@/components/cards/card-tile";
 import { cardArtSources } from "@/lib/card-art";
+import { listedMarketplaceNames } from "@/features/cards/lib/marketplace-listings";
 import type { CollectionCardTileProps } from "@/lib/interfaces/collections";
 
 export const CollectionCardTile = memo(function CollectionCardTile({
@@ -30,6 +31,8 @@ export const CollectionCardTile = memo(function CollectionCardTile({
         caption={price != null ? pricing.format(price) : `${item.card.set.toUpperCase()} #${item.card.collectorNumber}`}
         {...cardArtSources(item.card.image)}
         quantity={item.quantity}
+        listedMarketplaceNames={listedMarketplaceNames(item.marketplaceListings)}
+        isReadyToList={item.isReadyToList}
         reviewStatus={reviewStatus}
         selected={isSelected}
         onPress={() => (isSelecting ? onToggleSelected?.(item) : onOpen(item.scanId))}

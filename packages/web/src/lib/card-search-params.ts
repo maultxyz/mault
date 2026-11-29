@@ -6,6 +6,9 @@ import {
   CARD_FILTER_MAX_PRICE_PARAM,
   CARD_FILTER_MIN_PRICE_PARAM,
   CARD_FILTER_INTAKE_LOT_PARAM,
+  CARD_FILTER_LISTING_READINESS_PARAM,
+  CARD_FILTER_MARKETPLACE_LISTING_PARAM,
+  CARD_FILTER_MARKETPLACE_LISTING_SEPARATOR,
   CARD_FILTER_LIST_SEARCH_PARAMS,
   CARD_FILTER_MIN_MATCH_PERCENT_PARAM,
   CARD_FILTER_NEEDS_ATTENTION_PARAM,
@@ -28,10 +31,25 @@ import {
   EMPTY_PUBLIC_CARD_FILTERS,
   PUBLIC_CARD_FINISHES,
   PUBLIC_CARD_SORTS,
+  LISTING_READINESS_FILTERS,
+  MARKETPLACE_KEYS,
+  MARKETPLACE_LISTING_STATES,
+  type MarketplaceListingFilter,
   type CardFilters,
   type PublicCardFilters,
   type PublicCardSort,
 } from "@magic-vault/shared";
+
+function readMarketplaceListingSearchParam(
+  searchParams: URLSearchParams,
+): MarketplaceListingFilter | null {
+  const [marketplaceKey, stateValue] = (
+    searchParams.get(CARD_FILTER_MARKETPLACE_LISTING_PARAM) ?? ""
+  ).split(CARD_FILTER_MARKETPLACE_LISTING_SEPARATOR);
+  const marketplace = MARKETPLACE_KEYS.find((key) => key === marketplaceKey);
+  const state = MARKETPLACE_LISTING_STATES.find((option) => option === stateValue);
+  return marketplace && state ? { marketplace, state } : null;
+}
 
 function writeListSearchParam(
   searchParams: URLSearchParams,
@@ -95,8 +113,14 @@ export function readCardFiltersFromSearchParams(
   );
   const intakeLotGuid = searchParams.get(CARD_FILTER_INTAKE_LOT_PARAM);
   const finish = searchParams.get(CARD_FILTER_FINISH_PARAM);
+  const marketplaceListing = readMarketplaceListingSearchParam(searchParams);
+  const listingReadiness = LISTING_READINESS_FILTERS.find(
+    (option) => option === searchParams.get(CARD_FILTER_LISTING_READINESS_PARAM),
+  );
   return {
     ...(intakeLotGuid ? { intakeLotGuid } : {}),
+    ...(marketplaceListing ? { marketplaceListing } : {}),
+    ...(listingReadiness ? { listingReadiness } : {}),
     colors: searchParams.getAll(CARD_FILTER_LIST_SEARCH_PARAMS.colors),
     rarities: searchParams.getAll(CARD_FILTER_LIST_SEARCH_PARAMS.rarities),
     sets: searchParams.getAll(CARD_FILTER_LIST_SEARCH_PARAMS.sets),
@@ -193,6 +217,20 @@ export function writeCardFiltersToSearchParams(
     searchParams,
     CARD_FILTER_HIDE_DOWNLOADED_PARAM,
     filters.hideDownloaded ? CARD_FILTER_ENABLED_PARAM_VALUE : "",
+  );
+  writeTextSearchParam(
+    searchParams,
+    CARD_FILTER_LISTING_READINESS_PARAM,
+    filters.listingReadiness ?? "",
+  );
+  writeTextSearchParam(
+    searchParams,
+    CARD_FILTER_MARKETPLACE_LISTING_PARAM,
+    filters.marketplaceListing
+      ? [filters.marketplaceListing.marketplace, filters.marketplaceListing.state].join(
+          CARD_FILTER_MARKETPLACE_LISTING_SEPARATOR,
+        )
+      : "",
   );
   writeTextSearchParam(
     searchParams,

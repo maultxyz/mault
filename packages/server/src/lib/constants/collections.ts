@@ -20,3 +20,6 @@ export const CARD_SEARCH_FIELDS = [
 ];
 
 export const COLLECTION_PREVIEW_SCAN_WINDOW = 50;
+
+export const BUSINESS_CARD_TAGS_NEED_BUSINESS_TOOLS =
+  "Listing tags need Buy and sell, which is not part of your plan.";

@@ -263,7 +263,11 @@
     "reviewed": "Reviewed",
     "cardActions": "Card actions",
     "quantity_one": "{{count}} copy",
-    "quantity_other": "{{count}} copies"
+    "quantity_other": "{{count}} copies",
+    "listedOnMarketplace": "Listed on {{marketplace}}",
+    "openMarketplaceListing": "Open listing on {{marketplace}}",
+    "readyToList": "Ready to list",
+    "readyToListShort": "Ready"
   },
   "monitor": {
     "scanError": "Scan error"
@@ -1285,7 +1289,16 @@
       "findSet": "Find a set",
       "setsShown": "Showing {{shown, compact}} of {{count, compact}} sets. Search to find others.",
       "noSetMatches": "No sets match",
-      "optionWithCount": "{{label}} ({{count, compact}})"
+      "optionWithCount": "{{label}} ({{count, compact}})",
+      "marketplaceListing": {
+        "listed": "Listed",
+        "unlisted": "Not listed"
+      },
+      "listing": "Listing",
+      "listingReadiness": {
+        "ready": "Ready to list",
+        "notReady": "Not marked ready"
+      }
     },
     "sort": {
       "title": "Sort by",
@@ -3443,7 +3456,9 @@
       "downloaded": "Downloaded",
       "reviewed": "Reviewed by hand",
       "autoReviewed": "Auto-reviewed",
-      "corrected": "Corrected"
+      "corrected": "Corrected",
+      "listedOnTcgplayer": "Listed on TCGplayer",
+      "readyToList": "Ready to list"
     }
   },
   "unmatchedCards": {
@@ -4757,7 +4772,11 @@
         "revenue": "Revenue",
         "averageSale": "{{value}} per card",
         "profit": "Profit",
-        "costOfSold": "{{value}} cost of sold"
+        "costOfSold": "{{value}} cost of sold",
+        "marketplaceListed": "Listed on {{marketplace}}",
+        "marketplaceRecentlyListed": "{{count}} in the last {{hours}} hours",
+        "readyToList": "Ready to list",
+        "notReadyToList": "{{count}} not marked ready"
       },
       "sales": {
         "heading": "Last {{days}} days",
@@ -4830,6 +4849,11 @@
         "summary_one": "{{count}} catalog customers can browse",
         "summary_other": "{{count}} catalogs customers can browse",
         "link": "Go to catalogs"
+      },
+      "listing": {
+        "heading": "Cards to list",
+        "description": "Only cards marked Ready to list are offered to your marketplaces. Open a collection, select cards and add the Ready to list tag.",
+        "collectionCounts": "{{ready}} ready · {{notReady}} not ready · {{listed}} listed"
       }
     },
     "views": {

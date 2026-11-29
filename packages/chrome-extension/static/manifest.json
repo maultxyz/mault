@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extensionName__",
+  "short_name": "Mault",
+  "description": "__MSG_extensionDescription__",
+  "version": "0.1.0",
+  "default_locale": "en",
+  "icons": {
+    "16": "icons/icon-192.png",
+    "48": "icons/icon-192.png",
+    "128": "icons/icon-512.png"
+  },
+  "action": {
+    "default_title": "__MSG_extensionName__",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["storage", "tabs"],
+  "host_permissions": ["https://mault.xyz/*", "https://store.tcgplayer.com/*"],
+  "commands": {
+    "primary-action": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "__MSG_commandPrimaryAction__"
+    },
+    "skip-card": {
+      "suggested_key": { "default": "Alt+Shift+K" },
+      "description": "__MSG_commandSkipCard__"
+    },
+    "toggle-auto": {
+      "suggested_key": { "default": "Alt+Shift+A" },
+      "description": "__MSG_commandToggleAuto__"
+    },
+    "toggle-panel": {
+      "suggested_key": { "default": "Alt+Shift+H" },
+      "description": "__MSG_commandTogglePanel__"
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/icon-192.png"],
+      "matches": ["https://store.tcgplayer.com/*"]
+    }
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://store.tcgplayer.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

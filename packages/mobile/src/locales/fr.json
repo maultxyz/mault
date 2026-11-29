@@ -263,7 +263,11 @@
     "reviewed": "Vérifiée",
     "cardActions": "Actions sur la carte",
     "quantity_one": "{{count}} exemplaire",
-    "quantity_other": "{{count}} exemplaires"
+    "quantity_other": "{{count}} exemplaires",
+    "listedOnMarketplace": "En vente sur {{marketplace}}",
+    "openMarketplaceListing": "Ouvrir l'annonce sur {{marketplace}}",
+    "readyToList": "Prête à mettre en vente",
+    "readyToListShort": "Prête"
   },
   "monitor": {
     "scanError": "Erreur de scan"
@@ -1285,7 +1289,16 @@
       "findSet": "Trouver une édition",
       "setsShown": "{{shown, compact}} éditions sur {{count, compact}}. Recherchez pour en trouver d’autres.",
       "noSetMatches": "Aucune édition correspondante",
-      "optionWithCount": "{{label}} ({{count, compact}})"
+      "optionWithCount": "{{label}} ({{count, compact}})",
+      "marketplaceListing": {
+        "listed": "En vente",
+        "unlisted": "Pas en vente"
+      },
+      "listing": "Mise en vente",
+      "listingReadiness": {
+        "ready": "Prête à mettre en vente",
+        "notReady": "Non marquée prête"
+      }
     },
     "sort": {
       "title": "Trier par",
@@ -3443,7 +3456,9 @@
       "downloaded": "Téléchargée",
       "reviewed": "Vérifiée à la main",
       "autoReviewed": "Vérifiée automatiquement",
-      "corrected": "Corrigée"
+      "corrected": "Corrigée",
+      "listedOnTcgplayer": "En vente sur TCGplayer",
+      "readyToList": "Prête à mettre en vente"
     }
   },
   "unmatchedCards": {
@@ -4757,7 +4772,11 @@
         "revenue": "Chiffre d’affaires",
         "averageSale": "{{value}} par carte",
         "profit": "Bénéfice",
-        "costOfSold": "{{value}} de coût des ventes"
+        "costOfSold": "{{value}} de coût des ventes",
+        "marketplaceListed": "En vente sur {{marketplace}}",
+        "marketplaceRecentlyListed": "{{count}} au cours des {{hours}} dernières heures",
+        "readyToList": "Prête à mettre en vente",
+        "notReadyToList": "{{count}} non marquées prêtes"
       },
       "sales": {
         "heading": "{{days}} derniers jours",
@@ -4830,6 +4849,11 @@
         "summary_one": "{{count}} catalogue pour vos clients",
         "summary_other": "{{count}} catalogues pour vos clients",
         "link": "Aller aux catalogues"
+      },
+      "listing": {
+        "heading": "Cartes à mettre en vente",
+        "description": "Seules les cartes marquées Prête à mettre en vente sont proposées à vos places de marché. Ouvrez une collection, sélectionnez des cartes et ajoutez le tag Prête à mettre en vente.",
+        "collectionCounts": "{{ready}} prêtes · {{notReady}} non prêtes · {{listed}} en vente"
       }
     },
     "views": {

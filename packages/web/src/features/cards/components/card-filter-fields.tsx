@@ -13,6 +13,8 @@ import {
   IconDownload,
   IconHelpCircle,
   IconQuestionMark,
+  IconTag,
+  IconTagStarred,
   IconX,
 } from "@tabler/icons-react";
 import { useId } from "react";
@@ -22,9 +24,27 @@ import {
   EMPTY_CARD_FILTERS,
   isCardCondition,
   LANGUAGE_LABELS,
+  LISTING_READINESS_FILTERS,
+  MARKETPLACES,
+  MARKETPLACE_LISTING_STATES,
+  type CardFilters,
+  type MarketplaceKey,
+  type MarketplaceListingState,
   type PublicCardFinish,
 } from "@magic-vault/shared";
 import type { CardFilterFieldsProps } from "@/lib/interfaces/cards";
+import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
+
+function isMarketplaceListingFilter(
+  filters: CardFilters,
+  marketplace: MarketplaceKey,
+  state: MarketplaceListingState,
+): boolean {
+  return (
+    filters.marketplaceListing?.marketplace === marketplace &&
+    filters.marketplaceListing.state === state
+  );
+}
 
 function toggle<T>(arr: T[], item: T): T[] {
   return arr.includes(item) ? arr.filter((x) => x !== item) : [...arr, item];
@@ -49,6 +69,7 @@ export function CardFilterFields({
   openBuyGuid,
 }: CardFilterFieldsProps) {
   const { t } = useTranslation("cards");
+  const hasBusinessTools = useHasBusinessTools();
   const bins = Array.from({ length: binCount ?? 0 }, (_, i) => i + 1);
   const minMatchLabelId = useId();
   const conditionOptions = [...(filterFacets?.conditions ?? [])]
@@ -422,6 +443,75 @@ export function CardFilterFields({
           {t("cardFilterPopover.hideDownloadedCards")}
         </button>
       </div>
+
+      {(hasBusinessTools || activeFilters.listingReadiness) && (
+        <div>
+          <p className="text-xs font-medium text-foreground/70 mb-1.5 max-md:mb-2 max-md:text-sm max-md:font-semibold max-md:text-foreground">
+            {t("listingReadiness.heading")}
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {LISTING_READINESS_FILTERS.map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={activeFilters.listingReadiness === option}
+                onClick={() =>
+                  onFiltersChange({
+                    ...activeFilters,
+                    listingReadiness: activeFilters.listingReadiness === option ? null : option,
+                  })
+                }
+                className={cn(
+                  chipBase,
+                  "flex items-center gap-1.5 px-2 h-7 max-md:h-9 max-md:px-3",
+                  activeFilters.listingReadiness === option
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : chipInactive,
+                )}
+              >
+                <IconTagStarred className="size-3.5" />
+                {t(`listingReadiness.filters.${option}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {(hasBusinessTools || activeFilters.marketplaceListing) &&
+        MARKETPLACES.map((marketplace) => (
+        <div key={marketplace.key}>
+          <p className="text-xs font-medium text-foreground/70 mb-1.5 max-md:mb-2 max-md:text-sm max-md:font-semibold max-md:text-foreground">
+            {marketplace.name}
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {MARKETPLACE_LISTING_STATES.map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={isMarketplaceListingFilter(activeFilters, marketplace.key, option)}
+                onClick={() =>
+                  onFiltersChange({
+                    ...activeFilters,
+                    marketplaceListing: isMarketplaceListingFilter(activeFilters, marketplace.key, option)
+                      ? null
+                      : { marketplace: marketplace.key, state: option },
+                  })
+                }
+                className={cn(
+                  chipBase,
+                  "flex items-center gap-1.5 px-2 h-7 max-md:h-9 max-md:px-3",
+                  isMarketplaceListingFilter(activeFilters, marketplace.key, option)
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : chipInactive,
+                )}
+              >
+                <IconTag className="size-3.5" />
+                {t(`marketplaceListing.filters.${option}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+        ))}
 
       {!filterFacets && activeFilters.sets.length > 0 && (
         <div>

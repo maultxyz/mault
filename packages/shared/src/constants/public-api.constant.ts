@@ -9,10 +9,14 @@ import {
   apiScannedCardListSchema,
   apiScannedCardPageSchema,
   apiScannedCardSchema,
+  apiMarkTcgplayerListedBodySchema,
+  apiMarkTcgplayerListedResultSchema,
+  apiTcgplayerListingListSchema,
+  apiTcgplayerListingsQuerySchema,
+  apiTcgplayerRecentlyListedSchema,
 } from "../schemas/public-api.schema";
 
 export const PUBLIC_API_TITLE = "Mault API";
-export const PUBLIC_API_KEY_HEADER = "X-API-Key";
 
 export const PUBLIC_API_ENDPOINTS = [
   {
@@ -107,5 +111,40 @@ export const PUBLIC_API_ENDPOINTS = [
       "Permanently deletes a card, e.g. once it's sold, along with its scan photo. This can't be undone. Needs a read and write key.",
     pathParams: apiIdParamsSchema,
     response: null,
+  },
+  {
+    operationId: "listTcgplayerListings",
+    scope: "read",
+    method: "get",
+    path: "/v1/tcgplayer/listings",
+    tag: "TCGplayer",
+    summary: "List TCGplayer listings",
+    description:
+      "Inventory grouped by TCGplayer SKU, with the selling price from the organization's pricing rules and how many copies haven't been sent to TCGplayer yet. Needs business tools and USD pricing.",
+    query: apiTcgplayerListingsQuerySchema,
+    response: apiTcgplayerListingListSchema,
+  },
+  {
+    operationId: "markTcgplayerListed",
+    scope: "read_write",
+    method: "post",
+    path: "/v1/tcgplayer/listings/listed",
+    tag: "TCGplayer",
+    summary: "Mark copies as sent to TCGplayer",
+    description:
+      "Records that these copies were added to TCGplayer, so they aren't counted as new again. Needs a read and write key.",
+    body: apiMarkTcgplayerListedBodySchema,
+    response: apiMarkTcgplayerListedResultSchema,
+  },
+  {
+    operationId: "getTcgplayerRecentlyListed",
+    scope: "read",
+    method: "get",
+    path: "/v1/tcgplayer/listings/recently-listed",
+    tag: "TCGplayer",
+    summary: "Count copies recently sent to TCGplayer",
+    description:
+      "Copies marked as sent to TCGplayer in the last 24 hours, for staying under TCGplayer's daily listing limit. Copies deleted since (e.g. sold) aren't counted. Needs business tools.",
+    response: apiTcgplayerRecentlyListedSchema,
   },
 ] as const satisfies readonly PublicApiEndpoint[];

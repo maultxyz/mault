@@ -10,6 +10,8 @@ import type { CardStorageLocation } from "./storage-locations.interface";
 import type { PublicCardFinish } from "./public-cards.interface";
 import type { CardCondition } from "./card-condition.interface";
 import type { Result } from "./result.interface";
+import type { MarketplaceListingFilter } from "./marketplaces.interface";
+import type { ListingReadinessFilter } from "./card-tags.interface";
 
 export interface CardFilters {
   colors: string[];
@@ -26,6 +28,8 @@ export interface CardFilters {
   minPrice: number | null;
   maxPrice: number | null;
   intakeLotGuid?: string | null;
+  marketplaceListing?: MarketplaceListingFilter | null;
+  listingReadiness?: ListingReadinessFilter | null;
 }
 
 export interface CollectionCardsQuery {

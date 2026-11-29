@@ -262,6 +262,8 @@ export interface CardTileProps {
   imageUrl: string | null;
   placeholderUrl?: string | null;
   isFoil?: boolean;
+  listedMarketplaceNames?: readonly string[];
+  isReadyToList?: boolean;
   quantity?: number;
   reviewStatus?: CardReviewStatus | null;
   selected?: boolean;

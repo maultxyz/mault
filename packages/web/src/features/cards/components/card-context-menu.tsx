@@ -27,7 +27,8 @@ import {
   IconSquare,
   IconTrash,
 } from "@tabler/icons-react";
-import { CARD_CONDITIONS, CARD_TAGS } from "@magic-vault/shared";
+import { CARD_CONDITIONS, cardTagsFor } from "@magic-vault/shared";
+import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -39,6 +40,7 @@ export function CardContextMenu({
   children,
 }: CardContextMenuProps) {
   const { t } = useTranslation("cards");
+  const hasBusinessTools = useHasBusinessTools();
   const {
     canConfirm,
     currentFoil,
@@ -141,7 +143,7 @@ export function CardContextMenu({
               {t("cardTags.title")}
             </ContextMenuSubTrigger>
             <ContextMenuSubContent>
-              {CARD_TAGS.map((tag) => (
+              {cardTagsFor(hasBusinessTools).map((tag) => (
                 <ContextMenuItem key={tag} onClick={() => toggleTag(tag)}>
                   {tagsSet.includes(tag) ? (
                     <IconCheck />

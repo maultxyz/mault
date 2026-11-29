@@ -75,6 +75,7 @@ import type { StorageLocationTab } from "@/lib/interfaces/storage";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import { readReviewLayout } from "@/lib/review-layout";
 import { cardArtSources } from "@/lib/card-art";
+import { listedMarketplaceNames } from "@/features/cards/lib/marketplace-listings";
 import { absoluteUrl } from "@/lib/url";
 
 export default function StorageLocationScreen() {
@@ -388,6 +389,8 @@ export default function StorageLocationScreen() {
                     caption={[t("storage.position", { position: formatStorageSlot(entry.position, location?.batchSize) }), ...(value != null ? [pricing.format(value)] : [])].join(" · ")}
                     {...cardArtSources(entry.card.image)}
                     isFoil={entry.isFoil}
+                    listedMarketplaceNames={listedMarketplaceNames(entry.marketplaceListings)}
+                    isReadyToList={entry.isReadyToList}
                     reviewStatus={cardReviewStatus({
                       hasAlternatives: entry.hasAlternatives,
                       lowConfidenceMatch: entry.lowConfidenceMatch,

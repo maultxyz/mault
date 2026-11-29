@@ -6,7 +6,7 @@ import { powertoolsAdapter } from "./powertools";
 import { powertoolsCardmarketAdapter } from "./powertools-cardmarket";
 import { sortswiftAdapter } from "./sortswift";
 import { tcgQuickShipAdapter } from "./tcg-quick-ship";
-import { tcgplayerAdapter } from "./tcgplayer";
+import { productLine, tcgplayerAdapter, tcgplayerCondition } from "./tcgplayer";
 
 export * from "./base";
 export {
@@ -19,6 +19,8 @@ export {
   sortswiftAdapter,
   tcgQuickShipAdapter,
   tcgplayerAdapter,
+  productLine as tcgplayerProductLine,
+  tcgplayerCondition,
 };
 
 export const allExportAdapters = [

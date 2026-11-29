@@ -675,7 +675,9 @@
       "downloaded": "Downloaded",
       "reviewed": "Reviewed by hand",
       "autoReviewed": "Auto-reviewed",
-      "corrected": "Corrected"
+      "corrected": "Corrected",
+      "listedOnTcgplayer": "Listed on TCGplayer",
+      "readyToList": "Ready to list"
     }
   },
   "scanTimeline": {
@@ -924,6 +926,25 @@
       "logInRequiredHint": "This shop asks you to log in before you reserve cards.",
       "signedInHint": "Reservations you make show up under Trades > My reservations in your account.",
       "sentLogInPrompt": "Log in to get updates on your reservation and see it on any device."
+    }
+  },
+  "marketplaceListing": {
+    "listed": "Listed on {{marketplace}}",
+    "listedSince": "Listed on {{marketplace}} since {{date}}",
+    "openListing": "Open listing on {{marketplace}}",
+    "filters": {
+      "listed": "Listed",
+      "unlisted": "Not listed"
+    }
+  },
+  "listingReadiness": {
+    "ready": "Ready to list",
+    "readyShort": "Ready",
+    "heading": "Listing",
+    "markReady": "Ready to list",
+    "filters": {
+      "ready": "Ready to list",
+      "notReady": "Not marked ready"
     }
   }
 }

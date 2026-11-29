@@ -8,11 +8,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useCardDetailActions } from "@/features/cards/api/use-card-detail-scope";
 import { CardDetailActionsSheet } from "@/features/cards/components/card-detail-actions-sheet";
+import { MarketplaceListedBadge } from "@/features/cards/components/marketplace-listed-badge";
 import type { CardTagsMenuProps } from "@/lib/interfaces/cards";
+import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
 import {
-  CARD_TAGS,
+  cardTagsFor,
   cardTagNameKey,
   cardTagsSetOn,
+  marketplaceByListedTag,
   type CardTag,
 } from "@magic-vault/shared";
 import { IconCheck, IconChevronDown, IconSparkles } from "@tabler/icons-react";
@@ -22,6 +25,8 @@ import { useTranslation } from "react-i18next";
 export function CardTagsMenu({
   scanId,
   isDownloaded,
+  marketplaceListings,
+  isReadyToList,
   isReviewed,
   isAutoReviewed,
   wasCorrected,
@@ -35,7 +40,11 @@ export function CardTagsMenu({
     reviewed: isReviewed,
     autoReviewed: isAutoReviewed,
     corrected: wasCorrected,
+    marketplaceListings,
+    isReadyToList,
   };
+  const hasBusinessTools = useHasBusinessTools();
+  const availableTags = cardTagsFor(hasBusinessTools);
   const tagsSet = cardTagsSetOn(tagFlags);
   const setTagName = (tag: CardTag) =>
     t(`cardTags.names.${cardTagNameKey(tag, tagFlags)}`);
@@ -58,6 +67,12 @@ export function CardTagsMenu({
                 {isAutoReviewed ? <IconSparkles /> : <IconCheck />}
                 {setTagName(tag)}
               </Badge>
+            ) : marketplaceByListedTag(tag) ? (
+              <MarketplaceListedBadge
+                key={tag}
+                marketplaceName={marketplaceByListedTag(tag)?.name ?? ""}
+                listedAt={marketplaceListings?.[marketplaceByListedTag(tag)?.key ?? "tcgplayer"] ?? ""}
+              />
             ) : (
               <Badge key={tag} variant="secondary">
                 {setTagName(tag)}
@@ -83,7 +98,7 @@ export function CardTagsMenu({
           open={sheetOpen}
           onOpenChange={setSheetOpen}
           title={t("cardTags.title")}
-          actions={CARD_TAGS.map((tag) => ({
+          actions={availableTags.map((tag) => ({
             key: tag,
             label: setTagName(tag),
             icon: tagsSet.includes(tag) ? <IconCheck /> : <span />,
@@ -108,7 +123,7 @@ export function CardTagsMenu({
         {triggerContent}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
-        {CARD_TAGS.map((tag) => (
+        {availableTags.map((tag) => (
           <DropdownMenuCheckboxItem
             key={tag}
             checked={tagsSet.includes(tag)}

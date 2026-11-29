@@ -675,7 +675,9 @@
       "downloaded": "Heruntergeladen",
       "reviewed": "Von Hand geprüft",
       "autoReviewed": "Automatisch geprüft",
-      "corrected": "Korrigiert"
+      "corrected": "Korrigiert",
+      "listedOnTcgplayer": "Auf TCGplayer eingestellt",
+      "readyToList": "Bereit zum Einstellen"
     }
   },
   "scanTimeline": {
@@ -924,6 +926,25 @@
       "logInRequiredHint": "Dieser Shop möchte, dass du dich anmeldest, bevor du Karten reservierst.",
       "signedInHint": "Deine Reservierungen erscheinen in deinem Konto unter Tausch > Meine Reservierungen.",
       "sentLogInPrompt": "Melde dich an, um Updates zu deiner Reservierung zu bekommen und sie auf jedem Gerät zu sehen."
+    }
+  },
+  "marketplaceListing": {
+    "listed": "Auf {{marketplace}} eingestellt",
+    "listedSince": "Seit {{date}} auf {{marketplace}} eingestellt",
+    "openListing": "Angebot auf {{marketplace}} öffnen",
+    "filters": {
+      "listed": "Eingestellt",
+      "unlisted": "Nicht eingestellt"
+    }
+  },
+  "listingReadiness": {
+    "ready": "Bereit zum Einstellen",
+    "readyShort": "Bereit",
+    "heading": "Einstellen",
+    "markReady": "Bereit zum Einstellen",
+    "filters": {
+      "ready": "Bereit zum Einstellen",
+      "notReady": "Nicht als bereit markiert"
     }
   }
 }

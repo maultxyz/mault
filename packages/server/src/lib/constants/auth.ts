@@ -26,6 +26,8 @@ export const MONITOR_LINK_GUEST_HIDDEN_KEYS: ReadonlySet<string> = new Set([
   "wasCorrected",
   "diagnostics",
   "storageLocation",
+  "marketplaceListings",
+  "isReadyToList",
 ]);
 
 export const MONITOR_LINK_GUEST_SESSION_EVENTS: ReadonlySet<string> = new Set([

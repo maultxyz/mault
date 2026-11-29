@@ -1,0 +1,398 @@
+{
+  "extensionName": {
+    "message": "Mault Pricing Tool"
+  },
+  "extensionDescription": {
+    "message": "Mettez votre stock Mault en vente sur TCGplayer et gardez vos prix à jour."
+  },
+  "errorGeneric": {
+    "message": "Une erreur s'est produite. Réessayez."
+  },
+  "errorNetwork": {
+    "message": "Impossible de joindre Mault. Vérifiez votre connexion."
+  },
+  "errorApiKey": {
+    "message": "Cette clé API ne fonctionne pas. Vérifiez-la ou créez-en une nouvelle dans Mault."
+  },
+  "errorForbidden": {
+    "message": "Votre forfait Mault ou votre clé API ne le permet pas."
+  },
+  "errorConnectFields": {
+    "message": "Saisissez une clé API."
+  },
+  "connectIntro": {
+    "message": "Connectez votre compte Mault avec une clé API. Utilisez une clé en lecture et écriture pour que l'extension retienne les cartes déjà mises en vente."
+  },
+  "connectKeyLabel": {
+    "message": "Clé API"
+  },
+  "connectKeyHint": {
+    "message": "Créez-en une dans Mault sous Paramètres > Intégrations."
+  },
+  "connect": {
+    "message": "Connecter"
+  },
+  "connecting": {
+    "message": "Connexion…"
+  },
+  "createApiKey": {
+    "message": "Créer une clé API"
+  },
+  "collectionLabel": {
+    "message": "Cartes de"
+  },
+  "allCollections": {
+    "message": "Toutes les collections"
+  },
+  "modeLegend": {
+    "message": "Que faire"
+  },
+  "mode_listAndPrice": {
+    "message": "Mettre en vente les nouvelles cartes et mettre à jour les prix"
+  },
+  "mode_listAndPrice_hint": {
+    "message": "Ajoute les cartes pas encore envoyées et fixe chaque prix selon vos règles de prix."
+  },
+  "mode_priceOnly": {
+    "message": "Mettre à jour les prix seulement"
+  },
+  "mode_priceOnly_hint": {
+    "message": "Modifie les prix de vos offres TCGplayer sans changer les quantités."
+  },
+  "loading": {
+    "message": "Vérification de votre stock…"
+  },
+  "planTitle": {
+    "message": "Prêt pour TCGplayer"
+  },
+  "statNewCopies": {
+    "message": "Nouvelles cartes"
+  },
+  "statPrices": {
+    "message": "Prix à fixer"
+  },
+  "warningUnmatched": {
+    "message": "$1 cartes ne sont pas sur TCGplayer et seront ignorées."
+  },
+  "warningMissingPrice": {
+    "message": "$1 offres n'ont pas encore de prix et seront ignorées."
+  },
+  "warningMixedPrices": {
+    "message": "$1 offres ont des exemplaires à des prix différents. Le prix le plus élevé est utilisé."
+  },
+  "openPricingRules": {
+    "message": "Vérifier vos règles de prix"
+  },
+  "previewLabel": {
+    "message": "Offres à envoyer"
+  },
+  "addQuantity": {
+    "message": "+$1"
+  },
+  "previewMore": {
+    "message": "et $1 de plus"
+  },
+  "nothingToSend": {
+    "message": "Aucune carte n'est prête. Dans Mault, marquez des cartes comme Prête à mettre en vente dans Achat et vente, puis actualisez."
+  },
+  "downloadCsv": {
+    "message": "Télécharger le CSV"
+  },
+  "sendHint_csvImport": {
+    "message": "Ouvre le portail vendeur TCGplayer et joint le fichier à son import CSV. Vous terminez l'import sur TCGplayer."
+  },
+  "sendHint_checklist": {
+    "message": "Ouvre chaque carte dans le portail vendeur de TCGplayer. Vous la saisissez et l'enregistrez, et Mault passe à la carte suivante."
+  },
+  "sendHint_autofill": {
+    "message": "Ouvre chaque carte dans le portail vendeur de TCGplayer avec le prix et la quantité remplis. Appuyez sur Enregistrer et suivant pour chaque carte, ou sur Exécuter automatiquement pour que Mault les enregistre l'une après l'autre."
+  },
+  "methodLegend": {
+    "message": "Comment mettre en vente"
+  },
+  "method_csvImport": {
+    "message": "Import CSV"
+  },
+  "method_csvImport_hint": {
+    "message": "Le plus rapide. Nécessite le niveau vendeur 4 sur TCGplayer."
+  },
+  "method_checklist": {
+    "message": "Une carte à la fois, à la main"
+  },
+  "method_checklist_hint": {
+    "message": "Tous niveaux de vendeur. Mault affiche chaque carte et vous la saisissez dans TCGplayer."
+  },
+  "method_autofill": {
+    "message": "Une carte à la fois, remplie pour vous"
+  },
+  "method_autofill_hint": {
+    "message": "Tous niveaux de vendeur. Mault remplit le prix et la quantité. Vous vérifiez et appuyez sur Enregistrer et suivant, ou vous le laissez s'exécuter automatiquement."
+  },
+  "handTitle": {
+    "message": "Mise en vente sur TCGplayer"
+  },
+  "handProgress": {
+    "message": "$1 sur $2 terminées"
+  },
+  "handContinue": {
+    "message": "Continuer sur TCGplayer"
+  },
+  "handEnd": {
+    "message": "Arrêter la mise en vente"
+  },
+  "handOpenProduct": {
+    "message": "Ouvrir la carte"
+  },
+  "handSaveAndNext": {
+    "message": "Enregistrer et suivant"
+  },
+  "handSaving": {
+    "message": "Enregistrement sur TCGplayer..."
+  },
+  "handListedInWindowWithLimit": {
+    "message": "$1 exemplaires sur $2 mis en vente au cours des dernières 24 heures (niveau $3)."
+  },
+  "handOverListingLimit": {
+    "message": "Non enregistré : cela dépasserait votre limite TCGplayer niveau $1 de $2 exemplaires en 24 heures ($3 restants). D'autres seront possibles à partir de $4."
+  },
+  "handSaveButtonNotFound": {
+    "message": "Rempli, mais le bouton Save de TCGplayer est introuvable. Enregistrez la carte vous-même."
+  },
+  "handMarkListed": {
+    "message": "Marquer en vente"
+  },
+  "handMarkDone": {
+    "message": "Marquer comme fait"
+  },
+  "handSkip": {
+    "message": "Passer"
+  },
+  "handItemAction": {
+    "message": "Ajouter $1 à $2"
+  },
+  "handItemActionPrice": {
+    "message": "Mettre le prix à $1"
+  },
+  "handStatusTodo": {
+    "message": "À faire"
+  },
+  "handStatusListed": {
+    "message": "En vente"
+  },
+  "handStatusSkipped": {
+    "message": "Passée"
+  },
+  "handAllItems": {
+    "message": "Toutes les cartes ($1)"
+  },
+  "handFinished": {
+    "message": "Toutes les cartes sont traitées."
+  },
+  "handOpeningNext": {
+    "message": "Enregistrée sur TCGplayer et marquée en vente. Ouverture de la carte suivante."
+  },
+  "autofillDone": {
+    "message": "Rempli. Vérifiez les valeurs surlignées, puis appuyez sur Enregistrer et suivant."
+  },
+  "autofillPriceOnly": {
+    "message": "Prix rempli. Aucun champ de quantité trouvé : ajoutez $1 vous-même, puis enregistrez."
+  },
+  "autofillNoCondition": {
+    "message": "Aucune ligne $1 trouvée sur cette page. Saisissez-la vous-même."
+  },
+  "autofillNoPriceField": {
+    "message": "Aucun champ de prix trouvé pour cette carte. Saisissez-le vous-même."
+  },
+  "pendingTitle": {
+    "message": "En attente de votre import TCGplayer"
+  },
+  "pendingDescription": {
+    "message": "Une fois le fichier importé par TCGplayer, confirmez-le ici pour que ces $1 cartes ne soient pas ajoutées à nouveau."
+  },
+  "pendingDescriptionPrices": {
+    "message": "Confirmez ici une fois les nouveaux prix importés par TCGplayer."
+  },
+  "pendingConfirm": {
+    "message": "TCGplayer l'a importé"
+  },
+  "pendingDiscard": {
+    "message": "Abandonner"
+  },
+  "noticeAttached": {
+    "message": "Fichier joint sur TCGplayer. Terminez l'import là-bas."
+  },
+  "noticeOpenImport": {
+    "message": "Ouvrez l'import CSV de TCGplayer, puis appuyez sur Joindre le fichier dans le panneau Mault."
+  },
+  "noticeMarked": {
+    "message": "$1 cartes marquées comme en vente sur TCGplayer."
+  },
+  "refresh": {
+    "message": "Actualiser"
+  },
+  "refreshing": {
+    "message": "Actualisation…"
+  },
+  "updatedAgo": {
+    "message": "Mis à jour $1"
+  },
+  "listingPrice": {
+    "message": "Vente $1"
+  },
+  "marketPrice": {
+    "message": "Marché $1"
+  },
+  "disconnect": {
+    "message": "Déconnecter"
+  },
+  "bannerTitle": {
+    "message": "Import Mault prêt"
+  },
+  "bannerSummary": {
+    "message": "$1 nouvelles cartes et $2 prix sont prêts à importer."
+  },
+  "bannerSummaryPrices": {
+    "message": "$1 prix sont prêts à importer."
+  },
+  "bannerStepOpenImport": {
+    "message": "Ouvrez l'import CSV dans la section des prix de TCGplayer."
+  },
+  "bannerStepAttach": {
+    "message": "Appuyez sur Joindre le fichier, puis terminez l'import sur TCGplayer."
+  },
+  "bannerStepConfirm": {
+    "message": "Confirmez ici quand TCGplayer a terminé."
+  },
+  "bannerAttach": {
+    "message": "Joindre le fichier"
+  },
+  "bannerAttached": {
+    "message": "Fichier joint. Terminez l'import sur TCGplayer."
+  },
+  "bannerNoInput": {
+    "message": "Aucun envoi de fichier sur cette page. Ouvrez l'import CSV de TCGplayer puis appuyez à nouveau sur Joindre le fichier, ou téléchargez le CSV."
+  },
+  "bannerSeveralInputs": {
+    "message": "Cette page contient plusieurs envois de fichiers. Téléchargez le CSV et choisissez-le vous-même dans l'import TCGplayer."
+  },
+  "bannerConfirm": {
+    "message": "Import terminé : marquer $1 cartes"
+  },
+  "bannerConfirmPrices": {
+    "message": "Import terminé"
+  },
+  "bannerMarked": {
+    "message": "Terminé. $1 cartes sont marquées comme en vente dans Mault."
+  },
+  "bannerDiscard": {
+    "message": "Abandonner"
+  },
+  "bannerClose": {
+    "message": "Fermer"
+  },
+  "handProgressLabel": {
+    "message": "Progression de la mise en vente"
+  },
+  "handGuideOpen": {
+    "message": "Ouvrez la carte sur TCGplayer pour la mettre en vente."
+  },
+  "handGuideChecklist": {
+    "message": "Saisissez le prix et la quantité, puis appuyez sur Save dans TCGplayer. Mault passe à la carte suivante."
+  },
+  "panelMore": {
+    "message": "Plus"
+  },
+  "panelHide": {
+    "message": "Masquer le panneau"
+  },
+  "panelShow": {
+    "message": "Afficher Mault"
+  },
+  "panelShowProgress": {
+    "message": "Afficher Mault ($1 sur $2 terminées)"
+  },
+  "commandPrimaryAction": {
+    "message": "Enregistrer et passer à la carte suivante, ou ouvrir la carte en cours"
+  },
+  "commandSkipCard": {
+    "message": "Passer la carte en cours"
+  },
+  "commandTogglePanel": {
+    "message": "Afficher ou masquer la barre Mault"
+  },
+  "autofillWorking": {
+    "message": "Remplissage du prix et de la quantité..."
+  },
+  "handSaveFailed": {
+    "message": "TCGplayer n'a pas enregistré cette carte. Vérifiez la page, puis réessayez."
+  },
+  "handMarkingListed": {
+    "message": "Enregistrée sur TCGplayer. Marquage en vente..."
+  },
+  "handOpeningCard": {
+    "message": "Ouverture de la carte..."
+  },
+  "handInProgressTitle": {
+    "message": "Mise en vente en cours"
+  },
+  "handNextCard": {
+    "message": "Carte suivante"
+  },
+  "optionsTitle": {
+    "message": "Options"
+  },
+  "method_csvImport_locked": {
+    "message": "Import CSV (niveau vendeur 4 requis)"
+  },
+  "startListCards": {
+    "message": "Mettre en vente sur TCGplayer ($1 nouvelles)"
+  },
+  "startUpdatePrices": {
+    "message": "Mettre à jour les prix sur TCGplayer ($1)"
+  },
+  "limitWarning": {
+    "message": "Ce lot en ajoute $1, mais seulement $2 de plus sont possibles aujourd'hui. Mault s'arrête une fois la limite atteinte."
+  },
+  "caughtUpTitle": {
+    "message": "Tout est à jour"
+  },
+  "previewToggle": {
+    "message": "Cartes de ce lot ($1)"
+  },
+  "autoStart": {
+    "message": "Exécuter automatiquement"
+  },
+  "autoPause": {
+    "message": "Mettre en pause"
+  },
+  "autoSavingSoon": {
+    "message": "Cette carte sera enregistrée dans un instant. Appuyez sur Mettre en pause pour arrêter."
+  },
+  "autoPaused": {
+    "message": "En pause. Appuyez sur Exécuter automatiquement pour continuer."
+  },
+  "autoPausedNoProduct": {
+    "message": "En pause : cette carte n'a pas de page produit TCGplayer. Mettez-la en vente à la main ou passez-la."
+  },
+  "autoUnavailable": {
+    "message": "La mise en vente automatique n'a pas pu démarrer dans cet onglet."
+  },
+  "commandToggleAuto": {
+    "message": "Démarrer ou mettre en pause la mise en vente automatique"
+  },
+  "handListedShort": {
+    "message": "$1 mises en vente en 24 heures"
+  },
+  "handListedShortWithLimit": {
+    "message": "$1 sur $2 mises en vente en 24 heures"
+  },
+  "shortcutHint": {
+    "message": "Raccourci : $1"
+  },
+  "shortcutsHeading": {
+    "message": "Raccourcis clavier"
+  },
+  "connected": {
+    "message": "Connecté à Mault"
+  }
+}

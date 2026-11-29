@@ -14,6 +14,8 @@ pnpm --filter @magic-vault/web lint            # only package with a lint script
 pnpm --filter @magic-vault/server test         # node:test via tsx, tests/*.test.ts
 pnpm --filter @magic-vault/web test            # Vitest + jsdom + Testing Library
 pnpm --filter @magic-vault/shortener test      # node:test via tsx
+pnpm --filter @magic-vault/chrome-extension build # MV3 extension -> packages/chrome-extension/dist (load unpacked)
+pnpm --filter @magic-vault/chrome-extension test  # node:test via tsx
 python3 -m unittest scripts.pi.controller.test_controller scripts.pi.controller.test_detection_hardware # GPIO controller, mocked hardware
 python3 -m unittest discover -s scripts/pi/tests -p 'test_*.py' # Pi camera, installer, updater, mocked system commands
 pnpm --filter @magic-vault/server db:generate  # migration from schema.ts changes (db:migrate, db:push for local iteration)
@@ -73,7 +75,7 @@ pnpm + Turborepo, one root `.env`:
 - `shared`: types, constants, zod schemas, rule engine, vision, serial protocol; no build.
 - `server`: Hono 4, Drizzle, Postgres.
 - `web`: React 19 SPA. The Vite proxy strips `/api`, so server routes have no `/api` prefix.
-- `mobile` (Expo), `desktop` (Electron shell), `bot` (Discord), `api-docs` (Scalar), `shortener` (optional, :3003).
+- `mobile` (Expo), `desktop` (Electron shell), `bot` (Discord), `api-docs` (Scalar), `shortener` (optional, :3003), `chrome-extension` (Mault Pricing Tool).
 - `tutorials`: Playwright + Remotion, English only, never deployed.
 
 ## Server
@@ -506,6 +508,16 @@ Camera and inference:
 Sign-in:
 
 - Expo social sign-in relies on nginx redirects to `MOBILE_SOCIAL_SIGN_IN_APP_CALLBACK_URL` (hardcoded in `nginx.conf`, keep in step); it must be a server redirect (Android Custom Tabs).
+
+### Chrome extension (`packages/chrome-extension`)
+
+- Talks to Mault only through `/v1` with an org API key (`/v1/tcgplayer/listings`, `/v1/tcgplayer/listings/listed`); TCGplayer only through the seller portal (CSV import for Level 4, or the checklist/autofill for any level), never TCGplayer APIs. Autofill fills the product page on open; it clicks TCGplayer's Save only from the user's Save and next press or while the user's Run automatically is on, and only once price and quantity are both filled. Automatic listing runs in the one tab that started it (`autoRunToken` matched against that tab's sessionStorage, so a second tab never saves the same card), only on seller portal product pages, and pauses itself on any fill, limit or save problem. A card counts as listed only when TCGplayer redirects to the catalog for its `productId` soon after the Save click (`savedItemIndex`); a failed save alerts and stays on the product page, and the success banner's text varies, so never match it. Listing logic (`planTcgplayerSync`, `buildTcgplayerImportCsv`, `buildTcgplayerHandListingItems`) lives in `shared`.
+- Import `shared` by relative module path, never the `@magic-vault/shared` barrel (its side-effect schema module bloats the bundle); type-only barrel imports are fine.
+- Strings live in `static/_locales/{en,de,fr}/messages.json`; the TCGplayer page panel renders in a shadow root.
+- A copy counts as sent once the user confirms the import (`collection_cards.tcgplayer_listed_at`); price-only syncs never change quantities.
+- The extension is a hosted-only feature: it always talks to `https://mault.xyz`, with no address setting, no optional host permissions and no self-hosting wording in its UI or store copy. `MAULT_EXTENSION_DEV_URL` at build time is the only override, for local testing, and such builds are never published.
+- Listing is opt-in: only copies with `collection_cards.ready_to_list_at` (the `readyToList` card tag) are offered to marketplaces, already listed copies stay for price updates, and delisting clears it. `BUSINESS_CARD_TAGS` (ready and listed tags) need `businessTools`: clients list tags through shared `cardTagsFor`, and the tags route answers 400 without the feature.
+- Listings are per marketplace: shared `MARKETPLACES` is the registry (key, name, listed tag), `collection_cards.marketplace_listings` is a jsonb map of marketplace key to listed date (read and written only through `lib/marketplace-listings.ts`), and clients get `ScannedCard.marketplaceListings` (collection and storage reads, hidden from guest links, the representative copy's on grouped tiles), the `marketplaceListing` card filter and one `listedOn…` card tag per marketplace for listing and delisting by hand. A new marketplace is a registry row plus its tag name in each locale. Whatever marks cards listed calls `emitCollectionCardsChanged`; a delisted copy counts as unlisted, so the extension offers it again.
 
 ### Desktop (`packages/desktop`)
 

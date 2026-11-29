@@ -124,7 +124,11 @@
       "profitNoCosts": "No costs recorded",
       "lastDays": "Last {{days}} days",
       "salesPeriod": "{{cards}} sold in the last {{days}} days",
-      "profitMarginPeriod": "{{percent}}% margin, last {{days}} days"
+      "profitMarginPeriod": "{{percent}}% margin, last {{days}} days",
+      "marketplaceListed": "Listed on {{marketplace}}",
+      "marketplaceRecentlyListed": "{{count}} in the last {{hours}} hours",
+      "readyToList": "Ready to list",
+      "notReadyToList": "{{count}} not marked ready"
     },
     "sales": {
       "title": "Sales",
@@ -187,6 +191,14 @@
     },
     "performance": {
       "heading": "Performance"
+    },
+    "listing": {
+      "heading": "Cards to list",
+      "summary": "{{ready}} ready to list, {{notReady}} not marked ready",
+      "link": "Collections",
+      "empty": "No inventory cards yet.",
+      "collectionHint": "Select cards, then choose Ready to list.",
+      "collectionCounts": "{{ready}} ready · {{notReady}} not ready · {{listed}} listed"
     }
   },
   "views": {

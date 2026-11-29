@@ -1,4 +1,4 @@
-import type { OrgRole } from "@magic-vault/shared";
+import type { MarketplaceKey, OrgRole } from "@magic-vault/shared";
 import { orgApiKeys } from "../../db/schema";
 
 export const API_ACCESS_UPGRADE_MESSAGE =
@@ -44,3 +44,8 @@ export const API_USAGE_RETENTION_DAYS = 90;
 export const API_USAGE_REPORT_ROW_LIMIT = 200;
 export const API_USAGE_ID_SEGMENT_PATTERN = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\d+(?:\.\d+)*|[A-Za-z0-9_-]{24,})$/i;
 export const MONITOR_LINK_STREAM_USAGE_ENDPOINT = "GET /stream?share";
+export const PUBLIC_API_BUSINESS_TOOLS_REQUIRED = "This needs a plan with business tools.";
+export const PUBLIC_API_TCGPLAYER_NEEDS_USD =
+  "TCGplayer listings need USD prices. Set your price source to TCGplayer or Card Kingdom.";
+export const TCGPLAYER_MARKETPLACE_KEY: MarketplaceKey = "tcgplayer";
+export const TCGPLAYER_LISTING_CURRENCY = "USD";

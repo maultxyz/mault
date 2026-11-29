@@ -59,6 +59,8 @@ import type { StatGroupTile } from "@/lib/interfaces/stat-group";
 import { cn } from "@/lib/utils";
 import {
   BUSINESS_OVERVIEW_SALES_DAYS,
+  MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS,
+  marketplaceByKey,
   businessOverviewAttentionItems,
   STATS_DEFAULT_RANGE,
   STATS_RANGES,
@@ -67,6 +69,8 @@ import { IconChevronRight, IconCircleCheck } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
+import { CARD_FILTER_LISTING_READINESS_PARAM } from "@/lib/constants/cards";
+import { COLLECTIONS_PATH, collectionViewPath } from "@/lib/constants/collections";
 
 function BusinessOverviewRow({
   to,
@@ -183,6 +187,31 @@ function BusinessOverviewBody({ overview }: BusinessOverviewBodyProps) {
           },
         ]
       : []),
+    ...(overview.listingReadiness
+      ? [
+          {
+            key: "readyToList",
+            label: t("overview.tiles.readyToList"),
+            value: overview.listingReadiness.readyCardCount,
+            detail: t("overview.tiles.notReadyToList", {
+              count: overview.listingReadiness.notReadyCardCount,
+            }),
+          },
+        ]
+      : []),
+    ...(overview.marketplaceListings ?? [])
+      .filter((listings) => listings.listedCardCount > 0)
+      .map((listings) => ({
+        key: `listedOn-${listings.marketplace}`,
+        label: t("overview.tiles.marketplaceListed", {
+          marketplace: marketplaceByKey(listings.marketplace)?.name ?? listings.marketplace,
+        }),
+        value: listings.listedCardCount,
+        detail: t("overview.tiles.marketplaceRecentlyListed", {
+          count: listings.recentlyListedCardCount,
+          hours: MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS,
+        }),
+      })),
     ...(isInventoryLoading || inventoryReport
       ? [
           {
@@ -303,6 +332,35 @@ function BusinessOverviewBody({ overview }: BusinessOverviewBodyProps) {
                 />
               ))}
           </BusinessOverviewListPanel>
+          {overview.listingReadiness && (
+            <BusinessOverviewListPanel
+              heading={t("overview.listing.heading")}
+              description={t("overview.listing.summary", {
+                ready: overview.listingReadiness.readyCardCount,
+                notReady: overview.listingReadiness.notReadyCardCount,
+              })}
+              to={COLLECTIONS_PATH}
+              linkLabel={t("overview.listing.link")}
+              emptyText={t("overview.listing.empty")}
+            >
+              {overview.listingReadiness.collections.length > 0 &&
+                overview.listingReadiness.collections.map((collection) => (
+                  <BusinessOverviewRow
+                    key={collection.guid}
+                    to={`${collectionViewPath(collection.guid)}?${CARD_FILTER_LISTING_READINESS_PARAM}=${
+                      collection.readyCardCount > 0 ? "ready" : "notReady"
+                    }`}
+                    title={collection.name}
+                    description={t("overview.listing.collectionHint")}
+                    detail={t("overview.listing.collectionCounts", {
+                      ready: collection.readyCardCount,
+                      notReady: collection.notReadyCardCount,
+                      listed: collection.listedCardCount,
+                    })}
+                  />
+                ))}
+            </BusinessOverviewListPanel>
+          )}
           {canManageCatalogs && shopCatalogs.data && (
             <BusinessOverviewListPanel
               heading={t("shopCatalogs.heading")}

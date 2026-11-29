@@ -3,6 +3,7 @@ import type { CardPriceDetails } from "../lib/interfaces/card-prices";
 import {
   REPACK_UNIQUE_BY_PRINTING,
   type AdminFeatureHighlightSlideInput,
+  type CardMarketplaceListings,
   type CardStatsAggregate,
   type PrintingMarkGroups,
   type CsvImportMapping,
@@ -766,6 +767,7 @@ export const intakeLots = pgTable(
       read: orgRls(table.orgId),
       modify: orgRls(table.orgId),
     }),
+    apiServiceOrgRead(table.orgId),
   ],
 ).enableRLS();
 
@@ -883,6 +885,11 @@ export const collectionCards = pgTable(
     ruleSellCurrency: text("rule_sell_currency"),
     ruleSellRuleId: text("rule_sell_rule_id"),
     rulePricedAt: timestamp("rule_priced_at"),
+    readyToListAt: timestamp("ready_to_list_at"),
+    marketplaceListings: jsonb("marketplace_listings")
+      .$type<CardMarketplaceListings>()
+      .notNull()
+      .default({}),
     intakeOffer: doublePrecision("intake_offer"),
     intakeOfferCurrency: text("intake_offer_currency"),
     acquiredAt: timestamp("acquired_at"),
@@ -1323,6 +1330,7 @@ export const cardReservations = pgTable(
       read: orgRls(table.orgId),
       modify: orgRls(table.orgId),
     }),
+    apiServiceOrgRead(table.orgId),
   ],
 ).enableRLS();
 
@@ -1352,6 +1360,7 @@ export const fulfilmentOrders = pgTable(
       read: orgRls(table.orgId),
       modify: orgRls(table.orgId),
     }),
+    apiServiceOrgRead(table.orgId),
   ],
 ).enableRLS();
 

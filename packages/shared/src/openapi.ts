@@ -1,10 +1,6 @@
 import { z } from "zod";
-import { PUBLIC_API_PAGE_SIZE_MAX } from "./constants/api-keys.constant";
-import {
-  PUBLIC_API_ENDPOINTS,
-  PUBLIC_API_KEY_HEADER,
-  PUBLIC_API_TITLE,
-} from "./constants/public-api.constant";
+import { PUBLIC_API_KEY_HEADER, PUBLIC_API_PAGE_SIZE_MAX } from "./constants/api-keys.constant";
+import { PUBLIC_API_ENDPOINTS, PUBLIC_API_TITLE } from "./constants/public-api.constant";
 import {
   WEBHOOK_DELIVERY_HEADER,
   WEBHOOK_EVENT_HEADER,

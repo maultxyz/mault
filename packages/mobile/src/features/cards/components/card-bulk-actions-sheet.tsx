@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CARD_CONDITIONS, CARD_TAGS, type CardCondition, type CardTag } from "@magic-vault/shared";
+import { CARD_CONDITIONS, cardTagsFor, type CardCondition, type CardTag } from "@magic-vault/shared";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
@@ -29,7 +29,10 @@ export function CardBulkActionsSheet({
   const moveTargets = (locations.data ?? []).filter((location) => location.guid !== storageLocationGuid);
   const bulk = useCardBulkActions({ references, storageLocationGuid, exportName, onFinished });
   const count = references.length;
-  const tagOptions = CARD_TAGS.map((tag) => ({ value: tag, label: t(`cardTags.names.${tag}`) }));
+  const tagOptions = cardTagsFor(billing.data?.businessTools === true).map((tag) => ({
+    value: tag,
+    label: t(`cardTags.names.${tag}`),
+  }));
 
   const choose = (action: () => void) => {
     setPicker(null);

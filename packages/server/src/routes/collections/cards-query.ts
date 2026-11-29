@@ -20,6 +20,9 @@ import {
   SORTABLE_FIELD_TYPES,
   toConditionMultipliers,
   toPriceSource,
+  LISTING_READINESS_FILTERS,
+  MARKETPLACE_KEYS,
+  MARKETPLACE_LISTING_STATES,
 } from "@magic-vault/shared";
 import { and, eq, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
@@ -73,6 +76,7 @@ import {
   scannedCardPriceSql,
 } from "../../lib/card-price-sql";
 import { cardCatalogJoinSql } from "../../lib/card-catalog-sql";
+import { isListedOnMarketplaceSql } from "../../lib/marketplace-listings";
 import {
   CARD_CATALOG_ALIAS,
   CATALOG_CC_ALIAS_COLUMNS,
@@ -105,6 +109,11 @@ const cardFiltersSchema = z.object({
   minPrice: cardFilterPriceBoundSchema,
   maxPrice: cardFilterPriceBoundSchema,
   intakeLotGuid: z.string().uuid().nullable().default(null),
+  listingReadiness: z.enum(LISTING_READINESS_FILTERS).nullable().default(null),
+  marketplaceListing: z
+    .object({ marketplace: z.enum(MARKETPLACE_KEYS), state: z.enum(MARKETPLACE_LISTING_STATES) })
+    .nullable()
+    .default(null),
 });
 
 const binWindowsSchema = z.array(
@@ -371,6 +380,18 @@ export function cardFilterSql(
     );
   }
 
+  if (filters.listingReadiness) {
+    conditions.push(sql`cc.marketplace_listings = '{}'::jsonb`);
+    conditions.push(
+      filters.listingReadiness === "ready" ? sql`cc.ready_to_list_at IS NOT NULL` : sql`cc.ready_to_list_at IS NULL`,
+    );
+  }
+
+  if (filters.marketplaceListing) {
+    const isListed = isListedOnMarketplaceSql(sql`cc.marketplace_listings`, filters.marketplaceListing.marketplace);
+    conditions.push(filters.marketplaceListing.state === "listed" ? isListed : sql`NOT ${isListed}`);
+  }
+
   if (filters.minMatchPercent > 0) {
     conditions.push(
       sql`LEAST(100, GREATEST(0, COALESCE(${jsonNumber("confidence")}, 1 - ${jsonNumber("distance")}) * 100)) >= ${filters.minMatchPercent}::float8`,
@@ -530,7 +551,7 @@ function rankedCardsCte(
 const CARD_ROW_COLUMNS = sql`
   cc.guid, cc.card, ${SCANNED_AT_MS} AS scanned_at_ms, cc.bin_number,
   cc.bin_emptied_at IS NOT NULL AS is_bin_emptied,
-  cc.is_foil, cc.foil_type, cc.stamp, cc.condition, cc.language, cc.is_downloaded,
+  cc.is_foil, cc.foil_type, cc.stamp, cc.condition, cc.language, cc.is_downloaded, cc.marketplace_listings, cc.ready_to_list_at IS NOT NULL AS is_ready_to_list,
   cc.alternative_matches, cc.is_corrected, cc.low_confidence_match, cc.is_reviewed, cc.is_auto_reviewed,
   cc.location_position, sl.guid::text AS location_guid, sl.name AS location_name,
       sl.batch_size AS location_batch_size`;
@@ -548,6 +569,8 @@ function toCard(row: CollectionCardRow) {
     condition: row.condition,
     language: row.language,
     isDownloaded: row.is_downloaded,
+    marketplaceListings: row.marketplace_listings,
+    isReadyToList: row.is_ready_to_list,
     alternativeMatches: row.alternative_matches,
     isCorrected: row.is_corrected,
     lowConfidenceMatch: row.low_confidence_match,
@@ -883,7 +906,7 @@ export async function loadAllCards(
     SELECT cc.guid, (cc.card || COALESCE(${joinedCardPricesJsonSql()}, '{}'::jsonb)) AS card,
       ${SCANNED_AT_MS} AS scanned_at_ms, cc.bin_number,
       cc.bin_emptied_at IS NOT NULL AS is_bin_emptied,
-      cc.is_foil, cc.foil_type, cc.stamp, cc.condition, cc.language, cc.is_downloaded,
+      cc.is_foil, cc.foil_type, cc.stamp, cc.condition, cc.language, cc.is_downloaded, cc.marketplace_listings, cc.ready_to_list_at IS NOT NULL AS is_ready_to_list,
       cc.alternative_matches, cc.is_corrected, cc.low_confidence_match, cc.is_reviewed, cc.is_auto_reviewed,
       cc.location_position, sl.guid::text AS location_guid, sl.name AS location_name,
       sl.batch_size AS location_batch_size

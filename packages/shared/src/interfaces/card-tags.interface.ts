@@ -1,4 +1,5 @@
-import type { CARD_TAGS } from "../constants/card-tags.constant";
+import type { CARD_TAGS, LISTING_READINESS_FILTERS } from "../constants/card-tags.constant";
+import type { CardMarketplaceListings } from "./marketplaces.interface";
 
 export type CardTag = (typeof CARD_TAGS)[number];
 
@@ -14,6 +15,10 @@ export interface CardTagFlags {
   autoReviewed?: boolean;
   corrected?: boolean;
   lowConfidenceMatch?: boolean;
+  marketplaceListings?: CardMarketplaceListings;
+  isReadyToList?: boolean;
 }
+
+export type ListingReadinessFilter = (typeof LISTING_READINESS_FILTERS)[number];
 
 export type CardTagNameKey = CardTag | "autoReviewed";

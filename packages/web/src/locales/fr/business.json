@@ -124,7 +124,11 @@
       "profitNoCosts": "Aucun coût enregistré",
       "lastDays": "{{days}} derniers jours",
       "salesPeriod": "{{cards}} vendues sur les {{days}} derniers jours",
-      "profitMarginPeriod": "Marge de {{percent}} %, {{days}} derniers jours"
+      "profitMarginPeriod": "Marge de {{percent}} %, {{days}} derniers jours",
+      "marketplaceListed": "En vente sur {{marketplace}}",
+      "marketplaceRecentlyListed": "{{count}} au cours des {{hours}} dernières heures",
+      "readyToList": "Prête à mettre en vente",
+      "notReadyToList": "{{count}} non marquées prêtes"
     },
     "sales": {
       "title": "Ventes",
@@ -187,6 +191,14 @@
     },
     "performance": {
       "heading": "Performances"
+    },
+    "listing": {
+      "heading": "Cartes à mettre en vente",
+      "summary": "{{ready}} prêtes à mettre en vente, {{notReady}} non marquées prêtes",
+      "link": "Collections",
+      "empty": "Aucune carte en stock pour le moment.",
+      "collectionHint": "Sélectionnez des cartes, puis choisissez Prête à mettre en vente.",
+      "collectionCounts": "{{ready}} prêtes · {{notReady}} non prêtes · {{listed}} en vente"
     }
   },
   "views": {

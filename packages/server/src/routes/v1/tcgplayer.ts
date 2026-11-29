@@ -1,0 +1,67 @@
+import {
+  apiMarkTcgplayerListedBodySchema,
+  apiTcgplayerListingsQuerySchema,
+  PRICE_SOURCE_FIELDS,
+} from "@magic-vault/shared";
+import type { Handler } from "hono";
+import { apiKeyQuery, db } from "../../db";
+import {
+  PUBLIC_API_BUSINESS_TOOLS_REQUIRED,
+  PUBLIC_API_TCGPLAYER_NEEDS_USD,
+  TCGPLAYER_LISTING_CURRENCY,
+} from "../../lib/constants/api-keys";
+import type { ApiKeyEnv } from "../../lib/interfaces/api-keys";
+import { orgHasFeature } from "../../lib/plan-config";
+import { loadOrgPricing } from "../../lib/price-source";
+import { emitCollectionCardsChanged } from "../../lib/session-stream";
+import { parsePublicApiInput } from "../../lib/public-api/pagination";
+import { apiError, toCompleteApiList } from "../../lib/public-api/responses";
+import {
+  loadTcgplayerListings,
+  loadTcgplayerRecentlyListed,
+  markTcgplayerListed,
+} from "../../lib/tcgplayer-listings";
+
+function hasBusinessTools(orgId: string): Promise<boolean> {
+  return db.transaction((tx) => orgHasFeature(tx, orgId, "businessTools"));
+}
+
+export const listTcgplayerListingsHandler: Handler<ApiKeyEnv> = async (c) => {
+  const orgId = c.get("orgId");
+  const query = parsePublicApiInput(apiTcgplayerListingsQuerySchema, c.req.query());
+  if (!(await hasBusinessTools(orgId))) {
+    return apiError(c, 403, "forbidden", PUBLIC_API_BUSINESS_TOOLS_REQUIRED);
+  }
+  const result = await apiKeyQuery(orgId, async (tx) => {
+    const pricing = await loadOrgPricing(tx, orgId);
+    if (PRICE_SOURCE_FIELDS[pricing.source].currency !== TCGPLAYER_LISTING_CURRENCY) return null;
+    return loadTcgplayerListings(tx, orgId, pricing, query.collection);
+  });
+  if (!result) return apiError(c, 400, "bad_request", PUBLIC_API_TCGPLAYER_NEEDS_USD);
+  return c.json(toCompleteApiList(result));
+};
+
+export const getTcgplayerRecentlyListedHandler: Handler<ApiKeyEnv> = async (c) => {
+  const orgId = c.get("orgId");
+  if (!(await hasBusinessTools(orgId))) {
+    return apiError(c, 403, "forbidden", PUBLIC_API_BUSINESS_TOOLS_REQUIRED);
+  }
+  const recentlyListed = await apiKeyQuery(orgId, (tx) => loadTcgplayerRecentlyListed(tx, orgId, new Date()));
+  return c.json(recentlyListed);
+};
+
+export const markTcgplayerListedHandler: Handler<ApiKeyEnv> = async (c) => {
+  const orgId = c.get("orgId");
+  const body = parsePublicApiInput(
+    apiMarkTcgplayerListedBodySchema,
+    await c.req.json().catch(() => null),
+  );
+  if (!(await hasBusinessTools(orgId))) {
+    return apiError(c, 403, "forbidden", PUBLIC_API_BUSINESS_TOOLS_REQUIRED);
+  }
+  const marked = await apiKeyQuery(orgId, (tx) =>
+    markTcgplayerListed(tx, orgId, body.card_ids, new Date()),
+  );
+  for (const collectionGuid of marked.collectionGuids) emitCollectionCardsChanged(orgId, collectionGuid);
+  return c.json({ object: "tcgplayer_listed", updated: marked.updated });
+};

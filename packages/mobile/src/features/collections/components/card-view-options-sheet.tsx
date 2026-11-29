@@ -8,6 +8,9 @@ import {
   LANGUAGE_LABELS,
   PRICE_SOURCE_FIELDS,
   PUBLIC_CARD_FINISHES,
+  LISTING_READINESS_FILTERS,
+  MARKETPLACES,
+  MARKETPLACE_LISTING_STATES,
 } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
@@ -15,6 +18,7 @@ import { SearchInput } from "@/components/ui/search-input";
 import { Sheet } from "@/components/ui/sheet";
 import { CardPriceRangeFields } from "@/features/collections/components/card-price-range-fields";
 import { usePricing } from "@/hooks/use-pricing";
+import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
 import { FilterChip } from "@/features/collections/components/filter-chip";
 import {
   CARD_SIZES,
@@ -51,6 +55,7 @@ export function CardViewOptionsSheet({
   onClose,
 }: CardViewOptionsSheetProps) {
   const { t } = useTranslation();
+  const hasBusinessTools = useHasBusinessTools();
   const scanTimelineIsOn = !!scanTimeline && scanTimeline !== "off";
   const bins = Array.from({ length: binCount ?? 0 }, (_, i) => i + 1);
   const pricing = usePricing();
@@ -355,6 +360,48 @@ export function CardViewOptionsSheet({
           onPress={() => onChange({ ...filters, hideDownloaded: !filters.hideDownloaded })}
         />,
       ])}
+      {hasBusinessTools || filters.listingReadiness
+        ? section(
+            t("collection.filters.listing"),
+            LISTING_READINESS_FILTERS.map((option) => (
+              <FilterChip
+                key={option}
+                label={t(`collection.filters.listingReadiness.${option}`)}
+                selected={filters.listingReadiness === option}
+                onPress={() =>
+                  onChange({ ...filters, listingReadiness: filters.listingReadiness === option ? null : option })
+                }
+              />
+            )),
+          )
+        : null}
+      {hasBusinessTools || filters.marketplaceListing
+        ? MARKETPLACES.map((marketplace) => (
+            <View key={marketplace.key}>
+            {section(
+              marketplace.name,
+              MARKETPLACE_LISTING_STATES.map((option) => {
+                const isSelected =
+                  filters.marketplaceListing?.marketplace === marketplace.key &&
+                  filters.marketplaceListing.state === option;
+                return (
+                  <FilterChip
+                    key={option}
+                    label={t(`collection.filters.marketplaceListing.${option}`)}
+                    selected={isSelected}
+                    onPress={() =>
+                      onChange({
+                        ...filters,
+                        marketplaceListing: isSelected ? null : { marketplace: marketplace.key, state: option },
+                      })
+                    }
+                  />
+                );
+              }),
+            )}
+            </View>
+          ))
+        : null}
     </Sheet>
   );
 }

@@ -263,7 +263,11 @@
     "reviewed": "Geprüft",
     "cardActions": "Kartenaktionen",
     "quantity_one": "{{count}} Exemplar",
-    "quantity_other": "{{count}} Exemplare"
+    "quantity_other": "{{count}} Exemplare",
+    "listedOnMarketplace": "Auf {{marketplace}} eingestellt",
+    "openMarketplaceListing": "Angebot auf {{marketplace}} öffnen",
+    "readyToList": "Bereit zum Einstellen",
+    "readyToListShort": "Bereit"
   },
   "monitor": {
     "scanError": "Scanfehler"
@@ -1285,7 +1289,16 @@
       "findSet": "Set suchen",
       "setsShown": "{{shown, compact}} von {{count, compact}} Sets. Suche, um weitere zu finden.",
       "noSetMatches": "Keine passenden Sets",
-      "optionWithCount": "{{label}} ({{count, compact}})"
+      "optionWithCount": "{{label}} ({{count, compact}})",
+      "marketplaceListing": {
+        "listed": "Eingestellt",
+        "unlisted": "Nicht eingestellt"
+      },
+      "listing": "Einstellen",
+      "listingReadiness": {
+        "ready": "Bereit zum Einstellen",
+        "notReady": "Nicht als bereit markiert"
+      }
     },
     "sort": {
       "title": "Sortieren nach",
@@ -3443,7 +3456,9 @@
       "downloaded": "Heruntergeladen",
       "reviewed": "Von Hand geprüft",
       "autoReviewed": "Automatisch geprüft",
-      "corrected": "Korrigiert"
+      "corrected": "Korrigiert",
+      "listedOnTcgplayer": "Auf TCGplayer eingestellt",
+      "readyToList": "Bereit zum Einstellen"
     }
   },
   "unmatchedCards": {
@@ -4757,7 +4772,11 @@
         "revenue": "Umsatz",
         "averageSale": "{{value}} pro Karte",
         "profit": "Gewinn",
-        "costOfSold": "{{value}} Einkauf"
+        "costOfSold": "{{value}} Einkauf",
+        "marketplaceListed": "Auf {{marketplace}} eingestellt",
+        "marketplaceRecentlyListed": "{{count}} in den letzten {{hours}} Stunden",
+        "readyToList": "Bereit zum Einstellen",
+        "notReadyToList": "{{count}} nicht als bereit markiert"
       },
       "sales": {
         "heading": "Letzte {{days}} Tage",
@@ -4830,6 +4849,11 @@
         "summary_one": "{{count}} Katalog für Kunden",
         "summary_other": "{{count}} Kataloge für Kunden",
         "link": "Zu den Katalogen"
+      },
+      "listing": {
+        "heading": "Karten zum Einstellen",
+        "description": "Nur Karten mit der Markierung Bereit zum Einstellen werden deinen Marktplätzen angeboten. Öffne eine Sammlung, wähle Karten aus und füge das Tag Bereit zum Einstellen hinzu.",
+        "collectionCounts": "{{ready}} bereit · {{notReady}} nicht bereit · {{listed}} eingestellt"
       }
     },
     "views": {

@@ -75,6 +75,8 @@ export interface CollectionCardRow {
   condition: string;
   language: string | null;
   is_downloaded: boolean;
+  marketplace_listings: unknown;
+  is_ready_to_list: boolean;
   alternative_matches: unknown;
   is_corrected: boolean;
   low_confidence_match: boolean;

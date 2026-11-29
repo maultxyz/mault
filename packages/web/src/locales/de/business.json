@@ -124,7 +124,11 @@
       "profitNoCosts": "Keine Einkaufspreise erfasst",
       "lastDays": "Letzte {{days}} Tage",
       "salesPeriod": "{{cards}} in den letzten {{days}} Tagen verkauft",
-      "profitMarginPeriod": "{{percent}} % Marge, letzte {{days}} Tage"
+      "profitMarginPeriod": "{{percent}} % Marge, letzte {{days}} Tage",
+      "marketplaceListed": "Auf {{marketplace}} eingestellt",
+      "marketplaceRecentlyListed": "{{count}} in den letzten {{hours}} Stunden",
+      "readyToList": "Bereit zum Einstellen",
+      "notReadyToList": "{{count}} nicht als bereit markiert"
     },
     "sales": {
       "title": "Verkäufe",
@@ -187,6 +191,14 @@
     },
     "performance": {
       "heading": "Leistung"
+    },
+    "listing": {
+      "heading": "Karten zum Einstellen",
+      "summary": "{{ready}} bereit zum Einstellen, {{notReady}} nicht als bereit markiert",
+      "link": "Sammlungen",
+      "empty": "Noch keine Karten im Bestand.",
+      "collectionHint": "Karten auswählen, dann Bereit zum Einstellen wählen.",
+      "collectionCounts": "{{ready}} bereit · {{notReady}} nicht bereit · {{listed}} eingestellt"
     }
   },
   "views": {

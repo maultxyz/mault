@@ -6,6 +6,7 @@ import type {
 import type { HotkeyId } from "@/lib/interfaces/hotkeys";
 import type {
   CardCondition,
+  CardMarketplaceListings,
   CardSortDirection,
   CardTag,
   CardScanOrigin,
@@ -382,6 +383,8 @@ export interface ScannedCardItemProps {
   foilType?: string;
   condition?: CardCondition;
   isDownloaded?: boolean;
+  marketplaceListings?: CardMarketplaceListings;
+  isReadyToList?: boolean;
   quantity?: number;
   showBinLocation?: boolean;
   storageLocation?: CardStorageLocation;
@@ -398,6 +401,8 @@ export interface ScannedCardTableRow {
   foilType?: string;
   condition?: CardCondition;
   isDownloaded?: boolean;
+  marketplaceListings?: CardMarketplaceListings;
+  isReadyToList?: boolean;
   hasAlternatives?: boolean;
   lowConfidenceMatch?: boolean;
   wasCorrected?: boolean;
@@ -582,9 +587,30 @@ export interface CardDetailScope {
   actions?: CardDetailActions;
 }
 
+export interface MarketplaceListedBadgeProps {
+  marketplaceName: string;
+  listedAt: string;
+  isCompact?: boolean;
+  className?: string;
+}
+
+export interface ReadyToListBadgeProps {
+  isCompact?: boolean;
+  className?: string;
+}
+
+export interface MarketplaceListedBadgesProps {
+  listings: CardMarketplaceListings | undefined;
+  isReadyToList?: boolean;
+  isCompact?: boolean;
+  className?: string;
+}
+
 export interface CardTagsMenuProps {
   scanId: string;
   isDownloaded?: boolean;
+  marketplaceListings?: CardMarketplaceListings;
+  isReadyToList?: boolean;
   isReviewed?: boolean;
   isAutoReviewed?: boolean;
   wasCorrected?: boolean;
@@ -602,6 +628,8 @@ export interface CardDetailPanelProps {
   isReviewed?: boolean;
   isAutoReviewed?: boolean;
   isDownloaded?: boolean;
+  marketplaceListings?: CardMarketplaceListings;
+  isReadyToList?: boolean;
   isFoil?: boolean;
   foilType?: string;
   stamp?: string;

@@ -3,6 +3,7 @@ import type {
   CARD_COST_MODES,
   SELL_PRICE_MODES,
 } from "../constants/business.constant";
+import type { MarketplaceKey } from "./marketplaces.interface";
 import type { PriceLabelRoundingMode } from "./price-labels.interface";
 import type { PricingRule } from "./pricing-rules.interface";
 import type {
@@ -644,6 +645,26 @@ export interface BusinessOverviewSales {
   history: BusinessOverviewSalesDay[];
 }
 
+export interface BusinessOverviewListingCollection {
+  guid: string;
+  name: string;
+  readyCardCount: number;
+  notReadyCardCount: number;
+  listedCardCount: number;
+}
+
+export interface BusinessOverviewListingReadiness {
+  readyCardCount: number;
+  notReadyCardCount: number;
+  collections: BusinessOverviewListingCollection[];
+}
+
+export interface BusinessOverviewMarketplaceListings {
+  marketplace: MarketplaceKey;
+  listedCardCount: number;
+  recentlyListedCardCount: number;
+}
+
 export interface BusinessOverview {
   intake: {
     openLotCount: number;
@@ -658,6 +679,8 @@ export interface BusinessOverview {
   };
   reservations: BusinessOverviewReservations | null;
   sales: BusinessOverviewSales;
+  marketplaceListings?: BusinessOverviewMarketplaceListings[];
+  listingReadiness?: BusinessOverviewListingReadiness;
 }
 
 export type BusinessOverviewAttentionKey =
