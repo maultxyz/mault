@@ -15,6 +15,7 @@ import type {
   FetchOneResult,
   SyncSourceCard,
   SyncSourceCardDetail,
+  TcgplayerStampProduct,
 } from "../interfaces/card-search";
 import type {
   TcgtrackingCatalogEntry,
@@ -24,6 +25,8 @@ import type {
   TcgtrackingPrimarySet,
   TcgtrackingProduct,
   TcgtrackingSameNamePrimaryCard,
+  TcgtrackingStampProduct,
+  TcgtrackingStoredLink,
 } from "../interfaces/tcgtracking";
 import {
   loadTcgtrackingCatalog,
@@ -77,6 +80,92 @@ function toPrimaryCard(
     numberKey: number,
     nameKey: cardNameKey(card.name),
     baseNameKey: baseCardNameKey(card.name),
+    printedSetTotal: context.config.printedSetTotalOf?.(card) ?? null,
+  };
+}
+
+function printedSetTotalOfProductNumber(number: string | null): number | null {
+  const total = Number((number ?? "").split("/")[1]);
+  return Number.isInteger(total) && total > 0 ? total : null;
+}
+
+function stampMatchKey(
+  baseNameKey: string,
+  numberKey: string,
+  printedSetTotal: number | null,
+): string {
+  return `${baseNameKey}|${numberKey}|${printedSetTotal ?? ""}`;
+}
+
+function withoutDuplicateStampProducts(
+  products: TcgtrackingStampProduct[],
+): TcgplayerStampProduct[] {
+  const kept = new Map<string, TcgplayerStampProduct>();
+  const finishProductsFirst = [...products].sort(
+    (a, b) => Number(b.isFinishProduct) - Number(a.isFinishProduct),
+  );
+  for (const { isFinishProduct: _isFinishProduct, ...product } of finishProductsFirst) {
+    const key = `${product.stamp}|${product.isFoil}`;
+    if (!kept.has(key)) kept.set(key, product);
+  }
+  return [...kept.values()];
+}
+
+function stampProductsByPrimaryId(
+  context: MergeContext,
+  primaries: (TcgtrackingPrimaryCard | null)[],
+  linkedProductIds: ReadonlyMap<number, string>,
+): Map<string, TcgplayerStampProduct[]> {
+  const { config } = context;
+  if (!config.stampProductsOf) return new Map();
+  const primaryIdsByKey = new Map<string, Set<string>>();
+  for (const primary of primaries) {
+    if (!primary?.numberKey) continue;
+    for (const key of [
+      stampMatchKey(primary.baseNameKey, primary.numberKey, primary.printedSetTotal),
+      stampMatchKey(primary.baseNameKey, primary.numberKey, null),
+    ]) {
+      primaryIdsByKey.set(key, (primaryIdsByKey.get(key) ?? new Set()).add(primary.id));
+    }
+  }
+  const productsByPrimaryId = new Map<string, TcgtrackingStampProduct[]>();
+  for (const entry of context.catalog) {
+    if (linkedProductIds.has(entry.product.id)) continue;
+    const stampProducts = config.stampProductsOf(entry);
+    const numberKey = context.productNumberKeys.get(entry.product.id);
+    if (stampProducts.length === 0 || !numberKey) continue;
+    const primaryIds = primaryIdsByKey.get(
+      stampMatchKey(
+        baseCardNameKey(comparableProductName(config, entry.product)),
+        numberKey,
+        printedSetTotalOfProductNumber(entry.product.number),
+      ),
+    );
+    if (primaryIds?.size !== 1) continue;
+    const [primaryId] = primaryIds;
+    productsByPrimaryId.set(primaryId, [
+      ...(productsByPrimaryId.get(primaryId) ?? []),
+      ...stampProducts,
+    ]);
+  }
+  return new Map(
+    [...productsByPrimaryId].map(([primaryId, products]) => [
+      primaryId,
+      withoutDuplicateStampProducts(products),
+    ]),
+  );
+}
+
+function withStampProducts<T extends SyncSourceCardDetail>(
+  card: T,
+  stampProducts: TcgplayerStampProduct[],
+): T {
+  return {
+    ...card,
+    data: JSON.stringify({
+      ...JSON.parse(card.data),
+      tcgtrackingStampProducts: stampProducts,
+    }),
   };
 }
 
@@ -320,11 +409,11 @@ async function loadStoredFallbacks(
   );
 }
 
-async function loadStoredProductId(
+async function loadStoredLink(
   gameKey: string,
   lang: string,
   cardId: string,
-): Promise<number | null> {
+): Promise<TcgtrackingStoredLink> {
   const [row] = await db
     .select({ data: cardImageVectors.data })
     .from(cardImageVectors)
@@ -336,11 +425,17 @@ async function loadStoredProductId(
       ),
     )
     .limit(1);
-  const id = Number(
-    (row?.data as { tcgtrackingProductId?: unknown } | null)
-      ?.tcgtrackingProductId,
-  );
-  return Number.isInteger(id) && id > 0 ? id : null;
+  const data = row?.data as
+    | { tcgtrackingProductId?: unknown; tcgtrackingStampProducts?: unknown }
+    | null
+    | undefined;
+  const id = Number(data?.tcgtrackingProductId);
+  return {
+    productId: Number.isInteger(id) && id > 0 ? id : null,
+    stampProducts: Array.isArray(data?.tcgtrackingStampProducts)
+      ? (data.tcgtrackingStampProducts as TcgplayerStampProduct[])
+      : undefined,
+  };
 }
 
 async function loadContext(
@@ -468,11 +563,19 @@ export async function mergeTcgtrackingCatalog(
     primaryCards[index] = stampProductId(card, product.id, context);
   }
 
+  const stampProducts = stampProductsByPrimaryId(context, primaries, cardIdByProductId);
+  for (let index = 0; index < primaryCards.length; index++) {
+    const primaryId = primaries[index]?.id;
+    const products = primaryId ? stampProducts.get(primaryId) : undefined;
+    if (products) primaryCards[index] = withStampProducts(primaryCards[index], products);
+  }
+
   const isMissingFromPrimary = (entry: TcgtrackingCatalogEntry): boolean => {
     if (
       config.fallbacks === false ||
       cardIdByProductId.has(entry.product.id) ||
-      !entry.product.number
+      !entry.product.number ||
+      (config.stampProductsOf?.(entry).length ?? 0) > 0
     ) {
       return false;
     }
@@ -554,7 +657,7 @@ export async function mergeTcgtrackingCatalog(
   }
 
   addLog(
-    `TCGTracking: ${cardIdByProductId.size} cards linked to TCGplayer products, ${fallbacks.length} fallback cards added, ${superseded.length} fallback cards superseded${config.numbering === "per-set" ? `, ${alignedSets.size} sets aligned` : ""}.`,
+    `TCGTracking: ${cardIdByProductId.size} cards linked to TCGplayer products, ${stampProducts.size} cards given stamped products, ${fallbacks.length} fallback cards added, ${superseded.length} fallback cards superseded${config.numbering === "per-set" ? `, ${alignedSets.size} sets aligned` : ""}.`,
   );
   for (const card of fallbacks) primaryCards.push(card);
   for (const card of superseded) primaryCards.push(card);
@@ -574,13 +677,18 @@ export async function fetchOneWithTcgtracking(
     const context = await loadContext(gameKey, () => {});
     if (!context) return result;
     const primary = toPrimaryCard({ ...result.card, id }, context, lang);
+    const stored = await loadStoredLink(gameKey, lang, id);
     const linked =
       (primary &&
         (context.productsByPrimaryCardId.get(id)?.product.id ??
           existingProductId(context, primary))) ||
-      (await loadStoredProductId(gameKey, lang, id));
-    if (!linked) return result;
-    const { id: _id, ...card } = stampProductId({ ...result.card, id }, linked, context);
+      stored.productId;
+    const withLinkedProduct = linked
+      ? stampProductId({ ...result.card, id }, linked, context)
+      : { ...result.card, id };
+    const { id: _id, ...card } = stored.stampProducts
+      ? withStampProducts(withLinkedProduct, stored.stampProducts)
+      : withLinkedProduct;
     return { ...result, card };
   }
 

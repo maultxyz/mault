@@ -1,3 +1,5 @@
+import { PRIZE_PACK_STAMP } from "@magic-vault/shared";
+
 export const POKEMON_STANDARD_VARIANT_SIZE = "standard";
 
 export const POKEMON_FINISH_BASE_LABELS: Record<string, string> = {
@@ -74,3 +76,19 @@ export const POKEMON_STAMP_LABELS: Record<string, string> = {
 };
 
 export const POKEMON_STAMP_JOINER = " + ";
+
+export const POKEMON_TCGTRACKING_STAMPS_BY_SET_NAME: Record<string, string> = {
+  "Prize Pack Series Cards": PRIZE_PACK_STAMP,
+};
+
+export const POKEMON_COSMOS_HOLO_PRODUCT_PATTERN = /\(Cosmos Holo\)/i;
+
+export const POKEMON_STAMP_PRODUCT_SUBTYPES = ["Normal", "Holofoil"];
+
+export const POKEMON_STAMP_PRODUCT_FOIL_SUBTYPES = ["Holofoil", "Reverse Holofoil"];
+
+export const POKEMON_STAMP_FINISH_PRODUCT_SUBTYPES = [
+  "Holofoil",
+  "Reverse Holofoil",
+  "Normal",
+];

@@ -32,4 +32,39 @@ const FIRST_EDITION_STAMP_TEMPLATE: StampTemplate = {
   minimumScore: 0.7,
 };
 
-export const STAMP_TEMPLATES: StampTemplate[] = [FIRST_EDITION_STAMP_TEMPLATE];
+export const PRIZE_PACK_STAMP = "Prize Pack";
+
+const PRIZE_PACK_STAMP_TEMPLATE: StampTemplate = {
+  stamp: PRIZE_PACK_STAMP,
+  key: "playPokemonStamp",
+  region: {
+    x: 0.797,
+    y: 0.383,
+    width: 0.18,
+    height: 0.097,
+    gridWidth: 12,
+    gridHeight: 9,
+  },
+  values: [
+    100, 80, 116, 146, 167, 110, 109, 108, 107, 108, 108, 115,
+    88, 138, 159, 144, 144, 114, 89, 89, 108, 112, 90, 107,
+    111, 151, 147, 111, 119, 188, 116, 118, 221, 236, 130, 106,
+    110, 115, 156, 194, 246, 250, 162, 126, 243, 248, 138, 107,
+    107, 175, 247, 251, 253, 252, 246, 225, 241, 175, 96, 107,
+    69, 33, 150, 203, 164, 105, 205, 252, 251, 188, 114, 115,
+    68, 9, 10, 16, 11, 10, 141, 253, 252, 242, 181, 121,
+    69, 9, 9, 9, 9, 10, 176, 253, 251, 173, 118, 108,
+    96, 68, 67, 67, 69, 69, 162, 197, 197, 135, 109, 116,
+  ],
+  minimumScore: 0.85,
+  searchAreas: [
+    { x: 0.66, y: 0.28, width: 0.34, height: 0.42 },
+    { x: 0, y: 0.28, width: 0.34, height: 0.42 },
+  ],
+  searchScales: [0.88, 1, 1.12],
+};
+
+export const STAMP_TEMPLATES: StampTemplate[] = [
+  FIRST_EDITION_STAMP_TEMPLATE,
+  PRIZE_PACK_STAMP_TEMPLATE,
+];

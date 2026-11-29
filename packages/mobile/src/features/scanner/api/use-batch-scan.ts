@@ -13,6 +13,7 @@ import {
   scanOcrMode,
 } from "@magic-vault/shared";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import { orgSettingsQueryOptions } from "@/features/org/api/org-settings";
 import { usePendingSaves } from "@/features/scanner/api/use-pending-saves";
 import { useScanDestination } from "@/features/scanner/api/use-scan-destination";
@@ -38,6 +39,7 @@ export function useBatchScan(initialMode: BatchScanMode) {
       ? (scanDestination.destination.storageLocationGuid ?? undefined)
       : undefined;
   const { data: orgSettings } = useQuery(orgSettingsQueryOptions(orgId));
+  const { data: billing } = useQuery(billingQueryOptions(orgId));
   const { saveCard, saveUnmatched } = usePendingSaves();
   const [photo, setPhoto] = useState<BatchScanPhotoInfo | null>(null);
   const [cards, setCards] = useState<BatchScanCard[]>([]);
@@ -173,7 +175,9 @@ export function useBatchScan(initialMode: BatchScanMode) {
             foilType: foilType ?? undefined,
             stamp: card.correctedCard
               ? undefined
-              : (detectedStampOf(outcome?.matched?.diagnostics.stampDetection) ?? undefined),
+              : (detectedStampOf(outcome?.matched?.diagnostics.stampDetection, {
+                  isPrizePackStampDetectionEnabled: billing?.featureFlags?.prizePackStampDetection === true,
+                }) ?? undefined),
           };
           return saveCard({
             orgId,

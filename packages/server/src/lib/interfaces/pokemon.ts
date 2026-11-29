@@ -1,3 +1,5 @@
+import type { TcgplayerStampProduct } from "./card-search";
+
 export interface PokemonCardBrief {
   id: string;
   localId: string;
@@ -79,8 +81,12 @@ export interface PokemonCardDetail extends PokemonCardBrief {
   set?: {
     id: string;
     name: string;
+    cardCount?: {
+      official?: number;
+    };
   };
   legal?: {
     standard?: boolean;
   };
+  tcgtrackingStampProducts?: TcgplayerStampProduct[];
 }

@@ -767,6 +767,7 @@ function matchedScanPlanInput(
     gameKey: context.gameKey,
     isNudgeFoilDetectionEnabled: context.foilDetectionEnabled,
     isFoilStarDetectionEnabled: context.isFoilStarDetectionEnabled,
+    isPrizePackStampDetectionEnabled: context.isPrizePackStampDetectionEnabled ?? false,
     lowConfidenceMatch: matched.lowConfidenceFromOcr,
     diagnostics,
     vectorizedOn: "server",

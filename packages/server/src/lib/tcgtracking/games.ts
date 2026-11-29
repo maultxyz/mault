@@ -10,6 +10,10 @@ import {
   sorceryProductArtworkKey,
 } from "../adapters/sorcery/tcgplayer-products";
 import { onePiecePrintedName } from "../adapters/onepiece/printed-id";
+import {
+  pokemonPrintedSetTotal,
+  pokemonTcgtrackingStampProducts,
+} from "../adapters/pokemon/tcgtracking-stamps";
 import { yugiohPrintingKeyOfCard } from "../adapters/yugioh/search";
 import {
   yugiohPrimaryShape,
@@ -77,6 +81,8 @@ export const TCGTRACKING_GAMES: Record<string, TcgtrackingGameConfig> = {
       name.replace(POKEMON_BASIC_ENERGY_PREFIX_PATTERN, ""),
     primaryShapedFieldsOf: pokemonPrimaryShape,
     normalizesFallbackThroughPrimaryAdapter: true,
+    stampProductsOf: pokemonTcgtrackingStampProducts,
+    printedSetTotalOf: pokemonPrintedSetTotal,
   },
   lorcana: {
     numbering: "per-set",

@@ -1,9 +1,13 @@
 import {
+  PRIZE_PACK_STAMP,
   STAMP_SEARCH_MARGIN,
   STAMP_TEMPLATES,
 } from "./constants/card-stamps.constant";
 import type {
+  DetectedStampOptions,
+  LuminanceIntegral,
   StampDetection,
+  StampSearchArea,
   StampTemplate,
 } from "./interfaces/card-stamps.interface";
 import type { PlayingCard } from "./interfaces/card.interface";
@@ -105,10 +109,118 @@ function correlationAt(
   return covariance / Math.sqrt(scanVariance * templateVariance);
 }
 
+function luminanceIntegralOf(image: RgbaImage): LuminanceIntegral {
+  const stride = image.width + 1;
+  const sums = new Float64Array(stride * (image.height + 1));
+  for (let y = 0; y < image.height; y++) {
+    let rowSum = 0;
+    for (let x = 0; x < image.width; x++) {
+      rowSum += luminanceAt(image, x, y);
+      sums[(y + 1) * stride + x + 1] = sums[y * stride + x + 1] + rowSum;
+    }
+  }
+  return { width: image.width, height: image.height, sums };
+}
+
+function sampleIntegralGrid(
+  integral: LuminanceIntegral,
+  left: number,
+  top: number,
+  cellWidth: number,
+  cellHeight: number,
+  columns: number,
+  rows: number,
+): number[] {
+  const stride = integral.width + 1;
+  const grid: number[] = [];
+  for (let row = 0; row < rows; row++) {
+    const y0 = Math.max(0, Math.floor((top + row * cellHeight) * integral.height));
+    const y1 = Math.min(
+      integral.height,
+      Math.max(y0 + 1, Math.ceil((top + (row + 1) * cellHeight) * integral.height)),
+    );
+    for (let column = 0; column < columns; column++) {
+      const x0 = Math.max(0, Math.floor((left + column * cellWidth) * integral.width));
+      const x1 = Math.min(
+        integral.width,
+        Math.max(x0 + 1, Math.ceil((left + (column + 1) * cellWidth) * integral.width)),
+      );
+      const area = (x1 - x0) * (y1 - y0);
+      grid.push(
+        area > 0
+          ? (integral.sums[y1 * stride + x1] -
+              integral.sums[y0 * stride + x1] -
+              integral.sums[y1 * stride + x0] +
+              integral.sums[y0 * stride + x0]) /
+              area
+          : 0,
+      );
+    }
+  }
+  return grid;
+}
+
+function searchedStampTemplateScore(
+  image: RgbaImage,
+  template: StampTemplate,
+  searchAreas: readonly StampSearchArea[],
+): number {
+  const { region } = template;
+  const integral = luminanceIntegralOf(image);
+  let best = -1;
+  for (const scale of template.searchScales ?? [1]) {
+    const windowWidth = region.width * scale;
+    const windowHeight = region.height * scale;
+    const cellWidth = windowWidth / region.gridWidth;
+    const cellHeight = windowHeight / region.gridHeight;
+    for (const area of searchAreas) {
+      const lastTop = area.y + Math.max(0, area.height - windowHeight);
+      const lastLeft = area.x + Math.max(0, area.width - windowWidth);
+      for (let top = area.y; top <= lastTop; top += cellHeight / 2) {
+        for (let left = area.x; left <= lastLeft; left += cellWidth / 2) {
+          const grid = sampleIntegralGrid(
+            integral,
+            left,
+            top,
+            cellWidth,
+            cellHeight,
+            region.gridWidth,
+            region.gridHeight,
+          );
+          best = Math.max(
+            best,
+            correlationAt(
+              grid,
+              region.gridWidth,
+              0,
+              0,
+              template.values,
+              region.gridWidth,
+              region.gridHeight,
+            ),
+          );
+        }
+      }
+    }
+  }
+  return best;
+}
+
+function boundsOf(areas: readonly StampSearchArea[]): StampSearchArea {
+  const left = Math.min(...areas.map((area) => area.x));
+  const top = Math.min(...areas.map((area) => area.y));
+  const right = Math.max(...areas.map((area) => area.x + area.width));
+  const bottom = Math.max(...areas.map((area) => area.y + area.height));
+  return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
 export function stampTemplateScore(
   image: RgbaImage,
   template: StampTemplate,
 ): number {
+  if (template.searchAreas?.length) {
+    return searchedStampTemplateScore(image, template, template.searchAreas);
+  }
   const { region } = template;
   const cellWidth = region.width / region.gridWidth;
   const cellHeight = region.height / region.gridHeight;
@@ -172,8 +284,16 @@ export function detectCardStampRgba(
 
 export function detectedStampOf(
   stampDetection: StampDetection | null | undefined,
+  options: DetectedStampOptions,
 ): string | null {
-  return stampDetection?.isStampDetected ? stampDetection.stamp : null;
+  if (!stampDetection?.isStampDetected) return null;
+  if (
+    stampDetection.stamp === PRIZE_PACK_STAMP &&
+    !options.isPrizePackStampDetectionEnabled
+  ) {
+    return null;
+  }
+  return stampDetection.stamp;
 }
 
 export function cardStampOptionsFor(
@@ -195,12 +315,11 @@ export function printingMarkRegionsFor(
     : [];
   const stampRegions = STAMP_TEMPLATES.filter((template) =>
     card?.stamps?.includes(template.stamp),
-  ).map(({ key, region }) => ({
+  ).map(({ key, region, searchAreas }) => ({
     key,
-    x: region.x,
-    y: region.y,
-    width: region.width,
-    height: region.height,
+    ...(searchAreas?.length
+      ? boundsOf(searchAreas)
+      : { x: region.x, y: region.y, width: region.width, height: region.height }),
   }));
   const foilMarkerBand = gameKey
     ? PRINTED_FOIL_MARKER_BANDS_BY_GAME_KEY[gameKey]

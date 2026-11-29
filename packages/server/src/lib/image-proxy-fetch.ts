@@ -1,6 +1,5 @@
 import { CARD_API_USER_AGENT } from "./constants/card-search";
 import {
-  IMAGE_FALLBACK_MIN_UPSTREAM_STATUS,
   IMAGE_PROXY_MAX_BYTES,
   IMAGE_PROXY_MAX_REDIRECTS,
   IMAGE_PROXY_PRIMARY_HOST_TIMEOUT_MS,
@@ -52,12 +51,8 @@ export async function fetchProxiedImage(
     IMAGE_PROXY_PRIMARY_HOST_TIMEOUT_MS,
   ).catch((): ProxiedImageFailure => ({
     failureReason: "upstream could not be reached",
-    upstreamStatus: IMAGE_FALLBACK_MIN_UPSTREAM_STATUS,
   }));
-  const isPrimaryHostDown =
-    "failureReason" in image &&
-    (image.upstreamStatus ?? 0) >= IMAGE_FALLBACK_MIN_UPSTREAM_STATUS;
-  return isPrimaryHostDown ? fetchImageFromHost(fallbackUrl, isAllowedUrl) : image;
+  return "failureReason" in image ? fetchImageFromHost(fallbackUrl, isAllowedUrl) : image;
 }
 
 async function fetchImageFromHost(

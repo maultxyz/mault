@@ -1,4 +1,5 @@
 import type { PlayingCard } from "@magic-vault/shared";
+import type { TcgplayerStampProduct } from "./card-search";
 
 export interface TcgtrackingSet {
   id: number;
@@ -112,6 +113,12 @@ export interface TcgtrackingGameConfig {
     setProducts: TcgtrackingProduct[],
   ): TcgtrackingFinishProduct[];
   alignsSetsByName?: boolean;
+  stampProductsOf?(entry: TcgtrackingCatalogEntry): TcgtrackingStampProduct[];
+  printedSetTotalOf?(card: PlayingCard): number | null;
+}
+
+export interface TcgtrackingStampProduct extends TcgplayerStampProduct {
+  isFinishProduct: boolean;
 }
 
 export interface TcgtrackingPrimaryCard {
@@ -122,6 +129,12 @@ export interface TcgtrackingPrimaryCard {
   numberKey: string | null;
   nameKey: string;
   baseNameKey: string;
+  printedSetTotal: number | null;
+}
+
+export interface TcgtrackingStoredLink {
+  productId: number | null;
+  stampProducts: TcgplayerStampProduct[] | undefined;
 }
 
 export interface TcgtrackingSkuEntry {

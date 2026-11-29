@@ -7,6 +7,7 @@ export type PrintingMarkKey =
   | "editionMarker"
   | "setCodeAndRegulationMark"
   | "firstEditionStamp"
+  | "playPokemonStamp"
   | "foilMarker";
 
 export type PrintingRegionChannel = "luminance" | "redness";
