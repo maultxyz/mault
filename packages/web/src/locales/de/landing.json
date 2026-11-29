@@ -18,18 +18,29 @@
   },
   "hero": {
     "title": "Jede Karte,<br></br><highlight>schön dort, wo sie hingehört.</highlight>",
+    "demoTitle": "So funktioniert das Sortieren",
+    "demoNote": "Beispieldurchlauf",
+    "stepOfTotal": "Schritt {{step}} von {{total}}",
+    "narration": {
+      "feeding": "Die nächste Karte kommt aus dem Trichter",
+      "identifying": "{{name}} wird erkannt",
+      "routing": "{{name}} passt zur Regel {{rule}}",
+      "sorted": "{{name}} liegt jetzt in {{bin}}"
+    },
     "seeFeatures": "Funktionen ansehen",
-    "liveSort": "Live-Sortierung",
     "pauseDemo": "Demo pausieren",
     "playDemo": "Demo abspielen",
-    "sortedCount_one": "{{count}} Karte sortiert",
-    "sortedCount_other": "{{count}} Karten sortiert",
     "nextUp": "Als Nächstes",
     "foil": "Foil",
     "stations": {
       "hopper": "Trichter",
       "camera": "Kamera",
       "bins": "Fächer"
+    },
+    "stationHints": {
+      "hopper": "Leg deine unsortierten Karten in den Trichter.",
+      "camera": "Die Kamera erkennt jede Karte und ruft ihren Preis ab.",
+      "bins": "Deine Regeln wählen das Fach, zum Beispiel Rot unter 5 $."
     },
     "binRules": {
       "1": "Blaue Commons",
@@ -39,22 +50,22 @@
       "5": "Farblos",
       "6": "Über 20 $"
     },
-    "recent": "Zuletzt",
     "readout": {
       "match": "Treffer",
       "set": "Set",
       "price": "Preis",
-      "route": "Ziel"
+      "rule": "Regel"
     },
     "subtitle": "Mault scannt jede Karte, erkennt sie sofort und legt sie ins richtige Fach. Danach weißt du immer, wo sie liegt und was sie wert ist."
   },
   "stats": {
-    "items": {
-      "totalScanned": "bisher gescannte Karten",
-      "totalCardValue": "Gesamtwert der gescannten Karten",
+    "platform": {
       "bins": "Sortierfächer, erweiterbar",
-      "games": "unterstützte Sammelkartenspiele",
-      "cardsPerHour": "sortierte Karten pro Stunde"
+      "cardsPerHour": "sortierte Karten pro Stunde",
+      "games": "erkannte Sammelkartenspiele"
+    },
+    "community": {
+      "summary": "Die Mault-Community hat <scanned>{{scanned}}</scanned> Karten im Wert von <value>{{value}}</value> gescannt."
     }
   },
   "supportedGames": {

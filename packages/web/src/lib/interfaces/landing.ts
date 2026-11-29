@@ -1,3 +1,4 @@
+import type { MarketingBandTone } from "./marketing-band";
 import type { Icon } from "@tabler/icons-react";
 import type { ComponentType, ReactNode } from "react";
 import type {
@@ -38,18 +39,19 @@ export interface DemoScannedCard {
   isFoil?: boolean;
 }
 
+export type HeroSortPhase = "feeding" | "identifying" | "routing" | "sorted";
+
 export interface HeroScanReadoutProps {
   scannedCard: DemoScannedCard;
-}
-
-export interface HeroSortLogProps {
-  tick: number;
-  sortedCount: number;
+  phase: HeroSortPhase;
+  ruleLabel: string;
 }
 
 export interface HeroStationLabelProps {
   step: string;
   label: string;
+  hint: string;
+  isActive: boolean;
 }
 
 export interface FeatureSpotlightDemoProps {
@@ -68,6 +70,7 @@ export interface LandingFeatureSpotlight {
 export interface FeatureSpotlightRowProps {
   spotlight: LandingFeatureSpotlight;
   isMirrored: boolean;
+  tone: MarketingBandTone;
 }
 
 export interface FeatureSpotlightStageProps {

@@ -4,6 +4,7 @@ import {
   FEATURE_REVEAL_HIDDEN_CLASS,
   FEATURE_SPOTLIGHT_REVEAL_ROOT_MARGIN,
 } from "@/lib/constants/landing";
+import { MARKETING_BAND_TONE_CLASSES } from "@/lib/constants/marketing-pages";
 import type { FeatureSpotlightRowProps } from "@/lib/interfaces/landing";
 import { cn } from "@/lib/utils";
 import { useRef } from "react";
@@ -12,7 +13,9 @@ import { useTranslation } from "react-i18next";
 export function FeatureSpotlightRow({
   spotlight,
   isMirrored,
+  tone,
 }: FeatureSpotlightRowProps) {
+  const toneClasses = MARKETING_BAND_TONE_CLASSES[tone];
   const { t } = useTranslation("landing");
   const rowRef = useRef<HTMLElement>(null);
   const isRevealed = useInView(rowRef, {
@@ -51,14 +54,14 @@ export function FeatureSpotlightRow({
           revealClass,
         )}
       >
-        <p className="flex items-center gap-2 font-heading text-sm font-medium tracking-widest text-primary uppercase">
+        <p className={cn("flex items-center gap-2 font-heading text-sm font-medium tracking-widest uppercase", toneClasses.eyebrow)}>
           <Icon aria-hidden className="size-4" />
           {isNew && t("features.new")}
         </p>
-        <h3 className="text-3xl leading-[1.1] font-heading font-semibold tracking-tight text-balance md:text-4xl">
+        <h3 className={cn("text-3xl leading-[1.1] font-heading font-semibold tracking-tight text-balance md:text-4xl", toneClasses.heading)}>
           {t(`features.items.${key}.title`)}
         </h3>
-        <p className="max-w-lg text-base/relaxed text-foreground/70">
+        <p className={cn("max-w-lg text-base/relaxed", toneClasses.body)}>
           {t(`features.items.${key}.description`)}
         </p>
       </div>

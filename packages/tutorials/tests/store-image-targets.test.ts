@@ -16,6 +16,22 @@ test("iOS gets both iPhone sizes for every phone shot, numbered in order", () =>
   );
 });
 
+test("screenshots of one size know their slide position for alternating backgrounds", () => {
+  const targets = buildStoreImageTargets(["android"], everyShotKey).filter(
+    (target) => target.props.layout === "phone",
+  );
+  assert.deepEqual(
+    targets.map((target) => target.props.slideIndex),
+    targets.map((_, index) => index),
+  );
+});
+
+test("every shot highlights words that appear in its headline", () => {
+  for (const shot of STORE_SHOTS) {
+    assert.ok(shot.headline.includes(shot.highlightedWords), shot.key);
+  }
+});
+
 test("a shot with no screen is left out and the rest are renumbered", () => {
   const targets = buildStoreImageTargets(["chrome"], new Set(["extension-library"]));
   const screenshots = targets.filter((target) => target.props.layout === "browser");

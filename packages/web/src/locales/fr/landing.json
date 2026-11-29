@@ -18,18 +18,29 @@
   },
   "hero": {
     "title": "Chaque carte,<br></br><highlight>juste à sa place.</highlight>",
+    "demoTitle": "Comment le tri fonctionne",
+    "demoNote": "Exemple de tri",
+    "stepOfTotal": "Étape {{step}} sur {{total}}",
+    "narration": {
+      "feeding": "La carte suivante sort de la trémie",
+      "identifying": "Identification de {{name}}",
+      "routing": "{{name}} correspond à la règle {{rule}}",
+      "sorted": "{{name}} est déposée dans {{bin}}"
+    },
     "seeFeatures": "Découvrir les fonctionnalités",
-    "liveSort": "Tri en direct",
     "pauseDemo": "Mettre la démo en pause",
     "playDemo": "Lancer la démo",
-    "sortedCount_one": "{{count}} carte triée",
-    "sortedCount_other": "{{count}} cartes triées",
     "nextUp": "Suivante",
     "foil": "Foil",
     "stations": {
       "hopper": "Trémie",
       "camera": "Caméra",
       "bins": "Bacs"
+    },
+    "stationHints": {
+      "hopper": "Empile tes cartes non triées dans la trémie.",
+      "camera": "La caméra identifie chaque carte et cherche son prix.",
+      "bins": "Tes règles choisissent le bac, par exemple Rouges sous 5 $."
     },
     "binRules": {
       "1": "Communes bleues",
@@ -39,22 +50,22 @@
       "5": "Incolores",
       "6": "Plus de 20 $"
     },
-    "recent": "Récents",
     "readout": {
       "match": "Correspondance",
       "set": "Édition",
       "price": "Prix",
-      "route": "Destination"
+      "rule": "Règle"
     },
     "subtitle": "Mault scanne chaque carte, la reconnaît en un instant et la dépose dans le bon bac, puis garde la trace de son emplacement et de sa valeur."
   },
   "stats": {
-    "items": {
-      "totalScanned": "cartes scannées à ce jour",
-      "totalCardValue": "valeur totale des cartes scannées",
+    "platform": {
       "bins": "bacs de tri, extensibles",
-      "games": "jeux de cartes à collectionner pris en charge",
-      "cardsPerHour": "cartes triées par heure"
+      "cardsPerHour": "cartes triées par heure",
+      "games": "jeux de cartes à collectionner reconnus"
+    },
+    "community": {
+      "summary": "La communauté Mault a scanné <scanned>{{scanned}}</scanned> cartes d'une valeur de <value>{{value}}</value>."
     }
   },
   "supportedGames": {

@@ -18,18 +18,29 @@
   },
   "hero": {
     "title": "Every card,<br></br><highlight>right where it belongs.</highlight>",
+    "demoTitle": "How sorting works",
+    "demoNote": "Example run",
+    "stepOfTotal": "Step {{step}} of {{total}}",
+    "narration": {
+      "feeding": "Feeding the next card from the hopper",
+      "identifying": "Identifying {{name}}",
+      "routing": "{{name}} matches the rule {{rule}}",
+      "sorted": "{{name}} dropped into {{bin}}"
+    },
     "seeFeatures": "Explore features",
-    "liveSort": "Live sort",
     "pauseDemo": "Pause demo",
     "playDemo": "Play demo",
-    "sortedCount_one": "{{count}} card sorted",
-    "sortedCount_other": "{{count}} cards sorted",
     "nextUp": "Next up",
     "foil": "Foil",
     "stations": {
       "hopper": "Hopper",
       "camera": "Camera",
       "bins": "Bins"
+    },
+    "stationHints": {
+      "hopper": "Stack your unsorted cards in the hopper.",
+      "camera": "The camera identifies each card and looks up its price.",
+      "bins": "Your rules pick the bin, like Red under $5."
     },
     "binRules": {
       "1": "Blue commons",
@@ -39,22 +50,22 @@
       "5": "Colorless",
       "6": "Over $20"
     },
-    "recent": "Recent",
     "readout": {
       "match": "Match",
       "set": "Set",
       "price": "Price",
-      "route": "Route"
+      "rule": "Rule"
     },
     "subtitle": "Mault scans every card, recognizes it in an instant and drops it into the right bin, then keeps track of where it lives and what it's worth."
   },
   "stats": {
-    "items": {
-      "totalScanned": "cards scanned so far",
-      "totalCardValue": "total value of cards scanned",
+    "platform": {
       "bins": "sort bins, expandable",
-      "games": "trading card games supported",
-      "cardsPerHour": "cards sorted per hour"
+      "cardsPerHour": "cards sorted per hour",
+      "games": "trading card games recognized"
+    },
+    "community": {
+      "summary": "The Mault community has scanned <scanned>{{scanned}}</scanned> cards worth <value>{{value}}</value>."
     }
   },
   "supportedGames": {

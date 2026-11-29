@@ -1,3 +1,4 @@
+import { MARKETING_BAND_TONE_CLASSES } from "@/lib/constants/marketing-pages";
 import { MarketingSectionHeader } from "@/components/marketing-section-header";
 import { DESKTOP_FEATURE_ICONS } from "@/lib/constants/download";
 import type { DesktopDownloadFeature } from "@/lib/interfaces/download";
@@ -13,9 +14,10 @@ export function DownloadFeatures() {
   }) as DesktopDownloadFeature[];
 
   return (
-    <section id="features" className="scroll-mt-14">
+    <section id="features" className={cn("scroll-mt-14", MARKETING_BAND_TONE_CLASSES.purple.band)}>
       <div className="mx-auto max-w-6xl px-4 py-16 md:py-24">
         <MarketingSectionHeader
+          tone="purple"
           eyebrow={t("features.eyebrow")}
           heading={t("features.title")}
           subtitle={t("features.description")}

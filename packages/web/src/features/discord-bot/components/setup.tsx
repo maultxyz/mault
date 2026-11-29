@@ -1,3 +1,4 @@
+import { MARKETING_BAND_TONE_CLASSES } from "@/lib/constants/marketing-pages";
 import { MarketingSectionHeader } from "@/components/marketing-section-header";
 import { DISCORD_BOT_INSTALL_URL } from "@/lib/constants/links";
 import { IconKey } from "@tabler/icons-react";
@@ -14,9 +15,10 @@ export function DiscordBotSetup() {
   }[];
 
   return (
-    <section id="setup" className="scroll-mt-14">
+    <section id="setup" className={cn("scroll-mt-14", MARKETING_BAND_TONE_CLASSES.purple.band)}>
       <div className="mx-auto max-w-6xl px-4 py-16 md:py-24">
         <MarketingSectionHeader
+          tone="purple"
           eyebrow={t("setup.eyebrow")}
           heading={t("setup.title")}
           subtitle={t("setup.description")}
