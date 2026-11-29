@@ -71,6 +71,7 @@ export const STORE_SHOTS: readonly StoreShot[] = [
     viewport: "desktop",
     stores: ["chrome"],
     appPath: null,
+    browserUrl: "store.tcgplayer.com/admin/product/manage",
   },
   {
     key: "extension-popup",
@@ -80,6 +81,7 @@ export const STORE_SHOTS: readonly StoreShot[] = [
     viewport: "desktop",
     stores: ["chrome"],
     appPath: null,
+    browserUrl: "store.tcgplayer.com/admin/product/manage",
   },
   {
     key: "extension-library",
@@ -93,10 +95,10 @@ export const STORE_SHOTS: readonly StoreShot[] = [
 ];
 
 export const STORE_SCREENSHOT_SIZES: readonly StoreScreenshotSize[] = [
-  { store: "ios", directoryName: "iphone-6.9-inch", layout: "phone", width: 1320, height: 2868, imageFormat: "jpeg" },
-  { store: "ios", directoryName: "iphone-6.5-inch", layout: "phone", width: 1284, height: 2778, imageFormat: "jpeg" },
-  { store: "android", directoryName: "phone", layout: "phone", width: 1080, height: 1920, imageFormat: "jpeg" },
-  { store: "chrome", directoryName: "screenshots", layout: "browser", width: 1280, height: 800, imageFormat: "jpeg" },
+  { store: "ios", directoryName: "iphone-6.9-inch", layout: "phone", device: "iphone", width: 1320, height: 2868, imageFormat: "jpeg" },
+  { store: "ios", directoryName: "iphone-6.5-inch", layout: "phone", device: "iphone", width: 1284, height: 2778, imageFormat: "jpeg" },
+  { store: "android", directoryName: "phone", layout: "phone", device: "android", width: 1080, height: 1920, imageFormat: "jpeg" },
+  { store: "chrome", directoryName: "screenshots", layout: "browser", device: "chrome", width: 1280, height: 800, imageFormat: "jpeg" },
 ];
 
 export const STORE_GRAPHICS: readonly StoreGraphic[] = [
@@ -117,6 +119,9 @@ export const PLACEHOLDER_STORE_IMAGE_PROPS: StoreImageProps = {
   highlightedWords: null,
   subhead: STORE_TAGLINE,
   screenPublicPath: null,
+  screenHasStatusBar: false,
+  device: null,
+  browserUrl: null,
   slideIndex: 0,
 };
 
@@ -149,16 +154,12 @@ export const STORE_SLIDE_THEMES: readonly StoreTheme[] = [
   },
 ];
 export const STORE_GRAPHIC_CIRCLE_COLOR = "#3730a3";
-export const STORE_DEVICE_COLOR = "#0b0c14";
-export const STORE_DEVICE_SHADOW_COLOR = "rgba(8, 9, 28, 0.4)";
 export const STORE_PHONE_SIDE_PADDING_SHARE = 0.08;
 export const STORE_PHONE_EYEBROW_TOP_SHARE = 0.11;
 export const STORE_PHONE_EYEBROW_FONT_SHARE = 0.034;
 export const STORE_PHONE_HEADLINE_FONT_SHARE = 0.088;
 export const STORE_PHONE_DEVICE_TOP_SHARE = 0.5;
 export const STORE_PHONE_DEVICE_WIDTH_SHARE = 0.84;
-export const STORE_PHONE_BEZEL_SHARE = 0.018;
-export const STORE_PHONE_RADIUS_SHARE = 0.085;
 export const STORE_BROWSER_SIDE_PADDING_SHARE = 0.06;
 export const STORE_BROWSER_TEXT_WIDTH_SHARE = 0.32;
 export const STORE_BROWSER_EYEBROW_FONT_SHARE = 0.03;
@@ -166,7 +167,6 @@ export const STORE_BROWSER_HEADLINE_FONT_SHARE = 0.074;
 export const STORE_BROWSER_WINDOW_LEFT_SHARE = 0.4;
 export const STORE_BROWSER_WINDOW_TOP_SHARE = 0.12;
 export const STORE_BROWSER_WINDOW_WIDTH_SHARE = 0.92;
-export const STORE_BROWSER_RADIUS_SHARE = 0.012;
 export const STORE_GRAPHIC_BRAND_FONT_SHARE = 0.13;
 export const STORE_GRAPHIC_TAGLINE_FONT_SHARE = 0.1;
 export const STORE_GRAPHIC_MARK_SHARE = 0.12;

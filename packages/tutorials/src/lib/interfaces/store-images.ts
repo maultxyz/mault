@@ -6,6 +6,14 @@ export type StoreImageLayout = "phone" | "browser" | "graphic" | "icon";
 
 export type StoreImageFormat = "png" | "jpeg";
 
+export type StoreDevice = "iphone" | "android" | "chrome";
+
+export interface StoreDeviceSideButton {
+  side: "left" | "right";
+  topShare: number;
+  heightShare: number;
+}
+
 export interface StoreShot {
   key: string;
   eyebrow: string;
@@ -14,12 +22,14 @@ export interface StoreShot {
   viewport: TutorialViewportName;
   stores: StoreName[];
   appPath: string | null;
+  browserUrl?: string;
 }
 
 export interface StoreScreenshotSize {
   store: StoreName;
   directoryName: string;
   layout: StoreImageLayout;
+  device: StoreDevice;
   width: number;
   height: number;
   imageFormat: StoreImageFormat;
@@ -43,7 +53,24 @@ export interface StoreImageProps {
   highlightedWords: string | null;
   subhead: string | null;
   screenPublicPath: string | null;
+  screenHasStatusBar: boolean;
+  device: StoreDevice | null;
+  browserUrl: string | null;
   slideIndex: number;
+}
+
+export interface PhoneFrameProps {
+  width: number;
+  screenPublicPath: string | null;
+  screenHasStatusBar: boolean;
+  ringColor: string;
+}
+
+export interface ChromeWindowProps {
+  width: number;
+  screenPublicPath: string | null;
+  browserUrl: string | null;
+  ringColor: string;
 }
 
 export interface StoreTheme {
@@ -59,6 +86,11 @@ export interface StoreImageTarget {
   relativeOutputPath: string;
   imageFormat: StoreImageFormat;
   props: StoreImageProps;
+}
+
+export interface StoreScreens {
+  availableShotKeys: Set<string>;
+  deviceScreenshotKeys: Set<string>;
 }
 
 export interface StoreImagesRunOptions {

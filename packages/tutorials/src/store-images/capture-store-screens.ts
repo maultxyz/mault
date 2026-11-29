@@ -10,7 +10,7 @@ import {
   TUTORIAL_VIEWPORTS,
 } from "../lib/constants/tutorial";
 import { TUTORIAL_AUTH_STATE_PATH } from "../lib/constants/tutorial-paths";
-import type { StoreShot } from "../lib/interfaces/store-images";
+import type { StoreScreens, StoreShot } from "../lib/interfaces/store-images";
 import { storeScreenFileName } from "../lib/store-image-targets";
 import {
   assertAppIsReachable,
@@ -51,15 +51,17 @@ async function captureShot(browser: Browser, shot: StoreShot, appPath: string): 
   }
 }
 
-export async function captureStoreScreens(shots: readonly StoreShot[], skipsCapture: boolean): Promise<Set<string>> {
+export async function captureStoreScreens(shots: readonly StoreShot[], skipsCapture: boolean): Promise<StoreScreens> {
   mkdirSync(STORE_SCREENS_DIRECTORY, { recursive: true });
   const availableShotKeys = new Set<string>();
+  const deviceScreenshotKeys = new Set<string>();
   const shotsToCapture: StoreShot[] = [];
   for (const shot of shots) {
     const screenPath = path.join(STORE_SCREENS_DIRECTORY, storeScreenFileName(shot.key));
     if (existsSync(overridePathOf(shot))) {
       copyFileSync(overridePathOf(shot), screenPath);
       availableShotKeys.add(shot.key);
+      deviceScreenshotKeys.add(shot.key);
       console.log(`Using your own screenshot for "${shot.key}"`);
     } else if (shot.appPath && !skipsCapture) {
       shotsToCapture.push(shot);
@@ -69,7 +71,7 @@ export async function captureStoreScreens(shots: readonly StoreShot[], skipsCapt
       console.warn(`Skipping "${shot.key}": add ${overridePathOf(shot)} to include it.`);
     }
   }
-  if (shotsToCapture.length === 0) return availableShotKeys;
+  if (shotsToCapture.length === 0) return { availableShotKeys, deviceScreenshotKeys };
 
   if (!existsSync(TUTORIAL_AUTH_STATE_PATH)) {
     throw new Error(
@@ -88,5 +90,5 @@ export async function captureStoreScreens(shots: readonly StoreShot[], skipsCapt
   } finally {
     await browser.close();
   }
-  return availableShotKeys;
+  return { availableShotKeys, deviceScreenshotKeys };
 }

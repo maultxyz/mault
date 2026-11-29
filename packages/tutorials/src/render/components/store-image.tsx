@@ -3,25 +3,20 @@ import {
   STORE_BRAND_NAME,
   STORE_BROWSER_EYEBROW_FONT_SHARE,
   STORE_BROWSER_HEADLINE_FONT_SHARE,
-  STORE_BROWSER_RADIUS_SHARE,
   STORE_BROWSER_SIDE_PADDING_SHARE,
   STORE_BROWSER_TEXT_WIDTH_SHARE,
   STORE_BROWSER_WINDOW_LEFT_SHARE,
   STORE_BROWSER_WINDOW_TOP_SHARE,
   STORE_BROWSER_WINDOW_WIDTH_SHARE,
-  STORE_DEVICE_COLOR,
-  STORE_DEVICE_SHADOW_COLOR,
   STORE_GRAPHIC_BRAND_FONT_SHARE,
   STORE_GRAPHIC_CIRCLE_SHARE,
   STORE_GRAPHIC_MARK_SHARE,
   STORE_GRAPHIC_TAGLINE_FONT_SHARE,
-  STORE_PHONE_BEZEL_SHARE,
   STORE_PHONE_DEVICE_TOP_SHARE,
   STORE_PHONE_DEVICE_WIDTH_SHARE,
   STORE_PHONE_EYEBROW_FONT_SHARE,
   STORE_PHONE_EYEBROW_TOP_SHARE,
   STORE_PHONE_HEADLINE_FONT_SHARE,
-  STORE_PHONE_RADIUS_SHARE,
   STORE_PHONE_SIDE_PADDING_SHARE,
   STORE_GRAPHIC_CIRCLE_COLOR,
   STORE_SLIDE_THEMES,
@@ -29,6 +24,7 @@ import {
 import type { StoreImageProps, StoreTheme } from "../../lib/interfaces/store-images";
 import { tutorialFontFamily } from "../font";
 import { BrandMark } from "./brand-mark";
+import { AndroidPhoneFrame, ChromeWindow, IPhoneFrame } from "./device-frames";
 
 function splitHeadline(headline: string, highlightedWords: string | null): [string, string, string] {
   if (!highlightedWords) return [headline, "", ""];
@@ -112,13 +108,21 @@ function Glow({ x, y, radius, color }: { x: number; y: number; radius: number; c
   );
 }
 
-function PhoneImage({ width, eyebrow, headline, highlightedWords, screenPublicPath, slideIndex }: StoreImageProps) {
+function PhoneImage({
+  width,
+  eyebrow,
+  headline,
+  highlightedWords,
+  screenPublicPath,
+  screenHasStatusBar,
+  device,
+  slideIndex,
+}: StoreImageProps) {
   const theme = themeForSlide(slideIndex);
-  const bezel = width * STORE_PHONE_BEZEL_SHARE;
-  const radius = width * STORE_PHONE_RADIUS_SHARE;
   const deviceWidth = width * STORE_PHONE_DEVICE_WIDTH_SHARE;
   const deviceTop = width * STORE_PHONE_DEVICE_TOP_SHARE;
   const sidePadding = width * STORE_PHONE_SIDE_PADDING_SHARE;
+  const Frame = device === "android" ? AndroidPhoneFrame : IPhoneFrame;
   return (
     <AbsoluteFill style={{ background: theme.background, overflow: "hidden" }}>
       <Glow x={width / 2} y={deviceTop + width * 0.35} radius={width * 0.75} color={theme.glow} />
@@ -132,36 +136,30 @@ function PhoneImage({ width, eyebrow, headline, highlightedWords, screenPublicPa
           theme={theme}
         />
       </div>
-      <div
-        style={{
-          position: "absolute",
-          top: deviceTop,
-          left: (width - deviceWidth) / 2,
-          width: deviceWidth,
-          padding: bezel,
-          borderRadius: radius,
-          background: STORE_DEVICE_COLOR,
-          boxShadow: `0 0 0 ${bezel * 0.25}px ${theme.deviceRing}, 0 ${width * 0.05}px ${width * 0.12}px ${STORE_DEVICE_SHADOW_COLOR}`,
-        }}
-      >
-        {screenPublicPath ? (
-          <Img
-            src={staticFile(screenPublicPath)}
-            style={{ width: "100%", display: "block", borderRadius: radius - bezel }}
-          />
-        ) : null}
+      <div style={{ position: "absolute", top: deviceTop, left: (width - deviceWidth) / 2 }}>
+        <Frame
+          width={deviceWidth}
+          screenPublicPath={screenPublicPath}
+          screenHasStatusBar={screenHasStatusBar}
+          ringColor={theme.deviceRing}
+        />
       </div>
     </AbsoluteFill>
   );
 }
 
-function BrowserImage({ width, height, eyebrow, headline, highlightedWords, screenPublicPath, slideIndex }: StoreImageProps) {
+function BrowserImage({
+  width,
+  height,
+  eyebrow,
+  headline,
+  highlightedWords,
+  screenPublicPath,
+  browserUrl,
+  slideIndex,
+}: StoreImageProps) {
   const theme = themeForSlide(slideIndex);
-  const radius = width * STORE_BROWSER_RADIUS_SHARE;
-  const barHeight = height * 0.04;
-  const dot = barHeight * 0.32;
   const windowLeft = width * STORE_BROWSER_WINDOW_LEFT_SHARE;
-  const windowTop = height * STORE_BROWSER_WINDOW_TOP_SHARE;
   return (
     <AbsoluteFill style={{ background: theme.background, overflow: "hidden" }}>
       <Glow x={windowLeft + width * 0.3} y={height * 0.55} radius={width * 0.5} color={theme.glow} />
@@ -185,24 +183,13 @@ function BrowserImage({ width, height, eyebrow, headline, highlightedWords, scre
           theme={theme}
         />
       </div>
-      <div
-        style={{
-          position: "absolute",
-          left: windowLeft,
-          top: windowTop,
-          width: width * STORE_BROWSER_WINDOW_WIDTH_SHARE,
-          borderRadius: radius,
-          overflow: "hidden",
-          background: STORE_DEVICE_COLOR,
-          boxShadow: `0 0 0 ${Math.max(1, radius * 0.15)}px ${theme.deviceRing}, 0 ${height * 0.04}px ${height * 0.1}px ${STORE_DEVICE_SHADOW_COLOR}`,
-        }}
-      >
-        <div style={{ height: barHeight, display: "flex", alignItems: "center", gap: dot * 0.8, padding: `0 ${dot * 1.6}px` }}>
-          {[0, 1, 2].map((dotIndex) => (
-            <div key={dotIndex} style={{ width: dot, height: dot, borderRadius: dot, background: "rgba(255, 255, 255, 0.22)" }} />
-          ))}
-        </div>
-        {screenPublicPath ? <Img src={staticFile(screenPublicPath)} style={{ width: "100%", display: "block" }} /> : null}
+      <div style={{ position: "absolute", left: windowLeft, top: height * STORE_BROWSER_WINDOW_TOP_SHARE }}>
+        <ChromeWindow
+          width={width * STORE_BROWSER_WINDOW_WIDTH_SHARE}
+          screenPublicPath={screenPublicPath}
+          browserUrl={browserUrl}
+          ringColor={theme.deviceRing}
+        />
       </div>
     </AbsoluteFill>
   );

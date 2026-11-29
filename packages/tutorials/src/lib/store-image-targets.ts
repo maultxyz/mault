@@ -9,6 +9,7 @@ import {
   STORE_SHOTS,
   STORE_TAGLINE,
 } from "./constants/store-images";
+import { STORE_DEFAULT_BROWSER_HOST } from "./constants/store-devices";
 import type {
   StoreImagesRunOptions,
   StoreImageTarget,
@@ -39,9 +40,14 @@ export function storeScreenFileName(shotKey: string): string {
   return `${shotKey}.png`;
 }
 
+export function browserUrlOf(shot: StoreShot): string {
+  return shot.browserUrl ?? `${STORE_DEFAULT_BROWSER_HOST}${shot.appPath ?? ""}`;
+}
+
 export function buildStoreImageTargets(
   storeNames: readonly StoreName[],
   availableShotKeys: ReadonlySet<string>,
+  deviceScreenshotKeys: ReadonlySet<string> = new Set(),
 ): StoreImageTarget[] {
   const targets: StoreImageTarget[] = [];
   for (const size of STORE_SCREENSHOT_SIZES) {
@@ -64,6 +70,9 @@ export function buildStoreImageTargets(
           highlightedWords: shot.highlightedWords,
           subhead: null,
           screenPublicPath: storeScreenFileName(shot.key),
+          screenHasStatusBar: deviceScreenshotKeys.has(shot.key),
+          device: size.device,
+          browserUrl: browserUrlOf(shot),
           slideIndex: index,
         },
       });
@@ -85,6 +94,9 @@ export function buildStoreImageTargets(
         subhead:
           graphic.layout === "icon" ? null : graphic.store === "chrome" ? STORE_EXTENSION_TAGLINE : STORE_TAGLINE,
         screenPublicPath: graphic.layout === "icon" ? STORE_APP_ICON_PUBLIC_PATH : null,
+        screenHasStatusBar: false,
+        device: null,
+        browserUrl: null,
         slideIndex: 0,
       },
     });

@@ -10,7 +10,7 @@ import { renderStoreImages } from "./store-images/render-store-images";
 
 const options = parseStoreImagesRunOptions(process.argv.slice(2));
 const storeNames = options.storeNames ?? STORE_NAMES;
-const availableShotKeys = await captureStoreScreens(storeShotsFor(storeNames), options.skipsCapture);
-const images = await renderStoreImages(buildStoreImageTargets(storeNames, availableShotKeys));
+const { availableShotKeys, deviceScreenshotKeys } = await captureStoreScreens(storeShotsFor(storeNames), options.skipsCapture);
+const images = await renderStoreImages(buildStoreImageTargets(storeNames, availableShotKeys, deviceScreenshotKeys));
 console.log(`Done. ${images.length} image(s) in ${STORE_IMAGES_OUTPUT_DIRECTORY}:`);
 console.log(images.join("\n"));
