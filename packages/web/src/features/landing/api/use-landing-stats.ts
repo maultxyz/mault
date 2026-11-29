@@ -1,5 +1,6 @@
 import { usePublicGames } from "@/features/landing/api/use-public-games";
 import { usePublicMetrics } from "@/features/landing/api/use-public-metrics";
+import { MISSING_LANDING_STAT_TEXT, SORTER_BIN_COUNT_TEXT, SORTER_CARDS_PER_HOUR_TEXT } from "@/lib/constants/landing";
 import { useTranslation } from "react-i18next";
 
 export function useLandingStats() {
@@ -7,28 +8,27 @@ export function useLandingStats() {
   const games = usePublicGames();
   const metrics = usePublicMetrics();
 
-  return [
-    {
-      key: "totalScanned",
-      value:
-        metrics === null
-          ? "–"
-          : metrics.totalScanned.toLocaleString(i18n.language),
-    },
-    {
-      key: "totalCardValue",
-      value:
-        metrics?.totalCardValueCurrency == null ||
-        metrics.totalCardValue == null
-          ? "–"
-          : new Intl.NumberFormat(i18n.language, {
-              style: "currency",
-              currency: metrics.totalCardValueCurrency,
-              maximumFractionDigits: 0,
-            }).format(metrics.totalCardValue),
-    },
-    { key: "bins", value: "11" },
-    { key: "games", value: games === null ? "–" : String(games.length) },
-    { key: "cardsPerHour", value: "1,000" },
+  const communityStats = {
+    totalScanned:
+      metrics === null
+        ? MISSING_LANDING_STAT_TEXT
+        : metrics.totalScanned.toLocaleString(i18n.language),
+    totalCardValue:
+      metrics?.totalCardValueCurrency == null ||
+      metrics.totalCardValue == null
+        ? MISSING_LANDING_STAT_TEXT
+        : new Intl.NumberFormat(i18n.language, {
+            style: "currency",
+            currency: metrics.totalCardValueCurrency,
+            maximumFractionDigits: 0,
+          }).format(metrics.totalCardValue),
+  };
+
+  const platformStats = [
+    { key: "bins", value: SORTER_BIN_COUNT_TEXT },
+    { key: "cardsPerHour", value: SORTER_CARDS_PER_HOUR_TEXT },
+    { key: "games", value: games === null ? MISSING_LANDING_STAT_TEXT : String(games.length) },
   ] as const;
+
+  return { communityStats, platformStats };
 }

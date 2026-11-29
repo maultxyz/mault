@@ -1,3 +1,4 @@
+import type { HeroSortPhase } from "../interfaces/landing";
 import type { MarketingBandTone } from "../interfaces/marketing-band";
 import type {
   DemoIntakeRow,
@@ -19,21 +20,33 @@ export const DEMO_BIN_DIAGRAM_MODULES = [
   { module: 3, left: 5, right: 6 },
 ];
 
-export const HERO_SORT_INTERVAL_MS = 2600;
+export const HERO_SORT_INTERVAL_MS = 5600;
+
+export const HERO_SORT_PHASE_START_MS: Record<HeroSortPhase, number> = {
+  feeding: 0,
+  identifying: 800,
+  routing: 3000,
+  sorted: 4200,
+};
+
+export const HERO_SORT_PHASE_STEP: Record<HeroSortPhase, number> = {
+  feeding: 1,
+  identifying: 2,
+  routing: 3,
+  sorted: 3,
+};
+
+export const HERO_SORT_STEP_COUNT = 3;
+
+export const HERO_REDUCED_MOTION_PHASE: HeroSortPhase = "routing";
 
 export const HERO_QUEUE_PREVIEW = 3;
 
-export const HERO_ARRIVAL_DELAY_MS = 1700;
-
 export const HERO_BIN_CAPACITY = 150;
-
-export const HERO_LOG_ENTRY_COUNT = 5;
 
 export const HERO_MATCH_COUNT_UP_MS = 900;
 
 export const HERO_READOUT_TYPING_MS_PER_CHARACTER = 35;
-
-export const HERO_READOUT_ROW_DELAY_MS = 700;
 
 export const HERO_READOUT_ROW_STAGGER_MS = 140;
 
@@ -173,3 +186,7 @@ export const LANDING_SPOTLIGHT_BAND_TONES: readonly MarketingBandTone[] = ["purp
 
 export const MARKETING_CARD_CLASS =
   "flex flex-col rounded-lg bg-card p-6 ring-1 ring-border transition-shadow hover:shadow-card-hover motion-reduce:transition-none";
+
+export const MISSING_LANDING_STAT_TEXT = "–";
+export const SORTER_BIN_COUNT_TEXT = "11";
+export const SORTER_CARDS_PER_HOUR_TEXT = "1,000";

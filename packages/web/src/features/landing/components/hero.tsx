@@ -1,6 +1,6 @@
 import { MARKETING_HERO_TITLE_CLASS } from "@/lib/constants/marketing-pages";
 import { HeroSortingLine } from "@/features/landing/components/hero-sorting-line";
-import { LandingStats } from "@/features/landing/components/stats";
+import { LandingCommunityStats, LandingPlatformStats } from "@/features/landing/components/stats";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { IconArrowRight } from "@tabler/icons-react";
@@ -48,9 +48,12 @@ export function LandingHero() {
           aria-hidden
           className="public-glow absolute -inset-x-8 -top-16 bottom-1/3 -z-10 blur-2xl"
         />
-        <div className="landing-frame overflow-hidden rounded-lg bg-card">
+        <div className="mb-6">
+          <LandingCommunityStats />
+        </div>
+        <div className="flex flex-col gap-10 md:gap-14">
           <HeroSortingLine />
-          <LandingStats />
+          <LandingPlatformStats />
         </div>
       </div>
     </section>

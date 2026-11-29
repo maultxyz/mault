@@ -39,18 +39,19 @@ export interface DemoScannedCard {
   isFoil?: boolean;
 }
 
+export type HeroSortPhase = "feeding" | "identifying" | "routing" | "sorted";
+
 export interface HeroScanReadoutProps {
   scannedCard: DemoScannedCard;
-}
-
-export interface HeroSortLogProps {
-  tick: number;
-  sortedCount: number;
+  phase: HeroSortPhase;
+  ruleLabel: string;
 }
 
 export interface HeroStationLabelProps {
   step: string;
   label: string;
+  hint: string;
+  isActive: boolean;
 }
 
 export interface FeatureSpotlightDemoProps {
