@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { ResponsiveSegmented } from "@/components/responsive-segmented";
 import { Switch } from "@/components/ui/switch";
 import { useBusinessAccess } from "@/features/business/api/use-business";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useShopCatalogs } from "@/features/business/api/use-shop-catalogs";
 import { BusinessUpgradeCallout } from "@/features/business/components/business-upgrade-callout";
 import { ShopCatalogSourceChecklist } from "@/features/business/components/shop-catalog-source-checklist";
@@ -56,6 +57,9 @@ function ShopCatalogEditorForm({ catalog, isSaving, onSubmit }: ShopCatalogEdito
   const nameId = useId();
   const showPricesId = useId();
   const showPricesDescriptionId = useId();
+  const showsScansId = useId();
+  const showsScansDescriptionId = useId();
+  const canChooseScanVisibility = useFeatureFlag("shareLinkScanVisibility");
   const isPublicId = useId();
   const isPublicDescriptionId = useId();
   const allowsReservationsId = useId();
@@ -121,6 +125,28 @@ function ShopCatalogEditorForm({ catalog, isSaving, onSubmit }: ShopCatalogEdito
               </Field>
             )}
           />
+          {canChooseScanVisibility && (
+            <Controller
+              control={form.control}
+              name="showsScans"
+              render={({ field }) => (
+                <Field orientation="horizontal">
+                  <FieldContent>
+                    <FieldLabel htmlFor={showsScansId}>{t("shopCatalogs.showScans")}</FieldLabel>
+                    <FieldDescription id={showsScansDescriptionId}>
+                      {t("shopCatalogs.showScansDescription")}
+                    </FieldDescription>
+                  </FieldContent>
+                  <Switch
+                    id={showsScansId}
+                    aria-describedby={showsScansDescriptionId}
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </Field>
+              )}
+            />
+          )}
           <Controller
             control={form.control}
             name="isPublic"

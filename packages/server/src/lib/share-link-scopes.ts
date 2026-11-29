@@ -16,6 +16,7 @@ export function collectionShareLinkScope(claims: MonitorLinkClaims): PublicCardB
     hidesCardsReservedByOpenPicks: claims.purpose === "trade",
     hidesCardsHeldByReservations: claims.purpose === "trade",
     showsPrices: claims.showsPrices,
+    showsScans: claims.showsScans,
     readsCacheKey: null,
   };
 }
@@ -29,6 +30,7 @@ export function storageShareLinkScope(claims: StorageShareLinkClaims): PublicCar
     hidesCardsReservedByOpenPicks: claims.purpose === "trade",
     hidesCardsHeldByReservations: claims.purpose === "trade",
     showsPrices: claims.showsPrices,
+    showsScans: claims.showsScans,
     readsCacheKey: null,
   };
 }
@@ -43,6 +45,7 @@ export function cardShareLinkScope(claims: CardShareLinkClaims): PublicCardBrows
     hidesCardsReservedByOpenPicks: false,
     hidesCardsHeldByReservations: false,
     showsPrices: claims.showsPrices,
+    showsScans: true,
     readsCacheKey: null,
   };
 }
@@ -50,7 +53,7 @@ export function cardShareLinkScope(claims: CardShareLinkClaims): PublicCardBrows
 export function shopCatalogScope(
   claims: Pick<
     ShopCatalogClaims,
-    "orgId" | "catalogGuid" | "collectionIds" | "storageLocationIds" | "showsPrices"
+    "orgId" | "catalogGuid" | "collectionIds" | "storageLocationIds" | "showsPrices" | "showsScans"
   >,
 ): PublicCardBrowseScope {
   return {
@@ -61,8 +64,9 @@ export function shopCatalogScope(
     hidesCardsReservedByOpenPicks: true,
     hidesCardsHeldByReservations: false,
     showsPrices: claims.showsPrices,
+    showsScans: claims.showsScans,
     usesSellPrices: true,
-    readsCacheKey: `${claims.catalogGuid}|${claims.orgId}`,
+    readsCacheKey: `${claims.catalogGuid}|${claims.orgId}|${claims.showsScans ? "scans" : "no-scans"}`,
   };
 }
 
@@ -77,6 +81,7 @@ export function orgProfileScope(profile: OrgProfileScopeSource): PublicCardBrows
     hidesCardsReservedByOpenPicks: false,
     hidesCardsHeldByReservations: false,
     showsPrices: profile.showsPrices,
+    showsScans: true,
     readsCacheKey: `${profile.handle}|${profile.orgId}`,
   };
 }

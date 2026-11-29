@@ -1195,6 +1195,7 @@ export const shareLinks = pgTable(
     subjectVersion: integer("subject_version").notNull(),
     purpose: text("purpose").notNull(),
     showsPrices: boolean("shows_prices").notNull(),
+    showsScans: boolean("shows_scans").notNull().default(true),
     requiresGuestContact: boolean("requires_guest_contact").notNull().default(true),
     requiresGuestAccount: boolean("requires_guest_account").notNull().default(false),
     issuedAt: timestamp("issued_at").notNull(),
@@ -1229,6 +1230,7 @@ export const shopCatalogs = pgTable(
       .notNull()
       .default(sql`'{}'::integer[]`),
     showsPrices: boolean("shows_prices").notNull().default(true),
+    showsScans: boolean("shows_scans").notNull().default(true),
     isPublic: boolean("is_public").notNull().default(false),
     allowsReservations: boolean("allows_reservations").notNull().default(false),
     reservationsRequireAccount: boolean("reservations_require_account").notNull().default(false),

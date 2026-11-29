@@ -74,6 +74,7 @@ export const publicStorageShareLinkRoute = new Hono<AppEnv>()
       purpose: claims.purpose,
       requiresGuestContact: claims.requiresGuestContact,
       requiresGuestAccount: claims.requiresGuestAccount,
+      showsScans: claims.showsScans,
     };
     const cachedInfo = sharedStorageReadsCache.get(cacheKey) as
       | StorageShareLinkInfo

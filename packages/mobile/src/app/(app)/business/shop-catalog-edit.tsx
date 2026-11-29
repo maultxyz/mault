@@ -22,6 +22,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { SectionSkeleton } from "@/components/ui/section-skeleton";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SwitchRow } from "@/components/ui/switch-row";
+import { useShareLinkScanVisibilityEnabled } from "@/features/share-links/api/use-share-link-scan-visibility-enabled";
 import { SwitchRowSkeleton } from "@/components/ui/switch-row-skeleton";
 import { TextField } from "@/components/ui/text-field";
 import { createShopCatalog, shopCatalogsQueryOptions, updateShopCatalog } from "@/features/business/api/shop-catalogs";
@@ -55,6 +56,7 @@ function ShopCatalogSourceSwitches({ options, value, onChange, emptyLabel }: Sho
 
 export default function ShopCatalogEditScreen() {
   const { t } = useTranslation();
+  const canChooseScanVisibility = useShareLinkScanVisibilityEnabled();
   const colors = useTheme();
   const queryClient = useQueryClient();
   const { guid } = useLocalSearchParams<{ guid?: string }>();
@@ -171,18 +173,20 @@ export default function ShopCatalogEditScreen() {
                 />
               )}
             />
-            <Controller
-              control={form.control}
-              name="showsScans"
-              render={({ field }) => (
-                <SwitchRow
-                  title={t("settings.shopCatalogs.showScans")}
-                  description={t("settings.shopCatalogs.showScansDescription")}
-                  value={field.value}
-                  onValueChange={field.onChange}
-                />
-              )}
-            />
+            {canChooseScanVisibility ? (
+              <Controller
+                control={form.control}
+                name="showsScans"
+                render={({ field }) => (
+                  <SwitchRow
+                    title={t("settings.shopCatalogs.showScans")}
+                    description={t("settings.shopCatalogs.showScansDescription")}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  />
+                )}
+              />
+            ) : null}
             <Controller
               control={form.control}
               name="isPublic"

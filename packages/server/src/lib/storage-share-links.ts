@@ -65,6 +65,7 @@ async function loadStorageShareLinkClaims(
     locationName: location.name,
     expiresAt: lifetime.expiresAt,
     showsPrices: verified.showsPrices,
+    showsScans: verified.showsScans,
     requiresGuestContact: verified.requiresGuestContact,
     requiresGuestAccount: verified.requiresGuestAccount,
     purpose: verified.purpose,

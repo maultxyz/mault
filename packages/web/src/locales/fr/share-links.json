@@ -21,5 +21,6 @@
   "sharedCardsEmpty": "Aucune carte partagée pour le moment.",
   "sharedCardsEmptyDescription": "Utilisez « Copier le lien de partage » sur une carte pour la partager. Son lien apparaît ici pour que vous puissiez le révoquer.",
   "copyCardLink": "Copier le lien de {{name}}",
-  "revokeCardLink": "Révoquer le lien de {{name}}"
+  "revokeCardLink": "Révoquer le lien de {{name}}",
+  "scansHidden": "Scans masqués"
 }

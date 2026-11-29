@@ -266,16 +266,18 @@ export async function loadPublicCardDetail(
     stamp: stored.stamp,
     condition: stored.condition,
     language: stored.language,
-    scanImageUrl:
-      (await resolveScanImageUrl({
-        capturedImageKey: row.captured_image_key,
-        capturedImageDataUrl: row.captured_image_data_url,
-      })) ?? null,
-    backScanImageUrl:
-      (await resolveBackScanImageUrl({
-        capturedBackImageKey: row.captured_back_image_key,
-        capturedBackImageDataUrl: row.captured_back_image_data_url,
-      })) ?? null,
+    scanImageUrl: !scope.showsScans
+      ? null
+      : ((await resolveScanImageUrl({
+          capturedImageKey: row.captured_image_key,
+          capturedImageDataUrl: row.captured_image_data_url,
+        })) ?? null),
+    backScanImageUrl: !scope.showsScans
+      ? null
+      : ((await resolveBackScanImageUrl({
+          capturedBackImageKey: row.captured_back_image_key,
+          capturedBackImageDataUrl: row.captured_back_image_data_url,
+        })) ?? null),
   };
   return pricesForShareLink(detail, scope.showsPrices);
 }
@@ -285,6 +287,7 @@ export async function loadPublicCardScanImage(
   scanId: string,
   side: ScanImageSide,
 ): Promise<Buffer | null> {
+  if (!scope.showsScans) return null;
   const result = await db.execute(sql`
     SELECT cc.captured_image_key, cc.captured_image_data_url,
       cc.captured_back_image_key, cc.captured_back_image_data_url

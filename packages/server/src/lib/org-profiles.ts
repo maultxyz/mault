@@ -223,6 +223,7 @@ async function loadPublicProfileShopCatalogs(
         collectionIds: sources.collections.map((source) => source.id),
         storageLocationIds: sources.storageLocations.map((source) => source.id),
         showsPrices: row.showsPrices,
+        showsScans: row.showsScans,
       }),
     );
     catalogs.push({ name: row.name, url, cardCount, games });

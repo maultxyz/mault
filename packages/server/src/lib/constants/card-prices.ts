@@ -36,6 +36,18 @@ export const SHARE_LINK_HIDDEN_PRICE_KEYS: ReadonlySet<string> = new Set([
   "sellPrice",
 ]);
 
+export const SHARE_LINK_HIDDEN_SCAN_KEYS: ReadonlySet<string> = new Set([
+  "scanImageUrl",
+  "backScanImageUrl",
+  "capturedImageUrl",
+  "capturedBackImageUrl",
+  "capturedImageKey",
+  "capturedBackImageKey",
+  "capturedImageDataUrl",
+  "capturedBackImageDataUrl",
+  "imageDataUrl",
+]);
+
 export const CARD_PRICE_REFRESH_BATCH_SIZE = 1000;
 export const CARD_PRICE_REFRESH_PROGRESS_LOG_EVERY_BATCHES = 20;
 

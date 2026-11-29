@@ -14,10 +14,11 @@ export function createStorageShareLink(
   purpose: ShareLinkPurpose,
   requireGuestContact: boolean,
   requireGuestAccount: boolean,
+  showsScans: boolean,
 ): Promise<Result<StorageShareLink>> {
   return apiPost<Result<StorageShareLink>>(
     `/api/storage-locations/${locationGuid}/share-link`,
-    { expiresInDays, showPrices, purpose, requireGuestContact, requireGuestAccount },
+    { expiresInDays, showPrices, showsScans, purpose, requireGuestContact, requireGuestAccount },
   );
 }
 

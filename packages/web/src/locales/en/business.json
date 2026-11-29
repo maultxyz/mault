@@ -1015,7 +1015,10 @@
       "reservationsHeading": "Reservations",
       "contentsHeading": "What's in it",
       "notFound": "This catalog no longer exists."
-    }
+    },
+    "showScans": "Show scanned photos",
+    "showScansDescription": "Turn off to show only the reference card image to anyone browsing this catalog.",
+    "scansHidden": "Scans hidden"
   },
   "priceLabels": {
     "title": "Price labels",

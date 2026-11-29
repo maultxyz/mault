@@ -49,6 +49,7 @@ import { loadSessionInit } from "./session-init";
 import type { SseWriter } from "../lib/interfaces/sse";
 import {
   pricesForShareLink,
+  scansForShareLink,
   withoutMonitorLinkGuestHiddenFields,
 } from "../lib/share-link-pricing";
 import { rejectWhenShareLinkRateLimited } from "../lib/share-link-rate-limit";
@@ -74,7 +75,10 @@ async function streamMonitorLink(c: Context<AppEnv>, shareToken: string) {
         .writeSSE({
           event,
           data: JSON.stringify(
-            pricesForShareLink(withoutMonitorLinkGuestHiddenFields(data), claims.showsPrices),
+            scansForShareLink(
+              pricesForShareLink(withoutMonitorLinkGuestHiddenFields(data), claims.showsPrices),
+              claims.showsScans,
+            ),
           ),
         })
         .catch(() => {});

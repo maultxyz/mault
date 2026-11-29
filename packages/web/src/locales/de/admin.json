@@ -864,6 +864,10 @@
       "priceChangeHistory": {
         "name": "Verlauf der Preisänderungen",
         "description": "Fügt der Übersicht von An- & Verkauf den Tab Preise hinzu, der jede Änderung des Verkaufspreises einer Karte durch Neubepreisung, neue Karten und von Hand gesetzte Preise auflistet."
+      },
+      "shareLinkScanVisibility": {
+        "name": "Sichtbarkeit gescannter Fotos in Freigabelinks",
+        "description": "Fügt Sammlungs-, Lager- und Tauschlinks sowie Shop-Katalogen einen Schalter Gescannte Fotos zeigen hinzu."
       }
     }
   },

@@ -1,4 +1,5 @@
 import {
+  DEFAULT_SHARE_LINK_SHOWS_SCANS,
   SHOP_PHOTO_MAX_UPLOAD_BYTES,
   SHOP_PHOTO_MIME_TYPES,
   SHOP_PHOTO_UPLOAD_FIELD,
@@ -69,6 +70,7 @@ async function toShopCatalog(
     guid: row.guid,
     name: row.name,
     showsPrices: row.showsPrices,
+    showsScans: row.showsScans,
     isPublic: row.isPublic,
     allowsReservations: row.allowsReservations,
     reservationsRequireAccount: row.reservationsRequireAccount,
@@ -249,6 +251,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
           orgId,
           name: input.data.name,
           showsPrices: input.data.showsPrices,
+          showsScans: input.data.showsScans ?? DEFAULT_SHARE_LINK_SHOWS_SCANS,
           isPublic: input.data.isPublic,
           allowsReservations: input.data.allowsReservations,
           reservationsRequireAccount: input.data.reservationsRequireAccount,
@@ -289,6 +292,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
         .set({
           name: input.data.name,
           showsPrices: input.data.showsPrices,
+          showsScans: input.data.showsScans ?? existing.showsScans,
           isPublic: input.data.isPublic,
           allowsReservations: input.data.allowsReservations ?? existing.allowsReservations,
           reservationsRequireAccount:

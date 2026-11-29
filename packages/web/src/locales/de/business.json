@@ -1015,7 +1015,10 @@
       "reservationsHeading": "Reservierungen",
       "contentsHeading": "Inhalt",
       "notFound": "Diesen Katalog gibt es nicht mehr."
-    }
+    },
+    "showScans": "Gescannte Fotos zeigen",
+    "showScansDescription": "Ausschalten, um allen, die diesen Katalog ansehen, nur das Referenzbild der Karte zu zeigen.",
+    "scansHidden": "Scans ausgeblendet"
   },
   "priceLabels": {
     "title": "Preisetiketten",

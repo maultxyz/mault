@@ -212,6 +212,7 @@ export interface StorageShareLinkInfo {
   priceSource: PriceSource;
   conditionMultipliers: ConditionMultipliers;
   showsPrices: boolean;
+  showsScans: boolean;
   requiresGuestContact?: boolean;
   requiresGuestAccount?: boolean;
   purpose: ShareLinkPurpose;

@@ -6,7 +6,7 @@ import {
   SHOP_CATALOG_ISSUER,
   STORAGE_SHARE_LINK_ISSUER,
 } from "../src/lib/constants/auth";
-import { withoutPrices } from "../src/lib/share-link-pricing";
+import { scansForShareLink, withoutPrices, withoutScans } from "../src/lib/share-link-pricing";
 import {
   signRevocableShareToken,
   signShareToken,
@@ -27,6 +27,7 @@ test("a storage share token verifies with its own issuer", async () => {
     issuedAt: new Date(),
     expiresAt,
     showsPrices: false,
+    showsScans: true,
     purpose: "trade",
   });
   const verified = await verifyShareToken(STORAGE_SHARE_LINK_ISSUER, token);
@@ -48,6 +49,7 @@ test("a collection monitor token is rejected as a storage share token and the re
     issuedAt: new Date(),
     expiresAt: new Date(Date.now() + 24 * 60 * 60_000),
     showsPrices: true,
+    showsScans: true,
     purpose: "view",
   });
   const storage = await signShareToken({
@@ -59,6 +61,7 @@ test("a collection monitor token is rejected as a storage share token and the re
     issuedAt: new Date(),
     expiresAt: new Date(Date.now() + 24 * 60 * 60_000),
     showsPrices: true,
+    showsScans: true,
     purpose: "view",
   });
   assert.equal(await verifyShareToken(STORAGE_SHARE_LINK_ISSUER, monitor), null);
@@ -75,6 +78,7 @@ test("a tampered token is rejected", async () => {
     issuedAt: new Date(),
     expiresAt: new Date(Date.now() + 24 * 60 * 60_000),
     showsPrices: true,
+    showsScans: true,
     purpose: "view",
   });
   const tampered = `${token.slice(0, -2)}${token.endsWith("AA") ? "BB" : "AA"}`;
@@ -179,6 +183,7 @@ test("a storage share token is rejected as a shop catalog token", async () => {
     issuedAt: new Date(),
     expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60_000),
     showsPrices: true,
+    showsScans: true,
     purpose: "view",
   });
   assert.equal(await verifyRevocableShareToken(SHOP_CATALOG_ISSUER, token), null);
@@ -194,6 +199,7 @@ test("a share token carries its link id and signs the same token again from the 
     issuedAt: new Date("2026-11-01T10:00:00Z"),
     expiresAt: new Date(Date.now() + 24 * 60 * 60_000),
     showsPrices: true,
+    showsScans: true,
     purpose: "view" as const,
   };
   const token = await signShareToken(input);
@@ -225,6 +231,7 @@ test("a trade token without the contact claim requires guest contact, and one si
     issuedAt: new Date(),
     expiresAt: new Date(Date.now() + 60 * 60_000),
     showsPrices: true,
+    showsScans: true,
     purpose: "trade" as const,
   };
   const required = await verifyShareToken(MONITOR_LINK_ISSUER, await signShareToken(base));
@@ -246,6 +253,7 @@ test("a trade token without the account claim lets guests send, and one signed w
     issuedAt: new Date(),
     expiresAt: new Date(Date.now() + 60 * 60_000),
     showsPrices: true,
+    showsScans: true,
     purpose: "trade" as const,
   };
   const open = await verifyShareToken(MONITOR_LINK_ISSUER, await signShareToken(base));
@@ -255,4 +263,42 @@ test("a trade token without the account claim lets guests send, and one signed w
     await signShareToken({ ...base, requiresGuestAccount: true }),
   );
   assert.equal(accountOnly?.requiresGuestAccount, true);
+});
+
+test("a share token hides scanned photos only when signed without them", async () => {
+  const sign = (showsScans: boolean) =>
+    signShareToken({
+      issuer: MONITOR_LINK_ISSUER,
+      subjectGuid: "collection-guid",
+      orgId: "org-1",
+      version: 0,
+      linkGuid: "link-guid",
+      issuedAt: new Date(),
+      expiresAt: new Date(Date.now() + 24 * 60 * 60_000),
+      showsPrices: true,
+      showsScans,
+      purpose: "trade",
+    });
+  const hidden = await sign(false);
+  assert.equal(jose.decodeJwt(hidden).scans, false);
+  assert.equal((await verifyShareToken(MONITOR_LINK_ISSUER, hidden))?.showsScans, false);
+  const shown = await sign(true);
+  assert.equal("scans" in jose.decodeJwt(shown), false);
+  assert.equal((await verifyShareToken(MONITOR_LINK_ISSUER, shown))?.showsScans, true);
+});
+
+test("hiding scans strips every scanned photo field and keeps the card", () => {
+  const detail = {
+    scanId: "scan-1",
+    card: { name: "Lightning Bolt", image: "https://cards.example/bolt.jpg" },
+    scanImageUrl: "https://scans.example/front.jpg",
+    backScanImageUrl: "https://scans.example/back.jpg",
+    cards: [{ scanId: "scan-2", capturedImageUrl: "a", capturedBackImageUrl: "b", imageDataUrl: "c" }],
+  };
+  assert.deepEqual(withoutScans(detail), {
+    scanId: "scan-1",
+    card: { name: "Lightning Bolt", image: "https://cards.example/bolt.jpg" },
+    cards: [{ scanId: "scan-2" }],
+  });
+  assert.equal(scansForShareLink(detail, true), detail);
 });

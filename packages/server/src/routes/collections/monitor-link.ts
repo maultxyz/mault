@@ -2,6 +2,7 @@ import {
   DEFAULT_SHARE_LINK_REQUIRES_GUEST_ACCOUNT,
   DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT,
   DEFAULT_SHARE_LINK_SHOWS_PRICES,
+  DEFAULT_SHARE_LINK_SHOWS_SCANS,
   type MonitorLink,
 } from "@magic-vault/shared";
 import { and, eq, sql } from "drizzle-orm";
@@ -46,6 +47,10 @@ export const monitorLinkRoute = new Hono<AppEnv>()
       return c.json({ success: false, message: "Invalid price visibility." }, 400);
     }
     const showsPrices = body.showPrices ?? DEFAULT_SHARE_LINK_SHOWS_PRICES;
+    if (body.showsScans !== undefined && typeof body.showsScans !== "boolean") {
+      return c.json({ success: false, message: "Invalid scan visibility." }, 400);
+    }
+    const showsScans = body.showsScans ?? DEFAULT_SHARE_LINK_SHOWS_SCANS;
     if (body.requireGuestContact !== undefined && typeof body.requireGuestContact !== "boolean") {
       return c.json({ success: false, message: "Invalid contact requirement." }, 400);
     }
@@ -76,6 +81,7 @@ export const monitorLinkRoute = new Hono<AppEnv>()
         subjectVersion: collection.monitorLinkVersion,
         purpose,
         showsPrices,
+        showsScans,
         requiresGuestContact,
         requiresGuestAccount,
         expiresInMinutes: shareLinkExpiresInMinutes(purpose, allowsLongLinks, expiresInDays, lengths),

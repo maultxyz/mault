@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useShareLinkLengths } from "@/features/share-links/api/use-share-link-lengths";
 import type { ShareLinkFormProps } from "@/lib/interfaces/share-links";
 import {
@@ -30,6 +31,9 @@ export function ShareLinkForm({ formId, form, onSubmit }: ShareLinkFormProps) {
   const expirySelectId = useId();
   const showPricesId = useId();
   const showPricesDescriptionId = useId();
+  const showsScansId = useId();
+  const showsScansDescriptionId = useId();
+  const canChooseScanVisibility = useFeatureFlag("shareLinkScanVisibility");
   const requireGuestContactId = useId();
   const requireGuestContactDescriptionId = useId();
   const requireGuestAccountId = useId();
@@ -138,6 +142,28 @@ export function ShareLinkForm({ formId, form, onSubmit }: ShareLinkFormProps) {
           </Field>
         )}
       />
+      {canChooseScanVisibility && (
+        <Controller
+          name="showsScans"
+          control={form.control}
+          render={({ field }) => (
+            <Field orientation="horizontal">
+              <FieldContent>
+                <FieldLabel htmlFor={showsScansId}>{t("shareLink.showScans")}</FieldLabel>
+                <FieldDescription id={showsScansDescriptionId}>
+                  {t("shareLink.showScansDescription")}
+                </FieldDescription>
+              </FieldContent>
+              <Switch
+                id={showsScansId}
+                aria-describedby={showsScansDescriptionId}
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
+            </Field>
+          )}
+        />
+      )}
       {purpose === "trade" && (
         <Controller
           name="requireGuestContact"

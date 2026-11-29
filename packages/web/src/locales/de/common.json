@@ -518,7 +518,9 @@
     "displayTitle": "TV-Anzeige",
     "displayDescription": "Öffne das auf einem Fernseher oder großen Bildschirm, um jede Karte groß anzuzeigen, sobald sie gescannt wird.",
     "copyDisplay": "Link zur TV-Anzeige kopieren",
-    "openDisplay": "Anzeige öffnen"
+    "openDisplay": "Anzeige öffnen",
+    "showScans": "Gescannte Fotos zeigen",
+    "showScansDescription": "Ausschalten, um nur das Referenzbild der Karte zu zeigen, nie deine Fotos der Karten."
   },
   "tradeOffers": {
     "declined": "Tauschangebot abgelehnt",

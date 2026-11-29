@@ -69,6 +69,7 @@ async function loadMonitorLinkClaims(
     collectionName: collection.name,
     expiresAt: lifetime.expiresAt,
     showsPrices: verified.showsPrices,
+    showsScans: verified.showsScans,
     requiresGuestContact: verified.requiresGuestContact,
     requiresGuestAccount: verified.requiresGuestAccount,
     purpose: verified.purpose,

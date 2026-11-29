@@ -25,6 +25,7 @@ export function ShareStorageLinkDialog({
       purpose,
       expiresInDays,
       showPrices,
+      showsScans,
       requireGuestContact,
       requireGuestAccount,
     }: ShareLinkOptions) => {
@@ -35,6 +36,7 @@ export function ShareStorageLinkDialog({
         purpose,
         requireGuestContact,
         requireGuestAccount,
+        showsScans,
       );
       if (!result.success || !result.data) throw new Error(result.message);
       return {

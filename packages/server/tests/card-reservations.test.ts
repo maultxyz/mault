@@ -161,6 +161,7 @@ test("catalog saves from app versions without reservation settings still parse",
   assert.equal(
     shopCatalogFormSchema.safeParse({
       ...storeAppRequest,
+      showsScans: true,
       allowsReservations: true,
       reservationsRequireAccount: false,
       reservationHoldDays: 7,

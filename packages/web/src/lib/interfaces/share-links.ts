@@ -21,6 +21,7 @@ export interface ShareLinkOptions {
   purpose: ShareLinkPurpose;
   expiresInDays: number;
   showPrices: boolean;
+  showsScans: boolean;
   requireGuestContact: boolean;
   requireGuestAccount: boolean;
 }
@@ -108,6 +109,7 @@ export interface ShareLinkDetailsData {
   expiresAt: string;
   purpose: ShareLinkPurpose;
   showsPrices: boolean;
+  showsScans: boolean;
 }
 
 export interface ShareLinkDetailsProps {

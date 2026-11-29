@@ -6,6 +6,7 @@ export interface MonitorLinkClaims {
   collectionName: string;
   expiresAt: Date;
   showsPrices: boolean;
+  showsScans: boolean;
   requiresGuestContact: boolean;
   requiresGuestAccount: boolean;
   purpose: ShareLinkPurpose;
