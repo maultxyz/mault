@@ -191,3 +191,15 @@ export interface MarqueeDrag {
   startX: number;
   startOffset: number;
 }
+
+export interface LandingStatRowItem {
+  key: string;
+  label: string;
+  value: string;
+}
+
+export interface LandingStatRowProps {
+  stats: readonly LandingStatRowItem[];
+  phoneColumnsClassName: string;
+  isEmphasized: boolean;
+}

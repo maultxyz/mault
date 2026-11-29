@@ -46,8 +46,8 @@ function StationLabel({ step, label, hint, isActive }: HeroStationLabelProps) {
 
 function StationArrow() {
   return (
-    <div className="absolute top-1/2 -left-6 z-10 hidden size-6 -translate-y-1/2 items-center justify-center rounded-full border bg-background md:flex">
-      <IconChevronRight className="size-3.5 text-foreground/70" />
+    <div className="absolute top-1/2 -left-6 z-10 hidden size-6 -translate-y-1/2 items-center justify-center md:flex">
+      <IconChevronRight className="size-4 text-foreground/70" />
     </div>
   );
 }

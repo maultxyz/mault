@@ -60,12 +60,16 @@
   },
   "stats": {
     "platform": {
-      "bins": "bacs de tri, extensibles",
-      "cardsPerHour": "cartes triées par heure",
-      "games": "jeux de cartes à collectionner reconnus"
+      "bins": "Bacs de tri, extensibles",
+      "cardsPerHour": "Cartes triées par heure",
+      "games": "Jeux de cartes à collectionner reconnus"
     },
     "community": {
-      "summary": "La communauté Mault a scanné <scanned>{{scanned}}</scanned> cartes d'une valeur de <value>{{value}}</value>."
+      "heading": "La communauté Mault en chiffres",
+      "totalScanned": "Cartes scannées",
+      "totalCardValue": "Valeur totale des cartes",
+      "calibratedDevices": "Trieuses",
+      "users": "Utilisateurs"
     }
   },
   "supportedGames": {

@@ -8,21 +8,25 @@ export function useLandingStats() {
   const games = usePublicGames();
   const metrics = usePublicMetrics();
 
-  const communityStats = {
-    totalScanned:
-      metrics === null
-        ? MISSING_LANDING_STAT_TEXT
-        : metrics.totalScanned.toLocaleString(i18n.language),
-    totalCardValue:
-      metrics?.totalCardValueCurrency == null ||
-      metrics.totalCardValue == null
-        ? MISSING_LANDING_STAT_TEXT
-        : new Intl.NumberFormat(i18n.language, {
-            style: "currency",
-            currency: metrics.totalCardValueCurrency,
-            maximumFractionDigits: 0,
-          }).format(metrics.totalCardValue),
-  };
+  const formatCount = (count: number | undefined) =>
+    count == null ? MISSING_LANDING_STAT_TEXT : count.toLocaleString(i18n.language);
+  const communityStats = [
+    { key: "totalScanned", value: formatCount(metrics?.totalScanned) },
+    {
+      key: "totalCardValue",
+      value:
+        metrics?.totalCardValueCurrency == null ||
+        metrics.totalCardValue == null
+          ? MISSING_LANDING_STAT_TEXT
+          : new Intl.NumberFormat(i18n.language, {
+              style: "currency",
+              currency: metrics.totalCardValueCurrency,
+              maximumFractionDigits: 0,
+            }).format(metrics.totalCardValue),
+    },
+    { key: "calibratedDevices", value: formatCount(metrics?.calibratedDevices) },
+    { key: "users", value: formatCount(metrics?.users) },
+  ] as const;
 
   const platformStats = [
     { key: "bins", value: SORTER_BIN_COUNT_TEXT },

@@ -48,7 +48,7 @@ export function LandingHero() {
           aria-hidden
           className="public-glow absolute -inset-x-8 -top-16 bottom-1/3 -z-10 blur-2xl"
         />
-        <div className="mb-6">
+        <div className="mb-12 md:mb-16">
           <LandingCommunityStats />
         </div>
         <div className="flex flex-col gap-10 md:gap-14">

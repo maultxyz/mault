@@ -60,12 +60,16 @@
   },
   "stats": {
     "platform": {
-      "bins": "sort bins, expandable",
-      "cardsPerHour": "cards sorted per hour",
-      "games": "trading card games recognized"
+      "bins": "Sort bins, expandable",
+      "cardsPerHour": "Cards sorted per hour",
+      "games": "Trading card games recognized"
     },
     "community": {
-      "summary": "The Mault community has scanned <scanned>{{scanned}}</scanned> cards worth <value>{{value}}</value>."
+      "heading": "The Mault community, by the numbers",
+      "totalScanned": "Cards scanned",
+      "totalCardValue": "Total card value",
+      "calibratedDevices": "Sorters",
+      "users": "Users"
     }
   },
   "supportedGames": {
