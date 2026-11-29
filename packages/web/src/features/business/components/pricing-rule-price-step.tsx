@@ -17,7 +17,10 @@ import { Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 function withFallback(fallbacks: PricingInput[], slot: number, value: PricingInput | null): PricingInput[] {
-  const slots = Array.from({ length: PRICING_RULE_FALLBACK_SLOTS }, (_, index) => fallbacks[index] ?? null);
+  const slots = Array.from(
+    { length: PRICING_RULE_FALLBACK_SLOTS },
+    (_, index): PricingInput | null => fallbacks[index] ?? null,
+  );
   slots[slot] = value;
   return slots.filter((input): input is PricingInput => input != null);
 }

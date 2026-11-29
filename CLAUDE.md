@@ -25,6 +25,7 @@ pnpm --filter @magic-vault/web instruction-images # resize public/instructions p
 pnpm --filter @magic-vault/mobile start        # Expo dev server (see packages/mobile/README.md)
 pnpm --filter @magic-vault/desktop start       # Electron shell against MAULT_URL
 pnpm --filter @magic-vault/tutorials tutorial <name> # captioned tutorial video (see the `tutorial` skill)
+pnpm --filter @magic-vault/tutorials store-images # App Store, Google Play and Chrome Web Store images (see the `tutorial` skill)
 ```
 
 Build Check (`build-check.yml`, Node 26, Python 3.13) runs all the test suites above; it doesn't validate physical USB/GPIO motion or cameras. Type-check via the `web` build (`tsc -b`) and editor diagnostics. See `CONTRIBUTING.md` (migrations, shared scanning checklist) and `README.md` (env, Neon, self-hosting).
