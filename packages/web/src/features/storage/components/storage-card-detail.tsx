@@ -24,6 +24,7 @@ import { IconBoxOff, IconTransfer } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 
 export function StorageCardDetail({
   location,
@@ -38,6 +39,7 @@ export function StorageCardDetail({
 }: StorageCardDetailProps) {
   const { t } = useTranslation("cards");
   const { t: tStorage } = useTranslation("storage");
+  const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const { removeCard, isRemoving } = useRemoveCardFromLocation();
   const { isLocked: storageLocked } = useStorageAccess();
   const { moveCards, isMoving } = useMoveCardsToLocation();
@@ -141,8 +143,8 @@ export function StorageCardDetail({
         isReviewed={stored.reviewed}
         isAutoReviewed={stored.autoReviewed}
         isDownloaded={scanned.isDownloaded}
-        marketplaceListings={stored.marketplaceListings}
-        isReadyToList={stored.isReadyToList}
+        marketplaceListings={canListOnMarketplaces ? stored.marketplaceListings : undefined}
+        isReadyToList={canListOnMarketplaces && stored.isReadyToList}
         isFoil={stored.isFoil}
         foilType={stored.foilType ?? undefined}
         stamp={stored.stamp ?? undefined}

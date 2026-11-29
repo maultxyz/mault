@@ -45,7 +45,7 @@ export function CardTagsMenu({
   };
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const availableTags = cardTagsFor(canListOnMarketplaces);
-  const tagsSet = cardTagsSetOn(tagFlags);
+  const tagsSet = cardTagsSetOn(tagFlags).filter((tag) => availableTags.includes(tag));
   const setTagName = (tag: CardTag) =>
     t(`cardTags.names.${cardTagNameKey(tag, tagFlags)}`);
   const toggle = (tag: CardTag) =>

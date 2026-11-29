@@ -1045,8 +1045,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         isReviewed={openEntry.reviewed}
         isAutoReviewed={openEntry.autoReviewed}
         isDownloaded={openEntry.isDownloaded}
-        marketplaceListings={openEntry.marketplaceListings}
-        isReadyToList={openEntry.isReadyToList}
+        marketplaceListings={canListOnMarketplaces ? openEntry.marketplaceListings : undefined}
+        isReadyToList={canListOnMarketplaces && openEntry.isReadyToList}
         storageLocation={openEntry.storageLocation}
         isFoil={openEntry.isFoil}
         foilType={openEntry.foilType}
@@ -1116,8 +1116,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
     foilType: entry.foilType,
     condition: entry.condition,
     isDownloaded: entry.isDownloaded,
-    marketplaceListings: entry.marketplaceListings,
-    isReadyToList: entry.isReadyToList,
+    marketplaceListings: canListOnMarketplaces ? entry.marketplaceListings : undefined,
+    isReadyToList: canListOnMarketplaces && entry.isReadyToList,
     hasAlternatives: !!entry.alternativeMatches?.length,
     lowConfidenceMatch: entry.lowConfidenceMatch,
     wasCorrected: entry.corrected,
@@ -1147,8 +1147,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         foilType={entry.foilType}
         condition={entry.condition}
         isDownloaded={entry.isDownloaded}
-        marketplaceListings={entry.marketplaceListings}
-        isReadyToList={entry.isReadyToList}
+        marketplaceListings={canListOnMarketplaces ? entry.marketplaceListings : undefined}
+        isReadyToList={canListOnMarketplaces && entry.isReadyToList}
         quantity={entry.quantity}
         scanIds={entry.scanIds}
       />

@@ -216,8 +216,9 @@ export default function CardDetailScreen() {
   };
   const canConfirm = !!entry && (!!entry.lowConfidenceMatch || !!entry.alternativeMatches?.length) && !entry.corrected;
   const isReviewed = !!entry?.reviewed || !!entry?.corrected;
-  const tagsSet = entry ? cardTagsSetOn(entry) : [];
-  const listedOnMarketplaces = cardMarketplaceListings(entry?.marketplaceListings);
+  const availableTags = cardTagsFor(canListOnMarketplaces);
+  const tagsSet = entry ? cardTagsSetOn(entry).filter((tag) => availableTags.includes(tag)) : [];
+  const listedOnMarketplaces = cardMarketplaceListings(canListOnMarketplaces ? entry?.marketplaceListings : null);
   const setTagName = (tag: CardTag) => t(`cardTags.names.${entry ? cardTagNameKey(tag, entry) : tag}`);
   const areMatchesOpen = matchesOpenState?.scanId === scanId ? matchesOpenState.isOpen : !isReviewed;
 

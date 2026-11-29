@@ -52,6 +52,7 @@ import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { useSessionStream } from "@/features/monitor/api/use-session-stream";
 import { useSorter } from "@/features/sorter/api/use-sorter";
 import { useOpenBuy } from "@/features/business/api/use-open-buy";
+import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import {
   buildCollectionCardsQuery,
   cardSortOptions,
@@ -295,6 +296,7 @@ export default function CollectionScreen() {
     [prefetchCollectionCard, guid],
   );
 
+  const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const renderCardTile = useCallback(
     (item: GroupedScannedCard) => (
       <CollectionCardTile
@@ -305,12 +307,22 @@ export default function CollectionScreen() {
         onOpen={openCard}
         onPrefetch={prefetchCard}
         onShowActions={setActionsEntry}
+        showsListingState={canListOnMarketplaces}
         isSelecting={selection.isSelecting}
         isSelected={selection.isSelected(item.scanIds?.length ? item.scanIds : [item.scanId])}
         onToggleSelected={toggleSelectedEntry}
       />
     ),
-    [tileWidth, pricing, openCard, prefetchCard, selection.isSelecting, selection.isSelected, toggleSelectedEntry],
+    [
+      tileWidth,
+      pricing,
+      openCard,
+      prefetchCard,
+      canListOnMarketplaces,
+      selection.isSelecting,
+      selection.isSelected,
+      toggleSelectedEntry,
+    ],
   );
   const allSelected = totalCards != null && totalCards > 0 && selection.selectedCount >= totalCards;
   const collectionMenuOptions =

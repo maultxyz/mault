@@ -18,6 +18,7 @@ export interface CollectionCardTileProps {
   onOpen: (scanId: string) => void;
   onPrefetch: (scanId: string) => void;
   onShowActions: (item: GroupedScannedCard) => void;
+  showsListingState?: boolean;
   isSelecting?: boolean;
   isSelected?: boolean;
   onToggleSelected?: (item: GroupedScannedCard) => void;

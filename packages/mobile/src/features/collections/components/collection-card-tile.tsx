@@ -13,6 +13,7 @@ export const CollectionCardTile = memo(function CollectionCardTile({
   onOpen,
   onPrefetch,
   onShowActions,
+  showsListingState = false,
   isSelecting = false,
   isSelected = false,
   onToggleSelected,
@@ -31,8 +32,8 @@ export const CollectionCardTile = memo(function CollectionCardTile({
         caption={price != null ? pricing.format(price) : `${item.card.set.toUpperCase()} #${item.card.collectorNumber}`}
         {...cardArtSources(item.card.image)}
         quantity={item.quantity}
-        listedMarketplaceNames={listedMarketplaceNames(item.marketplaceListings)}
-        isReadyToList={item.isReadyToList}
+        listedMarketplaceNames={listedMarketplaceNames(showsListingState ? item.marketplaceListings : null)}
+        isReadyToList={showsListingState && item.isReadyToList}
         reviewStatus={reviewStatus}
         selected={isSelected}
         onPress={() => (isSelecting ? onToggleSelected?.(item) : onOpen(item.scanId))}
