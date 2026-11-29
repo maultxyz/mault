@@ -1,4 +1,4 @@
-import type { AdminUserSummary, OrgRole } from "@magic-vault/shared";
+import type { AdminOrganizationSummary, AdminUserSummary, OrgRole } from "@magic-vault/shared";
 
 export interface AuthProvider {
   verifyToken(token: string): Promise<{ sub: string } | null>;
@@ -13,6 +13,8 @@ export interface AuthProvider {
   getUserDisplayName(userId: string): Promise<string>;
 
   searchUsers(query: string, limit: number): Promise<AdminUserSummary[]>;
+  searchOrganisations(query: string, limit: number): Promise<AdminOrganizationSummary[]>;
+  listOrganisationUsers(orgId: string): Promise<AdminUserSummary[]>;
   listUserOrganisations(
     userId: string,
   ): Promise<{ id: string; name: string; role: string }[]>;

@@ -121,6 +121,48 @@ export const neonAuthProvider: AuthProvider = {
     return rows.rows;
   },
 
+  async searchOrganisations(query, limit) {
+    const pattern = `%${query}%`;
+    const rows = await db.execute<{ id: string; name: string; memberCount: number }>(sql`
+      SELECT o.id, o.name,
+        (SELECT count(*)::int FROM neon_auth.member m WHERE m."organizationId" = o.id) AS "memberCount"
+      FROM neon_auth.organization o
+      WHERE ${
+        query
+          ? sql`o.name ILIKE ${pattern} OR EXISTS (
+              SELECT 1
+              FROM neon_auth.member om
+              JOIN neon_auth.user ou ON ou.id = om."userId"
+              WHERE om."organizationId" = o.id
+                AND (ou.name ILIKE ${pattern} OR ou.email ILIKE ${pattern})
+            )`
+          : sql`true`
+      }
+      ORDER BY o.name
+      LIMIT ${limit}
+    `);
+    return rows.rows;
+  },
+
+  async listOrganisationUsers(orgId) {
+    const rows = await db.execute<{
+      id: string;
+      name: string | null;
+      email: string;
+      role: string;
+      orgs: AdminUserSummary["orgs"];
+    }>(sql`
+      SELECT u.id, u.name, u.email, u.role,
+        json_build_array(json_build_object('id', o.id, 'name', o.name, 'role', m.role)) AS orgs
+      FROM neon_auth.member m
+      JOIN neon_auth.user u ON u.id = m."userId"
+      JOIN neon_auth.organization o ON o.id = m."organizationId"
+      WHERE m."organizationId" = ${orgId}
+      ORDER BY u.email
+    `);
+    return rows.rows;
+  },
+
   async listUserOrganisations(userId) {
     const rows = await db.execute<{ id: string; name: string; role: string }>(
       sql`

@@ -5,11 +5,10 @@
   },
   "sections": {
     "cards": "Spiele und Karten",
-    "users": "Benutzer",
+    "users": "Organisationen",
     "plans": "Tarife",
     "discord": "Discord",
     "sounds": "Sounds",
-    "deleted": "Gelöscht und nicht erkannt",
     "shortLinks": "Kurzlinks",
     "shareLinks": "Freigabelinks",
     "hardware": "Hardware",
@@ -306,12 +305,7 @@
     "dumpError": "Datenbank konnte nicht geleert werden"
   },
   "impersonationUsersManager": {
-    "heading": "Als Benutzer anmelden",
-    "description": "Suche einen Benutzer, um die App aus dessen Sicht zu sehen (für Support/Debugging)",
-    "searchPlaceholder": "Nach Name, E-Mail oder Organisation suchen...",
-    "startTyping": "Beginne mit der Eingabe eines Namens, einer E-Mail oder einer Organisation, um zu suchen",
     "empty": "Keine Benutzer gefunden",
-    "noOrgs": "Keine Organisationen",
     "adminBadge": "Admin",
     "cannotImpersonateAdmin": "Ein anderer Admin kann nicht imitiert werden",
     "moderatorBadge": "Moderator",
@@ -510,13 +504,11 @@
   },
   "deletedItems": {
     "typeLabel": "Elementtyp",
-    "heading": "Gelöschte Elemente",
-    "description": "Alles, was in einer Organisation gelöscht wurde, außer gescannten Karten. Beim Wiederherstellen wird ein Element genau so zurückgesetzt, wie es war.",
-    "searchPlaceholder": "Nach Name oder Organisation suchen",
+    "description": "Alles, was hier gelöscht wurde, außer gescannten Karten. Beim Wiederherstellen kommt ein Element genau so zurück, wie es war.",
+    "searchPlaceholder": "Nach Name suchen",
     "allTypes": "Alle Typen",
     "empty": "Es wurde nichts gelöscht",
     "restore": "Wiederherstellen",
-    "global": "Global",
     "lastUpdated": "Zuletzt geändert {{date}}",
     "types": {
       "collection": "Sammlung",
@@ -862,5 +854,23 @@
         "description": "Bereit zum Einstellen, Abzeichen, Tags und Filter für eingestellte Karten, der Bereich zum Einstellen unter Kaufen und Verkaufen sowie die API der Erweiterung Mault Pricing Tool."
       }
     }
+  },
+  "organizations": {
+    "heading": "Organisationen",
+    "description": "Finde eine Organisation, um ihre Benutzer zu sehen oder etwas Gelöschtes wiederherzustellen. Die Suche findet Organisationsnamen sowie Namen und E-Mail-Adressen von Mitgliedern.",
+    "searchPlaceholder": "Organisationen oder Mitglieder suchen...",
+    "loadFailed": "Die Organisationen konnten nicht geladen werden.",
+    "empty": "Keine Organisationen gefunden",
+    "memberCount_one": "{{count}} Mitglied",
+    "memberCount_other": "{{count}} Mitglieder",
+    "limitNote": "Es werden die ersten {{count}} Organisationen angezeigt. Suche, um die Liste einzugrenzen.",
+    "usersButton": "Benutzer",
+    "deletedButton": "Gelöschte Elemente",
+    "usersTitle": "Benutzer in {{name}}",
+    "usersDescription": "Gib dich als Benutzer aus, um die App so zu sehen wie er, für Support und Fehlersuche.",
+    "usersLoadFailed": "Die Benutzer dieser Organisation konnten nicht geladen werden.",
+    "deletedTitle": "Gelöschte Elemente in {{name}}",
+    "platform": "Plattform",
+    "platformDetail": "Elemente, die zu keiner Organisation gehören, etwa Spiele und Ankündigungen"
   }
 }

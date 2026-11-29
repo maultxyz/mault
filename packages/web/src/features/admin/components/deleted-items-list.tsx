@@ -1,17 +1,10 @@
 import { DividedRowsSkeleton } from "@/components/divided-rows-skeleton";
 import { EmptyState } from "@/components/empty-state";
 import { ListPagination } from "@/components/list-pagination";
-import { SettingsSection } from "@/components/settings-section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/native-select";
 import {
   deletedItemsQueryOptions,
   restoreDeletedItem,
@@ -21,7 +14,7 @@ import {
   ALL_DELETED_ITEM_TYPES,
   DELETED_ITEM_TYPE_FILTERS,
 } from "@/lib/constants/admin";
-import type { DeletedItemTypeFilter } from "@/lib/interfaces/admin";
+import type { DeletedItemsListProps, DeletedItemTypeFilter } from "@/lib/interfaces/admin";
 import { SEARCH_DEBOUNCE_MS } from "@/lib/constants/timing";
 import { toServerPagination } from "@/lib/pagination";
 import { toast } from "@/lib/toast";
@@ -31,7 +24,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-export function DeletedItemsManager() {
+export function DeletedItemsList({ orgId }: DeletedItemsListProps) {
   const { t, i18n } = useTranslation("admin");
   const queryClient = useQueryClient();
   const [typeFilter, setTypeFilter] = useState<DeletedItemTypeFilter>(
@@ -47,6 +40,7 @@ export function DeletedItemsManager() {
     deletedItemsQueryOptions({
       page,
       search: debouncedSearch,
+      orgId,
       type: typeFilter === ALL_DELETED_ITEM_TYPES ? null : typeFilter,
     }),
   );
@@ -73,10 +67,8 @@ export function DeletedItemsManager() {
       : t(`deletedItems.types.${type}`);
 
   return (
-    <SettingsSection
-      heading={t("deletedItems.heading")}
-      description={t("deletedItems.description")}
-    >
+    <div className="flex flex-col gap-3 p-3">
+      <p className="text-sm text-foreground/70">{t("deletedItems.description")}</p>
       <div className="flex flex-col gap-2 sm:flex-row">
         <Input
           value={search}
@@ -88,27 +80,23 @@ export function DeletedItemsManager() {
           aria-label={t("deletedItems.searchPlaceholder")}
           data-hotkey-search
         />
-        <Select
+        <NativeSelect
+          className="sm:w-48"
+          aria-label={t("deletedItems.typeLabel")}
           value={typeFilter}
-          onValueChange={(value) => {
-            setTypeFilter(value as DeletedItemTypeFilter);
+          onChange={(event) => {
+            const selected = DELETED_ITEM_TYPE_FILTERS.find((type) => type === event.target.value);
+            if (!selected) return;
+            setTypeFilter(selected);
             pagination.setPage(1);
           }}
         >
-          <SelectTrigger
-            className="w-full sm:w-48"
-            aria-label={t("deletedItems.typeLabel")}
-          >
-            <SelectValue>{typeLabel(typeFilter)}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {DELETED_ITEM_TYPE_FILTERS.map((type) => (
-              <SelectItem key={type} value={type}>
-                {typeLabel(type)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          {DELETED_ITEM_TYPE_FILTERS.map((type) => (
+            <option key={type} value={type}>
+              {typeLabel(type)}
+            </option>
+          ))}
+        </NativeSelect>
       </div>
 
       {itemsQuery.isLoading ? (
@@ -121,7 +109,6 @@ export function DeletedItemsManager() {
         />
       ) : (
         <>
-          <ListPagination alignsEnd pagination={pagination} />
           <div className="divide-y divide-border">
             {pagination.pageItems.map((item) => {
               const restoring =
@@ -130,7 +117,7 @@ export function DeletedItemsManager() {
               return (
                 <div
                   key={`${item.type}-${item.guid}`}
-                  className="flex items-center gap-3 px-4 py-2.5"
+                  className="flex items-center gap-3 py-2.5"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
@@ -144,7 +131,6 @@ export function DeletedItemsManager() {
                     <p className="truncate text-xs text-foreground/70">
                       {[
                         item.detail,
-                        item.orgName ?? t("deletedItems.global"),
                         t("deletedItems.lastUpdated", {
                           date: new Date(item.updatedAt).toLocaleString(
                             i18n.language,
@@ -172,9 +158,9 @@ export function DeletedItemsManager() {
               );
             })}
           </div>
-          <ListPagination alignsEnd pagination={pagination} />
+          <ListPagination compact pagination={pagination} />
         </>
       )}
-    </SettingsSection>
+    </div>
   );
 }

@@ -4,6 +4,12 @@ export interface ImpersonationOrgSummary {
   role: string;
 }
 
+export interface AdminOrganizationSummary {
+  id: string;
+  name: string;
+  memberCount: number;
+}
+
 export interface AdminUserSummary {
   id: string;
   name: string | null;

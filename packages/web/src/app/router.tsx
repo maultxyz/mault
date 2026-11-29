@@ -259,9 +259,6 @@ const AdminSoundsPage = lazyRoute(
     ["admin", "sounds"],
   ),
 );
-const AdminDeletedPage = lazyRoute(
-  withNamespaces(() => import("@/app/routes/app/admin/deleted"), ["admin"]),
-);
 const AdminHardwarePage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/admin/hardware"), ["admin"]),
 );
@@ -805,11 +802,11 @@ export const routes: RouteObject[] = [
                       },
                       {
                         path: "deleted",
-                        element: <AdminDeletedPage />,
+                        element: <Navigate to="../users" replace />,
                       },
                       {
                         path: "unmatched",
-                        element: <Navigate to="../deleted" replace />,
+                        element: <Navigate to="../users" replace />,
                       },
                       {
                         path: "short-links",

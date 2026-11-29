@@ -5,11 +5,10 @@
   },
   "sections": {
     "cards": "Games and cards",
-    "users": "Users",
+    "users": "Organizations",
     "plans": "Plans",
     "discord": "Discord",
     "sounds": "Sounds",
-    "deleted": "Deleted and unmatched",
     "shortLinks": "Short links",
     "shareLinks": "Share links",
     "hardware": "Hardware",
@@ -306,12 +305,7 @@
     "dumpError": "Failed to dump database"
   },
   "impersonationUsersManager": {
-    "heading": "Impersonate User",
-    "description": "Search for a user to view the app as them, for support/debugging",
-    "searchPlaceholder": "Search by name, email or organization...",
-    "startTyping": "Start typing a name, email or organization to search",
     "empty": "No users found",
-    "noOrgs": "No organizations",
     "adminBadge": "Admin",
     "cannotImpersonateAdmin": "Can't impersonate another admin",
     "moderatorBadge": "Moderator",
@@ -573,13 +567,11 @@
   },
   "deletedItems": {
     "typeLabel": "Item type",
-    "heading": "Deleted items",
-    "description": "Everything deleted in any organization, except scanned cards. Restoring puts an item back exactly as it was.",
-    "searchPlaceholder": "Search by name or organization",
+    "description": "Everything deleted here, except scanned cards. Restoring puts an item back exactly as it was.",
+    "searchPlaceholder": "Search by name",
     "allTypes": "All types",
     "empty": "Nothing has been deleted",
     "restore": "Restore",
-    "global": "Global",
     "lastUpdated": "Last changed {{date}}",
     "types": {
       "collection": "Collection",
@@ -862,5 +854,23 @@
         "description": "Ready to list, listed badges, tags and filters, the Buy and sell listing panel, and the Mault Pricing Tool extension's API."
       }
     }
+  },
+  "organizations": {
+    "heading": "Organizations",
+    "description": "Find an organization to see its users or restore something it deleted. Search matches organization names and member names or emails.",
+    "searchPlaceholder": "Search organizations or members...",
+    "loadFailed": "Couldn't load organizations.",
+    "empty": "No organizations found",
+    "memberCount_one": "{{count}} member",
+    "memberCount_other": "{{count}} members",
+    "limitNote": "Showing the first {{count}} organizations. Search to narrow the list.",
+    "usersButton": "Users",
+    "deletedButton": "Deleted items",
+    "usersTitle": "Users in {{name}}",
+    "usersDescription": "Impersonate a user to see the app as they do, for support and debugging.",
+    "usersLoadFailed": "Couldn't load this organization's users.",
+    "deletedTitle": "Deleted items in {{name}}",
+    "platform": "Platform",
+    "platformDetail": "Items that belong to no organization, such as games and announcements"
   }
 }
