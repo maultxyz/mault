@@ -4,7 +4,6 @@ import type {
   SELL_PRICE_MODES,
 } from "../constants/business.constant";
 import type { MarketplaceKey } from "./marketplaces.interface";
-import type { PriceLabelRoundingMode } from "./price-labels.interface";
 import type { PricingRule } from "./pricing-rules.interface";
 import type {
   ORDER_BULK_ACTIONS,
