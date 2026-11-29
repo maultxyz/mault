@@ -856,6 +856,10 @@
       "accountDeletion": {
         "name": "Suppression du compte",
         "description": "Supprimer le compte sur la page Compte de l'application web et de l'application mobile. Le serveur a aussi besoin de NEON_API_KEY, NEON_PROJECT_ID et NEON_BRANCH_ID."
+      },
+      "thermalRollLabels": {
+        "name": "Étiquettes sur rouleau thermique",
+        "description": "Ajoute le rouleau thermique 40 x 30 mm aux types d'étiquettes des pages d'étiquettes de rangement et d'étiquettes de prix."
       }
     }
   },

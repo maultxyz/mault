@@ -989,7 +989,7 @@
     "printForLot": "Imprimer les étiquettes de prix",
     "form": {
       "title": "Étiquettes",
-      "description": "Choisissez les cartes et la planche Avery sur laquelle vous imprimez.",
+      "description": "Choisissez les cartes et les étiquettes sur lesquelles vous imprimez.",
       "source": "Cartes de",
       "showPrices": "Afficher les prix",
       "showPricesHint": "Désactivez pour imprimer des étiquettes avec seulement la carte et son code de rangement.",

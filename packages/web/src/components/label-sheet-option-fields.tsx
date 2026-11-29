@@ -7,7 +7,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { LABEL_SHEET_TEMPLATE_IDS } from "@/lib/constants/label-sheets";
+import { useAvailableLabelSheetTemplateIds } from "@/hooks/use-available-label-sheet-template-ids";
+import { LABEL_SHEET_TEMPLATES } from "@/lib/constants/label-sheets";
+import { isLabelRoll } from "@/lib/label-sheet";
 import type {
   LabelSheetOptionFieldsProps,
   LabelSheetTemplateId,
@@ -25,6 +27,8 @@ export function LabelSheetOptionFields({
   const templateFieldId = `${idPrefix}-template`;
   const startPositionId = `${idPrefix}-start-position`;
   const startPositionHintId = `${startPositionId}-hint`;
+  const availableTemplateIds = useAvailableLabelSheetTemplateIds(templateId);
+  const isRoll = isLabelRoll(LABEL_SHEET_TEMPLATES[templateId]);
   return (
     <>
       <Field>
@@ -32,14 +36,17 @@ export function LabelSheetOptionFields({
         <Select
           value={templateId}
           onValueChange={(value) => {
-            if (value) onTemplateIdChange(value as LabelSheetTemplateId);
+            if (!value) return;
+            const nextTemplateId = value as LabelSheetTemplateId;
+            if (isLabelRoll(LABEL_SHEET_TEMPLATES[nextTemplateId])) startPositionField.onChange(1);
+            onTemplateIdChange(nextTemplateId);
           }}
         >
           <SelectTrigger id={templateFieldId} className="w-full">
             <SelectValue>{t(`labelSheets.templates.${templateId}`)}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {LABEL_SHEET_TEMPLATE_IDS.map((optionTemplateId) => (
+            {availableTemplateIds.map((optionTemplateId) => (
               <SelectItem key={optionTemplateId} value={optionTemplateId}>
                 {t(`labelSheets.templates.${optionTemplateId}`)}
               </SelectItem>
@@ -47,26 +54,28 @@ export function LabelSheetOptionFields({
           </SelectContent>
         </Select>
       </Field>
-      <Field data-invalid={startPositionError ? true : undefined}>
-        <FieldLabel htmlFor={startPositionId}>{t("labelSheets.startPosition")}</FieldLabel>
-        <Input
-          id={startPositionId}
-          type="number"
-          inputMode="numeric"
-          min={1}
-          name={startPositionField.name}
-          ref={startPositionField.ref}
-          onBlur={startPositionField.onBlur}
-          value={Number.isNaN(startPositionField.value) ? "" : startPositionField.value}
-          onChange={(event) => startPositionField.onChange(event.target.valueAsNumber)}
-          aria-invalid={!!startPositionError}
-          aria-describedby={startPositionHintId}
-        />
-        <p id={startPositionHintId} className="text-xs text-foreground/70">
-          {t("labelSheets.startPositionHint")}
-        </p>
-        {startPositionError && <FieldError errors={[startPositionError]} />}
-      </Field>
+      {!isRoll && (
+        <Field data-invalid={startPositionError ? true : undefined}>
+          <FieldLabel htmlFor={startPositionId}>{t("labelSheets.startPosition")}</FieldLabel>
+          <Input
+            id={startPositionId}
+            type="number"
+            inputMode="numeric"
+            min={1}
+            name={startPositionField.name}
+            ref={startPositionField.ref}
+            onBlur={startPositionField.onBlur}
+            value={Number.isNaN(startPositionField.value) ? "" : startPositionField.value}
+            onChange={(event) => startPositionField.onChange(event.target.valueAsNumber)}
+            aria-invalid={!!startPositionError}
+            aria-describedby={startPositionHintId}
+          />
+          <p id={startPositionHintId} className="text-xs text-foreground/70">
+            {t("labelSheets.startPositionHint")}
+          </p>
+          {startPositionError && <FieldError errors={[startPositionError]} />}
+        </Field>
+      )}
     </>
   );
 }

@@ -1,5 +1,8 @@
 import type { LabelSheetProps } from "@/lib/interfaces/label-sheets";
-import { labelsPerSheet, layoutLabelSheetPages } from "@/lib/label-sheet";
+import { LABEL_ROLL_PREVIEW_SCALE } from "@/lib/constants/label-sheets";
+import { isLabelRoll, labelsPerSheet, layoutLabelSheetPages, toCssMillimetres } from "@/lib/label-sheet";
+import { cn } from "@/lib/utils";
+import type { CSSProperties } from "react";
 
 export function LabelSheet({
   template,
@@ -15,8 +18,20 @@ export function LabelSheet({
     x: template.marginLeft + (slot % template.columns) * template.horizontalPitch,
     y: template.marginTop + Math.floor(slot / template.columns) * template.verticalPitch,
   }));
+  const isRoll = isLabelRoll(template);
+  const pageSizeStyle = {
+    "--label-page-width": toCssMillimetres(template.pageWidth),
+    "--label-page-height": toCssMillimetres(template.pageHeight),
+    "--label-preview-width": toCssMillimetres(template.pageWidth * (isRoll ? LABEL_ROLL_PREVIEW_SCALE : 1)),
+  } as CSSProperties;
   return (
-    <div className="flex flex-col gap-6 md:gap-2 print:block">
+    <div
+      style={pageSizeStyle}
+      className={cn(
+        "print:block",
+        isRoll ? "flex flex-wrap justify-center gap-3" : "flex flex-col gap-6 md:gap-2",
+      )}
+    >
       {pages.map((page) => (
         <svg
           key={page.pageNumber}
@@ -26,7 +41,10 @@ export function LabelSheet({
             page.pageNumber,
           )}
           viewBox={`0 0 ${template.pageWidth} ${template.pageHeight}`}
-          className="mx-auto block w-full max-w-[215.9mm] bg-white ring-1 ring-border print:h-[279.4mm] print:w-[215.9mm] print:max-w-none print:break-after-page print:ring-0 print:last:break-after-auto"
+          className={cn(
+            "block max-w-(--label-preview-width) bg-white ring-1 ring-border print:h-(--label-page-height) print:w-(--label-page-width) print:max-w-none print:break-after-page print:ring-0 print:last:break-after-auto",
+            isRoll ? "w-(--label-preview-width) rounded-sm" : "mx-auto w-full",
+          )}
         >
           <g className="print:hidden">
             {slots.map((slot) => (

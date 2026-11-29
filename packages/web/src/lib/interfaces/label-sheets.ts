@@ -61,3 +61,7 @@ export interface LabelBrandProps {
   fontSize: number;
   className?: string;
 }
+
+export interface LabelPrintRootProps {
+  children: ReactNode;
+}

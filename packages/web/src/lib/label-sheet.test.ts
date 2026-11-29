@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LABEL_SHEET_TEMPLATES } from "@/lib/constants/label-sheets";
-import { layoutLabelSheetPages } from "@/lib/label-sheet";
+import { isLabelRoll, labelSheetPrintPageStyle, layoutLabelSheetPages } from "@/lib/label-sheet";
 
 describe("layoutLabelSheetPages", () => {
   const template = LABEL_SHEET_TEMPLATES["avery-5160"];
@@ -23,5 +23,25 @@ describe("layoutLabelSheetPages", () => {
 
   it("returns no pages without items", () => {
     expect(layoutLabelSheetPages(template, 0, 1)).toEqual([]);
+  });
+});
+
+describe("thermal roll labels", () => {
+  const roll = LABEL_SHEET_TEMPLATES["thermal-40x30"];
+
+  it("prints one 40 x 30 mm label per page at the page origin", () => {
+    const pages = layoutLabelSheetPages(roll, 3, 1);
+    expect(isLabelRoll(roll)).toBe(true);
+    expect(pages.map((page) => page.placements)).toEqual([
+      [{ x: 0, y: 0, itemIndex: 0 }],
+      [{ x: 0, y: 0, itemIndex: 1 }],
+      [{ x: 0, y: 0, itemIndex: 2 }],
+    ]);
+  });
+
+  it("sizes the printed page to the label and keeps sheets on Letter", () => {
+    expect(labelSheetPrintPageStyle(roll)).toContain("size: 40mm 30mm");
+    expect(labelSheetPrintPageStyle(LABEL_SHEET_TEMPLATES["avery-5160"])).toContain("size: 215.9mm 279.4mm");
+    expect(isLabelRoll(LABEL_SHEET_TEMPLATES["avery-5160"])).toBe(false);
   });
 });

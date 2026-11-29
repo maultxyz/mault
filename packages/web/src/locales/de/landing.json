@@ -61,11 +61,15 @@
   "stats": {
     "platform": {
       "bins": "Sortierfächer, erweiterbar",
-      "cardsPerHour": "sortierte Karten pro Stunde",
-      "games": "erkannte Sammelkartenspiele"
+      "cardsPerHour": "Sortierte Karten pro Stunde",
+      "games": "Erkannte Sammelkartenspiele"
     },
     "community": {
-      "summary": "Die Mault-Community hat <scanned>{{scanned}}</scanned> Karten im Wert von <value>{{value}}</value> gescannt."
+      "heading": "Die Mault-Community in Zahlen",
+      "totalScanned": "Gescannte Karten",
+      "totalCardValue": "Gesamtwert der Karten",
+      "calibratedDevices": "Sortierer",
+      "users": "Nutzer"
     }
   },
   "supportedGames": {

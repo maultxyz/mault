@@ -247,7 +247,7 @@
     },
     "form": {
       "title": "Etikettenbogen",
-      "description": "Wähle die Lagerorte und den Avery-Bogen, auf den du druckst.",
+      "description": "Wähle die Lagerorte und die Etiketten, auf die du druckst.",
       "locations_one": "{{count}} Lagerort ausgewählt",
       "locations_other": "{{count}} Lagerorte ausgewählt",
       "selectAll": "Alle auswählen",

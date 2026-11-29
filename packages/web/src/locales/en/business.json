@@ -989,7 +989,7 @@
     "printForLot": "Print price labels",
     "form": {
       "title": "Labels",
-      "description": "Pick the cards and the Avery sheet you are printing on.",
+      "description": "Pick the cards and the labels you are printing on.",
       "source": "Cards from",
       "showPrices": "Show prices",
       "showPricesHint": "Turn off to print labels with the card and its storage code only.",

@@ -190,3 +190,6 @@ export const MARKETING_CARD_CLASS =
 export const MISSING_LANDING_STAT_TEXT = "–";
 export const SORTER_BIN_COUNT_TEXT = "11";
 export const SORTER_CARDS_PER_HOUR_TEXT = "1,000";
+
+export const LANDING_STAT_DIVIDER_CLASS =
+  "md:not-first:before:absolute md:not-first:before:top-1/2 md:not-first:before:left-0 md:not-first:before:h-8 md:not-first:before:w-px md:not-first:before:-translate-y-1/2 md:not-first:before:bg-border md:not-first:before:content-['']";

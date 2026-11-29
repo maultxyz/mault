@@ -1,4 +1,7 @@
-import { LABEL_SHEET_AVERAGE_CHARACTER_WIDTH_RATIO } from "@/lib/constants/label-sheets";
+import {
+  LABEL_SHEET_AVERAGE_CHARACTER_WIDTH_RATIO,
+  LABEL_SHEET_PRINT_HIDE_APP_STYLE,
+} from "@/lib/constants/label-sheets";
 import type {
   LabelSheetPage,
   LabelSheetTemplate,
@@ -6,6 +9,18 @@ import type {
 
 export function labelsPerSheet(template: LabelSheetTemplate): number {
   return template.columns * template.rows;
+}
+
+export function isLabelRoll(template: LabelSheetTemplate): boolean {
+  return labelsPerSheet(template) === 1;
+}
+
+export function toCssMillimetres(length: number): string {
+  return `${Number(length.toFixed(2))}mm`;
+}
+
+export function labelSheetPrintPageStyle(page: { pageWidth: number; pageHeight: number }): string {
+  return `@page { size: ${toCssMillimetres(page.pageWidth)} ${toCssMillimetres(page.pageHeight)}; margin: 0; } ${LABEL_SHEET_PRINT_HIDE_APP_STYLE}`;
 }
 
 export function layoutLabelSheetPages(

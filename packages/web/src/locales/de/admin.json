@@ -856,6 +856,10 @@
       "accountDeletion": {
         "name": "Kontolöschung",
         "description": "Konto löschen auf der Kontoseite der Web-App und der mobilen App. Der Server braucht dafür außerdem NEON_API_KEY, NEON_PROJECT_ID und NEON_BRANCH_ID."
+      },
+      "thermalRollLabels": {
+        "name": "Etiketten auf Thermorolle",
+        "description": "Fügt die Thermorolle mit 40 x 30 mm als Etikettentyp auf den Seiten für Lager- und Preisetiketten hinzu."
       }
     }
   },

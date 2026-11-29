@@ -13,4 +13,9 @@ export interface CardValueMetrics {
   totalCardValueCurrency?: string;
 }
 
-export interface PublicMetrics extends ScanMetrics, CardValueMetrics {}
+export interface CommunityCountMetrics {
+  calibratedDevices?: number;
+  users?: number;
+}
+
+export interface PublicMetrics extends ScanMetrics, CardValueMetrics, CommunityCountMetrics {}

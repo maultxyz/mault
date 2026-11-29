@@ -856,6 +856,10 @@
       "accountDeletion": {
         "name": "Account deletion",
         "description": "Delete account on the Account page of the web app and the mobile app. It also needs NEON_API_KEY, NEON_PROJECT_ID and NEON_BRANCH_ID on the server."
+      },
+      "thermalRollLabels": {
+        "name": "Thermal roll labels",
+        "description": "Adds the 40 x 30 mm thermal roll to the label type on the storage labels and price labels pages."
       }
     }
   },
