@@ -3,6 +3,7 @@ import type {
   TcgplayerHandListingItem,
   TcgplayerListing,
   TcgplayerListingMethod,
+  TcgplayerPricesSentGroup,
   TcgplayerSyncMode,
 } from "@magic-vault/shared";
 import type { MESSAGE_TYPES, PANEL_COMMANDS } from "./constants";
@@ -23,6 +24,7 @@ export interface PendingSync {
   filename: string;
   mode: TcgplayerSyncMode;
   cardIdsToMarkListed: string[];
+  pricesSent?: TcgplayerPricesSentGroup[];
   newCopyCount: number;
   priceUpdateCount: number;
   createdAt: string;
@@ -40,6 +42,7 @@ export interface HandListing {
   method: Exclude<TcgplayerListingMethod, "csvImport">;
   mode: TcgplayerSyncMode;
   items: TcgplayerHandListingItem[];
+  pricesSent?: (TcgplayerPricesSentGroup | null)[];
   currentIndex: number;
   createdAt: string;
   savingItemIndex?: number | null;

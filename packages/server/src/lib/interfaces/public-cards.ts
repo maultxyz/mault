@@ -17,6 +17,7 @@ export interface PublicCardBrowseScope {
   hidesCardsReservedByOpenPicks: boolean;
   hidesCardsHeldByReservations: boolean;
   showsPrices: boolean;
+  showsScans: boolean;
   usesSellPrices?: boolean;
   readsCacheKey: string | null;
 }

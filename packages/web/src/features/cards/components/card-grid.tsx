@@ -30,6 +30,8 @@ import { useCardFilters } from "@/features/cards/api/use-card-filters";
 import { useFoilOptions } from "@/features/cards/api/use-foil-options";
 import { CardDetailPanel } from "@/features/cards/components/card-detail-panel";
 import { CardDetailPanelSkeleton } from "@/features/cards/components/card-detail-panel-skeleton";
+import { CardDetailOverlay } from "@/features/cards/components/card-detail-overlay";
+import { useEffectiveCardDetailViewMode } from "@/hooks/use-card-detail-view-mode";
 import { ScannedCardGridSkeleton } from "@/features/cards/components/scanned-card-grid-skeleton";
 import { AddCardDialog } from "@/features/cards/components/add-card-dialog";
 import { QuickAddDialog } from "@/features/cards/components/quick-add-dialog";
@@ -149,7 +151,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { setPageSize, usePageSize } from "@/lib/page-size-store";
 import { useTranslation } from "react-i18next";
 import {
@@ -399,8 +401,11 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
     openPosition && openPosition.entry.scanId === openScanId
       ? openPosition.entry
       : null;
+  const detailViewMode = useEffectiveCardDetailViewMode(isReviewing);
+  const showsDetailInPlace = detailViewMode === "page";
   const isCardListHidden =
-    isGridReviewing || (!!openScanId && (openPositionPending || !!openEntry));
+    isGridReviewing ||
+    (showsDetailInPlace && !!openScanId && (openPositionPending || !!openEntry));
   const [reviewTotal, setReviewTotal] = useState<number | null>(null);
   const { data: reviewCount } = useQuery({
     ...collectionCardsCountQueryOptions(collectionGuid, reviewQuery),
@@ -1024,8 +1029,9 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
     );
   }
 
+  let openCardDetail: ReactNode = null;
   if (openScanId && !openEntry && openPositionPending) {
-    return <CardDetailPanelSkeleton />;
+    openCardDetail = <CardDetailPanelSkeleton />;
   }
 
   if (openEntry) {
@@ -1096,15 +1102,18 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         onReviewed={reviewQueueStore.markReviewed}
       />
     );
-    if (!readOnly) return detailPanel;
-    return (
+    openCardDetail = readOnly ? (
       <CardDetailScopeContext
         value={{ collection: viewedCollection, actions: viewedCardActions }}
       >
         {detailPanel}
       </CardDetailScopeContext>
+    ) : (
+      detailPanel
     );
   }
+
+  if (showsDetailInPlace && openCardDetail) return openCardDetail;
 
   const toCardTableRow = (entry: GroupedScannedCard) => ({
     scanId: entry.scanId,
@@ -1623,6 +1632,16 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
           className="mt-4"
         />
       </DeleteDialog>
+      {detailViewMode !== "page" && (
+        <CardDetailOverlay
+          mode={detailViewMode}
+          open={!!openCardDetail}
+          title={openEntry?.card.name ?? t("cardDetailPanel.cardDetailsFallback")}
+          onClose={() => setOpenScanId(null)}
+        >
+          {openCardDetail}
+        </CardDetailOverlay>
+      )}
     </>
   );
 }

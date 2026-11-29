@@ -40,6 +40,7 @@ export function PricingRuleSummaryCard({ rule, className }: PricingRuleSummaryPr
   return (
     <aside
       aria-label={t("pricingRules.summary.heading")}
+      data-tour="pricing-rule-summary"
       className={cn("flex flex-col gap-4 rounded-card bg-card p-4", className)}
     >
       <h2 className="text-base font-semibold">{t("pricingRules.summary.heading")}</h2>

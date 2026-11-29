@@ -7,7 +7,7 @@ import type {
   BUSINESS_SECTION_VIEWS,
   PICK_IMPORT_CREATE_MODES,
   PICK_IMPORT_STEPS,
-  PRICING_SETTINGS_TABS,
+  BUSINESS_PRICING_TABS,
   SET_PRICES_TABS,
 } from "@/lib/constants/business";
 import type { CardListFile } from "@/lib/interfaces/card-list-import";
@@ -33,6 +33,7 @@ import type {
   CsvOrderImportResult,
   CsvImportComposition,
   CardCondition,
+  CardSellPriceChange,
   CardPricing,
   CardSellRule,
   PricingInput,
@@ -442,6 +443,20 @@ export interface OrderRefLabelProps {
   binNumber: number | null;
 }
 
+export interface PriceChangePriceCellProps {
+  price: number | null;
+  currency: string;
+}
+
+export interface PriceChangeAmountCellProps {
+  change: CardSellPriceChange;
+}
+
+export interface PriceChangeDelta {
+  amount: number;
+  ratio: number | null;
+}
+
 export interface StaffReportViewProps {
   range: StatsRange;
   onRangeChange: (range: StatsRange) => void;
@@ -663,7 +678,7 @@ export interface PricingRuleTemplate {
   values: Partial<PricingRuleFormValues>;
 }
 
-export type PricingSettingsTab = (typeof PRICING_SETTINGS_TABS)[number];
+export type BusinessPricingTab = (typeof BUSINESS_PRICING_TABS)[number];
 
 export interface PricingRuleNumberFieldProps {
   control: Control<PricingRuleFormValues>;
@@ -678,7 +693,15 @@ export interface PricingRuleStepProps {
   number: number;
   title: string;
   description: string;
+  dataTour?: string;
   children: ReactNode;
+}
+
+export interface PricingInputSelectExtraOption {
+  label: string;
+  help: string;
+  isSelected: boolean;
+  onSelect: () => void;
 }
 
 export interface PricingInputSelectProps {
@@ -688,6 +711,7 @@ export interface PricingInputSelectProps {
   currency: string;
   noneLabel?: string;
   excluded?: PricingInput[];
+  extraOption?: PricingInputSelectExtraOption;
   "aria-describedby"?: string;
 }
 

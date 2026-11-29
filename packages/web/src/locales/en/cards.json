@@ -111,7 +111,16 @@
     "moveToLocation": "Move to location",
     "moveToCollection": "Move to collection",
     "backSideAlt": "{{name}}, back side",
-    "imageViewerTabs": "Image to show"
+    "imageViewerTabs": "Image to show",
+    "viewMode": {
+      "label": "Open details as",
+      "title": "Open card details in",
+      "options": {
+        "page": "Full page",
+        "drawer": "Drawer",
+        "modal": "Modal"
+      }
+    }
   },
   "cardFilterPopover": {
     "color": "Color",

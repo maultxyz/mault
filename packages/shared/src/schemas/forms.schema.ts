@@ -164,6 +164,7 @@ export const syncApiKeyFormSchema = z.object({
 const shopCatalogFieldsSchema = z.object({
   name: nameSchema(SHOP_CATALOG_NAME_MAX_LENGTH),
   showsPrices: z.boolean(),
+  showsScans: z.boolean(),
   isPublic: z.boolean(),
   collectionGuids: z.array(z.string()).max(SHOP_CATALOG_SOURCES_MAX),
   storageLocationGuids: z.array(z.string()).max(SHOP_CATALOG_SOURCES_MAX),
@@ -173,7 +174,9 @@ const shopCatalogReservationHoldDaysSchema = z
   .number()
   .refine((days) => (CARD_RESERVATION_HOLD_DAY_CHOICES as readonly number[]).includes(days));
 
-function hasShopCatalogSource(values: z.infer<typeof shopCatalogFieldsSchema>): boolean {
+function hasShopCatalogSource(
+  values: Pick<z.infer<typeof shopCatalogFieldsSchema>, "collectionGuids" | "storageLocationGuids">,
+): boolean {
   return values.collectionGuids.length + values.storageLocationGuids.length > 0;
 }
 
@@ -192,6 +195,7 @@ export const shopCatalogFormSchema = shopCatalogFieldsSchema
 
 export const shopCatalogRequestSchema = shopCatalogFieldsSchema
   .extend({
+    showsScans: z.boolean().optional(),
     allowsReservations: z.boolean().optional(),
     reservationsRequireAccount: z.boolean().optional(),
     reservationHoldDays: shopCatalogReservationHoldDaysSchema.optional(),

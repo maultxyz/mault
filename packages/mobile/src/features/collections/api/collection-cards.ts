@@ -286,6 +286,7 @@ export function createMonitorLink(
   purpose: ShareLinkPurpose,
   requireGuestContact: boolean,
   requireGuestAccount: boolean,
+  showsScans: boolean,
 ): Promise<MonitorLink> {
   return unwrap(
     apiPost<Result<MonitorLink>>(`/api/collections/${guid}/monitor-link`, {
@@ -294,6 +295,7 @@ export function createMonitorLink(
       purpose,
       requireGuestContact,
       requireGuestAccount,
+      showsScans,
     }),
   );
 }

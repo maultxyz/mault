@@ -79,6 +79,8 @@ export const TUTORIAL_PRESEEDED_LOCAL_STORAGE: Record<string, string> = {
   "magic-vault:business-labels-tour-completed": "true",
   "magic-vault:business-sales-tour-completed": "true",
   "magic-vault:scanner-buy-tour-completed": "true",
+  "magic-vault:pricing-rules-tour-completed": "true",
+  "magic-vault:pricing-rule-editor-tour-completed": "true",
   "magic-vault:match-validation-guide-seen": "true",
   "magic-vault:scanner-hand-scan": "true",
   "magic-vault:support-prompt": JSON.stringify({ scans: 0, lastShownAt: null, optedOut: true }),

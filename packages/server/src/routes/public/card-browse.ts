@@ -64,6 +64,7 @@ export function createPublicCardBrowseRoute({
           const info: PublicCardBrowseInfo = {
             cardCount,
             showsPrices: scope.showsPrices,
+            showsScans: scope.showsScans,
             priceSource: pricing.source,
             conditionMultipliers: pricing.conditionMultipliers,
             games,

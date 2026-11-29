@@ -124,6 +124,7 @@ export async function findOrIssueCardShareLink(
     subjectVersion: CARD_SHARE_LINK_SUBJECT_VERSION,
     purpose: "view",
     showsPrices: CARD_SHARE_LINK_SHOWS_PRICES,
+    showsScans: true,
     requiresGuestContact: DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT,
     requiresGuestAccount: DEFAULT_SHARE_LINK_REQUIRES_GUEST_ACCOUNT,
     expiresInMinutes: CARD_SHARE_LINK_LIFETIME_DAYS * MINUTES_PER_DAY,

@@ -111,7 +111,16 @@
     "moveToLocation": "Déplacer vers un emplacement",
     "moveToCollection": "Déplacer vers une collection",
     "backSideAlt": "{{name}}, verso",
-    "imageViewerTabs": "Image à afficher"
+    "imageViewerTabs": "Image à afficher",
+    "viewMode": {
+      "label": "Ouvrir les détails en",
+      "title": "Ouvrir les détails de la carte en",
+      "options": {
+        "page": "Pleine page",
+        "drawer": "Panneau latéral",
+        "modal": "Fenêtre"
+      }
+    }
   },
   "cardFilterPopover": {
     "color": "Couleur",

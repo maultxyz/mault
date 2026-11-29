@@ -10,6 +10,8 @@ import {
   apiScannedCardPageSchema,
   apiScannedCardSchema,
   apiMarkTcgplayerListedBodySchema,
+  apiTcgplayerPricesSentBodySchema,
+  apiTcgplayerPricesSentResultSchema,
   apiMarkTcgplayerListedResultSchema,
   apiTcgplayerListingListSchema,
   apiTcgplayerListingsQuerySchema,
@@ -135,6 +137,18 @@ export const PUBLIC_API_ENDPOINTS = [
       "Records that these copies were added to TCGplayer, so they aren't counted as new again. Needs a read and write key.",
     body: apiMarkTcgplayerListedBodySchema,
     response: apiMarkTcgplayerListedResultSchema,
+  },
+  {
+    operationId: "recordTcgplayerPricesSent",
+    scope: "read_write",
+    method: "post",
+    path: "/v1/tcgplayer/listings/prices-sent",
+    tag: "TCGplayer",
+    summary: "Record prices sent to TCGplayer",
+    description:
+      "Records the price each copy was set to on TCGplayer, so later syncs can update only listings whose price changed. Needs a read and write key.",
+    body: apiTcgplayerPricesSentBodySchema,
+    response: apiTcgplayerPricesSentResultSchema,
   },
   {
     operationId: "getTcgplayerRecentlyListed",

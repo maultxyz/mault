@@ -518,7 +518,9 @@
     "displayTitle": "TV display",
     "displayDescription": "Open this on a TV or large screen to show each card big as it's scanned.",
     "copyDisplay": "Copy TV display link",
-    "openDisplay": "Open display"
+    "openDisplay": "Open display",
+    "showScans": "Show scanned photos",
+    "showScansDescription": "Turn off to show only the reference card image, never your photos of the cards."
   },
   "tradeOffers": {
     "declined": "Trade offer declined",

@@ -301,7 +301,7 @@
       },
       "prices": {
         "title": "The price on each label",
-        "content": "Labels show each card's sell price. Change your margin and rounding in Settings > Pricing, or set prices on selected cards with Set prices."
+        "content": "Labels show each card's sell price. Change your margin and rounding in Buy & sell > Pricing, or set prices on selected cards with Set prices."
       },
       "sheet": {
         "title": "Pick your label sheet",
@@ -368,6 +368,104 @@
       "finish": {
         "title": "Finish the intake",
         "content": "Finish the intake here once you have paid, whether that is a customer, a vendor invoice or a bulk lot, without leaving the scanner."
+      }
+    },
+    "pricingRules": {
+      "triggerTooltip": "How pricing rules work",
+      "welcome": {
+        "title": "Pricing rules set your prices",
+        "content": "Each rule picks some cards and says how to price them. Mault uses your rules to set the selling price of every card in your inventory."
+      },
+      "list": {
+        "title": "Your rules, in order",
+        "content": "Rules are checked from top to bottom, and the first rule that fits a card sets its price. A rule marked Off is kept but skipped."
+      },
+      "controls": {
+        "title": "Switch, reorder and edit",
+        "content": "Use the switch to turn a rule on or off, the arrows to move it up or down, and the pencil to open it in the editor."
+      },
+      "everythingElse": {
+        "title": "Everything else",
+        "content": "This rule always comes last and prices every card no other rule fits, so every card has a price. You can edit it, but not move or remove it."
+      },
+      "add": {
+        "title": "Add a rule",
+        "content": "Create a rule from an example or from scratch, for example to undercut the market or to charge more for foils."
+      },
+      "autoReprice": {
+        "title": "Reprice automatically",
+        "content": "When this is on, your rules run on all inventory after the nightly price update. Every price change shows up in Buy & sell, on the Pricing tab."
+      },
+      "reprice": {
+        "title": "Reprice now",
+        "content": "Apply your rules to all inventory right away. You see what changes before anything is updated. Save your changes first."
+      }
+    },
+    "pricingRuleEditor": {
+      "triggerTooltip": "How this pricing rule works",
+      "welcome": {
+        "title": "Build a pricing rule",
+        "content": "A rule answers three questions: which cards, what price, and any limits. This tour explains every option."
+      },
+      "templates": {
+        "title": "Start with an example",
+        "content": "Pick the example closest to what you want and it fills in every step for you. You can change anything afterwards."
+      },
+      "name": {
+        "title": "Rule name",
+        "content": "Only you see the name. Pick one that reminds you what the rule is for."
+      },
+      "enabled": {
+        "title": "Rule is on",
+        "content": "Turn this off to keep the rule without using it. Cards then fall through to the next rule."
+      },
+      "cardsScope": {
+        "title": "Step 1: which cards",
+        "content": "All my cards prices every card. Only some cards lets you narrow it down with filters."
+      },
+      "cardsFilters": {
+        "title": "Card filters",
+        "content": "With Only some cards: Game limits the rule to one game, Finish to foil or non-foil, Worth at least and Worth at most to a price range, Condition to the ticked conditions, and Set codes or Rarities to the ones you list. Empty filters match every card."
+      },
+      "cardsMore": {
+        "title": "More filters",
+        "content": "How many sellers have it matches on the number of TCGplayer listings, since few listings usually means you can charge more. How its price is moving matches on the price change over 7 or 30 days. Use negative numbers for falling prices."
+      },
+      "startFrom": {
+        "title": "Step 2: start from a price",
+        "content": "Choose the price the rule starts from: your market price, TCGplayer market or lowest, the TCGplayer price for the card's condition, Cardmarket lowest, trend or 7 and 30 day average, or Card Kingdom. The hint below explains the one you pick."
+      },
+      "adjust": {
+        "title": "Adjust the price",
+        "content": "Keep it as is, or lower or raise it by a percentage or a fixed amount. For example, lower it by 5% to undercut the market."
+      },
+      "backups": {
+        "title": "Backup prices",
+        "content": "Some cards have no price from the source you picked. Choose up to two other sources to use instead. They are tried in order."
+      },
+      "floor": {
+        "title": "Step 3: never sell below",
+        "content": "A safety net: the price never drops below another price source, for example Cardmarket trend, even after you lower it."
+      },
+      "minMax": {
+        "title": "Lowest and highest price",
+        "content": "Set a fixed minimum, like 0.25 for cheap cards, and a maximum so a price spike never sets a card too high. Leave them empty for no limit."
+      },
+      "margin": {
+        "title": "Profit over what you paid",
+        "content": "Keeps the price at least this percentage above what you paid for the card. It only applies to cards where you entered a purchase price."
+      },
+      "rounding": {
+        "title": "Round prices",
+        "content": "Rounds the final price up to the next 0.25, the next .99 or the next whole amount, or leaves it as is."
+      },
+      "summary": {
+        "title": "This rule at a glance",
+        "content": "The summary describes the rule in plain words and shows example prices, so you can check it before saving."
+      },
+      "save": {
+        "title": "Save the rule",
+        "content": "Save to add the rule to your list. Then reprice your inventory from Pricing to apply it to cards you already have."
       }
     }
   }

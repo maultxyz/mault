@@ -26,6 +26,7 @@ import {
   DEFAULT_SHARE_LINK_REQUIRES_GUEST_ACCOUNT,
   DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT,
   DEFAULT_SHARE_LINK_SHOWS_PRICES,
+  DEFAULT_SHARE_LINK_SHOWS_SCANS,
   type OrgShareLink,
 } from "@magic-vault/shared";
 import { DeleteDialog } from "@/components/delete-dialog";
@@ -40,6 +41,7 @@ function formDefaultValues(expiresInDays: number): MonitorLinkFormValues {
     purpose: DEFAULT_SHARE_LINK_PURPOSE,
     expiresInDays: String(expiresInDays),
     showPrices: DEFAULT_SHARE_LINK_SHOWS_PRICES,
+    showsScans: DEFAULT_SHARE_LINK_SHOWS_SCANS,
     requireGuestContact: DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT,
     requireGuestAccount: DEFAULT_SHARE_LINK_REQUIRES_GUEST_ACCOUNT,
   };
@@ -53,6 +55,7 @@ function detailsOf(link: OrgShareLink): ShareLinkDetailsData {
     expiresAt: link.expiresAt,
     purpose: link.purpose,
     showsPrices: link.showsPrices,
+    showsScans: link.showsScans,
   };
 }
 
@@ -135,6 +138,7 @@ export function ShareLinkDialog({
         purpose: values.purpose,
         expiresInDays: Number(values.expiresInDays),
         showPrices: values.showPrices,
+        showsScans: values.showsScans,
         requireGuestContact: values.requireGuestContact,
         requireGuestAccount: values.requireGuestAccount,
       });
@@ -146,6 +150,7 @@ export function ShareLinkDialog({
         expiresAt: created.expiresAt,
         purpose: values.purpose,
         showsPrices: values.showPrices,
+        showsScans: values.showsScans,
       });
       showView("link");
     } catch {

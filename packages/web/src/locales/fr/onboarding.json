@@ -301,7 +301,7 @@
       },
       "prices": {
         "title": "Le prix sur chaque étiquette",
-        "content": "Les étiquettes affichent le prix de vente de chaque carte. Modifiez votre marge et l'arrondi dans Paramètres > Prix, ou fixez le prix de cartes sélectionnées avec Définir les prix."
+        "content": "Les étiquettes affichent le prix de vente de chaque carte. Modifiez votre marge et l'arrondi dans Achat & vente > Prix, ou fixez le prix de cartes sélectionnées avec Définir les prix."
       },
       "sheet": {
         "title": "Choisir la planche",
@@ -368,6 +368,104 @@
       "finish": {
         "title": "Terminer l'entrée de stock",
         "content": "Terminez l’entrée de stock ici une fois payé, qu’il s’agisse d’un client, d’une facture fournisseur ou d’un lot en vrac, sans quitter le scanner."
+      }
+    },
+    "pricingRules": {
+      "triggerTooltip": "Comment fonctionnent les règles de prix",
+      "welcome": {
+        "title": "Les règles de prix fixent vos prix",
+        "content": "Chaque règle choisit certaines cartes et indique comment les tarifer. Mault s'en sert pour fixer le prix de vente de chaque carte de votre stock."
+      },
+      "list": {
+        "title": "Vos règles, dans l'ordre",
+        "content": "Les règles sont vérifiées de haut en bas, et la première qui correspond à une carte fixe son prix. Une règle Désactivée est conservée mais ignorée."
+      },
+      "controls": {
+        "title": "Activer, réordonner et modifier",
+        "content": "Utilisez l'interrupteur pour activer ou désactiver une règle, les flèches pour la monter ou la descendre, et le crayon pour l'ouvrir dans l'éditeur."
+      },
+      "everythingElse": {
+        "title": "Tout le reste",
+        "content": "Cette règle vient toujours en dernier et tarifie chaque carte qu'aucune autre règle ne couvre, pour que chaque carte ait un prix. Vous pouvez la modifier, mais pas la déplacer ni la supprimer."
+      },
+      "add": {
+        "title": "Ajouter une règle",
+        "content": "Créez une règle à partir d'un exemple ou de zéro, par exemple pour passer sous le prix du marché ou faire payer plus les foils."
+      },
+      "autoReprice": {
+        "title": "Recalculer automatiquement",
+        "content": "Quand cette option est activée, vos règles s'appliquent à tout le stock après la mise à jour nocturne des prix. Chaque changement de prix apparaît dans Achat & vente, onglet Prix."
+      },
+      "reprice": {
+        "title": "Recalculer maintenant",
+        "content": "Appliquez vos règles à tout le stock tout de suite. Vous voyez ce qui change avant toute mise à jour. Enregistrez d'abord vos modifications."
+      }
+    },
+    "pricingRuleEditor": {
+      "triggerTooltip": "Comment fonctionne cette règle de prix",
+      "welcome": {
+        "title": "Créer une règle de prix",
+        "content": "Une règle répond à trois questions : quelles cartes, quel prix et quelles limites. Cette visite explique chaque option."
+      },
+      "templates": {
+        "title": "Commencer avec un exemple",
+        "content": "Choisissez l'exemple le plus proche de ce que vous voulez et il remplit toutes les étapes pour vous. Vous pouvez tout modifier ensuite."
+      },
+      "name": {
+        "title": "Nom de la règle",
+        "content": "Vous seul voyez ce nom. Choisissez-en un qui vous rappelle à quoi sert la règle."
+      },
+      "enabled": {
+        "title": "Règle activée",
+        "content": "Désactivez-la pour garder la règle sans l'utiliser. Les cartes passent alors à la règle suivante."
+      },
+      "cardsScope": {
+        "title": "Étape 1 : quelles cartes",
+        "content": "Toutes mes cartes tarifie chaque carte. Seulement certaines cartes vous permet d'affiner avec des filtres."
+      },
+      "cardsFilters": {
+        "title": "Filtres de cartes",
+        "content": "Avec Seulement certaines cartes : Jeu limite la règle à un jeu, Finition aux foils ou non-foils, les champs de valeur à une fourchette de prix, État aux états cochés, et Codes d'extension ou Raretés à ceux que vous indiquez. Un filtre vide correspond à toutes les cartes."
+      },
+      "cardsMore": {
+        "title": "Plus de filtres",
+        "content": "Combien de vendeurs la proposent filtre selon le nombre d'annonces TCGplayer, car peu d'annonces permettent souvent de vendre plus cher. Comment évolue son prix filtre selon la variation de prix sur 7 ou 30 jours. Utilisez des nombres négatifs pour les prix en baisse."
+      },
+      "startFrom": {
+        "title": "Étape 2 : partir d'un prix",
+        "content": "Choisissez le prix de départ de la règle : votre prix du marché, le prix du marché ou le plus bas de TCGplayer, le prix TCGplayer pour l'état de la carte, le plus bas, la tendance ou la moyenne sur 7 et 30 jours de Cardmarket, ou Card Kingdom. L'aide en dessous explique votre choix."
+      },
+      "adjust": {
+        "title": "Ajuster le prix",
+        "content": "Gardez-le tel quel, ou baissez-le ou augmentez-le d'un pourcentage ou d'un montant fixe. Par exemple, baissez-le de 5 % pour passer sous le marché."
+      },
+      "backups": {
+        "title": "Prix de secours",
+        "content": "Certaines cartes n'ont pas de prix dans la source choisie. Choisissez jusqu'à deux autres sources à utiliser à la place. Elles sont essayées dans l'ordre."
+      },
+      "floor": {
+        "title": "Étape 3 : ne jamais vendre sous",
+        "content": "Un filet de sécurité : le prix ne descend jamais sous une autre source de prix, par exemple la tendance Cardmarket, même après une baisse."
+      },
+      "minMax": {
+        "title": "Prix le plus bas et le plus haut",
+        "content": "Fixez un minimum, comme 0,25 pour les cartes bon marché, et un maximum pour qu'une flambée ne fixe jamais un prix trop élevé. Laissez vide pour aucune limite."
+      },
+      "margin": {
+        "title": "Bénéfice sur le prix d'achat",
+        "content": "Garde le prix au moins à ce pourcentage au-dessus de ce que vous avez payé. Cela ne s'applique qu'aux cartes dont vous avez saisi le prix d'achat."
+      },
+      "rounding": {
+        "title": "Arrondir les prix",
+        "content": "Arrondit le prix final au 0,25 supérieur, au ,99 supérieur ou au montant entier supérieur, ou le laisse tel quel."
+      },
+      "summary": {
+        "title": "Cette règle en bref",
+        "content": "Le résumé décrit la règle simplement et montre des exemples de prix, pour que vous puissiez la vérifier avant d'enregistrer."
+      },
+      "save": {
+        "title": "Enregistrer la règle",
+        "content": "Enregistrez pour ajouter la règle à votre liste. Recalculez ensuite les prix du stock depuis Prix pour l'appliquer aux cartes que vous avez déjà."
       }
     }
   }

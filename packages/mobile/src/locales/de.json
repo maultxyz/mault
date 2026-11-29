@@ -232,7 +232,9 @@
     "requireGuestAccount": "Konto verlangen",
     "requireGuestAccountDescription": "Nur wer sich anmeldet, kann über diesen Link ein Tauschangebot senden.",
     "shareDisplay": "Link zur TV-Anzeige teilen",
-    "displayDescription": "Öffne das auf einem Fernseher oder großen Bildschirm, um jede Karte groß anzuzeigen, sobald sie gescannt wird."
+    "displayDescription": "Öffne das auf einem Fernseher oder großen Bildschirm, um jede Karte groß anzuzeigen, sobald sie gescannt wird.",
+    "showScans": "Gescannte Fotos zeigen",
+    "showScansDescription": "Zeigt das Foto, das beim Scannen der Karte aufgenommen wurde, nicht nur das Referenzbild."
   },
   "shareLinks": {
     "detailDescription": "Jeder mit diesem Link oder QR-Code kann ihn ohne Anmeldung öffnen.",
@@ -266,7 +268,9 @@
     "cardLinkCopied": "Link kopiert.",
     "cardLinkCopyFailed": "Der Link konnte nicht kopiert werden.",
     "cardLinkCopyHint": "Kopiert den Link",
-    "created": "Erstellt am {{date}}"
+    "created": "Erstellt am {{date}}",
+    "scansShown": "Gescannte Fotos sichtbar",
+    "scansHidden": "Gescannte Fotos ausgeblendet"
   },
   "cards": {
     "bin": "Fach {{number}}",
@@ -1492,7 +1496,7 @@
       "fixedPrice": "Festpreis ({{currency}})",
       "sellPriceSaved": "Verkaufspreis gespeichert.",
       "sellPriceSaveFailed": "Der Verkaufspreis konnte nicht gespeichert werden. Versuch es noch einmal.",
-      "rulesModeHint": "Die Karte folgt deinen Preisregeln unter Einstellungen > Preise."
+      "rulesModeHint": "Die Karte folgt deinen Preisregeln unter Ankauf und Verkauf > Preise."
     }
   },
   "reviewGrid": {
@@ -2997,7 +3001,9 @@
       "visibilityHeading": "Wer ihn sehen kann",
       "reservationsHeading": "Reservierungen",
       "contentsHeading": "Inhalt",
-      "notFound": "Diesen Katalog gibt es nicht mehr."
+      "notFound": "Diesen Katalog gibt es nicht mehr.",
+      "showScans": "Gescannte Fotos zeigen",
+      "showScansDescription": "Zeigt das Foto, das beim Scannen der Karte aufgenommen wurde, nicht nur das Referenzbild."
     },
     "orgProfile": {
       "description": "Eine öffentliche Link-in-Bio-Seite für deine Organisation mit deinen Links, Shop-Katalogen und einer Vitrine mit Karten.",
@@ -4895,7 +4901,8 @@
       "picks": "Picks",
       "reservations": "Reservierungen",
       "sales": "Verkäufe",
-      "catalogs": "Kataloge"
+      "catalogs": "Kataloge",
+      "pricing": "Preise"
     },
     "status": {
       "open": "Offen",
@@ -5388,7 +5395,8 @@
         "exampleMarket": "Wenn der Preis",
         "exampleSells": "Verkaufst du für",
         "examplesHint": "Die Beispiele gehen davon aus, dass jede Preisquelle denselben Betrag zeigt.",
-        "everythingElse": "Jede Karte, zu der keine Regel darüber passt"
+        "everythingElse": "Jede Karte, zu der keine Regel darüber passt",
+        "costFloor": "Nie unter dem Einkaufspreis"
       },
       "rounding": {
         "quarter": "Auf die nächsten 0,25 aufgerundet",
@@ -5420,6 +5428,10 @@
       "applyFailed": "Die neuen Preise konnten nicht übernommen werden. Versuche es erneut.",
       "valueChange": "{{before}} zu {{after}}",
       "noRule": "Kein Preis"
+    },
+    "pricing": {
+      "link": "Preise öffnen",
+      "entrySubtitle": "Marktpreise, Verkaufsregeln und deine Ankaufsliste"
     }
   },
   "machines": {

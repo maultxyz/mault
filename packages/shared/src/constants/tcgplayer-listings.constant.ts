@@ -1,6 +1,6 @@
 import { MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS } from "./marketplaces.constant";
 
-export const TCGPLAYER_SYNC_MODES = ["listAndPrice", "priceOnly"] as const;
+export const TCGPLAYER_SYNC_MODES = ["listAndPrice", "priceOnly", "changedPrices"] as const;
 
 export const TCGPLAYER_LISTING_METHODS = ["csvImport", "checklist", "autofill"] as const;
 

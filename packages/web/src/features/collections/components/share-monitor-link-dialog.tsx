@@ -27,6 +27,7 @@ export function ShareMonitorLinkDialog({
       purpose,
       expiresInDays,
       showPrices,
+      showsScans,
       requireGuestContact,
       requireGuestAccount,
     }: ShareLinkOptions) => {
@@ -37,6 +38,7 @@ export function ShareMonitorLinkDialog({
         purpose,
         requireGuestContact,
         requireGuestAccount,
+        showsScans,
       );
       if (!result.success || !result.data) throw new Error(result.message);
       const link = {

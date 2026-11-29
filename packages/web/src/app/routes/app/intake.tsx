@@ -13,6 +13,8 @@ import {
 import { useBusinessAccess } from "@/features/business/api/use-business";
 import { BusinessUpgradeCallout } from "@/features/business/components/business-upgrade-callout";
 import { IntakeCardDetail } from "@/features/business/components/intake-card-detail";
+import { CardDetailOverlay } from "@/features/cards/components/card-detail-overlay";
+import { useEffectiveCardDetailViewMode } from "@/hooks/use-card-detail-view-mode";
 import { IntakeLotDetail } from "@/features/business/components/intake-lot-detail";
 import { BuyStartDialog } from "@/features/business/components/buy-start-dialog";
 import { BusinessTour } from "@/features/business/components/business-tour";
@@ -104,6 +106,7 @@ export default function IntakePage() {
   if (openScanId && openScanId !== shownScanId) setShownScanId(openScanId);
   const reviewParam = searchParams.get(INTAKE_REVIEW_PARAM);
   const isReviewing = reviewParam === "1";
+  const detailViewMode = useEffectiveCardDetailViewMode(isReviewing);
   const isGridReviewing =
     !!selectedGuid &&
     !openScanId &&
@@ -271,6 +274,18 @@ export default function IntakePage() {
     );
   }
 
+  const intakeCardDetail =
+    selectedGuid && openScanId && selectedLot ? (
+      <IntakeCardDetail
+        lot={selectedLot}
+        scanId={openScanId}
+        reviewMode={isReviewing}
+        onNavigate={(scanId) => openCard(scanId)}
+        onShowReviewGrid={openReviewGrid}
+        onClose={closeCard}
+      />
+    ) : null;
+
   return (
     <div className="flex flex-1 min-h-0 flex-col overflow-hidden">
       <BusinessPageHeader
@@ -304,16 +319,9 @@ export default function IntakePage() {
             isFiltered={statusFilter !== null}
           />
         </section>
-        {selectedGuid && openScanId && selectedLot ? (
+        {intakeCardDetail && detailViewMode === "page" ? (
           <section className="col-span-8 flex min-h-0 flex-col overflow-hidden lg:col-span-9">
-            <IntakeCardDetail
-              lot={selectedLot}
-              scanId={openScanId}
-              reviewMode={isReviewing}
-              onNavigate={(scanId) => openCard(scanId)}
-              onShowReviewGrid={openReviewGrid}
-              onClose={closeCard}
-            />
+            {intakeCardDetail}
           </section>
         ) : isGridReviewing ? (
           <section className="col-span-8 flex min-h-0 flex-col overflow-y-auto lg:col-span-9">
@@ -359,6 +367,16 @@ export default function IntakePage() {
           </section>
         )}
       </div>
+      {detailViewMode !== "page" && (
+        <CardDetailOverlay
+          mode={detailViewMode}
+          open={!!intakeCardDetail}
+          title={tCards("cardDetailPanel.cardDetailsFallback")}
+          onClose={closeCard}
+        >
+          {intakeCardDetail}
+        </CardDetailOverlay>
+      )}
       {createDialog}
     </div>
   );

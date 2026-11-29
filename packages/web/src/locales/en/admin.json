@@ -860,6 +860,14 @@
       "thermalRollLabels": {
         "name": "Thermal roll labels",
         "description": "Adds the 40 x 30 mm thermal roll to the label type on the storage labels and price labels pages."
+      },
+      "priceChangeHistory": {
+        "name": "Price change history",
+        "description": "Adds the Pricing tab to the Buy & sell overview, listing each card's selling price changes from repricing, new cards and prices set by hand."
+      },
+      "shareLinkScanVisibility": {
+        "name": "Scanned photo visibility on share links",
+        "description": "Adds a Show scanned photos switch to collection, storage and trade links and to shop catalogs."
       }
     }
   },

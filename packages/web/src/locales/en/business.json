@@ -199,6 +199,14 @@
       "empty": "No inventory cards yet.",
       "collectionHint": "Select cards, then choose Ready to list.",
       "collectionCounts": "{{ready}} ready · {{notReady}} not ready · {{listed}} listed"
+    },
+    "priceChanges": {
+      "heading": "Recent price changes",
+      "description": "The latest selling prices Mault set or changed.",
+      "link": "See all",
+      "empty": "No price changes yet.",
+      "to": "to",
+      "tcgplayerHint": "Update these on TCGplayer with the Mault Pricing Tool: choose Update changed prices."
     }
   },
   "views": {
@@ -208,7 +216,8 @@
     "labels": "Labels",
     "reservations": "Reservations",
     "sales": "Sales",
-    "catalogs": "Catalogs"
+    "catalogs": "Catalogs",
+    "pricing": "Pricing"
   },
   "offerEditor": {
     "title": "Offer for {{name}}",
@@ -726,6 +735,31 @@
       "filterAction": "Filter by activity",
       "noActivity": "No activity yet",
       "noAccess": "Your role can't see staff activity. Ask an owner or admin to allow it in Settings > Business."
+    },
+    "pricing": {
+      "heading": "Price changes",
+      "description": "Every time Mault sets or changes a card's selling price.",
+      "filterSource": "Filter by reason",
+      "allSources": "All changes",
+      "sources": {
+        "reprice": "Repriced",
+        "autoReprice": "Automatic repricing",
+        "newCard": "New card priced",
+        "manual": "Set by hand"
+      },
+      "empty": "No price changes yet",
+      "emptyDescription": "Price changes from repricing, newly scanned cards and prices set by hand appear here.",
+      "increase": "Price went up",
+      "decrease": "Price went down",
+      "automatic": "Automatic",
+      "columns": {
+        "oldPrice": "Old price",
+        "newPrice": "New price",
+        "change": "Change",
+        "reason": "Why",
+        "changedBy": "By"
+      },
+      "cardMissing": "This card is no longer in that collection."
     }
   },
   "activity": {
@@ -981,7 +1015,10 @@
       "reservationsHeading": "Reservations",
       "contentsHeading": "What's in it",
       "notFound": "This catalog no longer exists."
-    }
+    },
+    "showScans": "Show scanned photos",
+    "showScansDescription": "Turn off to show only the reference card image to anyone browsing this catalog.",
+    "scansHidden": "Scans hidden"
   },
   "priceLabels": {
     "title": "Price labels",
@@ -995,7 +1032,7 @@
       "showPricesHint": "Turn off to print labels with the card and its storage code only.",
       "showBarcodes": "Show barcodes",
       "showBarcodesHint": "Prints a Code 128 barcode of the card's SKU. Import the SKUs into your POS with Export for POS, then scan labels at the register.",
-      "sellPriceHint": "Labels print each card's sell price, set in <settingsLink>Settings > Pricing</settingsLink> and with Set prices on selected cards. Type a custom price below to override one."
+      "sellPriceHint": "Labels print each card's sell price, set in <settingsLink>Buy & sell > Pricing</settingsLink> and with Set prices on selected cards. Type a custom price below to override one."
     },
     "sources": {
       "collection": "Collection",
@@ -1182,7 +1219,7 @@
       "apply_other": "Set sell price for {{count}} cards",
       "applied_one": "Sell price set for {{count}} card",
       "applied_other": "Sell price set for {{count}} cards",
-      "rulesHint": "The card follows your pricing rules from Settings > Pricing."
+      "rulesHint": "The card follows your pricing rules from Buy & sell > Pricing."
     },
     "cost": {
       "modeLabel": "Amount is",
@@ -1315,7 +1352,7 @@
     "moveUp": "Move {{name}} up",
     "moveDown": "Move {{name}} down",
     "autoReprice": "Reprice automatically after the nightly price update",
-    "autoRepriceHint": "Applies your rules to all inventory once new prices arrive. Each run shows up in Activity.",
+    "autoRepriceHint": "Applies your rules to all inventory once new prices arrive. Every price change shows up in Buy & sell, on the Pricing tab.",
     "changedSinceReprice": "Your rules changed after the last full reprice. Reprice your inventory to use them.",
     "editOnDesktop": "Rules can be created and edited on a larger screen.",
     "reprice": "Reprice inventory",
@@ -1379,7 +1416,8 @@
       "exampleMarket": "If the price is",
       "exampleSells": "You sell for",
       "examplesHint": "Examples assume every price source shows the same amount.",
-      "everythingElse": "Every card no rule above fits"
+      "everythingElse": "Every card no rule above fits",
+      "costFloor": "Never below what you paid"
     },
     "rounding": {
       "quarter": "Rounded up to the next 0.25",
@@ -1520,7 +1558,9 @@
         "maxPrice": "Highest price ({{currency}})",
         "margin": "Profit over what I paid (%)",
         "marginHint": "Only applies to cards where you've entered what you paid.",
-        "rounding": "Round prices"
+        "rounding": "Round prices",
+        "floorCost": "Purchase price",
+        "floorCostHint": "What you paid for the card. Cards without a purchase price are not limited."
       },
       "fallbackTitle": "Edit Everything else",
       "fallbackDescription": "This rule prices every card that no other rule fits.",
@@ -1551,5 +1591,15 @@
     "applied_one": "Repriced {{count}} card",
     "applied_other": "Repriced {{count}} cards",
     "noRule": "No price"
+  },
+  "pricingPage": {
+    "description": "Market prices, your selling rules, your buylist and every price change.",
+    "tabsLabel": "Pricing sections",
+    "tabs": {
+      "market": "Market prices",
+      "selling": "Selling",
+      "buying": "Buying",
+      "changes": "Price changes"
+    }
   }
 }

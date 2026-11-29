@@ -22,6 +22,7 @@ export const BUSINESS_PICKS_VIEW = "picks";
 export const BUSINESS_RESERVATIONS_VIEW = "reservations";
 export const BUSINESS_SALES_VIEW = "sales";
 export const BUSINESS_CATALOGS_VIEW = "catalogs";
+export const BUSINESS_PRICING_PATH = "/business/pricing";
 export const BUSINESS_VIEWS = [
   BUSINESS_OVERVIEW_VIEW,
   BUSINESS_INTAKE_VIEW,

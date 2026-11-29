@@ -5,6 +5,8 @@ import {
   BUSINESS_PICKS_TOUR_COMPLETED_KEY,
   BUSINESS_RESERVATIONS_TOUR_COMPLETED_KEY,
   BUSINESS_SALES_TOUR_COMPLETED_KEY,
+  PRICING_RULE_EDITOR_TOUR_COMPLETED_KEY,
+  PRICING_RULES_TOUR_COMPLETED_KEY,
   SCANNER_BUY_TOUR_COMPLETED_KEY,
 } from "@/lib/constants/storage-keys";
 import type {
@@ -118,5 +120,42 @@ export const SCANNER_BUY_TOUR: BusinessTourDefinition = {
     businessTourStep("scannerBuy", "recent", '[data-tour="scanner-buy-recent"]'),
     businessTourStep("scannerBuy", "filter", '[data-tour="card-view-options"]'),
     businessTourStep("scannerBuy", "finish", '[data-tour="scanner-buy-finish"]'),
+  ],
+};
+
+export const PRICING_RULES_TOUR: BusinessTourDefinition = {
+  completedKey: PRICING_RULES_TOUR_COMPLETED_KEY,
+  triggerTooltipKey: "businessTours.pricingRules.triggerTooltip",
+  steps: [
+    businessTourWelcomeStep("pricingRules"),
+    businessTourStep("pricingRules", "list", '[data-tour="pricing-rules-list"]'),
+    businessTourStep("pricingRules", "controls", '[data-tour="pricing-rule-row-controls"]'),
+    businessTourStep("pricingRules", "everythingElse", '[data-tour="pricing-rules-everything-else"]'),
+    businessTourStep("pricingRules", "add", '[data-tour="pricing-rules-add"]'),
+    businessTourStep("pricingRules", "autoReprice", '[data-tour="pricing-rules-auto-reprice"]'),
+    businessTourStep("pricingRules", "reprice", '[data-tour="pricing-rules-reprice"]'),
+  ],
+};
+
+export const PRICING_RULE_EDITOR_TOUR: BusinessTourDefinition = {
+  completedKey: PRICING_RULE_EDITOR_TOUR_COMPLETED_KEY,
+  triggerTooltipKey: "businessTours.pricingRuleEditor.triggerTooltip",
+  steps: [
+    businessTourWelcomeStep("pricingRuleEditor"),
+    businessTourStep("pricingRuleEditor", "templates", '[data-tour="pricing-rule-templates"]'),
+    businessTourStep("pricingRuleEditor", "name", '[data-tour="pricing-rule-name"]'),
+    businessTourStep("pricingRuleEditor", "enabled", '[data-tour="pricing-rule-enabled"]'),
+    businessTourStep("pricingRuleEditor", "cardsScope", '[data-tour="pricing-rule-cards"]'),
+    businessTourStep("pricingRuleEditor", "cardsFilters", '[data-tour="pricing-rule-cards"]'),
+    businessTourStep("pricingRuleEditor", "cardsMore", '[data-tour="pricing-rule-cards"]'),
+    businessTourStep("pricingRuleEditor", "startFrom", '[data-tour="pricing-rule-start"]'),
+    businessTourStep("pricingRuleEditor", "adjust", '[data-tour="pricing-rule-adjust"]'),
+    businessTourStep("pricingRuleEditor", "backups", '[data-tour="pricing-rule-backups"]'),
+    businessTourStep("pricingRuleEditor", "floor", '[data-tour="pricing-rule-floor"]'),
+    businessTourStep("pricingRuleEditor", "minMax", '[data-tour="pricing-rule-bounds"]'),
+    businessTourStep("pricingRuleEditor", "margin", '[data-tour="pricing-rule-bounds"]'),
+    businessTourStep("pricingRuleEditor", "rounding", '[data-tour="pricing-rule-rounding"]'),
+    businessTourStep("pricingRuleEditor", "summary", '[data-tour="pricing-rule-summary"]', "left"),
+    businessTourStep("pricingRuleEditor", "save", '[data-tour="pricing-rule-save"]'),
   ],
 };

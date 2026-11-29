@@ -1,5 +1,7 @@
 import type { CardReviewStatus } from "@magic-vault/shared";
+import { IconAppWindow, IconArrowsMaximize, IconLayoutSidebarRight } from "@tabler/icons-react";
 import type {
+  CardDetailViewMode,
   ExternalCardSourceHost,
   WrappedStorySlide,
 } from "@/lib/interfaces/cards";
@@ -111,6 +113,7 @@ export const CARD_DETAIL_SCROLL_CLASS =
 export const CARD_DETAIL_BODY_COLUMNS_CLASS = "@3xl:grid-cols-[auto_minmax(0,1fr)]";
 export const CARD_DETAIL_IMAGES_CLASS =
   "flex flex-wrap gap-3 items-start @3xl:flex-col @6xl:flex-row max-md:grid max-md:grid-cols-2";
+export const CARD_DETAIL_OVERLAY_IMAGES_CLASS = "@3xl:flex-row @3xl:flex-nowrap";
 export const CARD_DETAIL_SECTIONS_CLASS = "flex flex-col gap-6 md:gap-2 min-w-0";
 export const CARD_DETAIL_IMAGE_WIDTH_CLASS = "w-56 max-md:w-full";
 export const CARD_DETAIL_ACTION_BAR_CLASS = "shrink-0 bg-background/80 backdrop-blur-2xl p-2 border-t";
@@ -150,3 +153,20 @@ export const QUICK_ADD_FOIL_MARKER_PATTERN = /\s*\*f(?:oil)?\*\s*/gi;
 
 export const QUICK_ADD_PRINTING_PATTERN =
   /\s*[([]([a-z0-9]{2,8})[)\]](?:\s+([a-z0-9★-]+))?\s*$/i;
+
+export const CARD_DETAIL_VIEW_MODES = ["page", "drawer", "modal"] as const;
+
+export const DEFAULT_CARD_DETAIL_VIEW_MODE: CardDetailViewMode = "page";
+
+export const CARD_DETAIL_VIEW_MODE_ICONS = {
+  page: IconArrowsMaximize,
+  drawer: IconLayoutSidebarRight,
+  modal: IconAppWindow,
+} as const;
+
+export const CARD_DETAIL_OVERLAY_CLASSES = {
+  drawer:
+    "top-2 right-2 bottom-2 left-auto flex h-auto w-[calc(100%-1rem)] max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl data-open:slide-in-from-right-8 data-closed:slide-out-to-right-8",
+  modal:
+    "flex h-[calc(100dvh-4rem)] w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-6xl",
+} as const;

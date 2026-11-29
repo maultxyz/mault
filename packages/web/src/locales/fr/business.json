@@ -199,6 +199,14 @@
       "empty": "Aucune carte en stock pour le moment.",
       "collectionHint": "Sélectionnez des cartes, puis choisissez Prête à mettre en vente.",
       "collectionCounts": "{{ready}} prêtes · {{notReady}} non prêtes · {{listed}} en vente"
+    },
+    "priceChanges": {
+      "heading": "Changements de prix récents",
+      "description": "Les derniers prix de vente fixés ou modifiés par Mault.",
+      "link": "Tout voir",
+      "empty": "Aucun changement de prix pour l'instant.",
+      "to": "à",
+      "tcgplayerHint": "Mettez-les à jour sur TCGplayer avec le Mault Pricing Tool : choisissez Mettre à jour les prix modifiés."
     }
   },
   "views": {
@@ -208,7 +216,8 @@
     "labels": "Étiquettes",
     "reservations": "Réservations",
     "sales": "Ventes",
-    "catalogs": "Catalogues"
+    "catalogs": "Catalogues",
+    "pricing": "Prix"
   },
   "offerEditor": {
     "title": "Offre pour {{name}}",
@@ -726,6 +735,31 @@
       "filterAction": "Filtrer par activité",
       "noActivity": "Aucune activité",
       "noAccess": "Votre rôle ne permet pas de voir l'activité de l'équipe. Demandez à un propriétaire ou un admin de l'autoriser dans Réglages > Business."
+    },
+    "pricing": {
+      "heading": "Changements de prix",
+      "description": "Chaque fois que Mault fixe ou modifie le prix de vente d'une carte.",
+      "filterSource": "Filtrer par motif",
+      "allSources": "Tous les changements",
+      "sources": {
+        "reprice": "Prix recalculé",
+        "autoReprice": "Recalcul automatique",
+        "newCard": "Nouvelle carte tarifée",
+        "manual": "Fixé à la main"
+      },
+      "empty": "Aucun changement de prix",
+      "emptyDescription": "Les changements de prix dus aux recalculs, aux nouvelles cartes scannées et aux prix fixés à la main apparaissent ici.",
+      "increase": "Prix en hausse",
+      "decrease": "Prix en baisse",
+      "automatic": "Automatique",
+      "columns": {
+        "oldPrice": "Ancien prix",
+        "newPrice": "Nouveau prix",
+        "change": "Variation",
+        "reason": "Motif",
+        "changedBy": "Par"
+      },
+      "cardMissing": "Cette carte n'est plus dans cette collection."
     }
   },
   "activity": {
@@ -981,7 +1015,10 @@
       "reservationsHeading": "Réservations",
       "contentsHeading": "Contenu",
       "notFound": "Ce catalogue n'existe plus."
-    }
+    },
+    "showScans": "Afficher les photos scannées",
+    "showScansDescription": "Désactivez pour n'afficher que l'image de référence de la carte à quiconque parcourt ce catalogue.",
+    "scansHidden": "Scans masqués"
   },
   "priceLabels": {
     "title": "Étiquettes de prix",
@@ -995,7 +1032,7 @@
       "showPricesHint": "Désactivez pour imprimer des étiquettes avec seulement la carte et son code de rangement.",
       "showBarcodes": "Afficher les codes-barres",
       "showBarcodesHint": "Imprime un code-barres Code 128 avec le SKU de la carte. Importez les SKU dans votre caisse avec Exporter pour la caisse, puis scannez les étiquettes en caisse.",
-      "sellPriceHint": "Les étiquettes affichent le prix de vente de chaque carte, défini dans <settingsLink>Paramètres > Prix</settingsLink> et avec Définir les prix sur les cartes sélectionnées. Saisissez un prix personnalisé ci-dessous pour le remplacer."
+      "sellPriceHint": "Les étiquettes affichent le prix de vente de chaque carte, défini dans <settingsLink>Achat & vente > Prix</settingsLink> et avec Définir les prix sur les cartes sélectionnées. Saisissez un prix personnalisé ci-dessous pour le remplacer."
     },
     "sources": {
       "collection": "Collection",
@@ -1182,7 +1219,7 @@
       "apply_other": "Définir le prix de vente de {{count}} cartes",
       "applied_one": "Prix de vente défini pour {{count}} carte",
       "applied_other": "Prix de vente défini pour {{count}} cartes",
-      "rulesHint": "La carte suit vos règles de prix dans Paramètres > Prix."
+      "rulesHint": "La carte suit vos règles de prix dans Achat & vente > Prix."
     },
     "cost": {
       "modeLabel": "Le montant est",
@@ -1315,7 +1352,7 @@
     "moveUp": "Monter {{name}}",
     "moveDown": "Descendre {{name}}",
     "autoReprice": "Recalculer les prix après la mise à jour nocturne des prix",
-    "autoRepriceHint": "Applique vos règles à tout le stock dès l'arrivée des nouveaux prix. Chaque passage apparaît dans l'activité.",
+    "autoRepriceHint": "Applique vos règles à tout le stock dès l'arrivée des nouveaux prix. Chaque changement de prix apparaît dans Achat & vente, onglet Prix.",
     "changedSinceReprice": "Vos règles ont changé depuis le dernier recalcul complet. Recalculez les prix de votre stock pour les appliquer.",
     "editOnDesktop": "Les règles se créent et se modifient sur un écran plus grand.",
     "reprice": "Recalculer les prix du stock",
@@ -1379,7 +1416,8 @@
       "exampleMarket": "Si le prix est",
       "exampleSells": "Vous vendez à",
       "examplesHint": "Les exemples supposent que chaque source de prix affiche le même montant.",
-      "everythingElse": "Toute carte qu'aucune règle au-dessus ne couvre"
+      "everythingElse": "Toute carte qu'aucune règle au-dessus ne couvre",
+      "costFloor": "Jamais sous le prix d'achat"
     },
     "rounding": {
       "quarter": "Arrondi au 0,25 supérieur",
@@ -1520,7 +1558,9 @@
         "maxPrice": "Prix le plus haut ({{currency}})",
         "margin": "Bénéfice sur le prix d'achat (%)",
         "marginHint": "S'applique seulement aux cartes dont vous avez saisi le prix d'achat.",
-        "rounding": "Arrondir les prix"
+        "rounding": "Arrondir les prix",
+        "floorCost": "Prix d'achat",
+        "floorCostHint": "Ce que vous avez payé la carte. Les cartes sans prix d'achat ne sont pas limitées."
       },
       "fallbackTitle": "Modifier Tout le reste",
       "fallbackDescription": "Cette règle fixe le prix de toute carte qu'aucune autre règle ne couvre.",
@@ -1551,5 +1591,15 @@
     "applied_one": "Prix recalculé pour {{count}} carte",
     "applied_other": "Prix recalculés pour {{count}} cartes",
     "noRule": "Pas de prix"
+  },
+  "pricingPage": {
+    "description": "Prix du marché, vos règles de vente, votre liste de rachat et chaque changement de prix.",
+    "tabsLabel": "Sections des prix",
+    "tabs": {
+      "market": "Prix du marché",
+      "selling": "Vente",
+      "buying": "Achat",
+      "changes": "Changements de prix"
+    }
   }
 }

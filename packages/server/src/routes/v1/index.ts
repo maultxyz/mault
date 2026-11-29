@@ -19,6 +19,7 @@ import {
   getTcgplayerRecentlyListedHandler,
   listTcgplayerListingsHandler,
   markTcgplayerListedHandler,
+  recordTcgplayerPricesSentHandler,
 } from "./tcgplayer";
 import {
   listCollectionsHandler,
@@ -37,6 +38,7 @@ const handlers: Record<PublicApiOperationId, Handler<ApiKeyEnv>> = {
   deleteCard: deleteCardHandler,
   listTcgplayerListings: listTcgplayerListingsHandler,
   markTcgplayerListed: markTcgplayerListedHandler,
+  recordTcgplayerPricesSent: recordTcgplayerPricesSentHandler,
   getTcgplayerRecentlyListed: getTcgplayerRecentlyListedHandler,
 };
 

@@ -890,6 +890,8 @@ export const collectionCards = pgTable(
       .$type<CardMarketplaceListings>()
       .notNull()
       .default({}),
+    tcgplayerSentPrice: doublePrecision("tcgplayer_sent_price"),
+    tcgplayerPriceSentAt: timestamp("tcgplayer_price_sent_at"),
     intakeOffer: doublePrecision("intake_offer"),
     intakeOfferCurrency: text("intake_offer_currency"),
     acquiredAt: timestamp("acquired_at"),
@@ -1193,6 +1195,7 @@ export const shareLinks = pgTable(
     subjectVersion: integer("subject_version").notNull(),
     purpose: text("purpose").notNull(),
     showsPrices: boolean("shows_prices").notNull(),
+    showsScans: boolean("shows_scans").notNull().default(true),
     requiresGuestContact: boolean("requires_guest_contact").notNull().default(true),
     requiresGuestAccount: boolean("requires_guest_account").notNull().default(false),
     issuedAt: timestamp("issued_at").notNull(),
@@ -1227,6 +1230,7 @@ export const shopCatalogs = pgTable(
       .notNull()
       .default(sql`'{}'::integer[]`),
     showsPrices: boolean("shows_prices").notNull().default(true),
+    showsScans: boolean("shows_scans").notNull().default(true),
     isPublic: boolean("is_public").notNull().default(false),
     allowsReservations: boolean("allows_reservations").notNull().default(false),
     reservationsRequireAccount: boolean("reservations_require_account").notNull().default(false),
@@ -1416,6 +1420,37 @@ export const orgActivityLog = pgTable(
   (table) => [
     unique("org_activity_log_guid_idx").on(table.guid),
     index("org_activity_log_org_created_idx").on(table.orgId, table.createdAt),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
+  ],
+).enableRLS();
+
+export const cardPriceChanges = pgTable(
+  "card_price_changes",
+  {
+    id: serial().primaryKey(),
+    orgId: text("org_id").notNull(),
+    collectionCardId: integer("collection_card_id"),
+    scanGuid: uuid("scan_guid"),
+    cardName: text("card_name").notNull().default(""),
+    setCode: text("set_code"),
+    collectorNumber: text("collector_number"),
+    isFoil: boolean("is_foil").notNull().default(false),
+    condition: text("condition"),
+    previousPrice: doublePrecision("previous_price"),
+    nextPrice: doublePrecision("next_price"),
+    currency: text("currency").notNull(),
+    source: text("source").notNull(),
+    ruleId: text("rule_id"),
+    ruleName: text("rule_name"),
+    userId: text("user_id"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("card_price_changes_org_created_idx").on(table.orgId, table.createdAt.desc()),
     crudPolicy({
       role: authenticatedRole,
       read: orgRls(table.orgId),

@@ -518,7 +518,9 @@
     "displayTitle": "Affichage TV",
     "displayDescription": "Ouvre ceci sur une TV ou un grand écran pour afficher chaque carte en grand dès qu'elle est scannée.",
     "copyDisplay": "Copier le lien de l'affichage TV",
-    "openDisplay": "Ouvrir l'affichage"
+    "openDisplay": "Ouvrir l'affichage",
+    "showScans": "Afficher les photos scannées",
+    "showScansDescription": "Désactivez pour n'afficher que l'image de référence de la carte, jamais vos photos des cartes."
   },
   "tradeOffers": {
     "declined": "Offre d'échange refusée",

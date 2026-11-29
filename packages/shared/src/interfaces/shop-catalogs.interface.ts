@@ -9,6 +9,7 @@ export interface ShopCatalog {
   guid: string;
   name: string;
   showsPrices: boolean;
+  showsScans: boolean;
   isPublic: boolean;
   allowsReservations?: boolean;
   reservationsRequireAccount?: boolean;
@@ -24,6 +25,7 @@ export interface ShopCatalog {
 export interface ShopCatalogInput {
   name: string;
   showsPrices: boolean;
+  showsScans?: boolean;
   isPublic: boolean;
   allowsReservations?: boolean;
   reservationsRequireAccount?: boolean;

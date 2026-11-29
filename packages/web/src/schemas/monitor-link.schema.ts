@@ -7,6 +7,7 @@ export const monitorLinkSchema = z.object({
     .string()
     .refine((value) => Number.isInteger(Number(value)) && Number(value) >= 1),
   showPrices: z.boolean(),
+  showsScans: z.boolean(),
   requireGuestContact: z.boolean(),
   requireGuestAccount: z.boolean(),
 });

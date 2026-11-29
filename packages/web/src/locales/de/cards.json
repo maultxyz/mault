@@ -111,7 +111,16 @@
     "moveToLocation": "In Lagerort verschieben",
     "moveToCollection": "In Sammlung verschieben",
     "backSideAlt": "{{name}}, Rückseite",
-    "imageViewerTabs": "Anzuzeigendes Bild"
+    "imageViewerTabs": "Anzuzeigendes Bild",
+    "viewMode": {
+      "label": "Details öffnen als",
+      "title": "Kartendetails öffnen in",
+      "options": {
+        "page": "Ganze Seite",
+        "drawer": "Seitenleiste",
+        "modal": "Fenster"
+      }
+    }
   },
   "cardFilterPopover": {
     "color": "Farbe",

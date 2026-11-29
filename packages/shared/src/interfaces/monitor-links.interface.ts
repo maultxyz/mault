@@ -75,6 +75,7 @@ export interface MonitorLinkInfo {
   priceSource: PriceSource;
   conditionMultipliers: ConditionMultipliers;
   showsPrices: boolean;
+  showsScans: boolean;
   requiresGuestContact?: boolean;
   requiresGuestAccount?: boolean;
   purpose: ShareLinkPurpose;
@@ -95,6 +96,7 @@ export interface OrgShareLink {
   subjectName: string;
   purpose: ShareLinkPurpose;
   showsPrices: boolean;
+  showsScans: boolean;
   createdAt: string;
   expiresAt: string;
   token: string;

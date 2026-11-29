@@ -4,6 +4,7 @@ import type {
   UseQueryOptions,
 } from "@tanstack/react-query";
 import type { HotkeyId } from "@/lib/interfaces/hotkeys";
+import type { CARD_DETAIL_VIEW_MODES } from "@/lib/constants/cards";
 import type {
   CardCondition,
   CardMarketplaceListings,
@@ -651,6 +652,7 @@ export interface CardDetailPanelProps {
   onReviewed?: (scanId: string) => void;
   extraActions?: CardDetailAction[];
   onRemoveShortcut?: () => void;
+  startsWithOcrRegionsHidden?: boolean;
 }
 
 export type ReviewLayout = "grid" | "single";
@@ -1066,4 +1068,32 @@ export interface QuickAddResultItemProps {
 export interface QuickAddLogProps {
   entries: QuickAddLogEntry[];
   onUndo: (entry: QuickAddLogEntry) => void;
+}
+
+export interface CollectionCardReference {
+  collectionGuid: string;
+  scanId: string;
+}
+
+export interface CollectionCardDetailDrawerProps {
+  card: CollectionCardReference | null;
+  missingCardMessage: string;
+  onClose: () => void;
+}
+
+export interface CollectionCardDetailBodyProps extends CollectionCardReference {
+  missingCardMessage: string;
+  onClose: () => void;
+}
+
+export type CardDetailViewMode = (typeof CARD_DETAIL_VIEW_MODES)[number];
+
+export type CardDetailOverlayMode = Exclude<CardDetailViewMode, "page">;
+
+export interface CardDetailOverlayProps {
+  mode: CardDetailOverlayMode;
+  open: boolean;
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
 }

@@ -33,6 +33,7 @@ import {
   BUSINESS_CATALOGS_VIEW,
   BUSINESS_INTAKE_VIEW,
   BUSINESS_PICKS_VIEW,
+  BUSINESS_PRICING_PATH,
   BUSINESS_RESERVATIONS_VIEW,
   BUSINESS_SALES_VIEW,
 } from "@/lib/constants/business";
@@ -340,6 +341,18 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
           </ListGroup>
         </View>
       ) : null}
+
+      <View style={{ gap: SPACING.sm }}>
+        <SectionHeader title={t("business.views.pricing")} />
+        <ListGroup>
+          <ListRow
+            icon="coins"
+            title={t("business.pricing.link")}
+            subtitle={t("business.pricing.entrySubtitle")}
+            onPress={() => router.push(BUSINESS_PRICING_PATH)}
+          />
+        </ListGroup>
+      </View>
 
       {canManageCatalogs && shopCatalogs.data ? (
         <View style={{ gap: SPACING.sm }}>

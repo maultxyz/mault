@@ -1,11 +1,13 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { CardDrawerContext } from "@/lib/card-drawer-context";
+import { CardDetailOverlayContext } from "@/lib/card-detail-overlay-context";
 import {
   CARD_DETAIL_ACTION_BAR_CLASS,
   CARD_DETAIL_ACTION_ROW_CLASS,
   CARD_DETAIL_BODY_COLUMNS_CLASS,
   CARD_DETAIL_IMAGE_WIDTH_CLASS,
   CARD_DETAIL_IMAGES_CLASS,
+  CARD_DETAIL_OVERLAY_IMAGES_CLASS,
   CARD_DETAIL_SCROLL_CLASS,
   CARD_DETAIL_SECTIONS_CLASS,
   CARD_DETAIL_SKELETON_SECTION_COUNT,
@@ -17,6 +19,7 @@ import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 
 export function CardDetailBodySkeleton({ imageCount }: CardDetailBodySkeletonProps) {
+  const inCardDetailOverlay = useContext(CardDetailOverlayContext);
   const hasCaptions = imageCount > 1;
   return (
     <>
@@ -25,7 +28,7 @@ export function CardDetailBodySkeleton({ imageCount }: CardDetailBodySkeletonPro
         <Skeleton className="h-3.5 w-32 rounded-sm" />
       </div>
       <div className={cn("grid gap-6", CARD_DETAIL_BODY_COLUMNS_CLASS)}>
-        <div className={CARD_DETAIL_IMAGES_CLASS}>
+        <div className={cn(CARD_DETAIL_IMAGES_CLASS, inCardDetailOverlay && CARD_DETAIL_OVERLAY_IMAGES_CLASS)}>
           {Array.from({ length: imageCount }, (_, image) => (
             <div key={image} className="flex min-w-0 flex-col gap-1.5">
               {hasCaptions && (

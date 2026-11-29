@@ -55,6 +55,7 @@ import { loadCollectionScanImageDownload } from "@/features/cards/api/scan-image
 import { StorageDeleteWarning } from "@/features/cards/components/storage-delete-warning";
 import { CardTechnicalDetails } from "@/features/cards/components/card-technical-details";
 import { OcrRegionCrops } from "@/features/cards/components/ocr-region-crops";
+import { CardDetailViewModeMenu } from "@/features/cards/components/card-detail-view-mode-menu";
 import { OcrRegionOverlay } from "@/features/cards/components/ocr-region-overlay";
 import { CardDetailActionsSheet } from "@/features/cards/components/card-detail-actions-sheet";
 import { DetailSection } from "@/features/cards/components/detail-section";
@@ -71,6 +72,7 @@ import {
   CARD_DETAIL_BODY_COLUMNS_CLASS,
   CARD_DETAIL_IMAGE_WIDTH_CLASS,
   CARD_DETAIL_IMAGES_CLASS,
+  CARD_DETAIL_OVERLAY_IMAGES_CLASS,
   CARD_DETAIL_SCROLL_CLASS,
   CARD_DETAIL_SECTIONS_CLASS,
   CARD_DETAIL_TOP_BAR_CLASS,
@@ -80,6 +82,7 @@ import {
 } from "@/lib/constants/cards";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { CardDrawerContext } from "@/lib/card-drawer-context";
+import { CardDetailOverlayContext } from "@/lib/card-detail-overlay-context";
 import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import {
   CARD_OCR_REGIONS_STORAGE_KEY,
@@ -200,10 +203,12 @@ export function CardDetailPanel({
   onReviewed,
   extraActions,
   onRemoveShortcut,
+  startsWithOcrRegionsHidden = false,
 }: CardDetailPanelProps) {
   const { t } = useTranslation("cards");
   const isMobile = useIsMobile();
   const inCardDrawer = useContext(CardDrawerContext);
+  const inCardDetailOverlay = useContext(CardDetailOverlayContext);
   const [actionsOpen, setActionsOpen] = useState(false);
   const { copyCardShareLink, isCopying: isCopyingShareLink } = useCopyCardShareLink();
   const [attributePicker, setAttributePicker] =
@@ -213,9 +218,16 @@ export function CardDetailPanel({
   );
   const [editing, setEditing] = useState(false);
   const [confirmRemoveOpen, setConfirmRemoveOpen] = useState(false);
-  const [showOcrRegions, setShowOcrRegions] = usePersistedFlag(
+  const [persistedShowOcrRegions, setPersistedShowOcrRegions] = usePersistedFlag(
     CARD_OCR_REGIONS_STORAGE_KEY,
   );
+  const [sessionShowOcrRegions, setSessionShowOcrRegions] = useState(false);
+  const showOcrRegions = startsWithOcrRegionsHidden
+    ? sessionShowOcrRegions
+    : persistedShowOcrRegions;
+  const setShowOcrRegions = startsWithOcrRegionsHidden
+    ? setSessionShowOcrRegions
+    : setPersistedShowOcrRegions;
   const [showTechnicalDetails, handleTechnicalDetailsChange] = usePersistedFlag(
     CARD_TECHNICAL_DETAILS_STORAGE_KEY,
   );
@@ -1021,6 +1033,7 @@ export function CardDetailPanel({
                 <IconChevronDown />
               </Button>
             </ButtonGroup>
+            {!isMobile && !reviewMode && <CardDetailViewModeMenu />}
             <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-x-4 gap-y-1 text-xs text-foreground/70">
               {!isMobile && displayToggles}
             </div>
@@ -1207,7 +1220,7 @@ export function CardDetailPanel({
                 )}
               >
                 {!reviewMode && (
-                  <div className={CARD_DETAIL_IMAGES_CLASS}>{cardImages}</div>
+                  <div className={cn(CARD_DETAIL_IMAGES_CLASS, inCardDetailOverlay && CARD_DETAIL_OVERLAY_IMAGES_CLASS)}>{cardImages}</div>
                 )}
 
                 {!reviewMode && isMobile && similarMatches}

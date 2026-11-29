@@ -23,7 +23,12 @@ async function handleReprice(c: Context<AppEnv>, apply: boolean) {
     const orgId = c.get("orgId");
     const pricing = await loadOrgPricing(tx, orgId);
     const config = await loadSellPriceConfig(tx, orgId);
-    const data = await runReprice(tx, orgId, pricing, config, scope, { apply, onlyUnpriced: false });
+    const data = await runReprice(tx, orgId, pricing, config, scope, {
+      apply,
+      onlyUnpriced: false,
+      changeSource: "reprice",
+      userId: c.get("userId"),
+    });
     if (apply && data.changedCount > 0) {
       await logActivity(tx, {
         orgId,

@@ -243,3 +243,7 @@ export interface BusinessDetailSkeletonProps {
 }
 
 export type PricingSettingsTab = (typeof PRICING_SETTINGS_TABS)[number];
+
+export interface PricingSettingsPageProps {
+  title: string;
+}

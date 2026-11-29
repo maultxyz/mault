@@ -199,6 +199,14 @@
       "empty": "Noch keine Karten im Bestand.",
       "collectionHint": "Karten auswählen, dann Bereit zum Einstellen wählen.",
       "collectionCounts": "{{ready}} bereit · {{notReady}} nicht bereit · {{listed}} eingestellt"
+    },
+    "priceChanges": {
+      "heading": "Letzte Preisänderungen",
+      "description": "Die zuletzt von Mault gesetzten oder geänderten Verkaufspreise.",
+      "link": "Alle ansehen",
+      "empty": "Noch keine Preisänderungen.",
+      "to": "zu",
+      "tcgplayerHint": "Aktualisiere sie auf TCGplayer mit dem Mault Pricing Tool: Wähle Geänderte Preise aktualisieren."
     }
   },
   "views": {
@@ -208,7 +216,8 @@
     "labels": "Etiketten",
     "reservations": "Reservierungen",
     "sales": "Verkäufe",
-    "catalogs": "Kataloge"
+    "catalogs": "Kataloge",
+    "pricing": "Preise"
   },
   "offerEditor": {
     "title": "Angebot für {{name}}",
@@ -726,6 +735,31 @@
       "filterAction": "Nach Aktivität filtern",
       "noActivity": "Noch keine Aktivität",
       "noAccess": "Deine Rolle darf die Aktivität des Teams nicht sehen. Bitte einen Inhaber oder Admin, das unter Einstellungen > Business zu erlauben."
+    },
+    "pricing": {
+      "heading": "Preisänderungen",
+      "description": "Jedes Mal, wenn Mault den Verkaufspreis einer Karte setzt oder ändert.",
+      "filterSource": "Nach Grund filtern",
+      "allSources": "Alle Änderungen",
+      "sources": {
+        "reprice": "Neu bepreist",
+        "autoReprice": "Automatisch neu bepreist",
+        "newCard": "Neue Karte bepreist",
+        "manual": "Von Hand gesetzt"
+      },
+      "empty": "Noch keine Preisänderungen",
+      "emptyDescription": "Hier erscheinen Preisänderungen durch Neubepreisung, neu gescannte Karten und von Hand gesetzte Preise.",
+      "increase": "Preis gestiegen",
+      "decrease": "Preis gesunken",
+      "automatic": "Automatisch",
+      "columns": {
+        "oldPrice": "Alter Preis",
+        "newPrice": "Neuer Preis",
+        "change": "Änderung",
+        "reason": "Grund",
+        "changedBy": "Von"
+      },
+      "cardMissing": "Diese Karte ist nicht mehr in dieser Sammlung."
     }
   },
   "activity": {
@@ -981,7 +1015,10 @@
       "reservationsHeading": "Reservierungen",
       "contentsHeading": "Inhalt",
       "notFound": "Diesen Katalog gibt es nicht mehr."
-    }
+    },
+    "showScans": "Gescannte Fotos zeigen",
+    "showScansDescription": "Ausschalten, um allen, die diesen Katalog ansehen, nur das Referenzbild der Karte zu zeigen.",
+    "scansHidden": "Scans ausgeblendet"
   },
   "priceLabels": {
     "title": "Preisetiketten",
@@ -995,7 +1032,7 @@
       "showPricesHint": "Ausschalten, um Etiketten nur mit der Karte und ihrem Lagercode zu drucken.",
       "showBarcodes": "Barcodes anzeigen",
       "showBarcodesHint": "Druckt einen Code-128-Barcode mit der SKU der Karte. Importiere die SKUs mit Für Kasse exportieren in dein Kassensystem und scanne die Etiketten an der Kasse.",
-      "sellPriceHint": "Etiketten zeigen den Verkaufspreis jeder Karte, festgelegt unter <settingsLink>Einstellungen > Preise</settingsLink> und mit Preise festlegen für ausgewählte Karten. Gib unten einen eigenen Preis ein, um ihn zu überschreiben."
+      "sellPriceHint": "Etiketten zeigen den Verkaufspreis jeder Karte, festgelegt unter <settingsLink>An- & Verkauf > Preise</settingsLink> und mit Preise festlegen für ausgewählte Karten. Gib unten einen eigenen Preis ein, um ihn zu überschreiben."
     },
     "sources": {
       "collection": "Sammlung",
@@ -1182,7 +1219,7 @@
       "apply_other": "Verkaufspreis für {{count}} Karten festlegen",
       "applied_one": "Verkaufspreis für {{count}} Karte festgelegt",
       "applied_other": "Verkaufspreis für {{count}} Karten festgelegt",
-      "rulesHint": "Die Karte folgt deinen Preisregeln unter Einstellungen > Preise."
+      "rulesHint": "Die Karte folgt deinen Preisregeln unter An- & Verkauf > Preise."
     },
     "cost": {
       "modeLabel": "Betrag ist",
@@ -1315,7 +1352,7 @@
     "moveUp": "{{name}} nach oben",
     "moveDown": "{{name}} nach unten",
     "autoReprice": "Nach dem nächtlichen Preisupdate automatisch neu bepreisen",
-    "autoRepriceHint": "Wendet deine Regeln auf den gesamten Bestand an, sobald neue Preise da sind. Jeder Lauf erscheint unter Aktivität.",
+    "autoRepriceHint": "Wendet deine Regeln auf den gesamten Bestand an, sobald neue Preise da sind. Jede Preisänderung erscheint unter An- & Verkauf im Tab Preise.",
     "changedSinceReprice": "Deine Regeln wurden nach der letzten vollständigen Neubepreisung geändert. Bepreise deinen Bestand neu, um sie zu verwenden.",
     "editOnDesktop": "Regeln lassen sich auf einem größeren Bildschirm erstellen und bearbeiten.",
     "reprice": "Bestand neu bepreisen",
@@ -1379,7 +1416,8 @@
       "exampleMarket": "Wenn der Preis",
       "exampleSells": "Verkaufst du für",
       "examplesHint": "Die Beispiele gehen davon aus, dass jede Preisquelle denselben Betrag zeigt.",
-      "everythingElse": "Jede Karte, zu der keine Regel darüber passt"
+      "everythingElse": "Jede Karte, zu der keine Regel darüber passt",
+      "costFloor": "Nie unter dem Einkaufspreis"
     },
     "rounding": {
       "quarter": "Auf die nächsten 0,25 aufgerundet",
@@ -1520,7 +1558,9 @@
         "maxPrice": "Höchster Preis ({{currency}})",
         "margin": "Gewinn über Einkaufspreis (%)",
         "marginHint": "Gilt nur für Karten, bei denen du den Einkaufspreis eingetragen hast.",
-        "rounding": "Preise runden"
+        "rounding": "Preise runden",
+        "floorCost": "Einkaufspreis",
+        "floorCostHint": "Was du für die Karte bezahlt hast. Karten ohne Einkaufspreis werden nicht begrenzt."
       },
       "fallbackTitle": "Alles andere bearbeiten",
       "fallbackDescription": "Diese Regel bepreist jede Karte, zu der keine andere Regel passt.",
@@ -1551,5 +1591,15 @@
     "applied_one": "{{count}} Karte neu bepreist",
     "applied_other": "{{count}} Karten neu bepreist",
     "noRule": "Kein Preis"
+  },
+  "pricingPage": {
+    "description": "Marktpreise, deine Verkaufsregeln, deine Ankaufsliste und jede Preisänderung.",
+    "tabsLabel": "Preisbereiche",
+    "tabs": {
+      "market": "Marktpreise",
+      "selling": "Verkaufen",
+      "buying": "Ankaufen",
+      "changes": "Preisänderungen"
+    }
   }
 }

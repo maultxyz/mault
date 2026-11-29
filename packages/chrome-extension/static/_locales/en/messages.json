@@ -59,6 +59,12 @@
   "mode_priceOnly_hint": {
     "message": "Changes prices of your TCGplayer listings without changing quantities."
   },
+  "mode_changedPrices": {
+    "message": "Update changed prices"
+  },
+  "mode_changedPrices_hint": {
+    "message": "Only listed cards whose Mault price changed since the last sync. Quantities stay the same."
+  },
   "loading": {
     "message": "Checking your inventory…"
   },
@@ -94,6 +100,9 @@
   },
   "nothingToSend": {
     "message": "No cards are ready. In Mault, mark cards as Ready to list under Buy and sell, then refresh."
+  },
+  "nothingChanged": {
+    "message": "Every price on TCGplayer is up to date. Nothing changed since the last sync."
   },
   "downloadCsv": {
     "message": "Download CSV"

@@ -8,6 +8,7 @@ export interface ShareTokenSignInput {
   issuedAt: Date;
   expiresAt: Date;
   showsPrices: boolean;
+  showsScans: boolean;
   requiresGuestContact?: boolean;
   requiresGuestAccount?: boolean;
   purpose: ShareLinkPurpose;
@@ -21,6 +22,7 @@ export interface IssueShareLinkInput {
   subjectVersion: number;
   purpose: ShareLinkPurpose;
   showsPrices: boolean;
+  showsScans: boolean;
   requiresGuestContact: boolean;
   requiresGuestAccount: boolean;
   expiresInMinutes: number;
@@ -43,6 +45,7 @@ export interface ShareLinkSigningRow {
   subjectVersion: number;
   purpose: string;
   showsPrices: boolean;
+  showsScans: boolean;
   requiresGuestContact: boolean;
   requiresGuestAccount: boolean;
   issuedAt: Date;
@@ -61,6 +64,7 @@ export interface VerifiedShareToken {
   expiresAt: Date;
   issuedAt: Date;
   showsPrices: boolean;
+  showsScans: boolean;
   requiresGuestContact: boolean;
   requiresGuestAccount: boolean;
   purpose: ShareLinkPurpose;
@@ -74,6 +78,7 @@ export interface StorageShareLinkClaims {
   locationName: string;
   expiresAt: Date;
   showsPrices: boolean;
+  showsScans: boolean;
   requiresGuestContact: boolean;
   requiresGuestAccount: boolean;
   purpose: ShareLinkPurpose;
@@ -92,6 +97,7 @@ export interface CardShareLinkClaims {
 export interface ShareLinkRequestBody {
   expiresInDays?: number;
   showPrices?: unknown;
+  showsScans?: unknown;
   requireGuestContact?: unknown;
   requireGuestAccount?: unknown;
   purpose?: unknown;
@@ -115,6 +121,7 @@ export interface ShopCatalogClaims {
   collectionIds: number[];
   storageLocationIds: number[];
   showsPrices: boolean;
+  showsScans: boolean;
   allowsReservations: boolean;
   reservationsRequireAccount: boolean;
   reservationHoldDays: number;

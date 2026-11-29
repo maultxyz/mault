@@ -36,12 +36,6 @@
       "tcgplayer": "TCGplayer",
       "cardmarket": "Cardmarket",
       "cardkingdom": "Card Kingdom"
-    },
-    "tabsLabel": "Sections des prix",
-    "tabs": {
-      "market": "Prix du marché",
-      "selling": "Vente",
-      "buying": "Achat"
     }
   },
   "conditionPricing": {

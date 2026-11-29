@@ -123,6 +123,7 @@ async function loadShopCatalogClaims(
       collectionIds: sources.collections.map((source) => source.id),
       storageLocationIds: sources.storageLocations.map((source) => source.id),
       showsPrices: catalog.showsPrices,
+      showsScans: catalog.showsScans,
       allowsReservations: catalog.allowsReservations,
       reservationsRequireAccount: catalog.reservationsRequireAccount,
       reservationHoldDays: catalog.reservationHoldDays,

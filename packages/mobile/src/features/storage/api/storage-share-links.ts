@@ -12,6 +12,7 @@ export function createStorageShareLink(
   purpose: ShareLinkPurpose,
   requireGuestContact: boolean,
   requireGuestAccount: boolean,
+  showsScans: boolean,
 ): Promise<StorageShareLink> {
   return unwrap(
     apiPost<Result<StorageShareLink>>(`/api/storage-locations/${locationGuid}/share-link`, {
@@ -20,6 +21,7 @@ export function createStorageShareLink(
       purpose,
       requireGuestContact,
       requireGuestAccount,
+      showsScans,
     }),
   );
 }

@@ -19,6 +19,12 @@ import { sql, type SQL } from "drizzle-orm";
 import { db, type Transaction } from "../db";
 import { collectionCards, orgSettings } from "../db/schema";
 import { logActivity } from "./activity-log";
+import {
+  cardPriceChangeFromRow,
+  isSellPriceChange,
+  pricingRuleNames,
+  recordCardPriceChanges,
+} from "./card-price-changes";
 import { loadSellPriceConfig, toSellRule } from "./card-pricing";
 import {
   cardPricesJoinSql,
@@ -31,6 +37,10 @@ import {
   REPRICE_PAGE_SIZE,
   REPRICE_UPDATE_CHUNK_SIZE,
 } from "./constants/reprice";
+import type {
+  CardPriceChangeInsert,
+  EffectiveSellPrice,
+} from "./interfaces/card-price-changes";
 import type {
   RepriceCardRow,
   RepriceMarginConversion,
@@ -220,6 +230,37 @@ export async function markOrgRepriced(runner: Runner, orgId: string, repricedAt:
   `);
 }
 
+export async function loadEffectiveSellPrices(
+  runner: Runner,
+  orgId: string,
+  pricing: OrgPricing,
+  config: SellPriceConfig,
+  scanIds: string[],
+): Promise<Map<string, EffectiveSellPrice>> {
+  const currency = PRICE_SOURCE_FIELDS[pricing.source].currency;
+  const options: RepriceOptions = { apply: false, onlyUnpriced: false, changeSource: "manual", userId: null };
+  const prices = new Map<string, EffectiveSellPrice>();
+  let afterId = 0;
+  for (;;) {
+    const rows = await loadRepricePage(runner, orgId, pricing, { scanIds }, options, afterId);
+    if (rows.length === 0) break;
+    afterId = rows[rows.length - 1].id;
+    for (const row of rows) {
+      const inputs = repriceInputsFromRow(row, pricing, currency);
+      const rule = toSellRule({
+        sellMarkupPercent: row.sell_markup_percent,
+        sellPriceFixed: row.sell_price_fixed,
+        sellPriceCurrency: row.sell_price_currency,
+        ruleSellPrice: row.rule_sell_price,
+        ruleSellCurrency: row.rule_sell_currency,
+      });
+      prices.set(row.guid, { row, price: cardSellPrice(inputs.prices.orgMarket, rule, config, currency) });
+    }
+    if (rows.length < REPRICE_PAGE_SIZE) break;
+  }
+  return prices;
+}
+
 export async function runReprice(
   runner: Runner,
   orgId: string,
@@ -245,12 +286,20 @@ export async function runReprice(
     changes: [],
     isApplied: apply,
   };
+  const changeContext = {
+    orgId,
+    currency,
+    source: options.changeSource,
+    userId: options.userId,
+    ruleNames: pricingRuleNames(config),
+  };
   let afterId = 0;
   for (;;) {
     const rows = await loadRepricePage(runner, orgId, pricing, scope, options, afterId);
     if (rows.length === 0) break;
     afterId = rows[rows.length - 1].id;
     const updates: RepriceRuleUpdate[] = [];
+    const priceChanges: CardPriceChangeInsert[] = [];
     const conversions: RepriceMarginConversion[] = [];
     for (const row of rows) {
       const inputs = repriceInputsFromRow(row, pricing, currency);
@@ -279,7 +328,10 @@ export async function runReprice(
       summary.totalAfter += nextPrice ?? 0;
       if (result) ruleCounts.set(result.ruleId, (ruleCounts.get(result.ruleId) ?? 0) + 1);
       else summary.unmatchedCount += 1;
-      if (previousPrice !== nextPrice) {
+      if (isSellPriceChange(previousPrice, nextPrice)) {
+        priceChanges.push(
+          cardPriceChangeFromRow(row, { previousPrice, nextPrice, ruleId: result?.ruleId ?? null }, changeContext),
+        );
         summary.changedCount += 1;
         changes.push({
           scanId: row.guid,
@@ -309,6 +361,7 @@ export async function runReprice(
     if (apply) {
       await writeRuleUpdates(runner, orgId, updates, pricedAt);
       await convertMarginsToFixedPrices(runner, orgId, conversions, currency);
+      await recordCardPriceChanges(runner, priceChanges);
     }
     if (rows.length < REPRICE_PAGE_SIZE) break;
   }
@@ -335,7 +388,12 @@ export async function repriceOrgsWithAutoReprice(log: (message: string) => void)
         if (!(await orgHasFeature(tx, orgId, "businessTools"))) return null;
         const config = await loadSellPriceConfig(tx, orgId);
         const pricing = await loadOrgPricing(tx, orgId);
-        const result = await runReprice(tx, orgId, pricing, config, {}, { apply: true, onlyUnpriced: false });
+        const result = await runReprice(tx, orgId, pricing, config, {}, {
+          apply: true,
+          onlyUnpriced: false,
+          changeSource: "autoReprice",
+          userId: null,
+        });
         if (result.changedCount > 0) {
           await logActivity(tx, {
             orgId,

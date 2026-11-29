@@ -23,6 +23,7 @@ export function ShareLinkDetails({ details }: ShareLinkDetailsProps) {
             ? tShareLinks("pricesShown")
             : tShareLinks("pricesHidden")}
         </Badge>
+        {!details.showsScans && <Badge variant="outline">{tShareLinks("scansHidden")}</Badge>}
       </div>
       <ShareLinkQr url={details.url} expiresAt={details.expiresAt} />
       {details.displayUrl && (

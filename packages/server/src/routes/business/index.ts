@@ -11,6 +11,7 @@ import { cardPricingRoute } from "./card-pricing";
 import { pickRunsRoute } from "./pick-runs";
 import { priceLabelsRoute } from "./price-labels";
 import { pricingRulesRoute } from "./pricing-rules";
+import { priceChangesRoute } from "./price-changes";
 import { repriceRoute } from "./reprice";
 import { reportsRoute } from "./reports";
 import { reservationsRoute } from "./reservations";
@@ -30,6 +31,7 @@ const router = new Hono<AppEnv>()
   .route("/", pricingRulesRoute)
   .route("/", reportsRoute)
   .route("/", activityRoute)
+  .route("/", priceChangesRoute)
   .route("/", accuracyRoute)
   .route("/", fleetRoute)
   .route("/", shopCatalogsRoute)

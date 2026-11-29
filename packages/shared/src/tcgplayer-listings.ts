@@ -3,6 +3,7 @@ import { TCGPLAYER_IMPORT_HEADERS } from "./constants/tcgplayer-listings.constan
 import type {
   TcgplayerHandListingItem,
   TcgplayerListing,
+  TcgplayerPricesSentGroup,
   TcgplayerSyncMode,
   TcgplayerSyncPlan,
 } from "./interfaces/tcgplayer-listings.interface";
@@ -12,8 +13,12 @@ export function planTcgplayerSync(
   mode: TcgplayerSyncMode,
 ): TcgplayerSyncPlan {
   const matched = listings.filter((listing) => listing.sku_id != null);
-  const rows = matched.filter(
-    (listing) => listing.price != null && (mode === "priceOnly" || listing.quantity > 0),
+  const rows = matched.filter((listing) =>
+    listing.price == null
+      ? false
+      : mode === "changedPrices"
+        ? listing.needs_price_update && listing.listed_card_ids.length > 0
+        : mode === "priceOnly" || listing.quantity > 0,
   );
   const addsCopies = mode === "listAndPrice";
   return {
@@ -39,6 +44,20 @@ export function tcgplayerListingsWithCardsListed(
     return unlistedCardIds.length === listing.unlisted_card_ids.length
       ? listing
       : { ...listing, unlisted_card_ids: unlistedCardIds, unlisted_quantity: unlistedCardIds.length };
+  });
+}
+
+export function tcgplayerPricesSent(
+  plan: TcgplayerSyncPlan,
+  mode: TcgplayerSyncMode,
+): TcgplayerPricesSentGroup[] {
+  return plan.rows.flatMap((listing) => {
+    if (listing.price == null) return [];
+    const cardIds =
+      mode === "listAndPrice"
+        ? [...listing.listed_card_ids, ...listing.unlisted_card_ids]
+        : listing.listed_card_ids;
+    return cardIds.length > 0 ? [{ card_ids: cardIds, price: listing.price }] : [];
   });
 }
 

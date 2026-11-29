@@ -35,6 +35,10 @@ export const BUSINESS_SALES_TOUR_COMPLETED_KEY =
   "magic-vault:business-sales-tour-completed";
 export const SCANNER_BUY_TOUR_COMPLETED_KEY =
   "magic-vault:scanner-buy-tour-completed";
+export const PRICING_RULES_TOUR_COMPLETED_KEY =
+  "magic-vault:pricing-rules-tour-completed";
+export const PRICING_RULE_EDITOR_TOUR_COMPLETED_KEY =
+  "magic-vault:pricing-rule-editor-tour-completed";
 export const ONBOARDING_COMPLETED_KEY = "magic-vault:onboarding-completed";
 
 export const ACTIVE_COLLECTION_STORAGE_KEY = "activeCollectionGuid";
@@ -71,6 +75,7 @@ export const SCANNER_PIP_MINIMIZED_STORAGE_KEY =
 export const CARD_TECHNICAL_DETAILS_STORAGE_KEY =
   "magic-vault:card-technical-details";
 export const CARD_OCR_REGIONS_STORAGE_KEY = "magic-vault:card-ocr-regions";
+export const CARD_DETAIL_VIEW_MODE_STORAGE_KEY = "magic-vault:card-detail-view-mode";
 
 export const BLE_DEVICE_MAP_STORAGE_KEY = "magic-vault:ble-device-map";
 export const RECENT_SORTERS_STORAGE_KEY_PREFIX = "magic-vault:recent-sorters:";

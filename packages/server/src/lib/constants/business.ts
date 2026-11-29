@@ -32,6 +32,11 @@ export const BUSINESS_UPGRADE_REQUIRED_RESULT: BusinessResult = {
   upgradeRequired: true,
 };
 
+export const PRICE_CHANGE_HISTORY_DISABLED_RESULT: BusinessResult = {
+  success: false,
+  message: "Price change history is not available yet.",
+};
+
 export const BUSINESS_FORBIDDEN_RESULT: BusinessResult = {
   success: false,
   message: BUSINESS_FORBIDDEN_MESSAGE,

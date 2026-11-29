@@ -19,6 +19,7 @@ export interface PublicCardGame {
 export interface PublicCardBrowseInfo {
   cardCount: number;
   showsPrices: boolean;
+  showsScans: boolean;
   priceSource: PriceSource;
   conditionMultipliers: ConditionMultipliers;
   games: PublicCardGame[];

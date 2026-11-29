@@ -24,6 +24,7 @@ import { BusinessPageHeader } from "@/features/business/components/business-page
 import { BusinessTour } from "@/features/business/components/business-tour";
 import { BusinessUpgradeCallout } from "@/features/business/components/business-upgrade-callout";
 import { StaffReportView } from "@/features/business/components/staff-report";
+import { RecentPriceChangesPanel } from "@/features/business/components/recent-price-changes-panel";
 import { BUSINESS_OVERVIEW_TOUR } from "@/features/business/lib/business-tours";
 import { salesMarginPercent } from "@/features/business/lib/sales-report";
 import { statsReportQueryOptions } from "@/features/stats/api/stats";
@@ -332,6 +333,7 @@ function BusinessOverviewBody({ overview }: BusinessOverviewBodyProps) {
                 />
               ))}
           </BusinessOverviewListPanel>
+          <RecentPriceChangesPanel />
           {overview.listingReadiness && (
             <BusinessOverviewListPanel
               heading={t("overview.listing.heading")}

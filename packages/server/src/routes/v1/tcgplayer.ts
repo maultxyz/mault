@@ -1,5 +1,6 @@
 import {
   apiMarkTcgplayerListedBodySchema,
+  apiTcgplayerPricesSentBodySchema,
   apiTcgplayerListingsQuerySchema,
   PRICE_SOURCE_FIELDS,
 } from "@magic-vault/shared";
@@ -21,6 +22,7 @@ import {
   loadTcgplayerListings,
   loadTcgplayerRecentlyListed,
   markTcgplayerListed,
+  recordTcgplayerPricesSent,
 } from "../../lib/tcgplayer-listings";
 
 async function hasBusinessTools(orgId: string): Promise<boolean> {
@@ -66,4 +68,20 @@ export const markTcgplayerListedHandler: Handler<ApiKeyEnv> = async (c) => {
   );
   for (const collectionGuid of marked.collectionGuids) emitCollectionCardsChanged(orgId, collectionGuid);
   return c.json({ object: "tcgplayer_listed", updated: marked.updated });
+};
+
+export const recordTcgplayerPricesSentHandler: Handler<ApiKeyEnv> = async (c) => {
+  const orgId = c.get("orgId");
+  const body = parsePublicApiInput(
+    apiTcgplayerPricesSentBodySchema,
+    await c.req.json().catch(() => null),
+  );
+  if (!(await hasBusinessTools(orgId))) {
+    return apiError(c, 403, "forbidden", PUBLIC_API_BUSINESS_TOOLS_REQUIRED);
+  }
+  const recorded = await apiKeyQuery(orgId, (tx) =>
+    recordTcgplayerPricesSent(tx, orgId, body.prices, new Date()),
+  );
+  for (const collectionGuid of recorded.collectionGuids) emitCollectionCardsChanged(orgId, collectionGuid);
+  return c.json({ object: "tcgplayer_prices_sent", updated: recorded.updated });
 };

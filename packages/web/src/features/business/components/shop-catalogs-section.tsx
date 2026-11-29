@@ -117,6 +117,9 @@ export function ShopCatalogsSection() {
                     {!catalog.showsPrices && (
                       <Badge variant="outline">{t("shopCatalogs.pricesHidden")}</Badge>
                     )}
+                    {!catalog.showsScans && (
+                      <Badge variant="outline">{t("shopCatalogs.scansHidden")}</Badge>
+                    )}
                     {catalog.allowsReservations && (
                       <Badge variant="outline">{t("shopCatalogs.reservationsOn")}</Badge>
                     )}

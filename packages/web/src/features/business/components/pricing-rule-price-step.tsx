@@ -43,7 +43,7 @@ export function PricingRulePriceStep({ control, currency, stepNumber }: PricingR
         control={control}
         name="startFrom"
         render={({ field }) => (
-          <Field className="max-w-md">
+          <Field className="max-w-md" data-tour="pricing-rule-start">
             <FieldLabel htmlFor={`${id}-start`}>{t("pricingRules.editor.price.startFrom")}</FieldLabel>
             <PricingInputSelect
               id={`${id}-start`}
@@ -60,7 +60,7 @@ export function PricingRulePriceStep({ control, currency, stepNumber }: PricingR
           </Field>
         )}
       />
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3" data-tour="pricing-rule-adjust">
         <Controller
           control={control}
           name="adjustDirection"
@@ -102,7 +102,7 @@ export function PricingRulePriceStep({ control, currency, stepNumber }: PricingR
           </div>
         )}
       </div>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2" data-tour="pricing-rule-backups">
         <p className="text-sm font-medium">{t("pricingRules.editor.price.fallbacksTitle")}</p>
         <p className="text-xs text-foreground/70">{t("pricingRules.editor.price.fallbacksHint")}</p>
         <Controller

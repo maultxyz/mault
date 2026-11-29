@@ -21,5 +21,6 @@
   "sharedCardsEmpty": "No shared cards yet.",
   "sharedCardsEmptyDescription": "Use Copy share link on a card to share it. Its link shows up here so you can revoke it.",
   "copyCardLink": "Copy the link for {{name}}",
-  "revokeCardLink": "Revoke the link for {{name}}"
+  "revokeCardLink": "Revoke the link for {{name}}",
+  "scansHidden": "Scans hidden"
 }

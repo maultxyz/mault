@@ -13,6 +13,8 @@ import { PricingRuleCardsStep } from "@/features/business/components/pricing-rul
 import { PricingRuleLimitsStep } from "@/features/business/components/pricing-rule-limits-step";
 import { PricingRulePriceStep } from "@/features/business/components/pricing-rule-price-step";
 import { PricingRuleSummaryCard } from "@/features/business/components/pricing-rule-summary";
+import { BusinessTour } from "@/features/business/components/business-tour";
+import { PRICING_RULE_EDITOR_TOUR } from "@/features/business/lib/business-tours";
 import {
   formValuesToPricingRule,
   pricingRuleTemplateValues,
@@ -21,7 +23,7 @@ import {
 import {
   PRICING_RULE_FORM_DEFAULT_VALUES,
   PRICING_RULE_TEMPLATES,
-  PRICING_SETTINGS_SELLING_PATH,
+  PRICING_SELLING_PATH,
 } from "@/lib/constants/business";
 import type { PricingRuleEditorProps } from "@/lib/interfaces/business";
 import { toast } from "@/lib/toast";
@@ -61,7 +63,7 @@ export function PricingRuleEditor({ ruleId, rule, currency }: PricingRuleEditorP
   const hasErrors = Object.keys(form.formState.errors).length > 0;
 
   useEffect(() => {
-    if (isLeaving) navigate(PRICING_SETTINGS_SELLING_PATH);
+    if (isLeaving) navigate(PRICING_SELLING_PATH);
   }, [isLeaving, navigate]);
 
   const chooseTemplate = (key: string) => {
@@ -111,7 +113,7 @@ export function PricingRuleEditor({ ruleId, rule, currency }: PricingRuleEditorP
         description={
           isFallback ? t("pricingRules.editor.fallbackDescription") : t("pricingRules.editor.description")
         }
-        backTo={PRICING_SETTINGS_SELLING_PATH}
+        backTo={PRICING_SELLING_PATH}
         backLabel={t("pricingRules.editor.back")}
         maxWidthClassName="max-w-5xl"
         actions={
@@ -122,7 +124,13 @@ export function PricingRuleEditor({ ruleId, rule, currency }: PricingRuleEditorP
                 {t("pricingRules.editor.delete")}
               </Button>
             )}
-            <Button type="submit" form={formId} disabled={form.formState.isSubmitting}>
+            <BusinessTour tour={PRICING_RULE_EDITOR_TOUR} />
+            <Button
+              type="submit"
+              form={formId}
+              disabled={form.formState.isSubmitting}
+              data-tour="pricing-rule-save"
+            >
               {form.formState.isSubmitting && (
                 <IconLoader2 className="animate-spin motion-reduce:animate-none" />
               )}
@@ -146,6 +154,7 @@ export function PricingRuleEditor({ ruleId, rule, currency }: PricingRuleEditorP
           {isNew && (
             <section
               aria-labelledby={`${formId}-templates`}
+              data-tour="pricing-rule-templates"
               className="flex flex-col gap-3 rounded-card bg-card p-4"
             >
               <div className="flex flex-col gap-0.5">
@@ -180,7 +189,7 @@ export function PricingRuleEditor({ ruleId, rule, currency }: PricingRuleEditorP
                 control={control}
                 name="name"
                 render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid || undefined}>
+                  <Field data-invalid={fieldState.invalid || undefined} data-tour="pricing-rule-name">
                     <FieldLabel htmlFor={nameId}>{t("pricingRules.editor.name")}</FieldLabel>
                     <Input
                       id={nameId}
@@ -199,7 +208,7 @@ export function PricingRuleEditor({ ruleId, rule, currency }: PricingRuleEditorP
                 control={control}
                 name="isEnabled"
                 render={({ field }) => (
-                  <div className="flex items-start gap-3">
+                  <div className="flex items-start gap-3" data-tour="pricing-rule-enabled">
                     <Switch
                       id={`${formId}-enabled`}
                       checked={field.value}
