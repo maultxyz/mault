@@ -18,6 +18,7 @@ import { BusinessPageHeader } from "@/features/business/components/business-page
 import { PriceLabelCardList } from "@/features/business/components/price-label-card-list";
 import { PriceLabelOptionsForm } from "@/features/business/components/price-label-options-form";
 import { PriceLabelSheet } from "@/features/business/components/price-label-sheet";
+import { LabelPrintRoot } from "@/components/label-print-root";
 import { isLabelRoll, labelSheetPrintPageStyle } from "@/lib/label-sheet";
 import { PosExportMenu } from "@/features/business/components/pos-export-menu";
 import {
@@ -53,7 +54,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { IconInfoCircle, IconPrinter, IconTag } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { createPortal } from "react-dom";
 import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
@@ -183,10 +183,7 @@ function PriceLabelsView({ orgId }: PriceLabelsViewProps) {
   const optionsForm = (
     <PriceLabelOptionsForm form={form} orgId={orgId} loadedSourceName={loaded?.sourceName ?? null} />
   );
-  const printPortal = createPortal(
-    <div className="hidden bg-white print:block">{selectedItems.length > 0 && sheet}</div>,
-    document.body,
-  );
+  const printPortal = <LabelPrintRoot>{selectedItems.length > 0 && sheet}</LabelPrintRoot>;
 
   if (isMobile) {
     return (

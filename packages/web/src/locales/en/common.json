@@ -766,7 +766,7 @@
     "startPositionHint": "Skip labels already used on a partial sheet. Labels count left to right, top to bottom.",
     "print": "Print",
     "printTip": "Print at 100% scale (actual size) with no margins so the labels line up with the sticker sheet.",
-    "rollPrintTip": "In the print dialog, choose your label printer, set the paper size to 40 x 30 mm and print at 100% scale with no margins. Each label prints as its own page.",
+    "rollPrintTip": "In the print dialog, choose your label printer, then under More settings set Paper size to 40 x 30 mm, Margins to None and Scale to 100%, and turn off Headers and footers. Most browsers remember this per printer, so you only set it up once. Each label prints as its own page.",
     "templates": {
       "avery-5160": "Avery 5160 (30 per sheet, 2.625 x 1 in)",
       "avery-5163": "Avery 5163 (10 per sheet, 4 x 2 in)",

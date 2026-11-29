@@ -766,7 +766,7 @@
     "startPositionHint": "Ignorez les étiquettes déjà utilisées sur une planche entamée. Elles se comptent de gauche à droite, de haut en bas.",
     "print": "Imprimer",
     "printTip": "Imprimez à l'échelle 100 % (taille réelle) sans marges pour que les étiquettes s'alignent sur la planche.",
-    "rollPrintTip": "Dans la fenêtre d'impression, choisissez votre imprimante d'étiquettes, réglez le format du papier sur 40 x 30 mm et imprimez à l'échelle 100 % sans marges. Chaque étiquette s'imprime sur sa propre page.",
+    "rollPrintTip": "Dans la fenêtre d'impression, choisissez votre imprimante d'étiquettes, puis dans Plus de paramètres réglez la taille du papier sur 40 x 30 mm, les marges sur Aucune et l'échelle sur 100 %, et désactivez En-têtes et pieds de page. La plupart des navigateurs mémorisent ces réglages par imprimante, vous ne les faites donc qu'une fois. Chaque étiquette s'imprime sur sa propre page.",
     "templates": {
       "avery-5160": "Avery 5160 (30 par planche, 2,625 x 1 po)",
       "avery-5163": "Avery 5163 (10 par planche, 4 x 2 po)",

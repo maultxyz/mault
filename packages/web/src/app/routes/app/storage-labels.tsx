@@ -11,6 +11,7 @@ import { storageLocationsQueryOptions } from "@/features/storage/api/storage-loc
 import { BatchDividerSheet } from "@/features/storage-labels/components/batch-divider-sheet";
 import { StorageLabelOptionsForm } from "@/features/storage-labels/components/storage-label-options-form";
 import { StorageLabelSheet } from "@/features/storage-labels/components/storage-label-sheet";
+import { LabelPrintRoot } from "@/components/label-print-root";
 import { isLabelRoll, labelSheetPrintPageStyle } from "@/lib/label-sheet";
 import {
   LabelSheetPreviewSkeleton,
@@ -41,7 +42,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { IconBox, IconInfoCircle, IconPrinter } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
-import { createPortal } from "react-dom";
 import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
@@ -169,10 +169,7 @@ function StorageLabelsView({ orgId }: StorageLabelsViewProps) {
     : locations.length === 0
       ? emptyLocations
       : labelSheetPreview;
-  const printPortal = createPortal(
-    <div className="hidden bg-white print:block">{sheet}</div>,
-    document.body,
-  );
+  const printPortal = <LabelPrintRoot>{sheet}</LabelPrintRoot>;
 
   if (isMobile) {
     return (

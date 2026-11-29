@@ -766,7 +766,7 @@
     "startPositionHint": "Überspringe Etiketten, die auf einem angebrochenen Bogen schon verwendet wurden. Gezählt wird von links nach rechts, von oben nach unten.",
     "print": "Drucken",
     "printTip": "Drucke mit 100 % Skalierung (tatsächliche Größe) und ohne Ränder, damit die Etiketten auf den Etikettenbogen passen.",
-    "rollPrintTip": "Wähle im Druckdialog deinen Etikettendrucker, stell das Papierformat auf 40 x 30 mm und drucke mit 100 % Skalierung ohne Ränder. Jedes Etikett wird als eigene Seite gedruckt.",
+    "rollPrintTip": "Wähle im Druckdialog deinen Etikettendrucker und stell unter Weitere Einstellungen das Papierformat auf 40 x 30 mm, die Ränder auf Keine und die Skalierung auf 100 %. Schalte außerdem Kopf- und Fußzeilen aus. Die meisten Browser merken sich das pro Drucker, du stellst es also nur einmal ein. Jedes Etikett wird als eigene Seite gedruckt.",
     "templates": {
       "avery-5160": "Avery 5160 (30 pro Bogen, 2,625 x 1 Zoll)",
       "avery-5163": "Avery 5163 (10 pro Bogen, 4 x 2 Zoll)",
