@@ -59,9 +59,12 @@ export function buildStoreImageTargets(
           layout: size.layout,
           width: size.width,
           height: size.height,
+          eyebrow: shot.eyebrow,
           headline: shot.headline,
+          highlightedWords: shot.highlightedWords,
           subhead: null,
           screenPublicPath: storeScreenFileName(shot.key),
+          slideIndex: index,
         },
       });
     });
@@ -76,10 +79,13 @@ export function buildStoreImageTargets(
         layout: graphic.layout,
         width: graphic.width,
         height: graphic.height,
+        eyebrow: null,
         headline: graphic.layout === "icon" ? null : STORE_BRAND_NAME,
+        highlightedWords: null,
         subhead:
           graphic.layout === "icon" ? null : graphic.store === "chrome" ? STORE_EXTENSION_TAGLINE : STORE_TAGLINE,
         screenPublicPath: graphic.layout === "icon" ? STORE_APP_ICON_PUBLIC_PATH : null,
+        slideIndex: 0,
       },
     });
   }

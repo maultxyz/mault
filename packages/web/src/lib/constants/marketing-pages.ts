@@ -1,3 +1,4 @@
+import type { MarketingBandTone, MarketingBandToneClasses } from "../interfaces/marketing-band";
 import type { MarketingPageDefinition } from "../interfaces/seo";
 
 export const MARKETING_PAGE_PATHS = {
@@ -64,6 +65,21 @@ export const MARKETING_PAGES = [
 
 export const MARKETING_HERO_TITLE_CLASS =
   "font-heading text-5xl leading-[1.02] font-semibold tracking-tight text-balance md:text-6xl";
+
+export const MARKETING_BAND_TONE_CLASSES: Record<MarketingBandTone, MarketingBandToneClasses> = {
+  plain: {
+    band: "",
+    eyebrow: "text-primary",
+    heading: "",
+    body: "text-foreground/70",
+  },
+  purple: {
+    band: "bg-brand-purple",
+    eyebrow: "text-white/85",
+    heading: "text-white",
+    body: "text-white/85",
+  },
+};
 
 export const MARKETING_INLINE_CODE_CLASS =
   "rounded-sm bg-foreground/6 px-1 py-0.5 font-mono text-sm text-foreground";

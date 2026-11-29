@@ -58,6 +58,7 @@ code {
   --primary-foreground: #ffffff;
   --primary-hover: color-mix(in oklch, var(--primary), black 12%);
   --primary-text: var(--primary);
+  --brand-purple: #4f46e5;
   --tooltip: #2a2e34;
   --tooltip-foreground: #ffffff;
   --shadow-color: rgb(16 24 40 / 0.14);
@@ -259,6 +260,7 @@ code {
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-hover: var(--primary-hover);
+  --color-brand-purple: var(--brand-purple);
   --color-tooltip: var(--tooltip);
   --color-tooltip-foreground: var(--tooltip-foreground);
   --shadow-popover: 0 8px 24px -4px var(--shadow-color), 0 2px 6px -2px var(--shadow-color);

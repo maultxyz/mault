@@ -8,7 +8,9 @@ export type StoreImageFormat = "png" | "jpeg";
 
 export interface StoreShot {
   key: string;
+  eyebrow: string;
   headline: string;
+  highlightedWords: string;
   viewport: TutorialViewportName;
   stores: StoreName[];
   appPath: string | null;
@@ -36,9 +38,20 @@ export interface StoreImageProps {
   layout: StoreImageLayout;
   width: number;
   height: number;
+  eyebrow: string | null;
   headline: string | null;
+  highlightedWords: string | null;
   subhead: string | null;
   screenPublicPath: string | null;
+  slideIndex: number;
+}
+
+export interface StoreTheme {
+  background: string;
+  glow: string;
+  text: string;
+  accent: string;
+  deviceRing: string;
 }
 
 export interface StoreImageTarget {

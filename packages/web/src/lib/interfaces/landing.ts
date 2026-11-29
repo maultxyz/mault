@@ -1,3 +1,4 @@
+import type { MarketingBandTone } from "./marketing-band";
 import type { Icon } from "@tabler/icons-react";
 import type { ComponentType, ReactNode } from "react";
 import type {
@@ -68,6 +69,7 @@ export interface LandingFeatureSpotlight {
 export interface FeatureSpotlightRowProps {
   spotlight: LandingFeatureSpotlight;
   isMirrored: boolean;
+  tone: MarketingBandTone;
 }
 
 export interface FeatureSpotlightStageProps {

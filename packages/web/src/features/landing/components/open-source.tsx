@@ -1,6 +1,7 @@
 import { buttonVariants } from "@/components/ui/button";
 import { MarketingSectionHeader } from "@/components/marketing-section-header";
 import { MARKETING_CARD_CLASS } from "@/lib/constants/landing";
+import { MARKETING_BAND_TONE_CLASSES } from "@/lib/constants/marketing-pages";
 import { DISCORD_URL, MODEL_URL, REPO_URL } from "@/lib/constants/links";
 import { cn } from "@/lib/utils";
 import {
@@ -16,9 +17,10 @@ export function LandingOpenSource() {
   const { t } = useTranslation("landing");
 
   return (
-    <section id="open-source" className="scroll-mt-14">
+    <section id="open-source" className={cn("scroll-mt-14", MARKETING_BAND_TONE_CLASSES.purple.band)}>
       <div className="mx-auto max-w-6xl px-4 py-16 md:py-24">
         <MarketingSectionHeader
+          tone="purple"
           eyebrow={t("openSource.eyebrow")}
           heading={t("openSource.heading")}
           subtitle={t("openSource.subtitle")}
