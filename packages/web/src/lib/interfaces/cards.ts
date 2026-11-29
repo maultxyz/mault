@@ -296,6 +296,13 @@ export interface PendingScanCardItemProps {
   card: PlayingCardWithDistance;
 }
 
+export interface AddCardButtonGroupProps {
+  onAddCard: () => void;
+  onQuickAdd?: () => void;
+  isAddCardDisabled?: boolean;
+  className?: string;
+}
+
 export interface CardToolbarProps {
   leading?: ReactNode;
   extraActions?: ReactNode;

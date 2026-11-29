@@ -1,4 +1,5 @@
 import type { CardGridProps } from "@/lib/interfaces/cards";
+import { AddCardButtonGroup } from "@/features/cards/components/add-card-button-group";
 import { CardContextMenu } from "@/features/cards/components/card-context-menu";
 import { useHiddenDownloadedCount } from "@/features/cards/api/use-hidden-downloaded-count";
 import { DeleteDialog } from "@/components/delete-dialog";
@@ -124,8 +125,6 @@ import {
   IconFileImport,
   IconLoader2,
   IconPhotoUp,
-  IconBolt,
-  IconPlus,
   IconRosette,
   IconSparkles,
   IconTag,
@@ -956,23 +955,10 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
           description={t("cardGrid.scanToGetStarted")}
           action={
             <div className="flex flex-wrap justify-center gap-1.5">
-              <Button
-                variant="outline"
-                onClick={() => setAddCardOpen(true)}
-              >
-                <IconPlus />
-                {t("addCard.button")}
-              </Button>
-              {!readOnly && (
-                <Button
-                  variant="outline"
-                  className="max-md:hidden"
-                  onClick={() => setQuickAddOpen(true)}
-                >
-                  <IconBolt />
-                  {t("quickAdd.button")}
-                </Button>
-              )}
+              <AddCardButtonGroup
+                onAddCard={() => setAddCardOpen(true)}
+                onQuickAdd={readOnly ? undefined : () => setQuickAddOpen(true)}
+              />
               <Button
                 variant="outline"
                 onClick={() => setImportScansOpen(true)}

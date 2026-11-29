@@ -1,5 +1,6 @@
 import { DeleteDialog } from "@/components/delete-dialog";
 import { Button } from "@/components/ui/button";
+import { AddCardButtonGroup } from "@/features/cards/components/add-card-button-group";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,8 +20,6 @@ import {
   IconFileImport,
   IconListCheck,
   IconPhotoUp,
-  IconBolt,
-  IconPlus,
   IconSearch,
   IconTrash,
 } from "@tabler/icons-react";
@@ -204,21 +203,12 @@ export function CardToolbar({
             {t("cardToolbar.reviewCount", { count: needsReviewCount })}
           </Button>
         )}
-        {onQuickAdd && (
-          <Button
-            variant="outline"
-            onClick={onQuickAdd}
-            className="shrink-0 max-md:hidden"
-          >
-            <IconBolt />
-            {t("quickAdd.button")}
-          </Button>
-        )}
         {onAddCard && (
-          <Button variant="outline" onClick={onAddCard} className="shrink-0">
-            <IconPlus />
-            {t("addCard.button")}
-          </Button>
+          <AddCardButtonGroup
+            onAddCard={onAddCard}
+            onQuickAdd={onQuickAdd}
+            className="shrink-0"
+          />
         )}
       </div>
       <DeleteDialog
