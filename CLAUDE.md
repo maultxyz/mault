@@ -156,6 +156,7 @@ pnpm + Turborepo, one root `.env`:
 - Rules evaluate `toRuleCard(...)` with `withScanRuleFields`; never save a `$scan` card. Text comparisons are trimmed and lowercased.
 - TCGTracking (`lib/tcgtracking/`, English only) wraps sources in `TCGTRACKING_GAMES`: linked cards get `tcgtrackingProductId`, missing cards become `tcgp-<productId>` fallbacks, covered fallbacks get `supersededByCardId`.
 - Double-faced cards need `SyncSourceCard.backImageUrl` (sync embeds `back_embedding`) and `PlayingCard.backImage`.
+- TCGdex images fall back from `assets.tcgdex.net` (Canada) to `assets.eu-west.tcgdex.net` on a 5xx, timeout or network error (`IMAGE_FALLBACK_HOSTS`, `fallbackImageUrl`, used by the image proxy and sync image fetch); the hostname is undocumented upstream, found by probing.
 - Pokémon stamps are TCGdex variants inside one card (`PlayingCard.stamps`); a copy's `collection_cards.stamp` is priced on TCGplayer only. Only 1st Edition is detected (`detectCardStampRgba`).
 - One Piece printed language code is detected structurally by shared `detectPrintedLanguageCode` and sent as `printedLanguageCode`; no template region (art misreads).
 
