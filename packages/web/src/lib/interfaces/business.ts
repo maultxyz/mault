@@ -33,7 +33,7 @@ import type {
   CsvOrderImportResult,
   CsvImportComposition,
   CardCondition,
-  CardPriceChange,
+  CardSellPriceChange,
   CardPricing,
   CardSellRule,
   PricingInput,
@@ -449,7 +449,7 @@ export interface PriceChangePriceCellProps {
 }
 
 export interface PriceChangeAmountCellProps {
-  change: CardPriceChange;
+  change: CardSellPriceChange;
 }
 
 export interface PriceChangeDelta {

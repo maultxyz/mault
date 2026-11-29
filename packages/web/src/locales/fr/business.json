@@ -199,6 +199,14 @@
       "empty": "Aucune carte en stock pour le moment.",
       "collectionHint": "Sélectionnez des cartes, puis choisissez Prête à mettre en vente.",
       "collectionCounts": "{{ready}} prêtes · {{notReady}} non prêtes · {{listed}} en vente"
+    },
+    "priceChanges": {
+      "heading": "Changements de prix récents",
+      "description": "Les derniers prix de vente fixés ou modifiés par Mault.",
+      "link": "Tout voir",
+      "empty": "Aucun changement de prix pour l'instant.",
+      "to": "à",
+      "tcgplayerHint": "Mettez-les à jour sur TCGplayer avec le Mault Pricing Tool : choisissez Mettre à jour les prix modifiés."
     }
   },
   "views": {

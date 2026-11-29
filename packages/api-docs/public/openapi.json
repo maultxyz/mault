@@ -1429,6 +1429,136 @@
         }
       }
     },
+    "/v1/tcgplayer/listings/prices-sent": {
+      "post": {
+        "operationId": "recordTcgplayerPricesSent",
+        "tags": [
+          "TCGplayer"
+        ],
+        "summary": "Record prices sent to TCGplayer",
+        "description": "Records the price each copy was set to on TCGplayer, so later syncs can update only listings whose price changed. Needs a read and write key.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "The request body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordTcgplayerPricesSentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordTcgplayerPricesSentResult"
+                }
+              }
+            },
+            "headers": {
+              "X-RateLimit-Limit": {
+                "description": "Requests allowed per minute for this key.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Reset": {
+                "description": "Seconds until the window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the request body is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The organization's plan doesn't include API access, or the key is read-only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-RateLimit-Limit": {
+                "description": "Requests allowed per minute for this key.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Reset": {
+                "description": "Seconds until the window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something went wrong on Mault's side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/tcgplayer/listings/recently-listed": {
       "get": {
         "operationId": "getTcgplayerRecentlyListed",
@@ -2737,6 +2867,26 @@
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
             },
             "description": "Copies not yet marked as sent to TCGplayer."
+          },
+          "listed_card_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            },
+            "description": "Copies already sent to TCGplayer."
+          },
+          "sent_price": {
+            "description": "Price last sent to TCGplayer for the listed copies, in USD. Null when none was recorded or the listed copies differ.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "needs_price_update": {
+            "type": "boolean",
+            "description": "True when a listed copy's selling price differs from the price last sent to TCGplayer, or no sent price is recorded."
           }
         },
         "required": [
@@ -2755,7 +2905,10 @@
           "market_price",
           "has_mixed_prices",
           "card_ids",
-          "unlisted_card_ids"
+          "unlisted_card_ids",
+          "listed_card_ids",
+          "sent_price",
+          "needs_price_update"
         ],
         "additionalProperties": false
       },
@@ -2814,6 +2967,66 @@
         },
         "required": [
           "card_ids"
+        ],
+        "additionalProperties": false
+      },
+      "RecordTcgplayerPricesSentRequest": {
+        "type": "object",
+        "properties": {
+          "prices": {
+            "minItems": 1,
+            "maxItems": 5000,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "card_ids": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+                  },
+                  "description": "Copies whose TCGplayer price was set."
+                },
+                "price": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Price sent to TCGplayer for these copies, in USD."
+                }
+              },
+              "required": [
+                "card_ids",
+                "price"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Prices sent to TCGplayer, up to 5000 groups per request."
+          }
+        },
+        "required": [
+          "prices"
+        ],
+        "additionalProperties": false
+      },
+      "RecordTcgplayerPricesSentResult": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "tcgplayer_prices_sent"
+          },
+          "updated": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Copies whose sent price was recorded."
+          }
+        },
+        "required": [
+          "object",
+          "updated"
         ],
         "additionalProperties": false
       },

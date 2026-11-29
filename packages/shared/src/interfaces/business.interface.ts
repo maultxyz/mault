@@ -422,7 +422,7 @@ export interface ActivityPage {
 
 export type CardPriceChangeSource = (typeof CARD_PRICE_CHANGE_SOURCES)[number];
 
-export interface CardPriceChange {
+export interface CardSellPriceChange {
   id: number;
   changedAt: string;
   scanId: string | null;
@@ -442,7 +442,7 @@ export interface CardPriceChange {
 }
 
 export interface CardPriceChangePage {
-  entries: CardPriceChange[];
+  entries: CardSellPriceChange[];
   total: number;
   page: number;
   pageSize: number;

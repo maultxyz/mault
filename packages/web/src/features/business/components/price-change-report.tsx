@@ -2,7 +2,6 @@ import { Callout } from "@/components/callout";
 import { EmptyState } from "@/components/empty-state";
 import { ListPagination } from "@/components/list-pagination";
 import { LoadErrorCallout } from "@/components/load-error-callout";
-import { MissingPrice } from "@/components/missing-price";
 import { SkeletonStatus } from "@/components/skeleton-status";
 import { TableSkeleton } from "@/components/table-skeleton";
 import { Badge } from "@/components/ui/badge";
@@ -23,61 +22,29 @@ import {
 } from "@/components/ui/table";
 import { priceChangesQueryOptions } from "@/features/business/api/business";
 import { useBusinessAccess } from "@/features/business/api/use-business";
-import { formatDateTime, formatPercent } from "@/features/business/lib/format";
-import { priceChangeDelta } from "@/features/business/lib/price-changes";
+import { formatDateTime } from "@/features/business/lib/format";
+import {
+  PriceChangeAmount,
+  PriceChangePrice,
+} from "@/features/business/components/price-change-cells";
 import {
   ACTIVITY_ALL_FILTER,
   BUSINESS_TABLE_SKELETON_ROWS,
   PRICE_CHANGES_SKELETON_COLUMNS,
 } from "@/lib/constants/business";
-import type {
-  PriceChangeAmountCellProps,
-  PriceChangePriceCellProps,
-} from "@/lib/interfaces/business";
 import {
   CARD_PRICE_CHANGE_SOURCES,
   FALLBACK_PRICING_RULE_ID,
-  formatPriceInCurrency,
-  type CardPriceChange,
+  type CardSellPriceChange,
   type CardPriceChangeSource,
 } from "@magic-vault/shared";
-import {
-  IconArrowDownRight,
-  IconArrowUpRight,
-  IconLock,
-  IconTag,
-} from "@tabler/icons-react";
+import { IconLock, IconTag } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { CollectionCardDetailDrawer } from "@/features/cards/components/collection-card-detail-drawer";
 import type { CollectionCardReference } from "@/lib/interfaces/cards";
-
-function PriceCell({ price, currency }: PriceChangePriceCellProps) {
-  return price == null ? <MissingPrice /> : <>{formatPriceInCurrency(price, currency)}</>;
-}
-
-function PriceChangeCell({ change }: PriceChangeAmountCellProps) {
-  const { t } = useTranslation("business");
-  const delta = priceChangeDelta(change.previousPrice, change.nextPrice);
-  if (!delta) return <MissingPrice />;
-  const isIncrease = delta.amount >= 0;
-  const ArrowIcon = isIncrease ? IconArrowUpRight : IconArrowDownRight;
-  const sign = isIncrease ? "+" : "-";
-  const amountText = `${sign}${formatPriceInCurrency(Math.abs(delta.amount), change.currency)}`;
-  const percentText =
-    delta.ratio == null ? null : `${sign}${formatPercent(Math.abs(delta.ratio))}`;
-  return (
-    <span className="inline-flex items-center justify-end gap-1">
-      <ArrowIcon aria-hidden className="size-3.5 shrink-0" />
-      <span className="sr-only">
-        {isIncrease ? t("reports.pricing.increase") : t("reports.pricing.decrease")}
-      </span>
-      {percentText ? `${amountText} (${percentText})` : amountText}
-    </span>
-  );
-}
 
 export function PriceChangeReportView() {
   const { t } = useTranslation("business");
@@ -111,7 +78,7 @@ export function PriceChangeReportView() {
       }
     : null;
 
-  const reasonOf = (change: CardPriceChange) => {
+  const reasonOf = (change: CardSellPriceChange) => {
     const sourceLabel = t(`reports.pricing.sources.${change.source}`);
     const ruleLabel =
       change.ruleId === FALLBACK_PRICING_RULE_ID
@@ -230,13 +197,13 @@ export function PriceChangeReportView() {
                       </div>
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
-                      <PriceCell price={change.previousPrice} currency={change.currency} />
+                      <PriceChangePrice price={change.previousPrice} currency={change.currency} />
                     </TableCell>
                     <TableCell className="text-right font-medium tabular-nums">
-                      <PriceCell price={change.nextPrice} currency={change.currency} />
+                      <PriceChangePrice price={change.nextPrice} currency={change.currency} />
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
-                      <PriceChangeCell change={change} />
+                      <PriceChangeAmount change={change} />
                     </TableCell>
                     <TableCell className="max-w-56 truncate">{reasonOf(change)}</TableCell>
                     <TableCell className="max-w-40 truncate text-foreground/70">

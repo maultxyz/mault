@@ -4,13 +4,19 @@ import type {
   TCGPLAYER_LISTING_METHODS,
   TCGPLAYER_SYNC_MODES,
 } from "../constants/tcgplayer-listings.constant";
-import type { apiTcgplayerListingSchema, apiTcgplayerRecentlyListedSchema } from "../schemas/public-api.schema";
+import type {
+  apiTcgplayerListingSchema,
+  apiTcgplayerPricesSentBodySchema,
+  apiTcgplayerRecentlyListedSchema,
+} from "../schemas/public-api.schema";
 
 export type TcgplayerListing = z.infer<typeof apiTcgplayerListingSchema>;
 
 export type TcgplayerRecentlyListed = z.infer<typeof apiTcgplayerRecentlyListedSchema>;
 
 export type TcgplayerSyncMode = (typeof TCGPLAYER_SYNC_MODES)[number];
+
+export type TcgplayerPricesSentGroup = z.infer<typeof apiTcgplayerPricesSentBodySchema>["prices"][number];
 
 export type TcgplayerListingMethod = (typeof TCGPLAYER_LISTING_METHODS)[number];
 

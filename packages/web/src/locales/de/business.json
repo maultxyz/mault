@@ -199,6 +199,14 @@
       "empty": "Noch keine Karten im Bestand.",
       "collectionHint": "Karten auswählen, dann Bereit zum Einstellen wählen.",
       "collectionCounts": "{{ready}} bereit · {{notReady}} nicht bereit · {{listed}} eingestellt"
+    },
+    "priceChanges": {
+      "heading": "Letzte Preisänderungen",
+      "description": "Die zuletzt von Mault gesetzten oder geänderten Verkaufspreise.",
+      "link": "Alle ansehen",
+      "empty": "Noch keine Preisänderungen.",
+      "to": "zu",
+      "tcgplayerHint": "Aktualisiere sie auf TCGplayer mit dem Mault Pricing Tool: Wähle Geänderte Preise aktualisieren."
     }
   },
   "views": {

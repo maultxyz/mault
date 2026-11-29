@@ -5,7 +5,7 @@ declare const MAULT_URL_AT_BUILD: string | undefined;
 export const MAULT_URL = typeof MAULT_URL_AT_BUILD === "string" ? MAULT_URL_AT_BUILD : "https://mault.xyz";
 export const MAULT_API_PATH = "/api/v1";
 export const MAULT_API_KEY_SETTINGS_PATH = "/app/settings/integrations";
-export const MAULT_PRICING_SETTINGS_PATH = "/app/settings/pricing?tab=selling";
+export const MAULT_PRICING_SETTINGS_PATH = "/app/orders/pricing?tab=selling";
 export const TCGPLAYER_ORIGIN = "https://store.tcgplayer.com";
 export const TCGPLAYER_PRICING_URL = "https://store.tcgplayer.com/admin/pricing";
 export const TCGPLAYER_INVENTORY_URL = "https://store.tcgplayer.com/admin/product/catalog";

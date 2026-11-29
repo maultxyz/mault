@@ -20,7 +20,13 @@ import { findCardsCollection, loadAllCards } from "../routes/collections/cards-q
 import { ADAPTERS_BY_GAME_KEY } from "./card-search/resolve";
 import { loadCardSellPrices } from "./card-pricing";
 import { notHeldByCardReservationsSql } from "./card-reservation-sql";
-import type { MarkedTcgplayerListed, TcgplayerListingDraft } from "./interfaces/tcgplayer-listings";
+import type {
+  ListableCardState,
+  MarkedTcgplayerListed,
+  TcgplayerListingCopy,
+  TcgplayerListingDraft,
+  TcgplayerPricesSentResult,
+} from "./interfaces/tcgplayer-listings";
 import { inventoryCardSql } from "./inventory-sql";
 import { TCGPLAYER_MARKETPLACE_KEY } from "./constants/api-keys";
 import {
@@ -36,9 +42,12 @@ async function loadListableCardStates(
   tx: Transaction,
   orgId: string,
   collectionId: number,
-): Promise<Map<string, boolean>> {
+): Promise<Map<string, ListableCardState>> {
   const result = await tx.execute(sql`
-    SELECT cc.guid::text AS guid, ${isListedOnMarketplaceSql(sql`cc.marketplace_listings`, TCGPLAYER_MARKETPLACE_KEY)} AS is_listed
+    SELECT
+      cc.guid::text AS guid,
+      ${isListedOnMarketplaceSql(sql`cc.marketplace_listings`, TCGPLAYER_MARKETPLACE_KEY)} AS is_listed,
+      cc.tcgplayer_sent_price AS sent_price
     FROM collection_cards cc
     WHERE cc.collection_id = ${collectionId}
       AND cc.org_id = ${orgId}
@@ -51,8 +60,50 @@ async function loadListableCardStates(
       AND ${notReservedByOpenPicksSql(orgId, sql`cc.guid`)}
   `);
   return new Map(
-    (result.rows as { guid: string; is_listed: boolean }[]).map((row) => [row.guid, row.is_listed]),
+    (result.rows as { guid: string; is_listed: boolean; sent_price: number | null }[]).map((row) => [
+      row.guid,
+      { isListed: row.is_listed, sentPrice: row.sent_price == null ? null : Number(row.sent_price) },
+    ]),
   );
+}
+
+function priceInCents(price: number): number {
+  return Math.round(price * 100);
+}
+
+export function addCopyToTcgplayerListing(listing: TcgplayerListingDraft, copy: TcgplayerListingCopy): void {
+  listing.quantity += 1;
+  listing.card_ids.push(copy.scanId);
+  if (copy.isListed) {
+    listing.listed_card_ids.push(copy.scanId);
+    listing.listedSentPrices.add(copy.sentPrice);
+    if (
+      copy.price != null &&
+      (copy.sentPrice == null || priceInCents(copy.sentPrice) !== priceInCents(copy.price))
+    ) {
+      listing.needs_price_update = true;
+    }
+  } else {
+    listing.unlisted_quantity += 1;
+    listing.unlisted_card_ids.push(copy.scanId);
+  }
+  if (copy.price != null) {
+    listing.prices.add(copy.price);
+    listing.price = listing.price == null ? copy.price : Math.max(listing.price, copy.price);
+  }
+}
+
+export function finishTcgplayerListing({
+  prices,
+  listedSentPrices,
+  ...listing
+}: TcgplayerListingDraft): TcgplayerListing {
+  const [onlySentPrice] = listedSentPrices;
+  return {
+    ...listing,
+    has_mixed_prices: prices.size > 1,
+    sent_price: listedSentPrices.size === 1 && onlySentPrice != null ? onlySentPrice : null,
+  };
 }
 
 function emptyListing(
@@ -87,7 +138,11 @@ function emptyListing(
     has_mixed_prices: false,
     card_ids: [],
     unlisted_card_ids: [],
+    listed_card_ids: [],
+    sent_price: null,
+    needs_price_update: false,
     prices: new Set<number>(),
+    listedSentPrices: new Set<number | null>(),
   };
 }
 
@@ -136,22 +191,17 @@ export async function loadTcgplayerListings(
       const key = skuMatch ? `sku:${skuMatch.skuId}` : `unmatched:${collection.gameKey}:${exportEntryKey(entry)}`;
       const listing = listings.get(key) ?? emptyListing(card, entry, skuMatch, ctx);
       listings.set(key, listing);
-      const isListed = listable.get(card.scanId) === true;
-      const price = sellPrices.get(card.scanId) ?? null;
-      listing.quantity += 1;
-      listing.card_ids.push(card.scanId);
-      if (!isListed) {
-        listing.unlisted_quantity += 1;
-        listing.unlisted_card_ids.push(card.scanId);
-      }
-      if (price != null) {
-        listing.prices.add(price);
-        listing.price = listing.price == null ? price : Math.max(listing.price, price);
-      }
+      const state = listable.get(card.scanId);
+      addCopyToTcgplayerListing(listing, {
+        scanId: card.scanId,
+        isListed: state?.isListed === true,
+        price: sellPrices.get(card.scanId) ?? null,
+        sentPrice: state?.sentPrice ?? null,
+      });
     });
   }
   return [...listings.values()]
-    .map(({ prices, ...listing }) => ({ ...listing, has_mixed_prices: prices.size > 1 }))
+    .map(finishTcgplayerListing)
     .sort(
       (a, b) =>
         Number(a.sku_id == null) - Number(b.sku_id == null) ||
@@ -219,6 +269,41 @@ export async function markTcgplayerListed(
           .where(and(eq(collections.orgId, orgId), inArray(collections.id, collectionIds)));
   return {
     updated: updated.length,
+    collectionGuids: changedCollections.flatMap((collection) => (collection.guid ? [collection.guid] : [])),
+  };
+}
+
+export async function recordTcgplayerPricesSent(
+  tx: Transaction,
+  orgId: string,
+  groups: { card_ids: string[]; price: number }[],
+  sentAt: Date,
+): Promise<TcgplayerPricesSentResult> {
+  const collectionIds = new Set<number>();
+  let updatedCount = 0;
+  for (const group of groups) {
+    const updated = await tx
+      .update(collectionCards)
+      .set({ tcgplayerSentPrice: group.price, tcgplayerPriceSentAt: sentAt })
+      .where(
+        and(
+          eq(collectionCards.orgId, orgId),
+          sql`${collectionCards.guid} = ANY(${uuidArraySql(group.card_ids)})`,
+        ),
+      )
+      .returning({ collectionId: collectionCards.collectionId });
+    updatedCount += updated.length;
+    for (const row of updated) collectionIds.add(row.collectionId);
+  }
+  const changedCollections =
+    collectionIds.size === 0
+      ? []
+      : await tx
+          .select({ guid: collections.guid })
+          .from(collections)
+          .where(and(eq(collections.orgId, orgId), inArray(collections.id, [...collectionIds])));
+  return {
+    updated: updatedCount,
     collectionGuids: changedCollections.flatMap((collection) => (collection.guid ? [collection.guid] : [])),
   };
 }

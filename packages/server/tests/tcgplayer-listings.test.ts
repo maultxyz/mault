@@ -31,6 +31,9 @@ function listing(overrides: Partial<TcgplayerListing>): TcgplayerListing {
     has_mixed_prices: false,
     card_ids: [CARD_A, CARD_B],
     unlisted_card_ids: [CARD_B],
+    listed_card_ids: [CARD_A],
+    sent_price: null,
+    needs_price_update: false,
     ...overrides,
   };
 }

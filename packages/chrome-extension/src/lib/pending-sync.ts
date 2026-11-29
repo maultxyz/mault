@@ -1,6 +1,7 @@
-import { getTcgplayerRecentlyListed, markTcgplayerListed } from "./api";
+import { getTcgplayerRecentlyListed, markTcgplayerListed, recordTcgplayerPricesSent } from "./api";
 import { errorMessage } from "./errors";
 import { withItemStatus } from "./hand-listing";
+import { pricesSentForHandListingItem } from "./prices-sent";
 import type { MessageResult, RecentlyListedResult } from "./interfaces";
 import {
   clearPendingSync,
@@ -19,6 +20,8 @@ export async function confirmHandListingItem(itemIndex: number): Promise<Message
     const count =
       item.cardIdsToMarkListed.length > 0 ? await markTcgplayerListed(connection, item.cardIdsToMarkListed) : 0;
     await markCachedCardsListed(item.cardIdsToMarkListed);
+    const pricesSent = pricesSentForHandListingItem(handListing, itemIndex);
+    if (pricesSent.length > 0) await recordTcgplayerPricesSent(connection, pricesSent);
     await saveHandListing(withItemStatus(handListing, itemIndex, "listed"));
     return { ok: true, count };
   } catch (error) {
@@ -45,6 +48,7 @@ export async function confirmPendingSync(): Promise<MessageResult> {
         ? await markTcgplayerListed(connection, pendingSync.cardIdsToMarkListed)
         : 0;
     await markCachedCardsListed(pendingSync.cardIdsToMarkListed);
+    if (pendingSync.pricesSent?.length) await recordTcgplayerPricesSent(connection, pendingSync.pricesSent);
     await clearPendingSync();
     return { ok: true, count };
   } catch (error) {

@@ -1,13 +1,16 @@
 import {
   PUBLIC_API_KEY_HEADER,
   PUBLIC_API_TCGPLAYER_LISTED_MAX,
+  PUBLIC_API_TCGPLAYER_PRICES_SENT_MAX,
 } from "../../../shared/src/constants/api-keys.constant";
 import type {
   TcgplayerListing,
+  TcgplayerPricesSentGroup,
   TcgplayerRecentlyListed,
 } from "../../../shared/src/interfaces/tcgplayer-listings.interface";
 import { RECENTLY_LISTED_TIMEOUT_MS } from "./constants";
 import { MaultApiError } from "./errors";
+import { batchPricesSent } from "./prices-sent";
 import type { MaultCollection, MaultConnection } from "./interfaces";
 import { maultApiUrl } from "./urls";
 
@@ -61,6 +64,21 @@ export async function markTcgplayerListed(
     const result = await request<{ updated: number }>(connection, "/tcgplayer/listings/listed", {
       method: "POST",
       body: JSON.stringify({ card_ids: cardIds.slice(start, start + PUBLIC_API_TCGPLAYER_LISTED_MAX) }),
+    });
+    updated += result.updated;
+  }
+  return updated;
+}
+
+export async function recordTcgplayerPricesSent(
+  connection: MaultConnection,
+  groups: TcgplayerPricesSentGroup[],
+): Promise<number> {
+  let updated = 0;
+  for (const batch of batchPricesSent(groups, PUBLIC_API_TCGPLAYER_PRICES_SENT_MAX)) {
+    const result = await request<{ updated: number }>(connection, "/tcgplayer/listings/prices-sent", {
+      method: "POST",
+      body: JSON.stringify({ prices: batch }),
     });
     updated += result.updated;
   }

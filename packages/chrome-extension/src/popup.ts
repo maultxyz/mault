@@ -10,7 +10,9 @@ import {
   buildTcgplayerHandListingItems,
   buildTcgplayerImportCsv,
   planTcgplayerSync,
+  tcgplayerPricesSent,
 } from "../../shared/src/tcgplayer-listings";
+import { pricesSentForHandListingItems } from "./lib/prices-sent";
 import { listCollections, listTcgplayerListings } from "./lib/api";
 import {
   ALL_COLLECTIONS_OPTION,
@@ -164,6 +166,7 @@ function pendingSyncFrom(plan: TcgplayerSyncPlan, mode: TcgplayerSyncMode): Pend
     filename: csvFilename(TCGPLAYER_CSV_FILENAME_PREFIX, new Date()),
     mode,
     cardIdsToMarkListed: plan.cardIdsToMarkListed,
+    pricesSent: tcgplayerPricesSent(plan, mode),
     newCopyCount: plan.newCopyCount,
     priceUpdateCount: plan.priceUpdateCount,
     createdAt: new Date().toISOString(),
@@ -184,6 +187,7 @@ async function startHandListing(plan: TcgplayerSyncPlan) {
     method: state.listingMethod,
     mode: state.mode,
     items: buildTcgplayerHandListingItems(plan, state.mode),
+    pricesSent: pricesSentForHandListingItems(plan, state.mode),
     currentIndex: 0,
     createdAt: new Date().toISOString(),
   };
@@ -455,7 +459,10 @@ function renderSummary(plan: TcgplayerSyncPlan): HTMLElement {
           state.mode === "listAndPrice" ? stat(t("statNewCopies"), plan.newCopyCount) : null,
           stat(t("statPrices"), plan.priceUpdateCount),
         ])
-      : element("p", { className: "muted", text: t("nothingToSend") }),
+      : element("p", {
+          className: "muted",
+          text: t(state.mode === "changedPrices" ? "nothingChanged" : "nothingToSend"),
+        }),
     hasWork ? renderListingLimit(plan) : null,
     hasWork
       ? button(

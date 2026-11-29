@@ -59,6 +59,12 @@
   "mode_priceOnly_hint": {
     "message": "Modifie les prix de vos offres TCGplayer sans changer les quantités."
   },
+  "mode_changedPrices": {
+    "message": "Mettre à jour les prix modifiés"
+  },
+  "mode_changedPrices_hint": {
+    "message": "Seulement les cartes en vente dont le prix Mault a changé depuis la dernière synchronisation. Les quantités ne changent pas."
+  },
   "loading": {
     "message": "Vérification de votre stock…"
   },
@@ -94,6 +100,9 @@
   },
   "nothingToSend": {
     "message": "Aucune carte n'est prête. Dans Mault, marquez des cartes comme Prête à mettre en vente dans Achat et vente, puis actualisez."
+  },
+  "nothingChanged": {
+    "message": "Tous les prix sur TCGplayer sont à jour. Rien n'a changé depuis la dernière synchronisation."
   },
   "downloadCsv": {
     "message": "Télécharger le CSV"

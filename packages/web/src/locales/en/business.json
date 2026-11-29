@@ -199,6 +199,14 @@
       "empty": "No inventory cards yet.",
       "collectionHint": "Select cards, then choose Ready to list.",
       "collectionCounts": "{{ready}} ready · {{notReady}} not ready · {{listed}} listed"
+    },
+    "priceChanges": {
+      "heading": "Recent price changes",
+      "description": "The latest selling prices Mault set or changed.",
+      "link": "See all",
+      "empty": "No price changes yet.",
+      "to": "to",
+      "tcgplayerHint": "Update these on TCGplayer with the Mault Pricing Tool: choose Update changed prices."
     }
   },
   "views": {

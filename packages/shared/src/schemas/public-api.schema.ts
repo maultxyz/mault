@@ -5,6 +5,7 @@ import {
   API_FINISHES,
   PUBLIC_API_CARD_ID_FILTER_MAX,
   PUBLIC_API_TCGPLAYER_LISTED_MAX,
+  PUBLIC_API_TCGPLAYER_PRICES_SENT_MAX,
   PUBLIC_API_PAGE_SIZE_MAX,
 } from "../constants/api-keys.constant";
 import { DEVICE_ALERT_TYPES } from "../constants/business.constant";
@@ -385,6 +386,14 @@ export const apiTcgplayerListingSchema = z
     has_mixed_prices: z.boolean().describe("True when copies of this SKU have different selling prices."),
     card_ids: z.array(z.guid()).describe("Every copy in this listing."),
     unlisted_card_ids: z.array(z.guid()).describe("Copies not yet marked as sent to TCGplayer."),
+    listed_card_ids: z.array(z.guid()).describe("Copies already sent to TCGplayer."),
+    sent_price: z
+      .number()
+      .nullable()
+      .describe("Price last sent to TCGplayer for the listed copies, in USD. Null when none was recorded or the listed copies differ."),
+    needs_price_update: z
+      .boolean()
+      .describe("True when a listed copy's selling price differs from the price last sent to TCGplayer, or no sent price is recorded."),
   })
   .meta({ id: "TcgplayerListing" });
 
@@ -405,6 +414,28 @@ export const apiMarkTcgplayerListedBodySchema = z
       .describe(`Copies that were sent to TCGplayer, up to ${PUBLIC_API_TCGPLAYER_LISTED_MAX} per request.`),
   })
   .meta({ id: "MarkTcgplayerListedRequest" });
+
+export const apiTcgplayerPricesSentBodySchema = z
+  .object({
+    prices: z
+      .array(
+        z.object({
+          card_ids: z.array(z.guid()).min(1).describe("Copies whose TCGplayer price was set."),
+          price: z.number().nonnegative().describe("Price sent to TCGplayer for these copies, in USD."),
+        }),
+      )
+      .min(1)
+      .max(PUBLIC_API_TCGPLAYER_PRICES_SENT_MAX)
+      .describe(`Prices sent to TCGplayer, up to ${PUBLIC_API_TCGPLAYER_PRICES_SENT_MAX} groups per request.`),
+  })
+  .meta({ id: "RecordTcgplayerPricesSentRequest" });
+
+export const apiTcgplayerPricesSentResultSchema = z
+  .object({
+    object: z.literal("tcgplayer_prices_sent"),
+    updated: z.number().int().describe("Copies whose sent price was recorded."),
+  })
+  .meta({ id: "RecordTcgplayerPricesSentResult" });
 
 export const apiTcgplayerRecentlyListedSchema = z
   .object({
