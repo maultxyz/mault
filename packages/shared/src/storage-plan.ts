@@ -44,11 +44,20 @@ export function buildStoragePlanRows(
   });
 }
 
+export function canBinClaimFillLocation(
+  bin: Pick<BinConfig, "binNumber" | "isCatchAll" | "isDisabled">,
+  binSet: Pick<BinSet, "scanOnly" | "scanOnlyBin"> | null | undefined,
+): boolean {
+  if (bin.isDisabled || bin.isCatchAll) return false;
+  return !binSet?.scanOnly || bin.binNumber === binSet.scanOnlyBin;
+}
+
 export function storagePlanBinClaims(
   bins: Pick<BinConfig, "binNumber" | "isCatchAll" | "isDisabled" | "claimedStorageLocation">[],
+  binSet: Pick<BinSet, "scanOnly" | "scanOnlyBin"> | null | undefined,
 ): StoragePlanBinClaim[] {
   return bins
-    .filter((bin) => !bin.isDisabled && !bin.isCatchAll)
+    .filter((bin) => canBinClaimFillLocation(bin, binSet))
     .sort((left, right) => left.binNumber - right.binNumber)
     .map((bin) => ({
       binNumber: bin.binNumber,

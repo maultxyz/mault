@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   buildStoragePlanRows,
   binStackLastSlot,
+  canBinClaimFillLocation,
   claimStorageBatchStart,
   storageLocationBinRoom,
   planBinStackSlots,
@@ -121,9 +122,20 @@ test("the catch-all and disabled bins never show a storage location", () => {
       { binNumber: 3, isCatchAll: true, isDisabled: false, claimedStorageLocation: claim },
       { binNumber: 2, isCatchAll: false, isDisabled: true, claimedStorageLocation: null },
       { binNumber: 1, isCatchAll: false, isDisabled: false, claimedStorageLocation: claim },
-    ]),
+    ], null),
     [{ binNumber: 1, locationName: "A1", remainingSlots: 5 }],
   );
+});
+
+test("scan only lets only the scanned cards bin fill storage locations", () => {
+  const scanOnly = { scanOnly: true, scanOnlyBin: 2 };
+  const bin = (binNumber: number, isCatchAll = false) => ({ binNumber, isCatchAll, isDisabled: false });
+  assert.equal(canBinClaimFillLocation(bin(2), scanOnly), true);
+  assert.equal(canBinClaimFillLocation(bin(3), scanOnly), false);
+  assert.equal(canBinClaimFillLocation(bin(1, true), scanOnly), false);
+  assert.equal(canBinClaimFillLocation(bin(3), { scanOnly: true, scanOnlyBin: null }), false);
+  assert.equal(canBinClaimFillLocation(bin(3), { scanOnly: false, scanOnlyBin: null }), true);
+  assert.equal(canBinClaimFillLocation(bin(3), null), true);
 });
 
 test("a card scanned after a batch separator starts a new storage batch", () => {

@@ -35,7 +35,7 @@ export default function StoragePlanScreen() {
   const { t } = useTranslation();
   const colors = useTheme();
   const orgId = useActiveOrgId();
-  const { bins } = useRulesData();
+  const { bins, activeSet } = useRulesData();
   const { data: billing } = useQuery(billingQueryOptions(orgId));
   const storageLocked = billing?.storage === false;
   const { data: locations = [] } = useQuery(storageLocationsQueryOptions(orgId, !storageLocked));
@@ -45,7 +45,7 @@ export default function StoragePlanScreen() {
   const [pickedGuids, setPickedGuids] = useState<string[]>([]);
 
   const rows = buildStoragePlanRows(locationGuids, locations, bins);
-  const claims = storagePlanBinClaims(bins);
+  const claims = storagePlanBinClaims(bins, activeSet);
   const available = locations.filter((location) => !locationGuids.includes(location.guid));
   const selectedIndex = selectedGuid ? locationGuids.indexOf(selectedGuid) : -1;
   const selectedRow = rows.find((row) => row.location.guid === selectedGuid);

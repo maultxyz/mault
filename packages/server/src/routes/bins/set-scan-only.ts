@@ -5,6 +5,7 @@ import {
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
+import { reclaimFillLocations } from "../../lib/storage-fill-claims";
 import { binSets, bins } from "../../db/schema";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { applyScanOnlyBins, loadSets, snapshotBinSet } from "./shared";
@@ -81,6 +82,7 @@ export const setScanOnlyRoute = new Hono<AppEnv>().put(
         .update(binSets)
         .set({ scanOnly: enabled, scanOnlyBin, updatedAt: new Date() })
         .where(eq(binSets.id, target.id));
+      await reclaimFillLocations(tx, target.id);
       return loadSets(tx, orgId);
     });
     return c.json(result);
