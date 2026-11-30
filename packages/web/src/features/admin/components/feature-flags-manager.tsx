@@ -1,4 +1,6 @@
 import { Callout } from "@/components/callout";
+import { EmptyState } from "@/components/empty-state";
+import { ListSearchInput } from "@/components/list-search-input";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import { ResponsiveSegmented } from "@/components/responsive-segmented";
 import { SaveBar } from "@/components/save-bar";
@@ -11,7 +13,7 @@ import { useFeatureFlagsDraft } from "@/features/admin/api/use-feature-flags-dra
 import { useRole } from "@/hooks/use-role";
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 import { FEATURE_FLAG_KEYS, FEATURE_FLAG_ROLLOUTS } from "@magic-vault/shared";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -23,6 +25,15 @@ export function FeatureFlagsManager() {
   const flags = useWatch({ control: form.control, name: "flags" });
   const heading = t("featureFlags.heading");
   const { isAdmin } = useRole();
+  const [searchInput, setSearchInput] = useState("");
+  const search = searchInput.trim().toLowerCase();
+  const visibleKeys = FEATURE_FLAG_KEYS.filter(
+    (key) =>
+      !search ||
+      [key, t(`featureFlags.flags.${key}.name`), t(`featureFlags.flags.${key}.description`)].some(
+        (text) => text.toLowerCase().includes(search),
+      ),
+  );
 
   if (isError) {
     return (
@@ -43,10 +54,15 @@ export function FeatureFlagsManager() {
   return (
     <>
       <SettingsSection heading={heading} description={t("featureFlags.description")}>
-        <Callout>{t("featureFlags.staffNote")}</Callout>
+        <ListSearchInput
+          value={searchInput}
+          onChange={setSearchInput}
+          placeholder={t("featureFlags.searchPlaceholder")}
+        />
         {!isAdmin && <Callout>{t("featureFlags.readOnlyNote")}</Callout>}
       </SettingsSection>
-      {FEATURE_FLAG_KEYS.map((key) => {
+      {visibleKeys.length === 0 && <EmptyState title={t("featureFlags.noMatches")} />}
+      {visibleKeys.map((key) => {
         const organizationsId = `${idPrefix}-${key}-organizations`;
         const organizationsHintId = `${organizationsId}-hint`;
         const rollout = flags?.[key]?.rollout ?? "off";

@@ -827,7 +827,8 @@
   "featureFlags": {
     "heading": "Feature-Flags",
     "description": "Neue Funktionen werden ausgeschaltet ausgeliefert. Schalte sie hier für das Team, für ausgewählte Organisationen oder für alle frei, ohne neue Version.",
-    "staffNote": "Das Team sieht eine Funktion, sobald ihre Freigabe nicht auf Aus steht. API-Schlüssel zählen nie als Team. Füge die Organisation hinzu, um eine Integration zu testen.",
+    "searchPlaceholder": "Feature-Flags durchsuchen",
+    "noMatches": "Keine Feature-Flags passen zu deiner Suche.",
     "readOnlyNote": "Nur Admins können Feature-Flags ändern.",
     "loadFailed": "Die Feature-Flags konnten nicht geladen werden.",
     "saved": "Feature-Flags gespeichert.",

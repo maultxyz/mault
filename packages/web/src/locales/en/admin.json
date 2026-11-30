@@ -827,7 +827,8 @@
   "featureFlags": {
     "heading": "Feature flags",
     "description": "New features ship switched off. Turn each one on here for staff, for chosen organizations, or for everyone, without a new release.",
-    "staffNote": "Staff see a feature as soon as its rollout is anything other than Off. API keys never count as staff, so add the organization to test an integration.",
+    "searchPlaceholder": "Search feature flags",
+    "noMatches": "No feature flags match your search.",
     "readOnlyNote": "Only admins can change feature flags.",
     "loadFailed": "Couldn't load the feature flags.",
     "saved": "Feature flags saved.",

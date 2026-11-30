@@ -827,7 +827,8 @@
   "featureFlags": {
     "heading": "Feature flags",
     "description": "Les nouvelles fonctionnalités sont livrées désactivées. Activez-les ici pour l'équipe, pour des organisations choisies ou pour tout le monde, sans nouvelle version.",
-    "staffNote": "L'équipe voit une fonctionnalité dès que son déploiement n'est plus sur Désactivé. Les clés API ne comptent jamais comme l'équipe : ajoutez l'organisation pour tester une intégration.",
+    "searchPlaceholder": "Rechercher des feature flags",
+    "noMatches": "Aucun feature flag ne correspond à votre recherche.",
     "readOnlyNote": "Seuls les administrateurs peuvent modifier les feature flags.",
     "loadFailed": "Impossible de charger les feature flags.",
     "saved": "Feature flags enregistrés.",
