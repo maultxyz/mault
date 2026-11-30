@@ -54,7 +54,12 @@ export function PublicCardResults({
           <ListPagination alignsEnd pagination={pagination} />
           <div className={CARD_GRID_CLASS}>
             {cards.map((entry) => (
-              <PublicCardTile key={entry.scanId} entry={entry} onOpen={onOpenCard} />
+              <PublicCardTile
+                key={entry.scanId}
+                entry={entry}
+                showsPrices={info.showsPrices}
+                onOpen={onOpenCard}
+              />
             ))}
           </div>
           <ListPagination alignsEnd pagination={pagination} />

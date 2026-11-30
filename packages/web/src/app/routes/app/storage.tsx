@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useStorageLocationSelection } from "@/features/storage/api/use-storage-location-selection";
 import { StorageLocationSelectionBar } from "@/features/storage/components/storage-location-selection-bar";
+import { AddCardButtonGroup } from "@/features/cards/components/add-card-button-group";
 import { AddCardDialog } from "@/features/cards/components/add-card-dialog";
 import { QuickAddDialog } from "@/features/cards/components/quick-add-dialog";
 import { useCollections } from "@/features/collections/api/use-collections";
@@ -77,7 +78,6 @@ import {
   IconEdit,
   IconListCheck,
   IconListSearch,
-  IconBolt,
   IconPlus,
   IconStack2,
   IconPrinter,
@@ -410,23 +410,13 @@ function DesktopStoragePage() {
                   </p>
                 </div>
                 {!isLocked && (
-                  <Button
-                    variant="outline"
-                    disabled={collections.length === 0}
-                    onClick={() => setAddCardOpen(true)}
-                  >
-                    <IconPlus />
-                    {t("page.addCard")}
-                  </Button>
-                )}
-                {canQuickAdd && (
-                  <Button
-                    variant="outline"
-                    onClick={() => setQuickAddOpen(true)}
-                  >
-                    <IconBolt />
-                    {t("page.quickAdd")}
-                  </Button>
+                  <AddCardButtonGroup
+                    onAddCard={() => setAddCardOpen(true)}
+                    onQuickAdd={
+                      canQuickAdd ? () => setQuickAddOpen(true) : undefined
+                    }
+                    isAddCardDisabled={collections.length === 0}
+                  />
                 )}
                 {selected.cardCount > 0 && (
                   <>

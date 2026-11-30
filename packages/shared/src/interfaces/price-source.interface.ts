@@ -19,3 +19,8 @@ export interface TcgplayerHeadlinePrices {
   foilPriceAtScan: number | null;
   isConditionPrice: boolean;
 }
+
+export interface CardRegularAndFoilPrices {
+  regular: number | null;
+  foil: number | null;
+}

@@ -16,6 +16,7 @@ export function CardRow({
   placeholderUrl,
   quantity,
   price,
+  foilPrice,
   binNumber,
   lowConfidence,
   checked,
@@ -32,6 +33,7 @@ export function CardRow({
         name,
         subtitle,
         price,
+        foilPrice,
         quantity && quantity > 1 ? t("cards.quantity", { count: quantity }) : null,
         binNumber != null ? t("cards.bin", { number: binNumber }) : null,
         lowConfidence ? t("cards.needsReview") : null,
@@ -72,6 +74,11 @@ export function CardRow({
         {price ? (
           <AppText weight="medium">
             {price}
+          </AppText>
+        ) : null}
+        {foilPrice ? (
+          <AppText size="xs" weight="medium">
+            {foilPrice}
           </AppText>
         ) : null}
         {quantity && quantity > 1 ? (

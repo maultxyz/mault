@@ -49,11 +49,25 @@ export interface CardSearchPickerProps {
   onSelect: (card: PlayingCard) => void;
 }
 
+export interface CardTileCaptionProps {
+  card: Pick<PlayingCard, "name" | "rarity" | "set" | "setName" | "collectorNumber" | "lang">;
+  price?: number | null;
+  foilPrice?: number | null;
+  nameAddon?: ReactNode;
+  metaAddon?: ReactNode;
+  isRarityDecorative?: boolean;
+  className?: string;
+}
+
+export interface FoilFinishBadgeProps {
+  foilType?: string | null;
+  className?: string;
+}
+
 export interface CardSearchResultTileProps {
   card: PlayingCard | PlayingCardWithDistance;
   disabled?: boolean;
   isSelected?: boolean;
-  reviewLayout?: boolean;
   className?: string;
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void;
@@ -294,6 +308,13 @@ export interface PendingScanCard {
 
 export interface PendingScanCardItemProps {
   card: PlayingCardWithDistance;
+}
+
+export interface AddCardButtonGroupProps {
+  onAddCard: () => void;
+  onQuickAdd?: () => void;
+  isAddCardDisabled?: boolean;
+  className?: string;
 }
 
 export interface CardToolbarProps {

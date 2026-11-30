@@ -1,6 +1,7 @@
 import type { PlayingCard } from "@magic-vault/shared";
 import type { CardSearchAdapter } from "../../interfaces/card-search";
 import {
+  SCRYFALL_FOIL_TYPES_BY_FINISH,
   SCRYFALL_FOIL_TYPES_BY_TCGPLAYER_VARIANT,
   SCRYFALL_LIST_SET_CODES,
 } from "../../constants/card-search";
@@ -28,6 +29,11 @@ function withPrintedFields(raw: ScryfallApiCard): ScryfallApiCard {
 
 function parsePrice(value: string | null | undefined): number | null {
   return value != null ? Number.parseFloat(value) : null;
+}
+
+function foilOnlyFoilTypeOf(raw: ScryfallApiCard): string | undefined {
+  const finishes = raw.finishes ?? [];
+  return finishes.length === 1 ? SCRYFALL_FOIL_TYPES_BY_FINISH[finishes[0]] : undefined;
 }
 
 function normalizeScryfallCard(rawInput: ScryfallApiCard): PlayingCard {
@@ -64,6 +70,7 @@ function normalizeScryfallCard(rawInput: ScryfallApiCard): PlayingCard {
     tcgplayerId:
       raw.tcgplayer_id != null ? String(raw.tcgplayer_id) : undefined,
     cmc: raw.cmc,
+    foilOnlyFoilType: foilOnlyFoilTypeOf(raw),
     raw,
   };
 }

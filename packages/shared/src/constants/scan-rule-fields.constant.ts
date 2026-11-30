@@ -11,6 +11,10 @@ export const SCAN_RULE_FOIL_TYPE_FIELD = "foilType";
 export const SCAN_RULE_MATCH_PERCENT_FIELD = "matchPercent";
 export const SCAN_RULE_MARKET_VALUE_USD_FIELD = "marketValueUsd";
 export const SCAN_RULE_MARKET_VALUE_EUR_FIELD = "marketValueEur";
+export const SCAN_RULE_PRICE_CURRENCY_BY_FIELD: Readonly<Record<string, string>> = {
+  [SCAN_RULE_MARKET_VALUE_USD_FIELD]: "USD",
+  [SCAN_RULE_MARKET_VALUE_EUR_FIELD]: "EUR",
+};
 export const SCAN_RULE_COLLECTOR_NUMBER_FIELD = "collectorNumberValue";
 export const SCAN_RULE_GAME_FIELD = "scanGame";
 export const SCAN_RULE_STAMP_FIELD = "scanStamp";

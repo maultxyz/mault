@@ -122,7 +122,6 @@ export function CardCorrectionSearch({
         >
           {loading && (
             <CardSearchResultSkeletonGrid
-              isReviewLayout={inline}
               className={cn(resultGridClassName, "gap-1.5")}
             />
           )}
@@ -147,7 +146,6 @@ export function CardCorrectionSearch({
                 <CardSearchResultTile
                   key={cardSearchResultKey(card)}
                   card={card}
-                  reviewLayout={inline}
                   disabled={disabled}
                   onKeyDown={onResultKeyDown}
                   onClick={(e) => onSelect(card, { stay: e.shiftKey })}

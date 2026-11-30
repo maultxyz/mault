@@ -22,7 +22,7 @@ import { usePricing } from "@/hooks/use-pricing";
 import { useTheme } from "@/hooks/use-theme";
 import { SPACING } from "@/lib/constants/theme";
 import type { CatalogCardRouteParams } from "@/lib/interfaces/search";
-import { type PlayingCard } from "@magic-vault/shared";
+import { savedCardFinish, type PlayingCard } from "@magic-vault/shared";
 
 export default function CatalogCardScreen() {
   const { t } = useTranslation();
@@ -124,12 +124,12 @@ export default function CatalogCardScreen() {
             <CardDetailTitleBlock
               name={card.name}
               subtitle={card.typeLine}
-              price={pricing.priceOf(card, { isFoil: false, foilType: null, stamp: null })}
+              price={pricing.priceOf(card, { ...savedCardFinish(card), stamp: null })}
             />
             <View style={{ flexDirection: "row", gap: SPACING.md, alignItems: "flex-start" }}>
               <CardDetailArt card={card} />
             </View>
-            <CardDetailInfoSections card={card} gameKey={gameKey} lang={game?.lang} isFoil={false} foilType={null} stamp={null} />
+            <CardDetailInfoSections card={card} gameKey={gameKey} lang={game?.lang} {...savedCardFinish(card)} stamp={null} />
             <CardPrintingsGrid
               game={game}
               openedCardId={id}

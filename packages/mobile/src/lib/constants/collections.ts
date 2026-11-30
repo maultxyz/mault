@@ -12,6 +12,7 @@ export const CARD_GRID_LIST_WINDOW_SIZE = 11;
 export const CARD_GRID_COLUMNS = 3;
 export const CARD_ASPECT_RATIO = 2.5 / 3.5;
 export const NO_LISTED_MARKETPLACES: readonly string[] = [];
+export const NO_EXTRA_CAPTIONS: readonly string[] = [];
 export const CARD_GRID_GAP_X = 12;
 export const CARD_GRID_GAP_Y = 20;
 export const CARD_GRID_GUTTER = 16;

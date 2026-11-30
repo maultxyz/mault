@@ -1,4 +1,4 @@
-import type { PlayingCard } from "@magic-vault/shared";
+import { FOIL_FINISH_LABEL, type PlayingCard } from "@magic-vault/shared";
 import type { CardSearchAdapter } from "../../interfaces/card-search";
 import { SWU_CARD_PAGE_URL, SWU_FOIL_VARIANT_TYPES, SWU_OP_PROMO_FOIL_VARIANT_TYPE } from "../../constants/swu";
 import { SWU_DEFAULT_URL } from "../../constants/urls";
@@ -74,6 +74,8 @@ export function normalizeSwuCard(raw: SwuCard): PlayingCard {
     sourceUrl: `${SWU_CARD_PAGE_URL}/${raw.Set}/${raw.Number}`,
     tcgplayerId: raw.tcgplayerId || undefined,
     cmc: cost ?? undefined,
+    foilOnlyFoilType:
+      raw.VariantType === SWU_OP_PROMO_FOIL_VARIANT_TYPE ? FOIL_FINISH_LABEL : undefined,
     raw,
   };
 }

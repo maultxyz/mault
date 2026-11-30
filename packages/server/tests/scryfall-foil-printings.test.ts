@@ -57,3 +57,16 @@ test("Scryfall finishes decide whether a printing has a nonfoil copy", () => {
   assert.equal(sourceListsNonFoilPrinting?.(etched), false);
   assert.equal(sourceListsNonFoilPrinting?.({} as PlayingCard), false);
 });
+
+test("foil-only Scryfall printings carry their finish so saves default to foil", () => {
+  const normalize = (finishes: string[]) =>
+    scryfallAdapter.normalizeStored(
+      { id: "a", name: "Welcoming Vampire", set: "pvow", prices: {}, finishes },
+      "a",
+      "en",
+    )?.foilOnlyFoilType;
+  assert.equal(normalize(["foil"]), "Traditional");
+  assert.equal(normalize(["etched"]), "Etched");
+  assert.equal(normalize(["nonfoil", "foil"]), undefined);
+  assert.equal(normalize(["nonfoil"]), undefined);
+});

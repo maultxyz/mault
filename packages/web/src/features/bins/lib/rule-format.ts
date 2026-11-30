@@ -2,7 +2,9 @@ import {
   BinCondition,
   BinRuleGroup,
   FieldMeta,
+  formatPriceInCurrency,
   isRuleGroup,
+  SCAN_RULE_PRICE_CURRENCY_BY_FIELD,
 } from "@magic-vault/shared";
 import type { TFunction } from "i18next";
 
@@ -30,6 +32,14 @@ export function formatRuleCondition(
     valueStr = `[${labels.join(", ")}]`;
   } else if (condition.field === "price_usd") {
     valueStr = `$${condition.value}`;
+  } else if (
+    SCAN_RULE_PRICE_CURRENCY_BY_FIELD[condition.field] &&
+    Number.isFinite(Number(condition.value))
+  ) {
+    valueStr = formatPriceInCurrency(
+      Number(condition.value),
+      SCAN_RULE_PRICE_CURRENCY_BY_FIELD[condition.field],
+    );
   } else {
     const opt = fieldMeta?.options?.find(
       (o) => o.value === String(condition.value),

@@ -794,7 +794,6 @@ export function CardDetailPanel({
                 key={c.id}
                 card={c}
                 isSelected={c.id === selectedId}
-                reviewLayout={reviewMode}
                 onClick={() =>
                   reviewMode ? acceptMatchInReview(c) : handleSelectCandidate(c)
                 }

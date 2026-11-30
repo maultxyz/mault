@@ -3,6 +3,8 @@ import { test } from "node:test";
 import type { PlayingCard } from "@magic-vault/shared";
 import { onePieceFoilPrintingVariants } from "../src/lib/adapters/onepiece/foil-printings";
 import { onePiecePrintedName } from "../src/lib/adapters/onepiece/printed-id";
+import { normalizeOnePieceCard } from "../src/lib/adapters/onepiece/search";
+import type { OptcgCard } from "../src/lib/interfaces/onepiece";
 import {
   ONE_PIECE_RARE_PRINTING_NAME_SQL_PATTERN,
   ONE_PIECE_REPRINT_CARD_ID_SQL_PATTERN,
@@ -82,4 +84,13 @@ test("One Piece foil variants share artwork with the original and its reprints o
   assert.equal(isSameArtwork(original, otherCard), false);
   assert.equal(isSameArtwork(original, textured), false);
   assert.equal(isSameArtwork(textured, original), true);
+});
+
+test("Jolly Roger, Pirate and Textured Foil printings save as foil", () => {
+  const foilOnlyFoilTypeOf = (cardName: string) =>
+    normalizeOnePieceCard({ card_set_id: "OP05-119", card_name: cardName } as OptcgCard).foilOnlyFoilType;
+  assert.equal(foilOnlyFoilTypeOf("Monkey.D.Luffy - P-075 (Pirate Foil)"), "Foil");
+  assert.equal(foilOnlyFoilTypeOf("Nami (Jolly Roger Foil)"), "Foil");
+  assert.equal(foilOnlyFoilTypeOf("Zoro (Textured Foil)"), "Foil");
+  assert.equal(foilOnlyFoilTypeOf("Monkey.D.Luffy (119)"), undefined);
 });

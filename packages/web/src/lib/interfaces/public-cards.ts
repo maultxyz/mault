@@ -51,6 +51,7 @@ export interface PublicCardResultsProps {
 
 export interface PublicCardTileProps {
   entry: PublicCard;
+  showsPrices: boolean;
   onOpen: (scanId: string) => void;
 }
 

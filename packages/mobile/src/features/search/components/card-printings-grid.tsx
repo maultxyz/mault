@@ -8,17 +8,17 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cardPrintingsQueryOptions } from "@/features/search/api/catalog-card-search";
 import { usePanelWidth } from "@/hooks/use-panel-width";
-import { usePricing } from "@/hooks/use-pricing";
+import { useFinishPricesText } from "@/hooks/use-finish-prices-text";
 import { cardArtSources } from "@/lib/card-art";
 import { CARD_ASPECT_RATIO, CARD_GRID_GAP_X, CARD_GRID_GAP_Y } from "@/lib/constants/collections";
 import { CARD_PRINTINGS_GRID_COLUMNS, CARD_PRINTINGS_SKELETON_TILES } from "@/lib/constants/search";
 import { CARD_ART_RADIUS, SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import type { CardPrintingsGridProps } from "@/lib/interfaces/search";
-import { catalogPrintingLabel } from "@magic-vault/shared";
+import { catalogPrintingLabel, savedCardFinish } from "@magic-vault/shared";
 
 export function CardPrintingsGrid({ game, openedCardId, selectedCardId, onSelect }: CardPrintingsGridProps) {
   const { t } = useTranslation();
-  const pricing = usePricing();
+  const finishPricesText = useFinishPricesText();
   const panelWidth = usePanelWidth();
   const printingsQuery = useInfiniteQuery(cardPrintingsQueryOptions(game, openedCardId));
   const printings = printingsQuery.data?.pages.flatMap((page) => page.cards) ?? [];
@@ -60,6 +60,8 @@ export function CardPrintingsGrid({ game, openedCardId, selectedCardId, onSelect
               <Skeleton height={tileWidth / CARD_ASPECT_RATIO} radius={CARD_ART_RADIUS} />
               <Skeleton height={12} width="75%" />
               <Skeleton height={12} width="50%" />
+              <Skeleton height={12} width="60%" />
+              <Skeleton height={12} width="60%" />
             </View>
           ))}
         </View>
@@ -67,19 +69,16 @@ export function CardPrintingsGrid({ game, openedCardId, selectedCardId, onSelect
         <>
           <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: CARD_GRID_GAP_X, rowGap: CARD_GRID_GAP_Y }}>
             {printings.map((printing) => {
-              const price = pricing.priceOf(printing, false);
+              const prices = finishPricesText(printing);
               const label = catalogPrintingLabel(printing);
               return (
                 <View key={printing.id} style={{ width: tileWidth, flexDirection: "row" }}>
                   <CardTile
                     name={printing.setName || printing.set.toUpperCase()}
-                    caption={[
-                      printing.collectorNumber ? `#${printing.collectorNumber}` : null,
-                      price != null ? pricing.format(price) : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
+                    caption={printing.collectorNumber ? `#${printing.collectorNumber}` : ""}
+                    extraCaptions={prices.foil ? [prices.regular, prices.foil] : [prices.regular]}
                     {...cardArtSources(printing.image)}
+                    isFoil={savedCardFinish(printing).isFoil}
                     selected={printing.id === selectedCardId}
                     onPress={() => {
                       if (printing.id === selectedCardId) return;

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
 import * as Crypto from "expo-crypto";
 import {
+  correctedScanFoilType,
   releasedPickListNameAfterCorrection,
   resolveCorrectedScanBin,
   toRuleCard,
@@ -132,12 +133,13 @@ export function useCardCorrection(guid: string): CardCorrection {
       await correction.mutateAsync({ entry, card });
       if (!shouldPromptMove(entry)) return;
       const ruleSourceCard = await ruleSourceCardOf(card, "Loading the corrected card's game fields failed");
+      const correctedFoilType = correctedScanFoilType(card, entry, card.gameKey);
       promptMove(
         entry,
         card,
         toRuleCard(
           { ...ruleSourceCard, distance: 0, confidence: 1 },
-          { isFoil: !!entry.isFoil, foilType: entry.foilType ?? null },
+          { isFoil: correctedFoilType !== null, foilType: correctedFoilType },
         ),
       );
     },
