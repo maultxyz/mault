@@ -828,6 +828,7 @@
     "heading": "Feature flags",
     "description": "New features ship switched off. Turn each one on here for staff, for chosen organizations, or for everyone, without a new release.",
     "staffNote": "Staff see a feature as soon as its rollout is anything other than Off. API keys never count as staff, so add the organization to test an integration.",
+    "readOnlyNote": "Only admins can change feature flags.",
     "loadFailed": "Couldn't load the feature flags.",
     "saved": "Feature flags saved.",
     "saveFailed": "Couldn't save the feature flags.",
@@ -846,7 +847,8 @@
     },
     "organizations": {
       "label": "Organization IDs",
-      "description": "One organization ID per line."
+      "description": "One organization ID per line.",
+      "none": "No organizations added."
     },
     "flags": {
       "marketplaceListings": {

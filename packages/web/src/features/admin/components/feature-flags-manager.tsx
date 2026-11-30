@@ -8,6 +8,7 @@ import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useFeatureFlagsDraft } from "@/features/admin/api/use-feature-flags-draft";
+import { useRole } from "@/hooks/use-role";
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 import { FEATURE_FLAG_KEYS, FEATURE_FLAG_ROLLOUTS } from "@magic-vault/shared";
 import { useId } from "react";
@@ -21,6 +22,7 @@ export function FeatureFlagsManager() {
   const { isDirty, isSubmitting } = form.formState;
   const flags = useWatch({ control: form.control, name: "flags" });
   const heading = t("featureFlags.heading");
+  const { isAdmin } = useRole();
 
   if (isError) {
     return (
@@ -42,10 +44,42 @@ export function FeatureFlagsManager() {
     <>
       <SettingsSection heading={heading} description={t("featureFlags.description")}>
         <Callout>{t("featureFlags.staffNote")}</Callout>
+        {!isAdmin && <Callout>{t("featureFlags.readOnlyNote")}</Callout>}
       </SettingsSection>
       {FEATURE_FLAG_KEYS.map((key) => {
         const organizationsId = `${idPrefix}-${key}-organizations`;
         const organizationsHintId = `${organizationsId}-hint`;
+        const rollout = flags?.[key]?.rollout ?? "off";
+        if (!isAdmin) {
+          const organizationIds = (flags?.[key]?.organizationIdsText ?? "")
+            .split("\n")
+            .map((line) => line.trim())
+            .filter(Boolean);
+          return (
+            <SettingsSection
+              key={key}
+              heading={t(`featureFlags.flags.${key}.name`)}
+              description={t(`featureFlags.flags.${key}.description`)}
+            >
+              <p className="text-sm font-medium">{t(`featureFlags.rollouts.${rollout}`)}</p>
+              <p className="text-xs text-foreground/70">{t(`featureFlags.rolloutHints.${rollout}`)}</p>
+              {rollout === "organizations" && (
+                <div className="flex flex-col gap-1">
+                  <h3 className="text-sm font-medium">{t("featureFlags.organizations.label")}</h3>
+                  {organizationIds.length > 0 ? (
+                    <ul className="flex flex-col gap-0.5 font-mono text-xs">
+                      {organizationIds.map((organizationId) => (
+                        <li key={organizationId}>{organizationId}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-xs text-foreground/70">{t("featureFlags.organizations.none")}</p>
+                  )}
+                </div>
+              )}
+            </SettingsSection>
+          );
+        }
         return (
           <SettingsSection
             key={key}
@@ -68,9 +102,9 @@ export function FeatureFlagsManager() {
               )}
             />
             <p className="text-xs text-foreground/70">
-              {t(`featureFlags.rolloutHints.${flags?.[key]?.rollout ?? "off"}`)}
+              {t(`featureFlags.rolloutHints.${rollout}`)}
             </p>
-            {flags?.[key]?.rollout === "organizations" && (
+            {rollout === "organizations" && (
               <Field>
                 <FieldLabel htmlFor={organizationsId}>{t("featureFlags.organizations.label")}</FieldLabel>
                 <Textarea
@@ -89,7 +123,7 @@ export function FeatureFlagsManager() {
         );
       })}
       <SaveBar
-        show={isDirty}
+        show={isAdmin && isDirty}
         onSave={() => void save()}
         isSaving={isSubmitting}
         onDiscard={() => form.reset(undefined, DISCARD_RESET_OPTIONS)}

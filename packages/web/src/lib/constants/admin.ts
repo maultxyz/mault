@@ -157,7 +157,7 @@ export const ADMIN_SECTIONS = [
     path: "feature-flags",
     icon: IconFlag,
     labelKey: "sections.featureFlags",
-    adminOnly: true,
+    adminOnly: false,
     showsOnMobile: false,
   },
   {
