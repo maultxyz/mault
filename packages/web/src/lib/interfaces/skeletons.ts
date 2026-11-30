@@ -22,8 +22,7 @@ export interface BinCardSkeletonProps {
   className?: string;
 }
 
-export interface CardSearchResultSkeletonGridProps extends CardTileSkeletonGridProps {
-}
+export type CardSearchResultSkeletonGridProps = CardTileSkeletonGridProps;
 
 export interface SkeletonStatusProps {
   className?: string;
