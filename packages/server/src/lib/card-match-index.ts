@@ -445,6 +445,12 @@ export function loadedCardMatchSegments({
   return [];
 }
 
+export function allLoadedCardMatchSegments(): CardMatchSegment[] {
+  return [...segmentEntries.values()].flatMap((entry) =>
+    entry.segment ? [entry.segment] : [],
+  );
+}
+
 export function warmCardMatchSegments(scopes: CollectionMatchScope[]): void {
   for (const { gameKey, lang } of scopes) {
     loadInBackground(segmentEntry(gameKey, lang));

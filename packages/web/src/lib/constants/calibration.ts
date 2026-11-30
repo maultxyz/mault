@@ -9,11 +9,14 @@ import type {
 } from "@/lib/interfaces/calibration";
 import {
   IconAdjustmentsHorizontal,
+  IconAlertTriangle,
   IconArrowBarToDown,
   IconArrowsHorizontal,
   IconChecklist,
+  IconCircleCheck,
   IconColumns2,
   IconFocus2,
+  IconInfoCircle,
   IconLayoutBoardSplit,
   IconPlugConnected,
   IconRotateClockwise,
@@ -26,6 +29,8 @@ import {
   SERVO_PULSE_MAX,
   SERVO_PULSE_MIN,
   type ServoCalibration,
+  type SystemBenchmarkFindingTone,
+  type SystemBenchmarkRating,
 } from "@magic-vault/shared";
 
 export const SERVO_CALIBRATION_FIELDS: (keyof ServoCalibration)[] = [
@@ -207,3 +212,22 @@ export const PRINTING_MATCH_SCORE_ANCHORS: readonly {
 ];
 
 export const PRINTING_SCORE_DEFAULT_PREVIEW_ASPECT_RATIO = 3 / 4;
+
+export const SYSTEM_BENCHMARK_DETECTOR_FRAME_WIDTH = 1280;
+export const SYSTEM_BENCHMARK_DETECTOR_FRAME_HEIGHT = 720;
+export const SYSTEM_BENCHMARK_RESULTS_HEADING_ID = "system-benchmark-results-heading";
+
+export const SYSTEM_BENCHMARK_FINDING_ICONS: Record<SystemBenchmarkFindingTone, Icon> = {
+  success: IconCircleCheck,
+  info: IconInfoCircle,
+  warning: IconAlertTriangle,
+};
+
+export const SYSTEM_BENCHMARK_RATING_BADGE_VARIANTS: Record<
+  SystemBenchmarkRating,
+  "success" | "secondary" | "warning"
+> = {
+  fast: "success",
+  typical: "secondary",
+  slow: "warning",
+};

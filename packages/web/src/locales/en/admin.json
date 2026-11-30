@@ -879,6 +879,14 @@
       "cardHoverActions": {
         "name": "Card quick actions",
         "description": "Shows a small action bar when hovering over or focusing a card in a collection grid on desktop: mark correct, condition, finish, tags, copy share link, move and remove."
+      },
+      "systemBenchmark": {
+        "name": "System benchmark",
+        "description": "Adds a System benchmark section to the calibration Camera tab (web and the mobile app). It times card detection, embeddings and the connection to the server on this device, plus server embedding, matching and text reading on a Raspberry Pi host, and explains what makes scanning slow or fast."
+      },
+      "cardCorrectionConfirmation": {
+        "name": "Correction confirmation",
+        "description": "Adds a scanning setting (web and the mobile app) that asks before a card is corrected to a different match, from search, similar matches or review."
       }
     }
   },

@@ -1625,6 +1625,20 @@
       "when": 1796057085980,
       "tag": "0231_drop_legacy_audit_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 232,
+      "version": "7",
+      "when": 1796078327754,
+      "tag": "0232_adorable_luke_cage",
+      "breakpoints": true
+    },
+    {
+      "idx": 233,
+      "version": "7",
+      "when": 1796078779206,
+      "tag": "0233_bizarre_firedrake",
+      "breakpoints": true
     }
   ]
 }

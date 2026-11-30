@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useOrgSettingsDraft } from "@/features/companies/api/use-org-settings-draft";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { usePiHost } from "@/hooks/use-pi-host";
 import { CorrectionAutoCloseSetting } from "@/features/scanner/components/correction-auto-close-setting";
@@ -22,6 +23,9 @@ export default function SettingsScanningPage() {
   const draft = useOrgSettingsDraft();
   const isMobile = useIsMobile();
   const piHost = usePiHost();
+  const isCorrectionConfirmationEnabled = useFeatureFlag(
+    "cardCorrectionConfirmation",
+  );
   const disabled = draft.isLoading || draft.isSaving;
   const ocrEnabled = useWatch({ control: draft.control, name: "ocrEnabled" });
   const correctionBinPrompt = useWatch({
@@ -149,6 +153,30 @@ export default function SettingsScanningPage() {
           )}
         </div>
       </SettingsSection>
+      {isCorrectionConfirmationEnabled && (
+        <SettingsSection
+          heading={t("correctionConfirmation.heading")}
+          description={t("correctionConfirmation.description")}
+        >
+          <label className="flex items-center justify-between gap-3">
+            <span className="text-sm">
+              {t("correctionConfirmation.toggleLabel")}
+            </span>
+            <Controller
+              control={draft.control}
+              name="confirmCardCorrections"
+              render={({ field }) => (
+                <Switch
+                  aria-label={t("correctionConfirmation.toggleLabel")}
+                  checked={field.value}
+                  disabled={disabled}
+                  onCheckedChange={field.onChange}
+                />
+              )}
+            />
+          </label>
+        </SettingsSection>
+      )}
       <SettingsSection
         heading={t("correctionAutoClose.heading")}
         description={t("correctionAutoClose.description")}

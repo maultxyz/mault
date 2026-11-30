@@ -1,5 +1,11 @@
 {
   "cardPicker": {
+    "confirmCorrection": {
+      "title": "Changer cette carte ?",
+      "description": "{{from}} ({{fromPrinting}}) sera remplacée par {{to}} ({{toPrinting}}).",
+      "confirm": "Changer la carte",
+      "cancel": "Garder la carte actuelle"
+    },
     "remove": "Retirer",
     "correctCard": "Carte correcte",
     "scannedAlt": "Scannée",

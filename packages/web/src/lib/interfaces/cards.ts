@@ -126,9 +126,14 @@ export interface CardDetailTitleProps {
   name: string;
   price?: number | null;
   typeLine?: string | null;
+  printing?: ReactNode;
   titleTag?: CardDetailTitleTag;
   badges?: ReactNode;
   trailing?: ReactNode;
+}
+
+export interface CardDetailPrintingProps {
+  card: Pick<PlayingCard, "set" | "setName" | "rarity" | "collectorNumber">;
 }
 
 export interface CardDetailArtProps {
@@ -1156,4 +1161,10 @@ export interface CardHoverActionsPlacementInput {
 export interface CardHoverActionsPlacement {
   top: number;
   left: number;
+}
+
+export interface PendingCardCorrection {
+  currentCard: PlayingCard;
+  correctedCard: PlayingCard;
+  applyCorrection: () => void;
 }

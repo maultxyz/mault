@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useCameraFrameCanvas } from "@/features/calibration/api/use-camera-frame-canvas";
 import { CameraPrintingScore } from "@/features/calibration/components/camera-printing-score";
+import { isSystemBenchmarkRunning } from "@/features/calibration/lib/system-benchmark-activity";
 import { useRegionDrag } from "@/features/calibration/api/use-region-drag";
 import {
   contourToBox,
@@ -198,7 +199,12 @@ export function ScanRegionCalibrationPanel({
     if (!videoSize) return;
 
     const interval = setInterval(() => {
-      if (liveDetectingRef.current || getOnnxRuntimeFailure()) return;
+      if (
+        liveDetectingRef.current ||
+        getOnnxRuntimeFailure() ||
+        isSystemBenchmarkRunning()
+      )
+        return;
       const canvas = canvasRef.current;
       const overlayCanvas = overlayCanvasRef.current;
       const overlayCtx = overlayCanvas?.getContext("2d");

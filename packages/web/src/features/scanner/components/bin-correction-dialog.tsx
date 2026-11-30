@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
+import { ScanningSettingsHint } from "@/components/scanning-settings-hint";
 import { BIN_CORRECTION_CONFIRM_KEYS } from "@/lib/constants/scanner";
 import { DynamicDialog } from "@/components/ui/responsive-dialog";
 import { orgSettingsQueryOptions } from "@/features/companies/api/org-settings";
@@ -193,6 +194,9 @@ export function BinCorrectionDialog({
         <BinTile label={t("binCorrection.currentLabel")} bin={currentBin} />
         <IconArrowRight className="size-4 shrink-0 text-foreground/70" />
         <BinTile label={t("binCorrection.targetLabel")} bin={targetBin} />
+        <div className="col-span-full">
+          <ScanningSettingsHint onNavigate={onClose} />
+        </div>
       </div>
     </DynamicDialog>
   );

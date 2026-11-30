@@ -74,6 +74,11 @@
     "saved": "Settings saved.",
     "saveFailed": "Couldn't save your settings. Try again."
   },
+  "correctionConfirmation": {
+    "heading": "Correction confirmation",
+    "description": "Asks before a card is changed to a different match, so a stray click or tap doesn't swap a correct card.",
+    "toggleLabel": "Ask before correcting a card"
+  },
   "correctionAutoClose": {
     "heading": "Card correction prompt",
     "promptToggleLabel": "Ask me to move corrected cards",

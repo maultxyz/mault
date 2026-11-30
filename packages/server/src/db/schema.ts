@@ -1690,6 +1690,9 @@ export const orgSettings = pgTable(
     correctionBinPrompt: boolean("correction_bin_prompt")
       .notNull()
       .default(true),
+    confirmCardCorrections: boolean("confirm_card_corrections")
+      .notNull()
+      .default(true),
     correctionAutoCloseSeconds: integer("correction_auto_close_seconds"),
     pauseScanningOnDeploy: boolean("pause_scanning_on_deploy")
       .notNull()

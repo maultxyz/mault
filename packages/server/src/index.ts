@@ -33,6 +33,7 @@ import {
   PUBLIC_API_KEY_HEADER,
   SHARE_LINK_GUEST_KEY_HEADER,
   SYNC_API_PATH,
+  SYSTEM_BENCHMARK_PATH,
 } from "@magic-vault/shared";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
@@ -84,6 +85,7 @@ import { soundsRouter } from "./routes/sounds";
 import { createSorterLinkRouter } from "./routes/sorter-link";
 import { storageLocationsRouter } from "./routes/storage-locations";
 import { streamRoute } from "./routes/stream";
+import { systemBenchmarkRouter } from "./routes/system-benchmark";
 import { publicApiRouter } from "./routes/v1";
 import { webhooksRouter } from "./routes/webhooks";
 import { reportServerError } from "./lib/error-reporting";
@@ -198,6 +200,7 @@ app.route(PI_SCAN_SESSION_PATH, piScanRouter);
 app.route(PI_SERIAL_PATH, createPiSerialRouter(upgradeWebSocket));
 app.route(PI_SORTER_PATH, createPiSorterRouter(upgradeWebSocket));
 app.route("/stream", streamRoute);
+app.route(SYSTEM_BENCHMARK_PATH, systemBenchmarkRouter);
 app.route("/sorter-link", createSorterLinkRouter(upgradeWebSocket));
 app.route(PI_HOSTS_PATH, createPiHostCameraRouter(upgradeWebSocket));
 app.route(PI_HOSTS_PATH, piHostsRouter);

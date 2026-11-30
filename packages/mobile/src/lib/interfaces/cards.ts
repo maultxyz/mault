@@ -176,6 +176,7 @@ export interface CardDetailSkeletonProps {
 
 export interface CardDetailTitleBlockProps {
   name: string;
+  printing?: string | null;
   subtitle?: string | null;
   price?: number | null;
 }

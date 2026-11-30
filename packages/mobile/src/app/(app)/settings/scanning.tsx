@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -6,14 +7,18 @@ import { CORRECTION_AUTO_CLOSE_SECONDS_OPTIONS, DEFAULT_CORRECTION_AUTO_CLOSE_SE
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { SelectField } from "@/components/ui/select-field";
 import { SwitchRow } from "@/components/ui/switch-row";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import { useOrgSettingsDraft } from "@/features/settings/api/use-org-settings-draft";
 import { SettingsPage } from "@/features/settings/components/settings-page";
 import { SettingsSection } from "@/features/settings/components/settings-section";
+import { useActiveOrgId } from "@/hooks/use-org";
 import { SPACING } from "@/lib/constants/theme";
 
 export default function ScanningSettingsScreen() {
   const { t } = useTranslation();
   const draft = useOrgSettingsDraft();
+  const billing = useQuery(billingQueryOptions(useActiveOrgId()));
+  const isCorrectionConfirmationEnabled = billing.data?.featureFlags?.cardCorrectionConfirmation === true;
   const disabled = draft.isLoading || draft.isSaving;
   const correctionBinPrompt = useWatch({ control: draft.control, name: "correctionBinPrompt" });
   const ocrEnabled = useWatch({ control: draft.control, name: "ocrEnabled" });
@@ -84,6 +89,25 @@ export default function ScanningSettingsScreen() {
           )}
         />
       </SettingsSection>
+      {isCorrectionConfirmationEnabled ? (
+        <SettingsSection
+          title={t("settings.correctionConfirmation.heading")}
+          description={t("settings.correctionConfirmation.description")}
+        >
+          <Controller
+            control={draft.control}
+            name="confirmCardCorrections"
+            render={({ field }) => (
+              <SwitchRow
+                title={t("settings.correctionConfirmation.toggleLabel")}
+                value={field.value}
+                disabled={disabled}
+                onValueChange={field.onChange}
+              />
+            )}
+          />
+        </SettingsSection>
+      ) : null}
       <SettingsSection title={t("settings.correctionAutoClose.heading")} description={t("settings.correctionAutoClose.description")}>
         <Controller
           control={draft.control}

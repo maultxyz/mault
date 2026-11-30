@@ -1385,6 +1385,10 @@
     "opened": "Image opened full screen. Pinch or double-tap to zoom.",
     "openHint": "Opens the image full screen"
   },
+  "scanningSettingsHint": {
+    "text": "Don't want this prompt? Turn it off in Scanning settings.",
+    "openSettings": "Scanning settings"
+  },
   "cardDetail": {
     "catalogCardRemovedTitle": "Card no longer in the catalog",
     "catalogCardRemovedDescription": "The card this copy was matched to, {{name}}, was removed from the card database because its data was incorrect. Search for the correct printing so its price and details stay up to date.",
@@ -1428,6 +1432,12 @@
     "reviewProgress": "Reviewing {{index}} of {{total}}",
     "similarMatches": "Similar matches",
     "similarMatchesHint": "Several close matches. Tap the right version.",
+    "confirmCorrection": {
+      "title": "Change this card?",
+      "description": "{{from}} ({{fromPrinting}}) will be changed to {{to}} ({{toPrinting}}).",
+      "confirm": "Change card",
+      "cancel": "Keep current card"
+    },
     "thisScan": "This scan",
     "foilNone": "Not foil",
     "stamp": "Stamp",
@@ -2151,7 +2161,111 @@
       "neutralFailed": "The sorter didn't reset to neutral. Check the connection and try again.",
       "sampleRunStopped": "Sample run stopped at bin {{bin}}"
     },
-    "scanRegionCalibrationPanel": {}
+    "scanRegionCalibrationPanel": {},
+    "systemBenchmark": {
+      "heading": "System benchmark",
+      "description": "Time how fast this device and the server handle each step of a scan to see what makes scanning slow or fast. It takes under a minute and pauses the live card detection above while it runs.",
+      "run": "Run benchmark",
+      "runAgain": "Run again",
+      "running": "Running benchmark…",
+      "copy": "Copy results",
+      "copied": "Benchmark results copied",
+      "copyFailed": "Couldn't copy the results",
+      "failed": "The benchmark couldn't finish. Close this screen and try again.",
+      "privacyNote": "Results stay on this device. Copy them to share with support.",
+      "resultsHeading": "Results",
+      "steps": {
+        "detector": "Timing card detection…",
+        "embedding": "Timing card recognition…",
+        "apiRoundTrip": "Timing the server connection…",
+        "server": "Timing the server…"
+      },
+      "ratings": {
+        "fast": "Fast",
+        "typical": "Normal",
+        "slow": "Slow"
+      },
+      "stages": {
+        "detector": {
+          "name": "Card detection",
+          "description": "Finding the card in a camera frame on this device."
+        },
+        "embedding": {
+          "name": "Card recognition",
+          "description": "Creating the image fingerprint used to match the card on this device."
+        },
+        "apiRoundTrip": {
+          "name": "Server connection",
+          "description": "One round trip from this device to the server."
+        },
+        "serverEmbedding": {
+          "name": "Server card recognition",
+          "description": "Creating an image fingerprint on the Raspberry Pi."
+        },
+        "serverMatch": {
+          "name": "Server matching",
+          "description": "Searching the card catalog on the Raspberry Pi."
+        },
+        "serverOcr": {
+          "name": "Server text reading",
+          "description": "Reading the text on a card on the Raspberry Pi."
+        }
+      },
+      "facts": {
+        "serverProcessor": "Server processor",
+        "coreCount_one": "{{count}} core",
+        "coreCount_other": "{{count}} cores",
+        "coresWithModel_one": "{{count}} core, {{model}}",
+        "coresWithModel_other": "{{count}} cores, {{model}}",
+        "serverMemory": "Server memory",
+        "memoryWithFree": "{{total}} GB ({{free}} GB free)",
+        "cardsLoaded": "Catalog cards in memory"
+      },
+      "findings": {
+        "allFast": {
+          "title": "This system is fast enough for scanning",
+          "description": "Detection and recognition finish quickly, so the camera and sorter set the pace, not this system."
+        },
+        "slowDetector": {
+          "title": "Card detection is slow",
+          "description": "Finding the card in each camera frame takes a while here, so each card waits longer before it's captured."
+        },
+        "slowEmbedding": {
+          "title": "Card recognition is slow",
+          "description": "Creating the image fingerprint used to match each card is slow on this device and adds time to every scan."
+        },
+        "slowNetwork": {
+          "title": "Slow connection to the server",
+          "description": "Each scan talks to the server several times, so a slow or distant connection adds time to every card. A wired or closer network connection helps."
+        },
+        "slowServerEmbedding": {
+          "title": "Server card recognition is slow",
+          "description": "The Raspberry Pi takes a while to create image fingerprints. A Raspberry Pi 5, active cooling and a good power supply help most."
+        },
+        "slowServerMatch": {
+          "title": "Server matching is slow",
+          "description": "Searching the card catalog takes a while on this Raspberry Pi. Fewer games or languages in the catalog, or more free memory, help."
+        },
+        "slowServerOcr": {
+          "title": "Server text reading is slow",
+          "description": "Reading card text takes a while on this Raspberry Pi. Reading text only when the image match is unsure keeps scans fast."
+        },
+        "serverIndexNotLoaded": {
+          "title": "Card catalog not loaded yet",
+          "description": "The Raspberry Pi hasn't loaded the card catalog into memory, so matching wasn't timed. Scan a card, then run the benchmark again."
+        },
+        "slowFirstRun": {
+          "title": "The first scan is slower",
+          "description": "The first run loads and prepares the models, which can take several seconds and needs a download the first time. Later scans are faster."
+        },
+        "serverSkippedWhileScanning": {
+          "title": "Server not timed while scanning",
+          "description": "A scan is running on this Raspberry Pi, so its timings were skipped to keep the scan fast. Stop scanning, then run the benchmark again."
+        }
+      },
+      "timings": "Typical {{typical}} ms, first run {{first}} ms",
+      "finished": "Benchmark finished"
+    }
   },
   "storage": {
     "title": "Storage",
@@ -2455,6 +2569,11 @@
       "description": "Mark a scan as foil automatically. Only used for printings that come in both foil and non-foil, and only while the scanner's foil setting is off.",
       "starToggleLabel": "Read the Magic foil star",
       "starToggleDescription": "Mark Magic cards as foil when the collector line shows the ★ printed on foils. Works on every device and adds no time."
+    },
+    "correctionConfirmation": {
+      "heading": "Correction confirmation",
+      "description": "Asks before a card is changed to a different match, so a stray click or tap doesn't swap a correct card.",
+      "toggleLabel": "Ask before correcting a card"
     },
     "correctionAutoClose": {
       "heading": "Card correction prompt",

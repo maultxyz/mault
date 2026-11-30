@@ -9,7 +9,13 @@ import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { orgSettings } from "../../db/schema";
-import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import { isFeatureEnabled } from "../../lib/feature-flags";
+import {
+  isPlatformStaff,
+  requireAuth,
+  requireOrg,
+  type AppEnv,
+} from "../../middleware/auth";
 
 export const getOrgSettingsRoute = new Hono<AppEnv>().get(
   "/",
@@ -17,6 +23,10 @@ export const getOrgSettingsRoute = new Hono<AppEnv>().get(
   requireOrg,
   async (c) => {
     const orgId = c.get("orgId");
+    const isCorrectionConfirmationEnabled = isFeatureEnabled(
+      "cardCorrectionConfirmation",
+      { orgId, isStaff: await isPlatformStaff(c.get("userId")) },
+    );
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const row = await tx.query.orgSettings.findFirst({
         where: eq(orgSettings.orgId, orgId),
@@ -37,6 +47,9 @@ export const getOrgSettingsRoute = new Hono<AppEnv>().get(
           foilDetectionEnabled: row?.foilDetectionEnabled ?? false,
           foilStarDetectionEnabled: row?.foilStarDetectionEnabled ?? false,
           correctionBinPrompt: row?.correctionBinPrompt ?? true,
+          ...(isCorrectionConfirmationEnabled && {
+            confirmCardCorrections: row?.confirmCardCorrections ?? true,
+          }),
           pauseScanningOnDeploy: row?.pauseScanningOnDeploy ?? true,
           leaderboardOptIn: row?.leaderboardOptIn ?? false,
           unmatchedCardsInGrid: row?.unmatchedCardsInGrid ?? false,

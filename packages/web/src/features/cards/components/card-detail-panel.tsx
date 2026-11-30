@@ -48,6 +48,7 @@ import {
   CardPricesSection,
   CardRulesSection,
 } from "@/features/cards/components/card-detail-sections";
+import { CardDetailPrinting } from "@/features/cards/components/card-detail-printing";
 import { CardDetailTitle } from "@/features/cards/components/card-detail-title";
 import { CardImageViewer } from "@/features/cards/components/card-image-viewer";
 import { DownloadScanImageButton } from "@/features/cards/components/download-scan-image-button";
@@ -118,6 +119,7 @@ import { usePersistedFlag } from "@/hooks/use-persisted-state";
 import { SaveBar } from "@/components/save-bar";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useScanDraft } from "@/features/cards/api/use-scan-draft";
+import { useCardCorrectionConfirmation } from "@/features/cards/api/use-card-correction-confirmation";
 import { useCopyCardShareLink } from "@/features/cards/api/use-copy-card-share-link";
 import {
   IconBox,
@@ -262,6 +264,8 @@ export function CardDetailPanel({
     !wasCorrected;
   const collection = useCardDetailCollection();
   const isCardActivityEnabled = useFeatureFlag("cardActivity");
+  const { requestCardCorrection, cardCorrectionConfirmationDialog } =
+    useCardCorrectionConfirmation();
   const [activityScanId, setActivityScanId] = useState<string | null>(null);
   const canShowActivity = !!scanId && !reviewMode && isCardActivityEnabled;
   const isShowingActivity = canShowActivity && activityScanId === scanId;
@@ -446,15 +450,14 @@ export function CardDetailPanel({
     else onReviewComplete?.();
   }, [hasNext, onNext, onReviewComplete]);
 
-  const handleSelect = useCallback(
-    (card: PlayingCard, { stay }: CardCorrectionOptions = { stay: false }) => {
-      if (!scanId) {
-        addCard({ ...card, distance: 0, confidence: 1 });
-        onClose();
-        return;
-      }
-      correctCard(scanId, card);
-      if (reviewMode) onReviewed?.(scanId);
+  const applySelectedCorrection = useCallback(
+    (
+      correctedScanId: string,
+      card: PlayingCard,
+      { stay }: CardCorrectionOptions,
+    ) => {
+      correctCard(correctedScanId, card);
+      if (reviewMode) onReviewed?.(correctedScanId);
       if (reviewMode && !stay) {
         runAfterCommit(goToNextInReview);
         return;
@@ -468,10 +471,7 @@ export function CardDetailPanel({
       stopEditing();
     },
     [
-      scanId,
-      addCard,
       correctCard,
-      onClose,
       stopEditing,
       reviewMode,
       onReviewed,
@@ -480,13 +480,36 @@ export function CardDetailPanel({
     ],
   );
 
+  const handleSelect = useCallback(
+    (card: PlayingCard, options: CardCorrectionOptions = { stay: false }) => {
+      if (!scanId) {
+        addCard({ ...card, distance: 0, confidence: 1 });
+        onClose();
+        return;
+      }
+      requestCardCorrection(currentCard, card, () =>
+        applySelectedCorrection(scanId, card, options),
+      );
+    },
+    [
+      scanId,
+      addCard,
+      onClose,
+      currentCard,
+      requestCardCorrection,
+      applySelectedCorrection,
+    ],
+  );
+
   const handleSelectCandidate = useCallback(
     (card: PlayingCardWithDistance) => {
-      setSelectedId(card.id);
-      setAreMatchesOpen(false);
-      if (scanId) correctCard(scanId, card);
+      requestCardCorrection(currentCard, card, () => {
+        setSelectedId(card.id);
+        setAreMatchesOpen(false);
+        if (scanId) correctCard(scanId, card);
+      });
     },
-    [scanId, correctCard],
+    [scanId, correctCard, currentCard, requestCardCorrection],
   );
 
   const selectedCard =
@@ -1021,6 +1044,7 @@ export function CardDetailPanel({
 
   return (
     <div className="flex h-full overflow-x-hidden">
+      {cardCorrectionConfirmationDialog}
       {(shownCapturedImageUrl || referenceImageUrl) && (
         <CardImageViewer
           open={viewerOpen}
@@ -1110,6 +1134,10 @@ export function CardDetailPanel({
             name={cardName}
             price={headerPrice}
             typeLine={typeLine}
+            printing={
+              reviewMode &&
+              selectedCard && <CardDetailPrinting card={selectedCard} />
+            }
             badges={
               <>
                 {!(reviewMode && !isMobile) &&

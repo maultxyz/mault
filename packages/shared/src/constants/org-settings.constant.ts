@@ -14,6 +14,7 @@ export const DEFAULT_ORG_SETTINGS: OrgSettings = {
   foilDetectionEnabled: false,
   foilStarDetectionEnabled: false,
   correctionBinPrompt: true,
+  confirmCardCorrections: true,
   pauseScanningOnDeploy: true,
   leaderboardOptIn: false,
   unmatchedCardsInGrid: false,

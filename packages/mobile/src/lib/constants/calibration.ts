@@ -1,4 +1,4 @@
-import { type FirmwareFeature, SERVO_PULSE_MAX, SERVO_PULSE_MIN } from "@magic-vault/shared";
+import { type FirmwareFeature, SERVO_PULSE_MAX, SERVO_PULSE_MIN, type SystemBenchmarkRating } from "@magic-vault/shared";
 import type {
   CalibrationSectionLink,
   DeviceToggleKey,
@@ -80,3 +80,9 @@ export const DEVICE_TOGGLE_KEYS: DeviceToggleKey[] = ["autoConnect", "testOnConn
 export const CALIBRATION_STEP_SETTLE_MS = 500;
 export const IR_MONITOR_INTERVAL_MS = 300;
 export const IR_READ_TIMEOUT_MS = 2000;
+
+export const SYSTEM_BENCHMARK_RATING_PILL_TONES: Record<SystemBenchmarkRating, "success" | "neutral" | "warning"> = {
+  fast: "success",
+  typical: "neutral",
+  slow: "warning",
+};

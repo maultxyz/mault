@@ -68,6 +68,11 @@
     "saved": "Einstellungen gespeichert.",
     "saveFailed": "Deine Einstellungen konnten nicht gespeichert werden. Versuch es erneut."
   },
+  "correctionConfirmation": {
+    "heading": "Korrekturbestätigung",
+    "description": "Fragt nach, bevor eine Karte durch einen anderen Treffer ersetzt wird, damit ein versehentlicher Klick oder Tipp keine richtige Karte austauscht.",
+    "toggleLabel": "Vor dem Korrigieren einer Karte nachfragen"
+  },
   "correctionAutoClose": {
     "heading": "Hinweis nach Kartenkorrektur",
     "promptToggleLabel": "Fragen, ob korrigierte Karten umgelegt werden",

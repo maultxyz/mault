@@ -14,10 +14,22 @@ import type {
   PlayingCard,
   PrintingScoreResult,
   ScanOcrMode,
+  SystemBenchmarkReport,
+  SystemBenchmarkStageKey,
   UnmatchedScanDiagnostics,
 } from "@magic-vault/shared";
 import type { useCalibrationPage } from "@/features/calibration/api/use-calibration-page";
 import type { PrintingScoreFormValues } from "@/schemas/printing-score.schema";
+
+export type SystemBenchmarkStep = SystemBenchmarkStageKey | "server";
+
+export interface BrowserSystemBenchmarkOptions {
+  onStep: (step: SystemBenchmarkStep) => void;
+}
+
+export interface SystemBenchmarkResultsProps {
+  report: SystemBenchmarkReport;
+}
 
 export type CalibrationSection =
   | "connection"

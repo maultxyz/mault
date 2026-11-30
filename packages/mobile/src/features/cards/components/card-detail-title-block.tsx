@@ -4,13 +4,18 @@ import { usePricing } from "@/hooks/use-pricing";
 import { SPACING } from "@/lib/constants/theme";
 import type { CardDetailTitleBlockProps } from "@/lib/interfaces/cards";
 
-export function CardDetailTitleBlock({ name, subtitle, price }: CardDetailTitleBlockProps) {
+export function CardDetailTitleBlock({ name, printing, subtitle, price }: CardDetailTitleBlockProps) {
   const pricing = usePricing();
   return (
     <View style={{ gap: SPACING.xs }}>
       <AppText size="xl" heading weight="semibold" accessibilityRole="header">
         {name}
       </AppText>
+      {printing ? (
+        <AppText size="sm" weight="medium">
+          {printing}
+        </AppText>
+      ) : null}
       {subtitle ? (
         <AppText size="sm" tone="secondary">
           {subtitle}

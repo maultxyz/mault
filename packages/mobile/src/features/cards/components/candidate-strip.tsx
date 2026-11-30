@@ -1,7 +1,9 @@
+import { rarityLabel } from "@magic-vault/shared";
 import { ScrollView, View } from "react-native";
 import { CardTile } from "@/components/cards/card-tile";
 import { usePricing } from "@/hooks/use-pricing";
 import { CANDIDATE_THUMB_WIDTH } from "@/lib/constants/cards";
+import { NO_EXTRA_CAPTIONS } from "@/lib/constants/collections";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import type { CandidateStripProps } from "@/lib/interfaces/cards";
 import { cardArtSources } from "@/lib/card-art";
@@ -23,6 +25,7 @@ export function CandidateStrip({ candidates, selectedId, onSelect, disabled = fa
             <CardTile
               name={candidate.name}
               caption={price != null ? `${printing} · ${pricing.format(price)}` : printing}
+              extraCaptions={candidate.rarity ? [rarityLabel(candidate.rarity)] : NO_EXTRA_CAPTIONS}
               {...cardArtSources(candidate.image)}
               selected={candidate.id === selectedId}
               disabled={disabled}

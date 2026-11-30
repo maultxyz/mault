@@ -1,4 +1,8 @@
 {
+  "scanningSettingsHint": {
+    "text": "Du möchtest diese Abfrage nicht?",
+    "link": "Schalte sie in den Scan-Einstellungen aus."
+  },
   "matchValidationProgress": {
     "label": "Fortschritt der Community-Prüfung",
     "valueText": "{{done}} von {{total}} Prüfungen erledigt",

@@ -9,8 +9,11 @@ import type {
   ServoCalibration,
   FeederTestFormValues,
   FeederTestResult,
+  SystemBenchmarkReport,
+  SystemBenchmarkStageKey,
 } from "@magic-vault/shared";
 import type { IconName } from "@/lib/interfaces/ui";
+import type { useSystemBenchmark } from "@/features/calibration/api/use-system-benchmark";
 
 export type { ServoName };
 
@@ -141,6 +144,7 @@ export interface BinSizePickerProps {
 export interface ScanRegionEditorProps {
   region: ScanRegion;
   onChange: (region: ScanRegion) => void;
+  isDetectionPaused?: boolean;
 }
 
 export type DetectModuleCountOutcome =
@@ -233,4 +237,18 @@ export interface TestControls {
 export interface IrReading {
   ir?: unknown;
   hopper?: unknown;
+}
+
+export type SystemBenchmarkStep = SystemBenchmarkStageKey | "server";
+
+export interface DeviceSystemBenchmarkOptions {
+  onStep: (step: SystemBenchmarkStep) => void;
+}
+
+export interface SystemBenchmarkResultsProps {
+  report: SystemBenchmarkReport;
+}
+
+export interface SystemBenchmarkSectionProps {
+  benchmark: ReturnType<typeof useSystemBenchmark>;
 }
