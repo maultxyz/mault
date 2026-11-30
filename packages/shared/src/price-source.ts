@@ -17,7 +17,7 @@ import type {
   ConditionMultipliers,
 } from "./interfaces/card-condition.interface";
 import type {
-  CardFinishPrices,
+  CardRegularAndFoilPrices,
   PriceChangeSinceScan,
   PriceSource,
   TcgplayerHeadlinePrices,
@@ -134,7 +134,7 @@ export function cardPriceFor(
   return price == null ? null : price * conditionFactor(condition, multipliers);
 }
 
-export function cardFinishPricesFor(card: PlayingCard, source: PriceSource): CardFinishPrices {
+export function cardFinishPricesFor(card: PlayingCard, source: PriceSource): CardRegularAndFoilPrices {
   const fields = PRICE_SOURCE_FIELDS[source];
   const foilType = card.hasNoFoilPrinting
     ? null

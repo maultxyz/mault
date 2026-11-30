@@ -20,7 +20,7 @@ export interface TcgplayerHeadlinePrices {
   isConditionPrice: boolean;
 }
 
-export interface CardFinishPrices {
+export interface CardRegularAndFoilPrices {
   regular: number | null;
   foil: number | null;
 }
