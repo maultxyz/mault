@@ -1,5 +1,5 @@
-import { FOIL_GRADIENT_CLASS } from "@/lib/constants/ui";
 import { CardImage } from "@/components/card-image";
+import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { NEW_CARD_ANIMATION_WINDOW_MS } from "@/lib/constants/card-grid";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -20,7 +20,7 @@ import { useShiftClick } from "@/hooks/use-shift-click";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { modifierClickSelectHandlers } from "@/lib/modifier-click-select";
 import { cn, matchPercent as getMatchPercent } from "@/lib/utils";
-import { IconDownload, IconSparkles } from "@tabler/icons-react";
+import { IconDownload } from "@tabler/icons-react";
 import {
   cardMarketplaceListings,
   cardReviewStatus,
@@ -98,16 +98,7 @@ export const ScannedCardItem = memo(function ScannedCardItem({
         <div className="aspect-[2.5/3.5] rounded-lg overflow-hidden relative">
           {(isFoil || hasMarketplaceListings) && (
             <div className="absolute top-1 left-1 z-20 flex items-center gap-1">
-              {isFoil && (
-                <div
-                  className={cn("rounded-full p-0.5 shadow-md", FOIL_GRADIENT_CLASS)}
-                  title={foilType ?? t("foil")}
-                  role="img"
-                  aria-label={foilType ?? t("foil")}
-                >
-                  <IconSparkles className="size-3 text-white" />
-                </div>
-              )}
+              {isFoil && <FoilFinishBadge foilType={foilType} />}
               <MarketplaceListedBadges
                 listings={marketplaceListings}
                 isReadyToList={isReadyToList}

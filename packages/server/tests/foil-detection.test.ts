@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  correctedScanFoilType,
   resolveScanFoilType,
+  savedCardFinish,
   type FoilDetection,
   type PlayingCard,
   type ScanFoilTypeInput,
@@ -129,4 +131,20 @@ test("a detected Magic foil is saved as the plain foil, not the first finish in 
     }),
     "Traditional",
   );
+});
+
+test("correcting to a foil-only printing switches a non-foil scan to that finish", () => {
+  const foilOnly = { ...card, foilOnlyFoilType: "Traditional" } as PlayingCard;
+  assert.equal(correctedScanFoilType(foilOnly, { isFoil: false, foilType: null }, "mtg"), "Traditional");
+  assert.equal(correctedScanFoilType(card, { isFoil: false, foilType: null }, "mtg"), null);
+  assert.equal(correctedScanFoilType(card, { isFoil: true, foilType: "Etched" }, "mtg"), "Etched");
+  const nonFoilOnly = { ...card, hasNoFoilPrinting: true } as PlayingCard;
+  assert.equal(correctedScanFoilType(nonFoilOnly, { isFoil: true, foilType: "Etched" }, "mtg"), null);
+});
+
+test("search results show the finish a card will save with", () => {
+  const foilOnly = { ...card, foilOnlyFoilType: "Traditional", gameKey: "mtg" } as PlayingCard;
+  assert.deepEqual(savedCardFinish(foilOnly), { isFoil: true, foilType: "Traditional" });
+  assert.deepEqual(savedCardFinish(card), { isFoil: false, foilType: null });
+  assert.deepEqual(savedCardFinish({ ...card, gameKey: "mtg" } as PlayingCard, true), { isFoil: true, foilType: "Traditional" });
 });

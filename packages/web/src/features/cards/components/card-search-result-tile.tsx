@@ -2,9 +2,10 @@ import { CardImage } from "@/components/card-image";
 import { Badge } from "@/components/ui/badge";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { RarityBadge } from "@/components/rarity-badge";
+import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import type { CardSearchResultTileProps } from "@/lib/interfaces/cards";
 import { cn, matchPercent as getMatchPercent } from "@/lib/utils";
-import { DEFAULT_CARD_LANGUAGE } from "@magic-vault/shared";
+import { DEFAULT_CARD_LANGUAGE, savedCardFinish } from "@magic-vault/shared";
 
 export function CardSearchResultTile({
   card,
@@ -16,7 +17,8 @@ export function CardSearchResultTile({
   onKeyDown,
 }: CardSearchResultTileProps) {
   const { priceOf, format } = usePriceSource();
-  const displayPrice = priceOf(card, false);
+  const finish = savedCardFinish(card);
+  const displayPrice = priceOf(card, finish);
   const matchPercent =
     "distance" in card && card.distance != null ? getMatchPercent(card) : null;
   const content = (
@@ -30,6 +32,12 @@ export function CardSearchResultTile({
           />
         ) : (
           <div className="h-full w-full bg-background" />
+        )}
+        {finish.isFoil && (
+          <FoilFinishBadge
+            foilType={finish.foilType}
+            className="absolute top-1 left-1 z-10"
+          />
         )}
       </div>
       {reviewLayout ? (

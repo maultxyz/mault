@@ -26,3 +26,19 @@ test("a Fleshcube printing still prices from its edition and foiling", () => {
   });
   assert.equal(fabAdapter.tcgplayer?.productIdFromRaw?.(card), 7);
 });
+
+test("Rainbow and Cold Foil printings save as their TCGplayer foil, Standard ones keep their finish", () => {
+  const foilOnlyFoilTypeOf = (foiling: string) =>
+    fabAdapter.normalizeStored(
+      {
+        uniqueId: "c",
+        name: "Command and Conquer",
+        cardPrintings: [{ uniqueId: "p", cardId: "ARC159", setId: "ARC", foiling }],
+      },
+      "p",
+      "en",
+    )?.foilOnlyFoilType;
+  assert.equal(foilOnlyFoilTypeOf("R"), "Rainbow Foil");
+  assert.equal(foilOnlyFoilTypeOf("C"), "Cold Foil");
+  assert.equal(foilOnlyFoilTypeOf("S"), undefined);
+});

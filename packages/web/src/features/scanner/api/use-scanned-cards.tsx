@@ -22,6 +22,7 @@ import {
   type ScanRoutingContext,
   type CorrectedScanBinTarget,
   resolveCorrectedScanBin,
+  correctedScanFoilType,
   releasedPickListNameAfterCorrection,
   applyAutoAssignTarget,
   routeForBin,
@@ -1721,13 +1722,21 @@ export function ScannedCardsProvider({
           ? findInCardPages(queryClient, collection.guid, scanId)
           : undefined);
       const currentBin = scan?.binNumber;
+      const correctedFoilType = correctedScanFoilType(
+        corrected,
+        { isFoil: scan?.isFoil, foilType: scan?.foilType },
+        collection?.game?.key,
+      );
+      const correctedFinish = {
+        isFoil: correctedFoilType !== null,
+        foilType: correctedFoilType ?? undefined,
+      };
       const applyCorrectedRuleCard = (ruleSourceCard: PlayingCardWithDistance) => {
-        const ruleCard = toRuleCard(ruleSourceCard, {
-          isFoil: scan?.isFoil,
-          foilType: scan?.foilType,
-        });
+        const ruleCard = toRuleCard(ruleSourceCard, correctedFinish);
         binContentsRef.current = binContentsRef.current.map((entry) =>
-          entry.scanId === scanId ? { ...entry, card: ruleCard } : entry,
+          entry.scanId === scanId
+            ? { ...entry, ...correctedFinish, card: ruleCard }
+            : entry,
         );
         if (!correctionBinPromptRef.current) return;
         const target = resolveCorrectedBin(ruleCard, currentBin);
@@ -1769,6 +1778,7 @@ export function ScannedCardsProvider({
         new Set([scanId]),
         (entry) => ({
           ...entry,
+          ...correctedFinish,
           card: corrected,
           corrected: true,
           reviewed: true,

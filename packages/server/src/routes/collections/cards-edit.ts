@@ -1,4 +1,5 @@
 import {
+  correctedScanFoilType,
   isCardCondition,
   isCardLanguage,
   pickedCardLanguage,
@@ -116,6 +117,14 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
           updates.isAutoReviewed = false;
           updates.lowConfidenceMatch = false;
         }
+        const correctedFoilType =
+          card !== undefined && isFoil === undefined && foilType === undefined
+            ? correctedScanFoilType(card, existing, scope.gameKey)
+            : undefined;
+        if (correctedFoilType !== undefined) {
+          updates.isFoil = correctedFoilType !== null;
+          updates.foilType = correctedFoilType;
+        }
         if (isFoil !== undefined) updates.isFoil = isFoil;
         if (foilType !== undefined) updates.foilType = foilType;
         if (stamp !== undefined) updates.stamp = stamp;
@@ -150,8 +159,8 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
             scannedAt: existing.scannedAt,
             binNumber: binNumber !== undefined ? binNumber : existing.binNumber,
             isBinEmptied: binNumber === undefined && existing.binEmptiedAt != null,
-            isFoil: isFoil !== undefined ? isFoil : existing.isFoil,
-            foilType: foilType !== undefined ? foilType : existing.foilType,
+            isFoil: updates.isFoil ?? existing.isFoil,
+            foilType: updates.foilType !== undefined ? updates.foilType : existing.foilType,
             stamp: stamp !== undefined ? stamp : existing.stamp,
             condition: condition ?? existing.condition,
             language:

@@ -17,6 +17,7 @@ import {
   SCAN_RULE_COLLECTOR_NUMBER_FIELD,
   sortOverrideBins,
   toRuleCard,
+  type BinCondition,
   type BinConfig,
   type BinRuleGroup,
   type ConditionOperator,
@@ -592,4 +593,30 @@ test("date fields compare by calendar day whatever separator or time the source 
   assert.equal(matches("2024-02-29", "gt", "2024-03-01"), false);
   assert.equal(matches("2024-03-01", "lte", "2024-03-01"), true);
   assert.equal(matches(undefined, "gt", "2000-01-01"), false);
+});
+
+test("rules keep the game's own price fields next to the finish-aware market value", () => {
+  const gameFields: FieldMeta[] = [
+    ...fields,
+    { field: "priceFoil", label: "Foil Price", type: "numeric", path: "priceFoil", operators: [] },
+    { field: "priceFoilEur", label: "Price Foil (EUR)", type: "numeric", path: "priceFoilEur", operators: [] },
+  ];
+  const offered = withScanRuleFields(gameFields, []).map((field) => field.field);
+  assert.ok(offered.includes("price"));
+  assert.ok(offered.includes("priceFoil"));
+  assert.ok(offered.includes("priceFoilEur"));
+  assert.ok(offered.includes("marketValueUsd"));
+  assert.ok(offered.includes("marketValueEur"));
+  assert.ok(offered.includes("color"));
+
+  const overFive: BinRuleGroup = {
+    id: "price",
+    combinator: "and",
+    conditions: [{ id: "value", field: "marketValueUsd", operator: "gt", value: 5 }],
+  };
+  const foilOnlyPromo = { price: null, priceFoil: 5.28 };
+  const ruleFields = withScanRuleFields(gameFields, []);
+  assert.equal(evaluateCondition(toRuleCard(foilOnlyPromo, { isFoil: true }), overFive.conditions[0] as BinCondition, ruleFields), true);
+  assert.equal(evaluateCondition(toRuleCard({ price: 3.71, priceFoil: 6 }, { isFoil: false }), overFive.conditions[0] as BinCondition, ruleFields), false);
+  assert.equal(evaluateCondition(toRuleCard({ price: 3.71, priceFoil: 6 }, { isFoil: true }), overFive.conditions[0] as BinCondition, ruleFields), true);
 });

@@ -1,4 +1,4 @@
-import type { PlayingCard } from "@magic-vault/shared";
+import { FOIL_FINISH_LABEL, type PlayingCard } from "@magic-vault/shared";
 import { fetchCardApi } from "../../card-search/fetch";
 import type { CardSearchAdapter } from "../../interfaces/card-search";
 import {
@@ -127,6 +127,9 @@ export function normalizeFabPrinting(
     sourceUrl: printing.tcgplayer_url ?? undefined,
     tcgplayerId: printing.tcgplayer_product_id ?? undefined,
     cmc: card.cost ? Number(card.cost) : undefined,
+    foilOnlyFoilType: isFoil
+      ? (FAB_TCGPLAYER_FOIL_NAMES[printing.foiling] ?? FOIL_FINISH_LABEL)
+      : undefined,
     raw: { card, printing },
   };
 }

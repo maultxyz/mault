@@ -14,7 +14,7 @@ import { CARD_ASPECT_RATIO, CARD_GRID_GAP_X, CARD_GRID_GAP_Y } from "@/lib/const
 import { CARD_PRINTINGS_GRID_COLUMNS, CARD_PRINTINGS_SKELETON_TILES } from "@/lib/constants/search";
 import { CARD_ART_RADIUS, SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import type { CardPrintingsGridProps } from "@/lib/interfaces/search";
-import { catalogPrintingLabel } from "@magic-vault/shared";
+import { catalogPrintingLabel, savedCardFinish } from "@magic-vault/shared";
 
 export function CardPrintingsGrid({ game, openedCardId, selectedCardId, onSelect }: CardPrintingsGridProps) {
   const { t } = useTranslation();
@@ -67,7 +67,8 @@ export function CardPrintingsGrid({ game, openedCardId, selectedCardId, onSelect
         <>
           <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: CARD_GRID_GAP_X, rowGap: CARD_GRID_GAP_Y }}>
             {printings.map((printing) => {
-              const price = pricing.priceOf(printing, false);
+              const finish = savedCardFinish(printing);
+              const price = pricing.priceOf(printing, finish);
               const label = catalogPrintingLabel(printing);
               return (
                 <View key={printing.id} style={{ width: tileWidth, flexDirection: "row" }}>
@@ -80,6 +81,7 @@ export function CardPrintingsGrid({ game, openedCardId, selectedCardId, onSelect
                       .filter(Boolean)
                       .join(" · ")}
                     {...cardArtSources(printing.image)}
+                    isFoil={finish.isFoil}
                     selected={printing.id === selectedCardId}
                     onPress={() => {
                       if (printing.id === selectedCardId) return;

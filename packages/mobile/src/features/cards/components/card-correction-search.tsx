@@ -26,6 +26,7 @@ import {
   cardSearchResultKey,
   cardSearchResultLabel,
   CATALOG_SEARCH_MIN_QUERY_LENGTH,
+  savedCardFinish,
 } from "@magic-vault/shared";
 
 export function CardCorrectionSearch({
@@ -79,7 +80,7 @@ export function CardCorrectionSearch({
         <>
           <ListGroup>
             {results.map((card) => {
-              const price = pricing.priceOf(card, false);
+              const price = pricing.priceOf(card, savedCardFinish(card));
               return (
                 <CardRow
                   key={cardSearchResultKey(card)}

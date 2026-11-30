@@ -63,3 +63,12 @@ test("promo image resolution preserves custom images and other variants", () => 
     assert.equal(swuCardImageUrl({ VariantType, Number: "012F", FrontArt }), FrontArt);
   }
 });
+
+test("OP Promo Foil printings save as foil, every other variant keeps its finish", () => {
+  const variant = (VariantType: string) =>
+    normalizeSwuCard({ Set: "SOROP", Number: "012", Name: "Card", VariantType, FrontArt: "" } as SwuCard)
+      .foilOnlyFoilType;
+  assert.equal(variant("OP Promo Foil"), "Foil");
+  assert.equal(variant("OP Promo"), undefined);
+  assert.equal(variant("Normal"), undefined);
+});

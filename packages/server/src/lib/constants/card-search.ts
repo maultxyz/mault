@@ -18,6 +18,11 @@ export const SCRYFALL_FOIL_TYPES_BY_TCGPLAYER_VARIANT: Record<string, string> = 
   Foil: "Traditional",
 };
 
+export const SCRYFALL_FOIL_TYPES_BY_FINISH: Record<string, string> = {
+  foil: "Traditional",
+  etched: "Etched",
+};
+
 export const SCRYFALL_FOIL_PROMO_TYPES = [
   "surgefoil",
   "galaxyfoil",

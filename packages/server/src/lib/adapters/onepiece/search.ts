@@ -1,4 +1,4 @@
-import type { PlayingCard } from "@magic-vault/shared";
+import { FOIL_FINISH_LABEL, type PlayingCard } from "@magic-vault/shared";
 import { sql } from "drizzle-orm";
 import { fetchCardApi } from "../../card-search/fetch";
 import type { CardSearchAdapter } from "../../interfaces/card-search";
@@ -14,7 +14,10 @@ import {
   ONE_PIECE_RARE_PRINTING_NAME_SQL_PATTERN,
   ONE_PIECE_REPRINT_CARD_ID_SQL_PATTERN,
 } from "../../constants/onepiece";
-import { onePieceFoilPrintingVariants } from "./foil-printings";
+import {
+  isOnePieceFoilVariant,
+  onePieceFoilPrintingVariants,
+} from "./foil-printings";
 import { onePiecePrintedId } from "./printed-id";
 
 export { onePiecePrintedId, onePiecePrintedName } from "./printed-id";
@@ -111,7 +114,7 @@ export function normalizeOnePieceCard(
   const cost = raw.card_cost ? Number(raw.card_cost) : NaN;
   const printedId = onePiecePrintedId(raw.card_image_id || raw.card_set_id);
 
-  return {
+  const card: PlayingCard = {
     id,
     name: raw.card_name,
     image: raw.card_image
@@ -134,6 +137,9 @@ export function normalizeOnePieceCard(
     cmc: Number.isFinite(cost) ? cost : undefined,
     raw,
   };
+  return isOnePieceFoilVariant(card)
+    ? { ...card, foilOnlyFoilType: FOIL_FINISH_LABEL }
+    : card;
 }
 
 const CARD_ENDPOINTS = ["sets/card", "decks/card", "promos/card"] as const;

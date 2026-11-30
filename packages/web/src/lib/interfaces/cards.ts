@@ -49,6 +49,11 @@ export interface CardSearchPickerProps {
   onSelect: (card: PlayingCard) => void;
 }
 
+export interface FoilFinishBadgeProps {
+  foilType?: string | null;
+  className?: string;
+}
+
 export interface CardSearchResultTileProps {
   card: PlayingCard | PlayingCardWithDistance;
   disabled?: boolean;
