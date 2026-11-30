@@ -46,7 +46,7 @@ export function useStoragePlan() {
   return {
     hasPreset: !!selectedSet,
     rows,
-    claims: storagePlanBinClaims(configs),
+    claims: storagePlanBinClaims(configs, selectedSet),
     summary: summarizeStoragePlan(rows),
     availableLocations: locations.filter(
       (location) => !locationGuids.includes(location.guid),

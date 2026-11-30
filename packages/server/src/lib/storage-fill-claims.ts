@@ -1,4 +1,5 @@
 import {
+  canBinClaimFillLocation,
   nextFillLocation,
   storageLocationHasRoom,
   storageLocationRemainingSlots,
@@ -60,7 +61,7 @@ export async function reclaimFillLocations(
 ): Promise<void> {
   const set = await tx.query.binSets.findFirst({
     where: (t, { eq, and }) => and(eq(t.id, binSetId), eq(t.isDeleted, false)),
-    columns: { fillStorageLocationIds: true },
+    columns: { fillStorageLocationIds: true, scanOnly: true, scanOnlyBin: true },
   });
   if (!set) return;
   const setBins = await tx.query.bins.findMany({
@@ -82,7 +83,7 @@ export async function reclaimFillLocations(
 
   const claimed = new Set<number>();
   const claims = new Map<number, number | null>();
-  const canClaim = (bin: (typeof setBins)[number]) => !bin.isDisabled && !bin.isCatchAll;
+  const canClaim = (bin: (typeof setBins)[number]) => canBinClaimFillLocation(bin, set);
   for (const bin of setBins) {
     const current = bin.claimedStorageLocationId;
     const location = current == null ? undefined : locations.get(current);
