@@ -1428,6 +1428,12 @@
     "reviewProgress": "Prüfe {{index}} von {{total}}",
     "similarMatches": "Ähnliche Übereinstimmungen",
     "similarMatchesHint": "Mehrere ähnliche Treffer. Tippe auf die richtige Version.",
+    "confirmCorrection": {
+      "title": "Karte ändern?",
+      "description": "{{from}} ({{fromPrinting}}) wird zu {{to}} ({{toPrinting}}) geändert.",
+      "confirm": "Karte ändern",
+      "cancel": "Aktuelle Karte behalten"
+    },
     "thisScan": "Dieser Scan",
     "foilNone": "Kein Foil",
     "stamp": "Stempel",
@@ -2559,6 +2565,11 @@
       "description": "Markiert einen Scan automatisch als Foil. Nur für Drucke, die es als Foil und Nicht-Foil gibt, und nur solange die Foil-Einstellung des Scanners aus ist.",
       "starToggleLabel": "Magic-Foil-Stern lesen",
       "starToggleDescription": "Markiert Magic-Karten als Foil, wenn die Sammlerzeile den ★ zeigt, der auf Foils gedruckt ist. Funktioniert auf jedem Gerät und kostet keine Zeit."
+    },
+    "correctionConfirmation": {
+      "heading": "Korrekturbestätigung",
+      "description": "Fragt nach, bevor eine Karte durch einen anderen Treffer ersetzt wird, damit ein versehentlicher Klick oder Tipp keine richtige Karte austauscht.",
+      "toggleLabel": "Vor dem Korrigieren einer Karte nachfragen"
     },
     "correctionAutoClose": {
       "heading": "Hinweis nach Kartenkorrektur",

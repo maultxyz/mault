@@ -18,7 +18,13 @@ import { refreshOrgCardSnapshotsForPricing } from "../../lib/org-card-value-summ
 import { forgetShopCatalogReadsForOrg } from "../../lib/shop-catalogs";
 import { orgSettings } from "../../db/schema";
 import { eq } from "drizzle-orm";
-import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import { isFeatureEnabled } from "../../lib/feature-flags";
+import {
+  isPlatformStaff,
+  requireAuth,
+  requireOrg,
+  type AppEnv,
+} from "../../middleware/auth";
 
 export const editOrgSettingsRoute = new Hono<AppEnv>().put(
   "/",
@@ -37,6 +43,7 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       foilDetectionEnabled?: boolean;
       foilStarDetectionEnabled?: boolean;
       correctionBinPrompt?: boolean;
+      confirmCardCorrections?: boolean;
       pauseScanningOnDeploy?: boolean;
       leaderboardOptIn?: boolean;
       unmatchedCardsInGrid?: boolean;
@@ -72,6 +79,10 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
         400,
       );
     }
+    const isCorrectionConfirmationEnabled = isFeatureEnabled(
+      "cardCorrectionConfirmation",
+      { orgId, isStaff: await isPlatformStaff(c.get("userId")) },
+    );
     const pricingChange: { savedPricing: OrgPricing | null } = { savedPricing: null };
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const existing = await tx.query.orgSettings.findFirst({
@@ -119,6 +130,10 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
           "correctionBinPrompt" in body
             ? (body.correctionBinPrompt ?? true)
             : (existing?.correctionBinPrompt ?? true),
+        confirmCardCorrections:
+          isCorrectionConfirmationEnabled && "confirmCardCorrections" in body
+            ? (body.confirmCardCorrections ?? false)
+            : (existing?.confirmCardCorrections ?? false),
         pauseScanningOnDeploy:
           "pauseScanningOnDeploy" in body
             ? (body.pauseScanningOnDeploy ?? true)
@@ -201,6 +216,9 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
           foilDetectionEnabled: merged.foilDetectionEnabled,
           foilStarDetectionEnabled: merged.foilStarDetectionEnabled,
           correctionBinPrompt: merged.correctionBinPrompt,
+          ...(isCorrectionConfirmationEnabled && {
+            confirmCardCorrections: merged.confirmCardCorrections,
+          }),
           pauseScanningOnDeploy: merged.pauseScanningOnDeploy,
           leaderboardOptIn: merged.leaderboardOptIn,
           unmatchedCardsInGrid: merged.unmatchedCardsInGrid,

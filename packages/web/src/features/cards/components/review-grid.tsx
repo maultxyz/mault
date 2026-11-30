@@ -7,6 +7,7 @@ import { ButtonGroup } from "@/components/ui/button-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useReviewAutoCheck } from "@/features/cards/api/use-review-auto-check";
 import { useReviewGridActions } from "@/features/cards/api/use-review-grid-actions";
+import { useCardCorrectionConfirmation } from "@/features/cards/api/use-card-correction-confirmation";
 import { ReviewGridCorrectionDialog } from "@/features/cards/components/review-grid-correction-dialog";
 import { ReviewGridTile } from "@/features/cards/components/review-grid-tile";
 import { REVIEW_GRID_CLASS } from "@/lib/constants/card-grid";
@@ -47,6 +48,8 @@ export function ReviewGrid({
 }: ReviewGridProps) {
   const { t } = useTranslation("cards");
   const { acceptCards, correctCard } = useReviewGridActions();
+  const { requestCardCorrection, cardCorrectionConfirmationDialog } =
+    useCardCorrectionConfirmation();
   const [hiddenScanIds, setHiddenScanIds] = useState<Set<string>>(new Set());
   const [correctingCard, setCorrectingCard] = useState<ReviewGridCard | null>(
     null,
@@ -307,10 +310,15 @@ export function ReviewGrid({
       <ReviewGridCorrectionDialog
         card={correctingCard}
         onSelect={(card, correctedCard) =>
-          void applyCorrection(card, correctedCard)
+          requestCardCorrection(
+            card.card,
+            correctedCard,
+            () => void applyCorrection(card, correctedCard),
+          )
         }
         onClose={() => setCorrectingCard(null)}
       />
+      {cardCorrectionConfirmationDialog}
     </div>
   );
 }

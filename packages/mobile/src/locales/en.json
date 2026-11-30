@@ -1428,6 +1428,12 @@
     "reviewProgress": "Reviewing {{index}} of {{total}}",
     "similarMatches": "Similar matches",
     "similarMatchesHint": "Several close matches. Tap the right version.",
+    "confirmCorrection": {
+      "title": "Change this card?",
+      "description": "{{from}} ({{fromPrinting}}) will be changed to {{to}} ({{toPrinting}}).",
+      "confirm": "Change card",
+      "cancel": "Keep current card"
+    },
     "thisScan": "This scan",
     "foilNone": "Not foil",
     "stamp": "Stamp",
@@ -2559,6 +2565,11 @@
       "description": "Mark a scan as foil automatically. Only used for printings that come in both foil and non-foil, and only while the scanner's foil setting is off.",
       "starToggleLabel": "Read the Magic foil star",
       "starToggleDescription": "Mark Magic cards as foil when the collector line shows the ★ printed on foils. Works on every device and adds no time."
+    },
+    "correctionConfirmation": {
+      "heading": "Correction confirmation",
+      "description": "Asks before a card is changed to a different match, so a stray click or tap doesn't swap a correct card.",
+      "toggleLabel": "Ask before correcting a card"
     },
     "correctionAutoClose": {
       "heading": "Card correction prompt",

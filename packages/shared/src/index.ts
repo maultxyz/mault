@@ -151,6 +151,7 @@ export * from "./bin-rules-export";
 export * from "./storage-pick-list";
 export * from "./constants/storage-pick-list.constant";
 export * from "./scan-routing";
+export * from "./card-correction-confirmation";
 export * from "./scan-settings-persistence";
 export * from "./interfaces/scan-routing.interface";
 export * from "./interfaces/pick-list.interface";

@@ -1428,6 +1428,12 @@
     "reviewProgress": "Vérification {{index}} sur {{total}}",
     "similarMatches": "Correspondances similaires",
     "similarMatchesHint": "Plusieurs correspondances proches. Touche la bonne version.",
+    "confirmCorrection": {
+      "title": "Changer cette carte ?",
+      "description": "{{from}} ({{fromPrinting}}) sera remplacée par {{to}} ({{toPrinting}}).",
+      "confirm": "Changer la carte",
+      "cancel": "Garder la carte actuelle"
+    },
     "thisScan": "Ce scan",
     "foilNone": "Non foil",
     "stamp": "Tampon",
@@ -2559,6 +2565,11 @@
       "description": "Marque automatiquement un scan comme foil. Uniquement pour les impressions qui existent en foil et en non-foil, et seulement quand le réglage foil du scanner est désactivé.",
       "starToggleLabel": "Lire l'étoile foil de Magic",
       "starToggleDescription": "Marque les cartes Magic comme foil quand la ligne de collection montre l'étoile ★ imprimée sur les foils. Fonctionne sur tous les appareils, sans temps supplémentaire."
+    },
+    "correctionConfirmation": {
+      "heading": "Confirmation des corrections",
+      "description": "Demande une confirmation avant de remplacer une carte par une autre correspondance, pour qu'un clic ou un toucher accidentel ne change pas une carte correcte.",
+      "toggleLabel": "Demander avant de corriger une carte"
     },
     "correctionAutoClose": {
       "heading": "Invite après correction",

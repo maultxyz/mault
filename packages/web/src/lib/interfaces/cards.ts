@@ -1162,3 +1162,9 @@ export interface CardHoverActionsPlacement {
   top: number;
   left: number;
 }
+
+export interface PendingCardCorrection {
+  currentCard: PlayingCard;
+  correctedCard: PlayingCard;
+  applyCorrection: () => void;
+}

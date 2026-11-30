@@ -883,6 +883,10 @@
       "systemBenchmark": {
         "name": "Test de performance du système",
         "description": "Ajoute une section Test de performance du système à l'onglet Caméra de la calibration (web et application mobile). Elle mesure sur cet appareil la détection des cartes, les embeddings et la connexion au serveur, ainsi que les embeddings, la correspondance et la lecture du texte côté serveur sur un hôte Raspberry Pi, et explique ce qui rend la numérisation lente ou rapide."
+      },
+      "cardCorrectionConfirmation": {
+        "name": "Confirmation des corrections",
+        "description": "Ajoute un réglage de numérisation (web et application mobile) qui demande une confirmation avant de corriger une carte vers une autre correspondance, depuis la recherche, les correspondances similaires ou la vérification."
       }
     }
   },

@@ -23,6 +23,7 @@ function toDraft(settings: OrgSettings): OrgSettingsDraftFormValues {
     foilDetectionEnabled: settings.foilDetectionEnabled,
     foilStarDetectionEnabled: settings.foilStarDetectionEnabled,
     correctionBinPrompt: settings.correctionBinPrompt,
+    confirmCardCorrections: settings.confirmCardCorrections ?? false,
     pauseScanningOnDeploy: settings.pauseScanningOnDeploy,
     leaderboardOptIn: settings.leaderboardOptIn,
     correctionAutoCloseSeconds: settings.correctionAutoCloseSeconds,

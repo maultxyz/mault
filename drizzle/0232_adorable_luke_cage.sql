@@ -1,0 +1,1 @@
+ALTER TABLE "org_settings" ADD COLUMN "confirm_card_corrections" boolean DEFAULT false NOT NULL;

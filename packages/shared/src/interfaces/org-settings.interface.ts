@@ -12,6 +12,7 @@ export interface OrgSettings {
   foilDetectionEnabled: boolean;
   foilStarDetectionEnabled: boolean;
   correctionBinPrompt: boolean;
+  confirmCardCorrections?: boolean;
   pauseScanningOnDeploy: boolean;
   leaderboardOptIn: boolean;
   unmatchedCardsInGrid: boolean;

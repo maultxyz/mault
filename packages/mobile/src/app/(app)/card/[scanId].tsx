@@ -1,4 +1,10 @@
-import { CARD_ACTIVITY_QUERY_KEY, formatStorageSlot, LANGUAGE_LABELS, rarityLabel } from "@magic-vault/shared";
+import {
+  CARD_ACTIVITY_QUERY_KEY,
+  formatStorageSlot,
+  LANGUAGE_LABELS,
+  needsCardCorrectionConfirmation,
+  rarityLabel,
+} from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
@@ -99,6 +105,8 @@ import { useMoveCardsToCollection } from "@/features/collections/api/use-move-ca
 import { useShareCardLink } from "@/features/cards/api/use-share-card-link";
 import { useShareScanImage } from "@/features/cards/api/use-share-scan-image";
 import { billingQueryOptions } from "@/features/org/api/billing";
+import { orgSettingsQueryOptions } from "@/features/org/api/org-settings";
+import { confirmCardCorrection } from "@/features/cards/lib/confirm-card-correction";
 import {
   cardStorageLocationQueryOptions,
   fetchFirstUnreviewedStorageCard,
@@ -170,6 +178,7 @@ export default function CardDetailScreen() {
   const [matchesOpenState, setMatchesOpenState] = useState<MatchesOpenState | null>(null);
   const [sheet, setSheet] = useState<CardDetailSheet | null>(null);
   const billing = useQuery(billingQueryOptions(activeOrgId));
+  const orgSettings = useQuery(orgSettingsQueryOptions(activeOrgId));
   const isCardActivityEnabled = billing.data?.featureFlags?.cardActivity === true;
   const canMoveToLocation = !!billing.data && billing.data.storage !== false;
   const locations = useQuery(storageLocationsQueryOptions(activeOrgId, canMoveToLocation));
@@ -457,6 +466,12 @@ export default function CardDetailScreen() {
 
   const applyCorrection = async (selected: PlayingCard) => {
     if (!entry) return;
+    if (
+      needsCardCorrectionConfirmation(orgSettings.data, entry.card, selected) &&
+      !(await confirmCardCorrection(t, entry.card, selected))
+    ) {
+      return;
+    }
     setMatchesOpenState({ scanId, isOpen: false });
     await correction.correct(entry, selected);
     setEditing(false);

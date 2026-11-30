@@ -68,6 +68,11 @@
     "saved": "Paramètres enregistrés.",
     "saveFailed": "Impossible d'enregistrer tes paramètres. Réessaie."
   },
+  "correctionConfirmation": {
+    "heading": "Confirmation des corrections",
+    "description": "Demande une confirmation avant de remplacer une carte par une autre correspondance, pour qu'un clic ou un toucher accidentel ne change pas une carte correcte.",
+    "toggleLabel": "Demander avant de corriger une carte"
+  },
   "correctionAutoClose": {
     "heading": "Invite après correction",
     "promptToggleLabel": "Me demander de déplacer les cartes corrigées",
