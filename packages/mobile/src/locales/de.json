@@ -2151,7 +2151,111 @@
       "neutralFailed": "Der Sortierer ist nicht auf Neutral zurückgegangen. Prüfe die Verbindung und versuch es noch einmal.",
       "sampleRunStopped": "Testlauf bei Fach {{bin}} gestoppt"
     },
-    "scanRegionCalibrationPanel": {}
+    "scanRegionCalibrationPanel": {},
+    "systemBenchmark": {
+      "heading": "Systembenchmark",
+      "description": "Miss, wie schnell dieses Gerät und der Server jeden Schritt eines Scans verarbeiten, um zu sehen, was das Scannen langsam oder schnell macht. Das dauert weniger als eine Minute und pausiert währenddessen die Live-Kartenerkennung oben.",
+      "run": "Benchmark starten",
+      "runAgain": "Erneut ausführen",
+      "running": "Benchmark läuft…",
+      "copy": "Ergebnisse kopieren",
+      "copied": "Benchmark-Ergebnisse kopiert",
+      "copyFailed": "Die Ergebnisse konnten nicht kopiert werden",
+      "failed": "Der Benchmark konnte nicht abgeschlossen werden. Schließe diesen Bildschirm und versuche es erneut.",
+      "privacyNote": "Die Ergebnisse bleiben auf diesem Gerät. Kopiere sie, um sie mit dem Support zu teilen.",
+      "resultsHeading": "Ergebnisse",
+      "steps": {
+        "detector": "Kartenerkennung wird gemessen…",
+        "embedding": "Kartenidentifizierung wird gemessen…",
+        "apiRoundTrip": "Serververbindung wird gemessen…",
+        "server": "Server wird gemessen…"
+      },
+      "ratings": {
+        "fast": "Schnell",
+        "typical": "Normal",
+        "slow": "Langsam"
+      },
+      "stages": {
+        "detector": {
+          "name": "Kartenerkennung",
+          "description": "Die Karte in einem Kamerabild auf diesem Gerät finden."
+        },
+        "embedding": {
+          "name": "Kartenidentifizierung",
+          "description": "Den Bild-Fingerabdruck zum Abgleich der Karte auf diesem Gerät erstellen."
+        },
+        "apiRoundTrip": {
+          "name": "Serververbindung",
+          "description": "Eine Anfrage von diesem Gerät zum Server und zurück."
+        },
+        "serverEmbedding": {
+          "name": "Kartenidentifizierung auf dem Server",
+          "description": "Einen Bild-Fingerabdruck auf dem Raspberry Pi erstellen."
+        },
+        "serverMatch": {
+          "name": "Abgleich auf dem Server",
+          "description": "Den Kartenkatalog auf dem Raspberry Pi durchsuchen."
+        },
+        "serverOcr": {
+          "name": "Texterkennung auf dem Server",
+          "description": "Den Text auf einer Karte auf dem Raspberry Pi lesen."
+        }
+      },
+      "facts": {
+        "serverProcessor": "Serverprozessor",
+        "coreCount_one": "{{count}} Kern",
+        "coreCount_other": "{{count}} Kerne",
+        "coresWithModel_one": "{{count}} Kern, {{model}}",
+        "coresWithModel_other": "{{count}} Kerne, {{model}}",
+        "serverMemory": "Serverspeicher",
+        "memoryWithFree": "{{total}} GB ({{free}} GB frei)",
+        "cardsLoaded": "Katalogkarten im Speicher"
+      },
+      "findings": {
+        "allFast": {
+          "title": "Dieses System ist schnell genug zum Scannen",
+          "description": "Erkennung und Identifizierung sind schnell erledigt, daher bestimmen Kamera und Sortierer das Tempo, nicht dieses System."
+        },
+        "slowDetector": {
+          "title": "Kartenerkennung ist langsam",
+          "description": "Das Finden der Karte in jedem Kamerabild dauert hier eine Weile, daher wartet jede Karte länger, bevor sie aufgenommen wird."
+        },
+        "slowEmbedding": {
+          "title": "Kartenidentifizierung ist langsam",
+          "description": "Das Erstellen des Bild-Fingerabdrucks für den Abgleich ist auf diesem Gerät langsam und verlängert jeden Scan."
+        },
+        "slowNetwork": {
+          "title": "Langsame Verbindung zum Server",
+          "description": "Jeder Scan kommuniziert mehrmals mit dem Server, daher verlängert eine langsame oder weit entfernte Verbindung jede Karte. Eine kabelgebundene oder nähere Netzwerkverbindung hilft."
+        },
+        "slowServerEmbedding": {
+          "title": "Kartenidentifizierung auf dem Server ist langsam",
+          "description": "Der Raspberry Pi braucht eine Weile, um Bild-Fingerabdrücke zu erstellen. Ein Raspberry Pi 5, aktive Kühlung und ein gutes Netzteil helfen am meisten."
+        },
+        "slowServerMatch": {
+          "title": "Abgleich auf dem Server ist langsam",
+          "description": "Das Durchsuchen des Kartenkatalogs dauert auf diesem Raspberry Pi eine Weile. Weniger Spiele oder Sprachen im Katalog oder mehr freier Arbeitsspeicher helfen."
+        },
+        "slowServerOcr": {
+          "title": "Texterkennung auf dem Server ist langsam",
+          "description": "Das Lesen von Kartentext dauert auf diesem Raspberry Pi eine Weile. Text nur zu lesen, wenn der Bildabgleich unsicher ist, hält Scans schnell."
+        },
+        "serverIndexNotLoaded": {
+          "title": "Kartenkatalog noch nicht geladen",
+          "description": "Der Raspberry Pi hat den Kartenkatalog noch nicht in den Speicher geladen, daher wurde der Abgleich nicht gemessen. Scanne eine Karte und führe den Benchmark dann erneut aus."
+        },
+        "slowFirstRun": {
+          "title": "Der erste Scan ist langsamer",
+          "description": "Beim ersten Durchlauf werden die Modelle geladen und vorbereitet. Das kann einige Sekunden dauern und beim ersten Mal einen Download erfordern. Spätere Scans sind schneller."
+        },
+        "serverSkippedWhileScanning": {
+          "title": "Server während des Scannens nicht gemessen",
+          "description": "Auf diesem Raspberry Pi läuft ein Scan, daher wurden seine Messungen übersprungen, damit der Scan schnell bleibt. Beende das Scannen und führe den Benchmark dann erneut aus."
+        }
+      },
+      "timings": "Typisch {{typical}} ms, erster Durchlauf {{first}} ms",
+      "finished": "Benchmark abgeschlossen"
+    }
   },
   "storage": {
     "title": "Lager",

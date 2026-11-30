@@ -1,5 +1,6 @@
 import { SCAN_REGION_OFFSET_LIMIT } from "@magic-vault/shared";
 import { SCAN_REGION_COVERAGE_MIN } from "@magic-vault/shared";
+import { useQuery } from "@tanstack/react-query";
 import { router, useNavigation, usePreventRemove } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Alert, Linking, ScrollView, View } from "react-native";
@@ -13,7 +14,11 @@ import { Surface } from "@/components/ui/surface";
 import { SettingsSection } from "@/features/settings/components/settings-section";
 import { SwitchRow } from "@/components/ui/switch-row";
 import { useScanSettingsDraft } from "@/features/calibration/api/use-scan-settings-draft";
+import { useSystemBenchmark } from "@/features/calibration/api/use-system-benchmark";
 import { ScanRegionEditor } from "@/features/calibration/components/scan-region-editor";
+import { SystemBenchmarkSection } from "@/features/calibration/components/system-benchmark-section";
+import { billingQueryOptions } from "@/features/org/api/billing";
+import { useActiveOrgId } from "@/hooks/use-org";
 import { useSorter } from "@/features/sorter/api/use-sorter";
 import { useTheme } from "@/hooks/use-theme";
 import {
@@ -31,6 +36,9 @@ export default function CalibrationScanRegionScreen() {
   const sorter = useSorter();
   const permission = useCameraPermission();
   const draft = useScanSettingsDraft();
+  const billing = useQuery(billingQueryOptions(useActiveOrgId()));
+  const isSystemBenchmarkEnabled = billing.data?.featureFlags?.systemBenchmark === true;
+  const systemBenchmark = useSystemBenchmark();
   const pct = (value: number) => Math.round(value * 100);
   const percentLabel = (value: number) => t("calibration.scanRegion.percent", { value: pct(value) });
 
@@ -48,7 +56,11 @@ export default function CalibrationScanRegionScreen() {
         <SettingsSection title={t("calibration.scanRegion.heading")} description={t("calibration.scanRegion.instructions")}>
           <Surface style={{ gap: SPACING.md }}>
             {permission.hasPermission ? (
-              <ScanRegionEditor region={draft.region} onChange={draft.setRegion} />
+              <ScanRegionEditor
+                region={draft.region}
+                onChange={draft.setRegion}
+                isDetectionPaused={systemBenchmark.isRunning}
+              />
             ) : permission.canRequestPermission ? (
               <Button
                 variant="secondary"
@@ -132,6 +144,8 @@ export default function CalibrationScanRegionScreen() {
             onValueChange={draft.setCheckBothOrientations}
           />
         </Surface>
+
+        {isSystemBenchmarkEnabled ? <SystemBenchmarkSection benchmark={systemBenchmark} /> : null}
       </ScrollView>
       <SaveBar
         visible={draft.isDirty}

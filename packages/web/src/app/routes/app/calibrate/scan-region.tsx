@@ -6,6 +6,8 @@ import { SaveBar } from "@/components/save-bar";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useCalibrationOutletContext } from "@/app/routes/app/calibrate/layout";
 import { ScanRegionCalibrationPanel } from "@/features/calibration/components/scan-region-calibration-panel";
+import { SystemBenchmarkSection } from "@/features/calibration/components/system-benchmark-section";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 
 export default function CalibrateScanRegionPage() {
   const device = useDevice();
@@ -16,6 +18,7 @@ function CameraSettingsPage() {
   const cameraSettings = useCameraSettingsDraft();
   const toast = useStationToast();
   const { t } = useTranslation("calibration");
+  const isSystemBenchmarkEnabled = useFeatureFlag("systemBenchmark");
   const {
     scanRegion,
     captureSettleDelayMs,
@@ -72,6 +75,7 @@ function CameraSettingsPage() {
         onCheckBothOrientationsChange={handleCheckBothOrientationsChange}
         onFlipCameraChange={handleFlipCameraChange}
       />
+      {isSystemBenchmarkEnabled && <SystemBenchmarkSection />}
 
       <SaveBar
         show={isDirty}

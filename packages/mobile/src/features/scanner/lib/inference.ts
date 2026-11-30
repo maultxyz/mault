@@ -62,13 +62,7 @@ export async function detectCornersInImage(
   minSharpness = DEFAULT_MIN_SHARPNESS,
 ): Promise<CornerDetection> {
   const input = await resizedPixels(image, CORNER_DETECTOR_INPUT_SIZE, CORNER_DETECTOR_INPUT_SIZE);
-  const outputs = await runModel(
-    DETECTOR_SESSION_KEY,
-    CORNER_DETECTOR_MODEL,
-    rgbaToChw(input, IMAGENET_MEAN, IMAGENET_STD),
-    [1, 3, CORNER_DETECTOR_INPUT_SIZE, CORNER_DETECTOR_INPUT_SIZE],
-    DETECTOR_OPTIONS,
-  );
+  const outputs = await runCornerDetector(input);
   return parseCornerDetection(
     {
       corners: outputs.corners.data as Float32Array,
@@ -78,6 +72,16 @@ export async function detectCornersInImage(
     width,
     height,
     minSharpness,
+  );
+}
+
+export function runCornerDetector(input: RgbaImage) {
+  return runModel(
+    DETECTOR_SESSION_KEY,
+    CORNER_DETECTOR_MODEL,
+    rgbaToChw(input, IMAGENET_MEAN, IMAGENET_STD),
+    [1, 3, CORNER_DETECTOR_INPUT_SIZE, CORNER_DETECTOR_INPUT_SIZE],
+    DETECTOR_OPTIONS,
   );
 }
 

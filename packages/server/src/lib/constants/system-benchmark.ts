@@ -1,0 +1,2 @@
+export const SYSTEM_BENCHMARK_BYTES_PER_GB = 1024 ** 3;
+export const SYSTEM_BENCHMARK_OCR_TEXT_LINES = 8;

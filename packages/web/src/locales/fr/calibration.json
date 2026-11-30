@@ -627,5 +627,145 @@
       "feeder": "Fait entrer une carte du chargeur sur le module 1."
     },
     "xray": "Rayons X"
+  },
+  "systemBenchmark": {
+    "heading": "Test de performance du système",
+    "description": "Mesure la vitesse à laquelle cet appareil et le serveur traitent chaque étape d'une numérisation pour voir ce qui la rend lente ou rapide. Cela prend moins d'une minute et met en pause la détection en direct ci-dessus pendant le test.",
+    "run": "Lancer le test",
+    "runAgain": "Relancer",
+    "running": "Test en cours…",
+    "copy": "Copier les résultats",
+    "copied": "Résultats du test copiés",
+    "copyFailed": "Impossible de copier les résultats",
+    "failed": "Le test n'a pas pu se terminer. Recharge la page et réessaie.",
+    "privacyNote": "Les résultats restent sur cet appareil. Copie-les pour les partager avec le support.",
+    "resultsHeading": "Résultats",
+    "steps": {
+      "detector": "Mesure de la détection des cartes…",
+      "embedding": "Mesure de la reconnaissance des cartes…",
+      "apiRoundTrip": "Mesure de la connexion au serveur…",
+      "server": "Mesure du serveur…"
+    },
+    "columns": {
+      "step": "Étape",
+      "typical": "Habituel",
+      "firstRun": "Premier passage",
+      "rating": "Évaluation"
+    },
+    "ratings": {
+      "fast": "Rapide",
+      "typical": "Normal",
+      "slow": "Lent"
+    },
+    "stages": {
+      "detector": {
+        "name": "Détection des cartes",
+        "description": "Trouver la carte dans une image de la caméra sur cet appareil."
+      },
+      "embedding": {
+        "name": "Reconnaissance des cartes",
+        "description": "Créer l'empreinte d'image utilisée pour identifier la carte sur cet appareil."
+      },
+      "apiRoundTrip": {
+        "name": "Connexion au serveur",
+        "description": "Un aller-retour entre cet appareil et le serveur."
+      },
+      "serverEmbedding": {
+        "name": "Reconnaissance sur le serveur",
+        "description": "Créer une empreinte d'image sur le Raspberry Pi."
+      },
+      "serverMatch": {
+        "name": "Correspondance sur le serveur",
+        "description": "Chercher dans le catalogue de cartes sur le Raspberry Pi."
+      },
+      "serverOcr": {
+        "name": "Lecture du texte sur le serveur",
+        "description": "Lire le texte d'une carte sur le Raspberry Pi."
+      }
+    },
+    "facts": {
+      "unknown": "Inconnu",
+      "cores": "Cœurs du processeur",
+      "memory": "Mémoire",
+      "gigabytes": "{{value}} Go",
+      "runsOn": "La reconnaissance des cartes s'exécute sur",
+      "backends": {
+        "webgpu": "Carte graphique (WebGPU)",
+        "wasmThreaded_one": "Processeur, {{count}} thread",
+        "wasmThreaded_other": "Processeur, {{count}} threads",
+        "wasmSingleThread": "Processeur, 1 thread",
+        "nativeCpu": "Processeur"
+      },
+      "serverProcessor": "Processeur du serveur",
+      "coreCount_one": "{{count}} cœur",
+      "coreCount_other": "{{count}} cœurs",
+      "coresWithModel_one": "{{count}} cœur, {{model}}",
+      "coresWithModel_other": "{{count}} cœurs, {{model}}",
+      "serverMemory": "Mémoire du serveur",
+      "memoryWithFree": "{{total}} Go ({{free}} Go libres)",
+      "cardsLoaded": "Cartes du catalogue en mémoire"
+    },
+    "findings": {
+      "allFast": {
+        "title": "Ce système est assez rapide pour numériser",
+        "description": "La détection et la reconnaissance sont rapides : c'est la caméra et le trieur qui donnent le rythme, pas ce système."
+      },
+      "webGpuActive": {
+        "title": "Carte graphique utilisée",
+        "description": "La reconnaissance des cartes s'exécute sur la carte graphique via WebGPU, généralement l'option la plus rapide."
+      },
+      "webGpuAvailable": {
+        "title": "La carte graphique pourrait aider",
+        "description": "Ce navigateur peut utiliser la carte graphique. Choisis WebGPU comme moteur de détection IA ci-dessus, puis relance le test pour comparer."
+      },
+      "singleThreadedWasm": {
+        "title": "Un seul thread du processeur",
+        "description": "La page n'est pas isolée (cross-origin), le navigateur ne peut donc utiliser qu'un thread pour la reconnaissance. Ouvre Mault directement dans une version récente de Chrome, Edge, Firefox ou Safari, pas dans un autre site ou une autre application."
+      },
+      "fewCores": {
+        "title": "Peu de cœurs de processeur",
+        "description": "Cet appareil a moins de 4 cœurs, la reconnaissance entre donc en concurrence avec la caméra et le reste de la page. Ferme les autres onglets et applications pendant la numérisation."
+      },
+      "lowMemory": {
+        "title": "Peu de mémoire",
+        "description": "Cet appareil indique moins de 4 Go de mémoire. Le navigateur peut ralentir ou recharger la page pendant les longues sessions de numérisation."
+      },
+      "slowDetector": {
+        "title": "La détection des cartes est lente",
+        "description": "Trouver la carte dans chaque image de la caméra prend du temps ici, chaque carte attend donc plus longtemps avant d'être capturée."
+      },
+      "slowEmbedding": {
+        "title": "La reconnaissance des cartes est lente",
+        "description": "Créer l'empreinte d'image utilisée pour identifier chaque carte est lent sur cet appareil et allonge chaque numérisation."
+      },
+      "slowNetwork": {
+        "title": "Connexion lente au serveur",
+        "description": "Chaque numérisation échange plusieurs fois avec le serveur, une connexion lente ou lointaine allonge donc chaque carte. Une connexion filaire ou plus proche aide."
+      },
+      "slowServerEmbedding": {
+        "title": "La reconnaissance sur le serveur est lente",
+        "description": "Le Raspberry Pi met du temps à créer les empreintes d'image. Un Raspberry Pi 5, un refroidissement actif et une bonne alimentation aident le plus."
+      },
+      "slowServerMatch": {
+        "title": "La correspondance sur le serveur est lente",
+        "description": "Chercher dans le catalogue prend du temps sur ce Raspberry Pi. Moins de jeux ou de langues dans le catalogue, ou plus de mémoire libre, aident."
+      },
+      "slowServerOcr": {
+        "title": "La lecture du texte sur le serveur est lente",
+        "description": "Lire le texte des cartes prend du temps sur ce Raspberry Pi. Ne lire le texte que lorsque la correspondance d'image est incertaine garde les numérisations rapides."
+      },
+      "serverIndexNotLoaded": {
+        "title": "Catalogue de cartes pas encore chargé",
+        "description": "Le Raspberry Pi n'a pas encore chargé le catalogue en mémoire, la correspondance n'a donc pas été mesurée. Numérise une carte, puis relance le test."
+      },
+      "slowFirstRun": {
+        "title": "La première numérisation est plus lente",
+        "description": "Le premier passage charge et prépare les modèles, ce qui peut prendre plusieurs secondes et nécessite un téléchargement la première fois. Les numérisations suivantes sont plus rapides."
+      },
+      "serverSkippedWhileScanning": {
+        "title": "Serveur non mesuré pendant la numérisation",
+        "description": "Une numérisation est en cours sur ce Raspberry Pi, ses mesures ont donc été ignorées pour ne pas la ralentir. Arrête la numérisation, puis relance le test."
+      }
+    }
   }
 }

@@ -12,7 +12,7 @@ import { CAMERA_ASPECT_RATIO, CAPTURE_TARGET_RESOLUTION } from "@/lib/constants/
 import { RADIUS } from "@/lib/constants/theme";
 import type { ScanRegionEditorProps } from "@/lib/interfaces/calibration";
 
-export function ScanRegionEditor({ region, onChange }: ScanRegionEditorProps) {
+export function ScanRegionEditor({ region, onChange, isDetectionPaused = false }: ScanRegionEditorProps) {
   const colors = useTheme();
   const focused = useIsFocused();
   const appState = useAppState();
@@ -21,7 +21,7 @@ export function ScanRegionEditor({ region, onChange }: ScanRegionEditorProps) {
   const cameraRef = useRef<CameraRef>(null);
   const active = focused && appState === "active" && !!device;
   const { liveFrameOutput, grabLiveFrame } = useLiveFrameSource(cameraRef);
-  const corners = useLiveCorners(grabLiveFrame, active, false);
+  const corners = useLiveCorners(grabLiveFrame, active && !isDetectionPaused, false);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const latest = useRef({ region, onChange, size });
   latest.current = { region, onChange, size };

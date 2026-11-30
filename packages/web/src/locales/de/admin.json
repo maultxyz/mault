@@ -879,6 +879,10 @@
       "cardHoverActions": {
         "name": "Karten-Schnellaktionen",
         "description": "Zeigt beim Überfahren oder Fokussieren einer Karte im Sammlungsraster auf dem Desktop eine kleine Aktionsleiste: als korrekt markieren, Zustand, Ausführung, Markierungen, Freigabelink kopieren, verschieben und entfernen."
+      },
+      "systemBenchmark": {
+        "name": "Systembenchmark",
+        "description": "Fügt dem Kamera-Tab der Kalibrierung (Web und mobile App) einen Bereich Systembenchmark hinzu. Er misst auf diesem Gerät Kartenerkennung, Embeddings und die Verbindung zum Server, auf einem Raspberry-Pi-Host außerdem Embeddings, Abgleich und Texterkennung auf dem Server, und erklärt, was das Scannen langsam oder schnell macht."
       }
     }
   },
