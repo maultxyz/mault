@@ -139,7 +139,7 @@ export const addManualCollectionCardRoute = new Hono<AppEnv>().post(
       );
 
       if (locationId !== null) {
-        await moveCardsToLocation(tx, {
+        await moveCardsToLocation(tx, null, {
           orgId,
           locationId,
           scanIds,

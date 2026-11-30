@@ -13,10 +13,14 @@ export interface CardToResort {
   stamp: string | null;
   condition: string;
   hasCapturedImage: boolean;
+  scannedAt: Date;
+  scannedByUserId: string | null;
+  scannedByDeviceId: number | null;
+  locationId: number | null;
 }
 
 export interface MoveResortedCardInput {
-  rowId: number;
+  resortedCard: CardToResort;
   orgId: string;
   collectionId: number;
   scanId: string;

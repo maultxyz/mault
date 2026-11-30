@@ -1,5 +1,5 @@
 import { planBinStackSlots } from "@magic-vault/shared";
-import { sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import type { Transaction } from "../db";
 import {
   collectionCards,
@@ -13,9 +13,13 @@ import type {
   MoveCardsToLocationInput,
   MoveCollectionToLocationInput,
 } from "./interfaces/storage-locations";
+import { withCardAudit } from "./audit/card-changes";
+import type { AuditRecorder } from "./interfaces/audit";
+import { uuidArraySql } from "./sql-arrays";
 
 export async function assignBinToLocation(
   tx: Transaction,
+  audit: AuditRecorder | null,
   { binNumber, collectionId, locationId }: AssignBinToLocationInput,
 ): Promise<string[]> {
   await tx.execute(
@@ -65,7 +69,7 @@ export async function assignBinToLocation(
     cardPositions.push(positions[index]);
   });
   if (cardIds.length === 0) return [];
-  const result = await tx.execute(sql`
+  const result = await withCardAudit(tx, audit, cardIds, () => tx.execute(sql`
     UPDATE ${collectionCards} cc
     SET location_id = ${locationId},
         location_position = placed.position
@@ -75,18 +79,23 @@ export async function assignBinToLocation(
     ) AS placed(id, position)
     WHERE cc.id = placed.id
     RETURNING cc.guid::text AS scan_id
-  `);
+  `));
   return (result.rows as { scan_id: string }[]).map((row) => row.scan_id);
 }
 
 export async function moveCardsToLocation(
   tx: Transaction,
+  audit: AuditRecorder | null,
   { orgId, locationId, scanIds }: MoveCardsToLocationInput,
 ): Promise<string[]> {
   await tx.execute(
     sql`SELECT pg_advisory_xact_lock(hashtext(${`storage_location:${locationId}`}))`,
   );
-  const result = await tx.execute(sql`
+  const movedCardsWhere = and(
+    eq(collectionCards.orgId, orgId),
+    sql`${collectionCards.guid} = ANY(${uuidArraySql(scanIds)})`,
+  )!;
+  const result = await withCardAudit(tx, audit, { where: movedCardsWhere }, () => tx.execute(sql`
     WITH requested AS (
       SELECT DISTINCT r.id::uuid AS guid
       FROM unnest(${`{${scanIds.join(",")}}`}::text[]) AS r(id)
@@ -109,18 +118,23 @@ export async function moveCardsToLocation(
     FROM targets, base
     WHERE cc.id = targets.id
     RETURNING cc.guid::text AS scan_id
-  `);
+  `));
   return (result.rows as { scan_id: string }[]).map((row) => row.scan_id);
 }
 
 export async function moveCollectionToLocation(
   tx: Transaction,
+  audit: AuditRecorder | null,
   { collectionId, locationId }: MoveCollectionToLocationInput,
 ): Promise<string[]> {
   await tx.execute(
     sql`SELECT pg_advisory_xact_lock(hashtext(${`storage_location:${locationId}`}))`,
   );
-  const result = await tx.execute(sql`
+  const unplacedCardsWhere = and(
+    eq(collectionCards.collectionId, collectionId),
+    isNull(collectionCards.locationId),
+  )!;
+  const result = await withCardAudit(tx, audit, { where: unplacedCardsWhere }, () => tx.execute(sql`
     WITH targets AS (
       SELECT cc.id, row_number() OVER (ORDER BY cc.scanned_at, cc.id) AS rn
       FROM ${collectionCards} cc
@@ -138,6 +152,6 @@ export async function moveCollectionToLocation(
     FROM targets, base
     WHERE cc.id = targets.id
     RETURNING cc.guid::text AS scan_id
-  `);
+  `));
   return (result.rows as { scan_id: string }[]).map((row) => row.scan_id);
 }

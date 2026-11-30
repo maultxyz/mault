@@ -44,10 +44,10 @@ DECLARE
   read_write_tables text[] := ARRAY[
     'bin_sets', 'preset_workflows', 'preset_workflow_steps', 'bins', 'bin_routes', 'bin_heights', 'module_configs', 'feeder_configs',
     'collections', 'collection_cards', 'unmatched_cards', 'org_settings',
-    'bin_set_audit', 'bin_route_audit', 'bin_height_audit', 'module_config_audit', 'feeder_config_audit',
+    'audit_log',
     'devices', 'sound_clips', 'sound_rules', 'notification_rules',
     'storage_locations', 'org_api_keys', 'stats_sync_keys', 'webhook_endpoints',
-    'intake_lots', 'fulfilment_orders', 'card_sales', 'card_price_changes', 'org_activity_log', 'accuracy_checks', 'shop_catalogs', 'trade_offers', 'card_reservations', 'share_links', 'import_templates', 'pi_hosts', 'org_profiles'
+    'intake_lots', 'fulfilment_orders', 'card_sales', 'accuracy_checks', 'shop_catalogs', 'trade_offers', 'card_reservations', 'share_links', 'import_templates', 'pi_hosts', 'org_profiles'
   ];
   user_scoped_tables text[] := ARRAY['feature_highlight_views'];
   tbl text;

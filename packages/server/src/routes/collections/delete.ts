@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
 import { logActivity } from "../../lib/activity-log";
 import { collections } from "../../db/schema";
 import { emitToOrg } from "../../lib/session-stream";
@@ -14,7 +14,7 @@ export const deleteCollectionRoute = new Hono<AppEnv>().delete(
   async (c) => {
     const orgId = c.get("orgId");
     const guid = c.req.param("guid");
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       const target = await tx.query.collections.findFirst({
         where: (t, { eq, and }) =>
           and(eq(t.guid, guid), eq(t.orgId, orgId), eq(t.isDeleted, false)),
@@ -26,9 +26,7 @@ export const deleteCollectionRoute = new Hono<AppEnv>().delete(
         .update(collections)
         .set({ isDeleted: true, isActive: false })
         .where(eq(collections.id, target.id));
-      await logActivity(tx, {
-        orgId,
-        userId: c.get("userId"),
+      await logActivity(audit, {
         action: "collection.deleted",
         summary: target.name,
         details: { collectionGuid: guid },

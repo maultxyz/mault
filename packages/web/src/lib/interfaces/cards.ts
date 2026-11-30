@@ -1118,3 +1118,9 @@ export interface CardDetailOverlayProps {
   onClose: () => void;
   children: ReactNode;
 }
+
+export interface CardActivityTimelineProps {
+  collectionGuid: string | undefined;
+  scanId: string;
+  onBack: () => void;
+}

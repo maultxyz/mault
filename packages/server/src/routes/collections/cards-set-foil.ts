@@ -4,7 +4,8 @@ import {
 } from "@magic-vault/shared";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
+import { withCardAudit } from "../../lib/audit/card-changes";
 import { collectionCards } from "../../db/schema";
 import { findFoilPrinting } from "../../lib/card-search/foil-printing";
 import { resolveGameKeyAndLang } from "../../lib/card-search/resolve";
@@ -36,16 +37,16 @@ export const setCollectionCardsFoilTypeRoute = new Hono<AppEnv>().post(
     if (scanIds.length === 0) return c.json({ success: true, data: null });
     const isFoil = foilType !== null;
     const scope = await resolveGameKeyAndLang(c.get("jwtClaims"), guid);
-    const swappedScans = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const foilCardsWhere = and(
+      inArray(collectionCards.guid, scanIds),
+      eq(collectionCards.orgId, orgId),
+    )!;
+    const swappedScans = await auditedQuery(c, (tx, audit) =>
+      withCardAudit(tx, audit, { where: foilCardsWhere }, async () => {
       const rows = await tx
         .update(collectionCards)
         .set({ isFoil, foilType })
-        .where(
-          and(
-            inArray(collectionCards.guid, scanIds),
-            eq(collectionCards.orgId, orgId),
-          ),
-        )
+        .where(foilCardsWhere)
         .returning({
           id: collectionCards.id,
           guid: collectionCards.guid,
@@ -82,7 +83,8 @@ export const setCollectionCardsFoilTypeRoute = new Hono<AppEnv>().post(
         swapped.push(toScannedCard({ ...row, card: foilPrinting }));
       }
       return swapped;
-    });
+      }),
+    );
     emitToSession(orgId, guid, "cards_foil_changed", { scanIds, isFoil, foilType });
     for (const scan of swappedScans) emitToSession(orgId, guid, "card_updated", scan);
     return c.json({ success: true, data: null });

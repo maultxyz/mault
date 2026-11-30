@@ -14,7 +14,8 @@ import {
   manualSellPriceChanges,
   pricingRuleNames,
 } from "../src/lib/card-price-changes";
-import type { CardPriceChangeInsert } from "../src/lib/interfaces/card-price-changes";
+import type { AuditEntry, AuditRecorder } from "../src/lib/interfaces/audit";
+import type { CardPriceChangeDetails } from "../src/lib/interfaces/card-price-changes";
 import type { RepriceCardRow } from "../src/lib/interfaces/reprice";
 import { runReprice } from "../src/lib/reprice";
 
@@ -86,18 +87,36 @@ function cardRow(overrides: Partial<RepriceCardRow>): RepriceCardRow {
   };
 }
 
-function fakeRunner(pages: RepriceCardRow[][]) {
-  const inserted: CardPriceChangeInsert[] = [];
+function fakeRunner(pages: RepriceCardRow[][], actorUserId: string | null) {
+  const inserted: AuditEntry[] = [];
   const runner = {
     execute: async (query: SQL) =>
       dialect.sqlToQuery(query).sql.includes("SELECT cc.id") ? { rows: pages.shift() ?? [] } : { rows: [] },
-    insert: () => ({
-      values: async (values: CardPriceChangeInsert[]) => {
-        inserted.push(...values);
-      },
-    }),
   };
-  return { runner: runner as unknown as Parameters<typeof runReprice>[0], inserted };
+  const audit: AuditRecorder = {
+    actor: {
+      orgId: "org-1",
+      actorKind: actorUserId ? "user" : "automatic",
+      actorUserId,
+      impersonatedByUserId: null,
+      apiKeyGuid: null,
+    },
+    record: async (entry) => {
+      inserted.push(entry);
+    },
+    recordMany: async (entries) => {
+      inserted.push(...entries);
+    },
+  };
+  return { runner: runner as unknown as Parameters<typeof runReprice>[0], audit, inserted };
+}
+
+function detailsOf(entry: AuditEntry): CardPriceChangeDetails {
+  return entry.details as CardPriceChangeDetails;
+}
+
+function priceOf(value: unknown): number | null {
+  return (value as { price: number | null }).price;
 }
 
 test("an applied reprice records every card whose price changed, with source, user and rule name", async () => {
@@ -108,31 +127,35 @@ test("an applied reprice records every card whose price changed, with source, us
     sell_price_fixed: 5,
     sell_price_currency: "USD",
   });
-  const { runner, inserted } = fakeRunner([[repricedCard, fixedPriceCard]]);
+  const { runner, audit, inserted } = fakeRunner([[repricedCard, fixedPriceCard]], "user-1");
   const summary = await runReprice(runner, "org-1", DEFAULT_ORG_PRICING, config, {}, {
     apply: true,
     onlyUnpriced: false,
     changeSource: "reprice",
-    userId: "user-1",
+    audit,
   });
   assert.equal(summary.changedCount, 1);
   assert.equal(inserted.length, 1);
   const [change] = inserted;
-  assert.equal(change.scanGuid, repricedCard.guid);
-  assert.equal(change.source, "reprice");
-  assert.equal(change.userId, "user-1");
-  assert.equal(change.ruleId, UNDERCUT_RULE_ID);
-  assert.equal(change.ruleName, "Undercut");
-  assert.ok(change.nextPrice != null && change.previousPrice != null && change.nextPrice < change.previousPrice);
+  assert.equal(change.entityType, "collectionCard");
+  assert.equal(change.entityId, repricedCard.id);
+  assert.equal(change.action, "card.sellPriceChanged");
+  assert.equal(detailsOf(change).scanGuid, repricedCard.guid);
+  assert.equal(detailsOf(change).source, "reprice");
+  assert.equal(detailsOf(change).ruleId, UNDERCUT_RULE_ID);
+  assert.equal(detailsOf(change).ruleName, "Undercut");
+  const previousPrice = priceOf(change.before);
+  const nextPrice = priceOf(change.after);
+  assert.ok(nextPrice != null && previousPrice != null && nextPrice < previousPrice);
 });
 
 test("a reprice preview records nothing", async () => {
-  const { runner, inserted } = fakeRunner([[cardRow({})]]);
+  const { runner, audit, inserted } = fakeRunner([[cardRow({})]], "user-1");
   const summary = await runReprice(runner, "org-1", DEFAULT_ORG_PRICING, config, {}, {
     apply: false,
     onlyUnpriced: false,
     changeSource: "reprice",
-    userId: "user-1",
+    audit,
   });
   assert.equal(summary.changedCount, 1);
   assert.equal(inserted.length, 0);
@@ -142,15 +165,15 @@ test("every changed card is recorded even past the preview row limit", async () 
   const rows = Array.from({ length: 120 }, (_, index) =>
     cardRow({ id: index + 1, guid: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}` }),
   );
-  const { runner, inserted } = fakeRunner([rows]);
+  const { runner, audit, inserted } = fakeRunner([rows], null);
   await runReprice(runner, "org-1", DEFAULT_ORG_PRICING, config, {}, {
     apply: true,
     onlyUnpriced: true,
     changeSource: "newCard",
-    userId: null,
+    audit,
   });
   assert.equal(inserted.length, 120);
-  assert.ok(inserted.every((change) => change.source === "newCard" && change.userId === null));
+  assert.ok(inserted.every((change) => detailsOf(change).source === "newCard"));
 });
 
 test("rule names leave out the everything-else rule", () => {
@@ -165,9 +188,7 @@ test("a manual price change records only cards whose effective price moved", () 
   const changedCard = cardRow({ id: 1 });
   const unchangedCard = cardRow({ id: 2, guid: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" });
   const changes = manualSellPriceChanges({
-    orgId: "org-1",
     currency: "USD",
-    userId: "user-2",
     config,
     pricesBefore: new Map([
       [changedCard.guid, { row: changedCard, price: 10 }],
@@ -181,8 +202,8 @@ test("a manual price change records only cards whose effective price moved", () 
   });
   assert.equal(changes.length, 1);
   assert.deepEqual(
-    { previousPrice: changes[0].previousPrice, nextPrice: changes[0].nextPrice, source: changes[0].source, userId: changes[0].userId, ruleId: changes[0].ruleId },
-    { previousPrice: 10, nextPrice: 12.5, source: "manual", userId: "user-2", ruleId: null },
+    { previousPrice: changes[0].previousPrice, nextPrice: changes[0].nextPrice, source: changes[0].source, ruleId: changes[0].ruleId },
+    { previousPrice: 10, nextPrice: 12.5, source: "manual", ruleId: null },
   );
 });
 
@@ -190,7 +211,7 @@ test("a change row snapshots the card so it survives the card being deleted", ()
   const change = cardPriceChangeFromRow(
     cardRow({ is_foil: true, condition: "LP" }),
     { previousPrice: null, nextPrice: 3, ruleId: UNDERCUT_RULE_ID },
-    { orgId: "org-1", currency: "USD", source: "autoReprice", userId: null, ruleNames: pricingRuleNames(config) },
+    { currency: "USD", source: "autoReprice", ruleNames: pricingRuleNames(config) },
   );
   assert.equal(change.cardName, "Lightning Bolt");
   assert.equal(change.setCode, "m11");

@@ -380,3 +380,6 @@ export * from "./constants/scan-image-download.constant";
 export * from "./interfaces/scan-image-download.interface";
 export * from "./scan-image-download";
 export * from "./jwt";
+export * from "./card-activity";
+export * from "./interfaces/card-activity.interface";
+export * from "./constants/card-activity.constant";

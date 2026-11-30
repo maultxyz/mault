@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
 import { presetWorkflows } from "../../db/schema";
 import {
   deactivatePresetWorkflows,
@@ -22,7 +22,7 @@ export const runPresetWorkflowRoute = new Hono<AppEnv>().put(
     const { markBinsEmptied } = await c.req
       .json<{ markBinsEmptied?: boolean }>()
       .catch(() => ({ markBinsEmptied: true }));
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       const found = await findPresetWorkflow(tx, orgId, guid);
       const step = found?.steps.find((candidate) => candidate.guid === stepGuid);
       if (!found || !step) {
@@ -32,7 +32,7 @@ export const runPresetWorkflowRoute = new Hono<AppEnv>().put(
       if (!preset) {
         return { success: false as const, message: "That stage's preset was deleted." };
       }
-      await switchActivePreset(tx, orgId, preset, markBinsEmptied !== false);
+      await switchActivePreset(tx, audit, orgId, preset, markBinsEmptied !== false);
       await deactivatePresetWorkflows(tx, orgId, found.workflow.gameId);
       await tx
         .update(presetWorkflows)

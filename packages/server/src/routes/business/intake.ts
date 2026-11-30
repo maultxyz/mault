@@ -76,6 +76,7 @@ import {
   toMoney,
   updateAcquisitionCosts,
 } from "./shared";
+import { withCardAudit } from "../../lib/audit/card-changes";
 import {
   BUSINESS_FORBIDDEN_RESULT,
   BUSINESS_UPGRADE_REQUIRED_RESULT,
@@ -150,7 +151,7 @@ export const intakeRoute = new Hono<AppEnv>()
     const params = parsePageParams(c);
     const search = parseBusinessListSearch(c);
     const status = parseBusinessListStatus(c, INTAKE_LOT_STATUSES);
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       const orgId = c.get("orgId");
       const pattern = search ? containsLikePattern(search) : null;
       const live = and(
@@ -195,7 +196,7 @@ export const intakeRoute = new Hono<AppEnv>()
     });
   })
   .get("/intake/open", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx, access) => {
+    businessQuery(c, async (tx, access, audit) => {
       const orgId = c.get("orgId");
       const rows = await selectIntakeLots(tx)
         .where(
@@ -231,7 +232,7 @@ export const intakeRoute = new Hono<AppEnv>()
       return c.json({ success: false, message: "Invalid intake lot." }, 400);
     }
     let createdCollection = false;
-    const response = await businessQuery(c, async (tx, access) => {
+    const response = await businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       const orgId = c.get("orgId");
       const collection = validNew
@@ -290,9 +291,7 @@ export const intakeRoute = new Hono<AppEnv>()
           createdByUserId: c.get("userId"),
         })
         .returning({ guid: intakeLots.guid });
-      await logActivity(tx, {
-        orgId,
-        userId: c.get("userId"),
+      await logActivity(audit, {
         action: "intake.created",
         summary: customerName,
         details: { lotGuid: created.guid, collectionName: collection.name },
@@ -306,7 +305,7 @@ export const intakeRoute = new Hono<AppEnv>()
     return response;
   })
   .get("/intake/:guid", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx, access) => {
+    businessQuery(c, async (tx, access, audit) => {
       const orgId = c.get("orgId");
       const row = await findIntakeLot(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
@@ -321,7 +320,7 @@ export const intakeRoute = new Hono<AppEnv>()
   )
   .get("/intake/:guid/cards", requireAuth, requireOrg, (c) => {
     const params = parsePageParams(c);
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       const orgId = c.get("orgId");
       const row = await findIntakeLot(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
@@ -351,7 +350,7 @@ export const intakeRoute = new Hono<AppEnv>()
     });
   })
   .get("/intake/:guid/receipt", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx, access) => {
+    businessQuery(c, async (tx, access, audit) => {
       const orgId = c.get("orgId");
       const row = await findIntakeLot(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
@@ -371,14 +370,14 @@ export const intakeRoute = new Hono<AppEnv>()
     }),
   )
   .get("/intake/:guid/cards/next-unreviewed", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx) => {
+    businessQuery(c, async (tx, access, audit) => {
       const row = await findIntakeLot(tx, c.get("orgId"), c.req.param("guid"));
       if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
       return { success: true, data: await findNextUnreviewedLotCard(tx, row.id) };
     }),
   )
   .get("/intake/:guid/cards/unreviewed", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx) => {
+    businessQuery(c, async (tx, access, audit) => {
       const row = await findIntakeLot(tx, c.get("orgId"), c.req.param("guid"));
       if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
       const page = Math.max(Number.parseInt(c.req.query("page") ?? "", 10) || 0, 0);
@@ -393,7 +392,7 @@ export const intakeRoute = new Hono<AppEnv>()
     if (!UUID_PATTERN.test(scanId)) {
       return c.json({ success: false, message: "Invalid card id." }, 400);
     }
-    return businessQuery(c, async (tx) => {
+    return businessQuery(c, async (tx, access, audit) => {
       const row = await findIntakeLot(tx, c.get("orgId"), c.req.param("guid"));
       if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
       return {
@@ -418,7 +417,7 @@ export const intakeRoute = new Hono<AppEnv>()
     if (body.totalOverride != null && override === null) {
       return c.json({ success: false, message: "Invalid total." }, 400);
     }
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       if (!access.canAcceptIntake) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const row = await findIntakeLot(tx, orgId, c.req.param("guid"));
@@ -451,14 +450,14 @@ export const intakeRoute = new Hono<AppEnv>()
               override,
             );
       const now = new Date();
-      await updateAcquisitionCosts(tx, {
+      await updateAcquisitionCosts(tx, audit, {
         orgId,
         currency,
         acquiredAt: now,
         rows: cards.map((card, i) => ({ scanId: card.scanId, cost: costs[i] })),
       });
       if (row.destinationLocationId !== null && cards.length > 0) {
-        await moveCardsToLocation(tx, {
+        await moveCardsToLocation(tx, audit, {
           orgId,
           locationId: row.destinationLocationId,
           scanIds: cards.map((card) => card.scanId),
@@ -485,9 +484,7 @@ export const intakeRoute = new Hono<AppEnv>()
           updatedAt: now,
         })
         .where(eq(intakeLots.id, row.id));
-      await logActivity(tx, {
-        orgId,
-        userId: c.get("userId"),
+      await logActivity(audit, {
         action: "intake.accepted",
         summary: row.customerName,
         details: {
@@ -515,7 +512,7 @@ export const intakeRoute = new Hono<AppEnv>()
     let committed = false;
     let sourceGuid: string | null = null;
     let movedScanIds: string[] = [];
-    const response = await businessQuery(c, async (tx, access) => {
+    const response = await businessQuery(c, async (tx, access, audit) => {
       if (!access.canAcceptIntake) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const row = await findIntakeLot(tx, orgId, c.req.param("guid"));
@@ -566,17 +563,18 @@ export const intakeRoute = new Hono<AppEnv>()
         }
         target = found;
       }
-      const moved = await tx
-        .update(collectionCards)
-        .set({ collectionId: target!.id, binNumber: null, updatedAt: new Date() })
-        .where(
-          and(
-            eq(collectionCards.intakeLotId, row.id),
-            eq(collectionCards.collectionId, source.id),
-            eq(collectionCards.orgId, orgId),
-          ),
-        )
-        .returning({ guid: collectionCards.guid });
+      const transferredCardsWhere = and(
+        eq(collectionCards.intakeLotId, row.id),
+        eq(collectionCards.collectionId, source.id),
+        eq(collectionCards.orgId, orgId),
+      )!;
+      const moved = await withCardAudit(tx, audit, { where: transferredCardsWhere }, () =>
+        tx
+          .update(collectionCards)
+          .set({ collectionId: target!.id, binNumber: null, updatedAt: new Date() })
+          .where(transferredCardsWhere)
+          .returning({ guid: collectionCards.guid }),
+      );
       if (row.ownsCollection) {
         await tx
           .update(unmatchedCards)
@@ -596,9 +594,7 @@ export const intakeRoute = new Hono<AppEnv>()
         where: eq(collections.id, source.id),
         columns: { isDeleted: true },
       });
-      await logActivity(tx, {
-        orgId,
-        userId: c.get("userId"),
+      await logActivity(audit, {
         action: "intake.transferred",
         summary: row.customerName,
         details: {
@@ -633,7 +629,7 @@ export const intakeRoute = new Hono<AppEnv>()
     let removed: { collectionGuid: string; scanIds: string[] } | null = null;
     let imageKeys: (string | null)[] = [];
     let committed = false;
-    const response = await businessQuery(c, async (tx, access) => {
+    const response = await businessQuery(c, async (tx, access, audit) => {
       if (!access.canAcceptIntake) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const row = await findIntakeLot(tx, orgId, c.req.param("guid"));
@@ -676,9 +672,7 @@ export const intakeRoute = new Hono<AppEnv>()
           updatedAt: now,
         })
         .where(eq(intakeLots.id, row.id));
-      await logActivity(tx, {
-        orgId,
-        userId: c.get("userId"),
+      await logActivity(audit, {
         action: "intake.cancelled",
         summary: row.customerName,
         details: { lotGuid: row.guid, removedCards: removedCount },
@@ -702,7 +696,7 @@ export const intakeRoute = new Hono<AppEnv>()
     return response;
   })
   .delete("/intake/:guid", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx, access) => {
+    businessQuery(c, async (tx, access, audit) => {
       if (!access.canAcceptIntake) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const row = await findIntakeLot(tx, orgId, c.req.param("guid"));

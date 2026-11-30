@@ -32,6 +32,7 @@ import {
 } from "../db/schema";
 import { loadStoredCardsByRowIds, toStoredCards } from "../routes/storage-locations/shared";
 import { logActivity } from "./activity-log";
+import type { AuditRecorder } from "./interfaces/audit";
 import { notifyCustomersOfOrgEvent } from "./customer-stream";
 import { containsLikePattern } from "./business-list-search";
 import {
@@ -481,6 +482,7 @@ async function findActiveReservations(
 
 export async function releaseCardReservations(
   tx: Transaction,
+  audit: AuditRecorder,
   input: CloseCardReservationsInput,
 ): Promise<number> {
   await lockCardReservations(tx, input.orgId);
@@ -497,9 +499,7 @@ export async function releaseCardReservations(
     })
     .where(inArray(cardReservations.id, reservations.map((reservation) => reservation.id)));
   await settleWhileLocked(tx, input.orgId, now);
-  await logActivity(tx, {
-    orgId: input.orgId,
-    userId: input.userId,
+  await logActivity(audit, {
     action: "reservation.released",
     summary: reservations[0].guestName,
     details: {
@@ -513,6 +513,7 @@ export async function releaseCardReservations(
 
 export async function collectCardReservations(
   tx: Transaction,
+  audit: AuditRecorder,
   input: CloseCardReservationsInput,
 ): Promise<CollectCardReservationsResult> {
   const { orgId } = input;
@@ -607,9 +608,7 @@ export async function collectCardReservations(
   await settleWhileLocked(tx, orgId, now);
   const saleTotal =
     Math.round(sold.reduce((sum, card) => sum + (salePriceOf(card) ?? 0), 0) * 100) / 100;
-  await logActivity(tx, {
-    orgId,
-    userId: input.userId,
+  await logActivity(audit, {
     action: "reservation.collected",
     summary: held[0].guestName,
     details: {
@@ -649,6 +648,7 @@ async function openPickOrderIds(tx: Transaction, orgId: string, orderIds: number
 
 export async function createCardReservationPick(
   tx: Transaction,
+  audit: AuditRecorder,
   input: CreateCardReservationPickInput,
 ): Promise<CreatedCardReservationPick | null> {
   const { orgId } = input;
@@ -709,9 +709,7 @@ export async function createCardReservationPick(
     .update(cardReservations)
     .set({ fulfilmentOrderId: created.id })
     .where(inArray(cardReservations.id, toPull.map((row) => row.id)));
-  await logActivity(tx, {
-    orgId,
-    userId: input.userId,
+  await logActivity(audit, {
     action: "order.created",
     summary: input.name,
     details: {

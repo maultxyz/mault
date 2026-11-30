@@ -53,10 +53,10 @@ async function releaseSelected(c: Context<AppEnv>) {
   const orgId = c.get("orgId");
   const selection = reservationSelection(c);
   let releasedCount = 0;
-  const response = await businessQuery(c, async (tx, access) => {
+  const response = await businessQuery(c, async (tx, access, audit) => {
     if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
     releasedCount = selection
-      ? await releaseCardReservations(tx, { orgId, userId: c.get("userId"), selection })
+      ? await releaseCardReservations(tx, audit, { orgId, userId: c.get("userId"), selection })
       : 0;
     const data: ReleasedCardReservations = { releasedCount };
     return releasedCount > 0 ? { success: true, data } : notFound(CARD_RESERVATION_NOT_FOUND_MESSAGE);
@@ -73,10 +73,10 @@ async function collectSelected(c: Context<AppEnv>) {
   const outcome: { collected: Extract<CollectCardReservationsResult, { status: "collected" }> | null } = {
     collected: null,
   };
-  const response = await businessQuery(c, async (tx, access) => {
+  const response = await businessQuery(c, async (tx, access, audit) => {
     if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
     if (!selection) return notFound(CARD_RESERVATION_NOT_FOUND_MESSAGE);
-    const result = await collectCardReservations(tx, { orgId, userId: c.get("userId"), selection });
+    const result = await collectCardReservations(tx, audit, { orgId, userId: c.get("userId"), selection });
     switch (result.status) {
       case "not-found":
         return notFound(CARD_RESERVATION_NOT_FOUND_MESSAGE);
@@ -115,7 +115,7 @@ export const reservationsRoute = new Hono<AppEnv>()
       return c.json({ success: false, message: CARD_RESERVATION_INVALID_VIEW_MESSAGE }, 400);
     }
     const search = parseBusinessListSearch(c);
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       return {
         success: true,
@@ -131,10 +131,10 @@ export const reservationsRoute = new Hono<AppEnv>()
     }
     const orgId = c.get("orgId");
     let createdPick = false;
-    const response = await businessQuery(c, async (tx, access) => {
+    const response = await businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
-      const data = await createCardReservationPick(tx, {
+      const data = await createCardReservationPick(tx, audit, {
         orgId,
         userId: c.get("userId"),
         requestGuid,

@@ -35,6 +35,8 @@ import { storageLabelShortTarget } from "../../lib/short-links";
 import { registerShortLinks } from "../../lib/shortener-client";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
+import { withCardAudit } from "../../lib/audit/card-changes";
 import {
   collectionCards,
   collections,
@@ -210,12 +212,12 @@ const router = new Hono<AppEnv>()
     if (!scanIds) {
       return c.json({ success: false, message: "Invalid cards." }, 400);
     }
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       if (!(await orgHasFeature(tx, orgId, "storage"))) {
         return STORAGE_LOCKED_RESULT;
       }
       const data: StorageRemoveCardsResult = {
-        removed: await removeCardsFromLocations(tx, orgId, scanIds),
+        removed: await removeCardsFromLocations(tx, audit, orgId, scanIds),
       };
       return { success: true, data };
     });
@@ -838,7 +840,7 @@ const router = new Hono<AppEnv>()
     ) {
       return c.json({ success: false, message: "Invalid request." }, 400);
     }
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       if (!(await orgHasFeature(tx, orgId, "storage"))) {
         return STORAGE_LOCKED_RESULT;
       }
@@ -858,7 +860,7 @@ const router = new Hono<AppEnv>()
       if (!collection) {
         return { success: false, message: "Collection not found." };
       }
-      const movedScanIds = await moveCollectionToLocation(tx, {
+      const movedScanIds = await moveCollectionToLocation(tx, audit, {
         collectionId: collection.id,
         locationId,
       });
@@ -897,7 +899,7 @@ const router = new Hono<AppEnv>()
     ) {
       return c.json({ success: false, message: "Invalid cards." }, 400);
     }
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       if (!(await orgHasFeature(tx, orgId, "storage"))) {
         return STORAGE_LOCKED_RESULT;
       }
@@ -909,7 +911,7 @@ const router = new Hono<AppEnv>()
       if (!location) {
         return { success: false, message: STORAGE_LOCATION_NOT_FOUND_MESSAGE };
       }
-      const movedScanIds = await moveCardsToLocation(tx, {
+      const movedScanIds = await moveCardsToLocation(tx, audit, {
         orgId,
         locationId: location.id,
         scanIds,
@@ -935,7 +937,7 @@ const router = new Hono<AppEnv>()
     const orgId = c.get("orgId");
     const guid = c.req.param("guid");
     const scanId = c.req.param("scanId");
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       if (!(await orgHasFeature(tx, orgId, "storage"))) {
         return STORAGE_LOCKED_RESULT;
       }
@@ -947,21 +949,22 @@ const router = new Hono<AppEnv>()
       if (!location) {
         return { success: false, message: STORAGE_LOCATION_NOT_FOUND_MESSAGE };
       }
-      const updated = await tx
-        .update(collectionCards)
-        .set({
-          locationId: null,
-          locationPosition: null,
-          binEmptiedAt: sql`coalesce(${collectionCards.binEmptiedAt}, now())`,
-        })
-        .where(
-          and(
-            eq(collectionCards.guid, scanId),
-            eq(collectionCards.orgId, orgId),
-            eq(collectionCards.locationId, location.id),
-          ),
-        )
-        .returning({ id: collectionCards.id });
+      const removedCardWhere = and(
+        eq(collectionCards.guid, scanId),
+        eq(collectionCards.orgId, orgId),
+        eq(collectionCards.locationId, location.id),
+      )!;
+      const updated = await withCardAudit(tx, audit, { where: removedCardWhere }, () =>
+        tx
+          .update(collectionCards)
+          .set({
+            locationId: null,
+            locationPosition: null,
+            binEmptiedAt: sql`coalesce(${collectionCards.binEmptiedAt}, now())`,
+          })
+          .where(removedCardWhere)
+          .returning({ id: collectionCards.id }),
+      );
       if (updated.length === 0) {
         return {
           success: false,

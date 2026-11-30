@@ -1,6 +1,8 @@
-import type { ServoCalibration } from "@magic-vault/shared";
+import type { ModuleConfig } from "@magic-vault/shared";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
+import { loadAuditHistory } from "../../lib/audit/audit-log";
+import { CONFIG_HISTORY_LIMITS } from "../../lib/constants/audit";
 import { getDeviceByGuid } from "../../lib/devices";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 
@@ -14,31 +16,24 @@ export const moduleConfigHistoryRoute = new Hono<AppEnv>().get(
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const device = await getDeviceByGuid(tx, orgId, deviceGuid);
       if (!device) return { success: false, message: "Device not found." };
-      const rows = await tx.query.moduleConfigAudit.findMany({
-        where: (t, { eq }) => eq(t.deviceId, device.id),
-        orderBy: (t, { desc }) => [desc(t.createdAt)],
-        limit: 30,
+      const rows = await loadAuditHistory(tx, {
+        orgId,
+        entityType: "moduleConfig",
+        entityId: device.id,
+        limit: CONFIG_HISTORY_LIMITS.moduleConfig,
       });
       return {
         success: true,
         message: "Loaded history.",
-        data: rows.map((r) => ({
-          guid: r.guid!,
-          moduleNumber: r.moduleNumber,
-          calibration: {
-            bottomClosed: r.bottomClosed,
-            bottomOpen: r.bottomOpen,
-            paddleClosed: r.paddleClosed,
-            paddleOpen: r.paddleOpen,
-            pusherLeft: r.pusherLeft,
-            pusherNeutral: r.pusherNeutral,
-            pusherRight: r.pusherRight,
-            pusherHoldDuration: r.pusherHoldDuration,
-            paddleCloseDelay: r.paddleCloseDelay,
-            paddleOpenDelay: r.paddleOpenDelay,
-          } satisfies ServoCalibration,
-          createdAt: r.createdAt.toISOString(),
-        })),
+        data: rows.map((row) => {
+          const config = row.after as ModuleConfig;
+          return {
+            guid: row.guid,
+            moduleNumber: config.moduleNumber,
+            calibration: config.calibration,
+            createdAt: row.createdAt.toISOString(),
+          };
+        }),
       };
     });
     return c.json(result);

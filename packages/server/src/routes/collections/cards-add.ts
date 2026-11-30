@@ -7,7 +7,7 @@ import {
 } from "@magic-vault/shared";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
 import { collectionCards, collections, storageLocations } from "../../db/schema";
 import { UUID_PATTERN } from "../../lib/constants/validation";
 import { moveCardsToLocation } from "../../lib/storage-locations";
@@ -160,12 +160,12 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
     };
     try {
       const [storedImage, storedBackImage] = await storedImagesRequest;
-      const { result, collectionName, gameName, gameId } = await authQuery<{
+      const { result, collectionName, gameName, gameId } = await auditedQuery<{
         result: AddCardResult;
         collectionName: string | undefined;
         gameName: string | undefined;
         gameId: number | null;
-      }>(c.get("jwtClaims"), async (tx) => {
+      }>(c, async (tx, audit) => {
         saveTimer.markStage("databaseConnectionAcquired");
         const saveContext = await loadScanSaveContext(tx, {
           orgId,
@@ -287,8 +287,8 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
           return scanLimitReachedResult;
         }
         if (cardToResort) {
-          await moveResortedCard(tx, {
-            rowId: cardToResort.id,
+          await moveResortedCard(tx, audit, {
+            resortedCard: cardToResort,
             orgId,
             collectionId: collection.id,
             scanId,
@@ -365,7 +365,7 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
         );
 
         if (storageLocationId !== null && !alreadySaved) {
-          await moveCardsToLocation(tx, {
+          await moveCardsToLocation(tx, null, {
             orgId,
             locationId: storageLocationId,
             scanIds: [scanId],

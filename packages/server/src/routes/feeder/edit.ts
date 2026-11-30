@@ -1,7 +1,8 @@
 import { FEED_RETRY_COUNT_MAX, FEED_RETRY_COUNT_MIN } from "@magic-vault/shared";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
-import { feederConfigAudit, feederConfigs } from "../../db/schema";
+import { auditedQuery } from "../../lib/audit/audited-query";
+import { feederConfigs } from "../../db/schema";
+import { CONFIG_AUDIT_ACTIONS } from "../../lib/constants/audit";
 import { pickCalibrationValues } from "../../lib/calibration-input";
 import {
   CALIBRATION_INPUT_INVALID_MESSAGE,
@@ -46,7 +47,7 @@ export const editFeederRoute = new Hono<AppEnv>().put(
         400,
       );
     }
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       const device = await getDeviceByGuid(tx, orgId, deviceGuid);
       if (!device) return { success: false, message: "Device not found." };
 
@@ -58,14 +59,16 @@ export const editFeederRoute = new Hono<AppEnv>().put(
           set: { ...calibration, updatedAt: new Date() },
         });
 
-      await tx
-        .insert(feederConfigAudit)
-        .values({ ...calibration, orgId, deviceId: device.id });
-
       const row = await tx.query.feederConfigs.findFirst({
         where: (t, { eq }) => eq(t.deviceId, device.id),
       });
       if (!row) return { success: false, message: "Device not found." };
+      await audit.record({
+        entityType: "feederConfig",
+        entityId: device.id,
+        action: CONFIG_AUDIT_ACTIONS.feederConfig.updated,
+        after: rowToCalibration(row),
+      });
       return { success: true, message: "Saved feeder config.", data: rowToCalibration(row) };
     });
     return c.json(result);

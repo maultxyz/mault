@@ -115,7 +115,12 @@ pnpm + Turborepo, one root `.env`:
 - Every read, count, limit check and lookup filters `is_deleted = false` (including `with:` blocks and raw SQL). Uniqueness uses partial indexes on live rows; upserts set `isDeleted: false`.
 - A new soft-deletable table needs the column, filtered reads, `DELETED_ITEM_TYPES` and `routes/admin/deleted-items-sources.ts`.
 - Staff restore deleted items per organization: the web admin Organizations page (path `users`) lists organizations with a Users drawer (impersonation) and a Deleted items drawer (`GET /admin/deleted?orgId=`, `platform` for items with no organization); without `orgId` the endpoint still lists everything for the Expo admin screen.
-- Audit tables have no foreign keys: their rows are permanent.
+### Auditing
+
+- All auditing lives in the one `audit_log` table (entity type and id, action, actor, before/after); never add a per-feature audit or history table.
+- Mutating routes open their transaction with `auditedQuery(c, (tx, audit) => ...)` (`businessQuery` and `/v1` `auditedApiKeyQuery` build on it) and record in that transaction with `audit.record`/`logActivity(audit, ...)`; background jobs use `automaticAuditRecorder`.
+- Every write to a tracked `collection_cards` field goes through `withCardAudit` (`lib/audit/card-changes.ts`); scan saves skip the snapshots (placement on add passes `null`, re-sort records directly).
+- `audit_log` has no foreign keys and outlives what it describes; only whole-org purges delete it. Configuration history endpoints read it and keep their response shapes.
 
 ### Caches and in-process state
 
@@ -419,7 +424,7 @@ Install, updates and privileges:
 - Card reservations (`lib/card-reservations.ts`): one queue per `collection_card_id`, a single `ready` holder. Nothing runs on a timer: every read and write first settles lapsed holds (`settleCardReservations`) under a per-org advisory lock. Fulfilling a pick never sells a reserved card; the sale is recorded at pickup.
 - Customer lists stay live via `lib/customer-stream.ts`, which sends `my_*_changed` only to customers whose own visible state changed.
 - Sorter alerts go through `raiseDeviceAlert`.
-- Audit-worthy mutations call `logActivity(tx, ...)` in the same transaction; a new action needs `ACTIVITY_ACTIONS`, `ACTIVITY_ACTION_KEYS` and translations.
+- Business activity is `logActivity(audit, ...)` (an `organization` entry in `audit_log`); a new action needs `ACTIVITY_ACTIONS`, `ACTIVITY_ACTION_KEYS` and translations.
 
 ### Discord bot
 

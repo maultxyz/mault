@@ -36,6 +36,7 @@ import {
   toStoredCards,
 } from "../routes/storage-locations/shared";
 import { logActivity } from "./activity-log";
+import type { AuditRecorder } from "./interfaces/audit";
 import { toPublicTradeOffer } from "./guest-trade-offers";
 import { loadOrgPricing } from "./price-source";
 import { resolveCardSearchForGame } from "./card-search/resolve";
@@ -457,6 +458,7 @@ export async function quoteTradeOffer(
 
 export async function removeTradeOfferWantedCards(
   tx: Transaction,
+  audit: AuditRecorder,
   input: RemoveTradeOfferWantedCardsInput,
 ): Promise<TradeOfferResponse> {
   if (input.scanIds.length === 0) return { removedCards: [], imageKeys: [] };
@@ -480,9 +482,7 @@ export async function removeTradeOfferWantedCards(
     .from(collections)
     .where(inArray(collections.id, [...new Set(removed.map((row) => row.collectionId))]));
   const collectionGuidById = new Map(collectionRows.map((row) => [row.id, row.guid]));
-  await logActivity(tx, {
-    orgId: input.orgId,
-    userId: input.userId,
+  await logActivity(audit, {
     action: "cards.deleted",
     summary: input.guestName,
     details: { count: removed.length, tradeOfferGuid: input.tradeOfferGuid },
@@ -498,6 +498,7 @@ export async function removeTradeOfferWantedCards(
 
 export async function respondToTradeOffer(
   tx: Transaction,
+  audit: AuditRecorder,
   input: RespondToTradeOfferInput,
 ): Promise<TradeOfferResponse | null> {
   const [offer] = await tx
@@ -526,7 +527,7 @@ export async function respondToTradeOffer(
     })
     .where(and(eq(tradeOffers.orgId, input.orgId), eq(tradeOffers.guid, input.tradeOfferGuid)));
   if (input.status !== "accepted" || defersRemovalToPickList) return { removedCards: [], imageKeys: [] };
-  return removeTradeOfferWantedCards(tx, {
+  return removeTradeOfferWantedCards(tx, audit, {
     orgId: input.orgId,
     userId: input.userId,
     tradeOfferGuid: input.tradeOfferGuid,
@@ -537,6 +538,7 @@ export async function respondToTradeOffer(
 
 export async function pickTradeOfferCards(
   tx: Transaction,
+  audit: AuditRecorder,
   input: PickTradeOfferCardsInput,
 ): Promise<PickTradeOfferCardsResult> {
   const [offer] = await tx
@@ -557,7 +559,7 @@ export async function pickTradeOfferCards(
     .update(tradeOffers)
     .set({ remainingPickScanIds: split.remainingScanIds.length > 0 ? split.remainingScanIds : null })
     .where(and(eq(tradeOffers.orgId, input.orgId), eq(tradeOffers.guid, input.tradeOfferGuid)));
-  const response = await removeTradeOfferWantedCards(tx, {
+  const response = await removeTradeOfferWantedCards(tx, audit, {
     orgId: input.orgId,
     userId: input.userId,
     tradeOfferGuid: input.tradeOfferGuid,

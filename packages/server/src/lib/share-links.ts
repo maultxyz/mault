@@ -7,6 +7,8 @@ import {
 } from "@magic-vault/shared";
 import { and, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
 import { db, type Transaction } from "../db";
+import { shareLinkAuditEntry } from "./audit/share-link-audit";
+import type { AuditRecorder } from "./interfaces/audit";
 import { collections, shareLinks, storageLocations } from "../db/schema";
 import {
   CARD_SHARE_LINK_ISSUER,
@@ -73,6 +75,7 @@ export async function shareLinkShortTarget(
 
 export async function issueShareLink(
   tx: Transaction,
+  audit: AuditRecorder,
   input: IssueShareLinkInput,
 ): Promise<IssuedShareLink> {
   const issuedAt = wholeSeconds(new Date());
@@ -98,6 +101,15 @@ export async function issueShareLink(
       shortCode: generateShortLinkCode(),
     })
     .returning();
+  await audit.record(
+    shareLinkAuditEntry(row, "created", {
+      linkGuid: row.guid,
+      purpose: row.purpose,
+      showsPrices: row.showsPrices,
+      showsScans: row.showsScans,
+      expiresAt: row.expiresAt.toISOString(),
+    }),
+  );
   await registerShortLinks([await shareLinkShortTarget(row)]);
   return {
     guid: row.guid,
@@ -184,8 +196,19 @@ export async function listSubjectShareLinks(
   return links;
 }
 
+const revokedShareLinkColumns = {
+  guid: shareLinks.guid,
+  linkKind: shareLinks.linkKind,
+  subjectGuid: shareLinks.subjectGuid,
+  shortCode: shareLinks.shortCode,
+  collectionId: shareLinks.collectionId,
+  storageLocationId: shareLinks.storageLocationId,
+  collectionCardId: shareLinks.collectionCardId,
+};
+
 export async function revokeShareLink(
   tx: Transaction,
+  audit: AuditRecorder,
   orgId: string,
   linkGuid: string,
 ): Promise<RevokedShareLink | null> {
@@ -195,18 +218,16 @@ export async function revokeShareLink(
     .where(
       and(eq(shareLinks.guid, linkGuid), eq(shareLinks.orgId, orgId), isNull(shareLinks.revokedAt)),
     )
-    .returning({
-      linkKind: shareLinks.linkKind,
-      subjectGuid: shareLinks.subjectGuid,
-      shortCode: shareLinks.shortCode,
-    });
+    .returning(revokedShareLinkColumns);
   if (!row) return null;
+  await audit.record(shareLinkAuditEntry(row, "revoked", { linkGuid: row.guid }));
   await deleteShortLinks([row.shortCode]);
   return { kind: row.linkKind as ShareLinkKind, subjectGuid: row.subjectGuid };
 }
 
 export async function revokeShareLinksForSubject(
   tx: Transaction,
+  audit: AuditRecorder,
   orgId: string,
   subjectGuid: string,
 ): Promise<void> {
@@ -220,6 +241,9 @@ export async function revokeShareLinksForSubject(
         isNull(shareLinks.revokedAt),
       ),
     )
-    .returning({ shortCode: shareLinks.shortCode });
+    .returning(revokedShareLinkColumns);
+  await audit.recordMany(
+    revoked.map((row) => shareLinkAuditEntry(row, "revoked", { linkGuid: row.guid })),
+  );
   await deleteShortLinks(revoked.map((row) => row.shortCode));
 }

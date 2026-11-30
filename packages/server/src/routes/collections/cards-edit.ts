@@ -8,7 +8,8 @@ import {
 } from "@magic-vault/shared";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
+import { withCardAudit } from "../../lib/audit/card-changes";
 import { logActivity } from "../../lib/activity-log";
 import { collectionCards } from "../../db/schema";
 import { markScanCorrected } from "../../lib/scan-stats";
@@ -58,7 +59,7 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
     const foilPrintingScope =
       card === undefined && foilType !== undefined ? savedCardScope : null;
     try {
-      const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+      const result = await auditedQuery(c, async (tx, audit) => {
         const existing = await tx.query.collectionCards.findFirst({
           where: (t, { eq, and }) => and(eq(t.guid, scanId), eq(t.orgId, orgId)),
           columns: {
@@ -132,14 +133,14 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
         if (language !== undefined) updates.language = language;
         else if (card !== undefined) updates.language = pickedCardLanguage(card);
 
-        await tx
-          .update(collectionCards)
-          .set(updates)
-          .where(eq(collectionCards.id, existing.id));
+        await withCardAudit(tx, audit, [existing.id], () =>
+          tx
+            .update(collectionCards)
+            .set(updates)
+            .where(eq(collectionCards.id, existing.id)),
+        );
         if (card !== undefined) {
-          await logActivity(tx, {
-            orgId,
-            userId: c.get("userId"),
+          await logActivity(audit, {
             action: "card.corrected",
             summary: card.name,
             details: {

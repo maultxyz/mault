@@ -1,6 +1,7 @@
 import { Hono } from "hono";
-import { authQuery } from "../../db";
-import { moduleConfigAudit, moduleConfigs } from "../../db/schema";
+import { auditedQuery } from "../../lib/audit/audited-query";
+import { moduleConfigs } from "../../db/schema";
+import { CONFIG_AUDIT_ACTIONS } from "../../lib/constants/audit";
 import { pickCalibrationValues } from "../../lib/calibration-input";
 import {
   CALIBRATION_INPUT_INVALID_MESSAGE,
@@ -13,7 +14,7 @@ import {
   requireOrg,
   type AppEnv,
 } from "../../middleware/auth";
-import { buildConfigs } from "./shared";
+import { buildConfigs, toModuleConfig } from "./shared";
 
 export const editModuleConfigRoute = new Hono<AppEnv>().put(
   "/:moduleNumber",
@@ -31,7 +32,7 @@ export const editModuleConfigRoute = new Hono<AppEnv>().put(
     if (!calibration || !Number.isInteger(moduleNumber)) {
       return c.json({ success: false, message: CALIBRATION_INPUT_INVALID_MESSAGE }, 400);
     }
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       const device = await getDeviceByGuid(tx, orgId, deviceGuid);
       if (!device) return { success: false, message: "Device not found." };
 
@@ -43,14 +44,19 @@ export const editModuleConfigRoute = new Hono<AppEnv>().put(
           set: { ...calibration, isDeleted: false, updatedAt: new Date() },
         });
 
-      await tx
-        .insert(moduleConfigAudit)
-        .values({ moduleNumber, ...calibration, orgId, deviceId: device.id });
-
       const rows = await tx.query.moduleConfigs.findMany({
         where: (t, { eq, and }) =>
           and(eq(t.deviceId, device.id), eq(t.isDeleted, false)),
       });
+      const savedRow = rows.find((row) => row.moduleNumber === moduleNumber);
+      if (savedRow) {
+        await audit.record({
+          entityType: "moduleConfig",
+          entityId: device.id,
+          action: CONFIG_AUDIT_ACTIONS.moduleConfig.updated,
+          after: toModuleConfig(savedRow),
+        });
+      }
       return {
         success: true,
         message: "Saved module config.",

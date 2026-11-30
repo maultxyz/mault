@@ -7,7 +7,7 @@ import {
 } from "@magic-vault/shared";
 import { and, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
 import { storageLocations } from "../../db/schema";
 import {
   allowsLongShareLinks,
@@ -66,7 +66,7 @@ export const storageShareLinkRoute = new Hono<AppEnv>()
     if (!purpose) {
       return c.json({ success: false, message: "Invalid link type." }, 400);
     }
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       if (!(await orgHasFeature(tx, orgId, "storage"))) {
         return STORAGE_LOCKED_RESULT;
       }
@@ -79,7 +79,7 @@ export const storageShareLinkRoute = new Hono<AppEnv>()
         return { success: false, message: STORAGE_LOCATION_NOT_FOUND_MESSAGE };
       }
       const allowsLongLinks = await allowsLongShareLinks(tx, orgId);
-      const { guid: linkGuid, token, shortCode, shortUrl, expiresAt } = await issueShareLink(tx, {
+      const { guid: linkGuid, token, shortCode, shortUrl, expiresAt } = await issueShareLink(tx, audit, {
         orgId,
         kind: "storage",
         subjectId: location.id,
@@ -107,8 +107,8 @@ export const storageShareLinkRoute = new Hono<AppEnv>()
   .post("/:guid/share-link/revoke", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");
     const guid = c.req.param("guid");
-    const updated = await authQuery(c.get("jwtClaims"), async (tx) => {
-      await revokeShareLinksForSubject(tx, orgId, guid);
+    const updated = await auditedQuery(c, async (tx, audit) => {
+      await revokeShareLinksForSubject(tx, audit, orgId, guid);
       return tx
         .update(storageLocations)
         .set({

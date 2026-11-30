@@ -1,3 +1,4 @@
+import type { AuditRecorder } from "./audit";
 import type { CardPriceChangeSource, PlayingCard } from "@magic-vault/shared";
 
 export type RepriceCardPriceDetails = Partial<
@@ -55,7 +56,7 @@ export interface RepriceOptions {
   apply: boolean;
   onlyUnpriced: boolean;
   changeSource: CardPriceChangeSource;
-  userId: string | null;
+  audit: AuditRecorder | null;
 }
 
 export interface RepriceMarginConversion {

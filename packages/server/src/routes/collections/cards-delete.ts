@@ -1,6 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
 import { logActivity } from "../../lib/activity-log";
 import { collectionCards } from "../../db/schema";
 import { deleteScanImages } from "../../lib/scan-images";
@@ -14,7 +14,7 @@ export const deleteCollectionCardRoute = new Hono<AppEnv>().delete(
   async (c) => {
     const orgId = c.get("orgId");
     const { guid, scanId } = c.req.param();
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       const deleted = await tx
         .delete(collectionCards)
         .where(
@@ -29,9 +29,7 @@ export const deleteCollectionCardRoute = new Hono<AppEnv>().delete(
           name: sql<string>`${collectionCards.card} ->> 'name'`,
         });
       if (deleted.length > 0) {
-        await logActivity(tx, {
-          orgId,
-          userId: c.get("userId"),
+        await logActivity(audit, {
           action: "card.deleted",
           summary: deleted[0].name,
           details: { scanId, collectionGuid: guid },

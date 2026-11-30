@@ -40,7 +40,7 @@ async function findDevice(tx: Transaction, orgId: string, guid: string) {
 
 export const fleetRoute = new Hono<AppEnv>()
   .get("/fleet", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx) => {
+    businessQuery(c, async (tx, access, audit) => {
       const orgId = c.get("orgId");
       if (!(await orgHasFeature(tx, orgId, "fleetHealth"))) {
         return FLEET_HEALTH_LOCKED_RESULT;
@@ -111,7 +111,7 @@ export const fleetRoute = new Hono<AppEnv>()
     if (!valid) {
       return c.json({ success: false, message: "Invalid interval." }, 400);
     }
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
       if (!(await orgHasFeature(tx, c.get("orgId"), "fleetHealth"))) {
         return FLEET_HEALTH_LOCKED_RESULT;
@@ -129,7 +129,7 @@ export const fleetRoute = new Hono<AppEnv>()
     });
   })
   .post("/fleet/:guid/serviced", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx) => {
+    businessQuery(c, async (tx, access, audit) => {
       const orgId = c.get("orgId");
       if (!(await orgHasFeature(tx, orgId, "fleetHealth"))) {
         return FLEET_HEALTH_LOCKED_RESULT;
@@ -144,9 +144,7 @@ export const fleetRoute = new Hono<AppEnv>()
           maintenanceAlertSentAt: null,
         })
         .where(eq(devices.id, device.id));
-      await logActivity(tx, {
-        orgId,
-        userId: c.get("userId"),
+      await logActivity(audit, {
         action: "device.serviced",
         summary: device.name,
         details: { cardsSorted: device.cardsSorted },

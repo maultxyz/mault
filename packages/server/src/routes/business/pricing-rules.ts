@@ -7,6 +7,7 @@ import {
 } from "@magic-vault/shared";
 import { Hono, type Context } from "hono";
 import type { Transaction } from "../../db";
+import type { AuditRecorder } from "../../lib/interfaces/audit";
 import { orgSettings } from "../../db/schema";
 import { logActivity } from "../../lib/activity-log";
 import { loadBusinessSettings } from "../../lib/business-access";
@@ -20,6 +21,7 @@ import { businessQuery } from "./shared";
 
 async function saveRules(
   tx: Transaction,
+  audit: AuditRecorder,
   c: Context<AppEnv>,
   update: (stored: SellPriceConfig) => Partial<Pick<SellPriceConfig, "rules" | "fallbackRule">> | null,
 ) {
@@ -35,7 +37,7 @@ async function saveRules(
       target: [orgSettings.orgId],
       set: { sellConfig: sell, updatedAt: new Date() },
     });
-  await logActivity(tx, { orgId, userId: c.get("userId"), action: "business.settings" });
+  await logActivity(audit, { action: "business.settings" });
   return { success: true, data: sell };
 }
 
@@ -47,10 +49,10 @@ export const pricingRulesRoute = new Hono<AppEnv>()
       return c.json({ success: false, message: "Invalid pricing rule." }, 400);
     }
     const rule = parsed.data;
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
-      return saveRules(tx, c, ({ rules }) => {
+      return saveRules(tx, audit, c, ({ rules }) => {
         if (ruleId === FALLBACK_PRICING_RULE_ID) return { fallbackRule: rule };
         const index = rules.findIndex((entry) => entry.id === ruleId);
         if (index >= 0) return { rules: rules.map((entry, i) => (i === index ? rule : entry)) };
@@ -63,9 +65,9 @@ export const pricingRulesRoute = new Hono<AppEnv>()
     if (!UUID_PATTERN.test(ruleId) || ruleId === FALLBACK_PRICING_RULE_ID) {
       return c.json({ success: false, message: "Invalid pricing rule." }, 400);
     }
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
-      return saveRules(tx, c, ({ rules }) => ({ rules: rules.filter((entry) => entry.id !== ruleId) }));
+      return saveRules(tx, audit, c, ({ rules }) => ({ rules: rules.filter((entry) => entry.id !== ruleId) }));
     });
   });

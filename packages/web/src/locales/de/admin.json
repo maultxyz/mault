@@ -868,6 +868,10 @@
       "shareLinkScanVisibility": {
         "name": "Sichtbarkeit gescannter Fotos in Freigabelinks",
         "description": "Fügt Sammlungs-, Lager- und Tauschlinks sowie Shop-Katalogen einen Schalter Gescannte Fotos zeigen hinzu."
+      },
+      "cardActivity": {
+        "name": "Kartenaktivität",
+        "description": "Fügt den Kartendetails einen Bereich Aktivität hinzu, der zeigt, wann die Karte hinzugefügt, bearbeitet, verschoben, bepreist, eingestellt, reserviert oder durch einen Tausch erhalten wurde."
       }
     }
   },

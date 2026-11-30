@@ -15,6 +15,8 @@ import {
 } from "@magic-vault/shared";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Transaction } from "../db";
+import { withCardAudit } from "./audit/card-changes";
+import type { AuditRecorder } from "./interfaces/audit";
 import { collectionCards, collections } from "../db/schema";
 import { findCardsCollection, loadAllCards } from "../routes/collections/cards-query";
 import { ADAPTERS_BY_GAME_KEY } from "./card-search/resolve";
@@ -239,26 +241,28 @@ export async function loadTcgplayerRecentlyListed(
 
 export async function markTcgplayerListed(
   tx: Transaction,
+  audit: AuditRecorder,
   orgId: string,
   cardIds: string[],
   listedAt: Date,
 ): Promise<MarkedTcgplayerListed> {
-  const updated = await tx
-    .update(collectionCards)
-    .set({
-      marketplaceListings: withMarketplaceListedSql(
-        sql`${collectionCards.marketplaceListings}`,
-        TCGPLAYER_MARKETPLACE_KEY,
-        listedAt,
-      ),
-    })
-    .where(
-      and(
-        eq(collectionCards.orgId, orgId),
-        sql`${collectionCards.guid} = ANY(${uuidArraySql(cardIds)})`,
-      ),
-    )
-    .returning({ collectionId: collectionCards.collectionId });
+  const listedCardsWhere = and(
+    eq(collectionCards.orgId, orgId),
+    sql`${collectionCards.guid} = ANY(${uuidArraySql(cardIds)})`,
+  )!;
+  const updated = await withCardAudit(tx, audit, { where: listedCardsWhere }, () =>
+    tx
+      .update(collectionCards)
+      .set({
+        marketplaceListings: withMarketplaceListedSql(
+          sql`${collectionCards.marketplaceListings}`,
+          TCGPLAYER_MARKETPLACE_KEY,
+          listedAt,
+        ),
+      })
+      .where(listedCardsWhere)
+      .returning({ collectionId: collectionCards.collectionId }),
+  );
   const collectionIds = [...new Set(updated.map((row) => row.collectionId))];
   const changedCollections =
     collectionIds.length === 0

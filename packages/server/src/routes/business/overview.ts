@@ -225,7 +225,7 @@ async function loadListingReadinessOverview(
 
 export const overviewRoute = new Hono<AppEnv>().get("/overview", requireAuth, requireOrg, async (c) => {
   const isStaff = await isPlatformStaff(c.get("userId"));
-  return businessQuery(c, async (tx, access) => {
+  return businessQuery(c, async (tx, access, audit) => {
     const orgId = c.get("orgId");
     const data: BusinessOverview = {
       intake: await loadIntakeOverview(tx, orgId),

@@ -92,6 +92,14 @@ const apiServiceOrgWrite = (orgId: any) => {
   ];
 };
 
+const apiServiceOrgInsert = (orgId: any) =>
+  pgPolicy("api-service-policy-insert", {
+    as: "permissive",
+    for: "insert",
+    to: apiServiceRole,
+    withCheck: sql`${orgId} = ${claimedOrgIdSql}`,
+  });
+
 export const cardImageVectors = pgTable(
   "cards",
   {
@@ -1320,6 +1328,7 @@ export const cardReservations = pgTable(
       .on(table.orgId)
       .where(sql`${table.guestAlert} IS NOT NULL AND ${table.guestUserId} IS NOT NULL`),
     index("card_reservations_fulfilment_order_idx").on(table.fulfilmentOrderId),
+    index("card_reservations_collection_card_idx").on(table.collectionCardId),
     index("card_reservations_org_active_idx")
       .on(table.orgId, table.collectionCardId)
       .where(sql`${table.status} IN ('waiting', 'ready')`),
@@ -1398,60 +1407,6 @@ export const cardSales = pgTable(
   (table) => [
     unique("card_sales_guid_idx").on(table.guid),
     index("card_sales_org_sold_idx").on(table.orgId, table.soldAt),
-    crudPolicy({
-      role: authenticatedRole,
-      read: orgRls(table.orgId),
-      modify: orgRls(table.orgId),
-    }),
-  ],
-).enableRLS();
-
-export const orgActivityLog = pgTable(
-  "org_activity_log",
-  {
-    id: serial().primaryKey(),
-    guid: uuid("guid").defaultRandom(),
-    action: text("action").notNull(),
-    userId: text("user_id"),
-    summary: text("summary"),
-    details: jsonb("details"),
-    orgId: text("org_id").notNull(),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-  },
-  (table) => [
-    unique("org_activity_log_guid_idx").on(table.guid),
-    index("org_activity_log_org_created_idx").on(table.orgId, table.createdAt),
-    crudPolicy({
-      role: authenticatedRole,
-      read: orgRls(table.orgId),
-      modify: orgRls(table.orgId),
-    }),
-  ],
-).enableRLS();
-
-export const cardPriceChanges = pgTable(
-  "card_price_changes",
-  {
-    id: serial().primaryKey(),
-    orgId: text("org_id").notNull(),
-    collectionCardId: integer("collection_card_id"),
-    scanGuid: uuid("scan_guid"),
-    cardName: text("card_name").notNull().default(""),
-    setCode: text("set_code"),
-    collectorNumber: text("collector_number"),
-    isFoil: boolean("is_foil").notNull().default(false),
-    condition: text("condition"),
-    previousPrice: doublePrecision("previous_price"),
-    nextPrice: doublePrecision("next_price"),
-    currency: text("currency").notNull(),
-    source: text("source").notNull(),
-    ruleId: text("rule_id"),
-    ruleName: text("rule_name"),
-    userId: text("user_id"),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-  },
-  (table) => [
-    index("card_price_changes_org_created_idx").on(table.orgId, table.createdAt.desc()),
     crudPolicy({
       role: authenticatedRole,
       read: orgRls(table.orgId),
@@ -1816,118 +1771,40 @@ export const orgDailyScanUsage = pgTable(
   ],
 ).enableRLS();
 
-export const binSetAudit = pgTable(
-  "bin_set_audit",
+export const auditLog = pgTable(
+  "audit_log",
   {
     id: serial().primaryKey(),
-    guid: uuid("guid").defaultRandom(),
-    binSetGuid: text("bin_set_guid").notNull(),
-    snapshot: jsonb("snapshot").notNull(),
+    guid: uuid("guid").defaultRandom().notNull(),
     orgId: text("org_id").notNull(),
+    entityType: text("entity_type").notNull(),
+    entityId: text("entity_id").notNull(),
+    action: text("action").notNull(),
+    actorKind: text("actor_kind").notNull(),
+    actorUserId: text("actor_user_id"),
+    impersonatedByUserId: text("impersonated_by_user_id"),
+    apiKeyGuid: text("api_key_guid"),
+    before: jsonb("before"),
+    after: jsonb("after"),
+    summary: text("summary"),
+    details: jsonb("details"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
-    unique("bin_set_audit_guid_idx").on(table.guid),
-    crudPolicy({
-      role: authenticatedRole,
-      read: orgRls(table.orgId),
-      modify: orgRls(table.orgId),
-    }),
-  ],
-).enableRLS();
-
-export const binRouteAudit = pgTable(
-  "bin_route_audit",
-  {
-    id: serial().primaryKey(),
-    guid: uuid("guid").defaultRandom(),
-    binNumber: integer("bin_number").notNull(),
-    module: integer("module").notNull(),
-    direction: text("direction").notNull(),
-    orgId: text("org_id").notNull(),
-    deviceId: integer("device_id").notNull(),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-  },
-  (table) => [
-    unique("bin_route_audit_guid_idx").on(table.guid),
-    crudPolicy({
-      role: authenticatedRole,
-      read: orgRls(table.orgId),
-      modify: orgRls(table.orgId),
-    }),
-  ],
-).enableRLS();
-
-export const binHeightAudit = pgTable(
-  "bin_height_audit",
-  {
-    id: serial().primaryKey(),
-    guid: uuid("guid").defaultRandom(),
-    binNumber: integer("bin_number").notNull(),
-    height: doublePrecision("height").notNull(),
-    orgId: text("org_id").notNull(),
-    deviceId: integer("device_id").notNull(),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-  },
-  (table) => [
-    unique("bin_height_audit_guid_idx").on(table.guid),
-    crudPolicy({
-      role: authenticatedRole,
-      read: orgRls(table.orgId),
-      modify: orgRls(table.orgId),
-    }),
-  ],
-).enableRLS();
-
-export const moduleConfigAudit = pgTable(
-  "module_config_audit",
-  {
-    id: serial().primaryKey(),
-    guid: uuid("guid").defaultRandom(),
-    moduleNumber: integer("module_number").notNull(),
-    orgId: text("org_id").notNull(),
-    deviceId: integer("device_id").notNull(),
-    bottomClosed: integer("bottom_closed").notNull(),
-    bottomOpen: integer("bottom_open").notNull(),
-    paddleClosed: integer("paddle_closed").notNull(),
-    paddleOpen: integer("paddle_open").notNull(),
-    pusherLeft: integer("pusher_left").notNull(),
-    pusherNeutral: integer("pusher_neutral").notNull(),
-    pusherRight: integer("pusher_right").notNull(),
-    pusherHoldDuration: integer("pusher_hold_duration").notNull().default(150),
-    paddleCloseDelay: integer("paddle_close_delay").notNull().default(150),
-    paddleOpenDelay: integer("paddle_open_delay").notNull().default(300),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-  },
-  (table) => [
-    unique("module_config_audit_guid_idx").on(table.guid),
-    crudPolicy({
-      role: authenticatedRole,
-      read: orgRls(table.orgId),
-      modify: orgRls(table.orgId),
-    }),
-  ],
-).enableRLS();
-
-export const feederConfigAudit = pgTable(
-  "feeder_config_audit",
-  {
-    id: serial().primaryKey(),
-    guid: uuid("guid").defaultRandom(),
-    orgId: text("org_id").notNull(),
-    deviceId: integer("device_id").notNull(),
-    speed: integer("speed").notNull(),
-    duration: integer("duration").notNull(),
-    pulseDuration: integer("pulse_duration").notNull(),
-    pauseDuration: integer("pause_duration").notNull(),
-    settleDuration: integer("settle_duration").notNull(),
-    reverseSpeed: integer("reverse_speed").notNull().default(333),
-    reverseDuration: integer("reverse_duration").notNull().default(0),
-    feedRetryCount: integer("feed_retry_count").notNull().default(1),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-  },
-  (table) => [
-    unique("feeder_config_audit_guid_idx").on(table.guid),
+    unique("audit_log_guid_idx").on(table.guid),
+    index("audit_log_entity_idx").on(
+      table.orgId,
+      table.entityType,
+      table.entityId,
+      table.createdAt.desc(),
+    ),
+    index("audit_log_org_action_idx").on(
+      table.orgId,
+      table.action,
+      table.createdAt.desc(),
+    ),
+    index("audit_log_org_created_idx").on(table.orgId, table.createdAt.desc()),
+    apiServiceOrgInsert(table.orgId),
     crudPolicy({
       role: authenticatedRole,
       read: orgRls(table.orgId),

@@ -25,7 +25,9 @@ import type { FillLocationRow } from "../../lib/interfaces/storage-locations";
 import type { BinRow } from "../../lib/interfaces/bins";
 import { listOrgDevices } from "../../lib/devices";
 import type { Transaction } from "../../db";
-import { bins, binSetAudit, binSets } from "../../db/schema";
+import { bins, binSets } from "../../db/schema";
+import { CONFIG_AUDIT_ACTIONS } from "../../lib/constants/audit";
+import type { AuditRecorder } from "../../lib/interfaces/audit";
 
 export async function getModuleCount(
   tx: Transaction,
@@ -387,6 +389,7 @@ export async function loadBinConfigs(
 
 export async function snapshotBinSet(
   tx: Transaction,
+  audit: AuditRecorder,
   binSetId: number,
   binSetGuid: string,
   orgId: string,
@@ -427,7 +430,12 @@ export async function snapshotBinSet(
     pickList: r.isCatchAll ? null : toPickList(r.pickList),
     repackPriority: r.repackPriority,
   }));
-  await tx.insert(binSetAudit).values({ binSetGuid, snapshot, orgId });
+  await audit.record({
+    entityType: "binSet",
+    entityId: binSetGuid,
+    action: CONFIG_AUDIT_ACTIONS.binSet.saved,
+    after: snapshot,
+  });
 }
 
 export async function resolveGameId(

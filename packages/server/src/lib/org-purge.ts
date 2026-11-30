@@ -3,11 +3,9 @@ import { db, type Transaction } from "../db";
 import { deleteShortLinks } from "./shortener-client";
 import {
   accuracyChecks,
-  binHeightAudit,
+  auditLog,
   binHeights,
-  binRouteAudit,
   binRoutes,
-  binSetAudit,
   binSets,
   cardReservations,
   bins,
@@ -18,7 +16,6 @@ import {
   orgCardStats,
   deviceAlerts,
   devices,
-  feederConfigAudit,
   feederConfigs,
   fulfilmentOrders,
   shopCatalogs,
@@ -26,11 +23,9 @@ import {
   tradeOffers,
   shareLinks,
   intakeLots,
-  moduleConfigAudit,
   moduleConfigs,
   apiKeyUsageDaily,
   orgApiKeys,
-  orgActivityLog,
   orgBilling,
   orgInventorySnapshots,
   collectionValueSnapshots,
@@ -142,7 +137,7 @@ export async function purgeOrgData(
     ),
     ...purgedProfiles.filter((row) => row.isPublished).map((row) => row.handle),
   ]);
-  await tx.delete(orgActivityLog).where(eq(orgActivityLog.orgId, orgId));
+  await tx.delete(auditLog).where(eq(auditLog.orgId, orgId));
   await tx.delete(apiKeyUsageDaily).where(eq(apiKeyUsageDaily.orgId, orgId));
   await tx.delete(orgApiKeys).where(eq(orgApiKeys.orgId, orgId));
   await tx.delete(statsSyncKeys).where(eq(statsSyncKeys.orgId, orgId));
@@ -171,12 +166,6 @@ export async function purgeOrgData(
   await tx.delete(moduleConfigs).where(eq(moduleConfigs.orgId, orgId));
   await tx.delete(feederConfigs).where(eq(feederConfigs.orgId, orgId));
   await tx.delete(devices).where(eq(devices.orgId, orgId));
-
-  await tx.delete(binSetAudit).where(eq(binSetAudit.orgId, orgId));
-  await tx.delete(binRouteAudit).where(eq(binRouteAudit.orgId, orgId));
-  await tx.delete(binHeightAudit).where(eq(binHeightAudit.orgId, orgId));
-  await tx.delete(moduleConfigAudit).where(eq(moduleConfigAudit.orgId, orgId));
-  await tx.delete(feederConfigAudit).where(eq(feederConfigAudit.orgId, orgId));
 
   await tx.delete(orgSettings).where(eq(orgSettings.orgId, orgId));
 }

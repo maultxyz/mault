@@ -1,6 +1,8 @@
 import { Hono } from "hono";
-import { authQuery } from "../../db";
-import { binRouteAudit, binRoutes } from "../../db/schema";
+import { auditedQuery } from "../../lib/audit/audited-query";
+import { binRoutes } from "../../db/schema";
+import { findAuditEntry } from "../../lib/audit/audit-log";
+import { CONFIG_AUDIT_ACTIONS } from "../../lib/constants/audit";
 import { getDeviceByGuid } from "../../lib/devices";
 import {
   rejectWhileImpersonating,
@@ -9,6 +11,7 @@ import {
   type AppEnv,
 } from "../../middleware/auth";
 import { buildRoutes } from "./shared";
+import { toBinRoute } from "./shared";
 
 export const revertBinRouteRoute = new Hono<AppEnv>().post(
   "/history/:entryGuid/revert",
@@ -19,15 +22,17 @@ export const revertBinRouteRoute = new Hono<AppEnv>().post(
     const orgId = c.get("orgId");
     const deviceGuid = c.req.param("guid") as string;
     const entryGuid = c.req.param("entryGuid");
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       const device = await getDeviceByGuid(tx, orgId, deviceGuid);
       if (!device) return { success: false, message: "Device not found." };
-      const entry = await tx.query.binRouteAudit.findFirst({
-        where: (t, { eq, and }) =>
-          and(eq(t.guid, entryGuid), eq(t.deviceId, device.id)),
-      });
-      if (!entry)
+      const auditEntry = await findAuditEntry(
+        tx,
+        { orgId, entityType: "binRoute", entityId: device.id },
+        entryGuid,
+      );
+      if (!auditEntry)
         return { success: false, message: "Audit record not found." };
+      const entry = toBinRoute(auditEntry.after as Parameters<typeof toBinRoute>[0]);
 
       const values = {
         binNumber: entry.binNumber,
@@ -45,7 +50,13 @@ export const revertBinRouteRoute = new Hono<AppEnv>().post(
           set: { ...values, isDeleted: false, updatedAt: new Date() },
         });
 
-      await tx.insert(binRouteAudit).values(values);
+      await audit.record({
+        entityType: "binRoute",
+        entityId: device.id,
+        action: CONFIG_AUDIT_ACTIONS.binRoute.reverted,
+        before: { revertedEntryGuid: entryGuid },
+        after: entry,
+      });
 
       const rows = await tx.query.binRoutes.findMany({
         where: (t, { eq, and }) =>

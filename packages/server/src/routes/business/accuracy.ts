@@ -37,6 +37,7 @@ import {
   notFound,
   readJson,
 } from "./shared";
+import { withCardAudit } from "../../lib/audit/card-changes";
 import type { StoredAccuracySample } from "../../lib/interfaces/business";
 import {
   BUSINESS_UPGRADE_REQUIRED_RESULT,
@@ -145,7 +146,7 @@ async function findCheck(tx: Transaction, orgId: string, guid: string) {
 
 export const accuracyRoute = new Hono<AppEnv>()
   .get("/accuracy", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx) => {
+    businessQuery(c, async (tx, access, audit) => {
       const orgId = c.get("orgId");
       const batch = await findBatch(
         tx,
@@ -225,7 +226,7 @@ export const accuracyRoute = new Hono<AppEnv>()
     ) {
       return c.json({ success: false, message: "Invalid spot check." }, 400);
     }
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       const orgId = c.get("orgId");
       const batch = await findBatch(
@@ -266,7 +267,7 @@ export const accuracyRoute = new Hono<AppEnv>()
     });
   })
   .get("/accuracy/checks/:guid", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx) => {
+    businessQuery(c, async (tx, access, audit) => {
       const orgId = c.get("orgId");
       const found = await findCheck(tx, orgId, c.req.param("guid"));
       if (!found) return notFound(SPOT_CHECK_NOT_FOUND_MESSAGE);
@@ -333,7 +334,7 @@ export const accuracyRoute = new Hono<AppEnv>()
     if (typeof body.scanId !== "string") {
       return c.json({ success: false, message: "Invalid sample." }, 400);
     }
-    return businessQuery(c, async (tx) => {
+    return businessQuery(c, async (tx, access, audit) => {
       const orgId = c.get("orgId");
       const found = await findCheck(tx, orgId, c.req.param("guid"));
       if (!found) return notFound(SPOT_CHECK_NOT_FOUND_MESSAGE);
@@ -349,25 +350,26 @@ export const accuracyRoute = new Hono<AppEnv>()
         .set({ samples, updatedAt: new Date() })
         .where(eq(accuracyChecks.id, found.check.id));
       if (result === "correct") {
-        await tx
-          .update(collectionCards)
-          .set({
-            isReviewed: true,
-            isAutoReviewed: false,
-            lowConfidenceMatch: false,
-          })
-          .where(
-            and(
-              eq(collectionCards.guid, sample.scanId),
-              eq(collectionCards.orgId, orgId),
-            ),
-          );
+        const sampledCardWhere = and(
+          eq(collectionCards.guid, sample.scanId),
+          eq(collectionCards.orgId, orgId),
+        )!;
+        await withCardAudit(tx, audit, { where: sampledCardWhere }, () =>
+          tx
+            .update(collectionCards)
+            .set({
+              isReviewed: true,
+              isAutoReviewed: false,
+              lowConfidenceMatch: false,
+            })
+            .where(sampledCardWhere),
+        );
       }
       return { success: true, data: null };
     });
   })
   .post("/accuracy/checks/:guid/complete", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx) => {
+    businessQuery(c, async (tx, access, audit) => {
       const orgId = c.get("orgId");
       const found = await findCheck(tx, orgId, c.req.param("guid"));
       if (!found) return notFound(SPOT_CHECK_NOT_FOUND_MESSAGE);
@@ -381,9 +383,7 @@ export const accuracyRoute = new Hono<AppEnv>()
         { guid: found.collectionGuid, name: found.collectionName },
         found.lotGuid,
       );
-      await logActivity(tx, {
-        orgId,
-        userId: c.get("userId"),
+      await logActivity(audit, {
         action: "accuracy.completed",
         summary: found.collectionName,
         details: {
@@ -397,7 +397,7 @@ export const accuracyRoute = new Hono<AppEnv>()
     }),
   )
   .delete("/accuracy/checks/:guid", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx) => {
+    businessQuery(c, async (tx, access, audit) => {
       const found = await findCheck(tx, c.get("orgId"), c.req.param("guid"));
       if (!found) return notFound(SPOT_CHECK_NOT_FOUND_MESSAGE);
       await tx

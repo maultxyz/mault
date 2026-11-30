@@ -5,7 +5,10 @@ import {
 } from "@magic-vault/shared";
 import { sql } from "drizzle-orm";
 import type { Context } from "hono";
-import { authQuery, type Transaction } from "../../db";
+import type { Transaction } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
+import { withCardAudit } from "../../lib/audit/card-changes";
+import type { AuditRecorder } from "../../lib/interfaces/audit";
 import { loadBusinessAccess } from "../../lib/business-access";
 import { collectionCards } from "../../db/schema";
 import { COST_UPDATE_CHUNK_SIZE } from "../../lib/constants/business";
@@ -22,11 +25,15 @@ export function notFound(message: string): BusinessResult {
 
 export async function businessQuery(
   c: Context<AppEnv>,
-  run: (tx: Transaction, access: BusinessAccess) => Promise<BusinessResult>,
+  run: (
+    tx: Transaction,
+    access: BusinessAccess,
+    audit: AuditRecorder,
+  ) => Promise<BusinessResult>,
 ) {
   try {
-    const result = await authQuery(c.get("jwtClaims"), async (tx) =>
-      run(tx, await loadBusinessAccess(tx, c.get("orgId"), c.get("orgRole"))),
+    const result = await auditedQuery(c, async (tx, audit) =>
+      run(tx, await loadBusinessAccess(tx, c.get("orgId"), c.get("orgRole")), audit),
     );
     return c.json(result);
   } catch (err) {
@@ -55,6 +62,26 @@ export function toMoney(value: unknown): number | null {
 }
 
 export async function updateAcquisitionCosts(
+  tx: Transaction,
+  audit: AuditRecorder,
+  input: AcquisitionCostUpdate,
+): Promise<void> {
+  if (input.rows.length === 0) return;
+  const scanIds = input.rows.map((row) => row.scanId);
+  await withCardAudit(
+    tx,
+    audit,
+    {
+      where: sql`${collectionCards.orgId} = ${input.orgId} AND ${collectionCards.guid} IN (${sql.join(
+        scanIds.map((scanId) => sql`${scanId}::uuid`),
+        sql`, `,
+      )})`,
+    },
+    () => writeAcquisitionCosts(tx, input),
+  );
+}
+
+async function writeAcquisitionCosts(
   tx: Transaction,
   input: AcquisitionCostUpdate,
 ): Promise<void> {

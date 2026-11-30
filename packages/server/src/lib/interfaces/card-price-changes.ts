@@ -1,8 +1,26 @@
 import type { CardPriceChangeSource, SellPriceConfig } from "@magic-vault/shared";
-import type { cardPriceChanges } from "../../db/schema";
 import type { RepriceCardRow } from "./reprice";
 
-export type CardPriceChangeInsert = typeof cardPriceChanges.$inferInsert;
+export interface CardPriceChangeInsert {
+  collectionCardId: number;
+  scanGuid: string;
+  cardName: string;
+  setCode: string | null;
+  collectorNumber: string | null;
+  isFoil: boolean;
+  condition: string | null;
+  previousPrice: number | null;
+  nextPrice: number | null;
+  currency: string;
+  source: CardPriceChangeSource;
+  ruleId: string | null;
+  ruleName: string | null;
+}
+
+export type CardPriceChangeDetails = Omit<
+  CardPriceChangeInsert,
+  "collectionCardId" | "previousPrice" | "nextPrice"
+>;
 
 export interface CardPriceChangeValues {
   previousPrice: number | null;
@@ -11,10 +29,8 @@ export interface CardPriceChangeValues {
 }
 
 export interface CardPriceChangeContext {
-  orgId: string;
   currency: string;
   source: CardPriceChangeSource;
-  userId: string | null;
   ruleNames: Map<string, string>;
 }
 
@@ -24,9 +40,7 @@ export interface EffectiveSellPrice {
 }
 
 export interface ManualSellPriceChanges {
-  orgId: string;
   currency: string;
-  userId: string | null;
   config: SellPriceConfig;
   pricesBefore: Map<string, EffectiveSellPrice>;
   pricesAfter: Map<string, EffectiveSellPrice>;

@@ -7,6 +7,8 @@ import {
 } from "@magic-vault/shared";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { authQuery, type Transaction } from "../db";
+import { automaticAuditRecorder } from "./audit/audit-log";
+import { withCardAudit } from "./audit/card-changes";
 import { collectionCards, collections, games } from "../db/schema";
 import {
   attachMatchedCards,
@@ -166,23 +168,24 @@ async function saveDecisions(
   const confirmedScanIds = checked
     .filter(({ decision }) => decision.verdict === "confirmed")
     .map(({ row }) => row.scanId);
+  const confirmedCardsWhere = and(
+    eq(collectionCards.orgId, orgId),
+    eq(collectionCards.isReviewed, false),
+    inArray(collectionCards.guid, confirmedScanIds),
+  )!;
   const reviewed =
     confirmedScanIds.length > 0
-      ? await tx
-          .update(collectionCards)
-          .set({
-            isReviewed: true,
-            isAutoReviewed: true,
-            lowConfidenceMatch: false,
-          })
-          .where(
-            and(
-              eq(collectionCards.orgId, orgId),
-              eq(collectionCards.isReviewed, false),
-              inArray(collectionCards.guid, confirmedScanIds),
-            ),
-          )
-          .returning({ scanId: collectionCards.guid })
+      ? await withCardAudit(tx, automaticAuditRecorder(tx, orgId), { where: confirmedCardsWhere }, () =>
+          tx
+            .update(collectionCards)
+            .set({
+              isReviewed: true,
+              isAutoReviewed: true,
+              lowConfidenceMatch: false,
+            })
+            .where(confirmedCardsWhere)
+            .returning({ scanId: collectionCards.guid }),
+        )
       : [];
   for (const [scanId, alternativeMatches] of suggestedAlternatives) {
     await tx

@@ -28,7 +28,7 @@ export const cardPricingRoute = new Hono<AppEnv>()
     if (!UUID_PATTERN.test(scanId)) {
       return c.json({ success: false, message: "Invalid card." }, 400);
     }
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       const data = await loadCardPricing(tx, c.get("orgId"), scanId, access.canViewCosts);
       return data ? { success: true, data } : notFound("Card not found.");
     });
@@ -39,7 +39,7 @@ export const cardPricingRoute = new Hono<AppEnv>()
       return c.json({ success: false, message: "Invalid request." }, 400);
     }
     const request = parsed.data;
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
@@ -68,18 +68,14 @@ export const cardPricingRoute = new Hono<AppEnv>()
         )
         .returning({ guid: collectionCards.guid });
       if (updated.length > 0) {
-        await recordManualSellPriceChanges(tx, {
-          orgId,
+        await recordManualSellPriceChanges(audit, {
           currency,
-          userId: c.get("userId"),
           config,
           pricesBefore,
           pricesAfter: await loadEffectiveSellPrices(tx, orgId, pricing, config, request.scanIds),
           keepsRulePrice: request.mode === "default",
         });
-        await logActivity(tx, {
-          orgId,
-          userId: c.get("userId"),
+        await logActivity(audit, {
           action: "cards.sellPriceSet",
           summary:
             request.mode === "default"
@@ -100,7 +96,7 @@ export const cardPricingRoute = new Hono<AppEnv>()
       return c.json({ success: false, message: "Invalid request." }, 400);
     }
     const request = parsed.data;
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canViewCosts) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
@@ -127,16 +123,14 @@ export const cardPricingRoute = new Hono<AppEnv>()
               cards.map((card) => (card.price == null ? 0 : Number(card.price))),
               request.amount,
             );
-      await updateAcquisitionCosts(tx, {
+      await updateAcquisitionCosts(tx, audit, {
         orgId,
         currency,
         acquiredAt: new Date(),
         rows: cards.map((card, index) => ({ scanId: card.scanId!, cost: costs[index] ?? 0 })),
       });
       if (cards.length > 0) {
-        await logActivity(tx, {
-          orgId,
-          userId: c.get("userId"),
+        await logActivity(audit, {
           action: "cost.set",
           summary: `${request.amount} ${currency}`,
           details: { count: cards.length, mode: request.mode, amount: request.amount, currency },

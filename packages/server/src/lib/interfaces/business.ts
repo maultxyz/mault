@@ -5,8 +5,6 @@ import type {
 } from "@magic-vault/shared";
 
 export interface ActivityLogInput {
-  orgId: string;
-  userId: string | null;
   action: ActivityAction;
   summary?: string | null;
   details?: Record<string, unknown> | null;

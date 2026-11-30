@@ -6,7 +6,8 @@ import {
 } from "@magic-vault/shared";
 import { and, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
+import { withCardAudit } from "../../lib/audit/card-changes";
 import { collectionCards } from "../../db/schema";
 import { BUSINESS_CARD_TAGS_NEED_BUSINESS_TOOLS } from "../../lib/constants/collections";
 import { marketplaceListedTagsSql } from "../../lib/marketplace-listings";
@@ -34,7 +35,7 @@ export const setCollectionCardTagsRoute = new Hono<AppEnv>().post(
     const changes = cardTagChanges(tags, enabled);
     const usesListingTags = tags.some(isBusinessCardTag);
     const isStaff = usesListingTags && (await isPlatformStaff(c.get("userId")));
-    const changedScanIds = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const changedScanIds = await auditedQuery(c, async (tx, audit) => {
       if (
         usesListingTags &&
         !(
@@ -44,7 +45,12 @@ export const setCollectionCardTagsRoute = new Hono<AppEnv>().post(
       ) {
         return null;
       }
-      const rows = await tx
+      const taggedCardsWhere = and(
+        sql`${collectionCards.guid} = ANY(${uuidArraySql(scanIds)})`,
+        eq(collectionCards.orgId, orgId),
+      )!;
+      const rows = await withCardAudit(tx, audit, { where: taggedCardsWhere }, () =>
+        tx
         .update(collectionCards)
         .set({
           isDownloaded: changes.isDownloaded,
@@ -65,13 +71,9 @@ export const setCollectionCardTagsRoute = new Hono<AppEnv>().post(
             new Date(),
           ),
         })
-        .where(
-          and(
-            sql`${collectionCards.guid} = ANY(${uuidArraySql(scanIds)})`,
-            eq(collectionCards.orgId, orgId),
-          ),
-        )
-        .returning({ scanId: collectionCards.guid });
+        .where(taggedCardsWhere)
+        .returning({ scanId: collectionCards.guid }),
+      );
       return rows.map((row) => row.scanId!);
     });
     if (!changedScanIds) {
