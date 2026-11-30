@@ -1,4 +1,5 @@
 import { db } from "../db";
+import { automaticAuditRecorder } from "./audit/audit-log";
 import { loadSellPriceConfig } from "./card-pricing";
 import { NEW_CARD_PRICING_DELAY_MS } from "./constants/reprice";
 import { invalidateOrgReadCaches } from "./org-read-cache";
@@ -24,7 +25,7 @@ async function priceUnpricedCards(orgId: string): Promise<void> {
       apply: true,
       onlyUnpriced: true,
       changeSource: "newCard",
-      userId: null,
+      audit: automaticAuditRecorder(db, orgId),
     });
     if (summary.cardCount > 0) invalidateOrgReadCaches(orgId);
   } catch (err) {

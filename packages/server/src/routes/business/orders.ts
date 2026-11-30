@@ -41,6 +41,7 @@ import { loadCardSellPrices } from "../../lib/card-pricing";
 import { uuidArraySql } from "../../lib/sql-arrays";
 import { Hono } from "hono";
 import type { Transaction } from "../../db";
+import type { AuditRecorder } from "../../lib/interfaces/audit";
 import {
   bins,
   binSets,
@@ -157,6 +158,7 @@ async function allocateOrderRow(
 
 async function cancelOrderRow(
   tx: Transaction,
+  audit: AuditRecorder,
   orgId: string,
   userId: string,
   row: OrderRow,
@@ -168,9 +170,7 @@ async function cancelOrderRow(
     .set({ status: "cancelled", closedAt: now, closedByUserId: userId, updatedAt: now })
     .where(eq(fulfilmentOrders.id, row.id));
   await unlinkCardReservationPick(tx, orgId, row.id);
-  await logActivity(tx, {
-    orgId,
-    userId,
+  await logActivity(audit, {
     action: "order.cancelled",
     summary: row.name,
     details: { orderGuid: row.guid },
@@ -200,7 +200,7 @@ export const ordersRoute = new Hono<AppEnv>()
     const params = parsePageParams(c);
     const search = parseBusinessListSearch(c);
     const status = parseBusinessListStatus(c, FULFILMENT_ORDER_STATUSES);
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       const pattern = search ? containsLikePattern(search) : null;
       const scope = and(
         eq(fulfilmentOrders.orgId, c.get("orgId")),
@@ -267,7 +267,7 @@ export const ordersRoute = new Hono<AppEnv>()
       return c.json({ success: false, message: "Invalid pick." }, 400);
     }
     const productNames = await loadOrderLineProductNames(lines);
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
@@ -285,9 +285,7 @@ export const ordersRoute = new Hono<AppEnv>()
           createdByUserId: c.get("userId"),
         })
         .returning({ guid: fulfilmentOrders.guid });
-      await logActivity(tx, {
-        orgId,
-        userId: c.get("userId"),
+      await logActivity(audit, {
         action: "order.created",
         summary: name,
         details: {
@@ -300,7 +298,7 @@ export const ordersRoute = new Hono<AppEnv>()
     });
   })
   .get("/orders/:guid", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx, access) => {
+    businessQuery(c, async (tx, access, audit) => {
       const orgId = c.get("orgId");
       const row = await findOrder(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(PICK_NOT_FOUND_MESSAGE);
@@ -353,7 +351,7 @@ export const ordersRoute = new Hono<AppEnv>()
       return c.json({ success: false, message: "Invalid pick." }, 400);
     }
     const productNames = await loadOrderLineProductNames(lines);
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
@@ -383,9 +381,7 @@ export const ordersRoute = new Hono<AppEnv>()
           updatedAt: new Date(),
         })
         .where(eq(fulfilmentOrders.id, row.id));
-      await logActivity(tx, {
-        orgId,
-        userId: c.get("userId"),
+      await logActivity(audit, {
         action: "order.updated",
         summary: name,
         details: {
@@ -398,7 +394,7 @@ export const ordersRoute = new Hono<AppEnv>()
     });
   })
   .post("/orders/:guid/allocate", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx, access) => {
+    businessQuery(c, async (tx, access, audit) => {
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const row = await findOrder(tx, orgId, c.req.param("guid"));
@@ -417,7 +413,7 @@ export const ordersRoute = new Hono<AppEnv>()
     const removedByCollection = new Map<string, string[]>();
     const imageKeys: (string | null)[] = [];
     let committed = false;
-    const response = await businessQuery(c, async (tx, access) => {
+    const response = await businessQuery(c, async (tx, access, audit) => {
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const row = await findOrder(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(PICK_NOT_FOUND_MESSAGE);
@@ -512,9 +508,7 @@ export const ordersRoute = new Hono<AppEnv>()
           updatedAt: now,
         })
         .where(eq(fulfilmentOrders.id, row.id));
-      await logActivity(tx, {
-        orgId,
-        userId: c.get("userId"),
+      await logActivity(audit, {
         action: "order.fulfilled",
         summary: row.name,
         details: {
@@ -545,7 +539,7 @@ export const ordersRoute = new Hono<AppEnv>()
       return c.json({ success: false, message: "Invalid picked cards." }, 400);
     }
     const isPicked = body.isPicked;
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const row = await findOrderForUpdate(tx, c.get("orgId"), c.req.param("guid"));
       if (!row) return notFound(PICK_NOT_FOUND_MESSAGE);
@@ -560,7 +554,7 @@ export const ordersRoute = new Hono<AppEnv>()
   })
   .put("/orders/:guid/order-bins", requireAuth, requireOrg, async (c) => {
     const body = await readJson<OrderBinsInput>(c);
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
@@ -579,9 +573,7 @@ export const ordersRoute = new Hono<AppEnv>()
         .update(fulfilmentOrders)
         .set({ orderBins, updatedAt: new Date() })
         .where(eq(fulfilmentOrders.id, row.id));
-      await logActivity(tx, {
-        orgId,
-        userId: c.get("userId"),
+      await logActivity(audit, {
         action: "order.updated",
         summary: row.name,
         details: { orderGuid: row.guid, orderBins },
@@ -590,7 +582,7 @@ export const ordersRoute = new Hono<AppEnv>()
     });
   })
   .post("/orders/:guid/sort-preset", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx, access) => {
+    businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
@@ -659,9 +651,7 @@ export const ordersRoute = new Hono<AppEnv>()
         await normalizeOverflowBins(tx, preset.id);
         presets.push({ guid: preset.guid!, name, gameKey });
       }
-      await logActivity(tx, {
-        orgId,
-        userId: c.get("userId"),
+      await logActivity(audit, {
         action: "order.sortPresetCreated",
         summary: row.name,
         details: {
@@ -674,17 +664,17 @@ export const ordersRoute = new Hono<AppEnv>()
     }),
   )
   .post("/orders/:guid/cancel", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx, access) => {
+    businessQuery(c, async (tx, access, audit) => {
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const row = await findOrder(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(PICK_NOT_FOUND_MESSAGE);
-      const failure = await cancelOrderRow(tx, orgId, c.get("userId"), row);
+      const failure = await cancelOrderRow(tx, audit, orgId, c.get("userId"), row);
       return failure ? { success: false, message: failure } : { success: true, data: null };
     }),
   )
   .delete("/orders/:guid", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx, access) => {
+    businessQuery(c, async (tx, access, audit) => {
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const row = await findOrder(tx, c.get("orgId"), c.req.param("guid"));
       if (!row) return notFound(PICK_NOT_FOUND_MESSAGE);
@@ -693,7 +683,7 @@ export const ordersRoute = new Hono<AppEnv>()
     }),
   )
   .get("/orders/:guid/lines/:lineIndex/substitutes", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx, access) => {
+    businessQuery(c, async (tx, access, audit) => {
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const row = await findOrder(tx, orgId, c.req.param("guid"));
@@ -712,7 +702,7 @@ export const ordersRoute = new Hono<AppEnv>()
     if (!UUID_PATTERN.test(scanId) || !Number.isInteger(lineIndex) || lineIndex < 0) {
       return c.json({ success: false, message: "Invalid substitute." }, 400);
     }
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const row = await findOrder(tx, orgId, c.req.param("guid"));
@@ -741,9 +731,7 @@ export const ordersRoute = new Hono<AppEnv>()
         .update(fulfilmentOrders)
         .set({ lines: allocated, updatedAt: new Date() })
         .where(eq(fulfilmentOrders.id, row.id));
-      await logActivity(tx, {
-        orgId,
-        userId: c.get("userId"),
+      await logActivity(audit, {
         action: "order.updated",
         summary: row.name,
         details: { orderGuid: row.guid, substitutedLine: line.name, scanId },
@@ -753,7 +741,7 @@ export const ordersRoute = new Hono<AppEnv>()
   })
   .post("/orders/bulk", requireAuth, requireOrg, async (c) => {
     const input = await readJson<OrderBulkActionInput>(c);
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const action = ORDER_BULK_ACTIONS.find((candidate) => candidate === input.action);
       const orderGuids = Array.isArray(input.orderGuids)
@@ -776,7 +764,7 @@ export const ordersRoute = new Hono<AppEnv>()
           action === "allocate"
             ? await allocateOrderRow(tx, orgId, row)
             : action === "cancel"
-              ? await cancelOrderRow(tx, orgId, c.get("userId"), row)
+              ? await cancelOrderRow(tx, audit, orgId, c.get("userId"), row)
               : await deleteOrderRow(tx, row);
         if (!failure) updated += 1;
       }

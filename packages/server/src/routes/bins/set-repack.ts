@@ -1,7 +1,7 @@
 import type { BinRuleGroup, RepackSlot } from "@magic-vault/shared";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
 import { binSets } from "../../db/schema";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { clearAllBinRules, loadSets, snapshotBinSet } from "./shared";
@@ -37,7 +37,7 @@ export const setRepackRoute = new Hono<AppEnv>().put(
       repackSiftRules?: BinRuleGroup | null;
       repackMultiplePacks?: boolean;
     }>();
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       const target = await tx.query.binSets.findFirst({
         where: (t, { eq, and }) =>
           and(eq(t.guid, guid), eq(t.orgId, orgId), eq(t.isDeleted, false)),
@@ -57,7 +57,7 @@ export const setRepackRoute = new Hono<AppEnv>().put(
       }
 
       if (isRepackMode && !target.isRepackMode) {
-        await snapshotBinSet(tx, target.id, target.guid!, orgId);
+        await snapshotBinSet(tx, audit, target.id, target.guid!, orgId);
         await clearAllBinRules(tx, target.id);
       }
 

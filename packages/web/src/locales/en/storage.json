@@ -238,7 +238,6 @@
   },
   "labels": {
     "printLabel": "Print label",
-    "printLabels": "Print labels",
     "page": {
       "title": "Storage labels",
       "description": "Print QR labels for your boxes and binders. Scan one with the MAULT app to open that location's cards."

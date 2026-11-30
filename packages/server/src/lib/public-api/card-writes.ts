@@ -1,10 +1,13 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { Transaction } from "../../db";
+import { withCardAudit } from "../audit/card-changes";
+import type { AuditRecorder } from "../interfaces/audit";
 import type {
   PublicApiCardWriteResult,
   PublicApiDeletedCard,
 } from "../interfaces/public-api";
 import { loadPublicApiCard } from "./cards";
+import { collectionCards } from "../../db/schema";
 
 function liveCardSql(orgId: string, scanId: string): SQL {
   return sql`cc.guid = ${scanId}::uuid AND cc.org_id = ${orgId}
@@ -12,6 +15,10 @@ function liveCardSql(orgId: string, scanId: string): SQL {
       SELECT 1 FROM collections col
       WHERE col.id = cc.collection_id AND col.is_deleted = false
     )`;
+}
+
+function liveCardScopeSql(orgId: string, scanId: string): SQL {
+  return sql`${collectionCards.guid} = ${scanId}::uuid AND ${collectionCards.orgId} = ${orgId}`;
 }
 
 async function updatedCard(
@@ -27,21 +34,23 @@ async function updatedCard(
 
 export async function removePublicApiCardFromLocation(
   tx: Transaction,
+  audit: AuditRecorder,
   orgId: string,
   scanId: string,
 ): Promise<PublicApiCardWriteResult> {
-  const result = await tx.execute(sql`
+  const result = await withCardAudit(tx, audit, { where: liveCardScopeSql(orgId, scanId) }, () => tx.execute(sql`
     UPDATE collection_cards cc
     SET location_id = NULL, location_position = NULL,
       bin_emptied_at = coalesce(cc.bin_emptied_at, now())
     WHERE ${liveCardSql(orgId, scanId)}
     RETURNING cc.id
-  `);
+  `));
   return updatedCard(tx, orgId, result.rows, scanId);
 }
 
 export async function movePublicApiCard(
   tx: Transaction,
+  audit: AuditRecorder,
   orgId: string,
   scanId: string,
   locationGuid: string,
@@ -55,7 +64,7 @@ export async function movePublicApiCard(
   await tx.execute(
     sql`SELECT pg_advisory_xact_lock(hashtext(${`storage_location:${locationId}`}))`,
   );
-  const result = await tx.execute(sql`
+  const result = await withCardAudit(tx, audit, { where: liveCardScopeSql(orgId, scanId) }, () => tx.execute(sql`
     UPDATE collection_cards cc
     SET location_id = ${locationId},
         location_position = (
@@ -65,7 +74,7 @@ export async function movePublicApiCard(
         )
     WHERE ${liveCardSql(orgId, scanId)}
     RETURNING cc.id
-  `);
+  `));
   return updatedCard(tx, orgId, result.rows, scanId);
 }
 

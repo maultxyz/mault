@@ -17,7 +17,7 @@ async function handleReprice(c: Context<AppEnv>, apply: boolean) {
     return c.json({ success: false, message: "Invalid request." }, 400);
   }
   const scope = parsed.data;
-  return businessQuery(c, async (tx, access) => {
+  return businessQuery(c, async (tx, access, audit) => {
     if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
     if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
     const orgId = c.get("orgId");
@@ -27,12 +27,10 @@ async function handleReprice(c: Context<AppEnv>, apply: boolean) {
       apply,
       onlyUnpriced: false,
       changeSource: "reprice",
-      userId: c.get("userId"),
+      audit,
     });
     if (apply && data.changedCount > 0) {
-      await logActivity(tx, {
-        orgId,
-        userId: c.get("userId"),
+      await logActivity(audit, {
         action: "cards.repriced",
         summary: `${data.changedCount}`,
         details: {

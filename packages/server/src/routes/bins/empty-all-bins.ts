@@ -1,7 +1,7 @@
 import type { EmptyAllBinsInput } from "@magic-vault/shared";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
 import { storageLocations } from "../../db/schema";
 import { markBinsEmptied } from "../../lib/bin-emptying";
 import { UUID_PATTERN } from "../../lib/constants/validation";
@@ -74,7 +74,7 @@ export const emptyAllBinsRoute = new Hono<AppEnv>().post(
         400,
       );
     }
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       const gameId = await resolveGameId(tx, gameGuid);
       const activeBinSet = await tx.query.binSets.findFirst({
         where: (t) => activeBinSetWhere(t, orgId, gameId),
@@ -164,7 +164,7 @@ export const emptyAllBinsRoute = new Hono<AppEnv>().post(
             locationId = location.id;
             locationIds.set(locationGuid, locationId);
           }
-          const scanIds = await assignBinToLocation(tx, {
+          const scanIds = await assignBinToLocation(tx, audit, {
             binNumber,
             collectionId: collection.id,
             locationId,
@@ -183,11 +183,11 @@ export const emptyAllBinsRoute = new Hono<AppEnv>().post(
         }
       }
 
-      await markBinsEmptied(tx, orgId, emptiedBinNumbers, collection?.id);
+      await markBinsEmptied(tx, audit, orgId, emptiedBinNumbers, collection?.id);
       if (activeBinSet) await reclaimFillLocations(tx, activeBinSet.id);
 
       if (resetAutoAssignedRules && activeBinSet?.autoAssignField) {
-        await snapshotBinSet(tx, activeBinSet.id, activeBinSet.guid!, orgId);
+        await snapshotBinSet(tx, audit, activeBinSet.id, activeBinSet.guid!, orgId);
         await resetAutoAssignBins(tx, activeBinSet.id);
       }
 

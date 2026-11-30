@@ -1,7 +1,8 @@
 import { isValidBinHeight, type BinHeight } from "@magic-vault/shared";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
-import { binHeightAudit, binHeights } from "../../db/schema";
+import { auditedQuery } from "../../lib/audit/audited-query";
+import { binHeights } from "../../db/schema";
+import { CONFIG_AUDIT_ACTIONS } from "../../lib/constants/audit";
 import { getDeviceByGuid } from "../../lib/devices";
 import {
   rejectWhileImpersonating,
@@ -24,7 +25,7 @@ export const editBinHeightRoute = new Hono<AppEnv>().put(
     if (!Number.isInteger(binNumber) || !isValidBinHeight(height)) {
       return c.json({ success: false, message: "Invalid bin height." }, 400);
     }
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       const device = await getDeviceByGuid(tx, orgId, deviceGuid);
       if (!device) return { success: false, message: "Device not found." };
       const values = {
@@ -42,7 +43,12 @@ export const editBinHeightRoute = new Hono<AppEnv>().put(
           set: { ...values, isDeleted: false, updatedAt: new Date() },
         });
 
-      await tx.insert(binHeightAudit).values(values);
+      await audit.record({
+        entityType: "binHeight",
+        entityId: device.id,
+        action: CONFIG_AUDIT_ACTIONS.binHeight.updated,
+        after: toBinHeight(values),
+      });
 
       const rows = await tx.query.binHeights.findMany({
         where: (t, { eq, and }) =>

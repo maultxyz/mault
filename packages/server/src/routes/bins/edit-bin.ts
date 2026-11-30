@@ -1,7 +1,7 @@
 import type { BinRuleGroup, PickListInput } from "@magic-vault/shared";
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
 import { bins } from "../../db/schema";
 import { reclaimFillLocations } from "../../lib/storage-fill-claims";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
@@ -59,7 +59,7 @@ export const editBinRoute = new Hono<AppEnv>().put(
       pickList?: PickListInput | null;
       repackPriority?: number | null;
     }>();
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       const gameId = await resolveGameId(tx, gameGuid);
       const activeBinSet = await tx.query.binSets.findFirst({
         where: (t) => editableBinSetWhere(t, orgId, gameId, presetGuid),
@@ -156,7 +156,7 @@ export const editBinRoute = new Hono<AppEnv>().put(
       }
 
       await normalizeOverflowBins(tx, activeBinSet.id);
-      await snapshotBinSet(tx, activeBinSet.id, activeBinSet.guid!, orgId);
+      await snapshotBinSet(tx, audit, activeBinSet.id, activeBinSet.guid!, orgId);
 
       await reclaimFillLocations(tx, activeBinSet.id);
       return {

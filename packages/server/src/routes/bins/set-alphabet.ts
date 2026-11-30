@@ -1,7 +1,7 @@
 import { normalizeAlphabetPrefix } from "@magic-vault/shared";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
 import { binSets } from "../../db/schema";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { markBinsEmptied } from "../../lib/bin-emptying";
@@ -29,7 +29,7 @@ export const setAlphabetRoute = new Hono<AppEnv>().put(
     ) {
       return c.json({ success: false, message: "Invalid prefix." }, 400);
     }
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       const target = await tx.query.binSets.findFirst({
         where: (t, { eq, and }) =>
           and(eq(t.guid, guid), eq(t.orgId, orgId), eq(t.isDeleted, false)),
@@ -60,6 +60,7 @@ export const setAlphabetRoute = new Hono<AppEnv>().put(
       if (startsPass) {
         await markBinsEmptied(
           tx,
+          audit,
           orgId,
           target.bins.map((bin) => bin.binNumber),
         );

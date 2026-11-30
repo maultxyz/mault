@@ -59,6 +59,8 @@ import { CardDetailViewModeMenu } from "@/features/cards/components/card-detail-
 import { OcrRegionOverlay } from "@/features/cards/components/ocr-region-overlay";
 import { CardDetailActionsSheet } from "@/features/cards/components/card-detail-actions-sheet";
 import { DetailSection } from "@/features/cards/components/detail-section";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { CardActivityTimeline } from "@/features/cards/components/card-activity-timeline";
 import { CardTagsMenu } from "@/features/cards/components/card-tags-menu";
 import {
   Accordion,
@@ -126,6 +128,7 @@ import {
   IconChevronDown,
   IconDots,
   IconFolders,
+  IconHistory,
   IconLanguage,
   IconLayoutGrid,
   IconPencil,
@@ -258,6 +261,31 @@ export function CardDetailPanel({
     (lowConfidenceMatch || !!alternativeMatches?.length) &&
     !wasCorrected;
   const collection = useCardDetailCollection();
+  const isCardActivityEnabled = useFeatureFlag("cardActivity");
+  const [activityScanId, setActivityScanId] = useState<string | null>(null);
+  const canShowActivity = !!scanId && !reviewMode && isCardActivityEnabled;
+  const isShowingActivity = canShowActivity && activityScanId === scanId;
+  const toggleActivity = () =>
+    setActivityScanId(isShowingActivity ? null : (scanId ?? null));
+  const activityToggle = canShowActivity && (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            size="icon"
+            variant={isShowingActivity ? "selected" : "ghost"}
+            className="shrink-0"
+            onClick={toggleActivity}
+            aria-pressed={isShowingActivity}
+            aria-label={t("cardActivity.show")}
+          >
+            <IconHistory />
+          </Button>
+        }
+      />
+      <TooltipContent>{t("cardActivity.show")}</TooltipContent>
+    </Tooltip>
+  );
   const { selectedSet: activePreset, gameKey: activePresetGameKey } =
     useBinConfigs();
   const canTestSort =
@@ -1046,6 +1074,7 @@ export function CardDetailPanel({
                 {t("reviewGrid.layoutGrid")}
               </Button>
             )}
+            {activityToggle}
             {scanId && !reviewMode && (
               <Tooltip>
                 <TooltipTrigger
@@ -1150,15 +1179,18 @@ export function CardDetailPanel({
               inCardDrawer &&
               currentCard &&
               !editing && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="-mt-1 -mr-2 shrink-0"
-                  aria-label={t("cardDetailPanel.actions")}
-                  onClick={() => setActionsOpen(true)}
-                >
-                  <IconDots />
-                </Button>
+                <div className="-mt-1 -mr-2 flex shrink-0 items-center">
+                  {activityToggle}
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="shrink-0"
+                    aria-label={t("cardDetailPanel.actions")}
+                    onClick={() => setActionsOpen(true)}
+                  >
+                    <IconDots />
+                  </Button>
+                </div>
               )
             }
           />
@@ -1178,7 +1210,13 @@ export function CardDetailPanel({
               })}
             </Callout>
           )}
-          {currentCard && !editing ? (
+          {isShowingActivity && scanId ? (
+            <CardActivityTimeline
+              collectionGuid={collection?.guid}
+              scanId={scanId}
+              onBack={toggleActivity}
+            />
+          ) : currentCard && !editing ? (
             <>
               {reviewMode ? (
                 <div

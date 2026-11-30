@@ -1,7 +1,8 @@
 import type { BinRoute } from "@magic-vault/shared";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
-import { binRouteAudit, binRoutes } from "../../db/schema";
+import { auditedQuery } from "../../lib/audit/audited-query";
+import { binRoutes } from "../../db/schema";
+import { CONFIG_AUDIT_ACTIONS } from "../../lib/constants/audit";
 import { getDeviceByGuid } from "../../lib/devices";
 import {
   rejectWhileImpersonating,
@@ -10,6 +11,7 @@ import {
   type AppEnv,
 } from "../../middleware/auth";
 import { buildRoutes } from "./shared";
+import { toBinRoute } from "./shared";
 
 export const editBinRouteRoute = new Hono<AppEnv>().put(
   "/:binNumber",
@@ -21,7 +23,7 @@ export const editBinRouteRoute = new Hono<AppEnv>().put(
     const deviceGuid = c.req.param("guid") as string;
     const binNumber = parseInt(c.req.param("binNumber"));
     const route = await c.req.json<BinRoute>();
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       const device = await getDeviceByGuid(tx, orgId, deviceGuid);
       if (!device) return { success: false, message: "Device not found." };
       const values = {
@@ -40,7 +42,12 @@ export const editBinRouteRoute = new Hono<AppEnv>().put(
           set: { ...values, isDeleted: false, updatedAt: new Date() },
         });
 
-      await tx.insert(binRouteAudit).values(values);
+      await audit.record({
+        entityType: "binRoute",
+        entityId: device.id,
+        action: CONFIG_AUDIT_ACTIONS.binRoute.updated,
+        after: toBinRoute(values),
+      });
 
       const rows = await tx.query.binRoutes.findMany({
         where: (t, { eq, and }) =>

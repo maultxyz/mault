@@ -1,7 +1,8 @@
 import type { MoveCardsToCollectionResult } from "@magic-vault/shared";
 import { and, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
+import { withCardAudit } from "../../lib/audit/card-changes";
 import { collectionCards, collections } from "../../db/schema";
 import { logActivity } from "../../lib/activity-log";
 import { emitCollectionCardsChanged, emitToSession } from "../../lib/session-stream";
@@ -23,7 +24,7 @@ export const moveCollectionCardsToCollectionRoute = new Hono<AppEnv>().post(
     if (!scanIds || !targetCollectionGuid) {
       return c.json({ success: false, message: "Invalid request." }, 400);
     }
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       const findCollection = (guid: string) =>
         tx.query.collections.findFirst({
           where: and(
@@ -44,21 +45,20 @@ export const moveCollectionCardsToCollectionRoute = new Hono<AppEnv>().post(
           movedScanIds: [] as string[],
         };
       }
-      const moved = await tx
-        .update(collectionCards)
-        .set({ collectionId: target.id, binNumber: null, updatedAt: new Date() })
-        .where(
-          and(
-            sql`${collectionCards.guid} = ANY(${uuidArraySql(scanIds)})`,
-            eq(collectionCards.collectionId, source.id),
-            eq(collectionCards.orgId, orgId),
-          ),
-        )
-        .returning({ guid: collectionCards.guid });
+      const movedCardsWhere = and(
+        sql`${collectionCards.guid} = ANY(${uuidArraySql(scanIds)})`,
+        eq(collectionCards.collectionId, source.id),
+        eq(collectionCards.orgId, orgId),
+      )!;
+      const moved = await withCardAudit(tx, audit, { where: movedCardsWhere }, () =>
+        tx
+          .update(collectionCards)
+          .set({ collectionId: target.id, binNumber: null, updatedAt: new Date() })
+          .where(movedCardsWhere)
+          .returning({ guid: collectionCards.guid }),
+      );
       if (moved.length > 0) {
-        await logActivity(tx, {
-          orgId,
-          userId: c.get("userId"),
+        await logActivity(audit, {
           action: "cards.moved",
           summary: target.name,
           details: {

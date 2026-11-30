@@ -11,7 +11,7 @@ import {
 import { and, desc, eq, gte, isNotNull, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { db } from "../../db";
-import { orgActivityLog, scanStats } from "../../db/schema";
+import { auditLog, scanStats } from "../../db/schema";
 import { SCAN_OUTCOME_MATCHED } from "../../lib/constants/scan-stats";
 import {
   getUserDisplayName,
@@ -20,6 +20,7 @@ import {
   type AppEnv,
 } from "../../middleware/auth";
 import { businessQuery } from "./shared";
+import { organizationActivityWhere } from "../../lib/audit/audit-log";
 import { ONE_DAY_MS } from "../../lib/constants/timing";
 import { parseStatsRange } from "../../lib/stats-range";
 import { BUSINESS_FORBIDDEN_RESULT } from "../../lib/constants/business";
@@ -39,30 +40,30 @@ export const activityRoute = new Hono<AppEnv>()
     const action = ACTIVITY_ACTIONS.includes(actionParam as ActivityAction)
       ? (actionParam as ActivityAction)
       : null;
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       if (!access.canViewActivity) return BUSINESS_FORBIDDEN_RESULT;
       const where = and(
-        eq(orgActivityLog.orgId, c.get("orgId")),
-        userId ? eq(orgActivityLog.userId, userId) : undefined,
-        action ? eq(orgActivityLog.action, action) : undefined,
+        organizationActivityWhere(c.get("orgId")),
+        userId ? eq(auditLog.actorUserId, userId) : undefined,
+        action ? eq(auditLog.action, action) : undefined,
       );
       const [count] = await tx
         .select({ total: sql<number>`count(*)::int` })
-        .from(orgActivityLog)
+        .from(auditLog)
         .where(where);
       const rows = await tx
         .select()
-        .from(orgActivityLog)
+        .from(auditLog)
         .where(where)
-        .orderBy(desc(orgActivityLog.createdAt), desc(orgActivityLog.id))
+        .orderBy(desc(auditLog.createdAt), desc(auditLog.id))
         .limit(pageSize)
         .offset((page - 1) * pageSize);
       const entries = await Promise.all(
         rows.map(async (row) => ({
           guid: row.guid!,
           action: row.action as ActivityAction,
-          userId: row.userId,
-          userName: row.userId ? await getUserDisplayName(row.userId) : null,
+          userId: row.actorUserId,
+          userName: row.actorUserId ? await getUserDisplayName(row.actorUserId) : null,
           summary: row.summary,
           details: (row.details as Record<string, unknown> | null) ?? null,
           createdAt: row.createdAt.toISOString(),
@@ -80,7 +81,7 @@ export const activityRoute = new Hono<AppEnv>()
   .get("/staff", requireAuth, requireOrg, (c) => {
     const range = parseStatsRange(c.req.query("range"));
     const since = new Date(Date.now() - STATS_RANGE_DAYS[range] * ONE_DAY_MS);
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       if (!access.canViewActivity) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const scans = await db
@@ -102,18 +103,18 @@ export const activityRoute = new Hono<AppEnv>()
         .groupBy(scanStats.scannedByUserId);
       const actions = await tx
         .select({
-          userId: orgActivityLog.userId,
+          userId: auditLog.actorUserId,
           actions: sql<number>`count(*)::int`,
         })
-        .from(orgActivityLog)
+        .from(auditLog)
         .where(
           and(
-            eq(orgActivityLog.orgId, orgId),
-            isNotNull(orgActivityLog.userId),
-            gte(orgActivityLog.createdAt, since),
+            organizationActivityWhere(orgId),
+            isNotNull(auditLog.actorUserId),
+            gte(auditLog.createdAt, since),
           ),
         )
-        .groupBy(orgActivityLog.userId);
+        .groupBy(auditLog.actorUserId);
       const byUser = new Map<string, StaffThroughputRow>();
       const rowFor = async (userId: string) => {
         let row = byUser.get(userId);

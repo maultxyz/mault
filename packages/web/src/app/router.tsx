@@ -819,15 +819,15 @@ export const routes: RouteObject[] = [
                         element: <AdminShortLinksPage />,
                       },
                       {
+                        path: "feature-flags",
+                        element: <AdminFeatureFlagsPage />,
+                      },
+                      {
                         element: <AdminGuard />,
                         children: [
                           {
                             path: "share-links",
                             element: <AdminShareLinksPage />,
-                          },
-                          {
-                            path: "feature-flags",
-                            element: <AdminFeatureFlagsPage />,
                           },
                         ],
                       },

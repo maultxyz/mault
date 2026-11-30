@@ -12,6 +12,9 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { useCardActions } from "@/features/cards/api/use-card-actions";
+import { CardHoverActions } from "@/features/cards/components/card-hover-actions";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { useCardHoverActions } from "@/features/cards/api/use-card-hover-actions";
 import { StorageDeleteWarning } from "@/features/cards/components/storage-delete-warning";
 import { MoveToLocationDialog } from "@/features/storage/components/move-to-location-dialog";
 import type { CardContextMenuProps } from "@/lib/interfaces/cards";
@@ -41,6 +44,9 @@ export function CardContextMenu({
 }: CardContextMenuProps) {
   const { t } = useTranslation("cards");
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
+  const showsHoverActions = useFeatureFlag("cardHoverActions");
+  const hoverActions = useCardHoverActions();
+  const actions = useCardActions(entry);
   const {
     canConfirm,
     currentFoil,
@@ -59,7 +65,7 @@ export function CardContextMenu({
     isMovingToLocation,
     moveToLocation,
     moveToCollection,
-  } = useCardActions(entry);
+  } = actions;
   const [confirmRemoveOpen, setConfirmRemoveOpen] = useState(false);
   const [moveToLocationOpen, setMoveToLocationOpen] = useState(false);
   const storedCount = entry.storedCount ?? (entry.storageLocation ? 1 : 0);
@@ -69,7 +75,32 @@ export function CardContextMenu({
   return (
     <>
       <ContextMenu>
-        <ContextMenuTrigger render={<div />}>{children}</ContextMenuTrigger>
+        <ContextMenuTrigger render={<div />}>
+          {showsHoverActions ? (
+            <div
+              ref={hoverActions.anchorRef}
+              role="presentation"
+              onPointerEnter={hoverActions.show}
+              onPointerLeave={hoverActions.hideSoon}
+            >
+              {children}
+            </div>
+          ) : (
+            children
+          )}
+          {showsHoverActions && (
+            <CardHoverActions
+              entry={entry}
+              actions={actions}
+              anchorRef={hoverActions.anchorRef}
+              isHovered={hoverActions.isHovered}
+              onPointerEnter={hoverActions.show}
+              onPointerLeave={hoverActions.hideSoon}
+              onRequestMove={() => setMoveToLocationOpen(true)}
+              onRequestRemove={requestRemove}
+            />
+          )}
+        </ContextMenuTrigger>
         <ContextMenuContent>
           <ContextMenuGroup>
             <ContextMenuLabel>{entry.card.name}</ContextMenuLabel>

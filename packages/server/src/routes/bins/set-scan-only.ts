@@ -4,7 +4,7 @@ import {
 } from "@magic-vault/shared";
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
 import { reclaimFillLocations } from "../../lib/storage-fill-claims";
 import { binSets, bins } from "../../db/schema";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
@@ -29,7 +29,7 @@ export const setScanOnlyRoute = new Hono<AppEnv>().put(
     ) {
       return c.json({ success: false, message: "Invalid bin number." }, 400);
     }
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       const target = await tx.query.binSets.findFirst({
         where: (binSets, { eq, and }) =>
           and(
@@ -56,7 +56,7 @@ export const setScanOnlyRoute = new Hono<AppEnv>().put(
         SCAN_ONLY_DEFAULT_BIN;
 
       if (enabled && (!target.scanOnly || catchAllBin !== currentCatchAll)) {
-        await snapshotBinSet(tx, target.id, target.guid!, orgId);
+        await snapshotBinSet(tx, audit, target.id, target.guid!, orgId);
         await applyScanOnlyBins(tx, target.id, orgId, catchAllBin);
       }
 

@@ -6,6 +6,7 @@ import {
 } from "@magic-vault/shared";
 import type { Handler } from "hono";
 import { apiKeyQuery, db } from "../../db";
+import { auditedApiKeyQuery } from "../../lib/audit/audited-query";
 import {
   PUBLIC_API_BUSINESS_TOOLS_REQUIRED,
   PUBLIC_API_TCGPLAYER_NEEDS_USD,
@@ -63,8 +64,8 @@ export const markTcgplayerListedHandler: Handler<ApiKeyEnv> = async (c) => {
   if (!(await hasBusinessTools(orgId))) {
     return apiError(c, 403, "forbidden", PUBLIC_API_BUSINESS_TOOLS_REQUIRED);
   }
-  const marked = await apiKeyQuery(orgId, (tx) =>
-    markTcgplayerListed(tx, orgId, body.card_ids, new Date()),
+  const marked = await auditedApiKeyQuery(c, (tx, audit) =>
+    markTcgplayerListed(tx, audit, orgId, body.card_ids, new Date()),
   );
   for (const collectionGuid of marked.collectionGuids) emitCollectionCardsChanged(orgId, collectionGuid);
   return c.json({ object: "tcgplayer_listed", updated: marked.updated });

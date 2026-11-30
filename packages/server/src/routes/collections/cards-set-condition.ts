@@ -1,7 +1,8 @@
 import { isCardCondition, type CardCondition } from "@magic-vault/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
+import { withCardAudit } from "../../lib/audit/card-changes";
 import { logActivity } from "../../lib/activity-log";
 import { collectionCards } from "../../db/schema";
 import { emitToSession } from "../../lib/session-stream";
@@ -22,19 +23,15 @@ export const setCollectionCardsConditionRoute = new Hono<AppEnv>().post(
       return c.json({ success: false, message: "Invalid condition." }, 400);
     }
     if (scanIds.length === 0) return c.json({ success: true, data: null });
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
-      await tx
-        .update(collectionCards)
-        .set({ condition })
-        .where(
-          and(
-            inArray(collectionCards.guid, scanIds),
-            eq(collectionCards.orgId, orgId),
-          ),
-        );
-      await logActivity(tx, {
-        orgId,
-        userId: c.get("userId"),
+    const result = await auditedQuery(c, async (tx, audit) => {
+      const conditionCardsWhere = and(
+        inArray(collectionCards.guid, scanIds),
+        eq(collectionCards.orgId, orgId),
+      )!;
+      await withCardAudit(tx, audit, { where: conditionCardsWhere }, () =>
+        tx.update(collectionCards).set({ condition }).where(conditionCardsWhere),
+      );
+      await logActivity(audit, {
         action: "cards.condition",
         summary: condition,
         details: { count: scanIds.length, collectionGuid: guid, condition },

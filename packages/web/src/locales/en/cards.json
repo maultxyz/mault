@@ -955,5 +955,64 @@
       "ready": "Ready to list",
       "notReady": "Not marked ready"
     }
+  },
+  "cardActivity": {
+    "title": "Activity",
+    "show": "Activity",
+    "backToDetails": "Back to card details",
+    "refresh": "Refresh activity",
+    "loading": "Loading activity",
+    "loadFailed": "Couldn't load this card's activity.",
+    "empty": "No activity yet.",
+    "loadMore": "Load more",
+    "events": {
+      "added": "Added to {{collection}}",
+      "addedOnDevice": "Scanned into {{collection}} on {{device}}",
+      "receivedInTrade": "Received in a trade",
+      "receivedInTradeFrom": "Received in a trade with {{partner}}",
+      "cardChanged": "Changed from {{from}} to {{to}}",
+      "conditionChanged": "Condition changed from {{from}} to {{to}}",
+      "finishChanged": "Finish changed from {{from}} to {{to}}",
+      "stampChanged": "Stamp changed from {{from}} to {{to}}",
+      "languageSet": "Language set to {{to}}",
+      "languageCleared": "Language cleared (was {{from}})",
+      "languageChanged": "Language changed from {{from}} to {{to}}",
+      "movedCollection": "Moved from {{from}} to {{to}}",
+      "storedInLocation": "Stored in {{to}}",
+      "removedFromLocation": "Taken out of {{from}}",
+      "movedLocation": "Moved from {{from}} to {{to}} in storage",
+      "takenFromBin": "Taken out of bin {{bin}}",
+      "takenFromSorter": "Taken out of the sorter",
+      "rescanned": "Scanned again",
+      "rescannedIntoBin": "Scanned again into bin {{bin}}",
+      "reviewed": "Reviewed",
+      "costSet": "Cost set to {{to}}",
+      "costCleared": "Cost cleared (was {{from}})",
+      "costChanged": "Cost changed from {{from}} to {{to}}",
+      "sellPriceSet": "Sell price set to {{to}}",
+      "sellPriceSetByRule": "Sell price set to {{to}} by rule {{rule}}",
+      "sellPriceCleared": "Sell price cleared (was {{from}})",
+      "sellPriceChanged": "Sell price changed from {{from}} to {{to}}",
+      "sellPriceChangedByRule": "Sell price changed from {{from}} to {{to}} by rule {{rule}}",
+      "markedReadyToList": "Marked ready to list",
+      "unmarkedReadyToList": "No longer marked ready to list",
+      "marketplaceListed": "Listed on {{marketplace}}",
+      "marketplaceDelisted": "Removed from {{marketplace}}",
+      "reserved": "Reserved by a customer",
+      "reservationCollected": "Reservation collected",
+      "reservationReleased": "Reservation released",
+      "shareLinkCreated": "Share link created",
+      "shareLinkRevoked": "Share link revoked"
+    },
+    "actors": {
+      "user": "{{name}}",
+      "automatic": "Automatic",
+      "apiKey": "API key",
+      "customer": "A customer",
+      "unknown": "Unknown"
+    }
+  },
+  "cardHoverActions": {
+    "label": "Quick actions for {{name}}"
   }
 }

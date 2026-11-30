@@ -19,6 +19,7 @@ import { sql, type SQL } from "drizzle-orm";
 import { db, type Transaction } from "../db";
 import { collectionCards, orgSettings } from "../db/schema";
 import { logActivity } from "./activity-log";
+import { automaticAuditRecorder } from "./audit/audit-log";
 import {
   cardPriceChangeFromRow,
   isSellPriceChange,
@@ -238,7 +239,7 @@ export async function loadEffectiveSellPrices(
   scanIds: string[],
 ): Promise<Map<string, EffectiveSellPrice>> {
   const currency = PRICE_SOURCE_FIELDS[pricing.source].currency;
-  const options: RepriceOptions = { apply: false, onlyUnpriced: false, changeSource: "manual", userId: null };
+  const options: RepriceOptions = { apply: false, onlyUnpriced: false, changeSource: "manual", audit: null };
   const prices = new Map<string, EffectiveSellPrice>();
   let afterId = 0;
   for (;;) {
@@ -287,10 +288,8 @@ export async function runReprice(
     isApplied: apply,
   };
   const changeContext = {
-    orgId,
     currency,
     source: options.changeSource,
-    userId: options.userId,
     ruleNames: pricingRuleNames(config),
   };
   let afterId = 0;
@@ -361,7 +360,7 @@ export async function runReprice(
     if (apply) {
       await writeRuleUpdates(runner, orgId, updates, pricedAt);
       await convertMarginsToFixedPrices(runner, orgId, conversions, currency);
-      await recordCardPriceChanges(runner, priceChanges);
+      if (options.audit) await recordCardPriceChanges(options.audit, priceChanges);
     }
     if (rows.length < REPRICE_PAGE_SIZE) break;
   }
@@ -388,16 +387,15 @@ export async function repriceOrgsWithAutoReprice(log: (message: string) => void)
         if (!(await orgHasFeature(tx, orgId, "businessTools"))) return null;
         const config = await loadSellPriceConfig(tx, orgId);
         const pricing = await loadOrgPricing(tx, orgId);
+        const audit = automaticAuditRecorder(tx, orgId);
         const result = await runReprice(tx, orgId, pricing, config, {}, {
           apply: true,
           onlyUnpriced: false,
           changeSource: "autoReprice",
-          userId: null,
+          audit,
         });
         if (result.changedCount > 0) {
-          await logActivity(tx, {
-            orgId,
-            userId: null,
+          await logActivity(audit, {
             action: "cards.repriced",
             summary: `${result.changedCount}`,
             details: {

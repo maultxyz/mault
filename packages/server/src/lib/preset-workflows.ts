@@ -1,6 +1,7 @@
 import type { PresetWorkflow } from "@magic-vault/shared";
 import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import type { Transaction } from "../db";
+import type { AuditRecorder } from "./interfaces/audit";
 import {
   binSets,
   games,
@@ -61,6 +62,7 @@ export async function deactivatePresetWorkflows(
 
 export async function switchActivePreset(
   tx: Transaction,
+  audit: AuditRecorder,
   orgId: string,
   target: { id: number; gameId: number | null },
   markPreviousBinsEmptied: boolean,
@@ -78,6 +80,7 @@ export async function switchActivePreset(
   if (active && markPreviousBinsEmptied) {
     await markBinsEmptied(
       tx,
+      audit,
       orgId,
       active.bins.map((bin) => bin.binNumber),
     );

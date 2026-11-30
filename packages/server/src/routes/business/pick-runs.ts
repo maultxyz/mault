@@ -32,13 +32,15 @@ import {
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Transaction } from "../../db";
+import type { AuditRecorder } from "../../lib/interfaces/audit";
+import { organizationActivityWhere } from "../../lib/audit/audit-log";
 import {
   bins,
   binSets,
   devices,
   fulfilmentOrders,
   games,
-  orgActivityLog,
+  auditLog,
   storageLocations,
 } from "../../db/schema";
 import { logActivity } from "../../lib/activity-log";
@@ -139,6 +141,7 @@ function readGuidParam(value: unknown): string | null {
 
 async function createPickRunPresets(
   tx: Transaction,
+  audit: AuditRecorder,
   orgId: string,
   userId: string,
   groups: PickOrderGroup[],
@@ -197,9 +200,7 @@ async function createPickRunPresets(
     presets.push({ guid: preset.guid!, name, gameKey });
   }
   if (presets.length > 0) {
-    await logActivity(tx, {
-      orgId,
-      userId,
+    await logActivity(audit, {
       action,
       summary,
       details: { ...logDetails, presetGuids: presets.map((preset) => preset.guid) },
@@ -221,6 +222,7 @@ function orderNameList(rows: { name: string }[]) {
  */
 async function reuseSortPreset(
   tx: Transaction,
+  audit: AuditRecorder,
   orgId: string,
   userId: string,
   presetGuid: string,
@@ -250,9 +252,7 @@ async function reuseSortPreset(
     .where(activeBinSetWhere(binSets, orgId, set.gameId));
   await deactivatePresetWorkflows(tx, orgId, set.gameId);
   await tx.update(binSets).set({ isActive: true }).where(eq(binSets.id, set.id));
-  await logActivity(tx, {
-    orgId,
-    userId,
+  await logActivity(audit, {
     action: "order.sortPresetReused",
     summary: set.name,
     details: { presetGuid: set.guid },
@@ -269,7 +269,7 @@ export const pickRunsRoute = new Hono<AppEnv>()
     requireAuth,
     requireOrg,
     (c) =>
-      businessQuery(c, async (tx, access) => {
+      businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
@@ -282,19 +282,19 @@ export const pickRunsRoute = new Hono<AppEnv>()
       // presets created for any of these picks (both run kinds), still alive
       // but not active — the active preset is the run you would continue anyway
       const entries = await tx
-        .select({ presetGuids: orgActivityLog.details })
-        .from(orgActivityLog)
+        .select({ presetGuids: auditLog.details })
+        .from(auditLog)
         .where(
           and(
-            eq(orgActivityLog.orgId, orgId),
-            inArray(orgActivityLog.action, [
+            organizationActivityWhere(orgId),
+            inArray(auditLog.action, [
               "order.sortPresetCreated",
               "order.sorterPickCreated",
             ]),
-            sql`${orgActivityLog.details}->'orderGuids' ?| ${sql.param(orderGuids)}`,
+            sql`${auditLog.details}->'orderGuids' ?| ${sql.param(orderGuids)}`,
           ),
         )
-        .orderBy(desc(orgActivityLog.createdAt))
+        .orderBy(desc(auditLog.createdAt))
         .limit(20);
       const guids = [
         ...new Set(
@@ -352,7 +352,7 @@ export const pickRunsRoute = new Hono<AppEnv>()
     requireAuth,
     requireOrg,
     (c) =>
-    businessQuery(c, async (tx, access) => {
+    businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
@@ -369,6 +369,7 @@ export const pickRunsRoute = new Hono<AppEnv>()
       if (previousPresetGuid) {
         const reused = await reuseSortPreset(
           tx,
+          audit,
           orgId,
           c.get("userId"),
           previousPresetGuid,
@@ -412,6 +413,7 @@ export const pickRunsRoute = new Hono<AppEnv>()
       const baseName = orderNameList(rows);
       const presets = await createPickRunPresets(
         tx,
+        audit,
         orgId,
         c.get("userId"),
         groups,
@@ -437,7 +439,7 @@ export const pickRunsRoute = new Hono<AppEnv>()
     requireAuth,
     requireOrg,
     (c) =>
-    businessQuery(c, async (tx, access) => {
+    businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
@@ -575,6 +577,7 @@ export const pickRunsRoute = new Hono<AppEnv>()
       );
       const presets = await createPickRunPresets(
         tx,
+        audit,
         orgId,
         c.get("userId"),
         groups.map((group) => ({
@@ -609,7 +612,7 @@ export const pickRunsRoute = new Hono<AppEnv>()
     requireAuth,
     requireOrg,
     (c) =>
-    businessQuery(c, async (tx, access) => {
+    businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
@@ -738,9 +741,7 @@ export const pickRunsRoute = new Hono<AppEnv>()
           message: "The sorter has not picked any cards from this box yet.",
         };
       }
-      await logActivity(tx, {
-        orgId,
-        userId,
+      await logActivity(audit, {
         action: "order.sorterPickApplied",
         summary: location.name,
         details: {
@@ -760,7 +761,7 @@ export const pickRunsRoute = new Hono<AppEnv>()
     requireAuth,
     requireOrg,
     (c) =>
-      businessQuery(c, async (tx, access) => {
+      businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
@@ -785,9 +786,7 @@ export const pickRunsRoute = new Hono<AppEnv>()
               used.map((set) => set.id),
             ),
           );
-        await logActivity(tx, {
-          orgId,
-          userId: c.get("userId"),
+        await logActivity(audit, {
           action: "order.sorterPickPresetsCleaned",
           summary: String(used.length),
           details: { removed: used.length, names: used.map((set) => set.name) },
@@ -802,7 +801,7 @@ export const pickRunsRoute = new Hono<AppEnv>()
     requireAuth,
     requireOrg,
     (c) =>
-      businessQuery(c, async (tx, access) => {
+      businessQuery(c, async (tx, access, audit) => {
         if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
         if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
         const orgId = c.get("orgId");
@@ -874,10 +873,8 @@ export const pickRunsRoute = new Hono<AppEnv>()
           })
           .where(eq(fulfilmentOrders.id, order.id));
         // the copy demonstrably isn't in the box it was filed under
-        const unfiled = await removeCardsFromLocations(tx, orgId, [scanId]);
-        await logActivity(tx, {
-          orgId,
-          userId: c.get("userId"),
+        const unfiled = await removeCardsFromLocations(tx, audit, orgId, [scanId]);
+        await logActivity(audit, {
           action: "order.updated",
           summary: order.name,
           details: {

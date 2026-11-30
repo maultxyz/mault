@@ -1,28 +1,42 @@
 import { and, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
 import type { Transaction } from "../db";
+import { withCardAudit } from "./audit/card-changes";
+import type { AuditRecorder } from "./interfaces/audit";
 import { bins, collectionCards, unmatchedCards } from "../db/schema";
 
 export async function markBinsEmptied(
   tx: Transaction,
+  audit: AuditRecorder,
   orgId: string,
   binNumbers: number[],
   collectionId?: number | null,
 ): Promise<void> {
   if (binNumbers.length === 0) return;
   const emptiedAt = new Date();
-  await tx
-    .update(collectionCards)
-    .set({ binEmptiedAt: emptiedAt })
-    .where(
-      and(
-        eq(collectionCards.orgId, orgId),
-        collectionId == null
-          ? undefined
-          : eq(collectionCards.collectionId, collectionId),
-        inArray(collectionCards.binNumber, binNumbers),
-        isNull(collectionCards.binEmptiedAt),
+  const binCardsWhere = and(
+    eq(collectionCards.orgId, orgId),
+    collectionId == null
+      ? undefined
+      : eq(collectionCards.collectionId, collectionId),
+    inArray(collectionCards.binNumber, binNumbers),
+    isNull(collectionCards.binEmptiedAt),
+    isNull(collectionCards.locationId),
+  )!;
+  await withCardAudit(tx, audit, { where: binCardsWhere }, () =>
+    tx
+      .update(collectionCards)
+      .set({ binEmptiedAt: emptiedAt })
+      .where(
+        and(
+          eq(collectionCards.orgId, orgId),
+          collectionId == null
+            ? undefined
+            : eq(collectionCards.collectionId, collectionId),
+          inArray(collectionCards.binNumber, binNumbers),
+          isNull(collectionCards.binEmptiedAt),
+        ),
       ),
-    );
+  );
   await tx
     .update(unmatchedCards)
     .set({ binEmptiedAt: emptiedAt })

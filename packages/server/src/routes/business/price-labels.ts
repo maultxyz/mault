@@ -208,7 +208,7 @@ export const priceLabelsRoute = new Hono<AppEnv>()
   .get("/price-labels/cards", requireAuth, requireOrg, (c) => {
     const source = c.req.query("source") as PriceLabelSource | undefined;
     const guid = c.req.query("guid") ?? "";
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!source || !PRICE_LABEL_SOURCES.includes(source) || !UUID_PATTERN.test(guid)) {
         return notFound(PRICE_LABEL_SOURCE_NOT_FOUND_MESSAGE);
@@ -231,7 +231,7 @@ export const priceLabelsRoute = new Hono<AppEnv>()
     }
     const request = parsed.data;
     let csv: string | null = null;
-    const response = await businessQuery(c, async (tx, access) => {
+    const response = await businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       const loaded = await loadPriceLabelCards(tx, c.get("orgId"), request.source, request.sourceGuid);
       if (!loaded) return notFound(PRICE_LABEL_SOURCE_NOT_FOUND_MESSAGE);

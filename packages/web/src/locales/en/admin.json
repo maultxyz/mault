@@ -827,7 +827,9 @@
   "featureFlags": {
     "heading": "Feature flags",
     "description": "New features ship switched off. Turn each one on here for staff, for chosen organizations, or for everyone, without a new release.",
-    "staffNote": "Staff see a feature as soon as its rollout is anything other than Off. API keys never count as staff, so add the organization to test an integration.",
+    "searchPlaceholder": "Search feature flags",
+    "noMatches": "No feature flags match your search.",
+    "readOnlyNote": "Only admins can change feature flags.",
     "loadFailed": "Couldn't load the feature flags.",
     "saved": "Feature flags saved.",
     "saveFailed": "Couldn't save the feature flags.",
@@ -846,7 +848,8 @@
     },
     "organizations": {
       "label": "Organization IDs",
-      "description": "One organization ID per line."
+      "description": "One organization ID per line.",
+      "none": "No organizations added."
     },
     "flags": {
       "marketplaceListings": {
@@ -868,6 +871,14 @@
       "shareLinkScanVisibility": {
         "name": "Scanned photo visibility on share links",
         "description": "Adds a Show scanned photos switch to collection, storage and trade links and to shop catalogs."
+      },
+      "cardActivity": {
+        "name": "Card activity",
+        "description": "Adds an Activity section to card details listing when the card was added, edited, moved, priced, listed, reserved or received in a trade."
+      },
+      "cardHoverActions": {
+        "name": "Card quick actions",
+        "description": "Shows a small action bar when hovering over or focusing a card in a collection grid on desktop: mark correct, condition, finish, tags, copy share link, move and remove."
       }
     }
   },

@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { authQuery } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
 import {
   findOrIssueCardShareLink,
   forgetVerifiedCardShareLinks,
@@ -41,8 +42,8 @@ export const shareLinksRouter = new Hono<AppEnv>()
     }
     const scanId = c.req.param("scanId");
     const data = UUID_PATTERN.test(scanId)
-      ? await authQuery(c.get("jwtClaims"), (tx) =>
-          findOrIssueCardShareLink(tx, c.get("orgId"), scanId, c.get("userId")),
+      ? await auditedQuery(c, (tx, audit) =>
+          findOrIssueCardShareLink(tx, audit, c.get("orgId"), scanId, c.get("userId")),
         )
       : null;
     if (!data) {
@@ -53,8 +54,8 @@ export const shareLinksRouter = new Hono<AppEnv>()
   .post("/:guid/revoke", requireAuth, requireOrg, async (c) => {
     const linkGuid = c.req.param("guid");
     const revoked = UUID_PATTERN.test(linkGuid)
-      ? await authQuery(c.get("jwtClaims"), (tx) =>
-          revokeShareLink(tx, c.get("orgId"), linkGuid),
+      ? await auditedQuery(c, (tx, audit) =>
+          revokeShareLink(tx, audit, c.get("orgId"), linkGuid),
         )
       : null;
     if (!revoked) {

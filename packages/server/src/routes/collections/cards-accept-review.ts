@@ -4,7 +4,10 @@ import {
 } from "@magic-vault/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { Hono } from "hono";
-import { authQuery, type Transaction } from "../../db";
+import type { Transaction } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
+import { withCardAudit } from "../../lib/audit/card-changes";
+import type { AuditRecorder } from "../../lib/interfaces/audit";
 import { collectionCards } from "../../db/schema";
 import { emitCollectionCardsChanged, emitToSession } from "../../lib/session-stream";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
@@ -25,32 +28,34 @@ export const acceptReviewCollectionCardsRoute = new Hono<AppEnv>().post(
     const { confirmScanIds, reviewScanIds } = parsed.data;
     const acceptScanIds = async (
       tx: Transaction,
+      audit: AuditRecorder,
       scanIds: string[],
       confirmed: boolean,
     ) => {
       if (scanIds.length === 0) return [];
-      const rows = await tx
-        .update(collectionCards)
-        .set({
-          isReviewed: true,
-          isAutoReviewed: false,
-          lowConfidenceMatch: false,
-          ...(confirmed ? { isCorrected: true } : {}),
-        })
-        .where(
-          and(
-            inArray(collectionCards.guid, scanIds),
-            eq(collectionCards.orgId, orgId),
-          ),
-        )
-        .returning({ scanId: collectionCards.guid });
+      const acceptedCardsWhere = and(
+        inArray(collectionCards.guid, scanIds),
+        eq(collectionCards.orgId, orgId),
+      )!;
+      const rows = await withCardAudit(tx, audit, { where: acceptedCardsWhere }, () =>
+        tx
+          .update(collectionCards)
+          .set({
+            isReviewed: true,
+            isAutoReviewed: false,
+            lowConfidenceMatch: false,
+            ...(confirmed ? { isCorrected: true } : {}),
+          })
+          .where(acceptedCardsWhere)
+          .returning({ scanId: collectionCards.guid }),
+      );
       return rows.map((row) => row.scanId);
     };
-    const { confirmedScanIds, reviewedScanIds } = await authQuery(
-      c.get("jwtClaims"),
-      async (tx) => ({
-        confirmedScanIds: await acceptScanIds(tx, confirmScanIds, true),
-        reviewedScanIds: await acceptScanIds(tx, reviewScanIds, false),
+    const { confirmedScanIds, reviewedScanIds } = await auditedQuery(
+      c,
+      async (tx, audit) => ({
+        confirmedScanIds: await acceptScanIds(tx, audit, confirmScanIds, true),
+        reviewedScanIds: await acceptScanIds(tx, audit, reviewScanIds, false),
       }),
     );
     if (confirmedScanIds.length + reviewedScanIds.length > 0) {

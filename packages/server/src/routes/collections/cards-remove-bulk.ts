@@ -1,6 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
 import { logActivity } from "../../lib/activity-log";
 import { collectionCards } from "../../db/schema";
 import { deleteScanImages } from "../../lib/scan-images";
@@ -20,7 +20,7 @@ export const removeBulkCollectionCardsRoute = new Hono<AppEnv>().post(
     if (!scanIds) {
       return c.json({ success: false, message: "Invalid card ids." }, 400);
     }
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       const deleted = await tx
         .delete(collectionCards)
         .where(
@@ -35,9 +35,7 @@ export const removeBulkCollectionCardsRoute = new Hono<AppEnv>().post(
         });
       const imageKeys = deleted.flatMap((row) => [row.imageKey, row.backImageKey]);
       if (deleted.length > 0) {
-        await logActivity(tx, {
-          orgId,
-          userId: c.get("userId"),
+        await logActivity(audit, {
           action: "cards.deleted",
           summary: null,
           details: { count: deleted.length, collectionGuid: guid },

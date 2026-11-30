@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { loadSets, resetAutoAssignBins, snapshotBinSet } from "./shared";
 
@@ -10,7 +10,7 @@ export const resetAutoAssignRoute = new Hono<AppEnv>().post(
   async (c) => {
     const orgId = c.get("orgId");
     const guid = c.req.param("guid");
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       const target = await tx.query.binSets.findFirst({
         where: (binSets, { eq, and }) =>
           and(
@@ -22,7 +22,7 @@ export const resetAutoAssignRoute = new Hono<AppEnv>().post(
       });
       if (!target) return { message: "Set not found.", success: false };
 
-      await snapshotBinSet(tx, target.id, target.guid!, orgId);
+      await snapshotBinSet(tx, audit, target.id, target.guid!, orgId);
       await resetAutoAssignBins(tx, target.id);
       return loadSets(tx, orgId);
     });

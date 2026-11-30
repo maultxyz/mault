@@ -238,7 +238,6 @@
   },
   "labels": {
     "printLabel": "Imprimer l'étiquette",
-    "printLabels": "Imprimer des étiquettes",
     "page": {
       "title": "Étiquettes de rangement",
       "description": "Imprimez des étiquettes QR pour vos boîtes et classeurs. Scannez-en une avec l'app MAULT pour ouvrir les cartes de cet emplacement."

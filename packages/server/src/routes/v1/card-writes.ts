@@ -1,6 +1,7 @@
 import { apiIdParamsSchema, apiMoveCardBodySchema } from "@magic-vault/shared";
 import type { Context, Handler } from "hono";
 import { apiKeyQuery } from "../../db";
+import { auditedApiKeyQuery } from "../../lib/audit/audited-query";
 import {
   PUBLIC_API_CARD_NOT_FOUND,
   PUBLIC_API_LOCATION_NOT_FOUND,
@@ -36,8 +37,8 @@ export const removeCardFromLocationHandler: Handler<ApiKeyEnv> = async (c) => {
   const params = apiIdParamsSchema.safeParse(c.req.param());
   if (!params.success)
     return apiError(c, 404, "not_found", PUBLIC_API_CARD_NOT_FOUND);
-  const result = await apiKeyQuery(orgId, (tx) =>
-    removePublicApiCardFromLocation(tx, orgId, params.data.id),
+  const result = await auditedApiKeyQuery(c, (tx, audit) =>
+    removePublicApiCardFromLocation(tx, audit, orgId, params.data.id),
   );
   return respondWithCard(c, result);
 };
@@ -51,8 +52,8 @@ export const moveCardHandler: Handler<ApiKeyEnv> = async (c) => {
     apiMoveCardBodySchema,
     await c.req.json().catch(() => null),
   );
-  const result = await apiKeyQuery(orgId, (tx) =>
-    movePublicApiCard(tx, orgId, params.data.id, body.location),
+  const result = await auditedApiKeyQuery(c, (tx, audit) =>
+    movePublicApiCard(tx, audit, orgId, params.data.id, body.location),
   );
   return respondWithCard(c, result);
 };

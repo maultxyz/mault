@@ -2,11 +2,12 @@ import {
   FALLBACK_PRICING_RULE_ID,
   type SellPriceConfig,
 } from "@magic-vault/shared";
-import type { db, Transaction } from "../db";
-import { cardPriceChanges } from "../db/schema";
+import { CARD_SELL_PRICE_CHANGED_ACTION } from "./constants/audit";
 import { REPRICE_UPDATE_CHUNK_SIZE } from "./constants/reprice";
+import type { AuditEntry, AuditRecorder } from "./interfaces/audit";
 import type {
   CardPriceChangeContext,
+  CardPriceChangeDetails,
   CardPriceChangeInsert,
   CardPriceChangeValues,
   ManualSellPriceChanges,
@@ -31,7 +32,6 @@ export function cardPriceChangeFromRow(
   context: CardPriceChangeContext,
 ): CardPriceChangeInsert {
   return {
-    orgId: context.orgId,
     collectionCardId: row.id,
     scanGuid: row.guid,
     cardName: row.card_name ?? "",
@@ -45,33 +45,47 @@ export function cardPriceChangeFromRow(
     source: context.source,
     ruleId: change.ruleId,
     ruleName: change.ruleId ? (context.ruleNames.get(change.ruleId) ?? null) : null,
-    userId: context.userId,
+  };
+}
+
+function cardPriceChangeAuditEntry({
+  collectionCardId,
+  previousPrice,
+  nextPrice,
+  ...rest
+}: CardPriceChangeInsert): AuditEntry {
+  const details: CardPriceChangeDetails = rest;
+  return {
+    entityType: "collectionCard",
+    entityId: collectionCardId,
+    action: CARD_SELL_PRICE_CHANGED_ACTION,
+    before: { price: previousPrice },
+    after: { price: nextPrice },
+    details,
   };
 }
 
 export async function recordCardPriceChanges(
-  runner: Transaction | typeof db,
+  audit: AuditRecorder,
   changes: CardPriceChangeInsert[],
 ): Promise<void> {
   for (let i = 0; i < changes.length; i += REPRICE_UPDATE_CHUNK_SIZE) {
-    await runner.insert(cardPriceChanges).values(changes.slice(i, i + REPRICE_UPDATE_CHUNK_SIZE));
+    await audit.recordMany(
+      changes.slice(i, i + REPRICE_UPDATE_CHUNK_SIZE).map(cardPriceChangeAuditEntry),
+    );
   }
 }
 
 export function manualSellPriceChanges({
-  orgId,
   currency,
-  userId,
   config,
   pricesBefore,
   pricesAfter,
   keepsRulePrice,
 }: ManualSellPriceChanges): CardPriceChangeInsert[] {
   const context: CardPriceChangeContext = {
-    orgId,
     currency,
     source: "manual",
-    userId,
     ruleNames: pricingRuleNames(config),
   };
   return [...pricesAfter.values()].flatMap(({ row, price }) => {
@@ -83,8 +97,8 @@ export function manualSellPriceChanges({
 }
 
 export async function recordManualSellPriceChanges(
-  runner: Transaction | typeof db,
+  audit: AuditRecorder,
   changes: ManualSellPriceChanges,
 ): Promise<void> {
-  await recordCardPriceChanges(runner, manualSellPriceChanges(changes));
+  await recordCardPriceChanges(audit, manualSellPriceChanges(changes));
 }

@@ -60,7 +60,7 @@ export const reportsRoute = new Hono<AppEnv>()
     if (!UUID_PATTERN.test(scanId)) {
       return c.json({ success: false, message: "Invalid card." }, 400);
     }
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canViewCosts) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
@@ -84,7 +84,7 @@ export const reportsRoute = new Hono<AppEnv>()
     if (!UUID_PATTERN.test(scanId) || (body.cost !== null && cost === null)) {
       return c.json({ success: false, message: "Invalid cost." }, 400);
     }
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canViewCosts) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
@@ -97,16 +97,14 @@ export const reportsRoute = new Hono<AppEnv>()
           .set({ intakeOffer: cost, intakeOfferCurrency: cost === null ? null : currency })
           .where(and(eq(collectionCards.guid, scanId), eq(collectionCards.orgId, orgId)));
       } else {
-        await updateAcquisitionCosts(tx, {
+        await updateAcquisitionCosts(tx, audit, {
           orgId,
           currency,
           acquiredAt: card.acquiredAt ?? new Date(),
           rows: [{ scanId, cost }],
         });
       }
-      await logActivity(tx, {
-        orgId,
-        userId: c.get("userId"),
+      await logActivity(audit, {
         action: "cost.set",
         summary: card.name,
         details: { scanId, cost, currency },

@@ -6,6 +6,7 @@ import {
 } from "@magic-vault/shared";
 import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { db, type Transaction } from "../db";
+import type { AuditRecorder } from "./interfaces/audit";
 import { collectionCards, collections, shareLinks } from "../db/schema";
 import { CARD_SHARE_LINK_ISSUER } from "./constants/auth";
 import {
@@ -84,6 +85,7 @@ async function loadCardShareLinkClaims(token: string): Promise<CardShareLinkClai
 
 export async function findOrIssueCardShareLink(
   tx: Transaction,
+  audit: AuditRecorder,
   orgId: string,
   scanId: string,
   createdByUserId: string,
@@ -116,7 +118,7 @@ export async function findOrIssueCardShareLink(
       expiresAt: existing.expiresAt.toISOString(),
     };
   }
-  const issued = await issueShareLink(tx, {
+  const issued = await issueShareLink(tx, audit, {
     orgId,
     kind: "card",
     subjectId: card.id,

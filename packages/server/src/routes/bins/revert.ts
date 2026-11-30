@@ -2,8 +2,10 @@ import type { BinConfig } from "@magic-vault/shared";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { reclaimFillLocations } from "../../lib/storage-fill-claims";
-import { authQuery } from "../../db";
-import { bins, binSetAudit } from "../../db/schema";
+import { auditedQuery } from "../../lib/audit/audited-query";
+import { bins } from "../../db/schema";
+import { findAuditEntry } from "../../lib/audit/audit-log";
+import { CONFIG_AUDIT_ACTIONS } from "../../lib/constants/audit";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import {
   fromLegacyCatchAllRules,
@@ -27,17 +29,15 @@ export const revertBinSetRoute = new Hono<AppEnv>().post(
   async (c) => {
     const orgId = c.get("orgId");
     const guid = c.req.param("guid");
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
-      const entry = await tx.query.binSetAudit.findFirst({
-        where: (t, { eq, and }) => and(eq(t.guid, guid), eq(t.orgId, orgId)),
-      });
+    const result = await auditedQuery(c, async (tx, audit) => {
+      const entry = await findAuditEntry(tx, { orgId, entityType: "binSet" }, guid);
       if (!entry)
         return { success: false, message: "Audit record not found." };
 
       const binSet = await tx.query.binSets.findFirst({
         where: (t, { eq, and }) =>
           and(
-            eq(t.guid, entry.binSetGuid),
+            eq(t.guid, entry.entityId),
             eq(t.orgId, orgId),
             eq(t.isDeleted, false),
           ),
@@ -51,7 +51,7 @@ export const revertBinSetRoute = new Hono<AppEnv>().post(
       });
       if (!binSet) return { success: false, message: "Bin set not found." };
 
-      const snapshot = entry.snapshot as BinConfig[];
+      const snapshot = entry.after as BinConfig[];
       for (const config of snapshot) {
         const { rules, lowMatchPercent } = fromLegacyCatchAllRules(config);
         const restored = {
@@ -107,10 +107,12 @@ export const revertBinSetRoute = new Hono<AppEnv>().post(
       await normalizeOverflowBins(tx, binSet.id);
       await reclaimFillLocations(tx, binSet.id);
 
-      await tx.insert(binSetAudit).values({
-        binSetGuid: entry.binSetGuid,
-        snapshot: entry.snapshot,
-        orgId,
+      await audit.record({
+        entityType: "binSet",
+        entityId: entry.entityId,
+        action: CONFIG_AUDIT_ACTIONS.binSet.saved,
+        before: { revertedEntryGuid: guid },
+        after: snapshot,
       });
       return loadSets(tx, orgId);
     });

@@ -7,7 +7,7 @@ import {
 } from "@magic-vault/shared";
 import { and, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
 import { collections } from "../../db/schema";
 import {
   closeMonitorLinkStreams,
@@ -65,7 +65,7 @@ export const monitorLinkRoute = new Hono<AppEnv>()
     if (!purpose) {
       return c.json({ success: false, message: "Invalid link type." }, 400);
     }
-    const link = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const link = await auditedQuery(c, async (tx, audit) => {
       const collection = await tx.query.collections.findFirst({
         where: (t, { eq, and }) =>
           and(eq(t.guid, guid), eq(t.orgId, orgId), eq(t.isDeleted, false)),
@@ -73,7 +73,7 @@ export const monitorLinkRoute = new Hono<AppEnv>()
       });
       if (!collection) return null;
       const allowsLongLinks = await allowsLongShareLinks(tx, orgId);
-      return issueShareLink(tx, {
+      return issueShareLink(tx, audit, {
         orgId,
         kind: "collection",
         subjectId: collection.id,
@@ -107,8 +107,8 @@ export const monitorLinkRoute = new Hono<AppEnv>()
   .post("/:guid/monitor-link/revoke", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");
     const guid = c.req.param("guid");
-    const updated = await authQuery(c.get("jwtClaims"), async (tx) => {
-      await revokeShareLinksForSubject(tx, orgId, guid);
+    const updated = await auditedQuery(c, async (tx, audit) => {
+      await revokeShareLinksForSubject(tx, audit, orgId, guid);
       return tx
         .update(collections)
         .set({

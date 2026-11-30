@@ -1,4 +1,4 @@
-import { formatStorageSlot, LANGUAGE_LABELS } from "@magic-vault/shared";
+import { CARD_ACTIVITY_QUERY_KEY, formatStorageSlot, LANGUAGE_LABELS } from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
@@ -75,6 +75,7 @@ import type { IconName } from "@/lib/interfaces/ui";
 import { CardCorrectionSearch } from "@/features/cards/components/card-correction-search";
 import { CardDetailArt, CardImageFrame } from "@/features/cards/components/card-detail-art";
 import { CardImageViewer } from "@/components/cards/card-image-viewer";
+import { CardActivityTimeline } from "@/features/cards/components/card-activity-timeline";
 import { CardDetailInfoSections } from "@/features/cards/components/card-detail-info-sections";
 import { CardDetailTitleBlock } from "@/features/cards/components/card-detail-title-block";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
@@ -169,11 +170,15 @@ export default function CardDetailScreen() {
   const [matchesOpenState, setMatchesOpenState] = useState<MatchesOpenState | null>(null);
   const [sheet, setSheet] = useState<CardDetailSheet | null>(null);
   const billing = useQuery(billingQueryOptions(activeOrgId));
+  const isCardActivityEnabled = billing.data?.featureFlags?.cardActivity === true;
   const canMoveToLocation = !!billing.data && billing.data.storage !== false;
   const locations = useQuery(storageLocationsQueryOptions(activeOrgId, canMoveToLocation));
   const moveTargets = (locations.data ?? []).filter((location) => location.guid !== storage.data?.guid);
 
   const entry = position.data?.entry.scanId === scanId ? position.data.entry : null;
+  const [activityScanId, setActivityScanId] = useState<string | null>(null);
+  const canShowActivity = !!entry && !reviewMode && isCardActivityEnabled;
+  const isShowingActivity = canShowActivity && activityScanId === scanId;
   const nextScanId = position.data?.nextScanId ?? null;
   const reviewPrefetchStartScanId = !reviewMode
     ? null
@@ -566,13 +571,29 @@ export default function CardDetailScreen() {
   return (
     <View collapsable={false} style={{ flex: 1, backgroundColor: colors.background }}>
       <PageHeader
-        title={editing ? t("cardDetail.correctCard") : undefined}
-        subtitle={editing ? card?.name : undefined}
+        title={isShowingActivity ? t("cardActivity.title") : editing ? t("cardDetail.correctCard") : undefined}
+        subtitle={isShowingActivity || editing ? card?.name : undefined}
         actions={
-          !editing && entry ? (
+          isShowingActivity ? (
+            <View style={{ flexDirection: "row", gap: SPACING.sm }}>
+              <IconButton
+                icon="refresh"
+                accessibilityLabel={t("cardActivity.refresh")}
+                onPress={() => void queryClient.invalidateQueries({ queryKey: [CARD_ACTIVITY_QUERY_KEY, scanId] })}
+              />
+              <IconButton
+                icon="close"
+                accessibilityLabel={t("cardActivity.backToDetails")}
+                onPress={() => setActivityScanId(null)}
+              />
+            </View>
+          ) : !editing && entry ? (
             <View style={{ flexDirection: "row", gap: SPACING.sm }}>
               {reviewMode ? (
                 <IconButton icon="layout" accessibilityLabel={t("reviewGrid.layoutGrid")} onPress={showReviewGrid} />
+              ) : null}
+              {canShowActivity ? (
+                <IconButton icon="clock" accessibilityLabel={t("cardActivity.show")} onPress={() => setActivityScanId(scanId)} />
               ) : null}
               {reviewMode ? null : (
                 <IconButton icon="edit" accessibilityLabel={t("cardDetail.correctCard")} onPress={() => setEditing(true)} />
@@ -589,7 +610,7 @@ export default function CardDetailScreen() {
           ) : null
         }
       />
-      <PinnedActionsLayout actions={bottomActions} actionsDirection="row">
+      <PinnedActionsLayout actions={isShowingActivity ? undefined : bottomActions} actionsDirection="row">
         {shareCardLink.isError ? (
           <Callout
             tone="destructive"
@@ -709,6 +730,8 @@ export default function CardDetailScreen() {
             disabled={correction.isPending}
             onSelect={(selected) => void applyCorrection(selected)}
           />
+        ) : isShowingActivity ? (
+          <CardActivityTimeline collectionGuid={guid} scanId={scanId} />
         ) : !card && position.isPending ? (
           <CardDetailSkeleton showsCapturedScan={showCaptured} />
         ) : (

@@ -25,6 +25,8 @@ import { and, asc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { shortLinkUrlFor } from "../../lib/shortener-client";
 import { uuidArraySql } from "../../lib/sql-arrays";
 import type { Transaction } from "../../db";
+import { withCardAudit } from "../../lib/audit/card-changes";
+import type { AuditRecorder } from "../../lib/interfaces/audit";
 import { UUID_PATTERN } from "../../lib/constants/validation";
 import {
   collectionCards,
@@ -677,25 +679,27 @@ export async function loadStoragePickList(
 
 export async function removeCardsFromLocations(
   tx: Transaction,
+  audit: AuditRecorder,
   orgId: string,
   scanIds: string[],
 ): Promise<number> {
   if (scanIds.length === 0) return 0;
-  const updated = await tx
-    .update(collectionCards)
-    .set({
-      locationId: null,
-      locationPosition: null,
-      binEmptiedAt: sql`coalesce(${collectionCards.binEmptiedAt}, now())`,
-    })
-    .where(
-      and(
-        eq(collectionCards.orgId, orgId),
-        sql`${collectionCards.locationId} IS NOT NULL`,
-        sql`${collectionCards.guid} = ANY(${uuidArraySql(scanIds)})`,
-      ),
-    )
-    .returning({ id: collectionCards.id });
+  const filedCardsWhere = and(
+    eq(collectionCards.orgId, orgId),
+    sql`${collectionCards.locationId} IS NOT NULL`,
+    sql`${collectionCards.guid} = ANY(${uuidArraySql(scanIds)})`,
+  )!;
+  const updated = await withCardAudit(tx, audit, { where: filedCardsWhere }, () =>
+    tx
+      .update(collectionCards)
+      .set({
+        locationId: null,
+        locationPosition: null,
+        binEmptiedAt: sql`coalesce(${collectionCards.binEmptiedAt}, now())`,
+      })
+      .where(filedCardsWhere)
+      .returning({ id: collectionCards.id }),
+  );
   return updated.length;
 }
 

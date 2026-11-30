@@ -17,6 +17,7 @@ import {
 } from "@magic-vault/shared";
 import { Hono, type Context } from "hono";
 import { authQuery, db } from "../../db";
+import { auditedQuery } from "../../lib/audit/audited-query";
 import { quoteInPersonTrade, recordInPersonTrade } from "../../lib/in-person-trades";
 import {
   IN_PERSON_TRADE_COLLECTION_NOT_FOUND_MESSAGE,
@@ -104,8 +105,8 @@ async function respond(
   if (!input.success) {
     return c.json({ success: false, message: TRADE_OFFER_INVALID_ACCEPT_MESSAGE }, 400);
   }
-  const response = await authQuery(c.get("jwtClaims"), (tx) =>
-    respondToTradeOffer(tx, {
+  const response = await auditedQuery(c, (tx, audit) =>
+    respondToTradeOffer(tx, audit, {
       orgId,
       userId: c.get("userId"),
       tradeOfferGuid: c.req.param("guid") ?? "",
@@ -122,8 +123,8 @@ async function respond(
 
 async function pick(c: Context<AppEnv>, pickedScanIds: string[] | "all") {
   const orgId = c.get("orgId");
-  const result = await authQuery(c.get("jwtClaims"), (tx) =>
-    pickTradeOfferCards(tx, {
+  const result = await auditedQuery(c, (tx, audit) =>
+    pickTradeOfferCards(tx, audit, {
       orgId,
       userId: c.get("userId"),
       tradeOfferGuid: c.req.param("guid") ?? "",
@@ -199,8 +200,8 @@ export const tradeOffersRouter = new Hono<AppEnv>()
       return c.json({ success: false, message: IN_PERSON_TRADE_INVALID_MESSAGE }, 400);
     }
     const orgId = c.get("orgId");
-    const result = await authQuery(c.get("jwtClaims"), (tx) =>
-      recordInPersonTrade(tx, { orgId, userId: c.get("userId"), request: input.data }),
+    const result = await auditedQuery(c, (tx, audit) =>
+      recordInPersonTrade(tx, audit, { orgId, userId: c.get("userId"), request: input.data }),
     );
     switch (result.status) {
       case "collection-not-found":

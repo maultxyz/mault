@@ -1,9 +1,10 @@
 import type { FeederCalibration } from "@magic-vault/shared";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
+import { loadAuditHistory } from "../../lib/audit/audit-log";
+import { CONFIG_HISTORY_LIMITS } from "../../lib/constants/audit";
 import { getDeviceByGuid } from "../../lib/devices";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
-import { rowToCalibration } from "./shared";
 
 export const feederHistoryRoute = new Hono<AppEnv>().get(
   "/history",
@@ -15,18 +16,19 @@ export const feederHistoryRoute = new Hono<AppEnv>().get(
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const device = await getDeviceByGuid(tx, orgId, deviceGuid);
       if (!device) return { success: false, message: "Device not found." };
-      const rows = await tx.query.feederConfigAudit.findMany({
-        where: (t, { eq }) => eq(t.deviceId, device.id),
-        orderBy: (t, { desc }) => [desc(t.createdAt)],
-        limit: 20,
+      const rows = await loadAuditHistory(tx, {
+        orgId,
+        entityType: "feederConfig",
+        entityId: device.id,
+        limit: CONFIG_HISTORY_LIMITS.feederConfig,
       });
       return {
         success: true,
         message: "Loaded history.",
-        data: rows.map((r) => ({
-          guid: r.guid!,
-          calibration: rowToCalibration(r) satisfies FeederCalibration,
-          createdAt: r.createdAt.toISOString(),
+        data: rows.map((row) => ({
+          guid: row.guid,
+          calibration: row.after as FeederCalibration,
+          createdAt: row.createdAt.toISOString(),
         })),
       };
     });

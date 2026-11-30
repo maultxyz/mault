@@ -344,3 +344,8 @@ export interface CardBulkActionsSheetProps {
 }
 
 export type CardBulkActionsPicker = "export" | "foil" | "condition" | "addTag" | "removeTag" | "location" | "collection";
+
+export interface CardActivityTimelineProps {
+  collectionGuid: string;
+  scanId: string;
+}

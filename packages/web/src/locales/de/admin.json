@@ -827,7 +827,9 @@
   "featureFlags": {
     "heading": "Feature-Flags",
     "description": "Neue Funktionen werden ausgeschaltet ausgeliefert. Schalte sie hier für das Team, für ausgewählte Organisationen oder für alle frei, ohne neue Version.",
-    "staffNote": "Das Team sieht eine Funktion, sobald ihre Freigabe nicht auf Aus steht. API-Schlüssel zählen nie als Team. Füge die Organisation hinzu, um eine Integration zu testen.",
+    "searchPlaceholder": "Feature-Flags durchsuchen",
+    "noMatches": "Keine Feature-Flags passen zu deiner Suche.",
+    "readOnlyNote": "Nur Admins können Feature-Flags ändern.",
     "loadFailed": "Die Feature-Flags konnten nicht geladen werden.",
     "saved": "Feature-Flags gespeichert.",
     "saveFailed": "Die Feature-Flags konnten nicht gespeichert werden.",
@@ -846,7 +848,8 @@
     },
     "organizations": {
       "label": "Organisations-IDs",
-      "description": "Eine Organisations-ID pro Zeile."
+      "description": "Eine Organisations-ID pro Zeile.",
+      "none": "Keine Organisationen hinzugefügt."
     },
     "flags": {
       "marketplaceListings": {
@@ -868,6 +871,14 @@
       "shareLinkScanVisibility": {
         "name": "Sichtbarkeit gescannter Fotos in Freigabelinks",
         "description": "Fügt Sammlungs-, Lager- und Tauschlinks sowie Shop-Katalogen einen Schalter Gescannte Fotos zeigen hinzu."
+      },
+      "cardActivity": {
+        "name": "Kartenaktivität",
+        "description": "Fügt den Kartendetails einen Bereich Aktivität hinzu, der zeigt, wann die Karte hinzugefügt, bearbeitet, verschoben, bepreist, eingestellt, reserviert oder durch einen Tausch erhalten wurde."
+      },
+      "cardHoverActions": {
+        "name": "Karten-Schnellaktionen",
+        "description": "Zeigt beim Überfahren oder Fokussieren einer Karte im Sammlungsraster auf dem Desktop eine kleine Aktionsleiste: als korrekt markieren, Zustand, Ausführung, Markierungen, Freigabelink kopieren, verschieben und entfernen."
       }
     }
   },

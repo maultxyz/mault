@@ -2,6 +2,8 @@ import { and, asc, desc, eq, sql } from "drizzle-orm";
 import type { Transaction } from "../db";
 import { collectionCards } from "../db/schema";
 import { lateSaveBinEmptiedAtSql } from "./bin-emptying";
+import { CARD_AUDIT_ACTION_PREFIX } from "./constants/audit";
+import type { AuditRecorder } from "./interfaces/audit";
 import type {
   CardToResort,
   FindCardToResortInput,
@@ -20,6 +22,10 @@ export async function findCardToResort(
       stamp: collectionCards.stamp,
       condition: collectionCards.condition,
       hasCapturedImage: sql<boolean>`(${collectionCards.capturedImageKey} IS NOT NULL OR ${collectionCards.capturedImageDataUrl} IS NOT NULL)`,
+      scannedAt: collectionCards.scannedAt,
+      scannedByUserId: collectionCards.scannedByUserId,
+      scannedByDeviceId: collectionCards.scannedByDeviceId,
+      locationId: collectionCards.locationId,
     })
     .from(collectionCards)
     .where(
@@ -40,8 +46,9 @@ export async function findCardToResort(
 
 export async function moveResortedCard(
   tx: Transaction,
+  audit: AuditRecorder,
   {
-    rowId,
+    resortedCard,
     orgId,
     collectionId,
     scanId,
@@ -74,5 +81,29 @@ export async function moveResortedCard(
         : {}),
       updatedAt: new Date(),
     })
-    .where(eq(collectionCards.id, rowId));
+    .where(eq(collectionCards.id, resortedCard.id));
+  await audit.recordMany([
+    {
+      entityType: "collectionCard",
+      entityId: resortedCard.id,
+      action: `${CARD_AUDIT_ACTION_PREFIX}rescanned`,
+      before: {
+        scannedAt: resortedCard.scannedAt.toISOString(),
+        userId: resortedCard.scannedByUserId,
+        deviceId: resortedCard.scannedByDeviceId,
+      },
+      after: binNumber ?? null,
+    },
+    ...(resortedCard.locationId === null
+      ? []
+      : [
+          {
+            entityType: "collectionCard" as const,
+            entityId: resortedCard.id,
+            action: `${CARD_AUDIT_ACTION_PREFIX}locationChanged`,
+            before: resortedCard.locationId,
+            after: null,
+          },
+        ]),
+  ]);
 }

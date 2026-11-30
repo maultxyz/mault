@@ -187,7 +187,7 @@ function salesAccessResult(access: {
 
 export const buysRoute = new Hono<AppEnv>()
   .get("/intake/unmoved", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx, access) => {
+    businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       const orgId = c.get("orgId");
       const result = await tx.execute(sql`
@@ -226,7 +226,7 @@ export const buysRoute = new Hono<AppEnv>()
     }),
   )
   .get("/intake/:guid/performance", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx, access) => {
+    businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canViewCosts) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
@@ -237,7 +237,7 @@ export const buysRoute = new Hono<AppEnv>()
     }),
   )
   .get("/sales", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx, access) => {
+    businessQuery(c, async (tx, access, audit) => {
       const denied = salesAccessResult(access);
       if (denied) return denied;
       const orgId = c.get("orgId");
@@ -293,7 +293,7 @@ export const buysRoute = new Hono<AppEnv>()
   .get("/sales/export", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");
     let csv: string | null = null;
-    const response = await businessQuery(c, async (tx, access) => {
+    const response = await businessQuery(c, async (tx, access, audit) => {
       const denied = salesAccessResult(access);
       if (denied) return denied;
       const buyLotId = await resolveBuyLotId(tx, orgId, c);
@@ -349,7 +349,7 @@ export const buysRoute = new Hono<AppEnv>()
     });
   })
   .get("/inventory/margin", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx, access) => {
+    businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canViewCosts) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");

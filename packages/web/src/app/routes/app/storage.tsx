@@ -62,7 +62,6 @@ import {
   STORAGE_REVIEW_SEARCH_PARAM,
   STORAGE_PANEL_PADDING_TOP,
   STORAGE_TOOLBAR_TOP_CSS_VARIABLE,
-  storageLabelsPath,
 } from "@/lib/constants/storage";
 import { writeStorageSelectionSearchParams } from "@/features/storage/lib/storage-search-params";
 import {
@@ -80,7 +79,6 @@ import {
   IconListSearch,
   IconPlus,
   IconStack2,
-  IconPrinter,
   IconSearch,
   IconTrash,
 } from "@tabler/icons-react";
@@ -263,18 +261,6 @@ function DesktopStoragePage() {
                 <IconListSearch />
               </Button>
             )}
-            {!isLoading && hasLocations && !isLocked && (
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label={t("labels.printLabels")}
-                title={t("labels.printLabels")}
-                nativeButton={false}
-                render={<Link to={storageLabelsPath()} />}
-              >
-                <IconPrinter />
-              </Button>
-            )}
             {!isLoading && !isLocked && (
               <Button
                 variant="outline"
@@ -436,16 +422,6 @@ function DesktopStoragePage() {
                 )}
                 {!isLocked && (
                   <>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      aria-label={t("labels.printLabel")}
-                      title={t("labels.printLabel")}
-                      nativeButton={false}
-                      render={<Link to={storageLabelsPath([selected.guid])} />}
-                    >
-                      <IconPrinter />
-                    </Button>
                     <ShareStorageLinkDialog
                       locationGuid={selected.guid}
                       renderTrigger={(activeLinkCount) => (

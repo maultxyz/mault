@@ -1,3 +1,4 @@
+import type { useCardActions } from "@/features/cards/api/use-card-actions";
 import type {
   FetchQueryOptions,
   QueryKey,
@@ -38,7 +39,7 @@ import type {
   PrintingMarkRegion,
   MatchedScanDiagnostics,
 } from "@magic-vault/shared";
-import type { KeyboardEvent, MouseEvent, ReactNode, Ref, RefObject } from "react";
+import type { KeyboardEvent, MouseEvent, ReactNode, Ref, RefObject, PointerEvent } from "react";
 import type { TFunction } from "i18next";
 import type { ScanStats } from "@/lib/interfaces/scanner";
 
@@ -1117,4 +1118,42 @@ export interface CardDetailOverlayProps {
   title: string;
   onClose: () => void;
   children: ReactNode;
+}
+
+export interface CardActivityTimelineProps {
+  collectionGuid: string | undefined;
+  scanId: string;
+  onBack: () => void;
+}
+
+export type CardActions = ReturnType<typeof useCardActions>;
+
+export interface CardHoverActionsProps {
+  entry: GroupedScannedCard;
+  actions: CardActions;
+  anchorRef: RefObject<HTMLDivElement | null>;
+  isHovered: boolean;
+  onPointerEnter: (event: PointerEvent) => void;
+  onPointerLeave: () => void;
+  onRequestMove: () => void;
+  onRequestRemove: () => void;
+}
+
+export interface CardHoverActionButtonProps {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  isDestructive?: boolean;
+  children: ReactNode;
+}
+
+export interface CardHoverActionsPlacementInput {
+  anchor: { bottom: number; left: number; right: number };
+  toolbar: { width: number; height: number };
+  viewport: { width: number; height: number };
+}
+
+export interface CardHoverActionsPlacement {
+  top: number;
+  left: number;
 }

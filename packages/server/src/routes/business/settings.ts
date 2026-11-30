@@ -17,7 +17,7 @@ import {
 
 export const businessSettingsRoute = new Hono<AppEnv>()
   .get("/settings", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx, access) => ({
+    businessQuery(c, async (tx, access, audit) => ({
       success: true,
       data: {
         settings: await loadBusinessSettings(tx, c.get("orgId")),
@@ -29,7 +29,7 @@ export const businessSettingsRoute = new Hono<AppEnv>()
     const body = await readJson<BusinessSettings>(c);
     const buylist = toBuylistConfig(body.buylist);
     const permissions = toBusinessPermissions(body.permissions);
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
@@ -48,9 +48,7 @@ export const businessSettingsRoute = new Hono<AppEnv>()
         .insert(orgSettings)
         .values({ orgId, ...values })
         .onConflictDoUpdate({ target: [orgSettings.orgId], set: values });
-      await logActivity(tx, {
-        orgId,
-        userId: c.get("userId"),
+      await logActivity(audit, {
         action: "business.settings",
       });
       return { success: true, data: { buylist, sell, permissions } };

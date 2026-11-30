@@ -18,6 +18,8 @@ import type { Transaction } from "../db";
 import { collectionCards, collections, games, tradeOffers } from "../db/schema";
 import { selectStoredCards, toStoredCards } from "../routes/storage-locations/shared";
 import { logActivity } from "./activity-log";
+import { recordCardsReceivedInTrade } from "./audit/card-changes";
+import type { AuditRecorder } from "./interfaces/audit";
 import { resolveCardSearchForGame } from "./card-search/resolve";
 import { searchCardsByIds } from "./card-search/stored-cards";
 import { findOpenIntakeLotId } from "./intake";
@@ -142,6 +144,7 @@ export async function quoteInPersonTrade(
 
 export async function recordInPersonTrade(
   tx: Transaction,
+  audit: AuditRecorder,
   input: RecordInPersonTradeInput,
 ): Promise<RecordInPersonTradeResult> {
   const { orgId, userId, request } = input;
@@ -208,7 +211,7 @@ export async function recordInPersonTrade(
     })
     .returning({ guid: tradeOffers.guid });
 
-  const removal = await removeTradeOfferWantedCards(tx, {
+  const removal = await removeTradeOfferWantedCards(tx, audit, {
     orgId,
     userId,
     tradeOfferGuid: created.guid,
@@ -257,16 +260,23 @@ export async function recordInPersonTrade(
         });
       }
     }
-    await tx.insert(collectionCards).values(rows);
+    const insertedCards = await tx
+      .insert(collectionCards)
+      .values(rows)
+      .returning({ id: collectionCards.id });
+    await recordCardsReceivedInTrade(
+      audit,
+      insertedCards.map((card) => card.id),
+      request.partnerName || null,
+      respondedAt,
+    );
     await tx
       .update(collections)
       .set({ updatedAt: respondedAt })
       .where(eq(collections.id, collection.id));
   }
 
-  await logActivity(tx, {
-    orgId,
-    userId,
+  await logActivity(audit, {
     action: "trade.recorded",
     summary: request.partnerName || null,
     details: {

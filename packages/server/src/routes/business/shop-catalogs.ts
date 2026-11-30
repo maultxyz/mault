@@ -158,7 +158,7 @@ async function saveShopPhotoRow(
 
 export const shopCatalogsRoute = new Hono<AppEnv>()
   .get("/shop-photo", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx) => {
+    businessQuery(c, async (tx, access, audit) => {
       const data: ShopPhoto = {
         url: await resolveShopPhotoUrl(await loadShopPhotoRow(tx, c.get("orgId"))),
       };
@@ -185,7 +185,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
     }
     const orgId = c.get("orgId");
     let storedKey: string | null = null;
-    const result = await businessQuery(c, async (tx, access) => {
+    const result = await businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
       const stored = await storeShopPhoto(orgId, photo);
@@ -201,7 +201,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
   })
   .delete("/shop-photo", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");
-    const result = await businessQuery(c, async (tx, access) => {
+    const result = await businessQuery(c, async (tx, access, audit) => {
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
       const previousKey = await saveShopPhotoRow(tx, orgId, {
         shopPhotoKey: null,
@@ -215,7 +215,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
     return result;
   })
   .get("/shop-catalogs", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx, access) => {
+    businessQuery(c, async (tx, access, audit) => {
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
       const rows = await tx
         .select()
@@ -237,7 +237,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
     if (!input.success) {
       return c.json({ success: false, message: SHOP_CATALOG_INVALID_MESSAGE }, 400);
     }
-    return businessQuery(c, async (tx, access) => {
+    return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
@@ -261,9 +261,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
         })
         .returning();
       await registerShortLinks([await shopCatalogShortTarget(created)]);
-      await logActivity(tx, {
-        orgId,
-        userId: c.get("userId"),
+      await logActivity(audit, {
         action: "catalog.created",
         summary: created.name,
         details: { catalogGuid: created.guid },
@@ -277,7 +275,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
       return c.json({ success: false, message: SHOP_CATALOG_INVALID_MESSAGE }, 400);
     }
     const guid = c.req.param("guid");
-    const result = await businessQuery(c, async (tx, access) => {
+    const result = await businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
@@ -306,9 +304,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
       if (updated.isPublic !== existing.isPublic) {
         await registerShortLinks([await shopCatalogShortTarget(updated)]);
       }
-      await logActivity(tx, {
-        orgId,
-        userId: c.get("userId"),
+      await logActivity(audit, {
         action: "catalog.updated",
         summary: updated.name,
         details: { catalogGuid: updated.guid },
@@ -320,7 +316,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
   })
   .post("/shop-catalogs/:guid/reset-link", requireAuth, rejectAccountChangesWhileImpersonating, requireOrg, async (c) => {
     const guid = c.req.param("guid");
-    const result = await businessQuery(c, async (tx, access) => {
+    const result = await businessQuery(c, async (tx, access, audit) => {
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const existing = await findShopCatalog(tx, orgId, guid);
@@ -336,9 +332,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
         .returning();
       await deleteShortLinks([existing.shortCode]);
       await registerShortLinks([await shopCatalogShortTarget(updated)]);
-      await logActivity(tx, {
-        orgId,
-        userId: c.get("userId"),
+      await logActivity(audit, {
         action: "catalog.updated",
         summary: updated.name,
         details: { catalogGuid: updated.guid, linkReset: true },
@@ -350,7 +344,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
   })
   .delete("/shop-catalogs/:guid", requireAuth, requireOrg, async (c) => {
     const guid = c.req.param("guid");
-    const result = await businessQuery(c, async (tx, access) => {
+    const result = await businessQuery(c, async (tx, access, audit) => {
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const existing = await findShopCatalog(tx, orgId, guid);
@@ -360,9 +354,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
         .set({ isDeleted: true, updatedAt: new Date() })
         .where(eq(shopCatalogs.id, existing.id));
       await deleteShortLinks([existing.shortCode]);
-      await logActivity(tx, {
-        orgId,
-        userId: c.get("userId"),
+      await logActivity(audit, {
         action: "catalog.deleted",
         summary: existing.name,
         details: { catalogGuid: existing.guid },

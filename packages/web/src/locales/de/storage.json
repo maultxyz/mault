@@ -238,7 +238,6 @@
   },
   "labels": {
     "printLabel": "Etikett drucken",
-    "printLabels": "Etiketten drucken",
     "page": {
       "title": "Lagerort-Etiketten",
       "description": "Drucke QR-Etiketten für deine Boxen und Ordner. Scanne eines mit der MAULT-App, um die Karten dieses Lagerorts zu öffnen."
