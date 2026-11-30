@@ -5,6 +5,7 @@ export function CardDetailTitle({
   name,
   price,
   typeLine,
+  printing,
   titleTag: TitleTag = "h2",
   badges,
   trailing,
@@ -24,6 +25,7 @@ export function CardDetailTitle({
           )}
           {badges}
         </div>
+        {printing}
         {typeLine && (
           <p className="text-sm text-foreground/70 truncate">{typeLine}</p>
         )}

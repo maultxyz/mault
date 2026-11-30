@@ -48,6 +48,7 @@ import {
   CardPricesSection,
   CardRulesSection,
 } from "@/features/cards/components/card-detail-sections";
+import { CardDetailPrinting } from "@/features/cards/components/card-detail-printing";
 import { CardDetailTitle } from "@/features/cards/components/card-detail-title";
 import { CardImageViewer } from "@/features/cards/components/card-image-viewer";
 import { DownloadScanImageButton } from "@/features/cards/components/download-scan-image-button";
@@ -1110,6 +1111,10 @@ export function CardDetailPanel({
             name={cardName}
             price={headerPrice}
             typeLine={typeLine}
+            printing={
+              reviewMode &&
+              selectedCard && <CardDetailPrinting card={selectedCard} />
+            }
             badges={
               <>
                 {!(reviewMode && !isMobile) &&
