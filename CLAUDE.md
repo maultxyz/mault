@@ -494,7 +494,7 @@ Behaviour:
 - **Components:** in-page notes `Callout`, full-width bars `AlertBanner`, empty lists `EmptyState`, sliders `SliderField`, progress `ui/progress`, icon wells `IconBadge`. Spinners only for in-progress actions. Foil badges use `FOIL_GRADIENT_CLASS`.
 - **Marketing bands:** public marketing sections are full-width bands toned through `MARKETING_BAND_TONE_CLASSES` (`plain` or `purple`, alternating); `brand-purple` appears only as a whole band. The store images' yellow stays out of the website.
 - **Shell gradient** (`SHELL_GRADIENT_CLASS`) stays at `primary/10` or below in light mode so `text-foreground/70` keeps 4.5:1.
-- **Layout gotcha:** an `overflow-hidden` child of a height-capped flex column needs `shrink-0`.
+- **Layout gotcha:** an `overflow-hidden` child of a height-capped flex column needs `shrink-0`. Card grids use `@container` and `content-visibility`, which clip and capture `fixed` children: anything floating over a tile renders in a portal (`CardHoverActions`).
 - **Motion:** short `animate-in` for new content only, with `motion-reduce:animate-none`. No route transitions.
 
 ### Mobile app (`packages/mobile`)

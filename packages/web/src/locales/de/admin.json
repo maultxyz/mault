@@ -872,6 +872,10 @@
       "cardActivity": {
         "name": "Kartenaktivität",
         "description": "Fügt den Kartendetails einen Bereich Aktivität hinzu, der zeigt, wann die Karte hinzugefügt, bearbeitet, verschoben, bepreist, eingestellt, reserviert oder durch einen Tausch erhalten wurde."
+      },
+      "cardHoverActions": {
+        "name": "Karten-Schnellaktionen",
+        "description": "Zeigt beim Überfahren oder Fokussieren einer Karte im Sammlungsraster auf dem Desktop eine kleine Aktionsleiste: als korrekt markieren, Zustand, Ausführung, Markierungen, Freigabelink kopieren, verschieben und entfernen."
       }
     }
   },

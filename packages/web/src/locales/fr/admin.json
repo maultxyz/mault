@@ -872,6 +872,10 @@
       "cardActivity": {
         "name": "Activité des cartes",
         "description": "Ajoute aux détails des cartes une section Activité indiquant quand la carte a été ajoutée, modifiée, déplacée, tarifée, mise en vente, réservée ou reçue lors d'un échange."
+      },
+      "cardHoverActions": {
+        "name": "Actions rapides sur les cartes",
+        "description": "Affiche une petite barre d'actions au survol ou au focus d'une carte dans la grille d'une collection sur ordinateur : marquer comme correcte, état, finition, étiquettes, copier le lien de partage, déplacer et retirer."
       }
     }
   },

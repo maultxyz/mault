@@ -1011,5 +1011,8 @@
       "customer": "Ein Kunde",
       "unknown": "Unbekannt"
     }
+  },
+  "cardHoverActions": {
+    "label": "Schnellaktionen für {{name}}"
   }
 }

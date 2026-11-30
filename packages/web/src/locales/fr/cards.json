@@ -1011,5 +1011,8 @@
       "customer": "Un client",
       "unknown": "Inconnu"
     }
+  },
+  "cardHoverActions": {
+    "label": "Actions rapides pour {{name}}"
   }
 }
