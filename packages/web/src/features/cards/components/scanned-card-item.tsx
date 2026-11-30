@@ -28,7 +28,7 @@ import {
 } from "@magic-vault/shared";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RarityBadge } from "@/components/rarity-badge";
+import { CardTileCaption } from "@/features/cards/components/card-tile-caption";
 
 export const ScannedCardItem = memo(function ScannedCardItem({
   card,
@@ -60,7 +60,7 @@ export const ScannedCardItem = memo(function ScannedCardItem({
       Date.now() - scannedAt < NEW_CARD_ANIMATION_WINDOW_MS,
   );
   const matchPercent = card.distance != null ? getMatchPercent(card) : 0;
-  const { priceOf, format } = usePriceSource();
+  const { priceOf } = usePriceSource();
   const { onMouseDown: onSelectMouseDown, consumeShift } = useShiftClick();
   const displayPrice = priceOf(card, { isFoil, foilType }, condition);
   const hasMarketplaceListings =
@@ -204,35 +204,22 @@ export const ScannedCardItem = memo(function ScannedCardItem({
           />
         </span>
       )}
-      <div className="flex flex-row flex-wrap items-center justify-between gap-x-2 gap-y-0.5 px-1 pb-1">
-        <div className="flex min-w-0 flex-row items-center gap-1.5">
-          <RarityBadge rarity={card.rarity} />
-          <p
-            className="truncate text-xs font-semibold uppercase"
-            title={card.set}
-          >
-            {card.set}
-          </p>
-          <p className="min-w-0 truncate text-xs text-foreground/70">
-            #{card.collectorNumber}
-          </p>
-          {isDownloaded && (
+      <CardTileCaption
+        card={card}
+        price={displayPrice}
+        metaAddon={
+          isDownloaded && (
             <span
               className="shrink-0"
               title={t("downloaded")}
               role="img"
               aria-label={t("downloaded")}
             >
-              <IconDownload className="size-3 text-foreground/70 shrink-0" />
+              <IconDownload className="size-3 text-foreground/70" />
             </span>
-          )}
-        </div>
-        {displayPrice != null && (
-          <p className="shrink-0 text-xs font-medium text-foreground/70">
-            {format(displayPrice)}
-          </p>
-        )}
-      </div>
+          )
+        }
+      />
     </div>
   );
 });

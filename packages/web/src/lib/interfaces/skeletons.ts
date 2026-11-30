@@ -23,7 +23,6 @@ export interface BinCardSkeletonProps {
 }
 
 export interface CardSearchResultSkeletonGridProps extends CardTileSkeletonGridProps {
-  isReviewLayout?: boolean;
 }
 
 export interface SkeletonStatusProps {

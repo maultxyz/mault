@@ -1,0 +1,92 @@
+import { RarityBadge } from "@/components/rarity-badge";
+import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
+import { usePriceSource } from "@/hooks/use-price-source";
+import type { CardTileCaptionProps } from "@/lib/interfaces/cards";
+import { cn } from "@/lib/utils";
+import { DEFAULT_CARD_LANGUAGE, MISSING_PRICE_TEXT } from "@magic-vault/shared";
+import { useTranslation } from "react-i18next";
+
+export function CardTileCaption({
+  card,
+  price,
+  foilPrice,
+  nameAddon,
+  metaAddon,
+  isRarityDecorative = false,
+  className,
+}: CardTileCaptionProps) {
+  const { t } = useTranslation("cards");
+  const { format } = usePriceSource();
+  const setLabel = card.setName || card.set.toUpperCase();
+  const showsFoilPrice = foilPrice !== undefined;
+  const priceText = (value: number | null) =>
+    value != null ? format(value) : MISSING_PRICE_TEXT;
+  return (
+    <span
+      className={cn(
+        "flex min-w-0 flex-col gap-0.5 px-1 pt-1.5 pb-0.5 leading-tight",
+        className,
+      )}
+    >
+      <span className="flex min-w-0 items-center gap-1.5">
+        <span className="min-w-0 flex-1 truncate text-xs font-semibold" title={card.name}>
+          {card.name}
+        </span>
+        {nameAddon}
+      </span>
+      <span className="truncate text-2xs text-foreground/70" title={setLabel}>
+        {setLabel}
+      </span>
+      <span className="flex min-w-0 items-center gap-1.5 text-xs tabular-nums">
+        <RarityBadge rarity={card.rarity} decorative={isRarityDecorative} />
+        <span
+          className="max-w-1/2 shrink-0 truncate font-semibold uppercase"
+          title={setLabel}
+        >
+          {card.set}
+        </span>
+        {card.collectorNumber && (
+          <span
+            className="min-w-0 truncate text-foreground/70"
+            title={`#${card.collectorNumber}`}
+          >
+            #{card.collectorNumber}
+          </span>
+        )}
+        {card.lang && card.lang !== DEFAULT_CARD_LANGUAGE && (
+          <span className="shrink-0 font-semibold uppercase text-foreground/70">
+            {card.lang}
+          </span>
+        )}
+        {metaAddon}
+        {price !== undefined && (
+          <span className="ml-auto shrink-0 pl-1 font-medium">
+            {showsFoilPrice ? (
+              <>
+                <span className="sr-only">
+                  {t("priceTable.nonFoilPrice", { price: priceText(price) })}
+                </span>
+                <span aria-hidden="true">{priceText(price)}</span>
+              </>
+            ) : (
+              priceText(price)
+            )}
+          </span>
+        )}
+      </span>
+      {showsFoilPrice && (
+        <span className="flex min-w-0 justify-end">
+          <span className="flex shrink-0 items-center gap-1 text-xs font-medium tabular-nums">
+            <span className="sr-only">
+              {t("priceTable.foilPrice", { price: priceText(foilPrice) })}
+            </span>
+            <span aria-hidden="true" className="inline-flex">
+              <FoilFinishBadge className="shadow-none" />
+            </span>
+            <span aria-hidden="true">{priceText(foilPrice)}</span>
+          </span>
+        </span>
+      )}
+    </span>
+  );
+}

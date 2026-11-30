@@ -183,7 +183,12 @@ export function PublicOrgProfileView({ source, info }: PublicOrgProfileViewProps
                 ) : (
                   <div className={CARD_GRID_CLASS}>
                     {showcaseCards.map((entry) => (
-                      <PublicCardTile key={entry.scanId} entry={entry} onOpen={openCard} />
+                      <PublicCardTile
+                        key={entry.scanId}
+                        entry={entry}
+                        showsPrices={false}
+                        onOpen={openCard}
+                      />
                     ))}
                   </div>
                 )}

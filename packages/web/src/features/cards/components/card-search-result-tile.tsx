@@ -1,24 +1,23 @@
 import { CardImage } from "@/components/card-image";
 import { Badge } from "@/components/ui/badge";
 import { usePriceSource } from "@/hooks/use-price-source";
-import { RarityBadge } from "@/components/rarity-badge";
+import { CardTileCaption } from "@/features/cards/components/card-tile-caption";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import type { CardSearchResultTileProps } from "@/lib/interfaces/cards";
 import { cn, matchPercent as getMatchPercent } from "@/lib/utils";
-import { DEFAULT_CARD_LANGUAGE, savedCardFinish } from "@magic-vault/shared";
+import { cardFinishPricesFor, savedCardFinish } from "@magic-vault/shared";
 
 export function CardSearchResultTile({
   card,
   disabled = false,
   isSelected = false,
-  reviewLayout = false,
   className,
   onClick,
   onKeyDown,
 }: CardSearchResultTileProps) {
-  const { priceOf, format } = usePriceSource();
+  const { source } = usePriceSource();
   const finish = savedCardFinish(card);
-  const displayPrice = priceOf(card, finish);
+  const prices = cardFinishPricesFor(card, source);
   const matchPercent =
     "distance" in card && card.distance != null ? getMatchPercent(card) : null;
   const content = (
@@ -40,90 +39,21 @@ export function CardSearchResultTile({
           />
         )}
       </div>
-      {reviewLayout ? (
-        <div className="flex min-w-0 flex-col gap-0.5 px-1 pt-1.5 pb-0.5 leading-tight">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <p
-              className="min-w-0 flex-1 truncate text-xs font-semibold"
-              title={card.name}
+      <CardTileCaption
+        card={card}
+        price={prices.regular}
+        foilPrice={prices.foil ?? undefined}
+        nameAddon={
+          matchPercent != null && (
+            <Badge
+              variant={matchPercent >= 80 ? "default" : "destructive"}
+              className="shrink-0 tabular-nums"
             >
-              {card.name}
-            </p>
-            {matchPercent != null && (
-              <Badge
-                variant={matchPercent >= 80 ? "default" : "destructive"}
-                className="shrink-0 tabular-nums"
-              >
-                {matchPercent.toFixed(2)}%
-              </Badge>
-            )}
-          </div>
-          <p
-            className="truncate text-xs text-foreground/70"
-            title={card.setName}
-          >
-            {card.setName || card.set.toUpperCase()}
-          </p>
-          <div className="flex min-w-0 items-center gap-1.5 text-xs tabular-nums">
-            <RarityBadge rarity={card.rarity} />
-            <span className="min-w-0 truncate font-semibold uppercase">
-              {card.set} #{card.collectorNumber}
-            </span>
-            {card.lang && card.lang !== DEFAULT_CARD_LANGUAGE && (
-              <span className="shrink-0 font-semibold uppercase text-foreground/70">
-                {card.lang}
-              </span>
-            )}
-            {displayPrice != null && (
-              <span className="ml-auto shrink-0 font-medium">
-                {format(displayPrice)}
-              </span>
-            )}
-          </div>
-        </div>
-      ) : (
-        <div className="flex min-w-0 flex-col gap-0.5 px-1 pt-1 pb-0.5">
-          <div className="flex min-w-0 flex-row items-center justify-between gap-2">
-            <p className="truncate text-xs font-semibold" title={card.name}>
-              {card.name}
-            </p>
-            {matchPercent != null && (
-              <Badge
-                variant={matchPercent >= 80 ? "default" : "destructive"}
-                className="shrink-0 tabular-nums"
-              >
-                {matchPercent.toFixed(2)}%
-              </Badge>
-            )}
-          </div>
-          <div className="flex flex-row items-center justify-between gap-2">
-            <div className="flex min-w-0 flex-row items-center gap-1.5">
-              <RarityBadge rarity={card.rarity} />
-              <p
-                className="truncate text-xs font-semibold uppercase"
-                title={card.setName}
-              >
-                {card.set}
-              </p>
-              <p className="shrink-0 text-xs text-foreground/70">
-                #{card.collectorNumber}
-              </p>
-            </div>
-            <div className="flex shrink-0 flex-row items-center gap-1.5">
-              {card.lang && (
-                <Badge variant="outline" className="uppercase">
-                  {card.lang}
-                </Badge>
-              )}
-              {displayPrice != null && (
-                <p className="text-xs font-medium text-foreground/70">
-                  {format(displayPrice)}
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+              {matchPercent.toFixed(2)}%
+            </Badge>
+          )
+        }
+      />
     </>
   );
   const tileClassName =

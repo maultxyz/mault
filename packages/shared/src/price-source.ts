@@ -17,10 +17,12 @@ import type {
   ConditionMultipliers,
 } from "./interfaces/card-condition.interface";
 import type {
+  CardFinishPrices,
   PriceChangeSinceScan,
   PriceSource,
   TcgplayerHeadlinePrices,
 } from "./interfaces/price-source.interface";
+import { correctedScanFoilType } from "./foil-detection";
 
 export function isPriceSource(value: unknown): value is PriceSource {
   return PRICE_SOURCES.includes(value as PriceSource);
@@ -130,6 +132,21 @@ export function cardPriceFor(
     isFoil && foilType ? card.finishPrices?.[foilType]?.[fields.priceFoil] : null;
   const price = (isFoil ? (finishPrice ?? card[fields.priceFoil]) : regular) ?? regular;
   return price == null ? null : price * conditionFactor(condition, multipliers);
+}
+
+export function cardFinishPricesFor(card: PlayingCard, source: PriceSource): CardFinishPrices {
+  const fields = PRICE_SOURCE_FIELDS[source];
+  const foilType = card.hasNoFoilPrinting
+    ? null
+    : correctedScanFoilType(card, { isFoil: true }, card.gameKey);
+  const foil =
+    foilType === null
+      ? null
+      : (card.finishPrices?.[foilType]?.[fields.priceFoil] ?? card[fields.priceFoil] ?? null);
+  return {
+    regular: card.foilOnlyFoilType ? null : (card[fields.price] ?? null),
+    foil,
+  };
 }
 
 export function cardPriceAtScanFor(

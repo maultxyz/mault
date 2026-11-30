@@ -6,7 +6,7 @@ import { AppText } from "@/components/ui/app-text";
 import { Icon } from "@/components/ui/icon";
 import { Pill } from "@/components/ui/pill";
 import { useTheme } from "@/hooks/use-theme";
-import { CARD_ASPECT_RATIO, NO_LISTED_MARKETPLACES } from "@/lib/constants/collections";
+import { CARD_ASPECT_RATIO, NO_EXTRA_CAPTIONS, NO_LISTED_MARKETPLACES } from "@/lib/constants/collections";
 import { CARD_ART_RADIUS, CARD_THUMBNAIL_RADIUS, RADIUS, SPACING } from "@/lib/constants/theme";
 import type { CardTileProps } from "@/lib/interfaces/ui";
 
@@ -14,6 +14,7 @@ export const CardTile = memo(function CardTile({
   name,
   caption,
   captionHighlight = null,
+  extraCaptions = NO_EXTRA_CAPTIONS,
   imageUrl,
   placeholderUrl,
   quantity,
@@ -33,6 +34,7 @@ export const CardTile = memo(function CardTile({
     name,
     captionHighlight?.text,
     caption,
+    ...extraCaptions,
     quantity && quantity > 1 ? t("cards.quantity", { count: quantity }) : null,
     ...listedMarketplaceNames.map((marketplace) => t("cards.listedOnMarketplace", { marketplace })),
     isAwaitingListing ? t("cards.readyToList") : null,
@@ -138,6 +140,11 @@ export const CardTile = memo(function CardTile({
           ) : null}
           {caption}
         </AppText>
+        {extraCaptions.map((extraCaption) => (
+          <AppText key={extraCaption} size="xs" tone="secondary" numberOfLines={1}>
+            {extraCaption}
+          </AppText>
+        ))}
       </View>
     </Pressable>
   );

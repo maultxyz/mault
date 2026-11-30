@@ -4,7 +4,7 @@ import { CardReservationTileBadge } from "@/features/card-reservations/component
 import { useCardReservationTileLabel } from "@/features/card-reservations/lib/use-card-reservation-tile-label";
 import { PublicCardBadges } from "@/features/public-cards/components/public-card-badges";
 import { usePublicCardPrice } from "@/features/public-cards/api/use-public-card-price";
-import { RarityBadge } from "@/components/rarity-badge";
+import { CardTileCaption } from "@/features/cards/components/card-tile-caption";
 import { FOIL_GRADIENT_CLASS } from "@/lib/constants/ui";
 import type { PublicCardTileProps } from "@/lib/interfaces/public-cards";
 import { cn } from "@/lib/utils";
@@ -14,9 +14,9 @@ import { rarityLabel } from "@magic-vault/shared";
 import { IconCheck, IconPlus, IconSparkles } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
-export function PublicCardTile({ entry, onOpen }: PublicCardTileProps) {
+export function PublicCardTile({ entry, showsPrices, onOpen }: PublicCardTileProps) {
   const { t } = useTranslation("cards");
-  const { formattedPrice } = usePublicCardPrice(entry);
+  const { price, formattedPrice } = usePublicCardPrice(entry);
   const finish = entry.isFoil ? (entry.foilType ?? t("foil")) : null;
   const tradeOffer = useTradeOfferContext();
   const isWanted = tradeOffer?.isWanted(entry.scanId) ?? false;
@@ -66,25 +66,11 @@ export function PublicCardTile({ entry, onOpen }: PublicCardTileProps) {
             alt=""
           />
         </span>
-        <span className="flex min-w-0 flex-col gap-0.5 px-1 pt-1 pb-1">
-          <span className="truncate text-xs font-semibold">{entry.card.name}</span>
-          <span className="flex items-center justify-between gap-2">
-            <span className="flex min-w-0 items-center gap-1.5">
-              <RarityBadge rarity={entry.card.rarity} decorative />
-              <span className="truncate text-xs font-semibold uppercase">{entry.card.set}</span>
-              {entry.card.collectorNumber && (
-                <span className="min-w-0 truncate text-xs text-foreground/70">
-                  #{entry.card.collectorNumber}
-                </span>
-              )}
-            </span>
-            {formattedPrice && (
-              <span className="shrink-0 text-xs font-medium text-foreground/70">
-                {formattedPrice}
-              </span>
-            )}
-          </span>
-        </span>
+        <CardTileCaption
+          card={entry.card}
+          price={showsPrices ? price : undefined}
+          isRarityDecorative
+        />
       </button>
       {tradeOffer && (
         <Button

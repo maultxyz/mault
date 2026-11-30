@@ -1,10 +1,14 @@
 import { CardImage } from "@/components/card-image";
 import { Badge } from "@/components/ui/badge";
+import { CardTileCaption } from "@/features/cards/components/card-tile-caption";
+import { usePriceSource } from "@/hooks/use-price-source";
 import type { PendingScanCardItemProps } from "@/lib/interfaces/cards";
+import { savedCardFinish } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
 export function PendingScanCardItem({ card }: PendingScanCardItemProps) {
   const { t } = useTranslation("cards");
+  const { priceOf } = usePriceSource();
   return (
     <div
       aria-busy="true"
@@ -27,14 +31,7 @@ export function PendingScanCardItem({ card }: PendingScanCardItemProps) {
       >
         {t("cardGrid.pendingScanSaving")}
       </Badge>
-      <div className="flex min-w-0 flex-row items-center gap-1.5 px-1 pb-1">
-        <p className="truncate text-xs font-semibold uppercase" title={card.set}>
-          {card.set}
-        </p>
-        <p className="min-w-0 truncate text-xs text-foreground/70">
-          #{card.collectorNumber}
-        </p>
-      </div>
+      <CardTileCaption card={card} price={priceOf(card, savedCardFinish(card))} />
     </div>
   );
 }

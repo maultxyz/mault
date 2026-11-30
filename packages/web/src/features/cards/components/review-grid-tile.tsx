@@ -3,9 +3,11 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useScanImage } from "@/features/cards/api/use-scan-image";
 import { CapturedImageThumb } from "@/features/cards/components/captured-image-thumb";
+import { CardTileCaption } from "@/features/cards/components/card-tile-caption";
 import { ReviewGridAttributeFields } from "@/features/cards/components/review-grid-attribute-fields";
 import { ReviewStatusIcon } from "@/features/cards/components/review-status-icon";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
+import { usePriceSource } from "@/hooks/use-price-source";
 import { cn } from "@/lib/utils";
 import type { ReviewGridTileProps } from "@/lib/interfaces/cards";
 import {
@@ -29,6 +31,7 @@ export function ReviewGridTile({
   followsAutoCheck = false,
 }: ReviewGridTileProps) {
   const { t } = useTranslation("cards");
+  const { priceOf } = usePriceSource();
   const { data: capturedImageUrl, isLoading: isCapturedImageLoading } =
     useScanImage(card.collectionGuid, card.scanId);
   const matchedImageUrl = card.card.image?.normal || card.card.image?.small;
@@ -96,21 +99,26 @@ export function ReviewGridTile({
           </div>
         </figure>
       </div>
-      <div className="flex min-w-0 items-center gap-1.5 px-0.5">
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium" title={card.card.name}>
-            {card.card.name}
-          </p>
-          <p className="truncate text-xs text-foreground/70">
-            {card.card.set.toUpperCase()} #{card.card.collectorNumber}
-          </p>
-        </div>
-        <ReviewStatusIcon
-          hasAlternatives={card.hasAlternatives}
-          lowConfidenceMatch={card.lowConfidenceMatch}
-          wasCorrected={card.corrected}
-        />
-      </div>
+      <CardTileCaption
+        className="px-0.5 pt-0"
+        card={card.card}
+        price={priceOf(
+          card.card,
+          {
+            isFoil: attributes.foilType !== null,
+            foilType: attributes.foilType,
+            stamp: attributes.stamp,
+          },
+          attributes.condition,
+        )}
+        nameAddon={
+          <ReviewStatusIcon
+            hasAlternatives={card.hasAlternatives}
+            lowConfidenceMatch={card.lowConfidenceMatch}
+            wasCorrected={card.corrected}
+          />
+        }
+      />
       {autoCheckOutcome && autoCheckOutcome.verdict !== "confirmed" && (
         <p className="flex items-start gap-1 px-0.5 text-xs text-warning-foreground animate-in fade-in-0 slide-in-from-top-1 motion-reduce:animate-none">
           <IconAlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />

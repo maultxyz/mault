@@ -248,6 +248,7 @@ export interface CardRowProps {
   placeholderUrl?: string | null;
   quantity?: number;
   price?: string | null;
+  foilPrice?: string | null;
   binNumber?: number;
   lowConfidence?: boolean;
   checked?: boolean;
@@ -259,6 +260,7 @@ export interface CardTileProps {
   name: string;
   caption: string;
   captionHighlight?: { text: string; tone: StatusTone } | null;
+  extraCaptions?: readonly string[];
   imageUrl: string | null;
   placeholderUrl?: string | null;
   isFoil?: boolean;

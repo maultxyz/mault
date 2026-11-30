@@ -15,7 +15,7 @@ import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { cardSearchQueryOptions } from "@/features/cards/api/card-search";
 import { useCollectionCardSearchLanguage } from "@/features/cards/api/use-collection-card-search-language";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { usePricing } from "@/hooks/use-pricing";
+import { useFinishPricesText } from "@/hooks/use-finish-prices-text";
 import { SEARCH_DEBOUNCE_MS } from "@/lib/constants/collections";
 import { SPACING } from "@/lib/constants/theme";
 import type { CardCorrectionSearchProps } from "@/lib/interfaces/cards";
@@ -26,7 +26,6 @@ import {
   cardSearchResultKey,
   cardSearchResultLabel,
   CATALOG_SEARCH_MIN_QUERY_LENGTH,
-  savedCardFinish,
 } from "@magic-vault/shared";
 
 export function CardCorrectionSearch({
@@ -37,7 +36,7 @@ export function CardCorrectionSearch({
   onSelect,
 }: CardCorrectionSearchProps) {
   const { t } = useTranslation();
-  const pricing = usePricing();
+  const finishPricesText = useFinishPricesText();
   const [query, setQuery] = useState(initialQuery);
   const collectionLanguage = useCollectionCardSearchLanguage(collectionGuid);
   const [chosenLanguage, setLanguage] = useState<string | null>(null);
@@ -80,14 +79,15 @@ export function CardCorrectionSearch({
         <>
           <ListGroup>
             {results.map((card) => {
-              const price = pricing.priceOf(card, savedCardFinish(card));
+              const prices = finishPricesText(card);
               return (
                 <CardRow
                   key={cardSearchResultKey(card)}
                   name={card.name}
                   subtitle={`${card.setName} · ${cardSearchResultLabel(card)}`}
                   imageUrl={absoluteUrl(card.image?.small ?? card.image?.normal)}
-                  price={price != null ? pricing.format(price) : null}
+                  price={prices.regular}
+                  foilPrice={prices.foil}
                   onPress={disabled ? undefined : () => onSelect(card)}
                 />
               );

@@ -10,3 +10,8 @@ export interface PriceFormatter {
   format: (value: number) => string;
   formatCompact: (value: number) => string;
 }
+
+export interface FinishPricesText {
+  regular: string;
+  foil: string | null;
+}
