@@ -1385,6 +1385,10 @@
     "opened": "Image opened full screen. Pinch or double-tap to zoom.",
     "openHint": "Opens the image full screen"
   },
+  "scanningSettingsHint": {
+    "text": "Don't want this prompt? Turn it off in Scanning settings.",
+    "openSettings": "Scanning settings"
+  },
   "cardDetail": {
     "catalogCardRemovedTitle": "Card no longer in the catalog",
     "catalogCardRemovedDescription": "The card this copy was matched to, {{name}}, was removed from the card database because its data was incorrect. Search for the correct printing so its price and details stay up to date.",

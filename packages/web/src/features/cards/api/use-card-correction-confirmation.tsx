@@ -1,4 +1,5 @@
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ScanningSettingsHint } from "@/components/scanning-settings-hint";
 import { orgSettingsQueryOptions } from "@/features/companies/api/org-settings";
 import { useOrg } from "@/features/companies/api/use-organization";
 import type { PendingCardCorrection } from "@/lib/interfaces/cards";
@@ -59,7 +60,9 @@ export function useCardCorrectionConfirmation() {
         pendingCorrection?.applyCorrection();
         setPendingCorrection(null);
       }}
-    />
+    >
+      <ScanningSettingsHint onNavigate={() => setPendingCorrection(null)} />
+    </ConfirmDialog>
   );
 
   return { requestCardCorrection, cardCorrectionConfirmationDialog };

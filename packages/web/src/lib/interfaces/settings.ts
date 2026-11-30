@@ -34,3 +34,7 @@ export interface CorrectionAutoCloseSettingProps {
 export interface MarketPricingSectionsProps {
   draft: ReturnType<typeof useOrgSettingsDraft>;
 }
+
+export interface ScanningSettingsHintProps {
+  onNavigate: () => void;
+}

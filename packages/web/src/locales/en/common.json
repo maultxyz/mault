@@ -1,4 +1,8 @@
 {
+  "scanningSettingsHint": {
+    "text": "Don't want this prompt?",
+    "link": "Turn it off in Scanning settings."
+  },
   "matchValidationProgress": {
     "label": "Community scan validation progress",
     "valueText": "{{done}} of {{total}} reviews done",

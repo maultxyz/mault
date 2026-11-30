@@ -1,4 +1,8 @@
 {
+  "scanningSettingsHint": {
+    "text": "Tu ne veux pas de cette demande ?",
+    "link": "Désactive-la dans les réglages de scan."
+  },
   "matchValidationProgress": {
     "label": "Progression de la validation communautaire",
     "valueText": "{{done}} sur {{total}} vérifications faites",

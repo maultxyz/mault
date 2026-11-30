@@ -132,8 +132,8 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
             : (existing?.correctionBinPrompt ?? true),
         confirmCardCorrections:
           isCorrectionConfirmationEnabled && "confirmCardCorrections" in body
-            ? (body.confirmCardCorrections ?? false)
-            : (existing?.confirmCardCorrections ?? false),
+            ? (body.confirmCardCorrections ?? true)
+            : (existing?.confirmCardCorrections ?? true),
         pauseScanningOnDeploy:
           "pauseScanningOnDeploy" in body
             ? (body.pauseScanningOnDeploy ?? true)

@@ -48,7 +48,7 @@ export const getOrgSettingsRoute = new Hono<AppEnv>().get(
           foilStarDetectionEnabled: row?.foilStarDetectionEnabled ?? false,
           correctionBinPrompt: row?.correctionBinPrompt ?? true,
           ...(isCorrectionConfirmationEnabled && {
-            confirmCardCorrections: row?.confirmCardCorrections ?? false,
+            confirmCardCorrections: row?.confirmCardCorrections ?? true,
           }),
           pauseScanningOnDeploy: row?.pauseScanningOnDeploy ?? true,
           leaderboardOptIn: row?.leaderboardOptIn ?? false,

@@ -1385,6 +1385,10 @@
     "opened": "Bild im Vollbild geöffnet. Zum Zoomen zusammenziehen oder doppelt tippen.",
     "openHint": "Öffnet das Bild im Vollbild"
   },
+  "scanningSettingsHint": {
+    "text": "Du möchtest diese Abfrage nicht? Schalte sie in den Scan-Einstellungen aus.",
+    "openSettings": "Scan-Einstellungen"
+  },
   "cardDetail": {
     "catalogCardRemovedTitle": "Karte nicht mehr im Katalog",
     "catalogCardRemovedDescription": "Die Karte, der dieses Exemplar zugeordnet war ({{name}}), wurde aus der Kartendatenbank entfernt, weil ihre Daten fehlerhaft waren. Suche die richtige Druckversion, damit Preis und Details aktuell bleiben.",

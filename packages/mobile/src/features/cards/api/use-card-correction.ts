@@ -22,6 +22,7 @@ import { markPickListFound, saveBinConfig } from "@/features/rules/api/bin-sets"
 import { useRulesData } from "@/features/rules/api/use-rules-data";
 import { binSaveInputWithRules } from "@/features/rules/lib/bin-rule-transfer";
 import { useActiveOrgId } from "@/hooks/use-org";
+import { scanningSettingsAlertButton, withScanningSettingsHint } from "@/features/cards/lib/scanning-settings-hint";
 import type { CardCorrection } from "@/lib/interfaces/cards";
 
 export function useCardCorrection(guid: string): CardCorrection {
@@ -90,23 +91,26 @@ export function useCardCorrection(guid: string): CardCorrection {
     );
 
     if (target == null) {
-      Alert.alert(t("binCorrection.noBin.title", { name: card.name }), t("binCorrection.noBin.description"), [
-        { text: t("binCorrection.ok") },
-      ]);
+      Alert.alert(
+        t("binCorrection.noBin.title", { name: card.name }),
+        withScanningSettingsHint(t, t("binCorrection.noBin.description")),
+        [scanningSettingsAlertButton(t), { text: t("binCorrection.ok") }],
+      );
       return;
     }
     if (target === currentBin) {
       Alert.alert(
         t("binCorrection.staysIn.title", { name: card.name, bin: target }),
-        t("binCorrection.staysIn.description"),
-        [{ text: t("binCorrection.ok") }],
+        withScanningSettingsHint(t, t("binCorrection.staysIn.description")),
+        [scanningSettingsAlertButton(t), { text: t("binCorrection.ok") }],
       );
       return;
     }
     Alert.alert(
       t("binCorrection.move.title", { name: card.name, to: target }),
-      t("binCorrection.move.description", { from: currentBin, to: target }),
+      withScanningSettingsHint(t, t("binCorrection.move.description", { from: currentBin, to: target })),
       [
+        scanningSettingsAlertButton(t),
         { text: t("binCorrection.leave", { bin: currentBin }), style: "cancel" },
         {
           text: t("binCorrection.moved", { bin: target }),

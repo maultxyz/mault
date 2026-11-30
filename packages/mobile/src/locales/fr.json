@@ -1385,6 +1385,10 @@
     "opened": "Image ouverte en plein écran. Pincez ou touchez deux fois pour zoomer.",
     "openHint": "Ouvre l'image en plein écran"
   },
+  "scanningSettingsHint": {
+    "text": "Tu ne veux pas de cette demande ? Désactive-la dans les réglages de scan.",
+    "openSettings": "Réglages de scan"
+  },
   "cardDetail": {
     "catalogCardRemovedTitle": "Carte retirée du catalogue",
     "catalogCardRemovedDescription": "La carte associée à cet exemplaire, {{name}}, a été retirée de la base de cartes car ses données étaient incorrectes. Recherche la bonne impression pour que son prix et ses détails restent à jour.",
