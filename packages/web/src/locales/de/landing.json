@@ -58,6 +58,22 @@
     },
     "subtitle": "Mault scannt jede Karte, erkennt sie sofort und legt sie ins richtige Fach. Danach weißt du immer, wo sie liegt und was sie wert ist."
   },
+  "customPcbGroupBuy": {
+    "eyebrow": "Sammelbestellung",
+    "title": "Eigene Sortierer-Platine",
+    "description": "Eine Platine, die den Großteil der Verkabelung ersetzt: weniger Teile zum Kaufen und weniger Verbindungen, die schiefgehen können. Bestell sie vor, und sie wird verschickt, sobald die Platinen gefertigt sind.",
+    "preOrderLabel": "Vorbestellung",
+    "goalLabel": "Ziel",
+    "refundNote": "Die Platinen werden nur gefertigt, wenn die Vorbestellungen {{goal}} erreichen. Erreichen wir das Ziel nicht, bekommen alle ihr Geld vollständig zurück.",
+    "cta": "Bei der Sammelbestellung mitmachen",
+    "replacesHeading": "Sie ersetzt",
+    "replacedParts": [
+      "Die PCA9685-Servotreiberplatine",
+      "Das Breakout-Board",
+      "Die Kabel vom ESP32 zum Servotreiber",
+      "Die Kabel und Wago-Klemmen der IR-Sensoren"
+    ]
+  },
   "stats": {
     "platform": {
       "bins": "Sortierfächer, erweiterbar",

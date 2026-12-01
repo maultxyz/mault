@@ -193,3 +193,6 @@ export const SORTER_CARDS_PER_HOUR_TEXT = "1,000";
 
 export const LANDING_STAT_DIVIDER_CLASS =
   "md:not-first:before:absolute md:not-first:before:top-1/2 md:not-first:before:left-0 md:not-first:before:h-8 md:not-first:before:w-px md:not-first:before:-translate-y-1/2 md:not-first:before:bg-border md:not-first:before:content-['']";
+
+export const CUSTOM_PCB_GROUP_BUY_GOAL_USD = 2000;
+export const CUSTOM_PCB_GROUP_BUY_PRE_ORDER_USD = 40;

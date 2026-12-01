@@ -58,6 +58,22 @@
     },
     "subtitle": "Mault scans every card, recognizes it in an instant and drops it into the right bin, then keeps track of where it lives and what it's worth."
   },
+  "customPcbGroupBuy": {
+    "eyebrow": "Group buy",
+    "title": "Custom sorter PCB",
+    "description": "One board that replaces most of the wiring in a build, so there are fewer parts to buy and fewer connections to get wrong. Pre-order one and it ships when the boards are made.",
+    "preOrderLabel": "Pre-order",
+    "goalLabel": "Goal",
+    "refundNote": "The boards are made only if pre-orders reach {{goal}}. If we don't reach the goal, everyone is refunded in full.",
+    "cta": "Join the group buy",
+    "replacesHeading": "It replaces",
+    "replacedParts": [
+      "The PCA9685 servo driver board",
+      "The breakout board",
+      "The wires from the ESP32 to the servo driver",
+      "The IR sensor wires and Wago connectors"
+    ]
+  },
   "stats": {
     "platform": {
       "bins": "Sort bins, expandable",

@@ -58,6 +58,22 @@
     },
     "subtitle": "Mault scanne chaque carte, la reconnaît en un instant et la dépose dans le bon bac, puis garde la trace de son emplacement et de sa valeur."
   },
+  "customPcbGroupBuy": {
+    "eyebrow": "Achat groupé",
+    "title": "Circuit imprimé dédié au trieur",
+    "description": "Une seule carte qui remplace l'essentiel du câblage : moins de pièces à acheter et moins de connexions à rater. Précommandez-la et elle sera expédiée dès la fabrication des cartes.",
+    "preOrderLabel": "Précommande",
+    "goalLabel": "Objectif",
+    "refundNote": "Les cartes ne seront fabriquées que si les précommandes atteignent {{goal}}. Si l'objectif n'est pas atteint, tout le monde est intégralement remboursé.",
+    "cta": "Rejoindre l'achat groupé",
+    "replacesHeading": "Elle remplace",
+    "replacedParts": [
+      "La carte pilote de servos PCA9685",
+      "La carte d'extension (breakout)",
+      "Les fils entre l'ESP32 et le pilote de servos",
+      "Les fils et bornes Wago des capteurs IR"
+    ]
+  },
   "stats": {
     "platform": {
       "bins": "Bacs de tri, extensibles",
