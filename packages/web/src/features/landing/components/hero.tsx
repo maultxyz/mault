@@ -1,4 +1,5 @@
 import { MARKETING_HERO_TITLE_CLASS } from "@/lib/constants/marketing-pages";
+import { LandingCustomPcbGroupBuy } from "@/features/landing/components/custom-pcb-group-buy";
 import { HeroSortingLine } from "@/features/landing/components/hero-sorting-line";
 import { LandingCommunityStats, LandingPlatformStats } from "@/features/landing/components/stats";
 import { buttonVariants } from "@/components/ui/button";
@@ -48,6 +49,9 @@ export function LandingHero() {
           aria-hidden
           className="public-glow absolute -inset-x-8 -top-16 bottom-1/3 -z-10 blur-2xl"
         />
+        <div className="mb-12 flex justify-center md:mb-16">
+          <LandingCustomPcbGroupBuy />
+        </div>
         <div className="mb-12 md:mb-16">
           <LandingCommunityStats />
         </div>

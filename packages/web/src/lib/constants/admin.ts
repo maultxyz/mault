@@ -24,6 +24,7 @@ import {
   IconLink,
   IconClockShare,
   IconFlag,
+  IconMessageReport,
   IconMusic,
   IconRotate360,
   IconSparkles,
@@ -151,6 +152,13 @@ export const ADMIN_SECTIONS = [
     icon: IconClockShare,
     labelKey: "sections.shareLinks",
     adminOnly: true,
+    showsOnMobile: false,
+  },
+  {
+    path: "reports",
+    icon: IconMessageReport,
+    labelKey: "sections.reports",
+    adminOnly: false,
     showsOnMobile: false,
   },
   {

@@ -7,6 +7,7 @@ import {
   binHeights,
   binRoutes,
   binSets,
+  blockedGuests,
   cardReservations,
   bins,
   cardSales,
@@ -41,6 +42,7 @@ import {
   webhookEndpoints,
 } from "../db/schema";
 import { forgetDiscordGuildOrgs } from "./discord/guild-orgs";
+import { purgeOrgContentReports } from "./guest-moderation";
 import { forgetLeaderboardOptIns } from "./leaderboard";
 import { purgePiHostsOfOrg } from "./pi-hosts";
 const INACTIVE_SUBSCRIPTION_STATUSES = new Set([
@@ -74,7 +76,7 @@ async function assertNoActiveSubscription(
   }
 }
 
-function isActiveSubscription(billing: {
+export function isActiveSubscription(billing: {
   subscriptionId: string | null;
   status: string | null;
   cancelAtPeriodEnd: boolean | null;
@@ -115,6 +117,7 @@ export async function purgeOrgData(
   await tx.delete(fulfilmentOrders).where(eq(fulfilmentOrders.orgId, orgId));
   await tx.delete(tradeOffers).where(eq(tradeOffers.orgId, orgId));
   await tx.delete(cardReservations).where(eq(cardReservations.orgId, orgId));
+  await tx.delete(blockedGuests).where(eq(blockedGuests.orgId, orgId));
   const purgedShareLinks = await tx
     .delete(shareLinks)
     .where(eq(shareLinks.orgId, orgId))
@@ -185,6 +188,7 @@ export async function purgeOrgServerData(orgId: string): Promise<void> {
   await db
     .delete(statsSyncConnections)
     .where(eq(statsSyncConnections.orgId, orgId));
+  await purgeOrgContentReports(orgId);
   forgetDiscordGuildOrgs();
   forgetLeaderboardOptIns();
 }

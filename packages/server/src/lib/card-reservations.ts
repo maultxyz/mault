@@ -64,6 +64,7 @@ import { loadCardSellPrices } from "./card-pricing";
 import { findPublicCardRowIds } from "./public-card-browse";
 import { lockOrgCardHolds } from "./card-reservation-sql";
 import { integerArraySql, uuidArraySql } from "./sql-arrays";
+import { isBlockedGuest, loadBlockedGuests } from "./guest-moderation";
 import { loadCurrentWantedCards, storedCardPrice } from "./trade-offers";
 
 const ACTIVE_STATUSES = [...CARD_RESERVATION_ACTIVE_STATUSES];
@@ -418,6 +419,7 @@ export async function listOwnerCardReservations(
       ? cardReservationQueuesByCard(await loadActiveCardReservationRows(tx, orgId))
       : new Map<number, ActiveCardReservationRow[]>();
   const pricing = await loadOrgPricing(tx, orgId);
+  const blockedGuests = await loadBlockedGuests(tx, orgId);
   const { cardsByScanId, placementsByScanId } = await loadCurrentWantedCards(
     tx,
     orgId,
@@ -438,6 +440,7 @@ export async function listOwnerCardReservations(
       guestContact: row.reservation.guestContact,
       guestNote: row.reservation.guestNote,
       isFromAccount: row.reservation.guestUserId !== null,
+      isGuestBlocked: isBlockedGuest(blockedGuests, row.reservation),
       catalogName: row.catalogName ?? null,
       price:
         row.reservation.priceAtReservation != null &&

@@ -25,6 +25,7 @@ import type { StoreImageProps, StoreTheme } from "../../lib/interfaces/store-ima
 import { tutorialFontFamily } from "../font";
 import { BrandMark } from "./brand-mark";
 import { AndroidPhoneFrame, ChromeWindow, IPhoneFrame } from "./device-frames";
+import { PromoArtwork } from "./promo-artwork";
 
 function splitHeadline(headline: string, highlightedWords: string | null): [string, string, string] {
   if (!highlightedWords) return [headline, "", ""];
@@ -276,6 +277,7 @@ export function StoreImage(props: StoreImageProps) {
       {props.layout === "phone" ? <PhoneImage {...props} /> : null}
       {props.layout === "browser" ? <BrowserImage {...props} /> : null}
       {props.layout === "graphic" ? <GraphicImage {...props} /> : null}
+      {props.layout === "promo" ? <PromoArtwork {...props} /> : null}
     </AbsoluteFill>
   );
 }

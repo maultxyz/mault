@@ -795,7 +795,10 @@
       "tradeRecorded": "Tausch erfasst",
       "reservationCollected": "Reservierung abgeholt",
       "reservationReleased": "Reservierung freigegeben",
-      "cardsRepriced": "Karten neu bepreist"
+      "cardsRepriced": "Karten neu bepreist",
+      "guestBlocked": "Absender blockiert",
+      "guestUnblocked": "Blockierung aufgehoben",
+      "guestReported": "Absender gemeldet"
     },
     "messages": {
       "cardCorrected": "{{from}} zu {{to}} korrigiert",
@@ -833,7 +836,10 @@
       "reservationCollected": "Reservierung von {{summary}} als abgeholt markiert",
       "reservationReleased": "Reservierung von {{summary}} freigegeben",
       "cardsRepriced_one": "{{count}} Karte neu bepreist",
-      "cardsRepriced_other": "{{count}} Karten neu bepreist"
+      "cardsRepriced_other": "{{count}} Karten neu bepreist",
+      "guestBlocked": "{{summary}} blockiert",
+      "guestUnblocked": "Blockierung von {{summary}} aufgehoben",
+      "guestReported": "{{summary}} gemeldet"
     }
   },
   "accuracy": {

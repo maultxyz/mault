@@ -138,7 +138,7 @@
     "organizationDeletedWithMembers_one": "Deleted with all its data. {{count}} other member loses access.",
     "organizationDeletedWithMembers_other": "Deleted with all its data. {{count}} other members lose access.",
     "organizationLeft": "You leave it. The organization stays.",
-    "subscriptionBlocks": "{{names}} has an active subscription. Cancel it in Billing first. Once it's set to end with the billing period, you can delete your account.",
+    "subscriptionCancelled": "Deleting your account also cancels the subscription for {{names}} right away. It won't renew, and the time left isn't refunded.",
     "confirm": "Delete my account",
     "failed": "Couldn't finish deleting your account. Try again."
   }

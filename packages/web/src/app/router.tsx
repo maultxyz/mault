@@ -282,6 +282,9 @@ const AdminFeatureFlagsPage = lazyRoute(
     ["admin"],
   ),
 );
+const AdminReportsPage = lazyRoute(
+  withNamespaces(() => import("@/app/routes/app/admin/reports"), ["admin"]),
+);
 const AdminDeveloperPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/admin/developer"), ["admin"]),
 );
@@ -552,6 +555,10 @@ const marketingPageRoutes: RouteObject[] = [
     element: <MarketingRoute path={MARKETING_PAGE_PATHS.discordBot} />,
   },
   {
+    path: MARKETING_PAGE_PATHS.chromeExtension,
+    element: <MarketingRoute path={MARKETING_PAGE_PATHS.chromeExtension} />,
+  },
+  {
     path: MARKETING_PAGE_PATHS.download,
     element: <MarketingRoute path={MARKETING_PAGE_PATHS.download} />,
   },
@@ -817,6 +824,10 @@ export const routes: RouteObject[] = [
                       {
                         path: "short-links",
                         element: <AdminShortLinksPage />,
+                      },
+                      {
+                        path: "reports",
+                        element: <AdminReportsPage />,
                       },
                       {
                         path: "feature-flags",

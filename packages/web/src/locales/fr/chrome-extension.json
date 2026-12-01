@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "Extension Chrome pour les annonces TCGplayer (bientôt disponible) | Mault",
+    "description": "Le Mault Pricing Tool pour Chrome arrive bientôt. Mettez en vente sur TCGplayer les cartes que vous marquez prêtes dans Mault, au prix de vos propres règles de tarification, quel que soit votre niveau de vendeur."
+  },
+  "hero": {
+    "comingSoon": "Bientôt disponible",
+    "eyebrow": "Mault Pricing Tool pour Chrome",
+    "title": "Mettez votre inventaire Mault en vente sur TCGplayer",
+    "description": "Une extension Chrome qui met en vente sur TCGplayer les cartes que vous marquez prêtes à vendre dans Mault, au prix de vos propres règles de tarification. Elle garde aussi les prix des annonces à jour, pour que votre boutique corresponde toujours à votre inventaire.",
+    "getStarted": "Commencer",
+    "openApp": "Ouvrir l'app",
+    "seeFeatures": "Ce qu'elle fera",
+    "planNote": "L'extension fonctionnera avec les formules qui incluent Achat et vente. Elle se connecte à votre compte Mault avec une clé API."
+  },
+  "features": {
+    "eyebrow": "Ce qu'elle fera",
+    "title": "De la carte triée à la carte en vente",
+    "description": "Tout se passe dans le portail vendeur TCGplayer que vous utilisez déjà. Rien n'est mis en vente tant que vous ne l'envoyez pas.",
+    "items": [
+      {
+        "title": "Seulement les cartes choisies",
+        "description": "Marquez des exemplaires comme prêts à vendre dans Mault. L'extension ne propose que ceux-là et retient ceux déjà envoyés, pour ne rien mettre en vente deux fois."
+      },
+      {
+        "title": "Au prix de vos règles",
+        "description": "Chaque annonce utilise le prix de vente de vos règles de tarification Mault, état et finition compris. Vous fixez vos marges une seule fois."
+      },
+      {
+        "title": "Mises à jour de prix sans réassort",
+        "description": "Mettez à jour le prix des cartes déjà en vente sans changer leurs quantités sur TCGplayer."
+      },
+      {
+        "title": "Pour tous les niveaux de vendeur",
+        "description": "Les vendeurs de niveau 4 envoient tout en un seul import CSV. En dessous du niveau 4, elle vous guide plutôt sur la page produit de chaque carte."
+      },
+      {
+        "title": "Remplie pour vous",
+        "description": "Elle saisit le prix et la quantité pour le bon état sur chaque page produit. Vérifiez et enregistrez, ou laissez-la enchaîner les cartes, avec un bouton pause et des raccourcis clavier."
+      },
+      {
+        "title": "Respecte votre limite quotidienne",
+        "description": "Elle lit votre niveau de vendeur et compte ce que Mault a mis en vente ces dernières 24 heures, pour s'arrêter avant la limite quotidienne de TCGplayer."
+      }
+    ]
+  },
+  "howItWorks": {
+    "eyebrow": "Comment ça fonctionnera",
+    "title": "Quatre étapes de Mault à TCGplayer",
+    "description": "La configuration prend quelques minutes, ensuite mettre en vente de nouvelles cartes se fait en un clic.",
+    "steps": [
+      {
+        "title": "Marquer les cartes prêtes",
+        "description": "Marquez les exemplaires à vendre comme prêts à vendre dans votre collection Mault."
+      },
+      {
+        "title": "Connecter l'extension",
+        "description": "Créez une clé API dans Mault et collez-la une fois dans l'extension."
+      },
+      {
+        "title": "Envoyer vers TCGplayer",
+        "description": "Ouvrez l'extension et envoyez vos cartes prêtes. Elle ouvre le portail vendeur et fait la saisie."
+      },
+      {
+        "title": "Confirmer",
+        "description": "Une fois enregistrées par TCGplayer, Mault marque ces exemplaires comme en vente et garde leurs prix à jour."
+      }
+    ]
+  }
+}

@@ -208,6 +208,7 @@
       "pricing": "Tarifs",
       "selfHost": "Auto-hébergement",
       "discordBot": "Bot Discord",
+      "chromeExtension": "Extension Chrome",
       "download": "Télécharger",
       "shop": "Boutique",
       "makerWorld": "MakerWorld"
@@ -886,5 +887,31 @@
     "disconnected": "Pas connectée à Mault pour le moment. Vérifie la connexion réseau de la trieuse.",
     "openMault": "Ouvrir Mault",
     "unreachable": "Impossible de joindre la configuration de cette trieuse. Vérifie qu'elle est allumée, puis actualise cette page."
+  },
+  "guestModeration": {
+    "report": "Signaler",
+    "block": "Bloquer l'expéditeur",
+    "unblock": "Débloquer l'expéditeur",
+    "blockHint": "Une personne bloquée ne peut plus vous envoyer d'offres d'échange ni de réservations.",
+    "blockedNote": "Bloqué. Cette personne ne peut plus vous envoyer d'offres d'échange ni de réservations.",
+    "blocked": "{{name}} est bloqué",
+    "unblocked": "{{name}} est débloqué",
+    "blockFailed": "Impossible de modifier le blocage. Réessayez.",
+    "reportTitle": "Signaler {{name}}",
+    "reportDescription": "L'équipe Mault examine chaque signalement et agit contre les abus. Pour ne plus avoir de nouvelles de cette personne, bloquez-la aussi.",
+    "reasonLabel": "Motif",
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Harcèlement ou menaces",
+      "offensive": "Offensant ou inapproprié",
+      "scam": "Arnaque ou fraude",
+      "other": "Autre chose"
+    },
+    "detailsLabel": "Détails (facultatif)",
+    "detailsPlaceholder": "Que s'est-il passé ?",
+    "sendReport": "Envoyer le signalement",
+    "reported": "Signalement envoyé. Merci de nous avoir prévenus.",
+    "reportFailed": "Impossible d'envoyer le signalement. Réessayez.",
+    "undo": "Annuler"
   }
 }

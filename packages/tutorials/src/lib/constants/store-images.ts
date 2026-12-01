@@ -1,6 +1,7 @@
 import type {
   StoreGraphic,
   StoreImageProps,
+  StorePromoBin,
   StoreName,
   StoreScreenshotSize,
   StoreShot,
@@ -96,12 +97,16 @@ export const STORE_SHOTS: readonly StoreShot[] = [
 
 export const STORE_SCREENSHOT_SIZES: readonly StoreScreenshotSize[] = [
   { store: "ios", directoryName: "iphone-6.9-inch", layout: "phone", device: "iphone", width: 1320, height: 2868, imageFormat: "jpeg" },
+  { store: "ios", directoryName: "iphone-6.3-inch", layout: "phone", device: "iphone", width: 1206, height: 2622, imageFormat: "jpeg" },
   { store: "ios", directoryName: "iphone-6.5-inch", layout: "phone", device: "iphone", width: 1284, height: 2778, imageFormat: "jpeg" },
   { store: "android", directoryName: "phone", layout: "phone", device: "android", width: 1080, height: 1920, imageFormat: "jpeg" },
   { store: "chrome", directoryName: "screenshots", layout: "browser", device: "chrome", width: 1280, height: 800, imageFormat: "jpeg" },
 ];
 
 export const STORE_GRAPHICS: readonly StoreGraphic[] = [
+  { store: "ios", fileName: "universal-5244x2950", layout: "promo", width: 5244, height: 2950, imageFormat: "png", artSafeArea: { x: 1921, y: 994, width: 1402, height: 628 } },
+  { store: "ios", fileName: "header-3840x1646", layout: "promo", width: 3840, height: 1646, imageFormat: "png", artSafeArea: { x: 1097, y: 493, width: 1646, height: 661 } },
+  { store: "ios", fileName: "search-results-3840x2560", layout: "promo", width: 3840, height: 2560, imageFormat: "jpeg", artSafeArea: { x: 836, y: 765, width: 2168, height: 1030 } },
   { store: "android", fileName: "feature-graphic-1024x500", layout: "graphic", width: 1024, height: 500, imageFormat: "jpeg" },
   { store: "android", fileName: "icon-512", layout: "icon", width: 512, height: 512, imageFormat: "png" },
   { store: "chrome", fileName: "small-promo-tile-440x280", layout: "graphic", width: 440, height: 280, imageFormat: "jpeg" },
@@ -123,6 +128,7 @@ export const PLACEHOLDER_STORE_IMAGE_PROPS: StoreImageProps = {
   device: null,
   browserUrl: null,
   slideIndex: 0,
+  artSafeArea: null,
 };
 
 export const STORE_SCREEN_LOADING_SELECTOR = '[data-slot="skeleton"]';
@@ -171,3 +177,32 @@ export const STORE_GRAPHIC_BRAND_FONT_SHARE = 0.13;
 export const STORE_GRAPHIC_TAGLINE_FONT_SHARE = 0.1;
 export const STORE_GRAPHIC_MARK_SHARE = 0.12;
 export const STORE_GRAPHIC_CIRCLE_SHARE = 1.1;
+
+export const STORE_PROMO_CANVAS = "#f4f5f7";
+export const STORE_PROMO_FOREGROUND = "#292d34";
+export const STORE_PROMO_PRIMARY = "#6366f1";
+export const STORE_PROMO_GLOW = "rgba(99, 102, 241, 0.12)";
+export const STORE_PROMO_RING_COLOR = "rgba(41, 45, 52, 0.05)";
+export const STORE_PROMO_RING_SCALES = [1.25, 1.75, 2.35, 3.05] as const;
+export const STORE_PROMO_HEADLINE_FIRST_LINE = "Every card,";
+export const STORE_PROMO_HEADLINE_HIGHLIGHTED_LINE = "right where it belongs.";
+export const STORE_PROMO_HEADLINE_WIDTH_SHARE = 0.078;
+export const STORE_PROMO_HEADLINE_HEIGHT_SHARE = 0.3;
+export const STORE_PROMO_SURFACE = "#ffffff";
+export const STORE_PROMO_BORDER = "#e3e5ea";
+export const STORE_PROMO_SHADOW_COLOR = "rgba(16, 24, 40, 0.14)";
+export const STORE_PROMO_SECONDARY_TEXT = "rgba(41, 45, 52, 0.7)";
+export const STORE_PROMO_TARGET_FILL = "rgba(99, 102, 241, 0.1)";
+export const STORE_PROMO_FILL_BAR = "rgba(99, 102, 241, 0.5)";
+export const STORE_PROMO_CARD_GRADIENT = "linear-gradient(160deg, #6366f1 0%, #4f46e5 100%)";
+export const STORE_PROMO_SCAN_GLOW = "rgba(99, 102, 241, 0.7)";
+export const STORE_PROMO_SIDE_GAP_SHARE = 1.1;
+export const STORE_PROMO_BINS: readonly StorePromoBin[] = [
+  { label: "Bin 1", rule: "Blue commons", count: 41, fillShare: 0.55, isTarget: false },
+  { label: "Bin 2", rule: "Red under $5", count: 57, fillShare: 0.76, isTarget: true },
+  { label: "Bin 3", rule: "Blue uncommons", count: 23, fillShare: 0.31, isTarget: false },
+  { label: "Bin 6", rule: "Over $20", count: 12, fillShare: 0.16, isTarget: false },
+];
+export const STORE_PROMO_HEADLINE_HALF_WIDTH_EMS = 5.8;
+export const STORE_PROMO_BINS_PANEL_WIDTH_UNITS = 6.2;
+export const STORE_PROMO_CAMERA_PANEL_WIDTH_UNITS = 3.4;

@@ -23,6 +23,10 @@ export const MARKETING_PAGE_MODULES: Record<
     load: () => import("@/app/routes/discord-bot"),
     namespaces: ["common", "discordBot"],
   },
+  [MARKETING_PAGE_PATHS.chromeExtension]: {
+    load: () => import("@/app/routes/chrome-extension"),
+    namespaces: ["common", "chromeExtension"],
+  },
   [MARKETING_PAGE_PATHS.download]: {
     load: () => import("@/app/routes/download"),
     namespaces: ["common", "download"],

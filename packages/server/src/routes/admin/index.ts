@@ -8,6 +8,7 @@ import { cardsGamesRoute } from "./cards-games";
 import { cardsListRoute } from "./cards-list";
 import { cardsRevectorizeRoute } from "./cards-revectorize";
 import { cardsSyncRoute } from "./cards-sync";
+import { contentReportsRoute } from "./content-reports";
 import { deletedItemsRoute } from "./deleted-items";
 import { discordChannelsRoute } from "./discord-channels";
 import { discordLinkedRoleRoute } from "./discord-linked-role";
@@ -61,6 +62,7 @@ const router = new Hono<AppEnv>()
   .route("/", shortLinksRoute)
   .route("/", shareLinkLengthsRoute)
   .route("/", featureFlagsRoute)
-  .route("/", featureHighlightsAdminRoute);
+  .route("/", featureHighlightsAdminRoute)
+  .route("/", contentReportsRoute);
 
 export { router as adminRouter };

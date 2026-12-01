@@ -105,6 +105,7 @@ export interface TradeOffer extends PublicTradeOffer {
   guestContact: string;
   guestNote: string | null;
   isFromAccount?: boolean;
+  isGuestBlocked?: boolean;
   linkKind: TradeOfferLinkKind;
   sourceName: string | null;
 }

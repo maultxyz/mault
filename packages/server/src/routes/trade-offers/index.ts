@@ -18,6 +18,9 @@ import {
 import { Hono, type Context } from "hono";
 import { authQuery, db } from "../../db";
 import { auditedQuery } from "../../lib/audit/audited-query";
+import { withoutGuestBlockedField } from "../../lib/guest-moderation";
+import type { GuestModerationAction } from "../../lib/interfaces/guest-moderation";
+import { isGuestModerationEnabled, moderateGuest } from "../guest-moderation";
 import { quoteInPersonTrade, recordInPersonTrade } from "../../lib/in-person-trades";
 import {
   IN_PERSON_TRADE_COLLECTION_NOT_FOUND_MESSAGE,
@@ -125,6 +128,19 @@ async function respond(
   return c.json({ success: true, data: { removedCount: result.response.removedCards.length } });
 }
 
+function moderateTradeOfferGuest(c: Context<AppEnv>, action: GuestModerationAction) {
+  const changed: TradeOffersChangedEvent = { createdOffer: null };
+  return moderateGuest(c, {
+    source: "tradeOffer",
+    guid: c.req.param("guid") ?? "",
+    action,
+    changedEvent: TRADE_OFFERS_CHANGED_EVENT,
+    changedPayload: changed,
+    forbiddenResponse: { success: false },
+    canModerate: async () => true,
+  });
+}
+
 async function pick(c: Context<AppEnv>, pickedScanIds: string[] | "all") {
   const orgId = c.get("orgId");
   const result = await auditedQuery(c, (tx, audit) =>
@@ -182,11 +198,12 @@ export const tradeOffersRouter = new Hono<AppEnv>()
       c.req.query(OWNER_TRADE_OFFERS_LIMIT_PARAM),
       c.req.query(OWNER_TRADE_OFFERS_OFFSET_PARAM),
     );
-    const data = await ownerTradeOffersCache.get(
+    const offers = await ownerTradeOffersCache.get(
       orgId,
       JSON.stringify([status ?? "all", page?.limit ?? null, page?.offset ?? null]),
       () => authQuery(jwtClaims, (tx) => listOwnerTradeOffers(tx, orgId, status, page)),
     );
+    const data = (await isGuestModerationEnabled(c)) ? offers : withoutGuestBlockedField(offers);
     return c.json({ success: true, data });
   })
   .post("/in-person/quote", requireAuth, requireOrg, markRequestAsReadOnly, async (c) => {
@@ -233,4 +250,7 @@ export const tradeOffersRouter = new Hono<AppEnv>()
     }
     return pick(c, input.data.scanIds);
   })
-  .post("/:guid/finish-picking", requireAuth, requireOrg, (c) => pick(c, "all"));
+  .post("/:guid/finish-picking", requireAuth, requireOrg, (c) => pick(c, "all"))
+  .post("/:guid/block-guest", requireAuth, requireOrg, (c) => moderateTradeOfferGuest(c, "block"))
+  .post("/:guid/unblock-guest", requireAuth, requireOrg, (c) => moderateTradeOfferGuest(c, "unblock"))
+  .post("/:guid/report", requireAuth, requireOrg, (c) => moderateTradeOfferGuest(c, "report"));

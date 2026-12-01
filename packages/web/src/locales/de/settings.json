@@ -62,7 +62,7 @@
     "starToggleDescription": "Markiert Magic-Karten als Foil, wenn die Sammlerzeile den ★ zeigt, der auf Foils gedruckt ist. Funktioniert auf jedem Gerät und kostet keine Zeit.",
     "toggleLabel": "Foils durch Anstoßen der Karte erkennen",
     "nudgeToggleDescription": "Funktioniert bei jedem Spiel, solange ein Sortierer mit aktueller Firmware verbunden ist. Der Sortierer bewegt die Karte sanft ein kleines Stück nach beiden Seiten, ohne dass sie ihren Platz verlässt, und Fotos zeigen, ob sich ihr Glanz ändert. Dauert etwa eine Sekunde pro Karte.",
-    "badge": "Experimentell"
+    "badge": "Vorschau"
   },
   "draft": {
     "saved": "Einstellungen gespeichert.",

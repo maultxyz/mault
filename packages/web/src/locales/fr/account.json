@@ -138,7 +138,7 @@
     "organizationDeletedWithMembers_one": "Supprimée avec toutes ses données. {{count}} autre membre perd l'accès.",
     "organizationDeletedWithMembers_other": "Supprimée avec toutes ses données. {{count}} autres membres perdent l'accès.",
     "organizationLeft": "Tu la quittes. L'organisation est conservée.",
-    "subscriptionBlocks": "{{names}} a un abonnement actif. Résilie-le d'abord dans Facturation. Une fois sa fin programmée à la fin de la période de facturation, tu pourras supprimer ton compte.",
+    "subscriptionCancelled": "Supprimer ton compte résilie aussi immédiatement l'abonnement de {{names}}. Il ne sera pas renouvelé et la période restante n'est pas remboursée.",
     "confirm": "Supprimer mon compte",
     "failed": "La suppression de ton compte n'a pas pu être terminée. Réessaie."
   }

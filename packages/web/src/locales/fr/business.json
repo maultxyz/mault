@@ -795,7 +795,10 @@
       "tradeRecorded": "Échange enregistré",
       "reservationCollected": "Réservation retirée",
       "reservationReleased": "Réservation libérée",
-      "cardsRepriced": "Prix recalculés"
+      "cardsRepriced": "Prix recalculés",
+      "guestBlocked": "Expéditeur bloqué",
+      "guestUnblocked": "Expéditeur débloqué",
+      "guestReported": "Expéditeur signalé"
     },
     "messages": {
       "cardCorrected": "{{from}} corrigée en {{to}}",
@@ -833,7 +836,10 @@
       "reservationCollected": "A marqué la réservation de {{summary}} comme retirée",
       "reservationReleased": "A libéré la réservation de {{summary}}",
       "cardsRepriced_one": "Prix recalculé pour {{count}} carte",
-      "cardsRepriced_other": "Prix recalculés pour {{count}} cartes"
+      "cardsRepriced_other": "Prix recalculés pour {{count}} cartes",
+      "guestBlocked": "{{summary}} bloqué",
+      "guestUnblocked": "{{summary}} débloqué",
+      "guestReported": "{{summary}} signalé"
     }
   },
   "accuracy": {

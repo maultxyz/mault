@@ -1349,6 +1349,60 @@ export const cardReservations = pgTable(
   ],
 ).enableRLS();
 
+export const blockedGuests = pgTable(
+  "blocked_guests",
+  {
+    id: serial().primaryKey(),
+    guid: uuid("guid").defaultRandom().notNull(),
+    orgId: text("org_id").notNull(),
+    guestKeyHash: text("guest_key_hash").notNull(),
+    guestUserId: text("guest_user_id"),
+    guestName: text("guest_name").notNull(),
+    createdByUserId: text("created_by_user_id"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    unique("blocked_guests_guid_idx").on(table.guid),
+    uniqueIndex("blocked_guests_org_guest_key_idx").on(table.orgId, table.guestKeyHash),
+    index("blocked_guests_org_guest_user_idx")
+      .on(table.orgId, table.guestUserId)
+      .where(sql`${table.guestUserId} IS NOT NULL`),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
+  ],
+).enableRLS();
+
+export const contentReports = pgTable(
+  "content_reports",
+  {
+    id: serial().primaryKey(),
+    guid: uuid("guid").defaultRandom().notNull(),
+    orgId: text("org_id").notNull(),
+    source: text("source").notNull(),
+    sourceGuid: uuid("source_guid").notNull(),
+    reason: text("reason").notNull(),
+    details: text("details"),
+    guestName: text("guest_name").notNull(),
+    guestContact: text("guest_contact").notNull(),
+    guestNote: text("guest_note"),
+    guestKeyHash: text("guest_key_hash").notNull(),
+    guestUserId: text("guest_user_id"),
+    reportedByUserId: text("reported_by_user_id"),
+    status: text("status").notNull().default("open"),
+    resolvedAt: timestamp("resolved_at"),
+    resolvedByUserId: text("resolved_by_user_id"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    unique("content_reports_guid_idx").on(table.guid),
+    index("content_reports_status_created_idx").on(table.status, table.createdAt),
+    index("content_reports_org_idx").on(table.orgId),
+  ],
+).enableRLS();
+
 export const fulfilmentOrders = pgTable(
   "fulfilment_orders",
   {

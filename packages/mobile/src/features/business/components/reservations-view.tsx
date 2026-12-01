@@ -65,6 +65,12 @@ import type {
   CardReservationRequestSectionProps,
   MobileCardReservationTarget,
 } from "@/lib/interfaces/business";
+import { useGuestBlock } from "@/features/guest-moderation/api/guest-moderation";
+import { GuestReportSheet } from "@/features/guest-moderation/components/guest-report-sheet";
+import {
+  GUEST_MODERATION_ACTION_REPORT,
+  GUEST_MODERATION_ACTION_TOGGLE_BLOCK,
+} from "@/lib/constants/guest-moderation";
 import { guestKindLabelKey } from "@/lib/guest-kind";
 
 function CardReservationGroup({ group, onPress }: CardReservationGroupProps) {
@@ -75,6 +81,7 @@ function CardReservationGroup({ group, onPress }: CardReservationGroupProps) {
   const priceSource = group.reservations[0]?.priceSource;
   const customerSubtitle = [
     group.isFromAccount === null ? null : t(guestKindLabelKey(group.isFromAccount)),
+    group.isGuestBlocked ? t("guestModeration.blockedLabel") : null,
     group.guestContact,
     [group.catalogName, formatDateTime(group.createdAt)].filter(Boolean).join(" · "),
     group.guestNote,
@@ -198,6 +205,8 @@ export function ReservationsView({ canAct }: BusinessListViewProps) {
   const { run } = useBusinessAction();
   const [listView, setListView] = useState<CardReservationListView>(CARD_RESERVATION_LIST_VIEWS[0]);
   const [actionsFor, setActionsFor] = useState<CardReservationRequestGroup | null>(null);
+  const [reportFor, setReportFor] = useState<CardReservationRequestGroup | null>(null);
+  const block = useGuestBlock();
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search.trim(), BUSINESS_LIST_SEARCH_DEBOUNCE_MS);
   const reservations = useQuery(cardReservationsQueryOptions(orgId, listView, true, debouncedSearch));
@@ -333,6 +342,15 @@ export function ReservationsView({ canAct }: BusinessListViewProps) {
             },
           ])
         : []),
+      ...(group.isGuestBlocked === undefined
+        ? []
+        : [
+            { value: GUEST_MODERATION_ACTION_REPORT, label: t("guestModeration.report") },
+            {
+              value: GUEST_MODERATION_ACTION_TOGGLE_BLOCK,
+              label: t(group.isGuestBlocked ? "guestModeration.unblock" : "guestModeration.block"),
+            },
+          ]),
     ];
   };
 
@@ -340,6 +358,18 @@ export function ReservationsView({ canAct }: BusinessListViewProps) {
     const group = actionsFor;
     setActionsFor(null);
     if (!group) return;
+    if (option === GUEST_MODERATION_ACTION_REPORT) {
+      setReportFor(group);
+      return;
+    }
+    if (option === GUEST_MODERATION_ACTION_TOGGLE_BLOCK) {
+      block.mutate({
+        target: { source: "cardReservationRequest", guid: group.requestGuid },
+        guestName: group.guestName,
+        blocks: !group.isGuestBlocked,
+      });
+      return;
+    }
     const [action, targetId] = option.split(CARD_RESERVATION_OPTION_SEPARATOR);
     if (action === CARD_RESERVATION_ACTION_OPEN_PICK) {
       router.push({ pathname: "/business/order/[guid]", params: { guid: targetId } });
@@ -457,6 +487,11 @@ export function ReservationsView({ canAct }: BusinessListViewProps) {
         selected={[]}
         onSelect={runAction}
         onClose={() => setActionsFor(null)}
+      />
+      <GuestReportSheet
+        target={reportFor ? { source: "cardReservationRequest", guid: reportFor.requestGuid } : null}
+        guestName={reportFor?.guestName ?? ""}
+        onClose={() => setReportFor(null)}
       />
     </View>
   );

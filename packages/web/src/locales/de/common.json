@@ -208,6 +208,7 @@
       "pricing": "Preise",
       "selfHost": "Selbst hosten",
       "discordBot": "Discord-Bot",
+      "chromeExtension": "Chrome-Erweiterung",
       "download": "Download",
       "shop": "Shop",
       "makerWorld": "MakerWorld"
@@ -886,5 +887,31 @@
     "disconnected": "Gerade nicht mit Mault verbunden. Prüfe die Netzwerkverbindung des Sortierers.",
     "openMault": "Mault öffnen",
     "unreachable": "Die Einrichtung dieses Sortierers ist nicht erreichbar. Prüfe, ob der Sortierer eingeschaltet ist, und lade die Seite neu."
+  },
+  "guestModeration": {
+    "report": "Melden",
+    "block": "Absender blockieren",
+    "unblock": "Blockierung aufheben",
+    "blockHint": "Blockierte Personen können dir keine Tauschangebote oder Reservierungen mehr schicken.",
+    "blockedNote": "Blockiert. Diese Person kann dir keine Tauschangebote oder Reservierungen schicken.",
+    "blocked": "{{name}} blockiert",
+    "unblocked": "Blockierung von {{name}} aufgehoben",
+    "blockFailed": "Die Blockierung konnte nicht geändert werden. Versuch es noch einmal.",
+    "reportTitle": "{{name}} melden",
+    "reportDescription": "Das Mault-Team prüft jede Meldung und geht gegen Missbrauch vor. Wenn du nichts mehr von dieser Person hören willst, blockiere sie zusätzlich.",
+    "reasonLabel": "Grund",
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Belästigung oder Drohungen",
+      "offensive": "Anstößig oder unangemessen",
+      "scam": "Betrug",
+      "other": "Etwas anderes"
+    },
+    "detailsLabel": "Details (optional)",
+    "detailsPlaceholder": "Was ist passiert?",
+    "sendReport": "Meldung senden",
+    "reported": "Meldung gesendet. Danke für den Hinweis.",
+    "reportFailed": "Die Meldung konnte nicht gesendet werden. Versuch es noch einmal.",
+    "undo": "Rückgängig"
   }
 }

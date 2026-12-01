@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { STORE_SHOTS } from "../src/lib/constants/store-images";
+import { STORE_GRAPHICS, STORE_SHOTS } from "../src/lib/constants/store-images";
 import { buildStoreImageTargets, parseStoreImagesRunOptions } from "../src/lib/store-image-targets";
 
 const everyShotKey = new Set(STORE_SHOTS.map((shot) => shot.key));
 
-test("iOS gets both iPhone sizes for every phone shot, numbered in order", () => {
-  const targets = buildStoreImageTargets(["ios"], everyShotKey);
+test("iOS gets every iPhone size for every phone shot, numbered in order", () => {
+  const targets = buildStoreImageTargets(["ios"], everyShotKey).filter((target) => target.props.layout === "phone");
   const phoneShotCount = STORE_SHOTS.filter((shot) => shot.stores.includes("ios")).length;
-  assert.equal(targets.length, phoneShotCount * 2);
+  assert.equal(targets.length, phoneShotCount * 3);
   assert.equal(targets[0]?.relativeOutputPath, "ios/iphone-6.9-inch/01-home.jpg");
   assert.deepEqual(
     [targets[0]?.props.width, targets[0]?.props.height],
@@ -53,4 +53,15 @@ test("store options parse and reject unknown stores", () => {
     skipsCapture: true,
   });
   assert.throws(() => parseStoreImagesRunOptions(["--store", "windows"]));
+});
+
+test("every promo graphic keeps its art safe area inside the canvas", () => {
+  const promoGraphics = STORE_GRAPHICS.filter((graphic) => graphic.layout === "promo");
+  assert.ok(promoGraphics.length > 0);
+  for (const graphic of promoGraphics) {
+    const safeArea = graphic.artSafeArea;
+    assert.ok(safeArea, graphic.fileName);
+    assert.ok(safeArea.x >= 0 && safeArea.x + safeArea.width <= graphic.width, graphic.fileName);
+    assert.ok(safeArea.y >= 0 && safeArea.y + safeArea.height <= graphic.height, graphic.fileName);
+  }
 });

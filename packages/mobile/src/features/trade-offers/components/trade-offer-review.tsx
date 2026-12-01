@@ -28,6 +28,7 @@ import {
   declineTradeOffer,
 } from "@/features/trade-offers/api/trade-offers";
 import { useTradeOfferPicking } from "@/features/trade-offers/api/use-trade-offer-picking";
+import { GuestModerationRows } from "@/features/guest-moderation/components/guest-moderation-rows";
 import { TradeOfferOfferedCash } from "@/features/trade-offers/components/trade-offer-offered-cash";
 import { TradeOfferPickList } from "@/features/trade-offers/components/trade-offer-pick-list";
 import { TradeOfferReviewSide } from "@/features/trade-offers/components/trade-offer-review-side";
@@ -256,6 +257,13 @@ export function TradeOfferReview({ offer }: TradeOfferReviewProps) {
             </AppText>
           ) : null}
         </Surface>
+        {!isInPerson && offer.isGuestBlocked !== undefined ? (
+          <GuestModerationRows
+            target={{ source: "tradeOffer", guid: offer.guid }}
+            guestName={offer.guestName || t("tradeOffers.library.unnamedGuest")}
+            isGuestBlocked={offer.isGuestBlocked}
+          />
+        ) : null}
       </View>
       {showsTwoColumns ? (
         <View style={{ flexDirection: "row", alignItems: "flex-start", gap: SPACING.lg }}>

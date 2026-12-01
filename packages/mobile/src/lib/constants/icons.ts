@@ -7,6 +7,8 @@ import IconArrowDown from "@tabler/icons-react-native/IconArrowDown";
 import IconArrowsSplit2 from "@tabler/icons-react-native/IconArrowsSplit2";
 import IconBell from "@tabler/icons-react-native/IconBell";
 import IconSend from "@tabler/icons-react-native/IconSend";
+import IconFlag from "@tabler/icons-react-native/IconFlag";
+import IconBan from "@tabler/icons-react-native/IconBan";
 import IconDatabaseCog from "@tabler/icons-react-native/IconDatabaseCog";
 import IconCreditCard from "@tabler/icons-react-native/IconCreditCard";
 import IconRestore from "@tabler/icons-react-native/IconRestore";
@@ -191,6 +193,8 @@ export const ICONS = {
   users: IconUsers,
   game: IconDeviceGamepad2,
   send: IconSend,
+  flag: IconFlag,
+  ban: IconBan,
 } as const;
 
 export const ICON_STROKE_WIDTH = 2;

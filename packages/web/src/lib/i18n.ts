@@ -7,6 +7,7 @@ import { initReactI18next } from "react-i18next";
 import type { SupportedLanguage } from "@/lib/interfaces/languages";
 
 const NAMESPACE_FILE_NAMES: Record<string, string> = {
+  chromeExtension: "chrome-extension",
   discordBot: "discord-bot",
   matchValidations: "match-validations",
 };

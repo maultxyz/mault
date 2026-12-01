@@ -43,8 +43,8 @@
     "failed": "Das Kanallayout konnte nicht umgestellt werden. Versuche es erneut."
   },
   "experimentalFeatures": {
-    "title": "Experimentell",
-    "badge": "Beta",
+    "title": "Vorschaufunktionen",
+    "badge": "Vorschau",
     "pipelinedFeedLabel": "Nächste Karte während des Sortierens scannen",
     "pipelinedFeedDescription": "Führt die nächste Karte zu und scannt sie, sobald die vorherige Modul 1 verlassen hat, statt zu warten, bis sie ihr Fach erreicht. Erfordert Firmware 2.1.0 oder neuer und aktivierte automatische Zufuhr. Schalte dies aus, wenn Karten klemmen oder Scans die sich bewegende Karte erfassen."
   },

@@ -10,6 +10,7 @@ export const FIRMWARE_RELEASES_URL = `${REPO_URL}/releases`;
 export const ESP32_FIRMWARE_URL = "/firmware/esp32-latest.bin";
 export const FIRMWARE_RELEASES_API_PATH = "/api/public/firmware-releases";
 export const SHOP_URL = "https://shop.mault.xyz/";
+export const CUSTOM_PCB_GROUP_BUY_URL = `${SHOP_URL}products/custom-pcb`;
 export const CONTACT_EMAIL = "support@mault.xyz";
 
 export const DISCORD_BOT_INSTALL_URL =

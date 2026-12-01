@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  organizationsBlockingAccountDeletion,
+  organizationsWithSubscriptionCancelledByAccountDeletion,
   type AccountDeletionOrganization,
 } from "@magic-vault/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -25,7 +25,9 @@ export default function DeleteAccountScreen() {
   const { user } = useSession();
   const email = user?.email ?? "";
   const plan = useQuery(accountDeletionPlanQueryOptions());
-  const blockingOrganizations = plan.data ? organizationsBlockingAccountDeletion(plan.data) : [];
+  const organizationsWithCancelledSubscription = plan.data
+    ? organizationsWithSubscriptionCancelledByAccountDeletion(plan.data)
+    : [];
 
   const confirmationForm = useForm<DeleteAccountConfirmationValues>({
     resolver: zodResolver(deleteAccountConfirmationSchema(email)),
@@ -78,42 +80,39 @@ export default function DeleteAccountScreen() {
               </ListGroup>
             </SettingsSection>
           ) : null}
-          {blockingOrganizations.length > 0 ? (
+          {organizationsWithCancelledSubscription.length > 0 ? (
             <Callout
               tone="warning"
-              title={t("account.profile.deleteAccount.subscriptionBlocks", {
-                names: blockingOrganizations.map((organization) => organization.name).join(", "),
+              title={t("account.profile.deleteAccount.subscriptionCancelled", {
+                names: organizationsWithCancelledSubscription.map((organization) => organization.name).join(", "),
               })}
             />
-          ) : (
-            <>
-              {remove.isError ? <Callout tone="destructive" title={t("account.profile.deleteAccount.failed")} /> : null}
-              <Controller
-                control={confirmationForm.control}
-                name="confirmationEmail"
-                render={({ field }) => (
-                  <TextField
-                    label={t("account.profile.deleteAccount.confirmLabel", { email })}
-                    value={field.value}
-                    onBlur={field.onBlur}
-                    onChangeText={field.onChange}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    keyboardType="email-address"
-                    returnKeyType="done"
-                  />
-                )}
+          ) : null}
+          {remove.isError ? <Callout tone="destructive" title={t("account.profile.deleteAccount.failed")} /> : null}
+          <Controller
+            control={confirmationForm.control}
+            name="confirmationEmail"
+            render={({ field }) => (
+              <TextField
+                label={t("account.profile.deleteAccount.confirmLabel", { email })}
+                value={field.value}
+                onBlur={field.onBlur}
+                onChangeText={field.onChange}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="email-address"
+                returnKeyType="done"
               />
-              <Button
-                variant="destructive"
-                icon="trash"
-                label={t("account.profile.deleteAccount.confirm")}
-                disabled={!confirmationForm.formState.isValid}
-                loading={remove.isPending}
-                onPress={() => void deleteAfterEmailConfirmation()}
-              />
-            </>
-          )}
+            )}
+          />
+          <Button
+            variant="destructive"
+            icon="trash"
+            label={t("account.profile.deleteAccount.confirm")}
+            disabled={!confirmationForm.formState.isValid}
+            loading={remove.isPending}
+            onPress={() => void deleteAfterEmailConfirmation()}
+          />
         </>
       ) : null}
     </SettingsPage>

@@ -68,7 +68,7 @@
     "starToggleDescription": "Mark Magic cards as foil when the collector line shows the ★ printed on foils. Works on every device and adds no time.",
     "toggleLabel": "Detect foils by nudging the card",
     "nudgeToggleDescription": "Works for every game while a sorter with up-to-date firmware is connected. The sorter gently rocks the card a little to each side while it stays in place, and photos show whether its shine changes. Adds about a second per card.",
-    "badge": "Experimental"
+    "badge": "Preview"
   },
   "draft": {
     "saved": "Settings saved.",

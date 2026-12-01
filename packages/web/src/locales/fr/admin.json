@@ -14,7 +14,8 @@
     "hardware": "Matériel",
     "developer": "Développeur",
     "whatsNew": "Nouveautés",
-    "featureFlags": "Feature flags"
+    "featureFlags": "Feature flags",
+    "reports": "Signalements"
   },
   "kitTest": {
     "board": {
@@ -887,6 +888,10 @@
       "cardCorrectionConfirmation": {
         "name": "Confirmation des corrections",
         "description": "Ajoute un réglage de numérisation (web et application mobile) qui demande une confirmation avant de corriger une carte vers une autre correspondance, depuis la recherche, les correspondances similaires ou la vérification."
+      },
+      "guestModeration": {
+        "name": "Signaler et bloquer",
+        "description": "Permet aux boutiques de signaler et de bloquer les personnes qui leur envoient des offres d'échange et des réservations, sur le web et dans l'application mobile. Les signalements apparaissent sur la page d'administration Signalements."
       }
     }
   },
@@ -907,5 +912,40 @@
     "deletedTitle": "Éléments supprimés de {{name}}",
     "platform": "Plateforme",
     "platformDetail": "Éléments qui n'appartiennent à aucune organisation, comme les jeux et les annonces"
+  },
+  "contentReports": {
+    "heading": "Signalements",
+    "description": "Signalements envoyés par les boutiques au sujet des personnes qui leur ont envoyé des offres d'échange ou des réservations. Examinez chacun d'eux et marquez-le comme traité une fois réglé.",
+    "statusLabel": "Statut du signalement",
+    "status": {
+      "open": "Ouverts",
+      "resolved": "Traités"
+    },
+    "empty": {
+      "open": "Aucun signalement ouvert",
+      "resolved": "Aucun signalement traité"
+    },
+    "loadFailed": "Impossible de charger les signalements",
+    "organization": "Organisation",
+    "contact": "Contact",
+    "note": "Sa note",
+    "details": "Détails du signalement",
+    "reportedOn": "Signalé le",
+    "resolvedOn": "Traité le",
+    "resolve": "Marquer comme traité",
+    "resolveFor": "Marquer le signalement concernant {{name}} comme traité",
+    "resolved": "Signalement marqué comme traité",
+    "resolveFailed": "Impossible de marquer le signalement comme traité",
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Harcèlement ou menaces",
+      "offensive": "Offensant ou inapproprié",
+      "scam": "Arnaque ou fraude",
+      "other": "Autre chose"
+    },
+    "sources": {
+      "tradeOffer": "Offre d'échange",
+      "cardReservationRequest": "Réservation"
+    }
   }
 }

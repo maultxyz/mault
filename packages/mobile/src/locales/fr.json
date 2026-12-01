@@ -129,7 +129,7 @@
     "langPlaceholder": "Sélectionner une langue...",
     "matchAllLanguagesLabel": "Reconnaître les cartes dans toutes les langues",
     "matchAllLanguagesDescription": "Les scans reconnaissent les impressions dans toutes les langues de ce jeu, pas seulement celle choisie ci-dessus. La recherche et la correction utilisent toujours la langue choisie.",
-    "experimental": "Expérimental",
+    "experimental": "Aperçu",
     "create": "Créer",
     "createFailed": "Impossible de créer la collection",
     "limitReached_one": "Votre forfait inclut {{count}} collection. Les forfaits supérieurs en incluent davantage.",
@@ -205,7 +205,7 @@
     "durationDays_one": "{{count}} jour",
     "durationDays_other": "{{count}} jours",
     "tradeLengthNote": "Les liens d'échange durent {{duration}}.",
-    "monitorShortLengthNote": "Avec votre offre, les liens de suivi durent {{duration}}. Enthusiast et Business permettent jusqu'à {{longestDuration}}.",
+    "monitorShortLengthNote": "Avec votre offre, les liens de suivi durent {{duration}}. Les offres supérieures incluent des liens jusqu'à {{longestDuration}}.",
     "create": "Créer le lien",
     "created": "Lien créé. Le code QR et le bouton Partager sont plus bas.",
     "createFailed": "Impossible de créer le lien de partage.",
@@ -618,7 +618,7 @@
         "organizationDeletedWithMembers_one": "Supprimée avec toutes ses données. {{count}} autre membre perd l'accès.",
         "organizationDeletedWithMembers_other": "Supprimée avec toutes ses données. {{count}} autres membres perdent l'accès.",
         "organizationLeft": "Vous la quittez. L'organisation est conservée.",
-        "subscriptionBlocks": "{{names}} a un abonnement actif. Résiliez-le d'abord. Une fois sa fin programmée à la fin de la période de facturation, vous pourrez supprimer votre compte.",
+        "subscriptionCancelled": "Supprimer votre compte résilie aussi immédiatement l'abonnement de {{names}}. Il ne sera pas renouvelé et la période restante n'est pas remboursée.",
         "confirmLabel": "Saisissez « {{email}} » pour confirmer",
         "confirm": "Supprimer mon compte",
         "failed": "La suppression de votre compte n'a pas pu être terminée. Réessayez."
@@ -2059,7 +2059,7 @@
       },
       "connection": {
         "title": "Connexion",
-        "description": "Connexion automatique, autotest à la connexion, fonctions expérimentales"
+        "description": "Connexion automatique, autotest à la connexion, fonctions en aperçu"
       },
       "test": {
         "title": "Test",
@@ -2130,8 +2130,8 @@
       "autoConnectDescription": "Se connecte tout seul à ce trieur à l'ouverture de l'application et retente si la connexion tombe ou s'il redémarre pendant que l'application est ouverte. Connecte-le une fois à la main pour que le téléphone s'en souvienne.",
       "testOnConnectLabel": "Autotest à la connexion",
       "testOnConnectDescription": "Activé, le trieur fait bouger chaque servo et vérifie ses capteurs à chaque connexion. Désactivé, il charge seulement sa calibration enregistrée et est prêt tout de suite. Tu peux toujours lancer le test depuis Réglage du trieur.",
-      "experimentalTitle": "Expérimental",
-      "experimentalBadge": "Bêta",
+      "experimentalTitle": "Fonctions en aperçu",
+      "experimentalBadge": "Aperçu",
       "pipelinedFeedLabel": "Scanner la carte suivante pendant le tri",
       "pipelinedFeedDescription": "Alimente et scanne la carte suivante dès que la précédente a quitté le module 1, au lieu d'attendre qu'elle atteigne son bac. Nécessite le firmware 2.1.0 ou plus récent et l'alimentation automatique activée. Désactive cette option si des cartes se coincent ou si les scans captent la carte en mouvement.",
       "firmwareNote": "Les mises à jour du firmware nécessitent l'application de bureau, car elles sont flashées via USB."
@@ -2720,7 +2720,7 @@
       },
       "cancelAtPeriodEnd": "Ton abonnement se termine le {{date}}.",
       "notManagedInApp": "Les changements de forfait ne sont pas disponibles dans l'application.",
-      "legacyPlanNote": "Vous avez l'offre Business d'origine, qui n'est plus proposée. Vous la conservez, avec tout ce qu'elle inclut, tant que votre abonnement reste actif. Passer à une autre offre ou résilier est définitif.",
+      "legacyPlanNote": "Vous avez l'offre Business d'origine, qui n'est plus proposée. Vous la conservez, avec tout ce qu'elle inclut, tant que votre abonnement reste actif.",
       "billingDisabled": "La facturation n'est pas activée sur ce serveur, donc toutes les fonctionnalités sont disponibles sans limite."
     },
     "apiKeys": {
@@ -3064,7 +3064,7 @@
       "inventoryNote": "Les cartes des entrées de stock ouvertes ou annulées n'apparaissent jamais.",
       "empty": "Aucun catalogue boutique",
       "loadFailed": "Impossible de charger les catalogues boutique.",
-      "upgrade": "Les catalogues boutique font partie de l'offre Business.",
+      "upgrade": "Les catalogues boutique ne sont pas inclus dans ton offre. Les offres supérieures les incluent.",
       "pricesHidden": "Prix masqués",
       "noLiveSources": "Ses collections et emplacements ont été supprimés",
       "showLink": "Lien",
@@ -3101,7 +3101,7 @@
         "removeConfirmTitle": "Supprimer la photo de la boutique ?",
         "removeConfirmDescription": "Vos catalogues s'afficheront sans photo.",
         "formats": "JPEG, PNG ou WebP, jusqu'à 10 Mo.",
-        "upgrade": "La photo de la boutique fait partie de l'offre Business."
+        "upgrade": "La photo de la boutique n'est pas incluse dans ton offre. Les offres supérieures l'incluent."
       },
       "isPublic": "Public",
       "isPublicDescription": "Tout le monde peut ouvrir ce catalogue depuis son adresse simple, sans le lien privé.",
@@ -5960,5 +5960,31 @@
       "customer": "Un client",
       "unknown": "Inconnu"
     }
+  },
+  "guestModeration": {
+    "report": "Signaler",
+    "block": "Bloquer l'expéditeur",
+    "unblock": "Débloquer l'expéditeur",
+    "blockHint": "Une personne bloquée ne peut plus vous envoyer d'offres d'échange ni de réservations.",
+    "blockedNote": "Bloqué. Cette personne ne peut plus vous envoyer d'offres d'échange ni de réservations.",
+    "blocked": "{{name}} est bloqué",
+    "unblocked": "{{name}} est débloqué",
+    "blockFailed": "Impossible de modifier le blocage. Réessayez.",
+    "reportTitle": "Signaler {{name}}",
+    "reportDescription": "L'équipe Mault examine chaque signalement et agit contre les abus. Pour ne plus avoir de nouvelles de cette personne, bloquez-la aussi.",
+    "reasonLabel": "Motif",
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Harcèlement ou menaces",
+      "offensive": "Offensant ou inapproprié",
+      "scam": "Arnaque ou fraude",
+      "other": "Autre chose"
+    },
+    "detailsLabel": "Détails (facultatif)",
+    "detailsPlaceholder": "Que s'est-il passé ?",
+    "sendReport": "Envoyer le signalement",
+    "reported": "Signalement envoyé. Merci de nous avoir prévenus.",
+    "reportFailed": "Impossible d'envoyer le signalement. Réessayez.",
+    "blockedLabel": "Bloqué"
   }
 }
