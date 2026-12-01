@@ -121,6 +121,7 @@ import type {
   ScannerPhase,
   ScanSessionInputs,
   ScanSessionValue,
+  SorterCommandPhase,
   SorterEventDetails,
 } from "@/lib/interfaces/scanner";
 import { delay } from "@/lib/delay";
@@ -228,6 +229,8 @@ export function useScanSession({
   const phaseRef = useRef<ScannerPhase>("idle");
   const runningRef = useRef(false);
   const heldArrivalRef = useRef(false);
+  const sorterCommandsInFlightRef = useRef(0);
+  const lastSorterCommandPhaseRef = useRef<SorterCommandPhase>("feeding");
   const binCountsRef = useRef(new Map<number, number>());
   const binCountsLoadedRef = useRef(false);
   const binCountsLoadRef = useRef(0);
@@ -631,6 +634,17 @@ export function useScanSession({
     [pause, setPhase, reportSorterEvent],
   );
 
+  const trackSorterCommand = useCallback(
+    <T,>(command: Promise<T>, phase: SorterCommandPhase): Promise<T> => {
+      sorterCommandsInFlightRef.current += 1;
+      lastSorterCommandPhaseRef.current = phase;
+      return command.finally(() => {
+        sorterCommandsInFlightRef.current -= 1;
+      });
+    },
+    [],
+  );
+
   const sendToBin = useCallback(
     (binNumber: number, cardName?: string): Promise<boolean> => {
       const { sorter: s } = latestRef.current;
@@ -639,14 +653,15 @@ export function useScanSession({
         runningRef.current &&
         latestRef.current.autoFeed &&
         !!s.device?.pipelinedFeed;
-      return s
-        .sendRoute(routeFor(binNumber), { feedNext, requireLoadedCard: true })
-        .then((response) => {
-          handleRouteResponse(response, { binNumber, cardName });
-          return classifyRouteReply(response).kind === "routed";
-        });
+      return trackSorterCommand(
+        s.sendRoute(routeFor(binNumber), { feedNext, requireLoadedCard: true }),
+        "routing",
+      ).then((response) => {
+        handleRouteResponse(response, { binNumber, cardName });
+        return classifyRouteReply(response).kind === "routed";
+      });
     },
-    [handleRouteResponse, routeFor, setPhase],
+    [handleRouteResponse, routeFor, setPhase, trackSorterCommand],
   );
 
   const forgetUnsavedBinCard = useCallback(
@@ -1271,15 +1286,16 @@ export function useScanSession({
 
   const triggerFeed = useCallback(() => {
     setPhase("feeding");
-    void feedWithConfiguredRetries(latestRef.current.feedRetryCount).then(
-      handleFeedResult,
-    );
-  }, [feedWithConfiguredRetries, handleFeedResult, setPhase]);
+    void trackSorterCommand(
+      feedWithConfiguredRetries(latestRef.current.feedRetryCount),
+      "feeding",
+    ).then(handleFeedResult);
+  }, [feedWithConfiguredRetries, handleFeedResult, setPhase, trackSorterCommand]);
   triggerFeedRef.current = triggerFeed;
 
   const triggerFeedAfterRoutedCard = useCallback(() => {
     setPhase("feeding");
-    void feedNextCardAfterRoutedCard({
+    void trackSorterCommand(feedNextCardAfterRoutedCard({
       readSensors: () => latestRef.current.sorter.readSensors(),
       feedOnce: () => latestRef.current.sorter.feed(),
       feedOnceRequiringEmptyModuleOne: isFirmwareFeatureSupported(
@@ -1290,14 +1306,14 @@ export function useScanSession({
         : undefined,
       replyOf: (reply) => reply,
       retryCount: latestRef.current.feedRetryCount,
-    }).then((outcome) => {
+    }), "feeding").then((outcome) => {
       if (outcome.kind === "stuckInModuleOne") {
         pause("card-stuck-in-module-one");
         return;
       }
       handleFeedResult(outcome.result);
     });
-  }, [handleFeedResult, pause, setPhase]);
+  }, [handleFeedResult, pause, setPhase, trackSorterCommand]);
   triggerFeedAfterRoutedCardRef.current = triggerFeedAfterRoutedCard;
 
   const onCardArrived = useCallback(() => {
@@ -1324,7 +1340,10 @@ export function useScanSession({
     const { feedRetryCount } = latestRef.current;
     if (feedRetryCount > 0 && isFeedTimeoutReply(message)) {
       setPhase("feeding");
-      void feedWithConfiguredRetries(feedRetryCount - 1).then(handleFeedResult);
+      void trackSorterCommand(
+        feedWithConfiguredRetries(feedRetryCount - 1),
+        "feeding",
+      ).then(handleFeedResult);
       return;
     }
     handleFeedResult(message);
@@ -1354,6 +1373,10 @@ export function useScanSession({
     if (heldArrivalRef.current) {
       heldArrivalRef.current = false;
       void runCapture();
+      return;
+    }
+    if (sorterCommandsInFlightRef.current > 0) {
+      setPhase(lastSorterCommandPhaseRef.current);
       return;
     }
     if (ctx.handScanActive || !ctx.autoFeed) {

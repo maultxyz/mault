@@ -23,6 +23,7 @@ import type {
   PendingScanSave,
 } from "@/lib/interfaces/scanner";
 import { PendingSaveQueue } from "@magic-vault/shared";
+import { getSessionSnapshot, useSession } from "@/lib/auth/session";
 
 const PendingSavesContext = createContext<PendingSavesContextValue | null>(null);
 
@@ -80,24 +81,42 @@ export function PendingSavesProvider({ children }: { children: ReactNode }) {
   );
 
   const saveCard = useCallback<PendingSavesContextValue["saveCard"]>(
-    (save) => submit({ ...save, kind: "card", key: save.record.scanId, attempts: 0 }),
+    (save) =>
+      submit({
+        ...save,
+        kind: "card",
+        key: save.record.scanId,
+        userId: getSessionSnapshot().user?.id,
+        attempts: 0,
+      }),
     [submit],
   );
 
   const saveUnmatched = useCallback<PendingSavesContextValue["saveUnmatched"]>(
-    (save) => submit({ ...save, kind: "unmatched", key: save.record.scanId, attempts: 0 }),
+    (save) =>
+      submit({
+        ...save,
+        kind: "unmatched",
+        key: save.record.scanId,
+        userId: getSessionSnapshot().user?.id,
+        attempts: 0,
+      }),
     [submit],
   );
 
+  const signedInUserId = useSession().user?.id;
+
   useEffect(() => {
+    if (!signedInUserId) return;
     for (const save of listPendingSaves()) {
+      if (save.userId && save.userId !== signedInUserId) continue;
       if (queue.isInFlight(save.key)) continue;
       void queue
         .retryUntilSettled(save, true)
         .then(() => invalidateAfterSave(save))
         .catch(() => {});
     }
-  }, [invalidateAfterSave, queue]);
+  }, [invalidateAfterSave, queue, signedInUserId]);
 
   const value = useMemo(
     () => ({ pendingCount, saveCard, saveUnmatched }),

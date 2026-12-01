@@ -91,6 +91,8 @@ export type ScannerPhase =
   | "paused"
   | "error";
 
+export type SorterCommandPhase = Extract<ScannerPhase, "feeding" | "routing">;
+
 export type ScannerPauseReason =
   | "user"
   | "emergency-stop"
@@ -194,6 +196,7 @@ export interface ScanSessionState {
 export interface PendingCardSave {
   kind: "card";
   key: string;
+  userId?: string;
   orgId: string | null;
   collectionGuid: string;
   deviceGuid?: string;
@@ -205,6 +208,7 @@ export interface PendingCardSave {
 export interface PendingUnmatchedSave {
   kind: "unmatched";
   key: string;
+  userId?: string;
   orgId: string | null;
   collectionGuid: string;
   deviceGuid?: string;
@@ -225,8 +229,8 @@ export interface CardSaveResult {
 
 export interface PendingSavesContextValue {
   pendingCount: number;
-  saveCard: (save: Omit<PendingCardSave, "kind" | "key" | "attempts">) => Promise<CardSaveResult>;
-  saveUnmatched: (save: Omit<PendingUnmatchedSave, "kind" | "key" | "attempts">) => Promise<CardSaveResult>;
+  saveCard: (save: Omit<PendingCardSave, "kind" | "key" | "attempts" | "userId">) => Promise<CardSaveResult>;
+  saveUnmatched: (save: Omit<PendingUnmatchedSave, "kind" | "key" | "attempts" | "userId">) => Promise<CardSaveResult>;
 }
 
 export interface ScanSessionInputs {

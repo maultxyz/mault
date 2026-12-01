@@ -502,6 +502,7 @@ Behaviour:
 Product rules:
 
 - Hand-scan first: the app scans into a phone-local target and never calls `set-active`.
+- Queued scan saves carry the `userId` that made them and replay only while that account is signed in; a replayed save's 403 never signs out.
 - Sorters connect over BLE or the Wi-Fi relay, never USB. Android needs `ensureBlePermissions` first.
 - The app creates accounts (sign-up screen and social sign-in), so the App Store requires in-app deletion: Delete account (flag `accountDeletion`, hosted only, needs `NEON_API_KEY`/`NEON_PROJECT_ID`/`NEON_BRANCH_ID`) must stay reachable from Account on the app and the web. Clients delete or leave each organization from `GET /me/account-deletion` first, then `DELETE /me/account` removes user rows and the Neon Auth user.
 - A signed-in user with no organization creates one from Home (`organization-new`); the sign-in screen never links to web sign-up.
