@@ -2,6 +2,7 @@ import {
   ORG_OVERVIEW_ACTIVITY_DAYS,
   ORG_OVERVIEW_RECENT_CARDS_LIMIT,
   ORG_OVERVIEW_WEEK_DAYS,
+  SCAN_CALENDAR_DAYS,
   type OrgOverview,
   type OrgOverviewCard,
   type OrgOverviewDay,
@@ -18,7 +19,7 @@ import {
   sql,
 } from "drizzle-orm";
 import { authQuery, type Transaction } from "../db";
-import { cardPrices, collectionCards, collections, games } from "../db/schema";
+import { cardPrices, collectionCards, collections, games, orgDailyScanUsage } from "../db/schema";
 import {
   cardPriceMoveOnDaySql,
   collectionCardPriceMoveColumns,
@@ -43,15 +44,35 @@ const orgOverviewCache = createOrgReadCache<OrgOverview>(
   HOME_READ_CACHE_MAX_ENTRIES,
 );
 
-function fillDays(rows: { day: string; count: number }[]): OrgOverviewDay[] {
+function fillDays(
+  rows: { day: string; count: number }[],
+  dayCount: number,
+): OrgOverviewDay[] {
   const counts = new Map(rows.map((row) => [row.day, Number(row.count)]));
   const today = Date.now();
-  return Array.from({ length: ORG_OVERVIEW_ACTIVITY_DAYS }, (_, i) => {
-    const date = utcDayKey(
-      new Date(today - (ORG_OVERVIEW_ACTIVITY_DAYS - 1 - i) * ONE_DAY_MS),
-    );
+  return Array.from({ length: dayCount }, (_, i) => {
+    const date = utcDayKey(new Date(today - (dayCount - 1 - i) * ONE_DAY_MS));
     return { date, count: counts.get(date) ?? 0 };
   });
+}
+
+async function loadScanCalendarDays(
+  tx: Transaction,
+  orgId: string,
+): Promise<OrgOverviewDay[]> {
+  const firstDay = utcDayKey(
+    new Date(Date.now() - (SCAN_CALENDAR_DAYS - 1) * ONE_DAY_MS),
+  );
+  const rows = await tx
+    .select({ day: orgDailyScanUsage.day, count: orgDailyScanUsage.scanCount })
+    .from(orgDailyScanUsage)
+    .where(
+      and(
+        eq(orgDailyScanUsage.orgId, orgId),
+        gte(orgDailyScanUsage.day, firstDay),
+      ),
+    );
+  return fillDays(rows, SCAN_CALENDAR_DAYS);
 }
 
 export async function loadOrgOverviewCards(
@@ -162,7 +183,9 @@ export async function loadOrgOverview(
     limit: ORG_OVERVIEW_RECENT_CARDS_LIMIT,
   });
 
-  const scansByDay = fillDays(dayRows);
+  const scanCalendar = await loadScanCalendarDays(tx, orgId);
+
+  const scansByDay = fillDays(dayRows, ORG_OVERVIEW_ACTIVITY_DAYS);
   return {
     collectionCount: valueRows.length,
     cardCount,
@@ -172,6 +195,7 @@ export async function loadOrgOverview(
       .slice(-ORG_OVERVIEW_WEEK_DAYS)
       .reduce((sum, day) => sum + day.count, 0),
     scansByDay,
+    scanCalendar,
     collectionValues: Object.fromEntries(
       valueRows
         .filter((row) => row.guid && row.value != null)

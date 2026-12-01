@@ -24,9 +24,33 @@ export interface OrgOverview {
   scansToday: number;
   scansThisWeek: number;
   scansByDay: OrgOverviewDay[];
+  scanCalendar?: OrgOverviewDay[];
   collectionValues: Record<string, number>;
   topCards: OrgOverviewCard[];
   recentCards: OrgOverviewCard[];
   isRefreshing?: boolean;
   isValuePending?: boolean;
+}
+
+export interface ScanCalendarCell {
+  date: string;
+  count: number;
+  level: number;
+}
+
+export interface ScanCalendarMonthLabel {
+  weekIndex: number;
+  date: string;
+}
+
+export interface ScanCalendar {
+  weeks: (ScanCalendarCell | null)[][];
+  monthLabels: ScanCalendarMonthLabel[];
+  totalScans: number;
+  busiestDay: ScanCalendarCell | null;
+}
+
+export interface ScanCalendarPosition {
+  weekIndex: number;
+  weekday: number;
 }

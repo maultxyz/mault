@@ -34,7 +34,13 @@
     "thisWeek": "Diese Woche",
     "scans_one": "{{count}} Scan",
     "scans_other": "{{count}} Scans",
-    "chartLabel": "Scans pro Tag in den letzten 14 Tagen"
+    "chartLabel": "Scans pro Tag in den letzten 14 Tagen",
+    "calendarLabel": "Scans pro Tag im letzten Jahr: {{scans}}.",
+    "calendarBusiestDay": "Aktivster Tag: {{date}}, {{scans}}.",
+    "yearTotal_one": "{{count}} Scan im letzten Jahr",
+    "yearTotal_other": "{{count}} Scans im letzten Jahr",
+    "less": "Weniger",
+    "more": "Mehr"
   },
   "topCards": "Top-Karten",
   "recentScans": "Zuletzt gescannt",

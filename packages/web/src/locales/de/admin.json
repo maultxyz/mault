@@ -892,6 +892,10 @@
       "guestModeration": {
         "name": "Melden und blockieren",
         "description": "Shops können Personen, die ihnen Tauschangebote und Reservierungen schicken, im Web und in der mobilen App melden und blockieren. Meldungen erscheinen auf der Admin-Seite Meldungen."
+      },
+      "scanCalendar": {
+        "name": "Scan-Kalender",
+        "description": "Zeigt die täglichen Scans eines Jahres als Kalender-Heatmap im Bereich Scan-Aktivität auf der Startseite, im Web und in der mobilen App."
       }
     }
   },

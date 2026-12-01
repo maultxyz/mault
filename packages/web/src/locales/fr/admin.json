@@ -892,6 +892,10 @@
       "guestModeration": {
         "name": "Signaler et bloquer",
         "description": "Permet aux boutiques de signaler et de bloquer les personnes qui leur envoient des offres d'échange et des réservations, sur le web et dans l'application mobile. Les signalements apparaissent sur la page d'administration Signalements."
+      },
+      "scanCalendar": {
+        "name": "Calendrier des scans",
+        "description": "Affiche une année de scans quotidiens sous forme de calendrier thermique dans la section Activité de scan de l'accueil, sur le web et dans l'application mobile."
       }
     }
   },

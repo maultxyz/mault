@@ -1,4 +1,4 @@
-import type { CardPriceChange, OrgOverviewCard } from "@magic-vault/shared";
+import type { CardPriceChange, OrgOverviewCard, OrgOverviewDay } from "@magic-vault/shared";
 import type { IconName } from "@/lib/interfaces/ui";
 import type { ValueChange } from "@magic-vault/shared";
 
@@ -51,4 +51,8 @@ export interface HomeTopCardsListProps {
   cards: OrgOverviewCard[];
   priceOf: (card: OrgOverviewCard) => string | undefined;
   action?: { label: string; onPress: () => void };
+}
+
+export interface ScanCalendarHeatmapProps {
+  days: OrgOverviewDay[];
 }
