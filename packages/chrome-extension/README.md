@@ -14,6 +14,10 @@ pnpm --filter @magic-vault/chrome-extension build
 
 The extension only talks to hosted Mault (`https://mault.xyz`): there is no address setting. For development against another server, build with `MAULT_EXTENSION_DEV_URL=http://localhost:5173 pnpm --filter @magic-vault/chrome-extension build`; that build is for local testing only and must never be published.
 
+## Release
+
+Run **Chrome Extension Release** (`.github/workflows/chrome-extension-release.yml`) from master by hand. It tests and builds the extension, bumps the version in `package.json` and `static/manifest.json`, commits and tags `chrome-extension-vX.Y.Z` and attaches `mault-pricing-tool-X.Y.Z.zip` to that GitHub release. Upload the zip in the Chrome Web Store Developer Dashboard (Package > Upload new package) to submit it for review. A rollback (`rollback_tag`) rebuilds an older tag under the next version, since the store never takes a lower one.
+
 ## How a sync works
 
 1. The popup loads `GET /api/v1/tcgplayer/listings`. This is the inventory you marked Ready to list in Mault (Buy and sell), plus copies already listed so their prices stay in step, grouped by TCGplayer SKU and priced by your pricing rules, with a count of copies not sent yet.

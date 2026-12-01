@@ -1,0 +1,249 @@
+name: Chrome Extension Release
+
+# Dispatched by hand from master only. It builds the store zip and attaches it
+# to a GitHub release; the zip is uploaded to the Chrome Web Store by hand.
+# The extension is hosted-only, so there is no dev channel.
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      rollback_tag:
+        description: "Rollback: build this extension tag (chrome-extension-vX.Y.Z) instead of the branch, as the next version so installed copies update to it"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chrome-extension-release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      source-sha: ${{ steps.source.outputs.sha }}
+    steps:
+      - name: Require master
+        if: github.ref_name != 'master'
+        run: |
+          echo "::error::Chrome extension releases run from master, not ${{ github.ref_name }}."
+          exit 1
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # The Chrome Web Store never accepts a lower version, so a rollback ships
+      # the tag's code under the next version from the branch.
+      - name: Resolve source
+        id: source
+        env:
+          ROLLBACK_TAG: ${{ inputs.rollback_tag }}
+        run: |
+          if [ -z "$ROLLBACK_TAG" ]; then
+            echo "sha=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! [[ "$ROLLBACK_TAG" =~ ^chrome-extension-v[0-9]+\.[0-9]+\.[0-9]+$ ]] || ! git rev-parse -q --verify "refs/tags/$ROLLBACK_TAG" >/dev/null; then
+            echo "::error::$ROLLBACK_TAG is not a Chrome extension release tag (chrome-extension-vX.Y.Z)."
+            exit 1
+          fi
+          echo "sha=$(git rev-parse "$ROLLBACK_TAG^{commit}")" >> "$GITHUB_OUTPUT"
+
+      # Chrome versions are one to four dot-separated integers, so there are no
+      # pre-release suffixes.
+      - name: Compute extension version
+        id: version
+        working-directory: packages/chrome-extension
+        run: |
+          CURRENT=$(node -p "require('./package.json').version")
+          VERSION=$(node -e '
+            const [major, minor, patch] = process.argv[1].split(".").map(Number);
+            const bump = process.argv[2];
+            console.log(bump === "major" ? `${major + 1}.0.0` : bump === "minor" ? `${major}.${minor + 1}.0` : `${major}.${minor}.${patch + 1}`);
+          ' "$CURRENT" "${{ inputs.bump }}")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.source-sha }}
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --filter @magic-vault/chrome-extension...
+
+      - name: Test
+        run: pnpm --filter @magic-vault/chrome-extension test
+
+      # The manifest is edited in place (not re-serialized) so its formatting stays.
+      - name: Set extension version
+        working-directory: packages/chrome-extension
+        run: |
+          npm pkg set version="$VERSION"
+          node -e '
+            const fs = require("fs");
+            const path = "static/manifest.json";
+            const text = fs.readFileSync(path, "utf8");
+            const updated = text.replace(/"version":\s*"[^"]*"/, `"version": "${process.argv[1]}"`);
+            if (updated === text) throw new Error("No version field found in static/manifest.json");
+            fs.writeFileSync(path, updated);
+          ' "$VERSION"
+
+      # MAULT_EXTENSION_DEV_URL adds a development host and must never reach the store.
+      - name: Build
+        env:
+          MAULT_EXTENSION_DEV_URL: ""
+        run: pnpm --filter @magic-vault/chrome-extension build
+
+      - name: Check the built manifest
+        working-directory: packages/chrome-extension
+        run: |
+          node -e '
+            const built = require("./dist/manifest.json");
+            const source = require("./static/manifest.json");
+            if (built.version !== process.argv[1]) throw new Error(`Built version ${built.version} is not ${process.argv[1]}`);
+            if (JSON.stringify(built.host_permissions) !== JSON.stringify(source.host_permissions)) {
+              throw new Error(`Built host permissions ${JSON.stringify(built.host_permissions)} differ from static/manifest.json`);
+            }
+          ' "$VERSION"
+
+      - name: Zip
+        working-directory: packages/chrome-extension/dist
+        run: zip -r -X "../mault-pricing-tool-$VERSION.zip" .
+
+      - name: Upload zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: chrome-extension
+          if-no-files-found: error
+          path: packages/chrome-extension/mault-pricing-tool-${{ needs.version.outputs.version }}.zip
+
+  publish:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      SOURCE_SHA: ${{ needs.version.outputs.source-sha }}
+      ZIP: mault-pricing-tool-${{ needs.version.outputs.version }}.zip
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download zip
+        uses: actions/download-artifact@v4
+        with:
+          name: chrome-extension
+
+      - name: Commit and tag extension version
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          npm pkg set version="$VERSION" --prefix packages/chrome-extension
+          node -e '
+            const fs = require("fs");
+            const path = "packages/chrome-extension/static/manifest.json";
+            fs.writeFileSync(path, fs.readFileSync(path, "utf8").replace(/"version":\s*"[^"]*"/, `"version": "${process.argv[1]}"`));
+          ' "$VERSION"
+          git add packages/chrome-extension/package.json packages/chrome-extension/static/manifest.json
+          git commit -m "chore(release): chrome extension v$VERSION [skip ci]"
+          git pull --rebase origin "${{ github.ref_name }}"
+          if [ -n "${{ inputs.rollback_tag }}" ]; then
+            git tag "chrome-extension-v$VERSION" "$SOURCE_SHA"
+          else
+            git tag "chrome-extension-v$VERSION"
+          fi
+          git push --atomic origin "HEAD:${{ github.ref_name }}" "refs/tags/chrome-extension-v$VERSION"
+
+      - name: Create GitHub release
+        run: |
+          gh release create "chrome-extension-v$VERSION" "$ZIP" \
+            --title "Mault Pricing Tool v$VERSION" \
+            --notes "Chrome extension package v$VERSION. Upload \`$ZIP\` in the Chrome Web Store Developer Dashboard (Package > Upload new package)." \
+            --latest=false
+
+      - name: Summary
+        run: |
+          {
+            echo "## Chrome extension release v$VERSION"
+            echo ""
+            if [ -n "${{ inputs.rollback_tag }}" ]; then
+              echo "- Rollback: built from ${{ inputs.rollback_tag }} (\`${SOURCE_SHA::7}\`)"
+            fi
+            echo "- Package: https://github.com/${{ github.repository }}/releases/tag/chrome-extension-v$VERSION"
+            echo "- Upload \`$ZIP\` in the Chrome Web Store Developer Dashboard to submit it for review"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  notify:
+    needs: [version, build, publish]
+    if: always()
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    steps:
+      - name: Notify Discord
+        if: needs.publish.result == 'success' || contains(needs.*.result, 'failure')
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_DEPLOY_WEBHOOK_URL }}
+          SUCCEEDED: ${{ needs.publish.result == 'success' }}
+        run: |
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            echo "DISCORD_DEPLOY_WEBHOOK_URL isn't set for this environment, skipping."
+            exit 0
+          fi
+          if [ "$SUCCEEDED" = "true" ]; then
+            TITLE="Chrome extension v${{ needs.version.outputs.version }} packaged for the Chrome Web Store"
+            URL="https://github.com/${{ github.repository }}/releases/tag/chrome-extension-v${{ needs.version.outputs.version }}"
+            COLOR=5763719
+          else
+            TITLE="Chrome extension release failed"
+            URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            COLOR=15548997
+          fi
+          curl -sf -X POST "$DISCORD_WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -d "$(jq -n \
+              --arg title "$TITLE" \
+              --arg url "$URL" \
+              --argjson color "$COLOR" \
+              --arg commit "${GITHUB_SHA::7}" \
+              --arg commit_url "https://github.com/${{ github.repository }}/commit/${{ github.sha }}" \
+              --arg author "${{ github.actor }}" \
+              --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+              '{
+                embeds: [{
+                  title: $title,
+                  url: $url,
+                  color: $color,
+                  fields: [
+                    { name: "Commit", value: ("[`" + $commit + "`](" + $commit_url + ")"), inline: true },
+                    { name: "Author", value: $author, inline: true }
+                  ],
+                  timestamp: $ts
+                }]
+              }')"
