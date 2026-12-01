@@ -9,6 +9,8 @@ import type {
 import type { EarlyRoutedScan } from "@/lib/interfaces/scanner";
 
 const mocks = vi.hoisted(() => ({
+  sorterIsReady: true,
+  handScanBins: false,
   collection: {
     guid: "collection",
     game: { guid: "game", key: "mtg", foilTypes: [] },
@@ -162,7 +164,7 @@ vi.mock("./use-scan-timer", () => ({
 vi.mock("./use-serial", () => ({
   useSerial: () => ({
     isConnected: true,
-    isReady: true,
+    isReady: mocks.sorterIsReady,
     sendRoute: vi.fn(),
     sendRequest: vi.fn(),
   }),
@@ -179,6 +181,9 @@ vi.mock("../components/bin-correction-dialog", () => ({
   BinCorrectionDialog: () => null,
 }));
 vi.mock("../lib/route-card-to-bin", () => ({ routeCardToBin: mocks.route }));
+vi.mock("@/features/scanner/lib/hand-scan", () => ({
+  useHandScanBins: () => [mocks.handScanBins, () => {}],
+}));
 vi.mock("../lib/ignore-ir-sensors", () => ({
   useIgnoreIrSensors: () => [false],
 }));
@@ -203,6 +208,8 @@ beforeEach(() => {
   mocks.levels[0].capacity = 1;
   mocks.levels[0].count = 0;
   mocks.countsUpdatedAt = 0;
+  mocks.sorterIsReady = true;
+  mocks.handScanBins = false;
   mocks.route.mockResolvedValue(true);
   mocks.save.mockResolvedValue({ success: true });
   mocks.saveUnmatched.mockResolvedValue({ success: true });
@@ -498,4 +505,35 @@ it("never routes early into a destination that would pause", () => {
   expect(earlyRoute).toBeNull();
   expect(mocks.route).not.toHaveBeenCalled();
   expect(mocks.pause).not.toHaveBeenCalled();
+});
+
+it("a connected sorter that is not ready pauses instead of saving a card it never routed", async () => {
+  mocks.sorterIsReady = false;
+  const { result } = mount();
+  act(() => result.current.addCard(card));
+  await waitFor(() => expect(mocks.pause).toHaveBeenCalled());
+  expect(mocks.route).not.toHaveBeenCalled();
+  expect(mocks.save).not.toHaveBeenCalled();
+  expect(mocks.toast.error).toHaveBeenCalledWith(
+    "scannedCards.sorterNotReady.title",
+    expect.anything(),
+  );
+});
+
+it("an unmatched card is not saved while a connected sorter is not ready", async () => {
+  mocks.sorterIsReady = false;
+  const { result } = mount();
+  act(() => result.current.addUnmatchedCard("image"));
+  await waitFor(() => expect(mocks.pause).toHaveBeenCalled());
+  expect(mocks.route).not.toHaveBeenCalled();
+  expect(mocks.saveUnmatched).not.toHaveBeenCalled();
+});
+
+it("hand-scanning still saves while a connected sorter is not ready", async () => {
+  mocks.sorterIsReady = false;
+  mocks.handScanBins = true;
+  const { result } = mount();
+  act(() => result.current.addCard(card));
+  await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
+  expect(mocks.route).not.toHaveBeenCalled();
 });

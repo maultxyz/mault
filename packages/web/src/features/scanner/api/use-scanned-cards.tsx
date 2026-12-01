@@ -416,6 +416,12 @@ export function ScannedCardsProvider({
     () => pauseForAttention({ kind: "routingFailed" }),
     [pauseForAttention],
   );
+  const pauseForSorterNotReady = useCallback(() => {
+    toast.error(t("scannedCards.sorterNotReady.title"), {
+      description: t("scannedCards.sorterNotReady.description"),
+    });
+    pauseForRoutingFailure();
+  }, [toast, t, pauseForRoutingFailure]);
   const [scannerErrorMessage, setScannerErrorMessage] = useState<string | null>(
     null,
   );
@@ -1167,10 +1173,15 @@ export function ScannedCardsProvider({
           if (
             !matchedBin ||
             !serialRef.current.isConnected ||
-            !serialRef.current.isReady ||
-            serialRef.current.ignoreIrSensors
+            serialRef.current.ignoreIrSensors ||
+            (!serialRef.current.isReady && handScanBinsRef.current)
           ) {
             savingScan = saveScan(decision);
+            return;
+          }
+          if (!serialRef.current.isReady) {
+            pauseForSorterNotReady();
+            undoUnroutedScan();
             return;
           }
           const routed = await routeCardToBin({
@@ -1217,6 +1228,7 @@ export function ScannedCardsProvider({
       isAutoFeedEnabled,
       isPipelinedFeedEnabled,
       pauseForRoutingFailure,
+      pauseForSorterNotReady,
       pauseForAttention,
       triggerAutoFeedAfterRoutedCard,
       showJamToast,
@@ -1289,10 +1301,14 @@ export function ScannedCardsProvider({
     ) => {
       if (
         !serialRef.current.isConnected ||
-        !serialRef.current.isReady ||
-        serialRef.current.ignoreIrSensors
+        serialRef.current.ignoreIrSensors ||
+        (!serialRef.current.isReady && handScanBinsRef.current)
       ) {
         return true;
+      }
+      if (!serialRef.current.isReady) {
+        pauseForSorterNotReady();
+        return false;
       }
       return routeCardToBin({
         route: resolveRoute(binNumber),
@@ -1318,6 +1334,7 @@ export function ScannedCardsProvider({
       isAutoFeedEnabled,
       isPipelinedFeedEnabled,
       pauseForRoutingFailure,
+      pauseForSorterNotReady,
       triggerAutoFeedAfterRoutedCard,
       showJamToast,
     ],

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, lt, sql } from "drizzle-orm";
 import type { Transaction } from "../db";
 import { collectionCards } from "../db/schema";
 import { lateSaveBinEmptiedAtSql } from "./bin-emptying";
@@ -12,7 +12,7 @@ import type {
 
 export async function findCardToResort(
   tx: Transaction,
-  { collectionId, cardId, scanIsFoil }: FindCardToResortInput,
+  { collectionId, cardId, scanIsFoil, resortStartedAt }: FindCardToResortInput,
 ): Promise<CardToResort | null> {
   const [candidate] = await tx
     .select({
@@ -33,6 +33,7 @@ export async function findCardToResort(
       and(
         eq(collectionCards.collectionId, collectionId),
         eq(collectionCards.cardId, cardId),
+        resortStartedAt ? lt(collectionCards.scannedAt, resortStartedAt) : undefined,
       ),
     )
     .orderBy(
@@ -79,6 +80,7 @@ export async function moveResortedCard(
     collectionId,
     scanId,
     scannedAt,
+    startsStorageBatch,
     binNumber,
     scannedByUserId,
     scannedByDeviceId,
@@ -95,6 +97,7 @@ export async function moveResortedCard(
       binEmptiedAt: lateSaveBinEmptiedAtSql(orgId, collectionId, binNumber, scannedAt),
       locationId: null,
       locationPosition: null,
+      startsStorageBatch,
       scannedByUserId,
       scannedByDeviceId,
       ...(capturedImage

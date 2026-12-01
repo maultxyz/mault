@@ -1,0 +1,1 @@
+ALTER TABLE "bin_sets" ADD COLUMN "resort_started_at" timestamp;

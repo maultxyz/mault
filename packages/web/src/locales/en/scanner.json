@@ -227,6 +227,10 @@
       "title": "Routing failed",
       "description": "No response from sorter for bin {{binNumber}}."
     },
+    "sorterNotReady": {
+      "title": "Sorter isn't ready",
+      "description": "The card wasn't saved. Wait for the sorter to finish its self-test, then resume to scan it again."
+    },
     "cardMissingBeforeRoute": {
       "title": "Card missing before sorting",
       "description": "Module 1 no longer detects the scanned card, so nothing was sent to bin {{binNumber}}. Check module 1, then resume."

@@ -25,7 +25,11 @@ export const setResortModeRoute = new Hono<AppEnv>().put(
       if (!target) return { message: "Set not found.", success: false };
       await tx
         .update(binSets)
-        .set({ isResortMode, updatedAt: new Date() })
+        .set({
+          isResortMode,
+          ...(isResortMode ? { resortStartedAt: new Date() } : {}),
+          updatedAt: new Date(),
+        })
         .where(eq(binSets.id, target.id));
       return loadSets(tx, orgId);
     });

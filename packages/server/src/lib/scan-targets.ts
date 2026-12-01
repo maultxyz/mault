@@ -49,7 +49,7 @@ export async function activateScanPreset(
     .where(activeBinSetWhere(binSets, orgId, target.gameId));
   await tx
     .update(binSets)
-    .set({ isActive: true })
+    .set({ isActive: true, resortStartedAt: new Date() })
     .where(eq(binSets.id, target.id));
   await deactivatePresetWorkflows(tx, orgId, target.gameId);
   return true;

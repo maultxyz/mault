@@ -157,3 +157,19 @@ test("route timeouts cover jam recovery for every module the card passes, plus a
   assert.ok(fifthModule >= 30_000);
   assert.ok(fifthModuleWithFeed - fifthModule >= FEEDER_RESPONSE_TIMEOUT_MS);
 });
+
+test("a route waits for a running command instead of failing", async () => {
+  const { session, sent } = sessionWith(() => ({ status: "routed" }));
+  let finishCheck = () => {};
+  const check = session.runExclusive(
+    () => new Promise<void>((resolve) => (finishCheck = resolve)),
+    () => "busy",
+  );
+  const routed = session.sendRoute(route);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(sent.length, 0);
+  finishCheck();
+  await check;
+  assert.equal(((await routed) as Record<string, unknown>).status, "routed");
+  assert.equal(sent.length, 1);
+});

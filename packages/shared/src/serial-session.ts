@@ -47,6 +47,7 @@ export class SerialSession<TTransport extends SerialSessionTransport> {
   private taggedReplies = false;
   private writeQueue: Promise<void> = Promise.resolve();
   private exclusiveCommandRunning = false;
+  private exclusiveIdleWaiters: (() => void)[] = [];
   private routeQueue = emptyRouteQueue();
   private messageListeners = new Set<SerialMessageListener>();
   private commLog: CommLogEntry[] = [];
@@ -83,7 +84,7 @@ export class SerialSession<TTransport extends SerialSessionTransport> {
     this.pending = [];
     this.taggedReplies = false;
     this.writeQueue = Promise.resolve();
-    this.exclusiveCommandRunning = false;
+    this.releaseExclusiveCommand();
     this.routeQueue = emptyRouteQueue();
     transport.onData((chunk) => {
       if (this.activeTransport === transport) this.handleChunk(chunk);
@@ -103,7 +104,19 @@ export class SerialSession<TTransport extends SerialSessionTransport> {
   failPendingReplies(): void {
     for (const entry of this.pending) entry.resolve("");
     this.pending = [];
+    this.releaseExclusiveCommand();
+  }
+
+  private releaseExclusiveCommand(): void {
     this.exclusiveCommandRunning = false;
+    const waiters = this.exclusiveIdleWaiters;
+    this.exclusiveIdleWaiters = [];
+    for (const wake of waiters) wake();
+  }
+
+  private waitUntilExclusiveCommandEnds(): Promise<void> {
+    if (!this.exclusiveCommandRunning) return Promise.resolve();
+    return new Promise((resolve) => this.exclusiveIdleWaiters.push(resolve));
   }
 
   subscribe(listener: SerialMessageListener): () => void {
@@ -270,7 +283,7 @@ export class SerialSession<TTransport extends SerialSessionTransport> {
     try {
       return await task();
     } finally {
-      this.exclusiveCommandRunning = false;
+      this.releaseExclusiveCommand();
     }
   }
 
@@ -289,6 +302,7 @@ export class SerialSession<TTransport extends SerialSessionTransport> {
     route: BinRoute,
     options: RouteOptions,
   ): Promise<SerialReply | NoLoadedCardRouteResponse | null> {
+    while (this.exclusiveCommandRunning) await this.waitUntilExclusiveCommandEnds();
     if (!this.activeTransport) return null;
     return this.runExclusive<
       SerialReply | NoLoadedCardRouteResponse | null,

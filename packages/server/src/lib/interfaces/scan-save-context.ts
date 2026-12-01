@@ -21,6 +21,7 @@ export interface ScanSaveContextRow {
   open_intake_lot_id: number | null;
   bin_fill: BinFill | null;
   resorts_matching_cards: boolean | null;
+  resort_started_at: string | Date | null;
 }
 
 export interface ScanSaveContext {
@@ -38,4 +39,5 @@ export interface ScanSaveContext {
   openIntakeLotId: number | null;
   binFill: BinFill | null;
   resortsMatchingCards: boolean;
+  resortStartedAt: Date | null;
 }
