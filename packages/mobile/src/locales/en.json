@@ -205,7 +205,7 @@
     "durationDays_one": "{{count}} day",
     "durationDays_other": "{{count}} days",
     "tradeLengthNote": "Trade links last {{duration}}.",
-    "monitorShortLengthNote": "Your plan includes monitor links that last {{duration}}. Enthusiast and Business can share them for up to {{longestDuration}}.",
+    "monitorShortLengthNote": "Your plan includes monitor links that last {{duration}}. Higher plans include links that last up to {{longestDuration}}.",
     "create": "Create link",
     "created": "Link created. The QR code and Share button are below.",
     "createFailed": "Couldn't create a share link.",
@@ -618,7 +618,7 @@
         "organizationDeletedWithMembers_one": "Deleted with all its data. {{count}} other member loses access.",
         "organizationDeletedWithMembers_other": "Deleted with all its data. {{count}} other members lose access.",
         "organizationLeft": "You leave it. The organization stays.",
-        "subscriptionBlocks": "{{names}} has an active subscription. Cancel it first. Once it's set to end with the billing period, you can delete your account.",
+        "subscriptionCancelled": "Deleting your account also cancels the subscription for {{names}} right away. It won't renew, and the time left isn't refunded.",
         "confirmLabel": "Type \"{{email}}\" to confirm",
         "confirm": "Delete my account",
         "failed": "Couldn't finish deleting your account. Try again."
@@ -2720,7 +2720,7 @@
       },
       "cancelAtPeriodEnd": "Your subscription ends on {{date}}.",
       "notManagedInApp": "Plan changes aren't available in the app.",
-      "legacyPlanNote": "You're on the original Business plan, which is no longer offered. You keep it, with everything it includes, for as long as your subscription stays active. Switching to another plan or cancelling can't be undone.",
+      "legacyPlanNote": "You're on the original Business plan, which is no longer offered. You keep it, with everything it includes, for as long as your subscription stays active.",
       "billingDisabled": "Billing isn't turned on for this server, so every feature is available with no limits."
     },
     "apiKeys": {
@@ -3064,7 +3064,7 @@
       "inventoryNote": "Cards in open or cancelled intakes never show.",
       "empty": "No shop catalogs yet",
       "loadFailed": "Couldn't load shop catalogs.",
-      "upgrade": "Shop catalogs are part of the Business plan.",
+      "upgrade": "Shop catalogs aren't included in your plan. Higher plans include them.",
       "pricesHidden": "Prices hidden",
       "noLiveSources": "Its collections and locations were deleted",
       "showLink": "Link",
@@ -3101,7 +3101,7 @@
         "removeConfirmTitle": "Remove the shop photo?",
         "removeConfirmDescription": "Your catalogs will show without a photo.",
         "formats": "JPEG, PNG or WebP, up to 10 MB.",
-        "upgrade": "The shop photo is part of the Business plan."
+        "upgrade": "The shop photo isn't included in your plan. Higher plans include it."
       },
       "isPublic": "Public",
       "isPublicDescription": "Anyone can open this catalog from its plain address, without the private link.",

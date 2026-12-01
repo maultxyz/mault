@@ -138,7 +138,7 @@
     "organizationDeletedWithMembers_one": "Wird mit allen Daten gelöscht. {{count}} weiteres Mitglied verliert den Zugriff.",
     "organizationDeletedWithMembers_other": "Wird mit allen Daten gelöscht. {{count}} weitere Mitglieder verlieren den Zugriff.",
     "organizationLeft": "Du verlässt sie. Die Organisation bleibt bestehen.",
-    "subscriptionBlocks": "{{names}} hat ein aktives Abo. Kündige es zuerst unter Abrechnung. Sobald es zum Ende des Abrechnungszeitraums endet, kannst du dein Konto löschen.",
+    "subscriptionCancelled": "Wenn du dein Konto löschst, wird auch das Abo von {{names}} sofort gekündigt. Es verlängert sich nicht, und die restliche Laufzeit wird nicht erstattet.",
     "confirm": "Mein Konto löschen",
     "failed": "Dein Konto konnte nicht vollständig gelöscht werden. Versuche es noch einmal."
   }

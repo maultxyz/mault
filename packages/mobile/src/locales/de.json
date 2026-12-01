@@ -205,7 +205,7 @@
     "durationDays_one": "{{count}} Tag",
     "durationDays_other": "{{count}} Tage",
     "tradeLengthNote": "Tausch-Links gelten {{duration}}.",
-    "monitorShortLengthNote": "In deinem Tarif gelten Monitor-Links {{duration}}. Mit Enthusiast und Business bis zu {{longestDuration}}.",
+    "monitorShortLengthNote": "In deinem Tarif gelten Monitor-Links {{duration}}. Höhere Tarife enthalten Links mit bis zu {{longestDuration}}.",
     "create": "Link erstellen",
     "created": "Link erstellt. QR-Code und Teilen-Taste findest du unten.",
     "createFailed": "Der Freigabelink konnte nicht erstellt werden.",
@@ -618,7 +618,7 @@
         "organizationDeletedWithMembers_one": "Wird mit allen Daten gelöscht. {{count}} weiteres Mitglied verliert den Zugriff.",
         "organizationDeletedWithMembers_other": "Wird mit allen Daten gelöscht. {{count}} weitere Mitglieder verlieren den Zugriff.",
         "organizationLeft": "Du verlässt sie. Die Organisation bleibt bestehen.",
-        "subscriptionBlocks": "{{names}} hat ein aktives Abo. Kündige es zuerst. Sobald es zum Ende des Abrechnungszeitraums endet, kannst du dein Konto löschen.",
+        "subscriptionCancelled": "Wenn du dein Konto löschst, wird auch das Abo von {{names}} sofort gekündigt. Es verlängert sich nicht, und die restliche Laufzeit wird nicht erstattet.",
         "confirmLabel": "Gib zur Bestätigung „{{email}}“ ein",
         "confirm": "Mein Konto löschen",
         "failed": "Dein Konto konnte nicht vollständig gelöscht werden. Versuche es noch einmal."
@@ -2720,7 +2720,7 @@
       },
       "cancelAtPeriodEnd": "Dein Abonnement endet am {{date}}.",
       "notManagedInApp": "Tarifänderungen sind in der App nicht verfügbar.",
-      "legacyPlanNote": "Du nutzt den ursprünglichen Business-Tarif, der nicht mehr angeboten wird. Du behältst ihn mit allem, was dazugehört, solange dein Abo aktiv bleibt. Ein Wechsel zu einem anderen Tarif oder eine Kündigung lässt sich nicht rückgängig machen.",
+      "legacyPlanNote": "Du nutzt den ursprünglichen Business-Tarif, der nicht mehr angeboten wird. Du behältst ihn mit allem, was dazugehört, solange dein Abo aktiv bleibt.",
       "billingDisabled": "Die Abrechnung ist auf diesem Server nicht aktiviert, daher sind alle Funktionen ohne Limits verfügbar."
     },
     "apiKeys": {
@@ -3064,7 +3064,7 @@
       "inventoryNote": "Karten aus offenen oder abgebrochenen Wareneingängen werden nie angezeigt.",
       "empty": "Noch keine Shop-Kataloge",
       "loadFailed": "Shop-Kataloge konnten nicht geladen werden.",
-      "upgrade": "Shop-Kataloge sind Teil des Business-Tarifs.",
+      "upgrade": "Shop-Kataloge sind nicht in deinem Tarif enthalten. Höhere Tarife enthalten sie.",
       "pricesHidden": "Preise verborgen",
       "noLiveSources": "Seine Sammlungen und Lagerorte wurden gelöscht",
       "showLink": "Link",
@@ -3101,7 +3101,7 @@
         "removeConfirmTitle": "Shop-Foto entfernen?",
         "removeConfirmDescription": "Deine Kataloge werden ohne Foto angezeigt.",
         "formats": "JPEG, PNG oder WebP, bis 10 MB.",
-        "upgrade": "Das Shop-Foto ist Teil des Business-Tarifs."
+        "upgrade": "Das Shop-Foto ist nicht in deinem Tarif enthalten. Höhere Tarife enthalten es."
       },
       "isPublic": "Öffentlich",
       "isPublicDescription": "Jeder kann diesen Katalog über seine normale Adresse öffnen, ohne den privaten Link.",

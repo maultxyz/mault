@@ -70,6 +70,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     infoPlist: {
       NSCameraUsageDescription:
         "Mault uses the camera to identify the cards you scan and to read Mault QR codes.",
+      NSPhotoLibraryAddUsageDescription:
+        "Mault saves card photos you share to your photo library when you choose Save Image.",
       NSBluetoothAlwaysUsageDescription:
         "Mault connects to your card sorter over Bluetooth.",
       ITSAppUsesNonExemptEncryption: false,

@@ -74,7 +74,7 @@ async function assertNoActiveSubscription(
   }
 }
 
-function isActiveSubscription(billing: {
+export function isActiveSubscription(billing: {
   subscriptionId: string | null;
   status: string | null;
   cancelAtPeriodEnd: boolean | null;

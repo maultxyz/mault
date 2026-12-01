@@ -205,7 +205,7 @@
     "durationDays_one": "{{count}} jour",
     "durationDays_other": "{{count}} jours",
     "tradeLengthNote": "Les liens d'échange durent {{duration}}.",
-    "monitorShortLengthNote": "Avec votre offre, les liens de suivi durent {{duration}}. Enthusiast et Business permettent jusqu'à {{longestDuration}}.",
+    "monitorShortLengthNote": "Avec votre offre, les liens de suivi durent {{duration}}. Les offres supérieures incluent des liens jusqu'à {{longestDuration}}.",
     "create": "Créer le lien",
     "created": "Lien créé. Le code QR et le bouton Partager sont plus bas.",
     "createFailed": "Impossible de créer le lien de partage.",
@@ -618,7 +618,7 @@
         "organizationDeletedWithMembers_one": "Supprimée avec toutes ses données. {{count}} autre membre perd l'accès.",
         "organizationDeletedWithMembers_other": "Supprimée avec toutes ses données. {{count}} autres membres perdent l'accès.",
         "organizationLeft": "Vous la quittez. L'organisation est conservée.",
-        "subscriptionBlocks": "{{names}} a un abonnement actif. Résiliez-le d'abord. Une fois sa fin programmée à la fin de la période de facturation, vous pourrez supprimer votre compte.",
+        "subscriptionCancelled": "Supprimer votre compte résilie aussi immédiatement l'abonnement de {{names}}. Il ne sera pas renouvelé et la période restante n'est pas remboursée.",
         "confirmLabel": "Saisissez « {{email}} » pour confirmer",
         "confirm": "Supprimer mon compte",
         "failed": "La suppression de votre compte n'a pas pu être terminée. Réessayez."
@@ -2720,7 +2720,7 @@
       },
       "cancelAtPeriodEnd": "Ton abonnement se termine le {{date}}.",
       "notManagedInApp": "Les changements de forfait ne sont pas disponibles dans l'application.",
-      "legacyPlanNote": "Vous avez l'offre Business d'origine, qui n'est plus proposée. Vous la conservez, avec tout ce qu'elle inclut, tant que votre abonnement reste actif. Passer à une autre offre ou résilier est définitif.",
+      "legacyPlanNote": "Vous avez l'offre Business d'origine, qui n'est plus proposée. Vous la conservez, avec tout ce qu'elle inclut, tant que votre abonnement reste actif.",
       "billingDisabled": "La facturation n'est pas activée sur ce serveur, donc toutes les fonctionnalités sont disponibles sans limite."
     },
     "apiKeys": {
@@ -3064,7 +3064,7 @@
       "inventoryNote": "Les cartes des entrées de stock ouvertes ou annulées n'apparaissent jamais.",
       "empty": "Aucun catalogue boutique",
       "loadFailed": "Impossible de charger les catalogues boutique.",
-      "upgrade": "Les catalogues boutique font partie de l'offre Business.",
+      "upgrade": "Les catalogues boutique ne sont pas inclus dans ton offre. Les offres supérieures les incluent.",
       "pricesHidden": "Prix masqués",
       "noLiveSources": "Ses collections et emplacements ont été supprimés",
       "showLink": "Lien",
@@ -3101,7 +3101,7 @@
         "removeConfirmTitle": "Supprimer la photo de la boutique ?",
         "removeConfirmDescription": "Vos catalogues s'afficheront sans photo.",
         "formats": "JPEG, PNG ou WebP, jusqu'à 10 Mo.",
-        "upgrade": "La photo de la boutique fait partie de l'offre Business."
+        "upgrade": "La photo de la boutique n'est pas incluse dans ton offre. Les offres supérieures l'incluent."
       },
       "isPublic": "Public",
       "isPublicDescription": "Tout le monde peut ouvrir ce catalogue depuis son adresse simple, sans le lien privé.",

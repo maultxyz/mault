@@ -10,7 +10,7 @@ import { useSignOut } from "@/features/account/api/use-sign-out";
 import { useAuthSession } from "@/lib/auth";
 import { toast } from "@/lib/toast";
 import {
-  organizationsBlockingAccountDeletion,
+  organizationsWithSubscriptionCancelledByAccountDeletion,
   type AccountDeletionOrganization,
 } from "@magic-vault/shared";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -35,7 +35,8 @@ export function DeleteAccountSection() {
   const email = session?.user?.email ?? "";
   if (!plan.data || !email) return null;
   const accountDeletionPlan = plan.data;
-  const blockingOrganizations = organizationsBlockingAccountDeletion(accountDeletionPlan);
+  const organizationsWithCancelledSubscription =
+    organizationsWithSubscriptionCancelledByAccountDeletion(accountDeletionPlan);
 
   const organizationOutcome = (organization: AccountDeletionOrganization) => {
     if (!organization.isDeletedWithAccount) return t("deleteAccount.organizationLeft");
@@ -63,17 +64,16 @@ export function DeleteAccountSection() {
     <SettingsSection heading={t("deleteAccount.heading")} description={t("deleteAccount.description")}>
       <div className="flex flex-col items-start gap-3">
         {organizationList}
-        {blockingOrganizations.length > 0 ? (
+        {organizationsWithCancelledSubscription.length > 0 ? (
           <Callout variant="warning">
-            {t("deleteAccount.subscriptionBlocks", {
-              names: blockingOrganizations.map((organization) => organization.name).join(", "),
+            {t("deleteAccount.subscriptionCancelled", {
+              names: organizationsWithCancelledSubscription.map((organization) => organization.name).join(", "),
             })}
           </Callout>
-        ) : (
-          <Button variant="destructive" disabled={remove.isPending} onClick={() => setIsConfirming(true)}>
-            {t("deleteAccount.button")}
-          </Button>
-        )}
+        ) : null}
+        <Button variant="destructive" disabled={remove.isPending} onClick={() => setIsConfirming(true)}>
+          {t("deleteAccount.button")}
+        </Button>
       </div>
       <DeleteDialog
         open={isConfirming}
