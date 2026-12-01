@@ -8,10 +8,13 @@ const mocks = vi.hoisted(() => ({
   success: vi.fn(),
   warning: vi.fn(),
   firmwareVersion: "2.13.3" as string | null,
+  serialMessageListener: null as ((message: unknown) => void) | null,
 }));
 
 vi.mock("./use-serial", () => ({
-  useSerialMessage: () => {},
+  useSerialMessage: (listener: (message: unknown) => void) => {
+    mocks.serialMessageListener = listener;
+  },
   useSerial: () => ({ firmwareVersion: mocks.firmwareVersion }),
 }));
 vi.mock("./use-station-toast", () => ({
@@ -28,11 +31,22 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-function renderAutoFeed(moduleOneLoaded: boolean, supportsEmergencyStop = true) {
+function renderAutoFeed(
+  moduleOneLoaded: boolean,
+  supportsEmergencyStop = true,
+  {
+    feedRetryCount = 0,
+    runAfterRoutes = (task) => task(),
+  }: {
+    feedRetryCount?: number;
+    runAfterRoutes?: AutoFeedSerial["runAfterRoutes"];
+  } = {},
+) {
   const sentCommands: object[] = [];
   const serial: AutoFeedSerial = {
     ignoreIrSensors: false,
     supportsEmergencyStop,
+    runAfterRoutes,
     sendEmergencyStop: vi.fn(async () => {
       sentCommands.push({ stop: true });
       return true;
@@ -69,7 +83,7 @@ function renderAutoFeed(moduleOneLoaded: boolean, supportsEmergencyStop = true) 
       serialRef: { current: serial },
       activeCollectionRef: { current: null },
       deviceGuidRef: { current: undefined },
-      feedRetryCountRef: { current: 0 },
+      feedRetryCountRef: { current: feedRetryCount },
     }),
   );
   const cardArrived = vi.fn();
@@ -186,5 +200,37 @@ describe("useAutoFeed after a routed card on firmware that checks module 1", () 
       { feeder: true },
     ]);
     expect(cardArrived).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("useAutoFeed after a pipelined feed timed out", () => {
+  it("retries the feed only once the route has finished", async () => {
+    let finishRoute = () => {};
+    const routeFinished = new Promise<void>((resolve) => {
+      finishRoute = resolve;
+    });
+    const { result, sentCommands, cardArrived } = renderAutoFeed(
+      false,
+      true,
+      {
+        feedRetryCount: 1,
+        runAfterRoutes: (task) => routeFinished.then(task),
+      },
+    );
+    await act(async () => {
+      mocks.serialMessageListener?.({
+        event: "fed",
+        error: "timeout: feeder did not deliver card to module 1",
+        empty: false,
+      });
+    });
+    expect(sentCommands).toEqual([]);
+    await act(async () => {
+      finishRoute();
+      await routeFinished;
+    });
+    expect(sentCommands).toEqual([{ feeder: true }]);
+    expect(cardArrived).toHaveBeenCalledTimes(1);
+    expect(result.current.attention).toBeNull();
   });
 });

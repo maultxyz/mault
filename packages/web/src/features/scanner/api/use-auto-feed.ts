@@ -334,7 +334,7 @@ export function useAutoFeed({
     if (!isFedEvent(message) || !autoFeedRef.current) return;
     const retryCount = feedRetryCount();
     if (retryCount > 0 && isFeedTimeoutReply(message)) {
-      void sendAutoFeed(retryCount - 1);
+      void serialRef.current.runAfterRoutes(() => sendAutoFeed(retryCount - 1));
       return;
     }
     handleFeedResult(message);

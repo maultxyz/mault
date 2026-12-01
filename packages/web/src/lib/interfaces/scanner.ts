@@ -421,6 +421,7 @@ export interface SerialContextValue {
     timeoutMs?: number,
   ) => Promise<SerialRequestResult>;
   runWhenIdle: <T>(task: () => Promise<T>) => Promise<T | null>;
+  runAfterRoutes: <T>(task: () => Promise<T>) => Promise<T>;
   subscribe: (listener: SerialMessageListener) => () => void;
   registerPreTestHook: (fn: PreTestHook) => () => void;
   getCommLog: () => CommLogEntry[];
@@ -1240,6 +1241,7 @@ export interface AutoFeedSerial {
   ) => Promise<SerialRequestResult>;
   sendEmergencyStop: () => Promise<boolean>;
   sendNeutral: () => Promise<boolean>;
+  runAfterRoutes: <T>(task: () => Promise<T>) => Promise<T>;
   supportsEmergencyStop: boolean;
   ignoreIrSensors: boolean;
 }
