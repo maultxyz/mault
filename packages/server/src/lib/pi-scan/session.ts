@@ -1726,7 +1726,17 @@ export async function startPiScanSession(
       code: "busy",
       message: "The removal queue is busy.",
     };
-  if (existing) await existing.done;
+  if (existing) {
+    await existing.done;
+    if (sessions.get(input.orgId) !== existing) {
+      return {
+        ok: false,
+        status: 409,
+        code: "running",
+        message: "A scan is already running.",
+      };
+    }
+  }
 
   const session = createSession(input.orgId, input.userId, input.jwtClaims, {
     ...input.body,

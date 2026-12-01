@@ -265,6 +265,8 @@ export function withPiHostLiveStatus(hosts: StoredPiHostSummary[]): PiHostSummar
 }
 
 export function disconnectPiLinkDevice(hostGuid: string) {
+  cancelOfflineLockRelease(hostGuid);
+  releaseScanLockOfHost(hostGuid);
   const connection = connections.get(hostGuid);
   if (!connection) return;
   connections.delete(hostGuid);
