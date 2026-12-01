@@ -1,4 +1,5 @@
 export const TRADE_OFFER_NOT_PENDING_MESSAGE = "This trade offer was already answered or no longer exists.";
+export const TRADE_OFFER_WANTED_CARDS_HELD_MESSAGE = "Some cards in this offer are now on a pick list or reserved by a customer. Decline the offer, or free those cards first.";
 export const TRADE_OFFER_INVALID_MESSAGE = "Invalid trade offer.";
 export const IN_PERSON_TRADE_INVALID_MESSAGE = "Add at least one card or cash amount, and pick a collection for the cards you get.";
 export const IN_PERSON_TRADE_COLLECTION_NOT_FOUND_MESSAGE = "The collection for the cards you get no longer exists.";

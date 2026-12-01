@@ -17,6 +17,7 @@ export async function findCardToResort(
   const [candidate] = await tx
     .select({
       id: collectionCards.id,
+      scanId: collectionCards.guid,
       isFoil: collectionCards.isFoil,
       foilType: collectionCards.foilType,
       stamp: collectionCards.stamp,
@@ -42,6 +43,31 @@ export async function findCardToResort(
     .limit(1)
     .for("update", { skipLocked: true });
   return candidate ?? null;
+}
+
+async function rewriteHeldScanId(
+  tx: Transaction,
+  orgId: string,
+  previousScanId: string,
+  scanId: string,
+): Promise<void> {
+  await tx.execute(sql`
+    WITH rewritten_orders AS (
+      UPDATE fulfilment_orders
+      SET lines = replace(lines::text, ${previousScanId}, ${scanId})::jsonb
+      WHERE org_id = ${orgId}
+        AND status = 'open'
+        AND is_deleted = false
+        AND strpos(lines::text, ${previousScanId}) > 0
+      RETURNING id
+    )
+    UPDATE trade_offers
+    SET wanted_cards = replace(wanted_cards::text, ${previousScanId}, ${scanId})::jsonb,
+        remaining_pick_scan_ids = array_replace(remaining_pick_scan_ids, ${previousScanId}, ${scanId})
+    WHERE org_id = ${orgId}
+      AND status IN ('pending', 'accepted')
+      AND strpos(wanted_cards::text, ${previousScanId}) > 0
+  `);
 }
 
 export async function moveResortedCard(
@@ -82,6 +108,9 @@ export async function moveResortedCard(
       updatedAt: new Date(),
     })
     .where(eq(collectionCards.id, resortedCard.id));
+  if (resortedCard.scanId && resortedCard.scanId !== scanId) {
+    await rewriteHeldScanId(tx, orgId, resortedCard.scanId, scanId);
+  }
   await audit.recordMany([
     {
       entityType: "collectionCard",

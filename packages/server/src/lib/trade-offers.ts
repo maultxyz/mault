@@ -50,11 +50,12 @@ import type {
   PickTradeOfferCardsResult,
   RemoveTradeOfferWantedCardsInput,
   RespondToTradeOfferInput,
+  RespondToTradeOfferResult,
   TradeOfferResponse,
   TradeOfferScope,
 } from "./interfaces/trade-offers";
-import { notReservedByOpenPicksSql } from "./order-reservations";
-import { notHeldByCardReservationsSql } from "./card-reservation-sql";
+import { notHeldForPickingSql } from "./order-reservations";
+import { lockOrgCardHolds, notHeldByCardReservationsSql } from "./card-reservation-sql";
 import { uuidArraySql } from "./sql-arrays";
 import {
   TRADE_OFFER_PENDING_PER_ORG_HOURLY_MAX,
@@ -87,7 +88,7 @@ async function loadScopedWantedStoredCards(
       scope.kind === "collection"
         ? eq(collectionCards.collectionId, scope.collectionId)
         : eq(collectionCards.locationId, scope.locationId),
-      notReservedByOpenPicksSql(scope.orgId, sql`${collectionCards.guid}`),
+      notHeldForPickingSql(scope.orgId, sql`${collectionCards.guid}`),
       notHeldByCardReservationsSql(scope.orgId, sql`${collectionCards.id}`),
     ),
   );
@@ -496,11 +497,31 @@ export async function removeTradeOfferWantedCards(
   };
 }
 
+async function findHeldWantedScanIds(
+  tx: Transaction,
+  orgId: string,
+  wantedScanIds: string[],
+): Promise<string[]> {
+  if (wantedScanIds.length === 0) return [];
+  const result = await tx.execute(sql`
+    SELECT cc.guid::text AS scan_id
+    FROM collection_cards cc
+    WHERE cc.org_id = ${orgId}
+      AND cc.guid = ANY(${uuidArraySql(wantedScanIds)})
+      AND NOT (
+        ${notHeldForPickingSql(orgId, sql`cc.guid`)}
+        AND ${notHeldByCardReservationsSql(orgId, sql`cc.id`)}
+      )
+  `);
+  return (result.rows as { scan_id: string }[]).map((row) => row.scan_id);
+}
+
 export async function respondToTradeOffer(
   tx: Transaction,
   audit: AuditRecorder,
   input: RespondToTradeOfferInput,
-): Promise<TradeOfferResponse | null> {
+): Promise<RespondToTradeOfferResult> {
+  if (input.status === "accepted") await lockOrgCardHolds(tx, input.orgId);
   const [offer] = await tx
     .select({ wantedCards: tradeOffers.wantedCards, guestName: tradeOffers.guestName })
     .from(tradeOffers)
@@ -512,8 +533,12 @@ export async function respondToTradeOffer(
       ),
     )
     .for("update");
-  if (!offer) return null;
+  if (!offer) return { status: "not-pending" };
   const wantedScanIds = (offer.wantedCards as TradeOfferWantedCard[]).map((card) => card.scanId);
+  if (input.status === "accepted") {
+    const heldScanIds = await findHeldWantedScanIds(tx, input.orgId, wantedScanIds);
+    if (heldScanIds.length > 0) return { status: "cards-held", heldScanIds };
+  }
   const defersRemovalToPickList = input.status === "accepted" && input.removeWantedCardsWhenPicked;
   await tx
     .update(tradeOffers)
@@ -526,14 +551,17 @@ export async function respondToTradeOffer(
         : null,
     })
     .where(and(eq(tradeOffers.orgId, input.orgId), eq(tradeOffers.guid, input.tradeOfferGuid)));
-  if (input.status !== "accepted" || defersRemovalToPickList) return { removedCards: [], imageKeys: [] };
-  return removeTradeOfferWantedCards(tx, audit, {
+  if (input.status !== "accepted" || defersRemovalToPickList) {
+    return { status: "responded", response: { removedCards: [], imageKeys: [] } };
+  }
+  const response = await removeTradeOfferWantedCards(tx, audit, {
     orgId: input.orgId,
     userId: input.userId,
     tradeOfferGuid: input.tradeOfferGuid,
     guestName: offer.guestName,
     scanIds: wantedScanIds,
   });
+  return { status: "responded", response };
 }
 
 export async function pickTradeOfferCards(

@@ -29,7 +29,7 @@ import type {
   RecordInPersonTradeResult,
 } from "./interfaces/in-person-trades";
 import { inventoryCardSql } from "./inventory-sql";
-import { notReservedByOpenPicksSql } from "./order-reservations";
+import { notHeldForPickingSql } from "./order-reservations";
 import { loadOrgPricing } from "./price-source";
 import { toSavedCardSnapshots } from "./saved-cards";
 import { uuidArraySql } from "./sql-arrays";
@@ -49,7 +49,7 @@ async function loadGivenStoredCards(tx: Transaction, orgId: string, scanIds: str
       eq(collections.orgId, orgId),
       eq(collections.isDeleted, false),
       inventoryCardSql(),
-      notReservedByOpenPicksSql(orgId, sql`${collectionCards.guid}`),
+      notHeldForPickingSql(orgId, sql`${collectionCards.guid}`),
     ),
   );
   return { rows, stored: await toStoredCards(rows, false), uniqueScanIds };

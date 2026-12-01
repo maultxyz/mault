@@ -1,6 +1,6 @@
 import { sql, type SQL } from "drizzle-orm";
 
-export function reservedByOpenPicksScanIdsSql(orgId: string): SQL {
+export function heldForPickingScanIdsSql(orgId: string): SQL {
   return sql`ARRAY(
     SELECT allocation
     FROM fulfilment_orders fo
@@ -9,9 +9,15 @@ export function reservedByOpenPicksScanIdsSql(orgId: string): SQL {
     WHERE fo.org_id = ${orgId}
       AND fo.status = 'open'
       AND fo.is_deleted = false
+    UNION ALL
+    SELECT unnest(t.remaining_pick_scan_ids)
+    FROM trade_offers t
+    WHERE t.org_id = ${orgId}
+      AND t.status = 'accepted'
+      AND t.remaining_pick_scan_ids IS NOT NULL
   )`;
 }
 
-export function notReservedByOpenPicksSql(orgId: string, scanIdColumn: SQL): SQL {
-  return sql`NOT (${scanIdColumn}::text = ANY(${reservedByOpenPicksScanIdsSql(orgId)}))`;
+export function notHeldForPickingSql(orgId: string, scanIdColumn: SQL): SQL {
+  return sql`NOT (${scanIdColumn}::text = ANY(${heldForPickingScanIdsSql(orgId)}))`;
 }

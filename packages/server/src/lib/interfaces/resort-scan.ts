@@ -8,6 +8,7 @@ export interface FindCardToResortInput {
 
 export interface CardToResort {
   id: number;
+  scanId: string | null;
   isFoil: boolean;
   foilType: string | null;
   stamp: string | null;
