@@ -122,7 +122,7 @@ export const PUBLIC_NAV_ENTRIES: PublicNavEntry[] = [
 const isPublicNavLinkVisible = (link: PublicNavLink) =>
   !(link.isHostedOnly && AUTH_PROVIDER === "local");
 
-export const PUBLIC_NAV_VISIBLE_ENTRIES: PublicNavEntry[] = PUBLIC_NAV_ENTRIES.flatMap((entry) => {
+export const PUBLIC_NAV_VISIBLE_ENTRIES: PublicNavEntry[] = PUBLIC_NAV_ENTRIES.flatMap<PublicNavEntry>((entry) => {
   if (entry.kind === "link") return isPublicNavLinkVisible(entry) ? [entry] : [];
   return [{ ...entry, links: entry.links.filter(isPublicNavLinkVisible) }];
 });
