@@ -227,6 +227,10 @@
       "title": "Weiterleitung fehlgeschlagen",
       "description": "Keine Antwort vom Sortierer für Fach {{binNumber}}."
     },
+    "sorterNotReady": {
+      "title": "Sortierer ist nicht bereit",
+      "description": "Die Karte wurde nicht gespeichert. Warte, bis der Sortierer seinen Selbsttest beendet hat, und setze dann fort, um sie erneut zu scannen."
+    },
     "cardMissingBeforeRoute": {
       "title": "Karte fehlt vor dem Sortieren",
       "description": "Modul 1 erkennt die gescannte Karte nicht mehr, daher wurde nichts an Fach {{binNumber}} gesendet. Prüfe Modul 1 und setze dann fort."

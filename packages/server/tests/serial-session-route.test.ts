@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SerialSession, type SerialSessionTransport } from "@magic-vault/shared";
+import {
+  FEEDER_RESPONSE_TIMEOUT_MS,
+  routeResponseTimeoutMs,
+  SerialSession,
+  type SerialSessionTransport,
+} from "@magic-vault/shared";
 
 function sessionWith(replyTo: (command: Record<string, unknown>) => object) {
   const sent: Record<string, unknown>[] = [];
@@ -132,5 +137,39 @@ test("a firmware no-card refusal skips the routes queued behind it", async () =>
   const second = session.sendRoute(route, options);
   assert.equal(((await first) as Record<string, unknown>).noLoadedCard, true);
   assert.deepEqual(await second, { skipped: true });
+  assert.equal(sent.length, 1);
+});
+
+test("route timeouts cover jam recovery for every module the card passes, plus a pipelined feed", () => {
+  const firstModule = routeResponseTimeoutMs(
+    { binNumber: 1, module: 1, direction: "left" },
+    true,
+  );
+  const fifthModule = routeResponseTimeoutMs(
+    { binNumber: 9, module: 5, direction: "left" },
+    false,
+  );
+  const fifthModuleWithFeed = routeResponseTimeoutMs(
+    { binNumber: 9, module: 5, direction: "left" },
+    true,
+  );
+  assert.equal(firstModule, 15_000);
+  assert.ok(fifthModule >= 30_000);
+  assert.ok(fifthModuleWithFeed - fifthModule >= FEEDER_RESPONSE_TIMEOUT_MS);
+});
+
+test("a route waits for a running command instead of failing", async () => {
+  const { session, sent } = sessionWith(() => ({ status: "routed" }));
+  let finishCheck = () => {};
+  const check = session.runExclusive(
+    () => new Promise<void>((resolve) => (finishCheck = resolve)),
+    () => "busy",
+  );
+  const routed = session.sendRoute(route);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(sent.length, 0);
+  finishCheck();
+  await check;
+  assert.equal(((await routed) as Record<string, unknown>).status, "routed");
   assert.equal(sent.length, 1);
 });

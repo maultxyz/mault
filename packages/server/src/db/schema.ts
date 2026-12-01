@@ -339,6 +339,7 @@ export const binSets = pgTable(
     chaosBinSize: integer("chaos_bin_size"),
     skipSaving: boolean("skip_saving").notNull().default(false),
     isResortMode: boolean("is_resort_mode").notNull().default(false),
+    resortStartedAt: timestamp("resort_started_at"),
     matchGameKeys: text("match_game_keys").array().notNull().default(sql`'{}'::text[]`),
     fillStorageLocationIds: integer("fill_storage_location_ids")
       .array()

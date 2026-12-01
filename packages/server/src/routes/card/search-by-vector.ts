@@ -26,6 +26,7 @@ import {
   parsePreferredSetCodes,
 } from "./shared";
 import { databaseErrorResponse } from "../../lib/database-error-response";
+import { CardMatchIndexLoadingError } from "../../lib/card-match-index";
 
 export const searchByVectorRoute = new Hono<AppEnv>().post(
   "/by-vector",
@@ -106,6 +107,7 @@ export const searchByVectorRoute = new Hono<AppEnv>().post(
         scopes.length > 1 ? tagWithGame(attached, scope.gameKey) : attached,
       );
     } catch (err) {
+      if (err instanceof CardMatchIndexLoadingError) throw err;
       const orgId = c.req.header("X-Org-Id");
       if (orgId) {
         void sendDiscordNotification(

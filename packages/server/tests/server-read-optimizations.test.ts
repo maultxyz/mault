@@ -271,6 +271,7 @@ test("the scan save context maps one row to the values the save needs", () => {
       open_intake_lot_id: 3,
       bin_fill: { height: 50, card_thickness: 0.3, count: 12 },
       resorts_matching_cards: null,
+      resort_started_at: null,
     }),
     {
       collection: {
@@ -287,6 +288,7 @@ test("the scan save context maps one row to the values the save needs", () => {
       openIntakeLotId: 3,
       binFill: { height: 50, card_thickness: 0.3, count: 12 },
       resortsMatchingCards: false,
+      resortStartedAt: null,
     },
   );
 });

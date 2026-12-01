@@ -94,7 +94,7 @@ export async function switchActivePreset(
   }
   await tx
     .update(binSets)
-    .set({ isActive: true, updatedAt: new Date() })
+    .set({ isActive: true, resortStartedAt: new Date(), updatedAt: new Date() })
     .where(eq(binSets.id, target.id));
 }
 

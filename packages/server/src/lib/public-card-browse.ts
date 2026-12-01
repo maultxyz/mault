@@ -47,7 +47,7 @@ import { loadScanImageSide, resolveBackScanImageUrl, resolveScanImageUrl } from 
 import { pricesForShareLink } from "./share-link-pricing";
 import { loadCardSellPrices, loadSellPriceConfig, sellPriceSql } from "./card-pricing";
 import type { SellPriceSqlContext } from "./interfaces/card-pricing";
-import { notReservedByOpenPicksSql } from "./order-reservations";
+import { notHeldForPickingSql } from "./order-reservations";
 import { notHeldByCardReservationsSql } from "./card-reservation-sql";
 import { loadRankedIdPage } from "./ranked-id-page";
 import { summarizePublicCardFacetRows } from "./public-card-facets";
@@ -59,7 +59,7 @@ function publicCardsWhere(scope: PublicCardBrowseScope, gameKey: string | null =
       OR cc.location_id = ANY(${integerArraySql(scope.storageLocationIds)}))
     ${scope.collectionCardIds ? sql`AND cc.id = ANY(${integerArraySql(scope.collectionCardIds)})` : sql``}
     ${scope.inventoryOnly ? sql`AND ${INVENTORY_CARD_FILTER}` : sql``}
-    ${scope.hidesCardsReservedByOpenPicks ? sql`AND ${notReservedByOpenPicksSql(scope.orgId, sql`cc.guid`)}` : sql``}
+    ${scope.hidesCardsReservedByOpenPicks ? sql`AND ${notHeldForPickingSql(scope.orgId, sql`cc.guid`)}` : sql``}
     ${scope.hidesCardsHeldByReservations ? sql`AND ${notHeldByCardReservationsSql(scope.orgId, sql`cc.id`)}` : sql``}
     ${gameKey ? sql`AND g.key = ${gameKey}` : sql``}`;
 }

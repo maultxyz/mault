@@ -24,11 +24,40 @@ function harness(send: (save: Save, isRetry: boolean) => Promise<string>) {
   return { queue, events, pendingCount: () => pending };
 }
 
-test("a save that succeeds first time is never queued", async () => {
+test("a save is stored before its first send and removed once saved", async () => {
   const { queue, events, pendingCount } = harness(async () => "saved");
   assert.equal(await queue.submit({ scanId: "a" }), "saved");
-  assert.deepEqual(events, ["send"]);
+  assert.deepEqual(events, ["put", "send", "remove"]);
   assert.equal(pendingCount(), 0);
+});
+
+test("a save is in flight from its first send, so recovery skips it", async () => {
+  let finishSend = (_value: string) => {};
+  const { queue } = harness(
+    () => new Promise<string>((resolve) => (finishSend = resolve)),
+  );
+  const result = queue.submit({ scanId: "a" });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(queue.isInFlight("a"), true);
+  finishSend("saved");
+  assert.equal(await result, "saved");
+  assert.equal(queue.isInFlight("a"), false);
+});
+
+test("a save still sends when storage fails", async () => {
+  const storageFailures: unknown[] = [];
+  const queue = new PendingSaveQueue<Save, string>({
+    keyOf: (save) => save.scanId,
+    send: async () => "saved",
+    put: () => {
+      throw new Error("storage blocked");
+    },
+    remove: () => {},
+    onPendingCountChange: () => {},
+    onStorageFailure: (_save, error) => void storageFailures.push(error),
+  });
+  assert.equal(await queue.submit({ scanId: "a" }), "saved");
+  assert.equal(storageFailures.length, 1);
 });
 
 test("a retryable failure is stored, retried on wake and removed once saved", async (t) => {
@@ -47,7 +76,7 @@ test("a retryable failure is stored, retried on wake and removed once saved", as
   await new Promise((resolve) => setImmediate(resolve));
   queue.wakeAll();
   assert.equal(await result, "saved");
-  assert.deepEqual(events, ["send", "put", "retry", "retry", "remove"]);
+  assert.deepEqual(events, ["put", "send", "retry", "retry", "remove"]);
   assert.equal(queue.isInFlight("a"), false);
   assert.equal(pendingCount(), 0);
 });
@@ -57,7 +86,7 @@ test("a permanent failure is not queued, and drops a queued save", async () => {
     throw new MemberSeatLimitError(1);
   });
   await assert.rejects(first.queue.submit({ scanId: "a" }), MemberSeatLimitError);
-  assert.deepEqual(first.events, ["send"]);
+  assert.deepEqual(first.events, ["put", "send", "remove"]);
 
   const recovered = harness(async () => {
     throw new MemberSeatLimitError(1);

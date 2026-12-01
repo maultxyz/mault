@@ -251,11 +251,11 @@ Scan decisions live in `shared` (`runScanWorkflow`, `runScanDisposition`, scan p
 ### Routing, bins and saves
 
 - Web, mobile and Pi route through shared `resolveScanBin` (`scan-routing.ts`); corrected or hand-added cards use `resolveCorrectedScanBin`.
-- Saves go through `PendingScanSavesProvider` over shared `PendingSaveQueue`, never directly. The Pi host keeps its own file-backed queue, persisted under the Mault state directory before API submission.
-- Web starts the save with the route command and feeds on the route reply without waiting for the save (~2 s per card otherwise). The Pi host keeps confirmed route, then save.
+- Saves go through `PendingScanSavesProvider` over shared `PendingSaveQueue`, never directly; the queue stores every save before its first send. The Pi host keeps its own file-backed queue, persisted under the Mault state directory before API submission.
+- Every surface saves only after the route reply confirms the card was routed (a failed route undoes its bin and pick-list bookkeeping). A connected sorter that isn't ready counts as a failed route unless hand-scanning. Web feeds on the route reply without waiting for the save (~2 s per card otherwise).
 - Save transactions pass `SCAN_SAVE_TRANSACTION_SETTINGS` to `authQuery` (set in its first statement), so a locked save fails with a retryable 500. Every save round trip costs Neon latency: fold new reads into `loadScanSaveContext`. Scan images are uploaded before the transaction opens, never awaited inside it.
 - A saved scan is patched into client caches (shared `cardsPageWithScannedCard`, only newest-first unfiltered first pages) and lists reconcile every `SCAN_SAVE_CARD_LISTS_REFRESH_MS`; bin counts keep their fast refresh because routing reads them. `collections_changed` with `onlyScanSaves` refreshes the collections list at most every `SCAN_SAVE_COLLECTIONS_REFRESH_MS`.
-- Re-sort presets (`is_resort_mode`) are applied by the server save (`lib/resort-scan.ts`); clients send ordinary saves.
+- Re-sort presets (`is_resort_mode`) are applied by the server save (`lib/resort-scan.ts`); clients send ordinary saves. Re-sorting rewrites the card's guid, so it also rewrites that guid in open picks and pending or accepted trades. Only copies scanned before `bin_sets.resort_started_at` (stamped on activation and when re-sort is turned on) are moved; later scans insert.
 - A card is in its bin while `bin_emptied_at` and `location_id` are both null (a manual move to a location takes it out; removing it from a location stamps `bin_emptied_at`); `markBinsEmptied` stamps cards, so presets hold no fill state.
 - Bin capacity is the smallest of physical size, `chaosBinSize`, `maxCards` and the claimed location's free slots (`scanBinCapacity`).
 - Fill lists: each bin has a stored claim (`bins.claimed_storage_location_id`), reassigned only by `reclaimFillLocations`, never recomputed by bin order. Slots are never reused; `location_position` is 1-based: never add 1.
@@ -420,7 +420,7 @@ Install, updates and privileges:
 - Write costs through `updateAcquisitionCosts`. Fulfilling an order hard-deletes its cards and writes permanent `card_sales`.
 - Pick progress is server state (`PUT /business/orders/:guid/picked`).
 - Order lines need a name or a `tcgplayerProductId`/`cardmarketProductId`. A line with an ID is allocated only from owned cards whose adapter `productIdSql` matches (never by name); empty names fill from the matched card, then `tcgplayer_products`/`cardmarket_products`, then an ID label.
-- Cards allocated to open picks or held by reservations are hidden from trade links, trade offers and pick allocation (`lib/order-reservations.ts`, `notHeldByCardReservationsSql`); view links still show them.
+- Cards allocated to open picks, still owed to accepted trades (`remaining_pick_scan_ids`) or held by reservations are hidden from trade links, trade offers and pick allocation (`notHeldForPickingSql`, `notHeldByCardReservationsSql`); view links still show them. Allocation and trade accepts take `lockOrgCardHolds` first, and accepting refuses wanted cards held since the offer was sent.
 - Card reservations (`lib/card-reservations.ts`): one queue per `collection_card_id`, a single `ready` holder. Nothing runs on a timer: every read and write first settles lapsed holds (`settleCardReservations`) under a per-org advisory lock. Fulfilling a pick never sells a reserved card; the sale is recorded at pickup.
 - Customer lists stay live via `lib/customer-stream.ts`, which sends `my_*_changed` only to customers whose own visible state changed.
 - Sorter alerts go through `raiseDeviceAlert`.
@@ -502,6 +502,7 @@ Behaviour:
 Product rules:
 
 - Hand-scan first: the app scans into a phone-local target and never calls `set-active`.
+- Queued scan saves carry the `userId` that made them and replay only while that account is signed in; a replayed save's 403 never signs out.
 - Sorters connect over BLE or the Wi-Fi relay, never USB. Android needs `ensureBlePermissions` first.
 - The app creates accounts (sign-up screen and social sign-in), so the App Store requires in-app deletion: Delete account (flag `accountDeletion`, hosted only, needs `NEON_API_KEY`/`NEON_PROJECT_ID`/`NEON_BRANCH_ID`) must stay reachable from Account on the app and the web. Clients delete or leave each organization from `GET /me/account-deletion` first, then `DELETE /me/account` removes user rows and the Neon Auth user.
 - A signed-in user with no organization creates one from Home (`organization-new`); the sign-in screen never links to web sign-up.

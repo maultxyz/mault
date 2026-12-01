@@ -258,6 +258,11 @@ export default function ScanScreen() {
       }
     },
   });
+  const cameraIsAvailable = focused && appState === "active";
+  const { isRunning: sessionIsRunning, pause: pauseSession } = session;
+  useEffect(() => {
+    if (!cameraIsAvailable && sessionIsRunning) pauseSession();
+  }, [cameraIsAvailable, sessionIsRunning, pauseSession]);
   const lastBin = sorter.isReady ? undefined : session.feed[0]?.binNumber;
   const [tipsOpen, setTipsOpen] = useState(() => readKv(SCAN_TIPS_SEEN_KEY) !== "true");
   const closeTips = () => {

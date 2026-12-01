@@ -56,6 +56,7 @@ import type {
   ScannerOverlayProps,
 } from "@/lib/interfaces/scanner";
 import {
+  FEEDER_RESPONSE_TIMEOUT_MS,
   feedWithRetries,
   parseSerialReply,
   type ScannerStatus,
@@ -722,7 +723,7 @@ export function CardScanner({
         describeScannerError: (reason) =>
           documentScanErrorMessage(tCards, reason),
         deliverCardWithSorterFeeder: isSimulatedDocumentScanner
-          ? () => sendRequest({ feeder: true }, 10000)
+          ? () => sendRequest({ feeder: true }, FEEDER_RESPONSE_TIMEOUT_MS)
           : undefined,
         onFlatbedPageScanned: () =>
           toast.info(t("documentScannerFeed.moveFlatbedCard.title"), {

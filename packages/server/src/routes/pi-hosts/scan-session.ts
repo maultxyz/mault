@@ -5,7 +5,9 @@ import { authQuery } from "../../db";
 import {
   PI_HOST_NOT_FOUND_MESSAGE,
   PI_HOST_START_IN_PROGRESS_MESSAGE,
+  PI_HOST_START_STILL_STARTING_MESSAGE,
   PI_LINK_OFFLINE_MESSAGE,
+  PI_LINK_TIMEOUT_CODE,
   PI_LINK_SCAN_RUNNING_MESSAGE,
 } from "../../lib/constants/pi-hosts";
 import { UUID_PATTERN } from "../../lib/constants/validation";
@@ -65,6 +67,12 @@ export const piHostScanSessionRouter = new Hono<AppEnv>()
       const previousUserId = (await findHost(c))?.activeScanUserId ?? null;
       await setPiHostActiveScanUser(host.guid, orgId, userId);
       const result = await sendPiLinkCommand(host.guid, userId, "start", body);
+      if (result.body.code === PI_LINK_TIMEOUT_CODE) {
+        return c.json(
+          { success: false, message: PI_HOST_START_STILL_STARTING_MESSAGE, code: PI_LINK_TIMEOUT_CODE },
+          result.status as ContentfulStatusCode,
+        );
+      }
       if (!result.body.success) await setPiHostActiveScanUser(host.guid, orgId, previousUserId);
       return c.json(result.body, result.status as ContentfulStatusCode);
     } finally {

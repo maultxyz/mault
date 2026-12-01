@@ -278,3 +278,36 @@ test("the Pi's update status is published and kept while it restarts offline", (
   assert.equal(listed.connected, false);
   assert.equal(listed.update?.latestVersion, "1.0.214");
 });
+
+test("unlinking a scanning Pi releases the collection it had locked at once", () => {
+  const released: string[] = [];
+  piLinkRelayRuntime.releaseScanLock = (orgId, collectionGuid) => {
+    released.push(`${orgId}:${collectionGuid}`);
+    return true;
+  };
+  const host = fakeHost("host-unlink-scanning");
+  const { socket } = fakeSocket();
+  attachPiLinkDevice(host, socket);
+  const scanning = { ...idleState, phase: "running", collectionGuid: "collection-7" };
+  receivePiLinkDeviceMessage(host, socket, JSON.stringify({ type: "state", state: scanning, sessionActive: true }));
+  disconnectPiLinkDevice(host.hostGuid);
+  detachPiLinkDevice(host.hostGuid, socket);
+  assert.deepEqual(released, ["org-1:collection-7"]);
+});
+
+test("unlinking an offline Pi that was scanning releases its collection without waiting", () => {
+  const released: string[] = [];
+  piLinkRelayRuntime.releaseScanLock = (orgId, collectionGuid) => {
+    released.push(`${orgId}:${collectionGuid}`);
+    return true;
+  };
+  const host = fakeHost("host-unlink-offline");
+  const { socket } = fakeSocket();
+  attachPiLinkDevice(host, socket);
+  const scanning = { ...idleState, phase: "paused", collectionGuid: "collection-8" };
+  receivePiLinkDeviceMessage(host, socket, JSON.stringify({ type: "state", state: scanning, sessionActive: true }));
+  detachPiLinkDevice(host.hostGuid, socket);
+  assert.deepEqual(released, []);
+  disconnectPiLinkDevice(host.hostGuid);
+  assert.deepEqual(released, ["org-1:collection-8"]);
+});

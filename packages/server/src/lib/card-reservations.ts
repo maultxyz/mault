@@ -38,7 +38,6 @@ import { containsLikePattern } from "./business-list-search";
 import {
   CARD_RESERVATION_GUEST_ALERT_BY_STATUS,
   CARD_RESERVATIONS_GUEST_LIST_MAX,
-  CARD_RESERVATIONS_LOCK_PREFIX,
   CARD_RESERVATIONS_PER_ORG_HOURLY_MAX,
   CARD_RESERVATIONS_PER_ORG_WINDOW_MS,
 } from "./constants/card-reservations";
@@ -63,6 +62,7 @@ import type { ShopCatalogClaims } from "./interfaces/share-tokens";
 import { loadOrgPricing } from "./price-source";
 import { loadCardSellPrices } from "./card-pricing";
 import { findPublicCardRowIds } from "./public-card-browse";
+import { lockOrgCardHolds } from "./card-reservation-sql";
 import { integerArraySql, uuidArraySql } from "./sql-arrays";
 import { loadCurrentWantedCards, storedCardPrice } from "./trade-offers";
 
@@ -70,12 +70,6 @@ const ACTIVE_STATUSES = [...CARD_RESERVATION_ACTIVE_STATUSES];
 
 function isActiveReservation(orgId: string) {
   return and(eq(cardReservations.orgId, orgId), inArray(cardReservations.status, ACTIVE_STATUSES));
-}
-
-async function lockCardReservations(tx: Transaction, orgId: string): Promise<void> {
-  await tx.execute(
-    sql`SELECT pg_advisory_xact_lock(hashtext(${`${CARD_RESERVATIONS_LOCK_PREFIX}${orgId}`}))`,
-  );
 }
 
 export async function loadActiveCardReservationRows(tx: Transaction, orgId: string): Promise<ActiveCardReservationRow[]> {
@@ -140,7 +134,7 @@ export async function settleCardReservations(tx: Transaction, orgId: string): Pr
   if (!cardReservationSettlementHasChanges(planCardReservationSettlement(await loadActiveCardReservationRows(tx, orgId), now))) {
     return false;
   }
-  await lockCardReservations(tx, orgId);
+  await lockOrgCardHolds(tx, orgId);
   const settled = await settleWhileLocked(tx, orgId, now);
   if (settled) notifyCustomersOfOrgEvent(orgId, CARD_RESERVATIONS_CHANGED_EVENT);
   return settled;
@@ -177,7 +171,7 @@ export async function createCardReservations(
   const { catalog, request } = input;
   const orgId = catalog.orgId;
   const scanIds = [...new Set(request.scanIds)];
-  await lockCardReservations(tx, orgId);
+  await lockOrgCardHolds(tx, orgId);
   const now = new Date();
   await settleWhileLocked(tx, orgId, now);
   const rowIdByScanId = await findPublicCardRowIds(tx, input.scope, scanIds);
@@ -335,7 +329,7 @@ export async function cancelGuestCardReservation(
   tx: Transaction,
   input: CancelGuestCardReservationInput,
 ): Promise<boolean> {
-  await lockCardReservations(tx, input.orgId);
+  await lockOrgCardHolds(tx, input.orgId);
   const now = new Date();
   const cancelled = await tx
     .update(cardReservations)
@@ -485,7 +479,7 @@ export async function releaseCardReservations(
   audit: AuditRecorder,
   input: CloseCardReservationsInput,
 ): Promise<number> {
-  await lockCardReservations(tx, input.orgId);
+  await lockOrgCardHolds(tx, input.orgId);
   const now = new Date();
   const reservations = await findActiveReservations(tx, input.orgId, input.selection);
   if (reservations.length === 0) return 0;
@@ -517,7 +511,7 @@ export async function collectCardReservations(
   input: CloseCardReservationsInput,
 ): Promise<CollectCardReservationsResult> {
   const { orgId } = input;
-  await lockCardReservations(tx, orgId);
+  await lockOrgCardHolds(tx, orgId);
   const now = new Date();
   await settleWhileLocked(tx, orgId, now);
   const reservations = await findActiveReservations(tx, orgId, input.selection);
@@ -652,7 +646,7 @@ export async function createCardReservationPick(
   input: CreateCardReservationPickInput,
 ): Promise<CreatedCardReservationPick | null> {
   const { orgId } = input;
-  await lockCardReservations(tx, orgId);
+  await lockOrgCardHolds(tx, orgId);
   await settleWhileLocked(tx, orgId, new Date());
   const held = await tx
     .select({
@@ -729,7 +723,7 @@ export async function markReservedCardsReadyForPickup(
   pulledAt: Date,
 ): Promise<Set<string>> {
   if (scanIds.length === 0) return new Set();
-  await lockCardReservations(tx, orgId);
+  await lockOrgCardHolds(tx, orgId);
   await settleWhileLocked(tx, orgId, pulledAt);
   const result = await tx.execute(sql`
     UPDATE card_reservations cr
@@ -812,7 +806,7 @@ export async function cancelMyCardReservations(
     )
     .limit(1);
   if (!owned) return null;
-  await lockCardReservations(tx, owned.orgId);
+  await lockOrgCardHolds(tx, owned.orgId);
   const now = new Date();
   const cancelled = await tx
     .update(cardReservations)

@@ -22,6 +22,7 @@ import {
   PI_LINK_COMMAND_TIMEOUT_MS,
   PI_LINK_MAX_MESSAGE_BYTES,
   PI_LINK_OFFLINE_MESSAGE,
+  PI_LINK_TIMEOUT_CODE,
   PI_LINK_TIMEOUT_MESSAGE,
 } from "./constants/pi-hosts";
 import type {
@@ -131,8 +132,8 @@ function forwardCameraFrame(hostGuid: string, image: string) {
 }
 const pendingCommands = new Map<string, PiLinkPendingCommand>();
 
-function offlineResult(message: string): PiLinkScanActionResult {
-  return { status: 503, body: { success: false, message } };
+function offlineResult(message: string, code?: string): PiLinkScanActionResult {
+  return { status: 503, body: { success: false, message, ...(code ? { code } : {}) } };
 }
 
 function settlePendingCommand(id: string, result: PiLinkScanActionResult) {
@@ -229,7 +230,7 @@ export function sendPiLinkCommand(
   const command: PiLinkCommandMessage = { type: "command", id, userId, action, body };
   return new Promise((resolve) => {
     const timer = setTimeout(
-      () => settlePendingCommand(id, offlineResult(PI_LINK_TIMEOUT_MESSAGE)),
+      () => settlePendingCommand(id, offlineResult(PI_LINK_TIMEOUT_MESSAGE, PI_LINK_TIMEOUT_CODE)),
       PI_LINK_COMMAND_TIMEOUT_MS,
     );
     pendingCommands.set(id, { hostGuid, resolve, timer });
@@ -265,6 +266,8 @@ export function withPiHostLiveStatus(hosts: StoredPiHostSummary[]): PiHostSummar
 }
 
 export function disconnectPiLinkDevice(hostGuid: string) {
+  cancelOfflineLockRelease(hostGuid);
+  releaseScanLockOfHost(hostGuid);
   const connection = connections.get(hostGuid);
   if (!connection) return;
   connections.delete(hostGuid);

@@ -17,7 +17,7 @@ export async function routeCardToBin({
   triggerAutoFeedAfterRoutedCard,
   deferNextFeed,
   onJam,
-}: RouteCardToBinParams): Promise<void> {
+}: RouteCardToBinParams): Promise<boolean> {
   const feedNext = isAutoFeedEnabled() && isPipelinedFeedEnabled();
   const response = await sendRoute(route, {
     feedNext,
@@ -30,7 +30,7 @@ export async function routeCardToBin({
       if (deferNextFeed) deferNextFeed(triggerAutoFeedAfterRoutedCard);
       else await triggerAutoFeedAfterRoutedCard();
     }
-    return;
+    return true;
   }
 
   if (outcome.kind === "noReply") {
@@ -78,4 +78,5 @@ export async function routeCardToBin({
     });
   }
   pause();
+  return false;
 }

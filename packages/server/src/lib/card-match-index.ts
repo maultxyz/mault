@@ -28,6 +28,7 @@ import {
   CARD_MATCH_GAME_LANGS_CACHE_MAX_ENTRIES,
   CARD_MATCH_INDEX_DEFAULT_MAX_MB,
   CARD_MATCH_INDEX_EVICTION_MIN_IDLE_MS,
+  CARD_MATCH_INDEX_LOAD_WAIT_MS,
   CARD_MATCH_INDEX_PAGE_SIZE,
   CARD_MATCH_INDEX_PI_DEFAULT_MAX_MB,
   CARD_MATCH_INDEX_PI_WARMUP_CONCURRENCY,
@@ -366,8 +367,33 @@ async function cardMatchSegment(
     revalidateSegmentInBackground(entry);
     return entry.segment;
   }
-  await reloadSegment(entry);
+  const loading = reloadSegment(entry);
+  if (isWarmup) await loading;
+  else await waitForSegmentLoadUntilDeadline(entry, loading);
   return entry.segment!;
+}
+
+export class CardMatchIndexLoadingError extends Error {
+  constructor(gameKey: string, lang: string) {
+    super(`Card matching for ${gameKey}/${lang} is still loading.`);
+    this.name = "CardMatchIndexLoadingError";
+  }
+}
+
+async function waitForSegmentLoadUntilDeadline(
+  entry: CardMatchSegmentEntry,
+  loading: Promise<void>,
+): Promise<void> {
+  let deadlineTimer: NodeJS.Timeout | undefined;
+  const deadline = new Promise<"deadline">((resolve) => {
+    deadlineTimer = setTimeout(() => resolve("deadline"), CARD_MATCH_INDEX_LOAD_WAIT_MS);
+  });
+  const outcome = await Promise.race([loading, deadline]).finally(() =>
+    clearTimeout(deadlineTimer),
+  );
+  if (outcome !== "deadline") return;
+  loading.catch(logReloadFailure(entry));
+  throw new CardMatchIndexLoadingError(entry.gameKey, entry.lang);
 }
 
 export async function languagesOfGame(gameKey: string): Promise<string[]> {

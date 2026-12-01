@@ -13,6 +13,8 @@ import {
   type SortOnlyScanRequest,
 } from "@magic-vault/shared";
 import type { CardSaveResult, PendingScanSave } from "@/lib/interfaces/scanner";
+import { getSessionSnapshot } from "@/lib/auth/session";
+import { PendingSaveOwnerSignedOutError } from "@/features/scanner/lib/pending-save-owner-signed-out-error";
 
 async function fetchWithScanSaveTimeout(
   url: string,
@@ -34,6 +36,9 @@ export async function sendScanSave(
   save: PendingScanSave,
   isRetry: boolean,
 ): Promise<CardSaveResult> {
+  if (save.userId && save.userId !== getSessionSnapshot().user?.id) {
+    throw new PendingSaveOwnerSignedOutError();
+  }
   const path = save.kind === "card" ? "cards" : "unmatched";
   const res = await fetchWithScanSaveTimeout(
     `${API_BASE}/api/collections/${save.collectionGuid}/${path}`,
@@ -53,7 +58,7 @@ export async function sendScanSave(
       ),
     },
   );
-  handleForbidden(res);
+  if (!isRetry) handleForbidden(res);
   await trackMemberSeatLimit(res, save.orgId);
   await throwIfMemberSeatLimit(res);
   if (res.ok || SCAN_SAVE_ACCEPTED_STATUSES.includes(res.status)) {

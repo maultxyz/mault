@@ -76,6 +76,8 @@ export function PendingScanSavesProvider({
                 : `Saving scan ${save.scanId} failed, queued:`,
               error,
             ),
+          onStorageFailure: (save, error) =>
+            console.warn(`Could not store scan ${save?.scanId ?? ""}:`, error),
         },
       ),
   );

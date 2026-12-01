@@ -9,6 +9,8 @@ import type {
 import type { EarlyRoutedScan } from "@/lib/interfaces/scanner";
 
 const mocks = vi.hoisted(() => ({
+  sorterIsReady: true,
+  handScanBins: false,
   collection: {
     guid: "collection",
     game: { guid: "game", key: "mtg", foilTypes: [] },
@@ -162,7 +164,7 @@ vi.mock("./use-scan-timer", () => ({
 vi.mock("./use-serial", () => ({
   useSerial: () => ({
     isConnected: true,
-    isReady: true,
+    isReady: mocks.sorterIsReady,
     sendRoute: vi.fn(),
     sendRequest: vi.fn(),
   }),
@@ -179,6 +181,9 @@ vi.mock("../components/bin-correction-dialog", () => ({
   BinCorrectionDialog: () => null,
 }));
 vi.mock("../lib/route-card-to-bin", () => ({ routeCardToBin: mocks.route }));
+vi.mock("@/features/scanner/lib/hand-scan", () => ({
+  useHandScanBins: () => [mocks.handScanBins, () => {}],
+}));
 vi.mock("../lib/ignore-ir-sensors", () => ({
   useIgnoreIrSensors: () => [false],
 }));
@@ -203,7 +208,9 @@ beforeEach(() => {
   mocks.levels[0].capacity = 1;
   mocks.levels[0].count = 0;
   mocks.countsUpdatedAt = 0;
-  mocks.route.mockResolvedValue(undefined);
+  mocks.sorterIsReady = true;
+  mocks.handScanBins = false;
+  mocks.route.mockResolvedValue(true);
   mocks.save.mockResolvedValue({ success: true });
   mocks.saveUnmatched.mockResolvedValue({ success: true });
   mocks.sortOnly.mockResolvedValue({ success: true });
@@ -218,23 +225,44 @@ function mount() {
   return renderHook(() => useScannedCards(), { wrapper: ScannedCardsProvider });
 }
 
-it("reserves capacity before routing can feed the next scan and saves while the card routes", async () => {
-  let finishRoute: () => void = () => {};
+it("reserves capacity before routing can feed the next scan and saves once the route is confirmed", async () => {
+  let finishRoute: (routed: boolean) => void = () => {};
   mocks.route.mockImplementation(
     () =>
-      new Promise<void>((resolve) => {
+      new Promise<boolean>((resolve) => {
         finishRoute = resolve;
       }),
   );
   const { result } = mount();
   act(() => result.current.addCard(card));
   await waitFor(() => expect(mocks.route).toHaveBeenCalledOnce());
-  expect(mocks.save).toHaveBeenCalledOnce();
+  expect(mocks.save).not.toHaveBeenCalled();
   act(() => result.current.addCard(card));
   await waitFor(() => expect(mocks.pause).toHaveBeenCalled());
   expect(mocks.route).toHaveBeenCalledOnce();
-  await act(async () => finishRoute());
+  await act(async () => finishRoute(true));
   expect(mocks.save).toHaveBeenCalledOnce();
+});
+
+it("never saves a card whose route failed, and frees its bin space", async () => {
+  mocks.route.mockResolvedValueOnce(false);
+  const { result } = mount();
+  act(() => result.current.addCard(card));
+  await waitFor(() => expect(mocks.route).toHaveBeenCalledOnce());
+  await act(async () => {});
+  expect(mocks.save).not.toHaveBeenCalled();
+  act(() => result.current.addCard(card));
+  await waitFor(() => expect(mocks.route).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
+});
+
+it("never saves an unmatched card whose route failed", async () => {
+  mocks.route.mockResolvedValueOnce(false);
+  const { result } = mount();
+  act(() => result.current.addUnmatchedCard());
+  await waitFor(() => expect(mocks.route).toHaveBeenCalledOnce());
+  await act(async () => {});
+  expect(mocks.saveUnmatched).not.toHaveBeenCalled();
 });
 
 it("a full destination pauses before routing or persistence", async () => {
@@ -257,16 +285,17 @@ it("saves pick progress with the routed card without sending a separate incremen
     mode: "until_found",
     entries: [{ name: card.name, quantity: 2, found: 0 }],
   };
-  let finishRoute: () => void = () => {};
+  let finishRoute: (routed: boolean) => void = () => {};
   mocks.route.mockImplementation(
-    () => new Promise<void>((resolve) => { finishRoute = resolve; }),
+    () => new Promise<boolean>((resolve) => { finishRoute = resolve; }),
   );
   const { result } = mount();
   act(() => result.current.addCard(card));
   await waitFor(() => expect(mocks.route).toHaveBeenCalledOnce());
-  expect(mocks.save).toHaveBeenCalledOnce();
+  expect(mocks.save).not.toHaveBeenCalled();
   expect(mocks.recordPick).not.toHaveBeenCalled();
-  await act(async () => finishRoute());
+  await act(async () => finishRoute(true));
+  expect(mocks.save).toHaveBeenCalledOnce();
   expect(mocks.save.mock.calls[0][0].record.pickListUpdate).toEqual({
     binGuid: "bin", name: card.name, delta: 1,
   });
@@ -304,22 +333,22 @@ it("retains separate pick accounting for sort-only scans", async () => {
   expect(mocks.sortOnly.mock.calls[0][1]).not.toHaveProperty("pickListUpdate");
 });
 
-it("unmatched scans reserve the catch-all before routing and save while the card routes", async () => {
-  let finishRoute: () => void = () => {};
+it("unmatched scans reserve the catch-all before routing and save once the route is confirmed", async () => {
+  let finishRoute: (routed: boolean) => void = () => {};
   mocks.route.mockImplementation(
     () =>
-      new Promise<void>((resolve) => {
+      new Promise<boolean>((resolve) => {
         finishRoute = resolve;
       }),
   );
   const { result } = mount();
   act(() => result.current.addUnmatchedCard("image"));
   await waitFor(() => expect(mocks.route).toHaveBeenCalledOnce());
-  expect(mocks.saveUnmatched).toHaveBeenCalledOnce();
+  expect(mocks.saveUnmatched).not.toHaveBeenCalled();
   act(() => result.current.addUnmatchedCard("image"));
   await waitFor(() => expect(mocks.pause).toHaveBeenCalled());
   expect(mocks.route).toHaveBeenCalledOnce();
-  await act(async () => finishRoute());
+  await act(async () => finishRoute(true));
   expect(mocks.saveUnmatched).toHaveBeenCalledOnce();
 });
 
@@ -429,10 +458,10 @@ const matchedDetails = {
 const reprint = { ...card, id: "reprint" } as PlayingCardWithDistance;
 
 it("routes before the text match, then saves the final card in that bin without routing again", async () => {
-  let finishRoute: () => void = () => {};
+  let finishRoute: (routed: boolean) => void = () => {};
   mocks.route.mockImplementation(
     () =>
-      new Promise<void>((resolve) => {
+      new Promise<boolean>((resolve) => {
         finishRoute = resolve;
       }),
   );
@@ -455,13 +484,15 @@ it("routes before the text match, then saves the final card in that bin without 
       earlyRoute!,
     ),
   );
+  await act(async () => {});
+  expect(mocks.save).not.toHaveBeenCalled();
+  await act(async () => finishRoute(true));
   await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
   expect(mocks.route).toHaveBeenCalledOnce();
   const saved = mocks.save.mock.calls[0][0].record;
   expect(saved.scanId).toBe(earlyRoute!.scanId);
   expect(saved.card.id).toBe("reprint");
   expect(saved.binNumber).toBe(1);
-  await act(async () => finishRoute());
 });
 
 it("never routes early into a destination that would pause", () => {
@@ -474,4 +505,35 @@ it("never routes early into a destination that would pause", () => {
   expect(earlyRoute).toBeNull();
   expect(mocks.route).not.toHaveBeenCalled();
   expect(mocks.pause).not.toHaveBeenCalled();
+});
+
+it("a connected sorter that is not ready pauses instead of saving a card it never routed", async () => {
+  mocks.sorterIsReady = false;
+  const { result } = mount();
+  act(() => result.current.addCard(card));
+  await waitFor(() => expect(mocks.pause).toHaveBeenCalled());
+  expect(mocks.route).not.toHaveBeenCalled();
+  expect(mocks.save).not.toHaveBeenCalled();
+  expect(mocks.toast.error).toHaveBeenCalledWith(
+    "scannedCards.sorterNotReady.title",
+    expect.anything(),
+  );
+});
+
+it("an unmatched card is not saved while a connected sorter is not ready", async () => {
+  mocks.sorterIsReady = false;
+  const { result } = mount();
+  act(() => result.current.addUnmatchedCard("image"));
+  await waitFor(() => expect(mocks.pause).toHaveBeenCalled());
+  expect(mocks.route).not.toHaveBeenCalled();
+  expect(mocks.saveUnmatched).not.toHaveBeenCalled();
+});
+
+it("hand-scanning still saves while a connected sorter is not ready", async () => {
+  mocks.sorterIsReady = false;
+  mocks.handScanBins = true;
+  const { result } = mount();
+  act(() => result.current.addCard(card));
+  await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
+  expect(mocks.route).not.toHaveBeenCalled();
 });
