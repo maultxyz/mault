@@ -2,7 +2,14 @@ import type { TutorialViewportName } from "./tutorial";
 
 export type StoreName = "ios" | "android" | "chrome";
 
-export type StoreImageLayout = "phone" | "browser" | "graphic" | "icon";
+export type StoreImageLayout = "phone" | "browser" | "graphic" | "promo" | "icon";
+
+export interface StoreArtSafeArea {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 
 export type StoreImageFormat = "png" | "jpeg";
 
@@ -42,6 +49,7 @@ export interface StoreGraphic {
   width: number;
   height: number;
   imageFormat: StoreImageFormat;
+  artSafeArea?: StoreArtSafeArea;
 }
 
 export interface StoreImageProps {
@@ -57,6 +65,7 @@ export interface StoreImageProps {
   device: StoreDevice | null;
   browserUrl: string | null;
   slideIndex: number;
+  artSafeArea: StoreArtSafeArea | null;
 }
 
 export interface PhoneFrameProps {
@@ -71,6 +80,14 @@ export interface ChromeWindowProps {
   screenPublicPath: string | null;
   browserUrl: string | null;
   ringColor: string;
+}
+
+export interface StorePromoBin {
+  label: string;
+  rule: string;
+  count: number;
+  fillShare: number;
+  isTarget: boolean;
 }
 
 export interface StoreTheme {

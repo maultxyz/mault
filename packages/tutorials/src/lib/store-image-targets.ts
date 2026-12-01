@@ -74,6 +74,7 @@ export function buildStoreImageTargets(
           device: size.device,
           browserUrl: browserUrlOf(shot),
           slideIndex: index,
+          artSafeArea: null,
         },
       });
     });
@@ -89,15 +90,16 @@ export function buildStoreImageTargets(
         width: graphic.width,
         height: graphic.height,
         eyebrow: null,
-        headline: graphic.layout === "icon" ? null : STORE_BRAND_NAME,
+        headline: graphic.layout === "icon" || graphic.layout === "promo" ? null : STORE_BRAND_NAME,
         highlightedWords: null,
         subhead:
-          graphic.layout === "icon" ? null : graphic.store === "chrome" ? STORE_EXTENSION_TAGLINE : STORE_TAGLINE,
+          graphic.layout === "icon" || graphic.layout === "promo" ? null : graphic.store === "chrome" ? STORE_EXTENSION_TAGLINE : STORE_TAGLINE,
         screenPublicPath: graphic.layout === "icon" ? STORE_APP_ICON_PUBLIC_PATH : null,
         screenHasStatusBar: false,
         device: null,
         browserUrl: null,
         slideIndex: 0,
+        artSafeArea: graphic.artSafeArea ?? null,
       },
     });
   }
