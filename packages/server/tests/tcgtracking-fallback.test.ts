@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { PgDialect } from "drizzle-orm/pg-core";
 import type { PlayingCard } from "@magic-vault/shared";
 import { gundamAdapter } from "../src/lib/adapters/gundam/search";
 import { onePieceAdapter } from "../src/lib/adapters/onepiece/search";
@@ -503,4 +504,14 @@ test("legacy fallback rows with the TCGTracking set under set still normalize fr
   assert.equal(card?.set, "OP18");
   assert.equal(card?.setName, "The Dominance of God");
   assert.deepEqual(card?.colorIdentity, ["Black"]);
+});
+
+test("fallback printings take their printed set total from the TCGplayer number only when the game reads set totals", () => {
+  const dialect = new PgDialect();
+  const pokemonTotalSql = withTcgtracking("pokemon", pokemonAdapter).printedSetTotalSql;
+  assert.ok(pokemonTotalSql);
+  const rendered = dialect.sqlToQuery(pokemonTotalSql).sql;
+  assert.match(rendered, /data->'product'->>'number'/);
+  assert.match(rendered, /data->'set'->'cardCount'->>'official'/);
+  assert.equal(withTcgtracking("onepiece", onePieceAdapter).printedSetTotalSql, undefined);
 });

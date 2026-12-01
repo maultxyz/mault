@@ -5,6 +5,7 @@ import {
   TCGTRACKING_FALLBACK_SOURCE,
   TCGTRACKING_PRODUCT_CARDMARKET_ID_SQL,
   TCGTRACKING_PRODUCT_ID_SQL,
+  TCGTRACKING_PRODUCT_PRINTED_SET_TOTAL_SQL,
 } from "../constants/tcgtracking";
 import {
   isTcgtrackingFallbackData,
@@ -69,6 +70,9 @@ export function withTcgtracking(
               : (adapter.cardmarket?.productNames?.(card) ?? [])
         : undefined,
     },
+    printedSetTotalSql: adapter.printedSetTotalSql
+      ? sql`CASE WHEN ${isFallback} THEN ${TCGTRACKING_PRODUCT_PRINTED_SET_TOTAL_SQL} ELSE (${adapter.printedSetTotalSql}) END`
+      : undefined,
     releasedAtSql: adapter.releasedAtSql
       ? sql`CASE WHEN ${isFallback} THEN data->'set'->>'published_on' ELSE (${adapter.releasedAtSql}) END`
       : undefined,
