@@ -98,7 +98,7 @@ import { startWebhookDeliveryWorker } from "./lib/webhooks/queue";
 import { startDeviceOfflineAlerts } from "./lib/device-alerts";
 import { startInventorySnapshots } from "./lib/inventory";
 import { startApiUsageFlushing } from "./lib/api-usage";
-import { startCardMatchIndexWarmup } from "./lib/card-match-index";
+import { CardMatchIndexLoadingError, startCardMatchIndexWarmup } from "./lib/card-match-index";
 import { startShortLinkStartupSync } from "./lib/short-links";
 import { startStatsSyncSchedule } from "./lib/stats-sync-connection";
 
@@ -209,6 +209,10 @@ app.route("/v1", publicApiRouter);
 app.route(SYNC_API_PATH, syncApiRouter);
 
 app.onError((err, c) => {
+  if (err instanceof CardMatchIndexLoadingError) {
+    console.warn(`[card-match-index] ${c.req.method} ${c.req.path} answered 503: ${err.message}`);
+    return c.json({ success: false, message: "Card matching is still loading. Try again in a moment." }, 503);
+  }
   console.error("[server] Unhandled error:", err);
   reportServerError(
     err,
