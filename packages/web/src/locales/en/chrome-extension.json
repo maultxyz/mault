@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "TCGplayer Listing Chrome Extension (Coming Soon) | Mault",
+    "description": "The Mault Pricing Tool for Chrome is coming soon. List the cards you mark ready in Mault on TCGplayer, priced by your own pricing rules, at any seller level."
+  },
+  "hero": {
+    "comingSoon": "Coming soon",
+    "eyebrow": "Mault Pricing Tool for Chrome",
+    "title": "List your Mault inventory on TCGplayer",
+    "description": "A Chrome extension that takes the cards you mark ready to list in Mault and lists them on TCGplayer, priced by your own pricing rules. It keeps listed prices in step too, so your store always matches your inventory.",
+    "getStarted": "Get started",
+    "openApp": "Open app",
+    "seeFeatures": "See what it will do",
+    "planNote": "The extension will work with plans that include Buy and sell tools. It connects to your Mault account with an API key."
+  },
+  "features": {
+    "eyebrow": "What it will do",
+    "title": "From sorted card to listed card",
+    "description": "Everything happens in the TCGplayer seller portal you already use. Nothing is listed until you choose to send it.",
+    "items": [
+      {
+        "title": "Only the cards you pick",
+        "description": "Mark copies ready to list in Mault. The extension offers only those, and remembers which copies were sent so nothing is listed twice."
+      },
+      {
+        "title": "Priced by your rules",
+        "description": "Every listing uses the sell price from your Mault pricing rules, including condition and finish, so you set your margins once."
+      },
+      {
+        "title": "Price updates without restocking",
+        "description": "Update the prices of cards you already listed without changing their quantities on TCGplayer."
+      },
+      {
+        "title": "Works at any seller level",
+        "description": "Level 4 sellers send everything as one CSV import. Below Level 4, it walks you through each card's product page instead."
+      },
+      {
+        "title": "Filled in for you",
+        "description": "It fills in the price and quantity for the right condition on each product page. Check it and save, or let it run card after card with a pause button and keyboard shortcuts."
+      },
+      {
+        "title": "Respects your daily limit",
+        "description": "It reads your seller level and counts what Mault listed in the last 24 hours, so it stops before TCGplayer's daily listing limit."
+      }
+    ]
+  },
+  "howItWorks": {
+    "eyebrow": "How it will work",
+    "title": "Four steps from Mault to TCGplayer",
+    "description": "Setup takes a few minutes, and after that listing new cards is one click.",
+    "steps": [
+      {
+        "title": "Mark cards ready",
+        "description": "Tag the copies you want to sell as ready to list in your Mault collection."
+      },
+      {
+        "title": "Connect the extension",
+        "description": "Create an API key in Mault and paste it into the extension once."
+      },
+      {
+        "title": "Send to TCGplayer",
+        "description": "Open the extension and send your ready cards. It opens the seller portal and does the typing."
+      },
+      {
+        "title": "Confirm",
+        "description": "Once TCGplayer saves them, Mault marks those copies as listed and keeps their prices in step."
+      }
+    ]
+  }
+}

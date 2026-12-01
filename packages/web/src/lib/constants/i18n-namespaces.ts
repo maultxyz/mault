@@ -3,6 +3,7 @@ export const ROUTE_LOADED_NAMESPACES: readonly string[] = [
   "admin",
   "auth",
   "build",
+  "chromeExtension",
   "csvImport",
   "discordBot",
   "download",

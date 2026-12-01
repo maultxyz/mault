@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "Chrome-Erweiterung für TCGplayer-Angebote (bald verfügbar) | Mault",
+    "description": "Das Mault Pricing Tool für Chrome kommt bald. Stelle die Karten, die du in Mault als bereit markierst, auf TCGplayer ein, bepreist nach deinen eigenen Preisregeln, auf jeder Verkäuferstufe."
+  },
+  "hero": {
+    "comingSoon": "Bald verfügbar",
+    "eyebrow": "Mault Pricing Tool für Chrome",
+    "title": "Dein Mault-Inventar auf TCGplayer einstellen",
+    "description": "Eine Chrome-Erweiterung, die die Karten, die du in Mault als bereit zum Einstellen markierst, auf TCGplayer einstellt, bepreist nach deinen eigenen Preisregeln. Sie hält auch die Preise eingestellter Karten aktuell, damit dein Shop immer zu deinem Inventar passt.",
+    "getStarted": "Loslegen",
+    "openApp": "App öffnen",
+    "seeFeatures": "Was sie können wird",
+    "planNote": "Die Erweiterung funktioniert mit Tarifen, die Kaufen und Verkaufen enthalten. Sie verbindet sich über einen API-Schlüssel mit deinem Mault-Konto."
+  },
+  "features": {
+    "eyebrow": "Was sie können wird",
+    "title": "Von der sortierten zur eingestellten Karte",
+    "description": "Alles passiert im TCGplayer-Verkäuferportal, das du schon nutzt. Nichts wird eingestellt, bevor du es abschickst.",
+    "items": [
+      {
+        "title": "Nur die Karten, die du auswählst",
+        "description": "Markiere Exemplare in Mault als bereit zum Einstellen. Die Erweiterung bietet nur diese an und merkt sich, welche schon gesendet wurden, damit nichts doppelt eingestellt wird."
+      },
+      {
+        "title": "Bepreist nach deinen Regeln",
+        "description": "Jedes Angebot nutzt den Verkaufspreis aus deinen Mault-Preisregeln, inklusive Zustand und Finish. Deine Margen legst du einmal fest."
+      },
+      {
+        "title": "Preise aktualisieren ohne Nachbestand",
+        "description": "Aktualisiere die Preise bereits eingestellter Karten, ohne ihre Mengen auf TCGplayer zu ändern."
+      },
+      {
+        "title": "Für jede Verkäuferstufe",
+        "description": "Verkäufer ab Stufe 4 senden alles als einen CSV-Import. Unter Stufe 4 führt sie dich stattdessen durch die Produktseite jeder Karte."
+      },
+      {
+        "title": "Für dich ausgefüllt",
+        "description": "Sie trägt Preis und Menge für den passenden Zustand auf jeder Produktseite ein. Prüfen und speichern, oder Karte für Karte automatisch laufen lassen, mit Pause-Taste und Tastenkürzeln."
+      },
+      {
+        "title": "Beachtet dein Tageslimit",
+        "description": "Sie liest deine Verkäuferstufe und zählt, was Mault in den letzten 24 Stunden eingestellt hat, und stoppt vor dem täglichen Angebotslimit von TCGplayer."
+      }
+    ]
+  },
+  "howItWorks": {
+    "eyebrow": "So wird es funktionieren",
+    "title": "Vier Schritte von Mault zu TCGplayer",
+    "description": "Die Einrichtung dauert ein paar Minuten, danach ist das Einstellen neuer Karten ein Klick.",
+    "steps": [
+      {
+        "title": "Karten als bereit markieren",
+        "description": "Markiere die Exemplare, die du verkaufen möchtest, in deiner Mault-Sammlung als bereit zum Einstellen."
+      },
+      {
+        "title": "Erweiterung verbinden",
+        "description": "Erstelle in Mault einen API-Schlüssel und füge ihn einmal in die Erweiterung ein."
+      },
+      {
+        "title": "An TCGplayer senden",
+        "description": "Öffne die Erweiterung und sende deine bereiten Karten. Sie öffnet das Verkäuferportal und übernimmt das Eintippen."
+      },
+      {
+        "title": "Bestätigen",
+        "description": "Sobald TCGplayer sie gespeichert hat, markiert Mault diese Exemplare als eingestellt und hält ihre Preise aktuell."
+      }
+    ]
+  }
+}

@@ -5,7 +5,7 @@ import { SETTINGS_PATHS } from "@/lib/constants/settings";
 import { ORDERS_PATH } from "@/lib/constants/business";
 import { PRINT_FILES_URL, SHOP_URL } from "@/lib/constants/links";
 import { STORAGE_PATH } from "@/lib/constants/storage";
-import type { PlanGatedPath, PublicNavEntry } from "@/lib/interfaces/nav";
+import type { PlanGatedPath, PublicNavEntry, PublicNavLink } from "@/lib/interfaces/nav";
 
 export const LIBRARY_NAV_ITEMS_PER_GROUP = 2;
 
@@ -114,14 +114,18 @@ export const PUBLIC_NAV_ENTRIES: PublicNavEntry[] = [
       { key: "download", to: DOWNLOAD_PATH },
       { key: "selfHost", to: SELF_HOST_PATH },
       { key: "discordBot", to: "/discord-bot" },
+      { key: "chromeExtension", to: "/chrome-extension", isHostedOnly: true },
     ],
   },
 ];
 
-export const PUBLIC_NAV_VISIBLE_ENTRIES = PUBLIC_NAV_ENTRIES.filter(
-  (entry) =>
-    !(entry.kind === "link" && entry.isHostedOnly && AUTH_PROVIDER === "local"),
-);
+const isPublicNavLinkVisible = (link: PublicNavLink) =>
+  !(link.isHostedOnly && AUTH_PROVIDER === "local");
+
+export const PUBLIC_NAV_VISIBLE_ENTRIES: PublicNavEntry[] = PUBLIC_NAV_ENTRIES.flatMap((entry) => {
+  if (entry.kind === "link") return isPublicNavLinkVisible(entry) ? [entry] : [];
+  return [{ ...entry, links: entry.links.filter(isPublicNavLinkVisible) }];
+});
 
 export const PLAN_GATED_PATHS: readonly PlanGatedPath[] = [
   {

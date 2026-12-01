@@ -552,6 +552,10 @@ const marketingPageRoutes: RouteObject[] = [
     element: <MarketingRoute path={MARKETING_PAGE_PATHS.discordBot} />,
   },
   {
+    path: MARKETING_PAGE_PATHS.chromeExtension,
+    element: <MarketingRoute path={MARKETING_PAGE_PATHS.chromeExtension} />,
+  },
+  {
     path: MARKETING_PAGE_PATHS.download,
     element: <MarketingRoute path={MARKETING_PAGE_PATHS.download} />,
   },

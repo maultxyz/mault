@@ -21,6 +21,7 @@ Key facts:
 - [Build guide](https://mault.xyz/build): bill of materials, wiring diagrams, 3D printed parts, firmware and step-by-step assembly of the sorting machine
 - [Self-hosting guide](https://mault.xyz/self-host): running Mault with Docker Compose, Coolify or on a Raspberry Pi or Linux host
 - [Discord bot](https://mault.xyz/discord-bot): posting sorted cards, sorter alerts and collection stats to a Discord server
+- [Chrome extension](https://mault.xyz/chrome-extension): coming soon, listing cards marked ready in Mault on TCGplayer at prices from your pricing rules
 - [Desktop app](https://mault.xyz/download): the Windows and Linux app that keeps scanning in the background
 
 ## Source and community

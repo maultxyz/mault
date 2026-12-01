@@ -6,6 +6,7 @@ export const MARKETING_PAGE_PATHS = {
   build: "/build",
   selfHost: "/self-host",
   discordBot: "/discord-bot",
+  chromeExtension: "/chrome-extension",
   download: "/download",
   privacy: "/privacy",
   terms: "/terms",
@@ -38,6 +39,13 @@ export const MARKETING_PAGES = [
     namespace: "discord-bot",
     metaPath: ["meta"],
     openGraphImageKey: "discordBot",
+    structuredDataKind: "webPage",
+  },
+  {
+    path: MARKETING_PAGE_PATHS.chromeExtension,
+    namespace: "chrome-extension",
+    metaPath: ["meta"],
+    openGraphImageKey: "chromeExtension",
     structuredDataKind: "webPage",
   },
   {

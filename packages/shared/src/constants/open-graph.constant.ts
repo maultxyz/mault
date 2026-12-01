@@ -80,6 +80,16 @@ export const MARKETING_OPEN_GRAPH_PAGES = {
       { icon: "stats", text: "/stats" },
     ],
   },
+  chromeExtension: {
+    eyebrow: "Chrome extension, coming soon",
+    headline: "List your Mault inventory on TCGplayer",
+    subtitle: "Send ready cards with prices from your pricing rules.",
+    stats: [
+      { icon: "cards", text: "Ready to list" },
+      { icon: "price", text: "Pricing rules" },
+      { icon: "shop", text: "TCGplayer" },
+    ],
+  },
   download: {
     eyebrow: "Desktop app",
     headline: "Keep sorting while you do something else",
