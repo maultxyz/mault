@@ -108,7 +108,9 @@ export function rankByPrintingMarks(
     return skipped(leader, "singlePrinting");
   }
   if (!grids) return skipped(leader, "noScanAreas");
-  if (!references) return skipped(leader, "noReferences");
+  if (!references || references.byRegion.size === 0) {
+    return skipped(leader, "noReferences");
+  }
 
   const aligners = grids.grids.map(cachedAligner);
   const diagnostics = challengers.map((challenger) =>
