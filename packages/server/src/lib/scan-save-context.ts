@@ -38,6 +38,8 @@ export function toScanSaveContext(row: ScanSaveContextRow): ScanSaveContext {
       row.open_intake_lot_id == null ? null : Number(row.open_intake_lot_id),
     binFill: row.bin_fill ?? null,
     resortsMatchingCards: row.resorts_matching_cards === true,
+    resortStartedAt:
+      row.resort_started_at == null ? null : new Date(row.resort_started_at),
   };
 }
 
@@ -108,7 +110,16 @@ export async function loadScanSaveContext(
           AND s.org_id = col.org_id
           AND s.game_id IS NOT DISTINCT FROM col.game_id
         LIMIT 1
-      ) AS resorts_matching_cards
+      ) AS resorts_matching_cards,
+      (
+        SELECT s.resort_started_at
+        FROM ${binSets} s
+        WHERE s.is_active
+          AND s.is_deleted = false
+          AND s.org_id = col.org_id
+          AND s.game_id IS NOT DISTINCT FROM col.game_id
+        LIMIT 1
+      ) AS resort_started_at
     FROM ${collections} col
     LEFT JOIN ${games} g ON g.id = col.game_id
     WHERE col.guid = ${collectionGuid}::uuid

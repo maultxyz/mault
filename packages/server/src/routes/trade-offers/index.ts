@@ -34,6 +34,7 @@ import {
   TRADE_OFFER_NOTHING_TO_PICK_MESSAGE,
   TRADE_OFFER_NOT_FOUND_MESSAGE,
   TRADE_OFFER_NOT_PENDING_MESSAGE,
+  TRADE_OFFER_WANTED_CARDS_HELD_MESSAGE,
   OWNER_TRADE_OFFERS_CACHE_MAX_ENTRIES,
   OWNER_TRADE_OFFERS_CACHE_TTL_MS,
 } from "../../lib/constants/trade-offers";
@@ -105,7 +106,7 @@ async function respond(
   if (!input.success) {
     return c.json({ success: false, message: TRADE_OFFER_INVALID_ACCEPT_MESSAGE }, 400);
   }
-  const response = await auditedQuery(c, (tx, audit) =>
+  const result = await auditedQuery(c, (tx, audit) =>
     respondToTradeOffer(tx, audit, {
       orgId,
       userId: c.get("userId"),
@@ -114,11 +115,14 @@ async function respond(
       removeWantedCardsWhenPicked: input.data.removeWantedCardsWhenPicked === true,
     }),
   );
-  if (!response) {
+  if (result.status === "not-pending") {
     return c.json({ success: false, message: TRADE_OFFER_NOT_PENDING_MESSAGE }, 404);
   }
-  publishTradeOfferChanges(orgId, response);
-  return c.json({ success: true, data: { removedCount: response.removedCards.length } });
+  if (result.status === "cards-held") {
+    return c.json({ success: false, message: TRADE_OFFER_WANTED_CARDS_HELD_MESSAGE }, 409);
+  }
+  publishTradeOfferChanges(orgId, result.response);
+  return c.json({ success: true, data: { removedCount: result.response.removedCards.length } });
 }
 
 async function pick(c: Context<AppEnv>, pickedScanIds: string[] | "all") {

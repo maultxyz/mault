@@ -2,6 +2,13 @@ import { CARD_RESERVATION_ACTIVE_STATUSES } from "@magic-vault/shared";
 import { and, eq, inArray, sql, type SQL } from "drizzle-orm";
 import type { Transaction } from "../db";
 import { cardReservations, collectionCards } from "../db/schema";
+import { CARD_RESERVATIONS_LOCK_PREFIX } from "./constants/card-reservations";
+
+export async function lockOrgCardHolds(tx: Transaction, orgId: string): Promise<void> {
+  await tx.execute(
+    sql`SELECT pg_advisory_xact_lock(hashtext(${`${CARD_RESERVATIONS_LOCK_PREFIX}${orgId}`}))`,
+  );
+}
 
 export async function activelyReservedScanIds(
   tx: Transaction,

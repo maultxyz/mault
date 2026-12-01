@@ -22,7 +22,9 @@ import {
 import {
   playPokemonStampFromImageBuffer,
   printedLanguageCodeFromImageBuffer,
-} from "../../lib/printing-marks/scan";import { databaseErrorResponse } from "../../lib/database-error-response";
+} from "../../lib/printing-marks/scan";
+import { databaseErrorResponse } from "../../lib/database-error-response";
+import { CardMatchIndexLoadingError } from "../../lib/card-match-index";
 import { toPortraitCardImage } from "../../lib/card-image";
 
 export const searchByImageRoute = new Hono<AppEnv>().post(
@@ -122,6 +124,7 @@ export const searchByImageRoute = new Hono<AppEnv>().post(
         scopes.length > 1 ? tagWithGame(attached, scope.gameKey) : attached,
       );
     } catch (err) {
+      if (err instanceof CardMatchIndexLoadingError) throw err;
       const orgId = c.req.header("X-Org-Id");
       if (orgId) {
         void sendDiscordNotification(

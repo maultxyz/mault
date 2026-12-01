@@ -34,6 +34,8 @@ export const PI_LINK_CLOSE_REPLACED = 4000;
 export const PI_LINK_CLOSE_REVOKED = 4001;
 export const PI_LINK_OFFLINE_MESSAGE = "The Pi is offline. Check that it is powered on and connected.";
 export const PI_LINK_TIMEOUT_MESSAGE = "The Pi did not answer in time.";
+export const PI_LINK_TIMEOUT_CODE = "timeout";
+export const PI_HOST_START_STILL_STARTING_MESSAGE = "The Pi is taking a while to start the scan. It shows as running once it's ready.";
 export const PI_LINK_SCAN_RUNNING_MESSAGE = "A scan is already running on this Pi.";
 
 export const PI_LINK_DEVICE_RECONNECT_MIN_MS = 2_000;

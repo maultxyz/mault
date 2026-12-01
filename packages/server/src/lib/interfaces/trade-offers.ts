@@ -60,6 +60,11 @@ export interface RespondToTradeOfferInput {
   removeWantedCardsWhenPicked: boolean;
 }
 
+export type RespondToTradeOfferResult =
+  | { status: "responded"; response: TradeOfferResponse }
+  | { status: "not-pending" }
+  | { status: "cards-held"; heldScanIds: string[] };
+
 export interface PickTradeOfferCardsInput {
   orgId: string;
   userId: string;

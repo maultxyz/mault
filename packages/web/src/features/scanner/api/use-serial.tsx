@@ -1657,6 +1657,10 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
     <T,>(task: () => Promise<T>) => session.runWhenIdle(task),
     [session],
   );
+  const runAfterRoutes = useCallback(
+    <T,>(task: () => Promise<T>) => session.runAfterRoutes(task),
+    [session],
+  );
 
   const reopenSensorBlockedToast = useCallback(() => {
     reopenSensorBlockedToastRef.current?.();
@@ -1711,6 +1715,7 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
       sendNeutral,
       sendEmergencyStop,
       runWhenIdle,
+      runAfterRoutes,
       sendTest,
       runTest: runTestOnActiveTransport,
       checkFirmwareVersion,
@@ -1749,6 +1754,7 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
       sendNeutral,
       sendEmergencyStop,
       runWhenIdle,
+      runAfterRoutes,
       sendTest,
       runTestOnActiveTransport,
       checkFirmwareVersion,

@@ -121,6 +121,7 @@ import type {
   ScannerPhase,
   ScanSessionInputs,
   ScanSessionValue,
+  SorterCommandPhase,
   SorterEventDetails,
 } from "@/lib/interfaces/scanner";
 import { delay } from "@/lib/delay";
@@ -228,6 +229,8 @@ export function useScanSession({
   const phaseRef = useRef<ScannerPhase>("idle");
   const runningRef = useRef(false);
   const heldArrivalRef = useRef(false);
+  const sorterCommandsInFlightRef = useRef(0);
+  const lastSorterCommandPhaseRef = useRef<SorterCommandPhase>("feeding");
   const binCountsRef = useRef(new Map<number, number>());
   const binCountsLoadedRef = useRef(false);
   const binCountsLoadRef = useRef(0);
@@ -631,21 +634,34 @@ export function useScanSession({
     [pause, setPhase, reportSorterEvent],
   );
 
+  const trackSorterCommand = useCallback(
+    <T,>(command: Promise<T>, phase: SorterCommandPhase): Promise<T> => {
+      sorterCommandsInFlightRef.current += 1;
+      lastSorterCommandPhaseRef.current = phase;
+      return command.finally(() => {
+        sorterCommandsInFlightRef.current -= 1;
+      });
+    },
+    [],
+  );
+
   const sendToBin = useCallback(
-    (binNumber: number, cardName?: string) => {
+    (binNumber: number, cardName?: string): Promise<boolean> => {
       const { sorter: s } = latestRef.current;
       if (phaseRef.current !== "paused") setPhase("routing");
       const feedNext =
         runningRef.current &&
         latestRef.current.autoFeed &&
         !!s.device?.pipelinedFeed;
-      void s
-        .sendRoute(routeFor(binNumber), { feedNext, requireLoadedCard: true })
-        .then((response) =>
-          handleRouteResponse(response, { binNumber, cardName }),
-        );
+      return trackSorterCommand(
+        s.sendRoute(routeFor(binNumber), { feedNext, requireLoadedCard: true }),
+        "routing",
+      ).then((response) => {
+        handleRouteResponse(response, { binNumber, cardName });
+        return classifyRouteReply(response).kind === "routed";
+      });
     },
-    [handleRouteResponse, routeFor, setPhase],
+    [handleRouteResponse, routeFor, setPhase, trackSorterCommand],
   );
 
   const forgetUnsavedBinCard = useCallback(
@@ -731,7 +747,89 @@ export function useScanSession({
       const { record, ruleCard } = plan;
       const collectionGuid = ctx.collection.guid;
       let filledPack = false;
+      let routing: Promise<boolean> = Promise.resolve(true);
       const countsLoad = binCountsLoadRef.current;
+      const undoUnroutedCard = () => {
+        forgetUnsavedBinCard(record.scanId, record.binNumber, countsLoad);
+        queryClient.setQueryData(
+          billingQueryOptions(ctx.orgId).queryKey,
+          (old) =>
+            old
+              ? {
+                  ...old,
+                  cardsScannedToday: Math.max(0, old.cardsScannedToday - 1),
+                }
+              : old,
+        );
+        if (plan.pickListUpdate)
+          recordPickListFound(
+            locallyUpdatedConfigsRef.current ?? configs,
+            { ...plan.pickListUpdate, delta: -plan.pickListUpdate.delta },
+            plan.persistence.kind === "cards/sorted",
+          );
+      };
+
+      const saveRoutedCard = () => {
+        const saving =
+          plan.persistence.kind === "cards/sorted"
+            ? sendSortOnlyScan(
+                ctx.orgId,
+                collectionGuid,
+                plan.persistence.record,
+              )
+            : ctx.saveCard({
+                orgId: ctx.orgId,
+                collectionGuid,
+                deviceGuid: ctx.sorter.device?.guid,
+                storageLocationGuid: ctx.storageLocationGuid,
+                record: plan.persistence.record,
+              });
+        const keepsCard = plan.persistence.kind === "cards";
+        void saving
+          .then((result) => {
+            if (result.success && keepsCard) {
+              const giftReveal = scanGiftRevealOf(
+                record,
+                {
+                  source: ctx.orgSettings?.priceSource ?? DEFAULT_ORG_PRICING.source,
+                  conditionMultipliers: toConditionMultipliers(
+                    ctx.orgSettings?.conditionMultipliers,
+                  ),
+                },
+                collectionGuid,
+              );
+              if (giftReveal) showScanGiftReveal(giftReveal);
+            }
+            if (!result.success)
+              queryClient.setQueryData(
+                billingQueryOptions(ctx.orgId).queryKey,
+                (old) =>
+                  old
+                    ? {
+                        ...old,
+                        cardsScannedToday: Math.max(
+                          0,
+                          old.cardsScannedToday - 1,
+                        ),
+                      }
+                    : old,
+              );
+            handleSaveResult(
+              result,
+              record.scanId,
+              record.binNumber,
+              countsLoad,
+            );
+          })
+          .catch(() => pause("save-failed"))
+          .finally(() => {
+            if (plan.pickListUpdate)
+              void queryClient.invalidateQueries({
+                queryKey: binSetsQueryOptions(ctx.orgId).queryKey,
+              });
+          });
+      };
+
       await runScanDisposition({
         prepare: () => plan,
         hold: async (plan) => {
@@ -805,68 +903,14 @@ export function useScanSession({
           if (record.binNumber != null)
             lastScannedCardBinRef.current = record.binNumber;
           if (record.binNumber != null && ctx.sorter.isReady)
-            sendToBin(record.binNumber, card.name);
+            routing = sendToBin(record.binNumber, card.name);
           else if (!filledPack) continueAfterCard();
         },
         persist: () => {
-          const saving =
-            plan.persistence.kind === "cards/sorted"
-              ? sendSortOnlyScan(
-                  ctx.orgId,
-                  collectionGuid,
-                  plan.persistence.record,
-                )
-              : ctx.saveCard({
-                  orgId: ctx.orgId,
-                  collectionGuid,
-                  deviceGuid: ctx.sorter.device?.guid,
-                  storageLocationGuid: ctx.storageLocationGuid,
-                  record: plan.persistence.record,
-                });
-          const keepsCard = plan.persistence.kind === "cards";
-          void saving
-            .then((result) => {
-              if (result.success && keepsCard) {
-                const giftReveal = scanGiftRevealOf(
-                  record,
-                  {
-                    source: ctx.orgSettings?.priceSource ?? DEFAULT_ORG_PRICING.source,
-                    conditionMultipliers: toConditionMultipliers(
-                      ctx.orgSettings?.conditionMultipliers,
-                    ),
-                  },
-                  collectionGuid,
-                );
-                if (giftReveal) showScanGiftReveal(giftReveal);
-              }
-              if (!result.success)
-                queryClient.setQueryData(
-                  billingQueryOptions(ctx.orgId).queryKey,
-                  (old) =>
-                    old
-                      ? {
-                          ...old,
-                          cardsScannedToday: Math.max(
-                            0,
-                            old.cardsScannedToday - 1,
-                          ),
-                        }
-                      : old,
-                );
-              handleSaveResult(
-                result,
-                record.scanId,
-                record.binNumber,
-                countsLoad,
-              );
-            })
-            .catch(() => pause("save-failed"))
-            .finally(() => {
-              if (plan.pickListUpdate)
-                void queryClient.invalidateQueries({
-                  queryKey: binSetsQueryOptions(ctx.orgId).queryKey,
-                });
-            });
+          void routing.then((routed) => {
+            if (routed) saveRoutedCard();
+            else undoUnroutedCard();
+          });
         },
         complete: () => {},
       });
@@ -876,6 +920,7 @@ export function useScanSession({
       binRoom,
       continueAfterCard,
       countInBin,
+      forgetUnsavedBinCard,
       handleSaveResult,
       isBinFull,
       pause,
@@ -894,6 +939,7 @@ export function useScanSession({
       const scanId = Crypto.randomUUID();
       const scannedAt = Date.now();
       const countsLoad = binCountsLoadRef.current;
+      let routing: Promise<boolean> = Promise.resolve(true);
       await runScanDisposition({
         prepare: () =>
           prepareUnmatchedScanPlan(
@@ -943,27 +989,33 @@ export function useScanSession({
           if (plan.record.binNumber != null)
             lastScannedCardBinRef.current = plan.record.binNumber;
           if (plan.record.binNumber != null && ctx.sorter.isReady)
-            sendToBin(plan.record.binNumber);
+            routing = sendToBin(plan.record.binNumber);
           else continueAfterCard();
         },
         persist: (plan) => {
-          if (plan.persistence.kind === "none") return;
-          void ctx
-            .saveUnmatched({
-              orgId: ctx.orgId,
-              collectionGuid,
-              deviceGuid: ctx.sorter.device?.guid,
-              record: plan.persistence.record,
-            })
-            .then((result) =>
-              handleSaveResult(
-                result,
-                scanId,
-                plan.record.binNumber,
-                countsLoad,
-              ),
-            )
-            .catch(() => pause("save-failed"));
+          void routing.then((routed) => {
+            if (!routed) {
+              forgetUnsavedBinCard(scanId, plan.record.binNumber, countsLoad);
+              return;
+            }
+            if (plan.persistence.kind === "none") return;
+            void ctx
+              .saveUnmatched({
+                orgId: ctx.orgId,
+                collectionGuid,
+                deviceGuid: ctx.sorter.device?.guid,
+                record: plan.persistence.record,
+              })
+              .then((result) =>
+                handleSaveResult(
+                  result,
+                  scanId,
+                  plan.record.binNumber,
+                  countsLoad,
+                ),
+              )
+              .catch(() => pause("save-failed"));
+          });
         },
         complete: () => {},
       });
@@ -972,6 +1024,7 @@ export function useScanSession({
       binRoom,
       continueAfterCard,
       countInBin,
+      forgetUnsavedBinCard,
       handleSaveResult,
       isBinFull,
       pause,
@@ -1233,15 +1286,16 @@ export function useScanSession({
 
   const triggerFeed = useCallback(() => {
     setPhase("feeding");
-    void feedWithConfiguredRetries(latestRef.current.feedRetryCount).then(
-      handleFeedResult,
-    );
-  }, [feedWithConfiguredRetries, handleFeedResult, setPhase]);
+    void trackSorterCommand(
+      feedWithConfiguredRetries(latestRef.current.feedRetryCount),
+      "feeding",
+    ).then(handleFeedResult);
+  }, [feedWithConfiguredRetries, handleFeedResult, setPhase, trackSorterCommand]);
   triggerFeedRef.current = triggerFeed;
 
   const triggerFeedAfterRoutedCard = useCallback(() => {
     setPhase("feeding");
-    void feedNextCardAfterRoutedCard({
+    void trackSorterCommand(feedNextCardAfterRoutedCard({
       readSensors: () => latestRef.current.sorter.readSensors(),
       feedOnce: () => latestRef.current.sorter.feed(),
       feedOnceRequiringEmptyModuleOne: isFirmwareFeatureSupported(
@@ -1252,14 +1306,14 @@ export function useScanSession({
         : undefined,
       replyOf: (reply) => reply,
       retryCount: latestRef.current.feedRetryCount,
-    }).then((outcome) => {
+    }), "feeding").then((outcome) => {
       if (outcome.kind === "stuckInModuleOne") {
         pause("card-stuck-in-module-one");
         return;
       }
       handleFeedResult(outcome.result);
     });
-  }, [handleFeedResult, pause, setPhase]);
+  }, [handleFeedResult, pause, setPhase, trackSorterCommand]);
   triggerFeedAfterRoutedCardRef.current = triggerFeedAfterRoutedCard;
 
   const onCardArrived = useCallback(() => {
@@ -1286,7 +1340,10 @@ export function useScanSession({
     const { feedRetryCount } = latestRef.current;
     if (feedRetryCount > 0 && isFeedTimeoutReply(message)) {
       setPhase("feeding");
-      void feedWithConfiguredRetries(feedRetryCount - 1).then(handleFeedResult);
+      void trackSorterCommand(
+        feedWithConfiguredRetries(feedRetryCount - 1),
+        "feeding",
+      ).then(handleFeedResult);
       return;
     }
     handleFeedResult(message);
@@ -1316,6 +1373,10 @@ export function useScanSession({
     if (heldArrivalRef.current) {
       heldArrivalRef.current = false;
       void runCapture();
+      return;
+    }
+    if (sorterCommandsInFlightRef.current > 0) {
+      setPhase(lastSorterCommandPhaseRef.current);
       return;
     }
     if (ctx.handScanActive || !ctx.autoFeed) {

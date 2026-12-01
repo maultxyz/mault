@@ -5,4 +5,5 @@ export interface PendingSaveQueueOptions<TSave, TResult> {
   remove: (key: string) => void | Promise<void>;
   onPendingCountChange: (delta: 1 | -1) => void;
   onRetryableFailure?: (save: TSave, error: unknown, wasQueued: boolean) => void;
+  onStorageFailure?: (save: TSave | null, error: unknown) => void;
 }

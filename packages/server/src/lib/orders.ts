@@ -26,9 +26,9 @@ import {
 import { and, eq, ne, sql } from "drizzle-orm";
 import { uuidArraySql } from "./sql-arrays";
 import type { Transaction } from "../db";
-import { fulfilmentOrders } from "../db/schema";
+import { fulfilmentOrders, tradeOffers } from "../db/schema";
 import { getUserDisplayName } from "../middleware/auth";
-import { activelyReservedScanIds } from "./card-reservation-sql";
+import { activelyReservedScanIds, lockOrgCardHolds } from "./card-reservation-sql";
 import {
   ORDER_LINE_CARD_KEY_SEPARATOR,
   ORDER_SUBSTITUTE_CANDIDATES_SCANNED,
@@ -177,6 +177,7 @@ export async function allocatedElsewhere(
   orgId: string,
   orderId: number | null,
 ): Promise<Set<string>> {
+  await lockOrgCardHolds(tx, orgId);
   const rows = await tx
     .select({ lines: fulfilmentOrders.lines })
     .from(fulfilmentOrders)
@@ -193,6 +194,19 @@ export async function allocatedElsewhere(
     for (const line of toOrderLines(row.lines)) {
       for (const id of line.allocations) ids.add(id);
     }
+  }
+  const acceptedTrades = await tx
+    .select({ remainingPickScanIds: tradeOffers.remainingPickScanIds })
+    .from(tradeOffers)
+    .where(
+      and(
+        eq(tradeOffers.orgId, orgId),
+        eq(tradeOffers.status, "accepted"),
+        sql`${tradeOffers.remainingPickScanIds} IS NOT NULL`,
+      ),
+    );
+  for (const trade of acceptedTrades) {
+    for (const id of trade.remainingPickScanIds ?? []) ids.add(id);
   }
   return ids;
 }

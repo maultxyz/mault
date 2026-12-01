@@ -4,10 +4,12 @@ export interface FindCardToResortInput {
   collectionId: number;
   cardId: string;
   scanIsFoil: boolean;
+  resortStartedAt: Date | null;
 }
 
 export interface CardToResort {
   id: number;
+  scanId: string | null;
   isFoil: boolean;
   foilType: string | null;
   stamp: string | null;
@@ -25,6 +27,7 @@ export interface MoveResortedCardInput {
   collectionId: number;
   scanId: string;
   scannedAt: number;
+  startsStorageBatch: boolean;
   binNumber: number | null | undefined;
   scannedByUserId: string;
   scannedByDeviceId: number | null;

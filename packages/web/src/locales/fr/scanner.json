@@ -227,6 +227,10 @@
       "title": "Échec du routage",
       "description": "Aucune réponse de la trieuse pour le bac {{binNumber}}."
     },
+    "sorterNotReady": {
+      "title": "La trieuse n'est pas prête",
+      "description": "La carte n'a pas été enregistrée. Attends la fin de l'autotest de la trieuse, puis reprends pour la scanner à nouveau."
+    },
     "cardMissingBeforeRoute": {
       "title": "Carte absente avant le tri",
       "description": "Le module 1 ne détecte plus la carte scannée, donc rien n'a été envoyé au bac {{binNumber}}. Vérifie le module 1, puis reprends."

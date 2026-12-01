@@ -136,6 +136,8 @@ export function SorterProvider({ children }: { children: ReactNode }) {
   const connectRef = useRef<(id: string) => Promise<void>>(async () => {});
   const manualDisconnectRef = useRef(false);
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openingTransportRef = useRef<Promise<CloudOpenResult> | null>(null);
+  const reconnectGenerationRef = useRef(0);
   const launchedRef = useRef(false);
   const { status: sessionStatus } = useSession();
 
@@ -178,18 +180,26 @@ export function SorterProvider({ children }: { children: ReactNode }) {
     setPhase("idle");
   }, [teardown]);
 
+  const cancelPendingReconnects = useCallback(() => {
+    reconnectGenerationRef.current += 1;
+    if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
+  }, []);
+
   const disconnectByUser = useCallback(async () => {
     manualDisconnectRef.current = true;
-    if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
+    cancelPendingReconnects();
     await disconnect();
-  }, [disconnect]);
+  }, [cancelPendingReconnects, disconnect]);
 
   const scheduleReconnect = useCallback((id: string, attempt: number) => {
     if (manualDisconnectRef.current || attempt > AUTO_RECONNECT_ATTEMPTS) return;
     if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
+    const generation = reconnectGenerationRef.current;
+    const cancelled = () => generation !== reconnectGenerationRef.current;
     reconnectTimerRef.current = setTimeout(() => {
-      if (manualDisconnectRef.current || deviceRef.current) return;
+      if (cancelled() || manualDisconnectRef.current || deviceRef.current) return;
       void connectRef.current(id).then(() => {
+        if (cancelled()) return;
         if (!deviceRef.current && !manualDisconnectRef.current) scheduleReconnect(id, attempt + 1);
       });
     }, AUTO_RECONNECT_INTERVAL_MS);
@@ -292,20 +302,25 @@ export function SorterProvider({ children }: { children: ReactNode }) {
       setSensorNote(null);
       setPhase("connecting");
 
+      await openingTransportRef.current?.catch(() => undefined);
+      if (stale()) return;
+      const opening = openTransport(id).then(async (opened) => {
+        if (opened.ok && stale()) await opened.transport.close();
+        return opened;
+      });
+      openingTransportRef.current = opening;
+
       let transport: ByteTransport;
       try {
-        const opened = await openTransport(id);
+        const opened = await opening;
+        if (stale()) return;
         if (!opened.ok) {
-          if (!stale()) fail({ code: opened.code });
+          fail({ code: opened.code });
           return;
         }
         transport = opened.transport;
       } catch (err) {
         if (!stale()) fail({ code: "connect-failed", detail: err instanceof Error ? err.message : undefined });
-        return;
-      }
-      if (stale()) {
-        await transport.close();
         return;
       }
       link.clearCommLog();
@@ -540,8 +555,9 @@ export function SorterProvider({ children }: { children: ReactNode }) {
   }, [device]);
 
   useEffect(() => {
+    cancelPendingReconnects();
     void disconnect();
-  }, [orgId, disconnect]);
+  }, [orgId, cancelPendingReconnects, disconnect]);
 
   useEffect(
     () => () => {

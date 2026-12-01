@@ -32,7 +32,11 @@ import { getPiUpdateStatus, startPiUpdate } from "../pi-update";
 import { runPiScanAction } from "../pi-scan/actions";
 import { setPiScanApi } from "../pi-scan/api";
 import { createRemotePiScanApi } from "../pi-scan/remote-api";
-import { getPiScanSession, piScanSessionDone } from "../pi-scan/session";
+import {
+  getPiScanSession,
+  piScanSessionDone,
+  stopPiScanSession,
+} from "../pi-scan/session";
 import {
   deletePiLinkCredential,
   readPiLinkCredential,
@@ -276,6 +280,7 @@ async function runPiLinkDevice(baseUrl: string) {
     await connectCommandSocket(credential);
     sorterBridge.stop();
     sorterBridge = null;
+    stopPiScanSession(credential.orgId);
     console.warn("[pi-link] This Pi was unlinked. Pair it again to keep scanning.");
     await deletePiLinkCredential();
   }

@@ -2,6 +2,8 @@ import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import {
+  DB_BACKGROUND_LOAD_QUERY_TIMEOUT_MS,
+  DB_KEEPALIVE_INITIAL_DELAY_MS,
   ROLE_SWITCH_REFUSED_ERROR_CODES,
   ROW_LEVEL_SECURITY_OFF_VALUE,
 } from "../lib/constants/database";
@@ -9,7 +11,10 @@ import * as schema from "./schema";
 
 function createPool(
   maxConnections: number,
-  connectionTimeoutMs = parseInt(process.env.DB_CONNECTION_TIMEOUT_MS ?? "10000"),
+  {
+    connectionTimeoutMs = parseInt(process.env.DB_CONNECTION_TIMEOUT_MS ?? "10000"),
+    queryTimeoutMs,
+  }: { connectionTimeoutMs?: number; queryTimeoutMs?: number } = {},
 ): Pool {
   return new Pool({
     connectionString: process.env.DATABASE_URL!,
@@ -17,7 +22,9 @@ function createPool(
     max: maxConnections,
     idleTimeoutMillis: parseInt(process.env.DB_IDLE_TIMEOUT_MS ?? "10000"),
     connectionTimeoutMillis: connectionTimeoutMs,
+    query_timeout: queryTimeoutMs,
     keepAlive: true,
+    keepAliveInitialDelayMillis: DB_KEEPALIVE_INITIAL_DELAY_MS,
   });
 }
 
@@ -31,7 +38,12 @@ export const singleStatementDb = drizzle(singleStatementPool, { schema });
 
 export const backgroundLoadPool = createPool(
   parseInt(process.env.DB_BACKGROUND_LOAD_POOL_MAX ?? "4"),
-  parseInt(process.env.DB_BACKGROUND_LOAD_CONNECTION_TIMEOUT_MS ?? "120000"),
+  {
+    connectionTimeoutMs: parseInt(process.env.DB_BACKGROUND_LOAD_CONNECTION_TIMEOUT_MS ?? "120000"),
+    queryTimeoutMs: parseInt(
+      process.env.DB_BACKGROUND_LOAD_QUERY_TIMEOUT_MS ?? String(DB_BACKGROUND_LOAD_QUERY_TIMEOUT_MS),
+    ),
+  },
 );
 export const backgroundLoadDb = drizzle(backgroundLoadPool, { schema });
 

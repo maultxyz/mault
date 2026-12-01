@@ -36,7 +36,7 @@ import {
   marketplaceListedAtSql,
   withMarketplaceListedSql,
 } from "./marketplace-listings";
-import { notReservedByOpenPicksSql } from "./order-reservations";
+import { notHeldForPickingSql } from "./order-reservations";
 import { uuidArraySql } from "./sql-arrays";
 import { resolveTcgplayerSkus } from "./tcgplayer-skus";
 
@@ -59,7 +59,7 @@ async function loadListableCardStates(
       )
       AND ${inventoryCardSql(sql`cc.intake_lot_id`)}
       AND ${notHeldByCardReservationsSql(orgId, sql`cc.id`)}
-      AND ${notReservedByOpenPicksSql(orgId, sql`cc.guid`)}
+      AND ${notHeldForPickingSql(orgId, sql`cc.guid`)}
   `);
   return new Map(
     (result.rows as { guid: string; is_listed: boolean; sent_price: number | null }[]).map((row) => [
