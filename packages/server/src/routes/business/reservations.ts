@@ -128,7 +128,7 @@ function moderateReservationGuest(c: Context<AppEnv>, action: GuestModerationAct
 }
 
 export const reservationsRoute = new Hono<AppEnv>()
-  .get("/reservations", requireAuth, requireOrg, (c) => {
+  .get("/reservations", requireAuth, requireOrg, async (c) => {
     const view = c.req.query(CARD_RESERVATION_LIST_VIEW_PARAM) ?? CARD_RESERVATION_LIST_VIEWS[0];
     if (!isListView(view)) {
       return c.json({ success: false, message: CARD_RESERVATION_INVALID_VIEW_MESSAGE }, 400);
