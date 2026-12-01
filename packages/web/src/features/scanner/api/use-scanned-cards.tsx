@@ -175,6 +175,7 @@ export function ScannedCardsProvider({
     selectedSet,
     save: saveBinConfig,
     emptyBin,
+    emptyAllBins,
   } = useBinConfigs();
   const [binLimitBin, setBinLimitBin] = useState<BinConfig | null>(null);
   const [fullBins, setFullBinsState] = useState<number[] | null>(null);
@@ -1290,6 +1291,13 @@ export function ScannedCardsProvider({
     [fullBins, emptyBin, setFullBins],
   );
 
+  const emptyAllFullBins = useCallback(async (): Promise<boolean> => {
+    if (!fullBins?.length) return true;
+    if (!(await emptyAllBins(fullBins))) return false;
+    setFullBins(null);
+    return true;
+  }, [fullBins, emptyAllBins, setFullBins]);
+
   const dismissFullBins = useCallback(() => setFullBins(null), [setFullBins]);
 
   const routeToBin = useCallback(
@@ -2185,6 +2193,7 @@ export function ScannedCardsProvider({
         fullBins,
         fullBinCount,
         emptyNextFullBin,
+        emptyAllFullBins,
         dismissFullBins,
         removeCard,
         removeCards,
@@ -2255,6 +2264,7 @@ export function ScannedCardsProvider({
       fullBins,
       fullBinCount,
       emptyNextFullBin,
+      emptyAllFullBins,
       dismissFullBins,
       removeCard,
       removeCards,

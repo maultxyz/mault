@@ -926,7 +926,7 @@
       },
       "repack-complete": {
         "title": "Packs complete",
-        "description": "Every pack bin is full. Empty them, then tap Resume to start the next round."
+        "description": "Every pack bin is full. Take the packs out, then tap Empty all bins to start the next round."
       },
       "bin-data-unavailable": {
         "title": "Bin levels unavailable",
@@ -1072,6 +1072,7 @@
     },
     "emptyBin": {
       "action": "Mark empty",
+      "emptyAllAction": "Empty all bins",
       "confirmTitle": "Mark bin {{bins}} empty?",
       "confirmDescription": "Only do this after taking the cards out. The bin's count starts again from zero.",
       "confirm": "Mark empty",

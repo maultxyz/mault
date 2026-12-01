@@ -661,7 +661,11 @@
     "liveNow": "Live now"
   },
   "repackCompleteDialog": {
-    "description": "Every pack is complete, so scanning is paused. Take the pack out of bin {{bin}} and pick where it's going. Each card is recorded there in the order it was scanned."
+    "title": "All packs complete",
+    "description_one": "Scanning is paused. Take the pack out of bin {{bins}}, then empty it to start the next round. Packs aren't put in a storage location.",
+    "description_other": "Scanning is paused. Take the packs out of bins {{bins}}, then empty them all to start the next round. Packs aren't put in a storage location.",
+    "notNow": "Not now",
+    "emptyAll": "Empty all and resume"
   },
   "binLimitDialog": {
     "title": "Bin {{number}} is full",

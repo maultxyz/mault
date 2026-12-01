@@ -926,7 +926,7 @@
       },
       "repack-complete": {
         "title": "Packs vollständig",
-        "description": "Alle Pack-Fächer sind voll. Leere sie und tippe dann auf Fortsetzen, um die nächste Runde zu starten."
+        "description": "Alle Pack-Fächer sind voll. Nimm die Packs heraus und tippe dann auf Alle Fächer leeren, um die nächste Runde zu starten."
       },
       "bin-data-unavailable": {
         "title": "Füllstände nicht verfügbar",
@@ -1072,6 +1072,7 @@
     },
     "emptyBin": {
       "action": "Als leer markieren",
+      "emptyAllAction": "Alle Fächer leeren",
       "confirmTitle": "Fach {{bins}} als leer markieren?",
       "confirmDescription": "Mach das erst, nachdem du die Karten herausgenommen hast. Die Zählung des Fachs beginnt wieder bei null.",
       "confirm": "Als leer markieren",

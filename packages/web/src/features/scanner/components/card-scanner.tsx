@@ -40,6 +40,7 @@ import { ScannerOverlay } from "@/features/scanner/components/scanner-overlay";
 import { CameraConnectingOverlay } from "@/features/scanner/components/camera-connecting-overlay";
 import { PiCameraPreview } from "@/features/scanner/components/pi-camera-preview";
 import { EmptyBinToLocationDialog } from "@/features/storage/components/empty-bin-to-location-dialog";
+import { RepackCompleteDialog } from "@/features/scanner/components/repack-complete-dialog";
 import { useConnectWithStaleCheck } from "@/hooks/use-connect-with-stale-check";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { usePiHost } from "@/hooks/use-pi-host";
@@ -128,6 +129,7 @@ export function CardScanner({
     fullBins,
     fullBinCount,
     emptyNextFullBin,
+    emptyAllFullBins,
     dismissFullBins,
     setScannerRunning,
     lastRoutedBin,
@@ -813,6 +815,10 @@ export function CardScanner({
     [emptyNextFullBin, handleResumeScanning],
   );
 
+  const handleEmptyAllPackBins = useCallback(async () => {
+    if (await emptyAllFullBins()) handleResumeScanning();
+  }, [emptyAllFullBins, handleResumeScanning]);
+
   const canScan = isCameraActive;
   const wasReadyRef = useRef(canScan);
   useEffect(() => {
@@ -924,19 +930,20 @@ export function CardScanner({
         })}
         dismissLabel={t("binLimitDialog.notNow")}
         preferLocation={!!selectedSet?.isChaosMode}
+        asksForLocation={!selectedSet?.isRepackMode}
         collectionGuid={activeCollection?.guid}
         onOpenChange={(open) => {
           if (!open) dismissBinLimit();
         }}
         onConfirm={handleContinueAfterBinLimit}
       />
+      <RepackCompleteDialog
+        binNumbers={selectedSet?.isRepackMode ? fullBins : null}
+        onEmptyAll={handleEmptyAllPackBins}
+        onClose={dismissFullBins}
+      />
       <EmptyBinToLocationDialog
-        binNumber={fullBins?.[0] ?? null}
-        description={
-          selectedSet?.isRepackMode
-            ? t("repackCompleteDialog.description", { bin: fullBins?.[0] })
-            : undefined
-        }
+        binNumber={selectedSet?.isRepackMode ? null : (fullBins?.[0] ?? null)}
         step={
           fullBins
             ? {

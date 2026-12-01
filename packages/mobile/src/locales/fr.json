@@ -926,7 +926,7 @@
       },
       "repack-complete": {
         "title": "Paquets terminés",
-        "description": "Tous les bacs de paquets sont pleins. Vide-les, puis touche Reprendre pour lancer le tour suivant."
+        "description": "Tous les bacs de paquets sont pleins. Sors les paquets, puis touche Vider tous les bacs pour lancer le tour suivant."
       },
       "bin-data-unavailable": {
         "title": "Niveaux des bacs indisponibles",
@@ -1072,6 +1072,7 @@
     },
     "emptyBin": {
       "action": "Marquer comme vide",
+      "emptyAllAction": "Vider tous les bacs",
       "confirmTitle": "Marquer le bac {{bins}} comme vide ?",
       "confirmDescription": "Fais-le seulement après avoir retiré les cartes. Le compteur du bac repart de zéro.",
       "confirm": "Marquer comme vide",

@@ -267,6 +267,7 @@ export interface ScannedCardsContextValue {
   fullBins: number[] | null;
   fullBinCount: number;
   emptyNextFullBin: (options: EmptyBinOptions) => Promise<boolean>;
+  emptyAllFullBins: () => Promise<boolean>;
   dismissFullBins: () => void;
   registerCardArrivedHook: (fn: () => void) => () => void;
   registerFeedSource: (feedSource: FeedSource) => () => void;
@@ -1385,6 +1386,12 @@ export interface PendingScanSavesContextValue {
 
 export interface DeployPauseContextValue {
   reportDeployPause: (resume: () => void) => void;
+}
+
+export interface RepackCompleteDialogProps {
+  binNumbers: number[] | null;
+  onEmptyAll: () => Promise<void>;
+  onClose: () => void;
 }
 
 export interface DeployPauseDialogProps {

@@ -164,8 +164,11 @@ export default function ScanScreen() {
     setMarkFullBinsEmptyFailed(false);
     void session.markFullBinsEmpty().then((marked) => setMarkFullBinsEmptyFailed(!marked));
   };
+  const emptiesCompletePacks = session.pauseReason === "repack-complete";
   const confirmMarkFullBinsEmpty = () => {
-    const claimedBins = session.binConfigs.filter((bin) => bin.claimedStorageLocation != null);
+    const claimedBins = emptiesCompletePacks
+      ? []
+      : session.binConfigs.filter((bin) => bin.claimedStorageLocation != null);
     Alert.alert(
       t("scan.emptyBin.confirmTitle", { bins: session.fullBinNumbers.join(", ") }),
       claimedBins.length > 0
@@ -487,7 +490,7 @@ export default function ScanScreen() {
       actionLabel={resettingSorter ? undefined : t("scan.pause.emergency-stop.reset")}
       onAction={() => void resetSorter()}
     />
-  ) : pauseNotice && session.pauseReason === "bin-full" && markFullBinsEmptyFailed ? (
+  ) : pauseNotice && (session.pauseReason === "bin-full" || emptiesCompletePacks) && markFullBinsEmptyFailed ? (
     <CameraNotice
       tone="destructive"
       title={t("scan.emptyBin.failed")}
@@ -499,8 +502,11 @@ export default function ScanScreen() {
       tone={PAUSE_TONES[session.pauseReason]}
       title={t(`scan.pause.${session.pauseReason}.title`)}
       description={t(`scan.pause.${session.pauseReason}.description`, { detail: session.pauseDetail ?? "" })}
-      {...(session.pauseReason === "bin-full" && session.fullBinNumbers.length > 0
-        ? { actionLabel: t("scan.emptyBin.action"), onAction: confirmMarkFullBinsEmpty }
+      {...((session.pauseReason === "bin-full" || emptiesCompletePacks) && session.fullBinNumbers.length > 0
+        ? {
+            actionLabel: emptiesCompletePacks ? t("scan.emptyBin.emptyAllAction") : t("scan.emptyBin.action"),
+            onAction: confirmMarkFullBinsEmpty,
+          }
         : {})}
     />
   ) : unmatchedRecovery ? (

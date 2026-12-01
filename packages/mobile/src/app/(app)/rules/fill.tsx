@@ -38,6 +38,7 @@ export default function BinFillScreen() {
   const [emptyingBin, setEmptyingBin] = useState<BinConfig | null>(null);
   const countOf = (binNumber: number) => counts.data?.find((entry) => entry.binNumber === binNumber)?.count ?? 0;
   const filledBins = bins.filter((bin) => countOf(bin.binNumber) > 0);
+  const storesInLocations = !activeSet?.isRepackMode;
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ["bin-sets"] });
@@ -58,7 +59,7 @@ export default function BinFillScreen() {
       emptyBins(
         filledBins.map((bin) => bin.binNumber),
         gameGuid,
-        { collectionGuid: collection?.guid, storeInClaimedLocations: true },
+        { collectionGuid: collection?.guid, storeInClaimedLocations: storesInLocations },
       ),
     onSuccess: () => showToast({ message: t("rules.fill.emptiedAll"), tone: "success" }),
     onError: () => showToast({ message: t("scan.emptyBin.failed"), tone: "destructive" }),
@@ -67,7 +68,7 @@ export default function BinFillScreen() {
   const isEmptying = emptyOne.isPending || emptyAll.isPending;
 
   const confirmEmptyAll = () => {
-    const claimedBins = filledBins.filter((bin) => bin.claimedStorageLocation != null);
+    const claimedBins = storesInLocations ? filledBins.filter((bin) => bin.claimedStorageLocation != null) : [];
     Alert.alert(
       t("rules.fill.emptyAllTitle"),
       claimedBins.length > 0
@@ -107,11 +108,7 @@ export default function BinFillScreen() {
           : []),
       ]
     : [];
-  const chooseEmptyTarget = (value: string) => {
-    const bin = emptyingBin;
-    const targetLabel = emptyOptions.find((option) => option.value === value)?.label ?? "";
-    setEmptyingBin(null);
-    if (!bin) return;
+  const confirmEmptyBin = (bin: BinConfig, value: string, targetLabel: string) => {
     Alert.alert(
       t("rules.fill.emptyTitle", { number: bin.binNumber }),
       t("rules.fill.emptyConfirmDescription", { count: countOf(bin.binNumber), target: targetLabel }),
@@ -133,6 +130,16 @@ export default function BinFillScreen() {
       ],
     );
   };
+  const chooseEmptyTarget = (value: string) => {
+    const bin = emptyingBin;
+    const targetLabel = emptyOptions.find((option) => option.value === value)?.label ?? "";
+    setEmptyingBin(null);
+    if (bin) confirmEmptyBin(bin, value, targetLabel);
+  };
+  const startEmptyingBin = (bin: BinConfig) =>
+    storesInLocations
+      ? setEmptyingBin(bin)
+      : confirmEmptyBin(bin, EMPTY_BIN_NO_LOCATION_OPTION, t("rules.fill.noLocation"));
 
   return (
     <Screen
@@ -169,7 +176,7 @@ export default function BinFillScreen() {
                   value={t("rules.fill.cardCount", { count })}
                   disabled={count === 0 || isEmptying}
                   accessibilityHint={t("rules.fill.emptyHint")}
-                  onPress={() => setEmptyingBin(bin)}
+                  onPress={() => startEmptyingBin(bin)}
                 />
               );
             })}

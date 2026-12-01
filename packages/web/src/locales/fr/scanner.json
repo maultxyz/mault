@@ -661,7 +661,11 @@
     "liveNow": "En direct"
   },
   "repackCompleteDialog": {
-    "description": "Tous les paquets sont complets, le scan est donc en pause. Sortez le paquet du bac {{bin}} et choisissez où vous le rangez. Chaque carte y est enregistrée dans l'ordre où elle a été scannée."
+    "title": "Tous les paquets sont complets",
+    "description_one": "Le scan est en pause. Sortez le paquet du bac {{bins}}, puis videz-le pour lancer le tour suivant. Les paquets ne sont pas rangés dans un emplacement.",
+    "description_other": "Le scan est en pause. Sortez les paquets des bacs {{bins}}, puis videz-les tous pour lancer le tour suivant. Les paquets ne sont pas rangés dans un emplacement.",
+    "notNow": "Pas maintenant",
+    "emptyAll": "Tout vider et reprendre"
   },
   "binLimitDialog": {
     "title": "Le bac {{number}} est plein",
