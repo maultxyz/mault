@@ -8,6 +8,7 @@ import {
 import {
   classifyFeedReply,
   feedNextCardAfterRoutedCard,
+  FEEDER_RESPONSE_TIMEOUT_MS,
   feedWithRetries,
   isFedEvent,
   isFeedTimeoutReply,
@@ -157,7 +158,7 @@ export function useAutoFeed({
     () =>
       feedSourceRef.current
         ? feedSourceRef.current()
-        : serialRef.current.sendRequest({ feeder: true }, 10000),
+        : serialRef.current.sendRequest({ feeder: true }, FEEDER_RESPONSE_TIMEOUT_MS),
     [serialRef],
   );
 
@@ -303,7 +304,10 @@ export function useAutoFeed({
       feedOnce: feedOneCard,
       feedOnceRequiringEmptyModuleOne: firmwareChecksModuleOneRef.current
         ? () =>
-            serialRef.current.sendRequest(SENSOR_CHECKED_FEED_COMMAND, 10000)
+            serialRef.current.sendRequest(
+              SENSOR_CHECKED_FEED_COMMAND,
+              FEEDER_RESPONSE_TIMEOUT_MS,
+            )
         : undefined,
       replyOf: replyOfFeedRequest,
       retryCount: feedRetryCount(),

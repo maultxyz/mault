@@ -29,14 +29,42 @@ export class PendingSaveQueue<TSave, TResult> {
   }
 
   async submit(save: TSave): Promise<TResult> {
+    const key = this.options.keyOf(save);
+    const stored = await this.storeBeforeSending(save);
+    this.inFlight.add(key);
     try {
-      return await this.options.send(save, false);
+      const result = await this.options.send(save, false);
+      if (stored) await this.removeStoredSave(key);
+      return result;
     } catch (error) {
-      if (!isRetryableScanSaveError(error)) throw error;
+      if (!isRetryableScanSaveError(error)) {
+        if (stored) await this.removeStoredSave(key);
+        throw error;
+      }
       this.options.onRetryableFailure?.(save, error, false);
+    } finally {
+      this.inFlight.delete(key);
     }
-    await this.options.put(save);
+    if (!stored) await this.options.put(save);
     return this.retryUntilSettled(save, false);
+  }
+
+  private async storeBeforeSending(save: TSave): Promise<boolean> {
+    try {
+      await this.options.put(save);
+      return true;
+    } catch (error) {
+      this.options.onStorageFailure?.(save, error);
+      return false;
+    }
+  }
+
+  private async removeStoredSave(key: string): Promise<void> {
+    try {
+      await this.options.remove(key);
+    } catch (error) {
+      this.options.onStorageFailure?.(null, error);
+    }
   }
 
   async retryUntilSettled(save: TSave, retryImmediately: boolean): Promise<TResult> {

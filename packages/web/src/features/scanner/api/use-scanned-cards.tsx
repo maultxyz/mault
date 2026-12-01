@@ -335,6 +335,9 @@ export function ScannedCardsProvider({
     const pending = pendingBinCardsRef.current.get(scanId);
     if (pending) pending.savedAt = Date.now();
   }, []);
+  const forgetPendingBinCard = useCallback((scanId: string) => {
+    pendingBinCardsRef.current.delete(scanId);
+  }, []);
 
   const binConfigsRef = useRef(
     isRulesMode(selectedSet) ? reservePickListBins(binConfigs) : binConfigs,
@@ -1139,38 +1142,57 @@ export function ScannedCardsProvider({
         },
         route: async (decision) => {
           const matchedBin = decision.bin;
-          savingScan = saveScan(decision);
+          const undoUnroutedScan = () => {
+            binContentsRef.current = binContentsRef.current.filter(
+              (c) => c.scanId !== scanId,
+            );
+            forgetPendingBinCard(scanId);
+            pendingScanCardsStore.remove(scanId);
+            const update = decision.pickListUpdate;
+            if (update)
+              markPickListFound(
+                update.binNumber,
+                update,
+                -update.delta,
+                decision.persistence.kind === "cards/sorted",
+              );
+          };
 
           if (earlyRoute) {
-            await earlyRoute.routing;
+            if (await earlyRoute.routing) savingScan = saveScan(decision);
+            else undoUnroutedScan();
             earlyRoute.feedNextCard();
             return;
           }
           if (
-            matchedBin &&
-            serialRef.current.isConnected &&
-            serialRef.current.isReady &&
-            !serialRef.current.ignoreIrSensors
+            !matchedBin ||
+            !serialRef.current.isConnected ||
+            !serialRef.current.isReady ||
+            serialRef.current.ignoreIrSensors
           ) {
-            await routeCardToBin({
-              route: resolveRoute(matchedBin.binNumber),
-              sendRoute: serialRef.current.sendRoute,
-              toast,
-              t,
-              failedKey: "scannedCards.routingFailed",
-              cardName: card.name,
-              collectionGuid: collection.guid,
-              deviceGuid: deviceGuidRef.current,
-              isAutoFeedEnabled,
-              isPipelinedFeedEnabled,
-              pause: pauseForRoutingFailure,
-              triggerAutoFeedAfterRoutedCard,
-              deferNextFeed: (feedNextCard) => {
-                deferredNextFeed = feedNextCard;
-              },
-              onJam: showJamToast,
-            });
+            savingScan = saveScan(decision);
+            return;
           }
+          const routed = await routeCardToBin({
+            route: resolveRoute(matchedBin.binNumber),
+            sendRoute: serialRef.current.sendRoute,
+            toast,
+            t,
+            failedKey: "scannedCards.routingFailed",
+            cardName: card.name,
+            collectionGuid: collection.guid,
+            deviceGuid: deviceGuidRef.current,
+            isAutoFeedEnabled,
+            isPipelinedFeedEnabled,
+            pause: pauseForRoutingFailure,
+            triggerAutoFeedAfterRoutedCard,
+            deferNextFeed: (feedNextCard) => {
+              deferredNextFeed = feedNextCard;
+            },
+            onJam: showJamToast,
+          });
+          if (routed) savingScan = saveScan(decision);
+          else undoUnroutedScan();
           feedNextCardOnce();
         },
         persist: async () => {
@@ -1200,6 +1222,7 @@ export function ScannedCardsProvider({
       showJamToast,
       trackPendingBinCard,
       settlePendingBinCard,
+      forgetPendingBinCard,
       playSoundForCard,
       setFullBins,
       pauseForCompletePacks,
@@ -1269,7 +1292,7 @@ export function ScannedCardsProvider({
         !serialRef.current.isReady ||
         serialRef.current.ignoreIrSensors
       ) {
-        return;
+        return true;
       }
       return routeCardToBin({
         route: resolveRoute(binNumber),
@@ -1427,16 +1450,25 @@ export function ScannedCardsProvider({
         },
         pick: () => {},
         route: async (plan) => {
-          savingScan = saveScan(plan);
-          if (plan.bin)
-            await routeToBin(
+          const routed =
+            !plan.bin ||
+            (await routeToBin(
               plan.bin.binNumber,
               "scannedCards.routingFailedCatchAll",
               undefined,
               (feedNextCard) => {
                 deferredNextFeed = feedNextCard;
               },
-            );
+            ));
+          if (routed) {
+            savingScan = saveScan(plan);
+          } else {
+            forgetPendingBinCard(scanId);
+            if (plan.persistence.kind !== "none") {
+              dropUnmatched(scanId);
+              syncUnmatched(collection.guid);
+            }
+          }
           feedNextCardOnce();
         },
         persist: async () => {
@@ -1458,6 +1490,7 @@ export function ScannedCardsProvider({
       syncUnmatched,
       trackPendingBinCard,
       settlePendingBinCard,
+      forgetPendingBinCard,
       queryClient,
     ],
   );

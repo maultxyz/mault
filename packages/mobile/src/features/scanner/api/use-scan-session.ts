@@ -632,18 +632,19 @@ export function useScanSession({
   );
 
   const sendToBin = useCallback(
-    (binNumber: number, cardName?: string) => {
+    (binNumber: number, cardName?: string): Promise<boolean> => {
       const { sorter: s } = latestRef.current;
       if (phaseRef.current !== "paused") setPhase("routing");
       const feedNext =
         runningRef.current &&
         latestRef.current.autoFeed &&
         !!s.device?.pipelinedFeed;
-      void s
+      return s
         .sendRoute(routeFor(binNumber), { feedNext, requireLoadedCard: true })
-        .then((response) =>
-          handleRouteResponse(response, { binNumber, cardName }),
-        );
+        .then((response) => {
+          handleRouteResponse(response, { binNumber, cardName });
+          return classifyRouteReply(response).kind === "routed";
+        });
     },
     [handleRouteResponse, routeFor, setPhase],
   );
@@ -731,7 +732,89 @@ export function useScanSession({
       const { record, ruleCard } = plan;
       const collectionGuid = ctx.collection.guid;
       let filledPack = false;
+      let routing: Promise<boolean> = Promise.resolve(true);
       const countsLoad = binCountsLoadRef.current;
+      const undoUnroutedCard = () => {
+        forgetUnsavedBinCard(record.scanId, record.binNumber, countsLoad);
+        queryClient.setQueryData(
+          billingQueryOptions(ctx.orgId).queryKey,
+          (old) =>
+            old
+              ? {
+                  ...old,
+                  cardsScannedToday: Math.max(0, old.cardsScannedToday - 1),
+                }
+              : old,
+        );
+        if (plan.pickListUpdate)
+          recordPickListFound(
+            locallyUpdatedConfigsRef.current ?? configs,
+            { ...plan.pickListUpdate, delta: -plan.pickListUpdate.delta },
+            plan.persistence.kind === "cards/sorted",
+          );
+      };
+
+      const saveRoutedCard = () => {
+        const saving =
+          plan.persistence.kind === "cards/sorted"
+            ? sendSortOnlyScan(
+                ctx.orgId,
+                collectionGuid,
+                plan.persistence.record,
+              )
+            : ctx.saveCard({
+                orgId: ctx.orgId,
+                collectionGuid,
+                deviceGuid: ctx.sorter.device?.guid,
+                storageLocationGuid: ctx.storageLocationGuid,
+                record: plan.persistence.record,
+              });
+        const keepsCard = plan.persistence.kind === "cards";
+        void saving
+          .then((result) => {
+            if (result.success && keepsCard) {
+              const giftReveal = scanGiftRevealOf(
+                record,
+                {
+                  source: ctx.orgSettings?.priceSource ?? DEFAULT_ORG_PRICING.source,
+                  conditionMultipliers: toConditionMultipliers(
+                    ctx.orgSettings?.conditionMultipliers,
+                  ),
+                },
+                collectionGuid,
+              );
+              if (giftReveal) showScanGiftReveal(giftReveal);
+            }
+            if (!result.success)
+              queryClient.setQueryData(
+                billingQueryOptions(ctx.orgId).queryKey,
+                (old) =>
+                  old
+                    ? {
+                        ...old,
+                        cardsScannedToday: Math.max(
+                          0,
+                          old.cardsScannedToday - 1,
+                        ),
+                      }
+                    : old,
+              );
+            handleSaveResult(
+              result,
+              record.scanId,
+              record.binNumber,
+              countsLoad,
+            );
+          })
+          .catch(() => pause("save-failed"))
+          .finally(() => {
+            if (plan.pickListUpdate)
+              void queryClient.invalidateQueries({
+                queryKey: binSetsQueryOptions(ctx.orgId).queryKey,
+              });
+          });
+      };
+
       await runScanDisposition({
         prepare: () => plan,
         hold: async (plan) => {
@@ -805,68 +888,14 @@ export function useScanSession({
           if (record.binNumber != null)
             lastScannedCardBinRef.current = record.binNumber;
           if (record.binNumber != null && ctx.sorter.isReady)
-            sendToBin(record.binNumber, card.name);
+            routing = sendToBin(record.binNumber, card.name);
           else if (!filledPack) continueAfterCard();
         },
         persist: () => {
-          const saving =
-            plan.persistence.kind === "cards/sorted"
-              ? sendSortOnlyScan(
-                  ctx.orgId,
-                  collectionGuid,
-                  plan.persistence.record,
-                )
-              : ctx.saveCard({
-                  orgId: ctx.orgId,
-                  collectionGuid,
-                  deviceGuid: ctx.sorter.device?.guid,
-                  storageLocationGuid: ctx.storageLocationGuid,
-                  record: plan.persistence.record,
-                });
-          const keepsCard = plan.persistence.kind === "cards";
-          void saving
-            .then((result) => {
-              if (result.success && keepsCard) {
-                const giftReveal = scanGiftRevealOf(
-                  record,
-                  {
-                    source: ctx.orgSettings?.priceSource ?? DEFAULT_ORG_PRICING.source,
-                    conditionMultipliers: toConditionMultipliers(
-                      ctx.orgSettings?.conditionMultipliers,
-                    ),
-                  },
-                  collectionGuid,
-                );
-                if (giftReveal) showScanGiftReveal(giftReveal);
-              }
-              if (!result.success)
-                queryClient.setQueryData(
-                  billingQueryOptions(ctx.orgId).queryKey,
-                  (old) =>
-                    old
-                      ? {
-                          ...old,
-                          cardsScannedToday: Math.max(
-                            0,
-                            old.cardsScannedToday - 1,
-                          ),
-                        }
-                      : old,
-                );
-              handleSaveResult(
-                result,
-                record.scanId,
-                record.binNumber,
-                countsLoad,
-              );
-            })
-            .catch(() => pause("save-failed"))
-            .finally(() => {
-              if (plan.pickListUpdate)
-                void queryClient.invalidateQueries({
-                  queryKey: binSetsQueryOptions(ctx.orgId).queryKey,
-                });
-            });
+          void routing.then((routed) => {
+            if (routed) saveRoutedCard();
+            else undoUnroutedCard();
+          });
         },
         complete: () => {},
       });
@@ -876,6 +905,7 @@ export function useScanSession({
       binRoom,
       continueAfterCard,
       countInBin,
+      forgetUnsavedBinCard,
       handleSaveResult,
       isBinFull,
       pause,
@@ -894,6 +924,7 @@ export function useScanSession({
       const scanId = Crypto.randomUUID();
       const scannedAt = Date.now();
       const countsLoad = binCountsLoadRef.current;
+      let routing: Promise<boolean> = Promise.resolve(true);
       await runScanDisposition({
         prepare: () =>
           prepareUnmatchedScanPlan(
@@ -943,27 +974,33 @@ export function useScanSession({
           if (plan.record.binNumber != null)
             lastScannedCardBinRef.current = plan.record.binNumber;
           if (plan.record.binNumber != null && ctx.sorter.isReady)
-            sendToBin(plan.record.binNumber);
+            routing = sendToBin(plan.record.binNumber);
           else continueAfterCard();
         },
         persist: (plan) => {
-          if (plan.persistence.kind === "none") return;
-          void ctx
-            .saveUnmatched({
-              orgId: ctx.orgId,
-              collectionGuid,
-              deviceGuid: ctx.sorter.device?.guid,
-              record: plan.persistence.record,
-            })
-            .then((result) =>
-              handleSaveResult(
-                result,
-                scanId,
-                plan.record.binNumber,
-                countsLoad,
-              ),
-            )
-            .catch(() => pause("save-failed"));
+          void routing.then((routed) => {
+            if (!routed) {
+              forgetUnsavedBinCard(scanId, plan.record.binNumber, countsLoad);
+              return;
+            }
+            if (plan.persistence.kind === "none") return;
+            void ctx
+              .saveUnmatched({
+                orgId: ctx.orgId,
+                collectionGuid,
+                deviceGuid: ctx.sorter.device?.guid,
+                record: plan.persistence.record,
+              })
+              .then((result) =>
+                handleSaveResult(
+                  result,
+                  scanId,
+                  plan.record.binNumber,
+                  countsLoad,
+                ),
+              )
+              .catch(() => pause("save-failed"));
+          });
         },
         complete: () => {},
       });
@@ -972,6 +1009,7 @@ export function useScanSession({
       binRoom,
       continueAfterCard,
       countInBin,
+      forgetUnsavedBinCard,
       handleSaveResult,
       isBinFull,
       pause,

@@ -1,10 +1,11 @@
 import {
+  FEEDER_RESPONSE_TIMEOUT_MS,
   SENSOR_CHECKED_FEED_COMMAND,
   SERIAL_DEFAULT_RESPONSE_TIMEOUT_MS,
   SerialSession,
   type SerialReply,
 } from "@magic-vault/shared";
-import { FEEDER_RESPONSE_TIMEOUT_MS, MAX_COMM_LOG_ENTRIES } from "@/lib/constants/sorter";
+import { MAX_COMM_LOG_ENTRIES } from "@/lib/constants/sorter";
 import type { ByteTransport } from "@/lib/interfaces/sorter";
 import { encodeUtf8, Utf8StreamDecoder } from "./bytes";
 

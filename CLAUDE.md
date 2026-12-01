@@ -251,8 +251,8 @@ Scan decisions live in `shared` (`runScanWorkflow`, `runScanDisposition`, scan p
 ### Routing, bins and saves
 
 - Web, mobile and Pi route through shared `resolveScanBin` (`scan-routing.ts`); corrected or hand-added cards use `resolveCorrectedScanBin`.
-- Saves go through `PendingScanSavesProvider` over shared `PendingSaveQueue`, never directly. The Pi host keeps its own file-backed queue, persisted under the Mault state directory before API submission.
-- Web starts the save with the route command and feeds on the route reply without waiting for the save (~2 s per card otherwise). The Pi host keeps confirmed route, then save.
+- Saves go through `PendingScanSavesProvider` over shared `PendingSaveQueue`, never directly; the queue stores every save before its first send. The Pi host keeps its own file-backed queue, persisted under the Mault state directory before API submission.
+- Every surface saves only after the route reply confirms the card was routed (a failed route undoes its bin and pick-list bookkeeping). Web feeds on the route reply without waiting for the save (~2 s per card otherwise).
 - Save transactions pass `SCAN_SAVE_TRANSACTION_SETTINGS` to `authQuery` (set in its first statement), so a locked save fails with a retryable 500. Every save round trip costs Neon latency: fold new reads into `loadScanSaveContext`. Scan images are uploaded before the transaction opens, never awaited inside it.
 - A saved scan is patched into client caches (shared `cardsPageWithScannedCard`, only newest-first unfiltered first pages) and lists reconcile every `SCAN_SAVE_CARD_LISTS_REFRESH_MS`; bin counts keep their fast refresh because routing reads them. `collections_changed` with `onlyScanSaves` refreshes the collections list at most every `SCAN_SAVE_COLLECTIONS_REFRESH_MS`.
 - Re-sort presets (`is_resort_mode`) are applied by the server save (`lib/resort-scan.ts`); clients send ordinary saves.

@@ -37,6 +37,8 @@ export function PendingSavesProvider({ children }: { children: ReactNode }) {
         put: putPendingSave,
         remove: deletePendingSave,
         onPendingCountChange: (delta) => setPendingCount((count) => count + delta),
+        onStorageFailure: (save, error) =>
+          console.warn(`[PendingSaves] could not store scan ${save?.key ?? ""}`, error),
       }),
   );
 

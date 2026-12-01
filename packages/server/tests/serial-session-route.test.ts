@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SerialSession, type SerialSessionTransport } from "@magic-vault/shared";
+import {
+  FEEDER_RESPONSE_TIMEOUT_MS,
+  routeResponseTimeoutMs,
+  SerialSession,
+  type SerialSessionTransport,
+} from "@magic-vault/shared";
 
 function sessionWith(replyTo: (command: Record<string, unknown>) => object) {
   const sent: Record<string, unknown>[] = [];
@@ -133,4 +138,22 @@ test("a firmware no-card refusal skips the routes queued behind it", async () =>
   assert.equal(((await first) as Record<string, unknown>).noLoadedCard, true);
   assert.deepEqual(await second, { skipped: true });
   assert.equal(sent.length, 1);
+});
+
+test("route timeouts cover jam recovery for every module the card passes, plus a pipelined feed", () => {
+  const firstModule = routeResponseTimeoutMs(
+    { binNumber: 1, module: 1, direction: "left" },
+    true,
+  );
+  const fifthModule = routeResponseTimeoutMs(
+    { binNumber: 9, module: 5, direction: "left" },
+    false,
+  );
+  const fifthModuleWithFeed = routeResponseTimeoutMs(
+    { binNumber: 9, module: 5, direction: "left" },
+    true,
+  );
+  assert.equal(firstModule, 15_000);
+  assert.ok(fifthModule >= 30_000);
+  assert.ok(fifthModuleWithFeed - fifthModule >= FEEDER_RESPONSE_TIMEOUT_MS);
 });

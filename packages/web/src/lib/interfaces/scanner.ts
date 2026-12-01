@@ -1096,7 +1096,7 @@ export interface EarlyRoutedScan {
   scannedAt: number;
   collection: Collection;
   bin: BinConfig;
-  routing: Promise<void>;
+  routing: Promise<boolean>;
   feedNextCard: () => void;
 }
 

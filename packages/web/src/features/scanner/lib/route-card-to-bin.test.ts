@@ -27,6 +27,22 @@ function routeParams(
 }
 
 describe("routeCardToBin", () => {
+  it("reports only a confirmed route as routed, so a failed one is never saved", async () => {
+    expect(await routeCardToBin(routeParams({ status: "routed" }))).toBe(true);
+    for (const reply of [
+      null,
+      { skipped: true },
+      { error: "stopped" },
+      { error: "timeout: no card detected at module 3" },
+      { error: "no card loaded at module 1", noLoadedCard: true },
+      { error: "busy" },
+    ]) {
+      const params = routeParams(reply);
+      expect(await routeCardToBin(params)).toBe(false);
+      expect(params.pause).toHaveBeenCalledTimes(1);
+    }
+  });
+
   it("feeds the next card through the module 1 check after a routed card", async () => {
     const params = routeParams({ status: "routed" });
     await routeCardToBin(params);

@@ -1,6 +1,7 @@
 import {
+  PIPELINED_FEED_EXTRA_RESPONSE_TIMEOUT_MS,
+  ROUTE_JAM_RECOVERY_PER_MODULE_MS,
   ROUTE_RESPONSE_TIMEOUT_MS,
-  ROUTE_WITH_FEED_RESPONSE_TIMEOUT_MS,
   SERIAL_DEFAULT_RESPONSE_TIMEOUT_MS,
 } from "./constants/serial-timing.constant";
 import type { BinRoute } from "./interfaces/bin-routes.interface";
@@ -10,13 +11,25 @@ import type {
   SorterRouteRequest,
 } from "./interfaces/serial-session.interface";
 
+export function routeResponseTimeoutMs(
+  route: BinRoute,
+  feedNext: boolean,
+): number {
+  const modulesPassed = Math.max(0, route.module - 1);
+  return (
+    ROUTE_RESPONSE_TIMEOUT_MS +
+    modulesPassed * ROUTE_JAM_RECOVERY_PER_MODULE_MS +
+    (feedNext && routeAllowsPipelinedFeed(route)
+      ? PIPELINED_FEED_EXTRA_RESPONSE_TIMEOUT_MS
+      : 0)
+  );
+}
+
 export async function requestSorterRoute(
   request: SorterRouteRequest,
   route: BinRoute,
   options: RouteOptions = {},
-  timeoutMs = options.feedNext && routeAllowsPipelinedFeed(route)
-    ? ROUTE_WITH_FEED_RESPONSE_TIMEOUT_MS
-    : ROUTE_RESPONSE_TIMEOUT_MS,
+  timeoutMs = routeResponseTimeoutMs(route, !!options.feedNext),
   sensorTimeoutMs = SERIAL_DEFAULT_RESPONSE_TIMEOUT_MS,
 ) {
   const firmwareChecksLoadedCard =
