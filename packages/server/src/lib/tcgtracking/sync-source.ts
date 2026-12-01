@@ -25,6 +25,22 @@ async function fetchPrimaryCardsOrStoredCards(
   }
 }
 
+async function withStoredDataForPartialCards(
+  gameKey: string,
+  cards: SyncSourceCard[],
+  lang: string,
+): Promise<SyncSourceCard[]> {
+  const partialCardIds = cards.flatMap((card) => (card.hasPartialData ? [card.id] : []));
+  if (lang !== "en" || partialCardIds.length === 0) return cards;
+  const storedDataById = new Map(
+    (await loadStoredPrimaryCards(gameKey, lang, partialCardIds)).map((card) => [card.id, card.data]),
+  );
+  return cards.map((card) => {
+    const storedData = card.hasPartialData ? storedDataById.get(card.id) : undefined;
+    return storedData ? { ...card, data: storedData } : card;
+  });
+}
+
 export function withTcgtrackingSync(source: SyncSource): SyncSource {
   if (!TCGTRACKING_GAMES[source.gameKey]) return source;
   return {
@@ -40,7 +56,7 @@ export function withTcgtrackingSync(source: SyncSource): SyncSource {
       );
       return mergeTcgtrackingCatalog(
         source.gameKey,
-        cards,
+        await withStoredDataForPartialCards(source.gameKey, cards, lang ?? "en"),
         lang ?? "en",
         addLog,
         signal,
