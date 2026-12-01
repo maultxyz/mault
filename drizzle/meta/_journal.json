@@ -1646,6 +1646,13 @@
       "when": 1796093936713,
       "tag": "0234_high_dragon_lord",
       "breakpoints": true
+    },
+    {
+      "idx": 235,
+      "version": "7",
+      "when": 1796146085064,
+      "tag": "0235_guest_moderation",
+      "breakpoints": true
     }
   ]
 }

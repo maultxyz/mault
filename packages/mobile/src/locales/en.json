@@ -129,7 +129,7 @@
     "langPlaceholder": "Select a language...",
     "matchAllLanguagesLabel": "Match cards in every language",
     "matchAllLanguagesDescription": "Scans match printings in any of this game's languages instead of only the one picked above. Searching and correcting still use the picked language.",
-    "experimental": "Experimental",
+    "experimental": "Preview",
     "create": "Create",
     "createFailed": "Couldn't create the collection",
     "limitReached_one": "Your plan includes {{count}} collection. Higher plans include more.",
@@ -2059,7 +2059,7 @@
       },
       "connection": {
         "title": "Connection",
-        "description": "Auto-connect, self-test on connect, experimental features"
+        "description": "Auto-connect, self-test on connect, preview features"
       },
       "test": {
         "title": "Test",
@@ -2130,8 +2130,8 @@
       "autoConnectDescription": "Connects to this sorter on its own when the app opens, and keeps trying to reconnect if it drops or is power-cycled while the app is open. Connect it by hand once first so the phone remembers it.",
       "testOnConnectLabel": "Run self-test on connect",
       "testOnConnectDescription": "When on, the sorter cycles every servo and checks its sensors each time it connects. When off, it only loads its saved calibration and is ready right away. You can still run the test from Sorter setup.",
-      "experimentalTitle": "Experimental",
-      "experimentalBadge": "Beta",
+      "experimentalTitle": "Preview features",
+      "experimentalBadge": "Preview",
       "pipelinedFeedLabel": "Scan the next card while sorting",
       "pipelinedFeedDescription": "Feeds and scans the next card as soon as the previous one has left module 1, instead of waiting for it to reach its bin. Needs firmware 2.1.0 or newer and auto-feed turned on. Turn this off if cards jam or scans start picking up the moving card.",
       "firmwareNote": "Firmware updates need the desktop app, since they're flashed over USB."
@@ -5960,5 +5960,31 @@
       "customer": "A customer",
       "unknown": "Unknown"
     }
+  },
+  "guestModeration": {
+    "report": "Report",
+    "block": "Block sender",
+    "unblock": "Unblock sender",
+    "blockHint": "Blocking stops this person from sending you trade offers or reservations.",
+    "blockedNote": "Blocked. This person can't send you trade offers or reservations.",
+    "blocked": "Blocked {{name}}",
+    "unblocked": "Unblocked {{name}}",
+    "blockFailed": "Couldn't change the block. Try again.",
+    "reportTitle": "Report {{name}}",
+    "reportDescription": "Mault staff review every report and act on abuse. To stop hearing from this person, block them too.",
+    "reasonLabel": "Reason",
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Harassment or threats",
+      "offensive": "Offensive or inappropriate",
+      "scam": "Scam or fraud",
+      "other": "Something else"
+    },
+    "detailsLabel": "Details (optional)",
+    "detailsPlaceholder": "What happened?",
+    "sendReport": "Send report",
+    "reported": "Report sent. Thanks for letting us know.",
+    "reportFailed": "Couldn't send the report. Try again.",
+    "blockedLabel": "Blocked"
   }
 }

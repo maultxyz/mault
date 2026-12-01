@@ -1,4 +1,4 @@
-export const FEATURE_FLAG_KEYS = ["marketplaceListings", "accountDeletion", "thermalRollLabels", "priceChangeHistory", "shareLinkScanVisibility", "cardActivity", "cardHoverActions", "systemBenchmark", "cardCorrectionConfirmation"] as const;
+export const FEATURE_FLAG_KEYS = ["marketplaceListings", "accountDeletion", "thermalRollLabels", "priceChangeHistory", "shareLinkScanVisibility", "cardActivity", "cardHoverActions", "systemBenchmark", "cardCorrectionConfirmation", "guestModeration"] as const;
 
 export const FEATURE_FLAG_ROLLOUTS = ["off", "staff", "organizations", "everyone"] as const;
 

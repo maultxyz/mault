@@ -3,6 +3,8 @@ import {
   SHARE_LINK_GUEST_KEY_HEADER,
   cardReservationRequestSchema,
 } from "@magic-vault/shared";
+import { GUEST_BLOCKED_RESERVATION_MESSAGE } from "../../lib/constants/guest-moderation";
+import { isGuestBlockedByOrg } from "../../lib/guest-moderation";
 import { Hono, type Context } from "hono";
 import { db } from "../../db";
 import {
@@ -97,6 +99,9 @@ export function createPublicCardReservationsRoute(
       }
       if (guestUserId && (await findOrgMembership(guestUserId, catalog.orgId))) {
         return c.json({ success: false, message: CARD_RESERVATION_OWN_ORG_MESSAGE }, 409);
+      }
+      if (await isGuestBlockedByOrg(catalog.orgId, guestKeyHash, guestUserId)) {
+        return c.json({ success: false, message: GUEST_BLOCKED_RESERVATION_MESSAGE }, 409);
       }
       const result = await db.transaction((tx) =>
         createCardReservations(tx, {

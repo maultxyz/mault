@@ -98,6 +98,7 @@ export function groupCardReservationsByRequest(
       guestContact: reservation.guestContact,
       guestNote: reservation.guestNote,
       isFromAccount: reservation.isFromAccount ?? null,
+      ...(reservation.isGuestBlocked === undefined ? {} : { isGuestBlocked: reservation.isGuestBlocked }),
       catalogName: reservation.catalogName,
       createdAt: reservation.createdAt,
       reservations: [],

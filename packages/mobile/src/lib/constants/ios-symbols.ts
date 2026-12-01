@@ -98,4 +98,6 @@ export const IOS_SYMBOLS: Record<IconName, IosSymbolName> = {
   users: "person.2",
   game: "gamecontroller",
   send: "paperplane",
+  flag: "flag",
+  ban: "nosign",
 };

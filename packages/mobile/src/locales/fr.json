@@ -129,7 +129,7 @@
     "langPlaceholder": "Sélectionner une langue...",
     "matchAllLanguagesLabel": "Reconnaître les cartes dans toutes les langues",
     "matchAllLanguagesDescription": "Les scans reconnaissent les impressions dans toutes les langues de ce jeu, pas seulement celle choisie ci-dessus. La recherche et la correction utilisent toujours la langue choisie.",
-    "experimental": "Expérimental",
+    "experimental": "Aperçu",
     "create": "Créer",
     "createFailed": "Impossible de créer la collection",
     "limitReached_one": "Votre forfait inclut {{count}} collection. Les forfaits supérieurs en incluent davantage.",
@@ -2059,7 +2059,7 @@
       },
       "connection": {
         "title": "Connexion",
-        "description": "Connexion automatique, autotest à la connexion, fonctions expérimentales"
+        "description": "Connexion automatique, autotest à la connexion, fonctions en aperçu"
       },
       "test": {
         "title": "Test",
@@ -2130,8 +2130,8 @@
       "autoConnectDescription": "Se connecte tout seul à ce trieur à l'ouverture de l'application et retente si la connexion tombe ou s'il redémarre pendant que l'application est ouverte. Connecte-le une fois à la main pour que le téléphone s'en souvienne.",
       "testOnConnectLabel": "Autotest à la connexion",
       "testOnConnectDescription": "Activé, le trieur fait bouger chaque servo et vérifie ses capteurs à chaque connexion. Désactivé, il charge seulement sa calibration enregistrée et est prêt tout de suite. Tu peux toujours lancer le test depuis Réglage du trieur.",
-      "experimentalTitle": "Expérimental",
-      "experimentalBadge": "Bêta",
+      "experimentalTitle": "Fonctions en aperçu",
+      "experimentalBadge": "Aperçu",
       "pipelinedFeedLabel": "Scanner la carte suivante pendant le tri",
       "pipelinedFeedDescription": "Alimente et scanne la carte suivante dès que la précédente a quitté le module 1, au lieu d'attendre qu'elle atteigne son bac. Nécessite le firmware 2.1.0 ou plus récent et l'alimentation automatique activée. Désactive cette option si des cartes se coincent ou si les scans captent la carte en mouvement.",
       "firmwareNote": "Les mises à jour du firmware nécessitent l'application de bureau, car elles sont flashées via USB."
@@ -5960,5 +5960,31 @@
       "customer": "Un client",
       "unknown": "Inconnu"
     }
+  },
+  "guestModeration": {
+    "report": "Signaler",
+    "block": "Bloquer l'expéditeur",
+    "unblock": "Débloquer l'expéditeur",
+    "blockHint": "Une personne bloquée ne peut plus vous envoyer d'offres d'échange ni de réservations.",
+    "blockedNote": "Bloqué. Cette personne ne peut plus vous envoyer d'offres d'échange ni de réservations.",
+    "blocked": "{{name}} est bloqué",
+    "unblocked": "{{name}} est débloqué",
+    "blockFailed": "Impossible de modifier le blocage. Réessayez.",
+    "reportTitle": "Signaler {{name}}",
+    "reportDescription": "L'équipe Mault examine chaque signalement et agit contre les abus. Pour ne plus avoir de nouvelles de cette personne, bloquez-la aussi.",
+    "reasonLabel": "Motif",
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Harcèlement ou menaces",
+      "offensive": "Offensant ou inapproprié",
+      "scam": "Arnaque ou fraude",
+      "other": "Autre chose"
+    },
+    "detailsLabel": "Détails (facultatif)",
+    "detailsPlaceholder": "Que s'est-il passé ?",
+    "sendReport": "Envoyer le signalement",
+    "reported": "Signalement envoyé. Merci de nous avoir prévenus.",
+    "reportFailed": "Impossible d'envoyer le signalement. Réessayez.",
+    "blockedLabel": "Bloqué"
   }
 }

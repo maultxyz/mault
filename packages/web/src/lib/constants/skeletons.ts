@@ -113,6 +113,10 @@ export const SHORT_LINK_SKELETON_LINES = ["title", "subtitle", "detail"] as cons
 
 export const SHORT_LINK_SKELETON_TRAILING = ["iconButton", "button", "button"] as const;
 
+export const CONTENT_REPORT_SKELETON_LINES = ["title", "subtitle", "detail"] as const;
+
+export const CONTENT_REPORT_SKELETON_TRAILING = ["button"] as const;
+
 export const SYNC_API_KEY_SKELETON_LINES = ["title", "badges", "subtitle"] as const;
 
 export const WEBHOOK_SKELETON_LINES = ["title", "subtitle", "badges", "detail"] as const;

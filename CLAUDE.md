@@ -111,7 +111,7 @@ pnpm + Turborepo, one root `.env`:
 
 ### Soft deletes
 
-- Hard-deleted only: `collection_cards`, unmatched scan photos, `cards`, `webhook_endpoints`, whole-org purges, closed trade offers and reservations. Everything else sets `is_deleted`.
+- Hard-deleted only: `collection_cards`, unmatched scan photos, `cards`, `webhook_endpoints`, whole-org purges, closed trade offers and reservations, `blocked_guests` (unblock). Everything else sets `is_deleted`.
 - Every read, count, limit check and lookup filters `is_deleted = false` (including `with:` blocks and raw SQL). Uniqueness uses partial indexes on live rows; upserts set `isDeleted: false`.
 - A new soft-deletable table needs the column, filtered reads, `DELETED_ITEM_TYPES` and `routes/admin/deleted-items-sources.ts`.
 - Staff restore deleted items per organization: the web admin Organizations page (path `users`) lists organizations with a Users drawer (impersonation) and a Deleted items drawer (`GET /admin/deleted?orgId=`, `platform` for items with no organization); without `orgId` the endpoint still lists everything for the Expo admin screen.
@@ -407,6 +407,7 @@ Install, updates and privileges:
 ### Trades
 
 - Offers only on trade links. The guest is `X-Guest-Key` (stored hashed); wanted cards are snapshotted at send. Optional bearer via `optionalVerifiedUserId` (invalid means anonymous, never 401).
+- Guest moderation (flag `guestModeration`, App Store guideline 1.2): owners report or block the sender of a link trade offer or reservation request (`lib/guest-moderation.ts`). Blocks live in `blocked_guests` (guest key hash or user id) and are enforced on every public offer or reservation create regardless of the flag (409, never 403). Reports snapshot the guest into platform table `content_reports` (plain `db`, no policies) because closed offers are hard-deleted; staff resolve them on the web admin Reports page.
 - Cross-org customer reads (`/trade-offers/outgoing`, `/card-reservations/mine`) use plain `db` filtered by the verified user id, guest-visible fields only, never prices.
 - Offers end `accepted`/`declined` (no soft delete). Accepting removes wanted cards via `removeTradeOfferWantedCards` (immediately, or deferred to a pick list with `removeWantedCardsWhenPicked`).
 - Cash counts in `offeredValue` only while its currency still matches the price source.

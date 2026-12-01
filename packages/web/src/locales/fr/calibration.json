@@ -43,8 +43,8 @@
     "failed": "Impossible de changer l'agencement des canaux. Réessaie."
   },
   "experimentalFeatures": {
-    "title": "Expérimental",
-    "badge": "Bêta",
+    "title": "Fonctions en aperçu",
+    "badge": "Aperçu",
     "pipelinedFeedLabel": "Scanner la carte suivante pendant le tri",
     "pipelinedFeedDescription": "Alimente et scanne la carte suivante dès que la précédente a quitté le module 1, au lieu d'attendre qu'elle atteigne son bac. Nécessite le firmware 2.1.0 ou plus récent et l'alimentation automatique activée. Désactive cette option si des cartes se coincent ou si les scans captent la carte en mouvement."
   },

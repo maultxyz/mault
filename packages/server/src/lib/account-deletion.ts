@@ -11,6 +11,7 @@ import {
   tradeOffers,
 } from "../db/schema";
 import { isFeatureEnabled } from "./feature-flags";
+import { forgetGuestModerationUser } from "./guest-moderation";
 import {
   isActiveSubscription,
   orgIdsWithActiveSubscription,
@@ -102,5 +103,6 @@ export async function deleteUserAccount(userId: string): Promise<void> {
     .update(cardReservations)
     .set({ guestUserId: null })
     .where(eq(cardReservations.guestUserId, userId));
+  await forgetGuestModerationUser(userId);
   await authProvider.accountDeletion!.deleteUser(userId);
 }

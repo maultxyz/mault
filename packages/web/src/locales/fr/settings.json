@@ -62,7 +62,7 @@
     "starToggleDescription": "Marque les cartes Magic comme foil quand la ligne de collection montre l'étoile ★ imprimée sur les foils. Fonctionne sur tous les appareils, sans temps supplémentaire.",
     "toggleLabel": "Détecter les foils en poussant la carte",
     "nudgeToggleDescription": "Fonctionne pour tous les jeux tant qu'un trieur avec un firmware à jour est connecté. Le trieur fait bouger doucement la carte un peu de chaque côté sans qu'elle quitte sa place, et des photos montrent si son reflet change. Ajoute environ une seconde par carte.",
-    "badge": "Expérimental"
+    "badge": "Aperçu"
   },
   "draft": {
     "saved": "Paramètres enregistrés.",

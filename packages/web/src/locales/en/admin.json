@@ -14,7 +14,8 @@
     "hardware": "Hardware",
     "developer": "Developer",
     "whatsNew": "What's new",
-    "featureFlags": "Feature flags"
+    "featureFlags": "Feature flags",
+    "reports": "Reports"
   },
   "kitTest": {
     "board": {
@@ -887,6 +888,10 @@
       "cardCorrectionConfirmation": {
         "name": "Correction confirmation",
         "description": "Adds a scanning setting (web and the mobile app) that asks before a card is corrected to a different match, from search, similar matches or review."
+      },
+      "guestModeration": {
+        "name": "Report and block",
+        "description": "Lets shops report and block the people who send them trade offers and reservations, on the web and in the mobile app. Reports appear on the admin Reports page."
       }
     }
   },
@@ -907,5 +912,40 @@
     "deletedTitle": "Deleted items in {{name}}",
     "platform": "Platform",
     "platformDetail": "Items that belong to no organization, such as games and announcements"
+  },
+  "contentReports": {
+    "heading": "Reports",
+    "description": "Reports from shops about the people who sent them trade offers or reservations. Review each one and mark it resolved once it's handled.",
+    "statusLabel": "Report status",
+    "status": {
+      "open": "Open",
+      "resolved": "Resolved"
+    },
+    "empty": {
+      "open": "No open reports",
+      "resolved": "No resolved reports"
+    },
+    "loadFailed": "Couldn't load reports",
+    "organization": "Organization",
+    "contact": "Contact",
+    "note": "Their note",
+    "details": "Report details",
+    "reportedOn": "Reported",
+    "resolvedOn": "Resolved",
+    "resolve": "Mark resolved",
+    "resolveFor": "Mark the report about {{name}} resolved",
+    "resolved": "Report marked resolved",
+    "resolveFailed": "Couldn't mark the report resolved",
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Harassment or threats",
+      "offensive": "Offensive or inappropriate",
+      "scam": "Scam or fraud",
+      "other": "Something else"
+    },
+    "sources": {
+      "tradeOffer": "Trade offer",
+      "cardReservationRequest": "Reservation"
+    }
   }
 }

@@ -887,5 +887,31 @@
     "disconnected": "Not connected to Mault right now. Check the sorter's network connection.",
     "openMault": "Open Mault",
     "unreachable": "Can't reach this sorter's setup. Check that the sorter is on, then refresh this page."
+  },
+  "guestModeration": {
+    "report": "Report",
+    "block": "Block sender",
+    "unblock": "Unblock sender",
+    "blockHint": "Blocking stops this person from sending you trade offers or reservations.",
+    "blockedNote": "Blocked. This person can't send you trade offers or reservations.",
+    "blocked": "Blocked {{name}}",
+    "unblocked": "Unblocked {{name}}",
+    "blockFailed": "Couldn't change the block. Try again.",
+    "reportTitle": "Report {{name}}",
+    "reportDescription": "Mault staff review every report and act on abuse. To stop hearing from this person, block them too.",
+    "reasonLabel": "Reason",
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Harassment or threats",
+      "offensive": "Offensive or inappropriate",
+      "scam": "Scam or fraud",
+      "other": "Something else"
+    },
+    "detailsLabel": "Details (optional)",
+    "detailsPlaceholder": "What happened?",
+    "sendReport": "Send report",
+    "reported": "Report sent. Thanks for letting us know.",
+    "reportFailed": "Couldn't send the report. Try again.",
+    "undo": "Undo"
   }
 }

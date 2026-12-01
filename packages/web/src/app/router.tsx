@@ -282,6 +282,9 @@ const AdminFeatureFlagsPage = lazyRoute(
     ["admin"],
   ),
 );
+const AdminReportsPage = lazyRoute(
+  withNamespaces(() => import("@/app/routes/app/admin/reports"), ["admin"]),
+);
 const AdminDeveloperPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/admin/developer"), ["admin"]),
 );
@@ -821,6 +824,10 @@ export const routes: RouteObject[] = [
                       {
                         path: "short-links",
                         element: <AdminShortLinksPage />,
+                      },
+                      {
+                        path: "reports",
+                        element: <AdminReportsPage />,
                       },
                       {
                         path: "feature-flags",

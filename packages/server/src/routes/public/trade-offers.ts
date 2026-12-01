@@ -5,6 +5,8 @@ import {
   tradeOfferQuoteRequestSchema,
   tradeOfferRequestSchema,
 } from "@magic-vault/shared";
+import { GUEST_BLOCKED_TRADE_OFFER_MESSAGE } from "../../lib/constants/guest-moderation";
+import { isGuestBlockedByOrg } from "../../lib/guest-moderation";
 import { Hono, type Context } from "hono";
 import { db } from "../../db";
 import { guestKeyHashFromHeader } from "../../lib/guest-keys";
@@ -115,6 +117,9 @@ export function createPublicTradeOffersRoute(
       }
       if (guestUserId && (await findOrgMembership(guestUserId, link.scope.orgId))) {
         return c.json({ success: false, message: TRADE_OFFER_OWN_ORG_MESSAGE }, 409);
+      }
+      if (await isGuestBlockedByOrg(link.scope.orgId, guestKeyHash, guestUserId)) {
+        return c.json({ success: false, message: GUEST_BLOCKED_TRADE_OFFER_MESSAGE }, 409);
       }
       const result = await db.transaction((tx) =>
         createTradeOffer(tx, { scope: link.scope, request: parsed.data, guestKeyHash, guestUserId }),

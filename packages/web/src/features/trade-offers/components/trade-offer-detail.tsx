@@ -9,6 +9,7 @@ import {
   useRespondToTradeOffer,
   useTradeOfferPicking,
 } from "@/features/trade-offers/api/trade-offers";
+import { GuestModerationActions } from "@/features/guest-moderation/components/guest-moderation-actions";
 import { TradeOfferOfferedCash } from "@/features/trade-offers/components/trade-offer-offered-cash";
 import { TradeOfferPickList } from "@/features/trade-offers/components/trade-offer-pick-list";
 import { TradeOfferPickProgress } from "@/features/trade-offers/components/trade-offer-pick-progress";
@@ -156,6 +157,13 @@ export function TradeOfferDetail({ offer }: TradeOfferDetailProps) {
               </>
             )}
           </dl>
+          {!isInPerson && offer.isGuestBlocked !== undefined && (
+            <GuestModerationActions
+              target={{ source: "tradeOffer", guid: offer.guid }}
+              guestName={offer.guestName || t("tradeOffers.library.unnamedGuest")}
+              isGuestBlocked={offer.isGuestBlocked}
+            />
+          )}
           {isPending ? (
             <Callout variant="info">{t("tradeOffers.pickList.acceptHint")}</Callout>
           ) : (

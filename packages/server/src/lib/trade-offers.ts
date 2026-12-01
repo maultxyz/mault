@@ -57,6 +57,7 @@ import type {
 import { notHeldForPickingSql } from "./order-reservations";
 import { lockOrgCardHolds, notHeldByCardReservationsSql } from "./card-reservation-sql";
 import { uuidArraySql } from "./sql-arrays";
+import { isBlockedGuest, loadBlockedGuests } from "./guest-moderation";
 import {
   TRADE_OFFER_PENDING_PER_ORG_HOURLY_MAX,
   TRADE_OFFER_PENDING_PER_ORG_WINDOW_MS,
@@ -392,6 +393,7 @@ export async function listOwnerTradeOffers(
     : await orderedRows;
   const offers = rows.map((row) => ({ ...row, public: toPublicTradeOffer(row.offer) }));
   const pricing = await loadOrgPricing(tx, orgId);
+  const blockedGuests = await loadBlockedGuests(tx, orgId);
   const wantedScanIds = offers.flatMap((entry) => entry.public.wanted.map((card) => card.scanId));
   const [{ cardsByScanId: wantedCards, placementsByScanId: wantedPlacements }, offeredCards] =
     await Promise.all([
@@ -425,6 +427,7 @@ export async function listOwnerTradeOffers(
       guestContact: offer.guestContact,
       guestNote: offer.guestNote,
       isFromAccount: offer.guestUserId !== null,
+      isGuestBlocked: offer.linkKind !== "inPerson" && isBlockedGuest(blockedGuests, offer),
       linkKind: offer.linkKind as TradeOffer["linkKind"],
       sourceName: collectionName ?? locationName ?? null,
       remainingPickScanIds: offer.remainingPickScanIds ?? null,

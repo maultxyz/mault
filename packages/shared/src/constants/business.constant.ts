@@ -176,6 +176,9 @@ export const ACTIVITY_ACTIONS = [
   "trade.recorded",
   "reservation.collected",
   "reservation.released",
+  "guest.blocked",
+  "guest.unblocked",
+  "guest.reported",
 ] as const;
 
 export const ACTIVITY_PAGE_SIZE = 50;
@@ -236,6 +239,9 @@ export const ACTIVITY_ACTION_KEYS: Record<ActivityAction, string> = {
   "trade.recorded": "tradeRecorded",
   "reservation.collected": "reservationCollected",
   "reservation.released": "reservationReleased",
+  "guest.blocked": "guestBlocked",
+  "guest.unblocked": "guestUnblocked",
+  "guest.reported": "guestReported",
 };
 export const BUSINESS_LIST_SEARCH_PARAM = "q";
 export const BUSINESS_LIST_STATUS_PARAM = "status";

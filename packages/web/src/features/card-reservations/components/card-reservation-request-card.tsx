@@ -1,6 +1,7 @@
 import { GuestKindBadge } from "@/components/guest-kind-badge";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/features/business/lib/format";
+import { GuestModerationActions } from "@/features/guest-moderation/components/guest-moderation-actions";
 import { CardReservationRow } from "@/features/card-reservations/components/card-reservation-row";
 import { cardReservationBusyKey } from "@/features/card-reservations/lib/card-reservation-busy-key";
 import { useCardReservationGroupSummary } from "@/features/card-reservations/lib/use-card-reservation-group-summary";
@@ -61,6 +62,13 @@ export function CardReservationRequestCard({
         <p className="rounded-lg bg-foreground/6 p-2 text-xs whitespace-pre-line">
           {group.guestNote}
         </p>
+      )}
+      {canAct && group.isGuestBlocked !== undefined && (
+        <GuestModerationActions
+          target={{ source: "cardReservationRequest", guid: group.requestGuid }}
+          guestName={group.guestName}
+          isGuestBlocked={group.isGuestBlocked}
+        />
       )}
       {group.pickOrders.length > 0 && (
         <div className="flex flex-wrap gap-1.5">

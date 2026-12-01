@@ -66,6 +66,7 @@ export interface CardReservation extends PublicCardReservation {
   guestContact: string;
   guestNote: string | null;
   isFromAccount?: boolean;
+  isGuestBlocked?: boolean;
   catalogName: string | null;
   price: number | null;
   priceSource: PriceSource;
@@ -100,6 +101,7 @@ export interface CardReservationRequestGroup {
   guestContact: string;
   guestNote: string | null;
   isFromAccount: boolean | null;
+  isGuestBlocked?: boolean;
   catalogName: string | null;
   createdAt: string;
   reservations: CardReservation[];

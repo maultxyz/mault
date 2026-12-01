@@ -795,7 +795,10 @@
       "tradeRecorded": "Trade recorded",
       "reservationCollected": "Reservation picked up",
       "reservationReleased": "Reservation released",
-      "cardsRepriced": "Cards repriced"
+      "cardsRepriced": "Cards repriced",
+      "guestBlocked": "Sender blocked",
+      "guestUnblocked": "Sender unblocked",
+      "guestReported": "Sender reported"
     },
     "messages": {
       "cardCorrected": "Corrected {{from}} to {{to}}",
@@ -833,7 +836,10 @@
       "reservationCollected": "Marked the reservation of {{summary}} as picked up",
       "reservationReleased": "Released the reservation of {{summary}}",
       "cardsRepriced_one": "Repriced {{count}} card",
-      "cardsRepriced_other": "Repriced {{count}} cards"
+      "cardsRepriced_other": "Repriced {{count}} cards",
+      "guestBlocked": "Blocked {{summary}}",
+      "guestUnblocked": "Unblocked {{summary}}",
+      "guestReported": "Reported {{summary}}"
     }
   },
   "accuracy": {

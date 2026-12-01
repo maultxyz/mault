@@ -5,6 +5,7 @@ import {
   ORDERS_CHANGED_EVENT,
   cardReservationPickRequestSchema,
   type CardReservationListView,
+  type CardReservationsChangedEvent,
   type CollectedCardReservations,
   type ReleasedCardReservations,
 } from "@magic-vault/shared";
@@ -32,6 +33,10 @@ import type {
   CollectCardReservationsResult,
 } from "../../lib/interfaces/card-reservations";
 import { deleteScanImages } from "../../lib/scan-images";
+import { loadBusinessAccess } from "../../lib/business-access";
+import { withoutGuestBlockedField } from "../../lib/guest-moderation";
+import type { GuestModerationAction } from "../../lib/interfaces/guest-moderation";
+import { isGuestModerationEnabled, moderateGuest } from "../guest-moderation";
 import { emitToOrg, emitToSession } from "../../lib/session-stream";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { isUuid } from "../collections/cards-query";
@@ -108,6 +113,20 @@ async function collectSelected(c: Context<AppEnv>) {
   return response;
 }
 
+function moderateReservationGuest(c: Context<AppEnv>, action: GuestModerationAction) {
+  const changed: CardReservationsChangedEvent = { createdReservation: null };
+  return moderateGuest(c, {
+    source: "cardReservationRequest",
+    guid: c.req.param("requestGuid") ?? "",
+    action,
+    changedEvent: CARD_RESERVATIONS_CHANGED_EVENT,
+    changedPayload: changed,
+    forbiddenResponse: BUSINESS_FORBIDDEN_RESULT,
+    canModerate: async (tx) =>
+      (await loadBusinessAccess(tx, c.get("orgId"), c.get("orgRole"))).canFulfilOrders,
+  });
+}
+
 export const reservationsRoute = new Hono<AppEnv>()
   .get("/reservations", requireAuth, requireOrg, (c) => {
     const view = c.req.query(CARD_RESERVATION_LIST_VIEW_PARAM) ?? CARD_RESERVATION_LIST_VIEWS[0];
@@ -115,14 +134,25 @@ export const reservationsRoute = new Hono<AppEnv>()
       return c.json({ success: false, message: CARD_RESERVATION_INVALID_VIEW_MESSAGE }, 400);
     }
     const search = parseBusinessListSearch(c);
-    return businessQuery(c, async (tx, access, audit) => {
+    const isGuestModerationOn = await isGuestModerationEnabled(c);
+    return businessQuery(c, async (tx, access) => {
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
+      const reservations = await listOwnerCardReservations(tx, c.get("orgId"), view, search);
       return {
         success: true,
-        data: await listOwnerCardReservations(tx, c.get("orgId"), view, search),
+        data: isGuestModerationOn ? reservations : withoutGuestBlockedField(reservations),
       };
     });
   })
+  .post("/reservations/requests/:requestGuid/block-guest", requireAuth, requireOrg, (c) =>
+    moderateReservationGuest(c, "block"),
+  )
+  .post("/reservations/requests/:requestGuid/unblock-guest", requireAuth, requireOrg, (c) =>
+    moderateReservationGuest(c, "unblock"),
+  )
+  .post("/reservations/requests/:requestGuid/report", requireAuth, requireOrg, (c) =>
+    moderateReservationGuest(c, "report"),
+  )
   .post("/reservations/requests/:requestGuid/pick", requireAuth, requireOrg, async (c) => {
     const requestGuid = c.req.param("requestGuid");
     const parsed = cardReservationPickRequestSchema.safeParse(await c.req.json().catch(() => null));

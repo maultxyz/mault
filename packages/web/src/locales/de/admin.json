@@ -14,7 +14,8 @@
     "hardware": "Hardware",
     "developer": "Entwickler",
     "whatsNew": "Neuigkeiten",
-    "featureFlags": "Feature-Flags"
+    "featureFlags": "Feature-Flags",
+    "reports": "Meldungen"
   },
   "kitTest": {
     "board": {
@@ -887,6 +888,10 @@
       "cardCorrectionConfirmation": {
         "name": "Korrekturbestätigung",
         "description": "Fügt eine Scan-Einstellung hinzu (Web und mobile App), die nachfragt, bevor eine Karte durch einen anderen Treffer korrigiert wird, ob über die Suche, ähnliche Treffer oder die Überprüfung."
+      },
+      "guestModeration": {
+        "name": "Melden und blockieren",
+        "description": "Shops können Personen, die ihnen Tauschangebote und Reservierungen schicken, im Web und in der mobilen App melden und blockieren. Meldungen erscheinen auf der Admin-Seite Meldungen."
       }
     }
   },
@@ -907,5 +912,40 @@
     "deletedTitle": "Gelöschte Elemente in {{name}}",
     "platform": "Plattform",
     "platformDetail": "Elemente, die zu keiner Organisation gehören, etwa Spiele und Ankündigungen"
+  },
+  "contentReports": {
+    "heading": "Meldungen",
+    "description": "Meldungen von Shops über Personen, die ihnen Tauschangebote oder Reservierungen geschickt haben. Prüfe jede Meldung und markiere sie als erledigt, sobald sie bearbeitet ist.",
+    "statusLabel": "Status der Meldung",
+    "status": {
+      "open": "Offen",
+      "resolved": "Erledigt"
+    },
+    "empty": {
+      "open": "Keine offenen Meldungen",
+      "resolved": "Keine erledigten Meldungen"
+    },
+    "loadFailed": "Meldungen konnten nicht geladen werden",
+    "organization": "Organisation",
+    "contact": "Kontakt",
+    "note": "Ihre Notiz",
+    "details": "Details der Meldung",
+    "reportedOn": "Gemeldet",
+    "resolvedOn": "Erledigt",
+    "resolve": "Als erledigt markieren",
+    "resolveFor": "Meldung über {{name}} als erledigt markieren",
+    "resolved": "Meldung als erledigt markiert",
+    "resolveFailed": "Meldung konnte nicht als erledigt markiert werden",
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Belästigung oder Drohungen",
+      "offensive": "Anstößig oder unangemessen",
+      "scam": "Betrug",
+      "other": "Etwas anderes"
+    },
+    "sources": {
+      "tradeOffer": "Tauschangebot",
+      "cardReservationRequest": "Reservierung"
+    }
   }
 }
