@@ -138,6 +138,7 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
   const advertisedNameRef = useRef<string | null>(null);
   const [session] = useState(createSerialSession);
   const resetWatchArmedRef = useRef(false);
+  const hardwareBenchHoldCountRef = useRef(0);
   const lastUptimeMsRef = useRef<number | null>(null);
   const recoveryMarkRef = useRef<SerialRecoveryMark | null>(null);
   const handleUnexpectedResetRef = useRef<(status: unknown) => void>(
@@ -430,6 +431,7 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
         status = JSON.parse(line);
       } catch {}
       if (isServoDriverMissing(status)) {
+        if (hardwareBenchHoldCountRef.current > 0) return;
         toast.error(t("serial.servoDriverMissing.title"), {
           description: t("serial.servoDriverMissing.description"),
         });
@@ -480,7 +482,7 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
           description: t("serial.servoDriverMissing.description"),
           action: copyAction,
         });
-        disconnect();
+        if (hardwareBenchHoldCountRef.current === 0) disconnect();
       } else if (testError === SERIAL_STOPPED_ERROR) {
         showEmergencyStoppedToast(forTransport, forDevice);
       } else {
@@ -752,6 +754,8 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
     ): Promise<{ identified: Promise<unknown> }> => {
       const connectsOnlyKnownDevice =
         !!options?.autoConnect || !!options?.expectedDeviceGuid;
+      const connectsForHardwareBench = hardwareBenchHoldCountRef.current > 0;
+      const skipsAutoTest = !!options?.skipAutoTest || connectsForHardwareBench;
       session.pushCommLog("connected", newTransport.kind);
       resetWatchArmedRef.current = false;
       lastUptimeMsRef.current = null;
@@ -871,7 +875,11 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
           disconnect();
           return null;
         }
-        if (newTransport.kind === "pi-sorter" && isServoDriverMissing(status)) {
+        if (
+          newTransport.kind === "pi-sorter" &&
+          !connectsForHardwareBench &&
+          isServoDriverMissing(status)
+        ) {
           toast.error(t("serial.servoDriverMissing.title"), {
             description: t("serial.servoDriverMissing.description"),
           });
@@ -966,7 +974,7 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
           setIsReady(true);
           return;
         }
-        if (options?.skipAutoTest) return;
+        if (skipsAutoTest) return;
         const boundDevice = result.device;
         if (boundDevice && !boundDevice.setupCompletedAt) return;
         if (
@@ -1003,6 +1011,13 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
       activeOrg?.id,
     ],
   );
+
+  const holdHardwareBench = useCallback(() => {
+    hardwareBenchHoldCountRef.current += 1;
+    return () => {
+      hardwareBenchHoldCountRef.current -= 1;
+    };
+  }, []);
 
   const runTestOnActiveTransport = useCallback(async () => {
     const activeTransport = session.transport;
@@ -1718,6 +1733,7 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
       runAfterRoutes,
       sendTest,
       runTest: runTestOnActiveTransport,
+      holdHardwareBench,
       checkFirmwareVersion,
       sendCommand,
       sendRequest,
@@ -1757,6 +1773,7 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
       runAfterRoutes,
       sendTest,
       runTestOnActiveTransport,
+      holdHardwareBench,
       checkFirmwareVersion,
       sendCommand,
       sendRequest,

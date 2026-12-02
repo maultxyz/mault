@@ -9,6 +9,7 @@ import type {
 import type { EarlyRoutedScan } from "@/lib/interfaces/scanner";
 
 const mocks = vi.hoisted(() => ({
+  ledRulePlayer: { playForCard: vi.fn(), playForEvent: vi.fn() },
   sorterIsReady: true,
   handScanBins: false,
   collection: {
@@ -189,6 +190,9 @@ vi.mock("../lib/ignore-ir-sensors", () => ({
 }));
 vi.mock("@/features/sounds/api/use-sound-rule-player", () => ({
   useSoundRulePlayer: () => mocks.sound,
+}));
+vi.mock("@/features/led-rules/api/use-led-rule-player", () => ({
+  useLedRulePlayer: () => mocks.ledRulePlayer,
 }));
 vi.mock("@/lib/app-stream", () => ({
   useCollectionLocks: () => ({ locks: {}, currentUserId: "user" }),

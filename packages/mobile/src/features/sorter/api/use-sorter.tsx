@@ -39,7 +39,13 @@ import {
   recentSortersWithCurrentNames,
   rememberRecentSorter,
   syncSorterBluetoothName,
+  applySorterLedState,
+  playSorterLedFlash,
+  supportsSorterLedEffects,
+  supportsSorterLeds,
   type RecentSorter,
+  type SorterLedFlash,
+  type SorterLedState,
 } from "@magic-vault/shared";
 import {
   acquireDeviceLease,
@@ -707,6 +713,22 @@ export function SorterProvider({ children }: { children: ReactNode }) {
     );
   }, [connectedDeviceName, firmwareVersion]);
 
+  const isReady = phase === "ready";
+  const canControlLeds = !!device && supportsSorterLeds(firmwareVersion);
+  const applyLeds = useCallback(
+    (state: SorterLedState, isStillWanted: () => boolean = () => true) =>
+      canControlLeds
+        ? applySorterLedState(link, firmwareVersion, state, isStillWanted)
+        : Promise.resolve(false),
+    [canControlLeds, firmwareVersion],
+  );
+  const canPlayLedEffects = canControlLeds && supportsSorterLedEffects(firmwareVersion);
+  const playLedFlash = useCallback(
+    (flash: SorterLedFlash) =>
+      canPlayLedEffects ? playSorterLedFlash(link, firmwareVersion, flash) : Promise.resolve(false),
+    [canPlayLedEffects, firmwareVersion],
+  );
+
   const value = useMemo<SorterContextValue>(
     () => ({
       phase,
@@ -726,7 +748,7 @@ export function SorterProvider({ children }: { children: ReactNode }) {
       board,
       hasWifi,
       isCloudConnection,
-      isReady: phase === "ready",
+      isReady,
       isConnected: !!device,
       startDiscovery,
       stopDiscovery,
@@ -749,6 +771,10 @@ export function SorterProvider({ children }: { children: ReactNode }) {
       applySavedCalibration,
       updateDevice,
       subscribe,
+      canControlLeds,
+      applyLeds,
+      canPlayLedEffects,
+      playLedFlash,
     }),
     [
       phase,
@@ -789,6 +815,11 @@ export function SorterProvider({ children }: { children: ReactNode }) {
       applySavedCalibration,
       updateDevice,
       subscribe,
+      isReady,
+      canControlLeds,
+      applyLeds,
+      canPlayLedEffects,
+      playLedFlash,
     ],
   );
 

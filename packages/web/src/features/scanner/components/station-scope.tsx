@@ -22,6 +22,7 @@ import { StationOverviewTile } from "@/features/scanner/components/station-overv
 import { StationPanel } from "@/features/scanner/components/station-panel";
 import { StationSummaryReporter } from "@/features/scanner/components/station-summary-reporter";
 import { MachineStatusPublisher } from "@/features/machines/components/machine-status-publisher";
+import { SorterLedSync } from "@/features/scanner/components/sorter-led-sync";
 import { usePiHost } from "@/hooks/use-pi-host";
 import type { StationState } from "@/lib/interfaces/stations";
 import { useMemo } from "react";
@@ -83,6 +84,10 @@ export function StationScope({
                                     {connectedStationIds.has(station.id) &&
                                       !(piHost && index === 0) && (
                                         <MachineStatusPublisher />
+                                      )}
+                                    {connectedStationIds.has(station.id) &&
+                                      !(piHost && index === 0) && (
+                                        <SorterLedSync />
                                       )}
                                     {panelLayout &&
                                       showsPanel &&

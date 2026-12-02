@@ -436,6 +436,7 @@ export const devices = pgTable(
     pipelinedFeed: boolean("pipelined_feed").notNull().default(false),
     autoConnect: boolean("auto_connect").notNull().default(false),
     testOnConnect: boolean("test_on_connect").notNull().default(true),
+    ledBrightness: integer("led_brightness"),
     sorterLinkTokenHash: text("sorter_link_token_hash"),
     cardsSorted: integer("cards_sorted").notNull().default(0),
     cardsAtLastService: integer("cards_at_last_service").notNull().default(0),
@@ -1649,6 +1650,35 @@ export const soundClips = pgTable(
     crudPolicy({
       role: authenticatedRole,
       read: sql`(${table.orgId} IS NULL OR ${orgRls(table.orgId)})`,
+      modify: orgRls(table.orgId),
+    }),
+  ],
+).enableRLS();
+
+export const ledRules = pgTable(
+  "led_rules",
+  {
+    id: serial().primaryKey(),
+    guid: uuid("guid").defaultRandom(),
+    name: text("name").notNull(),
+    trigger: text("trigger").notNull(),
+    event: text("event"),
+    gameId: integer("game_id").references(() => games.id, { onDelete: "cascade" }),
+    rules: jsonb("rules"),
+    steps: jsonb("steps").notNull().default([]),
+    position: integer("position").notNull().default(0),
+    isEnabled: boolean("is_enabled").notNull().default(true),
+    orgId: text("org_id").notNull(),
+    isDeleted: boolean("is_deleted").notNull().default(false),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    unique("led_rules_guid_idx").on(table.guid),
+    index("led_rules_org_idx").on(table.orgId),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
       modify: orgRls(table.orgId),
     }),
   ],

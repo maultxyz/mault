@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { devices } from "../../db/schema";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
-import { toDevice } from "./shared";
+import { isSorterLedsEnabledFor, toDevice, withSorterLedFields } from "./shared";
 
 export const createDeviceRoute = new Hono<AppEnv>().post(
   "/",
@@ -13,6 +13,7 @@ export const createDeviceRoute = new Hono<AppEnv>().post(
     const body = await c.req
       .json<{ name?: string }>()
       .catch(() => ({ name: undefined }));
+    const isSorterLedsEnabled = await isSorterLedsEnabledFor(c);
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const [inserted] = await tx
         .insert(devices)
@@ -21,7 +22,7 @@ export const createDeviceRoute = new Hono<AppEnv>().post(
       return {
         success: true,
         message: "Created device.",
-        data: toDevice(inserted),
+        data: withSorterLedFields(toDevice(inserted), isSorterLedsEnabled),
       };
     });
     return c.json(result);

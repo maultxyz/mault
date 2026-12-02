@@ -1,4 +1,10 @@
-import { SCAN_REGION_OFFSET_LIMIT } from "@magic-vault/shared";
+import {
+  FIRMWARE_FEATURE_MIN_VERSIONS,
+  SCAN_REGION_OFFSET_LIMIT,
+  SORTER_LED_BRIGHTNESS_MAX,
+  SORTER_LED_BRIGHTNESS_MIN,
+  sorterLedBrightnessPercent,
+} from "@magic-vault/shared";
 import { SCAN_REGION_COVERAGE_MIN } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { router, useNavigation, usePreventRemove } from "expo-router";
@@ -14,6 +20,8 @@ import { Surface } from "@/components/ui/surface";
 import { SettingsSection } from "@/features/settings/components/settings-section";
 import { SwitchRow } from "@/components/ui/switch-row";
 import { useScanSettingsDraft } from "@/features/calibration/api/use-scan-settings-draft";
+import { useSorterLedPreview } from "@/features/calibration/api/use-sorter-led-preview";
+import { useSorterLedsEnabled } from "@/features/sorter/api/use-sorter-leds-enabled";
 import { useSystemBenchmark } from "@/features/calibration/api/use-system-benchmark";
 import { ScanRegionEditor } from "@/features/calibration/components/scan-region-editor";
 import { SystemBenchmarkSection } from "@/features/calibration/components/system-benchmark-section";
@@ -39,6 +47,8 @@ export default function CalibrationScanRegionScreen() {
   const billing = useQuery(billingQueryOptions(useActiveOrgId()));
   const isSystemBenchmarkEnabled = billing.data?.featureFlags?.systemBenchmark === true;
   const systemBenchmark = useSystemBenchmark();
+  const isSorterLedsEnabled = useSorterLedsEnabled();
+  const ledPreview = useSorterLedPreview(draft.ledBrightness, isSorterLedsEnabled);
   const pct = (value: number) => Math.round(value * 100);
   const percentLabel = (value: number) => t("calibration.scanRegion.percent", { value: pct(value) });
 
@@ -144,6 +154,35 @@ export default function CalibrationScanRegionScreen() {
             onValueChange={draft.setCheckBothOrientations}
           />
         </Surface>
+
+        {isSorterLedsEnabled ? (
+          <SettingsSection title={t("calibration.sorterLeds.heading")} description={t("calibration.sorterLeds.description")}>
+            <Surface style={{ gap: SPACING.md }}>
+              <SliderField
+                label={t("calibration.sorterLeds.brightnessLabel")}
+                valueLabel={t("calibration.sorterLeds.percent", { value: sorterLedBrightnessPercent(draft.ledBrightness) })}
+                accessibilityLabel={t("calibration.sorterLeds.brightnessLabel")}
+                min={SORTER_LED_BRIGHTNESS_MIN}
+                max={SORTER_LED_BRIGHTNESS_MAX}
+                value={draft.ledBrightness}
+                onValueChange={draft.setLedBrightness}
+              />
+              <AppText
+                size="xs"
+                tone={ledPreview.isPreviewFailing ? "destructive" : "secondary"}
+                accessibilityLiveRegion={ledPreview.isPreviewFailing ? "polite" : undefined}
+              >
+                {ledPreview.isPreviewFailing
+                  ? t("calibration.sorterLeds.previewFailed")
+                  : ledPreview.canPreview
+                  ? t("calibration.sorterLeds.previewHint")
+                  : sorter.isConnected
+                    ? t("calibration.sorterLeds.unsupported", { version: FIRMWARE_FEATURE_MIN_VERSIONS.ledStrips })
+                    : t("calibration.sorterLeds.offlineHint")}
+              </AppText>
+            </Surface>
+          </SettingsSection>
+        ) : null}
 
         {isSystemBenchmarkEnabled ? <SystemBenchmarkSection benchmark={systemBenchmark} /> : null}
       </ScrollView>

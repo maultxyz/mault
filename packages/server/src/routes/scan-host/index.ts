@@ -19,6 +19,8 @@ import type {
 import { emitPiScanGiftReveal } from "../../lib/pi-scan/gift-reveal";
 import { PiScanStartError } from "../../lib/pi-scan/errors";
 import { loadScanHostContext } from "../../lib/scan-host/context";
+import { isSorterLedsEnabledFor } from "../devices/shared";
+import { isLedRulesEnabledFor } from "../led-rules/shared";
 import { acquireHostScanLock, releaseHostScanLock } from "../../lib/scan-lock";
 import { activateScanCollection, activateScanPreset } from "../../lib/scan-targets";
 import { emitToOrg } from "../../lib/session-stream";
@@ -76,9 +78,11 @@ export const scanHostRouter = new Hono<AppEnv>()
   .post("/context", markRequestAsReadOnly, async (c) => {
     const body = await c.req.json<ScanHostContextRequest>();
     const orgId = c.get("orgId");
+    const isSorterLedsEnabled = await isSorterLedsEnabledFor(c);
+    const isLedRulesEnabled = await isLedRulesEnabledFor(c);
     try {
       const data = await authQuery(c.get("jwtClaims"), (tx) =>
-        loadScanHostContext(tx, orgId, body.collectionGuid, body.hardwareId),
+        loadScanHostContext(tx, orgId, body.collectionGuid, body.hardwareId, isSorterLedsEnabled, isLedRulesEnabled),
       );
       return c.json({ success: true, data });
     } catch (error) {
@@ -136,13 +140,15 @@ export const scanHostRouter = new Hono<AppEnv>()
   .post("/apply-target", async (c) => {
     const body = await c.req.json<ScanHostApplyTargetRequest>();
     const orgId = c.get("orgId");
+    const isSorterLedsEnabled = await isSorterLedsEnabledFor(c);
+    const isLedRulesEnabled = await isLedRulesEnabledFor(c);
     try {
       const data = await authQuery(c.get("jwtClaims"), async (tx) => {
         if (body.presetGuid && !(await activateScanPreset(tx, orgId, body.presetGuid)))
           throw new PiScanStartError("Preset not found.", "invalid", 400);
         if (body.activatesCollection && !(await activateScanCollection(tx, orgId, body.collectionGuid)))
           throw new PiScanStartError("Collection not found.", "invalid", 400);
-        return loadScanHostContext(tx, orgId, body.collectionGuid, body.hardwareId);
+        return loadScanHostContext(tx, orgId, body.collectionGuid, body.hardwareId, isSorterLedsEnabled, isLedRulesEnabled);
       });
       if (body.activatesCollection) emitToOrg(orgId, "collections_changed", { guid: body.collectionGuid });
       return c.json({ success: true, data });

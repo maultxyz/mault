@@ -23,6 +23,7 @@ export const THEME_COLORS: ThemeColorOption[] = [
 ];
 
 export const BUSINESS_PRICING_SETTINGS_KEY = "pricing";
+export const LED_RULES_SETTINGS_KEY = "ledRules";
 
 export const SETTINGS_SECTION_LINKS: SettingsSectionLink[] = [
   { path: "/settings/general", key: "general", icon: "adjust" },
@@ -33,6 +34,7 @@ export const SETTINGS_SECTION_LINKS: SettingsSectionLink[] = [
   { path: "/settings/profile-page", key: "profilePage", icon: "share" },
   { path: "/settings/billing", key: "billing", icon: "check" },
   { path: "/settings/sounds", key: "sounds", icon: "music" },
+  { path: "/settings/led-rules", key: "ledRules", icon: "adjust" },
   { path: "/settings/notifications", key: "notifications", icon: "bell" },
   { path: "/settings/integrations", key: "integrations", icon: "connection" },
   { path: "/settings/webhooks", key: "webhooks", icon: "external" },

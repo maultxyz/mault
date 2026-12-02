@@ -24,9 +24,10 @@ import { searchLocally } from "@/features/search/lib/global-search";
 import { storageLocationsQueryOptions } from "@/features/storage/api/storage";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { usePricing } from "@/hooks/use-pricing";
+import { useLedRulesEnabled } from "@/features/led-rules/api/use-led-rules-enabled";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { SEARCH_DEBOUNCE_MS } from "@/lib/constants/collections";
-import { SETTINGS_SECTION_LINKS } from "@/lib/constants/settings";
+import { LED_RULES_SETTINGS_KEY, SETTINGS_SECTION_LINKS } from "@/lib/constants/settings";
 import { SPACING } from "@/lib/constants/theme";
 import { absoluteUrl } from "@/lib/url";
 import type { AddCardTargetRouteParams } from "@/lib/interfaces/search";
@@ -65,12 +66,17 @@ export default function GlobalSearchScreen() {
   const catalog = useCatalogCardSearch(catalogGames, debouncedQuery, searchesCatalog);
   const locations = useQuery(storageLocationsQueryOptions(orgId, true));
   const cards = useInfiniteQuery(ownedCardSearchQueryOptions(orgId, debouncedQuery, selectedGameKey, searchesCards));
+  const isLedRulesEnabled = useLedRulesEnabled();
   const localResults = useMemo(
     () =>
-      searchLocally(query, searchableCollections, locations.data ?? [], SETTINGS_SECTION_LINKS, (section) =>
-        t(`settings.sections.${section.key}.title`),
+      searchLocally(
+        query,
+        searchableCollections,
+        locations.data ?? [],
+        SETTINGS_SECTION_LINKS.filter((section) => isLedRulesEnabled || section.key !== LED_RULES_SETTINGS_KEY),
+        (section) => t(`settings.sections.${section.key}.title`),
       ),
-    [query, searchableCollections, locations.data, t],
+    [query, searchableCollections, locations.data, t, isLedRulesEnabled],
   );
   const cardResults = searchesCards ? (cards.data?.pages.flatMap((page) => page.results) ?? []) : [];
   const catalogResults = searchesCatalog ? catalog.results : [];

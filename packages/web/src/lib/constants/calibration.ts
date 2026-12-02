@@ -231,3 +231,5 @@ export const SYSTEM_BENCHMARK_RATING_BADGE_VARIANTS: Record<
   typical: "secondary",
   slow: "warning",
 };
+
+export const SORTER_LED_PREVIEW_DEBOUNCE_MS = 150;

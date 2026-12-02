@@ -234,5 +234,7 @@ export async function getPaidPlanPrices(): Promise<PaidPlanPrices> {
 }
 export const FREE_PLAN_MAX_SOUND_RULES =
   Number(process.env.FREE_PLAN_MAX_SOUND_RULES) || 1;
+export const FREE_PLAN_MAX_LED_RULES =
+  Number(process.env.FREE_PLAN_MAX_LED_RULES) || 1;
 export const FREE_PLAN_MAX_NOTIFICATION_RULES =
   Number(process.env.FREE_PLAN_MAX_NOTIFICATION_RULES) || 1;

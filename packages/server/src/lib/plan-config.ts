@@ -29,12 +29,14 @@ import {
   ENTHUSIAST_PLAN_MAX_CONNECTED_SORTERS,
   ENTHUSIAST_PLAN_MAX_NOTIFICATION_RULES,
   ENTHUSIAST_PLAN_MAX_SOUND_RULES,
+  ENTHUSIAST_PLAN_MAX_LED_RULES,
 } from "./constants/billing";
 import {
   FREE_PLAN_DAILY_SCAN_LIMIT,
   FREE_PLAN_MAX_CONNECTED_SORTERS,
   FREE_PLAN_MAX_NOTIFICATION_RULES,
   FREE_PLAN_MAX_SOUND_RULES,
+  FREE_PLAN_MAX_LED_RULES,
   isBillingEnabled,
 } from "./stripe";
 
@@ -58,6 +60,7 @@ export function defaultPlanConfig(): PlanConfig {
         membersPerOrg: null,
         connectedSorters: FREE_PLAN_MAX_CONNECTED_SORTERS,
         soundRules: FREE_PLAN_MAX_SOUND_RULES,
+        ledRules: FREE_PLAN_MAX_LED_RULES,
         notificationRules: FREE_PLAN_MAX_NOTIFICATION_RULES,
         collections: null,
       },
@@ -80,6 +83,7 @@ export function defaultPlanConfig(): PlanConfig {
         membersPerOrg: null,
         connectedSorters: ENTHUSIAST_PLAN_MAX_CONNECTED_SORTERS,
         soundRules: ENTHUSIAST_PLAN_MAX_SOUND_RULES,
+        ledRules: ENTHUSIAST_PLAN_MAX_LED_RULES,
         notificationRules: ENTHUSIAST_PLAN_MAX_NOTIFICATION_RULES,
         collections: null,
       },
@@ -102,6 +106,7 @@ export function defaultPlanConfig(): PlanConfig {
         membersPerOrg: null,
         connectedSorters: null,
         soundRules: null,
+        ledRules: null,
         notificationRules: null,
         collections: null,
       },
@@ -124,6 +129,7 @@ export function defaultPlanConfig(): PlanConfig {
         membersPerOrg: null,
         connectedSorters: null,
         soundRules: null,
+        ledRules: null,
         notificationRules: null,
         collections: null,
       },

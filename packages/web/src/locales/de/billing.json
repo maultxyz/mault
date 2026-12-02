@@ -25,6 +25,7 @@
       "membersPerOrg": "Mitglieder pro Organisation",
       "connectedSorters": "Gleichzeitig verbundene Sortierer",
       "soundRules": "Sound-Regeln",
+      "ledRules": "LED-Regeln",
       "notificationRules": "Discord-Benachrichtigungsregeln",
       "collections": "Sammlungen",
       "chaosSort": "Chaos-Sortierung",

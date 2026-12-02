@@ -1,6 +1,7 @@
 import {
   IconAdjustments,
   IconBrandDiscord,
+  IconBulb,
   IconBuilding,
   IconBuildingStore,
   IconCpu,
@@ -22,6 +23,7 @@ export const SETTINGS_PATHS = {
   business: "/app/settings/business",
   profile: "/app/settings/profile",
   sounds: "/app/settings/sounds",
+  "led-rules": "/app/settings/led-rules",
   notifications: "/app/settings/notifications",
   integrations: "/app/settings/integrations",
   "raspberry-pis": "/app/settings/raspberry-pis",
@@ -51,6 +53,12 @@ export const SETTINGS_SECTIONS = [
   { path: "pricing", icon: IconCurrencyDollar, labelKey: "sections.pricing" },
   { path: "business", icon: IconBuildingStore, labelKey: "sections.business" },
   { path: "sounds", icon: IconVolume, labelKey: "sections.sounds" },
+  {
+    path: "led-rules",
+    icon: IconBulb,
+    labelKey: "sections.ledRules",
+    featureFlag: "ledRules",
+  },
   {
     path: "notifications",
     icon: IconBrandDiscord,

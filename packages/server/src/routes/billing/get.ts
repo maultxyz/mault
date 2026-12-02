@@ -6,7 +6,7 @@ import { and, count, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { authProvider } from "../../auth";
 import { authQuery } from "../../db";
-import { notificationRules, orgBilling, soundRules } from "../../db/schema";
+import { ledRules, notificationRules, orgBilling, soundRules } from "../../db/schema";
 import {
   countLiveCollections,
 } from "../../lib/collection-limit";
@@ -23,7 +23,7 @@ import {
 import { currentPreviewPlan } from "../../lib/plan-preview";
 import { isLegacyPricingActive } from "../../lib/pricing-mode";
 import { getShareLinkLengths } from "../../lib/share-link-lengths";
-import { resolvedFeatureFlags } from "../../lib/feature-flags";
+import { isFeatureEnabled, resolvedFeatureFlags } from "../../lib/feature-flags";
 import {
   dailyScanLimitForPlan,
   getScansThisMonth,
@@ -61,6 +61,10 @@ export const getBillingRoute = new Hono<AppEnv>().get(
         .where(
           and(eq(soundRules.orgId, orgId), eq(soundRules.isDeleted, false)),
         );
+      const [{ ledRuleCount }] = await tx
+        .select({ ledRuleCount: count() })
+        .from(ledRules)
+        .where(and(eq(ledRules.orgId, orgId), eq(ledRules.isDeleted, false)));
       const [{ notificationRuleCount }] = await tx
         .select({ notificationRuleCount: count() })
         .from(notificationRules)
@@ -103,6 +107,9 @@ export const getBillingRoute = new Hono<AppEnv>().get(
           maxConnectedSorters: connectedSorterLimitForPlan(plan),
           maxSoundRules: planLimit(plan, "soundRules"),
           soundRuleCount,
+          ...(isFeatureEnabled("ledRules", { orgId, isStaff })
+            ? { maxLedRules: planLimit(plan, "ledRules"), ledRuleCount }
+            : {}),
           maxNotificationRules: planLimit(plan, "notificationRules"),
           notificationRuleCount,
           maxCollections: planLimit(plan, "collections"),

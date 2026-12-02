@@ -38,6 +38,7 @@ import {
   notificationRules,
   soundClips,
   soundRules,
+  ledRules,
   storageLocations,
   webhookEndpoints,
 } from "../db/schema";
@@ -148,6 +149,7 @@ export async function purgeOrgData(
   await tx.delete(webhookEndpoints).where(eq(webhookEndpoints.orgId, orgId));
   await tx.delete(unmatchedCards).where(eq(unmatchedCards.orgId, orgId));
   await tx.delete(soundRules).where(eq(soundRules.orgId, orgId));
+  await tx.delete(ledRules).where(eq(ledRules.orgId, orgId));
   await tx
     .delete(notificationRules)
     .where(eq(notificationRules.orgId, orgId));

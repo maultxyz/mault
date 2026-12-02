@@ -1,4 +1,5 @@
 import {
+  clampSorterLedBrightness,
   computeBinCount,
   DEFAULT_CHANNEL_LAYOUT,
   DEVICE_NAME_MAX_LENGTH,
@@ -17,7 +18,7 @@ import {
   requireOrg,
   type AppEnv,
 } from "../../middleware/auth";
-import { toDevice } from "./shared";
+import { isSorterLedsEnabledFor, toDevice, withSorterLedFields } from "./shared";
 
 export const editDeviceRoute = new Hono<AppEnv>().put(
   "/:guid",
@@ -46,7 +47,13 @@ export const editDeviceRoute = new Hono<AppEnv>().put(
       pipelinedFeed?: boolean;
       autoConnect?: boolean;
       testOnConnect?: boolean;
+      ledBrightness?: number;
     }>();
+    const isSorterLedsEnabled = await isSorterLedsEnabledFor(c);
+    const ledBrightness =
+      isSorterLedsEnabled && Number.isFinite(body.ledBrightness)
+        ? clampSorterLedBrightness(body.ledBrightness!)
+        : null;
     if (
       "channelLayout" in body &&
       body.channelLayout !== DEFAULT_CHANNEL_LAYOUT
@@ -145,6 +152,7 @@ export const editDeviceRoute = new Hono<AppEnv>().put(
           typeof body.testOnConnect === "boolean"
             ? body.testOnConnect
             : device.testOnConnect,
+        ledBrightness: ledBrightness ?? device.ledBrightness,
         moduleCount:
           "moduleCount" in body && body.moduleCount != null
             ? Math.min(
@@ -199,7 +207,10 @@ export const editDeviceRoute = new Hono<AppEnv>().put(
       return {
         success: true,
         message: "Saved device.",
-        data: toDevice({ ...device, ...merged, updatedAt }),
+        data: withSorterLedFields(
+          toDevice({ ...device, ...merged, updatedAt }),
+          isSorterLedsEnabled,
+        ),
       };
     });
     return c.json(result);
