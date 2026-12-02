@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from .core import FEEDER_DEFAULTS, MODULE_DEFAULTS, Controller
+from .core import FEEDER_DEFAULTS, MODULE_DEFAULTS, VERSION, Controller
 from .hardware import Hardware
 from .server import ControllerServer
 
@@ -583,7 +583,7 @@ class SocketTests(unittest.IsolatedAsyncioTestCase):
         writer.write(b'{"seq":7,"getStatus":true}\n')
         reply = json.loads(await asyncio.wait_for(reader.readline(), 1))
         self.assertEqual(reply["seq"], 7)
-        self.assertEqual(reply["version"], "pi-0.3.0")
+        self.assertEqual(reply["version"], VERSION)
         other_reader, other_writer = await asyncio.open_unix_connection(self.path)
         self.assertEqual(json.loads(await other_reader.readline())["error"], "busy")
         other_writer.close()
