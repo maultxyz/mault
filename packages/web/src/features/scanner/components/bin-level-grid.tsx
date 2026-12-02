@@ -89,6 +89,7 @@ export function BinLevelGrid({ className }: BinLevelGridProps) {
       <EmptyBinToLocationDialog
         binNumber={confirmBin}
         preferLocation={!!selectedSet?.isChaosMode}
+        asksForLocation={!selectedSet?.isRepackMode}
         collectionGuid={activeCollection?.guid}
         onOpenChange={(open) => {
           if (!open) setConfirmBin(null);

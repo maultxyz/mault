@@ -1,5 +1,6 @@
 import { apiPost } from "@/lib/api/client";
 import { CARD_RESERVATIONS_QUERY_KEY } from "@/lib/constants/card-reservations";
+import { BLOCKED_GUESTS_QUERY_KEY } from "@/lib/constants/guest-moderation";
 import { TRADE_OFFERS_QUERY_KEY } from "@/lib/constants/trade-offers";
 import type { GuestBlockChange, GuestReportSubmission } from "@/lib/interfaces/guest-moderation";
 import { toast } from "@/lib/toast";
@@ -34,6 +35,7 @@ function setTargetBlocked(queryClient: QueryClient, target: GuestModerationTarge
 function refreshModeratedLists(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: [TRADE_OFFERS_QUERY_KEY] });
   void queryClient.invalidateQueries({ queryKey: [CARD_RESERVATIONS_QUERY_KEY] });
+  void queryClient.invalidateQueries({ queryKey: [BLOCKED_GUESTS_QUERY_KEY] });
 }
 
 export function useGuestBlock() {

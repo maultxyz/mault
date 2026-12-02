@@ -29,6 +29,7 @@ import {
   DEFAULT_SCAN_REGION,
   getCatchAllBin,
   getChaosBins,
+  getRepackPackBins,
   hasMaxCopiesBins,
   classifyFeedReply,
   classifyRouteReply,
@@ -302,6 +303,20 @@ export function useScanSession({
     (binNumbers: number[]) => {
       setFullBinNumbers(binNumbers);
       pause("bin-full", binNumbers.join(", "));
+    },
+    [pause],
+  );
+  const pauseForCompletePacks = useCallback(
+    (configs: BinConfig[]) => {
+      const set = latestRef.current.set;
+      setFullBinNumbers(
+        set
+          ? getRepackPackBins(configs, set)
+              .map((bin) => bin.binNumber)
+              .sort((a, b) => a - b)
+          : [],
+      );
+      pause("repack-complete");
     },
     [pause],
   );
@@ -834,7 +849,7 @@ export function useScanSession({
         prepare: () => plan,
         hold: async (plan) => {
           if (plan.action !== "pause") return false;
-          if (plan.reason === "all-packs-complete") pause("repack-complete");
+          if (plan.reason === "all-packs-complete") pauseForCompletePacks(configs);
           else if (plan.reason === "all-chaos-bins-full") {
             pauseForFullBins(getChaosBins(configs).map((bin) => bin.binNumber));
           } else pauseForFullBins(plan.bin ? [plan.bin.binNumber] : []);
@@ -899,7 +914,7 @@ export function useScanSession({
                 : old,
           );
 
-          if (filledPack) pause("repack-complete");
+          if (filledPack) pauseForCompletePacks(configs);
           if (record.binNumber != null)
             lastScannedCardBinRef.current = record.binNumber;
           if (record.binNumber != null && ctx.sorter.isReady)
@@ -1028,6 +1043,7 @@ export function useScanSession({
       handleSaveResult,
       isBinFull,
       pause,
+      pauseForCompletePacks,
       pauseForFullBins,
       pushFeed,
       sendToBin,
@@ -1416,7 +1432,9 @@ export function useScanSession({
     try {
       const collectionGuid = ctx.collection?.guid;
       const storesInClaimedLocations =
-        !!collectionGuid && ctx.configs.some((config) => config.claimedStorageLocation != null);
+        !!collectionGuid &&
+        !ctx.set?.isRepackMode &&
+        ctx.configs.some((config) => config.claimedStorageLocation != null);
       await emptyBins(
         fullBinNumbers,
         ctx.collection?.game?.guid,
@@ -1429,6 +1447,10 @@ export function useScanSession({
       binCountsRef.current.set(binNumber, 0);
       binStorageBatchStartsRef.current.delete(binNumber);
     }
+    const emptiedBins = new Set(fullBinNumbers);
+    binContentsRef.current = binContentsRef.current.filter(
+      (entry) => !emptiedBins.has(entry.binNumber),
+    );
     binCountsLoadRef.current += 1;
     setFullBinNumbers([]);
     await queryClient.invalidateQueries({

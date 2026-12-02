@@ -39,6 +39,7 @@
     "stepTitle": "Empty bin {{bin}} ({{index}} of {{total}})",
     "confirmNext": "Empty bin, next",
     "confirmResume": "Empty bin and resume",
+    "packDescription": "Take the pack out of bin {{bin}}. Packs aren't put in a storage location, so this only resets the bin's count to zero.",
     "lockedDescription": "This resets bin {{bin}}'s fill counter to zero. Make sure you've taken the cards out first.",
     "claimedHint": "Suggested because this bin fills {{location}}.",
     "claimOverflow": "This bin holds {{count}} cards but {{location}} only has room for {{room}}."

@@ -39,6 +39,7 @@
     "stepTitle": "Fach {{bin}} leeren ({{index}} von {{total}})",
     "confirmNext": "Fach leeren, weiter",
     "confirmResume": "Fach leeren und fortsetzen",
+    "packDescription": "Nimm das Pack aus Fach {{bin}}. Packs kommen an keinen Lagerort, daher wird nur der Zähler des Fachs auf null gesetzt.",
     "lockedDescription": "Damit wird der Füllzähler von Fach {{bin}} auf null gesetzt. Nimm die Karten vorher heraus.",
     "claimedHint": "Vorgeschlagen, weil dieses Fach {{location}} füllt.",
     "claimOverflow": "Dieses Fach enthält {{count}} Karten, aber {{location}} hat nur Platz für {{room}}."

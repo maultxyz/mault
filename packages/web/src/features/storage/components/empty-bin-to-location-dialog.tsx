@@ -45,6 +45,7 @@ export function EmptyBinToLocationDialog({
   description,
   dismissLabel,
   preferLocation = true,
+  asksForLocation = true,
   collectionGuid,
   onOpenChange,
   onConfirm,
@@ -52,7 +53,8 @@ export function EmptyBinToLocationDialog({
   const { t } = useTranslation("storage");
   const { locations, isLoading: locationsLoading, create } =
     useStorageLocations();
-  const { isLocked } = useStorageAccess();
+  const { isLocked: isStorageLocked } = useStorageAccess();
+  const isLocked = isStorageLocked || !asksForLocation;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { configs } = useBinConfigs();
   const fillLevels = useBinFillLevels();
@@ -161,9 +163,11 @@ export function EmptyBinToLocationDialog({
             {description ??
               (step
                 ? t("emptyDialog.allFullDescription", { bin: binNumber })
-                : isLocked
-                  ? t("emptyDialog.lockedDescription", { bin: binNumber })
-                  : t("emptyDialog.description"))}
+                : !asksForLocation
+                  ? t("emptyDialog.packDescription", { bin: binNumber })
+                  : isLocked
+                    ? t("emptyDialog.lockedDescription", { bin: binNumber })
+                    : t("emptyDialog.description"))}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -171,7 +175,7 @@ export function EmptyBinToLocationDialog({
           onSubmit={form.handleSubmit(handleSubmit)}
           className="flex flex-col gap-4 md:gap-2"
         >
-          {isLocked ? (
+          {!asksForLocation ? null : isLocked ? (
             <p className="text-xs text-foreground/70">
               <StorageUpgradeNote />
             </p>

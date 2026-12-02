@@ -10,6 +10,7 @@ import { widgetSummaryQueryOptions } from "@/features/home/api/widget-summary";
 import { HomeCardRail } from "@/features/home/components/home-card-rail";
 import { HomeDashboardSkeleton } from "@/features/home/components/home-dashboard-skeleton";
 import { HomeHighlightRow } from "@/features/home/components/home-highlight-row";
+import { ScanCalendarHeatmap } from "@/features/home/components/scan-calendar-heatmap";
 import { usePendingTradeOffers } from "@/features/trade-offers/api/trade-offers";
 import { ColumnChart } from "@/features/stats/components/column-chart";
 import { ValueHero } from "@/features/stats/components/value-hero";
@@ -253,16 +254,20 @@ export function HomeDashboard() {
                     </dd>
                   </div>
                 </dl>
-                <ColumnChart
-                  ariaLabel={t("activity.chartLabel")}
-                  data={overviewData.scansByDay.map((day) => ({
-                    key: day.date,
-                    label: formatDay(day.date, locale),
-                    value: day.count,
-                  }))}
-                  formatValue={(value) => t("activity.scans", { count: value })}
-                  endLabel={t("activity.today")}
-                />
+                {overviewData.scanCalendar ? (
+                  <ScanCalendarHeatmap days={overviewData.scanCalendar} />
+                ) : (
+                  <ColumnChart
+                    ariaLabel={t("activity.chartLabel")}
+                    data={overviewData.scansByDay.map((day) => ({
+                      key: day.date,
+                      label: formatDay(day.date, locale),
+                      value: day.count,
+                    }))}
+                    formatValue={(value) => t("activity.scans", { count: value })}
+                    endLabel={t("activity.today")}
+                  />
+                )}
               </div>
             </section>
           )}

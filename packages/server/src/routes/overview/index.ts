@@ -3,14 +3,25 @@ import {
   isCollectionValueSnapshotDue,
   writeCollectionValueSnapshots,
 } from "../../lib/collection-value-snapshots";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 import { loadCachedOrgOverview } from "../../lib/org-overview";
 import { loadCachedWidgetSummary } from "../../lib/widget-summary";
-import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import {
+  isPlatformStaff,
+  requireAuth,
+  requireOrg,
+  type AppEnv,
+} from "../../middleware/auth";
 
 const router = new Hono<AppEnv>()
   .get("/", requireAuth, requireOrg, async (c) => {
-    const data = await loadCachedOrgOverview(c.get("jwtClaims"), c.get("orgId"));
-    return c.json({ success: true, data });
+    const orgId = c.get("orgId");
+    const { scanCalendar, ...overview } = await loadCachedOrgOverview(c.get("jwtClaims"), orgId);
+    const showsScanCalendar = isFeatureEnabled("scanCalendar", {
+      orgId,
+      isStaff: await isPlatformStaff(c.get("userId")),
+    });
+    return c.json({ success: true, data: showsScanCalendar ? { ...overview, scanCalendar } : overview });
   })
   .get("/widgets", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");

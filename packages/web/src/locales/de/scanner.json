@@ -661,7 +661,11 @@
     "liveNow": "Gerade live"
   },
   "repackCompleteDialog": {
-    "description": "Alle Packs sind fertig, deshalb ist das Scannen pausiert. Nimm das Pack aus Fach {{bin}} und wähle, wohin es kommt. Jede Karte wird dort in der Reihenfolge erfasst, in der sie gescannt wurde."
+    "title": "Alle Packs fertig",
+    "description_one": "Das Scannen ist pausiert. Nimm das Pack aus Fach {{bins}} und leere es, um die nächste Runde zu starten. Packs kommen an keinen Lagerort.",
+    "description_other": "Das Scannen ist pausiert. Nimm die Packs aus den Fächern {{bins}} und leere alle, um die nächste Runde zu starten. Packs kommen an keinen Lagerort.",
+    "notNow": "Nicht jetzt",
+    "emptyAll": "Alle leeren und fortsetzen"
   },
   "binLimitDialog": {
     "title": "Fach {{number}} ist voll",

@@ -30,7 +30,8 @@ export function BinStatusMeter() {
     BIN_LEVELS_EXPANDED_STORAGE_KEY,
   );
   const collapsed = !expanded;
-  const { isLocked: storageLocked } = useStorageAccess();
+  const { isLocked: isStorageLocked } = useStorageAccess();
+  const skipsStorageLocation = isStorageLocked || !!selectedSet?.isRepackMode;
   const summary = useMemo(() => summarizeBinLevels(levels), [levels]);
   const canResetAutoAssignedRules = !!sets.find((set) => set.isActive)
     ?.autoAssignField;
@@ -108,7 +109,7 @@ export function BinStatusMeter() {
       {!collapsed && <BinLevelGrid />}
 
       <EmptyAllBinsDialog
-        open={confirmAll && !storageLocked}
+        open={confirmAll && !skipsStorageLocation}
         bins={levels.filter((level) => level.count > 0)}
         preferLocation={!!selectedSet?.isChaosMode}
         collectionGuid={activeCollection?.guid}
@@ -123,7 +124,7 @@ export function BinStatusMeter() {
       />
 
       <DeleteDialog
-        open={confirmAll && storageLocked}
+        open={confirmAll && skipsStorageLocation}
         onOpenChange={setConfirmAll}
         title={t("binStatusMeter.emptyAllTitle")}
         description={t("binStatusMeter.emptyAllDescription", {

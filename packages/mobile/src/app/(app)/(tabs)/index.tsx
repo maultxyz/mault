@@ -23,6 +23,7 @@ import { HomeCardRail } from "@/features/home/components/home-card-rail";
 import { HomeHero } from "@/features/home/components/home-hero";
 import { HomeHighlightRow } from "@/features/home/components/home-highlight-row";
 import { HomeTopCardsList } from "@/features/home/components/home-top-cards-list";
+import { ScanCalendarHeatmap } from "@/features/home/components/scan-calendar-heatmap";
 import { useWarmScanModels } from "@/features/scanner/api/use-warm-scan-models";
 import { pendingTradeOffersQueryOptions } from "@/features/trade-offers/api/trade-offers";
 import { ColumnChart } from "@/features/stats/components/column-chart";
@@ -269,19 +270,23 @@ export default function HomeScreen() {
                     label={t("home.activity.lastDays", { count: overviewData.scansByDay.length })}
                   />
                 </View>
-                <ColumnChart
-                  data={overviewData.scansByDay.map((day) => ({
-                    key: day.date,
-                    label: new Date(`${day.date}T00:00:00Z`).toLocaleDateString(locale, {
-                      month: "short",
-                      day: "numeric",
-                      timeZone: "UTC",
-                    }),
-                    value: day.count,
-                  }))}
-                  formatValue={(value) => t("home.activity.scans", { count: value })}
-                  accessibilityLabel={t("home.activity.chartLabel", { count: overviewData.scansByDay.length })}
-                />
+                {overviewData.scanCalendar ? (
+                  <ScanCalendarHeatmap days={overviewData.scanCalendar} />
+                ) : (
+                  <ColumnChart
+                    data={overviewData.scansByDay.map((day) => ({
+                      key: day.date,
+                      label: new Date(`${day.date}T00:00:00Z`).toLocaleDateString(locale, {
+                        month: "short",
+                        day: "numeric",
+                        timeZone: "UTC",
+                      }),
+                      value: day.count,
+                    }))}
+                    formatValue={(value) => t("home.activity.scans", { count: value })}
+                    accessibilityLabel={t("home.activity.chartLabel", { count: overviewData.scansByDay.length })}
+                  />
+                )}
               </Surface>
             </View>
           ) : null}

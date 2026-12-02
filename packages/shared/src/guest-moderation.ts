@@ -1,3 +1,4 @@
+import { BLOCKED_GUESTS_PATH } from "./constants/guest-moderation.constant";
 import type {
   GuestModerationEndpoint,
   GuestModerationTarget,
@@ -11,4 +12,8 @@ export function guestModerationPath(
   return target.source === "tradeOffer"
     ? `/trade-offers/${encodedGuid}/${endpoint}`
     : `/business/reservations/requests/${encodedGuid}/${endpoint}`;
+}
+
+export function blockedGuestPath(guid: string): string {
+  return `${BLOCKED_GUESTS_PATH}/${encodeURIComponent(guid)}`;
 }

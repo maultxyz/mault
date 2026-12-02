@@ -926,7 +926,7 @@
       },
       "repack-complete": {
         "title": "Paquets terminés",
-        "description": "Tous les bacs de paquets sont pleins. Vide-les, puis touche Reprendre pour lancer le tour suivant."
+        "description": "Tous les bacs de paquets sont pleins. Sors les paquets, puis touche Vider tous les bacs pour lancer le tour suivant."
       },
       "bin-data-unavailable": {
         "title": "Niveaux des bacs indisponibles",
@@ -1072,6 +1072,7 @@
     },
     "emptyBin": {
       "action": "Marquer comme vide",
+      "emptyAllAction": "Vider tous les bacs",
       "confirmTitle": "Marquer le bac {{bins}} comme vide ?",
       "confirmDescription": "Fais-le seulement après avoir retiré les cartes. Le compteur du bac repart de zéro.",
       "confirm": "Marquer comme vide",
@@ -1265,7 +1266,13 @@
       "scans_other": "{{count}} scans",
       "chartLabel": "Scans par jour sur les {{count}} derniers jours",
       "lastDays_one": "{{count}} dernier jour",
-      "lastDays_other": "{{count}} derniers jours"
+      "lastDays_other": "{{count}} derniers jours",
+      "calendarLabel": "Scans par jour sur la dernière année : {{scans}}.",
+      "calendarBusiestDay": "Jour le plus actif : {{date}}, {{scans}}.",
+      "yearTotal_one": "{{count}} scan sur la dernière année",
+      "yearTotal_other": "{{count}} scans sur la dernière année",
+      "less": "Moins",
+      "more": "Plus"
     },
     "topCards": "Meilleures cartes",
     "recentScans": "Scannées récemment",
@@ -5985,6 +5992,17 @@
     "sendReport": "Envoyer le signalement",
     "reported": "Signalement envoyé. Merci de nous avoir prévenus.",
     "reportFailed": "Impossible d'envoyer le signalement. Réessayez.",
-    "blockedLabel": "Bloqué"
+    "blockedLabel": "Bloqué",
+    "blockedList": {
+      "heading": "Personnes bloquées",
+      "description": "Ces personnes ne peuvent pas envoyer d'offres d'échange ni de demandes de réservation à votre organisation.",
+      "empty": "Vous n'avez bloqué personne.",
+      "blockedOn": "Bloqué le {{date}}",
+      "unblock": "Débloquer",
+      "unblockLabel": "Débloquer {{name}}",
+      "loadFailed": "Impossible de charger les personnes bloquées.",
+      "unblockTitle": "Débloquer {{name}} ?",
+      "unblockDescription": "Cette personne pourra de nouveau vous envoyer des offres d'échange et des demandes de réservation."
+    }
   }
 }

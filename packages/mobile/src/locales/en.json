@@ -926,7 +926,7 @@
       },
       "repack-complete": {
         "title": "Packs complete",
-        "description": "Every pack bin is full. Empty them, then tap Resume to start the next round."
+        "description": "Every pack bin is full. Take the packs out, then tap Empty all bins to start the next round."
       },
       "bin-data-unavailable": {
         "title": "Bin levels unavailable",
@@ -1072,6 +1072,7 @@
     },
     "emptyBin": {
       "action": "Mark empty",
+      "emptyAllAction": "Empty all bins",
       "confirmTitle": "Mark bin {{bins}} empty?",
       "confirmDescription": "Only do this after taking the cards out. The bin's count starts again from zero.",
       "confirm": "Mark empty",
@@ -1265,7 +1266,13 @@
       "scans_other": "{{count}} scans",
       "chartLabel": "Scans per day for the last {{count}} days",
       "lastDays_one": "Last {{count}} day",
-      "lastDays_other": "Last {{count}} days"
+      "lastDays_other": "Last {{count}} days",
+      "calendarLabel": "Scans per day over the last year: {{scans}}.",
+      "calendarBusiestDay": "Busiest day: {{date}}, {{scans}}.",
+      "yearTotal_one": "{{count}} scan in the last year",
+      "yearTotal_other": "{{count}} scans in the last year",
+      "less": "Less",
+      "more": "More"
     },
     "topCards": "Top cards",
     "recentScans": "Recently scanned",
@@ -5985,6 +5992,17 @@
     "sendReport": "Send report",
     "reported": "Report sent. Thanks for letting us know.",
     "reportFailed": "Couldn't send the report. Try again.",
-    "blockedLabel": "Blocked"
+    "blockedLabel": "Blocked",
+    "blockedList": {
+      "heading": "Blocked people",
+      "description": "These people can't send your organization trade offers or reservation requests.",
+      "empty": "You haven't blocked anyone.",
+      "blockedOn": "Blocked {{date}}",
+      "unblock": "Unblock",
+      "unblockLabel": "Unblock {{name}}",
+      "loadFailed": "Couldn't load blocked people.",
+      "unblockTitle": "Unblock {{name}}?",
+      "unblockDescription": "They'll be able to send you trade offers and reservation requests again."
+    }
   }
 }

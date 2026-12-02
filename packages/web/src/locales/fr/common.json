@@ -912,6 +912,15 @@
     "sendReport": "Envoyer le signalement",
     "reported": "Signalement envoyé. Merci de nous avoir prévenus.",
     "reportFailed": "Impossible d'envoyer le signalement. Réessayez.",
-    "undo": "Annuler"
+    "undo": "Annuler",
+    "blockedList": {
+      "heading": "Personnes bloquées",
+      "description": "Ces personnes ne peuvent pas envoyer d'offres d'échange ni de demandes de réservation à votre organisation.",
+      "empty": "Vous n'avez bloqué personne.",
+      "blockedOn": "Bloqué le {{date}}",
+      "unblock": "Débloquer",
+      "unblockLabel": "Débloquer {{name}}",
+      "loadFailed": "Impossible de charger les personnes bloquées."
+    }
   }
 }

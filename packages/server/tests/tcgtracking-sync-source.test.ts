@@ -62,3 +62,18 @@ test("a cancelled sync still rethrows the primary error", async (context) => {
   );
   assert.equal(syncFetchIncompleteReasons().length, 0);
 });
+
+test("cards that came back without details are linked from their stored data", async (context) => {
+  mockStoredCardsAndCatalog(context);
+  const partialSource: SyncSource = {
+    ...failingSource(),
+    fetchCards: async () => [
+      { id: "stored", name: "Card 1", setCode: "test", imageUrl: undefined, hasPartialData: true, data: JSON.stringify({ id: "stored", name: "Card 1" }) },
+    ],
+  };
+  const cards = await withTcgtrackingSync(partialSource).fetchCards("https://primary.test", () => {}, "en");
+  assert.deepEqual(cards.map(({ id }) => id), ["stored"]);
+  assert.equal(cards[0].hasPartialData, true);
+  assert.equal(JSON.parse(cards[0].data).set_name, "Test Set");
+  assert.equal(JSON.parse(cards[0].data).tcgtrackingProductId, 11);
+});

@@ -391,3 +391,4 @@ export * from "./jwt";
 export * from "./card-activity";
 export * from "./interfaces/card-activity.interface";
 export * from "./constants/card-activity.constant";
+export * from "./scan-calendar";

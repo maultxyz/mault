@@ -926,7 +926,7 @@
       },
       "repack-complete": {
         "title": "Packs vollständig",
-        "description": "Alle Pack-Fächer sind voll. Leere sie und tippe dann auf Fortsetzen, um die nächste Runde zu starten."
+        "description": "Alle Pack-Fächer sind voll. Nimm die Packs heraus und tippe dann auf Alle Fächer leeren, um die nächste Runde zu starten."
       },
       "bin-data-unavailable": {
         "title": "Füllstände nicht verfügbar",
@@ -1072,6 +1072,7 @@
     },
     "emptyBin": {
       "action": "Als leer markieren",
+      "emptyAllAction": "Alle Fächer leeren",
       "confirmTitle": "Fach {{bins}} als leer markieren?",
       "confirmDescription": "Mach das erst, nachdem du die Karten herausgenommen hast. Die Zählung des Fachs beginnt wieder bei null.",
       "confirm": "Als leer markieren",
@@ -1265,7 +1266,13 @@
       "scans_other": "{{count}} Scans",
       "chartLabel": "Scans pro Tag in den letzten {{count}} Tagen",
       "lastDays_one": "Letzte {{count}} Tag",
-      "lastDays_other": "Letzte {{count}} Tage"
+      "lastDays_other": "Letzte {{count}} Tage",
+      "calendarLabel": "Scans pro Tag im letzten Jahr: {{scans}}.",
+      "calendarBusiestDay": "Aktivster Tag: {{date}}, {{scans}}.",
+      "yearTotal_one": "{{count}} Scan im letzten Jahr",
+      "yearTotal_other": "{{count}} Scans im letzten Jahr",
+      "less": "Weniger",
+      "more": "Mehr"
     },
     "topCards": "Top-Karten",
     "recentScans": "Zuletzt gescannt",
@@ -5985,6 +5992,17 @@
     "sendReport": "Meldung senden",
     "reported": "Meldung gesendet. Danke für den Hinweis.",
     "reportFailed": "Die Meldung konnte nicht gesendet werden. Versuch es noch einmal.",
-    "blockedLabel": "Blockiert"
+    "blockedLabel": "Blockiert",
+    "blockedList": {
+      "heading": "Blockierte Personen",
+      "description": "Diese Personen können deiner Organisation keine Tauschangebote oder Reservierungsanfragen schicken.",
+      "empty": "Du hast niemanden blockiert.",
+      "blockedOn": "Blockiert am {{date}}",
+      "unblock": "Freigeben",
+      "unblockLabel": "{{name}} freigeben",
+      "loadFailed": "Blockierte Personen konnten nicht geladen werden.",
+      "unblockTitle": "{{name}} freigeben?",
+      "unblockDescription": "Diese Person kann dir dann wieder Tauschangebote und Reservierungsanfragen schicken."
+    }
   }
 }

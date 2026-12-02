@@ -39,6 +39,7 @@
     "stepTitle": "Vider le bac {{bin}} ({{index}} sur {{total}})",
     "confirmNext": "Vider le bac, suivant",
     "confirmResume": "Vider le bac et reprendre",
+    "packDescription": "Sortez le paquet du bac {{bin}}. Les paquets ne sont pas rangés dans un emplacement : seul le compteur du bac est remis à zéro.",
     "lockedDescription": "Cela remet à zéro le compteur du bac {{bin}}. Sortez d'abord les cartes.",
     "claimedHint": "Suggéré car ce bac remplit {{location}}.",
     "claimOverflow": "Ce bac contient {{count}} cartes mais {{location}} n’a de la place que pour {{room}}."

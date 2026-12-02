@@ -1,4 +1,4 @@
-import type { CardPriceChange, OrgOverviewCard, ValueChange } from "@magic-vault/shared";
+import type { CardPriceChange, OrgOverviewCard, OrgOverviewDay, ValueChange } from "@magic-vault/shared";
 import type { Icon } from "@tabler/icons-react";
 
 export interface HomeHighlightRowProps {
@@ -23,4 +23,8 @@ export interface HomeCardRailProps {
 export interface HomeValueChange {
   change: ValueChange;
   caption: string;
+}
+
+export interface ScanCalendarHeatmapProps {
+  days: OrgOverviewDay[];
 }
