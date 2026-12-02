@@ -564,6 +564,6 @@ Sign-in:
 - A release with `deploy_to_coolify` off tags the work as released, so the nightly run won't deploy it: bring hosted up with a forced deploy, never a rollback to that tag (rollbacks skip migrations).
 - Every release workflow takes a `rollback_tag`. Desktop, firmware and mobile rebuild the tag under the next version (updaters and stores never take a lower one).
 - `chrome-extension-release.yml` is dispatched by hand from master, only builds the store zip (uploaded by hand) and owns the extension's version in both `package.json` and `static/manifest.json`.
-- `mobile-release.yml` only builds; the mobile version is bumped by hand and store submission is manual.
+- `mobile-release.yml` builds; on master it also submits iOS to App Store Connect (store ids from environment variables). Android is turned off there for now. The mobile version is bumped by hand.
 - Publishing identity is never committed (`MAULT_DESKTOP_APP_ID`, mobile bundle ids, `EAS_PROJECT_ID`, gitignored `packages/mobile/eas.json`).
 - Better Stack monitors are owned by `scripts/better-stack-uptime.mjs` (`pnpm uptime:sync`).

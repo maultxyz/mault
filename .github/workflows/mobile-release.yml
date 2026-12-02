@@ -6,8 +6,8 @@ on:
       platform:
         description: Which app to build
         type: choice
-        options: [all, ios, android]
-        default: all
+        options: [ios]
+        default: ios
       rollback_tag:
         description: "Rollback: build this tag's code (any release tag) instead of the branch, under the branch's store version. Stores only accept a version above the live one, so bump packages/mobile's version on the branch first."
         type: string
@@ -35,6 +35,9 @@ jobs:
       PROFILE: ${{ github.ref_name == 'dev' && 'preview' || 'production' }}
       PLATFORM: ${{ inputs.platform }}
       EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+      SUBMITS_IOS: ${{ github.ref_name == 'master' }}
+      APPLE_ASC_APP_ID: ${{ vars.APPLE_ASC_APP_ID || secrets.APPLE_ASC_APP_ID }}
+      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
     steps:
       # master builds are for the stores, dev builds are internal install links.
       # Anything else would ship unreleased code, so it's refused.
@@ -46,6 +49,10 @@ jobs:
           fi
           if [ -z "$EAS_PROJECT_ID" ]; then
             echo "::error::Set the EAS_PROJECT_ID variable in this GitHub environment (expo.dev > project > Project ID)."
+            exit 1
+          fi
+          if [ "$SUBMITS_IOS" = "true" ] && [ -z "$APPLE_ASC_APP_ID" ]; then
+            echo "::error::Set the APPLE_ASC_APP_ID variable in the production environment (App Store Connect > app > App Information > Apple ID) so the iOS build can be submitted."
             exit 1
           fi
 
@@ -102,6 +109,33 @@ jobs:
           cp eas.example.json eas.json
           eas build --platform "$PLATFORM" --profile "$PROFILE" --non-interactive --json > "$RUNNER_TEMP/eas-builds.json"
 
+      # Store identity is never committed, so the iOS submit profile is filled
+      # from environment variables here. App Store Connect authentication uses
+      # the API key stored with the project's EAS credentials, or the
+      # ASC_API_KEY_* secrets when they are set.
+      - name: Submit iOS to App Store Connect
+        if: env.SUBMITS_IOS == 'true'
+        working-directory: packages/mobile
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_KEY_ISSUER_ID: ${{ secrets.ASC_API_KEY_ISSUER_ID }}
+        run: |
+          IOS_BUILD_ID=$(jq -r '[.[] | select((.platform | ascii_downcase) == "ios")][0].id // empty' "$RUNNER_TEMP/eas-builds.json")
+          if [ -z "$IOS_BUILD_ID" ]; then
+            echo "::error::No iOS build was found in the EAS build output."
+            exit 1
+          fi
+          jq --arg ascAppId "$APPLE_ASC_APP_ID" --arg appleTeamId "$APPLE_TEAM_ID"             '.submit.production.ios = ({ ascAppId: $ascAppId } + (if $appleTeamId == "" then {} else { appleTeamId: $appleTeamId } end))'             eas.json > "$RUNNER_TEMP/eas.json"
+          mv "$RUNNER_TEMP/eas.json" eas.json
+          if [ -n "$ASC_API_KEY_P8" ]; then
+            printf '%s' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc-api-key.p8"
+            export EXPO_ASC_API_KEY_PATH="$RUNNER_TEMP/asc-api-key.p8"
+            export EXPO_ASC_KEY_ID="$ASC_API_KEY_ID"
+            export EXPO_ASC_ISSUER_ID="$ASC_API_KEY_ISSUER_ID"
+          fi
+          eas submit --platform ios --profile production --id "$IOS_BUILD_ID" --non-interactive
+
       - name: Collect build links
         id: build-links
         run: |
@@ -122,7 +156,9 @@ jobs:
             jq -r '.[] | "- \(.platform): [build page](https://expo.dev/accounts/\(.project.ownerAccount.name)/projects/\(.project.slug)/builds/\(.id)), [download](\(.artifacts.buildUrl))"' "$RUNNER_TEMP/eas-builds.json"
             if [ "$IS_DEV" != "true" ]; then
               echo ""
-              echo "Submit manually: \`eas submit --platform <ios|android> --profile production --id <build id>\`."
+              if [ "$SUBMITS_IOS" = "true" ]; then
+                echo "iOS was submitted to App Store Connect (TestFlight). Send it for review in App Store Connect."
+              fi
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -155,7 +191,7 @@ jobs:
               --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
               '{
                 embeds: [{
-                  title: ("Mobile v" + $version + " built for the stores (" + $platform + ")"),
+                  title: ("Mobile v" + $version + " (" + $platform + ") built and submitted to App Store Connect"),
                   url: $url,
                   color: 5763719,
                   fields: [
