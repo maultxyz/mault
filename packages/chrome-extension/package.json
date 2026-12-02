@@ -1,6 +1,6 @@
 {
   "name": "@magic-vault/chrome-extension",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Mault Pricing Tool: list your Mault inventory on TCGplayer",
   "author": "Mault LLC",
