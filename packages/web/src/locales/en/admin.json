@@ -891,7 +891,7 @@
       },
       "guestModeration": {
         "name": "Report and block",
-        "description": "Lets shops report and block the people who send them trade offers and reservations, on the web and in the mobile app. Reports appear on the admin Reports page."
+        "description": "Lets shops report and block the people who send them trade offers and reservations, on the web and in the mobile app. Reports appear on the admin Reports page. Organization settings list everyone who is blocked, with Unblock."
       },
       "scanCalendar": {
         "name": "Scan calendar",

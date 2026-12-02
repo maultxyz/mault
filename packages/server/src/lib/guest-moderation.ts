@@ -1,4 +1,5 @@
 import type {
+  BlockedGuest,
   ContentReport,
   ContentReportStatus,
   GuestModerationSource,
@@ -151,6 +152,38 @@ export async function unblockGuest(
     action: "guest.unblocked",
     summary: guest.guestName,
     details: { source: input.target.source, guid: input.target.guid },
+  });
+  return true;
+}
+
+export async function listBlockedGuests(tx: Transaction, orgId: string): Promise<BlockedGuest[]> {
+  const rows = await tx
+    .select({
+      guid: blockedGuests.guid,
+      guestName: blockedGuests.guestName,
+      blockedAt: blockedGuests.createdAt,
+    })
+    .from(blockedGuests)
+    .where(eq(blockedGuests.orgId, orgId))
+    .orderBy(desc(blockedGuests.createdAt));
+  return rows.map((row) => ({ ...row, blockedAt: row.blockedAt.toISOString() }));
+}
+
+export async function unblockGuestByGuid(
+  tx: Transaction,
+  audit: AuditRecorder,
+  orgId: string,
+  guid: string,
+): Promise<boolean> {
+  const [removed] = await tx
+    .delete(blockedGuests)
+    .where(and(eq(blockedGuests.orgId, orgId), eq(blockedGuests.guid, guid)))
+    .returning({ guestName: blockedGuests.guestName });
+  if (!removed) return false;
+  await logActivity(audit, {
+    action: "guest.unblocked",
+    summary: removed.guestName,
+    details: { blockedGuestGuid: guid },
   });
   return true;
 }

@@ -39,3 +39,9 @@ export interface ContentReport {
   createdAt: string;
   resolvedAt: string | null;
 }
+
+export interface BlockedGuest {
+  guid: string;
+  guestName: string;
+  blockedAt: string;
+}

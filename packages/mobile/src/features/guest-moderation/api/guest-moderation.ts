@@ -11,6 +11,7 @@ import { AccessibilityInfo } from "react-native";
 import { useToast } from "@/components/ui/toast-provider";
 import { apiPost, unwrap } from "@/lib/api/client";
 import { BUSINESS_RESERVATIONS_QUERY_KEY } from "@/lib/constants/business";
+import { BLOCKED_GUESTS_QUERY_KEY } from "@/lib/constants/guest-moderation";
 import { TRADE_OFFERS_QUERY_KEY } from "@/lib/constants/trade-offers";
 import type { GuestBlockChange, GuestReportSubmission } from "@/lib/interfaces/guest-moderation";
 
@@ -58,6 +59,7 @@ export function useGuestBlock() {
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: [TRADE_OFFERS_QUERY_KEY] });
       void queryClient.invalidateQueries({ queryKey: BUSINESS_RESERVATIONS_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: [BLOCKED_GUESTS_QUERY_KEY] });
     },
   });
   return mutation;

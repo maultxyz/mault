@@ -7,6 +7,7 @@ import { LocalOrgInvites } from "@/features/companies/components/local-org-invit
 import { LocalOrgSettings } from "@/features/companies/components/local-org-settings";
 import { OrgSettings } from "@/features/companies/components/org-settings";
 import { ShopPhotoSection } from "@/features/business/components/shop-photo-section";
+import { BlockedGuestsSection } from "@/features/guest-moderation/components/blocked-guests-section";
 import { useTranslation } from "react-i18next";
 import { AUTH_PROVIDER } from "@/lib/constants/auth";
 
@@ -20,6 +21,7 @@ export default function SettingsOrganizationPage() {
           <OrgSettings />
         </SettingsSection>
         <ShopPhotoSection />
+        <BlockedGuestsSection />
       </SettingsSections>
     );
   }
@@ -31,6 +33,7 @@ export default function SettingsOrganizationPage() {
       </SettingsSection>
       <LocalOrgSettings />
       <ShopPhotoSection />
+      <BlockedGuestsSection />
       <SettingsSection heading={t("auditLog.heading")}>
         <LocalAuditLog />
       </SettingsSection>

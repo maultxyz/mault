@@ -13,6 +13,7 @@ import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { TextField } from "@/components/ui/text-field";
 import { ShopPhotoSettings } from "@/features/business/components/shop-photo-settings";
+import { BlockedGuestsSettings } from "@/features/guest-moderation/components/blocked-guests-settings";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { deleteOrganizationConfirmationSchema } from "@/features/org/lib/delete-organization-schema";
 import { SettingsPage } from "@/features/settings/components/settings-page";
@@ -201,6 +202,8 @@ export default function OrganizationSettingsScreen() {
           </ListGroup>
         </SettingsSection>
       ) : null}
+
+      <BlockedGuestsSettings />
 
       {role === "owner" ? (
         <SettingsSection title={t("settings.org.dangerZoneHeading")}>

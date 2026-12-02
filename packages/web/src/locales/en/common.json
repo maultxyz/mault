@@ -912,6 +912,15 @@
     "sendReport": "Send report",
     "reported": "Report sent. Thanks for letting us know.",
     "reportFailed": "Couldn't send the report. Try again.",
-    "undo": "Undo"
+    "undo": "Undo",
+    "blockedList": {
+      "heading": "Blocked people",
+      "description": "These people can't send your organization trade offers or reservation requests.",
+      "empty": "You haven't blocked anyone.",
+      "blockedOn": "Blocked {{date}}",
+      "unblock": "Unblock",
+      "unblockLabel": "Unblock {{name}}",
+      "loadFailed": "Couldn't load blocked people."
+    }
   }
 }

@@ -912,6 +912,15 @@
     "sendReport": "Meldung senden",
     "reported": "Meldung gesendet. Danke für den Hinweis.",
     "reportFailed": "Die Meldung konnte nicht gesendet werden. Versuch es noch einmal.",
-    "undo": "Rückgängig"
+    "undo": "Rückgängig",
+    "blockedList": {
+      "heading": "Blockierte Personen",
+      "description": "Diese Personen können deiner Organisation keine Tauschangebote oder Reservierungsanfragen schicken.",
+      "empty": "Du hast niemanden blockiert.",
+      "blockedOn": "Blockiert am {{date}}",
+      "unblock": "Freigeben",
+      "unblockLabel": "{{name}} freigeben",
+      "loadFailed": "Blockierte Personen konnten nicht geladen werden."
+    }
   }
 }
