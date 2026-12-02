@@ -122,6 +122,7 @@ export interface AppVersionResponse {
     piLinked?: boolean;
     latestFirmwareVersion?: string | null;
     billingEnabled?: boolean;
+    maxSorterModules?: number;
   };
 }
 

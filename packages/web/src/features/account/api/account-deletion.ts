@@ -1,5 +1,6 @@
-import type { AccountDeletionPlan, Result } from "@magic-vault/shared";
+import type { AccountDeletionPlan, AccountDeletionRequest, Result } from "@magic-vault/shared";
 import { queryOptions } from "@tanstack/react-query";
+import { AccountDeletionSignInError } from "@/features/account/lib/account-deletion-sign-in-error";
 import { apiDelete, apiGet } from "@/lib/api/client";
 import { neon } from "@/lib/auth/client";
 
@@ -14,12 +15,24 @@ export const accountDeletionPlanQueryOptions = () =>
     staleTime: 0,
   });
 
+export const authSessionCreatedAtQueryOptions = () =>
+  queryOptions({
+    queryKey: ["me", "auth-session-created-at"] as const,
+    queryFn: async () => {
+      const { data, error } = await neon.auth.getSession();
+      if (error) throw new Error(error.message);
+      if (!data?.session) throw new Error("Not signed in.");
+      return new Date(data.session.createdAt).toISOString();
+    },
+    staleTime: 0,
+  });
+
 async function unwrapDeletion(request: Promise<Result<null>>): Promise<void> {
   const result = await request;
   if (!result.success) throw new Error(result.message);
 }
 
-export async function deleteAccount(plan: AccountDeletionPlan): Promise<void> {
+export async function deleteAccount({ plan, password }: AccountDeletionRequest): Promise<void> {
   for (const organization of plan.organizations) {
     if (organization.isDeletedWithAccount) {
       await unwrapDeletion(
@@ -33,4 +46,6 @@ export async function deleteAccount(plan: AccountDeletionPlan): Promise<void> {
     }
   }
   await unwrapDeletion(apiDelete<Result<null>>("/api/me/account"));
+  const { error } = await neon.auth.deleteUser(password ? { password } : {});
+  if (error) throw new AccountDeletionSignInError(error.code ?? null, error.message ?? "");
 }

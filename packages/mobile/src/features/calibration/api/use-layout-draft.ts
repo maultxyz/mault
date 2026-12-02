@@ -17,12 +17,14 @@ import {
 } from "@/features/calibration/api/calibration-configs";
 import { binRoutesQueryOptions } from "@/features/devices/api/devices";
 import { useSorter } from "@/features/sorter/api/use-sorter";
+import { useSorterMaxModules } from "@/hooks/use-sorter-max-modules";
 import type { LayoutDraft } from "@/lib/interfaces/calibration";
 
 export function useLayoutDraft(): LayoutDraft {
   const sorter = useSorter();
   const queryClient = useQueryClient();
   const device = sorter.device;
+  const sorterMaxModules = useSorterMaxModules();
   const deviceGuid = device?.guid ?? null;
   const savedModuleCount = device?.moduleCount ?? DEFAULT_MODULE_COUNT;
   const [pendingCount, setPendingCount] = useState<number | null>(null);
@@ -36,8 +38,11 @@ export function useLayoutDraft(): LayoutDraft {
   const moduleCount = pendingCount ?? savedModuleCount;
   const moduleOptions = useMemo(
     () =>
-      Array.from({ length: maxModulesForLayout(device?.channelLayout ?? DEFAULT_CHANNEL_LAYOUT) }, (_, i) => i + 1),
-    [device?.channelLayout],
+      Array.from(
+        { length: maxModulesForLayout(device?.channelLayout ?? DEFAULT_CHANNEL_LAYOUT, sorterMaxModules) },
+        (_, i) => i + 1,
+      ),
+    [device?.channelLayout, sorterMaxModules],
   );
 
   const savedRoutes = useMemo(

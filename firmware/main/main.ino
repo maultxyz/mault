@@ -30,7 +30,7 @@
 // (WROOM/WROVER) and the Uno R4 Minima have no native USB either way and
 // are unaffected - Serial there is always the UART bridge chip.
 
-#define FIRMWARE_VERSION "2.14.1"
+#define FIRMWARE_VERSION "2.15.0"
 
 // Reported in getStatus/boot so the app knows how (or whether) it can
 // update the device - only the ESP32 build can be reflashed from the
@@ -101,8 +101,16 @@
 #endif
 
 #define SERVO_DRIVER_I2C_ADDR 0x40
+// Optional second PCA9685 (A0 address jumper bridged) for modules past the
+// first board's. Its channels are numbered 16-31 everywhere in the protocol.
+#define SECOND_SERVO_DRIVER_I2C_ADDR 0x41
+#define CHANNELS_PER_SERVO_DRIVER 16
 
 Adafruit_PWMServoDriver pwm = Adafruit_PWMServoDriver(SERVO_DRIVER_I2C_ADDR);
+Adafruit_PWMServoDriver pwm2 = Adafruit_PWMServoDriver(SECOND_SERVO_DRIVER_I2C_ADDR);
+// Set from an I2C probe whenever the driver is (re)initialized, so modules on
+// the second board are only addressable while it answers.
+bool secondServoDriverPresent = false;
 
 // Short, human-distinguishable ID identifying this specific physical board -
 // the same value regardless of which transport (Serial or BLE) a client
@@ -243,9 +251,12 @@ void loadCachedRadioDeviceId() {
 // after the last addressable module. Offset is set via
 // {"setChannelOffset": N} - 0 for standard wiring, 4 for legacy hardware
 // that reserves channels 0-3 for old status LEDs (caps at 3 modules instead
-// of 5). MAX_MODULES only sizes arrays; maxModuleForOffset() is the actual
-// addressable count for the current offset.
-#define MAX_MODULES 5
+// of 5). A second PCA9685 at 0x41 adds SECOND_DRIVER_MODULES more modules
+// on its channels 0-14 (protocol channels 16-30), numbered after the first
+// board's; the feeder stays on the first board. MAX_MODULES only sizes
+// arrays; maxModuleForOffset() is the actual addressable count.
+#define MAX_MODULES 10
+#define SECOND_DRIVER_MODULES 5
 int moduleChannelOffset = 0;
 
 // IR sensor pins, one per module (active LOW: pin reads LOW when a card is
@@ -255,16 +266,19 @@ int moduleChannelOffset = 0;
 // (19, 20), the default I2C pins used to
 // wire the PCA9685 (8, 9 - see Wiring), the USB-UART bridge (43, 44), and
 // integrated flash/PSRAM (26-37).
-const int IR_PINS[MAX_MODULES] = {4, 5, 6, 7, 15};
+const int IR_PINS[MAX_MODULES] = {4, 5, 6, 7, 15, 17, 18, 21, 10, 11};
 #define IR_PIN_HOPPER 16
 #elif defined(ARDUINO_ARCH_ESP32)
 // Classic ESP32 (WROOM/WROVER) pins avoid strapping (0, 2, 5, 12, 15),
 // flash (6-11), WROVER PSRAM (16, 17), and input-only pins (34-39, no
-// internal pull-up) - renumber for other ESP32 variants as needed.
-const int IR_PINS[MAX_MODULES] = {18, 19, 23, 25, 26};
+// internal pull-up) - renumber for other ESP32 variants as needed. Module 10
+// uses strapping pin 15, whose boot level is HIGH like the sensor's idle
+// output, so only a card held over it at power-on (silencing the boot log)
+// changes anything.
+const int IR_PINS[MAX_MODULES] = {18, 19, 23, 25, 26, 32, 33, 4, 13, 15};
 #define IR_PIN_HOPPER 27
 #else
-const int IR_PINS[MAX_MODULES] = {2, 3, 4, 6, 7};
+const int IR_PINS[MAX_MODULES] = {2, 3, 4, 6, 7, 8, 9, 10, 11, 12};
 #define IR_PIN_HOPPER 5
 #endif
 
@@ -325,11 +339,22 @@ enum FeedResult { FEED_DETECTED, FEED_TIMEOUT, FEED_EMPTY };
 FeedResult runFeeder();
 void printFeedFailureFields(FeedResult feedResult, Print& reply);
 
-// Largest module number whose 3 channels, plus one feeder channel right
-// after it, still fit in channels [offset, 15].
-int maxModuleForOffset() {
+// Modules on the first board: the largest count whose 3 channels, plus one
+// feeder channel right after them, still fit in channels [offset, 15].
+int firstDriverModules() {
   int n = (15 - moduleChannelOffset) / 3;
   return n < 0 ? 0 : n;
+}
+
+int maxModuleForOffset() {
+  int total = firstDriverModules() +
+              (secondServoDriverPresent ? SECOND_DRIVER_MODULES : 0);
+  return total < MAX_MODULES ? total : MAX_MODULES;
+}
+
+int highestChannel() {
+  return secondServoDriverPresent ? 2 * CHANNELS_PER_SERVO_DRIVER - 1
+                                  : CHANNELS_PER_SERVO_DRIVER - 1;
 }
 
 int irPin(int module) {
@@ -618,8 +643,10 @@ void readIntFields(JsonObjectConst cfg, const char* const* names, int* values,
 
 #define CONFIG_EEPROM_ADDR 16
 #define CONFIG_EEPROM_MAGIC 0xC7
-#define CONFIG_EEPROM_LAYOUT 2
+#define CONFIG_EEPROM_LAYOUT 3
+#define CONFIG_EEPROM_LAYOUT_V2 2
 #define CONFIG_EEPROM_LAYOUT_V1 1
+#define LEGACY_STORED_MODULES 5
 
 struct StoredConfig {
   int channelOffset;
@@ -637,7 +664,13 @@ struct ModuleConfigV1 {
 
 struct StoredConfigV1 {
   int channelOffset;
-  ModuleConfigV1 modules[MAX_MODULES];
+  ModuleConfigV1 modules[LEGACY_STORED_MODULES];
+  FeederConfig feeder;
+};
+
+struct StoredConfigV2 {
+  int channelOffset;
+  ModuleConfig modules[LEGACY_STORED_MODULES];
   FeederConfig feeder;
 };
 
@@ -667,11 +700,23 @@ bool configMatchesStored() {
   return memcmp(&current, &storedConfig, sizeof(StoredConfig)) == 0;
 }
 
+// Layouts before 3 stored 5 modules; the rest keep the boot defaults that
+// setup() puts in moduleConfig before loading.
+void loadStoredConfigV2() {
+  StoredConfigV2 legacy;
+  EEPROM.get(CONFIG_EEPROM_ADDR + 2, legacy);
+  storedConfig.channelOffset = legacy.channelOffset;
+  memcpy(storedConfig.modules, moduleConfig, sizeof(moduleConfig));
+  memcpy(storedConfig.modules, legacy.modules, sizeof(legacy.modules));
+  storedConfig.feeder = legacy.feeder;
+}
+
 void loadStoredConfigV1() {
   StoredConfigV1 legacy;
   EEPROM.get(CONFIG_EEPROM_ADDR + 2, legacy);
   storedConfig.channelOffset = legacy.channelOffset;
-  for (int m = 0; m < MAX_MODULES; m++) {
+  memcpy(storedConfig.modules, moduleConfig, sizeof(moduleConfig));
+  for (int m = 0; m < LEGACY_STORED_MODULES; m++) {
     const ModuleConfigV1& old = legacy.modules[m];
     storedConfig.modules[m] = {old.bottomClosed, old.bottomOpen,
                                old.paddleClosed, old.paddleOpen,
@@ -687,6 +732,8 @@ void loadStoredConfig() {
   uint8_t layout = EEPROM.read(CONFIG_EEPROM_ADDR + 1);
   if (layout == CONFIG_EEPROM_LAYOUT) {
     EEPROM.get(CONFIG_EEPROM_ADDR + 2, storedConfig);
+  } else if (layout == CONFIG_EEPROM_LAYOUT_V2) {
+    loadStoredConfigV2();
   } else if (layout == CONFIG_EEPROM_LAYOUT_V1) {
     loadStoredConfigV1();
   } else {
@@ -893,11 +940,15 @@ unsigned long modulePresentSince[MAX_MODULES] = {0};
 unsigned long moduleJamAlertedFor[MAX_MODULES] = {0};
 
 int getChannel(int module, int servoOffset) {
-  return moduleChannelOffset + (module - 1) * 3 + servoOffset;
+  int firstModules = firstDriverModules();
+  if (module <= firstModules) {
+    return moduleChannelOffset + (module - 1) * 3 + servoOffset;
+  }
+  return CHANNELS_PER_SERVO_DRIVER + (module - firstModules - 1) * 3 + servoOffset;
 }
 
 int getFeederChannel() {
-  return moduleChannelOffset + maxModuleForOffset() * 3;
+  return moduleChannelOffset + firstDriverModules() * 3;
 }
 
 unsigned long lastServoMoveAt = 0;
@@ -916,10 +967,20 @@ void configureI2c() {
 #endif
 }
 
+bool i2cAddressAnswers(uint8_t address) {
+  Wire.beginTransmission(address);
+  return Wire.endTransmission() == 0;
+}
+
 void initServoDriver() {
   pwm.begin();
   configureI2c();
   pwm.setPWMFreq(SERVO_PWM_FREQ);
+  secondServoDriverPresent = i2cAddressAnswers(SECOND_SERVO_DRIVER_I2C_ADDR);
+  if (secondServoDriverPresent) {
+    pwm2.begin();
+    pwm2.setPWMFreq(SERVO_PWM_FREQ);
+  }
   delay(10);
 }
 
@@ -933,15 +994,23 @@ void recoverServoDriver() {
 // no servo moves. Its prescale register is the cheapest tell.
 void ensureServoDriver() {
   uint8_t expected = (uint8_t)(round(25000000.0 / (4096.0 * SERVO_PWM_FREQ)) - 1);
-  if (pwm.readPrescale() != expected) recoverServoDriver();
+  bool secondDriverAnswers = i2cAddressAnswers(SECOND_SERVO_DRIVER_I2C_ADDR);
+  if (pwm.readPrescale() != expected ||
+      secondDriverAnswers != secondServoDriverPresent ||
+      (secondDriverAnswers && pwm2.readPrescale() != expected)) {
+    recoverServoDriver();
+  }
 }
 
+// Also notices a second driver plugged in or removed since the last probe.
 bool servoDriverPresent() {
-  Wire.beginTransmission(SERVO_DRIVER_I2C_ADDR);
-  if (Wire.endTransmission() == 0) return true;
-  recoverServoDriver();
-  Wire.beginTransmission(SERVO_DRIVER_I2C_ADDR);
-  return Wire.endTransmission() == 0;
+  bool present = i2cAddressAnswers(SERVO_DRIVER_I2C_ADDR);
+  if (!present ||
+      i2cAddressAnswers(SECOND_SERVO_DRIVER_I2C_ADDR) != secondServoDriverPresent) {
+    recoverServoDriver();
+    present = i2cAddressAnswers(SERVO_DRIVER_I2C_ADDR);
+  }
+  return present;
 }
 
 const char* servoDriverStatus() {
@@ -962,7 +1031,10 @@ unsigned long servoWriteFailures = 0;
 void writeServoChannel(int channel, uint16_t off) {
   for (int attempt = 0; attempt < SERVO_WRITE_ATTEMPTS; attempt++) {
     if (attempt >= 2) recoverServoDriver();
-    if (pwm.setPWM(channel, 0, off) == 0) return;
+    bool onSecondDriver = channel >= CHANNELS_PER_SERVO_DRIVER;
+    Adafruit_PWMServoDriver& driver = onSecondDriver ? pwm2 : pwm;
+    int driverChannel = onSecondDriver ? channel - CHANNELS_PER_SERVO_DRIVER : channel;
+    if (driver.setPWM(driverChannel, 0, off) == 0) return;
     servoWriteFailures++;
   }
 }
@@ -972,10 +1044,21 @@ int servoPulse(int pulse) {
 }
 
 int moduleForChannel(int channel) {
+  int firstModules = firstDriverModules();
+  if (channel >= CHANNELS_PER_SERVO_DRIVER) {
+    int module = firstModules + (channel - CHANNELS_PER_SERVO_DRIVER) / 3 + 1;
+    return module <= maxModuleForOffset() ? module : 0;
+  }
   int rel = channel - moduleChannelOffset;
   if (rel < 0) return 0;
   int module = rel / 3 + 1;
-  return module <= maxModuleForOffset() ? module : 0;
+  return module <= firstModules ? module : 0;
+}
+
+int servoSlotForChannel(int channel) {
+  int base = channel >= CHANNELS_PER_SERVO_DRIVER ? CHANNELS_PER_SERVO_DRIVER
+                                                  : moduleChannelOffset;
+  return (channel - base) % 3;
 }
 
 // True when a pusher pulse stays within PUSHER_NUDGE_MAX_PULSE of neutral and
@@ -996,7 +1079,7 @@ void setServoPosition(int channel, int pulse) {
   if (emergencyStopped) return;
   int value = servoPulse(pulse);
   int module = moduleForChannel(channel);
-  int slot = module ? (channel - moduleChannelOffset) % 3 : -1;
+  int slot = module ? servoSlotForChannel(channel) : -1;
   if (slot == 2 && value != servoPulse(moduleConfig[module - 1].pusherNeutral) &&
       !isPusherNudge(module, value)) {
     lowerPaddleForPush(module);
@@ -1035,7 +1118,7 @@ void cutServoSignal(int channel) {
 // Every PCA9685 channel: the feeder, every module servo and any raw channel
 // under test.
 void cutAllServoSignals() {
-  for (int channel = 0; channel <= 15; channel++) cutServoSignal(channel);
+  for (int channel = 0; channel <= highestChannel(); channel++) cutServoSignal(channel);
 }
 
 void releaseAllServos() {
@@ -1357,8 +1440,10 @@ bool moduleInRange(int module, int max, Print& reply) {
 }
 
 bool channelInRange(int channel, Print& reply) {
-  if (channel >= 0 && channel <= 15) return true;
-  reply.println(F("{\"error\":\"channel must be 0 to 15\"}"));
+  if (channel >= 0 && channel <= highestChannel()) return true;
+  reply.print(F("{\"error\":\"channel must be 0 to "));
+  reply.print(highestChannel());
+  reply.println(F("\"}"));
   return false;
 }
 
@@ -1778,6 +1863,12 @@ void printStatus(Print& reply, bool live) {
   reply.print(PUSHER_NUDGE_MAX_PULSE);
   reply.print(F(",\"pusherNudgeMaxTravelPercent\":"));
   reply.print(PUSHER_NUDGE_MAX_TRAVEL_PERCENT);
+  // 2.15.0+: whether a second PCA9685 answers, and how many modules are
+  // addressable with it and the current channel offset.
+  reply.print(F(",\"servoDrivers\":"));
+  reply.print(secondServoDriverPresent ? 2 : 1);
+  reply.print(F(",\"maxModules\":"));
+  reply.print(maxModuleForOffset());
   if (emergencyStopped) reply.print(F(",\"stopped\":true"));
   if (live) {
     reply.print(F(",\"uptimeMs\":"));

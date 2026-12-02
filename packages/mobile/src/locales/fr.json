@@ -621,7 +621,11 @@
         "subscriptionCancelled": "Supprimer votre compte résilie aussi immédiatement l'abonnement de {{names}}. Il ne sera pas renouvelé et la période restante n'est pas remboursée.",
         "confirmLabel": "Saisissez « {{email}} » pour confirmer",
         "confirm": "Supprimer mon compte",
-        "failed": "La suppression de votre compte n'a pas pu être terminée. Réessayez."
+        "failed": "La suppression de votre compte n'a pas pu être terminée. Réessayez.",
+        "passwordLabel": "Mot de passe",
+        "invalidPassword": "Ce mot de passe est incorrect.",
+        "signInAgain": "Pour votre sécurité, reconnectez-vous avant de supprimer votre compte.",
+        "signInAgainButton": "Se reconnecter"
       }
     },
     "settingsRow": "Paramètres du compte",
