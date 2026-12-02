@@ -117,6 +117,7 @@ jobs:
         if: env.SUBMITS_IOS == 'true'
         working-directory: packages/mobile
         env:
+          MOBILE_IOS_BUNDLE_ID: ${{ vars.MOBILE_IOS_BUNDLE_ID }}
           ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
           ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
           ASC_API_KEY_ISSUER_ID: ${{ secrets.ASC_API_KEY_ISSUER_ID }}
