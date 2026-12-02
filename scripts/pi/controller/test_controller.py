@@ -6,15 +6,17 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from .core import Controller
+from .core import FEEDER_DEFAULTS, MODULE_DEFAULTS, VERSION, Controller
 from .hardware import Hardware
 from .server import ControllerServer
 
 
 class FakeHardware:
     def __init__(self):
-        self.sensors = [False] * 5
-        self.connected_sensors = [True] * 5
+        self.sensors = [False] * 10
+        self.connected_sensors = [True] * 10
+        self.sensor_count = 10
+        self.second_driver_present = False
         self.probes = []
         self.hopper_present = True
         self.driver_present = True
@@ -42,6 +44,9 @@ class FakeHardware:
 
     def present_driver(self):
         return self.driver_present
+
+    def present_second_driver(self):
+        return self.second_driver_present
 
 
 class HardwareTests(unittest.TestCase):
@@ -78,7 +83,7 @@ class HardwareTests(unittest.TestCase):
                 patch("scripts.pi.controller.hardware.glob.glob", return_value=["/dev/gpiochip0", "/dev/gpiochip4"]):
             hardware = Hardware()
             self.assertEqual(closed, [0])
-            self.assertEqual([item[1] for item in claims], [17, 27, 22, 24, 25, 23])
+            self.assertEqual([item[1] for item in claims], [17, 27, 22, 24, 25, 5, 6, 13, 19, 26, 23])
             for expected_module, pin in enumerate((17, 27, 22, 24, 25), 1):
                 active_inputs.clear()
                 active_inputs.add(pin)
@@ -496,6 +501,38 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             await self.command(dict(setChannelOffset=2))
 
+    async def test_second_servo_driver_adds_five_modules_on_its_own_channels(self):
+        self.assertEqual(self.controller.count, 5)
+        with self.assertRaises(ValueError):
+            await self.command(dict(servo="bottom", module=6, position="open"))
+        self.hardware.second_driver_present = True
+        status = await self.command(dict(getStatus=True))
+        self.assertEqual((status["servoDrivers"], status["maxModules"]), (2, 10))
+        self.assertEqual(self.controller.feeder_channel, 15)
+        self.assertEqual(self.controller.channel(6, "bottom"), 16)
+        self.assertEqual(self.controller.channel(10, "pusher"), 30)
+        await self.command(dict(servo="pusher", module=7, position="left"))
+        self.assertEqual(self.hardware.writes[-2:], [(20, 310), (21, 295)])
+        await self.command(dict(setChannelOffset=4))
+        self.assertEqual((self.controller.count, self.controller.channel(4, "bottom")), (8, 16))
+
+    async def test_sensor_pins_cap_the_module_count(self):
+        self.hardware.second_driver_present = True
+        self.hardware.sensor_count = 5
+        self.assertEqual((await self.command(dict(getStatus=True)))["maxModules"], 5)
+
+    async def test_five_module_stored_layout_loads_with_defaults_for_new_modules(self):
+        legacy = dict(layout=1, channelOffset=0, feeder=dict(FEEDER_DEFAULTS),
+                      modules=[dict(MODULE_DEFAULTS, paddleOpenDelay=450) for _ in range(5)])
+        self.controller.path.write_text(json.dumps(legacy))
+        replacement = Controller(self.hardware, self.controller.path, "test-pi")
+        self.assertEqual(len(replacement.config["modules"]), 10)
+        self.assertEqual(replacement.config["modules"][4]["paddleOpenDelay"], 450)
+        self.assertEqual(replacement.config["modules"][5], MODULE_DEFAULTS)
+        await replacement.command(dict(setConfig=dict(module=1, paddleOpenDelay=500)), self.emit)
+        self.assertTrue((await replacement.command(dict(storeConfig=True), self.emit))["written"])
+        self.assertEqual(json.loads(self.controller.path.read_text())["layout"], 2)
+
     async def test_self_test_keeps_gates_open_through_both_pusher_directions(self):
         await self.command(dict(setConfig=dict(module=1, bottomOpen=183, bottomClosed=453,
                                                paddleOpen=209, paddleClosed=453,
@@ -546,7 +583,7 @@ class SocketTests(unittest.IsolatedAsyncioTestCase):
         writer.write(b'{"seq":7,"getStatus":true}\n')
         reply = json.loads(await asyncio.wait_for(reader.readline(), 1))
         self.assertEqual(reply["seq"], 7)
-        self.assertEqual(reply["version"], "pi-0.3.0")
+        self.assertEqual(reply["version"], VERSION)
         other_reader, other_writer = await asyncio.open_unix_connection(self.path)
         self.assertEqual(json.loads(await other_reader.readline())["error"], "busy")
         other_writer.close()

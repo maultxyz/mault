@@ -112,7 +112,7 @@ cp .env.docker.example .env    # local
 
 1. Create a project at [console.neon.tech](https://console.neon.tech) and run `CREATE EXTENSION IF NOT EXISTS vector;`.
 2. Enable **Neon Auth** (Dashboard > Auth) **before** migrating: the RLS policies use its `authenticated` role and `auth.user_id()`.
-3. Set `DATABASE_URL` (pooled), `NEON_AUTH_URL` and `VITE_NEON_AUTH_URL` (same URL) and `VITE_NEON_DATA_API_URL`. For Delete account, also set `NEON_API_KEY`, `NEON_PROJECT_ID` and `NEON_BRANCH_ID` (the API deletes the sign-in identity through Neon's management API); without them the option stays hidden.
+3. Set `DATABASE_URL` (pooled), `NEON_AUTH_URL` and `VITE_NEON_AUTH_URL` (same URL) and `VITE_NEON_DATA_API_URL`. Delete account needs no extra settings: the apps delete the sign-in identity through Neon Auth's own `delete-user` endpoint, so account deletion must stay enabled in the Neon Auth settings.
 4. Migrate and run:
    ```bash
    pnpm install
@@ -332,6 +332,7 @@ The API then registers each link's code with the shortener and re-registers ever
 
 - **Neon (recommended):** also set `AUTH_PROVIDER` / `VITE_AUTH_PROVIDER` to `neon`, `DATABASE_SSL=true` and the Neon values, and run the migrations from a checkout before each deploy. Neon handles backups, so the `mault-postgres` volume then holds nothing you need.
 - **Short links:** route a short domain to the **shortener** service on port 3003 and set `SHORT_LINK_BASE_URL`, `SHORT_LINK_TARGET_ORIGIN` and `SHORTENER_API_SECRET` (see [Link shortener](#link-shortener)); without them the shortener idles.
+- **Sorter size:** `SORTER_MAX_MODULES` (API, default and maximum 10) caps how many modules a sorter can be configured with. Past 5 modules a sorter needs a second PCA9685 at I2C address `0x41` and firmware 2.15.0+ (Pi controller pi-0.4.0); see `firmware/PROTOCOL.md`.
 - **Discord:** set `DISCORD_BOT_TOKEN`, `DISCORD_CLIENT_ID` and `BOT_API_SECRET` and redeploy; without them the bot idles.
 - **Data:** Postgres lives in the `mault-postgres` volume; keep it and back it up. The default `DATABASE_URL` uses `POSTGRES_PASSWORD` unencoded, so keep it URL-safe (hex is). Changing `POSTGRES_PASSWORD` later doesn't change the database's password, and changing `OWN_AUTH_TOKEN_PEPPER` signs everyone out.
 

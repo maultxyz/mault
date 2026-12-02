@@ -9,3 +9,4 @@ export const SHORT_LINK_BASE_URL = extra.shortLinkUrl?.replace(/\/$/, "") || nul
 export const AUTH_PROVIDER: AuthProvider =
   extra.authProvider === "local" ? "local" : "neon";
 export const NEON_AUTH_URL = (extra.neonAuthUrl ?? "").replace(/\/$/, "");
+export const PUBLIC_VERSION_INFO_QUERY_KEY = ["public-version-info"] as const;

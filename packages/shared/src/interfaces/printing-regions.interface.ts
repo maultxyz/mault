@@ -81,6 +81,11 @@ export interface PrintingMarkCandidateDiagnostic {
   areas: Partial<Record<PrintingMarkKey, PrintingMarkAreaDiagnostic>>;
 }
 
+export interface PrintingMarkPresence {
+  detected: boolean;
+  evidence: number;
+}
+
 export interface PrintingMarkMatch {
   cardId: string | null;
   replacedCardId: string | null;
@@ -89,6 +94,7 @@ export interface PrintingMarkMatch {
   candidates: PrintingMarkCandidateDiagnostic[];
   skipped?: PrintingMarkSkipReason;
   scanAreas?: string;
+  listIcon?: PrintingMarkPresence;
   languageCode?: PrintedLanguageCodeMatch;
   playPokemonStamp?: PlayPokemonStampMatch;
 }

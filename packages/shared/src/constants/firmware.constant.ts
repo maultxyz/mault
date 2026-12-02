@@ -40,6 +40,7 @@ export const PI_CONTROLLER_VERSIONS: readonly string[] = [
   "pi-0.1.0",
   "pi-0.2.0",
   "pi-0.3.0",
+  "pi-0.4.0",
 ];
 
 const PI_CONTROLLER_FEATURE_MIN_VERSIONS: Partial<

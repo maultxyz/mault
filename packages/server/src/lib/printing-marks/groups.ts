@@ -1,4 +1,8 @@
-import type { PlayingCard, PrintingMarkGroups } from "@magic-vault/shared";
+import {
+  LIST_ICON_GROUP_PREFIX,
+  type PlayingCard,
+  type PrintingMarkGroups,
+} from "@magic-vault/shared";
 import { SCRYFALL_LIST_SET_CODES_WITH_ICON } from "../constants/printed-markers";
 import type { FabCard, FabPrinting } from "../interfaces/fleshcube";
 import type { PokemonCardDetail } from "../interfaces/pokemon";
@@ -13,7 +17,7 @@ export function scryfallPrintingMarkGroups(
   const border = raw.border_color ?? "";
   return {
     listIcon: SCRYFALL_LIST_SET_CODES_WITH_ICON.includes(raw.set)
-      ? `list|${frame}`
+      ? `${LIST_ICON_GROUP_PREFIX}${frame}`
       : `plain|${frame}|${border}`,
   };
 }

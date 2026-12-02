@@ -33,6 +33,20 @@ if (!releaseRepository) {
   throw new Error("Set MAULT_DESKTOP_RELEASE_REPOSITORY (owner/repo) so the update feed points at your own releases.");
 }
 
+const windowsSigning = {
+  publisherName: process.env.MAULT_DESKTOP_SIGNING_PUBLISHER,
+  endpoint: process.env.MAULT_DESKTOP_SIGNING_ENDPOINT,
+  codeSigningAccountName: process.env.MAULT_DESKTOP_SIGNING_ACCOUNT,
+  certificateProfileName: process.env.MAULT_DESKTOP_SIGNING_PROFILE,
+};
+const windowsSigningValues = Object.values(windowsSigning);
+const signsWindowsBuild = windowsSigningValues.every(Boolean);
+if (!signsWindowsBuild && windowsSigningValues.some(Boolean)) {
+  throw new Error(
+    "Set all of MAULT_DESKTOP_SIGNING_PUBLISHER, MAULT_DESKTOP_SIGNING_ENDPOINT, MAULT_DESKTOP_SIGNING_ACCOUNT and MAULT_DESKTOP_SIGNING_PROFILE to sign the Windows build, or none to leave it unsigned.",
+  );
+}
+
 module.exports = {
   appId: `${baseAppId}${channel.appIdSuffix}`,
   productName: channel.productName,
@@ -60,6 +74,7 @@ module.exports = {
   },
   win: {
     target: "nsis",
+    ...(signsWindowsBuild ? { azureSignOptions: windowsSigning } : {}),
     extraResources: [
       { from: "native/koffi", to: "koffi" },
       { from: "native/scanner-helper", to: "scanner-helper" },

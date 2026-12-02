@@ -47,6 +47,20 @@ export function ScanDiagnosticRows({ diagnostics }: ScanDiagnosticsProps) {
               )}
         </TechnicalDetailRow>
       )}
+      {diagnostics.printingMarks?.listIcon && (
+        <TechnicalDetailRow label={t("technicalDetails.listIcon")}>
+          {t(
+            diagnostics.printingMarks.listIcon.detected
+              ? "technicalDetails.listIconDetected"
+              : "technicalDetails.listIconNotDetected",
+            {
+              evidence: Math.abs(
+                diagnostics.printingMarks.listIcon.evidence,
+              ).toFixed(2),
+            },
+          )}
+        </TechnicalDetailRow>
+      )}
       {diagnostics.printingMarks?.languageCode && (
         <TechnicalDetailRow label={t("technicalDetails.printedLanguageCode")}>
           {t(

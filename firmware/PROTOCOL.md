@@ -253,7 +253,16 @@ command arrived on.
   the stack.
 - The channel offset (set via `setChannelOffset`) is `0` ("standard",
   up to 5 modules) or `4` ("legacy", up to 3 modules — channels 0-3 are
-  reserved for older status LEDs on that layout). It must be set once
+  reserved for older status LEDs on that layout).
+- Firmware 2.15.0+ (Pi controller pi-0.4.0) also drives an optional second
+  PCA9685 at I2C address `0x41` (A0 jumper bridged). It adds 5 modules,
+  numbered after the first board's (6-10 on the standard layout, 4-8 on
+  legacy), on its channels 0-14, which the protocol numbers 16-30. The
+  feeder stays on the first board. The second board is probed at boot and
+  on every `getStatus` and `test`, so its modules are only addressable
+  while it answers. Extra module IR pins: Uno R4 8-12, ESP32-S3 17, 18,
+  21, 10, 11, classic ESP32 32, 33, 4, 13, 15, Raspberry Pi GPIO 5, 6, 13,
+  19, 26 (the Orange Pi Zero 4 stays at 5 modules). It must be set once
   per connection, before any other command, because it determines how
   many modules exist and therefore which module numbers are valid.
 - The firmware has no concept of a "bin" — only modules and directions.
@@ -293,6 +302,11 @@ field is present.
 {"getStatus": true}
 ```
 → `{"status":"ready","version":"1.0.2","board":"esp32","id":"A1B2C3"}`
+
+Firmware 2.15.0+ (Pi controller pi-0.4.0) adds `"servoDrivers"` (`1`, or
+`2` while a second PCA9685 answers at `0x41`) and `"maxModules"` (how many
+modules are addressable with the current channel offset and drivers) to
+the boot banner and the `getStatus` reply.
 
 Firmware 2.2.2+ adds `"ble"` to this line and to the boot banner:
 `"advertising"` (BLE is up and discoverable), `"connected"` (a central is
@@ -498,7 +512,8 @@ still handle it for older firmware.
 ```json
 {"channel": 7, "value": 300}
 ```
-Drives PCA9685 channel `channel` (0-15) at raw pulse `value` directly,
+Drives PCA9685 channel `channel` (0-15, or 0-31 from 2.15.0 while a second
+board answers) at raw pulse `value` directly,
 bypassing the module/servo mapping (`getChannel()`) and its module-range
 validation entirely — unlike `servo` above, this works on a channel that
 isn't wired into any module yet. For verifying a servo/channel works, or
@@ -670,7 +685,10 @@ fits the 255-byte line limit.
 ```json
 {"getStoredConfig": true}
 ```
-→ `{"status":"ok","stored":true,"dirty":false,"channelOffset":0,"modules":5}`.
+→ `{"status":"ok","stored":true,"dirty":false,"channelOffset":0,"modules":10}`
+(`"modules":5` before firmware 2.15.0 / Pi controller pi-0.4.0, whose stored
+layout holds 5 modules; the newer layout loads an older one and gives the
+added modules default calibration).
 `stored` is `false` (with no other fields) until the first `storeConfig`.
 Since 2.6.0 the stored layout includes `paddleOpenDelay`; calibration
 stored by 2.5.0 still loads, with `paddleOpenDelay` at its 300 ms default.
@@ -755,8 +773,8 @@ while an empty pin drops LOW. `modules` counts wired sensors from module 1
 up to the first missing one; `sensors` lists every addressable module.
 The built-in Raspberry Pi and Orange Pi controller uses the same command
 and reply with its supported GPIO pull-up/pull-down probe. Both report
-`board:"raspberry_pi"`; `pi-0.1.0` does not support detection. The three-
-or five-module layout defines the maximum addressable sensor array length,
+`board:"raspberry_pi"`; `pi-0.1.0` does not support detection. The
+addressable module count (see `maxModules` under `getStatus`) defines the maximum addressable sensor array length,
 not the number of connected modules. Changing channel offset still changes
 that addressable capacity; detection does not change channel allocation or
 feeder behavior. Raspberry Pi and Orange Pi API support does not establish

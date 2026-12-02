@@ -140,6 +140,10 @@
     "organizationLeft": "Du verlässt sie. Die Organisation bleibt bestehen.",
     "subscriptionCancelled": "Wenn du dein Konto löschst, wird auch das Abo von {{names}} sofort gekündigt. Es verlängert sich nicht, und die restliche Laufzeit wird nicht erstattet.",
     "confirm": "Mein Konto löschen",
-    "failed": "Dein Konto konnte nicht vollständig gelöscht werden. Versuche es noch einmal."
+    "failed": "Dein Konto konnte nicht vollständig gelöscht werden. Versuche es noch einmal.",
+    "passwordLabel": "Passwort",
+    "invalidPassword": "Das Passwort ist falsch.",
+    "signInAgain": "Melde dich zu deiner Sicherheit erneut an, bevor du dein Konto löschst.",
+    "signInAgainButton": "Erneut anmelden"
   }
 }

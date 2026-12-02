@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import type { AccountDeletionPlan, Result } from "@magic-vault/shared";
+import type { AccountDeletionPlan, AccountDeletionRequest, Result } from "@magic-vault/shared";
 import { apiRequest, unwrap } from "@/lib/api/client";
 import { neonAuthRequest } from "@/lib/auth/neon-backend";
 import { getSessionToken } from "@/lib/auth/session";
@@ -16,7 +16,18 @@ export const accountDeletionPlanQueryOptions = () =>
     queryFn: () => unwrap(apiRequest<Result<AccountDeletionPlan | null>>("/api/me/account-deletion", { orgId: null })),
   });
 
-export async function deleteAccount(plan: AccountDeletionPlan): Promise<void> {
+export const authSessionCreatedAtQueryOptions = () =>
+  queryOptions({
+    queryKey: ["auth-session-created-at"] as const,
+    queryFn: async () => {
+      const result = await neonAuthRequest<{ session: { createdAt: string } } | null>("/get-session", token());
+      if (!result?.session) throw new Error("Not signed in.");
+      return new Date(result.session.createdAt).toISOString();
+    },
+    staleTime: 0,
+  });
+
+export async function deleteAccount({ plan, password }: AccountDeletionRequest): Promise<void> {
   for (const organization of plan.organizations) {
     if (organization.isDeletedWithAccount) {
       await unwrap(
@@ -31,4 +42,5 @@ export async function deleteAccount(plan: AccountDeletionPlan): Promise<void> {
     }
   }
   await unwrap(apiRequest<Result<null>>("/api/me/account", { method: "DELETE", orgId: null }));
+  await neonAuthRequest("/delete-user", token(), password ? { password } : {});
 }

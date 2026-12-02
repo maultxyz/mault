@@ -21,3 +21,16 @@ export interface AccountDeletionOrganization {
 export interface AccountDeletionPlan {
   organizations: AccountDeletionOrganization[];
 }
+
+export type AccountDeletionReauthentication = "password" | "freshSession" | "signInAgain";
+
+export type AccountDeletionFailureReason = "invalidPassword" | "signInAgain" | "failed";
+
+export interface AccountDeletionRequest {
+  plan: AccountDeletionPlan;
+  password?: string;
+}
+
+export interface DeleteAccountPasswordValues {
+  password: string;
+}

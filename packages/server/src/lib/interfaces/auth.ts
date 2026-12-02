@@ -37,9 +37,7 @@ export interface AccountDeletionMembership {
 }
 
 export interface AccountDeletionSupport {
-  isConfigured(): boolean;
   listMemberships(userId: string): Promise<AccountDeletionMembership[]>;
-  deleteUser(userId: string): Promise<void>;
 }
 
 export interface InviteCapture {

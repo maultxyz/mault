@@ -140,6 +140,10 @@
     "organizationLeft": "Tu la quittes. L'organisation est conservée.",
     "subscriptionCancelled": "Supprimer ton compte résilie aussi immédiatement l'abonnement de {{names}}. Il ne sera pas renouvelé et la période restante n'est pas remboursée.",
     "confirm": "Supprimer mon compte",
-    "failed": "La suppression de ton compte n'a pas pu être terminée. Réessaie."
+    "failed": "La suppression de ton compte n'a pas pu être terminée. Réessaie.",
+    "passwordLabel": "Mot de passe",
+    "invalidPassword": "Ce mot de passe est incorrect.",
+    "signInAgain": "Pour ta sécurité, reconnecte-toi avant de supprimer ton compte.",
+    "signInAgainButton": "Se reconnecter"
   }
 }

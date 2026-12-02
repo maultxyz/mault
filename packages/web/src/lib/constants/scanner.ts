@@ -424,3 +424,4 @@ export const MONITOR_CARD_GRID_CLASS =
   "grid gap-2 p-4 md:gap-1.5 md:px-3 md:py-2 grid-cols-3 @md:grid-cols-4 @4xl:grid-cols-6 @5xl:grid-cols-8";
 
 export const NO_SESSION_STORAGE_BATCH_STARTS: SessionStorageBatchStart[] = [];
+export const SERVER_VERSION_QUERY_KEY = ["server-version"] as const;

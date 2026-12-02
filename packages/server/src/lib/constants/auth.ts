@@ -5,7 +5,6 @@ export const CARD_SHARE_LINK_ISSUER = "magic-vault-card-share-link";
 export const SHOP_CATALOG_ISSUER = "magic-vault-shop-catalog";
 export const IMPERSONATION_TTL_SECONDS = 60 * 60;
 export const NEON_JWT_CLOCK_TOLERANCE_SECONDS = 30;
-export const NEON_MANAGEMENT_API_URL = "https://console.neon.tech/api/v2";
 export const IMPERSONATION_SESSION_CACHE_TTL_MS = 10_000;
 export const IMPERSONATION_SESSION_CACHE_MAX_ENTRIES = 500;
 export const ACCOUNT_CHANGES_BLOCKED_WHILE_IMPERSONATING_MESSAGE =

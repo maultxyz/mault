@@ -859,7 +859,7 @@
       },
       "accountDeletion": {
         "name": "Kontolöschung",
-        "description": "Konto löschen auf der Kontoseite der Web-App und der mobilen App. Der Server braucht dafür außerdem NEON_API_KEY, NEON_PROJECT_ID und NEON_BRANCH_ID."
+        "description": "Konto löschen auf der Kontoseite der Web-App und der mobilen App, über den Endpunkt von Neon Auth zum Löschen von Benutzern."
       },
       "thermalRollLabels": {
         "name": "Etiketten auf Thermorolle",

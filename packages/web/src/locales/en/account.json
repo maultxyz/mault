@@ -140,6 +140,10 @@
     "organizationLeft": "You leave it. The organization stays.",
     "subscriptionCancelled": "Deleting your account also cancels the subscription for {{names}} right away. It won't renew, and the time left isn't refunded.",
     "confirm": "Delete my account",
-    "failed": "Couldn't finish deleting your account. Try again."
+    "failed": "Couldn't finish deleting your account. Try again.",
+    "passwordLabel": "Password",
+    "invalidPassword": "That password is incorrect.",
+    "signInAgain": "For your security, sign in again before deleting your account.",
+    "signInAgainButton": "Sign in again"
   }
 }

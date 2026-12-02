@@ -8,7 +8,7 @@ import {
   DEFAULT_CALIBRATION,
   SERVO_PULSE_MAX,
   SERVO_PULSE_MIN,
-  maxModulesForLayout,
+  firstServoDriverModulesForLayout,
   type ServoCalibration,
   type ServoName,
 } from "@magic-vault/shared";
@@ -20,7 +20,7 @@ export function stressChannelRole(
   inputs: KitStressPlanInputs,
 ): KitStressChannelRole {
   const offset = CHANNEL_OFFSET[inputs.channelLayout];
-  const moduleCount = maxModulesForLayout(inputs.channelLayout);
+  const moduleCount = firstServoDriverModulesForLayout(inputs.channelLayout);
   if (channel === offset + moduleCount * 3) return { kind: "feeder" };
   const moduleChannel = channel - offset;
   if (moduleChannel < 0 || moduleChannel >= moduleCount * 3) {

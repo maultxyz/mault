@@ -1,6 +1,7 @@
 import {
   alignToReference,
   encodePrintingMarkGrids,
+  LIST_ICON_GROUP_PREFIX,
   PRINTING_MARK_CONFIRM_MARGIN,
   PRINTING_MARK_REORDER_MARGIN,
   printingMarkEvidence,
@@ -8,6 +9,7 @@ import {
   type PrintingMarkCandidateDiagnostic,
   type PrintingMarkCandidateReference,
   type PrintingMarkKey,
+  type PrintingMarkPresence,
   type PrintingMarkReference,
   type PrintingMarkScanGrid,
   type PrintingMarkScanGrids,
@@ -80,6 +82,28 @@ function compare(
   return diagnostic;
 }
 
+function hasListIcon(candidate: PrintingMarkCandidate): boolean {
+  return !!candidate.groups?.listIcon?.startsWith(LIST_ICON_GROUP_PREFIX);
+}
+
+function listIconPresence(
+  leader: PrintingMarkCandidate,
+  challengers: PrintingMarkCandidate[],
+  diagnostics: PrintingMarkCandidateDiagnostic[],
+): PrintingMarkPresence | undefined {
+  let strongest: PrintingMarkPresence | undefined;
+  challengers.forEach((challenger, index) => {
+    if (hasListIcon(challenger) === hasListIcon(leader)) return;
+    const evidence = diagnostics[index].areas.listIcon?.evidence;
+    if (!evidence) return;
+    const evidenceForListIcon = hasListIcon(challenger) ? evidence : -evidence;
+    if (!strongest || Math.abs(evidenceForListIcon) > Math.abs(strongest.evidence)) {
+      strongest = { detected: evidenceForListIcon > 0, evidence: evidenceForListIcon };
+    }
+  });
+  return strongest;
+}
+
 function skipped(
   leader: PrintingMarkCandidate | undefined,
   reason: PrintingMarkSkipReason,
@@ -123,6 +147,7 @@ export function rankByPrintingMarks(
     diagnostic.evidence > top.evidence ? diagnostic : top,
   );
   const hasWinner = best.evidence >= PRINTING_MARK_REORDER_MARGIN;
+  const listIcon = listIconPresence(leader, challengers, diagnostics);
   return {
     winnerCardId: hasWinner ? best.cardId : null,
     evidenceByCardId,
@@ -133,6 +158,7 @@ export function rankByPrintingMarks(
       confirmed: hasWinner && best.evidence >= PRINTING_MARK_CONFIRM_MARGIN,
       candidates: diagnostics,
       scanAreas: encodePrintingMarkGrids(grids),
+      ...(listIcon ? { listIcon } : {}),
     },
   };
 }

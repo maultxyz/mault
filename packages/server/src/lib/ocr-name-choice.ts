@@ -1,8 +1,14 @@
+import { OCR_SYMBOL_MISREAD_MAX_LENGTH } from "./constants/ocr";
+
 function wordsOfName(name: string): string[] {
-  return name
-    .toLocaleUpperCase()
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean);
+  return [
+    ...new Set(
+      name
+        .toLocaleUpperCase()
+        .split(/[^\p{L}\p{N}]+/u)
+        .filter(Boolean),
+    ),
+  ];
 }
 
 function containsEveryWordAndMore(nameWords: string[], readWords: string[]): boolean {
@@ -12,12 +18,21 @@ function containsEveryWordAndMore(nameWords: string[], readWords: string[]): boo
   );
 }
 
+function withoutSymbolMisreads(readWords: string[], candidateNameWords: Set<string>): string[] {
+  return readWords.filter(
+    (readWord) =>
+      readWord.length > OCR_SYMBOL_MISREAD_MAX_LENGTH || candidateNameWords.has(readWord),
+  );
+}
+
 export function preferClosestNameMissingUnreadWords<
   Match extends { score: number; distance: number },
 >(matches: Match[], nameOf: (match: Match) => string, readName: string): Match[] {
   const [topScoredMatch] = matches;
-  const readWords = wordsOfName(readName);
-  if (!topScoredMatch || readWords.length === 0) return matches;
+  if (!topScoredMatch) return matches;
+  const candidateNameWords = new Set(matches.flatMap((match) => wordsOfName(nameOf(match))));
+  const readWords = withoutSymbolMisreads(wordsOfName(readName), candidateNameWords);
+  if (readWords.length === 0) return matches;
   const readsExactName = matches.some(
     (match) => wordsOfName(nameOf(match)).join(" ") === readWords.join(" "),
   );

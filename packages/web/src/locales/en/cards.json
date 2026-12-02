@@ -391,6 +391,9 @@
       "noReferences": "Not checked: no references for this game yet",
       "singlePrinting": "Not needed: no look-alike printings"
     },
+    "listIcon": "The List icon",
+    "listIconDetected": "Detected (evidence {{evidence}})",
+    "listIconNotDetected": "Not detected (evidence {{evidence}})",
     "printedLanguageCode": "Language code (\"EN\")",
     "printedLanguageCodeValue": {
       "presentChanged": "EN found, printing changed",

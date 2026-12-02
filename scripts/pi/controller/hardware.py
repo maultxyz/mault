@@ -5,7 +5,8 @@ from pathlib import Path
 
 
 BOARDS = ("raspberry-pi", "orange-pi-zero4")
-IR_PINS = (17, 27, 22, 24, 25)
+CHANNELS_PER_DRIVER = 16
+IR_PINS = (17, 27, 22, 24, 25, 5, 6, 13, 19, 26)
 HOPPER_PIN = 23
 ZERO4_IR_PINS = (32, 33, 139, 131, 129)
 ZERO4_HOPPER_PIN = 130
@@ -35,7 +36,9 @@ class Hardware:
         self.close_gpio = None
         self.bus = None
         self.address = address
+        self.second_address = address + 1
         self.driver_ready = False
+        self.second_driver_ready = False
         try:
             if board == "orange-pi-zero4":
                 require_zero4()
@@ -62,22 +65,35 @@ class Hardware:
             self.close()
             raise
 
-    def initialize_driver(self):
+    @property
+    def sensor_count(self):
+        return len(self.ir_pins)
+
+    def configure_driver(self, address):
         if self.bus is None:
             raise OSError("I2C bus is unavailable")
-        self.driver_ready = False
-        self.release_channels()
-        self.bus.write_byte_data(self.address, 0x00, 0x10)
-        self.bus.write_byte_data(self.address, 0xFE, 121)
-        self.bus.write_byte_data(self.address, 0x01, 0x04)
-        self.bus.write_byte_data(self.address, 0x00, 0x20)
+        self.release_channels(address)
+        self.bus.write_byte_data(address, 0x00, 0x10)
+        self.bus.write_byte_data(address, 0xFE, 121)
+        self.bus.write_byte_data(address, 0x01, 0x04)
+        self.bus.write_byte_data(address, 0x00, 0x20)
         time.sleep(0.005)
-        self.bus.write_byte_data(self.address, 0x00, 0xA0)
+        self.bus.write_byte_data(address, 0x00, 0xA0)
+
+    def initialize_driver(self):
+        self.driver_ready = False
+        self.configure_driver(self.address)
         self.driver_ready = True
 
-    def release_channels(self):
-        for channel in range(16):
-            self.bus.write_byte_data(self.address, 0x09 + channel * 4, 0x10)
+    def initialize_second_driver(self):
+        self.second_driver_ready = False
+        self.configure_driver(self.second_address)
+        self.second_driver_ready = True
+
+    def release_channels(self, address=None):
+        for channel in range(CHANNELS_PER_DRIVER):
+            self.bus.write_byte_data(self.address if address is None else address,
+                                     0x09 + channel * 4, 0x10)
 
     def open_raspberry_pi_gpio(self, chip):
         import lgpio
@@ -143,6 +159,9 @@ class Hardware:
         self.set_input_bias = set_bias
 
     def pwm(self, channel, pulse):
+        if channel >= CHANNELS_PER_DRIVER:
+            self.second_driver_pwm(channel - CHANNELS_PER_DRIVER, pulse)
+            return
         if not self.driver_ready:
             if not pulse:
                 return
@@ -155,13 +174,30 @@ class Hardware:
             if pulse:
                 raise
 
-    def release(self):
-        if not self.driver_ready:
-            return
+    def second_driver_pwm(self, channel, pulse):
+        if not self.second_driver_ready:
+            if not pulse:
+                return
+            self.initialize_second_driver()
         try:
-            self.release_channels()
+            self.bus.write_i2c_block_data(self.second_address, 0x06 + channel * 4,
+                                         [0, 0, pulse & 255, pulse >> 8 if pulse else 0x10])
         except OSError:
-            self.driver_ready = False
+            self.second_driver_ready = False
+            if pulse:
+                raise
+
+    def release(self):
+        if self.driver_ready:
+            try:
+                self.release_channels()
+            except OSError:
+                self.driver_ready = False
+        if self.second_driver_ready:
+            try:
+                self.release_channels(self.second_address)
+            except OSError:
+                self.second_driver_ready = False
 
     def present(self, module):
         return self.active(self.ir_pins[module - 1])
@@ -191,6 +227,18 @@ class Hardware:
             return True
         except OSError:
             self.driver_ready = False
+            return False
+
+    def present_second_driver(self):
+        if self.bus is None:
+            return False
+        try:
+            mode = self.bus.read_byte_data(self.second_address, 0x00)
+            if not self.second_driver_ready or mode & 0x10:
+                self.initialize_second_driver()
+            return True
+        except OSError:
+            self.second_driver_ready = False
             return False
 
     def close(self):

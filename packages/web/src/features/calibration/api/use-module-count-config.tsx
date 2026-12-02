@@ -4,6 +4,7 @@ import {
 } from "@/features/calibration/api/devices";
 import { useDevice } from "@/features/calibration/api/use-device";
 import { useOrg } from "@/features/companies/api/use-organization";
+import { useSorterMaxModules } from "@/hooks/use-sorter-max-modules";
 import type { ModuleCountConfigContextValue } from "@/lib/interfaces/calibration";
 import {
   DEFAULT_CHANNEL_LAYOUT,
@@ -30,6 +31,7 @@ export function ModuleCountConfigProvider({
 }) {
   const { activeOrg } = useOrg();
   const device = useDevice();
+  const sorterMaxModules = useSorterMaxModules();
   const queryClient = useQueryClient();
   const [isSaving, setIsSaving] = useState(false);
   const [pending, setPending] = useState<number | null>(null);
@@ -39,10 +41,10 @@ export function ModuleCountConfigProvider({
   const options = useMemo(
     () =>
       Array.from(
-        { length: maxModulesForLayout(channelLayout) },
+        { length: maxModulesForLayout(channelLayout, sorterMaxModules) },
         (_, i) => i + 1,
       ),
-    [channelLayout],
+    [channelLayout, sorterMaxModules],
   );
 
   const displayCount = pending ?? current;

@@ -2,7 +2,7 @@ import type { AdminUserSummary, OrgRole } from "@magic-vault/shared";
 import { sql } from "drizzle-orm";
 import * as jose from "jose";
 import { db } from "../db";
-import { NEON_JWT_CLOCK_TOLERANCE_SECONDS, NEON_MANAGEMENT_API_URL } from "../lib/constants/auth";
+import { NEON_JWT_CLOCK_TOLERANCE_SECONDS } from "../lib/constants/auth";
 import type { AccountDeletionMembership, AuthProvider } from "../lib/interfaces/auth";
 
 let jwks: ReturnType<typeof jose.createRemoteJWKSet> | undefined;
@@ -219,12 +219,6 @@ export const neonAuthProvider: AuthProvider = {
   },
 
   accountDeletion: {
-    isConfigured() {
-      return Boolean(
-        process.env.NEON_API_KEY && process.env.NEON_PROJECT_ID && process.env.NEON_BRANCH_ID,
-      );
-    },
-
     async listMemberships(userId) {
       const rows = await db.execute<AccountDeletionMembership>(sql`
         SELECT o.id::text AS id, o.name, m.role,
@@ -238,19 +232,6 @@ export const neonAuthProvider: AuthProvider = {
         ORDER BY o.name
       `);
       return rows.rows;
-    },
-
-    async deleteUser(userId) {
-      const response = await fetch(
-        `${NEON_MANAGEMENT_API_URL}/projects/${encodeURIComponent(process.env.NEON_PROJECT_ID!)}/branches/${encodeURIComponent(process.env.NEON_BRANCH_ID!)}/auth/users/${encodeURIComponent(userId)}`,
-        {
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${process.env.NEON_API_KEY}` },
-        },
-      );
-      if (!response.ok && response.status !== 404) {
-        throw new Error(`Neon Auth refused to delete the user (status ${response.status}).`);
-      }
     },
   },
 };

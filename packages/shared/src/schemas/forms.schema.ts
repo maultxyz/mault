@@ -424,3 +424,10 @@ export type PiHostClaimFormInput = z.input<typeof piHostClaimFormSchema>;
 export type PiHostClaimFormValues = z.output<typeof piHostClaimFormSchema>;
 export type PiHostScanStartFormValues = z.infer<typeof piHostScanStartFormSchema>;
 export type PiHostNameFormValues = z.infer<typeof piHostNameFormSchema>;
+
+export const deleteAccountPasswordSchema = (requiresPassword: boolean) =>
+  z.object({
+    password: requiresPassword
+      ? z.string().min(1, formValidationMessage("currentPasswordRequired"))
+      : z.string(),
+  });

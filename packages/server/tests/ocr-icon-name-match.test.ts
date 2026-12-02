@@ -41,6 +41,36 @@ test("an OCR read missing a word printed as a symbol picks the name closest to t
   assert.equal(ranked.length, energyCandidates.length);
 });
 
+test("a name read twice (header and name line) still picks the name closest to the scan", () => {
+  const ranked = preferClosestNameMissingUnreadWords(
+    energyCandidates,
+    nameOf,
+    "Basic Energy Basic Energy",
+  );
+  assert.equal(ranked[0].cardId, "sve-015");
+});
+
+test("an energy symbol misread as a stray character still picks the name closest to the scan", () => {
+  for (const readName of ["Basic 4 Energy", "Basic f Energy", "Basic Energy Basic O Energy"]) {
+    assert.equal(
+      preferClosestNameMissingUnreadWords(energyCandidates, nameOf, readName)[0].cardId,
+      "sve-015",
+      readName,
+    );
+  }
+});
+
+test("a misspelled longer word is not treated as a symbol misread", () => {
+  const candidates = [
+    { cardId: "helix", name: "Lightning Helix", score: 0.8, distance: 0.6 },
+    { cardId: "bolt", name: "Lightning Bolt", score: 0.5, distance: 0.1 },
+  ];
+  assert.equal(
+    preferClosestNameMissingUnreadWords(candidates, nameOf, "Lightning Helox")[0].cardId,
+    "helix",
+  );
+});
+
 test("a read that names a card exactly keeps the text ranking", () => {
   const candidates = [
     { cardId: "exact", name: "Basic Energy", score: 1, distance: 0.5 },

@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 
 
-VERSION = "pi-0.3.0"
+VERSION = "pi-0.4.0"
 SENSOR_TIMEOUT_MS = 3000
 CARD_ENTER_DELAY_MS = 300
 UNSEEN_CARD_ARRIVAL_WAIT_MS = 1000
@@ -20,6 +20,11 @@ FEEDER_DEFAULTS = dict(speed=315, duration=1000, pulseDuration=40,
                        pauseDuration=100, settleDuration=100,
                        reverseSpeed=295, reverseDuration=0)
 PARTS = ("bottom", "paddle", "pusher")
+CHANNELS_PER_DRIVER = 16
+SECOND_DRIVER_MODULES = 5
+MAX_MODULES = 10
+LEGACY_STORED_MODULES = 5
+STORED_LAYOUT = 2
 MOTION_COMMAND_KEYS = ("route", "feederValue", "channel", "servo", "pushTest")
 MOTION_COMMAND_FLAGS = ("feeder", "clearDevice", "test", "retractCard")
 
@@ -52,8 +57,10 @@ class Controller:
         self.clock = clock
         self.sleep = sleep
         self.started = clock()
-        self.config = dict(channelOffset=0, modules=[dict(MODULE_DEFAULTS) for _ in range(5)],
+        self.config = dict(channelOffset=0,
+                           modules=[dict(MODULE_DEFAULTS) for _ in range(MAX_MODULES)],
                            feeder=dict(FEEDER_DEFAULTS))
+        self.second_driver = False
         self.stored = None
         self.paddle_opened = {}
         self.last_move = clock()
@@ -61,17 +68,43 @@ class Controller:
         self.jams = {}
         self.emergency_stopped = False
         self.load()
+        self.refresh_second_driver()
 
     @property
-    def count(self):
+    def first_driver_count(self):
         return (15 - self.config["channelOffset"]) // 3
 
     @property
+    def count(self):
+        total = self.first_driver_count + (SECOND_DRIVER_MODULES if self.second_driver else 0)
+        return min(total, MAX_MODULES, self.hardware.sensor_count)
+
+    @property
+    def highest_channel(self):
+        return CHANNELS_PER_DRIVER * (2 if self.second_driver else 1) - 1
+
+    @property
     def feeder_channel(self):
-        return self.config["channelOffset"] + self.count * 3
+        return self.config["channelOffset"] + self.first_driver_count * 3
+
+    def refresh_second_driver(self):
+        self.second_driver = self.hardware.present_second_driver()
 
     def channel(self, module, part):
-        return self.config["channelOffset"] + (module - 1) * 3 + PARTS.index(part)
+        if module <= self.first_driver_count:
+            return self.config["channelOffset"] + (module - 1) * 3 + PARTS.index(part)
+        return CHANNELS_PER_DRIVER + (module - self.first_driver_count - 1) * 3 + PARTS.index(part)
+
+    def module_part(self, channel):
+        if channel >= CHANNELS_PER_DRIVER:
+            relative = channel - CHANNELS_PER_DRIVER
+            module = self.first_driver_count + relative // 3 + 1
+        else:
+            relative = channel - self.config["channelOffset"]
+            if relative < 0 or relative >= self.first_driver_count * 3:
+                return None
+            module = relative // 3 + 1
+        return (module, relative % 3) if module <= self.count else None
 
     def module(self, value):
         return integer(value, 1, self.count)
@@ -80,12 +113,14 @@ class Controller:
         if not self.path.exists():
             return
         data = json.loads(self.path.read_text())
-        if data.get("layout") != 1 or data.get("channelOffset") not in (0, 4):
+        if data.get("layout") not in (1, STORED_LAYOUT) or data.get("channelOffset") not in (0, 4):
             raise ValueError("invalid stored controller configuration")
-        if not isinstance(data.get("modules"), list) or len(data["modules"]) != 5:
-            raise ValueError("stored configuration must contain five modules")
-        self.config = dict(channelOffset=data["channelOffset"],
-                           modules=[merge_config(MODULE_DEFAULTS, item) for item in data["modules"]],
+        expected_modules = LEGACY_STORED_MODULES if data["layout"] == 1 else MAX_MODULES
+        if not isinstance(data.get("modules"), list) or len(data["modules"]) != expected_modules:
+            raise ValueError(f"stored configuration must contain {expected_modules} modules")
+        modules = [merge_config(MODULE_DEFAULTS, item) for item in data["modules"]]
+        modules += [dict(MODULE_DEFAULTS) for _ in range(MAX_MODULES - len(modules))]
+        self.config = dict(channelOffset=data["channelOffset"], modules=modules,
                            feeder=merge_config(FEEDER_DEFAULTS, data["feeder"]))
         self.stored = copy.deepcopy(self.config)
 
@@ -96,7 +131,7 @@ class Controller:
         temporary = self.path.with_suffix(".tmp")
         with temporary.open("w") as output:
             os.chmod(temporary, 0o600)
-            json.dump(dict(layout=1, **self.config), output)
+            json.dump(dict(layout=STORED_LAYOUT, **self.config), output)
             output.flush()
             os.fsync(output.fileno())
         os.replace(temporary, self.path)
@@ -136,12 +171,11 @@ class Controller:
     async def move(self, channel, pulse):
         if self.emergency_stopped:
             return
-        integer(channel, 0, 15)
+        integer(channel, 0, self.highest_channel)
         pulse = max(120, min(490, pulse))
-        relative = channel - self.config["channelOffset"]
-        if 0 <= relative < self.count * 3:
-            module = relative // 3 + 1
-            part = relative % 3
+        module_part = self.module_part(channel)
+        if module_part:
+            module, part = module_part
             config = self.config["modules"][module - 1]
             if (part == 2 and pulse != config["pusherNeutral"] and
                     not self.is_pusher_nudge(config, pulse)):
@@ -343,12 +377,15 @@ class Controller:
                              if not connected), len(sensors))
             return dict(status="ok", modules=detected, sensors=sensors)
         if data.get("getStatus") is True:
+            self.refresh_second_driver()
             return dict(status="ready", version=VERSION, board="raspberry_pi",
                         id=self.device_id, ble="none", resetReason="software",
                         servoDriver="ok" if self.hardware.present_driver() else "missing",
                         uptimeMs=int((self.clock() - self.started) * 1000),
                         pusherNudgeMaxPulse=PUSHER_NUDGE_MAX_PULSE,
                         pusherNudgeMaxTravelPercent=PUSHER_NUDGE_MAX_TRAVEL_PERCENT,
+                        servoDrivers=2 if self.second_driver else 1,
+                        maxModules=self.count,
                         **({"stopped": True} if self.emergency_stopped else {}))
         if data.get("readIR") is True:
             return dict(status="ok", ir=[self.hardware.present(module) for module in range(1, self.count + 1)],
@@ -368,12 +405,12 @@ class Controller:
             section = data["getStoredConfig"]
             if section is True:
                 return dict(status="ok", stored=self.stored is not None,
-                            dirty=self.stored != self.config, channelOffset=self.config["channelOffset"], modules=5)
+                            dirty=self.stored != self.config, channelOffset=self.config["channelOffset"], modules=MAX_MODULES)
             if self.stored is None:
                 return dict(error="no stored config")
             if section == "feeder":
                 return dict(status="ok", feeder=self.stored["feeder"])
-            module = integer(section, 1, 5)
+            module = integer(section, 1, MAX_MODULES)
             return dict(status="ok", module=module, **self.stored["modules"][module - 1])
         if self.emergency_stopped and self.is_motion_command(data):
             return dict(error="stopped")
@@ -398,13 +435,13 @@ class Controller:
         elif data.get("feederStop") is True:
             self.stop()
         elif "channelStop" in data:
-            channel = integer(data["channelStop"], 0, 15)
+            channel = integer(data["channelStop"], 0, self.highest_channel)
             self.hardware.pwm(channel, 0)
-            relative = channel - self.config["channelOffset"]
-            if 0 <= relative < self.count * 3 and relative % 3 == 1:
-                self.paddle_opened.pop(relative // 3 + 1, None)
+            module_part = self.module_part(channel)
+            if module_part and module_part[1] == 1:
+                self.paddle_opened.pop(module_part[0], None)
         elif "channel" in data:
-            channel = integer(data["channel"], 0, 15)
+            channel = integer(data["channel"], 0, self.highest_channel)
             await self.move(channel, integer(data.get("value"), 120, 490))
             if channel == self.feeder_channel:
                 self.preview_started = self.clock()
@@ -444,6 +481,7 @@ class Controller:
             await self.neutral()
             return dict(status="cleared")
         elif data.get("test") is True:
+            self.refresh_second_driver()
             for module in range(1, self.count + 1):
                 if self.hardware.present(module):
                     return dict(error=f"module {module} sensor is blocked - clear the device before testing", module=module)

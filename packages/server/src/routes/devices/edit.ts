@@ -10,6 +10,7 @@ import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { binRoutes, bins, devices, moduleConfigs } from "../../db/schema";
 import { getDeviceByGuid } from "../../lib/devices";
+import { sorterMaxModules } from "../../lib/sorter-modules";
 import {
   rejectWhileImpersonating,
   requireAuth,
@@ -148,11 +149,11 @@ export const editDeviceRoute = new Hono<AppEnv>().put(
           "moduleCount" in body && body.moduleCount != null
             ? Math.min(
                 Math.max(Math.round(body.moduleCount), 1),
-                maxModulesForLayout(channelLayout),
+                maxModulesForLayout(channelLayout, sorterMaxModules()),
               )
             : Math.min(
                 device.moduleCount,
-                maxModulesForLayout(channelLayout),
+                maxModulesForLayout(channelLayout, sorterMaxModules()),
               ),
       };
 
