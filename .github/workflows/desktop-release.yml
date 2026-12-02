@@ -157,8 +157,12 @@ jobs:
         shell: bash
         run: npm pkg set version="${{ needs.version.outputs.version }}"
 
-      # Windows signing runs only when these secrets exist; without them the
-      # installer is unsigned and SmartScreen warns on first run.
+      # Windows signing (Azure Artifact Signing) runs only when the
+      # DESKTOP_SIGNING_* and AZURE_* secrets exist; without them the installer
+      # is unsigned and SmartScreen warns on first run. The signing identity
+      # lives only in secrets so it never appears in the repository.
+      # AZURE_* belong to the app registration holding the Certificate
+      # Profile Signer role on the signing account.
       # MAULT_DESKTOP_CHANNEL is read by both tsup (app URL, app ID, icon) and
       # electron-builder.config.js (installer name, app ID, update feed).
       # The app ID is a repository variable so forks never ship under ours, and
@@ -179,8 +183,13 @@ jobs:
         env:
           MAULT_DESKTOP_CHANNEL: ${{ needs.version.outputs.channel }}
           MAULT_DESKTOP_APP_ID: ${{ vars.DESKTOP_APP_ID }}
-          WIN_CSC_LINK: ${{ secrets.DESKTOP_WIN_CSC_LINK }}
-          WIN_CSC_KEY_PASSWORD: ${{ secrets.DESKTOP_WIN_CSC_KEY_PASSWORD }}
+          MAULT_DESKTOP_SIGNING_PUBLISHER: ${{ runner.os == 'Windows' && secrets.DESKTOP_SIGNING_PUBLISHER || '' }}
+          MAULT_DESKTOP_SIGNING_ENDPOINT: ${{ runner.os == 'Windows' && secrets.DESKTOP_SIGNING_ENDPOINT || '' }}
+          MAULT_DESKTOP_SIGNING_ACCOUNT: ${{ runner.os == 'Windows' && secrets.DESKTOP_SIGNING_ACCOUNT || '' }}
+          MAULT_DESKTOP_SIGNING_PROFILE: ${{ runner.os == 'Windows' && secrets.DESKTOP_SIGNING_PROFILE || '' }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
         run: pnpm dist --publish never
 
       - name: Upload installers
