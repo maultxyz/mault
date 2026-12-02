@@ -182,6 +182,42 @@ test("ranking only reorders printings when the marks clearly disagree with the l
   assert.ok((plainRanking.evidenceByCardId.get("plst-clb-187") ?? 0) < 0);
 });
 
+test("the diagnostics say whether the scan shows The List icon", () => {
+  const references: PrintingMarkReferenceSet = {
+    version: "test",
+    byRegion: new Map([
+      [
+        "listIcon",
+        new Map([
+          ["list|2015", listIconReference(true)!],
+          ["plain|2015|black", listIconReference(false)!],
+        ]),
+      ],
+    ]),
+  };
+  const gridsOf = (image: RgbaImage) =>
+    scanPrintingMarkGrids(image, wholeImageHomography(image), "mtg", "upright");
+  const plainLeader = [
+    { cardId: "clb-187", groups: { listIcon: "plain|2015|black" } },
+    { cardId: "plst-clb-187", groups: { listIcon: "list|2015" } },
+  ];
+  const listLeader = [...plainLeader].reverse();
+
+  for (const candidates of [plainLeader, listLeader]) {
+    const withIcon = rankByPrintingMarks(gridsOf(card(99, true)), references, candidates);
+    assert.equal(withIcon.diagnostics.listIcon?.detected, true);
+    assert.ok((withIcon.diagnostics.listIcon?.evidence ?? 0) > 0);
+    const withoutIcon = rankByPrintingMarks(gridsOf(card(98, false)), references, candidates);
+    assert.equal(withoutIcon.diagnostics.listIcon?.detected, false);
+  }
+
+  const noListPrinting = rankByPrintingMarks(gridsOf(card(99, true)), references, [
+    { cardId: "clb-187", groups: { listIcon: "plain|2015|black" } },
+    { cardId: "clb-188", groups: { listIcon: "plain|2015|black" } },
+  ]);
+  assert.equal(noListPrinting.diagnostics.listIcon, undefined);
+});
+
 test("the match index keeps each card's printing mark groups", () => {
   const segment = buildCardMatchSegment("mtg", "en", [
     {

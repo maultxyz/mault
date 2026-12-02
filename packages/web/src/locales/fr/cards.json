@@ -391,6 +391,9 @@
       "noReferences": "Non vérifié : pas encore de références pour ce jeu",
       "singlePrinting": "Inutile : aucune impression similaire"
     },
+    "listIcon": "Icône The List",
+    "listIconDetected": "Détectée (indice {{evidence}})",
+    "listIconNotDetected": "Non détectée (indice {{evidence}})",
     "printedLanguageCode": "Code de langue (« EN »)",
     "printedLanguageCodeValue": {
       "presentChanged": "EN trouvé, impression changée",

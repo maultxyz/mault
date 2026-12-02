@@ -1,6 +1,7 @@
 import type { PrintingRegion } from "../interfaces/printing-regions.interface";
 
 export const PRINTING_MARK_VERSION = 5;
+export const LIST_ICON_GROUP_PREFIX = "list|";
 
 export const PRINTING_REGIONS_BY_GAME_KEY: Record<string, PrintingRegion[]> = {
   mtg: [
