@@ -110,7 +110,7 @@ export function PricingComparison({
           <div role="row" className={gridClass}>
             <div
               role="columnheader"
-              className="flex items-end px-3 py-3 text-sm font-medium text-foreground/70"
+              className="flex items-end px-3 py-3 text-sm font-medium text-foreground/70 max-md:sr-only"
             >
               {t("pricing.compare.feature")}
             </div>
@@ -154,7 +154,10 @@ export function PricingComparison({
                 role="row"
                 className={cn(gridClass, "border-b")}
               >
-                <div role="rowheader" className="px-3 py-2.5 text-sm">
+                <div
+                  role="rowheader"
+                  className="px-3 py-2.5 text-sm max-md:col-span-full max-md:pb-0 max-md:font-medium"
+                >
                   {row.label}
                 </div>
                 {row.cells.map((cell, index) => (
