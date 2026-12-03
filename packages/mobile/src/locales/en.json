@@ -1958,6 +1958,16 @@
     }
   },
   "calibration": {
+    "sorterLeds": {
+      "heading": "Lights",
+      "description": "The sorter's LED strip lights the card for the camera. It turns on only while a scan is running and switch off when it's paused or stopped.",
+      "brightnessLabel": "LED brightness",
+      "percent": "{{value}}%",
+      "previewHint": "The lights stay on while this screen is open, so you can check the camera picture as you change the brightness.",
+      "offlineHint": "Connect the sorter to preview the lights. You can still change and save the brightness.",
+      "previewFailed": "The sorter didn't confirm the lights. Check that the LED strip is connected to GPIO 14 and update the sorter's firmware.",
+      "unsupported": "This sorter can't control an LED strip. Lights need firmware {{version}} or newer on an Arduino or ESP32 board."
+    },
     "title": "Sorter setup",
     "subtitle": "Tune servos and the feeder",
     "entryTitle": "Calibration",
@@ -2516,6 +2526,10 @@
         "title": "Scan sounds",
         "description": "Play a clip when a sorted card matches a rule"
       },
+      "ledRules": {
+        "title": "Sorter lights",
+        "description": "Flash the sorter's lights for cards and events"
+      },
       "webhooks": {
         "title": "Webhooks",
         "description": "Post scan and storage events to your own server"
@@ -2709,6 +2723,7 @@
           "membersPerOrg": "Members per organization",
           "connectedSorters": "Sorters connected at once",
           "soundRules": "Sound rules",
+          "ledRules": "LED rules",
           "notificationRules": "Discord notification rules",
           "collections": "Collections",
           "chaosSort": "Chaos sort",
@@ -3014,6 +3029,119 @@
         "save": "Save",
         "saveFailed": "Couldn't save the sound rule."
       }
+    },
+    "ledRules": {
+      "subtitle": "Change the sorter's light color for a moment when something happens while scanning. The first matching rule wins, then the lights go back to normal.",
+      "unavailable": "Light rules aren't available for your organization yet.",
+      "firmwareRequired": "Light rules need sorter firmware {{version}} or newer.",
+      "eventsHeading": "Scanner events",
+      "eventsDescription": "Flash the lights when the scanner needs you or can't place a card.",
+      "eventsEmpty": "No event rules yet",
+      "addEvent": "Add event rule",
+      "cardsHeading": "Card rules",
+      "cardsDescription": "Flash the lights when a scanned {{game}} card matches the conditions.",
+      "cardsNoGame": "Pick a collection with a game to add card rules.",
+      "cardsEmpty": "No card rules yet",
+      "addCard": "Add card rule",
+      "edit": "Edit {{name}}",
+      "delete": "Delete {{name}}",
+      "deleteConfirm": "This rule stops lighting up the sorter.",
+      "cancel": "Cancel",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "enabled": "Enabled",
+      "saved": "Light rules saved.",
+      "saveFailed": "Couldn't save the light rules.",
+      "seconds": "{{value}} s",
+      "addTitle": "Add light rule",
+      "editTitle": "Edit light rule",
+      "dialogDescription": "Choose when the lights change and how they look.",
+      "name": "Name",
+      "trigger": "When",
+      "triggers": {
+        "event": "Scanner event",
+        "card": "Scanned card"
+      },
+      "event": "Event",
+      "eventPlaceholder": "Choose an event",
+      "events": {
+        "noMatch": {
+          "title": "No match",
+          "description": "A card couldn't be identified."
+        },
+        "duplicate": {
+          "title": "Duplicate",
+          "description": "The same card was scanned twice in a row."
+        },
+        "hopperEmpty": {
+          "title": "Hopper empty",
+          "description": "The feeder ran out of cards."
+        },
+        "attention": {
+          "title": "Needs attention",
+          "description": "Scanning paused because of a problem, like a jam or a full bin."
+        }
+      },
+      "conditions": "Conditions",
+      "color": "Color",
+      "colors": {
+        "white": "White",
+        "red": "Red",
+        "orange": "Orange",
+        "yellow": "Yellow",
+        "green": "Green",
+        "cyan": "Cyan",
+        "blue": "Blue",
+        "purple": "Purple",
+        "pink": "Pink"
+      },
+      "effect": "Effect",
+      "effects": {
+        "solid": "Solid",
+        "blink": "Blink",
+        "pulse": "Pulse",
+        "fade": "Fade"
+      },
+      "duration": "How long",
+      "save": "Save rule",
+      "previewOffline": "Connect a sorter to play it there too.",
+      "previewFailed": "The sorter didn't play the preview. Check that it's connected and idle.",
+      "limitReached_one": "Your plan includes {{count}} LED rule. Higher plans include more.",
+      "limitReached_other": "Your plan includes {{count}} LED rules. Higher plans include more.",
+      "stepsDescription": "Each step plays in order, then the lights go back to normal.",
+      "stepTitle": "Step {{number}}",
+      "ledLabel": "LED {{led}}",
+      "addStep": "Add a step",
+      "removeStep": "Remove step",
+      "stepDuration": "Step {{number}} duration",
+      "totalDuration": "Total {{value}} s of {{max}} s",
+      "stepsSummary_one": "{{count}} step, {{seconds}} s",
+      "stepsSummary_other": "{{count}} steps, {{seconds}} s",
+      "ledCount_one": "{{count}} LED",
+      "ledCount_other": "{{count}} LEDs",
+      "lightsHeading": "Lights",
+      "whichLights": "Which lights",
+      "pixelPresets": {
+        "all": "All lights",
+        "custom": "Custom"
+      },
+      "customLedsHint": "Tap the lights you want on.",
+      "effectDescriptions": {
+        "solid": "Stays on in this color.",
+        "blink": "Flashes on and off.",
+        "pulse": "Glows brighter and dimmer.",
+        "fade": "Blends from the previous colors into this one."
+      },
+      "play": "Play",
+      "stop": "Stop",
+      "playOnSorter": "Play on sorter",
+      "previewLabel": "Light preview. {{description}}",
+      "previewStep": "Step {{number}} of {{count}}: {{summary}}",
+      "addStepHint": "Add steps to change the lights over time.",
+      "stepChip": "Step {{number}}, {{seconds}}",
+      "stepOptions": "Step {{number}} options",
+      "moveStepEarlier": "Move earlier",
+      "moveStepLater": "Move later"
     },
     "business": {
       "description": "Choose what members can see and do.",
@@ -3646,6 +3774,9 @@
     "languageRequired": "Choose a language.",
     "collectionRequired": "Choose a collection.",
     "channelRequired": "Choose a channel.",
+    "eventRequired": "Choose an event.",
+    "ledsRequired": "Pick at least one LED.",
+    "ledStepsTooLong": "The steps can run for at most {{max}} seconds in total.",
     "clipRequired": "Choose a sound clip.",
     "conditionsRequired": "Add at least one condition.",
     "emailInvalid": "Enter a valid email address.",
@@ -3949,6 +4080,7 @@
         "moduleConfig": "Module calibration",
         "storageLocation": "Storage location",
         "soundClip": "Sound clip",
+        "ledRule": "LED rule",
         "soundRule": "Sound rule",
         "notificationRule": "Notification rule",
         "game": "Game",
@@ -4062,6 +4194,10 @@
         "soundRules": {
           "label": "Sound rules",
           "description": "Sound rules across all games. Only checked when adding a rule."
+        },
+        "ledRules": {
+          "label": "LED rules",
+          "description": "LED rules across all games. Only checked when adding a rule."
         },
         "notificationRules": {
           "label": "Notification rules",

@@ -1,0 +1,110 @@
+import {
+  LED_RULE_COLOR_LEVELS,
+  LED_RULE_EFFECTS,
+  LED_RULE_PIXEL_COUNT,
+} from "./constants/led-rules.constant";
+import { isFirmwareFeatureSupported } from "./constants/firmware.constant";
+import { evaluateRuleGroup } from "./evaluate-bin";
+import type { PlayingCard } from "./interfaces/card.interface";
+import type { SorterIdleCommandLink } from "./interfaces/devices.interface";
+import type {
+  LedRule,
+  LedRuleEvent,
+  LedRuleStep,
+  SorterLedFlash,
+} from "./interfaces/led-rules.interface";
+import type { FieldMeta } from "./interfaces/sort-bins.interface";
+import { clampSorterLedBrightness } from "./sorter-leds";
+
+export function selectCardLedRule(
+  card: PlayingCard,
+  rules: readonly LedRule[],
+  gameGuid: string | null | undefined,
+  fields: FieldMeta[],
+): LedRule | null {
+  return (
+    rules.find(
+      (rule) =>
+        rule.isEnabled &&
+        rule.trigger === "card" &&
+        rule.gameGuid === gameGuid &&
+        !!rule.rules &&
+        evaluateRuleGroup(card, rule.rules, fields),
+    ) ?? null
+  );
+}
+
+export function selectEventLedRule(
+  event: LedRuleEvent,
+  rules: readonly LedRule[],
+): LedRule | null {
+  return (
+    rules.find(
+      (rule) => rule.isEnabled && rule.trigger === "event" && rule.event === event,
+    ) ?? null
+  );
+}
+
+export function ledRuleFlash(
+  rule: Pick<LedRule, "steps">,
+  brightness: number,
+): SorterLedFlash {
+  return { steps: rule.steps, brightness: clampSorterLedBrightness(brightness) };
+}
+
+export function ledPixelMask(leds: readonly number[]): number {
+  return leds.reduce(
+    (mask, pixel) =>
+      Number.isInteger(pixel) && pixel >= 0 && pixel < LED_RULE_PIXEL_COUNT
+        ? mask | (1 << pixel)
+        : mask,
+    0,
+  );
+}
+
+export function ledRuleTotalDurationMs(steps: readonly LedRuleStep[]): number {
+  return steps.reduce((total, step) => total + step.durationMs, 0);
+}
+
+function hexDigits(value: number, length: number): string {
+  return value.toString(16).padStart(length, "0");
+}
+
+export function ledEffectStepsHex(steps: readonly LedRuleStep[]): string {
+  return steps
+    .map((step) => {
+      const levels = LED_RULE_COLOR_LEVELS[step.color];
+      return [
+        hexDigits(ledPixelMask(step.leds), 4),
+        hexDigits(LED_RULE_EFFECTS.indexOf(step.effect), 1),
+        hexDigits(levels.red, 2),
+        hexDigits(levels.green, 2),
+        hexDigits(levels.blue, 2),
+        hexDigits(levels.white, 2),
+        hexDigits(step.durationMs, 4),
+      ].join("");
+    })
+    .join("");
+}
+
+export function ledEffectCommand(flash: SorterLedFlash) {
+  return {
+    ledEffect: { brightness: flash.brightness, steps: ledEffectStepsHex(flash.steps) },
+  };
+}
+
+export function supportsSorterLedEffects(
+  firmwareVersion: string | null | undefined,
+): boolean {
+  return isFirmwareFeatureSupported(firmwareVersion, "ledEffects");
+}
+
+export async function playSorterLedFlash(
+  link: SorterIdleCommandLink,
+  firmwareVersion: string | null | undefined,
+  flash: SorterLedFlash,
+): Promise<boolean> {
+  if (!supportsSorterLedEffects(firmwareVersion)) return false;
+  const reply = await link.runWhenIdle(() => link.sendParsed(ledEffectCommand(flash)));
+  return reply?.status === "ok";
+}

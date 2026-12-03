@@ -24,6 +24,7 @@ export const DEFAULT_PUBLIC_PLAN_CONFIG: PlanConfig = {
       membersPerOrg: null,
       connectedSorters: 1,
       soundRules: 1,
+      ledRules: 1,
       notificationRules: 1,
       collections: null,
     },
@@ -46,6 +47,7 @@ export const DEFAULT_PUBLIC_PLAN_CONFIG: PlanConfig = {
       membersPerOrg: null,
       connectedSorters: 2,
       soundRules: 5,
+      ledRules: 5,
       notificationRules: 5,
       collections: null,
     },
@@ -68,6 +70,7 @@ export const DEFAULT_PUBLIC_PLAN_CONFIG: PlanConfig = {
       membersPerOrg: null,
       connectedSorters: null,
       soundRules: null,
+      ledRules: null,
       notificationRules: null,
       collections: null,
     },
@@ -90,6 +93,7 @@ export const DEFAULT_PUBLIC_PLAN_CONFIG: PlanConfig = {
       membersPerOrg: null,
       connectedSorters: null,
       soundRules: null,
+      ledRules: null,
       notificationRules: null,
       collections: null,
     },
@@ -127,3 +131,5 @@ export const PRICING_COMPARISON_GRID_CLASS: Record<number, string> = {
   2: "grid-cols-2 md:grid-cols-[minmax(0,1fr)_repeat(2,minmax(4.5rem,9rem))]",
   3: "grid-cols-3 md:grid-cols-[minmax(0,1fr)_repeat(3,minmax(4.5rem,9rem))]",
 };
+
+export const UNRELEASED_PLAN_LIMIT_KEYS: readonly PlanLimitKey[] = ["ledRules"];

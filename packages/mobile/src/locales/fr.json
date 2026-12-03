@@ -1958,6 +1958,16 @@
     }
   },
   "calibration": {
+    "sorterLeds": {
+      "heading": "Éclairage",
+      "description": "La bande LED du trieur éclaire la carte pour la caméra. Elle s'allume uniquement pendant un scan et s'éteint quand il est en pause ou arrêté.",
+      "brightnessLabel": "Luminosité des LED",
+      "percent": "{{value}} %",
+      "previewHint": "L'éclairage reste allumé tant que cet écran est ouvert, pour vérifier l'image de la caméra pendant que tu règles la luminosité.",
+      "offlineHint": "Connecte le trieur pour tester l'éclairage. Tu peux quand même modifier et enregistrer la luminosité.",
+      "previewFailed": "Le trieur n'a pas confirmé l'éclairage. Vérifie que la bande LED est branchée sur GPIO 14 et mets à jour le firmware du trieur.",
+      "unsupported": "Ce trieur ne peut pas piloter de bande LED. L'éclairage nécessite le firmware {{version}} ou plus récent sur une carte Arduino ou ESP32."
+    },
     "title": "Réglage du trieur",
     "subtitle": "Régler les servos et le chargeur",
     "entryTitle": "Calibrage",
@@ -2516,6 +2526,10 @@
         "title": "Sons de scan",
         "description": "Joue un extrait quand une carte triée correspond à une règle"
       },
+      "ledRules": {
+        "title": "Lumières du trieur",
+        "description": "Fais clignoter les lumières du trieur pour des cartes et des événements"
+      },
       "webhooks": {
         "title": "Webhooks",
         "description": "Envoie les événements de scan et de rangement à ton propre serveur"
@@ -2709,6 +2723,7 @@
           "membersPerOrg": "Membres par organisation",
           "connectedSorters": "Trieuses connectées en même temps",
           "soundRules": "Règles sonores",
+          "ledRules": "Règles LED",
           "notificationRules": "Règles de notification Discord",
           "collections": "Collections",
           "chaosSort": "Tri chaos",
@@ -3014,6 +3029,119 @@
         "save": "Enregistrer",
         "saveFailed": "Impossible d'enregistrer la règle sonore."
       }
+    },
+    "ledRules": {
+      "subtitle": "Change un instant la couleur des lumières du trieur quand quelque chose se passe pendant le scan. La première règle correspondante s'applique, puis les lumières reviennent à la normale.",
+      "unavailable": "Les règles de lumière ne sont pas encore disponibles pour ton organisation.",
+      "firmwareRequired": "Les règles de lumière nécessitent le firmware {{version}} ou plus récent sur le trieur.",
+      "eventsHeading": "Événements du scanner",
+      "eventsDescription": "Fais clignoter les lumières quand le scanner a besoin de toi ou ne peut pas placer une carte.",
+      "eventsEmpty": "Aucune règle d'événement",
+      "addEvent": "Ajouter une règle d'événement",
+      "cardsHeading": "Règles de cartes",
+      "cardsDescription": "Fais clignoter les lumières quand une carte {{game}} scannée remplit les conditions.",
+      "cardsNoGame": "Choisis une collection avec un jeu pour ajouter des règles de cartes.",
+      "cardsEmpty": "Aucune règle de carte",
+      "addCard": "Ajouter une règle de carte",
+      "edit": "Modifier {{name}}",
+      "delete": "Supprimer {{name}}",
+      "deleteConfirm": "Cette règle n'allumera plus les lumières du trieur.",
+      "cancel": "Annuler",
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "enabled": "Activée",
+      "saved": "Règles de lumière enregistrées.",
+      "saveFailed": "Impossible d'enregistrer les règles de lumière.",
+      "seconds": "{{value}} s",
+      "addTitle": "Ajouter une règle de lumière",
+      "editTitle": "Modifier la règle de lumière",
+      "dialogDescription": "Choisis quand les lumières changent et à quoi elles ressemblent.",
+      "name": "Nom",
+      "trigger": "Quand",
+      "triggers": {
+        "event": "Événement du scanner",
+        "card": "Carte scannée"
+      },
+      "event": "Événement",
+      "eventPlaceholder": "Choisis un événement",
+      "events": {
+        "noMatch": {
+          "title": "Aucune correspondance",
+          "description": "Une carte n'a pas pu être identifiée."
+        },
+        "duplicate": {
+          "title": "Doublon",
+          "description": "La même carte a été scannée deux fois de suite."
+        },
+        "hopperEmpty": {
+          "title": "Chargeur vide",
+          "description": "Le chargeur n'a plus de cartes."
+        },
+        "attention": {
+          "title": "Attention requise",
+          "description": "Le scan s'est mis en pause à cause d'un problème, comme un bourrage ou un bac plein."
+        }
+      },
+      "conditions": "Conditions",
+      "color": "Couleur",
+      "colors": {
+        "white": "Blanc",
+        "red": "Rouge",
+        "orange": "Orange",
+        "yellow": "Jaune",
+        "green": "Vert",
+        "cyan": "Cyan",
+        "blue": "Bleu",
+        "purple": "Violet",
+        "pink": "Rose"
+      },
+      "effect": "Effet",
+      "effects": {
+        "solid": "Fixe",
+        "blink": "Clignotant",
+        "pulse": "Pulsation",
+        "fade": "Fondu"
+      },
+      "duration": "Durée",
+      "save": "Enregistrer la règle",
+      "previewOffline": "Connecte un trieur pour la voir aussi dessus.",
+      "previewFailed": "Le trieur n'a pas joué l'aperçu. Vérifie qu'il est connecté et inactif.",
+      "limitReached_one": "Ton forfait inclut {{count}} règle LED. Les forfaits supérieurs en incluent plus.",
+      "limitReached_other": "Ton forfait inclut {{count}} règles LED. Les forfaits supérieurs en incluent plus.",
+      "stepsDescription": "Les étapes s'enchaînent dans l'ordre, puis les lumières reviennent à la normale.",
+      "stepTitle": "Étape {{number}}",
+      "ledLabel": "LED {{led}}",
+      "addStep": "Ajouter une étape",
+      "removeStep": "Supprimer l'étape",
+      "stepDuration": "Durée de l'étape {{number}}",
+      "totalDuration": "Total {{value}} s sur {{max}} s",
+      "stepsSummary_one": "{{count}} étape, {{seconds}} s",
+      "stepsSummary_other": "{{count}} étapes, {{seconds}} s",
+      "ledCount_one": "{{count}} LED",
+      "ledCount_other": "{{count}} LED",
+      "lightsHeading": "Lumières",
+      "whichLights": "Quelles lumières",
+      "pixelPresets": {
+        "all": "Toutes",
+        "custom": "Au choix"
+      },
+      "customLedsHint": "Touche les lumières à allumer.",
+      "effectDescriptions": {
+        "solid": "Reste allumée dans cette couleur.",
+        "blink": "Clignote.",
+        "pulse": "S'intensifie puis s'atténue.",
+        "fade": "Passe en douceur des couleurs précédentes à celle-ci."
+      },
+      "play": "Lire",
+      "stop": "Arrêter",
+      "playOnSorter": "Lire sur le trieur",
+      "previewLabel": "Aperçu des lumières. {{description}}",
+      "previewStep": "Étape {{number}} sur {{count}} : {{summary}}",
+      "addStepHint": "Ajoute des étapes pour faire changer les lumières au fil du temps.",
+      "stepChip": "Étape {{number}}, {{seconds}}",
+      "stepOptions": "Options de l'étape {{number}}",
+      "moveStepEarlier": "Avancer",
+      "moveStepLater": "Reculer"
     },
     "business": {
       "description": "Choisissez ce que les membres peuvent voir et faire.",
@@ -3646,6 +3774,9 @@
     "languageRequired": "Choisis une langue.",
     "collectionRequired": "Choisis une collection.",
     "channelRequired": "Choisis un salon.",
+    "eventRequired": "Choisis un événement.",
+    "ledsRequired": "Choisis au moins une LED.",
+    "ledStepsTooLong": "Les étapes peuvent durer au plus {{max}} secondes au total.",
     "clipRequired": "Choisis un clip sonore.",
     "conditionsRequired": "Ajoute au moins une condition.",
     "emailInvalid": "Saisis une adresse e-mail valide.",
@@ -3949,6 +4080,7 @@
         "moduleConfig": "Calibration de module",
         "storageLocation": "Emplacement de stockage",
         "soundClip": "Clip sonore",
+        "ledRule": "Règle LED",
         "soundRule": "Règle sonore",
         "notificationRule": "Règle de notification",
         "game": "Jeu",
@@ -4062,6 +4194,10 @@
         "soundRules": {
           "label": "Règles sonores",
           "description": "Règles sonores tous jeux confondus. Vérifié uniquement à l'ajout d'une règle."
+        },
+        "ledRules": {
+          "label": "Règles LED",
+          "description": "Règles LED pour tous les jeux. Vérifié uniquement lors de l'ajout d'une règle."
         },
         "notificationRules": {
           "label": "Règles de notification",

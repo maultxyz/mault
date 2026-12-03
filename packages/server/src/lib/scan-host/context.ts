@@ -1,4 +1,5 @@
 import {
+  SORTER_LED_DEFAULT_BRIGHTNESS,
   CHANNEL_OFFSET,
   DEFAULT_CAPTURE_SETTLE_DELAY_MS,
   DEFAULT_CHANNEL_LAYOUT,
@@ -25,6 +26,7 @@ import { loadSets } from "../../routes/bins/shared";
 import { loadBinContents, loadBinCounts } from "../../routes/collections/cards-query";
 import { toScanRegion } from "../../routes/org-settings/shared";
 import { loadSoundRules } from "../../routes/sounds/shared";
+import { loadLedRules } from "../../routes/led-rules/shared";
 import type { PiScanBinCard, PiScanRunContext } from "../interfaces/pi-scan";
 import type { ScanHostContextPayload } from "../interfaces/scan-host";
 import { PiScanStartError } from "../pi-scan/errors";
@@ -57,6 +59,8 @@ async function loadRunContext(
   orgId: string,
   collectionGuid: string,
   hardwareId: string,
+  isSorterLedsEnabled: boolean,
+  isLedRulesEnabled: boolean,
 ): Promise<PiScanRunContext> {
   const [collection] = await tx
     .select({
@@ -128,6 +132,7 @@ async function loadRunContext(
       flipCamera: true,
       matchesNeeded: true,
       pipelinedFeed: true,
+      ledBrightness: true,
     },
   });
   if (!device?.guid) {
@@ -244,6 +249,7 @@ async function loadRunContext(
     feederCalibration: feeder ?? null,
     nudgeCalibration,
     soundRules,
+    ledRules: isLedRulesEnabled ? await loadLedRules(tx, orgId, collection.gameId) : [],
     hardwareId,
     collectionId: collection.id,
     collectionName: collection.name,
@@ -255,6 +261,9 @@ async function loadRunContext(
     deviceGuid: device.guid,
     moduleCount: device.moduleCount,
     pipelinedFeed: device.pipelinedFeed,
+    ledBrightness: isSorterLedsEnabled
+      ? (device.ledBrightness ?? SORTER_LED_DEFAULT_BRIGHTNESS)
+      : null,
     region: toScanRegion(device),
     settleMs: device.captureSettleDelayMs ?? DEFAULT_CAPTURE_SETTLE_DELAY_MS,
     feedRetryCount:
@@ -289,8 +298,17 @@ export async function loadScanHostContext(
   orgId: string,
   collectionGuid: string,
   hardwareId: string,
+  isSorterLedsEnabled: boolean,
+  isLedRulesEnabled: boolean,
 ): Promise<ScanHostContextPayload> {
-  const context = await loadRunContext(tx, orgId, collectionGuid, hardwareId);
+  const context = await loadRunContext(
+    tx,
+    orgId,
+    collectionGuid,
+    hardwareId,
+    isSorterLedsEnabled,
+    isLedRulesEnabled,
+  );
   const { counts, storageBatchStarts } = await loadFillCounts(
     tx,
     context.collectionId,

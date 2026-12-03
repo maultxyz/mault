@@ -97,6 +97,7 @@ export default function AppLayout() {
           <Stack.Screen name="settings/stats-sync-connect" options={sheetOptions} />
           <Stack.Screen name="settings/sound-clip-name" options={sheetOptions} />
           <Stack.Screen name="settings/sound-rule" options={sheetOptions} />
+          <Stack.Screen name="settings/led-rule" options={sheetOptions} />
           <Stack.Screen name="settings/notification-rule" options={sheetOptions} />
           <Stack.Screen name="settings/change-email" options={sheetOptions} />
           <Stack.Screen name="settings/change-password" options={sheetOptions} />

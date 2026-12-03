@@ -561,3 +561,23 @@ export type FeederTimingField =
 export interface CalibrationSorterSelectProps {
   isDisabled: boolean;
 }
+
+export interface SorterLedFormValues {
+  ledBrightness: number;
+}
+
+export interface SorterLedDraft {
+  isEnabled: boolean;
+  canPreview: boolean;
+  isPreviewFailing: boolean;
+  ledBrightness: number;
+  isDirty: boolean;
+  isSaving: boolean;
+  setLedBrightness: (value: number) => void;
+  commit: () => Promise<void>;
+  discard: () => void;
+}
+
+export interface SorterLedCalibrationSectionProps {
+  draft: SorterLedDraft;
+}

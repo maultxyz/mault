@@ -767,5 +767,15 @@
         "description": "A scan is running on this Raspberry Pi, so its timings were skipped to keep the scan fast. Stop scanning, then run the benchmark again."
       }
     }
+  },
+  "sorterLeds": {
+    "heading": "Lights",
+    "description": "The sorter's LED strip lights the card for the camera. It turns on only while a scan is running and switch off when it's paused or stopped.",
+    "brightnessLabel": "LED brightness",
+    "percent": "{{value}}%",
+    "previewHint": "The lights stay on while this page is open, so you can check the camera picture as you change the brightness.",
+    "offlineHint": "Connect the sorter to preview the lights. You can still change and save the brightness.",
+    "previewFailed": "The sorter didn't confirm the lights. Check that the LED strip is connected to GPIO 14 and update the sorter's firmware.",
+    "unsupported": "This sorter can't control an LED strip. Lights need firmware {{version}} or newer on an Arduino or ESP32 board."
   }
 }

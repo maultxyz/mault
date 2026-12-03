@@ -31,6 +31,11 @@ function limitAndUsage(
         limit: billing.maxSoundRules,
         used: billing.soundRuleCount ?? null,
       };
+    case "ledRules":
+      return {
+        limit: billing.maxLedRules,
+        used: billing.ledRuleCount ?? null,
+      };
     case "notificationRules":
       return {
         limit: billing.maxNotificationRules,

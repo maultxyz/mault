@@ -84,6 +84,8 @@ export interface BillingStatus {
   maxConnectedSorters?: number | null;
   maxSoundRules?: number | null;
   soundRuleCount?: number;
+  maxLedRules?: number | null;
+  ledRuleCount?: number;
   maxNotificationRules?: number | null;
   notificationRuleCount?: number;
   maxCollections?: number | null;

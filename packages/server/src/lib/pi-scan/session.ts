@@ -116,6 +116,16 @@ import {
   readsPrintedLanguageEveryScan,
   scanOcrMode,
   routeForBin,
+  sorterLedCommands,
+  supportsSorterLeds,
+  supportsSorterLedEffects,
+  ledEffectCommand,
+  ledRuleFlash,
+  selectCardLedRule,
+  selectEventLedRule,
+  SORTER_LED_DEFAULT_BRIGHTNESS,
+  type LedRule,
+  type LedRuleEvent,
 } from "@magic-vault/shared";
 import {
   applyScanTargetThroughRoute,
@@ -644,6 +654,7 @@ async function matchUntilConsensus(
 }
 
 function fail(session: PiScanLive, message: string) {
+  session.pendingLedEvent = "attention";
   console.error(
     `[pi-scan] failed while ${session.activity ?? "scanning"}: ${message}`,
   );
@@ -687,15 +698,74 @@ function savedCard(session: PiScanLive, hasPending = false) {
   session.activity = null;
 }
 
+async function switchPiScanLeds(
+  session: PiScanLive,
+  link: SorterLink,
+  isOn: boolean,
+) {
+  const brightness = session.context?.ledBrightness;
+  if (session.ledsOn === isOn || !supportsSorterLeds(link.firmwareVersion))
+    return;
+  if (isOn && brightness == null) return;
+  try {
+    for (const command of sorterLedCommands({ isOn, brightness: brightness ?? 0 })) {
+      const reply = await link.command(command, PI_SCAN_STATUS_TIMEOUT_MS);
+      if (reply.status !== "ok") throw new Error(lineError(reply) ?? "not confirmed");
+    }
+    session.ledsOn = isOn;
+  } catch (err) {
+    console.error(
+      `[pi-scan] LEDs could not be turned ${isOn ? "on" : "off"}: ${err instanceof Error ? err.message : err}`,
+    );
+  }
+}
+
+async function flashPiScanLeds(
+  session: PiScanLive,
+  link: SorterLink,
+  rule: LedRule | null,
+) {
+  if (!rule || !supportsSorterLedEffects(link.firmwareVersion)) return;
+  const brightness = session.context?.ledBrightness ?? SORTER_LED_DEFAULT_BRIGHTNESS;
+  try {
+    const reply = await link.command(
+      ledEffectCommand(ledRuleFlash(rule, brightness)),
+      PI_SCAN_STATUS_TIMEOUT_MS,
+    );
+    if (reply.status !== "ok") throw new Error(lineError(reply) ?? "not confirmed");
+  } catch (err) {
+    console.error(
+      `[pi-scan] LED rule "${rule.name}" could not play: ${err instanceof Error ? err.message : err}`,
+    );
+  }
+}
+
+async function flashPendingPiScanEvent(session: PiScanLive, link: SorterLink) {
+  const event = session.pendingLedEvent;
+  session.pendingLedEvent = null;
+  if (event)
+    await flashPiScanLeds(
+      session,
+      link,
+      selectEventLedRule(event, session.context?.ledRules ?? []),
+    );
+}
+
 async function waitForResume(session: PiScanLive): Promise<boolean> {
+  const link = session.link;
+  if (link) await flashPendingPiScanEvent(session, link);
+  if (link && session.pauseRequested && !session.stopRequested)
+    await switchPiScanLeds(session, link, false);
   const resume = () => waitForPiScanResume(session, async (context) => {
     const fresh = await loadContext(session, context.hardwareId);
     session.configurationVersion += 1;
     return fresh;
   });
-  return session.pauseRequested || session.refreshRequested
+  const resumed = await (session.pauseRequested || session.refreshRequested
     ? measurePiScan("pauseOrRefresh", resume)
-    : resume();
+    : resume());
+  if (link && resumed) await switchPiScanLeds(session, link, true);
+  return resumed;
 }
 
 async function routeScannedPiCard(
@@ -710,7 +780,12 @@ async function routeScannedPiCard(
   });
 }
 
-function holdCard(session: PiScanLive, message: string) {
+function holdCard(
+  session: PiScanLive,
+  message: string,
+  ledEvent: LedRuleEvent = "attention",
+) {
+  session.pendingLedEvent = ledEvent;
   pausePiScanSession(session.orgId);
   session.message = message;
 }
@@ -980,6 +1055,16 @@ async function processMatched(
         context.soundRules,
         context.fieldDefinitions,
       );
+      await flashPiScanLeds(
+        session,
+        link,
+        selectCardLedRule(
+          decision.ruleCard,
+          context.ledRules ?? [],
+          context.gameGuid,
+          context.fieldDefinitions,
+        ),
+      );
       if (clipGuid)
         session.soundEvents = [
           ...session.soundEvents.filter(
@@ -1048,6 +1133,11 @@ async function processUnmatched(
     assign: () => {},
     pick: () => {},
     route: async (decision) => {
+      await flashPiScanLeds(
+        session,
+        link,
+        selectEventLedRule("noMatch", context.ledRules ?? []),
+      );
       showCard(session, null, decision.bin!.binNumber, false);
       session.lastScannedCardBinNumber = decision.bin!.binNumber;
       claimStorageBatchStart(
@@ -1430,12 +1520,18 @@ async function runLoop(session: PiScanLive, link: SorterLink) {
           const fedError = lineError(fed);
           if (fedError) {
             const empty = fed.empty === true || fedError.startsWith("empty");
-            if (empty) stopClean(session, "The hopper is empty.");
+            if (empty) {
+              session.pendingLedEvent = "hopperEmpty";
+              stopClean(session, "The hopper is empty.");
+            }
             else fail(session, fedError);
             return "break";
           }
           if (fed.detected !== true) {
-            if (fed.empty === true) stopClean(session, "The hopper is empty.");
+            if (fed.empty === true) {
+              session.pendingLedEvent = "hopperEmpty";
+              stopClean(session, "The hopper is empty.");
+            }
             else fail(session, "The feeder did not deliver a card to module 1.");
             return "break";
           }
@@ -1489,6 +1585,7 @@ async function runLoop(session: PiScanLive, link: SorterLink) {
               holdCard(
                 session,
                 "Duplicate card. Resume to accept it, or stop to remove it.",
+                "duplicate",
               ),
             nudge: (outcome) =>
               checkPiScanFoil(
@@ -1537,6 +1634,8 @@ async function runLoop(session: PiScanLive, link: SorterLink) {
   } finally {
     await prefetch.discard();
     releasePiCamera(session.cameraId ?? "default", session);
+    await flashPendingPiScanEvent(session, link);
+    await switchPiScanLeds(session, link, false);
     if (session.phase === "error") {
       try {
         const stopped = await link.command(
@@ -1696,6 +1795,8 @@ function createSession(
     removalBusy: false,
     soundEvents: [],
     nudgeLimits: null,
+    ledsOn: false,
+    pendingLedEvent: null,
     nudgeCalibration: null,
     phase: "running",
     orgId,

@@ -118,6 +118,7 @@ import {
 } from "@/features/scanner/api/use-scan-timer";
 import { showSorterLimitToast } from "@/features/scanner/lib/sorter-limit-toast";
 import { useSoundRulePlayer } from "@/features/sounds/api/use-sound-rule-player";
+import { useLedRulePlayer } from "@/features/led-rules/api/use-led-rule-player";
 import type {
   BinCorrection,
   EarlyRoutedScan,
@@ -220,6 +221,10 @@ export function ScannedCardsProvider({
   );
   const { activeCollection, emptyCollection } = useCollections();
   const playSoundForCard = useSoundRulePlayer(
+    activeCollection?.game?.guid,
+    fieldDefinitions,
+  );
+  const ledRulePlayer = useLedRulePlayer(
     activeCollection?.game?.guid,
     fieldDefinitions,
   );
@@ -448,6 +453,11 @@ export function ScannedCardsProvider({
     () => reportStationAttention(currentStation.id, attention),
     [reportStationAttention, currentStation.id, attention],
   );
+  const { playForEvent: playLedRuleEvent } = ledRulePlayer;
+  useEffect(() => {
+    if (!attention) return;
+    playLedRuleEvent(attention.kind === "hopperEmpty" ? "hopperEmpty" : "attention");
+  }, [attention, playLedRuleEvent]);
   useEffect(
     () => () => reportStationAttention(currentStation.id, null),
     [reportStationAttention, currentStation.id],
@@ -908,7 +918,7 @@ export function ScannedCardsProvider({
 
       const scanId = earlyRoute?.scanId ?? generateScanId();
       const scannedAt = earlyRoute?.scannedAt ?? Date.now();
-      Object.assign(timing?.metadata ?? {}, { scanId, matched: true, attempts: details?.diagnostics.attempts.length });
+      if (timing) Object.assign(timing.metadata, { scanId, matched: true, attempts: details?.diagnostics?.attempts?.length });
       let placement: ScanPlacement | null = null;
       let deferredNextFeed: (() => Promise<void>) | null = null;
       const feedNextCardOnce = () => {
@@ -1222,6 +1232,7 @@ export function ScannedCardsProvider({
         },
         complete: ({ ruleCard }) => {
           setTimeout(() => playSoundForCard(ruleCard), 0);
+          ledRulePlayer.playForCard(ruleCard);
         },
       }).then(
         (result) => timing?.finish(result === "complete" ? "matched" : "stopped"),
@@ -1246,6 +1257,7 @@ export function ScannedCardsProvider({
       pauseForAttention,
       triggerAutoFeedAfterRoutedCard,
       showJamToast,
+      ledRulePlayer,
       trackPendingBinCard,
       settlePendingBinCard,
       forgetPendingBinCard,
@@ -1394,7 +1406,7 @@ export function ScannedCardsProvider({
       let placement: ScanPlacement | null = null;
       const scanId = generateScanId();
       const scannedAt = Date.now();
-      Object.assign(timing?.metadata ?? {}, { scanId, matched: false, attempts: details?.diagnostics.attempts.length });
+      if (timing) Object.assign(timing.metadata, { scanId, matched: false, attempts: details?.diagnostics?.attempts?.length });
       let deferredNextFeed: (() => Promise<void>) | null = null;
       const feedNextCardOnce = () => {
         const feedNextCard = deferredNextFeed;
@@ -1495,6 +1507,7 @@ export function ScannedCardsProvider({
         pick: () => {},
         route: async (plan) => {
           if (plan.bin && timing) timing.metadata.binNumber = plan.bin.binNumber;
+          ledRulePlayer.playForEvent("noMatch");
           const routed =
             !plan.bin ||
             (await routeToBin(
@@ -1541,6 +1554,7 @@ export function ScannedCardsProvider({
       settlePendingBinCard,
       forgetPendingBinCard,
       queryClient,
+      ledRulePlayer,
     ],
   );
 
@@ -2198,6 +2212,7 @@ export function ScannedCardsProvider({
         attention,
         reopenAttention,
         reportScannerError,
+        playLedRuleEvent,
         isFeedHalted,
         clearFeedHalt,
         showJamToast,
@@ -2269,6 +2284,7 @@ export function ScannedCardsProvider({
       attention,
       reopenAttention,
       reportScannerError,
+      playLedRuleEvent,
       isFeedHalted,
       clearFeedHalt,
       showJamToast,

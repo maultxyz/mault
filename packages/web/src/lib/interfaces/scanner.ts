@@ -1,4 +1,4 @@
-import type { ScanTiming } from "@magic-vault/shared";
+import type { ScanTiming, LedRuleEvent } from "@magic-vault/shared";
 import type { HotkeyId } from "@/lib/interfaces/hotkeys";
 import type { AppToast } from "@/lib/interfaces/toast";
 import type { CardViewMode, ReviewSession } from "@/lib/interfaces/cards";
@@ -287,6 +287,7 @@ export interface ScannedCardsContextValue {
   attention: StationAttention | null;
   reopenAttention: () => void;
   reportScannerError: (message: string | null) => void;
+  playLedRuleEvent: (event: LedRuleEvent) => void;
   isFeedHalted: () => boolean;
   clearFeedHalt: () => void;
   showJamToast: (options: JamToastOptions) => void;
@@ -419,6 +420,7 @@ export interface SerialContextValue {
   sendEmergencyStop: () => Promise<boolean>;
   sendTest: () => Promise<TestResult>;
   runTest: () => Promise<void>;
+  holdHardwareBench: () => () => void;
   checkFirmwareVersion: () => Promise<FirmwareCheckResult>;
   sendCommand: (data: string) => Promise<boolean>;
   sendRequest: (

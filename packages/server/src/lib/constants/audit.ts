@@ -8,6 +8,7 @@ export const AUDIT_ENTITY_TYPES = [
   "binHeight",
   "binRoute",
   "binSet",
+  "ledRule",
 ] as const;
 
 export const AUDIT_ACTOR_KINDS = ["user", "automatic", "customer", "apiKey", "unknown"] as const;
@@ -32,6 +33,12 @@ export const CONFIG_AUDIT_ACTIONS = {
   binHeight: { updated: "binHeight.updated", reverted: "binHeight.reverted" },
   binRoute: { updated: "binRoute.updated", reverted: "binRoute.reverted" },
   binSet: { saved: "binSet.saved" },
+  ledRule: {
+    created: "ledRule.created",
+    updated: "ledRule.updated",
+    deleted: "ledRule.deleted",
+    reordered: "ledRule.reordered",
+  },
 } as const;
 
 export const CONFIG_HISTORY_LIMITS = {

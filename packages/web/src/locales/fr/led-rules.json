@@ -1,0 +1,138 @@
+{
+  "subtitle": "Les règles d'événement s'appliquent à tous les jeux. Les règles de carte s'appliquent à {{game}}, le jeu de ta collection active.",
+  "subtitleNoGame": "Les règles d'événement s'appliquent à tous les jeux. Choisis une collection active pour ajouter des règles de carte.",
+  "triggers": {
+    "card": "Carte scannée",
+    "event": "Événement du scanner"
+  },
+  "sections": {
+    "event": {
+      "heading": "Événements du scanner",
+      "description": "Allume les LED quand un événement survient pendant le scan.",
+      "add": "Ajouter une règle d'événement",
+      "empty": "Aucune règle d'événement pour l'instant."
+    },
+    "card": {
+      "heading": "Règles de carte",
+      "description": "Allume les LED quand une carte scannée correspond. La première règle qui correspond l'emporte.",
+      "add": "Ajouter une règle de carte",
+      "empty": "Aucune règle de carte pour l'instant."
+    }
+  },
+  "rules": {
+    "summarySteps_one": "{{count}} étape, {{seconds}} s",
+    "summarySteps_other": "{{count}} étapes, {{seconds}} s",
+    "moveUp": "Monter {{name}}",
+    "moveDown": "Descendre {{name}}",
+    "enabled": "Activer ou désactiver {{name}}",
+    "edit": "Modifier {{name}}",
+    "delete": "Supprimer {{name}}",
+    "deleteConfirmTitle": "Supprimer la règle LED ?",
+    "deleteConfirmDescription": "« {{name}} » n'allumera plus les LED.",
+    "loadFailed": "Impossible de charger les règles LED.",
+    "saveFailed": "Impossible d'enregistrer les règles LED.",
+    "saved": "Règles LED enregistrées.",
+    "limitReached_one": "Ton forfait inclut {{count}} règle LED. Change de forfait pour en avoir plus.",
+    "limitReached_other": "Ton forfait inclut {{count}} règles LED. Change de forfait pour en avoir plus.",
+    "upgrade": "Voir les offres"
+  },
+  "ruleDialog": {
+    "addTitle": "Ajouter une règle LED",
+    "editTitle": "Modifier la règle LED",
+    "description": "Choisis quand les lumières réagissent et ce qu'elles affichent.",
+    "name": "Nom",
+    "event": "Événement",
+    "eventPlaceholder": "Choisis un événement",
+    "conditions": "Conditions",
+    "color": "Couleur",
+    "effect": "Effet",
+    "duration": "Durée",
+    "seconds": "{{value}} s",
+    "enabled": "Règle active",
+    "previewFailed": "Impossible d'afficher l'aperçu sur le trieur.",
+    "firmwareRequired": "Ton trieur a besoin du firmware {{version}} ou plus récent pour les règles LED.",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "saveFailed": "Impossible d'enregistrer cette règle LED.",
+    "whenHeading": "Quand",
+    "lightsHeading": "Lumières"
+  },
+  "steps": {
+    "heading": "Étapes",
+    "total": "Total {{total}} sur {{max}}",
+    "stepOf": "Étape {{number}} sur {{count}}",
+    "tab": "Étape {{number}} : {{description}}",
+    "options": "Options de l'étape {{number}}",
+    "add": "Ajouter une étape",
+    "addHint": "Ajoute des étapes pour faire changer les lumières au fil du temps.",
+    "moveEarlier": "Avancer",
+    "moveLater": "Reculer",
+    "remove": "Supprimer l'étape"
+  },
+  "events": {
+    "noMatch": {
+      "label": "Aucune correspondance",
+      "description": "Se déclenche quand une carte n'est pas reconnue."
+    },
+    "duplicate": {
+      "label": "Doublon",
+      "description": "Se déclenche quand la même carte est scannée deux fois de suite."
+    },
+    "hopperEmpty": {
+      "label": "Chargeur vide",
+      "description": "Se déclenche quand le chargeur n'a plus de cartes."
+    },
+    "attention": {
+      "label": "Intervention requise",
+      "description": "Se déclenche quand le scan se met en pause parce qu'il a besoin de toi, par exemple un bourrage ou un bac plein."
+    }
+  },
+  "colors": {
+    "white": "Blanc",
+    "red": "Rouge",
+    "orange": "Orange",
+    "yellow": "Jaune",
+    "green": "Vert",
+    "cyan": "Cyan",
+    "blue": "Bleu",
+    "purple": "Violet",
+    "pink": "Rose"
+  },
+  "effects": {
+    "solid": {
+      "label": "Fixe",
+      "description": "Reste allumé tout le temps."
+    },
+    "blink": {
+      "label": "Clignoter",
+      "description": "S'allume et s'éteint."
+    },
+    "pulse": {
+      "label": "Pulser",
+      "description": "Devient plus clair puis plus sombre."
+    },
+    "fade": {
+      "label": "Fondu",
+      "description": "Passe des couleurs précédentes à celle-ci."
+    }
+  },
+  "lights": {
+    "label": "Quelles lumières",
+    "presets": {
+      "all": "Toutes",
+      "custom": "Au choix"
+    },
+    "pickHint": "Touche les lumières à utiliser.",
+    "led": "LED {{led}}",
+    "count_one": "{{count}} lumière",
+    "count_other": "{{count}} lumières",
+    "description": "{{lights}}, {{color}}, {{effect}}, {{seconds}} s"
+  },
+  "preview": {
+    "play": "Lire",
+    "stop": "Arrêter",
+    "playOnSorter": "Lire sur le trieur",
+    "stepLabel": "Étape {{number}} sur {{count}} : {{description}}",
+    "empty": "Aucune lumière"
+  }
+}

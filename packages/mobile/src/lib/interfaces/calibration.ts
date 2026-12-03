@@ -184,6 +184,7 @@ export interface ScanSettingsDraft {
   captureSettleDelayMs: number;
   matchesNeeded: number;
   checkBothOrientations: boolean;
+  ledBrightness: number;
   isDirty: boolean;
   isSaving: boolean;
   saveError: boolean;
@@ -192,6 +193,7 @@ export interface ScanSettingsDraft {
   setCaptureSettleDelayMs: (value: number) => void;
   setMatchesNeeded: (value: number) => void;
   setCheckBothOrientations: (value: boolean) => void;
+  setLedBrightness: (value: number) => void;
   save: () => Promise<void>;
   discard: () => void;
 }

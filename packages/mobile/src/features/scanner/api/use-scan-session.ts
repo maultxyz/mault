@@ -97,6 +97,8 @@ import { reportSerialEvent } from "@/features/sorter/api/serial-events";
 import { useSorter, useSorterMessage } from "@/features/sorter/api/use-sorter";
 import { useDeployNotice } from "@/features/stream/api/use-app-stream";
 import { useSoundRulePlayer } from "@/features/sounds/api/use-sound-rule-player";
+import { useLedRulePlayer } from "@/features/led-rules/api/use-led-rule-player";
+import { ledRuleEventForPause } from "@/features/led-rules/lib/led-rules-draft";
 import { useActiveOrgId } from "@/hooks/use-org";
 import {
   BIN_DATA_RETRY_MS,
@@ -126,6 +128,7 @@ import type {
   SorterEventDetails,
 } from "@/lib/interfaces/scanner";
 import { delay } from "@/lib/delay";
+import { useSorterLedSync } from "@/features/sorter/api/use-sorter-led-sync";
 import { useOpenStorageLabel } from "@/features/storage/api/use-open-storage-label";
 
 export function useScanSession({
@@ -161,6 +164,7 @@ export function useScanSession({
   const [modelError, setModelError] = useState<string | null>(null);
   const [modelDownloadPercent, setModelDownloadPercent] = useState<number | null>(null);
   const [isRunning, setIsRunning] = useState(false);
+  useSorterLedSync(isRunning);
   const [autoFeed, setAutoFeedState] = useState(true);
   const [allowDuplicates, setAllowDuplicates] = useState(true);
   const [handScan, setHandScanState] = useState(
@@ -216,6 +220,10 @@ export function useScanSession({
     collection?.game?.guid,
     fieldDefinitions,
   );
+  const ledRulePlayer = useLedRulePlayer(
+    collection?.game?.guid,
+    fieldDefinitions,
+  );
   const needsBinContents = !!set?.isRepackMode || hasMaxCopiesBins(configs);
   const collectionGuid = collection?.guid ?? null;
   const binCountWindowsKey = useMemo(
@@ -264,6 +272,7 @@ export function useScanSession({
     saveCard,
     saveUnmatched,
     playSoundForCard,
+    ledRulePlayer,
     autoFeed,
     allowDuplicates,
     handScanActive,
@@ -290,12 +299,14 @@ export function useScanSession({
       setPauseReason(reason);
       setPauseDetail(detail ?? null);
       setPhase("paused");
+      const ledEvent = ledRuleEventForPause(reason);
+      if (ledEvent) ledRulePlayer.flashForEvent(ledEvent);
       if (reason !== "user")
         void Haptics.notificationAsync(
           Haptics.NotificationFeedbackType.Warning,
         ).catch(() => {});
     },
-    [setPhase],
+    [setPhase, ledRulePlayer],
   );
 
   const [fullBinNumbers, setFullBinNumbers] = useState<number[]>([]);
@@ -906,6 +917,7 @@ export function useScanSession({
             () => {},
           );
           setTimeout(() => ctx.playSoundForCard(ruleCard), 0);
+          ctx.ledRulePlayer.flashForCard(ruleCard);
           queryClient.setQueryData(
             billingQueryOptions(ctx.orgId).queryKey,
             (old) =>
@@ -997,6 +1009,7 @@ export function useScanSession({
         pick: () => {},
         route: (plan) => {
           pushFeed({ ...plan.record, card: null });
+          ctx.ledRulePlayer.flashForEvent("noMatch");
           void Haptics.notificationAsync(
             Haptics.NotificationFeedbackType.Error,
           ).catch(() => {});

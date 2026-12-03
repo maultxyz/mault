@@ -12,7 +12,8 @@
     "pricing": "Pricing",
     "business": "Business",
     "raspberryPis": "Raspberry Pis",
-    "profile": "Profile page"
+    "profile": "Profile page",
+    "ledRules": "LED rules"
   },
   "organizations": {
     "heading": "Organizations"
@@ -110,7 +111,8 @@
     "integrations": "Create API keys and webhooks so your shop or other tools can see where your cards are stored.",
     "business": "Choose what members can see and do.",
     "raspberry-pis": "Link a Raspberry Pi sorter to this organization, then start and stop its scans from here.",
-    "profile": "Your public page at mault.xyz/@handle with your links, shop catalogs and favorite cards."
+    "profile": "Your public page at mault.xyz/@handle with your links, shop catalogs and favorite cards.",
+    "led-rules": "Light the sorter's LEDs in a color when a card matches a rule or something happens while scanning."
   },
   "controlCards": {
     "heading": "Control cards",

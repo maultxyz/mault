@@ -1958,6 +1958,16 @@
     }
   },
   "calibration": {
+    "sorterLeds": {
+      "heading": "Beleuchtung",
+      "description": "Der LED-Streifen des Sortierers beleuchtet die Karte für die Kamera. Er leuchtet nur, während ein Scan läuft, und geht aus, wenn er pausiert oder beendet wird.",
+      "brightnessLabel": "LED-Helligkeit",
+      "percent": "{{value}} %",
+      "previewHint": "Die Beleuchtung bleibt an, solange dieser Bildschirm geöffnet ist, damit du das Kamerabild beim Ändern der Helligkeit prüfen kannst.",
+      "offlineHint": "Verbinde den Sortierer, um die Beleuchtung zu testen. Du kannst die Helligkeit trotzdem ändern und speichern.",
+      "previewFailed": "Der Sortierer hat die Beleuchtung nicht bestätigt. Prüfe, ob der LED-Streifen an GPIO 14 angeschlossen ist, und aktualisiere die Firmware des Sortierers.",
+      "unsupported": "Dieser Sortierer kann keinen LED-Streifen steuern. Die Beleuchtung braucht Firmware {{version}} oder neuer auf einem Arduino- oder ESP32-Board."
+    },
     "title": "Sortierer einrichten",
     "subtitle": "Servos und Einzug einstellen",
     "entryTitle": "Kalibrierung",
@@ -2516,6 +2526,10 @@
         "title": "Scan-Sounds",
         "description": "Spiele einen Clip ab, wenn eine sortierte Karte zu einer Regel passt"
       },
+      "ledRules": {
+        "title": "Sortierer-Licht",
+        "description": "Lass das Licht des Sortierers bei Karten und Ereignissen blinken"
+      },
       "webhooks": {
         "title": "Webhooks",
         "description": "Scan- und Lagerereignisse an deinen eigenen Server senden"
@@ -2709,6 +2723,7 @@
           "membersPerOrg": "Mitglieder pro Organisation",
           "connectedSorters": "Gleichzeitig verbundene Sortierer",
           "soundRules": "Sound-Regeln",
+          "ledRules": "LED-Regeln",
           "notificationRules": "Discord-Benachrichtigungsregeln",
           "collections": "Sammlungen",
           "chaosSort": "Chaos-Sortierung",
@@ -3014,6 +3029,119 @@
         "save": "Speichern",
         "saveFailed": "Die Soundregel konnte nicht gespeichert werden."
       }
+    },
+    "ledRules": {
+      "subtitle": "Ändere die Lichtfarbe des Sortierers kurz, wenn beim Scannen etwas passiert. Die erste passende Regel gilt, danach geht das Licht wieder auf normal.",
+      "unavailable": "Lichtregeln sind für deine Organisation noch nicht verfügbar.",
+      "firmwareRequired": "Lichtregeln brauchen Sortierer-Firmware {{version}} oder neuer.",
+      "eventsHeading": "Scanner-Ereignisse",
+      "eventsDescription": "Lass das Licht blinken, wenn der Scanner dich braucht oder eine Karte nicht einordnen kann.",
+      "eventsEmpty": "Noch keine Ereignisregeln",
+      "addEvent": "Ereignisregel hinzufügen",
+      "cardsHeading": "Kartenregeln",
+      "cardsDescription": "Lass das Licht blinken, wenn eine gescannte {{game}}-Karte die Bedingungen erfüllt.",
+      "cardsNoGame": "Wähle eine Sammlung mit einem Spiel, um Kartenregeln hinzuzufügen.",
+      "cardsEmpty": "Noch keine Kartenregeln",
+      "addCard": "Kartenregel hinzufügen",
+      "edit": "{{name}} bearbeiten",
+      "delete": "{{name}} löschen",
+      "deleteConfirm": "Diese Regel lässt das Licht des Sortierers nicht mehr aufleuchten.",
+      "cancel": "Abbrechen",
+      "moveUp": "Nach oben",
+      "moveDown": "Nach unten",
+      "enabled": "Aktiv",
+      "saved": "Lichtregeln gespeichert.",
+      "saveFailed": "Die Lichtregeln konnten nicht gespeichert werden.",
+      "seconds": "{{value}} s",
+      "addTitle": "Lichtregel hinzufügen",
+      "editTitle": "Lichtregel bearbeiten",
+      "dialogDescription": "Wähle, wann sich das Licht ändert und wie es aussieht.",
+      "name": "Name",
+      "trigger": "Wann",
+      "triggers": {
+        "event": "Scanner-Ereignis",
+        "card": "Gescannte Karte"
+      },
+      "event": "Ereignis",
+      "eventPlaceholder": "Ereignis wählen",
+      "events": {
+        "noMatch": {
+          "title": "Kein Treffer",
+          "description": "Eine Karte konnte nicht erkannt werden."
+        },
+        "duplicate": {
+          "title": "Duplikat",
+          "description": "Dieselbe Karte wurde zweimal hintereinander gescannt."
+        },
+        "hopperEmpty": {
+          "title": "Einzug leer",
+          "description": "Dem Einzug sind die Karten ausgegangen."
+        },
+        "attention": {
+          "title": "Braucht Aufmerksamkeit",
+          "description": "Das Scannen wurde wegen eines Problems pausiert, etwa einem Stau oder einem vollen Fach."
+        }
+      },
+      "conditions": "Bedingungen",
+      "color": "Farbe",
+      "colors": {
+        "white": "Weiß",
+        "red": "Rot",
+        "orange": "Orange",
+        "yellow": "Gelb",
+        "green": "Grün",
+        "cyan": "Cyan",
+        "blue": "Blau",
+        "purple": "Lila",
+        "pink": "Rosa"
+      },
+      "effect": "Effekt",
+      "effects": {
+        "solid": "Dauerhaft",
+        "blink": "Blinken",
+        "pulse": "Pulsieren",
+        "fade": "Überblenden"
+      },
+      "duration": "Wie lange",
+      "save": "Regel speichern",
+      "previewOffline": "Verbinde einen Sortierer, um es auch dort zu zeigen.",
+      "previewFailed": "Der Sortierer hat die Vorschau nicht gezeigt. Prüfe, ob er verbunden und untätig ist.",
+      "limitReached_one": "Dein Tarif enthält {{count}} LED-Regel. Höhere Tarife enthalten mehr.",
+      "limitReached_other": "Dein Tarif enthält {{count}} LED-Regeln. Höhere Tarife enthalten mehr.",
+      "stepsDescription": "Die Schritte laufen nacheinander ab, danach leuchten die Lichter wieder normal.",
+      "stepTitle": "Schritt {{number}}",
+      "ledLabel": "LED {{led}}",
+      "addStep": "Schritt hinzufügen",
+      "removeStep": "Schritt entfernen",
+      "stepDuration": "Dauer von Schritt {{number}}",
+      "totalDuration": "Insgesamt {{value}} s von {{max}} s",
+      "stepsSummary_one": "{{count}} Schritt, {{seconds}} s",
+      "stepsSummary_other": "{{count}} Schritte, {{seconds}} s",
+      "ledCount_one": "{{count}} LED",
+      "ledCount_other": "{{count}} LEDs",
+      "lightsHeading": "Lichter",
+      "whichLights": "Welche Lichter",
+      "pixelPresets": {
+        "all": "Alle Lichter",
+        "custom": "Eigene"
+      },
+      "customLedsHint": "Tippe auf die Lichter, die leuchten sollen.",
+      "effectDescriptions": {
+        "solid": "Leuchtet dauerhaft in dieser Farbe.",
+        "blink": "Blinkt an und aus.",
+        "pulse": "Wird heller und dunkler.",
+        "fade": "Geht von den vorherigen Farben in diese über."
+      },
+      "play": "Abspielen",
+      "stop": "Stoppen",
+      "playOnSorter": "Auf dem Sortierer zeigen",
+      "previewLabel": "Lichtvorschau. {{description}}",
+      "previewStep": "Schritt {{number}} von {{count}}: {{summary}}",
+      "addStepHint": "Füge Schritte hinzu, damit sich die Lichter mit der Zeit ändern.",
+      "stepChip": "Schritt {{number}}, {{seconds}}",
+      "stepOptions": "Optionen für Schritt {{number}}",
+      "moveStepEarlier": "Nach vorne",
+      "moveStepLater": "Nach hinten"
     },
     "business": {
       "description": "Bestimme, was Mitglieder sehen und tun dürfen.",
@@ -3646,6 +3774,9 @@
     "languageRequired": "Wähle eine Sprache.",
     "collectionRequired": "Wähle eine Sammlung.",
     "channelRequired": "Wähle einen Kanal.",
+    "eventRequired": "Wähle ein Ereignis.",
+    "ledsRequired": "Wähle mindestens eine LED.",
+    "ledStepsTooLong": "Die Schritte dürfen insgesamt höchstens {{max}} Sekunden dauern.",
     "clipRequired": "Wähle einen Soundclip.",
     "conditionsRequired": "Füge mindestens eine Bedingung hinzu.",
     "emailInvalid": "Gib eine gültige E-Mail-Adresse ein.",
@@ -3949,6 +4080,7 @@
         "moduleConfig": "Modulkalibrierung",
         "storageLocation": "Lagerort",
         "soundClip": "Soundclip",
+        "ledRule": "LED-Regel",
         "soundRule": "Sound-Regel",
         "notificationRule": "Benachrichtigungsregel",
         "game": "Spiel",
@@ -4062,6 +4194,10 @@
         "soundRules": {
           "label": "Soundregeln",
           "description": "Soundregeln über alle Spiele. Wird nur beim Hinzufügen geprüft."
+        },
+        "ledRules": {
+          "label": "LED-Regeln",
+          "description": "LED-Regeln über alle Spiele. Wird nur beim Hinzufügen einer Regel geprüft."
         },
         "notificationRules": {
           "label": "Benachrichtigungsregeln",

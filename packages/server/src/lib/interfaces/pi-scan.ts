@@ -6,6 +6,8 @@ import type {
   FoilNudgeFirmwareLimits,
   ScanRemovalEntry,
   SoundRule,
+  LedRule,
+  LedRuleEvent,
   CardCondition,
   ResolvedCardSearchMatches,
   BinConfig,
@@ -46,6 +48,7 @@ export interface PiScanSorterConfiguration {
 export interface PiScanRunContext extends PiScanSorterConfiguration {
   nudgeCalibration: ServoCalibration | null;
   soundRules: SoundRule[];
+  ledRules: LedRule[];
   hardwareId: string;
   collectionId: number;
   collectionName: string;
@@ -59,6 +62,7 @@ export interface PiScanRunContext extends PiScanSorterConfiguration {
   settleMs: number;
   feedRetryCount: number;
   pipelinedFeed: boolean;
+  ledBrightness: number | null;
   checkBothOrientations: boolean;
   flipCamera: boolean;
   matchesNeeded: number;
@@ -99,6 +103,8 @@ export interface PiScanLive {
   removalBusy: boolean;
   soundEvents: { id: string; clipGuid: string; at: number }[];
   nudgeLimits: FoilNudgeFirmwareLimits | null;
+  ledsOn: boolean;
+  pendingLedEvent: LedRuleEvent | null;
   nudgeCalibration: ServoCalibration | null;
   phase: PiScanSessionPhase;
   orgId: string;

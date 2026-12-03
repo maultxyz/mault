@@ -767,5 +767,15 @@
         "description": "Une numérisation est en cours sur ce Raspberry Pi, ses mesures ont donc été ignorées pour ne pas la ralentir. Arrête la numérisation, puis relance le test."
       }
     }
+  },
+  "sorterLeds": {
+    "heading": "Éclairage",
+    "description": "La bande LED du trieur éclaire la carte pour la caméra. Elle s'allume uniquement pendant un scan et s'éteint quand il est en pause ou arrêté.",
+    "brightnessLabel": "Luminosité des LED",
+    "percent": "{{value}} %",
+    "previewHint": "L'éclairage reste allumé tant que cette page est ouverte, pour vérifier l'image de la caméra pendant que tu règles la luminosité.",
+    "offlineHint": "Connecte le trieur pour tester l'éclairage. Tu peux quand même modifier et enregistrer la luminosité.",
+    "previewFailed": "Le trieur n'a pas confirmé l'éclairage. Vérifie que la bande LED est branchée sur GPIO 14 et mets à jour le firmware du trieur.",
+    "unsupported": "Ce trieur ne peut pas piloter de bande LED. L'éclairage nécessite le firmware {{version}} ou plus récent sur une carte Arduino ou ESP32."
   }
 }

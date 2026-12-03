@@ -24,6 +24,8 @@ import type {
   soundRulesDraftFormSchema,
   soundRuleFormSchema,
   soundClipNameFormSchema,
+  ledRulesDraftFormSchema,
+  ledRuleFormSchema,
 } from "../schemas/forms.schema";
 import type {
   customShortLinkFormSchema,
@@ -53,6 +55,8 @@ export type OrgSettingsDraftFormValues = z.infer<typeof orgSettingsDraftFormSche
 export type SoundRulesDraftFormValues = z.infer<typeof soundRulesDraftFormSchema>;
 export type SoundRuleFormValues = z.infer<typeof soundRuleFormSchema>;
 export type SoundClipNameFormValues = z.infer<typeof soundClipNameFormSchema>;
+export type LedRulesDraftFormValues = z.infer<typeof ledRulesDraftFormSchema>;
+export type LedRuleFormValues = z.infer<typeof ledRuleFormSchema>;
 
 export type DiscordChannelsDraft =
   DiscordSettingsDraftFormValues["overrides"][string];

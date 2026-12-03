@@ -4,6 +4,10 @@ export function soundRuleLimitMessage(limit: number): string {
   return `Your plan allows ${limit} sound rule${limit === 1 ? "" : "s"}. Higher plans allow more.`;
 }
 
+export function ledRuleLimitMessage(limit: number): string {
+  return `Your plan allows ${limit} LED rule${limit === 1 ? "" : "s"}. Higher plans allow more.`;
+}
+
 export function notificationRuleLimitMessage(limit: number): string {
   return `Your plan allows ${limit} Discord notification rule${limit === 1 ? "" : "s"}. Higher plans allow more.`;
 }
