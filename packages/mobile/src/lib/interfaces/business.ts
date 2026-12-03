@@ -9,6 +9,7 @@ import type {
   CardReservationRequestGroup,
   FulfilmentOrder,
   FulfilmentOrderDetail,
+  IntakeAcceptProgress,
   IntakeLot,
   IntakeLotCard,
   OrderLine,
@@ -246,4 +247,11 @@ export type PricingSettingsTab = (typeof PRICING_SETTINGS_TABS)[number];
 
 export interface PricingSettingsPageProps {
   title: string;
+}
+
+export interface IntakeAcceptProgressSectionProps {
+  lotGuid: string;
+  progress: IntakeAcceptProgress;
+  destinationName: string | null;
+  canRetry: boolean;
 }

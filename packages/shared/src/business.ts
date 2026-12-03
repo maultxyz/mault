@@ -13,7 +13,34 @@ import type {
   BuylistConfig,
   BuylistTier,
   BusinessPermissions,
+  BusinessOverview,
+  IntakeAcceptProgress,
+  IntakeAcceptProgressEvent,
 } from "./interfaces/business.interface";
+
+export function intakeAcceptPercent(progress: IntakeAcceptProgress): number {
+  if (progress.totalCount <= 0) return 0;
+  return Math.min(100, Math.floor((progress.processedCount / progress.totalCount) * 100));
+}
+
+export function lotsWithIntakeAcceptProgress<TLot extends { guid: string; acceptProgress?: IntakeAcceptProgress }>(
+  lots: TLot[],
+  event: IntakeAcceptProgressEvent,
+): TLot[] {
+  const progress = event.progress;
+  if (!progress || !lots.some((lot) => lot.guid === event.guid)) return lots;
+  return lots.map((lot) => (lot.guid === event.guid ? { ...lot, acceptProgress: progress } : lot));
+}
+
+export function overviewWithIntakeAcceptProgress(
+  overview: BusinessOverview,
+  event: IntakeAcceptProgressEvent,
+): BusinessOverview {
+  const latestOpenLots = lotsWithIntakeAcceptProgress(overview.intake.latestOpenLots, event);
+  return latestOpenLots === overview.intake.latestOpenLots
+    ? overview
+    : { ...overview, intake: { ...overview.intake, latestOpenLots } };
+}
 
 export function roundCurrency(value: number): number {
   return Math.round(value * 100) / 100;

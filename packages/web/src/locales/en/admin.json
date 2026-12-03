@@ -925,6 +925,10 @@
       "yugiohEditions": {
         "name": "Yu-Gi-Oh editions",
         "description": "Lets people set a Yu-Gi-Oh card's edition (1st Edition, Unlimited or Limited Edition) in card details and review, priced from TCGplayer, on the web and in the mobile app."
+      },
+      "chunkedIntakeAccept": {
+        "name": "Large intake finishing",
+        "description": "Finishes intakes with more than 500 cards in the background in small steps, with progress and a retry on the intake page, on the web and in the mobile app."
       }
     }
   },

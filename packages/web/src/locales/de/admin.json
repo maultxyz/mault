@@ -925,6 +925,10 @@
       "yugiohEditions": {
         "name": "Yu-Gi-Oh-Auflagen",
         "description": "Ermöglicht es, die Auflage einer Yu-Gi-Oh-Karte (1st Edition, Unlimited oder Limited Edition) in den Kartendetails und bei der Prüfung festzulegen, mit TCGplayer-Preisen, im Web und in der mobilen App."
+      },
+      "chunkedIntakeAccept": {
+        "name": "Große Wareneingänge abschließen",
+        "description": "Schließt Wareneingänge mit mehr als 500 Karten im Hintergrund in kleinen Schritten ab, mit Fortschritt und erneutem Versuch auf der Wareneingangsseite, im Web und in der mobilen App."
       }
     }
   },

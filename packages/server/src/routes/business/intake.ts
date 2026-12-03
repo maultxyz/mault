@@ -10,6 +10,7 @@ import {
   roundCurrency,
   spreadTotal,
   type IntakeAcceptInput,
+  type IntakeAcceptResult,
   type IntakeCancelInput,
   type IntakeTransferInput,
   type IntakeTransferResult,
@@ -40,7 +41,20 @@ import {
   parseBusinessListStatus,
 } from "../../lib/business-list-search";
 import { parsePageParams, resolvePageWindow } from "../../lib/paging";
-import type { IntakeLotRow } from "../../lib/interfaces/business";
+import type {
+  IntakeAcceptPlan,
+  IntakeLotRow,
+} from "../../lib/interfaces/business";
+import { requestAuditActor } from "../../lib/audit/audited-query";
+import { isFeatureEnabled } from "../../lib/feature-flags";
+import {
+  applyIntakeAcceptCards,
+  loadIntakeAcceptCardOrder,
+  markIntakeLotAccepted,
+  resumeStalledIntakeAccept,
+  shouldAcceptIntakeInBackground,
+  startIntakeAccept,
+} from "../../lib/intake-accept";
 import type { Transaction } from "../../db";
 import {
   createIntakeCollection,
@@ -63,10 +77,14 @@ import {
   withoutIntakeOffer,
 } from "../../lib/intake";
 import { loadOrgPricing } from "../../lib/price-source";
-import { moveCardsToLocation } from "../../lib/storage-locations";
 import { deleteScanImages } from "../../lib/scan-images";
 import { emitToOrg, emitToSession } from "../../lib/session-stream";
-import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import {
+  isPlatformStaff,
+  requireAuth,
+  requireOrg,
+  type AppEnv,
+} from "../../middleware/auth";
 import {
   businessQuery,
   cleanText,
@@ -74,12 +92,12 @@ import {
   pricingCurrency,
   readJson,
   toMoney,
-  updateAcquisitionCosts,
 } from "./shared";
 import { withCardAudit } from "../../lib/audit/card-changes";
 import {
   BUSINESS_FORBIDDEN_RESULT,
   BUSINESS_UPGRADE_REQUIRED_RESULT,
+  INTAKE_ACCEPT_IN_PROGRESS_MESSAGE,
   INTAKE_LOT_NOT_FOUND_MESSAGE,
 } from "../../lib/constants/business";
 
@@ -309,6 +327,7 @@ export const intakeRoute = new Hono<AppEnv>()
       const orgId = c.get("orgId");
       const row = await findIntakeLot(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
+      resumeStalledIntakeAccept(row);
       const data: IntakeLotDetail = await loadIntakeLotDetail(
         tx,
         orgId,
@@ -417,13 +436,31 @@ export const intakeRoute = new Hono<AppEnv>()
     if (body.totalOverride != null && override === null) {
       return c.json({ success: false, message: "Invalid total." }, 400);
     }
-    return businessQuery(c, async (tx, access, audit) => {
+    const acceptsInBackground = isFeatureEnabled("chunkedIntakeAccept", {
+      orgId: c.get("orgId"),
+      isStaff: await isPlatformStaff(c.get("userId")),
+    });
+    let backgroundLotId: number | null = null;
+    const response = await businessQuery(c, async (tx, access, audit) => {
       if (!access.canAcceptIntake) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
       const row = await findIntakeLot(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
       if (row.status !== "open") {
         return { success: false, message: "This lot is already closed." };
+      }
+      if (row.acceptTotalCount != null) {
+        if (row.acceptFailedAt === null) {
+          const data: IntakeAcceptResult = { isAcceptInProgress: true };
+          return { success: true, data };
+        }
+        await tx
+          .update(intakeLots)
+          .set({ acceptFailedAt: null, acceptUpdatedAt: new Date() })
+          .where(eq(intakeLots.id, row.id));
+        backgroundLotId = row.id;
+        const data: IntakeAcceptResult = { isAcceptInProgress: true };
+        return { success: true, data };
       }
       const usesOffers = buyUsesOffers(row);
       if (!usesOffers && override === null) {
@@ -450,53 +487,80 @@ export const intakeRoute = new Hono<AppEnv>()
               override,
             );
       const now = new Date();
-      await updateAcquisitionCosts(tx, audit, {
+      const costByScanId = new Map(
+        cards.map((card, i) => [card.scanId, costs[i]]),
+      );
+      const orderedCards = (
+        await loadIntakeAcceptCardOrder(tx, orgId, row.id)
+      ).filter((card) => costByScanId.has(card.scanId));
+      const plan: IntakeAcceptPlan = {
+        payoutMethod: usesOffers ? payoutMethod : "cash",
+        marketTotal: summary.marketTotal,
+        cashOffer: usesOffers ? cashTotal : null,
+        creditOffer: usesOffers ? creditOfferFor(cashTotal, settings.buylist) : null,
+        paidTotal:
+          usesOffers && payoutMethod === "credit"
+            ? creditOfferFor(cashTotal, settings.buylist)
+            : roundCurrency(cashTotal),
+        currency,
+        acquiredAt: now.toISOString(),
+        actor: requestAuditActor(c),
+        cards: orderedCards.map((card) => [card.id, costByScanId.get(card.scanId) ?? 0]),
+      };
+      if (acceptsInBackground && shouldAcceptIntakeInBackground(orderedCards.length)) {
+        await tx
+          .update(intakeLots)
+          .set({
+            acceptPlan: plan,
+            acceptProcessedCount: 0,
+            acceptUpdatedAt: now,
+            acceptFailedAt: null,
+            updatedAt: now,
+          })
+          .where(eq(intakeLots.id, row.id));
+        backgroundLotId = row.id;
+        const data: IntakeAcceptResult = { isAcceptInProgress: true };
+        return { success: true, data };
+      }
+      await applyIntakeAcceptCards(tx, audit, {
         orgId,
         currency,
         acquiredAt: now,
-        rows: cards.map((card, i) => ({ scanId: card.scanId, cost: costs[i] })),
+        destinationLocationId: row.destinationLocationId,
+        rows: orderedCards.map((card) => ({
+          scanId: card.scanId,
+          cost: costByScanId.get(card.scanId) ?? 0,
+        })),
       });
-      if (row.destinationLocationId !== null && cards.length > 0) {
-        await moveCardsToLocation(tx, audit, {
-          orgId,
-          locationId: row.destinationLocationId,
-          scanIds: cards.map((card) => card.scanId),
-        });
-      }
-      const paidTotal =
-        usesOffers && payoutMethod === "credit"
-          ? creditOfferFor(cashTotal, settings.buylist)
-          : roundCurrency(cashTotal);
-      await tx
-        .update(intakeLots)
-        .set({
-          status: "accepted",
-          payoutMethod: usesOffers ? payoutMethod : "cash",
-          marketTotal: summary.marketTotal,
-          cashOffer: usesOffers ? cashTotal : null,
-          creditOffer: usesOffers ? creditOfferFor(cashTotal, settings.buylist) : null,
-          paidTotal,
-          currency,
-          cardCount: cards.length,
-          closedByUserId: c.get("userId"),
-          acceptedAt: now,
-          closedAt: now,
-          updatedAt: now,
-        })
-        .where(eq(intakeLots.id, row.id));
-      await logActivity(audit, {
-        action: "intake.accepted",
-        summary: row.customerName,
-        details: {
-          lotGuid: row.guid,
-          cards: cards.length,
-          payoutMethod,
-          paidTotal,
-          currency,
-        },
-      });
+      await markIntakeLotAccepted(tx, audit, row, plan);
       return { success: true, data: null };
     });
+    if (backgroundLotId !== null && response.status === 200) {
+      startIntakeAccept(backgroundLotId);
+    }
+    return response;
+  })
+  .post("/intake/:guid/accept/resume", requireAuth, requireOrg, async (c) => {
+    let resumedLotId: number | null = null;
+    const response = await businessQuery(c, async (tx, access) => {
+      if (!access.canAcceptIntake) return BUSINESS_FORBIDDEN_RESULT;
+      const row = await findIntakeLot(tx, c.get("orgId"), c.req.param("guid"));
+      if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
+      if (row.status !== "open" || row.acceptTotalCount == null) {
+        return { success: false, message: "This lot is not being accepted." };
+      }
+      await tx
+        .update(intakeLots)
+        .set({ acceptFailedAt: null, acceptUpdatedAt: new Date() })
+        .where(eq(intakeLots.id, row.id));
+      resumedLotId = row.id;
+      const data: IntakeAcceptResult = { isAcceptInProgress: true };
+      return { success: true, data };
+    });
+    if (resumedLotId !== null && response.status === 200) {
+      startIntakeAccept(resumedLotId);
+    }
+    return response;
   })
   .post("/intake/:guid/transfer", requireAuth, requireOrg, async (c) => {
     const body = await readJson<IntakeTransferInput>(c);
@@ -636,6 +700,9 @@ export const intakeRoute = new Hono<AppEnv>()
       if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
       if (row.status !== "open") {
         return { success: false, message: "This lot is already closed." };
+      }
+      if (row.acceptTotalCount != null) {
+        return { success: false, message: INTAKE_ACCEPT_IN_PROGRESS_MESSAGE };
       }
       const now = new Date();
       let removedCount = 0;

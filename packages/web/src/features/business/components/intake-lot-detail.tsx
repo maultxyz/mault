@@ -48,6 +48,8 @@ import {
 import { BuyFinishDialog } from "@/features/business/components/buy-finish-dialog";
 import { BuyPerformanceSection } from "@/features/business/components/buy-performance-section";
 import { IntakeCancelDialog } from "@/features/business/components/intake-cancel-dialog";
+import { IntakeAcceptProgressCallout } from "@/features/business/components/intake-accept-progress-callout";
+import { useIntakeAcceptProgressUpdates } from "@/features/business/api/use-intake-accept-progress";
 import { IntakeOfferEditor } from "@/features/business/components/intake-offer-editor";
 import { AddCardDialog } from "@/features/cards/components/add-card-dialog";
 import { IntakeTransferDialog } from "@/features/business/components/intake-transfer-dialog";
@@ -70,6 +72,7 @@ import {
   IconCameraSpark,
   IconPlus,
   IconCheck,
+  IconCircleCheck,
   IconDots,
   IconListCheck,
   IconPrinter,
@@ -109,6 +112,14 @@ export function IntakeLotDetail({
     intakeLotCardsQueryOptions(guid, cardsPage, lot?.status === "open"),
   );
   const pageCards = cardsPageData?.items ?? [];
+  useIntakeAcceptProgressUpdates(guid);
+  const isAcceptingNow = lot?.acceptProgress !== undefined;
+  const [wasAccepting, setWasAccepting] = useState(isAcceptingNow);
+  const [hasFinishedInBackground, setHasFinishedInBackground] = useState(false);
+  if (lot && isAcceptingNow !== wasAccepting) {
+    setWasAccepting(isAcceptingNow);
+    if (wasAccepting && lot.status === "accepted") setHasFinishedInBackground(true);
+  }
   const [acceptOpen, setAcceptOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -148,7 +159,7 @@ export function IntakeLotDetail({
     reviewStart:
       lot && lot.cardCount > 0 ? () => void startReview() : undefined,
     intakeOpenScanner:
-      lot?.status === "open"
+      lot?.status === "open" && !lot.acceptProgress
         ? () => void openScanner(lot.collectionGuid)
         : undefined,
   });
@@ -173,9 +184,11 @@ export function IntakeLotDetail({
     );
   }
 
+  const isAccepting = lot.acceptProgress !== undefined;
   const isOpen = lot.status === "open";
+  const canChangeLot = isOpen && !isAccepting;
   const usesOffers = lot.sourceType !== "opened";
-  const canRemove = isOpen;
+  const canRemove = canChangeLot;
   const liveSelected = [...selected];
   const allSelected =
     pageCards.length > 0 &&
@@ -215,7 +228,13 @@ export function IntakeLotDetail({
             <h2 className="truncate font-heading text-lg font-semibold">
               {lot.customerName}
             </h2>
-            <StatusBadge status={lot.status} />
+            {lot.acceptProgress?.hasFailed ? (
+              <Badge variant="destructive">{t("intake.acceptProgress.statusStopped")}</Badge>
+            ) : isAccepting ? (
+              <Badge variant="info">{t("intake.acceptProgress.status")}</Badge>
+            ) : (
+              <StatusBadge status={lot.status} />
+            )}
             <Badge variant="outline">{t(`intake.sourceTypes.${lot.sourceType}`)}</Badge>
             {lot.collectionGameName && (
               <Badge variant="outline">{lot.collectionGameName}</Badge>
@@ -245,7 +264,7 @@ export function IntakeLotDetail({
             <HotkeyHint id="reviewStart" />
           </Button>
         )}
-        {isOpen && !lot.collectionDeleted && (
+        {canChangeLot && !lot.collectionDeleted && (
           <Button
             variant="outline"
             disabled={access?.isLocked}
@@ -255,7 +274,7 @@ export function IntakeLotDetail({
             {t("intake.addCard")}
           </Button>
         )}
-        {isOpen && (
+        {canChangeLot && (
           <Button
             variant="outline"
             onClick={() => void openScanner(lot.collectionGuid)}
@@ -265,7 +284,7 @@ export function IntakeLotDetail({
             <HotkeyHint id="intakeOpenScanner" />
           </Button>
         )}
-        {(!isMobile || access?.canAcceptIntake) && (
+        {(!isMobile || (access?.canAcceptIntake && !isAccepting)) && (
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
@@ -294,7 +313,7 @@ export function IntakeLotDetail({
                   {t("priceLabels.printForLot")}
                 </DropdownMenuItem>
               )}
-              {access?.canAcceptIntake && (
+              {access?.canAcceptIntake && !isAccepting && (
                 <>
                   {!isMobile && <DropdownMenuSeparator />}
                   {isOpen ? (
@@ -319,7 +338,7 @@ export function IntakeLotDetail({
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-        {isOpen && access?.canAcceptIntake && (
+        {canChangeLot && access?.canAcceptIntake && (
           <Button
             data-tour="intake-finish"
             disabled={lot.cardCount === 0}
@@ -340,6 +359,25 @@ export function IntakeLotDetail({
             </Button>
           )}
       </div>
+
+      {lot.acceptProgress && (
+        <IntakeAcceptProgressCallout
+          lotGuid={lot.guid}
+          progress={lot.acceptProgress}
+          destinationName={lot.destinationLocationName}
+          canRetry={access?.canAcceptIntake ?? false}
+        />
+      )}
+
+      {hasFinishedInBackground && lot.status === "accepted" && (
+        <Callout
+          variant="success"
+          icon={IconCircleCheck}
+          title={t("intake.acceptProgress.finishedTitle")}
+        >
+          {t("intake.acceptProgress.finished", { count: lot.cardCount })}
+        </Callout>
+      )}
 
       {(lot.customerContact || lot.notes) && (
         <div className="flex flex-col gap-1 text-sm">

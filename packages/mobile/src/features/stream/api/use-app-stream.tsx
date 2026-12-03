@@ -24,8 +24,21 @@ import {
   type CollectionsChangedEvent,
   type DeployNotice,
   type PiHostStatusEvent,
+  INTAKE_ACCEPT_PROGRESS_EVENT,
+  lotsWithIntakeAcceptProgress,
+  overviewWithIntakeAcceptProgress,
+  type BusinessOverview,
+  type IntakeAcceptProgressEvent,
+  type IntakeLot,
+  type IntakeLotDetail,
 } from "@magic-vault/shared";
-import { BUSINESS_ORDERS_QUERY_KEY, BUSINESS_RESERVATIONS_QUERY_KEY } from "@/lib/constants/business";
+import {
+  BUSINESS_INTAKE_QUERY_KEY,
+  BUSINESS_ORDERS_QUERY_KEY,
+  BUSINESS_OVERVIEW_QUERY_KEY,
+  BUSINESS_QUERY_KEY,
+  BUSINESS_RESERVATIONS_QUERY_KEY,
+} from "@/lib/constants/business";
 import { OUTGOING_TRADE_OFFERS_QUERY_KEY, TRADE_OFFERS_QUERY_KEY } from "@/lib/constants/trade-offers";
 import { MY_CARD_RESERVATIONS_QUERY_KEY } from "@/lib/constants/card-reservations";
 import { RASPBERRY_PIS_QUERY_KEY } from "@/lib/constants/raspberry-pis";
@@ -40,6 +53,7 @@ import type { ScanLockInfo } from "@/lib/interfaces/stream";
 const ScanLocksContext = createContext<Record<string, ScanLockInfo>>({});
 const DeployNoticeContext = createContext<DeployNotice | null>(null);
 const MachineStatusesContext = createContext<MachineStatus[]>([]);
+const IntakeAcceptNoticeContext = createContext<IntakeAcceptProgressEvent | null>(null);
 
 const throttleScanSaveCollectionsRefresh = createKeyedRefreshThrottle(SCAN_SAVE_COLLECTIONS_REFRESH_MS);
 
@@ -64,6 +78,7 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
   const [locks, setLocks] = useState<Record<string, ScanLockInfo>>({});
   const [deployNotice, setDeployNotice] = useState<DeployNotice | null>(null);
   const [machines, setMachines] = useState<MachineStatus[]>([]);
+  const [intakeAcceptNotice, setIntakeAcceptNotice] = useState<IntakeAcceptProgressEvent | null>(null);
 
   useEffect(() => {
     setLocks({});
@@ -126,6 +141,26 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
         }
       });
       on(ORDERS_CHANGED_EVENT, () => void queryClient.invalidateQueries({ queryKey: BUSINESS_ORDERS_QUERY_KEY }));
+      on(INTAKE_ACCEPT_PROGRESS_EVENT, (data) => {
+        const event = parse<IntakeAcceptProgressEvent>(data);
+        if (!event) return;
+        queryClient.setQueriesData<BusinessOverview>({ queryKey: BUSINESS_OVERVIEW_QUERY_KEY }, (current) =>
+          current ? overviewWithIntakeAcceptProgress(current, event) : current,
+        );
+        queryClient.setQueriesData<IntakeLot[]>({ queryKey: [...BUSINESS_INTAKE_QUERY_KEY, "open"] }, (current) =>
+          current ? lotsWithIntakeAcceptProgress(current, event) : current,
+        );
+        const progress = event.progress;
+        if (!progress) {
+          void queryClient.invalidateQueries({ queryKey: BUSINESS_QUERY_KEY });
+          setIntakeAcceptNotice(event);
+          return;
+        }
+        if (progress.hasFailed) setIntakeAcceptNotice(event);
+        queryClient.setQueryData<IntakeLotDetail>([...BUSINESS_INTAKE_QUERY_KEY, "lot", event.guid], (current) =>
+          current ? { ...current, acceptProgress: progress } : current,
+        );
+      });
       on(PICK_LIST_CHANGED_EVENT, () => void queryClient.invalidateQueries({ queryKey: ["bin-sets", activeOrgId] }));
       on(TRADE_OFFERS_CHANGED_EVENT, () => void queryClient.invalidateQueries({ queryKey: [TRADE_OFFERS_QUERY_KEY] }));
       on(
@@ -201,7 +236,9 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
   return (
     <ScanLocksContext.Provider value={locks}>
       <DeployNoticeContext.Provider value={deployNotice}>
-        <MachineStatusesContext.Provider value={machines}>{children}</MachineStatusesContext.Provider>
+        <MachineStatusesContext.Provider value={machines}>
+          <IntakeAcceptNoticeContext.Provider value={intakeAcceptNotice}>{children}</IntakeAcceptNoticeContext.Provider>
+        </MachineStatusesContext.Provider>
       </DeployNoticeContext.Provider>
     </ScanLocksContext.Provider>
   );
@@ -217,4 +254,8 @@ export function useDeployNotice(): DeployNotice | null {
 
 export function useMachineStatuses(): MachineStatus[] {
   return useContext(MachineStatusesContext);
+}
+
+export function useIntakeAcceptNotice(): IntakeAcceptProgressEvent | null {
+  return useContext(IntakeAcceptNoticeContext);
 }

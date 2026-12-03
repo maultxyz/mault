@@ -2,7 +2,10 @@ import type {
   AccuracySampleResult,
   ActivityAction,
   DeviceAlertType,
+  IntakeAcceptProgress,
+  IntakePayoutMethod,
 } from "@magic-vault/shared";
+import type { AuditActor } from "./audit";
 
 export interface ActivityLogInput {
   action: ActivityAction;
@@ -42,6 +45,10 @@ export interface IntakeLotRow {
   closedByUserId: string | null;
   acceptedAt: Date | null;
   closedAt: Date | null;
+  acceptTotalCount: number | null;
+  acceptProcessedCount: number;
+  acceptUpdatedAt: Date | null;
+  acceptFailedAt: Date | null;
   createdAt: Date;
   collectionGuid: string | null;
   collectionName: string;
@@ -140,4 +147,24 @@ export interface SaleQueryRow {
   order_id: number | null;
   buy_guid: string | null;
   buy_name: string | null;
+}
+
+export interface IntakeAcceptPlan {
+  payoutMethod: IntakePayoutMethod;
+  marketTotal: number;
+  cashOffer: number | null;
+  creditOffer: number | null;
+  paidTotal: number;
+  currency: string;
+  acquiredAt: string;
+  actor: AuditActor;
+  cards: [collectionCardId: number, cost: number][];
+}
+
+export interface IntakeAcceptChunkResult {
+  orgId: string;
+  guid: string | null;
+  customerName: string;
+  acceptedCardCount: number | null;
+  progress: IntakeAcceptProgress | null;
 }

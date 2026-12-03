@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
+import { intakeAcceptPercent } from "@magic-vault/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, View } from "react-native";
@@ -35,6 +36,7 @@ import { BusinessTipsSheet } from "@/features/business/components/business-tips-
 import { useBusinessTips } from "@/features/business/lib/use-business-tips";
 import { useBusinessAction } from "@/features/business/api/use-business-action";
 import { BuyPerformanceSection } from "@/features/business/components/buy-performance-section";
+import { IntakeAcceptProgressSection } from "@/features/business/components/intake-accept-progress-section";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { useCompactCount } from "@/hooks/use-compact-count";
 import { useActiveOrgId } from "@/hooks/use-org";
@@ -82,6 +84,15 @@ export default function IntakeLotScreen() {
   const lotQuery = useQuery(intakeLotQueryOptions(guid));
   const lot = lotQuery.data;
   const isOpen = lot?.status === "open";
+  const acceptProgress = lot?.acceptProgress;
+  const canChangeLot = isOpen && !acceptProgress;
+  const isAcceptingNow = acceptProgress !== undefined;
+  const [wasAccepting, setWasAccepting] = useState(isAcceptingNow);
+  const [hasFinishedInBackground, setHasFinishedInBackground] = useState(false);
+  if (lot && isAcceptingNow !== wasAccepting) {
+    setWasAccepting(isAcceptingNow);
+    if (wasAccepting && lot.status === "accepted") setHasFinishedInBackground(true);
+  }
   const isOpenedProduct = lot?.sourceType === "opened";
   const cards = useInfiniteQuery(intakeLotCardsQueryOptions(guid, isOpen));
   const access = useQuery(businessAccessQueryOptions(orgId));
@@ -121,7 +132,7 @@ export default function IntakeLotScreen() {
   };
 
   const menuOptions = [
-    ...(isOpen && canAccept ? [{ value: "cancel", label: t("business.intake.cancelLot") }] : []),
+    ...(canChangeLot && canAccept ? [{ value: "cancel", label: t("business.intake.cancelLot") }] : []),
     ...(!isOpen && canAccept ? [{ value: "delete", label: t("business.delete") }] : []),
     ...(lot && !lot.collectionDeleted ? [{ value: "collection", label: t("business.intake.openCollection") }] : []),
   ];
@@ -182,7 +193,16 @@ export default function IntakeLotScreen() {
       ) : (
         <>
           <View style={{ flexDirection: "row", gap: SPACING.sm }}>
-            <Pill label={t(`business.status.${lot.status}`)} tone={BUSINESS_STATUS_TONES[lot.status]} />
+            {acceptProgress?.hasFailed ? (
+              <Pill label={t("business.intake.acceptProgress.statusStopped")} tone="destructive" />
+            ) : acceptProgress ? (
+              <Pill
+                label={t("business.intake.acceptProgress.statusWithPercent", { percent: intakeAcceptPercent(acceptProgress) })}
+                tone="info"
+              />
+            ) : (
+              <Pill label={t(`business.status.${lot.status}`)} tone={BUSINESS_STATUS_TONES[lot.status]} />
+            )}
             <Pill label={t(`business.buy.sourceTypes.${lot.sourceType}`)} />
             {lot.payoutMethod ? <Pill label={t(`business.intake.payout.${lot.payoutMethod}`)} /> : null}
           </View>
@@ -208,7 +228,21 @@ export default function IntakeLotScreen() {
           {isOpen && !isOpenedProduct && lot.belowMinimumScanIds.length > 0 ? (
             <Callout tone="info" title={t("business.intake.belowMinimum", { count: lot.belowMinimumScanIds.length })} />
           ) : null}
-          {isOpen && !lot.collectionDeleted ? (
+          {acceptProgress ? (
+            <IntakeAcceptProgressSection
+              lotGuid={lot.guid}
+              progress={acceptProgress}
+              destinationName={lot.destinationLocationName}
+              canRetry={canAccept}
+            />
+          ) : hasFinishedInBackground && lot.status === "accepted" ? (
+            <Callout
+              tone="success"
+              title={t("business.intake.acceptProgress.finishedTitle")}
+              description={t("business.intake.acceptProgress.finished", { count: lot.cardCount })}
+            />
+          ) : null}
+          {canChangeLot && !lot.collectionDeleted ? (
             <View style={{ gap: SPACING.sm }}>
               <Button size="lg" icon="scan" label={t("business.intake.scanCards")} onPress={scanIntoLot} />
               {canAccept ? (

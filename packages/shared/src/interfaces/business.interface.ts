@@ -107,6 +107,7 @@ export interface IntakeLot {
   closedAt: string | null;
   createdByName: string | null;
   closedByName: string | null;
+  acceptProgress?: IntakeAcceptProgress;
 }
 
 export interface IntakeLotCard {
@@ -182,6 +183,23 @@ export interface IntakeLotInput {
   customerName: string;
   customerContact?: string | null;
   notes?: string | null;
+}
+
+export interface IntakeAcceptProgress {
+  processedCount: number;
+  totalCount: number;
+  hasFailed: boolean;
+}
+
+export interface IntakeAcceptProgressEvent {
+  guid: string;
+  customerName: string;
+  progress: IntakeAcceptProgress | null;
+  acceptedCardCount: number | null;
+}
+
+export interface IntakeAcceptResult {
+  isAcceptInProgress: boolean;
 }
 
 export interface IntakeAcceptInput {
@@ -642,6 +660,7 @@ export interface BusinessOverviewIntakeLot {
   customerName: string;
   cardCount: number;
   createdAt: string;
+  acceptProgress?: IntakeAcceptProgress;
 }
 
 export interface BusinessOverviewPick {

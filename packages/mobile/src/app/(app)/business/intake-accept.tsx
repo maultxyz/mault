@@ -74,9 +74,12 @@ export default function FinishBuyScreen() {
         payoutMethod: isCustomerBuy ? values.payoutMethod : "cash",
         totalOverride: values.totalOverride,
       }),
-    onSuccess: () => {
+    onSuccess: (result) => {
       router.back();
-      announce(t("business.intake.accepted"), "success");
+      announce(
+        t(result?.isAcceptInProgress ? "business.intake.acceptProgress.started" : "business.intake.accepted"),
+        "success",
+      );
     },
     onSettled: () => void refresh(),
   });

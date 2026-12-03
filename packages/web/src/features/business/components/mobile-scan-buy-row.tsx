@@ -4,6 +4,7 @@ import { usePriceSource } from "@/hooks/use-price-source";
 import { MOBILE_SCAN_TEXT_ROW_CLASS } from "@/lib/constants/scanner";
 import type { MobileScanBuyRowProps } from "@/lib/interfaces/business";
 import { cn } from "@/lib/utils";
+import { intakeAcceptPercent } from "@magic-vault/shared";
 import { IconChevronRight, IconCoins, IconPlus } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
@@ -20,8 +21,28 @@ export function MobileScanBuyRow({
   return (
     <MobileScannerBuy
       collectionGuid={collectionGuid}
-      renderTrigger={({ openBuy, canStartBuy, openSheet, requestStart }) => {
+      renderTrigger={({ openBuy, acceptingBuy, canStartBuy, openSheet, requestStart }) => {
         if (isRemoveModeActive) return null;
+        if (acceptingBuy?.acceptProgress) {
+          return (
+            <button
+              type="button"
+              onClick={openSheet}
+              className={cn(MOBILE_SCAN_TEXT_ROW_CLASS, "text-xs font-medium")}
+            >
+              <IconCoins aria-hidden className="size-3.5" />
+              <span className="truncate">
+                {acceptingBuy.acceptProgress.hasFailed
+                  ? t("intake.acceptProgress.namedStopped", { name: acceptingBuy.customerName })
+                  : t("intake.acceptProgress.namedPercent", {
+                      name: acceptingBuy.customerName,
+                      percent: intakeAcceptPercent(acceptingBuy.acceptProgress),
+                    })}
+              </span>
+              <IconChevronRight aria-hidden className="size-3" />
+            </button>
+          );
+        }
         if (openBuy) {
           const label =
             openBuy.sourceType === "opened"

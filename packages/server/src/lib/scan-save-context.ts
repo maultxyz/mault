@@ -85,6 +85,7 @@ export async function loadScanSaveContext(
         SELECT il.id FROM ${intakeLots} il
         WHERE il.collection_id = col.id
           AND il.status = 'open'
+          AND il.accept_plan IS NULL
           AND il.is_deleted = false
         LIMIT 1
       ) AS open_intake_lot_id,

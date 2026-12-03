@@ -1,5 +1,6 @@
 import { CARD_SEARCH_FIELDS } from "../lib/constants/collections";
 import type { CardPriceDetails } from "../lib/interfaces/card-prices";
+import type { IntakeAcceptPlan } from "../lib/interfaces/business";
 import {
   REPACK_UNIQUE_BY_PRINTING,
   type AdminFeatureHighlightSlideInput,
@@ -763,6 +764,10 @@ export const intakeLots = pgTable(
     closedByUserId: text("closed_by_user_id"),
     acceptedAt: timestamp("accepted_at"),
     closedAt: timestamp("closed_at"),
+    acceptPlan: jsonb("accept_plan").$type<IntakeAcceptPlan>(),
+    acceptProcessedCount: integer("accept_processed_count").notNull().default(0),
+    acceptUpdatedAt: timestamp("accept_updated_at"),
+    acceptFailedAt: timestamp("accept_failed_at"),
     orgId: text("org_id").notNull(),
     isDeleted: boolean("is_deleted").notNull().default(false),
     createdAt: timestamp("created_at").defaultNow().notNull(),

@@ -3,6 +3,8 @@ import { SkeletonStatus } from "@/components/skeleton-status";
 import { Skeleton } from "@/components/ui/skeleton";
 import { intakeLotQueryOptions } from "@/features/business/api/business";
 import { useBusinessAccess } from "@/features/business/api/use-business";
+import { useIntakeAcceptProgressUpdates } from "@/features/business/api/use-intake-accept-progress";
+import { IntakeAcceptProgressCallout } from "@/features/business/components/intake-accept-progress-callout";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { intakeLotPath } from "@/lib/constants/business";
 import type { ScannerBuyFinishedSummaryProps } from "@/lib/interfaces/business";
@@ -25,6 +27,7 @@ export function ScannerBuyFinishedSummary({
   const { format } = usePriceSource();
   const { access } = useBusinessAccess();
   const { data: lot } = useQuery(intakeLotQueryOptions(guid));
+  useIntakeAcceptProgressUpdates(guid);
   const canStartBuy = !!access && !access.isLocked;
 
   if (!lot) {
@@ -43,6 +46,28 @@ export function ScannerBuyFinishedSummary({
           <Skeleton className="h-7 w-20 rounded-lg max-md:h-10" />
         </div>
       </SkeletonStatus>
+    );
+  }
+
+  if (lot.acceptProgress) {
+    return (
+      <div className="flex flex-col gap-3 md:gap-2">
+        <p className="truncate font-heading text-base font-semibold text-foreground md:text-sm">
+          {t("intake.acceptProgress.namedTitle", { name: lot.customerName })}
+        </p>
+        <IntakeAcceptProgressCallout
+          lotGuid={lot.guid}
+          progress={lot.acceptProgress}
+          destinationName={lot.destinationLocationName}
+          canRetry={access?.canAcceptIntake ?? false}
+        />
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Button variant="outline" render={<Link to={intakeLotPath(lot.guid)} />}>
+            {t("banner.open")}
+            <IconArrowRight />
+          </Button>
+        </div>
+      </div>
     );
   }
 

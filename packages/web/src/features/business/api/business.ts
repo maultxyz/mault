@@ -35,6 +35,7 @@ import type {
   FulfilmentOrderInput,
   FulfilmentOrderUpdateInput,
   IntakeAcceptInput,
+  IntakeAcceptResult,
   IntakeCancelInput,
   IntakeCardContext,
   IntakeLot,
@@ -371,7 +372,11 @@ export function createIntakeLot(input: IntakeLotInput) {
 }
 
 export function acceptIntakeLot(guid: string, input: IntakeAcceptInput) {
-  return apiPost<Result<null>>(`/api/business/intake/${guid}/accept`, input);
+  return apiPost<Result<IntakeAcceptResult | null>>(`/api/business/intake/${guid}/accept`, input);
+}
+
+export function resumeIntakeAccept(guid: string) {
+  return apiPost<Result<IntakeAcceptResult>>(`/api/business/intake/${guid}/accept/resume`, {});
 }
 
 export function transferIntakeLot(guid: string, input: IntakeTransferInput) {

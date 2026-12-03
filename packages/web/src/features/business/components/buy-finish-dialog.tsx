@@ -17,6 +17,7 @@ import {
 } from "@/features/business/api/use-business";
 import { NumberInput } from "@/features/business/components/number-input";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { toast } from "@/lib/toast";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { intakeReceiptPath } from "@/lib/constants/business";
 import type { BuyFinishDialogProps } from "@/lib/interfaces/business";
@@ -36,7 +37,13 @@ function roundToCents(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-export function BuyFinishDialog({ lot, open, onOpenChange, onFinished }: BuyFinishDialogProps) {
+export function BuyFinishDialog({
+  lot,
+  open,
+  onOpenChange,
+  onFinished,
+  onAcceptStarted,
+}: BuyFinishDialogProps) {
   const { t } = useTranslation("business");
   const isMobile = useIsMobile();
   const { format } = usePriceSource();
@@ -83,9 +90,15 @@ export function BuyFinishDialog({ lot, open, onOpenChange, onFinished }: BuyFini
           payoutMethod: isCustomer ? values.payoutMethod : "cash",
           totalOverride: sendsOverride ? values.totalPaid : null,
         }),
-      t("intake.accepted"),
     );
     if (!result) return;
+    if (result.data?.isAcceptInProgress) {
+      toast.success(t("intake.acceptProgress.started"));
+      onOpenChange(false);
+      onAcceptStarted?.();
+      return;
+    }
+    toast.success(t("intake.accepted"));
     if (offersReceipt && values.printReceipt) {
       window.open(intakeReceiptPath(lot.guid, true), "_blank");
     }

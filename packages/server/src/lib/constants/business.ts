@@ -12,6 +12,10 @@ export const INVENTORY_SNAPSHOT_STARTUP_DELAY_MS = 2 * 60 * 1000;
 export const ALERT_EMBED_COLOR = 0xed4245;
 export const MAINTENANCE_EMBED_COLOR = 0xfee75c;
 export const COST_UPDATE_CHUNK_SIZE = 2000;
+export const INTAKE_ACCEPT_CHUNK_SIZE = 500;
+export const INTAKE_ACCEPT_STALLED_AFTER_MS = 60_000;
+export const INTAKE_ACCEPT_IN_PROGRESS_MESSAGE =
+  "This lot is still being accepted.";
 
 export const SPOT_CHECK_NOT_FOUND_MESSAGE = "Spot check not found.";
 export const SORTER_NOT_FOUND_MESSAGE = "Sorter not found.";

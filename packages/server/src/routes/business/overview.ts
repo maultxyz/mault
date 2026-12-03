@@ -33,6 +33,9 @@ async function loadIntakeOverview(tx: Transaction, orgId: string): Promise<Busin
         SELECT count(*) FROM ${collectionCards}
         WHERE ${collectionCards.intakeLotId} = ${intakeLots.id}
       )::int`,
+      acceptTotalCount: sql<number | null>`jsonb_array_length(${intakeLots.acceptPlan} -> 'cards')`,
+      acceptProcessedCount: intakeLots.acceptProcessedCount,
+      acceptFailedAt: intakeLots.acceptFailedAt,
     })
     .from(intakeLots)
     .where(
@@ -51,6 +54,15 @@ async function loadIntakeOverview(tx: Transaction, orgId: string): Promise<Busin
       customerName: lot.customerName,
       cardCount: Number(lot.cardCount),
       createdAt: lot.createdAt.toISOString(),
+      ...(lot.acceptTotalCount != null
+        ? {
+            acceptProgress: {
+              processedCount: lot.acceptProcessedCount,
+              totalCount: Number(lot.acceptTotalCount),
+              hasFailed: lot.acceptFailedAt !== null,
+            },
+          }
+        : {}),
     })),
   };
 }

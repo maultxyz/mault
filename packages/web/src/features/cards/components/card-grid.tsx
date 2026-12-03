@@ -227,8 +227,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         )
       : undefined;
   const { filters, setFilters } = useCardFilters();
-  const { openBuy, hasLoaded: hasLoadedOpenBuys } = useOpenBuy(collectionGuid);
-  const openBuyGuid = openBuy?.guid ?? null;
+  const { openBuy, acceptingBuy, hasLoaded: hasLoadedOpenBuys } = useOpenBuy(collectionGuid);
+  const openBuyGuid = (openBuy ?? acceptingBuy)?.guid ?? null;
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   useEffect(() => {
     if (!filters.intakeLotGuid || !hasLoadedOpenBuys) return;

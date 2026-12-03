@@ -1688,6 +1688,13 @@
       "when": 1796320233480,
       "tag": "0240_superb_wendigo",
       "breakpoints": true
+    },
+    {
+      "idx": 241,
+      "version": "7",
+      "when": 1796334861095,
+      "tag": "0241_woozy_randall_flagg",
+      "breakpoints": true
     }
   ]
 }

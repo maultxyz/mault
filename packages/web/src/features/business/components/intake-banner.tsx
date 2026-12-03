@@ -5,6 +5,7 @@ import { useCollections } from "@/features/collections/api/use-collections";
 import { INTAKE_LOT_PARAM, INTAKE_PATH } from "@/lib/constants/business";
 import { isScannerPagePath } from "@/lib/scanner-pathname";
 import { useSecondaryRequestsEnabled } from "@/lib/initial-load-context";
+import { intakeAcceptPercent } from "@magic-vault/shared";
 import { IconArrowRight } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -30,7 +31,8 @@ export function IntakeBanner() {
     return null;
   }
 
-  const showMoney = access?.canViewCosts && lot.cashOffer != null;
+  const acceptProgress = lot.acceptProgress;
+  const showMoney = !acceptProgress && access?.canViewCosts && lot.cashOffer != null;
 
   return (
     <div
@@ -40,10 +42,24 @@ export function IntakeBanner() {
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">
-            {t("banner.title", { name: lot.customerName })}
+            {acceptProgress?.hasFailed
+              ? t("intake.acceptProgress.namedStopped", { name: lot.customerName })
+              : acceptProgress
+                ? t("intake.acceptProgress.namedPercent", {
+                    name: lot.customerName,
+                    percent: intakeAcceptPercent(acceptProgress),
+                  })
+                : t("banner.title", { name: lot.customerName })}
           </p>
           <p className="truncate text-xs">
-            {t("banner.description", { collection: lot.collectionName })}
+            {acceptProgress?.hasFailed
+              ? t("intake.acceptProgress.overviewStopped")
+              : acceptProgress
+                ? t("intake.acceptProgress.counts", {
+                    processed: acceptProgress.processedCount,
+                    total: acceptProgress.totalCount,
+                  })
+                : t("banner.description", { collection: lot.collectionName })}
           </p>
         </div>
         <div className="flex items-center gap-6 tabular-nums">

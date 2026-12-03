@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { INTAKE_LOT_STATUSES, type IntakeLotStatus } from "@magic-vault/shared";
+import { INTAKE_LOT_STATUSES, intakeAcceptPercent, type IntakeLotStatus } from "@magic-vault/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -53,7 +53,18 @@ function IntakeLotRow({ lot, onPress, onPressIn }: IntakeLotRowProps) {
               {format(offer)}
             </AppText>
           ) : null}
-          <Pill label={t(`business.status.${lot.status}`)} tone={BUSINESS_STATUS_TONES[lot.status]} />
+          {lot.acceptProgress?.hasFailed ? (
+            <Pill label={t("business.intake.acceptProgress.statusStopped")} tone="destructive" />
+          ) : lot.acceptProgress ? (
+            <Pill
+              label={t("business.intake.acceptProgress.statusWithPercent", {
+                percent: intakeAcceptPercent(lot.acceptProgress),
+              })}
+              tone="info"
+            />
+          ) : (
+            <Pill label={t(`business.status.${lot.status}`)} tone={BUSINESS_STATUS_TONES[lot.status]} />
+          )}
         </View>
       }
       accessibilityHint={t("business.intake.openHint")}

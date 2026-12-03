@@ -266,6 +266,7 @@ export const ORDER_SUBSTITUTE_FINISH_DIFFERENCE_COST = 3;
 export const ORDER_SUBSTITUTE_WORSE_CONDITION_EXTRA_COST = 0.5;
 
 export const ORDERS_CHANGED_EVENT = "orders_changed";
+export const INTAKE_ACCEPT_PROGRESS_EVENT = "intake_accept_progress";
 
 export const PICK_LIST_CHANGED_EVENT = "pick_list_changed";
 export const ORDER_PICKS_PATH = "/app/orders/pick";

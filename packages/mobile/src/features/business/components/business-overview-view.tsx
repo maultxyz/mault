@@ -6,6 +6,7 @@ import {
   marketplaceByKey,
   businessOverviewAttentionItems,
   formatCompactNumber,
+  intakeAcceptPercent,
 } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
@@ -273,7 +274,25 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
               key={lot.guid}
               icon="coins"
               title={lot.customerName}
-              value={t("business.overview.cards", { count: lot.cardCount })}
+              subtitle={
+                lot.acceptProgress
+                  ? lot.acceptProgress.hasFailed
+                    ? t("business.intake.acceptProgress.overviewStopped")
+                    : t("business.intake.acceptProgress.counts", {
+                        processed: lot.acceptProgress.processedCount,
+                        total: lot.acceptProgress.totalCount,
+                      })
+                  : undefined
+              }
+              value={
+                lot.acceptProgress?.hasFailed
+                  ? t("business.intake.acceptProgress.statusStopped")
+                  : lot.acceptProgress
+                    ? t("business.intake.acceptProgress.statusWithPercent", {
+                        percent: intakeAcceptPercent(lot.acceptProgress),
+                      })
+                    : t("business.overview.cards", { count: lot.cardCount })
+              }
               onPress={() => router.push({ pathname: "/business/intake/[guid]", params: { guid: lot.guid } })}
             />
           ))}

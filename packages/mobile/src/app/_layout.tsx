@@ -12,6 +12,7 @@ import { ToastProvider } from "@/components/ui/toast-provider";
 import { PendingSavesProvider } from "@/features/scanner/api/use-pending-saves";
 import { SorterProvider } from "@/features/sorter/api/use-sorter";
 import { AppStreamProvider } from "@/features/stream/api/use-app-stream";
+import { IntakeAcceptToasts } from "@/features/business/components/intake-accept-toasts";
 import { HomeWidgetSync } from "@/features/widgets/components/home-widget-sync";
 import { useTheme } from "@/hooks/use-theme";
 import { applyThemePreference, readThemePreference } from "@/lib/appearance";
@@ -88,6 +89,7 @@ export default function RootLayout() {
                 <PendingSavesProvider>
                   <ToastProvider>
                     <RootNavigator />
+                    <IntakeAcceptToasts />
                   </ToastProvider>
                 </PendingSavesProvider>
               </AppStreamProvider>

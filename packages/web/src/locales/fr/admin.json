@@ -925,6 +925,10 @@
       "yugiohEditions": {
         "name": "Éditions Yu-Gi-Oh",
         "description": "Permet de définir l'édition d'une carte Yu-Gi-Oh (1st Edition, Unlimited ou Limited Edition) dans le détail des cartes et la vérification, avec les prix TCGplayer, sur le web et dans l'application mobile."
+      },
+      "chunkedIntakeAccept": {
+        "name": "Finalisation des grandes entrées de stock",
+        "description": "Finalise en arrière-plan, par petites étapes, les entrées de stock de plus de 500 cartes, avec la progression et un nouvel essai sur la page de l'entrée, sur le web et dans l'application mobile."
       }
     }
   },

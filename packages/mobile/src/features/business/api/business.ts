@@ -21,6 +21,7 @@ import {
   type FulfilmentOrderInput,
   type FulfilmentOrderUpdateInput,
   type IntakeAcceptInput,
+  type IntakeAcceptResult,
   type IntakeCancelInput,
   type IntakeLot,
   type IntakeLotCard,
@@ -173,8 +174,12 @@ export function createIntakeLot(input: IntakeLotInput): Promise<{ guid: string }
   return unwrap(apiPost<Result<{ guid: string }>>("/api/business/intake", input));
 }
 
-export function acceptIntakeLot(guid: string, input: IntakeAcceptInput): Promise<null> {
-  return unwrapOr(apiPost<Result<null>>(`/api/business/intake/${guid}/accept`, input), null);
+export function acceptIntakeLot(guid: string, input: IntakeAcceptInput): Promise<IntakeAcceptResult | null> {
+  return unwrapOr(apiPost<Result<IntakeAcceptResult | null>>(`/api/business/intake/${guid}/accept`, input), null);
+}
+
+export function resumeIntakeAccept(guid: string): Promise<IntakeAcceptResult | null> {
+  return unwrapOr(apiPost<Result<IntakeAcceptResult>>(`/api/business/intake/${guid}/accept/resume`, {}), null);
 }
 
 export function transferIntakeLot(guid: string, input: IntakeTransferInput): Promise<IntakeTransferResult> {

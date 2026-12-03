@@ -16,7 +16,7 @@ export function MobileScannerBuy({ collectionGuid, renderTrigger }: MobileScanne
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const state = useScannerBuy(collectionGuid, isSheetOpen);
   const { access } = useBusinessAccess();
-  const { openBuy, lot } = state;
+  const { openBuy, acceptingBuy, lot } = state;
 
   const openDialogFromSheet = (dialog: ScannerBuyDialog) => {
     setIsSheetOpen(false);
@@ -27,6 +27,7 @@ export function MobileScannerBuy({ collectionGuid, renderTrigger }: MobileScanne
     <>
       {renderTrigger({
         openBuy,
+        acceptingBuy,
         canStartBuy: state.canStartBuy,
         canFinish: !!lot && lot.cardCount > 0 && (access?.canAcceptIntake ?? false),
         openSheet: () => setIsSheetOpen(true),

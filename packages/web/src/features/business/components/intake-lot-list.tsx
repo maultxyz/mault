@@ -1,12 +1,14 @@
 import { CompactPrice } from "@/components/compact-value";
 import { EmptyState } from "@/components/empty-state";
 import { ListPagination } from "@/components/list-pagination";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SidebarListSkeleton } from "@/components/sidebar-list-skeleton";
 import { StatusBadge } from "@/features/business/components/status-badge";
 import { formatDay } from "@/features/business/lib/format";
 import { BUSINESS_LIST_SKELETON_COUNT } from "@/lib/constants/business";
 import type { IntakeLotListProps } from "@/lib/interfaces/business";
+import { intakeAcceptPercent } from "@magic-vault/shared";
 import { IconCash } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
@@ -65,7 +67,17 @@ export function IntakeLotList({
                 <span className="min-w-0 flex-1 truncate text-sm font-medium">
                   {lot.customerName}
                 </span>
-                <StatusBadge status={lot.status} />
+                {lot.acceptProgress?.hasFailed ? (
+                  <Badge variant="destructive">{t("intake.acceptProgress.statusStopped")}</Badge>
+                ) : lot.acceptProgress ? (
+                  <Badge variant="info">
+                    {t("intake.acceptProgress.statusWithPercent", {
+                      percent: intakeAcceptPercent(lot.acceptProgress),
+                    })}
+                  </Badge>
+                ) : (
+                  <StatusBadge status={lot.status} />
+                )}
               </span>
               <span className="flex w-full items-center justify-between gap-2 text-xs tabular-nums text-foreground/70">
                 <span className="min-w-0 truncate">
