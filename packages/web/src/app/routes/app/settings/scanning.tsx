@@ -1,3 +1,4 @@
+import { ScanTimingSetting } from "@/features/scanner/components/scan-timing-setting";
 import { SaveBar } from "@/components/save-bar";
 import {
   SettingsSection,
@@ -35,6 +36,7 @@ export default function SettingsScanningPage() {
 
   return (
     <SettingsSections>
+      {(!isMobile || piHost) && <ScanTimingSetting />}
       <SettingsSection
         heading={t("sessionWrapped.heading")}
         description={t("sessionWrapped.description")}

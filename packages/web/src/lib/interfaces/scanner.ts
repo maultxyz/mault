@@ -1,3 +1,4 @@
+import type { ScanTiming } from "@magic-vault/shared";
 import type { HotkeyId } from "@/lib/interfaces/hotkeys";
 import type { AppToast } from "@/lib/interfaces/toast";
 import type { CardViewMode, ReviewSession } from "@/lib/interfaces/cards";
@@ -240,16 +241,19 @@ export interface ScannedCardsContextValue {
     details?: MatchedScanDetails,
     capturedBackImageUrl?: string,
     earlyRoute?: EarlyRoutedScan,
+    timing?: ScanTiming,
   ) => ScanPlacement | null;
   routeCardEarly: (
     candidates: PlayingCardWithDistance[],
     details: MatchedScanDetails,
+    timing?: ScanTiming,
   ) => EarlyRoutedScan | null;
   addUnmatchedCard: (
     capturedImageUrl?: string,
     vectorizedOn?: ScanVectorizeSource,
     details?: UnmatchedScanDetails,
     capturedBackImageUrl?: string,
+    timing?: ScanTiming,
   ) => ScanPlacement | null;
   removeUnmatchedCard: (scanId: string) => Promise<boolean>;
   removeAllUnmatchedCards: () => Promise<boolean>;
@@ -1088,6 +1092,7 @@ export interface SettledCardCapture {
 }
 
 export interface CardImageSearchExtras {
+  timing?: ScanTiming;
   settledCapture?: SettledCardCapture | null;
   onImageMatchBeforeText?: (outcome: ScanOutcome) => void;
 }
@@ -1101,8 +1106,13 @@ export interface EarlyRoutedScan {
   feedNextCard: () => void;
 }
 
+export interface BrowserScanTimingCapture {
+  timing: ScanTiming;
+  finishCapture: (outcome: "ok" | "failed") => void;
+}
+
 export interface CardScannerOptions
-  extends Omit<CardScannerProps, "className" | "onSearchResults"> {
+  extends Omit<CardScannerProps, "className" | "onSearchResults" | "onNoMatch"> {
   onSearchResults?: (
     matches: PlayingCardWithDistance[],
     capturedImageUrl?: string,
@@ -1110,10 +1120,19 @@ export interface CardScannerOptions
     details?: MatchedScanDetails,
     capturedBackImageUrl?: string,
     earlyRoute?: EarlyRoutedScan,
+    timing?: ScanTiming,
+  ) => void;
+  onNoMatch?: (
+    capturedImageUrl?: string,
+    vectorizedOn?: ScanVectorizeSource,
+    details?: UnmatchedScanDetails,
+    capturedBackImageUrl?: string,
+    timing?: ScanTiming,
   ) => void;
   onRouteEarly?: (
     candidates: PlayingCardWithDistance[],
     details: MatchedScanDetails,
+    timing?: ScanTiming,
   ) => EarlyRoutedScan | null;
   rotated?: boolean;
   scanRegion?: ScanRegion;
@@ -1139,6 +1158,7 @@ export interface RouteCardToBinParams {
   triggerAutoFeedAfterRoutedCard: () => Promise<void>;
   deferNextFeed?: (feedNextCard: () => Promise<void>) => void;
   onJam: (options: JamToastOptions) => void;
+  onRouted?: () => void;
 }
 
 export type OnnxExecutionProviderPreference = "webgpu" | "wasm";

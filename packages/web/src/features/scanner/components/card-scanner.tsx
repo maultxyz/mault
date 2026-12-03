@@ -265,6 +265,7 @@ export function CardScanner({
       details,
       capturedBackImageUrl,
       earlyRoute,
+      timing,
     ) => {
       if (cards.length > 0) {
         recordScanOutcome(true);
@@ -276,6 +277,7 @@ export function CardScanner({
           details,
           capturedBackImageUrl,
           earlyRoute,
+          timing,
         );
         archiveDocumentScan(placement, {
           cardName: cards[0].name,
@@ -289,6 +291,7 @@ export function CardScanner({
       vectorizedOn,
       details,
       capturedBackImageUrl,
+      timing,
     ) => {
       recordScanOutcome(false);
       const placement = addUnmatchedCard(
@@ -296,6 +299,7 @@ export function CardScanner({
         vectorizedOn,
         details,
         capturedBackImageUrl,
+        timing,
       );
       archiveDocumentScan(placement, {
         cardName: null,

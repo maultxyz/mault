@@ -1,3 +1,4 @@
+import { measurePiScan } from "./timing";
 import {
   buildScanSaveRequest,
   type BinConfig,
@@ -81,31 +82,33 @@ export async function saveThroughCollectionRoute(
   body: { scanId: string; [key: string]: unknown },
   options: PiScanSaveOptions,
 ): Promise<PiScanSaveResult> {
-  if (kind === "cards/sorted") {
-    const result = await callJson(
-      { userId: options.userId, orgId },
-      "POST",
-      `/collections/${collectionGuid}/${kind}`,
-      buildScanSaveRequest(body),
+  return measurePiScan("persist", async () => {
+    if (kind === "cards/sorted") {
+      const result = await callJson(
+        { userId: options.userId, orgId },
+        "POST",
+        `/collections/${collectionGuid}/${kind}`,
+        buildScanSaveRequest(body),
+      );
+      return {
+        success: result.ok,
+        message: result.body.message ?? "The card could not be saved.",
+        status: result.status,
+      };
+    }
+    return submitPiScanSave(
+      {
+        orgId,
+        userId: options.userId,
+        collectionGuid,
+        kind,
+        body,
+        queuedAt: Date.now(),
+      },
+      scanSaveSender(),
+      options.stopping,
     );
-    return {
-      success: result.ok,
-      message: result.body.message ?? "The card could not be saved.",
-      status: result.status,
-    };
-  }
-  return submitPiScanSave(
-    {
-      orgId,
-      userId: options.userId,
-      collectionGuid,
-      kind,
-      body,
-      queuedAt: Date.now(),
-    },
-    scanSaveSender(),
-    options.stopping,
-  );
+  });
 }
 
 export function recoverSessionScanSaves(

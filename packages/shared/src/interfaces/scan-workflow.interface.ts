@@ -1,3 +1,4 @@
+import type { ScanTiming } from "../scan-timing";
 import type { PlayingCardWithDistance } from "./card.interface";
 import type { ScannerControlCommand } from "./scanner-control-code.interface";
 
@@ -10,6 +11,7 @@ export type ScanWorkflowResult =
   | "stopped";
 
 export interface ScanWorkflowAdapter<Frame, Outcome> {
+  timing?: ScanTiming;
   controlStage: "before-identify" | "during-identify" | "after-miss";
   capture(): Promise<Frame>;
   readControl(frame: Frame): Promise<string | null> | string | null;
@@ -34,6 +36,7 @@ export interface ScanWorkflowAdapter<Frame, Outcome> {
 export interface ScanDispositionAdapter<
   Plan extends { action: "pause" | "route" },
 > {
+  timing?: ScanTiming;
   revision?(): unknown;
   prepare(): Plan;
   hold(plan: Plan): Promise<boolean>;

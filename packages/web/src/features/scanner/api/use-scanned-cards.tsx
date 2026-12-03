@@ -1,3 +1,4 @@
+import { measureScanTiming, type ScanTiming } from "@magic-vault/shared";
 import { refreshBillingAfterScan } from "@/features/billing/lib/billing-scan-refresh";
 import { SCAN_RATE_WINDOW_MS } from "@/lib/constants/scanner";
 import {
@@ -799,6 +800,7 @@ export function ScannedCardsProvider({
     (
       candidates: PlayingCardWithDistance[],
       details: MatchedScanDetails,
+      timing?: ScanTiming,
     ): EarlyRoutedScan | null => {
       const collection = activeCollectionRef.current;
       if (!collection || isNudgeFoilDetectionEnabledRef.current) return null;
@@ -829,7 +831,7 @@ export function ScannedCardsProvider({
       );
       if (!bin) return null;
       let deferredNextFeed: (() => Promise<void>) | null = null;
-      const routing = routeCardToBin({
+      const routing = measureScanTiming(timing, "route", () => routeCardToBin({
         route: resolveRoute(bin.binNumber),
         sendRoute: serialRef.current.sendRoute,
         toast,
@@ -846,7 +848,8 @@ export function ScannedCardsProvider({
           deferredNextFeed = feedNextCard;
         },
         onJam: showJamToast,
-      });
+        onRouted: () => timing?.confirmSorted(),
+      }));
       return {
         scanId,
         scannedAt,
@@ -883,12 +886,14 @@ export function ScannedCardsProvider({
       details?: MatchedScanDetails,
       capturedBackImageUrl?: string,
       earlyRoute?: EarlyRoutedScan,
+      timing?: ScanTiming,
     ): ScanPlacement | null => {
       const collection = earlyRoute?.collection ?? activeCollectionRef.current;
       if (!collection) {
         toast.error(t("scannedCards.noCollectionSelected.title"), {
           description: t("scannedCards.noCollectionSelected.description"),
         });
+        timing?.finish("stopped");
         return null;
       }
 
@@ -897,11 +902,13 @@ export function ScannedCardsProvider({
         toast.error(t("scannedCards.collectionLocked.title"), {
           description: t("scannedCards.collectionLocked.description"),
         });
+        timing?.finish("stopped");
         return null;
       }
 
       const scanId = earlyRoute?.scanId ?? generateScanId();
       const scannedAt = earlyRoute?.scannedAt ?? Date.now();
+      Object.assign(timing?.metadata ?? {}, { scanId, matched: true, attempts: details?.diagnostics.attempts.length });
       let placement: ScanPlacement | null = null;
       let deferredNextFeed: (() => Promise<void>) | null = null;
       const feedNextCardOnce = () => {
@@ -910,7 +917,7 @@ export function ScannedCardsProvider({
         if (feedNextCard) void feedNextCard();
       };
       let savingScan: Promise<void> | null = null;
-      const saveScan = async (decision: MatchedScanPlan) => {
+      const saveScan = (decision: MatchedScanPlan) => measureScanTiming(timing, "persist", async () => {
         const record = decision.record;
         const matchedBin = decision.bin;
         if (!record) return;
@@ -1036,8 +1043,9 @@ export function ScannedCardsProvider({
               });
             if (orgId) refreshBillingAfterScan(queryClient, orgId);
           });
-      };
+      });
       void runScanDisposition({
+        timing,
         prepare: () =>
           prepareMatchedScanPlan(
             matchedScanPlanInput({
@@ -1149,6 +1157,7 @@ export function ScannedCardsProvider({
         },
         route: async (decision) => {
           const matchedBin = decision.bin;
+          if (matchedBin && timing) timing.metadata.binNumber = matchedBin.binNumber;
           const undoUnroutedScan = () => {
             binContentsRef.current = binContentsRef.current.filter(
               (c) => c.scanId !== scanId,
@@ -1202,6 +1211,7 @@ export function ScannedCardsProvider({
               deferredNextFeed = feedNextCard;
             },
             onJam: showJamToast,
+            onRouted: () => timing?.confirmSorted(),
           });
           if (routed) savingScan = saveScan(decision);
           else undoUnroutedScan();
@@ -1213,7 +1223,10 @@ export function ScannedCardsProvider({
         complete: ({ ruleCard }) => {
           setTimeout(() => playSoundForCard(ruleCard), 0);
         },
-      });
+      }).then(
+        (result) => timing?.finish(result === "complete" ? "matched" : "stopped"),
+        (error: unknown) => { timing?.finish("failed"); console.error("Scan disposition failed:", error); },
+      );
       return placement;
     },
     [
@@ -1306,6 +1319,7 @@ export function ScannedCardsProvider({
       failedKey: string,
       cardName?: string,
       deferNextFeed?: (feedNextCard: () => Promise<void>) => void,
+      timing?: ScanTiming,
     ) => {
       if (
         !serialRef.current.isConnected ||
@@ -1333,6 +1347,7 @@ export function ScannedCardsProvider({
         triggerAutoFeedAfterRoutedCard,
         deferNextFeed,
         onJam: showJamToast,
+        onRouted: () => timing?.confirmSorted(),
       });
     },
     [
@@ -1367,16 +1382,19 @@ export function ScannedCardsProvider({
       vectorizedOn?: ScanVectorizeSource,
       details?: UnmatchedScanDetails,
       capturedBackImageUrl?: string,
+      timing?: ScanTiming,
     ): ScanPlacement | null => {
       const collection = activeCollectionRef.current;
       if (!collection) {
         sendCatchAllBin();
+        timing?.finish("stopped");
         return null;
       }
 
       let placement: ScanPlacement | null = null;
       const scanId = generateScanId();
       const scannedAt = Date.now();
+      Object.assign(timing?.metadata ?? {}, { scanId, matched: false, attempts: details?.diagnostics.attempts.length });
       let deferredNextFeed: (() => Promise<void>) | null = null;
       const feedNextCardOnce = () => {
         const feedNextCard = deferredNextFeed;
@@ -1384,7 +1402,7 @@ export function ScannedCardsProvider({
         if (feedNextCard) void feedNextCard();
       };
       let savingScan: Promise<void> | null = null;
-      const saveScan = async (plan: UnmatchedScanPlan) => {
+      const saveScan = (plan: UnmatchedScanPlan) => measureScanTiming(timing, "persist", async () => {
         if (plan.persistence.kind === "none") return;
         const record = plan.record;
         const catchAll = plan.bin;
@@ -1422,8 +1440,9 @@ export function ScannedCardsProvider({
             void invalidateBinCounts(queryClient, collection.guid);
             void invalidateUnmatchedCards(queryClient, collection.guid);
           });
-      };
+      });
       void runScanDisposition({
+        timing,
         prepare: () =>
           prepareUnmatchedScanPlan(
             {
@@ -1475,6 +1494,7 @@ export function ScannedCardsProvider({
         },
         pick: () => {},
         route: async (plan) => {
+          if (plan.bin && timing) timing.metadata.binNumber = plan.bin.binNumber;
           const routed =
             !plan.bin ||
             (await routeToBin(
@@ -1484,6 +1504,7 @@ export function ScannedCardsProvider({
               (feedNextCard) => {
                 deferredNextFeed = feedNextCard;
               },
+              timing,
             ));
           if (routed) {
             savingScan = saveScan(plan);
@@ -1500,7 +1521,10 @@ export function ScannedCardsProvider({
           await savingScan;
         },
         complete: () => {},
-      });
+      }).then(
+        (result) => timing?.finish(result === "complete" ? "unmatched" : "stopped"),
+        (error: unknown) => { timing?.finish("failed"); console.error("Scan disposition failed:", error); },
+      );
       return placement;
     },
     [
