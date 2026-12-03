@@ -927,5 +927,88 @@
       "unblockLabel": "Débloquer {{name}}",
       "loadFailed": "Impossible de charger les personnes bloquées."
     }
+  },
+  "bulkJobs": {
+    "stopped": "Interrompu",
+    "stoppedHint": "Interrompu avant la fin. Ouvrez-le pour réessayer.",
+    "failedTitle": "Interrompu : {{task}}",
+    "failed": "{{processed}} cartes sur {{total}} étaient traitées avant l'interruption. Réessayez pour terminer le reste. Les cartes déjà traitées le restent.",
+    "retry": "Réessayer",
+    "retryFailed": "Impossible de relancer. Réessayez.",
+    "started": "En cours en arrière-plan",
+    "startedDescription_one": "{{count}} carte. Vous serez prévenu à la fin.",
+    "startedDescription_other": "{{count}} cartes. Vous serez prévenu à la fin.",
+    "finishedDescription_one": "{{count}} carte traitée.",
+    "finishedDescription_other": "{{count}} cartes traitées.",
+    "failedToastDescription": "Les cartes déjà traitées le restent. Réessayez pour terminer le reste.",
+    "open": "Ouvrir",
+    "progressLabel": "Progression de la mise à jour en arrière-plan",
+    "counts": "{{processed}} cartes sur {{total}} traitées",
+    "leaveHint": "Vous pouvez quitter cette page. Vous serez prévenu à la fin.",
+    "task": {
+      "intakeAccept": "Finalisation de l'entrée de stock pour {{name}}",
+      "intakeTransfer": "Déplacement des cartes de {{name}} vers {{target}}",
+      "intakeCancel": "Annulation de l'entrée de stock pour {{name}}",
+      "condition": "Modification de l'état dans {{name}}",
+      "foil": "Modification de la finition dans {{name}}",
+      "tags": "Mise à jour des étiquettes dans {{name}}",
+      "move": "Déplacement des cartes de {{name}} vers {{target}}",
+      "acceptReview": "Acceptation des vérifications dans {{name}}",
+      "remove": "Retrait des cartes de {{name}}",
+      "collectionToLocation": "Rangement de {{target}} dans {{name}}",
+      "cardsToLocation": "Rangement des cartes dans {{name}}"
+    },
+    "running": {
+      "intakeAccept": "Finalisation de l'entrée de stock pour {{name}} : {{percent}} %",
+      "intakeTransfer": "Déplacement des cartes de {{name}} vers {{target}} : {{percent}} %",
+      "intakeCancel": "Annulation de l'entrée de stock pour {{name}} : {{percent}} %",
+      "condition": "Modification de l'état dans {{name}} : {{percent}} %",
+      "foil": "Modification de la finition dans {{name}} : {{percent}} %",
+      "tags": "Mise à jour des étiquettes dans {{name}} : {{percent}} %",
+      "move": "Déplacement des cartes de {{name}} vers {{target}} : {{percent}} %",
+      "acceptReview": "Acceptation des vérifications dans {{name}} : {{percent}} %",
+      "remove": "Retrait des cartes de {{name}} : {{percent}} %",
+      "collectionToLocation": "Rangement de {{target}} dans {{name}} : {{percent}} %",
+      "cardsToLocation": "Rangement des cartes dans {{name}} : {{percent}} %"
+    },
+    "status": {
+      "intakeAccept": "Finalisation : {{percent}} %",
+      "intakeTransfer": "Déplacement : {{percent}} %",
+      "intakeCancel": "Annulation : {{percent}} %",
+      "condition": "Mise à jour : {{percent}} %",
+      "foil": "Mise à jour : {{percent}} %",
+      "tags": "Mise à jour : {{percent}} %",
+      "move": "Déplacement : {{percent}} %",
+      "acceptReview": "Mise à jour : {{percent}} %",
+      "remove": "Retrait : {{percent}} %",
+      "collectionToLocation": "Rangement : {{percent}} %",
+      "cardsToLocation": "Rangement : {{percent}} %"
+    },
+    "steps": {
+      "intakeAccept": "Enregistrement du coût de chaque carte et ajout des cartes au stock.",
+      "intakeTransfer": "Déplacement des cartes de l'entrée de stock vers {{target}}.",
+      "intakeCancel": "Retrait des cartes de l'entrée de stock.",
+      "condition": "Application de l'état aux cartes sélectionnées.",
+      "foil": "Application de la finition aux cartes sélectionnées.",
+      "tags": "Mise à jour des étiquettes des cartes sélectionnées.",
+      "move": "Déplacement des cartes sélectionnées vers {{target}}.",
+      "acceptReview": "Marquage des cartes sélectionnées comme vérifiées.",
+      "remove": "Retrait des cartes sélectionnées.",
+      "collectionToLocation": "Rangement de toutes les cartes de {{target}} dans {{name}}, dans l'ordre de scan.",
+      "cardsToLocation": "Rangement des cartes sélectionnées dans {{name}}, dans l'ordre de scan."
+    },
+    "finished": {
+      "intakeAccept": "Entrée de stock pour {{name}} terminée",
+      "intakeTransfer": "Cartes de {{name}} déplacées vers {{target}}",
+      "intakeCancel": "Entrée de stock pour {{name}} annulée",
+      "condition": "État mis à jour dans {{name}}",
+      "foil": "Finition mise à jour dans {{name}}",
+      "tags": "Étiquettes mises à jour dans {{name}}",
+      "move": "Cartes déplacées de {{name}} vers {{target}}",
+      "acceptReview": "Vérifications acceptées dans {{name}}",
+      "remove": "Cartes retirées de {{name}}",
+      "collectionToLocation": "{{target}} rangée dans {{name}}",
+      "cardsToLocation": "Cartes rangées dans {{name}}"
+    }
   }
 }

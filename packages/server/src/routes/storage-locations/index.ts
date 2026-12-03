@@ -10,6 +10,7 @@ import {
   type StorageLocationBulkResult,
   type StorageLocationSeriesResult,
   STORAGE_MOVE_CARDS_MAX,
+  BULK_SCAN_IDS_MAX,
   STORAGE_SEARCH_QUERY_MAX_LENGTH,
   STORAGE_SEARCH_RESULT_LIMIT,
   normalizePickListEntries,
@@ -28,8 +29,15 @@ import {
   type StorageRemoveCardsResult,
   SORTABLE_FIELD_TYPES,
   type StorageLocationSearchResult,
+  type BulkJobQueued,
+  type MoveCardsToCollectionResult,
 } from "@magic-vault/shared";
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
+import {
+  BulkJobStarter,
+  isLargeBulkAction,
+  runsLargeBulkActionsInBackground,
+} from "../../lib/bulk-jobs/queue";
 import { generateShortLinkCode } from "../../lib/short-link-codes";
 import { storageLabelShortTarget } from "../../lib/short-links";
 import { registerShortLinks } from "../../lib/shortener-client";
@@ -840,14 +848,21 @@ const router = new Hono<AppEnv>()
     ) {
       return c.json({ success: false, message: "Invalid request." }, 400);
     }
+    const movesInBackground = await runsLargeBulkActionsInBackground(c);
+    const jobs = new BulkJobStarter();
     const result = await auditedQuery(c, async (tx, audit) => {
       if (!(await orgHasFeature(tx, orgId, "storage"))) {
         return STORAGE_LOCKED_RESULT;
       }
-      const locationId = await findLocationId(tx, orgId, guid);
-      if (locationId === null) {
+      const location = await tx.query.storageLocations.findFirst({
+        where: (t, { eq, and }) =>
+          and(eq(t.guid, guid), eq(t.orgId, orgId), eq(t.isDeleted, false)),
+        columns: { id: true, name: true },
+      });
+      if (!location) {
         return { success: false, message: STORAGE_LOCATION_NOT_FOUND_MESSAGE };
       }
+      const locationId = location.id;
       const collection = await tx.query.collections.findFirst({
         where: (t, { eq, and }) =>
           and(
@@ -855,10 +870,39 @@ const router = new Hono<AppEnv>()
             eq(t.orgId, orgId),
             eq(t.isDeleted, false),
           ),
-        columns: { id: true },
+        columns: { id: true, name: true },
       });
       if (!collection) {
         return { success: false, message: "Collection not found." };
+      }
+      if (movesInBackground) {
+        const unplaced = await tx
+          .select({ id: collectionCards.id })
+          .from(collectionCards)
+          .where(
+            and(
+              eq(collectionCards.collectionId, collection.id),
+              isNull(collectionCards.locationId),
+            ),
+          )
+          .orderBy(collectionCards.scannedAt, collectionCards.id);
+        if (isLargeBulkAction(unplaced.length)) {
+          const queuedJob = await jobs.queue(tx, c, {
+            subjectGuid: guid,
+            subjectName: location.name,
+            targetGuid: collectionGuid,
+            targetName: collection.name,
+            plan: {
+              kind: "collectionToLocation",
+              collectionId: collection.id,
+              locationId,
+              locationGuid: guid,
+              items: unplaced.map((card) => card.id),
+            },
+          });
+          const data: MoveCardsToCollectionResult & BulkJobQueued = { moved: unplaced.length, queuedJob };
+          return { success: true, data };
+        }
       }
       const movedScanIds = await moveCollectionToLocation(tx, audit, {
         collectionId: collection.id,
@@ -874,6 +918,7 @@ const router = new Hono<AppEnv>()
         data: { moved: movedScanIds.length },
       };
     });
+    jobs.startAfterCommit();
     if (result.success && "movedScanIds" in result && result.movedScanIds) {
       const { movedScanIds, ...body } = result;
       emitCardsStoredWebhook(orgId, guid, movedScanIds);
@@ -892,13 +937,16 @@ const router = new Hono<AppEnv>()
           (id): id is string => typeof id === "string" && UUID_PATTERN.test(id),
         )
       : [];
+    const inBackground =
+      isLargeBulkAction(scanIds.length) && (await runsLargeBulkActionsInBackground(c));
     if (
       !UUID_PATTERN.test(guid) ||
       scanIds.length === 0 ||
-      scanIds.length > STORAGE_MOVE_CARDS_MAX
+      scanIds.length > (inBackground ? BULK_SCAN_IDS_MAX : STORAGE_MOVE_CARDS_MAX)
     ) {
       return c.json({ success: false, message: "Invalid cards." }, 400);
     }
+    const jobs = new BulkJobStarter();
     const result = await auditedQuery(c, async (tx, audit) => {
       if (!(await orgHasFeature(tx, orgId, "storage"))) {
         return STORAGE_LOCKED_RESULT;
@@ -906,10 +954,40 @@ const router = new Hono<AppEnv>()
       const location = await tx.query.storageLocations.findFirst({
         where: (t, { eq, and }) =>
           and(eq(t.guid, guid), eq(t.orgId, orgId), eq(t.isDeleted, false)),
-        columns: { id: true },
+        columns: { id: true, name: true },
       });
       if (!location) {
         return { success: false, message: STORAGE_LOCATION_NOT_FOUND_MESSAGE };
+      }
+      if (inBackground) {
+        const cards = await tx
+          .select({ id: collectionCards.id, collectionGuid: collections.guid, collectionName: collections.name })
+          .from(collectionCards)
+          .innerJoin(collections, eq(collections.id, collectionCards.collectionId))
+          .where(
+            and(
+              eq(collectionCards.orgId, orgId),
+              eq(collections.isDeleted, false),
+              sql`${collectionCards.guid} = ANY(${uuidArraySql(scanIds)})`,
+            ),
+          )
+          .orderBy(collectionCards.scannedAt, collectionCards.id);
+        const sourceCollections = new Set(cards.map((card) => card.collectionGuid));
+        const onlySource = sourceCollections.size === 1 ? cards[0] : null;
+        const queuedJob = await jobs.queue(tx, c, {
+          subjectGuid: guid,
+          subjectName: location.name,
+          targetGuid: onlySource?.collectionGuid ?? null,
+          targetName: onlySource?.collectionName ?? null,
+          plan: {
+            kind: "cardsToLocation",
+            locationId: location.id,
+            locationGuid: guid,
+            items: cards.map((card) => card.id),
+          },
+        });
+        const data: MoveCardsToCollectionResult & BulkJobQueued = { moved: cards.length, queuedJob };
+        return { success: true, data };
       }
       const movedScanIds = await moveCardsToLocation(tx, audit, {
         orgId,
@@ -926,6 +1004,7 @@ const router = new Hono<AppEnv>()
         data: { moved: movedScanIds.length },
       };
     });
+    jobs.startAfterCommit();
     if (result.success && "movedScanIds" in result && result.movedScanIds) {
       const { movedScanIds, ...body } = result;
       emitCardsStoredWebhook(orgId, guid, movedScanIds);

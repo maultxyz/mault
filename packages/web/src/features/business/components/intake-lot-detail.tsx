@@ -1,3 +1,4 @@
+import { bulkJobLabel, bulkJobPercent } from "@magic-vault/shared";
 import { SelectionActionBar } from "@/components/selection-action-bar";
 import { SetPricesAction } from "@/features/business/components/set-prices-action";
 import {
@@ -48,8 +49,7 @@ import {
 import { BuyFinishDialog } from "@/features/business/components/buy-finish-dialog";
 import { BuyPerformanceSection } from "@/features/business/components/buy-performance-section";
 import { IntakeCancelDialog } from "@/features/business/components/intake-cancel-dialog";
-import { IntakeAcceptProgressCallout } from "@/features/business/components/intake-accept-progress-callout";
-import { useIntakeAcceptProgressUpdates } from "@/features/business/api/use-intake-accept-progress";
+import { BulkJobCallout } from "@/features/bulk-jobs/components/bulk-job-callout";
 import { IntakeOfferEditor } from "@/features/business/components/intake-offer-editor";
 import { AddCardDialog } from "@/features/cards/components/add-card-dialog";
 import { IntakeTransferDialog } from "@/features/business/components/intake-transfer-dialog";
@@ -112,8 +112,7 @@ export function IntakeLotDetail({
     intakeLotCardsQueryOptions(guid, cardsPage, lot?.status === "open"),
   );
   const pageCards = cardsPageData?.items ?? [];
-  useIntakeAcceptProgressUpdates(guid);
-  const isAcceptingNow = lot?.acceptProgress !== undefined;
+  const isAcceptingNow = lot?.bulkJob !== undefined && lot.bulkJob.kind !== "intakeTransfer";
   const [wasAccepting, setWasAccepting] = useState(isAcceptingNow);
   const [hasFinishedInBackground, setHasFinishedInBackground] = useState(false);
   if (lot && isAcceptingNow !== wasAccepting) {
@@ -159,7 +158,7 @@ export function IntakeLotDetail({
     reviewStart:
       lot && lot.cardCount > 0 ? () => void startReview() : undefined,
     intakeOpenScanner:
-      lot?.status === "open" && !lot.acceptProgress
+      lot?.status === "open" && !isAcceptingNow
         ? () => void openScanner(lot.collectionGuid)
         : undefined,
   });
@@ -184,7 +183,7 @@ export function IntakeLotDetail({
     );
   }
 
-  const isAccepting = lot.acceptProgress !== undefined;
+  const isAccepting = isAcceptingNow;
   const isOpen = lot.status === "open";
   const canChangeLot = isOpen && !isAccepting;
   const usesOffers = lot.sourceType !== "opened";
@@ -228,10 +227,14 @@ export function IntakeLotDetail({
             <h2 className="truncate font-heading text-lg font-semibold">
               {lot.customerName}
             </h2>
-            {lot.acceptProgress?.hasFailed ? (
-              <Badge variant="destructive">{t("intake.acceptProgress.statusStopped")}</Badge>
-            ) : isAccepting ? (
-              <Badge variant="info">{t("intake.acceptProgress.status")}</Badge>
+            {lot.bulkJob?.hasFailed ? (
+              <Badge variant="destructive">{t("common:bulkJobs.stopped")}</Badge>
+            ) : lot.bulkJob ? (
+              <Badge variant="info">
+                {t(`common:bulkJobs.status.${bulkJobLabel(lot.bulkJob)}`, {
+                  percent: bulkJobPercent(lot.bulkJob),
+                })}
+              </Badge>
             ) : (
               <StatusBadge status={lot.status} />
             )}
@@ -349,6 +352,7 @@ export function IntakeLotDetail({
           </Button>
         )}
         {lot.status === "accepted" &&
+          !lot.bulkJob &&
           lot.ownsCollection &&
           !lot.collectionDeleted &&
           lot.cardsInSource > 0 &&
@@ -360,14 +364,7 @@ export function IntakeLotDetail({
           )}
       </div>
 
-      {lot.acceptProgress && (
-        <IntakeAcceptProgressCallout
-          lotGuid={lot.guid}
-          progress={lot.acceptProgress}
-          destinationName={lot.destinationLocationName}
-          canRetry={access?.canAcceptIntake ?? false}
-        />
-      )}
+      {lot.bulkJob && <BulkJobCallout job={lot.bulkJob} />}
 
       {hasFinishedInBackground && lot.status === "accepted" && (
         <Callout

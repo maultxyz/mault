@@ -6,7 +6,8 @@ import {
   marketplaceByKey,
   businessOverviewAttentionItems,
   formatCompactNumber,
-  intakeAcceptPercent,
+  bulkJobLabel,
+  bulkJobPercent,
 } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
@@ -275,21 +276,21 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
               icon="coins"
               title={lot.customerName}
               subtitle={
-                lot.acceptProgress
-                  ? lot.acceptProgress.hasFailed
-                    ? t("business.intake.acceptProgress.overviewStopped")
-                    : t("business.intake.acceptProgress.counts", {
-                        processed: lot.acceptProgress.processedCount,
-                        total: lot.acceptProgress.totalCount,
+                lot.bulkJob
+                  ? lot.bulkJob.hasFailed
+                    ? t("bulkJobs.stoppedHint")
+                    : t("bulkJobs.counts", {
+                        processed: lot.bulkJob.processedCount,
+                        total: lot.bulkJob.totalCount,
                       })
                   : undefined
               }
               value={
-                lot.acceptProgress?.hasFailed
-                  ? t("business.intake.acceptProgress.statusStopped")
-                  : lot.acceptProgress
-                    ? t("business.intake.acceptProgress.statusWithPercent", {
-                        percent: intakeAcceptPercent(lot.acceptProgress),
+                lot.bulkJob?.hasFailed
+                  ? t("bulkJobs.stopped")
+                  : lot.bulkJob
+                    ? t(`bulkJobs.status.${bulkJobLabel(lot.bulkJob)}`, {
+                        percent: bulkJobPercent(lot.bulkJob),
                       })
                     : t("business.overview.cards", { count: lot.cardCount })
               }

@@ -1,5 +1,6 @@
 import { apiDelete, apiGet, apiGetBlob, apiPost, apiPostBlob, apiPut } from "@/lib/api/client";
 import { pageRequestParams } from "@/lib/api/page-request";
+import { announceQueuedBulkJob } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 import {
   FLEET_REFETCH_MS,
   INTAKE_BANNER_REFETCH_MS,
@@ -35,7 +36,7 @@ import type {
   FulfilmentOrderInput,
   FulfilmentOrderUpdateInput,
   IntakeAcceptInput,
-  IntakeAcceptResult,
+  BulkJobQueued,
   IntakeCancelInput,
   IntakeCardContext,
   IntakeLot,
@@ -371,23 +372,25 @@ export function createIntakeLot(input: IntakeLotInput) {
   return apiPost<Result<{ guid: string }>>("/api/business/intake", input);
 }
 
-export function acceptIntakeLot(guid: string, input: IntakeAcceptInput) {
-  return apiPost<Result<IntakeAcceptResult | null>>(`/api/business/intake/${guid}/accept`, input);
-}
-
-export function resumeIntakeAccept(guid: string) {
-  return apiPost<Result<IntakeAcceptResult>>(`/api/business/intake/${guid}/accept/resume`, {});
-}
-
-export function transferIntakeLot(guid: string, input: IntakeTransferInput) {
-  return apiPost<Result<IntakeTransferResult>>(
-    `/api/business/intake/${guid}/transfer`,
-    input,
+export async function acceptIntakeLot(guid: string, input: IntakeAcceptInput) {
+  return announceQueuedBulkJob(
+    await apiPost<Result<BulkJobQueued | null>>(`/api/business/intake/${guid}/accept`, input),
   );
 }
 
-export function cancelIntakeLot(guid: string, input: IntakeCancelInput) {
-  return apiPost<Result<null>>(`/api/business/intake/${guid}/cancel`, input);
+export async function transferIntakeLot(guid: string, input: IntakeTransferInput) {
+  return announceQueuedBulkJob(
+    await apiPost<Result<IntakeTransferResult & BulkJobQueued>>(
+      `/api/business/intake/${guid}/transfer`,
+      input,
+    ),
+  );
+}
+
+export async function cancelIntakeLot(guid: string, input: IntakeCancelInput) {
+  return announceQueuedBulkJob(
+    await apiPost<Result<BulkJobQueued | null>>(`/api/business/intake/${guid}/cancel`, input),
+  );
 }
 
 export function deleteIntakeLot(guid: string) {

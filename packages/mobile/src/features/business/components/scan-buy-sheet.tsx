@@ -10,7 +10,7 @@ import { StatTile } from "@/components/ui/stat-tile";
 import { cancelIntakeLot, intakeLotQueryOptions } from "@/features/business/api/business";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
 import { useBusinessAction } from "@/features/business/api/use-business-action";
-import { IntakeAcceptProgressSection } from "@/features/business/components/intake-accept-progress-section";
+import { BulkJobSection } from "@/features/bulk-jobs/components/bulk-job-section";
 import { useCompactCount } from "@/hooks/use-compact-count";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { usePricing } from "@/hooks/use-pricing";
@@ -31,12 +31,12 @@ export function ScanBuySheet({ visible, buy, onClose, onShowTips }: ScanBuySheet
   const lot = lotQuery.data ?? buy;
   const isOpenedProduct = lot?.sourceType === "opened";
   const belowMinimumCount = lotQuery.data?.belowMinimumScanIds.length ?? 0;
-  const acceptProgress = lot?.acceptProgress;
+  const bulkJob = lot?.bulkJob;
 
   const cancel = useMutation({
     mutationFn: ({ guid, removeCards }: { guid: string; removeCards: boolean }) => cancelIntakeLot(guid, { removeCards }),
-    onSuccess: () => {
-      AccessibilityInfo.announceForAccessibility(t("business.intake.cancelled"));
+    onSuccess: (result) => {
+      if (!result?.queuedJob) AccessibilityInfo.announceForAccessibility(t("business.intake.cancelled"));
       onClose();
     },
     onSettled: () => void refresh(),
@@ -78,7 +78,7 @@ export function ScanBuySheet({ visible, buy, onClose, onShowTips }: ScanBuySheet
       description={t(`business.buy.sourceTypes.${lot.sourceType}`)}
       footer={
         <View style={{ gap: SPACING.sm }}>
-          {canAccept && !acceptProgress ? (
+          {canAccept && !bulkJob ? (
             <Button
               size="lg"
               icon="check"
@@ -97,7 +97,7 @@ export function ScanBuySheet({ visible, buy, onClose, onShowTips }: ScanBuySheet
             disabled={cancel.isPending}
             onPress={() => closeThen(() => router.push({ pathname: "/business/intake/[guid]", params: { guid: lot.guid } }))}
           />
-          {canAccept && !acceptProgress ? (
+          {canAccept && !bulkJob ? (
             <Button
               size="lg"
               variant="destructive"
@@ -120,14 +120,7 @@ export function ScanBuySheet({ visible, buy, onClose, onShowTips }: ScanBuySheet
             />
           </View>
         ) : null}
-        {acceptProgress ? (
-          <IntakeAcceptProgressSection
-            lotGuid={lot.guid}
-            progress={acceptProgress}
-            destinationName={lot.destinationLocationName}
-            canRetry={canAccept}
-          />
-        ) : null}
+        {bulkJob ? <BulkJobSection job={bulkJob} /> : null}
         <StatGroup heading={isOpenedProduct ? t("business.intake.summary") : t("business.intake.liveOffer")}>
           <StatTile label={t("business.intake.stats.cards")} {...compactCount(lot.cardCount)} />
           {showMoney && lot.marketTotal != null ? (

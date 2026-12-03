@@ -21,7 +21,7 @@ import {
   type FulfilmentOrderInput,
   type FulfilmentOrderUpdateInput,
   type IntakeAcceptInput,
-  type IntakeAcceptResult,
+  type BulkJobQueued,
   type IntakeCancelInput,
   type IntakeLot,
   type IntakeLotCard,
@@ -52,6 +52,7 @@ import {
 } from "@/lib/constants/business";
 import { QUERY_STALE_MS } from "@/lib/constants/query";
 import type { MobileCardReservationTarget, SalesReportFilter } from "@/lib/interfaces/business";
+import { withQueuedBulkJob } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 
 function nextPageOf<T>(last: PagedList<T>, pages: PagedList<T>[]): number | undefined {
   return pages.reduce((sum, page) => sum + page.items.length, 0) < last.total ? pages.length + 1 : undefined;
@@ -174,20 +175,29 @@ export function createIntakeLot(input: IntakeLotInput): Promise<{ guid: string }
   return unwrap(apiPost<Result<{ guid: string }>>("/api/business/intake", input));
 }
 
-export function acceptIntakeLot(guid: string, input: IntakeAcceptInput): Promise<IntakeAcceptResult | null> {
-  return unwrapOr(apiPost<Result<IntakeAcceptResult | null>>(`/api/business/intake/${guid}/accept`, input), null);
+export function acceptIntakeLot(guid: string, input: IntakeAcceptInput): Promise<BulkJobQueued | null> {
+  return unwrapOr(
+    withQueuedBulkJob(apiPost<Result<BulkJobQueued | null>>(`/api/business/intake/${guid}/accept`, input)),
+    null,
+  );
 }
 
-export function resumeIntakeAccept(guid: string): Promise<IntakeAcceptResult | null> {
-  return unwrapOr(apiPost<Result<IntakeAcceptResult>>(`/api/business/intake/${guid}/accept/resume`, {}), null);
+export function transferIntakeLot(
+  guid: string,
+  input: IntakeTransferInput,
+): Promise<IntakeTransferResult & BulkJobQueued> {
+  return unwrap(
+    withQueuedBulkJob(
+      apiPost<Result<IntakeTransferResult & BulkJobQueued>>(`/api/business/intake/${guid}/transfer`, input),
+    ),
+  );
 }
 
-export function transferIntakeLot(guid: string, input: IntakeTransferInput): Promise<IntakeTransferResult> {
-  return unwrap(apiPost<Result<IntakeTransferResult>>(`/api/business/intake/${guid}/transfer`, input));
-}
-
-export function cancelIntakeLot(guid: string, input: IntakeCancelInput): Promise<null> {
-  return unwrapOr(apiPost<Result<null>>(`/api/business/intake/${guid}/cancel`, input), null);
+export function cancelIntakeLot(guid: string, input: IntakeCancelInput): Promise<BulkJobQueued | null> {
+  return unwrapOr(
+    withQueuedBulkJob(apiPost<Result<BulkJobQueued | null>>(`/api/business/intake/${guid}/cancel`, input)),
+    null,
+  );
 }
 
 export function deleteIntakeLot(guid: string): Promise<null> {

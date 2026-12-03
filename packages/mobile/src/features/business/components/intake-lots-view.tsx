@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { INTAKE_LOT_STATUSES, intakeAcceptPercent, type IntakeLotStatus } from "@magic-vault/shared";
+import { INTAKE_LOT_STATUSES, bulkJobLabel, bulkJobPercent, type IntakeLotStatus } from "@magic-vault/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -53,12 +53,12 @@ function IntakeLotRow({ lot, onPress, onPressIn }: IntakeLotRowProps) {
               {format(offer)}
             </AppText>
           ) : null}
-          {lot.acceptProgress?.hasFailed ? (
-            <Pill label={t("business.intake.acceptProgress.statusStopped")} tone="destructive" />
-          ) : lot.acceptProgress ? (
+          {lot.bulkJob?.hasFailed ? (
+            <Pill label={t("bulkJobs.stopped")} tone="destructive" />
+          ) : lot.bulkJob ? (
             <Pill
-              label={t("business.intake.acceptProgress.statusWithPercent", {
-                percent: intakeAcceptPercent(lot.acceptProgress),
+              label={t(`bulkJobs.status.${bulkJobLabel(lot.bulkJob)}`, {
+                percent: bulkJobPercent(lot.bulkJob),
               })}
               tone="info"
             />

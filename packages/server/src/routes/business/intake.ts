@@ -9,8 +9,8 @@ import {
   SET_NAME_MAX_LENGTH,
   roundCurrency,
   spreadTotal,
+  type BulkJobQueued,
   type IntakeAcceptInput,
-  type IntakeAcceptResult,
   type IntakeCancelInput,
   type IntakeTransferInput,
   type IntakeTransferResult,
@@ -41,19 +41,22 @@ import {
   parseBusinessListStatus,
 } from "../../lib/business-list-search";
 import { parsePageParams, resolvePageWindow } from "../../lib/paging";
-import type {
-  IntakeAcceptPlan,
-  IntakeLotRow,
-} from "../../lib/interfaces/business";
-import { requestAuditActor } from "../../lib/audit/audited-query";
-import { isFeatureEnabled } from "../../lib/feature-flags";
+import type { IntakeLotRow } from "../../lib/interfaces/business";
+import type { IntakeAcceptJobPlan } from "../../lib/interfaces/bulk-jobs";
+import { findBulkJobForSubject } from "../../lib/bulk-jobs/jobs";
+import {
+  BulkJobStarter,
+  isLargeBulkAction,
+  runsLargeBulkActionsInBackground,
+} from "../../lib/bulk-jobs/queue";
+import {
+  BULK_JOB_IN_PROGRESS_MESSAGE,
+  INTAKE_LOCKING_BULK_JOB_KINDS,
+} from "../../lib/constants/bulk-jobs";
 import {
   applyIntakeAcceptCards,
   loadIntakeAcceptCardOrder,
   markIntakeLotAccepted,
-  resumeStalledIntakeAccept,
-  shouldAcceptIntakeInBackground,
-  startIntakeAccept,
 } from "../../lib/intake-accept";
 import type { Transaction } from "../../db";
 import {
@@ -80,7 +83,6 @@ import { loadOrgPricing } from "../../lib/price-source";
 import { deleteScanImages } from "../../lib/scan-images";
 import { emitToOrg, emitToSession } from "../../lib/session-stream";
 import {
-  isPlatformStaff,
   requireAuth,
   requireOrg,
   type AppEnv,
@@ -97,7 +99,6 @@ import { withCardAudit } from "../../lib/audit/card-changes";
 import {
   BUSINESS_FORBIDDEN_RESULT,
   BUSINESS_UPGRADE_REQUIRED_RESULT,
-  INTAKE_ACCEPT_IN_PROGRESS_MESSAGE,
   INTAKE_LOT_NOT_FOUND_MESSAGE,
 } from "../../lib/constants/business";
 
@@ -125,7 +126,7 @@ async function loadIntakeLotDetail(
     .from(collectionCards)
     .where(
       and(
-        eq(collectionCards.intakeLotId, row.id),
+        row.ownsCollection ? undefined : eq(collectionCards.intakeLotId, row.id),
         eq(collectionCards.collectionId, row.collectionId),
       ),
     );
@@ -327,7 +328,6 @@ export const intakeRoute = new Hono<AppEnv>()
       const orgId = c.get("orgId");
       const row = await findIntakeLot(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
-      resumeStalledIntakeAccept(row);
       const data: IntakeLotDetail = await loadIntakeLotDetail(
         tx,
         orgId,
@@ -436,11 +436,8 @@ export const intakeRoute = new Hono<AppEnv>()
     if (body.totalOverride != null && override === null) {
       return c.json({ success: false, message: "Invalid total." }, 400);
     }
-    const acceptsInBackground = isFeatureEnabled("chunkedIntakeAccept", {
-      orgId: c.get("orgId"),
-      isStaff: await isPlatformStaff(c.get("userId")),
-    });
-    let backgroundLotId: number | null = null;
+    const acceptsInBackground = await runsLargeBulkActionsInBackground(c);
+    const jobs = new BulkJobStarter();
     const response = await businessQuery(c, async (tx, access, audit) => {
       if (!access.canAcceptIntake) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
@@ -449,17 +446,12 @@ export const intakeRoute = new Hono<AppEnv>()
       if (row.status !== "open") {
         return { success: false, message: "This lot is already closed." };
       }
-      if (row.acceptTotalCount != null) {
-        if (row.acceptFailedAt === null) {
-          const data: IntakeAcceptResult = { isAcceptInProgress: true };
-          return { success: true, data };
+      const runningJob = await findBulkJobForSubject(tx, orgId, row.guid!, INTAKE_LOCKING_BULK_JOB_KINDS);
+      if (runningJob) {
+        if (runningJob.kind !== "intakeAccept") {
+          return { success: false, message: BULK_JOB_IN_PROGRESS_MESSAGE };
         }
-        await tx
-          .update(intakeLots)
-          .set({ acceptFailedAt: null, acceptUpdatedAt: new Date() })
-          .where(eq(intakeLots.id, row.id));
-        backgroundLotId = row.id;
-        const data: IntakeAcceptResult = { isAcceptInProgress: true };
+        const data: BulkJobQueued = { queuedJob: await jobs.retry(tx, runningJob) };
         return { success: true, data };
       }
       const usesOffers = buyUsesOffers(row);
@@ -493,7 +485,9 @@ export const intakeRoute = new Hono<AppEnv>()
       const orderedCards = (
         await loadIntakeAcceptCardOrder(tx, orgId, row.id)
       ).filter((card) => costByScanId.has(card.scanId));
-      const plan: IntakeAcceptPlan = {
+      const plan: IntakeAcceptJobPlan = {
+        kind: "intakeAccept",
+        lotId: row.id,
         payoutMethod: usesOffers ? payoutMethod : "cash",
         marketTotal: summary.marketTotal,
         cashOffer: usesOffers ? cashTotal : null,
@@ -504,22 +498,15 @@ export const intakeRoute = new Hono<AppEnv>()
             : roundCurrency(cashTotal),
         currency,
         acquiredAt: now.toISOString(),
-        actor: requestAuditActor(c),
-        cards: orderedCards.map((card) => [card.id, costByScanId.get(card.scanId) ?? 0]),
+        items: orderedCards.map((card) => [card.id, costByScanId.get(card.scanId) ?? 0]),
       };
-      if (acceptsInBackground && shouldAcceptIntakeInBackground(orderedCards.length)) {
-        await tx
-          .update(intakeLots)
-          .set({
-            acceptPlan: plan,
-            acceptProcessedCount: 0,
-            acceptUpdatedAt: now,
-            acceptFailedAt: null,
-            updatedAt: now,
-          })
-          .where(eq(intakeLots.id, row.id));
-        backgroundLotId = row.id;
-        const data: IntakeAcceptResult = { isAcceptInProgress: true };
+      if (acceptsInBackground && isLargeBulkAction(orderedCards.length)) {
+        const queuedJob = await jobs.queue(tx, c, {
+          subjectGuid: row.guid!,
+          subjectName: row.customerName,
+          plan,
+        });
+        const data: BulkJobQueued = { queuedJob };
         return { success: true, data };
       }
       await applyIntakeAcceptCards(tx, audit, {
@@ -532,34 +519,10 @@ export const intakeRoute = new Hono<AppEnv>()
           cost: costByScanId.get(card.scanId) ?? 0,
         })),
       });
-      await markIntakeLotAccepted(tx, audit, row, plan);
+      await markIntakeLotAccepted(tx, audit, row, plan, c.get("userId"));
       return { success: true, data: null };
     });
-    if (backgroundLotId !== null && response.status === 200) {
-      startIntakeAccept(backgroundLotId);
-    }
-    return response;
-  })
-  .post("/intake/:guid/accept/resume", requireAuth, requireOrg, async (c) => {
-    let resumedLotId: number | null = null;
-    const response = await businessQuery(c, async (tx, access) => {
-      if (!access.canAcceptIntake) return BUSINESS_FORBIDDEN_RESULT;
-      const row = await findIntakeLot(tx, c.get("orgId"), c.req.param("guid"));
-      if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
-      if (row.status !== "open" || row.acceptTotalCount == null) {
-        return { success: false, message: "This lot is not being accepted." };
-      }
-      await tx
-        .update(intakeLots)
-        .set({ acceptFailedAt: null, acceptUpdatedAt: new Date() })
-        .where(eq(intakeLots.id, row.id));
-      resumedLotId = row.id;
-      const data: IntakeAcceptResult = { isAcceptInProgress: true };
-      return { success: true, data };
-    });
-    if (resumedLotId !== null && response.status === 200) {
-      startIntakeAccept(resumedLotId);
-    }
+    jobs.startAfterCommit();
     return response;
   })
   .post("/intake/:guid/transfer", requireAuth, requireOrg, async (c) => {
@@ -573,6 +536,8 @@ export const intakeRoute = new Hono<AppEnv>()
     if (!newName === !targetGuid) {
       return c.json({ success: false, message: "Choose a collection." }, 400);
     }
+    const transfersInBackground = await runsLargeBulkActionsInBackground(c);
+    const jobs = new BulkJobStarter();
     let committed = false;
     let sourceGuid: string | null = null;
     let movedScanIds: string[] = [];
@@ -584,12 +549,23 @@ export const intakeRoute = new Hono<AppEnv>()
       if (row.status !== "accepted") {
         return { success: false, message: "Accept the lot before moving its cards." };
       }
+      const runningJob = await findBulkJobForSubject(tx, orgId, row.guid!, ["intakeTransfer"]);
+      if (runningJob) {
+        if (runningJob.plan.kind !== "intakeTransfer") return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
+        const data: IntakeTransferResult & BulkJobQueued = {
+          moved: runningJob.totalCount,
+          collectionGuid: runningJob.plan.targetCollectionGuid,
+          sourceDeleted: false,
+          queuedJob: await jobs.retry(tx, runningJob),
+        };
+        return { success: true, data };
+      }
       const source = await tx.query.collections.findFirst({
         where: eq(collections.id, row.collectionId),
         columns: { id: true, gameId: true, lang: true },
       });
       if (!source) return notFound("Collection not found.");
-      let target: { id: number; guid: string | null } | undefined;
+      let target: { id: number; guid: string | null; name: string } | undefined;
       if (newName) {
         if (await collectionNameTaken(tx, orgId, newName)) {
           return {
@@ -606,7 +582,7 @@ export const intakeRoute = new Hono<AppEnv>()
             lang: source.lang,
             isActive: false,
           })
-          .returning({ id: collections.id, guid: collections.guid });
+          .returning({ id: collections.id, guid: collections.guid, name: collections.name });
       } else {
         const found = await tx.query.collections.findFirst({
           where: and(
@@ -614,7 +590,7 @@ export const intakeRoute = new Hono<AppEnv>()
             eq(collections.orgId, orgId),
             eq(collections.isDeleted, false),
           ),
-          columns: { id: true, guid: true, gameId: true },
+          columns: { id: true, guid: true, gameId: true, name: true },
         });
         if (!found || found.id === source.id) {
           return notFound("Collection not found.");
@@ -628,10 +604,45 @@ export const intakeRoute = new Hono<AppEnv>()
         target = found;
       }
       const transferredCardsWhere = and(
-        eq(collectionCards.intakeLotId, row.id),
+        row.ownsCollection ? undefined : eq(collectionCards.intakeLotId, row.id),
         eq(collectionCards.collectionId, source.id),
         eq(collectionCards.orgId, orgId),
       )!;
+      const deleteSource = body.deleteSource === true && row.ownsCollection;
+      if (transfersInBackground) {
+        const cardIds = await tx
+          .select({ id: collectionCards.id })
+          .from(collectionCards)
+          .where(transferredCardsWhere)
+          .orderBy(collectionCards.id);
+        if (isLargeBulkAction(cardIds.length)) {
+          const queuedJob = await jobs.queue(tx, c, {
+            subjectGuid: row.guid!,
+            subjectName: row.customerName,
+            targetGuid: target.guid,
+            targetName: target.name,
+            plan: {
+              kind: "intakeTransfer",
+              lotId: row.id,
+              sourceCollectionId: source.id,
+              sourceCollectionGuid: row.collectionGuid!,
+              targetCollectionId: target.id,
+              targetCollectionGuid: target.guid!,
+              ownsCollection: row.ownsCollection,
+              deleteSource,
+              items: cardIds.map((card) => card.id),
+            },
+          });
+          committed = true;
+          const data: IntakeTransferResult & BulkJobQueued = {
+            moved: cardIds.length,
+            collectionGuid: target.guid!,
+            sourceDeleted: false,
+            queuedJob,
+          };
+          return { success: true, data };
+        }
+      }
       const moved = await withCardAudit(tx, audit, { where: transferredCardsWhere }, () =>
         tx
           .update(collectionCards)
@@ -650,7 +661,6 @@ export const intakeRoute = new Hono<AppEnv>()
             ),
           );
       }
-      const deleteSource = body.deleteSource === true && row.ownsCollection;
       if (deleteSource) {
         await retireIntakeCollection(tx, orgId, source.id);
       }
@@ -677,6 +687,7 @@ export const intakeRoute = new Hono<AppEnv>()
       };
       return { success: true, data };
     });
+    jobs.startAfterCommit();
     if (committed && response.status === 200) {
       const orgId = c.get("orgId");
       const fromGuid = sourceGuid as string | null;
@@ -690,6 +701,8 @@ export const intakeRoute = new Hono<AppEnv>()
   .post("/intake/:guid/cancel", requireAuth, requireOrg, async (c) => {
     const body = await readJson<IntakeCancelInput>(c);
     const removeCards = body.removeCards === true;
+    const cancelsInBackground = removeCards && (await runsLargeBulkActionsInBackground(c));
+    const jobs = new BulkJobStarter();
     let removed: { collectionGuid: string; scanIds: string[] } | null = null;
     let imageKeys: (string | null)[] = [];
     let committed = false;
@@ -701,20 +714,47 @@ export const intakeRoute = new Hono<AppEnv>()
       if (row.status !== "open") {
         return { success: false, message: "This lot is already closed." };
       }
-      if (row.acceptTotalCount != null) {
-        return { success: false, message: INTAKE_ACCEPT_IN_PROGRESS_MESSAGE };
+      const runningJob = await findBulkJobForSubject(tx, orgId, row.guid!, INTAKE_LOCKING_BULK_JOB_KINDS);
+      if (runningJob) {
+        if (runningJob.kind !== "intakeCancel") {
+          return { success: false, message: BULK_JOB_IN_PROGRESS_MESSAGE };
+        }
+        const data: BulkJobQueued = { queuedJob: await jobs.retry(tx, runningJob) };
+        return { success: true, data };
+      }
+      const lotCardsWhere = and(
+        eq(collectionCards.intakeLotId, row.id),
+        eq(collectionCards.orgId, orgId),
+      )!;
+      if (cancelsInBackground) {
+        const cardIds = await tx
+          .select({ id: collectionCards.id })
+          .from(collectionCards)
+          .where(lotCardsWhere)
+          .orderBy(collectionCards.id);
+        if (isLargeBulkAction(cardIds.length)) {
+          const queuedJob = await jobs.queue(tx, c, {
+            subjectGuid: row.guid!,
+            subjectName: row.customerName,
+            plan: {
+              kind: "intakeCancel",
+              lotId: row.id,
+              collectionId: row.collectionId,
+              collectionGuid: row.collectionGuid!,
+              ownsCollection: row.ownsCollection,
+              items: cardIds.map((card) => card.id),
+            },
+          });
+          const data: BulkJobQueued = { queuedJob };
+          return { success: true, data };
+        }
       }
       const now = new Date();
       let removedCount = 0;
       if (removeCards) {
         const deleted = await tx
           .delete(collectionCards)
-          .where(
-            and(
-              eq(collectionCards.intakeLotId, row.id),
-              eq(collectionCards.orgId, orgId),
-            ),
-          )
+          .where(lotCardsWhere)
           .returning({
             guid: collectionCards.guid,
             imageKey: collectionCards.capturedImageKey,
@@ -747,6 +787,7 @@ export const intakeRoute = new Hono<AppEnv>()
       committed = true;
       return { success: true, data: null };
     });
+    jobs.startAfterCommit();
     const done = removed as { collectionGuid: string; scanIds: string[] } | null;
     if (committed && response.status === 200) {
       emitToOrg(c.get("orgId"), "collections_changed", {});

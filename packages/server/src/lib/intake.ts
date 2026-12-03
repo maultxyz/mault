@@ -23,7 +23,7 @@ import {
   BUY_SOURCE_TYPES,
   type BuySourceType,
 } from "@magic-vault/shared";
-import { and, asc, desc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import type { Transaction } from "../db";
 import {
   cardPrices,
@@ -45,6 +45,7 @@ import type {
   IntakeLotCardPrice,
   IntakeLotRow,
 } from "./interfaces/business";
+import { bulkJobForSubjectSql, intakeLotLockedByBulkJobSql } from "./bulk-jobs/jobs";
 import { hydrateSavedCards } from "./saved-cards";
 
 export async function findOpenIntakeLotId(
@@ -55,7 +56,7 @@ export async function findOpenIntakeLotId(
     where: and(
       eq(intakeLots.collectionId, collectionId),
       eq(intakeLots.status, "open"),
-      isNull(intakeLots.acceptPlan),
+      sql`NOT ${intakeLotLockedByBulkJobSql(intakeLots.guid)}`,
       eq(intakeLots.isDeleted, false),
     ),
     columns: { id: true },
@@ -166,10 +167,7 @@ export function selectIntakeLots(tx: Transaction) {
       closedByUserId: intakeLots.closedByUserId,
       acceptedAt: intakeLots.acceptedAt,
       closedAt: intakeLots.closedAt,
-      acceptTotalCount: sql<number | null>`jsonb_array_length(${intakeLots.acceptPlan} -> 'cards')`.mapWith(Number),
-      acceptProcessedCount: intakeLots.acceptProcessedCount,
-      acceptUpdatedAt: intakeLots.acceptUpdatedAt,
-      acceptFailedAt: intakeLots.acceptFailedAt,
+      bulkJob: bulkJobForSubjectSql(intakeLots.guid, intakeLots.orgId),
       createdAt: intakeLots.createdAt,
       collectionGuid: collections.guid,
       collectionName: collections.name,
@@ -420,15 +418,7 @@ export async function toIntakeLot(
     closedAt: row.closedAt?.toISOString() ?? null,
     createdByName: await displayName(row.createdByUserId),
     closedByName: await displayName(row.closedByUserId),
-    ...(row.acceptTotalCount != null
-      ? {
-          acceptProgress: {
-            processedCount: row.acceptProcessedCount,
-            totalCount: row.acceptTotalCount,
-            hasFailed: row.acceptFailedAt !== null,
-          },
-        }
-      : {}),
+    ...(row.bulkJob ? { bulkJob: row.bulkJob } : {}),
   };
 }
 

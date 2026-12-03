@@ -73,7 +73,10 @@ export default function TransferIntakeLotScreen() {
       }),
     onSuccess: (result) => {
       router.back();
-      announce(t("business.transfer.moved", { count: result.moved }), "success");
+      announce(
+        result.queuedJob ? t("bulkJobs.started") : t("business.transfer.moved", { count: result.moved }),
+        "success",
+      );
     },
     onSettled: () => void refresh(),
   });

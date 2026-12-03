@@ -64,7 +64,8 @@ import {
   MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS,
   marketplaceByKey,
   businessOverviewAttentionItems,
-  intakeAcceptPercent,
+  bulkJobLabel,
+  bulkJobPercent,
   STATS_DEFAULT_RANGE,
   STATS_RANGES,
 } from "@magic-vault/shared";
@@ -311,27 +312,27 @@ function BusinessOverviewBody({ overview }: BusinessOverviewBodyProps) {
                   to={intakeLotPath(lot.guid)}
                   title={lot.customerName}
                   description={
-                    lot.acceptProgress
-                      ? lot.acceptProgress.hasFailed
-                        ? t("intake.acceptProgress.overviewStopped")
-                        : t("intake.acceptProgress.counts", {
-                            processed: lot.acceptProgress.processedCount,
-                            total: lot.acceptProgress.totalCount,
+                    lot.bulkJob
+                      ? lot.bulkJob.hasFailed
+                        ? t("common:bulkJobs.stoppedHint")
+                        : t("common:bulkJobs.counts", {
+                            processed: lot.bulkJob.processedCount,
+                            total: lot.bulkJob.totalCount,
                           })
                       : undefined
                   }
                   status={
-                    lot.acceptProgress?.hasFailed ? (
-                      <Badge variant="destructive">{t("intake.acceptProgress.statusStopped")}</Badge>
-                    ) : lot.acceptProgress ? (
+                    lot.bulkJob?.hasFailed ? (
+                      <Badge variant="destructive">{t("common:bulkJobs.stopped")}</Badge>
+                    ) : lot.bulkJob ? (
                       <Badge variant="info">
-                        {t("intake.acceptProgress.statusWithPercent", {
-                          percent: intakeAcceptPercent(lot.acceptProgress),
+                        {t(`common:bulkJobs.status.${bulkJobLabel(lot.bulkJob)}`, {
+                          percent: bulkJobPercent(lot.bulkJob),
                         })}
                       </Badge>
                     ) : undefined
                   }
-                  detail={lot.acceptProgress ? undefined : t("overview.cards", { count: lot.cardCount })}
+                  detail={lot.bulkJob ? undefined : t("overview.cards", { count: lot.cardCount })}
                 />
               ))}
           </BusinessOverviewListPanel>

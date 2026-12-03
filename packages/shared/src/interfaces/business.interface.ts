@@ -3,6 +3,7 @@ import type {
   CARD_COST_MODES,
   SELL_PRICE_MODES,
 } from "../constants/business.constant";
+import type { BulkJob } from "./bulk-jobs.interface";
 import type { MarketplaceKey } from "./marketplaces.interface";
 import type { PricingRule } from "./pricing-rules.interface";
 import type {
@@ -107,7 +108,7 @@ export interface IntakeLot {
   closedAt: string | null;
   createdByName: string | null;
   closedByName: string | null;
-  acceptProgress?: IntakeAcceptProgress;
+  bulkJob?: BulkJob;
 }
 
 export interface IntakeLotCard {
@@ -183,23 +184,6 @@ export interface IntakeLotInput {
   customerName: string;
   customerContact?: string | null;
   notes?: string | null;
-}
-
-export interface IntakeAcceptProgress {
-  processedCount: number;
-  totalCount: number;
-  hasFailed: boolean;
-}
-
-export interface IntakeAcceptProgressEvent {
-  guid: string;
-  customerName: string;
-  progress: IntakeAcceptProgress | null;
-  acceptedCardCount: number | null;
-}
-
-export interface IntakeAcceptResult {
-  isAcceptInProgress: boolean;
 }
 
 export interface IntakeAcceptInput {
@@ -660,7 +644,7 @@ export interface BusinessOverviewIntakeLot {
   customerName: string;
   cardCount: number;
   createdAt: string;
-  acceptProgress?: IntakeAcceptProgress;
+  bulkJob?: BulkJob;
 }
 
 export interface BusinessOverviewPick {

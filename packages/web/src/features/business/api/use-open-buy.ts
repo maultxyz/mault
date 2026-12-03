@@ -21,7 +21,7 @@ export function useOpenBuy(collectionGuid: string | undefined): OpenBuyState {
             lot.status === "open" && lot.collectionGuid === collectionGuid,
         ) ?? null)
       : null;
-  const acceptingBuy = collectionBuy?.acceptProgress ? collectionBuy : null;
+  const acceptingBuy = collectionBuy?.bulkJob ? collectionBuy : null;
   const openBuy = acceptingBuy ? null : collectionBuy;
   return {
     openBuy,

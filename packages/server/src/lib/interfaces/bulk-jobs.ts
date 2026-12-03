@@ -1,0 +1,137 @@
+import type {
+  BulkJob,
+  BulkJobKind,
+  BulkJobOutcome,
+  CardCondition,
+  CardTag,
+  IntakePayoutMethod,
+} from "@magic-vault/shared";
+import type { Transaction } from "../../db";
+import type { AuditActor, AuditRecorder } from "./audit";
+import type { CollectionMatchScope } from "./card-search";
+
+export interface IntakeAcceptJobPlan {
+  kind: "intakeAccept";
+  lotId: number;
+  payoutMethod: IntakePayoutMethod;
+  marketTotal: number;
+  cashOffer: number | null;
+  creditOffer: number | null;
+  paidTotal: number;
+  currency: string;
+  acquiredAt: string;
+  items: [collectionCardId: number, cost: number][];
+}
+
+export interface IntakeTransferJobPlan {
+  kind: "intakeTransfer";
+  lotId: number;
+  sourceCollectionId: number;
+  sourceCollectionGuid: string;
+  targetCollectionId: number;
+  targetCollectionGuid: string;
+  ownsCollection: boolean;
+  deleteSource: boolean;
+  items: number[];
+}
+
+export interface IntakeCancelJobPlan {
+  kind: "intakeCancel";
+  lotId: number;
+  collectionId: number;
+  collectionGuid: string;
+  ownsCollection: boolean;
+  items: number[];
+}
+
+export type CollectionCardsJobAction =
+  | { action: "condition"; condition: CardCondition }
+  | { action: "foil"; foilType: string | null; scope: CollectionMatchScope | null }
+  | { action: "tags"; tags: CardTag[]; enabled: boolean }
+  | { action: "move"; sourceCollectionId: number; targetCollectionId: number; targetCollectionGuid: string }
+  | { action: "acceptReview"; confirmedCount: number }
+  | { action: "remove" };
+
+export type CollectionCardsJobPlan = {
+  kind: "collectionCards";
+  collectionGuid: string;
+  items: string[];
+} & CollectionCardsJobAction;
+
+export interface CollectionToLocationJobPlan {
+  kind: "collectionToLocation";
+  collectionId: number;
+  locationId: number;
+  locationGuid: string;
+  items: number[];
+}
+
+export interface CardsToLocationJobPlan {
+  kind: "cardsToLocation";
+  locationId: number;
+  locationGuid: string;
+  items: number[];
+}
+
+export type BulkJobPlan =
+  | IntakeAcceptJobPlan
+  | IntakeTransferJobPlan
+  | IntakeCancelJobPlan
+  | CollectionCardsJobPlan
+  | CollectionToLocationJobPlan
+  | CardsToLocationJobPlan;
+
+export interface BulkJobRow<TPlan extends BulkJobPlan = BulkJobPlan> {
+  id: number;
+  guid: string;
+  orgId: string;
+  kind: BulkJobKind;
+  subjectGuid: string;
+  subjectName: string;
+  targetGuid: string | null;
+  targetName: string | null;
+  plan: TPlan;
+  actor: AuditActor;
+  processedCount: number;
+  totalCount: number;
+  status: string;
+}
+
+export type AfterBulkJobCommit = () => void;
+
+export interface BulkJobChunk<TPlan extends BulkJobPlan> {
+  job: BulkJobRow<TPlan>;
+  items: TPlan["items"];
+  startIndex: number;
+}
+
+export interface BulkJobHandler<TPlan extends BulkJobPlan> {
+  chunkSize: number;
+  runChunk: (
+    tx: Transaction,
+    audit: AuditRecorder,
+    chunk: BulkJobChunk<TPlan>,
+  ) => Promise<AfterBulkJobCommit>;
+  finish: (
+    tx: Transaction,
+    audit: AuditRecorder,
+    job: BulkJobRow<TPlan>,
+  ) => Promise<AfterBulkJobCommit>;
+}
+
+export interface BulkJobStepResult {
+  orgId: string;
+  job: BulkJob;
+  outcome: BulkJobOutcome;
+  afterCommit: AfterBulkJobCommit;
+}
+
+export interface NewBulkJob {
+  orgId: string;
+  subjectGuid: string;
+  subjectName: string;
+  targetGuid?: string | null;
+  targetName?: string | null;
+  plan: BulkJobPlan;
+  actor: AuditActor;
+}

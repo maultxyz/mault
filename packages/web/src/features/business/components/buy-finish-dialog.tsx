@@ -92,8 +92,7 @@ export function BuyFinishDialog({
         }),
     );
     if (!result) return;
-    if (result.data?.isAcceptInProgress) {
-      toast.success(t("intake.acceptProgress.started"));
+    if (result.data?.queuedJob) {
       onOpenChange(false);
       onAcceptStarted?.();
       return;

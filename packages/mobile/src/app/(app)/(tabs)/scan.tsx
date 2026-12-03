@@ -9,7 +9,8 @@ import {
   binSetMode,
   collectionGameLabel,
   DEFAULT_CARD_CONDITION,
-  intakeAcceptPercent,
+  bulkJobLabel,
+  bulkJobPercent,
   type IntakeLot,
   listScannerControlActions,
 } from "@magic-vault/shared";
@@ -132,18 +133,20 @@ export default function ScanScreen() {
   };
   const [finishedBuy, setFinishedBuy] = useState<IntakeLot | null>(null);
   const [acceptingBuy, setAcceptingBuy] = useState<IntakeLot | null>(null);
-  const currentAcceptingBuy = openBuy?.acceptProgress ? openBuy : null;
+  const currentAcceptingBuy = openBuy?.bulkJob?.kind === "intakeAccept" ? openBuy : null;
   if (currentAcceptingBuy?.guid !== acceptingBuy?.guid) {
     if (acceptingBuy && !openBuy && acceptingBuy.collectionGuid === collection?.guid) setFinishedBuy(acceptingBuy);
     setAcceptingBuy(currentAcceptingBuy);
   }
   if (finishedBuy && (openBuy || finishedBuy.collectionGuid !== collection?.guid)) setFinishedBuy(null);
-  const openBuyLabel = openBuy?.acceptProgress
-    ? openBuy.acceptProgress.hasFailed
-      ? t("business.intake.acceptProgress.namedStopped", { name: openBuy.customerName })
-      : t("business.intake.acceptProgress.namedPercent", {
+  const openBuyLabel = openBuy?.bulkJob
+    ? openBuy.bulkJob.hasFailed
+      ? t("bulkJobs.failedTitle", {
+          task: t(`bulkJobs.task.${bulkJobLabel(openBuy.bulkJob)}`, { name: openBuy.customerName }),
+        })
+      : t(`bulkJobs.running.${bulkJobLabel(openBuy.bulkJob)}`, {
           name: openBuy.customerName,
-          percent: intakeAcceptPercent(openBuy.acceptProgress),
+          percent: bulkJobPercent(openBuy.bulkJob),
         })
     : openBuy
     ? openBuy.sourceType === "opened"
@@ -649,7 +652,7 @@ export default function ScanScreen() {
             {finishedBuy && !openBuy && !session.removal.isEnabled ? (
               <CameraTextRow
                 icon="check"
-                label={t("business.intake.acceptProgress.finishedToast", { name: finishedBuy.customerName })}
+                label={t("bulkJobs.finished.intakeAccept", { name: finishedBuy.customerName })}
                 onPress={() => {
                   const guid = finishedBuy.guid;
                   setFinishedBuy(null);

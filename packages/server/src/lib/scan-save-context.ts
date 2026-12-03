@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import type { Transaction } from "../db";
+import { intakeLotLockedByBulkJobSql } from "./bulk-jobs/jobs";
 import {
   binSets,
   collectionCards,
@@ -85,7 +86,7 @@ export async function loadScanSaveContext(
         SELECT il.id FROM ${intakeLots} il
         WHERE il.collection_id = col.id
           AND il.status = 'open'
-          AND il.accept_plan IS NULL
+          AND NOT ${intakeLotLockedByBulkJobSql(sql`il.guid`)}
           AND il.is_deleted = false
         LIMIT 1
       ) AS open_intake_lot_id,

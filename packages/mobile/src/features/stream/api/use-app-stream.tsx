@@ -24,11 +24,14 @@ import {
   type CollectionsChangedEvent,
   type DeployNotice,
   type PiHostStatusEvent,
-  INTAKE_ACCEPT_PROGRESS_EVENT,
-  lotsWithIntakeAcceptProgress,
-  overviewWithIntakeAcceptProgress,
+  BULK_JOB_PROGRESS_EVENT,
+  bulkJobsWithEvent,
+  isIntakeBulkJob,
+  lotsWithBulkJobEvent,
+  overviewWithBulkJobEvent,
+  type BulkJob,
+  type BulkJobProgressEvent,
   type BusinessOverview,
-  type IntakeAcceptProgressEvent,
   type IntakeLot,
   type IntakeLotDetail,
 } from "@magic-vault/shared";
@@ -42,6 +45,8 @@ import {
 import { OUTGOING_TRADE_OFFERS_QUERY_KEY, TRADE_OFFERS_QUERY_KEY } from "@/lib/constants/trade-offers";
 import { MY_CARD_RESERVATIONS_QUERY_KEY } from "@/lib/constants/card-reservations";
 import { RASPBERRY_PIS_QUERY_KEY } from "@/lib/constants/raspberry-pis";
+import { BULK_JOBS_QUERY_KEY } from "@/lib/constants/bulk-jobs";
+import { wasBulkJobStartedHere } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 import type { RaspberryPiList } from "@/lib/interfaces/raspberry-pis";
 import { getRequestAuth } from "@/lib/api/client";
 import { useSession } from "@/lib/auth/session";
@@ -53,7 +58,7 @@ import type { ScanLockInfo } from "@/lib/interfaces/stream";
 const ScanLocksContext = createContext<Record<string, ScanLockInfo>>({});
 const DeployNoticeContext = createContext<DeployNotice | null>(null);
 const MachineStatusesContext = createContext<MachineStatus[]>([]);
-const IntakeAcceptNoticeContext = createContext<IntakeAcceptProgressEvent | null>(null);
+const BulkJobNoticeContext = createContext<BulkJobProgressEvent | null>(null);
 
 const throttleScanSaveCollectionsRefresh = createKeyedRefreshThrottle(SCAN_SAVE_COLLECTIONS_REFRESH_MS);
 
@@ -78,7 +83,7 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
   const [locks, setLocks] = useState<Record<string, ScanLockInfo>>({});
   const [deployNotice, setDeployNotice] = useState<DeployNotice | null>(null);
   const [machines, setMachines] = useState<MachineStatus[]>([]);
-  const [intakeAcceptNotice, setIntakeAcceptNotice] = useState<IntakeAcceptProgressEvent | null>(null);
+  const [bulkJobNotice, setBulkJobNotice] = useState<BulkJobProgressEvent | null>(null);
 
   useEffect(() => {
     setLocks({});
@@ -101,6 +106,7 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
       void queryClient.invalidateQueries({ queryKey: [OUTGOING_TRADE_OFFERS_QUERY_KEY] });
       void queryClient.invalidateQueries({ queryKey: [MY_CARD_RESERVATIONS_QUERY_KEY] });
       void queryClient.invalidateQueries({ queryKey: [RASPBERRY_PIS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: BULK_JOBS_QUERY_KEY });
     };
 
     const connect = async () => {
@@ -141,25 +147,28 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
         }
       });
       on(ORDERS_CHANGED_EVENT, () => void queryClient.invalidateQueries({ queryKey: BUSINESS_ORDERS_QUERY_KEY }));
-      on(INTAKE_ACCEPT_PROGRESS_EVENT, (data) => {
-        const event = parse<IntakeAcceptProgressEvent>(data);
+      on(BULK_JOB_PROGRESS_EVENT, (data) => {
+        const event = parse<BulkJobProgressEvent>(data);
         if (!event) return;
-        queryClient.setQueriesData<BusinessOverview>({ queryKey: BUSINESS_OVERVIEW_QUERY_KEY }, (current) =>
-          current ? overviewWithIntakeAcceptProgress(current, event) : current,
-        );
-        queryClient.setQueriesData<IntakeLot[]>({ queryKey: [...BUSINESS_INTAKE_QUERY_KEY, "open"] }, (current) =>
-          current ? lotsWithIntakeAcceptProgress(current, event) : current,
-        );
-        const progress = event.progress;
-        if (!progress) {
-          void queryClient.invalidateQueries({ queryKey: BUSINESS_QUERY_KEY });
-          setIntakeAcceptNotice(event);
-          return;
+        const { job, outcome } = event;
+        queryClient.setQueryData<BulkJob[]>(BULK_JOBS_QUERY_KEY, (current) => bulkJobsWithEvent(current ?? [], event));
+        if (isIntakeBulkJob(job)) {
+          queryClient.setQueriesData<BusinessOverview>({ queryKey: BUSINESS_OVERVIEW_QUERY_KEY }, (current) =>
+            current ? overviewWithBulkJobEvent(current, event) : current,
+          );
+          queryClient.setQueriesData<IntakeLot[]>({ queryKey: [...BUSINESS_INTAKE_QUERY_KEY, "open"] }, (current) =>
+            current ? lotsWithBulkJobEvent(current, event) : current,
+          );
+          queryClient.setQueryData<IntakeLotDetail>([...BUSINESS_INTAKE_QUERY_KEY, "lot", job.subjectGuid], (current) =>
+            current ? lotsWithBulkJobEvent([current], event)[0] : current,
+          );
         }
-        if (progress.hasFailed) setIntakeAcceptNotice(event);
-        queryClient.setQueryData<IntakeLotDetail>([...BUSINESS_INTAKE_QUERY_KEY, "lot", event.guid], (current) =>
-          current ? { ...current, acceptProgress: progress } : current,
-        );
+        if (outcome === "finished") {
+          void queryClient.invalidateQueries({ queryKey: ["collection-cards"] });
+          void queryClient.invalidateQueries({ queryKey: ["storage-locations"] });
+          if (isIntakeBulkJob(job)) void queryClient.invalidateQueries({ queryKey: BUSINESS_QUERY_KEY });
+        }
+        if (outcome !== "progress" && wasBulkJobStartedHere(job.guid)) setBulkJobNotice(event);
       });
       on(PICK_LIST_CHANGED_EVENT, () => void queryClient.invalidateQueries({ queryKey: ["bin-sets", activeOrgId] }));
       on(TRADE_OFFERS_CHANGED_EVENT, () => void queryClient.invalidateQueries({ queryKey: [TRADE_OFFERS_QUERY_KEY] }));
@@ -237,7 +246,7 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
     <ScanLocksContext.Provider value={locks}>
       <DeployNoticeContext.Provider value={deployNotice}>
         <MachineStatusesContext.Provider value={machines}>
-          <IntakeAcceptNoticeContext.Provider value={intakeAcceptNotice}>{children}</IntakeAcceptNoticeContext.Provider>
+          <BulkJobNoticeContext.Provider value={bulkJobNotice}>{children}</BulkJobNoticeContext.Provider>
         </MachineStatusesContext.Provider>
       </DeployNoticeContext.Provider>
     </ScanLocksContext.Provider>
@@ -256,6 +265,6 @@ export function useMachineStatuses(): MachineStatus[] {
   return useContext(MachineStatusesContext);
 }
 
-export function useIntakeAcceptNotice(): IntakeAcceptProgressEvent | null {
-  return useContext(IntakeAcceptNoticeContext);
+export function useBulkJobNotice(): BulkJobProgressEvent | null {
+  return useContext(BulkJobNoticeContext);
 }

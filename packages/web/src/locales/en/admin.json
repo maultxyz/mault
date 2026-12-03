@@ -926,9 +926,9 @@
         "name": "Yu-Gi-Oh editions",
         "description": "Lets people set a Yu-Gi-Oh card's edition (1st Edition, Unlimited or Limited Edition) in card details and review, priced from TCGplayer, on the web and in the mobile app."
       },
-      "chunkedIntakeAccept": {
-        "name": "Large intake finishing",
-        "description": "Finishes intakes with more than 500 cards in the background in small steps, with progress and a retry on the intake page, on the web and in the mobile app."
+      "backgroundBulkActions": {
+        "name": "Background bulk actions",
+        "description": "Runs large actions (more than 500 cards) in the background in steps, with live progress: finishing, moving and cancelling intakes, bulk card edits in collections (condition, finish, tags, move, accept reviews, remove) and storing a whole collection in a location. Off runs them in one request like before."
       }
     }
   },

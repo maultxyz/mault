@@ -1,12 +1,17 @@
-import { and, eq, sql } from "drizzle-orm";
+import type { BulkJob, BulkJobQueued } from "@magic-vault/shared";
 import { Hono } from "hono";
 import { auditedQuery } from "../../lib/audit/audited-query";
-import { logActivity } from "../../lib/activity-log";
-import { collectionCards } from "../../db/schema";
-import { deleteScanImages } from "../../lib/scan-images";
-import { emitCollectionCardsChanged, emitToSession } from "../../lib/session-stream";
+import {
+  BulkJobStarter,
+  isLargeBulkAction,
+  runsLargeBulkActionsInBackground,
+} from "../../lib/bulk-jobs/queue";
+import {
+  logBulkCardsActivity,
+  queueCollectionCardsJob,
+  removeCards,
+} from "../../lib/collection-card-bulk-actions";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
-import { uuidArraySql } from "../../lib/sql-arrays";
 import { parseScanIds } from "./cards-query";
 
 export const removeBulkCollectionCardsRoute = new Hono<AppEnv>().post(
@@ -20,34 +25,27 @@ export const removeBulkCollectionCardsRoute = new Hono<AppEnv>().post(
     if (!scanIds) {
       return c.json({ success: false, message: "Invalid card ids." }, 400);
     }
+    const action = { action: "remove" as const };
+    const inBackground =
+      isLargeBulkAction(scanIds.length) && (await runsLargeBulkActionsInBackground(c));
+    const jobs = new BulkJobStarter();
     const result = await auditedQuery(c, async (tx, audit) => {
-      const deleted = await tx
-        .delete(collectionCards)
-        .where(
-          and(
-            sql`${collectionCards.guid} = ANY(${uuidArraySql(scanIds)})`,
-            eq(collectionCards.orgId, orgId),
-          ),
-        )
-        .returning({
-          imageKey: collectionCards.capturedImageKey,
-          backImageKey: collectionCards.capturedBackImageKey,
-        });
-      const imageKeys = deleted.flatMap((row) => [row.imageKey, row.backImageKey]);
-      if (deleted.length > 0) {
-        await logActivity(audit, {
-          action: "cards.deleted",
-          summary: null,
-          details: { count: deleted.length, collectionGuid: guid },
-        });
+      if (inBackground) {
+        const queuedJob = await queueCollectionCardsJob(tx, c, jobs, { collectionGuid: guid, scanIds, action });
+        if (queuedJob) return { queuedJob, afterCommit: () => {} };
       }
-      return { success: true, data: null, imageKeys };
+      const removed = await removeCards(tx, { orgId, collectionGuid: guid, scanIds });
+      await logBulkCardsActivity(audit, {
+        action,
+        collectionGuid: guid,
+        targetName: null,
+        count: removed.removedCount,
+      });
+      return { queuedJob: null as BulkJob | null, afterCommit: removed.afterCommit };
     });
-    if (result.success) {
-      deleteScanImages(result.imageKeys);
-      emitToSession(orgId, guid, "cards_removed", { scanIds });
-      emitCollectionCardsChanged(orgId, guid);
-    }
-    return c.json({ success: result.success, data: result.data });
+    jobs.startAfterCommit();
+    result.afterCommit();
+    const data: BulkJobQueued | null = result.queuedJob ? { queuedJob: result.queuedJob } : null;
+    return c.json({ success: true, data });
   },
 );

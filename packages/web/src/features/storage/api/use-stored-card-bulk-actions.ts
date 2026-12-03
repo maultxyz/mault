@@ -114,7 +114,9 @@ export function useStoredCardBulkActions() {
           toast.error(result.message ?? t("toasts.failed"));
           return false;
         }
-        toast.success(t("toasts.cardsMoved", { count: result.data.moved }));
+        if (!result.data.queuedJob) {
+          toast.success(t("toasts.cardsMoved", { count: result.data.moved }));
+        }
         return true;
       } catch (error) {
         console.error("Failed to move stored cards:", error);

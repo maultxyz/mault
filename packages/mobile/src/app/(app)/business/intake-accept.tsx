@@ -77,7 +77,7 @@ export default function FinishBuyScreen() {
     onSuccess: (result) => {
       router.back();
       announce(
-        t(result?.isAcceptInProgress ? "business.intake.acceptProgress.started" : "business.intake.accepted"),
+        t(result?.queuedJob ? "bulkJobs.started" : "business.intake.accepted"),
         "success",
       );
     },

@@ -23,7 +23,6 @@ import type {
   FulfilmentOrder,
   FulfilmentOrderDetail,
   FulfilmentOrderStatus,
-  IntakeAcceptProgress,
   IntakeLot,
   IntakeLotCard,
   IntakeLotStatus,
@@ -197,13 +196,6 @@ export interface IntakeLotDetailProps {
 
 export interface IntakeOfferEditorProps {
   card: IntakeLotCard;
-}
-
-export interface IntakeAcceptProgressCalloutProps {
-  lotGuid: string;
-  progress: IntakeAcceptProgress;
-  destinationName: string | null;
-  canRetry: boolean;
 }
 
 export interface BuyFinishDialogProps {

@@ -1,6 +1,7 @@
 import { CARD_SEARCH_FIELDS } from "../lib/constants/collections";
 import type { CardPriceDetails } from "../lib/interfaces/card-prices";
-import type { IntakeAcceptPlan } from "../lib/interfaces/business";
+import type { BulkJobPlan } from "../lib/interfaces/bulk-jobs";
+import type { AuditActor } from "../lib/interfaces/audit";
 import {
   REPACK_UNIQUE_BY_PRINTING,
   type AdminFeatureHighlightSlideInput,
@@ -764,10 +765,6 @@ export const intakeLots = pgTable(
     closedByUserId: text("closed_by_user_id"),
     acceptedAt: timestamp("accepted_at"),
     closedAt: timestamp("closed_at"),
-    acceptPlan: jsonb("accept_plan").$type<IntakeAcceptPlan>(),
-    acceptProcessedCount: integer("accept_processed_count").notNull().default(0),
-    acceptUpdatedAt: timestamp("accept_updated_at"),
-    acceptFailedAt: timestamp("accept_failed_at"),
     orgId: text("org_id").notNull(),
     isDeleted: boolean("is_deleted").notNull().default(false),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -785,6 +782,38 @@ export const intakeLots = pgTable(
       modify: orgRls(table.orgId),
     }),
     apiServiceOrgRead(table.orgId),
+  ],
+).enableRLS();
+
+export const bulkJobs = pgTable(
+  "bulk_jobs",
+  {
+    id: serial().primaryKey(),
+    guid: uuid("guid").defaultRandom().notNull(),
+    orgId: text("org_id").notNull(),
+    kind: text("kind").notNull(),
+    subjectGuid: uuid("subject_guid").notNull(),
+    subjectName: text("subject_name").notNull(),
+    targetGuid: uuid("target_guid"),
+    targetName: text("target_name"),
+    plan: jsonb("plan").$type<BulkJobPlan>().notNull(),
+    actor: jsonb("actor").$type<AuditActor>().notNull(),
+    processedCount: integer("processed_count").notNull().default(0),
+    totalCount: integer("total_count").notNull(),
+    status: text("status").notNull().default("running"),
+    failedAt: timestamp("failed_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    unique("bulk_jobs_guid_idx").on(table.guid),
+    index("bulk_jobs_org_idx").on(table.orgId),
+    index("bulk_jobs_subject_idx").on(table.subjectGuid),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
   ],
 ).enableRLS();
 

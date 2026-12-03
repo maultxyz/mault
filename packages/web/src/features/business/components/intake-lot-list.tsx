@@ -8,7 +8,7 @@ import { StatusBadge } from "@/features/business/components/status-badge";
 import { formatDay } from "@/features/business/lib/format";
 import { BUSINESS_LIST_SKELETON_COUNT } from "@/lib/constants/business";
 import type { IntakeLotListProps } from "@/lib/interfaces/business";
-import { intakeAcceptPercent } from "@magic-vault/shared";
+import { bulkJobLabel, bulkJobPercent } from "@magic-vault/shared";
 import { IconCash } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
@@ -67,12 +67,12 @@ export function IntakeLotList({
                 <span className="min-w-0 flex-1 truncate text-sm font-medium">
                   {lot.customerName}
                 </span>
-                {lot.acceptProgress?.hasFailed ? (
-                  <Badge variant="destructive">{t("intake.acceptProgress.statusStopped")}</Badge>
-                ) : lot.acceptProgress ? (
+                {lot.bulkJob?.hasFailed ? (
+                  <Badge variant="destructive">{t("common:bulkJobs.stopped")}</Badge>
+                ) : lot.bulkJob ? (
                   <Badge variant="info">
-                    {t("intake.acceptProgress.statusWithPercent", {
-                      percent: intakeAcceptPercent(lot.acceptProgress),
+                    {t(`common:bulkJobs.status.${bulkJobLabel(lot.bulkJob)}`, {
+                      percent: bulkJobPercent(lot.bulkJob),
                     })}
                   </Badge>
                 ) : (

@@ -94,6 +94,7 @@ import { BUTTON_HEIGHTS } from "@/lib/constants/ui";
 import type { CardSize, CollectionScanTimeline, ScanTimelineListRow } from "@/lib/interfaces/collections";
 import { readReviewLayout } from "@/lib/review-layout";
 import { readKv, writeKv } from "@/lib/storage/kv";
+import { BulkJobSections } from "@/features/bulk-jobs/components/bulk-job-section";
 
 export default function CollectionScreen() {
   const { guid } = useLocalSearchParams<{ guid: string }>();
@@ -360,6 +361,7 @@ export default function CollectionScreen() {
     ),
     ListHeaderComponent: (
       <View style={{ gap: SPACING.md, paddingTop: SPACING.lg }}>
+        <BulkJobSections subjectGuid={guid} />
         {stream.errors.map((message, index) => (
           <Callout key={`${index}-${message}`} tone="destructive" title={t("monitor.scanError")} description={message} />
         ))}

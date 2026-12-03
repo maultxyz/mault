@@ -18,7 +18,7 @@ import { StationScope } from "@/features/scanner/components/station-scope";
 import { AppAlertsProvider } from "@/hooks/alerts/use-app-alerts";
 import { OrgPriceSourceProvider } from "@/hooks/use-price-source";
 import { AppStreamProvider } from "@/lib/app-stream";
-import { IntakeAcceptNotifier } from "@/features/business/components/intake-accept-notifier";
+import { BulkJobSync } from "@/features/bulk-jobs/components/bulk-job-sync";
 import { applyPrimaryColorName } from "@/lib/primary-color";
 import { appQueryClient } from "@/lib/query-client";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
@@ -80,7 +80,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
                   </StationScopes>
                   <DesktopPipWindowHost />
                   <ScanGiftRevealHost />
-                  <IntakeAcceptNotifier />
+                  <BulkJobSync />
                 </SorterSelectionProvider>
               </DeployPauseProvider>
             </PendingScanSavesProvider>

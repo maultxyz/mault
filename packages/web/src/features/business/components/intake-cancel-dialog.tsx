@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { cancelIntakeLot } from "@/features/business/api/business";
 import { useBusinessAction } from "@/features/business/api/use-business";
 import type { IntakeCancelDialogProps } from "@/lib/interfaces/business";
+import { toast } from "@/lib/toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconLoader2 } from "@tabler/icons-react";
 import { useEffect } from "react";
@@ -38,11 +39,10 @@ export function IntakeCancelDialog({
   }, [open, form]);
 
   const submit = async (values: IntakeCancelFormValues) => {
-    const result = await run(
-      () => cancelIntakeLot(lot.guid, values),
-      t("intake.cancelled"),
-    );
-    if (result) onOpenChange(false);
+    const result = await run(() => cancelIntakeLot(lot.guid, values));
+    if (!result) return;
+    if (!result.data?.queuedJob) toast.success(t("intake.cancelled"));
+    onOpenChange(false);
   };
 
   return (
