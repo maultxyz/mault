@@ -1,3 +1,5 @@
+import { YUGIOH_EDITION_STAMPS } from "@magic-vault/shared";
+
 export const YUGIOH_PRINTING_ID_SEPARATOR = "_";
 
 export const YUGIOH_RARITY_KEY_ALIASES: Record<string, string> = {
@@ -19,3 +21,9 @@ export const YUGIOH_PRINTING_ONLY_KEYS = [
   "tcgtrackingProductId",
   "tcgtrackingFinishProducts",
 ] as const;
+
+export const YUGIOH_EDITION_STAMP_SUB_TYPES: Record<string, string[]> = {
+  [YUGIOH_EDITION_STAMPS.firstEdition]: ["1st Edition"],
+  [YUGIOH_EDITION_STAMPS.unlimited]: ["Unlimited"],
+  [YUGIOH_EDITION_STAMPS.limitedEdition]: ["Limited"],
+};

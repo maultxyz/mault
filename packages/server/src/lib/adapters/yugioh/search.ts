@@ -1,6 +1,7 @@
-import type { PlayingCard } from "@magic-vault/shared";
+import { YUGIOH_EDITION_STAMP_OPTIONS, type PlayingCard } from "@magic-vault/shared";
 import type { CardSearchAdapter } from "../../interfaces/card-search";
 import { YUGIOH_DEFAULT_URL } from "../../constants/urls";
+import { YUGIOH_EDITION_STAMP_SUB_TYPES } from "../../constants/yugioh";
 import type {
   YgoCardImage,
   YgoCardPrice,
@@ -73,6 +74,8 @@ function normalizeCard(
     priceFoil: null,
     sourceUrl: raw.ygoprodeck_url,
     cmc: raw.level ?? raw.linkval ?? raw.scale,
+    stamps: YUGIOH_EDITION_STAMP_OPTIONS,
+    gameKey: "yugioh",
     raw,
   };
 }
@@ -125,6 +128,7 @@ export const yugiohAdapter: CardSearchAdapter = {
       price: ["1st Edition", "Unlimited", "Limited", "Normal"],
       priceFoil: [],
     }),
+    stampSubTypes: YUGIOH_EDITION_STAMP_SUB_TYPES,
     productMatch: (card) => {
       const printing = printingOfCard(card);
       if (!printing) return null;

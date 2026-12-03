@@ -318,7 +318,9 @@
     "theme": "Theme",
     "about": "About",
     "privacyPolicy": "Privacy policy",
-    "termsOfUse": "Terms of use"
+    "termsOfUse": "Terms of use",
+    "setupGuide": "Setup guide",
+    "setupGuideDescription": "Go through the first steps again"
   },
   "firmwareGate": {
     "requires": "Requires firmware {{version}} or newer. Update your sorter's firmware to use this."
@@ -924,6 +926,89 @@
       "unblock": "Unblock",
       "unblockLabel": "Unblock {{name}}",
       "loadFailed": "Couldn't load blocked people."
+    }
+  },
+  "bulkJobs": {
+    "stopped": "Stopped",
+    "stoppedHint": "Stopped before finishing. Open it to try again.",
+    "failedTitle": "Stopped: {{task}}",
+    "failed": "{{processed}} of {{total}} cards were done before it stopped. Try again to finish the rest. Cards already done stay done.",
+    "retry": "Try again",
+    "retryFailed": "Couldn't start it again. Try once more.",
+    "started": "Running in the background",
+    "startedDescription_one": "{{count}} card. You'll get a notice when it's finished.",
+    "startedDescription_other": "{{count}} cards. You'll get a notice when it's finished.",
+    "finishedDescription_one": "{{count}} card done.",
+    "finishedDescription_other": "{{count}} cards done.",
+    "failedToastDescription": "Cards already done stay done. Try again to finish the rest.",
+    "open": "Open",
+    "progressLabel": "Background update progress",
+    "counts": "{{processed}} of {{total}} cards done",
+    "leaveHint": "You can leave this page. You'll get a notice when it's finished.",
+    "task": {
+      "intakeAccept": "Finishing intake for {{name}}",
+      "intakeTransfer": "Moving cards from {{name}} to {{target}}",
+      "intakeCancel": "Cancelling intake for {{name}}",
+      "condition": "Changing condition in {{name}}",
+      "foil": "Changing finish in {{name}}",
+      "tags": "Updating tags in {{name}}",
+      "move": "Moving cards from {{name}} to {{target}}",
+      "acceptReview": "Accepting reviews in {{name}}",
+      "remove": "Removing cards from {{name}}",
+      "collectionToLocation": "Storing {{target}} in {{name}}",
+      "cardsToLocation": "Moving cards to {{name}}"
+    },
+    "running": {
+      "intakeAccept": "Finishing intake for {{name}}: {{percent}}%",
+      "intakeTransfer": "Moving cards from {{name}} to {{target}}: {{percent}}%",
+      "intakeCancel": "Cancelling intake for {{name}}: {{percent}}%",
+      "condition": "Changing condition in {{name}}: {{percent}}%",
+      "foil": "Changing finish in {{name}}: {{percent}}%",
+      "tags": "Updating tags in {{name}}: {{percent}}%",
+      "move": "Moving cards from {{name}} to {{target}}: {{percent}}%",
+      "acceptReview": "Accepting reviews in {{name}}: {{percent}}%",
+      "remove": "Removing cards from {{name}}: {{percent}}%",
+      "collectionToLocation": "Storing {{target}} in {{name}}: {{percent}}%",
+      "cardsToLocation": "Moving cards to {{name}}: {{percent}}%"
+    },
+    "status": {
+      "intakeAccept": "Finishing {{percent}}%",
+      "intakeTransfer": "Moving {{percent}}%",
+      "intakeCancel": "Cancelling {{percent}}%",
+      "condition": "Updating {{percent}}%",
+      "foil": "Updating {{percent}}%",
+      "tags": "Updating {{percent}}%",
+      "move": "Moving {{percent}}%",
+      "acceptReview": "Updating {{percent}}%",
+      "remove": "Removing {{percent}}%",
+      "collectionToLocation": "Storing {{percent}}%",
+      "cardsToLocation": "Storing {{percent}}%"
+    },
+    "steps": {
+      "intakeAccept": "Setting what each card cost and adding the cards to your stock.",
+      "intakeTransfer": "Moving the intake's cards into {{target}}.",
+      "intakeCancel": "Removing the intake's cards.",
+      "condition": "Setting the condition of the selected cards.",
+      "foil": "Setting the finish of the selected cards.",
+      "tags": "Updating the tags of the selected cards.",
+      "move": "Moving the selected cards to {{target}}.",
+      "acceptReview": "Marking the selected cards as reviewed.",
+      "remove": "Removing the selected cards.",
+      "collectionToLocation": "Putting every card from {{target}} into {{name}} in scan order.",
+      "cardsToLocation": "Putting the selected cards into {{name}} in scan order."
+    },
+    "finished": {
+      "intakeAccept": "Intake for {{name}} finished",
+      "intakeTransfer": "Cards from {{name}} moved to {{target}}",
+      "intakeCancel": "Intake for {{name}} cancelled",
+      "condition": "Condition updated in {{name}}",
+      "foil": "Finish updated in {{name}}",
+      "tags": "Tags updated in {{name}}",
+      "move": "Cards moved from {{name}} to {{target}}",
+      "acceptReview": "Reviews accepted in {{name}}",
+      "remove": "Cards removed from {{name}}",
+      "collectionToLocation": "{{target}} stored in {{name}}",
+      "cardsToLocation": "Cards stored in {{name}}"
     }
   }
 }

@@ -1,0 +1,1 @@
+ALTER TABLE "bin_sets" ADD COLUMN "repack_allowed_duplicates" integer DEFAULT 0 NOT NULL;

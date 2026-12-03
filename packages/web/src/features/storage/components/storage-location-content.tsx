@@ -1,4 +1,5 @@
 import { SubViewSwitch } from "@/components/sub-view-switch";
+import { BulkJobCallouts } from "@/features/bulk-jobs/components/bulk-job-callout";
 import { StorageLocationCards } from "@/features/storage/components/storage-location-cards";
 import { StorageLocationPresetUses } from "@/features/storage/components/storage-location-preset-uses";
 import { StorageLocationVerify } from "@/features/storage/components/storage-location-verify";
@@ -36,6 +37,7 @@ export function StorageLocationContent(props: StorageLocationCardsProps) {
   return (
     <div className="flex flex-col gap-4 md:gap-2">
       <StorageLocationPresetUses locationGuid={props.location.guid} />
+      <BulkJobCallouts subjectGuid={props.location.guid} />
       <SubViewSwitch<StorageLocationView>
         label={t("verify.tabs.label")}
         items={STORAGE_LOCATION_VIEWS.map((key) => ({

@@ -24,6 +24,7 @@ import {
   tradeOffers,
   shareLinks,
   intakeLots,
+  bulkJobs,
   moduleConfigs,
   apiKeyUsageDaily,
   orgApiKeys,
@@ -114,6 +115,7 @@ export async function purgeOrgData(
   await tx.delete(collectionCards).where(eq(collectionCards.orgId, orgId));
   await tx.delete(accuracyChecks).where(eq(accuracyChecks.orgId, orgId));
   await tx.delete(intakeLots).where(eq(intakeLots.orgId, orgId));
+  await tx.delete(bulkJobs).where(eq(bulkJobs.orgId, orgId));
   await tx.delete(cardSales).where(eq(cardSales.orgId, orgId));
   await tx.delete(fulfilmentOrders).where(eq(fulfilmentOrders.orgId, orgId));
   await tx.delete(tradeOffers).where(eq(tradeOffers.orgId, orgId));

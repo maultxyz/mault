@@ -6,6 +6,8 @@ import {
   marketplaceByKey,
   businessOverviewAttentionItems,
   formatCompactNumber,
+  bulkJobLabel,
+  bulkJobPercent,
 } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
@@ -273,7 +275,25 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
               key={lot.guid}
               icon="coins"
               title={lot.customerName}
-              value={t("business.overview.cards", { count: lot.cardCount })}
+              subtitle={
+                lot.bulkJob
+                  ? lot.bulkJob.hasFailed
+                    ? t("bulkJobs.stoppedHint")
+                    : t("bulkJobs.counts", {
+                        processed: lot.bulkJob.processedCount,
+                        total: lot.bulkJob.totalCount,
+                      })
+                  : undefined
+              }
+              value={
+                lot.bulkJob?.hasFailed
+                  ? t("bulkJobs.stopped")
+                  : lot.bulkJob
+                    ? t(`bulkJobs.status.${bulkJobLabel(lot.bulkJob)}`, {
+                        percent: bulkJobPercent(lot.bulkJob),
+                      })
+                    : t("business.overview.cards", { count: lot.cardCount })
+              }
               onPress={() => router.push({ pathname: "/business/intake/[guid]", params: { guid: lot.guid } })}
             />
           ))}

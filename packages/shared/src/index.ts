@@ -261,6 +261,9 @@ export * from "./constants/shop-catalogs.constant";
 export * from "./interfaces/public-cards.interface";
 export * from "./constants/public-cards.constant";
 export * from "./business";
+export * from "./bulk-jobs";
+export * from "./interfaces/bulk-jobs.interface";
+export * from "./constants/bulk-jobs.constant";
 export * from "./business-overview";
 export * from "./card-pricing";
 export * from "./pricing-rules";
@@ -402,3 +405,7 @@ export * from "./interfaces/scan-timing.interface";
 export * from "./constants/scan-timing.constant";
 export * from "./schemas/scan-timing.schema";
 export * from "./scan-timing";
+
+export * from "./interfaces/mobile-setup.interface";
+export * from "./constants/mobile-setup.constant";
+export * from "./mobile-setup";

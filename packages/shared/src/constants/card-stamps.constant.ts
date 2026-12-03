@@ -2,10 +2,21 @@ import type { StampTemplate } from "../interfaces/card-stamps.interface";
 
 export const FIRST_EDITION_STAMP = "1st Edition";
 
+export const YUGIOH_EDITION_STAMPS = {
+  firstEdition: FIRST_EDITION_STAMP,
+  unlimited: "Unlimited",
+  limitedEdition: "Limited Edition",
+} as const;
+
+export const YUGIOH_EDITION_STAMP_OPTIONS: string[] = Object.values(YUGIOH_EDITION_STAMPS);
+
+export const EDITION_STAMP_GAME_KEYS: readonly string[] = ["yugioh"];
+
 export const STAMP_SEARCH_MARGIN = 0.02;
 
 const FIRST_EDITION_STAMP_TEMPLATE: StampTemplate = {
   stamp: FIRST_EDITION_STAMP,
+  gameKey: "pokemon",
   key: "firstEditionStamp",
   region: {
     x: 0.04,

@@ -3,6 +3,7 @@ import { SkeletonStatus } from "@/components/skeleton-status";
 import { Skeleton } from "@/components/ui/skeleton";
 import { intakeLotQueryOptions } from "@/features/business/api/business";
 import { useBusinessAccess } from "@/features/business/api/use-business";
+import { BulkJobCallout } from "@/features/bulk-jobs/components/bulk-job-callout";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { intakeLotPath } from "@/lib/constants/business";
 import type { ScannerBuyFinishedSummaryProps } from "@/lib/interfaces/business";
@@ -43,6 +44,20 @@ export function ScannerBuyFinishedSummary({
           <Skeleton className="h-7 w-20 rounded-lg max-md:h-10" />
         </div>
       </SkeletonStatus>
+    );
+  }
+
+  if (lot.bulkJob) {
+    return (
+      <div className="flex flex-col gap-3 md:gap-2">
+        <BulkJobCallout job={lot.bulkJob} />
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Button variant="outline" render={<Link to={intakeLotPath(lot.guid)} />}>
+            {t("banner.open")}
+            <IconArrowRight />
+          </Button>
+        </div>
+      </div>
     );
   }
 

@@ -78,6 +78,7 @@ import { cardArtSources } from "@/lib/card-art";
 import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import { listedMarketplaceNames } from "@/features/cards/lib/marketplace-listings";
 import { absoluteUrl } from "@/lib/url";
+import { BulkJobSections } from "@/features/bulk-jobs/components/bulk-job-section";
 
 export default function StorageLocationScreen() {
   const { guid } = useLocalSearchParams<{ guid: string }>();
@@ -310,6 +311,7 @@ export default function StorageLocationScreen() {
           }
           ListHeaderComponent={
             <View style={{ gap: SPACING.lg, paddingHorizontal: SPACING.sm, paddingBottom: SPACING.lg }}>
+              <BulkJobSections subjectGuid={guid} />
               {remove.isError ? (
                 <Callout
                   tone="destructive"

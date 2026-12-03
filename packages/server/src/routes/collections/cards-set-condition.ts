@@ -1,12 +1,18 @@
-import { isCardCondition, type CardCondition } from "@magic-vault/shared";
-import { and, eq, inArray } from "drizzle-orm";
+import { isCardCondition, type BulkJobQueued } from "@magic-vault/shared";
 import { Hono } from "hono";
 import { auditedQuery } from "../../lib/audit/audited-query";
-import { withCardAudit } from "../../lib/audit/card-changes";
-import { logActivity } from "../../lib/activity-log";
-import { collectionCards } from "../../db/schema";
-import { emitToSession } from "../../lib/session-stream";
+import {
+  BulkJobStarter,
+  isLargeBulkAction,
+  runsLargeBulkActionsInBackground,
+} from "../../lib/bulk-jobs/queue";
+import {
+  logBulkCardsActivity,
+  queueCollectionCardsJob,
+  setCardsCondition,
+} from "../../lib/collection-card-bulk-actions";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import { parseScanIds } from "./cards-query";
 
 export const setCollectionCardsConditionRoute = new Hono<AppEnv>().post(
   "/:guid/cards/condition",
@@ -15,32 +21,29 @@ export const setCollectionCardsConditionRoute = new Hono<AppEnv>().post(
   async (c) => {
     const orgId = c.get("orgId");
     const guid = c.req.param("guid");
-    const { scanIds, condition } = await c.req.json<{
-      scanIds: string[];
-      condition: CardCondition;
-    }>();
-    if (!isCardCondition(condition) || !Array.isArray(scanIds)) {
+    const body = await c.req.json().catch(() => ({}));
+    const scanIds = parseScanIds(body);
+    const condition: unknown = body.condition;
+    if (!isCardCondition(condition) || !scanIds) {
       return c.json({ success: false, message: "Invalid condition." }, 400);
     }
     if (scanIds.length === 0) return c.json({ success: true, data: null });
-    const result = await auditedQuery(c, async (tx, audit) => {
-      const conditionCardsWhere = and(
-        inArray(collectionCards.guid, scanIds),
-        eq(collectionCards.orgId, orgId),
-      )!;
-      await withCardAudit(tx, audit, { where: conditionCardsWhere }, () =>
-        tx.update(collectionCards).set({ condition }).where(conditionCardsWhere),
-      );
-      await logActivity(audit, {
-        action: "cards.condition",
-        summary: condition,
-        details: { count: scanIds.length, collectionGuid: guid, condition },
-      });
-      return { success: true, data: null };
+    const action = { action: "condition" as const, condition };
+    const inBackground =
+      isLargeBulkAction(scanIds.length) && (await runsLargeBulkActionsInBackground(c));
+    const jobs = new BulkJobStarter();
+    const { queuedJob, afterCommit } = await auditedQuery(c, async (tx, audit) => {
+      if (inBackground) {
+        const queued = await queueCollectionCardsJob(tx, c, jobs, { collectionGuid: guid, scanIds, action });
+        if (queued) return { queuedJob: queued, afterCommit: () => {} };
+      }
+      const after = await setCardsCondition(tx, audit, { orgId, collectionGuid: guid, scanIds, condition });
+      await logBulkCardsActivity(audit, { action, collectionGuid: guid, targetName: null, count: scanIds.length });
+      return { queuedJob: null, afterCommit: after };
     });
-    if (result.success) {
-      emitToSession(orgId, guid, "cards_condition_changed", { scanIds, condition });
-    }
-    return c.json(result);
+    jobs.startAfterCommit();
+    afterCommit();
+    const data: BulkJobQueued | null = queuedJob ? { queuedJob } : null;
+    return c.json({ success: true, data });
   },
 );

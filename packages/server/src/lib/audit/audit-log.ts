@@ -1,6 +1,7 @@
 import { and, desc, eq, type SQL } from "drizzle-orm";
 import type { Transaction } from "../../db";
 import { auditLog } from "../../db/schema";
+import { AUDIT_LOG_INSERT_CHUNK_SIZE } from "../constants/audit";
 import type {
   AuditRunner,
   AuditActor,
@@ -30,8 +31,15 @@ function toAuditRow(actor: AuditActor, entry: AuditEntry) {
 
 export function createAuditRecorder(tx: AuditRunner, actor: AuditActor): AuditRecorder {
   const recordMany = async (entries: AuditEntry[]) => {
-    if (entries.length === 0) return;
-    await tx.insert(auditLog).values(entries.map((entry) => toAuditRow(actor, entry)));
+    for (let start = 0; start < entries.length; start += AUDIT_LOG_INSERT_CHUNK_SIZE) {
+      await tx
+        .insert(auditLog)
+        .values(
+          entries
+            .slice(start, start + AUDIT_LOG_INSERT_CHUNK_SIZE)
+            .map((entry) => toAuditRow(actor, entry)),
+        );
+    }
   };
   return {
     actor,

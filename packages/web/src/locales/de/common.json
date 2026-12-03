@@ -318,7 +318,9 @@
     "theme": "Design",
     "about": "Info",
     "privacyPolicy": "Datenschutzerklärung",
-    "termsOfUse": "Nutzungsbedingungen"
+    "termsOfUse": "Nutzungsbedingungen",
+    "setupGuide": "Einrichtungshilfe",
+    "setupGuideDescription": "Die ersten Schritte noch einmal durchgehen"
   },
   "firmwareGate": {
     "requires": "Benötigt Firmware {{version}} oder neuer. Aktualisiere die Firmware deines Sortierers, um das zu nutzen."
@@ -924,6 +926,89 @@
       "unblock": "Freigeben",
       "unblockLabel": "{{name}} freigeben",
       "loadFailed": "Blockierte Personen konnten nicht geladen werden."
+    }
+  },
+  "bulkJobs": {
+    "stopped": "Angehalten",
+    "stoppedHint": "Vor dem Abschluss angehalten. Öffne es, um es erneut zu versuchen.",
+    "failedTitle": "Angehalten: {{task}}",
+    "failed": "{{processed}} von {{total}} Karten waren fertig, bevor es angehalten wurde. Versuche es erneut, um den Rest abzuschließen. Fertige Karten bleiben fertig.",
+    "retry": "Erneut versuchen",
+    "retryFailed": "Konnte nicht neu gestartet werden. Versuche es noch einmal.",
+    "started": "Läuft im Hintergrund",
+    "startedDescription_one": "{{count}} Karte. Du bekommst eine Nachricht, wenn es fertig ist.",
+    "startedDescription_other": "{{count}} Karten. Du bekommst eine Nachricht, wenn es fertig ist.",
+    "finishedDescription_one": "{{count}} Karte fertig.",
+    "finishedDescription_other": "{{count}} Karten fertig.",
+    "failedToastDescription": "Fertige Karten bleiben fertig. Versuche es erneut, um den Rest abzuschließen.",
+    "open": "Öffnen",
+    "progressLabel": "Fortschritt der Hintergrundaktualisierung",
+    "counts": "{{processed}} von {{total}} Karten fertig",
+    "leaveHint": "Du kannst diese Seite verlassen. Du bekommst eine Nachricht, wenn es fertig ist.",
+    "task": {
+      "intakeAccept": "Wareneingang für {{name}} wird abgeschlossen",
+      "intakeTransfer": "Karten werden von {{name}} nach {{target}} verschoben",
+      "intakeCancel": "Wareneingang für {{name}} wird storniert",
+      "condition": "Zustand in {{name}} wird geändert",
+      "foil": "Ausführung in {{name}} wird geändert",
+      "tags": "Markierungen in {{name}} werden aktualisiert",
+      "move": "Karten werden von {{name}} nach {{target}} verschoben",
+      "acceptReview": "Prüfungen in {{name}} werden übernommen",
+      "remove": "Karten werden aus {{name}} entfernt",
+      "collectionToLocation": "{{target}} wird in {{name}} eingelagert",
+      "cardsToLocation": "Karten werden in {{name}} eingelagert"
+    },
+    "running": {
+      "intakeAccept": "Wareneingang für {{name}} wird abgeschlossen: {{percent}} %",
+      "intakeTransfer": "Karten werden von {{name}} nach {{target}} verschoben: {{percent}} %",
+      "intakeCancel": "Wareneingang für {{name}} wird storniert: {{percent}} %",
+      "condition": "Zustand in {{name}} wird geändert: {{percent}} %",
+      "foil": "Ausführung in {{name}} wird geändert: {{percent}} %",
+      "tags": "Markierungen in {{name}} werden aktualisiert: {{percent}} %",
+      "move": "Karten werden von {{name}} nach {{target}} verschoben: {{percent}} %",
+      "acceptReview": "Prüfungen in {{name}} werden übernommen: {{percent}} %",
+      "remove": "Karten werden aus {{name}} entfernt: {{percent}} %",
+      "collectionToLocation": "{{target}} wird in {{name}} eingelagert: {{percent}} %",
+      "cardsToLocation": "Karten werden in {{name}} eingelagert: {{percent}} %"
+    },
+    "status": {
+      "intakeAccept": "Wird abgeschlossen: {{percent}} %",
+      "intakeTransfer": "Wird verschoben: {{percent}} %",
+      "intakeCancel": "Wird storniert: {{percent}} %",
+      "condition": "Wird aktualisiert: {{percent}} %",
+      "foil": "Wird aktualisiert: {{percent}} %",
+      "tags": "Wird aktualisiert: {{percent}} %",
+      "move": "Wird verschoben: {{percent}} %",
+      "acceptReview": "Wird aktualisiert: {{percent}} %",
+      "remove": "Wird entfernt: {{percent}} %",
+      "collectionToLocation": "Wird eingelagert: {{percent}} %",
+      "cardsToLocation": "Wird eingelagert: {{percent}} %"
+    },
+    "steps": {
+      "intakeAccept": "Der Einkaufspreis jeder Karte wird gesetzt und die Karten kommen in den Bestand.",
+      "intakeTransfer": "Die Karten des Wareneingangs werden nach {{target}} verschoben.",
+      "intakeCancel": "Die Karten des Wareneingangs werden entfernt.",
+      "condition": "Der Zustand der ausgewählten Karten wird gesetzt.",
+      "foil": "Die Ausführung der ausgewählten Karten wird gesetzt.",
+      "tags": "Die Markierungen der ausgewählten Karten werden aktualisiert.",
+      "move": "Die ausgewählten Karten werden nach {{target}} verschoben.",
+      "acceptReview": "Die ausgewählten Karten werden als geprüft markiert.",
+      "remove": "Die ausgewählten Karten werden entfernt.",
+      "collectionToLocation": "Alle Karten aus {{target}} kommen in Scan-Reihenfolge nach {{name}}.",
+      "cardsToLocation": "Die ausgewählten Karten kommen in Scan-Reihenfolge nach {{name}}."
+    },
+    "finished": {
+      "intakeAccept": "Wareneingang für {{name}} abgeschlossen",
+      "intakeTransfer": "Karten von {{name}} nach {{target}} verschoben",
+      "intakeCancel": "Wareneingang für {{name}} storniert",
+      "condition": "Zustand in {{name}} aktualisiert",
+      "foil": "Ausführung in {{name}} aktualisiert",
+      "tags": "Markierungen in {{name}} aktualisiert",
+      "move": "Karten von {{name}} nach {{target}} verschoben",
+      "acceptReview": "Prüfungen in {{name}} übernommen",
+      "remove": "Karten aus {{name}} entfernt",
+      "collectionToLocation": "{{target}} in {{name}} eingelagert",
+      "cardsToLocation": "Karten in {{name}} eingelagert"
     }
   }
 }

@@ -909,6 +909,26 @@
       "ledRules": {
         "name": "LED-Regeln",
         "description": "Einstellungsseite für Regeln, die den LED-Streifen des Sortierers in einer Farbe und mit einem Effekt aufleuchten lassen, wenn eine gescannte Karte passt oder ein Scanner-Ereignis eintritt (Web, mobile App und Raspberry-Pi-Host). Braucht Firmware 2.15.0 und das Flag LED-Beleuchtung des Sortierers."
+      },
+      "mobileSetupGuide": {
+        "name": "Einrichtungshilfe auf dem Handy",
+        "description": "Einrichtungsassistent, der neuen Organisationen ohne Karten einmal auf dem Handy (mobile App und mobiles Web) angezeigt wird: Begrüßung, erste Sammlung, Kamerazugriff, dann der Scan-Tab. Neu starten über Mehr > Einrichtungshilfe."
+      },
+      "missingNumbersAsZero": {
+        "name": "Fehlende Zahlen zählen als 0",
+        "description": "Fügt numerischen Spielfeldern eine Option hinzu (Spiele-Editor im Admin, Web und App), damit Karten ohne Wert in Größer-als- und Kleiner-als-Regeln als 0 zählen, zum Beispiel Pokémon-Karten ohne KP. Felder ohne die Option schicken solche Karten weiterhin in andere Fächer."
+      },
+      "repackDuplicates": {
+        "name": "Repack-Duplikate",
+        "description": "Repack-Presets können eine feste Anzahl zusätzlicher Kopien jeder Karte pro Pack erlauben, im Web und in der mobilen App."
+      },
+      "yugiohEditions": {
+        "name": "Yu-Gi-Oh-Auflagen",
+        "description": "Ermöglicht es, die Auflage einer Yu-Gi-Oh-Karte (1st Edition, Unlimited oder Limited Edition) in den Kartendetails und bei der Prüfung festzulegen, mit TCGplayer-Preisen, im Web und in der mobilen App."
+      },
+      "backgroundBulkActions": {
+        "name": "Massenaktionen im Hintergrund",
+        "description": "Führt große Aktionen (mehr als 500 Karten) schrittweise im Hintergrund aus, mit Live-Fortschritt: Wareneingänge abschließen, verschieben und stornieren, Massenänderungen an Karten in Sammlungen (Zustand, Ausführung, Markierungen, verschieben, Prüfungen übernehmen, entfernen) und eine ganze Sammlung an einem Lagerort einlagern. Aus führt sie wie bisher in einer Anfrage aus."
       }
     }
   },

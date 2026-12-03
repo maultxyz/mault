@@ -177,6 +177,14 @@ export const OCR_REGIONS_BY_GAME_KEY: Record<string, OcrRegion[]> = {
       height: 0.07,
       multiline: true,
     },
+    {
+      field: "setLine",
+      x: 0.03,
+      y: 0.905,
+      width: 0.28,
+      height: 0.04,
+      fallback: true,
+    },
   ],
   lorcana: [
     {

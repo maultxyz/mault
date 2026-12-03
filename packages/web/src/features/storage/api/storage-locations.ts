@@ -1,5 +1,6 @@
 import { apiDelete, apiGet, apiPost, apiPut } from "@/lib/api/client";
 import type {
+  BulkJobQueued,
   StorageLocationCardReference,
   CardStorageLocation,
   CollectionCardsQuery,
@@ -24,6 +25,7 @@ import { STORAGE_CARDS_PAGE_SIZE_MAX } from "@magic-vault/shared";
 import { cardsQueryParams } from "@/features/collections/api/collection-cards";
 import { loadThroughCardDetails } from "@/features/collections/api/card-details";
 import { pageRequestParams } from "@/lib/api/page-request";
+import { announceQueuedBulkJob } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 import { ALL_CARDS_QUERY } from "@/lib/constants/card-filters";
 import type { PageRequest } from "@/lib/interfaces/pagination";
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
@@ -310,11 +312,16 @@ export function createStorageLocationSeries(
   return apiPost("/api/storage-locations/series", input);
 }
 
-export function moveCardsToStorageLocation(
+export async function moveCardsToStorageLocation(
   guid: string,
   scanIds: string[],
-): Promise<Result<{ moved: number }>> {
-  return apiPost(`/api/storage-locations/${guid}/cards`, { scanIds });
+): Promise<Result<{ moved: number } & BulkJobQueued>> {
+  return announceQueuedBulkJob(
+    await apiPost<Result<{ moved: number } & BulkJobQueued>>(
+      `/api/storage-locations/${guid}/cards`,
+      { scanIds },
+    ),
+  );
 }
 
 export function markStorageLocationCardsDownloaded(
@@ -326,13 +333,16 @@ export function markStorageLocationCardsDownloaded(
   });
 }
 
-export function moveCollectionToStorageLocation(
+export async function moveCollectionToStorageLocation(
   guid: string,
   collectionGuid: string,
-): Promise<Result<{ moved: number }>> {
-  return apiPost(`/api/storage-locations/${guid}/cards/from-collection`, {
-    collectionGuid,
-  });
+): Promise<Result<{ moved: number } & BulkJobQueued>> {
+  return announceQueuedBulkJob(
+    await apiPost<Result<{ moved: number } & BulkJobQueued>>(
+      `/api/storage-locations/${guid}/cards/from-collection`,
+      { collectionGuid },
+    ),
+  );
 }
 
 export function updateStorageLocation(

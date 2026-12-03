@@ -1441,8 +1441,10 @@
     "saveAndNext": "Save and next",
     "shareLinkFailed": "Couldn't share a link for this card.",
     "reviewProgress": "Reviewing {{index}} of {{total}}",
-    "similarMatches": "Similar matches",
-    "similarMatchesHint": "Several close matches. Tap the right version.",
+    "similarMatches": "Cards your scan could be",
+    "similarMatchesHint": "Your scan looked like more than one card. The one marked Current match is the card that was saved. If it's wrong, tap the right card here.",
+    "currentMatch": "Current match",
+    "largerMatchCards": "Larger cards",
     "confirmCorrection": {
       "title": "Change this card?",
       "description": "{{from}} ({{fromPrinting}}) will be changed to {{to}} ({{toPrinting}}).",
@@ -1453,6 +1455,8 @@
     "foilNone": "Not foil",
     "stamp": "Stamp",
     "stampNone": "No stamp",
+    "edition": "Edition",
+    "editionNone": "Not set",
     "condition": "Condition",
     "language": "Language",
     "allLanguages": "All languages",
@@ -1480,8 +1484,8 @@
     },
     "name": "Name",
     "actions": "Card actions",
-    "similarMatchesCount_one": "{{count}} similar match",
-    "similarMatchesCount_other": "{{count}} similar matches",
+    "similarMatchesCount_one": "{{count}} card your scan could be",
+    "similarMatchesCount_other": "{{count}} cards your scan could be",
     "reviewAcceptFailed": "Couldn't accept the previous card",
     "share": "Copy share link",
     "shareLinkCopied": "Share link copied. Anyone with it can see this card.",
@@ -1816,6 +1820,14 @@
       "uniqueByPrinting": "No duplicate printings",
       "uniqueByName": "No duplicate names",
       "uniqueByField": "No duplicate {{field}}",
+      "copyLimitLabel": "Copies of a card in a pack",
+      "copyLimitDescription": "Choose what makes two cards the same card, then set how many extra copies of it one pack can hold. Limit by name counts every printing of a card as the same card.",
+      "copyLimitAllow": "No limit",
+      "copyLimitPrinting": "Limit by printing",
+      "copyLimitName": "Limit by name",
+      "copyLimitField": "Limit by {{field}}",
+      "allowedDuplicatesLabel": "Extra copies allowed per card",
+      "allowedDuplicatesDescription": "How many more times the same card can go in one pack. 0 keeps every card unique, 1 lets each card appear twice.",
       "siftLabel": "Sift cards out",
       "siftDescription": "Cards that match these rules go to the first bin instead of a pack",
       "siftHint": "Cards matching these rules go to bin {{bin}}. Every other bin builds packs from the rest.",
@@ -4487,7 +4499,9 @@
         "pathLabel": "Data path",
         "pathPlaceholder": "prices.usd",
         "optionsLabel": "Options",
-        "optionsPlaceholder": "common, rare"
+        "optionsPlaceholder": "common, rare",
+        "missingCountsAsZeroLabel": "Missing counts as 0",
+        "missingCountsAsZeroDescription": "Cards without this value count as 0 in greater-than and less-than rules."
       },
       "fieldTypes": {
         "string": "String",
@@ -5320,6 +5334,11 @@
       "acceptDescription_other": "Add {{count}} cards from {{name}} to your stock. Each card's cost basis is set from its offer.",
       "acceptConfirm": "Accept for {{amount}}",
       "accepted": "Intake finished",
+      "acceptProgress": {
+        "finishedTitle": "Intake finished",
+        "finished_one": "{{count}} card now has its cost set and counts as stock.",
+        "finished_other": "All {{count}} cards now have their cost set and count as stock."
+      },
       "overrideLabel": "Use a different total",
       "overrideAmount": "Cash total",
       "costBasisNote": "Cost basis recorded: {{amount}}",
@@ -6226,6 +6245,121 @@
       "loadFailed": "Couldn't load blocked people.",
       "unblockTitle": "Unblock {{name}}?",
       "unblockDescription": "They'll be able to send you trade offers and reservation requests again."
+    }
+  },
+  "setupGuide": {
+    "title": "Set up Mault",
+    "progress": "Step {{current}} of {{total}}",
+    "skip": "Skip setup",
+    "continue": "Continue",
+    "welcome": {
+      "title": "Welcome to Mault",
+      "description": "Scan cards with your phone to identify them, see what they're worth and keep every collection in one place. Setup takes about a minute.",
+      "start": "Get started"
+    },
+    "collection": {
+      "title": "Create your first collection",
+      "description": "Collections keep your cards organized, for example one per game, binder or box. Your scans save to a collection.",
+      "create": "New collection",
+      "createdDescription": "Your scans save here. You can add more collections at any time.",
+      "created": "{{name}} is ready"
+    },
+    "camera": {
+      "title": "Allow camera access",
+      "description": "Mault uses your phone's camera to identify cards while you scan.",
+      "allow": "Allow camera",
+      "granted": "Camera access is on",
+      "blocked": "Camera access is off. Turn it on for Mault in your phone's settings."
+    },
+    "done": {
+      "title": "You're ready to scan",
+      "description": "Lay a card flat in good light and hold your phone above it. Mault identifies the card and saves it to your collection.",
+      "startScanning": "Start scanning"
+    },
+    "entry": "Setup guide",
+    "entrySubtitle": "Go through the first steps again"
+  },
+  "bulkJobs": {
+    "stopped": "Stopped",
+    "stoppedHint": "Stopped before finishing. Open it to try again.",
+    "failedTitle": "Stopped: {{task}}",
+    "failed": "{{processed}} of {{total}} cards were done before it stopped. Try again to finish the rest. Cards already done stay done.",
+    "retry": "Try again",
+    "retryFailed": "Couldn't start it again. Try once more.",
+    "started": "Running in the background",
+    "startedDescription_one": "{{count}} card. You'll get a notice when it's finished.",
+    "startedDescription_other": "{{count}} cards. You'll get a notice when it's finished.",
+    "finishedDescription_one": "{{count}} card done.",
+    "finishedDescription_other": "{{count}} cards done.",
+    "failedToastDescription": "Cards already done stay done. Try again to finish the rest.",
+    "open": "Open",
+    "progressLabel": "Background update progress",
+    "counts": "{{processed}} of {{total}} cards done",
+    "leaveHint": "You can leave this screen. You'll get a notice when it's finished.",
+    "task": {
+      "intakeAccept": "Finishing intake for {{name}}",
+      "intakeTransfer": "Moving cards from {{name}} to {{target}}",
+      "intakeCancel": "Cancelling intake for {{name}}",
+      "condition": "Changing condition in {{name}}",
+      "foil": "Changing finish in {{name}}",
+      "tags": "Updating tags in {{name}}",
+      "move": "Moving cards from {{name}} to {{target}}",
+      "acceptReview": "Accepting reviews in {{name}}",
+      "remove": "Removing cards from {{name}}",
+      "collectionToLocation": "Storing {{target}} in {{name}}",
+      "cardsToLocation": "Moving cards to {{name}}"
+    },
+    "running": {
+      "intakeAccept": "Finishing intake for {{name}}: {{percent}}%",
+      "intakeTransfer": "Moving cards from {{name}} to {{target}}: {{percent}}%",
+      "intakeCancel": "Cancelling intake for {{name}}: {{percent}}%",
+      "condition": "Changing condition in {{name}}: {{percent}}%",
+      "foil": "Changing finish in {{name}}: {{percent}}%",
+      "tags": "Updating tags in {{name}}: {{percent}}%",
+      "move": "Moving cards from {{name}} to {{target}}: {{percent}}%",
+      "acceptReview": "Accepting reviews in {{name}}: {{percent}}%",
+      "remove": "Removing cards from {{name}}: {{percent}}%",
+      "collectionToLocation": "Storing {{target}} in {{name}}: {{percent}}%",
+      "cardsToLocation": "Moving cards to {{name}}: {{percent}}%"
+    },
+    "status": {
+      "intakeAccept": "Finishing {{percent}}%",
+      "intakeTransfer": "Moving {{percent}}%",
+      "intakeCancel": "Cancelling {{percent}}%",
+      "condition": "Updating {{percent}}%",
+      "foil": "Updating {{percent}}%",
+      "tags": "Updating {{percent}}%",
+      "move": "Moving {{percent}}%",
+      "acceptReview": "Updating {{percent}}%",
+      "remove": "Removing {{percent}}%",
+      "collectionToLocation": "Storing {{percent}}%",
+      "cardsToLocation": "Storing {{percent}}%"
+    },
+    "steps": {
+      "intakeAccept": "Setting what each card cost and adding the cards to your stock.",
+      "intakeTransfer": "Moving the intake's cards into {{target}}.",
+      "intakeCancel": "Removing the intake's cards.",
+      "condition": "Setting the condition of the selected cards.",
+      "foil": "Setting the finish of the selected cards.",
+      "tags": "Updating the tags of the selected cards.",
+      "move": "Moving the selected cards to {{target}}.",
+      "acceptReview": "Marking the selected cards as reviewed.",
+      "remove": "Removing the selected cards.",
+      "collectionToLocation": "Putting every card from {{target}} into {{name}} in scan order.",
+      "cardsToLocation": "Putting the selected cards into {{name}} in scan order."
+    },
+    "finished": {
+      "intakeAccept": "Intake for {{name}} finished",
+      "intakeTransfer": "Cards from {{name}} moved to {{target}}",
+      "intakeCancel": "Intake for {{name}} cancelled",
+      "condition": "Condition updated in {{name}}",
+      "foil": "Finish updated in {{name}}",
+      "tags": "Tags updated in {{name}}",
+      "move": "Cards moved from {{name}} to {{target}}",
+      "acceptReview": "Reviews accepted in {{name}}",
+      "remove": "Cards removed from {{name}}",
+      "collectionToLocation": "{{target}} stored in {{name}}",
+      "cardsToLocation": "Cards stored in {{name}}"
     }
   }
 }

@@ -191,7 +191,9 @@ export function useMoveCardsToLocation() {
         toast.error(result.message ?? t("toasts.failed"));
         return;
       }
-      toast.success(t("toasts.cardsMoved", { count: result.data.moved }));
+      if (!result.data.queuedJob) {
+        toast.success(t("toasts.cardsMoved", { count: result.data.moved }));
+      }
       void queryClient.invalidateQueries({
         queryKey: storageLocationKeys.root(),
       });
@@ -220,22 +222,24 @@ export function useMoveCollectionsToLocation() {
       collectionGuids,
     }: MoveCollectionsToLocationInput) => {
       let moved = 0;
+      let queuedJobs = 0;
       for (const collectionGuid of collectionGuids) {
         const result = await moveCollectionToStorageLocation(
           guid,
           collectionGuid,
         );
-        if (!result.success || !result.data) return { ...result, moved };
-        moved += result.data.moved;
+        if (!result.success || !result.data) return { ...result, moved, queuedJobs };
+        if (result.data.queuedJob) queuedJobs++;
+        else moved += result.data.moved;
       }
-      return { success: true, moved };
+      return { success: true, moved, queuedJobs };
     },
     onSuccess: (result, { collectionGuids }) => {
       if (!result.success) {
         toast.error(
           ("message" in result && result.message) || t("toasts.failed"),
         );
-      } else {
+      } else if (result.moved > 0 || result.queuedJobs === 0) {
         toast.success(t("toasts.cardsMoved", { count: result.moved }));
       }
       void queryClient.invalidateQueries({

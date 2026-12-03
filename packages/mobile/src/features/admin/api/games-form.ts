@@ -12,6 +12,7 @@ const gameFieldDefinitionSchema = z.object({
   type: z.enum(GAME_FIELD_TYPES),
   path: z.string().trim().min(1, GAME_EDITOR_VALIDATION_KEYS.required),
   optionsText: z.string(),
+  missingCountsAsZero: z.boolean(),
   originalField: z.string().optional(),
 });
 
@@ -43,13 +44,14 @@ export function toGameEditorFormValues(game: Game | null): GameEditorFormValues 
       type: definition.type,
       path: definition.path,
       optionsText: definition.options?.map((option) => option.value).join(", ") ?? "",
+      missingCountsAsZero: definition.missingCountsAsZero ?? false,
       originalField: definition.field,
     })),
   };
 }
 
 export function emptyGameFieldDefinition(): GameFieldDefinitionDraft {
-  return { field: "", label: "", type: "string", path: "", optionsText: "" };
+  return { field: "", label: "", type: "string", path: "", optionsText: "", missingCountsAsZero: false };
 }
 
 export function toFieldRenames(definitions: GameFieldDefinitionDraft[]): FieldRenames {
@@ -74,6 +76,7 @@ function toFieldDefinitions(definitions: GameFieldDefinitionDraft[]): FieldMeta[
       type: definition.type,
       path: definition.path.trim(),
       options,
+      missingCountsAsZero: definition.missingCountsAsZero,
     });
   });
 }

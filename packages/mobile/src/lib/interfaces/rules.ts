@@ -38,6 +38,7 @@ export interface RepackConfigInput {
   repackUniqueBy: string | null;
   repackSiftRules: BinRuleGroup | null;
   repackMultiplePacks?: boolean;
+  repackAllowedDuplicates?: number;
 }
 
 export interface AlphabetConfigInput extends AlphabetStep {

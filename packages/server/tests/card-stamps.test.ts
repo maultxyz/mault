@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   cardPriceFor,
+  cardStampOptionsFor,
   detectCardStampRgba,
   FIRST_EDITION_STAMP,
   STAMP_TEMPLATES,
+  YUGIOH_EDITION_STAMP_OPTIONS,
   type PlayingCard,
   type RgbaImage,
 } from "@magic-vault/shared";
@@ -67,6 +69,24 @@ test("stamps are only looked for on cards that have a variant with them", () => 
   assert.equal(detectCardStampRgba(syntheticCard(true), { stamps: ["Staff"] }), null);
   assert.equal(detectCardStampRgba(syntheticCard(true), {}), null);
   assert.equal(detectCardStampRgba(syntheticCard(true), null), null);
+});
+
+test("the Pokémon 1st Edition stamp is never looked for on another game", () => {
+  assert.equal(
+    detectCardStampRgba(syntheticCard(true), {
+      stamps: YUGIOH_EDITION_STAMP_OPTIONS,
+      gameKey: "yugioh",
+    }),
+    null,
+  );
+});
+
+test("Yu-Gi-Oh editions are offered only while the flag is on", () => {
+  const card = { stamps: YUGIOH_EDITION_STAMP_OPTIONS, gameKey: "yugioh" };
+  assert.deepEqual(cardStampOptionsFor(card, null, true), YUGIOH_EDITION_STAMP_OPTIONS);
+  assert.deepEqual(cardStampOptionsFor(card, null, false), []);
+  assert.deepEqual(cardStampOptionsFor(card, "Unlimited", false), ["Unlimited"]);
+  assert.deepEqual(cardStampOptionsFor(firstEditionCard, null, false), firstEditionCard.stamps);
 });
 
 test("a stamped copy is priced from its stamp on TCGplayer and from the regular printing elsewhere", () => {

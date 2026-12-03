@@ -260,11 +260,24 @@ export async function applyTcgplayerPrices<T extends PlayingCard>(
         .map((subType) => conditionPricesByKey.get(`${productId}:${subType}:${languageCode}`))
         .find((prices) => prices != null);
     const finishPrices = finishPricesFor(finishProductsByCard[i], rangeOf, conditionPricesOf);
-    const stampPrices = stampPricesFor(stampProductsByCard[i], rangeOf, conditionPricesOf);
-    if (cardProductIds.length === 0 && !finishPrices && !stampPrices) return card;
-
     const singleProductId =
       cardProductIds.length === 1 ? cardProductIds[0] : null;
+    const stampSubTypeProducts: TcgplayerStampProduct[] =
+      singleProductId === null
+        ? []
+        : Object.entries(pricing.stampSubTypes ?? {}).map(([stamp, subTypes]) => ({
+            stamp,
+            isFoil: false,
+            productId: singleProductId,
+            subTypes,
+          }));
+    const stampPrices = stampPricesFor(
+      [...stampSubTypeProducts, ...stampProductsByCard[i]],
+      rangeOf,
+      conditionPricesOf,
+    );
+    if (cardProductIds.length === 0 && !finishPrices && !stampPrices) return card;
+
     const rangeFor = (subTypes: string[]) =>
       singleProductId === null ? undefined : rangeOf(singleProductId, subTypes);
     const conditionPricesFor = (subTypes: string[]) =>

@@ -5,6 +5,7 @@ import {
   resolveUnmatchedScanBin,
 } from "./scan-routing";
 import { pickListEntryCard } from "./pick-list";
+import { hasDetectableStamp } from "./card-stamps";
 import type { ScanRoutingDecision } from "./interfaces/scan-routing.interface";
 import type { BinConfig } from "./interfaces/sort-bins.interface";
 import type {
@@ -52,7 +53,7 @@ export function earlyRouteBinOf(plans: MatchedScanPlan[]): BinConfig | null {
       plan.action === "route" &&
       plan.bin?.binNumber === bin.binNumber &&
       !plan.autoAssignTarget &&
-      !plan.record.card.stamps?.length &&
+      !hasDetectableStamp(plan.record.card) &&
       (plan.pickListUpdate?.name ?? null) === pickedName,
   );
   return everyPlanRoutesAlike ? bin : null;

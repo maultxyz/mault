@@ -35,6 +35,10 @@ export function ScannerBuyDialogs({ state, onFinished }: ScannerBuyDialogsProps)
             state.markFinished(dialog.lot.guid);
             onFinished?.();
           }}
+          onAcceptStarted={() => {
+            state.markFinished(dialog.lot.guid);
+            onFinished?.();
+          }}
         />
       )}
       {dialog?.kind === "cancel" && (

@@ -2,6 +2,7 @@ import type {
   AccuracySampleResult,
   ActivityAction,
   DeviceAlertType,
+  BulkJob,
 } from "@magic-vault/shared";
 
 export interface ActivityLogInput {
@@ -42,6 +43,7 @@ export interface IntakeLotRow {
   closedByUserId: string | null;
   acceptedAt: Date | null;
   closedAt: Date | null;
+  bulkJob: BulkJob | null;
   createdAt: Date;
   collectionGuid: string | null;
   collectionName: string;
@@ -141,3 +143,4 @@ export interface SaleQueryRow {
   buy_guid: string | null;
   buy_name: string | null;
 }
+

@@ -15,6 +15,8 @@ export const AUDIT_ACTOR_KINDS = ["user", "automatic", "customer", "apiKey", "un
 
 export const CARD_AUDIT_ACTION_PREFIX = "card.";
 
+export const AUDIT_LOG_INSERT_CHUNK_SIZE = 1000;
+
 export const CARD_SELL_PRICE_CHANGED_ACTION = "card.sellPriceChanged";
 
 export const SHARE_LINK_AUDIT_ACTIONS = {

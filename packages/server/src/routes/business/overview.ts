@@ -11,6 +11,7 @@ import {
   type BusinessOverviewReservations,
 } from "@magic-vault/shared";
 import { and, desc, eq, sql } from "drizzle-orm";
+import { bulkJobForSubjectSql } from "../../lib/bulk-jobs/jobs";
 import { Hono } from "hono";
 import type { Transaction } from "../../db";
 import { cardSales, collectionCards, fulfilmentOrders, intakeLots } from "../../db/schema";
@@ -33,6 +34,7 @@ async function loadIntakeOverview(tx: Transaction, orgId: string): Promise<Busin
         SELECT count(*) FROM ${collectionCards}
         WHERE ${collectionCards.intakeLotId} = ${intakeLots.id}
       )::int`,
+      bulkJob: bulkJobForSubjectSql(intakeLots.guid, intakeLots.orgId),
     })
     .from(intakeLots)
     .where(
@@ -51,6 +53,7 @@ async function loadIntakeOverview(tx: Transaction, orgId: string): Promise<Busin
       customerName: lot.customerName,
       cardCount: Number(lot.cardCount),
       createdAt: lot.createdAt.toISOString(),
+      ...(lot.bulkJob ? { bulkJob: lot.bulkJob } : {}),
     })),
   };
 }

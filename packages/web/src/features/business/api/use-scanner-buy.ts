@@ -13,13 +13,16 @@ export function useScannerBuy(
   watchesDetail: boolean,
 ): ScannerBuyState {
   const openBuyState = useOpenBuy(collectionGuid);
-  const { openBuy } = openBuyState;
+  const { openBuy, acceptingBuy } = openBuyState;
   const { data: detail } = useQuery({
     ...intakeLotQueryOptions(openBuy?.guid),
     enabled: !!openBuy && watchesDetail,
   });
   const [finished, setFinished] = useState<ScannerBuyFinished | null>(null);
   const [dialog, setDialog] = useState<ScannerBuyDialog | null>(null);
+  if (acceptingBuy && finished?.guid !== acceptingBuy.guid) {
+    setFinished({ guid: acceptingBuy.guid, collectionGuid });
+  }
   const matchingDetail =
     detail && detail.guid === openBuy?.guid && detail.status === "open"
       ? detail

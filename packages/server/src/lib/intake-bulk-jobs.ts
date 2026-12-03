@@ -1,0 +1,119 @@
+import { and, eq, sql } from "drizzle-orm";
+import { collectionCards, intakeLots, unmatchedCards } from "../db/schema";
+import { logActivity } from "./activity-log";
+import { withCardAudit } from "./audit/card-changes";
+import { BULK_JOB_CHUNK_SIZE } from "./constants/bulk-jobs";
+import { retireIntakeCollection } from "./intake";
+import type {
+  BulkJobHandler,
+  IntakeCancelJobPlan,
+  IntakeTransferJobPlan,
+} from "./interfaces/bulk-jobs";
+import { deleteScanImages } from "./scan-images";
+import { emitToOrg, emitToSession } from "./session-stream";
+import { integerArraySql } from "./sql-arrays";
+
+export const intakeTransferJobHandler: BulkJobHandler<IntakeTransferJobPlan> = {
+  chunkSize: BULK_JOB_CHUNK_SIZE,
+  async runChunk(tx, audit, { job, items }) {
+    const plan = job.plan;
+    const transferredCardsWhere = and(
+      sql`${collectionCards.id} = ANY(${integerArraySql(items)})`,
+      eq(collectionCards.collectionId, plan.sourceCollectionId),
+      eq(collectionCards.orgId, job.orgId),
+    )!;
+    const moved = await withCardAudit(tx, audit, { where: transferredCardsWhere }, () =>
+      tx
+        .update(collectionCards)
+        .set({ collectionId: plan.targetCollectionId, binNumber: null, updatedAt: new Date() })
+        .where(transferredCardsWhere)
+        .returning({ guid: collectionCards.guid }),
+    );
+    const scanIds = moved.map((row) => row.guid!);
+    return () => {
+      if (scanIds.length > 0) {
+        emitToSession(job.orgId, plan.sourceCollectionGuid, "cards_removed", { scanIds });
+      }
+    };
+  },
+  async finish(tx, audit, job) {
+    const plan = job.plan;
+    if (plan.ownsCollection) {
+      await tx
+        .update(unmatchedCards)
+        .set({ collectionId: plan.targetCollectionId, binNumber: null })
+        .where(
+          and(
+            eq(unmatchedCards.collectionId, plan.sourceCollectionId),
+            eq(unmatchedCards.isDeleted, false),
+          ),
+        );
+    }
+    if (plan.deleteSource && plan.ownsCollection) {
+      await retireIntakeCollection(tx, job.orgId, plan.sourceCollectionId);
+    }
+    await logActivity(audit, {
+      action: "intake.transferred",
+      summary: job.subjectName,
+      details: {
+        lotGuid: job.subjectGuid,
+        cards: job.totalCount,
+        collectionGuid: plan.targetCollectionGuid,
+      },
+    });
+    return () => emitToOrg(job.orgId, "collections_changed", {});
+  },
+};
+
+export const intakeCancelJobHandler: BulkJobHandler<IntakeCancelJobPlan> = {
+  chunkSize: BULK_JOB_CHUNK_SIZE,
+  async runChunk(tx, _audit, { job, items }) {
+    const deleted = await tx
+      .delete(collectionCards)
+      .where(
+        and(
+          sql`${collectionCards.id} = ANY(${integerArraySql(items)})`,
+          eq(collectionCards.intakeLotId, job.plan.lotId),
+          eq(collectionCards.orgId, job.orgId),
+        ),
+      )
+      .returning({
+        guid: collectionCards.guid,
+        imageKey: collectionCards.capturedImageKey,
+        backImageKey: collectionCards.capturedBackImageKey,
+      });
+    const scanIds = deleted.map((row) => row.guid!);
+    const imageKeys = deleted.flatMap((row) => [row.imageKey, row.backImageKey]);
+    return () => {
+      deleteScanImages(imageKeys);
+      if (scanIds.length > 0) {
+        emitToSession(job.orgId, job.plan.collectionGuid, "cards_removed", { scanIds });
+      }
+    };
+  },
+  async finish(tx, audit, job) {
+    const plan = job.plan;
+    if (plan.ownsCollection) {
+      await retireIntakeCollection(tx, job.orgId, plan.collectionId);
+    }
+    const now = new Date();
+    await tx
+      .update(intakeLots)
+      .set({
+        status: "cancelled",
+        closedByUserId: job.actor.actorUserId,
+        closedAt: now,
+        updatedAt: now,
+      })
+      .where(eq(intakeLots.id, plan.lotId));
+    await logActivity(audit, {
+      action: "intake.cancelled",
+      summary: job.subjectName,
+      details: { lotGuid: job.subjectGuid, removedCards: job.totalCount },
+    });
+    return () => {
+      emitToOrg(job.orgId, "collections_changed", {});
+      emitToOrg(job.orgId, "collections_changed", { guid: plan.collectionGuid });
+    };
+  },
+};

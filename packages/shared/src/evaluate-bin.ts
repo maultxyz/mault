@@ -95,6 +95,16 @@ export function getCardValue(
     : (value as string | number);
 }
 
+function comparableCardNumber(
+  cardValue: string | number | string[] | null,
+  field: BinCondition["field"],
+  fieldDefinitions: FieldMeta[],
+): number | null {
+  if (cardValue !== null) return comparableConditionNumber(cardValue);
+  const meta = fieldDefinitions.find((f) => f.field === field);
+  return meta?.missingCountsAsZero ? 0 : null;
+}
+
 function isNullish(value: string | number | string[] | null): boolean {
   if (value === null) return true;
   if (typeof value === "string") return value === "";
@@ -141,6 +151,7 @@ export function evaluateCondition(
   const valueList = normalizeList(value);
   const valueIsList = Array.isArray(value);
   const cardListsAnyValue = cardList.some((v) => valueList.includes(v));
+  const cardNumber = comparableCardNumber(cardValue, condition.field, fieldDefinitions);
 
   switch (operator) {
     case "equals":
@@ -162,16 +173,16 @@ export function evaluateCondition(
       return cardText.endsWith(valueText);
 
     case "gt":
-      return cardValue !== null && comparableConditionNumber(cardValue) > comparableConditionNumber(value);
+      return cardNumber !== null && cardNumber > comparableConditionNumber(value);
 
     case "gte":
-      return cardValue !== null && comparableConditionNumber(cardValue) >= comparableConditionNumber(value);
+      return cardNumber !== null && cardNumber >= comparableConditionNumber(value);
 
     case "lt":
-      return cardValue !== null && comparableConditionNumber(cardValue) < comparableConditionNumber(value);
+      return cardNumber !== null && cardNumber < comparableConditionNumber(value);
 
     case "lte":
-      return cardValue !== null && comparableConditionNumber(cardValue) <= comparableConditionNumber(value);
+      return cardNumber !== null && cardNumber <= comparableConditionNumber(value);
 
     case "is_null":
       return isNullish(cardValue);
@@ -585,19 +596,19 @@ export function repackDuplicateKey(
   return key.length > 0 ? key : null;
 }
 
-function isDuplicateInPack(
+function exceedsAllowedDuplicatesInPack(
   card: SourceCard,
   cardsInPack: SourceCard[],
   uniqueBy: string,
+  allowedDuplicates: number,
   fieldDefinitions: FieldMeta[],
 ): boolean {
   const key = repackDuplicateKey(card, uniqueBy, fieldDefinitions);
-  return (
-    key != null &&
-    cardsInPack.some(
-      (c) => repackDuplicateKey(c, uniqueBy, fieldDefinitions) === key,
-    )
-  );
+  if (key == null) return false;
+  const copiesInPack = cardsInPack.filter(
+    (c) => repackDuplicateKey(c, uniqueBy, fieldDefinitions) === key,
+  ).length;
+  return copiesInPack > allowedDuplicates;
 }
 
 export function getRepackSiftBin(configs: BinConfig[]): BinConfig | undefined {
@@ -664,7 +675,7 @@ export function evaluateRepackBin(
     BinSet,
     "repackSlots" | "repackUniqueBy" | "repackSiftRules"
   > &
-    Partial<Pick<BinSet, "repackMultiplePacks">>,
+    Partial<Pick<BinSet, "repackMultiplePacks" | "repackAllowedDuplicates">>,
   cardsInBin: (bin: BinConfig) => SourceCard[],
   binRoom: (bin: BinConfig) => number = unlimitedBinRoom,
 ): BinConfig | undefined {
@@ -688,7 +699,13 @@ export function evaluateRepackBin(
     if (!canStartRepackPack(bin, cardsInPack, binSet, binRoom)) continue;
     if (
       binSet.repackUniqueBy &&
-      isDuplicateInPack(card, cardsInPack, binSet.repackUniqueBy, fieldDefinitions)
+      exceedsAllowedDuplicatesInPack(
+        card,
+        cardsInPack,
+        binSet.repackUniqueBy,
+        binSet.repackAllowedDuplicates ?? 0,
+        fieldDefinitions,
+      )
     ) {
       continue;
     }

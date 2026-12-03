@@ -37,6 +37,7 @@ import { CARD_EDIT_REFRESH_DELAY_MS, SCAN_IMAGE_STALE_MS } from "@/lib/constants
 import type { CardUpdateBody } from "@/lib/interfaces/cards";
 import type { ScanImageResponse } from "@/lib/interfaces/collections";
 import { collectionCardDetailKeys, loadThroughCardDetails } from "@/features/collections/api/card-details";
+import { withQueuedBulkJob } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 
 function cardsParams(search: string, page?: number, review = false): string {
   const params = new URLSearchParams({
@@ -152,15 +153,17 @@ export function updateCollectionCard(guid: string, scanId: string, body: CardUpd
 }
 
 export function setCollectionCardTags(guid: string, request: SetCardTagsRequest): Promise<unknown> {
-  return unwrap(apiPost<Result<unknown>>(`/api/collections/${guid}/cards/tags`, request));
+  return unwrap(withQueuedBulkJob(apiPost<Result<unknown>>(`/api/collections/${guid}/cards/tags`, request)));
 }
 
 export function setCollectionCardsFoilType(guid: string, scanIds: string[], foilType: string | null): Promise<unknown> {
-  return unwrap(apiPost<Result<unknown>>(`/api/collections/${guid}/cards/foil`, { scanIds, foilType }));
+  return unwrap(withQueuedBulkJob(apiPost<Result<unknown>>(`/api/collections/${guid}/cards/foil`, { scanIds, foilType })));
 }
 
 export function setCollectionCardsCondition(guid: string, scanIds: string[], condition: CardCondition): Promise<unknown> {
-  return unwrap(apiPost<Result<unknown>>(`/api/collections/${guid}/cards/condition`, { scanIds, condition }));
+  return unwrap(
+    withQueuedBulkJob(apiPost<Result<unknown>>(`/api/collections/${guid}/cards/condition`, { scanIds, condition })),
+  );
 }
 
 export function markCollectionCardsDownloaded(guid: string, scanIds: string[]): Promise<unknown> {
@@ -261,7 +264,7 @@ export function removeCollectionCard(guid: string, scanId: string): Promise<unkn
 }
 
 export function removeCollectionCards(guid: string, scanIds: string[]): Promise<unknown> {
-  return unwrap(apiPost<Result<unknown>>(`/api/collections/${guid}/cards/remove-bulk`, { scanIds }));
+  return unwrap(withQueuedBulkJob(apiPost<Result<unknown>>(`/api/collections/${guid}/cards/remove-bulk`, { scanIds })));
 }
 
 export function moveCollectionCardsToCollection(
@@ -270,7 +273,9 @@ export function moveCollectionCardsToCollection(
   targetCollectionGuid: string,
 ): Promise<unknown> {
   return unwrap(
-    apiPost<Result<unknown>>(`/api/collections/${guid}/cards/move-to-collection`, { scanIds, targetCollectionGuid }),
+    withQueuedBulkJob(
+      apiPost<Result<unknown>>(`/api/collections/${guid}/cards/move-to-collection`, { scanIds, targetCollectionGuid }),
+    ),
   );
 }
 

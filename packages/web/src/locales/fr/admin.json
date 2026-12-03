@@ -909,6 +909,26 @@
       "ledRules": {
         "name": "Règles LED",
         "description": "Page de réglages pour des règles qui font clignoter la bande LED du trieur dans une couleur et avec un effet quand une carte scannée correspond ou qu'un événement du scanner se produit (web, application mobile et hôte Raspberry Pi). Nécessite le firmware 2.15.0 et le flag Éclairage LED du trieur."
+      },
+      "mobileSetupGuide": {
+        "name": "Guide de configuration mobile",
+        "description": "Assistant de configuration affiché une fois sur téléphone (application mobile et web mobile) aux nouvelles organisations sans cartes : accueil, première collection, accès à la caméra, puis l'onglet Scan. À relancer depuis Plus > Guide de configuration."
+      },
+      "missingNumbersAsZero": {
+        "name": "Les nombres manquants comptent comme 0",
+        "description": "Ajoute une option aux champs numériques des jeux (éditeur de jeux de l'admin, web et application) pour que les cartes sans valeur comptent comme 0 dans les règles supérieur à et inférieur à, par exemple les cartes Pokémon sans PV. Les champs sans l'option continuent d'envoyer ces cartes vers d'autres bacs."
+      },
+      "repackDuplicates": {
+        "name": "Doublons de repack",
+        "description": "Permet aux préréglages de repack d'autoriser un nombre fixe de copies supplémentaires de chaque carte par paquet, sur le web et dans l'application mobile."
+      },
+      "yugiohEditions": {
+        "name": "Éditions Yu-Gi-Oh",
+        "description": "Permet de définir l'édition d'une carte Yu-Gi-Oh (1st Edition, Unlimited ou Limited Edition) dans le détail des cartes et la vérification, avec les prix TCGplayer, sur le web et dans l'application mobile."
+      },
+      "backgroundBulkActions": {
+        "name": "Actions groupées en arrière-plan",
+        "description": "Exécute les grandes actions (plus de 500 cartes) par étapes en arrière-plan, avec une progression en direct : finaliser, déplacer et annuler des entrées de stock, modifications groupées de cartes dans les collections (état, finition, étiquettes, déplacer, accepter les vérifications, retirer) et ranger toute une collection dans un emplacement. Désactivé, elles s'exécutent en une seule requête comme avant."
       }
     }
   },

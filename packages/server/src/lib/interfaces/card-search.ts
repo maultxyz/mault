@@ -68,6 +68,7 @@ export interface TcgplayerPricing {
   subTypes(card: PlayingCard): TcgplayerSubTypes;
   finishProducts?(card: PlayingCard): TcgplayerFinishProduct[];
   stampProducts?(card: PlayingCard): TcgplayerStampProduct[];
+  stampSubTypes?: Record<string, string[]>;
   productIdFromRaw?(card: PlayingCard): string | number | null | undefined;
   productIdSql?: SQL;
   productMatch?(card: PlayingCard): TcgplayerProductMatch | null;

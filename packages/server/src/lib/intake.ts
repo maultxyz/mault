@@ -45,6 +45,7 @@ import type {
   IntakeLotCardPrice,
   IntakeLotRow,
 } from "./interfaces/business";
+import { bulkJobForSubjectSql, intakeLotLockedByBulkJobSql } from "./bulk-jobs/jobs";
 import { hydrateSavedCards } from "./saved-cards";
 
 export async function findOpenIntakeLotId(
@@ -55,6 +56,7 @@ export async function findOpenIntakeLotId(
     where: and(
       eq(intakeLots.collectionId, collectionId),
       eq(intakeLots.status, "open"),
+      sql`NOT ${intakeLotLockedByBulkJobSql(intakeLots.guid)}`,
       eq(intakeLots.isDeleted, false),
     ),
     columns: { id: true },
@@ -165,6 +167,7 @@ export function selectIntakeLots(tx: Transaction) {
       closedByUserId: intakeLots.closedByUserId,
       acceptedAt: intakeLots.acceptedAt,
       closedAt: intakeLots.closedAt,
+      bulkJob: bulkJobForSubjectSql(intakeLots.guid, intakeLots.orgId),
       createdAt: intakeLots.createdAt,
       collectionGuid: collections.guid,
       collectionName: collections.name,
@@ -415,6 +418,7 @@ export async function toIntakeLot(
     closedAt: row.closedAt?.toISOString() ?? null,
     createdByName: await displayName(row.createdByUserId),
     closedByName: await displayName(row.closedByUserId),
+    ...(row.bulkJob ? { bulkJob: row.bulkJob } : {}),
   };
 }
 

@@ -9,6 +9,8 @@ import {
   binSetMode,
   collectionGameLabel,
   DEFAULT_CARD_CONDITION,
+  bulkJobLabel,
+  bulkJobPercent,
   type IntakeLot,
   listScannerControlActions,
 } from "@magic-vault/shared";
@@ -129,7 +131,24 @@ export default function ScanScreen() {
     setBuySheetBuy(buy);
     setBuySheetOpen(true);
   };
-  const openBuyLabel = openBuy
+  const [finishedBuy, setFinishedBuy] = useState<IntakeLot | null>(null);
+  const [acceptingBuy, setAcceptingBuy] = useState<IntakeLot | null>(null);
+  const currentAcceptingBuy = openBuy?.bulkJob?.kind === "intakeAccept" ? openBuy : null;
+  if (currentAcceptingBuy?.guid !== acceptingBuy?.guid) {
+    if (acceptingBuy && !openBuy && acceptingBuy.collectionGuid === collection?.guid) setFinishedBuy(acceptingBuy);
+    setAcceptingBuy(currentAcceptingBuy);
+  }
+  if (finishedBuy && (openBuy || finishedBuy.collectionGuid !== collection?.guid)) setFinishedBuy(null);
+  const openBuyLabel = openBuy?.bulkJob
+    ? openBuy.bulkJob.hasFailed
+      ? t("bulkJobs.failedTitle", {
+          task: t(`bulkJobs.task.${bulkJobLabel(openBuy.bulkJob)}`, { name: openBuy.customerName }),
+        })
+      : t(`bulkJobs.running.${bulkJobLabel(openBuy.bulkJob)}`, {
+          name: openBuy.customerName,
+          percent: bulkJobPercent(openBuy.bulkJob),
+        })
+    : openBuy
     ? openBuy.sourceType === "opened"
       ? t("scan.buy.openingWithCount", { name: openBuy.customerName, count: openBuy.cardCount })
       : openBuy.cashOffer != null
@@ -628,6 +647,17 @@ export default function ScanScreen() {
                 icon="coins"
                 label={openBuyLabel}
                 onPress={isSorterSessionRunning ? explainSorterSessionLock : () => openBuySheet(openBuy)}
+              />
+            ) : null}
+            {finishedBuy && !openBuy && !session.removal.isEnabled ? (
+              <CameraTextRow
+                icon="check"
+                label={t("bulkJobs.finished.intakeAccept", { name: finishedBuy.customerName })}
+                onPress={() => {
+                  const guid = finishedBuy.guid;
+                  setFinishedBuy(null);
+                  router.push({ pathname: "/business/intake/[guid]", params: { guid } });
+                }}
               />
             ) : null}
             {collection && showsStartBuyLine ? (

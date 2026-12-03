@@ -278,6 +278,11 @@
     "acceptDescription_other": "{{count}} Karten von {{name}} in deinen Bestand übernehmen. Der Einkaufspreis jeder Karte wird aus ihrem Angebot übernommen.",
     "costBasisNote": "Erfasster Einkaufspreis: {{amount}}",
     "accepted": "Wareneingang abgeschlossen",
+    "acceptProgress": {
+      "finishedTitle": "Wareneingang abgeschlossen",
+      "finished_one": "{{count}} Karte hat jetzt ihren Einkaufspreis und zählt zum Bestand.",
+      "finished_other": "Alle {{count}} Karten haben jetzt ihren Einkaufspreis und zählen zum Bestand."
+    },
     "cancelTitle": "Wareneingang abbrechen",
     "cancelDescription": "{{name}} behält die Karten und es wird nichts ausgezahlt.",
     "removeCards_one": "Die {{count}} gescannte Karte entfernen",

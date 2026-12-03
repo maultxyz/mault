@@ -17,6 +17,7 @@ import {
 import { invalidateCollectionCards, updateCollectionCard } from "@/features/collections/api/collection-cards";
 import { apiGet, apiPost, unwrap } from "@/lib/api/client";
 import type { ReviewGridData } from "@/lib/interfaces/cards";
+import { withQueuedBulkJob } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 
 async function fetchCollectionReviewGridPage(guid: string, page: number): Promise<ReviewGridData> {
   const params = new URLSearchParams({
@@ -57,7 +58,9 @@ export const storageReviewGridQueryOptions = (guid: string) =>
   });
 
 function acceptCollectionCardReviews(guid: string, request: ReviewAcceptRequest): Promise<ReviewAcceptResult> {
-  return unwrap(apiPost<Result<ReviewAcceptResult>>(`/api/collections/${guid}/cards/accept-review`, request));
+  return unwrap(
+    withQueuedBulkJob(apiPost<Result<ReviewAcceptResult>>(`/api/collections/${guid}/cards/accept-review`, request)),
+  );
 }
 
 export async function acceptReviewCards(

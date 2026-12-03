@@ -909,6 +909,26 @@
       "ledRules": {
         "name": "LED rules",
         "description": "Settings page for rules that flash the sorter's LED strip in a color and effect when a scanned card matches or a scanner event happens (web, mobile app and Raspberry Pi host). Needs firmware 2.15.0 and the Sorter LED lights flag."
+      },
+      "mobileSetupGuide": {
+        "name": "Mobile setup guide",
+        "description": "Setup wizard shown once on phones (mobile app and mobile web) to new organizations with no cards: welcome, first collection, camera access, then the Scan tab. Restart it from More > Setup guide."
+      },
+      "missingNumbersAsZero": {
+        "name": "Missing numbers count as 0",
+        "description": "Adds an option to numeric game fields (admin game editor, web and app) so cards without a value count as 0 in greater-than and less-than rules, for example Pokémon cards without HP. Fields without the option keep sending such cards to other bins."
+      },
+      "repackDuplicates": {
+        "name": "Repack duplicates",
+        "description": "Lets repack presets allow a set number of extra copies of each card per pack, on the web and in the mobile app."
+      },
+      "yugiohEditions": {
+        "name": "Yu-Gi-Oh editions",
+        "description": "Lets people set a Yu-Gi-Oh card's edition (1st Edition, Unlimited or Limited Edition) in card details and review, priced from TCGplayer, on the web and in the mobile app."
+      },
+      "backgroundBulkActions": {
+        "name": "Background bulk actions",
+        "description": "Runs large actions (more than 500 cards) in the background in steps, with live progress: finishing, moving and cancelling intakes, bulk card edits in collections (condition, finish, tags, move, accept reviews, remove) and storing a whole collection in a location. Off runs them in one request like before."
       }
     }
   },

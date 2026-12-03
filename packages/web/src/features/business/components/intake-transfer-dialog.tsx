@@ -81,7 +81,7 @@ export function IntakeTransferDialog({
       }),
     );
     if (result?.data) {
-      toast.success(t("transfer.moved", { count: result.data.moved }));
+      if (!result.data.queuedJob) toast.success(t("transfer.moved", { count: result.data.moved }));
       onOpenChange(false);
     }
   };

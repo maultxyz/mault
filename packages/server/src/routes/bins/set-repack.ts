@@ -1,9 +1,19 @@
-import type { BinRuleGroup, RepackSlot } from "@magic-vault/shared";
+import {
+  REPACK_ALLOWED_DUPLICATES_MAX,
+  type BinRuleGroup,
+  type RepackSlot,
+} from "@magic-vault/shared";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { auditedQuery } from "../../lib/audit/audited-query";
 import { binSets } from "../../db/schema";
-import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import {
+  isPlatformStaff,
+  requireAuth,
+  requireOrg,
+  type AppEnv,
+} from "../../middleware/auth";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 import { clearAllBinRules, loadSets, snapshotBinSet } from "./shared";
 import { REPACK_UPGRADE_MESSAGE } from "../../lib/constants/plan-access";
 import { orgHasFeature } from "../../lib/plan-config";
@@ -15,6 +25,15 @@ function toSiftRules(rules: BinRuleGroup | null): BinRuleGroup | null {
 function toUniqueBy(uniqueBy: string | null): string | null {
   const trimmed = uniqueBy?.trim();
   return trimmed ? trimmed : null;
+}
+
+function isAllowedDuplicateCount(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value <= REPACK_ALLOWED_DUPLICATES_MAX
+  );
 }
 
 export const setRepackRoute = new Hono<AppEnv>().put(
@@ -30,13 +49,30 @@ export const setRepackRoute = new Hono<AppEnv>().put(
       repackUniqueBy,
       repackSiftRules,
       repackMultiplePacks,
+      repackAllowedDuplicates,
     } = await c.req.json<{
       isRepackMode: boolean;
       repackSlots: RepackSlot[];
       repackUniqueBy?: string | null;
       repackSiftRules?: BinRuleGroup | null;
       repackMultiplePacks?: boolean;
+      repackAllowedDuplicates?: number;
     }>();
+    if (
+      repackAllowedDuplicates !== undefined &&
+      !isAllowedDuplicateCount(repackAllowedDuplicates)
+    ) {
+      return c.json(
+        { success: false, message: "Invalid number of allowed duplicates." },
+        400,
+      );
+    }
+    const savesAllowedDuplicates =
+      repackAllowedDuplicates !== undefined &&
+      isFeatureEnabled("repackDuplicates", {
+        orgId,
+        isStaff: await isPlatformStaff(c.get("userId")),
+      });
     const result = await auditedQuery(c, async (tx, audit) => {
       const target = await tx.query.binSets.findFirst({
         where: (t, { eq, and }) =>
@@ -75,6 +111,7 @@ export const setRepackRoute = new Hono<AppEnv>().put(
           ...(typeof repackMultiplePacks === "boolean" && {
             repackMultiplePacks,
           }),
+          ...(savesAllowedDuplicates && { repackAllowedDuplicates }),
           updatedAt: new Date(),
         })
         .where(eq(binSets.id, target.id));

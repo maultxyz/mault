@@ -1441,8 +1441,10 @@
     "saveAndNext": "Speichern und weiter",
     "shareLinkFailed": "Für diese Karte konnte kein Link geteilt werden.",
     "reviewProgress": "Prüfe {{index}} von {{total}}",
-    "similarMatches": "Ähnliche Übereinstimmungen",
-    "similarMatchesHint": "Mehrere ähnliche Treffer. Tippe auf die richtige Version.",
+    "similarMatches": "Karten, die dein Scan sein könnte",
+    "similarMatchesHint": "Dein Scan sah aus wie mehr als eine Karte. Die mit Aktueller Treffer markierte Karte wurde gespeichert. Falls sie falsch ist, tippe hier auf die richtige Karte.",
+    "currentMatch": "Aktueller Treffer",
+    "largerMatchCards": "Größere Karten",
     "confirmCorrection": {
       "title": "Karte ändern?",
       "description": "{{from}} ({{fromPrinting}}) wird zu {{to}} ({{toPrinting}}) geändert.",
@@ -1453,6 +1455,8 @@
     "foilNone": "Kein Foil",
     "stamp": "Stempel",
     "stampNone": "Kein Stempel",
+    "edition": "Auflage",
+    "editionNone": "Nicht festgelegt",
     "condition": "Bedingung",
     "language": "Sprache",
     "allLanguages": "Alle Sprachen",
@@ -1480,8 +1484,8 @@
     },
     "name": "Name",
     "actions": "Kartenaktionen",
-    "similarMatchesCount_one": "{{count}} ähnliche Übereinstimmung",
-    "similarMatchesCount_other": "{{count}} ähnliche Übereinstimmungen",
+    "similarMatchesCount_one": "{{count}} Karte, die dein Scan sein könnte",
+    "similarMatchesCount_other": "{{count}} Karten, die dein Scan sein könnte",
     "reviewAcceptFailed": "Die vorherige Karte konnte nicht bestätigt werden",
     "share": "Freigabelink kopieren",
     "shareLinkCopied": "Freigabelink kopiert. Alle mit dem Link sehen diese Karte.",
@@ -1816,6 +1820,14 @@
       "uniqueByPrinting": "Keine doppelten Drucke",
       "uniqueByName": "Keine doppelten Namen",
       "uniqueByField": "Keine doppelten {{field}}",
+      "copyLimitLabel": "Kopien einer Karte in einem Pack",
+      "copyLimitDescription": "Wähle, wann zwei Karten als dieselbe Karte gelten, und lege dann fest, wie viele zusätzliche Kopien davon ein Pack enthalten darf. Nach Name begrenzen zählt jede Druckversion einer Karte als dieselbe Karte.",
+      "copyLimitAllow": "Keine Begrenzung",
+      "copyLimitPrinting": "Nach Druckversion begrenzen",
+      "copyLimitName": "Nach Name begrenzen",
+      "copyLimitField": "Nach {{field}} begrenzen",
+      "allowedDuplicatesLabel": "Erlaubte zusätzliche Kopien pro Karte",
+      "allowedDuplicatesDescription": "Wie oft dieselbe Karte zusätzlich in ein Pack darf. 0 hält jede Karte einzigartig, 1 erlaubt jede Karte zweimal.",
       "siftLabel": "Karten aussieben",
       "siftDescription": "Karten, die diesen Regeln entsprechen, kommen in das erste Fach statt in ein Pack",
       "siftHint": "Karten, die diesen Regeln entsprechen, kommen in Fach {{bin}}. Alle anderen Fächer bauen Packs aus dem Rest.",
@@ -4487,7 +4499,9 @@
         "pathLabel": "Datenpfad",
         "pathPlaceholder": "prices.usd",
         "optionsLabel": "Optionen",
-        "optionsPlaceholder": "common, rare"
+        "optionsPlaceholder": "common, rare",
+        "missingCountsAsZeroLabel": "Fehlender Wert zählt als 0",
+        "missingCountsAsZeroDescription": "Karten ohne diesen Wert zählen in Größer-als- und Kleiner-als-Regeln als 0."
       },
       "fieldTypes": {
         "string": "Text",
@@ -5320,6 +5334,11 @@
       "acceptDescription_other": "{{count}} Karten von {{name}} in deinen Bestand übernehmen. Der Einkaufspreis jeder Karte wird aus ihrem Angebot übernommen.",
       "acceptConfirm": "Für {{amount}} annehmen",
       "accepted": "Wareneingang abgeschlossen",
+      "acceptProgress": {
+        "finishedTitle": "Wareneingang abgeschlossen",
+        "finished_one": "{{count}} Karte hat jetzt ihren Einkaufspreis und zählt zum Bestand.",
+        "finished_other": "Alle {{count}} Karten haben jetzt ihren Einkaufspreis und zählen zum Bestand."
+      },
       "overrideLabel": "Anderen Gesamtbetrag verwenden",
       "overrideAmount": "Gesamtbetrag bar",
       "costBasisNote": "Erfasster Einkaufspreis: {{amount}}",
@@ -6226,6 +6245,121 @@
       "loadFailed": "Blockierte Personen konnten nicht geladen werden.",
       "unblockTitle": "{{name}} freigeben?",
       "unblockDescription": "Diese Person kann dir dann wieder Tauschangebote und Reservierungsanfragen schicken."
+    }
+  },
+  "setupGuide": {
+    "title": "Mault einrichten",
+    "progress": "Schritt {{current}} von {{total}}",
+    "skip": "Einrichtung überspringen",
+    "continue": "Weiter",
+    "welcome": {
+      "title": "Willkommen bei Mault",
+      "description": "Scanne Karten mit deinem Handy, um sie zu erkennen, ihren Wert zu sehen und alle Sammlungen an einem Ort zu verwalten. Die Einrichtung dauert etwa eine Minute.",
+      "start": "Los geht's"
+    },
+    "collection": {
+      "title": "Lege deine erste Sammlung an",
+      "description": "Sammlungen halten deine Karten geordnet, zum Beispiel eine pro Spiel, Ordner oder Box. Deine Scans werden in einer Sammlung gespeichert.",
+      "create": "Neue Sammlung",
+      "createdDescription": "Deine Scans werden hier gespeichert. Du kannst jederzeit weitere Sammlungen anlegen.",
+      "created": "{{name}} ist bereit"
+    },
+    "camera": {
+      "title": "Kamerazugriff erlauben",
+      "description": "Mault nutzt die Kamera deines Handys, um Karten beim Scannen zu erkennen.",
+      "allow": "Kamera erlauben",
+      "granted": "Kamerazugriff ist aktiv",
+      "blocked": "Der Kamerazugriff ist aus. Aktiviere ihn für Mault in den Einstellungen deines Handys."
+    },
+    "done": {
+      "title": "Bereit zum Scannen",
+      "description": "Lege eine Karte bei gutem Licht flach hin und halte dein Handy darüber. Mault erkennt die Karte und speichert sie in deiner Sammlung.",
+      "startScanning": "Scannen starten"
+    },
+    "entry": "Einrichtungshilfe",
+    "entrySubtitle": "Die ersten Schritte noch einmal durchgehen"
+  },
+  "bulkJobs": {
+    "stopped": "Angehalten",
+    "stoppedHint": "Vor dem Abschluss angehalten. Öffne es, um es erneut zu versuchen.",
+    "failedTitle": "Angehalten: {{task}}",
+    "failed": "{{processed}} von {{total}} Karten waren fertig, bevor es angehalten wurde. Versuche es erneut, um den Rest abzuschließen. Fertige Karten bleiben fertig.",
+    "retry": "Erneut versuchen",
+    "retryFailed": "Konnte nicht neu gestartet werden. Versuche es noch einmal.",
+    "started": "Läuft im Hintergrund",
+    "startedDescription_one": "{{count}} Karte. Du bekommst eine Nachricht, wenn es fertig ist.",
+    "startedDescription_other": "{{count}} Karten. Du bekommst eine Nachricht, wenn es fertig ist.",
+    "finishedDescription_one": "{{count}} Karte fertig.",
+    "finishedDescription_other": "{{count}} Karten fertig.",
+    "failedToastDescription": "Fertige Karten bleiben fertig. Versuche es erneut, um den Rest abzuschließen.",
+    "open": "Öffnen",
+    "progressLabel": "Fortschritt der Hintergrundaktualisierung",
+    "counts": "{{processed}} von {{total}} Karten fertig",
+    "leaveHint": "Du kannst diesen Bildschirm verlassen. Du bekommst eine Nachricht, wenn es fertig ist.",
+    "task": {
+      "intakeAccept": "Wareneingang für {{name}} wird abgeschlossen",
+      "intakeTransfer": "Karten werden von {{name}} nach {{target}} verschoben",
+      "intakeCancel": "Wareneingang für {{name}} wird storniert",
+      "condition": "Zustand in {{name}} wird geändert",
+      "foil": "Ausführung in {{name}} wird geändert",
+      "tags": "Markierungen in {{name}} werden aktualisiert",
+      "move": "Karten werden von {{name}} nach {{target}} verschoben",
+      "acceptReview": "Prüfungen in {{name}} werden übernommen",
+      "remove": "Karten werden aus {{name}} entfernt",
+      "collectionToLocation": "{{target}} wird in {{name}} eingelagert",
+      "cardsToLocation": "Karten werden in {{name}} eingelagert"
+    },
+    "running": {
+      "intakeAccept": "Wareneingang für {{name}} wird abgeschlossen: {{percent}} %",
+      "intakeTransfer": "Karten werden von {{name}} nach {{target}} verschoben: {{percent}} %",
+      "intakeCancel": "Wareneingang für {{name}} wird storniert: {{percent}} %",
+      "condition": "Zustand in {{name}} wird geändert: {{percent}} %",
+      "foil": "Ausführung in {{name}} wird geändert: {{percent}} %",
+      "tags": "Markierungen in {{name}} werden aktualisiert: {{percent}} %",
+      "move": "Karten werden von {{name}} nach {{target}} verschoben: {{percent}} %",
+      "acceptReview": "Prüfungen in {{name}} werden übernommen: {{percent}} %",
+      "remove": "Karten werden aus {{name}} entfernt: {{percent}} %",
+      "collectionToLocation": "{{target}} wird in {{name}} eingelagert: {{percent}} %",
+      "cardsToLocation": "Karten werden in {{name}} eingelagert: {{percent}} %"
+    },
+    "status": {
+      "intakeAccept": "Wird abgeschlossen: {{percent}} %",
+      "intakeTransfer": "Wird verschoben: {{percent}} %",
+      "intakeCancel": "Wird storniert: {{percent}} %",
+      "condition": "Wird aktualisiert: {{percent}} %",
+      "foil": "Wird aktualisiert: {{percent}} %",
+      "tags": "Wird aktualisiert: {{percent}} %",
+      "move": "Wird verschoben: {{percent}} %",
+      "acceptReview": "Wird aktualisiert: {{percent}} %",
+      "remove": "Wird entfernt: {{percent}} %",
+      "collectionToLocation": "Wird eingelagert: {{percent}} %",
+      "cardsToLocation": "Wird eingelagert: {{percent}} %"
+    },
+    "steps": {
+      "intakeAccept": "Der Einkaufspreis jeder Karte wird gesetzt und die Karten kommen in den Bestand.",
+      "intakeTransfer": "Die Karten des Wareneingangs werden nach {{target}} verschoben.",
+      "intakeCancel": "Die Karten des Wareneingangs werden entfernt.",
+      "condition": "Der Zustand der ausgewählten Karten wird gesetzt.",
+      "foil": "Die Ausführung der ausgewählten Karten wird gesetzt.",
+      "tags": "Die Markierungen der ausgewählten Karten werden aktualisiert.",
+      "move": "Die ausgewählten Karten werden nach {{target}} verschoben.",
+      "acceptReview": "Die ausgewählten Karten werden als geprüft markiert.",
+      "remove": "Die ausgewählten Karten werden entfernt.",
+      "collectionToLocation": "Alle Karten aus {{target}} kommen in Scan-Reihenfolge nach {{name}}.",
+      "cardsToLocation": "Die ausgewählten Karten kommen in Scan-Reihenfolge nach {{name}}."
+    },
+    "finished": {
+      "intakeAccept": "Wareneingang für {{name}} abgeschlossen",
+      "intakeTransfer": "Karten von {{name}} nach {{target}} verschoben",
+      "intakeCancel": "Wareneingang für {{name}} storniert",
+      "condition": "Zustand in {{name}} aktualisiert",
+      "foil": "Ausführung in {{name}} aktualisiert",
+      "tags": "Markierungen in {{name}} aktualisiert",
+      "move": "Karten von {{name}} nach {{target}} verschoben",
+      "acceptReview": "Prüfungen in {{name}} übernommen",
+      "remove": "Karten aus {{name}} entfernt",
+      "collectionToLocation": "{{target}} in {{name}} eingelagert",
+      "cardsToLocation": "Karten in {{name}} eingelagert"
     }
   }
 }

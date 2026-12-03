@@ -8,6 +8,7 @@ import { MobileSection } from "@/components/mobile-section";
 import { MobileSegmentedControl } from "@/components/mobile-segmented-control";
 import { useSignOut } from "@/features/account/api/use-sign-out";
 import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { usePublishedOrgProfileUrl } from "@/features/org-profile/api/use-published-org-profile-url";
 import { useIsMobile } from "@/hooks/use-is-mobile";
@@ -19,6 +20,7 @@ import {
   MOBILE_LIST_CLASS,
   MOBILE_NAV_SCROLL_PADDING_CLASS,
   MOBILE_PAGE_BODY_CLASS,
+  MOBILE_SETUP_PATH,
   THEME_OPTIONS,
 } from "@/lib/constants/nav";
 import { SETTINGS_PATHS } from "@/lib/constants/settings";
@@ -39,6 +41,7 @@ import {
   IconChartBar,
   IconDeviceDesktopAnalytics,
   IconFileText,
+  IconHelpCircle,
   IconLanguage,
   IconLogout,
   IconSettings,
@@ -70,6 +73,7 @@ export default function MePage() {
   const intakeLock = planLockFor(INTAKE_PATH);
   const hasBusinessTools = useHasBusinessTools();
   const publicProfileUrl = usePublishedOrgProfileUrl();
+  const isSetupGuideEnabled = useFeatureFlag("mobileSetupGuide");
 
   if (!isMobile) return <Navigate to={SETTINGS_PATHS.root} replace />;
 
@@ -217,6 +221,14 @@ export default function MePage() {
                 description={t("featureHighlights.entrySubtitle")}
                 to={WHATS_NEW_PATH}
               />
+              {isSetupGuideEnabled && activeOrg && (
+                <MobileListRow
+                  icon={<IconHelpCircle />}
+                  label={t("mobileMenu.setupGuide")}
+                  description={t("mobileMenu.setupGuideDescription")}
+                  to={MOBILE_SETUP_PATH}
+                />
+              )}
               <MobileListRow
                 icon={<IconShieldCheck />}
                 label={t("mobileMenu.privacyPolicy")}

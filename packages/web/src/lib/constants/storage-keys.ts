@@ -74,7 +74,9 @@ export const SCANNER_PIP_MINIMIZED_STORAGE_KEY =
 
 export const CARD_TECHNICAL_DETAILS_STORAGE_KEY =
   "magic-vault:card-technical-details";
+export const LARGE_MATCH_CARDS_STORAGE_KEY = "magic-vault:large-match-cards";
 export const CARD_OCR_REGIONS_STORAGE_KEY = "magic-vault:card-ocr-regions";
+export const REVIEW_OCR_REGIONS_HIDDEN_STORAGE_KEY = "magic-vault:review-ocr-regions-hidden";
 export const CARD_DETAIL_VIEW_MODE_STORAGE_KEY = "magic-vault:card-detail-view-mode";
 
 export const BLE_DEVICE_MAP_STORAGE_KEY = "magic-vault:ble-device-map";
@@ -103,3 +105,4 @@ export const QUICK_ADD_COLLECTION_STORAGE_KEY = "magic-vault:quick-add-collectio
 export const QUICK_ADD_LOCATION_STORAGE_KEY = "magic-vault:quick-add-location";
 export const QUICK_ADD_CONDITION_STORAGE_KEY = "magic-vault:quick-add-condition";
 export const QUICK_ADD_FOIL_STORAGE_KEY = "magic-vault:quick-add-foil";
+export const MOBILE_SETUP_COMPLETED_KEY = "magic-vault:mobile-setup-completed";

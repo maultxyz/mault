@@ -105,6 +105,7 @@ export interface BuyStartDialogProps {
 
 export interface OpenBuyState {
   openBuy: IntakeLot | null;
+  acceptingBuy: IntakeLot | null;
   hasLoaded: boolean;
   canStartBuy: boolean;
 }
@@ -162,6 +163,7 @@ export interface ScannerBuyDialogsProps {
 
 export interface MobileScannerBuyTriggerContext {
   openBuy: IntakeLot | null;
+  acceptingBuy: IntakeLot | null;
   canStartBuy: boolean;
   canFinish: boolean;
   openSheet: () => void;
@@ -201,6 +203,7 @@ export interface BuyFinishDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onFinished: () => void;
+  onAcceptStarted?: () => void;
 }
 
 export interface BuyPerformanceSectionProps {
@@ -588,6 +591,7 @@ export interface BusinessOverviewRowProps {
   title: string;
   detail?: string;
   description?: string;
+  status?: ReactNode;
   icon?: ComponentType<{ className?: string }>;
 }
 

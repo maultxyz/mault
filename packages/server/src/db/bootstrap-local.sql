@@ -47,7 +47,7 @@ DECLARE
     'audit_log',
     'devices', 'sound_clips', 'sound_rules', 'led_rules', 'notification_rules',
     'storage_locations', 'org_api_keys', 'stats_sync_keys', 'webhook_endpoints',
-    'intake_lots', 'fulfilment_orders', 'card_sales', 'accuracy_checks', 'shop_catalogs', 'trade_offers', 'card_reservations', 'share_links', 'import_templates', 'pi_hosts', 'org_profiles', 'blocked_guests'
+    'intake_lots', 'fulfilment_orders', 'card_sales', 'accuracy_checks', 'shop_catalogs', 'trade_offers', 'card_reservations', 'share_links', 'import_templates', 'pi_hosts', 'org_profiles', 'blocked_guests', 'bulk_jobs'
   ];
   user_scoped_tables text[] := ARRAY['feature_highlight_views'];
   tbl text;

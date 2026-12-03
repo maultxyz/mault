@@ -11,6 +11,7 @@ export interface StampTemplateRegion {
 
 export interface StampTemplate {
   stamp: string;
+  gameKey: string;
   key: PrintingMarkKey;
   region: StampTemplateRegion;
   values: readonly number[];

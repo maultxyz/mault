@@ -13,6 +13,7 @@ export function buildFieldDefinition(definition: {
   type: FieldType;
   path: string;
   options?: FieldOption[];
+  missingCountsAsZero?: boolean;
 }): FieldMeta {
   const options =
     definition.type === "boolean"
@@ -20,6 +21,7 @@ export function buildFieldDefinition(definition: {
       : definition.type === "date"
         ? undefined
         : definition.options;
+  const keepsMissingCountsAsZero = definition.type === "numeric" && definition.missingCountsAsZero !== undefined;
   return {
     field: definition.field,
     label: definition.label,
@@ -27,7 +29,23 @@ export function buildFieldDefinition(definition: {
     path: definition.path,
     operators: DEFAULT_OPERATORS_BY_FIELD_TYPE[definition.type],
     ...(options?.length ? { options } : {}),
+    ...(keepsMissingCountsAsZero ? { missingCountsAsZero: definition.missingCountsAsZero } : {}),
   };
+}
+
+export function withStoredMissingCountsAsZero(
+  incoming: FieldMeta[],
+  stored: FieldMeta[],
+  fieldRenames: Record<string, string>,
+  acceptsChanges: boolean,
+): FieldMeta[] {
+  const storedByCurrentKey = new Map(stored.map((definition) => [fieldRenames[definition.field] ?? definition.field, definition]));
+  return incoming.map((definition) => {
+    const { missingCountsAsZero: requested, ...rest } = definition;
+    const storedValue = storedByCurrentKey.get(definition.field)?.missingCountsAsZero;
+    const value = acceptsChanges && requested !== undefined ? requested : storedValue;
+    return definition.type === "numeric" && value !== undefined ? { ...rest, missingCountsAsZero: value } : rest;
+  });
 }
 
 export function ruleBooleanValue(value: unknown): typeof RULE_BOOLEAN_TRUE_VALUE | typeof RULE_BOOLEAN_FALSE_VALUE | null {

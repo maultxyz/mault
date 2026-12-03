@@ -278,6 +278,11 @@
     "acceptDescription_other": "Add {{count}} cards from {{name}} to your stock. Each card's cost is set from its offer.",
     "costBasisNote": "Cost basis recorded: {{amount}}",
     "accepted": "Intake finished",
+    "acceptProgress": {
+      "finishedTitle": "Intake finished",
+      "finished_one": "{{count}} card now has its cost set and counts as stock.",
+      "finished_other": "All {{count}} cards now have their cost set and count as stock."
+    },
     "cancelTitle": "Cancel this intake",
     "cancelDescription": "{{name}} keeps their cards and nothing is paid.",
     "removeCards_one": "Remove the {{count}} scanned card",

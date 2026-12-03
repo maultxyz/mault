@@ -6,6 +6,7 @@ import { DeleteDialog } from "@/components/delete-dialog";
 import { SelectionActionBar } from "@/components/selection-action-bar";
 import { EmptyState } from "@/components/empty-state";
 import { LoadErrorCallout } from "@/components/load-error-callout";
+import { BulkJobCallouts } from "@/features/bulk-jobs/components/bulk-job-callout";
 import { ListPagination } from "@/components/list-pagination";
 import { Button } from "@/components/ui/button";
 import {
@@ -227,8 +228,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         )
       : undefined;
   const { filters, setFilters } = useCardFilters();
-  const { openBuy, hasLoaded: hasLoadedOpenBuys } = useOpenBuy(collectionGuid);
-  const openBuyGuid = openBuy?.guid ?? null;
+  const { openBuy, acceptingBuy, hasLoaded: hasLoadedOpenBuys } = useOpenBuy(collectionGuid);
+  const openBuyGuid = (openBuy ?? acceptingBuy)?.guid ?? null;
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   useEffect(() => {
     if (!filters.intakeLotGuid || !hasLoadedOpenBuys) return;
@@ -949,6 +950,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
     return (
       <>
         <NoGameBanner />
+        <BulkJobCallouts subjectGuid={collectionGuid} className="px-2 pt-2" />
         <EmptyState
           className="flex-1"
           title={t("cardGrid.noCardsScanned")}
@@ -1204,6 +1206,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
   return (
     <>
       <NoGameBanner />
+      <BulkJobCallouts subjectGuid={collectionGuid} className="px-2 pt-2" />
       <div
         ref={setToolbarElement}
         className="sticky top-0 z-50 bg-background/80 backdrop-blur-2xl p-2 border-b"

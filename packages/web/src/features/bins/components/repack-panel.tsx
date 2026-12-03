@@ -1,5 +1,10 @@
 import { Button } from "@/components/ui/button";
-import { Field, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -21,6 +26,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { RuleGroupEditor } from "@/features/bins/components/rule-group-editor";
 import {
   repackConfigSchema,
@@ -30,13 +36,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { REPACK_ALLOW_DUPLICATES_VALUE } from "@/lib/constants/bins";
 import {
   getRepackSiftBin,
+  REPACK_ALLOWED_DUPLICATES_MAX,
   REPACK_UNIQUE_BY_NAME,
   REPACK_UNIQUE_BY_PRINTING,
   type RepackSlot,
 } from "@magic-vault/shared";
 import { IconInfoCircle, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { emptyRuleGroup } from "@/lib/rule-groups";
 
@@ -63,8 +70,12 @@ export function RepackPanel() {
       repackSiftRules: null,
       repackSlots: [createSlot()],
       repackMultiplePacks: false,
+      repackAllowedDuplicates: 0,
     },
   });
+  const isAllowedDuplicatesEnabled = useFeatureFlag("repackDuplicates");
+  const uniqueBy = useWatch({ control: form.control, name: "repackUniqueBy" });
+  const uniqueByKeyPrefix = isAllowedDuplicatesEnabled ? "copyLimit" : "uniqueBy";
 
   const selectedSetRef = useRef(selectedSet);
   selectedSetRef.current = selectedSet;
@@ -78,6 +89,7 @@ export function RepackPanel() {
       repackSlots:
         set.repackSlots.length > 0 ? set.repackSlots : [createSlot()],
       repackMultiplePacks: set.repackMultiplePacks,
+      repackAllowedDuplicates: set.repackAllowedDuplicates ?? 0,
     });
   }, [selectedSetGuid, form]);
 
@@ -93,11 +105,14 @@ export function RepackPanel() {
               : values.repackUniqueBy,
           repackSiftRules: values.repackSiftRules,
           repackMultiplePacks: values.repackMultiplePacks,
+          ...(isAllowedDuplicatesEnabled && {
+            repackAllowedDuplicates: values.repackAllowedDuplicates,
+          }),
         });
         if (saved) form.reset(values);
       } catch {}
     },
-    [setRepackConfig, form],
+    [setRepackConfig, form, isAllowedDuplicatesEnabled],
   );
 
   const siftBin = getRepackSiftBin(configs);
@@ -109,12 +124,12 @@ export function RepackPanel() {
 
   const uniqueByLabel = (value: string) => {
     if (value === REPACK_ALLOW_DUPLICATES_VALUE)
-      return t("repackPanel.uniqueByAllow");
+      return t(`repackPanel.${uniqueByKeyPrefix}Allow`);
     if (value === REPACK_UNIQUE_BY_PRINTING)
-      return t("repackPanel.uniqueByPrinting");
-    if (value === REPACK_UNIQUE_BY_NAME) return t("repackPanel.uniqueByName");
+      return t(`repackPanel.${uniqueByKeyPrefix}Printing`);
+    if (value === REPACK_UNIQUE_BY_NAME) return t(`repackPanel.${uniqueByKeyPrefix}Name`);
     const field = fieldDefinitions.find((f) => f.field === value);
-    return t("repackPanel.uniqueByField", { field: field?.label ?? value });
+    return t(`repackPanel.${uniqueByKeyPrefix}Field`, { field: field?.label ?? value });
   };
 
   if (isModeDirty) return null;
@@ -135,16 +150,16 @@ export function RepackPanel() {
           render={({ field }) => (
             <Field className="gap-1.5" data-tour="repack-duplicates">
               <span className="flex items-center gap-1.5">
-                <FieldLabel>{t("repackPanel.uniqueByLabel")}</FieldLabel>
+                <FieldLabel>{t(`repackPanel.${uniqueByKeyPrefix}Label`)}</FieldLabel>
                 <Tooltip>
                   <TooltipTrigger
-                    aria-label={t("repackPanel.uniqueByDescription")}
+                    aria-label={t(`repackPanel.${uniqueByKeyPrefix}Description`)}
                     className="text-foreground/70 hover:text-foreground transition-colors"
                   >
                     <IconInfoCircle className="size-3.5" />
                   </TooltipTrigger>
                   <TooltipContent className="max-w-xs">
-                    {t("repackPanel.uniqueByDescription")}
+                    {t(`repackPanel.${uniqueByKeyPrefix}Description`)}
                   </TooltipContent>
                 </Tooltip>
               </span>
@@ -156,20 +171,20 @@ export function RepackPanel() {
               >
                 <SelectTrigger
                   className="w-full max-w-72"
-                  aria-label={t("repackPanel.uniqueByLabel")}
+                  aria-label={t(`repackPanel.${uniqueByKeyPrefix}Label`)}
                 >
                   <SelectValue>{uniqueByLabel(field.value)}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
                     <SelectItem value={REPACK_ALLOW_DUPLICATES_VALUE}>
-                      {t("repackPanel.uniqueByAllow")}
+                      {t(`repackPanel.${uniqueByKeyPrefix}Allow`)}
                     </SelectItem>
                     <SelectItem value={REPACK_UNIQUE_BY_PRINTING}>
-                      {t("repackPanel.uniqueByPrinting")}
+                      {t(`repackPanel.${uniqueByKeyPrefix}Printing`)}
                     </SelectItem>
                     <SelectItem value={REPACK_UNIQUE_BY_NAME}>
-                      {t("repackPanel.uniqueByName")}
+                      {t(`repackPanel.${uniqueByKeyPrefix}Name`)}
                     </SelectItem>
                   </SelectGroup>
                   {uniqueByFields.length > 0 && (
@@ -178,7 +193,7 @@ export function RepackPanel() {
                       <SelectGroup>
                         {uniqueByFields.map((meta) => (
                           <SelectItem key={meta.field} value={meta.field}>
-                            {t("repackPanel.uniqueByField", {
+                            {t(`repackPanel.${uniqueByKeyPrefix}Field`, {
                               field: meta.label,
                             })}
                           </SelectItem>
@@ -191,6 +206,45 @@ export function RepackPanel() {
             </Field>
           )}
         />
+
+        {isAllowedDuplicatesEnabled &&
+          uniqueBy !== REPACK_ALLOW_DUPLICATES_VALUE && (
+            <Controller
+              name="repackAllowedDuplicates"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field
+                  className="gap-1.5"
+                  data-invalid={fieldState.error ? true : undefined}
+                >
+                  <FieldLabel htmlFor="repack-allowed-duplicates">
+                    {t("repackPanel.allowedDuplicatesLabel")}
+                  </FieldLabel>
+                  <Input
+                    id="repack-allowed-duplicates"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={REPACK_ALLOWED_DUPLICATES_MAX}
+                    className="max-w-24"
+                    name={field.name}
+                    ref={field.ref}
+                    onBlur={field.onBlur}
+                    value={Number.isNaN(field.value) ? "" : field.value}
+                    onChange={(event) =>
+                      field.onChange(event.target.valueAsNumber)
+                    }
+                    aria-invalid={!!fieldState.error}
+                    aria-describedby="repack-allowed-duplicates-hint"
+                  />
+                  <FieldDescription id="repack-allowed-duplicates-hint">
+                    {t("repackPanel.allowedDuplicatesDescription")}
+                  </FieldDescription>
+                  {fieldState.error && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
+          )}
 
         <Controller
           name="repackMultiplePacks"

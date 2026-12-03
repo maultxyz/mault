@@ -3,6 +3,7 @@ import type {
   CARD_COST_MODES,
   SELL_PRICE_MODES,
 } from "../constants/business.constant";
+import type { BulkJob } from "./bulk-jobs.interface";
 import type { MarketplaceKey } from "./marketplaces.interface";
 import type { PricingRule } from "./pricing-rules.interface";
 import type {
@@ -107,6 +108,7 @@ export interface IntakeLot {
   closedAt: string | null;
   createdByName: string | null;
   closedByName: string | null;
+  bulkJob?: BulkJob;
 }
 
 export interface IntakeLotCard {
@@ -642,6 +644,7 @@ export interface BusinessOverviewIntakeLot {
   customerName: string;
   cardCount: number;
   createdAt: string;
+  bulkJob?: BulkJob;
 }
 
 export interface BusinessOverviewPick {

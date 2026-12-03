@@ -278,6 +278,11 @@
     "acceptDescription_other": "Ajouter {{count}} cartes de {{name}} à votre stock. Le coût de chaque carte est fixé d'après son offre.",
     "costBasisNote": "Coût d'achat enregistré : {{amount}}",
     "accepted": "Entrée de stock terminée",
+    "acceptProgress": {
+      "finishedTitle": "Entrée de stock terminée",
+      "finished_one": "{{count}} carte a maintenant son coût enregistré et compte dans le stock.",
+      "finished_other": "Les {{count}} cartes ont maintenant leur coût enregistré et comptent dans le stock."
+    },
     "cancelTitle": "Annuler cette entrée de stock",
     "cancelDescription": "{{name}} garde ses cartes et rien n'est payé.",
     "removeCards_one": "Retirer la {{count}} carte scannée",

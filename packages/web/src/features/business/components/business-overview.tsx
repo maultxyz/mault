@@ -5,6 +5,7 @@ import { MobilePageHeader } from "@/components/mobile-page-header";
 import { ResponsiveSegmented } from "@/components/responsive-segmented";
 import { SettingsSection } from "@/components/settings-section";
 import { StatGroup } from "@/components/stat-group";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -63,6 +64,8 @@ import {
   MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS,
   marketplaceByKey,
   businessOverviewAttentionItems,
+  bulkJobLabel,
+  bulkJobPercent,
   STATS_DEFAULT_RANGE,
   STATS_RANGES,
 } from "@magic-vault/shared";
@@ -78,6 +81,7 @@ function BusinessOverviewRow({
   title,
   detail,
   description,
+  status,
   icon: RowIcon,
 }: BusinessOverviewRowProps) {
   return (
@@ -97,6 +101,7 @@ function BusinessOverviewRow({
             <span className="text-xs text-foreground/70">{description}</span>
           )}
         </span>
+        {status}
         {detail && <span className="shrink-0 text-xs text-foreground/70">{detail}</span>}
         <IconChevronRight aria-hidden className="size-3.5 shrink-0 text-foreground/70" />
       </Link>
@@ -306,7 +311,28 @@ function BusinessOverviewBody({ overview }: BusinessOverviewBodyProps) {
                   key={lot.guid}
                   to={intakeLotPath(lot.guid)}
                   title={lot.customerName}
-                  detail={t("overview.cards", { count: lot.cardCount })}
+                  description={
+                    lot.bulkJob
+                      ? lot.bulkJob.hasFailed
+                        ? t("common:bulkJobs.stoppedHint")
+                        : t("common:bulkJobs.counts", {
+                            processed: lot.bulkJob.processedCount,
+                            total: lot.bulkJob.totalCount,
+                          })
+                      : undefined
+                  }
+                  status={
+                    lot.bulkJob?.hasFailed ? (
+                      <Badge variant="destructive">{t("common:bulkJobs.stopped")}</Badge>
+                    ) : lot.bulkJob ? (
+                      <Badge variant="info">
+                        {t(`common:bulkJobs.status.${bulkJobLabel(lot.bulkJob)}`, {
+                          percent: bulkJobPercent(lot.bulkJob),
+                        })}
+                      </Badge>
+                    ) : undefined
+                  }
+                  detail={lot.bulkJob ? undefined : t("overview.cards", { count: lot.cardCount })}
                 />
               ))}
           </BusinessOverviewListPanel>

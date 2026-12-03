@@ -71,6 +71,8 @@ import IconHelpCircle from "@tabler/icons-react-native/IconHelpCircle";
 import IconQrcode from "@tabler/icons-react-native/IconQrcode";
 import IconInfoCircle from "@tabler/icons-react-native/IconInfoCircle";
 import IconLayoutGrid from "@tabler/icons-react-native/IconLayoutGrid";
+import IconZoomIn from "@tabler/icons-react-native/IconZoomIn";
+import IconZoomOut from "@tabler/icons-react-native/IconZoomOut";
 import IconCards from "@tabler/icons-react-native/IconCards";
 import IconLogout from "@tabler/icons-react-native/IconLogout";
 import IconPencil from "@tabler/icons-react-native/IconPencil";
@@ -102,6 +104,8 @@ export const ICONS = {
   adjust: IconAdjustments,
   connection: IconPlugConnected,
   layout: IconLayoutGrid,
+  zoomIn: IconZoomIn,
+  zoomOut: IconZoomOut,
   multiCard: IconCards,
   test: IconTestPipe,
   arrowDown: IconArrowDown,

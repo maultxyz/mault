@@ -9,6 +9,7 @@ export function createGameFormSchema(t: TFunction<"games">) {
     type: z.enum(GAME_FIELD_TYPES),
     path: z.string().min(1, t("gameForm.validation.required")),
     optionsText: z.string().optional(),
+    missingCountsAsZero: z.boolean(),
     originalField: z.string().optional(),
   });
 

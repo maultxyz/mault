@@ -14,15 +14,18 @@ export function useOpenBuy(collectionGuid: string | undefined): OpenBuyState {
     ...openIntakeLotsQueryOptions(orgId),
     enabled: !!orgId && areSecondaryRequestsEnabled,
   });
-  const openBuy =
+  const collectionBuy =
     hasBusinessTools && collectionGuid
       ? (openBuysQuery.data?.find(
           (lot) =>
             lot.status === "open" && lot.collectionGuid === collectionGuid,
         ) ?? null)
       : null;
+  const acceptingBuy = collectionBuy?.bulkJob ? collectionBuy : null;
+  const openBuy = acceptingBuy ? null : collectionBuy;
   return {
     openBuy,
+    acceptingBuy,
     hasLoaded: openBuysQuery.isSuccess && billingQuery.isSuccess,
     canStartBuy:
       hasBusinessTools &&
@@ -30,6 +33,6 @@ export function useOpenBuy(collectionGuid: string | undefined): OpenBuyState {
       !access.isLocked &&
       !!collectionGuid &&
       openBuysQuery.isSuccess &&
-      !openBuy,
+      !collectionBuy,
   };
 }

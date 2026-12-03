@@ -26,6 +26,7 @@ import { collectionCardsQueryParams } from "@/features/collections/api/collectio
 import { collectionCardDetailKeys, loadThroughCardDetails } from "@/features/collections/api/card-details";
 import { apiDelete, apiGet, apiPost, apiPostText, apiPut, unwrap, unwrapOr } from "@/lib/api/client";
 import { STORAGE_LOCATIONS_PAGE_SIZE } from "@/lib/constants/storage";
+import { withQueuedBulkJob } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 
 function check(result: { success: boolean; message?: string }): void {
   if (!result.success) throw new Error(result.message ?? "Request failed.");
@@ -207,7 +208,7 @@ export async function deleteStorageLocation(guid: string): Promise<void> {
 }
 
 export async function moveCardsToStorageLocation(guid: string, scanIds: string[]): Promise<void> {
-  check(await apiPost<Result<unknown>>(`/api/storage-locations/${guid}/cards`, { scanIds }));
+  check(await withQueuedBulkJob(apiPost<Result<unknown>>(`/api/storage-locations/${guid}/cards`, { scanIds })));
 }
 
 export async function markStorageLocationCardsDownloaded(guid: string, scanIds: string[]): Promise<void> {

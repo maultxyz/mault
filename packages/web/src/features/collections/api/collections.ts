@@ -13,6 +13,7 @@ import {
 } from "@/lib/api/client";
 import {
   type AddManualCardRequest,
+  type BulkJobQueued,
   type AddManualCardResult,
   type CardCondition,
   type CardScanOrigin,
@@ -42,6 +43,7 @@ import {
   type UnmatchedCardsPage,
 } from "@magic-vault/shared";
 import { ApiStatusError } from "@/lib/api/api-status-error";
+import { announceQueuedBulkJob } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 import type {
   CardSaveResult,
   ScanSaveOptions,
@@ -347,40 +349,48 @@ export async function autoCheckCollectionReviewCards(
 export async function acceptCollectionCardReviews(
   guid: string,
   request: ReviewAcceptRequest,
-): Promise<Result<ReviewAcceptResult>> {
-  return apiPost<Result<ReviewAcceptResult>>(
-    `/api/collections/${guid}/cards/accept-review`,
-    request,
+): Promise<Result<ReviewAcceptResult & BulkJobQueued>> {
+  return announceQueuedBulkJob(
+    await apiPost<Result<ReviewAcceptResult & BulkJobQueued>>(
+      `/api/collections/${guid}/cards/accept-review`,
+      request,
+    ),
   );
 }
 
 export async function setCollectionCardTags(
   guid: string,
   request: SetCardTagsRequest,
-): Promise<Result<{ changedScanIds: string[] }>> {
-  return apiPost<Result<{ changedScanIds: string[] }>>(
-    `/api/collections/${guid}/cards/tags`,
-    request,
+): Promise<Result<{ changedScanIds: string[] } & BulkJobQueued>> {
+  return announceQueuedBulkJob(
+    await apiPost<Result<{ changedScanIds: string[] } & BulkJobQueued>>(
+      `/api/collections/${guid}/cards/tags`,
+      request,
+    ),
   );
 }
 
 export async function removeCollectionCards(
   guid: string,
   scanIds: string[],
-): Promise<Result<null>> {
-  return apiPost<Result<null>>(`/api/collections/${guid}/cards/remove-bulk`, {
-    scanIds,
-  });
+): Promise<Result<BulkJobQueued | null>> {
+  return announceQueuedBulkJob(
+    await apiPost<Result<BulkJobQueued | null>>(`/api/collections/${guid}/cards/remove-bulk`, {
+      scanIds,
+    }),
+  );
 }
 
 export async function moveCollectionCardsToCollection(
   guid: string,
   scanIds: string[],
   targetCollectionGuid: string,
-): Promise<Result<MoveCardsToCollectionResult>> {
-  return apiPost<Result<MoveCardsToCollectionResult>>(
-    `/api/collections/${guid}/cards/move-to-collection`,
-    { scanIds, targetCollectionGuid },
+): Promise<Result<MoveCardsToCollectionResult & BulkJobQueued>> {
+  return announceQueuedBulkJob(
+    await apiPost<Result<MoveCardsToCollectionResult & BulkJobQueued>>(
+      `/api/collections/${guid}/cards/move-to-collection`,
+      { scanIds, targetCollectionGuid },
+    ),
   );
 }
 
@@ -398,22 +408,26 @@ export async function setCollectionCardsCondition(
   guid: string,
   scanIds: string[],
   condition: CardCondition,
-): Promise<Result<null>> {
-  return apiPost<Result<null>>(`/api/collections/${guid}/cards/condition`, {
-    scanIds,
-    condition,
-  });
+): Promise<Result<BulkJobQueued | null>> {
+  return announceQueuedBulkJob(
+    await apiPost<Result<BulkJobQueued | null>>(`/api/collections/${guid}/cards/condition`, {
+      scanIds,
+      condition,
+    }),
+  );
 }
 
 export async function setCollectionCardsFoilType(
   guid: string,
   scanIds: string[],
   foilType: string | null,
-): Promise<Result<null>> {
-  return apiPost<Result<null>>(`/api/collections/${guid}/cards/foil`, {
-    scanIds,
-    foilType,
-  });
+): Promise<Result<BulkJobQueued | null>> {
+  return announceQueuedBulkJob(
+    await apiPost<Result<BulkJobQueued | null>>(`/api/collections/${guid}/cards/foil`, {
+      scanIds,
+      foilType,
+    }),
+  );
 }
 
 export async function clearCollectionCards(

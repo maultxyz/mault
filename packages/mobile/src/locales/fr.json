@@ -1441,8 +1441,10 @@
     "saveAndNext": "Enregistrer et continuer",
     "shareLinkFailed": "Impossible de partager un lien pour cette carte.",
     "reviewProgress": "Vérification {{index}} sur {{total}}",
-    "similarMatches": "Correspondances similaires",
-    "similarMatchesHint": "Plusieurs correspondances proches. Touche la bonne version.",
+    "similarMatches": "Cartes que votre scan pourrait être",
+    "similarMatchesHint": "Votre scan ressemblait à plusieurs cartes. Celle marquée Correspondance actuelle est la carte enregistrée. Si elle est fausse, touchez la bonne carte ici.",
+    "currentMatch": "Correspondance actuelle",
+    "largerMatchCards": "Cartes plus grandes",
     "confirmCorrection": {
       "title": "Changer cette carte ?",
       "description": "{{from}} ({{fromPrinting}}) sera remplacée par {{to}} ({{toPrinting}}).",
@@ -1453,6 +1455,8 @@
     "foilNone": "Non foil",
     "stamp": "Tampon",
     "stampNone": "Sans tampon",
+    "edition": "Édition",
+    "editionNone": "Non définie",
     "condition": "Condition",
     "language": "Langue",
     "allLanguages": "Toutes les langues",
@@ -1480,8 +1484,8 @@
     },
     "name": "Nom",
     "actions": "Actions de la carte",
-    "similarMatchesCount_one": "{{count}} correspondance similaire",
-    "similarMatchesCount_other": "{{count}} correspondances similaires",
+    "similarMatchesCount_one": "{{count}} carte que votre scan pourrait être",
+    "similarMatchesCount_other": "{{count}} cartes que votre scan pourrait être",
     "reviewAcceptFailed": "Impossible de valider la carte précédente",
     "share": "Copier le lien de partage",
     "shareLinkCopied": "Lien de partage copié. Toute personne qui l’a peut voir cette carte.",
@@ -1816,6 +1820,14 @@
       "uniqueByPrinting": "Pas d'impressions en double",
       "uniqueByName": "Pas de noms en double",
       "uniqueByField": "Pas de {{field}} en double",
+      "copyLimitLabel": "Copies d'une carte dans un paquet",
+      "copyLimitDescription": "Choisissez ce qui fait que deux cartes sont la même carte, puis indiquez combien de copies supplémentaires un paquet peut contenir. Limiter par nom compte chaque impression d'une carte comme la même carte.",
+      "copyLimitAllow": "Aucune limite",
+      "copyLimitPrinting": "Limiter par impression",
+      "copyLimitName": "Limiter par nom",
+      "copyLimitField": "Limiter par {{field}}",
+      "allowedDuplicatesLabel": "Copies supplémentaires autorisées par carte",
+      "allowedDuplicatesDescription": "Combien de fois de plus la même carte peut aller dans un paquet. 0 garde chaque carte unique, 1 permet à chaque carte d'apparaître deux fois.",
       "siftLabel": "Mettre des cartes de côté",
       "siftDescription": "Les cartes qui correspondent à ces règles vont dans le premier bac au lieu d'un paquet",
       "siftHint": "Les cartes qui correspondent à ces règles vont dans le bac {{bin}}. Les autres bacs construisent des paquets avec le reste.",
@@ -4487,7 +4499,9 @@
         "pathLabel": "Chemin de donnée",
         "pathPlaceholder": "prices.usd",
         "optionsLabel": "Options",
-        "optionsPlaceholder": "commune, rare"
+        "optionsPlaceholder": "commune, rare",
+        "missingCountsAsZeroLabel": "Valeur manquante comptée comme 0",
+        "missingCountsAsZeroDescription": "Les cartes sans cette valeur comptent comme 0 dans les règles supérieur à et inférieur à."
       },
       "fieldTypes": {
         "string": "Texte",
@@ -5320,6 +5334,11 @@
       "acceptDescription_other": "Ajouter {{count}} cartes de {{name}} à votre stock. Le coût d'achat de chaque carte est fixé d'après son offre.",
       "acceptConfirm": "Accepter pour {{amount}}",
       "accepted": "Entrée de stock terminée",
+      "acceptProgress": {
+        "finishedTitle": "Entrée de stock terminée",
+        "finished_one": "{{count}} carte a maintenant son coût enregistré et compte dans le stock.",
+        "finished_other": "Les {{count}} cartes ont maintenant leur coût enregistré et comptent dans le stock."
+      },
       "overrideLabel": "Utiliser un autre total",
       "overrideAmount": "Total en espèces",
       "costBasisNote": "Coût d'achat enregistré : {{amount}}",
@@ -6226,6 +6245,121 @@
       "loadFailed": "Impossible de charger les personnes bloquées.",
       "unblockTitle": "Débloquer {{name}} ?",
       "unblockDescription": "Cette personne pourra de nouveau vous envoyer des offres d'échange et des demandes de réservation."
+    }
+  },
+  "setupGuide": {
+    "title": "Configurer Mault",
+    "progress": "Étape {{current}} sur {{total}}",
+    "skip": "Passer la configuration",
+    "continue": "Continuer",
+    "welcome": {
+      "title": "Bienvenue sur Mault",
+      "description": "Scannez vos cartes avec votre téléphone pour les identifier, voir leur valeur et garder toutes vos collections au même endroit. La configuration prend environ une minute.",
+      "start": "Commencer"
+    },
+    "collection": {
+      "title": "Créez votre première collection",
+      "description": "Les collections gardent vos cartes organisées, par exemple une par jeu, classeur ou boîte. Vos scans sont enregistrés dans une collection.",
+      "create": "Nouvelle collection",
+      "createdDescription": "Vos scans sont enregistrés ici. Vous pouvez ajouter d'autres collections à tout moment.",
+      "created": "{{name}} est prête"
+    },
+    "camera": {
+      "title": "Autoriser l'accès à la caméra",
+      "description": "Mault utilise la caméra de votre téléphone pour identifier les cartes pendant le scan.",
+      "allow": "Autoriser la caméra",
+      "granted": "L'accès à la caméra est activé",
+      "blocked": "L'accès à la caméra est désactivé. Activez-le pour Mault dans les réglages de votre téléphone."
+    },
+    "done": {
+      "title": "Prêt à scanner",
+      "description": "Posez une carte à plat sous une bonne lumière et tenez votre téléphone au-dessus. Mault identifie la carte et l'enregistre dans votre collection.",
+      "startScanning": "Commencer à scanner"
+    },
+    "entry": "Guide de configuration",
+    "entrySubtitle": "Refaire les premières étapes"
+  },
+  "bulkJobs": {
+    "stopped": "Interrompu",
+    "stoppedHint": "Interrompu avant la fin. Ouvrez-le pour réessayer.",
+    "failedTitle": "Interrompu : {{task}}",
+    "failed": "{{processed}} cartes sur {{total}} étaient traitées avant l'interruption. Réessayez pour terminer le reste. Les cartes déjà traitées le restent.",
+    "retry": "Réessayer",
+    "retryFailed": "Impossible de relancer. Réessayez.",
+    "started": "En cours en arrière-plan",
+    "startedDescription_one": "{{count}} carte. Vous serez prévenu à la fin.",
+    "startedDescription_other": "{{count}} cartes. Vous serez prévenu à la fin.",
+    "finishedDescription_one": "{{count}} carte traitée.",
+    "finishedDescription_other": "{{count}} cartes traitées.",
+    "failedToastDescription": "Les cartes déjà traitées le restent. Réessayez pour terminer le reste.",
+    "open": "Ouvrir",
+    "progressLabel": "Progression de la mise à jour en arrière-plan",
+    "counts": "{{processed}} cartes sur {{total}} traitées",
+    "leaveHint": "Vous pouvez quitter cet écran. Vous serez prévenu à la fin.",
+    "task": {
+      "intakeAccept": "Finalisation de l'entrée de stock pour {{name}}",
+      "intakeTransfer": "Déplacement des cartes de {{name}} vers {{target}}",
+      "intakeCancel": "Annulation de l'entrée de stock pour {{name}}",
+      "condition": "Modification de l'état dans {{name}}",
+      "foil": "Modification de la finition dans {{name}}",
+      "tags": "Mise à jour des étiquettes dans {{name}}",
+      "move": "Déplacement des cartes de {{name}} vers {{target}}",
+      "acceptReview": "Acceptation des vérifications dans {{name}}",
+      "remove": "Retrait des cartes de {{name}}",
+      "collectionToLocation": "Rangement de {{target}} dans {{name}}",
+      "cardsToLocation": "Rangement des cartes dans {{name}}"
+    },
+    "running": {
+      "intakeAccept": "Finalisation de l'entrée de stock pour {{name}} : {{percent}} %",
+      "intakeTransfer": "Déplacement des cartes de {{name}} vers {{target}} : {{percent}} %",
+      "intakeCancel": "Annulation de l'entrée de stock pour {{name}} : {{percent}} %",
+      "condition": "Modification de l'état dans {{name}} : {{percent}} %",
+      "foil": "Modification de la finition dans {{name}} : {{percent}} %",
+      "tags": "Mise à jour des étiquettes dans {{name}} : {{percent}} %",
+      "move": "Déplacement des cartes de {{name}} vers {{target}} : {{percent}} %",
+      "acceptReview": "Acceptation des vérifications dans {{name}} : {{percent}} %",
+      "remove": "Retrait des cartes de {{name}} : {{percent}} %",
+      "collectionToLocation": "Rangement de {{target}} dans {{name}} : {{percent}} %",
+      "cardsToLocation": "Rangement des cartes dans {{name}} : {{percent}} %"
+    },
+    "status": {
+      "intakeAccept": "Finalisation : {{percent}} %",
+      "intakeTransfer": "Déplacement : {{percent}} %",
+      "intakeCancel": "Annulation : {{percent}} %",
+      "condition": "Mise à jour : {{percent}} %",
+      "foil": "Mise à jour : {{percent}} %",
+      "tags": "Mise à jour : {{percent}} %",
+      "move": "Déplacement : {{percent}} %",
+      "acceptReview": "Mise à jour : {{percent}} %",
+      "remove": "Retrait : {{percent}} %",
+      "collectionToLocation": "Rangement : {{percent}} %",
+      "cardsToLocation": "Rangement : {{percent}} %"
+    },
+    "steps": {
+      "intakeAccept": "Enregistrement du coût de chaque carte et ajout des cartes au stock.",
+      "intakeTransfer": "Déplacement des cartes de l'entrée de stock vers {{target}}.",
+      "intakeCancel": "Retrait des cartes de l'entrée de stock.",
+      "condition": "Application de l'état aux cartes sélectionnées.",
+      "foil": "Application de la finition aux cartes sélectionnées.",
+      "tags": "Mise à jour des étiquettes des cartes sélectionnées.",
+      "move": "Déplacement des cartes sélectionnées vers {{target}}.",
+      "acceptReview": "Marquage des cartes sélectionnées comme vérifiées.",
+      "remove": "Retrait des cartes sélectionnées.",
+      "collectionToLocation": "Rangement de toutes les cartes de {{target}} dans {{name}}, dans l'ordre de scan.",
+      "cardsToLocation": "Rangement des cartes sélectionnées dans {{name}}, dans l'ordre de scan."
+    },
+    "finished": {
+      "intakeAccept": "Entrée de stock pour {{name}} terminée",
+      "intakeTransfer": "Cartes de {{name}} déplacées vers {{target}}",
+      "intakeCancel": "Entrée de stock pour {{name}} annulée",
+      "condition": "État mis à jour dans {{name}}",
+      "foil": "Finition mise à jour dans {{name}}",
+      "tags": "Étiquettes mises à jour dans {{name}}",
+      "move": "Cartes déplacées de {{name}} vers {{target}}",
+      "acceptReview": "Vérifications acceptées dans {{name}}",
+      "remove": "Cartes retirées de {{name}}",
+      "collectionToLocation": "{{target}} rangée dans {{name}}",
+      "cardsToLocation": "Cartes rangées dans {{name}}"
     }
   }
 }
