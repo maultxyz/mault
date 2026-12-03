@@ -3,8 +3,11 @@ import { Callout } from "@/components/callout";
 import { EmptyState } from "@/components/empty-state";
 import { SettingsSection } from "@/components/settings-section";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import {
   Select,
   SelectContent,
@@ -54,6 +57,7 @@ export function GameFieldDefinitionsEditor() {
   const gameKey = useWatch({ control, name: "key" });
   const rows = useWatch({ control, name: "fieldDefinitions" });
   const [showSample, setShowSample] = useState(false);
+  const isMissingNumbersAsZeroEnabled = useFeatureFlag("missingNumbersAsZero");
 
   const fieldTypeOptions = GAME_FIELD_TYPES.map((value) => ({
     value,
@@ -73,6 +77,7 @@ export function GameFieldDefinitionsEditor() {
         type: picked.type,
         path: picked.path,
         optionsText: "",
+        missingCountsAsZero: false,
       },
       { shouldFocus: false },
     );
@@ -110,6 +115,7 @@ export function GameFieldDefinitionsEditor() {
                 type: "string",
                 path: "",
                 optionsText: "",
+                missingCountsAsZero: false,
               })
             }
           >
@@ -238,6 +244,24 @@ export function GameFieldDefinitionsEditor() {
                           {...register(`fieldDefinitions.${index}.optionsText`)}
                         />
                       )}
+                      {isMissingNumbersAsZeroEnabled &&
+                        rows?.[index]?.type === "numeric" && (
+                          <Controller
+                            control={control}
+                            name={`fieldDefinitions.${index}.missingCountsAsZero`}
+                            render={({ field }) => (
+                              <Label className="flex items-center gap-2 py-1.5 font-normal">
+                                <Checkbox
+                                  checked={field.value}
+                                  onCheckedChange={(checked) =>
+                                    field.onChange(checked === true)
+                                  }
+                                />
+                                {t("fieldDefinitionsEditor.missingCountsAsZero")}
+                              </Label>
+                            )}
+                          />
+                        )}
                     </TableCell>
                     <TableCell>
                       <Button

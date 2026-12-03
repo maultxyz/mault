@@ -30,6 +30,7 @@ export function toGameFormValues(game?: Game | null): GameFormValues {
       type: f.type,
       path: f.path,
       optionsText: f.options?.map((o) => o.value).join(", ") ?? "",
+      missingCountsAsZero: f.missingCountsAsZero ?? false,
       originalField: f.field,
     })),
   };
@@ -67,6 +68,7 @@ export function toFieldDefinitions(
       type: f.type,
       path: f.path.trim(),
       options,
+      missingCountsAsZero: f.missingCountsAsZero,
     });
   });
 }

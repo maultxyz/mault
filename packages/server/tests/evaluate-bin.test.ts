@@ -24,6 +24,7 @@ import {
   type FieldMeta,
   type RepackSlot,
   withScanRuleFields,
+  withStoredMissingCountsAsZero,
 } from "@magic-vault/shared";
 
 const fields: FieldMeta[] = [
@@ -85,6 +86,39 @@ test("cheap and missing-price cards retain their color assignment", () => {
   for (const price of ["0.99", null, undefined, "unknown"]) {
     assert.equal(evaluateCardBin({ colors: ["U"], prices: { usd: price } }, configs, fields), colors[1]);
   }
+});
+
+test("a missing number counts as 0 only on fields marked missingCountsAsZero", () => {
+  const trainer = { name: "Professor's Research" };
+  const hpCheck = (missingCountsAsZero: boolean | undefined, operator: ConditionOperator, value: number) =>
+    evaluateCondition(
+      trainer,
+      { id: "c", field: "hp", operator, value },
+      [buildFieldDefinition({ field: "hp", label: "HP", type: "numeric", path: "hp", missingCountsAsZero })],
+    );
+
+  assert.equal(hpCheck(true, "lt", 100), true);
+  assert.equal(hpCheck(true, "lte", 0), true);
+  assert.equal(hpCheck(true, "gte", 100), false);
+  assert.equal(hpCheck(true, "gt", 0), false);
+  assert.equal(hpCheck(false, "lt", 100), false);
+  assert.equal(hpCheck(undefined, "lt", 100), false);
+  assert.equal(evaluateCondition({ hp: 120 }, { id: "c", field: "hp", operator: "gte", value: 100 }, [
+    buildFieldDefinition({ field: "hp", label: "HP", type: "numeric", path: "hp", missingCountsAsZero: true }),
+  ]), true);
+});
+
+test("game edits keep the stored missingCountsAsZero when a client omits it or the flag is off", () => {
+  const stored = [buildFieldDefinition({ field: "hp", label: "HP", type: "numeric", path: "hp", missingCountsAsZero: true })];
+  const fromOldClient = [buildFieldDefinition({ field: "hit_points", label: "HP", type: "numeric", path: "hp" })];
+  const turnedOff = [buildFieldDefinition({ field: "hp", label: "HP", type: "numeric", path: "hp", missingCountsAsZero: false })];
+  const asText = [buildFieldDefinition({ field: "hp", label: "HP", type: "string", path: "hp" })];
+
+  assert.equal(withStoredMissingCountsAsZero(fromOldClient, stored, { hp: "hit_points" }, true)[0].missingCountsAsZero, true);
+  assert.equal(withStoredMissingCountsAsZero(turnedOff, stored, {}, true)[0].missingCountsAsZero, false);
+  assert.equal(withStoredMissingCountsAsZero(turnedOff, stored, {}, false)[0].missingCountsAsZero, true);
+  assert.equal(withStoredMissingCountsAsZero(stored, [], {}, false)[0].missingCountsAsZero, undefined);
+  assert.equal("missingCountsAsZero" in withStoredMissingCountsAsZero(asText, stored, {}, true)[0], false);
 });
 
 test("numeric rules compare ISO release dates by day, not by year", () => {

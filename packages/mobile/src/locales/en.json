@@ -4487,7 +4487,9 @@
         "pathLabel": "Data path",
         "pathPlaceholder": "prices.usd",
         "optionsLabel": "Options",
-        "optionsPlaceholder": "common, rare"
+        "optionsPlaceholder": "common, rare",
+        "missingCountsAsZeroLabel": "Missing counts as 0",
+        "missingCountsAsZeroDescription": "Cards without this value count as 0 in greater-than and less-than rules."
       },
       "fieldTypes": {
         "string": "String",

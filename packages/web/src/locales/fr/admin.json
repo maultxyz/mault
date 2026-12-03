@@ -913,6 +913,10 @@
       "mobileSetupGuide": {
         "name": "Guide de configuration mobile",
         "description": "Assistant de configuration affiché une fois sur téléphone (application mobile et web mobile) aux nouvelles organisations sans cartes : accueil, première collection, accès à la caméra, puis l'onglet Scan. À relancer depuis Plus > Guide de configuration."
+      },
+      "missingNumbersAsZero": {
+        "name": "Les nombres manquants comptent comme 0",
+        "description": "Ajoute une option aux champs numériques des jeux (éditeur de jeux de l'admin, web et application) pour que les cartes sans valeur comptent comme 0 dans les règles supérieur à et inférieur à, par exemple les cartes Pokémon sans PV. Les champs sans l'option continuent d'envoyer ces cartes vers d'autres bacs."
       }
     }
   },

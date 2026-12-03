@@ -1,5 +1,6 @@
-import { PLATFORM_STAFF_ROLES } from "@magic-vault/shared";
+import { PLATFORM_STAFF_ROLES, withStoredMissingCountsAsZero } from "@magic-vault/shared";
 import type { FieldMeta, GameInput } from "@magic-vault/shared";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { db } from "../../db";
@@ -52,21 +53,27 @@ export const editGameRoute = new Hono<AppEnv>().put(
       }
       if (newKey !== undefined) updates.key = newKey;
       if (name !== undefined) updates.name = name.trim();
-      if (fieldDefinitions !== undefined)
-        updates.fieldDefinitions = fieldDefinitions;
-      if (apiDocsUrl !== undefined)
-        updates.apiDocsUrl = apiDocsUrl?.trim() || null;
-      if (cardThickness !== undefined) updates.cardThickness = cardThickness;
-      if (isActive !== undefined) updates.isActive = isActive;
-
+      const storedFieldDefinitions = target.fieldDefinitions as FieldMeta[];
       const renames =
         fieldDefinitions !== undefined
           ? validFieldRenames(
               fieldRenames,
-              target.fieldDefinitions as FieldMeta[],
+              storedFieldDefinitions,
               fieldDefinitions,
             )
           : {};
+
+      if (fieldDefinitions !== undefined)
+        updates.fieldDefinitions = withStoredMissingCountsAsZero(
+          fieldDefinitions,
+          storedFieldDefinitions,
+          renames,
+          isFeatureEnabled("missingNumbersAsZero", { orgId: null, isStaff: true }),
+        );
+      if (apiDocsUrl !== undefined)
+        updates.apiDocsUrl = apiDocsUrl?.trim() || null;
+      if (cardThickness !== undefined) updates.cardThickness = cardThickness;
+      if (isActive !== undefined) updates.isActive = isActive;
 
       const row = await db.transaction(async (tx) => {
         const [updated] = await tx

@@ -9,6 +9,7 @@ const exportedFieldSchema = z.object({
   options: z
     .array(z.object({ value: z.string().min(1), label: z.string().min(1) }))
     .optional(),
+  missingCountsAsZero: z.boolean().optional(),
 });
 
 const exportedGameSchema = z.object({

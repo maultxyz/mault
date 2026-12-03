@@ -54,6 +54,7 @@ export interface FieldMeta {
   path: string;
   operators: { value: ConditionOperator; label: string }[];
   options?: FieldOption[];
+  missingCountsAsZero?: boolean;
 }
 
 export function isRuleGroup(

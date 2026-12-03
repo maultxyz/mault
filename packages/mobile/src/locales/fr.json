@@ -4487,7 +4487,9 @@
         "pathLabel": "Chemin de donnée",
         "pathPlaceholder": "prices.usd",
         "optionsLabel": "Options",
-        "optionsPlaceholder": "commune, rare"
+        "optionsPlaceholder": "commune, rare",
+        "missingCountsAsZeroLabel": "Valeur manquante comptée comme 0",
+        "missingCountsAsZeroDescription": "Les cartes sans cette valeur comptent comme 0 dans les règles supérieur à et inférieur à."
       },
       "fieldTypes": {
         "string": "Texte",

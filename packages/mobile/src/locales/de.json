@@ -4487,7 +4487,9 @@
         "pathLabel": "Datenpfad",
         "pathPlaceholder": "prices.usd",
         "optionsLabel": "Optionen",
-        "optionsPlaceholder": "common, rare"
+        "optionsPlaceholder": "common, rare",
+        "missingCountsAsZeroLabel": "Fehlender Wert zählt als 0",
+        "missingCountsAsZeroDescription": "Karten ohne diesen Wert zählen in Größer-als- und Kleiner-als-Regeln als 0."
       },
       "fieldTypes": {
         "string": "Text",

@@ -95,6 +95,16 @@ export function getCardValue(
     : (value as string | number);
 }
 
+function comparableCardNumber(
+  cardValue: string | number | string[] | null,
+  field: BinCondition["field"],
+  fieldDefinitions: FieldMeta[],
+): number | null {
+  if (cardValue !== null) return comparableConditionNumber(cardValue);
+  const meta = fieldDefinitions.find((f) => f.field === field);
+  return meta?.missingCountsAsZero ? 0 : null;
+}
+
 function isNullish(value: string | number | string[] | null): boolean {
   if (value === null) return true;
   if (typeof value === "string") return value === "";
@@ -141,6 +151,7 @@ export function evaluateCondition(
   const valueList = normalizeList(value);
   const valueIsList = Array.isArray(value);
   const cardListsAnyValue = cardList.some((v) => valueList.includes(v));
+  const cardNumber = comparableCardNumber(cardValue, condition.field, fieldDefinitions);
 
   switch (operator) {
     case "equals":
@@ -162,16 +173,16 @@ export function evaluateCondition(
       return cardText.endsWith(valueText);
 
     case "gt":
-      return cardValue !== null && comparableConditionNumber(cardValue) > comparableConditionNumber(value);
+      return cardNumber !== null && cardNumber > comparableConditionNumber(value);
 
     case "gte":
-      return cardValue !== null && comparableConditionNumber(cardValue) >= comparableConditionNumber(value);
+      return cardNumber !== null && cardNumber >= comparableConditionNumber(value);
 
     case "lt":
-      return cardValue !== null && comparableConditionNumber(cardValue) < comparableConditionNumber(value);
+      return cardNumber !== null && cardNumber < comparableConditionNumber(value);
 
     case "lte":
-      return cardValue !== null && comparableConditionNumber(cardValue) <= comparableConditionNumber(value);
+      return cardNumber !== null && cardNumber <= comparableConditionNumber(value);
 
     case "is_null":
       return isNullish(cardValue);

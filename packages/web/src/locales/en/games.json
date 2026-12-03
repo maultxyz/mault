@@ -99,6 +99,7 @@
     "labelPlaceholder": "Rarity",
     "dataPathPlaceholder": "prices.usd",
     "optionsPlaceholder": "common, rare",
+    "missingCountsAsZero": "Missing counts as 0",
     "pickFromSample": "Pick from a card",
     "hideSample": "Hide card browser",
     "removeField": "Remove field",

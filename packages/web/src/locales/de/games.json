@@ -99,6 +99,7 @@
     "labelPlaceholder": "Seltenheit",
     "dataPathPlaceholder": "prices.usd",
     "optionsPlaceholder": "common, rare",
+    "missingCountsAsZero": "Fehlender Wert zählt als 0",
     "pickFromSample": "Aus einer Karte wählen",
     "hideSample": "Kartenbrowser ausblenden",
     "removeField": "Feld entfernen",

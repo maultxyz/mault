@@ -60,6 +60,7 @@ export interface GameFieldDefinitionDraft {
   type: FieldType;
   path: string;
   optionsText: string;
+  missingCountsAsZero: boolean;
   originalField?: string;
 }
 

@@ -913,6 +913,10 @@
       "mobileSetupGuide": {
         "name": "Einrichtungshilfe auf dem Handy",
         "description": "Einrichtungsassistent, der neuen Organisationen ohne Karten einmal auf dem Handy (mobile App und mobiles Web) angezeigt wird: Begrüßung, erste Sammlung, Kamerazugriff, dann der Scan-Tab. Neu starten über Mehr > Einrichtungshilfe."
+      },
+      "missingNumbersAsZero": {
+        "name": "Fehlende Zahlen zählen als 0",
+        "description": "Fügt numerischen Spielfeldern eine Option hinzu (Spiele-Editor im Admin, Web und App), damit Karten ohne Wert in Größer-als- und Kleiner-als-Regeln als 0 zählen, zum Beispiel Pokémon-Karten ohne KP. Felder ohne die Option schicken solche Karten weiterhin in andere Fächer."
       }
     }
   },
