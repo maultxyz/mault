@@ -23,6 +23,7 @@ import {
 import { MILO_EMBEDDING_DIM } from "../src/lib/constants/card-search";
 import { scryfallPrintingMarkGroups } from "../src/lib/printing-marks/groups";
 import { rankByPrintingMarks } from "../src/lib/printing-marks/ranking";
+import { serializePiScanApiBody } from "../src/lib/pi-scan/api";
 import type { PrintingMarkReferenceSet } from "../src/lib/interfaces/printing-marks";
 
 const WIDTH = 488;
@@ -276,4 +277,45 @@ test("a Riftbound P after the collector number marks a promo", () => {
     false,
   );
   assert.equal(readRiftboundPromoMarker("Polar Engine Studio"), null);
+});
+
+test("host JSON preserves printing-mark ranking and exact evidence", () => {
+  const references: PrintingMarkReferenceSet = {
+    version: "test",
+    byRegion: new Map([
+      [
+        "listIcon",
+        new Map([
+          ["list", listIconReference(true)!],
+          ["plain", listIconReference(false)!],
+        ]),
+      ],
+    ]),
+  };
+  const candidates = [
+    { cardId: "regular", groups: { listIcon: "plain" } },
+    { cardId: "list", groups: { listIcon: "list" } },
+  ];
+  for (const hasIcon of [true, false]) {
+    const image = card(99, hasIcon);
+    const grids = scanPrintingMarkGrids(
+      image,
+      wholeImageHomography(image),
+      "mtg",
+      "upright",
+    );
+    const before = rankByPrintingMarks(grids, references, candidates);
+    const parsed = JSON.parse(
+      serializePiScanApiBody({
+        printingMarkGrids: grids,
+        preferredSetCodes: ["clb"],
+      }),
+    );
+    assert.deepEqual(parsed.preferredSetCodes, ["clb"]);
+    assert.deepEqual(
+      rankByPrintingMarks(parsed.printingMarkGrids, references, candidates),
+      before,
+    );
+    assert.equal(before.winnerCardId, hasIcon ? "list" : null);
+  }
 });
