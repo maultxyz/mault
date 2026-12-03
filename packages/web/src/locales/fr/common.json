@@ -318,7 +318,9 @@
     "theme": "Thème",
     "about": "À propos",
     "privacyPolicy": "Politique de confidentialité",
-    "termsOfUse": "Conditions d'utilisation"
+    "termsOfUse": "Conditions d'utilisation",
+    "setupGuide": "Guide de configuration",
+    "setupGuideDescription": "Refaire les premières étapes"
   },
   "firmwareGate": {
     "requires": "Nécessite le firmware {{version}} ou plus récent. Mets à jour le firmware de ton trieur pour l'utiliser."

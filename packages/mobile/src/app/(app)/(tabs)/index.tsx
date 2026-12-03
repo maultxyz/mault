@@ -23,6 +23,7 @@ import { HomeCardRail } from "@/features/home/components/home-card-rail";
 import { HomeHero } from "@/features/home/components/home-hero";
 import { HomeHighlightRow } from "@/features/home/components/home-highlight-row";
 import { HomeTopCardsList } from "@/features/home/components/home-top-cards-list";
+import { useSetupGuideAutoStart } from "@/features/onboarding/api/use-setup-guide-auto-start";
 import { ScanCalendarHeatmap } from "@/features/home/components/scan-calendar-heatmap";
 import { useWarmScanModels } from "@/features/scanner/api/use-warm-scan-models";
 import { pendingTradeOffersQueryOptions } from "@/features/trade-offers/api/trade-offers";
@@ -56,6 +57,7 @@ export default function HomeScreen() {
   const locale = i18n.language;
   const compactCount = useCompactCount();
   const overviewData = overview.data;
+  useSetupGuideAutoStart(overviewData?.cardCount ?? null, isScreenFocused);
   const summaryData = summary.data;
   const collectionNames = new Map((collections.data ?? []).map((collection) => [collection.guid, collection.name]));
 

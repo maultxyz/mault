@@ -105,6 +105,7 @@ export default function AppLayout() {
           <Stack.Screen name="sent-trade-offer/[guid]" options={sheetOptions} />
           <Stack.Screen name="settings/delete-account" />
           <Stack.Screen name="organization-new" />
+          <Stack.Screen name="setup-guide" options={{ gestureEnabled: false }} />
           <Stack.Screen name="storage-pick-list" />
           <Stack.Screen name="business/index" />
           <Stack.Screen name="business/shop-catalog-edit" />

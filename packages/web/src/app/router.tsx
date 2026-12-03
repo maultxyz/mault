@@ -9,6 +9,7 @@ import {
   HOME_PATH,
   LIBRARY_PATH,
   MOBILE_ACCOUNT_PATH,
+  MOBILE_SETUP_PATH,
   MOBILE_SCAN_PAIR_PATH,
   MOBILE_SCAN_PATH,
   MOBILE_SORTER_PATH,
@@ -301,6 +302,9 @@ const ScanPairPage = lazyRoute(() => import("@/app/routes/app/scan-pair"));
 const SorterPage = lazyRoute(() => import("@/app/routes/app/sorter"));
 const MePage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/me"), ["health"]),
+);
+const MobileSetupPage = lazyRoute(
+  withNamespaces(() => import("@/app/routes/app/setup"), ["onboarding", "collections"]),
 );
 const SettingsLayout = lazyRoute(() => import("@/app/routes/app/settings/layout"));
 const SettingsIndexRedirect = lazyRoute(
@@ -1036,6 +1040,10 @@ export const routes: RouteObject[] = [
               {
                 path: MOBILE_ACCOUNT_PATH,
                 element: <MePage />,
+              },
+              {
+                path: MOBILE_SETUP_PATH,
+                element: <MobileSetupPage />,
               },
               {
                 path: PRICING_RULE_PATH_PATTERN,

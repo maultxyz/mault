@@ -10,6 +10,7 @@ import { widgetSummaryQueryOptions } from "@/features/home/api/widget-summary";
 import { HomeCardRail } from "@/features/home/components/home-card-rail";
 import { HomeDashboardSkeleton } from "@/features/home/components/home-dashboard-skeleton";
 import { HomeHighlightRow } from "@/features/home/components/home-highlight-row";
+import { useMobileSetupAutoStart } from "@/features/onboarding/api/use-mobile-setup-auto-start";
 import { ScanCalendarHeatmap } from "@/features/home/components/scan-calendar-heatmap";
 import { usePendingTradeOffers } from "@/features/trade-offers/api/trade-offers";
 import { ColumnChart } from "@/features/stats/components/column-chart";
@@ -54,6 +55,7 @@ export function HomeDashboard() {
   const pendingTradeOffers = usePendingTradeOffers();
   const locale = i18n.language;
   const overviewData = overview.data;
+  useMobileSetupAutoStart(overviewData?.cardCount ?? null);
   const summaryData = summary.data;
   const collectionPath = collectionViewPath;
   const isFirstRun = !overview.isError && overviewData?.collectionCount === 0 && collections.length === 0;

@@ -69,6 +69,7 @@ export const TUTORIAL_POSTER_FILE_NAME = "poster.jpg";
 
 export const TUTORIAL_PRESEEDED_LOCAL_STORAGE: Record<string, string> = {
   "magic-vault:onboarding-completed": "true",
+  "magic-vault:mobile-setup-completed": "true",
   "magic-vault:sorting-rules-tour-completed": "true",
   "magic-vault:calibration-tour-completed": "true",
   "magic-vault:repack-tour-completed": "true",

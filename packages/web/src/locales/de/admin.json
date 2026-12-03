@@ -909,6 +909,10 @@
       "ledRules": {
         "name": "LED-Regeln",
         "description": "Einstellungsseite für Regeln, die den LED-Streifen des Sortierers in einer Farbe und mit einem Effekt aufleuchten lassen, wenn eine gescannte Karte passt oder ein Scanner-Ereignis eintritt (Web, mobile App und Raspberry-Pi-Host). Braucht Firmware 2.15.0 und das Flag LED-Beleuchtung des Sortierers."
+      },
+      "mobileSetupGuide": {
+        "name": "Einrichtungshilfe auf dem Handy",
+        "description": "Einrichtungsassistent, der neuen Organisationen ohne Karten einmal auf dem Handy (mobile App und mobiles Web) angezeigt wird: Begrüßung, erste Sammlung, Kamerazugriff, dann der Scan-Tab. Neu starten über Mehr > Einrichtungshilfe."
       }
     }
   },

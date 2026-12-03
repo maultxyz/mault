@@ -318,7 +318,9 @@
     "theme": "Theme",
     "about": "About",
     "privacyPolicy": "Privacy policy",
-    "termsOfUse": "Terms of use"
+    "termsOfUse": "Terms of use",
+    "setupGuide": "Setup guide",
+    "setupGuideDescription": "Go through the first steps again"
   },
   "firmwareGate": {
     "requires": "Requires firmware {{version}} or newer. Update your sorter's firmware to use this."

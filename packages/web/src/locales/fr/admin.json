@@ -909,6 +909,10 @@
       "ledRules": {
         "name": "Règles LED",
         "description": "Page de réglages pour des règles qui font clignoter la bande LED du trieur dans une couleur et avec un effet quand une carte scannée correspond ou qu'un événement du scanner se produit (web, application mobile et hôte Raspberry Pi). Nécessite le firmware 2.15.0 et le flag Éclairage LED du trieur."
+      },
+      "mobileSetupGuide": {
+        "name": "Guide de configuration mobile",
+        "description": "Assistant de configuration affiché une fois sur téléphone (application mobile et web mobile) aux nouvelles organisations sans cartes : accueil, première collection, accès à la caméra, puis l'onglet Scan. À relancer depuis Plus > Guide de configuration."
       }
     }
   },

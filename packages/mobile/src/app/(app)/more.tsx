@@ -18,6 +18,7 @@ import { Surface } from "@/components/ui/surface";
 import { useRole } from "@/hooks/use-role";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
+import { useSetupGuideEnabled } from "@/features/onboarding/api/use-setup-guide-enabled";
 import { usePublishedOrgProfileUrl } from "@/features/org-profile/api/use-published-org-profile-url";
 import { usePendingSaves } from "@/features/scanner/api/use-pending-saves";
 import { useLanguagePreference } from "@/hooks/use-language-preference";
@@ -27,6 +28,7 @@ import { signOut, useSession } from "@/lib/auth/session";
 import { WEB_PRIVACY_POLICY_PATH, WEB_TERMS_OF_USE_PATH } from "@/lib/constants/auth";
 import { API_BASE, AUTH_PROVIDER, WEB_URL } from "@/lib/constants/config";
 import { APP_LANGUAGES, LANGUAGE_NAMES } from "@/lib/constants/i18n";
+import { SETUP_GUIDE_PATH } from "@/lib/constants/onboarding";
 import { PROFILE_INITIAL_BADGE_SIZE } from "@/lib/constants/account";
 import { THEME_PREFERENCES } from "@/lib/constants/ui";
 import type { LanguagePreference } from "@/lib/interfaces/i18n";
@@ -45,6 +47,7 @@ export default function MoreScreen() {
 
   const switchOrg = useSwitchOrg();
   const hasBusinessTools = useHasBusinessTools();
+  const isSetupGuideEnabled = useSetupGuideEnabled();
   const publicProfileUrl = usePublishedOrgProfileUrl();
   const onlyOrganization = organizations.length === 1 ? organizations[0] : null;
   const confirmSignOut = () =>
@@ -198,6 +201,14 @@ export default function MoreScreen() {
             subtitle={t("featureHighlights.entrySubtitle")}
             onPress={() => router.push("/whats-new")}
           />
+          {isSetupGuideEnabled && activeOrgId ? (
+            <ListRow
+              icon="help"
+              title={t("setupGuide.entry")}
+              subtitle={t("setupGuide.entrySubtitle")}
+              onPress={() => router.push(SETUP_GUIDE_PATH)}
+            />
+          ) : null}
           <ListRow
             icon="external"
             title={t("account.privacyPolicy")}

@@ -468,5 +468,35 @@
         "content": "Save to add the rule to your list. Then reprice your inventory from Pricing to apply it to cards you already have."
       }
     }
+  },
+  "mobileSetup": {
+    "title": "Set up Mault",
+    "progress": "Step {{current}} of {{total}}",
+    "skip": "Skip setup",
+    "continue": "Continue",
+    "welcome": {
+      "title": "Welcome to Mault",
+      "description": "Scan cards with your phone to identify them, see what they're worth and keep every collection in one place. Setup takes about a minute.",
+      "start": "Get started"
+    },
+    "collection": {
+      "title": "Create your first collection",
+      "description": "Collections keep your cards organized, for example one per game, binder or box. Your scans save to a collection.",
+      "create": "New collection",
+      "createdDescription": "Your scans save here. You can add more collections at any time.",
+      "created": "{{name}} is ready"
+    },
+    "camera": {
+      "title": "Allow camera access",
+      "description": "Mault uses your phone's camera to identify cards while you scan.",
+      "allow": "Allow camera",
+      "granted": "Camera access is on",
+      "blocked": "Camera access is blocked. Allow it for this site in your browser settings."
+    },
+    "done": {
+      "title": "You're ready to scan",
+      "description": "Lay a card flat in good light and hold your phone above it. Mault identifies the card and saves it to your collection.",
+      "startScanning": "Start scanning"
+    }
   }
 }

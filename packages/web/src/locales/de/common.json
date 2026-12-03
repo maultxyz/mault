@@ -318,7 +318,9 @@
     "theme": "Design",
     "about": "Info",
     "privacyPolicy": "Datenschutzerklärung",
-    "termsOfUse": "Nutzungsbedingungen"
+    "termsOfUse": "Nutzungsbedingungen",
+    "setupGuide": "Einrichtungshilfe",
+    "setupGuideDescription": "Die ersten Schritte noch einmal durchgehen"
   },
   "firmwareGate": {
     "requires": "Benötigt Firmware {{version}} oder neuer. Aktualisiere die Firmware deines Sortierers, um das zu nutzen."

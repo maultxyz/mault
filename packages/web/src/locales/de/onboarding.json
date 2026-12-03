@@ -468,5 +468,35 @@
         "content": "Speichere, um die Regel deiner Liste hinzuzufügen. Bepreise danach deinen Bestand unter Preise neu, um sie auf vorhandene Karten anzuwenden."
       }
     }
+  },
+  "mobileSetup": {
+    "title": "Mault einrichten",
+    "progress": "Schritt {{current}} von {{total}}",
+    "skip": "Einrichtung überspringen",
+    "continue": "Weiter",
+    "welcome": {
+      "title": "Willkommen bei Mault",
+      "description": "Scanne Karten mit deinem Handy, um sie zu erkennen, ihren Wert zu sehen und alle Sammlungen an einem Ort zu verwalten. Die Einrichtung dauert etwa eine Minute.",
+      "start": "Los geht's"
+    },
+    "collection": {
+      "title": "Lege deine erste Sammlung an",
+      "description": "Sammlungen halten deine Karten geordnet, zum Beispiel eine pro Spiel, Ordner oder Box. Deine Scans werden in einer Sammlung gespeichert.",
+      "create": "Neue Sammlung",
+      "createdDescription": "Deine Scans werden hier gespeichert. Du kannst jederzeit weitere Sammlungen anlegen.",
+      "created": "{{name}} ist bereit"
+    },
+    "camera": {
+      "title": "Kamerazugriff erlauben",
+      "description": "Mault nutzt die Kamera deines Handys, um Karten beim Scannen zu erkennen.",
+      "allow": "Kamera erlauben",
+      "granted": "Kamerazugriff ist aktiv",
+      "blocked": "Der Kamerazugriff ist blockiert. Erlaube ihn für diese Seite in den Einstellungen deines Browsers."
+    },
+    "done": {
+      "title": "Bereit zum Scannen",
+      "description": "Lege eine Karte bei gutem Licht flach hin und halte dein Handy darüber. Mault erkennt die Karte und speichert sie in deiner Sammlung.",
+      "startScanning": "Scannen starten"
+    }
   }
 }

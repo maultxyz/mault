@@ -909,6 +909,10 @@
       "ledRules": {
         "name": "LED rules",
         "description": "Settings page for rules that flash the sorter's LED strip in a color and effect when a scanned card matches or a scanner event happens (web, mobile app and Raspberry Pi host). Needs firmware 2.15.0 and the Sorter LED lights flag."
+      },
+      "mobileSetupGuide": {
+        "name": "Mobile setup guide",
+        "description": "Setup wizard shown once on phones (mobile app and mobile web) to new organizations with no cards: welcome, first collection, camera access, then the Scan tab. Restart it from More > Setup guide."
       }
     }
   },

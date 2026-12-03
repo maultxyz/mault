@@ -25,3 +25,4 @@ export const MATCH_VALIDATION_GUIDE_SEEN_KEY = "mault.match-validation-guide-see
 export const TORCH_STRENGTH_PERCENT_KEY = "mault.torch-strength-percent";
 export const TRADE_GUEST_KEY = "mault.trade-guest-key";
 export const RASPBERRY_PI_SCAN_START_VALUES_KEY_PREFIX = "mault.raspberry-pi-scan-start.";
+export const SETUP_GUIDE_COMPLETED_KEY = "mault.setup-guide-completed";
