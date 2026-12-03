@@ -76,6 +76,7 @@ export const CARD_TECHNICAL_DETAILS_STORAGE_KEY =
   "magic-vault:card-technical-details";
 export const LARGE_MATCH_CARDS_STORAGE_KEY = "magic-vault:large-match-cards";
 export const CARD_OCR_REGIONS_STORAGE_KEY = "magic-vault:card-ocr-regions";
+export const REVIEW_OCR_REGIONS_HIDDEN_STORAGE_KEY = "magic-vault:review-ocr-regions-hidden";
 export const CARD_DETAIL_VIEW_MODE_STORAGE_KEY = "magic-vault:card-detail-view-mode";
 
 export const BLE_DEVICE_MAP_STORAGE_KEY = "magic-vault:ble-device-map";

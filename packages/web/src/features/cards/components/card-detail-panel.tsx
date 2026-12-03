@@ -93,6 +93,7 @@ import {
   CARD_OCR_REGIONS_STORAGE_KEY,
   CARD_TECHNICAL_DETAILS_STORAGE_KEY,
   LARGE_MATCH_CARDS_STORAGE_KEY,
+  REVIEW_OCR_REGIONS_HIDDEN_STORAGE_KEY,
 } from "@/lib/constants/storage-keys";
 import { cn } from "@/lib/utils";
 import {
@@ -232,16 +233,23 @@ export function CardDetailPanel({
     CARD_OCR_REGIONS_STORAGE_KEY,
   );
   const [sessionShowOcrRegions, setSessionShowOcrRegions] = useState(false);
-  const showOcrRegions = startsWithOcrRegionsHidden
-    ? sessionShowOcrRegions
-    : persistedShowOcrRegions;
-  const setShowOcrRegions = startsWithOcrRegionsHidden
-    ? setSessionShowOcrRegions
-    : setPersistedShowOcrRegions;
+  const [hidesReviewOcrRegions, setHidesReviewOcrRegions] = usePersistedFlag(
+    REVIEW_OCR_REGIONS_HIDDEN_STORAGE_KEY,
+  );
+  const showOcrRegions = reviewMode
+    ? !hidesReviewOcrRegions
+    : startsWithOcrRegionsHidden
+      ? sessionShowOcrRegions
+      : persistedShowOcrRegions;
+  const setShowOcrRegions = (shows: boolean) => {
+    if (reviewMode) setHidesReviewOcrRegions(!shows);
+    else if (startsWithOcrRegionsHidden) setSessionShowOcrRegions(shows);
+    else setPersistedShowOcrRegions(shows);
+  };
   const [showTechnicalDetails, handleTechnicalDetailsChange] = usePersistedFlag(
     CARD_TECHNICAL_DETAILS_STORAGE_KEY,
   );
-  const ocrRegionsVisible = !isMobile && (reviewMode || showOcrRegions);
+  const ocrRegionsVisible = !isMobile && showOcrRegions;
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerView, setViewerView] = useState<CardImageViewerView>("scan");
 
@@ -786,7 +794,7 @@ export function CardDetailPanel({
     </>
   );
 
-  const displayToggles = !reviewMode && (
+  const displayToggles = (
     <>
       {capturedImageUrl && (
         <div className="flex items-center gap-2 whitespace-nowrap">
@@ -799,7 +807,7 @@ export function CardDetailPanel({
           />
         </div>
       )}
-      {scanId && (
+      {scanId && !reviewMode && (
         <div className="flex items-center gap-2 whitespace-nowrap">
           <span>{t("technicalDetails.toggle")}</span>
           <Switch
@@ -1080,7 +1088,7 @@ export function CardDetailPanel({
           referenceAlt={selectedCard?.name ?? ""}
           download={capturedImageDownload}
           showOcrRegions={shownOcrRegionsVisible}
-          onShowOcrRegionsChange={reviewMode ? undefined : setShowOcrRegions}
+          onShowOcrRegionsChange={setShowOcrRegions}
           ocrRegions={readOcrRegions}
           printingMarks={printingMarks}
         />
