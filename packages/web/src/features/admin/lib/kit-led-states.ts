@@ -31,12 +31,12 @@ export function parseFirmwareLedStates(
   const entries = (parsed as { leds?: unknown } | null)?.leds;
   if (
     !Array.isArray(entries) ||
-    entries.length !== LED_STRIP_COUNT * LEDS_PER_STRIP
+    entries.length < LED_STRIP_COUNT * LEDS_PER_STRIP
   ) {
     return null;
   }
   const leds: FirmwareLedState[] = [];
-  for (const entry of entries) {
+  for (const entry of entries.slice(0, LED_STRIP_COUNT * LEDS_PER_STRIP)) {
     if (
       !Array.isArray(entry) ||
       entry.length !== KIT_LED_REPLY_ENTRY_LENGTH ||

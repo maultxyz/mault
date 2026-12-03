@@ -11,10 +11,11 @@ import { useDevice } from "@/features/calibration/api/use-device";
 import { useModuleConfigs } from "@/features/calibration/api/use-module-configs";
 import { useSerial } from "@/features/scanner/api/use-serial";
 import type { KitStressPlanInputs } from "@/lib/interfaces/kit-test";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 
 export function KitTestBench() {
-  const { isConnected } = useSerial();
+  const { isConnected, holdHardwareBench } = useSerial();
+  useEffect(() => holdHardwareBench(), [holdHardwareBench]);
   const session = useKitTestSession();
   const watchCamera = useKitServoWatchCamera();
   const stressTest = useKitServoStressTest(watchCamera);

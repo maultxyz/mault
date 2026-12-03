@@ -1,0 +1,2 @@
+ALTER TABLE "led_rules" ADD COLUMN "steps" jsonb DEFAULT '[]'::jsonb NOT NULL;--> statement-breakpoint
+UPDATE "led_rules" SET "steps" = jsonb_build_array(jsonb_build_object('leds', to_jsonb(ARRAY[0,1,2,3,4,5,6,7]), 'color', "color", 'effect', "effect", 'durationMs', "duration_ms"));

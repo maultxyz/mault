@@ -145,7 +145,7 @@ export function useCardScanner({
   const phoneCapturesWhenCardSettlesRef = useRef(phoneCapturesWhenCardSettles);
   phoneCapturesWhenCardSettlesRef.current = phoneCapturesWhenCardSettles;
   const { activeCollection } = useCollections();
-  const { forceSetCodes: preferredSetCodes } = useScannedCards();
+  const { forceSetCodes: preferredSetCodes, playLedRuleEvent } = useScannedCards();
   const { selectedSet: activePreset } = useBinConfigs();
   const matchGameKeysRef = useRef<string[]>([]);
   matchGameKeysRef.current = presetMatchGameKeys(activePreset);
@@ -494,6 +494,7 @@ export function useCardScanner({
             lastScannedCardIdRef.current === card.id,
           duplicate: (outcome) => {
             setDuplicateCard(outcome.card);
+            playLedRuleEvent("duplicate");
             if (statusRef.current !== "paused") updateStatus("duplicate");
           },
           refineFoil: async (outcome) => {
@@ -563,7 +564,14 @@ export function useCardScanner({
         }
       }
     },
-    [updateStatus, allowDuplicates, drawLatestVideoFrame, outlineAnimator, t],
+    [
+      updateStatus,
+      allowDuplicates,
+      drawLatestVideoFrame,
+      outlineAnimator,
+      playLedRuleEvent,
+      t,
+    ],
   );
 
   useEffect(

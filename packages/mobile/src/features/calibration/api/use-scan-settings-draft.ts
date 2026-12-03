@@ -6,6 +6,7 @@ import {
   DEFAULT_CHECK_BOTH_ORIENTATIONS,
   DEFAULT_MATCHES_NEEDED,
   DEFAULT_SCAN_REGION,
+  SORTER_LED_DEFAULT_BRIGHTNESS,
   type ScanRegion,
 } from "@magic-vault/shared";
 import { saveDevice } from "@/features/calibration/api/calibration-configs";
@@ -20,6 +21,7 @@ export function useScanSettingsDraft(): ScanSettingsDraft {
   const [settleDraft, setSettleDraft] = useState<number | null>(null);
   const [matchesDraft, setMatchesDraft] = useState<number | null>(null);
   const [bothDraft, setBothDraft] = useState<boolean | null>(null);
+  const [ledBrightnessDraft, setLedBrightnessDraft] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
 
@@ -27,13 +29,20 @@ export function useScanSettingsDraft(): ScanSettingsDraft {
   const captureSettleDelayMs = settleDraft ?? device?.captureSettleDelayMs ?? DEFAULT_CAPTURE_SETTLE_DELAY_MS;
   const matchesNeeded = matchesDraft ?? device?.matchesNeeded ?? DEFAULT_MATCHES_NEEDED;
   const checkBothOrientations = bothDraft ?? device?.checkBothOrientations ?? DEFAULT_CHECK_BOTH_ORIENTATIONS;
-  const isDirty = regionDraft !== null || settleDraft !== null || matchesDraft !== null || bothDraft !== null;
+  const ledBrightness = ledBrightnessDraft ?? device?.ledBrightness ?? SORTER_LED_DEFAULT_BRIGHTNESS;
+  const isDirty =
+    regionDraft !== null ||
+    settleDraft !== null ||
+    matchesDraft !== null ||
+    bothDraft !== null ||
+    ledBrightnessDraft !== null;
 
   const discard = useCallback(() => {
     setRegionDraft(null);
     setSettleDraft(null);
     setMatchesDraft(null);
     setBothDraft(null);
+    setLedBrightnessDraft(null);
     setSaveError(false);
   }, []);
 
@@ -47,6 +56,7 @@ export function useScanSettingsDraft(): ScanSettingsDraft {
         ...(settleDraft !== null ? { captureSettleDelayMs } : {}),
         ...(matchesDraft !== null ? { matchesNeeded } : {}),
         ...(bothDraft !== null ? { checkBothOrientations } : {}),
+        ...(ledBrightnessDraft !== null ? { ledBrightness } : {}),
       };
       const saved = await saveDevice(device.guid, patch);
       sorter.updateDevice(saved);
@@ -63,10 +73,12 @@ export function useScanSettingsDraft(): ScanSettingsDraft {
     settleDraft,
     matchesDraft,
     bothDraft,
+    ledBrightnessDraft,
     region,
     captureSettleDelayMs,
     matchesNeeded,
     checkBothOrientations,
+    ledBrightness,
     sorter,
     queryClient,
     discard,
@@ -77,6 +89,7 @@ export function useScanSettingsDraft(): ScanSettingsDraft {
     captureSettleDelayMs,
     matchesNeeded,
     checkBothOrientations,
+    ledBrightness,
     isDirty,
     isSaving,
     saveError,
@@ -85,6 +98,7 @@ export function useScanSettingsDraft(): ScanSettingsDraft {
     setCaptureSettleDelayMs: setSettleDraft,
     setMatchesNeeded: setMatchesDraft,
     setCheckBothOrientations: setBothDraft,
+    setLedBrightness: setLedBrightnessDraft,
     save,
     discard,
   };

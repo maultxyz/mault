@@ -1,0 +1,138 @@
+{
+  "subtitle": "Ereignisregeln gelten für jedes Spiel. Kartenregeln gelten für {{game}}, das Spiel deiner aktiven Sammlung.",
+  "subtitleNoGame": "Ereignisregeln gelten für jedes Spiel. Wähle eine aktive Sammlung, um Kartenregeln hinzuzufügen.",
+  "triggers": {
+    "card": "Gescannte Karte",
+    "event": "Scanner-Ereignis"
+  },
+  "sections": {
+    "event": {
+      "heading": "Scanner-Ereignisse",
+      "description": "Lass die LEDs leuchten, wenn beim Scannen etwas passiert.",
+      "add": "Ereignisregel hinzufügen",
+      "empty": "Noch keine Ereignisregeln."
+    },
+    "card": {
+      "heading": "Kartenregeln",
+      "description": "Lass die LEDs leuchten, wenn eine gescannte Karte passt. Die erste passende Regel gewinnt.",
+      "add": "Kartenregel hinzufügen",
+      "empty": "Noch keine Kartenregeln."
+    }
+  },
+  "rules": {
+    "summarySteps_one": "{{count}} Schritt, {{seconds}} s",
+    "summarySteps_other": "{{count}} Schritte, {{seconds}} s",
+    "moveUp": "{{name}} nach oben verschieben",
+    "moveDown": "{{name}} nach unten verschieben",
+    "enabled": "{{name}} ein- oder ausschalten",
+    "edit": "{{name}} bearbeiten",
+    "delete": "{{name}} löschen",
+    "deleteConfirmTitle": "LED-Regel löschen?",
+    "deleteConfirmDescription": "„{{name}}“ lässt die LEDs dann nicht mehr leuchten.",
+    "loadFailed": "LED-Regeln konnten nicht geladen werden.",
+    "saveFailed": "LED-Regeln konnten nicht gespeichert werden.",
+    "saved": "LED-Regeln gespeichert.",
+    "limitReached_one": "Dein Tarif enthält {{count}} LED-Regel. Wechsle den Tarif für mehr LED-Regeln.",
+    "limitReached_other": "Dein Tarif enthält {{count}} LED-Regeln. Wechsle den Tarif für mehr LED-Regeln.",
+    "upgrade": "Upgraden"
+  },
+  "ruleDialog": {
+    "addTitle": "LED-Regel hinzufügen",
+    "editTitle": "LED-Regel bearbeiten",
+    "description": "Wähle, wann die Lichter reagieren und was sie zeigen.",
+    "name": "Name",
+    "event": "Ereignis",
+    "eventPlaceholder": "Ereignis wählen",
+    "conditions": "Bedingungen",
+    "color": "Farbe",
+    "effect": "Effekt",
+    "duration": "Wie lange",
+    "seconds": "{{value}} s",
+    "enabled": "Regel ist aktiv",
+    "previewFailed": "Vorschau auf dem Sortierer nicht möglich.",
+    "firmwareRequired": "Dein Sortierer braucht Firmware {{version}} oder neuer für LED-Regeln.",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "saveFailed": "Diese LED-Regel konnte nicht gespeichert werden.",
+    "whenHeading": "Wann",
+    "lightsHeading": "Lichter"
+  },
+  "steps": {
+    "heading": "Schritte",
+    "total": "Gesamt {{total}} von {{max}}",
+    "stepOf": "Schritt {{number}} von {{count}}",
+    "tab": "Schritt {{number}}: {{description}}",
+    "options": "Optionen für Schritt {{number}}",
+    "add": "Schritt hinzufügen",
+    "addHint": "Füge Schritte hinzu, damit sich die Lichter mit der Zeit ändern.",
+    "moveEarlier": "Nach vorne",
+    "moveLater": "Nach hinten",
+    "remove": "Schritt entfernen"
+  },
+  "events": {
+    "noMatch": {
+      "label": "Keine Übereinstimmung",
+      "description": "Leuchtet auf, wenn eine Karte nicht erkannt wird."
+    },
+    "duplicate": {
+      "label": "Duplikat",
+      "description": "Leuchtet auf, wenn dieselbe Karte zweimal hintereinander gescannt wird."
+    },
+    "hopperEmpty": {
+      "label": "Magazin leer",
+      "description": "Leuchtet auf, wenn dem Einzug die Karten ausgehen."
+    },
+    "attention": {
+      "label": "Aufmerksamkeit nötig",
+      "description": "Leuchtet auf, wenn das Scannen pausiert, weil etwas dich braucht, etwa ein Stau oder ein volles Fach."
+    }
+  },
+  "colors": {
+    "white": "Weiß",
+    "red": "Rot",
+    "orange": "Orange",
+    "yellow": "Gelb",
+    "green": "Grün",
+    "cyan": "Cyan",
+    "blue": "Blau",
+    "purple": "Lila",
+    "pink": "Rosa"
+  },
+  "effects": {
+    "solid": {
+      "label": "Dauerhaft",
+      "description": "Leuchtet die ganze Zeit."
+    },
+    "blink": {
+      "label": "Blinken",
+      "description": "Geht an und aus."
+    },
+    "pulse": {
+      "label": "Pulsieren",
+      "description": "Wird heller und dunkler."
+    },
+    "fade": {
+      "label": "Überblenden",
+      "description": "Geht von den vorherigen Farben in diese über."
+    }
+  },
+  "lights": {
+    "label": "Welche Lichter",
+    "presets": {
+      "all": "Alle Lichter",
+      "custom": "Eigene"
+    },
+    "pickHint": "Tippe die Lichter an, die leuchten sollen.",
+    "led": "LED {{led}}",
+    "count_one": "{{count}} Licht",
+    "count_other": "{{count}} Lichter",
+    "description": "{{lights}}, {{color}}, {{effect}}, {{seconds}} s"
+  },
+  "preview": {
+    "play": "Abspielen",
+    "stop": "Stopp",
+    "playOnSorter": "Am Sortierer zeigen",
+    "stepLabel": "Schritt {{number}} von {{count}}: {{description}}",
+    "empty": "Keine Lichter"
+  }
+}

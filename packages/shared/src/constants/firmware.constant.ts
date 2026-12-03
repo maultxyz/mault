@@ -31,7 +31,8 @@ export const FIRMWARE_FEATURE_MIN_VERSIONS: Record<FirmwareFeature, string> = {
   moduleDetection: "2.12.0",
   pusherNudge: "2.13.0",
   emergencyStop: "2.13.2",
-  ledStrips: "2.13.0",
+  ledStrips: "2.14.0",
+  ledEffects: "2.15.0",
   sensorCheckedCommands: "2.13.4",
   sorterName: "2.14.0",
 };
@@ -76,6 +77,7 @@ export function isFirmwareFeatureSupported(
       feature !== "wifiRemote" &&
       feature !== "retractCard" &&
       feature !== "ledStrips" &&
+      feature !== "ledEffects" &&
       feature !== "sorterName" &&
       !isFirmwareVersionOutdated(
         version,
@@ -103,12 +105,17 @@ export const SERIAL_STOPPED_STATUS = "stopped";
 export const SERIAL_PUSH_BLOCKED_ERROR = "push_blocked";
 export const SERIAL_ROLLBACK_OFF_ERROR = "rollback_off";
 export const SERIAL_RETRACTED_STATUS = "retracted";
-export const LED_STRIP_COUNT = 2;
+export const LED_STRIP_COUNT = 1;
 export const LEDS_PER_STRIP = 8;
 export const LED_LEVEL_MAX = 255;
 export const LED_CHANNELS = ["red", "green", "blue", "white"] as const;
 export const LED_DEFAULT_LEVELS = { red: 0, green: 0, blue: 0, white: 255 } as const;
 export const LED_DEFAULT_BRIGHTNESS = 128;
+export const SORTER_LED_BRIGHTNESS_MIN = 1;
+export const SORTER_LED_BRIGHTNESS_MAX = LED_LEVEL_MAX;
+export const SORTER_LED_DEFAULT_BRIGHTNESS = LED_DEFAULT_BRIGHTNESS;
+export const SORTER_LED_BUSY_RETRY_MS = 250;
+export const SORTER_LED_BUSY_RETRY_ATTEMPTS = 40;
 export const GET_LEDS_COMMAND = { getLeds: true } as const;
 export const DETECT_MODULES_COMMAND = { detectModules: true } as const;
 export const DETECT_MODULES_TIMEOUT_MS = 5_000;

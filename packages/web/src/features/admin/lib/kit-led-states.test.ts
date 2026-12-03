@@ -19,10 +19,11 @@ describe("parseFirmwareLedStates", () => {
     const states = parseFirmwareLedStates(
       JSON.stringify({ ledStrips: 2, ledsPerStrip: 8, leds }),
     );
-    expect(states).toHaveLength(2);
-    expect(states?.[1][0]).toEqual({
-      on: false,
-      red: 80,
+    expect(states).toHaveLength(1);
+    expect(states?.[0]).toHaveLength(8);
+    expect(states?.[0][7]).toEqual({
+      on: true,
+      red: 70,
       green: 1,
       blue: 2,
       white: 3,
@@ -46,14 +47,13 @@ describe("parseFirmwareLedStates", () => {
 describe("applyLedUpdate", () => {
   it("changes one LED when led is given", () => {
     const states = applyLedUpdate(createDefaultLedStates(), {
-      strip: 2,
+      strip: 1,
       led: 3,
       on: true,
       green: 120,
     });
-    expect(states[1][2]).toMatchObject({ on: true, green: 120 });
-    expect(states[1][1].on).toBe(false);
-    expect(states[0][2].on).toBe(false);
+    expect(states[0][2]).toMatchObject({ on: true, green: 120 });
+    expect(states[0][1].on).toBe(false);
   });
 
   it("changes the whole strip when led is omitted", () => {
@@ -62,7 +62,6 @@ describe("applyLedUpdate", () => {
       on: true,
     });
     expect(states[0].every((led) => led.on)).toBe(true);
-    expect(states[1].some((led) => led.on)).toBe(false);
   });
 });
 

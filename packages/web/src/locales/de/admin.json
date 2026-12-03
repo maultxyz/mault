@@ -130,9 +130,9 @@
     },
     "leds": {
       "heading": "LED-Streifen",
-      "description": "Zwei RGBW-Streifen mit je 8 LEDs an GPIO 14. Wähle eine LED, um sie ein- oder auszuschalten und Rot, Grün, Blau, Weiß und Helligkeit einzustellen, oder schalte einen ganzen Streifen auf einmal.",
+      "description": "Ein RGBW-Streifen mit 8 LEDs an GPIO 14. Wähle eine LED, um sie ein- oder auszuschalten und Rot, Grün, Blau, Weiß und Helligkeit einzustellen, oder schalte einen ganzen Streifen auf einmal.",
       "reload": "Vom Board neu laden",
-      "needsFirmware": "LED-Streifen brauchen Firmware {{version}} oder neuer. Flashe das Board, um sie zu nutzen.",
+      "needsFirmware": "Der LED-Streifen braucht Firmware {{version}} oder neuer. Flashe das Board, um ihn zu nutzen.",
       "strip": "Streifen {{strip}}",
       "stripOn": "Ganzer Streifen",
       "ledLabel": "LED {{led}}, {{state}}",
@@ -459,6 +459,10 @@
         "label": "Soundregeln",
         "description": "Soundregeln über alle Spiele. Wird nur beim Hinzufügen geprüft."
       },
+      "ledRules": {
+        "label": "LED-Regeln",
+        "description": "LED-Regeln über alle Spiele. Wird nur beim Hinzufügen einer Regel geprüft."
+      },
       "notificationRules": {
         "label": "Benachrichtigungsregeln",
         "description": "Discord-Benachrichtigungsregeln über alle Spiele. Wird nur beim Hinzufügen geprüft."
@@ -522,6 +526,7 @@
       "moduleConfig": "Modulkalibrierung",
       "storageLocation": "Lagerort",
       "soundClip": "Soundclip",
+      "ledRule": "LED-Regel",
       "soundRule": "Sound-Regel",
       "notificationRule": "Benachrichtigungsregel",
       "game": "Spiel",
@@ -896,6 +901,14 @@
       "scanCalendar": {
         "name": "Scan-Kalender",
         "description": "Zeigt die täglichen Scans eines Jahres als Kalender-Heatmap im Bereich Scan-Aktivität auf der Startseite, im Web und in der mobilen App."
+      },
+      "sorterLeds": {
+        "name": "LED-Beleuchtung des Sortierers",
+        "description": "Kalibrierung der LED-Helligkeit auf der Kamera-Kalibrierungsseite und Einschalten des LED-Streifens nur während eines laufenden Scans (Web, mobile App und Raspberry-Pi-Host)."
+      },
+      "ledRules": {
+        "name": "LED-Regeln",
+        "description": "Einstellungsseite für Regeln, die den LED-Streifen des Sortierers in einer Farbe und mit einem Effekt aufleuchten lassen, wenn eine gescannte Karte passt oder ein Scanner-Ereignis eintritt (Web, mobile App und Raspberry-Pi-Host). Braucht Firmware 2.15.0 und das Flag LED-Beleuchtung des Sortierers."
       }
     }
   },

@@ -13,6 +13,7 @@ export const DELETED_ITEM_TYPES = [
   "storageLocation",
   "soundClip",
   "soundRule",
+  "ledRule",
   "notificationRule",
   "game",
   "announcement",

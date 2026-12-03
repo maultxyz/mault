@@ -8,7 +8,7 @@ import {
 } from "@magic-vault/shared";
 import { eq } from "drizzle-orm";
 import type { Transaction } from "../db";
-import { bins, binSets, notificationRules, soundRules } from "../db/schema";
+import { bins, binSets, ledRules, notificationRules, soundRules } from "../db/schema";
 
 export function validFieldRenames(
   requested: FieldRenames | undefined,
@@ -110,6 +110,20 @@ export async function applyFieldRenames(
       .update(soundRules)
       .set({ rules, updatedAt: new Date() })
       .where(eq(soundRules.id, sound.id));
+  }
+
+  const leds = await tx.query.ledRules.findMany({
+    where: eq(ledRules.gameId, gameId),
+    columns: { id: true, rules: true },
+  });
+  for (const led of leds) {
+    if (!led.rules) continue;
+    const rules = renameRuleFields(led.rules as BinRuleGroup, renames);
+    if (JSON.stringify(rules) === JSON.stringify(led.rules)) continue;
+    await tx
+      .update(ledRules)
+      .set({ rules, updatedAt: new Date() })
+      .where(eq(ledRules.id, led.id));
   }
 
   const notifications = await tx.query.notificationRules.findMany({

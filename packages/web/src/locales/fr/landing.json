@@ -311,6 +311,11 @@
         "limited_other": "{{count}} règles sonores personnalisées",
         "unlimited": "Règles sonores illimitées"
       },
+      "ledRules": {
+        "limited_one": "{{count}} règle LED",
+        "limited_other": "{{count}} règles LED",
+        "unlimited": "Règles LED illimitées"
+      },
       "notificationRules": {
         "limited_one": "{{count}} règle de notification Discord",
         "limited_other": "{{count}} règles de notification Discord",
@@ -354,6 +359,7 @@
         "membersPerOrg": "Membres par organisation",
         "connectedSorters": "Trieuses connectées simultanément",
         "soundRules": "Règles sonores",
+        "ledRules": "Règles LED",
         "notificationRules": "Règles de notification Discord",
         "collections": "Collections"
       },

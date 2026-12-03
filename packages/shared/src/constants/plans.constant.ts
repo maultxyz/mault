@@ -39,6 +39,7 @@ export const PLAN_LIMIT_KEYS = [
   "membersPerOrg",
   "connectedSorters",
   "soundRules",
+  "ledRules",
   "notificationRules",
   "collections",
 ] as const;

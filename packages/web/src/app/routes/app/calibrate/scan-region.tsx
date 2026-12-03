@@ -1,5 +1,7 @@
 import { useDevice } from "@/features/calibration/api/use-device";
 import { useCameraSettingsDraft } from "@/features/calibration/api/use-camera-settings-draft";
+import { useSorterLedDraft } from "@/features/calibration/api/use-sorter-led-draft";
+import { SorterLedCalibrationSection } from "@/features/calibration/components/sorter-led-calibration-section";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
 import { useTranslation } from "react-i18next";
 import { SaveBar } from "@/components/save-bar";
@@ -16,6 +18,7 @@ export default function CalibrateScanRegionPage() {
 
 function CameraSettingsPage() {
   const cameraSettings = useCameraSettingsDraft();
+  const sorterLeds = useSorterLedDraft();
   const toast = useStationToast();
   const { t } = useTranslation("calibration");
   const isSystemBenchmarkEnabled = useFeatureFlag("systemBenchmark");
@@ -41,6 +44,7 @@ function CameraSettingsPage() {
   const save = async () => {
     try {
       await cameraSettings.commit();
+      await sorterLeds.commit();
       if (isScanRegionSectionDirty) await handleSaveScanRegion();
       else toast.success(t("useCalibrationPage.toasts.calibrationSaved"));
     } catch {
@@ -50,13 +54,15 @@ function CameraSettingsPage() {
   const discard = async () => {
     try {
       await cameraSettings.discard();
+      sorterLeds.discard();
       handleDiscardScanRegion();
     } catch (error) {
       toast.error(t("useCalibrationPage.toasts.saveCalibrationFailed"));
       throw error;
     }
   };
-  const isDirty = isScanRegionSectionDirty || cameraSettings.isDirty;
+  const isDirty =
+    isScanRegionSectionDirty || cameraSettings.isDirty || sorterLeds.isDirty;
 
   return (
     <>
@@ -75,12 +81,15 @@ function CameraSettingsPage() {
         onCheckBothOrientationsChange={handleCheckBothOrientationsChange}
         onFlipCameraChange={handleFlipCameraChange}
       />
+      <SorterLedCalibrationSection draft={sorterLeds} />
       {isSystemBenchmarkEnabled && <SystemBenchmarkSection />}
 
       <SaveBar
         show={isDirty}
         onSave={() => void save()}
-        isSaving={isSavingScanRegion || cameraSettings.isSaving}
+        isSaving={
+          isSavingScanRegion || cameraSettings.isSaving || sorterLeds.isSaving
+        }
         onDiscard={() => void discard().catch(() => {})}
       />
       <UnsavedChangesGuard

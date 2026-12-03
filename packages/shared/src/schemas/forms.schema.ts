@@ -33,6 +33,18 @@ import {
   SOUND_RULE_NAME_MAX_LENGTH,
 } from "../constants/sounds.constant";
 import {
+  LED_RULE_COLOR_KEYS,
+  LED_RULE_DURATION_MS_MAX,
+  LED_RULE_DURATION_MS_MIN,
+  LED_RULE_EFFECTS,
+  LED_RULE_EVENTS,
+  LED_RULE_NAME_MAX_LENGTH,
+  LED_RULE_PIXEL_COUNT,
+  LED_RULE_STEPS_MAX,
+  LED_RULE_TOTAL_DURATION_MS_MAX,
+  LED_RULE_TRIGGERS,
+} from "../constants/led-rules.constant";
+import {
   WEBHOOK_DESCRIPTION_MAX_LENGTH,
   WEBHOOK_EVENTS,
   WEBHOOK_URL_MAX_LENGTH,
@@ -370,6 +382,67 @@ export const soundRuleFormSchema = z.object({
   isEnabled: z.boolean(),
   rules: nonEmptyRuleGroupSchema(),
 });
+
+export const ledRulesDraftFormSchema = soundRulesDraftFormSchema;
+
+export const ledRuleStepFormSchema = z.object({
+  leds: z
+    .array(z.number().int().min(0).max(LED_RULE_PIXEL_COUNT - 1))
+    .min(1, formValidationMessage("ledsRequired")),
+  color: z.enum(LED_RULE_COLOR_KEYS),
+  effect: z.enum(LED_RULE_EFFECTS),
+  durationMs: z
+    .number()
+    .int()
+    .min(LED_RULE_DURATION_MS_MIN)
+    .max(LED_RULE_DURATION_MS_MAX),
+});
+
+export const ledRuleFormSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1, formValidationMessage("ruleNameRequired"))
+      .max(
+        LED_RULE_NAME_MAX_LENGTH,
+        formValidationMessage("nameTooLong", { max: LED_RULE_NAME_MAX_LENGTH }),
+      ),
+    isEnabled: z.boolean(),
+    trigger: z.enum(LED_RULE_TRIGGERS),
+    event: z.enum(LED_RULE_EVENTS).nullable(),
+    rules: z.custom<BinRuleGroup>(),
+    steps: z.array(ledRuleStepFormSchema).min(1).max(LED_RULE_STEPS_MAX),
+  })
+  .superRefine((value, context) => {
+    const totalMs = value.steps.reduce((total, step) => total + step.durationMs, 0);
+    if (totalMs > LED_RULE_TOTAL_DURATION_MS_MAX) {
+      context.addIssue({
+        code: "custom",
+        path: ["steps"],
+        message: formValidationMessage("ledStepsTooLong", {
+          max: LED_RULE_TOTAL_DURATION_MS_MAX / 1000,
+        }),
+      });
+    }
+    if (value.trigger === "event" && !value.event) {
+      context.addIssue({
+        code: "custom",
+        path: ["event"],
+        message: formValidationMessage("eventRequired"),
+      });
+    }
+    if (
+      value.trigger === "card" &&
+      !nonEmptyRuleGroupSchema().safeParse(value.rules).success
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["rules"],
+        message: formValidationMessage("conditionsRequired"),
+      });
+    }
+  });
 
 export const soundClipNameFormSchema = z.object({
   name: z

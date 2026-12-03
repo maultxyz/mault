@@ -1,0 +1,138 @@
+{
+  "subtitle": "Event rules apply to every game. Card rules apply to {{game}}, the game of your active collection.",
+  "subtitleNoGame": "Event rules apply to every game. Pick an active collection to add card rules.",
+  "triggers": {
+    "card": "Scanned card",
+    "event": "Scanner event"
+  },
+  "sections": {
+    "event": {
+      "heading": "Scanner events",
+      "description": "Light the LEDs when something happens while scanning.",
+      "add": "Add event rule",
+      "empty": "No event rules yet."
+    },
+    "card": {
+      "heading": "Card rules",
+      "description": "Light the LEDs when a scanned card matches. The first matching rule wins.",
+      "add": "Add card rule",
+      "empty": "No card rules yet."
+    }
+  },
+  "rules": {
+    "summarySteps_one": "{{count}} step, {{seconds}} s",
+    "summarySteps_other": "{{count}} steps, {{seconds}} s",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "enabled": "Turn {{name}} on or off",
+    "edit": "Edit {{name}}",
+    "delete": "Delete {{name}}",
+    "deleteConfirmTitle": "Delete LED rule?",
+    "deleteConfirmDescription": "\"{{name}}\" will stop lighting the LEDs.",
+    "loadFailed": "Couldn't load LED rules.",
+    "saveFailed": "Couldn't save LED rules.",
+    "saved": "LED rules saved.",
+    "limitReached_one": "Your plan includes {{count}} LED rule. Upgrade your plan for more LED rules.",
+    "limitReached_other": "Your plan includes {{count}} LED rules. Upgrade your plan for more LED rules.",
+    "upgrade": "Upgrade"
+  },
+  "ruleDialog": {
+    "addTitle": "Add LED rule",
+    "editTitle": "Edit LED rule",
+    "description": "Choose when the lights react and what they show.",
+    "name": "Name",
+    "event": "Event",
+    "eventPlaceholder": "Choose an event",
+    "conditions": "Conditions",
+    "color": "Color",
+    "effect": "Effect",
+    "duration": "How long",
+    "seconds": "{{value}} s",
+    "enabled": "Rule is on",
+    "previewFailed": "Couldn't preview on the sorter.",
+    "firmwareRequired": "Your sorter needs firmware {{version}} or newer to show LED rules.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saveFailed": "Couldn't save this LED rule.",
+    "whenHeading": "When",
+    "lightsHeading": "Lights"
+  },
+  "steps": {
+    "heading": "Steps",
+    "total": "Total {{total}} of {{max}}",
+    "stepOf": "Step {{number}} of {{count}}",
+    "tab": "Step {{number}}: {{description}}",
+    "options": "Step {{number}} options",
+    "add": "Add a step",
+    "addHint": "Add steps to change the lights over time.",
+    "moveEarlier": "Move earlier",
+    "moveLater": "Move later",
+    "remove": "Remove step"
+  },
+  "events": {
+    "noMatch": {
+      "label": "No match",
+      "description": "Lights up when a card can't be identified."
+    },
+    "duplicate": {
+      "label": "Duplicate",
+      "description": "Lights up when the same card is scanned twice in a row."
+    },
+    "hopperEmpty": {
+      "label": "Hopper empty",
+      "description": "Lights up when the feeder runs out of cards."
+    },
+    "attention": {
+      "label": "Needs attention",
+      "description": "Lights up when scanning pauses because something needs you, like a jam or a full bin."
+    }
+  },
+  "colors": {
+    "white": "White",
+    "red": "Red",
+    "orange": "Orange",
+    "yellow": "Yellow",
+    "green": "Green",
+    "cyan": "Cyan",
+    "blue": "Blue",
+    "purple": "Purple",
+    "pink": "Pink"
+  },
+  "effects": {
+    "solid": {
+      "label": "Solid",
+      "description": "Stays on the whole time."
+    },
+    "blink": {
+      "label": "Blink",
+      "description": "Flashes on and off."
+    },
+    "pulse": {
+      "label": "Pulse",
+      "description": "Glows brighter and dimmer."
+    },
+    "fade": {
+      "label": "Fade",
+      "description": "Blends from the previous colors into this one."
+    }
+  },
+  "lights": {
+    "label": "Which lights",
+    "presets": {
+      "all": "All lights",
+      "custom": "Custom"
+    },
+    "pickHint": "Tap the lights to use.",
+    "led": "LED {{led}}",
+    "count_one": "{{count}} light",
+    "count_other": "{{count}} lights",
+    "description": "{{lights}}, {{color}}, {{effect}}, {{seconds}} s"
+  },
+  "preview": {
+    "play": "Play",
+    "stop": "Stop",
+    "playOnSorter": "Play on sorter",
+    "stepLabel": "Step {{number}} of {{count}}: {{description}}",
+    "empty": "No lights"
+  }
+}

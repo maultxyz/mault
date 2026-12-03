@@ -17,6 +17,7 @@ export interface DevicePatch {
   pipelinedFeed?: boolean;
   autoConnect?: boolean;
   testOnConnect?: boolean;
+  ledBrightness?: number;
 }
 
 export interface Device {
@@ -35,6 +36,7 @@ export interface Device {
   pipelinedFeed: boolean;
   autoConnect: boolean;
   testOnConnect: boolean;
+  ledBrightness?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -49,7 +51,9 @@ export interface RecentSorter {
   transport?: RecentSorterTransport;
 }
 
-export interface SorterNameSyncLink {
+export interface SorterIdleCommandLink {
   runWhenIdle: <T>(task: () => Promise<T>) => Promise<T | null>;
   sendParsed: (command: object) => Promise<SerialReply | null>;
 }
+
+export type SorterNameSyncLink = SorterIdleCommandLink;

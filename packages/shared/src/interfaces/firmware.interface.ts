@@ -11,6 +11,7 @@ export type FirmwareFeature =
   | "pusherNudge"
   | "emergencyStop"
   | "ledStrips"
+  | "ledEffects"
   | "sensorCheckedCommands"
   | "sorterName";
 
@@ -27,6 +28,11 @@ export type FirmwareLedChannel = "red" | "green" | "blue" | "white";
 
 export interface FirmwareLedState extends Record<FirmwareLedChannel, number> {
   on: boolean;
+  brightness: number;
+}
+
+export interface SorterLedState {
+  isOn: boolean;
   brightness: number;
 }
 

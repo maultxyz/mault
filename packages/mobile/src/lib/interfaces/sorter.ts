@@ -8,7 +8,7 @@ import type {
   SerialRequestResult,
   SerialResetReason,
 } from "@magic-vault/shared";
-import type { Device, RecentSorter } from "@magic-vault/shared";
+import type { Device, RecentSorter, SorterLedFlash, SorterLedState } from "@magic-vault/shared";
 
 export interface ByteTransport {
   readonly id: string;
@@ -129,6 +129,10 @@ export interface SorterContextValue {
   applySavedCalibration: () => Promise<void>;
   updateDevice: (device: Device) => void;
   subscribe: (listener: SerialMessageListener) => () => void;
+  canControlLeds: boolean;
+  applyLeds: (state: SorterLedState, isStillWanted?: () => boolean) => Promise<boolean>;
+  canPlayLedEffects: boolean;
+  playLedFlash: (flash: SorterLedFlash) => Promise<boolean>;
 }
 
 export interface SorterWifiJoinAttempt {

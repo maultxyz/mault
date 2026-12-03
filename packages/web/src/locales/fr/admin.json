@@ -130,9 +130,9 @@
     },
     "leds": {
       "heading": "Bandes LED",
-      "description": "Deux bandes RGBW de 8 LED sur le GPIO 14. Choisissez une LED pour l'allumer ou l'éteindre et régler son rouge, son vert, son bleu, son blanc et sa luminosité, ou basculez une bande entière d'un coup.",
+      "description": "Une bande RGBW de 8 LED sur le GPIO 14. Choisissez une LED pour l'allumer ou l'éteindre et régler son rouge, son vert, son bleu, son blanc et sa luminosité, ou basculez une bande entière d'un coup.",
       "reload": "Recharger depuis la carte",
-      "needsFirmware": "Les bandes LED nécessitent le firmware {{version}} ou plus récent. Flashez la carte pour les utiliser.",
+      "needsFirmware": "La bande LED nécessite le firmware {{version}} ou plus récent. Flashez la carte pour l'utiliser.",
       "strip": "Bande {{strip}}",
       "stripOn": "Bande entière",
       "ledLabel": "LED {{led}}, {{state}}",
@@ -459,6 +459,10 @@
         "label": "Règles sonores",
         "description": "Règles sonores tous jeux confondus. Vérifié uniquement à l'ajout d'une règle."
       },
+      "ledRules": {
+        "label": "Règles LED",
+        "description": "Règles LED pour tous les jeux. Vérifié uniquement lors de l'ajout d'une règle."
+      },
       "notificationRules": {
         "label": "Règles de notification",
         "description": "Règles de notification Discord tous jeux confondus. Vérifié uniquement à l'ajout d'une règle."
@@ -522,6 +526,7 @@
       "moduleConfig": "Calibration de module",
       "storageLocation": "Emplacement de stockage",
       "soundClip": "Clip sonore",
+      "ledRule": "Règle LED",
       "soundRule": "Règle sonore",
       "notificationRule": "Règle de notification",
       "game": "Jeu",
@@ -896,6 +901,14 @@
       "scanCalendar": {
         "name": "Calendrier des scans",
         "description": "Affiche une année de scans quotidiens sous forme de calendrier thermique dans la section Activité de scan de l'accueil, sur le web et dans l'application mobile."
+      },
+      "sorterLeds": {
+        "name": "Éclairage LED du trieur",
+        "description": "Réglage de la luminosité des LED sur la page de calibration de la caméra, et allumage de la bande LED du trieur uniquement pendant un scan (web, application mobile et hôte Raspberry Pi)."
+      },
+      "ledRules": {
+        "name": "Règles LED",
+        "description": "Page de réglages pour des règles qui font clignoter la bande LED du trieur dans une couleur et avec un effet quand une carte scannée correspond ou qu'un événement du scanner se produit (web, application mobile et hôte Raspberry Pi). Nécessite le firmware 2.15.0 et le flag Éclairage LED du trieur."
       }
     }
   },

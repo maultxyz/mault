@@ -530,13 +530,12 @@ via `channel` above, since (like the feeder) it has no neutral pulse that
 stops it on its own. → `{"status":"ok","channel":7}`, or
 `{"error":"channel must be 0 to 15"}`
 
-### `setLed` (LED strips, firmware 2.13.0+)
+### `setLed` (LED strip, firmware 2.14.0+)
 ```json
 {"setLed": {"strip": 1, "led": 3, "on": true, "red": 255, "green": 0, "blue": 0, "white": 0, "brightness": 128}}
 ```
-Two 8-LED RGBW NeoPixel (SK6812) strips chained on GPIO 14 (strip 1 is the
-first 8 pixels).
-- `strip`: 1 or 2 (required)
+One 8-LED RGBW NeoPixel (SK6812) strip on GPIO 14.
+- `strip`: 1 (required; 2.14.x firmware also accepted a second strip, 2)
 - `led`: 1 to 8; omit it to change every LED on the strip
 - `on`, `red`, `green`, `blue`, `white` and `brightness` (each 0 to 255):
   each optional, only the given ones change. Brightness scales all four
@@ -545,18 +544,44 @@ first 8 pixels).
 Every LED starts off at boot (white 255, the rest 0, brightness 128) and
 nothing is stored.
 Not a motion command, so it still runs after an emergency stop.
-→ `{"status":"ok"}`, or `{"error":"strip must be 1 to 2"}`,
+→ `{"status":"ok"}`, or `{"error":"strip must be 1"}`,
 `{"error":"led must be 1 to 8"}`, `{"error":"red must be 0 to 255"}` (or
 `green`/`blue`/`white`),
 `{"error":"brightness must be 0 to 255"}`
 
-### `getLeds` (firmware 2.13.0+)
+### `getLeds` (firmware 2.14.0+)
 ```json
 {"getLeds": true}
 ```
-→ `{"ledStrips":2,"ledsPerStrip":8,"leds":[[on,red,green,blue,white,brightness],...]}`
-with one entry per LED (`on` is 0 or 1), strip 1 first. The Pi controller has
+→ `{"ledStrips":1,"ledsPerStrip":8,"leds":[[on,red,green,blue,white,brightness],...]}`
+with one entry per LED (`on` is 0 or 1). The Pi controller has
 no LED strips and answers both with `unknown command`.
+
+### `ledEffect` (firmware 2.15.0+)
+```json
+{"ledEffect": {"brightness": 200, "steps": "000f000ff000005dc00f030000ff0003e8"}}
+```
+Plays a sequence of up to 8 steps on top of the `setLed` state, then shows
+that state again. `steps` packs each step into 17 hex digits, back to back,
+so a full sequence fits in one command line:
+
+| Digits | Meaning |
+| --- | --- |
+| 4 | LED mask: bit 0 is LED 1, bit 7 LED 8 (never 0, no bits above 7) |
+| 1 | effect: `0` solid, `1` blink (400 ms period), `2` pulse (1200 ms fade in and out), `3` fade (from what each LED showed when the step began to the step's color) |
+| 8 | red, green, blue and white levels, two digits each |
+| 4 | duration in ms, 1 to 10000 |
+
+The example lights LEDs 1 to 4 green for 1.5 s, then fades LEDs 5 to 8 to
+blue over 1 s. LEDs outside a step's mask show the `setLed` state during that step.
+The steps may add up to 30000 ms. `brightness` (0 to 255, default 128) scales
+every step. Empty `steps` ends a running effect; a new effect replaces the
+running one. `setLed` during an effect only changes the state shown
+afterwards. Frames keep drawing while a command runs. Not a motion command,
+so it still runs after an emergency stop.
+→ `{"status":"ok"}`, or `{"error":"steps must be up to 8 steps of 17 hex digits"}`,
+`{"error":"invalid step"}`, `{"error":"steps must add up to 30000 ms or less"}`,
+`{"error":"brightness must be 0 to 255"}`
 
 ### `setConfig` (calibration values — does not move anything)
 ```json

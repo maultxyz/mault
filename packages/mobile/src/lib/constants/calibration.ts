@@ -86,3 +86,5 @@ export const SYSTEM_BENCHMARK_RATING_PILL_TONES: Record<SystemBenchmarkRating, "
   typical: "neutral",
   slow: "warning",
 };
+
+export const SORTER_LED_PREVIEW_DEBOUNCE_MS = 150;

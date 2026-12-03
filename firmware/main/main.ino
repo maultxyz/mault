@@ -30,7 +30,7 @@
 // (WROOM/WROVER) and the Uno R4 Minima have no native USB either way and
 // are unaffected - Serial there is always the UART bridge chip.
 
-#define FIRMWARE_VERSION "2.14.2"
+#define FIRMWARE_VERSION "2.15.0"
 
 // Reported in getStatus/boot so the app knows how (or whether) it can
 // update the device - only the ESP32 build can be reflashed from the
@@ -501,6 +501,7 @@ void waitMs(unsigned long ms) {
   while (millis() - start < ms && !emergencyStopped) {
     feedWatchdog();
     if (commandInProgress) pumpInput();
+    ledsTick();
     // pumpInput() can outlast a short wait; without this check the
     // subtraction below wraps and a 2 ms wait sleeps the full 50 ms.
     unsigned long elapsed = millis() - start;
@@ -2373,6 +2374,7 @@ void loop() {
   pumpInput();
   checkModuleJams();
   releaseIdleServos();
+  ledsTick();
 #if defined(RGB_BUILTIN)
   updateStatusLed();
 #endif

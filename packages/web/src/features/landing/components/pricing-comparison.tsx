@@ -2,6 +2,7 @@ import {
   PRICING_COMPARISON_GRID_CLASS,
   PRICING_COMPARISON_ID,
   PRICING_SHARED_FEATURE_KEYS,
+  UNRELEASED_PLAN_LIMIT_KEYS,
 } from "@/lib/constants/pricing";
 import type {
   PricingComparisonGroup,
@@ -57,7 +58,7 @@ export function PricingComparison({
   const groups: PricingComparisonGroup[] = [
     {
       key: "limits",
-      rows: PLAN_LIMIT_KEYS.map((key) => ({
+      rows: PLAN_LIMIT_KEYS.filter((key) => !UNRELEASED_PLAN_LIMIT_KEYS.includes(key)).map((key) => ({
         key,
         label: t(`pricing.compare.limits.${key}`),
         cells: plans.map((plan) => {

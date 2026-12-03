@@ -767,5 +767,15 @@
         "description": "Auf diesem Raspberry Pi läuft ein Scan, daher wurden seine Messungen übersprungen, damit der Scan schnell bleibt. Beende das Scannen und führe den Benchmark dann erneut aus."
       }
     }
+  },
+  "sorterLeds": {
+    "heading": "Beleuchtung",
+    "description": "Der LED-Streifen des Sortierers beleuchtet die Karte für die Kamera. Er leuchtet nur, während ein Scan läuft, und geht aus, wenn er pausiert oder beendet wird.",
+    "brightnessLabel": "LED-Helligkeit",
+    "percent": "{{value}} %",
+    "previewHint": "Die Beleuchtung bleibt an, solange diese Seite geöffnet ist, damit du das Kamerabild beim Ändern der Helligkeit prüfen kannst.",
+    "offlineHint": "Verbinde den Sortierer, um die Beleuchtung zu testen. Du kannst die Helligkeit trotzdem ändern und speichern.",
+    "previewFailed": "Der Sortierer hat die Beleuchtung nicht bestätigt. Prüfe, ob der LED-Streifen an GPIO 14 angeschlossen ist, und aktualisiere die Firmware des Sortierers.",
+    "unsupported": "Dieser Sortierer kann keinen LED-Streifen steuern. Die Beleuchtung braucht Firmware {{version}} oder neuer auf einem Arduino- oder ESP32-Board."
   }
 }

@@ -33,6 +33,7 @@ export interface SettingsSectionLink {
     | "/settings/organization"
     | "/settings/billing"
     | "/settings/sounds"
+    | "/settings/led-rules"
     | "/settings/notifications"
     | "/settings/webhooks"
     | "/settings/integrations"
