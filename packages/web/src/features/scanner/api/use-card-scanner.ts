@@ -1,3 +1,5 @@
+import { createBrowserScanTiming, scanTimingSettingsOptions } from "./scan-timings";
+import type { BrowserScanTimingCapture } from "@/lib/interfaces/scanner";
 import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { billingQueryOptions } from "@/features/billing/api/billing";
 import { useDevice } from "@/features/calibration/api/use-device";
@@ -150,6 +152,12 @@ export function useCardScanner({
   const matchGameKeysRef = useRef<string[]>([]);
   matchGameKeysRef.current = presetMatchGameKeys(activePreset);
   const { activeOrg } = useOrg();
+  const { data: timingSettings } = useQuery(scanTimingSettingsOptions(activeOrg?.id));
+  const timingConfigurationRef = useRef({ orgId: activeOrg?.id, enabled: timingSettings?.enabled ?? false });
+  timingConfigurationRef.current = { orgId: activeOrg?.id, enabled: timingSettings?.enabled ?? false };
+  const timingSessionRef = useRef(`${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`);
+  const pendingTimingCaptureRef = useRef<BrowserScanTimingCapture | null>(null);
+
   const device = useDevice();
   const { isActive: isActiveStation } = useStation();
   const isActiveStationRef = useRef(isActiveStation);
@@ -362,10 +370,18 @@ export function useCardScanner({
         return;
       }
 
+      const pendingTiming = pendingTimingCaptureRef.current;
+      pendingTimingCaptureRef.current = null;
+      pendingTiming?.finishCapture("ok");
+      const configuration = timingConfigurationRef.current;
+      const timing = pendingTiming?.timing ?? (configuration.enabled && configuration.orgId
+        ? createBrowserScanTiming(configuration.orgId, timingSessionRef.current) : undefined);
+      let timingTransferred = false;
       let earlyRoute: EarlyRoutedScan | null = null;
       let isControlHandled = false;
       try {
-        await runScanWorkflow<HTMLCanvasElement, BrowserScanOutcome>({
+        const workflowOutcome = await runScanWorkflow<HTMLCanvasElement, BrowserScanOutcome>({
+          timing,
           controlStage: "during-identify",
           capture: async () => {
             if (fromLiveVideo) drawLatestVideoFrame();
@@ -406,6 +422,7 @@ export function useCardScanner({
               documentScanImages?.cardContour ?? null,
               {
                 settledCapture,
+                timing,
                 onImageMatchBeforeText: fromLiveVideo
                   ? (provisional) =>
                       offerEarlyRoute({
@@ -477,6 +494,7 @@ export function useCardScanner({
               onRouteEarlyRef.current?.(
                 [provisional.card, ...provisional.alternativeMatches],
                 provisional.matched,
+              timing,
               ) ?? null;
             return earlyRoute !== null;
           },
@@ -531,6 +549,7 @@ export function useCardScanner({
           matched: (outcome) => {
             if (!outcome.card) return;
             lastScannedCardIdRef.current = outcome.card.id;
+            timingTransferred = !!onSearchResultsRef.current;
             onSearchResultsRef.current?.(
               [outcome.card, ...outcome.alternativeMatches],
               outcome.capturedImageUrl,
@@ -538,21 +557,26 @@ export function useCardScanner({
               outcome.matched ?? undefined,
               outcome.capturedBackImageUrl,
               earlyRoute ?? undefined,
+              timing,
             );
             if (statusRef.current !== "paused") updateStatus("scanning");
           },
           unmatched: (outcome) => {
             playDingSound();
+            timingTransferred = !!onNoMatchRef.current;
             onNoMatchRef.current?.(
               outcome.capturedImageUrl,
               outcome.vectorizedOn,
               outcome.noMatch ?? undefined,
               outcome.capturedBackImageUrl,
+              timing,
             );
             if (statusRef.current !== "paused") updateStatus("no-match");
           },
         });
+        if (!timingTransferred) timing?.finish(workflowOutcome);
       } catch (err) {
+        timing?.finish("failed");
         handleErrorRef.current(
           err instanceof Error ? err.message : t("scanEngine.searchFailed"),
         );
@@ -659,6 +683,10 @@ export function useCardScanner({
       outlineAnimator.cancel();
       previewLoopRef.current?.stop();
       previewLoopRef.current = null;
+      const pendingTiming = pendingTimingCaptureRef.current;
+      pendingTimingCaptureRef.current = null;
+      pendingTiming?.finishCapture("failed");
+      pendingTiming?.timing.finish("stopped");
       settleWatchRunRef.current += 1;
       if (settleWatchTimerRef.current) {
         clearTimeout(settleWatchTimerRef.current);
@@ -1062,6 +1090,11 @@ export function useCardScanner({
       return;
 
     isCapturingRef.current = true;
+    const timingConfiguration = timingConfigurationRef.current;
+    if (timingConfiguration.enabled && timingConfiguration.orgId) {
+      const timing = createBrowserScanTiming(timingConfiguration.orgId, timingSessionRef.current);
+      pendingTimingCaptureRef.current = { timing, finishCapture: timing.start("captureAndSettle") };
+    }
 
     if (cameraSource === "document-scanner") {
       updateStatus("searching");

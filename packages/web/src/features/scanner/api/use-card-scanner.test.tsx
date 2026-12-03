@@ -22,7 +22,8 @@ import type {
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@tanstack/react-query", () => ({
+vi.mock("@tanstack/react-query", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tanstack/react-query")>()),
   useQuery: () => ({ data: undefined }),
 }));
 vi.mock("@/features/billing/api/billing", () => ({
@@ -205,6 +206,7 @@ it("routes before the text match and delivers the final card with that route", a
   expect(routeEarly).toHaveBeenCalledExactlyOnceWith(
     [provisionalOutcome.card, ...provisionalOutcome.alternativeMatches],
     provisionalOutcome.matched,
+    undefined,
   );
   expect(save.mock.calls[0][0]).toEqual([finalOutcome.card]);
   expect(save.mock.calls[0][5]).toBe(earlyRoute);

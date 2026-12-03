@@ -19,3 +19,9 @@ export async function toPiScanApiResponse<T>(response: Response): Promise<PiScan
   const body = (await response.json().catch(() => ({ success: false }))) as PiScanApiBody<T>;
   return { ok: response.ok && body.success !== false, status: response.status, body };
 }
+
+export function serializePiScanApiBody(body: unknown): string {
+  return JSON.stringify(body, (_key, value) =>
+    value instanceof Float32Array ? Array.from(value) : value,
+  );
+}

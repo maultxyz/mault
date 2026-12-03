@@ -27,6 +27,15 @@ function routeParams(
 }
 
 describe("routeCardToBin", () => {
+  it("confirms diagnostic sorting only for a successful hardware reply", async () => {
+    const onRouted = vi.fn();
+    await routeCardToBin(routeParams({ status: "routed" }, { onRouted }));
+    expect(onRouted).toHaveBeenCalledTimes(1);
+    onRouted.mockClear();
+    await routeCardToBin(routeParams({ error: "jam" }, { onRouted }));
+    expect(onRouted).not.toHaveBeenCalled();
+  });
+
   it("reports only a confirmed route as routed, so a failed one is never saved", async () => {
     expect(await routeCardToBin(routeParams({ status: "routed" }))).toBe(true);
     for (const reply of [

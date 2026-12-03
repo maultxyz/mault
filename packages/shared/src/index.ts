@@ -397,3 +397,8 @@ export * from "./card-activity";
 export * from "./interfaces/card-activity.interface";
 export * from "./constants/card-activity.constant";
 export * from "./scan-calendar";
+
+export * from "./interfaces/scan-timing.interface";
+export * from "./constants/scan-timing.constant";
+export * from "./schemas/scan-timing.schema";
+export * from "./scan-timing";

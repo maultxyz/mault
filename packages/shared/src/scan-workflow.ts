@@ -10,6 +10,17 @@ import type {
 export async function runScanWorkflow<Frame, Outcome>(
   adapter: ScanWorkflowAdapter<Frame, Outcome>,
 ): Promise<ScanWorkflowResult> {
+  const timing = adapter.timing;
+  if (timing) {
+    const original = adapter;
+    adapter = {
+      ...original,
+      capture: () => timing.measure("captureAndSettle", original.capture),
+      readControl: (frame) => timing.measure("readControl", () => original.readControl(frame)),
+      identify: (frame, offer) => timing.measure("identify", () => original.identify(frame, offer)),
+      refineFoil: original.refineFoil ? (outcome) => timing.measure("foilNudge", () => original.refineFoil!(outcome)) : undefined,
+    };
+  }
   const active = () => adapter.checkpoint?.() ?? Promise.resolve(true);
   const frame = await adapter.capture();
   if (!(await active())) return "stopped";
@@ -107,6 +118,15 @@ export async function runScanDisposition<
 >(
   adapter: import("./interfaces/scan-workflow.interface").ScanDispositionAdapter<Plan>,
 ): Promise<"complete" | "stopped"> {
+  const timing = adapter.timing;
+  if (timing) {
+    const original = adapter;
+    adapter = {
+      ...original,
+      prepare: () => timing.measure("plan", original.prepare),
+      route: (plan) => timing.measure("route", () => original.route(plan)),
+    };
+  }
   while (true) {
     if (adapter.checkpoint && !(await adapter.checkpoint())) return "stopped";
     const revision = adapter.revision?.();

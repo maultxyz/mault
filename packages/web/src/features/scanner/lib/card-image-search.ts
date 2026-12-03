@@ -1,3 +1,4 @@
+import { measureScanTiming } from "@magic-vault/shared";
 import {
   searchByImage,
   searchByText,
@@ -264,7 +265,7 @@ async function runCardImageSearch(
   gameKey: string | undefined,
   preferredOrientation: ScanOrientation | null,
   knownCardContour: CardContour | null,
-  { settledCapture, onImageMatchBeforeText }: CardImageSearchExtras,
+  { settledCapture, onImageMatchBeforeText, timing }: CardImageSearchExtras,
 ): Promise<ScanAttemptOutcome> {
   const { collectionGuid } = scope;
   let fallbackReason = "card not detected";
@@ -279,11 +280,11 @@ async function runCardImageSearch(
       dewarpedCanvas,
       detection: corners,
       frame,
-    } = knownCardContour
+    } = await measureScanTiming(timing, "detectAndDewarp", async () => knownCardContour
       ? knownCardOnPage(canvas, knownCardContour)
       : settledCapture
         ? dewarpSettledCard(settledCapture)
-        : await detectAndDewarpCard(canvas, refreshFrame);
+        : await detectAndDewarpCard(canvas, refreshFrame));
     detection = {
       cardDetected: corners.cardPresent,
       sharpness: corners.sharpness,
@@ -312,7 +313,7 @@ async function runCardImageSearch(
         resolvedGameKey?: string,
       ) => {
         const crop = ocrCrop();
-        return crop
+        return measureScanTiming(timing, "ocrAndTextSearch", () => crop
           ? searchOrientationText(
               crop,
               orientation,
@@ -321,7 +322,7 @@ async function runCardImageSearch(
               created,
               resolvedGameKey,
             )
-          : Promise.resolve(null);
+          : Promise.resolve(null));
       };
       const printingMarksFor = printingMarksSampler(
         frame,
@@ -333,13 +334,13 @@ async function runCardImageSearch(
         checkBothOrientations,
         preferredOrientation,
         ocrMode,
-        search: async (orientation, reportImageResult) => {
+        search: (orientation, reportImageResult) => measureScanTiming(timing, "imageSearch", async () => {
           const oriented =
             orientation === "rotated"
               ? rotateCanvas180(dewarpedCanvas)
               : dewarpedCanvas;
           created.push(oriented);
-          const embedding = await embedCanvas(oriented);
+          const embedding = await measureScanTiming(timing, "embedding", () => embedCanvas(oriented));
           const vectorFormData = buildSearchFormData(
             embedding,
             scope,
@@ -362,7 +363,7 @@ async function runCardImageSearch(
             embedding,
             textResult,
           };
-        },
+        }),
         readText: async (candidate) => {
           const result = await readText(
             candidate.orientation,
@@ -519,6 +520,7 @@ export async function searchCardImageWithConsensus(
         preferredOrientation,
         knownCardContour,
         {
+          timing: extras.timing,
           settledCapture: settledCaptureForAttempt,
           onImageMatchBeforeText:
             matchesNeeded <= 1 ? extras.onImageMatchBeforeText : undefined,

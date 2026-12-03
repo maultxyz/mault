@@ -1,3 +1,4 @@
+import { measurePiScan } from "./timing";
 import { runScanWorkflow } from "@magic-vault/shared";
 import type { PiScanLive, PiScanWorkflowPorts } from "../interfaces/pi-scan";
 
@@ -8,7 +9,7 @@ export function runPiScanCardWorkflow(
   return runScanWorkflow({
     controlStage: "during-identify",
     capture: ports.capture,
-    readControl: ports.readControl,
+    readControl: (frame) => measurePiScan("readControl", () => ports.readControl(frame)),
     applyControl: ports.applyControl,
     identify: ports.identify,
     routeEarly: ports.routeEarly,

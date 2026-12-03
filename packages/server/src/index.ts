@@ -1,3 +1,4 @@
+import { scanTimingsRouter } from "./routes/scan-timings";
 import "./lib/disable-onnx-telemetry";
 import "./lib/console-timestamps";
 import "./lib/redact-console-errors";
@@ -180,6 +181,7 @@ app.route("/announcements", announcementsRouter);
 app.route(FEATURE_HIGHLIGHTS_PATH, featureHighlightsRouter);
 app.route("/notifications", notificationsRouter);
 app.route("/org-settings", orgSettingsRouter);
+app.route("/scan-timings", scanTimingsRouter);
 app.route("/org-profile", orgProfileRouter);
 app.route("/sounds", soundsRouter);
 app.route("/led-rules", ledRulesRouter);
