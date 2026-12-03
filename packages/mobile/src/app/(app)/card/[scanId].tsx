@@ -119,13 +119,18 @@ import { useActiveOrgId } from "@/hooks/use-org";
 import { usePricing } from "@/hooks/use-pricing";
 import { useTheme } from "@/hooks/use-theme";
 import {
+  CANDIDATE_SECTION_PADDING,
+  CANDIDATE_THUMB_SMALL_WIDTH,
+  CANDIDATE_THUMB_WIDTH,
+  LARGE_CANDIDATE_CARDS_KEY,
   CARD_DETAIL_HEADER_ACTION_COUNT,
   CARD_DETAIL_MENU_SHEETS,
   CARD_DETAIL_SHARE_ACTION,
   CARD_REVIEW_ACCEPT_MUTATION_KEY,
 } from "@/lib/constants/cards";
 import { formatDateTime } from "@/lib/dates";
-import { RADIUS, SPACING } from "@/lib/constants/theme";
+import { readKv, writeKv } from "@/lib/storage/kv";
+import { RADIUS, SPACING, SURFACE_RADIUS } from "@/lib/constants/theme";
 import { PAGE_HEADER_ICON_BUTTON_SIZE, TOAST_UNDO_DURATION_MS } from "@/lib/constants/ui";
 import { saveReviewLayout } from "@/lib/review-layout";
 import { absoluteUrl } from "@/lib/url";
@@ -176,6 +181,14 @@ export default function CardDetailScreen() {
   const correction = useCardCorrection(guid);
   const [editing, setEditing] = useState(false);
   const [matchesOpenState, setMatchesOpenState] = useState<MatchesOpenState | null>(null);
+  const [showsLargeCandidates, setShowsLargeCandidates] = useState(
+    () => readKv(LARGE_CANDIDATE_CARDS_KEY) === "true",
+  );
+  const toggleLargeCandidates = () => {
+    const next = !showsLargeCandidates;
+    setShowsLargeCandidates(next);
+    writeKv(LARGE_CANDIDATE_CARDS_KEY, next ? "true" : null);
+  };
   const [sheet, setSheet] = useState<CardDetailSheet | null>(null);
   const billing = useQuery(billingQueryOptions(activeOrgId));
   const orgSettings = useQuery(orgSettingsQueryOptions(activeOrgId));
@@ -909,7 +922,14 @@ export default function CardDetailScreen() {
             </View>
 
             {candidates.length > 1 ? (
-              <View style={{ gap: SPACING.sm }}>
+              <View
+                style={{
+                  gap: SPACING.sm,
+                  padding: CANDIDATE_SECTION_PADDING,
+                  borderRadius: SURFACE_RADIUS,
+                  backgroundColor: colors.card,
+                }}
+              >
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t("cardDetail.similarMatchesCount", { count: candidates.length })}
@@ -928,14 +948,23 @@ export default function CardDetailScreen() {
                 </Pressable>
                 {areMatchesOpen ? (
                   <>
-                    {!isReviewed ? (
-                      <AppText size="sm" tone="secondary">
+                    <View style={{ flexDirection: "row", alignItems: "flex-start", gap: SPACING.sm }}>
+                      <AppText size="sm" tone="secondary" style={{ flex: 1 }}>
                         {t("cardDetail.similarMatchesHint")}
                       </AppText>
-                    ) : null}
+                      <IconButton
+                        icon={showsLargeCandidates ? "zoomOut" : "zoomIn"}
+                        variant="plain"
+                        accessibilityLabel={t("cardDetail.largerMatchCards")}
+                        selected={showsLargeCandidates}
+                        onPress={toggleLargeCandidates}
+                      />
+                    </View>
                     <CandidateStrip
                       candidates={candidates}
+                      thumbWidth={showsLargeCandidates ? CANDIDATE_THUMB_WIDTH : CANDIDATE_THUMB_SMALL_WIDTH}
                       selectedId={card?.id}
+                      selectedLabel={t("cardDetail.currentMatch")}
                       disabled={correction.isPending}
                       onSelect={(selected) => {
                         if (selected.id !== card?.id) void applyCorrection(selected);

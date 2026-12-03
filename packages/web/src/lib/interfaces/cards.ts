@@ -57,6 +57,7 @@ export interface CardTileCaptionProps {
   nameAddon?: ReactNode;
   metaAddon?: ReactNode;
   isRarityDecorative?: boolean;
+  stacksPrices?: boolean;
   className?: string;
 }
 
@@ -69,6 +70,8 @@ export interface CardSearchResultTileProps {
   card: PlayingCard | PlayingCardWithDistance;
   disabled?: boolean;
   isSelected?: boolean;
+  selectedLabel?: string;
+  isCompact?: boolean;
   className?: string;
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void;

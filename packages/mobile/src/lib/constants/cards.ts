@@ -1,4 +1,9 @@
+import { SPACING } from "@/lib/constants/theme";
+
 export const CANDIDATE_THUMB_WIDTH = 168;
+export const CANDIDATE_THUMB_SMALL_WIDTH = 104;
+export const LARGE_CANDIDATE_CARDS_KEY = "mault:large-candidate-cards";
+export const CANDIDATE_SECTION_PADDING = SPACING.md;
 export const PRICE_TABLE_COLUMN_WIDTH = 84;
 export const REVIEW_GRID_WIDE_MIN_WIDTH = 600;
 export const REVIEW_GRID_SKELETON_SINGLE_COLUMN_TILE_COUNT = 2;

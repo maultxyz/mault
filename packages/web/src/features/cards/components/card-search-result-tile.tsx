@@ -11,6 +11,8 @@ export function CardSearchResultTile({
   card,
   disabled = false,
   isSelected = false,
+  selectedLabel,
+  isCompact = false,
   className,
   onClick,
   onKeyDown,
@@ -20,9 +22,41 @@ export function CardSearchResultTile({
   const prices = cardFinishPricesFor(card, source);
   const matchPercent =
     "distance" in card && card.distance != null ? getMatchPercent(card) : null;
+  const matchBadge = matchPercent != null && (
+    <Badge
+      variant={matchPercent >= 80 ? "default" : "destructive"}
+      className="shrink-0 tabular-nums"
+    >
+      {matchPercent.toFixed(2)}%
+    </Badge>
+  );
+  const selectedBadge = isSelected && selectedLabel && (
+    <Badge
+      className={cn(
+        "shrink-0",
+        !isCompact && "absolute right-1 bottom-1 z-10 shadow-popover",
+      )}
+    >
+      {selectedLabel}
+    </Badge>
+  );
+  const caption = (
+    <CardTileCaption
+      card={card}
+      price={prices.regular}
+      foilPrice={prices.foil ?? undefined}
+      nameAddon={!isCompact && matchBadge}
+      stacksPrices={isCompact}
+    />
+  );
   const content = (
     <>
-      <div className="relative aspect-[2.5/3.5] w-full overflow-hidden rounded-lg">
+      <div
+        className={cn(
+          "relative aspect-[2.5/3.5] overflow-hidden rounded-lg",
+          isCompact ? "w-20 shrink-0 max-md:w-16" : "w-full",
+        )}
+      >
         {card.image?.small ? (
           <CardImage
             src={card.image.normal || card.image.small}
@@ -38,26 +72,27 @@ export function CardSearchResultTile({
             className="absolute top-1 left-1 z-10"
           />
         )}
+        {!isCompact && selectedBadge}
       </div>
-      <CardTileCaption
-        card={card}
-        price={prices.regular}
-        foilPrice={prices.foil ?? undefined}
-        nameAddon={
-          matchPercent != null && (
-            <Badge
-              variant={matchPercent >= 80 ? "default" : "destructive"}
-              className="shrink-0 tabular-nums"
-            >
-              {matchPercent.toFixed(2)}%
-            </Badge>
-          )
-        }
-      />
+      {isCompact ? (
+        <span className="flex min-w-0 flex-1 flex-col">
+          {caption}
+          {(matchBadge || selectedBadge) && (
+            <span className="flex flex-wrap gap-1 px-1 pt-0.5">
+              {matchBadge}
+              {selectedBadge}
+            </span>
+          )}
+        </span>
+      ) : (
+        caption
+      )}
     </>
   );
-  const tileClassName =
-    "flex min-w-0 flex-col rounded-lg bg-foreground/6 p-1.5 text-left";
+  const tileClassName = cn(
+    "flex min-w-0 rounded-lg bg-foreground/6 p-1.5 text-left",
+    isCompact ? "flex-row items-start gap-1" : "flex-col",
+  );
   if (!onClick) {
     return <div className={cn(tileClassName, className)}>{content}</div>;
   }

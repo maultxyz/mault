@@ -13,6 +13,7 @@ export function CardTileCaption({
   nameAddon,
   metaAddon,
   isRarityDecorative = false,
+  stacksPrices = false,
   className,
 }: CardTileCaptionProps) {
   const { t } = useTranslation("cards");
@@ -21,6 +22,20 @@ export function CardTileCaption({
   const showsFoilPrice = foilPrice !== undefined;
   const priceText = (value: number | null) =>
     value != null ? format(value) : MISSING_PRICE_TEXT;
+  const regularPrice = price !== undefined && (
+    <span className={cn("shrink-0 font-medium", !stacksPrices && "ml-auto pl-1")}>
+      {showsFoilPrice ? (
+        <>
+          <span className="sr-only">
+            {t("priceTable.nonFoilPrice", { price: priceText(price) })}
+          </span>
+          <span aria-hidden="true">{priceText(price)}</span>
+        </>
+      ) : (
+        priceText(price)
+      )}
+    </span>
+  );
   return (
     <span
       className={cn(
@@ -59,23 +74,13 @@ export function CardTileCaption({
           </span>
         )}
         {metaAddon}
-        {price !== undefined && (
-          <span className="ml-auto shrink-0 pl-1 font-medium">
-            {showsFoilPrice ? (
-              <>
-                <span className="sr-only">
-                  {t("priceTable.nonFoilPrice", { price: priceText(price) })}
-                </span>
-                <span aria-hidden="true">{priceText(price)}</span>
-              </>
-            ) : (
-              priceText(price)
-            )}
-          </span>
-        )}
+        {!stacksPrices && regularPrice}
       </span>
+      {stacksPrices && regularPrice && (
+        <span className="flex min-w-0 text-xs tabular-nums">{regularPrice}</span>
+      )}
       {showsFoilPrice && (
-        <span className="flex min-w-0 justify-end">
+        <span className={cn("flex min-w-0", !stacksPrices && "justify-end")}>
           <span className="flex shrink-0 items-center gap-1 text-xs font-medium tabular-nums">
             <span className="sr-only">
               {t("priceTable.foilPrice", { price: priceText(foilPrice) })}

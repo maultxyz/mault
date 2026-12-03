@@ -89,6 +89,8 @@ export interface MatchesOpenState {
 export interface CandidateStripProps {
   candidates: PlayingCard[];
   selectedId: string | undefined;
+  selectedLabel: string;
+  thumbWidth: number;
   onSelect: (card: PlayingCard) => void;
   disabled?: boolean;
 }

@@ -74,6 +74,7 @@ export const SCANNER_PIP_MINIMIZED_STORAGE_KEY =
 
 export const CARD_TECHNICAL_DETAILS_STORAGE_KEY =
   "magic-vault:card-technical-details";
+export const LARGE_MATCH_CARDS_STORAGE_KEY = "magic-vault:large-match-cards";
 export const CARD_OCR_REGIONS_STORAGE_KEY = "magic-vault:card-ocr-regions";
 export const CARD_DETAIL_VIEW_MODE_STORAGE_KEY = "magic-vault:card-detail-view-mode";
 

@@ -81,7 +81,9 @@ import {
   CARD_DETAIL_TOP_BAR_CLASS,
   REVIEW_LAYOUT_WITH_SCAN_COLUMNS_CLASS,
   REVIEW_LAYOUT_WITHOUT_SCAN_COLUMNS_CLASS,
+  LARGE_MATCH_CARD_WIDTH_CLASS,
   SIMILAR_MATCHES_ACCORDION_VALUE,
+  SMALL_MATCH_CARD_WIDTH_CLASS,
 } from "@/lib/constants/cards";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { CardDrawerContext } from "@/lib/card-drawer-context";
@@ -90,6 +92,7 @@ import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import {
   CARD_OCR_REGIONS_STORAGE_KEY,
   CARD_TECHNICAL_DETAILS_STORAGE_KEY,
+  LARGE_MATCH_CARDS_STORAGE_KEY,
 } from "@/lib/constants/storage-keys";
 import { cn } from "@/lib/utils";
 import {
@@ -144,6 +147,8 @@ import {
   IconTrash,
   IconX,
   IconAlertTriangle,
+  IconZoomIn,
+  IconZoomOut,
 } from "@tabler/icons-react";
 import { Callout } from "@/components/callout";
 import { formatDateTime } from "@/lib/format";
@@ -243,6 +248,9 @@ export function CardDetailPanel({
   const [candidates, setCandidates] = useState<PlayingCardWithDistance[]>([]);
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
   const [areMatchesOpen, setAreMatchesOpen] = useState(false);
+  const [showsLargeMatchCards, setShowsLargeMatchCards] = usePersistedFlag(
+    LARGE_MATCH_CARDS_STORAGE_KEY,
+  );
   const prevScanIdRef = useRef<string | undefined>(undefined);
   const prevCardIdRef = useRef<string | undefined>(undefined);
   const candidateStripRef = useRef<HTMLDivElement>(null);
@@ -519,7 +527,6 @@ export function CardDetailPanel({
     selectedCard,
   );
   const hasMultipleCandidates = candidates.length > 1;
-  const isMatchChosen = isReviewed || wasCorrected;
   const isViewing = !!currentCard && !editing;
 
   const startEditing = () => setEditing(true);
@@ -815,20 +822,30 @@ export function CardDetailPanel({
     >
       <AccordionItem
         value={SIMILAR_MATCHES_ACCORDION_VALUE}
-        className="border-b-0"
+        className="rounded-card border-b-0 bg-foreground/6 px-3 py-2 md:px-2.5 md:py-1.5"
       >
-        <AccordionTrigger className="py-1 text-xs font-medium text-foreground/70">
+        <AccordionTrigger className="py-1 text-sm font-medium">
           <span className="flex items-center gap-1.5">
             {t("cardDetailPanel.similarMatches")}
             <Badge variant="outline">{candidates.length}</Badge>
           </span>
         </AccordionTrigger>
         <AccordionContent className="gap-2 pb-0">
-          {!isMatchChosen && (
-            <p className="text-sm text-foreground/70">
-              {t("cardPicker.multipleMatches")}
+          <div className="flex items-start gap-2">
+            <p className="flex-1 text-sm text-foreground/70">
+              {t("cardDetailPanel.similarMatchesHint")}
             </p>
-          )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={t("cardDetailPanel.largerMatchCards")}
+              aria-pressed={showsLargeMatchCards}
+              onClick={() => setShowsLargeMatchCards(!showsLargeMatchCards)}
+            >
+              {showsLargeMatchCards ? <IconZoomOut /> : <IconZoomIn />}
+            </Button>
+          </div>
           {reviewMode && !isMobile && (
             <p className="flex items-center gap-1 text-xs text-foreground/70">
               <HotkeyHint id="reviewPreviousMatch" />
@@ -845,10 +862,17 @@ export function CardDetailPanel({
                 key={c.id}
                 card={c}
                 isSelected={c.id === selectedId}
+                selectedLabel={t("cardDetailPanel.currentMatch")}
+                isCompact={!showsLargeMatchCards}
                 onClick={() =>
                   reviewMode ? acceptMatchInReview(c) : handleSelectCandidate(c)
                 }
-                className="w-56 shrink-0 max-md:w-36"
+                className={cn(
+                  "shrink-0 bg-card",
+                  showsLargeMatchCards
+                    ? LARGE_MATCH_CARD_WIDTH_CLASS
+                    : SMALL_MATCH_CARD_WIDTH_CLASS,
+                )}
               />
             ))}
           </div>
