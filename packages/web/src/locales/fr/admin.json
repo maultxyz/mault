@@ -921,6 +921,10 @@
       "repackDuplicates": {
         "name": "Doublons de repack",
         "description": "Permet aux préréglages de repack d'autoriser un nombre fixe de copies supplémentaires de chaque carte par paquet, sur le web et dans l'application mobile."
+      },
+      "yugiohEditions": {
+        "name": "Éditions Yu-Gi-Oh",
+        "description": "Permet de définir l'édition d'une carte Yu-Gi-Oh (1st Edition, Unlimited ou Limited Edition) dans le détail des cartes et la vérification, avec les prix TCGplayer, sur le web et dans l'application mobile."
       }
     }
   },

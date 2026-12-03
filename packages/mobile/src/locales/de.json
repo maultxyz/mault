@@ -1455,6 +1455,8 @@
     "foilNone": "Kein Foil",
     "stamp": "Stempel",
     "stampNone": "Kein Stempel",
+    "edition": "Auflage",
+    "editionNone": "Nicht festgelegt",
     "condition": "Bedingung",
     "language": "Sprache",
     "allLanguages": "Alle Sprachen",

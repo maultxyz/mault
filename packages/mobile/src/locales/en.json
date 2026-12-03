@@ -1455,6 +1455,8 @@
     "foilNone": "Not foil",
     "stamp": "Stamp",
     "stampNone": "No stamp",
+    "edition": "Edition",
+    "editionNone": "Not set",
     "condition": "Condition",
     "language": "Language",
     "allLanguages": "All languages",

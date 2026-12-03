@@ -12,6 +12,7 @@ import {
   cardFoilTypeOptions,
   cardStampOptionsFor,
   isCardCondition,
+  usesEditionStamps,
   isCardLanguage,
   reviewGridAttributesOf,
   reviewGridAttributeUpdate,
@@ -35,6 +36,8 @@ import {
 import { useReviewAutoCheck } from "@/features/cards/api/use-review-auto-check";
 import { ReviewGridTile } from "@/features/cards/components/review-grid-tile";
 import { ReviewGridTileSkeleton } from "@/features/cards/components/review-grid-tile-skeleton";
+import { billingQueryOptions } from "@/features/org/api/billing";
+import { useActiveOrgId } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
 import { usePanelWidth } from "@/hooks/use-panel-width";
 import { REVIEW_GRID_SKELETON_SINGLE_COLUMN_TILE_COUNT, REVIEW_GRID_WIDE_MIN_WIDTH } from "@/lib/constants/cards";
@@ -47,6 +50,9 @@ export default function ReviewGridScreen() {
   const { t } = useTranslation();
   const colors = useTheme();
   const queryClient = useQueryClient();
+  const activeOrgId = useActiveOrgId();
+  const billing = useQuery(billingQueryOptions(activeOrgId));
+  const areYugiohEditionsEnabled = billing.data?.featureFlags?.yugiohEditions === true;
   const width = usePanelWidth();
   const columns = width >= REVIEW_GRID_WIDE_MIN_WIDTH ? 2 : 1;
   const collectionReview = useQuery({ ...collectionReviewGridQueryOptions(guid ?? ""), enabled: !storageGuid });
@@ -157,8 +163,11 @@ export default function ReviewGridScreen() {
             ),
           ],
           stamp: [
-            { value: "", label: t("cardDetail.stampNone") },
-            ...cardStampOptionsFor(attributePicker.card.card, pickerAttributes.stamp).map((option) => ({
+            {
+              value: "",
+              label: usesEditionStamps(attributePicker.card.card) ? t("cardDetail.editionNone") : t("cardDetail.stampNone"),
+            },
+            ...cardStampOptionsFor(attributePicker.card.card, pickerAttributes.stamp, areYugiohEditionsEnabled).map((option) => ({
               value: option,
               label: option,
             })),
@@ -172,7 +181,7 @@ export default function ReviewGridScreen() {
       : [];
   const pickerTitles = {
     foilType: t("cardDetail.foil"),
-    stamp: t("cardDetail.stamp"),
+    stamp: attributePicker && usesEditionStamps(attributePicker.card.card) ? t("cardDetail.edition") : t("cardDetail.stamp"),
     condition: t("cardDetail.condition"),
     language: t("cardDetail.language"),
   };
@@ -306,6 +315,7 @@ export default function ReviewGridScreen() {
               }
               autoCheckOutcome={autoCheck.outcomes.get(item.scanId)}
               isAutoChecking={autoCheck.checkingScanIds.has(item.scanId)}
+              areEditionsEnabled={areYugiohEditionsEnabled}
             />
           </View>
         )}

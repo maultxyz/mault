@@ -333,6 +333,8 @@
   "foilNone": "Not foil",
   "stamp": "Stamp",
   "stampNone": "No stamp",
+  "edition": "Edition",
+  "editionNone": "Not set",
   "language": "Language",
   "downloaded": "Downloaded",
   "technicalDetails": {

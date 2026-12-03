@@ -7,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { REVIEW_GRID_NO_SELECTION_VALUE } from "@/lib/constants/card-grid";
 import type { ReviewGridAttributeFieldsProps } from "@/lib/interfaces/cards";
 import {
@@ -14,6 +15,7 @@ import {
   CARD_LANGUAGES,
   cardFoilTypeOptions,
   cardStampOptionsFor,
+  usesEditionStamps,
   isCardCondition,
   isCardLanguage,
 } from "@magic-vault/shared";
@@ -35,7 +37,16 @@ export function ReviewGridAttributeFields({
     card.card,
     attributes.foilType,
   );
-  const stampOptions = cardStampOptionsFor(card.card, attributes.stamp);
+  const areYugiohEditionsEnabled = useFeatureFlag("yugiohEditions");
+  const stampOptions = cardStampOptionsFor(
+    card.card,
+    attributes.stamp,
+    areYugiohEditionsEnabled,
+  );
+  const stampLabel = usesEditionStamps(card.card) ? t("edition") : t("stamp");
+  const stampNoneLabel = usesEditionStamps(card.card)
+    ? t("editionNone")
+    : t("stampNone");
   const languageOptions: string[] = isCardLanguage(attributes.language)
     ? [...CARD_LANGUAGES]
     : [attributes.language, ...CARD_LANGUAGES];
@@ -74,7 +85,7 @@ export function ReviewGridAttributeFields({
             htmlFor={stampSelectId}
             className="text-2xs text-foreground/70"
           >
-            {t("stamp")}
+            {stampLabel}
           </Label>
           <Select
             value={attributes.stamp ?? REVIEW_GRID_NO_SELECTION_VALUE}
@@ -86,11 +97,11 @@ export function ReviewGridAttributeFields({
             }
           >
             <SelectTrigger id={stampSelectId} className="w-full">
-              <SelectValue>{attributes.stamp ?? t("stampNone")}</SelectValue>
+              <SelectValue>{attributes.stamp ?? stampNoneLabel}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={REVIEW_GRID_NO_SELECTION_VALUE}>
-                {t("stampNone")}
+                {stampNoneLabel}
               </SelectItem>
               {stampOptions.map((option) => (
                 <SelectItem key={option} value={option}>

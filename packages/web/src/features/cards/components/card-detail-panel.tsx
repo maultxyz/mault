@@ -112,6 +112,7 @@ import {
   type PlayingCard,
   type PlayingCardWithDistance,
   cardStampOptionsFor,
+  usesEditionStamps,
   printingMarkRegionsFor,
   scanImageDownloadFileName,
   cardMarketplaceListings,
@@ -280,6 +281,7 @@ export function CardDetailPanel({
     !wasCorrected;
   const collection = useCardDetailCollection();
   const isCardActivityEnabled = useFeatureFlag("cardActivity");
+  const areYugiohEditionsEnabled = useFeatureFlag("yugiohEditions");
   const { requestCardCorrection, cardCorrectionConfirmationDialog } =
     useCardCorrectionConfirmation();
   const [activityScanId, setActivityScanId] = useState<string | null>(null);
@@ -567,7 +569,15 @@ export function CardDetailPanel({
     selectedCard,
     currentFoilType,
   );
-  const cardStampOptions = cardStampOptionsFor(selectedCard, currentStamp);
+  const cardStampOptions = cardStampOptionsFor(
+    selectedCard,
+    currentStamp,
+    areYugiohEditionsEnabled,
+  );
+  const stampLabel = usesEditionStamps(selectedCard) ? t("edition") : t("stamp");
+  const stampNoneLabel = usesEditionStamps(selectedCard)
+    ? t("editionNone")
+    : t("stampNone");
   const conditionHandler = (value: CardCondition) =>
     isViewing && scanId ? () => scanDraft.setCondition(value) : undefined;
 
@@ -958,7 +968,7 @@ export function CardDetailPanel({
       </div>
       {cardStampOptions.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={stampSelectId}>{t("stamp")}</Label>
+          <Label htmlFor={stampSelectId}>{stampLabel}</Label>
           <Select
             value={currentStamp ?? "none"}
             onValueChange={(value) => {
@@ -969,10 +979,10 @@ export function CardDetailPanel({
             disabled={!scanId}
           >
             <SelectTrigger id={stampSelectId} className="w-40 max-md:w-full">
-              <SelectValue placeholder={t("stampNone")} />
+              <SelectValue placeholder={stampNoneLabel} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="none">{t("stampNone")}</SelectItem>
+              <SelectItem value="none">{stampNoneLabel}</SelectItem>
               {cardStampOptions.map((option) => (
                 <SelectItem key={option} value={option}>
                   {option}
@@ -1611,7 +1621,7 @@ export function CardDetailPanel({
                     ? [
                         {
                           key: "stamp",
-                          label: `${t("stamp")}: ${currentStamp ?? t("stampNone")}`,
+                          label: `${stampLabel}: ${currentStamp ?? stampNoneLabel}`,
                           icon: <IconStar />,
                           onSelect: () => setAttributePicker("stamp"),
                         },
@@ -1701,7 +1711,7 @@ export function CardDetailPanel({
             attributePicker === "foil"
               ? t("foil")
               : attributePicker === "stamp"
-                ? t("stamp")
+                ? stampLabel
                 : attributePicker === "condition"
                   ? t("condition.label")
                   : t("language")
@@ -1717,7 +1727,7 @@ export function CardDetailPanel({
               : attributePicker === "stamp"
                 ? [null, ...cardStampOptions].map((option) => ({
                     key: option ?? "none",
-                    label: option ?? t("stampNone"),
+                    label: option ?? stampNoneLabel,
                     icon: option === currentStamp ? <IconCheck /> : null,
                     onSelect: () => scanDraft.setStamp(option),
                   }))

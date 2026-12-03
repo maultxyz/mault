@@ -25,6 +25,7 @@ import {
   cardTagsSetOn,
   cardFoilTypeOptions,
   cardStampOptionsFor,
+  usesEditionStamps,
   DEFAULT_CARD_CONDITION,
   isCardLanguage,
   scanLanguage,
@@ -193,6 +194,7 @@ export default function CardDetailScreen() {
   const billing = useQuery(billingQueryOptions(activeOrgId));
   const orgSettings = useQuery(orgSettingsQueryOptions(activeOrgId));
   const isCardActivityEnabled = billing.data?.featureFlags?.cardActivity === true;
+  const areYugiohEditionsEnabled = billing.data?.featureFlags?.yugiohEditions === true;
   const canMoveToLocation = !!billing.data && billing.data.storage !== false;
   const locations = useQuery(storageLocationsQueryOptions(activeOrgId, canMoveToLocation));
   const moveTargets = (locations.data ?? []).filter((location) => location.guid !== storage.data?.guid);
@@ -288,7 +290,9 @@ export default function CardDetailScreen() {
     ? pricing.priceOf(card, { isFoil: draftFoil != null, foilType: draftFoil, stamp: draftStamp }, draftCondition)
     : null;
   const foilOptions = cardFoilTypeOptions(gameFoilOptions, card, draftFoil);
-  const stampOptions = cardStampOptionsFor(card, draftStamp);
+  const stampOptions = cardStampOptionsFor(card, draftStamp, areYugiohEditionsEnabled);
+  const stampLabel = usesEditionStamps(card) ? t("cardDetail.edition") : t("cardDetail.stamp");
+  const stampNoneLabel = usesEditionStamps(card) ? t("cardDetail.editionNone") : t("cardDetail.stampNone");
 
   const saveDraft = useMutation({
     mutationFn: async ({ values, dirtyFields }: ScanDraftSave) => {
@@ -534,7 +538,7 @@ export default function CardDetailScreen() {
   const scanAttributePills = [
     attributePill("sparkles", t("cardDetail.foil"), draftFoil ?? t("cardDetail.foilNone"), "foil"),
     ...(stampOptions.length > 0
-      ? [attributePill("stamp", t("cardDetail.stamp"), draftStamp ?? t("cardDetail.stampNone"), "stamp")]
+      ? [attributePill("stamp", stampLabel, draftStamp ?? stampNoneLabel, "stamp")]
       : []),
     attributePill("condition", t("cardDetail.condition"), t(`cardDetail.conditions.${draftCondition}`), "condition"),
     attributePill("language", t("cardDetail.language"), LANGUAGE_LABELS[draftLanguage] ?? draftLanguage, "language"),
@@ -1130,9 +1134,9 @@ export default function CardDetailScreen() {
       />
       <OptionSheet
         visible={sheet === "stamp"}
-        title={t("cardDetail.stamp")}
+        title={stampLabel}
         options={[
-          { value: "", label: t("cardDetail.stampNone") },
+          { value: "", label: stampNoneLabel },
           ...stampOptions.map((option) => ({ value: option, label: option })),
         ]}
         selected={[draftStamp ?? ""]}

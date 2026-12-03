@@ -333,6 +333,8 @@
   "foilNone": "Non foil",
   "stamp": "Tampon",
   "stampNone": "Sans tampon",
+  "edition": "Édition",
+  "editionNone": "Non définie",
   "language": "Langue",
   "downloaded": "Téléchargée",
   "technicalDetails": {

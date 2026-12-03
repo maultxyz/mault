@@ -9,6 +9,8 @@ import {
   type PlayingCardWithDistance,
   type ScanPlanContext,
   type ScanWorkflowAdapter,
+  FIRST_EDITION_STAMP,
+  YUGIOH_EDITION_STAMP_OPTIONS,
 } from "@magic-vault/shared";
 
 type Outcome = PlayingCardWithDistance | null;
@@ -330,11 +332,26 @@ test("a paused candidate, a stamped candidate or no candidate never routes early
   assert.equal(
     earlyRouteBinOf([
       planFor(printing("a", "red")),
-      planFor(printing("b", "red", { stamps: ["1st-edition"] })),
+      planFor(printing("b", "red", { stamps: [FIRST_EDITION_STAMP] })),
     ]),
     null,
   );
   assert.equal(earlyRouteBinOf([]), null);
+});
+
+test("a candidate whose stamps are only chosen by hand still routes early", () => {
+  assert.equal(
+    earlyRouteBinOf([
+      planFor(printing("a", "red")),
+      planFor(
+        printing("b", "red", {
+          stamps: YUGIOH_EDITION_STAMP_OPTIONS,
+          gameKey: "yugioh",
+        }),
+      ),
+    ])?.binNumber,
+    1,
+  );
 });
 
 test("a final card that belongs in the routed bin keeps its ordinary plan", () => {

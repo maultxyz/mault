@@ -1,4 +1,5 @@
 import {
+  EDITION_STAMP_GAME_KEYS,
   STAMP_SEARCH_MARGIN,
   STAMP_TEMPLATES,
 } from "./constants/card-stamps.constant";
@@ -149,13 +150,33 @@ export function stampTemplateScore(
   return best;
 }
 
+function stampTemplatesFor(
+  card: Pick<PlayingCard, "stamps" | "gameKey"> | null | undefined,
+): StampTemplate[] {
+  return STAMP_TEMPLATES.filter(
+    (template) =>
+      !!card?.stamps?.includes(template.stamp) &&
+      (!card.gameKey || card.gameKey === template.gameKey),
+  );
+}
+
+export function hasDetectableStamp(
+  card: Pick<PlayingCard, "stamps" | "gameKey"> | null | undefined,
+): boolean {
+  return stampTemplatesFor(card).length > 0;
+}
+
+export function usesEditionStamps(
+  card: Pick<PlayingCard, "gameKey"> | null | undefined,
+): boolean {
+  return !!card?.gameKey && EDITION_STAMP_GAME_KEYS.includes(card.gameKey);
+}
+
 export function detectCardStampRgba(
   image: RgbaImage,
-  card: Pick<PlayingCard, "stamps"> | null | undefined,
+  card: Pick<PlayingCard, "stamps" | "gameKey"> | null | undefined,
 ): StampDetection | null {
-  const candidates = STAMP_TEMPLATES.filter((template) =>
-    card?.stamps?.includes(template.stamp),
-  );
+  const candidates = stampTemplatesFor(card);
   let best: StampDetection | null = null;
   for (const template of candidates) {
     const score = stampTemplateScore(image, template);
@@ -177,10 +198,12 @@ export function detectedStampOf(
 }
 
 export function cardStampOptionsFor(
-  card: Pick<PlayingCard, "stamps"> | null | undefined,
+  card: Pick<PlayingCard, "stamps" | "gameKey"> | null | undefined,
   currentStamp: string | null | undefined,
+  areEditionsEnabled: boolean,
 ): string[] {
-  const stamps = card?.stamps ?? [];
+  const stamps =
+    usesEditionStamps(card) && !areEditionsEnabled ? [] : (card?.stamps ?? []);
   return currentStamp && !stamps.includes(currentStamp)
     ? [currentStamp, ...stamps]
     : stamps;
@@ -188,13 +211,13 @@ export function cardStampOptionsFor(
 
 export function printingMarkRegionsFor(
   gameKey: string | null | undefined,
-  card: Pick<PlayingCard, "stamps"> | null | undefined,
+  card: Pick<PlayingCard, "stamps" | "gameKey"> | null | undefined,
 ): PrintingMarkRegion[] {
   const printingRegions = gameKey
     ? (PRINTING_REGIONS_BY_GAME_KEY[gameKey] ?? [])
     : [];
-  const stampRegions = STAMP_TEMPLATES.filter((template) =>
-    card?.stamps?.includes(template.stamp),
+  const stampRegions = stampTemplatesFor(
+    card ? { stamps: card.stamps, gameKey: card.gameKey ?? gameKey ?? undefined } : card,
   ).map(({ key, region }) => ({
     key,
     x: region.x,

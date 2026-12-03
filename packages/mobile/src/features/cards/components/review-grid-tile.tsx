@@ -19,15 +19,17 @@ import { CARD_ART_RADIUS, SPACING } from "@/lib/constants/theme";
 import type { ReviewGridTileProps } from "@/lib/interfaces/cards";
 import { cardArtSources } from "@/lib/card-art";
 import { absoluteUrl } from "@/lib/url";
-import { cardStampOptionsFor } from "@magic-vault/shared";
+import { cardStampOptionsFor, usesEditionStamps } from "@magic-vault/shared";
 
-export function ReviewGridTile({ card, attributes, onAccept, onCorrect, onPickAttribute, autoCheckOutcome, isAutoChecking = false }: ReviewGridTileProps) {
+export function ReviewGridTile({ card, attributes, onAccept, onCorrect, onPickAttribute, autoCheckOutcome, isAutoChecking = false, areEditionsEnabled }: ReviewGridTileProps) {
   const { t } = useTranslation();
   const colors = useTheme();
   const image = useQuery(scanImageQueryOptions(card.collectionGuid, card.scanId));
   const capturedUrl = absoluteUrl(image.data?.capturedImageUrl);
   const matchedArt = cardArtSources(card.card.image);
-  const hasStamps = cardStampOptionsFor(card.card, attributes.stamp).length > 0;
+  const hasStamps = cardStampOptionsFor(card.card, attributes.stamp, areEditionsEnabled).length > 0;
+  const stampLabel = usesEditionStamps(card.card) ? t("cardDetail.edition") : t("cardDetail.stamp");
+  const stampNoneLabel = usesEditionStamps(card.card) ? t("cardDetail.editionNone") : t("cardDetail.stampNone");
   const attributeFieldStyle = { width: SCAN_ATTRIBUTE_FIELD_WIDTH, flexGrow: 1 } as const;
   const imageFrame = {
     aspectRatio: CARD_ASPECT_RATIO,
@@ -113,9 +115,9 @@ export function ReviewGridTile({ card, attributes, onAccept, onCorrect, onPickAt
         {hasStamps ? (
           <View style={attributeFieldStyle}>
             <SelectField
-              label={t("cardDetail.stamp")}
-              value={attributes.stamp ?? t("cardDetail.stampNone")}
-              placeholder={t("cardDetail.stampNone")}
+              label={stampLabel}
+              value={attributes.stamp ?? stampNoneLabel}
+              placeholder={stampNoneLabel}
               onPress={() => onPickAttribute("stamp")}
             />
           </View>

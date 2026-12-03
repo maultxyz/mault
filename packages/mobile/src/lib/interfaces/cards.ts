@@ -33,6 +33,7 @@ export interface ReviewGridTileProps {
   onPickAttribute: (field: ReviewGridAttributeField) => void;
   autoCheckOutcome?: ReviewAutoCheckOutcome;
   isAutoChecking?: boolean;
+  areEditionsEnabled: boolean;
 }
 
 export interface ReviewAutoCheckOptions {
