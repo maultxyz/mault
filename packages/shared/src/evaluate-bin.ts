@@ -596,19 +596,19 @@ export function repackDuplicateKey(
   return key.length > 0 ? key : null;
 }
 
-function isDuplicateInPack(
+function exceedsAllowedDuplicatesInPack(
   card: SourceCard,
   cardsInPack: SourceCard[],
   uniqueBy: string,
+  allowedDuplicates: number,
   fieldDefinitions: FieldMeta[],
 ): boolean {
   const key = repackDuplicateKey(card, uniqueBy, fieldDefinitions);
-  return (
-    key != null &&
-    cardsInPack.some(
-      (c) => repackDuplicateKey(c, uniqueBy, fieldDefinitions) === key,
-    )
-  );
+  if (key == null) return false;
+  const copiesInPack = cardsInPack.filter(
+    (c) => repackDuplicateKey(c, uniqueBy, fieldDefinitions) === key,
+  ).length;
+  return copiesInPack > allowedDuplicates;
 }
 
 export function getRepackSiftBin(configs: BinConfig[]): BinConfig | undefined {
@@ -675,7 +675,7 @@ export function evaluateRepackBin(
     BinSet,
     "repackSlots" | "repackUniqueBy" | "repackSiftRules"
   > &
-    Partial<Pick<BinSet, "repackMultiplePacks">>,
+    Partial<Pick<BinSet, "repackMultiplePacks" | "repackAllowedDuplicates">>,
   cardsInBin: (bin: BinConfig) => SourceCard[],
   binRoom: (bin: BinConfig) => number = unlimitedBinRoom,
 ): BinConfig | undefined {
@@ -699,7 +699,13 @@ export function evaluateRepackBin(
     if (!canStartRepackPack(bin, cardsInPack, binSet, binRoom)) continue;
     if (
       binSet.repackUniqueBy &&
-      isDuplicateInPack(card, cardsInPack, binSet.repackUniqueBy, fieldDefinitions)
+      exceedsAllowedDuplicatesInPack(
+        card,
+        cardsInPack,
+        binSet.repackUniqueBy,
+        binSet.repackAllowedDuplicates ?? 0,
+        fieldDefinitions,
+      )
     ) {
       continue;
     }

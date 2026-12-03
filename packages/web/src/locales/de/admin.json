@@ -917,6 +917,10 @@
       "missingNumbersAsZero": {
         "name": "Fehlende Zahlen zählen als 0",
         "description": "Fügt numerischen Spielfeldern eine Option hinzu (Spiele-Editor im Admin, Web und App), damit Karten ohne Wert in Größer-als- und Kleiner-als-Regeln als 0 zählen, zum Beispiel Pokémon-Karten ohne KP. Felder ohne die Option schicken solche Karten weiterhin in andere Fächer."
+      },
+      "repackDuplicates": {
+        "name": "Repack-Duplikate",
+        "description": "Repack-Presets können eine feste Anzahl zusätzlicher Kopien jeder Karte pro Pack erlauben, im Web und in der mobilen App."
       }
     }
   },

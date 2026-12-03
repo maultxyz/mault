@@ -39,6 +39,7 @@ function preset(bins: BinConfig[], extra: Partial<BinSet> = {}): BinSet {
     repackUniqueBy: null,
     repackSiftRules: null,
     repackMultiplePacks: false,
+    repackAllowedDuplicates: 0,
     isAlphabetMode: false,
     alphabetPass: 1,
     alphabetPrefix: "",

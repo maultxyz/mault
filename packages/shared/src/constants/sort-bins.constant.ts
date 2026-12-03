@@ -66,6 +66,7 @@ export function createDefaultCatchAllOnlyBins(
 
 export const REPACK_UNIQUE_BY_PRINTING = "$printing";
 export const REPACK_UNIQUE_BY_NAME = "$name";
+export const REPACK_ALLOWED_DUPLICATES_MAX = 99;
 
 export const SCAN_ONLY_DEFAULT_BIN = 7;
 

@@ -917,6 +917,10 @@
       "missingNumbersAsZero": {
         "name": "Missing numbers count as 0",
         "description": "Adds an option to numeric game fields (admin game editor, web and app) so cards without a value count as 0 in greater-than and less-than rules, for example Pokémon cards without HP. Fields without the option keep sending such cards to other bins."
+      },
+      "repackDuplicates": {
+        "name": "Repack duplicates",
+        "description": "Lets repack presets allow a set number of extra copies of each card per pack, on the web and in the mobile app."
       }
     }
   },

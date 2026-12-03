@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import { router, useNavigation, usePreventRemove } from "expo-router";
 import { useMemo, useState } from "react";
@@ -30,6 +30,7 @@ import { Surface } from "@/components/ui/surface";
 import { SwitchRow } from "@/components/ui/switch-row";
 import { SwitchRowSkeleton } from "@/components/ui/switch-row-skeleton";
 import { binSetsQueryOptions } from "@/features/devices/api/devices";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import { setRepackConfig } from "@/features/rules/api/bin-sets";
 import { useRulesData } from "@/features/rules/api/use-rules-data";
 import { RuleGroupEditor } from "@/features/rules/components/rule-group-editor";
@@ -64,6 +65,9 @@ export default function RepackEditorScreen() {
     isRefetching: isRefetchingRulesData,
   } = useRulesData();
   const [uniqueByOpen, setUniqueByOpen] = useState(false);
+  const billing = useQuery(billingQueryOptions(orgId));
+  const isAllowedDuplicatesEnabled = billing.data?.featureFlags?.repackDuplicates === true;
+  const uniqueByKeyPrefix = isAllowedDuplicatesEnabled ? "copyLimit" : "uniqueBy";
   const editable = !!activeSet?.isActive && !!activeSet.isRepackMode;
   const siftBin = getRepackSiftBin(bins);
 
@@ -75,6 +79,7 @@ export default function RepackEditorScreen() {
             repackSiftRules: activeSet.repackSiftRules,
             repackSlots: activeSet.repackSlots.length > 0 ? activeSet.repackSlots : [createSlot()],
             repackMultiplePacks: activeSet.repackMultiplePacks,
+            repackAllowedDuplicates: activeSet.repackAllowedDuplicates ?? 0,
           }
         : undefined,
     [activeSet],
@@ -95,6 +100,9 @@ export default function RepackEditorScreen() {
             repackUniqueBy: values.repackUniqueBy === REPACK_ALLOW_DUPLICATES_VALUE ? null : values.repackUniqueBy,
             repackSiftRules: values.repackSiftRules,
             repackMultiplePacks: values.repackMultiplePacks,
+            ...(isAllowedDuplicatesEnabled && values.repackAllowedDuplicates != null
+              ? { repackAllowedDuplicates: values.repackAllowedDuplicates }
+              : {}),
           })
         : Promise.resolve(null),
     onSuccess: (next, values) => {
@@ -111,12 +119,12 @@ export default function RepackEditorScreen() {
   });
 
   const uniqueByOptions = [
-    { value: REPACK_ALLOW_DUPLICATES_VALUE, label: t("rules.repack.uniqueByAllow") },
-    { value: REPACK_UNIQUE_BY_PRINTING, label: t("rules.repack.uniqueByPrinting") },
-    { value: REPACK_UNIQUE_BY_NAME, label: t("rules.repack.uniqueByName") },
+    { value: REPACK_ALLOW_DUPLICATES_VALUE, label: t(`rules.repack.${uniqueByKeyPrefix}Allow`) },
+    { value: REPACK_UNIQUE_BY_PRINTING, label: t(`rules.repack.${uniqueByKeyPrefix}Printing`) },
+    { value: REPACK_UNIQUE_BY_NAME, label: t(`rules.repack.${uniqueByKeyPrefix}Name`) },
     ...fieldDefinitions
       .filter((f) => f.field !== "name")
-      .map((f) => ({ value: f.field, label: t("rules.repack.uniqueByField", { field: f.label }) })),
+      .map((f) => ({ value: f.field, label: t(`rules.repack.${uniqueByKeyPrefix}Field`, { field: f.label }) })),
   ];
   const uniqueBy = form.watch("repackUniqueBy");
 
@@ -151,13 +159,48 @@ export default function RepackEditorScreen() {
 
             <ListGroup>
               <ListRow
-                title={t("rules.repack.uniqueByLabel")}
-                subtitle={t("rules.repack.uniqueByDescription")}
+                title={t(`rules.repack.${uniqueByKeyPrefix}Label`)}
+                subtitle={t(`rules.repack.${uniqueByKeyPrefix}Description`)}
                 value={uniqueByOptions.find((o) => o.value === uniqueBy)?.label}
                 disabled={!editable}
                 onPress={() => setUniqueByOpen(true)}
               />
             </ListGroup>
+
+            {isAllowedDuplicatesEnabled && uniqueBy !== REPACK_ALLOW_DUPLICATES_VALUE ? (
+              <Controller
+                control={form.control}
+                name="repackAllowedDuplicates"
+                render={({ field, fieldState }) => (
+                  <Surface style={{ gap: SPACING.sm }}>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.sm }}>
+                      <AppText weight="medium" style={{ flex: 1 }}>
+                        {t("rules.repack.allowedDuplicatesLabel")}
+                      </AppText>
+                      <Input
+                        compact
+                        accessibilityLabel={t("rules.repack.allowedDuplicatesLabel")}
+                        keyboardType="number-pad"
+                        editable={editable}
+                        value={field.value == null ? "" : String(field.value)}
+                        onChangeText={(text) => {
+                          const digits = text.replace(/\D/g, "");
+                          field.onChange(digits === "" ? null : Number(digits));
+                        }}
+                      />
+                    </View>
+                    <AppText size="xs" tone="secondary">
+                      {t("rules.repack.allowedDuplicatesDescription")}
+                    </AppText>
+                    {fieldState.error?.message ? (
+                      <AppText size="xs" accessibilityRole="alert" style={{ color: colors.destructiveForeground }}>
+                        {translateFormErrorMessage(t, fieldState.error.message)}
+                      </AppText>
+                    ) : null}
+                  </Surface>
+                )}
+              />
+            ) : null}
 
             <Controller
               control={form.control}
@@ -273,7 +316,7 @@ export default function RepackEditorScreen() {
       </ScrollView>
       <OptionSheet
         visible={uniqueByOpen}
-        title={t("rules.repack.uniqueByLabel")}
+        title={t(`rules.repack.${uniqueByKeyPrefix}Label`)}
         options={uniqueByOptions}
         selected={[uniqueBy]}
         onSelect={(value) => {

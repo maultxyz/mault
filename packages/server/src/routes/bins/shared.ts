@@ -226,6 +226,7 @@ function toBinSet(row: {
   repackUniqueBy: string | null;
   repackSiftRules: unknown;
   repackMultiplePacks: boolean;
+  repackAllowedDuplicates: number;
   isAlphabetMode: boolean;
   alphabetPass: number;
   alphabetPrefix: string;
@@ -257,6 +258,7 @@ function toBinSet(row: {
     repackUniqueBy: row.repackUniqueBy,
     repackSiftRules: (row.repackSiftRules as BinRuleGroup | null) ?? null,
     repackMultiplePacks: row.repackMultiplePacks,
+    repackAllowedDuplicates: row.repackAllowedDuplicates,
     isAlphabetMode: row.isAlphabetMode,
     alphabetPass: row.alphabetPass,
     alphabetPrefix: row.alphabetPrefix,
@@ -295,6 +297,7 @@ const binSetQuery = {
     repackUniqueBy: true,
     repackSiftRules: true,
     repackMultiplePacks: true,
+    repackAllowedDuplicates: true,
     isAlphabetMode: true,
     alphabetPass: true,
     alphabetPrefix: true,

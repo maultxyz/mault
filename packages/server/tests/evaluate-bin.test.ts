@@ -464,12 +464,22 @@ test("multiple packs: repack finishes once no bin can start another pack", () =>
   assert.equal(complete(Number.POSITIVE_INFINITY), false);
 });
 
-function repackUnique(card: object, uniqueBy: string | null, inFirstPack: object[]) {
+function repackUnique(
+  card: object,
+  uniqueBy: string | null,
+  inFirstPack: object[],
+  repackAllowedDuplicates?: number,
+) {
   return evaluateRepackBin(
     toRuleCard(card, {}),
     repackConfigs,
     ruleFields,
-    { repackSlots: [anySlot], repackUniqueBy: uniqueBy, repackSiftRules: null },
+    {
+      repackSlots: [anySlot],
+      repackUniqueBy: uniqueBy,
+      repackSiftRules: null,
+      repackAllowedDuplicates,
+    },
     (b) => (b === repackBins[0] ? inFirstPack.map((c) => toRuleCard(c, {})) : []),
   );
 }
@@ -498,6 +508,16 @@ test("repack duplicates: a game field compares that field's value", () => {
     repackUnique({ ...shock, colors: ["U"] }, "color", [bolt]),
     repackBins[0],
   );
+});
+
+test("repack duplicates: allowed extra copies let a card repeat up to that many times", () => {
+  assert.equal(repackUnique(bolt, REPACK_UNIQUE_BY_PRINTING, [bolt], 1), repackBins[0]);
+  assert.equal(repackUnique(bolt, REPACK_UNIQUE_BY_PRINTING, [bolt, bolt], 1), repackBins[1]);
+  assert.equal(repackUnique(bolt, REPACK_UNIQUE_BY_PRINTING, [bolt, bolt], 2), repackBins[0]);
+});
+
+test("repack duplicates: zero allowed extra copies keeps every card unique", () => {
+  assert.equal(repackUnique(bolt, REPACK_UNIQUE_BY_PRINTING, [bolt], 0), repackBins[1]);
 });
 
 test("repack duplicates: a card without the field is never a duplicate", () => {

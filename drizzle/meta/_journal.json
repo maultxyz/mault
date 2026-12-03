@@ -1681,6 +1681,13 @@
       "when": 1796230333436,
       "tag": "0239_boring_guardsmen",
       "breakpoints": true
+    },
+    {
+      "idx": 240,
+      "version": "7",
+      "when": 1796320233480,
+      "tag": "0240_superb_wendigo",
+      "breakpoints": true
     }
   ]
 }

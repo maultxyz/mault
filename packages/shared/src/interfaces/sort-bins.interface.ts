@@ -118,6 +118,7 @@ export interface RepackConfigPatch {
   repackUniqueBy: string | null;
   repackSiftRules: BinRuleGroup | null;
   repackMultiplePacks?: boolean;
+  repackAllowedDuplicates?: number;
 }
 
 export type BinSetMode =
@@ -173,6 +174,7 @@ export interface BinSet {
   repackUniqueBy: string | null;
   repackSiftRules: BinRuleGroup | null;
   repackMultiplePacks: boolean;
+  repackAllowedDuplicates: number;
   isAlphabetMode: boolean;
   alphabetPass: number;
   alphabetPrefix: string;

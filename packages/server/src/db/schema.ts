@@ -332,6 +332,7 @@ export const binSets = pgTable(
     repackUniqueBy: text("repack_unique_by").default(REPACK_UNIQUE_BY_PRINTING),
     repackSiftRules: jsonb("repack_sift_rules"),
     repackMultiplePacks: boolean("repack_multiple_packs").notNull().default(false),
+    repackAllowedDuplicates: integer("repack_allowed_duplicates").notNull().default(0),
     isAlphabetMode: boolean("is_alphabet_mode").notNull().default(false),
     alphabetPass: integer("alphabet_pass").notNull().default(0),
     alphabetPrefix: text("alphabet_prefix").notNull().default(""),
