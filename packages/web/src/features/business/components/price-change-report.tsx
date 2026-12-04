@@ -29,11 +29,11 @@ import {
 } from "@/features/business/components/price-change-cells";
 import {
   ACTIVITY_ALL_FILTER,
-  BUSINESS_LIST_SEARCH_MAX_LENGTH,
   BUSINESS_TABLE_SKELETON_ROWS,
   PRICE_CHANGES_SKELETON_COLUMNS,
 } from "@/lib/constants/business";
 import {
+  BUSINESS_LIST_SEARCH_MAX_LENGTH,
   CARD_PRICE_CHANGE_SOURCES,
   FALLBACK_PRICING_RULE_ID,
   type CardSellPriceChange,

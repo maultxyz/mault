@@ -981,8 +981,9 @@ export function BinConfigPanel({
     <>
       <SaveBar
         show={hasUnsavedChanges}
-        formId={keepsBinDrafts ? undefined : "bin-config-form"}
-        onSave={keepsBinDrafts ? saveAllDrafts : undefined}
+        {...(keepsBinDrafts
+          ? { onSave: () => void saveAllDrafts() }
+          : { formId: "bin-config-form" })}
         isSaving={isPending}
         onDiscard={() => {
           clearBinDrafts();
