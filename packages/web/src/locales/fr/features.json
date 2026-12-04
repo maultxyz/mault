@@ -44,7 +44,7 @@
   },
   "guides": {
     "recognition": {
-      "title": "Reconnaissance instantanée",
+      "title": "Reconnaissance visuelle",
       "summary": "Pas de noms à taper, pas de codes-barres. Mault identifie exactement l'impression de chaque carte à partir de l'image, et lit le texte quand deux impressions se ressemblent.",
       "body": "Chaque scan est comparé à toutes les impressions du jeu, et une correspondance n'est acceptée que si elle est nettement plus proche que les autres, si bien que les cas limites sont signalés au lieu d'être devinés. Quand l'image ne suffit pas, Mault lit le nom, la ligne d'extension et le numéro de collection pour trancher.",
       "steps": [

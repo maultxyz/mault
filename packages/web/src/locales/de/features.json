@@ -44,7 +44,7 @@
   },
   "guides": {
     "recognition": {
-      "title": "Sofortige Erkennung",
+      "title": "Visuelle Erkennung",
       "summary": "Keine Kartennamen tippen, keine Barcodes. Mault erkennt am Bild genau, welcher Druck eine Karte ist, und liest den Text, wenn zwei Drucke gleich aussehen.",
       "body": "Jeder Scan wird mit jedem Druck des Spiels verglichen, und ein Treffer zählt nur, wenn er klar näher liegt als alle anderen, damit knappe Fälle markiert statt geraten werden. Ist das Bild unsicher, liest Mault Name, Setzeile und Sammlernummer, um es zu entscheiden.",
       "steps": [

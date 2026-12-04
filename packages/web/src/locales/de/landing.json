@@ -56,7 +56,7 @@
       "price": "Preis",
       "rule": "Regel"
     },
-    "subtitle": "Mault scannt jede Karte, erkennt sie sofort und legt sie ins richtige Fach. Danach weißt du immer, wo sie liegt und was sie wert ist."
+    "subtitle": "Mault scannt jede Karte, erkennt sie am Bild und legt sie ins richtige Fach. Danach weißt du immer, wo sie liegt und was sie wert ist."
   },
   "customPcbGroupBuy": {
     "eyebrow": "Sammelbestellung",

@@ -56,7 +56,7 @@
       "price": "Price",
       "rule": "Rule"
     },
-    "subtitle": "Mault scans every card, recognizes it in an instant and drops it into the right bin, then keeps track of where it lives and what it's worth."
+    "subtitle": "Mault scans every card, recognizes it from the picture and drops it into the right bin, then keeps track of where it lives and what it's worth."
   },
   "customPcbGroupBuy": {
     "eyebrow": "Group buy",

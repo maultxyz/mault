@@ -56,7 +56,7 @@
       "price": "Prix",
       "rule": "Règle"
     },
-    "subtitle": "Mault scanne chaque carte, la reconnaît en un instant et la dépose dans le bon bac, puis garde la trace de son emplacement et de sa valeur."
+    "subtitle": "Mault scanne chaque carte, la reconnaît à partir de l'image et la dépose dans le bon bac, puis garde la trace de son emplacement et de sa valeur."
   },
   "customPcbGroupBuy": {
     "eyebrow": "Achat groupé",

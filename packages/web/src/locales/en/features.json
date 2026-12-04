@@ -44,7 +44,7 @@
   },
   "guides": {
     "recognition": {
-      "title": "Instant recognition",
+      "title": "Visual recognition",
       "summary": "No typing card names and no barcodes. Mault works out exactly which printing each card is from the picture, and reads the text when two printings look alike.",
       "body": "Every scan is compared against every printing in the game, and a match is only accepted when it's clearly closer than any other, so near misses are flagged instead of guessed. When the picture is unsure, Mault reads the name, set line and collector number to settle it.",
       "steps": [
