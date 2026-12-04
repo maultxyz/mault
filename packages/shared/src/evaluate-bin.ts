@@ -637,6 +637,25 @@ export function getRepackPackBins(
   );
 }
 
+export function binFillDisplayCapacity(
+  capacity: number | null,
+  set:
+    | (Pick<BinSet, "repackSlots" | "repackSiftRules"> &
+        Partial<Pick<BinSet, "isRepackMode" | "repackMultiplePacks">>)
+    | null
+    | undefined,
+  configs: BinConfig[],
+  binNumber: number,
+): number | null {
+  if (!set?.isRepackMode || set.repackMultiplePacks) return capacity;
+  const isPackBin = getRepackPackBins(configs, set).some(
+    (bin) => bin.binNumber === binNumber,
+  );
+  const packSize = getRepackPackSize(set.repackSlots);
+  if (!isPackBin || packSize <= 0) return capacity;
+  return capacity == null ? packSize : Math.min(capacity, packSize);
+}
+
 export function sortRepackPackBins(bins: BinConfig[]): BinConfig[] {
   const rank = (bin: BinConfig) =>
     bin.repackPriority ?? Number.POSITIVE_INFINITY;

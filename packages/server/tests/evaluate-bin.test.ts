@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   areAllRepackPacksComplete,
+  binFillDisplayCapacity,
   buildFieldDefinition,
   evaluateCondition,
   countCopiesInBin,
@@ -325,6 +326,22 @@ test("without sift rules every bin builds packs", () => {
   assert.equal(
     repack({ price: 50, prices: { usd: 50 } }, { ...siftRules, conditions: [] }),
     repackBins[0],
+  );
+});
+
+test("single-pack repack bins show the pack size as their fill capacity", () => {
+  const set = { isRepackMode: true, repackSlots: [anySlot, anySlot], repackSiftRules: siftRules };
+  assert.equal(binFillDisplayCapacity(null, set, repackConfigs, repackBins[1].binNumber), 20);
+  assert.equal(binFillDisplayCapacity(12, set, repackConfigs, repackBins[1].binNumber), 12);
+  assert.equal(binFillDisplayCapacity(null, set, repackConfigs, repackBins[0].binNumber), null);
+  assert.equal(binFillDisplayCapacity(300, set, repackConfigs, repackConfigs[3].binNumber), 300);
+  assert.equal(
+    binFillDisplayCapacity(300, { ...set, repackMultiplePacks: true }, repackConfigs, repackBins[1].binNumber),
+    300,
+  );
+  assert.equal(
+    binFillDisplayCapacity(300, { ...set, isRepackMode: false }, repackConfigs, repackBins[1].binNumber),
+    300,
   );
 });
 
