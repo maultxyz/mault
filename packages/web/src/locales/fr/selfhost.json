@@ -12,6 +12,7 @@
     "label": "Ta configuration",
     "title": "Choisis ta configuration",
     "description": "Tes choix sont enregistrés dans l'URL, tu peux donc ajouter ce guide à tes favoris ou le partager.",
+    "change": "Modifier",
     "recommended": "Recommandé",
     "host": {
       "label": "Où héberges-tu ?",

@@ -33,7 +33,7 @@ export function BomGroupTable({
   const { t } = useTranslation("build");
 
   return (
-    <div id={bomGroupAnchorId(group.key)} className="scroll-mt-16">
+    <div id={bomGroupAnchorId(group.key)} className="scroll-mt-28">
       <div className="group/anchor mb-1.5 flex items-center gap-1">
         <h3 className="font-heading text-sm font-semibold tracking-wide text-foreground/70 uppercase">
           {t(`bom.groups.${group.key}.title`)}

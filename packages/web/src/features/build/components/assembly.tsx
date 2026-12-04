@@ -7,7 +7,6 @@ import { GuideChecklistItem } from "@/components/guide/guide-checklist-item";
 import { GuideProgress } from "@/components/guide/guide-progress";
 import { GuideSectionHeader } from "@/components/guide/guide-section-header";
 import { PrintPartImages } from "@/features/build/components/print-part-images";
-import { BuildSelectionSummary } from "@/features/build/components/selection-summary";
 import { phaseAnchorId, stepAnchorId } from "@/features/build/lib/anchors";
 import {
   BUILD_ASSEMBLY_ANCHOR,
@@ -62,7 +61,6 @@ export function BuildAssembly() {
         />
       </p>
 
-      <BuildSelectionSummary />
 
       <div className="mt-4">
         <GuideProgress
@@ -87,15 +85,15 @@ export function BuildAssembly() {
               )}
             >
               {phase.video && (
-                <div className="lg:sticky lg:top-20 lg:w-1/2 lg:shrink-0">
+                <div className="lg:sticky lg:top-28 lg:w-1/2 lg:shrink-0">
                   <PhaseVideo video={phase.video} />
                 </div>
               )}
               <div
                 id={phaseAnchorId(phase.key)}
-                className="min-w-0 flex-1 scroll-mt-16 rounded-card bg-card"
+                className="min-w-0 flex-1 scroll-mt-28 rounded-card bg-card"
               >
-                <div className="group/anchor sticky top-14 z-10 flex items-center gap-3 rounded-t-card border-b bg-card px-3 py-2 md:px-4">
+                <div className="group/anchor sticky top-24 z-10 flex items-center gap-3 rounded-t-card border-b bg-card px-3 py-2 md:px-4">
                   <div className="flex min-w-0 flex-col">
                     <span className="font-heading text-sm font-medium tracking-widest text-primary uppercase">
                       {t("assembly.phaseLabel", {
@@ -124,7 +122,7 @@ export function BuildAssembly() {
                     <div
                       key={step.key}
                       id={stepAnchorId(step.key)}
-                      className="flex scroll-mt-32 flex-col gap-2 py-2 first:pt-0 last:pb-0"
+                      className="flex scroll-mt-40 flex-col gap-2 py-2 first:pt-0 last:pb-0"
                     >
                       <GuideChecklistItem
                         id={step.key}

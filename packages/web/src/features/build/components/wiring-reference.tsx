@@ -147,7 +147,7 @@ export function WiringReference({
   return (
     <div
       id={id}
-      className="flex scroll-mt-32 flex-col gap-2 rounded-lg border border-primary/30 bg-primary/5 p-2.5 dark:border-primary/70 dark:bg-primary/15"
+      className="flex scroll-mt-40 flex-col gap-2 rounded-lg border border-primary/30 bg-primary/5 p-2.5 dark:border-primary/70 dark:bg-primary/15"
     >
       <div className="group/anchor flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <span className="grid size-6 shrink-0 place-items-center rounded-md bg-primary/10 text-primary dark:bg-primary dark:text-primary-foreground">

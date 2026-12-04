@@ -12,6 +12,7 @@
     "label": "Your setup",
     "title": "Choose your setup",
     "description": "Your choices are saved in the URL, so you can bookmark or share this guide.",
+    "change": "Change",
     "recommended": "Recommended",
     "host": {
       "label": "Where are you hosting?",
