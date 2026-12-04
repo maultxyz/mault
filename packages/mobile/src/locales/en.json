@@ -1970,6 +1970,19 @@
     }
   },
   "calibration": {
+    "rollerCleaning": {
+      "servicePrompt": {
+        "title": "Mark {{name}} as serviced?",
+        "description": "This resets its service reminder in Fleet health, so the card count starts again from now.",
+        "confirm": "Mark serviced",
+        "cancel": "Not now",
+        "failed": "Couldn't record the service. Try again."
+      },
+      "start": "Clean rollers",
+      "stop": "Stop rollers",
+      "activeTitle": "Rollers are spinning",
+      "activeDescription": "Hold a damp, lint-free cloth against the rollers. Tap Stop rollers when they are clean."
+    },
     "sorterLeds": {
       "heading": "Lights",
       "description": "The sorter's LED strip lights the card for the camera. It turns on only while a scan is running and switch off when it's paused or stopped.",

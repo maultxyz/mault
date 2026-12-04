@@ -1970,6 +1970,19 @@
     }
   },
   "calibration": {
+    "rollerCleaning": {
+      "servicePrompt": {
+        "title": "{{name}} als gewartet markieren?",
+        "description": "Damit wird die Wartungserinnerung unter Zustand der Sortierer zurückgesetzt und die Kartenzählung beginnt ab jetzt neu.",
+        "confirm": "Als gewartet markieren",
+        "cancel": "Nicht jetzt",
+        "failed": "Die Wartung konnte nicht erfasst werden. Versuch es noch einmal."
+      },
+      "start": "Rollen reinigen",
+      "stop": "Rollen stoppen",
+      "activeTitle": "Die Rollen drehen sich",
+      "activeDescription": "Halte ein feuchtes, fusselfreies Tuch an die Rollen. Tippe auf Rollen stoppen, wenn sie sauber sind."
+    },
     "sorterLeds": {
       "heading": "Beleuchtung",
       "description": "Der LED-Streifen des Sortierers beleuchtet die Karte für die Kamera. Er leuchtet nur, während ein Scan läuft, und geht aus, wenn er pausiert oder beendet wird.",

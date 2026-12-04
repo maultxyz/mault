@@ -4,6 +4,7 @@ import {
   MACHINE_PI_HOST_POLL_MS,
   MACHINE_STATUS_HEARTBEAT_MS,
   PI_HOST_MACHINE_ID,
+  binFillDisplayCapacity,
   machineBinFillFromCounts,
   machineWorkflowStep,
   scanBinCapacity,
@@ -51,12 +52,17 @@ function binFillOf(context: PiScanRunContext) {
     context.configs,
     (binNumber) => context.counts.get(binNumber) ?? 0,
     (binNumber) =>
-      scanBinCapacity(
-        context.heights.get(binNumber),
-        context.cardThickness,
+      binFillDisplayCapacity(
+        scanBinCapacity(
+          context.heights.get(binNumber),
+          context.cardThickness,
+          context.set,
+          context.configs.find((bin) => bin.binNumber === binNumber) ?? { isCatchAll: false },
+          context.storageBatchStarts?.get(binNumber) ?? [],
+        ),
         context.set,
-        context.configs.find((bin) => bin.binNumber === binNumber) ?? { isCatchAll: false },
-        context.storageBatchStarts?.get(binNumber) ?? [],
+        context.configs,
+        binNumber,
       ),
   );
 }

@@ -581,3 +581,10 @@ export interface SorterLedDraft {
 export interface SorterLedCalibrationSectionProps {
   draft: SorterLedDraft;
 }
+
+export interface RollerCleaningServiceDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  deviceGuid: string;
+  deviceName: string;
+}

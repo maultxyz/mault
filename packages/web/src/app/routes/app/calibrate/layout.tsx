@@ -10,6 +10,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useCalibrationPage } from "@/features/calibration/api/use-calibration-page";
+import { useRollerCleaning } from "@/features/calibration/api/use-roller-cleaning";
+import { RollerCleaningServiceDialog } from "@/features/calibration/components/roller-cleaning-service-dialog";
+import { useBilling } from "@/features/billing/api/use-billing";
 import { useSetupWizard } from "@/features/calibration/api/use-setup-wizard";
 import { useRole } from "@/hooks/use-role";
 import { useImpersonation } from "@/hooks/use-impersonation";
@@ -33,9 +36,10 @@ import {
   IconInfoCircle,
   IconLoader2,
   IconRotateClockwise,
+  IconSpray,
   IconUpload,
 } from "@tabler/icons-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Outlet,
@@ -109,6 +113,7 @@ export default function CalibrateLayout() {
     handleImportConfig,
     isImporting,
     isOfflineCalibration,
+    feederSpeedValue,
   } = calibrationPage;
 
   const importInputRef = useRef<HTMLInputElement>(null);
@@ -119,6 +124,27 @@ export default function CalibrateLayout() {
   const isMobile = useIsMobile();
   const { piHost, piSorter } = usePiHostState();
   const device = useDevice();
+  const {
+    isRollerCleaningEnabled,
+    isCleaningRollers,
+    startCleaningRollers,
+    stopCleaningRollers,
+  } = useRollerCleaning(
+    isReady &&
+      activeBin === null &&
+      !isSampleRunning &&
+      !isRetracting &&
+      !isTesting &&
+      !isSessionActive &&
+      !isImpersonating,
+    feederSpeedValue,
+  );
+  const { billing } = useBilling();
+  const [isServicePromptOpen, setIsServicePromptOpen] = useState(false);
+  const finishCleaningRollers = () => {
+    stopCleaningRollers();
+    if (billing?.fleetHealth === true && device) setIsServicePromptOpen(true);
+  };
   const sorterSelect =
     !isMobile && !piSorter && !isConnected ? (
       <CalibrationSorterSelect isDisabled={isOfflineCalibration} />
@@ -228,6 +254,32 @@ export default function CalibrateLayout() {
                 >
                   {t("binRoutingControls.retractCard")}
                 </Button>
+                {isRollerCleaningEnabled && (
+                  <Button
+                    variant={isCleaningRollers ? "outline-selected" : "outline"}
+                    aria-pressed={isCleaningRollers}
+                    disabled={
+                      !isCleaningRollers &&
+                      (!isReady ||
+                        activeBin !== null ||
+                        isSampleRunning ||
+                        isRetracting ||
+                        isTesting)
+                    }
+                    onClick={
+                      isCleaningRollers
+                        ? finishCleaningRollers
+                        : () => void startCleaningRollers()
+                    }
+                  >
+                    <IconSpray />
+                    {t(
+                      isCleaningRollers
+                        ? "rollerCleaning.stop"
+                        : "rollerCleaning.start",
+                    )}
+                  </Button>
+                )}
                 {isUnconfigured ? (
                   <span className="text-xs text-foreground/70">
                     {t("calibratePage.calibrateBeforeTest")}
@@ -301,6 +353,15 @@ export default function CalibrateLayout() {
             </div>
           </div>
 
+          {isCleaningRollers && (
+            <Callout
+              variant="warning"
+              icon={IconSpray}
+              title={t("rollerCleaning.activeTitle")}
+            >
+              {t("rollerCleaning.activeDescription")}
+            </Callout>
+          )}
           {isImpersonating && (
             <Callout icon={IconInfoCircle}>
               {t("common:impersonation.calibrationReadOnly")}
@@ -321,6 +382,15 @@ export default function CalibrateLayout() {
             </div>
           </SettingsSectionLayoutContext>
         </div>
+
+        {device && (
+          <RollerCleaningServiceDialog
+            open={isServicePromptOpen}
+            onOpenChange={setIsServicePromptOpen}
+            deviceGuid={device.guid}
+            deviceName={device.name}
+          />
+        )}
 
         <StaleDeviceDialog
           open={staleDialogOpen}

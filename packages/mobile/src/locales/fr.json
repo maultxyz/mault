@@ -1970,6 +1970,19 @@
     }
   },
   "calibration": {
+    "rollerCleaning": {
+      "servicePrompt": {
+        "title": "Marquer {{name}} comme entretenue ?",
+        "description": "Cela réinitialise son rappel d’entretien dans État des trieuses : le décompte de cartes repart de maintenant.",
+        "confirm": "Marquer comme entretenue",
+        "cancel": "Pas maintenant",
+        "failed": "Impossible d’enregistrer l’entretien. Réessayez."
+      },
+      "start": "Nettoyer les rouleaux",
+      "stop": "Arrêter les rouleaux",
+      "activeTitle": "Les rouleaux tournent",
+      "activeDescription": "Tenez un chiffon humide et non pelucheux contre les rouleaux. Touchez Arrêter les rouleaux quand ils sont propres."
+    },
     "sorterLeds": {
       "heading": "Éclairage",
       "description": "La bande LED du trieur éclaire la carte pour la caméra. Elle s'allume uniquement pendant un scan et s'éteint quand il est en pause ou arrêté.",

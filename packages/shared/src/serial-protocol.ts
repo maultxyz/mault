@@ -137,6 +137,12 @@ export async function feedWithRetries<TResult>(
   return result;
 }
 
+export function rollerCleaningStartCommand(feederSpeed: number) {
+  return { feederValue: feederSpeed };
+}
+
+export const ROLLER_CLEANING_STOP_COMMAND = { feederStop: true } as const;
+
 export function retractCardOutcome(
   reply: Record<string, unknown> | null,
 ): RetractCardOutcome {
