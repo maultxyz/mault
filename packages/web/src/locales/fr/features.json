@@ -11,7 +11,9 @@
   "sidebar": {
     "label": "Fonctionnalités",
     "current": "Sur cette page : {{title}}",
-    "allFeatures": "Toutes les fonctionnalités"
+    "allFeatures": "Toutes les fonctionnalités",
+    "planBadge": ", inclus à partir de l'offre {{plan}}",
+    "badgeLegend": "Les badges indiquent la première offre qui inclut une fonctionnalité."
   },
   "groups": {
     "sorting": "Tri",
@@ -36,7 +38,8 @@
       "connectedSorters": "Trieuses connectées en même temps",
       "notificationRules": "Règles de notification",
       "soundRules": "Règles sonores"
-    }
+    },
+    "moreOn": "Plus avec {{plans}}."
   },
   "guides": {
     "recognition": {

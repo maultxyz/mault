@@ -46,17 +46,17 @@ export default function FeatureGuidesPage() {
         title={t("hero.title")}
         description={t("hero.description")}
       />
-      <div className="mx-auto mt-10 max-w-6xl px-4 pb-16 md:pb-24 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
+      <div className="mx-auto mt-10 max-w-6xl px-4 pb-16 md:pb-24 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-12">
         <aside className="max-lg:hidden">
           <nav
             aria-label={t("sidebar.label")}
             className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pb-6"
           >
-            <FeatureGuideNav activeGuideKey={activeGuideKey} />
+            <FeatureGuideNav activeGuideKey={activeGuideKey} availability={availability} />
           </nav>
         </aside>
         <div className="min-w-0">
-          <FeatureGuideMobileNav activeGuideKey={activeGuideKey} />
+          <FeatureGuideMobileNav activeGuideKey={activeGuideKey} availability={availability} />
           {FEATURE_GUIDE_GROUPS.map((group) => (
             <section
               key={group.key}

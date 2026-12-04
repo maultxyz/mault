@@ -11,7 +11,9 @@
   "sidebar": {
     "label": "Features",
     "current": "On this page: {{title}}",
-    "allFeatures": "All features"
+    "allFeatures": "All features",
+    "planBadge": ", included from the {{plan}} plan",
+    "badgeLegend": "Badges show the first plan that includes a feature."
   },
   "groups": {
     "sorting": "Sorting",
@@ -36,7 +38,8 @@
       "connectedSorters": "Sorters connected at once",
       "notificationRules": "Notification rules",
       "soundRules": "Sound rules"
-    }
+    },
+    "moreOn": "More on {{plans}}."
   },
   "guides": {
     "recognition": {

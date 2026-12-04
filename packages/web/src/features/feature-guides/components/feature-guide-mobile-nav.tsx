@@ -6,7 +6,10 @@ import { IconChevronDown, IconListDetails } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-export function FeatureGuideMobileNav({ activeGuideKey }: FeatureGuideMobileNavProps) {
+export function FeatureGuideMobileNav({
+  activeGuideKey,
+  availability,
+}: FeatureGuideMobileNavProps) {
   const { t } = useTranslation("features");
   const [isOpen, setIsOpen] = useState(false);
   const currentTitle = activeGuideKey
@@ -37,6 +40,7 @@ export function FeatureGuideMobileNav({ activeGuideKey }: FeatureGuideMobileNavP
           <nav aria-label={t("sidebar.label")}>
             <FeatureGuideNav
               activeGuideKey={activeGuideKey}
+              availability={availability}
               onNavigate={() => setIsOpen(false)}
             />
           </nav>

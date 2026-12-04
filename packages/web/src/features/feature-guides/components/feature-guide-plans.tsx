@@ -1,3 +1,4 @@
+import { paidPlansAddingExtras } from "@/features/feature-guides/lib/feature-guide-plans";
 import { planLimitValue } from "@/lib/plan-bullets";
 import type { FeatureGuidePlansProps } from "@/lib/interfaces/feature-guides";
 import { PUBLIC_PLAN_KEYS } from "@magic-vault/shared";
@@ -43,6 +44,17 @@ export function FeatureGuidePlans({ guide, availability }: FeatureGuidePlansProp
 
   if (lines.length === 0) {
     lines.push(t("plans.everyPlan"));
+  }
+
+  const extraPlans = paidPlansAddingExtras(guide, availability);
+  if (extraPlans.length > 0) {
+    lines.push(
+      t("plans.moreOn", {
+        plans: new Intl.ListFormat(i18n.language, { type: "conjunction" }).format(
+          extraPlans.map(planName),
+        ),
+      }),
+    );
   }
 
   return (

@@ -52,8 +52,8 @@ export const FEATURE_GUIDE_GROUPS: FeatureGuideGroup[] = [
     icon: IconBooks,
     guides: [
       { key: "storage", icon: IconArchive, planFeature: "storage" },
-      { key: "insights", icon: IconChartBar },
-      { key: "pricing", icon: IconCoin },
+      { key: "insights", icon: IconChartBar, paidExtraFeature: "businessTools" },
+      { key: "pricing", icon: IconCoin, paidExtraFeature: "businessTools" },
       { key: "languages", icon: IconLanguage },
     ],
   },
@@ -76,7 +76,7 @@ export const FEATURE_GUIDE_GROUPS: FeatureGuideGroup[] = [
     guides: [
       { key: "hardware", icon: IconCpu },
       { key: "stations", icon: IconLayoutGrid, planLimit: "connectedSorters" },
-      { key: "monitor", icon: IconBroadcast },
+      { key: "monitor", icon: IconBroadcast, paidExtraFeature: "longShareLinks" },
       { key: "discord", icon: IconBrandDiscord, planLimit: "notificationRules" },
       {
         key: "sounds",

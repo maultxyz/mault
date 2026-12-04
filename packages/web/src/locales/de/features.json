@@ -11,7 +11,9 @@
   "sidebar": {
     "label": "Funktionen",
     "current": "Auf dieser Seite: {{title}}",
-    "allFeatures": "Alle Funktionen"
+    "allFeatures": "Alle Funktionen",
+    "planBadge": ", ab dem Tarif {{plan}} enthalten",
+    "badgeLegend": "Abzeichen zeigen den ersten Tarif, der eine Funktion enthält."
   },
   "groups": {
     "sorting": "Sortieren",
@@ -36,7 +38,8 @@
       "connectedSorters": "Gleichzeitig verbundene Sortierer",
       "notificationRules": "Benachrichtigungsregeln",
       "soundRules": "Soundregeln"
-    }
+    },
+    "moreOn": "Mehr mit {{plans}}."
   },
   "guides": {
     "recognition": {
