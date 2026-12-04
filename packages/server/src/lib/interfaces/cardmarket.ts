@@ -36,4 +36,5 @@ export interface CardmarketSyncResult {
   products: number;
   skippedGames: number;
   failedGames: number;
+  changedGameIds: number[];
 }

@@ -109,6 +109,7 @@ export interface ScannedCard {
   capturedImageUrl?: string;
   capturedBackImageUrl?: string;
   alternativeMatches?: PlayingCardWithDistance[];
+  alternativeMatchCount?: number;
   isFoil?: boolean;
   foilType?: string;
   stamp?: string;

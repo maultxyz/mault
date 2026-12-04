@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { cardReviewStatus } from "@magic-vault/shared";
+import { cardReviewStatus, hasAlternativeMatches } from "@magic-vault/shared";
 import { View } from "react-native";
 import { CardTile } from "@/components/cards/card-tile";
 import { cardArtSources } from "@/lib/card-art";
@@ -20,7 +20,7 @@ export const CollectionCardTile = memo(function CollectionCardTile({
 }: CollectionCardTileProps) {
   const price = pricing.priceOf(item.card, { isFoil: item.isFoil, foilType: item.foilType }, item.condition);
   const reviewStatus = cardReviewStatus({
-    hasAlternatives: !!item.alternativeMatches?.length,
+    hasAlternatives: hasAlternativeMatches(item),
     lowConfidenceMatch: !!item.lowConfidenceMatch,
     wasCorrected: !!item.corrected,
     isReviewed: !!item.reviewed,

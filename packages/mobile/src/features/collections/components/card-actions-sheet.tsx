@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo } from "react-native";
-import { CARD_CONDITIONS, DEFAULT_CARD_CONDITION, type CardCondition } from "@magic-vault/shared";
+import { CARD_CONDITIONS, DEFAULT_CARD_CONDITION, hasAlternativeMatches, type CardCondition } from "@magic-vault/shared";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
@@ -34,7 +34,7 @@ export function CardActionsSheet({ entry, collectionGuid, foilOptions, onClose }
   const locations = useQuery(storageLocationsQueryOptions(activeOrgId, canMoveToLocation));
   const moveTargets = locations.data ?? [];
   const scanIds = entry?.scanIds?.length ? entry.scanIds : entry ? [entry.scanId] : [];
-  const flagged = !!entry && (!!entry.lowConfidenceMatch || !!entry.alternativeMatches?.length) && !entry.corrected;
+  const flagged = !!entry && (!!entry.lowConfidenceMatch || hasAlternativeMatches(entry)) && !entry.corrected;
 
   const update = useMutation({
     mutationFn: ({ scanIds: updatedScanIds, body }: CardActionsUpdate) =>

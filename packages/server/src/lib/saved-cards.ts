@@ -219,6 +219,15 @@ function withoutRaw<C extends PlayingCard>(card: C): C {
   return card.raw === undefined ? card : { ...card, raw: undefined };
 }
 
+export function withAlternativeMatchCounts<T extends SavedScanFields>(
+  scans: T[],
+): (T & { alternativeMatchCount: number })[] {
+  return scans.map(({ alternativeMatches, ...scan }) => ({
+    ...(scan as T),
+    alternativeMatchCount: alternativeMatches?.length ?? 0,
+  }));
+}
+
 export function withoutRawCardData<T extends SavedScanFields>(scans: T[]): T[] {
   return scans.map((scan) => ({
     ...scan,

@@ -1,9 +1,8 @@
 import { OCR_REGIONS_BY_GAME_KEY } from "@magic-vault/shared";
-import { and, eq } from "drizzle-orm";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
-import { collections } from "../../db/schema";
+import { loadCachedCollectionScope } from "../../lib/collection-scope-read-cache";
 import { MATCH_GAME_KEYS_MAX } from "../../lib/constants/card-search";
 import { findBestMatchAcrossGames, tagWithGame } from "../../lib/card-search/match-games";
 import { ADAPTERS_BY_GAME_KEY } from "../../lib/card-search/resolve";
@@ -56,21 +55,7 @@ function isKnownScope(scope: unknown): scope is CollectionMatchScope {
 }
 
 async function collectionBelongsToOrg(c: Context<AppEnv>, collectionGuid: string): Promise<boolean> {
-  const orgId = c.get("orgId");
-  const [row] = await authQuery(c.get("jwtClaims"), (tx) =>
-    tx
-      .select({ id: collections.id })
-      .from(collections)
-      .where(
-        and(
-          eq(collections.guid, collectionGuid),
-          eq(collections.orgId, orgId),
-          eq(collections.isDeleted, false),
-        ),
-      )
-      .limit(1),
-  );
-  return !!row;
+  return (await loadCachedCollectionScope(c.get("jwtClaims"), c.get("orgId"), collectionGuid)) !== null;
 }
 
 export const scanHostRouter = new Hono<AppEnv>()

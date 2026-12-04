@@ -12,6 +12,7 @@ import {
   toCardCondition,
   type CardCondition,
   type GroupedScannedCard,
+  hasAlternativeMatches,
 } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 import { copyWithToast } from "@/lib/clipboard";
@@ -41,7 +42,7 @@ export function useCardActions(entry: GroupedScannedCard) {
       entry.foilType,
     ),
     canConfirm:
-      (entry.lowConfidenceMatch || !!entry.alternativeMatches?.length) &&
+      (entry.lowConfidenceMatch || hasAlternativeMatches(entry)) &&
       !entry.corrected,
     currentFoil: entry.foilType ?? (entry.isFoil ? t("foil") : null),
     currentCondition: toCardCondition(entry.condition),

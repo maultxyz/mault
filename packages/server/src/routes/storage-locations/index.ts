@@ -70,6 +70,7 @@ import {
   requireOrg,
   type AppEnv,
 } from "../../middleware/auth";
+import { revalidateWithEtag } from "../../middleware/etag";
 import { storageShareLinkRoute } from "./share-link";
 import { parseCardsQuery, parseScanIds } from "../collections/cards-query";
 import { loadOrgPricing } from "../../lib/price-source";
@@ -108,6 +109,10 @@ import {
   STORAGE_LOCATION_LIST_CACHE_TTL_MS,
   STORAGE_LOCATION_NOT_FOUND_MESSAGE,
 } from "../../lib/constants/storage-locations";
+import {
+  STORAGE_LOCATION_CARDS_SUMMARY_CACHE_MAX_ENTRIES,
+  STORAGE_LOCATION_CARDS_SUMMARY_CACHE_TTL_MS,
+} from "../../lib/constants/storage-location-summaries";
 import { createOrgReadCache } from "../../lib/org-read-cache";
 import { reclaimOrgFillLocations } from "../../lib/storage-fill-claims";
 
@@ -123,6 +128,12 @@ const storageLocationPageCache = createOrgReadCache<PagedList<StorageLocation>>(
   STORAGE_LOCATION_LIST_CACHE_MAX_ENTRIES,
 );
 
+const storageLocationCardsSummaryCache = createOrgReadCache<StorageLocationCardsSummary | null>(
+  "org.storageLocationCardsSummary",
+  STORAGE_LOCATION_CARDS_SUMMARY_CACHE_TTL_MS,
+  STORAGE_LOCATION_CARDS_SUMMARY_CACHE_MAX_ENTRIES,
+);
+
 function parseStoredCardsQuery(params: Record<string, string | undefined>) {
   return {
     ...parseCardsQuery(params),
@@ -132,7 +143,7 @@ function parseStoredCardsQuery(params: Record<string, string | undefined>) {
 }
 
 const router = new Hono<AppEnv>()
-  .get("/", requireAuth, requireOrg, async (c) => {
+  .get("/", requireAuth, requireOrg, revalidateWithEtag, async (c) => {
     const orgId = c.get("orgId");
     const jwtClaims = c.get("jwtClaims");
     const data = await storageLocationListCache.get(orgId, "all", () =>
@@ -672,24 +683,26 @@ const router = new Hono<AppEnv>()
   .get("/:guid/cards/summary", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");
     const guid = c.req.param("guid");
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
-      const locationId = await findLocationId(tx, orgId, guid);
-      if (locationId === null) {
-        return { success: false, message: STORAGE_LOCATION_NOT_FOUND_MESSAGE };
-      }
-      const data: StorageLocationCardsSummary = {
-        stats: await loadLocationCardStats(
-          tx,
-          locationId,
-          await loadOrgPricing(tx, orgId),
-        ),
-        sortableFields: (
-          await loadLocationFieldDefinitions(tx, locationId)
-        ).filter((field) => SORTABLE_FIELD_TYPES.includes(field.type)),
-      };
-      return { success: true, data };
-    });
-    return c.json(result);
+    const data = await storageLocationCardsSummaryCache.get(orgId, guid, () =>
+      authQuery(c.get("jwtClaims"), async (tx): Promise<StorageLocationCardsSummary | null> => {
+        const locationId = await findLocationId(tx, orgId, guid);
+        if (locationId === null) return null;
+        return {
+          stats: await loadLocationCardStats(
+            tx,
+            locationId,
+            await loadOrgPricing(tx, orgId),
+          ),
+          sortableFields: (
+            await loadLocationFieldDefinitions(tx, locationId)
+          ).filter((field) => SORTABLE_FIELD_TYPES.includes(field.type)),
+        };
+      }),
+    );
+    if (!data) {
+      return c.json({ success: false, message: STORAGE_LOCATION_NOT_FOUND_MESSAGE });
+    }
+    return c.json({ success: true, data });
   })
   .get("/:guid/cards/export", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");

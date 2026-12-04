@@ -4,6 +4,7 @@ import { DEFAULT_ORG_PRICING, EMPTY_CARD_FILTERS } from "@magic-vault/shared";
 import { PgDialect } from "drizzle-orm/pg-core";
 import {
   cardFilterSql,
+  collectionCardFilterSql,
   isUnfilteredCardsQuery,
   parseCardsQuery,
 } from "../src/routes/collections/cards-query";
@@ -63,4 +64,15 @@ test("a price filter without the org's pricing fails instead of being ignored", 
     filters: JSON.stringify({ ...EMPTY_CARD_FILTERS, minPrice: 2 }),
   });
   assert.throws(() => cardFilterSql(query));
+});
+
+test("a collection search passes its game key instead of looking it up per row", () => {
+  const query = parseCardsQuery({ search: "bolt" });
+  const rendered = dialect.sqlToQuery(
+    collectionCardFilterSql(query, { gameKey: "mtg", pricing: DEFAULT_ORG_PRICING }),
+  );
+  assert.doesNotMatch(rendered.sql, /search_collection/);
+  assert.ok(rendered.params.includes("mtg"));
+  const lookedUp = dialect.sqlToQuery(cardFilterSql(query));
+  assert.match(lookedUp.sql, /search_collection/);
 });

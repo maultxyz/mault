@@ -2,3 +2,4 @@ export const REPRICE_PAGE_SIZE = 1000;
 export const REPRICE_UPDATE_CHUNK_SIZE = 500;
 export const REPRICE_CHANGES_TRIM_FACTOR = 4;
 export const NEW_CARD_PRICING_DELAY_MS = 3000;
+export const NEW_CARD_PRICING_FEATURE_CACHE_VARIANT_KEY = "businessTools";

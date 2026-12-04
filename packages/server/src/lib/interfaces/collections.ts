@@ -153,12 +153,6 @@ export interface CollectionCardsPageEntries {
   totalCards: number;
 }
 
-export interface LoadedCardsPageEntries {
-  gameKey: string | null;
-  lang: string;
-  data: CollectionCardsPageEntries;
-}
-
 export type TransactionRunner = <T>(fn: (tx: Transaction) => Promise<T>) => Promise<T>;
 
 export interface NotifyCardScannedParams {

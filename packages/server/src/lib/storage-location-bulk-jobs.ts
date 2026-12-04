@@ -13,10 +13,11 @@ import { emitCardsStoredWebhook } from "./webhooks/events";
 
 export const collectionToLocationJobHandler: BulkJobHandler<CollectionToLocationJobPlan> = {
   chunkSize: BULK_JOB_CHUNK_SIZE,
+  finishChangesNonCardData: false,
   async runChunk(tx, audit, { job, items }) {
     const plan = job.plan;
     const unplaced = await tx
-      .select({ scanId: collectionCards.guid })
+      .select({ id: collectionCards.id })
       .from(collectionCards)
       .where(
         and(
@@ -26,13 +27,13 @@ export const collectionToLocationJobHandler: BulkJobHandler<CollectionToLocation
           isNull(collectionCards.locationId),
         ),
       );
-    const scanIds = unplaced.map((row) => row.scanId!);
+    const collectionCardIds = unplaced.map((row) => row.id);
     const movedScanIds =
-      scanIds.length > 0
+      collectionCardIds.length > 0
         ? await moveCardsToLocation(tx, audit, {
             orgId: job.orgId,
             locationId: plan.locationId,
-            scanIds,
+            collectionCardIds,
           })
         : [];
     return () => emitCardsStoredWebhook(job.orgId, plan.locationGuid, movedScanIds);
@@ -48,26 +49,14 @@ export const collectionToLocationJobHandler: BulkJobHandler<CollectionToLocation
 
 export const cardsToLocationJobHandler: BulkJobHandler<CardsToLocationJobPlan> = {
   chunkSize: BULK_JOB_CHUNK_SIZE,
+  finishChangesNonCardData: false,
   async runChunk(tx, audit, { job, items }) {
     const plan = job.plan;
-    const cards = await tx
-      .select({ scanId: collectionCards.guid })
-      .from(collectionCards)
-      .where(
-        and(
-          sql`${collectionCards.id} = ANY(${integerArraySql(items)})`,
-          eq(collectionCards.orgId, job.orgId),
-        ),
-      );
-    const scanIds = cards.map((row) => row.scanId!);
-    const movedScanIds =
-      scanIds.length > 0
-        ? await moveCardsToLocation(tx, audit, {
-            orgId: job.orgId,
-            locationId: plan.locationId,
-            scanIds,
-          })
-        : [];
+    const movedScanIds = await moveCardsToLocation(tx, audit, {
+      orgId: job.orgId,
+      locationId: plan.locationId,
+      collectionCardIds: items,
+    });
     return () => {
       emitCardsStoredWebhook(job.orgId, plan.locationGuid, movedScanIds);
       if (job.targetGuid) emitCollectionCardsChanged(job.orgId, job.targetGuid);

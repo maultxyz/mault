@@ -1,0 +1,1 @@
+export const MEMBER_SEAT_CACHE_MAX_ENTRIES = 10_000;

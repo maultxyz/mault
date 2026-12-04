@@ -6,9 +6,8 @@ import {
   type ScanSavePickListUpdate,
 } from "@magic-vault/shared";
 import { and, eq } from "drizzle-orm";
-import type { PgInsertValue } from "drizzle-orm/pg-core";
 import type { Transaction } from "../db";
-import { bins, collectionCards } from "../db/schema";
+import { bins } from "../db/schema";
 import { emitPickListChanged } from "./session-stream";
 
 export async function updateBinPickList(
@@ -61,18 +60,4 @@ export async function applyScanPickListUpdate(
     console.warn(
       `[scan-pick-list] bin ${update.binGuid} has no pick list, scan saved without pick progress`,
     );
-}
-
-export async function insertScanWithPickList(
-  tx: Transaction,
-  values: PgInsertValue<typeof collectionCards> & { orgId: string },
-  update: ScanSavePickListUpdate | undefined,
-): Promise<void> {
-  const inserted = await tx
-    .insert(collectionCards)
-    .values(values)
-    .onConflictDoNothing()
-    .returning({ id: collectionCards.id });
-  if (inserted.length > 0)
-    await applyScanPickListUpdate(tx, values.orgId, update);
 }

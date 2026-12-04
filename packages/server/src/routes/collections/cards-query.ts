@@ -50,7 +50,7 @@ import type {
   UnhydratedCardsPageOptions,
 } from "../../lib/interfaces/collections";
 import { UUID_PATTERN } from "../../lib/constants/validation";
-import { readOrgResource } from "../../lib/org-resource-read-cache";
+import { readOrgSettingsResource } from "../../lib/org-resource-read-cache";
 import { GROUPED_CARD_RANKING_CACHE_MAX_ROWS } from "../../lib/constants/collection-read-caches";
 import {
   buildGroupedCardRanking,
@@ -187,7 +187,7 @@ export function findCardsCollection(
   orgId: string,
 ): Promise<CardsCollection | null> {
   if (!isUuid(guid)) return Promise.resolve(null);
-  return readOrgResource(orgId, `collections:cards-collection:${guid}`, () =>
+  return readOrgSettingsResource(orgId, `collections:cards-collection:${guid}`, () =>
     loadCardsCollection(tx, guid, orgId),
   );
 }
@@ -288,10 +288,19 @@ export function cardQueryFiltersByPrice({ filters }: CollectionCardsQuery): bool
   return filters.minPrice !== null || filters.maxPrice !== null;
 }
 
+export function collectionCardFilterSql(
+  query: CollectionCardsQuery,
+  collection: Pick<CardsCollection, "gameKey" | "pricing">,
+  keepScanId?: string,
+): SQL {
+  return cardFilterSql(query, keepScanId, collection.pricing, collection.gameKey);
+}
+
 export function cardFilterSql(
   { filters, search, unreviewed }: CollectionCardsQuery,
   keepScanId?: string,
   pricing: OrgPricing | null = null,
+  searchGameKey?: string | null,
 ): SQL {
   const conditions: SQL[] = [];
 
@@ -402,7 +411,10 @@ export function cardFilterSql(
     const searchTextMatch = sql`strpos(${CATALOG_CC_ALIAS_COLUMNS.searchText}, ${search}::text) > 0`;
     const englishNameMatch = matchesEnglishCardNameSql(
       {
-        gameKey: sql`(SELECT search_game.key FROM collections search_collection JOIN games search_game ON search_game.id = search_collection.game_id WHERE search_collection.id = cc.collection_id)`,
+        gameKey:
+          searchGameKey === undefined
+            ? sql`(SELECT search_game.key FROM collections search_collection JOIN games search_game ON search_game.id = search_collection.game_id WHERE search_collection.id = cc.collection_id)`
+            : sql`${searchGameKey}`,
         lang: sql`cc.card_lang`,
         setCode: sql`cc.card_set`,
         collectorNumber: sql`cc.card_collector_number`,
@@ -522,7 +534,7 @@ function rankedCardRowsCte(
       ${STORAGE_LOCATION_JOIN}
       ${cardQueryUsesCatalog(query, collection) ? cardCatalogJoinSql(collection, CC_ALIAS_SQL_COLUMNS) : sql``}
       ${sortUsesStoredPrices(query.sort, collection) ? cardPricesJoinSql("cp", collection, CC_ALIAS_SQL_COLUMNS) : sql``}
-      WHERE cc.collection_id = ${collection.id} AND ${cardFilterSql(query, keepScanId, collection.pricing)}
+      WHERE cc.collection_id = ${collection.id} AND ${collectionCardFilterSql(query, collection, keepScanId)}
     )`;
 }
 
@@ -599,7 +611,7 @@ async function loadUngroupedCardsPage(
   pageSize: number,
   totalsAreLoadedSeparately: boolean,
 ): Promise<CardsPageRows> {
-  const filter = cardFilterSql(query, undefined, collection.pricing);
+  const filter = collectionCardFilterSql(query, collection);
   if (totalsAreLoadedSeparately) {
     const pageResult = await tx.execute(sql`
       SELECT ${CARD_ROW_COLUMNS},
@@ -1148,62 +1160,85 @@ function binWindowsJoin(collectionId: number, bins: BinWindow[]): SQL {
       AND cc.location_id IS NULL`;
 }
 
-export async function loadBinCounts(
-  tx: Transaction,
-  collectionId: number,
-  bins: BinWindow[],
-) {
-  if (bins.length === 0) return [];
-  const result = await tx.execute(sql`
-    SELECT b."binNumber" AS bin_number,
-      (
-        SELECT count(*) FROM collection_cards cc
+function binCountsSql(collectionId: SQL, bins: BinWindow[]): SQL {
+  return sql`
+    SELECT b."binNumber" AS bin_number, bin_stack.count, bin_stack.storage_batch_starts
+    FROM jsonb_to_recordset(${JSON.stringify(bins)}::jsonb)
+      AS b("binNumber" int)
+    CROSS JOIN LATERAL (
+      WITH stacked AS MATERIALIZED (
+        SELECT cc.scanned_at, 'card' AS kind, cc.id, cc.starts_storage_batch
+        FROM collection_cards cc
         WHERE cc.collection_id = ${collectionId}
           AND cc.bin_number = b."binNumber"
           AND cc.bin_emptied_at IS NULL
           AND cc.location_id IS NULL
-      )::int + (
-        SELECT count(*) FROM unmatched_cards u
+        UNION ALL
+        SELECT u.scanned_at, 'unmatched' AS kind, u.id, u.starts_storage_batch
+        FROM unmatched_cards u
         WHERE u.collection_id = ${collectionId}
           AND u.bin_number = b."binNumber"
           AND u.is_deleted = false
           AND u.bin_emptied_at IS NULL
-      )::int AS count,
-      (
-        SELECT array_agg(stack.position ORDER BY stack.position)
-        FROM (
-          SELECT (row_number() OVER (
-              ORDER BY stacked.scanned_at, stacked.kind, stacked.id
-            ) - 1)::int AS position,
-            stacked.starts_storage_batch
-          FROM (
-            SELECT cc.scanned_at, 'card' AS kind, cc.id, cc.starts_storage_batch
-            FROM collection_cards cc
-            WHERE cc.collection_id = ${collectionId}
-              AND cc.bin_number = b."binNumber"
-              AND cc.bin_emptied_at IS NULL
-              AND cc.location_id IS NULL
-            UNION ALL
-            SELECT u.scanned_at, 'unmatched' AS kind, u.id, u.starts_storage_batch
-            FROM unmatched_cards u
-            WHERE u.collection_id = ${collectionId}
-              AND u.bin_number = b."binNumber"
-              AND u.is_deleted = false
-              AND u.bin_emptied_at IS NULL
-          ) stacked
-        ) stack
-        WHERE stack.starts_storage_batch
-      ) AS storage_batch_starts
-    FROM jsonb_to_recordset(${JSON.stringify(bins)}::jsonb)
-      AS b("binNumber" int)
-  `);
-  return (result.rows as unknown as BinCountRow[]).map((row) => ({
+      )
+      SELECT
+        (SELECT count(*) FROM stacked)::int AS count,
+        (
+          SELECT array_agg(
+            (
+              SELECT count(*) FROM stacked earlier
+              WHERE (earlier.scanned_at, earlier.kind, earlier.id)
+                < (batch_start.scanned_at, batch_start.kind, batch_start.id)
+            )::int
+            ORDER BY batch_start.scanned_at, batch_start.kind, batch_start.id
+          )
+          FROM stacked batch_start
+          WHERE batch_start.starts_storage_batch
+        ) AS storage_batch_starts
+    ) bin_stack`;
+}
+
+function toBinCounts(rows: BinCountRow[]) {
+  return rows.map((row) => ({
     binNumber: row.bin_number,
     count: row.count,
     ...(row.storage_batch_starts?.length
       ? { storageBatchStarts: row.storage_batch_starts }
       : {}),
   }));
+}
+
+export async function loadBinCounts(
+  tx: Transaction,
+  collectionId: number,
+  bins: BinWindow[],
+) {
+  if (bins.length === 0) return [];
+  const result = await tx.execute(binCountsSql(sql`${collectionId}`, bins));
+  return toBinCounts(result.rows as unknown as BinCountRow[]);
+}
+
+export async function loadCollectionBinCounts(
+  tx: Transaction,
+  collectionGuid: string,
+  orgId: string,
+  bins: BinWindow[],
+) {
+  if (!isUuid(collectionGuid)) return null;
+  const result = await tx.execute(sql`
+    SELECT bin_counts.bin_number, bin_counts.count, bin_counts.storage_batch_starts
+    FROM collections col
+    LEFT JOIN LATERAL (${binCountsSql(sql`col.id`, bins)}) bin_counts ON true
+    WHERE col.guid = ${collectionGuid}::uuid
+      AND col.org_id = ${orgId}
+      AND col.is_deleted = false
+  `);
+  if (result.rows.length === 0) return null;
+  return toBinCounts(
+    (result.rows as unknown as (BinCountRow | { bin_number: null })[]).filter(
+      (row): row is BinCountRow => row.bin_number !== null,
+    ),
+  );
 }
 
 export async function loadBinContents(

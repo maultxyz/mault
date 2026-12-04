@@ -2,7 +2,7 @@ import {
   BULK_JOB_PROGRESS_EVENT,
   type BulkJobProgressEvent,
 } from "@magic-vault/shared";
-import { and, eq, lt } from "drizzle-orm";
+import { and, eq, lt, sql, type SQL } from "drizzle-orm";
 import { db } from "../../db";
 import { bulkJobs } from "../../db/schema";
 import { createAuditRecorder } from "../audit/audit-log";
@@ -11,15 +11,33 @@ import type {
   BulkJobHandler,
   BulkJobPlan,
   BulkJobRow,
+  BulkJobRowWithChunkItems,
   BulkJobStepResult,
 } from "../interfaces/bulk-jobs";
-import { invalidateOrgReadCaches } from "../org-read-cache";
+import { invalidateOrgCardReadCaches, invalidateOrgReadCaches } from "../org-read-cache";
 import { emitToOrg } from "../session-stream";
 import { BULK_JOB_HANDLERS } from "./handlers";
 import { nextBulkJobChunk } from "./chunks";
 import { bulkJobRowColumns, toBulkJob } from "./jobs";
 
 const runningBulkJobs = new Set<number>();
+
+function chunkItemsSql(): SQL<unknown[]> {
+  const chunkSizeOfJob = sql`(CASE ${sql.join(
+    Object.entries(BULK_JOB_HANDLERS).flatMap(([kind, handler]) => [
+      ...Object.entries(handler.chunkSizeByAction ?? {}).map(
+        ([action, chunkSize]) =>
+          sql`WHEN ${bulkJobs.kind} = ${kind} AND ${bulkJobs.plan} ->> 'action' = ${action} THEN ${chunkSize}::int`,
+      ),
+      sql`WHEN ${bulkJobs.kind} = ${kind} THEN ${handler.chunkSize}::int`,
+    ]),
+    sql` `,
+  )} END)`;
+  return sql<unknown[]>`jsonb_path_query_array(
+    ${bulkJobs.plan} -> 'items',
+    ('$[' || ${bulkJobs.processedCount} || ' to ' || (${bulkJobs.processedCount} + ${chunkSizeOfJob} - 1) || ']')::jsonpath
+  )`;
+}
 
 function handlerFor(job: BulkJobRow): BulkJobHandler<BulkJobPlan> {
   return BULK_JOB_HANDLERS[job.plan.kind] as BulkJobHandler<BulkJobPlan>;
@@ -31,19 +49,16 @@ function emitBulkJobEvent(orgId: string, event: BulkJobProgressEvent): void {
 
 async function runBulkJobStep(jobId: number): Promise<BulkJobStepResult | null> {
   return db.transaction(async (tx) => {
-    const [job] = await tx
-      .select(bulkJobRowColumns)
+    const [row]: BulkJobRowWithChunkItems[] = await tx
+      .select({ ...bulkJobRowColumns, chunkItems: chunkItemsSql() })
       .from(bulkJobs)
       .where(and(eq(bulkJobs.id, jobId), eq(bulkJobs.status, "running")))
       .for("update");
-    if (!job) return null;
+    if (!row) return null;
+    const { chunkItems, ...job } = row;
     const handler = handlerFor(job);
     const audit = createAuditRecorder(tx, job.actor);
-    const next = nextBulkJobChunk<unknown>(
-      job.plan.items,
-      job.processedCount,
-      handler.chunkSize,
-    );
+    const next = nextBulkJobChunk(chunkItems, job.processedCount, job.totalCount);
     const afterChunk =
       next.items.length > 0
         ? await handler.runChunk(tx, audit, {
@@ -60,6 +75,7 @@ async function runBulkJobStep(jobId: number): Promise<BulkJobStepResult | null> 
         orgId: job.orgId,
         job: toBulkJob(progressed),
         outcome: "finished",
+        changesNonCardData: handler.finishChangesNonCardData,
         afterCommit: () => {
           afterChunk();
           afterFinish();
@@ -74,6 +90,7 @@ async function runBulkJobStep(jobId: number): Promise<BulkJobStepResult | null> 
       orgId: job.orgId,
       job: toBulkJob(progressed),
       outcome: "progress",
+      changesNonCardData: false,
       afterCommit: afterChunk,
     };
   });
@@ -93,7 +110,8 @@ async function runBulkJob(jobId: number): Promise<void> {
   for (;;) {
     const step = await runBulkJobStep(jobId);
     if (!step) return;
-    invalidateOrgReadCaches(step.orgId);
+    if (step.changesNonCardData) invalidateOrgReadCaches(step.orgId);
+    else invalidateOrgCardReadCaches(step.orgId);
     step.afterCommit();
     emitBulkJobEvent(step.orgId, { job: step.job, outcome: step.outcome });
     if (step.outcome === "finished") return;

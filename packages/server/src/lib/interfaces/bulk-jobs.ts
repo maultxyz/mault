@@ -20,8 +20,13 @@ export interface IntakeAcceptJobPlan {
   paidTotal: number;
   currency: string;
   acquiredAt: string;
+  destinationLocationId?: number | null;
   items: [collectionCardId: number, cost: number][];
 }
+
+export type IntakeAcceptLotPlan = BulkJobPlanSettings<IntakeAcceptJobPlan> & {
+  items?: IntakeAcceptJobPlan["items"];
+};
 
 export interface IntakeTransferJobPlan {
   kind: "intakeTransfer";
@@ -81,6 +86,10 @@ export type BulkJobPlan =
   | CollectionToLocationJobPlan
   | CardsToLocationJobPlan;
 
+export type BulkJobPlanSettings<TPlan extends BulkJobPlan = BulkJobPlan> = TPlan extends unknown
+  ? Omit<TPlan, "items">
+  : never;
+
 export interface BulkJobRow<TPlan extends BulkJobPlan = BulkJobPlan> {
   id: number;
   guid: string;
@@ -90,12 +99,14 @@ export interface BulkJobRow<TPlan extends BulkJobPlan = BulkJobPlan> {
   subjectName: string;
   targetGuid: string | null;
   targetName: string | null;
-  plan: TPlan;
+  plan: BulkJobPlanSettings<TPlan>;
   actor: AuditActor;
   processedCount: number;
   totalCount: number;
   status: string;
 }
+
+export type BulkJobRowWithChunkItems = BulkJobRow & { chunkItems: unknown[] };
 
 export type AfterBulkJobCommit = () => void;
 
@@ -107,6 +118,8 @@ export interface BulkJobChunk<TPlan extends BulkJobPlan> {
 
 export interface BulkJobHandler<TPlan extends BulkJobPlan> {
   chunkSize: number;
+  chunkSizeByAction?: Partial<Record<CollectionCardsJobAction["action"], number>>;
+  finishChangesNonCardData: boolean;
   runChunk: (
     tx: Transaction,
     audit: AuditRecorder,
@@ -123,6 +136,7 @@ export interface BulkJobStepResult {
   orgId: string;
   job: BulkJob;
   outcome: BulkJobOutcome;
+  changesNonCardData: boolean;
   afterCommit: AfterBulkJobCommit;
 }
 

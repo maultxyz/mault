@@ -8,6 +8,7 @@ import {
   toCardCondition,
   type CardCondition,
   type OrgPricing,
+  type PricingRule,
   type PricingInputValues,
   type RepriceCardInputs,
   type RepriceChange,
@@ -46,6 +47,7 @@ import type {
   RepriceCardRow,
   RepriceMarginConversion,
   RepriceOptions,
+  RepricePageRunner,
   RepriceRuleUpdate,
 } from "./interfaces/reprice";
 import { inventoryCardSql } from "./inventory-sql";
@@ -84,6 +86,7 @@ async function loadRepricePage(
   scope: RepriceScope,
   options: RepriceOptions,
   afterId: number,
+  trendDays: ReadonlySet<number>,
 ): Promise<RepriceCardRow[]> {
   const fields = PRICE_SOURCE_FIELDS[pricing.source];
   const historyCard = {
@@ -96,6 +99,8 @@ async function loadRepricePage(
     THEN ${sql.raw(`cp.${CARD_PRICE_COLUMNS[fields.priceFoil]}`)}
     ELSE ${sql.raw(`cp.${CARD_PRICE_COLUMNS[fields.price]}`)}
   END)`;
+  const sourcePriceDaysAgo = (days: number) =>
+    trendDays.has(days) ? cardSourcePriceDaysAgoSql(pricing, historyCard, days) : sql`NULL`;
   const result = await runner.execute(sql`
     SELECT cc.id, cc.guid, g.key AS game_key, cc.card_name, cc.card_set, cc.card_rarity,
       cc.card_collector_number, cc.is_foil, cc.condition,
@@ -104,8 +109,8 @@ async function loadRepricePage(
       cc.acquisition_cost, cc.acquisition_currency,
       ${joinedScannedCardPriceSql(pricing, CC_ALIAS_SQL_COLUMNS, "cp")} AS org_market,
       ${currentSourcePrice} AS current_source_price,
-      ${cardSourcePriceDaysAgoSql(pricing, historyCard, 7)} AS source_price_7_days_ago,
-      ${cardSourcePriceDaysAgoSql(pricing, historyCard, 30)} AS source_price_30_days_ago,
+      ${sourcePriceDaysAgo(7)} AS source_price_7_days_ago,
+      ${sourcePriceDaysAgo(30)} AS source_price_30_days_ago,
       cp.price AS tcg_price, cp.price_foil AS tcg_price_foil,
       cp.price_card_kingdom AS ck_price, cp.price_card_kingdom_foil AS ck_price_foil,
       cp.details
@@ -243,7 +248,7 @@ export async function loadEffectiveSellPrices(
   const prices = new Map<string, EffectiveSellPrice>();
   let afterId = 0;
   for (;;) {
-    const rows = await loadRepricePage(runner, orgId, pricing, { scanIds }, options, afterId);
+    const rows = await loadRepricePage(runner, orgId, pricing, { scanIds }, options, afterId, new Set());
     if (rows.length === 0) break;
     afterId = rows[rows.length - 1].id;
     for (const row of rows) {
@@ -262,6 +267,22 @@ export async function loadEffectiveSellPrices(
   return prices;
 }
 
+export function pricingRuleTrendDays(rules: PricingRule[]): Set<number> {
+  return new Set(
+    rules
+      .filter(
+        (rule) =>
+          rule.isEnabled &&
+          (rule.match.minTrendPercent != null || rule.match.maxTrendPercent != null),
+      )
+      .map((rule) => rule.match.trendDays),
+  );
+}
+
+function isWholeOrgReprice(scope: RepriceScope, options: RepriceOptions): boolean {
+  return options.apply && !scope.collectionGuid && !scope.scanIds && !options.onlyUnpriced;
+}
+
 export async function runReprice(
   runner: Runner,
   orgId: string,
@@ -270,10 +291,33 @@ export async function runReprice(
   scope: RepriceScope,
   options: RepriceOptions,
 ): Promise<RepriceSummary> {
+  const pricedAt = new Date();
+  const summary = await repricePages(
+    (work) => work(runner, options.audit),
+    orgId,
+    pricing,
+    config,
+    scope,
+    options,
+    pricedAt,
+  );
+  if (isWholeOrgReprice(scope, options)) await markOrgRepriced(runner, orgId, pricedAt);
+  return summary;
+}
+
+async function repricePages(
+  runPage: RepricePageRunner,
+  orgId: string,
+  pricing: OrgPricing,
+  config: SellPriceConfig,
+  scope: RepriceScope,
+  options: RepriceOptions,
+  pricedAt: Date,
+): Promise<RepriceSummary> {
   const { apply } = options;
   const rules = sellPricingRules(config);
+  const trendDays = pricingRuleTrendDays(rules);
   const currency = PRICE_SOURCE_FIELDS[pricing.source].currency;
-  const pricedAt = new Date();
   const ruleCounts = new Map<string, number>();
   let changes: RepriceChange[] = [];
   const summary: RepriceSummary = {
@@ -294,84 +338,127 @@ export async function runReprice(
   };
   let afterId = 0;
   for (;;) {
-    const rows = await loadRepricePage(runner, orgId, pricing, scope, options, afterId);
-    if (rows.length === 0) break;
-    afterId = rows[rows.length - 1].id;
-    const updates: RepriceRuleUpdate[] = [];
-    const priceChanges: CardPriceChangeInsert[] = [];
-    const conversions: RepriceMarginConversion[] = [];
-    for (const row of rows) {
-      const inputs = repriceInputsFromRow(row, pricing, currency);
-      const result = evaluatePricingRules(inputs, rules, currency);
-      const currentRule = toSellRule({
-        sellMarkupPercent: row.sell_markup_percent,
-        sellPriceFixed: row.sell_price_fixed,
-        sellPriceCurrency: row.sell_price_currency,
-        ruleSellPrice: row.rule_sell_price,
-        ruleSellCurrency: row.rule_sell_currency,
-      });
-      const previousPrice = cardSellPrice(inputs.prices.orgMarket, currentRule, config, currency);
-      const convertsMargin = currentRule.markupPercent != null;
-      const nextRule = {
-        ...currentRule,
-        markupPercent: null,
-        fixedPrice: convertsMargin ? previousPrice : currentRule.fixedPrice,
-        fixedCurrency: convertsMargin ? (previousPrice == null ? null : currency) : currentRule.fixedCurrency,
-        rulePrice: result?.price ?? null,
-        ruleCurrency: result ? currency : null,
-      };
-      if (convertsMargin) conversions.push({ id: row.id, fixedPrice: previousPrice });
-      const nextPrice = cardSellPrice(inputs.prices.orgMarket, nextRule, config, currency);
-      summary.cardCount += 1;
-      summary.totalBefore += previousPrice ?? 0;
-      summary.totalAfter += nextPrice ?? 0;
-      if (result) ruleCounts.set(result.ruleId, (ruleCounts.get(result.ruleId) ?? 0) + 1);
-      else summary.unmatchedCount += 1;
-      if (isSellPriceChange(previousPrice, nextPrice)) {
-        priceChanges.push(
-          cardPriceChangeFromRow(row, { previousPrice, nextPrice, ruleId: result?.ruleId ?? null }, changeContext),
-        );
-        summary.changedCount += 1;
-        changes.push({
-          scanId: row.guid,
-          name: row.card_name ?? "",
-          setCode: row.card_set,
-          collectorNumber: row.card_collector_number,
-          isFoil: inputs.isFoil,
-          condition: inputs.condition,
-          previousPrice,
-          nextPrice,
-          ruleId: result?.ruleId ?? null,
+    const pageSize = await runPage(async (runner, audit) => {
+      const rows = await loadRepricePage(runner, orgId, pricing, scope, options, afterId, trendDays);
+      if (rows.length === 0) return 0;
+      afterId = rows[rows.length - 1].id;
+      const updates: RepriceRuleUpdate[] = [];
+      const priceChanges: CardPriceChangeInsert[] = [];
+      const conversions: RepriceMarginConversion[] = [];
+      for (const row of rows) {
+        const inputs = repriceInputsFromRow(row, pricing, currency);
+        const result = evaluatePricingRules(inputs, rules, currency);
+        const currentRule = toSellRule({
+          sellMarkupPercent: row.sell_markup_percent,
+          sellPriceFixed: row.sell_price_fixed,
+          sellPriceCurrency: row.sell_price_currency,
+          ruleSellPrice: row.rule_sell_price,
+          ruleSellCurrency: row.rule_sell_currency,
         });
-        if (changes.length > REPRICE_PREVIEW_MAX_ROWS * REPRICE_CHANGES_TRIM_FACTOR) {
-          changes = keepLargestChanges(changes, REPRICE_PREVIEW_MAX_ROWS);
+        const previousPrice = cardSellPrice(inputs.prices.orgMarket, currentRule, config, currency);
+        const convertsMargin = currentRule.markupPercent != null;
+        const nextRule = {
+          ...currentRule,
+          markupPercent: null,
+          fixedPrice: convertsMargin ? previousPrice : currentRule.fixedPrice,
+          fixedCurrency: convertsMargin ? (previousPrice == null ? null : currency) : currentRule.fixedCurrency,
+          rulePrice: result?.price ?? null,
+          ruleCurrency: result ? currency : null,
+        };
+        if (convertsMargin) conversions.push({ id: row.id, fixedPrice: previousPrice });
+        const nextPrice = cardSellPrice(inputs.prices.orgMarket, nextRule, config, currency);
+        summary.cardCount += 1;
+        summary.totalBefore += previousPrice ?? 0;
+        summary.totalAfter += nextPrice ?? 0;
+        if (result) ruleCounts.set(result.ruleId, (ruleCounts.get(result.ruleId) ?? 0) + 1);
+        else summary.unmatchedCount += 1;
+        if (isSellPriceChange(previousPrice, nextPrice)) {
+          priceChanges.push(
+            cardPriceChangeFromRow(row, { previousPrice, nextPrice, ruleId: result?.ruleId ?? null }, changeContext),
+          );
+          summary.changedCount += 1;
+          changes.push({
+            scanId: row.guid,
+            name: row.card_name ?? "",
+            setCode: row.card_set,
+            collectorNumber: row.card_collector_number,
+            isFoil: inputs.isFoil,
+            condition: inputs.condition,
+            previousPrice,
+            nextPrice,
+            ruleId: result?.ruleId ?? null,
+          });
+          if (changes.length > REPRICE_PREVIEW_MAX_ROWS * REPRICE_CHANGES_TRIM_FACTOR) {
+            changes = keepLargestChanges(changes, REPRICE_PREVIEW_MAX_ROWS);
+          }
+        }
+        const ruleId = result?.ruleId ?? null;
+        if (
+          row.rule_priced_at == null ||
+          nextRule.rulePrice !== row.rule_sell_price ||
+          nextRule.ruleCurrency !== row.rule_sell_currency ||
+          ruleId !== row.rule_sell_rule_id
+        ) {
+          updates.push({ id: row.id, price: nextRule.rulePrice, currency: nextRule.ruleCurrency, ruleId });
         }
       }
-      const ruleId = result?.ruleId ?? null;
-      if (
-        row.rule_priced_at == null ||
-        nextRule.rulePrice !== row.rule_sell_price ||
-        nextRule.ruleCurrency !== row.rule_sell_currency ||
-        ruleId !== row.rule_sell_rule_id
-      ) {
-        updates.push({ id: row.id, price: nextRule.rulePrice, currency: nextRule.ruleCurrency, ruleId });
+      if (apply) {
+        await writeRuleUpdates(runner, orgId, updates, pricedAt);
+        await convertMarginsToFixedPrices(runner, orgId, conversions, currency);
+        if (audit) await recordCardPriceChanges(audit, priceChanges);
       }
-    }
-    if (apply) {
-      await writeRuleUpdates(runner, orgId, updates, pricedAt);
-      await convertMarginsToFixedPrices(runner, orgId, conversions, currency);
-      if (options.audit) await recordCardPriceChanges(options.audit, priceChanges);
-    }
-    if (rows.length < REPRICE_PAGE_SIZE) break;
-  }
-  if (apply && !scope.collectionGuid && !scope.scanIds && !options.onlyUnpriced) {
-    await markOrgRepriced(runner, orgId, pricedAt);
+      return rows.length;
+    });
+    if (pageSize < REPRICE_PAGE_SIZE) break;
   }
   summary.totalBefore = Math.round(summary.totalBefore * 100) / 100;
   summary.totalAfter = Math.round(summary.totalAfter * 100) / 100;
   summary.ruleCounts = [...ruleCounts].map(([ruleId, count]) => ({ ruleId, count }));
   summary.changes = keepLargestChanges(changes, REPRICE_PREVIEW_MAX_ROWS);
   return summary;
+}
+
+async function autoRepriceOrg(orgId: string): Promise<RepriceSummary | null> {
+  const context = await db.transaction(async (tx) =>
+    (await orgHasFeature(tx, orgId, "businessTools"))
+      ? { config: await loadSellPriceConfig(tx, orgId), pricing: await loadOrgPricing(tx, orgId) }
+      : null,
+  );
+  if (!context) return null;
+  const scope: RepriceScope = {};
+  const options: RepriceOptions = {
+    apply: true,
+    onlyUnpriced: false,
+    changeSource: "autoReprice",
+    audit: null,
+  };
+  const pricedAt = new Date();
+  const result = await repricePages(
+    (work) => db.transaction((tx) => work(tx, automaticAuditRecorder(tx, orgId))),
+    orgId,
+    context.pricing,
+    context.config,
+    scope,
+    options,
+    pricedAt,
+  );
+  await db.transaction(async (tx) => {
+    await markOrgRepriced(tx, orgId, pricedAt);
+    if (result.changedCount > 0) {
+      await logActivity(automaticAuditRecorder(tx, orgId), {
+        action: "cards.repriced",
+        summary: `${result.changedCount}`,
+        details: {
+          count: result.changedCount,
+          totalBefore: result.totalBefore,
+          totalAfter: result.totalAfter,
+          currency: result.currency,
+          isAutomatic: true,
+        },
+      });
+    }
+  });
+  return result;
 }
 
 export async function repriceOrgsWithAutoReprice(log: (message: string) => void): Promise<void> {
@@ -383,33 +470,7 @@ export async function repriceOrgsWithAutoReprice(log: (message: string) => void)
   let failedOrgs = 0;
   for (const { orgId } of orgs) {
     try {
-      const summary = await db.transaction(async (tx) => {
-        if (!(await orgHasFeature(tx, orgId, "businessTools"))) return null;
-        const config = await loadSellPriceConfig(tx, orgId);
-        const pricing = await loadOrgPricing(tx, orgId);
-        const audit = automaticAuditRecorder(tx, orgId);
-        const result = await runReprice(tx, orgId, pricing, config, {}, {
-          apply: true,
-          onlyUnpriced: false,
-          changeSource: "autoReprice",
-          audit,
-        });
-        if (result.changedCount > 0) {
-          await logActivity(audit, {
-            action: "cards.repriced",
-            summary: `${result.changedCount}`,
-            details: {
-              count: result.changedCount,
-              totalBefore: result.totalBefore,
-              totalAfter: result.totalAfter,
-              currency: result.currency,
-              isAutomatic: true,
-            },
-          });
-        }
-        return result;
-      });
-      if (summary) repricedOrgs += 1;
+      if (await autoRepriceOrg(orgId)) repricedOrgs += 1;
     } catch (err) {
       failedOrgs += 1;
       console.error("[reprice] Auto-reprice failed for org", orgId, err);

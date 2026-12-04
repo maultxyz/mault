@@ -1,6 +1,5 @@
 import {
   cardMatchPercent,
-  type PlayingCardWithDistance,
   type ScanMetrics,
   type ScanVectorizeSource,
 } from "@magic-vault/shared";
@@ -11,6 +10,7 @@ import {
   SCAN_OUTCOME_MATCHED,
   SCAN_OUTCOME_UNMATCHED,
 } from "./constants/scan-stats";
+import type { MatchedScanStatsRecord } from "./interfaces/matched-scan-stats";
 
 function toVectorizeSource(value: unknown): ScanVectorizeSource | null {
   return value === "server" || value === "web" ? value : null;
@@ -24,32 +24,27 @@ async function record(write: () => Promise<unknown>): Promise<void> {
   }
 }
 
-export function recordMatchedScan(
-  orgId: string,
-  scanId: string,
-  card: PlayingCardWithDistance,
-  hasAlternatives: boolean,
-  scannedAt: number,
-  vectorizedOn: unknown,
-  scannedByUserId: string | null,
-  deviceGuid: string | null | undefined,
+export function matchedScanStatsInsert(matchedScan: MatchedScanStatsRecord) {
+  return db
+    .insert(scanStats)
+    .values({
+      scanId: matchedScan.scanId,
+      orgId: matchedScan.orgId,
+      scannedByUserId: matchedScan.scannedByUserId,
+      deviceGuid: matchedScan.deviceGuid || null,
+      outcome: SCAN_OUTCOME_MATCHED,
+      matchPercent: cardMatchPercent(matchedScan.card),
+      hasAlternatives: matchedScan.hasAlternatives,
+      vectorizedOn: toVectorizeSource(matchedScan.vectorizedOn),
+      scannedAt: new Date(matchedScan.scannedAt),
+    })
+    .onConflictDoNothing();
+}
+
+export function recordMatchedScanStats(
+  matchedScan: MatchedScanStatsRecord,
 ): Promise<void> {
-  return record(() =>
-    db
-      .insert(scanStats)
-      .values({
-        scanId,
-        orgId,
-        scannedByUserId,
-        deviceGuid: deviceGuid || null,
-        outcome: SCAN_OUTCOME_MATCHED,
-        matchPercent: cardMatchPercent(card),
-        hasAlternatives,
-        vectorizedOn: toVectorizeSource(vectorizedOn),
-        scannedAt: new Date(scannedAt),
-      })
-      .onConflictDoNothing(),
-  );
+  return record(() => matchedScanStatsInsert(matchedScan));
 }
 
 export function recordUnmatchedScan(

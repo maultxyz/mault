@@ -4,8 +4,12 @@ import { collectionCards, intakeLots } from "../db/schema";
 import { updateAcquisitionCosts } from "../routes/business/shared";
 import { logActivity } from "./activity-log";
 import { BULK_JOB_CHUNK_SIZE } from "./constants/bulk-jobs";
-import type { AuditRecorder } from "./interfaces/audit";
-import type { BulkJobHandler, IntakeAcceptJobPlan } from "./interfaces/bulk-jobs";
+import type { AuditRecorder, CardAuditChain } from "./interfaces/audit";
+import type {
+  BulkJobHandler,
+  IntakeAcceptJobPlan,
+  IntakeAcceptLotPlan,
+} from "./interfaces/bulk-jobs";
 import { emitToOrg } from "./session-stream";
 import { moveCardsToLocation } from "./storage-locations";
 
@@ -39,18 +43,29 @@ export async function applyIntakeAcceptCards(
   },
 ): Promise<void> {
   if (input.rows.length === 0) return;
-  await updateAcquisitionCosts(tx, audit, {
-    orgId: input.orgId,
-    currency: input.currency,
-    acquiredAt: input.acquiredAt,
-    rows: input.rows,
-  });
-  if (input.destinationLocationId !== null) {
-    await moveCardsToLocation(tx, audit, {
+  const costedCards: CardAuditChain = { snapshots: null };
+  await updateAcquisitionCosts(
+    tx,
+    audit,
+    {
       orgId: input.orgId,
-      locationId: input.destinationLocationId,
-      scanIds: input.rows.map((row) => row.scanId),
-    });
+      currency: input.currency,
+      acquiredAt: input.acquiredAt,
+      rows: input.rows,
+    },
+    costedCards,
+  );
+  if (input.destinationLocationId !== null) {
+    await moveCardsToLocation(
+      tx,
+      audit,
+      {
+        orgId: input.orgId,
+        locationId: input.destinationLocationId,
+        scanIds: input.rows.map((row) => row.scanId),
+      },
+      costedCards,
+    );
   }
 }
 
@@ -58,8 +73,9 @@ export async function markIntakeLotAccepted(
   tx: Transaction,
   audit: AuditRecorder,
   lot: { id: number; guid: string | null; customerName: string },
-  plan: IntakeAcceptJobPlan,
+  plan: IntakeAcceptLotPlan,
   closedByUserId: string | null,
+  cardCount: number = plan.items?.length ?? 0,
 ): Promise<void> {
   const now = new Date();
   await tx
@@ -72,7 +88,7 @@ export async function markIntakeLotAccepted(
       creditOffer: plan.creditOffer,
       paidTotal: plan.paidTotal,
       currency: plan.currency,
-      cardCount: plan.items.length,
+      cardCount,
       closedByUserId,
       acceptedAt: new Date(plan.acquiredAt),
       closedAt: now,
@@ -84,7 +100,7 @@ export async function markIntakeLotAccepted(
     summary: lot.customerName,
     details: {
       lotGuid: lot.guid,
-      cards: plan.items.length,
+      cards: cardCount,
       payoutMethod: plan.payoutMethod,
       paidTotal: plan.paidTotal,
       currency: plan.currency,
@@ -107,8 +123,12 @@ async function findLot(tx: Transaction, lotId: number) {
 
 export const intakeAcceptJobHandler: BulkJobHandler<IntakeAcceptJobPlan> = {
   chunkSize: BULK_JOB_CHUNK_SIZE,
+  finishChangesNonCardData: true,
   async runChunk(tx, audit, { job, items }) {
-    const lot = await findLot(tx, job.plan.lotId);
+    const destinationLocationId =
+      job.plan.destinationLocationId !== undefined
+        ? job.plan.destinationLocationId
+        : ((await findLot(tx, job.plan.lotId))?.destinationLocationId ?? null);
     const costById = new Map(items);
     const liveCards = await tx
       .select({ id: collectionCards.id, scanId: collectionCards.guid })
@@ -124,7 +144,7 @@ export const intakeAcceptJobHandler: BulkJobHandler<IntakeAcceptJobPlan> = {
       orgId: job.orgId,
       currency: job.plan.currency,
       acquiredAt: new Date(job.plan.acquiredAt),
-      destinationLocationId: lot?.destinationLocationId ?? null,
+      destinationLocationId,
       rows: liveCards.map((card) => ({
         scanId: card.scanId!,
         cost: costById.get(card.id) ?? 0,
@@ -135,7 +155,7 @@ export const intakeAcceptJobHandler: BulkJobHandler<IntakeAcceptJobPlan> = {
   async finish(tx, audit, job) {
     const lot = await findLot(tx, job.plan.lotId);
     if (lot) {
-      await markIntakeLotAccepted(tx, audit, lot, job.plan, job.actor.actorUserId);
+      await markIntakeLotAccepted(tx, audit, lot, job.plan, job.actor.actorUserId, job.totalCount);
     }
     return () => emitToOrg(job.orgId, "collections_changed", {});
   },

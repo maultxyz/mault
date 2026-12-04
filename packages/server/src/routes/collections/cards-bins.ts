@@ -11,7 +11,7 @@ import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import {
   findCardsCollection,
   loadBinContents,
-  loadBinCounts,
+  loadCollectionBinCounts,
   parseBinWindows,
 } from "./cards-query";
 
@@ -54,11 +54,9 @@ export const collectionCardBinsRoute = new Hono<AppEnv>()
       orgId,
       JSON.stringify([collectionGuid, binNumbers]),
       () =>
-        authQuery(c.get("jwtClaims"), async (tx) => {
-          const collection = await findCardsCollection(tx, collectionGuid, orgId);
-          if (!collection) return null;
-          return loadBinCounts(tx, collection.id, bins);
-        }),
+        authQuery(c.get("jwtClaims"), (tx) =>
+          loadCollectionBinCounts(tx, collectionGuid, orgId, bins),
+        ),
     );
     if (!data) return c.json({ success: false, message: "Collection not found." });
     return c.json({ success: true, data });

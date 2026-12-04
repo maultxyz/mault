@@ -1,3 +1,4 @@
+import type { db, Transaction } from "../../db";
 import type { AuditRecorder } from "./audit";
 import type { CardPriceChangeSource, PlayingCard } from "@magic-vault/shared";
 
@@ -58,6 +59,10 @@ export interface RepriceOptions {
   changeSource: CardPriceChangeSource;
   audit: AuditRecorder | null;
 }
+
+export type RepricePageRunner = <T>(
+  work: (runner: Transaction | typeof db, audit: AuditRecorder | null) => Promise<T>,
+) => Promise<T>;
 
 export interface RepriceMarginConversion {
   id: number;

@@ -409,7 +409,7 @@ export function ScanRegionCalibrationPanel({
                   type="button"
                   aria-label={t("scanRegionCalibrationPanel.regionLabel")}
                   aria-describedby={regionKeyboardHintId}
-                  className="absolute rounded-xl border-[6px] border-dashed border-muted-foreground/70 cursor-move touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="absolute rounded-xl border-[6px] border-dashed border-white drop-shadow-[0_0_3px_rgb(0_0_0/0.9)] cursor-move touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   style={{
                     left: `${box.left * 100}%`,
                     top: `${box.top * 100}%`,
@@ -424,7 +424,7 @@ export function ScanRegionCalibrationPanel({
                 >
                   <div
                     aria-hidden="true"
-                    className="absolute -right-2.5 -bottom-2.5 size-5 rounded-full bg-muted-foreground border-2 border-background cursor-nwse-resize touch-none"
+                    className="absolute -right-2.5 -bottom-2.5 size-5 rounded-full bg-white border-2 border-black/60 shadow-[0_0_4px_rgb(0_0_0/0.8)] cursor-nwse-resize touch-none"
                     onPointerDown={handleResizePointerDown}
                   />
                 </button>

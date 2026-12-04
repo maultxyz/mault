@@ -1,8 +1,15 @@
 import { db } from "../db";
 import { automaticAuditRecorder } from "./audit/audit-log";
 import { loadSellPriceConfig } from "./card-pricing";
-import { NEW_CARD_PRICING_DELAY_MS } from "./constants/reprice";
-import { invalidateOrgReadCaches } from "./org-read-cache";
+import {
+  ORG_BILLING_PLAN_CACHE_TTL_MS,
+  ORG_SETTINGS_READ_CACHE_MAX_ENTRIES,
+} from "./constants/org-settings-read-cache";
+import {
+  NEW_CARD_PRICING_DELAY_MS,
+  NEW_CARD_PRICING_FEATURE_CACHE_VARIANT_KEY,
+} from "./constants/reprice";
+import { createOrgReadCache, invalidateOrgCardReadCaches } from "./org-read-cache";
 import { orgHasFeature } from "./plan-config";
 import { loadOrgPricing } from "./price-source";
 import { runReprice } from "./reprice";
@@ -11,23 +18,34 @@ const scheduledOrgs = new Map<string, ReturnType<typeof setTimeout>>();
 const runningOrgs = new Set<string>();
 const orgsWithChangesWhileRunning = new Set<string>();
 
+const newCardPricingFeatureCache = createOrgReadCache<boolean>(
+  "org.newCardPricingFeature",
+  ORG_BILLING_PLAN_CACHE_TTL_MS,
+  ORG_SETTINGS_READ_CACHE_MAX_ENTRIES,
+  0,
+  { isUnaffectedByCardWrites: true },
+);
+
+function orgPricesNewCards(orgId: string): Promise<boolean> {
+  return newCardPricingFeatureCache.get(orgId, NEW_CARD_PRICING_FEATURE_CACHE_VARIANT_KEY, () =>
+    db.transaction((tx) => orgHasFeature(tx, orgId, "businessTools")),
+  );
+}
+
 async function priceUnpricedCards(orgId: string): Promise<void> {
   scheduledOrgs.delete(orgId);
   runningOrgs.add(orgId);
   try {
-    const context = await db.transaction(async (tx) =>
-      (await orgHasFeature(tx, orgId, "businessTools"))
-        ? { config: await loadSellPriceConfig(tx, orgId), pricing: await loadOrgPricing(tx, orgId) }
-        : null,
-    );
-    if (!context) return;
-    const summary = await runReprice(db, orgId, context.pricing, context.config, {}, {
+    if (!(await orgPricesNewCards(orgId))) return;
+    const config = await loadSellPriceConfig(db, orgId);
+    const pricing = await loadOrgPricing(db, orgId);
+    const summary = await runReprice(db, orgId, pricing, config, {}, {
       apply: true,
       onlyUnpriced: true,
       changeSource: "newCard",
       audit: automaticAuditRecorder(db, orgId),
     });
-    if (summary.cardCount > 0) invalidateOrgReadCaches(orgId);
+    if (summary.cardCount > 0) invalidateOrgCardReadCaches(orgId);
   } catch (err) {
     console.error("[new-card-pricing] Pricing new cards failed for org", orgId, err);
   } finally {

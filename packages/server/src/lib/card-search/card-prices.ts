@@ -4,7 +4,7 @@ import {
   type ScannedCard,
 } from "@magic-vault/shared";
 import { and, eq, inArray } from "drizzle-orm";
-import { db } from "../../db";
+import { db, type Transaction } from "../../db";
 import { cardPrices } from "../../db/schema";
 import type {
   CardPriceScope,
@@ -33,10 +33,11 @@ export async function resolveLiveCardPrices<T extends PlayingCard>(
 export async function loadStoredCardPrices(
   { gameKey, lang }: CardPriceScope,
   cardIds: string[],
+  reader: Pick<Transaction, "select"> = db,
 ): Promise<Map<string, StoredCardPrices>> {
   const ids = [...new Set(cardIds)];
   if (ids.length === 0) return new Map();
-  const rows = await db
+  const rows = await reader
     .select({
       cardId: cardPrices.cardId,
       price: cardPrices.price,
@@ -136,20 +137,46 @@ export async function applyLoadedCardPrices<T extends PlayingCard>(
   });
 }
 
+export async function loadStoredScanPrices(
+  reader: Pick<Transaction, "select">,
+  gameKey: string | null | undefined,
+  lang: string,
+  scans: Pick<ScannedCard, "card">[],
+): Promise<Map<string, StoredCardPrices> | null> {
+  if (!gameKey || !ADAPTERS_BY_GAME_KEY[gameKey]) return null;
+  return loadStoredCardPrices(
+    { gameKey, lang },
+    scans.map((scan) => scan.card.id),
+    reader,
+  );
+}
+
+export async function applyStoredPricesToScans<T extends ScannedCard>(
+  gameKey: string | null | undefined,
+  scans: T[],
+  stored: Map<string, StoredCardPrices> | null,
+): Promise<T[]> {
+  const adapter = gameKey ? ADAPTERS_BY_GAME_KEY[gameKey] : undefined;
+  if (!adapter || !stored) return scans;
+  const cards = await applyLoadedCardPrices(
+    adapter,
+    scans.map((scan) => ({
+      ...scan.card,
+      pricesAtScan: cardPricesAtScan(scan.card),
+    })),
+    stored,
+  );
+  return scans.map((scan, i) => ({ ...scan, card: cards[i] }));
+}
+
 export async function applyCardPricesToScans<T extends ScannedCard>(
   gameKey: string | null | undefined,
   lang: string,
   scans: T[],
 ): Promise<T[]> {
-  const adapter = gameKey ? ADAPTERS_BY_GAME_KEY[gameKey] : undefined;
-  if (!adapter || !gameKey) return scans;
-  const cards = await applyCardPrices(
-    adapter,
-    { gameKey, lang },
-    scans.map((scan) => ({
-      ...scan.card,
-      pricesAtScan: cardPricesAtScan(scan.card),
-    })),
+  return applyStoredPricesToScans(
+    gameKey,
+    scans,
+    await loadStoredScanPrices(db, gameKey, lang, scans),
   );
-  return scans.map((scan, i) => ({ ...scan, card: cards[i] }));
 }

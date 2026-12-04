@@ -16,11 +16,13 @@ import {
   requireOrg,
   type AppEnv,
 } from "../../middleware/auth";
+import { revalidateWithEtag } from "../../middleware/etag";
 
 export const getOrgSettingsRoute = new Hono<AppEnv>().get(
   "/",
   requireAuth,
   requireOrg,
+  revalidateWithEtag,
   async (c) => {
     const orgId = c.get("orgId");
     const isCorrectionConfirmationEnabled = isFeatureEnabled(

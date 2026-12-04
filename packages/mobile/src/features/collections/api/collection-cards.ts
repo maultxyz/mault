@@ -30,6 +30,8 @@ import {
   type ScannedCard,
   type ScanTimelineBuckets,
   type ScanTimelineGrouping,
+  COLLECTION_CARDS_ALTERNATIVES_COUNT_ONLY,
+  COLLECTION_CARDS_ALTERNATIVES_PARAM,
 } from "@magic-vault/shared";
 import { apiDelete, apiGet, apiPost, apiPostText, apiPut, unwrap, unwrapOr } from "@/lib/api/client";
 import { UNFILTERED_CARDS_QUERY } from "@/lib/constants/collections";
@@ -44,6 +46,7 @@ function cardsParams(search: string, page?: number, review = false): string {
     grouped: review ? "0" : "1",
     filters: JSON.stringify(review ? { ...EMPTY_CARD_FILTERS, needsAttention: true } : EMPTY_CARD_FILTERS),
     [COLLECTION_CARDS_RAW_CARD_DATA_PARAM]: COLLECTION_CARDS_RAW_CARD_DATA_NONE,
+    [COLLECTION_CARDS_ALTERNATIVES_PARAM]: COLLECTION_CARDS_ALTERNATIVES_COUNT_ONLY,
   });
   if (review) params.set("unreviewed", "1");
   if (page != null) params.set("page", String(page));
@@ -56,6 +59,7 @@ export function collectionCardsQueryParams(query: CollectionCardsQuery, page: nu
     filters: JSON.stringify(query.filters),
     page: String(page),
     [COLLECTION_CARDS_RAW_CARD_DATA_PARAM]: COLLECTION_CARDS_RAW_CARD_DATA_NONE,
+    [COLLECTION_CARDS_ALTERNATIVES_PARAM]: COLLECTION_CARDS_ALTERNATIVES_COUNT_ONLY,
   });
   if (query.grouped) params.set("grouped", "1");
   if (query.search) params.set("search", query.search);

@@ -125,6 +125,7 @@ function MobileCardDetailBody({
       scanId={entry.scanId}
       currentCard={entry.card}
       alternativeMatches={entry.alternativeMatches}
+      alternativeMatchCount={entry.alternativeMatchCount}
       lowConfidenceMatch={entry.lowConfidenceMatch}
       wasCorrected={entry.corrected}
       isReviewed={entry.reviewed}

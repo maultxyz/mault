@@ -29,10 +29,9 @@ export function createCatalogCardCache({
   function cachedCard(cacheKey: string): PlayingCard | undefined {
     const entry = entries.get(cacheKey);
     if (!entry) return undefined;
-    if (entry.expiresAt <= Date.now()) {
-      entries.delete(cacheKey);
-      return undefined;
-    }
+    entries.delete(cacheKey);
+    if (entry.expiresAt <= Date.now()) return undefined;
+    entries.set(cacheKey, entry);
     return entry.card;
   }
 

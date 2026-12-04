@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cardChangeEntries } from "../src/lib/audit/card-changes";
-import type { CardAuditSnapshot } from "../src/lib/interfaces/audit";
+import { sql } from "drizzle-orm";
+import type { Transaction } from "../src/db";
+import { cardChangeEntries, withCardAudit } from "../src/lib/audit/card-changes";
+import type {
+  AuditEntry,
+  AuditRecorder,
+  CardAuditChain,
+  CardAuditSnapshot,
+} from "../src/lib/interfaces/audit";
 
 function snapshot(overrides: Partial<CardAuditSnapshot> = {}): CardAuditSnapshot {
   return {
@@ -81,5 +88,47 @@ test("moves, bin emptying, cost and listings are recorded", () => {
       [2, "card.readyToListChanged", true],
       [2, "card.marketplaceDelisted", "tcgplayer"],
     ],
+  );
+});
+
+function snapshotLoadingTx(loads: CardAuditSnapshot[][]): { tx: Transaction; loadCount: () => number } {
+  let loadCount = 0;
+  const tx = {
+    select: () => ({ from: () => ({ where: async () => loads[loadCount++] }) }),
+  } as unknown as Transaction;
+  return { tx, loadCount: () => loadCount };
+}
+
+function collectingRecorder(entries: AuditEntry[]): AuditRecorder {
+  return {
+    actor: { orgId: "org", actorKind: "automatic", actorUserId: null, impersonatedByUserId: null, apiKeyGuid: null },
+    record: async (entry) => void entries.push(entry),
+    recordMany: async (recorded) => void entries.push(...recorded),
+  };
+}
+
+test("a chained write reuses the previous write's after snapshot and records the same entries", async () => {
+  const original = snapshot();
+  const costed = snapshot({ acquisitionCost: 2, acquisitionCurrency: "USD" });
+  const stored = snapshot({ acquisitionCost: 2, acquisitionCurrency: "USD", locationId: 9 });
+  const everything = { where: sql };
+
+  const unchainedEntries: AuditEntry[] = [];
+  const unchained = snapshotLoadingTx([[original], [costed], [costed], [stored]]);
+  await withCardAudit(unchained.tx, collectingRecorder(unchainedEntries), everything, async () => {});
+  await withCardAudit(unchained.tx, collectingRecorder(unchainedEntries), everything, async () => {});
+
+  const chainedEntries: AuditEntry[] = [];
+  const chained = snapshotLoadingTx([[original], [costed], [stored]]);
+  const sameRows: CardAuditChain = { snapshots: null };
+  await withCardAudit(chained.tx, collectingRecorder(chainedEntries), everything, async () => {}, sameRows);
+  await withCardAudit(chained.tx, collectingRecorder(chainedEntries), everything, async () => {}, sameRows);
+
+  assert.equal(unchained.loadCount(), 4);
+  assert.equal(chained.loadCount(), 3);
+  assert.deepEqual(chainedEntries, unchainedEntries);
+  assert.deepEqual(
+    chainedEntries.map((entry) => entry.action),
+    ["card.costChanged", "card.locationChanged"],
   );
 });

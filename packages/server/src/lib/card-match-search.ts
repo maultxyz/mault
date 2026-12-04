@@ -503,10 +503,12 @@ export function closestPrintingInSets(
   query: Float32Array,
 ): CardFaceMatch | null {
   const wantedSetCodes = new Set(setCodes.map((code) => code.toLowerCase()));
+  const nameIndex = segment.nameTable.indexOf(name);
+  if (nameIndex < 0) return null;
   let closest: CardFaceMatch | null = null;
   for (let row = 0; row < segment.rowCount; row++) {
     if (
-      nameOfRow(segment, row) !== name ||
+      segment.nameIndexByRow[row] !== nameIndex ||
       !wantedSetCodes.has(setCodeOfRow(segment, row).toLowerCase())
     ) {
       continue;
@@ -524,10 +526,12 @@ export function closestRegularPrinting(
 ): CardFaceMatch | null {
   let closest: CardFaceMatch | null = null;
   for (const segment of segments) {
+    const nameIndex = segment.nameTable.indexOf(name);
+    if (nameIndex < 0) continue;
     for (let row = 0; row < segment.rowCount; row++) {
       if (
         segment.rarePrinting[row] === 1 ||
-        nameOfRow(segment, row) !== name
+        segment.nameIndexByRow[row] !== nameIndex
       ) {
         continue;
       }
@@ -548,10 +552,12 @@ export function closestPrintingWithFlag(
   let closest: CardFaceMatch | null = null;
   let closestIsRare = true;
   for (const segment of segments) {
+    const nameIndex = segment.nameTable.indexOf(name);
+    if (nameIndex < 0) continue;
     for (let row = 0; row < segment.rowCount; row++) {
       if (
-        flagOfRow(segment, row) !== wanted ||
-        nameOfRow(segment, row) !== name
+        segment.nameIndexByRow[row] !== nameIndex ||
+        flagOfRow(segment, row) !== wanted
       ) {
         continue;
       }
@@ -570,17 +576,62 @@ export function closestPrintingWithFlag(
   return closest;
 }
 
+function uuidBytesEqual(
+  source: Uint8Array,
+  offset: number,
+  wanted: Uint8Array,
+): boolean {
+  for (let i = 0; i < CARD_MATCH_INDEX_UUID_BYTES; i++) {
+    if (source[offset + i] !== wanted[i]) return false;
+  }
+  return true;
+}
+
+function rowOfCardId(
+  segment: CardMatchSegment,
+  cardId: string,
+  wantedUuidBytes: Uint8Array | null,
+): number {
+  for (let row = 0; row < segment.rowCount; row++) {
+    const reference = segment.cardIdReferenceByRow[row];
+    if (reference >= 0) {
+      if (
+        wantedUuidBytes &&
+        uuidBytesEqual(
+          segment.cardIdUuidBytes,
+          reference * CARD_MATCH_INDEX_UUID_BYTES,
+          wantedUuidBytes,
+        )
+      ) {
+        return row;
+      }
+      continue;
+    }
+    const textIndex = -reference - 1;
+    const start = segment.cardIdTextOffsets[textIndex];
+    if (
+      segment.cardIdTextOffsets[textIndex + 1] - start === cardId.length &&
+      segment.cardIdTextBlob.startsWith(cardId, start)
+    ) {
+      return row;
+    }
+  }
+  return -1;
+}
+
 export function flagOfCard(
   segments: CardMatchSegment[],
   cardId: string,
   flagOfRow: CardMatchRowFlag,
 ): boolean | null {
+  let wantedUuidBytes: Uint8Array | null = null;
+  if (CARD_MATCH_INDEX_CANONICAL_UUID_PATTERN.test(cardId)) {
+    wantedUuidBytes = new Uint8Array(CARD_MATCH_INDEX_UUID_BYTES);
+    writeUuidBytes(cardId, wantedUuidBytes, 0);
+  }
   for (const segment of segments) {
-    for (let row = 0; row < segment.rowCount; row++) {
-      if (cardIdOfRow(segment, row) === cardId) {
-        return flagOfRow(segment, row);
-      }
-    }
+    const row = rowOfCardId(segment, cardId, wantedUuidBytes);
+    if (row >= 0) return flagOfRow(segment, row);
   }
   return null;
 }

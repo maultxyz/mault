@@ -23,7 +23,7 @@ import {
   BUY_SOURCE_TYPES,
   type BuySourceType,
 } from "@magic-vault/shared";
-import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import type { Transaction } from "../db";
 import {
   cardPrices,
@@ -46,6 +46,9 @@ import type {
   IntakeLotRow,
 } from "./interfaces/business";
 import { bulkJobForSubjectSql, intakeLotLockedByBulkJobSql } from "./bulk-jobs/jobs";
+import { UUID_PATTERN } from "./constants/validation";
+import { resolveCountedPageWindow } from "./counted-page-window";
+import type { PageParams, PageWindow } from "./interfaces/paging";
 import { hydrateSavedCards } from "./saved-cards";
 
 export async function findOpenIntakeLotId(
@@ -305,6 +308,61 @@ export function summarizeIntakeCards(
   };
 }
 
+export async function loadIntakeLotCardCounts(
+  tx: Transaction,
+  row: Pick<IntakeLotRow, "id" | "collectionId" | "ownsCollection">,
+): Promise<{ cardCount: number; cardsInSource: number }> {
+  const result = await tx.execute(sql`
+    SELECT
+      (
+        SELECT count(*) FROM collection_cards cc
+        JOIN collections col ON col.id = cc.collection_id
+        WHERE cc.intake_lot_id = ${row.id} AND col.is_deleted = false
+      )::int AS card_count,
+      (
+        SELECT count(*) FROM collection_cards cc
+        WHERE cc.collection_id = ${row.collectionId}
+          ${row.ownsCollection ? sql`` : sql`AND cc.intake_lot_id = ${row.id}`}
+      )::int AS cards_in_source
+  `);
+  const counts = result.rows[0] as { card_count: number; cards_in_source: number } | undefined;
+  return {
+    cardCount: Number(counts?.card_count ?? 0),
+    cardsInSource: Number(counts?.cards_in_source ?? 0),
+  };
+}
+
+export async function loadIntakeLotPageWindow(
+  tx: Transaction,
+  orgId: string,
+  lotsWhere: SQL | undefined,
+  params: PageParams,
+): Promise<Omit<PageWindow, "guids">> {
+  const selectedGuid =
+    params.page === null && params.selected && UUID_PATTERN.test(params.selected)
+      ? params.selected
+      : null;
+  const [position] = await tx
+    .select({
+      total: sql<number>`count(*)::int`,
+      selectedIndex: selectedGuid
+        ? sql<number | null>`CASE WHEN bool_or(${intakeLots.guid} = ${selectedGuid}::uuid) THEN (count(*) FILTER (
+            WHERE (${intakeLots.createdAt}, ${intakeLots.id}) > (
+              SELECT selected_lot.created_at, selected_lot.id FROM intake_lots selected_lot
+              WHERE selected_lot.guid = ${selectedGuid}::uuid AND selected_lot.org_id = ${orgId}
+            )
+          ))::int END`
+        : sql<number | null>`NULL::int`,
+    })
+    .from(intakeLots)
+    .where(lotsWhere);
+  return resolveCountedPageWindow(
+    params,
+    Number(position?.total ?? 0),
+    position?.selectedIndex ?? -1,
+  );
+}
+
 export async function loadIntakeLotCardPrices(
   tx: Transaction,
   lotIds: number[],
@@ -424,10 +482,6 @@ export async function toIntakeLot(
 
 const lotCardKey = sql`(${collectionCards.scannedAt}, ${collectionCards.id})`;
 
-function lotCardKeyOf(scanId: string): SQL {
-  return sql`(SELECT cc2.scanned_at, cc2.id FROM collection_cards cc2 WHERE cc2.guid = ${scanId}::uuid)`;
-}
-
 function lotReviewScope(lotId: number, ...conditions: (SQL | undefined)[]) {
   return and(
     eq(collectionCards.intakeLotId, lotId),
@@ -436,25 +490,29 @@ function lotReviewScope(lotId: number, ...conditions: (SQL | undefined)[]) {
   );
 }
 
+function lotReviewCardFields() {
+  return {
+    scanId: collectionCards.guid,
+    collectionGuid: collections.guid,
+    collectionName: collections.name,
+    card: sql<PlayingCardWithDistance>`${cardWithStoredPricesSql(sql`(${collectionCards.card} - 'raw')`)}`,
+    isFoil: collectionCards.isFoil,
+    foilType: collectionCards.foilType,
+    stamp: collectionCards.stamp,
+    condition: collectionCards.condition,
+    language: collectionCards.language,
+    lowConfidenceMatch: collectionCards.lowConfidenceMatch,
+    hasAlternatives: sql<boolean>`(${collectionCards.alternativeMatches} IS NOT NULL AND ${collectionCards.alternativeMatches} <> '[]'::jsonb)`,
+    corrected: collectionCards.isCorrected,
+    reviewed: collectionCards.isReviewed,
+    collectionLang: collections.lang,
+    gameKey: games.key,
+  };
+}
+
 function selectLotReviewCards(tx: Transaction) {
   return tx
-    .select({
-      scanId: collectionCards.guid,
-      collectionGuid: collections.guid,
-      collectionName: collections.name,
-      card: sql<PlayingCardWithDistance>`${cardWithStoredPricesSql(sql`(${collectionCards.card} - 'raw')`)}`,
-      isFoil: collectionCards.isFoil,
-      foilType: collectionCards.foilType,
-      stamp: collectionCards.stamp,
-      condition: collectionCards.condition,
-      language: collectionCards.language,
-      lowConfidenceMatch: collectionCards.lowConfidenceMatch,
-      hasAlternatives: sql<boolean>`(${collectionCards.alternativeMatches} IS NOT NULL AND ${collectionCards.alternativeMatches} <> '[]'::jsonb)`,
-      corrected: collectionCards.isCorrected,
-      reviewed: collectionCards.isReviewed,
-      collectionLang: collections.lang,
-      gameKey: games.key,
-    })
+    .select(lotReviewCardFields())
     .from(collectionCards)
     .innerJoin(collections, eq(collections.id, collectionCards.collectionId))
     .leftJoin(games, eq(games.id, collections.gameId));
@@ -489,35 +547,35 @@ async function countLotCards(
   return Number(row?.count ?? 0);
 }
 
-async function findLotNeighbor(
-  tx: Transaction,
-  lotId: number,
-  scanId: string,
-  direction: "previous" | "next",
-  unreviewedOnly: boolean,
-): Promise<IntakeCardNeighbor | null> {
+function lotCardsSql(lotId: number, ...conditions: SQL[]): SQL {
+  return sql`FROM collection_cards lot_card
+    JOIN collections lot_collection ON lot_collection.id = lot_card.collection_id
+    WHERE lot_card.intake_lot_id = ${lotId}
+      AND lot_collection.is_deleted = false
+      ${sql.join(conditions.map((condition) => sql`AND ${condition}`), sql` `)}`;
+}
+
+function lotNeighborSql(lotId: number, direction: "previous" | "next", unreviewedOnly: boolean): SQL {
   const isPrevious = direction === "previous";
-  const [row] = await tx
-    .select({ scanId: collectionCards.guid, collectionGuid: collections.guid })
-    .from(collectionCards)
-    .innerJoin(collections, eq(collections.id, collectionCards.collectionId))
-    .where(
-      lotReviewScope(
-        lotId,
-        isPrevious
-          ? sql`${lotCardKey} > ${lotCardKeyOf(scanId)}`
-          : sql`${lotCardKey} < ${lotCardKeyOf(scanId)}`,
-        unreviewedOnly ? eq(collectionCards.isReviewed, false) : undefined,
-      ),
-    )
-    .orderBy(
-      ...(isPrevious
-        ? [asc(collectionCards.scannedAt), asc(collectionCards.id)]
-        : [desc(collectionCards.scannedAt), desc(collectionCards.id)]),
-    )
-    .limit(1);
-  return row?.scanId && row.collectionGuid
-    ? { scanId: row.scanId, collectionGuid: row.collectionGuid }
+  return sql`(
+    SELECT json_build_object('scanId', lot_card.guid, 'collectionGuid', lot_collection.guid)
+    ${lotCardsSql(
+      lotId,
+      isPrevious
+        ? sql`(lot_card.scanned_at, lot_card.id) > ${lotCardKey}`
+        : sql`(lot_card.scanned_at, lot_card.id) < ${lotCardKey}`,
+      ...(unreviewedOnly ? [sql`NOT lot_card.is_reviewed`] : []),
+    )}
+    ORDER BY ${isPrevious ? sql`lot_card.scanned_at ASC, lot_card.id ASC` : sql`lot_card.scanned_at DESC, lot_card.id DESC`}
+    LIMIT 1
+  )`;
+}
+
+function toIntakeCardNeighbor(
+  neighbor: Partial<IntakeCardNeighbor> | null,
+): IntakeCardNeighbor | null {
+  return neighbor?.scanId && neighbor.collectionGuid
+    ? { scanId: neighbor.scanId, collectionGuid: neighbor.collectionGuid }
     : null;
 }
 
@@ -527,21 +585,28 @@ export async function loadIntakeCardContext(
   scanId: string,
   unreviewedOnly: boolean,
 ): Promise<IntakeCardContext | null> {
-  const [current] = await selectLotReviewCards(tx)
+  const [current] = await tx
+    .select({
+      ...lotReviewCardFields(),
+      index: sql<number>`(SELECT count(*) ${lotCardsSql(lotId, sql`(lot_card.scanned_at, lot_card.id) > ${lotCardKey}`)})::int`,
+      total: sql<number>`(SELECT count(*) ${lotCardsSql(lotId)})::int`,
+      previous: sql<Partial<IntakeCardNeighbor> | null>`${lotNeighborSql(lotId, "previous", unreviewedOnly)}`,
+      next: sql<Partial<IntakeCardNeighbor> | null>`${lotNeighborSql(lotId, "next", unreviewedOnly)}`,
+    })
+    .from(collectionCards)
+    .innerJoin(collections, eq(collections.id, collectionCards.collectionId))
+    .leftJoin(games, eq(games.id, collections.gameId))
     .where(lotReviewScope(lotId, eq(collectionCards.guid, scanId)))
     .limit(1);
   if (!current) return null;
-  const [card] = await toLotReviewCards([current]);
+  const { index, total, previous, next, ...cardRow } = current;
+  const [card] = await toLotReviewCards([cardRow]);
   return {
     card,
-    index: await countLotCards(
-      tx,
-      lotId,
-      sql`${lotCardKey} > ${lotCardKeyOf(scanId)}`,
-    ),
-    total: await countLotCards(tx, lotId),
-    previous: await findLotNeighbor(tx, lotId, scanId, "previous", unreviewedOnly),
-    next: await findLotNeighbor(tx, lotId, scanId, "next", unreviewedOnly),
+    index: Number(index),
+    total: Number(total),
+    previous: toIntakeCardNeighbor(previous),
+    next: toIntakeCardNeighbor(next),
   };
 }
 

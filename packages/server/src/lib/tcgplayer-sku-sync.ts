@@ -95,6 +95,7 @@ export async function syncTcgplayerSkus({
   let syncedSets = 0;
   let skuRows = 0;
   let failedSets = 0;
+  const changedCategoryIds = new Set<number>();
   for (const categoryId of tcgplayerCategoryIds(gameKeys)) {
     const sets = (await fetchTcgtrackingSets(categoryId)).filter(
       (set) => (set.sku_count ?? 0) > 0,
@@ -128,6 +129,7 @@ export async function syncTcgplayerSkus({
           await fetchTcgtrackingSetSkus(categoryId, set.id),
         );
         await replaceSetSkus(categoryId, set, rows);
+        changedCategoryIds.add(categoryId);
         syncedSets++;
         skuRows += rows.length;
       } catch (err) {
@@ -144,5 +146,6 @@ export async function syncTcgplayerSkus({
     sets: syncedSets,
     skuRows,
     failedSets,
+    changedCategoryIds: [...changedCategoryIds],
   };
 }

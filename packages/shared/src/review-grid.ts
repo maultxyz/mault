@@ -8,6 +8,7 @@ import type {
 } from "./interfaces/review-grid.interface";
 import { scanLanguage } from "./card-language";
 import { toCardCondition } from "./card-condition";
+import { hasAlternativeMatches } from "./alternative-matches";
 
 export function reviewAcceptKind(card: ReviewGridCard): ReviewAcceptKind {
   return (card.lowConfidenceMatch || card.hasAlternatives) && !card.corrected
@@ -24,7 +25,7 @@ export function toReviewGridCard(
     collectionGuid,
     card: entry.card,
     lowConfidenceMatch: !!entry.lowConfidenceMatch,
-    hasAlternatives: !!entry.alternativeMatches?.length,
+    hasAlternatives: hasAlternativeMatches(entry),
     corrected: !!entry.corrected,
     isFoil: !!entry.isFoil,
     foilType: entry.foilType ?? null,

@@ -163,6 +163,7 @@ export interface TcgplayerSkuSyncResult {
   sets: number;
   skuRows: number;
   failedSets: number;
+  changedCategoryIds: number[];
 }
 
 export interface TcgtrackingPricePoint {
@@ -191,6 +192,7 @@ export interface TcgplayerPriceSyncResult {
   prices: number;
   products: number;
   failedSets: number;
+  changedCategoryIds: number[];
 }
 
 export interface TcgtrackingCatalogSyncSourceOptions {

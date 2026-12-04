@@ -8,9 +8,11 @@ import {
   collectorNumberOfRow,
   closestRegularPrinting,
   faceDistance,
+  flagOfCard,
   nearestCardFaces,
   nameOfRow,
   normalizedEmbedding,
+  printedLanguageCodeOfRow,
   setCodeOfRow,
 } from "../src/lib/card-match-search";
 import { MILO_EMBEDDING_DIM } from "../src/lib/constants/card-search";
@@ -219,4 +221,24 @@ test("int8 embeddings keep cosine distances within tolerance of float32", () => 
       );
     });
   }
+});
+
+test("flagOfCard finds uuid and text card ids in the first segment that holds them", () => {
+  const uuid = "0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9";
+  const english = buildCardMatchSegment("pokemon", "en", [
+    sourceRow("swsh1-1", axisEmbedding(0), { printedLanguageCode: true }),
+    sourceRow(uuid, axisEmbedding(1), { printedLanguageCode: false }),
+    sourceRow("swsh1-10", axisEmbedding(2), { printedLanguageCode: null }),
+  ]);
+  const french = buildCardMatchSegment("pokemon", "fr", [
+    sourceRow("swsh1-2", axisEmbedding(3), { printedLanguageCode: true }),
+    sourceRow("swsh1-1", axisEmbedding(4), { printedLanguageCode: false }),
+  ]);
+  assert.equal(flagOfCard([english, french], "swsh1-1", printedLanguageCodeOfRow), true);
+  assert.equal(flagOfCard([french, english], "swsh1-1", printedLanguageCodeOfRow), false);
+  assert.equal(flagOfCard([english, french], uuid, printedLanguageCodeOfRow), false);
+  assert.equal(flagOfCard([english, french], uuid.toUpperCase(), printedLanguageCodeOfRow), null);
+  assert.equal(flagOfCard([english, french], "swsh1-10", printedLanguageCodeOfRow), null);
+  assert.equal(flagOfCard([english, french], "swsh1-2", printedLanguageCodeOfRow), true);
+  assert.equal(flagOfCard([english, french], "swsh1", printedLanguageCodeOfRow), null);
 });

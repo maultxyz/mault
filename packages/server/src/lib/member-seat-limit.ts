@@ -1,60 +1,44 @@
 import { eq } from "drizzle-orm";
 import { authProvider } from "../auth";
 import { db } from "../db";
-import { registerMapCache } from "./cache-registry";
 import { orgBilling } from "../db/schema";
+import { MEMBER_SEAT_CACHE_MAX_ENTRIES } from "./constants/member-seat-limit";
 import { MEMBER_SEAT_CACHE_TTL_MS } from "./constants/timing";
 import type { OrgMemberSeats } from "./interfaces/member-seat-limit";
+import { createKeyedCache } from "./keyed-cache";
 import { invalidateOrgReadCaches } from "./org-read-cache";
 import { planLimit } from "./plan-config";
 import { currentPreviewPlan } from "./plan-preview";
 import { isBillingEnabled } from "./stripe";
 
-const seatCache = new Map<string, OrgMemberSeats>();
-registerMapCache("org.memberSeats", seatCache);
-const seatLoadsInFlight = new Map<string, Promise<OrgMemberSeats>>();
+const seatCache = createKeyedCache<OrgMemberSeats>(
+  "org.memberSeats",
+  MEMBER_SEAT_CACHE_TTL_MS,
+  MEMBER_SEAT_CACHE_MAX_ENTRIES,
+  { staleWhileRefreshingMs: MEMBER_SEAT_CACHE_TTL_MS },
+);
+const seatGenerationByOrgId = new Map<string, number>();
 
 export function memberLimitForPlan(plan: string | undefined): number | null {
   return planLimit(plan, "membersPerOrg");
 }
 
 async function readSeats(orgId: string): Promise<OrgMemberSeats> {
-  const [billing, seatedUserIds] = await Promise.all([
-    db.query.orgBilling.findFirst({
-      where: eq(orgBilling.orgId, orgId),
-      columns: { plan: true },
-    }),
-    authProvider.listOrgMemberUserIdsBySeat(orgId),
-  ]);
-  return {
-    plan: billing?.plan ?? "free",
-    seatedUserIds,
-    cachedAt: Date.now(),
-  };
+  const billing = await db.query.orgBilling.findFirst({
+    where: eq(orgBilling.orgId, orgId),
+    columns: { plan: true },
+  });
+  const seatedUserIds = await authProvider.listOrgMemberUserIdsBySeat(orgId);
+  return { plan: billing?.plan ?? "free", seatedUserIds };
 }
 
-function loadSeats(orgId: string): Promise<OrgMemberSeats> {
-  const cached = seatCache.get(orgId);
-  if (cached && Date.now() - cached.cachedAt < MEMBER_SEAT_CACHE_TTL_MS) {
-    return Promise.resolve(cached);
-  }
-  const pending = seatLoadsInFlight.get(orgId);
-  if (pending) return pending;
-  const load = readSeats(orgId)
-    .then((entry) => {
-      if (seatLoadsInFlight.get(orgId) === load) seatCache.set(orgId, entry);
-      return entry;
-    })
-    .finally(() => {
-      if (seatLoadsInFlight.get(orgId) === load) seatLoadsInFlight.delete(orgId);
-    });
-  seatLoadsInFlight.set(orgId, load);
-  return load;
+export function loadMemberSeats(orgId: string): Promise<OrgMemberSeats> {
+  const generation = seatGenerationByOrgId.get(orgId) ?? 0;
+  return seatCache.get(`${orgId}\u0000${generation}`, () => readSeats(orgId));
 }
 
 export function invalidateMemberSeats(orgId: string): void {
-  seatCache.delete(orgId);
-  seatLoadsInFlight.delete(orgId);
+  seatGenerationByOrgId.set(orgId, (seatGenerationByOrgId.get(orgId) ?? 0) + 1);
   invalidateOrgReadCaches(orgId);
 }
 
@@ -65,7 +49,7 @@ export async function findMemberSeatOverflow(
 ): Promise<number | null> {
   if (role === "owner") return null;
   if (!isBillingEnabled() && !currentPreviewPlan()) return null;
-  const { plan, seatedUserIds } = await loadSeats(orgId);
+  const { plan, seatedUserIds } = await loadMemberSeats(orgId);
   const limit = memberLimitForPlan(plan);
   if (limit == null) return null;
   const seat = seatedUserIds.indexOf(userId);

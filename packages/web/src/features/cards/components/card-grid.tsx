@@ -145,6 +145,7 @@ import {
   toReviewGridCard,
   type GroupedScannedCard,
   type ScanTimelineBlock,
+  hasAlternativeMatches,
 } from "@magic-vault/shared";
 import {
   useInfiniteQuery,
@@ -1034,6 +1035,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         scanId={openEntry.scanId}
         currentCard={openEntry.card}
         alternativeMatches={openEntry.alternativeMatches}
+        alternativeMatchCount={openEntry.alternativeMatchCount}
         lowConfidenceMatch={openEntry.lowConfidenceMatch}
         wasCorrected={openEntry.corrected}
         isReviewed={openEntry.reviewed}
@@ -1115,7 +1117,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
     isDownloaded: entry.isDownloaded,
     marketplaceListings: canListOnMarketplaces ? entry.marketplaceListings : undefined,
     isReadyToList: canListOnMarketplaces && entry.isReadyToList,
-    hasAlternatives: !!entry.alternativeMatches?.length,
+    hasAlternatives: hasAlternativeMatches(entry),
     lowConfidenceMatch: entry.lowConfidenceMatch,
     wasCorrected: entry.corrected,
     isReviewed: entry.reviewed,
@@ -1135,7 +1137,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         onToggleSelect={(options) =>
           handleSelect(entry.scanId, options)
         }
-        hasAlternatives={!!entry.alternativeMatches?.length}
+        hasAlternatives={hasAlternativeMatches(entry)}
         lowConfidenceMatch={entry.lowConfidenceMatch}
         wasCorrected={entry.corrected}
         isReviewed={entry.reviewed}

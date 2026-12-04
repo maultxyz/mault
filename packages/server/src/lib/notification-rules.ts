@@ -1,19 +1,18 @@
 import {
   evaluateRuleGroup,
   type BinRuleGroup,
-  type FieldMeta,
   type NotificationRule,
   type PlayingCard,
   type ScanRuleState,
   toRuleCard,
-  withScanRuleFields,
 } from "@magic-vault/shared";
-import { and, asc, eq, isNotNull } from "drizzle-orm";
-import { db, type Transaction } from "../db";
-import { games, notificationRules, orgSettings } from "../db/schema";
+import { and, asc, eq } from "drizzle-orm";
+import type { Transaction } from "../db";
+import { games, notificationRules } from "../db/schema";
 import { NOTIFICATION_RULE_FOOTER_PREFIX } from "./constants/discord";
 import { sendDiscordChannelMessage } from "./discord";
 import type { DiscordEmbed } from "./interfaces/discord";
+import type { DiscordScanNotificationSettings } from "./interfaces/scan-event-read-caches";
 
 export async function loadNotificationRules(
   tx: Transaction,
@@ -52,59 +51,15 @@ export async function loadNotificationRules(
 }
 
 export async function postMatchingNotificationRules(params: {
-  orgId: string;
-  gameId: number | null;
+  settings: DiscordScanNotificationSettings;
   card: PlayingCard;
   scan: ScanRuleState;
   embed: DiscordEmbed;
   loadAttachmentDataUrl: () => Promise<string | undefined>;
 }): Promise<void> {
-  const {
-    orgId,
-    gameId,
-    card,
-    scan,
-    embed,
-    loadAttachmentDataUrl,
-  } = params;
-  if (gameId === null) return;
-
-  const [settings] = await db
-    .select({ guildId: orgSettings.discordGuildId })
-    .from(orgSettings)
-    .where(eq(orgSettings.orgId, orgId))
-    .limit(1);
-  if (!settings?.guildId) return;
-
-  const rules = await db
-    .select({
-      name: notificationRules.name,
-      rules: notificationRules.rules,
-      channelId: notificationRules.channelId,
-      roleId: notificationRules.roleId,
-    })
-    .from(notificationRules)
-    .where(
-      and(
-        eq(notificationRules.orgId, orgId),
-        eq(notificationRules.gameId, gameId),
-        eq(notificationRules.isEnabled, true),
-        eq(notificationRules.isDeleted, false),
-        isNotNull(notificationRules.channelId),
-      ),
-    )
-    .orderBy(asc(notificationRules.id));
-  if (!rules.length) return;
-
-  const game = await db.query.games.findFirst({
-    where: eq(games.id, gameId),
-    columns: { key: true, fieldDefinitions: true, foilTypes: true },
-  });
-  const fields = withScanRuleFields(
-    (game?.fieldDefinitions as FieldMeta[] | undefined) ?? [],
-    (game?.foilTypes as string[] | undefined) ?? [],
-    game?.key,
-  );
+  const { settings, card, scan, embed, loadAttachmentDataUrl } = params;
+  const { guildId, rules, ruleFields: fields } = settings;
+  if (!guildId || !rules.length) return;
   const ruleCard = toRuleCard(card, scan);
 
   const matchesByChannel = new Map<
@@ -112,16 +67,16 @@ export async function postMatchingNotificationRules(params: {
     { names: string[]; roleIds: Set<string> }
   >();
   for (const rule of rules) {
-    if (!evaluateRuleGroup(ruleCard, rule.rules as BinRuleGroup, fields)) {
+    if (!evaluateRuleGroup(ruleCard, rule.rules, fields)) {
       continue;
     }
-    const match = matchesByChannel.get(rule.channelId!) ?? {
+    const match = matchesByChannel.get(rule.channelId) ?? {
       names: [],
       roleIds: new Set<string>(),
     };
     match.names.push(rule.name);
     if (rule.roleId) match.roleIds.add(rule.roleId);
-    matchesByChannel.set(rule.channelId!, match);
+    matchesByChannel.set(rule.channelId, match);
   }
 
   if (matchesByChannel.size === 0) return;
@@ -129,7 +84,7 @@ export async function postMatchingNotificationRules(params: {
   await Promise.all(
     [...matchesByChannel].map(([channelId, { names, roleIds }]) =>
       sendDiscordChannelMessage({
-        guildId: settings.guildId!,
+        guildId,
         channelId,
         embed: {
           ...embed,

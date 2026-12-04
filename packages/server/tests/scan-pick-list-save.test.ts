@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { PgDialect } from "drizzle-orm/pg-core";
 import type { Transaction } from "../src/db";
 import { bins, collectionCards } from "../src/db/schema";
-import { insertScanWithPickList, isScanSavePickListUpdate } from "../src/lib/scan-pick-list";
+import { applyScanPickListUpdate, isScanSavePickListUpdate } from "../src/lib/scan-pick-list";
 
 const update = { binGuid: "bin", name: "Lightning Bolt", delta: 1 as const };
 const scan = { guid: "scan", orgId: "org", collectionId: 1, cardId: "card", card: {}, scannedAt: new Date() };
@@ -38,7 +38,8 @@ function database() {
         pending.found = pickList.entries[0].found;
       } }) }),
     } as unknown as Transaction;
-    await insertScanWithPickList(tx, scan, update);
+    const inserted = await tx.insert(collectionCards).values(scan).onConflictDoNothing().returning({ id: collectionCards.id });
+    if (inserted.length > 0) await applyScanPickListUpdate(tx, scan.orgId, update);
     state = pending;
   }
   return { transaction, state: () => state, scopes, fail: (value: boolean) => { failPick = value; }, visible: (value: boolean) => { visible = value; } };
