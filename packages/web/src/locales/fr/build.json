@@ -632,7 +632,8 @@
       "endBinPlate": "End Bin",
       "optionalPlate": "Façades avant et arrière (optionnelles)"
     },
-    "xray": "Rayons X"
+    "xray": "Rayons X",
+    "selectedPartOnly": "Pièce sélectionnée seulement"
   },
   "imageAlt": {
     "printPart": "Rendu du modèle 3D : {{part}}",

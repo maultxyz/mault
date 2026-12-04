@@ -12,6 +12,7 @@
     "label": "Dein Setup",
     "title": "Wähle dein Setup",
     "description": "Deine Auswahl steht in der URL, du kannst diese Anleitung also als Lesezeichen speichern oder teilen.",
+    "change": "Ändern",
     "recommended": "Empfohlen",
     "host": {
       "label": "Wo hostest du?",

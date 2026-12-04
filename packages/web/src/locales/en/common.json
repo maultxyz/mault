@@ -204,6 +204,7 @@
   "publicNav": {
     "pagesAria": "Site pages",
     "pages": {
+      "features": "Features",
       "build": "Build",
       "pricing": "Pricing",
       "selfHost": "Self-host",
@@ -1010,5 +1011,10 @@
       "collectionToLocation": "{{target}} stored in {{name}}",
       "cardsToLocation": "Cards stored in {{name}}"
     }
+  },
+  "sorterModelVisibility": {
+    "label": "Show",
+    "everything": "Whole sorter",
+    "module": "Module {{module}} only"
   }
 }

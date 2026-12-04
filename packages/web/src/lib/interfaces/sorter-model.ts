@@ -94,6 +94,25 @@ export interface SorterModelLegendProps {
 
 export type SorterScenePalette = "calibration" | "print";
 
+export type SorterVisibleScope =
+  | { kind: "all" }
+  | { kind: "module"; module: number }
+  | { kind: "part" };
+
+export interface RequestedSorterVisibleScope {
+  scope: SorterVisibleScope;
+  focusModuleWhenChosen: number | null;
+}
+
+export interface SorterVisibilitySelectProps {
+  moduleCount: number;
+  scope: SorterVisibleScope;
+  onScopeChange: (scope: SorterVisibleScope) => void;
+  partOptionLabel: string;
+  hasSelectedPart: boolean;
+  triggerClassName?: string;
+}
+
 export type SorterPrintPart =
   | "sortingModule"
   | "feederModule"

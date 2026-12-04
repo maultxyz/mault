@@ -42,7 +42,7 @@ export function WiringOverview() {
   return (
     <div
       id={BUILD_WIRING_ANCHOR}
-      className="flex scroll-mt-32 flex-col gap-2 pb-3"
+      className="flex scroll-mt-40 flex-col gap-2 pb-3"
     >
       <p className="text-sm/relaxed text-foreground/70">
         <Trans
@@ -70,7 +70,7 @@ export function WiringOverview() {
         <AccordionItem
           value="diagram"
           id={diagramId}
-          className="scroll-mt-32 border-b-0"
+          className="scroll-mt-40 border-b-0"
         >
           <div className="group/anchor flex items-center gap-1">
             <div className="min-w-0 flex-1">

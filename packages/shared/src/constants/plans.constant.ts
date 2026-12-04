@@ -1,3 +1,5 @@
+import type { PlanKeyReleaseFlags } from "../interfaces/plans.interface";
+
 export const PLAN_KEYS = [
   "free",
   "enthusiast",
@@ -43,6 +45,10 @@ export const PLAN_LIMIT_KEYS = [
   "notificationRules",
   "collections",
 ] as const;
+
+export const PLAN_KEY_RELEASE_FLAGS: PlanKeyReleaseFlags = {
+  ledRules: "ledRules",
+};
 
 export const PLAN_LIMIT_MAX = 1_000_000;
 

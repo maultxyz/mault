@@ -8,10 +8,16 @@ import { useTranslation } from "react-i18next";
 export function PlanBullets({
   settings,
   maxConnectedSorters,
+  unreleasedPlanKeys,
   emphasized = false,
 }: PlanBulletsProps) {
   const { t } = useTranslation("landing");
-  const bullets = planHighlightBullets(settings, maxConnectedSorters, t);
+  const bullets = planHighlightBullets(
+    settings,
+    maxConnectedSorters,
+    unreleasedPlanKeys,
+    t,
+  );
 
   return (
     <div className="flex flex-1 flex-col gap-4">

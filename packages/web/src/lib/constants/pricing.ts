@@ -1,104 +1,8 @@
 import type {
-  PlanConfig,
   PlanFeatureKey,
   PlanKey,
   PlanLimitKey,
 } from "@magic-vault/shared";
-
-export const DEFAULT_PUBLIC_PLAN_CONFIG: PlanConfig = {
-  free: {
-    features: {
-      chaosSort: false,
-      repacks: true,
-      customSounds: true,
-      fleetHealth: true,
-      storage: false,
-      apiAccess: false,
-      businessTools: false,
-      reviewAutoCheck: false,
-      longShareLinks: false,
-    },
-    limits: {
-      dailyScans: 50,
-      organizations: null,
-      membersPerOrg: null,
-      connectedSorters: 1,
-      soundRules: 1,
-      ledRules: 1,
-      notificationRules: 1,
-      collections: null,
-    },
-  },
-  enthusiast: {
-    features: {
-      chaosSort: true,
-      repacks: true,
-      customSounds: true,
-      fleetHealth: true,
-      storage: true,
-      apiAccess: false,
-      businessTools: false,
-      reviewAutoCheck: false,
-      longShareLinks: true,
-    },
-    limits: {
-      dailyScans: 500,
-      organizations: null,
-      membersPerOrg: null,
-      connectedSorters: 2,
-      soundRules: 5,
-      ledRules: 5,
-      notificationRules: 5,
-      collections: null,
-    },
-  },
-  business: {
-    features: {
-      chaosSort: true,
-      repacks: true,
-      customSounds: true,
-      fleetHealth: true,
-      storage: true,
-      apiAccess: true,
-      businessTools: true,
-      reviewAutoCheck: true,
-      longShareLinks: true,
-    },
-    limits: {
-      dailyScans: null,
-      organizations: null,
-      membersPerOrg: null,
-      connectedSorters: null,
-      soundRules: null,
-      ledRules: null,
-      notificationRules: null,
-      collections: null,
-    },
-  },
-  legacyBusiness: {
-    features: {
-      chaosSort: true,
-      repacks: true,
-      customSounds: true,
-      fleetHealth: true,
-      storage: true,
-      apiAccess: true,
-      businessTools: true,
-      reviewAutoCheck: true,
-      longShareLinks: true,
-    },
-    limits: {
-      dailyScans: null,
-      organizations: null,
-      membersPerOrg: null,
-      connectedSorters: null,
-      soundRules: null,
-      ledRules: null,
-      notificationRules: null,
-      collections: null,
-    },
-  },
-};
 
 export const PRICING_SHARED_FEATURE_KEYS = ["games", "notifications"] as const;
 
@@ -120,6 +24,7 @@ export const PRICING_HIGHLIGHT_LIMIT_KEYS: readonly PlanLimitKey[] = [
 
 export const PRICING_HIGHLIGHT_FEATURE_KEYS: readonly PlanFeatureKey[] = [
   "chaosSort",
+  "repacks",
   "storage",
   "businessTools",
 ];
@@ -132,4 +37,6 @@ export const PRICING_COMPARISON_GRID_CLASS: Record<number, string> = {
   3: "grid-cols-3 md:grid-cols-[minmax(0,1fr)_repeat(3,minmax(4.5rem,9rem))]",
 };
 
-export const UNRELEASED_PLAN_LIMIT_KEYS: readonly PlanLimitKey[] = ["ledRules"];
+export const PRICING_SKELETON_BULLET_COUNT = 5;
+
+export const PRICING_SKELETON_TABLE_ROW_COUNT = 8;

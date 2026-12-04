@@ -17,6 +17,7 @@ export function PricingPlanCard({
   prices,
   interval,
   emphasized,
+  unreleasedPlanKeys,
 }: PricingPlanCardProps) {
   const { t, i18n } = useTranslation("landing");
   const isFree = plan === "free";
@@ -66,6 +67,7 @@ export function PricingPlanCard({
       <PlanBullets
         settings={settings}
         maxConnectedSorters={maxConnectedSorters}
+        unreleasedPlanKeys={unreleasedPlanKeys}
         emphasized={emphasized}
       />
       <Link

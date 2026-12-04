@@ -1,23 +1,18 @@
-import { FeatureGroupPanel } from "@/features/landing/components/feature-group-panel";
+import { Button } from "@/components/ui/button";
 import { FeatureSpotlightRow } from "@/features/landing/components/feature-spotlight-row";
 import { MarketingSectionHeader } from "@/components/marketing-section-header";
+import { LANDING_FEATURE_SPOTLIGHTS } from "@/features/landing/lib/feature-highlights";
+import { LANDING_SPOTLIGHT_BAND_TONES } from "@/lib/constants/landing";
 import {
-  LANDING_FEATURE_GROUPS,
-  LANDING_FEATURE_SPOTLIGHTS,
-} from "@/features/landing/lib/feature-highlights";
-import { useInView } from "@/hooks/use-in-view";
-import { FEATURE_GROUPS_REVEAL_ROOT_MARGIN, LANDING_SPOTLIGHT_BAND_TONES } from "@/lib/constants/landing";
-import { MARKETING_BAND_TONE_CLASSES } from "@/lib/constants/marketing-pages";
-import { useRef } from "react";
+  MARKETING_BAND_TONE_CLASSES,
+  MARKETING_PAGE_PATHS,
+} from "@/lib/constants/marketing-pages";
+import { IconArrowRight } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 export function LandingFeatures() {
   const { t } = useTranslation("landing");
-  const groupsRef = useRef<HTMLDivElement>(null);
-  const hasRevealedGroups = useInView(groupsRef, {
-    observeOnlyUntilFirstVisible: true,
-    rootMargin: FEATURE_GROUPS_REVEAL_ROOT_MARGIN,
-  });
 
   return (
     <section id="features" className="scroll-mt-14">
@@ -44,20 +39,22 @@ export function LandingFeatures() {
         );
       })}
 
-      <div className="mx-auto max-w-6xl px-4 pb-16 md:pb-24">
-        <div className="pt-16 md:pt-24">
-          <h3 className="text-center text-3xl font-heading font-semibold tracking-tight text-balance md:text-4xl">
+      <div className="mx-auto max-w-6xl px-4 py-16 md:py-24">
+        <div className="flex flex-col items-center gap-4 text-center">
+          <h3 className="text-3xl font-heading font-semibold tracking-tight text-balance md:text-4xl">
             {t("features.more.heading")}
           </h3>
-          <div ref={groupsRef} className="mt-10 grid gap-4 lg:grid-cols-3">
-            {LANDING_FEATURE_GROUPS.map((group) => (
-              <FeatureGroupPanel
-                key={group.key}
-                group={group}
-                isRevealed={hasRevealedGroups}
-              />
-            ))}
-          </div>
+          <p className="max-w-2xl text-base/relaxed text-foreground/70">
+            {t("features.more.description")}
+          </p>
+          <Button
+            size="lg"
+            nativeButton={false}
+            render={<Link to={MARKETING_PAGE_PATHS.features} />}
+          >
+            {t("features.more.cta")}
+            <IconArrowRight aria-hidden />
+          </Button>
         </div>
       </div>
     </section>

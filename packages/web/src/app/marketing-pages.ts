@@ -11,6 +11,10 @@ export const MARKETING_PAGE_MODULES: Record<
     load: () => import("@/app/routes/index"),
     namespaces: ["common", "landing", "bins", "storage"],
   },
+  [MARKETING_PAGE_PATHS.features]: {
+    load: () => import("@/app/routes/features"),
+    namespaces: ["common", "features"],
+  },
   [MARKETING_PAGE_PATHS.build]: {
     load: () => import("@/app/routes/build"),
     namespaces: ["common", "build"],

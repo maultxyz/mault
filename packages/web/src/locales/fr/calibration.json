@@ -626,7 +626,8 @@
       "pusher": "Pousse la carte à gauche ou à droite hors de la plateforme.",
       "feeder": "Fait entrer une carte du chargeur sur le module 1."
     },
-    "xray": "Rayons X"
+    "xray": "Rayons X",
+    "selectedServoOnly": "Servo sélectionné seulement"
   },
   "systemBenchmark": {
     "heading": "Test de performance du système",

@@ -78,3 +78,10 @@ export interface AnchorLinkButtonProps {
   id: string;
   className?: string;
 }
+
+export interface GuidePinnedSelectionsProps {
+  label: string;
+  items: string[];
+  changeLabel: string;
+  setupAnchorId: string;
+}

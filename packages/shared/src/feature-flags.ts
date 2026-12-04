@@ -1,10 +1,13 @@
 import { FEATURE_FLAG_KEYS } from "./constants/feature-flags.constant";
+import { PLAN_KEY_RELEASE_FLAGS } from "./constants/plans.constant";
 import type {
   FeatureFlagAudience,
   FeatureFlagSetting,
   FeatureFlagSettings,
   ResolvedFeatureFlags,
 } from "./interfaces/feature-flags.interface";
+import type { FeatureFlagKey } from "./interfaces/feature-flags.interface";
+import type { PlanFeatureOrLimitKey } from "./interfaces/plans.interface";
 
 export function defaultFeatureFlagSettings(): FeatureFlagSettings {
   const settings: Partial<FeatureFlagSettings> = {};
@@ -34,4 +37,12 @@ export function resolveFeatureFlags(
   const resolved: Partial<ResolvedFeatureFlags> = {};
   for (const key of FEATURE_FLAG_KEYS) resolved[key] = isFeatureFlagOn(settings[key], audience);
   return resolved as ResolvedFeatureFlags;
+}
+
+export function unreleasedPlanKeys(
+  isReleasedToEveryone: (flag: FeatureFlagKey) => boolean,
+): PlanFeatureOrLimitKey[] {
+  return (Object.entries(PLAN_KEY_RELEASE_FLAGS) as [PlanFeatureOrLimitKey, FeatureFlagKey][])
+    .filter(([, flag]) => !isReleasedToEveryone(flag))
+    .map(([key]) => key);
 }

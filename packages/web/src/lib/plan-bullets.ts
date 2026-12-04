@@ -4,6 +4,7 @@ import {
 } from "@/lib/constants/pricing";
 import {
   type PlanFeatureKey,
+  type PlanFeatureOrLimitKey,
   type PlanLimitKey,
   type PlanSettings,
 } from "@magic-vault/shared";
@@ -44,18 +45,30 @@ function featureBullets(
     .map((key) => t(`pricing.features.${key}`));
 }
 
+export function releasedPlanKeys<Key extends PlanFeatureOrLimitKey>(
+  keys: readonly Key[],
+  unreleasedPlanKeys: readonly PlanFeatureOrLimitKey[],
+): Key[] {
+  return keys.filter((key) => !unreleasedPlanKeys.includes(key));
+}
+
 export function planHighlightBullets(
   settings: PlanSettings,
   maxConnectedSorters: number,
+  unreleasedPlanKeys: readonly PlanFeatureOrLimitKey[],
   t: TFunction<"landing">,
 ): string[] {
   return [
     ...limitBullets(
       settings,
-      PRICING_HIGHLIGHT_LIMIT_KEYS,
+      releasedPlanKeys(PRICING_HIGHLIGHT_LIMIT_KEYS, unreleasedPlanKeys),
       maxConnectedSorters,
       t,
     ),
-    ...featureBullets(settings, PRICING_HIGHLIGHT_FEATURE_KEYS, t),
+    ...featureBullets(
+      settings,
+      releasedPlanKeys(PRICING_HIGHLIGHT_FEATURE_KEYS, unreleasedPlanKeys),
+      t,
+    ),
   ];
 }

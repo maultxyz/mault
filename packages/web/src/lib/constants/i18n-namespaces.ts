@@ -7,6 +7,7 @@ export const ROUTE_LOADED_NAMESPACES: readonly string[] = [
   "csvImport",
   "discordBot",
   "download",
+  "features",
   "games",
   "health",
   "integrations",

@@ -204,6 +204,7 @@
   "publicNav": {
     "pagesAria": "Pages du site",
     "pages": {
+      "features": "Fonctionnalités",
       "build": "Construire",
       "pricing": "Tarifs",
       "selfHost": "Auto-hébergement",
@@ -1010,5 +1011,10 @@
       "collectionToLocation": "{{target}} rangée dans {{name}}",
       "cardsToLocation": "Cartes rangées dans {{name}}"
     }
+  },
+  "sorterModelVisibility": {
+    "label": "Afficher",
+    "everything": "Trieuse entière",
+    "module": "Module {{module}} seulement"
   }
 }

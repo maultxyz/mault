@@ -1,14 +1,18 @@
 import { GuidePage } from "@/components/guide/guide-page";
+import { GuidePinnedSelections } from "@/components/guide/guide-pinned-selections";
+import { useBuildSelectionItems } from "@/features/build/api/use-build-selection-items";
 import { BuildAssembly } from "@/features/build/components/assembly";
 import { BuildBom } from "@/features/build/components/bom";
 import { GuideFooter } from "@/components/guide-footer";
 import { BuildHero } from "@/features/build/components/hero";
 import { BuildSetup } from "@/features/build/components/setup";
 import { usePageMeta } from "@/hooks/use-page-meta";
+import { BUILD_SETUP_ANCHOR } from "@/lib/constants/build";
 import { useTranslation } from "react-i18next";
 
 export default function BuildGuidePage() {
   const { t } = useTranslation("build");
+  const selectionItems = useBuildSelectionItems();
   usePageMeta({
     title: t("meta.title"),
     description: t("meta.description"),
@@ -17,6 +21,12 @@ export default function BuildGuidePage() {
 
   return (
     <GuidePage footer={<GuideFooter showOpenSourceLink showSignInLink />}>
+      <GuidePinnedSelections
+        label={t("setup.summary.label")}
+        items={selectionItems}
+        changeLabel={t("setup.summary.change")}
+        setupAnchorId={BUILD_SETUP_ANCHOR}
+      />
       <BuildHero />
       <BuildSetup />
       <BuildBom />

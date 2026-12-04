@@ -1,5 +1,6 @@
 import { GuideHero } from "@/components/guide/guide-hero";
 import { GuidePage } from "@/components/guide/guide-page";
+import { GuidePinnedSelections } from "@/components/guide/guide-pinned-selections";
 import { GuideTableOfContents } from "@/components/guide/guide-table-of-contents";
 import { useSelfHostChecklist } from "@/features/self-host/api/use-self-host-checklist";
 import { useSelfHostSetup } from "@/features/self-host/api/use-self-host-setup";
@@ -9,7 +10,11 @@ import { SelfHostGuideSection } from "@/features/self-host/components/guide-sect
 import { SelfHostSetup } from "@/features/self-host/components/setup";
 import { visibleSelfHostSections } from "@/features/self-host/lib/sections";
 import { usePageMeta } from "@/hooks/use-page-meta";
-import { SELF_HOST_PATH } from "@/lib/constants/self-host";
+import {
+  SELF_HOST_BOARD_HOSTS,
+  SELF_HOST_PATH,
+  SELF_HOST_SETUP_ANCHOR,
+} from "@/lib/constants/self-host";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -22,6 +27,13 @@ export default function SelfHostPage() {
     [host, auth, sorter, board],
   );
   const toc = useSelfHostToc(sections, checked);
+  const isBoardHost = SELF_HOST_BOARD_HOSTS.includes(host);
+  const selectionItems = [
+    t(`setup.host.${host}.title`),
+    ...(isBoardHost ? [t(`setup.sorter.${sorter}.title`)] : []),
+    ...(isBoardHost && sorter === "gpio" ? [t(`setup.board.${board}.title`)] : []),
+    ...(host !== "linked" ? [t(`setup.auth.${auth}.title`)] : []),
+  ];
   usePageMeta({
     title: t("meta.title"),
     description: t("meta.description"),
@@ -30,6 +42,12 @@ export default function SelfHostPage() {
 
   return (
     <GuidePage footer={<GuideFooter showOpenSourceLink />}>
+      <GuidePinnedSelections
+        label={t("setup.label")}
+        items={selectionItems}
+        changeLabel={t("setup.change")}
+        setupAnchorId={SELF_HOST_SETUP_ANCHOR}
+      />
       <GuideHero
         eyebrow={t("hero.eyebrow")}
         title={t("hero.title")}

@@ -2,13 +2,12 @@ import {
   PRICING_COMPARISON_GRID_CLASS,
   PRICING_COMPARISON_ID,
   PRICING_SHARED_FEATURE_KEYS,
-  UNRELEASED_PLAN_LIMIT_KEYS,
 } from "@/lib/constants/pricing";
 import type {
   PricingComparisonGroup,
   PricingComparisonProps,
 } from "@/lib/interfaces/landing";
-import { planLimitValue } from "@/lib/plan-bullets";
+import { planLimitValue, releasedPlanKeys } from "@/lib/plan-bullets";
 import { formatPlanPrice, shownPlanPrice } from "@/lib/plan-price";
 import { cn } from "@/lib/utils";
 import {
@@ -26,6 +25,7 @@ export function PricingComparison({
   highlightedPlan,
   planPrices,
   interval,
+  unreleasedPlanKeys,
 }: PricingComparisonProps) {
   const { t, i18n } = useTranslation("landing");
   const gridClass = cn("grid", PRICING_COMPARISON_GRID_CLASS[plans.length]);
@@ -58,7 +58,7 @@ export function PricingComparison({
   const groups: PricingComparisonGroup[] = [
     {
       key: "limits",
-      rows: PLAN_LIMIT_KEYS.filter((key) => !UNRELEASED_PLAN_LIMIT_KEYS.includes(key)).map((key) => ({
+      rows: releasedPlanKeys(PLAN_LIMIT_KEYS, unreleasedPlanKeys).map((key) => ({
         key,
         label: t(`pricing.compare.limits.${key}`),
         cells: plans.map((plan) => {
@@ -71,7 +71,7 @@ export function PricingComparison({
     },
     {
       key: "features",
-      rows: PLAN_FEATURE_KEYS.map((key) => ({
+      rows: releasedPlanKeys(PLAN_FEATURE_KEYS, unreleasedPlanKeys).map((key) => ({
         key,
         label: t(`pricing.compare.features.${key}`),
         cells: plans.map((plan) =>

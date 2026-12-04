@@ -56,7 +56,7 @@
       "price": "Price",
       "rule": "Rule"
     },
-    "subtitle": "Mault scans every card, recognizes it in an instant and drops it into the right bin, then keeps track of where it lives and what it's worth."
+    "subtitle": "Mault scans every card, recognizes it from the picture and drops it into the right bin, then keeps track of where it lives and what it's worth."
   },
   "customPcbGroupBuy": {
     "eyebrow": "Group buy",
@@ -137,97 +137,8 @@
     },
     "more": {
       "heading": "And a whole lot more",
-      "items": {
-        "chaos": {
-          "title": "Chaos sort",
-          "description": "Fill bins in order, no rules needed, then empty each one into a box when it's full."
-        },
-        "overflow": {
-          "title": "Overflow bins",
-          "description": "When a bin fills up or hits its copy limit, the next card spills into the bin you pick."
-        },
-        "monitor": {
-          "title": "Watch from your phone",
-          "description": "Follow a scan session live from anywhere, or share a read-only link with a friend."
-        },
-        "discord": {
-          "title": "Discord alerts",
-          "description": "Post every scan, or only the cards that match your rules, to your server and ping a role."
-        },
-        "stations": {
-          "title": "Several sorters at once",
-          "description": "Run more than one sorter from a single browser tab, each with its own camera and collection."
-        },
-        "ocr": {
-          "title": "Reads the card text",
-          "description": "When two printings look alike, Mault reads the name, set and number to tell them apart."
-        },
-        "languages": {
-          "title": "Every language",
-          "description": "Scan cards in other languages, or mix them all in one collection."
-        },
-        "api": {
-          "title": "API and webhooks",
-          "description": "Connect your shop: look up where any card is stored and get notified as cards are scanned."
-        },
-        "accuracy": {
-          "title": "Spot checks",
-          "description": "Check a random sample of a batch and get an accuracy estimate with a 95% range before you list it."
-        },
-        "staff": {
-          "title": "Staff activity",
-          "description": "See scans and corrections per person, and a log of who changed what."
-        },
-        "fleet": {
-          "title": "Sorter alerts",
-          "description": "Get told on Discord or by webhook when a sorter jams, goes offline or is due for service."
-        },
-        "permissions": {
-          "title": "Buy prices stay private",
-          "description": "Let staff scan buys without seeing offers, costs or margins."
-        },
-        "recognition": {
-          "title": "Instant recognition",
-          "description": "No typing card names, no barcodes. The feeder puts each card in front of the camera, and Mault knows exactly what it is."
-        },
-        "autoAssign": {
-          "title": "Auto bin assignment",
-          "description": "Skip the rule-writing. Pick a field like rarity or set, and the first card with a new value claims the next open bin. Repeats route back automatically."
-        },
-        "repack": {
-          "title": "Build repacks",
-          "description": "Define pack slots per bin, like 3 commons and 1 rare, and every bin fills its own pack at the same time. Empty it to start the next one."
-        },
-        "alphabet": {
-          "title": "Alphabetical sorting",
-          "description": "Sort a pile A to Z, one letter per bin. Then drill into any pile, A into AA, AB, AC, until every card is in order."
-        },
-        "sounds": {
-          "title": "Custom sounds",
-          "description": "Upload your own clips and play them when a matching card is sorted, like a fanfare for every mythic or a cha-ching for anything over $20."
-        },
-        "hardware": {
-          "title": "Built for the table",
-          "description": "Pairs with a physical sorter, so your cards land in real bins, not just another spreadsheet. Add more sorting modules any time to grow up to 11 bins."
-        },
-        "picks": {
-          "title": "Pick online orders from your boxes",
-          "description": "Paste a TCGplayer pull sheet, a Shopify export or a plain list. Mault finds each card and tells you which box and position it is in, then takes the picked cards out of your inventory."
-        },
-        "pickList": {
-          "title": "Pull cards from a decklist",
-          "description": "Paste a decklist into any bin and Mault pulls those cards out of the pile as they're scanned, crossing each one off until the list is complete. Everything else sorts as usual."
-        },
-        "pricing": {
-          "title": "Prices from three markets",
-          "description": "Value your collection with TCGplayer, Cardmarket or Card Kingdom prices, refreshed daily. Set each card's condition and its price adjusts to match."
-        }
-      }
-    },
-    "groups": {
-      "sorting": "Sort any way you like",
-      "stores": "Built for card shops",
-      "setup": "Grows with your setup"
+      "description": "Overflow bins, alphabetical passes, repacks, decklist pulls, spot checks, staff permissions, Discord alerts and more. Read how each feature works, how to set it up and which plans include it.",
+      "cta": "Explore every feature"
     }
   },
   "openSource": {
@@ -254,7 +165,8 @@
   "pricing": {
     "eyebrow": "Pricing",
     "heading": "Simple, transparent pricing",
-    "subtitle": "The same app on every plan. Free covers casual sorting. Enthusiast raises the limits and adds chaos sort and storage locations for serious collectors. Business removes the limits and adds API access and tools to buy and sell cards.",
+    "subtitle": "The same app on every plan. Compare the limits and features below and pick what fits how you sort.",
+    "loadFailed": "Plan details couldn't load. Refresh the page to try again.",
     "intervals": {
       "label": "Billing period",
       "month": "Monthly",
@@ -332,11 +244,11 @@
       "repacks": "Build repacks: every bin fills its own pack from the slots you define",
       "customSounds": "Custom sounds: upload your own clips to play when matching cards are sorted",
       "fleetHealth": "Fleet health: see every sorter's status, cards since service and alert history, and set service intervals",
-      "storage": "Storage locations: record which box every card is in and where, then search across them",
-      "apiAccess": "API access: let your online shop look up which box and position every card is in when picking orders",
-      "businessTools": "Buy and sell: buy collections with live buylist offers and receipts, pick online orders from your boxes, and track cost basis and margins",
+      "storage": "Storage locations: record which box every card is in and where, fill boxes straight from your bins, share a box with a link, and search across them all",
+      "apiAccess": "API access and webhooks: let your online shop look up which box and position every card is in, and get notified when cards are scanned or stored or a sorter needs attention",
+      "businessTools": "Buy and sell: buy collections with live buylist offers and receipts, price your stock with pricing rules, pick online orders from your boxes, hold cards for customers, publish shop catalogs, and track cost basis and margins",
       "reviewAutoCheck": "Review auto-check: rescan the photos of cards waiting for review with high accuracy and accept the ones that match",
-      "longShareLinks": "Monitor links up to 30 days: share a live view of a collection for days instead of an hour"
+      "longShareLinks": "Share links up to 30 days: share a live view of a collection or storage box for days instead of an hour"
     },
     "compare": {
       "heading": "Compare every feature",
@@ -369,10 +281,10 @@
         "customSounds": "Custom sounds",
         "fleetHealth": "Fleet health",
         "storage": "Storage locations",
-        "apiAccess": "API access",
+        "apiAccess": "API access and webhooks",
         "businessTools": "Buy and sell",
         "reviewAutoCheck": "Review auto-check",
-        "longShareLinks": "Monitor links up to 30 days"
+        "longShareLinks": "Share links up to 30 days"
       }
     }
   },

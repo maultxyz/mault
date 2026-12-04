@@ -1,5 +1,6 @@
-import { MAX_CONNECTED_SORTERS } from "@magic-vault/shared";
+import { MAX_CONNECTED_SORTERS, unreleasedPlanKeys } from "@magic-vault/shared";
 import { Hono } from "hono";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 import { getPlanConfig } from "../../lib/plan-config";
 import { isLegacyPricingActive } from "../../lib/pricing-mode";
 import { getPaidPlanPrices, isBillingEnabled } from "../../lib/stripe";
@@ -12,6 +13,9 @@ function planDetails() {
       ? { ...plans, business: plans.legacyBusiness }
       : plans,
     maxConnectedSorters: MAX_CONNECTED_SORTERS,
+    unreleasedPlanKeys: unreleasedPlanKeys((flag) =>
+      isFeatureEnabled(flag, { orgId: null, isStaff: false }),
+    ),
   };
 }
 

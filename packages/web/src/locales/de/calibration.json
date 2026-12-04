@@ -626,7 +626,8 @@
       "pusher": "Schiebt die Karte nach links oder rechts von der Plattform.",
       "feeder": "Zieht eine Karte aus dem Magazin auf Modul 1."
     },
-    "xray": "Röntgenblick"
+    "xray": "Röntgenblick",
+    "selectedServoOnly": "Nur ausgewählter Servo"
   },
   "systemBenchmark": {
     "heading": "Systembenchmark",

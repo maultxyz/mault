@@ -3,6 +3,7 @@ import type { MarketingPageDefinition } from "../interfaces/seo";
 
 export const MARKETING_PAGE_PATHS = {
   home: "/",
+  features: "/features",
   build: "/build",
   selfHost: "/self-host",
   discordBot: "/discord-bot",
@@ -19,6 +20,13 @@ export const MARKETING_PAGES = [
     metaPath: ["meta"],
     openGraphImageKey: "home",
     structuredDataKind: "softwareApplication",
+  },
+  {
+    path: MARKETING_PAGE_PATHS.features,
+    namespace: "features",
+    metaPath: ["meta"],
+    openGraphImageKey: "features",
+    structuredDataKind: "techArticle",
   },
   {
     path: MARKETING_PAGE_PATHS.build,

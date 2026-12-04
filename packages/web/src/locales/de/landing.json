@@ -56,7 +56,7 @@
       "price": "Preis",
       "rule": "Regel"
     },
-    "subtitle": "Mault scannt jede Karte, erkennt sie sofort und legt sie ins richtige Fach. Danach weißt du immer, wo sie liegt und was sie wert ist."
+    "subtitle": "Mault scannt jede Karte, erkennt sie am Bild und legt sie ins richtige Fach. Danach weißt du immer, wo sie liegt und was sie wert ist."
   },
   "customPcbGroupBuy": {
     "eyebrow": "Sammelbestellung",
@@ -137,97 +137,8 @@
     },
     "more": {
       "heading": "Und noch viel mehr",
-      "items": {
-        "chaos": {
-          "title": "Chaos-Sortierung",
-          "description": "Fülle die Fächer der Reihe nach, ganz ohne Regeln, und leere jedes in eine Box, sobald es voll ist."
-        },
-        "overflow": {
-          "title": "Überlauffächer",
-          "description": "Ist ein Fach voll oder am Kopienlimit, landet die nächste Karte im Fach deiner Wahl."
-        },
-        "monitor": {
-          "title": "Vom Handy aus zusehen",
-          "description": "Verfolge eine Scan-Sitzung live von überall oder teile einen Link nur zum Ansehen mit Freunden."
-        },
-        "discord": {
-          "title": "Discord-Benachrichtigungen",
-          "description": "Poste jeden Scan oder nur Karten, die deinen Regeln entsprechen, auf deinem Server und pinge eine Rolle."
-        },
-        "stations": {
-          "title": "Mehrere Sortierer gleichzeitig",
-          "description": "Steuere mehr als einen Sortierer aus einem Browser-Tab, jeder mit eigener Kamera und Sammlung."
-        },
-        "ocr": {
-          "title": "Liest den Kartentext",
-          "description": "Sehen sich zwei Drucke ähnlich, liest Mault Name, Set und Nummer, um sie zu unterscheiden."
-        },
-        "languages": {
-          "title": "Jede Sprache",
-          "description": "Scanne Karten in anderen Sprachen oder mische sie alle in einer Sammlung."
-        },
-        "api": {
-          "title": "API und Webhooks",
-          "description": "Verbinde deinen Shop: Finde heraus, wo eine Karte liegt, und werde benachrichtigt, wenn Karten gescannt werden."
-        },
-        "accuracy": {
-          "title": "Stichproben",
-          "description": "Prüfe eine zufällige Stichprobe einer Charge und erhalte eine Genauigkeitsschätzung mit 95%-Bereich, bevor du sie einstellst."
-        },
-        "staff": {
-          "title": "Team-Aktivität",
-          "description": "Sieh Scans und Korrekturen pro Person und ein Protokoll, wer was geändert hat."
-        },
-        "fleet": {
-          "title": "Sortierer-Warnungen",
-          "description": "Erfahre per Discord oder Webhook, wenn ein Sortierer klemmt, offline geht oder eine Wartung braucht."
-        },
-        "permissions": {
-          "title": "Ankaufspreise bleiben privat",
-          "description": "Lass dein Team Ankäufe scannen, ohne Angebote, Kosten oder Margen zu sehen."
-        },
-        "recognition": {
-          "title": "Sofortige Erkennung",
-          "description": "Kein Eintippen von Kartennamen, keine Barcodes - die Zuführung hält jede Karte vor die Kamera, und Mault weiß genau, welche es ist."
-        },
-        "autoAssign": {
-          "title": "Automatische Fachzuweisung",
-          "description": "Kein Regeln-Schreiben nötig. Wähle ein Feld wie Seltenheit oder Set, und die erste Karte mit einem neuen Wert belegt das nächste freie Fach. Wiederholungen werden automatisch zurückgeleitet."
-        },
-        "repack": {
-          "title": "Repacks erstellen",
-          "description": "Lege pro Fach Pack-Slots fest, etwa 3 Commons und 1 Rare, und jedes Fach füllt gleichzeitig sein eigenes Pack. Leere es, um das nächste zu starten."
-        },
-        "alphabet": {
-          "title": "Alphabetische Sortierung",
-          "description": "Sortiere einen Stapel von A bis Z, ein Buchstabe pro Fach. Dann gehst du in jeden Stapel tiefer, A in AA, AB, AC, bis jede Karte in der richtigen Reihenfolge liegt."
-        },
-        "sounds": {
-          "title": "Eigene Sounds",
-          "description": "Lade deine eigenen Clips hoch und spiele sie ab, wenn eine passende Karte sortiert wird, etwa eine Fanfare für jede Mythic oder ein Kassenklingeln für alles über 20 $."
-        },
-        "hardware": {
-          "title": "Gebaut für den Tisch",
-          "description": "Funktioniert mit einem physischen Sortierer, damit deine Karten in echten Fächern landen - nicht nur in einer weiteren Tabelle. Füg jederzeit weitere Sortiermodule hinzu und wachse auf bis zu 11 Fächer."
-        },
-        "picks": {
-          "title": "Online-Bestellungen aus deinen Boxen picken",
-          "description": "Füge eine TCGplayer-Pickliste, einen Shopify-Export oder eine einfache Liste ein. Mault findet jede Karte, zeigt dir Box und Position und nimmt die gepickten Karten aus deinem Bestand."
-        },
-        "pickList": {
-          "title": "Karten aus einer Deckliste ziehen",
-          "description": "Füge eine Deckliste in ein beliebiges Fach ein, und Mault zieht diese Karten beim Scannen aus dem Stapel und hakt jede ab, bis die Liste vollständig ist. Alles andere wird wie gewohnt sortiert."
-        },
-        "pricing": {
-          "title": "Preise von drei Märkten",
-          "description": "Bewerte deine Sammlung mit Preisen von TCGplayer, Cardmarket oder Card Kingdom, täglich aktualisiert. Lege den Zustand jeder Karte fest, und ihr Preis passt sich an."
-        }
-      }
-    },
-    "groups": {
-      "sorting": "Sortiere, wie du willst",
-      "stores": "Gemacht für Kartenläden",
-      "setup": "Wächst mit deinem Setup"
+      "description": "Überlauffächer, alphabetische Durchgänge, Repacks, Decklisten, Stichproben, Mitarbeiterrechte, Discord-Benachrichtigungen und mehr. Lies, wie jede Funktion arbeitet, wie du sie einrichtest und welche Pläne sie enthalten.",
+      "cta": "Alle Funktionen ansehen"
     }
   },
   "openSource": {
@@ -254,7 +165,8 @@
   "pricing": {
     "eyebrow": "Preise",
     "heading": "Einfache, transparente Preise",
-    "subtitle": "Dieselbe App in jedem Tarif. Free reicht für gelegentliches Sortieren. Enthusiast hebt die Limits an und bringt die Chaos-Sortierung und Lagerorte für ambitionierte Sammler. Business hebt die Limits auf und bringt API-Zugriff und Werkzeuge zum Kaufen und Verkaufen von Karten.",
+    "subtitle": "Dieselbe App in jedem Tarif. Vergleiche unten die Limits und Funktionen und wähle, was zu deiner Art zu sortieren passt.",
+    "loadFailed": "Die Tarifdetails konnten nicht geladen werden. Lade die Seite neu, um es noch einmal zu versuchen.",
     "intervals": {
       "label": "Abrechnungszeitraum",
       "month": "Monatlich",
@@ -332,11 +244,11 @@
       "repacks": "Repacks erstellen: jedes Fach füllt sein eigenes Pack aus den Slots, die du festlegst",
       "customSounds": "Eigene Sounds: lade deine eigenen Clips hoch, die beim Sortieren passender Karten abgespielt werden",
       "fleetHealth": "Flottenzustand: sieh Status, Karten seit der letzten Wartung und Alarmverlauf jedes Sortierers und lege Wartungsintervalle fest",
-      "storage": "Lagerorte: halte fest, in welcher Box jede Karte an welcher Stelle liegt, und durchsuche sie alle",
-      "apiAccess": "API-Zugriff: dein Onlineshop schlägt beim Kommissionieren nach, in welcher Box und an welcher Stelle jede Karte liegt",
-      "businessTools": "Kaufen und Verkaufen: Sammlungen mit Live-Angeboten und Beleg ankaufen, Online-Bestellungen aus deinen Boxen picken und Einkaufspreise sowie Margen verfolgen",
+      "storage": "Lagerorte: halte fest, in welcher Box jede Karte an welcher Stelle liegt, fülle Boxen direkt aus deinen Fächern, teile eine Box per Link und durchsuche sie alle",
+      "apiAccess": "API-Zugriff und Webhooks: dein Onlineshop schlägt nach, in welcher Box und an welcher Stelle jede Karte liegt, und du wirst benachrichtigt, wenn Karten gescannt oder eingelagert werden oder ein Sortierer Hilfe braucht",
+      "businessTools": "Kaufen und Verkaufen: Sammlungen mit Live-Angeboten und Beleg ankaufen, Bestand mit Preisregeln bepreisen, Online-Bestellungen aus deinen Boxen picken, Karten für Kunden reservieren, Shop-Kataloge veröffentlichen und Einkaufspreise sowie Margen verfolgen",
       "reviewAutoCheck": "Automatische Prüfung: prüft die Fotos wartender Karten erneut mit hoher Genauigkeit und bestätigt passende Karten",
-      "longShareLinks": "Monitor-Links bis 30 Tage: Teile eine Live-Ansicht einer Sammlung tagelang statt eine Stunde"
+      "longShareLinks": "Freigabelinks bis 30 Tage: Teile eine Live-Ansicht einer Sammlung oder Box tagelang statt eine Stunde"
     },
     "compare": {
       "heading": "Alle Funktionen im Vergleich",
@@ -369,10 +281,10 @@
         "customSounds": "Eigene Sounds",
         "fleetHealth": "Flottenzustand",
         "storage": "Lagerorte",
-        "apiAccess": "API-Zugriff",
+        "apiAccess": "API-Zugriff und Webhooks",
         "businessTools": "An- und Verkauf",
         "reviewAutoCheck": "Automatische Prüfung",
-        "longShareLinks": "Monitor-Links bis 30 Tage"
+        "longShareLinks": "Freigabelinks bis 30 Tage"
       }
     }
   },

@@ -90,9 +90,6 @@ export const BOM_ANCHOR_PREFIX = "parts-";
 
 export const BUILD_SETUP_ANCHOR = "setup";
 
-export const BUILD_SELECTION_BADGE_CLASS =
-  "h-6 rounded-md border-border bg-foreground/10 px-2 text-sm font-medium tracking-normal text-foreground normal-case";
-
 export const BUILD_PIN_BADGE_CLASS =
   "inline-flex h-6 items-center rounded-md border border-border bg-foreground/10 px-2 align-middle font-mono text-sm font-medium text-foreground";
 

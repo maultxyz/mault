@@ -1,5 +1,5 @@
 import type { ShareLinkLengths } from "./share-link-lengths.interface";
-import type { ResolvedFeatureFlags } from "./feature-flags.interface";
+import type { FeatureFlagKey, ResolvedFeatureFlags } from "./feature-flags.interface";
 import type {
   BILLING_INTERVALS,
   PAID_PLAN_KEYS,
@@ -15,6 +15,8 @@ export type PublicPlanKey = (typeof PUBLIC_PLAN_KEYS)[number];
 export type PaidPlanKey = (typeof PAID_PLAN_KEYS)[number];
 export type PlanFeatureKey = (typeof PLAN_FEATURE_KEYS)[number];
 export type PlanLimitKey = (typeof PLAN_LIMIT_KEYS)[number];
+export type PlanFeatureOrLimitKey = PlanFeatureKey | PlanLimitKey;
+export type PlanKeyReleaseFlags = Partial<Record<PlanFeatureOrLimitKey, FeatureFlagKey>>;
 export type BillingInterval = (typeof BILLING_INTERVALS)[number];
 
 export interface PlanPriceInfo {
