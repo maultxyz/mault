@@ -11,6 +11,7 @@ import { logActivity } from "../../lib/activity-log";
 import { scannedCardPriceSql } from "../../lib/card-price-sql";
 import { UUID_PATTERN } from "../../lib/constants/validation";
 import { loadOrgPricing } from "../../lib/price-source";
+import { emitCollectionCardsChanged } from "../../lib/session-stream";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import type { Transaction } from "../../db";
 import {
@@ -39,6 +40,7 @@ async function findCostCard(tx: Transaction, orgId: string, scanId: string) {
       intakeOffer: collectionCards.intakeOffer,
       intakeOfferCurrency: collectionCards.intakeOfferCurrency,
       intakeLotStatus: intakeLots.status,
+      collectionGuid: collections.guid,
       acquiredAt: collectionCards.acquiredAt,
     })
     .from(collectionCards)
@@ -84,7 +86,8 @@ export const reportsRoute = new Hono<AppEnv>()
     if (!UUID_PATTERN.test(scanId) || (body.cost !== null && cost === null)) {
       return c.json({ success: false, message: "Invalid cost." }, 400);
     }
-    return businessQuery(c, async (tx, access, audit) => {
+    let changedOpenLotCollectionGuid: string | null = null;
+    const response = await businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canViewCosts) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
@@ -96,6 +99,7 @@ export const reportsRoute = new Hono<AppEnv>()
           .update(collectionCards)
           .set({ intakeOffer: cost, intakeOfferCurrency: cost === null ? null : currency })
           .where(and(eq(collectionCards.guid, scanId), eq(collectionCards.orgId, orgId)));
+        changedOpenLotCollectionGuid = card.collectionGuid;
       } else {
         await updateAcquisitionCosts(tx, audit, {
           orgId,
@@ -112,5 +116,9 @@ export const reportsRoute = new Hono<AppEnv>()
       const data: CardAcquisitionCost = { cost, currency };
       return { success: true, data };
     });
+    if (changedOpenLotCollectionGuid) {
+      emitCollectionCardsChanged(c.get("orgId"), changedOpenLotCollectionGuid);
+    }
+    return response;
   })
 ;

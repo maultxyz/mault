@@ -170,7 +170,7 @@ export default function CardDetailScreen() {
   const canViewCosts = hasBusinessTools && !!businessAccess.data?.canViewCosts;
   const canEditSellRule = hasBusinessTools && !!businessAccess.data?.canManageSettings;
   const cardPricing = useQuery(cardPricingQueryOptions(activeOrgId, scanId, hasBusinessTools));
-  const openBuy = useOpenBuy(hasBusinessTools ? guid : null, false);
+  const openBuy = useOpenBuy(hasBusinessTools ? guid : null);
   const isInOpenOpenedProductBuy = !!cardPricing.data?.isInOpenIntake && openBuy?.sourceType === "opened";
   const savedBuyPrice =
     canViewCosts && cardPricing.data

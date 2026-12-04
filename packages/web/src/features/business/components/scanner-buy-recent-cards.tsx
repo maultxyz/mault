@@ -23,7 +23,7 @@ export function ScannerBuyRecentCards({ lot, editsOffers }: ScannerBuyRecentCard
   const [isExpanded, setIsExpanded] = useState(false);
   const listId = useId();
   const { data, isPending } = useQuery({
-    ...intakeLotCardsQueryOptions(lot.guid, SCANNER_BUY_RECENT_CARDS_PAGE, true),
+    ...intakeLotCardsQueryOptions(lot.guid, SCANNER_BUY_RECENT_CARDS_PAGE),
     enabled: isExpanded,
   });
   const cards = (data?.items ?? []).slice(0, SCANNER_BUY_RECENT_CARDS_COUNT);

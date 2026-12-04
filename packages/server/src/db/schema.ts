@@ -952,6 +952,7 @@ export const collectionCards = pgTable(
       table.orgId,
       table.updatedAt,
       table.id,
+      table.collectionId,
     ),
     index("collection_cards_location_idx").on(
       table.locationId,
@@ -976,7 +977,7 @@ export const collectionCards = pgTable(
       .on(table.collectionId)
       .where(sql`${table.isReviewed} = false`),
     index("collection_cards_org_created_idx").on(table.orgId, table.createdAt),
-    index("collection_cards_org_id_idx").on(table.orgId, table.id),
+    index("collection_cards_org_id_idx").on(table.orgId, table.id, table.collectionId),
     index("collection_cards_org_unpriced_idx")
       .on(table.orgId, table.id)
       .where(sql`${table.rulePricedAt} IS NULL`),

@@ -99,7 +99,7 @@ export function IntakeLotsView({ canAct }: BusinessListViewProps) {
   );
   const prefetchIntakeLot = (guid: string) => {
     void queryClient.prefetchQuery(intakeLotQueryOptions(guid));
-    void queryClient.prefetchInfiniteQuery(intakeLotCardsQueryOptions(guid, false));
+    void queryClient.prefetchInfiniteQuery(intakeLotCardsQueryOptions(guid));
   };
   const items = lots.data?.pages.flatMap((page) => page.items) ?? [];
 

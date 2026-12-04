@@ -123,7 +123,7 @@ export default function ScanScreen() {
         ? t("scan.destination.storageChip", { name: scanDestination.storageLocation.name })
         : t("scan.destination.noLocationChip");
   const { format: formatPrice } = usePricing();
-  const openBuy = useOpenBuy(collection?.guid ?? null, focused);
+  const openBuy = useOpenBuy(collection?.guid ?? null);
   const canStartBuy = useCanStartBuy(collection?.guid ?? null);
   const [buySheetOpen, setBuySheetOpen] = useState(false);
   const [buySheetBuy, setBuySheetBuy] = useState<IntakeLot | null>(null);

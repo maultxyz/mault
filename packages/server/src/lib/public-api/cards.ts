@@ -1,10 +1,7 @@
 import { toCardCondition, type ApiScannedCard } from "@magic-vault/shared";
 import { sql, type SQL } from "drizzle-orm";
 import type { Transaction } from "../../db";
-import {
-  cardPriceValueSql,
-  storedCardPriceDetailsSql,
-} from "../card-price-sql";
+import { cardPricesJoinSql } from "../card-price-sql";
 import { ADAPTERS_BY_GAME_KEY } from "../card-search/resolve";
 import { purchaseLinksForProduct } from "../card-search/purchase-links";
 import { cardCatalogJoinSql } from "../card-catalog-sql";
@@ -40,6 +37,15 @@ async function selectCards(
     sql` AND `,
   );
   const result = await tx.execute(sql`
+    WITH page AS MATERIALIZED (
+      SELECT cc.id
+      FROM collection_cards cc
+      JOIN collections col ON col.id = cc.collection_id AND col.is_deleted = false
+      LEFT JOIN storage_locations sl ON sl.id = cc.location_id AND sl.is_deleted = false
+      WHERE ${where}
+      ORDER BY ${orderBy}
+      LIMIT ${limit}
+    )
     SELECT cc.id, cc.guid::text AS scan_id, cc.card_id, cc.is_foil, cc.foil_type, cc.stamp,
       cc.condition,
       ((cc.low_confidence_match OR cc.has_alternative_matches) AND NOT cc.is_corrected) AS needs_review,
@@ -56,11 +62,11 @@ async function selectCards(
         cc.card -> 'raw' ->> 'tcgplayer_id',
         cc.card -> 'raw' -> 'printing' ->> 'tcgplayer_product_id'
       ) AS tcgplayer_product_id,
-      ${cardPriceValueSql("price", CC_ALIAS_SQL_COLUMNS)} AS price_usd,
-      ${cardPriceValueSql("priceFoil", CC_ALIAS_SQL_COLUMNS)} AS price_usd_foil,
-      ${cardPriceValueSql("priceEur", CC_ALIAS_SQL_COLUMNS)} AS price_eur,
-      ${cardPriceValueSql("priceEurFoil", CC_ALIAS_SQL_COLUMNS)} AS price_eur_foil,
-      ${storedCardPriceDetailsSql(CC_ALIAS_SQL_COLUMNS)} AS stored_price_details,
+      COALESCE(cp.price, cc.card_saved_price) AS price_usd,
+      COALESCE(cp.price_foil, cc.card_saved_price_foil) AS price_usd_foil,
+      COALESCE(cp.price_eur, cc.card_saved_price_eur) AS price_eur,
+      COALESCE(cp.price_eur_foil, cc.card_saved_price_eur_foil) AS price_eur_foil,
+      cp.details AS stored_price_details,
       jsonb_build_object(
         'cardmarketPrice', cc.card -> 'cardmarketPrice',
         'cardmarketPriceFoil', cc.card -> 'cardmarketPriceFoil',
@@ -76,14 +82,14 @@ async function selectCards(
       ${isoTimestampSql(sql`cc.created_at`)} AS created_at,
       ${isoTimestampSql(sql`cc.updated_at`)} AS updated_at,
       cc.updated_at::text AS cursor_ts
-    FROM collection_cards cc
-    JOIN collections col ON col.id = cc.collection_id AND col.is_deleted = false
+    FROM page
+    JOIN collection_cards cc ON cc.id = page.id
+    JOIN collections col ON col.id = cc.collection_id
     LEFT JOIN games g ON g.id = col.game_id
     ${cardCatalogJoinSql({ gameKey: sql`g.key`, lang: sql`col.lang` }, CC_ALIAS_SQL_COLUMNS)}
+    ${cardPricesJoinSql("cp", { gameKey: sql`g.key`, lang: sql`col.lang` }, CC_ALIAS_SQL_COLUMNS)}
     LEFT JOIN storage_locations sl ON sl.id = cc.location_id AND sl.is_deleted = false
-    WHERE ${where}
     ORDER BY ${orderBy}
-    LIMIT ${limit}
   `);
   return result.rows as unknown as PublicApiCardRow[];
 }

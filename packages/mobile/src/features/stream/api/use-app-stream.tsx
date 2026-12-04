@@ -47,6 +47,7 @@ import { MY_CARD_RESERVATIONS_QUERY_KEY } from "@/lib/constants/card-reservation
 import { RASPBERRY_PIS_QUERY_KEY } from "@/lib/constants/raspberry-pis";
 import { BULK_JOBS_QUERY_KEY } from "@/lib/constants/bulk-jobs";
 import { wasBulkJobStartedHere } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
+import { refreshIntakeQueriesAfterCollectionsChange } from "@/features/business/lib/intake-live-refresh";
 import type { RaspberryPiList } from "@/lib/interfaces/raspberry-pis";
 import { getRequestAuth } from "@/lib/api/client";
 import { useSession } from "@/lib/auth/session";
@@ -107,6 +108,7 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
       void queryClient.invalidateQueries({ queryKey: [MY_CARD_RESERVATIONS_QUERY_KEY] });
       void queryClient.invalidateQueries({ queryKey: [RASPBERRY_PIS_QUERY_KEY] });
       void queryClient.invalidateQueries({ queryKey: BULK_JOBS_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: BUSINESS_INTAKE_QUERY_KEY });
     };
 
     const connect = async () => {
@@ -140,11 +142,13 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
       });
       on("collections_changed", (data) => {
         const refreshCollections = () => void queryClient.invalidateQueries({ queryKey: ["collections"] });
-        if (parse<CollectionsChangedEvent>(data)?.onlyScanSaves) {
+        const changed = parse<CollectionsChangedEvent>(data);
+        if (changed?.onlyScanSaves) {
           throttleScanSaveCollectionsRefresh(activeOrgId, refreshCollections);
         } else {
           refreshCollections();
         }
+        refreshIntakeQueriesAfterCollectionsChange(queryClient, changed);
       });
       on(ORDERS_CHANGED_EVENT, () => void queryClient.invalidateQueries({ queryKey: BUSINESS_ORDERS_QUERY_KEY }));
       on(BULK_JOB_PROGRESS_EVENT, (data) => {

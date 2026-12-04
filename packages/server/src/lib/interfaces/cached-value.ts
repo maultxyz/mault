@@ -9,6 +9,7 @@ export interface OrgReadCache<T> {
 
 export interface OrgReadCacheOptions extends KeyedCacheOptions {
   isUnaffectedByCardWrites?: boolean;
+  isUnaffectedByScanSaves?: boolean;
 }
 
 export interface SpacedLoader<T> {

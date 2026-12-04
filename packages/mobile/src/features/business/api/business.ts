@@ -47,7 +47,6 @@ import {
   BUSINESS_OVERVIEW_QUERY_KEY,
   BUSINESS_LIST_PAGE_SIZE,
   BUSINESS_ORDERS_QUERY_KEY,
-  INTAKE_LIVE_REFETCH_MS,
   INTAKE_LOT_CARDS_PAGE_SIZE,
 } from "@/lib/constants/business";
 import { QUERY_STALE_MS } from "@/lib/constants/query";
@@ -94,18 +93,12 @@ export const businessOverviewQueryOptions = (orgId: string | null) =>
 export const openIntakeLotsQueryOptions = (
   orgId: string | null,
   enabled: boolean,
-  pollWhileCollectionHasOpenBuy: string | null,
 ) =>
   queryOptions({
     queryKey: [...BUSINESS_INTAKE_QUERY_KEY, "open", orgId] as const,
     queryFn: () => unwrap(apiGet<Result<IntakeLot[]>>("/api/business/intake/open")),
     enabled: !!orgId && enabled,
     staleTime: QUERY_STALE_MS,
-    refetchInterval: (query) =>
-      pollWhileCollectionHasOpenBuy &&
-      query.state.data?.some((lot) => lot.collectionGuid === pollWhileCollectionHasOpenBuy)
-        ? INTAKE_LIVE_REFETCH_MS
-        : false,
   });
 
 export const unmovedBuysQueryOptions = (orgId: string | null, enabled: boolean) =>
@@ -153,10 +146,9 @@ export const intakeLotQueryOptions = (guid: string | undefined) =>
     queryKey: [...BUSINESS_INTAKE_QUERY_KEY, "lot", guid] as const,
     queryFn: () => unwrap(apiGet<Result<IntakeLotDetail>>(`/api/business/intake/${guid}`)),
     enabled: !!guid,
-    refetchInterval: (query) => (query.state.data?.status === "open" ? INTAKE_LIVE_REFETCH_MS : false),
   });
 
-export const intakeLotCardsQueryOptions = (guid: string | undefined, isOpen: boolean) =>
+export const intakeLotCardsQueryOptions = (guid: string | undefined) =>
   infiniteQueryOptions({
     queryKey: [...BUSINESS_INTAKE_QUERY_KEY, "lot-cards", guid] as const,
     queryFn: ({ pageParam }) =>
@@ -168,7 +160,6 @@ export const intakeLotCardsQueryOptions = (guid: string | undefined, isOpen: boo
     initialPageParam: 1,
     getNextPageParam: nextPageOf<IntakeLotCard>,
     enabled: !!guid,
-    refetchInterval: isOpen ? INTAKE_LIVE_REFETCH_MS : false,
   });
 
 export function createIntakeLot(input: IntakeLotInput): Promise<{ guid: string }> {
