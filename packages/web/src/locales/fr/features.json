@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Fonctionnalités | Mault",
-    "description": "Ce que fait chaque fonctionnalité de Mault, comment la configurer et quelles offres l'incluent : modes de tri, rangement, prix, achat et vente, alertes Discord, l'API et plus encore."
+    "description": "Ce que fait chaque fonctionnalité de Mault, comment la configurer et quelles offres l'incluent : tri avec une trieuse ou votre téléphone, 14 jeux de cartes, rangement, prix, échanges, achat et vente, Discord et plus."
   },
   "hero": {
     "eyebrow": "Guides des fonctionnalités",
@@ -17,9 +17,10 @@
   },
   "groups": {
     "sorting": "Tri",
+    "scanning": "Scanner",
     "collection": "Votre collection",
     "stores": "Boutiques de cartes",
-    "setup": "Trieuses et alertes"
+    "sharing": "Échanges et partage"
   },
   "howToUse": "Comment l'utiliser",
   "plans": {
@@ -44,57 +45,24 @@
   "guides": {
     "recognition": {
       "title": "Reconnaissance instantanée",
-      "summary": "Pas de nom de carte à taper, pas de code-barres. Le chargeur arrête chaque carte devant la caméra et Mault identifie, à partir de l'image, l'impression exacte.",
-      "body": "Chaque scan est comparé aux images enregistrées de toutes les impressions de toutes les cartes du jeu. Mault n'accepte une correspondance que si c'est la carte la plus proche et qu'elle l'est nettement plus que toutes les autres : les cas limites sont signalés au lieu d'être devinés.",
+      "summary": "Pas de noms à taper, pas de codes-barres. Mault identifie exactement l'impression de chaque carte à partir de l'image, et lit le texte quand deux impressions se ressemblent.",
+      "body": "Chaque scan est comparé à toutes les impressions du jeu, et une correspondance n'est acceptée que si elle est nettement plus proche que les autres, si bien que les cas limites sont signalés au lieu d'être devinés. Quand l'image ne suffit pas, Mault lit le nom, la ligne d'extension et le numéro de collection pour trancher.",
       "steps": [
-        "Ouvrez Réglage du trieur et tracez la zone de scan autour de l'endroit où la carte s'arrête sous la caméra.",
-        "Utilisez l'aide au calibrage de la caméra pour vérifier le score de correspondance. La plupart des bons scans obtiennent 50 ou plus ; en dessous de 20, ajustez le zoom, la mise au point et les reflets.",
-        "Activez Vérifier les deux sens si des cartes peuvent arriver à l'envers, et Retourner la caméra à 180° si votre caméra est montée dans l'autre sens.",
-        "Lancez le scan. Chaque carte est identifiée et triée dès qu'elle est immobile."
-      ]
-    },
-    "ocr": {
-      "title": "Lit le texte de la carte",
-      "summary": "Quand deux impressions se ressemblent presque, Mault lit le nom, la ligne d'extension et le numéro de collection pour les distinguer.",
-      "body": "La reconnaissance de texte vient en renfort de la correspondance par image. Par défaut, elle ne lit une carte que si la correspondance par image est incertaine, ce qui garde les scans rapides. Activez la précision renforcée et elle lit chaque carte : l'extension et le numéro peuvent alors corriger une correspondance sûre d'elle mais fausse.",
-      "steps": [
-        "Ouvrez Paramètres, puis Scan.",
-        "Sous Reconnaissance de texte (OCR), activez Activer la reconnaissance de texte.",
-        "Si vous le souhaitez, activez Scans plus précis pour lire chaque carte, pas seulement les incertaines.",
-        "Enregistrez. Les détails du scan affichent désormais le nom, la ligne d'extension et le numéro lus."
+        "Ouvrez Réglage du trieur, tracez la zone de scan et vérifiez le score de correspondance.",
+        "Activez Vérifier les deux sens si des cartes peuvent passer à l'envers.",
+        "Ouvrez Paramètres, puis Scan, et activez Activer la reconnaissance de texte.",
+        "Activez éventuellement Scans plus précis pour lire chaque carte, pas seulement les incertaines."
       ]
     },
     "rules": {
-      "title": "Des règles que vous contrôlez",
-      "summary": "Donnez à chaque bac ses propres règles : chaque carte atterrit dans le premier bac auquel elle correspond. Tout ce qui ne correspond à rien va dans le fourre-tout.",
-      "body": "Les règles se construisent avec des conditions sur n'importe quel champ de carte : couleur, rareté, extension, type, prix, foil, pourcentage de correspondance et plus encore. Combinez les conditions avec ET et OU, et imbriquez-les dans des groupes pour les cas plus complexes.",
+      "title": "Des règles à votre main",
+      "summary": "Donnez ses propres règles à chaque bac, laissez les bacs réclamer des valeurs eux-mêmes ou triez une pile de A à Z.",
+      "body": "Créez des règles à partir de n'importe quel champ, comme la couleur, la rareté, l'extension ou le prix, combinées avec ET, OU et des groupes. Ce qui ne correspond à rien va dans le bac fourre-tout. La détection automatique donne à chaque nouvelle valeur d'un champ son propre bac, le tri alphabétique découpe une pile par lettres, et les limites d'exemplaires et bacs de débordement évitent qu'un bac plein arrête le tri.",
       "steps": [
-        "Ouvrez Règles de tri, choisissez ou créez un préréglage de règles, puis réglez Mode de tri sur Règles de tri.",
-        "Cliquez sur un bac pour ouvrir ses réglages et ajoutez une condition : choisissez un champ, un opérateur et une valeur.",
-        "Ajoutez d'autres conditions ou groupes et choisissez ET ou OU entre eux.",
-        "Utilisez Tester avec une carte aléatoire pour voir dans quel bac une carte irait et pourquoi, puis cliquez sur Activer."
-      ]
-    },
-    "autoAssign": {
-      "title": "Attribution automatique des bacs",
-      "summary": "Pas besoin d'écrire de règles. Choisissez un champ, et la première carte avec une nouvelle valeur prend le prochain bac libre.",
-      "body": "Choisissez un champ comme la rareté, l'extension ou la couleur. La première fois qu'une nouvelle valeur est scannée, elle prend le prochain bac libre, et toutes les cartes suivantes avec la même valeur retournent dans ce bac. Quand tous les bacs sont pris, les nouvelles valeurs vont dans le fourre-tout.",
-      "steps": [
-        "Ouvrez Règles de tri et réglez Mode de tri sur Détection automatique.",
-        "Choisissez le champ selon lequel trier.",
-        "Lancez le scan. Les bacs affichent la valeur qu'ils ont prise, ou En attente de la prochaine valeur.",
-        "Quand vous commencez une nouvelle pile, utilisez Réinitialiser pour effacer ce que les bacs ont appris."
-      ]
-    },
-    "alphabet": {
-      "title": "Tri alphabétique",
-      "summary": "Triez une pile de A à Z en quelques passes, puis affinez n'importe quelle lettre jusqu'à ce que chaque carte soit à sa place.",
-      "body": "La première passe découpe l'alphabet en une plage par bac, par exemple A à C et D à F. Vous remettez ensuite chaque plage dans le chargeur et elle est triée à raison d'une lettre par bac. Avec moins de six bacs de tri, les plus grandes plages demandent une passe de plus.",
-      "steps": [
-        "Ouvrez Règles de tri et réglez Mode de tri sur Trier par ordre alphabétique.",
-        "Passez toute la pile pour la passe 1.",
-        "Videz les bacs, confirmez avec Les bacs sont vides et passez la pile suivante indiquée par Mault.",
-        "Utilisez Trier plus finement sur n'importe quelle pile pour la classer selon la lettre suivante, et Niveau précédent pour revenir en arrière."
+        "Ouvrez Règles de tri, choisissez ou créez un préréglage et un mode de tri.",
+        "Cliquez sur un bac et ajoutez des conditions : un champ, un opérateur et une valeur.",
+        "Utilisez Doublons dans ce bac et Une fois plein, déborder dans pour les limites et le débordement.",
+        "Cliquez sur Tester avec une carte aléatoire pour voir où irait une carte, puis sur Activer."
       ]
     },
     "chaos": {
@@ -130,15 +98,70 @@
         "Choisissez La rayer pour vous arrêter à la quantité indiquée, ou Extraire chaque exemplaire, puis scannez."
       ]
     },
-    "overflow": {
-      "title": "Bacs de débordement et limites d'exemplaires",
-      "summary": "Quand un bac est plein ou atteint sa limite d'exemplaires, la carte suivante part dans le bac de votre choix au lieu d'arrêter le tri.",
-      "body": "Les limites d'exemplaires plafonnent le nombre de cartes partageant une même valeur dans un bac : la même impression, le même nom ou n'importe quel champ de votre choix. Les exemplaires en trop passent au bac correspondant suivant ou au fourre-tout, pratique pour garder un playset au même endroit et envoyer le reste au stock d'échange.",
+    "controlCards": {
+      "title": "Cartes de contrôle",
+      "summary": "Imprimez des cartes QR qui changent la collection, le préréglage de règles, le foil, l'état ou les options de scan quand la trieuse en lit une.",
+      "body": "Glissez une carte de contrôle dans la pile et Mault l'applique en cours de tri, sans toucher l'écran. Les cartes de contrôle ne sont jamais enregistrées. Un séparateur de lot suit la dernière carte triée dans son bac, pour voir où chaque lot se termine.",
       "steps": [
-        "Ouvrez Règles de tri et cliquez sur un bac pour ouvrir ses réglages.",
-        "Sous Doublons dans ce bac, choisissez le critère de limite et le nombre d'exemplaires autorisés.",
-        "Sous Une fois plein, déborder dans, choisissez un bac.",
-        "Si vous le souhaitez, définissez Cartes max. pour que le bac soit considéré comme plein avant de l'être physiquement."
+        "Ouvrez Paramètres, puis Scan, et choisissez Créer des cartes de contrôle.",
+        "Choisissez ce que la carte change. Tout ce qui reste sur Aucun changement ne bouge pas.",
+        "Choisissez Ajouter à la planche pour chaque carte, puis imprimez sur du papier cartonné à taille réelle.",
+        "Passez une carte de contrôle dans la trieuse chaque fois que vous voulez changer."
+      ]
+    },
+    "games": {
+      "title": "Tous les jeux que vous collectionnez",
+      "summary": "Scannez et triez Magic, Pokémon, Yu-Gi-Oh!, Lorcana, One Piece et neuf autres jeux, en anglais ou dans d'autres langues.",
+      "body": "Mault reconnaît Magic: The Gathering, Pokémon, Yu-Gi-Oh!, Disney Lorcana, One Piece, Digimon, Flesh and Blood, Grand Archive, Gundam, Sorcery: Contested Realm, Star Wars: Unlimited, Union Arena, Riftbound et Elestrals. Chaque collection contient un jeu dans la langue choisie, et Reconnaître les cartes dans toutes les langues lui fait accepter les impressions dans toutes les langues de ce jeu.",
+      "steps": [
+        "Ouvrez Bibliothèque, puis Collections, et choisissez Nouvelle collection.",
+        "Choisissez le jeu et sa langue.",
+        "Activez éventuellement Reconnaître les cartes dans toutes les langues.",
+        "Faites-en la collection active et scannez."
+      ]
+    },
+    "hardware": {
+      "title": "Conçu pour la table",
+      "summary": "Mault pilote une vraie trieuse : vos cartes atterrissent dans de vrais bacs, pas seulement dans un tableur de plus.",
+      "body": "Un chargeur place chaque carte sous la caméra, et des modules de tri empilés la poussent à gauche ou à droite dans un bac. Chaque module ajoute deux bacs, et il y a toujours un fourre-tout en bas : trois modules donnent sept bacs, cinq en donnent onze. Ajoutez des modules quand vous voulez.",
+      "steps": [
+        "Ouvrez Réglage du trieur et connectez la trieuse dans l'onglet Connexion.",
+        "Dans l'onglet Disposition, indiquez le nombre de modules de tri, ou appuyez sur Détecter pour les compter.",
+        "Passez dans l'ordre par Caméra, Servos et chargeur et Test.",
+        "Si vous le souhaitez, configurez le Wi-Fi pour piloter la trieuse sans câble."
+      ]
+    },
+    "phoneScanning": {
+      "title": "Scanner avec votre téléphone",
+      "summary": "Pas besoin de trieuse : tenez une carte devant votre téléphone et Mault l'enregistre dans votre collection.",
+      "body": "Ouvrez l'onglet Scan dans l'app Mault ou sur mault.xyz dans le navigateur de votre téléphone, et chaque carte tenue immobile est identifiée et enregistrée. Votre téléphone peut aussi servir de caméra à une trieuse pilotée depuis votre ordinateur.",
+      "steps": [
+        "Sur votre téléphone, ouvrez l'onglet Scan et choisissez une collection.",
+        "Dans Options de scan, laissez Détection auto des cartes activée, puis tenez chaque carte immobile jusqu'au scan.",
+        "Pour utiliser votre téléphone comme caméra d'une trieuse, choisissez Utiliser le téléphone comme caméra sur l'ordinateur.",
+        "Choisissez ensuite Utiliser comme caméra d'ordinateur sur le téléphone et scannez le QR code."
+      ]
+    },
+    "stations": {
+      "title": "Plusieurs trieuses à la fois",
+      "summary": "Faites tourner plusieurs trieuses depuis un seul onglet du navigateur, chacune avec sa caméra et sa collection.",
+      "body": "Chaque trieuse connectée devient une station avec son propre onglet, sa caméra et sa collection. Les stations en arrière-plan continuent de trier pendant que vous en regardez une autre, et la vue Tous les trieurs montre toutes les trieuses de votre organisation avec leur dernière carte et la caméra en direct.",
+      "steps": [
+        "Ouvrez Trier et connectez votre première trieuse.",
+        "Dans le menu du scanner, choisissez Connecter une autre trieuse en USB, Bluetooth ou Wi-Fi.",
+        "Choisissez une caméra et une collection pour la nouvelle station. Deux stations ne peuvent pas partager une collection.",
+        "Utilisez Tous les trieurs pour les mettre en pause, les relancer ou les renommer ensemble."
+      ]
+    },
+    "desktopApp": {
+      "title": "App de bureau",
+      "summary": "L'app de bureau pour Windows et Linux continue de trier quand elle est réduite ou derrière d'autres fenêtres.",
+      "body": "C'est l'app Mault complète dans sa propre fenêtre. Un aperçu flottant montre la caméra, l'état et le nombre de cartes, les erreurs arrivent en notifications, et sous Windows vous pouvez mettre en pause ou reprendre depuis la barre des tâches et scanner avec un scanner de documents.",
+      "steps": [
+        "Ouvrez la page Téléchargement et téléchargez l'app pour votre système.",
+        "Installez-la et connectez-vous.",
+        "Lancez le scan, puis réduisez la fenêtre ou changez d'app.",
+        "Sous Windows, choisissez un scanner de documents dans le menu de la caméra pour scanner des cartes avec."
       ]
     },
     "storage": {
@@ -152,17 +175,6 @@
         "Si vous le souhaitez, planifiez à l'avance dans l'onglet Plan de rangement des Règles de tri, pour que chaque bac remplisse la prochaine boîte qui a de la place."
       ]
     },
-    "insights": {
-      "title": "Sachez ce que vous possédez",
-      "summary": "Consultez les quantités et la valeur de toute votre bibliothèque, et avec Business, le coût d'achat, les marges et l'historique quotidien de la valeur.",
-      "body": "Avec Achat et vente, la vue d'ensemble ajoute la valeur du stock enregistrée chaque jour, le coût d'achat, la marge latente et une comparaison coût / valeur par collection. Les coûts viennent des entrées de stock terminées ou peuvent être saisis à la main.",
-      "steps": [
-        "Ouvrez Statistiques pour voir les graphiques de vos collections.",
-        "Dans la Bibliothèque, basculez entre Valeur et Variation.",
-        "Avec Business, ouvrez Achat & vente, puis Vue d’ensemble, pour la valeur du stock et les marges.",
-        "Saisissez le coût des cartes achetées ailleurs avec Définir les prix, puis Coût."
-      ]
-    },
     "pricing": {
       "title": "Les prix de trois marchés",
       "summary": "Estimez votre collection avec les prix TCGplayer, Cardmarket ou Card Kingdom, actualisés chaque jour et ajustés selon l'état de chaque carte.",
@@ -174,15 +186,26 @@
         "Appuyez sur Recalculer les prix du stock, vérifiez l'aperçu et appliquez les nouveaux prix."
       ]
     },
-    "languages": {
-      "title": "Toutes les langues",
-      "summary": "Scannez des cartes dans d'autres langues, ou mélangez-les toutes dans une même collection.",
-      "body": "Activez Reconnaître les cartes dans toutes les langues et une même collection accepte les impressions dans toutes les langues du jeu. La recherche et la correction utilisent toujours la langue choisie.",
+    "insights": {
+      "title": "Sachez ce que vous possédez",
+      "summary": "Consultez les quantités et la valeur de toute votre bibliothèque, et avec Business, le coût d'achat, les marges et l'historique quotidien de la valeur.",
+      "body": "Avec Achat et vente, la vue d'ensemble ajoute la valeur du stock enregistrée chaque jour, le coût d'achat, la marge latente et une comparaison coût / valeur par collection. Les coûts viennent des entrées de stock terminées ou peuvent être saisis à la main.",
       "steps": [
-        "Créez une collection ou modifiez-en une existante.",
-        "Choisissez sa Langue.",
-        "Si vous le souhaitez, activez Reconnaître les cartes dans toutes les langues.",
-        "Scannez comme d'habitude."
+        "Ouvrez Statistiques pour voir les graphiques de vos collections.",
+        "Dans la Bibliothèque, basculez entre Valeur et Variation.",
+        "Avec Business, ouvrez Achat & vente, puis Vue d’ensemble, pour la valeur du stock et les marges.",
+        "Saisissez le coût des cartes achetées ailleurs avec Définir les prix, puis Coût."
+      ]
+    },
+    "importExport": {
+      "title": "Import et export",
+      "summary": "Importez votre collection depuis ManaBox, Moxfield, Archidekt, TCGplayer et d'autres, et exportez vers les formats des boutiques et des apps.",
+      "body": "Importer un CSV reconnaît les exports de ManaBox, Helvault, Dragon Shield, TCGplayer, Deckbox, Moxfield et Archidekt, ainsi que tout CSV avec une colonne de nom de carte, et charge un deck public Moxfield ou Archidekt depuis son lien. Les exports couvrent ManaBox, Moxfield, TCGplayer, les listes de rachat Card Kingdom, TCG Powertools et le CSV simple.",
+      "steps": [
+        "Ouvrez une collection et choisissez Plus d'actions, puis Importer un CSV.",
+        "Envoyez ou collez un fichier, ou collez un Lien du deck et choisissez Charger le deck.",
+        "Vérifiez les correspondances et importez.",
+        "Pour exporter, choisissez Plus d'actions, puis Exporter."
       ]
     },
     "intake": {
@@ -207,35 +230,15 @@
         "Sortez les cartes des boîtes indiquées, puis appuyez sur Terminer."
       ]
     },
-    "accuracy": {
-      "title": "Contrôles",
-      "summary": "Vérifiez un échantillon aléatoire d'un lot et obtenez une estimation de la précision avec un intervalle à 95 % avant de le mettre en vente.",
-      "body": "Mault choisit des cartes au hasard dans une collection. Vous comparez chaque carte physique à la correspondance trouvée et la marquez comme correcte ou fausse, et Mault estime la précision de tout le lot avec un intervalle à 95 %.",
+    "shopCatalogs": {
+      "title": "Catalogues et réservations",
+      "summary": "Affichez votre stock sur une tablette en boutique ou sur votre site, et laissez les clients réserver des cartes à retirer.",
+      "body": "Un catalogue montre les cartes des collections et emplacements choisis, avec ou sans prix. Les clients peuvent réserver une carte pendant la durée que vous fixez, et si elle est prise, ils rejoignent une file d'attente. Votre page de profil sur mault.xyz/@handle réunit vos liens, catalogues et cartes favorites.",
       "steps": [
-        "Ouvrez Achat & vente, puis Vue d’ensemble, et passez à Précision.",
-        "Choisissez une collection et appuyez sur Lancer un contrôle.",
-        "Choisissez une taille d'échantillon de 20, 50 ou 100 cartes.",
-        "Marquez chaque carte Correcte ou Erreur, puis appuyez sur Terminer."
-      ]
-    },
-    "staff": {
-      "title": "Activité de l'équipe",
-      "summary": "Consultez les scans et corrections de chaque personne, et un journal de qui a modifié quoi.",
-      "body": "Le journal d'activité enregistre les entrées de stock, préparations, changements de coût, corrections, déplacements, suppressions, recalculs de prix et changements de paramètres, avec qui les a faits et quand.",
-      "steps": [
-        "Ouvrez Achat & vente, puis Vue d’ensemble, et passez à Équipe.",
-        "Choisissez une période pour comparer le rendement.",
-        "Filtrez le journal d'activité par personne ou par activité."
-      ]
-    },
-    "permissions": {
-      "title": "Les prix de rachat restent privés",
-      "summary": "Laissez l'équipe scanner les rachats sans voir les offres, les coûts ni les marges.",
-      "body": "Les propriétaires et administrateurs voient et font tout. Pour les membres, c'est vous qui choisissez : s'ils voient les prix de rachat et les coûts, s'ils peuvent terminer ou annuler des entrées de stock, créer et terminer des préparations, et voir l'activité de l'équipe.",
-      "steps": [
-        "Ouvrez Paramètres, puis Business.",
-        "Sous Droits des membres, activez ou désactivez chaque droit.",
-        "Enregistrez. Les membres voient le changement immédiatement."
+        "Ouvrez Achat & vente, puis Catalogues, et choisissez Nouveau catalogue.",
+        "Choisissez ses collections et emplacements, et s'il faut Afficher les prix.",
+        "Activez Laisser les clients réserver des cartes et fixez la durée de réservation.",
+        "Gérez les retraits sous Réservations, et configurez votre page sous Paramètres, puis Page de profil."
       ]
     },
     "api": {
@@ -260,26 +263,15 @@
         "Après l'entretien d'une trieuse, appuyez sur Marquer comme entretenue."
       ]
     },
-    "hardware": {
-      "title": "Conçu pour la table",
-      "summary": "Mault pilote une vraie trieuse : vos cartes atterrissent dans de vrais bacs, pas seulement dans un tableur de plus.",
-      "body": "Un chargeur place chaque carte sous la caméra, et des modules de tri empilés la poussent à gauche ou à droite dans un bac. Chaque module ajoute deux bacs, et il y a toujours un fourre-tout en bas : trois modules donnent sept bacs, cinq en donnent onze. Ajoutez des modules quand vous voulez.",
+    "trades": {
+      "title": "Liens et offres d'échange",
+      "summary": "Partagez un lien d'échange, laissez les gens choisir les cartes voulues et vous faire une offre, puis acceptez ou refusez.",
+      "body": "Toute personne ayant un lien d'échange peut parcourir vos cartes, ajouter les cartes ou l'argent qu'elle donne et envoyer une offre, sans compte sauf si vous en exigez un. Chaque offre montre la valeur des deux côtés, et l'accepter vous donne une liste de prélèvement. Les échanges faits à table s'enregistrent aussi, avec le solde calculé pour vous.",
       "steps": [
-        "Ouvrez Réglage du trieur et connectez la trieuse dans l'onglet Connexion.",
-        "Dans l'onglet Disposition, indiquez le nombre de modules de tri, ou appuyez sur Détecter pour les compter.",
-        "Passez dans l'ordre par Caméra, Servos et chargeur et Test.",
-        "Si vous le souhaitez, configurez le Wi-Fi pour piloter la trieuse sans câble."
-      ]
-    },
-    "stations": {
-      "title": "Plusieurs trieuses à la fois",
-      "summary": "Faites tourner plusieurs trieuses depuis un seul onglet du navigateur, chacune avec sa caméra et sa collection.",
-      "body": "Chaque trieuse connectée devient une station avec son propre onglet, sa caméra et sa collection. Les stations en arrière-plan continuent de trier pendant que vous en regardez une autre, et la vue Tous les trieurs montre toutes les trieuses de votre organisation avec leur dernière carte et la caméra en direct.",
-      "steps": [
-        "Ouvrez Trier et connectez votre première trieuse.",
-        "Dans le menu du scanner, choisissez Connecter une autre trieuse en USB, Bluetooth ou Wi-Fi.",
-        "Choisissez une caméra et une collection pour la nouvelle station. Deux stations ne peuvent pas partager une collection.",
-        "Utilisez Tous les trieurs pour les mettre en pause, les relancer ou les renommer ensemble."
+        "Ouvrez Bibliothèque, puis Échanges, et choisissez Nouvel échange, puis Lien d'échange.",
+        "Choisissez une collection ou un emplacement à partager et copiez le lien.",
+        "Quand une offre arrive, ouvrez-la pour comparer les deux côtés, puis Accepter ou Refuser.",
+        "Pour un échange en personne, choisissez Nouvel échange, puis Échange en personne, et Enregistrer l'échange."
       ]
     },
     "monitor": {
@@ -294,14 +286,14 @@
       ]
     },
     "discord": {
-      "title": "Alertes Discord",
-      "summary": "Publiez chaque scan, ou seulement les cartes qui correspondent à vos règles, sur votre serveur Discord et mentionnez un rôle.",
-      "body": "Les règles de notification ne publient que les cartes correspondantes, par exemple tout ce qui dépasse 20 $ ou chaque mythique, dans le salon de votre choix, avec éventuellement la mention d'un rôle. Chaque règle correspondante publie, donc une même carte peut atteindre plusieurs salons.",
+      "title": "Alertes et bot Discord",
+      "summary": "Publiez les scans et les alertes de la trieuse sur votre serveur, et consultez des stats ou montrez vos cartes avec des commandes slash.",
+      "body": "Les règles de notification ne publient que les cartes qui vous intéressent, comme tout ce qui dépasse 20 $ ou chaque mythique, dans le salon choisi, et peuvent mentionner un rôle. Les membres peuvent utiliser /stats, /showoff et /leaderboard, et après avoir lié leur compte, /my-trades et /my-reservations.",
       "steps": [
         "Ajoutez le bot Mault à votre serveur.",
-        "Dans Mault, ouvrez Paramètres, puis Discord, et appuyez sur Générer un code de liaison.",
-        "Lancez /link avec le code dans Discord.",
-        "Choisissez les salons et rôles pour les scans, les alertes et les offres d'échange, puis ajoutez des règles de notification."
+        "Dans Mault, ouvrez Paramètres, puis Discord, cliquez sur Générer un code de liaison et lancez /link avec.",
+        "Choisissez les salons et rôles pour les scans et alertes, puis ajoutez des règles de notification.",
+        "Liez éventuellement votre propre compte sous Compte, puis Compte Discord."
       ]
     },
     "sounds": {
