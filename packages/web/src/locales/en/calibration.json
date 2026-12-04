@@ -626,7 +626,8 @@
       "pusher": "Pushes the card left or right off the platform.",
       "feeder": "Feeds one card from the hopper onto module 1."
     },
-    "xray": "X-ray"
+    "xray": "X-ray",
+    "selectedServoOnly": "Selected servo only"
   },
   "systemBenchmark": {
     "heading": "System benchmark",

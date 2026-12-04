@@ -3,12 +3,14 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { SorterVisibilitySelect } from "@/components/sorter-visibility-select";
 import { useSorterFocus } from "@/features/calibration/api/use-sorter-focus";
 import { SorterHotspotButton } from "@/features/calibration/components/sorter-hotspot-button";
 import { SorterModelLegend } from "@/features/calibration/components/sorter-model-legend";
 import { sorterHotspots } from "@/features/calibration/lib/sorter-hotspots";
 import { sorterServoTargets } from "@/lib/sorter-model/sorter-rig";
 import { SorterScene } from "@/lib/sorter-model/sorter-scene";
+import { clampSorterVisibleScope } from "@/lib/sorter-model/sorter-visibility";
 import {
   SORTER_FEEDER_HOTSPOT_POINT,
   SORTER_HOTSPOT_POINTS,
@@ -17,7 +19,9 @@ import type {
   SorterHotspot,
   SorterHotspotAnchor,
   SorterModelStatus,
+  RequestedSorterVisibleScope,
   SorterModelViewerProps,
+  SorterVisibleScope,
 } from "@/lib/interfaces/sorter-model";
 import {
   IconAlertTriangle,
@@ -45,6 +49,11 @@ export default function SorterModelViewer({
   const [status, setStatus] = useState<SorterModelStatus>("loading");
   const [showCover, setShowCover] = useState(false);
   const [xray, setXray] = useState(false);
+  const [requestedVisibleScope, setRequestedVisibleScope] =
+    useState<RequestedSorterVisibleScope>({
+      scope: { kind: "all" },
+      focusModuleWhenChosen: null,
+    });
 
   const targets = useMemo(
     () =>
@@ -68,6 +77,19 @@ export default function SorterModelViewer({
     ],
   );
   const [focus, setFocus] = useSorterFocus(targets);
+  const focusMovedToAnotherModule =
+    requestedVisibleScope.scope.kind === "module" &&
+    focus !== null &&
+    focus.module !== requestedVisibleScope.focusModuleWhenChosen;
+  const visibleScope = clampSorterVisibleScope(
+    focusMovedToAnotherModule
+      ? { kind: "module", module: focus.module }
+      : requestedVisibleScope.scope,
+    modules.length,
+    focus !== null,
+  );
+  const chooseVisibleScope = (scope: SorterVisibleScope) =>
+    setRequestedVisibleScope({ scope, focusModuleWhenChosen: focus?.module ?? null });
   const hotspots = useMemo(() => sorterHotspots(modules), [modules]);
   const anchorsRef = useRef(new Map<string, SorterHotspotAnchor>());
 
@@ -147,6 +169,10 @@ export default function SorterModelViewer({
     sceneRef.current?.setXray(xray);
   }, [xray, status]);
 
+  useEffect(() => {
+    sceneRef.current?.setVisibleScope(visibleScope);
+  }, [visibleScope, status]);
+
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       <div className="relative flex min-h-64 flex-1 overflow-hidden rounded-lg bg-foreground/6">
@@ -180,7 +206,15 @@ export default function SorterModelViewer({
             </div>
           )}
           {status === "ready" && (
-            <div className="absolute top-2 right-2 flex gap-1.5">
+            <div className="absolute top-2 right-2 flex flex-wrap justify-end gap-1.5">
+              <SorterVisibilitySelect
+                moduleCount={modules.length}
+                scope={visibleScope}
+                onScopeChange={chooseVisibleScope}
+                partOptionLabel={t("sorterModel.selectedServoOnly")}
+                hasSelectedPart={focus !== null}
+                triggerClassName="bg-card/80"
+              />
               <Button
                 variant={xray ? "default" : "outline"}
                 aria-pressed={xray}

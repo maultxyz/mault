@@ -1,6 +1,7 @@
 import { Callout } from "@/components/callout";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SorterVisibilitySelect } from "@/components/sorter-visibility-select";
 import { PrintPartsKey } from "@/features/build/components/print-parts-key";
 import { printPartImagesStore } from "@/features/build/lib/print-part-images-store";
 import {
@@ -11,8 +12,10 @@ import type { PrintPartsViewerProps } from "@/lib/interfaces/build";
 import type {
   SorterModelStatus,
   SorterPrintPart,
+  SorterVisibleScope,
 } from "@/lib/interfaces/sorter-model";
 import { SorterScene } from "@/lib/sorter-model/sorter-scene";
+import { clampSorterVisibleScope } from "@/lib/sorter-model/sorter-visibility";
 import {
   IconAlertTriangle,
   IconEye,
@@ -34,6 +37,9 @@ export default function PrintPartsViewer({
   const [selected, setSelected] = useState<SorterPrintPart | null>(null);
   const [preview, setPreview] = useState<SorterPrintPart | null>(null);
   const [xray, setXray] = useState(false);
+  const [requestedVisibleScope, setRequestedVisibleScope] = useState<SorterVisibleScope>({
+    kind: "all",
+  });
   const setupRef = useRef({ moduleCount, breakoutHeight });
   setupRef.current = { moduleCount, breakoutHeight };
 
@@ -41,6 +47,11 @@ export default function PrintPartsViewer({
     part !== null && entries.some((entry) => entry.part === part) ? part : null;
   const activeSelection = listed(selected);
   const isolated = listed(preview) ?? activeSelection;
+  const visibleScope = clampSorterVisibleScope(
+    requestedVisibleScope,
+    moduleCount,
+    activeSelection !== null,
+  );
 
   useEffect(() => {
     const container = containerRef.current;
@@ -93,6 +104,10 @@ export default function PrintPartsViewer({
   }, [xray, status]);
 
   useEffect(() => {
+    sceneRef.current?.setVisibleScope(visibleScope);
+  }, [visibleScope, status]);
+
+  useEffect(() => {
     const scene = sceneRef.current;
     if (status !== "ready" || !scene) return;
     printPartImagesStore.setImages(
@@ -120,7 +135,15 @@ export default function PrintPartsViewer({
           </div>
         )}
         {status === "ready" && (
-          <div className="absolute top-2 right-2 flex gap-1.5">
+          <div className="absolute top-2 right-2 flex flex-wrap justify-end gap-1.5">
+            <SorterVisibilitySelect
+              moduleCount={moduleCount}
+              scope={visibleScope}
+              onScopeChange={setRequestedVisibleScope}
+              partOptionLabel={t("printModel.selectedPartOnly")}
+              hasSelectedPart={activeSelection !== null}
+              triggerClassName="bg-background/80"
+            />
             <Button
               variant={xray ? "default" : "outline"}
               aria-pressed={xray}

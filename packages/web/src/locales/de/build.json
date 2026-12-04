@@ -632,7 +632,8 @@
       "endBinPlate": "End Bin",
       "optionalPlate": "Front- und Rückblenden (optional)"
     },
-    "xray": "Röntgenblick"
+    "xray": "Röntgenblick",
+    "selectedPartOnly": "Nur ausgewähltes Teil"
   },
   "imageAlt": {
     "printPart": "3D-Modellansicht: {{part}}",

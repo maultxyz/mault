@@ -39,6 +39,7 @@ import type {
   SorterPrintPart,
   SorterSceneOptions,
   SorterServoTargets,
+  SorterVisibleScope,
   Vec3,
 } from "@/lib/interfaces/sorter-model";
 import {
@@ -161,6 +162,8 @@ export class SorterScene {
   private isolatedPart: SorterPrintPart | null = null;
   private readonly printMaterialParts = new Map<Material, SorterPrintPart>();
   private xray = false;
+  private visibleScope: SorterVisibleScope = { kind: "all" };
+  private coverVisible = false;
   private frame = 0;
   private lastTime = 0;
   private needsRender = true;
@@ -232,13 +235,30 @@ export class SorterScene {
     if (this.template) {
       this.buildBase(this.moduleCount);
       this.applyOpacity();
+      this.applyVisibility();
     }
     this.needsRender = true;
   }
 
   setIsolatedPart(part: SorterPrintPart | null) {
+    const changed = part !== this.isolatedPart;
     this.isolatedPart = part;
     this.applyOpacity();
+    this.applyVisibility();
+    if (changed && this.visibleScope.kind === "part") this.frameSelectedPart();
+  }
+
+  setVisibleScope(scope: SorterVisibleScope) {
+    const previous = this.visibleScope;
+    const changed =
+      previous.kind !== scope.kind ||
+      (scope.kind === "module" && previous.kind === "module" && previous.module !== scope.module);
+    this.visibleScope = scope;
+    this.applyVisibility();
+    if (!changed || !this.home) return;
+    if (scope.kind === "module") this.zoomToModule(scope.module);
+    else if (scope.kind === "part") this.frameSelectedPart();
+    else this.resetView();
   }
 
   setXray(enabled: boolean) {
@@ -250,7 +270,11 @@ export class SorterScene {
     const changed = focus !== this.focus;
     this.focus = focus;
     this.applyHighlight();
-    if (focus && changed && this.home) this.zoomToModule(focus.module);
+    this.applyVisibility();
+    if (focus && changed && this.home) {
+      if (this.visibleScope.kind === "part") this.frameSelectedPart();
+      else this.zoomToModule(focus.module);
+    }
     this.needsRender = true;
   }
 
@@ -260,8 +284,8 @@ export class SorterScene {
   }
 
   setCoverVisible(visible: boolean) {
-    if (this.cover) this.cover.visible = visible;
-    this.needsRender = true;
+    this.coverVisible = visible;
+    this.applyVisibility();
   }
 
   capturePartImages(
@@ -276,14 +300,16 @@ export class SorterScene {
     this.root.traverse((child) => {
       if (child instanceof Mesh) meshes.push(child);
     });
-    const visibility = new Map(meshes.map((mesh) => [mesh, mesh.visible]));
-    const coverVisible = this.cover?.visible ?? false;
+    const visibleScope = this.visibleScope;
+    const coverVisible = this.coverVisible;
     const isolated = this.isolatedPart;
     const xray = this.xray;
-    if (this.cover) this.cover.visible = true;
+    this.visibleScope = { kind: "all" };
+    this.coverVisible = true;
     this.isolatedPart = null;
     this.xray = false;
     this.applyOpacity();
+    this.applyVisibility();
 
     const camera = new PerspectiveCamera(SORTER_MODEL_CAMERA_FOV, 1, 1, 10000);
     const halfFov = (SORTER_MODEL_CAMERA_FOV * Math.PI) / 360;
@@ -312,11 +338,12 @@ export class SorterScene {
       images[part] = this.renderer.domElement.toDataURL("image/png");
     }
 
-    for (const [mesh, visible] of visibility) mesh.visible = visible;
-    if (this.cover) this.cover.visible = coverVisible;
+    this.visibleScope = visibleScope;
+    this.coverVisible = coverVisible;
     this.isolatedPart = isolated;
     this.xray = xray;
     this.applyOpacity();
+    this.applyVisibility();
     this.resize();
     this.renderer.render(this.scene, this.camera);
     this.needsRender = true;
@@ -383,7 +410,6 @@ export class SorterScene {
       paint(template.getObjectByName("platform"), partMaterial("platform"));
     }
     this.cover = model.getObjectByName("top") ?? null;
-    if (this.cover) this.cover.visible = false;
 
     for (const name of Object.keys(
       SORTER_BASE_TEMPLATE_COLUMNS,
@@ -406,6 +432,7 @@ export class SorterScene {
     this.buildModules();
     this.frameModel();
     this.applyHighlight();
+    this.applyVisibility();
     this.needsRender = true;
     this.options.onLoad();
   }
@@ -466,6 +493,7 @@ export class SorterScene {
     this.builtModuleCount = count;
     this.applyHighlight();
     this.applyOpacity();
+    this.applyVisibility();
   }
 
   private buildBase(count: number) {
@@ -645,6 +673,20 @@ export class SorterScene {
       .add(target);
   }
 
+  private frameSelectedPart() {
+    const meshes = this.selectedPartMeshes();
+    if (!meshes || meshes.size === 0) return;
+    this.root.updateMatrixWorld(true);
+    const box = new Box3();
+    for (const mesh of meshes) box.expandByObject(mesh);
+    const sphere = box.getBoundingSphere(new Sphere());
+    const halfFov = (SORTER_MODEL_CAMERA_FOV * Math.PI) / 360;
+    const distance = (sphere.radius / Math.sin(halfFov)) * SORTER_MODEL_FIT_PADDING;
+    const direction = this.camera.position.clone().sub(this.controls.target).normalize();
+    this.focusTarget = sphere.center.clone();
+    this.focusPosition = direction.multiplyScalar(distance).add(sphere.center);
+  }
+
   private applyOpacity() {
     const materials = new Set<Material>();
     this.root.traverse((child) => {
@@ -674,6 +716,58 @@ export class SorterScene {
     this.needsRender = true;
   }
 
+  private selectedPartMeshes(): Set<Mesh> | null {
+    const meshes = new Set<Mesh>();
+    if (this.isPrint) {
+      const part = this.isolatedPart;
+      if (part === null) return null;
+      this.root.traverse((child) => {
+        if (child instanceof Mesh && this.meshPart(child) === part) meshes.add(child);
+      });
+      return meshes;
+    }
+    const focus = this.focus;
+    const rig = focus ? this.modules.get(focus.module) : undefined;
+    if (!focus || !rig) return null;
+    for (const role of servoRoles(focus.servo)) {
+      rig.parts.get(role)?.traverse((child) => {
+        if (child instanceof Mesh) meshes.add(child);
+      });
+    }
+    return meshes;
+  }
+
+  private shownModuleGroup(): Object3D | null {
+    const scope = this.visibleScope;
+    if (scope.kind !== "module") return null;
+    return this.modules.get(scope.module)?.group ?? null;
+  }
+
+  private isHotspotModuleShown(module: number | null) {
+    const scope = this.visibleScope;
+    if (scope.kind === "module") return module === scope.module;
+    if (scope.kind === "part" && !this.isPrint && this.focus) {
+      return module === this.focus.module;
+    }
+    return true;
+  }
+
+  private applyVisibility() {
+    const moduleGroup = this.shownModuleGroup();
+    for (const child of this.root.children) {
+      const isShownByScope = moduleGroup === null || child === moduleGroup;
+      child.visible = child === this.cover
+        ? this.coverVisible && moduleGroup === null
+        : isShownByScope;
+    }
+    const partMeshes =
+      this.visibleScope.kind === "part" ? this.selectedPartMeshes() : null;
+    this.root.traverse((child) => {
+      if (child instanceof Mesh) child.visible = partMeshes === null || partMeshes.has(child);
+    });
+    this.needsRender = true;
+  }
+
   private applyHighlight() {
     for (const [module, rig] of this.modules) {
       for (const [servo, material] of rig.materials) {
@@ -694,7 +788,8 @@ export class SorterScene {
       const visible =
         ready &&
         projected.z < 1 &&
-        (module === null || module <= this.moduleCount);
+        (module === null || module <= this.moduleCount) &&
+        this.isHotspotModuleShown(module);
       element.style.visibility = visible ? "visible" : "hidden";
       if (!visible) continue;
       const x = ((projected.x + 1) / 2) * clientWidth;

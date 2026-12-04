@@ -1011,5 +1011,10 @@
       "collectionToLocation": "{{target}} rangée dans {{name}}",
       "cardsToLocation": "Cartes rangées dans {{name}}"
     }
+  },
+  "sorterModelVisibility": {
+    "label": "Afficher",
+    "everything": "Trieuse entière",
+    "module": "Module {{module}} seulement"
   }
 }

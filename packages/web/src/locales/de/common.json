@@ -1011,5 +1011,10 @@
       "collectionToLocation": "{{target}} in {{name}} eingelagert",
       "cardsToLocation": "Karten in {{name}} eingelagert"
     }
+  },
+  "sorterModelVisibility": {
+    "label": "Anzeigen",
+    "everything": "Ganzer Sortierer",
+    "module": "Nur Modul {{module}}"
   }
 }
