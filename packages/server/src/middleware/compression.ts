@@ -1,5 +1,6 @@
 import { compress } from "hono/compress";
 import { createMiddleware } from "hono/factory";
+import { API_COMPRESSION_OFF_VALUE } from "../lib/constants/server";
 import { isPiHost } from "../lib/pi-host";
 import type { AppEnv } from "./auth";
 
@@ -17,5 +18,5 @@ export const compressResponses = createMiddleware<AppEnv>(async (c, next) => {
 });
 
 export function shouldCompressResponses(): boolean {
-  return !isPiHost();
+  return !isPiHost() && process.env.API_COMPRESSION !== API_COMPRESSION_OFF_VALUE;
 }

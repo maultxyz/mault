@@ -49,6 +49,10 @@ export const COLLECTION_PREVIEW_IMAGE_COUNT = 3;
 
 export const COLLECTION_CARDS_RAW_CARD_DATA_PARAM = "rawCardData";
 
+export const COLLECTION_CARDS_ALTERNATIVES_PARAM = "alternatives";
+
+export const COLLECTION_CARDS_ALTERNATIVES_COUNT_ONLY = "count";
+
 export const COLLECTION_CARDS_RAW_CARD_DATA_ALL = "all";
 
 export const COLLECTION_CARDS_RAW_CARD_DATA_MAIN_ONLY = "mainOnly";

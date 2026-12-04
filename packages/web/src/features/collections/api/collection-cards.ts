@@ -17,6 +17,8 @@ import {
   COLLECTION_CARDS_INCLUDE_UNMATCHED_PARAM,
   COLLECTION_CARDS_PAGE_SIZE,
   COLLECTION_CARDS_SUMMARY_REFRESHING_POLL_MS,
+  COLLECTION_CARDS_ALTERNATIVES_COUNT_ONLY,
+  COLLECTION_CARDS_ALTERNATIVES_PARAM,
   COLLECTION_CARDS_RAW_CARD_DATA_NONE,
   COLLECTION_CARDS_RAW_CARD_DATA_PARAM,
   SCAN_TIMELINE_PAGE_SIZE,
@@ -162,7 +164,7 @@ export const collectionCardsPageQueryOptions = (
     queryFn: ({ signal }) =>
       unwrap(
         apiGet<Result<CollectionCardsPage>>(
-          `/api/collections/${guid}/cards?${cardsQueryParams(query, { page: String(page), limit: String(pageSize), [COLLECTION_CARDS_RAW_CARD_DATA_PARAM]: COLLECTION_CARDS_RAW_CARD_DATA_NONE })}`,
+          `/api/collections/${guid}/cards?${cardsQueryParams(query, { page: String(page), limit: String(pageSize), [COLLECTION_CARDS_RAW_CARD_DATA_PARAM]: COLLECTION_CARDS_RAW_CARD_DATA_NONE, [COLLECTION_CARDS_ALTERNATIVES_PARAM]: COLLECTION_CARDS_ALTERNATIVES_COUNT_ONLY })}`,
           { signal },
         ),
       ),
@@ -203,6 +205,7 @@ export const collectionCardGridPageQueryOptions = (
             page: String(page),
             limit: String(pageSize),
             [COLLECTION_CARDS_RAW_CARD_DATA_PARAM]: COLLECTION_CARDS_RAW_CARD_DATA_NONE,
+            [COLLECTION_CARDS_ALTERNATIVES_PARAM]: COLLECTION_CARDS_ALTERNATIVES_COUNT_ONLY,
             ...(includesUnmatchedCards
               ? { [COLLECTION_CARDS_INCLUDE_UNMATCHED_PARAM]: "1" }
               : {}),
@@ -223,7 +226,7 @@ export const scanTimelineCardsQueryOptions = (
     queryFn: ({ pageParam, signal }) =>
       unwrap(
         apiGet<Result<CollectionCardsPage>>(
-          `/api/collections/${guid}/cards?${cardsQueryParams(query, { page: String(pageParam), limit: String(SCAN_TIMELINE_PAGE_SIZE), [COLLECTION_CARDS_RAW_CARD_DATA_PARAM]: COLLECTION_CARDS_RAW_CARD_DATA_NONE })}`,
+          `/api/collections/${guid}/cards?${cardsQueryParams(query, { page: String(pageParam), limit: String(SCAN_TIMELINE_PAGE_SIZE), [COLLECTION_CARDS_RAW_CARD_DATA_PARAM]: COLLECTION_CARDS_RAW_CARD_DATA_NONE, [COLLECTION_CARDS_ALTERNATIVES_PARAM]: COLLECTION_CARDS_ALTERNATIVES_COUNT_ONLY })}`,
           { signal },
         ),
       ),

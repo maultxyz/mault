@@ -654,6 +654,7 @@ export interface CardDetailPanelProps {
   onRemove?: () => void;
   currentCard?: PlayingCardWithDistance;
   alternativeMatches?: PlayingCardWithDistance[];
+  alternativeMatchCount?: number;
   lowConfidenceMatch?: boolean;
   wasCorrected?: boolean;
   isReviewed?: boolean;

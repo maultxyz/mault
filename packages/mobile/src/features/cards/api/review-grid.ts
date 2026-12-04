@@ -13,6 +13,8 @@ import {
   type ReviewGridAttributeUpdate,
   type ReviewGridCard,
   type StorageLocationCardPage,
+  COLLECTION_CARDS_ALTERNATIVES_COUNT_ONLY,
+  COLLECTION_CARDS_ALTERNATIVES_PARAM,
 } from "@magic-vault/shared";
 import { invalidateCollectionCards, updateCollectionCard } from "@/features/collections/api/collection-cards";
 import { apiGet, apiPost, unwrap } from "@/lib/api/client";
@@ -26,6 +28,7 @@ async function fetchCollectionReviewGridPage(guid: string, page: number): Promis
     unreviewed: "1",
     filters: JSON.stringify({ ...EMPTY_CARD_FILTERS, needsAttention: true }),
     [COLLECTION_CARDS_RAW_CARD_DATA_PARAM]: COLLECTION_CARDS_RAW_CARD_DATA_NONE,
+    [COLLECTION_CARDS_ALTERNATIVES_PARAM]: COLLECTION_CARDS_ALTERNATIVES_COUNT_ONLY,
   });
   const result = await unwrap(apiGet<Result<CollectionCardsPage>>(`/api/collections/${guid}/cards?${params.toString()}`));
   return { cards: result.items.map((entry) => toReviewGridCard(guid, entry)), total: result.totalEntries };

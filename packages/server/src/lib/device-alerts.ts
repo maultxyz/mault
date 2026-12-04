@@ -1,6 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "../db";
-import { deviceAlerts, devices } from "../db/schema";
+import { deviceAlerts, devices, scanStats } from "../db/schema";
 import {
   ALERT_EMBED_COLOR,
   DEVICE_LAST_SEEN_THROTTLE_MS,
@@ -15,6 +15,8 @@ import {
 import { sendDiscordNotification } from "./discord";
 import { invalidateOrgReadCaches } from "./org-read-cache";
 import type { DeviceAlertInput } from "./interfaces/business";
+import type { MatchedScanStatsRecord } from "./interfaces/matched-scan-stats";
+import { matchedScanStatsInsert, recordMatchedScanStats } from "./scan-stats";
 import { emitSorterAlertWebhook } from "./webhooks/events";
 
 async function findDevice(orgId: string, deviceGuid: string | null) {
@@ -81,11 +83,27 @@ export async function raiseDeviceAlert(input: DeviceAlertInput): Promise<void> {
 export async function recordDeviceSorted(
   orgId: string,
   deviceGuid: string | null | undefined,
+  matchedScan?: MatchedScanStatsRecord,
 ): Promise<void> {
-  if (!deviceGuid) return;
+  if (!deviceGuid) {
+    if (matchedScan) await recordMatchedScanStats(matchedScan);
+    return;
+  }
   markDeviceLeaseScanned(orgId, deviceGuid);
   try {
+    const recordedMatchedScans = matchedScan
+      ? [
+          db
+            .$with("recorded_matched_scan")
+            .as(
+              matchedScanStatsInsert(matchedScan).returning({
+                scanId: scanStats.scanId,
+              }),
+            ),
+        ]
+      : [];
     const [row] = await db
+      .with(...recordedMatchedScans)
       .update(devices)
       .set({
         cardsSorted: sql`${devices.cardsSorted} + 1`,

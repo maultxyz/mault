@@ -176,6 +176,7 @@ export interface CollectionCardDetails {
   origin: CardScanOrigin | null;
   location: CardStorageLocation | null;
   cost: CardAcquisitionCost | null;
+  alternativeMatches?: PlayingCardWithDistance[];
 }
 
 export interface UnmatchedRetryProgress {

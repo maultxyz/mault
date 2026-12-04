@@ -93,9 +93,18 @@ export async function signImpersonationToken(
   return { token, expiresAt };
 }
 
+function hasImpersonationIssuer(token: string): boolean {
+  try {
+    return jose.decodeJwt(token).iss === IMPERSONATION_ISSUER;
+  } catch {
+    return false;
+  }
+}
+
 async function verifyImpersonationToken(
   token: string,
 ): Promise<ImpersonationPayload | null> {
+  if (!hasImpersonationIssuer(token)) return null;
   try {
     const { payload } = await jose.jwtVerify(token, impersonationSecret(), {
       issuer: IMPERSONATION_ISSUER,

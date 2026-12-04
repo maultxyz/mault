@@ -6,15 +6,20 @@ import {
   MARKETPLACE_KEYS,
   MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS,
   type BusinessOverview,
-  type BusinessOverviewListingReadiness,
-  type BusinessOverviewMarketplaceListings,
   type BusinessOverviewReservations,
+  type BusinessOverviewSales,
 } from "@magic-vault/shared";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { bulkJobForSubjectSql } from "../../lib/bulk-jobs/jobs";
 import { Hono } from "hono";
 import type { Transaction } from "../../db";
 import { cardSales, collectionCards, fulfilmentOrders, intakeLots } from "../../db/schema";
+import {
+  BUSINESS_OVERVIEW_CACHE_MAX_ENTRIES,
+  BUSINESS_OVERVIEW_CACHE_TTL_MS,
+} from "../../lib/constants/business-overview";
+import type { BusinessMarketplaceOverviews } from "../../lib/interfaces/business-overview";
+import { createOrgReadCache } from "../../lib/org-read-cache";
 import { listOwnerCardReservations } from "../../lib/card-reservations";
 import { inventoryCardSql } from "../../lib/inventory-sql";
 import { isListedOnMarketplaceSql, marketplaceListedAtSql } from "../../lib/marketplace-listings";
@@ -30,13 +35,11 @@ async function loadIntakeOverview(tx: Transaction, orgId: string): Promise<Busin
       guid: intakeLots.guid,
       customerName: intakeLots.customerName,
       createdAt: intakeLots.createdAt,
-      cardCount: sql<number>`(
-        SELECT count(*) FROM ${collectionCards}
-        WHERE ${collectionCards.intakeLotId} = ${intakeLots.id}
-      )::int`,
+      cardCount: sql<number>`count(${collectionCards.id})::int`,
       bulkJob: bulkJobForSubjectSql(intakeLots.guid, intakeLots.orgId),
     })
     .from(intakeLots)
+    .leftJoin(collectionCards, eq(collectionCards.intakeLotId, intakeLots.id))
     .where(
       and(
         eq(intakeLots.orgId, orgId),
@@ -44,6 +47,7 @@ async function loadIntakeOverview(tx: Transaction, orgId: string): Promise<Busin
         eq(intakeLots.isDeleted, false),
       ),
     )
+    .groupBy(intakeLots.id)
     .orderBy(desc(intakeLots.createdAt), desc(intakeLots.id));
   return {
     openLotCount: lots.length,
@@ -163,85 +167,106 @@ async function loadSalesOverview(
   };
 }
 
-async function loadMarketplaceListingsOverview(
+async function loadMarketplaceOverviews(
   tx: Transaction,
   orgId: string,
-): Promise<BusinessOverviewMarketplaceListings[]> {
-  const overviews: BusinessOverviewMarketplaceListings[] = [];
-  for (const marketplace of MARKETPLACE_KEYS) {
-    const listings = sql`cc.marketplace_listings`;
-    const result = await tx.execute(sql`
-      SELECT
-        count(*)::int AS listed,
-        count(*) FILTER (
-          WHERE ${marketplaceListedAtSql(listings, marketplace)}
+): Promise<BusinessMarketplaceOverviews> {
+  const listings = sql`cc.marketplace_listings`;
+  const marketplaceCounts = MARKETPLACE_KEYS.map(
+    (marketplace, index) => sql`
+      count(*) FILTER (WHERE ${isListedOnMarketplaceSql(listings, marketplace)})::int AS ${sql.raw(`listed_${index}`)},
+      count(*) FILTER (
+        WHERE ${isListedOnMarketplaceSql(listings, marketplace)}
+          AND ${marketplaceListedAtSql(listings, marketplace)}
             > now() - make_interval(hours => ${MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS}::int)
-        )::int AS recently_listed
-      FROM collection_cards cc
-      WHERE cc.org_id = ${orgId}
-        AND ${isListedOnMarketplaceSql(listings, marketplace)}
-        AND ${inventoryCardSql(sql`cc.intake_lot_id`)}
-    `);
-    const row = result.rows[0] as { listed: number; recently_listed: number } | undefined;
-    overviews.push({
-      marketplace,
-      listedCardCount: Number(row?.listed ?? 0),
-      recentlyListedCardCount: Number(row?.recently_listed ?? 0),
-    });
-  }
-  return overviews;
-}
-
-async function loadListingReadinessOverview(
-  tx: Transaction,
-  orgId: string,
-): Promise<BusinessOverviewListingReadiness> {
+      )::int AS ${sql.raw(`recently_listed_${index}`)}`,
+  );
   const result = await tx.execute(sql`
     SELECT
       c.guid::text AS guid,
       c.name AS name,
       count(*) FILTER (WHERE cc.marketplace_listings = '{}'::jsonb AND cc.ready_to_list_at IS NOT NULL)::int AS ready,
       count(*) FILTER (WHERE cc.marketplace_listings = '{}'::jsonb AND cc.ready_to_list_at IS NULL)::int AS not_ready,
-      count(*) FILTER (WHERE cc.marketplace_listings <> '{}'::jsonb)::int AS listed
+      count(*) FILTER (WHERE cc.marketplace_listings <> '{}'::jsonb)::int AS listed,
+      ${sql.join(marketplaceCounts, sql`, `)}
     FROM collection_cards cc
-    JOIN collections c ON c.id = cc.collection_id AND c.is_deleted = false
+    LEFT JOIN collections c ON c.id = cc.collection_id AND c.is_deleted = false
     WHERE cc.org_id = ${orgId}
       AND ${inventoryCardSql(sql`cc.intake_lot_id`)}
     GROUP BY c.id, c.guid, c.name
     ORDER BY c.name
   `);
-  const collectionRows = (
-    result.rows as { guid: string; name: string; ready: number; not_ready: number; listed: number }[]
-  ).map((row) => ({
-    guid: row.guid,
-    name: row.name,
-    readyCardCount: Number(row.ready),
-    notReadyCardCount: Number(row.not_ready),
-    listedCardCount: Number(row.listed),
-  }));
+  const rows = result.rows as Record<string, string | number | null>[];
+  const collectionRows = rows
+    .filter((row) => row.guid !== null)
+    .map((row) => ({
+      guid: String(row.guid),
+      name: String(row.name),
+      readyCardCount: Number(row.ready),
+      notReadyCardCount: Number(row.not_ready),
+      listedCardCount: Number(row.listed),
+    }));
+  const sumOf = (column: string) => rows.reduce((total, row) => total + Number(row[column] ?? 0), 0);
   return {
-    readyCardCount: collectionRows.reduce((total, row) => total + row.readyCardCount, 0),
-    notReadyCardCount: collectionRows.reduce((total, row) => total + row.notReadyCardCount, 0),
-    collections: collectionRows,
+    marketplaceListings: MARKETPLACE_KEYS.map((marketplace, index) => ({
+      marketplace,
+      listedCardCount: sumOf(`listed_${index}`),
+      recentlyListedCardCount: sumOf(`recently_listed_${index}`),
+    })),
+    listingReadiness: {
+      readyCardCount: collectionRows.reduce((total, row) => total + row.readyCardCount, 0),
+      notReadyCardCount: collectionRows.reduce((total, row) => total + row.notReadyCardCount, 0),
+      collections: collectionRows,
+    },
+  };
+}
+
+function withoutSalesCosts(sales: BusinessOverviewSales): BusinessOverviewSales {
+  return {
+    ...sales,
+    total: null,
+    costOfSold: null,
+    profit: null,
+    costedCount: 0,
+    history: sales.history.map((day) => ({ ...day, revenue: null })),
+  };
+}
+
+const businessOverviewCache = createOrgReadCache<BusinessOverview>(
+  "org.businessOverview",
+  BUSINESS_OVERVIEW_CACHE_TTL_MS,
+  BUSINESS_OVERVIEW_CACHE_MAX_ENTRIES,
+);
+
+async function loadBusinessOverview(
+  tx: Transaction,
+  orgId: string,
+  includesReservations: boolean,
+  includesMarketplaceListings: boolean,
+): Promise<BusinessOverview> {
+  return {
+    intake: await loadIntakeOverview(tx, orgId),
+    picks: await loadPicksOverview(tx, orgId, true),
+    reservations: includesReservations ? await loadReservationsOverview(tx, orgId) : null,
+    sales: await loadSalesOverview(tx, orgId, true),
+    ...(includesMarketplaceListings ? await loadMarketplaceOverviews(tx, orgId) : {}),
   };
 }
 
 export const overviewRoute = new Hono<AppEnv>().get("/overview", requireAuth, requireOrg, async (c) => {
   const isStaff = await isPlatformStaff(c.get("userId"));
-  return businessQuery(c, async (tx, access, audit) => {
+  return businessQuery(c, async (tx, access) => {
     const orgId = c.get("orgId");
-    const data: BusinessOverview = {
-      intake: await loadIntakeOverview(tx, orgId),
-      picks: await loadPicksOverview(tx, orgId, access.canViewCosts),
-      reservations: access.canFulfilOrders ? await loadReservationsOverview(tx, orgId) : null,
-      sales: await loadSalesOverview(tx, orgId, access.canViewCosts),
-      ...(isFeatureEnabled("marketplaceListings", { orgId, isStaff })
-        ? {
-            marketplaceListings: await loadMarketplaceListingsOverview(tx, orgId),
-            listingReadiness: await loadListingReadinessOverview(tx, orgId),
-          }
-        : {}),
-    };
+    const includesReservations = access.canFulfilOrders;
+    const includesMarketplaceListings = isFeatureEnabled("marketplaceListings", { orgId, isStaff });
+    const overview = await businessOverviewCache.get(
+      orgId,
+      JSON.stringify([includesReservations, includesMarketplaceListings]),
+      () => loadBusinessOverview(tx, orgId, includesReservations, includesMarketplaceListings),
+    );
+    const data: BusinessOverview = access.canViewCosts
+      ? overview
+      : { ...overview, sales: withoutSalesCosts(overview.sales) };
     return { success: true, data };
   });
 });

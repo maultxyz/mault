@@ -1,5 +1,5 @@
 import type { PlatformDiscordChannelKey } from "@magic-vault/shared";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "../../db";
 import { collections, orgSettings } from "../../db/schema";
 import { loadPlatformDiscordChannel } from "../platform-discord-channels";
@@ -8,8 +8,11 @@ import type {
   DiscordEmbed,
   DiscordNotificationKind,
   DiscordNotifyOutcome,
-  NotifyConfig,
 } from "../interfaces/discord";
+import type {
+  NotifyConfigRow,
+  NotifyConfigWithThreads,
+} from "../interfaces/scan-event-read-caches";
 
 const SCAN_THREAD_NAME = "Card Scans";
 
@@ -17,79 +20,78 @@ async function getNotifyConfig(
   orgId: string,
   kind: DiscordNotificationKind,
   collectionGuid?: string,
-): Promise<NotifyConfig> {
-  const rows = await db
-    .select({
-      discordScanChannelId: orgSettings.discordScanChannelId,
-      discordScanThreadId: orgSettings.discordScanThreadId,
-      discordErrorChannelId: orgSettings.discordErrorChannelId,
-      discordErrorThreadId: orgSettings.discordErrorThreadId,
-      discordScanRoleId: orgSettings.discordScanRoleId,
-      discordErrorRoleId: orgSettings.discordErrorRoleId,
-      discordTradeChannelId: orgSettings.discordTradeChannelId,
-      discordTradeRoleId: orgSettings.discordTradeRoleId,
-    })
-    .from(orgSettings)
-    .where(eq(orgSettings.orgId, orgId))
-    .limit(1);
-  const row = rows[0];
+): Promise<NotifyConfigWithThreads> {
+  const collectionMatch = collectionGuid
+    ? and(
+        eq(collections.guid, collectionGuid),
+        eq(collections.orgId, orgId),
+        eq(collections.isDeleted, false),
+      )
+    : sql`false`;
+  const result = await db.execute(sql`
+    SELECT
+      ${orgSettings.discordScanChannelId} AS discord_scan_channel_id,
+      ${orgSettings.discordScanThreadId} AS discord_scan_thread_id,
+      ${orgSettings.discordErrorChannelId} AS discord_error_channel_id,
+      ${orgSettings.discordErrorThreadId} AS discord_error_thread_id,
+      ${orgSettings.discordScanRoleId} AS discord_scan_role_id,
+      ${orgSettings.discordErrorRoleId} AS discord_error_role_id,
+      ${orgSettings.discordTradeChannelId} AS discord_trade_channel_id,
+      ${orgSettings.discordTradeRoleId} AS discord_trade_role_id,
+      ${orgSettings.discordScanUseThreads} AS discord_scan_use_threads,
+      ${collections.discordScanChannelId} AS collection_scan_channel_id,
+      ${collections.discordScanThreadId} AS collection_scan_thread_id,
+      ${collections.discordErrorChannelId} AS collection_error_channel_id,
+      ${collections.discordErrorThreadId} AS collection_error_thread_id
+    FROM (SELECT 1) AS notify_config_anchor
+    LEFT JOIN ${orgSettings} ON ${orgSettings.orgId} = ${orgId}
+    LEFT JOIN ${collections} ON ${collectionMatch}
+    LIMIT 1
+  `);
+  const row = result.rows[0] as unknown as NotifyConfigRow | undefined;
+  const usesScanThreads = row?.discord_scan_use_threads ?? true;
   if (kind === "trade") {
     return {
-      channelId: row?.discordTradeChannelId ?? null,
+      channelId: row?.discord_trade_channel_id ?? null,
       threadId: null,
-      pingRoleId: row?.discordTradeRoleId ?? null,
+      pingRoleId: row?.discord_trade_role_id ?? null,
       source: "org",
+      usesScanThreads,
     };
   }
   const pingRoleId =
-    (kind === "scan" ? row?.discordScanRoleId : row?.discordErrorRoleId) ??
+    (kind === "scan" ? row?.discord_scan_role_id : row?.discord_error_role_id) ??
     null;
 
-  if (collectionGuid) {
-    const collectionRows = await db
-      .select({
-        discordScanChannelId: collections.discordScanChannelId,
-        discordScanThreadId: collections.discordScanThreadId,
-        discordErrorChannelId: collections.discordErrorChannelId,
-        discordErrorThreadId: collections.discordErrorThreadId,
-      })
-      .from(collections)
-      .where(
-        and(
-          eq(collections.guid, collectionGuid),
-          eq(collections.orgId, orgId),
-          eq(collections.isDeleted, false),
-        ),
-      )
-      .limit(1);
-    const collectionRow = collectionRows[0];
-    const channelId =
-      kind === "scan"
-        ? collectionRow?.discordScanChannelId
-        : collectionRow?.discordErrorChannelId;
-    if (channelId) {
-      return {
-        channelId,
-        threadId:
-          (kind === "scan"
-            ? collectionRow?.discordScanThreadId
-            : collectionRow?.discordErrorThreadId) ?? null,
-        pingRoleId,
-        source: "collection",
-      };
-    }
+  const collectionChannelId =
+    kind === "scan"
+      ? row?.collection_scan_channel_id
+      : row?.collection_error_channel_id;
+  if (collectionGuid && collectionChannelId) {
+    return {
+      channelId: collectionChannelId,
+      threadId:
+        (kind === "scan"
+          ? row?.collection_scan_thread_id
+          : row?.collection_error_thread_id) ?? null,
+      pingRoleId,
+      source: "collection",
+      usesScanThreads,
+    };
   }
 
   return {
     channelId:
       (kind === "scan"
-        ? row?.discordScanChannelId
-        : row?.discordErrorChannelId) ?? null,
+        ? row?.discord_scan_channel_id
+        : row?.discord_error_channel_id) ?? null,
     threadId:
-      (kind === "scan" ? row?.discordScanThreadId : row?.discordErrorThreadId) ??
-      null,
+      (kind === "scan"
+        ? row?.discord_scan_thread_id
+        : row?.discord_error_thread_id) ?? null,
     pingRoleId,
     source: "org",
+    usesScanThreads,
   };
 }
 
@@ -128,15 +130,6 @@ async function postEmbedToBot(
   }
 }
 
-async function scanThreadsEnabled(orgId: string): Promise<boolean> {
-  const [row] = await db
-    .select({ useThreads: orgSettings.discordScanUseThreads })
-    .from(orgSettings)
-    .where(eq(orgSettings.orgId, orgId))
-    .limit(1);
-  return row?.useThreads ?? true;
-}
-
 export async function sendDiscordNotification(
   orgId: string,
   embed: DiscordEmbed,
@@ -148,7 +141,7 @@ export async function sendDiscordNotification(
   if (!config.channelId) return "no_channel";
   const pingRoleIds = config.pingRoleId ? [config.pingRoleId] : [];
 
-  if (kind !== "scan" || !(await scanThreadsEnabled(orgId))) {
+  if (kind !== "scan" || !config.usesScanThreads) {
     const { ok } = await postEmbedToBot({
       channelId: config.channelId,
       embed,

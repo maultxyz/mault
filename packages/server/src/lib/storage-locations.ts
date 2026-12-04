@@ -14,8 +14,8 @@ import type {
   MoveCollectionToLocationInput,
 } from "./interfaces/storage-locations";
 import { withCardAudit } from "./audit/card-changes";
-import type { AuditRecorder } from "./interfaces/audit";
-import { uuidArraySql } from "./sql-arrays";
+import type { AuditRecorder, CardAuditChain } from "./interfaces/audit";
+import { integerArraySql, uuidArraySql } from "./sql-arrays";
 
 export async function assignBinToLocation(
   tx: Transaction,
@@ -86,26 +86,34 @@ export async function assignBinToLocation(
 export async function moveCardsToLocation(
   tx: Transaction,
   audit: AuditRecorder | null,
-  { orgId, locationId, scanIds }: MoveCardsToLocationInput,
+  input: MoveCardsToLocationInput,
+  sameRowsAsPreviousWrite: CardAuditChain | null = null,
 ): Promise<string[]> {
+  const { orgId, locationId } = input;
   await tx.execute(
     sql`SELECT pg_advisory_xact_lock(hashtext(${`storage_location:${locationId}`}))`,
   );
-  const movedCardsWhere = and(
-    eq(collectionCards.orgId, orgId),
-    sql`${collectionCards.guid} = ANY(${uuidArraySql(scanIds)})`,
-  )!;
+  const requestedCardsSql =
+    "scanIds" in input
+      ? sql`${collectionCards.guid} = ANY(${uuidArraySql(input.scanIds)})`
+      : sql`${collectionCards.id} = ANY(${integerArraySql(input.collectionCardIds)})`;
+  const movedCardsWhere = and(eq(collectionCards.orgId, orgId), requestedCardsSql)!;
+  const requestedTargetsSql =
+    "scanIds" in input
+      ? sql`JOIN (
+          SELECT DISTINCT r.id::uuid AS guid
+          FROM unnest(${`{${input.scanIds.join(",")}}`}::text[]) AS r(id)
+        ) requested ON requested.guid = cc.guid
+        JOIN collections col ON col.id = cc.collection_id AND col.is_deleted = false
+        WHERE cc.org_id = ${orgId}`
+      : sql`JOIN collections col ON col.id = cc.collection_id AND col.is_deleted = false
+        WHERE cc.org_id = ${orgId}
+          AND cc.id = ANY(${integerArraySql(input.collectionCardIds)})`;
   const result = await withCardAudit(tx, audit, { where: movedCardsWhere }, () => tx.execute(sql`
-    WITH requested AS (
-      SELECT DISTINCT r.id::uuid AS guid
-      FROM unnest(${`{${scanIds.join(",")}}`}::text[]) AS r(id)
-    ),
-    targets AS (
+    WITH targets AS (
       SELECT cc.id, row_number() OVER (ORDER BY cc.scanned_at, cc.id) AS rn
       FROM ${collectionCards} cc
-      JOIN requested ON requested.guid = cc.guid
-      JOIN collections col ON col.id = cc.collection_id AND col.is_deleted = false
-      WHERE cc.org_id = ${orgId}
+      ${requestedTargetsSql}
     ),
     base AS (
       SELECT coalesce(max(location_position), 0) AS start
@@ -118,7 +126,7 @@ export async function moveCardsToLocation(
     FROM targets, base
     WHERE cc.id = targets.id
     RETURNING cc.guid::text AS scan_id
-  `));
+  `), sameRowsAsPreviousWrite);
   return (result.rows as { scan_id: string }[]).map((row) => row.scan_id);
 }
 

@@ -6,6 +6,7 @@ import { CARD_AUDIT_ACTION_PREFIX } from "../constants/audit";
 import type {
   AuditEntry,
   AuditRecorder,
+  CardAuditChain,
   CardAuditScope,
   CardAuditSnapshot,
 } from "../interfaces/audit";
@@ -157,15 +158,18 @@ export async function withCardAudit<T>(
   audit: AuditRecorder | null,
   scope: CardAuditScope,
   mutate: () => Promise<T>,
+  sameRowsAsPreviousWrite: CardAuditChain | null = null,
 ): Promise<T> {
   if (!audit) return mutate();
-  const before = await loadCardAuditSnapshots(tx, scope);
+  const before =
+    sameRowsAsPreviousWrite?.snapshots ?? (await loadCardAuditSnapshots(tx, scope));
   const result = await mutate();
   if (before.length > 0) {
     const after = await loadCardAuditSnapshots(
       tx,
       before.map((card) => card.id),
     );
+    if (sameRowsAsPreviousWrite) sameRowsAsPreviousWrite.snapshots = after;
     await audit.recordMany(cardChangeEntries(before, after));
   }
   return result;

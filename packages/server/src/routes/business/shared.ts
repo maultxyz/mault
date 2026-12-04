@@ -8,7 +8,7 @@ import type { Context } from "hono";
 import type { Transaction } from "../../db";
 import { auditedQuery } from "../../lib/audit/audited-query";
 import { withCardAudit } from "../../lib/audit/card-changes";
-import type { AuditRecorder } from "../../lib/interfaces/audit";
+import type { AuditRecorder, CardAuditChain } from "../../lib/interfaces/audit";
 import { loadBusinessAccess } from "../../lib/business-access";
 import { collectionCards } from "../../db/schema";
 import { COST_UPDATE_CHUNK_SIZE } from "../../lib/constants/business";
@@ -65,6 +65,7 @@ export async function updateAcquisitionCosts(
   tx: Transaction,
   audit: AuditRecorder,
   input: AcquisitionCostUpdate,
+  sameRowsAsPreviousWrite: CardAuditChain | null = null,
 ): Promise<void> {
   if (input.rows.length === 0) return;
   const scanIds = input.rows.map((row) => row.scanId);
@@ -78,6 +79,7 @@ export async function updateAcquisitionCosts(
       )})`,
     },
     () => writeAcquisitionCosts(tx, input),
+    sameRowsAsPreviousWrite,
   );
 }
 

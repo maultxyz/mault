@@ -7,6 +7,8 @@ import {
   type CollectionCardScanImageUrls,
   type MatchedScanDiagnostics,
   type OrgRole,
+  type PlayingCard,
+  type PlayingCardWithDistance,
 } from "@magic-vault/shared";
 import { and, eq, sql } from "drizzle-orm";
 import type { Transaction } from "../db";
@@ -14,14 +16,19 @@ import {
   collectionCards,
   collections,
   devices,
+  games,
   intakeLots,
   storageLocations,
   unmatchedCards,
 } from "../db/schema";
 import { getUserDisplayName } from "../middleware/auth";
 import { canViewCardCosts } from "./business-access";
-import type { CardScanOriginRow } from "./interfaces/collection-card-details";
+import type {
+  CardAlternativeMatchesRow,
+  CardScanOriginRow,
+} from "./interfaces/collection-card-details";
 import { loadOrgPricing } from "./price-source";
+import { hydrateSavedScans } from "./saved-cards";
 import { resolveBackScanImageUrl, resolveScanImageUrl } from "./scan-images";
 
 export async function loadCardDiagnosticsAndImages(
@@ -182,4 +189,43 @@ export async function loadCollectionCardDetails(
     },
     originRow: await loadCardScanOriginRow(tx, orgId, scanId),
   };
+}
+
+export async function loadCardAlternativeMatchesRow(
+  tx: Transaction,
+  orgId: string,
+  scanId: string,
+): Promise<CardAlternativeMatchesRow | null> {
+  const [row] = await tx
+    .select({
+      card: collectionCards.card,
+      alternativeMatches: collectionCards.alternativeMatches,
+      gameKey: games.key,
+      lang: collections.lang,
+    })
+    .from(collectionCards)
+    .innerJoin(collections, eq(collections.id, collectionCards.collectionId))
+    .leftJoin(games, eq(games.id, collections.gameId))
+    .where(and(eq(collectionCards.guid, scanId), eq(collectionCards.orgId, orgId)));
+  if (!row || !Array.isArray(row.alternativeMatches) || row.alternativeMatches.length === 0) {
+    return null;
+  }
+  return {
+    card: row.card as PlayingCard,
+    alternativeMatches: row.alternativeMatches as PlayingCardWithDistance[],
+    gameKey: row.gameKey,
+    lang: row.lang,
+  };
+}
+
+export async function hydrateCardAlternativeMatches(
+  row: CardAlternativeMatchesRow | null,
+): Promise<PlayingCardWithDistance[]> {
+  if (!row) return [];
+  const [scan] = await hydrateSavedScans(
+    { gameKey: row.gameKey, lang: row.lang },
+    [{ card: row.card, alternativeMatches: row.alternativeMatches }],
+    { includeRaw: false },
+  );
+  return (scan?.alternativeMatches ?? []) as PlayingCardWithDistance[];
 }

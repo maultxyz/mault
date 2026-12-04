@@ -9,6 +9,7 @@ import { orgSettings } from "../../db/schema";
 import { logActivity } from "../../lib/activity-log";
 import { loadBusinessSettings } from "../../lib/business-access";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import { revalidateWithEtag } from "../../middleware/etag";
 import { businessQuery, readJson } from "./shared";
 import {
   BUSINESS_FORBIDDEN_RESULT,
@@ -16,7 +17,7 @@ import {
 } from "../../lib/constants/business";
 
 export const businessSettingsRoute = new Hono<AppEnv>()
-  .get("/settings", requireAuth, requireOrg, (c) =>
+  .get("/settings", requireAuth, requireOrg, revalidateWithEtag, (c) =>
     businessQuery(c, async (tx, access, audit) => ({
       success: true,
       data: {

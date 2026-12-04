@@ -1,4 +1,5 @@
-import { LANGUAGE_LABELS } from "@magic-vault/shared";
+import { hasAlternativeMatches, LANGUAGE_LABELS } from "@magic-vault/shared";
+import { useCardAlternativeMatches } from "@/features/collections/api/use-card-alternative-matches";
 import { useFoilOptions } from "@/features/cards/api/use-foil-options";
 import {
   useCardDetailActions,
@@ -186,7 +187,8 @@ export function CardDetailPanel({
   onClose,
   onRemove,
   currentCard,
-  alternativeMatches,
+  alternativeMatches: givenAlternativeMatches,
+  alternativeMatchCount,
   lowConfidenceMatch = false,
   wasCorrected = false,
   isReviewed = false,
@@ -262,6 +264,7 @@ export function CardDetailPanel({
   );
   const prevScanIdRef = useRef<string | undefined>(undefined);
   const prevCardIdRef = useRef<string | undefined>(undefined);
+  const prevAlternativeMatchesRef = useRef<PlayingCardWithDistance[] | undefined>(undefined);
   const candidateStripRef = useRef<HTMLDivElement>(null);
 
   const { addCard } = useScannedCards();
@@ -275,11 +278,18 @@ export function CardDetailPanel({
     setCardLanguage,
   } = useCardDetailActions();
   const { priceOf, format, conditionMultipliers, source } = usePriceSource();
+  const collection = useCardDetailCollection();
+  const alternativeMatches = useCardAlternativeMatches(
+    collection?.guid,
+    scanId,
+    givenAlternativeMatches,
+    alternativeMatchCount,
+  );
   const canConfirm =
     !!scanId &&
-    (lowConfidenceMatch || !!alternativeMatches?.length) &&
+    (lowConfidenceMatch ||
+      hasAlternativeMatches({ alternativeMatches, alternativeMatchCount })) &&
     !wasCorrected;
-  const collection = useCardDetailCollection();
   const isCardActivityEnabled = useFeatureFlag("cardActivity");
   const areYugiohEditionsEnabled = useFeatureFlag("yugiohEditions");
   const { requestCardCorrection, cardCorrectionConfirmationDialog } =
@@ -376,6 +386,12 @@ export function CardDetailPanel({
       setSelectedId(currentCard.id);
       setAreMatchesOpen(!isMobile && !isReviewed && !wasCorrected);
       setEditing(false);
+    } else if (alternativeMatches !== prevAlternativeMatchesRef.current) {
+      setCandidates((prev) => {
+        const ids = new Set(prev.map((c) => c.id));
+        const added = (alternativeMatches ?? []).filter((c) => !ids.has(c.id));
+        return added.length > 0 ? [...prev, ...added] : prev;
+      });
     } else if (currentCard.id !== prevCardIdRef.current) {
       setCandidates((prev) =>
         prev.some((c) => c.id === currentCard.id)
@@ -385,6 +401,7 @@ export function CardDetailPanel({
       setSelectedId(currentCard.id);
     }
     prevCardIdRef.current = currentCard.id;
+    prevAlternativeMatchesRef.current = alternativeMatches;
   }, [
     scanId,
     currentCard,

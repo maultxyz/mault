@@ -1,13 +1,12 @@
 export function nextBulkJobChunk<TItem>(
-  items: TItem[],
+  chunkItems: TItem[],
   processedCount: number,
-  chunkSize: number,
+  totalCount: number,
 ): { items: TItem[]; processedCount: number; isLast: boolean } {
-  const chunk = items.slice(processedCount, processedCount + chunkSize);
-  const nextProcessedCount = processedCount + chunk.length;
+  const nextProcessedCount = processedCount + chunkItems.length;
   return {
-    items: chunk,
+    items: chunkItems,
     processedCount: nextProcessedCount,
-    isLast: nextProcessedCount >= items.length,
+    isLast: chunkItems.length === 0 || nextProcessedCount >= totalCount,
   };
 }

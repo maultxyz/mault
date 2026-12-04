@@ -17,7 +17,7 @@ import { emitToSession } from "../../lib/session-stream";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { toScannedCard } from "./shared";
 import { databaseErrorResponse } from "../../lib/database-error-response";
-import { findFoilPrinting } from "../../lib/card-search/foil-printing";
+import { findFoilPrintings } from "../../lib/card-search/foil-printing";
 import { resolveGameKeyAndLang } from "../../lib/card-search/resolve";
 import { hydrateSavedCards, toSavedCardSnapshots } from "../../lib/saved-cards";
 
@@ -91,11 +91,14 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
         );
         const foilPrinting =
           foilPrintingScope && foilType !== undefined
-            ? await findFoilPrinting(
-                foilPrintingScope.gameKey,
-                existingCard,
-                foilType,
-              )
+            ? (
+                await findFoilPrintings(
+                  tx,
+                  foilPrintingScope.gameKey,
+                  [existingCard],
+                  foilType,
+                )
+              )[0]
             : null;
 
         const updates: Partial<typeof collectionCards.$inferInsert> = {};

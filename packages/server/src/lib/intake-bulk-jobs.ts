@@ -15,6 +15,7 @@ import { integerArraySql } from "./sql-arrays";
 
 export const intakeTransferJobHandler: BulkJobHandler<IntakeTransferJobPlan> = {
   chunkSize: BULK_JOB_CHUNK_SIZE,
+  finishChangesNonCardData: true,
   async runChunk(tx, audit, { job, items }) {
     const plan = job.plan;
     const transferredCardsWhere = and(
@@ -67,6 +68,7 @@ export const intakeTransferJobHandler: BulkJobHandler<IntakeTransferJobPlan> = {
 
 export const intakeCancelJobHandler: BulkJobHandler<IntakeCancelJobPlan> = {
   chunkSize: BULK_JOB_CHUNK_SIZE,
+  finishChangesNonCardData: true,
   async runChunk(tx, _audit, { job, items }) {
     const deleted = await tx
       .delete(collectionCards)

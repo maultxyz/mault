@@ -23,7 +23,7 @@ import {
   type IntakePayoutMethod,
   INTAKE_LOT_STATUSES,
 } from "@magic-vault/shared";
-import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import {
   collectionCards,
@@ -40,7 +40,7 @@ import {
   parseBusinessListSearch,
   parseBusinessListStatus,
 } from "../../lib/business-list-search";
-import { parsePageParams, resolvePageWindow } from "../../lib/paging";
+import { parsePageParams } from "../../lib/paging";
 import type { IntakeLotRow } from "../../lib/interfaces/business";
 import type { IntakeAcceptJobPlan } from "../../lib/interfaces/bulk-jobs";
 import { findBulkJobForSubject } from "../../lib/bulk-jobs/jobs";
@@ -66,7 +66,9 @@ import {
   hideIntakeCardCosts,
   intakeLotCardsWhere,
   loadIntakeCardContext,
+  loadIntakeLotCardCounts,
   loadIntakeLotCardPrices,
+  loadIntakeLotPageWindow,
   loadIntakeLotSummaries,
   loadUnreviewedLotCards,
   retireIntakeCollection,
@@ -108,6 +110,15 @@ async function loadIntakeLotDetail(
   row: IntakeLotRow,
   canViewCosts: boolean,
 ): Promise<IntakeLotDetail> {
+  if (row.status !== "open") {
+    const counts = await loadIntakeLotCardCounts(tx, row);
+    return {
+      ...(await toIntakeLot(row, null, canViewCosts)),
+      cardCount: counts.cardCount,
+      cardsInSource: counts.cardsInSource,
+      belowMinimumScanIds: [],
+    };
+  }
   const settings = await loadBusinessSettings(tx, orgId);
   const pricedCards = await loadIntakeLotCardPrices(
     tx,
@@ -116,24 +127,14 @@ async function loadIntakeLotDetail(
   );
   const lot = await toIntakeLot(
     row,
-    row.status === "open"
-      ? summarizeIntakePrices(pricedCards, settings.buylist)
-      : null,
+    summarizeIntakePrices(pricedCards, settings.buylist),
     canViewCosts,
   );
-  const [inSource] = await tx
-    .select({ count: sql<number>`count(*)::int` })
-    .from(collectionCards)
-    .where(
-      and(
-        row.ownsCollection ? undefined : eq(collectionCards.intakeLotId, row.id),
-        eq(collectionCards.collectionId, row.collectionId),
-      ),
-    );
+  const { cardsInSource } = await loadIntakeLotCardCounts(tx, row);
   return {
     ...lot,
     cardCount: pricedCards.length,
-    cardsInSource: Number(inSource?.count ?? 0),
+    cardsInSource,
     belowMinimumScanIds: !buyUsesOffers(row) ? [] : pricedCards
       .filter(
         (card) =>
@@ -184,27 +185,15 @@ export const intakeRoute = new Hono<AppEnv>()
             )
           : undefined,
       );
-      const ordered = await tx
-        .select({ guid: intakeLots.guid })
-        .from(intakeLots)
-        .where(and(eq(intakeLots.orgId, orgId), live))
-        .orderBy(desc(intakeLots.createdAt), desc(intakeLots.id));
-      const window = resolvePageWindow(
-        params,
-        ordered.map((row) => row.guid),
-      );
-      const rows = window.guids.length
-        ? await selectIntakeLots(tx).where(
-            and(
-              eq(intakeLots.orgId, orgId),
-              live,
-              inArray(intakeLots.guid, window.guids),
-            ),
-          )
+      const lotsWhere = and(eq(intakeLots.orgId, orgId), live);
+      const window = await loadIntakeLotPageWindow(tx, orgId, lotsWhere, params);
+      const rows = window.total > window.offset
+        ? await selectIntakeLots(tx)
+            .where(lotsWhere)
+            .orderBy(desc(intakeLots.createdAt), desc(intakeLots.id))
+            .limit(window.pageSize)
+            .offset(window.offset)
         : [];
-      rows.sort(
-        (a, b) => window.guids.indexOf(a.guid!) - window.guids.indexOf(b.guid!),
-      );
       const data: PagedList<IntakeLot> = {
         items: await toLiveIntakeLots(tx, orgId, rows, access.canViewCosts),
         total: window.total,
@@ -488,6 +477,7 @@ export const intakeRoute = new Hono<AppEnv>()
       const plan: IntakeAcceptJobPlan = {
         kind: "intakeAccept",
         lotId: row.id,
+        destinationLocationId: row.destinationLocationId,
         payoutMethod: usesOffers ? payoutMethod : "cash",
         marketTotal: summary.marketTotal,
         cashOffer: usesOffers ? cashTotal : null,

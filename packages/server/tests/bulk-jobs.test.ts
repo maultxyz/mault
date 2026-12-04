@@ -9,7 +9,11 @@ import {
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { nextBulkJobChunk } from "../src/lib/bulk-jobs/chunks";
-import { BULK_JOB_CHUNK_SIZE } from "../src/lib/constants/bulk-jobs";
+import { BULK_JOB_CHUNK_SIZE, BULK_JOB_FOIL_CHUNK_SIZE } from "../src/lib/constants/bulk-jobs";
+
+function storedSlice<TItem>(items: TItem[], processedCount: number, chunkSize: number): TItem[] {
+  return items.slice(processedCount, processedCount + chunkSize);
+}
 
 function job(overrides: Partial<BulkJob> = {}): BulkJob {
   return {
@@ -33,7 +37,11 @@ test("a large job runs in chunks that together cover every item once", () => {
   let processedCount = 0;
   let chunks = 0;
   for (;;) {
-    const next = nextBulkJobChunk(items, processedCount, BULK_JOB_CHUNK_SIZE);
+    const next = nextBulkJobChunk(
+      storedSlice(items, processedCount, BULK_JOB_CHUNK_SIZE),
+      processedCount,
+      items.length,
+    );
     chunks++;
     assert.ok(next.items.length <= BULK_JOB_CHUNK_SIZE);
     seen.push(...next.items);
@@ -46,15 +54,30 @@ test("a large job runs in chunks that together cover every item once", () => {
 
 test("resuming picks up after the last committed chunk", () => {
   const items = Array.from({ length: BULK_JOB_CHUNK_SIZE * 2 }, (_, index) => index + 1);
-  const resumed = nextBulkJobChunk(items, BULK_JOB_CHUNK_SIZE, BULK_JOB_CHUNK_SIZE);
+  const resumed = nextBulkJobChunk(
+    storedSlice(items, BULK_JOB_CHUNK_SIZE, BULK_JOB_CHUNK_SIZE),
+    BULK_JOB_CHUNK_SIZE,
+    items.length,
+  );
   assert.equal(resumed.items[0], BULK_JOB_CHUNK_SIZE + 1);
   assert.equal(resumed.isLast, true);
 });
 
 test("a job with nothing left still finishes", () => {
-  const next = nextBulkJobChunk([], 0, BULK_JOB_CHUNK_SIZE);
+  const next = nextBulkJobChunk([], 0, 0);
   assert.equal(next.items.length, 0);
   assert.equal(next.isLast, true);
+});
+
+test("a slice that comes back empty ends the job instead of looping", () => {
+  const next = nextBulkJobChunk([], 1000, 1200);
+  assert.equal(next.processedCount, 1000);
+  assert.equal(next.isLast, true);
+});
+
+test("foil chunks stay smaller than other bulk chunks", () => {
+  assert.ok(BULK_JOB_FOIL_CHUNK_SIZE <= BULK_JOB_CHUNK_SIZE);
+  assert.ok(BULK_JOB_INLINE_MAX_CARDS <= BULK_JOB_FOIL_CHUNK_SIZE);
 });
 
 test("only actions above the inline limit run in the background", () => {

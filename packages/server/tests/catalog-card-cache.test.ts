@@ -101,3 +101,13 @@ test("clearing during a load keeps the loaded cards out of the cache", async () 
   await cache.load([catalogKey("a")]);
   assert.equal(catalog.requestedCardIds.length, 2);
 });
+
+test("reading a cached entry keeps it from being evicted first", async () => {
+  const catalog = recordingCatalog(["a", "b", "c"]);
+  const cache = cacheFor(catalog, { maxEntries: 2 });
+  await cache.load([catalogKey("a"), catalogKey("b")]);
+  await cache.load([catalogKey("a")]);
+  await cache.load([catalogKey("c")]);
+  await cache.load([catalogKey("a")]);
+  assert.deepEqual(catalog.requestedCardIds, [["a", "b"], ["c"]]);
+});

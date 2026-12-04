@@ -139,6 +139,7 @@ export async function syncTcgplayerPrices({
   let totalPrices = 0;
   let totalProducts = 0;
   let failedSets = 0;
+  const changedCategoryIds = new Set<number>();
   for (const categoryId of tcgplayerCategoryIds(gameKeys)) {
     const sets = await fetchTcgtrackingSets(categoryId);
     const markers = new Map(
@@ -175,6 +176,7 @@ export async function syncTcgplayerPrices({
           ? await fetchTcgtrackingSetPricing(categoryId, set.id)
           : null;
         await saveSet(categoryId, set, products, pricing);
+        changedCategoryIds.add(categoryId);
         totalProducts += products?.length ?? 0;
         totalPrices += pricing?.prices.length ?? 0;
       } catch (err) {
@@ -194,5 +196,6 @@ export async function syncTcgplayerPrices({
     prices: totalPrices,
     products: totalProducts,
     failedSets,
+    changedCategoryIds: [...changedCategoryIds],
   };
 }

@@ -6,7 +6,6 @@ import {
   UNIDENTIFIED_SORTER_LEASE_KEY,
 } from "../../lib/device-leases";
 import { recordDeviceSorted } from "../../lib/device-alerts";
-import { recordMatchedScan } from "../../lib/scan-stats";
 import {
   consumeDailyScan,
   dailyScanLimitForPlan,
@@ -72,17 +71,16 @@ export const sortOnlyScanRoute = new Hono<AppEnv>().post(
       return { success: true as const };
     });
     if (!result.success) return c.json(result, 402);
-    void recordMatchedScan(
+    void recordDeviceSorted(orgId, deviceGuid, {
       orgId,
       scanId,
       card,
       hasAlternatives,
       scannedAt,
       vectorizedOn,
-      c.get("userId"),
+      scannedByUserId: c.get("userId"),
       deviceGuid,
-    );
-    void recordDeviceSorted(orgId, deviceGuid);
+    });
     return c.json(result);
   },
 );

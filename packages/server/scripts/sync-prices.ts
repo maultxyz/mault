@@ -1,6 +1,8 @@
 import "../src/lib/console-timestamps";
 import { pool } from "../src/db";
 import { refreshCardPrices } from "../src/lib/card-price-refresh";
+import { cardPriceRefreshScope } from "../src/lib/card-price-refresh-scope";
+import type { PriceSourceChanges } from "../src/lib/interfaces/card-price-refresh-scope";
 import { adapterEntriesForGameKeys } from "../src/lib/card-search/resolve";
 import { syncCardKingdomPrices } from "../src/lib/cardkingdom-price-sync";
 import { syncCardmarketPrices } from "../src/lib/cardmarket-price-sync";
@@ -75,6 +77,11 @@ async function run(): Promise<boolean> {
   let ok = true;
   let pulled = force;
   const sources: PriceSyncSummary["sources"] = {};
+  const changes: PriceSourceChanges = {
+    tcgplayerCategoryIds: [],
+    cardmarketGameIds: [],
+    hasCardKingdomChanges: false,
+  };
   try {
     log("TCGplayer: starting.");
     const tcgplayer = await syncTcgplayerPrices({ force, gameKeys, log });
@@ -82,6 +89,7 @@ async function run(): Promise<boolean> {
       warnPartialFailure(`TCGplayer: ${tcgplayer.failedSets} sets failed.`);
     }
     pulled ||= tcgplayer.prices > 0 || tcgplayer.products > 0;
+    changes.tcgplayerCategoryIds.push(...tcgplayer.changedCategoryIds);
     sources.TCGplayer =
       tcgplayer.prices > 0 || tcgplayer.products > 0
         ? {
@@ -105,6 +113,7 @@ async function run(): Promise<boolean> {
       warnPartialFailure(`TCGplayer SKUs: ${skus.failedSets} sets failed.`);
     }
     pulled ||= skus.sets > 0;
+    changes.tcgplayerCategoryIds.push(...skus.changedCategoryIds);
     log(
       skus.skipped
         ? "TCGplayer SKUs: unchanged."
@@ -122,6 +131,7 @@ async function run(): Promise<boolean> {
       warnPartialFailure(`Cardmarket: ${cardmarket.failedGames} games failed.`);
     }
     pulled ||= cardmarket.prices > 0 || cardmarket.products > 0;
+    changes.cardmarketGameIds.push(...cardmarket.changedGameIds);
     sources.Cardmarket =
       cardmarket.prices > 0 || cardmarket.products > 0
         ? {
@@ -143,6 +153,7 @@ async function run(): Promise<boolean> {
       log("Card Kingdom: starting.");
       const cardKingdom = await syncCardKingdomPrices({ force, log });
       pulled ||= cardKingdom.prices > 0;
+      changes.hasCardKingdomChanges = cardKingdom.prices > 0 || cardKingdom.removed > 0;
       sources["Card Kingdom"] =
         cardKingdom.prices > 0
           ? { status: "updated", prices: cardKingdom.prices }
@@ -155,14 +166,32 @@ async function run(): Promise<boolean> {
   }
   let refreshedCards: number | null = null;
   try {
-    if (!pulled) {
-      log("No new prices pulled; only pricing cards that have no price row.");
+    const scope = force
+      ? {
+          gameKeysWithNewPrices: adapterEntriesForGameKeys(gameKeys).map(([gameKey]) => gameKey),
+          gameKeysWithoutNewPrices: [],
+        }
+      : cardPriceRefreshScope(adapterEntriesForGameKeys(gameKeys), changes);
+    log(
+      scope.gameKeysWithNewPrices.length > 0
+        ? `New prices for ${scope.gameKeysWithNewPrices.join(", ")}; other games only price cards that have no price row.`
+        : "No new prices pulled; only pricing cards that have no price row.",
+    );
+    refreshedCards = 0;
+    if (scope.gameKeysWithNewPrices.length > 0) {
+      refreshedCards += await refreshCardPrices({
+        log,
+        onlyMissing: false,
+        gameKeys: scope.gameKeysWithNewPrices,
+      });
     }
-    refreshedCards = await refreshCardPrices({
-      log,
-      onlyMissing: !pulled,
-      gameKeys,
-    });
+    if (scope.gameKeysWithoutNewPrices.length > 0) {
+      refreshedCards += await refreshCardPrices({
+        log,
+        onlyMissing: true,
+        gameKeys: scope.gameKeysWithoutNewPrices,
+      });
+    }
   } catch (err) {
     console.error("[sync-prices] Card price refresh failed:", err);
     ok = false;

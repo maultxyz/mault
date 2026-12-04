@@ -3,7 +3,7 @@ import { and, eq, inArray, sql, type SQL } from "drizzle-orm";
 import type { Transaction } from "../../db";
 import { bulkJobs } from "../../db/schema";
 import { INTAKE_LOCKING_BULK_JOB_KINDS } from "../constants/bulk-jobs";
-import type { BulkJobRow, NewBulkJob } from "../interfaces/bulk-jobs";
+import type { BulkJobPlanSettings, BulkJobRow, NewBulkJob } from "../interfaces/bulk-jobs";
 
 export function bulkJobJsonSql(alias: SQL): SQL {
   return sql`json_build_object(
@@ -54,7 +54,7 @@ export const bulkJobRowColumns = {
   subjectName: bulkJobs.subjectName,
   targetGuid: bulkJobs.targetGuid,
   targetName: bulkJobs.targetName,
-  plan: bulkJobs.plan,
+  plan: sql<BulkJobPlanSettings>`${bulkJobs.plan} - 'items'`,
   actor: bulkJobs.actor,
   processedCount: bulkJobs.processedCount,
   totalCount: bulkJobs.totalCount,

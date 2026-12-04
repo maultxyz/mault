@@ -1,3 +1,4 @@
+import { hasAlternativeMatches } from "@magic-vault/shared";
 import { CardImage } from "@/components/card-image";
 import { useLongPress } from "@/hooks/use-long-press";
 import { usePriceSource } from "@/hooks/use-price-source";
@@ -20,7 +21,7 @@ export const MobileCardTile = memo(function MobileCardTile({
     { isFoil: entry.isFoil, foilType: entry.foilType },
     entry.condition,
   );
-  const flagged = entry.lowConfidenceMatch || !!entry.alternativeMatches?.length;
+  const flagged = entry.lowConfidenceMatch || hasAlternativeMatches(entry);
   const awaitingReview = flagged && !entry.corrected;
 
   return (

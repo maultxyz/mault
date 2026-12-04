@@ -8,6 +8,7 @@ import {
 import { loadStoredCollectionCardCounts } from "../../lib/collection-card-stats";
 import { createOrgReadCache } from "../../lib/org-read-cache";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import { revalidateWithEtag } from "../../middleware/etag";
 import { loadCollections } from "./shared";
 
 const collectionsListCache = createOrgReadCache<{ success: true; data: Collection[] }>(
@@ -20,6 +21,7 @@ export const listCollectionsRoute = new Hono<AppEnv>().get(
   "/",
   requireAuth,
   requireOrg,
+  revalidateWithEtag,
   async (c) => {
     const orgId = c.get("orgId");
     const result = await collectionsListCache.get(orgId, "all", async () => {

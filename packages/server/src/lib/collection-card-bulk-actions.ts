@@ -16,18 +16,20 @@ import { toScannedCard } from "../routes/collections/shared";
 import { logActivity } from "./activity-log";
 import { withCardAudit } from "./audit/card-changes";
 import type { BulkJobStarter } from "./bulk-jobs/queue";
-import { findFoilPrinting } from "./card-search/foil-printing";
-import { BULK_JOB_CHUNK_SIZE } from "./constants/bulk-jobs";
+import { findCatalogCardKeys } from "./card-catalog";
+import { findFoilPrintings } from "./card-search/foil-printing";
+import { BULK_JOB_CHUNK_SIZE, BULK_JOB_FOIL_CHUNK_SIZE } from "./constants/bulk-jobs";
 import type { AuditRecorder } from "./interfaces/audit";
 import type { CollectionMatchScope } from "./interfaces/card-search";
 import type {
   AfterBulkJobCommit,
   BulkJobHandler,
+  BulkJobPlanSettings,
   CollectionCardsJobAction,
   CollectionCardsJobPlan,
 } from "./interfaces/bulk-jobs";
 import { marketplaceListedTagsSql } from "./marketplace-listings";
-import { hydrateSavedCards, toSavedCardSnapshots } from "./saved-cards";
+import { hydrateSavedCards, savedCardCatalogKeys, slimSavedCardSnapshots } from "./saved-cards";
 import { deleteScanImages } from "./scan-images";
 import { setScansCorrected } from "./scan-stats";
 import { emitCollectionCardsChanged, emitToSession } from "./session-stream";
@@ -95,18 +97,28 @@ export async function setCardsFoil(
       rows.map((row) => ({ ...scope, card: row.card as PlayingCardWithDistance })),
       { includeRaw: true },
     );
-    const swapped = [];
-    for (const [i, row] of rows.entries()) {
-      const foilPrinting = await findFoilPrinting(scope.gameKey, currentCards[i], input.foilType);
-      if (!foilPrinting) continue;
-      const saved = await toSavedCardSnapshots(scope, foilPrinting, null);
-      await tx
-        .update(collectionCards)
-        .set({ card: saved.card, cardId: foilPrinting.id })
-        .where(eq(collectionCards.id, row.id));
-      swapped.push(toScannedCard({ ...row, card: foilPrinting }));
-    }
-    return swapped;
+    const foilPrintings = await findFoilPrintings(tx, scope.gameKey, currentCards, input.foilType);
+    const swaps = rows.flatMap((row, i) => {
+      const foilPrinting = foilPrintings[i];
+      return foilPrinting ? [{ row, foilPrinting }] : [];
+    });
+    if (swaps.length === 0) return [];
+    const inCatalog = await findCatalogCardKeys(
+      swaps.flatMap(({ foilPrinting }) => savedCardCatalogKeys(scope, foilPrinting, null)),
+    );
+    const swappedCards = swaps.map(({ row, foilPrinting }) => ({
+      id: row.id,
+      card: slimSavedCardSnapshots(scope, foilPrinting, null, inCatalog).card,
+      card_id: foilPrinting.id,
+    }));
+    await tx.execute(sql`
+      UPDATE ${collectionCards} AS cc
+      SET card = swapped.card, card_id = swapped.card_id
+      FROM jsonb_to_recordset(${JSON.stringify(swappedCards)}::jsonb)
+        AS swapped(id int, card jsonb, card_id text)
+      WHERE cc.id = swapped.id AND cc.org_id = ${input.orgId}
+    `);
+    return swaps.map(({ row, foilPrinting }) => toScannedCard({ ...row, card: foilPrinting }));
   });
   return () => {
     emitToSession(input.orgId, input.collectionGuid, "cards_foil_changed", {
@@ -312,7 +324,7 @@ export async function logBulkCardsActivity(
 async function runCollectionCardsChunk(
   tx: Transaction,
   audit: AuditRecorder,
-  plan: CollectionCardsJobPlan,
+  plan: BulkJobPlanSettings<CollectionCardsJobPlan>,
   orgId: string,
   scanIds: string[],
   startIndex: number,
@@ -360,6 +372,8 @@ async function runCollectionCardsChunk(
 
 export const collectionCardsJobHandler: BulkJobHandler<CollectionCardsJobPlan> = {
   chunkSize: BULK_JOB_CHUNK_SIZE,
+  chunkSizeByAction: { foil: BULK_JOB_FOIL_CHUNK_SIZE },
+  finishChangesNonCardData: false,
   runChunk: (tx, audit, { job, items, startIndex }) =>
     runCollectionCardsChunk(tx, audit, job.plan, job.orgId, items, startIndex),
   async finish(_tx, audit, job) {

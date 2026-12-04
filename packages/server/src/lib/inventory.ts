@@ -6,7 +6,7 @@ import {
   type StatsValuePoint,
 } from "@magic-vault/shared";
 import { and, eq, sql } from "drizzle-orm";
-import { authQuery, db, type Transaction } from "../db";
+import { authQuery, db, pool, type Transaction } from "../db";
 import {
   fulfilmentOrders,
   intakeLots,
@@ -173,7 +173,7 @@ export function startInventorySnapshots(): void {
   let lastCompletedSnapshotDay: string | null = null;
   const run = () => {
     const snapshotDay = today();
-    if (lastCompletedSnapshotDay === snapshotDay) return;
+    if (lastCompletedSnapshotDay === snapshotDay || pool.totalCount === 0) return;
     snapshotBusinessOrgs()
       .then((everyOrgSnapshotted) => {
         if (everyOrgSnapshotted) lastCompletedSnapshotDay = snapshotDay;

@@ -1,10 +1,4 @@
-import {
-  toPriceSource,
-  type PlayingCardWithDistance,
-} from "@magic-vault/shared";
-import { eq } from "drizzle-orm";
-import { db } from "../../db";
-import { orgSettings } from "../../db/schema";
+import type { PlayingCardWithDistance } from "@magic-vault/shared";
 import {
   buildCardScannedEmbed,
   buildScanSessionStartEmbed,
@@ -12,6 +6,7 @@ import {
   sendDiscordNotification,
 } from "../../lib/discord";
 import { renderScanNotificationImage } from "../../lib/discord/scan-notification-image";
+import { loadDiscordScanNotificationSettings } from "../../lib/discord/scan-notification-settings";
 import { postMatchingNotificationRules } from "../../lib/notification-rules";
 import { enqueueScanNotification } from "../../lib/scan-notification-queue";
 import type { NotifyCardScannedParams } from "../../lib/interfaces/collections";
@@ -31,15 +26,9 @@ export function notifyCardScanned(params: NotifyCardScannedParams): void {
   } = params;
 
   enqueueScanNotification(async () => {
-    const row = await db.query.orgSettings.findFirst({
-      where: eq(orgSettings.orgId, orgId),
-      columns: {
-        discordGuildId: true,
-        discordNotifyOnScan: true,
-        priceSource: true,
-      },
-    });
-    if (!row?.discordGuildId) return;
+    const settings = await loadDiscordScanNotificationSettings(orgId, gameId);
+    if (!settings.guildId) return;
+    if (!settings.notifiesOnScan && settings.rules.length === 0) return;
 
     const { embed, referenceImageUrl } = buildCardScannedEmbed(card, {
       isFoil,
@@ -48,7 +37,7 @@ export function notifyCardScanned(params: NotifyCardScannedParams): void {
       gameName,
       collectionGuid,
       capturedImageDataUrl: capturedImageUrl,
-      priceSource: toPriceSource(row.priceSource),
+      priceSource: settings.priceSource,
     });
 
     let attachment: Promise<string | undefined> | null = null;
@@ -60,8 +49,7 @@ export function notifyCardScanned(params: NotifyCardScannedParams): void {
     };
 
     const ruleNotifications = postMatchingNotificationRules({
-      orgId,
-      gameId,
+      settings,
       card,
       scan: { isFoil, foilType },
       embed,
@@ -70,7 +58,7 @@ export function notifyCardScanned(params: NotifyCardScannedParams): void {
       console.error("[discord] Failed to post notification rules:", err);
     });
 
-    if (row.discordNotifyOnScan) {
+    if (settings.notifiesOnScan) {
       if (isNewSession) {
         const sortingLogicSummary = await buildSortingLogicSummary(
           orgId,

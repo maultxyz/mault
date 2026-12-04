@@ -167,6 +167,7 @@ export async function syncCardmarketPrices({
     products: 0,
     skippedGames: 0,
     failedGames: 0,
+    changedGameIds: [],
   };
 
   for (const [gameId, matchesProducts] of needsProducts) {
@@ -196,6 +197,7 @@ export async function syncCardmarketPrices({
         await download(guideUrl)
       ).json()) as CardmarketPriceGuideFile;
       await upsertPrices(gameId, guide.priceGuides);
+      result.changedGameIds.push(gameId);
 
       result.prices += guide.priceGuides.length;
       result.products += products;

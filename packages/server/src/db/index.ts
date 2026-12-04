@@ -1,9 +1,13 @@
-import { sql } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
+import { sql, type ExtractTablesWithRelations } from "drizzle-orm";
+import { drizzle, NodePgSession, NodePgTransaction } from "drizzle-orm/node-postgres";
+import { PgDialect } from "drizzle-orm/pg-core";
+import { Pool, type PoolClient } from "pg";
 import {
   DB_BACKGROUND_LOAD_QUERY_TIMEOUT_MS,
+  DB_IDLE_IN_TRANSACTION_SESSION_TIMEOUT_MS,
+  DB_IDLE_TIMEOUT_MS,
   DB_KEEPALIVE_INITIAL_DELAY_MS,
+  DB_TRANSACTION_STATEMENT_TIMEOUT_MS,
   ROLE_SWITCH_REFUSED_ERROR_CODES,
   ROW_LEVEL_SECURITY_OFF_VALUE,
 } from "../lib/constants/database";
@@ -20,7 +24,7 @@ function createPool(
     connectionString: process.env.DATABASE_URL!,
     ssl: process.env.DATABASE_SSL !== "false",
     max: maxConnections,
-    idleTimeoutMillis: parseInt(process.env.DB_IDLE_TIMEOUT_MS ?? "10000"),
+    idleTimeoutMillis: parseInt(process.env.DB_IDLE_TIMEOUT_MS ?? String(DB_IDLE_TIMEOUT_MS)),
     connectionTimeoutMillis: connectionTimeoutMs,
     query_timeout: queryTimeoutMs,
     keepAlive: true,
@@ -91,6 +95,60 @@ async function switchesToAuthenticatedRole(): Promise<boolean> {
   return hostedDatabaseAllowsAuthenticatedRole();
 }
 
+const transactionDialect = new PgDialect();
+const relationalSchema = {
+  fullSchema: db._.fullSchema,
+  schema: db._.schema as ExtractTablesWithRelations<typeof schema>,
+  tableNamesMap: db._.tableNamesMap,
+};
+
+const defaultTransactionSettings: Readonly<Record<string, string>> = {
+  statement_timeout: process.env.DB_TRANSACTION_STATEMENT_TIMEOUT_MS ?? String(DB_TRANSACTION_STATEMENT_TIMEOUT_MS),
+  idle_in_transaction_session_timeout:
+    process.env.DB_IDLE_IN_TRANSACTION_SESSION_TIMEOUT_MS ?? String(DB_IDLE_IN_TRANSACTION_SESSION_TIMEOUT_MS),
+};
+
+function transactionOnClient(client: PoolClient): Transaction {
+  const session = new NodePgSession<typeof schema, ExtractTablesWithRelations<typeof schema>>(
+    client,
+    transactionDialect,
+    relationalSchema,
+  );
+  return new NodePgTransaction<typeof schema, ExtractTablesWithRelations<typeof schema>>(
+    transactionDialect,
+    session,
+    relationalSchema,
+  );
+}
+
+function setConfigCalls(client: PoolClient, settings: Readonly<Record<string, string>>): string[] {
+  return Object.entries(settings).map(
+    ([name, value]) => `set_config(${client.escapeLiteral(name)}, ${client.escapeLiteral(value)}, true)`,
+  );
+}
+
+async function runConfiguredTransaction<T>(
+  buildSetupSelect: (client: PoolClient) => string,
+  callback: (tx: Transaction) => Promise<T>,
+): Promise<T> {
+  const client = await pool.connect();
+  let brokenConnectionError: Error | undefined;
+  try {
+    await client.query(`BEGIN; ${buildSetupSelect(client)}`);
+    const result = await callback(transactionOnClient(client));
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK").catch((rollbackError: unknown) => {
+      brokenConnectionError =
+        rollbackError instanceof Error ? rollbackError : new Error(String(rollbackError));
+    });
+    throw error;
+  } finally {
+    client.release(brokenConnectionError);
+  }
+}
+
 export async function authQuery<T>(
   jwtClaims: string,
   callback: (tx: Transaction) => Promise<T>,
@@ -98,31 +156,29 @@ export async function authQuery<T>(
 ): Promise<T> {
   const isLocalAuth = process.env.AUTH_PROVIDER === "local";
   const switchesRole = await switchesToAuthenticatedRole();
-  const extraSettings = sql.join(
-    Object.entries(transactionSettings).map(
-      ([name, value]) => sql`, set_config(${name}, ${value}, true)`,
-    ),
-  );
-  return db.transaction(async (tx) => {
-    await tx.execute(
-      !switchesRole
-        ? sql`SELECT set_config('request.jwt.claims', ${jwtClaims}, true)${extraSettings}`
-        : isLocalAuth
-          ? sql`SELECT set_config('request.jwt.claims', ${jwtClaims}, true), set_config('role', 'authenticated', true)${extraSettings}`
-          : sql`SELECT auth.user_id() IS NULL, set_config('request.jwt.claims', ${jwtClaims}, true), set_config('role', 'authenticated', true)${extraSettings}`,
-    );
-    return callback(tx);
-  });
+  const settings = { ...defaultTransactionSettings, ...transactionSettings };
+  return runConfiguredTransaction((client) => {
+    const claimsAndSettings = [
+      `set_config('request.jwt.claims', ${client.escapeLiteral(jwtClaims)}, true)`,
+      ...(switchesRole ? ["set_config('role', 'authenticated', true)"] : []),
+      ...setConfigCalls(client, settings),
+    ];
+    const userIdPreload = switchesRole && !isLocalAuth ? ["auth.user_id() IS NULL"] : [];
+    return `SELECT ${[...userIdPreload, ...claimsAndSettings].join(", ")}`;
+  }, callback);
 }
 
 export async function apiKeyQuery<T>(
   orgId: string,
   callback: (tx: Transaction) => Promise<T>,
 ): Promise<T> {
-  return db.transaction(async (tx) => {
-    await tx.execute(
-      sql`SELECT set_config('request.jwt.claims', ${JSON.stringify({ org_id: orgId })}, true), set_config('role', 'api_service', true)`,
-    );
-    return callback(tx);
-  });
+  return runConfiguredTransaction(
+    (client) =>
+      `SELECT ${[
+        `set_config('request.jwt.claims', ${client.escapeLiteral(JSON.stringify({ org_id: orgId }))}, true)`,
+        "set_config('role', 'api_service', true)",
+        ...setConfigCalls(client, defaultTransactionSettings),
+      ].join(", ")}`,
+    callback,
+  );
 }

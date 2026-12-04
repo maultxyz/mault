@@ -13,14 +13,17 @@ import {
 } from "@magic-vault/shared";
 import { authQuery } from "../../db";
 import { cardCatalogJoinSql } from "../../lib/card-catalog-sql";
+import { languagesOfGame } from "../../lib/card-match-index";
 import { CC_ALIAS_SQL_COLUMNS } from "../../lib/constants/card-prices";
 import {
   OWNED_CARD_SEARCH_CACHE_MAX_ENTRIES,
   OWNED_CARD_SEARCH_CACHE_TTL_MS,
 } from "../../lib/constants/collection-read-caches";
+import { ENGLISH_CARD_LANG } from "../../lib/constants/english-card-name-search";
 import { INVENTORY_CARD_FILTER } from "../../lib/constants/storage-locations";
 import { UUID_PATTERN } from "../../lib/constants/validation";
 import { createOrgReadCache } from "../../lib/org-read-cache";
+import { pgTextArray } from "../../lib/sql-arrays";
 import { containsLikePattern } from "../../lib/sql-like";
 import { matchesEnglishCardNameSql } from "../../lib/english-card-name-search";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
@@ -49,18 +52,45 @@ export const searchOwnedCardsRoute = new Hono<AppEnv>().get(
       orgId,
       JSON.stringify([query, limit, offset, gameKey, collectionGuid]),
       async () => {
-        const englishNameMatch = query
-          ? matchesEnglishCardNameSql(
-              {
-                gameKey: sql`g.key`,
-                lang: sql`COALESCE(cc.card_lang, col.lang)`,
-                setCode: sql`cc.card_set`,
-                collectorNumber: sql`cc.card_collector_number`,
-              },
-              query,
-            )
-          : undefined;
+        const cardLang = sql`COALESCE(cc.card_lang, col.lang)`;
+        const nonEnglishLanguages = gameKey
+          ? (await languagesOfGame(gameKey)).filter((language) => language !== ENGLISH_CARD_LANG)
+          : null;
+        const englishNameSubquery =
+          query && nonEnglishLanguages?.length !== 0
+            ? matchesEnglishCardNameSql(
+                {
+                  gameKey: sql`g.key`,
+                  lang: cardLang,
+                  setCode: sql`cc.card_set`,
+                  collectorNumber: sql`cc.card_collector_number`,
+                },
+                query,
+              )
+            : undefined;
+        const englishNameMatch =
+          englishNameSubquery && nonEnglishLanguages
+            ? sql`${cardLang} = ANY(${pgTextArray(nonEnglishLanguages)}::text[]) AND ${englishNameSubquery}`
+            : englishNameSubquery;
         const nameMatch = sql`lower(cc.card_name) LIKE ${containsLikePattern(query)}`;
+        const ownedCardsFrom = sql`
+          FROM collection_cards cc
+          JOIN collections col ON col.id = cc.collection_id AND col.is_deleted = false
+          LEFT JOIN games g ON g.id = col.game_id
+          LEFT JOIN intake_lots il ON il.id = cc.intake_lot_id`;
+        const ownedCardsFilter = sql`cc.org_id = ${orgId}
+          AND ${INVENTORY_CARD_FILTER}
+          ${gameKey ? sql`AND g.key = ${gameKey}` : sql``}
+          ${collectionGuid ? sql`AND col.guid = ${collectionGuid}` : sql``}`;
+        const searchMatch = !query
+          ? sql``
+          : englishNameMatch
+            ? sql`AND cc.id IN (
+                SELECT cc.id ${ownedCardsFrom} WHERE ${ownedCardsFilter} AND ${nameMatch}
+                UNION ALL
+                SELECT cc.id ${ownedCardsFrom} WHERE ${ownedCardsFilter} AND ${englishNameMatch}
+              )`
+            : sql`AND ${nameMatch}`;
         const rows = await authQuery(c.get("jwtClaims"), async (tx) => {
           const result = await tx.execute(sql`
             SELECT
@@ -78,17 +108,11 @@ export const searchOwnedCardsRoute = new Hono<AppEnv>().get(
               CASE WHEN sl.id IS NULL THEN NULL ELSE cc.location_position END AS location_position,
               sl.batch_size AS location_batch_size,
               CASE WHEN cc.location_id IS NULL AND cc.bin_emptied_at IS NULL THEN cc.bin_number END AS bin_number
-            FROM collection_cards cc
-            JOIN collections col ON col.id = cc.collection_id AND col.is_deleted = false
-            LEFT JOIN games g ON g.id = col.game_id
-            LEFT JOIN intake_lots il ON il.id = cc.intake_lot_id
+            ${ownedCardsFrom}
             LEFT JOIN storage_locations sl ON sl.id = cc.location_id AND sl.is_deleted = false
             ${cardCatalogJoinSql({ gameKey: sql`g.key`, lang: sql`col.lang` }, CC_ALIAS_SQL_COLUMNS)}
-            WHERE cc.org_id = ${orgId}
-              AND ${INVENTORY_CARD_FILTER}
-              ${query ? sql`AND ${englishNameMatch ? sql`(${nameMatch} OR ${englishNameMatch})` : nameMatch}` : sql``}
-              ${gameKey ? sql`AND g.key = ${gameKey}` : sql``}
-              ${collectionGuid ? sql`AND col.guid = ${collectionGuid}` : sql``}
+            WHERE ${ownedCardsFilter}
+              ${searchMatch}
             ORDER BY
               CASE WHEN starts_with(lower(cc.card_name), ${query}) THEN 0 ELSE 1 END,
               cc.card_name,

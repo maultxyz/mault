@@ -15,7 +15,7 @@ import {
   type RepriceCardInputs,
   type SellPriceConfig,
 } from "@magic-vault/shared";
-import { repriceInputsFromRow } from "../src/lib/reprice";
+import { pricingRuleTrendDays, repriceInputsFromRow } from "../src/lib/reprice";
 import type { RepriceCardRow } from "../src/lib/interfaces/reprice";
 
 const RULE_A = "11111111-1111-4111-8111-111111111111";
@@ -258,4 +258,22 @@ test("rules are described in plain language for both apps", () => {
   ]);
   assert.deepEqual(description.limits, ['summary.minPrice:{"price":"$1.00"}', "rounding.ninetyNine"]);
   assert.deepEqual(describePricingRule(rule({}), context).cards, ["summary.allCards"]);
+});
+
+test("reprice reads price history only for trend days an enabled rule filters on", () => {
+  assert.deepEqual([...pricingRuleTrendDays([rule({})])], []);
+  assert.deepEqual([...pricingRuleTrendDays([rule({ match: { trendDays: 30, minTrendPercent: 5 } })])], [30]);
+  assert.deepEqual(
+    [...pricingRuleTrendDays([rule({ isEnabled: false, match: { trendDays: 7, maxTrendPercent: -5 } })])],
+    [],
+  );
+  assert.deepEqual(
+    [
+      ...pricingRuleTrendDays([
+        rule({ match: { trendDays: 7, maxTrendPercent: -5 } }),
+        rule({ id: RULE_B, match: { trendDays: 30, minTrendPercent: 10 } }),
+      ]),
+    ].sort(),
+    [30, 7],
+  );
 });

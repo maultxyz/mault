@@ -81,4 +81,8 @@ export interface CardAuditSnapshot {
 
 export type CardAuditScope = number[] | { where: SQL };
 
+export interface CardAuditChain {
+  snapshots: CardAuditSnapshot[] | null;
+}
+
 export type AuditedTransactionCallback<T> = (tx: Transaction, audit: AuditRecorder) => Promise<T>;

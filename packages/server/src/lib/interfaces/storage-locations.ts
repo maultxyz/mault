@@ -29,11 +29,10 @@ export interface FillLocationRow {
   usedSlots: number;
 }
 
-export interface MoveCardsToLocationInput {
+export type MoveCardsToLocationInput = {
   orgId: string;
   locationId: number;
-  scanIds: string[];
-}
+} & ({ scanIds: string[] } | { collectionCardIds: number[] });
 
 export interface BinStackRow {
   kind: "card" | "unmatched";
