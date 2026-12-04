@@ -858,6 +858,10 @@
       "none": "Aucune organisation ajoutée."
     },
     "flags": {
+      "rollerCleaning": {
+        "name": "Nettoyage des rouleaux",
+        "description": "Un bouton Nettoyer les rouleaux dans la barre de Réglage du trieur, qui fait tourner l'alimentation jusqu'à ce que vous l'arrêtiez pour pouvoir essuyer les rouleaux (web, application mobile et hôte Raspberry Pi)."
+      },
       "marketplaceListings": {
         "name": "Annonces sur les places de marché",
         "description": "Prête à mettre en vente, badges, tags et filtres des cartes en vente, le panneau de mise en vente d'Achat et vente, et l'API de l'extension Mault Pricing Tool."

@@ -1,4 +1,17 @@
 {
+  "rollerCleaning": {
+    "servicePrompt": {
+      "title": "Marquer {{name}} comme entretenue ?",
+      "description": "Cela réinitialise son rappel d’entretien dans État des trieuses : le décompte de cartes repart de maintenant.",
+      "confirm": "Marquer comme entretenue",
+      "cancel": "Pas maintenant",
+      "serviced": "Entretien enregistré"
+    },
+    "start": "Nettoyer les rouleaux",
+    "stop": "Arrêter les rouleaux",
+    "activeTitle": "Les rouleaux tournent",
+    "activeDescription": "Tenez un chiffon humide et non pelucheux contre les rouleaux. Appuyez sur Arrêter les rouleaux quand ils sont propres."
+  },
   "page": {
     "title": "Réglage du trieur",
     "subtitle": "Suis ces étapes dans l'ordre pour préparer un trieur."

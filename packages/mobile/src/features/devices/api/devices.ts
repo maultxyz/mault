@@ -56,6 +56,11 @@ export function resolveDevice(hardwareId: string): Promise<Device> {
   return unwrap(apiPost<Result<Device>>("/api/devices/resolve", { hardwareId }));
 }
 
+export async function markDeviceServiced(deviceGuid: string): Promise<void> {
+  const result = await apiPost<Result<null>>(`/api/business/fleet/${deviceGuid}/serviced`);
+  if (!result.success) throw new Error(result.message ?? "Request failed.");
+}
+
 export function createSorterLink(deviceGuid: string): Promise<SorterLinkCredentials> {
   return unwrap(apiPost<Result<SorterLinkCredentials>>(`/api/devices/${deviceGuid}/sorter-link`));
 }

@@ -10,6 +10,7 @@ import { Pill } from "@/components/ui/pill";
 import { SaveBar } from "@/components/ui/save-bar";
 import { SectionHeader } from "@/components/ui/section-header";
 import { useCalibration } from "@/features/calibration/api/use-calibration";
+import { useRollerCleaning } from "@/features/calibration/api/use-roller-cleaning";
 import { FeederPanel } from "@/features/calibration/components/feeder-panel";
 import { ModuleCard } from "@/features/calibration/components/module-card";
 import { ModuleCardSkeleton } from "@/features/calibration/components/module-card-skeleton";
@@ -26,6 +27,10 @@ export default function CalibrateScreen() {
   const sorter = useSorter();
   const state = useCalibration();
   const retract = useRetractCard();
+  const rollers = useRollerCleaning(
+    state.isReady && !state.isTesting && !retract.isRetracting,
+    state.feederValues.speed,
+  );
   const canEmergencyStop = isFirmwareFeatureSupported(sorter.firmwareVersion, "emergencyStop");
   const stopSorter = () => {
     AccessibilityInfo.announceForAccessibility(t("scan.pause.emergency-stop.title"));
@@ -130,6 +135,22 @@ export default function CalibrateScreen() {
               onPress={() => void retract.retractCard(state.applyDraftsToDevice)}
             />
           </View>
+          {rollers.isRollerCleaningEnabled ? (
+            <Button
+              variant={rollers.isCleaningRollers ? "primary" : "secondary"}
+              icon={rollers.isCleaningRollers ? "stop" : "spray"}
+              label={t(rollers.isCleaningRollers ? "calibration.rollerCleaning.stop" : "calibration.rollerCleaning.start")}
+              disabled={!rollers.isCleaningRollers && (!state.isReady || state.isTesting || retract.isRetracting)}
+              onPress={rollers.isCleaningRollers ? rollers.finishCleaningRollers : rollers.startCleaningRollers}
+            />
+          ) : null}
+          {rollers.isCleaningRollers ? (
+            <Callout
+              tone="warning"
+              title={t("calibration.rollerCleaning.activeTitle")}
+              description={t("calibration.rollerCleaning.activeDescription")}
+            />
+          ) : null}
           {retract.retractLockedReason ? (
             <AppText size="xs" tone="secondary">
               {retract.retractLockedReason}

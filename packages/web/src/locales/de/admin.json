@@ -858,6 +858,10 @@
       "none": "Keine Organisationen hinzugefügt."
     },
     "flags": {
+      "rollerCleaning": {
+        "name": "Rollenreinigung",
+        "description": "Eine Schaltfläche Rollen reinigen in der Leiste von Sortierer einrichten, die die Zuführung dreht, bis du sie stoppst, damit die Rollen abgewischt werden können (Web, mobile App und Raspberry-Pi-Host)."
+      },
       "marketplaceListings": {
         "name": "Marktplatz-Angebote",
         "description": "Bereit zum Einstellen, Abzeichen, Tags und Filter für eingestellte Karten, der Bereich zum Einstellen unter Kaufen und Verkaufen sowie die API der Erweiterung Mault Pricing Tool."

@@ -858,6 +858,10 @@
       "none": "No organizations added."
     },
     "flags": {
+      "rollerCleaning": {
+        "name": "Roller cleaning",
+        "description": "A Clean rollers button in the Sorter setup toolbar that spins the feeder until you stop it, so the rollers can be wiped (web, mobile app and Raspberry Pi host)."
+      },
       "marketplaceListings": {
         "name": "Marketplace listings",
         "description": "Ready to list, listed badges, tags and filters, the Buy and sell listing panel, and the Mault Pricing Tool extension's API."

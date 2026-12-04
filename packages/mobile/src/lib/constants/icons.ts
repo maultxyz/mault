@@ -86,6 +86,7 @@ import IconFilter from "@tabler/icons-react-native/IconFilter";
 import IconSearch from "@tabler/icons-react-native/IconSearch";
 import IconShieldCheck from "@tabler/icons-react-native/IconShieldCheck";
 import IconSparkles from "@tabler/icons-react-native/IconSparkles";
+import IconSpray from "@tabler/icons-react-native/IconSpray";
 import IconGift from "@tabler/icons-react-native/IconGift";
 import IconTestPipe from "@tabler/icons-react-native/IconTestPipe";
 import IconTransfer from "@tabler/icons-react-native/IconTransfer";
@@ -168,6 +169,7 @@ export const ICONS = {
   filter: IconFilter,
   condition: IconShieldCheck,
   sparkles: IconSparkles,
+  spray: IconSpray,
   gift: IconGift,
   stamp: IconStar,
   selfTest: IconChecks,
