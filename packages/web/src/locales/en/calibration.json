@@ -575,6 +575,12 @@
       "body": "These delays control how a card is pushed off this module. The defaults suit most sorters, so only change them if cards are pushed before the paddle is down or the pusher pulls back too early. Hover the info icons for what each one does.",
       "testHint": "Use the push test to watch a full push with these values. It runs on an empty module.",
       "offlineHint": "Push tests need a connected sorter. You can tune these later from Sorter setup."
+    },
+    "finished": {
+      "title": "Sorter set up",
+      "description": "Next, line up the camera on the card, then decide which cards go in which bin.",
+      "cameraSettings": "Camera settings",
+      "sortingRules": "Sorting rules"
     }
   },
   "connectionSettings": {

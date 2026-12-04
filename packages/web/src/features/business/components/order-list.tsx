@@ -95,10 +95,15 @@ export function OrderList({
               </span>
               <span className="flex w-full items-center justify-between gap-2 text-xs tabular-nums text-foreground/70">
                 <span>
-                  {t("orders.allocatedOf", {
-                    allocated: order.allocated,
-                    quantity: order.quantity,
-                  })}
+                  {order.status === "open" && order.picked > 0
+                    ? t("orders.pickedOf", {
+                        picked: order.picked,
+                        allocated: order.allocated,
+                      })
+                    : t("orders.allocatedOf", {
+                        allocated: order.allocated,
+                        quantity: order.quantity,
+                      })}
                 </span>
                 <span>{formatDay(order.createdAt)}</span>
               </span>

@@ -60,7 +60,9 @@ export async function refreshCardPrices({
           id: cardImageVectors.id,
           cardId: cardImageVectors.cardId,
           lang: cardImageVectors.lang,
-          data: cardImageVectors.data,
+          data: adapter.priceRefreshDataSql
+            ? sql<unknown>`${adapter.priceRefreshDataSql}`
+            : cardImageVectors.data,
         })
         .from(cardImageVectors)
         .where(

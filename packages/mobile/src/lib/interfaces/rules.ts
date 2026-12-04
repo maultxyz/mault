@@ -11,6 +11,7 @@ import type {
   PresetWorkflow,
   PresetWorkflowStep,
   RepackSlot,
+  RuleWarning,
 } from "@magic-vault/shared";
 
 export interface BinSaveInput {
@@ -88,6 +89,21 @@ export interface RuleGroupEditorProps {
   disabled?: boolean;
 }
 
+export interface BinLandingPreviewProps {
+  binNumber: number;
+  bins: BinConfig[];
+  binSet: BinSet | undefined;
+  fieldDefinitions: FieldMeta[];
+  collectionGuid: string;
+}
+
+export interface RuleListSectionProps {
+  bins: BinConfig[];
+  fieldDefinitions: FieldMeta[];
+  warnings: RuleWarning[];
+  onOpenBin: (binNumber: number) => void;
+}
+
 export interface RulesData {
   collection: Collection | null;
   gameGuid: string | undefined;
@@ -109,6 +125,7 @@ export interface ConditionSheetProps {
   isNew: boolean;
   fieldDefinitions: FieldMeta[];
   freeformOptions: boolean;
+  usesBuilder?: boolean;
   onSave: (condition: BinCondition) => void;
   onRemove?: () => void;
   onClose: () => void;
@@ -118,6 +135,7 @@ export interface ConditionRowProps {
   condition: BinCondition;
   fieldDefinitions: FieldMeta[];
   disabled?: boolean;
+  usesBuilder?: boolean;
   onPress: () => void;
 }
 
@@ -133,6 +151,8 @@ export interface BinRowProps {
   bins: BinConfig[];
   fieldDefinitions: FieldMeta[];
   summary?: string;
+  usesBuilder?: boolean;
+  warnings?: string[];
   onPress: () => void;
 }
 

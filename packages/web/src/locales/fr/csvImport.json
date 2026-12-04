@@ -171,7 +171,8 @@
       "cards_one": "{{count}} carte",
       "cards_other": "{{count}} cartes",
       "created_one": "Préparation créée",
-      "created_other": "{{count}} préparations créées"
+      "created_other": "{{count}} préparations créées",
+      "creating": "Création de la préparation {{index}} sur {{total}}…"
     },
     "actions": {
       "back": "Retour",

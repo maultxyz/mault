@@ -52,8 +52,16 @@ export const MOBILE_ICON_TILE_CLASS =
 export const MOBILE_SECTION_LABEL_CLASS =
   "font-heading text-sm leading-tight font-semibold text-foreground";
 export const MOBILE_SECTION_CLASS = "flex flex-col gap-2";
-export const MOBILE_SEARCH_INPUT_CLASS =
-  "h-11 rounded-lg pl-10 text-base";
+export const DEFERRED_SEARCH_INPUT_ICON_CLASS = {
+  desktop: "left-2.5",
+  mobile: "left-3",
+  responsive: "left-2.5 max-md:left-3",
+} as const;
+export const DEFERRED_SEARCH_INPUT_FIELD_CLASS = {
+  desktop: "pl-8",
+  mobile: "h-11 rounded-lg pl-10 text-base",
+  responsive: "pl-8 max-md:pl-10",
+} as const;
 export const MOBILE_ICON_BUTTON_CLASS =
   "size-10 shrink-0 rounded-lg border-border bg-card text-foreground hover:bg-foreground/6 active:bg-foreground/6 dark:bg-border/30 dark:hover:bg-border/30 aria-expanded:bg-foreground/6 [&_svg:not([class*='size-'])]:size-5";
 export const MOBILE_CIRCLE_BUTTON_CLASS =

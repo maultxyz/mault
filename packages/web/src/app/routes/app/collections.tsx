@@ -1,4 +1,5 @@
 import { IconBadge } from "@/components/icon-badge";
+import { DeferredSearchInput } from "@/components/deferred-search-input";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { EmptyState } from "@/components/empty-state";
 import { LoadErrorCallout } from "@/components/load-error-callout";
@@ -9,7 +10,6 @@ import { LibraryValueModeSwitch } from "@/features/library/components/library-va
 import { useCollectionChanges } from "@/features/library/api/use-collection-changes";
 import type { LibraryValueMode } from "@/lib/interfaces/library";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
 import { useCollections } from "@/features/collections/api/use-collections";
@@ -36,11 +36,11 @@ import {
   IconAlbum,
   IconEraser,
   IconPlus,
-  IconSearch,
   IconTrash,
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
+import { LIBRARY_VALUE_MODE_STORAGE_KEY } from "@/lib/constants/cards";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import type { Collection } from "@magic-vault/shared";
@@ -67,7 +67,23 @@ export default function CollectionsPage() {
   const viewersByGuid = useSessionViewersByGuid();
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [valueMode, setValueMode] = useState<LibraryValueMode>("value");
+  const [valueMode, setStoredValueMode] = useState<LibraryValueMode>(() => {
+    try {
+      return localStorage.getItem(LIBRARY_VALUE_MODE_STORAGE_KEY) === "change"
+        ? "change"
+        : "value";
+    } catch {
+      return "value";
+    }
+  });
+  const setValueMode = (mode: LibraryValueMode) => {
+    setStoredValueMode(mode);
+    try {
+      localStorage.setItem(LIBRARY_VALUE_MODE_STORAGE_KEY, mode);
+    } catch {
+      return;
+    }
+  };
   const changeOf = useCollectionChanges(valueMode === "change");
   const filteredCollections = collections.filter((collection) =>
     collection.name.toLowerCase().includes(searchQuery.trim().toLowerCase()),
@@ -245,18 +261,13 @@ export default function CollectionsPage() {
       >
         {!isLoading && collections.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            <div className="relative min-w-48 flex-1">
-              <IconSearch className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-foreground/70" />
-              <Input
-                type="search"
-                aria-label={t("page.searchPlaceholder")}
-                placeholder={t("page.searchPlaceholder")}
-                data-hotkey-search
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-8"
-              />
-            </div>
+            <DeferredSearchInput
+              value={searchQuery}
+              onValueChange={setSearchQuery}
+              placeholder={t("page.searchPlaceholder")}
+              isHotkeySearchTarget
+              className="min-w-48"
+            />
             <LibraryValueModeSwitch value={valueMode} onChange={setValueMode} />
           </div>
         )}

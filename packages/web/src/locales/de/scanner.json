@@ -91,7 +91,8 @@
     },
     "deviceTestFailed": {
       "title": "Gerätetest fehlgeschlagen",
-      "description": "Verbunden, aber keine Antwort erhalten. Versuche eine erneute Verbindung."
+      "description": "Verbunden, aber keine Antwort erhalten. Prüfe Stromversorgung und Firmware auf der Seite Verbindung und verbinde dich dann neu.",
+      "openSetup": "Firmware prüfen"
     },
     "servoDriverMissing": {
       "title": "Servotreiber nicht erkannt",
@@ -196,7 +197,11 @@
       "noReply": "Der Sortierer ist verbunden, hat aber nicht geantwortet. Prüfe, ob er eingeschaltet ist und läuft, und versuche es dann erneut.",
       "busy": "Der Sortierer ist gerade mit einem Scan beschäftigt. Beende den Scan und versuche es dann erneut."
     },
-    "firmwareOutdatedBannerPi": "Der integrierte Controller verwendet {{version}}; diese Mault-Installation enthält {{latest}}. Starte Mault auf dem Pi neu, um die mitgelieferte Controller-Software zu laden."
+    "firmwareOutdatedBannerPi": "Der integrierte Controller verwendet {{version}}; diese Mault-Installation enthält {{latest}}. Starte Mault auf dem Pi neu, um die mitgelieferte Controller-Software zu laden.",
+    "usbUnsupported": {
+      "title": "Dieser Browser kann nicht über USB verbinden",
+      "description": "Nutze Chrome oder Edge auf einem Computer oder verbinde den Sortierer über WLAN."
+    }
   },
   "sessionMonitor": {
     "connectionLost": "Verbindung zur Sitzung verloren."
@@ -273,7 +278,8 @@
       "notReady": "Der Sortierer ist nicht bereit. Verbinde ihn erneut oder entferne die Karte von Hand.",
       "markCleared": "Als behoben markieren",
       "dropped": "Karten abgeworfen. Markiere den Stau als behoben, um weiterzumachen.",
-      "stillBlocked": "Modul {{module}} erkennt noch eine Karte. Entferne sie und markiere den Stau dann als behoben."
+      "stillBlocked": "Modul {{module}} erkennt noch eine Karte. Entferne sie und markiere den Stau dann als behoben.",
+      "recalibrate": "Modul {{module}} neu kalibrieren"
     },
     "jamCleared": {
       "title": "Stau behoben",
@@ -314,7 +320,8 @@
       "description": "Der Scanner-Tab wurde ausgeblendet, daher wurden Scannen und automatisches Zuführen pausiert. Die Kameravorschau friert ein, solange der Tab nicht sichtbar ist. Drücke Fortsetzen, um weiterzumachen.",
       "desktopAppHint": "Die MAULT Desktop-App scannt weiter, während ihr Fenster im Hintergrund ist.",
       "desktopAppLink": "Desktop-App herunterladen"
-    }
+    },
+    "retryFeed": "Erneut einziehen"
   },
   "documentTitle": {
     "sorting": "Sortierung: {{setName}}",
@@ -433,7 +440,9 @@
       "flatbed": "Flachbett"
     },
     "setFlatbedCardPosition": "Kartenposition auf dem Glas festlegen",
-    "setUpFeederCard": "Kartenseite und Ausrichtung"
+    "setUpFeederCard": "Kartenseite und Ausrichtung",
+    "connectUsbUnsupported": "Über USB verbinden (nur Chrome oder Edge)",
+    "cameraSettings": "Kameraeinstellungen"
   },
   "phoneCamera": {
     "scanDescription": "Scanne diesen QR-Code mit deinem Telefon oder öffne den Link, damit es als Kamera dieses Scanners verwendet werden kann.",
@@ -472,7 +481,7 @@
     "identifyingCard": "Karte wird identifiziert…",
     "settling": "Warten, bis die Karte zur Ruhe kommt…",
     "paused": "Scanner pausiert.",
-    "duplicate": "Gleiche Karte erneut gescannt - verwende Erneut hinzufügen, um sie trotzdem hinzuzufügen.",
+    "duplicate": "Dieselbe Karte erneut gescannt. Drücke „Erneut hinzufügen“, um sie trotzdem hinzuzufügen.",
     "noMatch": "Karte nicht erkannt - versuche Erneut scannen oder passe die Beleuchtung an.",
     "faceUpHint": "Karten sollten mit der Vorderseite nach oben liegen",
     "noCameraTitle": "Keine Kamera verbunden",
@@ -482,7 +491,13 @@
     "showQrCode": "QR-Code anzeigen",
     "sensorBlocked": "Der Sensor von Modul {{module}} erkennt eine Karte, daher wurde der Selbsttest nicht ausgeführt.",
     "resolveSensorBlocked": "Beheben",
-    "documentScannerReady": "Dokumentenscanner bereit. Lege Karten in den Scanner und starte das Scannen."
+    "documentScannerReady": "Dokumentenscanner bereit. Lege Karten in den Scanner und starte das Scannen.",
+    "notTested": "Sortierer verbunden, aber nicht getestet",
+    "runTest": "Test starten",
+    "openSorterSetup": "Sortierer einrichten",
+    "pausedBecause": "Pausiert: {{reason}}",
+    "showJamOptions": "Stau beheben",
+    "setCatchAll": "Auffangfach festlegen"
   },
   "sessionErrorsPanel": {
     "heading": "Fehler"
@@ -596,7 +611,8 @@
       "removeFailed_other": "{{count}} Karten konnten nicht entfernt werden. Versuche es erneut."
     },
     "showInGrid": "Im Kartenraster anzeigen",
-    "showInGridFailed": "Die Einstellung konnte nicht gespeichert werden. Versuche es erneut."
+    "showInGridFailed": "Die Einstellung konnte nicht gespeichert werden. Versuche es erneut.",
+    "enterPicks": "Als {{name}} erkennen"
   },
   "binStatusMeter": {
     "heading": "Fach-Füllstände",
@@ -679,8 +695,8 @@
   "feederError": {
     "title": "Zuführerfehler"
   },
-  "feederCommandFailedDescription": "Zuführbefehl konnte nicht gesendet werden.",
-  "feederTimeoutDescription": "Der Zuführer hat nicht rechtzeitig geantwortet.",
+  "feederCommandFailedDescription": "Der Einzugsbefehl konnte nicht gesendet werden. Prüfe Kabel oder WLAN-Verbindung des Sortierers und versuche es erneut.",
+  "feederTimeoutDescription": "Der Einzug hat nicht rechtzeitig geantwortet. Prüfe, ob der Kartenschacht klemmt, und versuche es erneut.",
   "feederUnexpectedResponseDescription": "Unerwartete Antwort vom Zuführer.",
   "totalCards": "Karten gesamt",
   "unique": "Einzigartig",
@@ -697,8 +713,8 @@
   "isScanningTooltip": "{{name}} scannt gerade",
   "cameraAccessError": "Kamera konnte nicht aufgerufen werden. Bitte überprüfe dein Gerät.",
   "staleDeviceDialog": {
-    "title": "Diese Organisation war lange nicht verbunden",
-    "description": "Die Kalibrierung dieses Geräts wurde seit über 30 Tagen nicht geändert. Führe den Selbsttest wie gewohnt aus oder kalibriere zuerst, um sicherzustellen, dass alles noch zur physischen Hardware passt.",
+    "title": "Kalibrierung ist über 30 Tage alt",
+    "description": "Die Kalibrierung dieses Sortierers wurde seit über 30 Tagen nicht geändert. Führe den Selbsttest so aus oder prüfe zuerst die Kalibrierung. Danach wirst du 30 Tage lang nicht mehr gefragt.",
     "runTest": "Test trotzdem ausführen",
     "calibrateFirst": "Zuerst kalibrieren"
   },
@@ -1397,5 +1413,10 @@
     "exitFullscreen": "Vollbild beenden",
     "reconnecting": "Verbindung wird wiederhergestellt...",
     "newestAnnouncement": "Gerade gescannt: {{name}}"
+  },
+  "feederErrorReasons": {
+    "moduleOneLoaded": "In Modul 1 liegt schon eine Karte. Scanne oder entferne sie und ziehe dann erneut ein.",
+    "busy": "Der Sortierer war noch mit seiner letzten Bewegung beschäftigt. Versuche es gleich noch einmal.",
+    "other": "Der Sortierer meldet: {{error}}"
   }
 }

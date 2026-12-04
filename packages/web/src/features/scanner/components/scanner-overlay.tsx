@@ -5,6 +5,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useWifiSorters } from "@/features/scanner/api/use-wifi-sorters";
+import { useSerial } from "@/features/scanner/api/use-serial";
+import { CALIBRATE_PATH } from "@/lib/constants/calibration";
 import type { ScannerOverlayProps } from "@/lib/interfaces/scanner";
 import { cn } from "@/lib/utils";
 import {
@@ -27,7 +29,11 @@ import { DOWNLOAD_PATH } from "@/lib/constants/download";
 import { ConnectSorterMenuItems } from "@/features/scanner/components/connect-sorter-menu-items";
 import { CameraMenuItems } from "@/features/scanner/components/camera-menu-items";
 import { flatbedInstruction } from "@/features/scanner/lib/flatbed-instruction";
-import { FLATBED_OVERRIDDEN_STATUSES } from "@/lib/constants/scanner";
+import {
+  CATCH_ALL_WARNING_HIDDEN_STATUSES,
+  FLATBED_OVERRIDDEN_STATUSES,
+} from "@/lib/constants/scanner";
+import { SORTING_RULES_PATH } from "@/lib/constants/bins";
 
 const statusPill = cva(
   "border text-xs px-2 py-1 flex flex-row gap-1.5 items-center text-foreground",
@@ -74,6 +80,8 @@ export function ScannerOverlay({
   onResolveSensorBlocked,
   firmwareVersion,
   hasCatchAll,
+  pauseReason,
+  pauseFix,
   autoFeed,
   cameraSource,
   phonePairingStatus,
@@ -96,6 +104,7 @@ export function ScannerOverlay({
   region = "all",
 }: ScannerOverlayProps) {
   const { t } = useTranslation("scanner");
+  const { isTestRunning, runTest } = useSerial();
   const hasWifiSorters = useWifiSorters(false).sorters.length > 0;
   const isPhoneMode = cameraSource === "phone";
   const pillPlacement = region === "status-strip" ? "strip" : "overlay";
@@ -302,11 +311,30 @@ export function ScannerOverlay({
       );
     }
 
-    if (isConnected && !isReady) {
+    if (isConnected && !isReady && isTestRunning) {
       return (
         <StatusPill placement={pillPlacement} variant="loading">
           <IconLoader2 className="size-3.5 animate-spin shrink-0" />
           <span>{t("scannerOverlay.testingScanner")}</span>
+        </StatusPill>
+      );
+    }
+
+    if (isConnected && !isReady) {
+      return (
+        <StatusPill placement={pillPlacement} variant="warning">
+          <IconAlertTriangle className="size-3.5 shrink-0" />
+          <span className="flex-1">{t("scannerOverlay.notTested")}</span>
+          <Button onClick={() => void runTest()}>
+            {t("scannerOverlay.runTest")}
+          </Button>
+          <Button
+            variant="secondary"
+            nativeButton={false}
+            render={<Link to={CALIBRATE_PATH} />}
+          >
+            {t("scannerOverlay.openSorterSetup")}
+          </Button>
         </StatusPill>
       );
     }
@@ -320,11 +348,18 @@ export function ScannerOverlay({
       );
     }
 
-    if (!hasCatchAll) {
+    if (!hasCatchAll && !CATCH_ALL_WARNING_HIDDEN_STATUSES.includes(status)) {
       return (
         <StatusPill placement={pillPlacement} variant="warning">
           <IconAlertTriangle className="size-3.5 shrink-0" />
-          <span>{t("scannerOverlay.noCatchAllBin")}</span>
+          <span className="flex-1">{t("scannerOverlay.noCatchAllBin")}</span>
+          <Button
+            variant="secondary"
+            nativeButton={false}
+            render={<Link to={SORTING_RULES_PATH} />}
+          >
+            {t("scannerOverlay.setCatchAll")}
+          </Button>
         </StatusPill>
       );
     }
@@ -405,8 +440,21 @@ export function ScannerOverlay({
         );
       case "paused":
         return (
-          <StatusPill placement={pillPlacement}>
-            {t("scannerOverlay.paused")}
+          <StatusPill
+            placement={pillPlacement}
+            variant={pauseReason ? "warning" : "default"}
+          >
+            {pauseReason && <IconAlertTriangle className="size-3.5 shrink-0" />}
+            <span className={pauseFix ? "flex-1" : undefined}>
+              {pauseReason
+                ? t("scannerOverlay.pausedBecause", { reason: pauseReason })
+                : t("scannerOverlay.paused")}
+            </span>
+            {pauseFix && (
+              <Button variant="secondary" onClick={pauseFix.onClick}>
+                {pauseFix.label}
+              </Button>
+            )}
           </StatusPill>
         );
       case "duplicate":

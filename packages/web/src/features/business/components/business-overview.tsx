@@ -39,6 +39,7 @@ import {
   BUSINESS_OVERVIEW_VIEW_PARAM,
   BUSINESS_OVERVIEW_VIEWS,
   BUSINESS_SECTION_PATHS,
+  READY_PICKS_PATH,
   SHOP_CATALOGS_PATH,
   INTAKE_PATH,
   intakeLotPath,
@@ -273,7 +274,11 @@ function BusinessOverviewBody({ overview }: BusinessOverviewBodyProps) {
               {attention.map((item) => (
                 <BusinessOverviewRow
                   key={item.key}
-                  to={BUSINESS_SECTION_PATHS[item.section]}
+                  to={
+                    item.key === "readyToComplete"
+                      ? READY_PICKS_PATH
+                      : BUSINESS_SECTION_PATHS[item.section]
+                  }
                   icon={BUSINESS_ATTENTION_ICONS[item.key]}
                   title={t(`overview.attention.${item.key}.title`, { count: item.count })}
                   description={t(`overview.attention.${item.key}.detail`, { count: item.count })}

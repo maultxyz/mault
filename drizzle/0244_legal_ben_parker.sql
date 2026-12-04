@@ -1,0 +1,1 @@
+ALTER TABLE "trade_offers" ADD COLUMN "offered_cards_added_at" timestamp;

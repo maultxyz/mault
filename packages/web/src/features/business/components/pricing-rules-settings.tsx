@@ -67,7 +67,19 @@ export function PricingRulesSettings({
         ))}
       </ol>
       {rulesChanged && !hasUnsavedChanges && (
-        <Callout variant="warning">{t("pricingRules.changedSinceReprice")}</Callout>
+        <Callout
+          variant="warning"
+          action={
+            access?.canManageSettings ? (
+              <Button variant="outline" onClick={() => setIsRepriceOpen(true)}>
+                <IconWand />
+                {t("pricingRules.reprice")}
+              </Button>
+            ) : undefined
+          }
+        >
+          {t("pricingRules.changedSinceReprice")}
+        </Callout>
       )}
       {isMobile && <Callout variant="info">{t("pricingRules.editOnDesktop")}</Callout>}
       <ol className="flex flex-col divide-y rounded-lg bg-foreground/6" data-tour="pricing-rules-list">

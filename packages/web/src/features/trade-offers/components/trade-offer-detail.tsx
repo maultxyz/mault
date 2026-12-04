@@ -38,6 +38,9 @@ import {
 } from "@magic-vault/shared";
 import { IconCash, IconCheck, IconChecks, IconLoader2, IconX } from "@tabler/icons-react";
 import { useState } from "react";
+import { TradeOfferReceivedCards } from "@/features/trade-offers/components/trade-offer-received-cards";
+import { useHotkeys } from "@/hooks/use-hotkeys";
+import { HotkeyHint } from "@/components/hotkey-hint";
 import { useTranslation } from "react-i18next";
 
 export function TradeOfferDetail({ offer }: TradeOfferDetailProps) {
@@ -68,6 +71,11 @@ export function TradeOfferDetail({ offer }: TradeOfferDetailProps) {
         date: formatDate(offer.createdAt),
       });
   const isBusy = respond.isPending || picking.finish.isPending;
+  const canRespondByKey = isPending && !isBusy && confirmation === null;
+  useHotkeys({
+    tradeAccept: canRespondByKey ? () => setConfirmation("accept") : undefined,
+    tradeDecline: canRespondByKey ? () => setConfirmation("decline") : undefined,
+  });
 
   const confirm = () => {
     if (confirmation === "finish") {
@@ -94,10 +102,12 @@ export function TradeOfferDetail({ offer }: TradeOfferDetailProps) {
           <IconX />
         )}
         {t("tradeOffers.decline")}
+        <HotkeyHint id="tradeDecline" />
       </Button>
       <Button className="max-md:flex-1" disabled={isBusy} onClick={() => setConfirmation("accept")}>
         {respond.isPending && respond.variables?.accepts ? <IconLoader2 className="animate-spin motion-reduce:animate-none" /> : <IconCheck />}
         {t("tradeOffers.accept")}
+        <HotkeyHint id="tradeAccept" />
       </Button>
     </>
   ) : isPicking ? (
@@ -183,6 +193,7 @@ export function TradeOfferDetail({ offer }: TradeOfferDetailProps) {
         </div>
         <TradeOfferValueSummary offer={offer} />
       </div>
+      <TradeOfferReceivedCards offer={offer} />
       {sideTabs}
       <div className="grid items-start gap-3 md:grid-cols-2 md:gap-2">
         {isPicking ? (

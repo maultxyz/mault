@@ -196,6 +196,13 @@ export const CALIBRATION_SECTIONS = [
 export const CALIBRATION_LIVE_DETECTION_INTERVAL_MS = 200;
 
 export const CALIBRATE_PATH = "/app/calibrate";
+export const CALIBRATE_MODULE_PARAM = "module";
+export const SORTER_CONNECTION_SETUP_PATH = `${CALIBRATE_PATH}/connection`;
+export const CAMERA_SETTINGS_PATH = `${CALIBRATE_PATH}/scan-region`;
+export const calibrateModulePath = (module: number) =>
+  `${CALIBRATE_PATH}/calibration?${CALIBRATE_MODULE_PARAM}=${module}`;
+export const calibrateModuleElementId = (module: number) =>
+  `calibrate-module-${module}`;
 
 export const PRINTING_SCORE_FORM_ID = "camera-printing-score-form";
 export const PRINTING_SCORE_RESULTS_HEADING_ID = "camera-printing-score-results-heading";

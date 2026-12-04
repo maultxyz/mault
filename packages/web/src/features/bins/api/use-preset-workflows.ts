@@ -1,5 +1,7 @@
 import {
+  addPresetWorkflowPass,
   createPresetWorkflow,
+  removePresetWorkflowPass,
   deletePresetWorkflow,
   enterPresetWorkflowStep,
   presetWorkflowsQueryKey,
@@ -82,6 +84,22 @@ export function usePresetWorkflows() {
     onError: () => toast.error(t("presetWorkflows.toasts.switchFailed")),
   });
 
+  const addPassMutation = useMutation({
+    mutationFn: addPresetWorkflowPass,
+    onError,
+  });
+
+  const removePassMutation = useMutation({
+    mutationFn: ({
+      stepGuid,
+      deletePreset,
+    }: {
+      stepGuid: string;
+      deletePreset: boolean;
+    }) => removePresetWorkflowPass(stepGuid, deletePreset),
+    onError,
+  });
+
   const enterStep = async (
     workflow: PresetWorkflow,
     step: PresetWorkflowStep,
@@ -97,7 +115,11 @@ export function usePresetWorkflows() {
     workflows,
     isLoading,
     activeWorkflow: activeWorkflowForGame(allWorkflows, gameGuid),
-    isSaving: saveMutation.isPending || createMutation.isPending,
+    isSaving:
+      saveMutation.isPending ||
+      createMutation.isPending ||
+      addPassMutation.isPending ||
+      removePassMutation.isPending,
     isEntering: enterMutation.isPending,
     enterStep,
     start: (workflow: PresetWorkflow) => {
@@ -110,6 +132,30 @@ export function usePresetWorkflows() {
         .catch(() => null);
       if (!result) return null;
       return applyWorkflows(result) ? (result.createdGuid ?? null) : null;
+    },
+    addPass: async (pass: Parameters<typeof addPresetWorkflowPass>[0]) => {
+      const result = await addPassMutation.mutateAsync(pass).catch(() => null);
+      if (!result) return null;
+      if (!result.success || !result.data) {
+        toast.error(result.message || t("presetWorkflows.toasts.saveFailed"));
+        return null;
+      }
+      queryClient.setQueryData(presetWorkflowsQueryKey, result.data.workflows);
+      queryClient.setQueryData(binsQueryOptions.queryKey, result.data.presets);
+      return result.createdPresetGuid ?? null;
+    },
+    removePass: async (stepGuid: string, deletePreset: boolean) => {
+      const result = await removePassMutation
+        .mutateAsync({ stepGuid, deletePreset })
+        .catch(() => null);
+      if (!result) return { removed: false, nextPresetGuid: null };
+      if (!result.success || !result.data) {
+        toast.error(result.message || t("presetWorkflows.toasts.saveFailed"));
+        return { removed: false, nextPresetGuid: null };
+      }
+      queryClient.setQueryData(presetWorkflowsQueryKey, result.data.workflows);
+      queryClient.setQueryData(binsQueryOptions.queryKey, result.data.presets);
+      return { removed: true, nextPresetGuid: result.nextPresetGuid ?? null };
     },
     rename: (workflow: PresetWorkflow, name: string) =>
       save(() => updatePresetWorkflow(workflow.guid, { name })),

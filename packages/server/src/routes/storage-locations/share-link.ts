@@ -12,6 +12,7 @@ import { storageLocations } from "../../db/schema";
 import {
   allowsLongShareLinks,
   parseShareLinkExpiryDays,
+  parseShareLinkLabel,
   parseShareLinkPurpose,
   shareLinkExpiresInMinutes,
 } from "../../lib/share-link-policy";
@@ -21,7 +22,14 @@ import { forgetSharedStorageReads } from "../../lib/shared-storage-reads-cache";
 import { issueShareLink, revokeShareLinksForSubject } from "../../lib/share-links";
 import { forgetVerifiedStorageShareLinks } from "../../lib/storage-share-links";
 import type { ShareLinkRequestBody } from "../../lib/interfaces/share-tokens";
-import { rejectAccountChangesWhileImpersonating, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import {
+  isPlatformStaff,
+  rejectAccountChangesWhileImpersonating,
+  requireAuth,
+  requireOrg,
+  type AppEnv,
+} from "../../middleware/auth";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 import { orgHasFeature } from "../../lib/plan-config";
 import { STORAGE_LOCKED_RESULT } from "../../lib/constants/plan-access";
 import { STORAGE_LOCATION_NOT_FOUND_MESSAGE } from "../../lib/constants/storage-locations";
@@ -66,6 +74,16 @@ export const storageShareLinkRoute = new Hono<AppEnv>()
     if (!purpose) {
       return c.json({ success: false, message: "Invalid link type." }, 400);
     }
+    const requestedLabel = parseShareLinkLabel(body.label);
+    if (requestedLabel === undefined) {
+      return c.json({ success: false, message: "Invalid link label." }, 400);
+    }
+    const label = isFeatureEnabled("shareLinkLabels", {
+      orgId,
+      isStaff: await isPlatformStaff(c.get("userId")),
+    })
+      ? requestedLabel
+      : null;
     const result = await auditedQuery(c, async (tx, audit) => {
       if (!(await orgHasFeature(tx, orgId, "storage"))) {
         return STORAGE_LOCKED_RESULT;
@@ -92,6 +110,7 @@ export const storageShareLinkRoute = new Hono<AppEnv>()
         requiresGuestAccount,
         expiresInMinutes: shareLinkExpiresInMinutes(purpose, allowsLongLinks, expiresInDays, lengths),
         createdByUserId: c.get("userId"),
+        label,
       });
       const data: StorageShareLink = {
         guid: linkGuid,

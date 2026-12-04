@@ -18,6 +18,7 @@ export function OrgPickerModal() {
   const { t } = useTranslation("companies");
   const [showCreate, setShowCreate] = useState(false);
   const { orgs, activeOrg, isLoading, setActiveOrg } = useOrg();
+  const isCreateFormShown = showCreate || orgs.length === 0;
 
   const form = useForm<OrganizationNameFormValues>({
     resolver: zodResolver(organizationNameFormSchema),
@@ -63,7 +64,7 @@ export function OrgPickerModal() {
           </Button>
         ))}
 
-        {!showCreate ? (
+        {!isCreateFormShown ? (
           <Button
             variant="ghost"
             className="justify-start"

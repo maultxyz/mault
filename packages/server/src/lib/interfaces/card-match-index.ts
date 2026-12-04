@@ -145,6 +145,13 @@ export interface CardMatchSegmentEntry {
   reloadRequested: boolean;
   checkedAt: number;
   lastUsedAt: number;
+  pendingCatalogChange: PendingCatalogChange | null;
+}
+
+export interface PendingCatalogChange {
+  signature: string;
+  changedAt: number;
+  firstChangedAt: number;
 }
 
 export interface CardMatchSegmentSignature {

@@ -7,10 +7,12 @@ import {
 } from "@tanstack/react-query";
 import {
   COLLECTION_CARDS_INCLUDE_UNMATCHED_PARAM,
+  COLLECTION_CARDS_RAW_CARD_DATA_MAIN_ONLY,
   COLLECTION_CARDS_RAW_CARD_DATA_NONE,
   COLLECTION_CARDS_RAW_CARD_DATA_PARAM,
   COLLECTION_CARDS_SUMMARY_REFRESHING_POLL_MS,
   EMPTY_CARD_FILTERS,
+  RULE_PREVIEW_STALE_MS,
   SCAN_SAVE_CARD_LISTS_REFRESH_MS,
   cardsPageWithScannedCard,
   cardsQueryListsNewestScansFirst,
@@ -313,3 +315,19 @@ export function revokeMonitorLinks(guid: string): Promise<unknown> {
   return unwrap(apiPost<Result<unknown>>(`/api/collections/${guid}/monitor-link/revoke`));
 }
 
+export const rulePreviewCardsQueryOptions = (guid: string) =>
+  queryOptions({
+    queryKey: ["collection-cards", guid, "rule-preview"] as const,
+    queryFn: () =>
+      unwrap(
+        apiGet<Result<CollectionCardsPage>>(
+          `/api/collections/${guid}/cards?${new URLSearchParams({
+            filters: JSON.stringify(EMPTY_CARD_FILTERS),
+            page: "0",
+            [COLLECTION_CARDS_RAW_CARD_DATA_PARAM]: COLLECTION_CARDS_RAW_CARD_DATA_MAIN_ONLY,
+            [COLLECTION_CARDS_ALTERNATIVES_PARAM]: COLLECTION_CARDS_ALTERNATIVES_COUNT_ONLY,
+          })}`,
+        ),
+      ),
+    staleTime: RULE_PREVIEW_STALE_MS,
+  });

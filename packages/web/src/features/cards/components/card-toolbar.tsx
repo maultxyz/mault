@@ -8,9 +8,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
 import { WatcherStack } from "@/components/ui/watcher-stack";
 import { CardViewOptionsDrawer } from "@/features/cards/components/card-view-options-drawer";
+import { CardSearchInput } from "@/features/cards/components/card-search-input";
 import { ClearCardQueryButton } from "@/features/cards/components/clear-card-query-button";
 import type { CardToolbarProps } from "@/lib/interfaces/cards";
 import {
@@ -20,7 +20,6 @@ import {
   IconFileImport,
   IconListCheck,
   IconPhotoUp,
-  IconSearch,
   IconTrash,
 } from "@tabler/icons-react";
 import { useState } from "react";
@@ -30,6 +29,7 @@ import { EMPTY_CARD_FILTERS } from "@magic-vault/shared";
 export function CardToolbar({
   searchQuery,
   onSearchChange,
+  isLoadingCards = false,
   sortKey,
   onSortChange,
   sortableFields,
@@ -85,18 +85,11 @@ export function CardToolbar({
         {watchers && watchers.length > 0 && (
           <WatcherStack watchers={watchers} />
         )}
-        <div className="relative min-w-0 flex-1">
-          <IconSearch className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-foreground/70" />
-          <Input
-            type="search"
-            aria-label={t("cardPicker.searchLabel")}
-            placeholder={t("cardToolbar.searchPlaceholder")}
-            data-hotkey-search
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            className="pl-8"
-          />
-        </div>
+        <CardSearchInput
+          value={searchQuery}
+          onChange={onSearchChange}
+          isLoading={isLoadingCards}
+        />
         <ClearCardQueryButton
           searchQuery={searchQuery}
           activeFilterCount={activeFilterCount}

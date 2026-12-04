@@ -24,6 +24,7 @@ export interface ShareLinkOptions {
   showsScans: boolean;
   requireGuestContact: boolean;
   requireGuestAccount: boolean;
+  label: string;
 }
 
 export interface ShareLinkDialogProps {

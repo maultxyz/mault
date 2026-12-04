@@ -2,12 +2,17 @@ import { Button } from "@/components/ui/button";
 import { SELECTION_ACTION_BAR_BUTTON_CLASS } from "@/lib/constants/card-grid";
 import type { SelectionActionBarProps } from "@/lib/interfaces/cards";
 import { cn } from "@/lib/utils";
+import { HotkeyHint } from "@/components/hotkey-hint";
+import { IconLoader2 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 export function SelectionActionBar({
   selectedCount,
   selectionLabel,
   onClear,
+  onSelectAll,
+  selectAllLabel,
+  isSelectingAll = false,
   children,
   className,
 }: SelectionActionBarProps) {
@@ -31,6 +36,18 @@ export function SelectionActionBar({
         >
           {t("cardGrid.clear")}
         </Button>
+        {onSelectAll && (
+          <Button
+            variant="ghost"
+            className={SELECTION_ACTION_BAR_BUTTON_CLASS}
+            disabled={isSelectingAll}
+            onClick={onSelectAll}
+          >
+            {isSelectingAll && <IconLoader2 className="animate-spin motion-reduce:animate-none" />}
+            {selectAllLabel ?? t("cardGrid.selectAll")}
+            <HotkeyHint id="selectAll" />
+          </Button>
+        )}
         {children}
       </div>
     </div>

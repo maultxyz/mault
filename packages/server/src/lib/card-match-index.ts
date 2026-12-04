@@ -3,6 +3,10 @@ import { setImmediate as yieldToEventLoop } from "node:timers/promises";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { readCardMatchSnapshot, saveCardMatchSnapshot } from "./card-match-snapshots";
 import {
+  isPendingCatalogChangeDue,
+  withObservedCatalogSignature,
+} from "./card-match-reload-delay";
+import {
   cardMatchFlagsSql,
   fillCardMatchFlagsInBackground,
   storedOrComputedFlagSql,
@@ -263,6 +267,7 @@ function reloadSegment(entry: CardMatchSegmentEntry): Promise<void> {
       entry.segment = segment;
       entry.signature = signature;
       entry.cardsTableWriteCount = cardsTableWriteCount;
+      entry.pendingCatalogChange = null;
       evictIdleSegmentsOverBudget();
     })
     .finally(() => {
@@ -326,10 +331,21 @@ function revalidateSegmentInBackground(entry: CardMatchSegmentEntry) {
       const signature = await loadSegmentSignature(entry.gameKey, entry.lang);
       if (signature.value === entry.signature) {
         entry.cardsTableWriteCount = cardsTableWriteCount;
+        entry.pendingCatalogChange = null;
         return undefined;
       }
-      clearCatalogReadCaches();
-      clearCachedCatalogCards();
+      const now = Date.now();
+      const pending = withObservedCatalogSignature(
+        entry.pendingCatalogChange,
+        signature.value,
+        now,
+      );
+      if (pending !== entry.pendingCatalogChange) {
+        clearCatalogReadCaches();
+        clearCachedCatalogCards();
+      }
+      entry.pendingCatalogChange = pending;
+      if (!isPendingCatalogChangeDue(pending, now)) return undefined;
       return reloadSegment(entry);
     })
     .catch(logReloadFailure(entry));
@@ -350,6 +366,7 @@ function segmentEntry(gameKey: string, lang: string): CardMatchSegmentEntry {
       reloadRequested: false,
       checkedAt: 0,
       lastUsedAt: 0,
+      pendingCatalogChange: null,
     };
     segmentEntries.set(key, entry);
   }

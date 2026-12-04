@@ -18,7 +18,10 @@ import {
   IconRefresh,
   IconRotateClockwise2,
   IconScan,
+  IconSettings,
 } from "@tabler/icons-react";
+import { Link } from "react-router-dom";
+import { CAMERA_SETTINGS_PATH } from "@/lib/constants/calibration";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
@@ -79,6 +82,10 @@ export function CameraMenuItems({
     {!cameras.length && <DropdownMenuItem disabled>{t("camera.piUnavailable")}</DropdownMenuItem>}
     <DropdownMenuSeparator />
     {refreshListItem}
+    <DropdownMenuItem render={<Link to={CAMERA_SETTINGS_PATH} />}>
+      <IconSettings />
+      {t("scannerMenu.cameraSettings")}
+    </DropdownMenuItem>
   </>;
 
   return (
@@ -175,6 +182,10 @@ export function CameraMenuItems({
         {phonePairingStatus === "connected"
           ? t("scannerMenu.phoneCameraConnected")
           : t("usePhoneAsCamera")}
+      </DropdownMenuItem>
+      <DropdownMenuItem render={<Link to={CAMERA_SETTINGS_PATH} />}>
+        <IconSettings />
+        {t("scannerMenu.cameraSettings")}
       </DropdownMenuItem>
     </>
   );

@@ -67,5 +67,34 @@
       "change": "Änderung"
     },
     "noChange": "Noch kein Verlauf"
+  },
+  "setupChecklist": {
+    "title": "Einrichtung",
+    "progress": "{{done}} von {{total}} erledigt",
+    "dismiss": "Einrichtungs-Checkliste ausblenden",
+    "done": "Erledigt",
+    "notDone": "Noch offen",
+    "steps": {
+      "collection": {
+        "title": "Sammlung anlegen",
+        "description": "Gescannte Karten werden in einer Sammlung gespeichert.",
+        "action": "Sammlungen"
+      },
+      "firstScan": {
+        "title": "Erste Karte scannen",
+        "description": "Wähle im Kameramenü des Scanners eine Kamera und halte dann eine Karte darunter oder lass den Sortierer eine einziehen.",
+        "action": "Scannen starten"
+      },
+      "sorter": {
+        "title": "Sortierer einrichten",
+        "description": "Nur wenn du einen hast. Überspringe das, wenn du von Hand scannst.",
+        "action": "Sortierer einrichten"
+      },
+      "sortingRules": {
+        "title": "Sortierregeln wählen",
+        "description": "Lege fest, welche Karten in welches Fach kommen.",
+        "action": "Sortierregeln"
+      }
+    }
   }
 }

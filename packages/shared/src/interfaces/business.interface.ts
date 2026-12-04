@@ -211,6 +211,8 @@ export type OrderSource = "tcgplayer" | "shopify" | "generic";
 
 export type FulfilmentOrderStatus = "open" | "fulfilled" | "cancelled";
 
+export type FulfilmentOrderListFilter = FulfilmentOrderStatus | "ready";
+
 export interface OrderLineInput {
   name: string;
   setCode?: string | null;

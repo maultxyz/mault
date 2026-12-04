@@ -27,8 +27,10 @@ import { useRulesData } from "@/features/rules/api/use-rules-data";
 import { AlphabetPassCard } from "@/features/rules/components/alphabet-pass-card";
 import { PresetStageCard } from "@/features/rules/components/preset-stage-card";
 import { BinRow } from "@/features/rules/components/bin-row";
-import { binModeSummaries } from "@/features/rules/lib/rules";
-import { binSetMode } from "@magic-vault/shared";
+import { RuleListSection } from "@/features/rules/components/rule-list-section";
+import { useRulesBuilderEnabled } from "@/features/rules/api/use-rules-builder-enabled";
+import { binModeSummaries, ruleWarningText } from "@/features/rules/lib/rules";
+import { binSetMode, findRuleWarnings } from "@magic-vault/shared";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { SPACING } from "@/lib/constants/theme";
 
@@ -38,6 +40,12 @@ export default function RulesScreen() {
   const { collection, sets, activeSet, bins, fieldDefinitions } = data;
   const mode = binSetMode(activeSet);
   const summaries = binModeSummaries(activeSet, mode, bins, t);
+  const usesBuilder = useRulesBuilderEnabled();
+  const ruleWarnings =
+    usesBuilder && activeSet
+      ? findRuleWarnings(bins).filter((warning) => warning.kind === "noCatchAll" || mode === "rules")
+      : [];
+  const showsRuleList = usesBuilder && mode === "rules";
   const [pickerOpen, setPickerOpen] = useState(false);
   const picker = usePresetPicker();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -213,7 +221,24 @@ export default function RulesScreen() {
           {mode === "alphabet" && activeSet?.isActive ? <AlphabetPassCard set={activeSet} bins={bins} /> : null}
           {activeSet?.isActive ? <PresetStageCard /> : null}
 
-          {activeSet ? (
+          {ruleWarnings.length > 0 ? (
+            <Callout
+              tone="warning"
+              title={t("rules.builder.warnings.title", { count: ruleWarnings.length })}
+              description={ruleWarnings.map((warning) => ruleWarningText(warning, t)).join("\n")}
+            />
+          ) : null}
+
+          {activeSet && showsRuleList ? (
+            <RuleListSection
+              bins={bins}
+              fieldDefinitions={fieldDefinitions}
+              warnings={ruleWarnings}
+              onOpenBin={(binNumber) =>
+                router.push({ pathname: "/rules/[binNumber]", params: { binNumber: String(binNumber) } })
+              }
+            />
+          ) : activeSet ? (
             <View style={{ gap: SPACING.sm }}>
               <SectionHeader title={t("rules.bins")} />
               <ListGroup>
@@ -224,6 +249,10 @@ export default function RulesScreen() {
                     bins={bins}
                     fieldDefinitions={fieldDefinitions}
                     summary={summaries.get(bin.binNumber)}
+                    usesBuilder={usesBuilder}
+                    warnings={ruleWarnings
+                      .filter((warning) => warning.binNumber === bin.binNumber)
+                      .map((warning) => ruleWarningText(warning, t))}
                     onPress={() =>
                       router.push({ pathname: "/rules/[binNumber]", params: { binNumber: String(bin.binNumber) } })
                     }

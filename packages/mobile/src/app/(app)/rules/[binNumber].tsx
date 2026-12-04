@@ -26,6 +26,8 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { TextField } from "@/components/ui/text-field";
 import { useRulesData } from "@/features/rules/api/use-rules-data";
 import { RuleGroupEditor } from "@/features/rules/components/rule-group-editor";
+import { BinLandingPreview } from "@/features/rules/components/bin-landing-preview";
+import { useRulesBuilderEnabled } from "@/features/rules/api/use-rules-builder-enabled";
 import { RuleGroupSkeleton } from "@/features/rules/components/rule-group-skeleton";
 import { binSchema } from "@/features/rules/lib/bin-schema";
 import { emptyRules, modeLocksBinRules, overflowSourcesFor, overflowTargetsFor } from "@/features/rules/lib/rules";
@@ -54,6 +56,7 @@ export default function BinEditorScreen() {
   const navigation = useNavigation();
   const queryClient = useQueryClient();
   const {
+    collection,
     gameGuid,
     activeSet,
     bins,
@@ -105,6 +108,26 @@ export default function BinEditorScreen() {
   const maxCopies = form.watch("maxCopies");
   const maxCopiesBy = form.watch("maxCopiesBy");
   const draftRules = form.watch("rules");
+  const draftOverridePriority = form.watch("overridePriority");
+  const usesBuilder = useRulesBuilderEnabled();
+  const previewBins = useMemo(
+    () =>
+      bins.map((config) =>
+        config.binNumber === binNumber && draftRules
+          ? {
+              ...config,
+              rules: draftRules,
+              isCatchAll,
+              isDisabled: !isCatchAll && isDisabled,
+              isOverride: !isCatchAll && isOverride,
+              overridePriority: draftOverridePriority,
+            }
+          : isCatchAll && config.isCatchAll
+            ? { ...config, isCatchAll: false }
+            : config,
+      ),
+    [bins, binNumber, draftRules, isCatchAll, isDisabled, isOverride, draftOverridePriority],
+  );
   const { errors } = form.formState;
   const maxCardsError =
     errors.maxCards?.message ??
@@ -442,6 +465,15 @@ export default function BinEditorScreen() {
                     }
                   />
                 )}
+                {usesBuilder && mode === "rules" && collection ? (
+                  <BinLandingPreview
+                    binNumber={binNumber}
+                    bins={previewBins}
+                    binSet={activeSet}
+                    fieldDefinitions={fieldDefinitions}
+                    collectionGuid={collection.guid}
+                  />
+                ) : null}
               </View>
             ) : null}
 
@@ -468,8 +500,10 @@ export default function BinEditorScreen() {
                   name="isOverride"
                   render={({ field }) => (
                     <SwitchRow
-                      title={t("rules.advanced.overrideLabel")}
-                      description={t("rules.advanced.overrideDescription")}
+                      title={usesBuilder ? t("rules.builder.checkFirst.label") : t("rules.advanced.overrideLabel")}
+                      description={
+                        usesBuilder ? t("rules.builder.checkFirst.description") : t("rules.advanced.overrideDescription")
+                      }
                       value={field.value}
                       disabled={readOnly}
                       onValueChange={field.onChange}

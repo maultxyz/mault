@@ -1,7 +1,7 @@
 import { CountDot } from "@/components/count-dot";
+import { DeferredSearchInput } from "@/components/deferred-search-input";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-is-mobile";
-import { Input } from "@/components/ui/input";
 import { DynamicDialog } from "@/components/ui/responsive-dialog";
 import {
   publicCardsFacetsQueryOptions,
@@ -29,6 +29,7 @@ import {
   parsePriceInput,
 } from "@/features/public-cards/lib/public-card-filters";
 import { useDebouncedSearchParamText } from "@/hooks/use-debounced-search-param-text";
+import { CARD_LIST_SEARCH_DEBOUNCE_MS } from "@/lib/constants/timing";
 import {
   clearPublicCardPriceSearchParams,
   readPageNumberSearchParam,
@@ -70,7 +71,7 @@ import {
   type PublicCardFilters,
   type PublicCardSort,
 } from "@magic-vault/shared";
-import { IconAdjustmentsHorizontal, IconSearch } from "@tabler/icons-react";
+import { IconAdjustmentsHorizontal } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -98,6 +99,7 @@ export function PublicCardBrowser({
     debouncedText: debouncedSearchText,
   } = useDebouncedSearchParamText(PUBLIC_CARD_SEARCH_QUERY_PARAM, {
     paramNamesClearedOnChange: PUBLIC_CARD_PARAM_NAMES_CLEARED_ON_TEXT_CHANGE,
+    debounceMs: 0,
   });
   const {
     text: minPriceInput,
@@ -359,24 +361,18 @@ export function PublicCardBrowser({
           </div>
         </div>
         <div className="flex w-full min-w-0 items-center gap-1.5">
-          <div className="relative min-w-0 flex-1">
-            <IconSearch
-              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-foreground/70 max-md:left-3"
-              aria-hidden
-            />
-            <Input
-              type="search"
-              placeholder={t("publicBrowse.searchPlaceholder")}
-              aria-label={t("publicBrowse.searchPlaceholder")}
-              maxLength={PUBLIC_CARDS_SEARCH_MAX_LENGTH}
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                if (openScanId || showsComposer) leaveCardForResults();
-              }}
-              className="pl-8 max-md:pl-10"
-            />
-          </div>
+          <DeferredSearchInput
+            value={search}
+            onValueChange={setSearch}
+            onDraftChange={() => {
+              if (openScanId || showsComposer) leaveCardForResults();
+            }}
+            placeholder={t("publicBrowse.searchPlaceholder")}
+            maxLength={PUBLIC_CARDS_SEARCH_MAX_LENGTH}
+            delayMs={CARD_LIST_SEARCH_DEBOUNCE_MS}
+            isLoading={cards.isPlaceholderData}
+            variant="responsive"
+          />
           {isMobile && (
             <>
               <TradeOfferHeaderButton isIconOnly />
@@ -412,7 +408,14 @@ export function PublicCardBrowser({
           {sidebarTop}
           {filterPanel}
         </aside>
-        <div ref={resultsRef} className="min-w-0 flex-1 overflow-y-auto p-4 md:px-3 md:py-2">
+        <div
+          ref={resultsRef}
+          aria-busy={cards.isPlaceholderData}
+          className={cn(
+            "min-w-0 flex-1 overflow-y-auto p-4 transition-opacity duration-150 motion-reduce:transition-none md:px-3 md:py-2",
+            cards.isPlaceholderData && "opacity-60",
+          )}
+        >
           <PublicCardResults
             info={info}
             page={cards.data}

@@ -42,6 +42,12 @@ import {
 } from "@/lib/constants/bins";
 import { emptyRuleGroup } from "@/lib/rule-groups";
 import {
+  binFormValuesFromConfig,
+  binFormValuesMatch,
+  binSaveInputFromForm,
+  isClaimedOverflowBin,
+} from "@/features/bins/lib/bin-drafts";
+import {
   binConfigSchema,
   type BinConfigFormValues,
 } from "@/schemas/sort-bins.schema";
@@ -54,15 +60,20 @@ import {
   getRepackPackBins,
   isOverflowTarget,
   OVERRIDE_PRIORITY_MAX,
-  parseDecklist,
   REPACK_UNIQUE_BY_NAME,
   REPACK_UNIQUE_BY_PRINTING,
+  binCheckOrder,
+  moveCheckedFirstBin,
   sortOverrideBins,
   sortRepackPackBins,
+  type CheckFirstMoveDirection,
 } from "@magic-vault/shared";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IconArrowsExchange } from "@tabler/icons-react";
+import { useShowsRuleList } from "@/features/bins/api/use-shows-rule-list";
 import { BinRuleTransferDialog } from "@/features/bins/components/bin-rule-transfer-dialog";
+import { BinMatchPreview } from "@/features/bins/components/bin-match-preview";
+import { CheckFirstOrderControl } from "@/features/bins/components/check-first-order-control";
 import { Controller, useForm, type Resolver } from "react-hook-form";
 import type {
   BinConfigPanelProps,
@@ -86,12 +97,23 @@ function groupOverridesByPriority(order: BinConfig[]): BinConfig[][] {
   }, []);
 }
 
-export function BinConfigPanel({ showTitle = true }: BinConfigPanelProps) {
+export function BinConfigPanel({
+  showTitle = true,
+  hidesRules = false,
+}: BinConfigPanelProps) {
   const { t } = useTranslation("bins");
   const {
     selectedConfig: config,
     save,
-    configs,
+    saveAsync,
+    configs: savedConfigs,
+    draftConfigs: configs,
+    keepsBinDrafts,
+    usesRuleBuilder,
+    binDrafts,
+    setBinDraft,
+    clearBinDrafts,
+    setSelectedBin,
     apiDocsUrl,
     isPending,
     fieldDefinitions,
@@ -102,6 +124,8 @@ export function BinConfigPanel({ showTitle = true }: BinConfigPanelProps) {
     selectedSet,
   } = useBinConfigs();
 
+  const showsRuleList = useShowsRuleList();
+  const ordersByFlow = keepsBinDrafts && showsRuleList;
   const autoAssignField = effectiveMode.autoAssignField;
   const autoAssignFieldLabel =
     ruleFieldDefinitions.find((f) => f.field === autoAssignField)?.label ??
@@ -125,35 +149,45 @@ export function BinConfigPanel({ showTitle = true }: BinConfigPanelProps) {
     },
   });
 
-  useEffect(() => {
-    form.reset({
-      isCatchAll: config.isCatchAll ?? false,
-      isOverride: config.isOverride ?? false,
-      overridePriority: config.overridePriority ?? null,
-      repackPriority: config.isCatchAll ? null : (config.repackPriority ?? null),
-      isDisabled: !config.isCatchAll && !!config.isDisabled,
-      rules:
-        config.rules.conditions.length > 0 ? config.rules : emptyRuleGroup(),
-      maxCopies: config.maxCopies ?? null,
-      maxCopiesBy: config.maxCopiesBy ?? REPACK_UNIQUE_BY_PRINTING,
-      maxCards: config.maxCards ?? null,
-      overflowBin: config.overflowBin ?? null,
-      lowMatchPercent: config.isCatchAll
-        ? (config.lowMatchPercent ?? null)
-        : null,
-      pickList:
-        config.pickList && !config.isCatchAll
-          ? {
-              mode: config.pickList.mode,
-              decklist: formatDecklist(config.pickList.entries),
-            }
-          : null,
-    });
-  }, [config, form]);
+  const binDraftsRef = useRef(binDrafts);
+  const configRef = useRef(config);
 
   useEffect(() => {
-    setBinFormDirty(form.formState.isDirty);
-  }, [form.formState.isDirty, setBinFormDirty]);
+    binDraftsRef.current = binDrafts;
+    configRef.current = config;
+  });
+
+  useEffect(() => {
+    if (!keepsBinDrafts) return;
+    const binNumber = config.binNumber;
+    const subscription = form.watch(() => {
+      const values = form.getValues();
+      setBinDraft(
+        binNumber,
+        binFormValuesMatch(values, binFormValuesFromConfig(configRef.current))
+          ? null
+          : values,
+      );
+    });
+    return () => subscription.unsubscribe();
+  }, [form, config.binNumber, keepsBinDrafts, setBinDraft]);
+
+  useEffect(() => {
+    const draft = keepsBinDrafts
+      ? binDraftsRef.current[config.binNumber]
+      : undefined;
+    form.reset(binFormValuesFromConfig(config));
+    if (draft) form.reset(draft, { keepDefaultValues: true });
+  }, [config, form, keepsBinDrafts]);
+
+  const hasBinDrafts = Object.keys(binDrafts).length > 0;
+  const hasUnsavedChanges = keepsBinDrafts
+    ? hasBinDrafts || form.formState.isDirty
+    : form.formState.isDirty;
+
+  useEffect(() => {
+    setBinFormDirty(hasUnsavedChanges);
+  }, [hasUnsavedChanges, setBinFormDirty]);
 
   useEffect(() => () => setBinFormDirty(false), [setBinFormDirty]);
 
@@ -175,6 +209,15 @@ export function BinConfigPanel({ showTitle = true }: BinConfigPanelProps) {
     [configs, config.binNumber],
   );
 
+  const saveContextFor = useCallback(
+    (binNumber: number) => ({
+      rulesLocked,
+      autoAssignField,
+      isClaimedOverflow: isClaimedOverflowBin(configs, binNumber),
+    }),
+    [rulesLocked, autoAssignField, configs],
+  );
+
   const handleSave = useCallback(
     (values: BinConfigFormValues) => {
       if (!values.isCatchAll && isOnlyCatchAll) {
@@ -183,78 +226,58 @@ export function BinConfigPanel({ showTitle = true }: BinConfigPanelProps) {
         });
         return;
       }
-      const keepsRole = !!config.isCatchAll === values.isCatchAll;
-      if (rulesLocked) {
-        save({
-          binNumber: config.binNumber,
-          rules: keepsRole ? config.rules : emptyRuleGroup(),
-          isCatchAll: values.isCatchAll,
-          isOverride: !values.isCatchAll && config.isOverride,
-          overridePriority: keepsRole
-            ? (config.overridePriority ?? null)
-            : null,
-          lowMatchPercent: values.isCatchAll ? values.lowMatchPercent : null,
-          maxCopies: values.isCatchAll ? null : (config.maxCopies ?? null),
-          maxCopiesBy: values.isCatchAll ? null : (config.maxCopiesBy ?? null),
-          maxCards: values.maxCards,
-          isDisabled: !values.isCatchAll && values.isDisabled,
-          repackPriority: values.isCatchAll ? null : values.repackPriority,
-        });
-        return;
-      }
-      if (values.pickList && !values.isCatchAll) {
-        save({
-          binNumber: config.binNumber,
-          rules: emptyRuleGroup(),
-          isCatchAll: false,
-          isOverride: false,
-          overridePriority: null,
-          lowMatchPercent: null,
-          maxCopies: null,
-          maxCopiesBy: null,
-          maxCards: values.maxCards,
-          overflowBin: null,
-          isDisabled: values.isDisabled,
-          pickList: {
-            mode: values.pickList.mode,
-            entries: parseDecklist(values.pickList.decklist),
-          },
-        });
-        return;
-      }
-      const claimed = !values.isCatchAll && overflowSources.length > 0;
-      const isOverride = !values.isCatchAll && !claimed && values.isOverride;
-      save({
-        binNumber: config.binNumber,
-        rules: claimed ? emptyRuleGroup() : (values.rules as BinRuleGroup),
-        isCatchAll: values.isCatchAll,
-        isOverride,
-        overridePriority:
-          values.isCatchAll || isOverride ? values.overridePriority : null,
-        overflowBin: values.isDisabled ? null : values.overflowBin,
-        lowMatchPercent: values.isCatchAll ? values.lowMatchPercent : null,
-        maxCopies:
-          values.isCatchAll || autoAssignField ? null : values.maxCopies,
-        maxCopiesBy:
-          values.isCatchAll || autoAssignField || values.maxCopies == null
-            ? null
-            : values.maxCopiesBy,
-        maxCards: values.maxCards,
-        isDisabled: !values.isCatchAll && values.isDisabled,
-        pickList: null,
-      });
+      save(binSaveInputFromForm(config, values, saveContextFor(config.binNumber)));
     },
-    [
-      config,
-      save,
-      isOnlyCatchAll,
-      form,
-      t,
-      autoAssignField,
-      rulesLocked,
-      overflowSources,
-    ],
+    [config, save, isOnlyCatchAll, form, t, saveContextFor],
   );
+
+  const saveAllDrafts = useCallback(async () => {
+    if (!(await form.trigger())) return;
+    if (!configs.some((draftConfig) => draftConfig.isCatchAll)) {
+      form.setError("isCatchAll", {
+        message: t("binConfigPanel.needCatchAllError"),
+      });
+      return;
+    }
+    const drafted = savedConfigs
+      .filter((savedConfig) => binDrafts[savedConfig.binNumber])
+      .map((savedConfig) => ({
+        savedConfig,
+        values: binDrafts[savedConfig.binNumber],
+      }));
+    const invalid = drafted.find(
+      ({ values }) => !binConfigSchema.safeParse(values).success,
+    );
+    if (invalid) {
+      setSelectedBin(invalid.savedConfig.binNumber);
+      return;
+    }
+    const catchAllFirst = [
+      ...drafted.filter(({ values }) => values.isCatchAll),
+      ...drafted.filter(({ values }) => !values.isCatchAll),
+    ];
+    for (const { savedConfig, values } of catchAllFirst) {
+      const saved = await saveAsync(
+        binSaveInputFromForm(
+          savedConfig,
+          values,
+          saveContextFor(savedConfig.binNumber),
+        ),
+      );
+      if (!saved) return;
+      setBinDraft(savedConfig.binNumber, null);
+    }
+  }, [
+    form,
+    configs,
+    savedConfigs,
+    binDrafts,
+    t,
+    setSelectedBin,
+    saveAsync,
+    saveContextFor,
+    setBinDraft,
+  ]);
 
   const handleClear = useCallback(() => {
     if (isOnlyCatchAll) {
@@ -423,7 +446,58 @@ export function BinConfigPanel({ showTitle = true }: BinConfigPanelProps) {
         .join(", "),
     });
 
-  const priorityRow = showPriority && (
+  const checkedFirstSteps = binCheckOrder(configs).filter(
+    (step) => step.kind === "first",
+  );
+  const checkedFirstPosition =
+    checkedFirstSteps.findIndex(
+      (step) => step.binNumber === config.binNumber,
+    ) + 1;
+
+  const moveCheckedFirst = (direction: CheckFirstMoveDirection) => {
+    const priorities = moveCheckedFirstBin(
+      configs,
+      config.binNumber,
+      direction,
+    );
+    if (!priorities) return;
+    for (const [binNumber, priority] of priorities) {
+      if (binNumber === config.binNumber) {
+        form.setValue("overridePriority", priority, { shouldDirty: true });
+        continue;
+      }
+      const savedConfig = savedConfigs.find(
+        (candidate) => candidate.binNumber === binNumber,
+      );
+      if (!savedConfig) continue;
+      const baseline = binFormValuesFromConfig(savedConfig);
+      const next = {
+        ...(binDrafts[binNumber] ?? baseline),
+        overridePriority: priority,
+      };
+      setBinDraft(binNumber, binFormValuesMatch(next, baseline) ? null : next);
+    }
+  };
+
+  const checkFirstOrderRow = showPriority &&
+    checkedFirstPosition > 0 &&
+    checkedFirstSteps.length > 1 && (
+      <BinSettingRow
+        key="priority"
+        id="bin-check-first-order"
+        label={t("ruleBuilder.checkFirst.positionLabel")}
+        description={t("ruleBuilder.order.hint")}
+        control={
+          <CheckFirstOrderControl
+            position={checkedFirstPosition}
+            count={checkedFirstSteps.length}
+            onMove={moveCheckedFirst}
+          />
+        }
+      />
+    );
+
+  const priorityNumberRow = showPriority && (
     <BinSettingRow
       key="priority"
       id="bin-override-priority"
@@ -463,6 +537,8 @@ export function BinConfigPanel({ showTitle = true }: BinConfigPanelProps) {
       <FieldError errors={[form.formState.errors.overridePriority]} />
     </BinSettingRow>
   );
+
+  const priorityRow = keepsBinDrafts ? checkFirstOrderRow : priorityNumberRow;
 
   const disableRow = !isCatchAll && (
     <BinSettingRow
@@ -631,8 +707,16 @@ export function BinConfigPanel({ showTitle = true }: BinConfigPanelProps) {
     <BinSettingRow
       key="override"
       id="bin-override"
-      label={t("binConfigPanel.overrideLabel")}
-      description={t("binConfigPanel.overrideDescription")}
+      label={
+        usesRuleBuilder
+          ? t("ruleBuilder.checkFirst.label")
+          : t("binConfigPanel.overrideLabel")
+      }
+      description={
+        usesRuleBuilder
+          ? t("ruleBuilder.checkFirst.description")
+          : t("binConfigPanel.overrideDescription")
+      }
       control={
         <Controller
           name="isOverride"
@@ -640,7 +724,11 @@ export function BinConfigPanel({ showTitle = true }: BinConfigPanelProps) {
           render={({ field }) => (
             <Switch
               id="bin-override"
-              aria-label={t("binConfigPanel.overrideLabel")}
+              aria-label={
+                usesRuleBuilder
+                  ? t("ruleBuilder.checkFirst.label")
+                  : t("binConfigPanel.overrideLabel")
+              }
               checked={field.value}
               onCheckedChange={field.onChange}
             />
@@ -848,12 +936,30 @@ export function BinConfigPanel({ showTitle = true }: BinConfigPanelProps) {
             form.setValue("repackPriority", null, { shouldDirty: true });
             form.setValue("isDisabled", false, { shouldDirty: true });
             form.setValue("pickList", null, { shouldDirty: true });
+            if (!field.value && keepsBinDrafts) {
+              for (const savedConfig of savedConfigs) {
+                const draft = binDrafts[savedConfig.binNumber];
+                if (
+                  savedConfig.binNumber !== config.binNumber &&
+                  draft?.isCatchAll
+                ) {
+                  setBinDraft(savedConfig.binNumber, {
+                    ...draft,
+                    isCatchAll: false,
+                  });
+                }
+              }
+            }
             field.onChange(!field.value);
           }}
         >
-          {field.value
-            ? t("binConfigPanel.catchAllEnabled")
-            : t("binConfigPanel.setCatchAll")}
+          {usesRuleBuilder
+            ? field.value
+              ? t("ruleBuilder.takesEverythingElse")
+              : t("ruleBuilder.useForEverythingElse")
+            : field.value
+              ? t("binConfigPanel.catchAllEnabled")
+              : t("binConfigPanel.setCatchAll")}
         </Button>
       )}
     />
@@ -861,7 +967,9 @@ export function BinConfigPanel({ showTitle = true }: BinConfigPanelProps) {
 
   const catchAllNotice = isCatchAll && (
     <p className="-mt-2 mb-4 text-xs text-foreground/70">
-      {t("binConfigPanel.catchAllDescription")}
+      {usesRuleBuilder
+        ? t("ruleBuilder.everythingElseDescription")
+        : t("binConfigPanel.catchAllDescription")}
     </p>
   );
 
@@ -872,13 +980,18 @@ export function BinConfigPanel({ showTitle = true }: BinConfigPanelProps) {
   const saveControls = (
     <>
       <SaveBar
-        show={form.formState.isDirty}
-        formId="bin-config-form"
+        show={hasUnsavedChanges}
+        {...(keepsBinDrafts
+          ? { onSave: () => void saveAllDrafts() }
+          : { formId: "bin-config-form" })}
         isSaving={isPending}
-        onDiscard={() => form.reset()}
+        onDiscard={() => {
+          clearBinDrafts();
+          form.reset();
+        }}
         saveButtonDataTour="save-bin-config"
       />
-      <UnsavedChangesGuard isDirty={form.formState.isDirty} />
+      <UnsavedChangesGuard isDirty={hasUnsavedChanges} />
     </>
   );
 
@@ -939,12 +1052,16 @@ export function BinConfigPanel({ showTitle = true }: BinConfigPanelProps) {
         <div className="flex min-w-0 flex-col gap-0.5">
           <h3 className="font-heading text-sm font-semibold">
             {isCatchAll
-              ? t("binConfigPanel.catchAllRulesLabel")
+              ? usesRuleBuilder
+                ? t("ruleBuilder.everythingElseRulesLabel")
+                : t("binConfigPanel.catchAllRulesLabel")
               : t("binConfigPanel.rulesLabel")}
           </h3>
           <p className="text-xs text-foreground/70">
             {isCatchAll
-              ? t("binConfigPanel.catchAllRulesDescription")
+              ? usesRuleBuilder
+                ? t("ruleBuilder.everythingElseRulesDescription")
+                : t("binConfigPanel.catchAllRulesDescription")
               : t("binConfigPanel.rulesSectionDescription")}
           </p>
         </div>
@@ -999,6 +1116,9 @@ export function BinConfigPanel({ showTitle = true }: BinConfigPanelProps) {
           )}
         />
       )}
+      {usesRuleBuilder && !isDisabled && (
+        <BinMatchPreview binNumber={config.binNumber} />
+      )}
     </section>
   );
 
@@ -1007,10 +1127,19 @@ export function BinConfigPanel({ showTitle = true }: BinConfigPanelProps) {
       ? [disableRow, maxCardsRow]
       : isCatchAll
         ? [lowMatchRow, maxCardsRow]
-        : [disableRow, maxCardsRow, overflowRow, overrideRow, isOverride && priorityRow]
+        : ordersByFlow
+          ? [disableRow, maxCardsRow, overflowRow, copiesRow]
+          : [
+              disableRow,
+              maxCardsRow,
+              overflowRow,
+              copiesRow,
+              overrideRow,
+              isOverride && priorityRow,
+            ]
   ).filter(Boolean);
   const advancedRows = (
-    isPickList ? [] : isCatchAll ? [priorityRow] : [copiesRow]
+    isPickList || !isCatchAll ? [] : [priorityRow]
   ).filter(Boolean);
 
   return (
@@ -1051,7 +1180,7 @@ export function BinConfigPanel({ showTitle = true }: BinConfigPanelProps) {
                     })}
                   </Callout>
                 )}
-                {rulesSection}
+                {!hidesRules && rulesSection}
               </>
             )}
             {settingsRows.length > 0 && (

@@ -5,7 +5,8 @@ import {
   registerHotkeys,
   withoutCharacterKeyHotkeys,
 } from "@/lib/hotkeys";
-import type { HotkeyHandlers } from "@/lib/interfaces/hotkeys";
+import { HOTKEYS } from "@/lib/constants/hotkeys";
+import type { HotkeyHandlers, HotkeyId } from "@/lib/interfaces/hotkeys";
 
 describe("isCharacterKeyHotkey", () => {
   it("treats letters, digits, punctuation and space as character keys", () => {
@@ -90,5 +91,20 @@ describe("registerHotkeys", () => {
       window.removeEventListener("error", recordError);
       unregister();
     }
+  });
+});
+
+describe("HOTKEYS", () => {
+  it("never gives an always-on shortcut the same keys as another shortcut", () => {
+    const comboText = (id: HotkeyId) => JSON.stringify(HOTKEYS[id].keys);
+    const ids = Object.keys(HOTKEYS) as HotkeyId[];
+    const clashes = ids
+      .filter((id) => HOTKEYS[id].group === "general" && id !== "clearSelection")
+      .flatMap((generalId) =>
+        ids
+          .filter((otherId) => otherId !== generalId && comboText(otherId) === comboText(generalId))
+          .map((otherId) => `${generalId} and ${otherId}`),
+      );
+    expect(clashes).toEqual([]);
   });
 });

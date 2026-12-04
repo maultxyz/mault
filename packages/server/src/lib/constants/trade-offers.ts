@@ -29,3 +29,8 @@ export const TRADE_OFFER_PENDING_PER_ORG_WINDOW_MS = 60 * 60 * 1000;
 
 export const OWNER_TRADE_OFFERS_CACHE_TTL_MS = 30_000;
 export const OWNER_TRADE_OFFERS_CACHE_MAX_ENTRIES = 1_000;
+export const TRADE_OFFER_RECEIVE_INVALID_MESSAGE = "Choose a collection to add the cards to.";
+export const TRADE_OFFER_RECEIVE_UNAVAILABLE_MESSAGE =
+  "These cards were already added, or the offer isn't accepted.";
+export const TRADE_OFFER_RECEIVE_WRONG_GAME_MESSAGE =
+  "None of the offered cards belong to this collection's game and language.";

@@ -4,6 +4,7 @@ import { RASPBERRY_PIS_QUERY_KEY } from "@/lib/constants/raspberry-pis";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
 import { businessKeys } from "@/features/business/api/business";
+import { refreshIntakeQueriesAfterCollectionsChange } from "@/features/business/lib/intake-live-refresh";
 import { setBinPickListInCache } from "@/features/bins/api/use-pick-list";
 import { cardReservationsKeys } from "@/features/card-reservations/api/card-reservations";
 import { createAppStreamSource } from "@/lib/api/stream";
@@ -169,6 +170,7 @@ export function AppStreamProvider({ children }: { children: React.ReactNode }) {
             refreshMyTradeOffers();
             refreshMyCardReservations();
             queryClient.invalidateQueries({ queryKey: [RASPBERRY_PIS_QUERY_KEY] });
+            queryClient.invalidateQueries({ queryKey: businessKeys.intakeRoot() });
           });
         }
         es.addEventListener(MY_TRADE_OFFERS_CHANGED_EVENT, refreshMyTradeOffers);
@@ -316,6 +318,7 @@ export function AppStreamProvider({ children }: { children: React.ReactNode }) {
           } else {
             refreshCollections();
           }
+          refreshIntakeQueriesAfterCollectionsChange(queryClient, changed);
           throttleOrgOverviewRefresh(orgId, () => {
             void queryClient.invalidateQueries({
               queryKey: [ORG_OVERVIEW_QUERY_KEY],

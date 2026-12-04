@@ -14,7 +14,9 @@
     "deleteTitle": "Supprimer {{name}} ?",
     "deleteDescription": "Les cartes restent dans tes collections, mais perdent cet emplacement et leur position.",
     "summary_one": "{{count, compact}} carte · {{value}} au total",
-    "summary_other": "{{count, compact}} cartes · {{value}} au total"
+    "summary_other": "{{count, compact}} cartes · {{value}} au total",
+    "goToBinLevels": "Aller aux niveaux des bacs",
+    "emptyBinHere": "Vider un bac ici"
   },
   "nameDialog": {
     "label": "Nom",
@@ -42,7 +44,13 @@
     "packDescription": "Sortez le paquet du bac {{bin}}. Les paquets ne sont pas rangés dans un emplacement : seul le compteur du bac est remis à zéro.",
     "lockedDescription": "Cela remet à zéro le compteur du bac {{bin}}. Sortez d'abord les cartes.",
     "claimedHint": "Suggéré car ce bac remplit {{location}}.",
-    "claimOverflow": "Ce bac contient {{count}} cartes mais {{location}} n’a de la place que pour {{room}}."
+    "claimOverflow": "Ce bac contient {{count}} cartes mais {{location}} n’a de la place que pour {{room}}.",
+    "locationFill": "{{used}}/{{capacity}}",
+    "locationCount_one": "{{count}} carte",
+    "locationCount_other": "{{count}} cartes",
+    "binCount_one": "Le bac {{bin}} contient {{count}} carte.",
+    "binCount_other": "Le bac {{bin}} contient {{count}} cartes.",
+    "pickBinFor": "Choisissez un bac à vider dans {{location}}."
   },
   "cards": {
     "position": "#{{position}}",
@@ -108,7 +116,8 @@
     "emptyDescription": "Aucune carte rangée ne correspond à « {{query}} ».",
     "count_one": "{{count}} carte trouvée",
     "count_other": "{{count}} cartes trouvées",
-    "limited": "Affichage des {{count}} premières cartes. Saisissez davantage du nom pour affiner."
+    "limited": "Affichage des {{count}} premières cartes. Saisissez davantage du nom pour affiner.",
+    "backToResults": "Retour aux résultats pour « {{query}} »"
   },
   "upgrade": {
     "businessOnly": "Les emplacements de rangement ne font pas partie de votre offre.",

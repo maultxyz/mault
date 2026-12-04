@@ -91,7 +91,8 @@
     },
     "deviceTestFailed": {
       "title": "Échec du test de l'appareil",
-      "description": "Connecté, mais aucune réponse reçue. Essaie de te reconnecter."
+      "description": "Connecté mais aucune réponse. Vérifiez l'alimentation et le firmware sur la page Connexion, puis reconnectez-vous.",
+      "openSetup": "Vérifier le firmware"
     },
     "servoDriverMissing": {
       "title": "Pilote de servos non détecté",
@@ -196,7 +197,11 @@
       "noReply": "La trieuse est connectée mais n'a pas répondu. Vérifie qu'elle est allumée et en marche, puis réessaie.",
       "busy": "La trieuse est occupée par un scan. Arrête le scan, puis réessaie."
     },
-    "firmwareOutdatedBannerPi": "Le contrôleur intégré utilise {{version}} ; cette installation de Mault inclut {{latest}}. Redémarre Mault sur le Pi pour charger le logiciel du contrôleur inclus."
+    "firmwareOutdatedBannerPi": "Le contrôleur intégré utilise {{version}} ; cette installation de Mault inclut {{latest}}. Redémarre Mault sur le Pi pour charger le logiciel du contrôleur inclus.",
+    "usbUnsupported": {
+      "title": "Ce navigateur ne peut pas se connecter en USB",
+      "description": "Utilisez Chrome ou Edge sur un ordinateur, ou connectez la trieuse en Wi-Fi."
+    }
   },
   "sessionMonitor": {
     "connectionLost": "Connexion à la session perdue."
@@ -273,7 +278,8 @@
       "notReady": "Le trieur n'est pas prêt. Reconnectez-le ou retirez la carte à la main.",
       "markCleared": "Marquer comme résolu",
       "dropped": "Cartes éjectées. Marquez le bourrage comme résolu pour reprendre.",
-      "stillBlocked": "Le module {{module}} détecte encore une carte. Retirez-la, puis marquez le bourrage comme résolu."
+      "stillBlocked": "Le module {{module}} détecte encore une carte. Retirez-la, puis marquez le bourrage comme résolu.",
+      "recalibrate": "Recalibrer le module {{module}}"
     },
     "jamCleared": {
       "title": "Bourrage résolu",
@@ -314,7 +320,8 @@
       "description": "L'onglet du scanner a été masqué, la numérisation et l'alimentation automatique ont donc été mises en pause. L'aperçu de la caméra se fige tant que l'onglet n'est pas visible. Appuie sur Reprendre pour continuer.",
       "desktopAppHint": "L'application de bureau MAULT continue la numérisation quand sa fenêtre est en arrière-plan.",
       "desktopAppLink": "Télécharger l'application de bureau"
-    }
+    },
+    "retryFeed": "Réessayer l'alimentation"
   },
   "documentTitle": {
     "sorting": "Tri : {{setName}}",
@@ -433,7 +440,9 @@
       "flatbed": "À plat"
     },
     "setFlatbedCardPosition": "Définir la position de la carte sur la vitre",
-    "setUpFeederCard": "Face et orientation de la carte"
+    "setUpFeederCard": "Face et orientation de la carte",
+    "connectUsbUnsupported": "Connecter en USB (Chrome ou Edge uniquement)",
+    "cameraSettings": "Réglages de la caméra"
   },
   "phoneCamera": {
     "scanDescription": "Scanne ce code QR avec ton téléphone, ou ouvre le lien, pour qu'il puisse être utilisé comme caméra de ce scanner.",
@@ -472,7 +481,7 @@
     "identifyingCard": "Identification de la carte…",
     "settling": "En attente que la carte se stabilise…",
     "paused": "Scanner en pause.",
-    "duplicate": "Même carte scannée - utilise Ajouter à nouveau pour l'ajouter quand même.",
+    "duplicate": "La même carte a été scannée à nouveau. Appuyez sur « Ajouter à nouveau » pour l'ajouter quand même.",
     "noMatch": "Carte non reconnue - essaie Scanner à nouveau ou ajuste l'éclairage.",
     "faceUpHint": "Les cartes doivent être posées face visible",
     "noCameraTitle": "Aucune caméra connectée",
@@ -482,7 +491,13 @@
     "showQrCode": "Afficher le code QR",
     "sensorBlocked": "Le capteur du module {{module}} détecte une carte, l'autotest n'a donc pas été lancé.",
     "resolveSensorBlocked": "Résoudre",
-    "documentScannerReady": "Scanner de documents prêt. Chargez des cartes dans le scanner et lancez la numérisation."
+    "documentScannerReady": "Scanner de documents prêt. Chargez des cartes dans le scanner et lancez la numérisation.",
+    "notTested": "Trieuse connectée mais pas testée",
+    "runTest": "Lancer le test",
+    "openSorterSetup": "Configuration de la trieuse",
+    "pausedBecause": "En pause : {{reason}}",
+    "showJamOptions": "Résoudre le bourrage",
+    "setCatchAll": "Définir le bac Fourre-tout"
   },
   "sessionErrorsPanel": {
     "heading": "Erreurs"
@@ -596,7 +611,8 @@
       "removeFailed_other": "Impossible de retirer {{count}} cartes. Réessaie."
     },
     "showInGrid": "Afficher dans la grille de cartes",
-    "showInGridFailed": "Impossible d'enregistrer le réglage. Réessaie."
+    "showInGridFailed": "Impossible d'enregistrer le réglage. Réessaie.",
+    "enterPicks": "Identifier comme {{name}}"
   },
   "binStatusMeter": {
     "heading": "Niveaux des bacs",
@@ -679,8 +695,8 @@
   "feederError": {
     "title": "Erreur du chargeur"
   },
-  "feederCommandFailedDescription": "Impossible d'envoyer la commande au chargeur.",
-  "feederTimeoutDescription": "Le chargeur n'a pas répondu à temps.",
+  "feederCommandFailedDescription": "Impossible d'envoyer la commande d'alimentation. Vérifiez le câble ou la connexion Wi-Fi de la trieuse, puis réessayez.",
+  "feederTimeoutDescription": "Le chargeur n'a pas répondu à temps. Vérifiez qu'il n'est pas bloqué, puis réessayez.",
   "feederUnexpectedResponseDescription": "Réponse inattendue du chargeur.",
   "totalCards": "Total des cartes",
   "unique": "Uniques",
@@ -697,8 +713,8 @@
   "isScanningTooltip": "{{name}} est en train de scanner",
   "cameraAccessError": "Impossible d'accéder à la caméra. Vérifie ton appareil.",
   "staleDeviceDialog": {
-    "title": "Cette organisation ne s'est pas connectée depuis un moment",
-    "description": "La calibration de cet appareil n'a pas changé depuis plus de 30 jours. Lance le test automatique tel quel, ou calibre d'abord pour t'assurer que tout correspond encore au matériel physique.",
+    "title": "La calibration date de plus de 30 jours",
+    "description": "La calibration de cette trieuse n'a pas changé depuis plus de 30 jours. Lancez le test automatique tel quel, ou vérifiez d'abord la calibration. Ensuite, la question ne sera plus posée pendant 30 jours.",
     "runTest": "Lancer le test quand même",
     "calibrateFirst": "Calibrer d'abord"
   },
@@ -1397,5 +1413,10 @@
     "exitFullscreen": "Quitter le plein écran",
     "reconnecting": "Reconnexion...",
     "newestAnnouncement": "Tout juste scannée : {{name}}"
+  },
+  "feederErrorReasons": {
+    "moduleOneLoaded": "Une carte se trouve déjà dans le module 1. Scannez-la ou retirez-la, puis relancez l'alimentation.",
+    "busy": "La trieuse terminait encore son dernier mouvement. Réessayez dans un instant.",
+    "other": "La trieuse signale : {{error}}"
   }
 }

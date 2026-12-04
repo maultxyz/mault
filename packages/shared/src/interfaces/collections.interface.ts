@@ -15,6 +15,7 @@ export interface Collection {
 
 export interface CollectionsChangedEvent {
   guid?: string;
+  guids?: string[];
   onlyScanSaves?: boolean;
 }
 

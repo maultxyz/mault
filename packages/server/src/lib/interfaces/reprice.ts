@@ -58,6 +58,8 @@ export interface RepriceOptions {
   onlyUnpriced: boolean;
   changeSource: CardPriceChangeSource;
   audit: AuditRecorder | null;
+  keptScanIds?: Set<string>;
+  runId?: string;
 }
 
 export type RepricePageRunner = <T>(

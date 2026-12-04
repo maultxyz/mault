@@ -40,6 +40,7 @@ export const HOTKEY_GROUP_ORDER: HotkeyGroup[] = [
   "scanner",
   "cardDetail",
   "intake",
+  "trades",
   ...(MATCH_VALIDATIONS_ENABLED ? (["matchValidation"] as const) : []),
   "pickWalk",
 ];
@@ -50,8 +51,13 @@ export const HOTKEYS: Record<HotkeyId, HotkeyDefinition> = {
   focusSearch: { group: "general", keys: [{ key: "/" }] },
   openGlobalSearch: { group: "general", keys: [{ key: "/", mod: true }] },
   quickAddCards: { group: "general", keys: [{ key: "q" }] },
-  dismissToasts: { group: "general", keys: [{ key: "x", shift: true }] },
+  dismissToasts: { group: "general", keys: [{ key: "d", shift: true }] },
   clearSelection: { group: "general", keys: [{ key: "escape" }] },
+  selectAll: {
+    group: "general",
+    keys: [{ key: "a", mod: true }],
+    ignoredInTextFields: true,
+  },
   save: { group: "general", keys: [{ key: "s", mod: true }] },
   goScanner: { group: "navigation", keys: [{ key: "g" }, { key: "s" }] },
   goCollections: { group: "navigation", keys: [{ key: "g" }, { key: "c" }] },
@@ -74,6 +80,7 @@ export const HOTKEYS: Record<HotkeyId, HotkeyDefinition> = {
   scanFlatbedCard: { group: "scanner", keys: [{ key: " " }] },
   scanToggleAutoFeed: { group: "scanner", keys: [{ key: "a" }] },
   scanClearDevice: { group: "scanner", keys: [{ key: "c", shift: true }] },
+  scanStopSession: { group: "scanner", keys: [{ key: "e", shift: true }] },
   scanCycleFoil: { group: "scanner", keys: [{ key: "f", shift: true }] },
   scanPickSet: { group: "scanner", keys: [{ key: "s", shift: true }] },
   cardPrevious: { group: "cardDetail", keys: [{ key: "arrowleft" }] },
@@ -96,6 +103,8 @@ export const HOTKEYS: Record<HotkeyId, HotkeyDefinition> = {
   reviewCycleCondition: { group: "cardDetail", keys: [{ key: "d" }] },
   reviewCycleLanguage: { group: "cardDetail", keys: [{ key: "l" }] },
   intakeOpenScanner: { group: "intake", keys: [{ key: "o" }] },
+  tradeAccept: { group: "trades", keys: [{ key: "a" }] },
+  tradeDecline: { group: "trades", keys: [{ key: "d" }] },
   matchValidationCorrect: { group: "matchValidation", keys: [{ key: "a" }] },
   matchValidationIncorrect: { group: "matchValidation", keys: [{ key: "s" }] },
   matchValidationBadScan: { group: "matchValidation", keys: [{ key: "d" }] },
@@ -110,6 +119,7 @@ export const HOTKEYS: Record<HotkeyId, HotkeyDefinition> = {
     keys: [{ key: "k" }, { key: "arrowup" }],
   },
   pickToggle: { group: "pickWalk", keys: [{ key: " " }] },
+  pickMissing: { group: "pickWalk", keys: [{ key: "m" }] },
 };
 
 export const HOTKEY_ROUTES = {

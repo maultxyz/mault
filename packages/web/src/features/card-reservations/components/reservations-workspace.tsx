@@ -29,9 +29,12 @@ import {
   CARD_RESERVATION_LIST_SKELETON_COUNT,
   CARD_RESERVATION_REQUEST_PARAM,
 } from "@/lib/constants/card-reservations";
-import { BUSINESS_LIST_SEARCH_DEBOUNCE_MS, picksPath } from "@/lib/constants/business";
+import {
+  PICK_ALL_RESERVATIONS_BUSY_KEY,
+  pickBatchPath,
+  picksPath,
+} from "@/lib/constants/business";
 import { ListSearchInput } from "@/components/list-search-input";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import {
   MOBILE_CIRCLE_BUTTON_CLASS,
   MOBILE_NAV_SCROLL_PADDING_CLASS,
@@ -54,7 +57,8 @@ import {
   type CardReservationListView,
   type CardReservationRequestGroup,
 } from "@magic-vault/shared";
-import { IconBookmark } from "@tabler/icons-react";
+import { IconBookmark, IconListCheck, IconLoader2 } from "@tabler/icons-react";
+import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -96,7 +100,7 @@ export function ReservationsWorkspace({ mobileBackToOverview }: ReservationsWork
   const [confirmation, setConfirmation] = useState<CardReservationConfirmation>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [listSearch, setListSearch] = useState("");
-  const debouncedListSearch = useDebouncedValue(listSearch.trim(), BUSINESS_LIST_SEARCH_DEBOUNCE_MS);
+  const debouncedListSearch = listSearch.trim();
   const list = useQuery(cardReservationsQueryOptions(orgId, view, debouncedListSearch));
   const [stageFilter, setStageFilter] = useState<CardReservationStage | null>(null);
   const filterStages: readonly CardReservationStage[] =
@@ -173,6 +177,25 @@ export function ReservationsWorkspace({ mobileBackToOverview }: ReservationsWork
     );
     setBusyKey(null);
     if (created?.data) navigate(picksPath(created.data.orderGuid));
+  }
+
+  async function pickAllTogether() {
+    setBusyKey(PICK_ALL_RESERVATIONS_BUSY_KEY);
+    const orderGuids: string[] = [];
+    for (const group of pullGroups) {
+      if (group.pickOrders.length > 0) {
+        orderGuids.push(...group.pickOrders.map((order) => order.guid));
+        continue;
+      }
+      const created = await runBusinessAction(() =>
+        createCardReservationPick(group.requestGuid, {
+          name: t("reservations.pickName", { name: group.guestName }),
+        }),
+      );
+      if (created?.data) orderGuids.push(created.data.orderGuid);
+    }
+    setBusyKey(null);
+    if (orderGuids.length > 0) navigate(pickBatchPath(orderGuids));
   }
 
   const confirm = async () => {
@@ -333,6 +356,20 @@ export function ReservationsWorkspace({ mobileBackToOverview }: ReservationsWork
         <section className="col-span-4 flex h-full flex-col gap-2 overflow-hidden border-r bg-sidebar/70 p-2 lg:col-span-3">
           {viewSwitch}
           {listSearchInput}
+          {canAct && view === "active" && pullGroups.length > 1 && (
+            <Button
+              variant="outline"
+              disabled={busyKey !== null}
+              onClick={() => void pickAllTogether()}
+            >
+              {busyKey === PICK_ALL_RESERVATIONS_BUSY_KEY ? (
+                <IconLoader2 className="animate-spin motion-reduce:animate-none" />
+              ) : (
+                <IconListCheck />
+              )}
+              {t("reservations.pickAllTogether", { count: pullGroups.length })}
+            </Button>
+          )}
           {sidebarList}
         </section>
         <section className="col-span-8 flex min-h-0 flex-col overflow-y-auto lg:col-span-9">

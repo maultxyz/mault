@@ -1,4 +1,5 @@
 import type {
+  PresetPassSource,
   PresetWorkflow,
   PresetWorkflowStageInput,
   PresetWorkflowsAndPresets,
@@ -53,5 +54,23 @@ export function enterPresetWorkflowStep(
 ): Promise<Result<PresetWorkflowsAndPresets>> {
   return apiPut(`/api/preset-workflows/${guid}/steps/${stepGuid}/enter`, {
     markBinsEmptied,
+  });
+}
+
+export function addPresetWorkflowPass(pass: {
+  presetGuid: string;
+  source: PresetPassSource;
+  name: string;
+  existingPresetGuid?: string;
+}): Promise<Result<PresetWorkflowsAndPresets> & { createdPresetGuid?: string }> {
+  return apiPost("/api/preset-workflows/passes", pass);
+}
+
+export function removePresetWorkflowPass(
+  stepGuid: string,
+  deletePreset: boolean,
+): Promise<Result<PresetWorkflowsAndPresets> & { nextPresetGuid?: string | null }> {
+  return apiPost(`/api/preset-workflows/passes/${stepGuid}/remove`, {
+    deletePreset,
   });
 }

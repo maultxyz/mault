@@ -293,7 +293,7 @@ export interface ScannedCardsContextValue {
   showJamToast: (options: JamToastOptions) => void;
   removeCard: (scanId: string) => void;
   removeCards: (scanIds: string[]) => Promise<boolean>;
-  removeCardsWithUndo: (scanIds: string[]) => void;
+  removeCardsWithUndo: (scanIds: string[], collectionGuid?: string) => void;
   moveCardsToCollection: (
     input: MoveCardsToCollectionInput,
   ) => Promise<number | null>;
@@ -390,6 +390,7 @@ export interface SerialContextValue {
   controllerId: string | null;
   isConnected: boolean;
   isReady: boolean;
+  isTestRunning: boolean;
   sensorBlockedModule: number | null;
   reopenSensorBlockedToast: () => void;
   firmwareVersion: string | null;
@@ -447,6 +448,7 @@ export interface ScannerControlsProps {
   isFeeding: boolean;
   isClearingDevice: boolean;
   onForceScan: () => void;
+  onAddAgain?: () => void;
   onPause: () => void;
   onResume: () => void;
   onFeed: () => void;
@@ -495,6 +497,8 @@ export interface CameraMenuItemsProps {
 
 export interface ScannerOverlayProps {
   status: ScannerStatus;
+  pauseReason?: string;
+  pauseFix?: { label: string; onClick: () => void };
   errorMessage: string;
   isCameraActive: boolean;
   isConnected: boolean;
@@ -777,8 +781,10 @@ export interface JamToastBodyProps {
   description: string;
   dropLabel: string;
   markClearedLabel: string;
+  recalibrateLabel?: string;
   onDrop: () => void;
   onMarkCleared: () => void;
+  onRecalibrate?: () => void;
 }
 
 export interface ScanStatsProps {

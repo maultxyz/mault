@@ -4,6 +4,7 @@ import {
 } from "./constants/timing";
 import {
   invalidateOrgCardReadCaches,
+  invalidateOrgReadCachesAfterNonScanCardChange,
   invalidateOrgReadCachesForEvent,
 } from "./org-read-cache";
 import type { SerializedSseData, SseWriter } from "./interfaces/sse";
@@ -24,6 +25,7 @@ const pendingCollectionCardsChanged = new Map<
   ReturnType<typeof setTimeout>
 >();
 const pendingCollectionCardsChangeIsOnlyScanSaves = new Map<string, boolean>();
+const pendingCollectionCardsChangeGuids = new Map<string, Set<string>>();
 const collectionCardsChangedListeners = new Set<(orgId: string) => void>();
 
 export function onCollectionCardsChanged(listener: (orgId: string) => void): void {
@@ -38,7 +40,9 @@ export function serializeSseDataOnce(data: unknown): SerializedSseData {
 }
 
 export function emitToOrg(orgId: string, event: string, data: unknown) {
-  invalidateOrgReadCachesForEvent(orgId, event);
+  invalidateOrgReadCachesForEvent(orgId, event, {
+    isOnlyScanSaves: (data as CollectionsChangedEvent | null)?.onlyScanSaves === true,
+  });
   notifyCustomersOfOrgEvent(orgId, event);
   const writers = orgWriters.get(orgId);
   if (!writers) return;
@@ -56,7 +60,11 @@ export function emitCollectionCardsChanged(
   cause: { isScanSave: boolean } = { isScanSave: false },
 ) {
   invalidateOrgCardReadCaches(orgId);
+  if (!cause.isScanSave) invalidateOrgReadCachesAfterNonScanCardChange(orgId);
   for (const listener of collectionCardsChangedListeners) listener(orgId);
+  const changedGuids = pendingCollectionCardsChangeGuids.get(orgId) ?? new Set<string>();
+  changedGuids.add(guid);
+  pendingCollectionCardsChangeGuids.set(orgId, changedGuids);
   const isPending = pendingCollectionCardsChanged.has(orgId);
   pendingCollectionCardsChangeIsOnlyScanSaves.set(
     orgId,
@@ -70,10 +78,12 @@ export function emitCollectionCardsChanged(
   const emit = () => {
     const event: CollectionsChangedEvent = {
       guid,
+      guids: [...(pendingCollectionCardsChangeGuids.get(orgId) ?? [guid])],
       onlyScanSaves:
         pendingCollectionCardsChangeIsOnlyScanSaves.get(orgId) === true,
     };
     pendingCollectionCardsChanged.delete(orgId);
+    pendingCollectionCardsChangeGuids.delete(orgId);
     pendingCollectionCardsChangeIsOnlyScanSaves.delete(orgId);
     lastCollectionCardsChangedAt.set(orgId, Date.now());
     emitToOrg(orgId, "collections_changed", event);

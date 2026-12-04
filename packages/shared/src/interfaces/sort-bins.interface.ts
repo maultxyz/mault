@@ -1,5 +1,6 @@
 import type { Game } from "./games.interface";
 import type { PickList } from "./pick-list.interface";
+import type { PRESET_PASS_SOURCES } from "../constants/sort-bins.constant";
 
 export type ConditionField = string;
 
@@ -151,6 +152,8 @@ export interface PresetWorkflow {
   activeStepGuid: string | null;
   steps: PresetWorkflowStep[];
 }
+
+export type PresetPassSource = (typeof PRESET_PASS_SOURCES)[number];
 
 export interface PresetWorkflowsAndPresets {
   workflows: PresetWorkflow[];

@@ -116,6 +116,10 @@ export const tradeOfferAcceptRequestSchema = z.object({
   removeWantedCardsWhenPicked: z.boolean().optional(),
 });
 
+export const tradeOfferReceiveOfferedRequestSchema = z.object({
+  collectionGuid: z.uuid(),
+});
+
 export const tradeOfferPickedRequestSchema = z.object({
   scanIds: z.array(z.uuid()).min(1).max(TRADE_OFFER_WANTED_CARDS_MAX),
 });

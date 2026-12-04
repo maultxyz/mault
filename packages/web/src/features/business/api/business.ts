@@ -3,9 +3,7 @@ import { pageRequestParams } from "@/lib/api/page-request";
 import { announceQueuedBulkJob } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 import {
   FLEET_REFETCH_MS,
-  INTAKE_BANNER_REFETCH_MS,
   INTAKE_LOT_CARDS_PAGE_SIZE,
-  INTAKE_LIVE_REFETCH_MS,
 } from "@/lib/constants/business";
 import type { SalesReportFilters } from "@/lib/interfaces/business";
 import type { PageRequest } from "@/lib/interfaces/pagination";
@@ -73,6 +71,7 @@ import type {
   PosExportRequest,
   PricingRule,
   RepriceRequest,
+  RevertedReprice,
   RepriceScope,
   SellPriceConfig,
   RepriceSummary,
@@ -159,7 +158,8 @@ export const businessKeys = {
     orgId: string | undefined,
     page: number,
     source: CardPriceChangeSource | null,
-  ) => [...businessKeys.reportsRoot(), "priceChanges", orgId, page, source] as const,
+    search: string,
+  ) => [...businessKeys.reportsRoot(), "priceChanges", orgId, page, source, search] as const,
   accuracyRoot: () => [...businessKeys.root(), "accuracy"] as const,
   accuracy: (collectionGuid: string | null, lotGuid: string | null) =>
     [
@@ -230,6 +230,10 @@ export function applyReprice(request: RepriceRequest) {
   return apiPost<Result<RepriceSummary>>("/api/business/reprice/apply", request);
 }
 
+export function revertReprice(runId: string) {
+  return apiPost<Result<RevertedReprice>>("/api/business/reprice/revert", { runId });
+}
+
 export function savePricingRule(rule: PricingRule) {
   return apiPut<Result<SellPriceConfig>>(`/api/business/pricing-rules/${rule.id}`, rule);
 }
@@ -272,10 +276,6 @@ export const openIntakeLotsQueryOptions = (orgId: string | undefined) =>
         (r) => r.data ?? [],
       ),
     enabled: !!orgId,
-    refetchInterval: (query) =>
-      query.state.data?.some((lot) => lot.status === "open")
-        ? INTAKE_BANNER_REFETCH_MS
-        : false,
   });
 
 export const intakeLotQueryOptions = (guid: string | undefined) =>
@@ -286,14 +286,11 @@ export const intakeLotQueryOptions = (guid: string | undefined) =>
         unwrap,
       ),
     enabled: !!guid,
-    refetchInterval: (query) =>
-      query.state.data?.status === "open" ? INTAKE_LIVE_REFETCH_MS : false,
   });
 
 export const intakeLotCardsQueryOptions = (
   guid: string | undefined,
   page: number,
-  isOpen: boolean,
 ) =>
   queryOptions({
     queryKey: businessKeys.intakeLotCards(guid, page),
@@ -306,7 +303,6 @@ export const intakeLotCardsQueryOptions = (
       ).then(unwrap),
     enabled: !!guid,
     placeholderData: keepPreviousData,
-    refetchInterval: isOpen ? INTAKE_LIVE_REFETCH_MS : false,
   });
 
 export const intakeLotReceiptQueryOptions = (guid: string | undefined) =>
@@ -599,12 +595,14 @@ export const priceChangesQueryOptions = (
   orgId: string | undefined,
   page: number,
   source: CardPriceChangeSource | null,
+  search = "",
 ) =>
   queryOptions({
-    queryKey: businessKeys.priceChanges(orgId, page, source),
+    queryKey: businessKeys.priceChanges(orgId, page, source, search),
     queryFn: () => {
       const params = new URLSearchParams({ page: String(page) });
       if (source) params.set("source", source);
+      if (search) params.set("search", search);
       return apiGet<Result<CardPriceChangePage>>(
         `/api/business/price-changes?${params.toString()}`,
       ).then(unwrap);

@@ -94,7 +94,7 @@ export default function IntakeLotScreen() {
     if (wasAccepting && lot.status === "accepted") setHasFinishedInBackground(true);
   }
   const isOpenedProduct = lot?.sourceType === "opened";
-  const cards = useInfiniteQuery(intakeLotCardsQueryOptions(guid, isOpen));
+  const cards = useInfiniteQuery(intakeLotCardsQueryOptions(guid));
   const access = useQuery(businessAccessQueryOptions(orgId));
   const tips = useBusinessTips("buys", !!access.data && !access.data.isLocked);
   const canAccept = !!access.data?.canAcceptIntake;

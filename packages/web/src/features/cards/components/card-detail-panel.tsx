@@ -1351,6 +1351,14 @@ export function CardDetailPanel({
 
                 {selectedCard && (
                   <div className={CARD_DETAIL_SECTIONS_CLASS}>
+                    {scanId && (
+                      <CardStorageLocationSection
+                        scanId={scanId}
+                        collectionGuid={collection?.guid}
+                        canEdit={!extraActions}
+                      />
+                    )}
+
                     <CardRulesSection card={selectedCard} />
 
                     {!reviewMode && scanId && scanAttributeControls}
@@ -1402,14 +1410,6 @@ export function CardDetailPanel({
                           )}
                         </div>
                       )}
-
-                    {scanId && (
-                      <CardStorageLocationSection
-                        scanId={scanId}
-                        collectionGuid={collection?.guid}
-                        canEdit={!extraActions}
-                      />
-                    )}
 
                     {(hasScanOrigin || binNumber != null || canTestSort || listedOnMarketplaces.length > 0) && (
                       <DetailSection title={t("cardDetailPanel.thisScan")}>

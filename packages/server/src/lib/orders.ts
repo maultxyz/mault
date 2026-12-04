@@ -542,3 +542,9 @@ export async function orderCreatorName(
 ): Promise<string | null> {
   return userId ? getUserDisplayName(userId) : null;
 }
+
+export function isOrderReadyToComplete(lines: OrderLine[]): boolean {
+  const allocated = lines.reduce((sum, line) => sum + line.allocations.length, 0);
+  const picked = lines.reduce((sum, line) => sum + line.picked.length, 0);
+  return allocated > 0 && picked >= allocated;
+}

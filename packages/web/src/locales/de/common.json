@@ -256,7 +256,8 @@
       "intake": "Wareneingang",
       "matchValidation": "Treffer prüfen",
       "foilLabeling": "Foil-Kennzeichnung",
-      "pickWalk": "Pickvorgang"
+      "pickWalk": "Pickvorgang",
+      "trades": "Tausch"
     },
     "actions": {
       "showShortcuts": "Tastenkürzel anzeigen",
@@ -267,6 +268,7 @@
       "dismissToasts": "Alle Benachrichtigungen schließen",
       "save": "Änderungen speichern",
       "clearSelection": "Auswahl aufheben",
+      "selectAll": "Alle Karten auswählen, die zu den aktuellen Filtern passen",
       "goScanner": "Zum Sortieren",
       "goCollections": "Zu den Sammlungen",
       "goStorage": "Zu den Lagerboxen",
@@ -281,12 +283,13 @@
       "scanToggleAutoFeed": "Automatische Zuführung umschalten",
       "scanCycleFoil": "Foil-Typ wechseln",
       "scanClearDevice": "Gerät leeren",
+      "scanStopSession": "Scan-Sitzung des Sortierers beenden",
       "scanPickSet": "Set-Vorgabe wählen",
       "cardPrevious": "Vorherige Karte",
       "cardNext": "Nächste Karte",
       "cardCorrect": "Karte korrigieren (Pfeiltasten wählen ein Ergebnis, Enter übernimmt, Umschalt Enter bleibt beim Prüfen auf der Karte)",
       "cardMarkCorrect": "Treffer als richtig markieren, wenn es ähnliche Treffer gibt",
-      "cardToggleFoil": "Foil umschalten (erste Foil-Art oder zurück zu Nicht-Foil)",
+      "cardToggleFoil": "Foil der geöffneten Karte umschalten oder die ausgewählten Karten als Foil markieren",
       "cardConditionNM": "Zustand auf NM setzen",
       "cardConditionLP": "Zustand auf LP setzen",
       "cardConditionMP": "Zustand auf MP setzen",
@@ -311,7 +314,10 @@
       "scanFlatbedCard": "Karte auf dem Flachbett scannen",
       "pickNext": "Beim Picken: nächste Karte",
       "pickPrevious": "Beim Picken: vorherige Karte",
-      "pickToggle": "Beim Picken: Karte als gepickt markieren"
+      "pickToggle": "Beim Picken: Karte als gepickt markieren",
+      "pickMissing": "Beim Picken: Karte als nicht gefunden markieren",
+      "tradeAccept": "Bei einem Tauschangebot: annehmen",
+      "tradeDecline": "Bei einem Tauschangebot: ablehnen"
     }
   },
   "mobileMenu": {
@@ -481,7 +487,8 @@
       "danger": "Fehler:"
     },
     "adminNavigation": "Admin-Navigation",
-    "noPrice": "Kein Preis"
+    "noPrice": "Kein Preis",
+    "loadingResults": "Ergebnisse werden geladen"
   },
   "shareLink": {
     "triggerWithCount_one": "{{label}} ({{count}} aktiver Link)",
@@ -531,7 +538,10 @@
     "copyDisplay": "Link zur TV-Anzeige kopieren",
     "openDisplay": "Anzeige öffnen",
     "showScans": "Gescannte Fotos zeigen",
-    "showScansDescription": "Ausschalten, um nur das Referenzbild der Karte zu zeigen, nie deine Fotos der Karten."
+    "showScansDescription": "Ausschalten, um nur das Referenzbild der Karte zu zeigen, nie deine Fotos der Karten.",
+    "labelLabel": "Bezeichnung (optional)",
+    "labelPlaceholder": "Zum Beispiel: Discord-Tauschabend",
+    "labelDescription": "Nur du und dein Team seht das, um Links auseinanderzuhalten."
   },
   "tradeOffers": {
     "declined": "Tauschangebot abgelehnt",
@@ -712,7 +722,9 @@
       "sourcePlaceholder": "Sammlung oder Lagerort wählen",
       "collections": "Sammlungen",
       "storageLocations": "Lagerorte",
-      "continue": "Weiter"
+      "continue": "Weiter",
+      "noSources": "Lege zuerst eine Sammlung oder einen Lagerort an. Ein Tausch-Link teilt die Karten darin.",
+      "goToCollections": "Zu den Sammlungen"
     },
     "inPerson": {
       "title": "Tausch vor Ort",
@@ -771,6 +783,18 @@
       "noResults": "Keine Karten gefunden",
       "editCardHint": "Anzahl, Zustand oder Foil ändern",
       "remove": "Entfernen"
+    },
+    "received": {
+      "title_one": "Erhaltene Karte hinzufügen",
+      "title_other": "Die {{count}} erhaltenen Karten hinzufügen",
+      "description": "Lege die Karten aus diesem Tausch in eine Sammlung, damit sie zum Bestand zählen. Das geht nur einmal.",
+      "collection": "Sammlung",
+      "add_one": "{{count}} Karte hinzufügen",
+      "add_other": "{{count}} Karten hinzufügen",
+      "added_one": "{{count}} Karte hinzugefügt",
+      "added_other": "{{count}} Karten hinzugefügt",
+      "failed": "Karten konnten nicht hinzugefügt werden",
+      "noCollection": "Lege zuerst eine Sammlung für dieses Spiel an und füge die Karten dann hier hinzu."
     }
   },
   "labelSheets": {

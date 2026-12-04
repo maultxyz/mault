@@ -133,10 +133,47 @@ export function toUnmatchedCard(row: {
   };
 }
 
+export async function loadCollectionPreviewImages(
+  tx: Transaction,
+  orgId: string,
+): Promise<Map<string, string[]>> {
+  const previews = await tx.execute(sql`
+    SELECT c.guid, COALESCE(p.images, ARRAY[]::text[]) AS images
+    FROM ${collections} c
+    LEFT JOIN ${games} g ON g.id = c.game_id
+    LEFT JOIN LATERAL (
+      SELECT array_agg(recent.image ORDER BY recent.scanned_at DESC) AS images
+      FROM (
+        SELECT latest.image, latest.scanned_at
+        FROM (
+          SELECT ${CATALOG_CC_ALIAS_COLUMNS.imageSmall} AS image, cc.scanned_at
+          FROM ${collectionCards} cc
+          ${cardCatalogJoinSql({ gameKey: sql`g.key`, lang: sql`c.lang` }, CC_ALIAS_SQL_COLUMNS)}
+          WHERE cc.collection_id = c.id
+          ORDER BY cc.scanned_at DESC
+          LIMIT ${COLLECTION_PREVIEW_SCAN_WINDOW}
+        ) latest
+        WHERE latest.image IS NOT NULL
+        ORDER BY latest.scanned_at DESC
+        LIMIT ${COLLECTION_PREVIEW_IMAGE_COUNT}
+      ) recent
+    ) p ON true
+    WHERE c.org_id = ${orgId}
+      AND c.is_deleted = false
+  `);
+  return new Map(
+    (previews.rows as { guid: string; images: string[] }[]).map((r) => [
+      r.guid,
+      r.images,
+    ]),
+  );
+}
+
 export async function loadCollections(
   tx: Transaction,
   orgId: string,
   storedCardCountsByCollectionId: ReadonlyMap<number, number> = new Map(),
+  cachedPreviewImagesByGuid?: ReadonlyMap<string, string[]>,
 ): Promise<{ success: true; data: Collection[] }> {
   const collectionIdsWithStoredCardCount = integerArraySql([
     ...storedCardCountsByCollectionId.keys(),
@@ -168,36 +205,8 @@ export async function loadCollections(
     .where(and(eq(collections.orgId, orgId), eq(collections.isDeleted, false)))
     .orderBy(desc(collections.updatedAt));
 
-  const previews = await tx.execute(sql`
-    SELECT c.guid, COALESCE(p.images, ARRAY[]::text[]) AS images
-    FROM ${collections} c
-    LEFT JOIN ${games} g ON g.id = c.game_id
-    LEFT JOIN LATERAL (
-      SELECT array_agg(recent.image ORDER BY recent.scanned_at DESC) AS images
-      FROM (
-        SELECT latest.image, latest.scanned_at
-        FROM (
-          SELECT ${CATALOG_CC_ALIAS_COLUMNS.imageSmall} AS image, cc.scanned_at
-          FROM ${collectionCards} cc
-          ${cardCatalogJoinSql({ gameKey: sql`g.key`, lang: sql`c.lang` }, CC_ALIAS_SQL_COLUMNS)}
-          WHERE cc.collection_id = c.id
-          ORDER BY cc.scanned_at DESC
-          LIMIT ${COLLECTION_PREVIEW_SCAN_WINDOW}
-        ) latest
-        WHERE latest.image IS NOT NULL
-        ORDER BY latest.scanned_at DESC
-        LIMIT ${COLLECTION_PREVIEW_IMAGE_COUNT}
-      ) recent
-    ) p ON true
-    WHERE c.org_id = ${orgId}
-      AND c.is_deleted = false
-  `);
-  const imagesByGuid = new Map(
-    (previews.rows as { guid: string; images: string[] }[]).map((r) => [
-      r.guid,
-      r.images,
-    ]),
-  );
+  const imagesByGuid =
+    cachedPreviewImagesByGuid ?? (await loadCollectionPreviewImages(tx, orgId));
 
   return {
     success: true,

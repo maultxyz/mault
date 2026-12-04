@@ -14,12 +14,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Input } from "@/components/ui/input";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useShareLinkLengths } from "@/features/share-links/api/use-share-link-lengths";
 import type { ShareLinkFormProps } from "@/lib/interfaces/share-links";
 import {
   HOURS_PER_DAY,
   longestMonitorLinkExpiryDays,
+  SHARE_LINK_LABEL_MAX_LENGTH,
   shareLinkDurationOfHours,
 } from "@magic-vault/shared";
 import { useId } from "react";
@@ -39,6 +41,8 @@ export function ShareLinkForm({ formId, form, onSubmit }: ShareLinkFormProps) {
   const requireGuestAccountId = useId();
   const requireGuestAccountDescriptionId = useId();
   const purpose = useWatch({ control: form.control, name: "purpose" });
+  const labelId = useId();
+  const showsLabelField = useFeatureFlag("shareLinkLabels");
   const { lengths, allowsLongShareLinks } = useShareLinkLengths();
   const isFixedLengthLink = purpose === "trade" || !allowsLongShareLinks;
   const expiryLabel = (days: number) =>
@@ -119,6 +123,18 @@ export function ShareLinkForm({ formId, form, onSubmit }: ShareLinkFormProps) {
             </Field>
           )}
         />
+      )}
+      {showsLabelField && (
+        <Field>
+          <FieldLabel htmlFor={labelId}>{t("shareLink.labelLabel")}</FieldLabel>
+          <Input
+            id={labelId}
+            placeholder={t("shareLink.labelPlaceholder")}
+            maxLength={SHARE_LINK_LABEL_MAX_LENGTH}
+            {...form.register("label")}
+          />
+          <FieldDescription>{t("shareLink.labelDescription")}</FieldDescription>
+        </Field>
       )}
       <Controller
         name="showPrices"

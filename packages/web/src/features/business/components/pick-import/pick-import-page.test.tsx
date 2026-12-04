@@ -29,7 +29,7 @@ vi.mock("@/lib/api/import-templates", () => ({
 }));
 
 vi.mock("@/lib/toast", () => ({
-  toast: { success: () => {}, error: () => {} },
+  toast: { success: () => {}, error: () => {}, loading: () => "progress", dismiss: () => {} },
 }));
 
 vi.mock("@/features/companies/api/use-organization", () => ({

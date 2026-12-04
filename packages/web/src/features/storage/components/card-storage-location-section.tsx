@@ -5,7 +5,11 @@ import { DetailSection } from "@/features/cards/components/detail-section";
 import { cardStorageLocationQueryOptions } from "@/features/storage/api/storage-locations";
 import { useStorageAccess } from "@/features/storage/api/use-storage-access";
 import { useRemoveCardFromLocation } from "@/features/storage/api/use-storage-locations";
-import { STORAGE_PATH } from "@/lib/constants/storage";
+import {
+  STORAGE_CARD_SEARCH_PARAM,
+  STORAGE_LOCATION_SEARCH_PARAM,
+  STORAGE_PATH,
+} from "@/lib/constants/storage";
 import type { CardStorageLocationSectionProps } from "@/lib/interfaces/storage";
 import { IconBox, IconBoxOff } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
@@ -31,7 +35,10 @@ export function CardStorageLocationSection({
     <DetailSection title={t("cardLocation.heading")}>
       <div className="flex items-center justify-between gap-2">
         <Link
-          to={`${STORAGE_PATH}?location=${location.guid}`}
+          to={`${STORAGE_PATH}?${new URLSearchParams({
+            [STORAGE_LOCATION_SEARCH_PARAM]: location.guid,
+            [STORAGE_CARD_SEARCH_PARAM]: scanId,
+          })}`}
           className="flex min-w-0 items-center gap-2 rounded-sm text-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <IconBox className="size-4 shrink-0 text-foreground/70" />

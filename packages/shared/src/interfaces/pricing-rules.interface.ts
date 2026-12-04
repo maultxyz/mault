@@ -97,6 +97,7 @@ export interface RepriceSummary {
   ruleCounts: RepriceRuleCount[];
   changes: RepriceChange[];
   isApplied: boolean;
+  runId?: string | null;
 }
 
 export interface PricingRuleDescriptionContext {
@@ -109,4 +110,8 @@ export interface PricingRuleDescription {
   cards: string[];
   price: string[];
   limits: string[];
+}
+
+export interface RevertedReprice {
+  revertedCount: number;
 }

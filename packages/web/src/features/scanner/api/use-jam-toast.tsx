@@ -6,6 +6,8 @@ import {
 import type { JamToastOptions } from "@/lib/interfaces/scanner";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
 import { useCallback, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import { calibrateModulePath } from "@/lib/constants/calibration";
 import { useTranslation } from "react-i18next";
 import { JAM_CLEAR_DEVICE_TIMEOUT_MS, parseSerialReply } from "@magic-vault/shared";
 
@@ -13,8 +15,9 @@ export function useJamToast(onResume: () => void) {
   const { t } = useTranslation("scanner");
   const toast = useStationToast();
   const { isReady, sendRequest, readIR } = useSerial();
-  const latestRef = useRef({ t, isReady, sendRequest, onResume });
-  latestRef.current = { t, isReady, sendRequest, onResume };
+  const navigate = useNavigate();
+  const latestRef = useRef({ t, isReady, sendRequest, onResume, navigate });
+  latestRef.current = { t, isReady, sendRequest, onResume, navigate };
   const busyModulesRef = useRef(new Set<number>());
 
   const runCommand = useCallback(
@@ -86,8 +89,13 @@ export function useJamToast(onResume: () => void) {
               description={description}
               dropLabel={t("cardScanner.jamDetected.dropCard")}
               markClearedLabel={t("cardScanner.jamDetected.markCleared")}
+              recalibrateLabel={t("cardScanner.jamDetected.recalibrate", { module })}
               onDrop={() => void handleDrop()}
               onMarkCleared={() => void handleMarkCleared()}
+              onRecalibrate={() => {
+                toast.dismiss(id);
+                latestRef.current.navigate(calibrateModulePath(module));
+              }}
             />
           ),
           duration: Infinity,

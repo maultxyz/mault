@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   createOrgReadCache,
+  invalidateOrgCardReadCaches,
   invalidateOrgReadCaches,
+  invalidateOrgReadCachesAfterNonScanCardChange,
   invalidateOrgReadCachesForEvent,
   isMutatingRequestMethod,
 } from "../src/lib/org-read-cache";
@@ -101,4 +103,25 @@ test("spacing applies per variant, so another variant loads at once", async () =
   await cache.get("org-cache-h", "summary-b", loader.load);
   assert.ok(Date.now() - startedAt < 60);
   assert.equal(loader.loadCount(), 2);
+});
+
+test("a cache unaffected by scan saves keeps its value across scan saves but not other card changes", async () => {
+  const cache = createOrgReadCache<{ loadCount: number }>("test.orgRead", 60_000, 10, 0, {
+    isUnaffectedByScanSaves: true,
+  });
+  const loader = countingLoader();
+  await cache.get("org-cache-scan", "previews", loader.load);
+  invalidateOrgCardReadCaches("org-cache-scan");
+  invalidateOrgReadCachesForEvent("org-cache-scan", "collections_changed", { isOnlyScanSaves: true });
+  await cache.get("org-cache-scan", "previews", loader.load);
+  assert.equal(loader.loadCount(), 1);
+  invalidateOrgReadCachesForEvent("org-cache-scan", "collections_changed");
+  await cache.get("org-cache-scan", "previews", loader.load);
+  assert.equal(loader.loadCount(), 2);
+  invalidateOrgReadCachesAfterNonScanCardChange("org-cache-scan");
+  await cache.get("org-cache-scan", "previews", loader.load);
+  assert.equal(loader.loadCount(), 3);
+  invalidateOrgReadCaches("org-cache-scan");
+  await cache.get("org-cache-scan", "previews", loader.load);
+  assert.equal(loader.loadCount(), 4);
 });

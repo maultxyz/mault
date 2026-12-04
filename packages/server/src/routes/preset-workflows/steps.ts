@@ -4,7 +4,13 @@ import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { presetWorkflowSteps, presetWorkflows } from "../../db/schema";
 import { findLivePreset, findPresetWorkflow } from "../../lib/preset-workflows";
-import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import { isFeatureEnabled } from "../../lib/feature-flags";
+import {
+  isPlatformStaff,
+  requireAuth,
+  requireOrg,
+  type AppEnv,
+} from "../../middleware/auth";
 import { presetWorkflowsResult } from "./shared";
 
 function isStageInput(value: unknown): value is PresetWorkflowStageInput {
@@ -28,6 +34,10 @@ export const presetWorkflowStepsRoute = new Hono<AppEnv>().put(
     if (!Array.isArray(stages) || stages.length === 0 || !stages.every(isStageInput)) {
       return c.json({ success: false, message: "Invalid stages." }, 400);
     }
+    const dissolvesSinglePass = isFeatureEnabled("sortingPasses", {
+      orgId,
+      isStaff: await isPlatformStaff(c.get("userId")),
+    });
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const found = await findPresetWorkflow(tx, orgId, guid);
       if (!found) {
@@ -84,6 +94,12 @@ export const presetWorkflowStepsRoute = new Hono<AppEnv>().put(
         await tx
           .update(presetWorkflows)
           .set({ isActive: false, activeStepGuid: null })
+          .where(eq(presetWorkflows.id, found.workflow.id));
+      }
+      if (stages.length === 1 && dissolvesSinglePass) {
+        await tx
+          .update(presetWorkflows)
+          .set({ isDeleted: true, isActive: false, activeStepGuid: null })
           .where(eq(presetWorkflows.id, found.workflow.id));
       }
       return presetWorkflowsResult(tx, orgId);

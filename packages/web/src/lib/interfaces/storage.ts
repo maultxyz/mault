@@ -122,6 +122,7 @@ export interface EmptyBinToLocationDialogProps {
   dismissLabel?: string;
   preferLocation?: boolean;
   asksForLocation?: boolean;
+  requestedLocationGuid?: string | null;
   collectionGuid: string | undefined;
   onOpenChange: (open: boolean) => void;
   onConfirm: (options: EmptyBinOptions) => Promise<void>;

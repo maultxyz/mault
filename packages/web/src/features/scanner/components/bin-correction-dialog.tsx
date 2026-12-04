@@ -10,6 +10,7 @@ import type {
   BinCorrectionDialogProps,
   BinCorrectionTileProps,
 } from "@/lib/interfaces/scanner";
+import { useStationToast } from "@/features/scanner/api/use-station-toast";
 import { IconArrowRight } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
@@ -78,6 +79,24 @@ export function BinCorrectionDialog({
             : t("binCorrection.move.descriptionNoBin", { to: targetBin })
           : t("binCorrection.staysIn.description");
 
+  const incomingNeedsMove =
+    correction?.targetBin != null &&
+    correction.currentBin !== correction.targetBin;
+  const isNoticeOnly = !!correction && !correction.addedCard && !incomingNeedsMove;
+  const toast = useStationToast();
+  const noticeTitleRef = useRef(title);
+  noticeTitleRef.current = title;
+  const noticeDescriptionRef = useRef(description);
+  noticeDescriptionRef.current = description;
+
+  useEffect(() => {
+    if (!isNoticeOnly) return;
+    toast.info(noticeTitleRef.current, {
+      description: noticeDescriptionRef.current,
+    });
+    onClose();
+  }, [isNoticeOnly, correction, toast, onClose]);
+
   const confirmButtonRef = useRef<HTMLButtonElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [isPointerInside, setIsPointerInside] = useState(false);
@@ -141,7 +160,7 @@ export function BinCorrectionDialog({
 
   return (
     <DynamicDialog
-      open={!!correction}
+      open={!!correction && !isNoticeOnly}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}

@@ -109,7 +109,7 @@ export function IntakeLotDetail({
   } = useQuery(intakeLotQueryOptions(guid));
   const [cardsPage, setCardsPage] = useState(1);
   const { data: cardsPageData } = useQuery(
-    intakeLotCardsQueryOptions(guid, cardsPage, lot?.status === "open"),
+    intakeLotCardsQueryOptions(guid, cardsPage),
   );
   const pageCards = cardsPageData?.items ?? [];
   const isAcceptingNow = lot?.bulkJob !== undefined && lot.bulkJob.kind !== "intakeTransfer";

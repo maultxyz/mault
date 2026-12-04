@@ -4,7 +4,10 @@ import {
   FieldMeta,
   formatPriceInCurrency,
   isRuleGroup,
+  RULE_VALUELESS_OPERATORS,
   SCAN_RULE_PRICE_CURRENCY_BY_FIELD,
+  summarizeRuleCondition,
+  type RuleValueListJoin,
 } from "@magic-vault/shared";
 import type { TFunction } from "i18next";
 
@@ -69,4 +72,67 @@ export function formatRuleGroup(
       ? ` ${t("and")} `
       : ` ${t("or")} `;
   return parts.join(joiner);
+}
+
+function joinRuleValues(
+  values: string[],
+  join: RuleValueListJoin,
+  t: TFunction<"bins">,
+): string {
+  if (values.length === 0) return t("ruleBuilder.missingValue");
+  if (values.length === 1) return values[0];
+  return t(join === "and" ? "ruleBuilder.listAnd" : "ruleBuilder.listOr", {
+    items: values.slice(0, -1).join(", "),
+    last: values[values.length - 1],
+    interpolation: { escapeValue: false },
+  });
+}
+
+export function formatRuleConditionSentence(
+  condition: BinCondition,
+  fieldDefinitions: FieldMeta[],
+  t: TFunction<"bins">,
+): string {
+  const summary = summarizeRuleCondition(condition, fieldDefinitions);
+  const operator = t(`ruleBuilder.operators.${summary.operatorLabelKey}`);
+  if (RULE_VALUELESS_OPERATORS.includes(condition.operator)) {
+    return t("ruleBuilder.sentenceWithoutValue", {
+      field: summary.fieldLabel,
+      operator,
+      interpolation: { escapeValue: false },
+    });
+  }
+  return t("ruleBuilder.sentence", {
+    field: summary.fieldLabel,
+    operator,
+    value: joinRuleValues(
+      summary.values.filter((value) => value !== ""),
+      summary.valueListJoin,
+      t,
+    ),
+    interpolation: { escapeValue: false },
+  });
+}
+
+export function formatRuleGroupSentences(
+  group: BinRuleGroup,
+  fieldDefinitions: FieldMeta[],
+  t: TFunction<"bins">,
+): string[] {
+  return group.conditions.map((item) =>
+    isRuleGroup(item)
+      ? `(${formatRuleGroupSentence(item, fieldDefinitions, t)})`
+      : formatRuleConditionSentence(item, fieldDefinitions, t),
+  );
+}
+
+export function formatRuleGroupSentence(
+  group: BinRuleGroup,
+  fieldDefinitions: FieldMeta[],
+  t: TFunction<"bins">,
+): string {
+  if (group.conditions.length === 0) return t("ruleSummary.noConditions");
+  return formatRuleGroupSentences(group, fieldDefinitions, t).join(
+    t(group.combinator === "and" ? "ruleBuilder.joinAll" : "ruleBuilder.joinAny"),
+  );
 }

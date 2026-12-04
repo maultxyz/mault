@@ -15,7 +15,6 @@ export const BUSINESS_INTAKE_QUERY_KEY = [...BUSINESS_QUERY_KEY, "intake"] as co
 export const BUSINESS_CARD_PRICING_QUERY_KEY = [...BUSINESS_QUERY_KEY, "card-pricing"] as const;
 export const BUSINESS_LIST_PAGE_SIZE = 30;
 export const INTAKE_LOT_CARDS_PAGE_SIZE = 50;
-export const INTAKE_LIVE_REFETCH_MS = 4000;
 export const BUSINESS_OVERVIEW_VIEW = "overview";
 export const BUSINESS_INTAKE_VIEW = "intake";
 export const BUSINESS_PICKS_VIEW = "picks";

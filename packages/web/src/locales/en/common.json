@@ -256,7 +256,8 @@
       "intake": "Intake",
       "matchValidation": "Validating matches",
       "foilLabeling": "Foil labelling",
-      "pickWalk": "Picking"
+      "pickWalk": "Picking",
+      "trades": "Trades"
     },
     "actions": {
       "showShortcuts": "Show keyboard shortcuts",
@@ -267,6 +268,7 @@
       "dismissToasts": "Clear all notifications",
       "save": "Save changes",
       "clearSelection": "Clear the selection",
+      "selectAll": "Select every card that matches the current filters",
       "goScanner": "Go to sorting",
       "goCollections": "Go to collections",
       "goStorage": "Go to storage",
@@ -281,12 +283,13 @@
       "scanToggleAutoFeed": "Toggle auto-feed",
       "scanCycleFoil": "Cycle foil type",
       "scanClearDevice": "Clear device",
+      "scanStopSession": "Stop the sorter's scan session",
       "scanPickSet": "Choose a set preference",
       "cardPrevious": "Previous card",
       "cardNext": "Next card",
       "cardCorrect": "Correct the card (arrows pick a result, Enter selects, Shift Enter stays while reviewing)",
       "cardMarkCorrect": "Mark the match as correct when there are close matches",
-      "cardToggleFoil": "Toggle foil (first foil type, or back to non-foil)",
+      "cardToggleFoil": "Toggle foil on the open card, or mark the selected cards foil",
       "cardConditionNM": "Set condition to NM",
       "cardConditionLP": "Set condition to LP",
       "cardConditionMP": "Set condition to MP",
@@ -311,7 +314,10 @@
       "scanFlatbedCard": "Scan the card on the flatbed",
       "pickNext": "While picking: next card",
       "pickPrevious": "While picking: previous card",
-      "pickToggle": "While picking: mark the card as picked"
+      "pickToggle": "While picking: mark the card as picked",
+      "pickMissing": "While picking: mark the card as not found",
+      "tradeAccept": "On a trade offer: accept",
+      "tradeDecline": "On a trade offer: decline"
     }
   },
   "mobileMenu": {
@@ -481,7 +487,8 @@
       "danger": "Error:"
     },
     "adminNavigation": "Admin navigation",
-    "noPrice": "No price"
+    "noPrice": "No price",
+    "loadingResults": "Loading results"
   },
   "shareLink": {
     "triggerWithCount_one": "{{label}} ({{count}} active link)",
@@ -531,7 +538,10 @@
     "copyDisplay": "Copy TV display link",
     "openDisplay": "Open display",
     "showScans": "Show scanned photos",
-    "showScansDescription": "Turn off to show only the reference card image, never your photos of the cards."
+    "showScansDescription": "Turn off to show only the reference card image, never your photos of the cards.",
+    "labelLabel": "Label (optional)",
+    "labelPlaceholder": "For example: Discord trade night",
+    "labelDescription": "Only you and your team see this, to tell links apart."
   },
   "tradeOffers": {
     "declined": "Trade offer declined",
@@ -712,7 +722,9 @@
       "sourcePlaceholder": "Choose a collection or storage location",
       "collections": "Collections",
       "storageLocations": "Storage locations",
-      "continue": "Continue"
+      "continue": "Continue",
+      "noSources": "Make a collection or storage location first. A trade link shares the cards in one of them.",
+      "goToCollections": "Go to collections"
     },
     "inPerson": {
       "title": "In-person trade",
@@ -771,6 +783,18 @@
       "noResults": "No cards found",
       "editCardHint": "Change quantity, condition or foil",
       "remove": "Remove"
+    },
+    "received": {
+      "title_one": "Add the card you got",
+      "title_other": "Add the {{count}} cards you got",
+      "description": "Put the cards from this trade into a collection so they count as inventory. You can only do this once.",
+      "collection": "Collection",
+      "add_one": "Add {{count}} card",
+      "add_other": "Add {{count}} cards",
+      "added_one": "Added {{count}} card",
+      "added_other": "Added {{count}} cards",
+      "failed": "Couldn't add the cards",
+      "noCollection": "Make a collection for this game first, then come back to add these cards."
     }
   },
   "labelSheets": {

@@ -4,7 +4,10 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { RecentSorterMenuItems } from "@/features/scanner/components/recent-sorter-menu-items";
 import { WifiSorterMenuItems } from "@/features/scanner/components/wifi-sorter-menu-items";
 import type { ConnectSorterMenuItemsProps } from "@/lib/interfaces/sorter-wifi";
-import { isWebBluetoothSupported } from "@/lib/web-bluetooth";
+import {
+  isWebBluetoothSupported,
+  isWebSerialSupported,
+} from "@/lib/web-bluetooth";
 import { usePiHostState } from "@/hooks/use-pi-host";
 import { usesHostHardware } from "@/lib/host";
 import { useTranslation } from "react-i18next";
@@ -35,8 +38,15 @@ export function ConnectSorterMenuItems({
           onConnectUsb={onConnectUsb}
         />
       )}
-      <DropdownMenuItem disabled={disabled} onClick={() => onConnectUsb()}>
-        {t(piRemote ? "scannerMenu.connectPi" : "scannerMenu.connectUsb")}
+      <DropdownMenuItem
+        disabled={disabled || (!piRemote && !isWebSerialSupported())}
+        onClick={() => onConnectUsb()}
+      >
+        {piRemote
+          ? t("scannerMenu.connectPi")
+          : isWebSerialSupported()
+            ? t("scannerMenu.connectUsb")
+            : t("scannerMenu.connectUsbUnsupported")}
       </DropdownMenuItem>
       {!piRemote && isWebBluetoothSupported() && (
         <DropdownMenuItem

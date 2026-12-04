@@ -48,6 +48,7 @@ export interface CardSearchPickerProps {
   initialQuery?: string;
   disabled?: boolean;
   onSelect: (card: PlayingCard) => void;
+  onTopResultChange?: (card: PlayingCard | null) => void;
 }
 
 export interface CardTileCaptionProps {
@@ -335,6 +336,7 @@ export interface CardToolbarProps {
   onImportCsv?: () => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
+  isLoadingCards?: boolean;
   sortKey: string | null;
   onSortChange: (key: string | null) => void;
   sortableFields: FieldMeta[];
@@ -462,6 +464,9 @@ export interface SelectionActionBarProps {
   selectedCount: number;
   selectionLabel?: string;
   onClear: () => void;
+  onSelectAll?: () => void;
+  selectAllLabel?: string;
+  isSelectingAll?: boolean;
   children: ReactNode;
   className?: string;
 }
@@ -834,6 +839,7 @@ export interface CardQueryStateOptions {
 export interface DebouncedSearchParamTextOptions {
   isPersistedInUrl?: boolean;
   paramNamesClearedOnChange?: readonly string[];
+  debounceMs?: number;
 }
 
 export interface CardThumbnailProps {
@@ -1171,4 +1177,38 @@ export interface PendingCardCorrection {
   currentCard: PlayingCard;
   correctedCard: PlayingCard;
   applyCorrection: () => void;
+}
+
+export interface ViewedCollectionBulkEdits {
+  confirmCard: (scanId: string) => void;
+  setCardsFoilType: (scanIds: string[], foilType: string | null) => void;
+  setCardsCondition: (scanIds: string[], condition: CardCondition) => void;
+  setCardsTags: (scanIds: string[], tags: CardTag[], enabled: boolean) => void;
+  removeCardsWithUndo: (scanIds: string[]) => void;
+}
+
+export interface RememberedCardView {
+  sortKey: string | null;
+  filters: CardFilters;
+}
+
+export interface RememberedCardViewOptions extends RememberedCardView {
+  collectionGuid: string | undefined;
+  activeFilterCount: number;
+  setSortKey: (sortKey: string | null) => void;
+  setFilters: (filters: CardFilters) => void;
+}
+
+export interface CardSearchInputProps {
+  value: string;
+  onChange: (query: string) => void;
+  isLoading: boolean;
+}
+
+export interface ScannedCardGridTileProps {
+  entry: GroupedScannedCard;
+  isSelected: boolean;
+  canListOnMarketplaces: boolean;
+  onOpenScan: (scanId: string) => void;
+  onSelectScan: (scanId: string, options: SelectToggleOptions) => void;
 }

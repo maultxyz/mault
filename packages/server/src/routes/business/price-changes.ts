@@ -15,6 +15,7 @@ import {
   PRICE_CHANGE_HISTORY_DISABLED_RESULT,
 } from "../../lib/constants/business";
 import { isFeatureEnabled } from "../../lib/feature-flags";
+import { containsLikePattern } from "../../lib/sql-like";
 import {
   getUserDisplayName,
   isPlatformStaff,
@@ -46,6 +47,7 @@ export const priceChangesRoute = new Hono<AppEnv>().get(
     const page = Math.max(Number.parseInt(c.req.query("page") ?? "", 10) || 1, 1);
     const sourceParam = c.req.query("source");
     const source = CARD_PRICE_CHANGE_SOURCES.find((candidate) => candidate === sourceParam) ?? null;
+    const search = (c.req.query("search") ?? "").trim();
     return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canViewActivity) return BUSINESS_FORBIDDEN_RESULT;
@@ -53,6 +55,9 @@ export const priceChangesRoute = new Hono<AppEnv>().get(
         eq(auditLog.orgId, orgId),
         eq(auditLog.action, CARD_SELL_PRICE_CHANGED_ACTION),
         source ? sql`${auditLog.details} ->> 'source' = ${source}` : undefined,
+        search
+          ? sql`${auditLog.details} ->> 'cardName' ILIKE ${containsLikePattern(search)}`
+          : undefined,
       );
       const [count] = await tx
         .select({ total: sql<number>`count(*)::int` })

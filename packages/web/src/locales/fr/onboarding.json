@@ -10,7 +10,7 @@
   "steps": {
     "welcome": {
       "title": "Bienvenue sur Mault",
-      "content": "Faisons un rapide tour du scan, des collections et des règles de tri. Tu peux passer à tout moment et recommencer plus tard depuis les Paramètres."
+      "content": "Faisons un rapide tour du scan, des collections et des règles de tri. Tu peux passer à tout moment et recommencer plus tard depuis Compte."
     },
     "connectCamera": {
       "title": "Connecter une caméra",
@@ -53,7 +53,7 @@
     },
     "done": {
       "title": "C'est terminé !",
-      "content": "Voilà pour la visite. Tu peux la recommencer à tout moment depuis Paramètres > Visite guidée."
+      "content": "Voilà pour la visite. Tu peux la recommencer à tout moment depuis Compte > Visite guidée."
     }
   },
   "sortingRulesTour": {

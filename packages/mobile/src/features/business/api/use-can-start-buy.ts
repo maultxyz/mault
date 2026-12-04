@@ -6,7 +6,7 @@ import { useActiveOrgId } from "@/hooks/use-org";
 export function useCanStartBuy(collectionGuid: string | null): boolean {
   const orgId = useActiveOrgId();
   const hasBusinessTools = useHasBusinessTools();
-  const openBuys = useQuery(openIntakeLotsQueryOptions(orgId, hasBusinessTools && !!collectionGuid, null));
+  const openBuys = useQuery(openIntakeLotsQueryOptions(orgId, hasBusinessTools && !!collectionGuid));
   return (
     hasBusinessTools &&
     !!collectionGuid &&

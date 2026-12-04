@@ -1,4 +1,6 @@
 import { Button } from "@/components/ui/button";
+import { ButtonGroup } from "@/components/ui/button-group";
+import { Field, FieldLabel } from "@/components/ui/field";
 import {
   Tooltip,
   TooltipContent,
@@ -8,13 +10,18 @@ import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { EditingPresetMenu } from "@/features/bins/components/editing-preset-menu";
 import { PresetActionDialogs } from "@/features/bins/components/preset-action-dialogs";
 import type { PresetDialog } from "@/lib/interfaces/bins";
-import { IconClockHour3, IconPencil, IconPlus } from "@tabler/icons-react";
+import {
+  IconClockHour3,
+  IconPencil,
+  IconPlus,
+  IconTrash,
+} from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export function PresetActionsBar() {
   const { t } = useTranslation("bins");
-  const { selectedSet, isPresetMutating } = useBinConfigs();
+  const { sets, selectedSet, isPresetMutating } = useBinConfigs();
   const [openDialog, setOpenDialog] = useState<PresetDialog | null>(null);
 
   const actions = [
@@ -36,11 +43,18 @@ export function PresetActionsBar() {
       icon: <IconClockHour3 />,
       disabled: !selectedSet,
     },
+    {
+      dialog: "delete" as const,
+      label: t("presetSelector.deleteSetTitle"),
+      icon: <IconTrash />,
+      disabled: !selectedSet || isPresetMutating || sets.length <= 1,
+    },
   ];
 
   return (
-    <>
-      <div className="flex shrink-0 items-center gap-1.5">
+    <Field className="shrink-0">
+      <FieldLabel>{t("presetSelector.presetToEdit")}</FieldLabel>
+      <ButtonGroup className="w-full">
         <EditingPresetMenu />
         {actions.map((action) => (
           <Tooltip key={action.dialog}>
@@ -60,11 +74,11 @@ export function PresetActionsBar() {
             <TooltipContent>{action.label}</TooltipContent>
           </Tooltip>
         ))}
-      </div>
+      </ButtonGroup>
       <PresetActionDialogs
         openDialog={openDialog}
         onOpenDialogChange={setOpenDialog}
       />
-    </>
+    </Field>
   );
 }

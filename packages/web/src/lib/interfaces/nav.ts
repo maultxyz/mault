@@ -1,5 +1,5 @@
 import type { IconBadgeTone } from "@/lib/interfaces/icon-badge";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { THEME_OPTIONS } from "@/lib/constants/nav";
 import type { PlanFeatureKey } from "@magic-vault/shared";
 
@@ -146,8 +146,26 @@ export interface ListSearchInputProps {
   maxLength?: number;
 }
 
-export interface MobileSearchInputProps extends ComponentProps<"input"> {
+export type DeferredSearchInputVariant = "desktop" | "mobile" | "responsive";
+
+export interface SearchDraftOptions {
+  value: string;
+  onCommit: (value: string) => void;
+  delayMs: number;
+}
+
+export interface DeferredSearchInputProps {
+  value: string;
+  onValueChange: (value: string) => void;
   placeholder: string;
+  ariaLabel?: string;
+  delayMs?: number;
+  isLoading?: boolean;
+  maxLength?: number;
+  variant?: DeferredSearchInputVariant;
+  isHotkeySearchTarget?: boolean;
+  onDraftChange?: (draft: string) => void;
+  className?: string;
 }
 
 export type ThemeOption = (typeof THEME_OPTIONS)[number];

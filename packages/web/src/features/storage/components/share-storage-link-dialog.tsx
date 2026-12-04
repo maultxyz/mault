@@ -28,6 +28,7 @@ export function ShareStorageLinkDialog({
       showsScans,
       requireGuestContact,
       requireGuestAccount,
+      label,
     }: ShareLinkOptions) => {
       const result = await createStorageShareLink(
         locationGuid,
@@ -37,6 +38,7 @@ export function ShareStorageLinkDialog({
         requireGuestContact,
         requireGuestAccount,
         showsScans,
+        label,
       );
       if (!result.success || !result.data) throw new Error(result.message);
       return {

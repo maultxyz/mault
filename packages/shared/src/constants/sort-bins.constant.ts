@@ -79,3 +79,5 @@ export const MULTI_VALUE_OPERATORS: ConditionOperator[] = [
 ];
 
 export const RULE_ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/;
+
+export const PRESET_PASS_SOURCES = ["empty", "copy", "existing"] as const;

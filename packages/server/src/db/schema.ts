@@ -952,6 +952,7 @@ export const collectionCards = pgTable(
       table.orgId,
       table.updatedAt,
       table.id,
+      table.collectionId,
     ),
     index("collection_cards_location_idx").on(
       table.locationId,
@@ -976,7 +977,7 @@ export const collectionCards = pgTable(
       .on(table.collectionId)
       .where(sql`${table.isReviewed} = false`),
     index("collection_cards_org_created_idx").on(table.orgId, table.createdAt),
-    index("collection_cards_org_id_idx").on(table.orgId, table.id),
+    index("collection_cards_org_id_idx").on(table.orgId, table.id, table.collectionId),
     index("collection_cards_org_unpriced_idx")
       .on(table.orgId, table.id)
       .where(sql`${table.rulePricedAt} IS NULL`),
@@ -1208,6 +1209,7 @@ export const tradeOffers = pgTable(
     respondedByUserId: text("responded_by_user_id"),
     remainingPickScanIds: text("remaining_pick_scan_ids").array(),
     statusMessagedAt: timestamp("status_messaged_at"),
+    offeredCardsAddedAt: timestamp("offered_cards_added_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
@@ -1249,6 +1251,7 @@ export const shareLinks = pgTable(
     createdByUserId: text("created_by_user_id").notNull(),
     revokedAt: timestamp("revoked_at"),
     shortCode: text("short_code").notNull(),
+    label: text("label"),
   },
   (table) => [
     unique("share_links_guid_idx").on(table.guid),

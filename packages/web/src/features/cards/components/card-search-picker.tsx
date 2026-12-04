@@ -11,7 +11,7 @@ import { CARD_SEARCH_ALL_SETS } from "@/lib/constants/cards";
 import { SEARCH_DEBOUNCE_MS } from "@/lib/constants/timing";
 import type { CardSearchPickerProps } from "@/lib/interfaces/cards";
 import { IconLoader2, IconSearch } from "@tabler/icons-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { cardSearchResultKey } from "@magic-vault/shared";
 
@@ -20,6 +20,7 @@ export function CardSearchPicker({
   initialQuery = "",
   disabled = false,
   onSelect,
+  onTopResultChange,
 }: CardSearchPickerProps) {
   const { t } = useTranslation("cards");
   const [query, setQuery] = useState(initialQuery);
@@ -43,6 +44,11 @@ export function CardSearchPicker({
     selectedLanguage,
   );
 
+  const topResult = !loading ? (results[0] ?? null) : null;
+  useEffect(() => {
+    onTopResultChange?.(topResult);
+  }, [topResult, onTopResultChange]);
+
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex gap-2">
@@ -56,6 +62,11 @@ export function CardSearchPicker({
             onChange={(e) => {
               setQuery(e.target.value);
               setSelectedSet(CARD_SEARCH_ALL_SETS);
+            }}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" || !topResult || disabled) return;
+              e.preventDefault();
+              onSelect(topResult);
             }}
             className="pl-8"
           />

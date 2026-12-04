@@ -6,6 +6,7 @@ import { toast } from "@/lib/toast";
 import {
   TRADE_OFFER_PICK_UNDO_WINDOW_MS,
   rememberTradeOfferPlacements,
+  type AddedTradeOfferOfferedCards,
   type Result,
   type TradeOffer,
   type TradeOfferPickResult,
@@ -71,6 +72,26 @@ export function useRespondToTradeOffer() {
       return queryClient.invalidateQueries({ queryKey: [TRADE_OFFERS_QUERY_KEY] });
     },
     onError: (error: Error) => toast.error(error.message || t("tradeOffers.respondFailed")),
+  });
+}
+
+export function useAddTradeOfferOfferedCards() {
+  const { t } = useTranslation("common");
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ guid, collectionGuid }: { guid: string; collectionGuid: string }) => {
+      const result = await apiPost<Result<AddedTradeOfferOfferedCards>>(
+        `/api/trade-offers/${guid}/receive-offered`,
+        { collectionGuid },
+      );
+      if (!result.success || !result.data) throw new Error(result.message);
+      return result.data;
+    },
+    onSuccess: ({ addedCount }) => {
+      toast.success(t("tradeOffers.received.added", { count: addedCount }));
+      return queryClient.invalidateQueries({ queryKey: [TRADE_OFFERS_QUERY_KEY] });
+    },
+    onError: (error: Error) => toast.error(error.message || t("tradeOffers.received.failed")),
   });
 }
 

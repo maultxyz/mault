@@ -123,7 +123,7 @@ export default function CollectionScreen() {
     writeKv(COLLECTION_CARD_SIZE_KEY, next);
   };
   const gridColumns = CARD_SIZE_GRID_COLUMNS[cardSize];
-  const openBuy = useOpenBuy(guid, true);
+  const openBuy = useOpenBuy(guid);
   const [scanTimeline, setScanTimeline] = useState<CollectionScanTimeline>(readStoredCollectionScanTimeline);
   const changeScanTimeline = (next: CollectionScanTimeline) => {
     setScanTimeline(next);

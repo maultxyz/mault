@@ -1,6 +1,7 @@
 export const LIVE_CLOCK_TICK_MS = 1000;
 export const DISCORD_ACCOUNT_LINK_POLL_MS = 3000;
 export const SEARCH_DEBOUNCE_MS = 300;
+export const CARD_LIST_SEARCH_DEBOUNCE_MS = 600;
 export const CAPTURE_FLASH_MS = 300;
 export const PRESENCE_TIMEOUT_MS = 8000;
 export const CAPTURE_TIMEOUT_MS = 8000;

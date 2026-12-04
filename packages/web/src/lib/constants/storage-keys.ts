@@ -106,3 +106,5 @@ export const QUICK_ADD_LOCATION_STORAGE_KEY = "magic-vault:quick-add-location";
 export const QUICK_ADD_CONDITION_STORAGE_KEY = "magic-vault:quick-add-condition";
 export const QUICK_ADD_FOIL_STORAGE_KEY = "magic-vault:quick-add-foil";
 export const MOBILE_SETUP_COMPLETED_KEY = "magic-vault:mobile-setup-completed";
+export const SETUP_CHECKLIST_DISMISSED_KEY = "magic-vault:setup-checklist-dismissed";
+export const SORTING_RULES_VISITED_KEY = "magic-vault:sorting-rules-visited";

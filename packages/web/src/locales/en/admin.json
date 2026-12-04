@@ -933,6 +933,30 @@
       "backgroundBulkActions": {
         "name": "Background bulk actions",
         "description": "Runs large actions (more than 500 cards) in the background in steps, with live progress: finishing, moving and cancelling intakes, bulk card edits in collections (condition, finish, tags, move, accept reviews, remove) and storing a whole collection in a location. Off runs them in one request like before."
+      },
+      "sortingRulesBuilder": {
+        "name": "Sorting rules builder",
+        "description": "The reworked sorting rules page: plain-language conditions, one draft for all bins, a live preview with recent cards, rule warnings and a visible check order (web and mobile app)."
+      },
+      "sortingPasses": {
+        "name": "Sorting passes",
+        "description": "Multi-stage presets shown as pass tabs on the sorting rules page (desktop web): add a pass with Sort again, manage passes in a dialog, and presets used as passes are hidden from the preset picker. Off keeps the separate multi-stage page."
+      },
+      "desktopSetupChecklist": {
+        "name": "Desktop setup checklist",
+        "description": "A Get set up card at the top of Home on desktop web: collection, first scan, sorter and sorting rules, ticked from real progress and hideable. Mobile web and the app keep the setup guide."
+      },
+      "shareLinkLabels": {
+        "name": "Share link labels",
+        "description": "An optional label when creating a collection or storage share link, shown in the link list so owners can tell links apart. Guests never see it."
+      },
+      "tradeReceivedCards": {
+        "name": "Add received trade cards",
+        "description": "After accepting a trade link offer, owners can add the offered cards to a collection once from the offer page (desktop and mobile web). The Expo app doesn't show it yet."
+      },
+      "repriceReview": {
+        "name": "Reprice review and undo",
+        "description": "In the reprice preview (desktop and mobile web), untick cards to keep their current price as a fixed price, and undo a whole reprice from its success message, which puts every changed card back at its old price as a fixed price."
       }
     }
   },
