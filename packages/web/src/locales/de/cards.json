@@ -239,8 +239,7 @@
     "scanTimelineSortNote": "Die Scan-Zeitachse zeigt immer die neuesten Scans zuerst.",
     "unmatchedCount_one": "{{count}} nicht erkannt",
     "unmatchedCount_other": "{{count}} nicht erkannt",
-    "showUnmatched": "Nur nicht erkannte Karten anzeigen",
-    "loadingCards": "Karten werden geladen"
+    "showUnmatched": "Nur nicht erkannte Karten anzeigen"
   },
   "scannedCardItem": {
     "multipleMatchesTooltip": "Mehrere ähnliche Treffer - zum Überprüfen tippen",

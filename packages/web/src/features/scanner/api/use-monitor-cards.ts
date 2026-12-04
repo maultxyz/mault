@@ -9,12 +9,10 @@ import {
 import { toScanStats } from "@/features/scanner/lib/compute-stats";
 import { ALL_CARDS_QUERY } from "@/lib/constants/card-filters";
 import { useCardFiltersSearchParams } from "@/hooks/use-card-filters-search-params";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import {
   MONITOR_NEEDS_REVIEW_CARDS_QUERY,
   MONITOR_OPEN_CARD_PARAM,
 } from "@/lib/constants/scanner";
-import { SEARCH_DEBOUNCE_MS } from "@/lib/constants/timing";
 import type {
   MonitorCardsSource,
   MonitorCardsState,
@@ -49,10 +47,7 @@ export function useMonitorCards(
     handleGroupDuplicatesChange,
   } = useCardViewPreferences();
 
-  const debouncedSearch = useDebouncedValue(
-    queryState.searchQuery,
-    SEARCH_DEBOUNCE_MS,
-  );
+  const debouncedSearch = queryState.searchQuery;
   const cardsQuery = useMemo(
     () => ({
       search: debouncedSearch.toLowerCase().trim(),

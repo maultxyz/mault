@@ -28,13 +28,11 @@ import { BusinessListFilters, BusinessStatusFilter } from "@/features/business/c
 import { useRef, useState } from "react";
 import type { SelectToggleOptions } from "@/lib/interfaces/cards";
 import {
-  BUSINESS_LIST_SEARCH_DEBOUNCE_MS,
   ORDER_PARAM,
   PICK_IMPORT_PATH,
   pickBatchPath,
 } from "@/lib/constants/business";
 import { ListSearchInput } from "@/components/list-search-input";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import {
   MOBILE_CIRCLE_BUTTON_CLASS,
   MOBILE_NAV_SCROLL_PADDING_CLASS,
@@ -65,7 +63,7 @@ export function OrdersWorkspace({ mobileBackToOverview }: OrdersWorkspaceProps) 
         (filter) => filter === searchParams.get(BUSINESS_LIST_STATUS_PARAM),
       ) ?? null,
   );
-  const debouncedListSearch = useDebouncedValue(listSearch.trim(), BUSINESS_LIST_SEARCH_DEBOUNCE_MS);
+  const debouncedListSearch = listSearch.trim();
   const {
     items: orders,
     pagination,

@@ -487,7 +487,8 @@
       "danger": "Error:"
     },
     "adminNavigation": "Admin navigation",
-    "noPrice": "No price"
+    "noPrice": "No price",
+    "loadingResults": "Loading results"
   },
   "shareLink": {
     "triggerWithCount_one": "{{label}} ({{count}} active link)",

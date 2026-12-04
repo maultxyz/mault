@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { DeferredSearchInput } from "@/components/deferred-search-input";
 import { PAGE_TITLE_CLASS } from "@/lib/constants/nav";
 import { useStorageLocationDialogs } from "@/features/storage/api/use-storage-location-dialogs";
 import { useStorageReviewStart } from "@/features/storage/api/use-storage-review-start";
@@ -14,7 +15,6 @@ import { TableSkeleton } from "@/components/table-skeleton";
 import { Button } from "@/components/ui/button";
 import { SCANNER_PATH } from "@/lib/constants/scanner";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useStorageLocationSelection } from "@/features/storage/api/use-storage-location-selection";
 import { StorageLocationSelectionBar } from "@/features/storage/components/storage-location-selection-bar";
@@ -51,7 +51,6 @@ import { StorageUpgradeNote } from "@/features/storage/components/storage-upgrad
 import { MobileStorage } from "@/features/storage/components/mobile-storage";
 import { useStorageLabelOrgSwitch } from "@/features/storage-labels/api/use-storage-label-org-switch";
 import { useIsMobile } from "@/hooks/use-is-mobile";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useHotkeys } from "@/hooks/use-hotkeys";
 import { usePriceSource } from "@/hooks/use-price-source";
 import {
@@ -73,7 +72,6 @@ import {
 import type { StorageSelectionSearchParams } from "@/lib/interfaces/storage";
 import { useElementHeight } from "@/hooks/use-element-height";
 import { ORDER_PARAM, picksPath } from "@/lib/constants/business";
-import { SEARCH_DEBOUNCE_MS } from "@/lib/constants/timing";
 import {
   IconArrowLeft,
   IconBox,
@@ -82,7 +80,6 @@ import {
   IconListSearch,
   IconPlus,
   IconStack2,
-  IconSearch,
   IconTrash,
 } from "@tabler/icons-react";
 import { useCallback, useState, type CSSProperties } from "react";
@@ -116,10 +113,7 @@ function DesktopStoragePage() {
   const [locationHeaderElement, setLocationHeaderElement] =
     useState<HTMLDivElement | null>(null);
   const locationHeaderHeight = useElementHeight(locationHeaderElement);
-  const debouncedQuery = useDebouncedValue(
-    searchQuery.trim(),
-    SEARCH_DEBOUNCE_MS,
-  );
+  const debouncedQuery = searchQuery.trim();
   const isSearching = searchQuery.trim().length > 0;
 
   const selectedParam = searchParams.get(STORAGE_LOCATION_SEARCH_PARAM);
@@ -310,18 +304,13 @@ function DesktopStoragePage() {
         ) : (
           <section className="col-span-4 flex h-full flex-col gap-2 overflow-hidden border-r bg-sidebar/70 p-2 lg:col-span-3">
             {!isLoading && hasLocations && (
-              <div className="relative">
-                <IconSearch className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-foreground/70" />
-                <Input
-                  type="search"
-                  placeholder={t("search.placeholder")}
-                  aria-label={t("search.placeholder")}
-                  data-hotkey-search
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-8"
-                />
-              </div>
+              <DeferredSearchInput
+                value={searchQuery}
+                onValueChange={setSearchQuery}
+                placeholder={t("search.placeholder")}
+                isHotkeySearchTarget
+                className="flex-none"
+              />
             )}
             {!isSearching && previousSearch && (
               <Button

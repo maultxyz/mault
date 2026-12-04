@@ -29,7 +29,6 @@ import {
 } from "@/features/business/components/price-change-cells";
 import {
   ACTIVITY_ALL_FILTER,
-  BUSINESS_LIST_SEARCH_DEBOUNCE_MS,
   BUSINESS_LIST_SEARCH_MAX_LENGTH,
   BUSINESS_TABLE_SKELETON_ROWS,
   PRICE_CHANGES_SKELETON_COLUMNS,
@@ -44,7 +43,6 @@ import { IconLock, IconTag } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ListSearchInput } from "@/components/list-search-input";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { CollectionCardDetailDrawer } from "@/features/cards/components/collection-card-detail-drawer";
@@ -57,7 +55,7 @@ export function PriceChangeReportView() {
   const [source, setSource] = useState<CardPriceChangeSource | null>(null);
   const [openCard, setOpenCard] = useState<CollectionCardReference | null>(null);
   const [search, setSearch] = useState("");
-  const debouncedSearch = useDebouncedValue(search.trim(), BUSINESS_LIST_SEARCH_DEBOUNCE_MS);
+  const debouncedSearch = search.trim();
   const allowed = access?.canViewActivity ?? false;
   const { data, isError, refetch } = useQuery({
     ...priceChangesQueryOptions(orgId, page, source, debouncedSearch),

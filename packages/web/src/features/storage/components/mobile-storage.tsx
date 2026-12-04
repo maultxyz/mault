@@ -1,4 +1,5 @@
 import { useStorageLocationDialogs } from "@/features/storage/api/use-storage-location-dialogs";
+import { DeferredSearchInput } from "@/components/deferred-search-input";
 import { useStorageLocationSelection } from "@/features/storage/api/use-storage-location-selection";
 import { StorageLocationSelectionBar } from "@/features/storage/components/storage-location-selection-bar";
 import { useStorageReviewStart } from "@/features/storage/api/use-storage-review-start";
@@ -11,7 +12,6 @@ import { StorageSearchResultsSkeleton } from "@/features/storage/components/stor
 import { MobileListRow } from "@/components/mobile-list-row";
 import { MobilePageHeader } from "@/components/mobile-page-header";
 import { LibraryViewTabs } from "@/features/library/components/library-view-tabs";
-import { MobileSearchInput } from "@/components/mobile-search-input";
 import { Button } from "@/components/ui/button";
 import { DrawerTitle } from "@/components/ui/drawer";
 import {
@@ -33,7 +33,6 @@ import { StorageLocationActionsMenu } from "@/features/storage/components/storag
 import { StorageLocationContent } from "@/features/storage/components/storage-location-content";
 import { StorageSearchResults } from "@/features/storage/components/storage-search-results";
 import { StorageUpgradeNote } from "@/features/storage/components/storage-upgrade-note";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { usePriceSource } from "@/hooks/use-price-source";
 import {
   MOBILE_CIRCLE_BUTTON_CLASS,
@@ -51,7 +50,6 @@ import {
   STORAGE_REVIEW_SEARCH_PARAM,
   storageLabelsPath,
 } from "@/lib/constants/storage";
-import { SEARCH_DEBOUNCE_MS } from "@/lib/constants/timing";
 import { writeStorageSelectionSearchParams } from "@/features/storage/lib/storage-search-params";
 import type { StorageSelectionSearchParams } from "@/lib/interfaces/storage";
 import { cn } from "@/lib/utils";
@@ -102,10 +100,7 @@ export function MobileStorage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isSelectingLocations, setIsSelectingLocations] = useState(false);
   const locationSelection = useStorageLocationSelection(locations);
-  const debouncedQuery = useDebouncedValue(
-    searchQuery.trim(),
-    SEARCH_DEBOUNCE_MS,
-  );
+  const debouncedQuery = searchQuery.trim();
   const isSearching = searchQuery.trim().length > 0;
 
   const selectedGuid = searchParams.get(STORAGE_LOCATION_SEARCH_PARAM);
@@ -379,11 +374,11 @@ export function MobileStorage() {
       >
         <LibraryViewTabs value="storage" />
         {!isLoading && locations.length > 0 && (
-          <MobileSearchInput
-            placeholder={t("search.placeholder")}
-            aria-label={t("search.placeholder")}
+          <DeferredSearchInput
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onValueChange={setSearchQuery}
+            placeholder={t("search.placeholder")}
+            variant="mobile"
           />
         )}
       </MobilePageHeader>

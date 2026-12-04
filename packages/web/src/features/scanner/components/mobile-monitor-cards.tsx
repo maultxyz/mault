@@ -1,4 +1,6 @@
 import { CompactCount } from "@/components/compact-value";
+import { DeferredSearchInput } from "@/components/deferred-search-input";
+import { CARD_LIST_SEARCH_DEBOUNCE_MS } from "@/lib/constants/timing";
 import {
   type GroupedScannedCard,
   EMPTY_CARD_FILTERS,
@@ -9,7 +11,6 @@ import { EmptyState } from "@/components/empty-state";
 import { Callout } from "@/components/callout";
 import { ListPagination } from "@/components/list-pagination";
 import { Button } from "@/components/ui/button";
-import { MobileSearchInput } from "@/components/mobile-search-input";
 import {
   MOBILE_FILTER_CHIP_ACTIVE_CLASS,
   MOBILE_FILTER_CHIP_CLASS,
@@ -88,10 +89,12 @@ export function MobileMonitorCards({
     <>
       <div className="sticky top-0 z-10 flex flex-col gap-3 md:gap-2 bg-background/85 px-4 pt-4 pb-3 backdrop-blur-xl">
         <div className="flex gap-1.5">
-          <MobileSearchInput
-            placeholder={t("mobileMonitor.searchPlaceholder")}
+          <DeferredSearchInput
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onValueChange={setSearchQuery}
+            placeholder={t("mobileMonitor.searchPlaceholder")}
+            delayMs={CARD_LIST_SEARCH_DEBOUNCE_MS}
+            variant="mobile"
           />
           {(!!searchQuery.trim() || activeFilterCount > 0) && (
             <ClearCardQueryButton

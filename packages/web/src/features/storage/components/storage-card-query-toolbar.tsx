@@ -1,13 +1,13 @@
-import { MobileSearchInput } from "@/components/mobile-search-input";
+import { CARD_LIST_SEARCH_DEBOUNCE_MS } from "@/lib/constants/timing";
+import { DeferredSearchInput } from "@/components/deferred-search-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { CardViewOptionsDrawer } from "@/features/cards/components/card-view-options-drawer";
 import { ClearCardQueryButton } from "@/features/cards/components/clear-card-query-button";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { MOBILE_ICON_BUTTON_CLASS } from "@/lib/constants/nav";
 import type { StorageCardQueryToolbarProps } from "@/lib/interfaces/storage";
 import { EMPTY_CARD_FILTERS } from "@magic-vault/shared";
-import { IconCheckbox, IconSearch } from "@tabler/icons-react";
+import { IconCheckbox } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 export function StorageCardQueryToolbar({
@@ -39,26 +39,13 @@ export function StorageCardQueryToolbar({
 
   return (
     <div className="flex min-w-0 items-center gap-1.5">
-      {isMobile ? (
-        <MobileSearchInput
-          placeholder={t("cards.searchPlaceholder")}
-          aria-label={t("cards.searchPlaceholder")}
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
-      ) : (
-        <div className="relative min-w-0 flex-1">
-          <IconSearch className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-foreground/70" />
-          <Input
-            type="search"
-            placeholder={t("cards.searchPlaceholder")}
-            aria-label={t("cards.searchPlaceholder")}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-8"
-          />
-        </div>
-      )}
+      <DeferredSearchInput
+        value={searchQuery}
+        onValueChange={setSearchQuery}
+        placeholder={t("cards.searchPlaceholder")}
+        delayMs={CARD_LIST_SEARCH_DEBOUNCE_MS}
+        variant={isMobile ? "mobile" : "desktop"}
+      />
       {(!isMobile || hasQuery) && (
         <ClearCardQueryButton
           searchQuery={searchQuery}

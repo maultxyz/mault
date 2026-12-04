@@ -239,8 +239,7 @@
     "scanTimelineSortNote": "La chronologie affiche toujours les scans les plus récents en premier.",
     "unmatchedCount_one": "{{count}} non reconnue",
     "unmatchedCount_other": "{{count}} non reconnues",
-    "showUnmatched": "Afficher uniquement les cartes non reconnues",
-    "loadingCards": "Chargement des cartes"
+    "showUnmatched": "Afficher uniquement les cartes non reconnues"
   },
   "scannedCardItem": {
     "multipleMatchesTooltip": "Plusieurs correspondances proches - appuie pour vérifier",

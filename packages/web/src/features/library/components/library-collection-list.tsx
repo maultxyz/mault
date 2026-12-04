@@ -1,10 +1,10 @@
 import { CompactPrice } from "@/components/compact-value";
+import { DeferredSearchInput } from "@/components/deferred-search-input";
 import { getInitials } from "@magic-vault/shared";
 import { EmptyState } from "@/components/empty-state";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import { MobileListSkeleton } from "@/components/mobile-list-skeleton";
 import { MobileIconBadge } from "@/components/mobile-icon-badge";
-import { MobileSearchInput } from "@/components/mobile-search-input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
@@ -105,11 +105,11 @@ export function LibraryCollectionList() {
   return (
     <div className="flex flex-col gap-3 md:gap-2">
       {sorted.length >= MOBILE_HOME_SEARCH_MIN_COLLECTIONS && (
-        <MobileSearchInput
-          placeholder={t("library.searchPlaceholder")}
-          aria-label={t("library.searchPlaceholder")}
+        <DeferredSearchInput
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onValueChange={setSearchQuery}
+          placeholder={t("library.searchPlaceholder")}
+          variant="mobile"
         />
       )}
       <LibraryValueModeSwitch value={valueMode} onChange={setValueMode} />

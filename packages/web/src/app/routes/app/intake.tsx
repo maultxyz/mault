@@ -22,7 +22,6 @@ import { BUSINESS_BUYS_TOUR } from "@/features/business/lib/business-tours";
 import { IntakeLotList } from "@/features/business/components/intake-lot-list";
 import { UnmovedBuysCallout } from "@/features/business/components/unmoved-buys-callout";
 import { ListSearchInput } from "@/components/list-search-input";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { BusinessOverviewBackButton } from "@/features/business/components/business-overview-back-button";
 import { BusinessPageHeader } from "@/features/business/components/business-page-header";
 import { useIsMobile } from "@/hooks/use-is-mobile";
@@ -33,7 +32,6 @@ import {
 } from "@/lib/constants/nav";
 import { cn } from "@/lib/utils";
 import {
-  BUSINESS_LIST_SEARCH_DEBOUNCE_MS,
   INTAKE_CARD_PARAM,
   INTAKE_LOT_PARAM,
   INTAKE_REVIEW_PARAM,
@@ -62,7 +60,7 @@ export default function IntakePage() {
   const selectedParam = searchParams.get(INTAKE_LOT_PARAM);
   const [listSearch, setListSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<IntakeLotStatus | null>(null);
-  const debouncedListSearch = useDebouncedValue(listSearch.trim(), BUSINESS_LIST_SEARCH_DEBOUNCE_MS);
+  const debouncedListSearch = listSearch.trim();
   const {
     items: lots,
     pagination,

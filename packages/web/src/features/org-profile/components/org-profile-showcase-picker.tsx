@@ -28,14 +28,12 @@ import {
   showcaseCardFromScannedCard,
   toggleShowcaseScanId,
 } from "@/features/org-profile/lib/org-profile-form";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import {
   ORG_PROFILE_PICKER_BASE_QUERY,
   ORG_PROFILE_PICKER_PAGE_SIZE,
   ORG_PROFILE_PICKER_SEARCH_MAX_LENGTH,
   ORG_PROFILE_PICKER_SKELETON_COUNT,
 } from "@/lib/constants/org-profile";
-import { SEARCH_DEBOUNCE_MS } from "@/lib/constants/timing";
 import type {
   OrgProfileShowcaseCardsById,
   OrgProfileShowcasePickerBodyProps,
@@ -59,7 +57,7 @@ function OrgProfileShowcasePickerBody({
   const [chosenCollectionGuid, setChosenCollectionGuid] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
-  const debouncedSearch = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
+  const debouncedSearch = search.trim();
   const collections = useQuery(collectionsQueryOptions);
   const collectionList = collections.data ?? [];
   const collectionGuid =

@@ -30,13 +30,11 @@ import {
   CARD_RESERVATION_REQUEST_PARAM,
 } from "@/lib/constants/card-reservations";
 import {
-  BUSINESS_LIST_SEARCH_DEBOUNCE_MS,
   PICK_ALL_RESERVATIONS_BUSY_KEY,
   pickBatchPath,
   picksPath,
 } from "@/lib/constants/business";
 import { ListSearchInput } from "@/components/list-search-input";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import {
   MOBILE_CIRCLE_BUTTON_CLASS,
   MOBILE_NAV_SCROLL_PADDING_CLASS,
@@ -102,7 +100,7 @@ export function ReservationsWorkspace({ mobileBackToOverview }: ReservationsWork
   const [confirmation, setConfirmation] = useState<CardReservationConfirmation>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [listSearch, setListSearch] = useState("");
-  const debouncedListSearch = useDebouncedValue(listSearch.trim(), BUSINESS_LIST_SEARCH_DEBOUNCE_MS);
+  const debouncedListSearch = listSearch.trim();
   const list = useQuery(cardReservationsQueryOptions(orgId, view, debouncedListSearch));
   const [stageFilter, setStageFilter] = useState<CardReservationStage | null>(null);
   const filterStages: readonly CardReservationStage[] =
