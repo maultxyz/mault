@@ -26,6 +26,7 @@ export interface SharedCardLink extends ShareableLink {
   setCode: string | null;
   createdAt: string;
   shortCode: string;
+  clickCount?: number;
 }
 
 export interface CardShareLinkInfo {
@@ -68,6 +69,15 @@ export interface ShortenerDeleteLinksRequest {
   codes: string[];
 }
 
+export type ShortenerLinkClicksRequest = ShortenerDeleteLinksRequest;
+
+export interface ShortLinkClicks {
+  clickCount: number;
+  lastClickedAt: string | null;
+}
+
+export type ShortLinkClicksByCode = Record<string, ShortLinkClicks>;
+
 export interface MonitorLinkInfo {
   collectionGuid: string;
   collectionName: string;
@@ -103,9 +113,10 @@ export interface OrgShareLink {
   shortCode: string;
   shortUrl?: string | null;
   label?: string | null;
+  clickCount?: number;
 }
 
-export interface ShortenerCustomLink {
+export interface ShortenerCustomLink extends ShortLinkClicks {
   code: string;
   targetUrl: string;
   createdAt: string;

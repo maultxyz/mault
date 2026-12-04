@@ -11,9 +11,16 @@ import { UUID_PATTERN } from "../../lib/constants/validation";
 import { closeMonitorLinkStreams, forgetVerifiedMonitorLinks } from "../../lib/monitor-links";
 import { forgetSharedStorageReads } from "../../lib/shared-storage-reads-cache";
 import { listSubjectShareLinks, revokeShareLink } from "../../lib/share-links";
+import { withShortLinkClickCounts } from "../../lib/short-link-clicks";
 import { isShareTokenConfigured } from "../../lib/share-tokens";
 import { forgetVerifiedStorageShareLinks } from "../../lib/storage-share-links";
-import { rejectAccountChangesWhileImpersonating, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import {
+  isPlatformStaff,
+  rejectAccountChangesWhileImpersonating,
+  requireAuth,
+  requireOrg,
+  type AppEnv,
+} from "../../middleware/auth";
 
 export const shareLinksRouter = new Hono<AppEnv>()
   .get("/", requireAuth, requireOrg, async (c) => {
@@ -21,9 +28,13 @@ export const shareLinksRouter = new Hono<AppEnv>()
     if (!UUID_PATTERN.test(subjectGuid)) {
       return c.json({ success: false, message: "Invalid subject." }, 400);
     }
-    const data = await authQuery(c.get("jwtClaims"), (tx) =>
+    const links = await authQuery(c.get("jwtClaims"), (tx) =>
       listSubjectShareLinks(tx, c.get("orgId"), subjectGuid),
     );
+    const data = await withShortLinkClickCounts(links, {
+      orgId: c.get("orgId"),
+      isStaff: await isPlatformStaff(c.get("userId")),
+    });
     return c.json({ success: true, data });
   })
   .get("/cards", requireAuth, requireOrg, async (c) => {
@@ -31,9 +42,13 @@ export const shareLinksRouter = new Hono<AppEnv>()
     if (!UUID_PATTERN.test(collectionGuid)) {
       return c.json({ success: false, message: "Invalid collection." }, 400);
     }
-    const data = await authQuery(c.get("jwtClaims"), (tx) =>
+    const links = await authQuery(c.get("jwtClaims"), (tx) =>
       listCollectionCardShareLinks(tx, c.get("orgId"), collectionGuid),
     );
+    const data = await withShortLinkClickCounts(links, {
+      orgId: c.get("orgId"),
+      isStaff: await isPlatformStaff(c.get("userId")),
+    });
     return c.json({ success: true, data });
   })
   .post("/cards/:scanId", requireAuth, rejectAccountChangesWhileImpersonating, requireOrg, async (c) => {

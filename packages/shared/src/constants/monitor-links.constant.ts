@@ -23,6 +23,7 @@ export const SHORT_LINK_RESOLVE_API_PATH = "/api/public/short-link";
 export const SHORT_LINK_NOT_FOUND_PATH = "/link-not-found";
 export const SHORTENER_INTERNAL_LINKS_PATH = "/internal/links";
 export const SHORTENER_INTERNAL_DELETE_LINKS_PATH = "/internal/links/delete";
+export const SHORTENER_INTERNAL_LINK_CLICKS_PATH = "/internal/links/clicks";
 export const SHORTENER_API_SECRET_HEADER = "X-Shortener-Secret";
 export const SHORTENER_MAX_LINKS_PER_REQUEST = 500;
 export const SHORTENER_TARGET_PATH_PATTERN = /^\/(?![/\\])\S*$/;

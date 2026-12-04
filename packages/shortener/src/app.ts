@@ -3,6 +3,7 @@ import {
   SHORTENER_API_SECRET_HEADER,
   SHORTENER_INTERNAL_CUSTOM_LINKS_PATH,
   SHORTENER_INTERNAL_DELETE_LINKS_PATH,
+  SHORTENER_INTERNAL_LINK_CLICKS_PATH,
   SHORTENER_INTERNAL_LINKS_PATH,
   SHORT_LINK_NOT_FOUND_PATH,
   SHORT_LINK_PATH_CODE_PATTERN,
@@ -10,10 +11,12 @@ import {
   customShortLinkFormSchema,
   customShortLinkUpdateSchema,
   shortenerDeleteLinksSchema,
+  shortenerLinkClicksSchema,
   shortenerRegisterLinksSchema,
 } from "@magic-vault/shared";
 import { Hono, type Context, type MiddlewareHandler } from "hono";
 import {
+  LINK_PREVIEW_USER_AGENT_PATTERN,
   REDIRECT_CACHE_CONTROL,
   SHORTENER_HEALTH_PATH,
   SHORTENER_CODE_TAKEN_MESSAGE,
@@ -26,6 +29,11 @@ import {
 import type { ShortenerConfig, ShortLinkStore } from "./lib/interfaces/shortener";
 import { secretsMatch } from "./lib/secret";
 import { isAbsoluteWebUrl } from "./lib/targets";
+
+function isPersonFollowingLink(c: Context): boolean {
+  const userAgent = c.req.header("User-Agent") ?? "";
+  return c.req.method === "GET" && userAgent !== "" && !LINK_PREVIEW_USER_AGENT_PATTERN.test(userAgent);
+}
 
 async function readJsonBody(c: Context): Promise<unknown> {
   try {
@@ -47,13 +55,17 @@ export function createShortenerApp(store: ShortLinkStore, config: ShortenerConfi
     await next();
   };
 
+  function recordClickInBackground(code: string): void {
+    store.recordClick(code).catch((error) => console.error("[shortener] Recording a click failed", error));
+  }
+
   async function redirectToTarget(c: Context, origin: string) {
     c.header("Cache-Control", REDIRECT_CACHE_CONTROL);
     c.header("Referrer-Policy", "no-referrer");
     const code = c.req.param("code") ?? "";
-    const target = SHORT_LINK_PATH_CODE_PATTERN.test(code)
-      ? await store.findTargetPath(code)
-      : null;
+    const link = SHORT_LINK_PATH_CODE_PATTERN.test(code) ? await store.findLink(code) : null;
+    if (link && isPersonFollowingLink(c)) recordClickInBackground(link.code);
+    const target = link?.targetPath;
     if (target && isAbsoluteWebUrl(target)) return c.redirect(target, 302);
     return c.redirect(`${origin}${target ?? SHORT_LINK_NOT_FOUND_PATH}`, 302);
   }
@@ -80,6 +92,13 @@ export function createShortenerApp(store: ShortLinkStore, config: ShortenerConfi
     }
     await store.saveLinks(request.data.links);
     return c.json({ success: true, data: null });
+  });
+  app.post(SHORTENER_INTERNAL_LINK_CLICKS_PATH, requireApiSecret, async (c) => {
+    const request = shortenerLinkClicksSchema.safeParse(await readJsonBody(c));
+    if (!request.success) {
+      return c.json({ success: false, message: SHORTENER_INVALID_REQUEST_MESSAGE }, 400);
+    }
+    return c.json({ success: true, data: await store.findClicks(request.data.codes) });
   });
   app.get(SHORTENER_INTERNAL_CUSTOM_LINKS_PATH, requireApiSecret, async (c) =>
     c.json({ success: true, data: await store.listCustomLinks() }),
@@ -114,14 +133,12 @@ export function createShortenerApp(store: ShortLinkStore, config: ShortenerConfi
   });
   app.get(`${SHORTENER_INTERNAL_LINKS_PATH}/:code`, requireApiSecret, async (c) => {
     const code = c.req.param("code");
-    const target = SHORT_LINK_PATH_CODE_PATTERN.test(code)
-      ? await store.findTargetPath(code)
-      : null;
-    const targetPath = target && !isAbsoluteWebUrl(target) ? target : null;
-    if (!targetPath) {
+    const link = SHORT_LINK_PATH_CODE_PATTERN.test(code) ? await store.findLink(code) : null;
+    if (!link || isAbsoluteWebUrl(link.targetPath)) {
       return c.json({ success: false, message: SHORTENER_LINK_NOT_FOUND_MESSAGE }, 404);
     }
-    return c.json({ success: true, data: { targetPath } });
+    recordClickInBackground(link.code);
+    return c.json({ success: true, data: { targetPath: link.targetPath } });
   });
 
   app.get(`${SHORT_LINK_PATH_PREFIX}/:code`, (c) => redirectToTarget(c, ""));

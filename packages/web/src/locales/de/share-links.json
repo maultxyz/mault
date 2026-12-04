@@ -5,6 +5,8 @@
   "pricesHidden": "Preise ausgeblendet",
   "created": "Erstellt am {{date}}",
   "expires": "Läuft ab am {{date}}",
+  "clicks_one": "{{count}} Klick",
+  "clicks_other": "{{count}} Klicks",
   "showQr": "QR-Code für den am {{date}} erstellten Link anzeigen",
   "revoke": "Widerrufen",
   "revoked": "Link widerrufen.",

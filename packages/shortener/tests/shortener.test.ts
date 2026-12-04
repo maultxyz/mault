@@ -4,6 +4,7 @@ import {
   SHORTENER_API_SECRET_HEADER,
   SHORTENER_INTERNAL_CUSTOM_LINKS_PATH,
   SHORTENER_INTERNAL_DELETE_LINKS_PATH,
+  SHORTENER_INTERNAL_LINK_CLICKS_PATH,
   SHORTENER_INTERNAL_LINKS_PATH,
   type ShortenerLink,
 } from "@magic-vault/shared";
@@ -13,7 +14,8 @@ import type { ShortenerConfig, ShortLinkStore } from "../src/lib/interfaces/shor
 const SECRET = "test-secret";
 const CODE = "Ab3dE6gH9k";
 
-type MemoryLink = ShortenerLink & { isCustom: boolean };
+type MemoryLink = ShortenerLink & { isCustom: boolean; clickCount: number };
+const BROWSER_USER_AGENT = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1";
 const STAMP = "2026-11-15T00:00:00.000Z";
 
 function createMemoryStore(): ShortLinkStore & { links: Map<string, MemoryLink> } {
@@ -23,19 +25,38 @@ function createMemoryStore(): ShortLinkStore & { links: Map<string, MemoryLink> 
     targetUrl: link.targetPath,
     createdAt: STAMP,
     updatedAt: STAMP,
+    clickCount: link.clickCount,
+    lastClickedAt: link.clickCount > 0 ? STAMP : null,
   });
   return {
     links,
-    async findTargetPath(code) {
+    async findLink(code) {
       const lowered = links.get(code.toLowerCase());
       const link = links.get(code) ?? (lowered?.isCustom ? lowered : undefined);
       if (!link) return null;
       if (link.expiresAt && new Date(link.expiresAt) <= new Date()) return null;
-      return link.targetPath;
+      return { code: link.code, targetPath: link.targetPath };
+    },
+    async recordClick(code) {
+      const link = links.get(code);
+      if (link) link.clickCount += 1;
+    },
+    async findClicks(codes) {
+      return Object.fromEntries(
+        codes.flatMap((code) => {
+          const link = links.get(code);
+          return link
+            ? [[code, { clickCount: link.clickCount, lastClickedAt: link.clickCount > 0 ? STAMP : null }]]
+            : [];
+        }),
+      );
     },
     async saveLinks(saved) {
       for (const link of saved) {
-        if (!links.get(link.code)?.isCustom) links.set(link.code, { ...link, isCustom: false });
+        const existing = links.get(link.code);
+        if (!existing?.isCustom) {
+          links.set(link.code, { ...link, isCustom: false, clickCount: existing?.clickCount ?? 0 });
+        }
       }
     },
     async deleteLinks(codes) {
@@ -46,7 +67,7 @@ function createMemoryStore(): ShortLinkStore & { links: Map<string, MemoryLink> 
     },
     async createCustomLink(code, targetUrl) {
       if (links.has(code)) return null;
-      const link = { code, targetPath: targetUrl, expiresAt: null, isCustom: true };
+      const link = { code, targetPath: targetUrl, expiresAt: null, isCustom: true, clickCount: 0 };
       links.set(code, link);
       return customOf(link);
     },
@@ -235,4 +256,58 @@ test("custom links can be listed, edited and deleted, and stay out of app lookup
 
   assert.equal((await customRequest(app, "DELETE", path)).status, 200);
   assert.equal((await customRequest(app, "DELETE", path)).status, 404);
+});
+
+test("counts clicks from people, not link previews or HEAD requests", async () => {
+  const { app } = createApp();
+  await register(app, [{ code: CODE, targetPath: "/shop/x", expiresAt: null }]);
+  await customRequest(app, "POST", SHORTENER_INTERNAL_CUSTOM_LINKS_PATH, {
+    code: "promo",
+    targetUrl: "https://example.com/promo",
+  });
+  const follow = (path: string, userAgent: string, method = "GET") =>
+    app.request(path, { method, headers: { "User-Agent": userAgent } });
+
+  await follow(`/${CODE}`, BROWSER_USER_AGENT);
+  await follow(`/s/${CODE}`, BROWSER_USER_AGENT);
+  await follow("/PROMO", BROWSER_USER_AGENT);
+  await follow(`/${CODE}`, "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)");
+  await follow(`/${CODE}`, "facebookexternalhit/1.1");
+  await follow(`/${CODE}`, "");
+  await follow(`/${CODE}`, BROWSER_USER_AGENT, "HEAD");
+  await follow("/unknown1", BROWSER_USER_AGENT);
+  const appOpen = await customRequest(app, "GET", `${SHORTENER_INTERNAL_LINKS_PATH}/${CODE}`);
+  assert.equal(appOpen.status, 200);
+
+  const clicks = await customRequest(app, "POST", SHORTENER_INTERNAL_LINK_CLICKS_PATH, {
+    codes: [CODE, "promo", "unknown1"],
+  });
+  assert.deepEqual((await clicks.json()).data, {
+    [CODE]: { clickCount: 3, lastClickedAt: STAMP },
+    promo: { clickCount: 1, lastClickedAt: STAMP },
+  });
+  const list = await (await customRequest(app, "GET", SHORTENER_INTERNAL_CUSTOM_LINKS_PATH)).json();
+  assert.equal(list.data[0].clickCount, 1);
+});
+
+test("re-registering an app link keeps its click count", async () => {
+  const { app, store } = createApp();
+  await register(app, [{ code: CODE, targetPath: "/shop/x", expiresAt: null }]);
+  await app.request(`/${CODE}`, { headers: { "User-Agent": BROWSER_USER_AGENT } });
+  await register(app, [{ code: CODE, targetPath: "/shop/y", expiresAt: null }]);
+  assert.equal(store.links.get(CODE)?.clickCount, 1);
+});
+
+test("click lookups need the secret and valid codes", async () => {
+  const { app } = createApp();
+  const unauthorized = await app.request(SHORTENER_INTERNAL_LINK_CLICKS_PATH, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ codes: [CODE] }),
+  });
+  assert.equal(unauthorized.status, 401);
+  const invalid = await customRequest(app, "POST", SHORTENER_INTERNAL_LINK_CLICKS_PATH, {
+    codes: ["bad code"],
+  });
+  assert.equal(invalid.status, 400);
 });

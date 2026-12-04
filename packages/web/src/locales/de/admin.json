@@ -726,6 +726,9 @@
     "disabledDescription": "Setze SHORT_LINK_BASE_URL in der API und starte den Shortener-Dienst, um eigene Kurzlinks anzulegen.",
     "empty": "Noch keine eigenen Kurzlinks.",
     "updatedOn": "Aktualisiert am {{date}}",
+    "clicks_one": "{{count}} Klick",
+    "clicks_other": "{{count}} Klicks",
+    "lastClicked": "Zuletzt geklickt am {{date}}",
     "copyLink": "{{url}} kopieren",
     "copied": "Kurzlink kopiert.",
     "copyFailed": "Der Link konnte nicht kopiert werden. Markiere ihn und kopiere ihn manuell.",
@@ -957,6 +960,10 @@
       "repriceReview": {
         "name": "Neubepreisung prüfen und rückgängig machen",
         "description": "In der Vorschau der Neubepreisung (Desktop- und mobiles Web) lassen sich Karten abwählen, damit sie ihren aktuellen Preis als Festpreis behalten, und eine ganze Neubepreisung über die Erfolgsmeldung rückgängig machen, wobei jede geänderte Karte ihren alten Preis als Festpreis erhält."
+      },
+      "shortLinkClicks": {
+        "name": "Klicks auf Kurzlinks",
+        "description": "Zeigt in den Listen der Freigabelinks im Web und in der mobilen App, wie oft der Kurzlink jedes Freigabelinks geöffnet wurde. Linkvorschauen von Chat-Apps und Bots zählen nicht."
       }
     }
   },

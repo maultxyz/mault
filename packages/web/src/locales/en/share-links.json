@@ -5,6 +5,8 @@
   "pricesHidden": "Prices hidden",
   "created": "Created {{date}}",
   "expires": "Expires {{date}}",
+  "clicks_one": "{{count}} click",
+  "clicks_other": "{{count}} clicks",
   "showQr": "Show QR code for the link created {{date}}",
   "revoke": "Revoke",
   "revoked": "Link revoked.",

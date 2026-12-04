@@ -48,6 +48,8 @@ export function SharedCardLinks({ collectionGuid }: SharedCardLinksProps) {
               subtitle={[
                 link.setCode?.toUpperCase(),
                 t("shareLinks.created", { date: formatShortDate(link.createdAt, i18n.language) }),
+                link.clickCount !== undefined &&
+                  t("shareLinks.clicks", { count: link.clickCount }),
               ]
                 .filter(Boolean)
                 .join(" · ")}

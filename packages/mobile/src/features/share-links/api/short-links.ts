@@ -22,4 +22,5 @@ export const shortLinkQueryOptions = (shortCode: string) =>
     queryFn: () => resolveShortLink(shortCode),
     enabled: !!shortCode,
     retry: false,
+    staleTime: Infinity,
   });

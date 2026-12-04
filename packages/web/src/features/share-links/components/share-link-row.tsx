@@ -48,7 +48,10 @@ export function ShareLinkRow({
           {[
             t("created", { date: formatShortDate(link.createdAt) }),
             t("expires", { date: formatShortDateTime(link.expiresAt) }),
-          ].join(" · ")}
+            link.clickCount !== undefined && t("clicks", { count: link.clickCount }),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-1.5">

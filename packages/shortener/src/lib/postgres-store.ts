@@ -1,7 +1,7 @@
-import type { ShortenerCustomLink, ShortenerLink } from "@magic-vault/shared";
+import type { ShortLinkClicks, ShortenerCustomLink, ShortenerLink } from "@magic-vault/shared";
 import { Pool } from "pg";
 import { EXPIRED_LINK_RETENTION_INTERVAL } from "./constants/shortener";
-import type { CustomLinkRow, ShortLinkStore } from "./interfaces/shortener";
+import type { CustomLinkRow, ShortLinkClicksRow, ShortLinkStore } from "./interfaces/shortener";
 
 export function createPostgresPool(environment: NodeJS.ProcessEnv): Pool {
   const connectionString = environment.SHORTENER_DATABASE_URL || environment.DATABASE_URL;
@@ -26,10 +26,19 @@ export async function ensureShortLinkSchema(pool: Pool): Promise<void> {
       updated_at timestamptz NOT NULL DEFAULT now()
     );
     ALTER TABLE shortener.short_links
-      ADD COLUMN IF NOT EXISTS is_custom boolean NOT NULL DEFAULT false;
+      ADD COLUMN IF NOT EXISTS is_custom boolean NOT NULL DEFAULT false,
+      ADD COLUMN IF NOT EXISTS click_count bigint NOT NULL DEFAULT 0,
+      ADD COLUMN IF NOT EXISTS last_clicked_at timestamptz;
     CREATE INDEX IF NOT EXISTS short_links_expires_at_idx
       ON shortener.short_links (expires_at) WHERE expires_at IS NOT NULL;
   `);
+}
+
+function toClicks(row: Omit<ShortLinkClicksRow, "code">): ShortLinkClicks {
+  return {
+    clickCount: Number(row.click_count),
+    lastClickedAt: row.last_clicked_at?.toISOString() ?? null,
+  };
 }
 
 function toCustomLink(row: CustomLinkRow): ShortenerCustomLink {
@@ -38,23 +47,43 @@ function toCustomLink(row: CustomLinkRow): ShortenerCustomLink {
     targetUrl: row.target_path,
     createdAt: row.created_at.toISOString(),
     updatedAt: row.updated_at.toISOString(),
+    ...toClicks(row),
   };
 }
 
-const CUSTOM_LINK_COLUMNS = "code, target_path, created_at, updated_at";
+const CUSTOM_LINK_COLUMNS =
+  "code, target_path, created_at, updated_at, click_count, last_clicked_at";
 
 export function createPostgresShortLinkStore(pool: Pool): ShortLinkStore {
   return {
-    async findTargetPath(code) {
-      const result = await pool.query<{ target_path: string }>(
-        `SELECT target_path FROM shortener.short_links
+    async findLink(code) {
+      const result = await pool.query<{ code: string; target_path: string }>(
+        `SELECT code, target_path FROM shortener.short_links
           WHERE (code = $1 OR (is_custom AND code = lower($1)))
             AND (expires_at IS NULL OR expires_at > now())
           ORDER BY code = $1 DESC
           LIMIT 1`,
         [code],
       );
-      return result.rows[0]?.target_path ?? null;
+      const row = result.rows[0];
+      return row ? { code: row.code, targetPath: row.target_path } : null;
+    },
+    async recordClick(code) {
+      await pool.query(
+        `UPDATE shortener.short_links
+            SET click_count = click_count + 1, last_clicked_at = now()
+          WHERE code = $1`,
+        [code],
+      );
+    },
+    async findClicks(codes) {
+      if (codes.length === 0) return {};
+      const result = await pool.query<ShortLinkClicksRow>(
+        `SELECT code, click_count, last_clicked_at FROM shortener.short_links
+          WHERE code = ANY($1::text[])`,
+        [codes],
+      );
+      return Object.fromEntries(result.rows.map((row) => [row.code, toClicks(row)]));
     },
     async saveLinks(links: ShortenerLink[]) {
       if (links.length === 0) return;

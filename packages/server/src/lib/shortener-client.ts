@@ -2,6 +2,7 @@ import {
   SHORTENER_API_SECRET_HEADER,
   SHORTENER_INTERNAL_CUSTOM_LINKS_PATH,
   SHORTENER_INTERNAL_DELETE_LINKS_PATH,
+  SHORTENER_INTERNAL_LINK_CLICKS_PATH,
   SHORTENER_INTERNAL_LINKS_PATH,
   SHORTENER_MAX_LINKS_PER_REQUEST,
   buildShortenerUrl,
@@ -9,7 +10,9 @@ import {
   type CustomShortLinkUpdateValues,
   type Result,
   type ShortenerCustomLink,
+  type ShortLinkClicksByCode,
   type ShortenerDeleteLinksRequest,
+  type ShortenerLinkClicksRequest,
   type ShortenerLink,
   type ShortenerRegisterLinksRequest,
 } from "@magic-vault/shared";
@@ -78,6 +81,21 @@ export async function deleteShortLinks(codes: string[]): Promise<void> {
       body: JSON.stringify(body),
     });
   }
+}
+
+export async function findShortLinkClicks(codes: string[]): Promise<ShortLinkClicksByCode> {
+  if (!shortLinksEnabled()) return {};
+  const clicks: ShortLinkClicksByCode = {};
+  for (const batch of batchesOf(codes)) {
+    const body: ShortenerLinkClicksRequest = { codes: batch };
+    const response = await callShortener(SHORTENER_INTERNAL_LINK_CLICKS_PATH, {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+    const result = (await response.json()) as Result<ShortLinkClicksByCode>;
+    Object.assign(clicks, result.data);
+  }
+  return clicks;
 }
 
 export async function findShortLinkTargetPath(code: string): Promise<string | null> {

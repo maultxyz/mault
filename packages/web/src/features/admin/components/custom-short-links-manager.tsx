@@ -87,7 +87,14 @@ export function CustomShortLinksManager() {
                   {link.targetUrl}
                 </a>
                 <p className="text-2xs text-foreground/70">
-                  {t("shortLinks.updatedOn", { date: formatShortDate(link.updatedAt) })}
+                  {[
+                    t("shortLinks.updatedOn", { date: formatShortDate(link.updatedAt) }),
+                    t("shortLinks.clicks", { count: link.clickCount }),
+                    link.lastClickedAt &&
+                      t("shortLinks.lastClicked", { date: formatShortDate(link.lastClickedAt) }),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </p>
               </div>
               <div className="flex shrink-0 gap-1.5">
