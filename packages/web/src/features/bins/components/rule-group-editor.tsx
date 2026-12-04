@@ -2,6 +2,9 @@ import { Callout } from "@/components/callout";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { ConditionRow } from "@/features/bins/components/condition-row";
+import { SentenceConditionRow } from "@/features/bins/components/sentence-condition-row";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { SORTING_RULES_BUILDER_FLAG } from "@/lib/constants/bins";
 import type { RuleGroupEditorProps } from "@/lib/interfaces/bins";
 import { BinCondition, BinRuleGroup, isRuleGroup } from "@magic-vault/shared";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
@@ -32,6 +35,8 @@ export function RuleGroupEditor({
   depth = 0,
 }: RuleGroupEditorProps) {
   const { t } = useTranslation("bins");
+  const usesSentenceRows = useFeatureFlag(SORTING_RULES_BUILDER_FLAG);
+  const Row = usesSentenceRows ? SentenceConditionRow : ConditionRow;
   const updateCondition = useCallback(
     (index: number, updated: BinCondition | BinRuleGroup) => {
       const newConditions = [...group.conditions];
@@ -112,7 +117,7 @@ export function RuleGroupEditor({
               depth={depth + 1}
             />
           ) : (
-            <ConditionRow
+            <Row
               key={item.id}
               condition={item}
               onChange={(updated) => updateCondition(index, updated)}

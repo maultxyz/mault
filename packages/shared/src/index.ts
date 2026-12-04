@@ -410,3 +410,6 @@ export * from "./interfaces/mobile-setup.interface";
 export * from "./constants/mobile-setup.constant";
 export * from "./mobile-setup";
 export * from "./alternative-matches";
+export * from "./rule-builder";
+export * from "./interfaces/rule-builder.interface";
+export * from "./constants/rule-builder.constant";

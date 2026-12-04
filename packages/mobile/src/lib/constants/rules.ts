@@ -17,3 +17,4 @@ export const ALLOW_DUPLICATES_OPTION = "$allow";
 export const EMPTY_BIN_NO_LOCATION_OPTION = "$none";
 export const EMPTY_BIN_CLAIMED_LOCATION_OPTION = "$claimed";
 export const BIN_RULES_FILE_MIME_TYPES = ["application/json", "text/json", "text/plain"];
+export const BIN_ROW_SUMMARY_MAX_LINES = 3;

@@ -12,6 +12,7 @@ import type {
   AlphabetConfig,
   BinConfigSaveInput,
   BinConfigsContextValue,
+  BinDrafts,
   BinModeDraft,
   ChaosConfig,
   PresetsMutationOptions,
@@ -73,6 +74,11 @@ import { useTranslation } from "react-i18next";
 import { presetWorkflowsQueryKey } from "@/features/bins/api/preset-workflows";
 import { gamesQueryOptions } from "@/features/games/api/games";
 import { emptyRuleGroup } from "@/lib/rule-groups";
+import { applyBinDrafts } from "@/features/bins/lib/bin-drafts";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { useIsMobile } from "@/hooks/use-is-mobile";
+import { SORTING_RULES_BUILDER_FLAG } from "@/lib/constants/bins";
+import type { BinConfigFormValues } from "@/schemas/sort-bins.schema";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
 
 function createEmptyConfig(binNumber: number): BinConfig {
@@ -118,6 +124,10 @@ export function BinConfigsProvider({
   const [selectedBin, setSelectedBinState] = useState(1);
   const [isBinFormDirty, setBinFormDirty] = useState(false);
   const [pendingBinNumber, setPendingBinNumber] = useState<number | null>(null);
+  const usesRuleBuilder = useFeatureFlag(SORTING_RULES_BUILDER_FLAG);
+  const isMobile = useIsMobile();
+  const keepsBinDrafts = usesRuleBuilder && !isMobile;
+  const [binDrafts, setBinDrafts] = useState<BinDrafts>({});
 
   const presetsMutationHandlers = (
     failedKey: string,
@@ -206,10 +216,30 @@ export function BinConfigsProvider({
     [selectedSet, moduleCount],
   );
 
-  const hasCatchAll = useMemo(
-    () => configs.some((c) => c.isCatchAll),
-    [configs],
+  const draftConfigs = useMemo(
+    () => applyBinDrafts(configs, binDrafts),
+    [configs, binDrafts],
   );
+
+  const hasCatchAll = useMemo(
+    () => draftConfigs.some((c) => c.isCatchAll),
+    [draftConfigs],
+  );
+
+  const setBinDraft = useCallback(
+    (binNumber: number, values: BinConfigFormValues | null) =>
+      setBinDrafts((current) => {
+        if (!values) {
+          if (!(binNumber in current)) return current;
+          const { [binNumber]: _removed, ...rest } = current;
+          return rest;
+        }
+        return { ...current, [binNumber]: values };
+      }),
+    [],
+  );
+
+  const clearBinDrafts = useCallback(() => setBinDrafts({}), []);
 
   const selectedConfig =
     configs.find((c) => c.binNumber === selectedBin) ?? configs[0];
@@ -219,6 +249,7 @@ export function BinConfigsProvider({
 
   useEffect(() => {
     setModeDraft(null);
+    setBinDrafts({});
   }, [selectedSet?.guid]);
 
   const modeBaseline: BinModeDraft = {
@@ -632,6 +663,20 @@ export function BinConfigsProvider({
     [saveBinMutation, activeGameGuid, selectedSet?.guid],
   );
 
+  const saveAsync = useCallback(
+    async (input: BinConfigSaveInput) => {
+      const result = await saveBinMutation
+        .mutateAsync({
+          ...input,
+          gameGuid: activeGameGuid,
+          presetGuid: selectedSet?.guid,
+        })
+        .catch(() => null);
+      return !!result?.success;
+    },
+    [saveBinMutation, activeGameGuid, selectedSet?.guid],
+  );
+
   const emptyBin = useCallback(
     async (binNumber: number, options?: EmptyBinOptions) => {
       const result = await emptyBinMutation.mutateAsync({ binNumber, options });
@@ -873,13 +918,13 @@ export function BinConfigsProvider({
   const requestSelectBin = useCallback(
     (bin: number) => {
       if (bin === selectedBin) return;
-      if (isBinFormDirty) {
+      if (isBinFormDirty && !keepsBinDrafts) {
         setPendingBinNumber(bin);
         return;
       }
       setSelectedBinState(bin);
     },
-    [selectedBin, isBinFormDirty],
+    [selectedBin, isBinFormDirty, keepsBinDrafts],
   );
 
   const confirmBinSwitch = useCallback(() => {
@@ -911,6 +956,13 @@ export function BinConfigsProvider({
         selectedConfig,
         selectedSet,
         save,
+        saveAsync,
+        usesRuleBuilder,
+        keepsBinDrafts,
+        binDrafts,
+        draftConfigs,
+        setBinDraft,
+        clearBinDrafts,
         emptyBin,
         emptyAllBins,
         activateSet: activateSetFn,

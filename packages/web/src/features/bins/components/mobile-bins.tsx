@@ -10,6 +10,8 @@ import { MobilePresetSelector } from "@/features/bins/components/mobile-preset-s
 import { MobileStoragePlan } from "@/features/bins/components/mobile-storage-plan";
 import { PresetDescriptionNote } from "@/features/bins/components/preset-description-note";
 import { RepackPanel } from "@/features/bins/components/repack-panel";
+import { BinBoard } from "@/features/bins/components/bin-board";
+import { useShowsRuleList } from "@/features/bins/api/use-shows-rule-list";
 import {
   MOBILE_BINS_BIN_PARAM,
   MOBILE_BINS_SCREEN_PARAM,
@@ -94,6 +96,8 @@ export function MobileBins() {
       <div className={cn(MOBILE_PAGE_BODY_CLASS, "gap-4")}>{content}</div>
     </div>
   );
+
+  const showsRuleList = useShowsRuleList();
 
   if (screen === "bin" && openBinNumber != null) {
     return (
@@ -194,12 +198,20 @@ export function MobileBins() {
             <h2 className="font-heading text-sm font-semibold text-foreground">
               {t("mobileBins.binsTitle")}
             </h2>
-            <BinList
-              onOpenBin={(binNumber) => {
-                setSelectedBin(binNumber);
-                openScreen({ [MOBILE_BINS_BIN_PARAM]: String(binNumber) });
-              }}
-            />
+            {showsRuleList ? (
+              <BinBoard
+                onOpenBin={(binNumber) =>
+                  openScreen({ [MOBILE_BINS_BIN_PARAM]: String(binNumber) })
+                }
+              />
+            ) : (
+              <BinList
+                onOpenBin={(binNumber) => {
+                  setSelectedBin(binNumber);
+                  openScreen({ [MOBILE_BINS_BIN_PARAM]: String(binNumber) });
+                }}
+              />
+            )}
           </section>
         </>,
       )}

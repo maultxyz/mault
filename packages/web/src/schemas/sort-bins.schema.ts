@@ -3,6 +3,7 @@ import {
   formValidationMessage,
   LOW_MATCH_PERCENT_MAX,
   OVERRIDE_PRIORITY_MAX,
+  PRESET_PASS_SOURCES,
   presetDescriptionFormSchema,
   REPACK_ALLOWED_DUPLICATES_MAX,
   SET_NAME_MAX_LENGTH,
@@ -74,6 +75,17 @@ export const presetWorkflowStagesSchema = z.object({
 export type PresetWorkflowStagesFormValues = z.infer<
   typeof presetWorkflowStagesSchema
 >;
+
+export const addPassSchema = z
+  .object({
+    source: z.enum(PRESET_PASS_SOURCES),
+    existingPresetGuid: z.string().nullable(),
+  })
+  .refine((values) => values.source !== "existing" || !!values.existingPresetGuid, {
+    path: ["existingPresetGuid"],
+  });
+
+export type AddPassFormValues = z.infer<typeof addPassSchema>;
 
 export type PresetWorkflowRenameFormValues = CreateSetFormValues;
 

@@ -933,6 +933,14 @@
       "backgroundBulkActions": {
         "name": "Massenaktionen im Hintergrund",
         "description": "Führt große Aktionen (mehr als 500 Karten) schrittweise im Hintergrund aus, mit Live-Fortschritt: Wareneingänge abschließen, verschieben und stornieren, Massenänderungen an Karten in Sammlungen (Zustand, Ausführung, Markierungen, verschieben, Prüfungen übernehmen, entfernen) und eine ganze Sammlung an einem Lagerort einlagern. Aus führt sie wie bisher in einer Anfrage aus."
+      },
+      "sortingRulesBuilder": {
+        "name": "Sortierregel-Baukasten",
+        "description": "Die überarbeitete Seite für Sortierregeln: Bedingungen in Klartext, ein Entwurf für alle Fächer, eine Live-Vorschau mit den letzten Karten, Regelwarnungen und eine sichtbare Prüfreihenfolge (Web und Mobil-App)."
+      },
+      "sortingPasses": {
+        "name": "Sortierdurchgänge",
+        "description": "Mehrstufige Vorlagen als Durchgang-Tabs auf der Seite der Sortierregeln (Desktop-Web): Durchgang mit „Erneut sortieren“ hinzufügen, Durchgänge in einem Dialog verwalten, als Durchgang genutzte Vorlagen werden in der Auswahl ausgeblendet. Aus behält die separate mehrstufige Seite."
       }
     }
   },

@@ -21,9 +21,13 @@ export function SortTestResult({
   isFoil,
   foilType,
   scannedBinNumber,
+  unsavedRules,
 }: SortTestResultProps) {
   const { t } = useTranslation("bins");
-  const { selectedSet, configs, ruleFieldDefinitions } = useBinConfigs();
+  const saved = useBinConfigs();
+  const { ruleFieldDefinitions } = saved;
+  const selectedSet = unsavedRules ? unsavedRules.binSet : saved.selectedSet;
+  const configs = unsavedRules?.configs ?? saved.configs;
   const [openBinNumbers, setOpenBinNumbers] = useState<number[] | null>(null);
 
   const explanation = useMemo(

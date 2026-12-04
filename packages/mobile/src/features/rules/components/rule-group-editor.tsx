@@ -9,7 +9,8 @@ import { IconButton } from "@/components/ui/icon-button";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { ConditionRow } from "@/features/rules/components/condition-row";
 import { ConditionSheet } from "@/features/rules/components/condition-sheet";
-import { createCondition, createGroup } from "@/features/rules/lib/rules";
+import { useRulesBuilderEnabled } from "@/features/rules/api/use-rules-builder-enabled";
+import { createBuilderCondition, createCondition, createGroup } from "@/features/rules/lib/rules";
 import { useTheme } from "@/hooks/use-theme";
 import { MAX_RULE_GROUP_DEPTH } from "@/lib/constants/rules";
 import { CONTROL_RADIUS, RADIUS, SPACING } from "@/lib/constants/theme";
@@ -27,6 +28,7 @@ export function RuleGroupEditor({
 }: RuleGroupEditorProps) {
   const { t } = useTranslation();
   const colors = useTheme();
+  const usesBuilder = useRulesBuilderEnabled();
   const [combinatorOpen, setCombinatorOpen] = useState(false);
   const [editing, setEditing] = useState<{ target: ConditionEditTarget; condition: BinCondition } | null>(null);
   const nested = depth > 0;
@@ -114,6 +116,7 @@ export function RuleGroupEditor({
                 condition={item}
                 fieldDefinitions={fieldDefinitions}
                 disabled={disabled}
+                usesBuilder={usesBuilder}
                 onPress={() => setEditing({ target: { kind: "edit", index }, condition: item })}
               />
             )}
@@ -133,7 +136,12 @@ export function RuleGroupEditor({
             variant="secondary"
             icon="plus"
             label={t("rules.addCondition")}
-            onPress={() => setEditing({ target: { kind: "new" }, condition: createCondition(fieldDefinitions) })}
+            onPress={() =>
+              setEditing({
+                target: { kind: "new" },
+                condition: usesBuilder ? createBuilderCondition(fieldDefinitions) : createCondition(fieldDefinitions),
+              })
+            }
           />
           {depth < MAX_RULE_GROUP_DEPTH ? (
             <Button
@@ -166,6 +174,7 @@ export function RuleGroupEditor({
         isNew={editing?.target.kind === "new"}
         fieldDefinitions={fieldDefinitions}
         freeformOptions={freeformOptions}
+        usesBuilder={usesBuilder}
         onSave={saveCondition}
         onRemove={
           editing?.target.kind === "edit"

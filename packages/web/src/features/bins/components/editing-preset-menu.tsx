@@ -49,10 +49,10 @@ export function EditingPresetMenu() {
       <DropdownMenuTrigger
         render={
           <Button
-            variant="ghost"
+            variant="outline"
             aria-label={t("presetSelector.presetToEdit")}
             disabled={sets.length === 0}
-            className="min-w-0 flex-1 justify-start gap-1.5 px-1"
+            className="min-w-0 flex-1 justify-start gap-1.5"
           >
             <span className="truncate font-semibold text-foreground">
               {selectedSet?.name ?? t("presetSelector.selectSetPlaceholder")}

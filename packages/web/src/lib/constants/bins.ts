@@ -1,5 +1,15 @@
 import type { BinsPageView } from "@/lib/interfaces/bins";
-import type { BinSetMode, StoragePlanLocationStatus } from "@magic-vault/shared";
+import type {
+  AddPassFormValues,
+  CreatePresetFormValues,
+} from "@/schemas/sort-bins.schema";
+import {
+} from "@magic-vault/shared";
+import type {
+  BinSetMode,
+  FeatureFlagKey,
+  StoragePlanLocationStatus,
+} from "@magic-vault/shared";
 
 export const SORTING_RULES_PATH = "/app/rules";
 export const SORTING_RULES_PRESET_PARAM = "preset";
@@ -10,10 +20,16 @@ export const presetWorkflowPath = (workflowGuid: string) =>
   `/app/rules/multi-stage/${workflowGuid}`;
 export const PRESET_KINDS = ["rules", "multiStage"] as const;
 export const BIN_RULE_TRANSFER_MODES = ["copy", "move"] as const;
-export const CREATE_PRESET_DEFAULT_VALUES = {
+export const CREATE_PRESET_DEFAULT_VALUES: CreatePresetFormValues = {
   name: "",
-  kind: "rules" as const,
+  kind: "rules",
   firstPresetGuid: "",
+};
+export const RULE_PREVIEW_HOVER_DELAY_MS = 200;
+export const SORTING_PASSES_FLAG = "sortingPasses";
+export const ADD_PASS_DEFAULT_VALUES: AddPassFormValues = {
+  source: "empty",
+  existingPresetGuid: null,
 };
 
 export const CONDITION_INPUT_CLASS = "max-md:h-10";
@@ -98,3 +114,6 @@ export const SORTING_MODE_DESCRIPTION_ID = "sorting-mode-description";
 export const SORTING_MODE_SUMMARY_ID = "sorting-mode-summary";
 export const AUTO_ASSIGN_FIELD_SELECT_ID = "auto-assign-field";
 export const RESET_AUTO_ASSIGN_HINT_ID = "reset-auto-assign-hint";
+
+export const SORTING_RULES_BUILDER_FLAG: FeatureFlagKey = "sortingRulesBuilder";
+export const RULE_GROUP_MAX_NESTING = 2;

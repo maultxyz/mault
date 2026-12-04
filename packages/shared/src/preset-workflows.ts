@@ -63,3 +63,14 @@ export function workflowStepLabel(
 ): string {
   return [workflow.name, presetName(step.presetGuid)].join(PRESET_STAGE_PATH_SEPARATOR);
 }
+
+export function workflowForPreset(
+  workflows: PresetWorkflow[],
+  presetGuid: string | null | undefined,
+): PresetWorkflow | null {
+  if (!presetGuid) return null;
+  const matches = workflows.filter((workflow) =>
+    workflow.steps.some((step) => step.presetGuid === presetGuid),
+  );
+  return matches.find((workflow) => workflow.isActive) ?? matches[0] ?? null;
+}

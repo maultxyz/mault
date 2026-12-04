@@ -19,7 +19,10 @@ import {
   COLLECTION_CARDS_SUMMARY_REFRESHING_POLL_MS,
   COLLECTION_CARDS_ALTERNATIVES_COUNT_ONLY,
   COLLECTION_CARDS_ALTERNATIVES_PARAM,
+  COLLECTION_CARDS_RAW_CARD_DATA_MAIN_ONLY,
   COLLECTION_CARDS_RAW_CARD_DATA_NONE,
+  EMPTY_CARD_FILTERS,
+  RULE_PREVIEW_STALE_MS,
   COLLECTION_CARDS_RAW_CARD_DATA_PARAM,
   SCAN_TIMELINE_PAGE_SIZE,
   toReviewGridCard,
@@ -340,4 +343,24 @@ export const binCardCountsQueryOptions = (
     },
     enabled: !!guid && bins.length > 0,
     placeholderData: keepPreviousData,
+  });
+
+export const rulePreviewCardsQueryOptions = (guid: string | undefined) =>
+  queryOptions({
+    queryKey: [...collectionCardsKeys.all(guid), "rule-preview"] as const,
+    queryFn: ({ signal }) =>
+      unwrap(
+        apiGet<Result<CollectionCardsPage>>(
+          `/api/collections/${guid}/cards?${cardsQueryParams(
+            { search: "", sort: null, filters: EMPTY_CARD_FILTERS, grouped: false },
+            {
+              page: "0",
+              [COLLECTION_CARDS_RAW_CARD_DATA_PARAM]: COLLECTION_CARDS_RAW_CARD_DATA_MAIN_ONLY,
+              [COLLECTION_CARDS_ALTERNATIVES_PARAM]: COLLECTION_CARDS_ALTERNATIVES_COUNT_ONLY,
+            },
+          )}`,
+          { signal },
+        ),
+      ),
+    staleTime: RULE_PREVIEW_STALE_MS,
   });

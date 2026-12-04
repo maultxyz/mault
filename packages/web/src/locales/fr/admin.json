@@ -933,6 +933,14 @@
       "backgroundBulkActions": {
         "name": "Actions groupées en arrière-plan",
         "description": "Exécute les grandes actions (plus de 500 cartes) par étapes en arrière-plan, avec une progression en direct : finaliser, déplacer et annuler des entrées de stock, modifications groupées de cartes dans les collections (état, finition, étiquettes, déplacer, accepter les vérifications, retirer) et ranger toute une collection dans un emplacement. Désactivé, elles s'exécutent en une seule requête comme avant."
+      },
+      "sortingRulesBuilder": {
+        "name": "Constructeur de règles de tri",
+        "description": "La page des règles de tri repensée : conditions en langage clair, un seul brouillon pour tous les bacs, un aperçu en direct avec les cartes récentes, des avertissements et un ordre de vérification visible (web et application mobile)."
+      },
+      "sortingPasses": {
+        "name": "Passes de tri",
+        "description": "Les préréglages multi-étapes affichés comme onglets de passes sur la page des règles de tri (web de bureau) : ajouter une passe avec « Trier à nouveau », gérer les passes dans une fenêtre, et les préréglages utilisés comme passes sont masqués du sélecteur. Désactivé, la page multi-étapes séparée est conservée."
       }
     }
   },

@@ -6,7 +6,10 @@ import {
   CONDITION_VALUE_NUMERIC_MAX,
   CONDITION_STRING_MAX_LENGTH,
   COUNT_OPERATORS,
+  defaultRuleOperator,
   isScanRuleField,
+  ruleBuilderFields,
+  ruleBuilderOperators,
   ruleDateValue,
   type BinCondition,
   type ConditionOperator,
@@ -17,6 +20,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { ListRow } from "@/components/ui/list-row";
 import { SearchInput } from "@/components/ui/search-input";
+import { SectionHeader } from "@/components/ui/section-header";
 import { Sheet } from "@/components/ui/sheet";
 import { defaultValueFor, isConditionComplete, isMultiValue, needsValue, sortFields } from "@/features/rules/lib/rules";
 import { useTheme } from "@/hooks/use-theme";
@@ -30,6 +34,7 @@ export function ConditionSheet({
   isNew,
   fieldDefinitions,
   freeformOptions,
+  usesBuilder = false,
   onSave,
   onRemove,
   onClose,
@@ -41,11 +46,13 @@ export function ConditionSheet({
   const [fieldQuery, setFieldQuery] = useState("");
   const [freeformText, setFreeformText] = useState("");
   const [numericText, setNumericText] = useState("");
+  const [moreOperatorsOpen, setMoreOperatorsOpen] = useState(false);
 
   useEffect(() => {
     setDraft(condition);
     setStep(isNew ? "field" : "details");
     setFieldQuery("");
+    setMoreOperatorsOpen(false);
     setFreeformText(condition && Array.isArray(condition.value) ? condition.value.join(", ") : "");
     setNumericText(condition && !Array.isArray(condition.value) ? String(condition.value) : "");
   }, [condition, isNew]);
@@ -53,7 +60,16 @@ export function ConditionSheet({
   const fields = useMemo(() => sortFields(fieldDefinitions), [fieldDefinitions]);
   const query = fieldQuery.trim().toLowerCase();
   const shownFields = query ? fields.filter((f) => f.label.toLowerCase().includes(query)) : fields;
+  const builderFields = useMemo(() => ruleBuilderFields(fieldDefinitions), [fieldDefinitions]);
+  const groupsFields = usesBuilder && !query && builderFields.suggested.length > 0;
   const meta = draft ? fieldDefinitions.find((f) => f.field === draft.field) : undefined;
+  const builderOperators = usesBuilder && meta && draft ? ruleBuilderOperators(meta, draft.operator) : null;
+  const shownOperators = builderOperators
+    ? [...builderOperators.common, ...(moreOperatorsOpen ? builderOperators.more : [])].map((option) => ({
+        value: option.value,
+        label: t(`rules.builder.operators.${option.labelKey}`),
+      }))
+    : (meta?.operators ?? []);
   const multi = draft ? isMultiValue(meta, draft.operator) : false;
   const count = !!draft && COUNT_OPERATORS.includes(draft.operator);
   const options =
@@ -72,7 +88,9 @@ export function ConditionSheet({
   const chooseField = (field: string) => {
     if (!draft) return;
     const nextMeta = fieldDefinitions.find((f) => f.field === field);
-    const operator: ConditionOperator = nextMeta?.operators[0]?.value ?? "equals";
+    const operator: ConditionOperator =
+      usesBuilder && nextMeta ? defaultRuleOperator(nextMeta) : (nextMeta?.operators[0]?.value ?? "equals");
+    setMoreOperatorsOpen(false);
     setFreeformText("");
     setNumericText("");
     setDraft({ ...draft, field, operator, value: defaultValueFor(nextMeta, operator) });
@@ -207,7 +225,12 @@ export function ConditionSheet({
             />
           </View>
           <ScrollView keyboardShouldPersistTaps="handled">
-            {shownFields.map((field) => (
+            {groupsFields ? (
+              <View style={{ paddingHorizontal: SCREEN_GUTTER }}>
+                <SectionHeader title={t("rules.builder.commonFields")} />
+              </View>
+            ) : null}
+            {(groupsFields ? builderFields.suggested : shownFields).map((field) => (
               <ListRow
                 key={field.field}
                 title={field.label}
@@ -215,6 +238,21 @@ export function ConditionSheet({
                 onPress={() => chooseField(field.field)}
               />
             ))}
+            {groupsFields && builderFields.others.length > 0 ? (
+              <View style={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: SPACING.md }}>
+                <SectionHeader title={t("rules.builder.allFields")} />
+              </View>
+            ) : null}
+            {groupsFields
+              ? builderFields.others.map((field) => (
+                  <ListRow
+                    key={field.field}
+                    title={field.label}
+                    selected={!isNew && draft?.field === field.field ? true : undefined}
+                    onPress={() => chooseField(field.field)}
+                  />
+                ))
+              : null}
             {shownFields.length === 0 ? (
               <AppText tone="secondary" style={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: SPACING.sm }}>
                 {t("rules.noFieldMatches")}
@@ -242,7 +280,7 @@ export function ConditionSheet({
                   accessibilityLabel={t("rules.operator")}
                   style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}
                 >
-                  {meta.operators.map((op) => {
+                  {shownOperators.map((op) => {
                     const active = op.value === draft.operator;
                     return (
                       <Pressable
@@ -272,6 +310,17 @@ export function ConditionSheet({
                     );
                   })}
                 </View>
+                {builderOperators && builderOperators.more.length > 0 ? (
+                  <View style={{ alignSelf: "flex-start" }}>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={moreOperatorsOpen ? "collapse" : "expand"}
+                      label={moreOperatorsOpen ? t("rules.builder.fewerOperators") : t("rules.builder.moreOperators")}
+                      onPress={() => setMoreOperatorsOpen((open) => !open)}
+                    />
+                  </View>
+                ) : null}
               </View>
             ) : null}
             {meta && needsValue(draft.operator) ? (
