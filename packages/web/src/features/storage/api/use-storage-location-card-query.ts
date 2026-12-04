@@ -3,7 +3,7 @@ import { toScanStats } from "@/features/scanner/lib/compute-stats";
 import { storageLocationCardsSummaryQueryOptions } from "@/features/storage/api/storage-locations";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import type { StorageLocationCardQueryState } from "@/lib/interfaces/storage";
-import { SEARCH_DEBOUNCE_MS } from "@/lib/constants/timing";
+import { CARD_LIST_SEARCH_DEBOUNCE_MS } from "@/lib/constants/timing";
 import { EMPTY_FIELD_DEFINITIONS } from "@/lib/constants/storage";
 import { useCardFiltersSearchParams } from "@/hooks/use-card-filters-search-params";
 import { useQuery } from "@tanstack/react-query";
@@ -31,7 +31,7 @@ export function useStorageLocationCardQuery(
     { persistsSearchAndSortInUrl: true },
   );
 
-  const debouncedSearch = useDebouncedValue(searchQuery, SEARCH_DEBOUNCE_MS);
+  const debouncedSearch = useDebouncedValue(searchQuery, CARD_LIST_SEARCH_DEBOUNCE_MS);
   const cardsQuery = useMemo(
     () => ({
       search: debouncedSearch.toLowerCase().trim(),

@@ -10,12 +10,13 @@ export function useDebouncedSearchParamText(
   {
     isPersistedInUrl = true,
     paramNamesClearedOnChange,
+    debounceMs = SEARCH_DEBOUNCE_MS,
   }: DebouncedSearchParamTextOptions = {},
 ) {
   const [searchParams, setSearchParams] = useSearchParams();
   const textInUrl = isPersistedInUrl ? (searchParams.get(paramName) ?? "") : "";
   const [text, setText] = useState(textInUrl);
-  const debouncedText = useDebouncedValue(text, SEARCH_DEBOUNCE_MS);
+  const debouncedText = useDebouncedValue(text, debounceMs);
   const textInUrlRef = useRef(textInUrl);
   const handledDebouncedTextRef = useRef(debouncedText);
 

@@ -239,7 +239,8 @@
     "scanTimelineSortNote": "The scan timeline always shows the newest scans first.",
     "unmatchedCount_one": "{{count}} unmatched",
     "unmatchedCount_other": "{{count}} unmatched",
-    "showUnmatched": "Show only unmatched cards"
+    "showUnmatched": "Show only unmatched cards",
+    "loadingCards": "Loading cards"
   },
   "scannedCardItem": {
     "multipleMatchesTooltip": "Multiple close matches, tap to review",

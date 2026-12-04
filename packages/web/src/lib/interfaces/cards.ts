@@ -336,6 +336,7 @@ export interface CardToolbarProps {
   onImportCsv?: () => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
+  isLoadingCards?: boolean;
   sortKey: string | null;
   onSortChange: (key: string | null) => void;
   sortableFields: FieldMeta[];
@@ -838,6 +839,7 @@ export interface CardQueryStateOptions {
 export interface DebouncedSearchParamTextOptions {
   isPersistedInUrl?: boolean;
   paramNamesClearedOnChange?: readonly string[];
+  debounceMs?: number;
 }
 
 export interface CardThumbnailProps {
@@ -1195,4 +1197,18 @@ export interface RememberedCardViewOptions extends RememberedCardView {
   activeFilterCount: number;
   setSortKey: (sortKey: string | null) => void;
   setFilters: (filters: CardFilters) => void;
+}
+
+export interface CardSearchInputProps {
+  value: string;
+  onChange: (query: string) => void;
+  isLoading: boolean;
+}
+
+export interface ScannedCardGridTileProps {
+  entry: GroupedScannedCard;
+  isSelected: boolean;
+  canListOnMarketplaces: boolean;
+  onOpenScan: (scanId: string) => void;
+  onSelectScan: (scanId: string, options: SelectToggleOptions) => void;
 }

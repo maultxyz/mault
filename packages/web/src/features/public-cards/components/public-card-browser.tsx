@@ -29,6 +29,7 @@ import {
   parsePriceInput,
 } from "@/features/public-cards/lib/public-card-filters";
 import { useDebouncedSearchParamText } from "@/hooks/use-debounced-search-param-text";
+import { CARD_LIST_SEARCH_DEBOUNCE_MS } from "@/lib/constants/timing";
 import {
   clearPublicCardPriceSearchParams,
   readPageNumberSearchParam,
@@ -98,6 +99,7 @@ export function PublicCardBrowser({
     debouncedText: debouncedSearchText,
   } = useDebouncedSearchParamText(PUBLIC_CARD_SEARCH_QUERY_PARAM, {
     paramNamesClearedOnChange: PUBLIC_CARD_PARAM_NAMES_CLEARED_ON_TEXT_CHANGE,
+    debounceMs: CARD_LIST_SEARCH_DEBOUNCE_MS,
   });
   const {
     text: minPriceInput,

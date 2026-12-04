@@ -239,6 +239,7 @@ export const scanTimelineCardsQueryOptions = (
         ? lastPage.page + 1
         : undefined,
     enabled: !!guid,
+    placeholderData: keepPreviousData,
   });
 
 export const scanTimelineBucketsQueryOptions = (

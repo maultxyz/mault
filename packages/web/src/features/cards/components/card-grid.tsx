@@ -1,6 +1,5 @@
 import type { CardGridProps } from "@/lib/interfaces/cards";
 import { AddCardButtonGroup } from "@/features/cards/components/add-card-button-group";
-import { CardContextMenu } from "@/features/cards/components/card-context-menu";
 import { useHiddenDownloadedCount } from "@/features/cards/api/use-hidden-downloaded-count";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { SelectionActionBar } from "@/components/selection-action-bar";
@@ -35,6 +34,7 @@ import { CardDetailPanelSkeleton } from "@/features/cards/components/card-detail
 import { CardDetailOverlay } from "@/features/cards/components/card-detail-overlay";
 import { useEffectiveCardDetailViewMode } from "@/hooks/use-card-detail-view-mode";
 import { ScannedCardGridSkeleton } from "@/features/cards/components/scanned-card-grid-skeleton";
+import { ScannedCardGridTile } from "@/features/cards/components/scanned-card-grid-tile";
 import { AddCardDialog } from "@/features/cards/components/add-card-dialog";
 import { QuickAddDialog } from "@/features/cards/components/quick-add-dialog";
 import { ExternalCardDropOverlay } from "@/features/cards/components/external-card-drop-overlay";
@@ -48,7 +48,6 @@ import { ScanImageImportDialog } from "@/features/scanner/components/scan-image-
 import { CardToolbar } from "@/features/cards/components/card-toolbar";
 import { ExportedCardsDialog } from "@/features/cards/components/exported-cards-dialog";
 import { StorageDeleteWarning } from "@/features/cards/components/storage-delete-warning";
-import { ScannedCardItem } from "@/features/cards/components/scanned-card-item";
 import { ScannedCardTable } from "@/features/cards/components/scanned-card-table";
 import { ReviewGrid } from "@/features/cards/components/review-grid";
 import { SessionSummaryDialog } from "@/features/cards/components/session-summary-dialog";
@@ -102,7 +101,7 @@ import {
 } from "@/features/cards/api/use-prefetch-detail-cards";
 import { collectionViewPath } from "@/lib/constants/collections";
 import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { cn } from "@/lib/utils";
 import { useElementHeight } from "@/hooks/use-element-height";
 import { BULK_TAG_ACTIONS } from "@/lib/constants/card-tags";
 import {
@@ -110,7 +109,6 @@ import {
   SELECTION_ACTION_BAR_BUTTON_CLASS,
   SELECTION_ACTION_BAR_DESTRUCTIVE_BUTTON_CLASS,
 } from "@/lib/constants/card-grid";
-import { SEARCH_DEBOUNCE_MS } from "@/lib/constants/timing";
 import type {
   CardGridLocationState,
   OpenScanOptions,
@@ -390,15 +388,14 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
   const toolbarHeight = useElementHeight(toolbarElement);
   const [density, handleDensityChange] = useCardGridDensity();
 
-  const debouncedSearch = useDebouncedValue(searchQuery, SEARCH_DEBOUNCE_MS);
   const cardsQuery = useMemo(
     () => ({
-      search: debouncedSearch.toLowerCase().trim(),
+      search: searchQuery.toLowerCase().trim(),
       sort: scanTimelineGrouping ? null : sortKey,
       filters,
       grouped: scanTimelineGrouping ? false : groupDuplicates,
     }),
-    [debouncedSearch, sortKey, filters, groupDuplicates, scanTimelineGrouping],
+    [searchQuery, sortKey, filters, groupDuplicates, scanTimelineGrouping],
   );
   const reviewQuery = useMemo(
     () => ({ ...cardsQuery, unreviewed: true }),
@@ -530,6 +527,9 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
   const pagePending = scanTimelineGrouping
     ? scanTimelineCardsQuery.isPending
     : pageQuery.isPending;
+  const isCardListRefreshing = scanTimelineGrouping
+    ? scanTimelineCardsQuery.isPlaceholderData
+    : pageQuery.isPlaceholderData;
   const cardListUpdatedAt = scanTimelineGrouping
     ? scanTimelineCardsQuery.dataUpdatedAt
     : pageQuery.dataUpdatedAt;
@@ -1166,47 +1166,16 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
     isSelected: isItemSelected(entry),
   });
 
-  const renderCardGridItem = (entry: GroupedScannedCard) => {
-    const item = (
-      <ScannedCardItem
-        key={entry.scanId}
-        card={entry.card}
-        scannedAt={entry.scannedAt}
-        onOpen={() => setOpenScanId(entry.scanId)}
-        binNumber={entry.isBinEmptied ? undefined : entry.binNumber}
-        isSelected={isItemSelected(entry)}
-        onToggleSelect={(options) =>
-          handleSelect(entry.scanId, options)
-        }
-        hasAlternatives={hasAlternativeMatches(entry)}
-        lowConfidenceMatch={entry.lowConfidenceMatch}
-        wasCorrected={entry.corrected}
-        isReviewed={entry.reviewed}
-        storageLocation={entry.storageLocation}
-        isFoil={entry.isFoil}
-        foilType={entry.foilType}
-        condition={entry.condition}
-        isDownloaded={entry.isDownloaded}
-        marketplaceListings={canListOnMarketplaces ? entry.marketplaceListings : undefined}
-        isReadyToList={canListOnMarketplaces && entry.isReadyToList}
-        quantity={entry.quantity}
-        scanIds={entry.scanIds}
-      />
-    );
-    return (
-      <CardContextMenu
-        key={entry.scanId}
-        entry={entry}
-        isSelected={isItemSelected(entry)}
-        onOpen={() => setOpenScanId(entry.scanId)}
-        onToggleSelect={() =>
-          handleSelect(entry.scanId, { shiftKey: false })
-        }
-      >
-        {item}
-      </CardContextMenu>
-    );
-  };
+  const renderCardGridItem = (entry: GroupedScannedCard) => (
+    <ScannedCardGridTile
+      key={entry.scanId}
+      entry={entry}
+      isSelected={isItemSelected(entry)}
+      canListOnMarketplaces={canListOnMarketplaces}
+      onOpenScan={setOpenScanId}
+      onSelectScan={handleSelect}
+    />
+  );
 
   const renderGridTile = (tile: CardGridTile) => {
     if (tile.kind === "card") return renderCardGridItem(tile.entry);
@@ -1257,6 +1226,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
           leading={toolbarLeading}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
+          isLoadingCards={isCardListRefreshing}
           sortKey={sortKey}
           onSortChange={setSortKey}
           sortableFields={sortableFields}
@@ -1333,7 +1303,13 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
           }
         />
       )}
-      <div className="p-2 flex-1">
+      <div
+        aria-busy={isCardListRefreshing}
+        className={cn(
+          "p-2 flex-1 transition-opacity duration-150 motion-reduce:transition-none",
+          isCardListRefreshing && "opacity-60",
+        )}
+      >
         {scanTimelineGrouping ? (
           <CardScanTimeline
             blocks={scanTimelineBlocks}
