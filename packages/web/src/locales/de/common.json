@@ -204,6 +204,7 @@
   "publicNav": {
     "pagesAria": "Seiten der Website",
     "pages": {
+      "features": "Funktionen",
       "build": "Bauanleitung",
       "pricing": "Preise",
       "selfHost": "Selbst hosten",

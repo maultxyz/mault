@@ -1,20 +1,21 @@
+import { Callout } from "@/components/callout";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { MarketingSectionHeader } from "@/components/marketing-section-header";
 import { usePublicPricing } from "@/features/landing/api/use-public-pricing";
 import { PricingComparison } from "@/features/landing/components/pricing-comparison";
 import { PricingPlanCard } from "@/features/landing/components/pricing-plan-card";
+import { PricingSkeleton } from "@/features/landing/components/pricing-skeleton";
 import {
-  DEFAULT_PUBLIC_PLAN_CONFIG,
   PRICING_FALLBACK_HIGHLIGHTED_PLAN,
   PRICING_GRID_COLUMNS_CLASS,
   PRICING_HIGHLIGHTED_PLAN,
 } from "@/lib/constants/pricing";
+import type { LandingPricingPlansProps } from "@/lib/interfaces/landing";
 import { cn } from "@/lib/utils";
 import {
   BILLING_INTERVALS,
   DEFAULT_BILLING_INTERVAL,
-  MAX_CONNECTED_SORTERS,
   PAID_PLAN_KEYS,
   PUBLIC_PLAN_KEYS,
   type BillingInterval,
@@ -22,14 +23,9 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-export function LandingPricing() {
+function LandingPricingPlans({ pricing }: LandingPricingPlansProps) {
   const { t } = useTranslation("landing");
-  const pricing = usePublicPricing();
-  const plans = pricing?.plans ?? DEFAULT_PUBLIC_PLAN_CONFIG;
-  const planPrices = pricing?.planPrices ?? null;
-  const maxConnectedSorters =
-    pricing?.maxConnectedSorters ?? MAX_CONNECTED_SORTERS;
-
+  const { plans, planPrices, maxConnectedSorters, unreleasedPlanKeys } = pricing;
   const [interval, setBillingInterval] = useState<BillingInterval>(
     DEFAULT_BILLING_INTERVAL,
   );
@@ -52,7 +48,64 @@ export function LandingPricing() {
     );
 
   return (
-    <section id="pricing" className="scroll-mt-14">
+    <>
+      {hasYearly && (
+        <div className="mt-10 flex justify-center">
+          <ButtonGroup aria-label={t("pricing.intervals.label")}>
+            {BILLING_INTERVALS.map((value) => (
+              <Button
+                key={value}
+                variant={interval === value ? "default" : "outline"}
+                aria-pressed={interval === value}
+                onClick={() => setBillingInterval(value)}
+              >
+                {t(`pricing.intervals.${value}`)}
+              </Button>
+            ))}
+          </ButtonGroup>
+        </div>
+      )}
+
+      <div
+        className={cn(
+          "grid gap-6",
+          PRICING_GRID_COLUMNS_CLASS[visiblePlans.length],
+          hasYearly ? "mt-6" : "mt-10",
+        )}
+      >
+        {visiblePlans.map((plan) => (
+          <PricingPlanCard
+            key={plan}
+            plan={plan}
+            settings={plans[plan]}
+            maxConnectedSorters={maxConnectedSorters}
+            prices={plan === "free" ? null : (planPrices?.[plan] ?? null)}
+            interval={interval}
+            emphasized={plan === highlightedPlan}
+            unreleasedPlanKeys={unreleasedPlanKeys}
+          />
+        ))}
+      </div>
+
+      <PricingComparison
+        plans={visiblePlans}
+        configs={plans}
+        maxConnectedSorters={maxConnectedSorters}
+        highlightedPlan={highlightedPlan}
+        planPrices={planPrices}
+        interval={interval}
+        unreleasedPlanKeys={unreleasedPlanKeys}
+      />
+    </>
+  );
+}
+
+export function LandingPricing() {
+  const { t } = useTranslation("landing");
+  const pricingState = usePublicPricing();
+
+  return (
+    <section id="pricing" className="scroll-mt-14" aria-busy={pricingState.status === "loading"}>
       <div className="mx-auto max-w-6xl px-4 py-16 md:py-24">
         <MarketingSectionHeader
           eyebrow={t("pricing.eyebrow")}
@@ -60,51 +113,15 @@ export function LandingPricing() {
           subtitle={t("pricing.subtitle")}
         />
 
-        {hasYearly && (
-          <div className="mt-10 flex justify-center">
-            <ButtonGroup aria-label={t("pricing.intervals.label")}>
-              {BILLING_INTERVALS.map((value) => (
-                <Button
-                  key={value}
-                  variant={interval === value ? "default" : "outline"}
-                  aria-pressed={interval === value}
-                  onClick={() => setBillingInterval(value)}
-                >
-                  {t(`pricing.intervals.${value}`)}
-                </Button>
-              ))}
-            </ButtonGroup>
+        {pricingState.status === "loading" && <PricingSkeleton />}
+        {pricingState.status === "failed" && (
+          <div role="alert" className="mx-auto mt-10 max-w-xl">
+            <Callout variant="error">{t("pricing.loadFailed")}</Callout>
           </div>
         )}
-
-        <div
-          className={cn(
-            "grid gap-6",
-            PRICING_GRID_COLUMNS_CLASS[visiblePlans.length],
-            hasYearly ? "mt-6" : "mt-10",
-          )}
-        >
-          {visiblePlans.map((plan) => (
-            <PricingPlanCard
-              key={plan}
-              plan={plan}
-              settings={plans[plan]}
-              maxConnectedSorters={maxConnectedSorters}
-              prices={plan === "free" ? null : (planPrices?.[plan] ?? null)}
-              interval={interval}
-              emphasized={plan === highlightedPlan}
-            />
-          ))}
-        </div>
-
-        <PricingComparison
-          plans={visiblePlans}
-          configs={plans}
-          maxConnectedSorters={maxConnectedSorters}
-          highlightedPlan={highlightedPlan}
-          planPrices={planPrices}
-          interval={interval}
-        />
+        {pricingState.status === "loaded" && (
+          <LandingPricingPlans pricing={pricingState.pricing} />
+        )}
       </div>
     </section>
   );

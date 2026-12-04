@@ -51,6 +51,16 @@ export const MARKETING_OPEN_GRAPH_PAGES = {
       { icon: "openSource", text: "Open source" },
     ],
   },
+  features: {
+    eyebrow: "Feature guides",
+    headline: "Everything Mault can do, explained",
+    subtitle: "How each feature works, how to set it up and which plans include it.",
+    stats: [
+      { icon: "cards", text: "Sorting" },
+      { icon: "shop", text: "Card shops" },
+      { icon: "board", text: "Hardware" },
+    ],
+  },
   build: {
     eyebrow: "Hardware build guide",
     headline: "Build your own card sorting machine",

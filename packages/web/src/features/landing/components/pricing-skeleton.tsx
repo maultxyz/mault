@@ -1,0 +1,41 @@
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  PRICING_GRID_COLUMNS_CLASS,
+  PRICING_SKELETON_BULLET_COUNT,
+  PRICING_SKELETON_TABLE_ROW_COUNT,
+} from "@/lib/constants/pricing";
+import { cn } from "@/lib/utils";
+import { PUBLIC_PLAN_KEYS } from "@magic-vault/shared";
+
+export function PricingSkeleton() {
+  return (
+    <div aria-hidden>
+      <div className={cn("mt-10 grid gap-6", PRICING_GRID_COLUMNS_CLASS[PUBLIC_PLAN_KEYS.length])}>
+        {PUBLIC_PLAN_KEYS.map((plan) => (
+          <div key={plan} className="flex flex-col gap-6 rounded-lg bg-card p-6 ring-1 ring-border">
+            <div className="flex flex-col gap-4">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-9 w-32" />
+              <Skeleton className="h-4 w-3/4" />
+            </div>
+            <div className="flex flex-col gap-3">
+              {Array.from({ length: PRICING_SKELETON_BULLET_COUNT }, (_, index) => (
+                <Skeleton key={index} className="h-4 w-full" />
+              ))}
+            </div>
+            <Skeleton className="h-9 w-full" />
+          </div>
+        ))}
+      </div>
+      <div className="mt-16 flex flex-col gap-3">
+        <Skeleton className="h-7 w-64" />
+        <Skeleton className="h-4 w-80" />
+        <div className="mt-3 flex flex-col gap-2 rounded-lg border p-3">
+          {Array.from({ length: PRICING_SKELETON_TABLE_ROW_COUNT }, (_, index) => (
+            <Skeleton key={index} className="h-8 w-full" />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

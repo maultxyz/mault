@@ -1,0 +1,52 @@
+import type {
+  PlanFeatureKey,
+  PlanFeatureOrLimitKey,
+  PlanLimitKey,
+  PlanConfig,
+} from "@magic-vault/shared";
+import type { Icon } from "@tabler/icons-react";
+
+export interface FeatureGuide {
+  key: string;
+  icon: Icon;
+  planFeature?: PlanFeatureKey;
+  planLimit?: PlanLimitKey;
+}
+
+export interface FeatureGuideGroup {
+  key: string;
+  icon: Icon;
+  guides: FeatureGuide[];
+}
+
+export interface FeatureGuideCopy {
+  title: string;
+  summary: string;
+  body: string;
+  steps: string[];
+}
+
+export interface FeatureGuideNavProps {
+  activeGuideKey: string | null;
+  onNavigate?: () => void;
+}
+
+export interface FeatureGuidePlanAvailability {
+  configs: PlanConfig;
+  maxConnectedSorters: number;
+  unreleasedPlanKeys: readonly PlanFeatureOrLimitKey[];
+}
+
+export interface FeatureGuideSectionProps {
+  guide: FeatureGuide;
+  availability: FeatureGuidePlanAvailability | null;
+}
+
+export interface FeatureGuidePlansProps {
+  guide: FeatureGuide;
+  availability: FeatureGuidePlanAvailability;
+}
+
+export interface FeatureGuideMobileNavProps {
+  activeGuideKey: string | null;
+}

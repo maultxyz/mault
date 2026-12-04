@@ -48,7 +48,8 @@ For every change (feature, fix, copy, setting, API):
 5. Keep server and API changes compatible with mobile app versions already in the stores: missing new request fields keep old behavior; old endpoints stay.
 6. Meet WCAG 2.2 AA on every surface (see Accessibility).
 7. Put new user-facing features behind a feature flag (see Feature flags) and say which flag.
-8. End with a per-surface summary: changed, unaffected, or not done.
+8. Keep the public `/features` guides in step with the app. A notable new feature gets a guide: a `FEATURE_GUIDE_GROUPS` entry (`planFeature`/`planLimit` when plan-locked) and `features:guides.<key>` in every locale, added when its flag goes on for everyone. A change to an existing feature's behaviour, labels, steps, limits or plan updates its guide in the same task.
+9. End with a per-surface summary: changed, unaffected, or not done, plus whether `/features` was updated.
 
 ## Code style
 
@@ -136,6 +137,7 @@ pnpm + Turborepo, one root `.env`:
 ### Plans and billing
 
 - A plan feature or limit is a `shared` key (`PLAN_FEATURE_KEYS`/`PLAN_LIMIT_KEYS`) plus its check, applied on create/enable only. Exceptions: `membersPerOrg` is checked on every request (402 `member_seat_limit`, never 403); `organizations` is client-side.
+- The landing pricing section (`features/landing`) lists every plan key: a new or widened plan feature or limit updates its `landing:pricing` copy (all locales, `plan-bullets.test.ts` checks) in the same change. One still behind a feature flag goes in shared `PLAN_KEY_RELEASE_FLAGS`, which keeps it off the page until that flag is on for everyone.
 - `businessTools` is "Buy and sell" in copy.
 - Admins preview tiers with `X-Plan-Preview`, so plan checks go through `plan-config`, never `org_billing.plan`.
 - Read prices via `findPlanPriceId`, never env vars. The webhook derives the plan from the price ID. `org_billing` is written only by `syncOrgBillingFromStripe`.

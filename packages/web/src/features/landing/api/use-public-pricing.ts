@@ -1,9 +1,9 @@
 import { loadPublicResource } from "@/features/landing/api/load-public-resource";
-import type { PublicPricing } from "@/lib/interfaces/landing";
+import type { PublicPricing, PublicPricingState } from "@/lib/interfaces/landing";
 import { useEffect, useState } from "react";
 
-export function usePublicPricing() {
-  const [pricing, setPricing] = useState<PublicPricing | null>(null);
+export function usePublicPricing(): PublicPricingState {
+  const [state, setState] = useState<PublicPricingState>({ status: "loading" });
 
   useEffect(() => {
     let cancelled = false;
@@ -11,10 +11,10 @@ export function usePublicPricing() {
     loadPublicResource<PublicPricing>("/api/public/pricing")
       .then((res) => {
         if (cancelled) return;
-        setPricing(res.data ?? null);
+        setState(res.data ? { status: "loaded", pricing: res.data } : { status: "failed" });
       })
       .catch(() => {
-        if (!cancelled) setPricing(null);
+        if (!cancelled) setState({ status: "failed" });
       });
 
     return () => {
@@ -22,5 +22,5 @@ export function usePublicPricing() {
     };
   }, []);
 
-  return pricing;
+  return state;
 }

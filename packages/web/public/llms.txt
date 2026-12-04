@@ -18,6 +18,7 @@ Key facts:
 ## Guides
 
 - [Home](https://mault.xyz/): what Mault does, supported games, features and pricing
+- [Feature guides](https://mault.xyz/features): what every Mault feature does, how to set it up and which plans include it
 - [Build guide](https://mault.xyz/build): bill of materials, wiring diagrams, 3D printed parts, firmware and step-by-step assembly of the sorting machine
 - [Self-hosting guide](https://mault.xyz/self-host): running Mault with Docker Compose, Coolify or on a Raspberry Pi or Linux host
 - [Discord bot](https://mault.xyz/discord-bot): posting sorted cards, sorter alerts and collection stats to a Discord server

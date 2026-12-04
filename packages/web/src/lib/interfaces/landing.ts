@@ -6,6 +6,7 @@ import type {
   PaidPlanPrices,
   PlanConfig,
   PlanIntervalPrices,
+  PlanFeatureOrLimitKey,
   PlanKey,
   PlanSettings,
   PlayingCardWithDistance,
@@ -13,14 +14,25 @@ import type {
 } from "@magic-vault/shared";
 
 export interface PublicPricing {
-  planPrices?: PaidPlanPrices | null;
-  plans?: PlanConfig;
-  maxConnectedSorters?: number;
+  planPrices: PaidPlanPrices | null;
+  plans: PlanConfig;
+  maxConnectedSorters: number;
+  unreleasedPlanKeys: PlanFeatureOrLimitKey[];
+}
+
+export type PublicPricingState =
+  | { status: "loading" }
+  | { status: "failed" }
+  | { status: "loaded"; pricing: PublicPricing };
+
+export interface LandingPricingPlansProps {
+  pricing: PublicPricing;
 }
 
 export interface PlanBulletsProps {
   settings: PlanSettings;
   maxConnectedSorters: number;
+  unreleasedPlanKeys: readonly PlanFeatureOrLimitKey[];
   emphasized?: boolean;
 }
 
@@ -31,6 +43,7 @@ export interface PricingPlanCardProps {
   prices: PlanIntervalPrices | null;
   interval: BillingInterval;
   emphasized: boolean;
+  unreleasedPlanKeys: readonly PlanFeatureOrLimitKey[];
 }
 
 export interface DemoScannedCard {
@@ -80,22 +93,6 @@ export interface FeatureSpotlightStageProps {
 
 export interface ViewfinderCornersProps {
   className?: string;
-}
-
-export interface LandingFeatureListItem {
-  key: string;
-  icon: Icon;
-}
-
-export interface LandingFeatureGroup {
-  key: string;
-  icon: Icon;
-  items: LandingFeatureListItem[];
-}
-
-export interface FeatureGroupPanelProps {
-  group: LandingFeatureGroup;
-  isRevealed: boolean;
 }
 
 export type DemoRuleFieldName = "Rarity" | "Color" | "Type";
@@ -178,6 +175,7 @@ export interface PricingComparisonProps {
   highlightedPlan: PlanKey;
   planPrices: PaidPlanPrices | null;
   interval: BillingInterval;
+  unreleasedPlanKeys: readonly PlanFeatureOrLimitKey[];
 }
 
 export interface DraggableMarqueeOptions {

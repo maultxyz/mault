@@ -96,13 +96,9 @@ export const DEMO_STORAGE_SEARCH = "Ragavan";
 
 export const DEMO_STORAGE_TYPING_DELAY_MS = 1600;
 
-export const FEATURE_GROUP_ITEM_REVEAL_STAGGER_MS = 70;
-
 export const FEATURE_REVEAL_HIDDEN_CLASS = "opacity-0 motion-reduce:opacity-100";
 
 export const FEATURE_SPOTLIGHT_REVEAL_ROOT_MARGIN = "0px 0px -20% 0px";
-
-export const FEATURE_GROUPS_REVEAL_ROOT_MARGIN = "0px 0px -10% 0px";
 
 export const DEMO_COUNT_UP_DURATION_MS = 1400;
 

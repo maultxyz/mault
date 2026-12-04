@@ -550,6 +550,10 @@ const marketingPageRoutes: RouteObject[] = [
     element: <MarketingRoute path={MARKETING_PAGE_PATHS.home} />,
   },
   {
+    path: MARKETING_PAGE_PATHS.features,
+    element: <MarketingRoute path={MARKETING_PAGE_PATHS.features} />,
+  },
+  {
     path: MARKETING_PAGE_PATHS.build,
     element: <MarketingRoute path={MARKETING_PAGE_PATHS.build} />,
   },

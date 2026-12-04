@@ -98,6 +98,7 @@ export const PUBLIC_NAV_DRAWER_LINK_CLASS =
   "rounded-md px-3 py-2.5 text-sm font-medium transition-colors hover:bg-foreground/6 hover:text-foreground";
 
 export const PUBLIC_NAV_ENTRIES: PublicNavEntry[] = [
+  { kind: "link", key: "features", to: "/features" },
   { kind: "link", key: "build", to: "/build", isFeatured: true },
   { kind: "link", key: "pricing", to: "/#pricing", isHostedOnly: true },
   {

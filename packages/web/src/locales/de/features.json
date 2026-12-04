@@ -1,0 +1,316 @@
+{
+  "meta": {
+    "title": "Funktionen | Mault",
+    "description": "Was jede Funktion von Mault kann, wie du sie einrichtest und welche Tarife sie enthalten: Sortiermodi, Lager, Preise, An- und Verkauf, Discord-Meldungen, die API und mehr."
+  },
+  "hero": {
+    "eyebrow": "Funktionen erklärt",
+    "title": "Alles, was Mault kann, erklärt",
+    "description": "Wie jede Funktion arbeitet, wie du sie einrichtest und welche Tarife sie enthalten. Wähle eine Funktion aus der Liste oder lies einfach von oben nach unten."
+  },
+  "sidebar": {
+    "label": "Funktionen",
+    "current": "Auf dieser Seite: {{title}}",
+    "allFeatures": "Alle Funktionen"
+  },
+  "groups": {
+    "sorting": "Sortieren",
+    "collection": "Deine Sammlung",
+    "stores": "Kartenläden",
+    "setup": "Sortierer und Meldungen"
+  },
+  "howToUse": "So nutzt du es",
+  "plans": {
+    "everyPlan": "In jedem Tarif enthalten.",
+    "includedOn": "Enthalten in {{plans}}.",
+    "limitLine": "{{label}}: {{values}}.",
+    "limitValue": "{{plan}} {{value}}",
+    "unlimited": "unbegrenzt",
+    "comparePlans": "Tarife vergleichen",
+    "names": {
+      "free": "Free",
+      "enthusiast": "Enthusiast",
+      "business": "Business"
+    },
+    "limits": {
+      "connectedSorters": "Gleichzeitig verbundene Sortierer",
+      "notificationRules": "Benachrichtigungsregeln",
+      "soundRules": "Soundregeln"
+    }
+  },
+  "guides": {
+    "recognition": {
+      "title": "Sofortige Erkennung",
+      "summary": "Keine Kartennamen tippen, keine Barcodes. Die Zuführung hält jede Karte vor der Kamera an, und Mault erkennt anhand des Bildes genau, um welche Druckversion es sich handelt.",
+      "body": "Jeder Scan wird mit gespeicherten Bildern jeder Druckversion jeder Karte des Spiels verglichen. Mault akzeptiert einen Treffer nur, wenn er die ähnlichste Karte ist und sich klar von allen anderen abhebt. Knappe Fälle werden markiert statt geraten.",
+      "steps": [
+        "Öffne Sortierer einrichten und zieh den Scanbereich um die Stelle, an der eine Karte unter der Kamera anhält.",
+        "Prüfe mit der Hilfe zur Kamerakalibrierung den Übereinstimmungswert. Die meisten guten Scans erreichen 50 oder mehr. Unter 20 solltest du Zoom, Fokus und Spiegelungen anpassen.",
+        "Schalte Beide Richtungen prüfen ein, wenn Karten auch verkehrt herum eingelegt werden können, und Kamera um 180° drehen, wenn deine Kamera andersherum montiert ist.",
+        "Starte den Scan. Jede Karte wird erkannt und einsortiert, sobald sie ruhig liegt."
+      ]
+    },
+    "ocr": {
+      "title": "Liest den Kartentext",
+      "summary": "Wenn zwei Druckversionen fast gleich aussehen, liest Mault Name, Setzeile und Sammlernummer, um sie zu unterscheiden.",
+      "body": "Die Texterkennung ergänzt den Bildabgleich. Standardmäßig liest sie eine Karte nur, wenn der Bildtreffer unsicher ist, damit Scans schnell bleiben. Mit genaueren Scans liest sie jede Karte, sodass Set und Nummer auch einen sicheren, aber falschen Treffer korrigieren können.",
+      "steps": [
+        "Öffne Einstellungen und dann Scannen.",
+        "Schalte unter Texterkennung (OCR) die Option Texterkennung aktivieren ein.",
+        "Schalte optional Genauere Scans ein, damit jede Karte gelesen wird, nicht nur unsichere.",
+        "Speichere. Die Scan-Details zeigen jetzt den gelesenen Namen, die Setzeile und die Nummer."
+      ]
+    },
+    "rules": {
+      "title": "Regeln, die du bestimmst",
+      "summary": "Gib jedem Fach eigene Regeln, und jede Karte landet im ersten Fach, zu dem sie passt. Was nirgends passt, kommt ins Auffangfach.",
+      "body": "Regeln bestehen aus Bedingungen auf beliebigen Kartenfeldern: Farbe, Seltenheit, Set, Typ, Preis, Foil, Trefferquote und mehr. Verknüpfe Bedingungen mit UND und ODER und verschachtle sie in Gruppen für alles, was komplizierter ist.",
+      "steps": [
+        "Öffne Sortierregeln, wähle oder erstelle eine Regelvorlage und stelle den Sortiermodus auf Sortierregeln.",
+        "Klicke auf ein Fach, um seine Einstellungen zu öffnen, und füge eine Bedingung hinzu: Wähle ein Feld, einen Operator und einen Wert.",
+        "Füge weitere Bedingungen oder Gruppen hinzu und wähle UND oder ODER dazwischen.",
+        "Nutze Mit zufälliger Karte testen, um zu sehen, in welches Fach eine Karte käme und warum, und klicke dann auf Aktivieren."
+      ]
+    },
+    "autoAssign": {
+      "title": "Automatische Fachzuweisung",
+      "summary": "Ganz ohne Regeln. Wähle ein Feld, und die erste Karte mit einem neuen Wert belegt das nächste freie Fach.",
+      "body": "Wähle ein Feld wie Seltenheit, Set oder Farbe. Wird ein neuer Wert zum ersten Mal gescannt, belegt er das nächste freie Fach, und jede spätere Karte mit demselben Wert kommt wieder in dieses Fach. Sind alle Fächer belegt, gehen neue Werte ins Auffangfach.",
+      "steps": [
+        "Öffne Sortierregeln und stelle den Sortiermodus auf Automatische Erkennung.",
+        "Wähle das Feld, nach dem sortiert wird.",
+        "Starte den Scan. Die Fächer zeigen, welchen Wert sie belegt haben, oder Wartet auf nächsten Wert.",
+        "Wenn du einen neuen Stapel beginnst, setzt Zurücksetzen zurück, was die Fächer gelernt haben."
+      ]
+    },
+    "alphabet": {
+      "title": "Alphabetisch sortieren",
+      "summary": "Sortiere einen Stapel in wenigen Durchgängen von A bis Z und geh dann bei jedem Buchstaben tiefer, bis jede Karte in Reihenfolge liegt.",
+      "body": "Der erste Durchgang teilt das Alphabet in einen Bereich pro Fach auf, etwa A bis C und D bis F. Danach legst du jeden Bereich erneut ein, und er wird mit einem Buchstaben pro Fach sortiert. Bei weniger als sechs Sortierfächern brauchen die größten Bereiche einen zusätzlichen Durchgang.",
+      "steps": [
+        "Öffne Sortierregeln und stelle den Sortiermodus auf Alphabetisch sortieren.",
+        "Leg für Durchgang 1 den ganzen Stapel ein.",
+        "Leere die Fächer, bestätige mit Fächer sind leer und leg den nächsten Stapel ein, den Mault anzeigt.",
+        "Nutze Tiefer sortieren bei einem beliebigen Stapel, um ihn nach dem nächsten Buchstaben zu ordnen, und Eine Ebene zurück, um zurückzugehen."
+      ]
+    },
+    "chaos": {
+      "title": "Chaos-Sortierung",
+      "summary": "Überhaupt keine Regeln. Die Fächer füllen sich nacheinander, und wenn du eines leerst, merkt sich Mault genau, wo jede Karte gelandet ist.",
+      "body": "Die Chaos-Sortierung ist der schnellste Weg, einen großen Stapel wegzuräumen. Karten kommen ins erste Fach, bis es voll ist, dann ins nächste. Wenn du ein Fach leerst, wählst du den Lagerort, in den es kommt, und jede Karte wird dort in Reihenfolge erfasst.",
+      "steps": [
+        "Öffne Sortierregeln und stelle den Sortiermodus auf Chaos-Sortierung.",
+        "Lege optional Karten pro Fach fest oder lass das Feld leer, um jedes Fach bis zu seiner kalibrierten Größe zu füllen.",
+        "Scanne. Die Fächer füllen sich der Reihe nach.",
+        "Leere ein volles Fach in einen Lagerort, und Mault erfasst die Position jeder Karte."
+      ]
+    },
+    "repack": {
+      "title": "Repacks erstellen",
+      "summary": "Lege die Slots für ein Pack fest, etwa 3 Commons, 2 Uncommons und 1 Rare, und jedes Fach baut gleichzeitig sein eigenes Pack.",
+      "body": "Jedes Fach außer dem Auffangfach füllt ein Pack aus den Slots, die du festlegst. Karten, die in keinen offenen Slot passen, gehen ins Auffangfach, und ein fertiges Pack nimmt keine Karten mehr an, bis du es leerst.",
+      "steps": [
+        "Öffne Sortierregeln und stelle den Sortiermodus auf Repacks erstellen.",
+        "Füge unter Pack-Slots für jeden Teil des Packs einen Slot hinzu und lege seine Anzahl fest.",
+        "Wähle, wie mit Duplikaten umgegangen wird und ob Fächer mehrere Packs aufnehmen dürfen.",
+        "Scanne. Ist ein Pack komplett, leere das Fach, um das nächste zu beginnen."
+      ]
+    },
+    "pickList": {
+      "title": "Karten aus einer Deckliste ziehen",
+      "summary": "Füge eine Deckliste in ein Fach ein, und Mault zieht diese Karten beim Scannen aus dem Stapel. Alles andere wird wie gewohnt sortiert.",
+      "body": "Ein Fach mit Pickliste wird vor den Regeln aller anderen Fächer geprüft. Jede gelistete Karte wird abgehakt, sobald sie gefunden ist, bis die Liste vollständig ist. So baust du ein Deck direkt aus deinem Bulk, während du sortierst.",
+      "steps": [
+        "Öffne Sortierregeln und klicke auf ein Fach, um seine Einstellungen zu öffnen.",
+        "Wähle unter Dieses Fach nimmt die Option Pickliste.",
+        "Füge die Liste unter Karten ein, eine Karte pro Zeile mit optionaler Anzahl, oder importiere sie aus einer Datei.",
+        "Wähle Abhaken, um bei der gelisteten Anzahl aufzuhören, oder Jede Kopie ziehen, und scanne dann."
+      ]
+    },
+    "overflow": {
+      "title": "Überlauffächer und Kopienlimits",
+      "summary": "Wenn ein Fach voll ist oder sein Kopienlimit erreicht, landet die nächste Karte in einem Fach deiner Wahl, statt dass die Sortierung stoppt.",
+      "body": "Kopienlimits begrenzen, wie viele Karten mit demselben Wert ein Fach aufnimmt: dieselbe Druckversion, derselbe Name oder ein beliebiges Feld deiner Wahl. Weitere Kopien gehen ins nächste passende Fach oder ins Auffangfach. Praktisch, um ein Playset an einem Ort zu halten und den Rest in den Tauschbestand zu schicken.",
+      "steps": [
+        "Öffne Sortierregeln und klicke auf ein Fach, um seine Einstellungen zu öffnen.",
+        "Wähle unter Duplikate in diesem Fach, wonach begrenzt wird und wie viele Kopien erlaubt sind.",
+        "Wähle unter Wenn voll, überlaufen in ein Fach.",
+        "Lege optional Max. Karten fest, damit das Fach als voll gilt, bevor es das physisch ist."
+      ]
+    },
+    "storage": {
+      "title": "Wisse, in welcher Box jede Karte liegt",
+      "summary": "Ist ein Fach voll, leerst du es in eine Aufbewahrungsbox, und Mault merkt sich die genaue Position jeder Karte im Stapel.",
+      "body": "Durchsuche alle Boxen auf einmal, sieh, was jede Box wert ist, verschiebe oder entferne Karten, prüfe eine Box, indem du sie erneut scannst, drucke QR-Etiketten, teile eine Box schreibgeschützt und exportiere sie für ManaBox, Moxfield, TCGplayer und andere Formate.",
+      "steps": [
+        "Öffne Lager und erstelle einen Lagerort oder eine ganze Reihe davon, etwa A1 bis A10.",
+        "Wenn ein Fach voll ist, wähle Fach leeren und den Lagerort, in den du die Karten legst.",
+        "Durchsuche alle Lagerorte auf der Seite Lager.",
+        "Plane optional im Reiter Lager der Sortierregeln voraus, damit jedes Fach die nächste Box mit freiem Platz füllt."
+      ]
+    },
+    "insights": {
+      "title": "Wisse, was du besitzt",
+      "summary": "Sieh Anzahl und Wert über deine ganze Bibliothek, und mit Business auch Einkaufswert, Margen und den täglichen Wertverlauf.",
+      "body": "Mit An- & Verkauf zeigt die Übersicht zusätzlich den täglich erfassten Bestandswert, den Einkaufswert, die nicht realisierte Marge und eine Aufschlüsselung von Kosten und Wert pro Sammlung. Die Kosten stammen aus abgeschlossenen Wareneingängen oder lassen sich von Hand festlegen.",
+      "steps": [
+        "Öffne Statistiken für Diagramme über deine Sammlungen.",
+        "Wechsle in der Bibliothek zwischen Wert und Änderung.",
+        "Öffne mit Business An- & Verkauf und dann Übersicht für Bestandswert und Margen.",
+        "Lege Kosten für anderswo gekaufte Karten über Preise festlegen und dann Einkaufspreis fest."
+      ]
+    },
+    "pricing": {
+      "title": "Preise von drei Marktplätzen",
+      "summary": "Bewerte deine Sammlung mit Preisen von TCGplayer, Cardmarket oder Card Kingdom, täglich aktualisiert und an den Zustand jeder Karte angepasst.",
+      "body": "Mit Business machen Preisregeln aus Marktpreisen deine Verkaufspreise: den Markt unterbieten, einen Mindestpreis für günstige Karten setzen, deine Marge über den Kosten absichern oder für Foils mehr verlangen. Regeln greifen von oben nach unten, und du siehst jede Änderung in einer Vorschau, bevor du neu bepreist.",
+      "steps": [
+        "Öffne Einstellungen, dann Preise, und wähle deine Preisquelle.",
+        "Passe Preise nach Zustand an, wenn du gespielte Karten anders bewertest.",
+        "Öffne mit Business An- & Verkauf, dann Preise, und füge unter Verkaufen eine Regel hinzu.",
+        "Klicke auf Bestand neu bepreisen, prüfe die Vorschau und übernimm die neuen Preise."
+      ]
+    },
+    "languages": {
+      "title": "Jede Sprache",
+      "summary": "Scanne Karten in anderen Sprachen oder mische sie alle in einer Sammlung.",
+      "body": "Schalte Karten in allen Sprachen erkennen ein, und eine Sammlung nimmt Druckversionen in jeder Sprache des Spiels an. Suche und Korrektur nutzen weiterhin die gewählte Sprache.",
+      "steps": [
+        "Erstelle eine Sammlung oder bearbeite eine bestehende.",
+        "Wähle ihre Sprache.",
+        "Schalte optional Karten in allen Sprachen erkennen ein.",
+        "Scanne wie gewohnt."
+      ]
+    },
+    "intake": {
+      "title": "Sammlungen am Tresen ankaufen",
+      "summary": "Scanne Karten von Kunden, Händlern oder aus einem frisch geöffneten Display direkt in deinen Bestand und sieh zu, wie sich ein Angebot in Bar und Guthaben aus deiner Ankaufsliste aufbaut.",
+      "body": "Das Angebot für jede Karte ergibt sich aus deinen Ankaufsstufen, etwa 70 % des Marktpreises ab 20 $ und 60 % ab 5 $. Bulk bekommt einen festen Preis pro Karte, Guthaben kann einen Bonus enthalten, und Karten unter deinem Minimum werden gestrichen.",
+      "steps": [
+        "Richte deine Stufen unter An- & Verkauf, Preise, Ankaufen ein.",
+        "Öffne An- & Verkauf, dann Wareneingang, und klicke auf Neuer Wareneingang. Wähle, woher die Karten kommen und in welche Sammlung sie gehen.",
+        "Scanne die Karten. Das Live-Angebot aktualisiert sich laufend, und du kannst das Angebot für jede Karte von Hand festlegen.",
+        "Klicke auf Abschließen, wähle Bar oder Guthaben und drucke den Beleg."
+      ]
+    },
+    "picks": {
+      "title": "Onlinebestellungen aus deinen Boxen picken",
+      "summary": "Hol dir Bestellungen von TCGplayer oder Shopify oder eine einfache Liste, und Mault sagt dir, in welcher Box und an welcher Position jede Karte liegt.",
+      "body": "Ein Pick ist eine Entnahmeliste für eine oder mehrere Bestellungen. Du hakst Karten ab, während du sie ziehst, und beim Abschließen des Picks werden sie aus dem Bestand genommen und der Verkauf erfasst. Fehlende Positionen lassen sich nach weiterem Scannen neu zuordnen oder durch Ersatz in einer anderen Druckversion, einem anderen Zustand oder einer anderen Ausführung füllen.",
+      "steps": [
+        "Öffne An- & Verkauf, dann Picks, und klicke auf Neuer Pick.",
+        "Füge einen TCGplayer-Export, einen Shopify-Export, eine CSV oder eine eingefügte Liste hinzu und prüfe die Spaltenzuordnung.",
+        "Wähle einen Pick für alle Bestellungen oder einen pro Bestellung.",
+        "Zieh die Karten aus den angezeigten Boxen und klicke dann auf Abschließen."
+      ]
+    },
+    "accuracy": {
+      "title": "Stichproben",
+      "summary": "Prüfe eine zufällige Auswahl aus einer Charge und erhalte eine Genauigkeitsschätzung mit 95-%-Bereich, bevor du sie einstellst.",
+      "body": "Mault wählt zufällige Karten aus einer Sammlung. Du vergleichst jede physische Karte mit dem erkannten Treffer und markierst sie als richtig oder falsch. Mault schätzt dann die Genauigkeit der ganzen Charge mit einem 95-%-Bereich.",
+      "steps": [
+        "Öffne An- & Verkauf, dann Übersicht, und wechsle zu Genauigkeit.",
+        "Wähle eine Sammlung und klicke auf Stichprobe starten.",
+        "Wähle eine Stichprobengröße von 20, 50 oder 100 Karten.",
+        "Markiere jede Karte als Richtig oder Falsch und klicke dann auf Abschließen."
+      ]
+    },
+    "staff": {
+      "title": "Aktivität des Teams",
+      "summary": "Sieh Scans und Korrekturen pro Person und ein Protokoll, wer was geändert hat.",
+      "body": "Das Aktivitätsprotokoll erfasst Wareneingänge, Picks, Kostenänderungen, Korrekturen, Verschiebungen, Löschungen, Neubepreisungen und Änderungen an Einstellungen, jeweils mit Person und Zeitpunkt.",
+      "steps": [
+        "Öffne An- & Verkauf, dann Übersicht, und wechsle zu Team.",
+        "Wähle einen Zeitraum, um den Durchsatz zu vergleichen.",
+        "Filtere das Aktivitätsprotokoll nach Person oder Aktivität."
+      ]
+    },
+    "permissions": {
+      "title": "Ankaufspreise bleiben privat",
+      "summary": "Lass dein Team Ankäufe scannen, ohne Angebote, Kosten oder Margen zu sehen.",
+      "body": "Inhaber und Admins sehen und dürfen immer alles. Bei Mitgliedern entscheidest du: ob sie Ankaufspreise und Kosten sehen, Wareneingänge abschließen oder abbrechen, Picks erstellen und abschließen und die Aktivität des Teams sehen.",
+      "steps": [
+        "Öffne Einstellungen und dann Business.",
+        "Schalte unter Rechte für Mitglieder jedes Recht ein oder aus.",
+        "Speichere. Mitglieder sehen die Änderung sofort."
+      ]
+    },
+    "api": {
+      "title": "API und Webhooks",
+      "summary": "Verbinde deinen Shop: Finde heraus, wo eine Karte liegt, und lass dich benachrichtigen, wenn Karten gescannt oder eingelagert werden oder ein Sortierer Aufmerksamkeit braucht.",
+      "body": "Mit API-Schlüsseln können dein Shop oder deine eigenen Tools Sammlungen, Lagerorte und Karten lesen, zum Beispiel um beim Picken herauszufinden, in welcher Box eine Karte liegt. Schlüssel mit Schreibzugriff können Karten außerdem verschieben, aus einem Lagerort nehmen oder löschen.",
+      "steps": [
+        "Öffne Einstellungen und dann API & Webhooks.",
+        "Klicke auf Schlüssel erstellen, gib ihm einen Namen und wähle Nur lesen oder Lesen und schreiben. Kopiere den Schlüssel, er wird nur einmal angezeigt.",
+        "Klicke auf Webhook hinzufügen, gib eine öffentliche https-URL ein und wähle die Ereignisse.",
+        "Prüfe deinen Endpunkt mit Testereignis senden."
+      ]
+    },
+    "fleet": {
+      "title": "Sortierer-Meldungen",
+      "summary": "Erfahre über Discord oder per Webhook, wenn ein Sortierer klemmt, offline geht oder eine Wartung fällig ist.",
+      "body": "Der Zustand der Sortierer zeigt für jeden Sortierer die sortierten Karten, wann er zuletzt online war und die Karten seit der letzten Wartung, mit einem Verlauf von Staus, Fehlern, Neustarts, leeren Zuführungen und Offline-Zeiten.",
+      "steps": [
+        "Öffne Alle Sortierer über das Sortierer-Menü.",
+        "Lege unter Zustand der Sortierer für jeden Sortierer ein Wartungsintervall fest.",
+        "Wähle unter Einstellungen, Discord einen Kanal für Fehler und Warnungen und optional eine Rolle, die erwähnt wird.",
+        "Klicke nach der Wartung eines Sortierers auf Als gewartet markieren."
+      ]
+    },
+    "hardware": {
+      "title": "Gebaut für den Tisch",
+      "summary": "Mault steuert einen echten Sortierer, deine Karten landen also in echten Fächern und nicht nur in einer weiteren Tabelle.",
+      "body": "Eine Zuführung legt jede Karte unter die Kamera, und übereinander gestapelte Sortiermodule schieben sie nach links oder rechts in ein Fach. Jedes Modul bringt zwei Fächer, und unten gibt es immer ein Auffangfach. Drei Module ergeben also sieben Fächer, fünf ergeben elf. Du kannst jederzeit Module ergänzen.",
+      "steps": [
+        "Öffne Sortierer einrichten und verbinde den Sortierer im Reiter Verbindung.",
+        "Lege im Reiter Aufbau die Anzahl der Sortiermodule fest oder klicke auf Erkennen, um sie zu zählen.",
+        "Arbeite Kamera, Servos & Zuführung und Test der Reihe nach durch.",
+        "Richte optional WLAN ein, damit du den Sortierer ohne Kabel steuern kannst."
+      ]
+    },
+    "stations": {
+      "title": "Mehrere Sortierer gleichzeitig",
+      "summary": "Betreibe mehr als einen Sortierer aus einem einzigen Browser-Tab, jeden mit eigener Kamera und Sammlung.",
+      "body": "Jeder verbundene Sortierer wird zu einer Station mit eigenem Tab, eigener Kamera und eigener Sammlung. Stationen im Hintergrund sortieren weiter, während du dir eine andere ansiehst, und die Übersicht Alle Sortierer zeigt jeden Sortierer deiner Organisation mit seiner letzten Karte und einem Live-Kamerabild.",
+      "steps": [
+        "Öffne Sortieren und verbinde deinen ersten Sortierer.",
+        "Wähle im Scanner-Menü Weiteren Sortierer verbinden per USB, Bluetooth oder WLAN.",
+        "Wähle eine Kamera und eine Sammlung für die neue Station. Zwei Stationen können keine Sammlung teilen.",
+        "Pausiere, setze fort oder benenne sie gemeinsam unter Alle Sortierer um."
+      ]
+    },
+    "monitor": {
+      "title": "Vom Handy aus zusehen",
+      "summary": "Verfolge eine Scan-Sitzung live von überall oder teile einen schreibgeschützten Link mit Freunden.",
+      "body": "Über einen Monitor-Link kann jeder ohne Anmeldung zusehen. Ändern kann niemand etwas, und du entscheidest, ob Preise und Scanfotos angezeigt werden. Außerdem gibt es einen Link zur TV-Anzeige, der jede gescannte Karte groß zeigt, gemacht für einen Stream oder den Ladentresen.",
+      "steps": [
+        "Öffne eine Sammlung und klicke auf Teilen.",
+        "Wähle Monitor-Link, wie lange er gelten soll und ob Preise angezeigt werden.",
+        "Klicke auf Link erstellen und kopiere ihn dann oder scanne den QR-Code.",
+        "Mit Alle Links widerrufen machst du alle Links auf einmal ungültig."
+      ]
+    },
+    "discord": {
+      "title": "Discord-Meldungen",
+      "summary": "Poste jeden Scan oder nur die Karten, die zu deinen Regeln passen, auf deinem Discord-Server und erwähne eine Rolle.",
+      "body": "Benachrichtigungsregeln posten nur passende Karten, etwa alles über 20 $ oder jede Mythic, in den Kanal deiner Wahl und erwähnen optional eine Rolle. Jede passende Regel postet, eine Karte kann also mehrere Kanäle erreichen.",
+      "steps": [
+        "Füge den Mault-Bot zu deinem Server hinzu.",
+        "Öffne in Mault Einstellungen, dann Discord, und klicke auf Verknüpfungscode erstellen.",
+        "Führe in Discord /link mit dem Code aus.",
+        "Wähle Kanäle und Rollen für Scans, Meldungen und Tauschangebote und füge dann Benachrichtigungsregeln hinzu."
+      ]
+    },
+    "sounds": {
+      "title": "Eigene Sounds",
+      "summary": "Spiel einen Sound ab, wenn eine passende Karte sortiert wird, etwa eine Fanfare für jede Mythic oder ein Kassenklingeln für alles über 20 $.",
+      "body": "Soundregeln nutzen dieselben Bedingungen wie Sortierregeln. Sie werden von oben nach unten geprüft, und der erste Treffer spielt seinen Clip ab.",
+      "steps": [
+        "Öffne Einstellungen und dann Scan-Sounds.",
+        "Lade unter Soundclips einen Clip hoch oder wähle einen eingebauten.",
+        "Klicke unter Soundregeln auf Regel hinzufügen, wähle den Clip und lege seine Bedingungen fest.",
+        "Bestimme mit Nach oben und Nach unten, welche Regel gewinnt."
+      ]
+    }
+  }
+}
