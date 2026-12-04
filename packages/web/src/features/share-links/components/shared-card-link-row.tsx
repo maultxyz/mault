@@ -15,7 +15,11 @@ export function SharedCardLinkRow({ link, isRevoking, onCopy, onRevoke }: Shared
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="truncate font-medium">{link.cardName}</p>
         <p className="truncate text-xs text-foreground/70">
-          {[link.setCode?.toUpperCase(), t("created", { date: formatShortDate(link.createdAt) })]
+          {[
+            link.setCode?.toUpperCase(),
+            t("created", { date: formatShortDate(link.createdAt) }),
+            link.clickCount !== undefined && t("clicks", { count: link.clickCount }),
+          ]
             .filter(Boolean)
             .join(" · ")}
         </p>

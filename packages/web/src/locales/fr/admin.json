@@ -726,6 +726,9 @@
     "disabledDescription": "Définissez SHORT_LINK_BASE_URL sur l'API et lancez le service de liens courts pour créer des liens personnalisés.",
     "empty": "Aucun lien court personnalisé pour l'instant.",
     "updatedOn": "Mis à jour le {{date}}",
+    "clicks_one": "{{count}} clic",
+    "clicks_other": "{{count}} clics",
+    "lastClicked": "Dernier clic le {{date}}",
     "copyLink": "Copier {{url}}",
     "copied": "Lien court copié.",
     "copyFailed": "Impossible de copier le lien. Sélectionnez-le et copiez-le manuellement.",
@@ -957,6 +960,10 @@
       "repriceReview": {
         "name": "Vérifier et annuler une remise à prix",
         "description": "Dans l'aperçu de remise à prix (web ordinateur et mobile), décochez des cartes pour garder leur prix actuel comme prix fixe, et annulez toute une remise à prix depuis son message de réussite, ce qui remet chaque carte modifiée à son ancien prix comme prix fixe."
+      },
+      "shortLinkClicks": {
+        "name": "Clics sur les liens courts",
+        "description": "Indique combien de fois le lien court de chaque lien de partage a été ouvert, dans les listes de liens de partage sur le web et dans l'application mobile. Les aperçus de liens des applications de discussion et des bots ne comptent pas."
       }
     }
   },

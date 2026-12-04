@@ -726,6 +726,9 @@
     "disabledDescription": "Set SHORT_LINK_BASE_URL on the API and run the shortener service to create custom short links.",
     "empty": "No custom short links yet.",
     "updatedOn": "Updated {{date}}",
+    "clicks_one": "{{count}} click",
+    "clicks_other": "{{count}} clicks",
+    "lastClicked": "Last clicked {{date}}",
     "copyLink": "Copy {{url}}",
     "copied": "Short link copied.",
     "copyFailed": "Couldn't copy the link. Select it and copy it manually.",
@@ -957,6 +960,10 @@
       "repriceReview": {
         "name": "Reprice review and undo",
         "description": "In the reprice preview (desktop and mobile web), untick cards to keep their current price as a fixed price, and undo a whole reprice from its success message, which puts every changed card back at its old price as a fixed price."
+      },
+      "shortLinkClicks": {
+        "name": "Short link clicks",
+        "description": "Shows how many times each share link's short link was opened, in the share link lists on the web and in the mobile app. Link previews from chat apps and bots don't count."
       }
     }
   },

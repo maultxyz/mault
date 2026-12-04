@@ -65,6 +65,10 @@ export const shortenerRegisterLinksSchema = z.object({
     .max(SHORTENER_MAX_LINKS_PER_REQUEST),
 });
 
-export const shortenerDeleteLinksSchema = z.object({
+const shortenerLinkCodesSchema = z.object({
   codes: z.array(shortLinkCodeSchema).max(SHORTENER_MAX_LINKS_PER_REQUEST),
 });
+
+export const shortenerDeleteLinksSchema = shortenerLinkCodesSchema;
+
+export const shortenerLinkClicksSchema = shortenerLinkCodesSchema;

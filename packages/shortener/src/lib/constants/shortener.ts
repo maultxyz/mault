@@ -9,3 +9,5 @@ export const SHORTENER_LINK_NOT_FOUND_MESSAGE = "Short link not found.";
 export const SHORTENER_CODE_TAKEN_MESSAGE = "That short link code is already in use.";
 export const SHORTENER_SERVER_ERROR_MESSAGE = "Internal server error.";
 export const REDIRECT_CACHE_CONTROL = "no-store";
+export const LINK_PREVIEW_USER_AGENT_PATTERN =
+  /bot|crawler|spider|preview|facebookexternalhit|embedly|whatsapp|slurp|vkshare|quora link/i;

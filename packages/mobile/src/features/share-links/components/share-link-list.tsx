@@ -14,8 +14,13 @@ export function ShareLinkList({ links, onSelect, onRevoke }: ShareLinkListProps)
       link.purpose === "trade" ? t("shareLink.tradeType") : t("shareLink.monitorType"),
       link.showsPrices ? t("shareLinks.pricesShown") : t("shareLinks.pricesHidden"),
     ].join(" · ");
-  const expiry = (link: OrgShareLink) =>
-    t("shareLink.expiresAt", { date: formatDateTime(link.expiresAt, i18n.language) });
+  const expiryAndClicks = (link: OrgShareLink) =>
+    [
+      t("shareLink.expiresAt", { date: formatDateTime(link.expiresAt, i18n.language) }),
+      link.clickCount !== undefined && t("shareLinks.clicks", { count: link.clickCount }),
+    ]
+      .filter(Boolean)
+      .join(" · ");
 
   return (
     <ListGroup>
@@ -24,7 +29,7 @@ export function ShareLinkList({ links, onSelect, onRevoke }: ShareLinkListProps)
           key={link.guid}
           icon="share"
           title={details(link)}
-          subtitle={expiry(link)}
+          subtitle={expiryAndClicks(link)}
           onPress={() => onSelect(link)}
           onLongPress={() => confirmRevoke(() => onRevoke(link))}
           longPressLabel={t("shareLinks.revoke")}

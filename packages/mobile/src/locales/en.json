@@ -270,7 +270,9 @@
     "cardLinkCopyHint": "Copies the link",
     "created": "Created {{date}}",
     "scansShown": "Scanned photos shown",
-    "scansHidden": "Scanned photos hidden"
+    "scansHidden": "Scanned photos hidden",
+    "clicks_one": "{{count}} click",
+    "clicks_other": "{{count}} clicks"
   },
   "cards": {
     "bin": "Bin {{number}}",

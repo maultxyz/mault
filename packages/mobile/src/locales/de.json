@@ -270,7 +270,9 @@
     "cardLinkCopyHint": "Kopiert den Link",
     "created": "Erstellt am {{date}}",
     "scansShown": "Gescannte Fotos sichtbar",
-    "scansHidden": "Gescannte Fotos ausgeblendet"
+    "scansHidden": "Gescannte Fotos ausgeblendet",
+    "clicks_one": "{{count}} Klick",
+    "clicks_other": "{{count}} Klicks"
   },
   "cards": {
     "bin": "Fach {{number}}",

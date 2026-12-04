@@ -270,7 +270,9 @@
     "cardLinkCopyHint": "Copie le lien",
     "created": "Créé le {{date}}",
     "scansShown": "Photos scannées visibles",
-    "scansHidden": "Photos scannées masquées"
+    "scansHidden": "Photos scannées masquées",
+    "clicks_one": "{{count}} clic",
+    "clicks_other": "{{count}} clics"
   },
   "cards": {
     "bin": "Bac {{number}}",
