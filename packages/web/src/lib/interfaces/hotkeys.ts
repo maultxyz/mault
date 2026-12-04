@@ -6,6 +6,7 @@ export type HotkeyGroup =
   | "scanner"
   | "cardDetail"
   | "intake"
+  | "trades"
   | "matchValidation"
   | "pickWalk";
 
@@ -16,6 +17,7 @@ export type HotkeyId =
   | "openGlobalSearch"
   | "quickAddCards"
   | "dismissToasts"
+  | "selectAll"
   | "clearSelection"
   | "save"
   | "goScanner"
@@ -35,6 +37,8 @@ export type HotkeyId =
   | "scanCycleFoil"
   | "scanPickSet"
   | "scanClearDevice"
+  | "scanStopSession"
+  | "pickMissing"
   | "cardPrevious"
   | "cardNext"
   | "cardCorrect"
@@ -55,6 +59,8 @@ export type HotkeyId =
   | "reviewCycleCondition"
   | "reviewCycleLanguage"
   | "intakeOpenScanner"
+  | "tradeAccept"
+  | "tradeDecline"
   | "matchValidationCorrect"
   | "matchValidationIncorrect"
   | "matchValidationBadScan"
@@ -73,6 +79,7 @@ export interface HotkeyCombo {
 export interface HotkeyDefinition {
   group: HotkeyGroup;
   keys: HotkeyCombo[];
+  ignoredInTextFields?: boolean;
 }
 
 export type HotkeyHandlers = Partial<Record<HotkeyId, () => void>>;

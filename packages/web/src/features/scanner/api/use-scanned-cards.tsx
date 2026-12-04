@@ -1290,6 +1290,10 @@ export function ScannedCardsProvider({
 
   const reopenAttention = useCallback(() => {
     if (!attention) return;
+    if (attention.kind === "jam" && attention.module != null) {
+      showJamToastMessage({ module: attention.module });
+      return;
+    }
     if (attention.kind === "binLimit") {
       const [binNumber] = attention.binNumbers ?? [];
       const bin =
@@ -1303,7 +1307,7 @@ export function ScannedCardsProvider({
       const bins = lastFullBinsRef.current ?? attention.binNumbers ?? null;
       if (bins?.length) setFullBins(bins);
     }
-  }, [attention, setFullBins]);
+  }, [attention, setFullBins, showJamToastMessage]);
 
   const emptyNextFullBin = useCallback(
     async (options: EmptyBinOptions): Promise<boolean> => {
@@ -1739,16 +1743,22 @@ export function ScannedCardsProvider({
   const pendingRemovalsRef = useRef(new Map<string, () => void>());
 
   const removeCardsWithUndo = useCallback(
-    (scanIds: string[]) => {
-      const collection = activeCollectionRef.current;
+    (scanIds: string[], collectionGuid?: string) => {
+      const activeCollection = activeCollectionRef.current;
+      const collection = collectionGuid
+        ? { guid: collectionGuid }
+        : activeCollection;
       if (!collection || scanIds.length === 0) return;
+      const isActiveCollection = collection.guid === activeCollection?.guid;
       const idSet = new Set(scanIds);
-      const removedEntries = binContentsRef.current.filter((c) =>
-        idSet.has(c.scanId),
-      );
-      binContentsRef.current = binContentsRef.current.filter(
-        (c) => !idSet.has(c.scanId),
-      );
+      const removedEntries = isActiveCollection
+        ? binContentsRef.current.filter((c) => idSet.has(c.scanId))
+        : [];
+      if (isActiveCollection) {
+        binContentsRef.current = binContentsRef.current.filter(
+          (c) => !idSet.has(c.scanId),
+        );
+      }
       removeFromCardPages(queryClient, collection.guid, idSet);
       const removalId = generateScanId();
       const send = () => {

@@ -35,6 +35,7 @@ import {
   PUSHER_SUGGESTED_OFFSET_PERCENT,
   SETUP_INTRO_PARTS,
   SETUP_SERVO_POSITIONS,
+  CAMERA_SETTINGS_PATH,
 } from "@/lib/constants/calibration";
 import {
   CALIBRATION_PREVIEW_DEBOUNCE_MS,
@@ -56,6 +57,8 @@ import type {
   ModuleDelayField,
 } from "@/lib/interfaces/calibration";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
+import { useNavigate } from "react-router-dom";
+import { SORTING_RULES_PATH } from "@/lib/constants/bins";
 import { cn } from "@/lib/utils";
 import {
   CHANNEL_OFFSET,
@@ -117,6 +120,7 @@ export function DeviceSetupWizard() {
   const feederStopSliderLabelId = useId();
   const feederSpeedSliderLabelId = useId();
   const toast = useStationToast();
+  const navigate = useNavigate();
   const { isOpen, isOffline, close } = useSetupWizard();
   const device = useDevice();
   const { activeOrg } = useOrg();
@@ -421,7 +425,19 @@ export function DeviceSetupWizard() {
   };
 
   const handleFinish = async () => {
-    if (await markSetupComplete()) close();
+    if (!(await markSetupComplete())) return;
+    close();
+    toast.success(t("setupWizard.finished.title"), {
+      description: t("setupWizard.finished.description"),
+      action: {
+        label: t("setupWizard.finished.cameraSettings"),
+        onClick: () => navigate(CAMERA_SETTINGS_PATH),
+      },
+      cancel: {
+        label: t("setupWizard.finished.sortingRules"),
+        onClick: () => navigate(SORTING_RULES_PATH),
+      },
+    });
   };
 
   const handleSkip = async () => {

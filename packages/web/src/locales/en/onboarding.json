@@ -10,7 +10,7 @@
   "steps": {
     "welcome": {
       "title": "Welcome to Mault",
-      "content": "Let's take a quick tour of scanning, collections, and sorting rules. You can skip anytime and restart it later from Settings."
+      "content": "Let's take a quick tour of scanning, collections, and sorting rules. You can skip anytime and restart it later from Account."
     },
     "connectCamera": {
       "title": "Connect a camera",
@@ -53,7 +53,7 @@
     },
     "done": {
       "title": "You're all set!",
-      "content": "That's the tour. You can restart it anytime from Settings > Guided tour."
+      "content": "That's the tour. You can restart it anytime from Account > Guided tour."
     }
   },
   "sortingRulesTour": {

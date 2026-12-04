@@ -171,7 +171,8 @@
       "cards_one": "{{count}} Karte",
       "cards_other": "{{count}} Karten",
       "created_one": "Pick erstellt",
-      "created_other": "{{count}} Picks erstellt"
+      "created_other": "{{count}} Picks erstellt",
+      "creating": "Pick {{index}} von {{total}} wird erstellt…"
     },
     "actions": {
       "back": "Zurück",

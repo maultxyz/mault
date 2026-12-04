@@ -431,6 +431,7 @@ export async function listOwnerTradeOffers(
       linkKind: offer.linkKind as TradeOffer["linkKind"],
       sourceName: collectionName ?? locationName ?? null,
       remainingPickScanIds: offer.remainingPickScanIds ?? null,
+      offeredCardsAddedAt: offer.offeredCardsAddedAt?.toISOString() ?? null,
     };
   });
 }

@@ -67,5 +67,34 @@
       "change": "Variation"
     },
     "noChange": "Pas encore d'historique"
+  },
+  "setupChecklist": {
+    "title": "Bien démarrer",
+    "progress": "{{done}} sur {{total}} terminées",
+    "dismiss": "Masquer la liste de démarrage",
+    "done": "Terminé",
+    "notDone": "Pas encore fait",
+    "steps": {
+      "collection": {
+        "title": "Créer une collection",
+        "description": "Les cartes scannées sont enregistrées dans une collection.",
+        "action": "Collections"
+      },
+      "firstScan": {
+        "title": "Scanner votre première carte",
+        "description": "Choisissez une caméra dans le menu caméra du scanner, puis tenez une carte dessous ou laissez le trieur en charger une.",
+        "action": "Commencer à scanner"
+      },
+      "sorter": {
+        "title": "Configurer un trieur",
+        "description": "Seulement si vous en avez un. Passez cette étape si vous scannez à la main.",
+        "action": "Configuration du trieur"
+      },
+      "sortingRules": {
+        "title": "Choisir les règles de tri",
+        "description": "Décidez quelles cartes vont dans quel bac.",
+        "action": "Règles de tri"
+      }
+    }
   }
 }

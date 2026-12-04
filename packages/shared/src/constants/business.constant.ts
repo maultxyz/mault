@@ -247,6 +247,11 @@ export const BUSINESS_LIST_SEARCH_PARAM = "q";
 export const BUSINESS_LIST_STATUS_PARAM = "status";
 export const INTAKE_LOT_STATUSES = ["open", "accepted", "cancelled"] as const;
 export const FULFILMENT_ORDER_STATUSES = ["open", "fulfilled", "cancelled"] as const;
+export const FULFILMENT_ORDER_READY_FILTER = "ready";
+export const FULFILMENT_ORDER_LIST_FILTERS = [
+  ...FULFILMENT_ORDER_STATUSES,
+  FULFILMENT_ORDER_READY_FILTER,
+] as const;
 export const BUSINESS_LIST_SEARCH_MAX_LENGTH = 100;
 export const PAGED_LIST_DEFAULT_SIZE = 20;
 export const PAGED_LIST_MAX_SIZE = 100;

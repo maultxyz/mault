@@ -91,7 +91,8 @@
     },
     "deviceTestFailed": {
       "title": "Device test failed",
-      "description": "Connected but got no response. Try reconnecting."
+      "description": "Connected but got no response. Check the power supply and firmware on the Connection page, then reconnect.",
+      "openSetup": "Check firmware"
     },
     "servoDriverMissing": {
       "title": "Servo driver not detected",
@@ -196,7 +197,11 @@
       "noReply": "The sorter connected but didn't answer. Check that it's powered on and running, then try again.",
       "busy": "The sorter is busy with a scan right now. Stop the scan, then try again."
     },
-    "firmwareOutdatedBannerPi": "The built-in controller is running {{version}}; this Mault installation includes {{latest}}. Restart Mault on the Pi to load its bundled controller software."
+    "firmwareOutdatedBannerPi": "The built-in controller is running {{version}}; this Mault installation includes {{latest}}. Restart Mault on the Pi to load its bundled controller software.",
+    "usbUnsupported": {
+      "title": "This browser can't connect over USB",
+      "description": "Use Chrome or Edge on a computer, or connect the sorter over Wi-Fi."
+    }
   },
   "sessionMonitor": {
     "connectionLost": "Connection to session lost."
@@ -273,7 +278,8 @@
       "notReady": "The sorter isn't ready. Reconnect it, or clear the card by hand.",
       "markCleared": "Mark cleared",
       "dropped": "Cards dropped. Mark the jam cleared to start back up.",
-      "stillBlocked": "Module {{module}} still sees a card. Clear it, then mark the jam cleared."
+      "stillBlocked": "Module {{module}} still sees a card. Clear it, then mark the jam cleared.",
+      "recalibrate": "Recalibrate module {{module}}"
     },
     "jamCleared": {
       "title": "Jam cleared",
@@ -314,7 +320,8 @@
       "description": "The scanner tab was hidden, so scanning and auto-feed were paused. The camera preview freezes while the tab isn't visible. Press Resume to continue.",
       "desktopAppHint": "The MAULT desktop app keeps scanning while its window is in the background.",
       "desktopAppLink": "Get the desktop app"
-    }
+    },
+    "retryFeed": "Retry feed"
   },
   "documentTitle": {
     "sorting": "Sorting: {{setName}}",
@@ -433,7 +440,9 @@
       "flatbed": "Flatbed"
     },
     "setFlatbedCardPosition": "Set card position on glass",
-    "setUpFeederCard": "Card side and orientation"
+    "setUpFeederCard": "Card side and orientation",
+    "connectUsbUnsupported": "Connect via USB (Chrome or Edge only)",
+    "cameraSettings": "Camera settings"
   },
   "phoneCamera": {
     "scanDescription": "Scan this QR code on your phone, or open the link, so it can be used as this scanner's camera.",
@@ -472,7 +481,7 @@
     "initializing": "Initializing scanner…",
     "identifyingCard": "Identifying card…",
     "paused": "Scanner paused.",
-    "duplicate": "Same card scanned. Use Add Again to add it anyway.",
+    "duplicate": "Same card scanned again. Press Add Again to add it anyway.",
     "noMatch": "Card not recognized. Try Scan Again or adjust lighting.",
     "faceUpHint": "Cards should face right-side up",
     "noCameraTitle": "No camera connected",
@@ -482,7 +491,13 @@
     "showQrCode": "Show QR code",
     "sensorBlocked": "Module {{module}}'s sensor sees a card, so the self-test didn't run.",
     "resolveSensorBlocked": "Resolve",
-    "documentScannerReady": "Document scanner ready. Load cards into the scanner and start scanning."
+    "documentScannerReady": "Document scanner ready. Load cards into the scanner and start scanning.",
+    "notTested": "Card sorter connected but not tested",
+    "runTest": "Run test",
+    "openSorterSetup": "Sorter setup",
+    "pausedBecause": "Paused: {{reason}}",
+    "showJamOptions": "Fix jam",
+    "setCatchAll": "Set catch-all"
   },
   "sessionErrorsPanel": {
     "heading": "Errors"
@@ -596,7 +611,8 @@
       "removeFailed_other": "Couldn't remove {{count}} cards. Try again."
     },
     "showInGrid": "Show in card grid",
-    "showInGridFailed": "Couldn't save the setting. Try again."
+    "showInGridFailed": "Couldn't save the setting. Try again.",
+    "enterPicks": "Identify as {{name}}"
   },
   "binStatusMeter": {
     "heading": "Bin Levels",
@@ -679,8 +695,8 @@
   "feederError": {
     "title": "Feeder error"
   },
-  "feederCommandFailedDescription": "Could not send feeder command.",
-  "feederTimeoutDescription": "Feeder did not respond in time.",
+  "feederCommandFailedDescription": "Could not send the feed command. Check the sorter's cable or Wi-Fi connection, then try again.",
+  "feederTimeoutDescription": "The feeder didn't answer in time. Check that the hopper isn't jammed, then try again.",
   "feederUnexpectedResponseDescription": "Unexpected response from feeder.",
   "totalCards": "Total Cards",
   "unique": "Unique",
@@ -697,8 +713,8 @@
   "isScanningTooltip": "{{name}} is scanning",
   "cameraAccessError": "Could not access camera. Please check your device.",
   "staleDeviceDialog": {
-    "title": "Been a while since this org connected",
-    "description": "This device's calibration hasn't changed in over 30 days. Run the self-test as-is, or calibrate first to make sure everything still matches the physical hardware.",
+    "title": "Calibration is over 30 days old",
+    "description": "This sorter's calibration hasn't changed in over 30 days. Run the self-test as it is, or check the calibration first. After that, you won't be asked again for 30 days.",
     "runTest": "Run test anyway",
     "calibrateFirst": "Calibrate first"
   },
@@ -1397,5 +1413,10 @@
     "exitFullscreen": "Exit full screen",
     "reconnecting": "Reconnecting...",
     "newestAnnouncement": "Just scanned: {{name}}"
+  },
+  "feederErrorReasons": {
+    "moduleOneLoaded": "A card is already sitting in module 1. Scan or remove it, then feed again.",
+    "busy": "The sorter was still finishing its last move. Try again in a moment.",
+    "other": "The sorter reported: {{error}}"
   }
 }

@@ -172,3 +172,6 @@ export const CARD_DETAIL_OVERLAY_CLASSES = {
   modal:
     "flex h-[calc(100dvh-4rem)] w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-6xl",
 } as const;
+
+export const REMEMBERED_CARD_VIEW_STORAGE_KEY_PREFIX = "mault:card-view:";
+export const LIBRARY_VALUE_MODE_STORAGE_KEY = "mault:library-value-mode";

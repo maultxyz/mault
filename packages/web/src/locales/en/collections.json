@@ -68,7 +68,9 @@
     "shareLink": "Share live view link",
     "printControlCard": "Print control card",
     "viewStats": "Stats",
-    "actions": "Actions for {{name}}"
+    "actions": "Actions for {{name}}",
+    "nowActive": "Now scanning into {{name}}",
+    "openScanner": "Open scanner"
   },
   "editDialog": {
     "title": "Edit collection",

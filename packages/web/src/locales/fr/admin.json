@@ -941,6 +941,22 @@
       "sortingPasses": {
         "name": "Passes de tri",
         "description": "Les préréglages multi-étapes affichés comme onglets de passes sur la page des règles de tri (web de bureau) : ajouter une passe avec « Trier à nouveau », gérer les passes dans une fenêtre, et les préréglages utilisés comme passes sont masqués du sélecteur. Désactivé, la page multi-étapes séparée est conservée."
+      },
+      "desktopSetupChecklist": {
+        "name": "Liste de démarrage (ordinateur)",
+        "description": "Une carte Bien démarrer en haut de l'accueil sur le web pour ordinateur : collection, premier scan, trieur et règles de tri, cochés selon la progression réelle et masquables. Le web mobile et l'application gardent le guide de configuration."
+      },
+      "shareLinkLabels": {
+        "name": "Libellés des liens partagés",
+        "description": "Un libellé facultatif à la création d'un lien de collection ou d'emplacement, affiché dans la liste des liens pour les distinguer. Les invités ne le voient jamais."
+      },
+      "tradeReceivedCards": {
+        "name": "Ajouter les cartes reçues en échange",
+        "description": "Après avoir accepté une offre d'échange par lien, les propriétaires peuvent ajouter une fois les cartes proposées à une collection depuis la page de l'offre (web ordinateur et mobile). L'application Expo ne l'affiche pas encore."
+      },
+      "repriceReview": {
+        "name": "Vérifier et annuler une remise à prix",
+        "description": "Dans l'aperçu de remise à prix (web ordinateur et mobile), décochez des cartes pour garder leur prix actuel comme prix fixe, et annulez toute une remise à prix depuis son message de réussite, ce qui remet chaque carte modifiée à son ancien prix comme prix fixe."
       }
     }
   },

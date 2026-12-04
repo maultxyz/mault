@@ -941,6 +941,22 @@
       "sortingPasses": {
         "name": "Sortierdurchgänge",
         "description": "Mehrstufige Vorlagen als Durchgang-Tabs auf der Seite der Sortierregeln (Desktop-Web): Durchgang mit „Erneut sortieren“ hinzufügen, Durchgänge in einem Dialog verwalten, als Durchgang genutzte Vorlagen werden in der Auswahl ausgeblendet. Aus behält die separate mehrstufige Seite."
+      },
+      "desktopSetupChecklist": {
+        "name": "Einrichtungs-Checkliste (Desktop)",
+        "description": "Eine Einrichtungskarte oben auf der Startseite im Desktop-Web: Sammlung, erster Scan, Sortierer und Sortierregeln, abgehakt nach echtem Fortschritt und ausblendbar. Mobiles Web und die App behalten die Einrichtungsanleitung."
+      },
+      "shareLinkLabels": {
+        "name": "Bezeichnungen für geteilte Links",
+        "description": "Eine optionale Bezeichnung beim Erstellen eines Links für eine Sammlung oder einen Lagerort, angezeigt in der Linkliste, damit man Links auseinanderhalten kann. Gäste sehen sie nie."
+      },
+      "tradeReceivedCards": {
+        "name": "Erhaltene Tauschkarten hinzufügen",
+        "description": "Nach dem Annehmen eines Tauschangebots können Inhaber die angebotenen Karten einmal von der Angebotsseite aus einer Sammlung hinzufügen (Desktop- und mobiles Web). Die Expo-App zeigt das noch nicht."
+      },
+      "repriceReview": {
+        "name": "Neubepreisung prüfen und rückgängig machen",
+        "description": "In der Vorschau der Neubepreisung (Desktop- und mobiles Web) lassen sich Karten abwählen, damit sie ihren aktuellen Preis als Festpreis behalten, und eine ganze Neubepreisung über die Erfolgsmeldung rückgängig machen, wobei jede geänderte Karte ihren alten Preis als Festpreis erhält."
       }
     }
   },

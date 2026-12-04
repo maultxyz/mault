@@ -22,5 +22,13 @@
   "sharedCardsEmptyDescription": "Nutze bei einer Karte „Freigabelink kopieren“, um sie zu teilen. Ihr Link erscheint hier, damit du ihn widerrufen kannst.",
   "copyCardLink": "Link für {{name}} kopieren",
   "revokeCardLink": "Link für {{name}} widerrufen",
-  "scansHidden": "Scans ausgeblendet"
+  "scansHidden": "Scans ausgeblendet",
+  "copyLabel": "Den am {{date}} erstellten Link kopieren",
+  "copied": "Link kopiert",
+  "copyFailed": "Link konnte nicht kopiert werden",
+  "revokeTitle": "Diesen Link widerrufen?",
+  "revokeDescription": "Wer ihn nutzt, verliert sofort den Zugriff. Das lässt sich nicht rückgängig machen, aber du kannst einen neuen Link erstellen.",
+  "keep": "Link behalten",
+  "existingTradeLink": "Dafür gibt es schon einen Tausch-Link. Teile ihn erneut oder erstelle einen neuen.",
+  "makeNewTradeLink": "Neuen Link erstellen"
 }

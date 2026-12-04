@@ -89,6 +89,8 @@ import { UnmatchedCardsGridDialog } from "@/features/scanner/components/unmatche
 import { CardScanTimeline } from "@/features/cards/components/card-scan-timeline";
 import { useCollectionCardsSummary } from "@/features/collections/api/use-collection-cards";
 import { useStoredCardCount } from "@/features/collections/api/use-stored-card-count";
+import { useRememberedCardView } from "@/features/cards/api/use-remembered-card-view";
+import { useViewedCollectionBulkEdits } from "@/features/collections/api/use-viewed-collection-bulk-edits";
 import { useCollectionCardActions } from "@/features/collections/api/use-collection-card-actions";
 import { useMarkCardsDownloaded } from "@/features/collections/api/use-mark-cards-downloaded";
 import { useViewedCollection } from "@/features/collections/api/use-viewed-collection";
@@ -134,6 +136,7 @@ import {
 import {
   buildCardGridTiles,
   CARD_CONDITIONS,
+  type CardCondition,
   READY_TO_LIST_CARD_TAG,
   cardTagsFor,
   computeBinCount,
@@ -192,11 +195,13 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
   const viewedCardActions = useCollectionCardActions(viewedCollection?.guid);
   const {
     removeCardsWithUndo,
-    clearCards,
-    correctCard,
     setCardsCondition,
     setCardsTags,
     setCardsFoilType,
+  } = useViewedCollectionBulkEdits();
+  const {
+    clearCards,
+    correctCard,
     sessionScanCount,
     removeUnmatchedCard,
     removeAllUnmatchedCards,
@@ -255,6 +260,14 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
     { filters, setFilters },
     { persistsSearchAndSortInUrl: true },
   );
+  useRememberedCardView({
+    collectionGuid: viewedCollection?.guid,
+    sortKey,
+    setSortKey,
+    filters,
+    setFilters,
+    activeFilterCount,
+  });
   const {
     summary,
     allStats: stats,
@@ -275,7 +288,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
   const isMobile = useIsMobile();
   const { isDraggingCard } = useExternalCardDrop({
     collectionGuid: viewedCollection?.guid,
-    isEnabled: !!viewedCollection && !readOnly && !isMobile && !isGridReviewing,
+    isEnabled: !!viewedCollection && !isMobile && !isGridReviewing,
     onNeedsPrintingChoice: (cardName) => {
       setAddCardInitialQuery(cardName);
       setAddCardOpen(true);
@@ -682,6 +695,39 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
     [setOpenScanId, reviewTotal, t],
   );
 
+  const allSelected =
+    totalCards > 0 &&
+    selectedIds.size >= totalCards &&
+    pagedCards.every(isItemSelected);
+
+  const [isSelectingAll, setIsSelectingAll] = useState(false);
+  const selectAllMatching = useCallback(async () => {
+    if (!collectionGuid) return;
+    setIsSelectingAll(true);
+    try {
+      const ids = await loadCollectionCardIds(collectionGuid, cardsQuery);
+      setSelectedIds(new Set(ids));
+    } catch (err) {
+      console.error("Failed to select all cards:", err);
+      toast.error(t("cardGrid.selectAllFailed"));
+    } finally {
+      setIsSelectingAll(false);
+    }
+  }, [collectionGuid, cardsQuery, setSelectedIds, t]);
+
+  const toggleSelectAll = useCallback(async () => {
+    if (allSelected || !collectionGuid) {
+      setSelectedIds(new Set());
+      return;
+    }
+    await selectAllMatching();
+  }, [allSelected, collectionGuid, selectAllMatching, setSelectedIds]);
+
+  const selectionConditionHandler = (condition: CardCondition) =>
+    selectedIds.size > 0 && !openScanId && !isMobile
+      ? () => setCardsCondition(Array.from(selectedIds), condition)
+      : undefined;
+
   useHotkeys({
     reviewStart:
       !openScanId && !isGridReviewing && totalCards > 0
@@ -689,10 +735,23 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         : undefined,
     clearSelection:
       selectedIds.size > 0 ? clearSelection : undefined,
+    selectAll:
+      collectionGuid && totalCards > 0 && !allSelected && !isMobile
+        ? () => void selectAllMatching()
+        : undefined,
     quickAddCards:
-      viewedCollection && !readOnly && !isMobile
+      viewedCollection && !isMobile
         ? () => setQuickAddOpen(true)
         : undefined,
+    cardToggleFoil:
+      selectedIds.size > 0 && !openScanId && !isMobile && foilOptions[0]
+        ? () => setCardsFoilType(Array.from(selectedIds), foilOptions[0])
+        : undefined,
+    cardConditionNM: selectionConditionHandler("NM"),
+    cardConditionLP: selectionConditionHandler("LP"),
+    cardConditionMP: selectionConditionHandler("MP"),
+    cardConditionHP: selectionConditionHandler("HP"),
+    cardConditionDMG: selectionConditionHandler("DMG"),
   });
 
   const toggleScanTimelineBlockSelect = useCallback(
@@ -701,24 +760,6 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
     [toggleSelect],
   );
 
-  const allSelected =
-    totalCards > 0 &&
-    selectedIds.size >= totalCards &&
-    pagedCards.every(isItemSelected);
-
-  const toggleSelectAll = useCallback(async () => {
-    if (allSelected || !collectionGuid) {
-      setSelectedIds(new Set());
-      return;
-    }
-    try {
-      const ids = await loadCollectionCardIds(collectionGuid, cardsQuery);
-      setSelectedIds(new Set(ids));
-    } catch (err) {
-      console.error("Failed to select all cards:", err);
-      toast.error(t("cardGrid.selectAllFailed"));
-    }
-  }, [allSelected, collectionGuid, cardsQuery, setSelectedIds, t]);
 
   const gameKey = viewedCollection?.game?.key;
   const exportAdapters = useMemo(
@@ -916,7 +957,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         collectionGuid={viewedCollection.guid}
         initialQuery={addCardInitialQuery}
       />
-      {!readOnly && !isMobile && (
+      {!isMobile && (
         <QuickAddDialog
           open={quickAddOpen}
           onOpenChange={setQuickAddOpen}
@@ -960,7 +1001,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
             <div className="flex flex-wrap justify-center gap-1.5">
               <AddCardButtonGroup
                 onAddCard={() => setAddCardOpen(true)}
-                onQuickAdd={readOnly ? undefined : () => setQuickAddOpen(true)}
+                onQuickAdd={() => setQuickAddOpen(true)}
               />
               <Button
                 variant="outline"
@@ -1152,7 +1193,6 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         scanIds={entry.scanIds}
       />
     );
-    if (readOnly) return item;
     return (
       <CardContextMenu
         key={entry.scanId}
@@ -1226,9 +1266,9 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
           onShowUnmatched={() => inlineUnmatched.open(null)}
           unmatchedCount={unmatchedCount}
           onAddCard={() => setAddCardOpen(true)}
-          onQuickAdd={readOnly ? undefined : () => setQuickAddOpen(true)}
+          onQuickAdd={() => setQuickAddOpen(true)}
           onImportScans={() => setImportScansOpen(true)}
-          onImportCsv={readOnly ? undefined : () => setImportCsvOpen(true)}
+          onImportCsv={() => setImportCsvOpen(true)}
           collectionName={viewedCollection?.name}
           extraActions={
             collectionGuid && !readOnly ? (
@@ -1365,6 +1405,9 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         <SelectionActionBar
           selectedCount={selectedIds.size}
           onClear={clearSelection}
+          onSelectAll={allSelected ? undefined : () => void selectAllMatching()}
+          selectAllLabel={t("cardGrid.selectAllMatching", { count: totalCards })}
+          isSelectingAll={isSelectingAll}
         >
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -1395,8 +1438,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-          {!readOnly && (
-            <>
+          <>
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={
@@ -1522,8 +1564,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
               >
                 {t("cardGrid.delete")}
               </Button>
-            </>
-          )}
+          </>
         </SelectionActionBar>
       )}
 

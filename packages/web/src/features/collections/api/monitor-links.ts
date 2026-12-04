@@ -22,10 +22,19 @@ export function createMonitorLink(
   requireGuestContact = DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT,
   requireGuestAccount = DEFAULT_SHARE_LINK_REQUIRES_GUEST_ACCOUNT,
   showsScans = DEFAULT_SHARE_LINK_SHOWS_SCANS,
+  label = "",
 ): Promise<Result<MonitorLink>> {
   return apiPost<Result<MonitorLink>>(
     `/api/collections/${collectionGuid}/monitor-link`,
-    { expiresInDays, showPrices, showsScans, purpose, requireGuestContact, requireGuestAccount },
+    {
+      expiresInDays,
+      showPrices,
+      showsScans,
+      purpose,
+      requireGuestContact,
+      requireGuestAccount,
+      ...(label ? { label } : {}),
+    },
   );
 }
 

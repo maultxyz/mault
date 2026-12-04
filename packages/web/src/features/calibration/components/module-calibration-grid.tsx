@@ -14,6 +14,8 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import {
+  CALIBRATE_MODULE_PARAM,
+  calibrateModuleElementId,
   MODULE_DELAY_FIELDS,
   MODULE_DELAY_FIRMWARE_FEATURES,
   MODULE_DELAY_SLIDER_MAX,
@@ -42,7 +44,8 @@ import {
   IconInfoCircle,
   IconPlayerPlay,
 } from "@tabler/icons-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 export function ServoControl({
@@ -357,6 +360,17 @@ export function ModuleCalibrationGrid({
   onPushTest,
 }: ModuleCalibrationGridProps) {
   const { t } = useTranslation("calibration");
+  const [searchParams] = useSearchParams();
+  const requestedModule = Number(searchParams.get(CALIBRATE_MODULE_PARAM));
+
+  useEffect(() => {
+    if (!requestedModule || isLoading) return;
+    const element = document.getElementById(
+      calibrateModuleElementId(requestedModule),
+    );
+    element?.scrollIntoView({ block: "center" });
+    element?.focus({ preventScroll: true });
+  }, [requestedModule, isLoading]);
   const [rawModeByModule, setRawModeByModule] = useState<
     Record<number, boolean>
   >({});
@@ -373,7 +387,15 @@ export function ModuleCalibrationGrid({
           : cal;
         const showRaw = rawModeByModule[module] ?? false;
         return (
-          <div key={module} className="flex flex-col gap-5 md:gap-2 rounded-lg bg-foreground/6 p-3">
+          <div
+            key={module}
+            id={calibrateModuleElementId(module)}
+            tabIndex={-1}
+            className={cn(
+              "flex flex-col gap-5 md:gap-2 rounded-lg bg-foreground/6 p-3 outline-none",
+              requestedModule === module && "ring-2 ring-ring",
+            )}
+          >
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-heading text-sm font-semibold">
                 {t("moduleLabel", { module })}

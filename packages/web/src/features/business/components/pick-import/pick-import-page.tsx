@@ -158,12 +158,17 @@ export function PickImportPage() {
   const submit = form.handleSubmit(async () => {
     let lastGuid: string | null = null;
     let created = 0;
+    const progressToastId = requests.length > 1 ? toast.loading(t("pickImport.review.creating", { index: 1, total: requests.length })) : undefined;
     for (const request of requests) {
+      if (progressToastId !== undefined) {
+        toast.loading(t("pickImport.review.creating", { index: created + 1, total: requests.length }), { id: progressToastId });
+      }
       const result = await run(() => createOrder(request));
       if (!result?.data) break;
       lastGuid = result.data.guid;
       created++;
     }
+    if (progressToastId !== undefined) toast.dismiss(progressToastId);
     if (!lastGuid) return;
     toast.success(t("pickImport.review.created", { count: created }));
     setCreatedGuid(lastGuid);

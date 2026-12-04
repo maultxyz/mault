@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+import { SORTER_CONNECTION_SETUP_PATH } from "@/lib/constants/calibration";
 import {
   acquireDeviceLease,
   devicesQueryOptions,
@@ -114,8 +116,12 @@ const SerialContext = createContext<SerialContextValue | null>(null);
 export function SerialProvider({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation("scanner");
   const toast = useStationToast();
+  const navigate = useNavigate();
+  const navigateRef = useRef(navigate);
+  navigateRef.current = navigate;
   const [isConnected, setIsConnected] = useState(false);
   const [isReady, setIsReady] = useState(false);
+  const [isTestRunning, setIsTestRunning] = useState(false);
   const [sensorBlockedModule, setSensorBlockedModule] = useState<
     number | null
   >(null);
@@ -448,55 +454,64 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
 
   const runConnectTest = useCallback(
     async (forTransport: ByteTransport, forDevice: Device | undefined) => {
-      await runPreTestHooks(forDevice);
-      if (session.transport !== forTransport) return;
-      toast.info(t("serial.testingDevice"));
-      const {
-        ok,
-        error: testError,
-        blockedModule,
-        servoDriverMissing,
-      } = await sendTest();
-      if (session.transport !== forTransport) return;
-      const copyAction = {
-        label: (
-          <IconCopy className="size-3.5" aria-label={t("serial.copyCommunication")} />
-        ),
-        onClick: () => copyCommLog(),
-      };
-      if (ok) {
-        toast.dismiss(SENSOR_BLOCKED_TOAST_ID);
-        toast.dismiss(EMERGENCY_STOPPED_TOAST_ID);
-        toast.success(t("serial.deviceReady"), {
-          cancel: copyAction,
-          action: {
-            label: t("serial.dropCard"),
-            onClick: () =>
-              void sendCommand(JSON.stringify({ clearDevice: true })),
-          },
-        });
-      } else if (blockedModule !== null) {
-        showSensorBlockedToast(blockedModule, forTransport, forDevice);
-      } else if (servoDriverMissing) {
-        toast.error(t("serial.servoDriverMissing.title"), {
-          description: t("serial.servoDriverMissing.description"),
-          action: copyAction,
-        });
-        if (hardwareBenchHoldCountRef.current === 0) disconnect();
-      } else if (testError === SERIAL_STOPPED_ERROR) {
-        showEmergencyStoppedToast(forTransport, forDevice);
-      } else {
-        toast.error(t("serial.deviceTestFailed.title"), {
-          description: testError ?? t("serial.deviceTestFailed.description"),
-          action: copyAction,
-        });
-        void reportSerialEvent({
-          command: "test",
-          sent: true,
-          response: null,
-          deviceGuid: deviceRef.current?.guid,
-        });
-        disconnect();
+      setIsTestRunning(true);
+      try {
+        await runPreTestHooks(forDevice);
+        if (session.transport !== forTransport) return;
+        toast.info(t("serial.testingDevice"));
+        const {
+          ok,
+          error: testError,
+          blockedModule,
+          servoDriverMissing,
+        } = await sendTest();
+        if (session.transport !== forTransport) return;
+        const copyAction = {
+          label: (
+            <IconCopy className="size-3.5" aria-label={t("serial.copyCommunication")} />
+          ),
+          onClick: () => copyCommLog(),
+        };
+        if (ok) {
+          toast.dismiss(SENSOR_BLOCKED_TOAST_ID);
+          toast.dismiss(EMERGENCY_STOPPED_TOAST_ID);
+          toast.success(t("serial.deviceReady"), {
+            cancel: copyAction,
+            action: {
+              label: t("serial.dropCard"),
+              onClick: () =>
+                void sendCommand(JSON.stringify({ clearDevice: true })),
+            },
+          });
+        } else if (blockedModule !== null) {
+          showSensorBlockedToast(blockedModule, forTransport, forDevice);
+        } else if (servoDriverMissing) {
+          toast.error(t("serial.servoDriverMissing.title"), {
+            description: t("serial.servoDriverMissing.description"),
+            action: copyAction,
+          });
+          if (hardwareBenchHoldCountRef.current === 0) disconnect();
+        } else if (testError === SERIAL_STOPPED_ERROR) {
+          showEmergencyStoppedToast(forTransport, forDevice);
+        } else {
+          toast.error(t("serial.deviceTestFailed.title"), {
+            description: testError ?? t("serial.deviceTestFailed.description"),
+            action: {
+              label: t("serial.deviceTestFailed.openSetup"),
+              onClick: () => navigateRef.current(SORTER_CONNECTION_SETUP_PATH),
+            },
+            cancel: copyAction,
+          });
+          void reportSerialEvent({
+            command: "test",
+            sent: true,
+            response: null,
+            deviceGuid: deviceRef.current?.guid,
+          });
+          disconnect();
+        }
+      } finally {
+        setIsTestRunning(false);
       }
     },
     [
@@ -960,6 +975,7 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
         return { device: boundDevice, hardwareId };
       };
 
+      setIsTestRunning(true);
       const identified = identify();
       void identified.then(async (result) => {
         if (
@@ -985,7 +1001,7 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
           return;
         }
         await runConnectTest(newTransport, boundDevice);
-      });
+      }).finally(() => setIsTestRunning(false));
 
       return { identified };
     },
@@ -1117,7 +1133,12 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
         await openTransport(result.transport, target === "gpio" ? { ...options, skipAutoTest: true } : options);
         return;
       }
-      if (!navigator.serial) return;
+      if (!navigator.serial) {
+        toast.error(t("serial.usbUnsupported.title"), {
+          description: t("serial.usbUnsupported.description"),
+        });
+        return;
+      }
       if (options?.recentDeviceGuid) {
         await connectGrantedPortOfDevice(options.recentDeviceGuid, options);
         return;
@@ -1709,6 +1730,7 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
     () => ({
       isConnected,
       isReady,
+      isTestRunning,
       sensorBlockedModule,
       reopenSensorBlockedToast,
       firmwareVersion,
@@ -1749,6 +1771,7 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
     [
       isConnected,
       isReady,
+      isTestRunning,
       sensorBlockedModule,
       reopenSensorBlockedToast,
       firmwareVersion,

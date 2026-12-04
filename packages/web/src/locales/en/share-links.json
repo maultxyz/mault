@@ -22,5 +22,13 @@
   "sharedCardsEmptyDescription": "Use Copy share link on a card to share it. Its link shows up here so you can revoke it.",
   "copyCardLink": "Copy the link for {{name}}",
   "revokeCardLink": "Revoke the link for {{name}}",
-  "scansHidden": "Scans hidden"
+  "scansHidden": "Scans hidden",
+  "copyLabel": "Copy the link created {{date}}",
+  "copied": "Link copied",
+  "copyFailed": "Couldn't copy the link",
+  "revokeTitle": "Revoke this link?",
+  "revokeDescription": "Anyone using it loses access straight away. This can't be undone, but you can make a new link.",
+  "keep": "Keep link",
+  "existingTradeLink": "You already have a trade link for this. Share it again, or make a new one.",
+  "makeNewTradeLink": "Make a new link"
 }

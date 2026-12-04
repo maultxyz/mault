@@ -30,6 +30,7 @@ export function ShareMonitorLinkDialog({
       showsScans,
       requireGuestContact,
       requireGuestAccount,
+      label,
     }: ShareLinkOptions) => {
       const result = await createMonitorLink(
         collectionGuid,
@@ -39,6 +40,7 @@ export function ShareMonitorLinkDialog({
         requireGuestContact,
         requireGuestAccount,
         showsScans,
+        label,
       );
       if (!result.success || !result.data) throw new Error(result.message);
       const link = {

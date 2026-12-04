@@ -34,7 +34,14 @@ export function useCollectionCsvImport(collectionGuid: string) {
       return result.data;
     },
     onSuccess: (result) => {
-      toast.success(t("importCsv.imported", { count: result.importedCopies }));
+      toast.success(
+        result.unmatchedRowCount > 0
+          ? t("importCsv.importedWithSkipped", {
+              count: result.importedCopies,
+              skipped: result.unmatchedRowCount,
+            })
+          : t("importCsv.imported", { count: result.importedCopies }),
+      );
       void invalidateCollectionCards(queryClient, collectionGuid);
     },
     onError: (error) =>

@@ -256,7 +256,8 @@
       "intake": "Entrées de stock",
       "matchValidation": "Validation des correspondances",
       "foilLabeling": "Étiquetage des foils",
-      "pickWalk": "Prélèvement"
+      "pickWalk": "Prélèvement",
+      "trades": "Échanges"
     },
     "actions": {
       "showShortcuts": "Afficher les raccourcis clavier",
@@ -267,6 +268,7 @@
       "dismissToasts": "Fermer toutes les notifications",
       "save": "Enregistrer les modifications",
       "clearSelection": "Effacer la sélection",
+      "selectAll": "Sélectionner toutes les cartes qui correspondent aux filtres actuels",
       "goScanner": "Aller au tri",
       "goCollections": "Aller aux collections",
       "goStorage": "Aller aux boîtes de rangement",
@@ -281,12 +283,13 @@
       "scanToggleAutoFeed": "Activer ou désactiver l'alimentation auto",
       "scanCycleFoil": "Changer le type de foil",
       "scanClearDevice": "Vider l'appareil",
+      "scanStopSession": "Arrêter la session de scan de la trieuse",
       "scanPickSet": "Choisir une préférence de set",
       "cardPrevious": "Carte précédente",
       "cardNext": "Carte suivante",
       "cardCorrect": "Corriger la carte (les flèches choisissent un résultat, Entrée valide, Maj Entrée reste sur la carte pendant la vérification)",
       "cardMarkCorrect": "Marquer la correspondance comme correcte quand il y a des correspondances proches",
-      "cardToggleFoil": "Basculer en foil (premier type de foil, ou retour en non-foil)",
+      "cardToggleFoil": "Basculer le foil de la carte ouverte, ou marquer les cartes sélectionnées en foil",
       "cardConditionNM": "Définir l'état sur NM",
       "cardConditionLP": "Définir l'état sur LP",
       "cardConditionMP": "Définir l'état sur MP",
@@ -311,7 +314,10 @@
       "scanFlatbedCard": "Numériser la carte sur le scanner à plat",
       "pickNext": "Pendant le prélèvement : carte suivante",
       "pickPrevious": "Pendant le prélèvement : carte précédente",
-      "pickToggle": "Pendant le prélèvement : marquer la carte comme prélevée"
+      "pickToggle": "Pendant le prélèvement : marquer la carte comme prélevée",
+      "pickMissing": "Pendant le prélèvement : marquer la carte comme introuvable",
+      "tradeAccept": "Sur une offre d'échange : accepter",
+      "tradeDecline": "Sur une offre d'échange : refuser"
     }
   },
   "mobileMenu": {
@@ -531,7 +537,10 @@
     "copyDisplay": "Copier le lien de l'affichage TV",
     "openDisplay": "Ouvrir l'affichage",
     "showScans": "Afficher les photos scannées",
-    "showScansDescription": "Désactivez pour n'afficher que l'image de référence de la carte, jamais vos photos des cartes."
+    "showScansDescription": "Désactivez pour n'afficher que l'image de référence de la carte, jamais vos photos des cartes.",
+    "labelLabel": "Libellé (facultatif)",
+    "labelPlaceholder": "Par exemple : soirée d'échange Discord",
+    "labelDescription": "Visible uniquement par vous et votre équipe, pour distinguer les liens."
   },
   "tradeOffers": {
     "declined": "Offre d'échange refusée",
@@ -712,7 +721,9 @@
       "sourcePlaceholder": "Choisissez une collection ou un emplacement",
       "collections": "Collections",
       "storageLocations": "Emplacements de stockage",
-      "continue": "Continuer"
+      "continue": "Continuer",
+      "noSources": "Créez d'abord une collection ou un emplacement de stockage. Un lien d'échange partage les cartes qu'il contient.",
+      "goToCollections": "Aller aux collections"
     },
     "inPerson": {
       "title": "Échange en personne",
@@ -771,6 +782,18 @@
       "noResults": "Aucune carte trouvée",
       "editCardHint": "Modifier la quantité, l'état ou le foil",
       "remove": "Retirer"
+    },
+    "received": {
+      "title_one": "Ajouter la carte reçue",
+      "title_other": "Ajouter les {{count}} cartes reçues",
+      "description": "Placez les cartes de cet échange dans une collection pour qu'elles comptent dans l'inventaire. Possible une seule fois.",
+      "collection": "Collection",
+      "add_one": "Ajouter {{count}} carte",
+      "add_other": "Ajouter {{count}} cartes",
+      "added_one": "{{count}} carte ajoutée",
+      "added_other": "{{count}} cartes ajoutées",
+      "failed": "Impossible d'ajouter les cartes",
+      "noCollection": "Créez d'abord une collection pour ce jeu, puis revenez ajouter ces cartes."
     }
   },
   "labelSheets": {

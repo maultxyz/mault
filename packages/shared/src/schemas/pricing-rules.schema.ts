@@ -18,6 +18,7 @@ import {
   PRICING_RULES_MAX,
 } from "../constants/pricing-rules.constant";
 import { BULK_SCAN_IDS_MAX } from "../constants/collection-cards.constant";
+import { REPRICE_PREVIEW_MAX_ROWS } from "../constants/pricing-rules.constant";
 import { formValidationMessage } from "../form-validation";
 import type { CardCondition } from "../interfaces/card-condition.interface";
 
@@ -102,6 +103,11 @@ export const pricingRulesSchema = z.array(pricingRuleSchema).max(PRICING_RULES_M
 export const repriceRequestSchema = z.object({
   collectionGuid: z.uuid().optional(),
   scanIds: z.array(z.uuid()).min(1).max(BULK_SCAN_IDS_MAX).optional(),
+  keepScanIds: z.array(z.uuid()).max(REPRICE_PREVIEW_MAX_ROWS).optional(),
+});
+
+export const repriceRevertRequestSchema = z.object({
+  runId: z.uuid(),
 });
 
 export type RepriceRequest = z.infer<typeof repriceRequestSchema>;

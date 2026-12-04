@@ -2,7 +2,12 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { SelectionActionBar } from "@/components/selection-action-bar";
 import { Button } from "@/components/ui/button";
-import { runOrderBulkAction } from "@/features/business/api/business";
+import {
+  fulfilOrder,
+  orderQueryOptions,
+  runOrderBulkAction,
+} from "@/features/business/api/business";
+import { useQueryClient } from "@tanstack/react-query";
 import { useBusinessAccess, useBusinessAction } from "@/features/business/api/use-business";
 import {
   SELECTION_ACTION_BAR_BUTTON_CLASS,
@@ -15,6 +20,7 @@ import type { OrderBulkAction } from "@magic-vault/shared";
 import { packingSlipsPath, pickBatchPath } from "@/lib/constants/business";
 import {
   IconBan,
+  IconCircleCheck,
   IconListCheck,
   IconPrinter,
   IconRoute,
@@ -32,11 +38,41 @@ export function OrderSelectionBar({ checkedOrders, onClear, onOrdersDeleted, cla
   const isMobile = useIsMobile();
   const [pendingAction, setPendingAction] = useState<OrderBulkAction | null>(null);
   const [confirmAction, setConfirmAction] = useState<OrderBulkAction | null>(null);
+  const [completeOpen, setCompleteOpen] = useState(false);
+  const [isCompleting, setIsCompleting] = useState(false);
+  const queryClient = useQueryClient();
   if (checkedOrders.length === 0) return null;
   const openOrders = checkedOrders.filter((order) => order.status === "open");
   const closedOrders = checkedOrders.filter((order) => order.status !== "open");
   const printableOrders = checkedOrders.filter((order) => order.status !== "cancelled");
   const canAct = access?.canFulfilOrders ?? false;
+  const readyOrders = openOrders.filter(
+    (order) => order.allocated > 0 && order.picked >= order.allocated,
+  );
+
+  const completeReadyOrders = async () => {
+    setIsCompleting(true);
+    let completed = 0;
+    for (const order of readyOrders) {
+      const detail = await queryClient
+        .fetchQuery(orderQueryOptions(order.guid))
+        .catch(() => null);
+      if (!detail) continue;
+      const picked = new Set(detail.lines.flatMap((line) => line.picked));
+      const scanIds = detail.pullSheet
+        .map((entry) => entry.scanId)
+        .filter((scanId) => picked.has(scanId));
+      if (scanIds.length === 0) continue;
+      const result = await run(() => fulfilOrder(order.guid, { scanIds }));
+      if (result) completed += 1;
+    }
+    setIsCompleting(false);
+    setCompleteOpen(false);
+    if (completed > 0) {
+      toast.success(t("orders.bulk.completed", { count: completed }));
+    }
+    onClear();
+  };
 
   const runBulkAction = async (action: OrderBulkAction) => {
     const targetOrders = action === "delete" ? closedOrders : openOrders;
@@ -67,6 +103,15 @@ export function OrderSelectionBar({ checkedOrders, onClear, onOrdersDeleted, cla
         >
           <IconRoute />
           {t("orders.bulk.pickTogether", { count: openOrders.length })}
+        </Button>
+        <Button
+          variant="ghost"
+          className={SELECTION_ACTION_BAR_BUTTON_CLASS}
+          disabled={!canAct || readyOrders.length === 0 || isCompleting}
+          onClick={() => setCompleteOpen(true)}
+        >
+          <IconCircleCheck />
+          {t("orders.bulk.complete", { count: readyOrders.length })}
         </Button>
         {!isMobile && (
           <>
@@ -120,6 +165,16 @@ export function OrderSelectionBar({ checkedOrders, onClear, onOrdersDeleted, cla
         destructive
         isPending={pendingAction === "cancel"}
         onConfirm={() => void runBulkAction("cancel")}
+      />
+      <ConfirmDialog
+        open={completeOpen}
+        onOpenChange={setCompleteOpen}
+        title={t("orders.bulk.completeTitle", { count: readyOrders.length })}
+        description={t("orders.bulk.completeDescription", { count: readyOrders.length })}
+        confirmLabel={t("orders.bulk.completeConfirm", { count: readyOrders.length })}
+        cancelLabel={t("actions.back")}
+        isPending={isCompleting}
+        onConfirm={() => void completeReadyOrders()}
       />
       <DeleteDialog
         open={confirmAction === "delete"}

@@ -54,6 +54,7 @@ export const STORAGE_LOCATION_SERIES_PREVIEW_MAX = 6;
 export const EMPTY_BIN_NO_LOCATION = "__none__";
 export const MOVE_TARGET_COLLECTION_PREFIX = "collection:";
 export const STORAGE_CARD_SEARCH_PARAM = "card";
+export const EMPTY_BIN_INTO_LOCATION_PARAM = "emptyInto";
 export const STORAGE_REVIEW_SEARCH_PARAM = "review";
 export const STORAGE_PAGE_SEARCH_PARAM = "page";
 

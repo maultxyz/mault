@@ -12,6 +12,7 @@ import { ListSkeleton } from "@/components/list-skeleton";
 import { SkeletonStatus } from "@/components/skeleton-status";
 import { TableSkeleton } from "@/components/table-skeleton";
 import { Button } from "@/components/ui/button";
+import { SCANNER_PATH } from "@/lib/constants/scanner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -55,6 +56,7 @@ import { useHotkeys } from "@/hooks/use-hotkeys";
 import { usePriceSource } from "@/hooks/use-price-source";
 import {
   STORAGE_CARD_SEARCH_PARAM,
+  EMPTY_BIN_INTO_LOCATION_PARAM,
   STORAGE_LOCATION_SEARCH_PARAM,
   LEGACY_STORAGE_PICKS_VIEW,
   LEGACY_STORAGE_VIEW_PARAM,
@@ -73,6 +75,7 @@ import { useElementHeight } from "@/hooks/use-element-height";
 import { ORDER_PARAM, picksPath } from "@/lib/constants/business";
 import { SEARCH_DEBOUNCE_MS } from "@/lib/constants/timing";
 import {
+  IconArrowLeft,
   IconBox,
   IconEdit,
   IconListCheck,
@@ -109,6 +112,7 @@ function DesktopStoragePage() {
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const { collections } = useCollections();
   const [searchQuery, setSearchQuery] = useState("");
+  const [previousSearch, setPreviousSearch] = useState("");
   const [locationHeaderElement, setLocationHeaderElement] =
     useState<HTMLDivElement | null>(null);
   const locationHeaderHeight = useElementHeight(locationHeaderElement);
@@ -232,13 +236,18 @@ function DesktopStoragePage() {
     quickAddCards: canQuickAdd ? () => setQuickAddOpen(true) : undefined,
   });
 
-  const openLocation = (guid: string) => {
+  const leaveSearch = () => {
+    if (isSearching) setPreviousSearch(searchQuery.trim());
     setSearchQuery("");
+  };
+
+  const openLocation = (guid: string) => {
+    leaveSearch();
     select(guid);
   };
 
   const openStoredCard = (guid: string, scanId: string) => {
-    setSearchQuery("");
+    leaveSearch();
     openCard(guid, scanId, false);
   };
 
@@ -313,6 +322,18 @@ function DesktopStoragePage() {
                   className="pl-8"
                 />
               </div>
+            )}
+            {!isSearching && previousSearch && (
+              <Button
+                variant="ghost"
+                className="justify-start"
+                onClick={() => setSearchQuery(previousSearch)}
+              >
+                <IconArrowLeft />
+                <span className="truncate">
+                  {t("search.backToResults", { query: previousSearch })}
+                </span>
+              </Button>
             )}
             {isLoading && <Skeleton className="h-11 w-full rounded-lg md:h-7" />}
             {!isLoading && hasLocations && !isLocked && (
@@ -421,6 +442,20 @@ function DesktopStoragePage() {
                   </>
                 )}
                 {!isLocked && (
+                  <Button
+                    variant="outline"
+                    nativeButton={false}
+                    render={
+                      <Link
+                        to={`${SCANNER_PATH}?${new URLSearchParams({ [EMPTY_BIN_INTO_LOCATION_PARAM]: selected.guid })}`}
+                      />
+                    }
+                  >
+                    <IconBox />
+                    {t("page.emptyBinHere")}
+                  </Button>
+                )}
+                {!isLocked && (
                   <>
                     <ShareStorageLinkDialog
                       locationGuid={selected.guid}
@@ -508,6 +543,15 @@ function DesktopStoragePage() {
                 icon={IconBox}
                 title={t("page.emptyTitle")}
                 description={t("page.emptyDescription")}
+                action={
+                  <Button
+                    variant="outline"
+                    nativeButton={false}
+                    render={<Link to={SCANNER_PATH} />}
+                  >
+                    {t("page.goToBinLevels")}
+                  </Button>
+                }
               />
             ) : isSearching ? (
               debouncedQuery ? (

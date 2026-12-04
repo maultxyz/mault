@@ -1,3 +1,4 @@
+import { useSortingRulesVisited } from "@/features/home/lib/setup-checklist-flags";
 import {
   BinConfigsProvider,
   useBinConfigs,
@@ -35,7 +36,7 @@ import {
   SORTING_RULES_PRESET_PARAM,
 } from "@/lib/constants/bins";
 import type { BinsPageView } from "@/lib/interfaces/bins";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 
@@ -67,6 +68,10 @@ function BinsEditingBanner() {
 
 export default function BinsPage() {
   const { t } = useTranslation("common");
+  const [, setHasVisitedSortingRules] = useSortingRulesVisited();
+  useEffect(() => {
+    setHasVisitedSortingRules(true);
+  }, [setHasVisitedSortingRules]);
   const { t: tBins } = useTranslation("bins");
   const [searchParams] = useSearchParams();
   const editingPresetGuid = searchParams.get(SORTING_RULES_PRESET_PARAM);

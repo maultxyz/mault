@@ -43,16 +43,18 @@ function sequenceMatches(expected: HotkeyCombo[], actual: HotkeyCombo[]) {
   );
 }
 
-function findHandler(sequence: HotkeyCombo[]) {
+function findHandler(sequence: HotkeyCombo[], isInTextField = false) {
   let best: { handler: () => void; priority: number } | null = null;
   for (const registration of registrations) {
     if (!registration.isEnabled()) continue;
     if (best && registration.priority <= best.priority) continue;
     const handlers = registration.getHandlers();
     for (const [id, handler] of Object.entries(handlers)) {
+      const definition = HOTKEYS[id as HotkeyId];
       if (
         handler !== undefined &&
-        sequenceMatches(HOTKEYS[id as HotkeyId].keys, sequence)
+        !(isInTextField && definition.ignoredInTextFields) &&
+        sequenceMatches(definition.keys, sequence)
       ) {
         best = { handler, priority: registration.priority };
         break;
@@ -117,7 +119,8 @@ function handleKeyDown(event: KeyboardEvent) {
   if (event.defaultPrevented || event.repeat || event.isComposing) return;
   if (event.altKey) return;
   const combo = toCombo(event);
-  if (!combo.mod && isIgnoredTarget(event.target)) return;
+  const isInTextField = isIgnoredTarget(event.target);
+  if (!combo.mod && isInTextField) return;
   if (document.querySelector(HOTKEY_BLOCKING_OVERLAY_SELECTOR)) return;
 
   const previous =
@@ -127,7 +130,8 @@ function handleKeyDown(event: KeyboardEvent) {
   pendingCombo = null;
 
   const handler =
-    (previous && findHandler([previous, combo])) ?? findHandler([combo]);
+    (previous && findHandler([previous, combo], isInTextField)) ??
+    findHandler([combo], isInTextField);
   if (handler) {
     event.preventDefault();
     handler();

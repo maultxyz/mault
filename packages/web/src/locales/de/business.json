@@ -18,7 +18,8 @@
     "accepted": "Abgeschlossen",
     "cancelled": "Abgebrochen",
     "fulfilled": "Abgeschlossen",
-    "completed": "Fertig"
+    "completed": "Fertig",
+    "ready": "Bereit zum Abschließen"
   },
   "table": {
     "status": "Status",
@@ -443,8 +444,6 @@
       "picked": "Gepickt",
       "revenue": "Umsatz"
     },
-    "shortLines_one": "{{count}} Zeile ist nicht vollständig auf Lager. Weise neu zu, nachdem du mehr Karten gescannt hast, wähle einen Ersatz im Menü der Zeile oder schließe ab, was da ist.",
-    "shortLines_other": "{{count}} Zeilen sind nicht vollständig auf Lager. Weise neu zu, nachdem du mehr Karten gescannt hast, wähle Ersatz im Menü jeder Zeile oder schließe ab, was da ist.",
     "lines": "Zu ziehende Karten",
     "markPicked": "Gepickt",
     "pickLine": "Alle Exemplare von {{name}} als gezogen markieren",
@@ -532,7 +531,16 @@
         "delete_other": "{{count}} Picks gelöscht"
       },
       "pickTogether": "Zusammen picken ({{count}})",
-      "packingSlips": "Lieferscheine ({{count}})"
+      "packingSlips": "Lieferscheine ({{count}})",
+      "complete": "Abschließen ({{count}})",
+      "completeTitle_one": "{{count}} Pick abschließen?",
+      "completeTitle_other": "{{count}} Picks abschließen?",
+      "completeDescription_one": "Seine gepickten Karten werden als verkauft markiert und aus dem Bestand entfernt. Nicht vollständig gepickte Picks bleiben unverändert.",
+      "completeDescription_other": "Ihre gepickten Karten werden als verkauft markiert und aus dem Bestand entfernt. Nicht vollständig gepickte Picks bleiben unverändert.",
+      "completeConfirm_one": "{{count}} Pick abschließen",
+      "completeConfirm_other": "{{count}} Picks abschließen",
+      "completed_one": "{{count}} Pick abgeschlossen",
+      "completed_other": "{{count}} Picks abgeschlossen"
     },
     "batch": {
       "title": "Zusammen picken",
@@ -608,7 +616,8 @@
         "printing": "Andere Ausgabe",
         "condition": "Anderer Zustand",
         "finish": "Andere Veredelung"
-      }
+      },
+      "findFor": "Ersatz für {{name}}"
     },
     "packingSlips": {
       "print": "Lieferschein drucken",
@@ -716,7 +725,15 @@
     },
     "fulfilDescriptionWithReservations_one": "{{count}} reservierte Karte wird als abholbereit markiert und bleibt im Bestand, bis sie abgeholt wird. Nicht reservierte Karten verlassen den Bestand: {{removed}}.",
     "fulfilDescriptionWithReservations_other": "{{count}} reservierte Karten werden als abholbereit markiert und bleiben im Bestand, bis sie abgeholt werden. Nicht reservierte Karten verlassen den Bestand: {{removed}}.",
-    "reservationCardsNote": "Für Reservierungen zurückgelegte Karten bleiben im Bestand und werden als abholbereit markiert."
+    "reservationCardsNote": "Für Reservierungen zurückgelegte Karten bleiben im Bestand und werden als abholbereit markiert.",
+    "pickedOf": "{{picked}} von {{allocated}} gepickt",
+    "shortLinesSummary_one": "{{count}} Zeile ist nicht vollständig auf Lager. Weise nach dem Scannen weiterer Karten neu zu, suche einen Ersatz oder schließe ab, was da ist.",
+    "shortLinesSummary_other": "{{count}} Zeilen sind nicht vollständig auf Lager. Weise nach dem Scannen weiterer Karten neu zu, suche Ersatz oder schließe ab, was da ist.",
+    "walkKeys": {
+      "move": "Nächste Karte",
+      "pick": "Gepickt",
+      "missing": "Nicht gefunden"
+    }
   },
   "reports": {
     "noCostAccess": "Deine Rolle darf keine Kosten und Margen sehen. Bitte einen Inhaber oder Admin, das unter Einstellungen > Business zu erlauben.",
@@ -764,7 +781,8 @@
         "reason": "Grund",
         "changedBy": "Von"
       },
-      "cardMissing": "Diese Karte ist nicht mehr in dieser Sammlung."
+      "cardMissing": "Diese Karte ist nicht mehr in dieser Sammlung.",
+      "searchPlaceholder": "Nach Kartenname suchen"
     }
   },
   "activity": {
@@ -1193,7 +1211,9 @@
     "pullSectionDescription": "Diese Kunden sind als Erste dran. Erstelle eine Pickliste, um ihre Karten aus dem Lager zu holen. Ist sie abgeschlossen, sind die Karten abholbereit.",
     "description": "Karten, die Kunden über deine Shop-Kataloge reserviert haben. Erstelle eine Pickliste, um die Karten einer Person zu holen. Nach Abschluss der Pickliste sind sie abholbereit. Wer ansteht, rückt nach, wenn eine Reservierung freigegeben wird oder abläuft.",
     "createPickFor_one": "Pickliste für 1 Karte erstellen, die für {{name}} zurückgelegt ist",
-    "createPickFor_other": "Pickliste für {{count}} Karten erstellen, die für {{name}} zurückgelegt sind"
+    "createPickFor_other": "Pickliste für {{count}} Karten erstellen, die für {{name}} zurückgelegt sind",
+    "pickAllTogether_one": "{{count}} Anfrage gemeinsam picken",
+    "pickAllTogether_other": "Alle {{count}} Anfragen gemeinsam picken"
   },
   "filters": {
     "status": "Status",
@@ -1601,7 +1621,15 @@
     "apply_other": "{{count}} neue Preise übernehmen",
     "applied_one": "{{count}} Karte neu bepreist",
     "applied_other": "{{count}} Karten neu bepreist",
-    "noRule": "Kein Preis"
+    "noRule": "Kein Preis",
+    "seeChanges": "Änderungen ansehen",
+    "applyTo": "Neuen Preis für {{name}} übernehmen",
+    "untickHint": "Entferne das Häkchen, um den aktuellen Preis einer Karte zu behalten. Er bleibt, bis du ihn änderst.",
+    "keptHint_one": "{{count}} Karte behält ihren aktuellen Preis als Festpreis.",
+    "keptHint_other": "{{count}} Karten behalten ihren aktuellen Preis als Festpreis.",
+    "undo": "Rückgängig",
+    "undone_one": "{{count}} Karte auf den alten Preis zurückgesetzt",
+    "undone_other": "{{count}} Karten auf die alten Preise zurückgesetzt"
   },
   "pricingPage": {
     "description": "Marktpreise, deine Verkaufsregeln, deine Ankaufsliste und jede Preisänderung.",

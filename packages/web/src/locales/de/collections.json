@@ -68,7 +68,9 @@
     "shareLink": "Link zur Live-Ansicht teilen",
     "printControlCard": "Steuerkarte drucken",
     "viewStats": "Statistiken",
-    "actions": "Aktionen für {{name}}"
+    "actions": "Aktionen für {{name}}",
+    "nowActive": "Scans gehen jetzt in {{name}}",
+    "openScanner": "Scanner öffnen"
   },
   "editDialog": {
     "title": "Sammlung bearbeiten",

@@ -182,7 +182,10 @@
     "pendingScanSaving": "Enregistrement",
     "pendingScanSavingName": "Enregistrement de {{name}}",
     "moreUnmatched_one": "{{count}} autre carte non reconnue",
-    "moreUnmatched_other": "{{count}} autres cartes non reconnues"
+    "moreUnmatched_other": "{{count}} autres cartes non reconnues",
+    "selectAll": "Tout sélectionner",
+    "selectAllMatching_one": "Sélectionner les {{count}}",
+    "selectAllMatching_other": "Sélectionner les {{count}}"
   },
   "cardSelectDialog": {
     "defaultTitle": "Sélectionner une carte",
@@ -665,8 +668,8 @@
         "empty": "Ce deck ne contient aucune carte à importer."
       }
     },
-    "button": "Importer un CSV",
-    "title": "Importer des cartes depuis un CSV",
+    "button": "Importer des cartes",
+    "title": "Importer des cartes depuis un CSV ou un lien de deck",
     "description": "Importez un export de collection Moxfield, Archidekt, ManaBox, Deckbox, Dragon Shield, TCGplayer ou tout CSV avec une colonne de nom de carte.",
     "detectedFormat": "Format : {{format}}.",
     "genericFormat": "CSV générique",
@@ -685,7 +688,12 @@
     "imported_one": "{{count, compact}} carte importée",
     "imported_other": "{{count, compact}} cartes importées",
     "previewFailed": "Impossible de vérifier le fichier.",
-    "failed": "Impossible d'importer les cartes."
+    "failed": "Impossible d'importer les cartes.",
+    "pickCard": "Choisir la carte",
+    "pickCardFor": "Choisir la carte de la ligne {{line}}",
+    "pickCardTitle": "Ligne {{line}} : choisissez la carte pour {{name}}",
+    "importedWithSkipped_one": "{{count, compact}} carte importée. Lignes non reconnues ignorées : {{skipped}}.",
+    "importedWithSkipped_other": "{{count, compact}} cartes importées. Lignes non reconnues ignorées : {{skipped}}."
   },
   "cardTags": {
     "title": "Étiquettes",

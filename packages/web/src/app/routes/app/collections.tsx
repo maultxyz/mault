@@ -41,6 +41,7 @@ import {
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
+import { LIBRARY_VALUE_MODE_STORAGE_KEY } from "@/lib/constants/cards";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import type { Collection } from "@magic-vault/shared";
@@ -67,7 +68,23 @@ export default function CollectionsPage() {
   const viewersByGuid = useSessionViewersByGuid();
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [valueMode, setValueMode] = useState<LibraryValueMode>("value");
+  const [valueMode, setStoredValueMode] = useState<LibraryValueMode>(() => {
+    try {
+      return localStorage.getItem(LIBRARY_VALUE_MODE_STORAGE_KEY) === "change"
+        ? "change"
+        : "value";
+    } catch {
+      return "value";
+    }
+  });
+  const setValueMode = (mode: LibraryValueMode) => {
+    setStoredValueMode(mode);
+    try {
+      localStorage.setItem(LIBRARY_VALUE_MODE_STORAGE_KEY, mode);
+    } catch {
+      return;
+    }
+  };
   const changeOf = useCollectionChanges(valueMode === "change");
   const filteredCollections = collections.filter((collection) =>
     collection.name.toLowerCase().includes(searchQuery.trim().toLowerCase()),

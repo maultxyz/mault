@@ -2,6 +2,7 @@ import {
   defaultMonitorLinkExpiryDays,
   longestMonitorLinkExpiryDays,
   MONITOR_LINK_EXPIRY_DAYS_MAX,
+  SHARE_LINK_LABEL_MAX_LENGTH,
   SHARE_LINK_PURPOSES,
   type ShareLinkLengths,
   type ShareLinkPurpose,
@@ -20,6 +21,14 @@ export function allowsLongShareLinks(
   return runner
     ? orgHasFeature(runner, orgId, "longShareLinks")
     : db.transaction((tx) => orgHasFeature(tx, orgId, "longShareLinks"));
+}
+
+export function parseShareLinkLabel(value: unknown): string | null | undefined {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "string") return undefined;
+  const label = value.trim();
+  if (label.length > SHARE_LINK_LABEL_MAX_LENGTH) return undefined;
+  return label || null;
 }
 
 export function parseShareLinkPurpose(value: unknown): ShareLinkPurpose | null {

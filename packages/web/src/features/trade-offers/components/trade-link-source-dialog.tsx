@@ -23,13 +23,17 @@ import { useStorageLocations } from "@/features/storage/api/use-storage-location
 import { ShareStorageLinkDialog } from "@/features/storage/components/share-storage-link-dialog";
 import type { TradeLinkSource, TradeLinkSourceDialogProps } from "@/lib/interfaces/trade-offers";
 import { useId, useState } from "react";
+import { Callout } from "@/components/callout";
+import { COLLECTIONS_PATH } from "@/lib/constants/collections";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 export function TradeLinkSourceDialog({ open, onOpenChange }: TradeLinkSourceDialogProps) {
   const { t } = useTranslation("common");
   const sourceSelectId = useId();
-  const { collections } = useCollections();
-  const { locations } = useStorageLocations();
+  const { collections, isLoading: isLoadingCollections } = useCollections();
+  const { locations, isLoading: isLoadingLocations } = useStorageLocations();
+  const isLoadingSources = isLoadingCollections || isLoadingLocations;
   const [selectedValue, setSelectedValue] = useState("");
   const [chosenSource, setChosenSource] = useState<TradeLinkSource | null>(null);
   const sources: TradeLinkSource[] = [
@@ -56,6 +60,22 @@ export function TradeLinkSourceDialog({ open, onOpenChange }: TradeLinkSourceDia
             <DialogTitle>{t("tradeOffers.newTrade.linkTitle")}</DialogTitle>
             <DialogDescription>{t("tradeOffers.newTrade.linkDescription")}</DialogDescription>
           </DialogHeader>
+          {sources.length === 0 && !isLoadingSources ? (
+            <Callout
+              variant="info"
+              action={
+                <Button
+                  variant="outline"
+                  nativeButton={false}
+                  render={<Link to={COLLECTIONS_PATH} />}
+                >
+                  {t("tradeOffers.newTrade.goToCollections")}
+                </Button>
+              }
+            >
+              {t("tradeOffers.newTrade.noSources")}
+            </Callout>
+          ) : (
           <Field>
             <FieldLabel htmlFor={sourceSelectId}>{t("tradeOffers.newTrade.sourceLabel")}</FieldLabel>
             <Select value={selectedValue} onValueChange={(value) => setSelectedValue(String(value ?? ""))}>
@@ -92,6 +112,7 @@ export function TradeLinkSourceDialog({ open, onOpenChange }: TradeLinkSourceDia
               </SelectContent>
             </Select>
           </Field>
+          )}
           <DialogFooter>
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               {t("actions.cancel")}

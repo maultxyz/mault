@@ -102,6 +102,7 @@ export interface OrgShareLink {
   token: string;
   shortCode: string;
   shortUrl?: string | null;
+  label?: string | null;
 }
 
 export interface ShortenerCustomLink {

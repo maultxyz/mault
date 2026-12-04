@@ -1,6 +1,10 @@
 import { useDevice } from "@/features/calibration/api/use-device";
 import { useSerial } from "@/features/scanner/api/use-serial";
 import { STALE_DEVICE_THRESHOLD_DAYS } from "@/lib/constants/scanner";
+import {
+  readStaleDeviceAcknowledgedAt,
+  storeStaleDeviceAcknowledgedAt,
+} from "@/features/scanner/lib/stale-device-acknowledgement";
 import { useCallback, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import type { PendingConnectKind } from "@/lib/interfaces/calibration";
@@ -16,9 +20,13 @@ export function useConnectWithStaleCheck() {
     if (!device?.updatedAt) return false;
     const updatedAt = new Date(device.updatedAt).getTime();
     if (Number.isNaN(updatedAt)) return false;
+    const lastCheckedAt = Math.max(
+      updatedAt,
+      readStaleDeviceAcknowledgedAt(device.guid) ?? 0,
+    );
     const thresholdMs = STALE_DEVICE_THRESHOLD_DAYS * 24 * 60 * 60 * 1000;
-    return Date.now() - updatedAt > thresholdMs;
-  }, [device?.updatedAt]);
+    return Date.now() - lastCheckedAt > thresholdMs;
+  }, [device?.updatedAt, device?.guid]);
 
   const guardedConnect = useCallback(
     (
@@ -44,8 +52,9 @@ export function useConnectWithStaleCheck() {
 
   const handleRunTest = useCallback(() => {
     setPending(null);
+    if (device?.guid) storeStaleDeviceAcknowledgedAt(device.guid);
     void runTest();
-  }, [runTest]);
+  }, [runTest, device?.guid]);
 
   const handleCalibrateFirst = useCallback(() => {
     setPending(null);

@@ -1,6 +1,7 @@
 import {
   CARD_RESERVATIONS_CHANGED_EVENT,
-  FULFILMENT_ORDER_STATUSES,
+  FULFILMENT_ORDER_LIST_FILTERS,
+  FULFILMENT_ORDER_READY_FILTER,
   type OrderFulfilResult,
   buildOrderSortPresetBins,
   computeBinCount,
@@ -62,6 +63,7 @@ import {
   allocateOrderLines,
   carryOverOrderAllocations,
   isOrderLineSubstituteAvailable,
+  isOrderReadyToComplete,
   loadOrderLineSubstitutes,
   loadPullSheet,
   normalizeOrderLines,
@@ -199,7 +201,9 @@ export const ordersRoute = new Hono<AppEnv>()
   .get("/orders", requireAuth, requireOrg, (c) => {
     const params = parsePageParams(c);
     const search = parseBusinessListSearch(c);
-    const status = parseBusinessListStatus(c, FULFILMENT_ORDER_STATUSES);
+    const listFilter = parseBusinessListStatus(c, FULFILMENT_ORDER_LIST_FILTERS);
+    const onlyReadyToComplete = listFilter === FULFILMENT_ORDER_READY_FILTER;
+    const status = onlyReadyToComplete ? "open" : listFilter;
     return businessQuery(c, async (tx, access, audit) => {
       const pattern = search ? containsLikePattern(search) : null;
       const scope = and(
@@ -218,13 +222,16 @@ export const ordersRoute = new Hono<AppEnv>()
           : undefined,
       );
       const ordered = await tx
-        .select({ guid: fulfilmentOrders.guid })
+        .select({ guid: fulfilmentOrders.guid, lines: fulfilmentOrders.lines })
         .from(fulfilmentOrders)
         .where(scope)
         .orderBy(desc(fulfilmentOrders.createdAt), desc(fulfilmentOrders.id));
       const window = resolvePageWindow(
         params,
-        ordered.map((row) => row.guid),
+        (onlyReadyToComplete
+          ? ordered.filter((row) => isOrderReadyToComplete(toOrderLines(row.lines)))
+          : ordered
+        ).map((row) => row.guid),
       );
       const rows = window.guids.length
         ? await tx

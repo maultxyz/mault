@@ -36,6 +36,7 @@ import {
   IconArrowBarToUp,
   IconBolt,
   IconBorderCorners,
+  IconCopyPlus,
   IconFocus2,
   IconHandStop,
   IconLoader2,
@@ -89,6 +90,7 @@ export function ScannerControls({
   isFeeding,
   isClearingDevice,
   onForceScan,
+  onAddAgain,
   onPause,
   onResume,
   onFeed,
@@ -120,8 +122,13 @@ export function ScannerControls({
   const { isRemoveModeActive, isRemoveModeEnabled, isSorterConnected } =
     useScanRemoval();
   const foilOptions = useFoilOptions();
+  const canAddAgain = status === "duplicate" && !!onAddAgain;
   const canForceScan =
-    status === "no-match" || status === "scanning" || status === "captured";
+    canAddAgain ||
+    status === "no-match" ||
+    status === "scanning" ||
+    status === "captured";
+  const forceScanAction = canAddAgain ? onAddAgain : onForceScan;
   const isFirstFeed = totalCount === 0;
   const isPaused = status === "paused";
   const { isActive } = useStation();
@@ -177,7 +184,7 @@ export function ScannerControls({
             : onPause,
       scanEmergencyStop: showsEmergencyStop ? onEmergencyStop : undefined,
       scanFlatbedCard: flatbedHotkeyAction,
-      scanNow: canForceScan && !sessionFeed ? onForceScan : undefined,
+      scanNow: canForceScan && !sessionFeed ? forceScanAction : undefined,
       scanFeed: canFeed && !flatbedScan ? onFeed : undefined,
       scanToggleAutoFeed:
         (isConnected || sessionLive || standaloneFeeder) && !flatbedScan
@@ -185,11 +192,8 @@ export function ScannerControls({
           : undefined,
       scanCycleFoil: cycleFoilType,
       scanPickSet: openSetSubmenu,
-      scanClearDevice: sessionLive
-        ? onStop
-        : canClearDevice
-          ? onClearDevice
-          : undefined,
+      scanClearDevice: canClearDevice ? onClearDevice : undefined,
+      scanStopSession: sessionLive ? onStop : undefined,
     },
     isActive && panelsDocked && !isMobile,
   );
@@ -291,15 +295,18 @@ export function ScannerControls({
           <ButtonGroup>
             <ScannerControlButton
               tooltip={
-                status === "no-match"
-                  ? t("scannerControls.scanAgain")
-                  : t("scannerControls.scanNow")
+                canAddAgain
+                  ? t("scannerControls.addAgain")
+                  : status === "no-match"
+                    ? t("scannerControls.scanAgain")
+                    : t("scannerControls.scanNow")
               }
               hotkey="scanNow"
-              onClick={onForceScan}
+              onClick={forceScanAction}
               disabled={!canForceScan || sessionFeed}
+              selected={canAddAgain}
             >
-              <IconFocus2 />
+              {canAddAgain ? <IconCopyPlus /> : <IconFocus2 />}
             </ScannerControlButton>
             {flatbedScan && onCalibrateFlatbed && (
               <ScannerControlButton

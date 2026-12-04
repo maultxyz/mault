@@ -25,6 +25,7 @@ import { searchCardsByIds } from "./card-search/stored-cards";
 import { findOpenIntakeLotId } from "./intake";
 import type {
   InPersonTradeCollection,
+  InsertReceivedTradeCardsInput,
   RecordInPersonTradeInput,
   RecordInPersonTradeResult,
 } from "./interfaces/in-person-trades";
@@ -55,7 +56,7 @@ async function loadGivenStoredCards(tx: Transaction, orgId: string, scanIds: str
   return { rows, stored: await toStoredCards(rows, false), uniqueScanIds };
 }
 
-async function findReceiveCollection(
+export async function findReceiveCollection(
   tx: Transaction,
   orgId: string,
   collectionGuid: string | undefined,
@@ -81,7 +82,7 @@ async function findReceiveCollection(
   return collection ?? null;
 }
 
-async function loadReceivedCatalogCards(
+export async function loadReceivedCatalogCards(
   collection: InPersonTradeCollection | null,
   received: InPersonTradeQuoteRequest["received"],
 ): Promise<Map<string, PlayingCard>> {
@@ -140,6 +141,71 @@ export async function quoteInPersonTrade(
     wantedValue: sumPrices(wantedPrices),
     offeredCardsValue: sumPrices(offeredPrices),
   };
+}
+
+export async function insertReceivedTradeCards(
+  tx: Transaction,
+  audit: AuditRecorder,
+  input: InsertReceivedTradeCardsInput,
+): Promise<number> {
+  const { orgId, userId, collection, received, catalogCards, partnerName, receivedAt, pricing } =
+    input;
+  const currency = PRICE_SOURCE_FIELDS[pricing.source].currency;
+  const addedScanIds: string[] = [];
+  const intakeLotId = await findOpenIntakeLotId(tx, collection.id);
+  const rows = [];
+  for (const card of received) {
+    const catalogCard = catalogCards.get(card.cardId)!;
+    const added: PlayingCardWithDistance = { ...catalogCard, distance: 0, confidence: 1 };
+    const saved = await toSavedCardSnapshots(
+      { gameKey: collection.gameKey, lang: collection.lang },
+      added,
+      null,
+    );
+    const tradeValue = cardPriceFor(
+      catalogCard,
+      { isFoil: card.isFoil },
+      pricing.source,
+      card.condition,
+      pricing.conditionMultipliers,
+    );
+    for (let copy = 0; copy < card.quantity; copy += 1) {
+      const scanId = randomUUID();
+      addedScanIds.push(scanId);
+      rows.push({
+        guid: scanId,
+        collectionId: collection.id,
+        cardId: added.id,
+        card: saved.card,
+        scannedAt: receivedAt,
+        isFoil: card.isFoil,
+        condition: card.condition,
+        language: pickedCardLanguage(added),
+        isReviewed: true,
+        scannedByUserId: userId,
+        intakeLotId,
+        orgId,
+        acquisitionCost: tradeValue === null ? null : Math.round(tradeValue * 100) / 100,
+        acquisitionCurrency: tradeValue === null ? null : currency,
+        acquiredAt: tradeValue === null ? null : receivedAt,
+      });
+    }
+  }
+  const insertedCards = await tx
+    .insert(collectionCards)
+    .values(rows)
+    .returning({ id: collectionCards.id });
+  await recordCardsReceivedInTrade(
+    audit,
+    insertedCards.map((card) => card.id),
+    partnerName,
+    receivedAt,
+  );
+  await tx
+    .update(collections)
+    .set({ updatedAt: receivedAt })
+    .where(eq(collections.id, collection.id));
+  return addedScanIds.length;
 }
 
 export async function recordInPersonTrade(
@@ -219,62 +285,19 @@ export async function recordInPersonTrade(
     scanIds: givenCards.map((card) => card.scanId),
   });
 
-  const addedScanIds: string[] = [];
-  if (collection && request.received.length > 0) {
-    const intakeLotId = await findOpenIntakeLotId(tx, collection.id);
-    const rows = [];
-    for (const card of request.received) {
-      const catalogCard = catalogCards.get(card.cardId)!;
-      const added: PlayingCardWithDistance = { ...catalogCard, distance: 0, confidence: 1 };
-      const saved = await toSavedCardSnapshots(
-        { gameKey: collection.gameKey, lang: collection.lang },
-        added,
-        null,
-      );
-      const tradeValue = cardPriceFor(
-        catalogCard,
-        { isFoil: card.isFoil },
-        pricing.source,
-        card.condition,
-        pricing.conditionMultipliers,
-      );
-      for (let copy = 0; copy < card.quantity; copy += 1) {
-        const scanId = randomUUID();
-        addedScanIds.push(scanId);
-        rows.push({
-          guid: scanId,
-          collectionId: collection.id,
-          cardId: added.id,
-          card: saved.card,
-          scannedAt: respondedAt,
-          isFoil: card.isFoil,
-          condition: card.condition,
-          language: pickedCardLanguage(added),
-          isReviewed: true,
-          scannedByUserId: userId,
-          intakeLotId,
+  const addedCount =
+    collection && request.received.length > 0
+      ? await insertReceivedTradeCards(tx, audit, {
           orgId,
-          acquisitionCost: tradeValue === null ? null : Math.round(tradeValue * 100) / 100,
-          acquisitionCurrency: tradeValue === null ? null : currency,
-          acquiredAt: tradeValue === null ? null : respondedAt,
-        });
-      }
-    }
-    const insertedCards = await tx
-      .insert(collectionCards)
-      .values(rows)
-      .returning({ id: collectionCards.id });
-    await recordCardsReceivedInTrade(
-      audit,
-      insertedCards.map((card) => card.id),
-      request.partnerName || null,
-      respondedAt,
-    );
-    await tx
-      .update(collections)
-      .set({ updatedAt: respondedAt })
-      .where(eq(collections.id, collection.id));
-  }
+          userId,
+          collection,
+          received: request.received,
+          catalogCards,
+          partnerName: request.partnerName || null,
+          receivedAt: respondedAt,
+          pricing,
+        })
+      : 0;
 
   await logActivity(audit, {
     action: "trade.recorded",
@@ -282,7 +305,7 @@ export async function recordInPersonTrade(
     details: {
       tradeOfferGuid: created.guid,
       givenCount: givenCards.length,
-      receivedCount: addedScanIds.length,
+      receivedCount: addedCount,
     },
   });
 
@@ -291,6 +314,6 @@ export async function recordInPersonTrade(
     guid: created.guid,
     removal,
     receiveCollectionGuid: collection?.guid ?? null,
-    addedCount: addedScanIds.length,
+    addedCount: addedCount,
   };
 }

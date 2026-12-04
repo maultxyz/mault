@@ -255,3 +255,7 @@ export type TradeOfferConfirmation = "accept" | "decline" | "finish" | null;
 export interface TradeOfferHeaderButtonProps {
   isIconOnly?: boolean;
 }
+
+export interface TradeOfferReceivedCardsProps {
+  offer: TradeOffer;
+}

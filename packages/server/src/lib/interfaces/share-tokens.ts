@@ -27,6 +27,7 @@ export interface IssueShareLinkInput {
   requiresGuestAccount: boolean;
   expiresInMinutes: number;
   createdByUserId: string;
+  label?: string | null;
 }
 
 export interface IssuedShareLink {
@@ -101,6 +102,7 @@ export interface ShareLinkRequestBody {
   requireGuestContact?: unknown;
   requireGuestAccount?: unknown;
   purpose?: unknown;
+  label?: unknown;
 }
 
 export type RevocableShareTokenSignInput = Pick<

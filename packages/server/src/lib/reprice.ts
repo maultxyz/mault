@@ -204,7 +204,7 @@ async function writeRuleUpdates(
   }
 }
 
-async function convertMarginsToFixedPrices(
+export async function pinFixedSellPrices(
   runner: Runner,
   orgId: string,
   conversions: RepriceMarginConversion[],
@@ -335,6 +335,7 @@ async function repricePages(
     currency,
     source: options.changeSource,
     ruleNames: pricingRuleNames(config),
+    runId: options.runId,
   };
   let afterId = 0;
   for (;;) {
@@ -356,7 +357,9 @@ async function repricePages(
           ruleSellCurrency: row.rule_sell_currency,
         });
         const previousPrice = cardSellPrice(inputs.prices.orgMarket, currentRule, config, currency);
-        const convertsMargin = currentRule.markupPercent != null;
+        const keepsCurrentPrice =
+          previousPrice != null && (options.keptScanIds?.has(row.guid) ?? false);
+        const convertsMargin = currentRule.markupPercent != null || keepsCurrentPrice;
         const nextRule = {
           ...currentRule,
           markupPercent: null,
@@ -404,7 +407,7 @@ async function repricePages(
       }
       if (apply) {
         await writeRuleUpdates(runner, orgId, updates, pricedAt);
-        await convertMarginsToFixedPrices(runner, orgId, conversions, currency);
+        await pinFixedSellPrices(runner, orgId, conversions, currency);
         if (audit) await recordCardPriceChanges(audit, priceChanges);
       }
       return rows.length;
@@ -415,6 +418,7 @@ async function repricePages(
   summary.totalAfter = Math.round(summary.totalAfter * 100) / 100;
   summary.ruleCounts = [...ruleCounts].map(([ruleId, count]) => ({ ruleId, count }));
   summary.changes = keepLargestChanges(changes, REPRICE_PREVIEW_MAX_ROWS);
+  if (apply && summary.changedCount > 0 && options.runId) summary.runId = options.runId;
   return summary;
 }
 

@@ -22,5 +22,13 @@
   "sharedCardsEmptyDescription": "Utilisez « Copier le lien de partage » sur une carte pour la partager. Son lien apparaît ici pour que vous puissiez le révoquer.",
   "copyCardLink": "Copier le lien de {{name}}",
   "revokeCardLink": "Révoquer le lien de {{name}}",
-  "scansHidden": "Scans masqués"
+  "scansHidden": "Scans masqués",
+  "copyLabel": "Copier le lien créé le {{date}}",
+  "copied": "Lien copié",
+  "copyFailed": "Impossible de copier le lien",
+  "revokeTitle": "Révoquer ce lien ?",
+  "revokeDescription": "Toute personne qui l'utilise perd l'accès immédiatement. C'est irréversible, mais vous pouvez créer un nouveau lien.",
+  "keep": "Garder le lien",
+  "existingTradeLink": "Vous avez déjà un lien d'échange pour ceci. Partagez-le à nouveau ou créez-en un nouveau.",
+  "makeNewTradeLink": "Créer un nouveau lien"
 }

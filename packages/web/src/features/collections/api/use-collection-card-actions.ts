@@ -20,11 +20,14 @@ import {
 } from "@magic-vault/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { toast } from "@/lib/toast";
 
 export function useCollectionCardActions(
   guid: string | undefined,
 ): CardDetailActions {
   const queryClient = useQueryClient();
+  const { t } = useTranslation("scanner");
 
   return useMemo(() => {
     const apply = (
@@ -36,7 +39,13 @@ export function useCollectionCardActions(
       if (!guid) return;
       updateInCardPages(queryClient, guid, new Set([scanId]), update);
       request(guid)
-        .catch((err) => console.error(`Failed to ${label}:`, err))
+        .then((result) => {
+          if (!result.success) toast.error(t("scannedCards.editFailed.title"));
+        })
+        .catch((err) => {
+          console.error(`Failed to ${label}:`, err);
+          toast.error(t("scannedCards.editFailed.title"));
+        })
         .finally(() => void invalidateCollectionCards(queryClient, guid));
     };
 
@@ -117,5 +126,5 @@ export function useCollectionCardActions(
           "update card tags",
         ),
     };
-  }, [guid, queryClient]);
+  }, [guid, queryClient, t]);
 }

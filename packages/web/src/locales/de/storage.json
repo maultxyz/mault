@@ -14,7 +14,9 @@
     "deleteTitle": "{{name}} löschen?",
     "deleteDescription": "Die Karten bleiben in deinen Sammlungen, verlieren aber diesen Lagerort und ihre Position darin.",
     "summary_one": "{{count, compact}} Karte · {{value}} gesamt",
-    "summary_other": "{{count, compact}} Karten · {{value}} gesamt"
+    "summary_other": "{{count, compact}} Karten · {{value}} gesamt",
+    "goToBinLevels": "Zu den Füllständen",
+    "emptyBinHere": "Fach hierhin leeren"
   },
   "nameDialog": {
     "label": "Name",
@@ -42,7 +44,13 @@
     "packDescription": "Nimm das Pack aus Fach {{bin}}. Packs kommen an keinen Lagerort, daher wird nur der Zähler des Fachs auf null gesetzt.",
     "lockedDescription": "Damit wird der Füllzähler von Fach {{bin}} auf null gesetzt. Nimm die Karten vorher heraus.",
     "claimedHint": "Vorgeschlagen, weil dieses Fach {{location}} füllt.",
-    "claimOverflow": "Dieses Fach enthält {{count}} Karten, aber {{location}} hat nur Platz für {{room}}."
+    "claimOverflow": "Dieses Fach enthält {{count}} Karten, aber {{location}} hat nur Platz für {{room}}.",
+    "locationFill": "{{used}}/{{capacity}}",
+    "locationCount_one": "{{count}} Karte",
+    "locationCount_other": "{{count}} Karten",
+    "binCount_one": "Fach {{bin}} enthält {{count}} Karte.",
+    "binCount_other": "Fach {{bin}} enthält {{count}} Karten.",
+    "pickBinFor": "Wähle ein Fach, das in {{location}} geleert werden soll."
   },
   "cards": {
     "position": "#{{position}}",
@@ -108,7 +116,8 @@
     "emptyDescription": "Nichts Gelagertes passt zu \"{{query}}\".",
     "count_one": "{{count}} Karte gefunden",
     "count_other": "{{count}} Karten gefunden",
-    "limited": "Die ersten {{count}} Karten werden angezeigt. Gib mehr vom Namen ein, um die Suche einzugrenzen."
+    "limited": "Die ersten {{count}} Karten werden angezeigt. Gib mehr vom Namen ein, um die Suche einzugrenzen.",
+    "backToResults": "Zurück zu den Ergebnissen für „{{query}}“"
   },
   "upgrade": {
     "businessOnly": "Lagerorte sind nicht Teil deines Tarifs.",

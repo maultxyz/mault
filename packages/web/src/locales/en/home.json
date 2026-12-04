@@ -67,5 +67,34 @@
       "change": "Change"
     },
     "noChange": "No history yet"
+  },
+  "setupChecklist": {
+    "title": "Get set up",
+    "progress": "{{done}} of {{total}} done",
+    "dismiss": "Hide setup checklist",
+    "done": "Done",
+    "notDone": "Not done yet",
+    "steps": {
+      "collection": {
+        "title": "Make a collection",
+        "description": "Scanned cards are saved into a collection.",
+        "action": "Collections"
+      },
+      "firstScan": {
+        "title": "Scan your first card",
+        "description": "Pick a camera from the scanner's camera menu, then hold a card under it or let the sorter feed one.",
+        "action": "Start scanning"
+      },
+      "sorter": {
+        "title": "Set up a sorter",
+        "description": "Only if you have one. Skip this if you scan by hand.",
+        "action": "Sorter setup"
+      },
+      "sortingRules": {
+        "title": "Choose sorting rules",
+        "description": "Decide which cards go in which bin.",
+        "action": "Sorting rules"
+      }
+    }
   }
 }

@@ -17,13 +17,21 @@ import { issueShareLink, revokeShareLinksForSubject } from "../../lib/share-link
 import {
   allowsLongShareLinks,
   parseShareLinkExpiryDays,
+  parseShareLinkLabel,
   parseShareLinkPurpose,
   shareLinkExpiresInMinutes,
 } from "../../lib/share-link-policy";
 import { getShareLinkLengths } from "../../lib/share-link-lengths";
 import { isShareTokenConfigured } from "../../lib/share-tokens";
 import type { ShareLinkRequestBody } from "../../lib/interfaces/share-tokens";
-import { rejectAccountChangesWhileImpersonating, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import {
+  isPlatformStaff,
+  rejectAccountChangesWhileImpersonating,
+  requireAuth,
+  requireOrg,
+  type AppEnv,
+} from "../../middleware/auth";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 
 export const monitorLinkRoute = new Hono<AppEnv>()
   .post("/:guid/monitor-link", requireAuth, rejectAccountChangesWhileImpersonating, requireOrg, async (c) => {
@@ -65,6 +73,16 @@ export const monitorLinkRoute = new Hono<AppEnv>()
     if (!purpose) {
       return c.json({ success: false, message: "Invalid link type." }, 400);
     }
+    const requestedLabel = parseShareLinkLabel(body.label);
+    if (requestedLabel === undefined) {
+      return c.json({ success: false, message: "Invalid link label." }, 400);
+    }
+    const label = isFeatureEnabled("shareLinkLabels", {
+      orgId,
+      isStaff: await isPlatformStaff(c.get("userId")),
+    })
+      ? requestedLabel
+      : null;
     const link = await auditedQuery(c, async (tx, audit) => {
       const collection = await tx.query.collections.findFirst({
         where: (t, { eq, and }) =>
@@ -86,6 +104,7 @@ export const monitorLinkRoute = new Hono<AppEnv>()
         requiresGuestAccount,
         expiresInMinutes: shareLinkExpiresInMinutes(purpose, allowsLongLinks, expiresInDays, lengths),
         createdByUserId: c.get("userId"),
+        label,
       });
     });
     if (!link) {

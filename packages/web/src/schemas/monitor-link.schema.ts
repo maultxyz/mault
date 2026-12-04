@@ -1,4 +1,4 @@
-import { SHARE_LINK_PURPOSES } from "@magic-vault/shared";
+import { SHARE_LINK_LABEL_MAX_LENGTH, SHARE_LINK_PURPOSES } from "@magic-vault/shared";
 import { z } from "zod";
 
 export const monitorLinkSchema = z.object({
@@ -10,6 +10,7 @@ export const monitorLinkSchema = z.object({
   showsScans: z.boolean(),
   requireGuestContact: z.boolean(),
   requireGuestAccount: z.boolean(),
+  label: z.string().trim().max(SHARE_LINK_LABEL_MAX_LENGTH),
 });
 
 export type MonitorLinkFormValues = z.infer<typeof monitorLinkSchema>;

@@ -99,6 +99,7 @@ export async function issueShareLink(
       expiresAt,
       createdByUserId: input.createdByUserId,
       shortCode: generateShortLinkCode(),
+      label: input.label ?? null,
     })
     .returning();
   await audit.record(
@@ -108,6 +109,7 @@ export async function issueShareLink(
       showsPrices: row.showsPrices,
       showsScans: row.showsScans,
       expiresAt: row.expiresAt.toISOString(),
+      ...(row.label ? { label: row.label } : {}),
     }),
   );
   await registerShortLinks([await shareLinkShortTarget(row)]);
@@ -191,6 +193,7 @@ export async function listSubjectShareLinks(
       token: await signShareLinkRow(link),
       shortCode: link.shortCode,
       shortUrl: shortLinkUrlFor(link.shortCode),
+      ...(link.label ? { label: link.label } : {}),
     });
   }
   return links;

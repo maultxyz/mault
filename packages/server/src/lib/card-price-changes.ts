@@ -45,6 +45,7 @@ export function cardPriceChangeFromRow(
     source: context.source,
     ruleId: change.ruleId,
     ruleName: change.ruleId ? (context.ruleNames.get(change.ruleId) ?? null) : null,
+    ...(context.runId ? { runId: context.runId } : {}),
   };
 }
 

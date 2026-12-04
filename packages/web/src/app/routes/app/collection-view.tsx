@@ -25,7 +25,7 @@ import {
   COLLECTIONS_PATH,
   collectionViewPath,
 } from "@/lib/constants/collections";
-import { MONITOR_OPEN_CARD_PARAM } from "@/lib/constants/scanner";
+import { MONITOR_OPEN_CARD_PARAM, SCANNER_PATH } from "@/lib/constants/scanner";
 import { CARD_GRID_CLASS } from "@/lib/constants/card-grid";
 import { STATS_COLLECTION_PARAM, STATS_PATH } from "@/lib/constants/stats";
 import {
@@ -34,7 +34,9 @@ import {
   IconPlayerPlay,
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, useLocation, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
+import { toast } from "@/lib/toast";
+import { useState } from "react";
 
 export default function CollectionViewPage() {
   const isMobile = useIsMobile();
@@ -79,6 +81,18 @@ function DesktopCollectionPage() {
     collections.find((candidate) => candidate.guid === collectionGuid) ?? null;
   const unmatchedView = useUnmatchedView();
   const isActive = !!collectionGuid && collectionGuid === activeCollection?.guid;
+  const navigate = useNavigate();
+  const [wasActivatedHere, setWasActivatedHere] = useState(false);
+  const activateHere = (target: { guid: string; name: string }) => {
+    setWasActivatedHere(true);
+    void activateCollection(target.guid);
+    toast.success(t("page.nowActive", { name: target.name }), {
+      action: {
+        label: t("page.openScanner"),
+        onClick: () => navigate(SCANNER_PATH),
+      },
+    });
+  };
   const session = useSessionMonitor(isActive ? undefined : collectionGuid);
   useLiveCollectionCardCaches(isActive ? undefined : collectionGuid, session);
   const { locks, currentUserId } = useCollectionLocks();
@@ -93,7 +107,7 @@ function DesktopCollectionPage() {
   const searchWithoutOpenCard = searchParams.size > 0 ? `?${searchParams}` : "";
   const openScanId = scanId ?? openScanIdParam;
 
-  if (isActive) {
+  if (isActive && !wasActivatedHere) {
     return (
       <Navigate
         to={{
@@ -210,14 +224,16 @@ function DesktopCollectionPage() {
               }
             />
             <ShareMonitorLinkDialog collectionGuid={collection.guid} />
-            <Button
-              variant="outline"
-              disabled={isActivating}
-              onClick={() => activateCollection(collection.guid)}
-            >
-              <IconPlayerPlay />
-              {t("page.setActiveCollection")}
-            </Button>
+            {!isActive && (
+              <Button
+                variant="outline"
+                disabled={isActivating}
+                onClick={() => activateHere(collection)}
+              >
+                <IconPlayerPlay />
+                {t("page.setActiveCollection")}
+              </Button>
+            )}
           </>
         }
       />

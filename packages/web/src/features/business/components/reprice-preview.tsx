@@ -4,7 +4,13 @@ import { SkeletonStatus } from "@/components/skeleton-status";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { applyReprice, repricePreviewQueryOptions } from "@/features/business/api/business";
+import {
+  applyReprice,
+  repricePreviewQueryOptions,
+  revertReprice,
+} from "@/features/business/api/business";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useBusinessAccess, useBusinessAction } from "@/features/business/api/use-business";
 import { usePriceSource } from "@/hooks/use-price-source";
 import type { RepricePreviewProps } from "@/lib/interfaces/business";
@@ -17,6 +23,11 @@ import {
 import { IconArrowRight, IconLoader2 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  PRICING_CHANGES_PATH,
+  REPRICE_UNDO_TOAST_DURATION_MS,
+} from "@/lib/constants/business";
 import { useTranslation } from "react-i18next";
 
 function RepricePreviewSkeleton() {
@@ -38,10 +49,20 @@ export function RepricePreview({ scope, onDone }: RepricePreviewProps) {
   const { t } = useTranslation("business");
   const { orgId, settings } = useBusinessAccess();
   const { format } = usePriceSource();
-  const run = useBusinessAction();
-  const [isApplying, setIsApplying] = useState(false);
   const query = useQuery(repricePreviewQueryOptions(orgId, scope));
   const summary = query.data;
+  const run = useBusinessAction();
+  const [isApplying, setIsApplying] = useState(false);
+  const isReviewEnabled = useFeatureFlag("repriceReview");
+  const [keptScanIds, setKeptScanIds] = useState<ReadonlySet<string>>(new Set());
+  const toggleKept = (scanId: string, applies: boolean) =>
+    setKeptScanIds((current) => {
+      const next = new Set(current);
+      if (applies) next.delete(scanId);
+      else next.add(scanId);
+      return next;
+    });
+  const applyCount = Math.max((summary?.changedCount ?? 0) - keptScanIds.size, 0);
   const rules = settings?.sell.rules ?? [];
 
   const ruleName = (ruleId: string | null) =>
@@ -61,12 +82,37 @@ export function RepricePreview({ scope, onDone }: RepricePreviewProps) {
       .filter(Boolean)
       .join(" · ");
 
+  const navigate = useNavigate();
+
   const apply = async () => {
     setIsApplying(true);
-    const result = await run(() => applyReprice(scope));
+    const result = await run(() =>
+      applyReprice(
+        isReviewEnabled && keptScanIds.size > 0
+          ? { ...scope, keepScanIds: [...keptScanIds] }
+          : scope,
+      ),
+    );
     setIsApplying(false);
     if (!result?.data) return;
-    toast.success(t("reprice.applied", { count: result.data.changedCount }));
+    const { changedCount, runId } = result.data;
+    const seeChanges = {
+      label: t("reprice.seeChanges"),
+      onClick: () => navigate(PRICING_CHANGES_PATH),
+    };
+    toast.success(t("reprice.applied", { count: changedCount }), {
+      ...(runId
+        ? {
+            duration: REPRICE_UNDO_TOAST_DURATION_MS,
+            action: {
+              label: t("reprice.undo"),
+              onClick: () =>
+                void run(() => revertReprice(runId), t("reprice.undone", { count: changedCount })),
+            },
+            cancel: seeChanges,
+          }
+        : { action: changedCount > 0 ? seeChanges : undefined }),
+    });
     onDone();
   };
 
@@ -127,7 +173,14 @@ export function RepricePreview({ scope, onDone }: RepricePreviewProps) {
               <ul className="flex max-h-72 flex-col divide-y overflow-y-auto rounded-lg bg-foreground/6">
                 {summary.changes.map((change) => (
                   <li key={change.scanId} className="flex items-center justify-between gap-3 px-3 py-2">
-                    <div className="flex min-w-0 flex-col">
+                    {isReviewEnabled && (
+                      <Checkbox
+                        checked={!keptScanIds.has(change.scanId)}
+                        onCheckedChange={(checked) => toggleKept(change.scanId, checked === true)}
+                        aria-label={t("reprice.applyTo", { name: change.name })}
+                      />
+                    )}
+                    <div className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate text-sm font-medium">{change.name}</span>
                       <span className="truncate text-xs text-foreground/70">
                         {changeDetails(change)} · {ruleName(change.ruleId)}
@@ -141,6 +194,13 @@ export function RepricePreview({ scope, onDone }: RepricePreviewProps) {
                   </li>
                 ))}
               </ul>
+              {isReviewEnabled && (
+                <p className="text-xs text-foreground/70">
+                  {keptScanIds.size > 0
+                    ? t("reprice.keptHint", { count: keptScanIds.size })
+                    : t("reprice.untickHint")}
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -154,7 +214,7 @@ export function RepricePreview({ scope, onDone }: RepricePreviewProps) {
           onClick={() => void apply()}
         >
           {isApplying && <IconLoader2 className="animate-spin motion-reduce:animate-none" />}
-          {t("reprice.apply", { count: summary?.changedCount ?? 0 })}
+          {t("reprice.apply", { count: applyCount })}
         </Button>
       </DialogFooter>
     </>

@@ -18,7 +18,8 @@
     "accepted": "Finished",
     "cancelled": "Cancelled",
     "fulfilled": "Completed",
-    "completed": "Finished"
+    "completed": "Finished",
+    "ready": "Ready to complete"
   },
   "table": {
     "status": "Status",
@@ -443,8 +444,6 @@
       "picked": "Picked",
       "revenue": "Revenue"
     },
-    "shortLines_one": "{{count}} line isn't fully in stock. Re-allocate after scanning more cards, pick a substitute from the line's menu, or complete what you have.",
-    "shortLines_other": "{{count}} lines aren't fully in stock. Re-allocate after scanning more cards, pick substitutes from each line's menu, or complete what you have.",
     "lines": "Cards to pull",
     "markPicked": "Picked",
     "pickLine": "Mark every copy of {{name}} as picked",
@@ -532,7 +531,16 @@
         "delete_other": "{{count}} picks deleted"
       },
       "pickTogether": "Pick together ({{count}})",
-      "packingSlips": "Packing slips ({{count}})"
+      "packingSlips": "Packing slips ({{count}})",
+      "complete": "Complete ({{count}})",
+      "completeTitle_one": "Complete {{count}} pick?",
+      "completeTitle_other": "Complete {{count}} picks?",
+      "completeDescription_one": "Its picked cards are marked sold and removed from inventory. Picks that aren't fully picked are left as they are.",
+      "completeDescription_other": "Their picked cards are marked sold and removed from inventory. Picks that aren't fully picked are left as they are.",
+      "completeConfirm_one": "Complete {{count}} pick",
+      "completeConfirm_other": "Complete {{count}} picks",
+      "completed_one": "{{count}} pick completed",
+      "completed_other": "{{count}} picks completed"
     },
     "batch": {
       "title": "Pick together",
@@ -608,7 +616,8 @@
         "printing": "Other printing",
         "condition": "Other condition",
         "finish": "Other finish"
-      }
+      },
+      "findFor": "Substitute for {{name}}"
     },
     "packingSlips": {
       "print": "Print packing slip",
@@ -716,7 +725,15 @@
     },
     "fulfilDescriptionWithReservations_one": "{{count}} reserved card is marked ready for pickup and stays in stock until the customer picks it up. Cards that aren't reserved leave inventory: {{removed}}.",
     "fulfilDescriptionWithReservations_other": "{{count}} reserved cards are marked ready for pickup and stay in stock until the customer picks them up. Cards that aren't reserved leave inventory: {{removed}}.",
-    "reservationCardsNote": "Cards held for reservations stay in stock and are marked ready for pickup."
+    "reservationCardsNote": "Cards held for reservations stay in stock and are marked ready for pickup.",
+    "pickedOf": "{{picked}} of {{allocated}} picked",
+    "shortLinesSummary_one": "{{count}} line isn't fully in stock. Re-allocate after scanning more cards, find a substitute, or complete what you have.",
+    "shortLinesSummary_other": "{{count}} lines aren't fully in stock. Re-allocate after scanning more cards, find substitutes, or complete what you have.",
+    "walkKeys": {
+      "move": "Next card",
+      "pick": "Picked",
+      "missing": "Can't find"
+    }
   },
   "reports": {
     "noCostAccess": "Your role can't see costs and margins. Ask an owner or admin to allow it in Settings > Business.",
@@ -764,7 +781,8 @@
         "reason": "Why",
         "changedBy": "By"
       },
-      "cardMissing": "This card is no longer in that collection."
+      "cardMissing": "This card is no longer in that collection.",
+      "searchPlaceholder": "Search by card name"
     }
   },
   "activity": {
@@ -1193,7 +1211,9 @@
     "pullSectionDescription": "These customers are first in line. Create a pick to pull their cards from storage. Completing it marks the cards ready for pickup.",
     "description": "Cards customers reserved from your shop catalogs. Create a pick to pull a customer's cards, and they're ready for pickup once the pick is completed. Anyone in line moves up when a reservation is released or runs out.",
     "createPickFor_one": "Create a pick for 1 card held for {{name}}",
-    "createPickFor_other": "Create a pick for {{count}} cards held for {{name}}"
+    "createPickFor_other": "Create a pick for {{count}} cards held for {{name}}",
+    "pickAllTogether_one": "Pick {{count}} request together",
+    "pickAllTogether_other": "Pick all {{count}} requests together"
   },
   "filters": {
     "status": "Status",
@@ -1601,7 +1621,15 @@
     "apply_other": "Apply {{count}} new prices",
     "applied_one": "Repriced {{count}} card",
     "applied_other": "Repriced {{count}} cards",
-    "noRule": "No price"
+    "noRule": "No price",
+    "seeChanges": "See changes",
+    "applyTo": "Apply the new price to {{name}}",
+    "untickHint": "Untick a card to keep its current price. It stays at that price until you change it.",
+    "keptHint_one": "{{count}} card keeps its current price as a fixed price.",
+    "keptHint_other": "{{count}} cards keep their current price as a fixed price.",
+    "undo": "Undo",
+    "undone_one": "Put {{count}} card back to its old price",
+    "undone_other": "Put {{count}} cards back to their old prices"
   },
   "pricingPage": {
     "description": "Market prices, your selling rules, your buylist and every price change.",

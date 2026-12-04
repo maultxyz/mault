@@ -15,7 +15,9 @@ import {
   DECK_LINK_SOURCE_LABELS,
   parseCollectionCsv,
   type DeckLinkImport,
+  type PlayingCard,
 } from "@magic-vault/shared";
+import { CardSearchPicker } from "@/features/cards/components/card-search-picker";
 import { IconAlertTriangle, IconFileSpreadsheet } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
@@ -30,6 +32,12 @@ export function CollectionCsvImportDialog({
   const { t } = useTranslation("cards");
   const { preview, importRows } = useCollectionCsvImport(collectionGuid);
   const [file, setFile] = useState<CollectionCsvImportFile | null>(null);
+  const [fixingLineNumber, setFixingLineNumber] = useState<number | null>(null);
+  const fixingRow =
+    fixingLineNumber == null
+      ? null
+      : (file?.parsed.rows.find((row) => row.lineNumber === fixingLineNumber) ??
+        null);
   const rows = file?.parsed.rows ?? [];
   const previewResult = preview.data;
   const canImport =
@@ -40,6 +48,7 @@ export function CollectionCsvImportDialog({
 
   const reset = () => {
     setFile(null);
+    setFixingLineNumber(null);
     preview.reset();
     importRows.reset();
   };
@@ -69,6 +78,28 @@ export function CollectionCsvImportDialog({
       },
     });
     preview.mutate({ rows: deck.rows, includeMatchedRows: true });
+  };
+
+  const pickCardForRow = (lineNumber: number, card: PlayingCard) => {
+    if (!file) return;
+    const fixedRows = file.parsed.rows.map((row) =>
+      row.lineNumber === lineNumber
+        ? {
+            ...row,
+            name: card.name,
+            catalogId: card.id,
+            setCode: card.set ?? null,
+            setName: card.setName ?? null,
+            collectorNumber: card.collectorNumber ?? null,
+          }
+        : row,
+    );
+    setFile({ ...file, parsed: { ...file.parsed, rows: fixedRows } });
+    setFixingLineNumber(null);
+    preview.mutate({
+      rows: fixedRows,
+      includeMatchedRows: !!file.deckLinkSource,
+    });
   };
 
   const handleImport = async () => {
@@ -173,18 +204,60 @@ export function CollectionCsvImportDialog({
                       >
                         <ul className="mt-1 flex max-h-48 flex-col gap-0.5 overflow-y-auto">
                           {previewResult.unmatchedRows.map((row) => (
-                            <li key={row.lineNumber}>
-                              {t("importCsv.unmatchedLine", {
-                                line: row.lineNumber,
-                                quantity: row.quantity,
-                                name: [row.name, row.setCode, row.collectorNumber]
-                                  .filter(Boolean)
-                                  .join(" · "),
-                              })}
+                            <li
+                              key={row.lineNumber}
+                              className="flex items-center justify-between gap-2"
+                            >
+                              <span className="min-w-0">
+                                {t("importCsv.unmatchedLine", {
+                                  line: row.lineNumber,
+                                  quantity: row.quantity,
+                                  name: [row.name, row.setCode, row.collectorNumber]
+                                    .filter(Boolean)
+                                    .join(" · "),
+                                })}
+                              </span>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                className="shrink-0"
+                                aria-pressed={fixingLineNumber === row.lineNumber}
+                                aria-label={t("importCsv.pickCardFor", {
+                                  line: row.lineNumber,
+                                })}
+                                disabled={preview.isPending || importRows.isPending}
+                                onClick={() =>
+                                  setFixingLineNumber(
+                                    fixingLineNumber === row.lineNumber
+                                      ? null
+                                      : row.lineNumber,
+                                  )
+                                }
+                              >
+                                {t("importCsv.pickCard")}
+                              </Button>
                             </li>
                           ))}
                         </ul>
                       </Callout>
+                    )}
+                    {fixingRow && (
+                      <section className="flex min-h-0 flex-col gap-2">
+                        <h3 className="text-sm font-medium">
+                          {t("importCsv.pickCardTitle", {
+                            line: fixingRow.lineNumber,
+                            name: fixingRow.name,
+                          })}
+                        </h3>
+                        <CardSearchPicker
+                          key={fixingRow.lineNumber}
+                          collectionGuid={collectionGuid}
+                          initialQuery={fixingRow.name}
+                          onSelect={(card) =>
+                            pickCardForRow(fixingRow.lineNumber, card)
+                          }
+                        />
+                      </section>
                     )}
                   </>
                 )}

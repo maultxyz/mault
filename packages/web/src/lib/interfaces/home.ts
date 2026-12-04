@@ -28,3 +28,15 @@ export interface HomeValueChange {
 export interface ScanCalendarHeatmapProps {
   days: OrgOverviewDay[];
 }
+
+export type SetupChecklistStepKey = "collection" | "firstScan" | "sorter" | "sortingRules";
+
+export interface SetupChecklistStep {
+  key: SetupChecklistStepKey;
+  to: string;
+  isDone: boolean;
+}
+
+export interface HomeSetupChecklistProps {
+  cardCount: number;
+}

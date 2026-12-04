@@ -15,6 +15,8 @@ export interface CardPriceChangeInsert {
   source: CardPriceChangeSource;
   ruleId: string | null;
   ruleName: string | null;
+  runId?: string;
+  revertsRunId?: string;
 }
 
 export type CardPriceChangeDetails = Omit<
@@ -32,6 +34,7 @@ export interface CardPriceChangeContext {
   currency: string;
   source: CardPriceChangeSource;
   ruleNames: Map<string, string>;
+  runId?: string;
 }
 
 export interface EffectiveSellPrice {
@@ -46,3 +49,15 @@ export interface ManualSellPriceChanges {
   pricesAfter: Map<string, EffectiveSellPrice>;
   keepsRulePrice: boolean;
 }
+
+export interface RepriceRunChangeRow {
+  collectionCardId: number;
+  previousPrice: number | null;
+  nextPrice: number | null;
+  details: CardPriceChangeDetails;
+}
+
+export type RevertRepriceRunResult =
+  | { status: "reverted"; revertedCount: number }
+  | { status: "not-found" }
+  | { status: "already-reverted" };

@@ -10,7 +10,7 @@
   "steps": {
     "welcome": {
       "title": "Willkommen bei Mault",
-      "content": "Eine kurze Tour durch Scannen, Sammlungen und Sortierregeln. Du kannst jederzeit überspringen und die Tour später über die Einstellungen neu starten."
+      "content": "Eine kurze Tour durch Scannen, Sammlungen und Sortierregeln. Du kannst jederzeit überspringen und die Tour später über Konto neu starten."
     },
     "connectCamera": {
       "title": "Kamera verbinden",
@@ -53,7 +53,7 @@
     },
     "done": {
       "title": "Fertig!",
-      "content": "Das war die Tour. Du kannst sie jederzeit über Einstellungen > Geführte Tour neu starten."
+      "content": "Das war die Tour. Du kannst sie jederzeit über Konto > Geführte Tour neu starten."
     }
   },
   "sortingRulesTour": {

@@ -23,7 +23,7 @@ import { createOrgReadCache } from "../../lib/org-read-cache";
 import { listOwnerCardReservations } from "../../lib/card-reservations";
 import { inventoryCardSql } from "../../lib/inventory-sql";
 import { isListedOnMarketplaceSql, marketplaceListedAtSql } from "../../lib/marketplace-listings";
-import { summarizeOrder, toOrderLines } from "../../lib/orders";
+import { isOrderReadyToComplete, summarizeOrder, toOrderLines } from "../../lib/orders";
 import { loadOrgPricing } from "../../lib/price-source";
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import { isPlatformStaff, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
@@ -82,7 +82,7 @@ async function loadPicksOverview(
   return {
     openPickCount: picks.length,
     cardsToPick: picks.reduce((sum, pick) => sum + Math.max(pick.allocated - pick.picked, 0), 0),
-    readyToCompleteCount: picks.filter((pick) => pick.allocated > 0 && pick.picked >= pick.allocated)
+    readyToCompleteCount: rows.filter((row) => isOrderReadyToComplete(toOrderLines(row.lines)))
       .length,
     latestOpenPicks: picks.slice(0, BUSINESS_OVERVIEW_LATEST_ITEMS).map((pick) => ({
       guid: pick.guid,

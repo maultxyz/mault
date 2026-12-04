@@ -9,14 +9,24 @@ import { buildBinLevelLayout } from "@/lib/bin-machine-layout";
 import type { BinLevelGridProps } from "@/lib/interfaces/scanner";
 import { cn } from "@/lib/utils";
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useStorageLocations } from "@/features/storage/api/use-storage-locations";
+import { Callout } from "@/components/callout";
+import { useTranslation } from "react-i18next";
+import { EMPTY_BIN_INTO_LOCATION_PARAM } from "@/lib/constants/storage";
 
 export function BinLevelGrid({ className }: BinLevelGridProps) {
+  const { t } = useTranslation("storage");
   const levels = useBinFillLevels();
   const { configs, emptyBin, selectedSet } = useBinConfigs();
   const { activeCollection } = useCollections();
   const { routes } = useBinRoutes();
   const { lastRoutedBin } = useScannedCards();
   const [confirmBin, setConfirmBin] = useState<number | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedLocationGuid = searchParams.get(EMPTY_BIN_INTO_LOCATION_PARAM);
+  const { locations } = useStorageLocations();
+  const requestedLocation = locations.find((location) => location.guid === requestedLocationGuid);
   const catchAllBin = configs.find((c) => c.isCatchAll)?.binNumber;
   const disabledBins = new Set(
     configs
@@ -67,6 +77,11 @@ export function BinLevelGrid({ className }: BinLevelGridProps) {
 
   return (
     <>
+      {requestedLocation && (
+        <Callout variant="info" className="mb-2">
+          {t("emptyDialog.pickBinFor", { location: requestedLocation.name })}
+        </Callout>
+      )}
       <div className={cn("grid grid-cols-2", className)}>
         {layout.rows.flatMap((row, rowIndex) =>
           row.map((binNumber, slot) =>
@@ -90,13 +105,24 @@ export function BinLevelGrid({ className }: BinLevelGridProps) {
         binNumber={confirmBin}
         preferLocation={!!selectedSet?.isChaosMode}
         asksForLocation={!selectedSet?.isRepackMode}
+        requestedLocationGuid={requestedLocationGuid}
         collectionGuid={activeCollection?.guid}
         onOpenChange={(open) => {
           if (!open) setConfirmBin(null);
         }}
         onConfirm={async (options) => {
           if (confirmBin == null) return;
-          if (await emptyBin(confirmBin, options)) setConfirmBin(null);
+          if (!(await emptyBin(confirmBin, options))) return;
+          setConfirmBin(null);
+          if (requestedLocationGuid) {
+            setSearchParams(
+              (params) => {
+                params.delete(EMPTY_BIN_INTO_LOCATION_PARAM);
+                return params;
+              },
+              { replace: true },
+            );
+          }
         }}
       />
     </>

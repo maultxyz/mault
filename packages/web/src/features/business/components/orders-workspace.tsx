@@ -19,9 +19,10 @@ import { toast } from "@/lib/toast";
 import { useHotkeys } from "@/hooks/use-hotkeys";
 import {
   BUSINESS_LIST_SEARCH_MAX_LENGTH,
-  FULFILMENT_ORDER_STATUSES,
+  BUSINESS_LIST_STATUS_PARAM,
+  FULFILMENT_ORDER_LIST_FILTERS,
+  type FulfilmentOrderListFilter,
   type FulfilmentOrder,
-  type FulfilmentOrderStatus,
 } from "@magic-vault/shared";
 import { BusinessListFilters, BusinessStatusFilter } from "@/features/business/components/business-status-filter";
 import { useRef, useState } from "react";
@@ -58,7 +59,12 @@ export function OrdersWorkspace({ mobileBackToOverview }: OrdersWorkspaceProps) 
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedParam = searchParams.get(ORDER_PARAM);
   const [listSearch, setListSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<FulfilmentOrderStatus | null>(null);
+  const [statusFilter, setStatusFilter] = useState<FulfilmentOrderListFilter | null>(
+    () =>
+      FULFILMENT_ORDER_LIST_FILTERS.find(
+        (filter) => filter === searchParams.get(BUSINESS_LIST_STATUS_PARAM),
+      ) ?? null,
+  );
   const debouncedListSearch = useDebouncedValue(listSearch.trim(), BUSINESS_LIST_SEARCH_DEBOUNCE_MS);
   const {
     items: orders,
@@ -83,8 +89,8 @@ export function OrdersWorkspace({ mobileBackToOverview }: OrdersWorkspaceProps) 
         />
       }
       filter={
-        <BusinessStatusFilter<FulfilmentOrderStatus>
-          statuses={FULFILMENT_ORDER_STATUSES}
+        <BusinessStatusFilter<FulfilmentOrderListFilter>
+          statuses={FULFILMENT_ORDER_LIST_FILTERS}
           value={statusFilter}
           onChange={setStatusFilter}
           labelOf={(status) => t(`status.${status}`)}

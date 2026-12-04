@@ -74,6 +74,7 @@ export const PI_SCAN_CARD_EVENTS = [
 ] as const;
 
 export const STALE_DEVICE_THRESHOLD_DAYS = 30;
+export const STALE_DEVICE_ACKNOWLEDGED_STORAGE_KEY_PREFIX = "mault:stale-device-acknowledged:";
 
 export const CAMERA_IDEAL_WIDTH = 1920;
 export const CAMERA_IDEAL_HEIGHT = 1080;
@@ -396,6 +397,17 @@ export const STATION_TILE_ATTENTION_CLASS =
 
 export const SORTERS_GRID_CLASS =
   "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
+
+export const CATCH_ALL_WARNING_HIDDEN_STATUSES: ScannerStatus[] = [
+  "initializing",
+  "requesting-camera",
+  "error",
+  "settling",
+  "searching",
+  "paused",
+  "duplicate",
+  "no-match",
+];
 
 export const FLATBED_OVERRIDDEN_STATUSES: ScannerStatus[] = [
   "error",

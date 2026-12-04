@@ -18,7 +18,8 @@
     "accepted": "Terminé",
     "cancelled": "Annulé",
     "fulfilled": "Terminée",
-    "completed": "Terminé"
+    "completed": "Terminé",
+    "ready": "Prêtes à terminer"
   },
   "table": {
     "status": "Statut",
@@ -443,8 +444,6 @@
       "picked": "Prélevées",
       "revenue": "Chiffre d'affaires"
     },
-    "shortLines_one": "{{count}} ligne n'est pas entièrement en stock. Réattribuez après avoir scanné d'autres cartes, choisissez un remplacement dans le menu de la ligne, ou terminez avec ce que vous avez.",
-    "shortLines_other": "{{count}} lignes ne sont pas entièrement en stock. Réattribuez après avoir scanné d'autres cartes, choisissez des remplacements dans le menu de chaque ligne, ou terminez avec ce que vous avez.",
     "lines": "Cartes à sortir",
     "markPicked": "Prélevée",
     "pickLine": "Marquer tous les exemplaires de {{name}} comme sortis",
@@ -532,7 +531,16 @@
         "delete_other": "{{count}} préparations supprimées"
       },
       "pickTogether": "Préparer ensemble ({{count}})",
-      "packingSlips": "Bons de livraison ({{count}})"
+      "packingSlips": "Bons de livraison ({{count}})",
+      "complete": "Terminer ({{count}})",
+      "completeTitle_one": "Terminer {{count}} préparation ?",
+      "completeTitle_other": "Terminer {{count}} préparations ?",
+      "completeDescription_one": "Ses cartes prélevées sont marquées vendues et retirées de l'inventaire. Les préparations qui ne sont pas entièrement prélevées restent telles quelles.",
+      "completeDescription_other": "Leurs cartes prélevées sont marquées vendues et retirées de l'inventaire. Les préparations qui ne sont pas entièrement prélevées restent telles quelles.",
+      "completeConfirm_one": "Terminer {{count}} préparation",
+      "completeConfirm_other": "Terminer {{count}} préparations",
+      "completed_one": "{{count}} préparation terminée",
+      "completed_other": "{{count}} préparations terminées"
     },
     "batch": {
       "title": "Préparer ensemble",
@@ -608,7 +616,8 @@
         "printing": "Autre impression",
         "condition": "Autre état",
         "finish": "Autre finition"
-      }
+      },
+      "findFor": "Substitut pour {{name}}"
     },
     "packingSlips": {
       "print": "Imprimer le bon de livraison",
@@ -716,7 +725,15 @@
     },
     "fulfilDescriptionWithReservations_one": "{{count}} carte réservée est marquée prête à retirer et reste en stock jusqu'au passage du client. Les cartes non réservées quittent le stock : {{removed}}.",
     "fulfilDescriptionWithReservations_other": "{{count}} cartes réservées sont marquées prêtes à retirer et restent en stock jusqu'au passage du client. Les cartes non réservées quittent le stock : {{removed}}.",
-    "reservationCardsNote": "Les cartes réservées restent en stock et sont marquées prêtes à retirer."
+    "reservationCardsNote": "Les cartes réservées restent en stock et sont marquées prêtes à retirer.",
+    "pickedOf": "{{picked}} sur {{allocated}} prélevées",
+    "shortLinesSummary_one": "{{count}} ligne n'est pas entièrement en stock. Réattribuez après avoir scanné d'autres cartes, trouvez un substitut ou terminez avec ce que vous avez.",
+    "shortLinesSummary_other": "{{count}} lignes ne sont pas entièrement en stock. Réattribuez après avoir scanné d'autres cartes, trouvez des substituts ou terminez avec ce que vous avez.",
+    "walkKeys": {
+      "move": "Carte suivante",
+      "pick": "Prélevée",
+      "missing": "Introuvable"
+    }
   },
   "reports": {
     "noCostAccess": "Votre rôle ne permet pas de voir les coûts et les marges. Demandez à un propriétaire ou un admin de l'autoriser dans Réglages > Business.",
@@ -764,7 +781,8 @@
         "reason": "Motif",
         "changedBy": "Par"
       },
-      "cardMissing": "Cette carte n'est plus dans cette collection."
+      "cardMissing": "Cette carte n'est plus dans cette collection.",
+      "searchPlaceholder": "Rechercher par nom de carte"
     }
   },
   "activity": {
@@ -1193,7 +1211,9 @@
     "pullSectionDescription": "Ces clients sont les premiers de la file. Créez une préparation pour sortir leurs cartes du stock. Une fois terminée, les cartes sont prêtes à retirer.",
     "description": "Les cartes que vos clients ont réservées depuis vos catalogues boutique. Créez une préparation pour sortir les cartes d'un client : elles sont prêtes à retirer une fois la préparation terminée. Les personnes dans la file avancent quand une réservation est libérée ou expire.",
     "createPickFor_one": "Créer une préparation pour 1 carte réservée pour {{name}}",
-    "createPickFor_other": "Créer une préparation pour {{count}} cartes réservées pour {{name}}"
+    "createPickFor_other": "Créer une préparation pour {{count}} cartes réservées pour {{name}}",
+    "pickAllTogether_one": "Préparer {{count}} demande ensemble",
+    "pickAllTogether_other": "Préparer les {{count}} demandes ensemble"
   },
   "filters": {
     "status": "Statut",
@@ -1601,7 +1621,15 @@
     "apply_other": "Appliquer {{count}} nouveaux prix",
     "applied_one": "Prix recalculé pour {{count}} carte",
     "applied_other": "Prix recalculés pour {{count}} cartes",
-    "noRule": "Pas de prix"
+    "noRule": "Pas de prix",
+    "seeChanges": "Voir les changements",
+    "applyTo": "Appliquer le nouveau prix à {{name}}",
+    "untickHint": "Décochez une carte pour garder son prix actuel. Il reste ainsi jusqu'à ce que vous le changiez.",
+    "keptHint_one": "{{count}} carte garde son prix actuel comme prix fixe.",
+    "keptHint_other": "{{count}} cartes gardent leur prix actuel comme prix fixe.",
+    "undo": "Annuler",
+    "undone_one": "{{count}} carte remise à son ancien prix",
+    "undone_other": "{{count}} cartes remises à leurs anciens prix"
   },
   "pricingPage": {
     "description": "Prix du marché, vos règles de vente, votre liste de rachat et chaque changement de prix.",

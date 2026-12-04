@@ -46,6 +46,7 @@ export function EmptyBinToLocationDialog({
   dismissLabel,
   preferLocation = true,
   asksForLocation = true,
+  requestedLocationGuid,
   collectionGuid,
   onOpenChange,
   onConfirm,
@@ -77,17 +78,19 @@ export function EmptyBinToLocationDialog({
     preferLocation,
     isLocked,
     claimedLocationGuid: claimedLocation?.guid ?? null,
+    requestedLocationGuid,
   });
   latestRef.current = {
     locations,
     preferLocation,
     isLocked,
     claimedLocationGuid: claimedLocation?.guid ?? null,
+    requestedLocationGuid,
   };
 
   useEffect(() => {
     if (!open || locationsLoading) return;
-    const { locations, preferLocation, isLocked, claimedLocationGuid } =
+    const { locations, preferLocation, isLocked, claimedLocationGuid, requestedLocationGuid } =
       latestRef.current;
     const fallback =
       isLocked || !preferLocation
@@ -101,7 +104,13 @@ export function EmptyBinToLocationDialog({
       locations.some((l) => l.guid === claimedLocationGuid)
         ? claimedLocationGuid
         : null;
+    const requested =
+      requestedLocationGuid &&
+      locations.some((l) => l.guid === requestedLocationGuid)
+        ? requestedLocationGuid
+        : null;
     const lastUsed =
+      requested ??
       claimed ??
       (lastPicked && locations.some((l) => l.guid === lastPicked)
         ? lastPicked
@@ -113,11 +122,21 @@ export function EmptyBinToLocationDialog({
   }, [open, binNumber, locationsLoading, form]);
 
   const locationGuid = form.watch("locationGuid");
-  const overflowsClaim =
-    claimedLocation != null &&
-    locationGuid === claimedLocation.guid &&
-    claimedLocation.remainingSlots != null &&
-    binCardCount > claimedLocation.remainingSlots;
+  const chosenLocation = locations.find((l) => l.guid === locationGuid) ?? null;
+  const roomInChosenLocation =
+    claimedLocation && locationGuid === claimedLocation.guid
+      ? claimedLocation.remainingSlots
+      : chosenLocation?.capacity != null
+        ? Math.max(
+            0,
+            chosenLocation.capacity -
+              (chosenLocation.usedSlots ?? chosenLocation.cardCount),
+          )
+        : null;
+  const overflowingLocationName =
+    roomInChosenLocation != null && binCardCount > roomInChosenLocation
+      ? (chosenLocation?.name ?? claimedLocation?.name ?? null)
+      : null;
 
   const handleSubmit = async (values: EmptyBinLocationFormValues) => {
     if (!open) return;
@@ -169,6 +188,11 @@ export function EmptyBinToLocationDialog({
                     ? t("emptyDialog.lockedDescription", { bin: binNumber })
                     : t("emptyDialog.description"))}
           </DialogDescription>
+          {asksForLocation && binCardCount > 0 && (
+            <p className="text-xs text-foreground/70">
+              {t("emptyDialog.binCount", { bin: binNumber, count: binCardCount })}
+            </p>
+          )}
         </DialogHeader>
         <form
           id="empty-bin-location-form"
@@ -201,7 +225,19 @@ export function EmptyBinToLocationDialog({
                       <SelectContent>
                         {locations.map((location) => (
                           <SelectItem key={location.guid} value={location.guid}>
-                            {location.name}
+                            <span className="flex w-full items-center justify-between gap-3">
+                              <span className="truncate">{location.name}</span>
+                              <span className="shrink-0 text-xs text-foreground/70 tabular-nums">
+                                {location.capacity != null
+                                  ? t("emptyDialog.locationFill", {
+                                      used: location.usedSlots ?? location.cardCount,
+                                      capacity: location.capacity,
+                                    })
+                                  : t("emptyDialog.locationCount", {
+                                      count: location.cardCount,
+                                    })}
+                              </span>
+                            </span>
                           </SelectItem>
                         ))}
                         <SelectItem value={EMPTY_BIN_NEW_LOCATION}>
@@ -225,12 +261,12 @@ export function EmptyBinToLocationDialog({
                   })}
                 </p>
               )}
-              {overflowsClaim && claimedLocation && (
+              {overflowingLocationName && (
                 <Callout variant="warning" icon={IconAlertTriangle}>
                   {t("emptyDialog.claimOverflow", {
-                    location: claimedLocation.name,
+                    location: overflowingLocationName,
                     count: binCardCount,
-                    room: claimedLocation.remainingSlots,
+                    room: roomInChosenLocation,
                   })}
                 </Callout>
               )}

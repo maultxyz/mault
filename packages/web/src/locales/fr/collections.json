@@ -68,7 +68,9 @@
     "shareLink": "Partager le lien de la vue en direct",
     "printControlCard": "Imprimer une carte de contrôle",
     "viewStats": "Statistiques",
-    "actions": "Actions pour {{name}}"
+    "actions": "Actions pour {{name}}",
+    "nowActive": "Les scans vont maintenant dans {{name}}",
+    "openScanner": "Ouvrir le scanner"
   },
   "editDialog": {
     "title": "Modifier la collection",

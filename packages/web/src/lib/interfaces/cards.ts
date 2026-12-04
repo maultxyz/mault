@@ -48,6 +48,7 @@ export interface CardSearchPickerProps {
   initialQuery?: string;
   disabled?: boolean;
   onSelect: (card: PlayingCard) => void;
+  onTopResultChange?: (card: PlayingCard | null) => void;
 }
 
 export interface CardTileCaptionProps {
@@ -462,6 +463,9 @@ export interface SelectionActionBarProps {
   selectedCount: number;
   selectionLabel?: string;
   onClear: () => void;
+  onSelectAll?: () => void;
+  selectAllLabel?: string;
+  isSelectingAll?: boolean;
   children: ReactNode;
   className?: string;
 }
@@ -1171,4 +1175,24 @@ export interface PendingCardCorrection {
   currentCard: PlayingCard;
   correctedCard: PlayingCard;
   applyCorrection: () => void;
+}
+
+export interface ViewedCollectionBulkEdits {
+  confirmCard: (scanId: string) => void;
+  setCardsFoilType: (scanIds: string[], foilType: string | null) => void;
+  setCardsCondition: (scanIds: string[], condition: CardCondition) => void;
+  setCardsTags: (scanIds: string[], tags: CardTag[], enabled: boolean) => void;
+  removeCardsWithUndo: (scanIds: string[]) => void;
+}
+
+export interface RememberedCardView {
+  sortKey: string | null;
+  filters: CardFilters;
+}
+
+export interface RememberedCardViewOptions extends RememberedCardView {
+  collectionGuid: string | undefined;
+  activeFilterCount: number;
+  setSortKey: (sortKey: string | null) => void;
+  setFilters: (filters: CardFilters) => void;
 }

@@ -73,6 +73,7 @@ import type {
   PosExportRequest,
   PricingRule,
   RepriceRequest,
+  RevertedReprice,
   RepriceScope,
   SellPriceConfig,
   RepriceSummary,
@@ -159,7 +160,8 @@ export const businessKeys = {
     orgId: string | undefined,
     page: number,
     source: CardPriceChangeSource | null,
-  ) => [...businessKeys.reportsRoot(), "priceChanges", orgId, page, source] as const,
+    search: string,
+  ) => [...businessKeys.reportsRoot(), "priceChanges", orgId, page, source, search] as const,
   accuracyRoot: () => [...businessKeys.root(), "accuracy"] as const,
   accuracy: (collectionGuid: string | null, lotGuid: string | null) =>
     [
@@ -228,6 +230,10 @@ export const repricePreviewQueryOptions = (orgId: string | undefined, scope: Rep
 
 export function applyReprice(request: RepriceRequest) {
   return apiPost<Result<RepriceSummary>>("/api/business/reprice/apply", request);
+}
+
+export function revertReprice(runId: string) {
+  return apiPost<Result<RevertedReprice>>("/api/business/reprice/revert", { runId });
 }
 
 export function savePricingRule(rule: PricingRule) {
@@ -599,12 +605,14 @@ export const priceChangesQueryOptions = (
   orgId: string | undefined,
   page: number,
   source: CardPriceChangeSource | null,
+  search = "",
 ) =>
   queryOptions({
-    queryKey: businessKeys.priceChanges(orgId, page, source),
+    queryKey: businessKeys.priceChanges(orgId, page, source, search),
     queryFn: () => {
       const params = new URLSearchParams({ page: String(page) });
       if (source) params.set("source", source);
+      if (search) params.set("search", search);
       return apiGet<Result<CardPriceChangePage>>(
         `/api/business/price-changes?${params.toString()}`,
       ).then(unwrap);

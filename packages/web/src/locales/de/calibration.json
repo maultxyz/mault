@@ -575,6 +575,12 @@
       "body": "Diese Verzögerungen steuern, wie eine Karte von diesem Modul geschoben wird. Die Standardwerte passen für die meisten Sortierer. Ändere sie nur, wenn Karten geschoben werden, bevor die Klappe unten ist, oder der Schieber zu früh zurückfährt. Die Info-Symbole erklären jeden Wert.",
       "testHint": "Mit dem Schiebetest siehst du einen kompletten Schiebevorgang mit diesen Werten. Er läuft auf einem leeren Modul.",
       "offlineHint": "Schiebetests brauchen einen verbundenen Sortierer. Du kannst diese Werte später unter Sortierer einrichten anpassen."
+    },
+    "finished": {
+      "title": "Sortierer eingerichtet",
+      "description": "Richte als Nächstes die Kamera auf die Karte aus und lege dann fest, welche Karten in welches Fach kommen.",
+      "cameraSettings": "Kameraeinstellungen",
+      "sortingRules": "Sortierregeln"
     }
   },
   "connectionSettings": {

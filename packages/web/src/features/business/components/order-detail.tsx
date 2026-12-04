@@ -54,7 +54,10 @@ import {
 } from "@/features/business/lib/format";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { copyTextFromPromise } from "@/lib/clipboard";
-import { packingSlipsPath } from "@/lib/constants/business";
+import {
+  ORDER_SHORT_LINE_SUBSTITUTE_BUTTONS,
+  packingSlipsPath,
+} from "@/lib/constants/business";
 import type { OrderDetailProps } from "@/lib/interfaces/business";
 import { toast } from "@/lib/toast";
 import {
@@ -706,7 +709,39 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
 
       {isOpen && shortLines.length > 0 && (
         <Callout variant="warning" icon={IconAlertTriangle}>
-          {t("orders.shortLines", { count: shortLines.length })}
+          <div className="flex flex-col gap-2">
+            <span>{t("orders.shortLinesSummary", { count: shortLines.length })}</span>
+            {canAct && (
+            <div className="flex flex-wrap gap-1.5">
+              <Button
+                variant="outline"
+                disabled={pending}
+                onClick={() =>
+                  void act(
+                    () => allocateOrder(order.guid),
+                    t("orders.reallocated"),
+                  )
+                }
+              >
+                <IconRefresh />
+                {t("orders.reallocate")}
+              </Button>
+              {order.lines.map((line, index) =>
+                line.allocations.length < line.quantity &&
+                shortLines.indexOf(line) < ORDER_SHORT_LINE_SUBSTITUTE_BUTTONS ? (
+                  <Button
+                    key={index}
+                    variant="outline"
+                    onClick={() => setSubstituteLineIndex(index)}
+                  >
+                    <IconReplace />
+                    {t("orders.substitutes.findFor", { name: line.name })}
+                  </Button>
+                ) : null,
+              )}
+            </div>
+            )}
+          </div>
         </Callout>
       )}
 

@@ -182,7 +182,10 @@
     "pendingScanSaving": "Saving",
     "pendingScanSavingName": "Saving {{name}}",
     "moreUnmatched_one": "{{count}} more unmatched card",
-    "moreUnmatched_other": "{{count}} more unmatched cards"
+    "moreUnmatched_other": "{{count}} more unmatched cards",
+    "selectAll": "Select all",
+    "selectAllMatching_one": "Select all {{count}}",
+    "selectAllMatching_other": "Select all {{count}}"
   },
   "cardSelectDialog": {
     "defaultTitle": "Select Card",
@@ -665,8 +668,8 @@
         "empty": "That deck has no cards to import."
       }
     },
-    "button": "Import CSV",
-    "title": "Import cards from a CSV",
+    "button": "Import cards",
+    "title": "Import cards from a CSV or deck link",
     "description": "Upload a collection export from Moxfield, Archidekt, ManaBox, Deckbox, Dragon Shield, TCGplayer or any CSV with a card name column.",
     "detectedFormat": "Format: {{format}}.",
     "genericFormat": "generic CSV",
@@ -685,7 +688,12 @@
     "imported_one": "Imported {{count, compact}} card",
     "imported_other": "Imported {{count, compact}} cards",
     "previewFailed": "Couldn't check the file.",
-    "failed": "Couldn't import the cards."
+    "failed": "Couldn't import the cards.",
+    "pickCard": "Pick card",
+    "pickCardFor": "Pick the card for line {{line}}",
+    "pickCardTitle": "Line {{line}}: pick the card for {{name}}",
+    "importedWithSkipped_one": "Imported {{count, compact}} card. Unmatched rows left out: {{skipped}}.",
+    "importedWithSkipped_other": "Imported {{count, compact}} cards. Unmatched rows left out: {{skipped}}."
   },
   "cardTags": {
     "title": "Tags",

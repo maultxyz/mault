@@ -10,6 +10,7 @@ export const DEFAULT_SHARE_LINK_SHOWS_SCANS = true;
 export const DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT = true;
 export const DEFAULT_SHARE_LINK_REQUIRES_GUEST_ACCOUNT = false;
 export const SHARE_LINK_PURPOSES = ["view", "trade"] as const;
+export const SHARE_LINK_LABEL_MAX_LENGTH = 60;
 export const DEFAULT_SHARE_LINK_PURPOSE = "view";
 export const SHARE_LINK_GUEST_KEY_MIN_LENGTH = 16;
 export const SHARE_LINK_GUEST_KEY_MAX_LENGTH = 128;
