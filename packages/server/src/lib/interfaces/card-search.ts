@@ -95,6 +95,7 @@ export interface CardSearchAdapter {
   defaultUrl: string;
   urlForLang?(lang: string): string;
   normalizeStored(raw: unknown, id: string, lang: string): PlayingCard | null;
+  priceRefreshDataSql?: SQL;
   rarePrintingSql?: SQL;
   promoPrintingSql?: SQL;
   printedLanguageCodeSql?: SQL;

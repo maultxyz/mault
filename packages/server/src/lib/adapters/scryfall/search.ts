@@ -1,11 +1,13 @@
 import type { PlayingCard } from "@magic-vault/shared";
 import type { CardSearchAdapter } from "../../interfaces/card-search";
 import {
+  SCRYFALL_FACE_KEYS_UNUSED_BY_PRICING,
   SCRYFALL_FOIL_TYPES_BY_FINISH,
   SCRYFALL_FOIL_TYPES_BY_TCGPLAYER_VARIANT,
+  SCRYFALL_KEYS_UNUSED_BY_PRICING,
   SCRYFALL_LIST_SET_CODES,
 } from "../../constants/card-search";
-import { sql } from "drizzle-orm";
+import { sql, type SQL } from "drizzle-orm";
 import { SCRYFALL_DEFAULT_URL } from "../../constants/urls";
 import { scryfallFoilPrintingVariants } from "./foil-printings";
 import { scryfallPrintingMarkGroups } from "../../printing-marks/groups";
@@ -35,6 +37,13 @@ function foilOnlyFoilTypeOf(raw: ScryfallApiCard): string | undefined {
   const finishes = raw.finishes ?? [];
   return finishes.length === 1 ? SCRYFALL_FOIL_TYPES_BY_FINISH[finishes[0]] : undefined;
 }
+
+function textArraySql(values: string[]): SQL {
+  return sql`ARRAY[${sql.join(values.map((value) => sql`${value}`), sql`, `)}]::text[]`;
+}
+
+const KEYS_UNUSED_BY_PRICING_SQL = textArraySql(SCRYFALL_KEYS_UNUSED_BY_PRICING);
+const FACE_KEYS_UNUSED_BY_PRICING_SQL = textArraySql(SCRYFALL_FACE_KEYS_UNUSED_BY_PRICING);
 
 function normalizeScryfallCard(rawInput: ScryfallApiCard): PlayingCard {
   const raw = withPrintedFields(rawInput);
@@ -78,6 +87,12 @@ function normalizeScryfallCard(rawInput: ScryfallApiCard): PlayingCard {
 export const scryfallAdapter: CardSearchAdapter = {
   defaultUrl: SCRYFALL_DEFAULT_URL,
   normalizeStored: (raw) => normalizeScryfallCard(raw as ScryfallApiCard),
+  priceRefreshDataSql: sql`CASE WHEN jsonb_typeof(data->'card_faces') = 'array'
+    THEN jsonb_set(data - ${KEYS_UNUSED_BY_PRICING_SQL}, '{card_faces}', (
+      SELECT jsonb_agg(face - ${FACE_KEYS_UNUSED_BY_PRICING_SQL} ORDER BY position)
+      FROM jsonb_array_elements(data->'card_faces') WITH ORDINALITY AS faces(face, position)
+    ))
+    ELSE data - ${KEYS_UNUSED_BY_PRICING_SQL} END`,
   rarePrintingSql: sql`((data->>'promo') = 'true' OR lower(set_code) IN (${sql.join(
     SCRYFALL_LIST_SET_CODES.map((code) => sql`${code}`),
     sql`, `,

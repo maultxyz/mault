@@ -12,6 +12,33 @@ export const DUPLICATE_PRINTING_MAX_DISTANCE = 0.02;
 
 export const SCRYFALL_LIST_SET_CODES = ["plst", "ulst"];
 
+export const SCRYFALL_KEYS_UNUSED_BY_PRICING = [
+  "all_parts",
+  "related_uris",
+  "legalities",
+  "purchase_uris",
+  "image_uris",
+  "oracle_text",
+  "printed_text",
+  "flavor_text",
+  "preview",
+  "prints_search_uri",
+  "rulings_uri",
+  "set_search_uri",
+  "uri",
+  "set_uri",
+  "scryfall_set_uri",
+  "scryfall_uri",
+  "artist_ids",
+];
+
+export const SCRYFALL_FACE_KEYS_UNUSED_BY_PRICING = [
+  "image_uris",
+  "oracle_text",
+  "printed_text",
+  "flavor_text",
+];
+
 export const SCRYFALL_ETCHED_FINISH = "etched";
 
 export const SCRYFALL_FOIL_TYPES_BY_TCGPLAYER_VARIANT: Record<string, string> = {
@@ -238,6 +265,8 @@ export const CARD_MATCH_HALFVEC_MIN_PGVECTOR_VERSION = "0.7.0";
 export const CARD_MATCH_INDEX_WARMUP_CONCURRENCY = 3;
 export const CARD_MATCH_INDEX_PI_WARMUP_CONCURRENCY = 1;
 export const CARD_MATCH_INDEX_REVALIDATE_MS = 60_000;
+export const CARD_MATCH_INDEX_RELOAD_QUIET_MS = 5 * 60_000;
+export const CARD_MATCH_INDEX_RELOAD_MAX_DELAY_MS = 30 * 60_000;
 export const CARD_MATCH_INDEX_LOAD_WAIT_MS = 15_000;
 export const CARD_MATCH_GAME_LANGS_CACHE_MAX_ENTRIES = 100;
 export const CARD_MATCH_INDEX_ROWS_PER_EVENT_LOOP_TURN = 2_000;

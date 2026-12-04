@@ -213,6 +213,7 @@ pnpm + Turborepo, one root `.env`:
 - Grids never sort by a game's own price fields: `cardSortableFields` adds `$price.usd`/`$price.eur`.
 - `scripts/sync-prices.ts` is scheduled only (hosted: `price-sync.yml`). TCGplayer prices come from TCGTracking per set, refetched only when its modified markers change.
 - `card_price_history` (cents, one row per card and UTC day, only changed rows) is written only by `refreshCardPrices`; clients fill gaps with `cardPriceHistorySeries`.
+- `refreshCardPrices` reads `cards.data` through the adapter's `priceRefreshDataSql` when set (Scryfall drops `SCRYFALL_KEYS_UNUSED_BY_PRICING`, ~74% of the bytes): pricing that starts reading one of those raw keys must take it off the list.
 
 ## Scanning
 
@@ -225,7 +226,7 @@ Scan timing diagnostics are opt-in and org-scoped, retain at most 500 records in
 - Matching is in-memory (`lib/card-match-index.ts`, brute-force cosine per game and lang, never SQL). `cardDistanceSql` only scores an explicit id list; a new SQL nearest-neighbour query needs its own index and `hnsw.iterative_scan`.
 - Segments hold int8 embeddings and interned text: read rows via `cardIdOfRow`/`nameOfRow`/`setCodeOfRow`/`collectorNumberOfRow`.
 - Identify's nearest-face search runs in `worker_threads` (`lib/card-match-search-pool.ts`, `CARD_MATCH_SEARCH_WORKERS`, 0 keeps it on the main thread). The arrays in `CARD_MATCH_ARRAYS_SHARED_WITH_WORKERS` must stay `SharedArrayBuffer`-backed or the search falls back to the main thread; `card-match-worker.ts` is its own tsup entry and imports only `card-match-nearest.ts`.
-- Loading uses `backgroundLoadDb` (own pool, intentional RLS bypass). A 60 s signature check reloads changed games; `refreshStoredData` sets `updated_at` so other processes notice.
+- Loading uses `backgroundLoadDb` (own pool, intentional RLS bypass). A 60 s signature check reloads changed games once their signature has been stable for `CARD_MATCH_INDEX_RELOAD_QUIET_MS` (at most `CARD_MATCH_INDEX_RELOAD_MAX_DELAY_MS` late), since runner-side syncs and printing-mark batches change it every minute and each reload pulls the whole segment; `refreshStoredData` sets `updated_at` so other processes notice.
 - Snapshots (`lib/card-match-snapshots.ts`): bump `CARD_MATCH_SNAPSHOT_FORMAT_VERSION` when segment fields, quantization or interning change.
 - Adapter match flags are stored on `cards` and refilled in the background when stale; sync never writes them, so every write to `data`, `set_code` or `card_id` must set `updated_at`.
 - Regular printings beat promos and list reprints (`rarePrintingSql`, `regular-printing-preference.ts`): a promo never wins on image alone. A confident printing mark or explicit preferred set still wins.
