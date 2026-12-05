@@ -2510,6 +2510,7 @@
     "deleteFailed": "Couldn't delete the storage location",
     "saveFailed": "Couldn't save the storage location",
     "nameTaken": "A storage location with that name already exists.",
+    "limitReached": "Your organization can have up to {{max}} storage locations. Delete some to add more.",
     "noCardsDescription": "Add a card by name, or scan cards straight into this location.",
     "notFoundTitle": "Location not found",
     "notFoundDescription": "It may have been deleted, or you no longer have access to it.",

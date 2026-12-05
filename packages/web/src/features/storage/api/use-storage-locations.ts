@@ -29,7 +29,12 @@ import type {
   RemoveCardFromLocationInput,
 } from "@/lib/interfaces/storage";
 import { toast } from "@/lib/toast";
-import { withCardTags, type CardTag } from "@magic-vault/shared";
+import {
+  STORAGE_LOCATION_LIMIT_REACHED_ERROR_CODE,
+  withCardTags,
+  type CardTag,
+  type StorageLocationCreateResult,
+} from "@magic-vault/shared";
 import type {
   CardCondition,
   PlayingCard,
@@ -79,11 +84,18 @@ export function useStorageLocations({ withList = true } = {}) {
     return true;
   };
 
+  const toastCreateFailure = (result: StorageLocationCreateResult<unknown>) =>
+    toast.error(
+      result.errorCode === STORAGE_LOCATION_LIMIT_REACHED_ERROR_CODE
+        ? t("toasts.limitReached", { max: result.storageLocationLimit })
+        : (result.message ?? t("toasts.failed")),
+    );
+
   const createMutation = useMutation({
     mutationFn: createStorageLocation,
     onSuccess: (result) => {
       if (!result.success || !result.data) {
-        toast.error(result.message ?? t("toasts.failed"));
+        toastCreateFailure(result);
         return;
       }
       invalidateAll();
@@ -107,7 +119,7 @@ export function useStorageLocations({ withList = true } = {}) {
     mutationFn: createStorageLocationSeries,
     onSuccess: (result) => {
       if (!result.success || !result.data) {
-        toast.error(result.message ?? t("toasts.failed"));
+        toastCreateFailure(result);
         return;
       }
       invalidateAll();

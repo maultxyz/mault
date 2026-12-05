@@ -4,7 +4,7 @@ import {
   type ShareLinkLengths,
 } from "@magic-vault/shared";
 import { eq } from "drizzle-orm";
-import { db } from "../db";
+import { db, type Transaction } from "../db";
 import { platformShareLinkSettings } from "../db/schema";
 import { PLATFORM_SHARE_LINK_SETTINGS_ID } from "./constants/share-link-lengths";
 
@@ -39,16 +39,16 @@ export async function refreshShareLinkLengths(): Promise<ShareLinkLengths> {
 }
 
 export async function saveShareLinkLengths(
+  tx: Transaction,
   lengths: ShareLinkLengths,
-): Promise<ShareLinkLengths> {
+): Promise<void> {
   const values = {
     id: PLATFORM_SHARE_LINK_SETTINGS_ID,
     ...lengths,
     updatedAt: new Date(),
   };
-  await db
+  await tx
     .insert(platformShareLinkSettings)
     .values(values)
     .onConflictDoUpdate({ target: platformShareLinkSettings.id, set: values });
-  return refreshShareLinkLengths();
 }

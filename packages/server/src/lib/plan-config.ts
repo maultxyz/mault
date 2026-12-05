@@ -15,6 +15,7 @@ import { db, type Transaction } from "../db";
 import { orgBilling, planSettings } from "../db/schema";
 import { currentPreviewPlan } from "./plan-preview";
 import { refreshPricingMode } from "./pricing-mode";
+import { refreshAppLimits } from "./app-limits";
 import { refreshShareLinkLengths } from "./share-link-lengths";
 import { refreshFeatureFlags } from "./feature-flags";
 import { PLAN_CONFIG_LOAD_RETRY_MS } from "./constants/timing";
@@ -199,6 +200,7 @@ export async function refreshPlanConfig(): Promise<PlanConfig> {
     db.select().from(planSettings),
     refreshPricingMode(),
     refreshShareLinkLengths(),
+    refreshAppLimits(),
     refreshFeatureFlags(),
   ]);
   const defaults = defaultPlanConfig();

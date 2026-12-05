@@ -10,7 +10,7 @@
     "discord": "Discord",
     "sounds": "Sons",
     "shortLinks": "Liens courts",
-    "shareLinks": "Liens de partage",
+    "appSettings": "Réglages de l'app",
     "hardware": "Matériel",
     "developer": "Développeur",
     "whatsNew": "Nouveautés",
@@ -747,10 +747,6 @@
   "shareLinkLengths": {
     "heading": "Durée des liens de partage",
     "description": "Combien de temps durent les nouveaux liens de suivi et d'échange. Une durée plus courte raccourcit aussi les liens déjà partagés. Une durée plus longue s'applique aux liens créés après l'enregistrement.",
-    "restoreDefaults": "Rétablir les valeurs par défaut",
-    "saved": "Durées des liens de partage enregistrées.",
-    "saveFailed": "Impossible d'enregistrer les durées des liens de partage.",
-    "loadFailed": "Impossible de charger les durées des liens de partage.",
     "fields": {
       "tradeLinkHours": {
         "label": "Liens d'échange (heures)",
@@ -763,6 +759,23 @@
       "monitorLinkExpiryDays": {
         "label": "Choix pour les liens de suivi (jours)",
         "description": "Les durées proposées aux offres avec des liens de suivi plus longs, séparées par des virgules. Jusqu'à {{maxOptions}} choix de 1 à {{maxDays}} jours. La plus longue limite aussi les liens déjà partagés."
+      }
+    }
+  },
+  "appSettings": {
+    "heading": "Réglages de l'app",
+    "restoreDefaults": "Rétablir les valeurs par défaut",
+    "saved": "Réglages de l'app enregistrés.",
+    "saveFailed": "Impossible d'enregistrer les réglages de l'app.",
+    "loadFailed": "Impossible de charger les réglages de l'app."
+  },
+  "appLimits": {
+    "heading": "Limites",
+    "description": "Plafonds appliqués à chaque organisation. Baisser une limite ne supprime jamais rien : les organisations au-dessus ne peuvent simplement plus en ajouter.",
+    "fields": {
+      "storageLocationsPerOrg": {
+        "label": "Emplacements de rangement par organisation",
+        "description": "Nombre d'emplacements qu'une organisation peut avoir. Jusqu'à {{max}}."
       }
     }
   },

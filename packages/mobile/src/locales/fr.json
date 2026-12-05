@@ -2510,6 +2510,7 @@
     "deleteFailed": "Impossible de supprimer l'emplacement",
     "saveFailed": "Impossible d'enregistrer l'emplacement",
     "nameTaken": "Un emplacement porte déjà ce nom.",
+    "limitReached": "Votre organisation peut avoir jusqu'à {{max}} emplacements. Supprimez-en pour en ajouter d'autres.",
     "noCardsDescription": "Ajoutez une carte par son nom ou scannez des cartes directement dans cet emplacement.",
     "notFoundTitle": "Emplacement introuvable",
     "notFoundDescription": "Il a peut-être été supprimé, ou tu n'y as plus accès.",

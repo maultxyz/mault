@@ -20,7 +20,7 @@ import { errorReportingTestRoute } from "./error-reporting-test";
 import { scanMetricsRoute } from "./scan-metrics";
 import { scanVectorizeStatsRoute } from "./scan-vectorize-stats";
 import { shortLinksRoute } from "./short-links";
-import { shareLinkLengthsRoute } from "./share-link-lengths";
+import { appSettingsRoute } from "./app-settings";
 import { featureFlagsRoute } from "./feature-flags";
 import { subscriptionSummaryRoute } from "./subscription-summary";
 import { syncApiKeysRoute } from "./sync-api-keys";
@@ -60,7 +60,7 @@ const router = new Hono<AppEnv>()
   .route("/", foilLabelsRoute)
   .route("/", apiUsageRoute)
   .route("/", shortLinksRoute)
-  .route("/", shareLinkLengthsRoute)
+  .route("/", appSettingsRoute)
   .route("/", featureFlagsRoute)
   .route("/", featureHighlightsAdminRoute)
   .route("/", contentReportsRoute);

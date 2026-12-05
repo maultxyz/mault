@@ -39,6 +39,7 @@ import {
   isLargeBulkAction,
   runsLargeBulkActionsInBackground,
 } from "../../lib/bulk-jobs/queue";
+import { storageLocationLimitReachedResult } from "../../lib/storage-location-limit";
 import {
   ensureStorageLabelLinks,
   forgetDeletedStorageLocationLinks,
@@ -393,6 +394,8 @@ const router = new Hono<AppEnv>()
         );
       const takenNames = new Set(taken.map((row) => row.name.toLowerCase()));
       const newNames = names.filter((name) => !takenNames.has(name.toLowerCase()));
+      const limitReached = await storageLocationLimitReachedResult(tx, orgId, newNames.length);
+      if (limitReached) return limitReached;
       const created =
         newNames.length > 0
           ? await tx
@@ -436,6 +439,8 @@ const router = new Hono<AppEnv>()
       if (await locationNameTaken(tx, orgId, name)) {
         return { success: false, message: STORAGE_LOCATION_NAME_TAKEN_MESSAGE };
       }
+      const limitReached = await storageLocationLimitReachedResult(tx, orgId, 1);
+      if (limitReached) return limitReached;
       const [created] = await tx
         .insert(storageLocations)
         .values({

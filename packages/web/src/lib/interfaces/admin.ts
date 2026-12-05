@@ -201,3 +201,5 @@ export interface CustomShortLinkDialogProps {
   link: CustomShortLink | null;
   onSaved: () => Promise<unknown>;
 }
+
+export type AppSettingsSection = "shareLinks" | "limits";

@@ -10,7 +10,7 @@
     "discord": "Discord",
     "sounds": "Sounds",
     "shortLinks": "Short links",
-    "shareLinks": "Share links",
+    "appSettings": "App settings",
     "hardware": "Hardware",
     "developer": "Developer",
     "whatsNew": "What's new",
@@ -747,10 +747,6 @@
   "shareLinkLengths": {
     "heading": "Share link lengths",
     "description": "How long new monitor and trade links last. A shorter length also cuts links that are already shared. A longer one applies to links made after you save.",
-    "restoreDefaults": "Restore defaults",
-    "saved": "Share link lengths saved.",
-    "saveFailed": "Couldn't save the share link lengths.",
-    "loadFailed": "Couldn't load the share link lengths.",
     "fields": {
       "tradeLinkHours": {
         "label": "Trade links (hours)",
@@ -763,6 +759,23 @@
       "monitorLinkExpiryDays": {
         "label": "Monitor link choices (days)",
         "description": "The lengths plans with longer monitor links can pick from, separated by commas. Up to {{maxOptions}} choices of 1 to {{maxDays}} days. The longest one also caps links already shared."
+      }
+    }
+  },
+  "appSettings": {
+    "heading": "App settings",
+    "restoreDefaults": "Restore defaults",
+    "saved": "App settings saved.",
+    "saveFailed": "Couldn't save the app settings.",
+    "loadFailed": "Couldn't load the app settings."
+  },
+  "appLimits": {
+    "heading": "Limits",
+    "description": "Caps that apply to every organization. Lowering a limit never removes anything: organizations already over it just can't add more.",
+    "fields": {
+      "storageLocationsPerOrg": {
+        "label": "Storage locations per organization",
+        "description": "How many storage locations one organization can have. Up to {{max}}."
       }
     }
   },

@@ -87,6 +87,7 @@
   },
   "toasts": {
     "failed": "Impossible de mettre à jour les emplacements",
+    "limitReached": "Votre organisation peut avoir jusqu'à {{max}} emplacements. Supprimez-en pour en ajouter d'autres.",
     "cardRemoved": "Carte retirée de son emplacement",
     "cardRemovedFromCollection": "Carte retirée de son emplacement et de la collection",
     "correctFailed": "Impossible de corriger la carte",

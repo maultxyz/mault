@@ -10,7 +10,7 @@
     "discord": "Discord",
     "sounds": "Sounds",
     "shortLinks": "Kurzlinks",
-    "shareLinks": "Freigabelinks",
+    "appSettings": "App-Einstellungen",
     "hardware": "Hardware",
     "developer": "Entwickler",
     "whatsNew": "Neuigkeiten",
@@ -747,10 +747,6 @@
   "shareLinkLengths": {
     "heading": "Laufzeit von Freigabelinks",
     "description": "Wie lange neue Monitor- und Tausch-Links gelten. Eine kürzere Laufzeit kürzt auch bereits geteilte Links. Eine längere gilt für Links, die nach dem Speichern erstellt werden.",
-    "restoreDefaults": "Standardwerte wiederherstellen",
-    "saved": "Laufzeiten der Freigabelinks gespeichert.",
-    "saveFailed": "Die Laufzeiten der Freigabelinks konnten nicht gespeichert werden.",
-    "loadFailed": "Die Laufzeiten der Freigabelinks konnten nicht geladen werden.",
     "fields": {
       "tradeLinkHours": {
         "label": "Tausch-Links (Stunden)",
@@ -763,6 +759,23 @@
       "monitorLinkExpiryDays": {
         "label": "Auswahl für Monitor-Links (Tage)",
         "description": "Die Laufzeiten, aus denen Tarife mit längeren Monitor-Links wählen, durch Kommas getrennt. Bis zu {{maxOptions}} Werte von 1 bis {{maxDays}} Tagen. Die längste begrenzt auch bereits geteilte Links."
+      }
+    }
+  },
+  "appSettings": {
+    "heading": "App-Einstellungen",
+    "restoreDefaults": "Standardwerte wiederherstellen",
+    "saved": "App-Einstellungen gespeichert.",
+    "saveFailed": "Die App-Einstellungen konnten nicht gespeichert werden.",
+    "loadFailed": "Die App-Einstellungen konnten nicht geladen werden."
+  },
+  "appLimits": {
+    "heading": "Grenzen",
+    "description": "Obergrenzen für jede Organisation. Eine niedrigere Grenze entfernt nie etwas: Organisationen darüber können nur nichts mehr hinzufügen.",
+    "fields": {
+      "storageLocationsPerOrg": {
+        "label": "Lagerorte pro Organisation",
+        "description": "Wie viele Lagerorte eine Organisation haben kann. Bis zu {{max}}."
       }
     }
   },

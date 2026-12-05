@@ -2510,6 +2510,7 @@
     "deleteFailed": "Der Lagerort konnte nicht gelöscht werden",
     "saveFailed": "Der Lagerort konnte nicht gespeichert werden",
     "nameTaken": "Es gibt bereits einen Lagerort mit diesem Namen.",
+    "limitReached": "Deine Organisation kann bis zu {{max}} Lagerorte haben. Lösche welche, um neue hinzuzufügen.",
     "noCardsDescription": "Füge eine Karte per Namen hinzu oder scanne Karten direkt in diesen Lagerort.",
     "notFoundTitle": "Lagerort nicht gefunden",
     "notFoundDescription": "Er wurde vielleicht gelöscht, oder du hast keinen Zugriff mehr darauf.",

@@ -2,17 +2,18 @@ import {
   BROWSER_SYNC_PARALLEL,
   DELETED_ITEM_TYPES,
   SYNC_VECTORIZE_CONCURRENCY_MAX,
+  DEFAULT_APP_LIMITS,
   DEFAULT_SHARE_LINK_LENGTHS,
   type AdminCacheOrgFormValues,
   type CustomShortLinkFormValues,
   type SyncState,
 } from "@magic-vault/shared";
-import { shareLinkLengthsToFormValues } from "@/features/admin/lib/share-link-lengths-form";
+import { appSettingsToFormValues } from "@/features/admin/lib/app-settings-form";
 import { featureFlagsToFormValues } from "@/features/admin/lib/feature-flags-form";
 import type { FeatureFlagsFormValues } from "@/schemas/feature-flags.schema";
 import { defaultFeatureFlagSettings } from "@magic-vault/shared";
-import type { ShareLinkLengthsFormValues } from "@/schemas/share-link-lengths.schema";
-import type { DeletedItemTypeFilter } from "@/lib/interfaces/admin";
+import type { AppSettingsFormValues } from "@/schemas/app-settings.schema";
+import type { AppSettingsSection, DeletedItemTypeFilter } from "@/lib/interfaces/admin";
 import type { PlatformDiscordChannelsFormValues } from "@/schemas/platform-discord-channels.schema";
 import type { PlatformDiscordLinkedRoleFormValues } from "@/schemas/platform-discord-linked-role.schema";
 import type { PlatformStatsFormValues } from "@/schemas/platform-stats.schema";
@@ -22,7 +23,7 @@ import {
   IconCards,
   IconCreditCard,
   IconLink,
-  IconClockShare,
+  IconAdjustments,
   IconFlag,
   IconMessageReport,
   IconMusic,
@@ -89,13 +90,22 @@ export const FEATURE_FLAGS_QUERY_KEY = ["admin", "feature-flags"] as const;
 export const EMPTY_FEATURE_FLAGS_FORM: FeatureFlagsFormValues = featureFlagsToFormValues(
   defaultFeatureFlagSettings(),
 );
-export const SHARE_LINK_LENGTHS_QUERY_KEY = ["admin", "share-link-lengths"] as const;
-export const EMPTY_SHARE_LINK_LENGTHS_FORM: ShareLinkLengthsFormValues =
-  shareLinkLengthsToFormValues(DEFAULT_SHARE_LINK_LENGTHS);
+export const APP_SETTINGS_QUERY_KEY = ["admin", "app-settings"] as const;
+export const EMPTY_APP_SETTINGS_FORM: AppSettingsFormValues = appSettingsToFormValues({
+  shareLinkLengths: DEFAULT_SHARE_LINK_LENGTHS,
+  limits: DEFAULT_APP_LIMITS,
+});
 export const SHARE_LINK_HOURS_FIELDS = [
   "tradeLinkHours",
   "restrictedShareLinkHours",
-] as const satisfies readonly (keyof ShareLinkLengthsFormValues)[];
+] as const satisfies readonly (keyof AppSettingsFormValues)[];
+export const APP_SETTINGS_SECTION_FIELDS: Record<
+  AppSettingsSection,
+  readonly (keyof AppSettingsFormValues)[]
+> = {
+  shareLinks: [...SHARE_LINK_HOURS_FIELDS, "monitorLinkExpiryDaysText"],
+  limits: ["storageLocationsPerOrg"],
+};
 
 export const ADMIN_SECTIONS = [
   {
@@ -148,9 +158,9 @@ export const ADMIN_SECTIONS = [
     showsOnMobile: false,
   },
   {
-    path: "share-links",
-    icon: IconClockShare,
-    labelKey: "sections.shareLinks",
+    path: "app-settings",
+    icon: IconAdjustments,
+    labelKey: "sections.appSettings",
     adminOnly: true,
     showsOnMobile: false,
   },

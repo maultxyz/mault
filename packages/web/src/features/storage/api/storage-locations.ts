@@ -21,6 +21,7 @@ import type {
   StorageLocationBulkResult,
   StorageLocationBulkUpdateInput,
   StorageLabelLink,
+  StorageLocationCreateResult,
 } from "@magic-vault/shared";
 import { STORAGE_CARDS_PAGE_SIZE_MAX } from "@magic-vault/shared";
 import { cardsQueryParams } from "@/features/collections/api/collection-cards";
@@ -303,13 +304,13 @@ export const cardStorageLocationQueryOptions = (
 
 export function createStorageLocation(
   input: StorageLocationSettingsInput,
-): Promise<Result<{ guid: string }>> {
+): Promise<StorageLocationCreateResult<{ guid: string }>> {
   return apiPost("/api/storage-locations", input);
 }
 
 export function createStorageLocationSeries(
   input: StorageLocationSeriesInput,
-): Promise<Result<StorageLocationSeriesResult>> {
+): Promise<StorageLocationCreateResult<StorageLocationSeriesResult>> {
   return apiPost("/api/storage-locations/series", input);
 }
 

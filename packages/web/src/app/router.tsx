@@ -271,9 +271,9 @@ const AdminShortLinksPage = lazyRoute(
     ["admin"],
   ),
 );
-const AdminShareLinksPage = lazyRoute(
+const AdminAppSettingsPage = lazyRoute(
   withNamespaces(
-    () => import("@/app/routes/app/admin/share-links"),
+    () => import("@/app/routes/app/admin/app-settings"),
     ["admin"],
   ),
 );
@@ -848,8 +848,8 @@ export const routes: RouteObject[] = [
                         element: <AdminGuard />,
                         children: [
                           {
-                            path: "share-links",
-                            element: <AdminShareLinksPage />,
+                            path: "app-settings",
+                            element: <AdminAppSettingsPage />,
                           },
                         ],
                       },
