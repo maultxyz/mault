@@ -13,7 +13,12 @@ import {
   closeMonitorLinkStreams,
   forgetVerifiedMonitorLinks,
 } from "../../lib/monitor-links";
-import { issueShareLink, revokeShareLinksForSubject } from "../../lib/share-links";
+import {
+  hasReachedShareLinkLimit,
+  issueShareLink,
+  revokeShareLinksForSubject,
+  shareLinkLimitReachedResult,
+} from "../../lib/share-links";
 import {
   allowsLongShareLinks,
   parseShareLinkExpiryDays,
@@ -84,12 +89,21 @@ export const monitorLinkRoute = new Hono<AppEnv>()
       ? requestedLabel
       : null;
     const link = await auditedQuery(c, async (tx, audit) => {
-      const collection = await tx.query.collections.findFirst({
-        where: (t, { eq, and }) =>
-          and(eq(t.guid, guid), eq(t.orgId, orgId), eq(t.isDeleted, false)),
-        columns: { id: true, monitorLinkVersion: true },
-      });
+      const [collection] = await tx
+        .select({ id: collections.id, monitorLinkVersion: collections.monitorLinkVersion })
+        .from(collections)
+        .where(
+          and(
+            eq(collections.guid, guid),
+            eq(collections.orgId, orgId),
+            eq(collections.isDeleted, false),
+          ),
+        )
+        .for("update");
       if (!collection) return null;
+      if (await hasReachedShareLinkLimit(tx, orgId, "collection", guid)) {
+        return "limitReached" as const;
+      }
       const allowsLongLinks = await allowsLongShareLinks(tx, orgId);
       return issueShareLink(tx, audit, {
         orgId,
@@ -109,6 +123,9 @@ export const monitorLinkRoute = new Hono<AppEnv>()
     });
     if (!link) {
       return c.json({ success: false, message: "Collection not found." }, 404);
+    }
+    if (link === "limitReached") {
+      return c.json(shareLinkLimitReachedResult("collection"));
     }
     const { guid: linkGuid, token, shortCode, shortUrl, expiresAt } = link;
     return c.json({

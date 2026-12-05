@@ -13,6 +13,7 @@ import {
   HOURS_PER_DAY,
   longestMonitorLinkExpiryDays,
   shareLinkDurationOfHours,
+  ShareLinkLimitReachedError,
   type ShareLinkPurpose,
 } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
@@ -92,7 +93,16 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
         </>
       }
     >
-      {create.isError ? <Callout tone="destructive" title={t("shareLink.createFailed")} /> : null}
+      {create.isError ? (
+        <Callout
+          tone="destructive"
+          title={
+            create.error instanceof ShareLinkLimitReachedError
+              ? t("shareLink.limitReached", { max: create.error.maxShareLinks })
+              : t("shareLink.createFailed")
+          }
+        />
+      ) : null}
       <View style={{ gap: SPACING.sm }}>
         <SectionHeader title={t("shareLink.typeLabel")} />
         <SegmentedControl

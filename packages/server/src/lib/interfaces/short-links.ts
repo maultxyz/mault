@@ -11,3 +11,8 @@ export interface ShopCatalogShortTargetRow {
   shareLinkVersion: number;
   shortCode: string;
 }
+
+export interface StorageLocationLinkRow {
+  guid: string | null;
+  labelShortCode: string | null;
+}

@@ -509,6 +509,7 @@
     "copyFailed": "Impossible de copier le lien. Sélectionne-le et copie-le manuellement.",
     "expiresAt": "Expire le {{date}}",
     "createFailed": "Impossible de créer le lien de partage.",
+    "limitReached": "Il y a déjà {{max}} liens de partage actifs ici. Révoquez-en un pour en créer un autre.",
     "revokeAll": "Révoquer tous les liens",
     "revokeAllConfirmTitle": "Révoquer tous les liens ?",
     "revokeAllConfirmDescription": "Toute personne disposant de l'un de ces liens perd l'accès immédiatement. Cette action est irréversible.",

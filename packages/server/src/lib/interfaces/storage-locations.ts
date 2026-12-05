@@ -5,7 +5,7 @@ export interface StorageLocationRow {
   last_used_at: Date | string | null;
   card_count: number;
   total_value: number;
-  label_short_code: string;
+  label_short_code: string | null;
   capacity: number | null;
   batch_size: number | null;
   used_slots: number;

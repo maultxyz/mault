@@ -209,6 +209,7 @@
     "create": "Créer le lien",
     "created": "Lien créé. Le code QR et le bouton Partager sont plus bas.",
     "createFailed": "Impossible de créer le lien de partage.",
+    "limitReached": "Il y a déjà {{max}} liens de partage actifs ici. Révoquez-en un pour en créer un autre.",
     "share": "Partager le lien",
     "qrLabel": "Code QR de ce lien. Scanne-le avec l'appareil photo d'un téléphone pour ouvrir le lien.",
     "qrHint": "Scanner pour ouvrir",

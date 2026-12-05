@@ -8,6 +8,7 @@ import type {
   ShareLinkOptions,
   ShareStorageLinkDialogProps,
 } from "@/lib/interfaces/share-links";
+import { SHARE_LINKS_PER_SUBJECT_MAX, throwIfShareLinkLimitReached } from "@magic-vault/shared";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -40,6 +41,7 @@ export function ShareStorageLinkDialog({
         showsScans,
         label,
       );
+      throwIfShareLinkLimitReached(result, SHARE_LINKS_PER_SUBJECT_MAX.storage);
       if (!result.success || !result.data) throw new Error(result.message);
       return {
         guid: result.data.guid,

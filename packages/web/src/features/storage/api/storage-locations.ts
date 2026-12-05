@@ -20,6 +20,7 @@ import type {
   StorageLocationSettingsInput,
   StorageLocationBulkResult,
   StorageLocationBulkUpdateInput,
+  StorageLabelLink,
 } from "@magic-vault/shared";
 import { STORAGE_CARDS_PAGE_SIZE_MAX } from "@magic-vault/shared";
 import { cardsQueryParams } from "@/features/collections/api/collection-cards";
@@ -369,6 +370,14 @@ export function bulkDeleteStorageLocations(
   locationGuids: string[],
 ): Promise<Result<StorageLocationBulkResult>> {
   return apiPost("/api/storage-locations/bulk-delete", { locationGuids });
+}
+
+export async function ensureStorageLabelLinks(locationGuids: string[]): Promise<StorageLabelLink[]> {
+  const result = await apiPost<Result<StorageLabelLink[]>>("/api/storage-locations/label-links", {
+    locationGuids,
+  });
+  if (!result.success || !result.data) throw new Error(result.message);
+  return result.data;
 }
 
 export function deleteStorageLocation(guid: string): Promise<Result<null>> {

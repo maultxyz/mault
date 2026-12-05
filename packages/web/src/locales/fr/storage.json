@@ -268,6 +268,7 @@
     "sheet": {
       "emptyTitle": "Aucun emplacement sélectionné",
       "emptyDescription": "Sélectionnez au moins un emplacement pour prévisualiser son étiquette.",
+      "linksFailed": "Impossible de créer les liens des étiquettes. Réessayez d'imprimer.",
       "pageDescription": "Planche d'étiquettes, page {{page}} : {{names}}"
     },
     "dividers": {

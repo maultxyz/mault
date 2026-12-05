@@ -716,7 +716,7 @@ export const storageLocations = pgTable(
     name: text("name").notNull(),
     orgId: text("org_id").notNull(),
     shareLinkVersion: integer("share_link_version").notNull().default(0),
-    labelShortCode: text("label_short_code").notNull(),
+    labelShortCode: text("label_short_code"),
     capacity: integer("capacity"),
     batchSize: integer("batch_size"),
     isDeleted: boolean("is_deleted").notNull().default(false),

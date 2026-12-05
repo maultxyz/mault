@@ -1,11 +1,14 @@
 import {
+  SHARE_LINK_LIMIT_REACHED_ERROR_CODE,
+  SHARE_LINKS_PER_SUBJECT_MAX,
   shareLinkPath,
   type OrgShareLink,
+  type ShareLinkCreateResult,
   type ShareLinkKind,
   type ShareLinkPurpose,
   type ShortenerLink,
 } from "@magic-vault/shared";
-import { and, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { db, type Transaction } from "../db";
 import { shareLinkAuditEntry } from "./audit/share-link-audit";
 import type { AuditRecorder } from "./interfaces/audit";
@@ -228,19 +231,57 @@ export async function revokeShareLink(
   return { kind: row.linkKind as ShareLinkKind, subjectGuid: row.subjectGuid };
 }
 
-export async function revokeShareLinksForSubject(
+export async function hasReachedShareLinkLimit(
+  tx: Transaction,
+  orgId: string,
+  kind: ShareLinkKind,
+  subjectGuid: string,
+): Promise<boolean> {
+  const [{ liveShareLinks }] = await tx
+    .select({ liveShareLinks: count() })
+    .from(shareLinks)
+    .where(
+      and(
+        eq(shareLinks.orgId, orgId),
+        eq(shareLinks.subjectGuid, subjectGuid),
+        isNull(shareLinks.revokedAt),
+        gt(shareLinks.expiresAt, sql`now()`),
+      ),
+    );
+  return liveShareLinks >= SHARE_LINKS_PER_SUBJECT_MAX[kind];
+}
+
+export function shareLinkLimitReachedResult(kind: ShareLinkKind): ShareLinkCreateResult<never> {
+  return {
+    success: false,
+    errorCode: SHARE_LINK_LIMIT_REACHED_ERROR_CODE,
+    message: `There are already ${SHARE_LINKS_PER_SUBJECT_MAX[kind]} active share links here. Revoke one to create another.`,
+  };
+}
+
+export function revokeShareLinksForSubject(
   tx: Transaction,
   audit: AuditRecorder,
   orgId: string,
   subjectGuid: string,
 ): Promise<void> {
+  return revokeShareLinksForSubjects(tx, audit, orgId, [subjectGuid]);
+}
+
+export async function revokeShareLinksForSubjects(
+  tx: Transaction,
+  audit: AuditRecorder,
+  orgId: string,
+  subjectGuids: string[],
+): Promise<void> {
+  if (subjectGuids.length === 0) return;
   const revoked = await tx
     .update(shareLinks)
     .set({ revokedAt: new Date() })
     .where(
       and(
         eq(shareLinks.orgId, orgId),
-        eq(shareLinks.subjectGuid, subjectGuid),
+        inArray(shareLinks.subjectGuid, subjectGuids),
         isNull(shareLinks.revokedAt),
       ),
     )

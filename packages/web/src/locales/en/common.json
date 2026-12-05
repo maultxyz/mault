@@ -509,6 +509,7 @@
     "copyFailed": "Couldn't copy the link. Select it and copy it manually.",
     "expiresAt": "Expires {{date}}",
     "createFailed": "Couldn't create a share link.",
+    "limitReached": "There are already {{max}} active share links here. Revoke one to create another.",
     "revokeAll": "Revoke all links",
     "revokeAllConfirmTitle": "Revoke all links?",
     "revokeAllConfirmDescription": "Everyone with one of these links loses access right away. This can't be undone.",

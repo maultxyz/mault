@@ -28,6 +28,7 @@ import {
   DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT,
   DEFAULT_SHARE_LINK_SHOWS_PRICES,
   DEFAULT_SHARE_LINK_SHOWS_SCANS,
+  ShareLinkLimitReachedError,
   type OrgShareLink,
 } from "@magic-vault/shared";
 import { DeleteDialog } from "@/components/delete-dialog";
@@ -175,8 +176,12 @@ export function ShareLinkDialog({
         showsScans: values.showsScans,
       });
       showView("link");
-    } catch {
-      toast.error(t("shareLink.createFailed"));
+    } catch (error) {
+      toast.error(
+        error instanceof ShareLinkLimitReachedError
+          ? t("shareLink.limitReached", { max: error.maxShareLinks })
+          : t("shareLink.createFailed"),
+      );
     }
   };
 

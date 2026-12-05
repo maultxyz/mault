@@ -19,7 +19,12 @@ import {
 import { getShareLinkLengths } from "../../lib/share-link-lengths";
 import { isShareTokenConfigured } from "../../lib/share-tokens";
 import { forgetSharedStorageReads } from "../../lib/shared-storage-reads-cache";
-import { issueShareLink, revokeShareLinksForSubject } from "../../lib/share-links";
+import {
+  hasReachedShareLinkLimit,
+  issueShareLink,
+  revokeShareLinksForSubject,
+  shareLinkLimitReachedResult,
+} from "../../lib/share-links";
 import { forgetVerifiedStorageShareLinks } from "../../lib/storage-share-links";
 import type { ShareLinkRequestBody } from "../../lib/interfaces/share-tokens";
 import {
@@ -88,13 +93,22 @@ export const storageShareLinkRoute = new Hono<AppEnv>()
       if (!(await orgHasFeature(tx, orgId, "storage"))) {
         return STORAGE_LOCKED_RESULT;
       }
-      const location = await tx.query.storageLocations.findFirst({
-        where: (t, { eq, and }) =>
-          and(eq(t.guid, guid), eq(t.orgId, orgId), eq(t.isDeleted, false)),
-        columns: { id: true, shareLinkVersion: true },
-      });
+      const [location] = await tx
+        .select({ id: storageLocations.id, shareLinkVersion: storageLocations.shareLinkVersion })
+        .from(storageLocations)
+        .where(
+          and(
+            eq(storageLocations.guid, guid),
+            eq(storageLocations.orgId, orgId),
+            eq(storageLocations.isDeleted, false),
+          ),
+        )
+        .for("update");
       if (!location) {
         return { success: false, message: STORAGE_LOCATION_NOT_FOUND_MESSAGE };
+      }
+      if (await hasReachedShareLinkLimit(tx, orgId, "storage", guid)) {
+        return shareLinkLimitReachedResult("storage");
       }
       const allowsLongLinks = await allowsLongShareLinks(tx, orgId);
       const { guid: linkGuid, token, shortCode, shortUrl, expiresAt } = await issueShareLink(tx, audit, {

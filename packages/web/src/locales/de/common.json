@@ -509,6 +509,7 @@
     "copyFailed": "Der Link konnte nicht kopiert werden. Markiere ihn und kopiere ihn manuell.",
     "expiresAt": "Läuft ab am {{date}}",
     "createFailed": "Der Freigabelink konnte nicht erstellt werden.",
+    "limitReached": "Hier gibt es bereits {{max}} aktive Freigabelinks. Widerrufe einen, um einen neuen zu erstellen.",
     "revokeAll": "Alle Links widerrufen",
     "revokeAllConfirmTitle": "Alle Links widerrufen?",
     "revokeAllConfirmDescription": "Alle mit einem dieser Links verlieren sofort den Zugriff. Das kann nicht rückgängig gemacht werden.",

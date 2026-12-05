@@ -209,6 +209,7 @@
     "create": "Create link",
     "created": "Link created. The QR code and Share button are below.",
     "createFailed": "Couldn't create a share link.",
+    "limitReached": "There are already {{max}} active share links here. Revoke one to create another.",
     "share": "Share link",
     "qrLabel": "QR code for this link. Scan it with a phone camera to open the link.",
     "qrHint": "Scan to open",

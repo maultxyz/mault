@@ -18,6 +18,8 @@ import {
   cardsQueryListsNewestScansFirst,
   cardsSummaryWithScannedCards,
   createKeyedRefreshThrottle,
+  SHARE_LINKS_PER_SUBJECT_MAX,
+  throwIfShareLinkLimitReached,
   type SetCardTagsRequest,
   type CardCondition,
   type CollectionCsvExportRequest,
@@ -25,6 +27,7 @@ import {
   type CollectionCardPosition,
   type CollectionCardsQuery,
   type MonitorLink,
+  type ShareLinkCreateResult,
   type ShareLinkPurpose,
   type CollectionCardsPage,
   type CollectionCardsSummary,
@@ -290,7 +293,7 @@ export function fetchCollectionCardCopies(guid: string, cardIds: string[]): Prom
   return unwrap(apiGet<Result<ScannedCard[]>>(`/api/collections/${guid}/cards/copies?${params.toString()}`));
 }
 
-export function createMonitorLink(
+export async function createMonitorLink(
   guid: string,
   expiresInDays: number,
   showPrices: boolean,
@@ -299,16 +302,16 @@ export function createMonitorLink(
   requireGuestAccount: boolean,
   showsScans: boolean,
 ): Promise<MonitorLink> {
-  return unwrap(
-    apiPost<Result<MonitorLink>>(`/api/collections/${guid}/monitor-link`, {
-      expiresInDays,
-      showPrices,
-      purpose,
-      requireGuestContact,
-      requireGuestAccount,
-      showsScans,
-    }),
-  );
+  const result = await apiPost<ShareLinkCreateResult<MonitorLink>>(`/api/collections/${guid}/monitor-link`, {
+    expiresInDays,
+    showPrices,
+    purpose,
+    requireGuestContact,
+    requireGuestAccount,
+    showsScans,
+  });
+  throwIfShareLinkLimitReached(result, SHARE_LINKS_PER_SUBJECT_MAX.collection);
+  return unwrap(Promise.resolve(result));
 }
 
 export function revokeMonitorLinks(guid: string): Promise<unknown> {
