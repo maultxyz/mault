@@ -18,6 +18,7 @@ import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { toScannedCard } from "./shared";
 import { databaseErrorResponse } from "../../lib/database-error-response";
 import { findFoilPrintings } from "../../lib/card-search/foil-printing";
+import { findLanguagePrinting } from "../../lib/card-search/language-printing";
 import { resolveGameKeyAndLang } from "../../lib/card-search/resolve";
 import { hydrateSavedCards, toSavedCardSnapshots } from "../../lib/saved-cards";
 
@@ -100,11 +101,22 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
                 )
               )[0]
             : null;
+        const languagePrinting =
+          card === undefined && language !== undefined && scope.gameKey
+            ? await findLanguagePrinting(
+                tx,
+                scope.gameKey,
+                foilPrinting ?? existingCard,
+                existingCard.lang ?? scope.lang,
+                language,
+              )
+            : null;
+        const swappedPrinting = languagePrinting ?? foilPrinting;
 
         const updates: Partial<typeof collectionCards.$inferInsert> = {};
-        if (foilPrinting) {
-          updates.card = (await toSavedCardSnapshots(scope, foilPrinting, null)).card;
-          updates.cardId = foilPrinting.id;
+        if (swappedPrinting) {
+          updates.card = (await toSavedCardSnapshots(scope, swappedPrinting, null)).card;
+          updates.cardId = swappedPrinting.id;
         }
         if (card !== undefined) {
           updates.card = (await toSavedCardSnapshots(scope, card, null)).card;
@@ -159,7 +171,7 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
           success: true,
           data: toScannedCard({
             guid: scanId,
-            card: card ?? foilPrinting ?? existingCard,
+            card: card ?? swappedPrinting ?? existingCard,
             scannedAt: existing.scannedAt,
             binNumber: binNumber !== undefined ? binNumber : existing.binNumber,
             isBinEmptied: binNumber === undefined && existing.binEmptiedAt != null,

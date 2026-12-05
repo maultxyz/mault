@@ -27,6 +27,7 @@ export function ShareMonitorLinkDialog({
     async ({
       purpose,
       expiresInDays,
+      expiresInHours,
       showPrices,
       showsScans,
       requireGuestContact,
@@ -42,6 +43,7 @@ export function ShareMonitorLinkDialog({
         requireGuestAccount,
         showsScans,
         label,
+        expiresInHours,
       );
       throwIfShareLinkLimitReached(result, SHARE_LINKS_PER_SUBJECT_MAX.collection);
       if (!result.success || !result.data) throw new Error(result.message);

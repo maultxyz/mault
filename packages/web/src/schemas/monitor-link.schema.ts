@@ -6,6 +6,7 @@ export const monitorLinkSchema = z.object({
   expiresInDays: z
     .string()
     .refine((value) => Number.isInteger(Number(value)) && Number(value) >= 1),
+  expiresInHours: z.string(),
   showPrices: z.boolean(),
   showsScans: z.boolean(),
   requireGuestContact: z.boolean(),

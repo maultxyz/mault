@@ -25,6 +25,7 @@ export function ShareStorageLinkDialog({
     async ({
       purpose,
       expiresInDays,
+      expiresInHours,
       showPrices,
       showsScans,
       requireGuestContact,
@@ -40,6 +41,7 @@ export function ShareStorageLinkDialog({
         requireGuestAccount,
         showsScans,
         label,
+        expiresInHours,
       );
       throwIfShareLinkLimitReached(result, SHARE_LINKS_PER_SUBJECT_MAX.storage);
       if (!result.success || !result.data) throw new Error(result.message);

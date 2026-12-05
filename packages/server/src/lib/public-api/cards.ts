@@ -74,7 +74,7 @@ async function selectCards(
         'cardKingdomPriceFoil', cc.card -> 'cardKingdomPriceFoil'
       ) AS saved_price_details,
       col.guid::text AS collection_guid, col.name AS collection_name,
-      COALESCE(cc.card_lang, col.lang) AS lang,
+      COALESCE(cc.language, cc.card_lang, col.lang) AS lang,
       g.key AS game,
       sl.guid::text AS location_guid, sl.name AS location_name,
       CASE WHEN sl.id IS NOT NULL THEN cc.location_position END AS location_position,

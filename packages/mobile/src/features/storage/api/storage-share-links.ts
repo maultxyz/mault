@@ -16,9 +16,11 @@ export async function createStorageShareLink(
   requireGuestContact: boolean,
   requireGuestAccount: boolean,
   showsScans: boolean,
+  expiresInHours: number,
 ): Promise<StorageShareLink> {
   const result = await apiPost<ShareLinkCreateResult<StorageShareLink>>(`/api/storage-locations/${locationGuid}/share-link`, {
     expiresInDays,
+    expiresInHours,
     showPrices,
     purpose,
     requireGuestContact,

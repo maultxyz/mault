@@ -22,6 +22,7 @@ import {
 import {
   allowsLongShareLinks,
   parseShareLinkExpiryDays,
+  parseShareLinkExpiryHours,
   parseShareLinkLabel,
   parseShareLinkPurpose,
   shareLinkExpiresInMinutes,
@@ -53,7 +54,8 @@ export const monitorLinkRoute = new Hono<AppEnv>()
       .catch(() => ({}) as ShareLinkRequestBody);
     const lengths = getShareLinkLengths();
     const expiresInDays = parseShareLinkExpiryDays(body.expiresInDays, lengths);
-    if (expiresInDays === null) {
+    const expiresInHours = parseShareLinkExpiryHours(body.expiresInHours);
+    if (expiresInDays === null || expiresInHours === undefined) {
       return c.json({ success: false, message: "Invalid expiry." }, 400);
     }
     if (body.showPrices !== undefined && typeof body.showPrices !== "boolean") {
@@ -116,7 +118,12 @@ export const monitorLinkRoute = new Hono<AppEnv>()
         showsScans,
         requiresGuestContact,
         requiresGuestAccount,
-        expiresInMinutes: shareLinkExpiresInMinutes(purpose, allowsLongLinks, expiresInDays, lengths),
+        expiresInMinutes: shareLinkExpiresInMinutes(
+          purpose,
+          allowsLongLinks,
+          { days: expiresInDays, hours: expiresInHours },
+          lengths,
+        ),
         createdByUserId: c.get("userId"),
         label,
       });

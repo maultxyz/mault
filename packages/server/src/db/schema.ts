@@ -2205,6 +2205,8 @@ export const platformShareLinkSettings = pgTable("platform_share_link_settings",
   id: text("id").primaryKey(),
   tradeLinkHours: integer("trade_link_hours").notNull(),
   restrictedShareLinkHours: integer("restricted_share_link_hours").notNull(),
+  tradeLinkHourOptions: integer("trade_link_hour_options").array(),
+  restrictedShareLinkHourOptions: integer("restricted_share_link_hour_options").array(),
   monitorLinkExpiryDays: integer("monitor_link_expiry_days").array().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

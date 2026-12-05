@@ -749,16 +749,16 @@
     "description": "Combien de temps durent les nouveaux liens de suivi et d'échange. Une durée plus courte raccourcit aussi les liens déjà partagés. Une durée plus longue s'applique aux liens créés après l'enregistrement.",
     "fields": {
       "tradeLinkHours": {
-        "label": "Liens d'échange (heures)",
-        "description": "Durée de chaque lien d'échange. Jusqu'à {{max}} heures."
+        "label": "Choix pour les liens d'échange (heures)",
+        "description": "Les durées proposées pour les liens d'échange, séparées par des virgules. Jusqu'à {{maxOptions}} choix de 1 à {{max}} heures. La plus longue limite aussi les liens déjà partagés."
       },
       "restrictedShareLinkHours": {
-        "label": "Liens de suivi sans liens plus longs (heures)",
-        "description": "Durée des liens de suivi pour les offres sans liens de suivi plus longs. Jusqu'à {{max}} heures."
+        "label": "Choix pour les liens de suivi courts (heures)",
+        "description": "Les durées proposées aux offres sans liens de suivi plus longs, séparées par des virgules. Jusqu'à {{maxOptions}} choix de 1 à {{max}} heures. La plus longue limite aussi les liens déjà partagés."
       },
       "monitorLinkExpiryDays": {
         "label": "Choix pour les liens de suivi (jours)",
-        "description": "Les durées proposées aux offres avec des liens de suivi plus longs, séparées par des virgules. Jusqu'à {{maxOptions}} choix de 1 à {{maxDays}} jours. La plus longue limite aussi les liens déjà partagés."
+        "description": "Les durées proposées aux offres avec des liens de suivi plus longs, séparées par des virgules. Jusqu'à {{maxOptions}} choix de 1 à {{max}} jours. La plus longue limite aussi les liens déjà partagés."
       }
     }
   },

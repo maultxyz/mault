@@ -1,7 +1,11 @@
 import {
   defaultMonitorLinkExpiryDays,
   longestMonitorLinkExpiryDays,
+  longestShareLinkHours,
   MONITOR_LINK_EXPIRY_DAYS_MAX,
+  SHARE_LINK_HOURS_MAX,
+  shareLinkHourOptions,
+  shortestShareLinkHours,
   SHARE_LINK_LABEL_MAX_LENGTH,
   SHARE_LINK_PURPOSES,
   type ShareLinkLengths,
@@ -10,7 +14,7 @@ import {
 import { db, type Transaction } from "../db";
 import { MINUTES_PER_HOUR } from "./constants/share-link-lengths";
 import { MINUTES_PER_DAY, ONE_MINUTE_MS } from "./constants/timing";
-import type { ShareLinkLifetime } from "./interfaces/share-tokens";
+import type { ShareLinkLifetime, ShareLinkRequestedLength } from "./interfaces/share-tokens";
 import { orgHasFeature } from "./plan-config";
 import { getShareLinkLengths } from "./share-link-lengths";
 
@@ -53,6 +57,16 @@ export function parseShareLinkExpiryDays(
     : null;
 }
 
+export function parseShareLinkExpiryHours(value: unknown): number | null | undefined {
+  if (value === undefined || value === null) return null;
+  return typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 1 &&
+    value <= SHARE_LINK_HOURS_MAX
+    ? value
+    : undefined;
+}
+
 export function isLongShareLink(
   purpose: ShareLinkPurpose,
   allowsLongLinks: boolean,
@@ -65,21 +79,24 @@ export function shareLinkMaxMinutes(
   allowsLongLinks: boolean,
   lengths: ShareLinkLengths,
 ): number {
-  if (purpose === "trade") return lengths.tradeLinkHours * MINUTES_PER_HOUR;
-  if (!allowsLongLinks) return lengths.restrictedShareLinkHours * MINUTES_PER_HOUR;
+  if (!isLongShareLink(purpose, allowsLongLinks)) {
+    return longestShareLinkHours(shareLinkHourOptions(lengths, purpose)) * MINUTES_PER_HOUR;
+  }
   return longestMonitorLinkExpiryDays(lengths.monitorLinkExpiryDays) * MINUTES_PER_DAY;
 }
 
 export function shareLinkExpiresInMinutes(
   purpose: ShareLinkPurpose,
   allowsLongLinks: boolean,
-  requestedDays: number,
+  requested: ShareLinkRequestedLength,
   lengths: ShareLinkLengths,
 ): number {
   const maxMinutes = shareLinkMaxMinutes(purpose, allowsLongLinks, lengths);
-  return isLongShareLink(purpose, allowsLongLinks)
-    ? Math.min(requestedDays * MINUTES_PER_DAY, maxMinutes)
-    : maxMinutes;
+  const requestedMinutes = isLongShareLink(purpose, allowsLongLinks)
+    ? requested.days * MINUTES_PER_DAY
+    : (requested.hours ?? shortestShareLinkHours(shareLinkHourOptions(lengths, purpose))) *
+      MINUTES_PER_HOUR;
+  return Math.min(requestedMinutes, maxMinutes);
 }
 
 export function cappedShareLinkLifetime(

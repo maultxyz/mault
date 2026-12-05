@@ -749,16 +749,16 @@
     "description": "Wie lange neue Monitor- und Tausch-Links gelten. Eine kürzere Laufzeit kürzt auch bereits geteilte Links. Eine längere gilt für Links, die nach dem Speichern erstellt werden.",
     "fields": {
       "tradeLinkHours": {
-        "label": "Tausch-Links (Stunden)",
-        "description": "So lange gilt jeder Tausch-Link. Bis zu {{max}} Stunden."
+        "label": "Auswahl für Tausch-Links (Stunden)",
+        "description": "Die Laufzeiten, aus denen bei Tausch-Links gewählt werden kann, durch Kommas getrennt. Bis zu {{maxOptions}} Werte von 1 bis {{max}} Stunden. Die längste begrenzt auch bereits geteilte Links."
       },
       "restrictedShareLinkHours": {
-        "label": "Monitor-Links ohne längere Links (Stunden)",
-        "description": "So lange gelten Monitor-Links in Tarifen ohne längere Monitor-Links. Bis zu {{max}} Stunden."
+        "label": "Auswahl für kurze Monitor-Links (Stunden)",
+        "description": "Die Laufzeiten, aus denen Tarife ohne längere Monitor-Links wählen, durch Kommas getrennt. Bis zu {{maxOptions}} Werte von 1 bis {{max}} Stunden. Die längste begrenzt auch bereits geteilte Links."
       },
       "monitorLinkExpiryDays": {
         "label": "Auswahl für Monitor-Links (Tage)",
-        "description": "Die Laufzeiten, aus denen Tarife mit längeren Monitor-Links wählen, durch Kommas getrennt. Bis zu {{maxOptions}} Werte von 1 bis {{maxDays}} Tagen. Die längste begrenzt auch bereits geteilte Links."
+        "description": "Die Laufzeiten, aus denen Tarife mit längeren Monitor-Links wählen, durch Kommas getrennt. Bis zu {{maxOptions}} Werte von 1 bis {{max}} Tagen. Die längste begrenzt auch bereits geteilte Links."
       }
     }
   },

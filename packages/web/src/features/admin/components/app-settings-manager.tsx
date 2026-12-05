@@ -12,14 +12,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useAppSettingsDraft } from "@/features/admin/api/use-app-settings-draft";
-import { SHARE_LINK_HOURS_FIELDS } from "@/lib/constants/admin";
+import { SHARE_LINK_LENGTH_OPTION_FIELDS } from "@/lib/constants/admin";
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
-import {
-  MONITOR_LINK_EXPIRY_DAYS_MAX,
-  MONITOR_LINK_EXPIRY_OPTIONS_MAX,
-  SHARE_LINK_HOURS_MAX,
-  STORAGE_LOCATIONS_PER_ORG_MAX,
-} from "@magic-vault/shared";
+import { STORAGE_LOCATIONS_PER_ORG_MAX } from "@magic-vault/shared";
 import { IconRestore } from "@tabler/icons-react";
 import { useId } from "react";
 import { Controller } from "react-hook-form";
@@ -47,7 +42,7 @@ export function AppSettingsManager() {
       <SettingsSectionsSkeleton
         sections={[
           {
-            fields: SHARE_LINK_HOURS_FIELDS.length + 1,
+            fields: SHARE_LINK_LENGTH_OPTION_FIELDS.length,
             hasAction: true,
             hasFieldDescriptions: true,
             controlClassName: "max-w-40",
@@ -63,8 +58,6 @@ export function AppSettingsManager() {
     );
   }
 
-  const daysId = `${idPrefix}-monitor-days`;
-  const daysHintId = `${daysId}-hint`;
   const storageLimitId = `${idPrefix}-storage-locations-per-org`;
   const storageLimitHintId = `${storageLimitId}-hint`;
 
@@ -80,68 +73,33 @@ export function AppSettingsManager() {
           </Button>
         }
       >
-        {SHARE_LINK_HOURS_FIELDS.map((name) => {
+        {SHARE_LINK_LENGTH_OPTION_FIELDS.map(({ name, copyKey, maxValue, maxOptions }) => {
           const id = `${idPrefix}-${name}`;
           const hintId = `${id}-hint`;
           const error = errors[name];
           return (
-            <Controller
-              key={name}
-              control={form.control}
-              name={name}
-              render={({ field }) => (
-                <Field data-invalid={error ? true : undefined}>
-                  <FieldLabel htmlFor={id}>
-                    {t(`shareLinkLengths.fields.${name}.label`)}
-                  </FieldLabel>
-                  <Input
-                    id={id}
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    max={SHARE_LINK_HOURS_MAX}
-                    className="max-w-40"
-                    name={field.name}
-                    ref={field.ref}
-                    onBlur={field.onBlur}
-                    value={Number.isNaN(field.value) ? "" : field.value}
-                    onChange={(event) => field.onChange(event.target.valueAsNumber)}
-                    aria-invalid={!!error}
-                    aria-describedby={hintId}
-                  />
-                  <FieldDescription id={hintId}>
-                    {t(`shareLinkLengths.fields.${name}.description`, {
-                      max: SHARE_LINK_HOURS_MAX,
-                    })}
-                  </FieldDescription>
-                  {error && <FieldError errors={[error]} />}
-                </Field>
-              )}
-            />
+            <Field key={name} data-invalid={error ? true : undefined}>
+              <FieldLabel htmlFor={id}>
+                {t(`shareLinkLengths.fields.${copyKey}.label`)}
+              </FieldLabel>
+              <Input
+                id={id}
+                inputMode="numeric"
+                className="max-w-60"
+                aria-invalid={!!error}
+                aria-describedby={hintId}
+                {...form.register(name)}
+              />
+              <FieldDescription id={hintId}>
+                {t(`shareLinkLengths.fields.${copyKey}.description`, {
+                  maxOptions,
+                  max: maxValue,
+                })}
+              </FieldDescription>
+              {error && <FieldError errors={[error]} />}
+            </Field>
           );
         })}
-        <Field data-invalid={errors.monitorLinkExpiryDaysText ? true : undefined}>
-          <FieldLabel htmlFor={daysId}>
-            {t("shareLinkLengths.fields.monitorLinkExpiryDays.label")}
-          </FieldLabel>
-          <Input
-            id={daysId}
-            inputMode="numeric"
-            className="max-w-60"
-            aria-invalid={!!errors.monitorLinkExpiryDaysText}
-            aria-describedby={daysHintId}
-            {...form.register("monitorLinkExpiryDaysText")}
-          />
-          <FieldDescription id={daysHintId}>
-            {t("shareLinkLengths.fields.monitorLinkExpiryDays.description", {
-              maxOptions: MONITOR_LINK_EXPIRY_OPTIONS_MAX,
-              maxDays: MONITOR_LINK_EXPIRY_DAYS_MAX,
-            })}
-          </FieldDescription>
-          {errors.monitorLinkExpiryDaysText && (
-            <FieldError errors={[errors.monitorLinkExpiryDaysText]} />
-          )}
-        </Field>
       </SettingsSection>
       <SettingsSection
         heading={t("appLimits.heading")}

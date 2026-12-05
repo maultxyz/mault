@@ -53,6 +53,7 @@ export interface CardSearchPickerProps {
 
 export interface CardTileCaptionProps {
   card: Pick<PlayingCard, "name" | "rarity" | "set" | "setName" | "collectorNumber" | "lang">;
+  language?: string | null;
   price?: number | null;
   foilPrice?: number | null;
   nameAddon?: ReactNode;
@@ -415,6 +416,7 @@ export interface ScannedCardItemProps {
   isFoil?: boolean;
   foilType?: string;
   condition?: CardCondition;
+  language?: string | null;
   isDownloaded?: boolean;
   marketplaceListings?: CardMarketplaceListings;
   isReadyToList?: boolean;

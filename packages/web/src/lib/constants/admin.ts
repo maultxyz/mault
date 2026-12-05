@@ -4,6 +4,10 @@ import {
   SYNC_VECTORIZE_CONCURRENCY_MAX,
   DEFAULT_APP_LIMITS,
   DEFAULT_SHARE_LINK_LENGTHS,
+  MONITOR_LINK_EXPIRY_DAYS_MAX,
+  MONITOR_LINK_EXPIRY_OPTIONS_MAX,
+  SHARE_LINK_HOUR_OPTIONS_MAX,
+  SHARE_LINK_HOURS_MAX,
   type AdminCacheOrgFormValues,
   type CustomShortLinkFormValues,
   type SyncState,
@@ -13,7 +17,11 @@ import { featureFlagsToFormValues } from "@/features/admin/lib/feature-flags-for
 import type { FeatureFlagsFormValues } from "@/schemas/feature-flags.schema";
 import { defaultFeatureFlagSettings } from "@magic-vault/shared";
 import type { AppSettingsFormValues } from "@/schemas/app-settings.schema";
-import type { AppSettingsSection, DeletedItemTypeFilter } from "@/lib/interfaces/admin";
+import type {
+  AppSettingsSection,
+  DeletedItemTypeFilter,
+  ShareLinkLengthOptionField,
+} from "@/lib/interfaces/admin";
 import type { PlatformDiscordChannelsFormValues } from "@/schemas/platform-discord-channels.schema";
 import type { PlatformDiscordLinkedRoleFormValues } from "@/schemas/platform-discord-linked-role.schema";
 import type { PlatformStatsFormValues } from "@/schemas/platform-stats.schema";
@@ -95,15 +103,31 @@ export const EMPTY_APP_SETTINGS_FORM: AppSettingsFormValues = appSettingsToFormV
   shareLinkLengths: DEFAULT_SHARE_LINK_LENGTHS,
   limits: DEFAULT_APP_LIMITS,
 });
-export const SHARE_LINK_HOURS_FIELDS = [
-  "tradeLinkHours",
-  "restrictedShareLinkHours",
-] as const satisfies readonly (keyof AppSettingsFormValues)[];
+export const SHARE_LINK_LENGTH_OPTION_FIELDS: readonly ShareLinkLengthOptionField[] = [
+  {
+    name: "tradeLinkHoursText",
+    copyKey: "tradeLinkHours",
+    maxValue: SHARE_LINK_HOURS_MAX,
+    maxOptions: SHARE_LINK_HOUR_OPTIONS_MAX,
+  },
+  {
+    name: "restrictedShareLinkHoursText",
+    copyKey: "restrictedShareLinkHours",
+    maxValue: SHARE_LINK_HOURS_MAX,
+    maxOptions: SHARE_LINK_HOUR_OPTIONS_MAX,
+  },
+  {
+    name: "monitorLinkExpiryDaysText",
+    copyKey: "monitorLinkExpiryDays",
+    maxValue: MONITOR_LINK_EXPIRY_DAYS_MAX,
+    maxOptions: MONITOR_LINK_EXPIRY_OPTIONS_MAX,
+  },
+];
 export const APP_SETTINGS_SECTION_FIELDS: Record<
   AppSettingsSection,
   readonly (keyof AppSettingsFormValues)[]
 > = {
-  shareLinks: [...SHARE_LINK_HOURS_FIELDS, "monitorLinkExpiryDaysText"],
+  shareLinks: SHARE_LINK_LENGTH_OPTION_FIELDS.map((field) => field.name),
   limits: ["storageLocationsPerOrg"],
 };
 

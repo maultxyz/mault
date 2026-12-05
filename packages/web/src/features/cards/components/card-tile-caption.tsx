@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 
 export function CardTileCaption({
   card,
+  language,
   price,
   foilPrice,
   nameAddon,
@@ -19,6 +20,7 @@ export function CardTileCaption({
   const { t } = useTranslation("cards");
   const { format } = usePriceSource();
   const setLabel = card.setName || card.set.toUpperCase();
+  const shownLanguage = language || card.lang;
   const showsFoilPrice = foilPrice !== undefined;
   const priceText = (value: number | null) =>
     value != null ? format(value) : MISSING_PRICE_TEXT;
@@ -68,9 +70,9 @@ export function CardTileCaption({
             #{card.collectorNumber}
           </span>
         )}
-        {card.lang && card.lang !== DEFAULT_CARD_LANGUAGE && (
+        {shownLanguage && shownLanguage !== DEFAULT_CARD_LANGUAGE && (
           <span className="shrink-0 font-semibold uppercase text-foreground/70">
-            {card.lang}
+            {shownLanguage}
           </span>
         )}
         {metaAddon}

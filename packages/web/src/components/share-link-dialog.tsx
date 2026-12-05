@@ -28,6 +28,8 @@ import {
   DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT,
   DEFAULT_SHARE_LINK_SHOWS_PRICES,
   DEFAULT_SHARE_LINK_SHOWS_SCANS,
+  chosenShareLinkHours,
+  shareLinkHourOptions,
   ShareLinkLimitReachedError,
   type OrgShareLink,
 } from "@magic-vault/shared";
@@ -42,6 +44,7 @@ function formDefaultValues(expiresInDays: number): MonitorLinkFormValues {
   return {
     purpose: DEFAULT_SHARE_LINK_PURPOSE,
     expiresInDays: String(expiresInDays),
+    expiresInHours: "",
     showPrices: DEFAULT_SHARE_LINK_SHOWS_PRICES,
     showsScans: DEFAULT_SHARE_LINK_SHOWS_SCANS,
     requireGuestContact: DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT,
@@ -92,7 +95,7 @@ export function ShareLinkDialog({
   const { links, isLoading: isLoadingLinks, revoke } = useShareLinks(subjectGuid);
   const [isReusingTradeLink, setIsReusingTradeLink] = useState(false);
   const hasStartedTradeLinkRef = useRef(false);
-  const { defaultExpiryDays } = useShareLinkLengths();
+  const { lengths, defaultExpiryDays } = useShareLinkLengths();
 
   const form = useForm<MonitorLinkFormValues>({
     resolver: zodResolver(monitorLinkSchema),
@@ -159,6 +162,10 @@ export function ShareLinkDialog({
       const created = await createLink({
         purpose: values.purpose,
         expiresInDays: Number(values.expiresInDays),
+        expiresInHours: chosenShareLinkHours(
+          shareLinkHourOptions(lengths, values.purpose),
+          values.expiresInHours ? Number(values.expiresInHours) : null,
+        ),
         showPrices: values.showPrices,
         showsScans: values.showsScans,
         requireGuestContact: values.requireGuestContact,

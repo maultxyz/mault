@@ -17,11 +17,13 @@ export function createStorageShareLink(
   requireGuestAccount: boolean,
   showsScans: boolean,
   label = "",
+  expiresInHours: number | null = null,
 ): Promise<ShareLinkCreateResult<StorageShareLink>> {
   return apiPost<ShareLinkCreateResult<StorageShareLink>>(
     `/api/storage-locations/${locationGuid}/share-link`,
     {
       expiresInDays,
+      ...(expiresInHours === null ? {} : { expiresInHours }),
       showPrices,
       showsScans,
       purpose,

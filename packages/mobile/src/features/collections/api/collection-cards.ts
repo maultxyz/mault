@@ -301,9 +301,11 @@ export async function createMonitorLink(
   requireGuestContact: boolean,
   requireGuestAccount: boolean,
   showsScans: boolean,
+  expiresInHours: number,
 ): Promise<MonitorLink> {
   const result = await apiPost<ShareLinkCreateResult<MonitorLink>>(`/api/collections/${guid}/monitor-link`, {
     expiresInDays,
+    expiresInHours,
     showPrices,
     purpose,
     requireGuestContact,

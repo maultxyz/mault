@@ -58,6 +58,7 @@ export const FORM_VALIDATION_MESSAGE_KEYS = [
   "jsonObjectInvalid",
   "statsSyncKeyInvalid",
   "expiryDaysInvalid",
+  "expiryHoursInvalid",
   "expiryDaysTooMany",
   "organizationIdInvalid",
   "piPairingCodeInvalid",

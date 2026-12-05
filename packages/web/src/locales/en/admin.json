@@ -749,16 +749,16 @@
     "description": "How long new monitor and trade links last. A shorter length also cuts links that are already shared. A longer one applies to links made after you save.",
     "fields": {
       "tradeLinkHours": {
-        "label": "Trade links (hours)",
-        "description": "Every trade link lasts this long. Up to {{max}} hours."
+        "label": "Trade link choices (hours)",
+        "description": "The lengths people can pick for trade links, separated by commas. Up to {{maxOptions}} choices of 1 to {{max}} hours. The longest one also caps links already shared."
       },
       "restrictedShareLinkHours": {
-        "label": "Monitor links without longer links (hours)",
-        "description": "How long monitor links last on plans without longer monitor links. Up to {{max}} hours."
+        "label": "Short monitor link choices (hours)",
+        "description": "The lengths plans without longer monitor links can pick from, separated by commas. Up to {{maxOptions}} choices of 1 to {{max}} hours. The longest one also caps links already shared."
       },
       "monitorLinkExpiryDays": {
         "label": "Monitor link choices (days)",
-        "description": "The lengths plans with longer monitor links can pick from, separated by commas. Up to {{maxOptions}} choices of 1 to {{maxDays}} days. The longest one also caps links already shared."
+        "description": "The lengths plans with longer monitor links can pick from, separated by commas. Up to {{maxOptions}} choices of 1 to {{max}} days. The longest one also caps links already shared."
       }
     }
   },

@@ -1,4 +1,5 @@
 import {
+  billingShareLinkLengths,
   LEGACY_BUSINESS_PLAN,
   LEGACY_BUSINESS_REPORTED_PLAN,
 } from "@magic-vault/shared";
@@ -92,7 +93,7 @@ export const getBillingRoute = new Hono<AppEnv>().get(
         businessTools: planHasFeature(plan, "businessTools"),
         reviewAutoCheck: planHasFeature(plan, "reviewAutoCheck"),
         longShareLinks: planHasFeature(plan, "longShareLinks"),
-        shareLinkLengths: getShareLinkLengths(),
+        shareLinkLengths: billingShareLinkLengths(getShareLinkLengths()),
         featureFlags: resolvedFeatureFlags({ orgId, isStaff }),
       },
     });

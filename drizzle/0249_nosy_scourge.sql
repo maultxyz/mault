@@ -1,0 +1,2 @@
+ALTER TABLE "platform_share_link_settings" ADD COLUMN "trade_link_hour_options" integer[];--> statement-breakpoint
+ALTER TABLE "platform_share_link_settings" ADD COLUMN "restricted_share_link_hour_options" integer[];
