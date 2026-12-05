@@ -1,0 +1,2 @@
+CREATE POLICY "api-service-policy-select" ON "trade_offers" AS PERMISSIVE FOR SELECT TO "api_service" USING ("trade_offers"."org_id" = (SELECT current_setting('request.jwt.claims', true)::json ->> 'org_id'));--> statement-breakpoint
+GRANT SELECT ON "trade_offers" TO api_service;
