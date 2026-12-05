@@ -620,6 +620,17 @@ export interface ScanDraftOptions {
   setCardAcquisitionCost: (scanId: string, cost: number | null) => void;
 }
 
+export interface LanguagePrintingCheckOptions {
+  collectionGuid: string | undefined;
+  scanId: string | undefined;
+  onLanguageAvailable: (language: string) => void;
+}
+
+export interface UnavailableLanguageChoice {
+  scanId: string;
+  language: string;
+}
+
 export interface CardDetailScope {
   collection: Collection | null;
   actions?: CardDetailActions;

@@ -6,15 +6,13 @@ import type { LanguagePrintingRow } from "../interfaces/card-search";
 import { applyLoadedCardPrices, loadStoredCardPrices } from "./card-prices";
 import { ADAPTERS_BY_GAME_KEY } from "./resolve";
 
-export async function findLanguagePrinting(
+async function loadSingleLanguagePrintingRow(
   runner: Transaction | typeof db,
   gameKey: string,
-  card: PlayingCardWithDistance,
+  cardId: string,
   cardLang: string,
   language: string,
-): Promise<PlayingCardWithDistance | null> {
-  const adapter = ADAPTERS_BY_GAME_KEY[gameKey];
-  if (!adapter || cardLang === language) return null;
+): Promise<LanguagePrintingRow | null> {
   const result = await runner.execute<LanguagePrintingRow>(sql`
     SELECT target.card_id, target.data
     FROM ${cardImageVectors} source
@@ -26,11 +24,44 @@ export async function findLanguagePrinting(
       AND target.data IS NOT NULL
     WHERE source.game_key = ${gameKey}
       AND source.lang = ${cardLang}
-      AND source.card_id = ${card.id}
+      AND source.card_id = ${cardId}
     LIMIT 2
   `);
-  if (result.rows.length !== 1) return null;
-  const [row] = result.rows;
+  return result.rows.length === 1 ? result.rows[0] : null;
+}
+
+export async function hasLanguagePrinting(
+  runner: Transaction | typeof db,
+  gameKey: string,
+  cardId: string,
+  cardLang: string,
+  language: string,
+): Promise<boolean> {
+  if (cardLang === language) return true;
+  if (!ADAPTERS_BY_GAME_KEY[gameKey]) return false;
+  return (
+    (await loadSingleLanguagePrintingRow(runner, gameKey, cardId, cardLang, language)) !==
+    null
+  );
+}
+
+export async function findLanguagePrinting(
+  runner: Transaction | typeof db,
+  gameKey: string,
+  card: PlayingCardWithDistance,
+  cardLang: string,
+  language: string,
+): Promise<PlayingCardWithDistance | null> {
+  const adapter = ADAPTERS_BY_GAME_KEY[gameKey];
+  if (!adapter || cardLang === language) return null;
+  const row = await loadSingleLanguagePrintingRow(
+    runner,
+    gameKey,
+    card.id,
+    cardLang,
+    language,
+  );
+  if (!row) return null;
   const printing = adapter.normalizeStored(row.data, row.card_id, language);
   if (!printing) return null;
   const [priced] = await applyLoadedCardPrices(

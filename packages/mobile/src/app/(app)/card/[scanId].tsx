@@ -104,6 +104,7 @@ import {
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
 import { useMoveCardsToCollection } from "@/features/collections/api/use-move-cards-to-collection";
 import { useShareCardLink } from "@/features/cards/api/use-share-card-link";
+import { useLanguagePrintingCheck } from "@/features/cards/api/use-language-printing-check";
 import { useShareScanImage } from "@/features/cards/api/use-share-scan-image";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { orgSettingsQueryOptions } from "@/features/org/api/org-settings";
@@ -286,6 +287,16 @@ export default function CardDetailScreen() {
   const draftLanguage = form.watch("language");
   const languageOptions: string[] =
     !draftLanguage || isCardLanguage(draftLanguage) ? [...CARD_LANGUAGES] : [draftLanguage, ...CARD_LANGUAGES];
+  const { chooseLanguage, unavailableLanguage } = useLanguagePrintingCheck({
+    collectionGuid: guid,
+    scanId,
+    onLanguageAvailable: (language) => form.setValue("language", language, { shouldDirty: true }),
+  });
+  const languageUnavailableMessage = unavailableLanguage
+    ? t("cardDetail.languagePrintingUnavailable", {
+        language: LANGUAGE_LABELS[unavailableLanguage] ?? unavailableLanguage,
+      })
+    : null;
   const price = card
     ? pricing.priceOf(card, { isFoil: draftFoil != null, foilType: draftFoil, stamp: draftStamp }, draftCondition)
     : null;
@@ -526,12 +537,19 @@ export default function CardDetailScreen() {
     router.back();
   };
 
-  const attributePill = (icon: IconName, fieldLabel: string, value: string, menuSheet: CardDetailSheet) => (
+  const attributePill = (
+    icon: IconName,
+    fieldLabel: string,
+    value: string,
+    menuSheet: CardDetailSheet,
+    error?: string | null,
+  ) => (
     <PillButton
       key={menuSheet}
       icon={icon}
       label={value}
-      accessibilityLabel={`${fieldLabel}: ${value}`}
+      tone={error ? "destructive" : undefined}
+      accessibilityLabel={error ? `${fieldLabel}: ${value}. ${error}` : `${fieldLabel}: ${value}`}
       onPress={() => setSheet(menuSheet)}
     />
   );
@@ -541,7 +559,13 @@ export default function CardDetailScreen() {
       ? [attributePill("stamp", stampLabel, draftStamp ?? stampNoneLabel, "stamp")]
       : []),
     attributePill("condition", t("cardDetail.condition"), t(`cardDetail.conditions.${draftCondition}`), "condition"),
-    attributePill("language", t("cardDetail.language"), LANGUAGE_LABELS[draftLanguage] ?? draftLanguage, "language"),
+    attributePill(
+      "language",
+      t("cardDetail.language"),
+      LANGUAGE_LABELS[draftLanguage] ?? draftLanguage,
+      "language",
+      languageUnavailableMessage,
+    ),
   ];
 
   const bottomActions = editing ? (
@@ -855,6 +879,11 @@ export default function CardDetailScreen() {
                 </Pressable>
               </View>
             ) : null}
+            {languageUnavailableMessage ? (
+              <AppText size="xs" tone="destructive" accessibilityRole="alert" accessibilityLiveRegion="assertive">
+                {languageUnavailableMessage}
+              </AppText>
+            ) : null}
 
             <View style={{ flexDirection: "row", gap: SPACING.md, alignItems: "flex-start" }}>
               {showCaptured ? (
@@ -1163,8 +1192,14 @@ export default function CardDetailScreen() {
         options={languageOptions.map((value) => ({ value, label: LANGUAGE_LABELS[value] ?? value }))}
         selected={[draftLanguage]}
         onSelect={(value) => {
-          form.setValue("language", value, { shouldDirty: true });
           setSheet(null);
+          void chooseLanguage(value).then((isAvailable) => {
+            if (isAvailable === false) {
+              AccessibilityInfo.announceForAccessibility(
+                t("cardDetail.languagePrintingUnavailable", { language: LANGUAGE_LABELS[value] ?? value }),
+              );
+            }
+          });
         }}
         onClose={() => setSheet(null)}
       />

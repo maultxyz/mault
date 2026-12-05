@@ -8,7 +8,11 @@ import {
   OCR_REGIONS_BY_GAME_KEY,
   PRINTED_LANGUAGE_CODES_BY_GAME_KEY,
 } from "./constants/ocr-regions.constant";
-import type { CardLanguage } from "./interfaces/card-language.interface";
+import type {
+  CardLanguage,
+  CardLanguagePrintingAvailability,
+} from "./interfaces/card-language.interface";
+import type { Result } from "./interfaces/result.interface";
 import type { PlayingCard } from "./interfaces/card.interface";
 
 export function isCardLanguage(value: unknown): value is CardLanguage {
@@ -103,4 +107,15 @@ export function readPrintedLanguage(
     if (catalogLanguage) return catalogLanguage;
   }
   return null;
+}
+
+export async function checkLanguagePrintingAvailability(
+  loadAvailability: () => Promise<Result<CardLanguagePrintingAvailability>>,
+): Promise<boolean> {
+  try {
+    const result = await loadAvailability();
+    return !result.success || result.data?.isAvailable !== false;
+  } catch {
+    return true;
+  }
 }

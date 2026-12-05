@@ -24,6 +24,7 @@ import {
   type CardCondition,
   type CollectionCsvExportRequest,
   type CardScanOrigin,
+  type CardLanguagePrintingAvailability,
   type CollectionCardPosition,
   type CollectionCardsQuery,
   type MonitorLink,
@@ -155,6 +156,16 @@ export function cachedCollectionCardPosition(
     }
   }
   return undefined;
+}
+
+export function loadCardLanguagePrintingAvailability(
+  guid: string,
+  scanId: string,
+  language: string,
+): Promise<Result<CardLanguagePrintingAvailability>> {
+  return apiGet<Result<CardLanguagePrintingAvailability>>(
+    `/api/collections/${guid}/cards/${scanId}/language-printings/${encodeURIComponent(language)}`,
+  );
 }
 
 export function updateCollectionCard(guid: string, scanId: string, body: CardUpdateBody): Promise<unknown> {
