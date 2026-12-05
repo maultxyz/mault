@@ -32,7 +32,13 @@ async function unwrapDeletion(request: Promise<Result<null>>): Promise<void> {
   if (!result.success) throw new Error(result.message);
 }
 
-export async function deleteAccount({ plan, password }: AccountDeletionRequest): Promise<void> {
+async function confirmPassword(email: string, password: string): Promise<void> {
+  const { error } = await neon.auth.signIn.email({ email, password });
+  if (error) throw new AccountDeletionSignInError(error.code ?? null, error.message ?? "");
+}
+
+export async function deleteAccount({ plan, email, password }: AccountDeletionRequest): Promise<void> {
+  if (password) await confirmPassword(email, password);
   for (const organization of plan.organizations) {
     if (organization.isDeletedWithAccount) {
       await unwrapDeletion(
@@ -46,6 +52,4 @@ export async function deleteAccount({ plan, password }: AccountDeletionRequest):
     }
   }
   await unwrapDeletion(apiDelete<Result<null>>("/api/me/account"));
-  const { error } = await neon.auth.deleteUser(password ? { password } : {});
-  if (error) throw new AccountDeletionSignInError(error.code ?? null, error.message ?? "");
 }

@@ -29,7 +29,7 @@ export async function loadAccountDeletionPlan(
   isStaff: boolean,
 ): Promise<AccountDeletionPlan | null> {
   const support = authProvider.accountDeletion;
-  if (!support) return null;
+  if (!support?.isConfigured()) return null;
   const memberships = await support.listMemberships(userId);
   const isEnabled =
     isFeatureEnabled("accountDeletion", { orgId: null, isStaff }) ||
@@ -87,7 +87,7 @@ export async function purgeOrganizationOwnedOnlyByUser(
   invalidateOrgReadCaches(orgId);
 }
 
-export async function deleteUserAppData(userId: string): Promise<void> {
+export async function deleteUserAccount(userId: string): Promise<void> {
   await db.delete(discordUserLinks).where(eq(discordUserLinks.userId, userId));
   await db
     .delete(customerStatusMessages)
@@ -104,4 +104,5 @@ export async function deleteUserAppData(userId: string): Promise<void> {
     .set({ guestUserId: null })
     .where(eq(cardReservations.guestUserId, userId));
   await forgetGuestModerationUser(userId);
+  await authProvider.accountDeletion!.deleteUser(userId);
 }

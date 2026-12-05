@@ -27,7 +27,8 @@ export const authSessionCreatedAtQueryOptions = () =>
     staleTime: 0,
   });
 
-export async function deleteAccount({ plan, password }: AccountDeletionRequest): Promise<void> {
+export async function deleteAccount({ plan, email, password }: AccountDeletionRequest): Promise<void> {
+  if (password) await neonAuthRequest("/sign-in/email", token(), { email, password });
   for (const organization of plan.organizations) {
     if (organization.isDeletedWithAccount) {
       await unwrap(
@@ -42,5 +43,4 @@ export async function deleteAccount({ plan, password }: AccountDeletionRequest):
     }
   }
   await unwrap(apiRequest<Result<null>>("/api/me/account", { method: "DELETE", orgId: null }));
-  await neonAuthRequest("/delete-user", token(), password ? { password } : {});
 }

@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import {
-  deleteUserAppData,
+  deleteUserAccount,
   loadAccountDeletionPlan,
   purgeOrganizationOwnedOnlyByUser,
 } from "../../lib/account-deletion";
@@ -57,6 +57,6 @@ export const meAccountDeletionRoute = new Hono<AppEnv>()
         409,
       );
     }
-    await deleteUserAppData(userId);
+    await deleteUserAccount(userId);
     return c.json({ success: true, data: null });
   });

@@ -24,10 +24,11 @@ export interface AccountDeletionPlan {
 
 export type AccountDeletionReauthentication = "password" | "freshSession" | "signInAgain";
 
-export type AccountDeletionFailureReason = "invalidPassword" | "signInAgain" | "failed";
+export type AccountDeletionFailureReason = "invalidPassword" | "failed";
 
 export interface AccountDeletionRequest {
   plan: AccountDeletionPlan;
+  email: string;
   password?: string;
 }
 

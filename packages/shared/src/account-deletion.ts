@@ -1,7 +1,6 @@
 import {
   ACCOUNT_DELETION_FRESH_SESSION_MAX_AGE_MS,
-  NEON_AUTH_INVALID_PASSWORD_ERROR_CODE,
-  NEON_AUTH_SESSION_EXPIRED_ERROR_CODE,
+  NEON_AUTH_INVALID_CREDENTIALS_ERROR_CODE,
   NEON_PASSWORD_SIGN_IN_PROVIDER_ID,
 } from "./constants/auth.constant";
 import type {
@@ -36,7 +35,6 @@ export function accountDeletionReauthentication(
 }
 
 export function accountDeletionFailureReason(errorCode: string | null | undefined): AccountDeletionFailureReason {
-  if (errorCode === NEON_AUTH_INVALID_PASSWORD_ERROR_CODE) return "invalidPassword";
-  if (errorCode === NEON_AUTH_SESSION_EXPIRED_ERROR_CODE) return "signInAgain";
+  if (errorCode === NEON_AUTH_INVALID_CREDENTIALS_ERROR_CODE) return "invalidPassword";
   return "failed";
 }
