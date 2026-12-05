@@ -14,10 +14,9 @@ import {
   forgetVerifiedMonitorLinks,
 } from "../../lib/monitor-links";
 import {
-  hasReachedShareLinkLimit,
   issueShareLink,
   revokeShareLinksForSubject,
-  shareLinkLimitReachedResult,
+  shareLinkCreationRefusal,
 } from "../../lib/share-links";
 import {
   allowsLongShareLinks,
@@ -103,9 +102,8 @@ export const monitorLinkRoute = new Hono<AppEnv>()
         )
         .for("update");
       if (!collection) return null;
-      if (await hasReachedShareLinkLimit(tx, orgId, "collection", guid)) {
-        return "limitReached" as const;
-      }
+      const refusal = await shareLinkCreationRefusal(tx, orgId, "collection", guid);
+      if (refusal) return refusal;
       const allowsLongLinks = await allowsLongShareLinks(tx, orgId);
       return issueShareLink(tx, audit, {
         orgId,
@@ -131,8 +129,8 @@ export const monitorLinkRoute = new Hono<AppEnv>()
     if (!link) {
       return c.json({ success: false, message: "Collection not found." }, 404);
     }
-    if (link === "limitReached") {
-      return c.json(shareLinkLimitReachedResult("collection"));
+    if ("success" in link) {
+      return c.json(link);
     }
     const { guid: linkGuid, token, shortCode, shortUrl, expiresAt } = link;
     return c.json({

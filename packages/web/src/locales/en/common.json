@@ -512,6 +512,7 @@
     "expiresAt": "Expires {{date}}",
     "createFailed": "Couldn't create a share link.",
     "limitReached": "There are already {{max}} active share links here. Revoke one to create another.",
+    "creationRateLimited": "Up to {{max}} share links can be created here per hour. Try again later.",
     "revokeAll": "Revoke all links",
     "revokeAllConfirmTitle": "Revoke all links?",
     "revokeAllConfirmDescription": "Everyone with one of these links loses access right away. This can't be undone.",

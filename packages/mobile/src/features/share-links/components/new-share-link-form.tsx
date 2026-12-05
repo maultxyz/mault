@@ -16,6 +16,7 @@ import {
   longestShareLinkHours,
   shareLinkDurationOfHours,
   shareLinkHourOptions,
+  ShareLinkCreationRateLimitedError,
   ShareLinkLimitReachedError,
   type ShareLinkPurpose,
 } from "@magic-vault/shared";
@@ -108,7 +109,9 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
           title={
             create.error instanceof ShareLinkLimitReachedError
               ? t("shareLink.limitReached", { max: create.error.maxShareLinks })
-              : t("shareLink.createFailed")
+              : create.error instanceof ShareLinkCreationRateLimitedError
+                ? t("shareLink.creationRateLimited", { max: create.error.maxShareLinksPerHour })
+                : t("shareLink.createFailed")
           }
         />
       ) : null}

@@ -1,6 +1,7 @@
 import type {
   CUSTOM_SHORT_LINK_FAILURE_REASONS,
   SHARE_LINK_KINDS,
+  SHARE_LINK_CREATION_RATE_LIMITED_ERROR_CODE,
   SHARE_LINK_LIMIT_REACHED_ERROR_CODE,
   SHARE_LINK_PURPOSES,
 } from "../constants/monitor-links.constant";
@@ -12,7 +13,9 @@ export type ShareLinkPurpose = (typeof SHARE_LINK_PURPOSES)[number];
 export type ShareLinkKind = (typeof SHARE_LINK_KINDS)[number];
 
 export interface ShareLinkCreateResult<T> extends Result<T> {
-  errorCode?: typeof SHARE_LINK_LIMIT_REACHED_ERROR_CODE;
+  errorCode?:
+    | typeof SHARE_LINK_LIMIT_REACHED_ERROR_CODE
+    | typeof SHARE_LINK_CREATION_RATE_LIMITED_ERROR_CODE;
 }
 
 export interface MonitorLink {

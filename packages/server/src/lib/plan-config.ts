@@ -275,7 +275,7 @@ export function connectedSorterLimitForPlan(plan: string | undefined): number {
 }
 
 export async function loadPlanForOrg(
-  tx: Transaction,
+  tx: Transaction | typeof db,
   orgId: string,
 ): Promise<string | undefined> {
   const previewPlan = currentPreviewPlan();
@@ -310,7 +310,7 @@ export async function orgConnectedSorterLimit(
 }
 
 export async function orgHasFeature(
-  tx: Transaction,
+  tx: Transaction | typeof db,
   orgId: string,
   feature: PlanFeatureKey,
 ): Promise<boolean> {

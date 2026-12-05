@@ -1,6 +1,7 @@
 import { db } from "../db";
 import { MONITOR_LINK_ISSUER } from "./constants/auth";
 import type { MonitorLinkClaims } from "./interfaces/monitor-links";
+import type { VerifiedShareToken } from "./interfaces/share-tokens";
 import {
   SHARE_LINK_CACHE_MAX_ENTRIES,
   SHARE_LINK_CLAIMS_CACHE_TTL_MS,
@@ -17,6 +18,13 @@ const verifiedMonitorLinks = createTtlCache<MonitorLinkClaims>({
   maxEntries: SHARE_LINK_CACHE_MAX_ENTRIES,
 });
 
+const rejectedMonitorLinkTokens = createTtlCache<true>({
+  name: "shareLinks.rejectedMonitorTokens",
+  hasSecretKeys: true,
+  ttlMs: SHARE_LINK_CLAIMS_CACHE_TTL_MS,
+  maxEntries: SHARE_LINK_CACHE_MAX_ENTRIES,
+});
+
 const openStreams = new Map<string, Set<() => void>>();
 
 export async function verifyMonitorLink(
@@ -24,8 +32,12 @@ export async function verifyMonitorLink(
 ): Promise<MonitorLinkClaims | null> {
   const cached = verifiedMonitorLinks.get(token);
   if (cached && cached.expiresAt.getTime() > Date.now()) return cached;
-  const claims = await loadMonitorLinkClaims(token);
+  if (rejectedMonitorLinkTokens.get(token)) return null;
+  const verified = await verifyShareToken(MONITOR_LINK_ISSUER, token);
+  if (!verified) return null;
+  const claims = await loadMonitorLinkClaims(verified);
   if (claims) verifiedMonitorLinks.set(token, claims);
+  else rejectedMonitorLinkTokens.set(token, true);
   return claims;
 }
 
@@ -36,10 +48,8 @@ export function forgetVerifiedMonitorLinks(collectionGuid: string): void {
 }
 
 async function loadMonitorLinkClaims(
-  token: string,
+  verified: VerifiedShareToken,
 ): Promise<MonitorLinkClaims | null> {
-  const verified = await verifyShareToken(MONITOR_LINK_ISSUER, token);
-  if (!verified) return null;
   const collection = await db.query.collections.findFirst({
     where: (t, { eq, and }) =>
       and(

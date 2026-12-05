@@ -30,6 +30,7 @@ import type {
 } from "@/lib/interfaces/storage";
 import { toast } from "@/lib/toast";
 import {
+  STORAGE_LOCATION_CREATION_RATE_LIMITED_ERROR_CODE,
   STORAGE_LOCATION_LIMIT_REACHED_ERROR_CODE,
   withCardTags,
   type CardTag,
@@ -88,7 +89,9 @@ export function useStorageLocations({ withList = true } = {}) {
     toast.error(
       result.errorCode === STORAGE_LOCATION_LIMIT_REACHED_ERROR_CODE
         ? t("toasts.limitReached", { max: result.storageLocationLimit })
-        : (result.message ?? t("toasts.failed")),
+        : result.errorCode === STORAGE_LOCATION_CREATION_RATE_LIMITED_ERROR_CODE
+          ? t("toasts.creationRateLimited", { max: result.storageLocationLimit })
+          : (result.message ?? t("toasts.failed")),
     );
 
   const createMutation = useMutation({

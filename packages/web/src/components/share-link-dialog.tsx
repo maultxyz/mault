@@ -30,6 +30,7 @@ import {
   DEFAULT_SHARE_LINK_SHOWS_SCANS,
   chosenShareLinkHours,
   shareLinkHourOptions,
+  ShareLinkCreationRateLimitedError,
   ShareLinkLimitReachedError,
   type OrgShareLink,
 } from "@magic-vault/shared";
@@ -187,7 +188,9 @@ export function ShareLinkDialog({
       toast.error(
         error instanceof ShareLinkLimitReachedError
           ? t("shareLink.limitReached", { max: error.maxShareLinks })
-          : t("shareLink.createFailed"),
+          : error instanceof ShareLinkCreationRateLimitedError
+            ? t("shareLink.creationRateLimited", { max: error.maxShareLinksPerHour })
+            : t("shareLink.createFailed"),
       );
     }
   };

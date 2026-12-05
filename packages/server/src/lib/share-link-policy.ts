@@ -22,9 +22,7 @@ export function allowsLongShareLinks(
   runner: Transaction | null,
   orgId: string,
 ): Promise<boolean> {
-  return runner
-    ? orgHasFeature(runner, orgId, "longShareLinks")
-    : db.transaction((tx) => orgHasFeature(tx, orgId, "longShareLinks"));
+  return orgHasFeature(runner ?? db, orgId, "longShareLinks");
 }
 
 export function parseShareLinkLabel(value: unknown): string | null | undefined {

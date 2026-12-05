@@ -9,6 +9,7 @@ import type { ActiveCollectionSessionActions } from "@/lib/interfaces/collection
 import { toast } from "@/lib/toast";
 import {
   SHARE_LINKS_PER_SUBJECT_MAX,
+  ShareLinkCreationRateLimitedError,
   ShareLinkLimitReachedError,
   throwIfShareLinkLimitReached,
 } from "@magic-vault/shared";
@@ -73,6 +74,8 @@ export function useActiveCollectionSessionActions(): ActiveCollectionSessionActi
         });
       } else if (error instanceof ShareLinkLimitReachedError) {
         toast.error(t("common:shareLink.limitReached", { max: error.maxShareLinks }));
+      } else if (error instanceof ShareLinkCreationRateLimitedError) {
+        toast.error(t("common:shareLink.creationRateLimited", { max: error.maxShareLinksPerHour }));
       } else {
         toast.error(t("common:shareLink.createFailed"));
       }

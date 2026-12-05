@@ -88,6 +88,7 @@
   "toasts": {
     "failed": "Couldn't update storage locations",
     "limitReached": "Your organization can have up to {{max}} storage locations. Delete some to add more.",
+    "creationRateLimited": "Your organization can create up to {{max}} storage locations per hour. Try again later.",
     "cardRemoved": "Card removed from its location",
     "cardRemovedFromCollection": "Card removed from its location and collection",
     "correctFailed": "Couldn't correct the card",

@@ -21,10 +21,9 @@ import { getShareLinkLengths } from "../../lib/share-link-lengths";
 import { isShareTokenConfigured } from "../../lib/share-tokens";
 import { forgetSharedStorageReads } from "../../lib/shared-storage-reads-cache";
 import {
-  hasReachedShareLinkLimit,
   issueShareLink,
   revokeShareLinksForSubject,
-  shareLinkLimitReachedResult,
+  shareLinkCreationRefusal,
 } from "../../lib/share-links";
 import { forgetVerifiedStorageShareLinks } from "../../lib/storage-share-links";
 import type { ShareLinkRequestBody } from "../../lib/interfaces/share-tokens";
@@ -109,9 +108,8 @@ export const storageShareLinkRoute = new Hono<AppEnv>()
       if (!location) {
         return { success: false, message: STORAGE_LOCATION_NOT_FOUND_MESSAGE };
       }
-      if (await hasReachedShareLinkLimit(tx, orgId, "storage", guid)) {
-        return shareLinkLimitReachedResult("storage");
-      }
+      const refusal = await shareLinkCreationRefusal(tx, orgId, "storage", guid);
+      if (refusal) return refusal;
       const allowsLongLinks = await allowsLongShareLinks(tx, orgId);
       const { guid: linkGuid, token, shortCode, shortUrl, expiresAt } = await issueShareLink(tx, audit, {
         orgId,

@@ -88,6 +88,7 @@
   "toasts": {
     "failed": "Lagerorte konnten nicht aktualisiert werden",
     "limitReached": "Deine Organisation kann bis zu {{max}} Lagerorte haben. Lösche welche, um neue hinzuzufügen.",
+    "creationRateLimited": "Deine Organisation kann pro Stunde bis zu {{max}} Lagerorte erstellen. Versuche es später erneut.",
     "cardRemoved": "Karte aus ihrem Lagerort entfernt",
     "cardRemovedFromCollection": "Karte aus Lagerort und Sammlung entfernt",
     "correctFailed": "Die Karte konnte nicht korrigiert werden",

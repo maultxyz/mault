@@ -512,6 +512,7 @@
     "expiresAt": "Läuft ab am {{date}}",
     "createFailed": "Der Freigabelink konnte nicht erstellt werden.",
     "limitReached": "Hier gibt es bereits {{max}} aktive Freigabelinks. Widerrufe einen, um einen neuen zu erstellen.",
+    "creationRateLimited": "Hier können pro Stunde bis zu {{max}} Freigabelinks erstellt werden. Versuche es später erneut.",
     "revokeAll": "Alle Links widerrufen",
     "revokeAllConfirmTitle": "Alle Links widerrufen?",
     "revokeAllConfirmDescription": "Alle mit einem dieser Links verlieren sofort den Zugriff. Das kann nicht rückgängig gemacht werden.",
