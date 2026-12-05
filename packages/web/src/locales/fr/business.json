@@ -528,7 +528,11 @@
         "cancel_one": "{{count}} préparation annulée",
         "cancel_other": "{{count}} préparations annulées",
         "delete_one": "{{count}} préparation supprimée",
-        "delete_other": "{{count}} préparations supprimées"
+        "delete_other": "{{count}} préparations supprimées",
+        "assigned_one": "{{count}} préparation attribuée.",
+        "assigned_other": "{{count}} préparations attribuées.",
+        "unassigned_one": "{{count}} préparation n'est plus attribuée.",
+        "unassigned_other": "{{count}} préparations ne sont plus attribuées."
       },
       "pickTogether": "Préparer ensemble ({{count}})",
       "packingSlips": "Bons de livraison ({{count}})",
@@ -540,7 +544,11 @@
       "completeConfirm_one": "Terminer {{count}} préparation",
       "completeConfirm_other": "Terminer {{count}} préparations",
       "completed_one": "{{count}} préparation terminée",
-      "completed_other": "{{count}} préparations terminées"
+      "completed_other": "{{count}} préparations terminées",
+      "assign": "Attribuer ({{count}})",
+      "assignToMe": "M'attribuer ({{count}})",
+      "assignSkipped_one": "{{count}} préparation a été ignorée, car elle est attribuée à quelqu'un d'autre.",
+      "assignSkipped_other": "{{count}} préparations ont été ignorées, car elles sont attribuées à quelqu'un d'autre ou ne peuvent pas être attribuées à cette personne."
     },
     "batch": {
       "title": "Préparer ensemble",
@@ -554,6 +562,8 @@
       "emptyDescription": "Aucune de ces préparations n'est ouverte ou n'a de cartes réservées. Réattribuez-les d'abord depuis la liste.",
       "closedSkipped_one": "{{count}} préparation sélectionnée est déjà clôturée et a été écartée.",
       "closedSkipped_other": "{{count}} préparations sélectionnées sont déjà clôturées et ont été écartées.",
+      "assignedElsewhereSkipped_one": "{{count}} préparation est attribuée à quelqu'un d'autre et a été laissée de côté.",
+      "assignedElsewhereSkipped_other": "{{count}} préparations sont attribuées à quelqu'un d'autre et ont été laissées de côté.",
       "shortPicks_one": "{{count}} préparation n'est pas entièrement en stock. Ouvrez-la pour trouver des remplacements :",
       "shortPicks_other": "{{count}} préparations ne sont pas entièrement en stock. Ouvrez-les pour trouver des remplacements :",
       "sortStillToPick_one": "{{count}} carte restant à prélever",
@@ -733,6 +743,25 @@
       "move": "Carte suivante",
       "pick": "Prélevée",
       "missing": "Introuvable"
+    },
+    "assignment": {
+      "assignee": "Attribuée à",
+      "me": "Moi",
+      "nobody": "Personne",
+      "assignToMe": "M'attribuer",
+      "unassign": "Retirer l'attribution",
+      "unassignedTitle": "Personne ne prépare encore cette préparation",
+      "unassignedDescription": "Attribuez-la-vous pour commencer la préparation.",
+      "mineTitle": "Attribuée à vous",
+      "someoneElseTitle": "Attribuée à {{name}}",
+      "someoneElseDescription": "Seule cette personne peut la préparer. Demandez à un propriétaire ou un admin de la réattribuer.",
+      "someoneElseManagerDescription": "Attribuez-la-vous pour la préparer.",
+      "assignedToYou": "Préparation attribuée à vous.",
+      "assignedTo": "Préparation attribuée à {{name}}.",
+      "unassigned": "Attribution retirée.",
+      "onlyMine": "Attribuées à moi",
+      "rowAssignee": "Attribuée à {{name}}",
+      "rowUnassigned": "Non attribuée"
     }
   },
   "reports": {
@@ -803,6 +832,7 @@
       "orderUpdated": "Préparation modifiée",
       "orderFulfilled": "Préparation terminée",
       "orderCancelled": "Préparation annulée",
+      "orderAssigned": "Préparation attribuée",
       "accuracyCompleted": "Contrôle terminé",
       "deviceServiced": "Trieuse entretenue",
       "businessSettings": "Réglages Business modifiés",
@@ -843,6 +873,7 @@
       "orderUpdated": "Préparation {{summary}} modifiée",
       "orderFulfilled": "{{summary}} terminée ({{sold}} cartes)",
       "orderCancelled": "Préparation {{summary}} annulée",
+      "orderAssigned": "A changé qui prépare {{summary}}",
       "accuracyCompleted": "Contrôle terminé sur {{summary}} : {{incorrect}} erreurs sur {{checked}}",
       "deviceServiced": "{{summary}} entretenue",
       "businessSettings": "Réglages Business modifiés",

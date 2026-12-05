@@ -250,14 +250,45 @@ export function collectionCardPriceMoveColumns(pricing: OrgPricing): CardPriceMo
   };
 }
 
-export function cardLastPriceDaySql(card: CardPriceMoveColumns, today: string): SQL<string | null> {
-  return sql<string | null>`(
-    SELECT max(h.day)
-    FROM card_price_history h
-    WHERE h.game_key = ${card.gameKey}
-      AND h.lang = ${card.lang}
-      AND h.card_id = ${card.cardId}
-      AND h.day <= ${today}::date
+export function recentCardPriceHistorySql(
+  pricing: OrgPricing,
+  card: Pick<CardPriceMoveColumns, "gameKey" | "lang" | "cardId">,
+  today: string,
+): SQL {
+  const fields = PRICE_SOURCE_FIELDS[pricing.source];
+  const centsColumn = (key: CardPriceKey) => sql.raw(`recent_days.${CARD_PRICE_COLUMNS[key]}_cents`);
+  const valueOnRecentDay = (key: CardPriceKey, position: 1 | 2) =>
+    sql`((array_agg(${centsColumn(key)} ORDER BY recent_days.day DESC))[${sql.raw(String(position))}])::float8 / 100`;
+  return sql`(
+    SELECT max(recent_days.day) AS last_price_day,
+      ${valueOnRecentDay(fields.price, 1)} AS price_on_last_day,
+      ${valueOnRecentDay(fields.price, 2)} AS price_before_last_day,
+      ${valueOnRecentDay(fields.priceFoil, 1)} AS foil_price_on_last_day,
+      ${valueOnRecentDay(fields.priceFoil, 2)} AS foil_price_before_last_day
+    FROM (
+      SELECT h.*
+      FROM card_price_history h
+      WHERE h.game_key = ${card.gameKey}
+        AND h.lang = ${card.lang}
+        AND h.card_id = ${card.cardId}
+        AND h.day <= ${today}::date
+      ORDER BY h.day DESC
+      LIMIT 2
+    ) recent_days
+  )`;
+}
+
+export function recentCardPriceMoveSql(
+  pricing: OrgPricing,
+  card: Pick<CardPriceMoveColumns, "isFoil" | "condition" | "hasCurrentFoilPrice">,
+  recentHistoryAlias: string,
+): SQL<number | null> {
+  const recent = (column: string) => sql.raw(`${recentHistoryAlias}.${column}`);
+  return sql<number | null>`(
+    CASE WHEN ${card.isFoil} AND ${card.hasCurrentFoilPrice}
+      THEN ${recent("foil_price_on_last_day")} - ${recent("foil_price_before_last_day")}
+      ELSE ${recent("price_on_last_day")} - ${recent("price_before_last_day")}
+    END * ${conditionFactorSql(card.condition, pricing.conditionMultipliers)}
   )`;
 }
 

@@ -5512,6 +5512,8 @@
         "scanToPick": "Scanner les cartes à préparer",
         "closedSkipped_one": "{{count}} préparation est déjà clôturée et a été ignorée.",
         "closedSkipped_other": "{{count}} préparations sont déjà clôturées et ont été ignorées.",
+        "assignedElsewhereSkipped_one": "{{count}} préparation est attribuée à quelqu'un d'autre et a été ignorée.",
+        "assignedElsewhereSkipped_other": "{{count}} préparations sont attribuées à quelqu'un d'autre et ont été ignorées.",
         "shortPicks_one": "Il manque des cartes à {{count}} préparation",
         "shortPicks_other": "Il manque des cartes à {{count}} préparations",
         "openShort": "Choisir des remplacements",
@@ -5537,6 +5539,27 @@
         "confirm_one": "Ouvrir la réservation",
         "confirm_other": "Ouvrir les réservations",
         "stay": "Rester ici"
+      },
+      "assignment": {
+        "me": "Moi",
+        "nobody": "Personne",
+        "assignee": "Attribuée à",
+        "changeHint": "Choisit qui prépare cette préparation",
+        "unassign": "Retirer l'attribution",
+        "assignToMe": "M'attribuer",
+        "unassignedTitle": "Personne ne prépare encore cette préparation",
+        "unassignedDescription": "Attribuez-la-vous pour commencer la préparation.",
+        "someoneElseTitle": "Attribuée à {{name}}",
+        "someoneElseDescription": "Seule cette personne peut la préparer. Demandez à un propriétaire ou un admin de la réattribuer.",
+        "someoneElseManagerDescription": "Attribuez-la-vous pour la préparer.",
+        "assignedToYou": "Préparation attribuée à vous.",
+        "assignedTo": "Préparation attribuée à {{name}}.",
+        "unassigned": "Attribution retirée.",
+        "onlyMine": "Attribuées à moi",
+        "rowAssignee": "Attribuée à {{name}}",
+        "rowUnassigned": "Non attribuée",
+        "claimedForBatch_one": "{{count}} préparation attribuée à vous.",
+        "claimedForBatch_other": "{{count}} préparations attribuées à vous."
       }
     },
     "order": {

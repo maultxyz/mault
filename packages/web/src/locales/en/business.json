@@ -528,7 +528,11 @@
         "cancel_one": "{{count}} pick cancelled",
         "cancel_other": "{{count}} picks cancelled",
         "delete_one": "{{count}} pick deleted",
-        "delete_other": "{{count}} picks deleted"
+        "delete_other": "{{count}} picks deleted",
+        "assigned_one": "Assigned {{count}} pick.",
+        "assigned_other": "Assigned {{count}} picks.",
+        "unassigned_one": "Unassigned {{count}} pick.",
+        "unassigned_other": "Unassigned {{count}} picks."
       },
       "pickTogether": "Pick together ({{count}})",
       "packingSlips": "Packing slips ({{count}})",
@@ -540,7 +544,11 @@
       "completeConfirm_one": "Complete {{count}} pick",
       "completeConfirm_other": "Complete {{count}} picks",
       "completed_one": "{{count}} pick completed",
-      "completed_other": "{{count}} picks completed"
+      "completed_other": "{{count}} picks completed",
+      "assign": "Assign ({{count}})",
+      "assignToMe": "Assign to me ({{count}})",
+      "assignSkipped_one": "{{count}} pick was skipped because it's assigned to someone else.",
+      "assignSkipped_other": "{{count}} picks were skipped because they're assigned to someone else or can't be assigned to that person."
     },
     "batch": {
       "title": "Pick together",
@@ -554,6 +562,8 @@
       "emptyDescription": "None of these picks are open or have cards set aside. Re-allocate them from the Picks list first.",
       "closedSkipped_one": "{{count}} selected pick is already closed and was left out.",
       "closedSkipped_other": "{{count}} selected picks are already closed and were left out.",
+      "assignedElsewhereSkipped_one": "{{count}} pick is assigned to someone else and was left out.",
+      "assignedElsewhereSkipped_other": "{{count}} picks are assigned to someone else and were left out.",
       "shortPicks_one": "{{count}} pick isn't fully in stock. Open it to find substitutes:",
       "shortPicks_other": "{{count}} picks aren't fully in stock. Open them to find substitutes:",
       "sortStillToPick_one": "{{count}} card still to pick",
@@ -733,6 +743,25 @@
       "move": "Next card",
       "pick": "Picked",
       "missing": "Can't find"
+    },
+    "assignment": {
+      "assignee": "Assigned to",
+      "me": "Me",
+      "nobody": "Nobody",
+      "assignToMe": "Assign to me",
+      "unassign": "Unassign",
+      "unassignedTitle": "Nobody is picking this yet",
+      "unassignedDescription": "Assign it to yourself to start picking.",
+      "mineTitle": "Assigned to you",
+      "someoneElseTitle": "Assigned to {{name}}",
+      "someoneElseDescription": "Only they can pick it. Ask an owner or admin to reassign it.",
+      "someoneElseManagerDescription": "Reassign it to yourself to pick it.",
+      "assignedToYou": "Pick assigned to you.",
+      "assignedTo": "Pick assigned to {{name}}.",
+      "unassigned": "Pick unassigned.",
+      "onlyMine": "Assigned to me",
+      "rowAssignee": "Assigned to {{name}}",
+      "rowUnassigned": "Not assigned"
     }
   },
   "reports": {
@@ -803,6 +832,7 @@
       "orderUpdated": "Pick edited",
       "orderFulfilled": "Pick completed",
       "orderCancelled": "Pick cancelled",
+      "orderAssigned": "Pick assigned",
       "accuracyCompleted": "Spot check finished",
       "deviceServiced": "Sorter serviced",
       "businessSettings": "Business settings changed",
@@ -843,6 +873,7 @@
       "orderUpdated": "Edited the pick {{summary}}",
       "orderFulfilled": "Completed {{summary}} ({{sold}} cards)",
       "orderCancelled": "Cancelled the pick {{summary}}",
+      "orderAssigned": "Changed who is picking {{summary}}",
       "accuracyCompleted": "Finished a spot check on {{summary}}: {{incorrect}} wrong out of {{checked}}",
       "deviceServiced": "Serviced {{summary}}",
       "businessSettings": "Changed the business settings",

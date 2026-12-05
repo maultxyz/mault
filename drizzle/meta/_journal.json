@@ -1723,6 +1723,13 @@
       "when": 1796410126379,
       "tag": "0245_damp_makkari",
       "breakpoints": true
+    },
+    {
+      "idx": 246,
+      "version": "7",
+      "when": 1796419374275,
+      "tag": "0246_pick_assignment",
+      "breakpoints": true
     }
   ]
 }

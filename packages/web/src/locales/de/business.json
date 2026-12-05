@@ -528,7 +528,11 @@
         "cancel_one": "{{count}} Pick abgebrochen",
         "cancel_other": "{{count}} Picks abgebrochen",
         "delete_one": "{{count}} Pick gelöscht",
-        "delete_other": "{{count}} Picks gelöscht"
+        "delete_other": "{{count}} Picks gelöscht",
+        "assigned_one": "{{count}} Pick zugewiesen.",
+        "assigned_other": "{{count}} Picks zugewiesen.",
+        "unassigned_one": "Zuweisung für {{count}} Pick aufgehoben.",
+        "unassigned_other": "Zuweisung für {{count}} Picks aufgehoben."
       },
       "pickTogether": "Zusammen picken ({{count}})",
       "packingSlips": "Lieferscheine ({{count}})",
@@ -540,7 +544,11 @@
       "completeConfirm_one": "{{count}} Pick abschließen",
       "completeConfirm_other": "{{count}} Picks abschließen",
       "completed_one": "{{count}} Pick abgeschlossen",
-      "completed_other": "{{count}} Picks abgeschlossen"
+      "completed_other": "{{count}} Picks abgeschlossen",
+      "assign": "Zuweisen ({{count}})",
+      "assignToMe": "Mir zuweisen ({{count}})",
+      "assignSkipped_one": "{{count}} Pick wurde übersprungen, weil er jemand anderem zugewiesen ist.",
+      "assignSkipped_other": "{{count}} Picks wurden übersprungen, weil sie jemand anderem zugewiesen sind oder dieser Person nicht zugewiesen werden können."
     },
     "batch": {
       "title": "Zusammen picken",
@@ -554,6 +562,8 @@
       "emptyDescription": "Keiner dieser Picks ist offen oder hat zurückgelegte Karten. Weise sie zuerst in der Pick-Liste neu zu.",
       "closedSkipped_one": "{{count}} ausgewählter Pick ist bereits abgeschlossen und wurde ausgelassen.",
       "closedSkipped_other": "{{count}} ausgewählte Picks sind bereits abgeschlossen und wurden ausgelassen.",
+      "assignedElsewhereSkipped_one": "{{count}} Pick ist jemand anderem zugewiesen und wurde ausgelassen.",
+      "assignedElsewhereSkipped_other": "{{count}} Picks sind jemand anderem zugewiesen und wurden ausgelassen.",
       "shortPicks_one": "{{count}} Pick ist nicht vollständig auf Lager. Öffne ihn, um Ersatz zu finden:",
       "shortPicks_other": "{{count}} Picks sind nicht vollständig auf Lager. Öffne sie, um Ersatz zu finden:",
       "sortStillToPick_one": "{{count}} Karte noch zu picken",
@@ -733,6 +743,25 @@
       "move": "Nächste Karte",
       "pick": "Gepickt",
       "missing": "Nicht gefunden"
+    },
+    "assignment": {
+      "assignee": "Zugewiesen an",
+      "me": "Mir",
+      "nobody": "Niemandem",
+      "assignToMe": "Mir zuweisen",
+      "unassign": "Zuweisung aufheben",
+      "unassignedTitle": "Diesen Pick hat noch niemand übernommen",
+      "unassignedDescription": "Weise ihn dir zu, um mit dem Picken zu beginnen.",
+      "mineTitle": "Dir zugewiesen",
+      "someoneElseTitle": "{{name}} zugewiesen",
+      "someoneElseDescription": "Nur diese Person kann ihn picken. Bitte einen Inhaber oder Admin, ihn neu zuzuweisen.",
+      "someoneElseManagerDescription": "Weise ihn dir zu, um ihn zu picken.",
+      "assignedToYou": "Pick dir zugewiesen.",
+      "assignedTo": "Pick {{name}} zugewiesen.",
+      "unassigned": "Zuweisung aufgehoben.",
+      "onlyMine": "Mir zugewiesen",
+      "rowAssignee": "{{name}} zugewiesen",
+      "rowUnassigned": "Nicht zugewiesen"
     }
   },
   "reports": {
@@ -803,6 +832,7 @@
       "orderUpdated": "Pick bearbeitet",
       "orderFulfilled": "Pick abgeschlossen",
       "orderCancelled": "Pick abgebrochen",
+      "orderAssigned": "Pick zugewiesen",
       "accuracyCompleted": "Stichprobe abgeschlossen",
       "deviceServiced": "Sortierer gewartet",
       "businessSettings": "Business-Einstellungen geändert",
@@ -843,6 +873,7 @@
       "orderUpdated": "Pick {{summary}} bearbeitet",
       "orderFulfilled": "{{summary}} abgeschlossen ({{sold}} Karten)",
       "orderCancelled": "Pick {{summary}} abgebrochen",
+      "orderAssigned": "Hat geändert, wer den Pick {{summary}} pickt",
       "accuracyCompleted": "Stichprobe für {{summary}} abgeschlossen: {{incorrect}} falsch von {{checked}}",
       "deviceServiced": "{{summary}} gewartet",
       "businessSettings": "Business-Einstellungen geändert",

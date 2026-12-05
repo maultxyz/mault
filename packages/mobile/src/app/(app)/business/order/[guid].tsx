@@ -28,6 +28,8 @@ import { BusinessTipsSheet } from "@/features/business/components/business-tips-
 import { useBusinessTips } from "@/features/business/lib/use-business-tips";
 import { useBusinessAction } from "@/features/business/api/use-business-action";
 import { usePickActions } from "@/features/business/api/use-pick-actions";
+import { usePickAssignment } from "@/features/business/api/use-pick-assignment";
+import { PickAssignmentSection } from "@/features/business/components/pick-assignment-section";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { ApiResultError } from "@/lib/api/api-result-error";
 import { useCompactCount } from "@/hooks/use-compact-count";
@@ -80,7 +82,10 @@ export default function OrderScreen() {
   const [menuOpen, setMenuOpen] = useState(false);
   const detail = order.data;
   const isOpen = detail?.status === "open";
-  const canAct = !!access.data?.canFulfilOrders;
+  const assignment = usePickAssignment(detail);
+  const canFulfilOrders = !!access.data?.canFulfilOrders;
+  const canAct = canFulfilOrders && assignment.canManage;
+  const canPick = canAct && assignment.canPick;
   const pickedByLine = new Map<number, number>();
   for (const entry of detail?.pullSheet ?? []) {
     if (entry.picked) pickedByLine.set(entry.lineIndex, (pickedByLine.get(entry.lineIndex) ?? 0) + 1);
@@ -190,7 +195,8 @@ export default function OrderScreen() {
           {shortLineCount > 0 ? (
             <Callout tone="warning" title={t("business.order.shortLines", { count: shortLineCount })} />
           ) : null}
-          {isOpen && canAct && detail.pullSheet.length > 0 ? (
+          <PickAssignmentSection order={detail} canFulfilOrders={canFulfilOrders} />
+          {isOpen && canPick && detail.pullSheet.length > 0 ? (
             <View style={{ gap: SPACING.sm }}>
               <Button
                 size="lg"

@@ -92,6 +92,7 @@ export const picksPath = (orderGuid?: string | null) =>
 
 export const INTAKE_LOT_PARAM = "lot";
 export const BUSINESS_STATUS_FILTER_ALL = "all";
+export const PICK_ASSIGNEE_UNASSIGNED_VALUE = "unassigned";
 export const BUSINESS_OVERVIEW_VIEW_PARAM = "view";
 export const BUSINESS_OVERVIEW_RANGE_PARAM = "range";
 export const BUSINESS_OVERVIEW_COLLECTION_PARAM = "collection";

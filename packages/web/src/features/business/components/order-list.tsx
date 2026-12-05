@@ -107,6 +107,13 @@ export function OrderList({
                 </span>
                 <span>{formatDay(order.createdAt)}</span>
               </span>
+              {order.status === "open" && order.assignedToUserId !== undefined && (
+                <span className="w-full truncate text-xs text-foreground/70">
+                  {order.assignedToName
+                    ? t("orders.assignment.rowAssignee", { name: order.assignedToName })
+                    : t("orders.assignment.rowUnassigned")}
+                </span>
+              )}
             </Button>
           </div>
         ))}

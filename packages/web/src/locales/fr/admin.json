@@ -964,6 +964,10 @@
       "shortLinkClicks": {
         "name": "Clics sur les liens courts",
         "description": "Indique combien de fois le lien court de chaque lien de partage a été ouvert, dans les listes de liens de partage sur le web et dans l'application mobile. Les aperçus de liens des applications de discussion et des bots ne comptent pas."
+      },
+      "pickAssignment": {
+        "name": "Attribution des préparations",
+        "description": "Les préparations sont attribuées à la personne qui les prépare. Une préparation ouverte doit passer par M'attribuer avant d'être préparée, les propriétaires et admins peuvent l'attribuer à n'importe qui, et la liste a un interrupteur Attribuées à moi. Préparer ensemble prend les préparations non attribuées et laisse de côté celles des autres. Web et application mobile."
       }
     }
   },

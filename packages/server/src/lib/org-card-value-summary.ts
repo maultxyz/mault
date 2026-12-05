@@ -8,10 +8,10 @@ import {
 import { sql, type SQL } from "drizzle-orm";
 import { authQuery, type Transaction } from "../db";
 import {
-  cardLastPriceDaySql,
-  cardPriceMoveOnDaySql,
   hasCurrentFoilPriceSql,
   joinedScannedCardPriceSql,
+  recentCardPriceHistorySql,
+  recentCardPriceMoveSql,
 } from "./card-price-sql";
 import {
   INVENTORY_GROUP_ALIAS,
@@ -28,7 +28,6 @@ import type {
   OrgWidgetPicks,
   OrgWidgetPicksRow,
 } from "./interfaces/org-card-value-summary";
-import type { CardPriceMoveColumns } from "./interfaces/card-prices";
 import type { StoredSnapshotRead } from "./interfaces/stored-snapshots";
 import { inventoryCardSql } from "./inventory-sql";
 import { readStoredOrgCardStats, refreshStoredOrgCardStats } from "./org-card-stats";
@@ -185,45 +184,46 @@ function pickedRowOfBestGroupSql(cteName: string, aggregate: "max" | "min", comp
   )`;
 }
 
-function priceMoveColumnsOf(alias: string): CardPriceMoveColumns {
-  const column = (name: string) => sql.raw(`${alias}.${name}`);
-  return {
-    gameKey: column("price_game_key"),
-    lang: column("price_lang"),
-    cardId: column("price_card_id"),
-    isFoil: column("is_foil"),
-    condition: column("condition"),
-    hasCurrentFoilPrice: column("has_current_foil_price"),
-  };
-}
-
 async function loadOrgWidgetPicksRow(
   tx: Transaction,
   orgId: string,
   pricing: OrgPricing,
   day: string,
 ): Promise<OrgWidgetPicksRow> {
-  const priceMoveOnLatestUpdate = cardPriceMoveOnDaySql(
+  const recentHistory = recentCardPriceHistorySql(
     pricing,
-    priceMoveColumnsOf("priced_group_days"),
-    sql`latest_price_update.day`,
+    { gameKey: sql`cp.game_key`, lang: sql`cp.lang`, cardId: sql`cp.card_id` },
+    day,
+  );
+  const priceMoveOnLatestUpdate = recentCardPriceMoveSql(
+    pricing,
+    {
+      isFoil: sql`priced_groups.is_foil`,
+      condition: sql`priced_groups.condition`,
+      hasCurrentFoilPrice: sql`priced_groups.has_current_foil_price`,
+    },
+    "card_moves",
   );
   const result = await tx.execute(sql`
     WITH ${pricedInventoryGroupsCtesSql(orgId, pricing)},
-    priced_group_days AS MATERIALIZED (
-      SELECT priced_groups.*,
-        ${cardLastPriceDaySql(priceMoveColumnsOf("priced_groups"), day)} AS last_price_day
-      FROM priced_groups
+    card_price_moves AS MATERIALIZED (
+      SELECT cp.game_key, cp.lang, cp.card_id, recent.*
+      FROM inventory_card_prices cp
+      CROSS JOIN LATERAL ${recentHistory} recent
     ),
     latest_price_update AS (
-      SELECT max(last_price_day) AS day FROM priced_group_days
+      SELECT max(last_price_day) AS day FROM card_price_moves
     ),
     moved_groups AS MATERIALIZED (
-      SELECT priced_group_days.*,
-        CASE WHEN priced_group_days.last_price_day = latest_price_update.day
+      SELECT priced_groups.*,
+        CASE WHEN card_moves.last_price_day = latest_price_update.day
           THEN (${priceMoveOnLatestUpdate})::float8
         END AS price_change
-      FROM priced_group_days
+      FROM priced_groups
+      LEFT JOIN card_price_moves card_moves
+        ON card_moves.game_key = priced_groups.price_game_key
+        AND card_moves.lang = priced_groups.price_lang
+        AND card_moves.card_id = priced_groups.price_card_id
       CROSS JOIN latest_price_update
     ),
     top_ranked_groups AS (

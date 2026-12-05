@@ -34,6 +34,10 @@ import {
   type OrderLineSubstitute,
   type OrderLineSubstituteInput,
   type OrderPickedInput,
+  type OrderAssigneeInput,
+  type PickAssignee,
+  FULFILMENT_ORDER_ASSIGNED_TO_ME,
+  FULFILMENT_ORDER_ASSIGNEE_PARAM,
   type PagedList,
   type Result,
 } from "@magic-vault/shared";
@@ -200,12 +204,17 @@ export const ordersQueryOptions = (
   enabled: boolean,
   search = "",
   status: FulfilmentOrderStatus | null = null,
+  onlyAssignedToMe = false,
 ) =>
   infiniteQueryOptions({
-    queryKey: [...BUSINESS_ORDERS_QUERY_KEY, "list", orgId, search, status] as const,
+    queryKey: [...BUSINESS_ORDERS_QUERY_KEY, "list", orgId, search, status, onlyAssignedToMe] as const,
     queryFn: ({ pageParam }) =>
       unwrap(
-        apiGet<Result<PagedList<FulfilmentOrder>>>(`/api/business/orders?${businessListParams(pageParam, search, status)}`),
+        apiGet<Result<PagedList<FulfilmentOrder>>>(
+          `/api/business/orders?${businessListParams(pageParam, search, status)}${
+            onlyAssignedToMe ? `&${FULFILMENT_ORDER_ASSIGNEE_PARAM}=${FULFILMENT_ORDER_ASSIGNED_TO_ME}` : ""
+          }`,
+        ),
       ),
     initialPageParam: 1,
     getNextPageParam: nextPageOf<FulfilmentOrder>,
@@ -241,6 +250,18 @@ export function updateOrder(guid: string, input: FulfilmentOrderUpdateInput): Pr
 
 export function allocateOrder(guid: string): Promise<null> {
   return unwrapOr(apiPost<Result<null>>(`/api/business/orders/${guid}/allocate`), null);
+}
+
+export const pickAssigneesQueryOptions = (orgId: string | null, enabled: boolean) =>
+  queryOptions({
+    queryKey: [...BUSINESS_ORDERS_QUERY_KEY, "assignees", orgId] as const,
+    queryFn: () => unwrap(apiGet<Result<PickAssignee[]>>("/api/business/pick-assignees")),
+    enabled: !!orgId && enabled,
+    staleTime: QUERY_STALE_MS,
+  });
+
+export function assignOrder(guid: string, input: OrderAssigneeInput): Promise<null> {
+  return unwrapOr(apiPut<Result<null>>(`/api/business/orders/${guid}/assignee`, input), null);
 }
 
 export function setOrderPicked(guid: string, input: OrderPickedInput): Promise<null> {

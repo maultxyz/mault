@@ -258,6 +258,11 @@ export interface OrderListProps {
   isFiltered?: boolean;
 }
 
+export interface OrderBulkAssignButtonProps {
+  openOrders: FulfilmentOrder[];
+  onAssigned: () => void;
+}
+
 export interface OrderSelectionBarProps {
   checkedOrders: FulfilmentOrder[];
   onClear: () => void;
@@ -749,4 +754,13 @@ export interface RepriceDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   scope: RepriceScope;
+}
+
+export interface PickAssignmentBarProps {
+  order: FulfilmentOrder;
+}
+
+export interface AssignedToMeToggleProps {
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
 }

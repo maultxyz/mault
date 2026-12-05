@@ -11,6 +11,8 @@ import { BUSINESS_PICKS_TOUR } from "@/features/business/lib/business-tours";
 import { OrderDetail } from "@/features/business/components/order-detail";
 import { OrderList } from "@/features/business/components/order-list";
 import { OrderSelectionBar } from "@/features/business/components/order-selection-bar";
+import { AssignedToMeToggle } from "@/features/business/components/assigned-to-me-toggle";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import {
   clearActivePickBatch,
   readActivePickBatch,
@@ -20,6 +22,7 @@ import { useHotkeys } from "@/hooks/use-hotkeys";
 import {
   BUSINESS_LIST_SEARCH_MAX_LENGTH,
   BUSINESS_LIST_STATUS_PARAM,
+  FULFILMENT_ORDER_ASSIGNED_TO_ME,
   FULFILMENT_ORDER_LIST_FILTERS,
   type FulfilmentOrderListFilter,
   type FulfilmentOrder,
@@ -64,6 +67,9 @@ export function OrdersWorkspace({ mobileBackToOverview }: OrdersWorkspaceProps) 
       ) ?? null,
   );
   const debouncedListSearch = listSearch.trim();
+  const tracksPickAssignment = useFeatureFlag("pickAssignment");
+  const [onlyAssignedToMe, setOnlyAssignedToMe] = useState(false);
+  const showsOnlyMine = tracksPickAssignment && onlyAssignedToMe;
   const {
     items: orders,
     pagination,
@@ -71,30 +77,36 @@ export function OrdersWorkspace({ mobileBackToOverview }: OrdersWorkspaceProps) 
     isError,
     refetch,
   } = useServerPagedList(
-    (request) => ordersQueryOptions(orgId, request),
+    (request) => ordersQueryOptions(orgId, request, showsOnlyMine),
     selectedParam,
     debouncedListSearch,
     statusFilter ?? "",
+    showsOnlyMine ? FULFILMENT_ORDER_ASSIGNED_TO_ME : "",
   );
   const listSearchInput = (
-    <BusinessListFilters
-      search={
-        <ListSearchInput
-          value={listSearch}
-          onChange={setListSearch}
-          placeholder={t("search.picksPlaceholder")}
-          maxLength={BUSINESS_LIST_SEARCH_MAX_LENGTH}
-        />
-      }
-      filter={
-        <BusinessStatusFilter<FulfilmentOrderListFilter>
-          statuses={FULFILMENT_ORDER_LIST_FILTERS}
-          value={statusFilter}
-          onChange={setStatusFilter}
-          labelOf={(status) => t(`status.${status}`)}
-        />
-      }
-    />
+    <>
+      <BusinessListFilters
+        search={
+          <ListSearchInput
+            value={listSearch}
+            onChange={setListSearch}
+            placeholder={t("search.picksPlaceholder")}
+            maxLength={BUSINESS_LIST_SEARCH_MAX_LENGTH}
+          />
+        }
+        filter={
+          <BusinessStatusFilter<FulfilmentOrderListFilter>
+            statuses={FULFILMENT_ORDER_LIST_FILTERS}
+            value={statusFilter}
+            onChange={setStatusFilter}
+            labelOf={(status) => t(`status.${status}`)}
+          />
+        }
+      />
+      {tracksPickAssignment && (
+        <AssignedToMeToggle checked={onlyAssignedToMe} onCheckedChange={setOnlyAssignedToMe} />
+      )}
+    </>
   );
   const selectedGuid = isMobile
     ? (selectedParam ?? undefined)
@@ -243,7 +255,7 @@ export function OrdersWorkspace({ mobileBackToOverview }: OrdersWorkspaceProps) 
                 checkedOrderGuids={checkedOrderGuids}
                 onToggleOrderChecked={toggleOrderChecked}
                 search={debouncedListSearch}
-                isFiltered={statusFilter !== null}
+                isFiltered={statusFilter !== null || showsOnlyMine}
               />
             </div>
             {selectionBar()}
@@ -287,7 +299,7 @@ export function OrdersWorkspace({ mobileBackToOverview }: OrdersWorkspaceProps) 
               checkedOrderGuids={checkedOrderGuids}
               onToggleOrderChecked={toggleOrderChecked}
               search={debouncedListSearch}
-              isFiltered={statusFilter !== null}
+              isFiltered={statusFilter !== null || showsOnlyMine}
             />
           </div>
         </section>

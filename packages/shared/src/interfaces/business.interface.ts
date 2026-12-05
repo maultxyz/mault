@@ -9,6 +9,7 @@ import type { PricingRule } from "./pricing-rules.interface";
 import type {
   ORDER_BULK_ACTIONS,
   ORDER_SUBSTITUTE_DIFFERENCES,
+  PICK_ASSIGNMENT_STATES,
 } from "../constants/business.constant";
 import type {
   ACTIVITY_ACTIONS,
@@ -269,6 +270,23 @@ export interface FulfilmentOrder {
   createdAt: string;
   closedAt: string | null;
   createdByName: string | null;
+  assignedToUserId?: string | null;
+  assignedToName?: string | null;
+}
+
+export type PickAssignmentState = (typeof PICK_ASSIGNMENT_STATES)[number];
+
+export interface PickAssignee {
+  userId: string;
+  name: string;
+}
+
+export interface OrderAssigneeInput {
+  userId: string | null;
+}
+
+export interface OrderBulkAssigneeInput extends OrderAssigneeInput {
+  orderGuids: string[];
 }
 
 export interface PullSheetEntry {
