@@ -9,6 +9,8 @@ import {
 } from "@/features/business/api/business";
 import { useQueryClient } from "@tanstack/react-query";
 import { useBusinessAccess, useBusinessAction } from "@/features/business/api/use-business";
+import { OrderBulkAssignButton } from "@/features/business/components/order-bulk-assign-button";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import {
   SELECTION_ACTION_BAR_BUTTON_CLASS,
   SELECTION_ACTION_BAR_DESTRUCTIVE_BUTTON_CLASS,
@@ -36,6 +38,7 @@ export function OrderSelectionBar({ checkedOrders, onClear, onOrdersDeleted, cla
   const run = useBusinessAction();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
+  const tracksPickAssignment = useFeatureFlag("pickAssignment");
   const [pendingAction, setPendingAction] = useState<OrderBulkAction | null>(null);
   const [confirmAction, setConfirmAction] = useState<OrderBulkAction | null>(null);
   const [completeOpen, setCompleteOpen] = useState(false);
@@ -115,6 +118,9 @@ export function OrderSelectionBar({ checkedOrders, onClear, onOrdersDeleted, cla
         </Button>
         {!isMobile && (
           <>
+            {tracksPickAssignment && canAct && (
+              <OrderBulkAssignButton openOrders={openOrders} onAssigned={onClear} />
+            )}
             <Button
               variant="ghost"
               className={SELECTION_ACTION_BAR_BUTTON_CLASS}

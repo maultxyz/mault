@@ -18,6 +18,7 @@ export const INTAKE_LOT_CARDS_PAGE_SIZE = 50;
 export const BUSINESS_OVERVIEW_VIEW = "overview";
 export const BUSINESS_INTAKE_VIEW = "intake";
 export const BUSINESS_PICKS_VIEW = "picks";
+export const PICK_ASSIGNEE_UNASSIGNED_VALUE = "unassigned";
 export const BUSINESS_RESERVATIONS_VIEW = "reservations";
 export const BUSINESS_SALES_VIEW = "sales";
 export const BUSINESS_CATALOGS_VIEW = "catalogs";

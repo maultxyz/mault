@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -6,6 +6,7 @@ import { View } from "react-native";
 import {
   FULFILMENT_ORDER_STATUSES,
   ORDER_PICK_LINK_MAX_ORDERS,
+  isOrderClaimableForBatch,
   type FulfilmentOrderStatus,
 } from "@magic-vault/shared";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,9 @@ import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { Pill } from "@/components/ui/pill";
 import { SectionHeader } from "@/components/ui/section-header";
 import { SectionHeaderSkeleton } from "@/components/ui/section-header-skeleton";
+import { SwitchRow } from "@/components/ui/switch-row";
+import { billingQueryOptions } from "@/features/org/api/billing";
+import { useSession } from "@/lib/auth/session";
 import { BusinessListSearch } from "@/features/business/components/business-list-search";
 import { BusinessStatusFilter } from "@/features/business/components/business-status-filter";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -38,12 +42,18 @@ function OrderRow({ order, onPress, onPressIn }: OrderRowProps) {
     order.status === "open"
       ? t("business.picks.rowProgress", { picked: order.picked, quantity: order.quantity, allocated: order.allocated })
       : t("business.picks.rowCards", { count: order.quantity });
+  const assignee =
+    order.status === "open" && order.assignedToUserId !== undefined
+      ? order.assignedToName
+        ? t("business.picks.assignment.rowAssignee", { name: order.assignedToName })
+        : t("business.picks.assignment.rowUnassigned")
+      : null;
   return (
     <ListRow
       icon="checkAll"
       title={order.name}
-      subtitle={`${progress}\n${date}`}
-      subtitleNumberOfLines={2}
+      subtitle={[progress, assignee, date].filter(Boolean).join("\n")}
+      subtitleNumberOfLines={assignee ? 3 : 2}
       right={<Pill label={t(`business.status.${order.status}`)} tone={BUSINESS_STATUS_TONES[order.status]} />}
       accessibilityHint={t("business.picks.openHint")}
       onPress={onPress}
@@ -59,7 +69,12 @@ export function OrdersView({ canAct }: BusinessListViewProps) {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search.trim(), BUSINESS_LIST_SEARCH_DEBOUNCE_MS);
   const [statusFilter, setStatusFilter] = useState<FulfilmentOrderStatus | null>(null);
-  const orders = useInfiniteQuery(ordersQueryOptions(orgId, true, debouncedSearch, statusFilter));
+  const [onlyAssignedToMe, setOnlyAssignedToMe] = useState(false);
+  const { user } = useSession();
+  const billing = useQuery(billingQueryOptions(orgId));
+  const tracksPickAssignment = billing.data?.featureFlags?.pickAssignment === true;
+  const showsOnlyMine = tracksPickAssignment && onlyAssignedToMe;
+  const orders = useInfiniteQuery(ordersQueryOptions(orgId, true, debouncedSearch, statusFilter, showsOnlyMine));
   const searchInput = (
     <View style={{ gap: SPACING.sm }}>
       <BusinessListSearch value={search} onChange={setSearch} placeholder={t("business.search.picksPlaceholder")} />
@@ -69,6 +84,15 @@ export function OrdersView({ canAct }: BusinessListViewProps) {
         onChange={setStatusFilter}
         labelOf={(status) => t(`business.status.${status}`)}
       />
+      {tracksPickAssignment ? (
+        <ListGroup>
+          <SwitchRow
+            title={t("business.picks.assignment.onlyMine")}
+            value={onlyAssignedToMe}
+            onValueChange={setOnlyAssignedToMe}
+          />
+        </ListGroup>
+      ) : null}
     </View>
   );
   const prefetchOrder = (guid: string) => void queryClient.prefetchQuery(orderQueryOptions(guid));
@@ -77,7 +101,7 @@ export function OrdersView({ canAct }: BusinessListViewProps) {
   const closedOrders = items.filter((order) => order.status !== "open");
   const openOrderPage = (guid: string) => router.push({ pathname: "/business/order/[guid]", params: { guid } });
   const pickableOrderGuids = openOrders
-    .filter((order) => order.allocated > 0)
+    .filter((order) => order.allocated > 0 && isOrderClaimableForBatch(order, user?.id ?? null))
     .slice(0, ORDER_PICK_LINK_MAX_ORDERS)
     .map((order) => order.guid);
 
@@ -109,7 +133,7 @@ export function OrdersView({ canAct }: BusinessListViewProps) {
       />
     );
   }
-  if (items.length === 0 && (debouncedSearch || statusFilter)) {
+  if (items.length === 0 && (debouncedSearch || statusFilter || showsOnlyMine)) {
     return (
       <View style={{ gap: SPACING.lg }}>
         {searchInput}

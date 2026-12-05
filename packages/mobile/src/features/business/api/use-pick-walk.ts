@@ -1,6 +1,7 @@
 import {
   buildPickWalk,
   fullyPickedOrders,
+  isOrderClaimableForBatch,
   pickedScanIdsOf,
   pickWalkStops,
   withOrderPicks,
@@ -12,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { AccessibilityInfo } from "react-native";
 import { useToast } from "@/components/ui/toast-provider";
 import { orderQueryKey, orderQueryOptions, setOrderPicked } from "@/features/business/api/business";
+import { useClaimPicksForBatch } from "@/features/business/api/use-pick-assignment";
 import { BUSINESS_ORDERS_QUERY_KEY } from "@/lib/constants/business";
 import type { PickWalk } from "@/lib/interfaces/business";
 
@@ -32,7 +34,12 @@ export function usePickWalk(orderGuids: string[]): PickWalk {
     queries: orderGuids.map((orderGuid) => orderQueryOptions(orderGuid)),
     combine: combineOrderQueries,
   });
-  const openOrders = useMemo(() => orders.filter((order) => order.status === "open"), [orders]);
+  const allOpenOrders = useMemo(() => orders.filter((order) => order.status === "open"), [orders]);
+  const userId = useClaimPicksForBatch(allOpenOrders);
+  const openOrders = useMemo(
+    () => allOpenOrders.filter((order) => isOrderClaimableForBatch(order, userId)),
+    [allOpenOrders, userId],
+  );
   const entries = useMemo(() => buildPickWalk(openOrders), [openOrders]);
   const stops = useMemo(() => pickWalkStops(entries), [entries]);
   const pickedScanIds = useMemo(() => pickedScanIdsOf(openOrders), [openOrders]);
@@ -73,7 +80,8 @@ export function usePickWalk(orderGuids: string[]): PickWalk {
 
   return {
     openOrders,
-    closedOrderCount: orders.length - openOrders.length,
+    closedOrderCount: orders.length - allOpenOrders.length,
+    assignedElsewhereCount: allOpenOrders.length - openOrders.length,
     entries,
     stops,
     pickedScanIds,

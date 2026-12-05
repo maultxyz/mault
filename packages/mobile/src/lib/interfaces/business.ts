@@ -65,6 +65,7 @@ export interface BusinessHubProps {
 export interface PickWalk {
   openOrders: FulfilmentOrderDetail[];
   closedOrderCount: number;
+  assignedElsewhereCount: number;
   entries: PickWalkEntry[];
   stops: PickWalkStop[];
   pickedScanIds: ReadonlySet<string>;
@@ -248,3 +249,8 @@ export interface PricingSettingsPageProps {
   title: string;
 }
 
+
+export interface PickAssignmentSectionProps {
+  order: FulfilmentOrder;
+  canFulfilOrders: boolean;
+}

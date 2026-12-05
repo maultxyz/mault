@@ -964,6 +964,10 @@
       "shortLinkClicks": {
         "name": "Short link clicks",
         "description": "Shows how many times each share link's short link was opened, in the share link lists on the web and in the mobile app. Link previews from chat apps and bots don't count."
+      },
+      "pickAssignment": {
+        "name": "Pick assignment",
+        "description": "Picks are assigned to the person picking them. Open picks need Assign to me before picking, owners and admins can assign anyone, and the picks list has an Assigned to me switch. Picking together claims unassigned picks and leaves out other people's. Web and mobile app."
       }
     }
   },

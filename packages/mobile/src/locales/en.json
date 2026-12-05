@@ -5512,6 +5512,8 @@
         "scanToPick": "Scan cards to pick",
         "closedSkipped_one": "{{count}} pick is already closed and was skipped.",
         "closedSkipped_other": "{{count}} picks are already closed and were skipped.",
+        "assignedElsewhereSkipped_one": "{{count}} pick is assigned to someone else and was skipped.",
+        "assignedElsewhereSkipped_other": "{{count}} picks are assigned to someone else and were skipped.",
         "shortPicks_one": "{{count}} pick is missing cards",
         "shortPicks_other": "{{count}} picks are missing cards",
         "openShort": "Choose substitutes",
@@ -5537,6 +5539,27 @@
         "confirm_one": "Open reservation",
         "confirm_other": "Open reservations",
         "stay": "Stay here"
+      },
+      "assignment": {
+        "me": "Me",
+        "nobody": "Nobody",
+        "assignee": "Assigned to",
+        "changeHint": "Chooses who picks this",
+        "unassign": "Unassign",
+        "assignToMe": "Assign to me",
+        "unassignedTitle": "Nobody is picking this yet",
+        "unassignedDescription": "Assign it to yourself to start picking.",
+        "someoneElseTitle": "Assigned to {{name}}",
+        "someoneElseDescription": "Only they can pick it. Ask an owner or admin to reassign it.",
+        "someoneElseManagerDescription": "Reassign it to yourself to pick it.",
+        "assignedToYou": "Pick assigned to you.",
+        "assignedTo": "Pick assigned to {{name}}.",
+        "unassigned": "Pick unassigned.",
+        "onlyMine": "Assigned to me",
+        "rowAssignee": "Assigned to {{name}}",
+        "rowUnassigned": "Not assigned",
+        "claimedForBatch_one": "{{count}} pick assigned to you.",
+        "claimedForBatch_other": "{{count}} picks assigned to you."
       }
     },
     "order": {

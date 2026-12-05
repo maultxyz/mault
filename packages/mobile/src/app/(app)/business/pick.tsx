@@ -105,6 +105,12 @@ export default function PickWalkScreen() {
           {walk.closedOrderCount > 0 ? (
             <Callout tone="info" title={t("business.picks.walk.closedSkipped", { count: walk.closedOrderCount })} />
           ) : null}
+          {walk.assignedElsewhereCount > 0 ? (
+            <Callout
+              tone="info"
+              title={t("business.picks.walk.assignedElsewhereSkipped", { count: walk.assignedElsewhereCount })}
+            />
+          ) : null}
           {walk.shortOrders.length > 0 ? (
             <Callout
               tone="warning"

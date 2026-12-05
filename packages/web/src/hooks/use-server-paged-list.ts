@@ -17,10 +17,12 @@ export function useServerPagedList<
   selected: string | null,
   search = "",
   status = "",
+  extraFilter = "",
 ): ServerPagedList<T> {
   const [page, setPage] = useState<number | null>(null);
   const filterKey = `${search}
-${status}`;
+${status}
+${extraFilter}`;
   const [pagedFilterKey, setPagedFilterKey] = useState(filterKey);
   if (pagedFilterKey !== filterKey) {
     setPagedFilterKey(filterKey);

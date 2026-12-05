@@ -5512,6 +5512,8 @@
         "scanToPick": "Karten zum Picken scannen",
         "closedSkipped_one": "{{count}} Pick ist schon abgeschlossen und wurde übersprungen.",
         "closedSkipped_other": "{{count}} Picks sind schon abgeschlossen und wurden übersprungen.",
+        "assignedElsewhereSkipped_one": "{{count}} Pick ist jemand anderem zugewiesen und wurde übersprungen.",
+        "assignedElsewhereSkipped_other": "{{count}} Picks sind jemand anderem zugewiesen und wurden übersprungen.",
         "shortPicks_one": "{{count}} Pick fehlen Karten",
         "shortPicks_other": "{{count}} Picks fehlen Karten",
         "openShort": "Ersatz wählen",
@@ -5537,6 +5539,27 @@
         "confirm_one": "Reservierung öffnen",
         "confirm_other": "Reservierungen öffnen",
         "stay": "Hierbleiben"
+      },
+      "assignment": {
+        "me": "Mir",
+        "nobody": "Niemandem",
+        "assignee": "Zugewiesen an",
+        "changeHint": "Wählt aus, wer diesen Pick pickt",
+        "unassign": "Zuweisung aufheben",
+        "assignToMe": "Mir zuweisen",
+        "unassignedTitle": "Diesen Pick hat noch niemand übernommen",
+        "unassignedDescription": "Weise ihn dir zu, um mit dem Picken zu beginnen.",
+        "someoneElseTitle": "{{name}} zugewiesen",
+        "someoneElseDescription": "Nur diese Person kann ihn picken. Bitte einen Inhaber oder Admin, ihn neu zuzuweisen.",
+        "someoneElseManagerDescription": "Weise ihn dir zu, um ihn zu picken.",
+        "assignedToYou": "Pick dir zugewiesen.",
+        "assignedTo": "Pick {{name}} zugewiesen.",
+        "unassigned": "Zuweisung aufgehoben.",
+        "onlyMine": "Mir zugewiesen",
+        "rowAssignee": "{{name}} zugewiesen",
+        "rowUnassigned": "Nicht zugewiesen",
+        "claimedForBatch_one": "{{count}} Pick dir zugewiesen.",
+        "claimedForBatch_other": "{{count}} Picks dir zugewiesen."
       }
     },
     "order": {

@@ -43,6 +43,8 @@ import { OrderBinsDialog } from "@/features/business/components/order-bins-dialo
 import { OrderEditDialog } from "@/features/business/components/order-edit-dialog";
 import { PickSortPresetDialog } from "@/features/business/components/pick-sort-preset-dialog";
 import { PickReservationPrompt } from "@/features/business/components/pick-reservation-prompt";
+import { PickAssignmentBar } from "@/features/business/components/pick-assignment-bar";
+import { usePickAssignment } from "@/features/business/api/use-pick-assignment";
 import { PickWalkWorkspace } from "@/features/business/components/pick-walk-workspace";
 import { OrderRefLabel } from "@/features/business/components/order-ref-label";
 import { OrderSubstituteDialog } from "@/features/business/components/order-substitute-dialog";
@@ -117,6 +119,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
   const [pending, setPending] = useState(false);
   const [phonePickOpen, setPhonePickOpen] = useState(false);
   const pickProgress = useOrderPickProgress(order ? [order] : []);
+  const assignment = usePickAssignment(order);
 
   if (isLoading || !order) {
     return (
@@ -148,7 +151,8 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
   const changePicked = pickProgress.changePicked;
 
   const isOpen = order.status === "open";
-  const canAct = isOpen && (access?.canFulfilOrders ?? false);
+  const canAct = isOpen && (access?.canFulfilOrders ?? false) && assignment.canManage;
+  const canPick = canAct && assignment.canPick;
   const showPullSheet = isOpen && order.pullSheet.length > 0;
   const isLastLine = order.lines.length === 1;
   const copiesByLine = new Map<number, PullSheetEntry[]>();
@@ -225,7 +229,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
                 <Checkbox
                   checked={allPicked}
                   indeterminate={livePicked.length > 0 && !allPicked}
-                  disabled={!canAct}
+                  disabled={!canPick}
                   aria-label={t("orders.pickAll")}
                   onCheckedChange={(checked) =>
                     changePicked(allScanIds, checked === true)
@@ -274,7 +278,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
                             groupPickedCount > 0 &&
                             groupPickedCount < groupScanIds.length
                           }
-                          disabled={!canAct || groupScanIds.length === 0}
+                          disabled={!canPick || groupScanIds.length === 0}
                           aria-label={
                             group.orderRef == null
                               ? t("orders.pickNoOrder")
@@ -331,7 +335,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
                                 pickedCopyCount > 0 &&
                                 pickedCopyCount < copyIds.length
                               }
-                              disabled={!canAct || copyIds.length === 0}
+                              disabled={!canPick || copyIds.length === 0}
                               aria-label={t("orders.pickLine", {
                                 name: line.name,
                               })}
@@ -424,7 +428,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
                           <TableCell>
                             <Checkbox
                               checked={pickedSet.has(entry.scanId)}
-                              disabled={!canAct}
+                              disabled={!canPick}
                               aria-label={t("orders.pickCopy", {
                                 name: entry.card.name,
                               })}
@@ -622,7 +626,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
             {!isMobile && (
               <Button
                 variant="outline"
-                disabled={!showPullSheet}
+                disabled={!showPullSheet || !canPick}
                 title={t("orders.batch.sortPresetHint")}
                 onClick={() => setSortPresetOpen(true)}
               >
@@ -634,7 +638,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
               <Button
                 variant="outline"
                 data-tour="pick-phone"
-                disabled={!showPullSheet}
+                disabled={!showPullSheet || !canPick}
                 onClick={() => setPhonePickOpen(true)}
               >
                 <IconDeviceMobile />
@@ -650,7 +654,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
             </Button>
             <Button
               data-tour="pick-complete"
-              disabled={!allPicked}
+              disabled={!allPicked || !canPick}
               title={allPicked ? undefined : t("orders.pickFirst")}
               onClick={() => setFulfilOpen(true)}
             >
@@ -671,6 +675,8 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
           </Button>
         )}
       </div>
+
+      <PickAssignmentBar order={order} />
 
       <StatGroup
         heading={t("orders.summary")}
@@ -754,7 +760,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
             orders={[order]}
             pickedScanIds={pickedSet}
             onPickedChange={changePicked}
-            canPick={canAct}
+            canPick={canPick}
             completedCount={allPicked ? 1 : 0}
             completeLabel={t("orders.fulfil")}
             isCompleting={pending}

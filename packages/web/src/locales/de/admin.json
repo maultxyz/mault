@@ -964,6 +964,10 @@
       "shortLinkClicks": {
         "name": "Klicks auf Kurzlinks",
         "description": "Zeigt in den Listen der Freigabelinks im Web und in der mobilen App, wie oft der Kurzlink jedes Freigabelinks geöffnet wurde. Linkvorschauen von Chat-Apps und Bots zählen nicht."
+      },
+      "pickAssignment": {
+        "name": "Picks zuweisen",
+        "description": "Picks werden der Person zugewiesen, die sie pickt. Offene Picks brauchen vor dem Picken Mir zuweisen, Inhaber und Admins können sie jedem zuweisen, und die Pick-Liste hat einen Schalter Mir zugewiesen. Gemeinsames Picken übernimmt nicht zugewiesene Picks und lässt die anderer aus. Web und mobile App."
       }
     }
   },

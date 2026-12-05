@@ -31,7 +31,8 @@ import { MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
 import type { OrderBatchPickProps } from "@/lib/interfaces/business";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { buildPickWalk, fullyPickedOrders } from "@magic-vault/shared";
+import { buildPickWalk, fullyPickedOrders, isOrderClaimableForBatch } from "@magic-vault/shared";
+import { useClaimPicksForBatch } from "@/features/business/api/use-pick-assignment";
 import {
   IconAlertTriangle,
   IconArrowsSort,
@@ -63,7 +64,10 @@ export function OrderBatchPick({ orderGuids }: OrderBatchPickProps) {
   });
 
   const orders = orderQueries.flatMap((query) => (query.data ? [query.data] : []));
-  const openOrders = orders.filter((order) => order.status === "open");
+  const allOpenOrders = orders.filter((order) => order.status === "open");
+  const userId = useClaimPicksForBatch(allOpenOrders);
+  const openOrders = allOpenOrders.filter((order) => isOrderClaimableForBatch(order, userId));
+  const assignedElsewhereCount = allOpenOrders.length - openOrders.length;
   const pickProgress = useOrderPickProgress(openOrders);
   const pickedSet = pickProgress.pickedScanIds;
   const closedOrders = orders.filter((order) => order.status !== "open");
@@ -208,6 +212,11 @@ export function OrderBatchPick({ orderGuids }: OrderBatchPickProps) {
             {closedOrders.length > 0 && (
               <Callout icon={IconInfoCircle}>
                 {t("orders.batch.closedSkipped", { count: closedOrders.length })}
+              </Callout>
+            )}
+            {assignedElsewhereCount > 0 && (
+              <Callout icon={IconInfoCircle}>
+                {t("orders.batch.assignedElsewhereSkipped", { count: assignedElsewhereCount })}
               </Callout>
             )}
             {shortOrders.length > 0 && (

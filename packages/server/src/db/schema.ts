@@ -1453,6 +1453,8 @@ export const fulfilmentOrders = pgTable(
     lines: jsonb("lines").notNull().default([]),
     orderBins: jsonb("order_bins").notNull().default({}),
     createdByUserId: text("created_by_user_id"),
+    assignedToUserId: text("assigned_to_user_id"),
+    assignedAt: timestamp("assigned_at"),
     closedByUserId: text("closed_by_user_id"),
     closedAt: timestamp("closed_at"),
     orgId: text("org_id").notNull(),

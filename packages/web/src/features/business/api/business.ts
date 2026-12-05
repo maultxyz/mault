@@ -1,5 +1,9 @@
 import { apiDelete, apiGet, apiGetBlob, apiPost, apiPostBlob, apiPut } from "@/lib/api/client";
 import { pageRequestParams } from "@/lib/api/page-request";
+import {
+  FULFILMENT_ORDER_ASSIGNED_TO_ME,
+  FULFILMENT_ORDER_ASSIGNEE_PARAM,
+} from "@magic-vault/shared";
 import { announceQueuedBulkJob } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 import {
   FLEET_REFETCH_MS,
@@ -33,6 +37,9 @@ import type {
   FulfilmentOrderDetail,
   FulfilmentOrderInput,
   FulfilmentOrderUpdateInput,
+  OrderAssigneeInput,
+  OrderBulkAssigneeInput,
+  PickAssignee,
   IntakeAcceptInput,
   BulkJobQueued,
   IntakeCancelInput,
@@ -131,8 +138,10 @@ export const businessKeys = {
   inventoryMargin: (orgId: string | undefined) =>
     [...businessKeys.root(), "inventory-margin", orgId] as const,
   ordersRoot: () => [...businessKeys.root(), "orders"] as const,
-  orderList: (orgId: string | undefined, page: PageRequest) =>
-    [...businessKeys.ordersRoot(), "list", orgId, page] as const,
+  orderList: (orgId: string | undefined, page: PageRequest, onlyAssignedToMe: boolean) =>
+    [...businessKeys.ordersRoot(), "list", orgId, page, onlyAssignedToMe] as const,
+  pickAssignees: (orgId: string | undefined) =>
+    [...businessKeys.ordersRoot(), "assignees", orgId] as const,
   order: (guid: string | undefined) =>
     [...businessKeys.ordersRoot(), "order", guid] as const,
   orderSubstitutes: (guid: string, lineIndex: number | null) =>
@@ -396,12 +405,17 @@ export function deleteIntakeLot(guid: string) {
 export const ordersQueryOptions = (
   orgId: string | undefined,
   page: PageRequest,
+  onlyAssignedToMe = false,
 ) =>
   queryOptions({
-    queryKey: businessKeys.orderList(orgId, page),
+    queryKey: businessKeys.orderList(orgId, page, onlyAssignedToMe),
     queryFn: () =>
       apiGet<Result<PagedList<FulfilmentOrder>>>(
-        `/api/business/orders?${pageRequestParams(page)}`,
+        `/api/business/orders?${pageRequestParams(page)}${
+          onlyAssignedToMe
+            ? `&${FULFILMENT_ORDER_ASSIGNEE_PARAM}=${FULFILMENT_ORDER_ASSIGNED_TO_ME}`
+            : ""
+        }`,
       ).then(unwrap),
     enabled: !!orgId,
     placeholderData: keepPreviousData,
@@ -455,6 +469,21 @@ export function fulfilOrder(guid: string, input: OrderFulfilInput) {
     `/api/business/orders/${guid}/fulfil`,
     input,
   );
+}
+
+export const pickAssigneesQueryOptions = (orgId: string | undefined, enabled: boolean) =>
+  queryOptions({
+    queryKey: businessKeys.pickAssignees(orgId),
+    queryFn: () => apiGet<Result<PickAssignee[]>>("/api/business/pick-assignees").then(unwrap),
+    enabled: !!orgId && enabled,
+  });
+
+export function assignOrder(guid: string, input: OrderAssigneeInput) {
+  return apiPut<Result<null>>(`/api/business/orders/${guid}/assignee`, input);
+}
+
+export function assignOrders(input: OrderBulkAssigneeInput) {
+  return apiPost<Result<OrderBulkActionResult>>("/api/business/orders/bulk-assignee", input);
 }
 
 export function setOrderPicked(guid: string, input: OrderPickedInput) {
