@@ -7,6 +7,8 @@ import {
   DB_IDLE_IN_TRANSACTION_SESSION_TIMEOUT_MS,
   DB_IDLE_TIMEOUT_MS,
   DB_KEEPALIVE_INITIAL_DELAY_MS,
+  DB_STORED_SNAPSHOT_CONNECTION_TIMEOUT_MS,
+  DB_STORED_SNAPSHOT_POOL_MAX,
   DB_TRANSACTION_STATEMENT_TIMEOUT_MS,
   ROLE_SWITCH_REFUSED_ERROR_CODES,
   ROW_LEVEL_SECURITY_OFF_VALUE,
@@ -50,6 +52,16 @@ export const backgroundLoadPool = createPool(
   },
 );
 export const backgroundLoadDb = drizzle(backgroundLoadPool, { schema });
+
+export const storedSnapshotPool = createPool(
+  parseInt(process.env.DB_STORED_SNAPSHOT_POOL_MAX ?? String(DB_STORED_SNAPSHOT_POOL_MAX)),
+  {
+    connectionTimeoutMs: parseInt(
+      process.env.DB_STORED_SNAPSHOT_CONNECTION_TIMEOUT_MS ?? String(DB_STORED_SNAPSHOT_CONNECTION_TIMEOUT_MS),
+    ),
+  },
+);
+export const storedSnapshotDb = drizzle(storedSnapshotPool, { schema });
 
 export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -130,8 +142,9 @@ function setConfigCalls(client: PoolClient, settings: Readonly<Record<string, st
 async function runConfiguredTransaction<T>(
   buildSetupSelect: (client: PoolClient) => string,
   callback: (tx: Transaction) => Promise<T>,
+  transactionPool: Pool = pool,
 ): Promise<T> {
-  const client = await pool.connect();
+  const client = await transactionPool.connect();
   let brokenConnectionError: Error | undefined;
   try {
     await client.query(`BEGIN; ${buildSetupSelect(client)}`);
@@ -149,10 +162,26 @@ async function runConfiguredTransaction<T>(
   }
 }
 
-export async function authQuery<T>(
+export function authQuery<T>(
   jwtClaims: string,
   callback: (tx: Transaction) => Promise<T>,
   transactionSettings: Readonly<Record<string, string>> = {},
+): Promise<T> {
+  return authQueryOnPool(pool, jwtClaims, callback, transactionSettings);
+}
+
+export function storedSnapshotAuthQuery<T>(
+  jwtClaims: string,
+  callback: (tx: Transaction) => Promise<T>,
+): Promise<T> {
+  return authQueryOnPool(storedSnapshotPool, jwtClaims, callback, {});
+}
+
+async function authQueryOnPool<T>(
+  transactionPool: Pool,
+  jwtClaims: string,
+  callback: (tx: Transaction) => Promise<T>,
+  transactionSettings: Readonly<Record<string, string>>,
 ): Promise<T> {
   const isLocalAuth = process.env.AUTH_PROVIDER === "local";
   const switchesRole = await switchesToAuthenticatedRole();
@@ -165,7 +194,7 @@ export async function authQuery<T>(
     ];
     const userIdPreload = switchesRole && !isLocalAuth ? ["auth.user_id() IS NULL"] : [];
     return `SELECT ${[...userIdPreload, ...claimsAndSettings].join(", ")}`;
-  }, callback);
+  }, callback, transactionPool);
 }
 
 export async function apiKeyQuery<T>(

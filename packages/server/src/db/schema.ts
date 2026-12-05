@@ -978,6 +978,23 @@ export const collectionCards = pgTable(
       .where(sql`${table.isReviewed} = false`),
     index("collection_cards_org_created_idx").on(table.orgId, table.createdAt),
     index("collection_cards_org_id_idx").on(table.orgId, table.id, table.collectionId),
+    index("collection_cards_org_inventory_group_idx").on(
+      table.orgId,
+      table.collectionId,
+      table.cardId,
+      table.cardLang,
+      table.isFoil,
+      table.foilType,
+      table.stamp,
+      table.condition,
+      table.cardSavedPrice,
+      table.cardSavedPriceFoil,
+      table.cardSavedPriceEur,
+      table.cardSavedPriceEurFoil,
+      table.cardSavedPriceCardKingdom,
+      table.cardSavedPriceCardKingdomFoil,
+      table.intakeLotId,
+    ),
     index("collection_cards_org_unpriced_idx")
       .on(table.orgId, table.id)
       .where(sql`${table.rulePricedAt} IS NULL`),

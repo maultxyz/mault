@@ -132,6 +132,7 @@ pnpm + Turborepo, one root `.env`:
 - `requireOrg` bumps the org data generation after every non-GET unless `markRequestAsReadOnly`; writers outside `requireOrg` call `invalidateOrgReadCaches`.
 - `invalidateOrgCardReadCaches` spares `isUnaffectedByCardWrites` caches; a new cache is card-dependent unless no card save can change it.
 - `emitToOrg` flushes the org's read caches unless the event is in `ORG_EVENTS_WITHOUT_DATA_CHANGES`: status-only events (machine status, Pi state) belong there.
+- Stored snapshots (`lib/stored-snapshots.ts`) compute on their own `storedSnapshotPool`; `isRefreshing` means a compute is running (a stale read waiting out its spacing is not refreshing) and failed computes back off like slow ones. Home reads the single `home-snapshot` org variant and refetches on `ORG_CARD_STATS_REFRESHED_EVENT`, never by polling.
 - `GET /collections` takes card counts from `collection_card_stats` only for collections with no dirty mark (`loadStoredCollectionCardCounts`) and counts the rest exactly.
 
 ### Plans and billing

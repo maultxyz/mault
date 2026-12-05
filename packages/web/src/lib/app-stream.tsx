@@ -67,7 +67,7 @@ import {
   ORG_OVERVIEW_QUERY_KEY,
   WIDGET_SUMMARY_QUERY_KEY,
 } from "@/lib/constants/home";
-import { createKeyedRefreshThrottle } from "@magic-vault/shared";
+import { createKeyedRefreshThrottle, ORG_CARD_STATS_REFRESHED_EVENT } from "@magic-vault/shared";
 
 const throttleScanSaveCollectionsRefresh = createKeyedRefreshThrottle(
   SCAN_SAVE_COLLECTIONS_REFRESH_MS,
@@ -327,6 +327,11 @@ export function AppStreamProvider({ children }: { children: React.ReactNode }) {
               queryKey: [WIDGET_SUMMARY_QUERY_KEY],
             });
           });
+        });
+
+        es.addEventListener(ORG_CARD_STATS_REFRESHED_EVENT, () => {
+          void queryClient.invalidateQueries({ queryKey: [ORG_OVERVIEW_QUERY_KEY] });
+          void queryClient.invalidateQueries({ queryKey: [WIDGET_SUMMARY_QUERY_KEY] });
         });
 
         es.addEventListener("status", (e) => {

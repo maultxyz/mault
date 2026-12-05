@@ -1,6 +1,6 @@
 import type { CardStatsAggregate, OrgPricing } from "@magic-vault/shared";
 import { sql } from "drizzle-orm";
-import { db, singleStatementDb } from "../db";
+import { db, singleStatementDb, storedSnapshotDb } from "../db";
 import {
   collectionCardStats,
   collectionCardStatsDirty,
@@ -82,7 +82,7 @@ export function readStoredCardStats(
       );
     },
     compute: () =>
-      db.transaction((tx) => loadAllCardStats(tx, collection, pricing)),
+      storedSnapshotDb.transaction((tx) => loadAllCardStats(tx, collection, pricing)),
     store: async (stats, computeStartedAt, computeDurationMs) => {
       await db.execute(sql`
         INSERT INTO ${collectionCardStats}

@@ -6,7 +6,7 @@ import {
   type OrgPricing,
 } from "@magic-vault/shared";
 import { sql, type SQL } from "drizzle-orm";
-import { authQuery, type Transaction } from "../db";
+import { authQuery, storedSnapshotAuthQuery, type Transaction } from "../db";
 import {
   hasCurrentFoilPriceSql,
   joinedScannedCardPriceSql,
@@ -14,19 +14,17 @@ import {
   recentCardPriceMoveSql,
 } from "./card-price-sql";
 import {
+  CARD_PRICE_COLUMNS,
   INVENTORY_GROUP_ALIAS,
   INVENTORY_GROUP_KEY_COLUMNS,
   INVENTORY_GROUP_SQL_COLUMNS,
+  INVENTORY_PRICE_DETAIL_KEYS,
 } from "./constants/card-prices";
-import {
-  ORG_CARD_VALUE_SUMMARY_VARIANT,
-  ORG_WIDGET_PICKS_VARIANT,
-} from "./constants/stored-snapshots";
+import { ORG_HOME_SNAPSHOT_VARIANT } from "./constants/stored-snapshots";
 import type {
-  OrgCardValueSummary,
   OrgCardValueSummaryRow,
-  OrgWidgetPicks,
-  OrgWidgetPicksRow,
+  OrgHomeSnapshot,
+  OrgHomeSnapshotRow,
 } from "./interfaces/org-card-value-summary";
 import type { StoredSnapshotRead } from "./interfaces/stored-snapshots";
 import { inventoryCardSql } from "./inventory-sql";
@@ -59,6 +57,13 @@ function inventoryRowsOfGroupJoinSql(groupAlias: string): SQL {
     AND ${inventoryCardSql(sql`cc.intake_lot_id`)}`;
 }
 
+function inventoryCardPriceColumnsSql(): SQL {
+  const priceColumns = Object.values(CARD_PRICE_COLUMNS).map((column) => `cp.${column}`).join(", ");
+  const detailPairs = INVENTORY_PRICE_DETAIL_KEYS.map((key) => `'${key}', cp.details -> '${key}'`).join(", ");
+  return sql.raw(`cp.game_key, cp.lang, cp.card_id, ${priceColumns},
+        CASE WHEN k.needs_price_details THEN jsonb_build_object(${detailPairs}) END AS details`);
+}
+
 function pricedInventoryGroupsCtesSql(orgId: string, pricing: OrgPricing): SQL {
   const keyColumns = sql.raw(INVENTORY_GROUP_KEY_COLUMNS.map((column) => `cc.${column}`).join(", "));
   const groupAlias = sql.raw(INVENTORY_GROUP_ALIAS);
@@ -73,12 +78,14 @@ function pricedInventoryGroupsCtesSql(orgId: string, pricing: OrgPricing): SQL {
       GROUP BY ${keyColumns}
     ),
     inventory_card_keys AS MATERIALIZED (
-      SELECT DISTINCT live.game_key, COALESCE(${groupAlias}.card_lang, live.lang) AS lang, ${groupAlias}.card_id
+      SELECT live.game_key, COALESCE(${groupAlias}.card_lang, live.lang) AS lang, ${groupAlias}.card_id,
+        bool_or(${groupAlias}.is_foil OR ${groupAlias}.stamp IS NOT NULL) AS needs_price_details
       FROM inventory_groups ${groupAlias}
       JOIN live ON live.id = ${groupAlias}.collection_id
+      GROUP BY 1, 2, 3
     ),
     inventory_card_prices AS MATERIALIZED (
-      SELECT cp.*
+      SELECT ${inventoryCardPriceColumnsSql()}
       FROM inventory_card_keys k
       JOIN card_prices cp ON cp.game_key = k.game_key AND cp.lang = k.lang AND cp.card_id = k.card_id
     ),
@@ -93,49 +100,6 @@ function pricedInventoryGroupsCtesSql(orgId: string, pricing: OrgPricing): SQL {
         AND cp.lang = COALESCE(${groupAlias}.card_lang, live.lang)
         AND cp.card_id = ${groupAlias}.card_id
     )`;
-}
-
-async function loadOrgCardValueSummaryRow(
-  tx: Transaction,
-  orgId: string,
-  pricing: OrgPricing,
-): Promise<OrgCardValueSummaryRow> {
-  const result = await tx.execute(sql`
-    WITH ${pricedInventoryGroupsCtesSql(orgId, pricing)},
-    collection_totals AS (
-      SELECT collection_id, sum(copies)::int AS card_count, sum(price * copies)::float8 AS value
-      FROM priced_groups
-      GROUP BY collection_id
-    ),
-    top_groups AS (
-      SELECT * FROM priced_groups
-      WHERE price IS NOT NULL
-      ORDER BY price DESC
-      LIMIT ${ORG_OVERVIEW_TOP_CARDS_LIMIT}
-    )
-    SELECT
-      (
-        SELECT COALESCE(json_agg(json_build_object(
-          'guid', live.guid::text,
-          'name', live.name,
-          'cardCount', COALESCE(totals.card_count, 0),
-          'value', totals.value
-        )), '[]'::json)
-        FROM live
-        LEFT JOIN collection_totals totals ON totals.collection_id = live.id
-      ) AS collection_values,
-      (
-        SELECT COALESCE(json_agg(top.scan_id ORDER BY top.price DESC), '[]'::json)
-        FROM (
-          SELECT cc.guid::text AS scan_id, top_group.price
-          FROM top_groups top_group
-          ${inventoryRowsOfGroupJoinSql("top_group")}
-          ORDER BY top_group.price DESC
-          LIMIT ${ORG_OVERVIEW_TOP_CARDS_LIMIT}
-        ) top
-      ) AS top_card_scan_ids
-  `);
-  return result.rows[0] as unknown as OrgCardValueSummaryRow;
 }
 
 async function loadOrgCardValueSummaryWithoutValues(
@@ -184,12 +148,12 @@ function pickedRowOfBestGroupSql(cteName: string, aggregate: "max" | "min", comp
   )`;
 }
 
-async function loadOrgWidgetPicksRow(
+async function loadOrgHomeSnapshotRow(
   tx: Transaction,
   orgId: string,
   pricing: OrgPricing,
   day: string,
-): Promise<OrgWidgetPicksRow> {
+): Promise<OrgHomeSnapshotRow> {
   const recentHistory = recentCardPriceHistorySql(
     pricing,
     { gameKey: sql`cp.game_key`, lang: sql`cp.lang`, cardId: sql`cp.card_id` },
@@ -206,6 +170,17 @@ async function loadOrgWidgetPicksRow(
   );
   const result = await tx.execute(sql`
     WITH ${pricedInventoryGroupsCtesSql(orgId, pricing)},
+    collection_totals AS (
+      SELECT collection_id, sum(copies)::int AS card_count, sum(price * copies)::float8 AS value
+      FROM priced_groups
+      GROUP BY collection_id
+    ),
+    top_groups AS (
+      SELECT * FROM priced_groups
+      WHERE price IS NOT NULL
+      ORDER BY price DESC
+      LIMIT ${ORG_OVERVIEW_TOP_CARDS_LIMIT}
+    ),
     card_price_moves AS MATERIALIZED (
       SELECT cp.game_key, cp.lang, cp.card_id, recent.*
       FROM inventory_card_prices cp
@@ -283,6 +258,26 @@ async function loadOrgWidgetPicksRow(
     SELECT
       (
         SELECT COALESCE(json_agg(json_build_object(
+          'guid', live.guid::text,
+          'name', live.name,
+          'cardCount', COALESCE(totals.card_count, 0),
+          'value', totals.value
+        )), '[]'::json)
+        FROM live
+        LEFT JOIN collection_totals totals ON totals.collection_id = live.id
+      ) AS collection_values,
+      (
+        SELECT COALESCE(json_agg(top.scan_id ORDER BY top.price DESC), '[]'::json)
+        FROM (
+          SELECT cc.guid::text AS scan_id, top_group.price
+          FROM top_groups top_group
+          ${inventoryRowsOfGroupJoinSql("top_group")}
+          ORDER BY top_group.price DESC
+          LIMIT ${ORG_OVERVIEW_TOP_CARDS_LIMIT}
+        ) top
+      ) AS top_card_scan_ids,
+      (
+        SELECT COALESCE(json_agg(json_build_object(
           'scanId', picks.scan_id,
           'collectionGuid', live.guid::text,
           'isTopCard', picks.is_top_card,
@@ -324,54 +319,40 @@ async function loadOrgWidgetPicksRow(
         ) recent_review
       ) AS review_scan_ids
   `);
-  return result.rows[0] as unknown as OrgWidgetPicksRow;
+  return result.rows[0] as unknown as OrgHomeSnapshotRow;
 }
 
 function loadSnapshotPricing(jwtClaims: string, orgId: string): Promise<OrgPricing> {
   return authQuery(jwtClaims, (tx) => loadOrgPricing(tx, orgId));
 }
 
-function orgCardValueSummaryInput(jwtClaims: string, orgId: string, pricing: OrgPricing, day: string) {
+async function pendingValueSummaryRow(
+  jwtClaims: string,
+  orgId: string,
+  previous: OrgHomeSnapshot | null,
+): Promise<OrgCardValueSummaryRow> {
+  if (!previous) return authQuery(jwtClaims, (tx) => loadOrgCardValueSummaryWithoutValues(tx, orgId));
   return {
-    orgId,
-    variant: ORG_CARD_VALUE_SUMMARY_VARIANT,
-    pricingKey: JSON.stringify(pricing),
-    day,
-    servesStaleWithoutWaiting: true,
-    compute: (): Promise<OrgCardValueSummary> =>
-      authQuery(jwtClaims, async (tx) => ({
-        ...(await loadOrgCardValueSummaryRow(tx, orgId, pricing)),
-        pricing,
-        day,
-      })),
-    pendingPayload: async (previous: OrgCardValueSummary | null): Promise<OrgCardValueSummary> => ({
-      ...(previous
-        ? {
-            collection_values: previous.collection_values.map((row) => ({ ...row, value: null })),
-            top_card_scan_ids: [],
-          }
-        : await authQuery(jwtClaims, (tx) => loadOrgCardValueSummaryWithoutValues(tx, orgId))),
-      pricing,
-      day,
-      is_value_pending: true,
-    }),
+    collection_values: previous.collection_values.map((row) => ({ ...row, value: null })),
+    top_card_scan_ids: [],
   };
 }
 
-function orgWidgetPicksInput(jwtClaims: string, orgId: string, pricing: OrgPricing, day: string) {
+function orgHomeSnapshotInput(jwtClaims: string, orgId: string, pricing: OrgPricing, day: string) {
   return {
     orgId,
-    variant: ORG_WIDGET_PICKS_VARIANT,
+    variant: ORG_HOME_SNAPSHOT_VARIANT,
     pricingKey: JSON.stringify(pricing),
     day,
     servesStaleWithoutWaiting: true,
-    compute: (): Promise<OrgWidgetPicks> =>
-      authQuery(jwtClaims, async (tx) => ({
-        ...(await loadOrgWidgetPicksRow(tx, orgId, pricing, day)),
+    compute: (): Promise<OrgHomeSnapshot> =>
+      storedSnapshotAuthQuery(jwtClaims, async (tx) => ({
+        ...(await loadOrgHomeSnapshotRow(tx, orgId, pricing, day)),
         pricing,
         day,
       })),
-    pendingPayload: async (previous: OrgWidgetPicks | null): Promise<OrgWidgetPicks> => ({
+    pendingPayload: async (previous: OrgHomeSnapshot | null): Promise<OrgHomeSnapshot> => ({
+      ...(await pendingValueSummaryRow(jwtClaims, orgId, previous)),
       collection_picks: [],
       org_biggest_price_rise_scan_id: null,
       org_biggest_price_drop_scan_id: null,
@@ -385,20 +366,12 @@ function orgWidgetPicksInput(jwtClaims: string, orgId: string, pricing: OrgPrici
   };
 }
 
-export async function loadStoredOrgCardValueSummary(
+export async function loadStoredOrgHomeSnapshot(
   jwtClaims: string,
   orgId: string,
-): Promise<StoredSnapshotRead<OrgCardValueSummary>> {
+): Promise<StoredSnapshotRead<OrgHomeSnapshot>> {
   const pricing = await loadSnapshotPricing(jwtClaims, orgId);
-  return readStoredOrgCardStats(orgCardValueSummaryInput(jwtClaims, orgId, pricing, utcDayKey()));
-}
-
-export async function loadStoredOrgWidgetPicks(
-  jwtClaims: string,
-  orgId: string,
-): Promise<StoredSnapshotRead<OrgWidgetPicks>> {
-  const pricing = await loadSnapshotPricing(jwtClaims, orgId);
-  return readStoredOrgCardStats(orgWidgetPicksInput(jwtClaims, orgId, pricing, utcDayKey()));
+  return readStoredOrgCardStats(orgHomeSnapshotInput(jwtClaims, orgId, pricing, utcDayKey()));
 }
 
 export async function refreshOrgCardSnapshotsForPricing(
@@ -406,7 +379,5 @@ export async function refreshOrgCardSnapshotsForPricing(
   orgId: string,
   pricing: OrgPricing,
 ): Promise<void> {
-  const day = utcDayKey();
-  await refreshStoredOrgCardStats(orgCardValueSummaryInput(jwtClaims, orgId, pricing, day));
-  await refreshStoredOrgCardStats(orgWidgetPicksInput(jwtClaims, orgId, pricing, day));
+  await refreshStoredOrgCardStats(orgHomeSnapshotInput(jwtClaims, orgId, pricing, utcDayKey()));
 }
