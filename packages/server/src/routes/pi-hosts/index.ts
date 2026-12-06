@@ -13,7 +13,7 @@ import {
   PI_HOST_MANAGERS_ONLY_MESSAGE,
   PI_HOST_NOT_FOUND_MESSAGE,
   PI_LINK_PAIRING_NOT_FOUND_MESSAGE,
-  PI_LINK_RATE_LIMIT_SWEEP_SIZE,
+  PI_LINK_RATE_LIMIT_MAX_ENTRIES,
   PI_LINK_RATE_LIMITED_MESSAGE,
 } from "../../lib/constants/pi-hosts";
 import { createRateLimiter } from "../../lib/public-api/rate-limit";
@@ -42,7 +42,7 @@ import { piHostScanSessionRouter } from "./scan-session";
 const consumeClaimRateLimit = createRateLimiter({
   requests: PI_HOST_CLAIM_RATE_LIMIT_REQUESTS,
   windowMs: PI_HOST_CLAIM_RATE_LIMIT_WINDOW_MS,
-  sweepSize: PI_LINK_RATE_LIMIT_SWEEP_SIZE,
+  maxEntries: PI_LINK_RATE_LIMIT_MAX_ENTRIES,
 });
 
 export const piHostsRouter = new Hono<AppEnv>()

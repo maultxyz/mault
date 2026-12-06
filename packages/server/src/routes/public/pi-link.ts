@@ -13,7 +13,7 @@ import {
   PI_LINK_PAIRING_CREATE_RATE_LIMIT_WINDOW_MS,
   PI_LINK_PAIRING_POLL_RATE_LIMIT_REQUESTS,
   PI_LINK_PAIRING_POLL_RATE_LIMIT_WINDOW_MS,
-  PI_LINK_RATE_LIMIT_SWEEP_SIZE,
+  PI_LINK_RATE_LIMIT_MAX_ENTRIES,
   PI_LINK_RATE_LIMITED_MESSAGE,
 } from "../../lib/constants/pi-hosts";
 import { createPiLinkPairing, pollPiLinkPairing } from "../../lib/pi-hosts";
@@ -24,13 +24,13 @@ import type { AppEnv } from "../../middleware/auth";
 const consumePairingCreateRateLimit = createRateLimiter({
   requests: PI_LINK_PAIRING_CREATE_RATE_LIMIT_REQUESTS,
   windowMs: PI_LINK_PAIRING_CREATE_RATE_LIMIT_WINDOW_MS,
-  sweepSize: PI_LINK_RATE_LIMIT_SWEEP_SIZE,
+  maxEntries: PI_LINK_RATE_LIMIT_MAX_ENTRIES,
 });
 
 const consumePairingPollRateLimit = createRateLimiter({
   requests: PI_LINK_PAIRING_POLL_RATE_LIMIT_REQUESTS,
   windowMs: PI_LINK_PAIRING_POLL_RATE_LIMIT_WINDOW_MS,
-  sweepSize: PI_LINK_RATE_LIMIT_SWEEP_SIZE,
+  maxEntries: PI_LINK_RATE_LIMIT_MAX_ENTRIES,
 });
 
 function rateLimited(c: Context, rate: RateLimitResult): Response | null {

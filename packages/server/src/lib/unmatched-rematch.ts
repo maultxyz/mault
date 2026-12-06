@@ -4,7 +4,7 @@ import {
   type OcrRegionTrace,
   type PlayingCardWithDistance,
 } from "@magic-vault/shared";
-import sharp from "sharp";
+import { sharpImage } from "./sharp-image";
 import {
   attachMatchedCards,
   findCardMatches,
@@ -31,7 +31,7 @@ export async function readStoredScanText(
   const photo = await loadScanImage(row);
   if (!photo) return null;
 
-  const image = await sharp(photo)
+  const image = await sharpImage(photo)
     .resize(ADMIN_OCR_IMAGE_WIDTH, ADMIN_OCR_IMAGE_HEIGHT, { fit: "fill" })
     .png()
     .toBuffer();

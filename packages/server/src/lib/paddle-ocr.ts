@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { InferenceSession, Tensor } from "./onnx-runtime";
 import sharp from "sharp";
+import { sharpImage } from "./sharp-image";
 import {
   PADDLE_OCR_BOX_THRESHOLD,
   PADDLE_OCR_DETECTION_MAX_SIDE,
@@ -54,7 +55,7 @@ const decodedImages = new WeakMap<Buffer, Promise<OcrRgbPixels>>();
 function decodedImage(buffer: Buffer): Promise<OcrRgbPixels> {
   let decoded = decodedImages.get(buffer);
   if (!decoded) {
-    decoded = sharp(buffer)
+    decoded = sharpImage(buffer)
       .removeAlpha()
       .toColourspace("srgb")
       .raw()

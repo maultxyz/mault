@@ -22,7 +22,7 @@ export const TRADE_OFFER_INVALID_PICKED_MESSAGE = "Invalid list of picked cards.
 export const TRADE_OFFER_CLAIM_RATE_LIMITED_MESSAGE = "Too many attempts to link trade offers. Try again in a minute.";
 export const TRADE_OFFER_CLAIM_RATE_LIMIT_REQUESTS = 10;
 export const TRADE_OFFER_CLAIM_RATE_LIMIT_WINDOW_MS = 60_000;
-export const TRADE_OFFER_CLAIM_RATE_LIMIT_SWEEP_SIZE = 10_000;
+export const TRADE_OFFER_CLAIM_RATE_LIMIT_MAX_ENTRIES = 10_000;
 
 export const TRADE_OFFER_PENDING_PER_ORG_HOURLY_MAX = 50;
 export const TRADE_OFFER_PENDING_PER_ORG_WINDOW_MS = 60 * 60 * 1000;

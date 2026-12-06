@@ -1,4 +1,4 @@
-import sharp from "sharp";
+import { sharpImage } from "../sharp-image";
 import { toPortraitCardImage } from "../card-image";
 import {
   OCR_CALIBRATION_IMAGE_DPI,
@@ -36,7 +36,7 @@ export async function fetchCalibrationImage(
 }
 
 export async function calibrationPages(buffer: Buffer): Promise<Buffer[]> {
-  const gray = sharp(buffer)
+  const gray = sharpImage(buffer)
     .rotate()
     .resize(OCR_CALIBRATION_IMAGE_WIDTH, OCR_CALIBRATION_IMAGE_HEIGHT, {
       fit: "fill",
@@ -52,7 +52,7 @@ export async function calibrationPages(buffer: Buffer): Promise<Buffer[]> {
 }
 
 export async function pagePixels(page: Buffer): Promise<OcrPagePixels> {
-  const { data, info } = await sharp(page)
+  const { data, info } = await sharpImage(page)
     .greyscale()
     .raw()
     .toBuffer({ resolveWithObject: true });

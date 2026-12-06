@@ -120,7 +120,7 @@ export interface MarketplaceProducts {
 export interface RateLimiterConfig {
   requests: number;
   windowMs: number;
-  sweepSize: number;
+  maxEntries: number;
 }
 
 export interface TtlCacheConfig {

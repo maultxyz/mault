@@ -1,7 +1,7 @@
 import type { Context } from "hono";
 import { createMiddleware } from "hono/factory";
 import {
-  PUBLIC_API_RATE_LIMIT_SWEEP_SIZE,
+  PUBLIC_API_RATE_LIMIT_MAX_ENTRIES,
   SHARE_LINK_RATE_LIMIT_REQUESTS,
   SHARE_LINK_RATE_LIMIT_WINDOW_MS,
   SHARE_LINK_RATE_LIMITED_MESSAGE,
@@ -11,7 +11,7 @@ import { createRateLimiter } from "./public-api/rate-limit";
 const consumeShareLinkRateLimit = createRateLimiter({
   requests: SHARE_LINK_RATE_LIMIT_REQUESTS,
   windowMs: SHARE_LINK_RATE_LIMIT_WINDOW_MS,
-  sweepSize: PUBLIC_API_RATE_LIMIT_SWEEP_SIZE,
+  maxEntries: PUBLIC_API_RATE_LIMIT_MAX_ENTRIES,
 });
 
 export function rejectWhenShareLinkRateLimited(

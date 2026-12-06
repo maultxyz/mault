@@ -30,6 +30,6 @@ export const CARD_RESERVATION_OWN_ORG_MESSAGE = "You can't reserve cards from yo
 export const CARD_RESERVATION_CLAIM_RATE_LIMITED_MESSAGE = "Too many attempts to link reservations. Try again in a minute.";
 export const CARD_RESERVATION_CLAIM_RATE_LIMIT_REQUESTS = 10;
 export const CARD_RESERVATION_CLAIM_RATE_LIMIT_WINDOW_MS = 60_000;
-export const CARD_RESERVATION_CLAIM_RATE_LIMIT_SWEEP_SIZE = 10_000;
+export const CARD_RESERVATION_CLAIM_RATE_LIMIT_MAX_ENTRIES = 10_000;
 export const CARD_RESERVATION_ALERTS_INVALID_MESSAGE = "Invalid list of reservations.";
 export const CARD_RESERVATION_DISCORD_NAMES_MAX = 10;

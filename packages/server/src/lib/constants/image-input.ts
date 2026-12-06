@@ -1,0 +1,1 @@
+export const IMAGE_INPUT_MAX_PIXELS = 50_000_000;

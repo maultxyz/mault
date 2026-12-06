@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import sharp from "sharp";
+import { sharpImage } from "./sharp-image";
 import { eq } from "drizzle-orm";
 import type { db, Transaction } from "../db";
 import { orgSettings } from "../db/schema";
@@ -18,7 +18,7 @@ import {
 } from "./object-storage";
 
 export function normalizeShopPhoto(upload: Buffer): Promise<Buffer> {
-  return sharp(upload)
+  return sharpImage(upload)
     .rotate()
     .resize({
       width: SHOP_PHOTO_MAX_SIDE,

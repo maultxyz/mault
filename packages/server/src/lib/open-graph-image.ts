@@ -11,6 +11,7 @@ import {
 } from "@magic-vault/shared";
 import type { Font } from "opentype.js";
 import sharp, { type OverlayOptions } from "sharp";
+import { sharpImage } from "./sharp-image";
 import { db } from "../db";
 import { OBJECT_STORAGE_ENABLED } from "./constants/object-storage";
 import { OPEN_GRAPH_STAT_ICON_PATHS } from "./constants/open-graph-icons";
@@ -231,7 +232,7 @@ function roundedRectMask(width: number, height: number, radius: number): Buffer 
 }
 
 async function framedPhotoLayers(image: Buffer): Promise<OverlayOptions[]> {
-  const photo = await sharp(image)
+  const photo = await sharpImage(image)
     .rotate()
     .resize(VISUAL_WIDTH, VISUAL_HEIGHT, { fit: "cover" })
     .ensureAlpha()
@@ -253,7 +254,7 @@ async function cardLayers(
 ): Promise<OverlayOptions[]> {
   const cardWidth = Math.round(cardHeight * OPEN_GRAPH_CARD_ASPECT_RATIO);
   const radius = Math.round(cardWidth * OPEN_GRAPH_CARD_CORNER_RADIUS_RATIO);
-  const roundedCard = await sharp(image)
+  const roundedCard = await sharpImage(image)
     .rotate()
     .resize(cardWidth, cardHeight, { fit: "cover" })
     .ensureAlpha()

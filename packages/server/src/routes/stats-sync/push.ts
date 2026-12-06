@@ -10,7 +10,7 @@ import {
   STATS_SYNC_KEY_INVALID_MESSAGE,
   STATS_SYNC_LATEST_DAY_AHEAD_DAYS,
   STATS_SYNC_PUSH_RATE_LIMIT_REQUESTS,
-  STATS_SYNC_PUSH_RATE_LIMIT_SWEEP_SIZE,
+  STATS_SYNC_PUSH_RATE_LIMIT_MAX_ENTRIES,
   STATS_SYNC_PUSH_RATE_LIMIT_WINDOW_MS,
   STATS_SYNC_RATE_LIMITED_MESSAGE,
 } from "../../lib/constants/stats-sync";
@@ -20,7 +20,7 @@ import { resolveStatsSyncKey, storeSelfHostedScanDays } from "../../lib/stats-sy
 const consumeStatsSyncRateLimit = createRateLimiter({
   requests: STATS_SYNC_PUSH_RATE_LIMIT_REQUESTS,
   windowMs: STATS_SYNC_PUSH_RATE_LIMIT_WINDOW_MS,
-  sweepSize: STATS_SYNC_PUSH_RATE_LIMIT_SWEEP_SIZE,
+  maxEntries: STATS_SYNC_PUSH_RATE_LIMIT_MAX_ENTRIES,
 });
 
 function latestAcceptedDay(): string {

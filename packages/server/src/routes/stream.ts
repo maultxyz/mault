@@ -55,6 +55,11 @@ import {
 import { rejectWhenShareLinkRateLimited } from "../lib/share-link-rate-limit";
 import { recordPublicRouteUsage } from "../lib/api-usage";
 import { MONITOR_LINK_STREAM_USAGE_ENDPOINT } from "../lib/constants/api-keys";
+import {
+  STREAM_CONNECTION_LIMIT_MESSAGE,
+  STREAM_WATCHED_COLLECTIONS_MAX,
+} from "../lib/constants/sse";
+import { claimUserStream } from "../lib/stream-connections";
 
 async function streamMonitorLink(c: Context<AppEnv>, shareToken: string) {
   const rateLimited = rejectWhenShareLinkRateLimited(c, shareToken);
@@ -132,7 +137,9 @@ export const streamRoute = new Hono<AppEnv>().get("/", async (c) => {
   const token = c.req.query("token");
   const orgId = c.req.query("orgId");
   const guidsParam = c.req.query("guids");
-  const watchGuids = guidsParam ? guidsParam.split(",").filter(Boolean) : [];
+  const watchGuids = [
+    ...new Set(guidsParam ? guidsParam.split(",").filter(Boolean) : []),
+  ].slice(0, STREAM_WATCHED_COLLECTIONS_MAX);
 
   if (!token) return c.json({ success: false, message: "Unauthorized" }, 401);
 
@@ -162,9 +169,14 @@ export const streamRoute = new Hono<AppEnv>().get("/", async (c) => {
     ? JSON.stringify({ sub: userId, role: "authenticated", org_id: orgId })
     : null;
   const displayName = await getUserDisplayName(userId);
+  const releaseUserStream = claimUserStream(userId);
+  if (!releaseUserStream) {
+    return c.json({ success: false, message: STREAM_CONNECTION_LIMIT_MESSAGE }, 429);
+  }
 
   return streamSSE(c, async (stream) => {
     const aborted = new Promise<void>((resolve) => stream.onAbort(resolve));
+    stream.onAbort(releaseUserStream);
     const write: SseWriter = (event, data, serializedData) => {
       stream
         .writeSSE({ event, data: serializedData?.() ?? JSON.stringify(data) })
@@ -172,6 +184,7 @@ export const streamRoute = new Hono<AppEnv>().get("/", async (c) => {
     };
 
     const unsubs: Array<() => void> = [
+      releaseUserStream,
       subscribeSSE((event, data) =>
         write(event === "error" ? "sync_error" : event, data),
       ),

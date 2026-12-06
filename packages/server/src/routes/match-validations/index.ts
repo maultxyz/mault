@@ -10,7 +10,7 @@ import {
 } from "@magic-vault/shared";
 import { and, eq, gte, lt, sql } from "drizzle-orm";
 import { Hono } from "hono";
-import sharp from "sharp";
+import { sharpImage } from "../../lib/sharp-image";
 import { db } from "../../db";
 import {
   collectionCards,
@@ -163,7 +163,7 @@ const router = new Hono<AppEnv>()
     if (!image) {
       return c.json({ success: false, message: "Scan photo not found." }, 404);
     }
-    const thumbnail = await sharp(image)
+    const thumbnail = await sharpImage(image)
       .rotate()
       .resize({ width: MATCH_VALIDATION_THUMBNAIL_WIDTH_PX, withoutEnlargement: true })
       .webp({ quality: MATCH_VALIDATION_THUMBNAIL_QUALITY })
