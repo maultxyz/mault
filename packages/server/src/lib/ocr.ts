@@ -3,7 +3,6 @@ import type {
   OcrRegion,
   OcrRegionTrace,
 } from "@magic-vault/shared";
-import { sharpImage } from "./sharp-image";
 import {
   OCR_DETECTION_BAND_PADDING_Y,
   OCR_MIN_LINE_CONFIDENCE,
@@ -23,8 +22,9 @@ import type {
   OcrRectangle,
   OcrRegionLocation,
   OcrRegionReadouts,
+  OcrRgbPixels,
   OcrTextBox,
-  RotatedOcrImage,
+  OcrTimings,
 } from "./interfaces/ocr";
 import {
   acceptsLineText,
@@ -33,7 +33,13 @@ import {
   regionBox,
   searchWindow,
 } from "./ocr-anchor";
-import { readTextBoxes, recognizeRectangle } from "./paddle-ocr";
+import {
+  decodeOcrImage,
+  emptyOcrTimings,
+  rawOcrImage,
+  readTextBoxes,
+  recognizeRectangle,
+} from "./paddle-ocr";
 
 const waitingScanJobs: Array<() => Promise<void>> = [];
 const waitingBackgroundJobs: Array<() => Promise<void>> = [];
@@ -107,13 +113,33 @@ export function toPageLines(textBoxes: OcrTextBox[]): OcrPageLine[] {
   return lines.sort((a, b) => a.box.y0 - b.box.y0 || a.box.x0 - b.box.x0);
 }
 
+function boxesOverlap(a: OcrBox, b: OcrBox): boolean {
+  return (
+    Math.min(a.x1, b.x1) > Math.max(a.x0, b.x0) &&
+    Math.min(a.y1, b.y1) > Math.max(a.y0, b.y0)
+  );
+}
+
+function centerIsInside(box: OcrBox, rectangle: OcrRectangle, image: OcrRgbPixels): boolean {
+  const x = ((box.x0 + box.x1) / 2) * image.width;
+  const y = ((box.y0 + box.y1) / 2) * image.height;
+  return (
+    x >= rectangle.left &&
+    x <= rectangle.left + rectangle.width &&
+    y >= rectangle.top &&
+    y <= rectangle.top + rectangle.height
+  );
+}
+
 async function readRectangleText(
-  buffer: Buffer,
+  image: OcrRgbPixels,
   rectangle: OcrRectangle,
   region: OcrRegion,
+  textBoxes: OcrTextBox[],
+  timings: OcrTimings,
 ): Promise<string> {
-  const lines = toPageLines(await readTextBoxes(buffer, rectangle)).filter(
-    (line) => acceptsLineText(region, lineText(line)),
+  const lines = toPageLines(textBoxes).filter((line) =>
+    acceptsLineText(region, lineText(line)),
   );
   if (lines.length > 0) {
     return region.multiline
@@ -127,7 +153,7 @@ async function readRectangleText(
         );
   }
   if (region.multiline) return "";
-  const single = await recognizeRectangle(buffer, rectangle);
+  const single = await recognizeRectangle(image, rectangle, timings);
   return single &&
     single.confidence >= OCR_MIN_LINE_CONFIDENCE &&
     acceptsLineText(region, single.text)
@@ -136,19 +162,32 @@ async function readRectangleText(
 }
 
 async function rotatedRegionImage(
-  buffer: Buffer,
+  image: OcrRgbPixels,
   rectangle: OcrRectangle,
   rotationDegrees: number,
-): Promise<RotatedOcrImage> {
-  const { data, info } = await sharpImage(buffer)
+): Promise<OcrRgbPixels> {
+  const { data, info } = await rawOcrImage(image)
     .extract(rectangle)
     .rotate(-rotationDegrees, { background: OCR_ROTATION_BACKGROUND })
-    .png()
+    .removeAlpha()
+    .raw()
     .toBuffer({ resolveWithObject: true });
-  return {
-    buffer: data,
-    rectangle: { left: 0, top: 0, width: info.width, height: info.height },
-  };
+  return { data, width: info.width, height: info.height };
+}
+
+async function readRotatedRegionText(
+  rotated: OcrRgbPixels,
+  region: OcrRegion,
+  timings: OcrTimings,
+): Promise<string> {
+  const fullImage = { left: 0, top: 0, width: rotated.width, height: rotated.height };
+  return readRectangleText(
+    rotated,
+    fullImage,
+    region,
+    await readTextBoxes(rotated, timings),
+    timings,
+  );
 }
 
 function locateRegion(
@@ -183,18 +222,27 @@ function regionBands(regions: OcrRegion[]): OcrBox[] {
 }
 
 async function readRegionBandTextBoxes(
-  buffer: Buffer,
+  image: OcrRgbPixels,
   regions: OcrRegion[],
-  width: number,
-  height: number,
+  timings: OcrTimings,
 ): Promise<OcrTextBox[]> {
+  const windows = regions.map(searchWindow);
+  const isInSomeWindow = (box: OcrBox) =>
+    windows.some((window) => boxesOverlap(box, window));
   const boxes: OcrTextBox[] = [];
   for (const band of regionBands(regions)) {
-    const rectangle = boxRectangle(band, width, height, 0, 0);
+    const rectangle = boxRectangle(band, image.width, image.height, 0, 0);
     if (rectangle.width <= 0 || rectangle.height <= 0) continue;
-    boxes.push(...(await readTextBoxes(buffer, rectangle)));
+    boxes.push(
+      ...(await readTextBoxes(image, timings, rectangle, isInSomeWindow)),
+    );
   }
   return boxes;
+}
+
+function cropPng(image: OcrRgbPixels, rectangle?: OcrRectangle): Promise<Buffer> {
+  const pipeline = rawOcrImage(image);
+  return (rectangle ? pipeline.extract(rectangle) : pipeline).png().toBuffer();
 }
 
 function emptyReadout(): OcrReadout {
@@ -213,16 +261,16 @@ async function readRegions(
   };
   if (regions.length === 0) return readouts;
 
-  const { width = 0, height = 0 } = await sharpImage(buffer).metadata();
+  const image = await decodeOcrImage(buffer);
+  const { width, height } = image;
   if (width === 0 || height === 0) return readouts;
-  const lines = toPageLines(
-    await readRegionBandTextBoxes(
-      buffer,
-      regions.filter((region) => !region.rotationDegrees),
-      width,
-      height,
-    ),
+  const timings = emptyOcrTimings();
+  const bandTextBoxes = await readRegionBandTextBoxes(
+    image,
+    regions.filter((region) => !region.rotationDegrees),
+    timings,
   );
+  const lines = toPageLines(bandTextBoxes);
 
   for (const region of regions) {
     const { box, anchored, anchorText } = locateRegion(region, lines);
@@ -235,13 +283,21 @@ async function readRegions(
     );
     if (rectangle.width <= 0 || rectangle.height <= 0) continue;
     const rotated = region.rotationDegrees
-      ? await rotatedRegionImage(buffer, rectangle, region.rotationDegrees)
+      ? await rotatedRegionImage(image, rectangle, region.rotationDegrees)
       : null;
     const text =
       anchorText ??
       (rotated
-        ? await readRectangleText(rotated.buffer, rotated.rectangle, region)
-        : await readRectangleText(buffer, rectangle, region));
+        ? await readRotatedRegionText(rotated, region, timings)
+        : await readRectangleText(
+            image,
+            rectangle,
+            region,
+            bandTextBoxes.filter(({ box }) =>
+              centerIsInside(box, rectangle, image),
+            ),
+            timings,
+          ));
     const readRegion = {
       field: region.field,
       fallback: !!region.fallback,
@@ -255,9 +311,9 @@ async function readRegions(
     };
     readouts.regions.push(readRegion);
     if (trace) {
-      const crop =
-        rotated?.buffer ??
-        (await sharpImage(buffer).extract(rectangle).png().toBuffer());
+      const crop = rotated
+        ? await cropPng(rotated)
+        : await cropPng(image, rectangle);
       trace.push({
         ...readRegion,
         anchorText,
@@ -270,11 +326,16 @@ async function readRegions(
       ? `${readout[region.field]}\n${text}`
       : text;
   }
+  console.log(
+    `[ocr-timing] detection=${timings.detectionMs.toFixed(0)}ms (${timings.detectionPasses} passes) recognition=${timings.recognitionMs.toFixed(0)}ms (${timings.recognizedBoxes} boxes)`,
+  );
   return readouts;
 }
 
 async function readPageLines(buffer: Buffer): Promise<OcrPageLine[]> {
-  return toPageLines(await readTextBoxes(buffer));
+  return toPageLines(
+    await readTextBoxes(await decodeOcrImage(buffer), emptyOcrTimings()),
+  );
 }
 
 export class OcrBusyError extends Error {
