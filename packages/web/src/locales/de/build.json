@@ -66,6 +66,18 @@
       "decreaseAria": "Modulanzahl verringern",
       "increaseAria": "Modulanzahl erhöhen"
     },
+    "feeder": {
+      "label": "Kartenzufuhr",
+      "hint": "Optional: Ersetze den gedruckten Trichter durch einen automatischen Einzug, zum Beispiel einen Dokumentenscanner mit automatischem Vorlageneinzug.",
+      "hopper": {
+        "title": "Gedruckter Trichter",
+        "description": "Karten kommen aus dem gedruckten Trichter mit Rolle. Nutzt Platte 3 \"Feeder Module\" und Platte 5 \"Sorting Module Shroud\"."
+      },
+      "autoFeeder": {
+        "title": "Automatischer Einzug",
+        "description": "Ein Dokumentenscanner mit automatischem Einzug scannt jede Karte und gibt sie an den Sortierer weiter. Trichter, Rolle, Abdeckung und Platinenplatte entfallen, dazu kommt eine Scannerplattform passend zu deinem Einzug. Dokumentenscanner funktionieren in der Mault Desktop-App unter Windows."
+      }
+    },
     "summary": {
       "label": "Gebaut für",
       "change": "Ändern",
@@ -74,7 +86,8 @@
       "breakout": "Breakout-Platine",
       "bare": "Blanke Platine",
       "modules_one": "{{count}} Modul",
-      "modules_other": "{{count}} Module"
+      "modules_other": "{{count}} Module",
+      "autoFeeder": "Automatischer Einzug"
     },
     "shopNote": "Möchtest du nicht jedes Teil selbst zusammensuchen? Im <0>Mault-Shop</0> gibt es Kits mit allem außer den 3D-gedruckten Teilen. Die musst du weiterhin selbst drucken.",
     "recommended": "Empfohlen"
@@ -394,6 +407,13 @@
           "printSortingModuleShroud": {
             "text": "Drucke Platte 5 \"Sorting Module Shroud\" einmal: die Abdeckung (camera shroud) über den gestapelten Modulen sowie phone mount und zwei camera mount. Du brauchst nur die Halterung für die Kamera, die du verwendest."
           },
+          "printScannerPlatform": {
+            "text": "Drucke eine Scannerplattform, auf der dein automatischer Einzug steht. Sie hat zwei gleich große Ebenen: unten die Basisteile, die deine Steuerplatine tragen, und oben die Ablageteile für den Einzug. Miss die Grundfläche des Einzugs an den breitesten Stellen, einschließlich Füßen und Papierführungen. Die Breite verläuft seitlich entlang des Einzugsschlitzes. Die Länge verläuft von vorne nach hinten, von der Seite zum Sortierer bis zum hinteren Ende. Gib beide Werte unten in Millimetern ein, dann zeigen die Tabellen jedes Teil, das du für jede Ebene drucken musst.",
+            "note": "Jedes Teil deckt 98 mm Breite und 78,4 mm Länge ab, und jede Richtung braucht mindestens 2 Teile für die Ecken. Es wird aufgerundet, die Plattform ist also immer mindestens so groß wie dein Einzug. Die Breite ist immer eine ungerade Anzahl Teile, daher wird auf die nächste ungerade Zahl aufgerundet."
+          },
+          "scannerPlatformParts": {
+            "text": "Die Plattform ist ein Raster aus Teilen mit Schwalbenschwanzverbindungen, und jede Art hat ihren Platz:"
+          },
           "printPlateBase": {
             "text": "Für {{modules}} Sortiermodule drucke {{threeTall}} hohe base-Teile (3 Einheiten hoch) und {{oneTall}} niedrige base-Teile (1 Einheit hoch) von Platte 6 \"Base Support - Print to Need\". Das hohe Teil ist base frame module (tall, open) mit seinen 2 base panel, das niedrige ist base frame module. Jeder Druck enthält eins von beiden, drucke also nur die Teile, die dir noch fehlen. Die Module werden treppenförmig gestapelt, daher braucht jede zusätzliche Stufe eine Höheneinheit mehr als die darüber. Kombiniere die beiden Höhen, um jede Stufe aufzubauen.",
             "breakoutText": "Für {{modules}} Sortiermodule drucke {{threeTall}} hohe base-Teile (3 Einheiten hoch) und {{oneTall}} niedrige base-Teile (1 Einheit hoch) von Platte 6 \"Base Support - Print to Need\". Das hohe Teil ist base frame module (tall, open) mit seinen 2 base panel, das niedrige ist base frame module. Jeder Druck enthält eins von beiden, drucke also nur die Teile, die dir noch fehlen. Platte 14 \"ESP 32 Breakout\" zählt als ein weiteres hohes base-Teil: Ihr base frame module (tall, open) bekommt ein base panel und das base panel esp, das Platz für die Breakout-Platine lässt. Die Module werden treppenförmig gestapelt, daher braucht jede zusätzliche Stufe eine Höheneinheit mehr als die darüber. Kombiniere die beiden Höhen, um jede Stufe aufzubauen.",
@@ -525,6 +545,17 @@
           "mountHopperIr": {
             "text": "Befestige den verbleibenden IR-Sensor im Trichterhals, direkt über der Zuführung, mit 1 M2×6-Schraube.",
             "note": "Dieser teilt der Zuführung mit, wann der Trichter leer ist – die Platzierung ist hier wichtiger als bei den Modulsensoren."
+          },
+          "assembleScannerPlatform": {
+            "text": "Lege die Teile der Scannerplattform vor dem Zusammenstecken aus: Ecken an die vier Ecken, Kanten für das hintere Ende an das hintere Ende, Seitenkanten an beide Seiten, Innenteile in die Mitte und entlang des Sortiererendes und dein Platinenteil an die gewählte Stelle. Schiebe dann die Schwalbenschwänze Reihe für Reihe zusammen.",
+            "note": "Zwei Ecken und die Seitenkanten auf der zweiten Seite sind dieselben Teile, um 180° gedreht. Prüfe also bei jedem Schwalbenschwanz, ob er passt, bevor du ihn hineindrückst."
+          },
+          "assembleScannerShelf": {
+            "text": "Baue die obere Ablage auf dieselbe Weise aus den Ablageteilen, nach dem Diagramm der oberen Ablage, und setze sie dann auf die untere Ebene, mit den Ecken über den Ecken der Basis."
+          },
+          "placeAutoFeeder": {
+            "text": "Montiere deine Steuerplatine auf ihrem Platinenteil, bevor die Ablage aufgesetzt wird. Stelle den automatischen Einzug so auf die obere Ablage, dass sein Kartenausgang zum Sortierer zeigt, und richte den Ausgang am Karteneingang des Sortierers aus.",
+            "note": "Lass vor dem Scannen ein paar Karten durchlaufen, um zu prüfen, ob jede sauber im Sortierer landet."
           }
         }
       },
@@ -634,6 +665,58 @@
     },
     "xray": "Röntgenblick",
     "selectedPartOnly": "Nur ausgewähltes Teil"
+  },
+  "scannerPlatform": {
+    "modelLabel": "Scannermodell",
+    "customModel": "Anderes (Maße eingeben)",
+    "modelOption": "{{name}} ({{width}} × {{length}} mm)",
+    "modelHint": "Ein Modell trägt seine Grundfläche laut Datenblatt des Herstellers ein. Papiereinzug und Ablage dürfen über die Plattform hinausragen.",
+    "widthLabel": "Breite des Einzugs (mm)",
+    "lengthLabel": "Länge des Einzugs (mm)",
+    "boardPositionLabel": "Position des Platinenteils",
+    "boardPositions": {
+      "farEndEdge": "Kante am hinteren Ende",
+      "sorterEndEdge": "Kante am Sortiererende",
+      "interior": "Innen",
+      "sideOneEdge": "Seitenkante (Seite 1)",
+      "sideTwoEdge": "Seitenkante (Seite 2)"
+    },
+    "enterMeasurements": "Gib Breite und Länge deines Einzugs ein, um zu sehen, welche Teile du drucken musst.",
+    "summary": "Deine Plattform ist {{along}} Teile lang und {{across}} Teile breit, mit {{total}} Teilen in jeder ihrer zwei Ebenen. Sie passt für einen Einzug bis {{width}} mm Breite und {{length}} mm Länge.",
+    "grewForBoardPanel": "Sie ist ein Teil größer als dein Einzug braucht, damit das Platinenteil Platz hat. Probiere eine andere Position für das Platinenteil, vielleicht reicht dann eine kleinere Plattform.",
+    "columns": {
+      "part": "Teil",
+      "plate": "Platte",
+      "count": "Drucken"
+    },
+    "partGuide": {
+      "corners": "<name>Ecken</name> (Platte 21): Jede Plattform hat 4. Drucke Ecke A zweimal und Ecke B zweimal. Ecke A kommt an eine Ecke am Sortiererende und, um 180° gedreht, an die gegenüberliegende Ecke am hinteren Ende. Ecke B füllt die anderen beiden.",
+      "endEdges": "<name>Kanten am hinteren Ende</name> (Platte 22, \"far end edge\"): füllen das hintere Ende zwischen den Ecken.",
+      "sideEdges": "<name>Seitenkanten</name> (Platte 22, \"side edge\"): füllen beide Seiten zwischen den Ecken. Drehe die Teile auf der zweiten Seite um 180°.",
+      "interior": "<name>Innenteile</name> (Platte 22, \"interior\"): füllen alles innerhalb der Kanten, auch die Reihe am Sortiererende zwischen den Ecken, die bündig am Sortierer anliegt.",
+      "board": "<name>Platinenteil</name> (Platten 23 bis 26): hält deine Steuerplatine anstelle der Platinenplatte von Platte 16. Es nimmt den Platz einer Endkante, Seitenkante oder eines Innenteils ein, je nach gewählter Position. Drucke nur das für deine Platine und Position.",
+      "shelf": "<name>Obere Ablage</name> (Platten 27 und 28, \"scanner shelf panel\"): eine zweite Ebene mit eigenen Ecken, Kanten am hinteren Ende, Seitenkanten und Innenteilen, genau wie die Basis angeordnet. Sie hat kein Platinenteil, über der Platine liegt also das normale Ablageteil für diese Position."
+    },
+    "codes": {
+      "cornerA": "A",
+      "cornerB": "B",
+      "endEdge": "H",
+      "sideEdge": "S",
+      "interior": "I",
+      "board": "P"
+    },
+    "diagram": {
+      "label": "{{layer}}. Draufsicht, {{along}} Teile lang und {{across}} Teile breit. Die Tabelle darunter nennt jedes Teil mit seinem Buchstaben.",
+      "farEnd": "Hinteres Ende",
+      "sorterEnd": "Sortiererende, am Sortierer",
+      "sideOne": "Seite 1",
+      "sideTwo": "Seite 2",
+      "turned": "Um 180° gedreht"
+    },
+    "layers": {
+      "base": "Untere Ebene: trägt deine Steuerplatine",
+      "shelf": "Obere Ablage: darauf steht dein automatischer Einzug"
+    }
   },
   "imageAlt": {
     "printPart": "3D-Modellansicht: {{part}}",

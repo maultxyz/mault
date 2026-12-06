@@ -1,3 +1,4 @@
+import { AUTO_FEEDER_SKIPPED_PRINT_PARTS } from "@/lib/constants/build";
 import {
   breakoutSupportHeight,
   countBaseSupportPieces,
@@ -29,6 +30,7 @@ export function printPartEntries(
   moduleCount: number,
   breakoutHeight: number | null,
   isBreakoutBoard: boolean,
+  usesAutoFeeder: boolean,
 ): PrintPartEntry[] {
   const { threeTall, oneTall } = countBaseSupportPieces(moduleCount);
   const entries: PrintPartEntry[] = [
@@ -60,5 +62,10 @@ export function printPartEntries(
   ];
   return entries
     .filter((entry) => entry.count !== 0)
+    .filter(
+      (entry) =>
+        !usesAutoFeeder ||
+        !AUTO_FEEDER_SKIPPED_PRINT_PARTS.includes(entry.part),
+    )
     .sort((a, b) => a.plate - b.plate);
 }

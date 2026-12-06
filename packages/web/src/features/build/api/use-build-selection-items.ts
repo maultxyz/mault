@@ -4,12 +4,14 @@ import { useTranslation } from "react-i18next";
 
 export function useBuildSelectionItems(): string[] {
   const { t } = useTranslation("build");
-  const { moduleCount, boardType, mountType, usingKit } = useBuildSetup();
+  const { moduleCount, boardType, mountType, usingKit, feederType } =
+    useBuildSetup();
 
   return [
     usingKit ? t("setup.summary.kit") : t("setup.summary.diy"),
     BOARD_INFO[boardType].shortName,
     ...(boardType === "esp32" ? [t(`setup.summary.${mountType}`)] : []),
     t("setup.summary.modules", { count: moduleCount }),
+    ...(feederType === "autoFeeder" ? [t("setup.summary.autoFeeder")] : []),
   ];
 }

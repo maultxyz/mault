@@ -5,10 +5,12 @@ import { useTranslation } from "react-i18next";
 
 export function useBuildPhases() {
   const { t } = useTranslation("build");
-  const { moduleCount, boardType, mountType, usingKit } = useBuildSetup();
+  const { moduleCount, boardType, mountType, usingKit, feederType } =
+    useBuildSetup();
 
   return useMemo(
-    () => buildPhases(t, moduleCount, boardType, mountType, usingKit),
-    [t, moduleCount, boardType, mountType, usingKit],
+    () =>
+      buildPhases(t, moduleCount, boardType, mountType, usingKit, feederType),
+    [t, moduleCount, boardType, mountType, usingKit, feederType],
   );
 }

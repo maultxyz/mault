@@ -11,6 +11,8 @@ import {
   DEFAULT_ESP32_MOUNT_TYPE,
   ESP32_MOUNT_ICONS,
   ESP32_MOUNT_TYPES,
+  FEEDER_TYPE_ICONS,
+  FEEDER_TYPES,
   KIT_BOARD_TYPE,
   KIT_MODULE_COUNT,
   MAX_MODULES,
@@ -31,8 +33,14 @@ import { Trans, useTranslation } from "react-i18next";
 
 export function BuildSetup() {
   const { t } = useTranslation("build");
-  const { moduleCount, boardType, mountType, usingKit, updateSetup } =
-    useBuildSetup();
+  const {
+    moduleCount,
+    boardType,
+    mountType,
+    usingKit,
+    feederType,
+    updateSetup,
+  } = useBuildSetup();
   const isEsp32 = boardType === "esp32";
 
   const chooseKit = () => {
@@ -247,6 +255,32 @@ export function BuildSetup() {
                 ]}
               />
             </p>
+          </div>
+        </GuideSetupStep>
+
+        <GuideSetupStep
+          step={moduleStep + 1}
+          label={t("setup.feeder.label")}
+          hint={t("setup.feeder.hint")}
+        >
+          <div
+            role="radiogroup"
+            aria-label={t("setup.feeder.label")}
+            className="grid gap-2 sm:grid-cols-2"
+          >
+            {FEEDER_TYPES.map((type) => (
+              <OptionCard
+                key={type}
+                icon={FEEDER_TYPE_ICONS[type]}
+                title={t(`setup.feeder.${type}.title`)}
+                description={t(`setup.feeder.${type}.description`)}
+                badge={
+                  type === "autoFeeder" ? t("optionalBadge") : undefined
+                }
+                selected={feederType === type}
+                onSelect={() => updateSetup({ feederType: type })}
+              />
+            ))}
           </div>
         </GuideSetupStep>
       </div>

@@ -1,6 +1,9 @@
 import { FeederCalibrationTip } from "@/features/build/components/feeder-calibration-tip";
 import { FlashInBrowserStep } from "@/features/build/components/flash-in-browser-step";
 import { PrintPartsModel } from "@/features/build/components/print-parts-model";
+import { ScannerPlatformCalculator } from "@/features/build/components/scanner-platform-calculator";
+import { ScannerPlatformPartGuide } from "@/features/build/components/scanner-platform-part-guide";
+import { scannerPlatformBoardPanels } from "@/features/build/lib/scanner-platform";
 import {
   ChannelMapWiringReference,
   I2cWiringReference,
@@ -10,6 +13,7 @@ import {
 } from "@/features/build/components/wiring-tables";
 import {
   ASSEMBLE_MODULES_VIDEO,
+  AUTO_FEEDER_SKIPPED_STEP_KEYS,
   BOARD_INFO,
   isPiBoard,
   WIRE_AND_CALIBRATE_VIDEO,
@@ -18,7 +22,9 @@ import { PRINT_FILES_URL, REPO_URL } from "@/lib/constants/links";
 import type {
   BoardType,
   BuildPhase,
+  BuildStep,
   Esp32MountType,
+  FeederType,
 } from "@/lib/interfaces/build";
 import {
   breakoutSupportHeight as breakoutHeightFor,
@@ -54,18 +60,67 @@ export function buildPhases(
   boardType: BoardType,
   mountType: Esp32MountType,
   usingKit: boolean,
+  feederType: FeederType,
 ): BuildPhase[] {
   const board = BOARD_INFO[boardType];
   const isEsp32Family = boardType === "esp32";
   const isPi = isPiBoard(boardType);
   const isEsp32Breakout = boardType === "esp32" && mountType === "breakout";
+  const usesAutoFeeder = feederType === "autoFeeder";
   const sortingModules = moduleCount;
   const baseSupportPieces = countBaseSupportPieces(moduleCount);
   const genericBase = Math.max(0, moduleCount - 2);
   const modulePins = countModulePins(moduleCount);
-  const breakoutSupportHeight = isEsp32Breakout
-    ? breakoutHeightFor(moduleCount)
-    : null;
+  const breakoutSupportHeight =
+    isEsp32Breakout && !usesAutoFeeder ? breakoutHeightFor(moduleCount) : null;
+  const scannerPlatformPrintSteps: BuildStep[] = usesAutoFeeder
+    ? [
+        {
+          key: "print-scanner-platform",
+          text: t("assembly.phases.print.steps.printScannerPlatform.text"),
+          note: t("assembly.phases.print.steps.printScannerPlatform.note"),
+          reference: (
+            <ScannerPlatformCalculator
+              key={`${boardType}-${mountType}`}
+              boardPanels={scannerPlatformBoardPanels(boardType, mountType)}
+            />
+          ),
+        },
+        {
+          key: "scanner-platform-parts",
+          text: t("assembly.phases.print.steps.scannerPlatformParts.text"),
+          reference: <ScannerPlatformPartGuide />,
+        },
+      ]
+    : [];
+  const scannerPlatformAssemblySteps: BuildStep[] = usesAutoFeeder
+    ? [
+        {
+          key: "assemble-scanner-platform",
+          text: t(
+            "assembly.phases.assembleModules.steps.assembleScannerPlatform.text",
+          ),
+          note: t(
+            "assembly.phases.assembleModules.steps.assembleScannerPlatform.note",
+          ),
+        },
+        {
+          key: "assemble-scanner-shelf",
+          text: t(
+            "assembly.phases.assembleModules.steps.assembleScannerShelf.text",
+          ),
+        },
+        {
+          key: "place-auto-feeder",
+          text: t(
+            "assembly.phases.assembleModules.steps.placeAutoFeeder.text",
+          ),
+          note: t(
+            "assembly.phases.assembleModules.steps.placeAutoFeeder.note",
+          ),
+        },
+      ]
+    : [];
 
   const phases: BuildPhase[] = [
     {
@@ -115,6 +170,7 @@ export function buildPhases(
           modelParts: ["shroud"],
           text: t("assembly.phases.print.steps.printSortingModuleShroud.text"),
         },
+        ...scannerPlatformPrintSteps,
         {
           key: "print-plate-base",
           modelParts: [
@@ -331,6 +387,7 @@ export function buildPhases(
           note: t("assembly.phases.assembleModules.steps.mountHopperIr.note"),
           images: ["/instructions/feeder_ir_sensor_mounted.jpg"],
         },
+        ...scannerPlatformAssemblySteps,
       ],
     },
     {
@@ -559,6 +616,11 @@ export function buildPhases(
       }
     }
   }
+  if (usesAutoFeeder)
+    for (const phase of phases)
+      phase.steps = phase.steps.filter(
+        (step) => !AUTO_FEEDER_SKIPPED_STEP_KEYS.includes(step.key),
+      );
   return usingKit || isPi
     ? phases.filter((phase) => phase.key !== "firmware")
     : phases;

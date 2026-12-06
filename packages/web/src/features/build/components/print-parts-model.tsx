@@ -14,12 +14,22 @@ const PrintPartsViewer = lazy(
 
 export function PrintPartsModel() {
   const { t } = useTranslation("build");
-  const { moduleCount, boardType, mountType } = useBuildSetup();
-  const breakoutHeight = printBreakoutHeight(moduleCount, boardType, mountType);
-  const isBreakoutBoard = isBreakoutBoardBuild(boardType, mountType);
+  const { moduleCount, boardType, mountType, feederType } = useBuildSetup();
+  const usesAutoFeeder = feederType === "autoFeeder";
+  const breakoutHeight = usesAutoFeeder
+    ? null
+    : printBreakoutHeight(moduleCount, boardType, mountType);
+  const isBreakoutBoard =
+    !usesAutoFeeder && isBreakoutBoardBuild(boardType, mountType);
   const entries = useMemo(
-    () => printPartEntries(moduleCount, breakoutHeight, isBreakoutBoard),
-    [moduleCount, breakoutHeight, isBreakoutBoard],
+    () =>
+      printPartEntries(
+        moduleCount,
+        breakoutHeight,
+        isBreakoutBoard,
+        usesAutoFeeder,
+      ),
+    [moduleCount, breakoutHeight, isBreakoutBoard, usesAutoFeeder],
   );
 
   return (

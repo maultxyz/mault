@@ -66,6 +66,18 @@
       "decreaseAria": "Decrease module count",
       "increaseAria": "Increase module count"
     },
+    "feeder": {
+      "label": "Card feeder",
+      "hint": "Optional: swap the printed hopper for an auto feeder, such as a document scanner with an automatic document feeder.",
+      "hopper": {
+        "title": "Printed hopper feeder",
+        "description": "Cards feed from the printed hopper and roller. Uses Plate 3 \"Feeder Module\" and Plate 5 \"Sorting Module Shroud\"."
+      },
+      "autoFeeder": {
+        "title": "Auto feeder",
+        "description": "A document scanner with an automatic feeder scans each card and passes it to the sorter. Skips the hopper, roller, shroud and board plate, and adds a scanner platform sized to your feeder. Document scanners work in the Mault desktop app on Windows."
+      }
+    },
     "summary": {
       "label": "Building for",
       "change": "Change",
@@ -74,7 +86,8 @@
       "breakout": "Breakout board",
       "bare": "Bare board",
       "modules_one": "{{count}} module",
-      "modules_other": "{{count}} modules"
+      "modules_other": "{{count}} modules",
+      "autoFeeder": "Auto feeder"
     },
     "shopNote": "Would rather not source every part yourself? The <0>Mault shop</0> sells kits with everything except the 3D-printed parts. You'll still need to print those yourself.",
     "recommended": "Recommended"
@@ -394,6 +407,13 @@
           "printSortingModuleShroud": {
             "text": "Print Plate 5 \"Sorting Module Shroud\" once: the camera shroud that sits over the stacked modules, plus the phone mount and two camera mounts. You only need the mount for the camera you use."
           },
+          "printScannerPlatform": {
+            "text": "Print a scanner platform for your auto feeder to sit on. It has two layers of the same size: base panels underneath, which hold your controller board, and shelf panels on top for the feeder. Measure the feeder's footprint at its widest points, feet and paper guides included. Width runs side to side along the feed slot. Length runs front to back, from the side that faces the sorter to the far end. Enter both in millimeters below and the tables list every panel to print for each layer.",
+            "note": "Each panel covers 98 mm of width and 78.4 mm of length, and each direction needs at least 2 panels for the corners. Counts round up, so the platform is always at least as big as your feeder. The width is always an odd number of panels, so it rounds up to the next odd count."
+          },
+          "scannerPlatformParts": {
+            "text": "The platform is a grid of dovetailed panels, and each kind has its own place:"
+          },
           "printPlateBase": {
             "text": "For {{modules}} sorting modules, print {{threeTall}} tall bases (3 units high) and {{oneTall}} short bases (1 unit high) from Plate 6 \"Base Support - Print to Need\". The tall base is base frame module (tall, open) with its 2 base panels, and the short base is base frame module. Each print has one of each, so print only the pieces you still need. The modules stack in a staircase, so each added tier needs one more unit of height than the tier above it. Mix the two heights to build up each tier.",
             "breakoutText": "For {{modules}} sorting modules, print {{threeTall}} tall bases (3 units high) and {{oneTall}} short bases (1 unit high) from Plate 6 \"Base Support - Print to Need\". The tall base is base frame module (tall, open) with its 2 base panels, and the short base is base frame module. Each print has one of each, so print only the pieces you still need. Plate 14 \"ESP 32 Breakout\" counts as one more tall base: its base frame module (tall, open) takes one base panel and the base panel esp, which leaves room for the breakout board. The modules stack in a staircase, so each added tier needs one more unit of height than the tier above it. Mix the two heights to build up each tier.",
@@ -525,6 +545,17 @@
           "mountHopperIr": {
             "text": "Fix the remaining IR sensor in the hopper throat, just above the feeder, with 1 M2×6 screw.",
             "note": "This one tells the feeder when the hopper is empty. Placement matters more than the module sensors."
+          },
+          "assembleScannerPlatform": {
+            "text": "Lay out the scanner platform panels before joining them: corners at the four corners, far end edges along the far end, side edges along both sides, interior panels in the middle and along the sorter end, and your board panel in the spot you chose. Then slide the dovetails together one row at a time.",
+            "note": "Two corners and the side edges on the second side are the same parts turned 180°, so check each dovetail lines up before pressing it in."
+          },
+          "assembleScannerShelf": {
+            "text": "Build the top shelf from the shelf panels the same way, following the top shelf diagram, then fit it onto the base layer with its corners over the base corners."
+          },
+          "placeAutoFeeder": {
+            "text": "Mount your controller board on its board panel before the shelf goes on. Set the auto feeder on the top shelf with its card exit facing the sorter, then line the exit up with the sorter's card entry.",
+            "note": "Run a few cards through before scanning to check each one lands cleanly in the sorter."
           }
         }
       },
@@ -634,6 +665,58 @@
     },
     "xray": "X-ray",
     "selectedPartOnly": "Selected part only"
+  },
+  "scannerPlatform": {
+    "modelLabel": "Scanner model",
+    "customModel": "Other (enter measurements)",
+    "modelOption": "{{name}} ({{width}} × {{length}} mm)",
+    "modelHint": "Picking a model fills in its base footprint from the maker’s spec sheet. The paper chute and output tray can hang past the platform.",
+    "widthLabel": "Feeder width (mm)",
+    "lengthLabel": "Feeder length (mm)",
+    "boardPositionLabel": "Board panel position",
+    "boardPositions": {
+      "farEndEdge": "Far end edge",
+      "sorterEndEdge": "Sorter end edge",
+      "interior": "Interior",
+      "sideOneEdge": "Side edge (side 1)",
+      "sideTwoEdge": "Side edge (side 2)"
+    },
+    "enterMeasurements": "Enter your feeder's width and length to see which panels to print.",
+    "summary": "Your platform is {{along}} panels long and {{across}} panels wide, with {{total}} panels in each of its two layers. It fits a feeder up to {{width}} mm wide and {{length}} mm long.",
+    "grewForBoardPanel": "This is one panel bigger than your feeder needs, so the board panel has a spot. Try another board panel position to see if a smaller platform works.",
+    "columns": {
+      "part": "Part",
+      "plate": "Plate",
+      "count": "Print"
+    },
+    "partGuide": {
+      "corners": "<name>Corners</name> (Plate 21): every platform has 4. Print corner A twice and corner B twice. Corner A goes at one sorter end corner and, turned 180°, at the opposite far end corner. Corner B fills the other two.",
+      "endEdges": "<name>Far end edges</name> (Plate 22, \"far end edge\"): fill the far end between the corners.",
+      "sideEdges": "<name>Side edges</name> (Plate 22, \"side edge\"): fill both sides between the corners. Turn the ones on the second side 180°.",
+      "interior": "<name>Interior</name> (Plate 22, \"interior\"): fill everything inside the edges, including the sorter end row between the corners, which sits flush against the sorter.",
+      "board": "<name>Board panel</name> (Plates 23 to 26): holds your controller board in place of the Plate 16 board plate. It takes the spot of one end edge, side edge or interior panel, depending on the position you pick. Print only the one for your board and position.",
+      "shelf": "<name>Top shelf</name> (Plates 27 and 28, \"scanner shelf panel\"): a second layer with its own corners, far end edges, side edges and interior panels, laid out exactly like the base. It has no board panel, so the spot above the board gets the regular shelf panel for that position."
+    },
+    "codes": {
+      "cornerA": "A",
+      "cornerB": "B",
+      "endEdge": "F",
+      "sideEdge": "S",
+      "interior": "I",
+      "board": "P"
+    },
+    "diagram": {
+      "label": "{{layer}}. Top view, {{along}} panels long and {{across}} panels wide. The table below lists each part by its letter.",
+      "farEnd": "Far end",
+      "sorterEnd": "Sorter end, against the sorter",
+      "sideOne": "Side 1",
+      "sideTwo": "Side 2",
+      "turned": "Turned 180°"
+    },
+    "layers": {
+      "base": "Base layer: holds your controller board",
+      "shelf": "Top shelf: your auto feeder sits on it"
+    }
   },
   "imageAlt": {
     "printPart": "3D model render of the {{part}}",
