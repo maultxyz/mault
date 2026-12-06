@@ -1,4 +1,4 @@
-import { THEME_COLORS } from "@/lib/constants/colors";
+import { ORG_THEME_COLORS } from "@magic-vault/shared";
 import type { PrimaryColorPickerProps } from "@/lib/interfaces/settings";
 import { applyPrimaryColorName } from "@/lib/primary-color";
 import { cn } from "@/lib/utils";
@@ -21,7 +21,7 @@ export function PrimaryColorPicker({
   return (
     <div className="flex flex-col gap-3 md:gap-2">
       <div className="flex flex-wrap gap-2">
-        {THEME_COLORS.map((color) => {
+        {ORG_THEME_COLORS.map((color) => {
           const isSelected = value === color.name;
           return (
             <button

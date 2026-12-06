@@ -18,12 +18,6 @@ export interface OrgSettingsDraft {
   discard: () => void;
 }
 
-export interface ThemeColorOption {
-  name: string;
-  value: string;
-  fg: string;
-}
-
 export interface SettingsSectionLink {
   path:
     | "/settings/general"

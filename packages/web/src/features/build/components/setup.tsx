@@ -236,7 +236,7 @@ export function BuildSetup() {
                   <div className="bg-secondary/20" />
                   <div className="flex flex-wrap items-center justify-center gap-x-2 bg-primary/5 px-2.5 py-1.5 text-sm font-semibold text-primary dark:bg-primary/15 dark:text-primary-foreground">
                     {t("hero.binLabel", { n: catchAllBin })}
-                    <span className="font-sans text-sm font-normal text-primary/80 dark:text-primary-foreground/80">
+                    <span className="font-sans text-sm font-normal text-primary dark:text-primary-foreground/80">
                       {t("hero.catchAllBinNote", { modules: moduleCount })}
                     </span>
                   </div>

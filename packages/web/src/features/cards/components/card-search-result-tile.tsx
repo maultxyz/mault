@@ -24,7 +24,7 @@ export function CardSearchResultTile({
     "distance" in card && card.distance != null ? getMatchPercent(card) : null;
   const matchBadge = matchPercent != null && (
     <Badge
-      variant={matchPercent >= 80 ? "default" : "destructive"}
+      variant={matchPercent >= 80 ? "outline" : "destructive"}
       className="shrink-0 tabular-nums"
     >
       {matchPercent.toFixed(2)}%

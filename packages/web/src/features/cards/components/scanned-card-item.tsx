@@ -114,7 +114,7 @@ export const ScannedCardItem = memo(function ScannedCardItem({
                 <TooltipTrigger
                   render={
                     <Badge
-                      variant={matchPercent >= 80 ? "default" : "destructive"}
+                      variant={matchPercent >= 80 ? "outline" : "destructive"}
                       className={
                         matchPercent >= 80
                           ? undefined

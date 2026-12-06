@@ -64,6 +64,7 @@ export * from "./interfaces/admin-foil-labels.interface";
 export * from "./interfaces/match-validations.interface";
 export * from "./interfaces/devices.interface";
 export * from "./interfaces/org-settings.interface";
+export * from "./interfaces/org-theme-color.interface";
 export * from "./interfaces/sorter-link.interface";
 export * from "./interfaces/pi-link.interface";
 
@@ -126,6 +127,7 @@ export * from "./constants/vision-model.constant";
 export * from "./constants/multi-card.constant";
 export * from "./constants/foil-nudge.constant";
 export * from "./constants/org-settings.constant";
+export * from "./constants/org-theme-colors.constant";
 export * from "./constants/org-overview.constant";
 export * from "./constants/widget-summary.constant";
 export * from "./constants/stats.constant";

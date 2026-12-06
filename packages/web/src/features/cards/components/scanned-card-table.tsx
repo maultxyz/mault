@@ -212,7 +212,7 @@ export function ScannedCardTable({
                   <TooltipTrigger
                     render={
                       <Badge
-                        variant={matchPercent >= 80 ? "default" : "destructive"}
+                        variant={matchPercent >= 80 ? "outline" : "destructive"}
                         className="tabular-nums"
                       >
                         {matchPercent.toFixed(2)}%

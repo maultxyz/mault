@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { ORG_THEME_COLORS } from "@magic-vault/shared";
 import { orgSettingsQueryOptions } from "@/features/org/api/org-settings";
 import { useActiveOrgId } from "@/hooks/use-org";
-import { THEME_COLORS } from "@/lib/constants/settings";
 import { DARK_COLORS, LIGHT_COLORS } from "@/lib/constants/theme";
 import type { ThemeColors } from "@/lib/interfaces/theme";
 import { applyPrimaryColor } from "@/lib/primary-color";
@@ -14,7 +14,7 @@ export function useOrgThemeColors(dark: boolean): ThemeColors {
     () =>
       applyPrimaryColor(
         dark ? DARK_COLORS : LIGHT_COLORS,
-        THEME_COLORS.find((color) => color.name === primaryName) ?? null,
+        ORG_THEME_COLORS.find((color) => color.name === primaryName) ?? null,
         dark,
       ),
     [dark, primaryName],
