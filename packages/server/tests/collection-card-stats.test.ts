@@ -134,9 +134,60 @@ test("stored stats: a failed refresh marks the snapshot dirty again and keeps se
     },
   );
   const read = await readStoredSnapshot(source);
-  assert.deepEqual(read, { payload: "stored", version: stored.computeStartedAt, isRefreshing: true });
+  assert.deepEqual(read, { payload: "stored", version: stored.computeStartedAt, isRefreshing: false });
   assert.equal(calls.markDirty, 1);
   assert.equal(calls.store, 0);
+});
+
+test("stored stats: a failed refresh is not retried by the next read", async () => {
+  const { source, calls } = sourceFor(
+    "dirty-failing-retry",
+    { ...stored, isDirty: true },
+    {
+      compute: async () => {
+        calls.compute += 1;
+        throw new Error("compute failed");
+      },
+    },
+  );
+  await readStoredSnapshot(source);
+  const second = await readStoredSnapshot(source);
+  assert.equal(second.isRefreshing, false);
+  assert.equal(calls.compute, 1);
+});
+
+test("stored stats: a failed repricing is not retried by the next read and serves the pending payload", async () => {
+  const { source, calls } = sourceFor("repriced-failing", null, {
+    compute: async () => {
+      calls.compute += 1;
+      throw new Error("compute failed");
+    },
+    pendingPayload: async () => "pending",
+  });
+  await readStoredSnapshot(source);
+  const second = await readStoredSnapshot(source);
+  assert.equal(second.payload, "pending");
+  assert.equal(second.isRefreshing, false);
+  assert.equal(calls.compute, 1);
+});
+
+test("stored stats: a stale snapshot waiting for its refresh spacing is not reported as refreshing", async () => {
+  const { source, calls } = sourceFor("dirty-spaced", { ...stored, isDirty: true });
+  await readStoredSnapshot(source);
+  const second = await readStoredSnapshot(source);
+  assert.deepEqual(second, { payload: "stored", version: stored.computeStartedAt, isRefreshing: false });
+  assert.equal(calls.compute, 1);
+});
+
+test("stored stats: a stored refresh is announced once", async () => {
+  let announcements = 0;
+  const { source } = sourceFor("announced", null, {
+    onStored: () => {
+      announcements += 1;
+    },
+  });
+  await readStoredSnapshot(source);
+  assert.equal(announcements, 1);
 });
 
 test("stored stats: stats are still returned, unstored, when dirty marks cannot be cleared", async () => {

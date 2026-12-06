@@ -1,5 +1,5 @@
 import { InferenceSession, Tensor } from "./onnx-runtime";
-import sharp from "sharp";
+import { sharpImage } from "./sharp-image";
 import { IMAGENET_MEAN, IMAGENET_STD, MILO_INPUT_SIZE } from "@magic-vault/shared";
 import { resolveMiloModelPath } from "./models/model-registry";
 
@@ -22,7 +22,7 @@ async function getSession(): Promise<InferenceSession> {
 }
 
 async function toChwTensor(buffer: Buffer): Promise<Float32Array> {
-  const { data, info } = await sharp(buffer)
+  const { data, info } = await sharpImage(buffer)
     .rotate()
     .toColourspace("srgb")
     .resize(MILO_INPUT_SIZE, MILO_INPUT_SIZE, { fit: "fill", kernel: "linear" })

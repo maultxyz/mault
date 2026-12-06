@@ -1,9 +1,15 @@
-import { count, eq, max } from "drizzle-orm";
+import { count, eq, max, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { ledRules } from "../../db/schema";
 import { auditedQuery } from "../../lib/audit/audited-query";
 import { CONFIG_AUDIT_ACTIONS } from "../../lib/constants/audit";
+import {
+  HOURLY_CREATION_WINDOW,
+  LED_RULE_CREATIONS_PER_HOUR,
+  LED_RULES_PER_ORG_LIMIT,
+} from "../../lib/constants/org-creation-limits";
+import { orgCreationLimitMessage } from "../../lib/org-creation-limits";
 import { readOrgSettingsResource } from "../../lib/org-resource-read-cache";
 import { orgPlanLimit } from "../../lib/plan-config";
 import { ledRuleLimitMessage } from "../../lib/plan-limit-messages";
@@ -43,6 +49,18 @@ export const ledRulesRouter = new Hono<AppEnv>()
       const gameId = input.data.gameGuid ? await findGameId(tx, input.data.gameGuid) : null;
       if (input.data.trigger === "card" && gameId === null)
         return { success: false as const, message: "Game not found." };
+      const creationLimitMessage = await orgCreationLimitMessage(tx, {
+        table: ledRules,
+        orgIdColumn: ledRules.orgId,
+        createdAtColumn: ledRules.createdAt,
+        liveRowCondition: sql`${ledRules.isDeleted} = false`,
+        lockName: "led-rules",
+        orgId,
+        maxLiveRows: LED_RULES_PER_ORG_LIMIT,
+        maxRowsCreatedPerWindow: LED_RULE_CREATIONS_PER_HOUR,
+        creationWindow: HOURLY_CREATION_WINDOW,
+        pluralEntityName: "LED rules",
+      });
       const limit = await orgPlanLimit(tx, orgId, "ledRules");
       if (limit !== null) {
         const [{ total }] = await tx.select({ total: count() }).from(ledRules).where(orgLiveLedRules(orgId));
@@ -53,6 +71,7 @@ export const ledRulesRouter = new Hono<AppEnv>()
             ledRuleLimitReached: true,
           };
       }
+      if (creationLimitMessage) return { success: false as const, message: creationLimitMessage };
       const [{ last }] = await tx
         .select({ last: max(ledRules.position) })
         .from(ledRules)

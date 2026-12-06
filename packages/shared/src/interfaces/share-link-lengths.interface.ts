@@ -1,12 +1,12 @@
 export interface ShareLinkLengths {
-  tradeLinkHours: number;
-  restrictedShareLinkHours: number;
+  tradeLinkHourOptions: number[];
+  restrictedShareLinkHourOptions: number[];
   monitorLinkExpiryDays: number[];
 }
 
-export interface AdminShareLinkLengthsResponse {
-  lengths: ShareLinkLengths;
-  defaults: ShareLinkLengths;
+export interface BillingShareLinkLengths extends ShareLinkLengths {
+  tradeLinkHours: number;
+  restrictedShareLinkHours: number;
 }
 
 export interface ShareLinkDuration {

@@ -10,6 +10,7 @@ import type { ShareMonitorLinkDialogProps } from "@/lib/interfaces/collections";
 import { MOBILE_ICON_BUTTON_CLASS } from "@/lib/constants/nav";
 import { cn } from "@/lib/utils";
 import type { ShareLinkOptions } from "@/lib/interfaces/share-links";
+import { SHARE_LINKS_PER_SUBJECT_MAX, throwIfShareLinkLimitReached } from "@magic-vault/shared";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -26,6 +27,7 @@ export function ShareMonitorLinkDialog({
     async ({
       purpose,
       expiresInDays,
+      expiresInHours,
       showPrices,
       showsScans,
       requireGuestContact,
@@ -41,7 +43,9 @@ export function ShareMonitorLinkDialog({
         requireGuestAccount,
         showsScans,
         label,
+        expiresInHours,
       );
+      throwIfShareLinkLimitReached(result, SHARE_LINKS_PER_SUBJECT_MAX.collection);
       if (!result.success || !result.data) throw new Error(result.message);
       const link = {
         ...result.data,

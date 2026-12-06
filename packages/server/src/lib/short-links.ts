@@ -1,18 +1,19 @@
-import { shopCatalogPath, storageLabelPath, type ShortenerLink } from "@magic-vault/shared";
-import { and, eq, gt, isNull, sql } from "drizzle-orm";
+import { shopCatalogPath, type ShortenerLink } from "@magic-vault/shared";
+import { and, eq, gt, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "../db";
 import { shareLinks, shopCatalogs, storageLocations } from "../db/schema";
 import {
   SHORT_LINK_STARTUP_SYNC_ATTEMPTS,
   SHORT_LINK_STARTUP_SYNC_RETRY_MS,
 } from "./constants/short-links";
-import type {
-  ShopCatalogShortTargetRow,
-  StorageLabelShortTargetRow,
-} from "./interfaces/short-links";
+import type { ShopCatalogShortTargetRow } from "./interfaces/short-links";
 import { loadPublishedOrgProfileHandles, orgProfileShortTarget } from "./org-profiles";
 import { shareLinkShortTarget } from "./share-links";
 import { shopCatalogLinkToken } from "./shop-catalogs";
+import {
+  releaseLabelLinksOfDeletedStorageLocations,
+  storageLabelShortTarget,
+} from "./storage-label-links";
 import {
   findShortLinkTargetPath,
   registerShortLinks,
@@ -26,14 +27,6 @@ export async function shopCatalogShortTarget(
     ? null
     : await shopCatalogLinkToken(catalog.guid, catalog.orgId, catalog.shareLinkVersion);
   return { code: catalog.shortCode, targetPath: shopCatalogPath(catalog.guid, token), expiresAt: null };
-}
-
-export function storageLabelShortTarget(location: StorageLabelShortTargetRow): ShortenerLink {
-  return {
-    code: location.labelShortCode,
-    targetPath: storageLabelPath({ locationGuid: location.guid, orgId: location.orgId }),
-    expiresAt: null,
-  };
 }
 
 export async function resolveShortLinkPath(shortCode: string): Promise<string | null> {
@@ -61,12 +54,17 @@ async function loadLiveShortTargets(): Promise<ShortenerLink[]> {
       orgId: storageLocations.orgId,
       labelShortCode: storageLocations.labelShortCode,
     })
-    .from(storageLocations);
+    .from(storageLocations)
+    .where(and(eq(storageLocations.isDeleted, false), isNotNull(storageLocations.labelShortCode)));
   return [
     ...(await Promise.all(liveShareLinks.map(shareLinkShortTarget))),
     ...(await Promise.all(liveCatalogs.map(shopCatalogShortTarget))),
     ...storageLabels.map((location) =>
-      storageLabelShortTarget({ ...location, guid: location.guid! }),
+      storageLabelShortTarget({
+        ...location,
+        guid: location.guid!,
+        labelShortCode: location.labelShortCode!,
+      }),
     ),
     ...(await loadPublishedOrgProfileHandles()).map(orgProfileShortTarget),
   ];
@@ -78,6 +76,10 @@ export function startShortLinkStartupSync(): void {
     const targets = await loadLiveShortTargets();
     for (let attempt = 1; attempt <= SHORT_LINK_STARTUP_SYNC_ATTEMPTS; attempt++) {
       try {
+        const releasedLabelLinks = await releaseLabelLinksOfDeletedStorageLocations();
+        if (releasedLabelLinks > 0) {
+          console.log(`[short-links] Deleted ${releasedLabelLinks} label links of deleted storage locations.`);
+        }
         await registerShortLinks(targets);
         console.log(`[short-links] Registered ${targets.length} short links with the shortener.`);
         return;

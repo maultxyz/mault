@@ -22,6 +22,10 @@ import type {
   StorageLocationSeriesResult,
   StorageLocationSettingsInput,
 } from "@magic-vault/shared";
+import {
+  throwIfStorageLocationLimitReached,
+  type StorageLocationCreateResult,
+} from "@magic-vault/shared";
 import { collectionCardsQueryParams } from "@/features/collections/api/collection-cards";
 import { collectionCardDetailKeys, loadThroughCardDetails } from "@/features/collections/api/card-details";
 import { apiDelete, apiGet, apiPost, apiPostText, apiPut, unwrap, unwrapOr } from "@/lib/api/client";
@@ -184,15 +188,24 @@ export const cardStorageLocationQueryOptions = (collectionGuid: string, scanId: 
   });
 
 export async function createStorageLocation(input: StorageLocationSettingsInput): Promise<void> {
-  check(await apiPost<Result<unknown>>("/api/storage-locations", input));
+  const result = await apiPost<StorageLocationCreateResult<unknown>>("/api/storage-locations", input);
+  throwIfStorageLocationLimitReached(result);
+  check(result);
 }
 
 export async function updateStorageLocation(guid: string, input: StorageLocationSettingsInput): Promise<void> {
   check(await apiPut<Result<unknown>>(`/api/storage-locations/${guid}`, input));
 }
 
-export function createStorageLocationSeries(input: StorageLocationSeriesInput): Promise<StorageLocationSeriesResult> {
-  return unwrap(apiPost<Result<StorageLocationSeriesResult>>("/api/storage-locations/series", input));
+export async function createStorageLocationSeries(
+  input: StorageLocationSeriesInput,
+): Promise<StorageLocationSeriesResult> {
+  const result = await apiPost<StorageLocationCreateResult<StorageLocationSeriesResult>>(
+    "/api/storage-locations/series",
+    input,
+  );
+  throwIfStorageLocationLimitReached(result);
+  return unwrap(Promise.resolve(result));
 }
 
 export function bulkUpdateStorageLocations(input: StorageLocationBulkUpdateInput): Promise<StorageLocationBulkResult> {

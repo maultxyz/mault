@@ -1,3 +1,4 @@
+import { ORG_CARD_STATS_REFRESHED_EVENT } from "@magic-vault/shared";
 import { sql } from "drizzle-orm";
 import { db, singleStatementDb } from "../db";
 import { orgCardStats, orgCardStatsDirty } from "../db/schema";
@@ -9,6 +10,7 @@ import type {
   StoredSnapshotRead,
   StoredSnapshotRow,
 } from "./interfaces/stored-snapshots";
+import { emitToOrg } from "./session-stream";
 import {
   clearDirtyMarksUnderLock,
   readStoredSnapshot,
@@ -80,6 +82,7 @@ function orgCardStatsSource<Payload>({
     compute,
     pendingPayload,
     servesStaleWithoutWaiting,
+    onStored: () => emitToOrg(orgId, ORG_CARD_STATS_REFRESHED_EVENT, {}),
     store: async (payload, computeStartedAt, computeDurationMs) => {
       await db.execute(sql`
         INSERT INTO ${orgCardStats}

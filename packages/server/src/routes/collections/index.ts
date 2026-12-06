@@ -11,6 +11,7 @@ import { clearCollectionCardsRoute } from "./cards-clear";
 import { deleteCollectionCardRoute } from "./cards-delete";
 import { collectionCardLocationRoute } from "./cards-location";
 import { collectionCardOriginRoute } from "./cards-origin";
+import { collectionCardLanguagePrintingRoute } from "./cards-language-printing";
 import { collectionCardActivityRoute } from "./cards-activity";
 import { collectionCardDetailsRoute } from "./cards-details";
 import { collectionCardDiagnosticsRoute } from "./cards-diagnostics";
@@ -75,6 +76,7 @@ const router = new Hono<AppEnv>()
   .route("/", collectionCardDiagnosticsRoute)
   .route("/", collectionCardLocationRoute)
   .route("/", collectionCardOriginRoute)
+  .route("/", collectionCardLanguagePrintingRoute)
   .route("/", collectionCardActivityRoute)
   .route("/", collectionCardDetailsRoute)
   .route("/", editCollectionCardRoute)

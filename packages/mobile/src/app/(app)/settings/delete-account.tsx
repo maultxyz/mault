@@ -74,7 +74,7 @@ export default function DeleteAccountScreen() {
   };
 
   const deleteAfterEmailConfirmation = confirmationForm.handleSubmit(({ password }) => {
-    if (plan.data) remove.mutate({ plan: plan.data, password: password || undefined });
+    if (plan.data) remove.mutate({ plan: plan.data, email, password: password || undefined });
   });
 
   return (

@@ -1,11 +1,16 @@
 import {
+  SHARE_LINK_CREATION_RATE_LIMITED_ERROR_CODE,
+  SHARE_LINK_CREATIONS_PER_SUBJECT_PER_HOUR,
+  SHARE_LINK_LIMIT_REACHED_ERROR_CODE,
+  SHARE_LINKS_PER_SUBJECT_MAX,
   shareLinkPath,
   type OrgShareLink,
+  type ShareLinkCreateResult,
   type ShareLinkKind,
   type ShareLinkPurpose,
   type ShortenerLink,
 } from "@magic-vault/shared";
-import { and, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { db, type Transaction } from "../db";
 import { shareLinkAuditEntry } from "./audit/share-link-audit";
 import type { AuditRecorder } from "./interfaces/audit";
@@ -228,19 +233,59 @@ export async function revokeShareLink(
   return { kind: row.linkKind as ShareLinkKind, subjectGuid: row.subjectGuid };
 }
 
-export async function revokeShareLinksForSubject(
+export async function shareLinkCreationRefusal(
+  tx: Transaction,
+  orgId: string,
+  kind: ShareLinkKind,
+  subjectGuid: string,
+): Promise<ShareLinkCreateResult<never> | null> {
+  const [{ liveShareLinks, shareLinksCreatedThisHour }] = await tx
+    .select({
+      liveShareLinks: sql<number>`count(*) FILTER (WHERE ${shareLinks.revokedAt} IS NULL AND ${shareLinks.expiresAt} > now())`.mapWith(Number),
+      shareLinksCreatedThisHour: sql<number>`count(*) FILTER (WHERE ${shareLinks.issuedAt} > now() - interval '1 hour')`.mapWith(Number),
+    })
+    .from(shareLinks)
+    .where(and(eq(shareLinks.orgId, orgId), eq(shareLinks.subjectGuid, subjectGuid)));
+  if (liveShareLinks >= SHARE_LINKS_PER_SUBJECT_MAX[kind]) {
+    return {
+      success: false,
+      errorCode: SHARE_LINK_LIMIT_REACHED_ERROR_CODE,
+      message: `There are already ${SHARE_LINKS_PER_SUBJECT_MAX[kind]} active share links here. Revoke one to create another.`,
+    };
+  }
+  if (shareLinksCreatedThisHour >= SHARE_LINK_CREATIONS_PER_SUBJECT_PER_HOUR) {
+    return {
+      success: false,
+      errorCode: SHARE_LINK_CREATION_RATE_LIMITED_ERROR_CODE,
+      message: `Up to ${SHARE_LINK_CREATIONS_PER_SUBJECT_PER_HOUR} share links can be created here per hour. Try again later.`,
+    };
+  }
+  return null;
+}
+
+export function revokeShareLinksForSubject(
   tx: Transaction,
   audit: AuditRecorder,
   orgId: string,
   subjectGuid: string,
 ): Promise<void> {
+  return revokeShareLinksForSubjects(tx, audit, orgId, [subjectGuid]);
+}
+
+export async function revokeShareLinksForSubjects(
+  tx: Transaction,
+  audit: AuditRecorder,
+  orgId: string,
+  subjectGuids: string[],
+): Promise<void> {
+  if (subjectGuids.length === 0) return;
   const revoked = await tx
     .update(shareLinks)
     .set({ revokedAt: new Date() })
     .where(
       and(
         eq(shareLinks.orgId, orgId),
-        eq(shareLinks.subjectGuid, subjectGuid),
+        inArray(shareLinks.subjectGuid, subjectGuids),
         isNull(shareLinks.revokedAt),
       ),
     )

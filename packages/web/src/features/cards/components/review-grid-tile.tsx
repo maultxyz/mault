@@ -102,6 +102,7 @@ export function ReviewGridTile({
       <CardTileCaption
         className="px-0.5 pt-0"
         card={card.card}
+        language={attributes.language}
         price={priceOf(
           card.card,
           {

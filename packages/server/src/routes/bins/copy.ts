@@ -1,6 +1,10 @@
 import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { bins, binSets } from "../../db/schema";
+import {
+  binSetCreationLimitMessage,
+  toBinSetName,
+} from "../../lib/bin-set-limits";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import {
   binSetNameTaken,
@@ -16,10 +20,15 @@ export const copyBinSetRoute = new Hono<AppEnv>().post(
   requireOrg,
   async (c) => {
     const orgId = c.get("orgId");
-    const { name, gameGuid } = await c.req.json<{
-      name: string;
+    const body = await c.req.json<{
+      name?: unknown;
       gameGuid?: string;
     }>();
+    const { gameGuid } = body;
+    const name = toBinSetName(body.name);
+    if (name === null) {
+      return c.json({ success: false, message: "Invalid preset." }, 400);
+    }
     const nameTaken = await authQuery(c.get("jwtClaims"), async (tx) =>
       binSetNameTaken(tx, orgId, await resolveGameId(tx, gameGuid), name),
     );
@@ -27,13 +36,15 @@ export const copyBinSetRoute = new Hono<AppEnv>().post(
       return c.json(
         {
           success: false,
-          message: `A set named "${name.trim()}" already exists.`,
+          message: `A set named "${name}" already exists.`,
         },
         409,
       );
     }
 
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+      const limitMessage = await binSetCreationLimitMessage(tx, orgId);
+      if (limitMessage) return { success: false, message: limitMessage };
       const gameId = await resolveGameId(tx, gameGuid);
 
       const active = await tx.query.binSets.findFirst({

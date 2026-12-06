@@ -3,6 +3,12 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import { importTemplates } from "../db/schema";
 import { authQuery } from "../db";
 import { UUID_PATTERN } from "../lib/constants/validation";
+import {
+  HOURLY_CREATION_WINDOW,
+  IMPORT_TEMPLATE_CREATIONS_PER_HOUR,
+  IMPORT_TEMPLATES_PER_ORG_LIMIT,
+} from "../lib/constants/org-creation-limits";
+import { orgCreationLimitMessage } from "../lib/org-creation-limits";
 import { importTemplateInputSchema } from "@magic-vault/shared";
 import { requireAuth, requireOrg, type AppEnv } from "../middleware/auth";
 
@@ -42,7 +48,7 @@ export const importTemplatesRouter = new Hono<AppEnv>()
       return c.json({ success: false, message: "Invalid template." }, 400);
     }
     const { name, type, mapping } = parsed.data;
-    const guid = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const saved = await authQuery(c.get("jwtClaims"), async (tx) => {
       const existing = await tx
         .select({ guid: importTemplates.guid })
         .from(importTemplates)
@@ -59,15 +65,31 @@ export const importTemplatesRouter = new Hono<AppEnv>()
           .update(importTemplates)
           .set({ name, mapping, updatedAt: new Date() })
           .where(eq(importTemplates.guid, existing[0].guid));
-        return existing[0].guid;
+        return { guid: existing[0].guid };
       }
+      const limitMessage = await orgCreationLimitMessage(tx, {
+        table: importTemplates,
+        orgIdColumn: importTemplates.orgId,
+        createdAtColumn: importTemplates.createdAt,
+        liveRowCondition: sql`${importTemplates.isDeleted} = false`,
+        lockName: "import-templates",
+        orgId: c.get("orgId"),
+        maxLiveRows: IMPORT_TEMPLATES_PER_ORG_LIMIT,
+        maxRowsCreatedPerWindow: IMPORT_TEMPLATE_CREATIONS_PER_HOUR,
+        creationWindow: HOURLY_CREATION_WINDOW,
+        pluralEntityName: "import templates",
+      });
+      if (limitMessage) return { limitMessage };
       const [row] = await tx
         .insert(importTemplates)
         .values({ orgId: c.get("orgId"), name, type, mapping })
         .returning({ guid: importTemplates.guid });
-      return row.guid;
+      return { guid: row.guid };
     });
-    return c.json({ success: true, data: { guid } });
+    if ("limitMessage" in saved) {
+      return c.json({ success: false, message: saved.limitMessage });
+    }
+    return c.json({ success: true, data: { guid: saved.guid } });
   })
   .delete("/:guid", requireAuth, requireOrg, async (c) => {
     const guid = c.req.param("guid");

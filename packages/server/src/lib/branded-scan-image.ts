@@ -5,6 +5,7 @@ import {
 } from "@magic-vault/shared";
 import type { Context } from "hono";
 import sharp from "sharp";
+import { sharpImage } from "./sharp-image";
 import type { AppEnv } from "../middleware/auth";
 import type { BrandedCardRowOptions } from "./interfaces/branded-scan-image";
 import {
@@ -50,7 +51,7 @@ export function brandedCardHeight(cardWidth: number): number {
 }
 
 export function squishToBrandedCard(image: Buffer, cardWidth: number): Promise<Buffer> {
-  return sharp(image)
+  return sharpImage(image)
     .rotate()
     .resize(cardWidth, brandedCardHeight(cardWidth), { fit: "fill" })
     .toBuffer();
@@ -80,7 +81,7 @@ export function renderBrandedCardRow(
 }
 
 export async function renderBrandedScanImage(image: Buffer): Promise<Buffer> {
-  const metadata = await sharp(image).metadata();
+  const metadata = await sharpImage(image).metadata();
   const cardWidth = Math.min(
     BRANDED_SCAN_IMAGE_MAX_WIDTH,
     Math.max(BRANDED_SCAN_IMAGE_MIN_WIDTH, metadata.width ?? BRANDED_SCAN_IMAGE_MIN_WIDTH),

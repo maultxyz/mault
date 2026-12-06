@@ -1,0 +1,2 @@
+CREATE INDEX "collection_cards_org_inventory_group_idx" ON "collection_cards" USING btree ("org_id","collection_id","card_id","card_lang","is_foil","foil_type","stamp","condition","card_saved_price","card_saved_price_foil","card_saved_price_eur","card_saved_price_eur_foil","card_saved_price_card_kingdom","card_saved_price_card_kingdom_foil","intake_lot_id");--> statement-breakpoint
+DELETE FROM "org_card_stats" WHERE "variant" IN ('value-summary', 'widget-picks');

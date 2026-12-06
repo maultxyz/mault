@@ -185,3 +185,7 @@ export interface InlineUnmatchedCardRow
   total_in_page: number;
   position: number;
 }
+
+export type CollectionCardIdsResult =
+  | { success: true; data: string[] }
+  | { success: false; message: string };

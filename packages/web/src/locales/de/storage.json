@@ -87,6 +87,8 @@
   },
   "toasts": {
     "failed": "Lagerorte konnten nicht aktualisiert werden",
+    "limitReached": "Deine Organisation kann bis zu {{max}} Lagerorte haben. Lösche welche, um neue hinzuzufügen.",
+    "creationRateLimited": "Deine Organisation kann pro Stunde bis zu {{max}} Lagerorte erstellen. Versuche es später erneut.",
     "cardRemoved": "Karte aus ihrem Lagerort entfernt",
     "cardRemovedFromCollection": "Karte aus Lagerort und Sammlung entfernt",
     "correctFailed": "Die Karte konnte nicht korrigiert werden",
@@ -268,6 +270,7 @@
     "sheet": {
       "emptyTitle": "Keine Lagerorte ausgewählt",
       "emptyDescription": "Wähle mindestens einen Lagerort, um sein Etikett in der Vorschau zu sehen.",
+      "linksFailed": "Die Etikettenlinks konnten nicht erstellt werden. Versuche erneut zu drucken.",
       "pageDescription": "Etikettenbogen Seite {{page}}: {{names}}"
     },
     "dividers": {

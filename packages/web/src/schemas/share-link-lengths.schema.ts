@@ -2,32 +2,50 @@ import {
   formValidationMessage,
   MONITOR_LINK_EXPIRY_DAYS_MAX,
   MONITOR_LINK_EXPIRY_OPTIONS_MAX,
-  parseMonitorLinkExpiryDaysText,
-  shareLinkHoursSchema,
+  parseShareLinkLengthOptionsText,
+  SHARE_LINK_HOUR_OPTIONS_MAX,
+  SHARE_LINK_HOURS_MAX,
+  type FormValidationMessageKey,
 } from "@magic-vault/shared";
 import { z } from "zod";
 
-export const shareLinkLengthsFormSchema = z.object({
-  tradeLinkHours: shareLinkHoursSchema,
-  restrictedShareLinkHours: shareLinkHoursSchema,
-  monitorLinkExpiryDaysText: z.string().superRefine((text, context) => {
-    const days = parseMonitorLinkExpiryDaysText(text);
-    if (!days) {
+function lengthOptionsTextSchema(
+  maxValue: number,
+  maxOptions: number,
+  invalidMessageKey: FormValidationMessageKey,
+) {
+  return z.string().superRefine((text, context) => {
+    const values = parseShareLinkLengthOptionsText(text, maxValue);
+    if (!values) {
       context.addIssue({
         code: "custom",
-        message: formValidationMessage("expiryDaysInvalid", {
-          max: MONITOR_LINK_EXPIRY_DAYS_MAX,
-        }),
+        message: formValidationMessage(invalidMessageKey, { max: maxValue }),
       });
-    } else if (days.length > MONITOR_LINK_EXPIRY_OPTIONS_MAX) {
+    } else if (values.length > maxOptions) {
       context.addIssue({
         code: "custom",
-        message: formValidationMessage("expiryDaysTooMany", {
-          max: MONITOR_LINK_EXPIRY_OPTIONS_MAX,
-        }),
+        message: formValidationMessage("expiryDaysTooMany", { max: maxOptions }),
       });
     }
-  }),
+  });
+}
+
+export const shareLinkLengthsFormSchema = z.object({
+  tradeLinkHoursText: lengthOptionsTextSchema(
+    SHARE_LINK_HOURS_MAX,
+    SHARE_LINK_HOUR_OPTIONS_MAX,
+    "expiryHoursInvalid",
+  ),
+  restrictedShareLinkHoursText: lengthOptionsTextSchema(
+    SHARE_LINK_HOURS_MAX,
+    SHARE_LINK_HOUR_OPTIONS_MAX,
+    "expiryHoursInvalid",
+  ),
+  monitorLinkExpiryDaysText: lengthOptionsTextSchema(
+    MONITOR_LINK_EXPIRY_DAYS_MAX,
+    MONITOR_LINK_EXPIRY_OPTIONS_MAX,
+    "expiryDaysInvalid",
+  ),
 });
 
 export type ShareLinkLengthsFormValues = z.infer<typeof shareLinkLengthsFormSchema>;

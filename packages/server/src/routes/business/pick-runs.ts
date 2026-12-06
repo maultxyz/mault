@@ -57,6 +57,7 @@ import { removeCardsFromLocations } from "../storage-locations/shared";
 import { ORDERS_CHANGED_EVENT } from "@magic-vault/shared";
 import { emitToOrg } from "../../lib/session-stream";
 import { deactivatePresetWorkflows } from "../../lib/preset-workflows";
+import { binSetCreationLimitMessage } from "../../lib/bin-set-limits";
 import {
   activeBinSetWhere,
   binInsertValues,
@@ -418,6 +419,12 @@ export const pickRunsRoute = new Hono<AppEnv>()
         );
       }
       const baseName = orderNameList(rows);
+      const presetLimitMessage = await binSetCreationLimitMessage(
+        tx,
+        orgId,
+        orderSortPresetGameKeys(groups).length,
+      );
+      if (presetLimitMessage) return { success: false, message: presetLimitMessage };
       const presets = await createPickRunPresets(
         tx,
         audit,
@@ -587,6 +594,12 @@ export const pickRunsRoute = new Hono<AppEnv>()
       const groups = assignedByRow.flatMap(({ item, bins }) =>
         pickOrderGroups(item.lines, item.pullSheet, bins),
       );
+      const presetLimitMessage = await binSetCreationLimitMessage(
+        tx,
+        orgId,
+        orderSortPresetGameKeys(groups).length,
+      );
+      if (presetLimitMessage) return { success: false, message: presetLimitMessage };
       const presets = await createPickRunPresets(
         tx,
         audit,

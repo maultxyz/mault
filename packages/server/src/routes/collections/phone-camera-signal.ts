@@ -12,6 +12,7 @@ import {
   relayPhoneCameraMessage,
   takePhoneCameraCapture,
 } from "../../lib/phone-camera-captures";
+import { PHONE_CAMERA_SIGNAL_MAX_BYTES } from "../../lib/constants/phone-camera";
 import {
   markRequestAsReadOnly,
   rejectWhileImpersonating,
@@ -25,6 +26,11 @@ const captureUploadLimit = bodyLimit({
   onError: (c) => c.json({ success: false, message: "Payload too large." }, 413),
 });
 
+const signalBodyLimit = bodyLimit({
+  maxSize: PHONE_CAMERA_SIGNAL_MAX_BYTES,
+  onError: (c) => c.json({ success: false, message: "Payload too large." }, 413),
+});
+
 export const phoneCameraSignalRoute = new Hono<AppEnv>()
   .post(
     "/:guid/phone-camera-signal",
@@ -32,6 +38,7 @@ export const phoneCameraSignalRoute = new Hono<AppEnv>()
     requireOrg,
     markRequestAsReadOnly,
     rejectWhileImpersonating,
+    signalBodyLimit,
     async (c) => {
       const message = await c.req.json<PhoneCameraMessage>();
       relayPhoneCameraMessage(c.get("orgId"), c.req.param("guid"), message);

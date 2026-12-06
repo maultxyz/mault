@@ -2,6 +2,8 @@ import { collectionCsvExportRequestSchema } from "@magic-vault/shared";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { buildCardExport, csvResponse } from "../../lib/card-export";
+import { FULL_CARD_LIST_QUEUE_FULL_MESSAGE } from "../../lib/constants/org-request-queues";
+import { cardExportQueue } from "../../lib/org-request-queue";
 import { loadOrgPricing } from "../../lib/price-source";
 import {
   markRequestAsReadOnly,
@@ -24,38 +26,45 @@ export const exportCollectionCardsRoute = new Hono<AppEnv>()
     if (!input.success) {
       return c.json({ success: false, message: "Invalid export request." }, 400);
     }
-    const loaded = await authQuery(c.get("jwtClaims"), async (tx) => {
-      const collection = await findCardsCollection(
-        tx,
-        c.req.param("guid"),
-        c.get("orgId"),
-      );
-      if (!collection) return null;
-      return {
-        collection,
-        cards: await loadAllCards(tx, collection, input.data.scanIds),
-        pricing: await loadOrgPricing(tx, c.get("orgId")),
-      };
+    const queuedExport = cardExportQueue.tryRun(c.get("orgId"), async () => {
+      const loaded = await authQuery(c.get("jwtClaims"), async (tx) => {
+        const collection = await findCardsCollection(
+          tx,
+          c.req.param("guid"),
+          c.get("orgId"),
+        );
+        if (!collection) return null;
+        return {
+          collection,
+          cards: await loadAllCards(tx, collection, input.data.scanIds),
+          pricing: await loadOrgPricing(tx, c.get("orgId")),
+        };
+      });
+      if (!loaded) return null;
+      const { collection, cards, pricing } = loaded;
+      return buildCardExport({
+        format: input.data.format,
+        combineDuplicates: input.data.combineDuplicates,
+        cards,
+        gameKeys: [collection.gameKey],
+        game: collection.gameKey
+          ? {
+              key: collection.gameKey,
+              name: collection.gameName ?? collection.gameKey,
+              fieldDefinitions: collection.fieldDefinitions,
+            }
+          : null,
+        exportName: collection.name,
+        pricing,
+      });
     });
-    if (!loaded) {
+    if (!queuedExport) {
+      return c.json({ success: false, message: FULL_CARD_LIST_QUEUE_FULL_MESSAGE }, 429);
+    }
+    const result = await queuedExport;
+    if (!result) {
       return c.json({ success: false, message: "Collection not found." }, 404);
     }
-    const { collection, cards, pricing } = loaded;
-    const result = await buildCardExport({
-      format: input.data.format,
-      combineDuplicates: input.data.combineDuplicates,
-      cards,
-      gameKeys: [collection.gameKey],
-      game: collection.gameKey
-        ? {
-            key: collection.gameKey,
-            name: collection.gameName ?? collection.gameKey,
-            fieldDefinitions: collection.fieldDefinitions,
-          }
-        : null,
-      exportName: collection.name,
-      pricing,
-    });
     if (!result.success) return c.json(result, 400);
     return csvResponse(c, result.csv, result.filename);
   })

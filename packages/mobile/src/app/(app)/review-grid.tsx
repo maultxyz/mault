@@ -10,6 +10,7 @@ import {
   CARD_CONDITIONS,
   CARD_LANGUAGES,
   cardFoilTypeOptions,
+  checkLanguagePrintingAvailability,
   cardStampOptionsFor,
   isCardCondition,
   usesEditionStamps,
@@ -34,6 +35,7 @@ import {
   storageReviewGridQueryOptions,
 } from "@/features/cards/api/review-grid";
 import { useReviewAutoCheck } from "@/features/cards/api/use-review-auto-check";
+import { loadCardLanguagePrintingAvailability } from "@/features/collections/api/collection-cards";
 import { ReviewGridTile } from "@/features/cards/components/review-grid-tile";
 import { ReviewGridTileSkeleton } from "@/features/cards/components/review-grid-tile-skeleton";
 import { billingQueryOptions } from "@/features/org/api/billing";
@@ -62,6 +64,7 @@ export default function ReviewGridScreen() {
   const [acceptFailedCount, setAcceptFailedCount] = useState(0);
   const [attributeDrafts, setAttributeDrafts] = useState<Record<string, ReviewGridAttributes>>({});
   const [attributePicker, setAttributePicker] = useState<ReviewGridAttributePicker | null>(null);
+  const [unavailableLanguages, setUnavailableLanguages] = useState<Record<string, string>>({});
   const savedAttributesOf = (card: ReviewGridCard) => reviewGridAttributesOf(card, t("cardDetail.foil"));
   const attributesOf = (card: ReviewGridCard) => attributeDrafts[card.scanId] ?? savedAttributesOf(card);
   const updateSet = (setter: typeof setHiddenScanIds, scanIds: string[], included: boolean) =>
@@ -185,17 +188,42 @@ export default function ReviewGridScreen() {
     condition: t("cardDetail.condition"),
     language: t("cardDetail.language"),
   };
+  const chooseLanguage = async (card: ReviewGridCard, language: string) => {
+    const isAvailable = await checkLanguagePrintingAvailability(() =>
+      loadCardLanguagePrintingAvailability(card.collectionGuid, card.scanId, language),
+    );
+    setUnavailableLanguages((previous) => {
+      const next = { ...previous };
+      if (isAvailable) delete next[card.scanId];
+      else next[card.scanId] = language;
+      return next;
+    });
+    if (!isAvailable) return;
+    setAttributeDrafts((previous) => ({
+      ...previous,
+      [card.scanId]: { ...(previous[card.scanId] ?? savedAttributesOf(card)), language },
+    }));
+  };
+  const languageErrorOf = (card: ReviewGridCard) => {
+    const language = unavailableLanguages[card.scanId];
+    return language
+      ? t("cardDetail.languagePrintingUnavailable", { language: LANGUAGE_LABELS[language] ?? language })
+      : null;
+  };
   const choosePickerOption = (value: string) => {
     if (!attributePicker || !pickerAttributes) return;
     const { card, field } = attributePicker;
+    if (field === "language") {
+      setAttributePicker(null);
+      void chooseLanguage(card, value);
+      return;
+    }
     const next: ReviewGridAttributes =
       field === "condition"
         ? isCardCondition(value)
           ? { ...pickerAttributes, condition: value }
           : pickerAttributes
-        : field === "language"
-          ? { ...pickerAttributes, language: value }
-          : { ...pickerAttributes, [field]: value === "" ? null : value };
+        : { ...pickerAttributes, [field]: value === "" ? null : value };
     setAttributeDrafts((previous) => ({ ...previous, [card.scanId]: next }));
     setAttributePicker(null);
   };
@@ -309,6 +337,7 @@ export default function ReviewGridScreen() {
               card={item}
               attributes={attributesOf(item)}
               onPickAttribute={(field) => setAttributePicker({ card: item, field })}
+              languageError={languageErrorOf(item)}
               onAccept={() => void accept([item])}
               onCorrect={() =>
                 router.push({ pathname: "/card/[scanId]", params: { scanId: item.scanId, guid: item.collectionGuid } })

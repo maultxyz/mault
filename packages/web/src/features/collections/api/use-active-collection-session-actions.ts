@@ -7,6 +7,12 @@ import { useShareLinkLengths } from "@/features/share-links/api/use-share-link-l
 import { copyTextFromPromise } from "@/lib/clipboard";
 import type { ActiveCollectionSessionActions } from "@/lib/interfaces/collections";
 import { toast } from "@/lib/toast";
+import {
+  SHARE_LINKS_PER_SUBJECT_MAX,
+  ShareLinkCreationRateLimitedError,
+  ShareLinkLimitReachedError,
+  throwIfShareLinkLimitReached,
+} from "@magic-vault/shared";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -42,6 +48,7 @@ export function useActiveCollectionSessionActions(): ActiveCollectionSessionActi
     const collectionGuid = activeCollection.guid;
     const created: { url?: string } = {};
     const urlPromise = createMonitorLink(collectionGuid, defaultExpiryDays).then((result) => {
+      throwIfShareLinkLimitReached(result, SHARE_LINKS_PER_SUBJECT_MAX.collection);
       if (!result.success || !result.data) {
         throw new Error(result.message);
       }
@@ -60,11 +67,15 @@ export function useActiveCollectionSessionActions(): ActiveCollectionSessionActi
           count: defaultExpiryDays,
         }),
       });
-    } catch {
+    } catch (error) {
       if (created.url) {
         toast.error(t("switcher.copyLinkFailed"), {
           description: created.url,
         });
+      } else if (error instanceof ShareLinkLimitReachedError) {
+        toast.error(t("common:shareLink.limitReached", { max: error.maxShareLinks }));
+      } else if (error instanceof ShareLinkCreationRateLimitedError) {
+        toast.error(t("common:shareLink.creationRateLimited", { max: error.maxShareLinksPerHour }));
       } else {
         toast.error(t("common:shareLink.createFailed"));
       }

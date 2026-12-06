@@ -716,7 +716,7 @@ export const storageLocations = pgTable(
     name: text("name").notNull(),
     orgId: text("org_id").notNull(),
     shareLinkVersion: integer("share_link_version").notNull().default(0),
-    labelShortCode: text("label_short_code").notNull(),
+    labelShortCode: text("label_short_code"),
     capacity: integer("capacity"),
     batchSize: integer("batch_size"),
     isDeleted: boolean("is_deleted").notNull().default(false),
@@ -978,6 +978,23 @@ export const collectionCards = pgTable(
       .where(sql`${table.isReviewed} = false`),
     index("collection_cards_org_created_idx").on(table.orgId, table.createdAt),
     index("collection_cards_org_id_idx").on(table.orgId, table.id, table.collectionId),
+    index("collection_cards_org_inventory_group_idx").on(
+      table.orgId,
+      table.collectionId,
+      table.cardId,
+      table.cardLang,
+      table.isFoil,
+      table.foilType,
+      table.stamp,
+      table.condition,
+      table.cardSavedPrice,
+      table.cardSavedPriceFoil,
+      table.cardSavedPriceEur,
+      table.cardSavedPriceEurFoil,
+      table.cardSavedPriceCardKingdom,
+      table.cardSavedPriceCardKingdomFoil,
+      table.intakeLotId,
+    ),
     index("collection_cards_org_unpriced_idx")
       .on(table.orgId, table.id)
       .where(sql`${table.rulePricedAt} IS NULL`),
@@ -1226,6 +1243,7 @@ export const tradeOffers = pgTable(
       read: orgRls(table.orgId),
       modify: orgRls(table.orgId),
     }),
+    apiServiceOrgRead(table.orgId),
   ],
 ).enableRLS();
 
@@ -1887,6 +1905,7 @@ export const orgDailyScanUsage = pgTable(
     orgId: text("org_id").notNull(),
     day: date("day", { mode: "string" }).notNull(),
     scanCount: integer("scan_count").notNull().default(0),
+    unmatchedScanCount: integer("unmatched_scan_count").notNull().default(0),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
   (table) => [
@@ -2205,7 +2224,15 @@ export const platformShareLinkSettings = pgTable("platform_share_link_settings",
   id: text("id").primaryKey(),
   tradeLinkHours: integer("trade_link_hours").notNull(),
   restrictedShareLinkHours: integer("restricted_share_link_hours").notNull(),
+  tradeLinkHourOptions: integer("trade_link_hour_options").array(),
+  restrictedShareLinkHourOptions: integer("restricted_share_link_hour_options").array(),
   monitorLinkExpiryDays: integer("monitor_link_expiry_days").array().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const platformAppSettings = pgTable("platform_app_settings", {
+  id: text("id").primaryKey(),
+  storageLocationsPerOrg: integer("storage_locations_per_org").notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 

@@ -1730,6 +1730,48 @@
       "when": 1796419374275,
       "tag": "0246_pick_assignment",
       "breakpoints": true
+    },
+    {
+      "idx": 247,
+      "version": "7",
+      "when": 1796508289979,
+      "tag": "0247_next_morg",
+      "breakpoints": true
+    },
+    {
+      "idx": 248,
+      "version": "7",
+      "when": 1796508869589,
+      "tag": "0248_numerous_omega_sentinel",
+      "breakpoints": true
+    },
+    {
+      "idx": 249,
+      "version": "7",
+      "when": 1796509942599,
+      "tag": "0249_nosy_scourge",
+      "breakpoints": true
+    },
+    {
+      "idx": 250,
+      "version": "7",
+      "when": 1796513419149,
+      "tag": "0250_aberrant_jackal",
+      "breakpoints": true
+    },
+    {
+      "idx": 251,
+      "version": "7",
+      "when": 1796513898802,
+      "tag": "0251_trade_offers_api_service",
+      "breakpoints": true
+    },
+    {
+      "idx": 252,
+      "version": "7",
+      "when": 1796515969669,
+      "tag": "0252_unmatched_scan_daily_count",
+      "breakpoints": true
     }
   ]
 }

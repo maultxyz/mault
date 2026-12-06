@@ -4,8 +4,13 @@ import {
   NETDECK_IMAGE_URL_FALLBACK_TTL_MS,
   NETDECK_IMAGE_URL_REFRESH_MARGIN_MS,
 } from "./constants/card-search";
+import {
+  NETDECK_IMAGE_URL_CACHE_MAX_ENTRIES,
+  NETDECK_IMAGE_URL_MISS_TTL_MS,
+} from "./constants/netdeck";
 import { NETDECK_SYNC_PAGE_SIZE } from "./constants/sync";
 import { NETDECK_API_ROOT } from "./constants/urls";
+import { registerMapCache } from "./cache-registry";
 import type {
   NetdeckCard,
   NetdeckImageCacheEntry,
@@ -14,6 +19,16 @@ import type {
 } from "./interfaces/netdeck";
 
 const signedImageUrls = new Map<string, NetdeckImageCacheEntry>();
+registerMapCache("netdeck-signed-image-urls", signedImageUrls);
+
+function rememberSignedImageUrls(key: string, entry: NetdeckImageCacheEntry): void {
+  signedImageUrls.delete(key);
+  for (const oldestKey of signedImageUrls.keys()) {
+    if (signedImageUrls.size < NETDECK_IMAGE_URL_CACHE_MAX_ENTRIES) break;
+    signedImageUrls.delete(oldestKey);
+  }
+  signedImageUrls.set(key, entry);
+}
 
 export function netdeckUrl(
   baseUrl: string,
@@ -140,11 +155,18 @@ export async function netdeckSignedImageUrl(
     return cached.urls.get(printingId) ?? null;
   }
 
-  const res = await fetchCardApi(`${NETDECK_API_ROOT}/cards/${game}/${slug}`, {
+  const card = await fetchCardApi(`${NETDECK_API_ROOT}/cards/${game}/${slug}`, {
     headers: CARD_API_HEADERS,
-  });
-  if (!res.ok) return null;
-  const card = (await res.json()) as NetdeckCard;
+  })
+    .then((res) => (res.ok ? (res.json() as Promise<NetdeckCard>) : null))
+    .catch(() => null);
+  if (!card?.printings) {
+    rememberSignedImageUrls(key, {
+      urls: new Map(),
+      expiresAt: Date.now() + NETDECK_IMAGE_URL_MISS_TTL_MS,
+    });
+    return null;
+  }
 
   const urls = new Map<string, string>();
   let expiresAt = Infinity;
@@ -153,7 +175,7 @@ export async function netdeckSignedImageUrl(
     urls.set(printing.id, printing.image_url);
     expiresAt = Math.min(expiresAt, signedUrlExpiry(printing.image_url));
   }
-  signedImageUrls.set(key, {
+  rememberSignedImageUrls(key, {
     urls,
     expiresAt: Number.isFinite(expiresAt)
       ? expiresAt - NETDECK_IMAGE_URL_REFRESH_MARGIN_MS

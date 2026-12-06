@@ -37,7 +37,9 @@ export interface AccountDeletionMembership {
 }
 
 export interface AccountDeletionSupport {
+  isConfigured(): boolean;
   listMemberships(userId: string): Promise<AccountDeletionMembership[]>;
+  deleteUser(userId: string): Promise<void>;
 }
 
 export interface InviteCapture {
@@ -62,4 +64,8 @@ export type RequestTokenVerifier = (token: string) => Promise<{ sub: string } | 
 export interface VerifiedLocalToken {
   sub: string;
   expiresAt: number;
+}
+
+export interface LocalAuthRateLimitContext {
+  clientAddress: string | undefined;
 }

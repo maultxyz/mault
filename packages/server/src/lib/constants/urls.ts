@@ -72,6 +72,11 @@ export const IMAGE_FALLBACK_HOSTS: Readonly<Record<string, string>> = {
   "assets.tcgdex.net": "assets.eu-west.tcgdex.net",
 };
 export const IMAGE_PROXY_PRIMARY_HOST_TIMEOUT_MS = 8_000;
+export const IMAGE_PROXY_FETCH_TIMEOUT_MS = 15_000;
+export const IMAGE_PROXY_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+export const IMAGE_PROXY_CACHE_MAX_ENTRIES = 2_000;
+export const IMAGE_PROXY_CACHE_MAX_TOTAL_BYTES = 64 * 1024 * 1024;
+export const IMAGE_PROXY_CACHE_MAX_ENTRY_BYTES = 2 * 1024 * 1024;
 
 export const IMAGE_PROXY_MAX_BYTES = 15 * 1024 * 1024;
 export const IMAGE_PROXY_MAX_REDIRECTS = 3;

@@ -58,6 +58,7 @@
     "noListings": "No listings"
   },
   "cardDetailPanel": {
+    "languagePrintingUnavailable": "This card has no {{language}} printing in the card database.",
     "catalogCardRemovedTitle": "Card no longer in the catalog",
     "catalogCardRemovedDescription": "The card this copy was matched to, {{name}}, was removed from the card database because its data was incorrect. Search for the correct printing so its price and details stay up to date.",
     "catalogCardRemovedAction": "Find the correct card",

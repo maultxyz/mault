@@ -359,7 +359,7 @@ export async function loadLocations(
     lastUsedAt: r.last_used_at ? new Date(r.last_used_at) : null,
     cardCount: Number(r.card_count),
     totalValue: Number(r.total_value),
-    labelShortUrl: shortLinkUrlFor(r.label_short_code),
+    labelShortUrl: r.label_short_code ? shortLinkUrlFor(r.label_short_code) : null,
     capacity: r.capacity,
     batchSize: r.batch_size,
     usedSlots: Number(r.used_slots),

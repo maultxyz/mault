@@ -32,6 +32,7 @@ import {
   unmatchedCards,
 } from "../../db/schema";
 import { collectionNameTaken } from "../collections/shared";
+import { collectionCreationLimitMessage } from "../../lib/collection-limit";
 import { logActivity } from "../../lib/activity-log";
 import { loadBusinessSettings } from "../../lib/business-access";
 import { UUID_PATTERN } from "../../lib/constants/validation";
@@ -557,6 +558,10 @@ export const intakeRoute = new Hono<AppEnv>()
       if (!source) return notFound("Collection not found.");
       let target: { id: number; guid: string | null; name: string } | undefined;
       if (newName) {
+        const creationLimitMessage = await collectionCreationLimitMessage(tx, orgId);
+        if (creationLimitMessage) {
+          return { success: false, message: creationLimitMessage };
+        }
         if (await collectionNameTaken(tx, orgId, newName)) {
           return {
             success: false,

@@ -10,6 +10,7 @@ import type {
   MonitorLink,
   MonitorLinkInfo,
   Result,
+  ShareLinkCreateResult,
   ShareLinkPurpose,
 } from "@magic-vault/shared";
 import { API_BASE } from "@/lib/constants/api";
@@ -23,11 +24,13 @@ export function createMonitorLink(
   requireGuestAccount = DEFAULT_SHARE_LINK_REQUIRES_GUEST_ACCOUNT,
   showsScans = DEFAULT_SHARE_LINK_SHOWS_SCANS,
   label = "",
-): Promise<Result<MonitorLink>> {
-  return apiPost<Result<MonitorLink>>(
+  expiresInHours: number | null = null,
+): Promise<ShareLinkCreateResult<MonitorLink>> {
+  return apiPost<ShareLinkCreateResult<MonitorLink>>(
     `/api/collections/${collectionGuid}/monitor-link`,
     {
       expiresInDays,
+      ...(expiresInHours === null ? {} : { expiresInHours }),
       showPrices,
       showsScans,
       purpose,

@@ -91,6 +91,8 @@ export const STORED_SCANNED_PRICE_ALIAS = "stored_scanned_price";
 
 export const INVENTORY_GROUP_ALIAS = "ig";
 
+export const INVENTORY_PRICE_DETAIL_KEYS = ["finishPrices", "stampPrices"] as const;
+
 export const INVENTORY_GROUP_SQL_COLUMNS: ScannedCardSqlColumns = {
   savedPrices: {
     price: sql`ig.card_saved_price`,

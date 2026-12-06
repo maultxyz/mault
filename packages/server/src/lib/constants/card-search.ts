@@ -321,3 +321,10 @@ export const CARD_MATCH_SNAPSHOT_ARRAY_FIELDS = [
 ] as const;
 export const CARD_MATCH_FLAGS_FILL_BATCH_SIZE = 2_000;
 export const CARD_MATCH_FLAGS_FINGERPRINT_MAX = 0x7fffffff;
+export const RANDOM_SAMPLE_RATE_LIMIT_REQUESTS = 20;
+export const RANDOM_SAMPLE_RATE_LIMIT_WINDOW_MS = 60_000;
+export const RANDOM_SAMPLE_RATE_LIMIT_MAX_ENTRIES = 5_000;
+export const RANDOM_SAMPLE_RATE_LIMITED_MESSAGE =
+  "Too many random card samples. Try again in a minute.";
+export const CATALOG_SEARCH_MAX_OFFSET = 1_000;
+export const CATALOG_SEARCH_QUERY_MAX_LENGTH = 200;

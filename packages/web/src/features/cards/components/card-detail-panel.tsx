@@ -125,6 +125,9 @@ import { usePersistedFlag } from "@/hooks/use-persisted-state";
 import { SaveBar } from "@/components/save-bar";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useScanDraft } from "@/features/cards/api/use-scan-draft";
+import { useLanguagePrintingCheck } from "@/features/cards/api/use-language-printing-check";
+import { FieldError } from "@/components/ui/field";
+import { toast } from "@/lib/toast";
 import { useCardCorrectionConfirmation } from "@/features/cards/api/use-card-correction-confirmation";
 import { useCopyCardShareLink } from "@/features/cards/api/use-copy-card-share-link";
 import {
@@ -367,6 +370,15 @@ export function CardDetailPanel({
   const languageOptions: string[] = isCardLanguage(currentLanguage)
     ? [...CARD_LANGUAGES]
     : [currentLanguage, ...CARD_LANGUAGES];
+  const { chooseLanguage, unavailableLanguage } = useLanguagePrintingCheck({
+    collectionGuid: collection?.guid,
+    scanId,
+    onLanguageAvailable: scanDraft.setLanguage,
+  });
+  const languageUnavailableMessage = (language: string) =>
+    t("cardDetailPanel.languagePrintingUnavailable", {
+      language: LANGUAGE_LABELS[language] ?? language,
+    });
   const draftIsFoil = currentFoilType != null;
   const { runAfterCommit } = scanDraft;
 
@@ -566,6 +578,7 @@ export function CardDetailPanel({
   const stampSelectId = useId();
   const conditionSelectId = useId();
   const languageSelectId = useId();
+  const languageErrorId = useId();
   const conditionPrice = selectedCard
     ? priceOf(
         selectedCard,
@@ -676,8 +689,11 @@ export function CardDetailPanel({
         : undefined,
       reviewCycleLanguage: canCycleScanAttributes
         ? () =>
-            scanDraft.setLanguage(
-              nextCycledOption(languageOptions, currentLanguage),
+            void chooseLanguage(
+              nextCycledOption(
+                languageOptions,
+                unavailableLanguage ?? currentLanguage,
+              ),
             )
         : undefined,
       cardConditionNM: conditionHandler("NM"),
@@ -1066,7 +1082,7 @@ export function CardDetailPanel({
         <Select
           value={currentLanguage}
           onValueChange={(value) => {
-            if (scanId && value) scanDraft.setLanguage(value);
+            if (scanId && value) void chooseLanguage(value);
           }}
           disabled={!scanId}
           onOpenChangeComplete={(open) => {
@@ -1077,6 +1093,8 @@ export function CardDetailPanel({
             id={languageSelectId}
             ref={languageTriggerRef}
             className="w-40 max-md:w-full"
+            aria-invalid={unavailableLanguage != null}
+            aria-describedby={unavailableLanguage ? languageErrorId : undefined}
           >
             <SelectValue>
               {LANGUAGE_LABELS[currentLanguage] ?? currentLanguage}
@@ -1090,6 +1108,11 @@ export function CardDetailPanel({
             ))}
           </SelectContent>
         </Select>
+        {unavailableLanguage && (
+          <FieldError id={languageErrorId} className="w-40 max-md:w-full">
+            {languageUnavailableMessage(unavailableLanguage)}
+          </FieldError>
+        )}
       </div>
     </div>
   );
@@ -1759,7 +1782,11 @@ export function CardDetailPanel({
                       key: option,
                       label: LANGUAGE_LABELS[option] ?? option,
                       icon: option === currentLanguage ? <IconCheck /> : null,
-                      onSelect: () => scanDraft.setLanguage(option),
+                      onSelect: () =>
+                        void chooseLanguage(option).then((isAvailable) => {
+                          if (isAvailable === false)
+                            toast.error(languageUnavailableMessage(option));
+                        }),
                     }))
           }
         />

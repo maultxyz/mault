@@ -1,4 +1,5 @@
 import { LANGUAGE_LABELS } from "@magic-vault/shared";
+import { FieldError } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -7,6 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useLanguagePrintingCheck } from "@/features/cards/api/use-language-printing-check";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { REVIEW_GRID_NO_SELECTION_VALUE } from "@/lib/constants/card-grid";
 import type { ReviewGridAttributeFieldsProps } from "@/lib/interfaces/cards";
@@ -32,6 +34,12 @@ export function ReviewGridAttributeFields({
   const stampSelectId = useId();
   const conditionSelectId = useId();
   const languageSelectId = useId();
+  const languageErrorId = useId();
+  const { chooseLanguage, unavailableLanguage } = useLanguagePrintingCheck({
+    collectionGuid: card.collectionGuid,
+    scanId: card.scanId,
+    onLanguageAvailable: (language) => onChange({ ...attributes, language }),
+  });
   const foilOptions = cardFoilTypeOptions(
     [t("foil")],
     card.card,
@@ -150,10 +158,15 @@ export function ReviewGridAttributeFields({
         <Select
           value={attributes.language}
           onValueChange={(value) => {
-            if (value) onChange({ ...attributes, language: value });
+            if (value) void chooseLanguage(value);
           }}
         >
-          <SelectTrigger id={languageSelectId} className="w-full">
+          <SelectTrigger
+            id={languageSelectId}
+            className="w-full"
+            aria-invalid={unavailableLanguage != null}
+            aria-describedby={unavailableLanguage ? languageErrorId : undefined}
+          >
             <SelectValue>
               {LANGUAGE_LABELS[attributes.language] ?? attributes.language}
             </SelectValue>
@@ -166,6 +179,13 @@ export function ReviewGridAttributeFields({
             ))}
           </SelectContent>
         </Select>
+        {unavailableLanguage && (
+          <FieldError id={languageErrorId} className="text-2xs">
+            {t("cardDetailPanel.languagePrintingUnavailable", {
+              language: LANGUAGE_LABELS[unavailableLanguage] ?? unavailableLanguage,
+            })}
+          </FieldError>
+        )}
       </div>
     </div>
   );

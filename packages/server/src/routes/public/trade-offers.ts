@@ -127,6 +127,8 @@ export function createPublicTradeOffersRoute(
       switch (result.status) {
         case "guest-limit-reached":
           return c.json({ success: false, message: TRADE_OFFER_GUEST_LIMIT_MESSAGE }, 429);
+        case "account-required":
+          return c.json({ success: false, message: TRADE_OFFER_ACCOUNT_REQUIRED_MESSAGE }, 401);
         case "wanted-not-found":
           return c.json({ success: false, message: TRADE_OFFER_WANTED_NOT_FOUND_MESSAGE }, 409);
         case "offered-not-found":

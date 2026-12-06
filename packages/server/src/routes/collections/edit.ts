@@ -4,6 +4,7 @@ import { authQuery } from "../../db";
 import { cardImageVectors, collections, games } from "../../db/schema";
 import { warmCardMatchSegments } from "../../lib/card-match-index";
 import { clearCollectionMatchScopeCache } from "../../lib/card-search/resolve";
+import { isValidCollectionName } from "../../lib/collection-limit";
 import { emitToOrg } from "../../lib/session-stream";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { collectionNameTaken, loadCollections } from "./shared";
@@ -20,6 +21,9 @@ export const editCollectionRoute = new Hono<AppEnv>().put(
       lang?: string;
       matchAllLanguages?: boolean;
     }>();
+    if (!isValidCollectionName(name)) {
+      return c.json({ success: false, message: "Invalid collection name." }, 400);
+    }
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const [target] = await tx
         .select({

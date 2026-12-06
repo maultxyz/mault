@@ -1,6 +1,8 @@
 import {
-  MONITOR_LINK_EXPIRY_DAYS_TEXT_JOINER,
-  parseMonitorLinkExpiryDaysText,
+  MONITOR_LINK_EXPIRY_DAYS_MAX,
+  parseShareLinkLengthOptionsText,
+  SHARE_LINK_HOURS_MAX,
+  SHARE_LINK_LENGTH_OPTIONS_TEXT_JOINER,
   type ShareLinkLengths,
 } from "@magic-vault/shared";
 import type { ShareLinkLengthsFormValues } from "@/schemas/share-link-lengths.schema";
@@ -9,10 +11,12 @@ export function shareLinkLengthsToFormValues(
   lengths: ShareLinkLengths,
 ): ShareLinkLengthsFormValues {
   return {
-    tradeLinkHours: lengths.tradeLinkHours,
-    restrictedShareLinkHours: lengths.restrictedShareLinkHours,
+    tradeLinkHoursText: lengths.tradeLinkHourOptions.join(SHARE_LINK_LENGTH_OPTIONS_TEXT_JOINER),
+    restrictedShareLinkHoursText: lengths.restrictedShareLinkHourOptions.join(
+      SHARE_LINK_LENGTH_OPTIONS_TEXT_JOINER,
+    ),
     monitorLinkExpiryDaysText: lengths.monitorLinkExpiryDays.join(
-      MONITOR_LINK_EXPIRY_DAYS_TEXT_JOINER,
+      SHARE_LINK_LENGTH_OPTIONS_TEXT_JOINER,
     ),
   };
 }
@@ -21,9 +25,15 @@ export function shareLinkLengthsFromFormValues(
   values: ShareLinkLengthsFormValues,
 ): ShareLinkLengths {
   return {
-    tradeLinkHours: values.tradeLinkHours,
-    restrictedShareLinkHours: values.restrictedShareLinkHours,
+    tradeLinkHourOptions:
+      parseShareLinkLengthOptionsText(values.tradeLinkHoursText, SHARE_LINK_HOURS_MAX) ?? [],
+    restrictedShareLinkHourOptions:
+      parseShareLinkLengthOptionsText(values.restrictedShareLinkHoursText, SHARE_LINK_HOURS_MAX) ??
+      [],
     monitorLinkExpiryDays:
-      parseMonitorLinkExpiryDaysText(values.monitorLinkExpiryDaysText) ?? [],
+      parseShareLinkLengthOptionsText(
+        values.monitorLinkExpiryDaysText,
+        MONITOR_LINK_EXPIRY_DAYS_MAX,
+      ) ?? [],
   };
 }

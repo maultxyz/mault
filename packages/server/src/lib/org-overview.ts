@@ -34,7 +34,7 @@ import {
 import { ONE_DAY_MS } from "./constants/timing";
 import type { OrgCardValueSummary } from "./interfaces/org-card-value-summary";
 import type { OrgOverviewCardsQuery } from "./interfaces/org-overview";
-import { loadStoredOrgCardValueSummary, utcDayKey } from "./org-card-value-summary";
+import { loadStoredOrgHomeSnapshot, utcDayKey } from "./org-card-value-summary";
 import { createOrgReadCache } from "./org-read-cache";
 import { hydrateSavedCards } from "./saved-cards";
 
@@ -215,7 +215,7 @@ export async function loadCachedOrgOverview(
     payload: valueSummary,
     version,
     isRefreshing,
-  } = await loadStoredOrgCardValueSummary(jwtClaims, orgId);
+  } = await loadStoredOrgHomeSnapshot(jwtClaims, orgId);
   const overview = await orgOverviewCache.get(
     orgId,
     `${utcDayKey()}:${version}`,

@@ -138,8 +138,8 @@ export async function purgeOrgData(
     .where(eq(orgProfiles.orgId, orgId))
     .returning({ handle: orgProfiles.handle, isPublished: orgProfiles.isPublished });
   await deleteShortLinks([
-    ...[...purgedShareLinks, ...purgedCatalogs, ...purgedStorageLabels].map(
-      (row) => row.shortCode,
+    ...[...purgedShareLinks, ...purgedCatalogs, ...purgedStorageLabels].flatMap((row) =>
+      row.shortCode ? [row.shortCode] : [],
     ),
     ...purgedProfiles.filter((row) => row.isPublished).map((row) => row.handle),
   ]);

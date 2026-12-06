@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { proxiedImageUrl } from "@magic-vault/shared";
 import { syncImageUrl } from "../../web/src/features/admin/lib/sync-image-url";
+import { clearRegisteredCaches } from "../src/lib/cache-registry";
 import { imageProxyRoute } from "../src/routes/card/image-proxy";
 
 test("Browser sync proxies image hosts without CORS support for both faces", () => {
@@ -67,6 +68,7 @@ test("existing proxy relays YGOPRODeck image bytes and keeps its host restrictio
 });
 
 test("image proxy refuses redirects off the allowlist and SVG responses", async (t) => {
+  clearRegisteredCaches();
   const imageUrl = "https://images.ygoprodeck.com/images/cards/5479217.jpg";
   const requestedUrls: string[] = [];
   let upstreamResponse = () =>
@@ -87,6 +89,29 @@ test("image proxy refuses redirects off the allowlist and SVG responses", async 
   upstreamResponse = () =>
     new Response("<svg/>", { headers: { "Content-Type": "image/svg+xml" } });
   assert.equal((await proxied()).status, 502);
+});
+
+test("image proxy serves a repeated image from memory and never caches failures", async (t) => {
+  clearRegisteredCaches();
+  const imageUrl = "https://images.ygoprodeck.com/images/cards/46986414.jpg";
+  let upstreamRequestCount = 0;
+  let upstreamStatus = 500;
+  t.mock.method(globalThis, "fetch", async () => {
+    upstreamRequestCount += 1;
+    return upstreamStatus === 200
+      ? new Response(Uint8Array.from([1, 2, 3]), { headers: { "Content-Type": "image/jpeg" } })
+      : new Response("down", { status: upstreamStatus });
+  });
+  const proxied = () =>
+    imageProxyRoute.request(`/image-proxy?url=${encodeURIComponent(imageUrl)}`);
+
+  assert.equal((await proxied()).status, 502);
+  upstreamStatus = 200;
+  assert.equal((await proxied()).status, 200);
+  const cached = await proxied();
+  assert.equal(cached.status, 200);
+  assert.deepEqual([...new Uint8Array(await cached.arrayBuffer())], [1, 2, 3]);
+  assert.equal(upstreamRequestCount, 2);
 });
 
 test("new browser proxy hosts relay AVIF and signed image URLs without changing the query", async (t) => {

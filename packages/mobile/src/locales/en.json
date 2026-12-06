@@ -64,7 +64,9 @@
       "rate-limited": "Too many attempts. Wait a moment, then try again.",
       "sign-in-failed": "Couldn't sign you in. Try again.",
       "email-in-use": "An account with that email already exists. Sign in instead.",
-      "sign-up-failed": "Couldn't create your account. Try again."
+      "sign-up-failed": "Couldn't create your account. Try again.",
+      "invite-required": "This server only accepts new accounts with an invitation. Ask an organization owner to invite your email."
+
     },
     "createAccount": "New to Mault? Create an account",
     "forgotPassword": "Forgot password?",
@@ -206,9 +208,12 @@
     "durationDays_other": "{{count}} days",
     "tradeLengthNote": "Trade links last {{duration}}.",
     "monitorShortLengthNote": "Your plan includes monitor links that last {{duration}}. Higher plans include links that last up to {{longestDuration}}.",
+    "monitorShortLengthChoicesNote": "Your plan includes monitor links that last up to {{duration}}. Higher plans include links that last up to {{longestDuration}}.",
     "create": "Create link",
     "created": "Link created. The QR code and Share button are below.",
     "createFailed": "Couldn't create a share link.",
+    "limitReached": "There are already {{max}} active share links here. Revoke one to create another.",
+    "creationRateLimited": "Up to {{max}} share links can be created here per hour. Try again later.",
     "share": "Share link",
     "qrLabel": "QR code for this link. Scan it with a phone camera to open the link.",
     "qrHint": "Scan to open",
@@ -1403,6 +1408,7 @@
     "openSettings": "Scanning settings"
   },
   "cardDetail": {
+    "languagePrintingUnavailable": "This card has no {{language}} printing in the card database.",
     "catalogCardRemovedTitle": "Card no longer in the catalog",
     "catalogCardRemovedDescription": "The card this copy was matched to, {{name}}, was removed from the card database because its data was incorrect. Search for the correct printing so its price and details stay up to date.",
     "catalogCardRemovedAction": "Find the correct card",
@@ -2509,6 +2515,8 @@
     "deleteFailed": "Couldn't delete the storage location",
     "saveFailed": "Couldn't save the storage location",
     "nameTaken": "A storage location with that name already exists.",
+    "limitReached": "Your organization can have up to {{max}} storage locations. Delete some to add more.",
+    "creationRateLimited": "Your organization can create up to {{max}} storage locations per hour. Try again later.",
     "noCardsDescription": "Add a card by name, or scan cards straight into this location.",
     "notFoundTitle": "Location not found",
     "notFoundDescription": "It may have been deleted, or you no longer have access to it.",
@@ -3922,6 +3930,7 @@
     "jsonObjectInvalid": "Enter a single JSON object, like {\"neutral\": true}.",
     "statsSyncKeyInvalid": "Paste the whole key. It starts with mvstats_.",
     "expiryDaysInvalid": "Enter whole numbers of days from 1 to {{max}}, separated by commas.",
+    "expiryHoursInvalid": "Enter whole numbers of hours from 1 to {{max}}, separated by commas.",
     "expiryDaysTooMany": "Enter no more than {{max}} lengths.",
     "organizationIdInvalid": "Enter an organization id (letters, numbers, - or _, at least 8 characters).",
     "piPairingCodeInvalid": "Enter the 8-character code shown on the Pi.",

@@ -1,6 +1,7 @@
-import type { PhoneCameraMessage } from "@magic-vault/shared";
+import { PHONE_CAMERA_CAPTURE_MAX_BYTES, type PhoneCameraMessage } from "@magic-vault/shared";
 import {
   PHONE_CAMERA_CAPTURES_MAX_HELD,
+  PHONE_CAMERA_CAPTURES_MAX_HELD_PER_ORG,
   PHONE_CAMERA_CAPTURE_TTL_MS,
   PHONE_CAMERA_DATA_URL_PATTERN,
   PHONE_CAMERA_REQUEST_ID_PATTERN,
@@ -14,6 +15,8 @@ const heldCaptures = createTtlCache<PhoneCameraCapture>({
   ttlMs: PHONE_CAMERA_CAPTURE_TTL_MS,
   maxEntries: PHONE_CAMERA_CAPTURES_MAX_HELD,
 });
+
+const heldCaptureKeysByOrgId = new Map<string, string[]>();
 
 function captureKey(orgId: string, collectionGuid: string, requestId: string): string {
   return `${orgId}:${collectionGuid}:${requestId}`;
@@ -29,7 +32,15 @@ export function holdPhoneCameraCapture(
   requestId: string,
   capture: PhoneCameraCapture,
 ): void {
-  heldCaptures.set(captureKey(orgId, collectionGuid, requestId), capture);
+  const key = captureKey(orgId, collectionGuid, requestId);
+  heldCaptures.set(key, capture);
+  const orgKeys = (heldCaptureKeysByOrgId.get(orgId) ?? []).filter(
+    (heldKey) => heldKey !== key && heldCaptures.get(heldKey) !== undefined,
+  );
+  orgKeys.push(key);
+  const droppedKeys = new Set(orgKeys.splice(0, Math.max(orgKeys.length - PHONE_CAMERA_CAPTURES_MAX_HELD_PER_ORG, 0)));
+  if (droppedKeys.size > 0) heldCaptures.deleteWhere((heldKey) => droppedKeys.has(heldKey));
+  heldCaptureKeysByOrgId.set(orgId, orgKeys);
 }
 
 export function takePhoneCameraCapture(
@@ -47,7 +58,9 @@ export function phoneCameraCaptureFromDataUrl(dataUrl: string): PhoneCameraCaptu
   const match = PHONE_CAMERA_DATA_URL_PATTERN.exec(dataUrl);
   if (!match) return null;
   const bytes = Buffer.from(match[2], "base64");
-  return bytes.length > 0 ? { bytes, contentType: match[1] } : null;
+  return bytes.length > 0 && bytes.length <= PHONE_CAMERA_CAPTURE_MAX_BYTES
+    ? { bytes, contentType: match[1] }
+    : null;
 }
 
 export function announcePhoneCameraCapture(orgId: string, collectionGuid: string, requestId: string): void {

@@ -39,11 +39,7 @@ import type {
   WidgetScanActivityRow,
 } from "./interfaces/widget-summary";
 import type { OrgCardValueSummary, OrgWidgetPicks } from "./interfaces/org-card-value-summary";
-import {
-  loadStoredOrgCardValueSummary,
-  loadStoredOrgWidgetPicks,
-  utcDayKey,
-} from "./org-card-value-summary";
+import { loadStoredOrgHomeSnapshot, utcDayKey } from "./org-card-value-summary";
 import { loadOrgOverviewCards } from "./org-overview";
 import { createOrgReadCache } from "./org-read-cache";
 
@@ -285,13 +281,12 @@ export async function loadCachedWidgetSummary(
   orgId: string,
   { includeCollectionSummaries }: { includeCollectionSummaries: boolean },
 ): Promise<LoadedWidgetSummary> {
-  const values = await loadStoredOrgCardValueSummary(jwtClaims, orgId);
-  const picks = await loadStoredOrgWidgetPicks(jwtClaims, orgId);
-  const isRefreshing = values.isRefreshing || picks.isRefreshing;
-  const variantKey = `${utcDayKey()}:${values.version}:${picks.version}:${includeCollectionSummaries ? "full" : "withoutCollectionSummaries"}`;
+  const snapshot = await loadStoredOrgHomeSnapshot(jwtClaims, orgId);
+  const isRefreshing = snapshot.isRefreshing;
+  const variantKey = `${utcDayKey()}:${snapshot.version}:${includeCollectionSummaries ? "full" : "withoutCollectionSummaries"}`;
   const loaded = await widgetSummaryCache.get(orgId, variantKey, () =>
     authQuery(jwtClaims, (tx) =>
-      loadWidgetSummary(tx, orgId, values.payload, picks.payload, { includeCollectionSummaries }),
+      loadWidgetSummary(tx, orgId, snapshot.payload, snapshot.payload, { includeCollectionSummaries }),
     ),
   );
   return isRefreshing

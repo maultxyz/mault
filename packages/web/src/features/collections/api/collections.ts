@@ -16,6 +16,7 @@ import {
   type BulkJobQueued,
   type AddManualCardResult,
   type CardCondition,
+  type CardLanguagePrintingAvailability,
   type CardScanOrigin,
   type CollectionCsvImportRequest,
   type CollectionCsvImportResult,
@@ -300,6 +301,16 @@ export async function setCollectionCardLanguage(
     {
       language,
     },
+  );
+}
+
+export async function loadCardLanguagePrintingAvailability(
+  guid: string,
+  scanId: string,
+  language: string,
+): Promise<Result<CardLanguagePrintingAvailability>> {
+  return apiGet<Result<CardLanguagePrintingAvailability>>(
+    `/api/collections/${guid}/cards/${scanId}/language-printings/${encodeURIComponent(language)}`,
   );
 }
 

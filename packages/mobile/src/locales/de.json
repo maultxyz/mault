@@ -64,7 +64,9 @@
       "rate-limited": "Zu viele Versuche. Warte einen Moment und versuche es dann erneut.",
       "sign-in-failed": "Anmeldung fehlgeschlagen. Versuche es erneut.",
       "email-in-use": "Mit dieser E-Mail-Adresse gibt es schon ein Konto. Melde dich stattdessen an.",
-      "sign-up-failed": "Dein Konto konnte nicht erstellt werden. Versuche es noch einmal."
+      "sign-up-failed": "Dein Konto konnte nicht erstellt werden. Versuche es noch einmal.",
+      "invite-required": "Dieser Server nimmt neue Konten nur mit Einladung an. Bitte eine Organisationsinhaberin oder einen Organisationsinhaber, deine E-Mail-Adresse einzuladen."
+
     },
     "createAccount": "Neu bei Mault? Konto erstellen",
     "forgotPassword": "Passwort vergessen?",
@@ -206,9 +208,12 @@
     "durationDays_other": "{{count}} Tage",
     "tradeLengthNote": "Tausch-Links gelten {{duration}}.",
     "monitorShortLengthNote": "In deinem Tarif gelten Monitor-Links {{duration}}. Höhere Tarife enthalten Links mit bis zu {{longestDuration}}.",
+    "monitorShortLengthChoicesNote": "In deinem Tarif gelten Monitor-Links bis zu {{duration}}. Höhere Tarife enthalten Links mit bis zu {{longestDuration}}.",
     "create": "Link erstellen",
     "created": "Link erstellt. QR-Code und Teilen-Taste findest du unten.",
     "createFailed": "Der Freigabelink konnte nicht erstellt werden.",
+    "limitReached": "Hier gibt es bereits {{max}} aktive Freigabelinks. Widerrufe einen, um einen neuen zu erstellen.",
+    "creationRateLimited": "Hier können pro Stunde bis zu {{max}} Freigabelinks erstellt werden. Versuche es später erneut.",
     "share": "Link teilen",
     "qrLabel": "QR-Code für diesen Link. Scanne ihn mit einer Handykamera, um den Link zu öffnen.",
     "qrHint": "Zum Öffnen scannen",
@@ -1403,6 +1408,7 @@
     "openSettings": "Scan-Einstellungen"
   },
   "cardDetail": {
+    "languagePrintingUnavailable": "Für diese Karte gibt es in der Kartendatenbank keine Druckversion in dieser Sprache ({{language}}).",
     "catalogCardRemovedTitle": "Karte nicht mehr im Katalog",
     "catalogCardRemovedDescription": "Die Karte, der dieses Exemplar zugeordnet war ({{name}}), wurde aus der Kartendatenbank entfernt, weil ihre Daten fehlerhaft waren. Suche die richtige Druckversion, damit Preis und Details aktuell bleiben.",
     "catalogCardRemovedAction": "Richtige Karte suchen",
@@ -2509,6 +2515,8 @@
     "deleteFailed": "Der Lagerort konnte nicht gelöscht werden",
     "saveFailed": "Der Lagerort konnte nicht gespeichert werden",
     "nameTaken": "Es gibt bereits einen Lagerort mit diesem Namen.",
+    "limitReached": "Deine Organisation kann bis zu {{max}} Lagerorte haben. Lösche welche, um neue hinzuzufügen.",
+    "creationRateLimited": "Deine Organisation kann pro Stunde bis zu {{max}} Lagerorte erstellen. Versuche es später erneut.",
     "noCardsDescription": "Füge eine Karte per Namen hinzu oder scanne Karten direkt in diesen Lagerort.",
     "notFoundTitle": "Lagerort nicht gefunden",
     "notFoundDescription": "Er wurde vielleicht gelöscht, oder du hast keinen Zugriff mehr darauf.",
@@ -3922,6 +3930,7 @@
     "jsonObjectInvalid": "Gib ein einzelnes JSON-Objekt ein, etwa {\"neutral\": true}.",
     "statsSyncKeyInvalid": "Füge den ganzen Schlüssel ein. Er beginnt mit mvstats_.",
     "expiryDaysInvalid": "Gib ganze Tage von 1 bis {{max}} ein, durch Kommas getrennt.",
+    "expiryHoursInvalid": "Gib ganze Stunden von 1 bis {{max}} ein, durch Kommas getrennt.",
     "expiryDaysTooMany": "Gib höchstens {{max}} Laufzeiten ein.",
     "organizationIdInvalid": "Gib eine Organisations-ID ein (Buchstaben, Ziffern, - oder _, mindestens 8 Zeichen).",
     "piPairingCodeInvalid": "Gib den 8-stelligen Code ein, den der Pi anzeigt.",

@@ -25,6 +25,7 @@ export const EMPTY_CARD_FILTERS: CardFilters = {
 };
 export const COLLECTION_CARDS_SUMMARY_REFRESHING_POLL_MS = 5_000;
 export const STORED_STATS_REFRESHING_POLL_MS = 5_000;
+export const ORG_CARD_STATS_REFRESHED_EVENT = "org_card_stats_refreshed";
 export const RECENT_SCANNED_CARDS_COUNT = 5;
 export const SCAN_SAVE_CARD_LISTS_REFRESH_MS = 15_000;
 export const SCAN_SAVE_COLLECTIONS_REFRESH_MS = 30_000;

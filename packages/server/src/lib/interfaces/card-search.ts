@@ -256,3 +256,8 @@ export interface OrientedCardMatch {
   embedding: number[];
   result: CardMatchSearchResult;
 }
+
+export interface LanguagePrintingRow extends Record<string, unknown> {
+  card_id: string;
+  data: unknown;
+}

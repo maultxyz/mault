@@ -3,6 +3,7 @@ import {
   apiTcgplayerPricesSentBodySchema,
   apiTcgplayerListingsQuerySchema,
   PRICE_SOURCE_FIELDS,
+  type TcgplayerListing,
 } from "@magic-vault/shared";
 import type { Handler } from "hono";
 import { apiKeyQuery, db } from "../../db";
@@ -11,8 +12,11 @@ import {
   PUBLIC_API_BUSINESS_TOOLS_REQUIRED,
   PUBLIC_API_TCGPLAYER_NEEDS_USD,
   TCGPLAYER_LISTING_CURRENCY,
+  TCGPLAYER_LISTINGS_CACHE_MAX_ENTRIES,
+  TCGPLAYER_LISTINGS_CACHE_TTL_MS,
 } from "../../lib/constants/api-keys";
 import type { ApiKeyEnv } from "../../lib/interfaces/api-keys";
+import { createOrgReadCache } from "../../lib/org-read-cache";
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import { orgHasFeature } from "../../lib/plan-config";
 import { loadOrgPricing } from "../../lib/price-source";
@@ -26,6 +30,12 @@ import {
   recordTcgplayerPricesSent,
 } from "../../lib/tcgplayer-listings";
 
+const tcgplayerListingsCache = createOrgReadCache<TcgplayerListing[] | null>(
+  "v1.tcgplayer-listings",
+  TCGPLAYER_LISTINGS_CACHE_TTL_MS,
+  TCGPLAYER_LISTINGS_CACHE_MAX_ENTRIES,
+);
+
 async function hasBusinessTools(orgId: string): Promise<boolean> {
   if (!isFeatureEnabled("marketplaceListings", { orgId, isStaff: false })) return false;
   return db.transaction((tx) => orgHasFeature(tx, orgId, "businessTools"));
@@ -37,11 +47,13 @@ export const listTcgplayerListingsHandler: Handler<ApiKeyEnv> = async (c) => {
   if (!(await hasBusinessTools(orgId))) {
     return apiError(c, 403, "forbidden", PUBLIC_API_BUSINESS_TOOLS_REQUIRED);
   }
-  const result = await apiKeyQuery(orgId, async (tx) => {
-    const pricing = await loadOrgPricing(tx, orgId);
-    if (PRICE_SOURCE_FIELDS[pricing.source].currency !== TCGPLAYER_LISTING_CURRENCY) return null;
-    return loadTcgplayerListings(tx, orgId, pricing, query.collection);
-  });
+  const result = await tcgplayerListingsCache.get(orgId, query.collection ?? "", () =>
+    apiKeyQuery(orgId, async (tx) => {
+      const pricing = await loadOrgPricing(tx, orgId);
+      if (PRICE_SOURCE_FIELDS[pricing.source].currency !== TCGPLAYER_LISTING_CURRENCY) return null;
+      return loadTcgplayerListings(tx, orgId, pricing, query.collection);
+    }),
+  );
   if (!result) return apiError(c, 400, "bad_request", PUBLIC_API_TCGPLAYER_NEEDS_USD);
   return c.json(toCompleteApiList(result));
 };
@@ -80,7 +92,7 @@ export const recordTcgplayerPricesSentHandler: Handler<ApiKeyEnv> = async (c) =>
   if (!(await hasBusinessTools(orgId))) {
     return apiError(c, 403, "forbidden", PUBLIC_API_BUSINESS_TOOLS_REQUIRED);
   }
-  const recorded = await apiKeyQuery(orgId, (tx) =>
+  const recorded = await auditedApiKeyQuery(c, (tx) =>
     recordTcgplayerPricesSent(tx, orgId, body.prices, new Date()),
   );
   for (const collectionGuid of recorded.collectionGuids) emitCollectionCardsChanged(orgId, collectionGuid);

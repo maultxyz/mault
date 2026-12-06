@@ -57,6 +57,7 @@ import { sorterLimitMessage } from "../../lib/plan-limit-messages";
 import { connectedSorterLimitForPlan, orgHasFeature } from "../../lib/plan-config";
 import { STORAGE_UPGRADE_MESSAGE } from "../../lib/constants/plan-access";
 import { STORAGE_LOCATION_NOT_FOUND_MESSAGE } from "../../lib/constants/storage-locations";
+import { boundedScanDiagnostics } from "../../lib/scan-diagnostics";
 
 export const addCollectionCardRoute = new Hono<AppEnv>().post(
   "/:guid/cards",
@@ -392,7 +393,7 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
             condition,
             alternativeMatches: saved.alternativeMatches,
             lowConfidenceMatch: lowConfidenceMatch ?? false,
-            diagnostics: diagnostics ?? null,
+            diagnostics: boundedScanDiagnostics(diagnostics),
             scannedByUserId: userId,
             scannedByDeviceId,
             intakeLotId,

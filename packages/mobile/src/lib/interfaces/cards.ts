@@ -31,6 +31,7 @@ export interface ReviewGridTileProps {
   onAccept: () => void;
   onCorrect: () => void;
   onPickAttribute: (field: ReviewGridAttributeField) => void;
+  languageError?: string | null;
   autoCheckOutcome?: ReviewAutoCheckOutcome;
   isAutoChecking?: boolean;
   areEditionsEnabled: boolean;
@@ -352,4 +353,15 @@ export type CardBulkActionsPicker = "export" | "foil" | "condition" | "addTag" |
 export interface CardActivityTimelineProps {
   collectionGuid: string;
   scanId: string;
+}
+
+export interface LanguagePrintingCheckOptions {
+  collectionGuid: string | undefined;
+  scanId: string | undefined;
+  onLanguageAvailable: (language: string) => void;
+}
+
+export interface UnavailableLanguageChoice {
+  scanId: string;
+  language: string;
 }

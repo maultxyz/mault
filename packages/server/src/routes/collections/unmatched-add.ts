@@ -24,6 +24,9 @@ import { resolveScanDeviceId } from "../../lib/scan-origin";
 import { databaseErrorResponse } from "../../lib/database-error-response";
 import { startScanSaveTimer } from "../../lib/scan-save-timing";
 import { SCAN_SAVE_TRANSACTION_SETTINGS } from "../../lib/constants/timing";
+import { UNMATCHED_SCAN_DAILY_LIMIT_MESSAGE } from "../../lib/constants/scan-save-limits";
+import { boundedScanDiagnostics } from "../../lib/scan-diagnostics";
+import { consumeDailyUnmatchedScan } from "../../lib/scan-usage";
 
 export const addUnmatchedCardRoute = new Hono<AppEnv>().post(
   "/:guid/unmatched",
@@ -59,6 +62,14 @@ export const addUnmatchedCardRoute = new Hono<AppEnv>().post(
       });
     }
     saveTimer.markStage("retryCheckDone");
+    if (!(await consumeDailyUnmatchedScan(orgId))) {
+      saveTimer.finish(scanId, "rejected");
+      return c.json({
+        success: false,
+        message: UNMATCHED_SCAN_DAILY_LIMIT_MESSAGE,
+        scanLimitReached: true,
+      });
+    }
     const [storedImage, storedBackImage] = await Promise.all([
       storeScanImage(
         { orgId, collectionGuid: guid, scanId, kind: "unmatched" },
@@ -70,6 +81,8 @@ export const addUnmatchedCardRoute = new Hono<AppEnv>().post(
       ),
     ]);
     saveTimer.markStage("imagesStored");
+    const savedDiagnostics = boundedScanDiagnostics(diagnostics);
+    const savedImageUrl = storedImage.key || storedImage.dataUrl ? capturedImageUrl : undefined;
     try {
       const result = await authQuery(c.get("jwtClaims"), async (tx) => {
         saveTimer.markStage("databaseConnectionAcquired");
@@ -123,7 +136,7 @@ export const addUnmatchedCardRoute = new Hono<AppEnv>().post(
               binNumber,
               new Date(scannedAt).getTime(),
             ),
-            diagnostics: diagnostics ?? null,
+            diagnostics: savedDiagnostics,
             embedding: embedding?.length === MILO_EMBEDDING_DIM ? embedding : null,
             scannedByUserId: c.get("userId"),
             scannedByDeviceId,
@@ -135,10 +148,10 @@ export const addUnmatchedCardRoute = new Hono<AppEnv>().post(
           success: true,
           data: {
             scanId,
-            capturedImageUrl,
+            capturedImageUrl: savedImageUrl,
             scannedAt,
             binNumber,
-            diagnostics,
+            diagnostics: savedDiagnostics ?? undefined,
           } as UnmatchedCard,
         };
       }, SCAN_SAVE_TRANSACTION_SETTINGS);

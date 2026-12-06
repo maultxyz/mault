@@ -23,6 +23,7 @@ export interface StoredSnapshotSource<Payload> {
   ) => Promise<void>;
   pendingPayload?: (previousPayload: Payload | null) => Promise<Payload>;
   servesStaleWithoutWaiting?: boolean;
+  onStored?: () => void;
 }
 
 export interface ComputedSnapshot<Payload> {

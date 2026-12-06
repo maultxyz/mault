@@ -20,6 +20,7 @@ export interface CreatedShareLink {
 export interface ShareLinkOptions {
   purpose: ShareLinkPurpose;
   expiresInDays: number;
+  expiresInHours: number;
   showPrices: boolean;
   showsScans: boolean;
   requireGuestContact: boolean;

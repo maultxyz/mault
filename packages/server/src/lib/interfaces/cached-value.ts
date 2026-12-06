@@ -38,3 +38,22 @@ export interface RegisteredCache {
   deleteKeys(shouldDelete: (key: string) => boolean): number;
   clear(): void;
 }
+
+export interface ByteBoundedCacheConfig<T> {
+  name: string;
+  ttlMs: number;
+  maxEntries: number;
+  maxTotalBytes: number;
+  maxEntryBytes: number;
+  storedBytesOf: (value: T) => number | null;
+}
+
+export interface ByteBoundedCache<T> {
+  get(key: string, load: () => Promise<T>): Promise<T>;
+}
+
+export interface ByteBoundedCacheEntry<T> {
+  value: T;
+  bytes: number;
+  expiresAt: number;
+}

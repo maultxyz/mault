@@ -132,6 +132,7 @@ pnpm + Turborepo, one root `.env`:
 - `requireOrg` bumps the org data generation after every non-GET unless `markRequestAsReadOnly`; writers outside `requireOrg` call `invalidateOrgReadCaches`.
 - `invalidateOrgCardReadCaches` spares `isUnaffectedByCardWrites` caches; a new cache is card-dependent unless no card save can change it.
 - `emitToOrg` flushes the org's read caches unless the event is in `ORG_EVENTS_WITHOUT_DATA_CHANGES`: status-only events (machine status, Pi state) belong there.
+- Stored snapshots (`lib/stored-snapshots.ts`) compute on their own `storedSnapshotPool`; `isRefreshing` means a compute is running (a stale read waiting out its spacing is not refreshing) and failed computes back off like slow ones. Home reads the single `home-snapshot` org variant and refetches on `ORG_CARD_STATS_REFRESHED_EVENT`, never by polling.
 - `GET /collections` takes card counts from `collection_card_stats` only for collections with no dirty mark (`loadStoredCollectionCardCounts`) and counts the rest exactly.
 
 ### Plans and billing
@@ -511,7 +512,7 @@ Product rules:
 - Hand-scan first: the app scans into a phone-local target and never calls `set-active`.
 - Queued scan saves carry the `userId` that made them and replay only while that account is signed in; a replayed save's 403 never signs out.
 - Sorters connect over BLE or the Wi-Fi relay, never USB. Android needs `ensureBlePermissions` first.
-- The app creates accounts (sign-up screen and social sign-in), so the App Store requires in-app deletion: Delete account (flag `accountDeletion`, hosted only) must stay reachable from Account on the app and the web. It works like Neon's own account page: clients delete or leave each organization from `GET /me/account-deletion`, `DELETE /me/account` removes app rows, then the client calls Neon Auth `delete-user` (password when one is linked, else a session under a day old, else sign in again: shared `accountDeletionReauthentication`).
+- The app creates accounts (sign-up screen and social sign-in), so the App Store requires in-app deletion: Delete account (flag `accountDeletion`, hosted only, needs `NEON_API_KEY`/`NEON_PROJECT_ID`/`NEON_BRANCH_ID`) must stay reachable from Account on the app and the web. Clients first confirm a linked password by signing in again (else a session under a day old, else sign in again: shared `accountDeletionReauthentication`), then delete or leave each organization from `GET /me/account-deletion`, then `DELETE /me/account` removes app rows and the Neon Auth user through Neon's management API. Neon Auth's `/delete-user` endpoint isn't supported.
 - A signed-in user with no organization creates one from Home (`organization-new`); the sign-in screen never links to web sign-up.
 - App copy and server messages the app can show never say "upgrade" or point at the web to buy or manage a plan (App Store 3.1.1): say what the plan includes, at most "Higher plans include more".
 - Admin is native for staff; hardware, developer and impersonation stay web-only.

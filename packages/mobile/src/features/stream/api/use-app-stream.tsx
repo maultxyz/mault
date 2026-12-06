@@ -17,6 +17,7 @@ import {
   CARD_RESERVATIONS_CHANGED_EVENT,
   MY_CARD_RESERVATIONS_CHANGED_EVENT,
   MY_TRADE_OFFERS_CHANGED_EVENT,
+  ORG_CARD_STATS_REFRESHED_EVENT,
   PI_HOST_STATUS_EVENT,
   applyPiHostStatusEvent,
   SCAN_SAVE_COLLECTIONS_REFRESH_MS,
@@ -46,6 +47,7 @@ import { OUTGOING_TRADE_OFFERS_QUERY_KEY, TRADE_OFFERS_QUERY_KEY } from "@/lib/c
 import { MY_CARD_RESERVATIONS_QUERY_KEY } from "@/lib/constants/card-reservations";
 import { RASPBERRY_PIS_QUERY_KEY } from "@/lib/constants/raspberry-pis";
 import { BULK_JOBS_QUERY_KEY } from "@/lib/constants/bulk-jobs";
+import { WIDGET_SUMMARY_QUERY_KEY } from "@/lib/constants/widgets";
 import { wasBulkJobStartedHere } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 import { refreshIntakeQueriesAfterCollectionsChange } from "@/features/business/lib/intake-live-refresh";
 import type { RaspberryPiList } from "@/lib/interfaces/raspberry-pis";
@@ -149,6 +151,10 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
           refreshCollections();
         }
         refreshIntakeQueriesAfterCollectionsChange(queryClient, changed);
+      });
+      on(ORG_CARD_STATS_REFRESHED_EVENT, () => {
+        void queryClient.invalidateQueries({ queryKey: ["org-overview"] });
+        void queryClient.invalidateQueries({ queryKey: [WIDGET_SUMMARY_QUERY_KEY] });
       });
       on(ORDERS_CHANGED_EVENT, () => void queryClient.invalidateQueries({ queryKey: BUSINESS_ORDERS_QUERY_KEY }));
       on(BULK_JOB_PROGRESS_EVENT, (data) => {

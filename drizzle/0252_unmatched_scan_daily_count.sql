@@ -1,0 +1,1 @@
+ALTER TABLE "org_daily_scan_usage" ADD COLUMN "unmatched_scan_count" integer DEFAULT 0 NOT NULL;

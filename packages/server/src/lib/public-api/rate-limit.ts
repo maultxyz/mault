@@ -1,7 +1,9 @@
+import { createHash } from "node:crypto";
 import {
+  PUBLIC_API_RATE_LIMIT_MAX_ENTRIES,
   PUBLIC_API_RATE_LIMIT_REQUESTS,
-  PUBLIC_API_RATE_LIMIT_SWEEP_SIZE,
   PUBLIC_API_RATE_LIMIT_WINDOW_MS,
+  RATE_LIMIT_KEY_MAX_LENGTH,
 } from "../constants/api-keys";
 import type {
   RateLimiterConfig,
@@ -9,26 +11,42 @@ import type {
   RateLimitWindow,
 } from "../interfaces/public-api";
 
+function boundedKey(key: string): string {
+  return key.length > RATE_LIMIT_KEY_MAX_LENGTH
+    ? createHash("sha256").update(key).digest("base64url")
+    : key;
+}
+
 export function createRateLimiter({
   requests,
   windowMs,
-  sweepSize,
+  maxEntries,
 }: RateLimiterConfig): (key: string) => RateLimitResult {
   const windows = new Map<string, RateLimitWindow>();
 
-  const sweepExpired = (now: number) => {
+  const dropExpiredFromOldest = (now: number) => {
     for (const [key, window] of windows) {
-      if (now - window.startedAt >= windowMs) windows.delete(key);
+      if (now - window.startedAt < windowMs) return;
+      windows.delete(key);
     }
   };
 
-  return (key) => {
+  const dropOldestOverCapacity = () => {
+    for (const key of windows.keys()) {
+      if (windows.size <= maxEntries) return;
+      windows.delete(key);
+    }
+  };
+
+  return (rawKey) => {
     const now = Date.now();
-    if (windows.size >= sweepSize) sweepExpired(now);
+    const key = boundedKey(rawKey);
+    dropExpiredFromOldest(now);
     let window = windows.get(key);
-    if (!window || now - window.startedAt >= windowMs) {
+    if (!window) {
       window = { startedAt: now, count: 0 };
       windows.set(key, window);
+      dropOldestOverCapacity();
     }
     window.count += 1;
     return {
@@ -43,5 +61,5 @@ export function createRateLimiter({
 export const consumeRateLimit = createRateLimiter({
   requests: PUBLIC_API_RATE_LIMIT_REQUESTS,
   windowMs: PUBLIC_API_RATE_LIMIT_WINDOW_MS,
-  sweepSize: PUBLIC_API_RATE_LIMIT_SWEEP_SIZE,
+  maxEntries: PUBLIC_API_RATE_LIMIT_MAX_ENTRIES,
 });

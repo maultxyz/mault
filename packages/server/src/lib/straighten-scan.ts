@@ -1,5 +1,6 @@
 import { InferenceSession, Tensor } from "./onnx-runtime";
 import sharp from "sharp";
+import { sharpImage } from "./sharp-image";
 import {
   CORNER_DETECTOR_INPUT_SIZE,
   DEFAULT_MIN_SHARPNESS,
@@ -28,7 +29,7 @@ function detectorSession(): Promise<InferenceSession> {
 }
 
 export async function readScanImage(buffer: Buffer): Promise<RgbaImage> {
-  const { data, info } = await sharp(buffer)
+  const { data, info } = await sharpImage(buffer)
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });

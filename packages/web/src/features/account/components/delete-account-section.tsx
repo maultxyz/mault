@@ -136,7 +136,7 @@ export function DeleteAccountSection() {
         confirm={{ type: "name", name: email }}
         confirmLabel={t("deleteAccount.confirm")}
         onConfirm={() =>
-          remove.mutate({ plan: accountDeletionPlan, password: passwordForm.getValues("password") || undefined })
+          remove.mutate({ plan: accountDeletionPlan, email, password: passwordForm.getValues("password") || undefined })
         }
       />
     </SettingsSection>

@@ -112,7 +112,7 @@ cp .env.docker.example .env    # local
 
 1. Create a project at [console.neon.tech](https://console.neon.tech) and run `CREATE EXTENSION IF NOT EXISTS vector;`.
 2. Enable **Neon Auth** (Dashboard > Auth) **before** migrating: the RLS policies use its `authenticated` role and `auth.user_id()`.
-3. Set `DATABASE_URL` (pooled), `NEON_AUTH_URL` and `VITE_NEON_AUTH_URL` (same URL) and `VITE_NEON_DATA_API_URL`. Delete account needs no extra settings: the apps delete the sign-in identity through Neon Auth's own `delete-user` endpoint, so account deletion must stay enabled in the Neon Auth settings.
+3. Set `DATABASE_URL` (pooled), `NEON_AUTH_URL` and `VITE_NEON_AUTH_URL` (same URL) and `VITE_NEON_DATA_API_URL`. For Delete account, also set `NEON_API_KEY`, `NEON_PROJECT_ID` and `NEON_BRANCH_ID` (the API deletes the sign-in identity through Neon's management API, which also ends the user's sessions); without them the option stays hidden.
 4. Migrate and run:
    ```bash
    pnpm install
@@ -128,7 +128,7 @@ cp .env.docker.example .env    # local
 
 The `server` container runs every migration and `packages/server/src/db/bootstrap-local.sql` on start (`pnpm db:migrate-local`, idempotent). Postgres listens only on `127.0.0.1:5433`. Email verification, profile/password editing, multi-session management and social sign-in are Neon-only.
 
-Optional: `API_URL` (public API base for `next_page` links), `SORTER_LINK_URL` (see [Wi-Fi remote](#wi-fi-remote)), `WEBHOOK_ALLOW_INSECURE_URLS=true` (webhooks to `http://` and LAN addresses; keep it off on public servers).
+Optional: `API_URL` (public API base for `next_page` links), `SORTER_LINK_URL` (see [Wi-Fi remote](#wi-fi-remote)), `WEBHOOK_ALLOW_INSECURE_URLS=true` (webhooks to `http://` and LAN addresses; keep it off on public servers), `LOCAL_AUTH_INVITE_ONLY_SIGN_UP=true` (after the first account, sign-up only works for an email with a pending invitation; off by default, turn it on for servers reachable from the internet).
 
 To make another user platform admin (no UI yet):
 

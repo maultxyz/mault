@@ -201,3 +201,12 @@ export interface CustomShortLinkDialogProps {
   link: CustomShortLink | null;
   onSaved: () => Promise<unknown>;
 }
+
+export type AppSettingsSection = "shareLinks" | "limits";
+
+export interface ShareLinkLengthOptionField {
+  name: "tradeLinkHoursText" | "restrictedShareLinkHoursText" | "monitorLinkExpiryDaysText";
+  copyKey: "tradeLinkHours" | "restrictedShareLinkHours" | "monitorLinkExpiryDays";
+  maxValue: number;
+  maxOptions: number;
+}

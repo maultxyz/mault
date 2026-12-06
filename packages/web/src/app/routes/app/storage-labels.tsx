@@ -7,7 +7,10 @@ import { SkeletonStatus } from "@/components/skeleton-status";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOrg } from "@/features/companies/api/use-organization";
-import { storageLocationsQueryOptions } from "@/features/storage/api/storage-locations";
+import {
+  ensureStorageLabelLinks,
+  storageLocationsQueryOptions,
+} from "@/features/storage/api/storage-locations";
 import { BatchDividerSheet } from "@/features/storage-labels/components/batch-divider-sheet";
 import { StorageLabelOptionsForm } from "@/features/storage-labels/components/storage-label-options-form";
 import { StorageLabelSheet } from "@/features/storage-labels/components/storage-label-sheet";
@@ -33,6 +36,7 @@ import {
 } from "@/lib/constants/label-sheets";
 import { STORAGE_LABEL_DEFAULT_VALUES } from "@/lib/constants/storage-labels";
 import type { StorageLabelsViewProps } from "@/lib/interfaces/storage-labels";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import {
   storageLabelOptionsSchema,
@@ -40,8 +44,8 @@ import {
 } from "@/schemas/storage-labels.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconBox, IconInfoCircle, IconPrinter } from "@tabler/icons-react";
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
@@ -51,7 +55,31 @@ function StorageLabelsView({ orgId }: StorageLabelsViewProps) {
   const { t: tCommon } = useTranslation("common");
   const isMobile = useIsMobile();
   const [searchParams] = useSearchParams();
+  const queryClient = useQueryClient();
   const { data: locations = [], isPending } = useQuery(storageLocationsQueryOptions(orgId));
+  const [isPrintRequested, setIsPrintRequested] = useState(false);
+  useEffect(() => {
+    if (!isPrintRequested) return;
+    setIsPrintRequested(false);
+    window.print();
+  }, [isPrintRequested]);
+  const createLabelLinks = useMutation({
+    mutationFn: ensureStorageLabelLinks,
+    onSuccess: (labelLinks) => {
+      const labelShortUrlByGuid = new Map(
+        labelLinks.map((labelLink) => [labelLink.guid, labelLink.labelShortUrl]),
+      );
+      queryClient.setQueryData(storageLocationsQueryOptions(orgId).queryKey, (current) =>
+        current?.map((location) =>
+          labelShortUrlByGuid.has(location.guid)
+            ? { ...location, labelShortUrl: labelShortUrlByGuid.get(location.guid) }
+            : location,
+        ),
+      );
+      setIsPrintRequested(true);
+    },
+    onError: () => toast.error(t("labels.sheet.linksFailed")),
+  });
   const form = useForm<StorageLabelOptionsFormValues>({
     resolver: zodResolver(storageLabelOptionsSchema),
     defaultValues: STORAGE_LABEL_DEFAULT_VALUES,
@@ -114,8 +142,15 @@ function StorageLabelsView({ orgId }: StorageLabelsViewProps) {
         : tCommon(isLabelRoll(template) ? "labelSheets.rollPrintTip" : "labelSheets.printTip")}
     </Callout>
   );
+  const printSheet = () => {
+    if (printsBatchDividers || selectedLocations.every((location) => location.labelShortUrl)) {
+      window.print();
+      return;
+    }
+    createLabelLinks.mutate(selectedLocations.map((location) => location.guid));
+  };
   const printButton = (
-    <Button disabled={!canPrint} onClick={() => window.print()}>
+    <Button disabled={!canPrint || createLabelLinks.isPending} onClick={printSheet}>
       <IconPrinter />
       {tCommon("labelSheets.print")}
     </Button>

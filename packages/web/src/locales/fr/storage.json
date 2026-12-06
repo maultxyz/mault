@@ -87,6 +87,8 @@
   },
   "toasts": {
     "failed": "Impossible de mettre à jour les emplacements",
+    "limitReached": "Votre organisation peut avoir jusqu'à {{max}} emplacements. Supprimez-en pour en ajouter d'autres.",
+    "creationRateLimited": "Votre organisation peut créer jusqu'à {{max}} emplacements par heure. Réessayez plus tard.",
     "cardRemoved": "Carte retirée de son emplacement",
     "cardRemovedFromCollection": "Carte retirée de son emplacement et de la collection",
     "correctFailed": "Impossible de corriger la carte",
@@ -268,6 +270,7 @@
     "sheet": {
       "emptyTitle": "Aucun emplacement sélectionné",
       "emptyDescription": "Sélectionnez au moins un emplacement pour prévisualiser son étiquette.",
+      "linksFailed": "Impossible de créer les liens des étiquettes. Réessayez d'imprimer.",
       "pageDescription": "Planche d'étiquettes, page {{page}} : {{names}}"
     },
     "dividers": {

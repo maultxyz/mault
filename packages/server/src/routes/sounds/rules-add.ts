@@ -1,7 +1,13 @@
-import { and, count, eq, max } from "drizzle-orm";
+import { and, count, eq, max, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { soundRules } from "../../db/schema";
+import {
+  HOURLY_CREATION_WINDOW,
+  SOUND_RULE_CREATIONS_PER_HOUR,
+  SOUND_RULES_PER_ORG_LIMIT,
+} from "../../lib/constants/org-creation-limits";
+import { orgCreationLimitMessage } from "../../lib/org-creation-limits";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import {
   findClipId,
@@ -32,6 +38,18 @@ export const addSoundRuleRoute = new Hono<AppEnv>().post(
       if (clipId === undefined)
         return { success: false as const, message: "Clip not found." };
 
+      const creationLimitMessage = await orgCreationLimitMessage(tx, {
+        table: soundRules,
+        orgIdColumn: soundRules.orgId,
+        createdAtColumn: soundRules.createdAt,
+        liveRowCondition: sql`${soundRules.isDeleted} = false`,
+        lockName: "sound-rules",
+        orgId,
+        maxLiveRows: SOUND_RULES_PER_ORG_LIMIT,
+        maxRowsCreatedPerWindow: SOUND_RULE_CREATIONS_PER_HOUR,
+        creationWindow: HOURLY_CREATION_WINDOW,
+        pluralEntityName: "sound rules",
+      });
       const limit = await orgPlanLimit(tx, orgId, "soundRules");
       if (limit !== null) {
         const [{ total }] = await tx
@@ -47,6 +65,9 @@ export const addSoundRuleRoute = new Hono<AppEnv>().post(
             soundRuleLimitReached: true,
           };
         }
+      }
+      if (creationLimitMessage) {
+        return { success: false as const, message: creationLimitMessage };
       }
 
       const [{ last }] = await tx

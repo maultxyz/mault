@@ -2,7 +2,9 @@ import type { MemberSeatLock } from "@magic-vault/shared";
 export interface LocalAuthResponse {
   success: boolean;
   message?: string;
+  errorCode?: string;
   data?: { token: string; user: { id: string; name: string | null; email: string } };
+
 }
 
 export interface LocalAuthRequestResult {

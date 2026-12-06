@@ -1,10 +1,15 @@
 import { NOTIFICATION_RULES_PER_ORG_LIMIT } from "@magic-vault/shared";
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { notificationRules } from "../../db/schema";
 import { DISCORD_CHANNEL_EDITOR_ROLES } from "../../lib/constants/discord";
+import {
+  HOURLY_CREATION_WINDOW,
+  NOTIFICATION_RULE_CREATIONS_PER_HOUR,
+} from "../../lib/constants/org-creation-limits";
 import { loadNotificationRules } from "../../lib/notification-rules";
+import { orgCreationLimitMessage } from "../../lib/org-creation-limits";
 import { findGameId } from "../../lib/rule-groups";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { checkRuleTargets, notificationRuleInputSchema } from "./shared";
@@ -44,6 +49,18 @@ export const addNotificationRuleRoute = new Hono<AppEnv>().post(
       if (gameId === null)
         return { success: false as const, message: "Game not found." };
 
+      const creationLimitMessage = await orgCreationLimitMessage(tx, {
+        table: notificationRules,
+        orgIdColumn: notificationRules.orgId,
+        createdAtColumn: notificationRules.createdAt,
+        liveRowCondition: sql`${notificationRules.isDeleted} = false`,
+        lockName: "notification-rules",
+        orgId,
+        maxLiveRows: NOTIFICATION_RULES_PER_ORG_LIMIT,
+        maxRowsCreatedPerWindow: NOTIFICATION_RULE_CREATIONS_PER_HOUR,
+        creationWindow: HOURLY_CREATION_WINDOW,
+        pluralEntityName: "notification rules",
+      });
       const [{ total }] = await tx
         .select({ total: count() })
         .from(notificationRules)
@@ -61,11 +78,8 @@ export const addNotificationRuleRoute = new Hono<AppEnv>().post(
           notificationRuleLimitReached: true,
         };
       }
-      if (total >= NOTIFICATION_RULES_PER_ORG_LIMIT) {
-        return {
-          success: false as const,
-          message: `You can have up to ${NOTIFICATION_RULES_PER_ORG_LIMIT} notification rules.`,
-        };
+      if (creationLimitMessage) {
+        return { success: false as const, message: creationLimitMessage };
       }
 
       await tx.insert(notificationRules).values({

@@ -203,6 +203,11 @@ export interface StorageShareLink {
   expiresAt: string;
 }
 
+export interface StorageLabelLink {
+  guid: string;
+  labelShortUrl: string | null;
+}
+
 export interface StorageShareLinkInfo {
   locationGuid: string;
   locationName: string;

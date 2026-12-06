@@ -4,7 +4,9 @@ import { getOwnAuth } from "../../auth/own-auth-instance";
 import { db } from "../../db";
 import { platformUserRoles } from "../../db/schema";
 import type { AppEnv } from "../../middleware/auth";
-import { authErrorResponse } from "./shared";
+import { LOCAL_AUTH_SIGN_UP_INVITE_REQUIRED_ERROR_CODE } from "@magic-vault/shared";
+import { LOCAL_AUTH_SIGN_UP_INVITE_REQUIRED_MESSAGE } from "../../lib/constants/auth";
+import { authErrorResponse, signUpIsRefusedWithoutInvitation } from "./shared";
 
 export const signUpRoute = new Hono<AppEnv>().post("/sign-up", async (c) => {
   const { email, password, name } = await c.req.json<{
@@ -19,8 +21,20 @@ export const signUpRoute = new Hono<AppEnv>().post("/sign-up", async (c) => {
     );
   }
 
+  if (await signUpIsRefusedWithoutInvitation(email)) {
+    return c.json(
+      {
+        success: false,
+        message: LOCAL_AUTH_SIGN_UP_INVITE_REQUIRED_MESSAGE,
+        errorCode: LOCAL_AUTH_SIGN_UP_INVITE_REQUIRED_ERROR_CODE,
+      },
+      403,
+    );
+  }
+
   try {
     const result = await getOwnAuth().signUpEmailPassword({
+
       email,
       password,
       name,

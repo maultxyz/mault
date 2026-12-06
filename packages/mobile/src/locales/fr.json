@@ -64,7 +64,9 @@
       "rate-limited": "Trop de tentatives. Patientez un instant, puis réessayez.",
       "sign-in-failed": "Connexion impossible. Réessayez.",
       "email-in-use": "Un compte existe déjà avec cet e-mail. Connectez-vous plutôt.",
-      "sign-up-failed": "Impossible de créer votre compte. Réessayez."
+      "sign-up-failed": "Impossible de créer votre compte. Réessayez.",
+      "invite-required": "Ce serveur n'accepte les nouveaux comptes que sur invitation. Demandez au propriétaire d'une organisation d'inviter votre e-mail."
+
     },
     "createAccount": "Nouveau sur Mault ? Créer un compte",
     "forgotPassword": "Mot de passe oublié ?",
@@ -206,9 +208,12 @@
     "durationDays_other": "{{count}} jours",
     "tradeLengthNote": "Les liens d'échange durent {{duration}}.",
     "monitorShortLengthNote": "Avec votre offre, les liens de suivi durent {{duration}}. Les offres supérieures incluent des liens jusqu'à {{longestDuration}}.",
+    "monitorShortLengthChoicesNote": "Avec votre offre, les liens de suivi durent jusqu'à {{duration}}. Les offres supérieures incluent des liens jusqu'à {{longestDuration}}.",
     "create": "Créer le lien",
     "created": "Lien créé. Le code QR et le bouton Partager sont plus bas.",
     "createFailed": "Impossible de créer le lien de partage.",
+    "limitReached": "Il y a déjà {{max}} liens de partage actifs ici. Révoquez-en un pour en créer un autre.",
+    "creationRateLimited": "Vous pouvez créer jusqu'à {{max}} liens de partage ici par heure. Réessayez plus tard.",
     "share": "Partager le lien",
     "qrLabel": "Code QR de ce lien. Scanne-le avec l'appareil photo d'un téléphone pour ouvrir le lien.",
     "qrHint": "Scanner pour ouvrir",
@@ -1403,6 +1408,7 @@
     "openSettings": "Réglages de scan"
   },
   "cardDetail": {
+    "languagePrintingUnavailable": "Cette carte n'a pas d'impression dans cette langue ({{language}}) dans la base de cartes.",
     "catalogCardRemovedTitle": "Carte retirée du catalogue",
     "catalogCardRemovedDescription": "La carte associée à cet exemplaire, {{name}}, a été retirée de la base de cartes car ses données étaient incorrectes. Recherche la bonne impression pour que son prix et ses détails restent à jour.",
     "catalogCardRemovedAction": "Trouver la bonne carte",
@@ -2509,6 +2515,8 @@
     "deleteFailed": "Impossible de supprimer l'emplacement",
     "saveFailed": "Impossible d'enregistrer l'emplacement",
     "nameTaken": "Un emplacement porte déjà ce nom.",
+    "limitReached": "Votre organisation peut avoir jusqu'à {{max}} emplacements. Supprimez-en pour en ajouter d'autres.",
+    "creationRateLimited": "Votre organisation peut créer jusqu'à {{max}} emplacements par heure. Réessayez plus tard.",
     "noCardsDescription": "Ajoutez une carte par son nom ou scannez des cartes directement dans cet emplacement.",
     "notFoundTitle": "Emplacement introuvable",
     "notFoundDescription": "Il a peut-être été supprimé, ou tu n'y as plus accès.",
@@ -3922,6 +3930,7 @@
     "jsonObjectInvalid": "Saisis un seul objet JSON, par exemple {\"neutral\": true}.",
     "statsSyncKeyInvalid": "Colle la clé entière. Elle commence par mvstats_.",
     "expiryDaysInvalid": "Saisissez des nombres entiers de jours entre 1 et {{max}}, séparés par des virgules.",
+    "expiryHoursInvalid": "Saisissez des nombres entiers d'heures entre 1 et {{max}}, séparés par des virgules.",
     "expiryDaysTooMany": "Saisissez au maximum {{max}} durées.",
     "organizationIdInvalid": "Saisissez un identifiant d'organisation (lettres, chiffres, - ou _, au moins 8 caractères).",
     "piPairingCodeInvalid": "Saisissez le code à 8 caractères affiché par le Pi.",

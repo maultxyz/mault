@@ -1,4 +1,4 @@
-import sharp from "sharp";
+import { sharpImage } from "../sharp-image";
 import {
   brandedCardHeight,
   renderBrandedCardRow,
@@ -37,7 +37,7 @@ async function loadReferenceCard(referenceImageUrl: string): Promise<Buffer | nu
     );
     return null;
   }
-  return sharp(Buffer.from(image.body))
+  return sharpImage(Buffer.from(image.body))
     .resize(SCAN_NOTIFICATION_IMAGE_CARD_WIDTH, brandedCardHeight(SCAN_NOTIFICATION_IMAGE_CARD_WIDTH), {
       fit: "contain",
       background: BRANDED_SCAN_IMAGE_STRIP_BACKGROUND,

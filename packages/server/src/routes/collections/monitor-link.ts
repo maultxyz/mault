@@ -13,10 +13,15 @@ import {
   closeMonitorLinkStreams,
   forgetVerifiedMonitorLinks,
 } from "../../lib/monitor-links";
-import { issueShareLink, revokeShareLinksForSubject } from "../../lib/share-links";
+import {
+  issueShareLink,
+  revokeShareLinksForSubject,
+  shareLinkCreationRefusal,
+} from "../../lib/share-links";
 import {
   allowsLongShareLinks,
   parseShareLinkExpiryDays,
+  parseShareLinkExpiryHours,
   parseShareLinkLabel,
   parseShareLinkPurpose,
   shareLinkExpiresInMinutes,
@@ -48,7 +53,8 @@ export const monitorLinkRoute = new Hono<AppEnv>()
       .catch(() => ({}) as ShareLinkRequestBody);
     const lengths = getShareLinkLengths();
     const expiresInDays = parseShareLinkExpiryDays(body.expiresInDays, lengths);
-    if (expiresInDays === null) {
+    const expiresInHours = parseShareLinkExpiryHours(body.expiresInHours);
+    if (expiresInDays === null || expiresInHours === undefined) {
       return c.json({ success: false, message: "Invalid expiry." }, 400);
     }
     if (body.showPrices !== undefined && typeof body.showPrices !== "boolean") {
@@ -84,12 +90,20 @@ export const monitorLinkRoute = new Hono<AppEnv>()
       ? requestedLabel
       : null;
     const link = await auditedQuery(c, async (tx, audit) => {
-      const collection = await tx.query.collections.findFirst({
-        where: (t, { eq, and }) =>
-          and(eq(t.guid, guid), eq(t.orgId, orgId), eq(t.isDeleted, false)),
-        columns: { id: true, monitorLinkVersion: true },
-      });
+      const [collection] = await tx
+        .select({ id: collections.id, monitorLinkVersion: collections.monitorLinkVersion })
+        .from(collections)
+        .where(
+          and(
+            eq(collections.guid, guid),
+            eq(collections.orgId, orgId),
+            eq(collections.isDeleted, false),
+          ),
+        )
+        .for("update");
       if (!collection) return null;
+      const refusal = await shareLinkCreationRefusal(tx, orgId, "collection", guid);
+      if (refusal) return refusal;
       const allowsLongLinks = await allowsLongShareLinks(tx, orgId);
       return issueShareLink(tx, audit, {
         orgId,
@@ -102,13 +116,21 @@ export const monitorLinkRoute = new Hono<AppEnv>()
         showsScans,
         requiresGuestContact,
         requiresGuestAccount,
-        expiresInMinutes: shareLinkExpiresInMinutes(purpose, allowsLongLinks, expiresInDays, lengths),
+        expiresInMinutes: shareLinkExpiresInMinutes(
+          purpose,
+          allowsLongLinks,
+          { days: expiresInDays, hours: expiresInHours },
+          lengths,
+        ),
         createdByUserId: c.get("userId"),
         label,
       });
     });
     if (!link) {
       return c.json({ success: false, message: "Collection not found." }, 404);
+    }
+    if ("success" in link) {
+      return c.json(link);
     }
     const { guid: linkGuid, token, shortCode, shortUrl, expiresAt } = link;
     return c.json({

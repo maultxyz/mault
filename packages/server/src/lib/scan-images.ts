@@ -1,4 +1,9 @@
 import { OBJECT_STORAGE_ENABLED } from "./constants/object-storage";
+import {
+  SCAN_IMAGE_CONTENT_TYPE_PATTERN,
+  SCAN_IMAGE_MAX_BYTES,
+  SCAN_IMAGE_TEXT_MAX_LENGTH,
+} from "./constants/scan-save-limits";
 import type {
   ScanImageKind,
   ScanImageSide,
@@ -45,10 +50,17 @@ export async function storeScanImage(
   target: ScanImageTarget,
   dataUrl: string | null | undefined,
 ): Promise<StoredScanImage> {
-  if (!dataUrl) return { key: null, dataUrl: null };
-  if (!OBJECT_STORAGE_ENABLED) return { key: null, dataUrl };
+  const noImage: StoredScanImage = { key: null, dataUrl: null };
+  if (!dataUrl) return noImage;
   const parsed = parseDataUrl(dataUrl);
-  if (!parsed) return { key: null, dataUrl };
+  if (!parsed) return dataUrl.length <= SCAN_IMAGE_TEXT_MAX_LENGTH ? { key: null, dataUrl } : noImage;
+  if (
+    !SCAN_IMAGE_CONTENT_TYPE_PATTERN.test(parsed.contentType) ||
+    parsed.body.length > SCAN_IMAGE_MAX_BYTES
+  ) {
+    return noImage;
+  }
+  if (!OBJECT_STORAGE_ENABLED) return { key: null, dataUrl };
 
   const key = scanImageKey(target);
   try {

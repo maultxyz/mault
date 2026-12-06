@@ -5,11 +5,29 @@ import { usageEndpointOf } from "../src/lib/public-api/usage-endpoint";
 import { createTtlCache } from "../src/lib/ttl-cache";
 
 test("a limiter allows the configured requests per key and then refuses", () => {
-  const consume = createRateLimiter({ requests: 2, windowMs: 60_000, sweepSize: 100 });
+  const consume = createRateLimiter({ requests: 2, windowMs: 60_000, maxEntries: 100 });
   assert.equal(consume("link-a").allowed, true);
   assert.equal(consume("link-a").allowed, true);
   assert.equal(consume("link-a").allowed, false);
   assert.equal(consume("link-b").allowed, true);
+});
+
+test("a full limiter forgets its oldest key instead of growing", () => {
+  const consume = createRateLimiter({ requests: 1, windowMs: 60_000, maxEntries: 2 });
+  assert.equal(consume("oldest").allowed, true);
+  assert.equal(consume("oldest").allowed, false);
+  consume("second");
+  consume("third");
+  assert.equal(consume("oldest").allowed, true);
+  assert.equal(consume("third").allowed, false);
+});
+
+test("a limiter treats long keys by their hash", () => {
+  const consume = createRateLimiter({ requests: 1, windowMs: 60_000, maxEntries: 10 });
+  const longToken = "t".repeat(10_000);
+  assert.equal(consume(longToken).allowed, true);
+  assert.equal(consume(longToken).allowed, false);
+  assert.equal(consume(`${longToken}x`).allowed, true);
 });
 
 test("usage endpoints group ids, versions and tokens", () => {

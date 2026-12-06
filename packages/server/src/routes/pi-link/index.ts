@@ -13,7 +13,7 @@ import {
 import type { PiLinkEnv } from "../../lib/interfaces/pi-hosts";
 import { findPiHostByToken, issuePiSorterBridgeCredential, notePiHostSeen } from "../../lib/pi-hosts";
 import {
-  PI_LINK_RATE_LIMIT_SWEEP_SIZE,
+  PI_LINK_RATE_LIMIT_MAX_ENTRIES,
   PI_LINK_RATE_LIMITED_MESSAGE,
   PI_SORTER_BRIDGE_OTHER_SORTER_MESSAGE,
   PI_SORTER_BRIDGE_PATH,
@@ -32,7 +32,7 @@ import { isPiLinkAllowedRoute, requestAsScanActor } from "../../lib/scan-actor-r
 const consumeSorterBridgeRateLimit = createRateLimiter({
   requests: PI_SORTER_BRIDGE_RATE_LIMIT_REQUESTS,
   windowMs: PI_SORTER_BRIDGE_RATE_LIMIT_WINDOW_MS,
-  sweepSize: PI_LINK_RATE_LIMIT_SWEEP_SIZE,
+  maxEntries: PI_LINK_RATE_LIMIT_MAX_ENTRIES,
 });
 
 const DEVICE_API_PREFIX = `${PI_LINK_DEVICE_PATH}${PI_LINK_DEVICE_API_SEGMENT}`;

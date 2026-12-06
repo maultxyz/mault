@@ -1,6 +1,6 @@
 import { db } from "../db";
 import { STORAGE_SHARE_LINK_ISSUER } from "./constants/auth";
-import type { StorageShareLinkClaims } from "./interfaces/share-tokens";
+import type { StorageShareLinkClaims, VerifiedShareToken } from "./interfaces/share-tokens";
 import {
   SHARE_LINK_CACHE_MAX_ENTRIES,
   SHARE_LINK_CLAIMS_CACHE_TTL_MS,
@@ -17,13 +17,24 @@ const verifiedStorageShareLinks = createTtlCache<StorageShareLinkClaims>({
   maxEntries: SHARE_LINK_CACHE_MAX_ENTRIES,
 });
 
+const rejectedStorageShareLinkTokens = createTtlCache<true>({
+  name: "shareLinks.rejectedStorageTokens",
+  hasSecretKeys: true,
+  ttlMs: SHARE_LINK_CLAIMS_CACHE_TTL_MS,
+  maxEntries: SHARE_LINK_CACHE_MAX_ENTRIES,
+});
+
 export async function verifyStorageShareLink(
   token: string,
 ): Promise<StorageShareLinkClaims | null> {
   const cached = verifiedStorageShareLinks.get(token);
   if (cached && cached.expiresAt.getTime() > Date.now()) return cached;
-  const claims = await loadStorageShareLinkClaims(token);
+  if (rejectedStorageShareLinkTokens.get(token)) return null;
+  const verified = await verifyShareToken(STORAGE_SHARE_LINK_ISSUER, token);
+  if (!verified) return null;
+  const claims = await loadStorageShareLinkClaims(verified);
   if (claims) verifiedStorageShareLinks.set(token, claims);
+  else rejectedStorageShareLinkTokens.set(token, true);
   return claims;
 }
 
@@ -34,10 +45,8 @@ export function forgetVerifiedStorageShareLinks(locationGuid: string): void {
 }
 
 async function loadStorageShareLinkClaims(
-  token: string,
+  verified: VerifiedShareToken,
 ): Promise<StorageShareLinkClaims | null> {
-  const verified = await verifyShareToken(STORAGE_SHARE_LINK_ISSUER, token);
-  if (!verified) return null;
   const location = await db.query.storageLocations.findFirst({
     where: (t, { eq, and }) =>
       and(

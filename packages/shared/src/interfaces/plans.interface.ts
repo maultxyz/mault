@@ -1,4 +1,4 @@
-import type { ShareLinkLengths } from "./share-link-lengths.interface";
+import type { BillingShareLinkLengths } from "./share-link-lengths.interface";
 import type { FeatureFlagKey, ResolvedFeatureFlags } from "./feature-flags.interface";
 import type {
   BILLING_INTERVALS,
@@ -102,7 +102,7 @@ export interface BillingStatus {
   businessTools?: boolean;
   reviewAutoCheck?: boolean;
   longShareLinks?: boolean;
-  shareLinkLengths?: ShareLinkLengths;
+  shareLinkLengths?: BillingShareLinkLengths;
   featureFlags?: ResolvedFeatureFlags;
 }
 

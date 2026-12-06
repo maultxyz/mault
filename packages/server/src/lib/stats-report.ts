@@ -9,7 +9,7 @@ import {
   type StatsReport,
 } from "@magic-vault/shared";
 import { sql, type SQL } from "drizzle-orm";
-import { authQuery, type Transaction } from "../db";
+import { authQuery, storedSnapshotAuthQuery, type Transaction } from "../db";
 import {
   collectionCards,
   collections,
@@ -256,7 +256,7 @@ export async function loadCachedStatsReport(
     pricingKey: JSON.stringify(pricing),
     day: new Date().toISOString().slice(0, 10),
     compute: async () => {
-      const loaded = await authQuery(jwtClaims, (tx) =>
+      const loaded = await storedSnapshotAuthQuery(jwtClaims, (tx) =>
         loadStatsReport(tx, orgId, range, collection, pricing),
       );
       if (!collection) return loaded;

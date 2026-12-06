@@ -90,10 +90,11 @@ export async function findOrIssueCardShareLink(
   scanId: string,
   createdByUserId: string,
 ): Promise<CardShareLink | null> {
-  const card = await tx.query.collectionCards.findFirst({
-    where: (t, { and, eq }) => and(eq(t.guid, scanId), eq(t.orgId, orgId)),
-    columns: { id: true },
-  });
+  const [card] = await tx
+    .select({ id: collectionCards.id })
+    .from(collectionCards)
+    .where(and(eq(collectionCards.guid, scanId), eq(collectionCards.orgId, orgId)))
+    .for("update");
   if (!card) return null;
   const [existing] = await tx
     .select()

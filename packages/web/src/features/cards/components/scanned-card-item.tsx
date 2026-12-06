@@ -44,6 +44,7 @@ export const ScannedCardItem = memo(function ScannedCardItem({
   isFoil = false,
   foilType,
   condition,
+  language,
   isDownloaded = false,
   marketplaceListings,
   isReadyToList = false,
@@ -206,6 +207,7 @@ export const ScannedCardItem = memo(function ScannedCardItem({
       )}
       <CardTileCaption
         card={card}
+        language={language}
         price={displayPrice}
         metaAddon={
           isDownloaded && (

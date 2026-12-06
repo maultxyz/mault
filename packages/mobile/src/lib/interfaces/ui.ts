@@ -389,6 +389,7 @@ export interface SelectFieldProps {
   accessibilityLabel?: string;
   onPress: () => void;
   disabled?: boolean;
+  error?: string | null;
 }
 
 export interface SwitchRowProps {

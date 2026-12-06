@@ -1,0 +1,1 @@
+ALTER TABLE "storage_locations" ALTER COLUMN "label_short_code" DROP NOT NULL;

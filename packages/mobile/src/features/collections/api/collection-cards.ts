@@ -18,13 +18,17 @@ import {
   cardsQueryListsNewestScansFirst,
   cardsSummaryWithScannedCards,
   createKeyedRefreshThrottle,
+  SHARE_LINKS_PER_SUBJECT_MAX,
+  throwIfShareLinkLimitReached,
   type SetCardTagsRequest,
   type CardCondition,
   type CollectionCsvExportRequest,
   type CardScanOrigin,
+  type CardLanguagePrintingAvailability,
   type CollectionCardPosition,
   type CollectionCardsQuery,
   type MonitorLink,
+  type ShareLinkCreateResult,
   type ShareLinkPurpose,
   type CollectionCardsPage,
   type CollectionCardsSummary,
@@ -152,6 +156,16 @@ export function cachedCollectionCardPosition(
     }
   }
   return undefined;
+}
+
+export function loadCardLanguagePrintingAvailability(
+  guid: string,
+  scanId: string,
+  language: string,
+): Promise<Result<CardLanguagePrintingAvailability>> {
+  return apiGet<Result<CardLanguagePrintingAvailability>>(
+    `/api/collections/${guid}/cards/${scanId}/language-printings/${encodeURIComponent(language)}`,
+  );
 }
 
 export function updateCollectionCard(guid: string, scanId: string, body: CardUpdateBody): Promise<unknown> {
@@ -290,7 +304,7 @@ export function fetchCollectionCardCopies(guid: string, cardIds: string[]): Prom
   return unwrap(apiGet<Result<ScannedCard[]>>(`/api/collections/${guid}/cards/copies?${params.toString()}`));
 }
 
-export function createMonitorLink(
+export async function createMonitorLink(
   guid: string,
   expiresInDays: number,
   showPrices: boolean,
@@ -298,17 +312,19 @@ export function createMonitorLink(
   requireGuestContact: boolean,
   requireGuestAccount: boolean,
   showsScans: boolean,
+  expiresInHours: number,
 ): Promise<MonitorLink> {
-  return unwrap(
-    apiPost<Result<MonitorLink>>(`/api/collections/${guid}/monitor-link`, {
-      expiresInDays,
-      showPrices,
-      purpose,
-      requireGuestContact,
-      requireGuestAccount,
-      showsScans,
-    }),
-  );
+  const result = await apiPost<ShareLinkCreateResult<MonitorLink>>(`/api/collections/${guid}/monitor-link`, {
+    expiresInDays,
+    expiresInHours,
+    showPrices,
+    purpose,
+    requireGuestContact,
+    requireGuestAccount,
+    showsScans,
+  });
+  throwIfShareLinkLimitReached(result, SHARE_LINKS_PER_SUBJECT_MAX.collection);
+  return unwrap(Promise.resolve(result));
 }
 
 export function revokeMonitorLinks(guid: string): Promise<unknown> {

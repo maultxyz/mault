@@ -1,4 +1,5 @@
-import { Pressable, View } from "react-native";
+import { useEffect } from "react";
+import { AccessibilityInfo, Platform, Pressable, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { Icon } from "@/components/ui/icon";
 import { useTheme } from "@/hooks/use-theme";
@@ -6,8 +7,11 @@ import { CONTROL_PADDING_HORIZONTAL, CONTROL_RADIUS, SPACING } from "@/lib/const
 import { DISABLED_OPACITY, INPUT_HEIGHT } from "@/lib/constants/ui";
 import type { SelectFieldProps } from "@/lib/interfaces/ui";
 
-export function SelectField({ label, value, placeholder, accessibilityLabel, onPress, disabled = false }: SelectFieldProps) {
+export function SelectField({ label, value, placeholder, accessibilityLabel, onPress, disabled = false, error }: SelectFieldProps) {
   const colors = useTheme();
+  useEffect(() => {
+    if (error && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(error);
+  }, [error]);
   return (
     <View style={{ gap: SPACING.xs + 2, flexGrow: 1, flexShrink: 1, minWidth: 96 }}>
       {label ? (
@@ -18,6 +22,7 @@ export function SelectField({ label, value, placeholder, accessibilityLabel, onP
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={[label ?? accessibilityLabel, value ?? placeholder].filter(Boolean).join(": ")}
+        accessibilityHint={error ?? undefined}
         accessibilityState={{ disabled }}
         disabled={disabled}
         onPress={onPress}
@@ -29,7 +34,7 @@ export function SelectField({ label, value, placeholder, accessibilityLabel, onP
           paddingHorizontal: CONTROL_PADDING_HORIZONTAL,
           borderRadius: CONTROL_RADIUS,
           borderWidth: 1,
-          borderColor: colors.input,
+          borderColor: error ? colors.destructive : colors.input,
           backgroundColor: pressed ? colors.muted : colors.inputBackground,
           opacity: disabled ? DISABLED_OPACITY : 1,
         })}
@@ -39,6 +44,11 @@ export function SelectField({ label, value, placeholder, accessibilityLabel, onP
         </AppText>
         <Icon name="expand" size={16} color={colors.foregroundSecondary} />
       </Pressable>
+      {error ? (
+        <AppText size="xs" accessibilityLiveRegion="polite" style={{ color: colors.destructiveForeground }}>
+          {error}
+        </AppText>
+      ) : null}
     </View>
   );
 }

@@ -84,6 +84,7 @@ import {
   withOrderLineNames,
 } from "../../lib/order-line-products";
 import { deactivatePresetWorkflows } from "../../lib/preset-workflows";
+import { binSetCreationLimitMessage } from "../../lib/bin-set-limits";
 import {
   activeBinSetWhere,
   binInsertValues,
@@ -704,6 +705,8 @@ export const ordersRoute = new Hono<AppEnv>()
       if (gameKeys.length === 0) {
         return { success: false, message: "None of the orders have cards in stock." };
       }
+      const presetLimitMessage = await binSetCreationLimitMessage(tx, orgId, gameKeys.length);
+      if (presetLimitMessage) return { success: false, message: presetLimitMessage };
       const gameRows = await tx
         .select({ id: games.id, key: games.key, name: games.name })
         .from(games)

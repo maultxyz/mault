@@ -5,7 +5,9 @@ import {
   API_FINISHES,
   PUBLIC_API_CARD_ID_FILTER_MAX,
   PUBLIC_API_TCGPLAYER_LISTED_MAX,
+  PUBLIC_API_TCGPLAYER_PRICES_SENT_CARD_IDS_MAX,
   PUBLIC_API_TCGPLAYER_PRICES_SENT_MAX,
+  PUBLIC_API_TCGPLAYER_SENT_PRICE_MAX,
   PUBLIC_API_PAGE_SIZE_MAX,
 } from "../constants/api-keys.constant";
 import { DEVICE_ALERT_TYPES } from "../constants/business.constant";
@@ -421,12 +423,27 @@ export const apiTcgplayerPricesSentBodySchema = z
       .array(
         z.object({
           card_ids: z.array(z.guid()).min(1).describe("Copies whose TCGplayer price was set."),
-          price: z.number().nonnegative().describe("Price sent to TCGplayer for these copies, in USD."),
+          price: z
+            .number()
+            .nonnegative()
+            .max(PUBLIC_API_TCGPLAYER_SENT_PRICE_MAX)
+            .describe("Price sent to TCGplayer for these copies, in USD."),
         }),
       )
       .min(1)
       .max(PUBLIC_API_TCGPLAYER_PRICES_SENT_MAX)
-      .describe(`Prices sent to TCGplayer, up to ${PUBLIC_API_TCGPLAYER_PRICES_SENT_MAX} groups per request.`),
+      .superRefine((groups, context) => {
+        const cardIdCount = groups.reduce((total, group) => total + group.card_ids.length, 0);
+        if (cardIdCount > PUBLIC_API_TCGPLAYER_PRICES_SENT_CARD_IDS_MAX) {
+          context.addIssue({
+            code: "custom",
+            message: `At most ${PUBLIC_API_TCGPLAYER_PRICES_SENT_CARD_IDS_MAX} card ids in total per request.`,
+          });
+        }
+      })
+      .describe(
+        `Prices sent to TCGplayer, up to ${PUBLIC_API_TCGPLAYER_PRICES_SENT_MAX} groups and ${PUBLIC_API_TCGPLAYER_PRICES_SENT_CARD_IDS_MAX} card ids in total per request.`,
+      ),
   })
   .meta({ id: "RecordTcgplayerPricesSentRequest" });
 

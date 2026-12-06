@@ -1,0 +1,20 @@
+import type { AdminAppSettings } from "@magic-vault/shared";
+import {
+  shareLinkLengthsFromFormValues,
+  shareLinkLengthsToFormValues,
+} from "@/features/admin/lib/share-link-lengths-form";
+import type { AppSettingsFormValues } from "@/schemas/app-settings.schema";
+
+export function appSettingsToFormValues(settings: AdminAppSettings): AppSettingsFormValues {
+  return {
+    ...shareLinkLengthsToFormValues(settings.shareLinkLengths),
+    storageLocationsPerOrg: settings.limits.storageLocationsPerOrg,
+  };
+}
+
+export function appSettingsFromFormValues(values: AppSettingsFormValues): AdminAppSettings {
+  return {
+    shareLinkLengths: shareLinkLengthsFromFormValues(values),
+    limits: { storageLocationsPerOrg: values.storageLocationsPerOrg },
+  };
+}

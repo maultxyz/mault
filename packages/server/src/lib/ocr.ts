@@ -3,7 +3,7 @@ import type {
   OcrRegion,
   OcrRegionTrace,
 } from "@magic-vault/shared";
-import sharp from "sharp";
+import { sharpImage } from "./sharp-image";
 import {
   OCR_DETECTION_BAND_PADDING_Y,
   OCR_MIN_LINE_CONFIDENCE,
@@ -35,8 +35,9 @@ import {
 } from "./ocr-anchor";
 import { readTextBoxes, recognizeRectangle } from "./paddle-ocr";
 
-let queue: Promise<unknown> = Promise.resolve();
-let unfinishedJobCount = 0;
+const waitingScanJobs: Array<() => Promise<void>> = [];
+const waitingBackgroundJobs: Array<() => Promise<void>> = [];
+let isRunningJob = false;
 
 function boxRectangle(
   box: OcrBox,
@@ -139,7 +140,7 @@ async function rotatedRegionImage(
   rectangle: OcrRectangle,
   rotationDegrees: number,
 ): Promise<RotatedOcrImage> {
-  const { data, info } = await sharp(buffer)
+  const { data, info } = await sharpImage(buffer)
     .extract(rectangle)
     .rotate(-rotationDegrees, { background: OCR_ROTATION_BACKGROUND })
     .png()
@@ -212,7 +213,7 @@ async function readRegions(
   };
   if (regions.length === 0) return readouts;
 
-  const { width = 0, height = 0 } = await sharp(buffer).metadata();
+  const { width = 0, height = 0 } = await sharpImage(buffer).metadata();
   if (width === 0 || height === 0) return readouts;
   const lines = toPageLines(
     await readRegionBandTextBoxes(
@@ -256,7 +257,7 @@ async function readRegions(
     if (trace) {
       const crop =
         rotated?.buffer ??
-        (await sharp(buffer).extract(rectangle).png().toBuffer());
+        (await sharpImage(buffer).extract(rectangle).png().toBuffer());
       trace.push({
         ...readRegion,
         anchorText,
@@ -283,19 +284,28 @@ export class OcrBusyError extends Error {
   }
 }
 
+function runNextJob(): void {
+  if (isRunningJob) return;
+  const next = waitingScanJobs.shift() ?? waitingBackgroundJobs.shift();
+  if (!next) return;
+  isRunningJob = true;
+  void next().finally(() => {
+    isRunningJob = false;
+    runNextJob();
+  });
+}
+
 function enqueue<T>(
   task: () => Promise<T>,
-  refusesWhenBusy = false,
+  isLiveScan = false,
 ): Promise<T> {
-  if (refusesWhenBusy && unfinishedJobCount > OCR_QUEUE_MAX_WAITING_SCAN_JOBS) {
+  if (isLiveScan && waitingScanJobs.length >= OCR_QUEUE_MAX_WAITING_SCAN_JOBS) {
     return Promise.reject(new OcrBusyError());
   }
-  unfinishedJobCount++;
-  const run = queue.then(task).finally(() => {
-    unfinishedJobCount--;
+  return new Promise<T>((resolve, reject) => {
+    (isLiveScan ? waitingScanJobs : waitingBackgroundJobs).push(() => Promise.resolve().then(task).then(resolve, reject));
+    runNextJob();
   });
-  queue = run.catch(() => undefined);
-  return run;
 }
 
 export function ocrRegions(

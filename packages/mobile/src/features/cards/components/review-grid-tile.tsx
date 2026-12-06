@@ -21,7 +21,7 @@ import { cardArtSources } from "@/lib/card-art";
 import { absoluteUrl } from "@/lib/url";
 import { cardStampOptionsFor, usesEditionStamps } from "@magic-vault/shared";
 
-export function ReviewGridTile({ card, attributes, onAccept, onCorrect, onPickAttribute, autoCheckOutcome, isAutoChecking = false, areEditionsEnabled }: ReviewGridTileProps) {
+export function ReviewGridTile({ card, attributes, onAccept, onCorrect, onPickAttribute, languageError, autoCheckOutcome, isAutoChecking = false, areEditionsEnabled }: ReviewGridTileProps) {
   const { t } = useTranslation();
   const colors = useTheme();
   const image = useQuery(scanImageQueryOptions(card.collectionGuid, card.scanId));
@@ -136,6 +136,7 @@ export function ReviewGridTile({ card, attributes, onAccept, onCorrect, onPickAt
             value={LANGUAGE_LABELS[attributes.language] ?? attributes.language}
             placeholder={attributes.language}
             onPress={() => onPickAttribute("language")}
+            error={languageError}
           />
         </View>
       </View>
