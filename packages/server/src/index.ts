@@ -1,7 +1,7 @@
-import { scanTimingsRouter } from "./routes/scan-timings";
-import "./lib/disable-onnx-telemetry";
 import "./lib/console-timestamps";
 import "./lib/redact-console-errors";
+import "./lib/disable-onnx-telemetry";
+import { scanTimingsRouter } from "./routes/scan-timings";
 
 import { serve } from "@hono/node-server";
 import { createNodeWebSocket } from "@hono/node-ws";

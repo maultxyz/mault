@@ -1,3 +1,4 @@
+import "../src/lib/console-timestamps";
 import { and, asc, eq, gt, isNotNull, isNull } from "drizzle-orm";
 import { db, pool } from "../src/db";
 import { collectionCards, collections, unmatchedCards } from "../src/db/schema";

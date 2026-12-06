@@ -1,3 +1,4 @@
+import "./lib/console-timestamps";
 import { serve } from "@hono/node-server";
 import { PI_LINK_LOCAL_STATUS_PATH } from "@magic-vault/shared";
 import { Hono } from "hono";

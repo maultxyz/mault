@@ -1,3 +1,4 @@
+import "../src/lib/console-timestamps";
 import { pool } from "../src/db";
 import { postPlatformStats } from "../src/lib/platform-stats";
 
