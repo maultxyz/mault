@@ -24,6 +24,7 @@ export interface ClaimGuestTradeOffersInput {
 export type CreateTradeOfferResult =
   | { status: "created"; guid: string; changed: TradeOffersChangedEvent }
   | { status: "guest-limit-reached" }
+  | { status: "account-required" }
   | { status: "wanted-not-found" }
   | { status: "offered-not-found" };
 

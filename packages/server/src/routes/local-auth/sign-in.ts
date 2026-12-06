@@ -1,5 +1,7 @@
 import { Hono } from "hono";
 import { getOwnAuth } from "../../auth/own-auth-instance";
+import { localAuthRateLimitContextStorage } from "../../auth/own-auth-rate-limits";
+import { proxiedClientAddress } from "../../lib/client-address";
 import type { AppEnv } from "../../middleware/auth";
 import { authErrorResponse } from "./shared";
 
@@ -16,7 +18,11 @@ export const signInRoute = new Hono<AppEnv>().post("/sign-in", async (c) => {
   }
 
   try {
-    const result = await getOwnAuth().signInEmailPassword({ email, password });
+    const result = await localAuthRateLimitContextStorage.run(
+      { clientAddress: proxiedClientAddress(c) },
+      () => getOwnAuth().signInEmailPassword({ email, password }),
+    );
+
     if (result.status === "mfa_required") {
       return c.json(
         { success: false, message: "Multi-factor accounts aren't supported." },

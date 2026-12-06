@@ -21,6 +21,10 @@ export interface ResolvedApiKey {
   apiAccessAllowed: boolean;
 }
 
+export type ApiKeyResolution =
+  | { key: ResolvedApiKey }
+  | { key: null; lookupsThrottledUntil: number | null };
+
 export interface OrgApiKeyRow {
   guid: string;
   name: string;

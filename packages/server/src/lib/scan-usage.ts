@@ -1,6 +1,7 @@
 import { and, eq, gte, sql } from "drizzle-orm";
 import { singleStatementDb, type Transaction } from "../db";
 import { orgDailyScanUsage } from "../db/schema";
+import { UNMATCHED_SCANS_PER_ORG_DAILY_MAX } from "./constants/scan-save-limits";
 import { planLimit } from "./plan-config";
 
 export function todayUtc(): string {
@@ -39,6 +40,22 @@ export async function consumeDailyScan(
           : sql`${orgDailyScanUsage.scanCount} < ${limit}`,
     })
     .returning({ scanCount: orgDailyScanUsage.scanCount });
+  return rows.length > 0;
+}
+
+export async function consumeDailyUnmatchedScan(orgId: string): Promise<boolean> {
+  const rows = await singleStatementDb
+    .insert(orgDailyScanUsage)
+    .values({ orgId, day: todayUtc(), unmatchedScanCount: 1 })
+    .onConflictDoUpdate({
+      target: [orgDailyScanUsage.orgId, orgDailyScanUsage.day],
+      set: {
+        unmatchedScanCount: sql`${orgDailyScanUsage.unmatchedScanCount} + 1`,
+        updatedAt: new Date(),
+      },
+      setWhere: sql`${orgDailyScanUsage.unmatchedScanCount} < ${UNMATCHED_SCANS_PER_ORG_DAILY_MAX}`,
+    })
+    .returning({ unmatchedScanCount: orgDailyScanUsage.unmatchedScanCount });
   return rows.length > 0;
 }
 

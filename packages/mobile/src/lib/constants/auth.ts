@@ -4,6 +4,8 @@ export const SESSION_RESTORE_RETRY_MAX_MS = 30_000;
 export const EMAIL_IN_USE_ERROR = "email-in-use";
 export const VERIFY_EMAIL_ERROR = "verify-email";
 export const SIGN_UP_FAILED_ERROR = "sign-up-failed";
+export const INVITE_REQUIRED_ERROR = "invite-required";
+
 export const EMAIL_IN_USE_HTTP_STATUSES: readonly number[] = [409, 422];
 export const NEON_EMAIL_IN_USE_ERROR_CODES: readonly string[] = [
   "USER_ALREADY_EXISTS",

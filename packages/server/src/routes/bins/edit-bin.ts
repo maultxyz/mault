@@ -3,6 +3,8 @@ import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { auditedQuery } from "../../lib/audit/audited-query";
 import { bins } from "../../db/schema";
+import { isValidBinNumber } from "../../lib/bin-set-limits";
+import { isRuleGroupWithinLimits } from "../../lib/rule-groups";
 import { reclaimFillLocations } from "../../lib/storage-fill-claims";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import {
@@ -59,6 +61,9 @@ export const editBinRoute = new Hono<AppEnv>().put(
       pickList?: PickListInput | null;
       repackPriority?: number | null;
     }>();
+    if (!isValidBinNumber(binNumber) || (rules !== undefined && !isRuleGroupWithinLimits(rules))) {
+      return c.json({ success: false, message: "Invalid bin." }, 400);
+    }
     const result = await auditedQuery(c, async (tx, audit) => {
       const gameId = await resolveGameId(tx, gameGuid);
       const activeBinSet = await tx.query.binSets.findFirst({

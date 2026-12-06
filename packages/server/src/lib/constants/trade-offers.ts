@@ -34,3 +34,5 @@ export const TRADE_OFFER_RECEIVE_UNAVAILABLE_MESSAGE =
   "These cards were already added, or the offer isn't accepted.";
 export const TRADE_OFFER_RECEIVE_WRONG_GAME_MESSAGE =
   "None of the offered cards belong to this collection's game and language.";
+export const TRADE_OFFER_CREATE_LOCK_PREFIX = "trade_offer_create:";
+export const TRADE_OFFER_ANONYMOUS_PENDING_PER_ORG_HOURLY_MAX = 20;

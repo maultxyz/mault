@@ -2,7 +2,7 @@ import {
   API_KEYS_PER_ORG_LIMIT,
   type CreatedOrgApiKey,
 } from "@magic-vault/shared";
-import { and, count, eq, isNull } from "drizzle-orm";
+import { and, count, eq, isNull, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { orgApiKeys } from "../../db/schema";
@@ -14,6 +14,11 @@ import {
 } from "../../lib/constants/api-keys";
 import { rejectAccountChangesWhileImpersonating, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { apiKeyInputSchema } from "./shared";
+import {
+  API_KEY_CREATIONS_PER_DAY,
+  DAILY_CREATION_WINDOW,
+} from "../../lib/constants/org-creation-limits";
+import { orgCreationLimitMessage } from "../../lib/org-creation-limits";
 import { orgHasFeature } from "../../lib/plan-config";
 
 export const addApiKeyRoute = new Hono<AppEnv>().post(
@@ -37,6 +42,18 @@ export const addApiKeyRoute = new Hono<AppEnv>().post(
       if (!(await orgHasFeature(tx, orgId, "apiAccess"))) {
         return { success: false, message: API_ACCESS_UPGRADE_MESSAGE };
       }
+      const creationLimitMessage = await orgCreationLimitMessage(tx, {
+        table: orgApiKeys,
+        orgIdColumn: orgApiKeys.orgId,
+        createdAtColumn: orgApiKeys.createdAt,
+        liveRowCondition: sql`${orgApiKeys.revokedAt} IS NULL`,
+        lockName: "api-keys",
+        orgId,
+        maxLiveRows: API_KEYS_PER_ORG_LIMIT,
+        maxRowsCreatedPerWindow: API_KEY_CREATIONS_PER_DAY,
+        creationWindow: DAILY_CREATION_WINDOW,
+        pluralEntityName: "API keys",
+      });
       const [{ value: liveKeys }] = await tx
         .select({ value: count() })
         .from(orgApiKeys)
@@ -48,6 +65,9 @@ export const addApiKeyRoute = new Hono<AppEnv>().post(
           success: false,
           message: `An organization can have at most ${API_KEYS_PER_ORG_LIMIT} API keys. Revoke one first.`,
         };
+      }
+      if (creationLimitMessage) {
+        return { success: false, message: creationLimitMessage };
       }
       const { rawKey, keyPrefix, keyHash } = generateApiKey();
       const [row] = await tx

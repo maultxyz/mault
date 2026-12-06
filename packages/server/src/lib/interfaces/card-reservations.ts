@@ -45,7 +45,8 @@ export type CreateCardReservationsResult =
   | { status: "card-not-found" }
   | { status: "already-reserved" }
   | { status: "queue-full" }
-  | { status: "guest-limit-reached" };
+  | { status: "guest-limit-reached" }
+  | { status: "account-required" };
 
 export interface CancelGuestCardReservationInput {
   orgId: string;

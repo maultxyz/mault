@@ -11,6 +11,13 @@ import {
   requireOrgRole,
   type AppEnv,
 } from "../../middleware/auth";
+import { enforceRateLimit } from "own-auth";
+import { getOwnAuthRateLimitStore } from "../../auth/own-auth-rate-limits";
+import {
+  LOCAL_AUTH_INVITE_RATE_LIMIT_KEY_PREFIX,
+  LOCAL_AUTH_INVITE_RATE_LIMIT_REQUESTS,
+  LOCAL_AUTH_INVITE_RATE_LIMIT_WINDOW_MS,
+} from "../../lib/constants/auth";
 import { authErrorResponse } from "./shared";
 import type { OrgRole } from "@magic-vault/shared";
 
@@ -29,7 +36,13 @@ export const addInviteRoute = new Hono<AppEnv>().post(
       return c.json({ success: false, message: "Email is required." }, 400);
     }
     try {
+      await enforceRateLimit(getOwnAuthRateLimitStore(), {
+        key: `${LOCAL_AUTH_INVITE_RATE_LIMIT_KEY_PREFIX}${c.get("userId")}`,
+        limit: LOCAL_AUTH_INVITE_RATE_LIMIT_REQUESTS,
+        windowMs: LOCAL_AUTH_INVITE_RATE_LIMIT_WINDOW_MS,
+      });
       const capture: InviteCapture = {};
+
       const result = await inviteCaptureStorage.run(capture, () =>
         getOwnAuth().inviteMember({
           organisationId: c.get("orgId"),

@@ -1,9 +1,15 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { createByteBoundedCache } from "./byte-bounded-cache";
 import { createCachedValue } from "./cached-value";
 import { CARD_API_USER_AGENT } from "./constants/card-search";
 import {
   ESP32_FIRMWARE_ASSET_NAME,
+  ESP32_FIRMWARE_BINARY_CACHE_MAX_ENTRIES,
+  ESP32_FIRMWARE_BINARY_CACHE_MAX_TOTAL_BYTES,
+  ESP32_FIRMWARE_BINARY_CACHE_TTL_MS,
+  ESP32_FIRMWARE_BINARY_MAX_BYTES,
+  ESP32_FIRMWARE_DOWNLOAD_TIMEOUT_MS,
   FIRMWARE_GITHUB_RELEASES_URL,
   FIRMWARE_RELEASE_TAG_PREFIX,
   FIRMWARE_SKETCH_PATH,
@@ -93,15 +99,34 @@ export const esp32FirmwareReleasesCache = createCachedValue("firmware.esp32Relea
   fetchEsp32FirmwareReleases,
 );
 
-export async function downloadEsp32Firmware(
-  release: Esp32FirmwareRelease,
-): Promise<Buffer | null> {
+const esp32FirmwareBinaryCache = createByteBoundedCache<Buffer<ArrayBuffer> | null>({
+  name: "firmware.esp32Binaries",
+  ttlMs: ESP32_FIRMWARE_BINARY_CACHE_TTL_MS,
+  maxEntries: ESP32_FIRMWARE_BINARY_CACHE_MAX_ENTRIES,
+  maxTotalBytes: ESP32_FIRMWARE_BINARY_CACHE_MAX_TOTAL_BYTES,
+  maxEntryBytes: ESP32_FIRMWARE_BINARY_MAX_BYTES,
+  storedBytesOf: (firmware) => firmware?.byteLength ?? null,
+});
+
+async function fetchEsp32Firmware(release: Esp32FirmwareRelease): Promise<Buffer<ArrayBuffer> | null> {
   const response = await fetch(release.downloadUrl, {
     headers: {
       "User-Agent": CARD_API_USER_AGENT,
       Accept: "application/octet-stream",
     },
-  });
-  if (!response.ok) return null;
-  return Buffer.from(await response.arrayBuffer());
+    signal: AbortSignal.timeout(ESP32_FIRMWARE_DOWNLOAD_TIMEOUT_MS),
+  }).catch(() => null);
+  if (!response?.ok) return null;
+  const firmware = await response.arrayBuffer().catch(() => null);
+  return firmware && firmware.byteLength <= ESP32_FIRMWARE_BINARY_MAX_BYTES
+    ? Buffer.from(firmware)
+    : null;
+}
+
+export function downloadEsp32Firmware(
+  release: Esp32FirmwareRelease,
+): Promise<Buffer<ArrayBuffer> | null> {
+  return esp32FirmwareBinaryCache.get(release.version, () =>
+    fetchEsp32Firmware(release),
+  );
 }

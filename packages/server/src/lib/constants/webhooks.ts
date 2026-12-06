@@ -55,3 +55,10 @@ export const WEBHOOK_ENDPOINT_COLUMNS = {
   lastError: webhookEndpoints.lastError,
   consecutiveFailures: webhookEndpoints.consecutiveFailures,
 };
+export const WEBHOOK_TEST_RATE_LIMIT_REQUESTS = 5;
+export const WEBHOOK_TEST_RATE_LIMIT_WINDOW_MS = 60_000;
+export const WEBHOOK_TEST_RATE_LIMIT_MAX_ENTRIES = 10_000;
+export const WEBHOOK_TEST_RATE_LIMITED_MESSAGE =
+  "Too many test deliveries. Wait a minute and try again.";
+export const WEBHOOK_TEST_DISABLED_MESSAGE =
+  "This webhook is turned off. Turn it on before sending a test.";

@@ -13,6 +13,7 @@ import {
   requireOrg,
   type AppEnv,
 } from "../../middleware/auth";
+import { areValidRepackRules } from "../../lib/bin-set-limits";
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import { clearAllBinRules, loadSets, snapshotBinSet } from "./shared";
 import { REPACK_UPGRADE_MESSAGE } from "../../lib/constants/plan-access";
@@ -58,6 +59,9 @@ export const setRepackRoute = new Hono<AppEnv>().put(
       repackMultiplePacks?: boolean;
       repackAllowedDuplicates?: number;
     }>();
+    if (!areValidRepackRules(repackSlots, repackSiftRules)) {
+      return c.json({ success: false, message: "Invalid repack rules." }, 400);
+    }
     if (
       repackAllowedDuplicates !== undefined &&
       !isAllowedDuplicateCount(repackAllowedDuplicates)

@@ -1,5 +1,5 @@
 import { SOUND_CLIPS_PER_ORG_LIMIT } from "@magic-vault/shared";
-import { and, count, eq } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { randomUUID } from "node:crypto";
 import { authQuery } from "../../db";
@@ -10,6 +10,11 @@ import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { parseSoundClipUpload, parseWaveform, toSoundClip } from "./shared";
 import { orgHasFeature } from "../../lib/plan-config";
 import { CUSTOM_SOUNDS_UPGRADE_MESSAGE } from "../../lib/constants/plan-access";
+import {
+  MONTHLY_CREATION_WINDOW,
+  SOUND_CLIP_CREATIONS_PER_30_DAYS,
+} from "../../lib/constants/org-creation-limits";
+import { orgCreationLimitMessage } from "../../lib/org-creation-limits";
 
 export const uploadSoundClipRoute = new Hono<AppEnv>().post(
   "/clips",
@@ -36,21 +41,6 @@ export const uploadSoundClipRoute = new Hono<AppEnv>().post(
     }
 
     try {
-      const existing = await authQuery(c.get("jwtClaims"), (tx) =>
-        tx
-          .select({ total: count() })
-          .from(soundClips)
-          .where(
-            and(eq(soundClips.orgId, orgId), eq(soundClips.isDeleted, false)),
-          ),
-      );
-      if ((existing[0]?.total ?? 0) >= SOUND_CLIPS_PER_ORG_LIMIT) {
-        return c.json({
-          success: false,
-          message: `You can store up to ${SOUND_CLIPS_PER_ORG_LIMIT} sound clips.`,
-        });
-      }
-
       const guid = randomUUID();
       const stored = await storeSoundClip(
         orgId,
@@ -59,8 +49,21 @@ export const uploadSoundClipRoute = new Hono<AppEnv>().post(
         contentType,
       );
       try {
-        const [row] = await authQuery(c.get("jwtClaims"), (tx) =>
-          tx
+        const saved = await authQuery(c.get("jwtClaims"), async (tx) => {
+          const limitMessage = await orgCreationLimitMessage(tx, {
+            table: soundClips,
+            orgIdColumn: soundClips.orgId,
+            createdAtColumn: soundClips.createdAt,
+            liveRowCondition: sql`${soundClips.isDeleted} = false`,
+            lockName: "sound-clips",
+            orgId,
+            maxLiveRows: SOUND_CLIPS_PER_ORG_LIMIT,
+            maxRowsCreatedPerWindow: SOUND_CLIP_CREATIONS_PER_30_DAYS,
+            creationWindow: MONTHLY_CREATION_WINDOW,
+            pluralEntityName: "sound clips",
+          });
+          if (limitMessage) return { limitMessage };
+          const [row] = await tx
             .insert(soundClips)
             .values({
               guid,
@@ -72,9 +75,14 @@ export const uploadSoundClipRoute = new Hono<AppEnv>().post(
               waveform: parseWaveform(body["waveform"]),
               orgId,
             })
-            .returning(),
-        );
-        return c.json({ success: true, data: await toSoundClip(row) });
+            .returning();
+          return { row };
+        });
+        if ("limitMessage" in saved) {
+          deleteObjects([stored.key]);
+          return c.json({ success: false, message: saved.limitMessage });
+        }
+        return c.json({ success: true, data: await toSoundClip(saved.row) });
       } catch (err) {
         deleteObjects([stored.key]);
         throw err;

@@ -68,6 +68,8 @@ import { emitToSession } from "../../lib/session-stream";
 import { uuidArraySql } from "../../lib/sql-arrays";
 import { containsLikePattern } from "../../lib/sql-like";
 import { buildCardExport, csvResponse } from "../../lib/card-export";
+import { FULL_CARD_LIST_QUEUE_FULL_MESSAGE } from "../../lib/constants/org-request-queues";
+import { cardExportQueue, cardIdListQueue } from "../../lib/org-request-queue";
 import {
   markRequestAsReadOnly,
   requireAuth,
@@ -590,7 +592,7 @@ const router = new Hono<AppEnv>()
     const orgId = c.get("orgId");
     const guid = c.req.param("guid");
     const query = parseStoredCardsQuery(c.req.query());
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const queuedLoad = cardIdListQueue.tryRun(orgId, () => authQuery(c.get("jwtClaims"), async (tx) => {
       const locationId = await findLocationId(tx, orgId, guid);
       if (locationId === null) {
         return { success: false, message: STORAGE_LOCATION_NOT_FOUND_MESSAGE };
@@ -603,8 +605,11 @@ const router = new Hono<AppEnv>()
           await loadLocationCardSortScope(tx, orgId, locationId, query),
         );
       return { success: true, data };
-    });
-    return c.json(result);
+    }));
+    if (!queuedLoad) {
+      return c.json({ success: false, message: FULL_CARD_LIST_QUEUE_FULL_MESSAGE }, 429);
+    }
+    return c.json(await queuedLoad);
   })
   .get("/:guid/cards/next-unreviewed", requireAuth, requireOrg, async (c) => {
     const orgId = c.get("orgId");
@@ -749,7 +754,7 @@ const router = new Hono<AppEnv>()
     if (!input.success) {
       return c.json({ success: false, message: "Invalid export request." }, 400);
     }
-    const loaded = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const queuedLoad = cardExportQueue.tryRun(orgId, () => authQuery(c.get("jwtClaims"), async (tx) => {
       const location = await tx.query.storageLocations.findFirst({
         where: (t, { eq, and }) =>
           and(eq(t.guid, guid), eq(t.orgId, orgId), eq(t.isDeleted, false)),
@@ -772,7 +777,11 @@ const router = new Hono<AppEnv>()
           })
         : undefined;
       return { location, cards, gameKeys, game, pricing: await loadOrgPricing(tx, orgId) };
-    });
+    }));
+    if (!queuedLoad) {
+      return c.json({ success: false, message: FULL_CARD_LIST_QUEUE_FULL_MESSAGE }, 429);
+    }
+    const loaded = await queuedLoad;
     if (!loaded) {
       return c.json({ success: false, message: STORAGE_LOCATION_NOT_FOUND_MESSAGE }, 404);
     }

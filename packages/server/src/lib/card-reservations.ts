@@ -21,7 +21,7 @@ import {
   type PublicCardReservations,
 } from "@magic-vault/shared";
 import { randomUUID } from "node:crypto";
-import { and, asc, count, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Transaction } from "../db";
 import {
   cardReservations,
@@ -38,6 +38,8 @@ import { containsLikePattern } from "./business-list-search";
 import {
   CARD_RESERVATION_GUEST_ALERT_BY_STATUS,
   CARD_RESERVATIONS_GUEST_LIST_MAX,
+  CARD_RESERVATIONS_ACTIVE_ANONYMOUS_PER_ORG_MAX,
+  CARD_RESERVATIONS_ANONYMOUS_PER_ORG_HOURLY_MAX,
   CARD_RESERVATIONS_PER_ORG_HOURLY_MAX,
   CARD_RESERVATIONS_PER_ORG_WINDOW_MS,
 } from "./constants/card-reservations";
@@ -193,20 +195,27 @@ export async function createCardReservations(
   if (guestActiveCount + scanIds.length > CARD_RESERVATIONS_ACTIVE_PER_GUEST_MAX) {
     return { status: "guest-limit-reached" };
   }
+  const windowStart = new Date(now.getTime() - CARD_RESERVATIONS_PER_ORG_WINDOW_MS);
+  const isRecent = sql`${cardReservations.createdAt} > ${windowStart.toISOString()}::timestamptz`;
+  const isActive = sql`${cardReservations.status} IN ('waiting', 'ready')`;
+  const isAnonymous = sql`${cardReservations.guestUserId} IS NULL`;
   const [recentForOrg] = await tx
-    .select({ total: count() })
+    .select({
+      total: sql<number>`count(*) FILTER (WHERE ${isRecent})`.mapWith(Number),
+      recentAnonymous: sql<number>`count(*) FILTER (WHERE ${isRecent} AND ${isAnonymous})`.mapWith(Number),
+      activeAnonymous: sql<number>`count(*) FILTER (WHERE ${isActive} AND ${isAnonymous})`.mapWith(Number),
+    })
     .from(cardReservations)
-    .where(
-      and(
-        eq(cardReservations.orgId, orgId),
-        gt(
-          cardReservations.createdAt,
-          new Date(now.getTime() - CARD_RESERVATIONS_PER_ORG_WINDOW_MS),
-        ),
-      ),
-    );
+    .where(and(eq(cardReservations.orgId, orgId), sql`(${isRecent} OR ${isActive})`));
   if ((recentForOrg?.total ?? 0) + scanIds.length > CARD_RESERVATIONS_PER_ORG_HOURLY_MAX) {
     return { status: "guest-limit-reached" };
+  }
+  if (
+    !input.guestUserId &&
+    ((recentForOrg?.recentAnonymous ?? 0) + scanIds.length > CARD_RESERVATIONS_ANONYMOUS_PER_ORG_HOURLY_MAX ||
+      (recentForOrg?.activeAnonymous ?? 0) + scanIds.length > CARD_RESERVATIONS_ACTIVE_ANONYMOUS_PER_ORG_MAX)
+  ) {
+    return { status: "account-required" };
   }
   const cards = await loadReservationCards(tx, requestedRowIds);
   if (cards.size !== requestedRowIds.length) return { status: "card-not-found" };

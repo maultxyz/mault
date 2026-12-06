@@ -5,20 +5,20 @@ import {
 import type { StorageLocationCreateResult } from "./interfaces/app-settings.interface";
 
 export class StorageLocationLimitReachedError extends Error {
-  constructor(
-    message: string,
-    readonly storageLocationLimit: number,
-  ) {
+  readonly storageLocationLimit: number;
+
+  constructor(message: string, storageLocationLimit: number) {
     super(message);
+    this.storageLocationLimit = storageLocationLimit;
   }
 }
 
 export class StorageLocationCreationRateLimitedError extends Error {
-  constructor(
-    message: string,
-    readonly storageLocationsPerHour: number,
-  ) {
+  readonly storageLocationsPerHour: number;
+
+  constructor(message: string, storageLocationsPerHour: number) {
     super(message);
+    this.storageLocationsPerHour = storageLocationsPerHour;
   }
 }
 

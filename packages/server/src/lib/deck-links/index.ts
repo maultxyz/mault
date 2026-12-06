@@ -8,7 +8,12 @@ import {
 } from "@magic-vault/shared";
 import { fetchCardApi } from "../card-search/fetch";
 import { CARD_API_HEADERS } from "../constants/card-search";
-import { DECK_LINK_CACHE_MAX_ENTRIES, DECK_LINK_CACHE_TTL_MS } from "../constants/deck-links";
+import {
+  DECK_LINK_CACHE_MAX_ENTRIES,
+  DECK_LINK_CACHE_TTL_MS,
+  DECK_LINK_FAILURE_CACHE_MAX_ENTRIES,
+  DECK_LINK_FAILURE_CACHE_TTL_MS,
+} from "../constants/deck-links";
 import type {
   DeckLinkCardLine,
   DeckLinkFetchResult,
@@ -27,6 +32,12 @@ const deckLinkCache = createTtlCache<DeckLinkFetchResult>({
   name: "deck-link-imports",
   ttlMs: DECK_LINK_CACHE_TTL_MS,
   maxEntries: DECK_LINK_CACHE_MAX_ENTRIES,
+});
+
+const failedDeckLinkCache = createTtlCache<DeckLinkFetchResult>({
+  name: "deck-link-import-failures",
+  ttlMs: DECK_LINK_FAILURE_CACHE_TTL_MS,
+  maxEntries: DECK_LINK_FAILURE_CACHE_MAX_ENTRIES,
 });
 
 function clampedText(value: string | null): string | null {
@@ -74,9 +85,10 @@ export async function fetchDeckLinkImport(
   reference: DeckLinkReference,
 ): Promise<DeckLinkFetchResult> {
   const cacheKey = `${reference.source}:${reference.deckId}`;
-  const cached = deckLinkCache.get(cacheKey);
+  const cached = deckLinkCache.get(cacheKey) ?? failedDeckLinkCache.get(cacheKey);
   if (cached) return cached;
   const result = await fetchDeck(reference);
   if (result.deck) deckLinkCache.set(cacheKey, result);
+  else failedDeckLinkCache.set(cacheKey, result);
   return result;
 }

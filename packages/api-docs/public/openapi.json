@@ -2993,6 +2993,7 @@
                 "price": {
                   "type": "number",
                   "minimum": 0,
+                  "maximum": 1000000,
                   "description": "Price sent to TCGplayer for these copies, in USD."
                 }
               },
@@ -3002,7 +3003,7 @@
               ],
               "additionalProperties": false
             },
-            "description": "Prices sent to TCGplayer, up to 5000 groups per request."
+            "description": "Prices sent to TCGplayer, up to 5000 groups and 50000 card ids in total per request."
           }
         },
         "required": [

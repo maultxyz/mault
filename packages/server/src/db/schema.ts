@@ -1905,6 +1905,7 @@ export const orgDailyScanUsage = pgTable(
     orgId: text("org_id").notNull(),
     day: date("day", { mode: "string" }).notNull(),
     scanCount: integer("scan_count").notNull().default(0),
+    unmatchedScanCount: integer("unmatched_scan_count").notNull().default(0),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
   (table) => [

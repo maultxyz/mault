@@ -64,7 +64,9 @@
       "rate-limited": "Too many attempts. Wait a moment, then try again.",
       "sign-in-failed": "Couldn't sign you in. Try again.",
       "email-in-use": "An account with that email already exists. Sign in instead.",
-      "sign-up-failed": "Couldn't create your account. Try again."
+      "sign-up-failed": "Couldn't create your account. Try again.",
+      "invite-required": "This server only accepts new accounts with an invitation. Ask an organization owner to invite your email."
+
     },
     "createAccount": "New to Mault? Create an account",
     "forgotPassword": "Forgot password?",

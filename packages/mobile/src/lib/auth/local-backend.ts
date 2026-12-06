@@ -1,8 +1,10 @@
+import { LOCAL_AUTH_SIGN_UP_INVITE_REQUIRED_ERROR_CODE } from "@magic-vault/shared";
 import { API_BASE } from "@/lib/constants/config";
 import type { AuthBackend } from "@/lib/interfaces/auth";
 import {
   EMAIL_IN_USE_ERROR,
   EMAIL_IN_USE_HTTP_STATUSES,
+  INVITE_REQUIRED_ERROR,
   SIGN_UP_FAILED_ERROR,
   INVALID_CREDENTIALS_ERROR,
   INVALID_CREDENTIALS_HTTP_STATUSES,
@@ -47,7 +49,11 @@ export const localBackend: AuthBackend = {
       const { status, response } = await post("/api/local-auth/sign-up", { name, email, password });
       if (response.success && response.data) return { sessionToken: response.data.token };
       if (status === RATE_LIMITED_HTTP_STATUS) return { error: RATE_LIMITED_ERROR };
-      return { error: EMAIL_IN_USE_HTTP_STATUSES.includes(status) ? EMAIL_IN_USE_ERROR : SIGN_UP_FAILED_ERROR };
+      if (response.errorCode === LOCAL_AUTH_SIGN_UP_INVITE_REQUIRED_ERROR_CODE) {
+        return { error: INVITE_REQUIRED_ERROR };
+      }
+      return { error: EMAIL_IN_USE_HTTP_STATUSES
+.includes(status) ? EMAIL_IN_USE_ERROR : SIGN_UP_FAILED_ERROR };
     } catch {
       return { error: "network" };
     }

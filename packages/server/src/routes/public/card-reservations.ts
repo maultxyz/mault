@@ -121,6 +121,8 @@ export function createPublicCardReservationsRoute(
           return c.json({ success: false, message: CARD_RESERVATION_QUEUE_FULL_MESSAGE }, 409);
         case "guest-limit-reached":
           return c.json({ success: false, message: CARD_RESERVATION_GUEST_LIMIT_MESSAGE }, 429);
+        case "account-required":
+          return c.json({ success: false, message: CARD_RESERVATION_ACCOUNT_REQUIRED_MESSAGE }, 401);
         case "created":
           if (guestUserId) {
             watchCustomerOrgInBackground(guestUserId, catalog.orgId);

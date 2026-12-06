@@ -2,6 +2,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { orgApiKeys } from "../../db/schema";
+import { forgetResolvedApiKey } from "../../lib/api-key-resolution";
 import { API_KEY_MANAGER_ROLES } from "../../lib/constants/api-keys";
 import { rejectAccountChangesWhileImpersonating, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 
@@ -19,8 +20,8 @@ export const revokeApiKeyRoute = new Hono<AppEnv>().delete(
       });
     }
     const guid = c.req.param("guid");
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
-      const revoked = await tx
+    const revoked = await authQuery(c.get("jwtClaims"), (tx) =>
+      tx
         .update(orgApiKeys)
         .set({ revokedAt: new Date() })
         .where(
@@ -30,11 +31,13 @@ export const revokeApiKeyRoute = new Hono<AppEnv>().delete(
             isNull(orgApiKeys.revokedAt),
           ),
         )
-        .returning({ id: orgApiKeys.id });
-      return revoked.length === 0
+        .returning({ keyHash: orgApiKeys.keyHash }),
+    );
+    for (const { keyHash } of revoked) forgetResolvedApiKey(keyHash);
+    return c.json(
+      revoked.length === 0
         ? { success: false, message: "API key not found." }
-        : { success: true, message: "API key revoked." };
-    });
-    return c.json(result);
+        : { success: true, message: "API key revoked." },
+    );
   },
 );

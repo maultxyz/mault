@@ -602,7 +602,7 @@ export default function NotificationsSettingsScreen() {
               icon="send"
               title={t(`settings.discord.notifications.testTypes.${type}`)}
               value={test.isPending && test.variables === type ? t("settings.discord.notifications.sending") : undefined}
-              disabled={!ready || test.isPending}
+              disabled={!ready || !canManage || test.isPending}
               onPress={() => test.mutate(type)}
             />
           ))}

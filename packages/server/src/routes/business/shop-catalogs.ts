@@ -31,6 +31,10 @@ import {
 } from "../../lib/constants/business";
 import { deleteObjects } from "../../lib/object-storage";
 import {
+  shopCatalogCreationLimitMessage,
+  shopCatalogLinkResetLimitMessage,
+} from "../../lib/shop-catalog-limits";
+import {
   loadShopPhotoRow,
   normalizeShopPhoto,
   resolveShopPhotoUrl,
@@ -241,6 +245,8 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
+      const creationLimitMessage = await shopCatalogCreationLimitMessage(tx, orgId);
+      if (creationLimitMessage) return { success: false, message: creationLimitMessage };
       const sourceIds = await resolveSourceIds(tx, orgId, input.data);
       if (!sourceIds) {
         return { success: false, message: SHOP_CATALOG_SOURCES_INVALID_MESSAGE };
@@ -321,6 +327,8 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
       const orgId = c.get("orgId");
       const existing = await findShopCatalog(tx, orgId, guid);
       if (!existing) return notFound(SHOP_CATALOG_NOT_FOUND_MESSAGE);
+      const linkResetLimitMessage = await shopCatalogLinkResetLimitMessage(tx, orgId);
+      if (linkResetLimitMessage) return { success: false, message: linkResetLimitMessage };
       const [updated] = await tx
         .update(shopCatalogs)
         .set({

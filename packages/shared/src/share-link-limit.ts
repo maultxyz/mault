@@ -6,20 +6,20 @@ import {
 import type { ShareLinkCreateResult } from "./interfaces/monitor-links.interface";
 
 export class ShareLinkLimitReachedError extends Error {
-  constructor(
-    message: string,
-    readonly maxShareLinks: number,
-  ) {
+  readonly maxShareLinks: number;
+
+  constructor(message: string, maxShareLinks: number) {
     super(message);
+    this.maxShareLinks = maxShareLinks;
   }
 }
 
 export class ShareLinkCreationRateLimitedError extends Error {
-  constructor(
-    message: string,
-    readonly maxShareLinksPerHour: number,
-  ) {
+  readonly maxShareLinksPerHour: number;
+
+  constructor(message: string, maxShareLinksPerHour: number) {
     super(message);
+    this.maxShareLinksPerHour = maxShareLinksPerHour;
   }
 }
 

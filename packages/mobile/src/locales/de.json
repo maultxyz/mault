@@ -64,7 +64,9 @@
       "rate-limited": "Zu viele Versuche. Warte einen Moment und versuche es dann erneut.",
       "sign-in-failed": "Anmeldung fehlgeschlagen. Versuche es erneut.",
       "email-in-use": "Mit dieser E-Mail-Adresse gibt es schon ein Konto. Melde dich stattdessen an.",
-      "sign-up-failed": "Dein Konto konnte nicht erstellt werden. Versuche es noch einmal."
+      "sign-up-failed": "Dein Konto konnte nicht erstellt werden. Versuche es noch einmal.",
+      "invite-required": "Dieser Server nimmt neue Konten nur mit Einladung an. Bitte eine Organisationsinhaberin oder einen Organisationsinhaber, deine E-Mail-Adresse einzuladen."
+
     },
     "createAccount": "Neu bei Mault? Konto erstellen",
     "forgotPassword": "Passwort vergessen?",

@@ -65,3 +65,7 @@ export interface VerifiedLocalToken {
   sub: string;
   expiresAt: number;
 }
+
+export interface LocalAuthRateLimitContext {
+  clientAddress: string | undefined;
+}

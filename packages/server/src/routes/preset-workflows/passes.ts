@@ -16,6 +16,7 @@ import {
   presetWorkflows,
 } from "../../db/schema";
 import { auditedQuery } from "../../lib/audit/audited-query";
+import { binSetCreationLimitMessage } from "../../lib/bin-set-limits";
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import {
   loadPresetWorkflows,
@@ -215,6 +216,10 @@ export const presetWorkflowPassesRoute = new Hono<AppEnv>()
         }
         nextPresetGuid = existing.guid!;
       } else {
+        const presetLimitMessage = await binSetCreationLimitMessage(tx, orgId);
+        if (presetLimitMessage) {
+          return { success: false as const, message: presetLimitMessage };
+        }
         const name = await freeName(passName, (candidate) =>
           binSetNameTaken(tx, orgId, gameId, candidate),
         );

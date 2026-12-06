@@ -59,6 +59,8 @@ import { lockOrgCardHolds, notHeldByCardReservationsSql } from "./card-reservati
 import { uuidArraySql } from "./sql-arrays";
 import { isBlockedGuest, loadBlockedGuests } from "./guest-moderation";
 import {
+  TRADE_OFFER_ANONYMOUS_PENDING_PER_ORG_HOURLY_MAX,
+  TRADE_OFFER_CREATE_LOCK_PREFIX,
   TRADE_OFFER_PENDING_PER_ORG_HOURLY_MAX,
   TRADE_OFFER_PENDING_PER_ORG_WINDOW_MS,
 } from "./constants/trade-offers";
@@ -160,6 +162,9 @@ export async function createTradeOffer(
   input: CreateTradeOfferInput,
 ): Promise<CreateTradeOfferResult> {
   const { scope, request } = input;
+  await tx.execute(
+    sql`SELECT pg_advisory_xact_lock(hashtext(${`${TRADE_OFFER_CREATE_LOCK_PREFIX}${scope.orgId}`}))`,
+  );
   const [pending] = await tx
     .select({ total: count() })
     .from(tradeOffers)
@@ -174,7 +179,10 @@ export async function createTradeOffer(
     return { status: "guest-limit-reached" };
   }
   const [recentPendingForOrg] = await tx
-    .select({ total: count() })
+    .select({
+      total: count(),
+      anonymous: sql<number>`count(*) FILTER (WHERE ${tradeOffers.guestUserId} IS NULL)`.mapWith(Number),
+    })
     .from(tradeOffers)
     .where(
       and(
@@ -190,6 +198,12 @@ export async function createTradeOffer(
     (recentPendingForOrg?.total ?? 0) >= TRADE_OFFER_PENDING_PER_ORG_HOURLY_MAX
   ) {
     return { status: "guest-limit-reached" };
+  }
+  if (
+    !input.guestUserId &&
+    (recentPendingForOrg?.anonymous ?? 0) >= TRADE_OFFER_ANONYMOUS_PENDING_PER_ORG_HOURLY_MAX
+  ) {
+    return { status: "account-required" };
   }
   const wanted = await loadWantedCards(tx, scope, request.wantedScanIds);
   if (!wanted) return { status: "wanted-not-found" };

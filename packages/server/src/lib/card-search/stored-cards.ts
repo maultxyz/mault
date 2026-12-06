@@ -20,7 +20,12 @@ import {
 } from "drizzle-orm";
 import { db } from "../../db";
 import { cardImageVectors } from "../../db/schema";
-import { STORED_SEARCH_LIMIT } from "../constants/card-search";
+import {
+  CATALOG_SEARCH_MAX_OFFSET,
+  CATALOG_SEARCH_QUERY_MAX_LENGTH,
+  STORED_SEARCH_LIMIT,
+} from "../constants/card-search";
+
 import {
   applyCardPrices,
   applyLoadedCardPrices,
@@ -250,6 +255,23 @@ function rowMatchesAnyBranchSql(branches: SQL[]): SQL {
   return sql`${cardImageVectors.id} IN (${sql.join(branchIds, sql` UNION ALL `)})`;
 }
 
+function boundedCatalogSearchOffset(offset: number): number {
+  return Math.min(Math.max(offset, 0), CATALOG_SEARCH_MAX_OFFSET);
+}
+
+function boundedCatalogSearchQuery(query: string): string {
+  return query.slice(0, CATALOG_SEARCH_QUERY_MAX_LENGTH);
+}
+
+function nextCatalogSearchOffset(
+  offset: number,
+  pageSize: number,
+  hasMore: boolean,
+): number | null {
+  const nextOffset = offset + pageSize;
+  return hasMore && nextOffset <= CATALOG_SEARCH_MAX_OFFSET ? nextOffset : null;
+}
+
 async function searchStoredCards(
   resolved: ResolvedCardSearch,
   query: string,
@@ -286,7 +308,7 @@ async function searchStoredCards(
   });
   return {
     cards: await priceCardsByLanguage(adapter, gameKey, cards, lang),
-    nextOffset: hasMore ? offset + STORED_SEARCH_LIMIT : null,
+    nextOffset: nextCatalogSearchOffset(offset, STORED_SEARCH_LIMIT, hasMore),
   };
 }
 
@@ -444,7 +466,7 @@ async function searchCatalogCardsGroupedByNameUncached(
         card: pricedCards[index],
         printingCount,
       })),
-      nextOffset: hasMore ? offset + pageLimit : null,
+      nextOffset: nextCatalogSearchOffset(offset, pageLimit, hasMore),
     },
   };
 }
@@ -495,17 +517,23 @@ async function listCardPrintingsUncached(
     data: {
       cards: await applyCardPrices(adapter, { gameKey, lang }, cards),
       totalCount,
-      nextOffset: offset + CARD_PRINTINGS_PAGE_SIZE < totalCount ? offset + CARD_PRINTINGS_PAGE_SIZE : null,
+      nextOffset: nextCatalogSearchOffset(
+        offset,
+        CARD_PRINTINGS_PAGE_SIZE,
+        offset + CARD_PRINTINGS_PAGE_SIZE < totalCount,
+      ),
     },
   };
 }
 
 export function searchCards(
   resolved: ResolvedCardSearch,
-  query: string,
-  offset = 0,
+  requestedQuery: string,
+  requestedOffset = 0,
   setCode?: string,
 ): Promise<Result<CardSearchPage>> {
+  const query = boundedCatalogSearchQuery(requestedQuery);
+  const offset = boundedCatalogSearchOffset(requestedOffset);
   return cardSearchCache.get(
     catalogCacheKey([...resolvedSearchCacheKeyParts(resolved), query, offset, setCode]),
     () => searchCardsUncached(resolved, query, offset, setCode),
@@ -514,8 +542,9 @@ export function searchCards(
 
 export function searchCardSets(
   resolved: ResolvedCardSearch,
-  query: string,
+  requestedQuery: string,
 ): Promise<CardSetOption[]> {
+  const query = boundedCatalogSearchQuery(requestedQuery);
   return cardSetSearchCache.get(
     catalogCacheKey([...resolvedSearchCacheKeyParts(resolved), query]),
     () => searchCardSetsUncached(resolved, query),
@@ -524,11 +553,13 @@ export function searchCardSets(
 
 export function searchCatalogCardsGroupedByName(
   resolved: ResolvedCardSearch,
-  query: string,
-  offset = 0,
+  requestedQuery: string,
+  requestedOffset = 0,
   setCode?: string,
   pageLimit = STORED_SEARCH_LIMIT,
 ): Promise<Result<CatalogCardSearchPage>> {
+  const query = boundedCatalogSearchQuery(requestedQuery);
+  const offset = boundedCatalogSearchOffset(requestedOffset);
   return groupedCatalogSearchCache.get(
     catalogCacheKey([...resolvedSearchCacheKeyParts(resolved), query, offset, setCode, pageLimit]),
     () => searchCatalogCardsGroupedByNameUncached(resolved, query, offset, setCode, pageLimit),
@@ -537,8 +568,13 @@ export function searchCatalogCardsGroupedByName(
 
 export function listCardPrintings(
   resolved: ResolvedCardSearch,
-  printingsQuery: { cardId?: string; cardName?: string; offset: number },
+  requestedPrintingsQuery: { cardId?: string; cardName?: string; offset: number },
 ): Promise<Result<CardPrintingsPage>> {
+  const printingsQuery = {
+    cardId: requestedPrintingsQuery.cardId?.slice(0, CATALOG_SEARCH_QUERY_MAX_LENGTH),
+    cardName: requestedPrintingsQuery.cardName?.slice(0, CATALOG_SEARCH_QUERY_MAX_LENGTH),
+    offset: boundedCatalogSearchOffset(requestedPrintingsQuery.offset),
+  };
   return cardPrintingsCache.get(
     catalogCacheKey([
       resolved.gameKey,

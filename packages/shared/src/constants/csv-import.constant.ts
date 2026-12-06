@@ -108,6 +108,10 @@ export const CSV_IMPORT_SINGLE_ORDER_DEFAULT_NAME = "Imported order";
 
 export const CSV_IMPORT_NAME_MAX_LENGTH = 120;
 
+export const CSV_IMPORT_SOURCE_HEADERS_MAX = 1_000;
+
+export const CSV_IMPORT_SOURCE_HEADER_MAX_LENGTH = 500;
+
 export type CsvImportPresetKey = "shopify" | "tcgplayer";
 
 export const CSV_IMPORT_BUILT_IN_PRESETS: Record<

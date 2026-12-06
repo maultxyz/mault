@@ -15,7 +15,7 @@ export function DiscordNotificationSettings() {
   const notifyOnScan = useWatch({ control, name: "discordNotifyOnScan" });
   const disabled = isLoading || formState.isSubmitting || !canManageOrgSettings;
 
-  const canTest = isLinked && !isTesting && !isLoading;
+  const canTest = isLinked && canManageOrgSettings && !isTesting && !isLoading;
 
   return (
     <div className="flex flex-col gap-3 md:gap-2">

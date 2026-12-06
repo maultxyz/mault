@@ -64,7 +64,9 @@
       "rate-limited": "Trop de tentatives. Patientez un instant, puis réessayez.",
       "sign-in-failed": "Connexion impossible. Réessayez.",
       "email-in-use": "Un compte existe déjà avec cet e-mail. Connectez-vous plutôt.",
-      "sign-up-failed": "Impossible de créer votre compte. Réessayez."
+      "sign-up-failed": "Impossible de créer votre compte. Réessayez.",
+      "invite-required": "Ce serveur n'accepte les nouveaux comptes que sur invitation. Demandez au propriétaire d'une organisation d'inviter votre e-mail."
+
     },
     "createAccount": "Nouveau sur Mault ? Créer un compte",
     "forgotPassword": "Mot de passe oublié ?",

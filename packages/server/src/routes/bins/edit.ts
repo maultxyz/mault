@@ -4,6 +4,7 @@ import { SET_DESCRIPTION_MAX_LENGTH } from "@magic-vault/shared";
 import { authQuery } from "../../db";
 import { binSets } from "../../db/schema";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import { toBinSetName } from "../../lib/bin-set-limits";
 import { binSetNameTaken, loadSets } from "./shared";
 
 export const editBinSetRoute = new Hono<AppEnv>().put(
@@ -13,8 +14,11 @@ export const editBinSetRoute = new Hono<AppEnv>().put(
   async (c) => {
     const orgId = c.get("orgId");
     const guid = c.req.param("guid");
-    const body = await c.req.json<{ name: string; description?: unknown }>();
-    const name = body.name;
+    const body = await c.req.json<{ name?: unknown; description?: unknown }>();
+    const name = toBinSetName(body.name);
+    if (name === null) {
+      return c.json({ success: false, message: "Invalid preset." }, 400);
+    }
     const description =
       typeof body.description === "string"
         ? body.description.trim().slice(0, SET_DESCRIPTION_MAX_LENGTH)
@@ -33,7 +37,7 @@ export const editBinSetRoute = new Hono<AppEnv>().put(
       if (await binSetNameTaken(tx, orgId, target.gameId, name, guid)) {
         return {
           success: false,
-          message: `A set named "${name.trim()}" already exists.`,
+          message: `A set named "${name}" already exists.`,
           nameTaken: true,
         };
       }

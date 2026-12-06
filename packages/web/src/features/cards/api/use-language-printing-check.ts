@@ -42,6 +42,6 @@ export function useLanguagePrintingCheck({
   return {
     chooseLanguage,
     unavailableLanguage:
-      unavailableChoice?.scanId === scanId ? unavailableChoice.language : null,
+      unavailableChoice && unavailableChoice.scanId === scanId ? unavailableChoice.language : null,
   };
 }

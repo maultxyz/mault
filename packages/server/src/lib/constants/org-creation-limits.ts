@@ -1,0 +1,35 @@
+export const ORG_CREATION_LIMIT_LOCK_PREFIX = "org-creation-limit:";
+
+export const HOURLY_CREATION_WINDOW = "1 hour";
+export const DAILY_CREATION_WINDOW = "1 day";
+export const MONTHLY_CREATION_WINDOW = "30 days";
+
+export const BIN_SETS_PER_ORG_LIMIT = 5_000;
+export const BIN_SET_CREATIONS_PER_HOUR = 200;
+export const BINS_PER_BIN_SET_LIMIT = 64;
+
+export const SOUND_CLIP_CREATIONS_PER_30_DAYS = 200;
+
+export const IMPORT_TEMPLATES_PER_ORG_LIMIT = 200;
+export const IMPORT_TEMPLATE_CREATIONS_PER_HOUR = 100;
+
+export const DEVICES_PER_ORG_LIMIT = 100;
+export const DEVICE_CREATIONS_PER_DAY = 100;
+
+export const COLLECTIONS_PER_ORG_LIMIT = 2_000;
+export const COLLECTION_CREATIONS_PER_HOUR = 200;
+
+export const SHOP_CATALOGS_PER_ORG_LIMIT = 100;
+export const SHOP_CATALOG_CREATIONS_PER_HOUR = 50;
+
+export const API_KEY_CREATIONS_PER_DAY = 100;
+
+export const SOUND_RULES_PER_ORG_LIMIT = 1_000;
+export const SOUND_RULE_CREATIONS_PER_HOUR = 200;
+
+export const LED_RULES_PER_ORG_LIMIT = 500;
+export const LED_RULE_CREATIONS_PER_HOUR = 200;
+
+export const NOTIFICATION_RULE_CREATIONS_PER_HOUR = 200;
+
+export const SHOP_CATALOG_LINK_RESETS_PER_HOUR = 30;

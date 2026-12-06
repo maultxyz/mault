@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { CARD_IMAGE_PROXY_CACHE_CONTROL } from "../../lib/constants/card-search";
 import { ALLOWED_IMAGE_HOSTS } from "../../lib/constants/urls";
-import { fetchProxiedImage } from "../../lib/image-proxy-fetch";
+import { fetchCachedProxiedImage } from "../../lib/image-proxy-fetch";
 import type { AppEnv } from "../../middleware/auth";
 
 export const imageProxyRoute = new Hono<AppEnv>().get("/image-proxy", async (c) => {
@@ -21,7 +21,8 @@ export const imageProxyRoute = new Hono<AppEnv>().get("/image-proxy", async (c) 
     return c.json({ success: false, message: "Host not allowed." }, 400);
   }
 
-  const image = await fetchProxiedImage(
+  const image = await fetchCachedProxiedImage(
+    parsed.toString(),
     parsed.toString(),
     (candidate) =>
       candidate.protocol === "https:" &&

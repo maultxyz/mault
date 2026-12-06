@@ -3,7 +3,9 @@ import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { collections } from "../../db/schema";
 import {
+  collectionCreationLimitMessage,
   countLiveCollections,
+  isValidCollectionName,
 } from "../../lib/collection-limit";
 import { emitToOrg } from "../../lib/session-stream";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
@@ -23,6 +25,9 @@ export const addCollectionRoute = new Hono<AppEnv>().post(
       lang?: string;
       matchAllLanguages?: boolean;
     }>();
+    if (!isValidCollectionName(name)) {
+      return c.json({ success: false, message: "Invalid collection name." }, 400);
+    }
     const taken = await authQuery(c.get("jwtClaims"), (tx) =>
       collectionNameTaken(tx, orgId, name),
     );
@@ -44,6 +49,10 @@ export const addCollectionRoute = new Hono<AppEnv>().post(
           message: collectionLimitMessage(limit),
           upgradeRequired: true,
         };
+      }
+      const creationLimitMessage = await collectionCreationLimitMessage(tx, orgId);
+      if (creationLimitMessage) {
+        return { success: false, message: creationLimitMessage };
       }
       let gameId: number | null = null;
       if (gameGuid) {

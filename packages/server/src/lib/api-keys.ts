@@ -6,22 +6,16 @@ import {
   type OrgApiKey,
 } from "@magic-vault/shared";
 import { createHash, randomBytes } from "node:crypto";
-import { and, desc, eq, isNull, lt, or } from "drizzle-orm";
-import { db, type Transaction } from "../db";
+import { and, desc, eq, isNull } from "drizzle-orm";
+import type { Transaction } from "../db";
 import { orgApiKeys } from "../db/schema";
 import { getUserDisplayName } from "../middleware/auth";
 import {
-  API_KEY_LAST_USED_THROTTLE_MS,
   API_KEY_RANDOM_BYTES,
   API_KEY_VISIBLE_PREFIX_LENGTH,
   ORG_API_KEY_COLUMNS,
 } from "./constants/api-keys";
-import type {
-  GeneratedApiKey,
-  OrgApiKeyRow,
-  ResolvedApiKey,
-} from "./interfaces/api-keys";
-import { orgHasFeature } from "./plan-config";
+import type { GeneratedApiKey, OrgApiKeyRow } from "./interfaces/api-keys";
 
 export function hashApiKey(rawKey: string): string {
   return createHash("sha256").update(rawKey).digest("hex");
@@ -69,49 +63,4 @@ export async function loadOrgApiKeys(
     .where(and(eq(orgApiKeys.orgId, orgId), isNull(orgApiKeys.revokedAt)))
     .orderBy(desc(orgApiKeys.createdAt));
   return Promise.all(rows.map(toOrgApiKey));
-}
-
-export async function resolveApiKey(
-  keyHash: string,
-): Promise<ResolvedApiKey | null> {
-  return db.transaction(async (tx) => {
-    const [key] = await tx
-      .select({
-        id: orgApiKeys.id,
-        guid: orgApiKeys.guid,
-        orgId: orgApiKeys.orgId,
-        scope: orgApiKeys.scope,
-      })
-      .from(orgApiKeys)
-      .where(
-        and(
-          eq(orgApiKeys.keyHash, keyHash),
-          isNull(orgApiKeys.revokedAt),
-        ),
-      )
-      .limit(1);
-    if (!key) return null;
-    const now = new Date();
-    await tx
-      .update(orgApiKeys)
-      .set({ lastUsedAt: now })
-      .where(
-        and(
-          eq(orgApiKeys.id, key.id),
-          or(
-            isNull(orgApiKeys.lastUsedAt),
-            lt(
-              orgApiKeys.lastUsedAt,
-              new Date(now.getTime() - API_KEY_LAST_USED_THROTTLE_MS),
-            ),
-          ),
-        ),
-      );
-    return {
-      guid: key.guid,
-      orgId: key.orgId,
-      scope: toApiKeyScope(key.scope),
-      apiAccessAllowed: await orgHasFeature(tx, key.orgId, "apiAccess"),
-    };
-  });
 }

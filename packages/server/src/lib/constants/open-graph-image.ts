@@ -74,7 +74,13 @@ export const OPEN_GRAPH_CARDS_SHOWN_MAX = 3;
 
 export const OPEN_GRAPH_SOURCE_IMAGE_TIMEOUT_MS = 4_000;
 export const OPEN_GRAPH_SHARE_IMAGE_CACHE_TTL_MS = 5 * 60_000;
-export const OPEN_GRAPH_SHARE_IMAGE_CACHE_MAX_ENTRIES = 60;
+export const OPEN_GRAPH_SHARE_IMAGE_CACHE_MAX_ENTRIES = 300;
+export const OPEN_GRAPH_RENDER_RATE_LIMIT_REQUESTS = 10;
+export const OPEN_GRAPH_RENDER_RATE_LIMIT_WINDOW_MS = 10 * 60_000;
+export const OPEN_GRAPH_RENDER_RATE_LIMIT_MAX_ENTRIES = 10_000;
+export const OPEN_GRAPH_RENDER_RATE_LIMITED_MESSAGE =
+  "Too many preview images rendered for this link. Try again later.";
+
 export const OPEN_GRAPH_SHARE_IMAGE_CACHE_CONTROL = "public, max-age=300";
 export const OPEN_GRAPH_PAGE_IMAGE_CACHE_TTL_MS = 24 * 60 * 60_000;
 export const OPEN_GRAPH_PAGE_IMAGE_CACHE_CONTROL = "public, max-age=86400, immutable";
