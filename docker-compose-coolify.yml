@@ -26,6 +26,7 @@ services:
         condition: service_healthy
     environment:
       AUTH_PROVIDER: ${AUTH_PROVIDER:-local}
+      MAULT_HOSTING: ${MAULT_HOSTING:-}
       IMPERSONATION_SECRET: ${IMPERSONATION_SECRET:?Set IMPERSONATION_SECRET}
       WEB_URL: ${WEB_URL:?Set the public HTTPS origin}
       PORT: 3001
@@ -121,6 +122,7 @@ services:
     environment:
       VITE_API_URL: ${VITE_API_URL:-}
       VITE_AUTH_PROVIDER: ${VITE_AUTH_PROVIDER:-local}
+      MAULT_HOSTING: ${MAULT_HOSTING:-}
       VITE_NEON_AUTH_URL: ${VITE_NEON_AUTH_URL:-}
       VITE_NEON_DATA_API_URL: ${VITE_NEON_DATA_API_URL:-}
       VITE_APP_ENV: ${VITE_APP_ENV:-local}

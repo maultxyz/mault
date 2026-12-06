@@ -85,7 +85,8 @@ pnpm + Turborepo, one root `.env`:
 
 ### Auth and roles
 
-- `AUTH_PROVIDER` is `neon` (default) or `local` (`auth/index.ts`); route code never branches on it. Bearer tokens, never cookies. The active org lives in localStorage for both providers.
+- `AUTH_PROVIDER` is `neon` (default) or `local` (`auth/index.ts`); route code never branches on it.
+- Hosted-only features (billing, pricing, linked Pis, match validation, stats-sync receiver vs pusher) check `MAULT_HOSTING` (`hosted`/`self`, server `isHostedInstance()`, web `IS_HOSTED_INSTANCE`, Expo `IS_HOSTED_INSTANCE`), never `AUTH_PROVIDER`: self-hosters can run Neon. Unset falls back to `self` for `local`, `hosted` for `neon` (shared `resolveMaultHosting`). Bearer tokens, never cookies. The active org lives in localStorage for both providers.
 - Org routes: `requireAuth` -> `requireOrg` (`X-Org-Id` adds `org_id` to claims) -> `requireRole`/`requireOrgRole`. SSE (`routes/stream.ts`) rebuilds the same claims; without `org_id` every `orgRls` table reads empty.
 - Staff routes: `requireRole(...PLATFORM_STAFF_ROLES)`; card sync, card database tools, plans and developer stay `requireRole("admin")`. Web gates with `useRole().isStaff`, `AdminGuard`, `adminOnly`.
 - `ORG_SETTINGS_MANAGER_ONLY_KEYS` are owner/admin only: `PUT /org-settings` refuses a member only when one actually changes (clients resend whole drafts).
@@ -444,7 +445,7 @@ Install, updates and privileges:
 
 ### Other hosted features
 
-- Match validation is hosted-only (not mounted with `AUTH_PROVIDER=local`).
+- Match validation is hosted-only (not mounted with `MAULT_HOSTING=self`).
 - Stats sync: self-hosted instances push only daily scan counts to hosted (`/stats-sync`). Synced counts never enter `scan_stats` or platform stats; leaderboards include them only with `includeSelfHosted=true`.
 - What's new merges shared `RELEASE_FEATURE_HIGHLIGHTS` with staff `feature_highlights` (`lib/feature-highlight-selection.ts`). Uploaded media is `storage:<key>`, presigned on read; videos stay under nginx's 32 MB limit. Highlight text is i18n keys, so search is on-device.
 

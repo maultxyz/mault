@@ -5,6 +5,7 @@ export interface AppExtraConfig {
   webUrl: string;
   shortLinkUrl: string;
   authProvider: string;
+  maultHosting: string;
   neonAuthUrl: string;
 }
 

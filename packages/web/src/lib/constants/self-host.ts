@@ -166,7 +166,7 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
       },
       {
         key: "envNeon",
-        code: "AUTH_PROVIDER=neon\nVITE_AUTH_PROVIDER=neon\nDATABASE_SSL=true",
+        code: "AUTH_PROVIDER=neon\nVITE_AUTH_PROVIDER=neon\nMAULT_HOSTING=self\nDATABASE_SSL=true",
         hasNote: true,
         when: { auth: "neon" },
       },

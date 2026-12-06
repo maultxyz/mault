@@ -11,7 +11,7 @@ import {
 import { usePublicPricing } from "@/features/landing/api/use-public-pricing";
 import { useActiveSectionId } from "@/hooks/use-active-section-id";
 import { usePageMeta } from "@/hooks/use-page-meta";
-import { AUTH_PROVIDER } from "@/lib/constants/auth";
+import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
 import { FEATURE_GUIDES_ACTIVE_SECTION_OFFSET_PX } from "@/lib/constants/feature-guides";
 import { MARKETING_PAGE_PATHS } from "@/lib/constants/marketing-pages";
 import type { FeatureGuidePlanAvailability } from "@/lib/interfaces/feature-guides";
@@ -31,7 +31,7 @@ export default function FeatureGuidesPage() {
   });
 
   const availability: FeatureGuidePlanAvailability | null =
-    AUTH_PROVIDER !== "local" && pricingState.status === "loaded"
+    IS_HOSTED_INSTANCE && pricingState.status === "loaded"
       ? {
           configs: pricingState.pricing.plans,
           maxConnectedSorters: pricingState.pricing.maxConnectedSorters,

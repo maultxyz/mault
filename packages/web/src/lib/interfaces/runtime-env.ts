@@ -1,6 +1,7 @@
 export type RuntimeEnvKey =
   | "VITE_API_URL"
   | "VITE_AUTH_PROVIDER"
+  | "VITE_MAULT_HOSTING"
   | "VITE_NEON_AUTH_URL"
   | "VITE_NEON_AUTH_PROXY_PATH"
   | "VITE_NEON_DATA_API_URL"

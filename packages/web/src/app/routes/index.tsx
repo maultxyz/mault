@@ -11,7 +11,7 @@ import { PublicAnnouncementBanner } from "@/components/public-announcement-banne
 import { PublicNav } from "@/components/public-nav";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { useScrollToHash } from "@/hooks/use-scroll-to-hash";
-import { AUTH_PROVIDER } from "@/lib/constants/auth";
+import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
 import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
 import { useTranslation } from "react-i18next";
 
@@ -35,7 +35,7 @@ export default function LandingPage() {
         <LandingSupportedGames />
         <LandingFeatures />
         <LandingOpenSource />
-        {AUTH_PROVIDER !== "local" && <LandingPricing />}
+        {IS_HOSTED_INSTANCE && <LandingPricing />}
         <LandingCta />
       </main>
       <LandingFooter />

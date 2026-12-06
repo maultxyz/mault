@@ -24,7 +24,7 @@ import { useOrgApiKeys } from "@/features/integrations/api/use-org-api-keys";
 import { StatsSyncConnectionSection } from "@/features/integrations/components/stats-sync-connection-section";
 import { StatsSyncKeySection } from "@/features/integrations/components/stats-sync-key-section";
 import { WebhooksSection } from "@/features/integrations/components/webhooks-section";
-import { AUTH_PROVIDER } from "@/lib/constants/auth";
+import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
 import { API_REFERENCE_URL, PUBLIC_API_DOCS_URL } from "@/lib/constants/links";
 import {
   type OrgApiKey,
@@ -221,10 +221,10 @@ export function ApiKeysIntegration() {
           )}
         </SettingsSection>
         <WebhooksSection />
-        {AUTH_PROVIDER === "local" ? (
-          <StatsSyncConnectionSection />
-        ) : (
+        {IS_HOSTED_INSTANCE ? (
           <StatsSyncKeySection />
+        ) : (
+          <StatsSyncConnectionSection />
         )}
       </SettingsSections>
 

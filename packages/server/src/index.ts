@@ -72,6 +72,7 @@ import {
   selfHostedStatsSyncRouter,
 } from "./routes/stats-sync";
 import { matchValidationsRouter } from "./routes/match-validations";
+import { isHostedInstance } from "./lib/hosting";
 import { devicesRouter } from "./routes/devices";
 import { machinesRouter } from "./routes/machines";
 import { startPiHostMachineStatusPublisher } from "./lib/pi-scan/machine-status";
@@ -169,7 +170,7 @@ app.route("/collections", collectionsRouter);
 app.route("/overview", overviewRouter);
 app.route("/stats", statsRouter);
 app.route("/leaderboard", leaderboardRouter);
-if (process.env.AUTH_PROVIDER !== "local") {
+if (isHostedInstance()) {
   app.route("/match-validations", matchValidationsRouter);
   app.route("/stats-sync", hostedStatsSyncRouter);
 } else {

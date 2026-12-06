@@ -181,6 +181,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     webUrl: env("MOBILE_WEB_URL", "https://mault.xyz"),
     shortLinkUrl: env("MOBILE_SHORT_LINK_URL"),
     authProvider: env("MOBILE_AUTH_PROVIDER", env("AUTH_PROVIDER", "neon")),
+    maultHosting: env("MOBILE_MAULT_HOSTING", env("MAULT_HOSTING")),
     neonAuthUrl: env("MOBILE_NEON_AUTH_URL", env("VITE_NEON_AUTH_URL")),
     ...(easProjectId ? { eas: { projectId: easProjectId } } : {}),
   },

@@ -16,7 +16,7 @@ import {
 } from "@/features/integrations/api/stats-sync";
 import { SettingsSection } from "@/features/settings/components/settings-section";
 import { useActiveOrg } from "@/hooks/use-org";
-import { AUTH_PROVIDER } from "@/lib/constants/config";
+import { IS_HOSTED_INSTANCE } from "@/lib/constants/config";
 import { formatShortDate } from "@/lib/dates";
 
 function StatsSyncKeySettingsSection() {
@@ -193,5 +193,5 @@ function StatsSyncConnectionSettingsSection() {
 }
 
 export function StatsSyncSettingsSection() {
-  return AUTH_PROVIDER === "local" ? <StatsSyncConnectionSettingsSection /> : <StatsSyncKeySettingsSection />;
+  return IS_HOSTED_INSTANCE ? <StatsSyncKeySettingsSection /> : <StatsSyncConnectionSettingsSection />;
 }

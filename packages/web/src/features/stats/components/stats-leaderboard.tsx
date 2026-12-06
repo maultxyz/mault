@@ -29,7 +29,7 @@ import {
 } from "@/components/ui/table";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { leaderboardQueryOptions } from "@/features/stats/api/leaderboard";
-import { AUTH_PROVIDER } from "@/lib/constants/auth";
+import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
 import { SETTINGS_PATHS } from "@/lib/constants/settings";
 import {
   STATS_LEADERBOARD_SKELETON_COLUMNS,
@@ -59,7 +59,7 @@ function StatsLeaderboardContent({
   );
   const [hideSelfHosted, setHideSelfHosted] = useState(false);
   const canIncludeSelfHosted =
-    AUTH_PROVIDER !== "local" && leaderboardMetricCountsSelfHosted(metric);
+    IS_HOSTED_INSTANCE && leaderboardMetricCountsSelfHosted(metric);
   const {
     data: leaderboard,
     isLoading,
