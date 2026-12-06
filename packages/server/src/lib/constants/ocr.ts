@@ -31,6 +31,8 @@ export const PADDLE_OCR_BOX_THRESHOLD = 0.6;
 export const PADDLE_OCR_MIN_BOX_SIDE_PX = 3;
 export const PADDLE_OCR_UNCLIP_RATIO = 1.5;
 export const PADDLE_OCR_RECOGNITION_HEIGHT = 48;
+export const PADDLE_OCR_RECOGNITION_MEAN = [0.5, 0.5, 0.5];
+export const PADDLE_OCR_RECOGNITION_STD = [0.5, 0.5, 0.5];
 export const PADDLE_OCR_RECOGNITION_MIN_WIDTH = 16;
 export const PADDLE_OCR_RECOGNITION_MAX_WIDTH = 1600;
 export const PADDLE_OCR_SAME_LINE_MIN_OVERLAP = 0.5;
@@ -56,4 +58,5 @@ export const OCR_QUEUE_MAX_WAITING_SCAN_JOBS = parseInt(
 );
 
 export const OCR_RGB_CHANNELS = 3;
+export const OCR_PIXEL_VALUES = 256;
 export const OCR_ROTATION_BACKGROUND = { r: 0, g: 0, b: 0 };

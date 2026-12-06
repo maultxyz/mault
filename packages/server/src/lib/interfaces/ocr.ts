@@ -15,11 +15,6 @@ export interface OcrRectangle {
   height: number;
 }
 
-export interface RotatedOcrImage {
-  buffer: Buffer;
-  rectangle: OcrRectangle;
-}
-
 export interface OcrAnchor {
   box: OcrBox;
   text: string;
@@ -47,4 +42,16 @@ export interface OcrRgbPixels {
   data: Buffer;
   width: number;
   height: number;
+}
+
+export interface OcrRecognizedText {
+  text: string;
+  confidence: number;
+}
+
+export interface OcrTimings {
+  detectionPasses: number;
+  detectionMs: number;
+  recognizedBoxes: number;
+  recognitionMs: number;
 }
