@@ -39,7 +39,7 @@ import { cn } from "@/lib/utils";
 import { IconCoffee } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { Outlet, useLocation } from "react-router-dom";
-import { AUTH_PROVIDER } from "@/lib/constants/auth";
+import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
 import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
 import { RouteAnnouncer } from "@/components/route-announcer";
 import { RouteLoadingIndicator } from "@/components/route-loading-indicator";
@@ -131,7 +131,7 @@ export default function AppLayout() {
             <div className="ml-auto flex items-center gap-3 shrink-0">
               <KeyboardShortcutsButton />
               <FooterDivider />
-              {AUTH_PROVIDER !== "local" && <PlanBadge />}
+              {IS_HOSTED_INSTANCE && <PlanBadge />}
               <Tooltip>
                 <TooltipTrigger
                   render={

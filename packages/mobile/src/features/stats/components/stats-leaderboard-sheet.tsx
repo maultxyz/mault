@@ -26,7 +26,7 @@ import { SwitchRow } from "@/components/ui/switch-row";
 import { TabStrip } from "@/components/ui/tab-strip";
 import { leaderboardQueryOptions } from "@/features/stats/api/stats";
 import { useActiveOrgId } from "@/hooks/use-org";
-import { AUTH_PROVIDER } from "@/lib/constants/config";
+import { IS_HOSTED_INSTANCE } from "@/lib/constants/config";
 import { SPACING } from "@/lib/constants/theme";
 import { LIST_ROW_ICON_SIZE } from "@/lib/constants/ui";
 import type { StatsLeaderboardSheetProps } from "@/lib/interfaces/stats";
@@ -37,7 +37,7 @@ export function StatsLeaderboardSheet({ visible, onClose }: StatsLeaderboardShee
   const [metric, setMetric] = useState<LeaderboardMetric>(DEFAULT_LEADERBOARD_METRIC);
   const [period, setPeriod] = useState<LeaderboardPeriod>(DEFAULT_LEADERBOARD_PERIOD);
   const [hideSelfHosted, setHideSelfHosted] = useState(false);
-  const canIncludeSelfHosted = AUTH_PROVIDER !== "local" && leaderboardMetricCountsSelfHosted(metric);
+  const canIncludeSelfHosted = IS_HOSTED_INSTANCE && leaderboardMetricCountsSelfHosted(metric);
   const { data: leaderboard, isPending, isError } = useQuery({
     ...leaderboardQueryOptions(orgId, {
       metric,

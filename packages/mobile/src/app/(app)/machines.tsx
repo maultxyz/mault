@@ -23,7 +23,7 @@ import { MachinePageDots } from "@/features/machines/components/machine-page-dot
 import { MachinePanel } from "@/features/machines/components/machine-panel";
 import { useMachineStatuses } from "@/features/stream/api/use-app-stream";
 import { useTheme } from "@/hooks/use-theme";
-import { AUTH_PROVIDER } from "@/lib/constants/config";
+import { IS_HOSTED_INSTANCE } from "@/lib/constants/config";
 import { MACHINES_TABLET_MIN_WIDTH } from "@/lib/constants/machines";
 import { RASPBERRY_PIS_SETTINGS_ROUTE } from "@/lib/constants/raspberry-pis";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
@@ -153,7 +153,7 @@ export default function MachinesScreen() {
   const machines = useMachineStatuses();
   const { width } = useWindowDimensions();
   const isTablet = width >= MACHINES_TABLET_MIN_WIDTH;
-  const showsRaspberryPis = AUTH_PROVIDER !== "local";
+  const showsRaspberryPis = IS_HOSTED_INSTANCE;
 
   return (
     <Screen

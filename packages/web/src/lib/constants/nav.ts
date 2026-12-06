@@ -1,4 +1,4 @@
-import { AUTH_PROVIDER } from "@/lib/constants/auth";
+import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
 import { DOWNLOAD_PATH } from "@/lib/constants/download";
 import { SELF_HOST_PATH } from "@/lib/constants/self-host";
 import { SETTINGS_PATHS } from "@/lib/constants/settings";
@@ -130,7 +130,7 @@ export const PUBLIC_NAV_ENTRIES: PublicNavEntry[] = [
 ];
 
 const isPublicNavLinkVisible = (link: PublicNavLink) =>
-  !(link.isHostedOnly && AUTH_PROVIDER === "local");
+  !(link.isHostedOnly && !IS_HOSTED_INSTANCE);
 
 export const PUBLIC_NAV_VISIBLE_ENTRIES: PublicNavEntry[] = PUBLIC_NAV_ENTRIES.flatMap<PublicNavEntry>((entry) => {
   if (entry.kind === "link") return isPublicNavLinkVisible(entry) ? [entry] : [];

@@ -8,10 +8,12 @@ const WEBHOOK_SECRET = "whsec_test_secret";
 function withStripeEnvironment(t: test.TestContext) {
   const saved = {
     AUTH_PROVIDER: process.env.AUTH_PROVIDER,
+    MAULT_HOSTING: process.env.MAULT_HOSTING,
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
     STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
   };
   delete process.env.AUTH_PROVIDER;
+  delete process.env.MAULT_HOSTING;
   process.env.STRIPE_SECRET_KEY = "sk_test_webhook_route";
   process.env.STRIPE_WEBHOOK_SECRET = WEBHOOK_SECRET;
   t.after(() => {

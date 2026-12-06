@@ -1,3 +1,4 @@
+import "../src/lib/console-timestamps";
 import { and, asc, gt, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "../src/db";
 import { cardImageVectors } from "../src/db/schema";

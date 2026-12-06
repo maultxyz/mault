@@ -85,6 +85,7 @@ services:
       # only if serving the web and server on genuinely different origins.
       VITE_API_URL: ${VITE_API_URL:-}
       VITE_AUTH_PROVIDER: ${VITE_AUTH_PROVIDER:-neon}
+      MAULT_HOSTING: ${MAULT_HOSTING:-}
       # Only meaningful (and only need to be set in .env) for
       # VITE_AUTH_PROVIDER=neon - unused/empty is fine for local mode.
       VITE_NEON_AUTH_URL: ${VITE_NEON_AUTH_URL:-}

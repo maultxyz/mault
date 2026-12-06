@@ -101,6 +101,8 @@ Mault needs Postgres with pgvector and an identity provider, picked with `AUTH_P
 - **`neon`** (default, recommended for self-hosting): a hosted [Neon](https://neon.com) project. The free tier is enough. You get point-in-time restore instead of managing Postgres backups, plus email verification, password editing and social sign-in through Neon Auth.
 - **`local`**: fully self-hosted, with no outside services; you back up Postgres yourself. `docker-compose.yml` runs Postgres, the API, the web app and the API docs. A Raspberry Pi can host the same local-auth app from a prebuilt SD image or release bundle ([Raspberry Pi](#Raspberry-Pi-and-Orange-Pi-Zero-4)).
 
+`MAULT_HOSTING` / `VITE_MAULT_HOSTING` say whose instance it is, separately from the identity provider: `self` for your own install, `hosted` only for mault.xyz (billing, pricing pages, linked Pis, match validation and the stats-sync receiver). Unset means `hosted` with `neon` and `self` with `local`, so **set `MAULT_HOSTING=self` when self-hosting with Neon**. In Docker the web container also picks up `MAULT_HOSTING`, so one variable is enough there.
+
 Both read one `.env` in the repo root:
 
 ```bash
@@ -330,7 +332,7 @@ The API then registers each link's code with the shortener and re-registers ever
 4. Deploy. The API migrates before starting. To update, redeploy: Coolify fetches the latest compose file and pulls the current images.
 5. Under **Scheduled Tasks**, add the price sync: command `node packages/server/dist/scripts/sync-prices.js`, container `server`, frequency `0 4 * * *`.
 
-- **Neon (recommended):** also set `AUTH_PROVIDER` / `VITE_AUTH_PROVIDER` to `neon`, `DATABASE_SSL=true` and the Neon values, and run the migrations from a checkout before each deploy. Neon handles backups, so the `mault-postgres` volume then holds nothing you need.
+- **Neon (recommended):** also set `AUTH_PROVIDER` / `VITE_AUTH_PROVIDER` to `neon`, `MAULT_HOSTING=self`, `DATABASE_SSL=true` and the Neon values, and run the migrations from a checkout before each deploy. Neon handles backups, so the `mault-postgres` volume then holds nothing you need.
 - **Short links:** route a short domain to the **shortener** service on port 3003 and set `SHORT_LINK_BASE_URL`, `SHORT_LINK_TARGET_ORIGIN` and `SHORTENER_API_SECRET` (see [Link shortener](#link-shortener)); without them the shortener idles.
 - **Sorter size:** `SORTER_MAX_MODULES` (API, default and maximum 10) caps how many modules a sorter can be configured with. Past 5 modules a sorter needs a second PCA9685 at I2C address `0x41` and firmware 2.15.0+ (Pi controller pi-0.4.0); see `firmware/PROTOCOL.md`.
 - **Discord:** set `DISCORD_BOT_TOKEN`, `DISCORD_CLIENT_ID` and `BOT_API_SECRET` and redeploy; without them the bot idles.

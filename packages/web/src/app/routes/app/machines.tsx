@@ -5,7 +5,7 @@ import { MachinePageDots } from "@/features/machines/components/machine-page-dot
 import { MachinePanel } from "@/features/machines/components/machine-panel";
 import { MachinePicker } from "@/features/machines/components/machine-picker";
 import { Button } from "@/components/ui/button";
-import { AUTH_PROVIDER } from "@/lib/constants/auth";
+import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
 import { SETTINGS_PATHS } from "@/lib/constants/settings";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { HOME_PATH, MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
@@ -97,7 +97,7 @@ export default function MachinesPage() {
       description={t("empty.description")}
       className="m-4"
       action={
-        AUTH_PROVIDER !== "local" ? (
+        IS_HOSTED_INSTANCE ? (
           <Button variant="secondary" render={<Link to={SETTINGS_PATHS["raspberry-pis"]} />}>
             {t("raspberryPis")}
           </Button>

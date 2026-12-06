@@ -25,6 +25,7 @@ import {
   STATS_SYNC_USER_AGENT,
 } from "./constants/stats-sync";
 import { SCAN_OUTCOME_MATCHED, SCAN_OUTCOME_UNMATCHED } from "./constants/scan-stats";
+import { isHostedInstance } from "./hosting";
 import type {
   ScheduledStatsSyncConnection,
   StatsSyncRunOutcome,
@@ -293,7 +294,7 @@ async function loadScheduledConnections(): Promise<void> {
 }
 
 export function startStatsSyncSchedule(): void {
-  if (process.env.AUTH_PROVIDER !== "local") return;
+  if (isHostedInstance()) return;
   setTimeout(() => {
     loadScheduledConnections()
       .then(runDueStatsSyncs)

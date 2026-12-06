@@ -1,3 +1,4 @@
+import "../console-timestamps";
 import "../disable-onnx-telemetry";
 
 import type {

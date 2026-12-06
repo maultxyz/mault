@@ -18,13 +18,14 @@ import {
 import { registerMapCache } from "./cache-registry";
 import type { RecurringPriceInfo } from "./interfaces/subscription-summary";
 import { isLegacyPricingActive } from "./pricing-mode";
+import { isHostedInstance } from "./hosting";
 import { STRIPE_PRICE_CACHE_TTL_MS as PRICE_CACHE_TTL_MS } from "./constants/timing";
 
 let _stripe: Stripe | null = null;
 
 export function isBillingEnabled(): boolean {
   return (
-    process.env.AUTH_PROVIDER !== "local" && !!process.env.STRIPE_SECRET_KEY
+    isHostedInstance() && !!process.env.STRIPE_SECRET_KEY
   );
 }
 
