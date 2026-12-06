@@ -1,3 +1,4 @@
+import { IS_HOSTED_INSTANCE } from "@/lib/constants/config";
 import type { SettingsSectionLink, ThemeColorOption } from "@/lib/interfaces/settings";
 
 export const CONDITION_MULTIPLIER_INPUT_WIDTH = 96;
@@ -32,7 +33,7 @@ export const SETTINGS_SECTION_LINKS: SettingsSectionLink[] = [
   { path: "/settings/pricing", key: "pricing", icon: "stats" },
   { path: "/settings/organization", key: "organization", icon: "account" },
   { path: "/settings/profile-page", key: "profilePage", icon: "share" },
-  { path: "/settings/billing", key: "billing", icon: "check" },
+  ...(IS_HOSTED_INSTANCE ? [{ path: "/settings/billing", key: "billing", icon: "check" } as const] : []),
   { path: "/settings/sounds", key: "sounds", icon: "music" },
   { path: "/settings/led-rules", key: "ledRules", icon: "adjust" },
   { path: "/settings/notifications", key: "notifications", icon: "bell" },
