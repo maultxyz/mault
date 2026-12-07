@@ -20,6 +20,7 @@ export interface CollectionCardTileProps {
   onShowActions: (item: GroupedScannedCard) => void;
   showsListingState?: boolean;
   showsRouteReasons?: boolean;
+  showsPriceChangeSinceScan?: boolean;
   isSelecting?: boolean;
   isSelected?: boolean;
   onToggleSelected?: (item: GroupedScannedCard) => void;

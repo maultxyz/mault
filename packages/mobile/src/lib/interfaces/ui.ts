@@ -259,7 +259,7 @@ export interface CardRowProps {
 export interface CardTileProps {
   name: string;
   caption: string;
-  captionHighlight?: { text: string; tone: StatusTone } | null;
+  captionHighlight?: { text: string; tone: StatusTone; accessibilityText?: string } | null;
   extraCaptions?: readonly string[];
   imageUrl: string | null;
   placeholderUrl?: string | null;

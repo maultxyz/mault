@@ -48,6 +48,7 @@
     "cardmarketAvg": "Moyenne Cardmarket",
     "foilPrice": "Foil {{price}}",
     "priceAtScan": "Au scan {{price}}",
+    "priceChangeSinceScan": "{{change}} depuis le scan à {{price}}",
     "nonFoilPrice": "Non foil {{price}}",
     "avg30": "Moy. 30 jours",
     "market": "Marché",

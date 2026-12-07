@@ -56,6 +56,7 @@ export interface CardTileCaptionProps {
   card: Pick<PlayingCard, "name" | "rarity" | "set" | "setName" | "collectorNumber" | "lang">;
   language?: string | null;
   price?: number | null;
+  priceAtScan?: number | null;
   foilPrice?: number | null;
   nameAddon?: ReactNode;
   metaAddon?: ReactNode;

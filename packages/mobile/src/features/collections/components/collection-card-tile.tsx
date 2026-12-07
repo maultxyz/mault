@@ -1,5 +1,11 @@
 import { memo } from "react";
-import { cardReviewStatus, hasAlternativeMatches, isUnexpectedScanRoute, scanRouteReasonMessage } from "@magic-vault/shared";
+import {
+  cardReviewStatus,
+  hasAlternativeMatches,
+  isUnexpectedScanRoute,
+  priceChangeSinceScan,
+  scanRouteReasonMessage,
+} from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { CardTile } from "@/components/cards/card-tile";
@@ -16,6 +22,7 @@ export const CollectionCardTile = memo(function CollectionCardTile({
   onShowActions,
   showsListingState = false,
   showsRouteReasons = false,
+  showsPriceChangeSinceScan = false,
   isSelecting = false,
   isSelected = false,
   onToggleSelected,
@@ -25,7 +32,10 @@ export const CollectionCardTile = memo(function CollectionCardTile({
     showsRouteReasons && !item.isBinEmptied && isUnexpectedScanRoute(item.routeReason) && item.routeReason
       ? scanRouteReasonMessage(item.routeReason, item.binNumber)
       : null;
-  const price = pricing.priceOf(item.card, { isFoil: item.isFoil, foilType: item.foilType }, item.condition);
+  const finish = { isFoil: item.isFoil, foilType: item.foilType };
+  const price = pricing.priceOf(item.card, finish, item.condition);
+  const priceAtScan = showsPriceChangeSinceScan ? pricing.priceAtScanOf(item.card, finish, item.condition) : null;
+  const changeSinceScan = priceChangeSinceScan(priceAtScan, price);
   const reviewStatus = cardReviewStatus({
     hasAlternatives: hasAlternativeMatches(item),
     lowConfidenceMatch: !!item.lowConfidenceMatch,
@@ -37,6 +47,18 @@ export const CollectionCardTile = memo(function CollectionCardTile({
       <CardTile
         name={item.card.name}
         caption={price != null ? pricing.format(price) : `${item.card.set.toUpperCase()} #${item.card.collectorNumber}`}
+        captionHighlight={
+          changeSinceScan && priceAtScan != null
+            ? {
+                text: changeSinceScan.percentLabel,
+                tone: changeSinceScan.direction === "up" ? "success" : "destructive",
+                accessibilityText: t("priceTable.priceChangeSinceScan", {
+                  change: changeSinceScan.percentLabel,
+                  price: pricing.format(priceAtScan),
+                }),
+              }
+            : null
+        }
         {...cardArtSources(item.card.image)}
         isFoil={item.isFoil}
         foilType={item.foilType}

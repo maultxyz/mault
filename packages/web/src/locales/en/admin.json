@@ -994,6 +994,10 @@
       "routeReasons": {
         "name": "Route reasons",
         "description": "Saves why each sorted card went to its bin (the rule it matched, an override, an overflow, a copy limit, no matching rule, a low match, a pick list, auto-assign or the sort mode). Card details show the reason under the bin location, and scan tiles show a Rerouted badge when a full or copy-limited bin sent the card elsewhere. Only cards scanned while the flag is on have a reason. Web, Pi host and mobile app."
+      },
+      "gridPriceChange": {
+        "name": "Price change in grids",
+        "description": "Card grids show how much each copy's price has moved since it was scanned, next to its current price (green up, red down, with a + or - sign). Hovering shows the price at scan. Collection and storage grids on desktop and mobile web, and the mobile app collection grid."
       }
     }
   },

@@ -1,7 +1,8 @@
-import { hasAlternativeMatches } from "@magic-vault/shared";
+import { hasAlternativeMatches, priceChangeSinceScan } from "@magic-vault/shared";
 import { CardImage } from "@/components/card-image";
 import { useLongPress } from "@/hooks/use-long-press";
 import { usePriceSource } from "@/hooks/use-price-source";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import type { MobileCardTileProps } from "@/lib/interfaces/scanner";
 import { cn } from "@/lib/utils";
 import { IconCheck, IconHelpCircle } from "@tabler/icons-react";
@@ -15,12 +16,14 @@ export const MobileCardTile = memo(function MobileCardTile({
 }: MobileCardTileProps) {
   const { t } = useTranslation("scanner");
   const { handlers, consumeLongPress } = useLongPress(onLongPress);
-  const { priceOf, format } = usePriceSource();
-  const price = priceOf(
-    entry.card,
-    { isFoil: entry.isFoil, foilType: entry.foilType },
-    entry.condition,
-  );
+  const { priceOf, priceAtScanOf, format } = usePriceSource();
+  const showsPriceChangeSinceScan = useFeatureFlag("gridPriceChange");
+  const finish = { isFoil: entry.isFoil, foilType: entry.foilType };
+  const price = priceOf(entry.card, finish, entry.condition);
+  const priceAtScan = showsPriceChangeSinceScan
+    ? priceAtScanOf(entry.card, finish, entry.condition)
+    : null;
+  const changeSinceScan = priceChangeSinceScan(priceAtScan, price);
   const flagged = entry.lowConfidenceMatch || hasAlternativeMatches(entry);
   const awaitingReview = flagged && !entry.corrected;
 
@@ -78,6 +81,27 @@ export const MobileCardTile = memo(function MobileCardTile({
           {entry.card.name}
         </p>
         <p className="truncate text-xs text-foreground/70 tabular-nums">
+          {changeSinceScan && priceAtScan != null && (
+            <>
+              <span
+                className={cn(
+                  "font-semibold",
+                  changeSinceScan.direction === "up"
+                    ? "text-success-foreground"
+                    : "text-destructive-strong dark:text-destructive",
+                )}
+              >
+                <span className="sr-only">
+                  {t("cards:priceTable.priceChangeSinceScan", {
+                    change: changeSinceScan.percentLabel,
+                    price: format(priceAtScan),
+                  })}
+                </span>
+                <span aria-hidden="true">{changeSinceScan.percentLabel}</span>
+              </span>
+              {" · "}
+            </>
+          )}
           {price != null
             ? format(price)
             : `${entry.card.set.toUpperCase()} #${entry.card.collectorNumber}`}

@@ -299,7 +299,9 @@ export default function CollectionScreen() {
   );
 
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
-  const showsRouteReasons = useQuery(billingQueryOptions(orgId)).data?.featureFlags?.routeReasons === true;
+  const featureFlags = useQuery(billingQueryOptions(orgId)).data?.featureFlags;
+  const showsRouteReasons = featureFlags?.routeReasons === true;
+  const showsPriceChangeSinceScan = featureFlags?.gridPriceChange === true;
   const renderCardTile = useCallback(
     (item: GroupedScannedCard) => (
       <CollectionCardTile
@@ -312,6 +314,7 @@ export default function CollectionScreen() {
         onShowActions={setActionsEntry}
         showsListingState={canListOnMarketplaces}
         showsRouteReasons={showsRouteReasons}
+        showsPriceChangeSinceScan={showsPriceChangeSinceScan}
         isSelecting={selection.isSelecting}
         isSelected={selection.isSelected(item.scanIds?.length ? item.scanIds : [item.scanId])}
         onToggleSelected={toggleSelectedEntry}
@@ -324,6 +327,7 @@ export default function CollectionScreen() {
       prefetchCard,
       canListOnMarketplaces,
       showsRouteReasons,
+      showsPriceChangeSinceScan,
       selection.isSelecting,
       selection.isSelected,
       toggleSelectedEntry,

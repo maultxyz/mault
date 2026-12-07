@@ -994,6 +994,10 @@
       "routeReasons": {
         "name": "Motifs de tri",
         "description": "Enregistre pourquoi chaque carte triée est allée dans son bac (la règle correspondante, un bac prioritaire, un débordement, une limite de copies, aucune règle correspondante, une correspondance faible, une liste de préparation, l’attribution automatique ou le mode de tri). Le détail de la carte affiche le motif sous l’emplacement du bac, et les vignettes de scan affichent un badge Redirigée quand un bac plein ou à sa limite de copies a envoyé la carte ailleurs. Seules les cartes scannées avec le drapeau actif ont un motif. Web, hôte Pi et application mobile."
+      },
+      "gridPriceChange": {
+        "name": "Variation de prix dans les grilles",
+        "description": "Les grilles de cartes affichent, à côté du prix actuel, l'évolution du prix de chaque exemplaire depuis son scan (vert en hausse, rouge en baisse, avec un signe + ou -). Le survol affiche le prix au scan. Grilles des collections et du stockage sur le web (ordinateur et mobile) et grille des collections de l'app mobile."
       }
     }
   },

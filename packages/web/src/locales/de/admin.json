@@ -994,6 +994,10 @@
       "routeReasons": {
         "name": "Sortiergründe",
         "description": "Speichert, warum jede sortierte Karte in ihr Fach kam (die passende Regel, ein Vorrangfach, ein Überlauf, ein Kopienlimit, keine passende Regel, ein schwacher Treffer, eine Pick-Liste, automatische Zuweisung oder der Sortiermodus). Die Kartendetails zeigen den Grund unter der Fachposition, und Scan-Kacheln zeigen ein Umgeleitet-Abzeichen, wenn ein volles Fach oder ein Fach am Kopienlimit die Karte woandershin geschickt hat. Nur Karten, die bei aktivem Flag gescannt wurden, haben einen Grund. Web, Pi-Host und mobile App."
+      },
+      "gridPriceChange": {
+        "name": "Preisänderung in Rastern",
+        "description": "Kartenraster zeigen neben dem aktuellen Preis, wie stark sich der Preis jeder Kopie seit dem Scan verändert hat (grün steigend, rot fallend, mit + oder -). Beim Überfahren erscheint der Preis beim Scan. Sammlungs- und Lagerraster im Web auf Desktop und Mobilgeräten sowie das Sammlungsraster der mobilen App."
       }
     }
   },
