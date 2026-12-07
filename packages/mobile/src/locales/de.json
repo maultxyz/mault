@@ -280,6 +280,7 @@
     "clicks_other": "{{count}} Klicks"
   },
   "cards": {
+    "foil": "Foil",
     "bin": "Fach {{number}}",
     "needsCheck": "Prüfen",
     "rerouted": "Umgeleitet",

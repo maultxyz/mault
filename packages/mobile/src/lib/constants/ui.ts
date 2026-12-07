@@ -85,3 +85,13 @@ export const TOAST_FADE_MS = 160;
 export const EMPTY_STATE_ICON_SIZE = 56;
 export const PROGRESS_BAR_HEIGHT = 6;
 export const CHECKBOX_INDICATOR_SIZE = 24;
+
+export const FOIL_GRADIENT_STOPS = [
+  { offset: "0", color: "#e879f9" },
+  { offset: "0.5", color: "#22d3ee" },
+  { offset: "1", color: "#fcd34d" },
+] as const;
+
+export const FOIL_TEXT_COLOR = "#0a0a0a";
+
+export const FOIL_FRAME_WIDTH = 2;

@@ -1,4 +1,5 @@
 import { hasAlternativeMatches, LANGUAGE_LABELS } from "@magic-vault/shared";
+import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { useCardAlternativeMatches } from "@/features/collections/api/use-card-alternative-matches";
 import { useFoilOptions } from "@/features/cards/api/use-foil-options";
 import {
@@ -1261,9 +1262,7 @@ export function CardDetailPanel({
                   )
                 )}
                 {scanId && currentFoilType && (
-                  <Badge variant="secondary" className="shrink-0">
-                    {currentFoilType}
-                  </Badge>
+                  <FoilFinishBadge foilType={currentFoilType} className="shrink-0" />
                 )}
                 {scanId && currentStamp && (
                   <Badge variant="secondary" className="shrink-0">

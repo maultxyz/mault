@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import {
   Table,
   TableBody,
@@ -44,11 +45,7 @@ export function DeckImportPreviewTable({
                 <TableCell>
                   <span className="flex items-center gap-1.5">
                     <span className="truncate">{matched?.name ?? row.name}</span>
-                    {row.isFoil && (
-                      <Badge variant="outline">
-                        {t("importCsv.deckLink.table.foil")}
-                      </Badge>
-                    )}
+                    {row.isFoil && <FoilFinishBadge />}
                   </span>
                 </TableCell>
                 <TableCell>

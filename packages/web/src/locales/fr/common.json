@@ -1,8 +1,4 @@
 {
-  "topBar": {
-    "sortingSetup": "Réglages de tri",
-    "sortingInto": "Trie dans"
-  },
   "scanningSettingsHint": {
     "text": "Tu ne veux pas de cette demande ?",
     "link": "Désactive-la dans les réglages de scan."
@@ -638,7 +634,6 @@
       "showAll": "Tout afficher ({{count}})",
       "showLess": "Afficher moins",
       "unitPrice": "{{price}} l'unité",
-      "foil": "Foil",
       "placementStorage": "{{location}} · n° {{positions}}",
       "placementStorageNoPosition": "{{location}}",
       "placementBin_one": "{{collection}}, bac {{bins}}",

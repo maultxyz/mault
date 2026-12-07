@@ -264,6 +264,7 @@ export interface CardTileProps {
   imageUrl: string | null;
   placeholderUrl?: string | null;
   isFoil?: boolean;
+  foilType?: string | null;
   listedMarketplaceNames?: readonly string[];
   isReadyToList?: boolean;
   quantity?: number;
@@ -625,4 +626,12 @@ export interface SectionHeaderSkeletonProps {
 export interface StatTileSkeletonProps {
   hasIcon?: boolean;
   hasHint?: boolean;
+}
+
+export interface FoilGradientProps {
+  borderRadius: number;
+}
+
+export interface FoilPillProps {
+  foilType?: string | null;
 }

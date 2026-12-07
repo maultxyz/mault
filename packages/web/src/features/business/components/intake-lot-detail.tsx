@@ -1,4 +1,5 @@
 import { bulkJobLabel, bulkJobPercent } from "@magic-vault/shared";
+import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { SelectionActionBar } from "@/components/selection-action-bar";
 import { SetPricesAction } from "@/features/business/components/set-prices-action";
 import {
@@ -577,11 +578,7 @@ export function IntakeLotDetail({
                           {`, ${t("intake.belowMinimum.rowTitle")}`}
                         </span>
                       )}
-                      {entry.isFoil && (
-                        <span className="ml-1.5 text-xs text-foreground/70">
-                          {t("table.foil")}
-                        </span>
-                      )}
+                      {entry.isFoil && <FoilFinishBadge className="ml-1.5" />}
                     </TableCell>
                     <TableCell className="text-foreground/70">
                       {entry.card.set.toUpperCase()}{" "}

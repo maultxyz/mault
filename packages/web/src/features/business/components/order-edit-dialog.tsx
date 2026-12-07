@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import {
   Dialog,
   DialogContent,
@@ -129,11 +130,7 @@ export function OrderEditDialog({
                               {lineField.condition}
                             </span>
                           )}
-                          {lineField.isFoil && (
-                            <span className="ml-1.5 text-xs text-foreground/70">
-                              {t("table.foil")}
-                            </span>
-                          )}
+                          {lineField.isFoil && <FoilFinishBadge className="ml-1.5" />}
                         </span>
                         <Input
                           className="w-28"

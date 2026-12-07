@@ -1,8 +1,4 @@
 {
-  "topBar": {
-    "sortingSetup": "Sorting setup",
-    "sortingInto": "Sorting into"
-  },
   "scanningSettingsHint": {
     "text": "Don't want this prompt?",
     "link": "Turn it off in Scanning settings."
@@ -638,7 +634,6 @@
       "showAll": "Show all {{count}}",
       "showLess": "Show less",
       "unitPrice": "{{price}} each",
-      "foil": "Foil",
       "placementStorage": "{{location}} · #{{positions}}",
       "placementStorageNoPosition": "{{location}}",
       "placementBin_one": "{{collection}}, bin {{bins}}",

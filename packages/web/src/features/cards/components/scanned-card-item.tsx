@@ -4,6 +4,7 @@ import {
   CARD_TILE_SELECT_CHECKBOX_VISIBILITY_CLASS,
   NEW_CARD_ANIMATION_WINDOW_MS,
 } from "@/lib/constants/card-grid";
+import { FOIL_FRAME_CLASS } from "@/lib/constants/ui";
 import { formatMatchPercent, isConfidentMatchPercent } from "@/lib/match-percent";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -111,10 +112,17 @@ export const ScannedCardItem = memo(function ScannedCardItem({
       >
         {reviewLabel && <span className="sr-only">{reviewLabel}</span>}
         {reroutedLabel && <span className="sr-only">{reroutedLabel}</span>}
-        <div className="aspect-[2.5/3.5] rounded-lg overflow-hidden relative">
+        <div
+          className={cn(
+            "aspect-[2.5/3.5] rounded-lg overflow-hidden relative",
+            isFoil && FOIL_FRAME_CLASS,
+          )}
+        >
           {(isFoil || hasMarketplaceListings) && (
             <div className="absolute top-1 left-1 z-20 flex items-center gap-1">
-              {isFoil && <FoilFinishBadge foilType={foilType} />}
+              {isFoil && (
+                <FoilFinishBadge foilType={foilType} className="shadow-md" />
+              )}
               <MarketplaceListedBadges
                 listings={marketplaceListings}
                 isReadyToList={isReadyToList}
@@ -211,7 +219,7 @@ export const ScannedCardItem = memo(function ScannedCardItem({
             src={card.image?.normal || card.image?.small}
             placeholderSrc={card.image?.small}
             alt={card.name}
-            className="bg-transparent"
+            className={cn("bg-transparent", isFoil && "rounded-md")}
           />
           {giftReveal && (
             <ScanGiftWrap key={giftReveal.scanId} reveal={giftReveal} variant="tile" />

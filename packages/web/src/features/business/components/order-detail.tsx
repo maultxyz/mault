@@ -1,4 +1,5 @@
 import { CompactPrice } from "@/components/compact-value";
+import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { Callout } from "@/components/callout";
 import { CardThumbnail } from "@/components/card-thumbnail";
 import { DeleteDialog } from "@/components/delete-dialog";
@@ -347,11 +348,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
                         )}
                         <TableCell className="max-w-72 truncate font-medium">
                           {orderLineLabel(line)}
-                          {line.isFoil && (
-                            <span className="ml-1.5 text-xs text-foreground/70">
-                              {t("table.foil")}
-                            </span>
-                          )}
+                          {line.isFoil && <FoilFinishBadge className="ml-1.5" />}
                         </TableCell>
                         <TableCell>{line.condition ?? "-"}</TableCell>
                         <TableCell className="text-right tabular-nums">
@@ -450,11 +447,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
                                     set: entry.card.set.toUpperCase(),
                                     number: entry.card.collectorNumber,
                                   })}
-                                  {entry.isFoil && (
-                                    <span className="ml-1.5 text-xs text-foreground/70">
-                                      {t("table.foil")}
-                                    </span>
-                                  )}
+                                  {entry.isFoil && <FoilFinishBadge className="ml-1.5" />}
                                 </p>
                                 <p className="truncate text-xs text-foreground/70">
                                   {entry.locationName

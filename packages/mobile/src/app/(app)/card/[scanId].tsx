@@ -6,6 +6,7 @@ import {
   rarityLabel,
   scanRouteReasonMessage,
 } from "@magic-vault/shared";
+import { FoilPill } from "@/components/cards/foil-pill";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
@@ -836,6 +837,7 @@ export default function CardDetailScreen() {
             {entry ? (
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm, alignItems: "center" }}>
                 {!isReviewed && canConfirm ? <Pill tone="warning" label={t("cards.needsReview")} /> : null}
+                {draftFoil ? <FoilPill foilType={draftFoil} /> : null}
                 {storage.data ? (
                   <PillButton
                     icon="storage"

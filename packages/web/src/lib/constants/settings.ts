@@ -29,17 +29,6 @@ export const SETTINGS_PATHS = {
   "raspberry-pis": "/app/settings/raspberry-pis",
 } as const;
 
-export const SORTING_TARGET_HIDDEN_PATHS: readonly string[] = [
-  SETTINGS_PATHS.general,
-  SETTINGS_PATHS.organization,
-  SETTINGS_PATHS.profile,
-  SETTINGS_PATHS.billing,
-  SETTINGS_PATHS.pricing,
-  SETTINGS_PATHS.business,
-  SETTINGS_PATHS.notifications,
-  SETTINGS_PATHS.integrations,
-];
-
 export const SETTINGS_SECTIONS = [
   { path: "general", icon: IconAdjustments, labelKey: "sections.general" },
   {

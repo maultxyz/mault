@@ -1,10 +1,9 @@
 import { CardImage } from "@/components/card-image";
+import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { Badge } from "@/components/ui/badge";
 import type { CardReservationCardSummaryProps } from "@/lib/interfaces/card-reservations";
-import { useTranslation } from "react-i18next";
 
 export function CardReservationCardSummary({ card }: CardReservationCardSummaryProps) {
-  const { t } = useTranslation("cards");
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2">
       <CardImage
@@ -24,7 +23,7 @@ export function CardReservationCardSummary({ card }: CardReservationCardSummaryP
         </span>
         <span className="mt-0.5 flex flex-wrap gap-1">
           <Badge variant="secondary">{card.condition}</Badge>
-          {card.isFoil && <Badge variant="secondary">{card.foilType ?? t("foil")}</Badge>}
+          {card.isFoil && <FoilFinishBadge foilType={card.foilType} />}
         </span>
       </div>
     </div>

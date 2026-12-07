@@ -1,8 +1,4 @@
 {
-  "topBar": {
-    "sortingSetup": "Sortier-Einstellungen",
-    "sortingInto": "Sortiert in"
-  },
   "scanningSettingsHint": {
     "text": "Du möchtest diese Abfrage nicht?",
     "link": "Schalte sie in den Scan-Einstellungen aus."
@@ -638,7 +634,6 @@
       "showAll": "Alle {{count}} anzeigen",
       "showLess": "Weniger anzeigen",
       "unitPrice": "je {{price}}",
-      "foil": "Foil",
       "placementStorage": "{{location}} · #{{positions}}",
       "placementStorageNoPosition": "{{location}}",
       "placementBin_one": "{{collection}}, Fach {{bins}}",

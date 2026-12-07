@@ -1,4 +1,4 @@
-import { FOIL_GRADIENT_CLASS } from "@/lib/constants/ui";
+import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { CardImage } from "@/components/card-image";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -23,10 +23,7 @@ import { useShiftClick } from "@/hooks/use-shift-click";
 import { usePriceSource } from "@/hooks/use-price-source";
 import type { ScannedCardTableProps } from "@/lib/interfaces/cards";
 import { cn, matchPercent as getMatchPercent } from "@/lib/utils";
-import {
-  IconDownload,
-  IconSparkles,
-} from "@tabler/icons-react";
+import { IconDownload } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useRarityGameKey } from "@/hooks/use-rarity-game-key";
 import { raritySwatch } from "@/lib/card-swatches";
@@ -161,14 +158,7 @@ export function ScannedCardTable({
                     isReviewed={row.isReviewed}
                   />
                   {row.isFoil && (
-                    <span
-                      className={cn("shrink-0 rounded-full p-0.5", FOIL_GRADIENT_CLASS)}
-                      title={row.foilType ?? t("foil")}
-                      role="img"
-                      aria-label={row.foilType ?? t("foil")}
-                    >
-                      <IconSparkles className="size-3 text-white" />
-                    </span>
+                    <FoilFinishBadge foilType={row.foilType} className="shrink-0" />
                   )}
                   {row.isDownloaded && (
                     <span

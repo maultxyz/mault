@@ -2,15 +2,13 @@ import { CardImage } from "@/components/card-image";
 import { RarityBadge } from "@/components/rarity-badge";
 import { Badge } from "@/components/ui/badge";
 import { usePublicCardPrice } from "@/features/public-cards/api/use-public-card-price";
-import { FOIL_GRADIENT_CLASS } from "@/lib/constants/ui";
+import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
+import { FOIL_FRAME_CLASS } from "@/lib/constants/ui";
 import type { WatchDisplayCardProps } from "@/lib/interfaces/public-cards";
 import { cn } from "@/lib/utils";
 import { DEFAULT_CARD_LANGUAGE, scanLanguage } from "@magic-vault/shared";
-import { IconSparkles } from "@tabler/icons-react";
-import { useTranslation } from "react-i18next";
 
 export function WatchDisplayHero({ entry, showsPrices }: WatchDisplayCardProps) {
-  const { t } = useTranslation("cards");
   const { formattedPrice } = usePublicCardPrice(entry);
   const language = scanLanguage(entry);
   const showsLanguage = language !== (entry.card.lang || DEFAULT_CARD_LANGUAGE);
@@ -18,12 +16,18 @@ export function WatchDisplayHero({ entry, showsPrices }: WatchDisplayCardProps) 
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center gap-4 animate-in fade-in zoom-in-95 duration-500 motion-reduce:animate-none 2xl:gap-6">
       <div className="flex min-h-0 w-full flex-1 justify-center">
-        <div className="relative aspect-[2.5/3.5] w-full max-w-full overflow-hidden rounded-xl shadow-popover md:h-full md:w-auto">
+        <div
+          className={cn(
+            "relative aspect-[2.5/3.5] w-full max-w-full overflow-hidden rounded-xl shadow-popover md:h-full md:w-auto",
+            entry.isFoil && cn(FOIL_FRAME_CLASS, "p-1"),
+          )}
+        >
           <CardImage
             src={entry.card.image?.normal || entry.card.image?.small}
             placeholderSrc={entry.card.image?.small}
             alt={entry.card.name}
             loading="eager"
+            className={cn(entry.isFoil && "rounded-lg")}
           />
         </div>
       </div>
@@ -41,10 +45,7 @@ export function WatchDisplayHero({ entry, showsPrices }: WatchDisplayCardProps) 
         <div className="flex flex-wrap items-center justify-center gap-2">
           <Badge variant="secondary">{entry.condition}</Badge>
           {entry.isFoil && (
-            <Badge className={cn("text-white", FOIL_GRADIENT_CLASS)}>
-              <IconSparkles aria-hidden />
-              {entry.foilType ?? t("foil")}
-            </Badge>
+            <FoilFinishBadge foilType={entry.foilType} />
           )}
           {showsLanguage && <Badge variant="secondary">{language.toUpperCase()}</Badge>}
         </div>

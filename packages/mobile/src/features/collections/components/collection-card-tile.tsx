@@ -38,6 +38,8 @@ export const CollectionCardTile = memo(function CollectionCardTile({
         name={item.card.name}
         caption={price != null ? pricing.format(price) : `${item.card.set.toUpperCase()} #${item.card.collectorNumber}`}
         {...cardArtSources(item.card.image)}
+        isFoil={item.isFoil}
+        foilType={item.foilType}
         quantity={item.quantity}
         listedMarketplaceNames={listedMarketplaceNames(showsListingState ? item.marketplaceListings : null)}
         isReadyToList={showsListingState && item.isReadyToList}

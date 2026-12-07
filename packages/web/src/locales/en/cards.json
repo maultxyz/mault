@@ -690,7 +690,6 @@
         "card": "Card",
         "set": "Set",
         "status": "Status",
-        "foil": "Foil",
         "anySet": "Any printing",
         "matched": "Matched",
         "notFound": "Not found"

@@ -64,6 +64,10 @@ export const ICON_BADGE_TONE_CLASS = {
 export const FOIL_GRADIENT_CLASS =
   "bg-gradient-to-br from-fuchsia-400 via-cyan-400 to-amber-300";
 
+export const FOIL_BADGE_CLASS = `${FOIL_GRADIENT_CLASS} font-semibold text-neutral-950`;
+
+export const FOIL_FRAME_CLASS = `${FOIL_GRADIENT_CLASS} p-0.5`;
+
 export const GITHUB_STAR_PILL_CLASS =
   "inline-flex items-center gap-0.5 rounded-full border bg-foreground/6 px-1.5 text-2xs text-foreground/80";
 
