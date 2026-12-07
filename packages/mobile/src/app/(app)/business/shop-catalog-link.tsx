@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Share, View } from "react-native";
+import { View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -15,6 +15,7 @@ import { usePanelWidth } from "@/hooks/use-panel-width";
 import { useTheme } from "@/hooks/use-theme";
 import { QR_CODE_MAX_SIZE } from "@/lib/constants/share-links";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
+import { shareLink } from "@/lib/share-link";
 
 export default function ShopCatalogLinkScreen() {
   const { t } = useTranslation();
@@ -37,7 +38,7 @@ export default function ShopCatalogLinkScreen() {
       <PinnedActionsLayout
         actions={
           linkUrl ? (
-            <Button size="lg" icon="share" label={t("shareLink.share")} onPress={() => void Share.share({ message: linkUrl, url: linkUrl })} />
+            <Button size="lg" icon="share" label={t("shareLink.share")} onPress={() => void shareLink(linkUrl)} />
           ) : null
         }
       >

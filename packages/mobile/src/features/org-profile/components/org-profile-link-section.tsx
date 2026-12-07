@@ -1,7 +1,7 @@
 import * as Clipboard from "expo-clipboard";
 import { Controller, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Linking, Share, View } from "react-native";
+import { Linking, View } from "react-native";
 import { buildOrgProfileUrl, ORG_PROFILE_HANDLE_MAX_LENGTH } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { ORG_PROFILE_HANDLE_PREFIX } from "@/lib/constants/org-profile";
 import { SPACING } from "@/lib/constants/theme";
 import { translateFormErrorMessage } from "@/lib/form-validation";
 import type { OrgProfileLinkSectionProps } from "@/lib/interfaces/org-profile";
+import { shareLink } from "@/lib/share-link";
 
 export function OrgProfileLinkSection({ control, disabled, savedProfile }: OrgProfileLinkSectionProps) {
   const { t } = useTranslation();
@@ -81,7 +82,7 @@ export function OrgProfileLinkSection({ control, disabled, savedProfile }: OrgPr
             variant="secondary"
             icon="share"
             label={t("settings.orgProfile.link.share")}
-            onPress={() => void Share.share({ message: publishedUrl, url: publishedUrl })}
+            onPress={() => void shareLink(publishedUrl)}
           />
           <Button
             variant="secondary"
