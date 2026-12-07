@@ -226,6 +226,7 @@
     "sortHeading": "Trier",
     "filterHeading": "Filtrer",
     "done": "Terminé",
+    "shareLink": "Partager un lien",
     "viewOptions": "Options d'affichage",
     "displayHeading": "Affichage",
     "cardSize": "Taille des cartes",
@@ -243,6 +244,7 @@
     "showUnmatched": "Afficher uniquement les cartes non reconnues"
   },
   "scannedCardItem": {
+    "needsCheck": "À vérifier",
     "multipleMatchesTooltip": "Plusieurs correspondances proches - appuie pour vérifier",
     "multipleMatchesResolvedTooltip": "Plusieurs correspondances proches, vérifiée",
     "lowConfidenceTooltip": "Correspondance incertaine : reconnue uniquement par le nom de la carte, ou la correspondance d'image est sous le seuil de correspondance faible. Touche pour vérifier",

@@ -12,16 +12,11 @@ import { OrgSwitcher } from "@/features/companies/components/org-switcher";
 import { useDesktopTitleBar } from "@/hooks/use-desktop-title-bar";
 import { DESKTOP_TITLE_BAR_CLASS } from "@/lib/constants/ui";
 import { cn } from "@/lib/utils";
-
-function BreadcrumbSeparator() {
-  return (
-    <span aria-hidden className="shrink-0 text-foreground/30">
-      /
-    </span>
-  );
-}
+import { Separator } from "@/components/ui/separator";
+import { useTranslation } from "react-i18next";
 
 export function AppTopBar() {
+  const { t } = useTranslation("common");
   const isDesktopTitleBar = useDesktopTitleBar();
   return (
     <header
@@ -33,13 +28,21 @@ export function AppTopBar() {
       <BrandBadge />
       <div className="ml-8.25 flex min-w-0 flex-1 items-center gap-1">
         <OrgSwitcher />
-        <BreadcrumbSeparator />
-        <StationMenu />
-        <StationAttentionButton />
-        <BreadcrumbSeparator />
-        <CollectionMenu />
-        <BreadcrumbSeparator />
-        <PresetMenu />
+        <Separator orientation="vertical" className="mx-1 my-2.5" />
+        <div
+          role="group"
+          aria-label={t("topBar.sortingSetup")}
+          className="flex min-w-0 items-center gap-1"
+        >
+          <StationMenu />
+          <StationAttentionButton />
+          <Separator orientation="vertical" className="mx-1 my-2.5" />
+          <span className="hidden shrink-0 text-xs text-foreground/70 lg:inline">
+            {t("topBar.sortingInto")}
+          </span>
+          <CollectionMenu />
+          <PresetMenu />
+        </div>
       </div>
       {MATCH_VALIDATIONS_ENABLED && (
         <div className="ml-auto flex shrink-0 items-center pr-1">

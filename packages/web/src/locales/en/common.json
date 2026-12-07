@@ -1,4 +1,8 @@
 {
+  "topBar": {
+    "sortingSetup": "Sorting setup",
+    "sortingInto": "Sorting into"
+  },
   "scanningSettingsHint": {
     "text": "Don't want this prompt?",
     "link": "Turn it off in Scanning settings."
@@ -157,6 +161,7 @@
     "chooseFile": "Choose file"
   },
   "unsavedChanges": {
+    "short": "Unsaved changes",
     "message": "You have unsaved changes",
     "discard": "Discard",
     "save": "Save",

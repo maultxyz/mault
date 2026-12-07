@@ -226,6 +226,7 @@
     "sortHeading": "Sortieren",
     "filterHeading": "Filtern",
     "done": "Fertig",
+    "shareLink": "Link teilen",
     "viewOptions": "Ansichtsoptionen",
     "displayHeading": "Anzeige",
     "cardSize": "Kartengröße",
@@ -243,6 +244,7 @@
     "showUnmatched": "Nur nicht erkannte Karten anzeigen"
   },
   "scannedCardItem": {
+    "needsCheck": "Prüfen",
     "multipleMatchesTooltip": "Mehrere ähnliche Treffer - zum Überprüfen tippen",
     "multipleMatchesResolvedTooltip": "Mehrere ähnliche Treffer, geprüft",
     "lowConfidenceTooltip": "Unsicherer Treffer: nur über den Kartennamen erkannt oder der Bildtreffer lag unter der Schwelle für schwache Treffer. Zum Prüfen tippen",

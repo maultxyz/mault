@@ -281,6 +281,7 @@
   },
   "cards": {
     "bin": "Bin {{number}}",
+    "needsCheck": "Check",
     "needsReview": "Needs review",
     "reviewed": "Reviewed",
     "cardActions": "Card actions",

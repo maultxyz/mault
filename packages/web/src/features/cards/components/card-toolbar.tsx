@@ -12,6 +12,7 @@ import { WatcherStack } from "@/components/ui/watcher-stack";
 import { CardViewOptionsDrawer } from "@/features/cards/components/card-view-options-drawer";
 import { CardSearchInput } from "@/features/cards/components/card-search-input";
 import { ClearCardQueryButton } from "@/features/cards/components/clear-card-query-button";
+import { ButtonGroup } from "@/components/ui/button-group";
 import type { CardToolbarProps } from "@/lib/interfaces/cards";
 import {
   IconCheckbox,
@@ -20,6 +21,7 @@ import {
   IconFileImport,
   IconListCheck,
   IconPhotoUp,
+  IconShare,
   IconTrash,
 } from "@tabler/icons-react";
 import { useState } from "react";
@@ -62,7 +64,7 @@ export function CardToolbar({
   scanTimeline,
   onScanTimelineChange,
   leading,
-  extraActions,
+  onShareLink,
   onAddCard,
   onQuickAdd,
   onImportScans,
@@ -71,6 +73,7 @@ export function CardToolbar({
   const { t } = useTranslation("cards");
   const [clearAllDialogOpen, setClearAllDialogOpen] = useState(false);
   const hasMoreActions =
+    !!onShareLink ||
     !!onToggleSelectAll ||
     !!onExport ||
     !!onImportScans ||
@@ -90,39 +93,58 @@ export function CardToolbar({
           onChange={onSearchChange}
           isLoading={isLoadingCards}
         />
-        <ClearCardQueryButton
-          searchQuery={searchQuery}
-          activeFilterCount={activeFilterCount}
-          onClear={() => {
-            onSearchChange("");
-            onFiltersChange(EMPTY_CARD_FILTERS);
-          }}
-        />
-        <CardViewOptionsDrawer
-          sortKey={sortKey}
-          onSortChange={onSortChange}
-          sortableFields={sortableFields}
-          activeFilters={activeFilters}
-          onFiltersChange={onFiltersChange}
-          activeFilterCount={activeFilterCount}
-          availableRarities={availableRarities ?? []}
-          availableColors={availableColors ?? []}
-          availableFoilTypes={availableFoilTypes ?? []}
-          filterFacets={filterFacets}
-          binCount={binCount}
-          openBuyGuid={openBuyGuid}
-          unmatchedCount={unmatchedCount}
-          onShowUnmatched={onShowUnmatched}
-          viewMode={viewMode}
-          onViewModeChange={onViewModeChange}
-          density={density}
-          onDensityChange={onDensityChange}
-          groupDuplicates={groupDuplicates}
-          onGroupDuplicatesChange={onGroupDuplicatesChange}
-          scanTimeline={scanTimeline}
-          onScanTimelineChange={onScanTimelineChange}
-        />
-        {extraActions}
+        <ButtonGroup className="shrink-0">
+          <CardViewOptionsDrawer
+            sortKey={sortKey}
+            onSortChange={onSortChange}
+            sortableFields={sortableFields}
+            activeFilters={activeFilters}
+            onFiltersChange={onFiltersChange}
+            activeFilterCount={activeFilterCount}
+            availableRarities={availableRarities ?? []}
+            availableColors={availableColors ?? []}
+            availableFoilTypes={availableFoilTypes ?? []}
+            filterFacets={filterFacets}
+            binCount={binCount}
+            openBuyGuid={openBuyGuid}
+            unmatchedCount={unmatchedCount}
+            onShowUnmatched={onShowUnmatched}
+            viewMode={viewMode}
+            onViewModeChange={onViewModeChange}
+            density={density}
+            onDensityChange={onDensityChange}
+            groupDuplicates={groupDuplicates}
+            onGroupDuplicatesChange={onGroupDuplicatesChange}
+            scanTimeline={scanTimeline}
+            onScanTimelineChange={onScanTimelineChange}
+          />
+          <ClearCardQueryButton
+            searchQuery={searchQuery}
+            activeFilterCount={activeFilterCount}
+            onClear={() => {
+              onSearchChange("");
+              onFiltersChange(EMPTY_CARD_FILTERS);
+            }}
+          />
+        </ButtonGroup>
+        {showReview && (
+          <Button
+            variant="outline"
+            className="shrink-0"
+            title={t("cardToolbar.reviewCards")}
+            onClick={onStartReview}
+          >
+            <IconListCheck />
+            {t("cardToolbar.reviewCount", { count: needsReviewCount })}
+          </Button>
+        )}
+        {onAddCard && (
+          <AddCardButtonGroup
+            onAddCard={onAddCard}
+            onQuickAdd={onQuickAdd}
+            className="shrink-0"
+          />
+        )}
         {hasMoreActions && (
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -140,6 +162,12 @@ export function CardToolbar({
               <IconDots />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
+              {onShareLink && (
+                <DropdownMenuItem onClick={onShareLink}>
+                  <IconShare />
+                  {t("cardToolbar.shareLink")}
+                </DropdownMenuItem>
+              )}
               {onToggleSelectAll && (
                 <DropdownMenuItem
                   disabled={!hasCards}
@@ -184,24 +212,6 @@ export function CardToolbar({
               )}
             </DropdownMenuContent>
           </DropdownMenu>
-        )}
-        {showReview && (
-          <Button
-            variant="outline"
-            className="shrink-0"
-            title={t("cardToolbar.reviewCards")}
-            onClick={onStartReview}
-          >
-            <IconListCheck />
-            {t("cardToolbar.reviewCount", { count: needsReviewCount })}
-          </Button>
-        )}
-        {onAddCard && (
-          <AddCardButtonGroup
-            onAddCard={onAddCard}
-            onQuickAdd={onQuickAdd}
-            className="shrink-0"
-          />
         )}
       </div>
       <DeleteDialog

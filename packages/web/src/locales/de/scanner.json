@@ -858,6 +858,7 @@
     "reload": "Neu laden"
   },
   "mobileMonitor": {
+    "loadingMore": "Weitere Karten werden geladen…",
     "cards": "Karten",
     "searchPlaceholder": "Karten suchen",
     "needsReview": "Zu prüfen",

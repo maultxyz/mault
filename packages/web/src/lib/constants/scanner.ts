@@ -437,3 +437,5 @@ export const MONITOR_CARD_GRID_CLASS =
 
 export const NO_SESSION_STORAGE_BATCH_STARTS: SessionStorageBatchStart[] = [];
 export const SERVER_VERSION_QUERY_KEY = ["server-version"] as const;
+
+export const MOBILE_CARD_LIST_LOAD_AHEAD_MARGIN = "0px 0px 600px 0px";

@@ -212,6 +212,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
   const [addCardOpen, setAddCardOpen] = useState(false);
   const [addCardInitialQuery, setAddCardInitialQuery] = useState("");
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [shareLinkOpen, setShareLinkOpen] = useState(false);
   const [importScansOpen, setImportScansOpen] = useState(false);
   const [importCsvOpen, setImportCsvOpen] = useState(false);
   const [importDeckLink, setImportDeckLink] = useState("");
@@ -1241,10 +1242,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
           onImportScans={() => setImportScansOpen(true)}
           onImportCsv={() => setImportCsvOpen(true)}
           collectionName={viewedCollection?.name}
-          extraActions={
-            collectionGuid && !readOnly ? (
-              <ShareMonitorLinkDialog collectionGuid={collectionGuid} />
-            ) : undefined
+          onShareLink={
+            collectionGuid && !readOnly ? () => setShareLinkOpen(true) : undefined
           }
           onClearAll={readOnly ? undefined : handleClearSession}
           hasCards={totalCards > 0}
@@ -1270,6 +1269,13 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
           scanTimeline={scanTimeline}
           onScanTimelineChange={handleScanTimelineChange}
         />
+        {collectionGuid && !readOnly && (
+          <ShareMonitorLinkDialog
+            collectionGuid={collectionGuid}
+            open={shareLinkOpen}
+            onOpenChange={setShareLinkOpen}
+          />
+        )}
       </div>
       {totalCards === 0 &&
         visiblePendingScanCards.length === 0 &&

@@ -1,4 +1,8 @@
 {
+  "topBar": {
+    "sortingSetup": "Réglages de tri",
+    "sortingInto": "Trie dans"
+  },
   "scanningSettingsHint": {
     "text": "Tu ne veux pas de cette demande ?",
     "link": "Désactive-la dans les réglages de scan."
@@ -157,6 +161,7 @@
     "chooseFile": "Choisir un fichier"
   },
   "unsavedChanges": {
+    "short": "Non enregistré",
     "message": "Vous avez des modifications non enregistrées",
     "discard": "Ignorer",
     "save": "Enregistrer",

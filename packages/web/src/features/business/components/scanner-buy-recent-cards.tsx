@@ -13,7 +13,7 @@ import type { ScannerBuyRecentCardsProps } from "@/lib/interfaces/business";
 import { cn } from "@/lib/utils";
 import { IconChevronDown } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export function ScannerBuyRecentCards({ lot, editsOffers }: ScannerBuyRecentCardsProps) {
@@ -22,10 +22,16 @@ export function ScannerBuyRecentCards({ lot, editsOffers }: ScannerBuyRecentCard
   const { access } = useBusinessAccess();
   const [isExpanded, setIsExpanded] = useState(false);
   const listId = useId();
-  const { data, isPending } = useQuery({
+  const { data, isPending, refetch } = useQuery({
     ...intakeLotCardsQueryOptions(lot.guid, SCANNER_BUY_RECENT_CARDS_PAGE),
     enabled: isExpanded,
   });
+  const listedCardCount = useRef(lot.cardCount);
+  useEffect(() => {
+    if (listedCardCount.current === lot.cardCount) return;
+    listedCardCount.current = lot.cardCount;
+    if (isExpanded) void refetch({ cancelRefetch: false });
+  }, [isExpanded, lot.cardCount, refetch]);
   const cards = (data?.items ?? []).slice(0, SCANNER_BUY_RECENT_CARDS_COUNT);
   const showsMoney = access?.canViewCosts ?? false;
   const usesOffers = lot.sourceType !== "opened";

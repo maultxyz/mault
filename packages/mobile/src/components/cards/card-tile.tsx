@@ -77,6 +77,11 @@ export const CardTile = memo(function CardTile({
         {imageUrl ? (
           <CardArt imageUrl={imageUrl} placeholderUrl={placeholderUrl} style={{ flex: 1 }} contentFit="cover" />
         ) : null}
+        {!selected && reviewStatus === "needsAttention" ? (
+          <View accessible={false} style={{ position: "absolute", bottom: SPACING.xs, left: SPACING.xs }}>
+            <Pill tone="warning" icon="help" label={t("cards.needsCheck")} />
+          </View>
+        ) : null}
         {selected ? (
           <View
             accessible={false}

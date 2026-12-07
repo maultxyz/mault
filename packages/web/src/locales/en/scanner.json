@@ -858,6 +858,7 @@
     "reload": "Reload"
   },
   "mobileMonitor": {
+    "loadingMore": "Loading more cards…",
     "cards": "Cards",
     "searchPlaceholder": "Search cards",
     "needsReview": "Needs review",

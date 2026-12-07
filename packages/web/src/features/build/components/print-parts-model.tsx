@@ -34,7 +34,7 @@ export function PrintPartsModel() {
 
   return (
     <div className="flex flex-col gap-3 pb-3">
-      <p className="text-sm/relaxed text-foreground/70">
+      <p className="max-w-md text-sm/relaxed text-foreground/70">
         {t("printModel.description", { count: moduleCount })}
       </p>
       <Suspense

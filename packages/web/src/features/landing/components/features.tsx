@@ -44,7 +44,7 @@ export function LandingFeatures() {
           <h3 className="text-3xl font-heading font-semibold tracking-tight text-balance md:text-4xl">
             {t("features.more.heading")}
           </h3>
-          <p className="max-w-2xl text-base/relaxed text-foreground/70">
+          <p className="max-w-lg text-base/relaxed text-foreground/70">
             {t("features.more.description")}
           </p>
           <Button

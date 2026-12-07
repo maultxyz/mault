@@ -281,6 +281,7 @@
   },
   "cards": {
     "bin": "Bac {{number}}",
+    "needsCheck": "À vérifier",
     "needsReview": "À vérifier",
     "reviewed": "Vérifiée",
     "cardActions": "Actions sur la carte",

@@ -330,7 +330,7 @@ export interface AddCardButtonGroupProps {
 
 export interface CardToolbarProps {
   leading?: ReactNode;
-  extraActions?: ReactNode;
+  onShareLink?: () => void;
   onAddCard?: () => void;
   onQuickAdd?: () => void;
   onImportScans?: () => void;

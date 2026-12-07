@@ -63,13 +63,19 @@ export function CardViewOptionsDrawer({
           variant={
             isSorted || activeFilterCount > 0 ? "outline-selected" : "outline"
           }
-          size="icon"
+          size={isMobile ? "icon" : "default"}
           className={cn("shrink-0", triggerClassName)}
           data-tour="card-view-options"
-          aria-label={label}
+          aria-label={isMobile ? label : undefined}
           title={label}
         >
           <IconAdjustmentsHorizontal />
+          {!isMobile && label}
+          {!isMobile && activeFilterCount > 0 && (
+            <span className="tabular-nums text-foreground/70">
+              {activeFilterCount}
+            </span>
+          )}
         </Button>
       </DrawerTrigger>
       <DrawerContent className="min-h-0">

@@ -2,6 +2,10 @@ import { RarityBadge } from "@/components/rarity-badge";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { usePriceSource } from "@/hooks/use-price-source";
 import type { CardTileCaptionProps } from "@/lib/interfaces/cards";
+import {
+  NARROW_CAPTION_HIDDEN_CLASS,
+  NARROW_CAPTION_ONLY_CLASS,
+} from "@/lib/constants/card-grid";
 import { cn } from "@/lib/utils";
 import { DEFAULT_CARD_LANGUAGE, MISSING_PRICE_TEXT } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
@@ -41,7 +45,7 @@ export function CardTileCaption({
   return (
     <span
       className={cn(
-        "flex min-w-0 flex-col gap-0.5 px-1 pt-1.5 pb-0.5 leading-tight",
+        "@container flex min-w-0 flex-col gap-0.5 px-1 pt-1.5 pb-0.5 leading-tight",
         className,
       )}
     >
@@ -55,7 +59,11 @@ export function CardTileCaption({
         {setLabel}
       </span>
       <span className="flex min-w-0 items-center gap-1.5 text-xs tabular-nums">
-        <RarityBadge rarity={card.rarity} decorative={isRarityDecorative} />
+        <RarityBadge
+          rarity={card.rarity}
+          decorative={isRarityDecorative}
+          className={NARROW_CAPTION_HIDDEN_CLASS}
+        />
         <span
           className="max-w-1/2 shrink-0 truncate font-semibold uppercase"
           title={setLabel}
@@ -76,10 +84,21 @@ export function CardTileCaption({
           </span>
         )}
         {metaAddon}
-        {!stacksPrices && regularPrice}
+        {!stacksPrices && regularPrice && (
+          <span className={cn("contents", NARROW_CAPTION_HIDDEN_CLASS)}>
+            {regularPrice}
+          </span>
+        )}
       </span>
-      {stacksPrices && regularPrice && (
-        <span className="flex min-w-0 text-xs tabular-nums">{regularPrice}</span>
+      {regularPrice && (
+        <span
+          className={cn(
+            "min-w-0 text-xs tabular-nums",
+            stacksPrices ? "flex" : NARROW_CAPTION_ONLY_CLASS,
+          )}
+        >
+          {regularPrice}
+        </span>
       )}
       {showsFoilPrice && (
         <span className={cn("flex min-w-0", !stacksPrices && "justify-end")}>

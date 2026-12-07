@@ -226,6 +226,7 @@
     "sortHeading": "Sort",
     "filterHeading": "Filter",
     "done": "Done",
+    "shareLink": "Share link",
     "viewOptions": "View options",
     "displayHeading": "Display",
     "cardSize": "Card size",
@@ -243,6 +244,7 @@
     "showUnmatched": "Show only unmatched cards"
   },
   "scannedCardItem": {
+    "needsCheck": "Check",
     "multipleMatchesTooltip": "Multiple close matches, tap to review",
     "multipleMatchesResolvedTooltip": "Multiple close matches, reviewed",
     "lowConfidenceTooltip": "Low-confidence match: identified from the card name only, or the image match was below the low-match threshold. Tap to review",

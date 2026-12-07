@@ -146,3 +146,5 @@ export const PLAN_GATED_PATHS: readonly PlanGatedPath[] = [
   { pathPrefix: ORDERS_PATH, feature: "businessTools" },
   { pathPrefix: SETTINGS_PATHS.business, feature: "businessTools" },
 ];
+
+export const SIDEBAR_EXPANDED_BY_DEFAULT_MEDIA_QUERY = "(min-width: 80rem)";

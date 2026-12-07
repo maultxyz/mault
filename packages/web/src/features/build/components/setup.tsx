@@ -70,7 +70,7 @@ export function BuildSetup() {
         eyebrow={t("hero.nav.setup")}
         heading={t("setup.heading")}
       >
-        <p className="text-sm/relaxed text-foreground/70">
+        <p className="max-w-md text-sm/relaxed text-foreground/70">
           {t("setup.description")}
         </p>
       </GuideSectionHeader>
@@ -244,7 +244,7 @@ export function BuildSetup() {
               </div>
             </div>
 
-            <p className="text-sm/relaxed text-foreground/70">
+            <p className="max-w-md text-sm/relaxed text-foreground/70">
               <Trans
                 t={t}
                 i18nKey="hero.modulesIntro"

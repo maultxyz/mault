@@ -1,4 +1,8 @@
 {
+  "topBar": {
+    "sortingSetup": "Sortier-Einstellungen",
+    "sortingInto": "Sortiert in"
+  },
   "scanningSettingsHint": {
     "text": "Du möchtest diese Abfrage nicht?",
     "link": "Schalte sie in den Scan-Einstellungen aus."
@@ -157,6 +161,7 @@
     "chooseFile": "Datei wählen"
   },
   "unsavedChanges": {
+    "short": "Nicht gespeichert",
     "message": "Du hast ungespeicherte Änderungen",
     "discard": "Verwerfen",
     "save": "Speichern",

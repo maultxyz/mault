@@ -24,7 +24,7 @@ import { useShiftClick } from "@/hooks/use-shift-click";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { modifierClickSelectHandlers } from "@/lib/modifier-click-select";
 import { cn, matchPercent as getMatchPercent } from "@/lib/utils";
-import { IconDownload } from "@tabler/icons-react";
+import { IconDownload, IconHelpCircle } from "@tabler/icons-react";
 import {
   cardMarketplaceListings,
   cardReviewStatus,
@@ -114,6 +114,12 @@ export const ScannedCardItem = memo(function ScannedCardItem({
           )}
           <div className="absolute bottom-1 left-1 right-1 z-20 flex flex-wrap-reverse items-center justify-between gap-1">
             <div className="flex min-w-0 flex-wrap items-center gap-1">
+              {reviewStatus === "needsAttention" && (
+                <Badge variant="warning" aria-hidden className="shadow-md">
+                  <IconHelpCircle data-icon="inline-start" />
+                  {t("scannedCardItem.needsCheck")}
+                </Badge>
+              )}
               {matchPercent != null && !isConfidentMatchPercent(matchPercent) && (
                 <Tooltip>
                   <TooltipTrigger

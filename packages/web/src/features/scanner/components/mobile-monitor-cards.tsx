@@ -5,11 +5,12 @@ import {
   type GroupedScannedCard,
   EMPTY_CARD_FILTERS,
 } from "@magic-vault/shared";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MobileCardActionsDrawer } from "@/features/scanner/components/mobile-card-actions-drawer";
 import { EmptyState } from "@/components/empty-state";
 import { Callout } from "@/components/callout";
-import { ListPagination } from "@/components/list-pagination";
+import { useInView } from "@/hooks/use-in-view";
+import { MOBILE_CARD_LIST_LOAD_AHEAD_MARGIN } from "@/lib/constants/scanner";
 import { Button } from "@/components/ui/button";
 import {
   MOBILE_FILTER_CHIP_ACTIVE_CLASS,
@@ -56,12 +57,9 @@ export function MobileMonitorCards({
     setGroupDuplicates,
     entries,
     isLoading,
-    page,
-    pageSize,
-    preferredPageSize,
-    setPageSize,
-    pageCount,
-    setPage,
+    hasMoreCards,
+    isLoadingMoreCards,
+    loadMoreCards,
     stats,
     cardCount,
     matchingCount,
@@ -73,13 +71,13 @@ export function MobileMonitorCards({
     canEditCards && (needsReviewCount > 0 || filters.needsAttention);
   const showUnmatchedChip = unmatchedCount > 0 && !!onOpenUnmatched;
 
-  const paginationRef = useRef<HTMLDivElement>(null);
-  const goToPage = (next: number) => {
-    setPage(next);
-    paginationRef.current
-      ?.closest("[data-scroll-root]")
-      ?.scrollTo({ top: 0 });
-  };
+  const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
+  const isNearListEnd = useInView(loadMoreSentinelRef, {
+    rootMargin: MOBILE_CARD_LIST_LOAD_AHEAD_MARGIN,
+  });
+  useEffect(() => {
+    if (isNearListEnd && hasMoreCards) loadMoreCards();
+  }, [isNearListEnd, hasMoreCards, loadMoreCards, entries.length]);
 
   const [actionsEntry, setActionsEntry] = useState<GroupedScannedCard | null>(
     null,
@@ -178,20 +176,6 @@ export function MobileMonitorCards({
         </Callout>
       )}
 
-      <ListPagination
-        alignsEnd
-        className="px-4 pt-2"
-        pagination={{
-          page: page + 1,
-          pageCount,
-          setPage: (nextPage) => goToPage(nextPage - 1),
-          from: page * pageSize + 1,
-          to: page * pageSize + entries.length,
-          total: matchingCount,
-        }}
-        pageSize={preferredPageSize}
-        onPageSizeChange={setPageSize}
-      />
       {isLoading && entries.length === 0 ? (
         <div
           role="status"
@@ -234,21 +218,12 @@ export function MobileMonitorCards({
         </div>
       )}
 
-      <div ref={paginationRef}>
-        <ListPagination
-          alignsEnd
-          className="px-4 pb-8"
-          pagination={{
-            page: page + 1,
-            pageCount,
-            setPage: (nextPage) => goToPage(nextPage - 1),
-            from: page * pageSize + 1,
-            to: page * pageSize + entries.length,
-            total: matchingCount,
-          }}
-          pageSize={preferredPageSize}
-          onPageSizeChange={setPageSize}
-        />
+      <div ref={loadMoreSentinelRef} className="px-4 pb-8">
+        {isLoadingMoreCards && (
+          <p role="status" className="text-center text-xs text-foreground/70">
+            {t("mobileMonitor.loadingMore")}
+          </p>
+        )}
       </div>
       {canEditCards && (
         <MobileCardActionsDrawer
