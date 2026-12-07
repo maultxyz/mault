@@ -4,6 +4,7 @@ import {
 } from "@/lib/constants/label-sheets";
 import type {
   LabelSheetPage,
+  LabelSheetPageRange,
   LabelSheetTemplate,
 } from "@/lib/interfaces/label-sheets";
 
@@ -23,13 +24,47 @@ export function labelSheetPrintPageStyle(page: { pageWidth: number; pageHeight: 
   return `@page { size: ${toCssMillimetres(page.pageWidth)} ${toCssMillimetres(page.pageHeight)}; margin: 0; } ${LABEL_SHEET_PRINT_HIDE_APP_STYLE}`;
 }
 
+function labelSheetFirstSlot(template: LabelSheetTemplate, startPosition: number): number {
+  return Math.min(Math.max(Math.trunc(startPosition), 1), labelsPerSheet(template)) - 1;
+}
+
+export function labelSheetPageCount(
+  template: LabelSheetTemplate,
+  itemCount: number,
+  startPosition: number,
+): number {
+  if (itemCount <= 0) return 0;
+  return Math.ceil((labelSheetFirstSlot(template, startPosition) + itemCount) / labelsPerSheet(template));
+}
+
+export function labelSheetPreviewPageRange(
+  pageCount: number,
+  pagesPerView: number,
+  view: number,
+): LabelSheetPageRange {
+  return {
+    firstPageNumber: (view - 1) * pagesPerView + 1,
+    lastPageNumber: Math.min(view * pagesPerView, pageCount),
+  };
+}
+
+export function isLabelSheetPageVisible(
+  pageNumber: number,
+  visiblePages: LabelSheetPageRange | undefined,
+): boolean {
+  return (
+    !visiblePages ||
+    (pageNumber >= visiblePages.firstPageNumber && pageNumber <= visiblePages.lastPageNumber)
+  );
+}
+
 export function layoutLabelSheetPages(
   template: LabelSheetTemplate,
   itemCount: number,
   startPosition: number,
 ): LabelSheetPage[] {
   const sheetCapacity = labelsPerSheet(template);
-  const firstSlot = Math.min(Math.max(Math.trunc(startPosition), 1), sheetCapacity) - 1;
+  const firstSlot = labelSheetFirstSlot(template, startPosition);
   const pages: LabelSheetPage[] = [];
   for (let itemIndex = 0; itemIndex < itemCount; itemIndex++) {
     const slot = firstSlot + itemIndex;

@@ -25,6 +25,8 @@ export const PRICE_LABEL_DEFAULT_VALUES: PriceLabelOptionsFormValues = {
   startPosition: 1,
 };
 
+export const PRICE_LABEL_CARD_LIST_PAGE_SIZE = 50;
+
 export const PRICE_LABEL_INTAKE_LOTS_PAGE: PageRequest = { page: 1, selected: null };
 
 export const PRICE_LABEL_NAME_FONT_SIZE_PER_LABEL_HEIGHT = 0.18;

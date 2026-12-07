@@ -1,3 +1,4 @@
+import { ListPagination } from "@/components/list-pagination";
 import { MissingPrice } from "@/components/missing-price";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -11,6 +12,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useClientPagination } from "@/hooks/use-client-pagination";
+import { PRICE_LABEL_CARD_LIST_PAGE_SIZE } from "@/lib/constants/price-labels";
 import type { PriceLabelCardListProps } from "@/lib/interfaces/price-labels";
 import { useController, useFormState } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -27,6 +30,7 @@ export function PriceLabelCardList({ form, items, formatLabelPrice, showsPrices 
     name: "customPrices",
   });
   const { errors } = useFormState({ control: form.control, name: "customPrices" });
+  const cardsPagination = useClientPagination(items, PRICE_LABEL_CARD_LIST_PAGE_SIZE);
   const deselected = new Set(deselectedField.value);
   const selectedCount = items.filter((item) => !deselected.has(item.card.scanId)).length;
   const allSelected = selectedCount === items.length;
@@ -60,6 +64,7 @@ export function PriceLabelCardList({ form, items, formatLabelPrice, showsPrices 
           {allSelected ? t("priceLabels.cards.selectNone") : t("priceLabels.cards.selectAll")}
         </Button>
       </div>
+      <ListPagination alignsEnd pagination={cardsPagination} />
       <div className="max-h-[28rem] overflow-y-auto">
         <Table>
           <TableHeader>
@@ -78,7 +83,7 @@ export function PriceLabelCardList({ form, items, formatLabelPrice, showsPrices 
             </TableRow>
           </TableHeader>
           <TableBody>
-            {items.map(({ card, labelPrice }) => {
+            {cardsPagination.pageItems.map(({ card, labelPrice }) => {
               const checkboxId = `price-label-card-${card.scanId}`;
               const customPriceId = `price-label-custom-${card.scanId}`;
               const customPriceError = errors.customPrices?.[card.scanId];

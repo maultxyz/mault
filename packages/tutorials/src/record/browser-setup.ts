@@ -14,7 +14,12 @@ export function tutorialBaseUrl(): string {
   return process.env.TUTORIAL_BASE_URL || DEFAULT_TUTORIAL_BASE_URL;
 }
 
+export function tutorialOrgId(): string | null {
+  return process.env.TUTORIAL_ORG_ID || null;
+}
+
 export function assertSavedSessionHasOrganization(storageStatePath: string): void {
+  if (tutorialOrgId()) return;
   const storageState = JSON.parse(readFileSync(storageStatePath, "utf8")) as {
     origins?: { localStorage?: { name: string; value: string }[] }[];
   };
@@ -46,16 +51,19 @@ export async function prepareTutorialContext(
   viewport: TutorialViewport,
 ): Promise<void> {
   await context.addInitScript(
-    ({ preseededEntries, languageStorageKey, selectedLanguage }) => {
+    ({ preseededEntries, languageStorageKey, selectedLanguage, activeOrgStorageKey, demoOrgId }) => {
       try {
         for (const [key, value] of Object.entries(preseededEntries)) localStorage.setItem(key, value);
         localStorage.setItem(languageStorageKey, selectedLanguage);
+        if (demoOrgId) localStorage.setItem(activeOrgStorageKey, demoOrgId);
       } catch {}
     },
     {
       preseededEntries: TUTORIAL_PRESEEDED_LOCAL_STORAGE,
       languageStorageKey: TUTORIAL_LANGUAGE_STORAGE_KEY,
       selectedLanguage: language,
+      activeOrgStorageKey: TUTORIAL_ACTIVE_ORG_STORAGE_KEY,
+      demoOrgId: tutorialOrgId(),
     },
   );
   await installFakeCamera(context, viewport);

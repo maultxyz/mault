@@ -142,7 +142,7 @@ pnpm + Turborepo, one root `.env`:
 - The landing pricing section (`features/landing`) lists every plan key: a new or widened plan feature or limit updates its `landing:pricing` copy (all locales, `plan-bullets.test.ts` checks) in the same change. One still behind a feature flag goes in shared `PLAN_KEY_RELEASE_FLAGS`, which keeps it off the page until that flag is on for everyone.
 - `businessTools` is "Buy and sell" in copy.
 - Admins preview tiers with `X-Plan-Preview`, so plan checks go through `plan-config`, never `org_billing.plan`.
-- Read prices via `findPlanPriceId`, never env vars. The webhook derives the plan from the price ID. `org_billing` is written only by `syncOrgBillingFromStripe`.
+- Read prices via `findPlanPriceId`, never env vars. The webhook derives the plan from the price ID. `org_billing` is written only by `syncOrgBillingFromStripe`. The one exception is the demo seeder (`scripts/seed-demo-org.ts`), which gives its own org `business` with no Stripe ids.
 - The API overwrites the portal's default config per process, so dashboard portal settings don't stick.
 
 ### Public API and webhooks

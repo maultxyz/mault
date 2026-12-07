@@ -2,10 +2,10 @@ import type { TutorialContext } from "../../lib/interfaces/tutorial";
 import { defineTutorial } from "../../lib/tutorial-sources";
 
 const PROFILE_SETTINGS_PATH = "/app/settings/profile";
-const DEMO_HANDLE = "mault-demo";
-const DEMO_DISPLAY_NAME = "Mault Demo Shop";
+const DEMO_HANDLE = "copper-lantern";
+const DEMO_DISPLAY_NAME = "Copper Lantern Games";
 const DEMO_BIO = "Singles, sealed and trades. Come say hi at Friday Night Magic.";
-const DEMO_LINK_URL = "tcgplayer.com/sellers/mault-demo";
+const DEMO_LINK_URL = "tcgplayer.com/sellers/copper-lantern-games";
 const SHOWCASE_CARD_COUNT = 3;
 
 function saveButtonOf(tutorial: TutorialContext) {

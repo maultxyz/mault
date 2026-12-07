@@ -1,5 +1,6 @@
 import {
   CURSOR_ARRIVES_BEFORE_ACTION_MS,
+  DESKTOP_CAPTION_AREA_SHARE_OF_SCREEN,
   CURSOR_TRAVEL_MS,
   ZOOM_HOLD_AFTER_ACTION_MS,
   ZOOM_TARGET_SHARE_OF_SCREEN,
@@ -9,6 +10,7 @@ import type {
   CameraKeyframe,
   CameraState,
   CaptionCue,
+  CaptionPlacement,
   CursorKeyframe,
   TutorialScreenFrame,
   TutorialTargetBox,
@@ -149,17 +151,45 @@ export function interpolateKeyframes<Keyframe extends { atMs: number }>(
   return keyframes[keyframes.length - 1];
 }
 
+function targetReachesCaptionArea(event: PointerEvent, viewport: TutorialViewport): boolean {
+  const camera = event.zoomsIn ? zoomedCameraStateFor(event.target, viewport) : overviewCameraState(viewport);
+  const targetBottomOnScreen =
+    (event.target.y + event.target.height - camera.centerY) * camera.scale + viewport.cssHeight / 2;
+  return targetBottomOnScreen > viewport.cssHeight * (1 - DESKTOP_CAPTION_AREA_SHARE_OF_SCREEN);
+}
+
+function captionPlacementFor(
+  timeline: TutorialTimeline,
+  startsAtMs: number,
+  endsAtMs: number,
+): CaptionPlacement {
+  if (timeline.viewport.isMobile) return "bottom";
+  const coversTarget = pointerEventsOf(timeline).some(
+    (event) =>
+      event.atMs >= startsAtMs && event.atMs < endsAtMs && targetReachesCaptionArea(event, timeline.viewport),
+  );
+  return coversTarget ? "top" : "bottom";
+}
+
 export function buildCaptionCues(timeline: TutorialTimeline): CaptionCue[] {
   const captions = timeline.events.filter(
     (event): event is Extract<TutorialTimelineEvent, { kind: "caption" }> => event.kind === "caption",
   );
   return captions
-    .map((caption, index) => ({
-      startMs: Math.max(caption.atMs - timeline.contentStartMs, 0),
-      endMs: (captions[index + 1]?.atMs ?? timeline.contentEndMs) - timeline.contentStartMs,
-      text: caption.text,
-    }))
+    .map((caption, index) => {
+      const endsAtMs = captions[index + 1]?.atMs ?? timeline.contentEndMs;
+      return {
+        startMs: Math.max(caption.atMs - timeline.contentStartMs, 0),
+        endMs: endsAtMs - timeline.contentStartMs,
+        text: caption.text,
+        placement: captionPlacementFor(timeline, caption.atMs, endsAtMs),
+      };
+    })
     .filter((cue) => cue.text.trim().length > 0 && cue.endMs > cue.startMs);
+}
+
+export function activeCaptionCue(cues: CaptionCue[], contentMs: number): CaptionCue | null {
+  return cues.find((cue) => contentMs >= cue.startMs && contentMs < cue.endMs) ?? null;
 }
 
 export function screenFrameAt(screenFrames: TutorialScreenFrame[], atMs: number): TutorialScreenFrame | null {

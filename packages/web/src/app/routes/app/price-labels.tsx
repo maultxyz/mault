@@ -19,7 +19,8 @@ import { PriceLabelCardList } from "@/features/business/components/price-label-c
 import { PriceLabelOptionsForm } from "@/features/business/components/price-label-options-form";
 import { PriceLabelSheet } from "@/features/business/components/price-label-sheet";
 import { LabelPrintRoot } from "@/components/label-print-root";
-import { isLabelRoll, labelSheetPrintPageStyle } from "@/lib/label-sheet";
+import { LabelSheetPreviewPager } from "@/components/label-sheet-preview-pager";
+import { isLabelRoll, labelSheetPageCount, labelSheetPrintPageStyle } from "@/lib/label-sheet";
 import { PosExportMenu } from "@/features/business/components/pos-export-menu";
 import {
   buildPriceLabelItems,
@@ -27,6 +28,8 @@ import {
   toPriceLabelSource,
 } from "@/features/business/lib/price-labels";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { useLabelSheetPreview } from "@/hooks/use-label-sheet-preview";
+import { useLabelSheetPrinting } from "@/hooks/use-label-sheet-printing";
 import {
   LABEL_SHEET_TEMPLATES,
 } from "@/lib/constants/label-sheets";
@@ -102,15 +105,24 @@ function PriceLabelsView({ orgId }: PriceLabelsViewProps) {
   const selectedItems = items.filter((item) => !deselected.has(item.card.scanId));
   const template = LABEL_SHEET_TEMPLATES[templateId];
   const canPrint = selectedItems.length > 0 && form.formState.isValid && !access?.isLocked;
-  const sheet = (
-    <PriceLabelSheet
-      template={template}
-      items={selectedItems}
-      startPosition={startPosition}
-      formatLabelPrice={formatLabelPrice}
-      showsPrices={showsPrices}
-      showsBarcodes={showsBarcodes}
-    />
+  const preview = useLabelSheetPreview(
+    labelSheetPageCount(template, selectedItems.length, startPosition),
+    isLabelRoll(template),
+  );
+  const { rendersAllSheets, printAllSheets } = useLabelSheetPrinting();
+  const sheetProps = {
+    template,
+    items: selectedItems,
+    startPosition,
+    formatLabelPrice,
+    showsPrices,
+    showsBarcodes,
+  };
+  const sheetPreview = (
+    <div className="flex flex-col gap-2">
+      <LabelSheetPreviewPager preview={preview} />
+      <PriceLabelSheet {...sheetProps} visiblePages={preview.visiblePages} />
+    </div>
   );
   const posExportMenu = (
     <PosExportMenu
@@ -120,7 +132,7 @@ function PriceLabelsView({ orgId }: PriceLabelsViewProps) {
     />
   );
   const printButton = (
-    <Button data-tour="labels-print" disabled={!canPrint} onClick={() => window.print()}>
+    <Button data-tour="labels-print" disabled={!canPrint} onClick={printAllSheets}>
       <IconPrinter />
       {tCommon("labelSheets.print")}
     </Button>
@@ -169,7 +181,7 @@ function PriceLabelsView({ orgId }: PriceLabelsViewProps) {
         showsPrices={showsPrices}
       />
       {selectedItems.length > 0 ? (
-        sheet
+        sheetPreview
       ) : (
         <EmptyState
           icon={IconPrinter}
@@ -183,7 +195,11 @@ function PriceLabelsView({ orgId }: PriceLabelsViewProps) {
   const optionsForm = (
     <PriceLabelOptionsForm form={form} orgId={orgId} loadedSourceName={loaded?.sourceName ?? null} />
   );
-  const printPortal = <LabelPrintRoot>{selectedItems.length > 0 && sheet}</LabelPrintRoot>;
+  const printPortal = (
+    <LabelPrintRoot>
+      {rendersAllSheets && selectedItems.length > 0 && <PriceLabelSheet {...sheetProps} />}
+    </LabelPrintRoot>
+  );
 
   if (isMobile) {
     return (

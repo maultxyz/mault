@@ -23,7 +23,8 @@
     "backfill:devices": "tsx --env-file ../../.env scripts/backfill-devices.ts",
     "calibrate:ocr-regions": "tsx --env-file ../../.env scripts/calibrate-ocr-regions.ts",
     "backfill:missing-devices": "tsx --env-file ../../.env scripts/backfill-missing-devices.ts",
-    "seed:intake-lot": "tsx --env-file ../../.env scripts/seed-intake-lot.ts"
+    "seed:intake-lot": "tsx --env-file ../../.env scripts/seed-intake-lot.ts",
+    "seed:demo-org": "tsx --env-file ../../.env scripts/seed-demo-org.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1144.0",

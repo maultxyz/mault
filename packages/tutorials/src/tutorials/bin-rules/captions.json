@@ -1,0 +1,19 @@
+{
+  "title": "Sorting rules and route reasons",
+  "subtitle": "Build bin rules, preview where cards land and see why each card went to its bin",
+  "steps": {
+    "ruleList": "Your rules are listed in the order cards are checked. The first rule a card matches decides its bin.",
+    "ruleListMobile": "Each bin shows the rule that sends cards to it.",
+    "openRule": "Pick a rule to edit it.",
+    "readRule": "Each rule reads like a sentence, so you can see exactly what it sends to its bin.",
+    "addRequirement": "Add a requirement with and also, or an alternative with or instead.",
+    "pickDetail": "Choose which card detail the new condition looks at.",
+    "pickValue": "Then pick the value it should match.",
+    "preview": "The preview shows how many of your recent cards would land in this bin.",
+    "whyHere": "Point at a card to see why it lands here.",
+    "discard": "Save your changes, or discard them to keep the rules as they were.",
+    "goToScanner": "Every card you sort now remembers why it went to its bin.",
+    "openCard": "Open a card that was just sorted.",
+    "routeReason": "Under its bin, the card shows the reason it was sent there."
+  }
+}

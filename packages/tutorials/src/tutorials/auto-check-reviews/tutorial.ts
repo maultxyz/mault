@@ -43,17 +43,6 @@ export default defineTutorial({
     const reviewButton = page.getByRole("button", {
       name: new RegExp(`^${escapeForRegExp(reviewLabel).replace(COUNT_PLACEHOLDER, "\\d+")}$`),
     });
-    const checkingProgressText = ui("cards:reviewGrid.autoChecking", {
-      checked: COUNT_PLACEHOLDER,
-      total: COUNT_PLACEHOLDER,
-    });
-    const checkingAfterFirstBatch = new RegExp(
-      escapeForRegExp(checkingProgressText).replace(COUNT_PLACEHOLDER, "[1-9]\\d*").replace(COUNT_PLACEHOLDER, "\\d+"),
-    );
-    const pausedPrefix = ui("cards:reviewGrid.autoCheckPaused", {
-      checked: COUNT_PLACEHOLDER,
-      total: COUNT_PLACEHOLDER,
-    }).split(COUNT_PLACEHOLDER)[0];
 
     await tutorial.step("intro", async () => {
       await reviewButton.first().waitFor();
@@ -71,24 +60,18 @@ export default defineTutorial({
     });
 
     await tutorial.step("checking", async () => {
-      await page.getByText(ui("cards:reviewGrid.autoCheckCheckingCard")).first().waitFor();
+      await page
+        .getByText(ui("cards:reviewGrid.autoCheckCheckingCard"))
+        .first()
+        .or(page.getByText(ui("cards:reviewGrid.doneTitle")))
+        .first()
+        .waitFor({ timeout: AUTO_CHECK_PROGRESS_TIMEOUT_MS });
       tutorial.zoomOut();
     });
 
     await tutorial.step("results", async () => {
-      await page.getByText(checkingAfterFirstBatch).waitFor({ timeout: AUTO_CHECK_PROGRESS_TIMEOUT_MS });
+      await page.getByText(ui("cards:reviewGrid.doneTitle")).waitFor({ timeout: AUTO_CHECK_PROGRESS_TIMEOUT_MS });
       tutorial.zoomOut();
-    });
-
-    await tutorial.step("pause", async () => {
-      await tutorial.click(page.getByRole("button", { name: ui("cards:reviewGrid.autoCheckPause"), exact: true }));
-      await page.getByText(pausedPrefix).waitFor({ timeout: AUTO_CHECK_PROGRESS_TIMEOUT_MS });
-    });
-
-    await tutorial.step("resume", async () => {
-      await tutorial.hover(page.getByRole("button", { name: ui("cards:reviewGrid.autoCheckResume") }), {
-        zoomsIn: true,
-      });
     });
   },
 });

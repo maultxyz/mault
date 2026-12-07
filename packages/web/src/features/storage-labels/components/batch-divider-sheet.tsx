@@ -9,10 +9,10 @@ import type {
   BatchDividerSheetProps,
   BatchDividerTextLine,
 } from "@/lib/interfaces/storage-labels";
-import { fittedLabelFontSize } from "@/lib/label-sheet";
+import { fittedLabelFontSize, isLabelSheetPageVisible } from "@/lib/label-sheet";
 import { useTranslation } from "react-i18next";
 
-export function BatchDividerSheet({ dividers, showsLocationName }: BatchDividerSheetProps) {
+export function BatchDividerSheet({ dividers, showsLocationName, visiblePages }: BatchDividerSheetProps) {
   const { t } = useTranslation("storage");
   const layout = BATCH_DIVIDER_SHEET_LAYOUT;
   const geometry = cardSheetGeometry(layout);
@@ -48,17 +48,22 @@ export function BatchDividerSheet({ dividers, showsLocationName }: BatchDividerS
   };
   const pages = Array.from(
     { length: Math.ceil(dividers.length / BATCH_DIVIDERS_PER_PAGE) },
-    (_, pageIndex) =>
-      dividers.slice(pageIndex * BATCH_DIVIDERS_PER_PAGE, (pageIndex + 1) * BATCH_DIVIDERS_PER_PAGE),
-  );
+    (_, pageIndex) => ({
+      pageNumber: pageIndex + 1,
+      pageDividers: dividers.slice(
+        pageIndex * BATCH_DIVIDERS_PER_PAGE,
+        (pageIndex + 1) * BATCH_DIVIDERS_PER_PAGE,
+      ),
+    }),
+  ).filter(({ pageNumber }) => isLabelSheetPageVisible(pageNumber, visiblePages));
   return (
     <div className="flex flex-col gap-6 md:gap-2 print:block">
-      {pages.map((pageDividers, pageIndex) => (
+      {pages.map(({ pageNumber, pageDividers }) => (
         <svg
           key={pageDividers[0].key}
           role="img"
           aria-label={t("labels.dividers.pageDescription", {
-            page: pageIndex + 1,
+            page: pageNumber,
             names: pageDividers
               .map((divider) => textLines(divider).map((line) => line.text).join(" "))
               .join(", "),

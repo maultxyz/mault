@@ -7,16 +7,31 @@ import {
   TUTORIAL_SIGN_IN_TIMEOUT_MS,
 } from "../lib/constants/tutorial";
 import { TUTORIAL_AUTH_STATE_PATH } from "../lib/constants/tutorial-paths";
-import { assertAppIsReachable, tutorialBaseUrl } from "./browser-setup";
+import { assertAppIsReachable, tutorialBaseUrl, tutorialOrgId } from "./browser-setup";
 
 const baseUrl = tutorialBaseUrl();
 await assertAppIsReachable(baseUrl);
 const browser = await chromium.launch({ headless: false });
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+const demoOrgId = tutorialOrgId();
+if (demoOrgId) {
+  await context.addInitScript(
+    ({ activeOrgStorageKey, orgId }) => {
+      try {
+        localStorage.setItem(activeOrgStorageKey, orgId);
+      } catch {}
+    },
+    { activeOrgStorageKey: TUTORIAL_ACTIVE_ORG_STORAGE_KEY, orgId: demoOrgId },
+  );
+}
 const page = await context.newPage();
 await page.goto(new URL("/app/home", baseUrl).toString());
 
-console.log(`Sign in to ${baseUrl} with the demo account and pick the demo organization.`);
+console.log(
+  demoOrgId
+    ? `Sign in to ${baseUrl} with the demo account. Recordings use organization ${demoOrgId} (TUTORIAL_ORG_ID).`
+    : `Sign in to ${baseUrl} with the demo account and pick the demo organization.`,
+);
 console.log("The session is saved as soon as an app page loads.");
 
 await page.waitForFunction(

@@ -9,6 +9,7 @@ export interface ActivityLogInput {
   action: ActivityAction;
   summary?: string | null;
   details?: Record<string, unknown> | null;
+  occurredAt?: Date;
 }
 
 export interface DeviceAlertInput {

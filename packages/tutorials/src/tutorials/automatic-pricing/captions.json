@@ -1,0 +1,30 @@
+{
+  "title": "Automatic pricing",
+  "subtitle": "Let rules set your selling prices and send them to your store",
+  "steps": {
+    "openSelling": "Open Pricing from Overview and go to Selling.",
+    "howItWorks": "Each rule picks some cards and sets their price. The first rule that fits a card wins.",
+    "rulesList": "Your rules are checked from top to bottom, and Everything else catches the rest.",
+    "addRule": "Add a rule to open the rule editor.",
+    "pickTemplate": "Start from an example that is close to what you want.",
+    "nameRule": "Give the rule a name you will recognize.",
+    "chooseCards": "Choose which cards the rule prices, all of them or only some.",
+    "choosePrice": "Pick the price to start from and how much to raise or lower it.",
+    "setLimits": "Add safety limits so a price never goes too low or too high.",
+    "readSummary": "The summary shows exactly what the rule will do before you save it.",
+    "leaveEditor": "Save the rule when you are ready. Here we leave without saving.",
+    "discardDraft": "Discard the draft to go back to your rules.",
+    "autoReprice": "Turn on automatic repricing to update prices after every price sync.",
+    "openChanges": "Price changes lists every selling price Mault set or changed.",
+    "overviewChanges": "Overview shows the most recent price changes at a glance.",
+    "openLabels": "To send prices to your register, open Labels.",
+    "pickSource": "Pick the collection, storage location or intake to export.",
+    "chooseCollection": "Choose one of your collections.",
+    "posExport": "Export for POS makes a file for Shopify, Square or any SKU based system.",
+    "openCollectionMenu": "For TCG Powertools, open the card list's menu.",
+    "openExport": "Choose Export.",
+    "skipRecap": "Skip ahead to the download options.",
+    "openDownload": "Open the download list.",
+    "powertoolsExport": "TCG Powertools makes a file you can import straight into Powertools."
+  }
+}

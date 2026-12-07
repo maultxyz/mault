@@ -1,0 +1,17 @@
+{
+  "title": "Pick lists",
+  "subtitle": "Assign picks to your team and import orders by product ID",
+  "steps": {
+    "openPick": "Open a pick that nobody is picking yet.",
+    "unassigned": "Only the person a pick is assigned to can pick its cards.",
+    "assignToMe": "Assign it to yourself to start picking.",
+    "assignee": "Owners and admins can hand a pick to anyone on the team.",
+    "unassign": "Set it back to Nobody to free it up again.",
+    "onlyMine": "Turn on Assigned to me to see just your own picks.",
+    "newPick": "To start a new pick, import your orders.",
+    "newPickMobile": "To start a new pick, tap the import button.",
+    "pasteOrders": "Paste or upload an export that has TCGplayer or Cardmarket product IDs.",
+    "matchColumns": "The ID columns are matched for you, so a card name is no longer required.",
+    "productIds": "A product ID pulls exactly that printing and fills in the card name."
+  }
+}
