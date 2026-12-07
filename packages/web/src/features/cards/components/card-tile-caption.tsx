@@ -59,11 +59,7 @@ export function CardTileCaption({
         {setLabel}
       </span>
       <span className="flex min-w-0 items-center gap-1.5 text-xs tabular-nums">
-        <RarityBadge
-          rarity={card.rarity}
-          decorative={isRarityDecorative}
-          className={NARROW_CAPTION_HIDDEN_CLASS}
-        />
+        <RarityBadge rarity={card.rarity} decorative={isRarityDecorative} />
         <span
           className="max-w-1/2 shrink-0 truncate font-semibold uppercase"
           title={setLabel}
