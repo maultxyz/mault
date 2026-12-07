@@ -11,6 +11,7 @@ export function neonAuthLocalization(t: TFunction<"auth">) {
     DONT_HAVE_AN_ACCOUNT: t("local.noAccount"),
     ALREADY_HAVE_AN_ACCOUNT: t("local.haveAccount"),
     OR_CONTINUE_WITH: t("neon.orContinueWith"),
+    SIGN_IN_WITH: t("neon.continueWith"),
     EMAIL: t("local.emailLabel"),
     EMAIL_PLACEHOLDER: t("neon.emailPlaceholder"),
     PASSWORD: t("local.passwordLabel"),
