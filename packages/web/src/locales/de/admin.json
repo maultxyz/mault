@@ -997,7 +997,7 @@
       },
       "gridPriceChange": {
         "name": "Preisänderung in Rastern",
-        "description": "Kartenraster zeigen neben dem aktuellen Preis, wie stark sich der Preis jeder Kopie seit dem Scan verändert hat (grün steigend, rot fallend, mit + oder -). Beim Überfahren erscheint der Preis beim Scan. Sammlungs- und Lagerraster im Web auf Desktop und Mobilgeräten sowie das Sammlungsraster der mobilen App."
+        "description": "Kartenraster zeigen neben dem aktuellen Preis, wie stark sich der Preis jeder Kopie seit dem Scan verändert hat (grün steigend, rot fallend, mit + oder -). Beim Überfahren erscheint der Preis beim Scan, und das Sortiermenü erhält Preisänderung seit Scan (nach Prozent, Karten ohne Scanpreis zuletzt). Sammlungs- und Lagerraster im Web auf Desktop und Mobilgeräten sowie in der mobilen App."
       }
     }
   },

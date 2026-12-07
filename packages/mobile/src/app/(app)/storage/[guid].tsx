@@ -14,6 +14,7 @@ import {
   type CardFilters,
   type ExportAdapter,
   formatStorageSlot,
+  priceChangeSinceScan,
 } from "@magic-vault/shared";
 import { CardRow } from "@/components/cards/card-row";
 import { CardTile } from "@/components/cards/card-tile";
@@ -90,6 +91,7 @@ export default function StorageLocationScreen() {
   const [tab, setTab] = useState<StorageLocationTab>("cards");
   const orgId = useActiveOrgId();
   const { data: billing } = useQuery(billingQueryOptions(orgId));
+  const showsPriceChangeSinceScan = billing?.featureFlags?.gridPriceChange === true;
   const isStorageLocked = billing?.storage === false;
   const locationQuery = useQuery({
     ...storageLocationQueryOptions(guid),
@@ -126,7 +128,7 @@ export default function StorageLocationScreen() {
     () => (summary.data && summary.data.stats.totalCount > 0 ? toStatsBreakdown(summary.data.stats) : null),
     [summary.data],
   );
-  const sortOptions = cardSortOptions(summary.data?.sortableFields ?? [], t("storage.positionOrder"), sort, pricing.source, t);
+  const sortOptions = cardSortOptions(summary.data?.sortableFields ?? [], t("storage.positionOrder"), sort, pricing.source, t, showsPriceChangeSinceScan);
   const activeSortAndFilterCount = countActiveCardFilters(filters) + (sort ? 1 : 0);
   const isQueryActive = !!debouncedSearch || activeSortAndFilterCount > 0 || filters.needsAttention;
   const items = useMemo(() => cards.data?.pages.flatMap((page) => page.cards) ?? [], [cards.data]);
@@ -377,6 +379,10 @@ export default function StorageLocationScreen() {
               { isFoil: entry.isFoil, foilType: entry.foilType },
               entry.condition,
             );
+            const valueAtScan = showsPriceChangeSinceScan
+              ? pricing.priceAtScanOf(entry.card, { isFoil: entry.isFoil, foilType: entry.foilType }, entry.condition)
+              : null;
+            const changeSinceScan = priceChangeSinceScan(valueAtScan, value);
             const isEntrySelected = selection.isSelected([entry.scanId]);
             const openEntry = () =>
               selection.isSelecting
@@ -391,6 +397,18 @@ export default function StorageLocationScreen() {
                   <CardTile
                     name={entry.card.name}
                     caption={[t("storage.position", { position: formatStorageSlot(entry.position, location?.batchSize) }), ...(value != null ? [pricing.format(value)] : [])].join(" · ")}
+                    captionHighlight={
+                      changeSinceScan && valueAtScan != null
+                        ? {
+                            text: changeSinceScan.percentLabel,
+                            tone: changeSinceScan.direction === "up" ? "success" : "destructive",
+                            accessibilityText: t("priceTable.priceChangeSinceScan", {
+                              change: changeSinceScan.percentLabel,
+                              price: pricing.format(valueAtScan),
+                            }),
+                          }
+                        : null
+                    }
                     {...cardArtSources(entry.card.image)}
                     isFoil={entry.isFoil}
                     foilType={entry.foilType}

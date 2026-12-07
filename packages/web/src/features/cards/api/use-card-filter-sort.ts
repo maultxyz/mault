@@ -1,5 +1,8 @@
 import { usePriceSource } from "@/hooks/use-price-source";
+import { useBilling } from "@/features/billing/api/use-billing";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import {
+  CARD_PRICE_CHANGE_SORT_FIELD,
   cardSortableFields,
   DEFAULT_CARD_SORT,
   type FieldMeta,
@@ -35,6 +38,8 @@ export function useCardQueryState(
 ) {
   const { t } = useTranslation("cards");
   const { source: priceSource } = usePriceSource();
+  const { isLoading: isBillingLoading } = useBilling();
+  const showsPriceChangeSort = useFeatureFlag("gridPriceChange");
   const [searchParams, setSearchParams] = useSearchParams();
   const { text: searchQuery, setText: setSearchQuery } =
     useDebouncedSearchParamText(CARD_GRID_SEARCH_QUERY_PARAM, {
@@ -79,14 +84,18 @@ export function useCardQueryState(
       cardSortableFields(fieldDefinitions, priceSource, {
         USD: t("cardToolbar.priceSort.usd"),
         EUR: t("cardToolbar.priceSort.eur"),
+        priceChange: showsPriceChangeSort
+          ? t("cardToolbar.priceSort.change")
+          : undefined,
       }),
-    [fieldDefinitions, priceSource, t],
+    [fieldDefinitions, priceSource, showsPriceChangeSort, t],
   );
 
   useEffect(() => {
     if (!sortKey || sortKey === DEFAULT_CARD_SORT) return;
     if (persistsSearchAndSortInUrl && fieldDefinitions.length === 0) return;
     const { field } = splitSortKey(sortKey);
+    if (field === CARD_PRICE_CHANGE_SORT_FIELD && isBillingLoading) return;
     if (!sortableFields.some((f) => f.field === field)) {
       setSortKey(DEFAULT_CARD_SORT);
     }
@@ -96,6 +105,7 @@ export function useCardQueryState(
     setSortKey,
     persistsSearchAndSortInUrl,
     fieldDefinitions.length,
+    isBillingLoading,
   ]);
 
   const activeFilterCount =

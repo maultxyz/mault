@@ -1385,7 +1385,8 @@
       "ascending": "{{field}}, aufsteigend",
       "descending": "{{field}}, absteigend",
       "priceUsd": "Preis (USD)",
-      "priceEur": "Preis (EUR)"
+      "priceEur": "Preis (EUR)",
+      "priceChange": "Preisänderung seit Scan"
     },
     "actions": {
       "copies_one": "{{count}} Exemplar",

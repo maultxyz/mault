@@ -206,7 +206,8 @@
     "sortDescDefault": "High-Low",
     "priceSort": {
       "usd": "Price (USD)",
-      "eur": "Price (EUR)"
+      "eur": "Price (EUR)",
+      "change": "Price change since scan"
     },
     "deselectAll": "Deselect all",
     "selectAll": "Select all",

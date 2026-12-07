@@ -256,7 +256,9 @@ export default function CollectionScreen() {
   );
   const binCount = computeBinCount(sorter.device?.moduleCount ?? DEFAULT_MODULE_COUNT);
   const foilOptions = collection?.game?.foilTypes?.length ? collection.game.foilTypes : [t("cardDetail.foil")];
-  const sortOptions = cardSortOptions(collection?.game?.fieldDefinitions ?? [], t("collection.sort.scanOrder"), sort, pricing.source, t);
+  const featureFlags = useQuery(billingQueryOptions(orgId)).data?.featureFlags;
+  const showsPriceChangeSinceScan = featureFlags?.gridPriceChange === true;
+  const sortOptions = cardSortOptions(collection?.game?.fieldDefinitions ?? [], t("collection.sort.scanOrder"), sort, pricing.source, t, showsPriceChangeSinceScan);
   const activeSortAndFilterCount =
     countActiveCardFilters(filters) + (sort && !scanTimelineGrouping ? 1 : 0) + (scanTimelineGrouping ? 1 : 0);
 
@@ -299,9 +301,7 @@ export default function CollectionScreen() {
   );
 
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
-  const featureFlags = useQuery(billingQueryOptions(orgId)).data?.featureFlags;
   const showsRouteReasons = featureFlags?.routeReasons === true;
-  const showsPriceChangeSinceScan = featureFlags?.gridPriceChange === true;
   const renderCardTile = useCallback(
     (item: GroupedScannedCard) => (
       <CollectionCardTile

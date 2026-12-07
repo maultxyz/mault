@@ -36,6 +36,15 @@ test("a game without price fields still sorts by the org's own currency", () => 
   assert.deepEqual(sortable.map((meta) => meta.field), ["name", "$price.eur"]);
 });
 
+test("the price change sort follows the price sorts only when it has a label", () => {
+  const fields = [field("name", "name", "Name", "string"), field("price_usd", "prices.usd", "Price (USD)"), field("set", "set", "Set", "string")];
+  assert.deepEqual(
+    cardSortableFields(fields, "tcgplayer", { ...LABELS, priceChange: "Price change" }).map((meta) => meta.field),
+    ["name", "$price.usd", "$priceChange", "set"],
+  );
+  assert.ok(!cardSortableFields(fields, "tcgplayer", LABELS).some((meta) => meta.field === "$priceChange"));
+});
+
 test("string price fields such as Yu-Gi-Oh's are replaced too", () => {
   const sortable = cardSortableFields(
     [field("card_prices_0_tcgplayer_price", "card_prices.0.tcgplayer_price", "Price (USD)", "string")],
