@@ -38,6 +38,7 @@ import {
 } from "@magic-vault/shared";
 import { IconCash, IconCheck, IconChecks, IconLoader2, IconX } from "@tabler/icons-react";
 import { useState } from "react";
+import { TradeLookingForUpdate } from "@/features/looking-for-list/components/trade-looking-for-update";
 import { TradeOfferReceivedCards } from "@/features/trade-offers/components/trade-offer-received-cards";
 import { useHotkeys } from "@/hooks/use-hotkeys";
 import { HotkeyHint } from "@/components/hotkey-hint";
@@ -193,6 +194,7 @@ export function TradeOfferDetail({ offer }: TradeOfferDetailProps) {
         </div>
         <TradeOfferValueSummary offer={offer} />
       </div>
+      <TradeLookingForUpdate offer={offer} />
       <TradeOfferReceivedCards offer={offer} />
       {sideTabs}
       <div className="grid items-start gap-3 md:grid-cols-2 md:gap-2">

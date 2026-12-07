@@ -5,11 +5,14 @@ import { SETTINGS_SECTIONS } from "@/lib/constants/settings";
 
 export function useSettingsSections() {
   const hasBusinessTools = useHasBusinessTools();
-  const isLedRulesEnabled = useFeatureFlag("ledRules");
+  const enabledFeatureFlags = {
+    ledRules: useFeatureFlag("ledRules"),
+    lookingForList: useFeatureFlag("lookingForList"),
+  };
   return SETTINGS_SECTIONS.filter(
     (section) =>
       (!("hostedOnly" in section) || IS_HOSTED_INSTANCE) &&
       (section.path !== "pricing" || !hasBusinessTools) &&
-      (!("featureFlag" in section) || isLedRulesEnabled),
+      (!("featureFlag" in section) || enabledFeatureFlags[section.featureFlag]),
   );
 }

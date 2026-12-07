@@ -998,6 +998,10 @@
       "gridPriceChange": {
         "name": "Preisänderung in Rastern",
         "description": "Kartenraster zeigen neben dem aktuellen Preis, wie stark sich der Preis jeder Kopie seit dem Scan verändert hat (grün steigend, rot fallend, mit + oder -). Beim Überfahren erscheint der Preis beim Scan, und das Sortiermenü erhält Preisänderung seit Scan (nach Prozent, Karten ohne Scanpreis zuletzt). Sammlungs- und Lagerraster im Web auf Desktop und Mobilgeräten sowie in der mobilen App."
+      },
+      "lookingForList": {
+        "name": "Suchliste",
+        "description": "Inhaber und Admins stellen unter Einstellungen, Suchliste eine Liste gesuchter Karten zusammen (bis zu 60 Katalogkarten in eigener Reihenfolge). Tauschlinks und Shop-Kataloge zeigen sie Besuchern, und wer ein Tauschangebot macht, kann eine gesuchte Karte mit einem Tipp zum Angebot hinzufügen. Desktop- und mobiles Web sowie die mobile App. Öffentliche Seiten zeigen die Liste erst, wenn das Flag für die Organisation aktiv ist, nicht nur für Mitarbeiter."
       }
     }
   },

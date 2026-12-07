@@ -1,3 +1,4 @@
+import type { PublicLookingForSource } from "@/lib/interfaces/looking-for-list";
 import type {
   ShareLinkPurpose,
   PublicCard,
@@ -34,6 +35,7 @@ export interface PublicCardBrowserProps {
   titleBadge?: ReactNode;
   headerNote?: ReactNode;
   sidebarTop?: ReactNode;
+  lookingForSource?: PublicLookingForSource;
   tradeOfferLink?: TradeOfferLink;
   reservationHoldDays?: number | null;
   reservationsRequireAccount?: boolean;

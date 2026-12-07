@@ -2680,6 +2680,10 @@
       "profilePage": {
         "title": "Profilseite",
         "description": "Öffentliche Seite mit deinen Links, Shops und Vitrinenkarten"
+      },
+      "lookingFor": {
+        "title": "Suchliste",
+        "description": "Karten, die du suchst, sichtbar auf deinen Tauschlinks und Shop-Katalogen"
       }
     },
     "appearance": {
@@ -3953,6 +3957,7 @@
     "shortLinkCodeInvalid": "Verwende bis zu {{max}} Kleinbuchstaben, Ziffern und Bindestriche, mit einem Buchstaben oder einer Ziffer am Anfang und Ende.",
     "profileHandleInvalid": "Verwende {{min}} bis {{max}} Kleinbuchstaben, Ziffern und Bindestriche, mit einem Buchstaben oder einer Ziffer am Anfang und Ende.",
     "profileHandleReserved": "Dieser Handle ist reserviert. Wähle einen anderen.",
+    "lookingForTooManyCards": "Die Liste fasst bis zu {{max}} Karten. Entferne einige, um zu speichern.",
     "shortLinkCodeReserved": "Dieser Code ist reserviert. Wähle einen anderen.",
     "shortLinkTargetInvalid": "Gib eine vollständige http://- oder https://-URL ein.",
     "orderBinCatchAll": "Das letzte Fach nimmt alle übrigen Karten auf, wähle ein anderes.",
@@ -6508,6 +6513,54 @@
       "remove": "Karten aus {{name}} entfernt",
       "collectionToLocation": "{{target}} in {{name}} eingelagert",
       "cardsToLocation": "Karten in {{name}} eingelagert"
+    }
+  },
+  "lookingFor": {
+    "description": "Karten, die du suchst. Andere sehen diese Liste auf deinen Tauschlinks und Shop-Katalogen.",
+    "managersOnly": "Nur Inhaber und Admins können die Suchliste bearbeiten.",
+    "saveErrors": {
+      "forbidden": "Nur Inhaber und Admins können die Suchliste bearbeiten.",
+      "invalid": "Einige Karten auf der Liste sind ungültig. Prüfe die Liste und versuche es erneut.",
+      "unavailable": "Die Suchliste ist für diese Organisation noch nicht verfügbar."
+    },
+    "cards": {
+      "heading": "Karten",
+      "description": "In dieser Reihenfolge angezeigt, bis zu {{max}}. Setze die meistgesuchten Karten nach oben.",
+      "count": "{{selected}} von {{max}}",
+      "empty": "Noch keine Karten. Füge die Karten hinzu, die du am meisten suchst.",
+      "add": "Karten hinzufügen",
+      "manage": "Karten ändern"
+    },
+    "picker": {
+      "title": "Karten hinzufügen",
+      "gameLabel": "Spiel",
+      "search": "Karten nach Namen suchen",
+      "hint": "Suche eine Karte, um sie zur Liste hinzuzufügen.",
+      "noGames": "Keine Spiele verfügbar.",
+      "noCards": "Keine Karten gefunden.",
+      "loadFailed": "Karten konnten nicht geladen werden.",
+      "loadMore": "Mehr laden",
+      "limitReached": "Die Liste ist voll ({{max}} Karten). Entferne eine, um eine andere hinzuzufügen.",
+      "added": "{{name}} zur Suchliste hinzugefügt",
+      "removed": "{{name}} von der Suchliste entfernt"
+    },
+    "trade": {
+      "offeredTitle_one": "Dieses Angebot enthält {{count}} Karte von deiner Suchliste",
+      "offeredTitle_other": "Dieses Angebot enthält {{count}} Karten von deiner Suchliste",
+      "receivedTitle_one": "Dieser Tausch hat {{count}} Karte von deiner Suchliste gebracht",
+      "receivedTitle_other": "Dieser Tausch hat {{count}} Karten von deiner Suchliste gebracht",
+      "remove": "Von der Liste entfernen",
+      "removed_one": "{{count}} Karte von deiner Suchliste entfernt",
+      "removed_other": "{{count}} Karten von deiner Suchliste entfernt",
+      "updateFailed": "Die Suchliste konnte nicht aktualisiert werden."
+    },
+    "guest": {
+      "title": "Gesucht",
+      "offerTab": "Dein Angebot",
+      "description": "Karten, die dieser Sammler am meisten sucht. Füge hinzu, was du anbieten kannst.",
+      "addToOffer": "Zum Angebot",
+      "addToOfferNamed": "{{name}} zu deinem Angebot hinzufügen",
+      "addedToOffer": "{{name}} zu deinem Angebot hinzugefügt"
     }
   }
 }

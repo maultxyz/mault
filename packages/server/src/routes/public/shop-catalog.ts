@@ -9,6 +9,8 @@ import {
   verifyPublicShopCatalog,
   verifyShopCatalogLink,
 } from "../../lib/shop-catalogs";
+import { MONITOR_LINK_INVALID_MESSAGE } from "../../lib/constants/auth";
+import { loadPublicLookingForCards } from "../../lib/looking-for-list";
 import { PUBLIC_SHOP_CATALOG_CACHE_PREFIX } from "../../lib/constants/shop-catalogs";
 import type { AppEnv } from "../../middleware/auth";
 import { createPublicCardBrowseRoute } from "./card-browse";
@@ -55,5 +57,10 @@ const shopCatalogBrowseRoute = createPublicCardBrowseRoute({
 export const publicShopCatalogRoute = new Hono<AppEnv>()
   .use("/shop-catalog", shopCatalogRateLimit)
   .use("/shop-catalog/*", shopCatalogRateLimit)
+  .get("/shop-catalog/looking-for", async (c) => {
+    const claims = await claimsFor(c);
+    if (!claims) return c.json({ success: false, message: MONITOR_LINK_INVALID_MESSAGE }, 401);
+    return c.json({ success: true, data: await loadPublicLookingForCards(claims.orgId) });
+  })
   .route("/shop-catalog", createPublicCardReservationsRoute(claimsFor))
   .route("/shop-catalog", shopCatalogBrowseRoute);

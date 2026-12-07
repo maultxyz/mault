@@ -417,6 +417,7 @@
     "shortLinkCodeReserved": "Ce code est réservé. Choisissez-en un autre.",
     "profileHandleInvalid": "Utilisez de {{min}} à {{max}} lettres minuscules, chiffres et tirets, en commençant et en finissant par une lettre ou un chiffre.",
     "profileHandleReserved": "Cet identifiant est réservé. Choisissez-en un autre.",
+    "lookingForTooManyCards": "Indiquez au maximum {{max}} cartes.",
     "shortLinkTargetInvalid": "Saisissez une URL complète en http:// ou https://.",
     "orderBinCatchAll": "Le dernier bac reçoit toutes les autres cartes, choisis-en un autre.",
     "catalogSourcesRequired": "Choisis au moins une collection ou un emplacement.",
@@ -550,6 +551,18 @@
     "labelDescription": "Visible uniquement par vous et votre équipe, pour distinguer les liens."
   },
   "tradeOffers": {
+    "lookingFor": {
+      "offeredTitle_one": "Cette offre contient {{count}} carte de votre liste de recherche",
+      "offeredTitle_other": "Cette offre contient {{count}} cartes de votre liste de recherche",
+      "receivedTitle_one": "Cet échange a apporté {{count}} carte de votre liste de recherche",
+      "receivedTitle_other": "Cet échange a apporté {{count}} cartes de votre liste de recherche",
+      "remove": "Retirer de la liste",
+      "removed_one": "{{count}} carte retirée de votre liste de recherche",
+      "removed_other": "{{count}} cartes retirées de votre liste de recherche",
+      "undo": "Annuler",
+      "updateFailed": "Impossible de mettre à jour la liste de recherche.",
+      "managersOnly": "Seuls les propriétaires et les administrateurs peuvent modifier la liste."
+    },
     "declined": "Offre d'échange refusée",
     "respondFailed": "Impossible de répondre à l'offre.",
     "reviewTitle": "Offre d'échange de {{name}}",

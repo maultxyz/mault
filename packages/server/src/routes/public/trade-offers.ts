@@ -34,6 +34,7 @@ import {
   searchTradeOfferCards,
 } from "../../lib/trade-offers";
 import { optionalVerifiedUserId } from "../../lib/optional-auth";
+import { loadPublicLookingForCards } from "../../lib/looking-for-list";
 import { watchCustomerOrgInBackground } from "../../lib/customer-stream";
 import { sendCreatedTradeOfferStatusMessageInBackground } from "../../lib/customer-status-messages";
 import {
@@ -51,6 +52,12 @@ export function createPublicTradeOffersRoute(
     c.json({ success: false, message: TRADE_OFFERS_NOT_ALLOWED_MESSAGE }, 403);
 
   return new Hono<AppEnv>()
+    .get("/trade-offers/looking-for", async (c) => {
+      const link = await resolveLink(c);
+      if (!link) return invalidLink(c);
+      if (!link.allowsTradeOffers) return notTradeLink(c);
+      return c.json({ success: true, data: await loadPublicLookingForCards(link.scope.orgId) });
+    })
     .get("/trade-offers/card-search", async (c) => {
       const link = await resolveLink(c);
       if (!link) return invalidLink(c);

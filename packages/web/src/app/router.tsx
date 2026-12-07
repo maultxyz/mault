@@ -340,6 +340,9 @@ const SettingsBusinessPage = lazyRoute(
 const SettingsProfilePage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/settings/profile"), ["org-profile"]),
 );
+const SettingsLookingForPage = lazyRoute(
+  withNamespaces(() => import("@/app/routes/app/settings/looking-for"), ["org-profile"]),
+);
 const SettingsSoundsPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/settings/sounds"), ["sounds"]),
 );
@@ -1079,6 +1082,7 @@ export const routes: RouteObject[] = [
                   { path: "pricing", element: <SettingsPricingPage /> },
                   { path: "business", element: <SettingsBusinessPage /> },
                   { path: "profile", element: <SettingsProfilePage /> },
+                  { path: "looking-for", element: <SettingsLookingForPage /> },
                   { path: "sounds", element: <SettingsSoundsPage /> },
                   { path: "led-rules", element: <SettingsLedRulesPage /> },
                   {

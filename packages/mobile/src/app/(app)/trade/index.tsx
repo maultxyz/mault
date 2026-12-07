@@ -24,6 +24,10 @@ import { ListRow } from "@/components/ui/list-row";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { MultilineFieldSkeleton } from "@/components/ui/multiline-field-skeleton";
 import { PageHeader } from "@/components/ui/page-header";
+import { TabStrip } from "@/components/ui/tab-strip";
+import { tradeLinkLookingForQueryOptions } from "@/features/looking-for/api/looking-for-list";
+import { NO_TRADE_LINK } from "@/lib/constants/looking-for";
+import type { TradeScreenTab } from "@/lib/interfaces/looking-for";
 import { QueryErrorState } from "@/components/ui/query-error-state";
 import { Screen } from "@/components/ui/screen";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -38,6 +42,7 @@ import {
   tradeOfferQuoteQueryOptions,
 } from "@/features/trade-offers/api/public-trade";
 import { useTradeDraft } from "@/features/trade-offers/api/use-trade-draft";
+import { TradeLookingForSection } from "@/features/looking-for/components/trade-looking-for-section";
 import { OfferedTradeCardDetailsSheet } from "@/features/trade-offers/components/offered-trade-card-details-sheet";
 import { OfferedTradeCardRow } from "@/features/trade-offers/components/offered-trade-card-row";
 import { TradeCardRow } from "@/features/trade-offers/components/trade-card-row";
@@ -148,8 +153,32 @@ export default function TradeScreen() {
     },
   });
 
+  const lookingForCards = useQuery({
+    ...tradeLinkLookingForQueryOptions(link ?? NO_TRADE_LINK),
+    enabled: !!link,
+  });
+  const hasLookingForList = (lookingForCards.data?.length ?? 0) > 0;
+  const [selectedTradeTab, setSelectedTradeTab] = useState<TradeScreenTab>("offer");
+  const tradeTab: TradeScreenTab = hasLookingForList ? selectedTradeTab : "offer";
+
   const header = (
-    <PageHeader title={t("trade.title")} subtitle={info.data?.name} onBack={() => router.back()} />
+    <PageHeader
+      title={t("trade.title")}
+      subtitle={info.data?.name}
+      onBack={() => router.back()}
+      tabs={
+        hasLookingForList ? (
+          <TabStrip<TradeScreenTab>
+            value={tradeTab}
+            onChange={setSelectedTradeTab}
+            items={[
+              { value: "offer", label: t("lookingFor.guest.offerTab") },
+              { value: "lookingFor", label: t("lookingFor.guest.title") },
+            ]}
+          />
+        ) : undefined
+      }
+    />
   );
 
   if (!link) {
@@ -220,139 +249,145 @@ export default function TradeScreen() {
         </>
       }
     >
-      <AppText size="sm" tone="secondary">
-        {t("trade.description", { source: info.data.name })}
-      </AppText>
-      {send.isError ? <Callout tone="destructive" title={send.error.message || t("trade.sendFailed")} /> : null}
-
-      <View style={{ gap: SPACING.sm }}>
-        <SectionHeader title={t("trade.detailsTitle")} />
-        <Surface style={{ gap: SPACING.md }}>
-          <Controller
-            control={form.control}
-            name="guestName"
-            render={({ field, fieldState }) => (
-              <TextField
-                label={t("trade.nameLabel")}
-                value={field.value}
-                onBlur={field.onBlur}
-                onChangeText={field.onChange}
-                autoComplete="name"
-                textContentType="name"
-                error={translateFormErrorMessage(t, fieldState.error?.message)}
-              />
-            )}
-          />
-          <Controller
-            control={form.control}
-            name="guestContact"
-            render={({ field, fieldState }) => (
-              <TextField
-                label={
-                  info.data?.requiresGuestContact === false
-                    ? t("trade.contactLabelOptional")
-                    : t("trade.contactLabel")
-                }
-                value={field.value}
-                onBlur={field.onBlur}
-                onChangeText={field.onChange}
-                autoCapitalize="none"
-                error={translateFormErrorMessage(t, fieldState.error?.message)}
-              />
-            )}
-          />
-          <Controller
-            control={form.control}
-            name="guestNote"
-            render={({ field, fieldState }) => (
-              <TextField
-                label={t("trade.noteLabel")}
-                value={field.value}
-                onBlur={field.onBlur}
-                onChangeText={field.onChange}
-                multiline
-                error={translateFormErrorMessage(t, fieldState.error?.message)}
-              />
-            )}
-          />
-        </Surface>
-      </View>
-
-      <View style={{ gap: SPACING.sm }}>
-        <SectionHeader title={t("trade.getTitle", { count: draft.wanted.length })} />
-        <AppText size="xs" tone="secondary">
-          {t("trade.getDescription", { source: info.data.name })}
-        </AppText>
-        <ListGroup>
-          {draft.wanted.map((card, index) => (
-            <TradeCardRow
-              key={card.scanId}
-              value={rowPriceLabel(currentQuote?.wantedPrices[index])}
-              valueAccessibilityLabel={rowPriceAccessibilityLabel(currentQuote?.wantedPrices[index])}
-              name={card.card.name}
-              subtitle={[card.card.setName, t(`trade.conditions.${card.condition}`), card.isFoil ? (card.foilType ?? t("trade.foil")) : null]
-                .filter(Boolean)
-                .join(" · ")}
-              imageUrl={card.card.image?.small ?? card.card.image?.normal ?? null}
-              right={
-                <IconButton
-                  icon="trash"
-                  variant="plain"
-                  accessibilityLabel={t("trade.removeCard", { name: card.card.name })}
-                  onPress={() => toggleWantedCard(card)}
-                />
-              }
-            />
-          ))}
-          <ListRow
-            icon="search"
-            title={draft.wanted.length === 0 ? t("trade.chooseCards") : t("trade.addMoreCards")}
-            onPress={() => router.push("/trade/browse")}
-          />
-        </ListGroup>
-      </View>
-
-      <View style={{ gap: SPACING.sm }}>
-        <SectionHeader title={t("trade.giveTitle", { count: offeredCount })} />
-        <AppText size="xs" tone="secondary">
-          {t("trade.giveDescription")}
-        </AppText>
-        <ListGroup>
-          {draft.offered.map((card, index) => (
-            <OfferedTradeCardRow
-              key={card.key}
-              card={card}
-              value={rowPriceLabel(currentQuote?.offeredPrices[index])}
-              valueAccessibilityLabel={rowPriceAccessibilityLabel(currentQuote?.offeredPrices[index])}
-              onQuantityChange={(quantity) => updateOfferedCard(card.key, { quantity })}
-              onEditDetails={() => setEditingCardKey(card.key)}
-              onRemove={() => removeOfferedCard(card.key)}
-            />
-          ))}
-          <ListRow icon="camera" title={t("trade.scanCards")} onPress={() => router.push("/trade/scan")} />
-          <ListRow icon="collections" title={t("trade.fromCollection")} onPress={() => router.push("/trade/collection")} />
-        </ListGroup>
-        <Surface style={{ gap: SPACING.xs }}>
-          <Controller
-            control={form.control}
-            name="offeredCash"
-            render={({ field, fieldState }) => (
-              <TextField
-                label={t("trade.cashLabel", { currency: cashCurrency })}
-                value={field.value}
-                onBlur={field.onBlur}
-                onChangeText={field.onChange}
-                keyboardType="decimal-pad"
-                placeholder="0.00"
-                error={translateFormErrorMessage(t, fieldState.error?.message)}
-              />
-            )}
-          />
-          <AppText size="xs" tone="secondary">
-            {t("trade.cashHint")}
+      {tradeTab === "lookingFor" ? (
+        <TradeLookingForSection link={link} />
+      ) : (
+        <>
+          <AppText size="sm" tone="secondary">
+            {t("trade.description", { source: info.data.name })}
           </AppText>
-        </Surface>
-      </View>
+          {send.isError ? <Callout tone="destructive" title={send.error.message || t("trade.sendFailed")} /> : null}
+
+          <View style={{ gap: SPACING.sm }}>
+            <SectionHeader title={t("trade.detailsTitle")} />
+            <Surface style={{ gap: SPACING.md }}>
+              <Controller
+                control={form.control}
+                name="guestName"
+                render={({ field, fieldState }) => (
+                  <TextField
+                    label={t("trade.nameLabel")}
+                    value={field.value}
+                    onBlur={field.onBlur}
+                    onChangeText={field.onChange}
+                    autoComplete="name"
+                    textContentType="name"
+                    error={translateFormErrorMessage(t, fieldState.error?.message)}
+                  />
+                )}
+              />
+              <Controller
+                control={form.control}
+                name="guestContact"
+                render={({ field, fieldState }) => (
+                  <TextField
+                    label={
+                      info.data?.requiresGuestContact === false
+                        ? t("trade.contactLabelOptional")
+                        : t("trade.contactLabel")
+                    }
+                    value={field.value}
+                    onBlur={field.onBlur}
+                    onChangeText={field.onChange}
+                    autoCapitalize="none"
+                    error={translateFormErrorMessage(t, fieldState.error?.message)}
+                  />
+                )}
+              />
+              <Controller
+                control={form.control}
+                name="guestNote"
+                render={({ field, fieldState }) => (
+                  <TextField
+                    label={t("trade.noteLabel")}
+                    value={field.value}
+                    onBlur={field.onBlur}
+                    onChangeText={field.onChange}
+                    multiline
+                    error={translateFormErrorMessage(t, fieldState.error?.message)}
+                  />
+                )}
+              />
+            </Surface>
+          </View>
+
+          <View style={{ gap: SPACING.sm }}>
+            <SectionHeader title={t("trade.getTitle", { count: draft.wanted.length })} />
+            <AppText size="xs" tone="secondary">
+              {t("trade.getDescription", { source: info.data.name })}
+            </AppText>
+            <ListGroup>
+              {draft.wanted.map((card, index) => (
+                <TradeCardRow
+                  key={card.scanId}
+                  value={rowPriceLabel(currentQuote?.wantedPrices[index])}
+                  valueAccessibilityLabel={rowPriceAccessibilityLabel(currentQuote?.wantedPrices[index])}
+                  name={card.card.name}
+                  subtitle={[card.card.setName, t(`trade.conditions.${card.condition}`), card.isFoil ? (card.foilType ?? t("trade.foil")) : null]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  imageUrl={card.card.image?.small ?? card.card.image?.normal ?? null}
+                  right={
+                    <IconButton
+                      icon="trash"
+                      variant="plain"
+                      accessibilityLabel={t("trade.removeCard", { name: card.card.name })}
+                      onPress={() => toggleWantedCard(card)}
+                    />
+                  }
+                />
+              ))}
+              <ListRow
+                icon="search"
+                title={draft.wanted.length === 0 ? t("trade.chooseCards") : t("trade.addMoreCards")}
+                onPress={() => router.push("/trade/browse")}
+              />
+            </ListGroup>
+          </View>
+
+          <View style={{ gap: SPACING.sm }}>
+            <SectionHeader title={t("trade.giveTitle", { count: offeredCount })} />
+            <AppText size="xs" tone="secondary">
+              {t("trade.giveDescription")}
+            </AppText>
+            <ListGroup>
+              {draft.offered.map((card, index) => (
+                <OfferedTradeCardRow
+                  key={card.key}
+                  card={card}
+                  value={rowPriceLabel(currentQuote?.offeredPrices[index])}
+                  valueAccessibilityLabel={rowPriceAccessibilityLabel(currentQuote?.offeredPrices[index])}
+                  onQuantityChange={(quantity) => updateOfferedCard(card.key, { quantity })}
+                  onEditDetails={() => setEditingCardKey(card.key)}
+                  onRemove={() => removeOfferedCard(card.key)}
+                />
+              ))}
+              <ListRow icon="camera" title={t("trade.scanCards")} onPress={() => router.push("/trade/scan")} />
+              <ListRow icon="collections" title={t("trade.fromCollection")} onPress={() => router.push("/trade/collection")} />
+            </ListGroup>
+            <Surface style={{ gap: SPACING.xs }}>
+              <Controller
+                control={form.control}
+                name="offeredCash"
+                render={({ field, fieldState }) => (
+                  <TextField
+                    label={t("trade.cashLabel", { currency: cashCurrency })}
+                    value={field.value}
+                    onBlur={field.onBlur}
+                    onChangeText={field.onChange}
+                    keyboardType="decimal-pad"
+                    placeholder="0.00"
+                    error={translateFormErrorMessage(t, fieldState.error?.message)}
+                  />
+                )}
+              />
+              <AppText size="xs" tone="secondary">
+                {t("trade.cashHint")}
+              </AppText>
+            </Surface>
+          </View>
+        </>
+      )}
 
       {balance && info.data ? (
         <TradeGuestBalance

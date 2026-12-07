@@ -1,4 +1,12 @@
 import { CountDot } from "@/components/count-dot";
+import { ViewTabs } from "@/components/view-tabs";
+import { publicLookingForQueryOptions } from "@/features/looking-for-list/api/looking-for-list";
+import { PublicLookingForPanel } from "@/features/looking-for-list/components/public-looking-for-panel";
+import {
+  PUBLIC_BROWSE_LOOKING_FOR_VIEW_PARAM_VALUE,
+  PUBLIC_BROWSE_VIEW_PARAM,
+} from "@/lib/constants/looking-for-list";
+import type { PublicBrowseView } from "@/lib/interfaces/looking-for-list";
 import { DeferredSearchInput } from "@/components/deferred-search-input";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-is-mobile";
@@ -85,6 +93,7 @@ export function PublicCardBrowser({
   titleBadge,
   headerNote,
   sidebarTop,
+  lookingForSource,
   tradeOfferLink,
   reservationHoldDays = null,
   reservationsRequireAccount = false,
@@ -228,6 +237,30 @@ export function PublicCardBrowser({
       return next;
     });
 
+  const { data: lookingForCards = [] } = useQuery({
+    ...publicLookingForQueryOptions(lookingForSource ?? { path: "", params: {} }),
+    enabled: !!lookingForSource,
+  });
+  const hasLookingForList = lookingForCards.length > 0;
+  const browseView: PublicBrowseView =
+    hasLookingForList &&
+    searchParams.get(PUBLIC_BROWSE_VIEW_PARAM) === PUBLIC_BROWSE_LOOKING_FOR_VIEW_PARAM_VALUE
+      ? "lookingFor"
+      : "cards";
+  const changeBrowseView = (view: PublicBrowseView) =>
+    setSearchParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        if (view === "lookingFor") {
+          next.set(PUBLIC_BROWSE_VIEW_PARAM, PUBLIC_BROWSE_LOOKING_FOR_VIEW_PARAM_VALUE);
+        } else {
+          next.delete(PUBLIC_BROWSE_VIEW_PARAM);
+        }
+        return next;
+      },
+      { replace: true },
+    );
+
   const leaveCardForResults = () => {
     lastOpenedScanId.current = null;
     setSearchParams((previous) => {
@@ -366,6 +399,7 @@ export function PublicCardBrowser({
             onValueChange={setSearch}
             onDraftChange={() => {
               if (openScanId || showsComposer) leaveCardForResults();
+              if (browseView === "lookingFor") changeBrowseView("cards");
             }}
             placeholder={t("publicBrowse.searchPlaceholder")}
             maxLength={PUBLIC_CARDS_SEARCH_MAX_LENGTH}
@@ -404,10 +438,12 @@ export function PublicCardBrowser({
         )}
       </header>
       <div className={cn("flex min-h-0 flex-1", (openScanId || showsComposer) && "hidden")}>
-        <aside className="hidden w-64 shrink-0 overflow-y-auto border-r bg-muted p-4 md:flex md:flex-col md:gap-5 lg:w-72">
-          {sidebarTop}
-          {filterPanel}
-        </aside>
+        {browseView === "cards" && (
+          <aside className="hidden w-64 shrink-0 overflow-y-auto border-r bg-muted p-4 md:flex md:flex-col md:gap-5 lg:w-72">
+            {sidebarTop}
+            {filterPanel}
+          </aside>
+        )}
         <div
           ref={resultsRef}
           aria-busy={cards.isPlaceholderData}
@@ -416,18 +452,34 @@ export function PublicCardBrowser({
             cards.isPlaceholderData && "opacity-60",
           )}
         >
-          <PublicCardResults
-            info={info}
-            page={cards.data}
-            isPending={cards.isPending}
-            isError={cards.isError}
-            onRetry={() => void cards.refetch()}
-            onPageChange={(next) => {
-              changePage(next);
-              resultsRef.current?.scrollTo({ top: 0 });
-            }}
-            onOpenCard={openCard}
-          />
+          {hasLookingForList && (
+            <ViewTabs<PublicBrowseView>
+              label={t("lookingFor.tabsLabel")}
+              className="mb-4 md:mb-2"
+              items={[
+                { key: "cards", label: t("lookingFor.cardsTab") },
+                { key: "lookingFor", label: t("lookingFor.heading") },
+              ]}
+              value={browseView}
+              onChange={changeBrowseView}
+            />
+          )}
+          {browseView === "lookingFor" ? (
+            <PublicLookingForPanel cards={lookingForCards} />
+          ) : (
+            <PublicCardResults
+              info={info}
+              page={cards.data}
+              isPending={cards.isPending}
+              isError={cards.isError}
+              onRetry={() => void cards.refetch()}
+              onPageChange={(next) => {
+                changePage(next);
+                resultsRef.current?.scrollTo({ top: 0 });
+              }}
+              onOpenCard={openCard}
+            />
+          )}
         </div>
       </div>
       {tradeOfferLink && (

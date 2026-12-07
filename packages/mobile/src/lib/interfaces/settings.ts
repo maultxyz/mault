@@ -32,7 +32,8 @@ export interface SettingsSectionLink {
     | "/settings/webhooks"
     | "/settings/integrations"
     | "/settings/business"
-    | "/settings/profile-page";
+    | "/settings/profile-page"
+    | "/settings/looking-for";
   key: string;
   icon: IconName;
 }

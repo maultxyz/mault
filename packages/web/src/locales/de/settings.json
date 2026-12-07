@@ -13,7 +13,8 @@
     "business": "Business",
     "raspberryPis": "Raspberry Pis",
     "profile": "Profilseite",
-    "ledRules": "LED-Regeln"
+    "ledRules": "LED-Regeln",
+    "lookingFor": "Suchliste"
   },
   "organizations": {
     "heading": "Organisationen"
@@ -106,7 +107,8 @@
     "business": "Lege fest, was Mitglieder sehen und tun dürfen.",
     "raspberry-pis": "Verbinde einen Raspberry-Pi-Sortierer mit dieser Organisation und starte oder stoppe seine Scans von hier aus.",
     "profile": "Deine öffentliche Seite unter mault.xyz/@handle mit deinen Links, Shop-Katalogen und Lieblingskarten.",
-    "led-rules": "Lass die LEDs des Sortierers in einer Farbe leuchten, wenn eine Karte einer Regel entspricht oder beim Scannen etwas passiert."
+    "led-rules": "Lass die LEDs des Sortierers in einer Farbe leuchten, wenn eine Karte einer Regel entspricht oder beim Scannen etwas passiert.",
+    "looking-for": "Karten, die du suchst. Besucher sehen diese Liste auf deinen Tauschlinks und Shop-Katalogen."
   },
   "invites": {
     "heading": "Einladungen"

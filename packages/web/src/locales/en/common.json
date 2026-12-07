@@ -417,6 +417,7 @@
     "shortLinkCodeReserved": "That code is reserved. Pick another.",
     "profileHandleInvalid": "Use {{min}} to {{max}} lowercase letters, numbers and hyphens, starting and ending with a letter or number.",
     "profileHandleReserved": "That handle is reserved. Pick another.",
+    "lookingForTooManyCards": "List up to {{max}} cards.",
     "shortLinkTargetInvalid": "Enter a full http:// or https:// URL.",
     "orderBinCatchAll": "The last bin catches every other card, so pick another one.",
     "catalogSourcesRequired": "Pick at least one collection or storage location.",
@@ -550,6 +551,18 @@
     "labelDescription": "Only you and your team see this, to tell links apart."
   },
   "tradeOffers": {
+    "lookingFor": {
+      "offeredTitle_one": "This offer includes {{count}} card from your looking for list",
+      "offeredTitle_other": "This offer includes {{count}} cards from your looking for list",
+      "receivedTitle_one": "This trade brought in {{count}} card from your looking for list",
+      "receivedTitle_other": "This trade brought in {{count}} cards from your looking for list",
+      "remove": "Remove from list",
+      "removed_one": "{{count}} card removed from your looking for list",
+      "removed_other": "{{count}} cards removed from your looking for list",
+      "undo": "Undo",
+      "updateFailed": "Couldn't update the looking for list.",
+      "managersOnly": "Only owners and admins can update the list."
+    },
     "declined": "Trade offer declined",
     "respondFailed": "Couldn't answer the trade offer.",
     "reviewTitle": "Trade offer from {{name}}",

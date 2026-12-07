@@ -1069,5 +1069,17 @@
   },
   "cardHoverActions": {
     "label": "Actions rapides pour {{name}}"
+  },
+  "lookingFor": {
+    "heading": "Recherché",
+    "description_one": "{{count}} carte que ce collectionneur recherche le plus.",
+    "description_other": "{{count}} cartes que ce collectionneur recherche le plus.",
+    "offerHint": "Les cartes que ce collectionneur recherche le plus. Ajoutez celles que vous pouvez proposer.",
+    "inOffer": "Dans votre offre",
+
+    "cardsTab": "Cartes",
+
+
+    "tabsLabel": "Cartes et liste de recherche"
   }
 }

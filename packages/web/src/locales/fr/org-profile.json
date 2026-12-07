@@ -107,5 +107,30 @@
     "shopsHeading": "Boutiques",
     "catalogCardCount_one": "{{count, compact}} carte",
     "catalogCardCount_other": "{{count, compact}} cartes"
+  },
+  "lookingFor": {
+    "heading": "Recherché",
+    "description": "Les cartes que vous recherchez le plus, dans votre ordre. Les visiteurs les voient sur vos liens d'échange et vos catalogues boutique. {{current}} sur {{max}} cartes.",
+    "empty": "Aucune carte pour l'instant. Recherchez une carte pour l'ajouter.",
+    "listFull": "La liste est pleine ({{max}} cartes). Retirez une carte pour en ajouter une autre.",
+    "managersOnly": "Seuls les propriétaires et admins de l'organisation peuvent modifier la liste de recherche.",
+    "saved": "Liste de recherche enregistrée",
+    "errors": {
+      "loadFailed": "La liste de recherche n'a pas pu être chargée.",
+      "saveFailed": "La liste de recherche n'a pas pu être enregistrée. Réessayez.",
+      "forbidden": "Seuls les propriétaires et admins de l'organisation peuvent modifier la liste de recherche."
+    },
+    "search": {
+      "game": "Jeu",
+      "language": "Langue",
+      "label": "Ajouter une carte",
+      "placeholder": "Nom de la carte",
+      "results_one": "{{count}} carte trouvée",
+      "results_other": "{{count}} cartes trouvées",
+      "noResults": "Aucune carte trouvée.",
+      "add": "Ajouter",
+      "addCard": "Ajouter {{name}} à la liste de recherche",
+      "onList": "Dans la liste"
+    }
   }
 }

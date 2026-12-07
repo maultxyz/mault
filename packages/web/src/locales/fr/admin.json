@@ -998,6 +998,10 @@
       "gridPriceChange": {
         "name": "Variation de prix dans les grilles",
         "description": "Les grilles de cartes affichent, à côté du prix actuel, l'évolution du prix de chaque exemplaire depuis son scan (vert en hausse, rouge en baisse, avec un signe + ou -). Le survol affiche le prix au scan, et le menu de tri propose Variation de prix depuis le scan (en pourcentage, cartes sans prix au scan en dernier). Grilles des collections et du stockage sur le web (ordinateur et mobile) et dans l'app mobile."
+      },
+      "lookingForList": {
+        "name": "Liste de recherche",
+        "description": "Les propriétaires et admins composent une liste de cartes recherchées dans Paramètres, Recherché (jusqu'à 60 cartes du catalogue, dans leur ordre). Les liens d'échange et les catalogues boutique la montrent aux visiteurs, et une personne qui fait une offre d'échange peut ajouter une carte recherchée à son offre en un geste. Web de bureau et mobile, et application mobile. Les pages publiques n'affichent la liste que lorsque le flag est actif pour l'organisation, pas seulement pour l'équipe."
       }
     }
   },

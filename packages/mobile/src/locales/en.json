@@ -2680,6 +2680,10 @@
       "profilePage": {
         "title": "Profile page",
         "description": "Public page with your links, shops and showcase cards"
+      },
+      "lookingFor": {
+        "title": "Looking for",
+        "description": "Cards you want, shown on your trade links and shop catalogs"
       }
     },
     "appearance": {
@@ -3953,6 +3957,7 @@
     "shortLinkCodeInvalid": "Use up to {{max}} lowercase letters, numbers and hyphens, starting and ending with a letter or number.",
     "profileHandleInvalid": "Use {{min}} to {{max}} lowercase letters, numbers and hyphens, starting and ending with a letter or number.",
     "profileHandleReserved": "This handle is reserved. Choose another one.",
+    "lookingForTooManyCards": "The list holds up to {{max}} cards. Remove some to save.",
     "shortLinkCodeReserved": "That code is reserved. Pick another.",
     "shortLinkTargetInvalid": "Enter a full http:// or https:// URL.",
     "orderBinCatchAll": "The last bin catches every other card, so pick another one.",
@@ -6508,6 +6513,54 @@
       "remove": "Cards removed from {{name}}",
       "collectionToLocation": "{{target}} stored in {{name}}",
       "cardsToLocation": "Cards stored in {{name}}"
+    }
+  },
+  "lookingFor": {
+    "description": "Cards you want. People see this list on your trade links and shop catalogs.",
+    "managersOnly": "Only owners and admins can edit the looking for list.",
+    "saveErrors": {
+      "forbidden": "Only owners and admins can edit the looking for list.",
+      "invalid": "Some cards on the list are invalid. Check the list and try again.",
+      "unavailable": "The looking for list isn't available for this organization yet."
+    },
+    "cards": {
+      "heading": "Cards",
+      "description": "Shown in this order, up to {{max}}. Put the cards you want most first.",
+      "count": "{{selected}} of {{max}}",
+      "empty": "No cards yet. Add the cards you want most.",
+      "add": "Add cards",
+      "manage": "Change cards"
+    },
+    "picker": {
+      "title": "Add cards",
+      "gameLabel": "Game",
+      "search": "Search cards by name",
+      "hint": "Search for a card to add it to the list.",
+      "noGames": "No games are available.",
+      "noCards": "No cards found.",
+      "loadFailed": "Couldn't load cards.",
+      "loadMore": "Load more",
+      "limitReached": "The list is full ({{max}} cards). Remove one to add another.",
+      "added": "{{name}} added to the looking for list",
+      "removed": "{{name}} removed from the looking for list"
+    },
+    "trade": {
+      "offeredTitle_one": "This offer includes {{count}} card from your looking for list",
+      "offeredTitle_other": "This offer includes {{count}} cards from your looking for list",
+      "receivedTitle_one": "This trade brought in {{count}} card from your looking for list",
+      "receivedTitle_other": "This trade brought in {{count}} cards from your looking for list",
+      "remove": "Remove from list",
+      "removed_one": "{{count}} card removed from your looking for list",
+      "removed_other": "{{count}} cards removed from your looking for list",
+      "updateFailed": "Couldn't update the looking for list."
+    },
+    "guest": {
+      "title": "Looking for",
+      "offerTab": "Your offer",
+      "description": "Cards this collector wants most. Add any you have to your offer.",
+      "addToOffer": "Add to offer",
+      "addToOfferNamed": "Add {{name}} to your offer",
+      "addedToOffer": "{{name}} added to your offer"
     }
   }
 }

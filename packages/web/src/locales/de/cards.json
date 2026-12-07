@@ -1069,5 +1069,17 @@
   },
   "cardHoverActions": {
     "label": "Schnellaktionen für {{name}}"
+  },
+  "lookingFor": {
+    "heading": "Gesucht",
+    "description_one": "{{count}} Karte, die dieser Sammler am meisten sucht.",
+    "description_other": "{{count}} Karten, die dieser Sammler am meisten sucht.",
+    "offerHint": "Karten, die dieser Sammler am meisten sucht. Füge hinzu, was du anbieten kannst.",
+    "inOffer": "In deinem Angebot",
+
+    "cardsTab": "Karten",
+
+
+    "tabsLabel": "Karten und Suchliste"
   }
 }

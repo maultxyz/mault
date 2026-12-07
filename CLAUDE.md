@@ -413,6 +413,12 @@ Install, updates and privileges:
 - One `org_profiles` row per org (every plan), public at `/@handle`; unpublishing hides it (no soft delete). Showcased cards are stored as `collection_card_id`s in owner order and served through `orgProfileScope` (`ordersByCollectionCardIds`).
 - `PUT /org-profile` answers 200 with an `errorCode`, never 403; owner/admin only via `canManageOrgSettings`.
 
+### Looking for list
+
+- One list per org (flag `lookingForList`, every plan): catalog card references (`gameKey`, `lang`, `cardId`) in owner order in `org_settings.looking_for_cards`, written only by `PUT /looking-for-list` (owner/admin, 200 with an `errorCode`, never 403), never by `PUT /org-settings`.
+- Guests read it only on trade links (`.../trade-offers/looking-for`) and shop catalogs (`/public/shop-catalog/looking-for`) through `loadPublicLookingForCards`, which answers an empty list while the flag is off for that org (staff rollout alone shows nothing publicly). Cards are `TradeOfferCardOption`s, so a guest adds one straight to an offer.
+- Owner trade screens (web `TradeLookingForUpdate`, Expo the same) match received cards to the list by exact printing through shared `lookingForCardsInTrade` and only ever remove them on the owner's press (with Undo), never automatically.
+
 ### Trades
 
 - Offers only on trade links. The guest is `X-Guest-Key` (stored hashed); wanted cards are snapshotted at send. Optional bearer via `optionalVerifiedUserId` (invalid means anonymous, never 401).

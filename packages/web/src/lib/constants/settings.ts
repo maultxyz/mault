@@ -7,6 +7,7 @@ import {
   IconCpu,
   IconCreditCard,
   IconCurrencyDollar,
+  IconListSearch,
   IconPlug,
   IconScan,
   IconUserCircle,
@@ -22,6 +23,7 @@ export const SETTINGS_PATHS = {
   pricing: "/app/settings/pricing",
   business: "/app/settings/business",
   profile: "/app/settings/profile",
+  "looking-for": "/app/settings/looking-for",
   sounds: "/app/settings/sounds",
   "led-rules": "/app/settings/led-rules",
   notifications: "/app/settings/notifications",
@@ -37,6 +39,12 @@ export const SETTINGS_SECTIONS = [
     labelKey: "sections.organization",
   },
   { path: "profile", icon: IconUserCircle, labelKey: "sections.profile" },
+  {
+    path: "looking-for",
+    icon: IconListSearch,
+    labelKey: "sections.lookingFor",
+    featureFlag: "lookingForList",
+  },
   {
     path: "billing",
     icon: IconCreditCard,

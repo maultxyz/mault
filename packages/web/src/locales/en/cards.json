@@ -1069,5 +1069,17 @@
   },
   "cardHoverActions": {
     "label": "Quick actions for {{name}}"
+  },
+  "lookingFor": {
+    "heading": "Looking for",
+    "description_one": "{{count}} card this collector wants most.",
+    "description_other": "{{count}} cards this collector wants most.",
+    "offerHint": "Cards this collector wants most. Add any you can offer.",
+    "inOffer": "In your offer",
+
+    "cardsTab": "Cards",
+
+
+    "tabsLabel": "Cards and looking for list"
   }
 }

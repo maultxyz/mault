@@ -1,0 +1,1 @@
+ALTER TABLE "org_settings" ADD COLUMN "looking_for_cards" jsonb;
