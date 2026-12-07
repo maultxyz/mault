@@ -1,6 +1,10 @@
 import { CardImage } from "@/components/card-image";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
-import { NEW_CARD_ANIMATION_WINDOW_MS } from "@/lib/constants/card-grid";
+import {
+  CARD_TILE_SELECT_CHECKBOX_VISIBILITY_CLASS,
+  NEW_CARD_ANIMATION_WINDOW_MS,
+} from "@/lib/constants/card-grid";
+import { formatMatchPercent, isConfidentMatchPercent } from "@/lib/match-percent";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -60,7 +64,7 @@ export const ScannedCardItem = memo(function ScannedCardItem({
       scannedAt != null &&
       Date.now() - scannedAt < NEW_CARD_ANIMATION_WINDOW_MS,
   );
-  const matchPercent = card.distance != null ? getMatchPercent(card) : 0;
+  const matchPercent = card.distance != null ? getMatchPercent(card) : null;
   const { priceOf } = usePriceSource();
   const { onMouseDown: onSelectMouseDown, consumeShift } = useShiftClick();
   const displayPrice = priceOf(card, { isFoil, foilType }, condition);
@@ -80,7 +84,7 @@ export const ScannedCardItem = memo(function ScannedCardItem({
         onToggleSelect && ((shiftKey) => onToggleSelect({ shiftKey })),
       )}
       className={cn(
-        "relative rounded-card border-2 bg-card p-1 transition-shadow",
+        "group/tile relative rounded-card border-2 bg-card p-1 transition-shadow",
         reviewStatus
           ? CARD_REVIEW_STATUS_BORDER_CLASS[reviewStatus]
           : "border-transparent",
@@ -110,25 +114,23 @@ export const ScannedCardItem = memo(function ScannedCardItem({
           )}
           <div className="absolute bottom-1 left-1 right-1 z-20 flex flex-wrap-reverse items-center justify-between gap-1">
             <div className="flex min-w-0 flex-wrap items-center gap-1">
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Badge
-                      variant={matchPercent >= 80 ? "outline" : "destructive"}
-                      className={
-                        matchPercent >= 80
-                          ? undefined
-                          : "bg-destructive-strong text-white"
-                      }
-                    >
-                      {matchPercent.toFixed(2)}%
-                    </Badge>
-                  }
-                />
-                <TooltipContent>
-                  {t("scannedCardItem.matchTooltip")}
-                </TooltipContent>
-              </Tooltip>
+              {matchPercent != null && !isConfidentMatchPercent(matchPercent) && (
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Badge
+                        variant="destructive"
+                        className="bg-destructive-strong text-white tabular-nums"
+                      >
+                        {formatMatchPercent(matchPercent)}
+                      </Badge>
+                    }
+                  />
+                  <TooltipContent>
+                    {t("scannedCardItem.matchTooltip")}
+                  </TooltipContent>
+                </Tooltip>
+              )}
               {quantity > 1 && (
                 <Tooltip>
                   <TooltipTrigger
@@ -189,7 +191,10 @@ export const ScannedCardItem = memo(function ScannedCardItem({
       {onToggleSelect && (
         <span
           role="presentation"
-          className="absolute top-2 right-2 z-30 flex size-6 items-center justify-center rounded-md bg-background/80 shadow-sm backdrop-blur-sm"
+          className={cn(
+            "absolute top-2 right-2 z-30 flex size-6 items-center justify-center rounded-md bg-background/80 shadow-sm backdrop-blur-sm",
+            CARD_TILE_SELECT_CHECKBOX_VISIBILITY_CLASS,
+          )}
           onMouseDown={onSelectMouseDown}
           onClick={(e) => {
             e.preventDefault();

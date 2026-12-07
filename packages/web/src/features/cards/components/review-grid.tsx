@@ -58,6 +58,9 @@ export function ReviewGrid({
     Record<string, ReviewGridAttributes>
   >({});
   const [isConfirmingAcceptAll, setIsConfirmingAcceptAll] = useState(false);
+  const [reviewedCounts, setReviewedCounts] = useState({ accepted: 0, corrected: 0 });
+  const countReviewed = (kind: "accepted" | "corrected", count: number) =>
+    setReviewedCounts((previous) => ({ ...previous, [kind]: previous[kind] + count }));
   const setHidden = (scanIds: string[], hidden: boolean) =>
     setHiddenScanIds((previous) => {
       const next = new Set(previous);
@@ -72,7 +75,10 @@ export function ReviewGrid({
     hiddenScanIds,
     remainingTotal: total,
     loadReviewCardPage,
-    onConfirmed: (scanIds) => setHidden(scanIds, true),
+    onConfirmed: (scanIds) => {
+      setHidden(scanIds, true);
+      countReviewed("accepted", scanIds.length);
+    },
   });
   const allCards = autoCheck.cards;
   const visibleCards = allCards.filter(
@@ -86,6 +92,10 @@ export function ReviewGrid({
     visibleCards.length,
     total - (allCards.length - visibleCards.length),
   );
+
+  const isReviewDone =
+    !isLoading && !isError && visibleCards.length === 0 && remaining === 0;
+  const hasReviewedCards = reviewedCounts.accepted + reviewedCounts.corrected > 0;
 
   const firstAutoCheckingScanId = visibleCards.find((card) =>
     autoCheck.checkingScanIds.has(card.scanId),
@@ -106,6 +116,7 @@ export function ReviewGrid({
       if (update) attributeUpdates.set(card.scanId, update);
     }
     const failed = await acceptCards(cardsToAccept, attributeUpdates);
+    countReviewed("accepted", cardsToAccept.length - failed.length);
     if (failed.length === 0) return;
     setHidden(
       failed.map((card) => card.scanId),
@@ -122,9 +133,13 @@ export function ReviewGrid({
     setHidden([card.scanId], true);
     if (onCorrect) {
       onCorrect(card, correctedCard);
+      countReviewed("corrected", 1);
       return;
     }
-    if (await correctCard(card, correctedCard)) return;
+    if (await correctCard(card, correctedCard)) {
+      countReviewed("corrected", 1);
+      return;
+    }
     setHidden([card.scanId], false);
     toast.error(t("reviewGrid.correctFailed"));
   };
@@ -154,6 +169,8 @@ export function ReviewGrid({
                     : t("reviewGrid.remaining", { count: remaining })}
           </p>
         </div>
+        {!isReviewDone && (
+          <>
         <ButtonGroup>
           <Button variant="outline-selected" aria-pressed>
             <IconLayoutGrid />
@@ -207,6 +224,8 @@ export function ReviewGrid({
           <IconChecks />
           {t("reviewGrid.acceptAll", { count: visibleCards.length })}
         </Button>
+          </>
+        )}
         <Button
           size="icon"
           variant="ghost"
@@ -244,13 +263,9 @@ export function ReviewGrid({
                   <Skeleton className="h-3.5 w-2/3 rounded-sm" />
                   <Skeleton className="h-3 w-1/3 rounded-sm" />
                 </div>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {Array.from({ length: 3 }).map((_, field) => (
-                    <div key={field} className="flex min-w-0 flex-col gap-1">
-                      <Skeleton className="h-2.5 w-12 rounded-sm" />
-                      <Skeleton className="h-7 w-full rounded-lg max-md:h-11" />
-                    </div>
-                  ))}
+                <div className="flex items-center gap-1.5 px-0.5">
+                  <Skeleton className="h-3 flex-1 rounded-sm" />
+                  <Skeleton className="h-7 w-24 rounded-lg max-md:h-10" />
                 </div>
                 <div className="flex gap-1.5">
                   <Skeleton className="h-7 flex-1 rounded-lg max-md:h-10" />
@@ -263,9 +278,20 @@ export function ReviewGrid({
           <EmptyState
             icon={IconSquareCheck}
             title={t("reviewGrid.doneTitle")}
-            description={t("reviewGrid.doneDescription")}
+            description={
+              hasReviewedCards
+                ? [
+                    reviewedCounts.accepted > 0 &&
+                      t("reviewGrid.doneAccepted", { count: reviewedCounts.accepted }),
+                    reviewedCounts.corrected > 0 &&
+                      t("reviewGrid.doneCorrected", { count: reviewedCounts.corrected }),
+                  ]
+                    .filter(Boolean)
+                    .join(" ")
+                : t("reviewGrid.doneDescription")
+            }
             action={
-              <Button variant="outline" onClick={onClose}>
+              <Button onClick={onClose}>
                 {t("reviewGrid.done")}
               </Button>
             }

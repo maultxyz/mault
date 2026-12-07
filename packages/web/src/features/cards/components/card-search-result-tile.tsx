@@ -5,6 +5,7 @@ import { CardTileCaption } from "@/features/cards/components/card-tile-caption";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import type { CardSearchResultTileProps } from "@/lib/interfaces/cards";
 import { cn, matchPercent as getMatchPercent } from "@/lib/utils";
+import { formatMatchPercent, isConfidentMatchPercent } from "@/lib/match-percent";
 import { cardFinishPricesFor, savedCardFinish } from "@magic-vault/shared";
 
 export function CardSearchResultTile({
@@ -24,10 +25,10 @@ export function CardSearchResultTile({
     "distance" in card && card.distance != null ? getMatchPercent(card) : null;
   const matchBadge = matchPercent != null && (
     <Badge
-      variant={matchPercent >= 80 ? "outline" : "destructive"}
+      variant={isConfidentMatchPercent(matchPercent) ? "outline" : "destructive"}
       className="shrink-0 tabular-nums"
     >
-      {matchPercent.toFixed(2)}%
+      {formatMatchPercent(matchPercent)}
     </Badge>
   );
   const selectedBadge = isSelected && selectedLabel && (

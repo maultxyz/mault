@@ -1,3 +1,4 @@
+import type { PageRequest } from "@/lib/interfaces/pagination";
 import type {
   SettingsSectionSkeletonProps,
   TableSkeletonColumn,
@@ -379,3 +380,5 @@ export const PRICING_RULE_TEMPLATES: readonly PricingRuleTemplate[] = [
   { key: "scratch", icon: IconPencil, values: {} },
 ];
 export const REPRICE_ALL_INVENTORY_SCOPE: RepriceScope = {};
+
+export const INTAKE_HISTORY_PAGE: PageRequest = { page: 1, selected: null };

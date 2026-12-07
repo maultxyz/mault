@@ -32,6 +32,7 @@ import { useRarityGameKey } from "@/hooks/use-rarity-game-key";
 import { raritySwatch } from "@/lib/card-swatches";
 import { rarityLabel } from "@magic-vault/shared";
 import { modifierClickSelectHandlers } from "@/lib/modifier-click-select";
+import { formatMatchPercent, isConfidentMatchPercent } from "@/lib/match-percent";
 
 export function ScannedCardTable({
   rows,
@@ -212,10 +213,10 @@ export function ScannedCardTable({
                   <TooltipTrigger
                     render={
                       <Badge
-                        variant={matchPercent >= 80 ? "outline" : "destructive"}
+                        variant={isConfidentMatchPercent(matchPercent) ? "outline" : "destructive"}
                         className="tabular-nums"
                       >
-                        {matchPercent.toFixed(2)}%
+                        {formatMatchPercent(matchPercent)}
                       </Badge>
                     }
                   />

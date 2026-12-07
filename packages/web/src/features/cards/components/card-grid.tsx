@@ -106,6 +106,7 @@ import { useElementHeight } from "@/hooks/use-element-height";
 import { BULK_TAG_ACTIONS } from "@/lib/constants/card-tags";
 import {
   CARD_GRID_DENSITY_CLASS,
+  CARD_GRID_SELECTION_GROUP_CLASS,
   SELECTION_ACTION_BAR_BUTTON_CLASS,
   SELECTION_ACTION_BAR_DESTRUCTIVE_BUTTON_CLASS,
 } from "@/lib/constants/card-grid";
@@ -1307,6 +1308,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         aria-busy={isCardListRefreshing}
         className={cn(
           "p-2 flex-1 transition-opacity duration-150 motion-reduce:transition-none",
+          CARD_GRID_SELECTION_GROUP_CLASS,
           isCardListRefreshing && "opacity-60",
         )}
       >

@@ -1,6 +1,7 @@
 import { LANGUAGE_LABELS } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { CardArt } from "@/components/cards/card-art";
@@ -31,6 +32,15 @@ export function ReviewGridTile({ card, attributes, onAccept, onCorrect, onPickAt
   const stampLabel = usesEditionStamps(card.card) ? t("cardDetail.edition") : t("cardDetail.stamp");
   const stampNoneLabel = usesEditionStamps(card.card) ? t("cardDetail.editionNone") : t("cardDetail.stampNone");
   const attributeFieldStyle = { width: SCAN_ATTRIBUTE_FIELD_WIDTH, flexGrow: 1 } as const;
+  const [isEditingDetails, setIsEditingDetails] = useState(false);
+  const attributeSummary = [
+    t(`cardDetail.conditions.${attributes.condition}`),
+    attributes.foilType ?? t("cardDetail.foilNone"),
+    attributes.stamp,
+    LANGUAGE_LABELS[attributes.language] ?? attributes.language,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const imageFrame = {
     aspectRatio: CARD_ASPECT_RATIO,
     borderRadius: CARD_ART_RADIUS,
@@ -103,6 +113,18 @@ export function ReviewGridTile({ card, attributes, onAccept, onCorrect, onPickAt
           </AppText>
         </View>
       ) : null}
+      <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.sm }}>
+        <AppText size="xs" tone="secondary" numberOfLines={1} style={{ flex: 1, minWidth: 0 }}>
+          {attributeSummary}
+        </AppText>
+        <Button
+          variant="ghost"
+          icon={isEditingDetails ? "collapse" : "adjust"}
+          label={isEditingDetails ? t("reviewGrid.hideDetails") : t("reviewGrid.editDetails")}
+          onPress={() => setIsEditingDetails((isOpen) => !isOpen)}
+        />
+      </View>
+      {isEditingDetails || languageError ? (
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}>
         <View style={attributeFieldStyle}>
           <SelectField
@@ -140,15 +162,16 @@ export function ReviewGridTile({ card, attributes, onAccept, onCorrect, onPickAt
           />
         </View>
       </View>
+      ) : null}
       <View style={{ flexDirection: "row", gap: SPACING.sm }}>
         <Button
           style={{ flex: 1 }}
-          variant="secondary"
+          variant="ghost"
           icon="edit"
           label={t("reviewGrid.correct")}
           onPress={onCorrect}
         />
-        <Button style={{ flex: 1 }} icon="check" label={t("reviewGrid.accept")} onPress={onAccept} />
+        <Button style={{ flex: 1 }} variant="secondary" icon="check" label={t("reviewGrid.accept")} onPress={onAccept} />
       </View>
     </Surface>
   );

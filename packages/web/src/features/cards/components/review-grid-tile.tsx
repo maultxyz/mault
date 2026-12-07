@@ -11,13 +11,16 @@ import { usePriceSource } from "@/hooks/use-price-source";
 import { cn } from "@/lib/utils";
 import type { ReviewGridTileProps } from "@/lib/interfaces/cards";
 import {
+  IconAdjustments,
   IconAlertTriangle,
   IconCheck,
+  IconChevronUp,
   IconLoader2,
   IconPencil,
   IconPhotoOff,
 } from "@tabler/icons-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { LANGUAGE_LABELS } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
 export function ReviewGridTile({
@@ -37,6 +40,16 @@ export function ReviewGridTile({
   const matchedImageUrl = card.card.image?.normal || card.card.image?.small;
   const tileRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
+  const [isEditingDetails, setIsEditingDetails] = useState(false);
+  const detailsId = useId();
+  const attributeSummary = [
+    t(`condition.names.${attributes.condition}`),
+    attributes.foilType ?? t("foilNone"),
+    attributes.stamp,
+    LANGUAGE_LABELS[attributes.language] ?? attributes.language,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   useEffect(() => {
     if (!followsAutoCheck) return;
     tileRef.current?.scrollIntoView({
@@ -130,17 +143,37 @@ export function ReviewGridTile({
             : t("reviewGrid.autoCheckUnsure")}
         </p>
       )}
-      <ReviewGridAttributeFields
-        card={card}
-        attributes={attributes}
-        onChange={onAttributesChange}
-      />
+      <div className="flex items-center gap-1.5 px-0.5">
+        <p className="min-w-0 flex-1 truncate text-xs text-foreground/70">
+          {attributeSummary}
+        </p>
+        <Button
+          variant="ghost"
+          aria-expanded={isEditingDetails}
+          aria-controls={detailsId}
+          onClick={() => setIsEditingDetails((isOpen) => !isOpen)}
+        >
+          {isEditingDetails ? <IconChevronUp /> : <IconAdjustments />}
+          {isEditingDetails
+            ? t("reviewGrid.hideDetails")
+            : t("reviewGrid.editDetails")}
+        </Button>
+      </div>
+      {isEditingDetails && (
+        <div id={detailsId}>
+          <ReviewGridAttributeFields
+            card={card}
+            attributes={attributes}
+            onChange={onAttributesChange}
+          />
+        </div>
+      )}
       <div className="flex gap-1.5">
-        <Button className="flex-1" onClick={onAccept}>
+        <Button variant="outline" className="flex-1" onClick={onAccept}>
           <IconCheck />
           {t("reviewGrid.accept")}
         </Button>
-        <Button variant="outline" className="flex-1" onClick={onCorrect}>
+        <Button variant="ghost" className="flex-1" onClick={onCorrect}>
           <IconPencil />
           {t("reviewGrid.correct")}
         </Button>

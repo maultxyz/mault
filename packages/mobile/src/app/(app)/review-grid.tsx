@@ -62,6 +62,7 @@ export default function ReviewGridScreen() {
   const review = storageGuid ? storageReview : collectionReview;
   const [hiddenScanIds, setHiddenScanIds] = useState<Set<string>>(new Set());
   const [acceptFailedCount, setAcceptFailedCount] = useState(0);
+  const [acceptedCount, setAcceptedCount] = useState(0);
   const [attributeDrafts, setAttributeDrafts] = useState<Record<string, ReviewGridAttributes>>({});
   const [attributePicker, setAttributePicker] = useState<ReviewGridAttributePicker | null>(null);
   const [unavailableLanguages, setUnavailableLanguages] = useState<Record<string, string>>({});
@@ -86,7 +87,10 @@ export default function ReviewGridScreen() {
       : guid
         ? (page) => loadCollectionReviewCardPage(guid, page)
         : undefined,
-    onConfirmed: (scanIds) => updateSet(setHiddenScanIds, scanIds, true),
+    onConfirmed: (scanIds) => {
+      updateSet(setHiddenScanIds, scanIds, true);
+      setAcceptedCount((previous) => previous + scanIds.length);
+    },
     onFinished: () => void review.refetch(),
   });
   const cards = autoCheck.cards;
@@ -120,9 +124,10 @@ export default function ReviewGridScreen() {
       false,
     );
     setAcceptFailedCount(failed.length);
-    const acceptedCount = cardsToAccept.length - failed.length;
-    if (acceptedCount > 0) {
-      AccessibilityInfo.announceForAccessibility(t("reviewGrid.accepted", { count: acceptedCount }));
+    const newlyAcceptedCount = cardsToAccept.length - failed.length;
+    setAcceptedCount((previous) => previous + newlyAcceptedCount);
+    if (newlyAcceptedCount > 0) {
+      AccessibilityInfo.announceForAccessibility(t("reviewGrid.accepted", { count: newlyAcceptedCount }));
     }
   };
 
@@ -326,8 +331,12 @@ export default function ReviewGridScreen() {
             <EmptyState
               icon="success"
               title={t("reviewGrid.doneTitle")}
-              description={t("reviewGrid.doneDescription")}
-              action={<Button variant="secondary" label={t("reviewGrid.done")} onPress={() => router.back()} />}
+              description={
+                acceptedCount > 0
+                  ? t("reviewGrid.doneAccepted", { count: acceptedCount })
+                  : t("reviewGrid.doneDescription")
+              }
+              action={<Button label={t("reviewGrid.done")} onPress={() => router.back()} />}
             />
           )
         }

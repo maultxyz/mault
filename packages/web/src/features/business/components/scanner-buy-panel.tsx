@@ -1,3 +1,5 @@
+import { useBusinessAccess } from "@/features/business/api/use-business";
+import { useHasIntakeHistory } from "@/features/business/api/use-has-intake-history";
 import { useScannerBuy } from "@/features/business/api/use-scanner-buy";
 import { ScannerBuyDialogs } from "@/features/business/components/scanner-buy-dialogs";
 import { ScannerBuyFinishedSummary } from "@/features/business/components/scanner-buy-finished-summary";
@@ -12,10 +14,12 @@ export function ScannerBuyPanel() {
   const { activeCollection } = useCollections();
   const state = useScannerBuy(activeCollection?.guid, true);
   const hasContent = !!state.openBuy || !!state.finishedBuyGuid;
+  const { orgId } = useBusinessAccess();
+  const hasIntakeHistory = useHasIntakeHistory(orgId, state.canStartBuy);
 
   return (
     <>
-      {!hasContent && state.canStartBuy && (
+      {!hasContent && state.canStartBuy && hasIntakeHistory && (
         <ScannerBuyStartBar onStart={() => state.setDialog({ kind: "start" })} />
       )}
       {hasContent && (
