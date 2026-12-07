@@ -128,6 +128,7 @@ export default function FinishBuyScreen() {
         ) : !lot ? (
           <QueryErrorState
             title={t("business.buy.loadFailed")}
+            error={lotQuery.error}
             onRetry={() => void lotQuery.refetch()}
             isRetrying={lotQuery.isFetching}
           />
@@ -144,6 +145,7 @@ export default function FinishBuyScreen() {
           <Callout
             tone="destructive"
             title={finish.error instanceof Error ? finish.error.message : t("business.actionFailed")}
+            error={finish.error}
           />
         ) : null}
         {isCustomerBuy ? (

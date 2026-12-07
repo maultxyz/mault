@@ -724,6 +724,7 @@ export default function CardDetailScreen() {
             tone="destructive"
             title={t("cardDetail.loadFailed")}
             action={<Button size="sm" variant="secondary" label={t("recovery.retry")} onPress={() => void position.refetch()} />}
+            error={position.error}
           />
         ) : null}
         {saveDraft.isError ? (
@@ -737,6 +738,7 @@ export default function CardDetailScreen() {
                 label={t("recovery.retry")}
                 loading={saveDraft.isPending}
                 onPress={submitDraft}
+            error={saveDraft.error}
               />
             }
           />
@@ -780,6 +782,7 @@ export default function CardDetailScreen() {
                 label={t("recovery.retry")}
                 loading={toggleTag.isPending}
                 onPress={() => toggleTag.variables && toggleTag.mutate(toggleTag.variables)}
+            error={toggleTag.error}
               />
             }
           />
@@ -795,6 +798,7 @@ export default function CardDetailScreen() {
                 label={t("recovery.retry")}
                 loading={moveToLocation.isPending}
                 onPress={() => moveToLocation.variables && moveToLocation.mutate(moveToLocation.variables)}
+            error={moveToLocation.error}
               />
             }
           />

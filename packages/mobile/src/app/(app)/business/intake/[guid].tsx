@@ -267,6 +267,7 @@ export default function IntakeLotScreen() {
           {performance.isError && !performance.data ? (
             <QueryErrorState
               title={t("business.buy.performance.loadFailed")}
+              error={performance.error}
               onRetry={() => void performance.refetch()}
               isRetrying={performance.isFetching}
             />
@@ -304,6 +305,7 @@ export default function IntakeLotScreen() {
             {cards.isError && !cards.data ? (
               <QueryErrorState
                 title={t("recovery.cardsLoadFailed")}
+                error={cards.error}
                 onRetry={() => void cards.refetch()}
                 isRetrying={cards.isFetching}
               />

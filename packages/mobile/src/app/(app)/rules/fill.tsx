@@ -152,6 +152,7 @@ export default function BinFillScreen() {
       {counts.isError && !counts.data ? (
         <QueryErrorState
           title={t("rules.fill.loadFailed")}
+          error={counts.error}
           onRetry={() => void counts.refetch()}
           isRetrying={counts.isFetching}
         />

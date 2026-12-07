@@ -105,6 +105,7 @@ export default function RepriceScreen() {
         ) : !summary ? (
           <QueryErrorState
             title={t("business.reprice.loadFailed")}
+            error={preview.error}
             onRetry={() => void preview.refetch()}
             isRetrying={preview.isRefetching}
           />

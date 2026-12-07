@@ -60,7 +60,7 @@ export function PlansPricingModeSection() {
       </View>
       <Surface style={{ gap: SPACING.md }}>
         {pricingModeMutation.isError ? (
-          <Callout tone="destructive" title={t("admin.plans.pricingMode.saveFailed")} />
+          <Callout tone="destructive" title={t("admin.plans.pricingMode.saveFailed")} error={pricingModeMutation.error} />
         ) : null}
         <Button
           variant="secondary"

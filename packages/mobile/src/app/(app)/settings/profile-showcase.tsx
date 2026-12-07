@@ -114,6 +114,7 @@ export default function ProfileShowcasePickerScreen() {
           ) : cards.isError && entries.length === 0 ? (
             <QueryErrorState
               title={t("settings.orgProfile.showcase.cardsLoadFailed")}
+              error={cards.error}
               onRetry={() => void cards.refetch()}
               isRetrying={cards.isFetching}
             />

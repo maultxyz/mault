@@ -267,6 +267,7 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
           ) : locations.isError ? (
             <QueryErrorState
               title={t("storage.loadFailed")}
+              error={locations.error}
               onRetry={() => void locations.refetch()}
               isRetrying={locations.isRefetching}
             />

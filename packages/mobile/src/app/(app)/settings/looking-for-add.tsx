@@ -110,6 +110,7 @@ export default function LookingForCardPickerScreen() {
           ) : results.isError && options.length === 0 ? (
             <QueryErrorState
               title={t("lookingFor.picker.loadFailed")}
+              error={results.error}
               onRetry={() => void results.refetch()}
               isRetrying={results.isFetching}
             />

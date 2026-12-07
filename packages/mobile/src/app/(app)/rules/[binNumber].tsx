@@ -405,7 +405,7 @@ export default function BinEditorScreen() {
                   </ListGroup>
                 ) : null}
                 {resetPickList.isError ? (
-                  <Callout tone="destructive" title={t("rules.pickListBin.resetFailed")} />
+                  <Callout tone="destructive" title={t("rules.pickListBin.resetFailed")} error={resetPickList.error} />
                 ) : null}
               </View>
             ) : null}

@@ -72,6 +72,7 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
     return (
       <QueryErrorState
         title={t("business.loadFailed")}
+        error={overview.error}
         onRetry={() => void overview.refetch()}
         isRetrying={overview.isRefetching}
       />

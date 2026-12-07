@@ -384,6 +384,7 @@ export default function CollectionScreen() {
                 label={t("recovery.retry")}
                 loading={cards.isRefetching}
                 onPress={() => void cards.refetch()}
+            error={cards.error}
               />
             }
           />

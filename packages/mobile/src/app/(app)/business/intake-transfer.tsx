@@ -104,6 +104,7 @@ export default function TransferIntakeLotScreen() {
         ) : !lot ? (
           <QueryErrorState
             title={t("business.buy.loadFailed")}
+            error={lotQuery.error}
             onRetry={() => void lotQuery.refetch()}
             isRetrying={lotQuery.isFetching}
           />
@@ -113,6 +114,7 @@ export default function TransferIntakeLotScreen() {
           <Callout
             tone="destructive"
             title={transfer.error instanceof Error ? transfer.error.message : t("business.actionFailed")}
+            error={transfer.error}
           />
         ) : null}
         <SelectField

@@ -59,6 +59,7 @@ export default function PresetHistoryScreen() {
       {history.isError && !history.data ? (
         <QueryErrorState
           title={t("rules.loadFailed")}
+          error={history.error}
           onRetry={() => void history.refetch()}
           isRetrying={history.isRefetching}
         />

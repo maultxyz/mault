@@ -194,6 +194,7 @@ export default function WhatsNewScreen() {
           ) : timeline.isError && !timeline.data ? (
             <QueryErrorState
               title={t("featureHighlights.loadFailed")}
+              error={timeline.error}
               onRetry={() => void timeline.refetch()}
               isRetrying={timeline.isFetching}
             />

@@ -116,6 +116,7 @@ export default function HomeScreen() {
       {overview.isError && !overviewData ? (
         <QueryErrorState
           title={t("home.loadFailed")}
+          error={overview.error}
           onRetry={() => void overview.refetch()}
           isRetrying={overview.isFetching}
         />

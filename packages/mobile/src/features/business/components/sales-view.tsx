@@ -139,6 +139,7 @@ export function SalesView({ buyGuid }: SalesViewProps) {
         {filters}
         <QueryErrorState
           title={t("business.loadFailed")}
+          error={sales.error}
           onRetry={() => void sales.refetch()}
           isRetrying={sales.isRefetching}
         />
