@@ -89,10 +89,15 @@ async function deleteKeys(keys: string[]): Promise<void> {
   }
 }
 
-export function deleteObjects(keys: (string | null)[]): void {
+export async function deleteObjectsAndWait(keys: (string | null)[]): Promise<number> {
   const present = keys.filter((key): key is string => !!key);
-  if (!OBJECT_STORAGE_ENABLED || present.length === 0) return;
-  deleteKeys(present).catch((err) =>
+  if (!OBJECT_STORAGE_ENABLED || present.length === 0) return 0;
+  await deleteKeys(present);
+  return present.length;
+}
+
+export function deleteObjects(keys: (string | null)[]): void {
+  deleteObjectsAndWait(keys).catch((err) =>
     console.error("[object-storage] delete failed:", err),
   );
 }

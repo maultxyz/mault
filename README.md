@@ -260,6 +260,10 @@ pnpm --filter @magic-vault/server db:studio
 
 These target whatever `DATABASE_URL` points at. Read `CONTRIBUTING.md` before shipping a migration; Drizzle orders migrations by journal timestamp, so check them after merging branches.
 
+## Deleted items
+
+Deleting a collection, preset, sorter, storage location or similar item only hides it, so it can be restored. `node packages/server/dist/scripts/purge-deleted-items.js` permanently removes items deleted more than 30 days ago, including a deleted collection's cards and scan images. Nothing runs it automatically; schedule it daily if you want deleted items cleaned up. `--dry-run` only prints what would be removed.
+
 ## Prices
 
 `node packages/server/dist/scripts/sync-prices.js` pulls TCGplayer prices and SKU ids for the TCGplayer CSV export (via TCGTracking), Cardmarket and Card Kingdom, downloading only what changed. Nothing runs it automatically.

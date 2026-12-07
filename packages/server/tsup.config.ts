@@ -8,6 +8,7 @@ export default defineConfig({
     "lib/card-match-worker": "src/lib/card-match-worker.ts",
     "scripts/sync-prices": "scripts/sync-prices.ts",
     "scripts/post-platform-stats": "scripts/post-platform-stats.ts",
+    "scripts/purge-deleted-items": "scripts/purge-deleted-items.ts",
     "scripts/migrate-scan-images": "scripts/migrate-scan-images.ts",
     "scripts/backfill-collector-numbers": "scripts/backfill-collector-numbers.ts",
   },

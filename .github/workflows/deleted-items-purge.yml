@@ -1,0 +1,74 @@
+name: Deleted Items Purge
+
+on:
+  # Daily at 03:43 UTC, off the top of the hour since GitHub delays or drops
+  # scheduled runs when load peaks at :00. Each run permanently removes only
+  # what was deleted more than 30 days ago, so every item keeps a full 30 days
+  # in which staff can still restore it.
+  schedule:
+    - cron: "43 3 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only count what would be purged, without deleting anything
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deleted-items-purge
+  cancel-in-progress: false
+
+# The purge runs on the runner itself, not on the server: the same script the
+# server image ships, writing straight to the production database. It also
+# removes the purged cards' scan images and sound clips from object storage,
+# so it needs the same storage settings as the server.
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: production
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SCAN_IMAGE_BUCKET: ${{ secrets.SCAN_IMAGE_BUCKET }}
+      AWS_REGION: ${{ secrets.AWS_REGION }}
+      AWS_ENDPOINT_URL_S3: ${{ secrets.AWS_ENDPOINT_URL_S3 }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+    steps:
+      - name: Check secrets
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Set the DATABASE_URL secret in the production environment."
+            exit 1
+          fi
+          if [ -z "$SCAN_IMAGE_BUCKET" ] || [ -z "$AWS_ENDPOINT_URL_S3" ] || [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
+            echo "::error::Set the SCAN_IMAGE_BUCKET, AWS_REGION, AWS_ENDPOINT_URL_S3, AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY secrets in the production environment, matching the server's values."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install server dependencies
+        run: pnpm install --frozen-lockfile --filter @magic-vault/server...
+
+      - name: Purge deleted items
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+        run: |
+          ARGS=()
+          if [ "$DRY_RUN" = "true" ]; then ARGS+=("--dry-run"); fi
+          pnpm --filter @magic-vault/server exec tsx scripts/purge-deleted-items.ts "${ARGS[@]}"
