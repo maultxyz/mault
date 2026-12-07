@@ -10,6 +10,8 @@ import type {
 } from "@magic-vault/shared";
 import { apiDelete, apiGet, apiPost, apiPut, unwrap } from "@/lib/api/client";
 import { QUERY_STALE_MS } from "@/lib/constants/query";
+import { ApiResultError } from "@/lib/api/api-result-error";
+import { API_RESULT_DEFAULT_MESSAGE } from "@/lib/constants/errors";
 
 export const collectionsQueryOptions = (orgId: string | null) =>
   queryOptions({
@@ -34,7 +36,7 @@ export function deleteCollection(guid: string): Promise<Collection[]> {
 
 export function emptyCollection(guid: string): Promise<unknown> {
   return apiDelete<Result<null>>(`/api/collections/${guid}/cards`).then((result) => {
-    if (!result.success) throw new Error(result.message ?? "Request failed.");
+    if (!result.success) throw new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
     return null;
   });
 }

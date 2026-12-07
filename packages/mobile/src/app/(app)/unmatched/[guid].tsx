@@ -39,6 +39,7 @@ import {
 import { CARD_ART_RADIUS, SPACING } from "@/lib/constants/theme";
 import { formatDateTime } from "@/lib/dates";
 import { absoluteUrl } from "@/lib/url";
+import { errorMessageWithReason } from "@/lib/error-reason";
 
 export default function UnmatchedCardsScreen() {
   const { guid } = useLocalSearchParams<{ guid: string }>();
@@ -62,7 +63,7 @@ export default function UnmatchedCardsScreen() {
   const clear = useMutation({
     mutationFn: () => clearUnmatchedCards(guid),
     onSettled: () => invalidateUnmatchedCards(queryClient, guid),
-    onError: () => showToast({ message: t("unmatchedCards.removeFailed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("unmatchedCards.removeFailed"), error, t), tone: "destructive" }),
   });
 
   const confirmClear = () =>

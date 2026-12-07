@@ -31,7 +31,7 @@ export default function StatsScreen() {
   const [collectionsOpen, setCollectionsOpen] = useState(false);
   const [leaderboardOpen, setLeaderboardOpen] = useState(false);
   const collections = useQuery(collectionsQueryOptions(orgId));
-  const { data: report, isPending, isError, isFetching, isPlaceholderData, refetch } = useQuery(
+  const { data: report, isPending, isError, error, isFetching, isPlaceholderData, refetch } = useQuery(
     statsQueryOptions(orgId, range, collectionGuid),
   );
   const selected = collections.data?.find((c) => c.guid === collectionGuid);
@@ -70,7 +70,7 @@ export default function StatsScreen() {
       </View>
 
       {isError && !report ? (
-        <QueryErrorState title={t("stats.error")} onRetry={() => void refetch()} isRetrying={isFetching} />
+        <QueryErrorState title={t("stats.error")} error={error} onRetry={() => void refetch()} isRetrying={isFetching} />
       ) : isPending || isPlaceholderData || !report ? (
         <StatsDashboardSkeleton />
       ) : report.totals.cardCount === 0 ? (

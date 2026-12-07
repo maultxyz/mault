@@ -7,6 +7,7 @@ import {
   ADMIN_FAILURE_STATUSES_WITH_MESSAGE,
 } from "@/lib/constants/admin-cards";
 import type { AdminCardGameCount, AdminCatalogCardsPage, AdminMessageResult } from "@/lib/interfaces/admin-cards";
+import { ApiResultError } from "@/lib/api/api-result-error";
 
 export const catalogCardsQueryOptions = (page: number, search: string) =>
   queryOptions({
@@ -29,7 +30,7 @@ async function postForMessage(path: string, body?: unknown): Promise<string> {
     body: body ?? {},
     acceptStatuses: ADMIN_FAILURE_STATUSES_WITH_MESSAGE,
   });
-  if (!result.success) throw new Error(result.message);
+  if (!result.success) throw new ApiResultError(result.message);
   return result.message;
 }
 

@@ -140,6 +140,7 @@ import { PAGE_HEADER_ICON_BUTTON_SIZE, TOAST_UNDO_DURATION_MS } from "@/lib/cons
 import { saveReviewLayout } from "@/lib/review-layout";
 import { absoluteUrl } from "@/lib/url";
 import { translateFormErrorMessage } from "@/lib/form-validation";
+import { errorMessageWithReason } from "@/lib/error-reason";
 
 export default function CardDetailScreen() {
   const { scanId, guid, review, storage: storageGuid } = useLocalSearchParams<{
@@ -436,7 +437,7 @@ export default function CardDetailScreen() {
         ? moveCardsToStorageLocation(previousLocationGuid, [scanId])
         : removeCardsFromStorageLocations([scanId]).then(() => undefined),
     onSuccess: () => AccessibilityInfo.announceForAccessibility(t("recovery.restored")),
-    onError: () => showToast({ message: t("recovery.undoFailed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("recovery.undoFailed"), error, t), tone: "destructive" }),
     onSettled: refreshAfterLocationChange,
   });
 

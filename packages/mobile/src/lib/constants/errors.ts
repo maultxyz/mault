@@ -12,3 +12,5 @@ export const ERROR_REASON_KEYS_BY_STATUS: Record<number, string> = {
 };
 
 export const SERVER_ERROR_STATUS_MIN = 500;
+
+export const NETWORK_FAILURE_MESSAGE_PATTERN = /network request failed|failed to fetch|network error/i;

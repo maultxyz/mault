@@ -3,6 +3,8 @@ import type { Result, SoundClip, SoundRule, SoundRuleInput } from "@magic-vault/
 import { apiDelete, apiGet, apiPost, apiPostForm, apiPut, unwrap, unwrapOr } from "@/lib/api/client";
 import { SOUND_CLIP_URL_STALE_MS } from "@/lib/constants/sounds";
 import type { SoundClipUpload } from "@/lib/interfaces/sounds";
+import { ApiResultError } from "@/lib/api/api-result-error";
+import { API_RESULT_DEFAULT_MESSAGE } from "@/lib/constants/errors";
 
 export const soundClipsQueryOptions = (orgId: string | null) =>
   queryOptions({
@@ -42,7 +44,7 @@ export function renameSoundClip(guid: string, name: string): Promise<SoundClip> 
 
 export async function deleteSoundClip(guid: string): Promise<void> {
   const result = await apiDelete<Result<null>>(`/api/sounds/clips/${guid}`);
-  if (!result.success) throw new Error(result.message ?? "Request failed.");
+  if (!result.success) throw new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
 }
 
 export function addSoundRule(gameGuid: string, input: SoundRuleInput): Promise<SoundRule[]> {

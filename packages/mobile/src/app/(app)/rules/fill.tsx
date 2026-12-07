@@ -24,6 +24,7 @@ import { storageLocationsQueryOptions } from "@/features/storage/api/storage";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { EMPTY_BIN_CLAIMED_LOCATION_OPTION, EMPTY_BIN_NO_LOCATION_OPTION } from "@/lib/constants/rules";
 import type { EmptyBinRequest } from "@/lib/interfaces/rules";
+import { errorMessageWithReason } from "@/lib/error-reason";
 
 export default function BinFillScreen() {
   const { t } = useTranslation();
@@ -51,7 +52,7 @@ export default function BinFillScreen() {
     mutationFn: ({ binNumber, options }: EmptyBinRequest) => emptyBin(binNumber, gameGuid, options),
     onSuccess: (_result, { binNumber }) =>
       showToast({ message: t("rules.fill.emptied", { number: binNumber }), tone: "success" }),
-    onError: () => showToast({ message: t("scan.emptyBin.failed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("scan.emptyBin.failed"), error, t), tone: "destructive" }),
     onSettled: refresh,
   });
   const emptyAll = useMutation({
@@ -62,7 +63,7 @@ export default function BinFillScreen() {
         { collectionGuid: collection?.guid, storeInClaimedLocations: storesInLocations },
       ),
     onSuccess: () => showToast({ message: t("rules.fill.emptiedAll"), tone: "success" }),
-    onError: () => showToast({ message: t("scan.emptyBin.failed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("scan.emptyBin.failed"), error, t), tone: "destructive" }),
     onSettled: refresh,
   });
   const isEmptying = emptyOne.isPending || emptyAll.isPending;

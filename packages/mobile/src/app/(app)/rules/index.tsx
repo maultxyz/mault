@@ -141,6 +141,7 @@ export default function RulesScreen() {
       {hasLoadFailedWithoutData ? (
         <QueryErrorState
           title={t("rules.loadFailed")}
+          error={data.error}
           onRetry={() => void data.refetch()}
           isRetrying={data.isRefetching}
         />

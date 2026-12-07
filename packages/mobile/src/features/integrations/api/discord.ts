@@ -8,6 +8,8 @@ import type {
 } from "@magic-vault/shared";
 import { apiDelete, apiGet, apiPost, apiPut, apiRequest, unwrap, unwrapOr } from "@/lib/api/client";
 import type { DiscordLinkCode, NotificationTestOutcome, NotificationTestType } from "@/lib/interfaces/integrations";
+import { ApiResultError } from "@/lib/api/api-result-error";
+import { API_RESULT_DEFAULT_MESSAGE } from "@/lib/constants/errors";
 
 export const discordIntegrationQueryOptions = (orgId: string | null) =>
   queryOptions({
@@ -50,7 +52,7 @@ export function deleteNotificationRule(guid: string): Promise<NotificationRule[]
 
 export async function setDiscordChannel(input: DiscordChannelInput): Promise<void> {
   const result = await apiPut<Result<null>>("/api/integrations/discord/channels", input);
-  if (!result.success) throw new Error(result.message ?? "Request failed.");
+  if (!result.success) throw new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
 }
 
 export function generateDiscordLinkCode(): Promise<DiscordLinkCode> {
@@ -59,7 +61,7 @@ export function generateDiscordLinkCode(): Promise<DiscordLinkCode> {
 
 export async function unlinkDiscord(): Promise<void> {
   const result = await apiPost<Result<null>>("/api/org-settings/discord-unlink");
-  if (!result.success) throw new Error(result.message ?? "Request failed.");
+  if (!result.success) throw new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
 }
 
 export async function sendTestNotification(type: NotificationTestType): Promise<NotificationTestOutcome> {

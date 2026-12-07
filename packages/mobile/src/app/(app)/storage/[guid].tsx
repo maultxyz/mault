@@ -80,6 +80,7 @@ import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marke
 import { listedMarketplaceNames } from "@/features/cards/lib/marketplace-listings";
 import { absoluteUrl } from "@/lib/url";
 import { BulkJobSections } from "@/features/bulk-jobs/components/bulk-job-section";
+import { errorMessageWithReason } from "@/lib/error-reason";
 
 export default function StorageLocationScreen() {
   const { guid } = useLocalSearchParams<{ guid: string }>();
@@ -139,7 +140,7 @@ export default function StorageLocationScreen() {
     mutationFn: () => loadStorageLocationCardReferences(guid, cardsQuery),
     onSuccess: (references) =>
       selection.replace(references.map(({ scanId, collectionGuid }) => ({ scanId, collectionGuid }))),
-    onError: () => showToast({ message: t("cardBulk.selectAllFailed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("cardBulk.selectAllFailed"), error, t), tone: "destructive" }),
   });
   const totalMatchingCards = cards.data?.pages[0]?.total ?? 0;
   const allSelected = totalMatchingCards > 0 && selection.selectedCount >= totalMatchingCards;

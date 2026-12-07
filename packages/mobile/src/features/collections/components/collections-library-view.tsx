@@ -36,6 +36,7 @@ import { COLLECTION_SEARCH_MIN_COUNT } from "@/lib/constants/collections";
 import { SPACING } from "@/lib/constants/theme";
 import type { CollectionActionTarget } from "@/lib/interfaces/collections";
 import type { LibraryViewProps } from "@/lib/interfaces/library";
+import { errorMessageWithReason } from "@/lib/error-reason";
 
 export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps) {
   const { t, i18n } = useTranslation();
@@ -129,7 +130,7 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
       });
       stopSelecting();
     },
-    onError: () => showToast({ message: t("collections.bulk.failed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("collections.bulk.failed"), error, t), tone: "destructive" }),
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ["collections"] });
       void queryClient.invalidateQueries({ queryKey: ["collection-cards"] });

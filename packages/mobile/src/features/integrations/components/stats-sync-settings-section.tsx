@@ -18,6 +18,7 @@ import { SettingsSection } from "@/features/settings/components/settings-section
 import { useActiveOrg } from "@/hooks/use-org";
 import { IS_HOSTED_INSTANCE } from "@/lib/constants/config";
 import { formatShortDate } from "@/lib/dates";
+import { errorMessageWithReason } from "@/lib/error-reason";
 
 function StatsSyncKeySettingsSection() {
   const { t, i18n } = useTranslation();
@@ -32,7 +33,7 @@ function StatsSyncKeySettingsSection() {
       queryClient.setQueryData(keyOptions.queryKey, next);
       showToast({ message: t("settings.statsSync.key.revoked"), tone: "success" });
     },
-    onError: () => showToast({ message: t("settings.statsSync.key.revokeFailed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("settings.statsSync.key.revokeFailed"), error, t), tone: "destructive" }),
   });
   const key = status.data?.key ?? null;
   const canManage = status.data?.canManage ?? false;
@@ -109,7 +110,7 @@ function StatsSyncConnectionSettingsSection() {
           : t("settings.statsSync.connection.synced"),
       );
     },
-    onError: () => showToast({ message: t("settings.statsSync.connection.syncFailed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("settings.statsSync.connection.syncFailed"), error, t), tone: "destructive" }),
   });
   const disconnect = useMutation({
     mutationFn: disconnectStatsSync,
@@ -117,7 +118,7 @@ function StatsSyncConnectionSettingsSection() {
       queryClient.setQueryData(connectionOptions.queryKey, next);
       showToast({ message: t("settings.statsSync.connection.disconnected"), tone: "success" });
     },
-    onError: () => showToast({ message: t("settings.statsSync.connection.disconnectFailed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("settings.statsSync.connection.disconnectFailed"), error, t), tone: "destructive" }),
   });
   const connection = status.data?.connection ?? null;
   const canManage = status.data?.canManage ?? false;

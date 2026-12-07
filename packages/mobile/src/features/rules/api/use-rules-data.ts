@@ -52,6 +52,7 @@ export function useRulesData(): RulesData {
     freeformOptions,
     isPending: collections.isPending || binSets.isPending,
     isError: collections.isError || binSets.isError,
+    error: collections.error ?? binSets.error,
     isRefetching: collections.isRefetching || binSets.isRefetching,
     refetch: () => Promise.all([collections.refetch(), binSets.refetch()]),
   };

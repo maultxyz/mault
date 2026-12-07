@@ -22,6 +22,8 @@ import {
 import { QUERY_STALE_MS } from "@/lib/constants/query";
 import { TRADE_LINK_BASE_PATHS } from "@/lib/constants/trade";
 import type { TradeLinkRef } from "@/lib/interfaces/trade";
+import { ApiResultError } from "@/lib/api/api-result-error";
+import { API_RESULT_DEFAULT_MESSAGE } from "@/lib/constants/errors";
 
 export const lookingForListQueryOptions = (orgId: string | null) =>
   queryOptions({
@@ -62,7 +64,7 @@ export const tradeLinkLookingForQueryOptions = (link: TradeLinkRef) =>
         `${API_BASE}/api/public/${TRADE_LINK_BASE_PATHS[link.kind]}/trade-offers/looking-for?${query}`,
       );
       const result = (await response.json()) as Result<LookingForCard[]>;
-      if (!result.success || !result.data) throw new Error(result.message ?? "Request failed.");
+      if (!result.success || !result.data) throw new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
       return result.data;
     },
     staleTime: TRADE_LINK_LOOKING_FOR_STALE_MS,

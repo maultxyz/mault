@@ -31,9 +31,11 @@ import { collectionCardDetailKeys, loadThroughCardDetails } from "@/features/col
 import { apiDelete, apiGet, apiPost, apiPostText, apiPut, unwrap, unwrapOr } from "@/lib/api/client";
 import { STORAGE_LOCATIONS_PAGE_SIZE } from "@/lib/constants/storage";
 import { withQueuedBulkJob } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
+import { ApiResultError } from "@/lib/api/api-result-error";
+import { API_RESULT_DEFAULT_MESSAGE } from "@/lib/constants/errors";
 
 function check(result: { success: boolean; message?: string }): void {
-  if (!result.success) throw new Error(result.message ?? "Request failed.");
+  if (!result.success) throw new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
 }
 
 export const storageLocationsPageQueryOptions = (orgId: string | null) =>

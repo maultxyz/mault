@@ -29,6 +29,7 @@ import { BUSY_PHASES, PHASE_TONES } from "@/lib/constants/sorter";
 import { SPACING } from "@/lib/constants/theme";
 import { MIN_TOUCH_TARGET } from "@/lib/constants/ui";
 import type { ManualSorterCommand } from "@/lib/interfaces/sorter";
+import { errorMessageWithReason } from "@/lib/error-reason";
 
 export default function SorterScreen() {
   const { t } = useTranslation();
@@ -47,7 +48,7 @@ export default function SorterScreen() {
   const removeSorter = useMutation({
     mutationFn: deleteDevice,
     onSuccess: () => showToast({ message: t("sorter.saved.deleted"), tone: "success" }),
-    onError: () => showToast({ message: t("sorter.saved.deleteFailed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("sorter.saved.deleteFailed"), error, t), tone: "destructive" }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["devices"] }),
   });
   const isFocused = useIsFocused();

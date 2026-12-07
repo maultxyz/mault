@@ -96,6 +96,7 @@ import type { CardSize, CollectionScanTimeline, ScanTimelineListRow } from "@/li
 import { readReviewLayout } from "@/lib/review-layout";
 import { readKv, writeKv } from "@/lib/storage/kv";
 import { BulkJobSections } from "@/features/bulk-jobs/components/bulk-job-section";
+import { errorMessageWithReason } from "@/lib/error-reason";
 
 export default function CollectionScreen() {
   const { guid } = useLocalSearchParams<{ guid: string }>();
@@ -168,7 +169,7 @@ export default function CollectionScreen() {
   const selectAll = useMutation({
     mutationFn: () => loadCollectionCardIds(guid, cardsQuery),
     onSuccess: (scanIds) => selection.replace(scanIds.map((scanId) => ({ scanId, collectionGuid: guid }))),
-    onError: () => showToast({ message: t("cardBulk.selectAllFailed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("cardBulk.selectAllFailed"), error, t), tone: "destructive" }),
   });
   const runAction = (action: string) => {
     setActionsOpen(false);
