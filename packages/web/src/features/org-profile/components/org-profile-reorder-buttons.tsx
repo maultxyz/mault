@@ -13,7 +13,7 @@ export function OrgProfileReorderButtons({
 }: OrgProfileReorderButtonsProps) {
   const { t } = useTranslation("org-profile");
   return (
-    <div className="flex shrink-0 gap-1.5">
+    <div className="flex shrink-0 md:gap-1.5">
       <Button
         type="button"
         variant="ghost"

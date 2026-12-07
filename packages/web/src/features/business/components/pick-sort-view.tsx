@@ -94,7 +94,7 @@ export function PickSortView({ groups, canPick, onUnpick }: PickSortViewProps) {
             <p
               className={cn(
                 "text-xs tabular-nums text-warning-strong",
-                group.picked.length === 0 && "rounded-lg border bg-muted/40 px-2 py-1.5",
+                group.picked.length === 0 && "rounded-lg bg-foreground/6 px-2 py-1.5",
               )}
             >
               {t("orders.batch.sortStillToPick", {

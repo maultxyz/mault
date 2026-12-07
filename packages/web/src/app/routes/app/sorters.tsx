@@ -126,7 +126,7 @@ export default function SortersPage() {
       >
         {!isLoading && totalCount > 0 && (
           <div className="relative">
-              <IconSearch className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-foreground/70" />
+              <IconSearch className="pointer-events-none absolute top-1/2 left-2.5 max-md:left-3 size-4 -translate-y-1/2 text-foreground/70" />
               <Input
                 type="search"
                 aria-label={t("stations.overview.searchPlaceholder")}
@@ -134,7 +134,7 @@ export default function SortersPage() {
                 data-hotkey-search
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
-                className="pl-8"
+                className="pl-8 max-md:pl-10"
               />
           </div>
         )}

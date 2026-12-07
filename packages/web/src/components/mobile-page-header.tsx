@@ -36,6 +36,8 @@ export function MobilePageHeader({
             className={MOBILE_CIRCLE_BUTTON_CLASS}
             aria-label={t("mobileMenu.back")}
             onClick={onBack}
+            nativeButton={!backTo}
+            role={backTo ? "link" : undefined}
             render={backTo ? <Link to={backTo} /> : undefined}
           >
             <IconChevronLeft />

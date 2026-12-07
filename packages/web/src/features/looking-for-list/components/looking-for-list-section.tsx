@@ -51,7 +51,7 @@ export function LookingForListSection({ control, disabled, canEdit }: LookingFor
                     <CardImage src={card.imageUrl ?? undefined} alt="" />
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-control font-medium">{card.name}</span>
+                    <span className="text-control font-medium max-md:line-clamp-2 md:truncate">{card.name}</span>
                     <span className="truncate text-xs text-foreground/70">
                       {lookingForCardSubtitle(card)}
                     </span>

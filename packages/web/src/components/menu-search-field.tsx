@@ -27,7 +27,7 @@ export function MenuSearchField({
             onSubmit();
           }
         }}
-        className="pl-7"
+        className="pl-7 max-md:pl-8"
       />
     </div>
   );

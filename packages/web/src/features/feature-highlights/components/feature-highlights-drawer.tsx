@@ -42,6 +42,8 @@ export function FeatureHighlightsDrawer({
           <Button
             variant="secondary"
             className="mt-3 w-full"
+            nativeButton={false}
+            role="link"
             render={<Link to={WHATS_NEW_PATH} />}
             onClick={onOpenTimeline}
           >

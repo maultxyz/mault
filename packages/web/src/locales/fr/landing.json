@@ -17,7 +17,7 @@
     "copyright": "© {{year}} Mault LLC · v{{version}}"
   },
   "hero": {
-    "title": "Chaque carte,<br></br><highlight>juste à sa place.</highlight>",
+    "title": "Chaque carte, <br></br><highlight>juste à sa place.</highlight>",
     "demoTitle": "Comment le tri fonctionne",
     "demoNote": "Exemple de tri",
     "stepOfTotal": "Étape {{step}} sur {{total}}",

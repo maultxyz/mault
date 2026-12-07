@@ -98,7 +98,7 @@ export function CardLookup() {
           </Select>
         )}
         <div className="relative min-w-48 flex-1">
-          <IconSearch className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-foreground/70" />
+          <IconSearch className="pointer-events-none absolute top-1/2 left-2.5 max-md:left-3 size-4 -translate-y-1/2 text-foreground/70" />
           <Input
             type="search"
             placeholder={t("cardLookup.searchPlaceholder")}
@@ -109,7 +109,7 @@ export function CardLookup() {
               setQuery(e.target.value);
               setSelectedSet(CARD_SEARCH_ALL_SETS);
             }}
-            className="pl-8"
+            className="pl-8 max-md:pl-10"
           />
         </div>
         <CardSearchSetSelect

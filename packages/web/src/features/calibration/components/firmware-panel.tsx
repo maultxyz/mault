@@ -56,6 +56,8 @@ export function FirmwarePanel() {
   ) : isUno ? (
     <Button
       variant="outline"
+      nativeButton={false}
+      role="link"
       render={
         <a href={FIRMWARE_RELEASES_URL} target="_blank" rel="noreferrer" />
       }

@@ -50,8 +50,8 @@ function TradeOfferLibraryRow({ offer }: TradeOfferLibraryRowProps) {
       >
         <IconArrowsExchange aria-hidden className="size-4 shrink-0 text-foreground/70" />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate text-sm font-medium">
+          <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
+            <span className="max-w-full truncate text-sm font-medium">
               {offer.guestName ||
                 (offer.linkKind === "inPerson"
                   ? t("tradeOffers.inPerson.title")

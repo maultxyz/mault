@@ -199,6 +199,8 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
           action={
             <Button
               variant="secondary"
+              nativeButton={false}
+              role="link"
               render={<Link to={SETTINGS_PATHS.billing} />}
             >
               {t("scannerOverlay.upgradeButton")}

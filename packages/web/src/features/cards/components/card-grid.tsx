@@ -922,6 +922,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         action={
           <Button
             variant="outline"
+            nativeButton={false}
+            role="link"
             render={
               <Link to="/app/collections">
                 {t("cardGrid.manageCollections")}

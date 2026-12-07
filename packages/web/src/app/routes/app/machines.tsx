@@ -98,7 +98,7 @@ export default function MachinesPage() {
       className="m-4"
       action={
         IS_HOSTED_INSTANCE ? (
-          <Button variant="secondary" render={<Link to={SETTINGS_PATHS["raspberry-pis"]} />}>
+          <Button variant="secondary" nativeButton={false} role="link" render={<Link to={SETTINGS_PATHS["raspberry-pis"]} />}>
             {t("raspberryPis")}
           </Button>
         ) : undefined

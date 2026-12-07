@@ -265,12 +265,12 @@ export function PickSorterPickDialog({
             ))}
             {presets.length > 0 && binCount > 0 && (
               <li
-                className="flex cursor-help items-center gap-2 rounded-lg bg-muted/50 px-2 py-1.5 ring-1 ring-border"
+                className="flex cursor-help items-center gap-2 rounded-lg bg-foreground/6 px-2 py-1.5"
                 title={t("orders.sorterPick.putBackBinHint", {
                   location: locationName,
                 })}
               >
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-sm bg-muted text-xs font-semibold tabular-nums text-foreground/70">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-sm bg-foreground/6 text-xs font-semibold tabular-nums text-foreground/70">
                   {binCount}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-sm">
@@ -284,7 +284,7 @@ export function PickSorterPickDialog({
           <PickSorterSelect value={deviceGuid} onChange={setDeviceGuid} />
         )}
         {presets.length === 0 && usedPresetCount > 0 && (
-          <div className="flex items-center gap-2 rounded-lg bg-muted/50 px-2 py-1.5">
+          <div className="flex items-center gap-2 rounded-lg bg-foreground/6 px-2 py-1.5">
             <span className="min-w-0 flex-1 truncate text-xs text-foreground/70">
               {t("orders.sorterPick.usedPresets", { count: usedPresetCount })}
             </span>

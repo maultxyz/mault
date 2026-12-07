@@ -120,7 +120,7 @@ export function ScannerBuyOverview({
             {t("scannerBuy.finish")}
           </Button>
         )}
-        <Button variant="outline" render={<Link to={intakeLotPath(lot.guid)} />}>
+        <Button variant="outline" nativeButton={false} role="link" render={<Link to={intakeLotPath(lot.guid)} />}>
           {t("banner.open")}
           <IconArrowRight />
         </Button>

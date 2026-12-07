@@ -31,13 +31,13 @@ export function MobileSegmentedControl<T extends string>({
             onKeyDown={onKeyDown}
             onClick={() => onChange(item.key)}
             className={cn(
-              "flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 truncate rounded-md px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+              "flex h-9 min-w-0 flex-auto items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
               active
                 ? "bg-card font-semibold text-primary shadow-xs"
                 : "text-foreground/70 active:bg-foreground/6",
             )}
           >
-            {item.label}
+            <span className="truncate">{item.label}</span>
             {!!item.badge && (
               <span className="min-w-4 rounded-sm bg-destructive-strong px-1 text-2xs leading-4 font-semibold text-white tabular-nums">
                 {item.badge > 99 ? "99+" : item.badge}

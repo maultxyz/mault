@@ -17,7 +17,7 @@
     "copyright": "© {{year}} Mault LLC · v{{version}}"
   },
   "hero": {
-    "title": "Every card,<br></br><highlight>right where it belongs.</highlight>",
+    "title": "Every card, <br></br><highlight>right where it belongs.</highlight>",
     "demoTitle": "How sorting works",
     "demoNote": "Example run",
     "stepOfTotal": "Step {{step}} of {{total}}",

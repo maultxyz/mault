@@ -59,7 +59,7 @@ export const DEFERRED_SEARCH_INPUT_ICON_CLASS = {
 } as const;
 export const DEFERRED_SEARCH_INPUT_FIELD_CLASS = {
   desktop: "pl-8",
-  mobile: "h-11 rounded-lg pl-10 text-base",
+  mobile: "h-11 rounded-lg pl-10 text-base max-md:pl-10",
   responsive: "pl-8 max-md:pl-10",
 } as const;
 export const MOBILE_ICON_BUTTON_CLASS =
