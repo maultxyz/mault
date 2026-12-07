@@ -22,7 +22,7 @@ export function GamesListPanel() {
         {t("admin.cards.games.description")}
       </AppText>
       <Button icon="plus" label={t("admin.cards.games.addGame")} onPress={() => router.push("/admin/games/new")} />
-      {games.isError ? <Callout tone="destructive" title={t("admin.cards.games.loadFailed")} /> : null}
+      {games.isError ? <Callout tone="destructive" title={t("admin.cards.games.loadFailed")} error={games.error} /> : null}
       {games.isLoading ? (
         <ListSkeleton rows={4} leading="none" hasSubtitle />
       ) : games.data && games.data.length === 0 ? (

@@ -91,7 +91,7 @@ export function ShopCatalogsView() {
   return (
     <>
       {locked ? <Callout tone="info" title={t("settings.shopCatalogs.upgrade")} /> : null}
-      {list.isError ? <Callout tone="destructive" title={t("settings.shopCatalogs.loadFailed")} /> : null}
+      {list.isError ? <Callout tone="destructive" title={t("settings.shopCatalogs.loadFailed")} error={list.error} /> : null}
       {notice ? <Callout tone={notice.tone} title={notice.text} /> : null}
 
       <SettingsSection title={t("settings.shopCatalogs.heading")} description={t("settings.shopCatalogs.description")}>

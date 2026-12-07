@@ -49,7 +49,7 @@ export default function StatsSyncConnectScreen() {
           />
         }
       >
-        {connect.isError ? <Callout tone="destructive" title={t("settings.statsSync.connection.connectFailed")} /> : null}
+        {connect.isError ? <Callout tone="destructive" title={t("settings.statsSync.connection.connectFailed")} error={connect.error} /> : null}
         <AppText size="sm" tone="secondary">
           {t("settings.statsSync.connection.keyDescription")}
         </AppText>

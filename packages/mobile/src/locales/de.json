@@ -5249,6 +5249,17 @@
     "backOnline": "Wieder online"
   },
   "recovery": {
+    "reasons": {
+      "offline": "Mault ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+      "timedOut": "Das hat zu lange gedauert. Prüfe deine Verbindung und versuche es erneut.",
+      "server": "Bei uns ist etwas schiefgelaufen. Versuche es gleich noch einmal.",
+      "sessionExpired": "Deine Sitzung ist beendet. Melde dich erneut an.",
+      "memberSeats": "Deine Organisation hat mehr Mitglieder, als ihr Tarif enthält.",
+      "notAllowed": "Deine Rolle in dieser Organisation erlaubt das nicht.",
+      "notFound": "Das gibt es nicht mehr. Möglicherweise wurde es gelöscht.",
+      "tooLarge": "Diese Datei ist zu groß.",
+      "tooManyRequests": "Zu viele Versuche. Warte einen Moment und versuche es dann erneut."
+    },
     "loadFailed": "Das konnte nicht geladen werden",
     "loadFailedDescription": "Prüfe deine Verbindung und versuche es erneut.",
     "undo": "Rückgängig",

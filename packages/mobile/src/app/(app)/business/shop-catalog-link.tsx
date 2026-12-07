@@ -42,7 +42,7 @@ export default function ShopCatalogLinkScreen() {
           ) : null
         }
       >
-        {list.isError ? <Callout tone="destructive" title={t("settings.shopCatalogs.loadFailed")} /> : null}
+        {list.isError ? <Callout tone="destructive" title={t("settings.shopCatalogs.loadFailed")} error={list.error} /> : null}
         {catalog && linkUrl ? (
           <View style={{ alignItems: "center", gap: SPACING.md }}>
             <QrCode

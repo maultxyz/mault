@@ -136,7 +136,7 @@ export default function RulesScreen() {
     >
       {data.isError && !hasLoadFailedWithoutData ? <Callout tone="destructive" title={t("rules.loadFailed")} /> : null}
       {picker.isError ? <Callout tone="destructive" title={t("rules.activateFailed")} /> : null}
-      {remove.isError ? <Callout tone="destructive" title={t("rules.presetMenu.deleteFailed")} /> : null}
+      {remove.isError ? <Callout tone="destructive" title={t("rules.presetMenu.deleteFailed")} error={remove.error} /> : null}
 
       {hasLoadFailedWithoutData ? (
         <QueryErrorState

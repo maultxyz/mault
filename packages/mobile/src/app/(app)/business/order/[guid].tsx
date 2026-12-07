@@ -172,7 +172,7 @@ export default function OrderScreen() {
           </SectionSkeleton>
         </BusinessDetailSkeleton>
       ) : !detail && !(order.error instanceof ApiResultError) ? (
-        <QueryErrorState onRetry={() => void order.refetch()} isRetrying={order.isFetching} />
+        <QueryErrorState error={order.error} onRetry={() => void order.refetch()} isRetrying={order.isFetching} />
       ) : !detail ? (
         <EmptyState
           icon="checkAll"

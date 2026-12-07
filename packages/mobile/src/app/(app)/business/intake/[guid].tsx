@@ -186,7 +186,7 @@ export default function IntakeLotScreen() {
           </SectionSkeleton>
         </BusinessDetailSkeleton>
       ) : !lot && !(lotQuery.error instanceof ApiResultError) ? (
-        <QueryErrorState onRetry={() => void lotQuery.refetch()} isRetrying={lotQuery.isFetching} />
+        <QueryErrorState error={lotQuery.error} onRetry={() => void lotQuery.refetch()} isRetrying={lotQuery.isFetching} />
       ) : !lot ? (
         <EmptyState
           icon="coins"

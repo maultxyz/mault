@@ -93,7 +93,7 @@ export default function RepriceScreen() {
           />
         }
       >
-        {apply.isError ? <Callout tone="destructive" title={t("business.reprice.applyFailed")} /> : null}
+        {apply.isError ? <Callout tone="destructive" title={t("business.reprice.applyFailed")} error={apply.error} /> : null}
         {preview.isLoading ? (
           <View style={{ gap: SPACING.md }}>
             <StatGroup>

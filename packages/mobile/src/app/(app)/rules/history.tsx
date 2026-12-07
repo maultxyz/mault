@@ -55,7 +55,7 @@ export default function PresetHistoryScreen() {
       <AppText size="sm" tone="secondary">
         {t("rules.history.description")}
       </AppText>
-      {revert.isError ? <Callout tone="destructive" title={t("rules.history.revertFailed")} /> : null}
+      {revert.isError ? <Callout tone="destructive" title={t("rules.history.revertFailed")} error={revert.error} /> : null}
       {history.isError && !history.data ? (
         <QueryErrorState
           title={t("rules.loadFailed")}

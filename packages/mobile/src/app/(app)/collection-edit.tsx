@@ -118,7 +118,7 @@ export default function EditCollectionScreen() {
           />
         }
       >
-        {save.isError ? <Callout tone="destructive" title={t("collections.editFailed")} /> : null}
+        {save.isError ? <Callout tone="destructive" title={t("collections.editFailed")} error={save.error} /> : null}
         <Controller
           control={form.control}
           name="name"

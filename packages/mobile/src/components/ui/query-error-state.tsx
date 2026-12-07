@@ -3,12 +3,13 @@ import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, Platform, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { errorReasonText } from "@/lib/error-reason";
 import type { QueryErrorStateProps } from "@/lib/interfaces/ui";
 
-export function QueryErrorState({ title, description, onRetry, isRetrying = false }: QueryErrorStateProps) {
+export function QueryErrorState({ title, description, error, onRetry, isRetrying = false }: QueryErrorStateProps) {
   const { t } = useTranslation();
   const resolvedTitle = title ?? t("recovery.loadFailed");
-  const resolvedDescription = description ?? t("recovery.loadFailedDescription");
+  const resolvedDescription = description ?? (error != null ? errorReasonText(error, t) : undefined) ?? t("recovery.loadFailedDescription");
   const announcement = `${resolvedTitle}. ${resolvedDescription}`;
   useEffect(() => {
     if (Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(announcement);

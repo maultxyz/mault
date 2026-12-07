@@ -92,7 +92,7 @@ export function AlphabetPassCard({ set, bins }: AlphabetPassCardProps) {
           />
         ))}
       </ListGroup>
-      {move.isError ? <Callout tone="destructive" title={t("rules.mode.saveFailed")} /> : null}
+      {move.isError ? <Callout tone="destructive" title={t("rules.mode.saveFailed")} error={move.error} /> : null}
       <Callout tone="info" title={hint} />
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}>
         <Button

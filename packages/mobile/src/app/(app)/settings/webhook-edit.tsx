@@ -97,9 +97,9 @@ export default function WebhookEditScreen() {
           />
         }
       >
-        {save.isError ? <Callout tone="destructive" title={t("settings.webhooks.saveFailed")} /> : null}
+        {save.isError ? <Callout tone="destructive" title={t("settings.webhooks.saveFailed")} error={save.error} /> : null}
         {isLoadError ? (
-          <QueryErrorState onRetry={() => void list.refetch()} isRetrying={list.isFetching} />
+          <QueryErrorState error={list.error} onRetry={() => void list.refetch()} isRetrying={list.isFetching} />
         ) : isLoadingEndpoint ? (
           <>
             <FormSkeleton fields={2} />

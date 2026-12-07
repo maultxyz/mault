@@ -81,7 +81,7 @@ export function MatchValidationQueue({ gameKey }: MatchValidationGameFilterProps
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ padding: SCREEN_GUTTER, paddingBottom: SPACING.xl, gap: SPACING.lg + SPACING.xs }}>
         {queueQuery.isError && !current ? (
-          <QueryErrorState onRetry={() => void queueQuery.refetch()} isRetrying={queueQuery.isFetching} />
+          <QueryErrorState error={queueQuery.error} onRetry={() => void queueQuery.refetch()} isRetrying={queueQuery.isFetching} />
         ) : queueQuery.isPending || isLoadingMore ? (
           <MatchValidationQueueSkeleton />
         ) : !current ? (

@@ -82,7 +82,7 @@ export function CardsSyncPanel() {
               {t("admin.cards.sync.runningFor", { source: runningSourceLabel })}
             </AppText>
           ) : null}
-          {syncStatus.isError ? <Callout tone="destructive" title={t("admin.cards.sync.loadFailed")} /> : null}
+          {syncStatus.isError ? <Callout tone="destructive" title={t("admin.cards.sync.loadFailed")} error={syncStatus.error} /> : null}
           {mutationError ? (
             <Callout tone="destructive" title={t(start.error ? "admin.cards.sync.startFailed" : "admin.cards.sync.cancelFailed")} description={mutationError.message} />
           ) : null}

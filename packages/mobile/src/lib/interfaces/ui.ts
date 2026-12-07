@@ -102,6 +102,7 @@ export interface CalloutProps {
   tone?: StatusTone;
   title: string;
   description?: string;
+  error?: unknown;
   action?: ReactNode;
 }
 
@@ -115,6 +116,7 @@ export interface EmptyStateProps {
 export interface QueryErrorStateProps {
   title?: string;
   description?: string;
+  error?: unknown;
   onRetry: () => void;
   isRetrying?: boolean;
 }

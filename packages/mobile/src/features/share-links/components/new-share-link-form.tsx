@@ -113,6 +113,7 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
                 ? t("shareLink.creationRateLimited", { max: create.error.maxShareLinksPerHour })
                 : t("shareLink.createFailed")
           }
+          error={create.error}
         />
       ) : null}
       <View style={{ gap: SPACING.sm }}>

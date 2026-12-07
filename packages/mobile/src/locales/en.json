@@ -5249,6 +5249,17 @@
     "backOnline": "Back online"
   },
   "recovery": {
+    "reasons": {
+      "offline": "Couldn't reach Mault. Check your connection and try again.",
+      "timedOut": "This took too long. Check your connection and try again.",
+      "server": "Something went wrong on our side. Try again in a moment.",
+      "sessionExpired": "Your session has ended. Sign in again.",
+      "memberSeats": "Your organization has more members than its plan includes.",
+      "notAllowed": "Your role in this organization doesn't allow this.",
+      "notFound": "This no longer exists. It may have been deleted.",
+      "tooLarge": "That file is too large.",
+      "tooManyRequests": "Too many attempts. Wait a moment, then try again."
+    },
     "loadFailed": "Couldn't load this",
     "loadFailedDescription": "Check your connection and try again.",
     "undo": "Undo",

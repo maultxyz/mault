@@ -5249,6 +5249,17 @@
     "backOnline": "De nouveau en ligne"
   },
   "recovery": {
+    "reasons": {
+      "offline": "Impossible de joindre Mault. Vérifiez votre connexion et réessayez.",
+      "timedOut": "Cela a pris trop de temps. Vérifiez votre connexion et réessayez.",
+      "server": "Un problème est survenu de notre côté. Réessayez dans un instant.",
+      "sessionExpired": "Votre session est terminée. Reconnectez-vous.",
+      "memberSeats": "Votre organisation compte plus de membres que son forfait n'en inclut.",
+      "notAllowed": "Votre rôle dans cette organisation ne le permet pas.",
+      "notFound": "Cet élément n'existe plus. Il a peut-être été supprimé.",
+      "tooLarge": "Ce fichier est trop volumineux.",
+      "tooManyRequests": "Trop de tentatives. Patientez un instant, puis réessayez."
+    },
     "loadFailed": "Impossible de charger ce contenu",
     "loadFailedDescription": "Vérifie ta connexion et réessaie.",
     "undo": "Annuler",

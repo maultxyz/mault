@@ -165,7 +165,7 @@ export default function UnmatchedCardsScreen() {
         }
         ListHeaderComponent={
           <View style={{ gap: SPACING.md, paddingTop: SPACING.lg }}>
-            {unmatched.isError ? <Callout tone="destructive" title={t("unmatchedCards.loadFailed")} /> : null}
+            {unmatched.isError ? <Callout tone="destructive" title={t("unmatchedCards.loadFailed")} error={unmatched.error} /> : null}
             {total > 0 || retry.isRetrying ? (
               <AppText size="sm" tone="secondary">
                 {selection.isSelecting

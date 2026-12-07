@@ -40,7 +40,7 @@ export default function OrganizationNewScreen() {
   return (
     <SettingsPage title={t("home.organizationNew.title")}>
       <AppText tone="secondary">{t("home.organizationNew.description")}</AppText>
-      {create.isError ? <Callout tone="destructive" title={t("home.organizationNew.failed")} /> : null}
+      {create.isError ? <Callout tone="destructive" title={t("home.organizationNew.failed")} error={create.error} /> : null}
       <Controller
         control={form.control}
         name="name"

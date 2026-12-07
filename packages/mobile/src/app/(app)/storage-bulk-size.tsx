@@ -71,7 +71,7 @@ export default function StorageBulkSizeScreen() {
         }
       >
         <View style={{ gap: SPACING.lg }}>
-          {save.isError ? <Callout tone="destructive" title={t("storage.actionFailed")} /> : null}
+          {save.isError ? <Callout tone="destructive" title={t("storage.actionFailed")} error={save.error} /> : null}
           <AppText size="sm" tone="secondary">
             {t("storage.bulk.sizeDescription")}
           </AppText>

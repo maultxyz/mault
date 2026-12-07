@@ -1,12 +1,16 @@
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, Platform, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { Icon } from "@/components/ui/icon";
 import { useTheme } from "@/hooks/use-theme";
 import { RADIUS, SPACING } from "@/lib/constants/theme";
+import { errorReasonText } from "@/lib/error-reason";
 import type { CalloutProps } from "@/lib/interfaces/ui";
 
-export function Callout({ tone = "info", title, description, action }: CalloutProps) {
+export function Callout({ tone = "info", title, description: givenDescription, error, action }: CalloutProps) {
+  const { t } = useTranslation();
+  const description = givenDescription ?? (error != null ? errorReasonText(error, t) : undefined);
   const colors = useTheme();
   const palette = {
     info: { bg: colors.infoMuted, fg: colors.infoForeground, icon: "info" },

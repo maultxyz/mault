@@ -436,7 +436,7 @@ export default function BinEditorScreen() {
                     </AppText>
                   ) : null}
                 </View>
-                {transfer.isError ? <Callout tone="destructive" title={t("rules.transfer.failed")} /> : null}
+                {transfer.isError ? <Callout tone="destructive" title={t("rules.transfer.failed")} error={transfer.error} /> : null}
                 {sources.length > 0 ? (
                   <Callout
                     tone="info"

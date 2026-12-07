@@ -54,7 +54,7 @@ function StatsSyncKeySettingsSection() {
 
   return (
     <SettingsSection title={t("settings.statsSync.key.heading")} description={t("settings.statsSync.key.description")}>
-      {status.isError ? <Callout tone="destructive" title={t("settings.statsSync.key.loadFailed")} /> : null}
+      {status.isError ? <Callout tone="destructive" title={t("settings.statsSync.key.loadFailed")} error={status.error} /> : null}
       {status.data && !canManage ? <Callout tone="info" title={t("settings.statsSync.key.managersOnly")} /> : null}
       {status.data && !key && !canManage ? (
         <AppText size="sm" tone="secondary">
@@ -146,7 +146,7 @@ function StatsSyncConnectionSettingsSection() {
       title={t("settings.statsSync.connection.heading")}
       description={t("settings.statsSync.connection.description", { url: status.data?.targetUrl ?? "" })}
     >
-      {status.isError ? <Callout tone="destructive" title={t("settings.statsSync.connection.loadFailed")} /> : null}
+      {status.isError ? <Callout tone="destructive" title={t("settings.statsSync.connection.loadFailed")} error={status.error} /> : null}
       {status.data && !canManage ? <Callout tone="info" title={t("settings.statsSync.connection.managersOnly")} /> : null}
       {connection?.lastErrorCode ? (
         <Callout tone="destructive" title={t(`settings.statsSync.connection.errors.${connection.lastErrorCode}`)} />

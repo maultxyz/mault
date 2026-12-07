@@ -166,7 +166,7 @@ export function TradeOfferReview({ offer }: TradeOfferReviewProps) {
         ) : null
       }
     >
-      {respond.isError ? <Callout tone="destructive" title={t("tradeOffers.respondFailed")} /> : null}
+      {respond.isError ? <Callout tone="destructive" title={t("tradeOffers.respondFailed")} error={respond.error} /> : null}
       {picking.pickError ? <Callout tone="destructive" title={picking.pickError} /> : null}
       {!isPending ? (
         <Pill label={t(`tradeOffers.library.status.${offer.status}`)} tone={TRADE_OFFER_STATUS_TONES[offer.status]} />

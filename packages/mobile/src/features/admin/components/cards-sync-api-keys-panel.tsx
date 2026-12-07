@@ -68,7 +68,7 @@ export function CardsSyncApiKeysPanel() {
       <AppText size="xs" tone="secondary">
         {t("admin.cards.syncApiKeys.description")}
       </AppText>
-      {keys.isError ? <Callout tone="destructive" title={t("admin.cards.syncApiKeys.loadFailed")} /> : null}
+      {keys.isError ? <Callout tone="destructive" title={t("admin.cards.syncApiKeys.loadFailed")} error={keys.error} /> : null}
       {create.isError ? <Callout tone="destructive" title={t("admin.cards.syncApiKeys.createFailed")} description={create.error.message} /> : null}
       {revoke.isError ? <Callout tone="destructive" title={t("admin.cards.syncApiKeys.revokeFailed")} description={revoke.error.message} /> : null}
 
