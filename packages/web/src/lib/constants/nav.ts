@@ -95,6 +95,16 @@ export const ACCOUNT_PATH = "/app/account";
 export const ACCOUNT_SETTINGS_PATH = `${ACCOUNT_PATH}/settings`;
 export const MOBILE_NAV_HIDDEN_PATTERN = /^\/app\/collections\/[^/]+\/camera\/?$/;
 export const MOBILE_IMMERSIVE_PATTERN = /^\/app\/scan\/?$/;
+export const PUBLIC_PATH_REDIRECTS: Record<string, string> = {
+  "/pricing": IS_HOSTED_INSTANCE ? "/#pricing" : "/",
+  "/sign-in": "/auth/sign-in",
+  "/signin": "/auth/sign-in",
+  "/login": "/auth/sign-in",
+  "/log-in": "/auth/sign-in",
+  "/sign-up": "/auth/sign-up",
+  "/signup": "/auth/sign-up",
+  "/register": "/auth/sign-up",
+};
 export const MOBILE_IMMERSIVE_PANEL_CLASS = "bg-black dark:bg-black";
 
 export const PUBLIC_NAV_MENU_TRIGGER_CLASS =
