@@ -530,6 +530,7 @@ UI:
 - Native controls (Compose in base files, SwiftUI in `*.ios.tsx`), not the web look; radii from `theme.ts` by role.
 - Loading is skeletons or `LoadingLogo`, never `ActivityIndicator`. A failed load with no data renders `QueryErrorState`, never defaults or an empty list.
 - Settings pages render through `SettingsPage` (native sections, draft `SaveBar`).
+- iOS sliders are the SwiftUI `Slider` (`slider.ios.tsx`): a JS `PanResponder` can never win against the navigation back swipe or a sheet drag.
 - `SwitchRow` toggles from the whole row (an RN `Switch` inside a SwiftUI sheet can't be reached).
 - iOS buttons get their disabled look from SwiftUI alone (extra RN opacity makes labels unreadable).
 - `PageHeader` `options` must stay referentially stable (a new object loops `setOptions`).

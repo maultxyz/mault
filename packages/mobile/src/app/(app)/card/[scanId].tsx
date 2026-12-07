@@ -11,7 +11,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams, useNavigation, usePreventRemove } from "expo-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, Alert, Linking, Pressable, View } from "react-native";
@@ -467,10 +467,23 @@ export default function CardDetailScreen() {
     ...(reviewMode ? [] : [{ value: CARD_DETAIL_REMOVE_ACTION, label: t("cardDetail.remove") }]),
   ];
 
+  const isDiscardingDraftRef = useRef(false);
   usePreventRemove(isDirty && !saveDraft.isPending, ({ data }) => {
+    if (isDiscardingDraftRef.current) {
+      navigation.dispatch(data.action);
+      return;
+    }
     Alert.alert(t("common.discardTitle"), t("cardDetail.discardDescription"), [
       { text: t("common.keepEditing"), style: "cancel" },
-      { text: t("common.discard"), style: "destructive", onPress: () => navigation.dispatch(data.action) },
+      {
+        text: t("common.discard"),
+        style: "destructive",
+        onPress: () => {
+          isDiscardingDraftRef.current = true;
+          form.reset();
+          navigation.dispatch(data.action);
+        },
+      },
     ]);
   });
 
