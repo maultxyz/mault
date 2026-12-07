@@ -1,0 +1,1 @@
+ALTER TABLE "collection_cards" ADD COLUMN "route_reason" jsonb;

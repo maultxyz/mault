@@ -268,6 +268,7 @@ export interface CardTileProps {
   isReadyToList?: boolean;
   quantity?: number;
   reviewStatus?: CardReviewStatus | null;
+  reroutedLabel?: string | null;
   selected?: boolean;
   disabled?: boolean;
   onPress?: () => void;

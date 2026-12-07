@@ -120,6 +120,7 @@ export interface ScannedCard {
   isReadyToList?: boolean;
   corrected?: boolean;
   lowConfidenceMatch?: boolean;
+  routeReason?: import("./scan-route-reason.interface").ScanRouteReason;
   reviewed?: boolean;
   autoReviewed?: boolean;
   storageLocation?: CardStorageLocation;

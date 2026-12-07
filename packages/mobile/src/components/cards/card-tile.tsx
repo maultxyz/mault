@@ -21,6 +21,7 @@ export const CardTile = memo(function CardTile({
   listedMarketplaceNames = NO_LISTED_MARKETPLACES,
   isReadyToList = false,
   reviewStatus = null,
+  reroutedLabel = null,
   selected = false,
   disabled = false,
   onPress,
@@ -39,6 +40,7 @@ export const CardTile = memo(function CardTile({
     ...listedMarketplaceNames.map((marketplace) => t("cards.listedOnMarketplace", { marketplace })),
     isAwaitingListing ? t("cards.readyToList") : null,
     reviewStatus === "reviewed" ? t("cards.reviewed") : reviewStatus === "needsAttention" ? t("cards.needsReview") : null,
+    reroutedLabel,
   ]
     .filter(Boolean)
     .join(", ");
@@ -77,9 +79,13 @@ export const CardTile = memo(function CardTile({
         {imageUrl ? (
           <CardArt imageUrl={imageUrl} placeholderUrl={placeholderUrl} style={{ flex: 1 }} contentFit="cover" />
         ) : null}
-        {!selected && reviewStatus === "needsAttention" ? (
-          <View accessible={false} style={{ position: "absolute", bottom: SPACING.xs, left: SPACING.xs }}>
-            <Pill tone="warning" icon="help" label={t("cards.needsCheck")} />
+        {!selected && (reviewStatus === "needsAttention" || reroutedLabel) ? (
+          <View
+            accessible={false}
+            style={{ position: "absolute", bottom: SPACING.xs, left: SPACING.xs, gap: SPACING.xs, alignItems: "flex-start" }}
+          >
+            {reroutedLabel ? <Pill tone="warning" icon="sorter" label={t("cards.rerouted")} /> : null}
+            {reviewStatus === "needsAttention" ? <Pill tone="warning" icon="help" label={t("cards.needsCheck")} /> : null}
           </View>
         ) : null}
         {selected ? (

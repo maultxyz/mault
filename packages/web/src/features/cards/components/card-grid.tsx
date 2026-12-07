@@ -57,6 +57,7 @@ import { useMoveCardsToCollection } from "@/features/collections/api/use-move-ca
 import { SetPricesAction } from "@/features/business/components/set-prices-action";
 import { useOpenBuy } from "@/features/business/api/use-open-buy";
 import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useMoveTargetCollections } from "@/features/collections/api/use-move-target-collections";
 import { MoveToLocationDialog } from "@/features/storage/components/move-to-location-dialog";
 import {
@@ -237,6 +238,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
   const { openBuy, acceptingBuy, hasLoaded: hasLoadedOpenBuys } = useOpenBuy(collectionGuid);
   const openBuyGuid = (openBuy ?? acceptingBuy)?.guid ?? null;
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
+  const showsRouteReasons = useFeatureFlag("routeReasons");
   useEffect(() => {
     if (!filters.intakeLotGuid || !hasLoadedOpenBuys) return;
     if (filters.intakeLotGuid === openBuyGuid) return;
@@ -1093,6 +1095,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         condition={openEntry.condition}
         language={openEntry.language}
         binNumber={openEntry.binNumber}
+        routeReason={openEntry.routeReason}
         onClose={() => setOpenScanId(null)}
         onRemove={
           readOnly
@@ -1174,6 +1177,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
       entry={entry}
       isSelected={isItemSelected(entry)}
       canListOnMarketplaces={canListOnMarketplaces}
+      showsRouteReasons={showsRouteReasons}
       onOpenScan={setOpenScanId}
       onSelectScan={handleSelect}
     />

@@ -981,6 +981,10 @@
       "pickAssignment": {
         "name": "Attribution des préparations",
         "description": "Les préparations sont attribuées à la personne qui les prépare. Une préparation ouverte doit passer par M'attribuer avant d'être préparée, les propriétaires et admins peuvent l'attribuer à n'importe qui, et la liste a un interrupteur Attribuées à moi. Préparer ensemble prend les préparations non attribuées et laisse de côté celles des autres. Web et application mobile."
+      },
+      "routeReasons": {
+        "name": "Motifs de tri",
+        "description": "Enregistre pourquoi chaque carte triée est allée dans son bac (la règle correspondante, un bac prioritaire, un débordement, une limite de copies, aucune règle correspondante, une correspondance faible, une liste de préparation, l’attribution automatique ou le mode de tri). Le détail de la carte affiche le motif sous l’emplacement du bac, et les vignettes de scan affichent un badge Redirigée quand un bac plein ou à sa limite de copies a envoyé la carte ailleurs. Seules les cartes scannées avec le drapeau actif ont un motif. Web, hôte Pi et application mobile."
       }
     }
   },

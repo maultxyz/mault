@@ -38,6 +38,7 @@ function decisionForRoutedBin(
         action: "route",
         bin: routedBin,
         isLowMatch: false,
+        routeReason: { kind: "earlyRoute" },
         pickListMatch: null,
         autoAssignTarget: null,
       };
@@ -90,6 +91,10 @@ export function prepareMatchedScanPlan(
       input.lowConfidenceMatch ||
       wasRoutedToAnotherBin ||
       (decision.action === "route" && decision.isLowMatch),
+    routeReason:
+      decision.action === "route"
+        ? (decision.routeReason ?? undefined)
+        : undefined,
     vectorizedOn: input.vectorizedOn,
     diagnostics: input.diagnostics,
   });

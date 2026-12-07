@@ -24,11 +24,13 @@ import { useShiftClick } from "@/hooks/use-shift-click";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { modifierClickSelectHandlers } from "@/lib/modifier-click-select";
 import { cn, matchPercent as getMatchPercent } from "@/lib/utils";
-import { IconDownload, IconHelpCircle } from "@tabler/icons-react";
+import { IconArrowsSplit, IconDownload, IconHelpCircle } from "@tabler/icons-react";
 import {
   cardMarketplaceListings,
   cardReviewStatus,
   DEFAULT_CARD_CONDITION,
+  isUnexpectedScanRoute,
+  scanRouteReasonMessage,
 } from "@magic-vault/shared";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -56,6 +58,7 @@ export const ScannedCardItem = memo(function ScannedCardItem({
   showBinLocation = true,
   storageLocation,
   scanIds,
+  routeReason,
 }: ScannedCardItemProps) {
   const { t } = useTranslation("cards");
   const giftReveal = useWrappedScanGiftReveal(scanIds);
@@ -78,6 +81,13 @@ export const ScannedCardItem = memo(function ScannedCardItem({
   };
   const reviewStatus = cardReviewStatus(reviewStatusInput);
   const reviewLabel = reviewStatusLabel(t, reviewStatus, reviewStatusInput);
+  const reroutedMessage =
+    routeReason && isUnexpectedScanRoute(routeReason)
+      ? scanRouteReasonMessage(routeReason, binNumber)
+      : null;
+  const reroutedLabel = reroutedMessage
+    ? t(`routeReason.${reroutedMessage.key}`, reroutedMessage.values)
+    : null;
   return (
     <div
       {...modifierClickSelectHandlers(
@@ -100,6 +110,7 @@ export const ScannedCardItem = memo(function ScannedCardItem({
         onClick={onOpen}
       >
         {reviewLabel && <span className="sr-only">{reviewLabel}</span>}
+        {reroutedLabel && <span className="sr-only">{reroutedLabel}</span>}
         <div className="aspect-[2.5/3.5] rounded-lg overflow-hidden relative">
           {(isFoil || hasMarketplaceListings) && (
             <div className="absolute top-1 left-1 z-20 flex items-center gap-1">
@@ -119,6 +130,19 @@ export const ScannedCardItem = memo(function ScannedCardItem({
                   <IconHelpCircle data-icon="inline-start" />
                   {t("scannedCardItem.needsCheck")}
                 </Badge>
+              )}
+              {reroutedLabel && (
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Badge variant="warning" aria-hidden className="shadow-md">
+                        <IconArrowsSplit data-icon="inline-start" />
+                        {t("scannedCardItem.rerouted")}
+                      </Badge>
+                    }
+                  />
+                  <TooltipContent>{reroutedLabel}</TooltipContent>
+                </Tooltip>
               )}
               {matchPercent != null && !isConfidentMatchPercent(matchPercent) && (
                 <Tooltip>

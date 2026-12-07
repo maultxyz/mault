@@ -981,6 +981,10 @@
       "pickAssignment": {
         "name": "Picks zuweisen",
         "description": "Picks werden der Person zugewiesen, die sie pickt. Offene Picks brauchen vor dem Picken Mir zuweisen, Inhaber und Admins können sie jedem zuweisen, und die Pick-Liste hat einen Schalter Mir zugewiesen. Gemeinsames Picken übernimmt nicht zugewiesene Picks und lässt die anderer aus. Web und mobile App."
+      },
+      "routeReasons": {
+        "name": "Sortiergründe",
+        "description": "Speichert, warum jede sortierte Karte in ihr Fach kam (die passende Regel, ein Vorrangfach, ein Überlauf, ein Kopienlimit, keine passende Regel, ein schwacher Treffer, eine Pick-Liste, automatische Zuweisung oder der Sortiermodus). Die Kartendetails zeigen den Grund unter der Fachposition, und Scan-Kacheln zeigen ein Umgeleitet-Abzeichen, wenn ein volles Fach oder ein Fach am Kopienlimit die Karte woandershin geschickt hat. Nur Karten, die bei aktivem Flag gescannt wurden, haben einen Grund. Web, Pi-Host und mobile App."
       }
     }
   },

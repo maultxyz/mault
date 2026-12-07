@@ -3,7 +3,7 @@ import {
   areAllRepackPacksComplete,
   countCopiesInBin,
   evaluateAlphabetBin,
-  evaluateCardBin,
+  explainCardBin,
   evaluateChaosBin,
   evaluateRepackBin,
   evaluateScanOnlyBin,
@@ -28,6 +28,7 @@ import type {
   ScanRoutingDecision,
 } from "./interfaces/scan-routing.interface";
 import type { SourceCard } from "./interfaces/card.interface";
+import type { ExplainedBin, ScanRouteReason } from "./interfaces/scan-route-reason.interface";
 import type { BinConfig, BinSet } from "./interfaces/sort-bins.interface";
 
 function routableConfigs(context: ScanRoutingContext): BinConfig[] {
@@ -57,40 +58,55 @@ export function applyAutoAssignTarget(
   );
 }
 
-export function matchScanBin(
+function withReason(
+  bin: BinConfig | undefined,
+  kind: ScanRouteReason["kind"],
+): ExplainedBin {
+  return { bin, reason: bin ? { kind } : null };
+}
+
+function explainScanBin(
   card: ScanRoutingCard,
   context: ScanRoutingContext,
-): BinConfig | undefined {
+): ExplainedBin {
   const { binSet, fieldDefinitions } = context;
   const configs = routableConfigs(context);
   const isBinConfigFull = (bin: BinConfig) => context.isBinFull(bin.binNumber);
   const lowMatchBin = findLowMatchCatchAll(card, configs);
   if (lowMatchBin) {
-    return isRulesMode(binSet ?? undefined)
-      ? resolveOverflowBin(lowMatchBin, configs, isBinConfigFull)
-      : lowMatchBin;
+    return withReason(
+      isRulesMode(binSet ?? undefined)
+        ? resolveOverflowBin(lowMatchBin, configs, isBinConfigFull)
+        : lowMatchBin,
+      "lowMatch",
+    );
   }
-  if (binSet?.scanOnly) return evaluateScanOnlyBin(configs, binSet.scanOnlyBin);
-  if (binSet?.isChaosMode) return evaluateChaosBin(configs, isBinConfigFull);
+  if (binSet?.scanOnly) {
+    return withReason(evaluateScanOnlyBin(configs, binSet.scanOnlyBin), "scanOnly");
+  }
+  if (binSet?.isChaosMode) {
+    return withReason(evaluateChaosBin(configs, isBinConfigFull), "chaos");
+  }
   if (binSet?.isAlphabetMode) {
-    return evaluateAlphabetBin(
-      card,
-      configs,
-      binSet.alphabetPass,
-      binSet.alphabetPrefix,
+    return withReason(
+      evaluateAlphabetBin(card, configs, binSet.alphabetPass, binSet.alphabetPrefix),
+      "alphabet",
     );
   }
   if (binSet?.isRepackMode) {
-    return evaluateRepackBin(
-      card,
-      configs,
-      fieldDefinitions,
-      binSet,
-      repackCardsInBin(context, binSet),
-      (bin) => context.binRoom(bin.binNumber),
+    return withReason(
+      evaluateRepackBin(
+        card,
+        configs,
+        fieldDefinitions,
+        binSet,
+        repackCardsInBin(context, binSet),
+        (bin) => context.binRoom(bin.binNumber),
+      ),
+      "repack",
     );
   }
-  return evaluateCardBin(
+  return explainCardBin(
     card,
     configs,
     fieldDefinitions,
@@ -101,6 +117,13 @@ export function matchScanBin(
     (bin) => context.countCardsInBin(bin.binNumber),
     isBinConfigFull,
   );
+}
+
+export function matchScanBin(
+  card: ScanRoutingCard,
+  context: ScanRoutingContext,
+): BinConfig | undefined {
+  return explainScanBin(card, context).bin;
 }
 
 export function areAllScanRepackPacksComplete(
@@ -154,13 +177,19 @@ export function resolveScanBin(
           binSet?.autoAssignField ?? null,
           context.createRuleId,
         );
-  const bin =
-    pickListMatch?.bin ??
-    (autoAssignTarget
-      ? applyAutoAssignTarget(configs, autoAssignTarget).find(
-          (config) => config.binNumber === autoAssignTarget.binNumber,
+  const { bin, reason: routeReason } = pickListMatch
+    ? {
+        bin: pickListMatch.bin,
+        reason: { kind: "pickList" as const, pickListName: pickListMatch.entry.name },
+      }
+    : autoAssignTarget
+      ? withReason(
+          applyAutoAssignTarget(configs, autoAssignTarget).find(
+            (config) => config.binNumber === autoAssignTarget.binNumber,
+          ),
+          "autoAssign",
         )
-      : matchScanBin(card, context));
+      : explainScanBin(card, context);
 
   const routesToCatchAllNormally = !!bin?.isCatchAll && !lowMatchBin;
   if (
@@ -182,6 +211,7 @@ export function resolveScanBin(
     action: "route",
     bin,
     isLowMatch: !!bin && lowMatchBin?.binNumber === bin.binNumber,
+    routeReason,
     pickListMatch,
     autoAssignTarget,
   };
@@ -199,6 +229,7 @@ export function resolveUnmatchedScanBin(
     action: "route",
     bin,
     isLowMatch: false,
+    routeReason: null,
     pickListMatch: null,
     autoAssignTarget: null,
   };

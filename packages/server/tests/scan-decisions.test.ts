@@ -5,6 +5,7 @@ import {
   type PlayingCardWithDistance,
   pickBetterOrientation,
   resolveScanBin,
+  parseScanRouteReason,
   resolveCorrectedScanBin,
   releasedPickListNameAfterCorrection,
   needsTextSearch,
@@ -207,4 +208,48 @@ test("a corrected card with a new auto-assign value claims the next open bin", (
     }).autoAssignTarget,
     null,
   );
+});
+
+test("routing records why each card went to its bin", () => {
+  const colorRules = (color: string) => ({
+    id: color,
+    combinator: "and" as const,
+    conditions: [{ id: color, field: "color", operator: "contains_any", value: [color] }],
+  });
+  const bins = [
+    bin(1, { rules: colorRules("W"), maxCopies: 1 }),
+    bin(2, { rules: colorRules("U"), overflowBin: 3 }),
+    bin(3),
+    bin(4, { isCatchAll: true }),
+  ];
+  const angel = { id: "angel", name: "Angel", colors: ["W"] };
+  const ctx: ScanRoutingContext = {
+    ...context(bins),
+    fieldDefinitions: [{ field: "color", label: "Color", type: "set", path: "colors", operators: [] }],
+  };
+  const reasonFor = (card: { id: string; name: string; colors: string[] }) => {
+    const decision = resolveScanBin(card, ctx);
+    assert.equal(decision.action, "route");
+    return decision.action === "route" ? { bin: decision.bin?.binNumber, reason: decision.routeReason } : null;
+  };
+
+  assert.deepEqual(reasonFor(angel), { bin: 1, reason: { kind: "rule" } });
+  assert.deepEqual(reasonFor({ id: "elf", name: "Elf", colors: ["G"] }), { bin: 4, reason: { kind: "noRuleMatched" } });
+
+  ctx.binContents = [{ binNumber: 1, scannedAt: 1, card: angel }];
+  assert.deepEqual(reasonFor(angel), { bin: 4, reason: { kind: "copyLimit", fromBinNumber: 1 } });
+
+  ctx.isBinFull = (binNumber) => binNumber === 2;
+  assert.deepEqual(reasonFor({ id: "drake", name: "Drake", colors: ["U"] }), {
+    bin: 3,
+    reason: { kind: "overflowFull", fromBinNumber: 2 },
+  });
+});
+
+test("stored route reasons are validated before saving", () => {
+  assert.deepEqual(parseScanRouteReason({ kind: "copyLimit", fromBinNumber: 2 }), { kind: "copyLimit", fromBinNumber: 2 });
+  assert.equal(parseScanRouteReason({ kind: "copyLimit" }), null);
+  assert.equal(parseScanRouteReason({ kind: "rule", extra: true }), null);
+  assert.equal(parseScanRouteReason({ kind: "unknown" }), null);
+  assert.equal(parseScanRouteReason("rule"), null);
 });

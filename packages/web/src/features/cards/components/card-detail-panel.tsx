@@ -164,6 +164,7 @@ import {
 } from "@/features/collections/api/collections";
 import {
   padFixedOcrRegions,
+  scanRouteReasonMessage,
   toOcrOverlayRegions,
 } from "@magic-vault/shared";
 import { nextCycledOption } from "@/features/cards/lib/cycle-option";
@@ -206,6 +207,7 @@ export function CardDetailPanel({
   condition,
   language,
   binNumber,
+  routeReason,
   onPrev,
   onNext,
   hasPrev,
@@ -295,6 +297,11 @@ export function CardDetailPanel({
     !wasCorrected;
   const isCardActivityEnabled = useFeatureFlag("cardActivity");
   const areYugiohEditionsEnabled = useFeatureFlag("yugiohEditions");
+  const areRouteReasonsEnabled = useFeatureFlag("routeReasons");
+  const routeReasonMessage =
+    areRouteReasonsEnabled && routeReason && binNumber != null
+      ? scanRouteReasonMessage(routeReason, binNumber)
+      : null;
   const { requestCardCorrection, cardCorrectionConfirmationDialog } =
     useCardCorrectionConfirmation();
   const [activityScanId, setActivityScanId] = useState<string | null>(null);
@@ -1484,6 +1491,11 @@ export function CardDetailPanel({
                                   inverted={false}
                                 />
                               </div>
+                              {routeReasonMessage && (
+                                <p className="text-sm text-foreground/70">
+                                  {t(`routeReason.${routeReasonMessage.key}`, routeReasonMessage.values)}
+                                </p>
+                              )}
                             </div>
                           )}
                           {canTestSort && currentCard && (

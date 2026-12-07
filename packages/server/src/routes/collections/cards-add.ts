@@ -1,5 +1,6 @@
 import {
   DEFAULT_CARD_CONDITION,
+  parseScanRouteReason,
   toCardCondition,
   type PlayingCardWithDistance,
   type ScanSaveRequestFields,
@@ -29,6 +30,7 @@ import {
 import { emitCollectionCardsChanged, emitToSession } from "../../lib/session-stream";
 import {
   getUserDisplayName,
+  isPlatformStaff,
   markRequestAsCardWrite,
   rejectWhileImpersonating,
   requireAuth,
@@ -56,6 +58,7 @@ import {
 import { sorterLimitMessage } from "../../lib/plan-limit-messages";
 import { connectedSorterLimitForPlan, orgHasFeature } from "../../lib/plan-config";
 import { STORAGE_UPGRADE_MESSAGE } from "../../lib/constants/plan-access";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 import { STORAGE_LOCATION_NOT_FOUND_MESSAGE } from "../../lib/constants/storage-locations";
 import { boundedScanDiagnostics } from "../../lib/scan-diagnostics";
 
@@ -83,6 +86,7 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
       condition: requestedCondition,
       alternativeMatches,
       lowConfidenceMatch,
+      routeReason: requestedRouteReason,
       diagnostics,
       vectorizedOn,
       deviceGuid,
@@ -97,6 +101,15 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
     if (storageLocationGuid != null && !UUID_PATTERN.test(storageLocationGuid))
       return c.json({ success: false, message: "Invalid storage location." }, 400);
     const condition = toCardCondition(requestedCondition ?? DEFAULT_CARD_CONDITION);
+    const parsedRouteReason = binNumber != null ? parseScanRouteReason(requestedRouteReason) : null;
+    const routeReason =
+      parsedRouteReason &&
+      isFeatureEnabled("routeReasons", {
+        orgId,
+        isStaff: await isPlatformStaff(userId),
+      })
+        ? parsedRouteReason
+        : null;
 
     if (
       isRetry &&
@@ -393,6 +406,7 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
             condition,
             alternativeMatches: saved.alternativeMatches,
             lowConfidenceMatch: lowConfidenceMatch ?? false,
+            routeReason,
             diagnostics: boundedScanDiagnostics(diagnostics),
             scannedByUserId: userId,
             scannedByDeviceId,
@@ -431,6 +445,7 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
               condition,
               alternativeMatches,
               lowConfidenceMatch,
+              routeReason: routeReason ?? undefined,
             } as ScannedCard,
           },
           collectionName: collection.name,

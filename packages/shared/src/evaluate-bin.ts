@@ -1,3 +1,4 @@
+import type { ExplainedBin, ScanRouteReason } from "./interfaces/scan-route-reason.interface";
 import type { SourceCard } from "./interfaces/card.interface";
 import type {
   AlphabetLetterRange,
@@ -393,9 +394,21 @@ export function evaluateCardBin(
   cardsInBin?: (bin: BinConfig) => number,
   isBinFull?: (bin: BinConfig) => boolean,
 ): BinConfig | undefined {
+  return explainCardBin(card, configs, fieldDefinitions, copiesInBin, cardsInBin, isBinFull).bin;
+}
+
+export function explainCardBin(
+  card: SourceCard,
+  configs: BinConfig[],
+  fieldDefinitions: FieldMeta[],
+  copiesInBin?: (bin: BinConfig) => number,
+  cardsInBin?: (bin: BinConfig) => number,
+  isBinFull?: (bin: BinConfig) => boolean,
+): ExplainedBin {
   let catchAll: BinConfig | undefined;
   let firstMatch: BinConfig | undefined;
   let override: BinConfig | undefined;
+  let skippedAtCopyLimit: BinConfig | undefined;
 
   for (const config of configs) {
     if (config.isCatchAll) catchAll = config;
@@ -411,11 +424,12 @@ export function evaluateCardBin(
     ) {
       continue;
     }
+    if (!evaluateRuleGroup(card, config.rules, fieldDefinitions)) continue;
     if (
-      !evaluateRuleGroup(card, config.rules, fieldDefinitions) ||
-      (hasReachedMaxCopies(config, copiesInBin) &&
-        !getOverflowTarget(config, configs))
+      hasReachedMaxCopies(config, copiesInBin) &&
+      !getOverflowTarget(config, configs)
     ) {
+      skippedAtCopyLimit ??= config;
       continue;
     }
     if (isOverride) override = config;
@@ -425,11 +439,40 @@ export function evaluateCardBin(
   const isBlocked = (bin: BinConfig) =>
     hasReachedMaxCopies(bin, copiesInBin) || !!isBinFull?.(bin);
   const matched = override ?? firstMatch;
+  let blockedAtCopyLimit: BinConfig | undefined;
   if (matched) {
     const target = resolveOverflowBin(matched, configs, isBlocked);
-    if (!hasReachedMaxCopies(target, copiesInBin)) return target;
+    if (!hasReachedMaxCopies(target, copiesInBin)) {
+      return { bin: target, reason: matchedBinReason(matched, target, skippedAtCopyLimit, copiesInBin) };
+    }
+    blockedAtCopyLimit = matched;
   }
-  return catchAll && resolveOverflowBin(catchAll, configs, isBlocked);
+  if (!catchAll) return { bin: undefined, reason: null };
+  const copyLimitSource = blockedAtCopyLimit ?? skippedAtCopyLimit;
+  return {
+    bin: resolveOverflowBin(catchAll, configs, isBlocked),
+    reason: copyLimitSource
+      ? { kind: "copyLimit", fromBinNumber: copyLimitSource.binNumber }
+      : { kind: "noRuleMatched" },
+  };
+}
+
+function matchedBinReason(
+  matched: BinConfig,
+  target: BinConfig,
+  skippedAtCopyLimit: BinConfig | undefined,
+  copiesInBin: ((bin: BinConfig) => number) | undefined,
+): ScanRouteReason {
+  if (target.binNumber !== matched.binNumber) {
+    return {
+      kind: hasReachedMaxCopies(matched, copiesInBin) ? "overflowCopyLimit" : "overflowFull",
+      fromBinNumber: matched.binNumber,
+    };
+  }
+  if (isOverrideBin(matched)) return { kind: "override" };
+  return skippedAtCopyLimit
+    ? { kind: "nextMatch", fromBinNumber: skippedAtCopyLimit.binNumber }
+    : { kind: "rule" };
 }
 
 export function isValidBinHeight(height: unknown): height is number {

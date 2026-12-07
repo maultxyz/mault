@@ -60,6 +60,7 @@ export interface MatchedScanRecordInput {
   foilType: string | null;
   condition?: import("./card-condition.interface").CardCondition;
   lowConfidenceMatch?: boolean;
+  routeReason?: import("./scan-route-reason.interface").ScanRouteReason;
   vectorizedOn?: import("./scanner.interface").ScanVectorizeSource;
   diagnostics?: import("./scanner.interface").MatchedScanDiagnostics;
 }

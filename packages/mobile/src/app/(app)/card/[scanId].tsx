@@ -4,6 +4,7 @@ import {
   LANGUAGE_LABELS,
   needsCardCorrectionConfirmation,
   rarityLabel,
+  scanRouteReasonMessage,
 } from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -196,6 +197,7 @@ export default function CardDetailScreen() {
   const orgSettings = useQuery(orgSettingsQueryOptions(activeOrgId));
   const isCardActivityEnabled = billing.data?.featureFlags?.cardActivity === true;
   const areYugiohEditionsEnabled = billing.data?.featureFlags?.yugiohEditions === true;
+  const areRouteReasonsEnabled = billing.data?.featureFlags?.routeReasons === true;
   const canMoveToLocation = !!billing.data && billing.data.storage !== false;
   const locations = useQuery(storageLocationsQueryOptions(activeOrgId, canMoveToLocation));
   const moveTargets = (locations.data ?? []).filter((location) => location.guid !== storage.data?.guid);
@@ -244,6 +246,10 @@ export default function CardDetailScreen() {
     setViewerIndex(startIndex);
     setViewerImages(images);
   };
+  const routeReasonMessage =
+    areRouteReasonsEnabled && entry?.routeReason && entry.binNumber != null
+      ? scanRouteReasonMessage(entry.routeReason, entry.binNumber)
+      : null;
   const canConfirm = !!entry && (!!entry.lowConfidenceMatch || !!entry.alternativeMatches?.length) && !entry.corrected;
   const isReviewed = !!entry?.reviewed || !!entry?.corrected;
   const availableTags = cardTagsFor(canListOnMarketplaces);
@@ -1116,6 +1122,11 @@ export default function CardDetailScreen() {
                       {t("cardDetail.binLocation")}
                     </AppText>
                     <BinLocationDiagram binNumber={entry.binNumber} />
+                    {routeReasonMessage ? (
+                      <AppText size="sm" tone="secondary">
+                        {t(`cards.routeReason.${routeReasonMessage.key}`, routeReasonMessage.values)}
+                      </AppText>
+                    ) : null}
                   </Surface>
                 ) : null}
               </CollapsibleSection>

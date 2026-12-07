@@ -1,4 +1,5 @@
 import {
+  parseScanRouteReason,
   COLLECTION_PREVIEW_IMAGE_COUNT,
   toCardCondition,
   type CardStorageLocation,
@@ -85,6 +86,7 @@ export function toScannedCard(row: {
   alternativeMatches?: unknown;
   isCorrected?: boolean | null;
   lowConfidenceMatch?: boolean | null;
+  routeReason?: unknown;
   isReviewed?: boolean | null;
   isAutoReviewed?: boolean | null;
   storageLocation?: CardStorageLocation | null;
@@ -108,6 +110,7 @@ export function toScannedCard(row: {
       (row.alternativeMatches as PlayingCardWithDistance[] | null) ?? undefined,
     corrected: row.isCorrected ?? undefined,
     lowConfidenceMatch: row.lowConfidenceMatch || undefined,
+    routeReason: parseScanRouteReason(row.routeReason) ?? undefined,
     reviewed: row.isReviewed || undefined,
     autoReviewed: (row.isReviewed && row.isAutoReviewed) || undefined,
     storageLocation: row.storageLocation ?? undefined,
