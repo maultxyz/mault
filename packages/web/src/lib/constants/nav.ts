@@ -98,16 +98,15 @@ export const MOBILE_IMMERSIVE_PATTERN = /^\/app\/scan\/?$/;
 export const MOBILE_IMMERSIVE_PANEL_CLASS = "bg-black dark:bg-black";
 
 export const PUBLIC_NAV_MENU_TRIGGER_CLASS =
-  "h-auto rounded-md text-sm text-foreground/70 hover:bg-foreground/6 hover:text-foreground focus:bg-foreground/6 data-popup-open:bg-foreground/6 data-popup-open:text-foreground data-open:bg-foreground/6 data-open:text-foreground data-[active=true]:text-foreground";
-export const PUBLIC_NAV_FEATURED_LINK_CLASS = "font-semibold text-foreground";
+  "h-auto rounded-md text-sm text-foreground/70 hover:bg-foreground/6 hover:text-foreground focus:bg-foreground/6 data-popup-open:bg-foreground/6 data-popup-open:text-foreground data-open:bg-foreground/6 data-open:text-foreground data-[active=true]:font-semibold data-[active=true]:text-foreground";
 export const PUBLIC_NAV_MENU_LINK_CLASS =
-  "px-3 py-2 text-sm font-medium text-foreground/70 hover:bg-foreground/6 hover:text-foreground focus:bg-foreground/6 data-[active=true]:bg-foreground/6 data-[active=true]:text-foreground";
+  "px-3 py-2 text-sm font-medium text-foreground/70 hover:bg-foreground/6 hover:text-foreground focus:bg-foreground/6 data-[active=true]:bg-foreground/6 data-[active=true]:font-semibold data-[active=true]:text-foreground";
 export const PUBLIC_NAV_DRAWER_LINK_CLASS =
   "rounded-md px-3 py-2.5 text-sm font-medium transition-colors hover:bg-foreground/6 hover:text-foreground";
 
 export const PUBLIC_NAV_ENTRIES: PublicNavEntry[] = [
   { kind: "link", key: "features", to: "/features" },
-  { kind: "link", key: "build", to: "/build", isFeatured: true },
+  { kind: "link", key: "build", to: "/build" },
   { kind: "link", key: "pricing", to: "/#pricing", isHostedOnly: true },
   {
     kind: "group",

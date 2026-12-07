@@ -10,7 +10,6 @@ import {
 import {
   PUBLIC_NAV_DRAWER_LINK_CLASS,
   PUBLIC_NAV_VISIBLE_ENTRIES,
-  PUBLIC_NAV_FEATURED_LINK_CLASS,
   PUBLIC_NAV_MENU_LINK_CLASS,
   PUBLIC_NAV_MENU_TRIGGER_CLASS,
 } from "@/lib/constants/nav";
@@ -54,10 +53,7 @@ function NavLinkItem({ link, baseClassName, onNavigate }: PublicNavLinkItemProps
       to={link.to}
       aria-current={active ? "page" : undefined}
       onClick={onNavigate}
-      className={cn(
-        linkClassName(baseClassName, active),
-        link.isFeatured && PUBLIC_NAV_FEATURED_LINK_CLASS,
-      )}
+      className={linkClassName(baseClassName, active)}
     >
       {label}
     </Link>
@@ -89,7 +85,7 @@ function NavigationMenuPageLink({
   return (
     <NavigationMenuLink
       active={pathname === link.to}
-      className={cn(className, link.isFeatured && PUBLIC_NAV_FEATURED_LINK_CLASS)}
+      className={className}
       render={<Link to={link.to} />}
     >
       {label}

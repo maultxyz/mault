@@ -40,7 +40,7 @@ export function OptionCard({
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="text-sm font-semibold">{title}</span>
           {badge && (
-            <Badge variant="success">
+            <Badge variant="success" className="text-xs">
               {badge}
             </Badge>
           )}
