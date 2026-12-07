@@ -9,8 +9,7 @@
   "dependencies": {
     "@hono/node-server": "^1.19.9",
     "discord.js": "^14.27.0",
-    "hono": "^4.12.2",
-    "sharp": "^0.35.3"
+    "hono": "^4.12.2"
   },
   "devDependencies": {
     "@types/node": "^26",
