@@ -17,7 +17,7 @@ export function GuideHero({
         {title}
       </h1>
       {description && (
-        <p className="mt-6 max-w-2xl text-base/relaxed text-foreground/70 md:text-lg/relaxed">
+        <p className="mt-6 max-w-xl text-base/relaxed text-foreground/70 md:text-lg/relaxed">
           {description}
         </p>
       )}

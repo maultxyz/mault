@@ -42,7 +42,7 @@ export function LegalPage({ page }: { page: "privacy" | "terms" }) {
             <p className="mt-4 font-heading text-sm tracking-widest text-foreground/70 uppercase">
               {t("effectiveDateLabel", { date: updatedDate })}
             </p>
-            <div className="mt-8 flex flex-col gap-3 text-base/relaxed text-foreground/70">
+            <div className="mt-8 flex max-w-lg flex-col gap-3 text-base/relaxed text-foreground/70">
               {intro.map((paragraph, i) => (
                 <p key={i}>{withContactEmail(paragraph)}</p>
               ))}
@@ -52,7 +52,7 @@ export function LegalPage({ page }: { page: "privacy" | "terms" }) {
                 <h2 className="font-heading text-2xl font-semibold tracking-tight">
                   {section.heading}
                 </h2>
-                <div className="mt-3 flex flex-col gap-3 text-base/relaxed text-foreground/70">
+                <div className="mt-3 flex max-w-lg flex-col gap-3 text-base/relaxed text-foreground/70">
                   {section.body.map((paragraph, i) => (
                     <p key={i}>{withContactEmail(paragraph)}</p>
                   ))}

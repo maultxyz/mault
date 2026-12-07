@@ -25,7 +25,7 @@ export function LandingHero() {
               }}
             />
           </h1>
-          <p className="max-w-2xl text-base/relaxed text-balance text-foreground/70 md:text-lg/relaxed">
+          <p className="max-w-xl text-base/relaxed text-balance text-foreground/70 md:text-lg/relaxed">
             {t("hero.subtitle")}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-1.5">
