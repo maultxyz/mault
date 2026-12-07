@@ -12,12 +12,18 @@ import {
   updateAdminFeatureHighlight,
 } from "@/features/feature-highlights/api/feature-highlights";
 import { FeatureHighlightFormDialog } from "@/features/feature-highlights/components/feature-highlight-form-dialog";
-import { adminFeatureHighlightInputOf } from "@/features/feature-highlights/lib/feature-highlight-slides";
+import {
+  adminFeatureHighlightCreateInputOf,
+  adminFeatureHighlightInputOf,
+} from "@/features/feature-highlights/lib/feature-highlight-slides";
 import { FEATURE_HIGHLIGHTS_QUERY_KEY } from "@/lib/constants/feature-highlights";
 import { TWO_ICON_BUTTONS_SKELETON_TRAILING } from "@/lib/constants/skeletons";
 import { toast } from "@/lib/toast";
 import type { FeatureHighlightFormValues } from "@/schemas/feature-highlights.schema";
-import type { AdminFeatureHighlight } from "@magic-vault/shared";
+import type {
+  AdminCreatedFeatureHighlight,
+  AdminFeatureHighlight,
+} from "@magic-vault/shared";
 import {
   IconPencil,
   IconPlus,
@@ -55,12 +61,10 @@ export function FeatureHighlightsManager() {
     }: {
       guid: string | null;
       values: FeatureHighlightFormValues;
-    }) => {
-      const input = adminFeatureHighlightInputOf(values);
-      return guid
-        ? updateAdminFeatureHighlight(guid, input)
-        : createAdminFeatureHighlight(input);
-    },
+    }) =>
+      guid
+        ? updateAdminFeatureHighlight(guid, adminFeatureHighlightInputOf(values))
+        : createAdminFeatureHighlight(adminFeatureHighlightCreateInputOf(values)),
   });
 
   const deleteMutation = useMutation({
@@ -87,12 +91,28 @@ export function FeatureHighlightsManager() {
         return false;
       }
       refreshHighlights();
-      toast.success(t("featureHighlights.toasts.saveSuccess"));
+      showSavedToast(result.data);
       return true;
     } catch {
       toast.error(t("featureHighlights.toasts.saveError"));
       return false;
     }
+  }
+
+  function showSavedToast(
+    saved: AdminFeatureHighlight | AdminCreatedFeatureHighlight,
+  ) {
+    const discordPostStatus =
+      "discordPostStatus" in saved ? saved.discordPostStatus : null;
+    if (discordPostStatus === "failed") {
+      toast.error(t("featureHighlights.toasts.discordPostError"));
+      return;
+    }
+    toast.success(
+      discordPostStatus === "sent"
+        ? t("featureHighlights.toasts.savedAndPosted")
+        : t("featureHighlights.toasts.saveSuccess"),
+    );
   }
 
   function formatDate(value: string) {

@@ -1,10 +1,12 @@
 import {
+  DISCORD_SNOWFLAKE_PATTERN,
   FEATURE_HIGHLIGHT_ALT_TEXT_MAX_LENGTH,
   FEATURE_HIGHLIGHT_BODY_MAX_LENGTH,
   FEATURE_HIGHLIGHT_IMAGE_MAX_BYTES,
   FEATURE_HIGHLIGHT_LINK_LABEL_MAX_LENGTH,
   FEATURE_HIGHLIGHT_MAX_SLIDES,
   FEATURE_HIGHLIGHT_TITLE_MAX_LENGTH,
+  type AdminFeatureHighlightCreateInput,
   type AdminFeatureHighlightInput,
   type AdminFeatureHighlightSlideInput,
   type FeatureHighlightMediaType,
@@ -125,22 +127,48 @@ export const adminFeatureHighlightSlideSchema = z
     };
   });
 
-export const adminFeatureHighlightInputSchema = z
-  .object({
-    isPublished: z.boolean(),
-    publishedAt: z
-      .string()
-      .refine(
-        (value) => !Number.isNaN(new Date(value).getTime()),
-        "Invalid publish time.",
-      )
-      .transform((value) => new Date(value).toISOString()),
-    slides: z
-      .array(adminFeatureHighlightSlideSchema)
-      .min(1, "Add at least one slide.")
-      .max(FEATURE_HIGHLIGHT_MAX_SLIDES, "Too many slides."),
-  })
-  .transform((input): AdminFeatureHighlightInput => input);
+const adminFeatureHighlightInputObjectSchema = z.object({
+  isPublished: z.boolean(),
+  publishedAt: z
+    .string()
+    .refine(
+      (value) => !Number.isNaN(new Date(value).getTime()),
+      "Invalid publish time.",
+    )
+    .transform((value) => new Date(value).toISOString()),
+  slides: z
+    .array(adminFeatureHighlightSlideSchema)
+    .min(1, "Add at least one slide.")
+    .max(FEATURE_HIGHLIGHT_MAX_SLIDES, "Too many slides."),
+});
+
+export const adminFeatureHighlightInputSchema =
+  adminFeatureHighlightInputObjectSchema.transform(
+    (input): AdminFeatureHighlightInput => input,
+  );
+
+const discordSnowflakeSchema = z
+  .string()
+  .trim()
+  .regex(DISCORD_SNOWFLAKE_PATTERN, "Pick a Discord server and channel.");
+
+export const adminFeatureHighlightCreateInputSchema =
+  adminFeatureHighlightInputObjectSchema
+    .extend({
+      discordPost: z
+        .object({
+          guildId: discordSnowflakeSchema,
+          channelId: discordSnowflakeSchema,
+          roleId: discordSnowflakeSchema.nullable().default(null),
+        })
+        .nullable()
+        .default(null),
+    })
+    .refine((input) => !input.discordPost || input.isPublished, {
+      path: ["discordPost"],
+      message: "Publish the highlight to post it to Discord.",
+    })
+    .transform((input): AdminFeatureHighlightCreateInput => input);
 
 export const markFeatureHighlightsSeenSchema = z.object({
   highlightIds: z

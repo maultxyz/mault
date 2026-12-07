@@ -20,11 +20,6 @@
     "openLabels": "To send prices to your register, open Labels.",
     "pickSource": "Pick the collection, storage location or intake to export.",
     "chooseCollection": "Choose one of your collections.",
-    "posExport": "Export for POS makes a file for Shopify, Square or any SKU based system.",
-    "openCollectionMenu": "For TCG Powertools, open the card list's menu.",
-    "openExport": "Choose Export.",
-    "skipRecap": "Skip ahead to the download options.",
-    "openDownload": "Open the download list.",
-    "powertoolsExport": "TCG Powertools makes a file you can import straight into Powertools."
+    "posExport": "Export for POS makes a file for Shopify, Square or any SKU based system."
   }
 }

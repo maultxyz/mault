@@ -825,7 +825,14 @@
       "uploading": "Uploading...",
       "cancel": "Cancel",
       "save": "Save",
-      "saving": "Saving..."
+      "saving": "Saving...",
+      "discord": {
+        "postToDiscord": "Post to Discord",
+        "hint": "Posts the highlight to a Discord channel when you save it, optionally pinging a role.",
+        "publishFirst": "Publish the highlight to post it to Discord.",
+        "pingRole": "Role to ping",
+        "loadFailed": "Couldn't load the Discord servers."
+      }
     },
     "preview": {
       "label": "Preview",
@@ -839,7 +846,9 @@
       "uploadSuccess": "Media uploaded.",
       "uploadError": "Couldn't upload the file.",
       "unsupportedFile": "Use a PNG, JPEG, WebP, GIF, MP4 or WebM file.",
-      "fileTooLarge": "Keep the file under {{size}} MB."
+      "fileTooLarge": "Keep the file under {{size}} MB.",
+      "savedAndPosted": "Highlight saved and posted to Discord.",
+      "discordPostError": "Highlight saved, but it couldn't be posted to Discord."
     },
     "deleteDialog": {
       "title": "Delete highlight?",

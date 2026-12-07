@@ -46,6 +46,11 @@ export const BOT_SHOWCASE_KINDS = ["collection", "storage"] as const;
 export const BOT_SHOWCASE_TOP_CARD_COUNT = 5;
 
 export const TRADE_OFFER_EMBED_COLOR = 0x57f287;
+export const FEATURE_HIGHLIGHT_EMBED_COLOR = 0x5865f2;
+export const FEATURE_HIGHLIGHT_EMBED_FOOTER = "What's new in Mault";
+export const FEATURE_HIGHLIGHT_WEB_PATH = "/app/whats-new";
+export const FEATURE_HIGHLIGHT_ATTACHMENT_BASE_NAME = "highlight";
+export const DISCORD_EMBED_DESCRIPTION_MAX_LENGTH = 4096;
 export const CUSTOMER_STATUS_MESSAGE_LINES_MAX = 10;
 export const CUSTOMER_STATUS_MESSAGE_FIELD_MAX_LENGTH = 1024;
 export const CUSTOMER_STATUS_MESSAGE_DESCRIPTION_MAX_LENGTH = 4096;

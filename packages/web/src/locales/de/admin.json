@@ -825,7 +825,14 @@
       "uploading": "Wird hochgeladen...",
       "cancel": "Abbrechen",
       "save": "Speichern",
-      "saving": "Wird gespeichert..."
+      "saving": "Wird gespeichert...",
+      "discord": {
+        "postToDiscord": "Auf Discord posten",
+        "hint": "Postet das Highlight beim Speichern in einen Discord-Kanal und pingt optional eine Rolle.",
+        "publishFirst": "Veröffentliche das Highlight, um es auf Discord zu posten.",
+        "pingRole": "Zu pingende Rolle",
+        "loadFailed": "Die Discord-Server konnten nicht geladen werden."
+      }
     },
     "preview": {
       "label": "Vorschau",
@@ -839,7 +846,9 @@
       "uploadSuccess": "Medien hochgeladen.",
       "uploadError": "Datei konnte nicht hochgeladen werden.",
       "unsupportedFile": "Verwende eine PNG-, JPEG-, WebP-, GIF-, MP4- oder WebM-Datei.",
-      "fileTooLarge": "Die Datei muss kleiner als {{size}} MB sein."
+      "fileTooLarge": "Die Datei muss kleiner als {{size}} MB sein.",
+      "savedAndPosted": "Highlight gespeichert und auf Discord gepostet.",
+      "discordPostError": "Highlight gespeichert, konnte aber nicht auf Discord gepostet werden."
     },
     "deleteDialog": {
       "title": "Neuigkeit löschen?",

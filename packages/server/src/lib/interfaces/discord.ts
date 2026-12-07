@@ -39,8 +39,15 @@ export interface BotPostRequest {
   threadId?: string | null;
   threadName?: string;
   attachmentDataUrl?: string;
+  attachmentName?: string;
   guildId?: string;
   pingRoleIds?: string[];
+}
+
+export interface FeatureHighlightDiscordImage {
+  embedUrl: string;
+  attachmentDataUrl?: string;
+  attachmentName?: string;
 }
 
 export interface CardScannedEmbedOptions {

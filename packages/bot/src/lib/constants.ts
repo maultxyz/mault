@@ -35,6 +35,7 @@ export const BOT_API_SECRET = process.env.BOT_API_SECRET ?? "";
 export const NOTIFY_SERVER_PORT = parseInt(process.env.BOT_PORT ?? "3002");
 
 export const SCAN_ATTACHMENT_NAME = "scan.jpg";
+export const NOTIFY_ATTACHMENT_NAME_PATTERN = /^[a-z0-9-]{1,40}.(?:png|jpg|webp|gif)$/;
 
 export const LINK_CONFIRM_TIMEOUT_MS = 30_000;
 

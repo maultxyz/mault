@@ -3,9 +3,7 @@ import { defineTutorial } from "../../lib/tutorial-sources";
 const OVERVIEW_PATH = "/app/orders";
 const PRICING_SELLING_PATH = "/app/orders/pricing?tab=selling";
 const PRICE_LABELS_PATH = "/app/orders/labels";
-const SCANNER_PAGE_PATH = "/app";
 const DEMO_RULE_NAME = "Undercut singles";
-const POWERTOOLS_EXPORT_LABEL = "TCG Powertools";
 
 export default defineTutorial({
   startPath: OVERVIEW_PATH,
@@ -114,32 +112,6 @@ export default defineTutorial({
       await tutorial.click(exportButton);
       await tutorial.hover(menu.getByRole("menuitem").first(), { zoomsIn: true });
       await tutorial.hover(menu.getByRole("menuitem").last(), { zoomsIn: true });
-      await tutorial.press("Escape");
-    });
-
-    await tutorial.step("openCollectionMenu", async () => {
-      await tutorial.goto(SCANNER_PAGE_PATH);
-      await tutorial.click(page.getByRole("button", { name: ui("cards:cardToolbar.moreActions") }).first());
-    });
-
-    await tutorial.step("openExport", async () => {
-      await tutorial.click(menu.getByRole("menuitem", { name: ui("cards:cardToolbar.export"), exact: true }));
-    });
-
-    await tutorial.step("skipRecap", async () => {
-      const skipAll = dialog.getByRole("button", { name: ui("cards:sessionWrapped.skipAll") });
-      if (await skipAll.isVisible()) await tutorial.click(skipAll);
-    });
-
-    await tutorial.step("openDownload", async () => {
-      await tutorial.click(dialog.getByRole("button", { name: /^Download/ }));
-    });
-
-    await tutorial.step("powertoolsExport", async () => {
-      await tutorial.hover(menu.getByRole("menuitem", { name: POWERTOOLS_EXPORT_LABEL, exact: true }), {
-        zoomsIn: true,
-      });
-      await tutorial.press("Escape");
       await tutorial.press("Escape");
     });
   },

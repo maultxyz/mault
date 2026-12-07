@@ -146,6 +146,7 @@ export interface NotifyBody {
   useThread?: boolean;
   embed?: APIEmbed;
   attachmentDataUrl?: string;
+  attachmentName?: string;
   guildId?: string;
   pingRoleIds?: string[];
 }
