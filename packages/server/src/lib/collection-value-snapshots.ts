@@ -125,19 +125,16 @@ export async function loadPreviousCollectionValues(
   orgId: string,
   currency: string,
 ): Promise<PreviousCollectionValues | null> {
-  const [latest] = await tx
-    .select({ day: sql<string | null>`max(${collectionValueSnapshots.day})` })
-    .from(collectionValueSnapshots)
-    .where(
-      and(
-        eq(collectionValueSnapshots.orgId, orgId),
-        eq(collectionValueSnapshots.currency, currency),
-        lt(collectionValueSnapshots.day, utcDay()),
-      ),
-    );
-  if (!latest?.day) return null;
+  const latestDayBeforeToday = sql`(
+    SELECT max(latest.day)
+    FROM ${collectionValueSnapshots} latest
+    WHERE latest.org_id = ${orgId}
+      AND latest.currency = ${currency}
+      AND latest.day < ${utcDay()}
+  )`;
   const rows = await tx
     .select({
+      day: collectionValueSnapshots.day,
       collectionGuid: collectionValueSnapshots.collectionGuid,
       cardCount: collectionValueSnapshots.cardCount,
       marketValue: collectionValueSnapshots.marketValue,
@@ -147,11 +144,13 @@ export async function loadPreviousCollectionValues(
       and(
         eq(collectionValueSnapshots.orgId, orgId),
         eq(collectionValueSnapshots.currency, currency),
-        eq(collectionValueSnapshots.day, latest.day),
+        sql`${collectionValueSnapshots.day} = ${latestDayBeforeToday}`,
       ),
     );
+  const latestDay = rows[0]?.day;
+  if (!latestDay) return null;
   return {
-    day: latest.day,
+    day: latestDay,
     byCollectionGuid: new Map(
       rows.map((row) => [
         row.collectionGuid,

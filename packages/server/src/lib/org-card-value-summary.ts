@@ -1,4 +1,6 @@
 import {
+  ORG_OVERVIEW_ACTIVITY_DAYS,
+  ORG_OVERVIEW_RECENT_CARDS_LIMIT,
   ORG_OVERVIEW_TOP_CARDS_LIMIT,
   WIDGET_SUMMARY_CARDS_OF_THE_DAY,
   WIDGET_SUMMARY_REVIEW_CARDS_LIMIT,
@@ -20,7 +22,10 @@ import {
   INVENTORY_GROUP_SQL_COLUMNS,
   INVENTORY_PRICE_DETAIL_KEYS,
 } from "./constants/card-prices";
-import { ORG_HOME_SNAPSHOT_VARIANT } from "./constants/stored-snapshots";
+import {
+  ORG_HOME_SNAPSHOT_PAYLOAD_VERSION,
+  ORG_HOME_SNAPSHOT_VARIANT,
+} from "./constants/stored-snapshots";
 import type {
   OrgCardValueSummaryRow,
   OrgHomeSnapshot,
@@ -29,7 +34,7 @@ import type {
 import type { StoredSnapshotRead } from "./interfaces/stored-snapshots";
 import { inventoryCardSql } from "./inventory-sql";
 import { readStoredOrgCardStats, refreshStoredOrgCardStats } from "./org-card-stats";
-import { loadOrgPricing } from "./price-source";
+import { loadOrgPricingOpeningTransactionOnlyWhenUncached } from "./price-source";
 
 export function utcDayKey(date: Date = new Date()): string {
   return date.toISOString().slice(0, 10);
@@ -41,6 +46,46 @@ function liveCollectionsCteSql(orgId: string): SQL {
     FROM collections c
     LEFT JOIN games g ON g.id = c.game_id
     WHERE c.org_id = ${orgId} AND c.is_deleted = false
+  )`;
+}
+
+function scanDaysJsonSql(orgId: string, day: string): SQL {
+  return sql`(
+    SELECT COALESCE(json_agg(json_build_object('day', days.day, 'count', days.card_count)), '[]'::json)
+    FROM (
+      SELECT to_char(date_trunc('day', scanned.scanned_at), 'YYYY-MM-DD') AS day, count(*)::int AS card_count
+      FROM live
+      CROSS JOIN LATERAL (
+        SELECT cc.scanned_at
+        FROM collection_cards cc
+        WHERE cc.collection_id = live.id
+          AND cc.org_id = ${orgId}
+          AND cc.scanned_at >= ${day}::date - ${ORG_OVERVIEW_ACTIVITY_DAYS - 1}::int
+        OFFSET 0
+      ) scanned
+      GROUP BY 1
+    ) days
+  )`;
+}
+
+function recentCardScanIdsJsonSql(orgId: string): SQL {
+  return sql`(
+    SELECT COALESCE(json_agg(recent.scan_id ORDER BY recent.scanned_at DESC, recent.id DESC), '[]'::json)
+    FROM (
+      SELECT newest.scan_id, newest.scanned_at, newest.id
+      FROM live
+      CROSS JOIN LATERAL (
+        SELECT cc.guid::text AS scan_id, cc.scanned_at, cc.id
+        FROM collection_cards cc
+        WHERE cc.collection_id = live.id
+          AND cc.org_id = ${orgId}
+          AND cc.guid IS NOT NULL
+        ORDER BY cc.scanned_at DESC
+        LIMIT ${ORG_OVERVIEW_RECENT_CARDS_LIMIT}
+      ) newest
+      ORDER BY newest.scanned_at DESC, newest.id DESC
+      LIMIT ${ORG_OVERVIEW_RECENT_CARDS_LIMIT}
+    ) recent
   )`;
 }
 
@@ -105,6 +150,7 @@ function pricedInventoryGroupsCtesSql(orgId: string, pricing: OrgPricing): SQL {
 async function loadOrgCardValueSummaryWithoutValues(
   tx: Transaction,
   orgId: string,
+  day: string,
 ): Promise<OrgCardValueSummaryRow> {
   const result = await tx.execute(sql`
     WITH ${liveCollectionsCteSql(orgId)}
@@ -125,7 +171,9 @@ async function loadOrgCardValueSummaryWithoutValues(
           GROUP BY cc.collection_id
         ) totals ON totals.collection_id = live.id
       ) AS collection_values,
-      '[]'::json AS top_card_scan_ids
+      '[]'::json AS top_card_scan_ids,
+      ${scanDaysJsonSql(orgId, day)} AS scan_days,
+      ${recentCardScanIdsJsonSql(orgId)} AS recent_card_scan_ids
   `);
   return result.rows[0] as unknown as OrgCardValueSummaryRow;
 }
@@ -220,18 +268,24 @@ async function loadOrgHomeSnapshotRow(
     ),
     ${pickedRowOfBestGroupSql("rise_rows", "max", sql`price_change > 0`, day)},
     ${pickedRowOfBestGroupSql("drop_rows", "min", sql`price_change < 0`, day)},
+    shuffle_groups AS (
+      SELECT *
+      FROM (
+        SELECT priced_groups.*,
+          row_number() OVER (
+            PARTITION BY collection_id
+            ORDER BY md5(card_id || ${day}), is_foil, condition, foil_type, stamp
+          ) AS shuffle_rank
+        FROM priced_groups
+      ) ranked
+      WHERE ranked.shuffle_rank <= ${WIDGET_SUMMARY_CARDS_OF_THE_DAY}
+    ),
     shuffle_candidates AS (
-      SELECT live.id AS collection_id, picked.scan_id, picked.daily_shuffle
-      FROM live
-      CROSS JOIN LATERAL (
-        SELECT cc.guid::text AS scan_id, md5(cc.guid::text || ${day}) AS daily_shuffle
-        FROM collection_cards cc
-        WHERE cc.collection_id = live.id
-          AND cc.guid IS NOT NULL
-          AND ${inventoryCardSql(sql`cc.intake_lot_id`)}
-        ORDER BY daily_shuffle
-        LIMIT ${WIDGET_SUMMARY_CARDS_OF_THE_DAY}
-      ) picked
+      SELECT DISTINCT ON (shuffle_group.collection_id, shuffle_group.shuffle_rank)
+        shuffle_group.collection_id, cc.guid::text AS scan_id, md5(cc.guid::text || ${day}) AS daily_shuffle
+      FROM shuffle_groups shuffle_group
+      ${inventoryRowsOfGroupJoinSql("shuffle_group")}
+      ORDER BY shuffle_group.collection_id, shuffle_group.shuffle_rank, md5(cc.guid::text || ${day})
     ),
     picks AS (
       SELECT collection_id, scan_id, true AS is_top_card, false AS is_rise, false AS is_drop,
@@ -247,13 +301,18 @@ async function loadOrgHomeSnapshotRow(
       FROM shuffle_candidates
     ),
     review AS MATERIALIZED (
-      SELECT cc.guid::text AS scan_id, cc.scanned_at
-      FROM collection_cards cc
-      JOIN live ON live.id = cc.collection_id
-      WHERE cc.org_id = ${orgId}
-        AND (cc.low_confidence_match OR cc.has_alternative_matches)
-        AND NOT cc.is_corrected
-        AND NOT cc.is_reviewed
+      SELECT unreviewed.scan_id, unreviewed.scanned_at
+      FROM live
+      CROSS JOIN LATERAL (
+        SELECT cc.guid::text AS scan_id, cc.scanned_at
+        FROM collection_cards cc
+        WHERE cc.collection_id = live.id
+          AND cc.org_id = ${orgId}
+          AND cc.is_reviewed = false
+          AND (cc.low_confidence_match OR cc.has_alternative_matches)
+          AND NOT cc.is_corrected
+        OFFSET 0
+      ) unreviewed
     )
     SELECT
       (
@@ -276,6 +335,8 @@ async function loadOrgHomeSnapshotRow(
           LIMIT ${ORG_OVERVIEW_TOP_CARDS_LIMIT}
         ) top
       ) AS top_card_scan_ids,
+      ${scanDaysJsonSql(orgId, day)} AS scan_days,
+      ${recentCardScanIdsJsonSql(orgId)} AS recent_card_scan_ids,
       (
         SELECT COALESCE(json_agg(json_build_object(
           'scanId', picks.scan_id,
@@ -323,18 +384,27 @@ async function loadOrgHomeSnapshotRow(
 }
 
 function loadSnapshotPricing(jwtClaims: string, orgId: string): Promise<OrgPricing> {
-  return authQuery(jwtClaims, (tx) => loadOrgPricing(tx, orgId));
+  return loadOrgPricingOpeningTransactionOnlyWhenUncached(orgId, (read) =>
+    authQuery(jwtClaims, read),
+  );
 }
 
 async function pendingValueSummaryRow(
   jwtClaims: string,
   orgId: string,
   previous: OrgHomeSnapshot | null,
+  day: string,
 ): Promise<OrgCardValueSummaryRow> {
-  if (!previous) return authQuery(jwtClaims, (tx) => loadOrgCardValueSummaryWithoutValues(tx, orgId));
+  const previousScanDays = previous?.scan_days as OrgCardValueSummaryRow["scan_days"] | undefined;
+  const previousRecentCardScanIds = previous?.recent_card_scan_ids as string[] | undefined;
+  if (!previous || !previousScanDays || !previousRecentCardScanIds) {
+    return authQuery(jwtClaims, (tx) => loadOrgCardValueSummaryWithoutValues(tx, orgId, day));
+  }
   return {
     collection_values: previous.collection_values.map((row) => ({ ...row, value: null })),
     top_card_scan_ids: [],
+    scan_days: previousScanDays,
+    recent_card_scan_ids: previousRecentCardScanIds,
   };
 }
 
@@ -342,7 +412,7 @@ function orgHomeSnapshotInput(jwtClaims: string, orgId: string, pricing: OrgPric
   return {
     orgId,
     variant: ORG_HOME_SNAPSHOT_VARIANT,
-    pricingKey: JSON.stringify(pricing),
+    pricingKey: `${ORG_HOME_SNAPSHOT_PAYLOAD_VERSION}:${JSON.stringify(pricing)}`,
     day,
     servesStaleWithoutWaiting: true,
     compute: (): Promise<OrgHomeSnapshot> =>
@@ -352,7 +422,7 @@ function orgHomeSnapshotInput(jwtClaims: string, orgId: string, pricing: OrgPric
         day,
       })),
     pendingPayload: async (previous: OrgHomeSnapshot | null): Promise<OrgHomeSnapshot> => ({
-      ...(await pendingValueSummaryRow(jwtClaims, orgId, previous)),
+      ...(await pendingValueSummaryRow(jwtClaims, orgId, previous, day)),
       collection_picks: [],
       org_biggest_price_rise_scan_id: null,
       org_biggest_price_drop_scan_id: null,

@@ -9,5 +9,6 @@ export const ORG_CARD_STATS_ADVISORY_LOCK_NAME = "org_card_stats";
 export const COLLECTION_CARD_STATS_STALE_KEY = "";
 export const STATS_REPORT_VARIANT_PREFIX = "stats-report";
 export const ORG_HOME_SNAPSHOT_VARIANT = "home-snapshot";
+export const ORG_HOME_SNAPSHOT_PAYLOAD_VERSION = 2;
 export const STORED_SNAPSHOT_PENDING_VERSION_PREFIX = "pending:";
 export const STORED_SNAPSHOT_STATE_KEY_SEPARATOR = "\u0000";

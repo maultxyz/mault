@@ -11,6 +11,13 @@ export interface OrgCardValueSummaryCollection {
 export interface OrgCardValueSummaryRow {
   collection_values: OrgCardValueSummaryCollection[];
   top_card_scan_ids: string[];
+  scan_days: OrgScanDay[];
+  recent_card_scan_ids: string[];
+}
+
+export interface OrgScanDay {
+  day: string;
+  count: number;
 }
 
 export interface OrgCardSnapshotPricing {
