@@ -6,7 +6,7 @@
   "matchValidationProgress": {
     "label": "Fortschritt der Community-Prüfung",
     "valueText": "{{done}} von {{total}} Prüfungen erledigt",
-    "percent": "{{percent}} %",
+    "percent": "{{percent}} % erledigt",
     "description": "Prüfe, ob die Scans anderer die richtige Karte erkannt haben. Jede Prüfung verbessert die Kartenerkennung für alle.",
     "start": "Mit dem Prüfen beginnen"
   },
@@ -19,7 +19,8 @@
     "calibrate": "Sortierer einrichten",
     "settings": "Einstellungen",
     "organization": "Org",
-    "cart": "Shop",
+    "cart": "Mault-Shop",
+    "cartAriaLabel": "Mault-Shop, öffnet in einem neuen Tab",
     "comingSoon": "Demnächst verfügbar",
     "admin": "Admin",
     "github": "GitHub",

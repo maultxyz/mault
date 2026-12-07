@@ -41,7 +41,7 @@
     "more": "More",
     "home": "Home",
     "library": "Library",
-    "business": "Buy & sell"
+    "business": "Buy and sell"
   },
   "auth": {
     "tagline": "Scan, sort and track your cards from your phone.",
@@ -1539,10 +1539,10 @@
     "layoutGrid": "Grid",
     "layoutOneByOne": "One by one",
     "acceptAll_one": "Accept {{count}} card",
-    "acceptAll_other": "Accept all {{count}}",
+    "acceptAll_other": "Accept these {{count}}",
     "acceptAllConfirmTitle_one": "Accept {{count}} card?",
-    "acceptAllConfirmTitle_other": "Accept all {{count}} cards?",
-    "acceptAllConfirmDescription": "Every card shown is marked as reviewed with its current match. Cards you have not looked at are accepted too.",
+    "acceptAllConfirmTitle_other": "Accept these {{count}} cards?",
+    "acceptAllConfirmDescription": "Every card shown is marked as reviewed with its current match. Cards you have not looked at are accepted too. Cards not shown here stay in review.",
     "accept": "Looks right",
     "correct": "Correct",
     "editDetails": "Edit details",

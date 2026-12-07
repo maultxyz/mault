@@ -186,9 +186,9 @@
   "saveYourChangesTitle": "Save your changes",
   "businessTours": {
     "overview": {
-      "triggerTooltip": "How Buy & sell works",
+      "triggerTooltip": "How Buy and sell works",
       "welcome": {
-        "title": "Welcome to Buy & sell",
+        "title": "Welcome to Buy and sell",
         "content": "This is where you run your store. Bring cards in from customers, vendors, bulk lots or opened product, pick and ship orders, hold cards for customers, print price labels and track your sales. Skip anytime and replay this from the help icon."
       },
       "todo": {
@@ -209,7 +209,7 @@
       },
       "nav": {
         "title": "Always one click away",
-        "content": "The Buy & sell pages are also in the sidebar, so you can switch between them from anywhere."
+        "content": "The Buy and sell pages are also in the sidebar, so you can switch between them from anywhere."
       }
     },
     "buys": {
@@ -301,7 +301,7 @@
       },
       "prices": {
         "title": "The price on each label",
-        "content": "Labels show each card's sell price. Change your margin and rounding in Buy & sell > Pricing, or set prices on selected cards with Set prices."
+        "content": "Labels show each card's sell price. Change your margin and rounding in Buy and sell > Pricing, or set prices on selected cards with Set prices."
       },
       "sheet": {
         "title": "Pick your label sheet",
@@ -394,7 +394,7 @@
       },
       "autoReprice": {
         "title": "Reprice automatically",
-        "content": "When this is on, your rules run on all inventory after the nightly price update. Every price change shows up in Buy & sell, on the Pricing tab."
+        "content": "When this is on, your rules run on all inventory after the nightly price update. Every price change shows up in Buy and sell, on the Pricing tab."
       },
       "reprice": {
         "title": "Reprice now",

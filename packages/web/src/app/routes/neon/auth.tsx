@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Callout } from "@/components/callout";
 import { SIGNED_OUT_PARAM } from "@/lib/constants/auth";
+import { neonAuthLocalization } from "@/lib/neon-auth-localization";
 
 export default function AuthPage() {
   const { t } = useTranslation("auth");
@@ -35,6 +36,7 @@ export default function AuthPage() {
         basePath: "/app/account",
       }}
       social={{ providers: [...NEON_SOCIAL_PROVIDERS] }}
+      localization={neonAuthLocalization(t)}
     >
       <main
         id={MAIN_CONTENT_ID}
@@ -55,7 +57,7 @@ export default function AuthPage() {
             content: "px-4 group-data-[size=sm]/card:px-3",
             header:
               "gap-1 rounded-t-lg px-4 group-data-[size=sm]/card:px-3 [.border-b]:pb-4 group-data-[size=sm]/card:[.border-b]:pb-3 group/card-header @container/card-header grid auto-rows-min items-start has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto]",
-            title: "text-sm font-medium md:text-sm",
+            title: "font-heading text-lg font-semibold",
             description:
               "text-foreground/70 text-xs/relaxed md:text-xs/relaxed",
             footer: "text-xs",

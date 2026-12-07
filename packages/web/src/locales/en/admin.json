@@ -892,7 +892,7 @@
       },
       "priceChangeHistory": {
         "name": "Price change history",
-        "description": "Adds the Pricing tab to the Buy & sell overview, listing each card's selling price changes from repricing, new cards and prices set by hand."
+        "description": "Adds the Pricing tab to the Buy and sell overview, listing each card's selling price changes from repricing, new cards and prices set by hand."
       },
       "shareLinkScanVisibility": {
         "name": "Scanned photo visibility on share links",
