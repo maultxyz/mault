@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BlurView } from "expo-blur";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, FlatList, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { PullToRefreshControl } from "@/components/ui/pull-to-refresh-control";
 import {
   buildCardGridTiles,
@@ -91,7 +92,7 @@ import {
   COLLECTION_SCROLL_RESTORE_MAX_PAGES,
 } from "@/lib/constants/navigation-memory";
 import { BADGE_RADIUS, FLOATING_BUTTON_SHADOW, SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
-import { BUTTON_HEIGHTS } from "@/lib/constants/ui";
+import { BUTTON_HEIGHTS, TRANSIENT_ENTER_MS, TRANSIENT_EXIT_MS } from "@/lib/constants/ui";
 import type { CardSize, CollectionScanTimeline, ScanTimelineListRow } from "@/lib/interfaces/collections";
 import { readReviewLayout } from "@/lib/review-layout";
 import { readKv, writeKv } from "@/lib/storage/kv";
@@ -595,7 +596,12 @@ export default function CollectionScreen() {
         />
       )}
       {collection && !selection.isSelecting ? (
-        <View pointerEvents="box-none" style={{ position: "absolute", right: SCREEN_GUTTER, bottom: SCREEN_GUTTER }}>
+        <Animated.View
+          entering={FadeIn.duration(TRANSIENT_ENTER_MS)}
+          exiting={FadeOut.duration(TRANSIENT_EXIT_MS)}
+          pointerEvents="box-none"
+          style={{ position: "absolute", right: SCREEN_GUTTER, bottom: SCREEN_GUTTER }}
+        >
           <Button
             icon="scan"
             label={t("collections.scan")}
@@ -603,7 +609,7 @@ export default function CollectionScreen() {
             onPress={scanIntoCollection}
             style={{ ...FLOATING_BUTTON_SHADOW, shadowColor: colors.popoverShadow }}
           />
-        </View>
+        </Animated.View>
       ) : null}
       <CardViewOptionsSheet
         visible={viewOptionsOpen}

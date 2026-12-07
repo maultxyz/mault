@@ -1,10 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { AppText } from "@/components/ui/app-text";
 import { Icon } from "@/components/ui/icon";
 import { useIsOnline } from "@/hooks/use-is-online";
 import { useTheme } from "@/hooks/use-theme";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
+import { TRANSIENT_ENTER_MS, TRANSIENT_EXIT_MS } from "@/lib/constants/ui";
 
 export function OfflineBanner() {
   const { t } = useTranslation();
@@ -12,7 +14,9 @@ export function OfflineBanner() {
   const isOnline = useIsOnline();
   if (isOnline) return null;
   return (
-    <View
+    <Animated.View
+      entering={FadeIn.duration(TRANSIENT_ENTER_MS)}
+      exiting={FadeOut.duration(TRANSIENT_EXIT_MS)}
       accessible
       accessibilityLabel={`${t("offline.title")}. ${t("offline.description")}`}
       style={{
@@ -33,6 +37,6 @@ export function OfflineBanner() {
           {t("offline.description")}
         </AppText>
       </View>
-    </View>
+    </Animated.View>
   );
 }
