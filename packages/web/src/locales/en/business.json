@@ -91,7 +91,7 @@
   },
   "overview": {
     "back": "Overview",
-    "title": "Buy & sell",
+    "title": "Buy and sell",
     "description": "What needs doing today and how your store is performing.",
     "cards_one": "{{count}} card",
     "cards_other": "{{count}} cards",
@@ -234,7 +234,7 @@
     "subtitle": "Scanning into {{collection}} · started {{date}}",
     "new": "New intake",
     "newTitle": "Start an intake",
-    "newDescription": "Use an intake whenever new inventory comes in: a customer at the counter, a vendor delivery, a bulk lot or opened product. Cards you scan into the collection are added to the intake until you finish or cancel it, so you can track what each card cost and what it sells for.",
+    "newDescription": "Cards you scan into the intake's collection are added to it until you finish or cancel it.",
     "customerContact": "Contact (optional)",
     "customerContactPlaceholder": "Email or phone",
     "collection": "Scan into",
@@ -248,7 +248,7 @@
     "pickDescription": "Choose an intake on the left or start a new one.",
     "cardCount_one": "{{count, compact}} card",
     "cardCount_other": "{{count, compact}} cards",
-    "openScanner": "Open scanner",
+    "openScanner": "Open the Sort page",
     "addCard": "Add card",
     "printReceipt": "Receipt",
     "accept": "Finish",
@@ -272,7 +272,7 @@
       "credit": "Store credit to give"
     },
     "noCardsTitle": "No cards in this intake",
-    "noCardsOpen": "Open the scanner and scan the cards. Offers update as each card is saved.",
+    "noCardsOpen": "Open the Sort page and scan the cards. Offers update as each card is saved.",
     "noCardsClosed": "This intake was closed without any cards.",
     "acceptTitle": "Finish this intake",
     "acceptDescription_one": "Add {{count}} card from {{name}} to your stock. Each card's cost is set from its offer.",
@@ -1092,7 +1092,7 @@
       "showPricesHint": "Turn off to print labels with the card and its storage code only.",
       "showBarcodes": "Show barcodes",
       "showBarcodesHint": "Prints a Code 128 barcode of the card's SKU. Import the SKUs into your POS with Export for POS, then scan labels at the register.",
-      "sellPriceHint": "Labels print each card's sell price, set in <settingsLink>Buy & sell > Pricing</settingsLink> and with Set prices on selected cards. Type a custom price below to override one."
+      "sellPriceHint": "Labels print each card's sell price, set in <settingsLink>Buy and sell > Pricing</settingsLink> and with Set prices on selected cards. Type a custom price below to override one."
     },
     "sources": {
       "collection": "Collection",
@@ -1281,7 +1281,7 @@
       "apply_other": "Set sell price for {{count}} cards",
       "applied_one": "Sell price set for {{count}} card",
       "applied_other": "Sell price set for {{count}} cards",
-      "rulesHint": "The card follows your pricing rules from Buy & sell > Pricing."
+      "rulesHint": "The card follows your pricing rules from Buy and sell > Pricing."
     },
     "cost": {
       "modeLabel": "Amount is",
@@ -1366,13 +1366,14 @@
       "description": "Start an intake and every card you scan into this collection is added to it, with offers worked out as you go.",
       "start": "Start an intake",
       "hide": "Hide",
-      "show": "Show intake bar on the scanner",
+      "show": "Show intake bar on the Sort page",
       "showShort": "Show intake"
     },
     "panelLabel": "Intake in progress",
     "finish": "Finish intake",
     "recentCards": "Recent cards",
     "noRecentCards": "No cards in this intake yet. Scan cards to add them.",
+    "savingCard": "Saving card…",
     "finishedTitle": "Intake finished: {{name}}",
     "finishedCards_one": "{{count}} card",
     "finishedCards_other": "{{count}} cards",
@@ -1414,7 +1415,7 @@
     "moveUp": "Move {{name}} up",
     "moveDown": "Move {{name}} down",
     "autoReprice": "Reprice automatically after the nightly price update",
-    "autoRepriceHint": "Applies your rules to all inventory once new prices arrive. Every price change shows up in Buy & sell, on the Pricing tab.",
+    "autoRepriceHint": "Applies your rules to all inventory once new prices arrive. Every price change shows up in Buy and sell, on the Pricing tab.",
     "changedSinceReprice": "Your rules changed after the last full reprice. Reprice your inventory to use them.",
     "editOnDesktop": "Rules can be created and edited on a larger screen.",
     "reprice": "Reprice inventory",

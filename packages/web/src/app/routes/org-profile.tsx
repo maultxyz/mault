@@ -20,8 +20,10 @@ import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
+import { usePublicPageRootClass } from "@/hooks/use-public-page-root-class";
 
 function OrgProfileContent({ handle }: OrgProfilePageContentProps) {
+  usePublicPageRootClass();
   const { t } = useTranslation("org-profile");
   const source = useMemo(() => orgProfileSource(handle), [handle]);
   const { data: info, isPending, isFetching, error, refetch } = useQuery(

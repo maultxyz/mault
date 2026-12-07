@@ -21,7 +21,7 @@ export function DiscordBotHero() {
       <h1 className={cn(MARKETING_HERO_TITLE_CLASS, "mt-6 max-w-4xl")}>
         {t("hero.title")}
       </h1>
-      <p className="mt-6 max-w-2xl text-base/relaxed text-balance text-foreground/70 md:text-lg/relaxed">
+      <p className="mt-6 max-w-xl text-base/relaxed text-balance text-foreground/70 md:text-lg/relaxed">
         {t("hero.description")}
       </p>
 

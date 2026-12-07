@@ -13,7 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useOrgSettingsDraft } from "@/features/companies/api/use-org-settings-draft";
 import { useIsMobile } from "@/hooks/use-is-mobile";
-import { THEME_COLORS } from "@/lib/constants/colors";
+import { ORG_THEME_COLORS } from "@magic-vault/shared";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -33,7 +33,7 @@ export default function SettingsGeneralPage() {
           <p className="text-sm font-medium">{t("appearance.primaryColor")}</p>
           {draft.isLoading ? (
             <SkeletonStatus className="flex flex-wrap gap-2">
-              {THEME_COLORS.map((color) => (
+              {ORG_THEME_COLORS.map((color) => (
                 <Skeleton key={color.name} className="size-7 shrink-0 rounded-md" />
               ))}
             </SkeletonStatus>

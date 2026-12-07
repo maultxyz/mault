@@ -1,11 +1,10 @@
 import { Badge } from "@/components/ui/badge";
+import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import type { PublicCardBadgesProps } from "@/lib/interfaces/public-cards";
 import { cn } from "@/lib/utils";
 import { DEFAULT_CARD_LANGUAGE, scanLanguage } from "@magic-vault/shared";
-import { useTranslation } from "react-i18next";
 
 export function PublicCardBadges({ entry, className, children }: PublicCardBadgesProps) {
-  const { t } = useTranslation("cards");
   const language = scanLanguage(entry);
   return (
     <span className={cn("flex flex-wrap gap-1", className)}>
@@ -13,9 +12,7 @@ export function PublicCardBadges({ entry, className, children }: PublicCardBadge
         {entry.condition}
       </Badge>
       {entry.isFoil && (
-        <Badge variant="secondary" className="shadow-md">
-          {entry.foilType ?? t("foil")}
-        </Badge>
+        <FoilFinishBadge foilType={entry.foilType} className="shadow-md" />
       )}
       {language !== (entry.card.lang || DEFAULT_CARD_LANGUAGE) && (
         <Badge variant="secondary" className="shadow-md">

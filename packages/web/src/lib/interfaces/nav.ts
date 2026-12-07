@@ -242,7 +242,6 @@ export interface PublicNavLink {
   key: string;
   to: string;
   external?: boolean;
-  isFeatured?: boolean;
   isHostedOnly?: boolean;
 }
 

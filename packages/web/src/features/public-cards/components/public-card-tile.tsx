@@ -5,13 +5,13 @@ import { useCardReservationTileLabel } from "@/features/card-reservations/lib/us
 import { PublicCardBadges } from "@/features/public-cards/components/public-card-badges";
 import { usePublicCardPrice } from "@/features/public-cards/api/use-public-card-price";
 import { CardTileCaption } from "@/features/cards/components/card-tile-caption";
-import { FOIL_GRADIENT_CLASS } from "@/lib/constants/ui";
+import { FOIL_FRAME_CLASS } from "@/lib/constants/ui";
 import type { PublicCardTileProps } from "@/lib/interfaces/public-cards";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useTradeOfferContext } from "@/lib/trade-offer-context";
 import { rarityLabel } from "@magic-vault/shared";
-import { IconCheck, IconPlus, IconSparkles } from "@tabler/icons-react";
+import { IconCheck, IconPlus } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 export function PublicCardTile({ entry, showsPrices, onOpen }: PublicCardTileProps) {
@@ -45,18 +45,12 @@ export function PublicCardTile({ entry, showsPrices, onOpen }: PublicCardTilePro
           isWanted && "ring-2 ring-primary",
         )}
       >
-        <span className="relative block aspect-[2.5/3.5] overflow-hidden rounded-lg">
-          {entry.isFoil && (
-            <span
-              className={cn(
-                "absolute top-1 left-1 z-20 rounded-full p-0.5 shadow-md",
-                FOIL_GRADIENT_CLASS,
-              )}
-              aria-hidden
-            >
-              <IconSparkles className="size-3 text-white" />
-            </span>
+        <span
+          className={cn(
+            "relative block aspect-[2.5/3.5] overflow-hidden rounded-lg",
+            entry.isFoil && FOIL_FRAME_CLASS,
           )}
+        >
           <PublicCardBadges entry={entry} className="absolute right-1 bottom-1 left-1 z-20">
             <CardReservationTileBadge scanId={entry.scanId} />
           </PublicCardBadges>
@@ -64,6 +58,7 @@ export function PublicCardTile({ entry, showsPrices, onOpen }: PublicCardTilePro
             src={entry.card.image?.normal || entry.card.image?.small}
             placeholderSrc={entry.card.image?.small}
             alt=""
+            className={cn(entry.isFoil && "rounded-md")}
           />
         </span>
         <CardTileCaption

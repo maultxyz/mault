@@ -76,6 +76,7 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
             language: true,
             isCorrected: true,
             lowConfidenceMatch: true,
+            routeReason: true,
             isReviewed: true,
             isAutoReviewed: true,
           },
@@ -127,6 +128,8 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
           updates.binNumber = binNumber;
         }
         if (confirmed) updates.isCorrected = true;
+        const clearsRouteReason = binNumber !== undefined;
+        if (clearsRouteReason) updates.routeReason = null;
         const resolvesReview = card !== undefined || !!confirmed || !!reviewed;
         if (resolvesReview) {
           updates.isReviewed = true;
@@ -185,6 +188,7 @@ export const editCollectionCardRoute = new Hono<AppEnv>().put(
             isCorrected:
               card !== undefined || confirmed ? true : existing.isCorrected,
             lowConfidenceMatch: resolvesReview ? false : existing.lowConfidenceMatch,
+            routeReason: clearsRouteReason ? null : existing.routeReason,
             isReviewed: resolvesReview ? true : existing.isReviewed,
             isAutoReviewed: resolvesReview ? false : existing.isAutoReviewed,
           }),

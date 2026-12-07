@@ -1,4 +1,5 @@
 import { hasAlternativeMatches, LANGUAGE_LABELS } from "@magic-vault/shared";
+import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { useCardAlternativeMatches } from "@/features/collections/api/use-card-alternative-matches";
 import { useFoilOptions } from "@/features/cards/api/use-foil-options";
 import {
@@ -164,6 +165,7 @@ import {
 } from "@/features/collections/api/collections";
 import {
   padFixedOcrRegions,
+  scanRouteReasonMessage,
   toOcrOverlayRegions,
 } from "@magic-vault/shared";
 import { nextCycledOption } from "@/features/cards/lib/cycle-option";
@@ -206,6 +208,7 @@ export function CardDetailPanel({
   condition,
   language,
   binNumber,
+  routeReason,
   onPrev,
   onNext,
   hasPrev,
@@ -295,6 +298,11 @@ export function CardDetailPanel({
     !wasCorrected;
   const isCardActivityEnabled = useFeatureFlag("cardActivity");
   const areYugiohEditionsEnabled = useFeatureFlag("yugiohEditions");
+  const areRouteReasonsEnabled = useFeatureFlag("routeReasons");
+  const routeReasonMessage =
+    areRouteReasonsEnabled && routeReason && binNumber != null
+      ? scanRouteReasonMessage(routeReason, binNumber)
+      : null;
   const { requestCardCorrection, cardCorrectionConfirmationDialog } =
     useCardCorrectionConfirmation();
   const [activityScanId, setActivityScanId] = useState<string | null>(null);
@@ -1254,9 +1262,7 @@ export function CardDetailPanel({
                   )
                 )}
                 {scanId && currentFoilType && (
-                  <Badge variant="secondary" className="shrink-0">
-                    {currentFoilType}
-                  </Badge>
+                  <FoilFinishBadge foilType={currentFoilType} className="shrink-0" />
                 )}
                 {scanId && currentStamp && (
                   <Badge variant="secondary" className="shrink-0">
@@ -1484,6 +1490,11 @@ export function CardDetailPanel({
                                   inverted={false}
                                 />
                               </div>
+                              {routeReasonMessage && (
+                                <p className="text-sm text-foreground/70">
+                                  {t(`routeReason.${routeReasonMessage.key}`, routeReasonMessage.values)}
+                                </p>
+                              )}
                             </div>
                           )}
                           {canTestSort && currentCard && (

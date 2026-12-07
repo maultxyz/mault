@@ -393,6 +393,7 @@ export default function StorageLocationScreen() {
                     caption={[t("storage.position", { position: formatStorageSlot(entry.position, location?.batchSize) }), ...(value != null ? [pricing.format(value)] : [])].join(" · ")}
                     {...cardArtSources(entry.card.image)}
                     isFoil={entry.isFoil}
+                    foilType={entry.foilType}
                     listedMarketplaceNames={listedMarketplaceNames(canListOnMarketplaces ? entry.marketplaceListings : null)}
                     isReadyToList={canListOnMarketplaces && entry.isReadyToList}
                     reviewStatus={cardReviewStatus({

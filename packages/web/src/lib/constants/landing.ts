@@ -98,6 +98,8 @@ export const DEMO_STORAGE_TYPING_DELAY_MS = 1600;
 
 export const FEATURE_REVEAL_HIDDEN_CLASS = "opacity-0 motion-reduce:opacity-100";
 
+export const FEATURE_SPOTLIGHT_REVEAL_CLASS =
+  "animate-in slide-in-from-bottom-3 duration-500 motion-reduce:animate-none";
 export const FEATURE_SPOTLIGHT_REVEAL_ROOT_MARGIN = "0px 0px -20% 0px";
 
 export const DEMO_COUNT_UP_DURATION_MS = 1400;
@@ -192,3 +194,4 @@ export const LANDING_STAT_DIVIDER_CLASS =
 
 export const CUSTOM_PCB_GROUP_BUY_GOAL_USD = 2000;
 export const CUSTOM_PCB_GROUP_BUY_PRE_ORDER_USD = 40;
+

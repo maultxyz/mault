@@ -42,3 +42,11 @@ export const SELECTION_ACTION_BAR_BUTTON_CLASS =
 
 export const SELECTION_ACTION_BAR_DESTRUCTIVE_BUTTON_CLASS =
   "bg-destructive text-white hover:bg-destructive/90 dark:bg-destructive dark:hover:bg-destructive/90";
+
+export const CARD_GRID_SELECTION_GROUP_CLASS = "group/card-grid";
+
+export const CARD_TILE_SELECT_CHECKBOX_VISIBILITY_CLASS =
+  "pointer-fine:opacity-0 pointer-fine:group-hover/tile:opacity-100 pointer-fine:focus-within:opacity-100 pointer-fine:group-has-[[data-checked]]/card-grid:opacity-100 transition-opacity motion-reduce:transition-none";
+
+export const NARROW_CAPTION_HIDDEN_CLASS = "@max-[11rem]:hidden";
+export const NARROW_CAPTION_ONLY_CLASS = "hidden @max-[11rem]:flex";

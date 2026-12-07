@@ -1,0 +1,2 @@
+3d[[:space:]]model/Card[[:space:]]Sorter.f3d filter=lfs diff=lfs merge=lfs -text
+3d[[:space:]]model/Card[[:space:]]Sorter.step filter=lfs diff=lfs merge=lfs -text

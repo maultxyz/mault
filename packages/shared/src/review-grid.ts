@@ -9,6 +9,7 @@ import type {
 import { scanLanguage } from "./card-language";
 import { toCardCondition } from "./card-condition";
 import { hasAlternativeMatches } from "./alternative-matches";
+import { REVIEW_ACCEPT_ALL_MAX_PAGES } from "./constants/review-grid.constant";
 
 export function reviewAcceptKind(card: ReviewGridCard): ReviewAcceptKind {
   return (card.lowConfidenceMatch || card.hasAlternatives) && !card.corrected
@@ -86,4 +87,24 @@ export function groupReviewAcceptRequests(
     else request.reviewScanIds.push(card.scanId);
   }
   return [...requests.values()];
+}
+
+export async function collectAllReviewCards(
+  loadedCards: ReviewGridCard[],
+  hiddenScanIds: ReadonlySet<string>,
+  remainingTotal: number,
+  loadReviewCardPage: (page: number) => Promise<ReviewGridCard[]>,
+): Promise<ReviewGridCard[]> {
+  const collected = new Map<string, ReviewGridCard>();
+  for (const card of loadedCards) {
+    if (!hiddenScanIds.has(card.scanId)) collected.set(card.scanId, card);
+  }
+  for (let page = 0; collected.size < remainingTotal && page < REVIEW_ACCEPT_ALL_MAX_PAGES; page++) {
+    const pageCards = await loadReviewCardPage(page);
+    if (pageCards.length === 0) break;
+    for (const card of pageCards) {
+      if (!hiddenScanIds.has(card.scanId)) collected.set(card.scanId, card);
+    }
+  }
+  return [...collected.values()];
 }

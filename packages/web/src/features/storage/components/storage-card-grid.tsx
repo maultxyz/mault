@@ -1,5 +1,9 @@
 import { ScannedCardItem } from "@/features/cards/components/scanned-card-item";
-import { CARD_GRID_DENSITY_CLASS } from "@/lib/constants/card-grid";
+import {
+  CARD_GRID_DENSITY_CLASS,
+  CARD_GRID_SELECTION_GROUP_CLASS,
+} from "@/lib/constants/card-grid";
+import { cn } from "@/lib/utils";
 import type { StorageCardGridProps } from "@/lib/interfaces/storage";
 
 import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
@@ -13,7 +17,7 @@ export function StorageCardGrid({
 }: StorageCardGridProps) {
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   return (
-    <div className="@container">
+    <div className={cn("@container", CARD_GRID_SELECTION_GROUP_CLASS)}>
       <div className={CARD_GRID_DENSITY_CLASS[density]}>
         {entries.map((entry) => (
           <ScannedCardItem

@@ -1,12 +1,11 @@
 import { MissingPrice } from "@/components/missing-price";
+import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { CardImage } from "@/components/card-image";
 import { Badge } from "@/components/ui/badge";
 import type { TradeOfferCardListProps } from "@/lib/interfaces/trade-offers";
 import { formatPrice } from "@magic-vault/shared";
-import { useTranslation } from "react-i18next";
 
 export function TradeOfferCardList({ cards, prices, priceSource }: TradeOfferCardListProps) {
-  const { t } = useTranslation("cards");
   return (
     <ul className="flex flex-col divide-y divide-border">
       {cards.map((card, index) => (
@@ -37,7 +36,7 @@ export function TradeOfferCardList({ cards, prices, priceSource }: TradeOfferCar
               <Badge variant="secondary">×{card.quantity}</Badge>
             )}
             <Badge variant="secondary">{card.condition}</Badge>
-            {card.isFoil && <Badge variant="secondary">{t("foil")}</Badge>}
+            {card.isFoil && <FoilFinishBadge />}
           </div>
         </li>
       ))}

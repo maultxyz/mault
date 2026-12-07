@@ -13,6 +13,7 @@ import {
   MOBILE_SCAN_PAIR_PATH,
   MOBILE_SCAN_PATH,
   MOBILE_SORTER_PATH,
+  PUBLIC_PATH_REDIRECTS,
 } from "@/lib/constants/nav";
 import type { LegacyMonitorRedirectProps } from "@/lib/interfaces/collections";
 import { WATCH_DISPLAY_ROUTE_PATH } from "@/lib/constants/public-cards";
@@ -25,7 +26,6 @@ import {
 import ErrorPage from "@/app/routes/error";
 import { MarketingRoute } from "@/app/marketing-route";
 import { MARKETING_PAGE_PATHS } from "@/lib/constants/marketing-pages";
-import NotFoundPage from "@/app/routes/not-found";
 import { RouteLoadingFallback } from "@/components/route-loading-fallback";
 import { CALIBRATE_PATH } from "@/lib/constants/calibration";
 import { useIsMobile } from "@/hooks/use-is-mobile";
@@ -140,6 +140,9 @@ const OrgProfilePage = lazyRoute(
     () => import("@/app/routes/org-profile"),
     ["common", "org-profile", "cards"],
   ),
+);
+const NotFoundPage = lazyRoute(
+  withNamespaces(() => import("@/app/routes/not-found"), ["common", "landing"]),
 );
 const LinkNotFoundPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/link-not-found"), ["common"]),
@@ -626,13 +629,17 @@ export const routes: RouteObject[] = [
             path: SHORT_LINK_NOT_FOUND_PATH,
             element: <LinkNotFoundPage />,
           },
-          {
-            path: ORG_PROFILE_ROUTE_PATH,
-            element: <OrgProfilePage />,
-          },
         ],
       },
+      {
+        path: ORG_PROFILE_ROUTE_PATH,
+        element: <OrgProfilePage />,
+      },
       ...(SERVED_FROM_PI_BUNDLE ? [] : legalPageRoutes),
+      ...Object.entries(PUBLIC_PATH_REDIRECTS).map(([path, target]) => ({
+        path,
+        element: <Navigate to={target} replace />,
+      })),
       ...(AUTH_PROVIDER === "neon"
         ? [
             {

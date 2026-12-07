@@ -182,7 +182,7 @@
       "steps": [
         "Open Settings, then Pricing, and choose your price source.",
         "Adjust Condition pricing if you value played cards differently.",
-        "On Business, open Buy & sell, then Pricing, and add a rule under Selling.",
+        "On Business, open Buy and sell, then Pricing, and add a rule under Selling.",
         "Press Reprice inventory, review the preview and apply the new prices."
       ]
     },
@@ -193,7 +193,7 @@
       "steps": [
         "Open Stats for charts across your collections.",
         "In the Library, switch between Value and Change.",
-        "On Business, open Buy & sell, then Overview, for inventory value and margins.",
+        "On Business, open Buy and sell, then Overview, for inventory value and margins.",
         "Set costs on cards you bought elsewhere with Set prices, then Cost."
       ]
     },
@@ -213,8 +213,8 @@
       "summary": "Scan cards from a customer, a vendor or a freshly opened box straight into your stock and watch a cash and store credit offer build from your buylist.",
       "body": "Each card's offer comes from your buylist tiers, such as 70% of market from $20 and 60% from $5. Bulk gets a flat price per card, store credit can carry a bonus, and cards below your minimum are struck out.",
       "steps": [
-        "Set up your tiers under Buy & sell, Pricing, Buying.",
-        "Open Buy & sell, then Intake, and press New intake. Choose where the cards come from and which collection they go into.",
+        "Set up your tiers under Buy and sell, Pricing, Buying.",
+        "Open Buy and sell, then Intake, and press New intake. Choose where the cards come from and which collection they go into.",
         "Scan the cards. The live offer updates as you go, and you can set any card's offer by hand.",
         "Press Finish, choose cash or store credit and print the receipt."
       ]
@@ -224,7 +224,7 @@
       "summary": "Bring in TCGplayer or Shopify orders, or a plain list, and Mault tells you which box and position every card is in.",
       "body": "A pick is a pull sheet for one or more orders. You tick cards off as you pull them, and completing the pick takes them out of inventory and records the sale. Short lines can be re-allocated after more scanning or filled with substitutes in another printing, condition or finish.",
       "steps": [
-        "Open Buy & sell, then Picks, and press New pick.",
+        "Open Buy and sell, then Picks, and press New pick.",
         "Add a TCGplayer export, a Shopify export, a CSV or a pasted list, and check the column matching.",
         "Choose one pick for all orders or one per order.",
         "Pull the cards from the boxes shown, then press Complete."
@@ -235,7 +235,7 @@
       "summary": "Put your stock on a store tablet or your website, and let customers reserve cards to pick up.",
       "body": "A shop catalog shows the cards in the collections and storage locations you pick, with prices shown or hidden. Customers can reserve a card for the hold time you set, and if it's taken they join a line. Your profile page at mault.xyz/@handle brings your links, catalogs and favorite cards together.",
       "steps": [
-        "Open Buy & sell, then Catalogs, and choose New catalog.",
+        "Open Buy and sell, then Catalogs, and choose New catalog.",
         "Pick its collections and storage locations, and choose whether to Show prices.",
         "Switch on Let customers reserve cards and set the hold time.",
         "Handle pickups under Reservations, and set up your page under Settings, then Profile page."

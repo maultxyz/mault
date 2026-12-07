@@ -32,7 +32,7 @@ export function GuideChecklistItem({
           )}
           <span
             className={cn(
-              "text-sm/relaxed",
+              "max-w-md text-sm/relaxed",
               checked &&
                 "text-foreground/70 line-through decoration-foreground/70",
             )}

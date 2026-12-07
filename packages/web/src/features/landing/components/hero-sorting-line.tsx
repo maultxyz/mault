@@ -28,7 +28,7 @@ import type { HeroSortPhase, HeroStationLabelProps } from "@/lib/interfaces/land
 function StationLabel({ step, label, hint, isActive }: HeroStationLabelProps) {
   return (
     <div className="flex flex-col gap-1">
-      <p className="flex items-center gap-2 font-heading text-2xs font-medium tracking-widest text-foreground/70 uppercase">
+      <p className="flex items-center gap-2 font-heading text-xs font-medium tracking-widest text-foreground/70 uppercase">
         <span
           className={cn(
             "flex size-5 items-center justify-center rounded-full text-2xs tracking-normal transition-colors duration-300",
@@ -137,7 +137,7 @@ export function HeroSortingLine() {
           <p className={cn("font-heading text-xs font-semibold", isTarget && "text-primary")}>
             {tBins("binLabel", { number: binNumber })}
           </p>
-          <p className="truncate text-2xs text-foreground/70">
+          <p className="truncate text-xs text-foreground/70">
             {isCatchAll ? tBins("catchAll") : t(`hero.binRules.${binNumber}`)}
           </p>
         </div>

@@ -30,6 +30,7 @@ import type {
   UnmatchedScanDiagnostics,
   BinRoute,
   Collection,
+  CollectionCardsPage,
   CollectionCardsQuery,
   FieldMeta,
   GroupedScannedCard,
@@ -686,12 +687,9 @@ export interface MonitorCardsState {
   setGroupDuplicates: (grouped: boolean) => void;
   entries: GroupedScannedCard[];
   isLoading: boolean;
-  page: number;
-  pageSize: number;
-  preferredPageSize: number;
-  setPageSize: (pageSize: number) => void;
-  pageCount: number;
-  setPage: (page: number) => void;
+  hasMoreCards: boolean;
+  isLoadingMoreCards: boolean;
+  loadMoreCards: () => void;
   stats: ScanStats | null;
   cardCount: number;
   matchingCount: number;
@@ -1931,4 +1929,11 @@ export interface ScanGiftWrapProps {
 export interface ScanGiftWrapPaperProps {
   variant: ScanGiftWrapVariant;
   phase: ScanGiftWrapPhase;
+}
+
+export interface MonitorCardPages {
+  entries: GroupedScannedCard[];
+  firstPage: CollectionCardsPage | undefined;
+  isFirstPagePending: boolean;
+  isLoadingMoreCards: boolean;
 }

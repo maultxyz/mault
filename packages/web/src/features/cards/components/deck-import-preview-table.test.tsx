@@ -46,7 +46,7 @@ describe("DeckImportPreviewTable", () => {
     const [, solRing, madeUp] = screen.getAllByRole("row");
     expect(within(solRing).getByText("Commander 2021")).toBeTruthy();
     expect(within(solRing).getByText("C21 #263")).toBeTruthy();
-    expect(within(solRing).getByText("importCsv.deckLink.table.foil")).toBeTruthy();
+    expect(within(solRing).getByText("foil")).toBeTruthy();
     expect(within(solRing).getByText("importCsv.deckLink.table.matched")).toBeTruthy();
     expect(within(madeUp).getByText("XYZ #7")).toBeTruthy();
     expect(within(madeUp).getByText("importCsv.deckLink.table.notFound")).toBeTruthy();

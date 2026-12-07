@@ -171,7 +171,7 @@ export function MobileSessionMonitor({
           />
         }
         backTo={backHref}
-        collapsed={heroCollapsed}
+        collapsed={heroCollapsed || reviewingGrid}
         actions={
           (header || toolbarLeading) && (
             <>

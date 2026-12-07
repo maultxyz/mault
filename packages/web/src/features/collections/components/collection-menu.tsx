@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useHasIntakeHistory } from "@/features/business/api/use-has-intake-history";
 import { useOpenBuy } from "@/features/business/api/use-open-buy";
 import { BuyStartDialog } from "@/features/business/components/buy-start-dialog";
 import { useScannerBuyStartBarHidden } from "@/features/business/lib/scanner-buy-start-bar";
@@ -72,6 +73,7 @@ export function CollectionMenu() {
   const [createOpen, setCreateOpen] = useState(false);
   const [startBuyOpen, setStartBuyOpen] = useState(false);
   const { canStartBuy } = useOpenBuy(activeCollection?.guid);
+  const hasIntakeHistory = useHasIntakeHistory(activeOrg?.id, canStartBuy);
   const [isBuyStartBarHidden, setBuyStartBarHidden] = useScannerBuyStartBarHidden();
   const {
     isMenuOpen,
@@ -240,7 +242,7 @@ export function CollectionMenu() {
               {t("business:intake.newTitle")}
             </DropdownMenuItem>
           )}
-          {canStartBuy && isBuyStartBarHidden && (
+          {canStartBuy && isBuyStartBarHidden && hasIntakeHistory && (
             <DropdownMenuItem onClick={() => setBuyStartBarHidden(false)}>
               <IconEye size={14} />
               {t("business:scannerBuy.startPrompt.show")}

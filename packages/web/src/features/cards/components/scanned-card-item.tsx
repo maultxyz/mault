@@ -1,6 +1,11 @@
 import { CardImage } from "@/components/card-image";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
-import { NEW_CARD_ANIMATION_WINDOW_MS } from "@/lib/constants/card-grid";
+import {
+  CARD_TILE_SELECT_CHECKBOX_VISIBILITY_CLASS,
+  NEW_CARD_ANIMATION_WINDOW_MS,
+} from "@/lib/constants/card-grid";
+import { FOIL_FRAME_CLASS } from "@/lib/constants/ui";
+import { formatMatchPercent, isConfidentMatchPercent } from "@/lib/match-percent";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -20,11 +25,13 @@ import { useShiftClick } from "@/hooks/use-shift-click";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { modifierClickSelectHandlers } from "@/lib/modifier-click-select";
 import { cn, matchPercent as getMatchPercent } from "@/lib/utils";
-import { IconDownload } from "@tabler/icons-react";
+import { IconArrowsSplit, IconDownload, IconHelpCircle } from "@tabler/icons-react";
 import {
   cardMarketplaceListings,
   cardReviewStatus,
   DEFAULT_CARD_CONDITION,
+  isUnexpectedScanRoute,
+  scanRouteReasonMessage,
 } from "@magic-vault/shared";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -52,6 +59,7 @@ export const ScannedCardItem = memo(function ScannedCardItem({
   showBinLocation = true,
   storageLocation,
   scanIds,
+  routeReason,
 }: ScannedCardItemProps) {
   const { t } = useTranslation("cards");
   const giftReveal = useWrappedScanGiftReveal(scanIds);
@@ -60,7 +68,7 @@ export const ScannedCardItem = memo(function ScannedCardItem({
       scannedAt != null &&
       Date.now() - scannedAt < NEW_CARD_ANIMATION_WINDOW_MS,
   );
-  const matchPercent = card.distance != null ? getMatchPercent(card) : 0;
+  const matchPercent = card.distance != null ? getMatchPercent(card) : null;
   const { priceOf } = usePriceSource();
   const { onMouseDown: onSelectMouseDown, consumeShift } = useShiftClick();
   const displayPrice = priceOf(card, { isFoil, foilType }, condition);
@@ -74,13 +82,20 @@ export const ScannedCardItem = memo(function ScannedCardItem({
   };
   const reviewStatus = cardReviewStatus(reviewStatusInput);
   const reviewLabel = reviewStatusLabel(t, reviewStatus, reviewStatusInput);
+  const reroutedMessage =
+    routeReason && isUnexpectedScanRoute(routeReason)
+      ? scanRouteReasonMessage(routeReason, binNumber)
+      : null;
+  const reroutedLabel = reroutedMessage
+    ? t(`routeReason.${reroutedMessage.key}`, reroutedMessage.values)
+    : null;
   return (
     <div
       {...modifierClickSelectHandlers(
         onToggleSelect && ((shiftKey) => onToggleSelect({ shiftKey })),
       )}
       className={cn(
-        "relative rounded-card border-2 bg-card p-1 transition-shadow",
+        "group/tile relative rounded-card border-2 bg-card p-1 transition-shadow",
         reviewStatus
           ? CARD_REVIEW_STATUS_BORDER_CLASS[reviewStatus]
           : "border-transparent",
@@ -96,10 +111,18 @@ export const ScannedCardItem = memo(function ScannedCardItem({
         onClick={onOpen}
       >
         {reviewLabel && <span className="sr-only">{reviewLabel}</span>}
-        <div className="aspect-[2.5/3.5] rounded-lg overflow-hidden relative">
+        {reroutedLabel && <span className="sr-only">{reroutedLabel}</span>}
+        <div
+          className={cn(
+            "aspect-[2.5/3.5] rounded-lg overflow-hidden relative",
+            isFoil && FOIL_FRAME_CLASS,
+          )}
+        >
           {(isFoil || hasMarketplaceListings) && (
             <div className="absolute top-1 left-1 z-20 flex items-center gap-1">
-              {isFoil && <FoilFinishBadge foilType={foilType} />}
+              {isFoil && (
+                <FoilFinishBadge foilType={foilType} className="shadow-md" />
+              )}
               <MarketplaceListedBadges
                 listings={marketplaceListings}
                 isReadyToList={isReadyToList}
@@ -110,25 +133,42 @@ export const ScannedCardItem = memo(function ScannedCardItem({
           )}
           <div className="absolute bottom-1 left-1 right-1 z-20 flex flex-wrap-reverse items-center justify-between gap-1">
             <div className="flex min-w-0 flex-wrap items-center gap-1">
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Badge
-                      variant={matchPercent >= 80 ? "default" : "destructive"}
-                      className={
-                        matchPercent >= 80
-                          ? undefined
-                          : "bg-destructive-strong text-white"
-                      }
-                    >
-                      {matchPercent.toFixed(2)}%
-                    </Badge>
-                  }
-                />
-                <TooltipContent>
-                  {t("scannedCardItem.matchTooltip")}
-                </TooltipContent>
-              </Tooltip>
+              {reviewStatus === "needsAttention" && (
+                <Badge variant="warning" aria-hidden className="shadow-md">
+                  <IconHelpCircle data-icon="inline-start" />
+                  {t("scannedCardItem.needsCheck")}
+                </Badge>
+              )}
+              {reroutedLabel && (
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Badge variant="warning" aria-hidden className="shadow-md">
+                        <IconArrowsSplit data-icon="inline-start" />
+                        {t("scannedCardItem.rerouted")}
+                      </Badge>
+                    }
+                  />
+                  <TooltipContent>{reroutedLabel}</TooltipContent>
+                </Tooltip>
+              )}
+              {matchPercent != null && !isConfidentMatchPercent(matchPercent) && (
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Badge
+                        variant="destructive"
+                        className="bg-destructive-strong text-white tabular-nums"
+                      >
+                        {formatMatchPercent(matchPercent)}
+                      </Badge>
+                    }
+                  />
+                  <TooltipContent>
+                    {t("scannedCardItem.matchTooltip")}
+                  </TooltipContent>
+                </Tooltip>
+              )}
               {quantity > 1 && (
                 <Tooltip>
                   <TooltipTrigger
@@ -179,7 +219,7 @@ export const ScannedCardItem = memo(function ScannedCardItem({
             src={card.image?.normal || card.image?.small}
             placeholderSrc={card.image?.small}
             alt={card.name}
-            className="bg-transparent"
+            className={cn("bg-transparent", isFoil && "rounded-md")}
           />
           {giftReveal && (
             <ScanGiftWrap key={giftReveal.scanId} reveal={giftReveal} variant="tile" />
@@ -189,7 +229,10 @@ export const ScannedCardItem = memo(function ScannedCardItem({
       {onToggleSelect && (
         <span
           role="presentation"
-          className="absolute top-2 right-2 z-30 flex size-6 items-center justify-center rounded-md bg-background/80 shadow-sm backdrop-blur-sm"
+          className={cn(
+            "absolute top-2 right-2 z-30 flex size-6 items-center justify-center rounded-md bg-background/80 shadow-sm backdrop-blur-sm",
+            CARD_TILE_SELECT_CHECKBOX_VISIBILITY_CLASS,
+          )}
           onMouseDown={onSelectMouseDown}
           onClick={(e) => {
             e.preventDefault();

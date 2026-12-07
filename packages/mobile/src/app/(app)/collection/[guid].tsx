@@ -53,6 +53,7 @@ import { useSessionStream } from "@/features/monitor/api/use-session-stream";
 import { useSorter } from "@/features/sorter/api/use-sorter";
 import { useOpenBuy } from "@/features/business/api/use-open-buy";
 import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import {
   buildCollectionCardsQuery,
   cardSortOptions,
@@ -298,6 +299,7 @@ export default function CollectionScreen() {
   );
 
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
+  const showsRouteReasons = useQuery(billingQueryOptions(orgId)).data?.featureFlags?.routeReasons === true;
   const renderCardTile = useCallback(
     (item: GroupedScannedCard) => (
       <CollectionCardTile
@@ -309,6 +311,7 @@ export default function CollectionScreen() {
         onPrefetch={prefetchCard}
         onShowActions={setActionsEntry}
         showsListingState={canListOnMarketplaces}
+        showsRouteReasons={showsRouteReasons}
         isSelecting={selection.isSelecting}
         isSelected={selection.isSelected(item.scanIds?.length ? item.scanIds : [item.scanId])}
         onToggleSelected={toggleSelectedEntry}
@@ -320,6 +323,7 @@ export default function CollectionScreen() {
       openCard,
       prefetchCard,
       canListOnMarketplaces,
+      showsRouteReasons,
       selection.isSelecting,
       selection.isSelected,
       toggleSelectedEntry,

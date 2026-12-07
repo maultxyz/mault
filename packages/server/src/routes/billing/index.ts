@@ -8,6 +8,8 @@ import { syncBillingRoute } from "./sync";
 
 const router = new Hono<AppEnv>();
 
+router.route("/", getBillingRoute);
+
 router.use("*", async (c, next) => {
   if (!isBillingEnabled()) {
     return c.json({ success: false, message: "Billing is not enabled." }, 404);
@@ -15,7 +17,6 @@ router.use("*", async (c, next) => {
   await next();
 });
 
-router.route("/", getBillingRoute);
 router.route("/", checkoutBillingRoute);
 router.route("/", portalBillingRoute);
 router.route("/", syncBillingRoute);

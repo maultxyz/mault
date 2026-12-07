@@ -1,7 +1,7 @@
 import { FeatureSpotlightStage } from "@/features/landing/components/feature-spotlight-stage";
 import { useInView } from "@/hooks/use-in-view";
 import {
-  FEATURE_REVEAL_HIDDEN_CLASS,
+  FEATURE_SPOTLIGHT_REVEAL_CLASS,
   FEATURE_SPOTLIGHT_REVEAL_ROOT_MARGIN,
 } from "@/lib/constants/landing";
 import { MARKETING_BAND_TONE_CLASSES } from "@/lib/constants/marketing-pages";
@@ -30,9 +30,7 @@ export function FeatureSpotlightRow({
     isFullWidth,
     isNew,
   } = spotlight;
-  const revealClass = isRevealed
-    ? "animate-in fade-in slide-in-from-bottom-6 duration-700 [animation-fill-mode:both] motion-reduce:animate-none"
-    : FEATURE_REVEAL_HIDDEN_CLASS;
+  const revealClass = isRevealed ? FEATURE_SPOTLIGHT_REVEAL_CLASS : undefined;
 
   return (
     <article
@@ -66,7 +64,7 @@ export function FeatureSpotlightRow({
         </p>
       </div>
 
-      <div style={{ animationDelay: "150ms" }} className={revealClass}>
+      <div className={revealClass}>
         <FeatureSpotlightStage isInteractive={isInteractive ?? false}>
           <Demo isRevealed={isRevealed} />
         </FeatureSpotlightStage>

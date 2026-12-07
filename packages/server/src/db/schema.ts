@@ -907,6 +907,7 @@ export const collectionCards = pgTable(
     ),
     isCorrected: boolean("is_corrected").notNull().default(false),
     lowConfidenceMatch: boolean("low_confidence_match").notNull().default(false),
+    routeReason: jsonb("route_reason"),
     isReviewed: boolean("is_reviewed").notNull().default(false),
     isAutoReviewed: boolean("is_auto_reviewed").notNull().default(false),
     diagnostics: jsonb("diagnostics"),

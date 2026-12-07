@@ -8,6 +8,7 @@ export const ScannedCardGridTile = memo(function ScannedCardGridTile({
   entry,
   isSelected,
   canListOnMarketplaces,
+  showsRouteReasons,
   onOpenScan,
   onSelectScan,
 }: ScannedCardGridTileProps) {
@@ -40,6 +41,9 @@ export const ScannedCardGridTile = memo(function ScannedCardGridTile({
         isReadyToList={canListOnMarketplaces && entry.isReadyToList}
         quantity={entry.quantity}
         scanIds={entry.scanIds}
+        routeReason={
+          showsRouteReasons && !entry.isBinEmptied ? entry.routeReason : undefined
+        }
       />
     </CardContextMenu>
   );

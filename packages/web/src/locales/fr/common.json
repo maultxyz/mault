@@ -6,7 +6,7 @@
   "matchValidationProgress": {
     "label": "Progression de la validation communautaire",
     "valueText": "{{done}} sur {{total}} vérifications faites",
-    "percent": "{{percent}} %",
+    "percent": "{{percent}} % fait",
     "description": "Vérifie si les scans des autres ont reconnu la bonne carte. Chaque vérification améliore la reconnaissance des cartes pour tout le monde.",
     "start": "Commencer la vérification"
   },
@@ -19,7 +19,8 @@
     "calibrate": "Réglage du trieur",
     "settings": "Paramètres",
     "organization": "Org",
-    "cart": "Boutique",
+    "cart": "Boutique Mault",
+    "cartAriaLabel": "Boutique Mault, s’ouvre dans un nouvel onglet",
     "comingSoon": "Bientôt disponible",
     "admin": "Admin",
     "github": "GitHub",
@@ -156,6 +157,7 @@
     "chooseFile": "Choisir un fichier"
   },
   "unsavedChanges": {
+    "short": "Non enregistré",
     "message": "Vous avez des modifications non enregistrées",
     "discard": "Ignorer",
     "save": "Enregistrer",
@@ -632,7 +634,6 @@
       "showAll": "Tout afficher ({{count}})",
       "showLess": "Afficher moins",
       "unitPrice": "{{price}} l'unité",
-      "foil": "Foil",
       "placementStorage": "{{location}} · n° {{positions}}",
       "placementStorageNoPosition": "{{location}}",
       "placementBin_one": "{{collection}}, bac {{bins}}",

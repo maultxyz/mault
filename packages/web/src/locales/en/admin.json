@@ -892,7 +892,7 @@
       },
       "priceChangeHistory": {
         "name": "Price change history",
-        "description": "Adds the Pricing tab to the Buy & sell overview, listing each card's selling price changes from repricing, new cards and prices set by hand."
+        "description": "Adds the Pricing tab to the Buy and sell overview, listing each card's selling price changes from repricing, new cards and prices set by hand."
       },
       "shareLinkScanVisibility": {
         "name": "Scanned photo visibility on share links",
@@ -981,6 +981,10 @@
       "pickAssignment": {
         "name": "Pick assignment",
         "description": "Picks are assigned to the person picking them. Open picks need Assign to me before picking, owners and admins can assign anyone, and the picks list has an Assigned to me switch. Picking together claims unassigned picks and leaves out other people's. Web and mobile app."
+      },
+      "routeReasons": {
+        "name": "Route reasons",
+        "description": "Saves why each sorted card went to its bin (the rule it matched, an override, an overflow, a copy limit, no matching rule, a low match, a pick list, auto-assign or the sort mode). Card details show the reason under the bin location, and scan tiles show a Rerouted badge when a full or copy-limited bin sent the card elsewhere. Only cards scanned while the flag is on have a reason. Web, Pi host and mobile app."
       }
     }
   },

@@ -1,5 +1,6 @@
 import type { SourceCard } from "./card.interface";
 import type { PickListMatch } from "./pick-list.interface";
+import type { ScanRouteReason } from "./scan-route-reason.interface";
 import type {
   BinConfig,
   BinRuleGroup,
@@ -47,6 +48,7 @@ export type ScanRoutingDecision =
       action: "route";
       bin: BinConfig | undefined;
       isLowMatch: boolean;
+      routeReason: ScanRouteReason | null;
       pickListMatch: PickListMatch | null;
       autoAssignTarget: AutoAssignTarget | null;
     };

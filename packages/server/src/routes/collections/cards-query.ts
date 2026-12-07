@@ -564,7 +564,7 @@ const CARD_ROW_COLUMNS = sql`
   cc.guid, cc.card, ${SCANNED_AT_MS} AS scanned_at_ms, cc.bin_number,
   cc.bin_emptied_at IS NOT NULL AS is_bin_emptied,
   cc.is_foil, cc.foil_type, cc.stamp, cc.condition, cc.language, cc.is_downloaded, cc.marketplace_listings, cc.ready_to_list_at IS NOT NULL AS is_ready_to_list,
-  cc.alternative_matches, cc.is_corrected, cc.low_confidence_match, cc.is_reviewed, cc.is_auto_reviewed,
+  cc.alternative_matches, cc.is_corrected, cc.low_confidence_match, cc.route_reason, cc.is_reviewed, cc.is_auto_reviewed,
   cc.location_position, sl.guid::text AS location_guid, sl.name AS location_name,
       sl.batch_size AS location_batch_size`;
 
@@ -586,6 +586,7 @@ function toCard(row: CollectionCardRow) {
     alternativeMatches: row.alternative_matches,
     isCorrected: row.is_corrected,
     lowConfidenceMatch: row.low_confidence_match,
+    routeReason: row.route_reason,
     isReviewed: row.is_reviewed,
     isAutoReviewed: row.is_auto_reviewed,
     storageLocation: row.location_guid
@@ -919,7 +920,7 @@ export async function loadAllCards(
       ${SCANNED_AT_MS} AS scanned_at_ms, cc.bin_number,
       cc.bin_emptied_at IS NOT NULL AS is_bin_emptied,
       cc.is_foil, cc.foil_type, cc.stamp, cc.condition, cc.language, cc.is_downloaded, cc.marketplace_listings, cc.ready_to_list_at IS NOT NULL AS is_ready_to_list,
-      cc.alternative_matches, cc.is_corrected, cc.low_confidence_match, cc.is_reviewed, cc.is_auto_reviewed,
+      cc.alternative_matches, cc.is_corrected, cc.low_confidence_match, cc.route_reason, cc.is_reviewed, cc.is_auto_reviewed,
       cc.location_position, sl.guid::text AS location_guid, sl.name AS location_name,
       sl.batch_size AS location_batch_size
     FROM collection_cards cc

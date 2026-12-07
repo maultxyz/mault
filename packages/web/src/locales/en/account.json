@@ -113,7 +113,7 @@
   },
   "tour": {
     "heading": "Guided tour",
-    "description": "Replay the onboarding walkthrough of the scanner, collections, and sorting rules.",
+    "description": "Replay the onboarding walkthrough of the Sort page, collections and sorting rules.",
     "restartButton": "Restart tutorial"
   },
   "seasonalDecor": {

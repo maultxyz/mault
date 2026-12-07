@@ -1,4 +1,5 @@
 import { Callout } from "@/components/callout";
+import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { EmptyState } from "@/components/empty-state";
 import { ListPagination } from "@/components/list-pagination";
 import { LoadErrorCallout } from "@/components/load-error-callout";
@@ -200,7 +201,7 @@ export function PriceChangeReportView() {
                           {[change.setCode?.toUpperCase(), change.collectorNumber && `#${change.collectorNumber}`]
                             .filter(Boolean)
                             .join(" ")}
-                          {change.isFoil && <Badge variant="outline">{t("table.foil")}</Badge>}
+                          {change.isFoil && <FoilFinishBadge />}
                           {change.condition && (
                             <Badge variant="outline">
                               {t(`pricingRules.conditions.${change.condition}`, {

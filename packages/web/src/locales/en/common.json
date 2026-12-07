@@ -6,7 +6,7 @@
   "matchValidationProgress": {
     "label": "Community scan validation progress",
     "valueText": "{{done}} of {{total}} reviews done",
-    "percent": "{{percent}}%",
+    "percent": "{{percent}}% done",
     "description": "Check whether other people's scans matched the right card. Every review makes card matching better for everyone.",
     "start": "Start validating"
   },
@@ -19,7 +19,8 @@
     "calibrate": "Sorter setup",
     "settings": "Settings",
     "organization": "Org",
-    "cart": "Shop",
+    "cart": "Mault store",
+    "cartAriaLabel": "Mault store, opens in a new tab",
     "comingSoon": "Coming soon",
     "admin": "Admin",
     "github": "GitHub",
@@ -38,7 +39,7 @@
     "stats": "Stats",
     "machines": "Machines",
     "sortingRules": "Sorting rules",
-    "intake": "Buy & sell",
+    "intake": "Buy and sell",
     "upgradeYourPlan": "Upgrade your plan",
     "upgradeShort": "Upgrade",
     "home": "Home",
@@ -156,6 +157,7 @@
     "chooseFile": "Choose file"
   },
   "unsavedChanges": {
+    "short": "Unsaved changes",
     "message": "You have unsaved changes",
     "discard": "Discard",
     "save": "Save",
@@ -337,7 +339,7 @@
     "scan": "Scan",
     "library": "Library",
     "more": "More",
-    "business": "Buy & sell"
+    "business": "Buy and sell"
   },
   "pagination": {
     "previous": "Previous",
@@ -632,7 +634,6 @@
       "showAll": "Show all {{count}}",
       "showLess": "Show less",
       "unitPrice": "{{price}} each",
-      "foil": "Foil",
       "placementStorage": "{{location}} · #{{positions}}",
       "placementStorageNoPosition": "{{location}}",
       "placementBin_one": "{{collection}}, bin {{bins}}",

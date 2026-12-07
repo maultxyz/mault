@@ -3,8 +3,10 @@ import { Badge } from "@/components/ui/badge";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { CardTileCaption } from "@/features/cards/components/card-tile-caption";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
+import { FOIL_FRAME_CLASS } from "@/lib/constants/ui";
 import type { CardSearchResultTileProps } from "@/lib/interfaces/cards";
 import { cn, matchPercent as getMatchPercent } from "@/lib/utils";
+import { formatMatchPercent, isConfidentMatchPercent } from "@/lib/match-percent";
 import { cardFinishPricesFor, savedCardFinish } from "@magic-vault/shared";
 
 export function CardSearchResultTile({
@@ -24,10 +26,10 @@ export function CardSearchResultTile({
     "distance" in card && card.distance != null ? getMatchPercent(card) : null;
   const matchBadge = matchPercent != null && (
     <Badge
-      variant={matchPercent >= 80 ? "default" : "destructive"}
+      variant={isConfidentMatchPercent(matchPercent) ? "outline" : "destructive"}
       className="shrink-0 tabular-nums"
     >
-      {matchPercent.toFixed(2)}%
+      {formatMatchPercent(matchPercent)}
     </Badge>
   );
   const selectedBadge = isSelected && selectedLabel && (
@@ -55,6 +57,7 @@ export function CardSearchResultTile({
         className={cn(
           "relative aspect-[2.5/3.5] overflow-hidden rounded-lg",
           isCompact ? "w-20 shrink-0 max-md:w-16" : "w-full",
+          finish.isFoil && FOIL_FRAME_CLASS,
         )}
       >
         {card.image?.small ? (
@@ -62,6 +65,7 @@ export function CardSearchResultTile({
             src={card.image.normal || card.image.small}
             placeholderSrc={card.image.small}
             alt={card.name}
+            className={cn(finish.isFoil && "rounded-md")}
           />
         ) : (
           <div className="h-full w-full bg-background" />
@@ -69,7 +73,7 @@ export function CardSearchResultTile({
         {finish.isFoil && (
           <FoilFinishBadge
             foilType={finish.foilType}
-            className="absolute top-1 left-1 z-10"
+            className="absolute top-1 left-1 z-10 max-w-[calc(100%-0.5rem)] shadow-md"
           />
         )}
         {!isCompact && selectedBadge}

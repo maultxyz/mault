@@ -318,7 +318,7 @@
     "confirmMoveDescription": "Videz d'abord tous les bacs et définissez des emplacements si vous le souhaitez. Mettez ensuite les cartes pour {{name}} dans le chargeur. Les bacs qui contiennent encore des cartes sont marqués comme vidés.",
     "binsAreEmpty": "Les bacs sont vides",
     "editStages": "Modifier les étapes",
-    "stopFirst": "Arrêtez le scanner avant de changer d'étape.",
+    "stopFirst": "Arrêtez le tri avant de changer d'étape.",
     "previousStage": "Étape précédente",
     "nextStage": "Étape suivante",
     "lastStage": "Dernière étape",

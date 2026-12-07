@@ -78,7 +78,7 @@ export default function SettingsLayout() {
       <div className="flex-1 lg:col-span-10 min-h-0 lg:h-full overflow-y-auto">
         <div
           className={cn(
-            "flex flex-col p-4 md:px-3 md:py-2 max-w-4xl mx-auto w-full gap-4",
+            "flex flex-col p-4 md:px-3 md:py-2 max-w-4xl w-full gap-4",
             SAVE_BAR_CLEARANCE_CLASS,
           )}
         >

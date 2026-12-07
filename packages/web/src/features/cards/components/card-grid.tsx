@@ -57,6 +57,7 @@ import { useMoveCardsToCollection } from "@/features/collections/api/use-move-ca
 import { SetPricesAction } from "@/features/business/components/set-prices-action";
 import { useOpenBuy } from "@/features/business/api/use-open-buy";
 import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useMoveTargetCollections } from "@/features/collections/api/use-move-target-collections";
 import { MoveToLocationDialog } from "@/features/storage/components/move-to-location-dialog";
 import {
@@ -106,6 +107,7 @@ import { useElementHeight } from "@/hooks/use-element-height";
 import { BULK_TAG_ACTIONS } from "@/lib/constants/card-tags";
 import {
   CARD_GRID_DENSITY_CLASS,
+  CARD_GRID_SELECTION_GROUP_CLASS,
   SELECTION_ACTION_BAR_BUTTON_CLASS,
   SELECTION_ACTION_BAR_DESTRUCTIVE_BUTTON_CLASS,
 } from "@/lib/constants/card-grid";
@@ -211,6 +213,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
   const [addCardOpen, setAddCardOpen] = useState(false);
   const [addCardInitialQuery, setAddCardInitialQuery] = useState("");
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [shareLinkOpen, setShareLinkOpen] = useState(false);
   const [importScansOpen, setImportScansOpen] = useState(false);
   const [importCsvOpen, setImportCsvOpen] = useState(false);
   const [importDeckLink, setImportDeckLink] = useState("");
@@ -235,6 +238,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
   const { openBuy, acceptingBuy, hasLoaded: hasLoadedOpenBuys } = useOpenBuy(collectionGuid);
   const openBuyGuid = (openBuy ?? acceptingBuy)?.guid ?? null;
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
+  const showsRouteReasons = useFeatureFlag("routeReasons");
   useEffect(() => {
     if (!filters.intakeLotGuid || !hasLoadedOpenBuys) return;
     if (filters.intakeLotGuid === openBuyGuid) return;
@@ -1091,6 +1095,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         condition={openEntry.condition}
         language={openEntry.language}
         binNumber={openEntry.binNumber}
+        routeReason={openEntry.routeReason}
         onClose={() => setOpenScanId(null)}
         onRemove={
           readOnly
@@ -1172,6 +1177,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
       entry={entry}
       isSelected={isItemSelected(entry)}
       canListOnMarketplaces={canListOnMarketplaces}
+      showsRouteReasons={showsRouteReasons}
       onOpenScan={setOpenScanId}
       onSelectScan={handleSelect}
     />
@@ -1240,10 +1246,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
           onImportScans={() => setImportScansOpen(true)}
           onImportCsv={() => setImportCsvOpen(true)}
           collectionName={viewedCollection?.name}
-          extraActions={
-            collectionGuid && !readOnly ? (
-              <ShareMonitorLinkDialog collectionGuid={collectionGuid} />
-            ) : undefined
+          onShareLink={
+            collectionGuid && !readOnly ? () => setShareLinkOpen(true) : undefined
           }
           onClearAll={readOnly ? undefined : handleClearSession}
           hasCards={totalCards > 0}
@@ -1269,6 +1273,13 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
           scanTimeline={scanTimeline}
           onScanTimelineChange={handleScanTimelineChange}
         />
+        {collectionGuid && !readOnly && (
+          <ShareMonitorLinkDialog
+            collectionGuid={collectionGuid}
+            open={shareLinkOpen}
+            onOpenChange={setShareLinkOpen}
+          />
+        )}
       </div>
       {totalCards === 0 &&
         visiblePendingScanCards.length === 0 &&
@@ -1307,6 +1318,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
         aria-busy={isCardListRefreshing}
         className={cn(
           "p-2 flex-1 transition-opacity duration-150 motion-reduce:transition-none",
+          CARD_GRID_SELECTION_GROUP_CLASS,
           isCardListRefreshing && "opacity-60",
         )}
       >

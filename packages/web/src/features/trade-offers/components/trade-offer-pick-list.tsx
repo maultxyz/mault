@@ -1,4 +1,5 @@
 import { MissingPrice } from "@/components/missing-price";
+import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { CardImage } from "@/components/card-image";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -54,7 +55,7 @@ function TradeOfferPickListRow({ item, priceSource, onPicked }: TradeOfferPickLi
           </span>
           <span className="flex flex-wrap gap-1">
             <Badge variant="secondary">{card.condition}</Badge>
-            {card.isFoil && <Badge variant="secondary">{t("tradeOffers.cardList.foil")}</Badge>}
+            {card.isFoil && <FoilFinishBadge />}
           </span>
           {item.isPicked ? (
             <span className="flex items-center gap-1 text-xs font-medium text-success-foreground">

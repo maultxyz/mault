@@ -69,6 +69,7 @@ import {
   IconLayoutSidebarLeftCollapse,
   IconLayoutSidebarLeftExpand,
   IconSettings,
+  IconExternalLink,
   IconShoppingCart,
   IconStarFilled,
 } from "@tabler/icons-react";
@@ -600,8 +601,8 @@ export function AppNav() {
         href={SHOP_URL}
         target="_blank"
         rel="noreferrer"
-        title={t("nav.cart")}
-        aria-label={t("nav.cart")}
+        title={t("nav.cartAriaLabel")}
+        aria-label={t("nav.cartAriaLabel")}
         className={cn(
           buttonVariants({
             variant: "ghost",
@@ -613,7 +614,10 @@ export function AppNav() {
       >
         <IconShoppingCart size={16} />
         {expanded && (
-          <span className="truncate">{t("nav.cart")}</span>
+          <>
+            <span className="truncate">{t("nav.cart")}</span>
+            <IconExternalLink size={14} aria-hidden className="ml-auto shrink-0 text-foreground/70" />
+          </>
         )}
       </a>
       <a

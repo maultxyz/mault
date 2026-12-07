@@ -318,7 +318,7 @@
     "confirmMoveDescription": "Empty every bin first, setting storage locations if you want them. Then put the cards for {{name}} in the feeder. Bins still holding cards are marked as emptied.",
     "binsAreEmpty": "Bins are empty",
     "editStages": "Edit stages",
-    "stopFirst": "Stop the scanner before switching stages.",
+    "stopFirst": "Stop sorting before switching stages.",
     "previousStage": "Previous stage",
     "nextStage": "Next stage",
     "lastStage": "Last stage",

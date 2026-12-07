@@ -228,6 +228,9 @@ async function getPlanIntervalPrices(
 }
 
 export async function getPaidPlanPrices(): Promise<PaidPlanPrices> {
+  if (!isBillingEnabled()) {
+    return { enthusiast: { month: null, year: null }, business: { month: null, year: null } };
+  }
   const [enthusiast, business] = await Promise.all(
     PAID_PLAN_KEYS.map(getPlanIntervalPrices),
   );

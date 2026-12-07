@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { CardArt } from "@/components/cards/card-art";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
-import { Pill } from "@/components/ui/pill";
+import { FoilPill } from "@/components/cards/foil-pill";
 import { Surface } from "@/components/ui/surface";
 import {
   pickWalkOrderLabel,
@@ -52,7 +52,7 @@ export function PickWalkNextCard({ entry, showOrderName, canPick, onPicked, onMi
             <AppText size="xs" tone="secondary" numberOfLines={2}>
               {pickWalkPrintingLabel(entry, t)}
             </AppText>
-            {entry.isFoil ? <Pill label={t("business.picks.walk.foil")} tone="warning" icon="sparkles" /> : null}
+            {entry.isFoil ? <FoilPill /> : null}
             {orderLabel ? (
               <AppText size="xs" tone="secondary" numberOfLines={2}>
                 {orderLabel}

@@ -66,7 +66,11 @@ export function rarityAbbreviation(key: string): string {
     .split(" ")
     .filter(Boolean);
   if (words.length === 0) return "";
-  if (words.length === 1 && words[0].length <= RARITY_ABBREVIATION_MAX_LENGTH) {
+  if (
+    words.length === 1 &&
+    words[0].length <= RARITY_ABBREVIATION_MAX_LENGTH &&
+    !RARITY_LABELS[words[0]]
+  ) {
     return words[0].toUpperCase();
   }
   return words

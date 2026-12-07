@@ -1,4 +1,5 @@
 import { MissingPrice } from "@/components/missing-price";
+import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { CardImage } from "@/components/card-image";
 import { Badge } from "@/components/ui/badge";
 import { tradeOfferPlacementLines } from "@/features/trade-offers/lib/placement-lines";
@@ -34,7 +35,7 @@ export function TradeOfferReviewRow({
         </span>
         <div className="flex flex-wrap gap-1">
           <Badge variant="secondary">{card.condition}</Badge>
-          {card.isFoil && <Badge variant="secondary">{t("tradeOffers.cardList.foil")}</Badge>}
+          {card.isFoil && <FoilFinishBadge />}
         </div>
         {placementLines.map((line, index) => (
           <span

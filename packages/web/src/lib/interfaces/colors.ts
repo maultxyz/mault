@@ -1,11 +1,5 @@
 import type { RarityTier } from "@magic-vault/shared";
 
-export type ThemeColor = {
-  name: string;
-  value: string;
-  fg: string;
-};
-
 export interface Swatch {
   bg: string;
   textClass: string;

@@ -40,11 +40,11 @@ export function BuildAssembly() {
         eyebrow={t("hero.nav.assembly")}
         heading={t("assembly.heading")}
       >
-        <p className="text-sm/relaxed text-foreground/70">
+        <p className="max-w-md text-sm/relaxed text-foreground/70">
           {t("assembly.description")}
         </p>
       </GuideSectionHeader>
-      <p className="mt-1 max-w-2xl text-sm/relaxed text-foreground/70">
+      <p className="mt-1 max-w-md text-sm/relaxed text-foreground/70">
         <Trans
           t={t}
           i18nKey="assembly.helpText"
@@ -131,7 +131,7 @@ export function BuildAssembly() {
                         details={
                           <>
                             {step.note && (
-                              <p className="mt-0.5 text-sm/relaxed text-foreground/70">
+                              <p className="mt-0.5 max-w-md text-sm/relaxed text-foreground/70">
                                 {step.note}
                               </p>
                             )}

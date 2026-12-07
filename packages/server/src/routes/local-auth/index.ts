@@ -13,6 +13,7 @@ import { listInvitesRoute } from "./invites-list";
 import { addOrganizationRoute } from "./organizations-add";
 import { deleteOrganizationRoute } from "./organizations-delete";
 import { listOrganizationsRoute } from "./organizations-list";
+import { renameOrganizationRoute } from "./organizations-rename";
 import { resetPasswordRoute } from "./reset-password";
 import { sessionRoute } from "./session";
 import { signInRoute } from "./sign-in";
@@ -29,6 +30,7 @@ const router = new Hono<AppEnv>()
   .route("/", listOrganizationsRoute)
   .route("/", addOrganizationRoute)
   .route("/", deleteOrganizationRoute)
+  .route("/", renameOrganizationRoute)
   .route("/", bootstrapRoute)
   .route("/", listApiKeysRoute)
   .route("/", addApiKeyRoute)

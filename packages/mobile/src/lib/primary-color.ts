@@ -1,3 +1,4 @@
+import { LIGHT_PRIMARY_TEXT_MAX_OKLAB_LIGHTNESS, type OrgThemeColor } from "@magic-vault/shared";
 import {
   DARK_PRIMARY_TEXT_MIN_LIGHTNESS,
   PRIMARY_MUTED_ALPHA,
@@ -5,7 +6,6 @@ import {
   PRIMARY_SELECTED_ALPHA,
 } from "@/lib/constants/theme";
 import type { ThemeColors } from "@/lib/interfaces/theme";
-import type { ThemeColorOption } from "@/lib/interfaces/settings";
 
 function hexToLinear(hex: string): [number, number, number] {
   const value = Number.parseInt(hex.slice(1), 16);
@@ -53,6 +53,11 @@ function withMinLightness(hex: string, minLightness: number): string {
   return L >= minLightness ? hex : linearToHex(fromOklab([minLightness, a, b]));
 }
 
+function withMaxLightness(hex: string, maxLightness: number): string {
+  const [L, a, b] = toOklab(hexToLinear(hex));
+  return L <= maxLightness ? hex : linearToHex(fromOklab([maxLightness, a, b]));
+}
+
 function withScaledLightness(hex: string, lightnessScale: number): string {
   const [L, a, b] = toOklab(hexToLinear(hex));
   return linearToHex(fromOklab([L * lightnessScale, a * lightnessScale, b * lightnessScale]));
@@ -63,14 +68,16 @@ function withAlpha(hex: string, alpha: number): string {
   return `rgba(${value >> 16}, ${(value >> 8) & 0xff}, ${value & 0xff}, ${alpha})`;
 }
 
-export function applyPrimaryColor(base: ThemeColors, color: ThemeColorOption | null, dark: boolean): ThemeColors {
+export function applyPrimaryColor(base: ThemeColors, color: OrgThemeColor | null, dark: boolean): ThemeColors {
   if (!color) return base;
   return {
     ...base,
     primary: color.value,
     primaryForeground: color.fg,
     primaryPressed: withScaledLightness(color.value, PRIMARY_PRESSED_LIGHTNESS_SCALE),
-    primaryText: dark ? withMinLightness(color.value, DARK_PRIMARY_TEXT_MIN_LIGHTNESS) : color.value,
+    primaryText: dark
+      ? withMinLightness(color.value, DARK_PRIMARY_TEXT_MIN_LIGHTNESS)
+      : withMaxLightness(color.value, LIGHT_PRIMARY_TEXT_MAX_OKLAB_LIGHTNESS),
     primaryMuted: withAlpha(color.value, dark ? PRIMARY_MUTED_ALPHA.dark : PRIMARY_MUTED_ALPHA.light),
     primarySelected: withAlpha(color.value, dark ? PRIMARY_SELECTED_ALPHA.dark : PRIMARY_SELECTED_ALPHA.light),
   };

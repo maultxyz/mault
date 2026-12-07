@@ -84,11 +84,94 @@ export interface PhaseVideoProps {
 
 export type Esp32MountType = "breakout" | "bare";
 
+export type FeederType = "hopper" | "autoFeeder";
+
+export type ScannerPlatformPanelKey =
+  | "cornerA"
+  | "cornerB"
+  | "endEdge"
+  | "sideEdge"
+  | "interior";
+
+export type ScannerPlatformBoardKey = "arduino" | "esp32" | "esp32Breakout" | "pi";
+
+export type ScannerPlatformBoardPosition =
+  | "farEndEdge"
+  | "sorterEndEdge"
+  | "interior"
+  | "sideOneEdge"
+  | "sideTwoEdge";
+
+export interface ScannerPlatformPrintedPart {
+  partName: string;
+  plate: number;
+}
+
+export interface ScannerPlatformBoardPanel extends ScannerPlatformPrintedPart {
+  position: ScannerPlatformBoardPosition;
+  replaces: ScannerPlatformPanelKey;
+}
+
+export interface ScannerPlatformPartCount extends ScannerPlatformPrintedPart {
+  key: ScannerPlatformPartKey;
+  count: number;
+}
+
+export type ScannerPlatformPartKey = ScannerPlatformPanelKey | "board";
+
+export interface ScannerPlatformLayoutCell {
+  key: ScannerPlatformPartKey;
+  isTurned: boolean;
+}
+
+export interface ScannerPlatformDiagramProps {
+  title: string;
+  layout: ScannerPlatformLayoutCell[][];
+}
+
+export interface ScannerPlatformPartsTableProps {
+  parts: ScannerPlatformPartCount[];
+}
+
+export interface ScannerPlatformPartSwatchProps {
+  partKey: ScannerPlatformPartKey;
+}
+
+export interface ScannerPlatformPlan {
+  panelsAlongLength: number;
+  panelsAcrossWidth: number;
+  platformLengthMm: number;
+  platformWidthMm: number;
+  grewForBoardPanel: boolean;
+  totalPanels: number;
+  baseParts: ScannerPlatformPartCount[];
+  shelfParts: ScannerPlatformPartCount[];
+}
+
+export interface AutoFeederPreset {
+  key: string;
+  name: string;
+  widthMm: number;
+  lengthMm: number;
+}
+
+export interface ScannerPlatformFormValues {
+  scannerModel: string;
+  widthMm: number;
+  lengthMm: number;
+  boardPosition: ScannerPlatformBoardPosition;
+}
+
+export interface ScannerPlatformCalculatorProps {
+  boardPanels: ScannerPlatformBoardPanel[];
+}
+
 export interface BuildSetupState {
   boardType: BoardType;
   mountType: Esp32MountType;
   moduleCount: number;
   usingKit: boolean;
+  feederType: FeederType;
 }
 
 export interface BuildSetupValue extends BuildSetupState {

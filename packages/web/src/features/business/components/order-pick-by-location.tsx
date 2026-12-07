@@ -1,4 +1,5 @@
 import { formatStorageSlot } from "@magic-vault/shared";
+import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { CardThumbnail } from "@/components/card-thumbnail";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -87,11 +88,7 @@ export function OrderPickByLocation({
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">
                       {entry.card.name}
-                      {entry.isFoil && (
-                        <span className="ml-1.5 text-xs font-normal text-foreground/70">
-                          {t("table.foil")}
-                        </span>
-                      )}
+                      {entry.isFoil && <FoilFinishBadge className="ml-1.5" />}
                     </p>
                     <p className="truncate text-xs text-foreground/70">
                       {t("orders.printing", {

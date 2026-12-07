@@ -11,9 +11,9 @@ import {
 } from "@/lib/constants/business";
 import type { ScannerBuyRecentCardsProps } from "@/lib/interfaces/business";
 import { cn } from "@/lib/utils";
-import { IconChevronDown } from "@tabler/icons-react";
+import { IconChevronDown, IconLoader2 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export function ScannerBuyRecentCards({ lot, editsOffers }: ScannerBuyRecentCardsProps) {
@@ -22,11 +22,23 @@ export function ScannerBuyRecentCards({ lot, editsOffers }: ScannerBuyRecentCard
   const { access } = useBusinessAccess();
   const [isExpanded, setIsExpanded] = useState(false);
   const listId = useId();
-  const { data, isPending } = useQuery({
+  const { data, isPending, refetch } = useQuery({
     ...intakeLotCardsQueryOptions(lot.guid, SCANNER_BUY_RECENT_CARDS_PAGE),
     enabled: isExpanded,
   });
+  const listedCardCount = useRef(lot.cardCount);
+  useEffect(() => {
+    if (listedCardCount.current === lot.cardCount) return;
+    listedCardCount.current = lot.cardCount;
+    if (isExpanded) void refetch({ cancelRefetch: false });
+  }, [isExpanded, lot.cardCount, refetch]);
   const cards = (data?.items ?? []).slice(0, SCANNER_BUY_RECENT_CARDS_COUNT);
+  const savingCardCount = data
+    ? Math.min(
+        Math.max(0, lot.cardCount - data.total),
+        SCANNER_BUY_RECENT_CARDS_COUNT,
+      )
+    : 0;
   const showsMoney = access?.canViewCosts ?? false;
   const usesOffers = lot.sourceType !== "opened";
 
@@ -57,10 +69,22 @@ export function ScannerBuyRecentCards({ lot, editsOffers }: ScannerBuyRecentCard
               className="gap-0 divide-y divide-border rounded-lg bg-foreground/6"
               rowClassName="min-h-9 gap-3 px-3"
             />
-          ) : cards.length === 0 ? (
+          ) : cards.length === 0 && savingCardCount === 0 ? (
             <p className="text-xs text-foreground/70">{t("scannerBuy.noRecentCards")}</p>
           ) : (
             <ul className="flex flex-col divide-y divide-border rounded-lg bg-foreground/6">
+              {Array.from({ length: savingCardCount }, (_, index) => (
+                <li
+                  key={`saving-${index}`}
+                  className="flex min-h-9 items-center gap-2 px-3 py-1 text-sm text-foreground/70"
+                >
+                  <IconLoader2
+                    aria-hidden
+                    className="size-4 animate-spin motion-reduce:animate-none"
+                  />
+                  {t("scannerBuy.savingCard")}
+                </li>
+              ))}
               {cards.map((entry) => (
                 <li
                   key={entry.scanId}

@@ -95,19 +95,28 @@ export const ACCOUNT_PATH = "/app/account";
 export const ACCOUNT_SETTINGS_PATH = `${ACCOUNT_PATH}/settings`;
 export const MOBILE_NAV_HIDDEN_PATTERN = /^\/app\/collections\/[^/]+\/camera\/?$/;
 export const MOBILE_IMMERSIVE_PATTERN = /^\/app\/scan\/?$/;
+export const PUBLIC_PATH_REDIRECTS: Record<string, string> = {
+  "/pricing": IS_HOSTED_INSTANCE ? "/#pricing" : "/",
+  "/sign-in": "/auth/sign-in",
+  "/signin": "/auth/sign-in",
+  "/login": "/auth/sign-in",
+  "/log-in": "/auth/sign-in",
+  "/sign-up": "/auth/sign-up",
+  "/signup": "/auth/sign-up",
+  "/register": "/auth/sign-up",
+};
 export const MOBILE_IMMERSIVE_PANEL_CLASS = "bg-black dark:bg-black";
 
 export const PUBLIC_NAV_MENU_TRIGGER_CLASS =
-  "h-auto rounded-md text-sm text-foreground/70 hover:bg-foreground/6 hover:text-foreground focus:bg-foreground/6 data-popup-open:bg-foreground/6 data-popup-open:text-foreground data-open:bg-foreground/6 data-open:text-foreground data-[active=true]:text-foreground";
-export const PUBLIC_NAV_FEATURED_LINK_CLASS = "font-semibold text-foreground";
+  "h-auto rounded-md text-sm text-foreground/70 hover:bg-foreground/6 hover:text-foreground focus:bg-foreground/6 data-popup-open:bg-foreground/6 data-popup-open:text-foreground data-open:bg-foreground/6 data-open:text-foreground data-[active=true]:font-semibold data-[active=true]:text-foreground";
 export const PUBLIC_NAV_MENU_LINK_CLASS =
-  "px-3 py-2 text-sm font-medium text-foreground/70 hover:bg-foreground/6 hover:text-foreground focus:bg-foreground/6 data-[active=true]:bg-foreground/6 data-[active=true]:text-foreground";
+  "px-3 py-2 text-sm font-medium text-foreground/70 hover:bg-foreground/6 hover:text-foreground focus:bg-foreground/6 data-[active=true]:bg-foreground/6 data-[active=true]:font-semibold data-[active=true]:text-foreground";
 export const PUBLIC_NAV_DRAWER_LINK_CLASS =
   "rounded-md px-3 py-2.5 text-sm font-medium transition-colors hover:bg-foreground/6 hover:text-foreground";
 
 export const PUBLIC_NAV_ENTRIES: PublicNavEntry[] = [
   { kind: "link", key: "features", to: "/features" },
-  { kind: "link", key: "build", to: "/build", isFeatured: true },
+  { kind: "link", key: "build", to: "/build" },
   { kind: "link", key: "pricing", to: "/#pricing", isHostedOnly: true },
   {
     kind: "group",
@@ -146,3 +155,5 @@ export const PLAN_GATED_PATHS: readonly PlanGatedPath[] = [
   { pathPrefix: ORDERS_PATH, feature: "businessTools" },
   { pathPrefix: SETTINGS_PATHS.business, feature: "businessTools" },
 ];
+
+export const SIDEBAR_EXPANDED_BY_DEFAULT_MEDIA_QUERY = "(min-width: 80rem)";

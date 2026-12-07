@@ -11,6 +11,8 @@ import {
   DEFAULT_ESP32_MOUNT_TYPE,
   ESP32_MOUNT_ICONS,
   ESP32_MOUNT_TYPES,
+  FEEDER_TYPE_ICONS,
+  FEEDER_TYPES,
   KIT_BOARD_TYPE,
   KIT_MODULE_COUNT,
   MAX_MODULES,
@@ -31,8 +33,14 @@ import { Trans, useTranslation } from "react-i18next";
 
 export function BuildSetup() {
   const { t } = useTranslation("build");
-  const { moduleCount, boardType, mountType, usingKit, updateSetup } =
-    useBuildSetup();
+  const {
+    moduleCount,
+    boardType,
+    mountType,
+    usingKit,
+    feederType,
+    updateSetup,
+  } = useBuildSetup();
   const isEsp32 = boardType === "esp32";
 
   const chooseKit = () => {
@@ -62,7 +70,7 @@ export function BuildSetup() {
         eyebrow={t("hero.nav.setup")}
         heading={t("setup.heading")}
       >
-        <p className="text-sm/relaxed text-foreground/70">
+        <p className="max-w-md text-sm/relaxed text-foreground/70">
           {t("setup.description")}
         </p>
       </GuideSectionHeader>
@@ -228,7 +236,7 @@ export function BuildSetup() {
                   <div className="bg-secondary/20" />
                   <div className="flex flex-wrap items-center justify-center gap-x-2 bg-primary/5 px-2.5 py-1.5 text-sm font-semibold text-primary dark:bg-primary/15 dark:text-primary-foreground">
                     {t("hero.binLabel", { n: catchAllBin })}
-                    <span className="font-sans text-sm font-normal text-primary/80 dark:text-primary-foreground/80">
+                    <span className="font-sans text-sm font-normal text-primary dark:text-primary-foreground/80">
                       {t("hero.catchAllBinNote", { modules: moduleCount })}
                     </span>
                   </div>
@@ -236,7 +244,7 @@ export function BuildSetup() {
               </div>
             </div>
 
-            <p className="text-sm/relaxed text-foreground/70">
+            <p className="max-w-md text-sm/relaxed text-foreground/70">
               <Trans
                 t={t}
                 i18nKey="hero.modulesIntro"
@@ -247,6 +255,32 @@ export function BuildSetup() {
                 ]}
               />
             </p>
+          </div>
+        </GuideSetupStep>
+
+        <GuideSetupStep
+          step={moduleStep + 1}
+          label={t("setup.feeder.label")}
+          hint={t("setup.feeder.hint")}
+        >
+          <div
+            role="radiogroup"
+            aria-label={t("setup.feeder.label")}
+            className="grid gap-2 sm:grid-cols-2"
+          >
+            {FEEDER_TYPES.map((type) => (
+              <OptionCard
+                key={type}
+                icon={FEEDER_TYPE_ICONS[type]}
+                title={t(`setup.feeder.${type}.title`)}
+                description={t(`setup.feeder.${type}.description`)}
+                badge={
+                  type === "autoFeeder" ? t("optionalBadge") : undefined
+                }
+                selected={feederType === type}
+                onSelect={() => updateSetup({ feederType: type })}
+              />
+            ))}
           </div>
         </GuideSetupStep>
       </div>

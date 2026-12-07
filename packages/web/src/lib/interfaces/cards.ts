@@ -1,3 +1,4 @@
+import type { ScanRouteReason } from "@magic-vault/shared";
 import type { useCardActions } from "@/features/cards/api/use-card-actions";
 import type {
   FetchQueryOptions,
@@ -330,7 +331,7 @@ export interface AddCardButtonGroupProps {
 
 export interface CardToolbarProps {
   leading?: ReactNode;
-  extraActions?: ReactNode;
+  onShareLink?: () => void;
   onAddCard?: () => void;
   onQuickAdd?: () => void;
   onImportScans?: () => void;
@@ -424,6 +425,7 @@ export interface ScannedCardItemProps {
   showBinLocation?: boolean;
   storageLocation?: CardStorageLocation;
   scanIds?: readonly string[];
+  routeReason?: ScanRouteReason;
 }
 
 export interface ScannedCardTableRow {
@@ -686,6 +688,7 @@ export interface CardDetailPanelProps {
   condition?: CardCondition;
   language?: string;
   binNumber?: number;
+  routeReason?: ScanRouteReason;
   onPrev?: () => void;
   onNext?: () => void;
   hasPrev?: boolean;
@@ -1222,6 +1225,7 @@ export interface ScannedCardGridTileProps {
   entry: GroupedScannedCard;
   isSelected: boolean;
   canListOnMarketplaces: boolean;
+  showsRouteReasons: boolean;
   onOpenScan: (scanId: string) => void;
   onSelectScan: (scanId: string, options: SelectToggleOptions) => void;
 }

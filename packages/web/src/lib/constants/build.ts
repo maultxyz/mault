@@ -3,6 +3,8 @@ import {
   IconCpu,
   IconLayoutBoard,
   IconPhoto,
+  IconScan,
+  IconStack2,
   IconTable,
   IconUsb,
   type Icon,
@@ -13,7 +15,14 @@ import type {
   BuildSetupState,
   BuildVideo,
   BuildVideoChapter,
+  AutoFeederPreset,
   Esp32MountType,
+  FeederType,
+  ScannerPlatformBoardKey,
+  ScannerPlatformBoardPanel,
+  ScannerPlatformPanelKey,
+  ScannerPlatformPartKey,
+  ScannerPlatformPrintedPart,
   WireColor,
   WireKey,
   WiringViewMode,
@@ -211,6 +220,189 @@ export const ESP32_MOUNT_ICONS: Record<Esp32MountType, Icon> = {
   bare: IconCpu,
 };
 
+export const FEEDER_TYPES: FeederType[] = ["hopper", "autoFeeder"];
+
+export const DEFAULT_FEEDER_TYPE: FeederType = "hopper";
+
+export const FEEDER_TYPE_ICONS: Record<FeederType, Icon> = {
+  hopper: IconStack2,
+  autoFeeder: IconScan,
+};
+
+export const AUTO_FEEDER_SKIPPED_STEP_KEYS = [
+  "print-feeder-module",
+  "print-sorting-module-shroud",
+  "print-plate-base-bottom",
+  "fit-feeder-orings",
+  "mount-roller-horn",
+  "mount-feeder-servo",
+  "fit-hopper-roller-orings",
+  "mount-hopper-roller",
+  "calibrate-hopper-roller",
+  "mount-hopper-riser",
+  "mount-hopper-ir",
+  "calibrate-feeder",
+];
+
+export const AUTO_FEEDER_SKIPPED_PRINT_PARTS: SorterPrintPart[] = [
+  "feederModule",
+  "shroud",
+  "circuitBoardPlate",
+];
+
+export const SCANNER_PLATFORM_PANEL_LENGTH_MM = 78.4;
+export const SCANNER_PLATFORM_PANEL_WIDTH_MM = 98;
+export const SCANNER_PLATFORM_MIN_PANELS_PER_SIDE = 2;
+export const SCANNER_PLATFORM_CORNER_PANELS_PER_PART = 2;
+export const SCANNER_PLATFORM_ROUNDING_TOLERANCE_MM = 0.001;
+
+export const CUSTOM_AUTO_FEEDER_PRESET_KEY = "custom";
+
+export const AUTO_FEEDER_PRESETS: AutoFeederPreset[] = [
+  {
+    key: "fi-7160",
+    name: "Ricoh (Fujitsu) fi-7160",
+    widthMm: 300,
+    lengthMm: 170,
+  },
+  {
+    key: "fi-8170",
+    name: "Ricoh (Fujitsu) fi-8170",
+    widthMm: 300,
+    lengthMm: 170,
+  },
+];
+
+export const SCANNER_PLATFORM_PART_CELL_CLASSES: Record<
+  ScannerPlatformPartKey,
+  string
+> = {
+  cornerA: "bg-amber-400/25 text-amber-900 dark:text-amber-200",
+  cornerB: "bg-rose-400/25 text-rose-900 dark:text-rose-200",
+  endEdge: "bg-sky-400/25 text-sky-900 dark:text-sky-200",
+  sideEdge: "bg-emerald-400/25 text-emerald-900 dark:text-emerald-200",
+  interior: "bg-card text-foreground/70",
+  board:
+    "bg-primary/15 text-primary dark:bg-primary/30 dark:text-primary-foreground",
+};
+
+export const SCANNER_PLATFORM_PART_GUIDE_KEYS = [
+  "corners",
+  "endEdges",
+  "sideEdges",
+  "interior",
+  "board",
+  "shelf",
+] as const;
+
+export const SCANNER_PLATFORM_PANEL_KEYS: ScannerPlatformPanelKey[] = [
+  "cornerA",
+  "cornerB",
+  "endEdge",
+  "sideEdge",
+  "interior",
+];
+
+export const SCANNER_PLATFORM_PANELS: Record<
+  ScannerPlatformPanelKey,
+  ScannerPlatformPrintedPart
+> = {
+  cornerA: {
+    partName:
+      "scanner base panel - corner A (sorter end side 1, far end side 2)",
+    plate: 21,
+  },
+  cornerB: {
+    partName:
+      "scanner base panel - corner B (far end side 1, sorter end side 2)",
+    plate: 21,
+  },
+  endEdge: { partName: "scanner base panel - far end edge", plate: 22 },
+  sideEdge: { partName: "scanner base panel - side edge", plate: 22 },
+  interior: { partName: "scanner base panel - interior", plate: 22 },
+};
+
+export const SCANNER_PLATFORM_SHELF_PANELS: Record<
+  ScannerPlatformPanelKey,
+  ScannerPlatformPrintedPart
+> = {
+  cornerA: {
+    partName:
+      "scanner shelf panel - corner A (sorter end side 1, far end side 2)",
+    plate: 27,
+  },
+  cornerB: {
+    partName:
+      "scanner shelf panel - corner B (far end side 1, sorter end side 2)",
+    plate: 27,
+  },
+  endEdge: { partName: "scanner shelf panel - far end edge", plate: 27 },
+  sideEdge: { partName: "scanner shelf panel - side edge", plate: 27 },
+  interior: { partName: "scanner shelf panel - interior", plate: 28 },
+};
+
+export const SCANNER_PLATFORM_BOARD_PANELS: Record<
+  ScannerPlatformBoardKey,
+  ScannerPlatformBoardPanel[]
+> = {
+  arduino: [
+    {
+      position: "farEndEdge",
+      partName: "scanner base panel - Arduino (far end edge)",
+      plate: 26,
+      replaces: "endEdge",
+    },
+    {
+      position: "sorterEndEdge",
+      partName: "scanner base panel - Arduino (sorter end edge)",
+      plate: 23,
+      replaces: "interior",
+    },
+  ],
+  esp32: [
+    {
+      position: "farEndEdge",
+      partName: "scanner base panel - ESP32 (far end edge)",
+      plate: 25,
+      replaces: "endEdge",
+    },
+    {
+      position: "interior",
+      partName: "scanner base panel - ESP32 (interior)",
+      plate: 23,
+      replaces: "interior",
+    },
+  ],
+  esp32Breakout: [
+    {
+      position: "sideOneEdge",
+      partName: "scanner base panel - ESP32 breakout (side 1 edge)",
+      plate: 25,
+      replaces: "sideEdge",
+    },
+    {
+      position: "sideTwoEdge",
+      partName: "scanner base panel - ESP32 breakout (side 2 edge)",
+      plate: 25,
+      replaces: "sideEdge",
+    },
+  ],
+  pi: [
+    {
+      position: "farEndEdge",
+      partName: "scanner base panel - Pi (far end edge)",
+      plate: 26,
+      replaces: "endEdge",
+    },
+    {
+      position: "interior",
+      partName: "scanner base panel - Pi (interior)",
+      plate: 23,
+      replaces: "interior",
+    },
+  ],
+};
+
 export const ASSEMBLY_VIDEO_URL = "https://youtu.be/X9Evh9qDk74";
 
 export const ASSEMBLY_VIDEO_CHAPTERS = {
@@ -241,6 +433,7 @@ export const BUILD_SETUP_PARAMS = {
   mountType: "mount",
   moduleCount: "modules",
   usingKit: "kit",
+  feederType: "feeder",
 } as const;
 
 export const BUILD_SETUP_KIT_VALUES = {
@@ -256,6 +449,7 @@ export const DEFAULT_BUILD_SETUP: BuildSetupState = {
   mountType: RECOMMENDED_ESP32_MOUNT_TYPE,
   moduleCount: KIT_MODULE_COUNT,
   usingKit: true,
+  feederType: DEFAULT_FEEDER_TYPE,
 };
 
 export const BUILD_STEP_IMAGE_ALT_KEYS: Record<string, string> = {

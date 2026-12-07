@@ -97,7 +97,7 @@ export function WiringDiagram() {
   const src = BOARD_INFO[boardType].wiringDiagramSrc;
   if (!src)
     return (
-      <p className="text-sm/relaxed text-foreground/70">
+      <p className="max-w-md text-sm/relaxed text-foreground/70">
         {t("pi.diagramPending")}
       </p>
     );
@@ -147,7 +147,7 @@ export function WiringReference({
   return (
     <div
       id={id}
-      className="flex scroll-mt-40 flex-col gap-2 rounded-lg border border-primary/30 bg-primary/5 p-2.5 dark:border-primary/70 dark:bg-primary/15"
+      className="flex scroll-mt-40 flex-col gap-2"
     >
       <div className="group/anchor flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <span className="grid size-6 shrink-0 place-items-center rounded-md bg-primary/10 text-primary dark:bg-primary dark:text-primary-foreground">
@@ -183,11 +183,11 @@ export function WiringReference({
       {mode === "table" ? (
         <>
           {description && (
-            <p className="text-sm/relaxed text-foreground/70">{description}</p>
+            <p className="max-w-md text-sm/relaxed text-foreground/70">{description}</p>
           )}
           {children}
           {footnote && (
-            <p className="text-sm/relaxed text-foreground/70">{footnote}</p>
+            <p className="max-w-md text-sm/relaxed text-foreground/70">{footnote}</p>
           )}
         </>
       ) : (

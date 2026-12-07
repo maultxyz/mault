@@ -80,6 +80,7 @@ export interface CollectionCardRow {
   alternative_matches: unknown;
   is_corrected: boolean;
   low_confidence_match: boolean;
+  route_reason: unknown;
   is_reviewed: boolean;
   is_auto_reviewed: boolean;
   location_guid?: string | null;

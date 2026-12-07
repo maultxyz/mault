@@ -52,7 +52,7 @@ export function BuildBom() {
         eyebrow={t("hero.nav.parts")}
         heading={t("bom.heading")}
       >
-        <p className="text-sm/relaxed text-foreground/70">
+        <p className="max-w-md text-sm/relaxed text-foreground/70">
           {t("bom.description", {
             modules: moduleCount,
             irSensors: moduleCount + 1,
@@ -120,7 +120,7 @@ export function BuildBom() {
         </AccordionItem>
       </Accordion>
 
-      <p className="mt-4 max-w-2xl text-sm/relaxed text-foreground/70">
+      <p className="mt-4 max-w-md text-sm/relaxed text-foreground/70">
         {t("bom.affiliateDisclaimer")}
       </p>
     </section>

@@ -66,6 +66,18 @@
       "decreaseAria": "Réduire le nombre de modules",
       "increaseAria": "Augmenter le nombre de modules"
     },
+    "feeder": {
+      "label": "Alimentation des cartes",
+      "hint": "Optionnel : remplace la trémie imprimée par un chargeur automatique, comme un scanner de documents avec chargeur automatique de documents.",
+      "hopper": {
+        "title": "Trémie imprimée",
+        "description": "Les cartes arrivent depuis la trémie et le rouleau imprimés. Utilise la plaque 3 \"Feeder Module\" et la plaque 5 \"Sorting Module Shroud\"."
+      },
+      "autoFeeder": {
+        "title": "Chargeur automatique",
+        "description": "Un scanner de documents avec chargeur automatique numérise chaque carte et la transmet au trieur. La trémie, le rouleau, le capot et la plaque de carte électronique ne sont pas nécessaires, et une plateforme de scanner adaptée à ton chargeur s'ajoute. Les scanners de documents fonctionnent dans l'application de bureau Mault sous Windows."
+      }
+    },
     "summary": {
       "label": "Montage pour",
       "change": "Modifier",
@@ -74,7 +86,8 @@
       "breakout": "Carte de breakout",
       "bare": "Carte nue",
       "modules_one": "{{count}} module",
-      "modules_other": "{{count}} modules"
+      "modules_other": "{{count}} modules",
+      "autoFeeder": "Chargeur automatique"
     },
     "shopNote": "Tu préfères ne pas rassembler chaque pièce toi-même ? La <0>boutique Mault</0> vend des kits avec tout sauf les pièces imprimées en 3D - il faudra quand même les imprimer toi-même.",
     "recommended": "Recommandé"
@@ -394,6 +407,13 @@
           "printSortingModuleShroud": {
             "text": "Imprime la plaque 5 \"Sorting Module Shroud\" une fois : le capot (camera shroud) qui recouvre les modules empilés, plus le phone mount et deux camera mount. Tu n'as besoin que du support de la caméra que tu utilises."
           },
+          "printScannerPlatform": {
+            "text": "Imprime une plateforme de scanner sur laquelle poser ton chargeur automatique. Elle a deux niveaux de même taille : les panneaux de base en dessous, qui portent ta carte de contrôle, et les panneaux d'étagère au-dessus pour le chargeur. Mesure l'emprise du chargeur à ses points les plus larges, pieds et guides papier compris. La largeur va d'un côté à l'autre le long de la fente d'alimentation. La longueur va de l'avant vers l'arrière, du côté tourné vers le trieur jusqu'à l'extrémité opposée. Saisis les deux valeurs en millimètres ci-dessous et les tableaux listent chaque panneau à imprimer pour chaque niveau.",
+            "note": "Chaque panneau couvre 98 mm de largeur et 78,4 mm de longueur, et chaque direction a besoin d'au moins 2 panneaux pour les coins. Les nombres sont arrondis au supérieur, la plateforme est donc toujours au moins aussi grande que ton chargeur. La largeur compte toujours un nombre impair de panneaux, elle est donc arrondie au nombre impair supérieur."
+          },
+          "scannerPlatformParts": {
+            "text": "La plateforme est une grille de panneaux à queue d'aronde, et chaque type a sa place :"
+          },
           "printPlateBase": {
             "text": "Pour {{modules}} modules de tri, imprime {{threeTall}} bases hautes (3 unités de haut) et {{oneTall}} bases basses (1 unité de haut) depuis la plaque 6 \"Base Support - Print to Need\". La base haute est base frame module (tall, open) avec ses 2 base panel, la base basse est base frame module. Chaque impression contient une de chaque, alors n'imprime que les pièces qu'il te manque. Les modules s'empilent en escalier, donc chaque niveau ajouté a besoin d'une unité de hauteur de plus que celui du dessus. Combine les deux hauteurs pour monter chaque niveau.",
             "breakoutText": "Pour {{modules}} modules de tri, imprime {{threeTall}} bases hautes (3 unités de haut) et {{oneTall}} bases basses (1 unité de haut) depuis la plaque 6 \"Base Support - Print to Need\". La base haute est base frame module (tall, open) avec ses 2 base panel, la base basse est base frame module. Chaque impression contient une de chaque, alors n'imprime que les pièces qu'il te manque. La plaque 14 \"ESP 32 Breakout\" compte comme une base haute de plus : son base frame module (tall, open) reçoit un base panel et le base panel esp, qui laisse de la place pour la carte de breakout. Les modules s'empilent en escalier, donc chaque niveau ajouté a besoin d'une unité de hauteur de plus que celui du dessus. Combine les deux hauteurs pour monter chaque niveau.",
@@ -525,6 +545,17 @@
           "mountHopperIr": {
             "text": "Fixe le capteur IR restant dans la gorge de la trémie, juste au-dessus du chargeur, avec 1 vis M2×6.",
             "note": "Celui-ci indique au chargeur quand la trémie est vide - son positionnement compte plus que celui des capteurs de module."
+          },
+          "assembleScannerPlatform": {
+            "text": "Dispose les panneaux de la plateforme avant de les assembler : les coins aux quatre coins, les bords d'extrémité le long de l'extrémité opposée, les bords latéraux des deux côtés, les panneaux intérieurs au milieu et le long du côté trieur, et ton panneau de carte électronique à l'emplacement choisi. Emboîte ensuite les queues d'aronde une rangée à la fois.",
+            "note": "Deux coins et les bords latéraux du deuxième côté sont les mêmes pièces tournées de 180°. Vérifie donc que chaque queue d'aronde est alignée avant de l'enfoncer."
+          },
+          "assembleScannerShelf": {
+            "text": "Assemble l'étagère supérieure de la même façon avec les panneaux d'étagère, en suivant le schéma de l'étagère supérieure, puis pose-la sur le niveau inférieur, coins alignés sur ceux de la base."
+          },
+          "placeAutoFeeder": {
+            "text": "Fixe ta carte de contrôle sur son panneau avant de poser l'étagère. Pose le chargeur automatique sur l'étagère supérieure, sortie des cartes tournée vers le trieur, puis aligne cette sortie sur l'entrée des cartes du trieur.",
+            "note": "Fais passer quelques cartes avant de numériser pour vérifier que chacune arrive proprement dans le trieur."
           }
         }
       },
@@ -634,6 +665,58 @@
     },
     "xray": "Rayons X",
     "selectedPartOnly": "Pièce sélectionnée seulement"
+  },
+  "scannerPlatform": {
+    "modelLabel": "Modèle de scanner",
+    "customModel": "Autre (saisir les mesures)",
+    "modelOption": "{{name}} ({{width}} × {{length}} mm)",
+    "modelHint": "Choisir un modèle remplit son emprise au sol d’après la fiche technique du fabricant. La goulotte papier et le bac de sortie peuvent dépasser de la plateforme.",
+    "widthLabel": "Largeur du chargeur (mm)",
+    "lengthLabel": "Longueur du chargeur (mm)",
+    "boardPositionLabel": "Position du panneau de carte",
+    "boardPositions": {
+      "farEndEdge": "Bord à l'extrémité opposée",
+      "sorterEndEdge": "Bord côté trieur",
+      "interior": "Intérieur",
+      "sideOneEdge": "Bord latéral (côté 1)",
+      "sideTwoEdge": "Bord latéral (côté 2)"
+    },
+    "enterMeasurements": "Saisis la largeur et la longueur de ton chargeur pour voir quels panneaux imprimer.",
+    "summary": "Ta plateforme fait {{along}} panneaux de long et {{across}} panneaux de large, avec {{total}} panneaux dans chacun de ses deux niveaux. Elle accueille un chargeur jusqu'à {{width}} mm de large et {{length}} mm de long.",
+    "grewForBoardPanel": "Elle a un panneau de plus que ce dont ton chargeur a besoin, pour laisser une place au panneau de carte. Essaie une autre position pour le panneau de carte, une plateforme plus petite suffira peut-être.",
+    "columns": {
+      "part": "Pièce",
+      "plate": "Plaque",
+      "count": "À imprimer"
+    },
+    "partGuide": {
+      "corners": "<name>Coins</name> (plaque 21) : chaque plateforme en a 4. Imprime le coin A deux fois et le coin B deux fois. Le coin A va à un coin côté trieur et, tourné de 180°, au coin opposé à l'extrémité opposée. Le coin B occupe les deux autres.",
+      "endEdges": "<name>Bords de l'extrémité opposée</name> (plaque 22, \"far end edge\") : remplissent l'extrémité opposée entre les coins.",
+      "sideEdges": "<name>Bords latéraux</name> (plaque 22, \"side edge\") : remplissent les deux côtés entre les coins. Tourne ceux du deuxième côté de 180°.",
+      "interior": "<name>Intérieur</name> (plaque 22, \"interior\") : remplit tout l'espace à l'intérieur des bords, y compris la rangée côté trieur entre les coins, qui reste au ras du trieur.",
+      "board": "<name>Panneau de carte</name> (plaques 23 à 26) : porte ta carte de contrôle à la place de la plaque de carte électronique de la plaque 16. Il prend la place d'un bord d'extrémité, d'un bord latéral ou d'un panneau intérieur selon la position choisie. Imprime uniquement celui pour ta carte et ta position.",
+      "shelf": "<name>Étagère supérieure</name> (plaques 27 et 28, \"scanner shelf panel\") : un deuxième niveau avec ses propres coins, bords d'extrémité, bords latéraux et panneaux intérieurs, disposés exactement comme la base. Elle n'a pas de panneau de carte, l'emplacement au-dessus de la carte reçoit donc le panneau d'étagère normal pour cette position."
+    },
+    "codes": {
+      "cornerA": "A",
+      "cornerB": "B",
+      "endEdge": "E",
+      "sideEdge": "L",
+      "interior": "I",
+      "board": "P"
+    },
+    "diagram": {
+      "label": "{{layer}}. Vue de dessus, {{along}} panneaux de long et {{across}} panneaux de large. Le tableau ci-dessous indique chaque pièce par sa lettre.",
+      "farEnd": "Extrémité opposée",
+      "sorterEnd": "Côté trieur, contre le trieur",
+      "sideOne": "Côté 1",
+      "sideTwo": "Côté 2",
+      "turned": "Tourné de 180°"
+    },
+    "layers": {
+      "base": "Niveau inférieur : porte ta carte de contrôle",
+      "shelf": "Étagère supérieure : ton chargeur automatique repose dessus"
+    }
   },
   "imageAlt": {
     "printPart": "Rendu du modèle 3D : {{part}}",

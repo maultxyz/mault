@@ -1772,6 +1772,13 @@
       "when": 1796515969669,
       "tag": "0252_unmatched_scan_daily_count",
       "breakpoints": true
+    },
+    {
+      "idx": 253,
+      "version": "7",
+      "when": 1796612582449,
+      "tag": "0253_collection_card_route_reason",
+      "breakpoints": true
     }
   ]
 }

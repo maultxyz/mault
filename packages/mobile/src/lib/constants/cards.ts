@@ -7,7 +7,6 @@ export const CANDIDATE_SECTION_PADDING = SPACING.md;
 export const PRICE_TABLE_COLUMN_WIDTH = 84;
 export const REVIEW_GRID_WIDE_MIN_WIDTH = 600;
 export const REVIEW_GRID_SKELETON_SINGLE_COLUMN_TILE_COUNT = 2;
-export const REVIEW_GRID_SKELETON_ATTRIBUTE_FIELD_COUNT = 3;
 export const CARD_DETAIL_SHARE_ACTION = "share";
 export const CARD_DETAIL_MENU_SHEETS = ["foil", "stamp", "condition", "language", "location", "collection"] as const;
 export const UNMATCHED_PHOTO_WIDTH_FRACTION = 0.55;

@@ -1,4 +1,4 @@
-import { FOIL_GRADIENT_CLASS } from "@/lib/constants/ui";
+import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { CardImage } from "@/components/card-image";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -23,15 +23,13 @@ import { useShiftClick } from "@/hooks/use-shift-click";
 import { usePriceSource } from "@/hooks/use-price-source";
 import type { ScannedCardTableProps } from "@/lib/interfaces/cards";
 import { cn, matchPercent as getMatchPercent } from "@/lib/utils";
-import {
-  IconDownload,
-  IconSparkles,
-} from "@tabler/icons-react";
+import { IconDownload } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useRarityGameKey } from "@/hooks/use-rarity-game-key";
 import { raritySwatch } from "@/lib/card-swatches";
 import { rarityLabel } from "@magic-vault/shared";
 import { modifierClickSelectHandlers } from "@/lib/modifier-click-select";
+import { formatMatchPercent, isConfidentMatchPercent } from "@/lib/match-percent";
 
 export function ScannedCardTable({
   rows,
@@ -160,14 +158,7 @@ export function ScannedCardTable({
                     isReviewed={row.isReviewed}
                   />
                   {row.isFoil && (
-                    <span
-                      className={cn("shrink-0 rounded-full p-0.5", FOIL_GRADIENT_CLASS)}
-                      title={row.foilType ?? t("foil")}
-                      role="img"
-                      aria-label={row.foilType ?? t("foil")}
-                    >
-                      <IconSparkles className="size-3 text-white" />
-                    </span>
+                    <FoilFinishBadge foilType={row.foilType} className="shrink-0" />
                   )}
                   {row.isDownloaded && (
                     <span
@@ -212,10 +203,10 @@ export function ScannedCardTable({
                   <TooltipTrigger
                     render={
                       <Badge
-                        variant={matchPercent >= 80 ? "default" : "destructive"}
+                        variant={isConfidentMatchPercent(matchPercent) ? "outline" : "destructive"}
                         className="tabular-nums"
                       >
-                        {matchPercent.toFixed(2)}%
+                        {formatMatchPercent(matchPercent)}
                       </Badge>
                     }
                   />

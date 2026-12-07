@@ -54,10 +54,10 @@ code {
   --card-foreground: #292d34;
   --popover: #ffffff;
   --popover-foreground: #292d34;
-  --primary: #6366f1;
+  --primary: #4f46e5;
   --primary-foreground: #ffffff;
   --primary-hover: color-mix(in oklch, var(--primary), black 12%);
-  --primary-text: var(--primary);
+  --primary-text: oklch(from var(--primary) min(l, 0.48) c h);
   --brand-purple: #4f46e5;
   --tooltip: #2a2e34;
   --tooltip-foreground: #ffffff;
@@ -136,7 +136,7 @@ code {
   --card-foreground: #e3e4e8;
   --popover: #2a2c30;
   --popover-foreground: #e3e4e8;
-  --primary: #6366f1;
+  --primary: #4f46e5;
   --primary-foreground: #ffffff;
   --primary-hover: color-mix(in oklch, var(--primary), black 12%);
   --primary-text: oklch(from var(--primary) max(l, 0.72) c h);

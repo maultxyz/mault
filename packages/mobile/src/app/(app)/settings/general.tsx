@@ -11,7 +11,7 @@ import { useOrgSettingsDraft } from "@/features/settings/api/use-org-settings-dr
 import { SettingsPage } from "@/features/settings/components/settings-page";
 import { SettingsSection } from "@/features/settings/components/settings-section";
 import { useTheme } from "@/hooks/use-theme";
-import { THEME_COLORS } from "@/lib/constants/settings";
+import { ORG_THEME_COLORS } from "@magic-vault/shared";
 import { CONTROL_RADIUS, SPACING } from "@/lib/constants/theme";
 
 export default function GeneralSettingsScreen() {
@@ -41,7 +41,7 @@ export default function GeneralSettingsScreen() {
             <View style={{ gap: SPACING.sm }}>
               <AppText weight="medium">{t("settings.appearance.primaryColor")}</AppText>
               <View accessibilityRole="radiogroup" style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.md }}>
-                {THEME_COLORS.map((color) => {
+                {ORG_THEME_COLORS.map((color) => {
                   const selected = field.value === color.name;
                   return (
                     <Pressable

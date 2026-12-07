@@ -318,7 +318,7 @@
     "confirmMoveDescription": "Leere vorher alle Fächer und lege bei Bedarf Lagerorte fest. Lege dann die Karten für {{name}} in den Einzug. Fächer, in denen noch Karten liegen, werden als geleert markiert.",
     "binsAreEmpty": "Fächer sind leer",
     "editStages": "Stufen bearbeiten",
-    "stopFirst": "Stoppe den Scanner, bevor du die Stufe wechselst.",
+    "stopFirst": "Stoppe das Sortieren, bevor du die Stufe wechselst.",
     "previousStage": "Vorherige Stufe",
     "nextStage": "Nächste Stufe",
     "lastStage": "Letzte Stufe",
