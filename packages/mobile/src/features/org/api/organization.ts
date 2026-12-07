@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { Result } from "@magic-vault/shared";
-import { apiDelete, apiGet, apiPost, apiRequest, unwrap } from "@/lib/api/client";
+import { apiDelete, apiGet, apiPost, apiPut, apiRequest, unwrap } from "@/lib/api/client";
 import { neonAuthRequest } from "@/lib/auth/neon-backend";
 import { getSessionToken } from "@/lib/auth/session";
 import { AUTH_PROVIDER } from "@/lib/constants/config";
@@ -24,7 +24,7 @@ function organizationSlug(name: string): string {
 async function loadOrganization(orgId: string, orgName: string): Promise<OrgDetails> {
   if (isLocal) {
     const invitations = await unwrap(apiGet<Result<OrgInvitation[]>>("/api/local-auth/invites"));
-    return { name: orgName, members: [], invitations, canManageMembers: false, canRename: false };
+    return { name: orgName, members: [], invitations, canManageMembers: false, canRename: true };
   }
   const org = await neonAuthRequest<NeonFullOrganization>(
     `/organization/get-full-organization?organizationId=${encodeURIComponent(orgId)}`,
@@ -68,6 +68,10 @@ export async function createOrganization(name: string): Promise<string> {
 }
 
 export async function renameOrganization(orgId: string, name: string): Promise<void> {
+  if (isLocal) {
+    await unwrap(apiPut<Result<unknown>>("/api/local-auth/organizations", { name }));
+    return;
+  }
   await neonAuthRequest("/organization/update", token(), { organizationId: orgId, data: { name } });
 }
 
