@@ -1,7 +1,11 @@
 import { router } from "expo-router";
+import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
+import { SectionHeader } from "@/components/ui/section-header";
+import { DevicePreferencesSection } from "@/features/settings/components/device-preferences-section";
+import { SPACING } from "@/lib/constants/theme";
 import { PageHeader } from "@/components/ui/page-header";
 import { Screen } from "@/components/ui/screen";
 import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
@@ -9,7 +13,12 @@ import { useLedRulesEnabled } from "@/features/led-rules/api/use-led-rules-enabl
 import { useLookingForListEnabled } from "@/features/looking-for/api/use-looking-for-list-enabled";
 import { useActiveOrg } from "@/hooks/use-org";
 import { LOOKING_FOR_SETTINGS_KEY } from "@/lib/constants/looking-for";
-import { BUSINESS_PRICING_SETTINGS_KEY, LED_RULES_SETTINGS_KEY, SETTINGS_SECTION_LINKS } from "@/lib/constants/settings";
+import {
+  BUSINESS_PRICING_SETTINGS_KEY,
+  LED_RULES_SETTINGS_KEY,
+  SETTINGS_SECTION_GROUPS,
+  SETTINGS_SECTION_LINKS,
+} from "@/lib/constants/settings";
 
 export default function SettingsHubScreen() {
   const { t } = useTranslation();
@@ -25,17 +34,27 @@ export default function SettingsHubScreen() {
   );
   return (
     <Screen header={<PageHeader title={t("settings.title")} subtitle={org?.name ?? t("settings.subtitle")} onBack={() => router.back()} />}>
-      <ListGroup>
-        {sectionLinks.map((section) => (
-          <ListRow
-            key={section.path}
-            icon={section.icon}
-            title={t(`settings.sections.${section.key}.title`)}
-            subtitle={t(`settings.sections.${section.key}.description`)}
-            onPress={() => router.push(section.path)}
-          />
-        ))}
-      </ListGroup>
+      <DevicePreferencesSection />
+      {SETTINGS_SECTION_GROUPS.map((group) => {
+        const groupLinks = sectionLinks.filter((section) => section.group === group);
+        if (groupLinks.length === 0) return null;
+        return (
+          <View key={group} style={{ gap: SPACING.sm }}>
+            <SectionHeader title={t(`settings.groups.${group}`)} />
+            <ListGroup>
+              {groupLinks.map((section) => (
+                <ListRow
+                  key={section.path}
+                  icon={section.icon}
+                  title={t(`settings.sections.${section.key}.title`)}
+                  subtitle={t(`settings.sections.${section.key}.description`)}
+                  onPress={() => router.push(section.path)}
+                />
+              ))}
+            </ListGroup>
+          </View>
+        );
+      })}
     </Screen>
   );
 }

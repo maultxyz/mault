@@ -614,7 +614,7 @@ export default function ScanScreen() {
         }}
       >
         <View pointerEvents="box-none" style={{ flexDirection: "row", alignItems: "flex-start", gap: SPACING.sm }}>
-          <View pointerEvents="box-none" style={{ flex: 1, minWidth: 0, gap: SPACING.xs }}>
+          <View pointerEvents="box-none" style={{ flex: 1, minWidth: 0, gap: SPACING.sm }}>
             <CameraTextRow
               emphasis="title"
               label={collection ? collection.name : t("scan.chooseCollection")}
@@ -740,7 +740,7 @@ export default function ScanScreen() {
             />
           ) : null}
           <View accessibilityLiveRegion="polite" style={{ alignItems: "center" }}>
-            <CameraTextRow dotColor={phaseColor} label={statusText} />
+            <CameraTextRow emphasis="status" dotColor={phaseColor} label={statusText} />
           </View>
           <View pointerEvents="box-none" style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
             <View pointerEvents="box-none" style={{ flex: 1, alignItems: "flex-start" }}>

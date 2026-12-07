@@ -30,7 +30,8 @@ import { BinRow } from "@/features/rules/components/bin-row";
 import { RuleListSection } from "@/features/rules/components/rule-list-section";
 import { useRulesBuilderEnabled } from "@/features/rules/api/use-rules-builder-enabled";
 import { binModeSummaries, ruleWarningText } from "@/features/rules/lib/rules";
-import { binSetMode, findRuleWarnings } from "@magic-vault/shared";
+import { binSetMode, collectionGameLabel, findRuleWarnings } from "@magic-vault/shared";
+import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { SPACING } from "@/lib/constants/theme";
 
@@ -47,6 +48,8 @@ export default function RulesScreen() {
       : [];
   const showsRuleList = usesBuilder && mode === "rules";
   const [pickerOpen, setPickerOpen] = useState(false);
+  const { collections, setScanTargetGuid } = useScanTarget();
+  const [collectionPickerOpen, setCollectionPickerOpen] = useState(false);
   const picker = usePresetPicker();
   const [menuOpen, setMenuOpen] = useState(false);
   const [workflowPickerOpen, setWorkflowPickerOpen] = useState(false);
@@ -155,7 +158,13 @@ export default function RulesScreen() {
           icon="collections"
           title={t("rules.noCollectionTitle")}
           description={t("rules.noCollectionDescription")}
-          action={<Button variant="secondary" label={t("scan.chooseCollection")} onPress={() => router.navigate("/collections")} />}
+          action={
+            <Button
+              variant="secondary"
+              label={t("scan.chooseCollection")}
+              onPress={() => (collections.length > 0 ? setCollectionPickerOpen(true) : router.push("/collection-new"))}
+            />
+          }
         />
       ) : !collection.game ? (
         <Callout tone="warning" title={t("rules.noGameTitle")} description={t("rules.noGameDescription")} />
@@ -263,6 +272,21 @@ export default function RulesScreen() {
           ) : null}
         </>
       )}
+      <OptionSheet
+        visible={collectionPickerOpen}
+        title={t("scan.chooseCollection")}
+        options={collections.map((candidate) => ({
+          value: candidate.guid,
+          label: candidate.name,
+          badge: collectionGameLabel(candidate),
+        }))}
+        selected={collection ? [collection.guid] : []}
+        onSelect={(collectionGuid) => {
+          setCollectionPickerOpen(false);
+          setScanTargetGuid(collectionGuid);
+        }}
+        onClose={() => setCollectionPickerOpen(false)}
+      />
       <OptionSheet
         visible={menuOpen}
         title={t("rules.presetMenu.title")}

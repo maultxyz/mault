@@ -1163,6 +1163,10 @@
         "title": "Hold a card in the frame",
         "description": "Keep the whole card inside the camera view and hold it still. It scans on its own, and you can pause at any time. Turn off Auto-detect cards in Scan options to scan with the button instead."
       },
+      "photoScan": {
+        "title": "Scan many cards from one photo",
+        "description": "Lay several cards out flat, then tap the stacked cards button beside the shutter. One photo adds them all."
+      },
       "qrCode": {
         "title": "Point at a QR code to open it",
         "description": "Shared collection, storage and trade links open in the app, and so do storage labels you printed. A desktop camera pairing code connects this phone as the sorter's camera."
@@ -1244,10 +1248,10 @@
   },
   "home": {
     "noOrganization": {
-      "title": "No organization yet",
-      "description": "Create an organization to start scanning, or accept an invite from a teammate and check again.",
+      "title": "Welcome to Mault",
+      "description": "Start by naming the space that holds your collections. If a teammate invited you, accept the invite first, then check again.",
       "refresh": "Check again",
-      "create": "Create organization"
+      "create": "Get started"
     },
     "searchPlaceholder": "Search collections",
     "noSearchResultsTitle": "No collections found",
@@ -1309,10 +1313,10 @@
     "recentScans": "Recently scanned",
     "seeAllStats": "All stats",
     "organizationNew": {
-      "title": "Create organization",
-      "description": "An organization holds your collections, sorters and settings. You can invite others to it later.",
-      "nameLabel": "Organization name",
-      "submit": "Create organization",
+      "title": "Name your space",
+      "description": "This is your organization: the home for your collections, sorters and settings. Use your own name or your shop's. You can invite others later.",
+      "nameLabel": "Name",
+      "submit": "Continue",
       "failed": "Couldn't create the organization. Try again."
     }
   },
@@ -2624,10 +2628,17 @@
     "deleteInPlans": "It is in the storage plan of: {{presets}}. It will be removed from those plans."
   },
   "settings": {
+    "groups": {
+      "device": "This device",
+      "organization": "Organization",
+      "scanning": "Scanning and sorter",
+      "selling": "Prices and selling",
+      "connections": "Connections"
+    },
     "title": "Settings",
     "subtitle": "Organization-wide settings for every scanner",
     "loadFailed": "Couldn't load these settings",
-    "entrySubtitle": "Pricing, scanning, branding and integrations",
+    "entrySubtitle": "Appearance, scanning, pricing and integrations",
     "sections": {
       "general": {
         "title": "General",
@@ -2670,7 +2681,7 @@
         "description": "Post scan and storage events to your own server"
       },
       "business": {
-        "title": "Business",
+        "title": "Buy and sell",
         "description": "Buylist offers and member permissions"
       },
       "raspberryPis": {
@@ -6558,6 +6569,7 @@
       "title": "Looking for",
       "offerTab": "Your offer",
       "description": "Cards this collector wants most. Add any you have to your offer.",
+      "inOffer": "In your offer: {{count}}",
       "addToOffer": "Add to offer",
       "addToOfferNamed": "Add {{name}} to your offer",
       "addedToOffer": "{{name}} added to your offer"

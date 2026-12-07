@@ -1,5 +1,6 @@
 import {
   LIBRARY_PATH,
+  MOBILE_ACCOUNT_PATH,
   MOBILE_HOME_PATH,
   MOBILE_NAV_TAB_ACTIVE_CLASS,
   MOBILE_NAV_TAB_ICON_ACTIVE_CLASS,
@@ -24,6 +25,7 @@ import { cn } from "@/lib/utils";
 import {
   IconAlbum,
   IconBuildingStore,
+  IconDots,
   IconHome,
   IconScan,
 } from "@tabler/icons-react";
@@ -32,6 +34,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 import { useCollectionLocks, useLiveSessionCounts } from "@/lib/app-stream";
 import { SEARCH_PATH } from "@/lib/constants/search";
+import { SETTINGS_PATHS } from "@/lib/constants/settings";
 
 function TabIcon({ icon, dot, active }: MobileNavTabIconProps) {
   return (
@@ -101,7 +104,7 @@ export function MobileNav() {
       aria-label={t("a11y.mainNavigation")}
       className={cn(
         "absolute inset-x-0 bottom-0 z-40 grid bg-sidebar pb-[env(safe-area-inset-bottom)]",
-        hasBusinessTools ? "grid-cols-4" : "grid-cols-3",
+        hasBusinessTools ? "grid-cols-5" : "grid-cols-4",
       )}
     >
       <MobileNavTab
@@ -142,6 +145,15 @@ export function MobileNav() {
           active={isBusinessPath}
         />
       )}
+      <MobileNavTab
+        to={MOBILE_ACCOUNT_PATH}
+        icon={<IconDots size={MOBILE_NAV_TAB_ICON_SIZE} />}
+        label={t("mobileTabs.more")}
+        active={
+          pathname.startsWith(MOBILE_ACCOUNT_PATH) ||
+          pathname.startsWith(SETTINGS_PATHS.root)
+        }
+      />
     </nav>
   );
 }

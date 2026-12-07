@@ -149,7 +149,7 @@ export interface ControlCardNotice {
 }
 
 export interface ScannerTip {
-  key: "holdCard" | "qrCode" | "sorter";
+  key: "holdCard" | "photoScan" | "qrCode" | "sorter";
   icon: IconName;
 }
 

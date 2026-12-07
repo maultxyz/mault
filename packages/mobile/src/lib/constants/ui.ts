@@ -18,6 +18,8 @@ export const IOS_ICON_BUTTON_STYLES = {
   camera: "glass",
 } as const;
 export const MIN_TOUCH_TARGET = 44;
+export const CAMERA_TEXT_ROW_PRESSABLE_HEIGHT = 36;
+export const CAMERA_TEXT_ROW_HIT_SLOP = (MIN_TOUCH_TARGET - CAMERA_TEXT_ROW_PRESSABLE_HEIGHT) / 2;
 export const CHIP_MIN_HEIGHT = 36;
 export const COMPACT_CONTROL_MIN_HEIGHT = 32;
 export const COUNT_BADGE_MIN_SIZE = 16;

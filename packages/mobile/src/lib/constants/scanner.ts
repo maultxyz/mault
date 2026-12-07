@@ -98,6 +98,7 @@ export const ANNOUNCED_SCANNER_PHASES: ScannerPhase[] = ["idle", "ready", "pause
 
 export const SCANNER_TIPS: ScannerTip[] = [
   { key: "holdCard", icon: "camera" },
+  { key: "photoScan", icon: "multiCard" },
   { key: "qrCode", icon: "qrCode" },
   { key: "sorter", icon: "sorter" },
 ];

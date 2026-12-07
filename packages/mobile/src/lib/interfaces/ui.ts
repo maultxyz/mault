@@ -324,7 +324,7 @@ export interface BinBadgeProps {
 export interface CameraTextRowProps {
   label: string;
   accessibilityLabel?: string;
-  emphasis?: "title" | "detail";
+  emphasis?: "title" | "status" | "detail";
   dotColor?: string;
   icon?: IconName;
   onPress?: () => void;
@@ -508,7 +508,6 @@ export type AppTopBarSheet = "alerts";
 
 export interface AppTopBarProps {
   opensNotificationsFromWidgetLink?: boolean;
-  showsMoreButton?: boolean;
 }
 
 export interface PickerCardProps {

@@ -31,48 +31,61 @@ export const SETTINGS_PATHS = {
   "raspberry-pis": "/app/settings/raspberry-pis",
 } as const;
 
+export const SETTINGS_SECTION_GROUPS = [
+  "organization",
+  "scanning",
+  "selling",
+  "connections",
+] as const;
+
 export const SETTINGS_SECTIONS = [
-  { path: "general", icon: IconAdjustments, labelKey: "sections.general" },
+  { path: "general", icon: IconAdjustments, labelKey: "sections.general", group: "organization" },
   {
     path: "organization",
     icon: IconBuilding,
     labelKey: "sections.organization",
+    group: "organization",
   },
-  { path: "profile", icon: IconUserCircle, labelKey: "sections.profile" },
+  { path: "profile", icon: IconUserCircle, labelKey: "sections.profile", group: "organization" },
   {
     path: "looking-for",
     icon: IconListSearch,
     labelKey: "sections.lookingFor",
+    group: "organization",
     featureFlag: "lookingForList",
   },
   {
     path: "billing",
     icon: IconCreditCard,
     labelKey: "sections.billing",
+    group: "organization",
     hostedOnly: true,
   },
-  { path: "scanning", icon: IconScan, labelKey: "sections.scanning" },
+  { path: "scanning", icon: IconScan, labelKey: "sections.scanning", group: "scanning" },
   {
     path: "raspberry-pis",
     icon: IconCpu,
     labelKey: "sections.raspberryPis",
+    group: "scanning",
     hostedOnly: true,
   },
-  { path: "pricing", icon: IconCurrencyDollar, labelKey: "sections.pricing" },
-  { path: "business", icon: IconBuildingStore, labelKey: "sections.business" },
-  { path: "sounds", icon: IconVolume, labelKey: "sections.sounds" },
+  { path: "pricing", icon: IconCurrencyDollar, labelKey: "sections.pricing", group: "selling" },
+  { path: "business", icon: IconBuildingStore, labelKey: "sections.business", group: "selling" },
+  { path: "sounds", icon: IconVolume, labelKey: "sections.sounds", group: "scanning" },
   {
     path: "led-rules",
     icon: IconBulb,
     labelKey: "sections.ledRules",
+    group: "scanning",
     featureFlag: "ledRules",
   },
   {
     path: "notifications",
     icon: IconBrandDiscord,
     labelKey: "sections.notifications",
+    group: "connections",
   },
-  { path: "integrations", icon: IconPlug, labelKey: "sections.integrations" },
+  { path: "integrations", icon: IconPlug, labelKey: "sections.integrations", group: "connections" },
 ] as const;
 
 export const BILLING_RETURN_PARAM = "billing";

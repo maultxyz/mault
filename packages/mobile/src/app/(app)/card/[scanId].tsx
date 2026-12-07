@@ -129,6 +129,7 @@ import {
   LARGE_CANDIDATE_CARDS_KEY,
   CARD_DETAIL_HEADER_ACTION_COUNT,
   CARD_DETAIL_MENU_SHEETS,
+  CARD_DETAIL_REMOVE_ACTION,
   CARD_DETAIL_SHARE_ACTION,
   CARD_REVIEW_ACCEPT_MUTATION_KEY,
 } from "@/lib/constants/cards";
@@ -463,6 +464,7 @@ export default function CardDetailScreen() {
     ...(canMoveToLocation
       ? [{ value: "location", label: storage.data ? t("storage.moveToOtherLocation") : t("storage.moveToLocation") }]
       : []),
+    ...(reviewMode ? [] : [{ value: CARD_DETAIL_REMOVE_ACTION, label: t("cardDetail.remove") }]),
   ];
 
   usePreventRemove(isDirty && !saveDraft.isPending, ({ data }) => {
@@ -673,7 +675,9 @@ export default function CardDetailScreen() {
               {reviewMode ? null : (
                 <IconButton icon="edit" accessibilityLabel={t("cardDetail.correctCard")} onPress={() => setEditing(true)} />
               )}
-              <IconButton icon="trash" accessibilityLabel={t("cardDetail.remove")} onPress={removeWithUndo} />
+              {reviewMode ? (
+                <IconButton icon="trash" accessibilityLabel={t("cardDetail.remove")} onPress={removeWithUndo} />
+              ) : null}
               <IconButton icon="more" accessibilityLabel={t("cardDetail.actions")} onPress={() => setSheet("actions")} />
             </View>
           ) : !editing && position.isPending ? (
@@ -1154,6 +1158,11 @@ export default function CardDetailScreen() {
           if (value === CARD_DETAIL_SHARE_ACTION) {
             setSheet(null);
             shareCardLink.mutate(scanId);
+            return;
+          }
+          if (value === CARD_DETAIL_REMOVE_ACTION) {
+            setSheet(null);
+            removeWithUndo();
             return;
           }
           setSheet(CARD_DETAIL_MENU_SHEETS.find((menuSheet) => menuSheet === value) ?? null);

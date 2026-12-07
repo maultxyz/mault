@@ -1,6 +1,12 @@
 {
   "title": "Einstellungen",
   "subtitle": "Lege fest, wie deine Organisation arbeitet. Wähle einen Bereich aus, um ihn zu ändern.",
+  "groups": {
+    "organization": "Organisation",
+    "scanning": "Scannen und Sortierer",
+    "selling": "Preise und Verkauf",
+    "connections": "Verbindungen"
+  },
   "sections": {
     "general": "Allgemein",
     "organization": "Organisation",
@@ -10,7 +16,7 @@
     "notifications": "Discord",
     "integrations": "API & Webhooks",
     "pricing": "Preise",
-    "business": "Business",
+    "business": "An- & Verkauf",
     "raspberryPis": "Raspberry Pis",
     "profile": "Profilseite",
     "ledRules": "LED-Regeln",

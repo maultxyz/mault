@@ -2,37 +2,28 @@ import { getInitials } from "@magic-vault/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import Constants from "expo-constants";
 import { router } from "expo-router";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, Linking, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { Callout } from "@/components/ui/callout";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
-import { OptionSheet } from "@/components/ui/option-sheet";
 import { PageHeader } from "@/components/ui/page-header";
 import { Screen } from "@/components/ui/screen";
 import { SectionHeader } from "@/components/ui/section-header";
 import { InitialBadge } from "@/components/ui/initial-badge";
 import { Surface } from "@/components/ui/surface";
 import { useRole } from "@/hooks/use-role";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
 import { useSetupGuideEnabled } from "@/features/onboarding/api/use-setup-guide-enabled";
 import { usePublishedOrgProfileUrl } from "@/features/org-profile/api/use-published-org-profile-url";
 import { usePendingSaves } from "@/features/scanner/api/use-pending-saves";
-import { useLanguagePreference } from "@/hooks/use-language-preference";
 import { useSwitchOrg } from "@/hooks/use-org";
-import { useThemePreference } from "@/hooks/use-theme-preference";
 import { signOut, useSession } from "@/lib/auth/session";
 import { WEB_PRIVACY_POLICY_PATH, WEB_TERMS_OF_USE_PATH } from "@/lib/constants/auth";
 import { API_BASE, AUTH_PROVIDER, WEB_URL } from "@/lib/constants/config";
-import { APP_LANGUAGES, LANGUAGE_NAMES } from "@/lib/constants/i18n";
 import { SETUP_GUIDE_PATH } from "@/lib/constants/onboarding";
 import { PROFILE_INITIAL_BADGE_SIZE } from "@/lib/constants/account";
-import { THEME_PREFERENCES } from "@/lib/constants/ui";
-import type { LanguagePreference } from "@/lib/interfaces/i18n";
-import type { ThemePreference } from "@/lib/interfaces/theme";
 import { SPACING } from "@/lib/constants/theme";
 
 export default function MoreScreen() {
@@ -41,9 +32,6 @@ export default function MoreScreen() {
   const queryClient = useQueryClient();
   const { user, organizations, activeOrgId } = useSession();
   const { pendingCount } = usePendingSaves();
-  const [themePreference, setThemePreference] = useThemePreference();
-  const [languagePreference, setLanguagePreference] = useLanguagePreference();
-  const [languageOpen, setLanguageOpen] = useState(false);
 
   const switchOrg = useSwitchOrg();
   const hasBusinessTools = useHasBusinessTools();
@@ -70,7 +58,7 @@ export default function MoreScreen() {
     );
 
   return (
-    <Screen header={<PageHeader title={t("tabs.more")} onBack={() => router.back()} />}>
+    <Screen header={<PageHeader title={t("tabs.more")} />}>
       <Surface>
         <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
           <InitialBadge initials={getInitials(user?.name ?? user?.email)} tone="solid" size={PROFILE_INITIAL_BADGE_SIZE} />
@@ -175,24 +163,6 @@ export default function MoreScreen() {
         </ListGroup>
       </View>
       <View style={{ gap: SPACING.sm }}>
-        <SectionHeader title={t("account.appearance")} />
-        <Surface>
-          <SegmentedControl<ThemePreference>
-            value={themePreference}
-            onChange={setThemePreference}
-            options={THEME_PREFERENCES.map((value) => ({ value, label: t(`account.themes.${value}`) }))}
-          />
-        </Surface>
-        <ListGroup>
-          <ListRow
-            icon="language"
-            title={t("account.language")}
-            value={languagePreference === "system" ? t("account.languageSystem") : LANGUAGE_NAMES[languagePreference]}
-            onPress={() => setLanguageOpen(true)}
-          />
-        </ListGroup>
-      </View>
-      <View style={{ gap: SPACING.sm }}>
         <SectionHeader title={t("account.about")} />
         <ListGroup>
           <ListRow
@@ -233,20 +203,6 @@ export default function MoreScreen() {
           onPress={confirmSignOut}
         />
       </ListGroup>
-      <OptionSheet
-        visible={languageOpen}
-        title={t("account.language")}
-        options={[
-          { value: "system", label: t("account.languageSystem") },
-          ...APP_LANGUAGES.map((lang) => ({ value: lang, label: LANGUAGE_NAMES[lang] })),
-        ]}
-        selected={[languagePreference]}
-        onSelect={(value) => {
-          setLanguageOpen(false);
-          setLanguagePreference(value as LanguagePreference);
-        }}
-        onClose={() => setLanguageOpen(false)}
-      />
     </Screen>
   );
 }

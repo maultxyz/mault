@@ -1163,6 +1163,10 @@
         "title": "Tenez une carte dans le cadre",
         "description": "Gardez toute la carte dans le champ de la caméra et tenez-la immobile. Elle est scannée toute seule et vous pouvez mettre en pause à tout moment. Désactivez Détection auto des cartes dans les options de scan pour scanner avec le bouton."
       },
+      "photoScan": {
+        "title": "Scanner plusieurs cartes en une photo",
+        "description": "Posez plusieurs cartes à plat, puis touchez le bouton aux cartes empilées à côté du déclencheur. Une seule photo les ajoute toutes."
+      },
       "qrCode": {
         "title": "Visez un QR code pour l'ouvrir",
         "description": "Les liens partagés de collection, de rangement et d'échange s'ouvrent dans l'app, tout comme les étiquettes de rangement imprimées. Un code d'association de caméra de bureau connecte ce téléphone comme caméra du trieur."
@@ -1244,10 +1248,10 @@
   },
   "home": {
     "noOrganization": {
-      "title": "Pas encore d’organisation",
-      "description": "Créez une organisation pour commencer à scanner, ou acceptez une invitation puis vérifiez à nouveau.",
+      "title": "Bienvenue sur Mault",
+      "description": "Commencez par nommer l'espace qui contient vos collections. Si quelqu'un vous a invité, acceptez d'abord l'invitation, puis vérifiez à nouveau.",
       "refresh": "Vérifier à nouveau",
-      "create": "Créer une organisation"
+      "create": "Commencer"
     },
     "searchPlaceholder": "Rechercher des collections",
     "noSearchResultsTitle": "Aucune collection trouvée",
@@ -1309,10 +1313,10 @@
     "recentScans": "Scannées récemment",
     "seeAllStats": "Toutes les stats",
     "organizationNew": {
-      "title": "Créer une organisation",
-      "description": "Une organisation contient vos collections, vos trieuses et vos réglages. Vous pourrez y inviter d'autres personnes plus tard.",
-      "nameLabel": "Nom de l'organisation",
-      "submit": "Créer l'organisation",
+      "title": "Nommez votre espace",
+      "description": "C'est votre organisation : l'endroit où se trouvent vos collections, vos trieuses et vos réglages. Utilisez votre nom ou celui de votre boutique. Vous pourrez inviter d'autres personnes plus tard.",
+      "nameLabel": "Nom",
+      "submit": "Continuer",
       "failed": "Impossible de créer l'organisation. Réessayez."
     }
   },
@@ -2624,10 +2628,17 @@
     "deleteInPlans": "Il fait partie du plan de rangement de : {{presets}}. Il sera retiré de ces plans."
   },
   "settings": {
+    "groups": {
+      "device": "Cet appareil",
+      "organization": "Organisation",
+      "scanning": "Scan et trieuse",
+      "selling": "Prix et vente",
+      "connections": "Connexions"
+    },
     "title": "Paramètres",
     "subtitle": "Paramètres de l'organisation pour chaque scanner",
     "loadFailed": "Impossible de charger ces paramètres",
-    "entrySubtitle": "Prix, scan, image de marque et intégrations",
+    "entrySubtitle": "Apparence, scan, prix et intégrations",
     "sections": {
       "general": {
         "title": "Général",
@@ -2670,7 +2681,7 @@
         "description": "Envoie les événements de scan et de rangement à ton propre serveur"
       },
       "business": {
-        "title": "Business",
+        "title": "Achat & vente",
         "description": "Offres de rachat et droits des membres"
       },
       "raspberryPis": {
@@ -6558,6 +6569,7 @@
       "title": "Recherché",
       "offerTab": "Votre offre",
       "description": "Les cartes que ce collectionneur recherche le plus. Ajoutez celles que vous pouvez proposer.",
+      "inOffer": "Dans votre offre : {{count}}",
       "addToOffer": "Ajouter à l'offre",
       "addToOfferNamed": "Ajouter {{name}} à votre offre",
       "addedToOffer": "{{name}} ajoutée à votre offre"

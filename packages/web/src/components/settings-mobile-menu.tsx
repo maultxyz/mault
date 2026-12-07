@@ -1,3 +1,4 @@
+import { MobileSection } from "@/components/mobile-section";
 import { PlanLockTag } from "@/components/plan-lock-tag";
 import { usePlanLockedPath } from "@/hooks/use-plan-locked-path";
 import { useSettingsSections } from "@/hooks/use-settings-sections";
@@ -7,7 +8,7 @@ import {
   MOBILE_LIST_CLASS,
   MOBILE_LIST_ROW_CLASS,
 } from "@/lib/constants/nav";
-import { SETTINGS_PATHS } from "@/lib/constants/settings";
+import { SETTINGS_PATHS, SETTINGS_SECTION_GROUPS } from "@/lib/constants/settings";
 import { IconChevronRight } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -21,9 +22,17 @@ export function SettingsMobileMenu() {
   return (
     <nav
       aria-label={tCommon("a11y.settingsNavigation")}
-      className={MOBILE_LIST_CLASS}
+      className="flex flex-col gap-4"
     >
-      {sections.map((section) => {
+      {SETTINGS_SECTION_GROUPS.map((group) => {
+        const groupSections = sections.filter(
+          (section) => section.group === group,
+        );
+        if (groupSections.length === 0) return null;
+        return (
+          <MobileSection key={group} title={t(`groups.${group}`)}>
+            <div className={MOBILE_LIST_CLASS}>
+              {groupSections.map((section) => {
         const path = `${SETTINGS_PATHS.root}/${section.path}`;
         const lock = planLockFor(path);
         return (
@@ -51,6 +60,10 @@ export function SettingsMobileMenu() {
               <IconChevronRight className="size-4 shrink-0 text-foreground/70" />
             )}
           </Link>
+        );
+              })}
+            </div>
+          </MobileSection>
         );
       })}
     </nav>

@@ -73,7 +73,6 @@ export default function AppLayout() {
           <Stack.Screen name="rules/fill" />
           <Stack.Screen name="stats" />
           <Stack.Screen name="machines" />
-          <Stack.Screen name="more" />
           <Stack.Screen name="whats-new" />
           <Stack.Screen name="validate-matches" />
           <Stack.Screen name="collection-new" options={sheetOptions} />

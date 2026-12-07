@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo } from "react-native";
+import { useToast } from "@/components/ui/toast-provider";
 import {
   LOOKING_FOR_CARDS_MAX,
   catalogSearchGameKey,
@@ -34,6 +35,7 @@ import { LOOKING_FOR_CARD_SEARCH_MIN_LENGTH } from "@/lib/constants/looking-for"
 export default function LookingForCardPickerScreen() {
   const { t } = useTranslation();
   const pick = useLookingForPick();
+  const { showToast } = useToast();
   const { catalogGames, isLoading: isLoadingGames } = useCatalogGames();
   const [selectedGameKey, setSelectedGameKey] = useState<string | null>(null);
   const [pickingGame, setPickingGame] = useState(false);
@@ -58,7 +60,9 @@ export default function LookingForCardPickerScreen() {
   const toggle = (card: LookingForCard) => {
     const isPicked = pickedKeys.has(lookingForCardKey(card));
     if (!isPicked && isFull) {
-      AccessibilityInfo.announceForAccessibility(t("lookingFor.picker.limitReached", { max: LOOKING_FOR_CARDS_MAX }));
+      const limitMessage = t("lookingFor.picker.limitReached", { max: LOOKING_FOR_CARDS_MAX });
+      AccessibilityInfo.announceForAccessibility(limitMessage);
+      showToast({ message: limitMessage });
       return;
     }
     toggleLookingForCard(card);
