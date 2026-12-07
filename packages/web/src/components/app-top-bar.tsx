@@ -11,13 +11,19 @@ import { StationMenu } from "@/features/scanner/components/station-menu";
 import { OrgSwitcher } from "@/features/companies/components/org-switcher";
 import { useDesktopTitleBar } from "@/hooks/use-desktop-title-bar";
 import { DESKTOP_TITLE_BAR_CLASS } from "@/lib/constants/ui";
+import { SORTING_TARGET_HIDDEN_PATHS } from "@/lib/constants/settings";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router-dom";
 
 export function AppTopBar() {
   const { t } = useTranslation("common");
   const isDesktopTitleBar = useDesktopTitleBar();
+  const { pathname } = useLocation();
+  const showsSortingTarget = !SORTING_TARGET_HIDDEN_PATHS.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
   return (
     <header
       className={cn(
@@ -36,12 +42,16 @@ export function AppTopBar() {
         >
           <StationMenu />
           <StationAttentionButton />
-          <Separator orientation="vertical" className="mx-1 my-2.5" />
-          <span className="hidden shrink-0 text-xs text-foreground/70 lg:inline">
-            {t("topBar.sortingInto")}
-          </span>
-          <CollectionMenu />
-          <PresetMenu />
+          {showsSortingTarget && (
+            <>
+              <Separator orientation="vertical" className="mx-1 my-2.5" />
+              <span className="hidden shrink-0 text-xs text-foreground/70 lg:inline">
+                {t("topBar.sortingInto")}
+              </span>
+              <CollectionMenu />
+              <PresetMenu />
+            </>
+          )}
         </div>
       </div>
       {MATCH_VALIDATIONS_ENABLED && (

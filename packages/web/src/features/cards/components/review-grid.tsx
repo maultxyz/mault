@@ -14,6 +14,7 @@ import { REVIEW_GRID_CLASS } from "@/lib/constants/card-grid";
 import type { ReviewGridProps } from "@/lib/interfaces/cards";
 import { toast } from "@/lib/toast";
 import {
+  collectAllReviewCards,
   reviewGridAttributesOf,
   reviewGridAttributeUpdate,
   type PlayingCard,
@@ -58,6 +59,9 @@ export function ReviewGrid({
     Record<string, ReviewGridAttributes>
   >({});
   const [isConfirmingAcceptAll, setIsConfirmingAcceptAll] = useState(false);
+  const [isConfirmingAcceptEverything, setIsConfirmingAcceptEverything] =
+    useState(false);
+  const [isAcceptingEverything, setIsAcceptingEverything] = useState(false);
   const [reviewedCounts, setReviewedCounts] = useState({ accepted: 0, corrected: 0 });
   const countReviewed = (kind: "accepted" | "corrected", count: number) =>
     setReviewedCounts((previous) => ({ ...previous, [kind]: previous[kind] + count }));
@@ -123,6 +127,27 @@ export function ReviewGrid({
       false,
     );
     toast.error(t("reviewGrid.acceptFailed", { count: failed.length }));
+  };
+
+  const canAcceptEverything =
+    !!loadReviewCardPage && remaining > visibleCards.length;
+
+  const acceptEverything = async () => {
+    if (!loadReviewCardPage) return;
+    setIsAcceptingEverything(true);
+    try {
+      const everyCard = await collectAllReviewCards(
+        allCards,
+        hiddenScanIds,
+        remaining,
+        loadReviewCardPage,
+      );
+      await accept(everyCard);
+    } catch {
+      toast.error(t("reviewGrid.acceptEverythingFailed"));
+    } finally {
+      setIsAcceptingEverything(false);
+    }
   };
 
   const applyCorrection = async (
@@ -224,6 +249,18 @@ export function ReviewGrid({
           <IconChecks />
           {t("reviewGrid.acceptAll", { count: visibleCards.length })}
         </Button>
+        {canAcceptEverything && (
+          <Button
+            variant="outline"
+            disabled={isAcceptingEverything}
+            onClick={() => setIsConfirmingAcceptEverything(true)}
+          >
+            {isAcceptingEverything && (
+              <IconLoader2 className="animate-spin motion-reduce:animate-none" />
+            )}
+            {t("reviewGrid.acceptEverything", { count: remaining })}
+          </Button>
+        )}
           </>
         )}
         <Button
@@ -331,6 +368,20 @@ export function ReviewGrid({
         onConfirm={() => {
           setIsConfirmingAcceptAll(false);
           void accept(visibleCards);
+        }}
+      />
+      <ConfirmDialog
+        open={isConfirmingAcceptEverything}
+        onOpenChange={setIsConfirmingAcceptEverything}
+        title={t("reviewGrid.acceptEverythingConfirmTitle", {
+          count: remaining,
+        })}
+        description={t("reviewGrid.acceptEverythingConfirmDescription")}
+        confirmLabel={t("reviewGrid.acceptEverything", { count: remaining })}
+        cancelLabel={t("actions.cancel", { ns: "common" })}
+        onConfirm={() => {
+          setIsConfirmingAcceptEverything(false);
+          void acceptEverything();
         }}
       />
       <ReviewGridCorrectionDialog

@@ -1373,6 +1373,7 @@
     "finish": "Terminer l'entrée de stock",
     "recentCards": "Cartes récentes",
     "noRecentCards": "Aucune carte dans cette entrée de stock pour l'instant. Scannez des cartes pour les ajouter.",
+    "savingCard": "Enregistrement de la carte…",
     "finishedTitle": "Entrée de stock terminée : {{name}}",
     "finishedCards_one": "{{count}} carte",
     "finishedCards_other": "{{count}} cartes",

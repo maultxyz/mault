@@ -1373,6 +1373,7 @@
     "finish": "Finish intake",
     "recentCards": "Recent cards",
     "noRecentCards": "No cards in this intake yet. Scan cards to add them.",
+    "savingCard": "Saving card…",
     "finishedTitle": "Intake finished: {{name}}",
     "finishedCards_one": "{{count}} card",
     "finishedCards_other": "{{count}} cards",

@@ -15,6 +15,7 @@ import {
   isCardCondition,
   usesEditionStamps,
   isCardLanguage,
+  collectAllReviewCards,
   reviewGridAttributesOf,
   reviewGridAttributeUpdate,
   type ReviewGridAttributes,
@@ -63,6 +64,7 @@ export default function ReviewGridScreen() {
   const [hiddenScanIds, setHiddenScanIds] = useState<Set<string>>(new Set());
   const [acceptFailedCount, setAcceptFailedCount] = useState(0);
   const [acceptedCount, setAcceptedCount] = useState(0);
+  const [isAcceptingEverything, setIsAcceptingEverything] = useState(false);
   const [attributeDrafts, setAttributeDrafts] = useState<Record<string, ReviewGridAttributes>>({});
   const [attributePicker, setAttributePicker] = useState<ReviewGridAttributePicker | null>(null);
   const [unavailableLanguages, setUnavailableLanguages] = useState<Record<string, string>>({});
@@ -78,15 +80,16 @@ export default function ReviewGridScreen() {
       return next;
     });
 
+  const loadReviewCardPage = storageGuid
+    ? (page: number) => loadStorageReviewCardPage(storageGuid, page)
+    : guid
+      ? (page: number) => loadCollectionReviewCardPage(guid, page)
+      : undefined;
   const autoCheck = useReviewAutoCheck({
     cards: review.data?.cards ?? [],
     hiddenScanIds,
     remainingTotal: review.data?.total ?? 0,
-    loadReviewCardPage: storageGuid
-      ? (page) => loadStorageReviewCardPage(storageGuid, page)
-      : guid
-        ? (page) => loadCollectionReviewCardPage(guid, page)
-        : undefined,
+    loadReviewCardPage,
     onConfirmed: (scanIds) => {
       updateSet(setHiddenScanIds, scanIds, true);
       setAcceptedCount((previous) => previous + scanIds.length);
@@ -143,6 +146,32 @@ export default function ReviewGridScreen() {
       [
         { text: t("common.cancel"), style: "cancel" },
         { text: t("reviewGrid.acceptAll", { count: cardsToAccept.length }), onPress: () => void accept(cardsToAccept) },
+      ],
+    );
+  };
+
+  const canAcceptEverything = !!loadReviewCardPage && remaining > visibleCards.length;
+
+  const acceptEverything = async () => {
+    if (!loadReviewCardPage) return;
+    setIsAcceptingEverything(true);
+    try {
+      const everyCard = await collectAllReviewCards(cards, hiddenScanIds, remaining, loadReviewCardPage);
+      await accept(everyCard);
+    } catch {
+      Alert.alert(t("reviewGrid.acceptEverythingFailed"));
+    } finally {
+      setIsAcceptingEverything(false);
+    }
+  };
+
+  const confirmAcceptEverything = () => {
+    Alert.alert(
+      t("reviewGrid.acceptEverythingConfirmTitle", { count: remaining }),
+      t("reviewGrid.acceptEverythingConfirmDescription"),
+      [
+        { text: t("common.cancel"), style: "cancel" },
+        { text: t("reviewGrid.acceptEverything", { count: remaining }), onPress: () => void acceptEverything() },
       ],
     );
   };
@@ -304,6 +333,15 @@ export default function ReviewGridScreen() {
                 icon="checkAll"
                 label={t("reviewGrid.acceptAll", { count: visibleCards.length })}
                 onPress={confirmAcceptAll}
+              />
+            ) : null}
+            {canAcceptEverything ? (
+              <Button
+                variant="secondary"
+                label={t("reviewGrid.acceptEverything", { count: remaining })}
+                loading={isAcceptingEverything}
+                disabled={isAcceptingEverything}
+                onPress={confirmAcceptEverything}
               />
             ) : null}
             {review.isError ? (

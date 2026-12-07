@@ -1373,6 +1373,7 @@
     "finish": "Wareneingang abschließen",
     "recentCards": "Letzte Karten",
     "noRecentCards": "Noch keine Karten in diesem Wareneingang. Scanne Karten, um sie hinzuzufügen.",
+    "savingCard": "Karte wird gespeichert…",
     "finishedTitle": "Wareneingang abgeschlossen: {{name}}",
     "finishedCards_one": "{{count}} Karte",
     "finishedCards_other": "{{count}} Karten",
