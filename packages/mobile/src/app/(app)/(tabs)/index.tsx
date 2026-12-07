@@ -47,7 +47,7 @@ export default function HomeScreen() {
   const locks = useScanLocks();
   const isScreenFocused = useIsFocused();
   const isAnyScannerRunning = Object.keys(locks).length > 0;
-  const overview = useQuery(orgOverviewQueryOptions(orgId, isScreenFocused));
+  const overview = useQuery(orgOverviewQueryOptions(orgId));
   const summary = useQuery(widgetSummaryQueryOptions(orgId, isAnyScannerRunning));
   const collections = useQuery(collectionsQueryOptions(orgId));
   const pendingTradeOffers = useQuery(pendingTradeOffersQueryOptions(orgId));

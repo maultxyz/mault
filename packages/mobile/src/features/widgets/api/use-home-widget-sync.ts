@@ -51,7 +51,7 @@ export function useHomeWidgetSync(): void {
   const orgId = useActiveOrgId();
   const pricing = usePricing();
   const isWidgetDataEnabled = HOME_WIDGETS_SUPPORTED && !!orgId;
-  const { data: overview } = useQuery({ ...orgOverviewQueryOptions(orgId, false), enabled: isWidgetDataEnabled });
+  const { data: overview } = useQuery({ ...orgOverviewQueryOptions(orgId), enabled: isWidgetDataEnabled });
   const { data: tradeOffers } = useQuery({ ...pendingTradeOffersQueryOptions(orgId), enabled: isWidgetDataEnabled });
   const alerts = useAppAlerts();
   const locks = useScanLocks();

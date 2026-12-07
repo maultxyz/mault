@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { router, useIsFocused } from "expo-router";
+import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, View } from "react-native";
@@ -47,8 +47,7 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
   const [search, setSearch] = useState("");
   const locks = useScanLocks();
   const { collection: scanTarget, collections: allCollections, collectionsQuery } = useScanTarget();
-  const isScreenFocused = useIsFocused();
-  const overview = useQuery(orgOverviewQueryOptions(orgId, isScreenFocused));
+  const overview = useQuery(orgOverviewQueryOptions(orgId));
   const [valueMode, setValueMode] = useState<LibraryValueMode>("value");
   const widgetSummary = useQuery({
     ...widgetSummaryQueryOptions(orgId, Object.keys(locks).length > 0),
