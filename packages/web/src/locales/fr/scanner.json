@@ -989,6 +989,8 @@
       "searchMatches": "Chercher",
       "removed": "{{name}} retirée",
       "removedFromBin": "{{name}} retirée. Sors-la du bac {{bin}}.",
+      "hide": "Masquer",
+      "hideHint": "Masque cette carte jusqu'au prochain scan. Un glissement sur le côté la masque aussi.",
       "waitForSave": "Disponible une fois enregistrée",
       "saveState": {
         "saving": "Enregistrement",

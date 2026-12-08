@@ -9,7 +9,7 @@ import type { StatTileSkeletonProps } from "@/lib/interfaces/ui";
 export function StatTileSkeleton({ hasIcon = true, hasHint = true }: StatTileSkeletonProps) {
   const colors = useTheme();
   return (
-    <View style={{ width: "50%", paddingHorizontal: SPACING.xs }}>
+    <View style={{ flexGrow: 1, flexBasis: "50%", paddingHorizontal: SPACING.xs }}>
       <View style={{ padding: SPACING.lg, gap: SPACING.md, borderRadius: SURFACE_RADIUS, backgroundColor: colors.card }}>
         {hasIcon ? <Skeleton width={ICON_BADGE_SIZE} height={ICON_BADGE_SIZE} radius={RADIUS.full} /> : null}
         <View style={{ gap: 2 }}>

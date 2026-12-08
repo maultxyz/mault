@@ -42,7 +42,7 @@ export function StatTile({ label, value, exactValue, hint, icon, onPress }: Stat
     </>
   );
   return (
-    <View style={{ width: "50%", paddingHorizontal: SPACING.xs }}>
+    <View style={{ flexGrow: 1, flexBasis: "50%", paddingHorizontal: SPACING.xs }}>
       {onPress ? (
         <Pressable
           accessibilityRole="button"

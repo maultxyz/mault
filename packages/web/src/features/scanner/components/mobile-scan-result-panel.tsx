@@ -1,6 +1,7 @@
 import { CardImage } from "@/components/card-image";
 import { MobileScanAlternatives } from "@/features/scanner/components/mobile-scan-alternatives";
 import { ScanGiftWrap } from "@/features/scanner/components/scan-gift-wrap";
+import { useSwipeToDismiss } from "@/features/scanner/api/use-swipe-to-dismiss";
 import { useWrappedScanGiftReveal } from "@/features/scanner/lib/scan-gift-reveal-store";
 import { useFoilOptions } from "@/features/cards/api/use-foil-options";
 import { usePriceSource } from "@/hooks/use-price-source";
@@ -25,6 +26,7 @@ export function MobileScanResultPanel({
   onUndo,
   onRetry,
   onPickAlternative,
+  onDismiss,
 }: MobileScanResultPanelProps) {
   const { t } = useTranslation("scanner");
   const { t: tCards } = useTranslation("cards");
@@ -60,6 +62,7 @@ export function MobileScanResultPanel({
         .join(" · ")
     : null;
   const SaveStateIcon = SCAN_SAVE_STATE_ICONS[entry.saveState];
+  const swipe = useSwipeToDismiss(onDismiss);
 
   return (
     <div
@@ -67,7 +70,13 @@ export function MobileScanResultPanel({
         MOBILE_SCAN_PANEL_CLASS,
         "flex flex-col gap-2 border-2 border-transparent",
         (isUnsure || !card) && "border-warning",
+        !swipe.isDragging && "transition-[translate,opacity] duration-200 motion-reduce:transition-none",
       )}
+      style={{
+        translate: `${swipe.offset}px 0`,
+        opacity: 1 - Math.min(Math.abs(swipe.offset) / window.innerWidth, 1),
+      }}
+      onTransitionEnd={swipe.onTransitionEnd}
     >
       {(isUnsure || !card) && (
         <p className="flex items-center gap-1.5 text-sm font-semibold">
@@ -75,7 +84,7 @@ export function MobileScanResultPanel({
           {card ? t("mobileScan.result.checkMatch") : t("mobileScan.panel.unmatchedTitle")}
         </p>
       )}
-      <div className="flex items-center gap-3">
+      <div className="flex touch-pan-y items-center gap-3 select-none" {...swipe.surfaceHandlers}>
         <span className="relative block aspect-[5/7] w-13 shrink-0 overflow-hidden rounded-sm">
           <CardImage
             src={card ? (card.image?.small ?? card.image?.normal) : entry.capturedImageUrl}
@@ -151,6 +160,14 @@ export function MobileScanResultPanel({
             </button>
           </>
         )}
+        <button
+          type="button"
+          title={t("mobileScan.panel.hideHint")}
+          onClick={onDismiss}
+          className={MOBILE_SCAN_ACTION_CLASS}
+        >
+          {t("mobileScan.panel.hide")}
+        </button>
       </div>
     </div>
   );

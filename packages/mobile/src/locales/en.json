@@ -72,7 +72,6 @@
       "email-in-use": "An account with that email already exists. Sign in instead.",
       "sign-up-failed": "Couldn't create your account. Try again.",
       "invite-required": "This server only accepts new accounts with an invitation. Ask an organization owner to invite your email."
-
     },
     "createAccount": "New to Mault? Create an account",
     "forgotPassword": "Forgot password?",
@@ -1044,6 +1043,8 @@
       "swapFailed": "Couldn't change the card. Try again.",
       "removed": "Removed {{name}}",
       "removedFromBin": "Removed {{name}}. Take it out of bin {{bin}}.",
+      "hide": "Hide",
+      "hideHint": "Hides this card until the next scan. You can also swipe it away.",
       "waitForSave": "Available once it's saved",
       "saveState": {
         "saving": "Saving",
@@ -1583,6 +1584,8 @@
     "condition": "Condition",
     "language": "Language",
     "allLanguages": "All languages",
+    "allSets": "All sets",
+    "searchSets": "Search sets",
     "conditions": {
       "NM": "Near Mint (NM)",
       "LP": "Lightly Played (LP)",
@@ -5467,29 +5470,17 @@
     "overview": {
       "cards_one": "{{count}} card",
       "cards_other": "{{count}} cards",
-      "now": {
-        "heading": "Right now"
-      },
       "tiles": {
-        "openIntake": "Open intakes",
-        "openPicks": "Open picks",
-        "cardsToPick": "Cards to pick",
-        "readyToComplete_one": "{{count}} ready to complete",
-        "readyToComplete_other": "{{count}} ready to complete",
-        "requests_one": "{{count}} request",
-        "requests_other": "{{count}} requests",
-        "beingPicked_one": "{{count}} being picked",
-        "beingPicked_other": "{{count}} being picked",
         "soldCards": "Cards sold",
         "perDay": "{{count}} a day on average",
         "revenue": "Revenue",
-        "averageSale": "{{value}} per card",
         "profit": "Profit",
         "costOfSold": "{{value}} cost of sold",
         "marketplaceListed": "Listed on {{marketplace}}",
         "marketplaceRecentlyListed": "{{count}} in the last {{hours}} hours",
         "readyToList": "Ready to list",
-        "notReadyToList": "{{count}} not marked ready"
+        "notReadyToList": "{{count}} not marked ready",
+        "soldCount": "{{cards}} sold"
       },
       "sales": {
         "heading": "Last {{days}} days",
@@ -5501,7 +5492,6 @@
         "today": "Today"
       },
       "attention": {
-        "heading": "Needs attention",
         "readyForPickup": {
           "title_one": "{{count}} reservation ready for pickup",
           "title_other": "{{count}} reservations ready for pickup",
@@ -5527,38 +5517,34 @@
           "detail": "Nothing needs your attention right now."
         }
       },
-      "reservationsChart": {
-        "title": "Reservations by stage",
-        "none": "No open reservations.",
-        "requests_one": "Request",
-        "requests_other": "Requests"
-      },
-      "intake": {
-        "empty": "No open intakes.",
-        "link": "Go to intakes"
-      },
       "picks": {
-        "empty": "No open picks.",
-        "progress": "{{picked}} of {{total}} picked",
-        "link": "Go to picks"
+        "progress": "{{picked}} of {{total}} picked"
       },
       "margin": {
-        "heading": "Inventory margin",
         "costBasis": "Cost basis",
         "unrealizedProfit": "Unrealized profit",
-        "sellValueHint": "Sells for {{value}}",
-        "marginPercent": "Margin",
-        "marginHint": "Against sell price"
+        "sellValueHint": "Sells for {{value}}"
       },
       "catalogs": {
         "summary_one": "{{count}} catalog customers can browse",
         "summary_other": "{{count}} catalogs customers can browse",
-        "link": "Go to catalogs"
+        "loadFailed": "Couldn't load your catalogs"
       },
       "listing": {
         "heading": "Cards to list",
         "description": "Only cards marked Ready to list are offered to your marketplaces. Open a collection, select cards and add the Ready to list tag.",
         "collectionCounts": "{{ready}} ready · {{notReady}} not ready · {{listed}} listed"
+      },
+      "stock": {
+        "heading": "Your stock",
+        "profitIfSoldMargin": "{{percent}}% margin at your selling prices",
+        "loadFailed": "Couldn't load your stock value"
+      },
+      "todo": {
+        "heading": "To do"
+      },
+      "setup": {
+        "heading": "Setup"
       }
     },
     "views": {

@@ -117,6 +117,7 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
       saveState: "saved",
     }));
   }, [isHostSession, localSessionScans, activeCollection, sessionScanCount, latestCardsPage]);
+  const [dismissedScanId, setDismissedScanId] = useState<string | null>(null);
   const latestScan = sessionScans.find((entry) => entry.saveState !== "removed") ?? null;
   const sessionSummary = useMemo(
     () =>
@@ -410,52 +411,13 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
               <IconDots className="size-5" />
             </button>
           </div>
+          {activeCollection && !isRemoveModeActive && <MobileScanSessionChips />}
           {activeCollection && (
             <MobileScanBuyChip
               collectionGuid={activeCollection.guid}
               isRemoveModeActive={isRemoveModeActive}
             />
           )}
-        </div>
-
-        <div
-          className={cn(
-            "flex flex-col gap-3 px-4 pt-6 pb-[calc(var(--mobile-nav-space,0px)+1rem)]",
-            MOBILE_SCAN_BOTTOM_SCRIM_CLASS,
-          )}
-        >
-          <div role="status" aria-live="polite">
-            <MobileScanNoticeStack notices={notices} />
-          </div>
-          {showsEmergencyStop && (
-            <div className="flex">
-              <Button
-                variant="destructive"
-                className="pointer-events-auto"
-                onClick={chrome.onEmergencyStop}
-              >
-                <IconHandStop />
-                {t("emergencyStop.stop")}
-              </Button>
-            </div>
-          )}
-          <div role="status" aria-live="polite">
-            {latestScan && activeCollection && !isRemoveModeActive && (
-              <MobileScanResultPanel
-                entry={latestScan}
-                canRetry={!!activeCollection && !retryUnmatched.isRetrying}
-                canChange={canFixScanInPlace(latestScan.saveState)}
-                showsAlternatives={
-                  latestScan.lowConfidence || alternativesOpenScanId === latestScan.scanId
-                }
-                isSwapping={false}
-                onFix={() => fixScan(latestScan)}
-                onUndo={() => undoScan(latestScan)}
-                onRetry={() => void retryUnmatched.start([latestScan.scanId])}
-                onPickAlternative={(card) => swapToAlternative(latestScan, card)}
-              />
-            )}
-          </div>
           <div className="flex justify-center">
             <span
               role="status"
@@ -471,7 +433,48 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
               <span className="truncate">{statusText}</span>
             </span>
           </div>
-          {activeCollection && !isRemoveModeActive && <MobileScanSessionChips />}
+          <div role="status" aria-live="polite">
+            <MobileScanNoticeStack notices={notices} />
+          </div>
+        </div>
+
+        <div
+          className={cn(
+            "flex flex-col gap-3 px-4 pt-6 pb-[calc(var(--mobile-nav-space,0px)+1rem)]",
+            MOBILE_SCAN_BOTTOM_SCRIM_CLASS,
+          )}
+        >
+          {showsEmergencyStop && (
+            <div className="flex">
+              <Button
+                variant="destructive"
+                className="pointer-events-auto"
+                onClick={chrome.onEmergencyStop}
+              >
+                <IconHandStop />
+                {t("emergencyStop.stop")}
+              </Button>
+            </div>
+          )}
+          <div role="status" aria-live="polite">
+            {latestScan && activeCollection && !isRemoveModeActive && latestScan.scanId !== dismissedScanId && (
+              <MobileScanResultPanel
+                key={latestScan.scanId}
+                entry={latestScan}
+                canRetry={!!activeCollection && !retryUnmatched.isRetrying}
+                canChange={canFixScanInPlace(latestScan.saveState)}
+                showsAlternatives={
+                  latestScan.lowConfidence || alternativesOpenScanId === latestScan.scanId
+                }
+                isSwapping={false}
+                onFix={() => fixScan(latestScan)}
+                onUndo={() => undoScan(latestScan)}
+                onRetry={() => void retryUnmatched.start([latestScan.scanId])}
+                onPickAlternative={(card) => swapToAlternative(latestScan, card)}
+                onDismiss={() => setDismissedScanId(latestScan.scanId)}
+              />
+            )}
+          </div>
           <div className="flex items-center gap-3">
             <div className="flex min-w-0 flex-1 items-center justify-start">
               {(sessionSummary.count > 0 || pendingCount > 0) && (

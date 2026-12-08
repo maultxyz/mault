@@ -1,5 +1,9 @@
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 import { canFixScanInPlace, MISSING_PRICE_TEXT } from "@magic-vault/shared";
 import { CardArt } from "@/components/cards/card-art";
 import { AppText } from "@/components/ui/app-text";
@@ -12,7 +16,14 @@ import { usePricing } from "@/hooks/use-pricing";
 import { useTheme } from "@/hooks/use-theme";
 import { cardArtSources } from "@/lib/card-art";
 import { CARD_ASPECT_RATIO } from "@/lib/constants/collections";
-import { SCAN_RESULT_PANEL_ART_WIDTH } from "@/lib/constants/scanner";
+import {
+  SCAN_RESULT_PANEL_ART_WIDTH,
+  SCAN_RESULT_PANEL_DISMISS_DISTANCE,
+  SCAN_RESULT_PANEL_DISMISS_MS,
+  SCAN_RESULT_PANEL_DISMISS_VELOCITY,
+  SCAN_RESULT_PANEL_SWIPE_ACTIVATION_OFFSET,
+  SCAN_RESULT_PANEL_SWIPE_FAIL_OFFSET,
+} from "@/lib/constants/scanner";
 import { CARD_THUMBNAIL_RADIUS, RADIUS, SPACING } from "@/lib/constants/theme";
 import type { ScanResultPanelProps } from "@/lib/interfaces/scanner";
 import { absoluteUrl } from "@/lib/url";
@@ -29,6 +40,7 @@ export function ScanResultPanel({
   onRetry,
   onSearchByName,
   onPickAlternative,
+  onDismiss,
 }: ScanResultPanelProps) {
   const { t } = useTranslation();
   const colors = useTheme();
@@ -51,17 +63,50 @@ export function ScanResultPanel({
     ? cardArtSources(card.image)
     : { imageUrl: absoluteUrl(entry.capturedImageUrl), placeholderUrl: null };
   const binLabel = entry.binNumber != null ? t("scan.panel.bin", { number: entry.binNumber }) : null;
+  const { width: screenWidth } = useWindowDimensions();
+  const reduceMotion = useReducedMotion();
+  const swipeOffset = useSharedValue(0);
+  useEffect(() => {
+    swipeOffset.value = 0;
+  }, [entry.scanId, swipeOffset]);
+  const swipeToDismiss = Gesture.Pan()
+    .activeOffsetX([-SCAN_RESULT_PANEL_SWIPE_ACTIVATION_OFFSET, SCAN_RESULT_PANEL_SWIPE_ACTIVATION_OFFSET])
+    .failOffsetY([-SCAN_RESULT_PANEL_SWIPE_FAIL_OFFSET, SCAN_RESULT_PANEL_SWIPE_FAIL_OFFSET])
+    .onUpdate((event) => {
+      swipeOffset.value = event.translationX;
+    })
+    .onEnd((event) => {
+      const isDismissed =
+        Math.abs(event.translationX) > SCAN_RESULT_PANEL_DISMISS_DISTANCE ||
+        Math.abs(event.velocityX) > SCAN_RESULT_PANEL_DISMISS_VELOCITY;
+      if (!isDismissed) {
+        swipeOffset.value = reduceMotion ? 0 : withSpring(0);
+        return;
+      }
+      if (reduceMotion) {
+        scheduleOnRN(onDismiss);
+        return;
+      }
+      const direction = Math.sign(event.translationX || event.velocityX);
+      swipeOffset.value = withTiming(direction * screenWidth, { duration: SCAN_RESULT_PANEL_DISMISS_MS }, (finished) => {
+        if (finished) scheduleOnRN(onDismiss);
+      });
+    });
+  const swipeStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: swipeOffset.value }],
+    opacity: 1 - Math.min(Math.abs(swipeOffset.value) / screenWidth, 1),
+  }));
 
   return (
-    <View
-      style={{
+    <Animated.View
+      style={[swipeStyle, {
         gap: SPACING.sm,
         padding: SPACING.md,
         borderRadius: RADIUS.md,
         backgroundColor: colors.cameraScrim,
         borderWidth: 2,
         borderColor: isUnsure || !card ? colors.warning : "transparent",
-      }}
+      }]}
     >
       {isUnsure || !card ? (
         <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
@@ -71,62 +116,64 @@ export function ScanResultPanel({
           </AppText>
         </View>
       ) : null}
-      <View
-        accessible
-        accessibilityLabel={[
-          card ? card.name : t("scan.panel.unmatchedTitle"),
-          printingText,
-          detailText,
-          binLabel,
-          t(`scan.panel.saveState.${entry.saveState}`),
-        ]
-          .filter(Boolean)
-          .join(", ")}
-        style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}
-      >
-        <ScanGiftWrap scanId={entry.scanId} isVisible={isVisible}>
-          <CardArt
-            {...art}
-            accessible={false}
-            contentFit="cover"
-            style={{
-              width: SCAN_RESULT_PANEL_ART_WIDTH,
-              aspectRatio: CARD_ASPECT_RATIO,
-              borderRadius: CARD_THUMBNAIL_RADIUS,
-            }}
-          />
-        </ScanGiftWrap>
-        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-          {card ? (
-            <AppText size="base" weight="semibold" numberOfLines={1} style={{ color: colors.onCamera }}>
-              {card.name}
+      <GestureDetector gesture={swipeToDismiss}>
+        <View
+          accessible
+          accessibilityLabel={[
+            card ? card.name : t("scan.panel.unmatchedTitle"),
+            printingText,
+            detailText,
+            binLabel,
+            t(`scan.panel.saveState.${entry.saveState}`),
+          ]
+            .filter(Boolean)
+            .join(", ")}
+          style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}
+        >
+          <ScanGiftWrap scanId={entry.scanId} isVisible={isVisible}>
+            <CardArt
+              {...art}
+              accessible={false}
+              contentFit="cover"
+              style={{
+                width: SCAN_RESULT_PANEL_ART_WIDTH,
+                aspectRatio: CARD_ASPECT_RATIO,
+                borderRadius: CARD_THUMBNAIL_RADIUS,
+              }}
+            />
+          </ScanGiftWrap>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            {card ? (
+              <AppText size="base" weight="semibold" numberOfLines={1} style={{ color: colors.onCamera }}>
+                {card.name}
+              </AppText>
+            ) : null}
+            <AppText size="xs" numberOfLines={card ? 1 : 2} style={{ color: colors.onCamera }}>
+              {printingText}
             </AppText>
-          ) : null}
-          <AppText size="xs" numberOfLines={card ? 1 : 2} style={{ color: colors.onCamera }}>
-            {printingText}
-          </AppText>
-          {detailText ? (
-            <AppText size="xs" numberOfLines={1} style={{ color: colors.onCamera, fontVariant: ["tabular-nums"] }}>
-              {detailText}
-            </AppText>
-          ) : null}
-          <ScanSaveStateLine entry={entry} />
-        </View>
-        {binLabel ? (
-          <View
-            style={{
-              paddingHorizontal: SPACING.md,
-              paddingVertical: SPACING.xs,
-              borderRadius: RADIUS.sm,
-              backgroundColor: colors.primary,
-            }}
-          >
-            <AppText size="xl" weight="bold" style={{ color: colors.primaryForeground, fontVariant: ["tabular-nums"] }}>
-              {binLabel}
-            </AppText>
+            {detailText ? (
+              <AppText size="xs" numberOfLines={1} style={{ color: colors.onCamera, fontVariant: ["tabular-nums"] }}>
+                {detailText}
+              </AppText>
+            ) : null}
+            <ScanSaveStateLine entry={entry} />
           </View>
-        ) : null}
-      </View>
+          {binLabel ? (
+            <View
+              style={{
+                paddingHorizontal: SPACING.md,
+                paddingVertical: SPACING.xs,
+                borderRadius: RADIUS.sm,
+                backgroundColor: colors.primary,
+              }}
+            >
+              <AppText size="xl" weight="bold" style={{ color: colors.primaryForeground, fontVariant: ["tabular-nums"] }}>
+                {binLabel}
+              </AppText>
+            </View>
+          ) : null}
+        </View>
+      </GestureDetector>
       {card && showsAlternatives && entry.alternatives.length > 0 ? (
         <ScanResultAlternatives
           alternatives={entry.alternatives}
@@ -162,7 +209,8 @@ export function ScanResultPanel({
             />
           </>
         )}
+        <CameraNoticeAction label={t("scan.panel.hide")} accessibilityHint={t("scan.panel.hideHint")} onPress={onDismiss} />
       </View>
-    </View>
+    </Animated.View>
   );
 }

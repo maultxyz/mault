@@ -14,6 +14,8 @@ export const BUSINESS_ORDERS_QUERY_KEY = [...BUSINESS_QUERY_KEY, "orders"] as co
 export const BUSINESS_INTAKE_QUERY_KEY = [...BUSINESS_QUERY_KEY, "intake"] as const;
 export const BUSINESS_CARD_PRICING_QUERY_KEY = [...BUSINESS_QUERY_KEY, "card-pricing"] as const;
 export const BUSINESS_LIST_PAGE_SIZE = 30;
+export const BUSINESS_STATUS_FILTER_ALL = "all";
+export const BUSINESS_STATUS_SEGMENTED_MAX_OPTIONS = 4;
 export const INTAKE_LOT_CARDS_PAGE_SIZE = 50;
 export const BUSINESS_OVERVIEW_VIEW = "overview";
 export const BUSINESS_INTAKE_VIEW = "intake";
@@ -168,9 +170,10 @@ export const BUSINESS_TIPS_TOPIC_BY_VIEW: Record<(typeof BUSINESS_VIEWS)[number]
   [BUSINESS_SALES_VIEW]: "sales",
   [BUSINESS_CATALOGS_VIEW]: "catalogs",
 };
-export const BUSINESS_OVERVIEW_SKELETON_NOW_TILE_COUNT = 4;
+export const BUSINESS_OVERVIEW_BAND_GAP = SPACING.xxl + SPACING.lg;
+export const BUSINESS_OVERVIEW_SECTION_GAP = SPACING.xl;
 export const BUSINESS_OVERVIEW_SKELETON_SALES_TILE_COUNT = 2;
-export const BUSINESS_OVERVIEW_SKELETON_HIGHLIGHT_COUNT = 2;
+export const BUSINESS_OVERVIEW_SKELETON_TODO_ROW_COUNT = 2;
 
 export const REPRICE_ROUTE = "/business/reprice";
 export const REPRICE_QUERY_KEY = [...BUSINESS_QUERY_KEY, "reprice"] as const;

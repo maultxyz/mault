@@ -159,16 +159,24 @@
       "value": "Bestandswert",
       "profitIfSold": "Gewinn bei Verkauf",
       "profitIfSoldMargin": "{{percent}} % Marge zu deinen Verkaufspreisen",
-      "chartTitle": "Bestandswert im Zeitverlauf"
+      "chartTitle": "Bestandswert im Zeitverlauf",
+      "loadFailed": "Lagerwert konnte nicht geladen werden"
     },
-    "goTo": {
-      "heading": "Gehe zu",
-      "intake": "Karten von Kundschaft und Händlern ankaufen",
-      "picks": "Verkaufte Karten heraussuchen und Bestellungen abschließen",
-      "reservations": "Karten, die Kundschaft zurücklegen lassen will",
-      "sales": "Jede verkaufte Karte mit Kosten und Gewinn",
-      "pricing": "Marktpreise, Verkaufsregeln und deine Ankaufsliste",
-      "catalogs": "Seiten, auf denen Kundschaft stöbern und bestellen kann"
+    "picks": {
+      "progress": "{{picked}} von {{total}} gepickt"
+    },
+    "listing": {
+      "heading": "Karten zum Einstellen",
+      "description": "Nur Karten mit der Markierung Bereit zum Einstellen werden deinen Marktplätzen angeboten. Öffne eine Sammlung, wähle Karten aus und füge das Tag Bereit zum Einstellen hinzu.",
+      "collectionCounts": "{{ready}} bereit · {{notReady}} nicht bereit · {{listed}} eingestellt"
+    },
+    "catalogs": {
+      "summary_one": "{{count}} Katalog für Kunden",
+      "summary_other": "{{count}} Kataloge für Kunden",
+      "loadFailed": "Kataloge konnten nicht geladen werden"
+    },
+    "setup": {
+      "heading": "Einrichtung"
     }
   },
   "views": {

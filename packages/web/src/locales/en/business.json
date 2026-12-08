@@ -159,16 +159,24 @@
       "value": "Stock value",
       "profitIfSold": "Profit if sold",
       "profitIfSoldMargin": "{{percent}}% margin at your selling prices",
-      "chartTitle": "Stock value over time"
+      "chartTitle": "Stock value over time",
+      "loadFailed": "Couldn't load your stock value"
     },
-    "goTo": {
-      "heading": "Go to",
-      "intake": "Buy cards from customers and vendors",
-      "picks": "Pull sold cards and complete orders",
-      "reservations": "Cards customers asked you to hold",
-      "sales": "Every card you sold, with cost and profit",
-      "pricing": "Market prices, selling rules and your buylist",
-      "catalogs": "Pages customers can browse and order from"
+    "picks": {
+      "progress": "{{picked}} of {{total}} picked"
+    },
+    "listing": {
+      "heading": "Cards to list",
+      "description": "Only cards marked Ready to list are offered to your marketplaces. Open a collection, select cards and add the Ready to list tag.",
+      "collectionCounts": "{{ready}} ready · {{notReady}} not ready · {{listed}} listed"
+    },
+    "catalogs": {
+      "summary_one": "{{count}} catalog customers can browse",
+      "summary_other": "{{count}} catalogs customers can browse",
+      "loadFailed": "Couldn't load your catalogs"
+    },
+    "setup": {
+      "heading": "Setup"
     }
   },
   "views": {

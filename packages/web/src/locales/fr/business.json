@@ -159,16 +159,24 @@
       "value": "Valeur du stock",
       "profitIfSold": "Bénéfice si vendu",
       "profitIfSoldMargin": "Marge de {{percent}} % à vos prix de vente",
-      "chartTitle": "Valeur du stock dans le temps"
+      "chartTitle": "Valeur du stock dans le temps",
+      "loadFailed": "Impossible de charger la valeur de votre stock"
     },
-    "goTo": {
-      "heading": "Aller à",
-      "intake": "Achetez des cartes à vos clients et fournisseurs",
-      "picks": "Sortez les cartes vendues et terminez les commandes",
-      "reservations": "Cartes que vos clients vous ont demandé de réserver",
-      "sales": "Chaque carte vendue, avec son coût et son bénéfice",
-      "pricing": "Prix du marché, règles de vente et liste de rachat",
-      "catalogs": "Pages où vos clients peuvent parcourir et commander"
+    "picks": {
+      "progress": "{{picked}} sur {{total}} préparées"
+    },
+    "listing": {
+      "heading": "Cartes à mettre en vente",
+      "description": "Seules les cartes marquées Prête à mettre en vente sont proposées à vos places de marché. Ouvrez une collection, sélectionnez des cartes et ajoutez le tag Prête à mettre en vente.",
+      "collectionCounts": "{{ready}} prêtes · {{notReady}} non prêtes · {{listed}} en vente"
+    },
+    "catalogs": {
+      "summary_one": "{{count}} catalogue pour vos clients",
+      "summary_other": "{{count}} catalogues pour vos clients",
+      "loadFailed": "Impossible de charger vos catalogues"
+    },
+    "setup": {
+      "heading": "Configuration"
     }
   },
   "views": {

@@ -989,6 +989,8 @@
       "searchMatches": "Search",
       "removed": "Removed {{name}}",
       "removedFromBin": "Removed {{name}}. Take it out of bin {{bin}}.",
+      "hide": "Hide",
+      "hideHint": "Hides this card until the next scan. You can also swipe it away.",
       "waitForSave": "Available once it's saved",
       "saveState": {
         "saving": "Saving",

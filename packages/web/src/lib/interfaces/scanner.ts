@@ -52,7 +52,7 @@ import type {
   CardTextSearchResult,
   PiHostSummary,
 } from "@magic-vault/shared";
-import type { ComponentProps, ReactNode, RefObject } from "react";
+import type { ComponentProps, DOMAttributes, ReactNode, RefObject } from "react";
 import type {
   PreTestHook,
   SorterLimitReason,
@@ -261,6 +261,24 @@ export interface MobileScanResultPanelProps {
   onUndo: () => void;
   onRetry: () => void;
   onPickAlternative: (card: PlayingCardWithDistance) => void;
+  onDismiss: () => void;
+}
+
+export interface SwipeToDismissPointerStart {
+  pointerId: number;
+  x: number;
+  y: number;
+  axis: "x" | "y" | null;
+}
+
+export interface SwipeToDismissState {
+  offset: number;
+  isDragging: boolean;
+  surfaceHandlers: Pick<
+    DOMAttributes<HTMLElement>,
+    "onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointerCancel"
+  >;
+  onTransitionEnd: () => void;
 }
 
 export interface MobileScanAlternativesProps {

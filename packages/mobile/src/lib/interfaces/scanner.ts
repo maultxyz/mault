@@ -568,6 +568,7 @@ export interface ScanResultPanelProps {
   onRetry: () => void;
   onSearchByName: () => void;
   onPickAlternative: (card: PlayingCardWithDistance) => void;
+  onDismiss: () => void;
 }
 
 export interface ScanResultAlternativesProps {
