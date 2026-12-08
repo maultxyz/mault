@@ -114,6 +114,8 @@ export const SORTING_MODE_DESCRIPTION_ID = "sorting-mode-description";
 export const SORTING_MODE_SUMMARY_ID = "sorting-mode-summary";
 export const AUTO_ASSIGN_FIELD_SELECT_ID = "auto-assign-field";
 export const RESET_AUTO_ASSIGN_HINT_ID = "reset-auto-assign-hint";
+export const ALPHABET_IGNORED_WORDS_INPUT_ID = "alphabet-ignored-words";
+export const ALPHABET_IGNORED_WORDS_DESCRIPTION_ID = "alphabet-ignored-words-description";
 
 export const SORTING_RULES_BUILDER_FLAG: FeatureFlagKey = "sortingRulesBuilder";
 export const RULE_GROUP_MAX_NESTING = 2;

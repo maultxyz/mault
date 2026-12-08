@@ -1002,6 +1002,14 @@
       "lookingForList": {
         "name": "Suchliste",
         "description": "Inhaber und Admins stellen unter Einstellungen, Suchliste eine Liste gesuchter Karten zusammen (bis zu 60 Katalogkarten in eigener Reihenfolge). Tauschlinks und Shop-Kataloge zeigen sie Besuchern, und wer ein Tauschangebot macht, kann eine gesuchte Karte mit einem Tipp zum Angebot hinzufügen. Desktop- und mobiles Web sowie die mobile App. Öffentliche Seiten zeigen die Liste erst, wenn das Flag für die Organisation aktiv ist, nicht nur für Mitarbeiter."
+      },
+      "alphabetIgnoredWords": {
+        "name": "Wörter am Anfang bei alphabetischer Sortierung ignorieren",
+        "description": "Alphabetische Presets erhalten eine Liste von Wörtern, die am Anfang von Kartennamen übersprungen werden (etwa The), sodass The Ur-Dragon unter U einsortiert wird. Desktop- und Mobile-Web sowie die Mobile-App; Sortierer, Pi-Host und Regelvorschau sortieren alle mit der Liste."
+      },
+      "sortTestCardSearch": {
+        "name": "Kartensuche im Sortiertest",
+        "description": "Der Sortiertest auf der Preset-Seite öffnet mit einer Kartensuche, damit du genau die Karte testen kannst, die du im Kopf hast. Die Schaltfläche Zufällige Karte bietet das bisherige Verhalten. Desktop- und Mobile-Web."
       }
     }
   },

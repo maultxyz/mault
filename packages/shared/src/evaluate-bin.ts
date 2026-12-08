@@ -15,6 +15,8 @@ import type {
 import { isRuleGroup } from "./interfaces/sort-bins.interface";
 import {
   ALPHABET_LETTERS,
+  ALPHABET_IGNORED_WORD_MAX_LENGTH,
+  ALPHABET_IGNORED_WORDS_MAX,
   ALPHABET_MIN_SORTING_BINS,
   ALPHABET_PREFIX_MAX_LENGTH,
   CUSTOM_BIN_HEIGHT_MAX_MM,
@@ -987,10 +989,68 @@ function toAlphabetSortKey(text: string): string {
     .replace(/[^A-Z]/g, "");
 }
 
-export function getCardSortKey(card: SourceCard): string | null {
+function toComparableWords(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase();
+}
+
+export function normalizeAlphabetIgnoredWords(words: string[]): string[] {
+  const seenWords = new Set<string>();
+  const normalizedWords: string[] = [];
+  for (const word of words) {
+    const trimmedWord = word
+      .trim()
+      .replace(/\s+/g, " ")
+      .slice(0, ALPHABET_IGNORED_WORD_MAX_LENGTH)
+      .trim();
+    const comparableWord = toComparableWords(trimmedWord);
+    if (!toAlphabetSortKey(trimmedWord) || seenWords.has(comparableWord)) continue;
+    seenWords.add(comparableWord);
+    normalizedWords.push(trimmedWord);
+    if (normalizedWords.length === ALPHABET_IGNORED_WORDS_MAX) break;
+  }
+  return normalizedWords;
+}
+
+export function alphabetIgnoredWordsFromText(text: string): string[] {
+  return normalizeAlphabetIgnoredWords(text.split(","));
+}
+
+export function alphabetIgnoredWordsText(words: string[]): string {
+  return words.join(", ");
+}
+
+export function missingAlphabetIgnoredWords(
+  currentWords: string[],
+  suggestedWords: string[],
+): string[] {
+  const currentComparableWords = new Set(currentWords.map(toComparableWords));
+  return suggestedWords.filter(
+    (word) => !currentComparableWords.has(toComparableWords(word)),
+  );
+}
+
+function withoutLeadingIgnoredWord(name: string, ignoredWords: string[]): string {
+  const comparableName = toComparableWords(name).trimStart();
+  for (const word of ignoredWords) {
+    const comparableWord = toComparableWords(word.trim());
+    if (!comparableWord || !comparableName.startsWith(comparableWord)) continue;
+    const remainingName = comparableName.slice(comparableWord.length);
+    if (/^[\p{L}\p{N}]/u.test(remainingName)) continue;
+    if (toAlphabetSortKey(remainingName)) return remainingName;
+  }
+  return name;
+}
+
+export function getCardSortKey(
+  card: SourceCard,
+  ignoredWords: string[] = [],
+): string | null {
   const name = (card as { name?: unknown }).name;
   if (typeof name !== "string") return null;
-  const key = toAlphabetSortKey(name);
+  const key = toAlphabetSortKey(withoutLeadingIgnoredWord(name, ignoredWords));
   return key.length > 0 ? key : null;
 }
 
@@ -999,9 +1059,10 @@ export function evaluateAlphabetBin(
   configs: BinConfig[],
   pass: number,
   prefix = "",
+  ignoredWords: string[] = [],
 ): BinConfig | undefined {
   const catchAll = getCatchAllBin(configs);
-  const key = getCardSortKey(card);
+  const key = getCardSortKey(card, ignoredWords);
   const normalizedPrefix = normalizeAlphabetPrefix(prefix);
   if (!key || !key.startsWith(normalizedPrefix)) return catchAll;
   if (key.length === normalizedPrefix.length) return catchAll;

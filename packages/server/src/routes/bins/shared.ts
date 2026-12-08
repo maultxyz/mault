@@ -230,6 +230,7 @@ function toBinSet(row: {
   isAlphabetMode: boolean;
   alphabetPass: number;
   alphabetPrefix: string;
+  alphabetIgnoredWords: string[];
   isChaosMode: boolean;
   chaosBinSize: number | null;
   skipSaving: boolean;
@@ -262,6 +263,7 @@ function toBinSet(row: {
     isAlphabetMode: row.isAlphabetMode,
     alphabetPass: row.alphabetPass,
     alphabetPrefix: row.alphabetPrefix,
+    alphabetIgnoredWords: row.alphabetIgnoredWords,
     isChaosMode: row.isChaosMode,
     chaosBinSize: row.chaosBinSize,
     skipSaving: row.skipSaving,
@@ -301,6 +303,7 @@ const binSetQuery = {
     isAlphabetMode: true,
     alphabetPass: true,
     alphabetPrefix: true,
+    alphabetIgnoredWords: true,
     isChaosMode: true,
     chaosBinSize: true,
     skipSaving: true,

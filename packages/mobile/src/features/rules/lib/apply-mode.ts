@@ -1,4 +1,4 @@
-import { SCAN_RULE_GAME_FIELD, type BinConfig, type BinSet } from "@magic-vault/shared";
+import { alphabetIgnoredWordsFromText, SCAN_RULE_GAME_FIELD, type BinConfig, type BinSet } from "@magic-vault/shared";
 import {
   saveBinConfig,
   setAlphabetConfig,
@@ -104,12 +104,14 @@ export async function applyMode(
         if (lastBin && !lastBin.isCatchAll) await saveCatchAll(lastBin, gameGuid);
       }
       break;
-    case "alphabet":
-      if (modeChanged) {
-        latest = await setAlphabetConfig(set.guid, { isAlphabetMode: true, pass: 0, prefix: "" });
-        if (lastBin && !hasCatchAll) await saveCatchAll(lastBin, gameGuid);
+    case "alphabet": {
+      const ignoredWords = alphabetIgnoredWordsFromText(values.alphabetIgnoredWordsText);
+      if (modeChanged || ignoredWords.join("\n") !== set.alphabetIgnoredWords.join("\n")) {
+        latest = await setAlphabetConfig(set.guid, { isAlphabetMode: true, pass: 0, prefix: "", ignoredWords });
+        if (modeChanged && lastBin && !hasCatchAll) await saveCatchAll(lastBin, gameGuid);
       }
       break;
+    }
     case "chaos":
       if (modeChanged || values.chaosBinSize !== baseline.chaosBinSize) {
         latest = await setChaosMode(set.guid, { isChaosMode: true, chaosBinSize: chaosSize(values) });

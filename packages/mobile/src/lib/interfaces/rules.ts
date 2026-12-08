@@ -44,6 +44,7 @@ export interface RepackConfigInput {
 
 export interface AlphabetConfigInput extends AlphabetStep {
   isAlphabetMode: boolean;
+  ignoredWords?: string[];
 }
 
 export interface ChaosConfigInput {

@@ -181,6 +181,7 @@ export interface BinSet {
   isAlphabetMode: boolean;
   alphabetPass: number;
   alphabetPrefix: string;
+  alphabetIgnoredWords: string[];
   isChaosMode: boolean;
   chaosBinSize: number | null;
   skipSaving: boolean;
