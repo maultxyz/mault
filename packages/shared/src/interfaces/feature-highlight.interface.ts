@@ -64,10 +64,27 @@ export interface AdminFeatureHighlightInput {
   slides: AdminFeatureHighlightSlideInput[];
 }
 
+export interface AdminFeatureHighlightDiscordPost {
+  guildId: string;
+  channelId: string;
+  roleId: string | null;
+}
+
+export interface AdminFeatureHighlightCreateInput
+  extends AdminFeatureHighlightInput {
+  discordPost?: AdminFeatureHighlightDiscordPost | null;
+}
+
 export interface AdminFeatureHighlight extends AdminFeatureHighlightInput {
   guid: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export type FeatureHighlightDiscordPostStatus = "sent" | "failed";
+
+export interface AdminCreatedFeatureHighlight extends AdminFeatureHighlight {
+  discordPostStatus: FeatureHighlightDiscordPostStatus | null;
 }
 
 export interface UploadedFeatureHighlightMedia {

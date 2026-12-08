@@ -112,10 +112,13 @@ export interface CursorKeyframe {
   y: number;
 }
 
+export type CaptionPlacement = "top" | "bottom";
+
 export interface CaptionCue {
   startMs: number;
   endMs: number;
   text: string;
+  placement: CaptionPlacement;
 }
 
 export interface TutorialRunOptions {

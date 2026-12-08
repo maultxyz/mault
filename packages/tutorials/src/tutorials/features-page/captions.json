@@ -1,0 +1,15 @@
+{
+  "title": "Explore every feature",
+  "subtitle": "Read how each feature works and which plan includes it",
+  "steps": {
+    "overview": "The Features page explains everything Mault can do, grouped by topic.",
+    "openGuide": "Pick a feature from the list on the left.",
+    "openGuideMobile": "Open the feature list at the top.",
+    "pickGuideMobile": "Pick a feature to jump to its guide.",
+    "readPlan": "Each guide says which plans include the feature.",
+    "readSteps": "Follow the numbered steps to set it up.",
+    "openLimitGuide": "Some features have limits that grow with your plan.",
+    "openLimitGuideMobile": "Open the list again to read another guide.",
+    "readLimits": "The guide lists the limit on every plan."
+  }
+}

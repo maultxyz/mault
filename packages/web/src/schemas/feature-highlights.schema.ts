@@ -113,6 +113,31 @@ const featureHighlightSlideFormSchema = z
     }
   });
 
+const featureHighlightDiscordPostFormSchema = z
+  .object({
+    postsToDiscord: z.boolean(),
+    guildId: z.string().nullable(),
+    channelId: z.string().nullable(),
+    roleId: z.string().nullable(),
+  })
+  .superRefine((discordPost, ctx) => {
+    if (!discordPost.postsToDiscord) return;
+    if (!discordPost.guildId) {
+      ctx.addIssue({
+        code: "custom",
+        message: formValidationMessage("valueRequired"),
+        path: ["guildId"],
+      });
+    }
+    if (!discordPost.channelId) {
+      ctx.addIssue({
+        code: "custom",
+        message: formValidationMessage("valueRequired"),
+        path: ["channelId"],
+      });
+    }
+  });
+
 export const featureHighlightFormSchema = z.object({
   isPublished: z.boolean(),
   publishedAt: z
@@ -129,11 +154,15 @@ export const featureHighlightFormSchema = z.object({
       FEATURE_HIGHLIGHT_MAX_SLIDES,
       formValidationMessage("atMost", { max: FEATURE_HIGHLIGHT_MAX_SLIDES }),
     ),
+  discordPost: featureHighlightDiscordPostFormSchema,
 });
 
 export type FeatureHighlightFormValues = z.infer<
   typeof featureHighlightFormSchema
 >;
+
+export type FeatureHighlightDiscordPostFormValues =
+  FeatureHighlightFormValues["discordPost"];
 
 export type FeatureHighlightSlideFormValues =
   FeatureHighlightFormValues["slides"][number];

@@ -13,7 +13,8 @@
     "business": "Business",
     "raspberryPis": "Raspberry Pi",
     "profile": "Page de profil",
-    "ledRules": "Règles LED"
+    "ledRules": "Règles LED",
+    "lookingFor": "Recherché"
   },
   "organizations": {
     "heading": "Organisations"
@@ -106,7 +107,8 @@
     "business": "Choisissez ce que les membres peuvent voir et faire.",
     "raspberry-pis": "Associez un trieur Raspberry Pi à cette organisation, puis lancez et arrêtez ses scans depuis cette page.",
     "profile": "Votre page publique sur mault.xyz/@handle avec vos liens, catalogues de boutique et cartes favorites.",
-    "led-rules": "Allume les LED du trieur dans une couleur quand une carte correspond à une règle ou quand un événement survient pendant le scan."
+    "led-rules": "Allume les LED du trieur dans une couleur quand une carte correspond à une règle ou quand un événement survient pendant le scan.",
+    "looking-for": "Les cartes que vous recherchez. Les visiteurs voient cette liste sur vos liens d'échange et vos catalogues boutique."
   },
   "invites": {
     "heading": "Invitations"

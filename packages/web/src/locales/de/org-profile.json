@@ -107,5 +107,30 @@
     "shopsHeading": "Shops",
     "catalogCardCount_one": "{{count, compact}} Karte",
     "catalogCardCount_other": "{{count, compact}} Karten"
+  },
+  "lookingFor": {
+    "heading": "Suchliste",
+    "description": "Karten, die du am meisten suchst, in deiner Reihenfolge. Besucher sehen sie auf deinen Tauschlinks und Shop-Katalogen. {{current}} von {{max}} Karten.",
+    "empty": "Noch keine Karten. Suche eine Karte, um sie hinzuzufügen.",
+    "listFull": "Die Liste ist voll ({{max}} Karten). Entferne eine Karte, um eine weitere hinzuzufügen.",
+    "managersOnly": "Nur Inhaber und Admins der Organisation können die Suchliste ändern.",
+    "saved": "Suchliste gespeichert",
+    "errors": {
+      "loadFailed": "Die Suchliste konnte nicht geladen werden.",
+      "saveFailed": "Die Suchliste konnte nicht gespeichert werden. Versuche es erneut.",
+      "forbidden": "Nur Inhaber und Admins der Organisation können die Suchliste ändern."
+    },
+    "search": {
+      "game": "Spiel",
+      "language": "Sprache",
+      "label": "Karte hinzufügen",
+      "placeholder": "Kartenname",
+      "results_one": "{{count}} Karte gefunden",
+      "results_other": "{{count}} Karten gefunden",
+      "noResults": "Keine Karten gefunden.",
+      "add": "Hinzufügen",
+      "addCard": "{{name}} zur Suchliste hinzufügen",
+      "onList": "Auf der Liste"
+    }
   }
 }

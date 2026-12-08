@@ -53,7 +53,7 @@ export function CardSearchPicker({
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <IconSearch className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-foreground/70" />
+          <IconSearch className="pointer-events-none absolute top-1/2 left-2.5 max-md:left-3 size-4 -translate-y-1/2 text-foreground/70" />
           <Input
             type="search"
             aria-label={t("cardPicker.searchLabel")}
@@ -68,7 +68,7 @@ export function CardSearchPicker({
               e.preventDefault();
               onSelect(topResult);
             }}
-            className="pl-8"
+            className="pl-8 max-md:pl-10"
           />
         </div>
         <CardSearchLanguageSelect

@@ -5,6 +5,7 @@ import { PUBLIC_CARDS_SOURCE_PATHS } from "@/lib/constants/public-cards";
 import { TRADE_OFFER_LINK_PATHS } from "@/lib/constants/trade-offers";
 import type { StorageCardBrowserProps } from "@/lib/interfaces/public-cards";
 import { useQuery } from "@tanstack/react-query";
+import { LOOKING_FOR_TRADE_LINK_PATH_SUFFIX } from "@/lib/constants/looking-for-list";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -22,6 +23,13 @@ export function StorageCardBrowser({
     [token],
   );
   const { data: info } = useQuery(publicCardsInfoQueryOptions(source));
+  const lookingForSource = useMemo(
+    () => ({
+      path: `${TRADE_OFFER_LINK_PATHS.storage}${LOOKING_FOR_TRADE_LINK_PATH_SUFFIX}`,
+      params: { token },
+    }),
+    [token],
+  );
 
   if (!info) return <PublicCardsLoadingScreen />;
 
@@ -30,6 +38,7 @@ export function StorageCardBrowser({
       source={source}
       title={locationName}
       info={info}
+      lookingForSource={purpose === "trade" ? lookingForSource : undefined}
       headerNote={
         purpose === "trade" ? t("publicBrowse.tradeHint") : tStorage("sharedPage.readOnly")
       }

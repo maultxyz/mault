@@ -176,6 +176,8 @@ function DesktopCollectionPage() {
         action={
           <Button
             variant="outline"
+            nativeButton={false}
+            role="link"
             render={<Link to={COLLECTIONS_PATH}>{t("view.back")}</Link>}
           />
         }
@@ -214,6 +216,8 @@ function DesktopCollectionPage() {
             ))}
             <Button
               variant="outline"
+              nativeButton={false}
+              role="link"
               render={
                 <Link
                   to={`${STATS_PATH}?${new URLSearchParams({ [STATS_COLLECTION_PARAM]: collection.guid })}`}

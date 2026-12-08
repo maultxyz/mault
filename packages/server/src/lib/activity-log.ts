@@ -11,5 +11,6 @@ export async function logActivity(
     action: input.action,
     summary: input.summary ?? null,
     details: input.details ?? null,
+    occurredAt: input.occurredAt,
   });
 }

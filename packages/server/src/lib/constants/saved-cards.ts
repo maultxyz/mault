@@ -71,10 +71,6 @@ export const EMPTY_CARD_CATALOG_COLUMNS: CardCatalogColumns = {
   imageSmall: null,
 };
 
-export const CARD_CATALOG_BACKFILL_BATCH_SIZE = 500;
-
-export const SAVED_CARD_SLIM_BATCH_SIZE = 200;
-
 export const CATALOG_CARD_CACHE_TTL_MS = 3 * 60 * 60 * 1000;
 
 export const CATALOG_CARD_CACHE_MAX_ENTRIES = 4_000;

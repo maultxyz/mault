@@ -8,6 +8,7 @@ import { PUBLIC_CARDS_SOURCE_PATHS } from "@/lib/constants/public-cards";
 import { TRADE_OFFER_LINK_PATHS } from "@/lib/constants/trade-offers";
 import type { WatchCardBrowserProps } from "@/lib/interfaces/public-cards";
 import { useQuery } from "@tanstack/react-query";
+import { LOOKING_FOR_TRADE_LINK_PATH_SUFFIX } from "@/lib/constants/looking-for-list";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -27,6 +28,13 @@ export function WatchCardBrowser({
     [token],
   );
   const { data: info } = useQuery(publicCardsInfoQueryOptions(source));
+  const lookingForSource = useMemo(
+    () => ({
+      path: `${TRADE_OFFER_LINK_PATHS.collection}${LOOKING_FOR_TRADE_LINK_PATH_SUFFIX}`,
+      params: { token },
+    }),
+    [token],
+  );
   const live = useLivePublicCards(
     source,
     token,
@@ -42,6 +50,7 @@ export function WatchCardBrowser({
       source={source}
       title={collectionName}
       info={info}
+      lookingForSource={purpose === "trade" ? lookingForSource : undefined}
       titleBadge={<Badge variant="secondary">{t("watchPage.liveBadge")}</Badge>}
       headerNote={
         purpose === "trade" ? tCards("publicBrowse.tradeHint") : t("watchPage.readOnly")

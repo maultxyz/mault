@@ -129,6 +129,7 @@ export function PriceLabelSheet({
   formatLabelPrice,
   showsPrices,
   showsBarcodes,
+  visiblePages,
 }: PriceLabelSheetProps) {
   const { t } = useTranslation("business");
   return (
@@ -136,6 +137,7 @@ export function PriceLabelSheet({
       template={template}
       itemCount={items.length}
       startPosition={startPosition}
+      visiblePages={visiblePages}
       itemKey={(itemIndex) => items[itemIndex].card.scanId}
       renderLabel={(itemIndex) => (
         <PriceLabel

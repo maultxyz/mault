@@ -6,7 +6,10 @@ import {
   FEATURE_HIGHLIGHTS_SEEN_PATH,
   FEATURE_HIGHLIGHTS_TIMELINE_PATH,
 } from "@magic-vault/shared";
-import type { FeatureHighlightSlideFormValues } from "@/schemas/feature-highlights.schema";
+import type {
+  FeatureHighlightDiscordPostFormValues,
+  FeatureHighlightSlideFormValues,
+} from "@/schemas/feature-highlights.schema";
 
 export const FEATURE_HIGHLIGHTS_QUERY_KEY = "feature-highlights";
 export const ADMIN_FEATURE_HIGHLIGHTS_QUERY_KEY = [
@@ -53,6 +56,14 @@ export const EMPTY_FEATURE_HIGHLIGHT_SLIDE: FeatureHighlightSlideFormValues = {
   linkUrl: "",
   linkLabel: "",
 };
+
+export const NO_FEATURE_HIGHLIGHT_DISCORD_POST: FeatureHighlightDiscordPostFormValues =
+  {
+    postsToDiscord: false,
+    guildId: null,
+    channelId: null,
+    roleId: null,
+  };
 
 export const FEATURE_HIGHLIGHT_INTERACTIVE_KEY_TARGETS = new Set([
   "INPUT",

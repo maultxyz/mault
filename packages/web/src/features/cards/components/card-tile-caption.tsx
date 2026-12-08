@@ -7,13 +7,18 @@ import {
   NARROW_CAPTION_ONLY_CLASS,
 } from "@/lib/constants/card-grid";
 import { cn } from "@/lib/utils";
-import { DEFAULT_CARD_LANGUAGE, MISSING_PRICE_TEXT } from "@magic-vault/shared";
+import {
+  DEFAULT_CARD_LANGUAGE,
+  MISSING_PRICE_TEXT,
+  priceChangeSinceScan,
+} from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
 export function CardTileCaption({
   card,
   language,
   price,
+  priceAtScan,
   foilPrice,
   nameAddon,
   metaAddon,
@@ -28,8 +33,30 @@ export function CardTileCaption({
   const showsFoilPrice = foilPrice !== undefined;
   const priceText = (value: number | null) =>
     value != null ? format(value) : MISSING_PRICE_TEXT;
+  const changeSinceScan = priceChangeSinceScan(priceAtScan, price);
+  const changeSinceScanText =
+    changeSinceScan && priceAtScan != null
+      ? t("priceTable.priceChangeSinceScan", {
+          change: changeSinceScan.percentLabel,
+          price: format(priceAtScan),
+        })
+      : null;
   const regularPrice = price !== undefined && (
     <span className={cn("shrink-0 font-medium", !stacksPrices && "ml-auto pl-1")}>
+      {changeSinceScan && (
+        <span
+          title={changeSinceScanText ?? undefined}
+          className={cn(
+            "mr-1 font-semibold",
+            changeSinceScan.direction === "up"
+              ? "text-success-foreground"
+              : "text-destructive-strong dark:text-destructive",
+          )}
+        >
+          <span className="sr-only">{changeSinceScanText}</span>
+          <span aria-hidden="true">{changeSinceScan.percentLabel}</span>
+        </span>
+      )}
       {showsFoilPrice ? (
         <>
           <span className="sr-only">

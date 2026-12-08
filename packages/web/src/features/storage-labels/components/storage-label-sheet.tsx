@@ -87,6 +87,7 @@ export function StorageLabelSheet({
   locations,
   orgId,
   startPosition,
+  visiblePages,
 }: StorageLabelSheetProps) {
   const { t } = useTranslation("storage");
   return (
@@ -94,6 +95,7 @@ export function StorageLabelSheet({
       template={template}
       itemCount={locations.length}
       startPosition={startPosition}
+      visiblePages={visiblePages}
       itemKey={(itemIndex) => locations[itemIndex].guid}
       renderLabel={(itemIndex) => (
         <StorageLabel template={template} location={locations[itemIndex]} orgId={orgId} />

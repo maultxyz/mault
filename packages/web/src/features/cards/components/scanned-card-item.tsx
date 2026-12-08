@@ -23,6 +23,7 @@ import { StorageLocationBadge } from "@/features/cards/components/storage-locati
 import { MarketplaceListedBadges } from "@/features/cards/components/marketplace-listed-badge";
 import { useShiftClick } from "@/hooks/use-shift-click";
 import { usePriceSource } from "@/hooks/use-price-source";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { modifierClickSelectHandlers } from "@/lib/modifier-click-select";
 import { cn, matchPercent as getMatchPercent } from "@/lib/utils";
 import { IconArrowsSplit, IconDownload, IconHelpCircle } from "@tabler/icons-react";
@@ -69,9 +70,13 @@ export const ScannedCardItem = memo(function ScannedCardItem({
       Date.now() - scannedAt < NEW_CARD_ANIMATION_WINDOW_MS,
   );
   const matchPercent = card.distance != null ? getMatchPercent(card) : null;
-  const { priceOf } = usePriceSource();
+  const { priceOf, priceAtScanOf } = usePriceSource();
+  const showsPriceChangeSinceScan = useFeatureFlag("gridPriceChange");
   const { onMouseDown: onSelectMouseDown, consumeShift } = useShiftClick();
   const displayPrice = priceOf(card, { isFoil, foilType }, condition);
+  const displayPriceAtScan = showsPriceChangeSinceScan
+    ? priceAtScanOf(card, { isFoil, foilType }, condition)
+    : null;
   const hasMarketplaceListings =
     isReadyToList || cardMarketplaceListings(marketplaceListings).length > 0;
   const reviewStatusInput = {
@@ -252,6 +257,7 @@ export const ScannedCardItem = memo(function ScannedCardItem({
         card={card}
         language={language}
         price={displayPrice}
+        priceAtScan={displayPriceAtScan}
         metaAddon={
           isDownloaded && (
             <span

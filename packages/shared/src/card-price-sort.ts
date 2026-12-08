@@ -1,4 +1,5 @@
 import {
+  CARD_PRICE_CHANGE_SORT_FIELD,
   CARD_PRICE_FIELD_PATTERN,
   CARD_PRICE_SORT_CURRENCIES,
   CARD_PRICE_SORT_DEFAULT_SOURCE_BY_CURRENCY,
@@ -66,6 +67,15 @@ export function cardSortableFields(
     type: "numeric",
     operators: [],
   }));
+  if (labels.priceChange) {
+    priceSortFields.push({
+      field: CARD_PRICE_CHANGE_SORT_FIELD,
+      path: CARD_PRICE_CHANGE_SORT_FIELD,
+      label: labels.priceChange,
+      type: "numeric",
+      operators: [],
+    });
+  }
   const otherFields = sortable.filter((field) => !isCardPriceField(field));
   const insertAt = firstPriceFieldIndex === -1 ? otherFields.length : firstPriceFieldIndex;
   return [...otherFields.slice(0, insertAt), ...priceSortFields, ...otherFields.slice(insertAt)];

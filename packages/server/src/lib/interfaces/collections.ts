@@ -32,7 +32,8 @@ export interface CardSortScope {
 
 export type ParsedCardSort =
   | { kind: "field"; meta: FieldMeta; dir: "asc" | "desc" }
-  | { kind: "price"; currency: CardPriceSortCurrency; pricing: OrgPricing; dir: "asc" | "desc" };
+  | { kind: "price"; currency: CardPriceSortCurrency; pricing: OrgPricing; dir: "asc" | "desc" }
+  | { kind: "priceChange"; pricing: OrgPricing; dir: "asc" | "desc" };
 
 export interface CardsCollection extends CardSortScope {
   id: number;

@@ -14,6 +14,7 @@ import { Hono } from "hono";
 import { listNotifyChannels, listPingableRoles } from "./lib/notify-channel";
 import {
   BOT_API_SECRET,
+  NOTIFY_ATTACHMENT_NAME_PATTERN,
   NOTIFY_SERVER_PORT,
   SCAN_ATTACHMENT_NAME,
 } from "./lib/constants";
@@ -131,7 +132,13 @@ export function startNotifyServer(client: Client) {
         const buffer = decodeDataUrl(body.attachmentDataUrl);
         if (buffer) {
           files.push(
-            new AttachmentBuilder(buffer, { name: SCAN_ATTACHMENT_NAME }),
+            new AttachmentBuilder(buffer, {
+              name:
+                body.attachmentName &&
+                NOTIFY_ATTACHMENT_NAME_PATTERN.test(body.attachmentName)
+                  ? body.attachmentName
+                  : SCAN_ATTACHMENT_NAME,
+            }),
           );
         }
       }

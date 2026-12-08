@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
-import type { SessionError } from "@/lib/interfaces/scanner";
+import type { SessionError } from "@/lib/interfaces/scanner";
+import { appLocale } from "@/lib/format";
 
 export function SessionErrorsPanel({ errors }: { errors: SessionError[] }) {
   const { t } = useTranslation("scanner");
@@ -18,7 +19,7 @@ export function SessionErrorsPanel({ errors }: { errors: SessionError[] }) {
           <div key={err.id} className="px-3 py-1.5">
             <p className="text-xs text-destructive leading-snug">{err.message}</p>
             <p className="text-2xs text-destructive mt-0.5">
-              {new Date(err.timestamp).toLocaleTimeString(undefined, {
+              {new Date(err.timestamp).toLocaleTimeString(appLocale(), {
                 hour: "2-digit",
                 minute: "2-digit",
                 second: "2-digit",

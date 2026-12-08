@@ -10,6 +10,7 @@ export {
 } from "./sorting-logic-summary";
 export {
   checkDiscordChannel,
+  discordChannelProblem,
   fetchDiscordGuild,
   fetchDiscordGuilds,
 } from "./guild";

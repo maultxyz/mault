@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { LABEL_SHEET_TEMPLATES } from "@/lib/constants/label-sheets";
-import { isLabelRoll, labelSheetPrintPageStyle, layoutLabelSheetPages } from "@/lib/label-sheet";
+import {
+  isLabelRoll,
+  isLabelSheetPageVisible,
+  labelSheetPageCount,
+  labelSheetPreviewPageRange,
+  labelSheetPrintPageStyle,
+  layoutLabelSheetPages,
+} from "@/lib/label-sheet";
 
 describe("layoutLabelSheetPages", () => {
   const template = LABEL_SHEET_TEMPLATES["avery-5160"];
@@ -43,5 +50,24 @@ describe("thermal roll labels", () => {
     expect(labelSheetPrintPageStyle(roll)).toContain("size: 40mm 30mm");
     expect(labelSheetPrintPageStyle(LABEL_SHEET_TEMPLATES["avery-5160"])).toContain("size: 215.9mm 279.4mm");
     expect(isLabelRoll(LABEL_SHEET_TEMPLATES["avery-5160"])).toBe(false);
+  });
+});
+
+describe("label sheet preview paging", () => {
+  const template = LABEL_SHEET_TEMPLATES["avery-5160"];
+
+  it("counts the sheets the layout fills, including skipped start slots", () => {
+    expect(labelSheetPageCount(template, 0, 1)).toBe(0);
+    expect(labelSheetPageCount(template, 701, 1)).toBe(24);
+    expect(labelSheetPageCount(template, 4, 29)).toBe(layoutLabelSheetPages(template, 4, 29).length);
+    expect(labelSheetPageCount(LABEL_SHEET_TEMPLATES["thermal-40x30"], 701, 5)).toBe(701);
+  });
+
+  it("shows only the pages of the current preview view", () => {
+    expect(labelSheetPreviewPageRange(24, 1, 3)).toEqual({ firstPageNumber: 3, lastPageNumber: 3 });
+    expect(labelSheetPreviewPageRange(50, 24, 3)).toEqual({ firstPageNumber: 49, lastPageNumber: 50 });
+    const visiblePages = { firstPageNumber: 2, lastPageNumber: 3 };
+    expect([1, 2, 3, 4].filter((pageNumber) => isLabelSheetPageVisible(pageNumber, visiblePages))).toEqual([2, 3]);
+    expect(isLabelSheetPageVisible(9, undefined)).toBe(true);
   });
 });

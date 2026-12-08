@@ -18,7 +18,9 @@ import {
   FEATURE_HIGHLIGHTS_TIMELINE_API,
 } from "@/lib/constants/feature-highlights";
 import type {
+  AdminCreatedFeatureHighlight,
   AdminFeatureHighlight,
+  AdminFeatureHighlightCreateInput,
   AdminFeatureHighlightInput,
   FeatureHighlightsResponse,
   FeatureHighlightTimelinePage,
@@ -138,9 +140,9 @@ export const adminFeatureHighlightsQueryOptions = queryOptions({
 });
 
 export function createAdminFeatureHighlight(
-  input: AdminFeatureHighlightInput,
-): Promise<Result<AdminFeatureHighlight>> {
-  return adminFeatureHighlightRequest<AdminFeatureHighlight>(
+  input: AdminFeatureHighlightCreateInput,
+): Promise<Result<AdminCreatedFeatureHighlight>> {
+  return adminFeatureHighlightRequest<AdminCreatedFeatureHighlight>(
     "POST",
     ADMIN_FEATURE_HIGHLIGHTS_API,
     input,

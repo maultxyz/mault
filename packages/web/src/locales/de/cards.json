@@ -48,6 +48,7 @@
     "cardmarketAvg": "Cardmarket Durchschnitt",
     "foilPrice": "Foil {{price}}",
     "priceAtScan": "Beim Scan {{price}}",
+    "priceChangeSinceScan": "{{change}} seit dem Scan bei {{price}}",
     "nonFoilPrice": "Nicht-Foil {{price}}",
     "avg30": "30-Tage-Schnitt",
     "market": "Markt",
@@ -205,7 +206,8 @@
     "sortDescDefault": "Hoch-Niedrig",
     "priceSort": {
       "usd": "Preis (USD)",
-      "eur": "Preis (EUR)"
+      "eur": "Preis (EUR)",
+      "change": "Preisänderung seit Scan"
     },
     "deselectAll": "Alle abwählen",
     "selectAll": "Alle auswählen",
@@ -1067,5 +1069,17 @@
   },
   "cardHoverActions": {
     "label": "Schnellaktionen für {{name}}"
+  },
+  "lookingFor": {
+    "heading": "Gesucht",
+    "description_one": "{{count}} Karte, die dieser Sammler am meisten sucht.",
+    "description_other": "{{count}} Karten, die dieser Sammler am meisten sucht.",
+    "offerHint": "Karten, die dieser Sammler am meisten sucht. Füge hinzu, was du anbieten kannst.",
+    "inOffer": "In deinem Angebot",
+
+    "cardsTab": "Karten",
+
+
+    "tabsLabel": "Karten und Suchliste"
   }
 }

@@ -1,11 +1,15 @@
 import type {
   AdminFeatureHighlight,
+  AdminFeatureHighlightCreateInput,
   AdminFeatureHighlightInput,
   FeatureHighlight,
   FeatureHighlightText,
 } from "@magic-vault/shared";
 import type { TFunction } from "i18next";
-import { EMPTY_FEATURE_HIGHLIGHT_SLIDE } from "@/lib/constants/feature-highlights";
+import {
+  EMPTY_FEATURE_HIGHLIGHT_SLIDE,
+  NO_FEATURE_HIGHLIGHT_DISCORD_POST,
+} from "@/lib/constants/feature-highlights";
 import type { FeatureHighlightCarouselSlide } from "@/lib/interfaces/feature-highlights";
 import type { FeatureHighlightFormValues } from "@/schemas/feature-highlights.schema";
 
@@ -54,6 +58,7 @@ export function featureHighlightFormValuesOf(
       isPublished: false,
       publishedAt: toDatetimeLocalValue(now.toISOString()),
       slides: [{ ...EMPTY_FEATURE_HIGHLIGHT_SLIDE }],
+      discordPost: { ...NO_FEATURE_HIGHLIGHT_DISCORD_POST },
     };
   }
   return {
@@ -69,6 +74,7 @@ export function featureHighlightFormValuesOf(
       linkUrl: slide.linkUrl ?? "",
       linkLabel: slide.linkLabel,
     })),
+    discordPost: { ...NO_FEATURE_HIGHLIGHT_DISCORD_POST },
   };
 }
 
@@ -93,6 +99,19 @@ export function adminFeatureHighlightInputOf(
         linkLabel: linkUrl ? slide.linkLabel.trim() : "",
       };
     }),
+  };
+}
+
+export function adminFeatureHighlightCreateInputOf(
+  values: FeatureHighlightFormValues,
+): AdminFeatureHighlightCreateInput {
+  const { postsToDiscord, guildId, channelId, roleId } = values.discordPost;
+  return {
+    ...adminFeatureHighlightInputOf(values),
+    discordPost:
+      postsToDiscord && guildId && channelId
+        ? { guildId, channelId, roleId }
+        : null,
   };
 }
 

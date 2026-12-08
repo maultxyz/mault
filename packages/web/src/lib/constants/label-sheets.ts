@@ -72,6 +72,8 @@ export const LABEL_SHEET_TEMPLATE_FEATURE_FLAGS: Partial<Record<LabelSheetTempla
 
 export const LABEL_ROLL_PREVIEW_SCALE = 2;
 
+export const LABEL_ROLL_PREVIEW_LABELS_PER_VIEW = 24;
+
 export const LABEL_SHEET_DEFAULT_TEMPLATE_ID: LabelSheetTemplateId = "avery-5160";
 
 export const LABEL_PRINT_ROOT_ATTRIBUTE = "data-label-print-root";

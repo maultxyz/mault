@@ -1,5 +1,6 @@
 import {
   BULK_SCAN_IDS_MAX,
+  CARD_PRICE_CHANGE_SORT_FIELD,
   cardPriceSortCurrencyOf,
   cardPriceSortSource,
   DEFAULT_CARD_SORT,
@@ -72,6 +73,7 @@ import {
 import {
   cardPricesJoinSql,
   joinedCardPricesJsonSql,
+  joinedScannedCardPriceChangeRatioSql,
   joinedScannedCardPriceSql,
   scannedCardPriceSql,
 } from "../../lib/card-price-sql";
@@ -450,6 +452,10 @@ function parseCardSort(
   const dir = sort.slice(split + 1);
   if (dir !== "asc" && dir !== "desc") return null;
 
+  if (field === CARD_PRICE_CHANGE_SORT_FIELD) {
+    return pricing ? { kind: "priceChange", pricing, dir } : null;
+  }
+
   const currency = cardPriceSortCurrencyOf(field);
   if (currency) {
     return pricing ? { kind: "price", currency, pricing, dir } : null;
@@ -467,7 +473,7 @@ export function sortUsesStoredPrices(
 ): boolean {
   const parsed = parseCardSort(sort, sortScope);
   if (!parsed) return false;
-  if (parsed.kind === "price") return true;
+  if (parsed.kind === "price" || parsed.kind === "priceChange") return true;
   const { path } = parsed.meta;
   return isCardPriceKey(path) || isCardPriceDetailKey(path.split(".")[0]);
 }
@@ -495,6 +501,10 @@ export function cardSortKeySql(
       source: cardPriceSortSource(parsed.currency, parsed.pricing.source),
     };
     return sql`${joinedScannedCardPriceSql(pricing, CC_ALIAS_SQL_COLUMNS, "cp")} ${direction} NULLS LAST`;
+  }
+
+  if (parsed.kind === "priceChange") {
+    return sql`${joinedScannedCardPriceChangeRatioSql(parsed.pricing, CC_ALIAS_SQL_COLUMNS, "cp")} ${direction} NULLS LAST`;
   }
 
   const { meta } = parsed;

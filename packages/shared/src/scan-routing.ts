@@ -89,7 +89,13 @@ function explainScanBin(
   }
   if (binSet?.isAlphabetMode) {
     return withReason(
-      evaluateAlphabetBin(card, configs, binSet.alphabetPass, binSet.alphabetPrefix),
+      evaluateAlphabetBin(
+        card,
+        configs,
+        binSet.alphabetPass,
+        binSet.alphabetPrefix,
+        binSet.alphabetIgnoredWords ?? [],
+      ),
       "alphabet",
     );
   }

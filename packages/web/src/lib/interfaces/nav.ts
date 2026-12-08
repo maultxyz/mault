@@ -170,13 +170,6 @@ export interface DeferredSearchInputProps {
 
 export type ThemeOption = (typeof THEME_OPTIONS)[number];
 
-export interface MobileTabStripProps<T extends string> {
-  items: MobileSegmentedControlItem<T>[];
-  value: T;
-  onChange: (value: T) => void;
-  label?: string;
-}
-
 export interface PanelBackButtonProps {
   to: string;
   label: string;

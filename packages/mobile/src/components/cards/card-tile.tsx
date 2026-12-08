@@ -39,7 +39,7 @@ export const CardTile = memo(function CardTile({
   const hasTopLeftPills = isFoil || isAwaitingListing || listedMarketplaceNames.length > 0;
   const accessibilityLabel = [
     name,
-    captionHighlight?.text,
+    captionHighlight?.accessibilityText ?? captionHighlight?.text,
     caption,
     ...extraCaptions,
     isFoil ? (foilType ?? t("cards.foil")) : null,

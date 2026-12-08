@@ -29,14 +29,6 @@ export interface CatalogCardKey {
   cardId: string;
 }
 
-export interface SavedCollectionCardRow {
-  id: number;
-  card: PlayingCard;
-  alternative_matches: PlayingCard[] | null;
-  game_key: string | null;
-  lang: string;
-}
-
 export interface SavedCardScope {
   gameKey: string | null;
   lang: string;

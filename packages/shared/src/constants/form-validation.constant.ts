@@ -65,6 +65,7 @@ export const FORM_VALIDATION_MESSAGE_KEYS = [
   "deckLinkInvalid",
   "profileHandleInvalid",
   "profileHandleReserved",
+  "lookingForTooManyCards",
   "wifiSsidRequired",
   "wifiSsidTooLong",
   "wifiPassword",

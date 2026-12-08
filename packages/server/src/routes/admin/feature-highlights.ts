@@ -1,5 +1,6 @@
 import {
   PLATFORM_STAFF_ROLES,
+  type AdminCreatedFeatureHighlight,
   type UploadedFeatureHighlightMedia,
 } from "@magic-vault/shared";
 import { and, desc, eq, sql } from "drizzle-orm";
@@ -9,6 +10,11 @@ import { featureHighlights } from "../../db/schema";
 import { FEATURE_HIGHLIGHT_GUID_PATTERN } from "../../lib/constants/feature-highlights";
 import { OBJECT_STORAGE_ENABLED } from "../../lib/constants/object-storage";
 import {
+  featureHighlightDiscordPostProblem,
+  postFeatureHighlightToDiscord,
+} from "../../lib/discord/feature-highlight";
+import {
+  adminFeatureHighlightCreateInputSchema,
   adminFeatureHighlightInputSchema,
   firstIssueMessage,
 } from "../../lib/feature-highlight-input";
@@ -79,13 +85,23 @@ export const featureHighlightsAdminRoute = new Hono<AppEnv>()
     requireAuth,
     requireRole(...PLATFORM_STAFF_ROLES),
     async (c) => {
-      const parsed = adminFeatureHighlightInputSchema.safeParse(
+      const parsed = adminFeatureHighlightCreateInputSchema.safeParse(
         await c.req.json().catch(() => null),
       );
       if (!parsed.success) {
         return c.json(
           { success: false, message: firstIssueMessage(parsed.error) },
           400,
+        );
+      }
+      const { discordPost } = parsed.data;
+      const discordProblem = discordPost
+        ? await featureHighlightDiscordPostProblem(discordPost)
+        : null;
+      if (discordProblem) {
+        return c.json(
+          { success: false, message: discordProblem.message },
+          discordProblem.status,
         );
       }
       const [row] = await db
@@ -97,7 +113,13 @@ export const featureHighlightsAdminRoute = new Hono<AppEnv>()
         })
         .returning();
       invalidateFeatureHighlightsCache();
-      return c.json({ success: true, data: await toAdminFeatureHighlight(row) });
+      const data: AdminCreatedFeatureHighlight = {
+        ...(await toAdminFeatureHighlight(row)),
+        discordPostStatus: discordPost
+          ? await postFeatureHighlightToDiscord(row.slides, discordPost)
+          : null,
+      };
+      return c.json({ success: true, data });
     },
   )
   .put(

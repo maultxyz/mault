@@ -57,6 +57,7 @@ export function cardSortOptions(
   selectedSort: string | null,
   priceSource: PriceSource,
   t: TFunction,
+  includesPriceChangeSort = false,
 ): CardSortOption[] {
   return [
     {
@@ -68,6 +69,7 @@ export function cardSortOptions(
     ...cardSortableFields(fieldDefinitions, priceSource, {
       USD: t("collection.sort.priceUsd"),
       EUR: t("collection.sort.priceEur"),
+      priceChange: includesPriceChangeSort ? t("collection.sort.priceChange") : undefined,
     }).map((field) => {
         const direction = cardSortDirectionForField(selectedSort, field.field);
         return {

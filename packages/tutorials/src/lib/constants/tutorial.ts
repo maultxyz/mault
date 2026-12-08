@@ -49,6 +49,7 @@ export const RECORDING_TAIL_MS = 900;
 export const ZOOM_TRANSITION_MS = 900;
 export const ZOOM_HOLD_AFTER_ACTION_MS = 1600;
 export const ZOOM_TARGET_SHARE_OF_SCREEN = 0.32;
+export const DESKTOP_CAPTION_AREA_SHARE_OF_SCREEN = 0.2;
 
 export const CLICK_RIPPLE_MS = 450;
 export const CAPTION_FADE_MS = 180;

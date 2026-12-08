@@ -1,6 +1,5 @@
 import {
   ORG_OVERVIEW_ACTIVITY_DAYS,
-  ORG_OVERVIEW_RECENT_CARDS_LIMIT,
   ORG_OVERVIEW_WEEK_DAYS,
   SCAN_CALENDAR_DAYS,
   type OrgOverview,
@@ -11,7 +10,6 @@ import {
 } from "@magic-vault/shared";
 import {
   and,
-  count,
   desc,
   eq,
   gte,
@@ -32,7 +30,7 @@ import {
   ORG_OVERVIEW_CACHE_TTL_MS,
 } from "./constants/home-read-caches";
 import { ONE_DAY_MS } from "./constants/timing";
-import type { OrgCardValueSummary } from "./interfaces/org-card-value-summary";
+import type { OrgHomeSnapshot } from "./interfaces/org-card-value-summary";
 import type { OrgOverviewCardsQuery } from "./interfaces/org-overview";
 import { loadStoredOrgHomeSnapshot, utcDayKey } from "./org-card-value-summary";
 import { createOrgReadCache } from "./org-read-cache";
@@ -133,16 +131,12 @@ export async function loadOrgOverviewCards(
 export async function loadOrgOverview(
   tx: Transaction,
   orgId: string,
-  valueSummary: OrgCardValueSummary,
+  valueSummary: OrgHomeSnapshot,
 ): Promise<OrgOverview> {
   const { pricing } = valueSummary;
-  const cardPrice = collectionCardPriceSql(pricing);
-  const liveCollections = and(
-    eq(collections.orgId, orgId),
-    eq(collections.isDeleted, false),
-  );
   const valueRows = valueSummary.collection_values;
   const topCardScanIds = valueSummary.top_card_scan_ids;
+  const recentCardScanIds = valueSummary.recent_card_scan_ids;
   const cardCount = valueRows.reduce(
     (sum, row) => sum + Number(row.cardCount),
     0,
@@ -152,40 +146,23 @@ export async function loadOrgOverview(
     0,
   );
 
-  const since = new Date(
-    Date.now() - (ORG_OVERVIEW_ACTIVITY_DAYS - 1) * ONE_DAY_MS,
-  );
-  since.setUTCHours(0, 0, 0, 0);
-  const dayKey = sql<string>`to_char(date_trunc('day', ${collectionCards.createdAt}), 'YYYY-MM-DD')`;
-  const dayRows = await tx
-    .select({ day: dayKey, count: count(collectionCards.id) })
-    .from(collectionCards)
-    .innerJoin(collections, eq(collections.id, collectionCards.collectionId))
-    .where(
-      and(
-        eq(collectionCards.orgId, orgId),
-        liveCollections,
-        gte(collectionCards.createdAt, since),
-      ),
-    )
-    .groupBy(dayKey);
-
-  const topCards =
-    topCardScanIds.length > 0
+  const shownScanIds = [...new Set([...topCardScanIds, ...recentCardScanIds])];
+  const shownCards =
+    shownScanIds.length > 0
       ? await loadOrgOverviewCards(tx, orgId, pricing, {
-          where: inArray(collectionCards.guid, topCardScanIds),
-          orderBy: desc(cardPrice),
-          limit: topCardScanIds.length,
+          where: inArray(collectionCards.guid, shownScanIds),
+          orderBy: desc(collectionCardPriceSql(pricing)),
+          limit: shownScanIds.length,
         })
       : [];
-  const recentCards = await loadOrgOverviewCards(tx, orgId, pricing, {
-    orderBy: desc(collectionCards.createdAt),
-    limit: ORG_OVERVIEW_RECENT_CARDS_LIMIT,
-  });
+  const topCardScanIdSet = new Set(topCardScanIds);
+  const topCards = shownCards.filter((card) => topCardScanIdSet.has(card.scanId));
+  const shownCardsByScanId = new Map(shownCards.map((card) => [card.scanId, card]));
+  const recentCards = recentCardScanIds.flatMap((scanId) => shownCardsByScanId.get(scanId) ?? []);
 
   const scanCalendar = await loadScanCalendarDays(tx, orgId);
 
-  const scansByDay = fillDays(dayRows, ORG_OVERVIEW_ACTIVITY_DAYS);
+  const scansByDay = fillDays(valueSummary.scan_days, ORG_OVERVIEW_ACTIVITY_DAYS);
   return {
     collectionCount: valueRows.length,
     cardCount,

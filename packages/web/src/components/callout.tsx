@@ -23,7 +23,7 @@ export function Callout({
             : undefined
       }
       className={cn(
-        "flex items-start gap-2 rounded-lg border px-3 py-2 text-xs",
+        "flex flex-wrap items-start gap-2 rounded-lg border px-3 py-2 text-xs",
         CALLOUT_VARIANT_CLASS[variant],
         className,
       )}
@@ -31,11 +31,11 @@ export function Callout({
       {Icon && (
         <Icon className={cn("mt-px size-4 shrink-0", CALLOUT_ICON_CLASS[variant])} />
       )}
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <div className="flex min-w-48 flex-1 flex-col gap-0.5">
         {title && <p className="font-medium">{title}</p>}
         {children && <div>{children}</div>}
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action && <div className="ml-auto shrink-0">{action}</div>}
     </div>
   );
 }

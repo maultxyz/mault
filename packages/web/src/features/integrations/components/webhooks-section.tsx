@@ -28,10 +28,11 @@ import {
 } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { copyWithToast } from "@/lib/clipboard";
+import { copyWithToast } from "@/lib/clipboard";
+import { appLocale } from "@/lib/format";
 
 function formatDateTime(value: string): string {
-  return new Date(value).toLocaleString(undefined, {
+  return new Date(value).toLocaleString(appLocale(), {
     month: "short",
     day: "numeric",
     hour: "numeric",

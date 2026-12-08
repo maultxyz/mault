@@ -278,7 +278,12 @@
     "confirmPileDescription": "Empty every bin, keeping each pile in order, then put the {{pile}} pile in the feeder. All bins will be marked as emptied.",
     "sortDeeper": "Sort deeper",
     "sortDeeperItem": "{{label}} pile by next letter",
-    "pileDoneHint": "This is the last pass for the {{prefix}} pile. Start over to go back to the whole alphabet."
+    "pileDoneHint": "This is the last pass for the {{prefix}} pile. Start over to go back to the whole alphabet.",
+    "ignoredWordsLabel": "Ignore leading words",
+    "ignoredWordsPlaceholder": "For example: The, A",
+    "ignoredWordsDescription": "Separate words with commas, up to {{max}}. A name starting with one of them sorts by the next word, so The Ur-Dragon goes under U. Saving a change starts the alphabetical sort over.",
+    "suggestedIgnoredWords": "The",
+    "ignoreSuggestedWords": "Ignore {{words}}"
   },
   "presetWorkflows": {
     "toasts": {
@@ -379,7 +384,11 @@
       "alphabetCatchAll": "This name isn't in the current letters, so it goes to the catch-all.",
       "repack": "Build repacks puts this card in a pack in bin {{bin}}.",
       "noBin": "No bin takes this card. Add a catch-all so cards like this have somewhere to go."
-    }
+    },
+    "searchButton": "Test a card",
+    "searchDescription": "Search for a card or pick a random one, and it runs through {{name}} the same way the scanner would sort it. Nothing is saved and the sorter doesn't move.",
+    "randomCard": "Random card",
+    "searchAgain": "Search for a card"
   },
   "binLabel": "Bin {{number}}",
   "catchAll": "Catch-all",

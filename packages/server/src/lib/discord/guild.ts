@@ -60,6 +60,13 @@ export async function checkDiscordChannel(
   if (!reachable) {
     return { status: 502, message: "The Discord bot isn't reachable." };
   }
+  return discordChannelProblem(guild, channelId);
+}
+
+export function discordChannelProblem(
+  guild: DiscordGuildInfo | null,
+  channelId: string,
+): DiscordChannelCheckFailure | null {
   const channel = guild?.channels.find((ch) => ch.id === channelId);
   if (!channel) {
     return { status: 400, message: "That channel isn't in the server." };

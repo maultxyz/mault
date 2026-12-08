@@ -7,7 +7,9 @@ import {
   getAlphabetPassCount,
   getAlphabetPassLabels,
   getAlphabetStepPile,
+  getCardSortKey,
   getNextAlphabetStep,
+  normalizeAlphabetIgnoredWords,
   type AlphabetStep,
   type BinConfig,
   type SourceCard,
@@ -108,4 +110,20 @@ test("deeper piles use the same ranges on the next letter", () => {
   const lastStepOfPile: AlphabetStep = { pass: 9, prefix: "S" };
   assert.deepEqual(getNextAlphabetStep(configs, lastStepOfPile), { pass: 0, prefix: "T" });
   assert.equal(getAlphabetStepPile(configs, { pass: 0, prefix: "" }), null);
+});
+
+test("ignored leading words are skipped only as whole words", () => {
+  const ignoredWords = ["The", "a"];
+  assert.equal(getCardSortKey(card("The Ur-Dragon"), ignoredWords), "URDRAGON");
+  assert.equal(getCardSortKey(card("A Little Chat"), ignoredWords), "LITTLECHAT");
+  assert.equal(getCardSortKey(card("Theros Recluse"), ignoredWords), "THEROSRECLUSE");
+  assert.equal(getCardSortKey(card("Abandon Hope"), ignoredWords), "ABANDONHOPE");
+  assert.equal(getCardSortKey(card("The"), ignoredWords), "THE");
+  assert.equal(getCardSortKey(card("The Ur-Dragon")), "THEURDRAGON");
+  const configs = alphabetBins(26);
+  assert.equal(evaluateAlphabetBin(card("The Ur-Dragon"), configs, 0, "", ignoredWords)?.binNumber, 21);
+});
+
+test("ignored words are trimmed, deduplicated and need a letter", () => {
+  assert.deepEqual(normalizeAlphabetIgnoredWords([" The ", "the", "", "123", "Ach!  Hans"]), ["The", "Ach! Hans"]);
 });

@@ -3,6 +3,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { DynamicDialog } from "@/components/ui/responsive-dialog";
 import { Switch } from "@/components/ui/switch";
+import { FeatureHighlightDiscordPostFields } from "@/features/feature-highlights/components/feature-highlight-discord-post-fields";
 import { FeatureHighlightSlideFields } from "@/features/feature-highlights/components/feature-highlight-slide-fields";
 import { FeatureHighlightsPreview } from "@/features/feature-highlights/components/feature-highlights-preview";
 import { featureHighlightFormValuesOf } from "@/features/feature-highlights/lib/feature-highlight-slides";
@@ -44,6 +45,7 @@ export function FeatureHighlightFormDialog({
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors, isSubmitting },
   } = form;
   const slidesFieldArray = useFieldArray({ control, name: "slides" });
@@ -121,7 +123,12 @@ export function FeatureHighlightFormDialog({
                     <Switch
                       id={`${idPrefix}-published`}
                       checked={field.value}
-                      onCheckedChange={field.onChange}
+                      onCheckedChange={(checked) => {
+                        field.onChange(checked);
+                        if (!checked) {
+                          setValue("discordPost.postsToDiscord", false);
+                        }
+                      }}
                     />
                   )}
                 />
@@ -130,6 +137,7 @@ export function FeatureHighlightFormDialog({
             <p className="text-xs text-foreground/70">
               {t("featureHighlights.form.publishHint")}
             </p>
+            {!highlight && <FeatureHighlightDiscordPostFields />}
 
             {slidesFieldArray.fields.map((field, index) => (
               <FeatureHighlightSlideFields

@@ -159,7 +159,7 @@ export function ScannerOverlay({
           <div className="text-center text-sm text-foreground/70 max-w-56 flex flex-col items-center gap-2">
             <IconAlertTriangle className="mx-auto size-5 text-destructive" />
             <p>{t("scannerOverlay.dailyLimitReached")}</p>
-            <Button render={<Link to={SETTINGS_PATHS.billing} />}>
+            <Button nativeButton={false} role="link" render={<Link to={SETTINGS_PATHS.billing} />}>
               {t("scannerOverlay.upgradeButton")}
             </Button>
           </div>
@@ -208,7 +208,7 @@ export function ScannerOverlay({
                 </DropdownMenu>
               )}
               {!isPhoneMode && !window.maultDesktop && (
-                <Button variant="ghost" render={<Link to={DOWNLOAD_PATH} />}>
+                <Button variant="ghost" nativeButton={false} role="link" render={<Link to={DOWNLOAD_PATH} />}>
                   <IconScan />
                   {t("scannerOverlay.connectingScanner")}
                 </Button>

@@ -1,7 +1,7 @@
 import type { StorageLocation } from "@magic-vault/shared";
 import type { STORAGE_LABEL_SHEET_KINDS } from "@/lib/constants/storage-labels";
 import type { CardSheetGrid } from "@/lib/interfaces/card-sheets";
-import type { LabelSheetTemplate } from "@/lib/interfaces/label-sheets";
+import type { LabelSheetPageRange, LabelSheetTemplate } from "@/lib/interfaces/label-sheets";
 import type { StorageLabelOptionsFormValues } from "@/schemas/storage-labels.schema";
 import type { UseFormReturn } from "react-hook-form";
 
@@ -10,6 +10,7 @@ export interface StorageLabelSheetProps {
   locations: StorageLocation[];
   orgId: string;
   startPosition: number;
+  visiblePages?: LabelSheetPageRange;
 }
 
 export interface StorageLabelProps {
@@ -40,6 +41,7 @@ export interface BatchDividerPlan {
 export interface BatchDividerSheetProps {
   dividers: BatchDivider[];
   showsLocationName: boolean;
+  visiblePages?: LabelSheetPageRange;
 }
 
 export interface BatchDividerTextLine {

@@ -107,5 +107,30 @@
     "shopsHeading": "Shops",
     "catalogCardCount_one": "{{count, compact}} card",
     "catalogCardCount_other": "{{count, compact}} cards"
+  },
+  "lookingFor": {
+    "heading": "Looking for",
+    "description": "Cards you want most, in order. Visitors see them on your trade links and shop catalogs. {{current}} of {{max}} cards.",
+    "empty": "No cards yet. Search for a card to add it.",
+    "listFull": "The list is full ({{max}} cards). Remove a card to add another.",
+    "managersOnly": "Only organization owners and admins can change the looking for list.",
+    "saved": "Looking for list saved",
+    "errors": {
+      "loadFailed": "The looking for list couldn't be loaded.",
+      "saveFailed": "The looking for list couldn't be saved. Try again.",
+      "forbidden": "Only organization owners and admins can change the looking for list."
+    },
+    "search": {
+      "game": "Game",
+      "language": "Language",
+      "label": "Add a card",
+      "placeholder": "Card name",
+      "results_one": "{{count}} card found",
+      "results_other": "{{count}} cards found",
+      "noResults": "No cards found.",
+      "add": "Add",
+      "addCard": "Add {{name}} to the looking for list",
+      "onList": "On the list"
+    }
   }
 }

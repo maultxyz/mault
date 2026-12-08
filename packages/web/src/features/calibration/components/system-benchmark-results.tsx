@@ -18,7 +18,8 @@ import {
   rateSystemBenchmarkStage,
   systemBenchmarkFindings,
 } from "@magic-vault/shared";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
+import { appLocale } from "@/lib/format";
 
 export function SystemBenchmarkResults({ report }: SystemBenchmarkResultsProps) {
   const { t } = useTranslation("calibration");
@@ -82,7 +83,7 @@ export function SystemBenchmarkResults({ report }: SystemBenchmarkResultsProps) 
               {t("systemBenchmark.facts.cardsLoaded")}
             </dt>
             <dd className="tabular-nums">
-              {server.loadedCardCount.toLocaleString()}
+              {server.loadedCardCount.toLocaleString(appLocale())}
             </dd>
           </>
         )}

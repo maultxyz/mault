@@ -15,13 +15,16 @@ import { BatchDividerSheet } from "@/features/storage-labels/components/batch-di
 import { StorageLabelOptionsForm } from "@/features/storage-labels/components/storage-label-options-form";
 import { StorageLabelSheet } from "@/features/storage-labels/components/storage-label-sheet";
 import { LabelPrintRoot } from "@/components/label-print-root";
-import { isLabelRoll, labelSheetPrintPageStyle } from "@/lib/label-sheet";
+import { LabelSheetPreviewPager } from "@/components/label-sheet-preview-pager";
+import { isLabelRoll, labelSheetPageCount, labelSheetPrintPageStyle } from "@/lib/label-sheet";
 import {
   LabelSheetPreviewSkeleton,
   StorageLabelOptionsFormSkeleton,
 } from "@/features/storage-labels/components/storage-labels-skeletons";
 import { planBatchDividers } from "@/features/storage-labels/lib/batch-dividers";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { useLabelSheetPreview } from "@/hooks/use-label-sheet-preview";
+import { useLabelSheetPrinting } from "@/hooks/use-label-sheet-printing";
 import {
   MOBILE_NAV_SCROLL_PADDING_CLASS,
   MOBILE_PAGE_BODY_CLASS,
@@ -34,7 +37,11 @@ import {
   LETTER_PAGE,
   LABEL_SHEET_TEMPLATES,
 } from "@/lib/constants/label-sheets";
-import { STORAGE_LABEL_DEFAULT_VALUES } from "@/lib/constants/storage-labels";
+import {
+  BATCH_DIVIDERS_PER_PAGE,
+  STORAGE_LABEL_DEFAULT_VALUES,
+} from "@/lib/constants/storage-labels";
+import type { LabelSheetPageRange } from "@/lib/interfaces/label-sheets";
 import type { StorageLabelsViewProps } from "@/lib/interfaces/storage-labels";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -45,7 +52,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconBox, IconInfoCircle, IconPrinter } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
@@ -57,12 +64,7 @@ function StorageLabelsView({ orgId }: StorageLabelsViewProps) {
   const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const { data: locations = [], isPending } = useQuery(storageLocationsQueryOptions(orgId));
-  const [isPrintRequested, setIsPrintRequested] = useState(false);
-  useEffect(() => {
-    if (!isPrintRequested) return;
-    setIsPrintRequested(false);
-    window.print();
-  }, [isPrintRequested]);
+  const { rendersAllSheets, printAllSheets } = useLabelSheetPrinting();
   const createLabelLinks = useMutation({
     mutationFn: ensureStorageLabelLinks,
     onSuccess: (labelLinks) => {
@@ -76,7 +78,7 @@ function StorageLabelsView({ orgId }: StorageLabelsViewProps) {
             : location,
         ),
       );
-      setIsPrintRequested(true);
+      printAllSheets();
     },
     onError: () => toast.error(t("labels.sheet.linksFailed")),
   });
@@ -121,18 +123,33 @@ function StorageLabelsView({ orgId }: StorageLabelsViewProps) {
   const canPrint = printsBatchDividers
     ? dividerPlan.dividers.length > 0
     : selectedLocations.length > 0 && form.formState.isValid;
-  const sheet = printsBatchDividers ? (
-    <BatchDividerSheet
-      dividers={dividerPlan.dividers}
-      showsLocationName={showsDividerLocationName}
-    />
-  ) : (
-    <StorageLabelSheet
-      template={template}
-      locations={selectedLocations}
-      orgId={orgId}
-      startPosition={startPosition}
-    />
+  const preview = useLabelSheetPreview(
+    printsBatchDividers
+      ? Math.ceil(dividerPlan.dividers.length / BATCH_DIVIDERS_PER_PAGE)
+      : labelSheetPageCount(template, selectedLocations.length, startPosition),
+    !printsBatchDividers && isLabelRoll(template),
+  );
+  const renderSheet = (visiblePages?: LabelSheetPageRange) =>
+    printsBatchDividers ? (
+      <BatchDividerSheet
+        dividers={dividerPlan.dividers}
+        showsLocationName={showsDividerLocationName}
+        visiblePages={visiblePages}
+      />
+    ) : (
+      <StorageLabelSheet
+        template={template}
+        locations={selectedLocations}
+        orgId={orgId}
+        startPosition={startPosition}
+        visiblePages={visiblePages}
+      />
+    );
+  const sheet = (
+    <div className="flex flex-col gap-2">
+      <LabelSheetPreviewPager preview={preview} />
+      {renderSheet(preview.visiblePages)}
+    </div>
   );
   const printPageStyle = labelSheetPrintPageStyle(printsBatchDividers ? LETTER_PAGE : template);
   const printTip = (
@@ -144,7 +161,7 @@ function StorageLabelsView({ orgId }: StorageLabelsViewProps) {
   );
   const printSheet = () => {
     if (printsBatchDividers || selectedLocations.every((location) => location.labelShortUrl)) {
-      window.print();
+      printAllSheets();
       return;
     }
     createLabelLinks.mutate(selectedLocations.map((location) => location.guid));
@@ -204,7 +221,7 @@ function StorageLabelsView({ orgId }: StorageLabelsViewProps) {
     : locations.length === 0
       ? emptyLocations
       : labelSheetPreview;
-  const printPortal = <LabelPrintRoot>{sheet}</LabelPrintRoot>;
+  const printPortal = <LabelPrintRoot>{rendersAllSheets && renderSheet()}</LabelPrintRoot>;
 
   if (isMobile) {
     return (

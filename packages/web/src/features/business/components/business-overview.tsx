@@ -101,9 +101,16 @@ function BusinessOverviewRow({
           {description && (
             <span className="text-xs text-foreground/70">{description}</span>
           )}
+          {description && detail && (
+            <span className="text-xs text-foreground/70 md:hidden">{detail}</span>
+          )}
         </span>
         {status}
-        {detail && <span className="shrink-0 text-xs text-foreground/70">{detail}</span>}
+        {detail && (
+          <span className={cn("shrink-0 text-xs text-foreground/70", description && "max-md:hidden")}>
+            {detail}
+          </span>
+        )}
         <IconChevronRight aria-hidden className="size-3.5 shrink-0 text-foreground/70" />
       </Link>
     </li>

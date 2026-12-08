@@ -417,6 +417,7 @@
     "shortLinkCodeReserved": "Dieser Code ist reserviert. Wähle einen anderen.",
     "profileHandleInvalid": "Verwende {{min}} bis {{max}} Kleinbuchstaben, Ziffern und Bindestriche, mit einem Buchstaben oder einer Ziffer am Anfang und Ende.",
     "profileHandleReserved": "Dieser Handle ist reserviert. Wähle einen anderen.",
+    "lookingForTooManyCards": "Liste höchstens {{max}} Karten auf.",
     "shortLinkTargetInvalid": "Gib eine vollständige http://- oder https://-URL ein.",
     "orderBinCatchAll": "Das letzte Fach nimmt alle übrigen Karten auf, wähle ein anderes.",
     "catalogSourcesRequired": "Wähle mindestens eine Sammlung oder einen Lagerort.",
@@ -550,6 +551,18 @@
     "labelDescription": "Nur du und dein Team seht das, um Links auseinanderzuhalten."
   },
   "tradeOffers": {
+    "lookingFor": {
+      "offeredTitle_one": "Dieses Angebot enthält {{count}} Karte von deiner Suchliste",
+      "offeredTitle_other": "Dieses Angebot enthält {{count}} Karten von deiner Suchliste",
+      "receivedTitle_one": "Dieser Tausch hat {{count}} Karte von deiner Suchliste gebracht",
+      "receivedTitle_other": "Dieser Tausch hat {{count}} Karten von deiner Suchliste gebracht",
+      "remove": "Von der Liste entfernen",
+      "removed_one": "{{count}} Karte von deiner Suchliste entfernt",
+      "removed_other": "{{count}} Karten von deiner Suchliste entfernt",
+      "undo": "Rückgängig",
+      "updateFailed": "Die Suchliste konnte nicht aktualisiert werden.",
+      "managersOnly": "Nur Inhaber und Admins können die Liste ändern."
+    },
     "declined": "Tauschangebot abgelehnt",
     "respondFailed": "Antwort auf das Tauschangebot fehlgeschlagen.",
     "reviewTitle": "Tauschangebot von {{name}}",
@@ -809,6 +822,12 @@
     "print": "Drucken",
     "printTip": "Drucke mit 100 % Skalierung (tatsächliche Größe) und ohne Ränder, damit die Etiketten auf den Etikettenbogen passen.",
     "rollPrintTip": "Wähle im Druckdialog deinen Etikettendrucker und stell unter Weitere Einstellungen das Papierformat auf 40 x 30 mm, die Ränder auf Keine und die Skalierung auf 100 %. Schalte außerdem Kopf- und Fußzeilen aus. Die meisten Browser merken sich das pro Drucker, du stellst es also nur einmal ein. Jedes Etikett wird als eigene Seite gedruckt.",
+    "preview": {
+      "sheet": "Bogen {{page}} von {{count}}",
+      "rollLabels": "Etiketten {{from}} bis {{to}} von {{total}}",
+      "printsAllSheets": "Beim Drucken werden alle {{total}} Bögen gedruckt.",
+      "printsAllLabels": "Beim Drucken werden alle {{total}} Etiketten gedruckt."
+    },
     "templates": {
       "avery-5160": "Avery 5160 (30 pro Bogen, 2,625 x 1 Zoll)",
       "avery-5163": "Avery 5163 (10 pro Bogen, 4 x 2 Zoll)",

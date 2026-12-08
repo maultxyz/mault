@@ -9,6 +9,7 @@ import {
   DB_KEEPALIVE_INITIAL_DELAY_MS,
   DB_STORED_SNAPSHOT_CONNECTION_TIMEOUT_MS,
   DB_STORED_SNAPSHOT_POOL_MAX,
+  STORED_SNAPSHOT_TRANSACTION_SETTINGS,
   DB_TRANSACTION_STATEMENT_TIMEOUT_MS,
   ROLE_SWITCH_REFUSED_ERROR_CODES,
   ROW_LEVEL_SECURITY_OFF_VALUE,
@@ -174,7 +175,7 @@ export function storedSnapshotAuthQuery<T>(
   jwtClaims: string,
   callback: (tx: Transaction) => Promise<T>,
 ): Promise<T> {
-  return authQueryOnPool(storedSnapshotPool, jwtClaims, callback, {});
+  return authQueryOnPool(storedSnapshotPool, jwtClaims, callback, STORED_SNAPSHOT_TRANSACTION_SETTINGS);
 }
 
 async function authQueryOnPool<T>(

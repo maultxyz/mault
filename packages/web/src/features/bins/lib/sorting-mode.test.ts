@@ -14,6 +14,7 @@ const rulesDraft: BinModeDraft = {
   scanOnlyUnmatchedBin: null,
   isRepackMode: false,
   isAlphabetMode: false,
+  alphabetIgnoredWordsText: "",
   isChaosMode: false,
   chaosBinSize: null,
   skipSaving: false,

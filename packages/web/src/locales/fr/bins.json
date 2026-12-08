@@ -278,7 +278,12 @@
     "confirmPileDescription": "Videz chaque bac en gardant les piles dans l'ordre, puis mettez la pile {{pile}} dans le chargeur. Tous les bacs seront marqués comme vidés.",
     "sortDeeper": "Trier plus finement",
     "sortDeeperItem": "Pile {{label}} selon la lettre suivante",
-    "pileDoneHint": "C'est le dernier passage pour la pile {{prefix}}. Recommencez pour revenir à l'alphabet complet."
+    "pileDoneHint": "C'est le dernier passage pour la pile {{prefix}}. Recommencez pour revenir à l'alphabet complet.",
+    "ignoredWordsLabel": "Ignorer les mots initiaux",
+    "ignoredWordsPlaceholder": "Par exemple : Le, La, Les",
+    "ignoredWordsDescription": "Séparez les mots par des virgules, jusqu'à {{max}}. Un nom qui commence par l'un d'eux est trié selon le mot suivant : The Ur-Dragon va sous U. Enregistrer une modification recommence le tri alphabétique.",
+    "suggestedIgnoredWords": "Le, La, Les",
+    "ignoreSuggestedWords": "Ignorer {{words}}"
   },
   "presetWorkflows": {
     "toasts": {
@@ -379,7 +384,11 @@
       "alphabetCatchAll": "Ce nom ne fait pas partie des lettres en cours, il va donc dans le bac fourre-tout.",
       "repack": "Créer des repacks place cette carte dans un pack du bac {{bin}}.",
       "noBin": "Aucun bac ne prend cette carte. Ajoutez un bac fourre-tout pour que ces cartes aient une place."
-    }
+    },
+    "searchButton": "Tester une carte",
+    "searchDescription": "Cherchez une carte ou prenez-en une au hasard : elle passe par {{name}}, comme le scanner la trierait. Rien n'est enregistré et la trieuse ne bouge pas.",
+    "randomCard": "Carte aléatoire",
+    "searchAgain": "Chercher une carte"
   },
   "binLabel": "Bac {{number}}",
   "catchAll": "Fourre-tout",

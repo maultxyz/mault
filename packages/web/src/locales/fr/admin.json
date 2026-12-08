@@ -825,7 +825,14 @@
       "uploading": "Importation...",
       "cancel": "Annuler",
       "save": "Enregistrer",
-      "saving": "Enregistrement..."
+      "saving": "Enregistrement...",
+      "discord": {
+        "postToDiscord": "Publier sur Discord",
+        "hint": "Publie la nouveauté dans un salon Discord à l'enregistrement, en mentionnant un rôle si vous le souhaitez.",
+        "publishFirst": "Publiez la nouveauté pour la poster sur Discord.",
+        "pingRole": "Rôle à mentionner",
+        "loadFailed": "Impossible de charger les serveurs Discord."
+      }
     },
     "preview": {
       "label": "Aperçu",
@@ -839,7 +846,9 @@
       "uploadSuccess": "Média importé.",
       "uploadError": "Impossible d'importer le fichier.",
       "unsupportedFile": "Utilisez un fichier PNG, JPEG, WebP, GIF, MP4 ou WebM.",
-      "fileTooLarge": "Le fichier doit faire moins de {{size}} Mo."
+      "fileTooLarge": "Le fichier doit faire moins de {{size}} Mo.",
+      "savedAndPosted": "Nouveauté enregistrée et publiée sur Discord.",
+      "discordPostError": "Nouveauté enregistrée, mais la publication sur Discord a échoué."
     },
     "deleteDialog": {
       "title": "Supprimer la nouveauté ?",
@@ -985,6 +994,22 @@
       "routeReasons": {
         "name": "Motifs de tri",
         "description": "Enregistre pourquoi chaque carte triée est allée dans son bac (la règle correspondante, un bac prioritaire, un débordement, une limite de copies, aucune règle correspondante, une correspondance faible, une liste de préparation, l’attribution automatique ou le mode de tri). Le détail de la carte affiche le motif sous l’emplacement du bac, et les vignettes de scan affichent un badge Redirigée quand un bac plein ou à sa limite de copies a envoyé la carte ailleurs. Seules les cartes scannées avec le drapeau actif ont un motif. Web, hôte Pi et application mobile."
+      },
+      "gridPriceChange": {
+        "name": "Variation de prix dans les grilles",
+        "description": "Les grilles de cartes affichent, à côté du prix actuel, l'évolution du prix de chaque exemplaire depuis son scan (vert en hausse, rouge en baisse, avec un signe + ou -). Le survol affiche le prix au scan, et le menu de tri propose Variation de prix depuis le scan (en pourcentage, cartes sans prix au scan en dernier). Grilles des collections et du stockage sur le web (ordinateur et mobile) et dans l'app mobile."
+      },
+      "lookingForList": {
+        "name": "Liste de recherche",
+        "description": "Les propriétaires et admins composent une liste de cartes recherchées dans Paramètres, Recherché (jusqu'à 60 cartes du catalogue, dans leur ordre). Les liens d'échange et les catalogues boutique la montrent aux visiteurs, et une personne qui fait une offre d'échange peut ajouter une carte recherchée à son offre en un geste. Web de bureau et mobile, et application mobile. Les pages publiques n'affichent la liste que lorsque le flag est actif pour l'organisation, pas seulement pour l'équipe."
+      },
+      "alphabetIgnoredWords": {
+        "name": "Ignorer les mots initiaux dans le tri alphabétique",
+        "description": "Les préréglages alphabétiques reçoivent une liste de mots à ignorer au début des noms de cartes (comme The) : The Ur-Dragon est trié sous U. Web bureau et mobile ainsi que l'application mobile ; le trieur, l'hôte Pi et l'aperçu des règles utilisent tous la liste."
+      },
+      "sortTestCardSearch": {
+        "name": "Recherche de carte dans le test de tri",
+        "description": "Le test de tri de la page du préréglage s'ouvre sur une recherche de carte, pour tester la carte voulue, avec un bouton Carte aléatoire pour l'ancien comportement. Web bureau et mobile."
       }
     }
   },

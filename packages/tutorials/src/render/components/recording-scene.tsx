@@ -11,6 +11,7 @@ import {
 import type { TutorialTimeline } from "../../lib/interfaces/tutorial";
 import {
   buildCameraKeyframes,
+  activeCaptionCue,
   buildCaptionCues,
   buildCursorKeyframes,
   interpolateKeyframes,
@@ -108,7 +109,14 @@ export function RecordingScene({
           displayWidth={viewport.compositionWidth}
           timelineMs={timelineMs}
         />
-        <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 56 }}>
+        <AbsoluteFill
+          style={{
+            justifyContent: activeCaptionCue(cues, contentMs)?.placement === "top" ? "flex-start" : "flex-end",
+            alignItems: "center",
+            paddingTop: 56,
+            paddingBottom: 56,
+          }}
+        >
           <CaptionBar cues={cues} contentMs={contentMs} isMobile={false} />
         </AbsoluteFill>
       </AbsoluteFill>

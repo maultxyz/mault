@@ -5,12 +5,20 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { SortTestResult } from "@/features/bins/components/sort-test-result";
 import { getRandomSampleCards } from "@/features/cards/api/card-search";
+import { CardSearchPicker } from "@/features/cards/components/card-search-picker";
 import { useCollections } from "@/features/collections/api/use-collections";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { SORT_TEST_SKELETON_BIN_ROWS } from "@/lib/constants/skeletons";
-import type { SortTestButtonProps } from "@/lib/interfaces/bins";
+import type { SortTestButtonProps, SortTestView } from "@/lib/interfaces/bins";
 import { toast } from "@/lib/toast";
 import type { PlayingCard } from "@magic-vault/shared";
-import { IconCards, IconRefresh, IconTestPipe } from "@tabler/icons-react";
+import {
+  IconArrowsShuffle,
+  IconCards,
+  IconRefresh,
+  IconSearch,
+  IconTestPipe,
+} from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -19,7 +27,9 @@ export function SortTestButton({ disabled }: SortTestButtonProps) {
   const { t } = useTranslation("bins");
   const { activeCollection } = useCollections();
   const { selectedSet } = useBinConfigs();
+  const isCardSearchEnabled = useFeatureFlag("sortTestCardSearch");
   const [isOpen, setIsOpen] = useState(false);
+  const [view, setView] = useState<SortTestView>("search");
   const [card, setCard] = useState<PlayingCard | null>(null);
   const [drawCount, setDrawCount] = useState(0);
   const gameKey = activeCollection?.game?.key;
@@ -38,6 +48,20 @@ export function SortTestButton({ disabled }: SortTestButtonProps) {
     onError: () => toast.error(t("sortTest.loadFailed")),
   });
 
+  const drawRandomCard = () => {
+    setView("result");
+    if (gameKey) draw.mutate();
+  };
+
+  const testChosenCard = (chosenCard: PlayingCard) => {
+    draw.reset();
+    setCard(chosenCard);
+    setDrawCount((count) => count + 1);
+    setView("result");
+  };
+
+  const isSearching = isCardSearchEnabled && view === "search" && !!gameKey;
+
   return (
     <>
       <Button
@@ -46,29 +70,46 @@ export function SortTestButton({ disabled }: SortTestButtonProps) {
         disabled={disabled}
         onClick={() => {
           setIsOpen(true);
-          if (gameKey) draw.mutate();
+          if (isCardSearchEnabled) setView("search");
+          else drawRandomCard();
         }}
       >
         <IconTestPipe />
-        {t("sortTest.button")}
+        {isCardSearchEnabled ? t("sortTest.searchButton") : t("sortTest.button")}
       </Button>
       <DynamicDialog
         open={isOpen}
         onOpenChange={setIsOpen}
         className="sm:max-w-2xl md:max-h-[85dvh]"
         title={t("sortTest.title")}
-        description={t("sortTest.description", { name: selectedSet?.name })}
+        description={
+          isCardSearchEnabled
+            ? t("sortTest.searchDescription", { name: selectedSet?.name })
+            : t("sortTest.description", { name: selectedSet?.name })
+        }
         footer={
           <>
             <Button variant="outline" onClick={() => setIsOpen(false)}>
               {t("sortTest.close")}
             </Button>
+            {isCardSearchEnabled && view === "result" && (
+              <Button
+                variant="outline"
+                disabled={!gameKey}
+                onClick={() => setView("search")}
+              >
+                <IconSearch />
+                {t("sortTest.searchAgain")}
+              </Button>
+            )}
             <Button
               disabled={!gameKey || draw.isPending}
-              onClick={() => draw.mutate()}
+              onClick={drawRandomCard}
             >
-              <IconRefresh />
-              {t("sortTest.nextCard")}
+              {isCardSearchEnabled ? <IconArrowsShuffle /> : <IconRefresh />}
+              {isCardSearchEnabled
+                ? t("sortTest.randomCard")
+                : t("sortTest.nextCard")}
             </Button>
           </>
         }
@@ -80,6 +121,11 @@ export function SortTestButton({ disabled }: SortTestButtonProps) {
               icon={IconCards}
               title={t("sortTest.noGameTitle")}
               description={t("sortTest.noGameDescription")}
+            />
+          ) : isSearching ? (
+            <CardSearchPicker
+              collectionGuid={activeCollection?.guid}
+              onSelect={testChosenCard}
             />
           ) : draw.isPending ? (
             <div role="status" aria-busy="true" className="flex flex-col gap-4 md:gap-2">

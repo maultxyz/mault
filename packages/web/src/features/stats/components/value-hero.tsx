@@ -68,7 +68,7 @@ export function ValueHero({ label, value, stats, sparklineValues, change }: Valu
             </p>
           )}
         </div>
-        <dl className="grid grid-cols-3">
+        <dl className="grid grid-cols-[repeat(3,auto)]">
           {stats.map((stat, index) => (
             <div
               key={stat.label}
@@ -78,7 +78,7 @@ export function ValueHero({ label, value, stats, sparklineValues, change }: Valu
               )}
             >
               <dt className="text-2xs">{stat.label}</dt>
-              <dd className="text-lg font-semibold tabular-nums">
+              <dd className="text-lg font-semibold whitespace-nowrap tabular-nums">
                 {typeof stat.value === "number" ? (
                   <CompactCount value={stat.value} />
                 ) : (

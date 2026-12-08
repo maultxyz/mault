@@ -17,7 +17,7 @@
     "copyright": "© {{year}} Mault LLC · v{{version}}"
   },
   "hero": {
-    "title": "Jede Karte,<br></br><highlight>schön dort, wo sie hingehört.</highlight>",
+    "title": "Jede Karte, <br></br><highlight>schön dort, wo sie hingehört.</highlight>",
     "demoTitle": "So funktioniert das Sortieren",
     "demoNote": "Beispieldurchlauf",
     "stepOfTotal": "Schritt {{step}} von {{total}}",

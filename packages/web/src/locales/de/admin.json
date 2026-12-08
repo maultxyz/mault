@@ -825,7 +825,14 @@
       "uploading": "Wird hochgeladen...",
       "cancel": "Abbrechen",
       "save": "Speichern",
-      "saving": "Wird gespeichert..."
+      "saving": "Wird gespeichert...",
+      "discord": {
+        "postToDiscord": "Auf Discord posten",
+        "hint": "Postet das Highlight beim Speichern in einen Discord-Kanal und pingt optional eine Rolle.",
+        "publishFirst": "Veröffentliche das Highlight, um es auf Discord zu posten.",
+        "pingRole": "Zu pingende Rolle",
+        "loadFailed": "Die Discord-Server konnten nicht geladen werden."
+      }
     },
     "preview": {
       "label": "Vorschau",
@@ -839,7 +846,9 @@
       "uploadSuccess": "Medien hochgeladen.",
       "uploadError": "Datei konnte nicht hochgeladen werden.",
       "unsupportedFile": "Verwende eine PNG-, JPEG-, WebP-, GIF-, MP4- oder WebM-Datei.",
-      "fileTooLarge": "Die Datei muss kleiner als {{size}} MB sein."
+      "fileTooLarge": "Die Datei muss kleiner als {{size}} MB sein.",
+      "savedAndPosted": "Highlight gespeichert und auf Discord gepostet.",
+      "discordPostError": "Highlight gespeichert, konnte aber nicht auf Discord gepostet werden."
     },
     "deleteDialog": {
       "title": "Neuigkeit löschen?",
@@ -985,6 +994,22 @@
       "routeReasons": {
         "name": "Sortiergründe",
         "description": "Speichert, warum jede sortierte Karte in ihr Fach kam (die passende Regel, ein Vorrangfach, ein Überlauf, ein Kopienlimit, keine passende Regel, ein schwacher Treffer, eine Pick-Liste, automatische Zuweisung oder der Sortiermodus). Die Kartendetails zeigen den Grund unter der Fachposition, und Scan-Kacheln zeigen ein Umgeleitet-Abzeichen, wenn ein volles Fach oder ein Fach am Kopienlimit die Karte woandershin geschickt hat. Nur Karten, die bei aktivem Flag gescannt wurden, haben einen Grund. Web, Pi-Host und mobile App."
+      },
+      "gridPriceChange": {
+        "name": "Preisänderung in Rastern",
+        "description": "Kartenraster zeigen neben dem aktuellen Preis, wie stark sich der Preis jeder Kopie seit dem Scan verändert hat (grün steigend, rot fallend, mit + oder -). Beim Überfahren erscheint der Preis beim Scan, und das Sortiermenü erhält Preisänderung seit Scan (nach Prozent, Karten ohne Scanpreis zuletzt). Sammlungs- und Lagerraster im Web auf Desktop und Mobilgeräten sowie in der mobilen App."
+      },
+      "lookingForList": {
+        "name": "Suchliste",
+        "description": "Inhaber und Admins stellen unter Einstellungen, Suchliste eine Liste gesuchter Karten zusammen (bis zu 60 Katalogkarten in eigener Reihenfolge). Tauschlinks und Shop-Kataloge zeigen sie Besuchern, und wer ein Tauschangebot macht, kann eine gesuchte Karte mit einem Tipp zum Angebot hinzufügen. Desktop- und mobiles Web sowie die mobile App. Öffentliche Seiten zeigen die Liste erst, wenn das Flag für die Organisation aktiv ist, nicht nur für Mitarbeiter."
+      },
+      "alphabetIgnoredWords": {
+        "name": "Wörter am Anfang bei alphabetischer Sortierung ignorieren",
+        "description": "Alphabetische Presets erhalten eine Liste von Wörtern, die am Anfang von Kartennamen übersprungen werden (etwa The), sodass The Ur-Dragon unter U einsortiert wird. Desktop- und Mobile-Web sowie die Mobile-App; Sortierer, Pi-Host und Regelvorschau sortieren alle mit der Liste."
+      },
+      "sortTestCardSearch": {
+        "name": "Kartensuche im Sortiertest",
+        "description": "Der Sortiertest auf der Preset-Seite öffnet mit einer Kartensuche, damit du genau die Karte testen kannst, die du im Kopf hast. Die Schaltfläche Zufällige Karte bietet das bisherige Verhalten. Desktop- und Mobile-Web."
       }
     }
   },

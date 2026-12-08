@@ -1385,7 +1385,8 @@
       "ascending": "{{field}}, croissant",
       "descending": "{{field}}, décroissant",
       "priceUsd": "Prix (USD)",
-      "priceEur": "Prix (EUR)"
+      "priceEur": "Prix (EUR)",
+      "priceChange": "Variation de prix depuis le scan"
     },
     "actions": {
       "copies_one": "{{count}} exemplaire",
@@ -1801,6 +1802,11 @@
       "chaosBinSizePlaceholder": "Taille du bac",
       "repackSaveFirst": "Enregistre pour passer aux repacks, puis configure les emplacements des paquets.",
       "alphabetHint": "Après l'enregistrement, l'onglet Règles indique les lettres de chaque bac et te permet de passer au tour suivant.",
+      "alphabetIgnoredWords": "Ignorer les mots initiaux",
+      "alphabetIgnoredWordsPlaceholder": "Par exemple : Le, La, Les",
+      "alphabetIgnoredWordsDescription": "Sépare les mots par des virgules, jusqu'à {{max}}. Un nom qui commence par l'un d'eux est trié selon le mot suivant : The Ur-Dragon va sous U. Enregistrer une modification recommence le tri alphabétique.",
+      "alphabetSuggestedIgnoredWords": "Le, La, Les",
+      "alphabetIgnoreSuggestedWords": "Ignorer {{words}}",
       "skipSaving": "Ne pas enregistrer les cartes",
       "skipSavingDescription": "Les cartes sont identifiées et triées comme d'habitude, mais rien n'est ajouté à la collection. Les scans comptent toujours dans ta limite quotidienne.",
       "resort": "Retrier les cartes enregistrées",
@@ -2679,6 +2685,10 @@
       "profilePage": {
         "title": "Page de profil",
         "description": "Page publique avec vos liens, boutiques et cartes en vitrine"
+      },
+      "lookingFor": {
+        "title": "Liste de recherche",
+        "description": "Les cartes que vous recherchez, visibles sur vos liens d'échange et catalogues boutique"
       }
     },
     "appearance": {
@@ -3771,6 +3781,7 @@
     "cardmarketAvg": "Moyenne Cardmarket",
     "foilPrice": "Foil {{price}}",
     "priceAtScan": "Au scan {{price}}",
+    "priceChangeSinceScan": "{{change}} depuis le scan à {{price}}",
     "nonFoilPrice": "Non foil {{price}}",
     "avg30": "Moy. 30 jours",
     "market": "Marché",
@@ -3951,6 +3962,7 @@
     "shortLinkCodeInvalid": "Utilisez jusqu'à {{max}} lettres minuscules, chiffres et tirets, en commençant et en finissant par une lettre ou un chiffre.",
     "profileHandleInvalid": "Utilisez de {{min}} à {{max}} lettres minuscules, chiffres et tirets, en commençant et en finissant par une lettre ou un chiffre.",
     "profileHandleReserved": "Cet identifiant est réservé. Choisissez-en un autre.",
+    "lookingForTooManyCards": "La liste contient au maximum {{max}} cartes. Retirez-en pour enregistrer.",
     "shortLinkCodeReserved": "Ce code est réservé. Choisissez-en un autre.",
     "shortLinkTargetInvalid": "Saisissez une URL complète en http:// ou https://.",
     "orderBinCatchAll": "Le dernier bac reçoit toutes les autres cartes, choisis-en un autre.",
@@ -6506,6 +6518,54 @@
       "remove": "Cartes retirées de {{name}}",
       "collectionToLocation": "{{target}} rangée dans {{name}}",
       "cardsToLocation": "Cartes rangées dans {{name}}"
+    }
+  },
+  "lookingFor": {
+    "description": "Les cartes que vous recherchez. Cette liste est visible sur vos liens d'échange et vos catalogues boutique.",
+    "managersOnly": "Seuls les propriétaires et les admins peuvent modifier la liste de recherche.",
+    "saveErrors": {
+      "forbidden": "Seuls les propriétaires et les admins peuvent modifier la liste de recherche.",
+      "invalid": "Certaines cartes de la liste ne sont pas valides. Vérifiez la liste et réessayez.",
+      "unavailable": "La liste de recherche n'est pas encore disponible pour cette organisation."
+    },
+    "cards": {
+      "heading": "Cartes",
+      "description": "Affichées dans cet ordre, jusqu'à {{max}}. Placez en premier les cartes que vous recherchez le plus.",
+      "count": "{{selected}} sur {{max}}",
+      "empty": "Aucune carte pour le moment. Ajoutez les cartes que vous recherchez le plus.",
+      "add": "Ajouter des cartes",
+      "manage": "Modifier les cartes"
+    },
+    "picker": {
+      "title": "Ajouter des cartes",
+      "gameLabel": "Jeu",
+      "search": "Rechercher des cartes par nom",
+      "hint": "Recherchez une carte pour l'ajouter à la liste.",
+      "noGames": "Aucun jeu disponible.",
+      "noCards": "Aucune carte trouvée.",
+      "loadFailed": "Impossible de charger les cartes.",
+      "loadMore": "Charger plus",
+      "limitReached": "La liste est pleine ({{max}} cartes). Retirez-en une pour en ajouter une autre.",
+      "added": "{{name}} ajoutée à la liste de recherche",
+      "removed": "{{name}} retirée de la liste de recherche"
+    },
+    "trade": {
+      "offeredTitle_one": "Cette offre contient {{count}} carte de votre liste de recherche",
+      "offeredTitle_other": "Cette offre contient {{count}} cartes de votre liste de recherche",
+      "receivedTitle_one": "Cet échange a apporté {{count}} carte de votre liste de recherche",
+      "receivedTitle_other": "Cet échange a apporté {{count}} cartes de votre liste de recherche",
+      "remove": "Retirer de la liste",
+      "removed_one": "{{count}} carte retirée de votre liste de recherche",
+      "removed_other": "{{count}} cartes retirées de votre liste de recherche",
+      "updateFailed": "Impossible de mettre à jour la liste de recherche."
+    },
+    "guest": {
+      "title": "Recherché",
+      "offerTab": "Votre offre",
+      "description": "Les cartes que ce collectionneur recherche le plus. Ajoutez celles que vous pouvez proposer.",
+      "addToOffer": "Ajouter à l'offre",
+      "addToOfferNamed": "Ajouter {{name}} à votre offre",
+      "addedToOffer": "{{name}} ajoutée à votre offre"
     }
   }
 }

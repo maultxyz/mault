@@ -15,7 +15,8 @@ import {
 } from "@tabler/icons-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SERVO_PULSE_MAX, SERVO_PULSE_MIN } from "@magic-vault/shared";
+import { SERVO_PULSE_MAX, SERVO_PULSE_MIN } from "@magic-vault/shared";
+import { appLocale } from "@/lib/format";
 
 export function KitServoBench({ session, disabled }: KitPanelProps) {
   const { t } = useTranslation("admin");
@@ -163,7 +164,7 @@ export function KitServoBench({ session, disabled }: KitPanelProps) {
             <li key={result.id}>
               <Badge
                 variant={result.verdict === "pass" ? "outline" : "destructive"}
-                title={new Date(result.testedAt).toLocaleTimeString()}
+                title={new Date(result.testedAt).toLocaleTimeString(appLocale())}
               >
                 {t("kitTest.servos.historyItem", {
                   number: session.servoResults.length - index,

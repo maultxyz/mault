@@ -1,4 +1,5 @@
 import type { LABEL_SHEET_TEMPLATE_IDS } from "@/lib/constants/label-sheets";
+import type { PaginationControls } from "@/lib/interfaces/pagination";
 import type { ReactNode } from "react";
 
 export type LabelSheetTemplateId = (typeof LABEL_SHEET_TEMPLATE_IDS)[number];
@@ -36,6 +37,28 @@ export interface LabelSheetProps {
   itemKey: (itemIndex: number) => string;
   renderLabel: (itemIndex: number) => ReactNode;
   describePage: (itemIndexes: number[], pageNumber: number) => string;
+  visiblePages?: LabelSheetPageRange;
+}
+
+export interface LabelSheetPageRange {
+  firstPageNumber: number;
+  lastPageNumber: number;
+}
+
+export interface LabelSheetPreview {
+  visiblePages: LabelSheetPageRange;
+  pageCount: number;
+  isRoll: boolean;
+  pagination: PaginationControls;
+}
+
+export interface LabelSheetPreviewPagerProps {
+  preview: LabelSheetPreview;
+}
+
+export interface LabelSheetPrinting {
+  rendersAllSheets: boolean;
+  printAllSheets: () => void;
 }
 
 export interface LabelSheetOptionValues {

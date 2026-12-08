@@ -20,6 +20,8 @@ import {
   readTradeOfferDraft,
   saveTradeOfferDraft,
 } from "@/features/trade-offers/lib/trade-offer-draft-storage";
+import { tradeLinkLookingForSource } from "@/features/looking-for-list/api/looking-for-list";
+import { LookingForOfferSuggestions } from "@/features/looking-for-list/components/looking-for-offer-suggestions";
 import { TradeOfferCardSearch } from "@/features/trade-offers/components/trade-offer-card-search";
 import { TradeOfferOfferedRow } from "@/features/trade-offers/components/trade-offer-offered-row";
 import { TradeOfferGuestBalance } from "@/features/trade-offers/components/trade-offer-guest-balance";
@@ -37,6 +39,7 @@ import {
   parseTradeOfferCashInput,
   tradeOfferFormSchemaFor,
   tradeOfferGuestBalance,
+  type TradeOfferCardOption,
   type TradeOfferFormValues,
   type TradeOfferQuoteRequest,
 } from "@magic-vault/shared";
@@ -98,6 +101,13 @@ export function TradeOfferPage({
   const keepDraftForSignIn = () =>
     saveTradeOfferDraft(link.token, { wanted, offered, values: form.getValues() });
   const { errors, isSubmitting } = form.formState;
+  const lookingForSource = useMemo(() => tradeLinkLookingForSource(link), [link]);
+  const addOfferedCard = (option: TradeOfferCardOption) =>
+    setOffered((current) =>
+      current.length >= TRADE_OFFER_OFFERED_CARDS_MAX
+        ? current
+        : [...current, { option, quantity: 1, condition: DEFAULT_CARD_CONDITION, isFoil: false }],
+    );
   const offeredCount = offered.reduce((sum, draft) => sum + draft.quantity, 0);
   const offeredCash = parseTradeOfferCashInput(form.watch("offeredCash") ?? "");
   const isReady = wanted.length > 0;
@@ -272,17 +282,13 @@ export function TradeOfferPage({
             title={t("tradeOffers.giveTitle", { count: offeredCount })}
             description={t("tradeOffers.giveDescription")}
           >
-            <TradeOfferCardSearch
-              link={link}
-              defaultGameKey={defaultGameKey}
-              onAdd={(option) =>
-                setOffered((current) =>
-                  current.length >= TRADE_OFFER_OFFERED_CARDS_MAX
-                    ? current
-                    : [...current, { option, quantity: 1, condition: DEFAULT_CARD_CONDITION, isFoil: false }],
-                )
-              }
+            <LookingForOfferSuggestions
+              source={lookingForSource}
+              offeredCards={offered.map((draft) => draft.option)}
+              canAddMore={offered.length < TRADE_OFFER_OFFERED_CARDS_MAX}
+              onAdd={addOfferedCard}
             />
+            <TradeOfferCardSearch link={link} defaultGameKey={defaultGameKey} onAdd={addOfferedCard} />
             <Field data-invalid={!!errors.offeredCash}>
               <FieldLabel htmlFor={cashId}>
                 {t("tradeOffers.cashLabel", { currency: cashCurrency })}

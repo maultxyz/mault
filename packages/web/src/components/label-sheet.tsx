@@ -1,6 +1,12 @@
 import type { LabelSheetProps } from "@/lib/interfaces/label-sheets";
 import { LABEL_ROLL_PREVIEW_SCALE } from "@/lib/constants/label-sheets";
-import { isLabelRoll, labelsPerSheet, layoutLabelSheetPages, toCssMillimetres } from "@/lib/label-sheet";
+import {
+  isLabelRoll,
+  isLabelSheetPageVisible,
+  labelsPerSheet,
+  layoutLabelSheetPages,
+  toCssMillimetres,
+} from "@/lib/label-sheet";
 import { cn } from "@/lib/utils";
 import type { CSSProperties } from "react";
 
@@ -11,8 +17,11 @@ export function LabelSheet({
   itemKey,
   renderLabel,
   describePage,
+  visiblePages,
 }: LabelSheetProps) {
-  const pages = layoutLabelSheetPages(template, itemCount, startPosition);
+  const pages = layoutLabelSheetPages(template, itemCount, startPosition).filter((page) =>
+    isLabelSheetPageVisible(page.pageNumber, visiblePages),
+  );
   const slots = Array.from({ length: labelsPerSheet(template) }, (_, slot) => ({
     slot,
     x: template.marginLeft + (slot % template.columns) * template.horizontalPitch,

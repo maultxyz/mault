@@ -115,7 +115,8 @@ pnpm + Turborepo, one root `.env`:
 
 - Hard-deleted only: `collection_cards`, unmatched scan photos, `cards`, `webhook_endpoints`, whole-org purges, closed trade offers and reservations, `blocked_guests` (unblock). Everything else sets `is_deleted`.
 - Every read, count, limit check and lookup filters `is_deleted = false` (including `with:` blocks and raw SQL). Uniqueness uses partial indexes on live rows; upserts set `isDeleted: false`.
-- A new soft-deletable table needs the column, filtered reads, `DELETED_ITEM_TYPES` and `routes/admin/deleted-items-sources.ts`.
+- A new soft-deletable table needs the column, filtered reads, `DELETED_ITEM_TYPES` and `routes/admin/deleted-items-sources.ts`. An org-owned one also needs `deleted_at` with the `stamp_soft_delete_time` trigger (deletes rarely touch `updated_at`) and an entry in `lib/deleted-items-purge.ts` (`deleted-items-purge.test.ts` checks).
+- Org-owned soft-deleted rows are hard-deleted `DELETED_ITEM_RETENTION_DAYS` after `deleted_at` by `scripts/purge-deleted-items.ts` (hosted: daily `deleted-items-purge.yml`, self-hosted by hand; `--dry-run` only counts). Platform tables (games, announcements, feature highlights) are never purged, and intake lots or storage locations that cards still reference are kept.
 - Staff restore deleted items per organization: the web admin Organizations page (path `users`) lists organizations with a Users drawer (impersonation) and a Deleted items drawer (`GET /admin/deleted?orgId=`, `platform` for items with no organization); without `orgId` the endpoint still lists everything for the Expo admin screen.
 ### Auditing
 
@@ -133,7 +134,7 @@ pnpm + Turborepo, one root `.env`:
 - `requireOrg` bumps the org data generation after every non-GET unless `markRequestAsReadOnly`; writers outside `requireOrg` call `invalidateOrgReadCaches`.
 - `invalidateOrgCardReadCaches` spares `isUnaffectedByCardWrites` caches; a new cache is card-dependent unless no card save can change it.
 - `emitToOrg` flushes the org's read caches unless the event is in `ORG_EVENTS_WITHOUT_DATA_CHANGES`: status-only events (machine status, Pi state) belong there.
-- Stored snapshots (`lib/stored-snapshots.ts`) compute on their own `storedSnapshotPool`; `isRefreshing` means a compute is running (a stale read waiting out its spacing is not refreshing) and failed computes back off like slow ones. Home reads the single `home-snapshot` org variant and refetches on `ORG_CARD_STATS_REFRESHED_EVENT`, never by polling.
+- Stored snapshots (`lib/stored-snapshots.ts`) compute on their own `storedSnapshotPool`; `isRefreshing` means a compute is running (a stale read waiting out its spacing is not refreshing) and failed computes back off like slow ones. Home reads the single `home-snapshot` org variant and refetches on `ORG_CARD_STATS_REFRESHED_EVENT`, never by polling. Everything Home derives from `collection_cards` (values, picks, recent cards, 14-day counts by `scanned_at`) lives in that snapshot, so `/overview` requests only fetch the picked rows by guid: a new Home figure joins the snapshot and bumps `ORG_HOME_SNAPSHOT_PAYLOAD_VERSION`. Snapshot SQL reaches cards through live collections (`collection_id` index conditions, `OFFSET 0` laterals), never an org-wide or platform-wide index scan, since deleted collections keep their cards.
 - `GET /collections` takes card counts from `collection_card_stats` only for collections with no dirty mark (`loadStoredCollectionCardCounts`) and counts the rest exactly.
 
 ### Plans and billing
@@ -142,7 +143,7 @@ pnpm + Turborepo, one root `.env`:
 - The landing pricing section (`features/landing`) lists every plan key: a new or widened plan feature or limit updates its `landing:pricing` copy (all locales, `plan-bullets.test.ts` checks) in the same change. One still behind a feature flag goes in shared `PLAN_KEY_RELEASE_FLAGS`, which keeps it off the page until that flag is on for everyone.
 - `businessTools` is "Buy and sell" in copy.
 - Admins preview tiers with `X-Plan-Preview`, so plan checks go through `plan-config`, never `org_billing.plan`.
-- Read prices via `findPlanPriceId`, never env vars. The webhook derives the plan from the price ID. `org_billing` is written only by `syncOrgBillingFromStripe`.
+- Read prices via `findPlanPriceId`, never env vars. The webhook derives the plan from the price ID. `org_billing` is written only by `syncOrgBillingFromStripe`. The one exception is the demo seeder (`scripts/seed-demo-org.ts`), which gives its own org `business` with no Stripe ids.
 - The API overwrites the portal's default config per process, so dashboard portal settings don't stick.
 
 ### Public API and webhooks
@@ -411,6 +412,12 @@ Install, updates and privileges:
 
 - One `org_profiles` row per org (every plan), public at `/@handle`; unpublishing hides it (no soft delete). Showcased cards are stored as `collection_card_id`s in owner order and served through `orgProfileScope` (`ordersByCollectionCardIds`).
 - `PUT /org-profile` answers 200 with an `errorCode`, never 403; owner/admin only via `canManageOrgSettings`.
+
+### Looking for list
+
+- One list per org (flag `lookingForList`, every plan): catalog card references (`gameKey`, `lang`, `cardId`) in owner order in `org_settings.looking_for_cards`, written only by `PUT /looking-for-list` (owner/admin, 200 with an `errorCode`, never 403), never by `PUT /org-settings`.
+- Guests read it only on trade links (`.../trade-offers/looking-for`) and shop catalogs (`/public/shop-catalog/looking-for`) through `loadPublicLookingForCards`, which answers an empty list while the flag is off for that org (staff rollout alone shows nothing publicly). Cards are `TradeOfferCardOption`s, so a guest adds one straight to an offer.
+- Owner trade screens (web `TradeLookingForUpdate`, Expo the same) match received cards to the list by exact printing through shared `lookingForCardsInTrade` and only ever remove them on the owner's press (with Undo), never automatically.
 
 ### Trades
 

@@ -6,7 +6,9 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Screen } from "@/components/ui/screen";
 import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
 import { useLedRulesEnabled } from "@/features/led-rules/api/use-led-rules-enabled";
+import { useLookingForListEnabled } from "@/features/looking-for/api/use-looking-for-list-enabled";
 import { useActiveOrg } from "@/hooks/use-org";
+import { LOOKING_FOR_SETTINGS_KEY } from "@/lib/constants/looking-for";
 import { BUSINESS_PRICING_SETTINGS_KEY, LED_RULES_SETTINGS_KEY, SETTINGS_SECTION_LINKS } from "@/lib/constants/settings";
 
 export default function SettingsHubScreen() {
@@ -14,10 +16,12 @@ export default function SettingsHubScreen() {
   const org = useActiveOrg();
   const hasBusinessTools = useHasBusinessTools();
   const isLedRulesEnabled = useLedRulesEnabled();
+  const isLookingForListEnabled = useLookingForListEnabled();
   const sectionLinks = SETTINGS_SECTION_LINKS.filter(
     (section) =>
       (!hasBusinessTools || section.key !== BUSINESS_PRICING_SETTINGS_KEY) &&
-      (isLedRulesEnabled || section.key !== LED_RULES_SETTINGS_KEY),
+      (isLedRulesEnabled || section.key !== LED_RULES_SETTINGS_KEY) &&
+      (isLookingForListEnabled || section.key !== LOOKING_FOR_SETTINGS_KEY),
   );
   return (
     <Screen header={<PageHeader title={t("settings.title")} subtitle={org?.name ?? t("settings.subtitle")} onBack={() => router.back()} />}>

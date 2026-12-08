@@ -85,13 +85,26 @@ test("caption cues run until the next caption and become WebVTT", () => {
   ]);
   const cues = buildCaptionCues(timeline);
   assert.deepEqual(cues, [
-    { startMs: 500, endMs: 3000, text: "First" },
-    { startMs: 3000, endMs: 19_000, text: "Second" },
+    { startMs: 500, endMs: 3000, text: "First", placement: "bottom" },
+    { startMs: 3000, endMs: 19_000, text: "Second", placement: "bottom" },
   ]);
   const webVtt = buildWebVtt(cues, 2000);
   assert.match(webVtt, /^WEBVTT/);
   assert.match(webVtt, /00:00:02\.500 --> 00:00:05\.000\nFirst/);
   assert.equal(buildTranscript("Title", null, cues), "Title\n\n1. First\n2. Second\n");
+});
+
+test("captions move to the top while their target sits where the caption would be", () => {
+  const timeline = timelineWith([
+    { kind: "caption", atMs: 1500, captionKey: "high", text: "High" },
+    { kind: "pointer", atMs: 2000, action: "hover", target: { x: 800, y: 200, width: 200, height: 30 }, zoomsIn: true },
+    { kind: "caption", atMs: 4000, captionKey: "low", text: "Low" },
+    { kind: "pointer", atMs: 4500, action: "hover", target: { x: 800, y: 1000, width: 200, height: 30 }, zoomsIn: true },
+  ]);
+  assert.deepEqual(
+    buildCaptionCues(timeline).map((cue) => cue.placement),
+    ["bottom", "top"],
+  );
 });
 
 test("web translations resolve namespaces, plurals and values", () => {

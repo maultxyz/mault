@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import {
+  cardPriceAtScanFor,
   cardPriceFor,
   DEFAULT_ORG_PRICING,
   formatCompactPriceInCurrency,
@@ -27,6 +28,11 @@ export function usePricing(): PriceFormatter {
         finish?: boolean | CardFinish,
         condition?: CardCondition | null,
       ) => cardPriceFor(card, finish, source, condition, multipliers),
+      priceAtScanOf: (
+        card: PlayingCard,
+        finish?: boolean | CardFinish,
+        condition?: CardCondition | null,
+      ) => cardPriceAtScanFor(card, finish, source, condition, multipliers),
       format: (value: number) => formatPrice(value, source),
       formatCompact: (value: number) => formatCompactPriceInCurrency(value, PRICE_SOURCE_FIELDS[source].currency),
     };

@@ -31,10 +31,11 @@ import { copyWithToast } from "@/lib/clipboard";
 import {
   organizationInviteFormSchema,
   type OrganizationInviteFormValues,
-} from "@magic-vault/shared";
+} from "@magic-vault/shared";
+import { appLocale } from "@/lib/format";
 
 function formatDate(value: string): string {
-  return new Date(value).toLocaleDateString(undefined, {
+  return new Date(value).toLocaleDateString(appLocale(), {
     month: "short",
     day: "numeric",
   });

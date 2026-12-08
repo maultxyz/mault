@@ -1,4 +1,4 @@
-import type { LabelSheetTemplate } from "@/lib/interfaces/label-sheets";
+import type { LabelSheetPageRange, LabelSheetTemplate } from "@/lib/interfaces/label-sheets";
 import type { PriceLabelOptionsFormValues } from "@/schemas/price-labels.schema";
 import type { PosExportRequest, PriceLabelCard } from "@magic-vault/shared";
 import type { UseFormReturn } from "react-hook-form";
@@ -34,6 +34,7 @@ export interface PriceLabelSheetProps {
   formatLabelPrice: (price: number) => string;
   showsPrices: boolean;
   showsBarcodes: boolean;
+  visiblePages?: LabelSheetPageRange;
 }
 
 export interface PriceLabelProps {

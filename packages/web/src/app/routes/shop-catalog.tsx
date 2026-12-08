@@ -4,6 +4,7 @@ import {
   publicShopCatalogQueryOptions,
   shopCatalogSource,
 } from "@/features/business/api/shop-catalogs";
+import { shopCatalogLookingForSource } from "@/features/looking-for-list/api/looking-for-list";
 import { PriceSourceProvider } from "@/hooks/use-price-source";
 import { ShareLinkStatusScreen } from "@/features/public-cards/components/share-link-status-screen";
 import { publicQueryClient } from "@/lib/query-client";
@@ -31,6 +32,7 @@ function ShopCatalogContent() {
     ...publicShopCatalogQueryOptions(source),
     enabled: !!catalogGuid,
   });
+  const lookingForSource = useMemo(() => shopCatalogLookingForSource(source), [source]);
   const validInfo = info?.catalogGuid === catalogGuid ? info : undefined;
   const pricing = useMemo<OrgPricing | null>(
     () =>
@@ -72,6 +74,7 @@ function ShopCatalogContent() {
         source={source}
         title={validInfo.name}
         info={validInfo}
+        lookingForSource={lookingForSource}
         reservationHoldDays={
           validInfo.allowsReservations
             ? toCardReservationHoldDays(validInfo.reservationHoldDays)

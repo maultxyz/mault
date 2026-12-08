@@ -28,6 +28,7 @@ import {
   declineTradeOffer,
 } from "@/features/trade-offers/api/trade-offers";
 import { useTradeOfferPicking } from "@/features/trade-offers/api/use-trade-offer-picking";
+import { TradeLookingForUpdate } from "@/features/looking-for/components/trade-looking-for-update";
 import { GuestModerationRows } from "@/features/guest-moderation/components/guest-moderation-rows";
 import { TradeOfferOfferedCash } from "@/features/trade-offers/components/trade-offer-offered-cash";
 import { TradeOfferPickList } from "@/features/trade-offers/components/trade-offer-pick-list";
@@ -183,6 +184,7 @@ export function TradeOfferReview({ offer }: TradeOfferReviewProps) {
           {t("tradeOffers.pickList.acceptHint")}
         </AppText>
       ) : null}
+      <TradeLookingForUpdate offer={offer} />
       {isPicking ? (
         <Surface style={{ gap: SPACING.sm }}>
           <AppText size="sm" weight="medium" accessibilityLiveRegion="polite">

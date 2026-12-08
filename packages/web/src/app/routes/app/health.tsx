@@ -24,7 +24,8 @@ import {
   IconCircleCheck,
   IconRefresh,
 } from "@tabler/icons-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
+import { appLocale } from "@/lib/format";
 
 export default function HealthPage() {
   const { t } = useTranslation("health");
@@ -97,7 +98,7 @@ export default function HealthPage() {
               title={data.healthy ? t("allHealthy") : t("someUnhealthy")}
             >
               {t("lastChecked", {
-                time: new Date(data.checkedAt).toLocaleTimeString(),
+                time: new Date(data.checkedAt).toLocaleTimeString(appLocale()),
               })}
             </Callout>
           )}

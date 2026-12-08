@@ -41,6 +41,8 @@ export const DEFAULT_CARD_THICKNESS_MM = 0.3;
 export const ALPHABET_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 export const ALPHABET_PREFIX_MAX_LENGTH = 10;
 export const ALPHABET_MIN_SORTING_BINS = 2;
+export const ALPHABET_IGNORED_WORDS_MAX = 10;
+export const ALPHABET_IGNORED_WORD_MAX_LENGTH = 30;
 
 export const SORTABLE_FIELD_TYPES: FieldType[] = ["string", "numeric", "enum", "boolean", "date"];
 

@@ -122,7 +122,7 @@ export function PickContainerView({
       </div>
 
       {locationGuid == null && (
-        <p className="rounded-lg border bg-muted/40 px-2 py-1.5 text-xs text-foreground/70">
+        <p className="rounded-lg bg-foreground/6 px-2 py-1.5 text-xs text-foreground/70">
           {t("orders.batch.boxCollectionNote")}
         </p>
       )}

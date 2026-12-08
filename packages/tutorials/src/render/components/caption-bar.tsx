@@ -6,6 +6,7 @@ import {
   TUTORIAL_COLORS,
 } from "../../lib/constants/tutorial-style";
 import type { CaptionCue } from "../../lib/interfaces/tutorial";
+import { activeCaptionCue } from "../../lib/timeline-math";
 import { tutorialFontFamily } from "../font";
 
 export function CaptionBar({
@@ -17,7 +18,7 @@ export function CaptionBar({
   contentMs: number;
   isMobile: boolean;
 }) {
-  const cue = cues.find((candidate) => contentMs >= candidate.startMs && contentMs < candidate.endMs);
+  const cue = activeCaptionCue(cues, contentMs);
   if (!cue) return null;
   const opacity = interpolate(
     contentMs,
