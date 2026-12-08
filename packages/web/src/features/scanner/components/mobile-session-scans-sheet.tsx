@@ -16,7 +16,8 @@ import type { MobileSessionScansSheetProps } from "@/lib/interfaces/scanner";
 import { IconAlbum, IconScan } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { appLocale } from "@/lib/format";
 
 export function MobileSessionScansSheet({
   open,
@@ -87,7 +88,7 @@ export function MobileSessionScansSheet({
                             ? t("mobileScan.bin", { number: entry.binNumber })
                             : null,
                           entry.card.setName,
-                          new Date(entry.scannedAt).toLocaleTimeString(undefined, {
+                          new Date(entry.scannedAt).toLocaleTimeString(appLocale(), {
                             hour: "numeric",
                             minute: "2-digit",
                           }),

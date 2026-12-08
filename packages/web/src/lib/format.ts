@@ -1,3 +1,9 @@
+import i18n from "i18next";
+
+export function appLocale(): string {
+  return i18n.language;
+}
+
 export function formatUsd(value: number): string {
   return `$${value.toFixed(2)} USD`;
 }
@@ -17,7 +23,7 @@ export function formatElapsed(ms: number): string {
 }
 
 export function formatShortDateTime(value: Date | string): string {
-  return new Date(value).toLocaleString(undefined, {
+  return new Date(value).toLocaleString(appLocale(), {
     month: "short",
     day: "numeric",
     hour: "2-digit",
@@ -26,14 +32,14 @@ export function formatShortDateTime(value: Date | string): string {
 }
 
 export function formatDateTime(value: Date | string): string {
-  return new Date(value).toLocaleString(undefined, {
+  return new Date(value).toLocaleString(appLocale(), {
     dateStyle: "medium",
     timeStyle: "short",
   });
 }
 
 export function formatShortDate(value: Date | string): string {
-  return new Date(value).toLocaleDateString(undefined, {
+  return new Date(value).toLocaleDateString(appLocale(), {
     month: "short",
     day: "numeric",
     year: "numeric",

@@ -31,7 +31,8 @@ import {
 } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
+import { appLocale } from "@/lib/format";
 
 export function UnmatchedCardDetail({
   collectionGuid,
@@ -193,7 +194,7 @@ export function UnmatchedCardDetail({
                   entry.binNumber != null
                     ? t("mobileMonitor.bin", { number: entry.binNumber })
                     : null,
-                  new Date(entry.scannedAt).toLocaleString(),
+                  new Date(entry.scannedAt).toLocaleString(appLocale()),
                 ]
                   .filter(Boolean)
                   .join(" · ")}

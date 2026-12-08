@@ -17,10 +17,11 @@ import type { ActiveScanSession } from "@magic-vault/shared";
 import { IconScan, IconX } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
+import { appLocale } from "@/lib/format";
 
 function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString(undefined, {
+  return new Date(iso).toLocaleTimeString(appLocale(), {
     hour: "2-digit",
     minute: "2-digit",
   });

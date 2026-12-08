@@ -23,7 +23,8 @@ import type { DeviceHealth } from "@magic-vault/shared";
 import { IconBellRinging, IconSettings, IconTool } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
+import { appLocale } from "@/lib/format";
 
 export function FleetHealthPanel() {
   const { t } = useTranslation("business");
@@ -93,7 +94,7 @@ export function FleetHealthPanel() {
                 <div>
                   <p className="text-foreground/70">{t("fleet.cardsSorted")}</p>
                   <p className="font-semibold tabular-nums">
-                    {device.cardsSorted.toLocaleString()}
+                    {device.cardsSorted.toLocaleString(appLocale())}
                   </p>
                 </div>
                 <div>
@@ -106,8 +107,8 @@ export function FleetHealthPanel() {
                   <span className="text-foreground/70">{t("fleet.sinceService")}</span>
                   <span className="tabular-nums">
                     {interval
-                      ? `${device.cardsSinceService.toLocaleString()} / ${interval.toLocaleString()}`
-                      : device.cardsSinceService.toLocaleString()}
+                      ? `${device.cardsSinceService.toLocaleString(appLocale())} / ${interval.toLocaleString(appLocale())}`
+                      : device.cardsSinceService.toLocaleString(appLocale())}
                   </span>
                 </div>
                 {progress !== null && interval && (
@@ -115,8 +116,8 @@ export function FleetHealthPanel() {
                     aria-label={t("fleet.sinceService")}
                     aria-valuetext={
                       device.serviceDue
-                        ? `${device.cardsSinceService.toLocaleString()} / ${interval.toLocaleString()}, ${t("fleet.types.maintenance")}`
-                        : `${device.cardsSinceService.toLocaleString()} / ${interval.toLocaleString()}`
+                        ? `${device.cardsSinceService.toLocaleString(appLocale())} / ${interval.toLocaleString(appLocale())}, ${t("fleet.types.maintenance")}`
+                        : `${device.cardsSinceService.toLocaleString(appLocale())} / ${interval.toLocaleString(appLocale())}`
                     }
                     value={device.cardsSinceService}
                     max={interval}

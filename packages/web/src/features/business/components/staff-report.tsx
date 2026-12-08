@@ -42,7 +42,8 @@ import {
 import { IconHistory, IconLock, IconUsers } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
+import { appLocale } from "@/lib/format";
 
 export function StaffReportView({ range, onRangeChange }: StaffReportViewProps) {
   const { t } = useTranslation("business");
@@ -133,16 +134,16 @@ export function StaffReportView({ range, onRangeChange }: StaffReportViewProps) 
                     {row.userName}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
-                    {row.scans.toLocaleString()}
+                    {row.scans.toLocaleString(appLocale())}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {formatPercent(row.scans ? row.matched / row.scans : null)}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
-                    {row.corrected.toLocaleString()}
+                    {row.corrected.toLocaleString(appLocale())}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
-                    {row.actions.toLocaleString()}
+                    {row.actions.toLocaleString(appLocale())}
                   </TableCell>
                   <TableCell className="text-foreground/70">
                     {formatDateTime(row.lastScanAt)}

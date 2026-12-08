@@ -3,7 +3,8 @@ import { UnmatchedCardImage } from "@/features/scanner/components/unmatched-card
 import type { UnmatchedCardTileProps } from "@/lib/interfaces/scanner";
 import { modifierClickSelectHandlers } from "@/lib/modifier-click-select";
 import { cn } from "@/lib/utils";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
+import { appLocale } from "@/lib/format";
 
 export function UnmatchedCardTile({
   entry,
@@ -14,7 +15,7 @@ export function UnmatchedCardTile({
 }: UnmatchedCardTileProps) {
   const { t } = useTranslation("scanner");
   const nearest = entry.diagnostics?.search?.candidates[0];
-  const scannedAt = new Date(entry.scannedAt).toLocaleString();
+  const scannedAt = new Date(entry.scannedAt).toLocaleString(appLocale());
   return (
     <div
       {...modifierClickSelectHandlers(onToggleSelect && (() => onToggleSelect()))}

@@ -28,7 +28,8 @@ import type {
   ScanTimingCardProps,
   ScanTimingReportProps,
   ScanTimingTableProps,
-} from "@/lib/interfaces/scan-timing";
+} from "@/lib/interfaces/scan-timing";
+import { appLocale } from "@/lib/format";
 
 function TimingTable({ title, headers, rows }: ScanTimingTableProps) {
   return (
@@ -79,7 +80,7 @@ function TimingCard({ record, number }: ScanTimingCardProps) {
       {expanded && (
         <div className="mt-3 space-y-3">
           <p className="text-xs text-foreground/70">
-            {new Date(record.recordedAt).toLocaleString()} ·{" "}
+            {new Date(record.recordedAt).toLocaleString(appLocale())} ·{" "}
             {t(`timing.origins.${record.origin}`)}
           </p>
           <p className="text-sm">
@@ -219,7 +220,7 @@ export function ScanTimingReport({ orgId }: ScanTimingReportProps) {
                 )!;
                 return (
                   <option key={id} value={id}>
-                    {new Date(first.startedAt).toLocaleString()} ·{" "}
+                    {new Date(first.startedAt).toLocaleString(appLocale())} ·{" "}
                     {t(`timing.sources.${first.source}`)}
                   </option>
                 );

@@ -24,7 +24,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { IconHandStop, IconSend, IconTrash } from "@tabler/icons-react";
 import { useId } from "react";
 import { useForm } from "react-hook-form";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
+import { appLocale } from "@/lib/format";
 
 export function KitRawCommandConsole({ disabled }: KitRawCommandConsoleProps) {
   const { t } = useTranslation("admin");
@@ -161,7 +162,7 @@ function RawCommandHistoryRow({ entry }: RawCommandHistoryRowProps) {
     <li className="flex flex-col gap-1 border-b border-border px-2 py-1.5 last:border-b-0">
       <div className="flex items-start gap-2">
         <span className="shrink-0 text-foreground/70">
-          {new Date(entry.sentAt).toLocaleTimeString()}
+          {new Date(entry.sentAt).toLocaleTimeString(appLocale())}
         </span>
         <span className="sr-only">{t("kitTest.rawCommands.sent")}</span>
         <span aria-hidden className="shrink-0 text-primary">

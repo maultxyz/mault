@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { CommLogEntriesProps } from "@/lib/interfaces/scanner";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { appLocale } from "@/lib/format";
 
 export function CommLogEntries({ entries }: CommLogEntriesProps) {
   const { t } = useTranslation("scanner");
@@ -8,7 +9,7 @@ export function CommLogEntries({ entries }: CommLogEntriesProps) {
     <ol className="font-mono text-xs">
       {entries.map((entry, index) => {
         const key = `${entry.timestamp}-${index}`;
-        const time = new Date(entry.timestamp).toLocaleTimeString();
+        const time = new Date(entry.timestamp).toLocaleTimeString(appLocale());
         if (entry.direction === "sent" || entry.direction === "received") {
           return (
             <li
