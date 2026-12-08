@@ -302,6 +302,9 @@
       "autoAssign": "Die automatische Zuweisung gab dieser Karte Fach {{bin}}",
       "chaos": "Die Chaos-Sortierung legte sie in Fach {{bin}}",
       "alphabet": "Die Alphabet-Sortierung legte sie in Fach {{bin}}",
+      "orderSort": "Die RI-Reihenfolge legte sie in Fach {{bin}}",
+      "orderSortNotOnList": "Sie steht nicht in diesem RI-Durchgang und kam deshalb in Fach {{bin}}",
+      "orderSortAllCopiesScanned": "Alle Kopien dieses RI-Durchgangs waren schon sortiert, deshalb kam sie in Fach {{bin}}",
       "repack": "Das Repack legte sie in Fach {{bin}}",
       "scanOnly": "Der Nur-Scannen-Modus schickt jede Karte in Fach {{bin}}",
       "earlyRoute": "Sortiert, bevor das Lesen des Textes fertig war, und der endgültige Treffer gehört vielleicht in ein anderes Fach"
@@ -963,6 +966,14 @@
         "title": "Packs vollständig",
         "description": "Alle Pack-Fächer sind voll. Nimm die Packs heraus und tippe dann auf Alle Fächer leeren, um die nächste Runde zu starten."
       },
+      "order-sort-not-on-list": {
+        "title": "Karte steht nicht in diesem RI-Durchgang",
+        "description": "{{detail}} kam in Fach {{bins}}. Prüfe sie und tippe dann auf Fortsetzen."
+      },
+      "order-sort-extra-copy": {
+        "title": "Zusätzliche Kopie",
+        "description": "Alle Kopien von {{detail}} in diesem RI-Durchgang waren schon sortiert, deshalb kam sie in Fach {{bins}}. Prüfe sie und tippe dann auf Fortsetzen."
+      },
       "bin-data-unavailable": {
         "title": "Füllstände nicht verfügbar",
         "description": "Die App konnte nicht laden, wie voll die Fächer sind, und hat deshalb pausiert, statt zu raten. Prüfe deine Verbindung und tippe dann auf Fortsetzen."
@@ -1304,6 +1315,30 @@
       "chipCredit": "Guthaben {{amount}}",
       "chipMarket": "Markt {{amount}}",
       "chipHint": "Zeigt den laufenden Wareneingang"
+    },
+    "orderSort": {
+      "title": "RI-Durchgang",
+      "chip_one": "RI: {{scanned}} von {{count}} Karte",
+      "chip_other": "RI: {{scanned}} von {{count}} Karten",
+      "chipLabel_one": "Fortschritt des RI-Durchgangs: {{scanned}} von {{count}} Karte sortiert, noch {{missing}} offen",
+      "chipLabel_other": "Fortschritt des RI-Durchgangs: {{scanned}} von {{count}} Karten sortiert, noch {{missing}} offen",
+      "range": "RI-Zeilen {{first}} bis {{last}}",
+      "cards_one": "{{count}} Karte in diesem Durchgang",
+      "cards_other": "{{count}} Karten in diesem Durchgang",
+      "cardsInPile_one": "{{count}} Karte in Stapel {{pile}}",
+      "cardsInPile_other": "{{count}} Karten in Stapel {{pile}}",
+      "progress_one": "{{scanned}} von {{count}} Karte sortiert",
+      "progress_other": "{{scanned}} von {{count}} Karten sortiert",
+      "missingTitle": "Noch fehlend",
+      "missingDescription_one": "{{count}} Karte dieses Durchgangs wurde noch nicht gescannt.",
+      "missingDescription_other": "{{count}} Karten dieses Durchgangs wurden noch nicht gescannt.",
+      "linePosition": "#{{position}}",
+      "missingQuantity_one": "{{count}} fehlt",
+      "missingQuantity_other": "{{count}} fehlen",
+      "moreMissing_one": "{{count}} weitere Zeile nicht angezeigt",
+      "moreMissing_other": "{{count}} weitere Zeilen nicht angezeigt",
+      "stopFirst": "Pausiere das Scannen, um den RI-Durchgang zu ändern.",
+      "close": "Schließen"
     }
   },
   "home": {
@@ -1902,6 +1937,7 @@
       "chaosBinSizePlaceholder": "Fachgröße",
       "repackSaveFirst": "Speichere, um zu Repacks zu wechseln, und richte dann die Pack-Plätze ein.",
       "alphabetHint": "Nach dem Speichern zeigt der Regeln-Tab, welche Buchstaben jedes Fach bekommt, und du kannst zum nächsten Durchgang wechseln.",
+      "orderSortHint": "Nach dem Speichern kannst du im Regeln-Tab die Packzettel-CSV der RI importieren, die Abschnitte wählen, die du einlegst, und zwischen den Stapeln wechseln. Eine Karte, die nicht auf der RI steht, hält den Sortierer an, damit du sie prüfen kannst.",
       "alphabetIgnoredWords": "Wörter am Anfang ignorieren",
       "alphabetIgnoredWordsPlaceholder": "Zum Beispiel: Der, Die, Das",
       "alphabetIgnoredWordsDescription": "Trenne Wörter mit Kommas, bis zu {{max}}. Ein Name, der mit einem davon beginnt, wird nach dem nächsten Wort sortiert, also kommt The Ur-Dragon unter U. Beim Speichern einer Änderung beginnt die alphabetische Sortierung von vorn.",
@@ -1947,6 +1983,10 @@
       "alphabet": {
         "title": "Alphabetisch sortieren",
         "description": "Zuerst Buchstabenbereiche, dann ein Buchstabe pro Fach, mit feinerer Sortierung für große Stapel"
+      },
+      "order-sort": {
+        "title": "TCGplayer-RI-Reihenfolge",
+        "description": "Verteilt die Karten einer TCGplayer-RI in Packzettel-Reihenfolge auf die Fächer. Die Karten werden sortiert, aber nicht gespeichert."
       },
       "chaos": {
         "title": "Chaos-Sortierung",
@@ -2054,6 +2094,53 @@
       "confirmPileTitle": "Stapel {{pile}} starten?",
       "confirmPileDescription": "Leere jedes Fach und halte jeden Stapel in Reihenfolge. Lege dann den Stapel {{pile}} in den Zuführer. Alle Fächer werden als geleert markiert.",
       "confirm": "Fächer sind leer"
+    },
+    "orderSort": {
+      "heading": "TCGplayer-RI-Reihenfolge",
+      "imported_one": "{{fileName}}, importiert am {{date}}, {{count}} Zeile",
+      "imported_other": "{{fileName}}, importiert am {{date}}, {{count}} Zeilen",
+      "untitledFile": "RI",
+      "noList": "Importiere zum Start die Packzettel-CSV der RI von TCGplayer.",
+      "importFile": "RI-CSV importieren",
+      "replaceFile": "RI ersetzen",
+      "readFailed": "Diese Datei konnte nicht gelesen werden",
+      "importedAnnouncement": "RI importiert",
+      "noSectionsForGame": "Diese RI enthält keine Karten für das Spiel dieser Vorlage.",
+      "sectionsLabel": "Zu sortierende Abschnitte",
+      "noCondition": "Kein Zustand",
+      "cardCount_one": "{{count}} Karte",
+      "cardCount_other": "{{count}} Karten",
+      "sectionsDescription": "Wähle die Abschnitte, die du einlegst, zum Beispiel nur Near Mint Foil. Ihre Karten werden in RI-Reihenfolge aufgeteilt.",
+      "needBins": "Aktiviere neben dem Auffangfach mindestens zwei Fächer, um die RI aufzuteilen.",
+      "passRange_one": "RI-Zeilen {{first}} bis {{last}}, {{count}} Karte",
+      "passRange_other": "RI-Zeilen {{first}} bis {{last}}, {{count}} Karten",
+      "pileLabel": "Stapel {{pile}}",
+      "sectionHint": "Lege alle Karten der gewählten Abschnitte ein. Jedes Fach erhält den nächsten Abschnitt der RI, in Reihenfolge.",
+      "pileHint": "Lege nur die Karten der RI-Zeilen {{first}} bis {{last}} ein. Sie werden in kleinere Abschnitte auf die Fächer verteilt.",
+      "binRange": "#{{first}}-{{last}}",
+      "binLines_one": "{{from}} bis {{to}}, {{count}} Karte",
+      "binLines_other": "{{from}} bis {{to}}, {{count}} Karten",
+      "binSummary_one": "RI-Zeilen {{first}} bis {{last}}: {{from}} bis {{to}}, {{count}} Karte",
+      "binSummary_other": "RI-Zeilen {{first}} bis {{last}}: {{from}} bis {{to}}, {{count}} Karten",
+      "upLevel": "Eine Ebene höher",
+      "refeedBin": "Fach erneut einlegen",
+      "refeedBinItem": "Fach {{bin}} (Zeilen {{first}} bis {{last}})",
+      "nextPile": "Nächster Stapel",
+      "confirmTitle": "RI-Zeilen {{first}} bis {{last}} sortieren?",
+      "confirmDescription_one": "Leere zuerst die Fächer und lege dann die {{count}} Karte dieser Zeilen in den Zuführer. Alle Fächer werden als geleert markiert.",
+      "confirmDescription_other": "Leere zuerst die Fächer und lege dann die {{count}} Karten dieser Zeilen in den Zuführer. Alle Fächer werden als geleert markiert.",
+      "confirm": "Starten",
+      "stepChanged": "Jetzt werden die RI-Zeilen {{first}} bis {{last}} sortiert",
+      "errors": {
+        "missingHeaders": "Diese Datei ist keine TCGplayer-RI-CSV. Sie braucht die Spalten Card Name und Condition.",
+        "noLines": "Diese RI enthält keine Karten.",
+        "tooManyLines": "Diese RI hat zu viele Zeilen.",
+        "tooLarge": "Diese Datei ist zu groß.",
+        "invalidRequest": "Die RI-Sortierung konnte nicht aktualisiert werden",
+        "notFound": "Diese Vorlage existiert nicht mehr.",
+        "disabled": "Die RI-Sortierung ist für diese Organisation nicht verfügbar.",
+        "failed": "Die RI-Sortierung konnte nicht aktualisiert werden"
+      }
     },
     "binSummary": {
       "alphabetLetter": "Namen mit {{letter}}",
@@ -6243,6 +6330,8 @@
       "binsFull_one": "Fach {{bins}} ist voll",
       "binsFull_other": "Fächer {{bins}} sind voll",
       "packsComplete": "Alle Packs sind fertig",
+      "orderSortNotOnList": "{{name}} steht nicht in diesem RI-Durchgang. Prüfe Fach {{bins}}",
+      "orderSortExtraCopy": "Zusätzliche Kopie von {{name}}. Prüfe Fach {{bins}}",
       "saveFailed": "Ein Scan konnte nicht gespeichert werden",
       "scanLimit": "Tägliches Scanlimit erreicht",
       "sorterLimit": "Sortiererlimit erreicht",

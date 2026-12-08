@@ -9,11 +9,13 @@ import {
   evaluateScanOnlyBin,
   findAutoAssignTarget,
   findLowMatchCatchAll,
+  getCatchAllBin,
   getRepackBinCards,
   getRepackPackBins,
   isRulesMode,
   resolveOverflowBin,
 } from "./evaluate-bin";
+import { resolveOrderSortCard } from "./order-sort";
 import {
   evaluatePickListBin,
   findPickListEntry,
@@ -66,6 +68,33 @@ function withReason(
   return { bin, reason: bin ? { kind } : null };
 }
 
+function explainOrderSortBin(
+  card: ScanRoutingCard,
+  context: ScanRoutingContext,
+  configs: BinConfig[],
+): ExplainedBin {
+  const resolution = resolveOrderSortCard(
+    card,
+    context.binSet,
+    configs,
+    context.binContents,
+  );
+  if (resolution?.kind === "line") {
+    return withReason(
+      configs.find((config) => config.binNumber === resolution.binNumber),
+      "orderSort",
+    );
+  }
+  return withReason(
+    getCatchAllBin(configs),
+    resolution?.reason === "allCopiesScanned"
+      ? "orderSortAllCopiesScanned"
+      : resolution
+        ? "orderSortNotOnList"
+        : "noRuleMatched",
+  );
+}
+
 function explainScanBin(
   card: ScanRoutingCard,
   context: ScanRoutingContext,
@@ -99,6 +128,9 @@ function explainScanBin(
       ),
       "alphabet",
     );
+  }
+  if (binSet?.isOrderSortMode) {
+    return explainOrderSortBin(card, context, configs);
   }
   if (binSet?.isRepackMode) {
     return withReason(

@@ -5,12 +5,14 @@ import type {
   UnmatchedRetryProgress,
   StorageLocation,
   BinConfig,
+  BinSet,
   CardCondition,
   CardContour,
   PersistedScanSettings,
   CardSearchResult,
   CardTextSearchResult,
   MatchedScanDetails,
+  OrderSortProgress,
   ParsedShareLinkUrl,
   OrderPickLinkTarget,
   StorageLabelTarget,
@@ -115,6 +117,8 @@ export type ScannerPauseReason =
   | "no-match"
   | "duplicate"
   | "repack-complete"
+  | "order-sort-not-on-list"
+  | "order-sort-extra-copy"
   | "bin-data-unavailable"
   | "deploy"
   | "control-card"
@@ -268,6 +272,9 @@ export interface ScanSessionValue extends ScanSessionState {
   setHandScanBins: (value: boolean) => void;
   handScanActive: boolean;
   hasBinPreset: boolean;
+  binSet: BinSet | undefined;
+  orderSortProgress: OrderSortProgress | null;
+  pauseBinNumbers: number[];
   sortsCards: boolean;
   trackLiveCorners: (corners: LiveCorners | null) => void;
   forcedFoilType: string | null;
@@ -680,4 +687,13 @@ export interface CameraSessionChipProps {
   label: string;
   accessibilityLabel: string;
   onPress: () => void;
+}
+
+export interface OrderSortProgressSheetProps {
+  visible: boolean;
+  binSet: BinSet;
+  bins: BinConfig[];
+  progress: OrderSortProgress;
+  isScanRunning: boolean;
+  onClose: () => void;
 }

@@ -302,6 +302,9 @@
       "autoAssign": "Auto-assign gave this card bin {{bin}}",
       "chaos": "Chaos sort placed it in bin {{bin}}",
       "alphabet": "Alphabet sort placed it in bin {{bin}}",
+      "orderSort": "RI order placed it in bin {{bin}}",
+      "orderSortNotOnList": "It isn't on this RI pass, so it went to bin {{bin}}",
+      "orderSortAllCopiesScanned": "Every copy on this RI pass was already sorted, so it went to bin {{bin}}",
       "repack": "Repack placed it in bin {{bin}}",
       "scanOnly": "Scan-only mode sends every card to bin {{bin}}",
       "earlyRoute": "Sorted before the text read finished, and the final match may belong in another bin"
@@ -963,6 +966,14 @@
         "title": "Packs complete",
         "description": "Every pack bin is full. Take the packs out, then tap Empty all bins to start the next round."
       },
+      "order-sort-not-on-list": {
+        "title": "Card isn't on this RI pass",
+        "description": "{{detail}} went to bin {{bins}}. Check it, then tap Resume."
+      },
+      "order-sort-extra-copy": {
+        "title": "Extra copy",
+        "description": "Every copy of {{detail}} on this RI pass was already sorted, so it went to bin {{bins}}. Check it, then tap Resume."
+      },
       "bin-data-unavailable": {
         "title": "Bin levels unavailable",
         "description": "The app couldn't load how full each bin is, so it paused instead of guessing. Check your connection, then tap Resume."
@@ -1304,6 +1315,30 @@
       "chipCredit": "Credit {{amount}}",
       "chipMarket": "Market {{amount}}",
       "chipHint": "Shows the running intake"
+    },
+    "orderSort": {
+      "title": "RI pass",
+      "chip_one": "RI: {{scanned}} of {{count}} card",
+      "chip_other": "RI: {{scanned}} of {{count}} cards",
+      "chipLabel_one": "RI pass progress: {{scanned}} of {{count}} card sorted, {{missing}} missing",
+      "chipLabel_other": "RI pass progress: {{scanned}} of {{count}} cards sorted, {{missing}} missing",
+      "range": "RI lines {{first}} to {{last}}",
+      "cards_one": "{{count}} card in this pass",
+      "cards_other": "{{count}} cards in this pass",
+      "cardsInPile_one": "{{count}} card in pile {{pile}}",
+      "cardsInPile_other": "{{count}} cards in pile {{pile}}",
+      "progress_one": "{{scanned}} of {{count}} card sorted",
+      "progress_other": "{{scanned}} of {{count}} cards sorted",
+      "missingTitle": "Still missing",
+      "missingDescription_one": "{{count}} card on this pass hasn't been scanned yet.",
+      "missingDescription_other": "{{count}} cards on this pass haven't been scanned yet.",
+      "linePosition": "#{{position}}",
+      "missingQuantity_one": "{{count}} missing",
+      "missingQuantity_other": "{{count}} missing",
+      "moreMissing_one": "{{count}} more line not shown",
+      "moreMissing_other": "{{count}} more lines not shown",
+      "stopFirst": "Pause scanning to change the RI pass.",
+      "close": "Close"
     }
   },
   "home": {
@@ -1902,6 +1937,7 @@
       "chaosBinSizePlaceholder": "Bin size",
       "repackSaveFirst": "Save to switch to repacks, then set up the pack slots.",
       "alphabetHint": "After saving, the Rules tab shows which letters each bin gets and lets you move to the next pass.",
+      "orderSortHint": "After saving, the Rules tab lets you import the RI packing slip CSV, pick the sections you're feeding and move between piles. A card that isn't on the RI stops the sorter so you can check it.",
       "alphabetIgnoredWords": "Ignore leading words",
       "alphabetIgnoredWordsPlaceholder": "For example: The, A",
       "alphabetIgnoredWordsDescription": "Separate words with commas, up to {{max}}. A name starting with one of them sorts by the next word, so The Ur-Dragon goes under U. Saving a change starts the alphabetical sort over.",
@@ -1947,6 +1983,10 @@
       "alphabet": {
         "title": "Sort alphabetically",
         "description": "Letter ranges first, then one letter per bin, with deeper sorting for big piles"
+      },
+      "order-sort": {
+        "title": "TCGplayer RI order",
+        "description": "Splits the cards on a TCGplayer RI across the bins in packing slip order. Cards are sorted but not saved."
       },
       "chaos": {
         "title": "Chaos sort",
@@ -2054,6 +2094,53 @@
       "confirmPileTitle": "Start the {{pile}} pile?",
       "confirmPileDescription": "Empty every bin, keeping each pile in order, then put the {{pile}} pile in the feeder. All bins will be marked as emptied.",
       "confirm": "Bins are empty"
+    },
+    "orderSort": {
+      "heading": "TCGplayer RI order",
+      "imported_one": "{{fileName}}, imported {{date}}, {{count}} line",
+      "imported_other": "{{fileName}}, imported {{date}}, {{count}} lines",
+      "untitledFile": "RI",
+      "noList": "Import the RI packing slip CSV from TCGplayer to start.",
+      "importFile": "Import RI CSV",
+      "replaceFile": "Replace RI",
+      "readFailed": "Couldn't read this file",
+      "importedAnnouncement": "RI imported",
+      "noSectionsForGame": "This RI has no cards for this preset's game.",
+      "sectionsLabel": "Sections to sort",
+      "noCondition": "No condition",
+      "cardCount_one": "{{count}} card",
+      "cardCount_other": "{{count}} cards",
+      "sectionsDescription": "Pick the sections you're feeding, for example only Near Mint Foil. Their cards are split in RI order.",
+      "needBins": "Turn on at least two bins besides the catch-all to split the RI.",
+      "passRange_one": "RI lines {{first}} to {{last}}, {{count}} card",
+      "passRange_other": "RI lines {{first}} to {{last}}, {{count}} cards",
+      "pileLabel": "Pile {{pile}}",
+      "sectionHint": "Feed every card from the selected sections. Each bin gets the next stretch of the RI, in order.",
+      "pileHint": "Feed only the cards for RI lines {{first}} to {{last}}. They're split into smaller stretches across the bins.",
+      "binRange": "#{{first}}-{{last}}",
+      "binLines_one": "{{from}} to {{to}}, {{count}} card",
+      "binLines_other": "{{from}} to {{to}}, {{count}} cards",
+      "binSummary_one": "RI lines {{first}} to {{last}}: {{from}} to {{to}}, {{count}} card",
+      "binSummary_other": "RI lines {{first}} to {{last}}: {{from}} to {{to}}, {{count}} cards",
+      "upLevel": "Up a level",
+      "refeedBin": "Refeed a bin",
+      "refeedBinItem": "Bin {{bin}} (lines {{first}} to {{last}})",
+      "nextPile": "Next pile",
+      "confirmTitle": "Sort RI lines {{first}} to {{last}}?",
+      "confirmDescription_one": "Empty the bins first, then put the {{count}} card for these lines in the feeder. All bins will be marked as emptied.",
+      "confirmDescription_other": "Empty the bins first, then put the {{count}} cards for these lines in the feeder. All bins will be marked as emptied.",
+      "confirm": "Start",
+      "stepChanged": "Now sorting RI lines {{first}} to {{last}}",
+      "errors": {
+        "missingHeaders": "This file isn't a TCGplayer RI CSV. It needs Card Name and Condition columns.",
+        "noLines": "This RI has no cards.",
+        "tooManyLines": "This RI has too many lines.",
+        "tooLarge": "This file is too large.",
+        "invalidRequest": "Couldn't update the RI sort",
+        "notFound": "This preset no longer exists.",
+        "disabled": "RI sort isn't available for this organization.",
+        "failed": "Couldn't update the RI sort"
+      }
     },
     "binSummary": {
       "alphabetLetter": "Names starting with {{letter}}",
@@ -6243,6 +6330,8 @@
       "binsFull_one": "Bin {{bins}} is full",
       "binsFull_other": "Bins {{bins}} are full",
       "packsComplete": "All packs are complete",
+      "orderSortNotOnList": "{{name}} isn't on this RI pass. Check bin {{bins}}",
+      "orderSortExtraCopy": "Extra copy of {{name}}. Check bin {{bins}}",
       "saveFailed": "A scan couldn't be saved",
       "scanLimit": "Daily scan limit reached",
       "sorterLimit": "Sorter limit reached",

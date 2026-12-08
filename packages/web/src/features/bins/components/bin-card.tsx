@@ -34,7 +34,8 @@ export function BinCard({
   isScanOnly,
   isScanOnlyTarget,
   isChaosMode,
-  alphabetLetter,
+  passLabel,
+  passDescription,
   repackPriority,
   showOverflow,
   overflowSources = [],
@@ -109,7 +110,7 @@ export function BinCard({
               {!isDisabled &&
                 !isChaosMode &&
                 !config.isCatchAll &&
-                alphabetLetter === undefined &&
+                passLabel === undefined &&
                 config.maxCopies != null && (
                   <Badge variant="outline">
                     {t("binCard.maxCopies", { count: config.maxCopies })}
@@ -128,7 +129,7 @@ export function BinCard({
               {(config.isCatchAll || config.isOverride) &&
                 !isDisabled &&
                 !isChaosMode &&
-                alphabetLetter === undefined &&
+                passLabel === undefined &&
                 !isEmpty &&
                 config.overridePriority != null && (
                   <Badge variant="outline">
@@ -139,9 +140,9 @@ export function BinCard({
                 <Badge variant="default">{catchAllLabel}</Badge>
               ) : isDisabled || isChaosMode ? null : isOverflow ? (
                 <Badge variant="outline">{t("binCard.overflow")}</Badge>
-              ) : alphabetLetter !== undefined ? (
-                alphabetLetter && (
-                  <Badge variant="secondary">{alphabetLetter}</Badge>
+              ) : passLabel !== undefined ? (
+                passLabel && (
+                  <Badge variant="secondary">{passLabel}</Badge>
                 )
               ) : config.isOverride ? (
                 <Badge variant="outline">{t("binCard.override")}</Badge>
@@ -184,7 +185,7 @@ export function BinCard({
                 {t("binCard.lowMatch", { percent: lowMatchPercent })}
               </p>
             )}
-            {!isEmpty && !isChaosMode && alphabetLetter === undefined && (
+            {!isEmpty && !isChaosMode && passLabel === undefined && (
               <>
                 <p className="text-xs">{t("binCard.catchAllOverride")}</p>
                 <RuleSummary rules={config.rules} />
@@ -204,11 +205,9 @@ export function BinCard({
           </p>
         ) : isChaosMode ? (
           <p className="text-xs">{t("binCard.chaosFill")}</p>
-        ) : alphabetLetter !== undefined ? (
+        ) : passLabel !== undefined ? (
           <p className="text-xs">
-            {alphabetLetter
-              ? t("binCard.alphabetLetter", { letter: alphabetLetter })
-              : t("alphabetPanel.unusedBin")}
+            {passLabel ? passDescription : t("alphabetPanel.unusedBin")}
           </p>
         ) : isEmpty ? (
           <p className="text-xs">

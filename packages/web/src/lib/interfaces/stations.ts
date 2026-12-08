@@ -18,6 +18,8 @@ export type StationAttentionKind =
   | "binLimit"
   | "binsFull"
   | "packsComplete"
+  | "orderSortNotOnList"
+  | "orderSortExtraCopy"
   | "saveFailed"
   | "scanLimit"
   | "sorterLimit"

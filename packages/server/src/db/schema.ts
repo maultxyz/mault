@@ -9,6 +9,7 @@ import {
   type CardStatsAggregate,
   type PrintingMarkGroups,
   type CsvImportMapping,
+  type OrderSortList,
   type OrgProfileLink,
 } from "@magic-vault/shared";
 import { sql, type SQL } from "drizzle-orm";
@@ -341,6 +342,11 @@ export const binSets = pgTable(
     alphabetIgnoredWords: text("alphabet_ignored_words").array().notNull().default(sql`'{}'::text[]`),
     isChaosMode: boolean("is_chaos_mode").notNull().default(false),
     chaosBinSize: integer("chaos_bin_size"),
+    isOrderSortMode: boolean("is_order_sort_mode").notNull().default(false),
+    orderSort: jsonb("order_sort").$type<OrderSortList>(),
+    orderSortConditions: text("order_sort_conditions").array().notNull().default(sql`'{}'::text[]`),
+    orderSortPath: integer("order_sort_path").array().notNull().default(sql`'{}'::integer[]`),
+    orderSortStepStartedAt: timestamp("order_sort_step_started_at"),
     skipSaving: boolean("skip_saving").notNull().default(false),
     isResortMode: boolean("is_resort_mode").notNull().default(false),
     resortStartedAt: timestamp("resort_started_at"),

@@ -6,12 +6,17 @@ import type {
   EmptyAllBinsInput,
   EmptyAllBinsOptions,
   EmptyBinOptions,
+  OrderSortConfig,
+  OrderSortSaveResult,
   PickListFoundInput,
   PickListFoundResult,
   Result,
   ScanOnlyConfig,
 } from "@magic-vault/shared";
-import { apiDelete, apiGet, apiPost, apiPut, unwrap } from "@/lib/api/client";
+import { apiDelete, apiGet, apiPost, apiPut, apiRequest, unwrap } from "@/lib/api/client";
+import { OrderSortSaveError } from "@/lib/api/order-sort-save-error";
+import { API_RESULT_DEFAULT_MESSAGE } from "@/lib/constants/errors";
+import { ORDER_SORT_SAVE_ACCEPTED_ERROR_STATUSES } from "@/lib/constants/rules";
 import type {
   AlphabetConfigInput,
   BinSaveInput,
@@ -84,6 +89,18 @@ export function setAlphabetConfig(
 
 export function setChaosMode(guid: string, config: ChaosConfigInput): Promise<BinSet[]> {
   return unwrap(apiPut<Result<BinSet[]>>(`/api/bins/${guid}/chaos`, config));
+}
+
+export async function setOrderSortConfig(guid: string, config: OrderSortConfig): Promise<BinSet[]> {
+  const result = await apiRequest<OrderSortSaveResult>(`/api/bins/${guid}/order-sort`, {
+    method: "PUT",
+    body: config,
+    acceptStatuses: ORDER_SORT_SAVE_ACCEPTED_ERROR_STATUSES,
+  });
+  if (!result.success || !result.data) {
+    throw new OrderSortSaveError(result.message ?? API_RESULT_DEFAULT_MESSAGE, result.errorCode ?? null);
+  }
+  return result.data;
 }
 
 export function setResortMode(guid: string, isResortMode: boolean): Promise<BinSet[]> {

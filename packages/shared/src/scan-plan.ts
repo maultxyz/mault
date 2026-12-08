@@ -206,8 +206,11 @@ export function scanCompletionPauseReason(
   plan: ScanCardPlan,
   context: ScanPlanContext,
 ): ScanCompletionPauseReason | null {
-  return plan.kind === "matched" &&
-    plan.record.binNumber != null &&
+  if (plan.kind !== "matched" || plan.action !== "route") return null;
+  const routeKind = plan.routeReason?.kind;
+  if (routeKind === "orderSortNotOnList") return "order-sort-not-on-list";
+  if (routeKind === "orderSortAllCopiesScanned") return "order-sort-all-copies-scanned";
+  return plan.record.binNumber != null &&
     isScanFillingLastRepackPack(plan.record.binNumber, context)
     ? "all-packs-complete"
     : null;

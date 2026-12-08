@@ -6,6 +6,7 @@ import {
   createDefaultRuleCondition,
   getAlphabetPassLabels,
   getCatchAllBin,
+  getOrderSortPass,
   isRuleGroup,
   summarizeRuleCondition,
   type BinCondition,
@@ -129,6 +130,25 @@ export function binModeSummaries(
             : t("rules.alphabet.unusedBin"),
       );
     }
+  } else if (mode === "order-sort") {
+    const groups = new Map((getOrderSortPass(set, bins)?.groups ?? []).map((group) => [group.binNumber, group]));
+    for (const bin of bins) {
+      const group = groups.get(bin.binNumber);
+      summaries.set(
+        bin.binNumber,
+        bin.isCatchAll
+          ? t("rules.catchAllDescription")
+          : group
+            ? t("rules.orderSort.binSummary", {
+                first: group.firstPosition,
+                last: group.lastPosition,
+                from: group.firstName,
+                to: group.lastName,
+                count: group.cardCount,
+              })
+            : t("rules.alphabet.unusedBin"),
+      );
+    }
   } else if (mode === "chaos") {
     for (const bin of bins) {
       summaries.set(bin.binNumber, bin.isCatchAll ? t("rules.catchAllDescription") : t("rules.binSummary.chaos"));
@@ -153,7 +173,7 @@ export function binModeSummaries(
 }
 
 export function modeLocksBinRules(mode: BinSetMode): boolean {
-  return mode === "alphabet" || mode === "chaos" || mode === "repack" || mode === "auto-assign" || mode === "game-sort";
+  return mode === "alphabet" || mode === "order-sort" || mode === "chaos" || mode === "repack" || mode === "auto-assign" || mode === "game-sort";
 }
 
 export function createBuilderCondition(fields: FieldMeta[]): BinCondition {

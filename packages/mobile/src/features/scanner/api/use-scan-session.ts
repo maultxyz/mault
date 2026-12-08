@@ -31,6 +31,9 @@ import {
   getChaosBins,
   getRepackPackBins,
   hasMaxCopiesBins,
+  getOrderSortProgress,
+  isOrderSortMode,
+  tracksScanBinContents,
   CollectionCopyCounter,
   usesCollectionCopyRules,
   classifyFeedReply,
@@ -51,6 +54,7 @@ import {
   type BinContentCard,
   type BinRoute,
   type BinWindow,
+  type ScanCompletionPauseReason,
   type ScanPickListUpdate,
   type ScannerControlCommand,
   type ScanRoutingContext,
@@ -168,6 +172,7 @@ export function useScanSession({
     null,
   );
   const [pauseDetail, setPauseDetail] = useState<string | null>(null);
+  const [pauseBinNumbers, setPauseBinNumbers] = useState<number[]>([]);
   const [feed, setFeed] = useState<ScanFeedEntry[]>([]);
   const [holdStillProgress, setHoldStillProgress] = useState(0);
   const [sessionCount, setSessionCount] = useState(0);
@@ -239,7 +244,7 @@ export function useScanSession({
     collection?.game?.guid,
     fieldDefinitions,
   );
-  const needsBinContents = !!set?.isRepackMode || hasMaxCopiesBins(configs);
+  const needsBinContents = tracksScanBinContents(set, hasMaxCopiesBins(configs));
   const needsCollectionCopies =
     isCollectionCopyRulesEnabled && usesCollectionCopyRules(configs);
   const collectionGuid = collection?.guid ?? null;
@@ -269,6 +274,7 @@ export function useScanSession({
   const sorterCardOrientationRef = useRef<Orientation | null>(null);
   const pendingDuplicateRef = useRef<IdentifyOutcome | null>(null);
   const binContentsRef = useRef<BinContentCard[]>([]);
+  const [orderSortBinContents, setOrderSortBinContents] = useState<BinContentCard[]>([]);
   const collectionCopiesRef = useRef<CollectionCopyCounter | null>(null);
   const collectionCopiesLoadedRef = useRef(false);
   const locallyUpdatedConfigsRef = useRef<BinConfig[] | null>(null);
@@ -311,12 +317,13 @@ export function useScanSession({
 
   const emergencyStoppedRef = useRef(false);
   const pause = useCallback(
-    (reason: ScannerPauseReason, detail?: string) => {
+    (reason: ScannerPauseReason, detail?: string, binNumbers: number[] = []) => {
       if (emergencyStoppedRef.current && reason !== "emergency-stop") return;
       runningRef.current = false;
       setIsRunning(false);
       setPauseReason(reason);
       setPauseDetail(detail ?? null);
+      setPauseBinNumbers(binNumbers);
       setPhase("paused");
       const ledEvent = ledRuleEventForPause(reason);
       if (ledEvent) ledRulePlayer.flashForEvent(ledEvent);
@@ -349,6 +356,19 @@ export function useScanSession({
       pause("repack-complete");
     },
     [pause],
+  );
+
+  const publishOrderSortBinContents = useCallback(() => {
+    if (isOrderSortMode(latestRef.current.set))
+      setOrderSortBinContents(binContentsRef.current);
+  }, []);
+
+  const orderSortProgress = useMemo(
+    () =>
+      isOrderSortMode(set)
+        ? getOrderSortProgress(set, configs, orderSortBinContents)
+        : null,
+    [set, configs, orderSortBinContents],
   );
 
   const persistedScanSettings = usePersistedScanSettings(orgId, collection);
@@ -483,6 +503,7 @@ export function useScanSession({
 
   useEffect(() => {
     binContentsRef.current = [];
+    setOrderSortBinContents([]);
     binContentsLoadedRef.current = !needsBinContents;
     if (!collectionGuid || !needsBinContents) return;
     let cancelled = false;
@@ -496,6 +517,7 @@ export function useScanSession({
           card: toRuleCard(entry.card, entry),
         }));
         binContentsLoadedRef.current = true;
+        publishOrderSortBinContents();
       })
       .catch((error: unknown) => {
         console.warn("Loading bin contents failed, retrying", error);
@@ -509,7 +531,13 @@ export function useScanSession({
       cancelled = true;
       if (retryTimer) clearTimeout(retryTimer);
     };
-  }, [collectionGuid, binContentsWindowsKey, needsBinContents, binDataReloadAttempt]);
+  }, [
+    collectionGuid,
+    binContentsWindowsKey,
+    needsBinContents,
+    binDataReloadAttempt,
+    publishOrderSortBinContents,
+  ]);
 
   useEffect(() => {
     collectionCopiesRef.current = null;
@@ -751,12 +779,13 @@ export function useScanSession({
       binContentsRef.current = binContentsRef.current.filter(
         (entry) => entry.scanId !== scanId,
       );
+      publishOrderSortBinContents();
       collectionCopiesRef.current?.untrack([scanId]);
       if (binNumber == null || countsLoad !== binCountsLoadRef.current) return;
       const count = binCountsRef.current.get(binNumber) ?? 0;
       binCountsRef.current.set(binNumber, Math.max(0, count - 1));
     },
-    [],
+    [publishOrderSortBinContents],
   );
 
   const handleSaveResult = useCallback(
@@ -832,7 +861,7 @@ export function useScanSession({
       );
       const { record, ruleCard } = plan;
       const collectionGuid = ctx.collection.guid;
-      let filledPack = false;
+      let completionPauseReason: ScanCompletionPauseReason | null = null;
       let routing: Promise<boolean> = Promise.resolve(true);
       const countsLoad = binCountsLoadRef.current;
       const undoUnroutedCard = () => {
@@ -959,15 +988,16 @@ export function useScanSession({
             );
             if (
               plan.binContent &&
-              (ctx.set?.isRepackMode || hasMaxCopiesBins(configs))
+              tracksScanBinContents(ctx.set, hasMaxCopiesBins(configs))
             ) {
               binContentsRef.current = [
                 plan.binContent,
                 ...binContentsRef.current,
               ];
+              publishOrderSortBinContents();
             }
           }
-          filledPack = !!scanCompletionPauseReason(plan, {
+          completionPauseReason = scanCompletionPauseReason(plan, {
             ...routingContext,
             binContents: binContentsRef.current,
           });
@@ -1014,12 +1044,21 @@ export function useScanSession({
                 : old,
           );
 
-          if (filledPack) pauseForCompletePacks(configs);
+          if (completionPauseReason === "all-packs-complete")
+            pauseForCompletePacks(configs);
+          else if (completionPauseReason)
+            pause(
+              completionPauseReason === "order-sort-all-copies-scanned"
+                ? "order-sort-extra-copy"
+                : "order-sort-not-on-list",
+              card.name,
+              record.binNumber != null ? [record.binNumber] : [],
+            );
           if (record.binNumber != null)
             lastScannedCardBinRef.current = record.binNumber;
           if (record.binNumber != null && ctx.sorter.isReady)
             routing = sendToBin(record.binNumber, card.name);
-          else if (!filledPack) continueAfterCard();
+          else if (!completionPauseReason) continueAfterCard();
         },
         persist: () => {
           void routing.then((routed) => {
@@ -1043,6 +1082,7 @@ export function useScanSession({
       handleSaveResult,
       isBinFull,
       pause,
+      publishOrderSortBinContents,
       pushFeed,
       queryClient,
       recordPickListFound,
@@ -1579,6 +1619,7 @@ export function useScanSession({
     binContentsRef.current = binContentsRef.current.filter(
       (entry) => !emptiedBins.has(entry.binNumber),
     );
+    publishOrderSortBinContents();
     binCountsLoadRef.current += 1;
     setFullBinNumbers([]);
     await queryClient.invalidateQueries({
@@ -1587,7 +1628,7 @@ export function useScanSession({
     void queryClient.invalidateQueries({ queryKey: ["storage-locations"] });
     start();
     return true;
-  }, [fullBinNumbers, queryClient, start]);
+  }, [fullBinNumbers, publishOrderSortBinContents, queryClient, start]);
 
   const scanOnce = useCallback(() => {
     if (runningRef.current) return;
@@ -1658,6 +1699,7 @@ export function useScanSession({
     phase,
     pauseReason,
     pauseDetail,
+    pauseBinNumbers,
     feed,
     sessionCount,
     modelError,
@@ -1682,6 +1724,8 @@ export function useScanSession({
     setHandScanBins,
     handScanActive,
     hasBinPreset: !!set,
+    binSet: set,
+    orderSortProgress,
     sortsCards,
     trackLiveCorners,
     forcedFoilType,

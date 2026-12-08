@@ -199,7 +199,8 @@ export function BinConfigPanel({
   const rulesLocked =
     effectiveMode.isRepackMode ||
     effectiveMode.isAlphabetMode ||
-    effectiveMode.isChaosMode;
+    effectiveMode.isChaosMode ||
+    effectiveMode.isOrderSortMode;
   const [isTransferOpen, setIsTransferOpen] = useState(false);
   const canTransferRules =
     !rulesLocked && !autoAssignField && config.rules.conditions.length > 0;

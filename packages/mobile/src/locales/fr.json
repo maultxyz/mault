@@ -302,6 +302,9 @@
       "autoAssign": "L’attribution automatique a donné le bac {{bin}} à cette carte",
       "chaos": "Le tri chaos l’a placée dans le bac {{bin}}",
       "alphabet": "Le tri alphabétique l’a placée dans le bac {{bin}}",
+      "orderSort": "L’ordre de la RI l’a placée dans le bac {{bin}}",
+      "orderSortNotOnList": "Elle n’est pas dans ce passage de RI, elle est donc allée dans le bac {{bin}}",
+      "orderSortAllCopiesScanned": "Tous les exemplaires de ce passage de RI étaient déjà triés, elle est donc allée dans le bac {{bin}}",
       "repack": "Le repack l’a placée dans le bac {{bin}}",
       "scanOnly": "Le mode scan seul envoie chaque carte dans le bac {{bin}}",
       "earlyRoute": "Triée avant la fin de la lecture du texte, et la correspondance finale appartient peut-être à un autre bac"
@@ -963,6 +966,14 @@
         "title": "Paquets terminés",
         "description": "Tous les bacs de paquets sont pleins. Sors les paquets, puis touche Vider tous les bacs pour lancer le tour suivant."
       },
+      "order-sort-not-on-list": {
+        "title": "Carte absente de ce passage de RI",
+        "description": "{{detail}} est allée dans le bac {{bins}}. Vérifie-la, puis touche Reprendre."
+      },
+      "order-sort-extra-copy": {
+        "title": "Exemplaire en trop",
+        "description": "Tous les exemplaires de {{detail}} de ce passage de RI étaient déjà triés, elle est donc allée dans le bac {{bins}}. Vérifie-la, puis touche Reprendre."
+      },
       "bin-data-unavailable": {
         "title": "Niveaux des bacs indisponibles",
         "description": "L'app n'a pas pu charger le remplissage des bacs, elle s'est donc mise en pause au lieu de deviner. Vérifie ta connexion, puis touche Reprendre."
@@ -1304,6 +1315,30 @@
       "chipCredit": "Avoir {{amount}}",
       "chipMarket": "Marché {{amount}}",
       "chipHint": "Affiche l'entrée de stock en cours"
+    },
+    "orderSort": {
+      "title": "Passage de RI",
+      "chip_one": "RI : {{scanned}} sur {{count}} carte",
+      "chip_other": "RI : {{scanned}} sur {{count}} cartes",
+      "chipLabel_one": "Progression du passage de RI : {{scanned}} sur {{count}} carte triée, manquantes : {{missing}}",
+      "chipLabel_other": "Progression du passage de RI : {{scanned}} sur {{count}} cartes triées, manquantes : {{missing}}",
+      "range": "Lignes {{first}} à {{last}} de la RI",
+      "cards_one": "{{count}} carte dans ce passage",
+      "cards_other": "{{count}} cartes dans ce passage",
+      "cardsInPile_one": "{{count}} carte dans la pile {{pile}}",
+      "cardsInPile_other": "{{count}} cartes dans la pile {{pile}}",
+      "progress_one": "{{scanned}} sur {{count}} carte triée",
+      "progress_other": "{{scanned}} sur {{count}} cartes triées",
+      "missingTitle": "Encore manquantes",
+      "missingDescription_one": "{{count}} carte de ce passage n'a pas encore été scannée.",
+      "missingDescription_other": "{{count}} cartes de ce passage n'ont pas encore été scannées.",
+      "linePosition": "#{{position}}",
+      "missingQuantity_one": "{{count}} manquante",
+      "missingQuantity_other": "{{count}} manquantes",
+      "moreMissing_one": "{{count}} autre ligne non affichée",
+      "moreMissing_other": "{{count}} autres lignes non affichées",
+      "stopFirst": "Mets le scan en pause pour changer de passage de RI.",
+      "close": "Fermer"
     }
   },
   "home": {
@@ -1902,6 +1937,7 @@
       "chaosBinSizePlaceholder": "Taille du bac",
       "repackSaveFirst": "Enregistre pour passer aux repacks, puis configure les emplacements des paquets.",
       "alphabetHint": "Après l'enregistrement, l'onglet Règles indique les lettres de chaque bac et te permet de passer au tour suivant.",
+      "orderSortHint": "Après l'enregistrement, l'onglet Règles te permet d'importer le CSV du bordereau de la RI, de choisir les sections que tu charges et de passer d'une pile à l'autre. Une carte absente de la RI arrête la trieuse pour que tu la vérifies.",
       "alphabetIgnoredWords": "Ignorer les mots initiaux",
       "alphabetIgnoredWordsPlaceholder": "Par exemple : Le, La, Les",
       "alphabetIgnoredWordsDescription": "Sépare les mots par des virgules, jusqu'à {{max}}. Un nom qui commence par l'un d'eux est trié selon le mot suivant : The Ur-Dragon va sous U. Enregistrer une modification recommence le tri alphabétique.",
@@ -1947,6 +1983,10 @@
       "alphabet": {
         "title": "Tri alphabétique",
         "description": "D'abord des plages de lettres, puis une lettre par bac, avec un tri plus fin pour les grosses piles"
+      },
+      "order-sort": {
+        "title": "Ordre de RI TCGplayer",
+        "description": "Répartit les cartes d'une RI TCGplayer dans les bacs, dans l'ordre du bordereau. Les cartes sont triées mais pas enregistrées."
       },
       "chaos": {
         "title": "Tri chaos",
@@ -2054,6 +2094,53 @@
       "confirmPileTitle": "Commencer la pile {{pile}} ?",
       "confirmPileDescription": "Vide chaque bac en gardant chaque pile dans l'ordre, puis mets la pile {{pile}} dans le chargeur. Tous les bacs seront marqués comme vidés.",
       "confirm": "Les bacs sont vides"
+    },
+    "orderSort": {
+      "heading": "Ordre de RI TCGplayer",
+      "imported_one": "{{fileName}}, importé le {{date}}, {{count}} ligne",
+      "imported_other": "{{fileName}}, importé le {{date}}, {{count}} lignes",
+      "untitledFile": "RI",
+      "noList": "Importe le CSV du bordereau de la RI depuis TCGplayer pour commencer.",
+      "importFile": "Importer le CSV de la RI",
+      "replaceFile": "Remplacer la RI",
+      "readFailed": "Impossible de lire ce fichier",
+      "importedAnnouncement": "RI importée",
+      "noSectionsForGame": "Cette RI ne contient aucune carte du jeu de ce préréglage.",
+      "sectionsLabel": "Sections à trier",
+      "noCondition": "Aucun état",
+      "cardCount_one": "{{count}} carte",
+      "cardCount_other": "{{count}} cartes",
+      "sectionsDescription": "Choisis les sections que tu charges, par exemple seulement Near Mint Foil. Leurs cartes sont réparties dans l'ordre de la RI.",
+      "needBins": "Active au moins deux bacs en plus du fourre-tout pour répartir la RI.",
+      "passRange_one": "Lignes {{first}} à {{last}} de la RI, {{count}} carte",
+      "passRange_other": "Lignes {{first}} à {{last}} de la RI, {{count}} cartes",
+      "pileLabel": "Pile {{pile}}",
+      "sectionHint": "Charge toutes les cartes des sections choisies. Chaque bac reçoit la portion suivante de la RI, dans l'ordre.",
+      "pileHint": "Charge seulement les cartes des lignes {{first}} à {{last}} de la RI. Elles sont réparties en portions plus petites dans les bacs.",
+      "binRange": "#{{first}}-{{last}}",
+      "binLines_one": "{{from}} à {{to}}, {{count}} carte",
+      "binLines_other": "{{from}} à {{to}}, {{count}} cartes",
+      "binSummary_one": "Lignes {{first}} à {{last}} de la RI : {{from}} à {{to}}, {{count}} carte",
+      "binSummary_other": "Lignes {{first}} à {{last}} de la RI : {{from}} à {{to}}, {{count}} cartes",
+      "upLevel": "Remonter d'un niveau",
+      "refeedBin": "Recharger un bac",
+      "refeedBinItem": "Bac {{bin}} (lignes {{first}} à {{last}})",
+      "nextPile": "Pile suivante",
+      "confirmTitle": "Trier les lignes {{first}} à {{last}} de la RI ?",
+      "confirmDescription_one": "Vide d'abord les bacs, puis mets la {{count}} carte de ces lignes dans le chargeur. Tous les bacs seront marqués comme vidés.",
+      "confirmDescription_other": "Vide d'abord les bacs, puis mets les {{count}} cartes de ces lignes dans le chargeur. Tous les bacs seront marqués comme vidés.",
+      "confirm": "Commencer",
+      "stepChanged": "Tri des lignes {{first}} à {{last}} de la RI",
+      "errors": {
+        "missingHeaders": "Ce fichier n'est pas un CSV de RI TCGplayer. Il lui faut les colonnes Card Name et Condition.",
+        "noLines": "Cette RI ne contient aucune carte.",
+        "tooManyLines": "Cette RI a trop de lignes.",
+        "tooLarge": "Ce fichier est trop volumineux.",
+        "invalidRequest": "Impossible de mettre à jour le tri par RI",
+        "notFound": "Ce préréglage n'existe plus.",
+        "disabled": "Le tri par RI n'est pas disponible pour cette organisation.",
+        "failed": "Impossible de mettre à jour le tri par RI"
+      }
     },
     "binSummary": {
       "alphabetLetter": "Noms commençant par {{letter}}",
@@ -6243,6 +6330,8 @@
       "binsFull_one": "Le bac {{bins}} est plein",
       "binsFull_other": "Les bacs {{bins}} sont pleins",
       "packsComplete": "Tous les paquets sont terminés",
+      "orderSortNotOnList": "{{name}} n'est pas dans ce passage de RI. Vérifie le bac {{bins}}",
+      "orderSortExtraCopy": "Exemplaire en trop de {{name}}. Vérifie le bac {{bins}}",
       "saveFailed": "Un scan n'a pas pu être enregistré",
       "scanLimit": "Limite quotidienne de scans atteinte",
       "sorterLimit": "Limite de trieuses atteinte",

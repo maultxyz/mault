@@ -32,7 +32,10 @@
     "pickListProgress": "Cartes de la liste, {{found}} sur {{total}} trouvées",
     "pickListAll_one": "Chaque exemplaire de la liste, {{count}} trouvé",
     "pickListAll_other": "Chaque exemplaire de la liste, {{count}} trouvés",
-    "maxCards": "Contient {{count}}"
+    "maxCards": "Contient {{count}}",
+    "orderSortLabel": "#{{first}}-{{last}}",
+    "orderSortLines_one": "{{from}} à {{to}}, {{count}} carte",
+    "orderSortLines_other": "{{from}} à {{to}}, {{count}} cartes"
   },
   "binConfigPanel": {
     "overflowLabel": "Une fois plein, déborder dans",
@@ -153,7 +156,8 @@
       "repack": "Repacks",
       "alphabet": "Tri alphabétique",
       "chaos": "Tri chaos",
-      "game-sort": "Par jeu"
+      "game-sort": "Par jeu",
+      "order-sort": "Ordre de RI"
     },
     "save": "Enregistrer",
     "descriptionLabel": "Description",
@@ -181,7 +185,17 @@
       "cardsStored_other": "{{count}} cartes rangées",
       "matchGamesFailed": "Impossible de mettre à jour les jeux",
       "fillLocationsFailed": "Impossible de mettre à jour les emplacements",
-      "nextFillLocation": "Le bac {{bin}} remplit maintenant {{location}}"
+      "nextFillLocation": "Le bac {{bin}} remplit maintenant {{location}}",
+      "orderSortFailed": "Impossible de mettre à jour le tri par RI",
+      "orderSortErrors": {
+        "missingHeaders": "Ce fichier n'est pas un CSV de RI TCGplayer. Il lui faut les colonnes Card Name et Condition.",
+        "noLines": "Cette RI ne contient aucune carte.",
+        "tooManyLines": "Cette RI a trop de lignes.",
+        "tooLarge": "Ce fichier est trop volumineux.",
+        "invalidRequest": "Impossible de mettre à jour le tri par RI",
+        "notFound": "Ce préréglage n'existe plus.",
+        "disabled": "Le tri par RI n'est pas disponible pour cette organisation."
+      }
     }
   },
   "binsPage": {},
@@ -383,7 +397,8 @@
       "alphabet": "Les noms commençant par {{letter}} vont dans le bac {{bin}} pour ce passage.",
       "alphabetCatchAll": "Ce nom ne fait pas partie des lettres en cours, il va donc dans le bac fourre-tout.",
       "repack": "Créer des repacks place cette carte dans un pack du bac {{bin}}.",
-      "noBin": "Aucun bac ne prend cette carte. Ajoutez un bac fourre-tout pour que ces cartes aient une place."
+      "noBin": "Aucun bac ne prend cette carte. Ajoutez un bac fourre-tout pour que ces cartes aient une place.",
+      "orderSort": "L’ordre de la RI envoie cette carte dans le bac {{bin}} pour ce passage."
     },
     "searchButton": "Tester une carte",
     "searchDescription": "Cherchez une carte ou prenez-en une au hasard : elle passe par {{name}}, comme le scanner la trierait. Rien n'est enregistré et la trieuse ne bouge pas.",
@@ -478,7 +493,8 @@
       "game-sort": "Chaque jeu a son propre bac. Les cartes ne sont pas enregistrées.",
       "repack": "Chaque bac constitue un pack à partir des créneaux que tu définis.",
       "alphabet": "D'abord des plages de lettres, puis une lettre par bac : chaque carte est triée deux fois.",
-      "chaos": "Remplit les bacs l'un après l'autre et retient où se trouve chaque carte."
+      "chaos": "Remplit les bacs l'un après l'autre et retient où se trouve chaque carte.",
+      "order-sort": "Répartit les cartes d'une RI TCGplayer dans les bacs, dans l'ordre du bordereau."
     }
   },
   "mobileBins": {
@@ -727,5 +743,36 @@
     "removeDeleteRulesHelp": "Désactivé, elles sont conservées dans le préréglage « {{name}} ».",
     "removeUsedElsewhere": "Ses règles sont conservées, car le préréglage « {{name}} » est utilisé ailleurs.",
     "removeConfirm": "Retirer la passe"
+  },
+  "orderSortPanel": {
+    "heading": "Ordre de RI TCGplayer",
+    "description": "Importez le CSV d'une Reimbursement Invoice (RI) TCGplayer Direct, choisissez les sections que vous chargez, et la trieuse répartit ces cartes de façon égale dans les bacs, dans l'ordre du bordereau. Rechargez un bac pour diviser à nouveau sa pile. Les cartes ne sont pas enregistrées, et une carte absente de la RI arrête la trieuse pour que vous la vérifiiez.",
+    "imported_one": "{{fileName}}, importé le {{date}}, {{count}} ligne",
+    "imported_other": "{{fileName}}, importé le {{date}}, {{count}} lignes",
+    "untitledFile": "RI",
+    "noList": "Importez le CSV du bordereau de la RI depuis TCGplayer pour commencer.",
+    "importFile": "Importer le CSV de la RI",
+    "replaceFile": "Remplacer la RI",
+    "noSectionsForGame": "Cette RI ne contient aucune carte du jeu de ce préréglage.",
+    "sectionsLabel": "Sections à trier",
+    "noCondition": "Aucun état",
+    "cardCount_one": "{{count}} carte",
+    "cardCount_other": "{{count}} cartes",
+    "sectionsDescription": "Choisissez les sections que vous chargez, par exemple seulement Near Mint Foil. Leurs cartes sont réparties dans l'ordre de la RI.",
+    "needBins": "Activez au moins deux bacs en plus du bac fourre-tout pour répartir la RI.",
+    "passRange_one": "Lignes {{first}} à {{last}} de la RI, {{count}} carte",
+    "passRange_other": "Lignes {{first}} à {{last}} de la RI, {{count}} cartes",
+    "pileLabel": "Pile {{pile}}",
+    "sectionHint": "Chargez toutes les cartes des sections choisies. Chaque bac reçoit la portion suivante de la RI, dans l'ordre.",
+    "pileHint": "Chargez seulement les cartes des lignes {{first}} à {{last}} de la RI. Elles sont réparties en portions plus petites dans les bacs.",
+    "upLevel": "Niveau précédent",
+    "refeedBin": "Recharger un bac",
+    "refeedBinItem": "Bac {{bin}} (lignes {{first}} à {{last}})",
+    "nextPile": "Pile suivante",
+    "confirmTitle": "Trier les lignes {{first}} à {{last}} de la RI ?",
+    "confirmDescription_one": "Videz d'abord les bacs, puis chargez la {{count}} carte de ces lignes dans le bac d'alimentation.",
+    "confirmDescription_other": "Videz d'abord les bacs, puis chargez les {{count}} cartes de ces lignes dans le bac d'alimentation.",
+    "cancel": "Annuler",
+    "confirm": "Commencer"
   }
 }

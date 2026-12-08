@@ -70,6 +70,7 @@ import { ScanRemovalQueueSheet } from "@/features/scanner/components/scan-remova
 import { ScanTipsSheet } from "@/features/scanner/components/scan-tips-sheet";
 import { ScannerControlsSheet } from "@/features/scanner/components/scanner-controls-sheet";
 import { SessionScansSheet } from "@/features/scanner/components/session-scans-sheet";
+import { OrderSortProgressSheet } from "@/features/scanner/components/order-sort-progress-sheet";
 import { ShutterButton } from "@/features/scanner/components/shutter-button";
 import { captureFrame } from "@/features/scanner/lib/frame";
 import { useSorter } from "@/features/sorter/api/use-sorter";
@@ -189,6 +190,7 @@ export default function ScanScreen() {
   const capture = useCallback(() => captureFrame(photoOutput), [photoOutput]);
   const session = useScanSession({ capture });
   useScanResultAnnouncements(session.feed);
+  const orderSortProgress = session.orderSortProgress;
   const { data: cardSets } = useQuery({
     ...cardSetsQueryOptions(collection?.guid ?? null),
     enabled: !!collection?.guid && (setPickerOpen || session.forcedSetCodes.length > 0),
@@ -354,6 +356,7 @@ export default function ScanScreen() {
     lastBinNumber: session.feed[0]?.binNumber ?? null,
   });
   const [sessionOpen, setSessionOpen] = useState(false);
+  const [orderSortProgressOpen, setOrderSortProgressOpen] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
   const [removalQueueOpen, setRemovalQueueOpen] = useState(false);
   const [removalBinPickerOpen, setRemovalBinPickerOpen] = useState(false);
@@ -393,7 +396,8 @@ export default function ScanScreen() {
     sessionOpen ||
     controlsOpen ||
     removalQueueOpen ||
-    removalBinPickerOpen;
+    removalBinPickerOpen ||
+    orderSortProgressOpen;
   const [isHandScanHeldForInterruption, setIsHandScanHeldForInterruption] = useState(false);
   const pauseScanSession = session.pause;
   const startScanSession = session.start;
@@ -569,7 +573,10 @@ export default function ScanScreen() {
     <CameraNotice
       tone={PAUSE_TONES[session.pauseReason]}
       title={t(`scan.pause.${session.pauseReason}.title`)}
-      description={t(`scan.pause.${session.pauseReason}.description`, { detail: session.pauseDetail ?? "" })}
+      description={t(`scan.pause.${session.pauseReason}.description`, {
+        detail: session.pauseDetail ?? "",
+        bins: session.pauseBinNumbers.join(", "),
+      })}
       {...((session.pauseReason === "bin-full" || emptiesCompletePacks) && session.fullBinNumbers.length > 0
         ? {
             actionLabel: emptiesCompletePacks ? t("scan.emptyBin.emptyAllAction") : t("scan.emptyBin.action"),
@@ -849,6 +856,22 @@ export default function ScanScreen() {
                 onPress={() => setFoilPickerOpen(true)}
               />
             ) : null}
+          </View>
+        ) : null}
+        {orderSortProgress ? (
+          <View pointerEvents="box-none" style={{ flexDirection: "row" }}>
+            <CameraSessionChip
+              label={t("scan.orderSort.chip", {
+                scanned: orderSortProgress.scannedCount,
+                count: orderSortProgress.expectedCount,
+              })}
+              accessibilityLabel={t("scan.orderSort.chipLabel", {
+                scanned: orderSortProgress.scannedCount,
+                count: orderSortProgress.expectedCount,
+                missing: orderSortProgress.missingCount,
+              })}
+              onPress={() => setOrderSortProgressOpen(true)}
+            />
           </View>
         ) : null}
         {showsOpenBuyLine && openBuy ? (
@@ -1146,6 +1169,16 @@ export default function ScanScreen() {
         onShowTips={scanBuyTips.open}
       />
       <BusinessTipsSheet topic="scanBuy" visible={scanBuyTips.isOpen} onClose={scanBuyTips.close} />
+      {session.binSet && orderSortProgress ? (
+        <OrderSortProgressSheet
+          visible={orderSortProgressOpen && focused}
+          binSet={session.binSet}
+          bins={session.binConfigs}
+          progress={orderSortProgress}
+          isScanRunning={session.isRunning}
+          onClose={() => setOrderSortProgressOpen(false)}
+        />
+      ) : null}
       <SessionScansSheet
         visible={sessionOpen}
         entries={session.feed}

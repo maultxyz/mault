@@ -25,6 +25,7 @@ export type SortTestReason =
   | "scanOnly"
   | "chaos"
   | "alphabet"
+  | "orderSort"
   | "repack"
   | "noBin";
 

@@ -10,7 +10,7 @@ const ruleGroup = z.custom<BinRuleGroup>((value) => !!value && typeof value === 
 
 export const modeSchema = z
   .object({
-    mode: z.enum(["rules", "scan-only", "auto-assign", "game-sort", "repack", "alphabet", "chaos"]),
+    mode: z.enum(["rules", "scan-only", "auto-assign", "game-sort", "repack", "alphabet", "order-sort", "chaos"]),
     autoAssignField: z.string().nullable(),
     matchGameKeys: z.array(z.string()),
     scanOnlyMatchedBin: z.number().int(),

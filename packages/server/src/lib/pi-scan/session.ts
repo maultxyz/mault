@@ -32,6 +32,11 @@ import {
   type ScannerControlCommand,
   type PiScanRemovalAction,
   type ScanRoutingDecision,
+  type ScanCompletionPauseReason,
+  type OrderSortProgress,
+  getOrderSortProgress,
+  isOrderSortMode,
+  ORDER_SORT_PI_MISSING_LINES_MAX,
   DEFAULT_CARD_CONDITION,
   toCardCondition,
   DEWARP_OUTPUT_SIZE,
@@ -219,7 +224,21 @@ function publicState(session: PiScanLive | undefined): PiScanSessionState {
     condition: session.condition,
     foilType: session.foilType,
     preferredSetCodes: [...session.preferredSetCodes],
+    orderSortProgress: piScanOrderSortProgress(session),
   };
+}
+
+function piScanOrderSortProgress(session: PiScanLive): OrderSortProgress | null {
+  const context = session.context;
+  if (!context || !isOrderSortMode(context.set)) return null;
+  const progress = getOrderSortProgress(
+    context.set,
+    context.pickConfigs,
+    context.contents.filter((entry) => !entry.capacityOnly),
+  );
+  return progress
+    ? { ...progress, missingLines: progress.missingLines.slice(0, ORDER_SORT_PI_MISSING_LINES_MAX) }
+    : null;
 }
 
 function cleanSetCodes(setCodes: unknown): string[] {
@@ -826,6 +845,16 @@ function routingContext(
   };
 }
 
+function orderSortPauseMessage(
+  reason: Exclude<ScanCompletionPauseReason, "all-packs-complete">,
+  cardName: string,
+  binNumber: number,
+): string {
+  return reason === "order-sort-all-copies-scanned"
+    ? `Every copy of ${cardName} on this RI pass is already sorted. This extra copy went to bin ${binNumber}. Check it, then resume.`
+    : `${cardName} is not on this RI pass. It went to bin ${binNumber}. Check it, then resume.`;
+}
+
 function routingPauseMessage(decision: ScanRoutingDecision): string {
   if (decision.action !== "pause") return "";
   if (decision.reason === "bin-full")
@@ -1075,12 +1104,21 @@ async function processMatched(
           ),
           { id: scanId, clipGuid, at: Date.now() },
         ].slice(-20);
-      while (scanCompletionPauseReason(decision, routingContext(context))) {
+      const completionPauseReason = scanCompletionPauseReason(decision, routingContext(context));
+      if (completionPauseReason === "all-packs-complete") {
+        while (scanCompletionPauseReason(decision, routingContext(context))) {
+          holdCard(
+            session,
+            "Every pack is complete. Empty the completed packs, then resume.",
+          );
+          if (!(await waitForResume(session))) break;
+        }
+      } else if (completionPauseReason) {
         holdCard(
           session,
-          "Every pack is complete. Empty the completed packs, then resume.",
+          orderSortPauseMessage(completionPauseReason, decision.record.card.name, binNumber),
         );
-        if (!(await waitForResume(session))) break;
+        await waitForResume(session);
       }
     },
     checkpoint: earlyRoute ? undefined : () => waitForResume(session),
@@ -1432,6 +1470,7 @@ async function runLoop(session: PiScanLive, link: SorterLink) {
       !session.pauseRequested &&
       !session.stopRequested &&
       !context.set.isRepackMode &&
+      !context.set.isOrderSortMode &&
       !session.removalEnabled,
     onFed: (reply: Record<string, unknown>) => {
       if (prefetch.hasPending) return;

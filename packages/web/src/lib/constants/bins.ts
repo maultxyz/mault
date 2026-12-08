@@ -63,6 +63,7 @@ export const SORTING_MODE_OPTIONS: BinSetMode[] = [
   "game-sort",
   "repack",
   "alphabet",
+  "order-sort",
   "chaos",
 ];
 
@@ -73,6 +74,7 @@ export const SORTING_MODE_LABEL_KEYS: Record<BinSetMode, string> = {
   "game-sort": "gameSortPanel.heading",
   repack: "repackPanel.heading",
   alphabet: "alphabetPanel.heading",
+  "order-sort": "orderSortPanel.heading",
   chaos: "chaosPanel.heading",
 };
 
@@ -83,6 +85,7 @@ export const SORTING_MODE_DESCRIPTION_KEYS: Record<BinSetMode, string> = {
   "game-sort": "gameSortPanel.description",
   repack: "repackPanel.description",
   alphabet: "alphabetPanel.description",
+  "order-sort": "orderSortPanel.description",
   chaos: "chaosPanel.description",
 };
 
@@ -93,10 +96,14 @@ export const SORTING_MODE_SUMMARY_KEYS: Record<BinSetMode, string> = {
   "game-sort": "sortingModePanel.summaries.game-sort",
   repack: "sortingModePanel.summaries.repack",
   alphabet: "sortingModePanel.summaries.alphabet",
+  "order-sort": "sortingModePanel.summaries.order-sort",
   chaos: "sortingModePanel.summaries.chaos",
 };
 
 export const SORTING_MODE_SELECT_ID = "sorting-mode";
+export const ORDER_SORT_FLAG = "orderSort";
+export const ORDER_SORT_HEADING_ID = "order-sort-heading";
+export const ORDER_SORT_FILE_ACCEPT = ".csv,text/csv";
 export const BINS_VIEW_PARAM = "view";
 export const sortingRulesPresetStoragePath = (presetGuid: string) =>
   `${sortingRulesPresetPath(presetGuid)}&${BINS_VIEW_PARAM}=storage`;

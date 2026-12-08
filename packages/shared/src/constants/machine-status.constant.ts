@@ -27,6 +27,8 @@ export const MACHINE_ATTENTION_KINDS = [
   "binLimit",
   "binsFull",
   "packsComplete",
+  "orderSortNotOnList",
+  "orderSortExtraCopy",
   "saveFailed",
   "scanLimit",
   "sorterLimit",

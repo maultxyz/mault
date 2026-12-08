@@ -43,6 +43,9 @@ import {
   getChaosBins,
   getRepackPackBins,
   hasMaxCopiesBins,
+  getOrderSortProgress,
+  isOrderSortMode,
+  tracksScanBinContents,
   CollectionCopyCounter,
   usesCollectionCopyRules,
   toRuleCard,
@@ -363,6 +366,7 @@ export function ScannedCardsProvider({
   const fieldDefinitionsRef = useRef(fieldDefinitions);
   const selectedSetRef = useRef(selectedSet);
   const binContentsRef = useRef<BinContentCard[]>([]);
+  const [orderSortContents, setOrderSortContents] = useState<BinContentCard[]>([]);
   const collectionCopiesRef = useRef<CollectionCopyCounter | null>(null);
   const isCollectionCopyRulesEnabled = useFeatureFlag(COLLECTION_COPY_RULES_FLAG);
   const [ignoreIrSensors] = useIgnoreIrSensors();
@@ -654,8 +658,10 @@ export function ScannedCardsProvider({
 
   const tracksBinContents = useCallback(
     () =>
-      !!selectedSetRef.current?.isRepackMode ||
-      hasMaxCopiesBins(binConfigsRef.current),
+      tracksScanBinContents(
+        selectedSetRef.current,
+        hasMaxCopiesBins(binConfigsRef.current),
+      ),
     [],
   );
 
@@ -769,8 +775,10 @@ export function ScannedCardsProvider({
     };
   }, [activeCollectionGuid, refreshUnmatched, piHost]);
 
-  const needsBinContents =
-    !!selectedSet?.isRepackMode || hasMaxCopiesBins(binConfigs);
+  const needsBinContents = tracksScanBinContents(
+    selectedSet,
+    hasMaxCopiesBins(binConfigs),
+  );
   const binContentsWindowsKey = JSON.stringify(
     binConfigs
       .filter((bin) => !bin.isCatchAll)
@@ -793,6 +801,7 @@ export function ScannedCardsProvider({
           ...entry,
           card: toRuleCard(entry.card, entry),
         }));
+        setOrderSortContents(binContentsRef.current);
       })
       .catch((err) => {
         if (!cancelled) console.error("Failed to load bin contents:", err);
@@ -1201,8 +1210,23 @@ export function ScannedCardsProvider({
               decision.binContent,
               ...binContentsRef.current,
             ];
-            if (scanCompletionPauseReason(decision, scanRoutingContext()))
+            const completionPauseReason = scanCompletionPauseReason(
+              decision,
+              scanRoutingContext(),
+            );
+            if (completionPauseReason === "all-packs-complete")
               pauseForCompletePacks();
+            else if (completionPauseReason)
+              pauseForAttention({
+                kind:
+                  completionPauseReason === "order-sort-all-copies-scanned"
+                    ? "orderSortExtraCopy"
+                    : "orderSortNotOnList",
+                detail: card.name,
+                binNumbers: record.binNumber != null ? [record.binNumber] : [],
+              });
+            if (isOrderSortMode(selectedSetRef.current))
+              setOrderSortContents(binContentsRef.current);
           }
 
           if (record.binNumber != null) {
@@ -2315,9 +2339,18 @@ export function ScannedCardsProvider({
   const setForceFoilTypeValue = piScanSettings.setFoilType;
   const setForceSetCodesValue = piScanSettings.setPreferredSetCodes;
   const setScanConditionValue = piScanSettings.setCondition;
+  const orderSortProgress = useMemo(
+    () =>
+      isOrderSortMode(selectedSet)
+        ? getOrderSortProgress(selectedSet, binConfigs, orderSortContents)
+        : null,
+    [selectedSet, binConfigs, orderSortContents],
+  );
+
   const contextValue = useMemo<ScannedCardsContextValue>(
     () => ({
         sessionScans,
+        orderSortProgress,
         unmatchedCards,
         unmatchedCount,
         isLoading,
@@ -2393,6 +2426,7 @@ export function ScannedCardsProvider({
       sessionScans,
       unmatchedCards,
       unmatchedCount,
+      orderSortProgress,
       isLoading,
       autoFeed,
       forceFoilTypeValue,

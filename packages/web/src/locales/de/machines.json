@@ -86,6 +86,8 @@
     "sorterLimit": "Sortiererlimit erreicht",
     "collectionLocked": "Die Sammlung ist gesperrt",
     "scannerError": "Kamerafehler",
-    "emergencyStopped": "Not-Stopp"
+    "emergencyStopped": "Not-Stopp",
+    "orderSortNotOnList": "{{name}} steht nicht in diesem RI-Durchgang. Prüfe Fach {{bins}}",
+    "orderSortExtraCopy": "Zusätzliche Kopie von {{name}}. Prüfe Fach {{bins}}"
   }
 }
