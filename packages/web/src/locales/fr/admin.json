@@ -413,6 +413,10 @@
         "label": "Tri chaos",
         "description": "Remplir les bacs dans l'ordre, sans règles. Le désactiver empêche seulement d'autres préréglages de l'activer."
       },
+      "orderSort": {
+        "label": "Tri par RI",
+        "description": "Répartit les cartes d'une RI TCGplayer dans les bacs, dans l'ordre du bordereau. Le désactiver empêche seulement d'autres préréglages de l'activer."
+      },
       "storage": {
         "label": "Emplacements de rangement",
         "description": "Créer des emplacements et y enregistrer des bacs. Les emplacements existants restent visibles dans tous les cas."

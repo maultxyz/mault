@@ -241,6 +241,7 @@
     },
     "features": {
       "chaosSort": "Tri chaos, le moyen le plus rapide de ranger une grosse pile",
+      "orderSort": "Tri par RI : répartissez les cartes d'une facture TCGplayer Direct (RI) dans vos bacs, dans l'ordre du bordereau",
       "repacks": "Créer des repacks : chaque bac remplit son propre pack à partir des créneaux que vous définissez",
       "customSounds": "Sons personnalisés : importez vos propres clips à jouer quand des cartes correspondantes sont triées",
       "fleetHealth": "Santé du parc : consultez l'état de chaque trieuse, les cartes depuis le dernier entretien et l'historique des alertes, et définissez les intervalles d'entretien",
@@ -277,6 +278,7 @@
       },
       "features": {
         "chaosSort": "Tri chaos",
+        "orderSort": "Tri par RI",
         "repacks": "Créer des repacks",
         "customSounds": "Sons personnalisés",
         "fleetHealth": "Santé du parc",

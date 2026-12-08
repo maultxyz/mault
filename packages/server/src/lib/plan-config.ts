@@ -46,6 +46,7 @@ export function defaultPlanConfig(): PlanConfig {
     free: {
       features: {
         chaosSort: false,
+        orderSort: false,
         repacks: true,
         customSounds: true,
         fleetHealth: true,
@@ -69,6 +70,7 @@ export function defaultPlanConfig(): PlanConfig {
     enthusiast: {
       features: {
         chaosSort: true,
+        orderSort: false,
         repacks: true,
         customSounds: true,
         fleetHealth: true,
@@ -92,6 +94,7 @@ export function defaultPlanConfig(): PlanConfig {
     business: {
       features: {
         chaosSort: true,
+        orderSort: true,
         repacks: true,
         customSounds: true,
         fleetHealth: true,
@@ -115,6 +118,7 @@ export function defaultPlanConfig(): PlanConfig {
     legacyBusiness: {
       features: {
         chaosSort: true,
+        orderSort: true,
         repacks: true,
         customSounds: true,
         fleetHealth: true,

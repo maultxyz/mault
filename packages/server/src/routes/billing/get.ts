@@ -84,6 +84,9 @@ export const getBillingRoute = new Hono<AppEnv>().get(
         maxCollections: planLimit(plan, "collections"),
         collectionCount: overview.collectionCount,
         chaosSort: planHasFeature(plan, "chaosSort"),
+        ...(isFeatureEnabled("orderSort", { orgId, isStaff })
+          ? { orderSort: planHasFeature(plan, "orderSort") }
+          : {}),
         repacks: planHasFeature(plan, "repacks"),
         customSounds: planHasFeature(plan, "customSounds"),
         fleetHealth: planHasFeature(plan, "fleetHealth"),

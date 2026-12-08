@@ -93,6 +93,7 @@ export interface BillingStatus {
   maxCollections?: number | null;
   collectionCount?: number;
   chaosSort?: boolean;
+  orderSort?: boolean;
   repacks?: boolean;
   customSounds?: boolean;
   fleetHealth?: boolean;

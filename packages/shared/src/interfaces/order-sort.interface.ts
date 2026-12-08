@@ -89,7 +89,8 @@ export type OrderSortSaveErrorCode =
   | "tooLarge"
   | "invalidRequest"
   | "notFound"
-  | "disabled";
+  | "disabled"
+  | "upgradeRequired";
 
 export type OrderSortSaveResult = Result<BinSet[]> & {
   errorCode?: OrderSortSaveErrorCode;

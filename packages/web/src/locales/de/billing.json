@@ -29,6 +29,7 @@
       "notificationRules": "Discord-Benachrichtigungsregeln",
       "collections": "Sammlungen",
       "chaosSort": "Chaos-Sortierung",
+      "orderSort": "RI-Sortierung",
       "repacks": "Repacks",
       "customSounds": "Eigene Sounds",
       "fleetHealth": "Flottenzustand",

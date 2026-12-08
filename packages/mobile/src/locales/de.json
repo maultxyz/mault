@@ -2139,6 +2139,7 @@
         "invalidRequest": "Die RI-Sortierung konnte nicht aktualisiert werden",
         "notFound": "Diese Vorlage existiert nicht mehr.",
         "disabled": "Die RI-Sortierung ist für diese Organisation nicht verfügbar.",
+        "upgradeRequired": "RI-Sortierung ist nicht Teil deines Tarifs.",
         "failed": "Die RI-Sortierung konnte nicht aktualisiert werden"
       }
     },
@@ -3082,6 +3083,7 @@
           "notificationRules": "Discord-Benachrichtigungsregeln",
           "collections": "Sammlungen",
           "chaosSort": "Chaos-Sortierung",
+          "orderSort": "RI-Sortierung",
           "repacks": "Repacks",
           "customSounds": "Eigene Sounds",
           "fleetHealth": "Flottenzustand",
@@ -4506,6 +4508,10 @@
         "chaosSort": {
           "label": "Chaos-Sortierung",
           "description": "Fächer der Reihe nach füllen, ohne Regeln. Ausschalten verhindert nur, dass weitere Vorlagen es einschalten."
+        },
+        "orderSort": {
+          "label": "RI-Sortierung",
+          "description": "Verteilt die Karten einer TCGplayer-RI in Packzettel-Reihenfolge auf die Fächer. Ausschalten verhindert nur, dass weitere Vorlagen es einschalten."
         },
         "storage": {
           "label": "Lagerorte",

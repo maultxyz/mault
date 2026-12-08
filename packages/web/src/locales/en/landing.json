@@ -241,6 +241,7 @@
     },
     "features": {
       "chaosSort": "Chaos sort, the fastest way to put away a big pile",
+      "orderSort": "RI order sort: split the cards on a TCGplayer Direct invoice (RI) across your bins in packing slip order",
       "repacks": "Build repacks: every bin fills its own pack from the slots you define",
       "customSounds": "Custom sounds: upload your own clips to play when matching cards are sorted",
       "fleetHealth": "Fleet health: see every sorter's status, cards since service and alert history, and set service intervals",
@@ -277,6 +278,7 @@
       },
       "features": {
         "chaosSort": "Chaos sort",
+        "orderSort": "RI order sort",
         "repacks": "Build repacks",
         "customSounds": "Custom sounds",
         "fleetHealth": "Fleet health",

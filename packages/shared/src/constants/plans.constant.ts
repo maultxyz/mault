@@ -25,6 +25,7 @@ export const SUBSCRIPTION_SUMMARY_PLAN_KEYS = [
 
 export const PLAN_FEATURE_KEYS = [
   "chaosSort",
+  "orderSort",
   "repacks",
   "customSounds",
   "fleetHealth",
@@ -48,6 +49,7 @@ export const PLAN_LIMIT_KEYS = [
 
 export const PLAN_KEY_RELEASE_FLAGS: PlanKeyReleaseFlags = {
   ledRules: "ledRules",
+  orderSort: "orderSort",
 };
 
 export const PLAN_LIMIT_MAX = 1_000_000;

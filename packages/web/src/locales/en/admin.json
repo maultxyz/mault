@@ -476,6 +476,10 @@
         "label": "Chaos sort",
         "description": "Fill bins in order, ignoring rules. Turning it off only stops new presets from switching it on."
       },
+      "orderSort": {
+        "label": "RI order sort",
+        "description": "Split the cards on a TCGplayer RI across the bins in packing slip order. Turning it off only stops new presets from switching it on."
+      },
       "storage": {
         "label": "Storage locations",
         "description": "Create locations and record bins into them. Existing locations stay viewable either way."

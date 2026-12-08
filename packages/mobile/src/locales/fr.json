@@ -2139,6 +2139,7 @@
         "invalidRequest": "Impossible de mettre à jour le tri par RI",
         "notFound": "Ce préréglage n'existe plus.",
         "disabled": "Le tri par RI n'est pas disponible pour cette organisation.",
+        "upgradeRequired": "Le tri par RI ne fait pas partie de ton offre.",
         "failed": "Impossible de mettre à jour le tri par RI"
       }
     },
@@ -3082,6 +3083,7 @@
           "notificationRules": "Règles de notification Discord",
           "collections": "Collections",
           "chaosSort": "Tri chaos",
+          "orderSort": "Tri par RI",
           "repacks": "Repacks",
           "customSounds": "Sons personnalisés",
           "fleetHealth": "État de la flotte",
@@ -4506,6 +4508,10 @@
         "chaosSort": {
           "label": "Tri chaos",
           "description": "Remplir les bacs dans l'ordre, sans règles. Le désactiver empêche seulement d'autres préréglages de l'activer."
+        },
+        "orderSort": {
+          "label": "Tri par RI",
+          "description": "Répartit les cartes d'une RI TCGplayer dans les bacs, dans l'ordre du bordereau. Le désactiver empêche seulement d'autres préréglages de l'activer."
         },
         "storage": {
           "label": "Emplacements de rangement",

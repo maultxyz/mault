@@ -413,6 +413,10 @@
         "label": "Chaos-Sortierung",
         "description": "Fächer der Reihe nach füllen, ohne Regeln. Ausschalten verhindert nur, dass weitere Vorlagen es einschalten."
       },
+      "orderSort": {
+        "label": "RI-Sortierung",
+        "description": "Verteilt die Karten einer TCGplayer-RI in Packzettel-Reihenfolge auf die Fächer. Ausschalten verhindert nur, dass weitere Vorlagen es einschalten."
+      },
       "storage": {
         "label": "Lagerorte",
         "description": "Lagerorte anlegen und Fächer darin erfassen. Bestehende Lagerorte bleiben in jedem Fall sichtbar."

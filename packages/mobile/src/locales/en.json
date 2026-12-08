@@ -2139,6 +2139,7 @@
         "invalidRequest": "Couldn't update the RI sort",
         "notFound": "This preset no longer exists.",
         "disabled": "RI sort isn't available for this organization.",
+        "upgradeRequired": "RI order sort is not part of your plan.",
         "failed": "Couldn't update the RI sort"
       }
     },
@@ -3082,6 +3083,7 @@
           "notificationRules": "Discord notification rules",
           "collections": "Collections",
           "chaosSort": "Chaos sort",
+          "orderSort": "RI order sort",
           "repacks": "Repacks",
           "customSounds": "Custom sounds",
           "fleetHealth": "Fleet health",
@@ -4506,6 +4508,10 @@
         "chaosSort": {
           "label": "Chaos sort",
           "description": "Fill bins in order, ignoring rules. Turning it off only stops new presets from switching it on."
+        },
+        "orderSort": {
+          "label": "RI order sort",
+          "description": "Split the cards on a TCGplayer RI across the bins in packing slip order. Turning it off only stops new presets from switching it on."
         },
         "storage": {
           "label": "Storage locations",

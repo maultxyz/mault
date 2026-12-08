@@ -194,7 +194,8 @@
         "tooLarge": "Ce fichier est trop volumineux.",
         "invalidRequest": "Impossible de mettre à jour le tri par RI",
         "notFound": "Ce préréglage n'existe plus.",
-        "disabled": "Le tri par RI n'est pas disponible pour cette organisation."
+        "disabled": "Le tri par RI n'est pas disponible pour cette organisation.",
+        "upgradeRequired": "Le tri par RI ne fait pas partie de ton offre."
       }
     }
   },
@@ -746,6 +747,7 @@
   },
   "orderSortPanel": {
     "heading": "Ordre de RI TCGplayer",
+    "notInPlan": "Le tri par RI ne fait pas partie de ton offre.",
     "description": "Importez le CSV d'une Reimbursement Invoice (RI) TCGplayer Direct, choisissez les sections que vous chargez, et la trieuse répartit ces cartes de façon égale dans les bacs, dans l'ordre du bordereau. Rechargez un bac pour diviser à nouveau sa pile. Les cartes ne sont pas enregistrées, et une carte absente de la RI arrête la trieuse pour que vous la vérifiiez.",
     "imported_one": "{{fileName}}, importé le {{date}}, {{count}} ligne",
     "imported_other": "{{fileName}}, importé le {{date}}, {{count}} lignes",

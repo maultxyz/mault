@@ -22,6 +22,7 @@ function settings({
   return {
     features: {
       chaosSort,
+      orderSort: businessTools,
       repacks: true,
       customSounds: true,
       fleetHealth: true,
