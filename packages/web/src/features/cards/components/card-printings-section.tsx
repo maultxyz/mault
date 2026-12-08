@@ -53,12 +53,12 @@ function CardPrintingRow({ printing, isCurrent, price, onSelect }: CardPrintingR
         closeDelay={0}
         render={<span className="relative z-10 block w-8 shrink-0" />}
       >
-        <CardImage src={printing.image.small} alt="" />
+        <CardImage src={printing.image?.small} alt="" />
       </PreviewCardTrigger>
       <PreviewCardContent>
         <CardImage
-          src={printing.image.normal || printing.image.small}
-          placeholderSrc={printing.image.small}
+          src={printing.image?.normal || printing.image?.small}
+          placeholderSrc={printing.image?.small}
           alt={t("cardPrintings.previewAlt", { name: printing.name, set: setName })}
           className="w-64"
           loading="eager"
