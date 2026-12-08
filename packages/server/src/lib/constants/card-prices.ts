@@ -69,23 +69,28 @@ export const COLLECTION_CARD_SQL_COLUMNS: ScannedCardSqlColumns = {
   collectionId: collectionCards.collectionId,
 };
 
-export const CC_ALIAS_SQL_COLUMNS: ScannedCardSqlColumns = {
-  savedPrices: {
-    price: sql`cc.card_saved_price`,
-    priceFoil: sql`cc.card_saved_price_foil`,
-    priceEur: sql`cc.card_saved_price_eur`,
-    priceEurFoil: sql`cc.card_saved_price_eur_foil`,
-    priceCardKingdom: sql`cc.card_saved_price_card_kingdom`,
-    priceCardKingdomFoil: sql`cc.card_saved_price_card_kingdom_foil`,
-  },
-  cardLang: sql`cc.card_lang`,
-  isFoil: sql`cc.is_foil`,
-  foilType: sql`cc.foil_type`,
-  stamp: sql`cc.stamp`,
-  condition: sql`cc.condition`,
-  cardId: sql`cc.card_id`,
-  collectionId: sql`cc.collection_id`,
-};
+function scannedCardSqlColumnsOfAlias(alias: string): ScannedCardSqlColumns {
+  const column = (name: string) => sql.raw(`${alias}.${name}`);
+  return {
+    savedPrices: {
+      price: column("card_saved_price"),
+      priceFoil: column("card_saved_price_foil"),
+      priceEur: column("card_saved_price_eur"),
+      priceEurFoil: column("card_saved_price_eur_foil"),
+      priceCardKingdom: column("card_saved_price_card_kingdom"),
+      priceCardKingdomFoil: column("card_saved_price_card_kingdom_foil"),
+    },
+    cardLang: column("card_lang"),
+    isFoil: column("is_foil"),
+    foilType: column("foil_type"),
+    stamp: column("stamp"),
+    condition: column("condition"),
+    cardId: column("card_id"),
+    collectionId: column("collection_id"),
+  };
+}
+
+export const CC_ALIAS_SQL_COLUMNS = scannedCardSqlColumnsOfAlias("cc");
 
 export const STORED_SCANNED_PRICE_ALIAS = "stored_scanned_price";
 
@@ -93,23 +98,11 @@ export const INVENTORY_GROUP_ALIAS = "ig";
 
 export const INVENTORY_PRICE_DETAIL_KEYS = ["finishPrices", "stampPrices"] as const;
 
-export const INVENTORY_GROUP_SQL_COLUMNS: ScannedCardSqlColumns = {
-  savedPrices: {
-    price: sql`ig.card_saved_price`,
-    priceFoil: sql`ig.card_saved_price_foil`,
-    priceEur: sql`ig.card_saved_price_eur`,
-    priceEurFoil: sql`ig.card_saved_price_eur_foil`,
-    priceCardKingdom: sql`ig.card_saved_price_card_kingdom`,
-    priceCardKingdomFoil: sql`ig.card_saved_price_card_kingdom_foil`,
-  },
-  cardLang: sql`ig.card_lang`,
-  isFoil: sql`ig.is_foil`,
-  foilType: sql`ig.foil_type`,
-  stamp: sql`ig.stamp`,
-  condition: sql`ig.condition`,
-  cardId: sql`ig.card_id`,
-  collectionId: sql`ig.collection_id`,
-};
+export const INVENTORY_GROUP_SQL_COLUMNS = scannedCardSqlColumnsOfAlias(INVENTORY_GROUP_ALIAS);
+
+export const STATS_CARD_ROW_ALIAS = "stats_row";
+
+export const STATS_CARD_ROW_SQL_COLUMNS = scannedCardSqlColumnsOfAlias(STATS_CARD_ROW_ALIAS);
 
 export const INVENTORY_GROUP_KEY_COLUMNS = [
   "collection_id",

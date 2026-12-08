@@ -72,7 +72,6 @@
       "email-in-use": "Mit dieser E-Mail-Adresse gibt es schon ein Konto. Melde dich stattdessen an.",
       "sign-up-failed": "Dein Konto konnte nicht erstellt werden. Versuche es noch einmal.",
       "invite-required": "Dieser Server nimmt neue Konten nur mit Einladung an. Bitte eine Organisationsinhaberin oder einen Organisationsinhaber, deine E-Mail-Adresse einzuladen."
-
     },
     "createAccount": "Neu bei Mault? Konto erstellen",
     "forgotPassword": "Passwort vergessen?",
@@ -1044,6 +1043,8 @@
       "swapFailed": "Die Karte konnte nicht geändert werden. Versuche es erneut.",
       "removed": "{{name}} entfernt",
       "removedFromBin": "{{name}} entfernt. Nimm die Karte aus Fach {{bin}}.",
+      "hide": "Ausblenden",
+      "hideHint": "Blendet diese Karte bis zum nächsten Scan aus. Du kannst sie auch wegwischen.",
       "waitForSave": "Verfügbar, sobald gespeichert",
       "saveState": {
         "saving": "Wird gespeichert",
@@ -1583,6 +1584,8 @@
     "condition": "Bedingung",
     "language": "Sprache",
     "allLanguages": "Alle Sprachen",
+    "allSets": "Alle Sets",
+    "searchSets": "Sets durchsuchen",
     "conditions": {
       "NM": "Near Mint (NM)",
       "LP": "Lightly Played (LP)",
@@ -5467,29 +5470,17 @@
     "overview": {
       "cards_one": "{{count}} Karte",
       "cards_other": "{{count}} Karten",
-      "now": {
-        "heading": "Aktuell"
-      },
       "tiles": {
-        "openIntake": "Offene Wareneingänge",
-        "openPicks": "Offene Picks",
-        "cardsToPick": "Karten zu picken",
-        "readyToComplete_one": "{{count}} abschlussbereit",
-        "readyToComplete_other": "{{count}} abschlussbereit",
-        "requests_one": "{{count}} Anfrage",
-        "requests_other": "{{count}} Anfragen",
-        "beingPicked_one": "{{count}} wird gepickt",
-        "beingPicked_other": "{{count}} werden gepickt",
         "soldCards": "Verkaufte Karten",
         "perDay": "Im Schnitt {{count}} pro Tag",
         "revenue": "Umsatz",
-        "averageSale": "{{value}} pro Karte",
         "profit": "Gewinn",
         "costOfSold": "{{value}} Einkauf",
         "marketplaceListed": "Auf {{marketplace}} eingestellt",
         "marketplaceRecentlyListed": "{{count}} in den letzten {{hours}} Stunden",
         "readyToList": "Bereit zum Einstellen",
-        "notReadyToList": "{{count}} nicht als bereit markiert"
+        "notReadyToList": "{{count}} nicht als bereit markiert",
+        "soldCount": "{{cards}} verkauft"
       },
       "sales": {
         "heading": "Letzte {{days}} Tage",
@@ -5501,7 +5492,6 @@
         "today": "Heute"
       },
       "attention": {
-        "heading": "Zu erledigen",
         "readyForPickup": {
           "title_one": "{{count}} Reservierung abholbereit",
           "title_other": "{{count}} Reservierungen abholbereit",
@@ -5527,38 +5517,34 @@
           "detail": "Gerade gibt es nichts zu tun."
         }
       },
-      "reservationsChart": {
-        "title": "Reservierungen nach Stand",
-        "none": "Keine offenen Reservierungen.",
-        "requests_one": "Anfrage",
-        "requests_other": "Anfragen"
-      },
-      "intake": {
-        "empty": "Keine offenen Wareneingänge.",
-        "link": "Zu den Wareneingängen"
-      },
       "picks": {
-        "empty": "Keine offenen Picks.",
-        "progress": "{{picked}} von {{total}} gepickt",
-        "link": "Zu den Picks"
+        "progress": "{{picked}} von {{total}} gepickt"
       },
       "margin": {
-        "heading": "Marge im Bestand",
         "costBasis": "Einkaufswert",
         "unrealizedProfit": "Offener Gewinn",
-        "sellValueHint": "Verkaufswert {{value}}",
-        "marginPercent": "Marge",
-        "marginHint": "Am Verkaufspreis gemessen"
+        "sellValueHint": "Verkaufswert {{value}}"
       },
       "catalogs": {
         "summary_one": "{{count}} Katalog für Kunden",
         "summary_other": "{{count}} Kataloge für Kunden",
-        "link": "Zu den Katalogen"
+        "loadFailed": "Kataloge konnten nicht geladen werden"
       },
       "listing": {
         "heading": "Karten zum Einstellen",
         "description": "Nur Karten mit der Markierung Bereit zum Einstellen werden deinen Marktplätzen angeboten. Öffne eine Sammlung, wähle Karten aus und füge das Tag Bereit zum Einstellen hinzu.",
         "collectionCounts": "{{ready}} bereit · {{notReady}} nicht bereit · {{listed}} eingestellt"
+      },
+      "stock": {
+        "heading": "Dein Bestand",
+        "profitIfSoldMargin": "{{percent}} % Marge zu deinen Verkaufspreisen",
+        "loadFailed": "Lagerwert konnte nicht geladen werden"
+      },
+      "todo": {
+        "heading": "Zu erledigen"
+      },
+      "setup": {
+        "heading": "Einrichtung"
       }
     },
     "views": {

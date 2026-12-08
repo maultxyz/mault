@@ -989,6 +989,8 @@
       "searchMatches": "Suchen",
       "removed": "{{name}} entfernt",
       "removedFromBin": "{{name}} entfernt. Nimm die Karte aus Fach {{bin}}.",
+      "hide": "Ausblenden",
+      "hideHint": "Blendet diese Karte bis zum nächsten Scan aus. Du kannst sie auch wegwischen.",
       "waitForSave": "Verfügbar, sobald gespeichert",
       "saveState": {
         "saving": "Wird gespeichert",

@@ -1,5 +1,5 @@
 import { LANGUAGE_LABELS } from "@magic-vault/shared";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -13,6 +13,8 @@ import { OptionSheet } from "@/components/ui/option-sheet";
 import { SearchInput } from "@/components/ui/search-input";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { cardSearchQueryOptions } from "@/features/cards/api/card-search";
+import { cardSearchSetsQueryOptions } from "@/features/cards/api/card-sets";
+import { ANY_SET_OPTION, CARD_SET_PICKER_LIMIT } from "@/lib/constants/scanner";
 import { useCollectionCardSearchLanguage } from "@/features/cards/api/use-collection-card-search-language";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useFinishPricesText } from "@/hooks/use-finish-prices-text";
@@ -41,9 +43,13 @@ export function CardCorrectionSearch({
   const collectionLanguage = useCollectionCardSearchLanguage(collectionGuid);
   const [chosenLanguage, setLanguage] = useState<string | null>(null);
   const language = chosenLanguage ?? collectionLanguage;
-  const [languageSheetOpen, setLanguageSheetOpen] = useState(false);
+  const [openPicker, setOpenPicker] = useState<"language" | "set" | null>(null);
+  const [setCode, setSetCode] = useState<string | null>(null);
   const debounced = useDebouncedValue(query.trim(), SEARCH_DEBOUNCE_MS);
-  const search = useInfiniteQuery(cardSearchQueryOptions(debounced, collectionGuid, language));
+  const search = useInfiniteQuery(cardSearchQueryOptions(debounced, collectionGuid, language, setCode));
+  const cardSets = useQuery(cardSearchSetsQueryOptions(collectionGuid, debounced, language));
+  const sets = cardSets.data ?? [];
+  const selectedSetName = setCode ? (sets.find((set) => set.code === setCode)?.name ?? setCode.toUpperCase()) : null;
   const languageLabel = (value: string) =>
     value === CARD_SEARCH_ALL_LANGUAGES ? t("cardDetail.allLanguages") : (LANGUAGE_LABELS[value] ?? value);
   const results = useMemo(() => search.data?.pages.flatMap((page) => page.cards) ?? [], [search.data]);
@@ -53,7 +59,10 @@ export function CardCorrectionSearch({
     <View style={{ gap: SPACING.md }}>
       <SearchInput
         value={query}
-        onChangeText={setQuery}
+        onChangeText={(text) => {
+          setQuery(text);
+          setSetCode(null);
+        }}
         placeholder={t("cardDetail.searchPlaceholder")}
         accessibilityLabel={t("cardDetail.searchPlaceholder")}
       />
@@ -63,8 +72,16 @@ export function CardCorrectionSearch({
             icon="language"
             title={t("cardDetail.language")}
             value={languageLabel(language)}
-            onPress={() => setLanguageSheetOpen(true)}
+            onPress={() => setOpenPicker("language")}
           />
+          {!tooShort && (sets.length > 1 || setCode) ? (
+            <ListRow
+              icon="collections"
+              title={t("cardDetail.set")}
+              value={selectedSetName ?? t("cardDetail.allSets")}
+              onPress={() => setOpenPicker("set")}
+            />
+          ) : null}
         </ListGroup>
       )}
       {inline && tooShort ? null : tooShort ? (
@@ -104,15 +121,36 @@ export function CardCorrectionSearch({
         </>
       )}
       <OptionSheet
-        visible={languageSheetOpen}
+        visible={openPicker === "language"}
         title={t("cardDetail.language")}
         options={[CARD_SEARCH_ALL_LANGUAGES, ...CARD_LANGUAGES].map((value) => ({ value, label: languageLabel(value) }))}
         selected={[language]}
         onSelect={(value) => {
           setLanguage(value);
-          setLanguageSheetOpen(false);
+          setSetCode(null);
+          setOpenPicker(null);
         }}
-        onClose={() => setLanguageSheetOpen(false)}
+        onClose={() => setOpenPicker(null)}
+      />
+      <OptionSheet
+        visible={openPicker === "set"}
+        title={t("cardDetail.set")}
+        searchPlaceholder={t("cardDetail.searchSets")}
+        maxVisibleOptions={CARD_SET_PICKER_LIMIT}
+        options={[
+          { value: ANY_SET_OPTION, label: t("cardDetail.allSets") },
+          ...sets.map((set) => ({
+            value: set.code,
+            label: set.name || set.code.toUpperCase(),
+            badge: t("collection.cardsCount", { count: set.cardCount }),
+          })),
+        ]}
+        selected={[setCode ?? ANY_SET_OPTION]}
+        onSelect={(value) => {
+          setSetCode(value === ANY_SET_OPTION ? null : value);
+          setOpenPicker(null);
+        }}
+        onClose={() => setOpenPicker(null)}
       />
     </View>
   );

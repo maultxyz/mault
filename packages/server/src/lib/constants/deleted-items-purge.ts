@@ -1,1 +1,1 @@
-export const DELETED_ITEM_RETENTION_DAYS = 30;
+export const DELETED_ITEM_RETENTION_DAYS = 7;

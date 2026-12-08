@@ -1,4 +1,5 @@
 import type { SelectToggleOptions } from "@/lib/interfaces/cards";
+import type { ICON_BADGE_TONE_CLASS } from "@/lib/constants/ui";
 import type {
   BUSINESS_MOBILE_PAGE_VIEWS,
   BUSINESS_OVERVIEW_VIEWS,
@@ -615,6 +616,14 @@ export interface BusinessOverviewBodyProps {
   overview: BusinessOverview;
 }
 
+export interface BusinessOverviewOpenWorkProps {
+  overview: BusinessOverview;
+}
+
+export interface BusinessOverviewSetupProps {
+  listingReadiness: BusinessOverview["listingReadiness"];
+}
+
 export interface BusinessSalesChartProps {
   sales: BusinessOverview["sales"];
 }
@@ -623,15 +632,12 @@ export interface BusinessInventoryValueChartProps {
   report: StatsReport;
 }
 
-export interface BusinessOverviewGoToProps {
-  hasReservations: boolean;
-}
-
 export interface BusinessOverviewRowProps {
   to: string;
   title: string;
   description: string;
   icon: ComponentType<{ className?: string }>;
+  tone?: keyof typeof ICON_BADGE_TONE_CLASS;
 }
 
 export interface IntakeCardDetailProps {

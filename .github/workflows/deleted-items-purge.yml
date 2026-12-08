@@ -3,7 +3,7 @@ name: Deleted Items Purge
 on:
   # Daily at 03:43 UTC, off the top of the hour since GitHub delays or drops
   # scheduled runs when load peaks at :00. Each run permanently removes only
-  # what was deleted more than 30 days ago, so every item keeps a full 30 days
+  # what was deleted more than 7 days ago, so every item keeps a full 7 days
   # in which staff can still restore it.
   schedule:
     - cron: "43 3 * * *"

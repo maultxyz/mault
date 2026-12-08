@@ -22,7 +22,7 @@ export function MobileScanSessionChips() {
   const foilOptions = useFoilOptions();
 
   return (
-    <div className="flex justify-center gap-2">
+    <div className="flex flex-wrap gap-2">
       <Select
         value={scanCondition}
         onValueChange={(value) => {

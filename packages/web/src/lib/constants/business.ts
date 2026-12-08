@@ -14,9 +14,7 @@ import type { PricingRuleFormValues } from "@/schemas/pricing-rule-form.schema";
 import {
   type Icon,
   IconBookmark,
-  IconBuildingStore,
   IconCash,
-  IconChartBar,
   IconCircleCheck,
   IconCircleX,
   IconClock,
@@ -136,22 +134,8 @@ export const BUSINESS_SECTION_VIEWS = [
 ] as const;
 export const BUSINESS_OVERVIEW_SECTION_HEADING_CLASS =
   "font-heading text-base font-semibold text-foreground md:text-sm";
-export const BUSINESS_OVERVIEW_GO_TO_VIEWS = [
-  BUSINESS_INTAKE_VIEW,
-  BUSINESS_PICKS_VIEW,
-  BUSINESS_RESERVATIONS_VIEW,
-  BUSINESS_SALES_VIEW,
-  BUSINESS_PRICING_VIEW,
-  BUSINESS_CATALOGS_VIEW,
-] as const;
-export const BUSINESS_OVERVIEW_GO_TO_ICONS = {
-  [BUSINESS_INTAKE_VIEW]: IconCash,
-  [BUSINESS_PICKS_VIEW]: IconPackageExport,
-  [BUSINESS_RESERVATIONS_VIEW]: IconBookmark,
-  [BUSINESS_SALES_VIEW]: IconChartBar,
-  [BUSINESS_PRICING_VIEW]: IconCoins,
-  [BUSINESS_CATALOGS_VIEW]: IconBuildingStore,
-} as const;
+export const BUSINESS_OVERVIEW_ROW_CLASS =
+  "flex w-full items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-foreground/6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:gap-2";
 export const BUSINESS_PAGE_VIEWS = [BUSINESS_OVERVIEW_MAIN_VIEW, ...BUSINESS_SECTION_VIEWS] as const;
 export const BUSINESS_MOBILE_PAGE_VIEWS = [
   BUSINESS_OVERVIEW_MAIN_VIEW,

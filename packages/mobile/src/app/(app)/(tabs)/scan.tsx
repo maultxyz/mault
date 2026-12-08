@@ -315,6 +315,7 @@ export default function ScanScreen() {
   );
   const latestFeedEntry = session.feed[0];
   const [alternativesOpenScanId, setAlternativesOpenScanId] = useState<string | null>(null);
+  const [dismissedScanId, setDismissedScanId] = useState<string | null>(null);
   const [swappingScanId, setSwappingScanId] = useState<string | null>(null);
   const { pendingCount } = usePendingSaves();
   const removeCardsWithUndo = useDeferredCardRemoval();
@@ -751,7 +752,8 @@ export default function ScanScreen() {
     : t("scan.chooseCollection");
   const showsEmergencyStop =
     sorter.isConnected && !emergencyStopped && (session.isRunning || SORTER_MOVING_PHASES.includes(session.phase));
-  const showsScanPanel = !!latestFeedEntry && !!collection && !session.removal.isActive;
+  const showsScanPanel =
+    !!latestFeedEntry && !!collection && !session.removal.isActive && latestFeedEntry.scanId !== dismissedScanId;
   const formattedSessionValue = sessionSummary.value != null ? formatPrice(sessionSummary.value) : null;
 
   return (
@@ -833,6 +835,22 @@ export default function ScanScreen() {
             onPress={() => setOptionsOpen(true)}
           />
         </View>
+        {collection && !session.removal.isEnabled ? (
+          <View pointerEvents="box-none" style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}>
+            <CameraSessionChip
+              label={session.scanCondition}
+              accessibilityLabel={`${t("scan.options.condition")}: ${t(`cardDetail.conditions.${session.scanCondition}`)}`}
+              onPress={() => setConditionPickerOpen(true)}
+            />
+            {foilTypes.length > 0 ? (
+              <CameraSessionChip
+                label={session.forcedFoilType ?? t("scan.options.notFoil")}
+                accessibilityLabel={`${t("scan.options.foilType")}: ${session.forcedFoilType ?? t("scan.options.notFoil")}`}
+                onPress={() => setFoilPickerOpen(true)}
+              />
+            ) : null}
+          </View>
+        ) : null}
         {showsOpenBuyLine && openBuy ? (
           <ScanBuyChip
             buy={openBuy}
@@ -840,6 +858,10 @@ export default function ScanScreen() {
           />
         ) : null}
         <TorchBrightness torch={torch} />
+        <View pointerEvents="box-none" accessibilityLiveRegion="polite" style={{ alignItems: "center" }}>
+          <CameraTextRow emphasis="status" dotColor={phaseColor} label={statusText} />
+        </View>
+        <CameraNoticeStack notices={notices} />
       </View>
 
       <TabBottomSafeAreaView
@@ -856,7 +878,6 @@ export default function ScanScreen() {
             experimental_backgroundImage: CAMERA_BOTTOM_SCRIM_GRADIENT,
           }}
         >
-          <CameraNoticeStack notices={notices} />
           {showsEmergencyStop ? (
             <View pointerEvents="box-none" style={{ flexDirection: "row" }}>
               <Button
@@ -887,26 +908,8 @@ export default function ScanScreen() {
                 });
               }}
               onPickAlternative={(alternative) => void swapToAlternative(latestFeedEntry, alternative)}
+              onDismiss={() => setDismissedScanId(latestFeedEntry.scanId)}
             />
-          ) : null}
-          <View accessibilityLiveRegion="polite" style={{ alignItems: "center" }}>
-            <CameraTextRow emphasis="status" dotColor={phaseColor} label={statusText} />
-          </View>
-          {collection && !session.removal.isEnabled ? (
-            <View pointerEvents="box-none" style={{ flexDirection: "row", justifyContent: "center", gap: SPACING.sm }}>
-              <CameraSessionChip
-                label={session.scanCondition}
-                accessibilityLabel={`${t("scan.options.condition")}: ${t(`cardDetail.conditions.${session.scanCondition}`)}`}
-                onPress={() => setConditionPickerOpen(true)}
-              />
-              {foilTypes.length > 0 ? (
-                <CameraSessionChip
-                  label={session.forcedFoilType ?? t("scan.options.notFoil")}
-                  accessibilityLabel={`${t("scan.options.foilType")}: ${session.forcedFoilType ?? t("scan.options.notFoil")}`}
-                  onPress={() => setFoilPickerOpen(true)}
-                />
-              ) : null}
-            </View>
           ) : null}
           <View pointerEvents="box-none" style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
             <View pointerEvents="box-none" style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>

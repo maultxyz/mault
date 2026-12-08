@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView } from "react-native";
-import { Pill } from "@/components/ui/pill";
-import { SPACING } from "@/lib/constants/theme";
-import { MIN_TOUCH_TARGET, PILL_MIN_HEIGHT } from "@/lib/constants/ui";
+import { ListGroup } from "@/components/ui/list-group";
+import { ListRow } from "@/components/ui/list-row";
+import { OptionSheet } from "@/components/ui/option-sheet";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { BUSINESS_STATUS_FILTER_ALL, BUSINESS_STATUS_SEGMENTED_MAX_OPTIONS } from "@/lib/constants/business";
 import type { BusinessStatusFilterProps } from "@/lib/interfaces/business";
 
 export function BusinessStatusFilter<T extends string>({
@@ -12,33 +14,38 @@ export function BusinessStatusFilter<T extends string>({
   labelOf,
 }: BusinessStatusFilterProps<T>) {
   const { t } = useTranslation();
-  const verticalSlop = (MIN_TOUCH_TARGET - PILL_MIN_HEIGHT) / 2;
-  const options: { key: T | null; label: string }[] = [
-    { key: null, label: t("business.filters.allStatuses") },
-    ...statuses.map((status) => ({ key: status, label: labelOf(status) })),
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const options = [
+    { value: BUSINESS_STATUS_FILTER_ALL, label: t("business.filters.allStatuses") },
+    ...statuses.map((status) => ({ value: status as string, label: labelOf(status) })),
   ];
+  const selectedValue = value ?? BUSINESS_STATUS_FILTER_ALL;
+  const select = (next: string) => onChange(statuses.find((status) => status === next) ?? null);
+
+  if (options.length <= BUSINESS_STATUS_SEGMENTED_MAX_OPTIONS) {
+    return <SegmentedControl options={options} value={selectedValue} onChange={select} />;
+  }
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      accessibilityLabel={t("business.filters.status")}
-      contentContainerStyle={{ gap: SPACING.sm, paddingVertical: verticalSlop }}
-    >
-      {options.map((option) => {
-        const selected = option.key === value;
-        return (
-          <Pressable
-            key={option.key ?? "all"}
-            accessibilityRole="button"
-            accessibilityLabel={option.label}
-            accessibilityState={{ selected }}
-            onPress={() => onChange(option.key)}
-            style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-          >
-            <Pill label={option.label} tone={selected ? "primary" : "neutral"} />
-          </Pressable>
-        );
-      })}
-    </ScrollView>
+    <>
+      <ListGroup>
+        <ListRow
+          icon="adjust"
+          title={t("business.filters.status")}
+          value={value ? labelOf(value) : t("business.filters.allStatuses")}
+          onPress={() => setIsPickerOpen(true)}
+        />
+      </ListGroup>
+      <OptionSheet
+        visible={isPickerOpen}
+        title={t("business.filters.status")}
+        options={options}
+        selected={[selectedValue]}
+        onSelect={(next) => {
+          select(next);
+          setIsPickerOpen(false);
+        }}
+        onClose={() => setIsPickerOpen(false)}
+      />
+    </>
   );
 }

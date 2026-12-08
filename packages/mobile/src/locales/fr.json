@@ -72,7 +72,6 @@
       "email-in-use": "Un compte existe déjà avec cet e-mail. Connectez-vous plutôt.",
       "sign-up-failed": "Impossible de créer votre compte. Réessayez.",
       "invite-required": "Ce serveur n'accepte les nouveaux comptes que sur invitation. Demandez au propriétaire d'une organisation d'inviter votre e-mail."
-
     },
     "createAccount": "Nouveau sur Mault ? Créer un compte",
     "forgotPassword": "Mot de passe oublié ?",
@@ -1044,6 +1043,8 @@
       "swapFailed": "Impossible de changer la carte. Réessaie.",
       "removed": "{{name}} retirée",
       "removedFromBin": "{{name}} retirée. Sors-la du bac {{bin}}.",
+      "hide": "Masquer",
+      "hideHint": "Masque cette carte jusqu'au prochain scan. Un glissement sur le côté la masque aussi.",
       "waitForSave": "Disponible une fois enregistrée",
       "saveState": {
         "saving": "Enregistrement",
@@ -1583,6 +1584,8 @@
     "condition": "Condition",
     "language": "Langue",
     "allLanguages": "Toutes les langues",
+    "allSets": "Toutes les extensions",
+    "searchSets": "Rechercher des extensions",
     "conditions": {
       "NM": "Near Mint (NM)",
       "LP": "Lightly Played (LP)",
@@ -5467,29 +5470,17 @@
     "overview": {
       "cards_one": "{{count}} carte",
       "cards_other": "{{count}} cartes",
-      "now": {
-        "heading": "En ce moment"
-      },
       "tiles": {
-        "openIntake": "Entrées de stock ouvertes",
-        "openPicks": "Préparations ouvertes",
-        "cardsToPick": "Cartes à préparer",
-        "readyToComplete_one": "{{count}} prête à terminer",
-        "readyToComplete_other": "{{count}} prêtes à terminer",
-        "requests_one": "{{count}} demande",
-        "requests_other": "{{count}} demandes",
-        "beingPicked_one": "{{count}} en préparation",
-        "beingPicked_other": "{{count}} en préparation",
         "soldCards": "Cartes vendues",
         "perDay": "{{count}} par jour en moyenne",
         "revenue": "Chiffre d’affaires",
-        "averageSale": "{{value}} par carte",
         "profit": "Bénéfice",
         "costOfSold": "{{value}} de coût des ventes",
         "marketplaceListed": "En vente sur {{marketplace}}",
         "marketplaceRecentlyListed": "{{count}} au cours des {{hours}} dernières heures",
         "readyToList": "Prête à mettre en vente",
-        "notReadyToList": "{{count}} non marquées prêtes"
+        "notReadyToList": "{{count}} non marquées prêtes",
+        "soldCount": "{{cards}} vendues"
       },
       "sales": {
         "heading": "{{days}} derniers jours",
@@ -5501,7 +5492,6 @@
         "today": "Aujourd’hui"
       },
       "attention": {
-        "heading": "À traiter",
         "readyForPickup": {
           "title_one": "{{count}} réservation prête à retirer",
           "title_other": "{{count}} réservations prêtes à retirer",
@@ -5527,38 +5517,34 @@
           "detail": "Rien ne demande votre attention pour le moment."
         }
       },
-      "reservationsChart": {
-        "title": "Réservations par étape",
-        "none": "Aucune réservation ouverte.",
-        "requests_one": "Demande",
-        "requests_other": "Demandes"
-      },
-      "intake": {
-        "empty": "Aucune entrée de stock ouverte.",
-        "link": "Aller aux entrées de stock"
-      },
       "picks": {
-        "empty": "Aucune préparation ouverte.",
-        "progress": "{{picked}} sur {{total}} préparées",
-        "link": "Aller aux préparations"
+        "progress": "{{picked}} sur {{total}} préparées"
       },
       "margin": {
-        "heading": "Marge du stock",
         "costBasis": "Coût d'achat",
         "unrealizedProfit": "Bénéfice latent",
-        "sellValueHint": "Se vend {{value}}",
-        "marginPercent": "Marge",
-        "marginHint": "Sur le prix de vente"
+        "sellValueHint": "Se vend {{value}}"
       },
       "catalogs": {
         "summary_one": "{{count}} catalogue pour vos clients",
         "summary_other": "{{count}} catalogues pour vos clients",
-        "link": "Aller aux catalogues"
+        "loadFailed": "Impossible de charger vos catalogues"
       },
       "listing": {
         "heading": "Cartes à mettre en vente",
         "description": "Seules les cartes marquées Prête à mettre en vente sont proposées à vos places de marché. Ouvrez une collection, sélectionnez des cartes et ajoutez le tag Prête à mettre en vente.",
         "collectionCounts": "{{ready}} prêtes · {{notReady}} non prêtes · {{listed}} en vente"
+      },
+      "stock": {
+        "heading": "Votre stock",
+        "profitIfSoldMargin": "Marge de {{percent}} % à vos prix de vente",
+        "loadFailed": "Impossible de charger la valeur de votre stock"
+      },
+      "todo": {
+        "heading": "À faire"
+      },
+      "setup": {
+        "heading": "Configuration"
       }
     },
     "views": {

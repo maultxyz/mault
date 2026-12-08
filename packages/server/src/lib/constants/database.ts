@@ -10,3 +10,7 @@ export const DB_IDLE_IN_TRANSACTION_SESSION_TIMEOUT_MS = 60_000;
 export const DB_STORED_SNAPSHOT_POOL_MAX = 2;
 export const DB_STORED_SNAPSHOT_CONNECTION_TIMEOUT_MS = 120_000;
 export const STORED_SNAPSHOT_TRANSACTION_SETTINGS: Readonly<Record<string, string>> = { jit: "off" };
+export const ORG_CARD_SNAPSHOT_TRANSACTION_SETTINGS: Readonly<Record<string, string>> = {
+  enable_nestloop: "off",
+  enable_bitmapscan: "off",
+};
