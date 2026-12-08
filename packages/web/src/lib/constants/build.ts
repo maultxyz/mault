@@ -16,6 +16,7 @@ import type {
   BuildVideo,
   BuildVideoChapter,
   AutoFeederPreset,
+  CalibrationStartingValueGroup,
   Esp32MountType,
   FeederType,
   ScannerPlatformBoardKey,
@@ -498,3 +499,53 @@ export const FEEDER_CALIBRATION_TIP_STEP_KEYS = [
   "testMore",
   "repeat",
 ] as const;
+
+export const MODULE_CALIBRATION_STARTING_VALUES: readonly CalibrationStartingValueGroup[] = [
+  {
+    groupKey: "bottomPaddle",
+    values: [
+      { fieldKey: "closed", value: 90, unit: "percent" },
+      { fieldKey: "open", value: 35, unit: "percent" },
+    ],
+  },
+  {
+    groupKey: "sidePaddles",
+    values: [
+      { fieldKey: "closed", value: 90, unit: "percent" },
+      { fieldKey: "open", value: 30, unit: "percent" },
+    ],
+  },
+  {
+    groupKey: "pusher",
+    values: [
+      { fieldKey: "left", value: 35, unit: "percent" },
+      { fieldKey: "neutral", value: 50, unit: "percent" },
+      { fieldKey: "right", value: 65, unit: "percent" },
+    ],
+  },
+  {
+    groupKey: "timing",
+    values: [
+      { fieldKey: "paddleOpenDelay", value: 200, unit: "milliseconds" },
+      { fieldKey: "pusherHoldTime", value: 150, unit: "milliseconds" },
+      { fieldKey: "paddleCloseDelay", value: 200, unit: "milliseconds" },
+    ],
+  },
+];
+
+export const FEEDER_CALIBRATION_STARTING_VALUES: readonly CalibrationStartingValueGroup[] = [
+  {
+    groupKey: "feeder",
+    values: [
+      { fieldKey: "speed", value: 70, unit: "percent" },
+      { fieldKey: "stopPoint", value: 350 },
+      { fieldKey: "timeout", value: 3000, unit: "milliseconds" },
+      { fieldKey: "feedRetries", value: 1 },
+      { fieldKey: "pulseDuration", value: "continuous" },
+      { fieldKey: "pauseDuration", value: 0, unit: "milliseconds" },
+      { fieldKey: "finalCardDetectionDelay", value: 500, unit: "milliseconds" },
+      { fieldKey: "rollbackAfterFeed", value: 250, unit: "milliseconds" },
+      { fieldKey: "rollbackSpeed", value: 30, unit: "percent" },
+    ],
+  },
+];

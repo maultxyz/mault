@@ -758,5 +758,37 @@
     "overview": "Un bus I²C relie le PCA9685 et {{count}} entrées numériques reçoivent les capteurs IR. Le {{board}} fournit l’alimentation logique du PCA9685 et se relie à sa masse logique GND. L’alimentation séparée des servos se branche sur l’adaptateur à prise cylindrique ; les fils positif et négatif de cet adaptateur se relient à <pin>V+</pin> et <pin>GND</pin> du PCA9685. L’alimentation des servos ne vient pas du Pi.",
     "wirePower": "Reliez l’alimentation séparée de 6 V des servos à V+ et GND du PCA9685 via l’adaptateur à prise cylindrique.",
     "diagramPending": "L’image de câblage de cette carte n’est pas encore disponible. Utilisez les tableaux de connexion ci-dessous."
+  },
+  "calibrationStartingValues": {
+    "title": "Valeurs de départ",
+    "intro": "Saisissez ces valeurs dans l’application comme point de départ, puis ajustez-les pour votre trieuse. Chaque servo et chaque bac est un peu différent.",
+    "continuous": "Continu",
+    "percent": "{{value}} %",
+    "milliseconds": "{{value}} ms",
+    "groups": {
+      "bottomPaddle": "Trappe inférieure",
+      "sidePaddles": "Volets latéraux",
+      "pusher": "Poussoir",
+      "timing": "Délais"
+    },
+    "fields": {
+      "closed": "Fermé",
+      "open": "Ouvert",
+      "left": "Gauche",
+      "neutral": "Neutre",
+      "right": "Droite",
+      "paddleOpenDelay": "Délai d’ouverture de la palette",
+      "pusherHoldTime": "Durée de maintien du poussoir",
+      "paddleCloseDelay": "Délai de fermeture de la palette",
+      "speed": "Vitesse d’alimentation",
+      "stopPoint": "Point d’arrêt",
+      "timeout": "Délai d’expiration",
+      "feedRetries": "Nouvelles tentatives d’alimentation",
+      "pulseDuration": "Durée de l’impulsion",
+      "pauseDuration": "Durée de la pause",
+      "finalCardDetectionDelay": "Délai de détection de la dernière carte",
+      "rollbackAfterFeed": "Recul après l’alimentation",
+      "rollbackSpeed": "Vitesse de recul"
+    }
   }
 }

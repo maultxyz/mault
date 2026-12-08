@@ -758,5 +758,37 @@
     "overview": "Ein I²C-Bus verbindet den PCA9685; {{count}} digitale Eingänge dienen den IR-Sensoren. Der {{board}} versorgt die PCA9685-Logik und ist mit deren Logik-GND verbunden. Das separate Servonetzteil wird in den Hohlsteckeradapter gesteckt; dessen Plus- und Minusleitungen führen zu PCA9685 <pin>V+</pin> und <pin>GND</pin>. Die Servoversorgung kommt nicht vom Pi.",
     "wirePower": "Verbinde das separate 6-V-Servonetzteil über den Hohlsteckeradapter mit PCA9685 V+ und GND.",
     "diagramPending": "Das Schaltbild für diese Platine ist noch nicht verfügbar. Verwende die Anschlusstabellen unten."
+  },
+  "calibrationStartingValues": {
+    "title": "Startwerte",
+    "intro": "Trage diese Werte als Ausgangspunkt in der App ein und passe sie dann an deinen Sortierer an. Jeder Servo und jeder Kartenschacht ist etwas anders.",
+    "continuous": "Dauerbetrieb",
+    "percent": "{{value}} %",
+    "milliseconds": "{{value}} ms",
+    "groups": {
+      "bottomPaddle": "Bodenklappe",
+      "sidePaddles": "Seitenpaddel",
+      "pusher": "Schieber",
+      "timing": "Zeiten"
+    },
+    "fields": {
+      "closed": "Geschlossen",
+      "open": "Offen",
+      "left": "Links",
+      "neutral": "Neutral",
+      "right": "Rechts",
+      "paddleOpenDelay": "Paddel-Öffnungsverzögerung",
+      "pusherHoldTime": "Schieber-Haltezeit",
+      "paddleCloseDelay": "Paddel-Schließverzögerung",
+      "speed": "Zuführgeschwindigkeit",
+      "stopPoint": "Haltepunkt",
+      "timeout": "Timeout",
+      "feedRetries": "Einzugswiederholungen",
+      "pulseDuration": "Impulsdauer",
+      "pauseDuration": "Pausendauer",
+      "finalCardDetectionDelay": "Verzögerung für letzte Kartenerkennung",
+      "rollbackAfterFeed": "Nach dem Einzug zurückrollen",
+      "rollbackSpeed": "Rückrollgeschwindigkeit"
+    }
   }
 }
