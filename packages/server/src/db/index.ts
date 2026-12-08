@@ -174,8 +174,12 @@ export function authQuery<T>(
 export function storedSnapshotAuthQuery<T>(
   jwtClaims: string,
   callback: (tx: Transaction) => Promise<T>,
+  transactionSettings: Readonly<Record<string, string>> = {},
 ): Promise<T> {
-  return authQueryOnPool(storedSnapshotPool, jwtClaims, callback, STORED_SNAPSHOT_TRANSACTION_SETTINGS);
+  return authQueryOnPool(storedSnapshotPool, jwtClaims, callback, {
+    ...STORED_SNAPSHOT_TRANSACTION_SETTINGS,
+    ...transactionSettings,
+  });
 }
 
 async function authQueryOnPool<T>(

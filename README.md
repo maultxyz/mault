@@ -262,7 +262,7 @@ These target whatever `DATABASE_URL` points at. Read `CONTRIBUTING.md` before sh
 
 ## Deleted items
 
-Deleting a collection, preset, sorter, storage location or similar item only hides it, so it can be restored. `node packages/server/dist/scripts/purge-deleted-items.js` permanently removes items deleted more than 30 days ago, including a deleted collection's cards and scan images. Nothing runs it automatically; schedule it daily if you want deleted items cleaned up. `--dry-run` only prints what would be removed.
+Deleting a collection, preset, sorter, storage location or similar item only hides it, so it can be restored. `node packages/server/dist/scripts/purge-deleted-items.js` permanently removes items deleted more than 7 days ago, including a deleted collection's cards and scan images. Nothing runs it automatically; schedule it daily if you want deleted items cleaned up. `--dry-run` only prints what would be removed.
 
 ## Prices
 

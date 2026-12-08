@@ -35,10 +35,16 @@ export interface StoredSnapshotRead<Payload> extends ComputedSnapshot<Payload> {
   isRefreshing: boolean;
 }
 
+export interface StoredSnapshotPendingPayload {
+  refreshStartedAtMs: number;
+  payload: Promise<unknown>;
+}
+
 export interface StoredSnapshotRefreshState {
   inFlight: Promise<ComputedSnapshot<unknown>> | null;
   lastStartedAtMs: number;
   lastDurationMs: number;
+  pendingPayload: StoredSnapshotPendingPayload | null;
 }
 
 export interface StoredSnapshotRow {

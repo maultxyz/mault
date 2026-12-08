@@ -16,6 +16,7 @@ import {
 import {
   CARD_PRICE_COLUMNS,
   COLLECTION_CARD_SQL_COLUMNS,
+  INVENTORY_PRICE_DETAIL_KEYS,
   STORED_SCANNED_PRICE_ALIAS,
 } from "./constants/card-prices";
 import type {
@@ -104,6 +105,20 @@ function scannedPriceFrom(
   return sql<
     number | null
   >`(COALESCE(${stampValue}CASE WHEN ${cols.isFoil} THEN ${foilValue} END, ${value(fields.price)}) * ${conditionFactorSql(cols.condition, pricing.conditionMultipliers)})`;
+}
+
+export function storedPricesOfCardKeysSql(cardKeysCteName: string): SQL {
+  const priceColumns = Object.values(CARD_PRICE_COLUMNS).map((column) => `cp.${column}`).join(", ");
+  const detailPairs = INVENTORY_PRICE_DETAIL_KEYS.map((key) => `'${key}', cp.details -> '${key}'`).join(", ");
+  return sql.raw(`SELECT stored_price.*
+      FROM ${cardKeysCteName} k
+      CROSS JOIN LATERAL (
+        SELECT cp.game_key, cp.lang, cp.card_id, ${priceColumns},
+          CASE WHEN k.needs_price_details THEN jsonb_build_object(${detailPairs}) END AS details
+        FROM card_prices cp
+        WHERE cp.game_key = k.game_key AND cp.lang = k.lang AND cp.card_id = k.card_id
+        OFFSET 0
+      ) stored_price`);
 }
 
 export function scannedCardPriceSql(

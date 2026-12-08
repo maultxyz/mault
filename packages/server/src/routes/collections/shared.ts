@@ -187,7 +187,7 @@ export async function loadCollections(
       guid: collections.guid,
       name: collections.name,
       isActive: collections.isActive,
-      cardCount: sql<number>`CASE WHEN ${collections.id} = ANY(${collectionIdsWithStoredCardCount}) THEN 0 ELSE (SELECT count(*)::int FROM ${collectionCards} cc WHERE cc.collection_id = ${collections.id}) END`,
+      cardCount: sql<number>`CASE WHEN ${collections.id} = ANY(${collectionIdsWithStoredCardCount}) THEN 0 ELSE (SELECT count(*)::int FROM ${collectionCards} cc WHERE cc.collection_id = ${collections.id} AND cc.org_id = ${orgId}) END`,
       lang: collections.lang,
       matchAllLanguages: collections.matchAllLanguages,
       createdAt: collections.createdAt,

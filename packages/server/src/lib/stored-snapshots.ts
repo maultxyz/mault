@@ -122,6 +122,7 @@ function refreshStateOf(stateKey: string): StoredSnapshotRefreshState {
     inFlight: null,
     lastStartedAtMs: 0,
     lastDurationMs: 0,
+    pendingPayload: null,
   };
   refreshStateByKey.set(stateKey, state);
   return state;
@@ -158,6 +159,23 @@ function isRefreshRunning(state: StoredSnapshotRefreshState): boolean {
   return state.inFlight !== null;
 }
 
+function pendingPayloadOfRefresh<Payload>(
+  state: StoredSnapshotRefreshState,
+  loadPendingPayload: () => Promise<Payload>,
+): Promise<Payload> {
+  const reusable = state.pendingPayload;
+  if (reusable && reusable.refreshStartedAtMs === state.lastStartedAtMs) {
+    return reusable.payload as Promise<Payload>;
+  }
+  const payload = loadPendingPayload();
+  const pending = { refreshStartedAtMs: state.lastStartedAtMs, payload };
+  state.pendingPayload = pending;
+  payload.catch(() => {
+    if (state.pendingPayload === pending) state.pendingPayload = null;
+  });
+  return payload;
+}
+
 export async function readStoredSnapshot<Payload>(
   source: StoredSnapshotSource<Payload>,
 ): Promise<StoredSnapshotRead<Payload>> {
@@ -190,7 +208,7 @@ export async function readStoredSnapshot<Payload>(
       : null;
     if (computed) return { ...computed, isRefreshing: false };
     return {
-      payload: await pendingPayload(stored?.payload ?? null),
+      payload: await pendingPayloadOfRefresh(state, () => pendingPayload(stored?.payload ?? null)),
       version: `${STORED_SNAPSHOT_PENDING_VERSION_PREFIX}${state.lastStartedAtMs}`,
       isRefreshing: isRefreshRunning(state),
     };
@@ -203,7 +221,7 @@ export async function readStoredSnapshot<Payload>(
   });
   const refresh = refreshIfDue(source, state, stored.computeDurationMs);
   if (!refresh) return staleRead();
-  if (source.servesStaleWithoutWaiting) {
+  if (source.servesStaleWithoutWaiting || stored.computeDurationMs >= STORED_SNAPSHOT_STALE_WAIT_MS) {
     refresh.catch((error: unknown) => {
       console.error("Stored stats refresh failed:", error);
     });

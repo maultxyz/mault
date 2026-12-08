@@ -991,8 +991,7 @@ export const collectionCards = pgTable(
       .where(sql`${table.isReviewed} = false`),
     index("collection_cards_org_created_idx").on(table.orgId, table.createdAt),
     index("collection_cards_org_id_idx").on(table.orgId, table.id, table.collectionId),
-    index("collection_cards_org_inventory_group_idx").on(
-      table.orgId,
+    index("collection_cards_inventory_group_idx").on(
       table.collectionId,
       table.cardId,
       table.cardLang,
@@ -1007,7 +1006,19 @@ export const collectionCards = pgTable(
       table.cardSavedPriceCardKingdom,
       table.cardSavedPriceCardKingdomFoil,
       table.intakeLotId,
+      table.orgId,
+      table.createdAt,
+      table.isCorrected,
+      table.lowConfidenceMatch,
+      table.hasAlternativeMatches,
+      table.acquisitionCost,
+      table.acquisitionCurrency,
     ),
+    index("collection_cards_needs_review_idx")
+      .on(table.collectionId, table.scannedAt)
+      .where(
+        sql`${table.isReviewed} = false AND (${table.lowConfidenceMatch} OR ${table.hasAlternativeMatches}) AND ${table.isCorrected} = false`,
+      ),
     index("collection_cards_org_unpriced_idx")
       .on(table.orgId, table.id)
       .where(sql`${table.rulePricedAt} IS NULL`),
