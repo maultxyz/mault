@@ -14,6 +14,8 @@ import { Hono } from "hono";
 import { listNotifyChannels, listPingableRoles } from "./lib/notify-channel";
 import {
   BOT_API_SECRET,
+  DISCORD_MESSAGE_MAX_ATTACHMENTS,
+  DISCORD_MESSAGE_MAX_EMBEDS,
   NOTIFY_ATTACHMENT_NAME_PATTERN,
   NOTIFY_SERVER_PORT,
   SCAN_ATTACHMENT_NAME,
@@ -127,21 +129,31 @@ export function startNotifyServer(client: Client) {
         );
       }
 
-      const files = [];
-      if (body.attachmentDataUrl) {
-        const buffer = decodeDataUrl(body.attachmentDataUrl);
-        if (buffer) {
-          files.push(
-            new AttachmentBuilder(buffer, {
-              name:
-                body.attachmentName &&
-                NOTIFY_ATTACHMENT_NAME_PATTERN.test(body.attachmentName)
-                  ? body.attachmentName
-                  : SCAN_ATTACHMENT_NAME,
-            }),
-          );
-        }
-      }
+      const requestedAttachments = [
+        ...(body.attachmentDataUrl
+          ? [
+              {
+                dataUrl: body.attachmentDataUrl,
+                name: body.attachmentName ?? SCAN_ATTACHMENT_NAME,
+              },
+            ]
+          : []),
+        ...(body.additionalAttachments ?? []),
+      ].slice(0, DISCORD_MESSAGE_MAX_ATTACHMENTS);
+      const files = requestedAttachments.flatMap((attachment) => {
+        const buffer = decodeDataUrl(attachment.dataUrl);
+        if (!buffer) return [];
+        return [
+          new AttachmentBuilder(buffer, {
+            name: NOTIFY_ATTACHMENT_NAME_PATTERN.test(attachment.name)
+              ? attachment.name
+              : SCAN_ATTACHMENT_NAME,
+          }),
+        ];
+      });
+      const embeds = [body.embed, ...(body.additionalEmbeds ?? [])]
+        .slice(0, DISCORD_MESSAGE_MAX_EMBEDS)
+        .map((embed) => EmbedBuilder.from(embed));
 
       const pingRoleIds = (body.pingRoleIds ?? []).filter((id) =>
         channel.guild.roles.cache.has(id),
@@ -151,7 +163,7 @@ export function startNotifyServer(client: Client) {
           ? pingRoleIds.map((id) => `<@&${id}>`).join(" ")
           : undefined,
         allowedMentions: { parse: [], roles: pingRoleIds },
-        embeds: [EmbedBuilder.from(body.embed)],
+        embeds,
         files,
       };
 
