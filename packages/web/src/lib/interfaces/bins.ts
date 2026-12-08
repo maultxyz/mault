@@ -10,6 +10,10 @@ import type {
   BinSet,
   CheckFirstMoveDirection,
   DefaultBinInit,
+  OrderSortConfig,
+  OrderSortList,
+  OrderSortPass,
+  OrderSortSection,
   EmptyAllBinsOptions,
   EmptyBinOptions,
   FieldMeta,
@@ -46,6 +50,36 @@ export interface BinConfigSaveInput {
   repackPriority?: number | null;
 }
 
+export interface OrderSortPassState {
+  isActive: boolean;
+  list: OrderSortList | null;
+  sections: OrderSortSection[];
+  conditions: string[];
+  pass: OrderSortPass | null;
+  nextSiblingPath: number[] | null;
+  passForPath: (path: number[]) => OrderSortPass | null;
+  goToPath: (path: number[]) => Promise<boolean>;
+  setConditions: (conditions: string[]) => Promise<boolean>;
+  importFile: (file: File) => Promise<boolean>;
+}
+
+export interface OrderSortStepActionsProps {
+  pass: OrderSortPass;
+  nextSiblingPath: number[] | null;
+  disabled: boolean;
+  onChoose: (path: number[]) => void;
+}
+
+export interface OrderSortStepDialogProps {
+  pendingPath: number[] | null;
+  onClose: () => void;
+}
+
+export interface BinPassLabel {
+  label: string;
+  description: string;
+}
+
 export interface BinModeDraft {
   autoAssignField: string | null;
   scanOnly: boolean;
@@ -54,6 +88,7 @@ export interface BinModeDraft {
   isRepackMode: boolean;
   isAlphabetMode: boolean;
   alphabetIgnoredWordsText: string;
+  isOrderSortMode: boolean;
   isChaosMode: boolean;
   chaosBinSize: number | null;
   skipSaving: boolean;
@@ -256,6 +291,7 @@ export interface BinConfigsContextValue {
   setScanOnly: (config: ScanOnlyConfig) => Promise<void>;
   setRepackConfig: (config: RepackConfigPatch) => Promise<boolean>;
   setAlphabetPass: (step: AlphabetStep) => Promise<void>;
+  setOrderSortConfig: (config: OrderSortConfig) => Promise<boolean>;
   effectiveMode: BinModeDraft;
   isModeDirty: boolean;
   isSavingMode: boolean;
@@ -282,7 +318,8 @@ export interface BinCardProps {
   isScanOnly?: boolean;
   isScanOnlyTarget?: boolean;
   isChaosMode?: boolean;
-  alphabetLetter?: string | null;
+  passLabel?: string | null;
+  passDescription?: string;
   repackPriority?: number | null;
   showOverflow?: boolean;
   overflowSources?: number[];

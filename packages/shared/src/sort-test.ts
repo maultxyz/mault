@@ -80,6 +80,7 @@ export function explainSortTest({
   else if (binSet?.scanOnly) reason = "scanOnly";
   else if (binSet?.isChaosMode) reason = "chaos";
   else if (binSet?.isAlphabetMode) reason = "alphabet";
+  else if (binSet?.isOrderSortMode) reason = "orderSort";
   else if (binSet?.isRepackMode) reason = "repack";
   else if (matchedBinNumber == null) reason = "noRuleMatched";
   else if (matchedBinNumber !== bin.binNumber) reason = "overflow";

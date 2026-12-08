@@ -16,6 +16,7 @@ import { revertBinSetRoute } from "./revert";
 import { setBinSetActiveRoute } from "./set-active";
 import { setAutoAssignRoute } from "./set-auto-assign";
 import { setAlphabetRoute } from "./set-alphabet";
+import { setOrderSortRoute } from "./set-order-sort";
 import { pickListFoundRoute } from "./pick-list-found";
 import { setChaosRoute } from "./set-chaos";
 import { setRepackRoute } from "./set-repack";
@@ -41,6 +42,7 @@ const router = new Hono<AppEnv>()
   .route("/", setScanOnlyRoute)
   .route("/", setRepackRoute)
   .route("/", setAlphabetRoute)
+  .route("/", setOrderSortRoute)
   .route("/", setChaosRoute)
   .route("/", setSkipSavingRoute)
   .route("/", setMatchGamesRoute)

@@ -86,6 +86,8 @@
     "sorterLimit": "Sorter limit reached",
     "collectionLocked": "Collection is locked",
     "scannerError": "Camera error",
-    "emergencyStopped": "Emergency stop"
+    "emergencyStopped": "Emergency stop",
+    "orderSortNotOnList": "{{name}} isn't on this RI pass. Check bin {{bins}}",
+    "orderSortExtraCopy": "Extra copy of {{name}}. Check bin {{bins}}"
   }
 }

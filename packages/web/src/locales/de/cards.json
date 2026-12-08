@@ -271,7 +271,10 @@
     "alphabet": "Die Alphabet-Sortierung legte sie in Fach {{bin}}",
     "repack": "Das Repack legte sie in Fach {{bin}}",
     "scanOnly": "Der Nur-Scannen-Modus schickt jede Karte in Fach {{bin}}",
-    "earlyRoute": "Sortiert, bevor das Lesen des Textes fertig war, und der endgültige Treffer gehört vielleicht in ein anderes Fach"
+    "earlyRoute": "Sortiert, bevor das Lesen des Textes fertig war, und der endgültige Treffer gehört vielleicht in ein anderes Fach",
+    "orderSort": "Die RI-Reihenfolge legte sie in Fach {{bin}}",
+    "orderSortNotOnList": "Sie steht nicht in diesem RI-Durchgang und kam deshalb in Fach {{bin}}",
+    "orderSortAllCopiesScanned": "Alle Kopien dieses RI-Durchgangs waren schon sortiert, deshalb kam sie in Fach {{bin}}"
   },
   "scannedCardItem": {
     "needsCheck": "Prüfen",
@@ -1087,10 +1090,7 @@
     "description_other": "{{count}} Karten, die dieser Sammler am meisten sucht.",
     "offerHint": "Karten, die dieser Sammler am meisten sucht. Füge hinzu, was du anbieten kannst.",
     "inOffer": "In deinem Angebot",
-
     "cardsTab": "Karten",
-
-
     "tabsLabel": "Karten und Suchliste"
   },
   "cardPrintings": {

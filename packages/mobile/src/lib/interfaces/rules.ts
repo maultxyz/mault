@@ -8,6 +8,8 @@ import type {
   EmptyBinOptions,
   PickListInput,
   FieldMeta,
+  OrderSortConfig,
+  OrderSortPass,
   PresetWorkflow,
   PresetWorkflowStep,
   RepackSlot,
@@ -78,6 +80,25 @@ export interface ActivePresetWorkflowState {
 export interface AlphabetPassCardProps {
   set: BinSet;
   bins: BinConfig[];
+}
+
+export interface OrderSortCardProps {
+  set: BinSet;
+  bins: BinConfig[];
+}
+
+export interface OrderSortStepActionsProps {
+  set: BinSet;
+  bins: BinConfig[];
+  pass: OrderSortPass;
+  disabled?: boolean;
+  onStepChanged?: () => void;
+}
+
+export interface OrderSortConfigUpdate {
+  isPending: boolean;
+  error: unknown;
+  update: (config: OrderSortConfig) => Promise<boolean>;
 }
 
 export interface RuleGroupEditorProps {

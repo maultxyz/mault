@@ -829,7 +829,9 @@
         "sorterLimit": "Sortiererlimit erreicht",
         "collectionLocked": "Die Sammlung ist gesperrt",
         "scannerError": "Kamerafehler",
-        "emergencyStopped": "Not-Stopp"
+        "emergencyStopped": "Not-Stopp",
+        "orderSortNotOnList": "{{name}} steht nicht in diesem RI-Durchgang. Prüfe Fach {{bins}}",
+        "orderSortExtraCopy": "Zusätzliche Kopie von {{name}}. Prüfe Fach {{bins}}"
       },
       "fixes": {
         "resume": "Fortsetzen",
@@ -1472,5 +1474,25 @@
     "moduleOneLoaded": "In Modul 1 liegt schon eine Karte. Scanne oder entferne sie und ziehe dann erneut ein.",
     "busy": "Der Sortierer war noch mit seiner letzten Bewegung beschäftigt. Versuche es gleich noch einmal.",
     "other": "Der Sortierer meldet: {{error}}"
+  },
+  "orderSortControl": {
+    "range": "RI-Zeilen {{first}} bis {{last}}",
+    "cards_one": "{{count}} Karte in diesem Durchgang",
+    "cards_other": "{{count}} Karten in diesem Durchgang",
+    "progressLabel": "Fortschritt des RI-Durchgangs",
+    "progress_one": "{{scanned}} von {{count}} Karte sortiert",
+    "progress_other": "{{scanned}} von {{count}} Karten sortiert",
+    "showMissing_one": "{{count}} fehlt",
+    "showMissing_other": "{{count}} fehlen",
+    "stopFirst": "Stoppe das Scannen, um den RI-Durchgang zu ändern.",
+    "missingTitle": "Noch fehlend",
+    "missingDescription_one": "{{count}} Karte dieses Durchgangs wurde noch nicht gescannt.",
+    "missingDescription_other": "{{count}} Karten dieses Durchgangs wurden noch nicht gescannt.",
+    "linePosition": "#{{position}}",
+    "missingQuantity_one": "{{count}} fehlt",
+    "missingQuantity_other": "{{count}} fehlen",
+    "moreMissing_one": "{{count}} weitere Zeile nicht angezeigt",
+    "moreMissing_other": "{{count}} weitere Zeilen nicht angezeigt",
+    "close": "Schließen"
   }
 }

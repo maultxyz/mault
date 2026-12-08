@@ -1,5 +1,6 @@
 import type { ScanRemovalEntry } from "./scan-removal.interface";
 import type { CardCondition } from "./card-condition.interface";
+import type { OrderSortProgress } from "./order-sort.interface";
 
 export type PiScanSessionPhase =
   | "idle"
@@ -31,6 +32,7 @@ export interface PiScanPendingSave {
 }
 
 export interface PiScanSessionState {
+  orderSortProgress?: OrderSortProgress | null;
   emergencyStopped?: boolean;
   controllerId?: string;
   cameraId?: string;

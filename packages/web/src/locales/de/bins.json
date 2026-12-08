@@ -32,7 +32,10 @@
     "pickListProgress": "Karten der Pickliste, {{found}} von {{total}} gefunden",
     "pickListAll_one": "Jede Kopie der Pickliste, {{count}} gefunden",
     "pickListAll_other": "Jede Kopie der Pickliste, {{count}} gefunden",
-    "maxCards": "Fasst {{count}}"
+    "maxCards": "Fasst {{count}}",
+    "orderSortLabel": "#{{first}}-{{last}}",
+    "orderSortLines_one": "{{from}} bis {{to}}, {{count}} Karte",
+    "orderSortLines_other": "{{from}} bis {{to}}, {{count}} Karten"
   },
   "binConfigPanel": {
     "overflowLabel": "Wenn voll, überlaufen in",
@@ -153,7 +156,8 @@
       "repack": "Repacks",
       "alphabet": "Alphabetisch",
       "chaos": "Chaos-Sortierung",
-      "game-sort": "Nach Spiel"
+      "game-sort": "Nach Spiel",
+      "order-sort": "RI-Reihenfolge"
     },
     "save": "Speichern",
     "descriptionLabel": "Beschreibung",
@@ -181,7 +185,17 @@
       "cardsStored_other": "{{count}} Karten eingelagert",
       "matchGamesFailed": "Spiele konnten nicht aktualisiert werden",
       "fillLocationsFailed": "Lagerorte konnten nicht aktualisiert werden",
-      "nextFillLocation": "Fach {{bin}} füllt jetzt {{location}}"
+      "nextFillLocation": "Fach {{bin}} füllt jetzt {{location}}",
+      "orderSortFailed": "RI-Sortierung konnte nicht aktualisiert werden",
+      "orderSortErrors": {
+        "missingHeaders": "Diese Datei ist keine TCGplayer-RI-CSV. Sie braucht die Spalten Card Name und Condition.",
+        "noLines": "Diese RI enthält keine Karten.",
+        "tooManyLines": "Diese RI hat zu viele Zeilen.",
+        "tooLarge": "Diese Datei ist zu groß.",
+        "invalidRequest": "RI-Sortierung konnte nicht aktualisiert werden",
+        "notFound": "Diese Vorlage existiert nicht mehr.",
+        "disabled": "Die RI-Sortierung ist für diese Organisation nicht verfügbar."
+      }
     }
   },
   "binsPage": {},
@@ -383,7 +397,8 @@
       "alphabet": "Namen, die mit {{letter}} beginnen, kommen in diesem Durchgang in Fach {{bin}}.",
       "alphabetCatchAll": "Dieser Name gehört nicht zu den aktuellen Buchstaben, daher kommt er ins Auffangfach.",
       "repack": "Repacks erstellen legt diese Karte in ein Pack in Fach {{bin}}.",
-      "noBin": "Kein Fach nimmt diese Karte. Lege ein Auffangfach an, damit solche Karten einen Platz haben."
+      "noBin": "Kein Fach nimmt diese Karte. Lege ein Auffangfach an, damit solche Karten einen Platz haben.",
+      "orderSort": "Die RI-Reihenfolge legt diese Karte in diesem Durchgang in Fach {{bin}}."
     },
     "searchButton": "Karte testen",
     "searchDescription": "Suche eine Karte oder nimm eine zufällige. Sie läuft durch {{name}}, so wie der Scanner sie sortieren würde. Nichts wird gespeichert und der Sortierer bewegt sich nicht.",
@@ -478,7 +493,8 @@
       "game-sort": "Jedes Spiel bekommt ein eigenes Fach. Karten werden nicht gespeichert.",
       "repack": "Jedes Fach baut ein Pack aus den Slots, die du festlegst.",
       "alphabet": "Zuerst Buchstabenbereiche, dann ein Buchstabe pro Fach, sodass jede Karte zweimal sortiert wird.",
-      "chaos": "Füllt die Fächer der Reihe nach und merkt sich, wo jede Karte liegt."
+      "chaos": "Füllt die Fächer der Reihe nach und merkt sich, wo jede Karte liegt.",
+      "order-sort": "Verteilt die Karten einer TCGplayer-RI in Packzettel-Reihenfolge auf die Fächer."
     }
   },
   "mobileBins": {
@@ -727,5 +743,36 @@
     "removeDeleteRulesHelp": "Aus behält sie als Vorlage „{{name}}“.",
     "removeUsedElsewhere": "Die Regeln bleiben erhalten, weil die Vorlage „{{name}}“ noch anderswo verwendet wird.",
     "removeConfirm": "Durchgang entfernen"
+  },
+  "orderSortPanel": {
+    "heading": "TCGplayer-RI-Reihenfolge",
+    "description": "Importiere die CSV einer TCGplayer Direct Reimbursement Invoice (RI), wähle die Abschnitte, die du einlegst, und der Sortierer verteilt diese Karten gleichmäßig in Packzettel-Reihenfolge auf die Fächer. Lege ein Fach erneut ein, um seinen Stapel weiter aufzuteilen. Karten werden nicht gespeichert, und eine Karte, die nicht auf der RI steht, hält den Sortierer an, damit du sie prüfen kannst.",
+    "imported_one": "{{fileName}}, importiert am {{date}}, {{count}} Zeile",
+    "imported_other": "{{fileName}}, importiert am {{date}}, {{count}} Zeilen",
+    "untitledFile": "RI",
+    "noList": "Importiere zum Start die Packzettel-CSV der RI von TCGplayer.",
+    "importFile": "RI-CSV importieren",
+    "replaceFile": "RI ersetzen",
+    "noSectionsForGame": "Diese RI enthält keine Karten für das Spiel dieser Vorlage.",
+    "sectionsLabel": "Zu sortierende Abschnitte",
+    "noCondition": "Kein Zustand",
+    "cardCount_one": "{{count}} Karte",
+    "cardCount_other": "{{count}} Karten",
+    "sectionsDescription": "Wähle die Abschnitte, die du einlegst, zum Beispiel nur Near Mint Foil. Ihre Karten werden in RI-Reihenfolge aufgeteilt.",
+    "needBins": "Aktiviere neben dem Auffangfach mindestens zwei Fächer, um die RI aufzuteilen.",
+    "passRange_one": "RI-Zeilen {{first}} bis {{last}}, {{count}} Karte",
+    "passRange_other": "RI-Zeilen {{first}} bis {{last}}, {{count}} Karten",
+    "pileLabel": "Stapel {{pile}}",
+    "sectionHint": "Lege alle Karten der gewählten Abschnitte ein. Jedes Fach erhält den nächsten Abschnitt der RI, in Reihenfolge.",
+    "pileHint": "Lege nur die Karten der RI-Zeilen {{first}} bis {{last}} ein. Sie werden in kleinere Abschnitte auf die Fächer verteilt.",
+    "upLevel": "Eine Ebene zurück",
+    "refeedBin": "Fach erneut einlegen",
+    "refeedBinItem": "Fach {{bin}} (Zeilen {{first}} bis {{last}})",
+    "nextPile": "Nächster Stapel",
+    "confirmTitle": "RI-Zeilen {{first}} bis {{last}} sortieren?",
+    "confirmDescription_one": "Leere zuerst die Fächer und lege dann die {{count}} Karte dieser Zeilen in den Kartenschacht.",
+    "confirmDescription_other": "Leere zuerst die Fächer und lege dann die {{count}} Karten dieser Zeilen in den Kartenschacht.",
+    "cancel": "Abbrechen",
+    "confirm": "Starten"
   }
 }

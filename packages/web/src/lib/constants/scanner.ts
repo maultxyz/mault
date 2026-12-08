@@ -397,6 +397,8 @@ export const STATION_ATTENTION_FIXES: Record<
   binLimit: "emptyBin",
   binsFull: "emptyBin",
   packsComplete: "emptyBin",
+  orderSortNotOnList: "resume",
+  orderSortExtraCopy: "resume",
   scanLimit: "openSorter",
   sorterLimit: "openSorter",
   collectionLocked: "openSorter",

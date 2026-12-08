@@ -11,11 +11,13 @@ function presetModeLabel(preset: {
   isRepackMode: boolean;
   isAlphabetMode: boolean;
   isChaosMode: boolean;
+  isOrderSortMode: boolean;
 }): string | null {
   if (preset.scanOnly) return "Scan only";
   if (preset.isRepackMode) return "Repack";
   if (preset.isAlphabetMode) return "Alphabetical";
   if (preset.isChaosMode) return "Chaos";
+  if (preset.isOrderSortMode) return "RI order";
   return null;
 }
 
@@ -74,6 +76,7 @@ export async function loadUserRulePreset(
       isRepackMode: binSets.isRepackMode,
       isAlphabetMode: binSets.isAlphabetMode,
       isChaosMode: binSets.isChaosMode,
+      isOrderSortMode: binSets.isOrderSortMode,
       gameName: games.name,
     })
     .from(binSets)

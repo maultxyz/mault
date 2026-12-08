@@ -271,7 +271,10 @@
     "alphabet": "Alphabet sort placed it in bin {{bin}}",
     "repack": "Repack placed it in bin {{bin}}",
     "scanOnly": "Scan-only mode sends every card to bin {{bin}}",
-    "earlyRoute": "Sorted before the text read finished, and the final match may belong in another bin"
+    "earlyRoute": "Sorted before the text read finished, and the final match may belong in another bin",
+    "orderSort": "RI order placed it in bin {{bin}}",
+    "orderSortNotOnList": "It isn't on this RI pass, so it went to bin {{bin}}",
+    "orderSortAllCopiesScanned": "Every copy on this RI pass was already sorted, so it went to bin {{bin}}"
   },
   "scannedCardItem": {
     "needsCheck": "Check",
@@ -1087,10 +1090,7 @@
     "description_other": "{{count}} cards this collector wants most.",
     "offerHint": "Cards this collector wants most. Add any you can offer.",
     "inOffer": "In your offer",
-
     "cardsTab": "Cards",
-
-
     "tabsLabel": "Cards and looking for list"
   },
   "cardPrintings": {

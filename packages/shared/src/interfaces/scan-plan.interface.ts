@@ -92,5 +92,8 @@ export type UnmatchedScanPlan = ScanRoutingDecision & {
 };
 
 export type ScanCardPlan = MatchedScanPlan | UnmatchedScanPlan;
-export type ScanCompletionPauseReason = "all-packs-complete";
+export type ScanCompletionPauseReason =
+  | "all-packs-complete"
+  | "order-sort-not-on-list"
+  | "order-sort-all-copies-scanned";
 export type ScanPlanContext = ScanRoutingContext;

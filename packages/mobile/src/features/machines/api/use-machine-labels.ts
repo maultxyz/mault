@@ -15,6 +15,7 @@ export function useMachineLabels() {
         module: attention.module,
         bins: binNumbers.join(", "),
         count: binNumbers.length,
+        name: attention.detail ?? "",
       });
     },
     [t],

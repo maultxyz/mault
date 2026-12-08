@@ -5,6 +5,7 @@ import {
 } from "@/features/bins/api/use-bin-configs";
 import { AlphabetPanel } from "@/features/bins/components/alphabet-panel";
 import { AutoAssignPanel } from "@/features/bins/components/auto-assign-panel";
+import { OrderSortPanel } from "@/features/bins/components/order-sort-panel";
 import { BinList } from "@/features/bins/components/bin-list";
 import { FlowSidebar } from "@/features/bins/components/flow-sidebar";
 import { FlowEditorProvider } from "@/features/bins/api/flow-editor";
@@ -119,6 +120,7 @@ export default function BinsPage() {
               <BinsPassesPanel />
               <RepackPanel />
               <AlphabetPanel />
+              <OrderSortPanel />
               <RulesWorkspace />
             </>
           )}

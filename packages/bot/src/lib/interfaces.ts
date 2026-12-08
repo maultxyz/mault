@@ -147,8 +147,15 @@ export interface NotifyBody {
   embed?: APIEmbed;
   attachmentDataUrl?: string;
   attachmentName?: string;
+  additionalEmbeds?: APIEmbed[];
+  additionalAttachments?: NotifyAttachment[];
   guildId?: string;
   pingRoleIds?: string[];
+}
+
+export interface NotifyAttachment {
+  dataUrl: string;
+  name: string;
 }
 
 export interface BotCommand {

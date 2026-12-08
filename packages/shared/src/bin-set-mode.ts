@@ -7,6 +7,7 @@ export function binSetMode(set: BinSet | null | undefined): BinSetMode {
   if (set.autoAssignField === SCAN_RULE_GAME_FIELD) return "game-sort";
   if (set.autoAssignField) return "auto-assign";
   if (set.isAlphabetMode) return "alphabet";
+  if (set.isOrderSortMode) return "order-sort";
   if (set.isChaosMode) return "chaos";
   if (set.scanOnly) return "scan-only";
   return "rules";

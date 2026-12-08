@@ -388,6 +388,7 @@ Install, updates and privileges:
 - The UI calls a `bin_sets` row a "preset", never a "set". Presets carry only their game's `guid`, `key` and `name`: read field definitions from the collection's game or `/games`.
 - Alphabet sort passes come from shared `planAlphabetPasses`.
 - Multi-stage presets are `preset_workflows` with ordered steps referencing ordinary presets; activating a preset directly deactivates the game's workflows.
+- RI order presets (`is_order_sort_mode`, flag `orderSort`) store the imported TCGplayer RI on `bin_sets.order_sort`; each line's game comes from its set name in `tcgplayer_products` (unknown sets take the previous line's game). They are sort-only, match scans to lines by name, then number, then set name in shared `order-sort.ts`, and count a pass's progress only from bin contents scanned after `order_sort_step_started_at`, so every surface keeps bin contents through `tracksScanBinContents`.
 
 ### Share links and public pages
 

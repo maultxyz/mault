@@ -144,6 +144,9 @@ export * from "./constants/api-usage.constant";
 export * from "./interfaces/api-usage.interface";
 
 export * from "./evaluate-bin";
+export * from "./order-sort";
+export * from "./constants/order-sort.constant";
+export * from "./interfaces/order-sort.interface";
 export * from "./vision";
 export * from "./multi-card-detection";
 export * from "./text-match";

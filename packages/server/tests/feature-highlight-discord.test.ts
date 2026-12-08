@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { AdminFeatureHighlightSlideInput } from "@magic-vault/shared";
-import { buildFeatureHighlightEmbed } from "../src/lib/discord/feature-highlight";
+import { buildFeatureHighlightEmbeds } from "../src/lib/discord/feature-highlight";
 import { adminFeatureHighlightCreateInputSchema } from "../src/lib/feature-highlight-input";
 
 const GUILD_ID = "111111111111111111";
@@ -74,8 +74,8 @@ test("create input refuses a Discord post without a channel", () => {
   assert.equal(parsed.success, false);
 });
 
-test("the embed uses the first slide as its title and lists every slide", () => {
-  const embed = buildFeatureHighlightEmbed(
+test("every slide gets its own embed, linked from the first", () => {
+  const embeds = buildFeatureHighlightEmbeds(
     [
       plainSlide({
         linkUrl: "https://mault.xyz/features",
@@ -83,22 +83,62 @@ test("the embed uses the first slide as its title and lists every slide", () => 
       }),
       plainSlide({ title: "Bulk edits", body: "Edit many cards at once." }),
     ],
-    null,
+    [null, null],
   );
-  assert.equal(embed.title, "Faster scans");
+  assert.equal(embeds.length, 2);
+  assert.equal(embeds[0].title, "Faster scans");
   assert.equal(
-    embed.description,
-    "Scans finish in half the time.\n[Read \\[more\\]](https://mault.xyz/features)\n\n**Bulk edits**\nEdit many cards at once.",
+    embeds[0].description,
+    "Scans finish in half the time.\n[Read \\[more\\]](https://mault.xyz/features)",
   );
-  assert.ok(embed.url?.endsWith("/app/whats-new"));
-  assert.equal(embed.image, undefined);
+  assert.ok(embeds[0].url?.endsWith("/app/whats-new"));
+  assert.equal(embeds[0].footer, undefined);
+  assert.equal(embeds[1].title, "Bulk edits");
+  assert.equal(embeds[1].description, "Edit many cards at once.");
+  assert.equal(embeds[1].url, undefined);
+  assert.equal(embeds[1].footer?.text, "What's new in Mault");
+  assert.equal(embeds[1].image, undefined);
 });
 
-test("the embed shows an attached image through its attachment name", () => {
-  const embed = buildFeatureHighlightEmbed([plainSlide()], {
-    embedUrl: "attachment://highlight.png",
-    attachmentDataUrl: "data:image/png;base64,AAAA",
-    attachmentName: "highlight.png",
+test("each slide's image shows in that slide's embed", () => {
+  const embeds = buildFeatureHighlightEmbeds(
+    [plainSlide(), plainSlide({ title: "Bulk edits" }), plainSlide()],
+    [
+      {
+        embedUrl: "attachment://highlight-1.png",
+        attachment: {
+          dataUrl: "data:image/png;base64,AAAA",
+          name: "highlight-1.png",
+        },
+        attachmentBytes: 3,
+      },
+      null,
+      { embedUrl: "https://example.com/third.png" },
+    ],
+  );
+  assert.deepEqual(embeds[0].image, { url: "attachment://highlight-1.png" });
+  assert.equal(embeds[1].image, undefined);
+  assert.deepEqual(embeds[2].image, { url: "https://example.com/third.png" });
+});
+
+test("the embeds stay within Discord's total text limit", () => {
+  const longSlide = plainSlide({
+    title: "t".repeat(80),
+    body: "b".repeat(400),
+    linkUrl: `https://mault.xyz/${"x".repeat(2000)}`,
+    linkLabel: "l".repeat(40),
   });
-  assert.deepEqual(embed.image, { url: "attachment://highlight.png" });
+  const embeds = buildFeatureHighlightEmbeds(
+    Array.from({ length: 8 }, () => longSlide),
+    Array.from({ length: 8 }, () => null),
+  );
+  const totalLength = embeds.reduce(
+    (total, embed) =>
+      total +
+      embed.title.length +
+      (embed.description?.length ?? 0) +
+      (embed.footer?.text.length ?? 0),
+    0,
+  );
+  assert.ok(totalLength <= 6000);
 });

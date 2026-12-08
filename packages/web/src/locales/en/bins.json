@@ -32,7 +32,10 @@
     "pickListProgress": "Cards on the pick list, {{found}} of {{total}} found",
     "pickListAll_one": "Every copy of the pick list, {{count}} found",
     "pickListAll_other": "Every copy of the pick list, {{count}} found",
-    "maxCards": "Holds {{count}}"
+    "maxCards": "Holds {{count}}",
+    "orderSortLabel": "#{{first}}-{{last}}",
+    "orderSortLines_one": "{{from}} to {{to}}, {{count}} card",
+    "orderSortLines_other": "{{from}} to {{to}}, {{count}} cards"
   },
   "binConfigPanel": {
     "overflowLabel": "When full, overflow to",
@@ -153,7 +156,8 @@
       "repack": "Repacks",
       "alphabet": "Alphabetical",
       "chaos": "Chaos sort",
-      "game-sort": "By game"
+      "game-sort": "By game",
+      "order-sort": "RI order"
     },
     "save": "Save",
     "descriptionLabel": "Description",
@@ -181,7 +185,17 @@
       "cardsStored_other": "Stored {{count}} cards",
       "matchGamesFailed": "Failed to update games",
       "fillLocationsFailed": "Failed to update storage locations",
-      "nextFillLocation": "Bin {{bin}} now fills {{location}}"
+      "nextFillLocation": "Bin {{bin}} now fills {{location}}",
+      "orderSortFailed": "Failed to update RI sort",
+      "orderSortErrors": {
+        "missingHeaders": "This file isn't a TCGplayer RI CSV. It needs Card Name and Condition columns.",
+        "noLines": "This RI has no cards.",
+        "tooManyLines": "This RI has too many lines.",
+        "tooLarge": "This file is too large.",
+        "invalidRequest": "Failed to update RI sort",
+        "notFound": "This preset no longer exists.",
+        "disabled": "RI sort isn't available for this organization."
+      }
     }
   },
   "binsPage": {},
@@ -383,7 +397,8 @@
       "alphabet": "Names starting with {{letter}} go to bin {{bin}} in this pass.",
       "alphabetCatchAll": "This name isn't in the current letters, so it goes to the catch-all.",
       "repack": "Build repacks puts this card in a pack in bin {{bin}}.",
-      "noBin": "No bin takes this card. Add a catch-all so cards like this have somewhere to go."
+      "noBin": "No bin takes this card. Add a catch-all so cards like this have somewhere to go.",
+      "orderSort": "RI order sends this card to bin {{bin}} in this pass."
     },
     "searchButton": "Test a card",
     "searchDescription": "Search for a card or pick a random one, and it runs through {{name}} the same way the scanner would sort it. Nothing is saved and the sorter doesn't move.",
@@ -478,7 +493,8 @@
       "game-sort": "Each game gets its own bin. Cards are not saved.",
       "repack": "Every bin builds a pack from the slots you define.",
       "alphabet": "Letter ranges first, then one letter per bin, so each card is sorted twice.",
-      "chaos": "Fills the bins one after another and records where each card is."
+      "chaos": "Fills the bins one after another and records where each card is.",
+      "order-sort": "Splits the cards on a TCGplayer RI across the bins in packing slip order."
     }
   },
   "mobileBins": {
@@ -727,5 +743,36 @@
     "removeDeleteRulesHelp": "Off keeps them as the preset \"{{name}}\".",
     "removeUsedElsewhere": "Its rules are kept, because the preset \"{{name}}\" is used elsewhere.",
     "removeConfirm": "Remove pass"
+  },
+  "orderSortPanel": {
+    "heading": "TCGplayer RI order",
+    "description": "Import the CSV of a TCGplayer Direct Reimbursement Invoice (RI), pick the sections you are feeding, and the sorter splits those cards evenly across the bins in packing slip order. Refeed a bin to split its pile again. Cards are not saved, and a card that isn't on the RI stops the sorter so you can check it.",
+    "imported_one": "{{fileName}}, imported {{date}}, {{count}} line",
+    "imported_other": "{{fileName}}, imported {{date}}, {{count}} lines",
+    "untitledFile": "RI",
+    "noList": "Import the RI packing slip CSV from TCGplayer to start.",
+    "importFile": "Import RI CSV",
+    "replaceFile": "Replace RI",
+    "noSectionsForGame": "This RI has no cards for this preset's game.",
+    "sectionsLabel": "Sections to sort",
+    "noCondition": "No condition",
+    "cardCount_one": "{{count}} card",
+    "cardCount_other": "{{count}} cards",
+    "sectionsDescription": "Pick the sections you are feeding, for example only Near Mint Foil. Their cards are split in RI order.",
+    "needBins": "Turn on at least two bins besides the catch-all to split the RI.",
+    "passRange_one": "RI lines {{first}} to {{last}}, {{count}} card",
+    "passRange_other": "RI lines {{first}} to {{last}}, {{count}} cards",
+    "pileLabel": "Pile {{pile}}",
+    "sectionHint": "Feed every card from the selected sections. Each bin gets the next stretch of the RI, in order.",
+    "pileHint": "Feed only the cards for RI lines {{first}} to {{last}}. They are split into smaller stretches across the bins.",
+    "upLevel": "Up a level",
+    "refeedBin": "Refeed a bin",
+    "refeedBinItem": "Bin {{bin}} (lines {{first}} to {{last}})",
+    "nextPile": "Next pile",
+    "confirmTitle": "Sort RI lines {{first}} to {{last}}?",
+    "confirmDescription_one": "Empty the bins first, then load the {{count}} card for these lines into the hopper.",
+    "confirmDescription_other": "Empty the bins first, then load the {{count}} cards for these lines into the hopper.",
+    "cancel": "Cancel",
+    "confirm": "Start"
   }
 }

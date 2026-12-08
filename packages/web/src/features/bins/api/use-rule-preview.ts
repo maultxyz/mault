@@ -35,6 +35,7 @@ export function useRulePreview(): RulePreview {
             ),
             isChaosMode: effectiveMode.isChaosMode,
             chaosBinSize: effectiveMode.chaosBinSize,
+            isOrderSortMode: effectiveMode.isOrderSortMode,
           }
         : selectedSet,
     [selectedSet, isModeDirty, effectiveMode],

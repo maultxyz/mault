@@ -4,6 +4,7 @@ import type { AppToast } from "@/lib/interfaces/toast";
 import type { CardViewMode, ReviewSession } from "@/lib/interfaces/cards";
 import type { SessionViewer } from "@/lib/interfaces/collections";
 import type {
+  OrderSortProgress,
   BinConfig,
   ScanGiftReveal,
   RecentSorter,
@@ -322,8 +323,15 @@ export interface CameraTorchControl {
   toggle: () => void;
 }
 
+export interface OrderSortMissingDialogProps {
+  open: boolean;
+  progress: OrderSortProgress;
+  onOpenChange: (open: boolean) => void;
+}
+
 export interface ScannedCardsContextValue {
   sessionScans: SessionScansStore;
+  orderSortProgress: OrderSortProgress | null;
   unmatchedCards: UnmatchedCard[];
   unmatchedCount: number;
   isLoading: boolean;

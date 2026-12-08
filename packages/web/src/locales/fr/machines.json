@@ -86,6 +86,8 @@
     "sorterLimit": "Limite de trieuses atteinte",
     "collectionLocked": "La collection est verrouillée",
     "scannerError": "Erreur de caméra",
-    "emergencyStopped": "Arrêt d'urgence"
+    "emergencyStopped": "Arrêt d'urgence",
+    "orderSortNotOnList": "{{name}} n'est pas dans ce passage de RI. Vérifiez le bac {{bins}}",
+    "orderSortExtraCopy": "Exemplaire en trop de {{name}}. Vérifiez le bac {{bins}}"
   }
 }

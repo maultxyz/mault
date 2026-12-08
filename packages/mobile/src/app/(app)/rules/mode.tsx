@@ -42,6 +42,8 @@ import { closeStoragePlanDraft, openStoragePlanDraft } from "@/features/rules/li
 import { storageLocationsQueryOptions } from "@/features/storage/api/storage";
 import { useRulesData } from "@/features/rules/api/use-rules-data";
 import { applyMode } from "@/features/rules/lib/apply-mode";
+import { orderSortSaveErrorMessage } from "@/features/rules/lib/order-sort";
+import { OrderSortSaveError } from "@/lib/api/order-sort-save-error";
 import { modeSchema } from "@/features/rules/lib/mode-schema";
 import { AUTO_ASSIGN_EXCLUDED_FIELD_TYPES, binSetMode } from "@magic-vault/shared";
 import { useActiveOrgId } from "@/hooks/use-org";
@@ -75,6 +77,7 @@ export default function SortingModeScreen() {
   const [picker, setPicker] = useState<ModePicker | null>(null);
   const storageLocked = billing?.storage === false;
   const isAlphabetIgnoredWordsEnabled = billing?.featureFlags?.alphabetIgnoredWords === true;
+  const isOrderSortEnabled = billing?.featureFlags?.orderSort === true;
   const { data: storageLocations = [] } = useQuery(storageLocationsQueryOptions(orgId, !storageLocked));
   const catchAll = getCatchAllBin(bins)?.binNumber;
 
@@ -138,6 +141,9 @@ export default function SortingModeScreen() {
   const chaosLocked = billing?.chaosSort === false && !activeSet?.isChaosMode;
   const repackLocked = billing?.repacks === false && !activeSet?.isRepackMode;
   const editable = !!activeSet?.isActive;
+  const sortingModeOptions = SORTING_MODES.filter(
+    (option) => option !== "order-sort" || isOrderSortEnabled || savedMode === "order-sort",
+  );
 
   const save = useMutation({
     mutationFn: (values: ModeFormValues) =>
@@ -198,7 +204,7 @@ export default function SortingModeScreen() {
               name="mode"
               render={({ field }) => (
                 <ListGroup>
-                  {SORTING_MODES.map((option) => {
+                  {sortingModeOptions.map((option) => {
                     const locked = (option === "chaos" && chaosLocked) || (option === "repack" && repackLocked);
                     const unavailable = option === "game-sort" && otherGames.length === 0;
                     return (
@@ -218,7 +224,7 @@ export default function SortingModeScreen() {
                           ) {
                             form.setValue("autoAssignField", eligibleFields[0].field, { shouldDirty: true });
                           }
-                          if (option === "game-sort") {
+                          if (option === "game-sort" || option === "order-sort") {
                             form.setValue("skipSaving", true, { shouldDirty: true });
                             form.setValue("isResortMode", false, { shouldDirty: true });
                           }
@@ -407,6 +413,7 @@ export default function SortingModeScreen() {
             ) : null}
 
             {mode === "alphabet" ? <AppText size="sm" tone="secondary">{t("rules.mode.alphabetHint")}</AppText> : null}
+            {mode === "order-sort" ? <AppText size="sm" tone="secondary">{t("rules.mode.orderSortHint")}</AppText> : null}
 
             <ListGroup>
               <ListRow
@@ -486,9 +493,11 @@ export default function SortingModeScreen() {
         onSave={form.handleSubmit((values) => save.mutate(values))}
         onDiscard={() => form.reset()}
         errorMessage={
-          save.isError
-            ? [t("rules.mode.saveFailed"), upgradeRequiredMessage(save.error)].filter(Boolean).join(". ")
-            : undefined
+          save.error instanceof OrderSortSaveError
+            ? orderSortSaveErrorMessage(save.error, t)
+            : save.isError
+              ? [t("rules.mode.saveFailed"), upgradeRequiredMessage(save.error)].filter(Boolean).join(". ")
+              : undefined
         }
       />
     </KeyboardAvoidingView>

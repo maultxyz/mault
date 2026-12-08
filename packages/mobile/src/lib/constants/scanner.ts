@@ -23,6 +23,8 @@ export const PAUSE_TONES = {
   user: "info",
   duplicate: "warning",
   "repack-complete": "success",
+  "order-sort-not-on-list": "warning",
+  "order-sort-extra-copy": "warning",
   "no-match": "info",
   "feeder-empty": "warning",
   "no-card": "warning",

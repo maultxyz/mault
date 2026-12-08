@@ -829,7 +829,9 @@
         "sorterLimit": "Sorter limit reached",
         "collectionLocked": "Collection is locked",
         "scannerError": "Camera error",
-        "emergencyStopped": "Emergency stop"
+        "emergencyStopped": "Emergency stop",
+        "orderSortNotOnList": "{{name}} isn't on this RI pass. Check bin {{bins}}",
+        "orderSortExtraCopy": "Extra copy of {{name}}. Check bin {{bins}}"
       },
       "fixes": {
         "resume": "Resume",
@@ -1472,5 +1474,25 @@
     "moduleOneLoaded": "A card is already sitting in module 1. Scan or remove it, then feed again.",
     "busy": "The sorter was still finishing its last move. Try again in a moment.",
     "other": "The sorter reported: {{error}}"
+  },
+  "orderSortControl": {
+    "range": "RI lines {{first}} to {{last}}",
+    "cards_one": "{{count}} card in this pass",
+    "cards_other": "{{count}} cards in this pass",
+    "progressLabel": "RI pass progress",
+    "progress_one": "{{scanned}} of {{count}} card sorted",
+    "progress_other": "{{scanned}} of {{count}} cards sorted",
+    "showMissing_one": "{{count}} missing",
+    "showMissing_other": "{{count}} missing",
+    "stopFirst": "Stop scanning to change the RI pass.",
+    "missingTitle": "Still missing",
+    "missingDescription_one": "{{count}} card on this pass hasn't been scanned yet.",
+    "missingDescription_other": "{{count}} cards on this pass haven't been scanned yet.",
+    "linePosition": "#{{position}}",
+    "missingQuantity_one": "{{count}} missing",
+    "missingQuantity_other": "{{count}} missing",
+    "moreMissing_one": "{{count}} more line not shown",
+    "moreMissing_other": "{{count}} more lines not shown",
+    "close": "Close"
   }
 }

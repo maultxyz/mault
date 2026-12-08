@@ -1018,6 +1018,10 @@
       "collectionCopyRules": {
         "name": "Collection copy rules",
         "description": "Adds sorting rule conditions for how many copies of a card the collection already holds (same printing or same name), so extra copies can go to another bin. Works on the web, in the mobile app and on Raspberry Pi hosts."
+      },
+      "orderSort": {
+        "name": "TCGplayer RI order sort",
+        "description": "A sorting mode that imports a TCGplayer Direct RI packing slip CSV and splits the chosen sections across the bins in RI order, with refeed passes, a stop for cards not on the RI and a list of what is missing. Desktop and mobile web, the mobile app and the Pi host."
       }
     }
   },

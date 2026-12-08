@@ -5,7 +5,7 @@ export type DiscordEmbed = {
   title: string;
   description?: string;
   color: number;
-  timestamp: string;
+  timestamp?: string;
   url?: string;
   image?: { url: string };
   footer?: { text: string };
@@ -40,14 +40,21 @@ export interface BotPostRequest {
   threadName?: string;
   attachmentDataUrl?: string;
   attachmentName?: string;
+  additionalEmbeds?: DiscordEmbed[];
+  additionalAttachments?: BotPostAttachment[];
   guildId?: string;
   pingRoleIds?: string[];
 }
 
+export interface BotPostAttachment {
+  dataUrl: string;
+  name: string;
+}
+
 export interface FeatureHighlightDiscordImage {
   embedUrl: string;
-  attachmentDataUrl?: string;
-  attachmentName?: string;
+  attachment?: BotPostAttachment;
+  attachmentBytes?: number;
 }
 
 export interface CardScannedEmbedOptions {

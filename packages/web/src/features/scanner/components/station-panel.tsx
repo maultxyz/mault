@@ -1,4 +1,5 @@
 import { AlphabetPassControl } from "@/features/scanner/components/alphabet-pass-control";
+import { OrderSortPassControl } from "@/features/scanner/components/order-sort-pass-control";
 import { AutoAssignControl } from "@/features/scanner/components/auto-assign-control";
 import { PresetStageControl } from "@/features/scanner/components/preset-stage-control";
 import { BinStatusMeter } from "@/features/scanner/components/bin-status-meter";
@@ -21,6 +22,7 @@ export function StationPanel({ layout }: { layout: StationPanelLayout }) {
           <BinStatusMeter />
           <AutoAssignControl />
           <AlphabetPassControl />
+          <OrderSortPassControl />
           <PresetStageControl />
         </div>
         <div className="flex flex-col flex-1 min-w-0">
@@ -44,6 +46,7 @@ export function StationPanel({ layout }: { layout: StationPanelLayout }) {
       <BinStatusMeter />
       <AutoAssignControl />
       <AlphabetPassControl />
+      <OrderSortPassControl />
       <PresetStageControl />
       <ScanStats scrollable={false} />
     </>

@@ -3,6 +3,7 @@ import { MobilePageHeader } from "@/components/mobile-page-header";
 import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { AlphabetPanel } from "@/features/bins/components/alphabet-panel";
 import { AutoAssignPanel } from "@/features/bins/components/auto-assign-panel";
+import { OrderSortPanel } from "@/features/bins/components/order-sort-panel";
 import { BinConfigPanel } from "@/features/bins/components/bin-config-panel";
 import { BinList } from "@/features/bins/components/bin-list";
 import { BinRulesMenu } from "@/features/bins/components/bin-rules-menu";
@@ -194,6 +195,7 @@ export function MobileBins() {
             </div>
           )}
           <AlphabetPanel />
+          <OrderSortPanel />
           <section className="flex flex-col gap-2">
             <h2 className="font-heading text-sm font-semibold text-foreground">
               {t("mobileBins.binsTitle")}

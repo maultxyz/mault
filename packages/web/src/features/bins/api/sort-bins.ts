@@ -5,6 +5,8 @@ import type {
   EmptyAllBinsInput,
   EmptyAllBinsOptions,
   EmptyBinOptions,
+  OrderSortConfig,
+  OrderSortSaveResult,
   PickListFoundInput,
   PickListFoundResult,
   RepackConfigPatch,
@@ -197,6 +199,13 @@ export async function setAlphabetConfig(
   config: AlphabetConfig,
 ): Promise<Result<BinSet[]>> {
   return apiPut<Result<BinSet[]>>(`/api/bins/${guid}/alphabet`, config);
+}
+
+export async function setOrderSortConfig(
+  guid: string,
+  config: OrderSortConfig,
+): Promise<OrderSortSaveResult> {
+  return apiPut<OrderSortSaveResult>(`/api/bins/${guid}/order-sort`, config);
 }
 
 export async function markPickListFound(

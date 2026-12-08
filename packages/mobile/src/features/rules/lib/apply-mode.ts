@@ -6,6 +6,7 @@ import {
   setChaosMode,
   setRepackConfig,
   setMatchGames,
+  setOrderSortConfig,
   setScanOnly,
   setFillStorageLocations,
   setResortMode,
@@ -37,6 +38,8 @@ async function turnOff(set: BinSet, mode: BinSetMode): Promise<BinSet[] | null> 
       });
     case "alphabet":
       return setAlphabetConfig(set.guid, { isAlphabetMode: false, pass: 0, prefix: "" });
+    case "order-sort":
+      return setOrderSortConfig(set.guid, { isOrderSortMode: false });
     case "chaos":
       return setChaosMode(set.guid, { isChaosMode: false, chaosBinSize: set.chaosBinSize });
     default:
@@ -112,6 +115,12 @@ export async function applyMode(
       }
       break;
     }
+    case "order-sort":
+      if (modeChanged) {
+        latest = await setOrderSortConfig(set.guid, { isOrderSortMode: true });
+        if (lastBin && !hasCatchAll) await saveCatchAll(lastBin, gameGuid);
+      }
+      break;
     case "chaos":
       if (modeChanged || values.chaosBinSize !== baseline.chaosBinSize) {
         latest = await setChaosMode(set.guid, { isChaosMode: true, chaosBinSize: chaosSize(values) });

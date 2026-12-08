@@ -34,6 +34,7 @@ import {
   ALPHABET_IGNORED_WORDS_INPUT_ID,
   AUTO_ASSIGN_FIELD_SELECT_ID,
   RESET_AUTO_ASSIGN_HINT_ID,
+  ORDER_SORT_FLAG,
   SORTING_MODE_DESCRIPTION_ID,
   SORTING_MODE_DESCRIPTION_KEYS,
   SORTING_MODE_LABEL_KEYS,
@@ -90,6 +91,7 @@ export function AutoAssignPanel({ onOpenStoragePlan }: AutoAssignPanelProps) {
   const { data: billing } = useQuery(billingQueryOptions(activeOrg?.id));
   const { data: allGames = [] } = useQuery(gamesQueryOptions);
   const isAlphabetIgnoredWordsEnabled = useFeatureFlag("alphabetIgnoredWords");
+  const isOrderSortEnabled = useFeatureFlag(ORDER_SORT_FLAG);
 
   if (!selectedSet) return null;
 
@@ -190,7 +192,12 @@ export function AutoAssignPanel({ onOpenStoragePlan }: AutoAssignPanelProps) {
             <SelectValue>{sortingModeLabel}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {SORTING_MODE_OPTIONS.map((option) => (
+            {SORTING_MODE_OPTIONS.filter(
+              (option) =>
+                option !== "order-sort" ||
+                isOrderSortEnabled ||
+                option === sortingMode,
+            ).map((option) => (
               <SelectItem
                 key={option}
                 value={option}

@@ -28,6 +28,8 @@ import {
   type DefaultBinInit,
   type EmptyAllBinsOptions,
   type EmptyBinOptions,
+  type OrderSortConfig,
+  type OrderSortSaveResult,
   type RepackConfigPatch,
   SCAN_ONLY_DEFAULT_BIN,
   type Result,
@@ -52,6 +54,7 @@ import {
   setAutoAssignField as setAutoAssignFieldAction,
   setAlphabetConfig as setAlphabetConfigAction,
   setChaosMode as setChaosModeAction,
+  setOrderSortConfig as setOrderSortConfigAction,
   setRepackConfig as setRepackConfigAction,
   setScanOnly as setScanOnlyAction,
   setSkipSaving as setSkipSavingAction,
@@ -288,6 +291,7 @@ export function BinConfigsProvider({
     ),
     isChaosMode: selectedSet?.isChaosMode ?? false,
     chaosBinSize: selectedSet?.chaosBinSize ?? null,
+    isOrderSortMode: selectedSet?.isOrderSortMode ?? false,
     skipSaving: selectedSet?.skipSaving ?? false,
     isResortMode: selectedSet?.isResortMode ?? false,
     matchGameKeys: presetMatchGameKeys(selectedSet),
@@ -311,6 +315,7 @@ export function BinConfigsProvider({
       (modeDraft.isAlphabetMode && alphabetIgnoredWordsChanged) ||
       modeDraft.isChaosMode !== modeBaseline.isChaosMode ||
       modeDraft.chaosBinSize !== modeBaseline.chaosBinSize ||
+      modeDraft.isOrderSortMode !== modeBaseline.isOrderSortMode ||
       modeDraft.skipSaving !== modeBaseline.skipSaving ||
       modeDraft.isResortMode !== modeBaseline.isResortMode ||
       modeDraft.matchGameKeys.join() !== modeBaseline.matchGameKeys.join() ||
@@ -661,6 +666,25 @@ export function BinConfigsProvider({
     ...presetsMutationHandlers("useBinConfigs.toasts.alphabetFailed"),
   });
 
+  const setOrderSortConfigMutation = useMutation({
+    mutationFn: ({ guid, config }: { guid: string; config: OrderSortConfig }) =>
+      setOrderSortConfigAction(guid, config),
+    onSuccess: (result: OrderSortSaveResult) => {
+      if (result.success && result.data) {
+        queryClient.setQueryData(binsQueryOptions.queryKey, result.data);
+        return;
+      }
+      toast.error(
+        t(
+          result.errorCode
+            ? `useBinConfigs.toasts.orderSortErrors.${result.errorCode}`
+            : "useBinConfigs.toasts.orderSortFailed",
+        ),
+      );
+    },
+    onError: () => toast.error(t("useBinConfigs.toasts.orderSortFailed")),
+  });
+
   const isPending = saveBinMutation.isPending;
   const isActivating = activateSetMutation.isPending;
   const isPresetMutating =
@@ -674,6 +698,7 @@ export function BinConfigsProvider({
     setScanOnlyMutation.isPending ||
     setRepackConfigMutation.isPending ||
     setAlphabetConfigMutation.isPending ||
+    setOrderSortConfigMutation.isPending ||
     setChaosModeMutation.isPending ||
     setSkipSavingMutation.isPending ||
     setMatchGamesMutation.isPending ||
@@ -818,6 +843,18 @@ export function BinConfigsProvider({
     [setAlphabetConfigMutation, selectedSet],
   );
 
+  const setOrderSortConfigFn = useCallback(
+    async (config: OrderSortConfig) => {
+      if (!selectedSet) return false;
+      const result = await setOrderSortConfigMutation.mutateAsync({
+        guid: selectedSet.guid,
+        config,
+      });
+      return !!(result.success && result.data);
+    },
+    [setOrderSortConfigMutation, selectedSet],
+  );
+
   const setAlphabetPassFn = useCallback(
     ({ pass, prefix }: AlphabetStep) =>
       setAlphabetConfigFn({
@@ -943,6 +980,10 @@ export function BinConfigsProvider({
         });
         if (modeDraft.isAlphabetMode) ensureCatchAll();
       }
+      if (modeDraft.isOrderSortMode !== modeBaseline.isOrderSortMode) {
+        await setOrderSortConfigFn({ isOrderSortMode: modeDraft.isOrderSortMode });
+        if (modeDraft.isOrderSortMode) ensureCatchAll();
+      }
       setModeDraft(null);
     } finally {
       setIsSavingMode(false);
@@ -1010,6 +1051,7 @@ export function BinConfigsProvider({
         setScanOnly: setScanOnlyFn,
         setRepackConfig: setRepackConfigFn,
         setAlphabetPass: setAlphabetPassFn,
+        setOrderSortConfig: setOrderSortConfigFn,
         effectiveMode,
         isModeDirty,
         isSavingMode,

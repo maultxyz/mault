@@ -1,0 +1,3 @@
+export const ORDER_SORT_GROUP_INDEX_MAX = 63;
+
+export const ORDER_SORT_CONDITION_MAX_LENGTH = 200;

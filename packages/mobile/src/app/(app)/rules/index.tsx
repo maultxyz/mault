@@ -25,6 +25,7 @@ import { useBinRulesTransfer } from "@/features/rules/api/use-bin-rules-transfer
 import { usePresetPicker } from "@/features/rules/api/use-preset-picker";
 import { useRulesData } from "@/features/rules/api/use-rules-data";
 import { AlphabetPassCard } from "@/features/rules/components/alphabet-pass-card";
+import { OrderSortCard } from "@/features/rules/components/order-sort-card";
 import { PresetStageCard } from "@/features/rules/components/preset-stage-card";
 import { BinRow } from "@/features/rules/components/bin-row";
 import { RuleListSection } from "@/features/rules/components/rule-list-section";
@@ -229,6 +230,7 @@ export default function RulesScreen() {
             </ListGroup>
           ) : null}
           {mode === "alphabet" && activeSet?.isActive ? <AlphabetPassCard set={activeSet} bins={bins} /> : null}
+          {mode === "order-sort" && activeSet?.isActive ? <OrderSortCard set={activeSet} bins={bins} /> : null}
           {activeSet?.isActive ? <PresetStageCard /> : null}
 
           {ruleWarnings.length > 0 ? (

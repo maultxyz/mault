@@ -829,7 +829,9 @@
         "sorterLimit": "Limite de trieuses atteinte",
         "collectionLocked": "La collection est verrouillée",
         "scannerError": "Erreur de caméra",
-        "emergencyStopped": "Arrêt d'urgence"
+        "emergencyStopped": "Arrêt d'urgence",
+        "orderSortNotOnList": "{{name}} n'est pas dans ce passage de RI. Vérifiez le bac {{bins}}",
+        "orderSortExtraCopy": "Exemplaire en trop de {{name}}. Vérifiez le bac {{bins}}"
       },
       "fixes": {
         "resume": "Reprendre",
@@ -1472,5 +1474,25 @@
     "moduleOneLoaded": "Une carte se trouve déjà dans le module 1. Scannez-la ou retirez-la, puis relancez l'alimentation.",
     "busy": "La trieuse terminait encore son dernier mouvement. Réessayez dans un instant.",
     "other": "La trieuse signale : {{error}}"
+  },
+  "orderSortControl": {
+    "range": "Lignes {{first}} à {{last}} de la RI",
+    "cards_one": "{{count}} carte dans ce passage",
+    "cards_other": "{{count}} cartes dans ce passage",
+    "progressLabel": "Progression du passage de RI",
+    "progress_one": "{{scanned}} sur {{count}} carte triée",
+    "progress_other": "{{scanned}} sur {{count}} cartes triées",
+    "showMissing_one": "{{count}} manquante",
+    "showMissing_other": "{{count}} manquantes",
+    "stopFirst": "Arrêtez le scan pour changer de passage de RI.",
+    "missingTitle": "Encore manquantes",
+    "missingDescription_one": "{{count}} carte de ce passage n'a pas encore été scannée.",
+    "missingDescription_other": "{{count}} cartes de ce passage n'ont pas encore été scannées.",
+    "linePosition": "#{{position}}",
+    "missingQuantity_one": "{{count}} manquante",
+    "missingQuantity_other": "{{count}} manquantes",
+    "moreMissing_one": "{{count}} autre ligne non affichée",
+    "moreMissing_other": "{{count}} autres lignes non affichées",
+    "close": "Fermer"
   }
 }

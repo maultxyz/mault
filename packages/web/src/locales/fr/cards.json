@@ -271,7 +271,10 @@
     "alphabet": "Le tri alphabétique l’a placée dans le bac {{bin}}",
     "repack": "Le repack l’a placée dans le bac {{bin}}",
     "scanOnly": "Le mode scan seul envoie chaque carte dans le bac {{bin}}",
-    "earlyRoute": "Triée avant la fin de la lecture du texte, et la correspondance finale appartient peut-être à un autre bac"
+    "earlyRoute": "Triée avant la fin de la lecture du texte, et la correspondance finale appartient peut-être à un autre bac",
+    "orderSort": "L’ordre de la RI l’a placée dans le bac {{bin}}",
+    "orderSortNotOnList": "Elle n’est pas dans ce passage de RI, elle est donc allée dans le bac {{bin}}",
+    "orderSortAllCopiesScanned": "Tous les exemplaires de ce passage de RI étaient déjà triés, elle est donc allée dans le bac {{bin}}"
   },
   "scannedCardItem": {
     "needsCheck": "À vérifier",
@@ -1087,10 +1090,7 @@
     "description_other": "{{count}} cartes que ce collectionneur recherche le plus.",
     "offerHint": "Les cartes que ce collectionneur recherche le plus. Ajoutez celles que vous pouvez proposer.",
     "inOffer": "Dans votre offre",
-
     "cardsTab": "Cartes",
-
-
     "tabsLabel": "Cartes et liste de recherche"
   },
   "cardPrintings": {

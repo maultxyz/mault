@@ -6,6 +6,7 @@ export function sortingModeOfDraft(mode: BinModeDraft): BinSetMode {
   if (mode.autoAssignField === SCAN_RULE_GAME_FIELD) return "game-sort";
   if (mode.autoAssignField) return "auto-assign";
   if (mode.isAlphabetMode) return "alphabet";
+  if (mode.isOrderSortMode) return "order-sort";
   if (mode.isChaosMode) return "chaos";
   if (mode.scanOnly) return "scan-only";
   return "rules";
@@ -23,6 +24,8 @@ function leaveSortingModePatch(mode: BinSetMode): Partial<BinModeDraft> {
       return { isRepackMode: false };
     case "alphabet":
       return { isAlphabetMode: false };
+    case "order-sort":
+      return { isOrderSortMode: false };
     case "chaos":
       return { isChaosMode: false };
     case "rules":
@@ -49,6 +52,8 @@ function enterSortingModePatch(
       return { isRepackMode: true };
     case "alphabet":
       return { isAlphabetMode: true };
+    case "order-sort":
+      return { isOrderSortMode: true, skipSaving: true, isResortMode: false };
     case "chaos":
       return { isChaosMode: true };
     case "rules":

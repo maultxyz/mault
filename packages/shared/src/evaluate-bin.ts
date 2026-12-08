@@ -288,7 +288,7 @@ export function isRulesMode(
   set:
     | Pick<
         BinSet,
-        "scanOnly" | "isChaosMode" | "isAlphabetMode" | "isRepackMode"
+        "scanOnly" | "isChaosMode" | "isAlphabetMode" | "isRepackMode" | "isOrderSortMode"
       >
     | undefined,
 ): boolean {
@@ -296,6 +296,7 @@ export function isRulesMode(
     !set?.scanOnly &&
     !set?.isChaosMode &&
     !set?.isAlphabetMode &&
+    !set?.isOrderSortMode &&
     !set?.isRepackMode
   );
 }
