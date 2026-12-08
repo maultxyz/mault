@@ -18,6 +18,8 @@ import type {
   PresetsMutationOptions,
 } from "@/lib/interfaces/bins";
 import {
+  alphabetIgnoredWordsFromText,
+  alphabetIgnoredWordsText,
   type AlphabetStep,
   BinConfig,
   BinSet,
@@ -265,6 +267,9 @@ export function BinConfigsProvider({
       : null,
     isRepackMode: selectedSet?.isRepackMode ?? false,
     isAlphabetMode: selectedSet?.isAlphabetMode ?? false,
+    alphabetIgnoredWordsText: alphabetIgnoredWordsText(
+      selectedSet?.alphabetIgnoredWords ?? [],
+    ),
     isChaosMode: selectedSet?.isChaosMode ?? false,
     chaosBinSize: selectedSet?.chaosBinSize ?? null,
     skipSaving: selectedSet?.skipSaving ?? false,
@@ -273,6 +278,12 @@ export function BinConfigsProvider({
     fillStorageLocationGuids: selectedSet?.fillStorageLocationGuids ?? [],
   };
   const effectiveMode = modeDraft ?? modeBaseline;
+  const draftAlphabetIgnoredWords = alphabetIgnoredWordsFromText(
+    effectiveMode.alphabetIgnoredWordsText,
+  );
+  const alphabetIgnoredWordsChanged =
+    draftAlphabetIgnoredWords.join("\n") !==
+    (selectedSet?.alphabetIgnoredWords ?? []).join("\n");
   const isModeDirty =
     modeDraft !== null &&
     (modeDraft.autoAssignField !== modeBaseline.autoAssignField ||
@@ -281,6 +292,7 @@ export function BinConfigsProvider({
       modeDraft.scanOnlyUnmatchedBin !== modeBaseline.scanOnlyUnmatchedBin ||
       modeDraft.isRepackMode !== modeBaseline.isRepackMode ||
       modeDraft.isAlphabetMode !== modeBaseline.isAlphabetMode ||
+      (modeDraft.isAlphabetMode && alphabetIgnoredWordsChanged) ||
       modeDraft.isChaosMode !== modeBaseline.isChaosMode ||
       modeDraft.chaosBinSize !== modeBaseline.chaosBinSize ||
       modeDraft.skipSaving !== modeBaseline.skipSaving ||
@@ -901,11 +913,17 @@ export function BinConfigsProvider({
           storageLocationGuids: modeDraft.fillStorageLocationGuids,
         });
       }
-      if (modeDraft.isAlphabetMode !== modeBaseline.isAlphabetMode) {
+      if (
+        modeDraft.isAlphabetMode !== modeBaseline.isAlphabetMode ||
+        (modeDraft.isAlphabetMode && alphabetIgnoredWordsChanged)
+      ) {
         await setAlphabetConfigFn({
           isAlphabetMode: modeDraft.isAlphabetMode,
           alphabetPass: 0,
           alphabetPrefix: "",
+          ...(modeDraft.isAlphabetMode
+            ? { alphabetIgnoredWords: draftAlphabetIgnoredWords }
+            : {}),
         });
         if (modeDraft.isAlphabetMode) ensureCatchAll();
       }

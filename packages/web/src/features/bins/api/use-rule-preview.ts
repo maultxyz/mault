@@ -3,6 +3,7 @@ import { rulePreviewCardsQueryOptions } from "@/features/collections/api/collect
 import { useCollections } from "@/features/collections/api/use-collections";
 import type { RulePreview } from "@/lib/interfaces/bins";
 import {
+  alphabetIgnoredWordsFromText,
   previewBinDestinations,
   RULE_PREVIEW_SAMPLE_SIZE,
   toRuleCard,
@@ -29,6 +30,9 @@ export function useRulePreview(): RulePreview {
             scanOnlyBin: effectiveMode.scanOnlyMatchedBin,
             isRepackMode: effectiveMode.isRepackMode,
             isAlphabetMode: effectiveMode.isAlphabetMode,
+            alphabetIgnoredWords: alphabetIgnoredWordsFromText(
+              effectiveMode.alphabetIgnoredWordsText,
+            ),
             isChaosMode: effectiveMode.isChaosMode,
             chaosBinSize: effectiveMode.chaosBinSize,
           }

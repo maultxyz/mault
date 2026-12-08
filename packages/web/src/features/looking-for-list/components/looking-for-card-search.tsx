@@ -8,6 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useCollections } from "@/features/collections/api/use-collections";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { lookingForCardSearchQueryOptions } from "@/features/looking-for-list/api/looking-for-list";
 import { publicGamesQueryOptions } from "@/features/trade-offers/api/public-trade-offers";
@@ -33,13 +34,15 @@ import { useTranslation } from "react-i18next";
 export function LookingForCardSearch({ selectedCards, disabled, onAdd }: LookingForCardSearchProps) {
   const { t } = useTranslation("org-profile");
   const { activeOrg } = useOrg();
+  const { activeCollection } = useCollections();
   const gameSelectId = useId();
   const languageSelectId = useId();
   const searchId = useId();
   const { data: games = [] } = useQuery(publicGamesQueryOptions);
   const [chosenGameKey, setChosenGameKey] = useState<string | null>(null);
   const [chosenLanguage, setChosenLanguage] = useState<string | null>(null);
-  const game = games.find((candidate) => candidate.key === chosenGameKey) ?? games[0];
+  const preferredGameKey = chosenGameKey ?? activeCollection?.game?.key;
+  const game = games.find((candidate) => candidate.key === preferredGameKey) ?? games[0];
   const gameKey = game?.key ?? "";
   const languages = game?.languages ?? [];
   const language =
@@ -59,7 +62,7 @@ export function LookingForCardSearch({ selectedCards, disabled, onAdd }: Looking
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-x-1.5 gap-y-2.5">
         <div className="flex w-40 flex-col gap-1 max-sm:w-full">
           <label htmlFor={gameSelectId} className="text-xs text-foreground/70">
             {t("lookingFor.search.game")}

@@ -6,8 +6,13 @@ import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import {
+  ALPHABET_IGNORED_WORDS_MAX,
+  alphabetIgnoredWordsFromText,
+  alphabetIgnoredWordsText,
   CHAOS_BIN_SIZE_MAX,
   getCatchAllBin,
+  missingAlphabetIgnoredWords,
+  normalizeAlphabetIgnoredWords,
   presetMatchGameKeys,
   SCAN_ONLY_DEFAULT_BIN,
   SCAN_RULE_GAME_FIELD,
@@ -15,6 +20,7 @@ import {
   summarizeStoragePlan,
 } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
+import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { Input } from "@/components/ui/input";
 import { ListGroup } from "@/components/ui/list-group";
@@ -26,6 +32,7 @@ import { QueryErrorState } from "@/components/ui/query-error-state";
 import { SaveBar } from "@/components/ui/save-bar";
 import { SectionHeader } from "@/components/ui/section-header";
 import { SwitchRow } from "@/components/ui/switch-row";
+import { TextField } from "@/components/ui/text-field";
 import { binSetsQueryOptions } from "@/features/devices/api/devices";
 import { gamesQueryOptions } from "@/features/games/api/games";
 import { billingQueryOptions } from "@/features/org/api/billing";
@@ -67,6 +74,7 @@ export default function SortingModeScreen() {
   const otherGames = games.filter((game) => game.isActive && game.key !== collection?.game?.key);
   const [picker, setPicker] = useState<ModePicker | null>(null);
   const storageLocked = billing?.storage === false;
+  const isAlphabetIgnoredWordsEnabled = billing?.featureFlags?.alphabetIgnoredWords === true;
   const { data: storageLocations = [] } = useQuery(storageLocationsQueryOptions(orgId, !storageLocked));
   const catchAll = getCatchAllBin(bins)?.binNumber;
 
@@ -80,6 +88,7 @@ export default function SortingModeScreen() {
             scanOnlyMatchedBin: activeSet.scanOnlyBin ?? catchAll ?? SCAN_ONLY_DEFAULT_BIN,
             scanOnlyUnmatchedBin: catchAll ?? SCAN_ONLY_DEFAULT_BIN,
             chaosBinSize: activeSet.chaosBinSize != null ? String(activeSet.chaosBinSize) : "",
+            alphabetIgnoredWordsText: alphabetIgnoredWordsText(activeSet.alphabetIgnoredWords ?? []),
             skipSaving: !!activeSet.skipSaving,
             isResortMode: !!activeSet.isResortMode,
             fillStorageLocationGuids: activeSet.fillStorageLocationGuids ?? [],
@@ -347,6 +356,54 @@ export default function SortingModeScreen() {
               ) : (
                 <Callout tone="info" title={t("rules.mode.repackSaveFirst")} />
               )
+            ) : null}
+
+            {mode === "alphabet" && isAlphabetIgnoredWordsEnabled ? (
+              <Controller
+                control={form.control}
+                name="alphabetIgnoredWordsText"
+                render={({ field }) => {
+                  const currentIgnoredWords = alphabetIgnoredWordsFromText(field.value);
+                  const missingSuggestedWords = missingAlphabetIgnoredWords(
+                    currentIgnoredWords,
+                    alphabetIgnoredWordsFromText(t("rules.mode.alphabetSuggestedIgnoredWords")),
+                  );
+                  return (
+                    <View style={{ gap: SPACING.sm }}>
+                      <TextField
+                        label={t("rules.mode.alphabetIgnoredWords")}
+                        placeholder={t("rules.mode.alphabetIgnoredWordsPlaceholder")}
+                        value={field.value}
+                        onBlur={field.onBlur}
+                        onChangeText={field.onChange}
+                        editable={editable}
+                        autoCorrect={false}
+                        autoCapitalize="words"
+                      />
+                      <AppText size="xs" tone="secondary">
+                        {t("rules.mode.alphabetIgnoredWordsDescription", { max: ALPHABET_IGNORED_WORDS_MAX })}
+                      </AppText>
+                      {missingSuggestedWords.length > 0 ? (
+                        <Button
+                          variant="secondary"
+                          icon="plus"
+                          disabled={!editable}
+                          label={t("rules.mode.alphabetIgnoreSuggestedWords", {
+                            words: alphabetIgnoredWordsText(missingSuggestedWords),
+                          })}
+                          onPress={() =>
+                            field.onChange(
+                              alphabetIgnoredWordsText(
+                                normalizeAlphabetIgnoredWords([...currentIgnoredWords, ...missingSuggestedWords]),
+                              ),
+                            )
+                          }
+                        />
+                      ) : null}
+                    </View>
+                  );
+                }}
+              />
             ) : null}
 
             {mode === "alphabet" ? <AppText size="sm" tone="secondary">{t("rules.mode.alphabetHint")}</AppText> : null}

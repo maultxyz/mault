@@ -14,7 +14,8 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "@/lib/toast";
+import { toast } from "@/lib/toast";
+import { appLocale } from "@/lib/format";
 
 export function CardDatabaseManager() {
   const { t } = useTranslation("admin");
@@ -132,7 +133,7 @@ export function CardDatabaseManager() {
                 {card.lang !== "en" ? ` · ${card.lang}` : ""}
               </p>
               <p className="text-xs text-foreground/70 tabular-nums shrink-0 hidden sm:block">
-                {new Date(card.updatedAt).toLocaleDateString()}
+                {new Date(card.updatedAt).toLocaleDateString(appLocale())}
               </p>
               <Button
                 size="icon"

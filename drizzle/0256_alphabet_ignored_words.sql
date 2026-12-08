@@ -1,0 +1,1 @@
+ALTER TABLE "bin_sets" ADD COLUMN IF NOT EXISTS "alphabet_ignored_words" text[] DEFAULT '{}'::text[] NOT NULL;

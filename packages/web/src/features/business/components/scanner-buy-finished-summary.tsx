@@ -52,7 +52,7 @@ export function ScannerBuyFinishedSummary({
       <div className="flex flex-col gap-3 md:gap-2">
         <BulkJobCallout job={lot.bulkJob} />
         <div className="flex flex-wrap items-center gap-1.5">
-          <Button variant="outline" render={<Link to={intakeLotPath(lot.guid)} />}>
+          <Button variant="outline" nativeButton={false} role="link" render={<Link to={intakeLotPath(lot.guid)} />}>
             {t("banner.open")}
             <IconArrowRight />
           </Button>
@@ -105,7 +105,7 @@ export function ScannerBuyFinishedSummary({
             {t("transfer.button")}
           </Button>
         )}
-        <Button variant="outline" render={<Link to={intakeLotPath(lot.guid)} />}>
+        <Button variant="outline" nativeButton={false} role="link" render={<Link to={intakeLotPath(lot.guid)} />}>
           {t("banner.open")}
           <IconArrowRight />
         </Button>

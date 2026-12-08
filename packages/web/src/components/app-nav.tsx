@@ -192,6 +192,8 @@ function CollapsedNavItemWithSubItems({
         openOnHover
         delay={150}
         closeDelay={100}
+        nativeButton={false}
+        role="link"
         render={
           <NavLink
             to={to}

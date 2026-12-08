@@ -1,5 +1,5 @@
 {
-  "id": "89430a89-8923-49ac-81d8-b645a9e3564a",
+  "id": "03c572a1-d295-4f6b-8e1a-f0f131ce0ff7",
   "prevId": "49304766-1541-418b-92d1-aac4b26f84b6",
   "version": "7",
   "dialect": "postgresql",
@@ -1090,6 +1090,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "''"
+        },
+        "alphabet_ignored_words": {
+          "name": "alphabet_ignored_words",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
         },
         "is_chaos_mode": {
           "name": "is_chaos_mode",
@@ -3106,18 +3113,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "game_key": {
-          "name": "game_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "lang": {
-          "name": "lang",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         },
         "card_name": {
           "name": "card_name",

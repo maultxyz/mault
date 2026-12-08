@@ -70,7 +70,7 @@ export function BusinessPricingPage() {
         <BusinessPageHeader view="pricing" description={t("pricingPage.description")} />
       )}
       <div className="flex w-full flex-col gap-4 p-4 md:gap-2 md:px-3 md:py-2">
-        <div className="self-start">
+        <div className="md:self-start">
           <ResponsiveSegmented<BusinessPricingTab>
             label={t("pricingPage.tabsLabel")}
             items={tabs.map((key) => ({ key, label: t(`pricingPage.tabs.${key}`) }))}

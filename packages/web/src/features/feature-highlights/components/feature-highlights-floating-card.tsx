@@ -100,6 +100,8 @@ export function FeatureHighlightsFloatingCard({
       <Button
         variant="link"
         className="mt-2 self-start px-0"
+        nativeButton={false}
+        role="link"
         render={<Link to={WHATS_NEW_PATH} />}
         onClick={onOpenTimeline}
       >

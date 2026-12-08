@@ -1797,8 +1797,15 @@
     {
       "idx": 256,
       "version": "7",
-      "when": 1796696509307,
-      "tag": "0256_card_sales_game",
+      "when": 1796702297778,
+      "tag": "0256_alphabet_ignored_words",
+      "breakpoints": true
+    },
+    {
+      "idx": 257,
+      "version": "7",
+      "when": 1796702297779,
+      "tag": "0257_card_sales_game",
       "breakpoints": true
     }
   ]

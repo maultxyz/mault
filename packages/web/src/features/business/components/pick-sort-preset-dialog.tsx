@@ -192,7 +192,7 @@ export function PickSortPresetDialog({
           <>
             {previous && (
               <div
-                className="flex items-center gap-2 rounded-lg bg-muted/50 px-2 py-1.5 ring-1 ring-border"
+                className="flex items-center gap-2 rounded-lg bg-foreground/6 px-2 py-1.5"
                 title={t("orders.sorterPick.previousHint")}
               >
                 <IconHistory className="size-4 shrink-0 text-foreground/70" />

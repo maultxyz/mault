@@ -51,6 +51,8 @@ export function ShareLinkDetails({ details }: ShareLinkDetailsProps) {
             </Button>
             <Button
               variant="outline"
+              nativeButton={false}
+              role="link"
               render={
                 <a href={details.displayUrl} target="_blank" rel="noopener noreferrer">
                   <IconExternalLink />

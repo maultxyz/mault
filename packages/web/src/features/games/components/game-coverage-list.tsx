@@ -6,7 +6,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { gameCoverageQueryOptions } from "@/features/games/api/games";
 import { IconCards } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
+import { appLocale } from "@/lib/format";
 
 export function GameCoverageList() {
   const { t } = useTranslation("games");
@@ -70,7 +71,7 @@ export function GameCoverageList() {
             {game.lastUpdated && (
               <p className="text-xs text-foreground/70">
                 {t("gameCoverage.lastUpdated", {
-                  date: new Date(game.lastUpdated).toLocaleDateString(),
+                  date: new Date(game.lastUpdated).toLocaleDateString(appLocale()),
                 })}
               </p>
             )}

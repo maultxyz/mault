@@ -95,7 +95,7 @@ export function CardCorrectionSearch({
             onChange={(e) => handleInputChange(e.target.value)}
             onKeyDown={onInputKeyDown}
             ref={inputRef}
-            className="pl-7"
+            className="pl-7 max-md:pl-8"
             autoFocus={!inline}
           />
         </div>

@@ -296,7 +296,12 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
           tone="warning"
           title={t("scannerOverlay.dailyLimitReached")}
           action={
-            <Button variant="secondary" render={<Link to={SETTINGS_PATHS.billing} />}>
+            <Button
+              variant="secondary"
+              nativeButton={false}
+              role="link"
+              render={<Link to={SETTINGS_PATHS.billing} />}
+            >
               {t("scannerOverlay.upgradeButton")}
             </Button>
           }

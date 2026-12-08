@@ -22,7 +22,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { IconLoader2 } from "@tabler/icons-react";
 import { useEffect } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
+import { appLocale } from "@/lib/format";
 
 export function ServiceIntervalDialog({
   device,
@@ -111,7 +112,7 @@ export function ServiceIntervalDialog({
                         variant="outline"
                         onClick={() => field.onChange(preset)}
                       >
-                        {preset.toLocaleString()}
+                        {preset.toLocaleString(appLocale())}
                       </Button>
                     ))}
                   </div>

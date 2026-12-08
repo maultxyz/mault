@@ -120,7 +120,7 @@ export function PickWalkStopList({
           }
           className={cn(
             "h-auto min-w-0 flex-1 items-center justify-start gap-2.5 rounded-none p-2 text-start max-md:min-h-14 max-md:gap-3 max-md:p-3",
-            index === cursor && "bg-muted/60 ring-1 ring-inset ring-ring",
+            index === cursor && "bg-foreground/6 ring-1 ring-inset ring-ring",
             picked && "text-foreground/60",
           )}
           onClick={() => onToggle(entry.scanId, !picked)}

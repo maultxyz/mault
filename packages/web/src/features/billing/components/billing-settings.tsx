@@ -10,7 +10,8 @@ import { useTranslation } from "react-i18next";
 import { useBilling } from "../api/use-billing";
 import { billingPlanNameKey } from "../lib/billing-plan-name";
 import { BillingPlanTable } from "./billing-plan-table";
-import { PlanUpgradeOption } from "./plan-upgrade-option";
+import { PlanUpgradeOption } from "./plan-upgrade-option";
+import { appLocale } from "@/lib/format";
 
 export function BillingSettings() {
   const { t } = useTranslation("billing");
@@ -43,7 +44,7 @@ export function BillingSettings() {
       {isPaid && billing.cancelAtPeriodEnd && billing.currentPeriodEnd && (
         <p className="text-xs text-foreground/70">
           {t("cancelAtPeriodEnd", {
-            date: new Date(billing.currentPeriodEnd).toLocaleDateString(),
+            date: new Date(billing.currentPeriodEnd).toLocaleDateString(appLocale()),
           })}
         </p>
       )}

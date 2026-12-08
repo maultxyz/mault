@@ -44,6 +44,7 @@ function preset(bins: BinConfig[], extra: Partial<BinSet> = {}): BinSet {
     isAlphabetMode: false,
     alphabetPass: 1,
     alphabetPrefix: "",
+    alphabetIgnoredWords: [],
     isChaosMode: false,
     chaosBinSize: null,
     skipSaving: false,

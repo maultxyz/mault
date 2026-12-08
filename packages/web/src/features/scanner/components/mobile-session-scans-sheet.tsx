@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { collectionViewPath } from "@/lib/constants/collections";
+import { appLocale } from "@/lib/format";
 import { MOBILE_LIST_CLASS, MOBILE_LIST_ROW_CLASS } from "@/lib/constants/nav";
 import { collectionCardPath, unmatchedCardsPath } from "@/lib/constants/scanner";
 import type { MobileSessionScansSheetProps } from "@/lib/interfaces/scanner";
@@ -79,7 +80,7 @@ export function MobileSessionScansSheet({
                           entry.card?.setName,
                           entry.lowConfidence ? t("mobileScan.result.checkMatch") : null,
                           t(`mobileScan.panel.saveState.${entry.saveState}`),
-                          new Date(entry.scannedAt).toLocaleTimeString(undefined, {
+                          new Date(entry.scannedAt).toLocaleTimeString(appLocale(), {
                             hour: "numeric",
                             minute: "2-digit",
                           }),

@@ -53,6 +53,7 @@ export interface BinModeDraft {
   scanOnlyUnmatchedBin: number | null;
   isRepackMode: boolean;
   isAlphabetMode: boolean;
+  alphabetIgnoredWordsText: string;
   isChaosMode: boolean;
   chaosBinSize: number | null;
   skipSaving: boolean;
@@ -75,6 +76,7 @@ export interface AlphabetConfig {
   isAlphabetMode: boolean;
   alphabetPass: number;
   alphabetPrefix?: string;
+  alphabetIgnoredWords?: string[];
 }
 
 export interface AlphabetPassState {
@@ -176,6 +178,8 @@ export interface BinRuleTransferDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
+
+export type SortTestView = "search" | "result";
 
 export interface SortTestButtonProps {
   disabled: boolean;

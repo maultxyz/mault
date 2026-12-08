@@ -1,6 +1,7 @@
 import { Callout } from "@/components/callout";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { SubViewSwitch } from "@/components/sub-view-switch";
 import { ScanCardsPanel } from "@/features/storage/components/scan-cards-panel";
 import { updateOrder } from "@/features/business/api/business";
@@ -166,14 +167,7 @@ export function PickWalkWorkspace({
             <p className="text-sm font-medium tabular-nums" role="status" aria-live="polite">
               {t("orders.pickWalk.progress", { picked: pickedCount, total: entries.length })}
             </p>
-            <div className="mt-1 h-1 overflow-hidden rounded-sm bg-muted" aria-hidden>
-              <div
-                className="h-full rounded-sm bg-primary transition-[width] motion-reduce:transition-none"
-                style={{
-                  width: `${entries.length > 0 ? (pickedCount / entries.length) * 100 : 0}%`,
-                }}
-              />
-            </div>
+            <Progress decorative size="sm" className="mt-1" value={pickedCount} max={entries.length} />
           </div>
           {viewItems.length > 1 && (
             <SubViewSwitch<PickWalkWorkspaceView>

@@ -278,7 +278,12 @@
     "confirmPileDescription": "Leere alle Fächer, halte die Stapel in Reihenfolge und lege dann den Stapel {{pile}} in den Einzug. Alle Fächer werden als geleert markiert.",
     "sortDeeper": "Tiefer sortieren",
     "sortDeeperItem": "Stapel {{label}} nach nächstem Buchstaben",
-    "pileDoneHint": "Das ist der letzte Durchgang für den Stapel {{prefix}}. Mit „Von vorn beginnen“ geht es zurück zum ganzen Alphabet."
+    "pileDoneHint": "Das ist der letzte Durchgang für den Stapel {{prefix}}. Mit „Von vorn beginnen“ geht es zurück zum ganzen Alphabet.",
+    "ignoredWordsLabel": "Wörter am Anfang ignorieren",
+    "ignoredWordsPlaceholder": "Zum Beispiel: Der, Die, Das",
+    "ignoredWordsDescription": "Trenne Wörter mit Kommas, bis zu {{max}}. Ein Name, der mit einem davon beginnt, wird nach dem nächsten Wort sortiert, also kommt The Ur-Dragon unter U. Beim Speichern einer Änderung beginnt die alphabetische Sortierung von vorn.",
+    "suggestedIgnoredWords": "Der, Die, Das",
+    "ignoreSuggestedWords": "{{words}} ignorieren"
   },
   "presetWorkflows": {
     "toasts": {
@@ -379,7 +384,11 @@
       "alphabetCatchAll": "Dieser Name gehört nicht zu den aktuellen Buchstaben, daher kommt er ins Auffangfach.",
       "repack": "Repacks erstellen legt diese Karte in ein Pack in Fach {{bin}}.",
       "noBin": "Kein Fach nimmt diese Karte. Lege ein Auffangfach an, damit solche Karten einen Platz haben."
-    }
+    },
+    "searchButton": "Karte testen",
+    "searchDescription": "Suche eine Karte oder nimm eine zufällige. Sie läuft durch {{name}}, so wie der Scanner sie sortieren würde. Nichts wird gespeichert und der Sortierer bewegt sich nicht.",
+    "randomCard": "Zufällige Karte",
+    "searchAgain": "Karte suchen"
   },
   "binLabel": "Fach {{number}}",
   "catchAll": "Auffangfach",

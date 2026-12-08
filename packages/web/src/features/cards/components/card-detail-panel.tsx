@@ -1657,6 +1657,8 @@ export function CardDetailPanel({
                                     <Button
                                       key={marketplace.key}
                                       variant="outline"
+                                      nativeButton={false}
+                                      role="link"
                                       render={<a href={listingUrl} target="_blank" rel="noreferrer" />}
                                     >
                                       <IconExternalLink />

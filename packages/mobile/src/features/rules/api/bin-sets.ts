@@ -68,9 +68,17 @@ export function setRepackConfig(guid: string, config: RepackConfigInput): Promis
   return unwrap(apiPut<Result<BinSet[]>>(`/api/bins/${guid}/repack`, config));
 }
 
-export function setAlphabetConfig(guid: string, { isAlphabetMode, pass, prefix }: AlphabetConfigInput): Promise<BinSet[]> {
+export function setAlphabetConfig(
+  guid: string,
+  { isAlphabetMode, pass, prefix, ignoredWords }: AlphabetConfigInput,
+): Promise<BinSet[]> {
   return unwrap(
-    apiPut<Result<BinSet[]>>(`/api/bins/${guid}/alphabet`, { isAlphabetMode, alphabetPass: pass, alphabetPrefix: prefix }),
+    apiPut<Result<BinSet[]>>(`/api/bins/${guid}/alphabet`, {
+      isAlphabetMode,
+      alphabetPass: pass,
+      alphabetPrefix: prefix,
+      ...(ignoredWords ? { alphabetIgnoredWords: ignoredWords } : {}),
+    }),
   );
 }
 

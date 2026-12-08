@@ -391,7 +391,7 @@ export function SalesReportPage() {
           maxLength={BUSINESS_LIST_SEARCH_MAX_LENGTH}
         />
       </div>
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1 max-md:min-w-0 max-md:flex-1">
         <Label htmlFor="sales-from" className="text-control">
           {t("sales.from")}
         </Label>
@@ -401,10 +401,10 @@ export function SalesReportPage() {
           value={filters.from}
           max={filters.to || undefined}
           onChange={(event) => setParam(SALES_REPORT_FROM_PARAM, event.target.value)}
-          className="w-auto"
+          className="w-auto max-md:w-full"
         />
       </div>
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1 max-md:min-w-0 max-md:flex-1">
         <Label htmlFor="sales-to" className="text-control">
           {t("sales.to")}
         </Label>
@@ -414,7 +414,7 @@ export function SalesReportPage() {
           value={filters.to}
           min={filters.from || undefined}
           onChange={(event) => setParam(SALES_REPORT_TO_PARAM, event.target.value)}
-          className="w-auto"
+          className="w-auto max-md:w-full"
         />
       </div>
       {filters.buyGuid && (

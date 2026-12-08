@@ -1002,6 +1002,14 @@
       "lookingForList": {
         "name": "Liste de recherche",
         "description": "Les propriétaires et admins composent une liste de cartes recherchées dans Paramètres, Recherché (jusqu'à 60 cartes du catalogue, dans leur ordre). Les liens d'échange et les catalogues boutique la montrent aux visiteurs, et une personne qui fait une offre d'échange peut ajouter une carte recherchée à son offre en un geste. Web de bureau et mobile, et application mobile. Les pages publiques n'affichent la liste que lorsque le flag est actif pour l'organisation, pas seulement pour l'équipe."
+      },
+      "alphabetIgnoredWords": {
+        "name": "Ignorer les mots initiaux dans le tri alphabétique",
+        "description": "Les préréglages alphabétiques reçoivent une liste de mots à ignorer au début des noms de cartes (comme The) : The Ur-Dragon est trié sous U. Web bureau et mobile ainsi que l'application mobile ; le trieur, l'hôte Pi et l'aperçu des règles utilisent tous la liste."
+      },
+      "sortTestCardSearch": {
+        "name": "Recherche de carte dans le test de tri",
+        "description": "Le test de tri de la page du préréglage s'ouvre sur une recherche de carte, pour tester la carte voulue, avec un bouton Carte aléatoire pour l'ancien comportement. Web bureau et mobile."
       }
     }
   },

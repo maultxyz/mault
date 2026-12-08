@@ -338,6 +338,7 @@ export const binSets = pgTable(
     isAlphabetMode: boolean("is_alphabet_mode").notNull().default(false),
     alphabetPass: integer("alphabet_pass").notNull().default(0),
     alphabetPrefix: text("alphabet_prefix").notNull().default(""),
+    alphabetIgnoredWords: text("alphabet_ignored_words").array().notNull().default(sql`'{}'::text[]`),
     isChaosMode: boolean("is_chaos_mode").notNull().default(false),
     chaosBinSize: integer("chaos_bin_size"),
     skipSaving: boolean("skip_saving").notNull().default(false),

@@ -1002,6 +1002,14 @@
       "lookingForList": {
         "name": "Looking for list",
         "description": "Owners and admins build a list of cards they want under Settings, Looking for (up to 60 catalog cards, in their own order). Trade links and shop catalogs show it to visitors, and someone making a trade offer can add a wanted card to their offer in one tap. Desktop and mobile web and the mobile app. Public pages only show the list once the flag is on for that organization, not for staff alone."
+      },
+      "alphabetIgnoredWords": {
+        "name": "Ignore leading words in alphabetical sort",
+        "description": "Alphabetical presets get a list of words to skip at the start of card names (such as The), so The Ur-Dragon sorts under U. Desktop and mobile web and the mobile app; the sorter, Pi host and rule preview all route with the list."
+      },
+      "sortTestCardSearch": {
+        "name": "Search for a card in the sort test",
+        "description": "The preset page's sort test opens with a card search, so you can test the card you have in mind, with a Random card button for the old behaviour. Desktop and mobile web."
       }
     }
   },

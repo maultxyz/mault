@@ -33,7 +33,7 @@ export default function MobileAuthCallbackPage() {
           {t("mobileCallback.description")}
         </p>
       </div>
-      <Button render={<a href={appCallbackUrl} />}>
+      <Button nativeButton={false} role="link" render={<a href={appCallbackUrl} />}>
         {t("mobileCallback.openApp")}
       </Button>
     </main>

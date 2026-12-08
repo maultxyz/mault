@@ -16,6 +16,7 @@ export const modeSchema = z
     scanOnlyMatchedBin: z.number().int(),
     scanOnlyUnmatchedBin: z.number().int(),
     chaosBinSize: z.string().regex(/^\d*$/),
+    alphabetIgnoredWordsText: z.string(),
     skipSaving: z.boolean(),
     isResortMode: z.boolean(),
     fillStorageLocationGuids: z.array(z.string()),
