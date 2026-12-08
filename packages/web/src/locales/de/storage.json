@@ -16,7 +16,18 @@
     "summary_one": "{{count, compact}} Karte · {{value}} gesamt",
     "summary_other": "{{count, compact}} Karten · {{value}} gesamt",
     "goToBinLevels": "Zu den Füllständen",
-    "emptyBinHere": "Fach hierhin leeren"
+    "emptyBinHere": "Fach hierhin leeren",
+    "locationsCount_one": "{{count, compact}} Lagerort",
+    "locationsCount_other": "{{count, compact}} Lagerorte",
+    "usedAgo": "Zuletzt genutzt {{time}}"
+  },
+  "sort": {
+    "label": "Lagerorte sortieren nach",
+    "options": {
+      "name": "Name",
+      "recent": "Zuletzt genutzt",
+      "fullest": "Am vollsten"
+    }
   },
   "nameDialog": {
     "label": "Name",
@@ -83,6 +94,7 @@
     "heading": "Lager",
     "value": "{{name}} · #{{position}}",
     "remove": "Vom Lagerort entfernen",
+    "open": "Lagerort öffnen",
     "move": "Verschieben"
   },
   "toasts": {

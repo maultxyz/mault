@@ -1,0 +1,48 @@
+import { memo } from "react";
+import { cardReviewStatus, DEFAULT_CARD_CONDITION, hasAlternativeMatches, MISSING_PRICE_TEXT } from "@magic-vault/shared";
+import { useTranslation } from "react-i18next";
+import { CardRow } from "@/components/cards/card-row";
+import { cardThumbnailUrl } from "@/lib/card-art";
+import type { CollectionCardListRowProps } from "@/lib/interfaces/collections";
+
+export const CollectionCardListRow = memo(function CollectionCardListRow({
+  item,
+  pricing,
+  onOpen,
+  onPrefetch,
+  onShowActions,
+  isSelecting = false,
+  isSelected = false,
+  onToggleSelected,
+}: CollectionCardListRowProps) {
+  const { t } = useTranslation();
+  const price = pricing.priceOf(item.card, { isFoil: item.isFoil, foilType: item.foilType }, item.condition);
+  const needsReview =
+    cardReviewStatus({
+      hasAlternatives: hasAlternativeMatches(item),
+      lowConfidenceMatch: !!item.lowConfidenceMatch,
+      wasCorrected: !!item.corrected,
+      isReviewed: !!item.reviewed,
+    }) === "needsAttention";
+  return (
+    <CardRow
+      name={item.card.name}
+      subtitle={[
+        `${item.card.set.toUpperCase()} #${item.card.collectorNumber}`,
+        item.isFoil ? (item.foilType ?? t("cardDetail.foil")) : null,
+        item.condition && item.condition !== DEFAULT_CARD_CONDITION ? item.condition : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")}
+      imageUrl={cardThumbnailUrl(item.card.image)}
+      quantity={item.quantity}
+      price={price != null ? pricing.format(price) : MISSING_PRICE_TEXT}
+      lowConfidence={needsReview}
+      checked={isSelecting ? isSelected : undefined}
+      onPress={() => (isSelecting ? onToggleSelected?.(item) : onOpen(item.scanId))}
+      onPressIn={isSelecting ? undefined : () => onPrefetch(item.scanId)}
+      onLongPress={isSelecting ? undefined : () => onShowActions(item)}
+      longPressLabel={t("collections.actions")}
+    />
+  );
+});

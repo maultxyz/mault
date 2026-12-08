@@ -1,4 +1,4 @@
-import { orderLineLabel, type OrderLine } from "@magic-vault/shared";
+import { orderLineLabel, toOrderLineInput, type OrderLine, type PullSheetEntry } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
@@ -9,7 +9,6 @@ import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty-state";
 import { IconButton } from "@/components/ui/icon-button";
 import { ListGroup } from "@/components/ui/list-group";
-import { ListRow } from "@/components/ui/list-row";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { PageHeader } from "@/components/ui/page-header";
@@ -20,7 +19,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { SectionSkeleton } from "@/components/ui/section-skeleton";
 import { StatGroup } from "@/components/ui/stat-group";
 import { StatTile } from "@/components/ui/stat-tile";
-import { allocateOrder, cancelOrder, deleteOrder, orderQueryOptions } from "@/features/business/api/business";
+import { allocateOrder, cancelOrder, deleteOrder, orderQueryOptions, updateOrder } from "@/features/business/api/business";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
 import { BusinessDetailSkeleton } from "@/features/business/components/business-detail-skeleton";
 import { BusinessTipsButton } from "@/features/business/components/business-tips-button";
@@ -29,44 +28,21 @@ import { useBusinessTips } from "@/features/business/lib/use-business-tips";
 import { useBusinessAction } from "@/features/business/api/use-business-action";
 import { usePickActions } from "@/features/business/api/use-pick-actions";
 import { usePickAssignment } from "@/features/business/api/use-pick-assignment";
+import { OrderLineRow } from "@/features/business/components/order-line-row";
 import { PickAssignmentSection } from "@/features/business/components/pick-assignment-section";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { ApiResultError } from "@/lib/api/api-result-error";
 import { useCompactCount } from "@/hooks/use-compact-count";
 import { usePricing } from "@/hooks/use-pricing";
-import { BUSINESS_STATUS_TONES } from "@/lib/constants/business";
+import {
+  BUSINESS_STATUS_TONES,
+  ORDER_ACTION_CANCEL,
+  ORDER_ACTION_DELETE,
+  ORDER_ACTION_REALLOCATE,
+  ORDER_LINE_ACTION_REMOVE,
+  ORDER_LINE_ACTION_SUBSTITUTE,
+} from "@/lib/constants/business";
 import { SPACING } from "@/lib/constants/theme";
-import type { OrderLineRowProps } from "@/lib/interfaces/business";
-
-function OrderLineRow({ line, pickedCount, isOpen, canAct, onFindSubstitute }: OrderLineRowProps) {
-  const { t } = useTranslation();
-  const isShort = isOpen && line.allocations.length < line.quantity;
-  const details = [
-    isOpen
-      ? t("business.order.linePicked", { picked: pickedCount, quantity: line.quantity })
-      : t("business.order.lineQuantity", { count: line.quantity }),
-    line.condition,
-    line.isFoil ? t("business.picks.walk.foil") : null,
-    line.orderRef ? t("business.picks.walk.orderRef", { order: line.orderRef }) : null,
-    isShort ? t("business.order.inStock", { count: line.allocations.length }) : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  return (
-    <ListRow
-      icon={isShort ? "warning" : pickedCount >= line.quantity && isOpen ? "success" : "multiCard"}
-      title={orderLineLabel(line)}
-      subtitle={details}
-      subtitleNumberOfLines={2}
-      right={
-        isShort && canAct ? (
-          <Button size="sm" variant="secondary" label={t("business.order.substitute")} onPress={onFindSubstitute} />
-        ) : undefined
-      }
-      rightIsInteractive={isShort && canAct}
-    />
-  );
-}
 
 export default function OrderScreen() {
   const { guid } = useLocalSearchParams<{ guid: string }>();
@@ -86,18 +62,22 @@ export default function OrderScreen() {
   const canFulfilOrders = !!access.data?.canFulfilOrders;
   const canAct = canFulfilOrders && assignment.canManage;
   const canPick = canAct && assignment.canPick;
+  const [lineActionsFor, setLineActionsFor] = useState<number | null>(null);
   const pickedByLine = new Map<number, number>();
+  const copiesByLine = new Map<number, PullSheetEntry[]>();
   for (const entry of detail?.pullSheet ?? []) {
+    copiesByLine.set(entry.lineIndex, [...(copiesByLine.get(entry.lineIndex) ?? []), entry]);
     if (entry.picked) pickedByLine.set(entry.lineIndex, (pickedByLine.get(entry.lineIndex) ?? 0) + 1);
   }
   const pickedOf = (line: OrderLine, index: number) => (isOpen ? (pickedByLine.get(index) ?? 0) : line.picked.length);
   const shortLineCount = isOpen ? (detail?.lines.filter((line) => line.allocations.length < line.quantity).length ?? 0) : 0;
   const isFullyPicked = !!detail && isOpen && detail.pullSheet.length > 0 && detail.pullSheet.every((entry) => entry.picked);
+  const actionLine = lineActionsFor == null ? null : (detail?.lines[lineActionsFor] ?? null);
 
   const chooseMenuAction = (action: string) => {
     setMenuOpen(false);
     if (!detail) return;
-    if (action === "reallocate") {
+    if (action === ORDER_ACTION_REALLOCATE) {
       Alert.alert(t("business.order.reallocateTitle"), t("business.order.reallocateDescription"), [
         { text: t("business.back"), style: "cancel" },
         {
@@ -106,7 +86,7 @@ export default function OrderScreen() {
         },
       ]);
     }
-    if (action === "cancel") {
+    if (action === ORDER_ACTION_CANCEL) {
       Alert.alert(t("business.order.cancelTitle"), t("business.order.cancelDescription"), [
         { text: t("business.back"), style: "cancel" },
         {
@@ -116,7 +96,7 @@ export default function OrderScreen() {
         },
       ]);
     }
-    if (action === "delete") {
+    if (action === ORDER_ACTION_DELETE) {
       Alert.alert(t("business.order.deleteTitle"), t("business.order.deleteDescription"), [
         { text: t("business.back"), style: "cancel" },
         {
@@ -128,20 +108,98 @@ export default function OrderScreen() {
     }
   };
 
+  const chooseLineAction = (action: string) => {
+    const lineIndex = lineActionsFor;
+    setLineActionsFor(null);
+    if (!detail || lineIndex == null) return;
+    const line = detail.lines[lineIndex];
+    if (!line) return;
+    if (action === ORDER_LINE_ACTION_SUBSTITUTE) {
+      router.push({
+        pathname: "/business/substitute",
+        params: { orderGuid: detail.guid, lineIndex: String(lineIndex) },
+      });
+    }
+    if (action === ORDER_LINE_ACTION_REMOVE) {
+      const isLastLine = detail.lines.length === 1;
+      const name = orderLineLabel(line);
+      Alert.alert(
+        t("business.order.removeLineTitle"),
+        isLastLine
+          ? t("business.order.removeLastLineDescription", { name })
+          : t("business.order.removeLineDescription", { name }),
+        [
+          { text: t("business.back"), style: "cancel" },
+          {
+            text: t("business.order.removeFromPick"),
+            style: "destructive",
+            onPress: () =>
+              void (isLastLine
+                ? runAction(() => cancelOrder(detail.guid), t("business.order.cancelled"))
+                : runAction(
+                    () =>
+                      updateOrder(detail.guid, {
+                        name: detail.name,
+                        lines: detail.lines.filter((_, index) => index !== lineIndex).map(toOrderLineInput),
+                      }),
+                    t("business.order.lineRemoved", { name }),
+                  )),
+          },
+        ],
+      );
+    }
+  };
+
   const menuOptions = isOpen
     ? [
         {
-          value: "reallocate",
+          value: ORDER_ACTION_REALLOCATE,
           label: t("business.order.reallocate"),
           description: t("business.order.reallocateHint"),
         },
-        { value: "cancel", label: t("business.order.cancel") },
+        { value: ORDER_ACTION_CANCEL, label: t("business.order.cancel"), description: t("business.order.cancelHint") },
       ]
-    : [{ value: "delete", label: t("business.delete") }];
+    : [{ value: ORDER_ACTION_DELETE, label: t("business.delete") }];
+
+  const lineMenuOptions = actionLine
+    ? [
+        ...(actionLine.allocations.length < actionLine.quantity
+          ? [
+              {
+                value: ORDER_LINE_ACTION_SUBSTITUTE,
+                label: t("business.order.substitute"),
+                description: t("business.order.substituteHint"),
+              },
+            ]
+          : []),
+        { value: ORDER_LINE_ACTION_REMOVE, label: t("business.order.removeFromPick") },
+      ]
+    : [];
+
+  const pinnedAction =
+    detail && isOpen && canPick && detail.pullSheet.length > 0 ? (
+      isFullyPicked ? (
+        <Button
+          size="lg"
+          icon="send"
+          label={t("business.picks.complete", { count: 1 })}
+          loading={actions.isCompleting}
+          onPress={() => actions.confirmComplete([detail])}
+        />
+      ) : (
+        <Button
+          size="lg"
+          icon="checkAll"
+          label={detail.picked > 0 ? t("business.order.continuePicking") : t("business.order.startPicking")}
+          onPress={() => router.push({ pathname: "/business/pick", params: { orders: detail.guid } })}
+        />
+      )
+    ) : null;
 
   return (
     <Screen
       onRefresh={() => order.refetch()}
+      footer={pinnedAction}
       header={
         <PageHeader
           title={detail?.name ?? t("business.order.title")}
@@ -196,26 +254,6 @@ export default function OrderScreen() {
             <Callout tone="warning" title={t("business.order.shortLines", { count: shortLineCount })} />
           ) : null}
           <PickAssignmentSection order={detail} canFulfilOrders={canFulfilOrders} />
-          {isOpen && canPick && detail.pullSheet.length > 0 ? (
-            <View style={{ gap: SPACING.sm }}>
-              <Button
-                size="lg"
-                icon="checkAll"
-                label={detail.picked > 0 ? t("business.order.continuePicking") : t("business.order.startPicking")}
-                onPress={() => router.push({ pathname: "/business/pick", params: { orders: detail.guid } })}
-              />
-              {isFullyPicked ? (
-                <Button
-                  size="lg"
-                  variant="secondary"
-                  icon="send"
-                  label={t("business.picks.complete", { count: 1 })}
-                  loading={actions.isCompleting}
-                  onPress={() => actions.confirmComplete([detail])}
-                />
-              ) : null}
-            </View>
-          ) : null}
           <View style={{ gap: SPACING.sm }}>
             <SectionHeader title={t("business.order.lines")} />
             <ListGroup>
@@ -223,15 +261,10 @@ export default function OrderScreen() {
                 <OrderLineRow
                   key={`${index}-${line.name}`}
                   line={line}
+                  copies={copiesByLine.get(index) ?? []}
                   pickedCount={pickedOf(line, index)}
                   isOpen={isOpen}
-                  canAct={canAct}
-                  onFindSubstitute={() =>
-                    router.push({
-                      pathname: "/business/substitute",
-                      params: { orderGuid: detail.guid, lineIndex: String(index) },
-                    })
-                  }
+                  onOpenActions={isOpen && canAct ? () => setLineActionsFor(index) : undefined}
                 />
               ))}
             </ListGroup>
@@ -245,6 +278,14 @@ export default function OrderScreen() {
         selected={[]}
         onSelect={chooseMenuAction}
         onClose={() => setMenuOpen(false)}
+      />
+      <OptionSheet
+        visible={actionLine != null}
+        title={actionLine ? orderLineLabel(actionLine) : ""}
+        options={lineMenuOptions}
+        selected={[]}
+        onSelect={chooseLineAction}
+        onClose={() => setLineActionsFor(null)}
       />
       <BusinessTipsSheet topic="picks" visible={tips.isOpen} onClose={tips.close} />
     </Screen>

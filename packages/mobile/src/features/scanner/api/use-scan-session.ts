@@ -56,6 +56,7 @@ import {
   scanOcrMode,
   DEFAULT_ORG_PRICING,
   scanGiftRevealOf,
+  scanPanelAlternatives,
   toConditionMultipliers,
 } from "@magic-vault/shared";
 import {
@@ -120,6 +121,7 @@ import type {
   LiveCorners,
   RoutedCardTarget,
   ScanFeedEntry,
+  ScanFeedEntryPatch,
   ScannerPauseReason,
   ScannerPhase,
   ScanSessionInputs,
@@ -160,6 +162,7 @@ export function useScanSession({
   );
   const [pauseDetail, setPauseDetail] = useState<string | null>(null);
   const [feed, setFeed] = useState<ScanFeedEntry[]>([]);
+  const [holdStillProgress, setHoldStillProgress] = useState(0);
   const [sessionCount, setSessionCount] = useState(0);
   const [modelError, setModelError] = useState<string | null>(null);
   const [modelDownloadPercent, setModelDownloadPercent] = useState<number | null>(null);
@@ -617,6 +620,17 @@ export function useScanSession({
     setSessionCount((count) => count + 1);
   }, []);
 
+  const updateFeedEntry = useCallback(
+    (scanId: string, patch: ScanFeedEntryPatch) => {
+      setFeed((current) =>
+        current.map((item) =>
+          item.scanId === scanId ? { ...item, ...patch } : item,
+        ),
+      );
+    },
+    [],
+  );
+
   const triggerFeedRef = useRef<() => void>(() => {});
   const triggerFeedAfterRoutedCardRef = useRef<() => void>(() => {});
   const onCardArrivedRef = useRef<() => void>(() => {});
@@ -803,16 +817,26 @@ export function useScanSession({
                 collectionGuid,
                 plan.persistence.record,
               )
-            : ctx.saveCard({
-                orgId: ctx.orgId,
-                collectionGuid,
-                deviceGuid: ctx.sorter.device?.guid,
-                storageLocationGuid: ctx.storageLocationGuid,
-                record: plan.persistence.record,
-              });
+            : ctx.saveCard(
+                {
+                  orgId: ctx.orgId,
+                  collectionGuid,
+                  deviceGuid: ctx.sorter.device?.guid,
+                  storageLocationGuid: ctx.storageLocationGuid,
+                  record: plan.persistence.record,
+                },
+                {
+                  onQueued: () =>
+                    updateFeedEntry(record.scanId, { saveState: "queued" }),
+                },
+              );
         const keepsCard = plan.persistence.kind === "cards";
         void saving
           .then((result) => {
+            if (keepsCard)
+              updateFeedEntry(record.scanId, {
+                saveState: result.success ? "saved" : "failed",
+              });
             if (result.success && keepsCard) {
               const giftReveal = scanGiftRevealOf(
                 record,
@@ -847,7 +871,11 @@ export function useScanSession({
               countsLoad,
             );
           })
-          .catch(() => pause("save-failed"))
+          .catch(() => {
+            if (keepsCard)
+              updateFeedEntry(record.scanId, { saveState: "failed" });
+            pause("save-failed");
+          })
           .finally(() => {
             if (plan.pickListUpdate)
               void queryClient.invalidateQueries({
@@ -908,14 +936,26 @@ export function useScanSession({
           pushFeed({
             scanId: record.scanId,
             scannedAt: record.scannedAt,
+            collectionGuid,
             card,
             binNumber: record.binNumber,
             capturedImageUrl: record.capturedImageUrl,
             lowConfidence: record.lowConfidenceMatch,
+            condition: record.condition,
+            isFoil: record.isFoil,
+            foilType: record.foilType,
+            alternatives: scanPanelAlternatives(card, record.alternativeMatches),
+            saveState:
+              plan.persistence.kind === "cards" ? "saving" : "notSaved",
           });
-          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(
-            () => {},
-          );
+          if (record.lowConfidenceMatch)
+            void Haptics.notificationAsync(
+              Haptics.NotificationFeedbackType.Warning,
+            ).catch(() => {});
+          else
+            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(
+              () => {},
+            );
           setTimeout(() => ctx.playSoundForCard(ruleCard), 0);
           ctx.ledRulePlayer.flashForCard(ruleCard);
           queryClient.setQueryData(
@@ -935,8 +975,12 @@ export function useScanSession({
         },
         persist: () => {
           void routing.then((routed) => {
-            if (routed) saveRoutedCard();
-            else undoUnroutedCard();
+            if (routed) {
+              saveRoutedCard();
+              return;
+            }
+            undoUnroutedCard();
+            updateFeedEntry(record.scanId, { saveState: "notSaved" });
           });
         },
         complete: () => {},
@@ -955,6 +999,7 @@ export function useScanSession({
       queryClient,
       recordPickListFound,
       sendToBin,
+      updateFeedEntry,
     ],
   );
 
@@ -1008,7 +1053,16 @@ export function useScanSession({
         },
         pick: () => {},
         route: (plan) => {
-          pushFeed({ ...plan.record, card: null });
+          pushFeed({
+            scanId: plan.record.scanId,
+            scannedAt: plan.record.scannedAt,
+            collectionGuid,
+            card: null,
+            binNumber: plan.record.binNumber,
+            capturedImageUrl: plan.record.capturedImageUrl,
+            alternatives: [],
+            saveState: plan.persistence.kind === "none" ? "notSaved" : "saving",
+          });
           ctx.ledRulePlayer.flashForEvent("noMatch");
           void Haptics.notificationAsync(
             Haptics.NotificationFeedbackType.Error,
@@ -1024,25 +1078,37 @@ export function useScanSession({
           void routing.then((routed) => {
             if (!routed) {
               forgetUnsavedBinCard(scanId, plan.record.binNumber, countsLoad);
+              updateFeedEntry(scanId, { saveState: "notSaved" });
               return;
             }
             if (plan.persistence.kind === "none") return;
             void ctx
-              .saveUnmatched({
-                orgId: ctx.orgId,
-                collectionGuid,
-                deviceGuid: ctx.sorter.device?.guid,
-                record: plan.persistence.record,
-              })
-              .then((result) =>
+              .saveUnmatched(
+                {
+                  orgId: ctx.orgId,
+                  collectionGuid,
+                  deviceGuid: ctx.sorter.device?.guid,
+                  record: plan.persistence.record,
+                },
+                {
+                  onQueued: () => updateFeedEntry(scanId, { saveState: "queued" }),
+                },
+              )
+              .then((result) => {
+                updateFeedEntry(scanId, {
+                  saveState: result.success ? "saved" : "failed",
+                });
                 handleSaveResult(
                   result,
                   scanId,
                   plan.record.binNumber,
                   countsLoad,
-                ),
-              )
-              .catch(() => pause("save-failed"));
+                );
+              })
+              .catch(() => {
+                updateFeedEntry(scanId, { saveState: "failed" });
+                pause("save-failed");
+              });
           });
         },
         complete: () => {},
@@ -1060,6 +1126,7 @@ export function useScanSession({
       pauseForFullBins,
       pushFeed,
       sendToBin,
+      updateFeedEntry,
     ],
   );
 
@@ -1519,8 +1586,12 @@ export function useScanSession({
     (corners: LiveCorners | null) => {
       if (!latestRef.current.handScanActive) return;
       const canCapture = runningRef.current && phaseRef.current === "ready";
-      if (handScanTrackerRef.current.update(corners, canCapture))
-        void runCapture();
+      const tracker = handScanTrackerRef.current;
+      const captures = tracker.update(corners, canCapture);
+      setHoldStillProgress(
+        captures ? 1 : canCapture ? tracker.holdStillProgress() : 0,
+      );
+      if (captures) void runCapture();
     },
     [runCapture],
   );
@@ -1578,5 +1649,7 @@ export function useScanSession({
     markFullBinsEmpty,
     binConfigs: configs,
     removal,
+    holdStillProgress,
+    updateFeedEntry,
   };
 }

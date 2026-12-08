@@ -75,7 +75,11 @@ export default function FinishBuyScreen() {
         totalOverride: values.totalOverride,
       }),
     onSuccess: (result) => {
-      router.back();
+      if (!result?.queuedJob && lot?.ownsCollection) {
+        router.replace({ pathname: "/business/intake-transfer", params: { guid, afterFinish: "1" } });
+      } else {
+        router.back();
+      }
       announce(
         t(result?.queuedJob ? "bulkJobs.started" : "business.intake.accepted"),
         "success",

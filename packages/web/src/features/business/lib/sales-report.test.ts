@@ -12,6 +12,7 @@ describe("salesReportFiltersFrom", () => {
       from: "2026-10-24",
       to: "2026-11-22",
       buyGuid: null,
+      search: "",
     });
   });
 
@@ -20,6 +21,7 @@ describe("salesReportFiltersFrom", () => {
       from: "",
       to: "",
       buyGuid: "abc",
+      search: "",
     });
   });
 
@@ -28,6 +30,7 @@ describe("salesReportFiltersFrom", () => {
       from: "",
       to: "2026-11-01",
       buyGuid: null,
+      search: "",
     });
   });
 });

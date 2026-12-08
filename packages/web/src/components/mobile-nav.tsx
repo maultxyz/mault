@@ -10,7 +10,6 @@ import {
 } from "@/lib/constants/nav";
 import { COLLECTIONS_PATH } from "@/lib/constants/collections";
 import {
-  INTAKE_PATH,
   LEGACY_INTAKE_PATH,
   ORDERS_PATH,
 } from "@/lib/constants/business";
@@ -138,7 +137,7 @@ export function MobileNav() {
       />
       {hasBusinessTools && (
         <MobileNavTab
-          to={INTAKE_PATH}
+          to={ORDERS_PATH}
           icon={<IconBuildingStore size={MOBILE_NAV_TAB_ICON_SIZE} />}
           label={t("mobileTabs.business")}
           active={isBusinessPath}

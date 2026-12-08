@@ -1027,6 +1027,54 @@
       "checkMatch": "Vérifie cette correspondance",
       "openHint": "Ouvre la carte pour la vérifier ou la corriger"
     },
+    "panel": {
+      "fix": "Corriger",
+      "fixHint": "Affiche les correspondances proches ou ouvre la carte pour la corriger",
+      "undo": "Annuler",
+      "undoHint": "Retire ce scan de la collection",
+      "unmatchedTitle": "Carte non identifiée",
+      "unmatchedDescription": "Enregistrée comme non identifiée. Réessaie ou cherche-la par nom.",
+      "bin": "Bac {{number}}",
+      "collectorNumber": "n° {{number}}",
+      "alternativesTitle": "Correspondances proches",
+      "useAlternative": "Utiliser {{name}}, {{printing}}",
+      "searchMatches": "Chercher",
+      "searchMatchesHint": "Ouvre la carte pour chercher la bonne",
+      "swapped": "Remplacée par {{name}}",
+      "swapFailed": "Impossible de changer la carte. Réessaie.",
+      "removed": "{{name}} retirée",
+      "removedFromBin": "{{name}} retirée. Sors-la du bac {{bin}}.",
+      "waitForSave": "Disponible une fois enregistrée",
+      "saveState": {
+        "saving": "Enregistrement",
+        "saved": "Enregistrée",
+        "queued": "En attente d'envoi",
+        "failed": "Échec de l'enregistrement",
+        "notSaved": "Non enregistrée",
+        "removed": "Retirée"
+      }
+    },
+    "sessionBar": {
+      "cards_one": "{{count}} carte",
+      "cards_other": "{{count}} cartes",
+      "waiting_one": "{{count}} en attente d'envoi",
+      "waiting_other": "{{count}} en attente d'envoi",
+      "openHint": "Ouvre les cartes scannées pendant cette session"
+    },
+    "target": {
+      "title": "Scan vers",
+      "openHint": "Choisis la collection et la destination des cartes scannées",
+      "collection": "Collection",
+      "destination": "Destination",
+      "buy": "Achat",
+      "removalQueue": "File de retrait",
+      "removalBin": "Les cartes retirées vont dans"
+    },
+    "notices": {
+      "more_one": "{{count}} autre avis",
+      "more_other": "{{count}} autres avis",
+      "showFewer": "Afficher moins d'avis"
+    },
     "chooseCollection": "Choisir une collection",
     "openSorter": "Connecter la trieuse",
     "modelErrorTitle": "Impossible de charger les modèles de reconnaissance des cartes",
@@ -1248,7 +1296,13 @@
       "openingWithCount_other": "Ouverture de {{name}} · {{count}} cartes",
       "start": "Démarrer une entrée de stock",
       "openBuy": "Ouvrir l'entrée de stock",
-      "cancelFailed": "Impossible d'annuler l'entrée de stock"
+      "cancelFailed": "Impossible d'annuler l'entrée de stock",
+      "chipTitle_one": "{{name}} · {{count}} carte",
+      "chipTitle_other": "{{name}} · {{count}} cartes",
+      "chipCash": "Espèces {{amount}}",
+      "chipCredit": "Avoir {{amount}}",
+      "chipMarket": "Marché {{amount}}",
+      "chipHint": "Affiche l'entrée de stock en cours"
     }
   },
   "home": {
@@ -1349,6 +1403,11 @@
     "cardsCount_one": "{{count}} carte",
     "cardsCount_other": "{{count}} cartes",
     "unique": "{{count}} différentes",
+    "stats": {
+      "totalValue": "{{value}} au total",
+      "mostValuable": "Top : {{name}}, {{price}}",
+      "mostValuableA11y": "Carte la plus chère : {{name}}, {{price}}. Lance une recherche."
+    },
     "searchPlaceholder": "Rechercher des cartes",
     "noCardsYet": "Aucune carte scannée pour le moment",
     "noCardsYetDescription": "Scannez des cartes, ajoutez-en une par nom ou importez une liste.",
@@ -1389,6 +1448,11 @@
       "findSet": "Trouver une édition",
       "setsShown": "{{shown, compact}} éditions sur {{count, compact}}. Recherchez pour en trouver d’autres.",
       "noSetMatches": "Aucune édition correspondante",
+      "set": "Édition",
+      "played": "Jouée",
+      "playedDescription": "Jouée, en dessous de Near Mint",
+      "pickerSelected": "{{label}} : {{count}}",
+      "pickerA11y": "Filtre {{title}}, {{label}}",
       "optionWithCount": "{{label}} ({{count, compact}})",
       "marketplaceListing": {
         "listed": "En vente",
@@ -1450,11 +1514,6 @@
     "openSettings": "Réglages de scan"
   },
   "cardDetail": {
-    "quickActions": {
-      "share": "Partager",
-      "move": "Déplacer",
-      "store": "Ranger"
-    },
     "languagePrintingUnavailable": "Cette carte n'a pas d'impression dans cette langue ({{language}}) dans la base de cartes.",
     "catalogCardRemovedTitle": "Carte retirée du catalogue",
     "catalogCardRemovedDescription": "La carte associée à cet exemplaire, {{name}}, a été retirée de la base de cartes car ses données étaient incorrectes. Recherche la bonne impression pour que son prix et ses détails restent à jour.",
@@ -1477,7 +1536,6 @@
     "artist": "Artiste",
     "dataSource": "Source des données",
     "fallbackData": "Données de secours (catalogue TCGplayer)",
-    "bin": "Bac",
     "viewSource": "Voir la source",
     "remove": "Retirer",
     "removeConfirmTitle": "Retirer cette carte ?",
@@ -1507,6 +1565,16 @@
       "cancel": "Garder la carte actuelle"
     },
     "thisScan": "Ce scan",
+    "thisCopy": "Cet exemplaire",
+    "finish": "Finition",
+    "copy": "Exemplaire",
+    "copyOf": "{{index}} sur {{count}}",
+    "location": "Emplacement",
+    "noTags": "Aucune",
+    "viewerScan": "Votre scan",
+    "viewerScanBack": "Dos du scan",
+    "viewerCard": "Carte",
+    "viewerCardBack": "Dos de la carte",
     "foilNone": "Non foil",
     "stamp": "Tampon",
     "stampNone": "Sans tampon",
@@ -1537,7 +1605,6 @@
       "sorter": "Trieur",
       "deletedSorter": "{{name}} (supprimé)"
     },
-    "name": "Nom",
     "actions": "Actions de la carte",
     "similarMatchesCount_one": "{{count}} carte que votre scan pourrait être",
     "similarMatchesCount_other": "{{count}} cartes que votre scan pourrait être",
@@ -2588,6 +2655,18 @@
     "sizeHint": "La capacité est le nombre de cartes que contient l'emplacement. Avec une taille de lot, la place de chaque carte se lit boîte-lot-carte, par exemple A1-2-17.",
     "slotsUsed": "{{used}} sur {{capacity}} utilisées",
     "fillOfCapacity": "{{cards}} · {{used}} sur {{capacity}} utilisées",
+    "locationsCount_one": "{{count, compact}} emplacement",
+    "locationsCount_other": "{{count, compact}} emplacements",
+    "usedAgo": "Utilisé {{time}}",
+    "sortCurrent": "Trié par {{sort}}",
+    "sort": {
+      "title": "Trier par",
+      "options": {
+        "name": "Nom",
+        "recent": "Utilisé récemment",
+        "fullest": "Le plus rempli"
+      }
+    },
     "series": {
       "title": "Nouvelle série",
       "menuDescription": "Créer des emplacements numérotés comme A1 à A10 en une fois",
@@ -3402,6 +3481,7 @@
       "cancel": "Annuler",
       "close": "Fermer",
       "actions": "Actions du catalogue",
+      "actionsFor": "Actions pour {{name}}",
       "photo": {
         "heading": "Photo de la boutique",
         "description": "Affichée sur vos catalogues boutique, votre profil public, vos liens d'affichage et vos bons de livraison.",
@@ -4014,7 +4094,6 @@
   },
   "cardTags": {
     "title": "Étiquettes",
-    "edit": "Modifier les étiquettes",
     "saveFailed": "Impossible de modifier l'étiquette",
     "names": {
       "downloaded": "Téléchargée",
@@ -4868,7 +4947,14 @@
       },
       "picking_one": "Préparation, {{count}} restante",
       "picking_other": "Préparation, {{count}} restantes",
-      "inPerson": "En personne"
+      "inPerson": "En personne",
+      "summary": {
+        "open_one": "{{count, compact}} ouverte",
+        "open_other": "{{count, compact}} ouvertes",
+        "offered": "{{value}} proposés",
+        "picking_one": "{{count, compact}} en préparation",
+        "picking_other": "{{count, compact}} en préparation"
+      }
     },
     "cardList": {
       "cardCount_one": "{{count}} carte",
@@ -5334,12 +5420,33 @@
     "showChange": "Afficher la variation de valeur",
     "showValue": "Afficher la valeur de la collection",
     "noChange": "Pas encore d'historique",
-    "changeLoadFailed": "Impossible de charger les variations de valeur"
+    "changeLoadFailed": "Impossible de charger les variations de valeur",
+    "sortCurrent": "Trié par {{sort}}",
+    "collectionsCount_one": "{{count, compact}} collection",
+    "collectionsCount_other": "{{count, compact}} collections",
+    "addedToday_one": "+{{count, compact}} aujourd'hui",
+    "addedToday_other": "+{{count, compact}} aujourd'hui",
+    "updatedAgo": "Mise à jour {{time}}",
+    "summary": {
+      "scannedToday_one": "{{count, compact}} scannée aujourd'hui",
+      "scannedToday_other": "{{count, compact}} scannées aujourd'hui"
+    },
+    "relativeTime": {
+      "justNow": "à l'instant",
+      "minutes_one": "il y a {{count}} min",
+      "minutes_other": "il y a {{count}} min",
+      "hours_one": "il y a {{count}} h",
+      "hours_other": "il y a {{count}} h",
+      "days_one": "il y a {{count}} jour",
+      "days_other": "il y a {{count}} jours",
+      "weeks_one": "il y a {{count}} semaine",
+      "weeks_other": "il y a {{count}} semaines",
+      "date": "le {{date}}"
+    }
   },
   "business": {
     "viewSwitcher": "Sections Achat et vente",
     "title": "Achat et vente",
-    "subtitle": "Faites entrer du nouveau stock, préparez les commandes depuis votre stock et suivez vos bénéfices.",
     "locked": "L'achat et la vente font partie d'une offre supérieure",
     "lockedDescription": "Vous pouvez consulter les anciens achats et préparations. En démarrer de nouveaux n'est pas inclus dans votre forfait.",
     "loadFailed": "Impossible de charger cette liste.",
@@ -5378,7 +5485,6 @@
       "sales": {
         "heading": "{{days}} derniers jours",
         "title": "Ventes",
-        "description": "Cartes vendues chaque jour sur les {{days}} derniers jours, préparations et retraits de réservations compris.",
         "metrics": {
           "count": "Cartes",
           "revenue": "Chiffre d’affaires"
@@ -5414,18 +5520,15 @@
       },
       "reservationsChart": {
         "title": "Réservations par étape",
-        "description": "Demandes de réservation ouvertes et leur avancement.",
         "none": "Aucune réservation ouverte.",
         "requests_one": "Demande",
         "requests_other": "Demandes"
       },
       "intake": {
-        "description": "Faites entrer du nouveau stock de clients, de fournisseurs, de lots en vrac ou de produits ouverts. Scannez-le, puis terminez l'entrée de stock.",
         "empty": "Aucune entrée de stock ouverte.",
         "link": "Aller aux entrées de stock"
       },
       "picks": {
-        "description": "Sortez les cartes vendues du stock et terminez la vente.",
         "empty": "Aucune préparation ouverte.",
         "progress": "{{picked}} sur {{total}} préparées",
         "link": "Aller aux préparations"
@@ -5437,10 +5540,6 @@
         "sellValueHint": "Se vend {{value}}",
         "marginPercent": "Marge",
         "marginHint": "Sur le prix de vente"
-      },
-      "salesSection": {
-        "description": "Chaque carte vendue, avec son coût et son bénéfice.",
-        "link": "Aller aux ventes"
       },
       "catalogs": {
         "summary_one": "{{count}} catalogue pour vos clients",
@@ -5454,7 +5553,7 @@
       }
     },
     "views": {
-      "overview": "Résumé",
+      "overview": "Vue d’ensemble",
       "intake": "Entrées de stock",
       "picks": "Préparations",
       "reservations": "Réservations",
@@ -5492,8 +5591,8 @@
       "notes": "Notes (facultatif)",
       "emptyTitle": "Aucune entrée de stock",
       "emptyDescription": "Commencez-en un quand un client vient vendre des cartes, qu'une commande fournisseur arrive ou que vous ouvrez du produit.",
-      "rowDetails_one": "{{count}} carte · {{collection}}",
-      "rowDetails_other": "{{count}} cartes · {{collection}}",
+      "rowSummary_one": "{{count}} carte · {{date}}",
+      "rowSummary_other": "{{count}} cartes · {{date}}",
       "openHint": "Ouvre l'entrée de stock",
       "subtitle": "Entrée de stock dans {{collection}} · démarrée le {{date}}",
       "notFound": "Cette entrée de stock n'existe plus.",
@@ -5553,11 +5652,36 @@
       "cancelled": "Entrée de stock annulée",
       "deleteTitle": "Supprimer cette entrée de stock ?",
       "deleteDescription": "La fiche de l'entrée de stock est supprimée. Ses cartes restent dans votre collection avec leur coût.",
-      "deleted": "Entrée de stock supprimée"
+      "deleted": "Entrée de stock supprimée",
+      "scanShort": "Scanner",
+      "addCard": "Ajouter une carte",
+      "selectCards": "Sélectionner des cartes",
+      "selectedCount_one": "{{count}} carte sélectionnée",
+      "selectedCount_other": "{{count}} cartes sélectionnées",
+      "removeSelected_one": "Retirer {{count}} carte",
+      "removeSelected_other": "Retirer {{count}} cartes",
+      "removeCard": "Retirer de l'entrée de stock",
+      "removedCard": "{{name}} retirée de l'entrée de stock",
+      "removedCards_one": "{{count}} carte retirée de l'entrée de stock",
+      "removedCards_other": "{{count}} cartes retirées de l'entrée de stock",
+      "openCardHint": "Ouvre la carte",
+      "marketShort": "Marché",
+      "offerShort": "Offre",
+      "costShort": "Coût",
+      "offerSetByHand": "Fixée à la main",
+      "editOfferHint": "Modifie l'offre pour {{name}}",
+      "offerFor": "Offre pour {{name}}",
+      "buylistPrice": "Prix de rachat : {{price}}",
+      "saveOffer": "Enregistrer l'offre",
+      "useBuylist": "Utiliser le prix de rachat",
+      "offerSaved": "L'offre pour {{name}} est maintenant de {{amount}}",
+      "offerSaveFailed": "Impossible d'enregistrer l'offre"
     },
     "transfer": {
       "title": "Déplacer les cartes de l'entrée de stock",
       "description": "Déplacez les cartes de {{name}} vers la collection où vous gardez votre stock.",
+      "afterFinishDescription": "L'entrée de stock est terminée. Déplacez les cartes de {{name}} vers la collection où vous gardez votre stock, ou faites-le plus tard depuis l'entrée de stock.",
+      "later": "Plus tard",
       "target": "Déplacer vers",
       "newCollection": "Nouvelle collection",
       "noTargets": "Aucune autre collection pour ce jeu, une nouvelle sera donc créée.",
@@ -5587,6 +5711,7 @@
       "rowProgress": "{{picked}} sur {{quantity}} préparées · {{allocated}} en stock",
       "rowCards_one": "{{count}} carte",
       "rowCards_other": "{{count}} cartes",
+      "rowPicked": "{{picked}} sur {{quantity}} préparées",
       "pickAllOpen_one": "Préparer {{count}} préparation ouverte",
       "pickAllOpen_other": "Préparer les {{count}} préparations ouvertes",
       "noPermission": "Vous pouvez voir cette préparation, mais votre rôle ne permet pas de cocher des cartes.",
@@ -5700,6 +5825,16 @@
       "inStock_one": "seulement {{count}} en stock",
       "inStock_other": "seulement {{count}} en stock",
       "substitute": "Remplacer",
+      "substituteHint": "Choisir un autre exemplaire en stock pour cette carte",
+      "lineActions": "Actions pour {{name}}",
+      "noPrice": "Pas de prix",
+      "moreSpots_one": "+{{count}} autre",
+      "moreSpots_other": "+{{count}} autres",
+      "removeFromPick": "Retirer de la préparation",
+      "removeLineTitle": "Retirer cette carte de la préparation ?",
+      "removeLineDescription": "{{name}} est retirée de la préparation, et les exemplaires réservés pour elle sont libérés.",
+      "removeLastLineDescription": "{{name}} est la seule carte de cette préparation, donc la retirer annule la préparation. Les exemplaires réservés sont libérés.",
+      "lineRemoved": "{{name}} retirée de la préparation",
       "reallocate": "Réattribuer",
       "reallocated": "Préparation réattribuée",
       "reallocateTitle": "Réattribuer cette préparation ?",
@@ -5709,6 +5844,7 @@
       "cancelTitle": "Annuler cette préparation ?",
       "cancelDescription": "Ses cartes restent en stock et sont disponibles pour d'autres préparations.",
       "cancelConfirm": "Annuler la préparation",
+      "cancelHint": "Ses cartes restent en stock pour d'autres préparations",
       "cancelled": "Préparation annulée",
       "deleteTitle": "Supprimer cette préparation ?",
       "deleteDescription": "La fiche est supprimée. Les cartes déjà sorties du stock le restent.",
@@ -5773,10 +5909,14 @@
       "releaseGroupConfirmDescription_other": "Cette personne perd sa place sur chaque carte de cette demande. Là où elle était première, la carte est mise de côté pour la suivante.",
       "releasedGroup_one": "Réservation de {{name}} libérée",
       "releasedGroup_other": "{{count}} réservations de {{name}} libérées",
-      "customerHint": "Ouvre les actions pour la réservation de ce client",
+      "customerHint": "Affiche les coordonnées et d'autres actions",
       "cardHint": "Ouvre les actions pour cette carte",
-      "pickedUpCardOption": "Retirée : {{card}}",
-      "releaseCardOption": "Libérer : {{card}}",
+      "createPickFor_one": "Créer une préparation pour 1 carte réservée pour {{name}}",
+      "createPickFor_other": "Créer une préparation pour {{count}} cartes réservées pour {{name}}",
+      "pickedUpGroupFor_one": "Marquer 1 carte comme retirée par {{name}}",
+      "pickedUpGroupFor_other": "Marquer {{count}} cartes comme retirées par {{name}}",
+      "releaseGroupFor_one": "Libérer la réservation de {{name}}",
+      "releaseGroupFor_other": "Libérer les {{count}} réservations de {{name}}",
       "stages": {
         "readyForPickup": "Prête à retirer",
         "beingPicked": "En préparation",
@@ -5828,6 +5968,7 @@
       "intakePlaceholder": "Rechercher des entrées de stock par nom ou note",
       "picksPlaceholder": "Rechercher des préparations par nom, carte ou commande",
       "reservationsPlaceholder": "Rechercher par client, carte ou catalogue",
+      "salesPlaceholder": "Rechercher des ventes par carte, extension ou numéro",
       "clear": "Effacer la recherche"
     },
     "buy": {
@@ -6013,11 +6154,15 @@
       "applied_other": "Prix recalculés pour {{count}} cartes",
       "applyFailed": "Impossible d'appliquer les nouveaux prix. Réessayez.",
       "valueChange": "{{before}} à {{after}}",
-      "noRule": "Pas de prix"
-    },
-    "pricing": {
-      "link": "Ouvrir les tarifs",
-      "entrySubtitle": "Prix du marché, règles de vente et liste de rachat"
+      "noRule": "Pas de prix",
+      "applyTo": "Appliquer le nouveau prix à {{name}}",
+      "untickHint": "Décochez une carte pour garder son prix actuel. Il reste ainsi jusqu'à ce que vous le changiez.",
+      "keptHint_one": "{{count}} carte garde son prix actuel comme prix fixe.",
+      "keptHint_other": "{{count}} cartes gardent leur prix actuel comme prix fixe.",
+      "undo": "Annuler",
+      "undone_one": "{{count}} carte remise à son ancien prix",
+      "undone_other": "{{count}} cartes remises à leurs anciens prix",
+      "undoFailed": "Impossible de remettre les anciens prix. Réessayez depuis la page des tarifs."
     }
   },
   "machines": {
@@ -6220,7 +6365,7 @@
       },
       "sections": {
         "title": "Chaque section",
-        "description": "Entrées de stock, préparations, réservations et ventes ont chacune leur page plus bas."
+        "description": "Passez aux entrées de stock, préparations, réservations, ventes, tarifs ou catalogues avec les boutons en haut."
       }
     },
     "buys": {

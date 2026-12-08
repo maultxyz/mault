@@ -45,8 +45,7 @@ import {
 } from "@/lib/constants/home";
 import type { NewTradeSheet } from "@/lib/interfaces/trade-offers";
 import { SPACING, SURFACE_RADIUS } from "@/lib/constants/theme";
-import { WIDGET_ONE_DAY_MS } from "@/lib/constants/widgets";
-import { readReviewLayout } from "@/lib/review-layout";
+import { openOrgReview, valueChangeCaption } from "@/features/home/lib/org-review";
 
 export default function HomeScreen() {
   const { t, i18n } = useTranslation();
@@ -71,33 +70,13 @@ export default function HomeScreen() {
   const collectionNames = new Map((collections.data ?? []).map((collection) => [collection.guid, collection.name]));
 
   const change = summaryData ? valueChangeOf(summaryData.all, pricing.format, locale) : null;
-  const previousDay = summaryData?.all.previousDay;
-  const yesterday = new Date(Date.now() - WIDGET_ONE_DAY_MS).toISOString().slice(0, 10);
-  const changeCaption = !previousDay
-    ? ""
-    : previousDay === yesterday
-      ? t("home.hero.sinceYesterday")
-      : t("home.hero.sinceDate", {
-          date: new Date(`${previousDay}T00:00:00Z`).toLocaleDateString(locale, {
-            month: "short",
-            day: "numeric",
-            timeZone: "UTC",
-          }),
-        });
+  const changeCaption = valueChangeCaption(summaryData?.all.previousDay, t, locale);
 
   const reviewCount = summaryData?.review.needsReviewCount ?? 0;
   const firstReviewCard = summaryData?.review.cards[0];
   const scanActivityByCollection = new Map((summaryData?.scanActivity ?? []).map((activity) => [activity.collectionGuid, activity]));
   const liveScanners = Object.entries(locks);
-  const openReview = () => {
-    if (!firstReviewCard) {
-      router.navigate("/collections");
-      return;
-    }
-    const { scanId, collectionGuid } = firstReviewCard;
-    if (readReviewLayout() === "grid") router.push({ pathname: "/review-grid", params: { guid: collectionGuid } });
-    else router.push({ pathname: "/card/[scanId]", params: { scanId, guid: collectionGuid, review: "1" } });
-  };
+  const openReview = () => openOrgReview(firstReviewCard);
   const pendingTradeOfferList = pendingTradeOffers.data ?? [];
   const { pendingCount: pendingSaveCount } = usePendingSaves();
   const [newTradeSheet, setNewTradeSheet] = useState<NewTradeSheet | null>(null);

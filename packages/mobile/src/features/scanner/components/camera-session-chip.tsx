@@ -3,7 +3,8 @@ import { AppText } from "@/components/ui/app-text";
 import { Icon } from "@/components/ui/icon";
 import { useTheme } from "@/hooks/use-theme";
 import { RADIUS, SPACING } from "@/lib/constants/theme";
-import { CHIP_MIN_HEIGHT, MIN_TOUCH_TARGET, PRESSED_OPACITY } from "@/lib/constants/ui";
+import { CAMERA_CONTROL_SIZE } from "@/lib/constants/scanner";
+import { PRESSED_OPACITY } from "@/lib/constants/ui";
 import type { CameraSessionChipProps } from "@/lib/interfaces/scanner";
 
 export function CameraSessionChip({ label, accessibilityLabel, onPress }: CameraSessionChipProps) {
@@ -12,13 +13,12 @@ export function CameraSessionChip({ label, accessibilityLabel, onPress }: Camera
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      hitSlop={{ top: (MIN_TOUCH_TARGET - CHIP_MIN_HEIGHT) / 2, bottom: (MIN_TOUCH_TARGET - CHIP_MIN_HEIGHT) / 2 }}
       onPress={onPress}
       style={({ pressed }) => ({
         flexDirection: "row",
         alignItems: "center",
         gap: SPACING.xs,
-        minHeight: CHIP_MIN_HEIGHT,
+        minHeight: CAMERA_CONTROL_SIZE,
         paddingHorizontal: SPACING.md + 2,
         borderRadius: RADIUS.full,
         backgroundColor: colors.cameraScrim,

@@ -19,3 +19,29 @@ export interface CollectionChangeTrendProps {
 }
 
 export type LibraryCollectionSort = (typeof LIBRARY_COLLECTION_SORTS)[number];
+
+export interface CollectionPreviewFanProps {
+  imageUrls: string[];
+}
+
+export interface CollectionValueWithChangeProps {
+  value: string | null;
+  change: ValueChange | null;
+}
+
+export interface ValueChangeLineProps {
+  change: ValueChange;
+  caption?: string;
+  size?: "xs" | "sm";
+}
+
+export interface LibrarySummaryProps {
+  totalValue: string | null;
+  change: ValueChange | null;
+  changeCaption: string;
+  cardCount: number | null;
+  scansToday: number | null;
+  reviewCount: number;
+  isLoading: boolean;
+  onOpenReview: () => void;
+}

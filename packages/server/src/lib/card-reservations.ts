@@ -557,6 +557,8 @@ export async function collectCardReservations(
         AND cc.org_id = ${orgId}
         AND cc.id = ANY(${integerArraySql(heldRowIds)})
       RETURNING cc.id AS row_id, cc.guid::text AS scan_id, cc.card_id,
+        (SELECT g.key FROM games g WHERE g.id = col.game_id) AS game_key,
+        coalesce(cc.card_lang, col.lang) AS lang,
         cc.card_name AS name,
         cc.card_set AS set_code,
         cc.card_collector_number AS collector_number,
@@ -574,6 +576,8 @@ export async function collectCardReservations(
       orgId,
       scanId: card.scan_id,
       cardId: card.card_id,
+      gameKey: card.game_key,
+      lang: card.lang,
       cardName: card.name,
       setCode: card.set_code,
       collectorNumber: card.collector_number,

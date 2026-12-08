@@ -60,6 +60,7 @@ export interface TextFieldProps {
   prefix?: string;
   maxLength?: number;
   inputRef?: RefObject<TextInput | null>;
+  autoFocus?: boolean;
 }
 
 export interface NumberTextFieldProps {
@@ -81,6 +82,8 @@ export interface DecimalTextFieldProps {
   placeholder?: string;
   editable?: boolean;
   allowsNegative?: boolean;
+  autoFocus?: boolean;
+  onSubmitEditing?: () => void;
 }
 
 export interface SearchInputProps {
@@ -229,6 +232,7 @@ export interface PillProps {
   label: string;
   tone?: StatusTone | "neutral" | "primary";
   icon?: IconName;
+  floatsOverCardArt?: boolean;
 }
 
 export interface SegmentedControlProps<T extends string> {
@@ -269,6 +273,8 @@ export interface CardRowProps {
   checked?: boolean;
   onPress?: () => void;
   onPressIn?: () => void;
+  onLongPress?: () => void;
+  longPressLabel?: string;
 }
 
 export interface CardTileProps {
@@ -312,7 +318,8 @@ export interface HomeCollectionRowProps {
   exactValue?: string | null;
   trailing?: ReactNode;
   trailingAccessibilityLabel?: string;
-  previewImageUrl?: string | null;
+  caption?: string | null;
+  previewImageUrls?: string[];
   isScanTarget: boolean;
   isLive?: boolean;
   checked?: boolean;
@@ -325,16 +332,11 @@ export interface HomeCollectionRowProps {
 
 export interface CardDetailsListProps {
   card: PlayingCard;
-  binNumber?: number;
 }
 
 export interface DetailRowProps {
   label: string;
   value: string;
-}
-
-export interface BinBadgeProps {
-  binNumber: number;
 }
 
 export interface CameraTextRowProps {
@@ -344,16 +346,6 @@ export interface CameraTextRowProps {
   dotColor?: string;
   icon?: IconName;
   onPress?: () => void;
-}
-
-export interface ScanSessionThumbnailProps {
-  scanId: string | null;
-  isVisible: boolean;
-  imageUrl: string | null;
-  placeholderUrl: string | null;
-  count: number;
-  accessibilityLabel: string;
-  onPress: () => void;
 }
 
 export interface CameraChipProps {
@@ -416,6 +408,7 @@ export interface SwitchRowProps {
   value: boolean;
   onValueChange: (value: boolean) => void;
   disabled?: boolean;
+  isListGroupRow?: boolean;
 }
 
 export interface SwitchControlProps {
@@ -650,4 +643,5 @@ export interface FoilGradientProps {
 
 export interface FoilPillProps {
   foilType?: string | null;
+  floatsOverCardArt?: boolean;
 }

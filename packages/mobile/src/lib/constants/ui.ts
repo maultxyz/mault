@@ -35,7 +35,6 @@ export const SEARCH_INPUT_CLEAR_BUTTON_HIT_SLOP = 12;
 export const SEARCH_INPUT_HEIGHT = 44;
 export const LIST_ROW_MIN_HEIGHT = 48;
 export const LIST_ROW_ICON_SIZE = 36;
-export const LIST_ROW_THUMBNAIL_WIDTH = 28;
 export const PAGE_HEADER_ICON_BUTTON_SIZE = 40;
 export const IOS_HEADER_BAR_ICON_BUTTON_SIZE = 36;
 export const SKELETON_PULSE_MS = 900;
@@ -58,9 +57,6 @@ export const THEME_PREFERENCES = ["light", "dark", "system"] as const;
 
 export const SHUTTER_SIZE = 64;
 export const SHUTTER_ICON_SIZE = 26;
-export const SCAN_SESSION_THUMBNAIL_WIDTH = 44;
-export const SCAN_SESSION_THUMBNAIL_POP_SCALE = 1.12;
-export const SCAN_SESSION_THUMBNAIL_POP_MS = 120;
 export const CAMERA_TOP_SCRIM_GRADIENT =
   "linear-gradient(to bottom, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.6) 65%, rgba(0, 0, 0, 0) 100%)";
 export const CAMERA_BOTTOM_SCRIM_GRADIENT =
@@ -106,3 +102,5 @@ export const FOIL_GRADIENT_STOPS = [
 export const FOIL_TEXT_COLOR = "#0a0a0a";
 
 export const FOIL_FRAME_WIDTH = 2;
+
+export const FOIL_PILL_OVER_CARD_ART_SHADOW = "0px 1px 4px rgba(0, 0, 0, 0.45)";

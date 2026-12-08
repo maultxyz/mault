@@ -13,7 +13,6 @@ import { useOrg } from "@/features/companies/api/use-organization";
 import { priceLabelCardsQueryOptions } from "@/features/business/api/business";
 import { useBusinessAccess } from "@/features/business/api/use-business";
 import { BusinessUpgradeCallout } from "@/features/business/components/business-upgrade-callout";
-import { BusinessOverviewBackButton } from "@/features/business/components/business-overview-back-button";
 import { BusinessPageHeader } from "@/features/business/components/business-page-header";
 import { PriceLabelCardList } from "@/features/business/components/price-label-card-list";
 import { PriceLabelOptionsForm } from "@/features/business/components/price-label-options-form";
@@ -33,6 +32,7 @@ import { useLabelSheetPrinting } from "@/hooks/use-label-sheet-printing";
 import {
   LABEL_SHEET_TEMPLATES,
 } from "@/lib/constants/label-sheets";
+import { ORDERS_PATH } from "@/lib/constants/business";
 import {
   MOBILE_CIRCLE_BUTTON_CLASS,
   MOBILE_NAV_SCROLL_PADDING_CLASS,
@@ -208,6 +208,7 @@ function PriceLabelsView({ orgId }: PriceLabelsViewProps) {
         <MobilePageHeader
           title={t("priceLabels.title")}
           subtitle={t("priceLabels.description")}
+          backTo={ORDERS_PATH}
           actions={
             <BusinessTour tour={BUSINESS_LABELS_TOUR} className={MOBILE_CIRCLE_BUTTON_CLASS} />
           }
@@ -219,7 +220,6 @@ function PriceLabelsView({ orgId }: PriceLabelsViewProps) {
         </MobilePageHeader>
         <div className={cn("min-h-0 flex-1 overflow-y-auto", MOBILE_NAV_SCROLL_PADDING_CLASS)}>
           <div className="flex flex-col gap-4 p-4">
-            <BusinessOverviewBackButton />
             {access?.isLocked && <BusinessUpgradeCallout />}
             <Callout icon={IconInfoCircle}>
               {tCommon(isLabelRoll(template) ? "labelSheets.rollPrintTip" : "labelSheets.printTip")}

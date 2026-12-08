@@ -1,24 +1,26 @@
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
-import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { AppText } from "@/components/ui/app-text";
 import { CheckboxIndicator } from "@/components/ui/checkbox-indicator";
 import { IconBadge } from "@/components/ui/icon-badge";
 import { SwipeRowActions } from "@/components/ui/swipe-row-actions";
+import { CollectionPreviewFan } from "@/features/collections/components/collection-preview-fan";
 import { longPressProps } from "@/lib/long-press";
 import { useTheme } from "@/hooks/use-theme";
+import { LIBRARY_PREVIEW_FAN_WIDTH } from "@/lib/constants/library";
 import { SPACING } from "@/lib/constants/theme";
-import { LIST_ROW_ICON_SIZE, LIST_ROW_MIN_HEIGHT, LIST_ROW_THUMBNAIL_WIDTH } from "@/lib/constants/ui";
+import { LIST_ROW_ICON_SIZE, LIST_ROW_MIN_HEIGHT } from "@/lib/constants/ui";
 import type { HomeCollectionRowProps } from "@/lib/interfaces/ui";
 
 export function HomeCollectionRow({
   name,
   subtitle,
+  caption,
   value,
   exactValue,
   trailing,
   trailingAccessibilityLabel,
-  previewImageUrl,
+  previewImageUrls = [],
   isScanTarget,
   isLive = false,
   checked,
@@ -39,7 +41,9 @@ export function HomeCollectionRow({
       <Pressable
         accessibilityRole={checked === undefined ? "button" : "checkbox"}
         accessibilityState={checked === undefined ? undefined : { checked }}
-        accessibilityLabel={[name, subtitle, trailing ? trailingAccessibilityLabel : (exactValue ?? value)].filter(Boolean).join(", ")}
+        accessibilityLabel={[name, subtitle, caption, trailing ? trailingAccessibilityLabel : (exactValue ?? value)]
+          .filter(Boolean)
+          .join(", ")}
         onPress={onPress}
         onPressIn={onPressIn}
         {...longPressHandlers}
@@ -54,17 +58,17 @@ export function HomeCollectionRow({
         })}
       >
         {checked === undefined ? null : <CheckboxIndicator checked={checked} />}
-        {previewImageUrl && !isLive ? (
-          <View style={{ width: LIST_ROW_ICON_SIZE, alignItems: "center" }}>
-            <CardThumbnail imageUrl={previewImageUrl} width={LIST_ROW_THUMBNAIL_WIDTH} />
-          </View>
-        ) : (
-          <IconBadge
-            name={isLive ? "live" : isScanTarget ? "scan" : "collections"}
-            tone={isLive ? "warning" : isScanTarget ? "primary" : "neutral"}
-            size={LIST_ROW_ICON_SIZE}
-          />
-        )}
+        <View style={{ width: Math.max(LIST_ROW_ICON_SIZE, LIBRARY_PREVIEW_FAN_WIDTH), alignItems: "center" }}>
+          {previewImageUrls.length > 0 && !isLive ? (
+            <CollectionPreviewFan imageUrls={previewImageUrls} />
+          ) : (
+            <IconBadge
+              name={isLive ? "live" : isScanTarget ? "scan" : "collections"}
+              tone={isLive ? "warning" : isScanTarget ? "primary" : "neutral"}
+              size={LIST_ROW_ICON_SIZE}
+            />
+          )}
+        </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <AppText weight="medium" numberOfLines={1}>
             {name}
@@ -72,12 +76,18 @@ export function HomeCollectionRow({
           <AppText size="xs" tone="secondary" numberOfLines={1}>
             {subtitle}
           </AppText>
+          {caption ? (
+            <AppText size="xs" tone="secondary" numberOfLines={1}>
+              {caption}
+            </AppText>
+          ) : null}
         </View>
-        {trailing ?? (value ? (
-          <AppText weight="semibold" numberOfLines={1}>
-            {value}
-          </AppText>
-        ) : null)}
+        {trailing ??
+          (value ? (
+            <AppText weight="semibold" numberOfLines={1}>
+              {value}
+            </AppText>
+          ) : null)}
       </Pressable>
     </SwipeRowActions>
   );

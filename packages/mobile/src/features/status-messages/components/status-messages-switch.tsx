@@ -15,6 +15,7 @@ export function StatusMessagesSwitch({ kind }: StatusMessagesSwitchProps) {
   return (
     <ListGroup>
       <SwitchRow
+        isListGroupRow
         title={t(`statusMessages.${kind}.label`)}
         description={isDiscordLinked ? t("statusMessages.description") : t("statusMessages.linkDiscord")}
         value={isDiscordLinked && settings.data[kind]}

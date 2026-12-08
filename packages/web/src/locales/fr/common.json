@@ -626,7 +626,14 @@
       },
       "picking_one": "Préparation, {{count}} restante",
       "picking_other": "Préparation, {{count}} restantes",
-      "inPerson": "En personne"
+      "inPerson": "En personne",
+      "summary": {
+        "open_one": "{{count, compact}} ouverte",
+        "open_other": "{{count, compact}} ouvertes",
+        "offered": "{{value}} proposés",
+        "picking_one": "{{count, compact}} en préparation",
+        "picking_other": "{{count, compact}} en préparation"
+      }
     },
     "cardList": {
       "cardCount_one": "{{count}} carte",

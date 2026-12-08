@@ -90,7 +90,6 @@
     }
   },
   "overview": {
-    "back": "Übersicht",
     "title": "An- & Verkauf",
     "description": "Was heute ansteht und wie dein Laden läuft.",
     "cards_one": "{{count}} Karte",
@@ -227,7 +226,8 @@
     "useBuylist": "Ankaufspreis verwenden",
     "buylistPrice": "Ankaufspreis: {{price}}",
     "manual": "Von Hand festgelegt",
-    "edit": "Angebot für {{name}} ändern"
+    "edit": "Angebot für {{name}} ändern",
+    "saveFailed": "Das Angebot konnte nicht gespeichert werden"
   },
   "intake": {
     "description": "Erfasse jeden Ankauf, vom Thekenankauf bis zur Händlerlieferung, mit dem Einkaufspreis jeder Karte.",
@@ -249,6 +249,10 @@
     "cardCount_one": "{{count, compact}} Karte",
     "cardCount_other": "{{count, compact}} Karten",
     "openScanner": "Sortieren öffnen",
+    "scanCards": "Karten in diesen Wareneingang scannen",
+    "scanShort": "Scannen",
+    "select": "Auswählen",
+    "selectDone": "Fertig",
     "addCard": "Karte hinzufügen",
     "printReceipt": "Beleg",
     "accept": "Abschließen",
@@ -454,7 +458,19 @@
     "downloadPullSheet": "Pickliste als CSV",
     "reallocate": "Neu zuweisen",
     "reallocated": "Pick neu zugewiesen",
-    "fulfil": "Abschließen",
+    "fulfil": "Pick abschließen",
+    "scanToPick": {
+      "open": "Zum Picken scannen",
+      "close": "Kamera ausblenden",
+      "hint": "Halte eine Karte aus dem Pick in den Rahmen und tippe auf Karte scannen.",
+      "picked": "{{name}} aus {{spot}} gepickt",
+      "alreadyPicked": "Alle Exemplare von {{name}} in diesem Pick sind schon gepickt.",
+      "notOnPick": "{{name}} ist in diesem Pick nicht mehr offen."
+    },
+    "lineCards": {
+      "moreSpots_one": "+{{count}} weiteres",
+      "moreSpots_other": "+{{count}} weitere"
+    },
     "fulfilTitle": "Pick abschließen",
     "fulfilDescription_one": "Entfernt {{count}} Karte aus dem Bestand, weil sie mit der Bestellung rausgeht.",
     "fulfilDescription_other": "Entfernt {{count}} Karten aus dem Bestand, weil sie mit der Bestellung rausgehen.",
@@ -1258,7 +1274,8 @@
     "noResultsDescription": "Nichts passt zu \"{{query}}\". Versuche einen anderen Namen oder Begriff.",
     "intakePlaceholder": "Wareneingänge nach Name oder Notiz durchsuchen",
     "picksPlaceholder": "Picklisten nach Name, Karte oder Bestellung durchsuchen",
-    "reservationsPlaceholder": "Nach Kunde, Karte oder Katalog suchen"
+    "reservationsPlaceholder": "Nach Kunde, Karte oder Katalog suchen",
+    "salesPlaceholder": "Verkäufe nach Karte, Set oder Nummer suchen"
   },
   "setPrices": {
     "button": "Preise festlegen",
@@ -1397,7 +1414,13 @@
     "openingWithCount_other": "{{name}} wird geöffnet · {{count}} Karten",
     "cardCount_one": "{{count}} Karte",
     "cardCount_other": "{{count}} Karten",
-    "offer": "Angebot {{amount}}"
+    "offer": "Angebot {{amount}}",
+    "chipTitle_one": "{{name}} · {{count}} Karte",
+    "chipTitle_other": "{{name}} · {{count}} Karten",
+    "chipCash": "Bar {{amount}}",
+    "chipCredit": "Guthaben {{amount}}",
+    "chipMarket": "Markt {{amount}}",
+    "chipOpen": "Laufenden Wareneingang anzeigen"
   },
   "pricingRules": {
     "heading": "Preisregeln",

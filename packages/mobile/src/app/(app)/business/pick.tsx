@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
-import { IconButton } from "@/components/ui/icon-button";
 import { ListGroup } from "@/components/ui/list-group";
 import { PageHeader } from "@/components/ui/page-header";
 import { ProgressBar } from "@/components/ui/progress-bar";
@@ -50,6 +49,36 @@ export default function PickWalkScreen() {
   const title = walk.openOrders.length === 1 ? walk.openOrders[0].name : t("business.picks.walk.title");
   const progressText = t("business.picks.walk.progress", { picked: walk.pickedCount, total });
 
+  const canScan = canPick && !!walk.nextEntry;
+  const canComplete = canPick && walk.completedOrders.length > 0;
+  const pinnedActions =
+    canScan || canComplete ? (
+      <>
+        {canScan ? (
+          <Button
+            size="lg"
+            icon="camera"
+            label={t("business.picks.walk.scanToPick")}
+            onPress={() => router.push({ pathname: "/storage-card-scan", params: { pickOrders: ordersParam ?? "" } })}
+          />
+        ) : null}
+        {canComplete ? (
+          <Button
+            size="lg"
+            variant={canScan ? "secondary" : "primary"}
+            icon="send"
+            label={t("business.picks.complete", { count: walk.completedOrders.length })}
+            loading={actions.isCompleting}
+            onPress={() =>
+              actions.confirmComplete(walk.completedOrders, () => {
+                if (walk.completedOrders.length === walk.openOrders.length) router.back();
+              })
+            }
+          />
+        ) : null}
+      </>
+    ) : null;
+
   const markMissing = (scanId: string) => {
     const entry = walk.entries.find((candidate) => candidate.scanId === scanId);
     const order = entry ? orderOf(entry.orderGuid) : undefined;
@@ -59,23 +88,13 @@ export default function PickWalkScreen() {
   return (
     <Screen
       onRefresh={walk.refetch}
+      footer={walk.isLoading || walk.isError || total === 0 ? null : pinnedActions}
       header={
         <PageHeader
           title={title}
           subtitle={total > 0 ? progressText : null}
           onBack={() => router.back()}
-          actions={
-            <>
-              <BusinessTipsButton onPress={tips.open} />
-              {canPick && walk.nextEntry ? (
-                <IconButton
-                  icon="camera"
-                  accessibilityLabel={t("business.picks.walk.scanToPick")}
-                  onPress={() => router.push({ pathname: "/storage-card-scan", params: { pickOrders: ordersParam ?? "" } })}
-                />
-              ) : null}
-            </>
-          }
+          actions={<BusinessTipsButton onPress={tips.open} />}
         />
       }
     >
@@ -139,19 +158,6 @@ export default function PickWalkScreen() {
           ) : (
             <Callout tone="success" title={t("business.picks.walk.allPicked")} />
           )}
-          {canPick && walk.completedOrders.length > 0 ? (
-            <Button
-              size="lg"
-              icon="send"
-              label={t("business.picks.complete", { count: walk.completedOrders.length })}
-              loading={actions.isCompleting}
-              onPress={() =>
-                actions.confirmComplete(walk.completedOrders, () => {
-                  if (walk.completedOrders.length === walk.openOrders.length) router.back();
-                })
-              }
-            />
-          ) : null}
           {walk.stops.map((stop) => {
             const pickedInStop = stop.entries.filter((entry) => walk.pickedScanIds.has(entry.scanId)).length;
             const isDone = pickedInStop === stop.entries.length;

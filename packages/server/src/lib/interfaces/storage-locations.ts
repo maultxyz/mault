@@ -11,6 +11,14 @@ export interface StorageLocationRow {
   used_slots: number;
 }
 
+export interface StorageLocationSortRow {
+  guid: string;
+  name: string;
+  capacity: number | null;
+  last_used_at: Date | string | null;
+  used_slots: number;
+}
+
 export interface FillLocationSqlRow {
   id: number;
   guid: string;

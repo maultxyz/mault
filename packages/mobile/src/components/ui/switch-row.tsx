@@ -1,11 +1,11 @@
 import { Pressable, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { SwitchControl } from "@/components/ui/switch-control";
-import { SPACING } from "@/lib/constants/theme";
-import { DISABLED_OPACITY } from "@/lib/constants/ui";
+import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
+import { DISABLED_OPACITY, LIST_ROW_MIN_HEIGHT } from "@/lib/constants/ui";
 import type { SwitchRowProps } from "@/lib/interfaces/ui";
 
-export function SwitchRow({ title, description, value, onValueChange, disabled = false }: SwitchRowProps) {
+export function SwitchRow({ title, description, value, onValueChange, disabled = false, isListGroupRow = false }: SwitchRowProps) {
   return (
     <Pressable
       accessibilityRole="switch"
@@ -19,6 +19,7 @@ export function SwitchRow({ title, description, value, onValueChange, disabled =
         alignItems: "center",
         gap: SPACING.md,
         opacity: disabled ? DISABLED_OPACITY : 1,
+        ...(isListGroupRow ? { minHeight: LIST_ROW_MIN_HEIGHT, paddingHorizontal: SCREEN_GUTTER, paddingVertical: SPACING.sm } : null),
       }}
     >
       <View style={{ flex: 1, minWidth: 0 }}>

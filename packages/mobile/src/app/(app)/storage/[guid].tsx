@@ -288,6 +288,7 @@ export default function StorageLocationScreen() {
               onChange={setFilters}
               activeFilterCount={countActiveCardFilters(filters)}
               onClear={() => setFilters(EMPTY_CARD_FILTERS)}
+              breakdown={breakdown}
             />
             {selection.isSelecting ? (
               <CardSelectionBar

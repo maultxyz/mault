@@ -13,10 +13,11 @@ import { NumberInput } from "@/features/business/components/number-input";
 import { usePriceSource } from "@/hooks/use-price-source";
 import type { IntakeOfferEditorProps } from "@/lib/interfaces/business";
 import {
+  buylistOfferFor,
+  DEFAULT_BUYLIST_CONFIG,
   intakeOfferSchema,
   type IntakeOfferFormValues,
-} from "@/schemas/business.schema";
-import { buylistOfferFor, DEFAULT_BUYLIST_CONFIG } from "@magic-vault/shared";
+} from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconLoader2, IconPencil } from "@tabler/icons-react";
 import { useState } from "react";

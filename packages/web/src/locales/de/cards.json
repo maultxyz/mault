@@ -59,11 +59,6 @@
     "noListings": "Keine Angebote"
   },
   "cardDetailPanel": {
-    "quickActions": {
-      "share": "Teilen",
-      "move": "Verschieben",
-      "store": "Einlagern"
-    },
     "languagePrintingUnavailable": "Für diese Karte gibt es in der Kartendatenbank keine Druckversion in dieser Sprache ({{language}}).",
     "catalogCardRemovedTitle": "Karte nicht mehr im Katalog",
     "catalogCardRemovedDescription": "Die Karte, der dieses Exemplar zugeordnet war ({{name}}), wurde aus der Kartendatenbank entfernt, weil ihre Daten fehlerhaft waren. Suche die richtige Druckversion, damit Preis und Details aktuell bleiben.",
@@ -121,6 +116,15 @@
       "language": "Sprache"
     },
     "copyOf": "Exemplar {{index}} von {{count}}",
+    "thisCopy": "Dieses Exemplar",
+    "finish": "Veredelung",
+    "copy": "Exemplar",
+    "copyNumber": "{{index}} von {{count}}",
+    "location": "Ort",
+    "noTags": "Keine",
+    "needsReview": "Zu prüfen",
+    "noPrice": "Kein Preis",
+    "openImage": "Bild öffnen",
     "actions": "Kartenaktionen",
     "name": "Name",
     "moveToLocation": "In Lagerort verschieben",

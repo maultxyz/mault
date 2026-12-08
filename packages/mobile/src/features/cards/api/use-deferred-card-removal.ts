@@ -27,10 +27,12 @@ export function useDeferredCardRemoval(): (request: DeferredCardRemovalRequest) 
   const { showToast } = useToast();
 
   return useCallback(
-    function removeCardsWithUndo({ collectionGuid, scanIds }: DeferredCardRemovalRequest) {
+    function removeCardsWithUndo(request: DeferredCardRemovalRequest) {
+      const { collectionGuid, scanIds, message, onHidden, onRestored, onCommitted } = request;
       if (scanIds.length === 0) return;
       const snapshot = snapshotCardCaches(queryClient, collectionGuid);
       hideCardsInCaches(queryClient, collectionGuid, scanIds);
+      onHidden?.();
 
       const commitRemoval = async () => {
         try {
@@ -38,26 +40,29 @@ export function useDeferredCardRemoval(): (request: DeferredCardRemovalRequest) 
           else await removeCollectionCards(collectionGuid, scanIds);
         } catch {
           restoreCardCaches(queryClient, snapshot);
+          onRestored?.();
           showToast({
             message: t("cardDetail.removeFailed"),
             tone: "destructive",
-            action: { label: t("recovery.retry"), onPress: () => removeCardsWithUndo({ collectionGuid, scanIds }) },
+            action: { label: t("recovery.retry"), onPress: () => removeCardsWithUndo(request) },
           });
           return;
         }
         invalidateCollectionCards(queryClient, collectionGuid);
         void queryClient.invalidateQueries({ queryKey: ["collections"] });
+        onCommitted?.();
       };
 
       const pendingRemovalId = registerPendingCardRemoval(commitRemoval);
       showToast({
-        message: t("recovery.cardsRemoved", { count: scanIds.length }),
+        message: message ?? t("recovery.cardsRemoved", { count: scanIds.length }),
         durationMs: TOAST_UNDO_DURATION_MS,
         action: {
           label: t("recovery.undo"),
           onPress: () => {
             if (!cancelPendingCardRemoval(pendingRemovalId)) return;
             restoreCardCaches(queryClient, snapshot);
+            onRestored?.();
             AccessibilityInfo.announceForAccessibility(t("recovery.restored"));
           },
         },

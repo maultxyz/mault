@@ -4,6 +4,7 @@ import {
   CONDITION_MULTIPLIER_MIN,
   DEFAULT_CARD_CONDITION,
   DEFAULT_CONDITION_MULTIPLIERS,
+  PLAYED_CARD_CONDITIONS,
 } from "./constants/card-condition.constant";
 import type {
   CardCondition,
@@ -46,4 +47,11 @@ export function conditionFactor(
   multipliers: ConditionMultipliers = DEFAULT_CONDITION_MULTIPLIERS,
 ): number {
   return multipliers[toCardCondition(condition)] / 100;
+}
+
+export function isPlayedConditionsFilter(conditions: string[]): boolean {
+  return (
+    conditions.length === PLAYED_CARD_CONDITIONS.length &&
+    PLAYED_CARD_CONDITIONS.every((condition) => conditions.includes(condition))
+  );
 }

@@ -1,11 +1,10 @@
+import { MobileListRow } from "@/components/mobile-list-row";
 import { useBusinessAccess } from "@/features/business/api/use-business";
 import { MobileScannerBuy } from "@/features/business/components/mobile-scanner-buy";
 import { usePriceSource } from "@/hooks/use-price-source";
-import { MOBILE_SCAN_TEXT_ROW_CLASS } from "@/lib/constants/scanner";
 import type { MobileScanBuyRowProps } from "@/lib/interfaces/business";
-import { cn } from "@/lib/utils";
 import { bulkJobLabel, bulkJobPercent } from "@magic-vault/shared";
-import { IconChevronRight, IconCoins, IconPlus } from "@tabler/icons-react";
+import { IconCoins, IconPlus } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 export function MobileScanBuyRow({
@@ -25,14 +24,10 @@ export function MobileScanBuyRow({
         if (isRemoveModeActive) return null;
         if (acceptingBuy?.bulkJob) {
           return (
-            <button
-              type="button"
-              onClick={openSheet}
-              className={cn(MOBILE_SCAN_TEXT_ROW_CLASS, "text-xs font-medium")}
-            >
-              <IconCoins aria-hidden className="size-3.5" />
-              <span className="truncate">
-                {acceptingBuy.bulkJob.hasFailed
+            <MobileListRow
+              icon={<IconCoins />}
+              label={
+                acceptingBuy.bulkJob.hasFailed
                   ? t("common:bulkJobs.failedTitle", {
                       task: t(`common:bulkJobs.task.${bulkJobLabel(acceptingBuy.bulkJob)}`, {
                         name: acceptingBuy.customerName,
@@ -41,10 +36,10 @@ export function MobileScanBuyRow({
                   : t(`common:bulkJobs.running.${bulkJobLabel(acceptingBuy.bulkJob)}`, {
                       name: acceptingBuy.customerName,
                       percent: bulkJobPercent(acceptingBuy.bulkJob),
-                    })}
-              </span>
-              <IconChevronRight aria-hidden className="size-3" />
-            </button>
+                    })
+              }
+              onClick={openSheet}
+            />
           );
         }
         if (openBuy) {
@@ -63,28 +58,21 @@ export function MobileScanBuyRow({
                     name: openBuy.customerName,
                   });
           return (
-            <button
-              type="button"
+            <MobileListRow
+              icon={<IconCoins />}
+              label={label}
               disabled={isRunning}
               onClick={openSheet}
-              className={cn(MOBILE_SCAN_TEXT_ROW_CLASS, "text-xs font-medium")}
-            >
-              <IconCoins aria-hidden className="size-3.5" />
-              <span className="truncate">{label}</span>
-              {!isRunning && <IconChevronRight aria-hidden className="size-3" />}
-            </button>
+            />
           );
         }
         if (!canStartBuy || isRunning) return null;
         return (
-          <button
-            type="button"
+          <MobileListRow
+            icon={<IconPlus />}
+            label={t("intake.newTitle")}
             onClick={requestStart}
-            className={cn(MOBILE_SCAN_TEXT_ROW_CLASS, "text-xs font-medium")}
-          >
-            <IconPlus aria-hidden className="size-3.5" />
-            <span className="truncate">{t("intake.newTitle")}</span>
-          </button>
+          />
         );
       }}
     />

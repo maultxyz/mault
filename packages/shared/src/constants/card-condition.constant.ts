@@ -25,3 +25,7 @@ export const DEFAULT_ORG_PRICING: OrgPricing = {
   source: DEFAULT_PRICE_SOURCE,
   conditionMultipliers: DEFAULT_CONDITION_MULTIPLIERS,
 };
+
+export const PLAYED_CARD_CONDITIONS: CardCondition[] = CARD_CONDITIONS.filter(
+  (condition) => condition !== DEFAULT_CARD_CONDITION,
+);

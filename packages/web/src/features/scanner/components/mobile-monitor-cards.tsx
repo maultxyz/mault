@@ -23,6 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { CardViewOptionsDrawer } from "@/features/cards/components/card-view-options-drawer";
 import { ClearCardQueryButton } from "@/features/cards/components/clear-card-query-button";
 import { MobileCardTile } from "@/features/scanner/components/mobile-card-tile";
+import { MobileCardQuickFilterChips } from "@/features/collections/components/mobile-card-quick-filter-chips";
 import type { MobileMonitorCardsProps } from "@/lib/interfaces/scanner";
 import {
   IconCards,
@@ -189,6 +190,12 @@ export function MobileMonitorCards({
                 {t(`mobileMonitor.finishes.${finish}`)}
               </Button>
             ))}
+            <MobileCardQuickFilterChips
+              filters={filters}
+              onFiltersChange={setFilters}
+              sets={stats?.sets ?? []}
+              rarities={stats?.rarities ?? []}
+            />
           </div>
       </div>
 

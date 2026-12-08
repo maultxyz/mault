@@ -28,3 +28,5 @@ export const RASPBERRY_PI_SCAN_START_VALUES_KEY_PREFIX = "mault.raspberry-pi-sca
 export const SETUP_GUIDE_COMPLETED_KEY = "mault.setup-guide-completed";
 export const RECENT_SEARCHES_KEY = "mault.recent-searches";
 export const LIBRARY_COLLECTION_SORT_KEY = "mault.library-collection-sort";
+export const STORAGE_LOCATION_SORT_KEY = "mault.storage-location-sort";
+export const COLLECTION_CARD_VIEW_MODE_KEY = "mault.collection-card-view-mode";

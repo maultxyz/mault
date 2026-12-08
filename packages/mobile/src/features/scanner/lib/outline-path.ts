@@ -31,3 +31,11 @@ export function roundedContourPath(contour: CardContour, transform: CoverTransfo
   });
   return `${segments.join(" ")} Z`;
 }
+
+export function contourPerimeter(contour: CardContour, transform: CoverTransform): number {
+  const points = [contour.topLeft, contour.topRight, contour.bottomRight, contour.bottomLeft];
+  return points.reduce((total, point, index) => {
+    const next = points[(index + 1) % points.length];
+    return total + Math.hypot(next.x - point.x, next.y - point.y) * transform.scale;
+  }, 0);
+}

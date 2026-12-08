@@ -146,6 +146,14 @@ export function CardImageViewer({ visible, images, initialIndex = 0, onClose }: 
               />
             </View>
           ) : null}
+          {shown?.onDownload ? (
+            <IconButton
+              icon="download"
+              variant="camera"
+              accessibilityLabel={t("cardDetail.downloadPhoto")}
+              onPress={shown.onDownload}
+            />
+          ) : null}
           <IconButton icon="close" variant="camera" accessibilityLabel={t("cardImageViewer.close")} onPress={close} />
         </View>
       </GestureHandlerRootView>

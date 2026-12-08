@@ -1,3 +1,6 @@
+import { Platform } from "react-native";
+import type { ScanSaveState } from "@magic-vault/shared";
+import type { IconName } from "@/lib/interfaces/ui";
 import type { ScannerPauseReason, ScannerPhase, ScannerTip, ScanRemovalNoticeKind } from "@/lib/interfaces/scanner";
 import type { CardScanNoticeKind } from "@/lib/interfaces/storage";
 
@@ -89,7 +92,6 @@ export const LIVE_FRAME_TIMEOUT_MS = 1500;
 export const BATCH_SCAN_CORRECTION_SHEET_MAX_HEIGHT_RATIO = 0.9;
 export const CAMERA_MOUNT_SETTLE_MS = 400;
 
-export const SCAN_SAVED_STATUS_MS = 3000;
 export const SCAN_MODEL_DOWNLOAD_PROGRESS_STEP_PERCENT = 10;
 export const SCAN_MODEL_WARM_DELAY_MS = 2000;
 export const LIVE_DETECTION_MIN_GAP_MS = 120;
@@ -103,3 +105,21 @@ export const SCANNER_TIPS: ScannerTip[] = [
   { key: "sorter", icon: "sorter" },
 ];
 export const NOT_FOIL_OPTION_VALUE = "";
+
+export const CAMERA_CONTROL_SIZE = Platform.OS === "android" ? 48 : 44;
+export const CAMERA_NOTICE_STACK_VISIBLE_LIMIT = 2;
+export const SCAN_RESULT_PANEL_ART_WIDTH = 52;
+export const SCAN_RESULT_ALTERNATIVE_ART_WIDTH = 40;
+export const HOLD_STILL_TRACK_OPACITY = 0.35;
+export const HOLD_STILL_PULSE_MS = 600;
+export const HOLD_STILL_PULSE_MIN_OPACITY = 0.45;
+export const IDENTIFYING_PHASES: ScannerPhase[] = ["capturing", "identifying"];
+export const SORTER_MOVING_PHASES: ScannerPhase[] = ["feeding", "capturing", "identifying", "routing"];
+export const SCAN_SAVE_STATE_ICONS = {
+  saving: "upload",
+  saved: "success",
+  queued: "offline",
+  failed: "error",
+  notSaved: "info",
+  removed: "trash",
+} as const satisfies Record<ScanSaveState, IconName>;

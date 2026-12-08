@@ -1,4 +1,6 @@
+import { CardImage } from "@/components/card-image";
 import { Callout } from "@/components/callout";
+import { ListSearchInput } from "@/components/list-search-input";
 import { BusinessTour } from "@/features/business/components/business-tour";
 import { BUSINESS_SALES_TOUR } from "@/features/business/lib/business-tours";
 import { CompactPrice } from "@/components/compact-value";
@@ -30,12 +32,13 @@ import {
   salesReportQueryOptions,
 } from "@/features/business/api/business";
 import { useBusinessAccess } from "@/features/business/api/use-business";
-import { BusinessOverviewBackButton } from "@/features/business/components/business-overview-back-button";
+import { BusinessMobileSectionTabs } from "@/features/business/components/business-mobile-section-tabs";
 import { BusinessUpgradeCallout } from "@/features/business/components/business-upgrade-callout";
 import { formatDateTime } from "@/features/business/lib/format";
 import { salesReportFiltersFrom } from "@/features/business/lib/sales-report";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { downloadBlob } from "@/lib/download";
+import { catalogCardPath } from "@/lib/constants/search";
 import {
   intakeLotPath,
   SALES_SKELETON_COLUMNS,
@@ -56,6 +59,8 @@ import { toServerPagination } from "@/lib/pagination";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import {
+  BUSINESS_LIST_SEARCH_MAX_LENGTH,
+  BUSINESS_LIST_SEARCH_PARAM,
   formatPriceInCurrency,
   SALES_REPORT_BUY_PARAM,
   SALES_REPORT_FROM_PARAM,
@@ -175,8 +180,20 @@ function SalesReportMobileList({ report, showsCosts }: SalesReportListProps) {
     <ul className={MOBILE_LIST_CLASS}>
       {report.items.map((sale) => (
         <li key={sale.guid} className="flex items-start gap-3 py-3">
+          <span className="aspect-[2.5/3.5] w-11 shrink-0 overflow-hidden rounded-sm">
+            <CardImage src={sale.imageUrl ?? undefined} alt="" />
+          </span>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <SaleCardLabel sale={sale} />
+            {sale.gameKey ? (
+              <Link
+                to={catalogCardPath(sale.gameKey, sale.cardId, "")}
+                className="min-w-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <SaleCardLabel sale={sale} />
+              </Link>
+            ) : (
+              <SaleCardLabel sale={sale} />
+            )}
             <span className="truncate text-xs text-foreground/70">
               {formatDateTime(sale.soldAt)} · {t(`sales.channels.${sale.channel}`)}
             </span>
@@ -223,7 +240,7 @@ function SalesReportBody({ filters }: SalesReportBodyProps) {
         {isMobile ? (
           <MobileListSkeleton
             rows={SALES_TABLE_SKELETON_ROWS}
-            leading="none"
+            leading="thumbnail"
             hasTrailing
             rowClassName="py-3"
           />
@@ -291,7 +308,13 @@ function SalesReportBody({ filters }: SalesReportBodyProps) {
             : []),
         ]}
       />
-      {data.items.length === 0 ? (
+      {data.items.length === 0 && filters.search ? (
+        <EmptyState
+          icon={IconReceipt}
+          title={t("search.noResultsTitle")}
+          description={t("search.noResultsDescription", { query: filters.search })}
+        />
+      ) : data.items.length === 0 ? (
         <EmptyState
           icon={IconReceipt}
           title={t("sales.emptyTitle")}
@@ -360,6 +383,14 @@ export function SalesReportPage() {
 
   const filterBar = (
     <div data-tour="sales-filters" className="flex flex-wrap items-end gap-3 md:gap-2">
+      <div className="w-full md:w-auto">
+        <ListSearchInput
+          value={filters.search}
+          onChange={(value) => setParam(BUSINESS_LIST_SEARCH_PARAM, value.trim() || null)}
+          placeholder={t("search.salesPlaceholder")}
+          maxLength={BUSINESS_LIST_SEARCH_MAX_LENGTH}
+        />
+      </div>
       <div className="flex flex-col gap-1">
         <Label htmlFor="sales-from" className="text-control">
           {t("sales.from")}
@@ -428,7 +459,10 @@ export function SalesReportPage() {
             <BusinessTour tour={BUSINESS_SALES_TOUR} className={MOBILE_CIRCLE_BUTTON_CLASS} />
           }
         >
-          {exportButton}
+          <div className="flex flex-col gap-2">
+            {exportButton}
+            <BusinessMobileSectionTabs view="sales" />
+          </div>
         </MobilePageHeader>
       ) : (
         <BusinessPageHeader
@@ -443,7 +477,6 @@ export function SalesReportPage() {
         />
       )}
       <div className="flex w-full flex-col gap-4 p-4 md:gap-2 md:px-3 md:py-2">
-        {isMobile && <BusinessOverviewBackButton />}
         {content}
       </div>
     </div>

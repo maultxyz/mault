@@ -26,6 +26,8 @@ export interface CollectionCardTileProps {
   onToggleSelected?: (item: GroupedScannedCard) => void;
 }
 
+export type CollectionCardListRowProps = Omit<CollectionCardTileProps, "width" | "showsListingState" | "showsRouteReasons" | "showsPriceChangeSinceScan">;
+
 export interface CollectionUnmatchedTileProps {
   entry: InlineUnmatchedCard;
   width: number;
@@ -106,13 +108,23 @@ export interface CardQuickFiltersProps {
   onChange: (filters: CardFilters) => void;
   activeFilterCount: number;
   onClear: () => void;
+  breakdown?: StatsBreakdown | null;
+}
+
+export type CardQuickFilterPicker = "sets" | "rarities";
+
+export interface CollectionStatsLineProps {
+  totalValue: string | null;
+  uniqueCount: number;
+  mostValuable: { name: string; price: string } | null;
+  onSearchCard: (name: string) => void;
 }
 
 export interface FilterChipProps {
   label: string;
   accessibilityLabel?: string;
   selected: boolean;
-  selectionRole?: "checkbox" | "radio";
+  selectionRole?: "checkbox" | "radio" | "button";
   swatch?: string;
   onPress: () => void;
 }

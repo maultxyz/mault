@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { router, useIsFocused } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, Alert, StyleSheet, View } from "react-native";
 import { TabBottomSafeAreaView } from "@/components/ui/tab-bottom-safe-area-view";
@@ -14,6 +14,9 @@ import {
   bulkJobPercent,
   type IntakeLot,
   listScannerControlActions,
+  scanPanelAlternatives,
+  summarizeScanSession,
+  type PlayingCardWithDistance,
 } from "@magic-vault/shared";
 import {
   Camera,
@@ -39,6 +42,7 @@ import { useScannerQrWatcher } from "@/features/scanner/api/use-scanner-qr-watch
 import { useOpenOrderPick } from "@/features/business/api/use-open-order-pick";
 import { useOpenBuy } from "@/features/business/api/use-open-buy";
 import { useCanStartBuy } from "@/features/business/api/use-can-start-buy";
+import { ScanBuyChip } from "@/features/business/components/scan-buy-chip";
 import { ScanBuySheet } from "@/features/business/components/scan-buy-sheet";
 import { BusinessTipsSheet } from "@/features/business/components/business-tips-sheet";
 import { useBusinessTips } from "@/features/business/lib/use-business-tips";
@@ -53,17 +57,17 @@ import { useScanResultAnnouncements } from "@/features/scanner/api/use-scan-resu
 import { useScanLiveActivity } from "@/features/scanner/api/use-scan-live-activity";
 import { useScanStatusAnnouncements } from "@/features/scanner/api/use-scan-status-announcements";
 import { CameraTextRow } from "@/features/scanner/components/camera-text-row";
-import { ScanSessionThumbnail } from "@/features/scanner/components/scan-session-thumbnail";
-import { BinBadge } from "@/features/scanner/components/bin-badge";
+import { CameraNoticeStack } from "@/features/scanner/components/camera-notice-stack";
+import { ScanSessionBar } from "@/features/scanner/components/scan-session-bar";
+import { ScanTargetSheet } from "@/features/scanner/components/scan-target-sheet";
 import { CameraEmptyStateFrame } from "@/features/scanner/components/camera-empty-state-frame";
 import { CameraNotice } from "@/features/scanner/components/camera-notice";
 import { CameraPermissionEmptyState } from "@/features/scanner/components/camera-permission-empty-state";
 import { LiveCardOutline } from "@/features/scanner/components/live-card-outline";
 import { ScanOptionsSheet } from "@/features/scanner/components/scan-options-sheet";
-import { ScanResultChip } from "@/features/scanner/components/scan-result-chip";
+import { ScanResultPanel } from "@/features/scanner/components/scan-result-panel";
 import { ScanRemovalQueueSheet } from "@/features/scanner/components/scan-removal-queue-sheet";
 import { ScanTipsSheet } from "@/features/scanner/components/scan-tips-sheet";
-import { UnmatchedScanNotice } from "@/features/scanner/components/unmatched-scan-notice";
 import { ScannerControlsSheet } from "@/features/scanner/components/scanner-controls-sheet";
 import { SessionScansSheet } from "@/features/scanner/components/session-scans-sheet";
 import { ShutterButton } from "@/features/scanner/components/shutter-button";
@@ -75,25 +79,29 @@ import { usePricing } from "@/hooks/use-pricing";
 import { useTheme } from "@/hooks/use-theme";
 import {
   ANY_SET_OPTION,
+  CAMERA_CONTROL_SIZE,
   CAPTURE_TARGET_RESOLUTION,
   CARD_SET_PICKER_LIMIT,
+  IDENTIFYING_PHASES,
   LIVE_DETECTION_PAUSED_PHASES,
   NOT_FOIL_OPTION_VALUE,
   PAUSE_TONES,
   RUNNING_PHASES,
   SCAN_REMOVAL_NOTICE_TONES,
-  SCAN_SAVED_STATUS_MS,
+  SORTER_MOVING_PHASES,
 } from "@/lib/constants/scanner";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
-import { CAMERA_BOTTOM_SCRIM_GRADIENT, CAMERA_TOP_SCRIM_GRADIENT, MIN_TOUCH_TARGET } from "@/lib/constants/ui";
-import { cardArtSources } from "@/lib/card-art";
+import { CAMERA_BOTTOM_SCRIM_GRADIENT, CAMERA_TOP_SCRIM_GRADIENT } from "@/lib/constants/ui";
 import { SCANNER_QR_REPEAT_MS } from "@/lib/constants/phone-camera";
 import { useCameraMountReady } from "@/hooks/use-camera-mount-ready";
 import { useIsOnline } from "@/hooks/use-is-online";
 import { SCAN_TIPS_SEEN_KEY } from "@/lib/constants/storage-keys";
-import type { UnmatchedScanRecovery } from "@/lib/interfaces/scanner";
+import type { CameraNoticeStackItem, ScanFeedEntry, ScanTargetSheetRow } from "@/lib/interfaces/scanner";
 import { readKv, writeKv } from "@/lib/storage/kv";
 import { useOpenStorageLabel } from "@/features/storage/api/use-open-storage-label";
+import { useCardCorrection } from "@/features/cards/api/use-card-correction";
+import { useDeferredCardRemoval } from "@/features/cards/api/use-deferred-card-removal";
+import { usePendingSaves } from "@/features/scanner/api/use-pending-saves";
 
 export default function ScanScreen() {
   const { t } = useTranslation();
@@ -116,6 +124,7 @@ export default function ScanScreen() {
       ? `${presetPicker.label} · ${t(`rules.modes.${activePresetMode}.title`)}`
       : presetPicker.label;
   const [collectionPickerOpen, setCollectionPickerOpen] = useState(false);
+  const [targetSheetOpen, setTargetSheetOpen] = useState(false);
   const [destinationPickerOpen, setDestinationPickerOpen] = useState(false);
   const scanDestination = useScanDestination();
   const destinationLabel = sorter.isReady
@@ -125,7 +134,8 @@ export default function ScanScreen() {
       : scanDestination.storageLocation
         ? t("scan.destination.storageChip", { name: scanDestination.storageLocation.name })
         : t("scan.destination.noLocationChip");
-  const { format: formatPrice } = usePricing();
+  const pricing = usePricing();
+  const formatPrice = pricing.format;
   const openBuy = useOpenBuy(collection?.guid ?? null);
   const canStartBuy = useCanStartBuy(collection?.guid ?? null);
   const [buySheetOpen, setBuySheetOpen] = useState(false);
@@ -290,7 +300,6 @@ export default function ScanScreen() {
   useEffect(() => {
     if (!cameraIsAvailable && sessionIsRunning) pauseSession();
   }, [cameraIsAvailable, sessionIsRunning, pauseSession]);
-  const lastBin = sorter.isReady ? undefined : session.feed[0]?.binNumber;
   const [tipsOpen, setTipsOpen] = useState(() => readKv(SCAN_TIPS_SEEN_KEY) !== "true");
   const closeTips = () => {
     setTipsOpen(false);
@@ -304,30 +313,22 @@ export default function ScanScreen() {
     "scanBuy",
     (showsOpenBuyLine || showsStartBuyLine) && !tipsOpen && !session.isRunning,
   );
-  const [unmatchedRecovery, setUnmatchedRecovery] = useState<UnmatchedScanRecovery | null>(null);
-  const [savedCardName, setSavedCardName] = useState<string | null>(null);
   const latestFeedEntry = session.feed[0];
-  const handledFeedScanIdRef = useRef(latestFeedEntry?.scanId);
-  useEffect(() => {
-    if (!latestFeedEntry || latestFeedEntry.scanId === handledFeedScanIdRef.current) return;
-    handledFeedScanIdRef.current = latestFeedEntry.scanId;
-    if (latestFeedEntry.card) {
-      setUnmatchedRecovery(null);
-      setSavedCardName(latestFeedEntry.card.name);
-      return;
-    }
-    if (!sorter.isReady && collection) {
-      setUnmatchedRecovery({ scanId: latestFeedEntry.scanId, collectionGuid: collection.guid });
-    }
-  }, [latestFeedEntry, sorter.isReady, collection]);
-  useEffect(() => {
-    if (!savedCardName) return;
-    const timer = setTimeout(() => setSavedCardName(null), SCAN_SAVED_STATUS_MS);
-    return () => clearTimeout(timer);
-  }, [savedCardName, latestFeedEntry?.scanId]);
-  useEffect(() => {
-    if (!focused) setUnmatchedRecovery(null);
-  }, [focused]);
+  const [alternativesOpenScanId, setAlternativesOpenScanId] = useState<string | null>(null);
+  const [swappingScanId, setSwappingScanId] = useState<string | null>(null);
+  const { pendingCount } = usePendingSaves();
+  const removeCardsWithUndo = useDeferredCardRemoval();
+  const cardCorrection = useCardCorrection(latestFeedEntry?.collectionGuid ?? collection?.guid ?? "");
+  const { priceOf } = pricing;
+  const sessionSummary = useMemo(
+    () =>
+      summarizeScanSession(
+        session.feed.map((entry) => ({ entry, isMatched: entry.card !== null, saveState: entry.saveState })),
+        ({ entry }) =>
+          entry.card ? priceOf(entry.card, { isFoil: !!entry.isFoil, foilType: entry.foilType }, entry.condition) : null,
+      ),
+    [session.feed, priceOf],
+  );
   const scanModeLabel = sorter.isReady
     ? t("scan.status.modes.sorter")
     : session.removal.isActive
@@ -337,11 +338,9 @@ export default function ScanScreen() {
         : t("scan.status.modes.scanOnce");
   const statusText = [
     scanModeLabel,
-    savedCardName
-      ? t("scan.status.saved", { name: savedCardName })
-      : session.phase === "loading-models" && session.modelDownloadPercent != null
-        ? t("scan.status.downloadingModels", { percent: session.modelDownloadPercent })
-        : t(`scan.phase.${session.phase}`),
+    session.phase === "loading-models" && session.modelDownloadPercent != null
+      ? t("scan.status.downloadingModels", { percent: session.modelDownloadPercent })
+      : t(`scan.phase.${session.phase}`),
     ...(isOnline ? [] : [t("scan.status.offline")]),
   ].join(" · ");
   useScanStatusAnnouncements(session.phase, statusText);
@@ -354,10 +353,6 @@ export default function ScanScreen() {
     lastBinNumber: session.feed[0]?.binNumber ?? null,
   });
   const [sessionOpen, setSessionOpen] = useState(false);
-  const lastMatchedFeedEntry = session.feed.find((entry) => entry.card);
-  const sessionThumbnailArt = lastMatchedFeedEntry?.card
-    ? cardArtSources(lastMatchedFeedEntry.card.image)
-    : { imageUrl: session.feed[0]?.capturedImageUrl ?? null, placeholderUrl: null };
   const [controlsOpen, setControlsOpen] = useState(false);
   const [removalQueueOpen, setRemovalQueueOpen] = useState(false);
   const [removalBinPickerOpen, setRemovalBinPickerOpen] = useState(false);
@@ -383,6 +378,7 @@ export default function ScanScreen() {
   const startsHandScanAutomatically = session.handScanActive && !sorter.isConnected && !session.removal.isEnabled;
   const isAnySheetOpen =
     tipsOpen ||
+    targetSheetOpen ||
     scanBuyTips.isOpen ||
     collectionPickerOpen ||
     destinationPickerOpen ||
@@ -397,13 +393,13 @@ export default function ScanScreen() {
     controlsOpen ||
     removalQueueOpen ||
     removalBinPickerOpen;
-  const [isHandScanHeldForSheet, setIsHandScanHeldForSheet] = useState(false);
+  const [isHandScanHeldForInterruption, setIsHandScanHeldForInterruption] = useState(false);
   const pauseScanSession = session.pause;
   const startScanSession = session.start;
   const holdsHandScanForSheet = isAnySheetOpen && startsHandScanAutomatically && session.isRunning;
   useEffect(() => {
     if (!holdsHandScanForSheet) return;
-    setIsHandScanHeldForSheet(true);
+    setIsHandScanHeldForInterruption(true);
     pauseScanSession();
   }, [holdsHandScanForSheet, pauseScanSession]);
   const beginsHandScanNow =
@@ -412,12 +408,74 @@ export default function ScanScreen() {
     startsHandScanAutomatically &&
     session.canStart &&
     !isAnySheetOpen &&
-    (session.pauseReason === null || isHandScanHeldForSheet);
+    (session.pauseReason === null || isHandScanHeldForInterruption);
   useEffect(() => {
     if (!beginsHandScanNow) return;
-    setIsHandScanHeldForSheet(false);
+    setIsHandScanHeldForInterruption(false);
     startScanSession();
   }, [beginsHandScanNow, startScanSession]);
+  const holdHandScanWhileAway = () => {
+    if (!session.isRunning) return;
+    if (startsHandScanAutomatically) setIsHandScanHeldForInterruption(true);
+    session.pause();
+  };
+  const openCardDetail = (entry: ScanFeedEntry) => {
+    holdHandScanWhileAway();
+    router.push({ pathname: "/card/[scanId]", params: { scanId: entry.scanId, guid: entry.collectionGuid } });
+  };
+  const fixScan = (entry: ScanFeedEntry) => {
+    const showsStripFirst =
+      entry.alternatives.length > 0 && !entry.lowConfidence && alternativesOpenScanId !== entry.scanId;
+    if (showsStripFirst) {
+      setAlternativesOpenScanId(entry.scanId);
+      return;
+    }
+    openCardDetail(entry);
+  };
+  const undoScan = (entry: ScanFeedEntry) => {
+    const card = entry.card;
+    if (!card) return;
+    removeCardsWithUndo({
+      collectionGuid: entry.collectionGuid,
+      scanIds: [entry.scanId],
+      message:
+        entry.binNumber != null
+          ? t("scan.panel.removedFromBin", { name: card.name, bin: entry.binNumber })
+          : t("scan.panel.removed", { name: card.name }),
+      onHidden: () => session.updateFeedEntry(entry.scanId, { saveState: "removed" }),
+      onRestored: () => session.updateFeedEntry(entry.scanId, { saveState: "saved" }),
+    });
+  };
+  const swapToAlternative = async (entry: ScanFeedEntry, alternative: PlayingCardWithDistance) => {
+    const card = entry.card;
+    if (!card) return;
+    setSwappingScanId(entry.scanId);
+    try {
+      await cardCorrection.correct(
+        {
+          scanId: entry.scanId,
+          card,
+          scannedAt: entry.scannedAt,
+          binNumber: entry.binNumber,
+          isFoil: entry.isFoil,
+          foilType: entry.foilType,
+          condition: entry.condition,
+        },
+        alternative,
+      );
+      session.updateFeedEntry(entry.scanId, {
+        card: { ...alternative, distance: 0, confidence: 1 },
+        lowConfidence: false,
+        alternatives: scanPanelAlternatives(alternative, [card, ...entry.alternatives]),
+      });
+      setAlternativesOpenScanId(null);
+      AccessibilityInfo.announceForAccessibility(t("scan.panel.swapped", { name: alternative.name }));
+    } catch {
+      showToast({ message: t("scan.panel.swapFailed"), tone: "destructive" });
+    } finally {
+      setSwappingScanId(null);
+    }
+  };
   const explainSorterSessionLock = () => showToast({ message: t("scan.pauseToChange") });
   const canScanOnce = !!collection && !session.modelError && session.phase !== "loading-models";
   const phaseColor =
@@ -467,15 +525,7 @@ export default function ScanScreen() {
     );
   }
 
-  const notice = session.modelError ? (
-    <CameraNotice
-      tone="destructive"
-      title={t("scan.modelErrorTitle")}
-      description={session.modelError}
-      actionLabel={t("recovery.retry")}
-      onAction={session.retryModelLoad}
-    />
-  ) : !collection && collectionsQuery.isPending ? null : !collection && collectionsQuery.isError ? (
+  const collectionNotice = !collection && collectionsQuery.isPending ? null : !collection && collectionsQuery.isError ? (
     <CameraNotice
       tone="destructive"
       title={t("collections.loadFailed")}
@@ -498,24 +548,8 @@ export default function ScanScreen() {
       actionLabel={t("scan.chooseCollection")}
       onAction={() => setCollectionPickerOpen(true)}
     />
-  ) : presetPicker.isError ? (
-    <CameraNotice tone="destructive" title={t("rules.activateFailed")} />
-  ) : sorter.notice ? (
-    <CameraNotice
-      tone="warning"
-      title={t("sorter.restarted.title")}
-      description={t(`sorter.resetReasons.${sorter.notice.reason}`)}
-      actionLabel={t("common.dismiss")}
-      onAction={sorter.dismissNotice}
-    />
-  ) : session.controlCardNotice ? (
-    <CameraNotice
-      key={session.controlCardNotice.noticeId}
-      tone="success"
-      title={t("scan.controlCards.applied")}
-      description={controlCardDescription}
-    />
-  ) : pauseNotice && emergencyStopped ? (
+  ) : null;
+  const pauseReasonNotice = !pauseNotice ? null : emergencyStopped ? (
     <CameraNotice
       tone={PAUSE_TONES["emergency-stop"]}
       title={t("scan.pause.emergency-stop.title")}
@@ -523,14 +557,14 @@ export default function ScanScreen() {
       actionLabel={resettingSorter ? undefined : t("scan.pause.emergency-stop.reset")}
       onAction={() => void resetSorter()}
     />
-  ) : pauseNotice && (session.pauseReason === "bin-full" || emptiesCompletePacks) && markFullBinsEmptyFailed ? (
+  ) : (session.pauseReason === "bin-full" || emptiesCompletePacks) && markFullBinsEmptyFailed ? (
     <CameraNotice
       tone="destructive"
       title={t("scan.emptyBin.failed")}
       actionLabel={t("recovery.retry")}
       onAction={markFullBinsEmpty}
     />
-  ) : pauseNotice && session.pauseReason ? (
+  ) : session.pauseReason ? (
     <CameraNotice
       tone={PAUSE_TONES[session.pauseReason]}
       title={t(`scan.pause.${session.pauseReason}.title`)}
@@ -542,40 +576,183 @@ export default function ScanScreen() {
           }
         : {})}
     />
-  ) : unmatchedRecovery ? (
-    <UnmatchedScanNotice
-      canRetry={!sorterDriven && canScanOnce && !RUNNING_PHASES.includes(session.phase)}
-      onRetry={() => {
-        setUnmatchedRecovery(null);
-        session.scanOnce();
-      }}
-      onSearchByName={() => {
-        const recovery = unmatchedRecovery;
-        setUnmatchedRecovery(null);
-        if (session.isRunning) session.pause();
-        router.push({ pathname: "/unmatched-card", params: { guid: recovery.collectionGuid, scanId: recovery.scanId } });
-      }}
-      onSkip={() => setUnmatchedRecovery(null)}
-    />
-  ) : removalNotice ? (
-    <CameraNotice
-      key={removalNotice.noticeId}
-      tone={SCAN_REMOVAL_NOTICE_TONES[removalNotice.kind]}
-      title={t(`scan.removal.notice.${removalNotice.kind}`, {
-        name: removalNotice.cardName ?? "",
-        count: removalNotice.removedCount ?? 0,
-      })}
-    />
-  ) : session.retainedSettingsNotice ? (
-    <CameraNotice
-      key={session.retainedSettingsNotice.noticeId}
-      tone="info"
-      title={t("scan.retainedSettings.title")}
-      description={retainedSettingsDescription}
-      actionLabel={t("scan.retainedSettings.reset")}
-      onAction={session.resetScanSettings}
-    />
   ) : null;
+  const notices: CameraNoticeStackItem[] = [
+    session.modelError
+      ? {
+          key: "model-error",
+          element: (
+            <CameraNotice
+              tone="destructive"
+              title={t("scan.modelErrorTitle")}
+              description={session.modelError}
+              actionLabel={t("recovery.retry")}
+              onAction={session.retryModelLoad}
+            />
+          ),
+        }
+      : null,
+    pauseReasonNotice ? { key: `pause-${session.pauseReason}`, element: pauseReasonNotice } : null,
+    collectionNotice ? { key: "collection", element: collectionNotice } : null,
+    collection && presetPicker.isError
+      ? { key: "preset", element: <CameraNotice tone="destructive" title={t("rules.activateFailed")} /> }
+      : null,
+    collection && sorter.notice
+      ? {
+          key: "sorter-restarted",
+          element: (
+            <CameraNotice
+              tone="warning"
+              title={t("sorter.restarted.title")}
+              description={t(`sorter.resetReasons.${sorter.notice.reason}`)}
+              actionLabel={t("common.dismiss")}
+              onAction={sorter.dismissNotice}
+            />
+          ),
+        }
+      : null,
+    collection && session.controlCardNotice
+      ? {
+          key: session.controlCardNotice.noticeId,
+          element: <CameraNotice tone="success" title={t("scan.controlCards.applied")} description={controlCardDescription} />,
+        }
+      : null,
+    collection && removalNotice
+      ? {
+          key: removalNotice.noticeId,
+          element: (
+            <CameraNotice
+              tone={SCAN_REMOVAL_NOTICE_TONES[removalNotice.kind]}
+              title={t(`scan.removal.notice.${removalNotice.kind}`, {
+                name: removalNotice.cardName ?? "",
+                count: removalNotice.removedCount ?? 0,
+              })}
+            />
+          ),
+        }
+      : null,
+    collection && session.retainedSettingsNotice
+      ? {
+          key: session.retainedSettingsNotice.noticeId,
+          element: (
+            <CameraNotice
+              tone="info"
+              title={t("scan.retainedSettings.title")}
+              description={retainedSettingsDescription}
+              actionLabel={t("scan.retainedSettings.reset")}
+              onAction={session.resetScanSettings}
+            />
+          ),
+        }
+      : null,
+  ].filter((notice) => notice !== null);
+
+  const closeTargetSheetAnd = (next: () => void) => () => {
+    setTargetSheetOpen(false);
+    next();
+  };
+  const targetRows: ScanTargetSheetRow[] = collection
+    ? [
+        {
+          key: "collection",
+          icon: "collections",
+          title: t("scan.target.collection"),
+          value: collection.name,
+          onPress: closeTargetSheetAnd(
+            isSorterSessionRunning ? explainSorterSessionLock : () => setCollectionPickerOpen(true),
+          ),
+        },
+        ...(!session.removal.isEnabled
+          ? [
+              {
+                key: "destination",
+                icon: scanDestination.sortsCards ? ("rules" as const) : ("storage" as const),
+                title: t("scan.target.destination"),
+                value: destinationLabel,
+                onPress: sorter.isReady
+                  ? undefined
+                  : closeTargetSheetAnd(
+                      isSorterSessionRunning ? explainSorterSessionLock : () => setDestinationPickerOpen(true),
+                    ),
+              },
+            ]
+          : []),
+        ...(openBuy && openBuyLabel && showsOpenBuyLine
+          ? [
+              {
+                key: "buy",
+                icon: "coins" as const,
+                title: t("scan.target.buy"),
+                value: openBuyLabel,
+                onPress: closeTargetSheetAnd(
+                  isSorterSessionRunning ? explainSorterSessionLock : () => openBuySheet(openBuy),
+                ),
+              },
+            ]
+          : []),
+        ...(finishedBuy && !openBuy && !session.removal.isEnabled
+          ? [
+              {
+                key: "finished-buy",
+                icon: "check" as const,
+                title: t("scan.target.buy"),
+                value: t("bulkJobs.finished.intakeAccept", { name: finishedBuy.customerName }),
+                onPress: closeTargetSheetAnd(() => {
+                  const guid = finishedBuy.guid;
+                  setFinishedBuy(null);
+                  router.push({ pathname: "/business/intake/[guid]", params: { guid } });
+                }),
+              },
+            ]
+          : []),
+        ...(showsStartBuyLine
+          ? [
+              {
+                key: "start-buy",
+                icon: "plus" as const,
+                title: t("scan.buy.start"),
+                onPress: closeTargetSheetAnd(() =>
+                  router.push({ pathname: "/business/intake-new", params: { collectionGuid: collection.guid } }),
+                ),
+              },
+            ]
+          : []),
+        ...(showRemovalChip
+          ? [
+              {
+                key: "removal-queue",
+                icon: "trash" as const,
+                title: t("scan.target.removalQueue"),
+                value: t("scan.removal.queued", { count: session.removal.entries.length }),
+                onPress: closeTargetSheetAnd(() => setRemovalQueueOpen(true)),
+              },
+            ]
+          : []),
+        ...(session.removal.isEnabled && sorter.isConnected && removalBinLabel
+          ? [
+              {
+                key: "removal-bin",
+                icon: "sorter" as const,
+                title: t("scan.target.removalBin"),
+                value: removalBinLabel,
+                onPress: closeTargetSheetAnd(() => setRemovalBinPickerOpen(true)),
+              },
+            ]
+          : []),
+      ]
+    : [];
+  const targetSummary = collection
+    ? [
+        collection.name,
+        session.removal.isEnabled
+          ? t("scan.removal.queued", { count: session.removal.entries.length })
+          : destinationLabel,
+      ].join(" · ")
+    : t("scan.chooseCollection");
+  const showsEmergencyStop =
+    sorter.isConnected && !emergencyStopped && (session.isRunning || SORTER_MOVING_PHASES.includes(session.phase));
+  const showsScanPanel = !!latestFeedEntry && !!collection && !session.removal.isActive;
+  const formattedSessionValue = sessionSummary.value != null ? formatPrice(sessionSummary.value) : null;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.camera }}>
@@ -612,6 +789,8 @@ export default function ScanScreen() {
           isActive={isLiveDetectionActive}
           isPaused={LIVE_DETECTION_PAUSED_PHASES.includes(session.phase)}
           color={colors.primary}
+          holdStillProgress={session.isRunning && session.handScanActive ? session.holdStillProgress : null}
+          isIdentifying={IDENTIFYING_PHASES.includes(session.phase)}
           onDetection={session.trackLiveCorners}
           onLiveFrame={scannerQr.inspectLiveFrame}
         />
@@ -627,93 +806,40 @@ export default function ScanScreen() {
           experimental_backgroundImage: CAMERA_TOP_SCRIM_GRADIENT,
         }}
       >
-        <View pointerEvents="box-none" style={{ flexDirection: "row", alignItems: "flex-start", gap: SPACING.sm }}>
-          <View pointerEvents="box-none" style={{ flex: 1, minWidth: 0, gap: SPACING.sm }}>
+        <View pointerEvents="box-none" style={{ flexDirection: "row", alignItems: "center", gap: SPACING.sm }}>
+          <View pointerEvents="box-none" style={{ flex: 1, minWidth: 0 }}>
             <CameraTextRow
               emphasis="title"
-              label={collection ? collection.name : t("scan.chooseCollection")}
+              icon={session.removal.isEnabled ? "trash" : undefined}
+              label={targetSummary}
               accessibilityLabel={
-                collection ? t("scan.scanningInto", { name: collection.name }) : t("scan.chooseCollection")
+                collection ? `${t("scan.target.title")}: ${targetSummary}` : t("scan.chooseCollection")
               }
               onPress={
-                isSorterSessionRunning
-                  ? explainSorterSessionLock
+                collection
+                  ? () => setTargetSheetOpen(true)
                   : collections.length === 0 && !collectionsQuery.isPending
                     ? () => router.push("/collection-new")
                     : () => setCollectionPickerOpen(true)
               }
             />
-            {collection && !session.removal.isEnabled ? (
-              <CameraTextRow
-                icon={scanDestination.sortsCards ? "rules" : "storage"}
-                label={destinationLabel}
-                onPress={
-                  sorter.isReady
-                    ? undefined
-                    : isSorterSessionRunning
-                      ? explainSorterSessionLock
-                      : () => setDestinationPickerOpen(true)
-                }
-              />
-            ) : null}
-            {openBuy && openBuyLabel && showsOpenBuyLine ? (
-              <CameraTextRow
-                icon="coins"
-                label={openBuyLabel}
-                onPress={isSorterSessionRunning ? explainSorterSessionLock : () => openBuySheet(openBuy)}
-              />
-            ) : null}
-            {finishedBuy && !openBuy && !session.removal.isEnabled ? (
-              <CameraTextRow
-                icon="check"
-                label={t("bulkJobs.finished.intakeAccept", { name: finishedBuy.customerName })}
-                onPress={() => {
-                  const guid = finishedBuy.guid;
-                  setFinishedBuy(null);
-                  router.push({ pathname: "/business/intake/[guid]", params: { guid } });
-                }}
-              />
-            ) : null}
-            {collection && showsStartBuyLine ? (
-              <CameraTextRow
-                icon="plus"
-                label={t("scan.buy.start")}
-                onPress={() =>
-                  router.push({ pathname: "/business/intake-new", params: { collectionGuid: collection.guid } })
-                }
-              />
-            ) : null}
-            {showRemovalChip && collection ? (
-              <CameraTextRow
-                icon="trash"
-                dotColor={session.removal.isActive ? colors.destructive : undefined}
-                label={t("scan.removal.chip", { collection: collection.name, count: session.removal.entries.length })}
-                onPress={() => setRemovalQueueOpen(true)}
-              />
-            ) : null}
-            {session.removal.isEnabled && sorter.isConnected && removalBinLabel ? (
-              <CameraTextRow
-                icon="sorter"
-                label={t("scan.removal.binChip", { bin: removalBinLabel })}
-                onPress={() => setRemovalBinPickerOpen(true)}
-              />
-            ) : null}
           </View>
           <TorchToggle torch={torch} />
           <IconButton
             icon="more"
             variant="camera"
-            size={MIN_TOUCH_TARGET}
+            size={CAMERA_CONTROL_SIZE}
             accessibilityLabel={t("scan.options.title")}
             onPress={() => setOptionsOpen(true)}
           />
         </View>
-        <TorchBrightness torch={torch} />
-        {lastBin != null && !session.removal.isActive ? (
-          <View pointerEvents="none" style={{ alignItems: "center" }}>
-            <BinBadge key={session.feed[0]?.scanId} binNumber={lastBin} />
-          </View>
+        {showsOpenBuyLine && openBuy ? (
+          <ScanBuyChip
+            buy={openBuy}
+            onPress={isSorterSessionRunning ? explainSorterSessionLock : () => openBuySheet(openBuy)}
+          />
         ) : null}
+        <TorchBrightness torch={torch} />
       </View>
 
       <TabBottomSafeAreaView
@@ -730,8 +856,8 @@ export default function ScanScreen() {
             experimental_backgroundImage: CAMERA_BOTTOM_SCRIM_GRADIENT,
           }}
         >
-          {notice}
-          {sorter.isConnected && !emergencyStopped ? (
+          <CameraNoticeStack notices={notices} />
+          {showsEmergencyStop ? (
             <View pointerEvents="box-none" style={{ flexDirection: "row" }}>
               <Button
                 variant="destructive"
@@ -742,15 +868,25 @@ export default function ScanScreen() {
               />
             </View>
           ) : null}
-          {latestFeedEntry?.card && collection && !session.removal.isActive ? (
-            <ScanResultChip
+          {showsScanPanel && latestFeedEntry ? (
+            <ScanResultPanel
               entry={latestFeedEntry}
-              onPress={() =>
+              isVisible={focused}
+              canRetry={!sorterDriven && canScanOnce && !RUNNING_PHASES.includes(session.phase)}
+              isSwapping={swappingScanId === latestFeedEntry.scanId}
+              showsAlternatives={!!latestFeedEntry.lowConfidence || alternativesOpenScanId === latestFeedEntry.scanId}
+              showsFinish={foilTypes.length > 0}
+              onFix={() => fixScan(latestFeedEntry)}
+              onUndo={() => undoScan(latestFeedEntry)}
+              onRetry={session.scanOnce}
+              onSearchByName={() => {
+                holdHandScanWhileAway();
                 router.push({
-                  pathname: "/card/[scanId]",
-                  params: { scanId: latestFeedEntry.scanId, guid: collection.guid },
-                })
-              }
+                  pathname: "/unmatched-card",
+                  params: { guid: latestFeedEntry.collectionGuid, scanId: latestFeedEntry.scanId },
+                });
+              }}
+              onPickAlternative={(alternative) => void swapToAlternative(latestFeedEntry, alternative)}
             />
           ) : null}
           <View accessibilityLiveRegion="polite" style={{ alignItems: "center" }}>
@@ -773,14 +909,12 @@ export default function ScanScreen() {
             </View>
           ) : null}
           <View pointerEvents="box-none" style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
-            <View pointerEvents="box-none" style={{ flex: 1, alignItems: "flex-start" }}>
-              {session.sessionCount > 0 ? (
-                <ScanSessionThumbnail
-                  {...sessionThumbnailArt}
-                  scanId={lastMatchedFeedEntry?.scanId ?? session.feed[0]?.scanId ?? null}
-                  isVisible={focused}
-                  count={session.sessionCount}
-                  accessibilityLabel={t("scan.sessionChip", { count: session.sessionCount })}
+            <View pointerEvents="box-none" style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>
+              {sessionSummary.count > 0 || pendingCount > 0 ? (
+                <ScanSessionBar
+                  summary={sessionSummary}
+                  waitingToUploadCount={pendingCount}
+                  formattedValue={formattedSessionValue}
                   onPress={() => setSessionOpen(true)}
                 />
               ) : null}
@@ -811,7 +945,7 @@ export default function ScanScreen() {
                 <IconButton
                   icon="adjust"
                   variant="camera"
-                  size={MIN_TOUCH_TARGET}
+                  size={CAMERA_CONTROL_SIZE}
                   accessibilityLabel={t("scan.controls.open")}
                   onPress={() => setControlsOpen(true)}
                 />
@@ -820,7 +954,7 @@ export default function ScanScreen() {
                 <IconButton
                   icon="multiCard"
                   variant="camera"
-                  size={MIN_TOUCH_TARGET}
+                  size={CAMERA_CONTROL_SIZE}
                   accessibilityLabel={t("batchScan.open")}
                   onPress={() =>
                     router.push({
@@ -834,6 +968,7 @@ export default function ScanScreen() {
           </View>
         </View>
       </TabBottomSafeAreaView>
+      <ScanTargetSheet visible={targetSheetOpen} rows={targetRows} onClose={() => setTargetSheetOpen(false)} />
       <ScanTipsSheet visible={tipsOpen && focused} onClose={closeTips} />
       <ScanOptionsSheet
         visible={optionsOpen}
@@ -854,12 +989,7 @@ export default function ScanScreen() {
         showPreset={!!collection?.game && presets.length > 0}
         cameraName={selectedCameraIndex >= 0 ? cameraLabel(selectedCameraIndex) : null}
         showCamera={camera.devices.length > 1}
-        foilTypes={foilTypes}
-        forcedFoilType={session.forcedFoilType}
-        onForcedFoilTypeChange={session.setForcedFoilType}
         setName={forcedSetName}
-        scanCondition={session.scanCondition}
-        onScanConditionChange={session.setScanCondition}
         onShowTips={() => {
           setOptionsOpen(false);
           setTipsOpen(true);
@@ -907,6 +1037,8 @@ export default function ScanScreen() {
       <ScannerControlsSheet
         visible={controlsOpen}
         running={session.isRunning}
+        canEmergencyStop={sorter.isConnected && !emergencyStopped}
+        onEmergencyStop={stopSorter}
         canScan={canScanOnce}
         onScanNow={session.scanOnce}
         onFeedOne={session.feedOnce}

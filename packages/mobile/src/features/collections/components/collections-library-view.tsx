@@ -19,7 +19,13 @@ import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CollectionChangeTrend } from "@/features/collections/components/collection-change-trend";
 import { widgetSummaryQueryOptions } from "@/features/widgets/api/widget-summary";
-import { valueChangeOf } from "@magic-vault/shared";
+import { isPreviousDayYesterday, valueChangeOf } from "@magic-vault/shared";
+import { PillButton } from "@/components/ui/pill-button";
+import { SectionHeader } from "@/components/ui/section-header";
+import { CollectionValueWithChange } from "@/features/collections/components/collection-value-with-change";
+import { LibrarySummary } from "@/features/collections/components/library-summary";
+import { openOrgReview, valueChangeCaption } from "@/features/home/lib/org-review";
+import { relativeTimeLabel } from "@/lib/relative-time-label";
 import { LIBRARY_CHANGE_PILL_MIN_WIDTH, LIBRARY_CHANGE_SPARKLINE, LIBRARY_COLLECTION_SORTS } from "@/lib/constants/library";
 import { LIBRARY_COLLECTION_SORT_KEY } from "@/lib/constants/storage-keys";
 import { readKv, writeKv } from "@/lib/storage/kv";
@@ -53,8 +59,8 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
   const overview = useQuery(orgOverviewQueryOptions(orgId));
   const [valueMode, setValueMode] = useState<LibraryValueMode>("value");
   const widgetSummary = useQuery({
-    ...widgetSummaryQueryOptions(orgId, Object.keys(locks).length > 0),
-    enabled: !!orgId && valueMode === "change",
+    ...widgetSummaryQueryOptions(orgId, false),
+    refetchInterval: false,
   });
   const trendsByGuid = new Map((widgetSummary.data?.collections ?? []).map((trend) => [trend.guid, trend]));
   const rowValue = (value: number | undefined) => (value != null ? pricing.formatCompact(value) : null);
@@ -62,9 +68,14 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
   const rowChange = (guid: string) => {
     const trend = trendsByGuid.get(guid);
     const change = trend ? valueChangeOf(trend, pricing.format, i18n.language) : null;
+    const compactChange = trend ? valueChangeOf(trend, pricing.formatCompact, i18n.language) : null;
     const values = trend ? [...trend.valueHistory.map((point) => point.totalValue), trend.totalValue] : [];
     const label = change ? `${change.change}, ${change.percent}` : t("library.noChange");
-    return { change, values, baseline: trend?.previousValue ?? null, label };
+    const addedToday =
+      trend && trend.previousCardCount != null && isPreviousDayYesterday(trend.previousDay)
+        ? trend.cardCount - trend.previousCardCount
+        : 0;
+    return { change, compactChange, values, baseline: trend?.previousValue ?? null, label, addedToday };
   };
   const scanTargetGuid = scanTarget?.guid;
   const [collectionSort, setCollectionSort] = useState<LibraryCollectionSort>(() => {
@@ -97,14 +108,9 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
   const query = search.trim().toLowerCase();
   const filtered = query ? sorted.filter((collection) => collection.name.toLowerCase().includes(query)) : sorted;
   const overviewData = overview.data;
-  const summary = overviewData
-    ? [
-        overviewData.isValuePending ? null : pricing.formatCompact(overviewData.totalValue),
-        t("collection.cardsCount", { count: overviewData.cardCount }),
-      ]
-        .filter((part): part is string => part !== null)
-        .join(" · ")
-    : null;
+  const summaryData = widgetSummary.data;
+  const orgChange = summaryData ? valueChangeOf(summaryData.all, pricing.format, i18n.language) : null;
+  const now = Date.now();
   const openNewCollection = () => router.push("/collection-new");
   const queryClient = useQueryClient();
   const { showToast } = useToast();
@@ -113,7 +119,6 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
   const runListMenuAction = (action: string) => {
     setListMenuOpen(false);
     if (action === "select") setIsSelecting(true);
-    else if (action === "sort") setSortSheetOpen(true);
     else setValueMode(valueMode === "value" ? "change" : "value");
   };
   const [selectedGuids, setSelectedGuids] = useState<string[]>([]);
@@ -170,11 +175,10 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
 
   return (
     <Screen
-      onRefresh={() => Promise.all([collectionsQuery.refetch(), overview.refetch()])}
+      onRefresh={() => Promise.all([collectionsQuery.refetch(), overview.refetch(), widgetSummary.refetch()])}
       header={
         <PageHeader
           title={title}
-          subtitle={summary}
           actions={
             <View style={{ flexDirection: "row", gap: SPACING.sm }}>
               {sorted.length > 0 ? (
@@ -249,6 +253,18 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
           }
         />
       ) : null}
+      {(collectionsQuery.isPending || sorted.length > 0) && !isSelecting ? (
+        <LibrarySummary
+          totalValue={overviewData && !overviewData.isValuePending ? pricing.format(overviewData.totalValue) : null}
+          change={orgChange}
+          changeCaption={valueChangeCaption(summaryData?.all.previousDay, t, i18n.language)}
+          cardCount={overviewData?.cardCount ?? null}
+          scansToday={overviewData?.scansToday ?? null}
+          reviewCount={summaryData?.review.needsReviewCount ?? 0}
+          isLoading={overview.isPending || collectionsQuery.isPending}
+          onOpenReview={() => openOrgReview(summaryData?.review.cards[0])}
+        />
+      ) : null}
       {valueMode === "change" && widgetSummary.isError ? (
         <Callout
           tone="destructive"
@@ -275,68 +291,100 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
       ) : filtered.length === 0 ? (
         <EmptyState icon="search" title={t("home.noSearchResultsTitle")} description={t("home.noSearchResultsDescription")} />
       ) : (
-        <ListGroup>
-          {filtered.map((collection) => {
-            const value = overviewData?.collectionValues[collection.guid];
-            const lock = locks[collection.guid];
-            const change = rowChange(collection.guid);
-            const isScanTarget = collection.guid === scanTargetGuid;
-            const statusLabel = lock
-              ? lock.userId === user?.id
-                ? t("home.live.yourSession")
-                : t("home.live.scanningBy", { name: lock.displayName })
-              : isScanTarget
-                ? t("collections.scanTarget")
-                : null;
-            return (
-              <HomeCollectionRow
-                key={collection.guid}
-                onPressIn={() => prefetchCollectionFirstPage(collection.guid)}
-                name={collection.name}
-                previewImageUrl={absoluteUrl(collection.previewImages[0])}
-                isScanTarget={isScanTarget}
-                isLive={!!lock}
-                value={valueMode === "value" ? rowValue(value) : null}
-                exactValue={valueMode === "value" ? rowExactValue(value) : null}
-                trailing={
-                  valueMode === "change" ? (
-                    widgetSummary.isPending ? (
-                      <Skeleton width={LIBRARY_CHANGE_SPARKLINE.width + LIBRARY_CHANGE_PILL_MIN_WIDTH} height={LIBRARY_CHANGE_SPARKLINE.height} />
-                    ) : (
-                    <CollectionChangeTrend
-                      values={change.values}
-                      baseline={change.baseline}
-                      change={change.change}
-                      noChangeLabel={t("library.noChange")}
-                    />
-                    )
-                  ) : undefined
-                }
-                trailingAccessibilityLabel={widgetSummary.isPending ? undefined : change.label}
-                subtitle={[statusLabel, collection.game?.name, t("collection.cardsCount", { count: collection.cardCount })]
-                  .filter(Boolean)
-                  .join(" · ")}
-                checked={isSelecting ? selectedGuids.includes(collection.guid) : undefined}
-                onPress={() =>
-                  isSelecting
-                    ? toggleSelected(collection.guid)
-                    : router.push({ pathname: "/collection/[guid]", params: { guid: collection.guid } })
-                }
-                onLongPress={
-                  isSelecting ? undefined : () => setActionsCollection({ guid: collection.guid, name: collection.name })
-                }
-                longPressLabel={t("collections.actions")}
+        <View style={{ gap: SPACING.sm }}>
+          <SectionHeader
+            title={t("library.collectionsCount", { count: filtered.length })}
+            action={
+              <PillButton
+                icon="selector"
+                label={t(`library.sort.options.${collectionSort}`)}
+                accessibilityLabel={t("library.sortCurrent", { sort: t(`library.sort.options.${collectionSort}`) })}
+                onPress={() => setSortSheetOpen(true)}
               />
-            );
-          })}
-        </ListGroup>
+            }
+          />
+          <ListGroup>
+            {filtered.map((collection) => {
+              const value = overviewData?.collectionValues[collection.guid];
+              const lock = locks[collection.guid];
+              const change = rowChange(collection.guid);
+              const isScanTarget = collection.guid === scanTargetGuid;
+              const statusLabel = lock
+                ? lock.userId === user?.id
+                  ? t("home.live.yourSession")
+                  : t("home.live.scanningBy", { name: lock.displayName })
+                : isScanTarget
+                  ? t("collections.scanTarget")
+                  : null;
+              return (
+                <HomeCollectionRow
+                  key={collection.guid}
+                  onPressIn={() => prefetchCollectionFirstPage(collection.guid)}
+                  name={collection.name}
+                  previewImageUrls={collection.previewImages.flatMap((image) => absoluteUrl(image) ?? [])}
+                  isScanTarget={isScanTarget}
+                  isLive={!!lock}
+                  value={valueMode === "value" ? rowValue(value) : null}
+                  exactValue={valueMode === "value" ? rowExactValue(value) : null}
+                  caption={
+                    lock
+                      ? null
+                      : t("library.updatedAgo", { time: relativeTimeLabel(collection.updatedAt, t, i18n.language, now) })
+                  }
+                  trailing={
+                    valueMode === "value" ? (
+                      <CollectionValueWithChange value={rowValue(value)} change={change.compactChange} />
+                    ) : (
+                      widgetSummary.isPending ? (
+                        <Skeleton width={LIBRARY_CHANGE_SPARKLINE.width + LIBRARY_CHANGE_PILL_MIN_WIDTH} height={LIBRARY_CHANGE_SPARKLINE.height} />
+                      ) : (
+                        <CollectionChangeTrend
+                          values={change.values}
+                          baseline={change.baseline}
+                          change={change.change}
+                          noChangeLabel={t("library.noChange")}
+                        />
+                      )
+                    )
+                  }
+                  trailingAccessibilityLabel={
+                    valueMode === "value"
+                      ? [rowExactValue(value), change.change && change.change.direction !== "flat" ? change.label : null]
+                          .filter(Boolean)
+                          .join(", ")
+                      : widgetSummary.isPending
+                        ? undefined
+                        : change.label
+                  }
+                  subtitle={[
+                    statusLabel,
+                    collection.game?.name,
+                    t("collection.cardsCount", { count: collection.cardCount }),
+                    change.addedToday > 0 ? t("library.addedToday", { count: change.addedToday }) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  checked={isSelecting ? selectedGuids.includes(collection.guid) : undefined}
+                  onPress={() =>
+                    isSelecting
+                      ? toggleSelected(collection.guid)
+                      : router.push({ pathname: "/collection/[guid]", params: { guid: collection.guid } })
+                  }
+                  onLongPress={
+                    isSelecting ? undefined : () => setActionsCollection({ guid: collection.guid, name: collection.name })
+                  }
+                  longPressLabel={t("collections.actions")}
+                />
+              );
+            })}
+          </ListGroup>
+        </View>
       )}
       <OptionSheet
         visible={listMenuOpen}
         title={title}
         options={[
           { value: "select", label: t("collections.bulk.select") },
-          { value: "sort", label: t("library.sort.title"), description: t(`library.sort.options.${collectionSort}`) },
           { value: "valueMode", label: t(valueMode === "value" ? "library.showChange" : "library.showValue") },
         ]}
         selected={[]}

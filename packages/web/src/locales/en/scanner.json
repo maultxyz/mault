@@ -974,6 +974,56 @@
     "result": {
       "checkMatch": "Check this match"
     },
+    "panel": {
+      "fix": "Fix",
+      "fixHint": "Show close matches or open the card to correct it",
+      "undo": "Undo",
+      "unmatchedTitle": "Couldn't identify",
+      "unmatchedDescription": "Saved as unmatched. Retry or find it by name.",
+      "retry": "Retry",
+      "searchByName": "Search by name",
+      "bin": "Bin {{number}}",
+      "collectorNumber": "#{{number}}",
+      "alternativesTitle": "Close matches",
+      "useAlternative": "Use {{name}}, {{printing}}",
+      "searchMatches": "Search",
+      "removed": "Removed {{name}}",
+      "removedFromBin": "Removed {{name}}. Take it out of bin {{bin}}.",
+      "waitForSave": "Available once it's saved",
+      "saveState": {
+        "saving": "Saving",
+        "saved": "Saved",
+        "queued": "Waiting to upload",
+        "failed": "Couldn't save",
+        "notSaved": "Not saved",
+        "removed": "Removed"
+      }
+    },
+    "sessionBar": {
+      "cards_one": "{{count}} card",
+      "cards_other": "{{count}} cards",
+      "waiting_one": "{{count}} waiting to upload",
+      "waiting_other": "{{count}} waiting to upload",
+      "open": "Open the cards scanned this session"
+    },
+    "target": {
+      "title": "Scanning into",
+      "collection": "Collection",
+      "removalQueue": "Removal queue"
+    },
+    "notices": {
+      "more_one": "{{count}} more notice",
+      "more_other": "{{count}} more notices",
+      "showFewer": "Show fewer notices"
+    },
+    "feedback": {
+      "duplicate": "Same card as the last one, not added",
+      "noMatch": "Couldn't identify",
+      "offline": "Offline",
+      "torch": "Light"
+    },
+    "removeCards": "Remove cards",
+    "removeCardsDescription": "Queue scanned cards for removal from this collection instead of adding them",
     "scanningInto": "Scanning into {{name}}",
     "collection": "Collection",
     "options": "Scan options",
@@ -1020,8 +1070,6 @@
     "start": "Start scanning",
     "scanOnce": "Scan a card",
     "session": {
-      "chip_one": "{{count}} scanned",
-      "chip_other": "{{count}} scanned",
       "title": "This session",
       "count_one": "{{count}} card this session",
       "count_other": "{{count}} cards this session",
@@ -1043,8 +1091,7 @@
       "neutral": "Reset to neutral",
       "neutralDescription": "Move every servo back to its resting position",
       "stopSession": "Stop session",
-      "stopSessionDescription": "Stop scanning and release the sorter",
-      "sorterDescription": "Connection, self-test and status"
+      "stopSessionDescription": "Stop scanning and release the sorter"
     },
     "condition": "Condition",
     "foilType": "Foil type"

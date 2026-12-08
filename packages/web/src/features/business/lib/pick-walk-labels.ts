@@ -1,4 +1,8 @@
-import type { PickWalkEntry, PullSheetEntry } from "@magic-vault/shared";
+import {
+  formatStorageSlot,
+  type PickWalkEntry,
+  type PullSheetEntry,
+} from "@magic-vault/shared";
 import type { TFunction } from "i18next";
 
 type PickWalkPlace = Pick<
@@ -20,12 +24,15 @@ export function pickWalkPlaceTitle(
 }
 
 export function pickWalkSpotLabel(
-  entry: PickWalkEntry,
+  entry: PullSheetEntry,
   t: TFunction,
 ): string {
   if (entry.locationName != null) {
     return t("orders.pickWalk.slot", {
-      position: (entry.locationPosition ?? 0) + 1,
+      position: formatStorageSlot(
+        entry.locationPosition ?? 0,
+        entry.locationBatchSize,
+      ),
     });
   }
   return entry.binNumber == null

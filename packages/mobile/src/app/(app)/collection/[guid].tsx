@@ -42,6 +42,10 @@ import {
 import { toScanTimelineListRows } from "@/features/collections/lib/scan-timeline-rows";
 import { CardActionsSheet } from "@/features/collections/components/card-actions-sheet";
 import { CollectionCardTile } from "@/features/collections/components/collection-card-tile";
+import { CollectionCardListRow } from "@/features/collections/components/collection-card-list-row";
+import { CollectionStatsLine } from "@/features/collections/components/collection-stats-line";
+import { ListGroupItem } from "@/components/ui/list-group-item";
+import { COLLECTION_CARD_VIEW_MODE_KEY } from "@/lib/constants/storage-keys";
 import { CollectionMoreUnmatchedTile } from "@/features/collections/components/collection-more-unmatched-tile";
 import { CollectionUnmatchedTile } from "@/features/collections/components/collection-unmatched-tile";
 import { useUnmatchedCardsInGrid } from "@/features/org/api/use-unmatched-cards-in-grid";
@@ -94,7 +98,7 @@ import {
 } from "@/lib/constants/navigation-memory";
 import { BADGE_RADIUS, FLOATING_BUTTON_SHADOW, SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import { BUTTON_HEIGHTS, TRANSIENT_ENTER_MS, TRANSIENT_EXIT_MS } from "@/lib/constants/ui";
-import type { CardSize, CollectionScanTimeline, ScanTimelineListRow } from "@/lib/interfaces/collections";
+import type { CardSize, CardViewMode, CollectionScanTimeline, ScanTimelineListRow } from "@/lib/interfaces/collections";
 import { readReviewLayout } from "@/lib/review-layout";
 import { readKv, writeKv } from "@/lib/storage/kv";
 import { BulkJobSections } from "@/features/bulk-jobs/components/bulk-job-section";
@@ -126,7 +130,15 @@ export default function CollectionScreen() {
     setCardSize(next);
     writeKv(COLLECTION_CARD_SIZE_KEY, next);
   };
-  const gridColumns = CARD_SIZE_GRID_COLUMNS[cardSize];
+  const [viewMode, setViewMode] = useState<CardViewMode>(() =>
+    readKv(COLLECTION_CARD_VIEW_MODE_KEY) === "list" ? "list" : "grid",
+  );
+  const isListView = viewMode === "list";
+  const changeViewMode = (next: CardViewMode) => {
+    setViewMode(next);
+    writeKv(COLLECTION_CARD_VIEW_MODE_KEY, next);
+  };
+  const gridColumns = isListView ? 1 : CARD_SIZE_GRID_COLUMNS[cardSize];
   const openBuy = useOpenBuy(guid);
   const [scanTimeline, setScanTimeline] = useState<CollectionScanTimeline>(readStoredCollectionScanTimeline);
   const changeScanTimeline = (next: CollectionScanTimeline) => {
@@ -192,8 +204,13 @@ export default function CollectionScreen() {
 
   const items = useMemo(() => cards.data?.pages.flatMap((page) => page.items) ?? [], [cards.data]);
   const gridTiles = useMemo(
-    () => cards.data?.pages.flatMap((page) => buildCardGridTiles(page.items, page.unmatched)) ?? [],
-    [cards.data],
+    () =>
+      cards.data?.pages.flatMap((page) =>
+        isListView
+          ? page.items.map((entry): CardGridTile => ({ kind: "card", entry }))
+          : buildCardGridTiles(page.items, page.unmatched),
+      ) ?? [],
+    [cards.data, isListView],
   );
   const activeFilterCount = countActiveCardFilters(filters);
   const isUnfilteredView = !debounced && activeFilterCount === 0;
@@ -244,6 +261,20 @@ export default function CollectionScreen() {
         : [],
     [items, scanTimelineGrouping, scanTimelineBuckets.data, gridColumns],
   );
+  const scanTimelineListPositions = useMemo(() => {
+    const positions = new Map<string, { index: number; count: number }>();
+    let blockRowKeys: string[] = [];
+    const closeBlock = () => {
+      blockRowKeys.forEach((key, index) => positions.set(key, { index, count: blockRowKeys.length }));
+      blockRowKeys = [];
+    };
+    for (const row of scanTimelineRows) {
+      if (row.kind === "header") closeBlock();
+      else blockRowKeys.push(row.key);
+    }
+    closeBlock();
+    return positions;
+  }, [scanTimelineRows]);
   const scanTimelineStickyHeaderIndices = useMemo(
     () =>
       scanTimelineRows.flatMap((row, index) =>
@@ -270,7 +301,6 @@ export default function CollectionScreen() {
   const headerSummary = [
     collection?.game?.name,
     totalCards != null ? t("collection.cardsCount", { count: totalCards }) : null,
-    hasPricing && stats ? pricing.formatCompact(stats.totalValue) : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -336,6 +366,23 @@ export default function CollectionScreen() {
       toggleSelectedEntry,
     ],
   );
+  const renderCardListRow = useCallback(
+    (item: GroupedScannedCard) => (
+      <CollectionCardListRow
+        key={item.scanId}
+        item={item}
+        pricing={pricing}
+        onOpen={openCard}
+        onPrefetch={prefetchCard}
+        onShowActions={setActionsEntry}
+        isSelecting={selection.isSelecting}
+        isSelected={selection.isSelected(item.scanIds?.length ? item.scanIds : [item.scanId])}
+        onToggleSelected={toggleSelectedEntry}
+      />
+    ),
+    [pricing, openCard, prefetchCard, selection.isSelecting, selection.isSelected, toggleSelectedEntry],
+  );
+  const listRowCount = gridTiles.length;
   const allSelected = totalCards != null && totalCards > 0 && selection.selectedCount >= totalCards;
   const collectionMenuOptions =
     totalCards != null && totalCards > 0
@@ -372,6 +419,18 @@ export default function CollectionScreen() {
     ),
     ListHeaderComponent: (
       <View style={{ gap: SPACING.md, paddingTop: SPACING.lg }}>
+        {stats && stats.totalCount > 0 ? (
+          <CollectionStatsLine
+            totalValue={hasPricing ? pricing.format(stats.totalValue) : null}
+            uniqueCount={stats.uniqueCount}
+            mostValuable={
+              hasPricing && stats.mostValuable
+                ? { name: stats.mostValuable.name, price: pricing.format(stats.mostValuable.price) }
+                : null
+            }
+            onSearchCard={setSearch}
+          />
+        ) : null}
         <BulkJobSections subjectGuid={guid} />
         {stream.errors.map((message, index) => (
           <Callout key={`${index}-${message}`} tone="destructive" title={t("monitor.scanError")} description={message} />
@@ -491,6 +550,7 @@ export default function CollectionScreen() {
           onChange={setFilters}
           activeFilterCount={activeFilterCount}
           onClear={clearFilters}
+          breakdown={breakdown}
         />
         {selection.isSelecting ? (
           <CardSelectionBar
@@ -520,7 +580,7 @@ export default function CollectionScreen() {
 
       {scanTimelineGrouping ? (
         <FlatList<ScanTimelineListRow>
-          key={`scan-timeline-${gridColumns}`}
+          key={`scan-timeline-${viewMode}-${gridColumns}`}
           ref={(list) => {
             listRef.current = list;
           }}
@@ -528,6 +588,7 @@ export default function CollectionScreen() {
           keyExtractor={(row) => row.key}
           {...sharedListProps}
           stickyHeaderIndices={scanTimelineStickyHeaderIndices}
+          contentContainerStyle={{ ...sharedListProps.contentContainerStyle, gap: isListView ? 0 : CARD_GRID_GAP_Y }}
           renderItem={({ item: row }) =>
             row.kind === "header" ? (
               <BlurView
@@ -562,6 +623,13 @@ export default function CollectionScreen() {
                 </View>
                 <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
               </BlurView>
+            ) : isListView ? (
+              <ListGroupItem
+                index={scanTimelineListPositions.get(row.key)?.index ?? 0}
+                count={scanTimelineListPositions.get(row.key)?.count ?? 1}
+              >
+                {row.cards.map(renderCardListRow)}
+              </ListGroupItem>
             ) : (
               <View style={{ flexDirection: "row", gap: CARD_GRID_GAP_X }}>
                 {row.cards.map(renderCardTile)}
@@ -571,7 +639,7 @@ export default function CollectionScreen() {
         />
       ) : (
         <FlatList<CardGridTile>
-          key={`cards-${gridColumns}`}
+          key={`cards-${viewMode}-${gridColumns}`}
           ref={(list) => {
             listRef.current = list;
           }}
@@ -580,11 +648,18 @@ export default function CollectionScreen() {
             tile.kind === "moreUnmatched" ? `more-unmatched-${tile.position}` : `${tile.kind}-${tile.entry.scanId}`
           }
           numColumns={gridColumns}
-          columnWrapperStyle={{ gap: CARD_GRID_GAP_X }}
+          columnWrapperStyle={isListView ? undefined : { gap: CARD_GRID_GAP_X }}
           {...sharedListProps}
-          renderItem={({ item: tile }) =>
+          contentContainerStyle={{ ...sharedListProps.contentContainerStyle, gap: isListView ? 0 : CARD_GRID_GAP_Y }}
+          renderItem={({ item: tile, index }) =>
             tile.kind === "card" ? (
-              renderCardTile(tile.entry)
+              isListView ? (
+                <ListGroupItem index={index} count={listRowCount}>
+                  {renderCardListRow(tile.entry)}
+                </ListGroupItem>
+              ) : (
+                renderCardTile(tile.entry)
+              )
             ) : tile.kind === "unmatched" ? (
               <CollectionUnmatchedTile entry={tile.entry} width={tileWidth} onOpen={openUnmatchedCard} />
             ) : (
@@ -611,6 +686,8 @@ export default function CollectionScreen() {
       ) : null}
       <CardViewOptionsSheet
         visible={viewOptionsOpen}
+        viewMode={viewMode}
+        onViewModeChange={changeViewMode}
         grouped={grouped}
         onGroupedChange={setGrouped}
         scanTimeline={scanTimeline}
@@ -622,7 +699,7 @@ export default function CollectionScreen() {
         binCount={binCount}
         openBuyGuid={openBuy?.guid ?? null}
         cardSize={cardSize}
-        onCardSizeChange={changeCardSize}
+        onCardSizeChange={isListView ? undefined : changeCardSize}
         onChange={setFilters}
         onClose={() => setViewOptionsOpen(false)}
       />

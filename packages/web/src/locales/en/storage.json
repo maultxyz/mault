@@ -16,7 +16,18 @@
     "summary_one": "{{count, compact}} card · {{value}} total",
     "summary_other": "{{count, compact}} cards · {{value}} total",
     "goToBinLevels": "Go to Bin levels",
-    "emptyBinHere": "Empty a bin here"
+    "emptyBinHere": "Empty a bin here",
+    "locationsCount_one": "{{count, compact}} location",
+    "locationsCount_other": "{{count, compact}} locations",
+    "usedAgo": "Used {{time}}"
+  },
+  "sort": {
+    "label": "Sort locations by",
+    "options": {
+      "name": "Name",
+      "recent": "Recently used",
+      "fullest": "Fullest"
+    }
   },
   "nameDialog": {
     "label": "Name",
@@ -83,6 +94,7 @@
     "heading": "Storage",
     "value": "{{name}} · #{{position}}",
     "remove": "Remove from location",
+    "open": "Open location",
     "move": "Move"
   },
   "toasts": {

@@ -73,7 +73,35 @@
       "value": "Valeur",
       "change": "Variation"
     },
-    "noChange": "Pas encore d'historique"
+    "noChange": "Pas encore d'historique",
+    "collectionsCount_one": "{{count, compact}} collection",
+    "collectionsCount_other": "{{count, compact}} collections",
+    "sortLabel": "Trier les collections par",
+    "sortOptions": {
+      "recent": "Mise à jour récente",
+      "name": "Nom",
+      "value": "Valeur",
+      "cards": "Nombre de cartes"
+    },
+    "addedToday_one": "+{{count, compact}} aujourd'hui",
+    "addedToday_other": "+{{count, compact}} aujourd'hui",
+    "updatedAgo": "Mise à jour {{time}}",
+    "scannedToday_one": "{{count, compact}} scannée aujourd'hui",
+    "scannedToday_other": "{{count, compact}} scannées aujourd'hui",
+    "select": "Sélectionner",
+    "doneSelecting": "Terminé",
+    "relativeTime": {
+      "justNow": "à l'instant",
+      "minutes_one": "il y a {{count}} min",
+      "minutes_other": "il y a {{count}} min",
+      "hours_one": "il y a {{count}} h",
+      "hours_other": "il y a {{count}} h",
+      "days_one": "il y a {{count}} jour",
+      "days_other": "il y a {{count}} jours",
+      "weeks_one": "il y a {{count}} semaine",
+      "weeks_other": "il y a {{count}} semaines",
+      "date": "le {{date}}"
+    }
   },
   "setupChecklist": {
     "title": "Bien démarrer",

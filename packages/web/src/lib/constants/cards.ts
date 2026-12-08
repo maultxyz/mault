@@ -118,6 +118,13 @@ export const CARD_DETAIL_IMAGES_CLASS =
 export const CARD_DETAIL_OVERLAY_IMAGES_CLASS = "@3xl:flex-row @3xl:flex-nowrap";
 export const CARD_DETAIL_SECTIONS_CLASS = "flex flex-col gap-6 md:gap-2 min-w-0";
 export const CARD_DETAIL_IMAGE_WIDTH_CLASS = "w-56 max-md:w-full";
+export const CARD_DETAIL_MOBILE_THUMB_CLASS = "w-24 shrink-0";
+export const CARD_DETAIL_STATUS_TONE_CLASSES = {
+  warning: "text-warning-foreground",
+  success: "text-success-foreground",
+  info: "text-info-foreground",
+  secondary: "text-foreground/70",
+} as const;
 export const CARD_DETAIL_ACTION_BAR_CLASS = "shrink-0 bg-background/80 backdrop-blur-2xl p-2 border-t";
 export const CARD_DETAIL_ACTION_ROW_CLASS =
   "flex flex-wrap gap-2 items-center w-full max-md:gap-1.5 max-md:[&>*]:flex-1";
@@ -177,7 +184,3 @@ export const CARD_DETAIL_OVERLAY_CLASSES = {
 
 export const REMEMBERED_CARD_VIEW_STORAGE_KEY_PREFIX = "mault:card-view:";
 export const LIBRARY_VALUE_MODE_STORAGE_KEY = "mault:library-value-mode";
-export const MOBILE_CARD_QUICK_ACTION_CLASS =
-  "flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50";
-export const MOBILE_CARD_QUICK_ACTION_ICON_CLASS =
-  "grid size-13 place-items-center rounded-full bg-foreground/6 [&_svg]:size-5.5";

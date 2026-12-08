@@ -1,94 +1,159 @@
-import { CardImage } from "@/components/card-image";
-import { CompactCount } from "@/components/compact-value";
-import { MobileScanBuyRow } from "@/features/business/components/mobile-scan-buy-row";
 import { Button } from "@/components/ui/button";
+import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { CreateCollectionDialog } from "@/features/collections/components/create-collection-dialog";
 import { collectionCardsPageQueryOptions } from "@/features/collections/api/collection-cards";
-import { ScanGiftWrap } from "@/features/scanner/components/scan-gift-wrap";
-import { useWrappedScanGiftReveal } from "@/features/scanner/lib/scan-gift-reveal-store";
 import { useCollections } from "@/features/collections/api/use-collections";
+import { usePendingScanSaves } from "@/features/scanner/api/use-pending-scan-saves";
+import { useRetryUnmatchedCards } from "@/features/scanner/api/use-retry-unmatched-cards";
 import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import { useScanRemoval } from "@/features/scanner/api/use-scan-removal";
+import { useSessionScans } from "@/features/scanner/api/use-session-scans";
+import { MobileScanBuyChip } from "@/features/business/components/mobile-scan-buy-chip";
 import { MobileScanRemovalSheet } from "@/features/scanner/components/mobile-scan-removal-sheet";
 import { MobileCameraSheet } from "@/features/scanner/components/mobile-camera-sheet";
 import { MobileCollectionSheet } from "@/features/scanner/components/mobile-collection-sheet";
 import { MobilePresetSheet } from "@/features/scanner/components/mobile-preset-sheet";
 import { MobileScanNotice } from "@/features/scanner/components/mobile-scan-notice";
+import { MobileScanNoticeStack } from "@/features/scanner/components/mobile-scan-notice-stack";
 import { MobileScanControlsSheet } from "@/features/scanner/components/mobile-scan-controls-sheet";
+import { MobileScanResultPanel } from "@/features/scanner/components/mobile-scan-result-panel";
+import { MobileScanSessionBar } from "@/features/scanner/components/mobile-scan-session-bar";
 import { MobileScanSessionChips } from "@/features/scanner/components/mobile-scan-session-chips";
 import { MobileScanOptionsSheet } from "@/features/scanner/components/mobile-scan-options-sheet";
+import { MobileScanTargetSheet } from "@/features/scanner/components/mobile-scan-target-sheet";
 import { MobileSessionScansSheet } from "@/features/scanner/components/mobile-session-scans-sheet";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { ALL_CARDS_QUERY } from "@/lib/constants/card-filters";
 import {
   MOBILE_SCAN_BOTTOM_SCRIM_CLASS,
   MOBILE_SCAN_CHIP_CLASS,
-  MOBILE_SCAN_SESSION_THUMBNAIL_CLASS,
+  MOBILE_SCAN_CHROME_RUNNING_STATUSES,
   MOBILE_SCAN_TEXT_ROW_CLASS,
-  MOBILE_SCAN_RESULT_CHIP_CLASS,
   MOBILE_SCAN_TOP_SCRIM_CLASS,
   collectionCardPath,
-  SESSION_TIMER_RUNNING_STATUSES,
+  unmatchedCardsPath,
 } from "@/lib/constants/scanner";
 import { SETTINGS_PATHS } from "@/lib/constants/settings";
-import type { MobileScanChromeProps } from "@/lib/interfaces/scanner";
+import type {
+  MobileScanChromeProps,
+  MobileScanNoticeItem,
+  SessionScanEntry,
+} from "@/lib/interfaces/scanner";
 import { cn } from "@/lib/utils";
 import {
+  canFixScanInPlace,
+  summarizeScanSession,
+  type PlayingCardWithDistance,
+} from "@magic-vault/shared";
+import {
   IconAdjustments,
-  IconAlertTriangle,
+  IconBulb,
+  IconBulbFilled,
   IconCamera,
   IconChevronRight,
-  IconCircleCheck,
   IconDots,
   IconHandStop,
   IconPlayerPauseFilled,
   IconPlayerPlayFilled,
-  IconTrash,
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
   const { t } = useTranslation("scanner");
+  const navigate = useNavigate();
   const { activeCollection } = useCollections();
-  const { sessionScanCount } = useScannedCards();
-  const { priceOf, format: formatPrice } = usePriceSource();
+  const {
+    sessionScanCount,
+    correctCard,
+    removeCardsWithUndo,
+    sessionScans: sessionScansStore,
+  } = useScannedCards();
+  const { pendingCount } = usePendingScanSaves();
+  const { priceOf } = usePriceSource();
+  const { selectedSet } = useBinConfigs();
+  const localSessionScans = useSessionScans();
+  const retryUnmatched = useRetryUnmatchedCards(activeCollection?.guid ?? "");
   const [collectionsOpen, setCollectionsOpen] = useState(false);
   const [createCollectionOpen, setCreateCollectionOpen] = useState(false);
-  const [collectionsOpenedFromOptions, setCollectionsOpenedFromOptions] =
-    useState(false);
+  const [collectionsReturnSheet, setCollectionsReturnSheet] = useState<
+    "options" | "target" | null
+  >(null);
   const [resumesHandScanAfterCollections, setResumesHandScanAfterCollections] =
     useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
+  const [targetOpen, setTargetOpen] = useState(false);
   const [presetsOpen, setPresetsOpen] = useState(false);
   const [camerasOpen, setCamerasOpen] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
   const [sessionOpen, setSessionOpen] = useState(false);
   const [removalQueueOpen, setRemovalQueueOpen] = useState(false);
-  const {
-    queuedCount: removalQueuedCount,
-    isRemoveModeActive,
-  } = useScanRemoval();
+  const [alternativesOpenScanId, setAlternativesOpenScanId] = useState<string | null>(
+    null,
+  );
+  const { queuedCount: removalQueuedCount, isRemoveModeActive } = useScanRemoval();
 
+  const isHostSession = chrome.onStopSession !== null;
   const { data: latestCardsPage } = useQuery({
     ...collectionCardsPageQueryOptions(activeCollection?.guid, ALL_CARDS_QUERY, 0),
-    enabled: !!activeCollection && sessionScanCount > 0,
+    enabled: isHostSession && !!activeCollection && sessionScanCount > 0,
   });
-  const lastScannedCard = latestCardsPage?.items[0];
-  const lastScannedCardImage = lastScannedCard?.card.image?.small;
-  const lastScannedGiftReveal = useWrappedScanGiftReveal(lastScannedCard?.scanId);
+  const sessionScans = useMemo<SessionScanEntry[]>(() => {
+    if (!isHostSession) return localSessionScans;
+    if (!activeCollection || sessionScanCount === 0) return [];
+    return (latestCardsPage?.items ?? []).slice(0, sessionScanCount).map((scan) => ({
+      scanId: scan.scanId,
+      scannedAt: scan.scannedAt,
+      collectionGuid: activeCollection.guid,
+      card: scan.card,
+      binNumber: scan.binNumber,
+      lowConfidence: !!scan.lowConfidenceMatch && !scan.reviewed,
+      condition: scan.condition,
+      isFoil: scan.isFoil,
+      foilType: scan.foilType,
+      alternatives: [],
+      saveState: "saved",
+    }));
+  }, [isHostSession, localSessionScans, activeCollection, sessionScanCount, latestCardsPage]);
+  const latestScan = sessionScans.find((entry) => entry.saveState !== "removed") ?? null;
+  const sessionSummary = useMemo(
+    () =>
+      summarizeScanSession(
+        sessionScans.map((entry) => ({ ...entry, isMatched: !!entry.card })),
+        (entry) =>
+        entry.card
+          ? priceOf(
+              entry.card,
+              { isFoil: entry.isFoil, foilType: entry.foilType },
+              entry.condition,
+            )
+          : null,
+      ),
+    [sessionScans, priceOf],
+  );
 
-  const running = SESSION_TIMER_RUNNING_STATUSES.includes(chrome.status);
   const sorterDriven = chrome.isReady || chrome.handScanActive;
+  const running =
+    MOBILE_SCAN_CHROME_RUNNING_STATUSES.includes(chrome.status) ||
+    (sorterDriven && (chrome.status === "duplicate" || chrome.status === "no-match"));
   const canShoot = chrome.isCameraActive && !chrome.isAtScanLimit;
   const canHoldHandScan = running && chrome.handScanActive && !chrome.isReady;
-  const openCollections = () => {
+  const canChangeCollection = !running || canHoldHandScan;
+  const showsEmergencyStop =
+    chrome.isConnected &&
+    !chrome.isEmergencyStopped &&
+    ((running && chrome.isReady) ||
+      chrome.isFeeding ||
+      chrome.isClearingDevice ||
+      chrome.isResettingDevice);
+  const openCollections = (returnSheet: "options" | "target" | null) => {
     if (canHoldHandScan) {
       chrome.onPause();
       setResumesHandScanAfterCollections(true);
     }
+    setCollectionsReturnSheet(returnSheet);
     setCollectionsOpen(true);
   };
   const changeCollectionsOpen = (open: boolean) => {
@@ -98,28 +163,49 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
       setResumesHandScanAfterCollections(false);
       chrome.onResume();
     }
-    if (collectionsOpenedFromOptions) {
-      setCollectionsOpenedFromOptions(false);
-      setOptionsOpen(true);
-    }
+    if (collectionsReturnSheet === "options") setOptionsOpen(true);
+    if (collectionsReturnSheet === "target") setTargetOpen(true);
+    setCollectionsReturnSheet(null);
   };
   const returnToOptionsAfter =
     (setSheetOpen: (open: boolean) => void) => (open: boolean) => {
       setSheetOpen(open);
       if (!open) setOptionsOpen(true);
     };
-  const lastScannedCardPrice = lastScannedCard
-    ? priceOf(
-        lastScannedCard.card,
-        {
-          isFoil: lastScannedCard.isFoil,
-          foilType: lastScannedCard.foilType,
-        },
-        lastScannedCard.condition,
-      )
-    : null;
-  const lastScannedCardNeedsCheck =
-    !!lastScannedCard?.lowConfidenceMatch && !lastScannedCard.reviewed;
+
+  const openScanDetail = (entry: SessionScanEntry) =>
+    navigate(
+      entry.card
+        ? collectionCardPath(entry.collectionGuid, entry.scanId)
+        : unmatchedCardsPath(entry.collectionGuid),
+    );
+  const fixScan = (entry: SessionScanEntry) => {
+    if (
+      entry.card &&
+      entry.alternatives.length > 0 &&
+      alternativesOpenScanId !== entry.scanId &&
+      !entry.lowConfidence
+    ) {
+      setAlternativesOpenScanId(entry.scanId);
+      return;
+    }
+    openScanDetail(entry);
+  };
+  const swapToAlternative = (entry: SessionScanEntry, card: PlayingCardWithDistance) => {
+    setAlternativesOpenScanId(null);
+    correctCard(entry.scanId, card);
+  };
+  const undoScan = (entry: SessionScanEntry) => {
+    const name = entry.card?.name ?? t("mobileScan.panel.unmatchedTitle");
+    removeCardsWithUndo([entry.scanId], entry.collectionGuid, {
+      message:
+        chrome.isConnected && entry.binNumber != null
+          ? t("mobileScan.panel.removedFromBin", { name, bin: entry.binNumber })
+          : t("mobileScan.panel.removed", { name }),
+      onHidden: () => sessionScansStore.update(entry.scanId, { saveState: "removed" }),
+      onRestored: () => sessionScansStore.update(entry.scanId, { saveState: "saved" }),
+    });
+  };
 
   const phaseLabel = (() => {
     switch (chrome.status) {
@@ -133,16 +219,14 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
       case "paused":
         return t("scannerOverlay.paused");
       case "duplicate":
-        return t("scannerOverlay.duplicate");
+        return t("mobileScan.feedback.duplicate");
       case "no-match":
-        return t("scannerOverlay.noMatch");
+        return t("mobileScan.feedback.noMatch");
       case "error":
         return t("mobileScan.phase.error");
       default:
         if (chrome.handScanActive) return t("mobileScan.phase.handScan");
-        return sorterDriven
-          ? t("mobileScan.phase.scanning")
-          : t("mobileScan.phase.ready");
+        return sorterDriven ? t("mobileScan.phase.scanning") : t("mobileScan.phase.ready");
     }
   })();
   const scanModeLabel = chrome.isReady
@@ -164,9 +248,20 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
           ? "bg-warning"
           : null;
 
-  const notice = (() => {
-    if (chrome.isEmergencyStopped) {
-      return (
+  const destination = isRemoveModeActive
+    ? t("scanRemoval.queuedCount", { count: removalQueuedCount })
+    : chrome.isReady || (chrome.handScanActive && chrome.handScanBins)
+      ? selectedSet?.name
+      : null;
+  const targetSummary = activeCollection
+    ? [activeCollection.name, destination].filter(Boolean).join(" · ")
+    : t("mobileScan.chooseCollection");
+
+  const notices: MobileScanNoticeItem[] = [];
+  if (chrome.isEmergencyStopped) {
+    notices.push({
+      key: "emergency-stop",
+      element: (
         <MobileScanNotice
           tone="error"
           title={t("emergencyStop.stoppedTitle")}
@@ -190,162 +285,132 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
             )
           }
         />
-      );
-    }
-    if (chrome.isAtScanLimit) {
-      return (
+      ),
+    });
+  }
+  if (chrome.isAtScanLimit) {
+    notices.push({
+      key: "scan-limit",
+      element: (
         <MobileScanNotice
           tone="warning"
           title={t("scannerOverlay.dailyLimitReached")}
           action={
-            <Button
-              variant="secondary"
-              render={<Link to={SETTINGS_PATHS.billing} />}
-            >
+            <Button variant="secondary" render={<Link to={SETTINGS_PATHS.billing} />}>
               {t("scannerOverlay.upgradeButton")}
             </Button>
           }
         />
-      );
-    }
-    if (!chrome.isCameraActive) {
-      return (
+      ),
+    });
+  }
+  if (!chrome.isCameraActive) {
+    notices.push({
+      key: "camera-off",
+      element: (
         <MobileScanNotice
           title={t("mobileScan.cameraOff")}
-          description={
-            chrome.errorMessage || t("mobileScan.cameraOffDescription")
-          }
-          action={
-            <Button onClick={chrome.onRetry}>
-              {t("mobileScan.startCamera")}
-            </Button>
-          }
+          description={chrome.errorMessage || t("mobileScan.cameraOffDescription")}
+          action={<Button onClick={chrome.onRetry}>{t("mobileScan.startCamera")}</Button>}
         />
-      );
-    }
-    if (chrome.status === "error") {
-      return (
+      ),
+    });
+  } else if (chrome.status === "error") {
+    notices.push({
+      key: "error",
+      element: (
         <MobileScanNotice
           tone="error"
           title={chrome.errorMessage || t("mobileScan.phase.error")}
           action={
-            <Button
-              variant="secondary"
-              onClick={chrome.onRetry}
-            >
+            <Button variant="secondary" onClick={chrome.onRetry}>
               {t("mobileScan.retry")}
             </Button>
           }
         />
-      );
-    }
-    if (chrome.sensorBlockedModule !== null) {
-      return (
+      ),
+    });
+  }
+  if (chrome.sensorBlockedModule !== null) {
+    notices.push({
+      key: "sensor-blocked",
+      element: (
         <MobileScanNotice
           tone="error"
-          title={t("scannerOverlay.sensorBlocked", {
-            module: chrome.sensorBlockedModule,
-          })}
+          title={t("scannerOverlay.sensorBlocked", { module: chrome.sensorBlockedModule })}
           action={
-            <Button
-              variant="secondary"
-              onClick={chrome.onResolveSensorBlocked}
-            >
+            <Button variant="secondary" onClick={chrome.onResolveSensorBlocked}>
               {t("scannerOverlay.resolveSensorBlocked")}
             </Button>
           }
         />
-      );
-    }
-    if (chrome.isReady && !chrome.hasCatchAll) {
-      return (
-        <MobileScanNotice
-          tone="warning"
-          title={t("scannerOverlay.noCatchAllBin")}
-        />
-      );
-    }
-    return null;
-  })();
+      ),
+    });
+  }
+  if (chrome.isReady && !chrome.hasCatchAll) {
+    notices.push({
+      key: "no-catch-all",
+      element: <MobileScanNotice tone="warning" title={t("scannerOverlay.noCatchAllBin")} />,
+    });
+  }
+
+  const shutterLabel = sorterDriven
+    ? running
+      ? t("mobileScan.pause")
+      : t("mobileScan.start")
+    : t("mobileScan.scanOnce");
 
   return (
     <>
       <div className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-between">
-        <div className={cn("flex flex-col gap-3 px-4 pt-3 pb-6", MOBILE_SCAN_TOP_SCRIM_CLASS)}>
-        <div className="flex items-start gap-2">
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className={cn("flex flex-col gap-2 px-4 pt-3 pb-6", MOBILE_SCAN_TOP_SCRIM_CLASS)}>
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              disabled={running && !canHoldHandScan}
               aria-label={
                 activeCollection
-                  ? t("mobileScan.scanningInto", { name: activeCollection.name })
+                  ? t("mobileScan.scanningInto", { name: targetSummary })
                   : t("mobileScan.chooseCollection")
               }
-              onClick={openCollections}
-              className={cn(MOBILE_SCAN_TEXT_ROW_CLASS, "font-heading text-lg font-semibold")}
-            >
-              <span className="truncate">
-                {activeCollection?.name ?? t("mobileScan.chooseCollection")}
-              </span>
-              {(!running || canHoldHandScan) && (
-                <IconChevronRight aria-hidden className="size-4" />
+              onClick={() => (activeCollection ? setTargetOpen(true) : openCollections(null))}
+              className={cn(
+                MOBILE_SCAN_TEXT_ROW_CLASS,
+                "min-h-11 flex-1 font-heading text-lg font-semibold",
               )}
+            >
+              <span className="truncate">{targetSummary}</span>
+              <IconChevronRight aria-hidden className="size-4" />
             </button>
-            {isRemoveModeActive && (
+            {chrome.torch.isSupported && (
               <button
                 type="button"
-                onClick={() => setRemovalQueueOpen(true)}
-                className={cn(MOBILE_SCAN_TEXT_ROW_CLASS, "text-xs font-medium")}
+                aria-label={t("mobileScan.feedback.torch")}
+                aria-pressed={chrome.torch.isOn}
+                onClick={chrome.torch.toggle}
+                className={cn(MOBILE_SCAN_CHIP_CLASS, "shrink-0 justify-center px-0")}
               >
-                <IconTrash aria-hidden className="size-3.5" />
-                <span className="truncate">
-                  {t("scanRemoval.queuedCount", { count: removalQueuedCount })}
-                </span>
-                <IconChevronRight aria-hidden className="size-3" />
+                {chrome.torch.isOn ? (
+                  <IconBulbFilled className="size-5" />
+                ) : (
+                  <IconBulb className="size-5" />
+                )}
               </button>
             )}
-            {activeCollection && (
-              <MobileScanBuyRow
-                collectionGuid={activeCollection.guid}
-                isRunning={running}
-                isRemoveModeActive={isRemoveModeActive}
-              />
-            )}
-          </div>
-          <button
-            type="button"
-            aria-label={t("mobileScan.options")}
-            onClick={() => setOptionsOpen(true)}
-            className={cn(
-              MOBILE_SCAN_CHIP_CLASS,
-              "size-11 shrink-0 justify-center px-0",
-            )}
-          >
-            <IconDots className="size-5" />
-          </button>
-        </div>
-        <div
-          role="status"
-          aria-live="polite"
-          className="flex justify-center"
-        >
-          {chrome.handScanActive && chrome.lastRoutedBin && (
-            <div
-              key={chrome.lastRoutedBin.at}
-              className="flex flex-col items-center rounded-lg border border-primary bg-primary px-5 py-2 text-primary-foreground shadow-popover animate-in fade-in zoom-in-95 motion-reduce:animate-none"
+            <button
+              type="button"
+              aria-label={t("mobileScan.options")}
+              onClick={() => setOptionsOpen(true)}
+              className={cn(MOBILE_SCAN_CHIP_CLASS, "shrink-0 justify-center px-0")}
             >
-              <span className="text-xs font-medium">
-                {t("scannerOverlay.handScanBinLabel")}
-              </span>
-              <span className="text-3xl font-bold tabular-nums">
-                {t("scannerOverlay.handScanBin", {
-                  number: chrome.lastRoutedBin.binNumber,
-                })}
-              </span>
-            </div>
+              <IconDots className="size-5" />
+            </button>
+          </div>
+          {activeCollection && (
+            <MobileScanBuyChip
+              collectionGuid={activeCollection.guid}
+              isRemoveModeActive={isRemoveModeActive}
+            />
           )}
-        </div>
         </div>
 
         <div
@@ -355,9 +420,9 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
           )}
         >
           <div role="status" aria-live="polite">
-            {notice}
+            <MobileScanNoticeStack notices={notices} />
           </div>
-          {chrome.isConnected && !chrome.isEmergencyStopped && (
+          {showsEmergencyStop && (
             <div className="flex">
               <Button
                 variant="destructive"
@@ -369,37 +434,23 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
               </Button>
             </div>
           )}
-          {lastScannedCard && activeCollection && !isRemoveModeActive && (
-            <Link
-              to={collectionCardPath(activeCollection.guid, lastScannedCard.scanId)}
-              className={MOBILE_SCAN_RESULT_CHIP_CLASS}
-            >
-              {lastScannedCardNeedsCheck ? (
-                <IconAlertTriangle aria-hidden className="size-4 shrink-0 text-warning" />
-              ) : (
-                <IconCircleCheck aria-hidden className="size-4 shrink-0 text-success" />
-              )}
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold">
-                  {lastScannedCard.card.name}
-                </span>
-                <span className="block truncate text-xs text-white/80">
-                  {[
-                    lastScannedCardNeedsCheck
-                      ? t("mobileScan.result.checkMatch")
-                      : null,
-                    lastScannedCard.card.setName,
-                    lastScannedCardPrice != null
-                      ? formatPrice(lastScannedCardPrice)
-                      : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
-              </span>
-              <IconChevronRight aria-hidden className="size-3.5 shrink-0" />
-            </Link>
-          )}
+          <div role="status" aria-live="polite">
+            {latestScan && activeCollection && !isRemoveModeActive && (
+              <MobileScanResultPanel
+                entry={latestScan}
+                canRetry={!!activeCollection && !retryUnmatched.isRetrying}
+                canChange={canFixScanInPlace(latestScan.saveState)}
+                showsAlternatives={
+                  latestScan.lowConfidence || alternativesOpenScanId === latestScan.scanId
+                }
+                isSwapping={false}
+                onFix={() => fixScan(latestScan)}
+                onUndo={() => undoScan(latestScan)}
+                onRetry={() => void retryUnmatched.start([latestScan.scanId])}
+                onPickAlternative={(card) => swapToAlternative(latestScan, card)}
+              />
+            )}
+          </div>
           <div className="flex justify-center">
             <span
               role="status"
@@ -417,60 +468,26 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
           </div>
           {activeCollection && !isRemoveModeActive && <MobileScanSessionChips />}
           <div className="flex items-center gap-3">
-            <div className="flex flex-1 items-center justify-start">
-              {sessionScanCount > 0 && (
-                <button
-                  type="button"
-                  aria-label={t("mobileScan.session.chip", { count: sessionScanCount })}
-                  onClick={() => setSessionOpen(true)}
-                  className={MOBILE_SCAN_SESSION_THUMBNAIL_CLASS}
-                >
-                  {lastScannedCardImage && (
-                    <CardImage
-                      src={lastScannedCardImage}
-                      alt=""
-                      className="absolute inset-0"
-                    />
-                  )}
-                  {lastScannedGiftReveal && (
-                    <ScanGiftWrap
-                      key={lastScannedGiftReveal.scanId}
-                      reveal={lastScannedGiftReveal}
-                      variant="thumbnail"
-                    />
-                  )}
-                  <span
-                    aria-hidden
-                    className="absolute inset-x-0 bottom-0 bg-black/60 text-center text-2xs font-semibold text-white"
-                  >
-                    <CompactCount value={sessionScanCount} />
-                  </span>
-                </button>
+            <div className="flex min-w-0 flex-1 items-center justify-start">
+              {(sessionSummary.count > 0 || pendingCount > 0) && (
+                <MobileScanSessionBar
+                  summary={sessionSummary}
+                  waitingToUploadCount={pendingCount}
+                  onOpen={() => setSessionOpen(true)}
+                />
               )}
             </div>
             <button
               type="button"
-              disabled={
-                chrome.isEmergencyStopped ||
-                (sorterDriven && running ? false : !canShoot)
-              }
-              aria-label={
-                sorterDriven
-                  ? running
-                    ? t("mobileScan.pause")
-                    : t("mobileScan.start")
-                  : t("mobileScan.scanOnce")
-              }
+              disabled={chrome.isEmergencyStopped || (sorterDriven && running ? false : !canShoot)}
+              aria-label={shutterLabel}
+              aria-pressed={sorterDriven ? running : undefined}
               onClick={
-                sorterDriven
-                  ? running
-                    ? chrome.onPause
-                    : chrome.onResume
-                  : chrome.onScanOnce
+                sorterDriven ? (running ? chrome.onPause : chrome.onResume) : chrome.onScanOnce
               }
               className={cn(
                 "pointer-events-auto flex size-16 shrink-0 items-center justify-center rounded-full text-white transition-transform active:scale-95 disabled:opacity-50 motion-reduce:active:scale-100 [&_svg]:size-6",
-                running ? "bg-destructive" : "bg-primary",
+                sorterDriven && running ? "bg-destructive" : "bg-primary",
               )}
             >
               {sorterDriven ? (
@@ -484,17 +501,16 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
               )}
             </button>
             <div className="flex flex-1 items-center justify-end">
-              <button
-                type="button"
-                aria-label={t("mobileScan.controls.open")}
-                onClick={() => setControlsOpen(true)}
-                className={cn(
-                  MOBILE_SCAN_CHIP_CLASS,
-                  "size-11 justify-center px-0",
-                )}
-              >
-                <IconAdjustments className="size-5" />
-              </button>
+              {chrome.isConnected && (
+                <button
+                  type="button"
+                  aria-label={t("mobileScan.controls.open")}
+                  onClick={() => setControlsOpen(true)}
+                  className={cn(MOBILE_SCAN_CHIP_CLASS, "justify-center px-0")}
+                >
+                  <IconAdjustments className="size-5" />
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -507,18 +523,29 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
           setCreateCollectionOpen(true);
         }}
       />
-      <CreateCollectionDialog
-        open={createCollectionOpen}
-        onOpenChange={setCreateCollectionOpen}
+      <CreateCollectionDialog open={createCollectionOpen} onOpenChange={setCreateCollectionOpen} />
+      <MobileScanTargetSheet
+        open={targetOpen}
+        onOpenChange={setTargetOpen}
+        canChangeCollection={canChangeCollection}
+        isRunning={running}
+        onChooseCollection={() => {
+          setTargetOpen(false);
+          openCollections("target");
+        }}
+        onOpenRemovalQueue={() => {
+          setTargetOpen(false);
+          setRemovalQueueOpen(true);
+        }}
       />
       <MobileScanOptionsSheet
         open={optionsOpen}
         onOpenChange={setOptionsOpen}
         chrome={chrome}
+        isRunning={running}
         onChooseCollection={() => {
           setOptionsOpen(false);
-          setCollectionsOpenedFromOptions(true);
-          setCollectionsOpen(true);
+          openCollections("options");
         }}
         onChoosePreset={() => {
           setOptionsOpen(false);
@@ -529,10 +556,7 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
           setCamerasOpen(true);
         }}
       />
-      <MobilePresetSheet
-        open={presetsOpen}
-        onOpenChange={returnToOptionsAfter(setPresetsOpen)}
-      />
+      <MobilePresetSheet open={presetsOpen} onOpenChange={returnToOptionsAfter(setPresetsOpen)} />
       <MobileCameraSheet
         open={camerasOpen}
         onOpenChange={returnToOptionsAfter(setCamerasOpen)}
@@ -542,16 +566,14 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
         open={controlsOpen}
         onOpenChange={setControlsOpen}
         chrome={chrome}
+        canEmergencyStop={showsEmergencyStop}
       />
-      <MobileScanRemovalSheet
-        open={removalQueueOpen}
-        onOpenChange={setRemovalQueueOpen}
-      />
+      <MobileScanRemovalSheet open={removalQueueOpen} onOpenChange={setRemovalQueueOpen} />
       <MobileSessionScansSheet
         open={sessionOpen}
         onOpenChange={setSessionOpen}
         collectionGuid={activeCollection?.guid}
-        count={sessionScanCount}
+        entries={sessionScans}
       />
     </>
   );

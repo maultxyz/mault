@@ -2,6 +2,7 @@ import { Callout } from "@/components/callout";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { SubViewSwitch } from "@/components/sub-view-switch";
+import { ScanCardsPanel } from "@/features/storage/components/scan-cards-panel";
 import { updateOrder } from "@/features/business/api/business";
 import { useBusinessAction } from "@/features/business/api/use-business";
 import { useIsMobile } from "@/hooks/use-is-mobile";
@@ -11,6 +12,11 @@ import { PickSorterPickDialog } from "@/features/business/components/pick-sorter
 import { PickSortView } from "@/features/business/components/pick-sort-view";
 import { PickWalkNextUp } from "@/features/business/components/pick-walk-next-up";
 import { PickWalkStopList } from "@/features/business/components/pick-walk-stop-list";
+import {
+  pickWalkPlaceTitle,
+  pickWalkSpotLabel,
+} from "@/features/business/lib/pick-walk-labels";
+import type { ScanCardsSource } from "@/lib/interfaces/storage";
 import type {
   PickSortGroup,
   PickWalkWorkspaceProps,
@@ -26,7 +32,7 @@ import {
   type PickWalkEntry,
   type PickWalkStop,
 } from "@magic-vault/shared";
-import { IconPackageExport } from "@tabler/icons-react";
+import { IconCamera, IconCameraOff, IconPackageExport } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -47,10 +53,11 @@ export function PickWalkWorkspace({
   const { t } = useTranslation("business");
   const run = useBusinessAction();
   const isMobile = useIsMobile();
-  const [view, setView] = useState<PickWalkWorkspaceView>("pick");
+  const [selectedView, setView] = useState<PickWalkWorkspaceView>("pick");
   const [missingEntry, setMissingEntry] = useState<PickWalkEntry | null>(null);
   const [isReleasing, setIsReleasing] = useState(false);
   const [sorterPickStop, setSorterPickStop] = useState<PickWalkStop | null>(null);
+  const [isScanning, setIsScanning] = useState(false);
 
   const entries = useMemo(() => buildPickWalk(orders), [orders]);
   const walkStops = useMemo(() => pickWalkStops(entries), [entries]);
@@ -103,7 +110,7 @@ export function PickWalkWorkspace({
     }
   };
 
-  const viewItems: { key: PickWalkWorkspaceView; label: string }[] = [
+  const allViewItems: { key: PickWalkWorkspaceView; label: string }[] = [
     { key: "list", label: t("orders.batch.listTab") },
     { key: "pick", label: t("orders.batch.walkTab") },
     { key: "focus", label: t("orders.batch.focusTab") },
@@ -111,6 +118,30 @@ export function PickWalkWorkspace({
     { key: "sort", label: t("orders.batch.sortTab") },
     ...(linesView ? [{ key: "lines" as const, label: linesView.label }] : []),
   ];
+  const viewItems = isMobile
+    ? allViewItems.filter(
+        (item) =>
+          item.key === "pick" ||
+          item.key === "lines" ||
+          (item.key === "sort" && orders.length > 1),
+      )
+    : allViewItems;
+  const view = viewItems.some((item) => item.key === selectedView) ? selectedView : "pick";
+
+  const scanSource: ScanCardsSource = {
+    cards: entries.map((entry) => ({
+      scanId: entry.scanId,
+      collectionGuid: entry.collectionGuid,
+      card: entry.card,
+      locationName: `${pickWalkPlaceTitle(entry, t)}, ${pickWalkSpotLabel(entry, t)}`,
+      position: entry.locationPosition ?? 0,
+      locationBatchSize: entry.locationBatchSize,
+    })),
+    checkedScanIds: pickedScanIds,
+    setChecked: (scanId, checked) => onPickedChange([scanId], checked),
+  };
+  const canScanToPick = isMobile && canPick && nextEntry != null;
+  const showsScanner = canScanToPick && isScanning;
 
   const viewHintKey =
     view === "sort" && canPick && !isMobile ? "sortWithSorter" : view;
@@ -144,14 +175,16 @@ export function PickWalkWorkspace({
               />
             </div>
           </div>
-          <SubViewSwitch<PickWalkWorkspaceView>
-            label={t("orders.batch.viewLabel")}
-            className="shrink-0 border-b-0"
-            dataTour="pick-views"
-            items={viewItems}
-            value={view}
-            onChange={setView}
-          />
+          {viewItems.length > 1 && (
+            <SubViewSwitch<PickWalkWorkspaceView>
+              label={t("orders.batch.viewLabel")}
+              className="shrink-0 border-b-0"
+              dataTour="pick-views"
+              items={viewItems}
+              value={view}
+              onChange={setView}
+            />
+          )}
         </div>
       </div>
       <p className="text-xs text-foreground/70">
@@ -191,6 +224,9 @@ export function PickWalkWorkspace({
         />
       ) : (
         <>
+          {view === "pick" && showsScanner && (
+            <ScanCardsPanel source={scanSource} mode="orderPick" />
+          )}
           {view === "pick" && nextEntry ? (
             <PickWalkNextUp
               entry={nextEntry}
@@ -215,8 +251,28 @@ export function PickWalkWorkspace({
             }
             onSorterPick={setSorterPickStop}
           />
-          {showsCompleteBelowCards && completeButton}
+          {showsCompleteBelowCards && !isMobile && completeButton}
         </>
+      )}
+
+      {isMobile && (canScanToPick || completeButton) && (
+        <div className="sticky bottom-0 z-10 -mx-4 -mb-4 flex gap-1.5 border-t bg-background/80 px-4 py-2.5 backdrop-blur-2xl [&>*]:flex-1">
+          {canScanToPick && (
+            <Button
+              size="lg"
+              variant={completeButton ? "outline" : "default"}
+              aria-pressed={isScanning}
+              onClick={() => {
+                setView("pick");
+                setIsScanning((current) => !current);
+              }}
+            >
+              {isScanning ? <IconCameraOff /> : <IconCamera />}
+              {isScanning ? t("orders.scanToPick.close") : t("orders.scanToPick.open")}
+            </Button>
+          )}
+          {completeButton}
+        </div>
       )}
 
       <ConfirmDialog

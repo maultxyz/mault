@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { CardThumbnail } from "@/components/card-thumbnail";
 import { useHotkeys } from "@/hooks/use-hotkeys";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { HotkeyHint } from "@/components/hotkey-hint";
 import {
   pickWalkOrderLabel,
@@ -32,6 +33,7 @@ export function PickWalkStopList({
   onSorterPick,
 }: PickWalkStopListProps) {
   const { t } = useTranslation("business");
+  const isMobile = useIsMobile();
   const [cursor, setCursor] = useState(() =>
     Math.max(
       0,
@@ -153,7 +155,7 @@ export function PickWalkStopList({
         {onMissing && canPick && !picked && (
           <Button
             variant="ghost"
-            size="icon"
+            size={isMobile ? "default" : "icon"}
             className="mr-1 shrink-0 self-center"
             aria-label={t("orders.pickWalk.cantFindCard", {
               name: entry.card.name,
@@ -164,6 +166,7 @@ export function PickWalkStopList({
             onClick={() => onMissing(entry.scanId)}
           >
             <IconEyeOff />
+            {isMobile && t("orders.pickWalk.cantFind")}
           </Button>
         )}
       </div>

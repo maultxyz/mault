@@ -1,6 +1,6 @@
-import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
@@ -15,6 +15,8 @@ import type { ScannerControlAction, ScannerControlsSheetProps } from "@/lib/inte
 export function ScannerControlsSheet({
   visible,
   running,
+  canEmergencyStop,
+  onEmergencyStop,
   canScan,
   onScanNow,
   onFeedOne,
@@ -102,18 +104,18 @@ export function ScannerControlsSheet({
           }
         />
       </ListGroup>
-      <ListGroup>
-        <ListRow
-          icon="sorter"
-          title={t("scan.controls.sorter")}
-          subtitle={t("scan.controls.sorterDescription")}
-          subtitleNumberOfLines={0}
+      {canEmergencyStop ? (
+        <Button
+          variant="destructive"
+          icon="handStop"
+          label={t("scan.emergencyStop")}
+          accessibilityHint={t("scan.emergencyStopHint")}
           onPress={() => {
+            onEmergencyStop();
             onClose();
-            router.push("/sorter");
           }}
         />
-      </ListGroup>
+      ) : null}
     </Sheet>
   );
 }

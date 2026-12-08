@@ -48,5 +48,9 @@ export function createHandScanTracker(): HandScanTracker {
       captured = corners.contour;
       return true;
     },
+    holdStillProgress(): number {
+      if (!armed || last === null) return 0;
+      return Math.min(1, (stableTicks + 1) / (MOBILE_HAND_SCAN_STABLE_TICKS + 1));
+    },
   };
 }

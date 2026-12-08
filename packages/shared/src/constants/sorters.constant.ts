@@ -21,3 +21,6 @@ export const STORAGE_CARDS_PAGE_SIZE = 50;
 export const STORAGE_CARDS_PAGE_SIZE_MAX = 200;
 
 export const CHAOS_BIN_SIZE_MAX = 10_000;
+export const STORAGE_LOCATION_SORTS = ["name", "recent", "fullest"] as const;
+export const STORAGE_LOCATION_SORT_PARAM = "sort";
+export const STORAGE_LOCATION_SUMMARY_PARAM = "includeSummary";

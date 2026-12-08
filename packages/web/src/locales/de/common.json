@@ -626,7 +626,14 @@
       },
       "picking_one": "Wird gepickt, noch {{count}}",
       "picking_other": "Wird gepickt, noch {{count}}",
-      "inPerson": "Vor Ort"
+      "inPerson": "Vor Ort",
+      "summary": {
+        "open_one": "{{count, compact}} offen",
+        "open_other": "{{count, compact}} offen",
+        "offered": "{{value}} angeboten",
+        "picking_one": "{{count, compact}} wird gepickt",
+        "picking_other": "{{count, compact}} werden gepickt"
+      }
     },
     "cardList": {
       "cardCount_one": "{{count}} Karte",

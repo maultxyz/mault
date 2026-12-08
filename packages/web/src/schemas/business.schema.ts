@@ -16,10 +16,6 @@ import {
 import { PICK_IMPORT_CREATE_MODES } from "@/lib/constants/business";
 import { z } from "zod";
 
-export const intakeOfferSchema = z.object({ offer: businessMoneySchema });
-
-export type IntakeOfferFormValues = z.infer<typeof intakeOfferSchema>;
-
 export const buyFinishSchema = z.object({
   payoutMethod: intakeAcceptSchema.shape.payoutMethod,
   totalPaid: businessMoneySchema,

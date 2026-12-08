@@ -3,7 +3,7 @@ import { Pressable, View } from "react-native";
 import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { AppText } from "@/components/ui/app-text";
 import { CheckboxIndicator } from "@/components/ui/checkbox-indicator";
-import { IconButton } from "@/components/ui/icon-button";
+import { Button } from "@/components/ui/button";
 import {
   pickWalkOrderLabel,
   pickWalkPrintingLabel,
@@ -69,9 +69,9 @@ export function PickWalkEntryRow({ entry, isPicked, showOrderName, canPick, onTo
       </Pressable>
       {canPick && !isPicked ? (
         <View style={{ paddingHorizontal: SPACING.sm }}>
-          <IconButton
-            icon="warning"
-            variant="plain"
+          <Button
+            variant="ghost"
+            label={t("business.picks.walk.cantFind")}
             accessibilityLabel={t("business.picks.walk.cantFindCard", { name: entry.card.name })}
             onPress={onMissing}
           />

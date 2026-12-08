@@ -13,7 +13,7 @@ import { useAppAlerts } from "@/features/stream/api/use-app-alerts";
 import { pendingTradeOffersQueryOptions } from "@/features/trade-offers/api/trade-offers";
 import { AlertsSheet } from "@/features/stream/components/alerts-sheet";
 import { useReservationRequestsToPull } from "@/features/business/api/use-reservation-requests-to-pull";
-import { BUSINESS_RESERVATIONS_VIEW } from "@/lib/constants/business";
+import { BUSINESS_RESERVATIONS_VIEW, BUSINESS_TAB_PATHNAME } from "@/lib/constants/business";
 import { myCardReservationsQueryOptions } from "@/features/card-reservations/api/my-card-reservations";
 import { useSession } from "@/lib/auth/session";
 import { ValidateMatchesTopBarButton } from "@/features/match-validations/components/validate-matches-top-bar-button";
@@ -187,7 +187,7 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
         reservationRequestsToPull={reservationRequestsToPull}
         onOpenReservationRequests={() => {
           closeSheet();
-          router.push({ pathname: "/business", params: { view: BUSINESS_RESERVATIONS_VIEW } });
+          router.navigate({ pathname: BUSINESS_TAB_PATHNAME, params: { view: BUSINESS_RESERVATIONS_VIEW } });
         }}
         onOpenReservations={() => {
           closeSheet();
