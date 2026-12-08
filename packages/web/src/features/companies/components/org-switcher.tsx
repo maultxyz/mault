@@ -1,4 +1,3 @@
-import { PlanNotice } from "@/components/plan-notice";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -27,6 +26,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { toast } from "@/lib/toast";
 import { useOrg } from "../api/use-organization";
+import { Callout } from "@/components/callout";
 import { useOrganizationLimit } from "../api/use-organization-limit";
 import { SETTINGS_PATHS } from "@/lib/constants/settings";
 import {
@@ -50,8 +50,7 @@ export function OrgSwitcher() {
   const { isImpersonating } = useImpersonation();
   const navigate = useNavigate();
   const [createOpen, setCreateOpen] = useState(false);
-  const { organizationLimit, atOrganizationLimit, activeOrgName } =
-    useOrganizationLimit();
+  const { newOrganizationStartsLocked } = useOrganizationLimit();
 
   const form = useForm<OrganizationNameFormValues>({
     resolver: zodResolver(organizationNameFormSchema),
@@ -59,7 +58,6 @@ export function OrgSwitcher() {
   });
 
   async function handleCreate({ name }: OrganizationNameFormValues) {
-    if (atOrganizationLimit) return;
     const result = await createOrganization(name.trim());
     if ("error" in result) {
       toast.error(result.error || t("failedToCreateOrganization"));
@@ -151,7 +149,7 @@ export function OrgSwitcher() {
             <Button
               type="submit"
               form="create-org-form"
-              disabled={form.formState.isSubmitting || atOrganizationLimit}
+              disabled={form.formState.isSubmitting}
             >
               {form.formState.isSubmitting
                 ? t("creatingOrganization")
@@ -166,15 +164,10 @@ export function OrgSwitcher() {
           onSubmit={form.handleSubmit(handleCreate)}
           className="flex flex-col gap-3 md:gap-2"
         >
-          {atOrganizationLimit && (
-            <PlanNotice
-              message={t("orgSwitcher.organizationLimitReached", {
-                count: organizationLimit ?? 0,
-                name: activeOrgName,
-              })}
-              linkLabel={t("orgSwitcher.organizationLimitUpgrade")}
-              onLinkClick={() => setCreateOpen(false)}
-            />
+          {newOrganizationStartsLocked && (
+            <Callout variant="info">
+              {t("orgSwitcher.newOrganizationStartsLocked")}
+            </Callout>
           )}
           <Input
             aria-label={t("organizationNamePlaceholder")}

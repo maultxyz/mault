@@ -3,13 +3,13 @@ import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppTopBar } from "@/components/app-top-bar";
 import { GradientBurst } from "@/components/ui/gradient-burst";
-import { MemberSeatLocked } from "@/features/org/components/member-seat-locked";
+import { OrgAccessLocked } from "@/features/org/components/org-access-locked";
 import { ScanGiftRevealAnnouncer } from "@/features/scanner/components/scan-gift-reveal-announcer";
 import { useConnectivityAnnouncements } from "@/hooks/use-connectivity-announcements";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { useShellPanelStyle } from "@/hooks/use-shell-panel-style";
 import { useTheme } from "@/hooks/use-theme";
-import { useMemberSeatLock } from "@/lib/api/member-seat-lock";
+import { useOrgAccessLock } from "@/lib/api/org-access-lock";
 import { UNFRAMED_STACK_ROUTE_NAMES } from "@/lib/constants/nav";
 
 export const unstable_settings = { initialRouteName: "(tabs)" };
@@ -17,7 +17,7 @@ export const unstable_settings = { initialRouteName: "(tabs)" };
 export default function AppLayout() {
   const colors = useTheme();
   const insets = useSafeAreaInsets();
-  const seatLock = useMemberSeatLock(useActiveOrgId());
+  const accessLock = useOrgAccessLock(useActiveOrgId());
   useConnectivityAnnouncements();
   const panelStyle = useShellPanelStyle(insets.bottom);
   const modalStyle = { backgroundColor: colors.background };
@@ -28,7 +28,7 @@ export default function AppLayout() {
     sheetGrabberVisible: true,
     contentStyle: { ...modalStyle, bottom: 0 },
   };
-  const showsShellChrome = !!seatLock;
+  const showsShellChrome = !!accessLock;
 
   return (
     <View
@@ -40,12 +40,12 @@ export default function AppLayout() {
     >
       {showsShellChrome ? <GradientBurst /> : null}
       {showsShellChrome ? <AppTopBar /> : null}
-      {seatLock ? (
+      {accessLock ? (
         <View style={panelStyle}>
-          <MemberSeatLocked lock={seatLock} />
+          <OrgAccessLocked lock={accessLock} />
         </View>
       ) : null}
-      <View style={{ flex: 1, display: seatLock ? "none" : "flex" }}>
+      <View style={{ flex: 1, display: accessLock ? "none" : "flex" }}>
         <Stack
           screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "transparent" } }}
           screenLayout={({ route, children }) =>

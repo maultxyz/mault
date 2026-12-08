@@ -37,7 +37,7 @@ import {
   SCAN_SAVE_ACCEPTED_STATUSES,
   SCAN_SAVE_REQUEST_TIMEOUT_MS,
   buildScanSaveRequest,
-  throwIfMemberSeatLimit,
+  throwIfOrgAccessLocked,
   type ScannedCard,
   type SortOnlyScanRequest,
   type UnmatchedCard,
@@ -177,7 +177,7 @@ export async function addCollectionCard(
     signal: AbortSignal.timeout(SCAN_SAVE_REQUEST_TIMEOUT_MS),
   });
   await handleForbidden(res);
-  await throwIfMemberSeatLimit(res);
+  await throwIfOrgAccessLocked(res);
   if (res.ok || SCAN_SAVE_ACCEPTED_STATUSES.includes(res.status))
     return res.json();
   throw new ApiStatusError(res.status);
@@ -195,7 +195,7 @@ export async function recordSortOnlyScan(
     signal: AbortSignal.timeout(SCAN_SAVE_REQUEST_TIMEOUT_MS),
   });
   await handleForbidden(res);
-  await throwIfMemberSeatLimit(res);
+  await throwIfOrgAccessLocked(res);
   if (res.ok || res.status === 402) return res.json();
   throw new ApiStatusError(res.status);
 }
@@ -479,7 +479,7 @@ export async function addUnmatchedCard(
     signal: AbortSignal.timeout(SCAN_SAVE_REQUEST_TIMEOUT_MS),
   });
   await handleForbidden(res);
-  await throwIfMemberSeatLimit(res);
+  await throwIfOrgAccessLocked(res);
   if (res.ok || res.status === 409) return res.json();
   throw new ApiStatusError(res.status);
 }

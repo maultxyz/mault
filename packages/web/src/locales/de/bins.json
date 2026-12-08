@@ -194,7 +194,8 @@
         "tooLarge": "Diese Datei ist zu groß.",
         "invalidRequest": "RI-Sortierung konnte nicht aktualisiert werden",
         "notFound": "Diese Vorlage existiert nicht mehr.",
-        "disabled": "Die RI-Sortierung ist für diese Organisation nicht verfügbar."
+        "disabled": "Die RI-Sortierung ist für diese Organisation nicht verfügbar.",
+        "upgradeRequired": "RI-Sortierung ist nicht Teil deines Tarifs."
       }
     }
   },
@@ -746,6 +747,7 @@
   },
   "orderSortPanel": {
     "heading": "TCGplayer-RI-Reihenfolge",
+    "notInPlan": "RI-Sortierung ist nicht Teil deines Tarifs.",
     "description": "Importiere die CSV einer TCGplayer Direct Reimbursement Invoice (RI), wähle die Abschnitte, die du einlegst, und der Sortierer verteilt diese Karten gleichmäßig in Packzettel-Reihenfolge auf die Fächer. Lege ein Fach erneut ein, um seinen Stapel weiter aufzuteilen. Karten werden nicht gespeichert, und eine Karte, die nicht auf der RI steht, hält den Sortierer an, damit du sie prüfen kannst.",
     "imported_one": "{{fileName}}, importiert am {{date}}, {{count}} Zeile",
     "imported_other": "{{fileName}}, importiert am {{date}}, {{count}} Zeilen",

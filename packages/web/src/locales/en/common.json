@@ -443,6 +443,14 @@
     "tryAgain": "Try again",
     "signOut": "Sign out"
   },
+  "organizationMembershipLock": {
+    "title": "This organization is locked for you",
+    "description_one": "You can be in {{count}} organization outside the Business plan, and Business organizations have no limit. {{name}} isn't on Business and you joined it after your other organization, so it stays locked for you.",
+    "description_other": "You can be in {{count}} organizations outside the Business plan, and Business organizations have no limit. {{name}} isn't on Business and you joined it after your other organizations, so it stays locked for you.",
+    "ownerHint": "Move {{name}} to the Business plan to unlock it, or leave your other organization that isn't on Business.",
+    "memberHint": "Ask an owner of {{name}} to move it to the Business plan, or leave your other organization that isn't on Business.",
+    "seePlans": "See plans"
+  },
   "planLock": {
     "link": "See plans"
   },

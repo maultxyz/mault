@@ -20,6 +20,7 @@ export const PRICING_HIGHLIGHT_LIMIT_KEYS: readonly PlanLimitKey[] = [
   "dailyScans",
   "connectedSorters",
   "membersPerOrg",
+  "organizations",
 ];
 
 export const PRICING_HIGHLIGHT_FEATURE_KEYS: readonly PlanFeatureKey[] = [
@@ -37,6 +38,6 @@ export const PRICING_COMPARISON_GRID_CLASS: Record<number, string> = {
   3: "grid-cols-3 md:grid-cols-[minmax(0,1fr)_repeat(3,minmax(4.5rem,9rem))]",
 };
 
-export const PRICING_SKELETON_BULLET_COUNT = 5;
+export const PRICING_SKELETON_BULLET_COUNT = 6;
 
 export const PRICING_SKELETON_TABLE_ROW_COUNT = 8;

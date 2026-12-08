@@ -21,7 +21,7 @@
     },
     "rows": {
       "dailyScans": "Card scans per day",
-      "organizations": "Organizations you own",
+      "organizations": "Organizations you can join",
       "membersPerOrg": "Members per organization",
       "connectedSorters": "Sorters connected at once",
       "soundRules": "Sound rules",
@@ -29,6 +29,7 @@
       "notificationRules": "Discord notification rules",
       "collections": "Collections",
       "chaosSort": "Chaos sort",
+      "orderSort": "RI order sort",
       "repacks": "Repacks",
       "customSounds": "Custom sounds",
       "fleetHealth": "Fleet health",

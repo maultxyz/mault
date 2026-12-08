@@ -17,7 +17,10 @@ function limitAndUsage(
     case "organizations":
       return {
         limit: billing.maxOrganizations,
-        used: billing.ownedOrganizations ?? null,
+        used:
+          billing.maxOrganizations == null
+            ? null
+            : (billing.limitedOrganizationCount ?? null),
       };
     case "membersPerOrg":
       return {

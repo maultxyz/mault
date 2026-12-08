@@ -2,14 +2,14 @@ import { ApiStatusError } from "@/lib/api/api-status-error";
 import {
   getAuthHeaders,
   handleForbidden,
-  trackMemberSeatLimit,
+  trackOrgAccessLock,
 } from "@/lib/api/client";
 import { API_BASE } from "@/lib/constants/config";
 import {
   buildScanSaveRequest,
   SCAN_SAVE_ACCEPTED_STATUSES,
   SCAN_SAVE_REQUEST_TIMEOUT_MS,
-  throwIfMemberSeatLimit,
+  throwIfOrgAccessLocked,
   type SortOnlyScanRequest,
 } from "@magic-vault/shared";
 import type { CardSaveResult, PendingScanSave } from "@/lib/interfaces/scanner";
@@ -59,8 +59,8 @@ export async function sendScanSave(
     },
   );
   if (!isRetry) handleForbidden(res);
-  await trackMemberSeatLimit(res, save.orgId);
-  await throwIfMemberSeatLimit(res);
+  await trackOrgAccessLock(res, save.orgId);
+  await throwIfOrgAccessLocked(res);
   if (res.ok || SCAN_SAVE_ACCEPTED_STATUSES.includes(res.status)) {
     return (await res.json()) as CardSaveResult;
   }
@@ -84,8 +84,8 @@ export async function sendSortOnlyScan(
     },
   );
   handleForbidden(response);
-  await trackMemberSeatLimit(response, orgId);
-  await throwIfMemberSeatLimit(response);
+  await trackOrgAccessLock(response, orgId);
+  await throwIfOrgAccessLocked(response);
   if (response.ok || response.status === 402)
     return response.json() as Promise<CardSaveResult>;
   throw new ApiStatusError(response.status);

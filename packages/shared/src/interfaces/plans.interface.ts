@@ -2,6 +2,7 @@ import type { BillingShareLinkLengths } from "./share-link-lengths.interface";
 import type { FeatureFlagKey, ResolvedFeatureFlags } from "./feature-flags.interface";
 import type {
   BILLING_INTERVALS,
+  ORG_ACCESS_LOCK_ERROR_CODES,
   PAID_PLAN_KEYS,
   PLAN_FEATURE_KEYS,
   PLAN_KEYS,
@@ -80,7 +81,8 @@ export interface BillingStatus {
   cardsScannedThisMonth?: number;
   dailyLimit: number | null;
   maxOrganizations?: number | null;
-  ownedOrganizations?: number;
+  limitedOrganizationCount?: number;
+  newOrganizationStartsLocked?: boolean;
   maxMembersPerOrg?: number | null;
   memberCount?: number;
   maxConnectedSorters?: number | null;
@@ -93,6 +95,7 @@ export interface BillingStatus {
   maxCollections?: number | null;
   collectionCount?: number;
   chaosSort?: boolean;
+  orderSort?: boolean;
   repacks?: boolean;
   customSounds?: boolean;
   fleetHealth?: boolean;
@@ -120,9 +123,9 @@ export type BillingPlanTableRow =
       used: number | null;
     };
 
-export interface MemberSeatLimitErrorBody {
+export interface OrgAccessLockErrorBody {
   success: false;
-  code: string;
+  code: OrgAccessLockCode;
   message: string;
   limit: number;
 }
@@ -132,7 +135,10 @@ export interface DailyScanLimitResetCountdown {
   minutes: number;
 }
 
-export interface MemberSeatLock {
+export type OrgAccessLockCode = (typeof ORG_ACCESS_LOCK_ERROR_CODES)[number];
+
+export interface OrgAccessLock {
   orgId: string;
+  code: OrgAccessLockCode;
   limit: number;
 }

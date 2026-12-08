@@ -176,6 +176,18 @@ export const neonAuthProvider: AuthProvider = {
     return rows.rows;
   },
 
+  async listUserOrganisationIdsByJoinDate(userId) {
+    const rows = await db.execute<{ id: string }>(
+      sql`
+        SELECT "organizationId"::text AS id
+        FROM neon_auth.member
+        WHERE "userId" = ${userId}
+        ORDER BY "createdAt", id
+      `,
+    );
+    return rows.rows.map((row) => row.id);
+  },
+
   async listOrgMemberUserIdsBySeat(orgId) {
     const rows = await db.execute<{ userId: string }>(
       sql`

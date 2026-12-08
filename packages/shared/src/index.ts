@@ -205,6 +205,7 @@ export * from "./sort-test";
 export * from "./interfaces/sort-test.interface";
 export * from "./constants/sort-test.constant";
 export * from "./servo-pulse";
+export * from "./org-access-lock";
 export * from "./scan-save";
 export * from "./pending-save-queue";
 export * from "./interfaces/pending-save-queue.interface";

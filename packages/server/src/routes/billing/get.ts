@@ -7,9 +7,7 @@ import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { loadBillingOverview } from "../../lib/billing-overview";
 import { loadMemberSeats, memberLimitForPlan } from "../../lib/member-seat-limit";
-import {
-  countOwnedOrganizations,
-} from "../../lib/organization-limit";
+import { loadOrganizationMembershipUsage } from "../../lib/organization-membership-limit";
 import {
   planHasFeature,
   toPlanKey,
@@ -22,23 +20,23 @@ import { getShareLinkLengths } from "../../lib/share-link-lengths";
 import { isFeatureEnabled, resolvedFeatureFlags } from "../../lib/feature-flags";
 import { dailyScanLimitForPlan } from "../../lib/scan-usage";
 import { findPlanForPriceId, getPaidPlanPrices } from "../../lib/stripe";
-import { isPlatformStaff, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import { isPlatformStaff, requireAuth, requireOrgWhileMembershipLocked, type AppEnv } from "../../middleware/auth";
 
 async function loadBillingReads(jwtClaims: string, userId: string, orgId: string) {
-  const ownedOrganizations = await countOwnedOrganizations(userId);
   const memberSeats = await loadMemberSeats(orgId);
   const isStaff = await isPlatformStaff(userId);
+  const organizationMembershipUsage = await loadOrganizationMembershipUsage(userId, orgId, isStaff);
   const overview = await authQuery(jwtClaims, (tx) => loadBillingOverview(tx, orgId));
-  return { ownedOrganizations, memberCount: memberSeats.seatedUserIds.length, isStaff, overview };
+  return { organizationMembershipUsage, memberCount: memberSeats.seatedUserIds.length, isStaff, overview };
 }
 
 export const getBillingRoute = new Hono<AppEnv>().get(
   "/",
   requireAuth,
-  requireOrg,
+  requireOrgWhileMembershipLocked,
   async (c) => {
     const orgId = c.get("orgId");
-    const [planPrices, { ownedOrganizations, memberCount, isStaff, overview }] =
+    const [planPrices, { organizationMembershipUsage, memberCount, isStaff, overview }] =
       await Promise.all([
         getPaidPlanPrices(),
         loadBillingReads(c.get("jwtClaims"), c.get("userId"), orgId),
@@ -69,8 +67,12 @@ export const getBillingRoute = new Hono<AppEnv>().get(
         cardsScannedToday: overview.scansToday,
         cardsScannedThisMonth: overview.scansThisMonth,
         dailyLimit: dailyScanLimitForPlan(plan),
-        maxOrganizations: planLimit(plan, "organizations"),
-        ownedOrganizations,
+        ...(organizationMembershipUsage
+          ? {
+              maxOrganizations: planLimit(plan, "organizations"),
+              ...organizationMembershipUsage,
+            }
+          : {}),
         maxMembersPerOrg: memberLimitForPlan(plan),
         memberCount,
         maxConnectedSorters: connectedSorterLimitForPlan(plan),
@@ -84,6 +86,9 @@ export const getBillingRoute = new Hono<AppEnv>().get(
         maxCollections: planLimit(plan, "collections"),
         collectionCount: overview.collectionCount,
         chaosSort: planHasFeature(plan, "chaosSort"),
+        ...(isFeatureEnabled("orderSort", { orgId, isStaff })
+          ? { orderSort: planHasFeature(plan, "orderSort") }
+          : {}),
         repacks: planHasFeature(plan, "repacks"),
         customSounds: planHasFeature(plan, "customSounds"),
         fleetHealth: planHasFeature(plan, "fleetHealth"),

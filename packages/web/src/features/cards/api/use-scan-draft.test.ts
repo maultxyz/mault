@@ -119,6 +119,31 @@ describe("useScanDraft", () => {
     expect(setCardFoilType).toHaveBeenLastCalledWith("scan-a", null);
   });
 
+  it("discards an unsaved condition change", async () => {
+    const setCardCondition = vi.fn();
+    const { result } = renderScanDraft({
+      scanId: "scan-a",
+      savedFoilType: null,
+      savedStamp: null,
+      savedCondition: "NM",
+      savedLanguage: "en",
+      savedAcquisitionCost: null,
+      setCardFoilType: vi.fn(),
+      setCardStamp: vi.fn(),
+      setCardCondition,
+      setCardLanguage: vi.fn(),
+      setCardAcquisitionCost: vi.fn(),
+    });
+
+    act(() => result.current.setCondition("LP"));
+    expect(result.current.isDirty).toBe(true);
+    act(() => result.current.discard());
+
+    await waitFor(() => expect(result.current.condition).toBe("NM"));
+    expect(result.current.isDirty).toBe(false);
+    expect(setCardCondition).not.toHaveBeenCalled();
+  });
+
   it("saves only the language when only the language changed", async () => {
     const setCardFoilType = vi.fn();
     const setCardCondition = vi.fn();

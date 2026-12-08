@@ -281,6 +281,22 @@ export const featureHighlights = pgTable(
   ],
 ).enableRLS();
 
+export const organizationMembershipGrants = pgTable(
+  "organization_membership_grants",
+  {
+    userId: text("user_id").notNull(),
+    orgId: text("org_id").notNull(),
+    grantedAt: timestamp("granted_at").defaultNow().notNull(),
+  },
+  (table) => [
+    primaryKey({
+      name: "organization_membership_grants_user_org_pk",
+      columns: [table.userId, table.orgId],
+    }),
+    index("organization_membership_grants_org_idx").on(table.orgId),
+  ],
+).enableRLS();
+
 export const featureHighlightViews = pgTable(
   "feature_highlight_views",
   {

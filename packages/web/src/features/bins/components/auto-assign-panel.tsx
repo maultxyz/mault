@@ -126,9 +126,12 @@ export function AutoAssignPanel({ onOpenStoragePlan }: AutoAssignPanelProps) {
   const chaosLocked = billing?.chaosSort === false && !selectedSet.isChaosMode;
   const repackLocked =
     billing?.repacks === false && !selectedSet.isRepackMode;
+  const orderSortLocked =
+    billing?.orderSort === false && !selectedSet.isOrderSortMode;
   const lockedModes: BinSetMode[] = [
     ...(repackLocked ? (["repack"] as const) : []),
     ...(chaosLocked ? (["chaos"] as const) : []),
+    ...(orderSortLocked ? (["order-sort"] as const) : []),
   ];
   const unavailableModes: BinSetMode[] = [
     ...lockedModes,
@@ -234,6 +237,9 @@ export function AutoAssignPanel({ onOpenStoragePlan }: AutoAssignPanelProps) {
       </div>
       {repackLocked && <PlanNotice message={t("repackPanel.notInPlan")} />}
       {chaosLocked && <PlanNotice message={t("chaosPanel.notInPlan")} />}
+      {orderSortLocked && (
+        <PlanNotice message={t("orderSortPanel.notInPlan")} />
+      )}
 
       {isGameSort && (
         <div className="flex flex-col gap-2">

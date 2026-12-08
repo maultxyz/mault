@@ -204,9 +204,9 @@
         "unlimited": "Unbegrenzte Kartenscans"
       },
       "organizations": {
-        "limited_one": "{{count}} eigene Organisation",
-        "limited_other": "Bis zu {{count}} eigene Organisationen",
-        "unlimited": "So viele eigene Organisationen, wie du brauchst"
+        "limited_one": "{{count}} Free- oder Enthusiast-Organisation pro Mitglied",
+        "limited_other": "Bis zu {{count}} Free- oder Enthusiast-Organisationen pro Mitglied",
+        "unlimited": "Beliebig vielen Business-Organisationen beitreten"
       },
       "membersPerOrg": {
         "limited_one": "{{count}} Mitglied pro Organisation",
@@ -241,6 +241,7 @@
     },
     "features": {
       "chaosSort": "Chaos-Sortierung, der schnellste Weg, einen großen Stapel wegzuräumen",
+      "orderSort": "RI-Sortierung: verteile die Karten einer TCGplayer-Direct-Rechnung (RI) in Packzettel-Reihenfolge auf deine Fächer",
       "repacks": "Repacks erstellen: jedes Fach füllt sein eigenes Pack aus den Slots, die du festlegst",
       "customSounds": "Eigene Sounds: lade deine eigenen Clips hoch, die beim Sortieren passender Karten abgespielt werden",
       "fleetHealth": "Flottenzustand: sieh Status, Karten seit der letzten Wartung und Alarmverlauf jedes Sortierers und lege Wartungsintervalle fest",
@@ -267,7 +268,7 @@
       },
       "limits": {
         "dailyScans": "Kartenscans pro Tag",
-        "organizations": "Eigene Organisationen",
+        "organizations": "Organisationen, denen du beitreten kannst",
         "membersPerOrg": "Mitglieder pro Organisation",
         "connectedSorters": "Gleichzeitig verbundene Sortierer",
         "soundRules": "Soundregeln",
@@ -277,6 +278,7 @@
       },
       "features": {
         "chaosSort": "Chaos-Sortierung",
+        "orderSort": "RI-Sortierung",
         "repacks": "Repacks erstellen",
         "customSounds": "Eigene Sounds",
         "fleetHealth": "Flottenzustand",

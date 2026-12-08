@@ -2139,6 +2139,7 @@
         "invalidRequest": "Couldn't update the RI sort",
         "notFound": "This preset no longer exists.",
         "disabled": "RI sort isn't available for this organization.",
+        "upgradeRequired": "RI order sort is not part of your plan.",
         "failed": "Couldn't update the RI sort"
       }
     },
@@ -3055,6 +3056,8 @@
         "title": "You can't use {{name}} right now",
         "description_one": "This organization's plan allows {{count}} member. Ask the owner to change the plan or remove members.",
         "description_other": "This organization's plan allows {{count}} members. Ask the owner to change the plan or remove members.",
+        "membershipLimitDescription_one": "You can be in {{count}} organization outside the Business plan, and Business organizations have no limit. {{name}} isn't on Business and you joined it after your other organization, so it stays locked for you. Leaving your other organization also unlocks it.",
+        "membershipLimitDescription_other": "You can be in {{count}} organizations outside the Business plan, and Business organizations have no limit. {{name}} isn't on Business and you joined it after your other organizations, so it stays locked for you. Leaving one of your other organizations also unlocks it.",
         "tryAgain": "Try again",
         "switchHeading": "Switch organization"
       }
@@ -3074,7 +3077,7 @@
         },
         "rows": {
           "dailyScans": "Card scans per day",
-          "organizations": "Organizations you own",
+          "organizations": "Organizations you can join",
           "membersPerOrg": "Members per organization",
           "connectedSorters": "Sorters connected at once",
           "soundRules": "Sound rules",
@@ -3082,6 +3085,7 @@
           "notificationRules": "Discord notification rules",
           "collections": "Collections",
           "chaosSort": "Chaos sort",
+          "orderSort": "RI order sort",
           "repacks": "Repacks",
           "customSounds": "Custom sounds",
           "fleetHealth": "Fleet health",
@@ -4507,6 +4511,10 @@
           "label": "Chaos sort",
           "description": "Fill bins in order, ignoring rules. Turning it off only stops new presets from switching it on."
         },
+        "orderSort": {
+          "label": "RI order sort",
+          "description": "Split the cards on a TCGplayer RI across the bins in packing slip order. Turning it off only stops new presets from switching it on."
+        },
         "storage": {
           "label": "Storage locations",
           "description": "Create locations and record bins into them. Existing locations stay viewable either way."
@@ -4562,8 +4570,8 @@
           "description": "Discord notification rules across all games. Only checked when adding a rule."
         },
         "organizations": {
-          "label": "Owned organizations",
-          "description": "Organizations a user may own. Checked in the app against the plan of the organization the user has open when creating a new one."
+          "label": "Organization memberships",
+          "description": "How many organizations with a limit a member can use. Memberships count in join order, and an organization on this plan is locked for anyone who already has this many earlier memberships in organizations with a limit. Leave it unlimited for plans that don't count, like Business. Memberships used while the organizationMembershipLimit flag was off, or while the organization had no limit, stay unlocked."
         },
         "membersPerOrg": {
           "label": "Members per organization",

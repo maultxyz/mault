@@ -21,7 +21,7 @@
     },
     "rows": {
       "dailyScans": "Scans de cartes par jour",
-      "organizations": "Organisations dont vous êtes propriétaire",
+      "organizations": "Organisations que vous pouvez rejoindre",
       "membersPerOrg": "Membres par organisation",
       "connectedSorters": "Trieuses connectées en même temps",
       "soundRules": "Règles sonores",
@@ -29,6 +29,7 @@
       "notificationRules": "Règles de notification Discord",
       "collections": "Collections",
       "chaosSort": "Tri chaos",
+      "orderSort": "Tri par RI",
       "repacks": "Repacks",
       "customSounds": "Sons personnalisés",
       "fleetHealth": "État de la flotte",

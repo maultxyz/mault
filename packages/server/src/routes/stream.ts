@@ -2,10 +2,7 @@ import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { streamSSE } from "hono/streaming";
-import {
-  findMemberSeatOverflow,
-  memberSeatLimitMessage,
-} from "../lib/member-seat-limit";
+import { findOrgAccessLock } from "../lib/org-access-lock";
 import { authQuery, db } from "../db";
 import { collections } from "../db/schema";
 import {
@@ -20,8 +17,7 @@ import {
 import {
   DEPLOY_STATUS_EVENT,
   MACHINES_INIT_EVENT,
-  MEMBER_SEAT_LIMIT_ERROR_CODE,
-  MEMBER_SEAT_LIMIT_HTTP_STATUS,
+  ORG_ACCESS_LOCK_HTTP_STATUS,
 } from "@magic-vault/shared";
 import {
   loadActiveDeployNotice,
@@ -42,6 +38,7 @@ import { startSseHeartbeat } from "../lib/sse-heartbeat";
 import {
   findOrgMembership,
   getUserDisplayName,
+  isPlatformStaff,
   verifyRequestToken,
   type AppEnv,
 } from "../middleware/auth";
@@ -151,18 +148,13 @@ export const streamRoute = new Hono<AppEnv>().get("/", async (c) => {
   if (orgId) {
     const member = await findOrgMembership(userId, orgId);
     if (!member) return c.json({ success: false, message: "Forbidden" }, 403);
-    const seatLimit = await findMemberSeatOverflow(orgId, userId, member.role);
-    if (seatLimit != null) {
-      return c.json(
-        {
-          success: false,
-          code: MEMBER_SEAT_LIMIT_ERROR_CODE,
-          message: memberSeatLimitMessage(seatLimit),
-          limit: seatLimit,
-        },
-        MEMBER_SEAT_LIMIT_HTTP_STATUS,
-      );
-    }
+    const accessLock = await findOrgAccessLock({
+      orgId,
+      userId,
+      orgRole: member.role,
+      isStaff: await isPlatformStaff(userId),
+    });
+    if (accessLock) return c.json(accessLock, ORG_ACCESS_LOCK_HTTP_STATUS);
   }
 
   const jwtClaims = orgId

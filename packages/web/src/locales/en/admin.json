@@ -476,6 +476,10 @@
         "label": "Chaos sort",
         "description": "Fill bins in order, ignoring rules. Turning it off only stops new presets from switching it on."
       },
+      "orderSort": {
+        "label": "RI order sort",
+        "description": "Split the cards on a TCGplayer RI across the bins in packing slip order. Turning it off only stops new presets from switching it on."
+      },
       "storage": {
         "label": "Storage locations",
         "description": "Create locations and record bins into them. Existing locations stay viewable either way."
@@ -531,8 +535,8 @@
         "description": "Discord notification rules across all games. Only checked when adding a rule."
       },
       "organizations": {
-        "label": "Owned organizations",
-        "description": "Organizations a user may own. Checked in the app against the plan of the organization the user has open when creating a new one."
+        "label": "Organization memberships",
+        "description": "How many organizations with a limit a member can use. Memberships count in join order, and an organization on this plan is locked for anyone who already has this many earlier memberships in organizations with a limit. Leave it unlimited for plans that don't count, like Business. Memberships used while the organizationMembershipLimit flag was off, or while the organization had no limit, stay unlocked."
       },
       "membersPerOrg": {
         "label": "Members per organization",
@@ -1022,6 +1026,10 @@
       "orderSort": {
         "name": "TCGplayer RI order sort",
         "description": "A sorting mode that imports a TCGplayer Direct RI packing slip CSV and splits the chosen sections across the bins in RI order, with refeed passes, a stop for cards not on the RI and a list of what is missing. Desktop and mobile web, the mobile app and the Pi host."
+      },
+      "organizationMembershipLimit": {
+        "name": "Organization membership limit",
+        "description": "Each member can use as many organizations outside the Business plan as the plans' Organization memberships limit allows (one by default), plus any number of Business organizations. Organizations past the limit stay locked for that member until they move to Business, and memberships used before the flag turned on keep working. Desktop and mobile web, the mobile app and the Pi host."
       }
     }
   },

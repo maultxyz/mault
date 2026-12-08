@@ -4,7 +4,7 @@ import {
   buildScanSaveRequest,
   isRetryableScanSaveError,
   isRetryableScanSaveStatus,
-  MemberSeatLimitError,
+  OrgAccessLockError,
 } from "@magic-vault/shared";
 
 test("matched scan saves normalize missing or invalid conditions and preserve explicit conditions", () => {
@@ -48,5 +48,5 @@ test("save retries use status rather than error text and never retry seat-limit 
     );
   }
   assert.equal(isRetryableScanSaveError(new Error("offline")), true);
-  assert.equal(isRetryableScanSaveError(new MemberSeatLimitError(1)), false);
+  assert.equal(isRetryableScanSaveError(new OrgAccessLockError("member_seat_limit", 1)), false);
 });

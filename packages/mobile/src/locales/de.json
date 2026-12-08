@@ -2139,6 +2139,7 @@
         "invalidRequest": "Die RI-Sortierung konnte nicht aktualisiert werden",
         "notFound": "Diese Vorlage existiert nicht mehr.",
         "disabled": "Die RI-Sortierung ist für diese Organisation nicht verfügbar.",
+        "upgradeRequired": "RI-Sortierung ist nicht Teil deines Tarifs.",
         "failed": "Die RI-Sortierung konnte nicht aktualisiert werden"
       }
     },
@@ -3055,6 +3056,8 @@
         "title": "Du kannst {{name}} gerade nicht nutzen",
         "description_one": "Der Tarif dieser Organisation erlaubt {{count}} Mitglied. Bitte den Inhaber, den Tarif zu ändern oder Mitglieder zu entfernen.",
         "description_other": "Der Tarif dieser Organisation erlaubt {{count}} Mitglieder. Bitte den Inhaber, den Tarif zu ändern oder Mitglieder zu entfernen.",
+        "membershipLimitDescription_one": "Du kannst in {{count}} Organisation außerhalb des Business-Tarifs sein, Business-Organisationen haben kein Limit. {{name}} ist nicht im Business-Tarif und du bist ihr nach deiner anderen Organisation beigetreten, deshalb bleibt sie für dich gesperrt. Wenn du deine andere Organisation verlässt, wird sie ebenfalls entsperrt.",
+        "membershipLimitDescription_other": "Du kannst in {{count}} Organisationen außerhalb des Business-Tarifs sein, Business-Organisationen haben kein Limit. {{name}} ist nicht im Business-Tarif und du bist ihr nach deinen anderen Organisationen beigetreten, deshalb bleibt sie für dich gesperrt. Wenn du eine deiner anderen Organisationen verlässt, wird sie ebenfalls entsperrt.",
         "tryAgain": "Erneut versuchen",
         "switchHeading": "Organisation wechseln"
       }
@@ -3074,7 +3077,7 @@
         },
         "rows": {
           "dailyScans": "Kartenscans pro Tag",
-          "organizations": "Deine Organisationen",
+          "organizations": "Organisationen, denen du beitreten kannst",
           "membersPerOrg": "Mitglieder pro Organisation",
           "connectedSorters": "Gleichzeitig verbundene Sortierer",
           "soundRules": "Sound-Regeln",
@@ -3082,6 +3085,7 @@
           "notificationRules": "Discord-Benachrichtigungsregeln",
           "collections": "Sammlungen",
           "chaosSort": "Chaos-Sortierung",
+          "orderSort": "RI-Sortierung",
           "repacks": "Repacks",
           "customSounds": "Eigene Sounds",
           "fleetHealth": "Flottenzustand",
@@ -4507,6 +4511,10 @@
           "label": "Chaos-Sortierung",
           "description": "Fächer der Reihe nach füllen, ohne Regeln. Ausschalten verhindert nur, dass weitere Vorlagen es einschalten."
         },
+        "orderSort": {
+          "label": "RI-Sortierung",
+          "description": "Verteilt die Karten einer TCGplayer-RI in Packzettel-Reihenfolge auf die Fächer. Ausschalten verhindert nur, dass weitere Vorlagen es einschalten."
+        },
         "storage": {
           "label": "Lagerorte",
           "description": "Lagerorte anlegen und Fächer darin erfassen. Bestehende Lagerorte bleiben in jedem Fall sichtbar."
@@ -4562,8 +4570,8 @@
           "description": "Discord-Benachrichtigungsregeln über alle Spiele. Wird nur beim Hinzufügen geprüft."
         },
         "organizations": {
-          "label": "Eigene Organisationen",
-          "description": "Organisationen, die ein Nutzer besitzen darf. Die App prüft beim Anlegen einer neuen Organisation gegen den Tarif der gerade geöffneten Organisation."
+          "label": "Organisationsmitgliedschaften",
+          "description": "Wie viele Organisationen mit Limit ein Mitglied nutzen kann. Mitgliedschaften zählen in Beitrittsreihenfolge, und eine Organisation in diesem Tarif ist für alle gesperrt, die schon so viele frühere Mitgliedschaften in Organisationen mit Limit haben. Lass es unbegrenzt für Tarife, die nicht zählen, wie Business. Mitgliedschaften, die genutzt wurden, während das Flag organizationMembershipLimit aus war oder die Organisation kein Limit hatte, bleiben entsperrt."
         },
         "membersPerOrg": {
           "label": "Mitglieder pro Organisation",

@@ -21,7 +21,7 @@
     },
     "rows": {
       "dailyScans": "Kartenscans pro Tag",
-      "organizations": "Deine Organisationen",
+      "organizations": "Organisationen, denen du beitreten kannst",
       "membersPerOrg": "Mitglieder pro Organisation",
       "connectedSorters": "Gleichzeitig verbundene Sortierer",
       "soundRules": "Sound-Regeln",
@@ -29,6 +29,7 @@
       "notificationRules": "Discord-Benachrichtigungsregeln",
       "collections": "Sammlungen",
       "chaosSort": "Chaos-Sortierung",
+      "orderSort": "RI-Sortierung",
       "repacks": "Repacks",
       "customSounds": "Eigene Sounds",
       "fleetHealth": "Flottenzustand",

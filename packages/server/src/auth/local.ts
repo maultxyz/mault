@@ -190,6 +190,18 @@ export const localAuthProvider: AuthProvider = {
     return rows.rows;
   },
 
+  async listUserOrganisationIdsByJoinDate(userId) {
+    const rows = await db.execute<{ id: string }>(
+      sql`
+        SELECT organisation_id::text AS id
+        FROM own_auth_organisation_members
+        WHERE user_id::text = ${userId} AND status = active
+        ORDER BY created_at, id
+      `,
+    );
+    return rows.rows.map((row) => row.id);
+  },
+
   async listOrgMemberUserIdsBySeat(orgId) {
     const rows = await db.execute<{ user_id: string }>(
       sql`

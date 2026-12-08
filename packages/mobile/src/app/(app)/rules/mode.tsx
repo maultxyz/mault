@@ -140,6 +140,7 @@ export default function SortingModeScreen() {
   const eligibleFields = fieldDefinitions.filter((f) => !AUTO_ASSIGN_EXCLUDED_FIELD_TYPES.includes(f.type));
   const chaosLocked = billing?.chaosSort === false && !activeSet?.isChaosMode;
   const repackLocked = billing?.repacks === false && !activeSet?.isRepackMode;
+  const orderSortLocked = billing?.orderSort === false && !activeSet?.isOrderSortMode;
   const editable = !!activeSet?.isActive;
   const sortingModeOptions = SORTING_MODES.filter(
     (option) => option !== "order-sort" || isOrderSortEnabled || savedMode === "order-sort",
@@ -205,7 +206,10 @@ export default function SortingModeScreen() {
               render={({ field }) => (
                 <ListGroup>
                   {sortingModeOptions.map((option) => {
-                    const locked = (option === "chaos" && chaosLocked) || (option === "repack" && repackLocked);
+                    const locked =
+                      (option === "chaos" && chaosLocked) ||
+                      (option === "repack" && repackLocked) ||
+                      (option === "order-sort" && orderSortLocked);
                     const unavailable = option === "game-sort" && otherGames.length === 0;
                     return (
                       <ListRow

@@ -141,7 +141,7 @@ pnpm + Turborepo, one root `.env`:
 
 ### Plans and billing
 
-- A plan feature or limit is a `shared` key (`PLAN_FEATURE_KEYS`/`PLAN_LIMIT_KEYS`) plus its check, applied on create/enable only. Exceptions: `membersPerOrg` is checked on every request (402 `member_seat_limit`, never 403); `organizations` is client-side.
+- A plan feature or limit is a `shared` key (`PLAN_FEATURE_KEYS`/`PLAN_LIMIT_KEYS`) plus its check, applied on create/enable only. Exceptions, both checked on every request in `requireOrg` and the stream (402, never 403): `membersPerOrg` (`member_seat_limit`) and `organizations` (`organization_membership_limit`, flag `organizationMembershipLimit`), which counts a user's memberships in orgs whose plan has a limit in join order (Business is unlimited). Memberships seen while their org had no limit or the flag was off are stored in `organization_membership_grants` and stay unlocked; billing routes use `requireOrgWhileMembershipLocked` so owners can still upgrade.
 - The landing pricing section (`features/landing`) lists every plan key: a new or widened plan feature or limit updates its `landing:pricing` copy (all locales, `plan-bullets.test.ts` checks) in the same change. One still behind a feature flag goes in shared `PLAN_KEY_RELEASE_FLAGS`, which keeps it off the page until that flag is on for everyone.
 - `businessTools` is "Buy and sell" in copy.
 - Admins preview tiers with `X-Plan-Preview`, so plan checks go through `plan-config`, never `org_billing.plan`.

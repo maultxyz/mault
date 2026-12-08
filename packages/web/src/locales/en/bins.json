@@ -194,7 +194,8 @@
         "tooLarge": "This file is too large.",
         "invalidRequest": "Failed to update RI sort",
         "notFound": "This preset no longer exists.",
-        "disabled": "RI sort isn't available for this organization."
+        "disabled": "RI sort isn't available for this organization.",
+        "upgradeRequired": "RI order sort is not part of your plan."
       }
     }
   },
@@ -746,6 +747,7 @@
   },
   "orderSortPanel": {
     "heading": "TCGplayer RI order",
+    "notInPlan": "RI order sort is not part of your plan.",
     "description": "Import the CSV of a TCGplayer Direct Reimbursement Invoice (RI), pick the sections you are feeding, and the sorter splits those cards evenly across the bins in packing slip order. Refeed a bin to split its pile again. Cards are not saved, and a card that isn't on the RI stops the sorter so you can check it.",
     "imported_one": "{{fileName}}, imported {{date}}, {{count}} line",
     "imported_other": "{{fileName}}, imported {{date}}, {{count}} lines",

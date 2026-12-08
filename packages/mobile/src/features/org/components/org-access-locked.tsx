@@ -7,12 +7,13 @@ import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { SectionHeader } from "@/components/ui/section-header";
 import { useSwitchOrg } from "@/hooks/use-org";
-import { clearMemberSeatLock } from "@/lib/api/member-seat-lock";
+import { clearOrgAccessLock } from "@/lib/api/org-access-lock";
 import { signOut, useSession } from "@/lib/auth/session";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
-import type { MemberSeatLockedProps } from "@/lib/interfaces/api";
+import type { OrgAccessLockedProps } from "@/lib/interfaces/api";
+import { ORGANIZATION_MEMBERSHIP_LIMIT_ERROR_CODE } from "@magic-vault/shared";
 
-export function MemberSeatLocked({ lock }: MemberSeatLockedProps) {
+export function OrgAccessLocked({ lock }: OrgAccessLockedProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const switchOrg = useSwitchOrg();
@@ -21,7 +22,7 @@ export function MemberSeatLocked({ lock }: MemberSeatLockedProps) {
   const lockedOrgName = organizations.find((org) => org.id === lock.orgId)?.name ?? "";
 
   const tryAgain = () => {
-    clearMemberSeatLock(lock.orgId);
+    clearOrgAccessLock(lock.orgId);
     void queryClient.invalidateQueries();
   };
 
@@ -30,7 +31,11 @@ export function MemberSeatLocked({ lock }: MemberSeatLockedProps) {
       <EmptyState
         icon="account"
         title={t("settings.org.seatLocked.title", { name: lockedOrgName })}
-        description={t("settings.org.seatLocked.description", { count: lock.limit })}
+        description={
+          lock.code === ORGANIZATION_MEMBERSHIP_LIMIT_ERROR_CODE
+            ? t("settings.org.seatLocked.membershipLimitDescription", { count: lock.limit, name: lockedOrgName })
+            : t("settings.org.seatLocked.description", { count: lock.limit })
+        }
         action={<Button variant="secondary" icon="refresh" label={t("settings.org.seatLocked.tryAgain")} onPress={tryAgain} />}
       />
       {otherOrganizations.length > 0 ? (

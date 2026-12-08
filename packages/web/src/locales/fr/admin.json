@@ -413,6 +413,10 @@
         "label": "Tri chaos",
         "description": "Remplir les bacs dans l'ordre, sans règles. Le désactiver empêche seulement d'autres préréglages de l'activer."
       },
+      "orderSort": {
+        "label": "Tri par RI",
+        "description": "Répartit les cartes d'une RI TCGplayer dans les bacs, dans l'ordre du bordereau. Le désactiver empêche seulement d'autres préréglages de l'activer."
+      },
       "storage": {
         "label": "Emplacements de rangement",
         "description": "Créer des emplacements et y enregistrer des bacs. Les emplacements existants restent visibles dans tous les cas."
@@ -468,8 +472,8 @@
         "description": "Règles de notification Discord tous jeux confondus. Vérifié uniquement à l'ajout d'une règle."
       },
       "organizations": {
-        "label": "Organisations possédées",
-        "description": "Organisations qu'un utilisateur peut posséder. L'application vérifie à la création d'une organisation, d'après l'offre de l'organisation ouverte."
+        "label": "Appartenances aux organisations",
+        "description": "Nombre d'organisations avec limite qu'un membre peut utiliser. Les appartenances comptent dans l'ordre d'arrivée, et une organisation sur cette offre est verrouillée pour toute personne qui a déjà autant d'appartenances plus anciennes à des organisations avec limite. Laisse illimité pour les offres qui ne comptent pas, comme Business. Les appartenances utilisées quand le flag organizationMembershipLimit était désactivé, ou quand l'organisation n'avait pas de limite, restent déverrouillées."
       },
       "membersPerOrg": {
         "label": "Membres par organisation",
@@ -1022,6 +1026,10 @@
       "orderSort": {
         "name": "Tri par RI TCGplayer",
         "description": "Un mode de tri qui importe le CSV du bordereau d'une RI TCGplayer Direct et répartit les sections choisies dans les bacs dans l'ordre de la RI, avec des passages de rechargement, un arrêt pour les cartes absentes de la RI et la liste de ce qui manque. Web ordinateur et mobile, l'application mobile et l'hôte Pi."
+      },
+      "organizationMembershipLimit": {
+        "name": "Limite d'appartenance aux organisations",
+        "description": "Chaque membre peut utiliser autant d'organisations hors de l'offre Business que la limite Appartenances aux organisations des offres le permet (une par défaut), plus un nombre illimité d'organisations Business. Les organisations au-delà de la limite restent verrouillées pour ce membre jusqu'à leur passage à Business, et les appartenances utilisées avant l'activation du flag continuent de fonctionner. Web ordinateur et mobile, l'application mobile et l'hôte Pi."
       }
     }
   },

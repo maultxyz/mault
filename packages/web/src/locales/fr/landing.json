@@ -204,9 +204,9 @@
         "unlimited": "Scans de cartes illimités"
       },
       "organizations": {
-        "limited_one": "{{count}} organisation à vous",
-        "limited_other": "Jusqu'à {{count}} organisations à vous",
-        "unlimited": "Autant d'organisations que nécessaire"
+        "limited_one": "{{count}} organisation Free ou Enthusiast par membre",
+        "limited_other": "Jusqu'à {{count}} organisations Free ou Enthusiast par membre",
+        "unlimited": "Rejoignez autant d'organisations Business que nécessaire"
       },
       "membersPerOrg": {
         "limited_one": "{{count}} membre par organisation",
@@ -241,6 +241,7 @@
     },
     "features": {
       "chaosSort": "Tri chaos, le moyen le plus rapide de ranger une grosse pile",
+      "orderSort": "Tri par RI : répartissez les cartes d'une facture TCGplayer Direct (RI) dans vos bacs, dans l'ordre du bordereau",
       "repacks": "Créer des repacks : chaque bac remplit son propre pack à partir des créneaux que vous définissez",
       "customSounds": "Sons personnalisés : importez vos propres clips à jouer quand des cartes correspondantes sont triées",
       "fleetHealth": "Santé du parc : consultez l'état de chaque trieuse, les cartes depuis le dernier entretien et l'historique des alertes, et définissez les intervalles d'entretien",
@@ -267,7 +268,7 @@
       },
       "limits": {
         "dailyScans": "Scans de cartes par jour",
-        "organizations": "Organisations possédées",
+        "organizations": "Organisations que vous pouvez rejoindre",
         "membersPerOrg": "Membres par organisation",
         "connectedSorters": "Trieuses connectées simultanément",
         "soundRules": "Règles sonores",
@@ -277,6 +278,7 @@
       },
       "features": {
         "chaosSort": "Tri chaos",
+        "orderSort": "Tri par RI",
         "repacks": "Créer des repacks",
         "customSounds": "Sons personnalisés",
         "fleetHealth": "Santé du parc",

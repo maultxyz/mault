@@ -20,6 +20,7 @@ import {
 } from "../../lib/constants/order-sort";
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import { loadOrderSortSetGameKeys } from "../../lib/order-sort-games";
+import { orgHasFeature } from "../../lib/plan-config";
 import {
   isPlatformStaff,
   requireAuth,
@@ -127,6 +128,13 @@ export const setOrderSortRoute = new Hono<AppEnv>().put(
         },
       });
       if (!target) return errorResult("notFound");
+      if (
+        isOrderSortMode &&
+        !target.isOrderSortMode &&
+        !(await orgHasFeature(tx, orgId, "orderSort"))
+      ) {
+        return errorResult("upgradeRequired");
+      }
 
       const orderSort = importedList ?? target.orderSort;
       const availableConditions = new Set(orderSort?.lines.map((line) => line.condition) ?? []);

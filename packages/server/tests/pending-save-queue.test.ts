@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MemberSeatLimitError, PendingSaveQueue } from "@magic-vault/shared";
+import { OrgAccessLockError, PendingSaveQueue } from "@magic-vault/shared";
 
 interface Save {
   scanId: string;
@@ -83,17 +83,17 @@ test("a retryable failure is stored, retried on wake and removed once saved", as
 
 test("a permanent failure is not queued, and drops a queued save", async () => {
   const first = harness(async () => {
-    throw new MemberSeatLimitError(1);
+    throw new OrgAccessLockError("member_seat_limit", 1);
   });
-  await assert.rejects(first.queue.submit({ scanId: "a" }), MemberSeatLimitError);
+  await assert.rejects(first.queue.submit({ scanId: "a" }), OrgAccessLockError);
   assert.deepEqual(first.events, ["put", "send", "remove"]);
 
   const recovered = harness(async () => {
-    throw new MemberSeatLimitError(1);
+    throw new OrgAccessLockError("member_seat_limit", 1);
   });
   await assert.rejects(
     recovered.queue.retryUntilSettled({ scanId: "a" }, true),
-    MemberSeatLimitError,
+    OrgAccessLockError,
   );
   assert.deepEqual(recovered.events, ["retry", "remove"]);
   assert.equal(recovered.pendingCount(), 0);

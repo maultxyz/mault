@@ -47,9 +47,7 @@
     "newOrganizationDescription": "Erstelle eine neue Organisation, um deine Fächer, Sammlungen und Kalibrierung zu verwalten.",
     "cancel": "Abbrechen",
     "organizationCreated": "Organisation \"{{name}}\" erstellt.",
-    "organizationLimitReached_one": "Mit dem Tarif von {{name}} kannst du {{count}} Organisation besitzen. Upgrade diesen Tarif, um weitere anzulegen.",
-    "organizationLimitReached_other": "Mit dem Tarif von {{name}} kannst du {{count}} Organisationen besitzen. Upgrade diesen Tarif, um weitere anzulegen.",
-    "organizationLimitUpgrade": "Tarife ansehen"
+    "newOrganizationStartsLocked": "Du bist schon in einer Organisation, die nicht im Business-Tarif ist. Eine neue Organisation startet im Free-Tarif und bleibt für dich gesperrt, bis sie auf Business umgestellt wird."
   },
   "discordBot": {
     "heading": "Discord-Bot",
