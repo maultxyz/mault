@@ -62,9 +62,13 @@ export interface BatchDividerSheetLayout extends CardSheetGrid {
   cardTopLineDash: string;
 }
 
-export interface StorageLabelOptionsFormProps {
+export interface StorageLabelSelectionProps {
   form: UseFormReturn<StorageLabelOptionsFormValues>;
   locations: StorageLocation[];
+}
+
+export interface StorageLabelSetupProps {
+  form: UseFormReturn<StorageLabelOptionsFormValues>;
 }
 
 export interface StorageLabelsViewProps {

@@ -14,10 +14,14 @@ export interface PriceLabelSourceOption {
   name: string;
 }
 
-export interface PriceLabelOptionsFormProps {
+export interface PriceLabelSourceFieldsProps {
   form: UseFormReturn<PriceLabelOptionsFormValues>;
   orgId: string;
   loadedSourceName: string | null;
+}
+
+export interface PriceLabelSetupProps {
+  form: UseFormReturn<PriceLabelOptionsFormValues>;
 }
 
 export interface PriceLabelCardListProps {

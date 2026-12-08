@@ -90,9 +90,9 @@ export const BUSINESS_LABELS_TOUR: BusinessTourDefinition = {
   triggerTooltipKey: "businessTours.labels.triggerTooltip",
   steps: [
     businessTourStep("labels", "source", '[data-tour="labels-source"]'),
-    businessTourStep("labels", "prices", '[data-tour="labels-prices"]'),
-    businessTourStep("labels", "sheet", '[data-tour="labels-sheet"]'),
     businessTourStep("labels", "cards", '[data-tour="labels-cards"]'),
+    businessTourStep("labels", "sheet", '[data-tour="labels-sheet"]'),
+    businessTourStep("labels", "prices", '[data-tour="labels-prices"]'),
     businessTourStep("labels", "print", '[data-tour="labels-print"]'),
   ],
 };

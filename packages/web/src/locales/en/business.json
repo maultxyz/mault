@@ -1049,14 +1049,13 @@
     "description": "Print price stickers for cards from a collection, storage location or intake.",
     "printForLot": "Print price labels",
     "form": {
-      "title": "Labels",
-      "description": "Pick the cards and the labels you are printing on.",
+      "cardsTitle": "Cards to label",
       "source": "Cards from",
       "showPrices": "Show prices",
       "showPricesHint": "Turn off to print labels with the card and its storage code only.",
       "showBarcodes": "Show barcodes",
       "showBarcodesHint": "Prints a Code 128 barcode of the card's SKU. Import the SKUs into your POS with Export for POS, then scan labels at the register.",
-      "sellPriceHint": "Labels print each card's sell price, set in <settingsLink>Buy and sell > Pricing</settingsLink> and with Set prices on selected cards. Type a custom price below to override one."
+      "sellPriceHint": "Labels print each card's sell price, set in <settingsLink>Buy and sell > Pricing</settingsLink> and with Set prices on selected cards. Type a custom price in the card list to override one."
     },
     "sources": {
       "collection": "Collection",

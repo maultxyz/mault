@@ -820,6 +820,9 @@
     "startPosition": "Bei Etikett beginnen",
     "startPositionHint": "Überspringe Etiketten, die auf einem angebrochenen Bogen schon verwendet wurden. Gezählt wird von links nach rechts, von oben nach unten.",
     "print": "Drucken",
+    "printTips": "Drucktipps",
+    "setupTitle": "Etiketten",
+    "previewTitle": "Vorschau",
     "printTip": "Drucke mit 100 % Skalierung (tatsächliche Größe) und ohne Ränder, damit die Etiketten auf den Etikettenbogen passen.",
     "rollPrintTip": "Wähle im Druckdialog deinen Etikettendrucker und stell unter Weitere Einstellungen das Papierformat auf 40 x 30 mm, die Ränder auf Keine und die Skalierung auf 100 %. Schalte außerdem Kopf- und Fußzeilen aus. Die meisten Browser merken sich das pro Drucker, du stellst es also nur einmal ein. Jedes Etikett wird als eigene Seite gedruckt.",
     "preview": {

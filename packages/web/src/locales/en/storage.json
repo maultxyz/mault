@@ -257,8 +257,6 @@
       "description": "Print QR labels for your boxes and binders. Scan one with the MAULT app to open that location's cards."
     },
     "form": {
-      "title": "Label sheet",
-      "description": "Pick the locations and the labels you are printing on.",
       "locations_one": "{{count}} location selected",
       "locations_other": "{{count}} locations selected",
       "selectAll": "Select all",

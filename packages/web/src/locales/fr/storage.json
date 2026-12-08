@@ -257,8 +257,6 @@
       "description": "Imprimez des étiquettes QR pour vos boîtes et classeurs. Scannez-en une avec l'app MAULT pour ouvrir les cartes de cet emplacement."
     },
     "form": {
-      "title": "Planche d'étiquettes",
-      "description": "Choisissez les emplacements et les étiquettes sur lesquelles vous imprimez.",
       "locations_one": "{{count}} emplacement sélectionné",
       "locations_other": "{{count}} emplacements sélectionnés",
       "selectAll": "Tout sélectionner",
