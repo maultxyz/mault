@@ -193,15 +193,15 @@
       },
       "todo": {
         "title": "À faire",
-        "content": "Vos prochaines tâches, par exemple les préparations à terminer ou les réservations à retirer, avec vos entrées de stock et préparations en cours juste en dessous. Cliquez sur une ligne pour y aller directement."
+        "content": "Vos prochaines tâches, par exemple les préparations à terminer ou les réservations à retirer. Cliquez sur une ligne pour y aller directement."
       },
-      "performance": {
-        "title": "Performances",
-        "content": "Chiffre d’affaires et bénéfice des 30 derniers jours, à côté de la valeur actuelle de votre stock et du bénéfice qu’il contient encore."
+      "sales": {
+        "title": "30 derniers jours",
+        "content": "Ce que vous avez vendu, le chiffre d’affaires et le bénéfice, avec un graphique par jour."
       },
-      "charts": {
-        "title": "Ventes et valeur du stock",
-        "content": "Voyez combien vous avez vendu chaque jour et comment évolue la valeur de votre stock."
+      "stock": {
+        "title": "Votre stock",
+        "content": "Ce que valent vos cartes aujourd’hui, le bénéfice que vous feriez en les vendant à vos prix, et combien sont prêtes à mettre en vente ou déjà en vente."
       },
       "views": {
         "title": "Équipe et précision",

@@ -71,7 +71,9 @@
       "totalValue": "Valeur",
       "avgValue": "Carte moy.",
       "scansInRange": "Scannées",
-      "lastScanAt": "Dernier scan"
+      "lastScanAt": "Dernier scan",
+      "costBasis": "Coût",
+      "margin": "Marge"
     }
   },
   "prices": {

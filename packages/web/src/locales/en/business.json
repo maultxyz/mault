@@ -92,48 +92,29 @@
   "overview": {
     "back": "Overview",
     "title": "Buy and sell",
-    "description": "What needs doing today and how your store is performing.",
+    "description": "What needs doing today, what you sold and what your stock is worth.",
     "cards_one": "{{count}} card",
     "cards_other": "{{count}} cards",
-    "intake": {
-      "empty": "No open intakes.",
-      "link": "Go to intakes",
-      "summary": "{{lots}} open, {{cards}}"
-    },
-    "picks": {
-      "empty": "No open picks.",
-      "progress": "{{picked}} of {{total}} picked",
-      "link": "Go to picks",
-      "summary": "{{picks}} open, {{cards}} to pick"
-    },
-    "catalogs": {
-      "summary_one": "{{count}} catalog customers can browse",
-      "summary_other": "{{count}} catalogs customers can browse",
-      "link": "Go to catalogs"
-    },
     "views": {
       "overview": "Summary",
       "staff": "Staff",
       "accuracy": "Accuracy"
     },
     "tiles": {
-      "openIntake": "Open intakes",
-      "openPicks": "Open picks",
       "soldCards": "Cards sold",
       "revenue": "Revenue",
       "profit": "Profit",
-      "profitNoCosts": "No costs recorded",
+      "profitNoCosts": "Record what you paid to see this",
       "lastDays": "Last {{days}} days",
-      "salesPeriod": "{{cards}} sold in the last {{days}} days",
-      "profitMarginPeriod": "{{percent}}% margin, last {{days}} days",
       "marketplaceListed": "Listed on {{marketplace}}",
       "marketplaceRecentlyListed": "{{count}} in the last {{hours}} hours",
       "readyToList": "Ready to list",
-      "notReadyToList": "{{count}} not marked ready"
+      "notReadyToList": "{{count}} not marked ready",
+      "soldCount": "{{cards}} sold",
+      "profitMargin": "{{percent}}% margin"
     },
     "sales": {
-      "title": "Sales",
-      "description": "Cards sold each day over the last {{days}} days, from picks and reservation pickups.",
+      "title": "Sales each day",
       "metrics": {
         "count": "Cards",
         "revenue": "Revenue"
@@ -160,54 +141,35 @@
       "openIntake": {
         "title_one": "{{count}} open intake",
         "title_other": "{{count}} open intakes",
-        "detail": "Review the cards, make an offer, then finish the intake."
+        "detail": "Cards you are buying from a customer. Review them, make an offer, then finish the intake."
       },
       "allClear": {
         "title": "All caught up",
         "detail": "Nothing needs your attention right now."
       }
     },
-    "inventory": {
-      "value": "Inventory value",
-      "uncosted": "Cards without a cost",
-      "historyDescription": "Daily market value of everything you own, with cards in open intakes left out.",
-      "collectionsTitle": "Costs by collection",
-      "collectionsDescription": "What you paid for each collection against what it is worth now.",
-      "rowSummary": "Worth {{value}}, cost {{cost}}",
-      "columns": {
-        "name": "Collection",
-        "cardCount": "Cards",
-        "totalValue": "Value",
-        "costBasis": "Cost",
-        "margin": "Margin"
-      },
-      "setCostsHint": "To record what you paid, select cards in a collection and use Set prices.",
-      "sellValueOfCosted": "Sell value",
-      "unrealizedProfit": "Unrealized profit",
-      "marginPercent": "{{percent}}% margin",
-      "uncostedValue": "{{cards}} ({{percent}}%)"
-    },
     "todo": {
       "heading": "To do"
     },
-    "performance": {
-      "heading": "Performance"
+    "salesSection": {
+      "description": "Cards sold through completed picks and reservation pickups."
     },
-    "listing": {
-      "heading": "Cards to list",
-      "summary": "{{ready}} ready to list, {{notReady}} not marked ready",
-      "link": "Collections",
-      "empty": "No inventory cards yet.",
-      "collectionHint": "Select cards, then choose Ready to list.",
-      "collectionCounts": "{{ready}} ready · {{notReady}} not ready · {{listed}} listed"
+    "stock": {
+      "heading": "Your stock",
+      "description": "What the cards you own are worth now. Cards in an open intake are not counted yet.",
+      "value": "Stock value",
+      "profitIfSold": "Profit if sold",
+      "profitIfSoldMargin": "{{percent}}% margin at your selling prices",
+      "chartTitle": "Stock value over time"
     },
-    "priceChanges": {
-      "heading": "Recent price changes",
-      "description": "The latest selling prices Mault set or changed.",
-      "link": "See all",
-      "empty": "No price changes yet.",
-      "to": "to",
-      "tcgplayerHint": "Update these on TCGplayer with the Mault Pricing Tool: choose Update changed prices."
+    "goTo": {
+      "heading": "Go to",
+      "intake": "Buy cards from customers and vendors",
+      "picks": "Pull sold cards and complete orders",
+      "reservations": "Cards customers asked you to hold",
+      "sales": "Every card you sold, with cost and profit",
+      "pricing": "Market prices, selling rules and your buylist",
+      "catalogs": "Pages customers can browse and order from"
     }
   },
   "views": {

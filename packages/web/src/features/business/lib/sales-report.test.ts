@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  salesMarginPercent,
-  salesReportFiltersFrom,
-} from "@/features/business/lib/sales-report";
+import { salesMarginPercent } from "@magic-vault/shared";
+import { salesReportFiltersFrom } from "@/features/business/lib/sales-report";
 
 const TODAY = new Date(2026, 10, 22);
 

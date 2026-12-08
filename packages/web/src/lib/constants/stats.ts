@@ -17,6 +17,7 @@ export const STATS_COLLECTION_TABLE_COLUMNS = [
   "scansInRange",
   "lastScanAt",
 ] as const;
+export const STATS_COLLECTION_COST_COLUMNS = ["costBasis", "margin"] as const;
 export const STATS_BAR_LIST_LIMIT = 10;
 export const STATS_CHART_GRID_FRACTIONS = [0, 0.5, 1];
 export const STATS_AREA_CHART = { width: 600, height: 200, top: 36, pillEdgePercent: 6 };

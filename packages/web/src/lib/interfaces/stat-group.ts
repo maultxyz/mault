@@ -18,6 +18,7 @@ export interface StatTileContentProps {
 
 export interface StatGroupProps {
   heading: string;
+  description?: string;
   tiles: StatGroupTile[];
   live?: boolean;
   prominent?: boolean;

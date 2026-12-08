@@ -16,7 +16,6 @@
     "discardDraft": "Discard the draft to go back to your rules.",
     "autoReprice": "Turn on automatic repricing to update prices after every price sync.",
     "openChanges": "Price changes lists every selling price Mault set or changed.",
-    "overviewChanges": "Overview shows the most recent price changes at a glance.",
     "openLabels": "To send prices to your register, open Labels.",
     "pickSource": "Pick the collection, storage location or intake to export.",
     "chooseCollection": "Choose one of your collections.",

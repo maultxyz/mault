@@ -27,6 +27,7 @@ import {
   STATS_ACTIVITY_METRICS,
   STATS_BAR_LIST_LIMIT,
   STATS_COLLECTION_METRICS,
+  STATS_COLLECTION_COST_COLUMNS,
   STATS_COLLECTION_TABLE_COLUMNS,
   STATS_SPLIT_MAX_SEGMENTS,
 } from "@/lib/constants/stats";
@@ -125,19 +126,32 @@ function StatsActivitySection({ report }: StatsActivitySectionProps) {
   );
 }
 
+function collectionCostBasis(row: StatsCollectionRow): number | null {
+  return row.costedCount ? (row.costBasis ?? 0) : null;
+}
+
+function collectionMargin(row: StatsCollectionRow): number | null {
+  return row.costedCount ? (row.costedValue ?? 0) - (row.costBasis ?? 0) : null;
+}
+
 function sortValue(row: StatsCollectionRow, column: StatsCollectionColumn) {
   if (column === "name") return row.name.toLowerCase();
   if (column === "lastScanAt") return row.lastScanAt ?? "";
+  if (column === "costBasis") return collectionCostBasis(row) ?? -Infinity;
+  if (column === "margin") return collectionMargin(row) ?? -Infinity;
   return row[column];
 }
 
 function StatsCollectionsTable({
   collections,
+  showsCosts,
   onSelectCollection,
 }: StatsCollectionsTableProps) {
   const { t, i18n } = useTranslation("stats");
   const locale = i18n.language;
-  const columns: StatsCollectionColumn[] = [...STATS_COLLECTION_TABLE_COLUMNS];
+  const columns: StatsCollectionColumn[] = showsCosts
+    ? [...STATS_COLLECTION_TABLE_COLUMNS, ...STATS_COLLECTION_COST_COLUMNS]
+    : [...STATS_COLLECTION_TABLE_COLUMNS];
   const { format } = usePriceSource();
   const [sort, setSort] = useState<StatsCollectionSort>({
     column: "totalValue",
@@ -175,6 +189,14 @@ function StatsCollectionsTable({
         return format(row[column]);
       case "lastScanAt":
         return formatShortDate(row.lastScanAt, locale) ?? t("compare.never");
+      case "costBasis": {
+        const costBasis = collectionCostBasis(row);
+        return costBasis == null ? "-" : format(costBasis);
+      }
+      case "margin": {
+        const margin = collectionMargin(row);
+        return margin == null ? "-" : format(margin);
+      }
       default:
         return row[column].toLocaleString(locale);
     }
@@ -248,6 +270,7 @@ function StatsCollectionsTable({
 
 function StatsCollectionsSection({
   collections,
+  showsCosts,
   onSelectCollection,
 }: StatsCollectionsSectionProps) {
   const { t, i18n } = useTranslation("stats");
@@ -293,6 +316,7 @@ function StatsCollectionsSection({
       </div>
       <StatsCollectionsTable
         collections={collections}
+        showsCosts={showsCosts}
         onSelectCollection={onSelectCollection}
       />
     </SettingsSection>
@@ -475,6 +499,7 @@ export function StatsDashboard({
       {isOrg && report.collections.length > 1 && (
         <StatsCollectionsSection
           collections={report.collections}
+          showsCosts={report.costsVisible}
           onSelectCollection={onSelectCollection}
         />
       )}

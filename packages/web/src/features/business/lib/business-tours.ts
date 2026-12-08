@@ -39,8 +39,8 @@ export const BUSINESS_OVERVIEW_TOUR: BusinessTourDefinition = {
   steps: [
     businessTourWelcomeStep("overview"),
     businessTourStep("overview", "todo", '[data-tour="business-todo"]'),
-    businessTourStep("overview", "performance", '[data-tour="business-performance"]'),
-    businessTourStep("overview", "charts", '[data-tour="business-charts"]'),
+    businessTourStep("overview", "sales", '[data-tour="business-sales"]'),
+    businessTourStep("overview", "stock", '[data-tour="business-stock"]'),
     businessTourStep("overview", "views", '[data-tour="business-overview-views"]'),
     businessTourStep("overview", "nav", '[data-tour="business-nav"]', "right"),
   ],

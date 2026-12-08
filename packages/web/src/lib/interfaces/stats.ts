@@ -4,6 +4,7 @@ import type { HomeValueChange } from "@/lib/interfaces/home";
 import type {
   STATS_ACTIVITY_METRICS,
   STATS_COLLECTION_METRICS,
+  STATS_COLLECTION_COST_COLUMNS,
   STATS_COLLECTION_TABLE_COLUMNS,
 } from "@/lib/constants/stats";
 import type {
@@ -15,7 +16,9 @@ import type {
 
 export type StatsActivityMetric = (typeof STATS_ACTIVITY_METRICS)[number];
 export type StatsCollectionMetric = (typeof STATS_COLLECTION_METRICS)[number];
-export type StatsCollectionColumn = (typeof STATS_COLLECTION_TABLE_COLUMNS)[number];
+export type StatsCollectionColumn =
+  | (typeof STATS_COLLECTION_TABLE_COLUMNS)[number]
+  | (typeof STATS_COLLECTION_COST_COLUMNS)[number];
 
 
 export interface StatsCollectionSort {
@@ -126,11 +129,13 @@ export interface StatsActivitySectionProps {
 
 export interface StatsCollectionsSectionProps {
   collections: StatsCollectionRow[];
+  showsCosts: boolean;
   onSelectCollection: (guid: string) => void;
 }
 
 export interface StatsCollectionsTableProps {
   collections: StatsCollectionRow[];
+  showsCosts: boolean;
   onSelectCollection: (guid: string) => void;
 }
 

@@ -189,11 +189,11 @@
     "insights": {
       "title": "Know what you own",
       "summary": "See counts and value across your whole library, and on Business, cost basis, margins and daily value history.",
-      "body": "With Buy and sell, the overview adds inventory value recorded every day, cost basis, unrealized margin and a cost versus value breakdown per collection. Costs come from finished intakes or can be set by hand.",
+      "body": "With Buy and sell, the overview shows your stock value recorded every day and the profit you would make selling it at your prices. Stats adds what you paid and the margin for each collection. Costs come from finished intakes or can be set by hand.",
       "steps": [
         "Open Stats for charts across your collections.",
         "In the Library, switch between Value and Change.",
-        "On Business, open Buy and sell, then Overview, for inventory value and margins.",
+        "On Business, open Buy and sell, then Overview, for stock value and profit if sold.",
         "Set costs on cards you bought elsewhere with Set prices, then Cost."
       ]
     },

@@ -13,7 +13,9 @@ import type { PickImportFormValues } from "@/schemas/business.schema";
 import type { PricingRuleFormValues } from "@/schemas/pricing-rule-form.schema";
 import {
   IconBookmark,
+  IconBuildingStore,
   IconCash,
+  IconChartBar,
   IconCoins,
   IconPackageExport,
   IconPencil,
@@ -117,13 +119,6 @@ export const BUSINESS_SECTION_PATHS = {
   picks: PICKS_PATH,
   reservations: RESERVATIONS_PATH,
 } as const;
-export const BUSINESS_INVENTORY_COLUMNS = [
-  "name",
-  "cardCount",
-  "totalValue",
-  "costBasis",
-  "margin",
-] as const;
 export const intakeLotPath = (lotGuid: string) => `${INTAKE_PATH}?${INTAKE_LOT_PARAM}=${lotGuid}`;
 export const BUSINESS_SECTION_VIEWS = [
   BUSINESS_INTAKE_VIEW,
@@ -134,6 +129,24 @@ export const BUSINESS_SECTION_VIEWS = [
   BUSINESS_LABELS_VIEW,
   BUSINESS_CATALOGS_VIEW,
 ] as const;
+export const BUSINESS_OVERVIEW_SECTION_HEADING_CLASS =
+  "font-heading text-base font-semibold text-foreground md:text-sm";
+export const BUSINESS_OVERVIEW_GO_TO_VIEWS = [
+  BUSINESS_INTAKE_VIEW,
+  BUSINESS_PICKS_VIEW,
+  BUSINESS_RESERVATIONS_VIEW,
+  BUSINESS_SALES_VIEW,
+  BUSINESS_PRICING_VIEW,
+  BUSINESS_CATALOGS_VIEW,
+] as const;
+export const BUSINESS_OVERVIEW_GO_TO_ICONS = {
+  [BUSINESS_INTAKE_VIEW]: IconCash,
+  [BUSINESS_PICKS_VIEW]: IconPackageExport,
+  [BUSINESS_RESERVATIONS_VIEW]: IconBookmark,
+  [BUSINESS_SALES_VIEW]: IconChartBar,
+  [BUSINESS_PRICING_VIEW]: IconCoins,
+  [BUSINESS_CATALOGS_VIEW]: IconBuildingStore,
+} as const;
 export const BUSINESS_PAGE_VIEWS = [BUSINESS_OVERVIEW_MAIN_VIEW, ...BUSINESS_SECTION_VIEWS] as const;
 export const BUSINESS_PAGE_VIEW_PATHS = {
   [BUSINESS_OVERVIEW_MAIN_VIEW]: ORDERS_PATH,
@@ -291,11 +304,9 @@ export const BUSINESS_DETAIL_SKELETON_ROWS = 8;
 export const PICK_SKELETON_ROWS = 4;
 export const FLEET_DEVICE_SKELETON_COUNT = 3;
 export const FLEET_ALERT_SKELETON_ROWS = 3;
-export const BUSINESS_OVERVIEW_CHART_SKELETON_COUNT = 2;
-export const BUSINESS_OVERVIEW_PERFORMANCE_SKELETON_TILES = 4;
+export const BUSINESS_OVERVIEW_SECTION_SKELETON_COUNT = 2;
+export const BUSINESS_OVERVIEW_SECTION_SKELETON_TILES = 2;
 export const BUSINESS_OVERVIEW_TODO_SKELETON_ROWS = 2;
-export const BUSINESS_OVERVIEW_LIST_SKELETON_ROWS = 3;
-export const BUSINESS_OVERVIEW_LIST_SKELETON_PANELS = 2;
 export const SCANNER_BUY_RECENT_CARDS_SKELETON_ROWS = 3;
 export const SHOP_CATALOG_SKELETON_ROWS = 2;
 export const SHOP_CATALOG_EDITOR_SKELETON_SECTIONS: readonly SettingsSectionSkeletonProps[] = [
@@ -320,7 +331,6 @@ export const PRICING_RULES_HOW_IT_WORKS_STEPS = ["first", "second", "third"] as 
 export const PRICING_RULE_EXTRA_OPTION = "extra";
 export const PRICING_SELLING_PATH = `${BUSINESS_PRICING_PATH}?${BUSINESS_PRICING_TAB_PARAM}=selling`;
 export const PRICING_CHANGES_PATH = `${BUSINESS_PRICING_PATH}?${BUSINESS_PRICING_TAB_PARAM}=${BUSINESS_PRICING_CHANGES_TAB}`;
-export const OVERVIEW_PRICE_CHANGES_LIMIT = 8;
 export const PRICING_RULE_PATH_PATTERN = `${BUSINESS_PRICING_PATH}/rules/:ruleId`;
 export const LEGACY_PRICING_RULE_PATH_PATTERN = "/app/settings/pricing/rules/:ruleId";
 

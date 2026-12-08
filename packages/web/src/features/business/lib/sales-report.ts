@@ -27,8 +27,3 @@ export function salesReportFiltersFrom(
     buyGuid,
   };
 }
-
-export function salesMarginPercent(profit: number, costOfSold: number): number {
-  const revenue = profit + costOfSold;
-  return revenue > 0 ? Math.round((profit / revenue) * 1000) / 10 : 0;
-}

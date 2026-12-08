@@ -1,17 +1,20 @@
+import { EmptyState } from "@/components/empty-state";
 import { ResponsiveSegmented } from "@/components/responsive-segmented";
 import { SettingsSection } from "@/components/settings-section";
 import { AreaChart } from "@/features/stats/components/area-chart";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { BUSINESS_SALES_METRICS } from "@/lib/constants/business";
 import type {
+  BusinessInventoryValueChartProps,
   BusinessSalesChartProps,
   BusinessSalesMetric,
 } from "@/lib/interfaces/business";
-import { BUSINESS_OVERVIEW_SALES_DAYS, formatCompactNumber } from "@magic-vault/shared";
+import { formatCompactNumber } from "@magic-vault/shared";
+import { IconChartLine } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-function formatSalesDay(day: string, locale: string): string {
+function formatChartDay(day: string, locale: string): string {
   return new Date(`${day}T00:00:00Z`).toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
@@ -32,7 +35,6 @@ export function BusinessSalesChart({ sales }: BusinessSalesChartProps) {
   return (
     <SettingsSection
       heading={t("overview.sales.title")}
-      description={t("overview.sales.description", { days: BUSINESS_OVERVIEW_SALES_DAYS })}
       action={
         showsRevenue ? (
           <ResponsiveSegmented
@@ -51,7 +53,7 @@ export function BusinessSalesChart({ sales }: BusinessSalesChartProps) {
         ariaLabel={t(`overview.sales.metrics.${shownMetric}`)}
         data={sales.history.map((day) => ({
           key: day.day,
-          label: formatSalesDay(day.day, locale),
+          label: formatChartDay(day.day, locale),
           value: shownMetric === "revenue" ? (day.revenue ?? 0) : day.cardCount,
         }))}
         formatValue={(value) =>
@@ -64,6 +66,36 @@ export function BusinessSalesChart({ sales }: BusinessSalesChartProps) {
         }
         endLabel={t("overview.sales.today")}
       />
+    </SettingsSection>
+  );
+}
+
+export function BusinessInventoryValueChart({ report }: BusinessInventoryValueChartProps) {
+  const { t, i18n } = useTranslation("business");
+  const { format, formatCompact } = usePriceSource();
+  const history = report.valueHistory ?? [];
+
+  return (
+    <SettingsSection heading={t("overview.stock.chartTitle")}>
+      {history.length < 2 ? (
+        <EmptyState
+          size="compact"
+          icon={IconChartLine}
+          title={t("reports.inventory.historyEmpty")}
+          description={t("reports.inventory.historyEmptyDescription")}
+        />
+      ) : (
+        <AreaChart
+          ariaLabel={t("overview.stock.chartTitle")}
+          formatValue={format}
+          formatAxisValue={formatCompact}
+          data={history.map((point) => ({
+            key: point.day,
+            label: formatChartDay(point.day, i18n.language),
+            value: point.marketValue,
+          }))}
+        />
+      )}
     </SettingsSection>
   );
 }

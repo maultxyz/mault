@@ -189,11 +189,11 @@
     "insights": {
       "title": "Sachez ce que vous possédez",
       "summary": "Consultez les quantités et la valeur de toute votre bibliothèque, et avec Business, le coût d'achat, les marges et l'historique quotidien de la valeur.",
-      "body": "Avec Achat et vente, la vue d'ensemble ajoute la valeur du stock enregistrée chaque jour, le coût d'achat, la marge latente et une comparaison coût / valeur par collection. Les coûts viennent des entrées de stock terminées ou peuvent être saisis à la main.",
+      "body": "Avec Achat et vente, la vue d’ensemble affiche la valeur du stock enregistrée chaque jour et le bénéfice que vous feriez en le vendant à vos prix. Les statistiques ajoutent le coût et la marge de chaque collection. Les coûts viennent des entrées de stock terminées ou peuvent être saisis à la main.",
       "steps": [
         "Ouvrez Statistiques pour voir les graphiques de vos collections.",
         "Dans la Bibliothèque, basculez entre Valeur et Variation.",
-        "Avec Business, ouvrez Achat & vente, puis Vue d’ensemble, pour la valeur du stock et les marges.",
+        "Avec Business, ouvrez Achat & vente, puis Vue d’ensemble, pour la valeur du stock et le bénéfice si vendu.",
         "Saisissez le coût des cartes achetées ailleurs avec Définir les prix, puis Coût."
       ]
     },
