@@ -60,7 +60,8 @@ export function FeatureHighlightDiscordPostFields() {
         />
       );
     }
-    if (!channelsQuery.data.botReachable) {
+    const discordChannels = channelsQuery.data;
+    if (!discordChannels.botReachable) {
       return (
         <Callout variant="warning">{t("discordChannels.botUnreachable")}</Callout>
       );
@@ -78,7 +79,7 @@ export function FeatureHighlightDiscordPostFields() {
               <DiscordGuildSelect
                 id={`${idPrefix}-discord-server`}
                 value={field.value}
-                guilds={channelsQuery.data.guilds}
+                guilds={discordChannels.guilds}
                 emptyLabel={t("discordChannels.noServer")}
                 onChange={(next) => {
                   field.onChange(next);
