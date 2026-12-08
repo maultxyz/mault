@@ -6,6 +6,7 @@ import type {
   FulfilmentOrderStatus,
   IntakeLotStatus,
 } from "@magic-vault/shared";
+import { SPACING } from "@/lib/constants/theme";
 import type { BusinessTip } from "@/lib/interfaces/business";
 import type { IconName, PillProps } from "@/lib/interfaces/ui";
 
