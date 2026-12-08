@@ -1084,5 +1084,17 @@
     "label": "Show",
     "everything": "Whole sorter",
     "module": "Module {{module}} only"
+  },
+  "seasonalThemes": {
+    "newYear": "New Year",
+    "lunarNewYear": "Lunar New Year",
+    "valentines": "Valentine's Day",
+    "stPatricks": "St. Patrick's Day",
+    "easter": "Easter",
+    "independenceDay": "Independence Day (US)",
+    "birthday": "Birthday",
+    "halloween": "Halloween",
+    "thanksgiving": "Thanksgiving",
+    "christmas": "Christmas"
   }
 }

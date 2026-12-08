@@ -1,95 +1,117 @@
+import { PixelSpriteImage } from "@/components/seasonal-decor";
 import { markScanGiftUnwrapped } from "@/features/scanner/lib/scan-gift-reveal-store";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
+import { useSeasonalTheme } from "@/hooks/use-seasonal-decor";
 import {
-  SCAN_GIFT_REVEAL_COLORS,
   SCAN_GIFT_REVEAL_SPARKLES,
   SCAN_GIFT_WRAP_ANIMATIONS,
-  SCAN_GIFT_WRAP_PAPER_BACKGROUND,
-  SCAN_GIFT_WRAP_VARIANT_CLASSES,
+  SCAN_GIFT_WRAP_TOPPER_PLACEMENT_CLASSES,
+  SCAN_GIFT_WRAP_VARIANT_SIZES,
 } from "@/lib/constants/scan-gift-reveal";
 import type {
+  ScanGiftSparkleBurstProps,
+  ScanGiftWrapHalfProps,
   ScanGiftWrapPaperProps,
   ScanGiftWrapPhase,
   ScanGiftWrapProps,
+  ThemedScanGiftWrapProps,
 } from "@/lib/interfaces/scanner";
+import { pixelSpriteDataUrl } from "@/lib/seasonal";
 import { cn } from "@/lib/utils";
 import {
   formatPriceInCurrency,
   SCAN_GIFT_REVEAL_HIGHLIGHT_MS,
+  SCAN_GIFT_REVEAL_THEMES,
   SCAN_GIFT_REVEAL_UNWRAP_MS,
   SCAN_GIFT_REVEAL_WIGGLE_MS,
+  scanGiftRevealHalfOutline,
 } from "@magic-vault/shared";
-import { IconSparkles } from "@tabler/icons-react";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 
-function GiftWrapPaper({ variant, phase }: ScanGiftWrapPaperProps) {
-  const sizes = SCAN_GIFT_WRAP_VARIANT_CLASSES[variant];
-  const isUnwrapping = phase === "unwrapping";
-  const ribbonStyle = { backgroundColor: SCAN_GIFT_REVEAL_COLORS.ribbon };
-  const bowLoopStyle = { borderColor: SCAN_GIFT_REVEAL_COLORS.ribbon };
+function GiftWrapHalf({ revealTheme, variant, phase, side }: ScanGiftWrapHalfProps) {
+  const sizes = SCAN_GIFT_WRAP_VARIANT_SIZES[variant];
+  const { paper, ribbon, seam } = revealTheme;
+  const paperImage = useMemo(() => pixelSpriteDataUrl(paper), [paper]);
+  const outline = scanGiftRevealHalfOutline(seam, side)
+    .map(([x, y]) => `${x * 100}% ${y * 100}%`)
+    .join(", ");
+  const unwrapAnimation =
+    side === "left" ? SCAN_GIFT_WRAP_ANIMATIONS.paperLeft : SCAN_GIFT_WRAP_ANIMATIONS.paperRight;
   return (
     <div
-      className="absolute inset-0"
-      style={{ animation: isUnwrapping ? undefined : SCAN_GIFT_WRAP_ANIMATIONS.wiggle }}
+      className={cn(
+        "absolute inset-0 [image-rendering:pixelated]",
+        side === "left" ? "origin-bottom-left" : "origin-bottom-right",
+      )}
+      style={{
+        clipPath: `polygon(${outline})`,
+        backgroundImage: paperImage,
+        backgroundSize: `${paper.rows[0].length * sizes.paperPixelSize}px ${paper.rows.length * sizes.paperPixelSize}px`,
+        animation: phase === "unwrapping" ? unwrapAnimation : undefined,
+      }}
     >
-      <div
-        className="absolute inset-y-0 left-0 w-1/2 origin-bottom-left overflow-hidden shadow-popover"
-        style={{
-          background: SCAN_GIFT_WRAP_PAPER_BACKGROUND,
-          animation: isUnwrapping ? SCAN_GIFT_WRAP_ANIMATIONS.paperLeft : undefined,
-        }}
-      >
-        <div className={cn("absolute inset-x-0 top-1/2 -translate-y-1/2", sizes.horizontalRibbon)} style={ribbonStyle} />
-        <div className={cn("absolute inset-y-0 right-0", sizes.verticalRibbon)} style={ribbonStyle} />
-      </div>
-      <div
-        className="absolute inset-y-0 right-0 w-1/2 origin-bottom-right overflow-hidden shadow-popover"
-        style={{
-          background: SCAN_GIFT_WRAP_PAPER_BACKGROUND,
-          animation: isUnwrapping ? SCAN_GIFT_WRAP_ANIMATIONS.paperRight : undefined,
-        }}
-      >
-        <div className={cn("absolute inset-x-0 top-1/2 -translate-y-1/2", sizes.horizontalRibbon)} style={ribbonStyle} />
-        <div
-          className={cn("absolute inset-y-0 left-0", sizes.verticalRibbon)}
-          style={{ backgroundColor: SCAN_GIFT_REVEAL_COLORS.ribbonShade }}
-        />
-      </div>
-      <div
-        className={cn("absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2", sizes.bow)}
-        style={{ animation: isUnwrapping ? SCAN_GIFT_WRAP_ANIMATIONS.bowPop : undefined }}
-      >
-        <div
-          className={cn("absolute left-0 top-0 h-full w-1/2 rotate-[-25deg] rounded-full", sizes.bowLoopBorder)}
-          style={bowLoopStyle}
-        />
-        <div
-          className={cn("absolute right-0 top-0 h-full w-1/2 rotate-[25deg] rounded-full", sizes.bowLoopBorder)}
-          style={bowLoopStyle}
-        />
-        <div
-          className="absolute left-1/2 top-1/2 size-1/4 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-sm"
-          style={{ backgroundColor: SCAN_GIFT_REVEAL_COLORS.ribbonShade }}
-        />
-      </div>
+      {ribbon && (
+        <>
+          <div
+            className="absolute inset-x-0 top-1/2 -translate-y-1/2"
+            style={{
+              height: sizes.ribbonPx,
+              backgroundColor: ribbon.color,
+              boxShadow: `inset 0 -${sizes.ribbonShadePx}px 0 ${ribbon.shade}`,
+            }}
+          />
+          <div
+            className="absolute inset-y-0 left-1/2 -translate-x-1/2"
+            style={{
+              width: sizes.ribbonPx,
+              backgroundColor: ribbon.color,
+              boxShadow: `inset -${sizes.ribbonShadePx}px 0 0 ${ribbon.shade}`,
+            }}
+          />
+        </>
+      )}
     </div>
   );
 }
 
-function GiftSparkleBurst() {
+function GiftWrapPaper({ revealTheme, variant, phase }: ScanGiftWrapPaperProps) {
+  const sizes = SCAN_GIFT_WRAP_VARIANT_SIZES[variant];
+  return (
+    <div
+      className="absolute inset-0"
+      style={{ animation: phase === "unwrapping" ? undefined : SCAN_GIFT_WRAP_ANIMATIONS.wiggle }}
+    >
+      <GiftWrapHalf revealTheme={revealTheme} variant={variant} phase={phase} side="left" />
+      <GiftWrapHalf revealTheme={revealTheme} variant={variant} phase={phase} side="right" />
+      <PixelSpriteImage
+        sprite={revealTheme.topper}
+        pixelSize={sizes.topperPixelSize}
+        className={cn(
+          "absolute left-1/2 -translate-x-1/2",
+          SCAN_GIFT_WRAP_TOPPER_PLACEMENT_CLASSES[revealTheme.topperPlacement],
+        )}
+        style={{ animation: phase === "unwrapping" ? SCAN_GIFT_WRAP_ANIMATIONS.bowPop : undefined }}
+      />
+    </div>
+  );
+}
+
+function GiftSparkleBurst({ sparkle, variant }: ScanGiftSparkleBurstProps) {
+  const { sparklePixelSize } = SCAN_GIFT_WRAP_VARIANT_SIZES[variant];
   return (
     <div className="absolute inset-0">
-      {SCAN_GIFT_REVEAL_SPARKLES.map((sparkle) => (
-        <IconSparkles
-          key={`${sparkle.x}-${sparkle.y}`}
-          className="absolute left-1/2 top-1/2 -ml-2.5 -mt-2.5 size-5"
+      {SCAN_GIFT_REVEAL_SPARKLES.map((sparkleOffset) => (
+        <PixelSpriteImage
+          key={`${sparkleOffset.x}-${sparkleOffset.y}`}
+          sprite={sparkle}
+          pixelSize={sparklePixelSize}
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
           style={
             {
-              color: SCAN_GIFT_REVEAL_COLORS.ribbon,
-              "--sparkle-x": `${sparkle.x}px`,
-              "--sparkle-y": `${sparkle.y}px`,
-              animation: `gift-sparkle 900ms ease-out ${sparkle.delayMs}ms both`,
+              "--sparkle-x": `${sparkleOffset.x}px`,
+              "--sparkle-y": `${sparkleOffset.y}px`,
+              animation: `gift-sparkle 900ms ease-out ${sparkleOffset.delayMs}ms both`,
             } as CSSProperties
           }
         />
@@ -98,13 +120,13 @@ function GiftSparkleBurst() {
   );
 }
 
-export function ScanGiftWrap({ reveal, variant }: ScanGiftWrapProps) {
+function ThemedScanGiftWrap({ reveal, variant, revealTheme }: ThemedScanGiftWrapProps) {
   const { t } = useTranslation("scanner");
   const prefersReducedMotion = usePrefersReducedMotion();
   const [phase, setPhase] = useState<ScanGiftWrapPhase>(
     prefersReducedMotion ? "highlight" : "wrapped",
   );
-  const sizes = SCAN_GIFT_WRAP_VARIANT_CLASSES[variant];
+  const sizes = SCAN_GIFT_WRAP_VARIANT_SIZES[variant];
 
   useEffect(() => {
     const phaseDurationMs =
@@ -128,18 +150,20 @@ export function ScanGiftWrap({ reveal, variant }: ScanGiftWrapProps) {
           <div
             className="absolute inset-0 rounded-[inherit]"
             style={{
-              boxShadow: `inset 0 0 0 2px ${SCAN_GIFT_REVEAL_COLORS.ribbon}, inset 0 0 ${sizes.glowInset} ${SCAN_GIFT_REVEAL_COLORS.ribbon}`,
+              boxShadow: `inset 0 0 0 2px ${revealTheme.accent}, inset 0 0 ${sizes.glowInset} ${revealTheme.accent}`,
               animation: prefersReducedMotion ? undefined : SCAN_GIFT_WRAP_ANIMATIONS.glow,
             }}
           />
           {variant === "tile" && (
             <>
-              {!prefersReducedMotion && <GiftSparkleBurst />}
+              {!prefersReducedMotion && (
+                <GiftSparkleBurst sparkle={revealTheme.sparkle} variant={variant} />
+              )}
               <div className="absolute inset-x-0 top-1/3 flex justify-center px-1">
                 <div
                   className="flex flex-col items-center rounded-lg px-2.5 py-1 text-center text-black shadow-popover"
                   style={{
-                    backgroundColor: SCAN_GIFT_REVEAL_COLORS.ribbon,
+                    backgroundColor: revealTheme.accent,
                     animation: prefersReducedMotion ? undefined : SCAN_GIFT_WRAP_ANIMATIONS.tag,
                   }}
                 >
@@ -155,8 +179,25 @@ export function ScanGiftWrap({ reveal, variant }: ScanGiftWrapProps) {
           )}
         </>
       ) : (
-        <GiftWrapPaper variant={variant} phase={phase} />
+        <GiftWrapPaper revealTheme={revealTheme} variant={variant} phase={phase} />
       )}
     </div>
+  );
+}
+
+function SkippedScanGiftWrap({ reveal }: ScanGiftWrapProps) {
+  useEffect(() => markScanGiftUnwrapped(reveal.scanId), [reveal.scanId]);
+  return null;
+}
+
+export function ScanGiftWrap({ reveal, variant }: ScanGiftWrapProps) {
+  const theme = useSeasonalTheme();
+  if (!theme) return <SkippedScanGiftWrap reveal={reveal} variant={variant} />;
+  return (
+    <ThemedScanGiftWrap
+      reveal={reveal}
+      variant={variant}
+      revealTheme={SCAN_GIFT_REVEAL_THEMES[theme]}
+    />
   );
 }

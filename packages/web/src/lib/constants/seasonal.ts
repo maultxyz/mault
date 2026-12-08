@@ -1,157 +1,363 @@
-import type { SeasonalTheme } from "@/lib/interfaces/seasonal";
+import type { SeasonalTheme } from "@magic-vault/shared";
+import type { SeasonalGarland } from "@/lib/interfaces/seasonal";
 
-export const SEASONAL_THEME_BY_MONTH_INDEX: Partial<Record<number, SeasonalTheme>> = {
-  9: "halloween",
-  10: "thanksgiving",
-  11: "christmas",
+export const SEASONAL_GARLAND_PIXEL_SIZE = 2;
+
+export const SEASONAL_GARLAND_STRIP_CLASS = "pointer-events-none block w-full shrink-0 select-none print:hidden";
+
+const SCALLOPED_WIRE_ROWS = ["kk........kk", "..kk....kk..", "....kkkk...."] as const;
+
+const CHRISTMAS_SNOW_PALETTE = {
+  W: "#e8f0fa",
+  S: "#a8bfd9",
+  k: "#4d5b4a",
+  g: "#8a8f98",
+  h: "#ffffff",
+} as const;
+
+const CHRISTMAS_BULB_COLORS = [
+  { c: "#ef4444", d: "#991b1b" },
+  { c: "#facc15", d: "#a16207" },
+  { c: "#22c55e", d: "#15803d" },
+  { c: "#3b82f6", d: "#1d4ed8" },
+] as const;
+
+const CHRISTMAS_DRIP_ROWS = [
+  ["SWWS.SWWWS.S", "kk.S..S...kk"],
+  [".SWWWS.SWWSW", "kk...S..S.kk"],
+  ["WWS.SWWS.SWW", "kkS...S...kk"],
+  ["S.SWWWS.SWWS", "kk..S....Skk"],
+] as const;
+
+const CHRISTMAS_GARLAND: SeasonalGarland = {
+  segments: CHRISTMAS_DRIP_ROWS.map(([dripRow, wireRow], segmentIndex) => ({
+    rows: [
+      "WWWWWWWWWWWW",
+      segmentIndex % 2 === 0 ? "WWWWSWWWWWWW" : "WWWWWWWWSWWW",
+      dripRow,
+      wireRow,
+      "..kkkkkkkk..",
+      ".....g......",
+      "....hcc.....",
+      "....ccd.....",
+      "....cdd.....",
+    ],
+    palette: { ...CHRISTMAS_SNOW_PALETTE, ...CHRISTMAS_BULB_COLORS[segmentIndex] },
+  })),
 };
 
-export const SPIDER_WEB_VIEWBOX = 100;
-
-export const SPIDER_WEB_RADIAL_ANGLES = [0, 18, 36, 54, 72, 90];
-
-export const SPIDER_WEB_RING_RADII = [16, 32, 48, 64, 80, 96];
-
-export const SPIDER_WEB_RING_SAG = 0.84;
-
-export const SEASONAL_CORNER_CLASS = {
-  "top-left": "top-0 left-0",
-  "top-right": "top-0 right-0 -scale-x-100",
-  "bottom-left": "bottom-0 left-0 -scale-y-100",
-  "bottom-right": "bottom-0 right-0 -scale-100",
+const NEW_YEAR_PALETTE = {
+  Y: "#facc15",
+  y: "#ca8a04",
+  s: "#e5e7eb",
+  k: "#6b6b7b",
 } as const;
 
-export const SPIDER_WEB_DEW_DROPS = [
-  { x: 30, y: 9, radius: 1.3 },
-  { x: 44, y: 35, radius: 1.1 },
-  { x: 12, y: 46, radius: 1.2 },
-  { x: 62, y: 21, radius: 0.9 },
+const NEW_YEAR_STAR_COLORS = [
+  { a: "#facc15", A: "#fef08a" },
+  { a: "#cbd5e1", A: "#ffffff" },
+  { a: "#f59e0b", A: "#fde68a" },
+  { a: "#c084fc", A: "#f3e8ff" },
 ] as const;
 
-export const HALLOWEEN_SPIDER = { threadTopX: 58, threadTopY: 36, x: 58, y: 66 } as const;
-
-export const HALLOWEEN_SPIDER_LEG_PATHS = [
-  "M-2.5 -1.5Q-8 -7 -11 -3",
-  "M-3 0Q-10 -2 -12 2",
-  "M-3 1.5Q-9 3 -11 8",
-  "M-2.5 3Q-6 7 -8 11",
+const NEW_YEAR_TINSEL_ROWS = [
+  ["Y.y..Ys.y.Y.", "kk...y...Ykk"],
+  [".yY.s..Yy..y", "kk.y...Y..kk"],
+  ["Y..yY.y..sY.", "kk..Y..y..kk"],
+  ["s.Y..yY.Y..y", "kkY....s..kk"],
 ] as const;
 
-export const HALLOWEEN_BAT_PATH =
-  "M0 4C3 0 6 1 7 4C8 2 9 2 10 3C11 2 12 2 13 4C14 1 17 0 20 4C17 4 16 7 14 6C13 8 11 7 10 9C9 7 7 8 6 6C4 7 3 4 0 4Z";
+const NEW_YEAR_GARLAND: SeasonalGarland = {
+  segments: NEW_YEAR_TINSEL_ROWS.map(([sparkleRow, wireRow], segmentIndex) => ({
+    rows: [
+      "YyYyYyYyYyYy",
+      segmentIndex % 2 === 0 ? "yYsYyYyYyYsY" : "yYyYsYyYyYyY",
+      sparkleRow,
+      wireRow,
+      "..kkkkkkkk..",
+      ".....a......",
+      "...aaAaa....",
+      "....aaa.....",
+      "....a.a.....",
+    ],
+    palette: { ...NEW_YEAR_PALETTE, ...NEW_YEAR_STAR_COLORS[segmentIndex] },
+  })),
+};
 
-export const HALLOWEEN_COLORS = {
-  spiderBodyLight: "#5b3f73",
-  spiderBodyDark: "#150d1c",
-  spiderLegs: "#6b4a88",
-  spiderEyes: "#f97316",
-  bat: "#3d2754",
-  dew: "#ffffff",
+const LUNAR_NEW_YEAR_PALETTE = {
+  k: "#991b1b",
+  y: "#eab308",
+  Y: "#fde047",
+  d: "#a16207",
+  r: "#dc2626",
+  R: "#f87171",
+  D: "#7f1d1d",
 } as const;
 
-export const MAPLE_LEAF_PATH =
-  "M0 -10L2 -5.5L5.5 -7.5L4.5 -2.5L9.5 -3.5L7.5 0L10.5 2.5L5 3.2L6.2 6.5L1.2 4.6L0.6 8.5H-0.6L-1.2 4.6L-6.2 6.5L-5 3.2L-10.5 2.5L-7.5 0L-9.5 -3.5L-4.5 -2.5L-5.5 -7.5L-2 -5.5Z";
-
-export const MAPLE_LEAF_VEIN_PATH = "M0 6V-8M0 3.5L7 -1M0 3.5L-7 -1M0 1L4 -5M0 1L-4 -5";
-
-export const THANKSGIVING_LEAF_GRADIENTS = [
-  { from: "#fde047", to: "#ea580c" },
-  { from: "#fb923c", to: "#b91c1c" },
-  { from: "#fbbf24", to: "#c2410c" },
+const LUNAR_NEW_YEAR_LANTERN_ROWS = [
+  ...SCALLOPED_WIRE_ROWS,
+  "....yyy.....",
+  "...rrrrr....",
+  "...rRrrD....",
+  "...rrrrD....",
+  "....yyy.....",
+  ".....y......",
 ] as const;
 
-export const THANKSGIVING_LEAVES = [
-  { x: 22, y: 14, scale: 1.35, rotate: -22, gradient: 0, swayMs: 5200 },
-  { x: 50, y: 9, scale: 1, rotate: 38, gradient: 1, swayMs: 6100 },
-  { x: 74, y: 22, scale: 0.75, rotate: 16, gradient: 2, swayMs: 4900 },
-  { x: 62, y: 46, scale: 0.6, rotate: -48, gradient: 1, swayMs: 6600 },
+const LUNAR_NEW_YEAR_GARLAND: SeasonalGarland = {
+  segments: [
+    { rows: LUNAR_NEW_YEAR_LANTERN_ROWS, palette: LUNAR_NEW_YEAR_PALETTE },
+    {
+      rows: [
+        ...SCALLOPED_WIRE_ROWS,
+        ".....k......",
+        "....yyy.....",
+        "...yYyyd....",
+        "...yy.yd....",
+        "...yyydd....",
+        "....ddd.....",
+      ],
+      palette: LUNAR_NEW_YEAR_PALETTE,
+    },
+    { rows: LUNAR_NEW_YEAR_LANTERN_ROWS, palette: { ...LUNAR_NEW_YEAR_PALETTE, r: "#ef4444", R: "#fca5a5" } },
+    { rows: LUNAR_NEW_YEAR_LANTERN_ROWS, palette: { ...LUNAR_NEW_YEAR_PALETTE, r: "#b91c1c", R: "#ef4444" } },
+  ],
+};
+
+const HEART_ROWS = [
+  ...SCALLOPED_WIRE_ROWS,
+  ".....k......",
+  "..hhhkhhh...",
+  "..hHhhhhh...",
+  "...hhhhh....",
+  "....hhh.....",
+  ".....h......",
 ] as const;
 
-export const THANKSGIVING_TURKEY = { x: 15, y: 66, scale: 1.05, fanMs: 4800, headBobMs: 3200 } as const;
+const VALENTINES_GARLAND: SeasonalGarland = {
+  segments: [
+    { rows: HEART_ROWS, palette: { k: "#be185d", h: "#e11d48", H: "#fda4af" } },
+    { rows: HEART_ROWS, palette: { k: "#be185d", h: "#ec4899", H: "#fbcfe8" } },
+    { rows: HEART_ROWS, palette: { k: "#be185d", h: "#f9a8d4", H: "#ffffff" } },
+    { rows: HEART_ROWS, palette: { k: "#be185d", h: "#be123c", H: "#fb7185" } },
+  ],
+};
 
-export const TURKEY_FEATHER_ANGLES = [-168, -146, -124, -102, -80, -58, -36, -14] as const;
-
-export const TURKEY_FEATHER_PATH = "M0 0C6 -4.6 17 -5.6 23 0C17 5.6 6 4.6 0 0Z";
-
-export const TURKEY_FEATHER_BAND_SCALES = [1, 0.8, 0.58] as const;
-
-export const TURKEY_FEATHER_PALETTES = [
-  ["#5b2a0e", "#c2410c", "#fbbf24"],
-  ["#7c2d12", "#dc2626", "#fb923c"],
-  ["#6b3410", "#d97706", "#fde68a"],
+const SHAMROCK_ROWS = [
+  ...SCALLOPED_WIRE_ROWS,
+  "....ggg.....",
+  "....gGg.....",
+  "..gg.g.gg...",
+  "..gGgggGg...",
+  "..gggsggg...",
+  ".....s......",
 ] as const;
 
-export const THANKSGIVING_COLORS = {
-  vein: "#7c2d12",
-  stem: "#78350f",
-  bodyLight: "#a8682a",
-  bodyDark: "#4a230b",
-  wing: "#3b1d09",
-  wingStripe: "#c08040",
-  head: "#9a6a3a",
-  beak: "#f59e0b",
-  wattle: "#dc2626",
-  eye: "#ffffff",
-  pupil: "#111111",
-  legs: "#e08a1e",
+const ST_PATRICKS_PALETTE = {
+  k: "#166534",
+  s: "#14532d",
+  y: "#eab308",
+  Y: "#fef08a",
+  d: "#a16207",
 } as const;
 
-export const CHRISTMAS_GARLAND_CURVE = {
-  start: { x: -4, y: 62 },
-  control: { x: 30, y: 30 },
-  end: { x: 64, y: -4 },
+const ST_PATRICKS_GARLAND: SeasonalGarland = {
+  segments: [
+    { rows: SHAMROCK_ROWS, palette: { ...ST_PATRICKS_PALETTE, g: "#16a34a", G: "#4ade80" } },
+    { rows: SHAMROCK_ROWS, palette: { ...ST_PATRICKS_PALETTE, g: "#22c55e", G: "#86efac" } },
+    {
+      rows: [
+        ...SCALLOPED_WIRE_ROWS,
+        ".....k......",
+        "....yyy.....",
+        "...yYYyy....",
+        "...yYyyd....",
+        "...yyydd....",
+        "....ddd.....",
+      ],
+      palette: ST_PATRICKS_PALETTE,
+    },
+    { rows: SHAMROCK_ROWS, palette: { ...ST_PATRICKS_PALETTE, g: "#15803d", G: "#22c55e" } },
+  ],
+};
+
+const EASTER_EGG_ROWS = [
+  ...SCALLOPED_WIRE_ROWS,
+  ".....k......",
+  "....eee.....",
+  "...eEeee....",
+  "...ppppp....",
+  "...eeeee....",
+  "....eee.....",
+] as const;
+
+const EASTER_GARLAND: SeasonalGarland = {
+  segments: [
+    { rows: EASTER_EGG_ROWS, palette: { k: "#84a46b", e: "#f9a8d4", E: "#fdf2f8", p: "#60a5fa" } },
+    { rows: EASTER_EGG_ROWS, palette: { k: "#84a46b", e: "#93c5fd", E: "#eff6ff", p: "#facc15" } },
+    { rows: EASTER_EGG_ROWS, palette: { k: "#84a46b", e: "#fde047", E: "#fefce8", p: "#c084fc" } },
+    { rows: EASTER_EGG_ROWS, palette: { k: "#84a46b", e: "#86efac", E: "#f0fdf4", p: "#f472b6" } },
+  ],
+};
+
+const PENNANT_ROWS = [
+  ...SCALLOPED_WIRE_ROWS,
+  "...ooooo....",
+  "...ofFfo....",
+  "....ofo.....",
+  "....ofo.....",
+  ".....o......",
+  "............",
+] as const;
+
+const INDEPENDENCE_DAY_GARLAND: SeasonalGarland = {
+  segments: [
+    { rows: PENNANT_ROWS, palette: { k: "#64748b", o: "#dc2626", f: "#dc2626", F: "#dc2626" } },
+    { rows: PENNANT_ROWS, palette: { k: "#64748b", o: "#94a3b8", f: "#f8fafc", F: "#f8fafc" } },
+    { rows: PENNANT_ROWS, palette: { k: "#64748b", o: "#1d4ed8", f: "#1d4ed8", F: "#ffffff" } },
+  ],
+};
+
+const BIRTHDAY_PRESENT_ROWS = [
+  ...SCALLOPED_WIRE_ROWS,
+  ".....k......",
+  "....bbb..c..",
+  "...ppbpp....",
+  "c..ppbpp....",
+  "...ppbpp..c.",
+  "...ddbdd....",
+] as const;
+
+const BIRTHDAY_GARLAND: SeasonalGarland = {
+  segments: [
+    { rows: BIRTHDAY_PRESENT_ROWS, palette: { k: "#94a3b8", p: "#ec4899", d: "#be185d", b: "#facc15", c: "#38bdf8" } },
+    { rows: BIRTHDAY_PRESENT_ROWS, palette: { k: "#94a3b8", p: "#3b82f6", d: "#1d4ed8", b: "#f8fafc", c: "#facc15" } },
+    { rows: BIRTHDAY_PRESENT_ROWS, palette: { k: "#94a3b8", p: "#22c55e", d: "#15803d", b: "#ef4444", c: "#c084fc" } },
+    { rows: BIRTHDAY_PRESENT_ROWS, palette: { k: "#94a3b8", p: "#a855f7", d: "#7e22ce", b: "#fbbf24", c: "#f472b6" } },
+  ],
+};
+
+const HALLOWEEN_PALETTE = {
+  k: "#6b4a88",
+  g: "#4d7c0f",
+  o: "#f97316",
+  O: "#c2410c",
+  e: "#3b1a05",
+  t: "#9ca3af",
+  b: "#6d4a91",
+  l: "#9a7bbd",
+  r: "#f97316",
 } as const;
 
-export const CHRISTMAS_GARLAND_NEEDLE_STEPS = 46;
-
-export const CHRISTMAS_GARLAND_NEEDLE_LENGTH = 7.5;
-
-export const CHRISTMAS_ORNAMENTS = [
-  { curveT: 0.3, stringLength: 14, radius: 6, color: "#dc2626", swayMs: 4200 },
-  { curveT: 0.58, stringLength: 8, radius: 5, color: "#d4a017", swayMs: 5000 },
-  { curveT: 0.82, stringLength: 18, radius: 4.5, color: "#1d4ed8", swayMs: 4600 },
+const HALLOWEEN_PUMPKIN_ROWS = [
+  ...SCALLOPED_WIRE_ROWS,
+  ".....g......",
+  "....oOo.....",
+  "...ooOoo....",
+  "...oeOeo....",
+  "...oeeeo....",
+  "....ooo.....",
 ] as const;
 
-export const CHRISTMAS_BOW = { curveT: 0.44 } as const;
+const HALLOWEEN_GARLAND: SeasonalGarland = {
+  segments: [
+    { rows: HALLOWEEN_PUMPKIN_ROWS, palette: HALLOWEEN_PALETTE },
+    {
+      rows: [
+        ...SCALLOPED_WIRE_ROWS,
+        ".....t......",
+        ".....t......",
+        "...l.b.l....",
+        "....bbb.....",
+        "...lrbrl....",
+        "....l.l.....",
+      ],
+      palette: HALLOWEEN_PALETTE,
+    },
+    { rows: HALLOWEEN_PUMPKIN_ROWS, palette: { ...HALLOWEEN_PALETTE, o: "#fb923c", O: "#ea580c" } },
+    {
+      rows: [
+        ...SCALLOPED_WIRE_ROWS,
+        "............",
+        ".b..b.b..b..",
+        ".bb.brb.bb..",
+        ".bbbbbbbbb..",
+        "..b.bbb.b...",
+        "............",
+      ],
+      palette: HALLOWEEN_PALETTE,
+    },
+  ],
+};
 
-export const CHRISTMAS_SNOWFLAKES = [
-  { x: 58, y: 54, radius: 5, rotate: 10 },
-  { x: 80, y: 34, radius: 3.5, rotate: 25 },
-  { x: 30, y: 76, radius: 4, rotate: -5 },
-] as const;
-
-export const CHRISTMAS_COLORS = {
-  needlesDark: "#166534",
-  needlesLight: "#22c55e",
-  branch: "#3f2a14",
-  ornamentCap: "#c8a24a",
-  ornamentHighlight: "#ffffff",
-  ornamentShadow: "#111827",
-  string: "#a8a29e",
-  bow: "#dc2626",
-  bowShade: "#991b1b",
-  snowflake: "#7cb9f0",
+const THANKSGIVING_PALETTE = {
+  k: "#7a4a22",
+  s: "#5b3714",
+  c: "#7c4a1e",
+  a: "#c08040",
+  A: "#e0a868",
 } as const;
 
-export const SEASONAL_DECOR_STORAGE_KEY = "magic-vault:seasonal-decor";
-
-export const SEASONAL_DECOR_PREFERENCES = [
-  "auto",
-  "off",
-  "halloween",
-  "thanksgiving",
-  "christmas",
+const THANKSGIVING_LEAF_ROWS = [
+  ...SCALLOPED_WIRE_ROWS,
+  ".....s......",
+  "...l.l.l....",
+  "..lllLlll...",
+  "...llLll....",
+  "....lLl.....",
+  ".....L......",
 ] as const;
 
-export const DEFAULT_SEASONAL_DECOR_PREFERENCE = "auto";
+const THANKSGIVING_LEAF_COLORS = [
+  { l: "#dc2626", L: "#7f1d1d" },
+  { l: "#f97316", L: "#9a3412" },
+  { l: "#facc15", L: "#a16207" },
+] as const;
+
+const THANKSGIVING_GARLAND: SeasonalGarland = {
+  segments: [
+    { rows: THANKSGIVING_LEAF_ROWS, palette: { ...THANKSGIVING_PALETTE, ...THANKSGIVING_LEAF_COLORS[0] } },
+    { rows: THANKSGIVING_LEAF_ROWS, palette: { ...THANKSGIVING_PALETTE, ...THANKSGIVING_LEAF_COLORS[1] } },
+    {
+      rows: [
+        ...SCALLOPED_WIRE_ROWS,
+        ".....s......",
+        "....ccc.....",
+        "...ccccc....",
+        "...aaAaa....",
+        "....aAa.....",
+        ".....a......",
+      ],
+      palette: THANKSGIVING_PALETTE,
+    },
+    { rows: THANKSGIVING_LEAF_ROWS, palette: { ...THANKSGIVING_PALETTE, ...THANKSGIVING_LEAF_COLORS[2] } },
+  ],
+};
+
+export const SEASONAL_GARLANDS: Record<SeasonalTheme, SeasonalGarland> = {
+  newYear: NEW_YEAR_GARLAND,
+  lunarNewYear: LUNAR_NEW_YEAR_GARLAND,
+  valentines: VALENTINES_GARLAND,
+  stPatricks: ST_PATRICKS_GARLAND,
+  easter: EASTER_GARLAND,
+  independenceDay: INDEPENDENCE_DAY_GARLAND,
+  birthday: BIRTHDAY_GARLAND,
+  halloween: HALLOWEEN_GARLAND,
+  thanksgiving: THANKSGIVING_GARLAND,
+  christmas: CHRISTMAS_GARLAND,
+};
 
 export const SEASONAL_DECOR_PREFERENCE_LABEL_KEYS = {
   auto: "seasonalDecor.options.auto",
   off: "seasonalDecor.options.off",
-  halloween: "seasonalDecor.options.halloween",
-  thanksgiving: "seasonalDecor.options.thanksgiving",
-  christmas: "seasonalDecor.options.christmas",
+  newYear: "common:seasonalThemes.newYear",
+  lunarNewYear: "common:seasonalThemes.lunarNewYear",
+  valentines: "common:seasonalThemes.valentines",
+  stPatricks: "common:seasonalThemes.stPatricks",
+  easter: "common:seasonalThemes.easter",
+  independenceDay: "common:seasonalThemes.independenceDay",
+  birthday: "common:seasonalThemes.birthday",
+  halloween: "common:seasonalThemes.halloween",
+  thanksgiving: "common:seasonalThemes.thanksgiving",
+  christmas: "common:seasonalThemes.christmas",
 } as const;
-
-export const SEASONAL_SWAY_ANIMATION_CLASS =
-  "animate-[seasonal-sway_5s_ease-in-out_infinite] motion-reduce:animate-none";

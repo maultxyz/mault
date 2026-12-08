@@ -24,6 +24,7 @@ import { accountDeletionPlanQueryOptions } from "@/features/account/api/account-
 import { SignInMethodsSection } from "@/features/account/components/sign-in-methods-section";
 import { DiscordAccountSection } from "@/features/account/components/discord-account-section";
 import { describeUserAgent } from "@/features/account/lib/user-agent";
+import { SeasonalDecorSection } from "@/features/seasonal/components/seasonal-decor-section";
 import { SettingsPage } from "@/features/settings/components/settings-page";
 import { SettingsSection } from "@/features/settings/components/settings-section";
 import { getSessionToken, refreshOrganizations, signOut, useSession } from "@/lib/auth/session";
@@ -224,6 +225,8 @@ export default function ProfileScreen() {
       )}
 
       <DiscordAccountSection onMessage={setMessage} />
+
+      <SeasonalDecorSection />
 
       {accountDeletionPlan.data ? (
         <ListGroup>

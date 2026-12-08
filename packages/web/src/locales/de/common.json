@@ -1084,5 +1084,17 @@
     "label": "Anzeigen",
     "everything": "Ganzer Sortierer",
     "module": "Nur Modul {{module}}"
+  },
+  "seasonalThemes": {
+    "newYear": "Neujahr",
+    "lunarNewYear": "Mondneujahr",
+    "valentines": "Valentinstag",
+    "stPatricks": "St. Patrick's Day",
+    "easter": "Ostern",
+    "independenceDay": "Unabhängigkeitstag (USA)",
+    "birthday": "Geburtstag",
+    "halloween": "Halloween",
+    "thanksgiving": "Thanksgiving",
+    "christmas": "Weihnachten"
   }
 }

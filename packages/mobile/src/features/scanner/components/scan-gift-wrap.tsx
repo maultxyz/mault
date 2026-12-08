@@ -1,6 +1,6 @@
 import * as Haptics from "expo-haptics";
 import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { View, type LayoutChangeEvent } from "react-native";
 import Animated, {
   cancelAnimation,
   Easing,
@@ -15,33 +15,36 @@ import Animated, {
 } from "react-native-reanimated";
 import {
   SCAN_GIFT_REVEAL_HIGHLIGHT_MS,
+  SCAN_GIFT_REVEAL_THEMES,
   SCAN_GIFT_REVEAL_UNWRAP_MS,
   SCAN_GIFT_REVEAL_WIGGLE_MS,
 } from "@magic-vault/shared";
-import { Icon } from "@/components/ui/icon";
+import { PixelPatternHalf } from "@/features/seasonal/components/pixel-pattern-half";
+import { PixelSpriteImage } from "@/features/seasonal/components/pixel-sprite-image";
+import { useSeasonalTheme } from "@/hooks/use-seasonal-theme";
 import {
   markScanGiftUnwrapped,
   useWrappedScanGiftReveal,
 } from "@/features/scanner/lib/scan-gift-reveal-store";
 import {
-  SCAN_GIFT_REVEAL_COLORS,
-  SCAN_GIFT_WRAP_BOW_HEIGHT,
   SCAN_GIFT_WRAP_BOW_RISE,
-  SCAN_GIFT_WRAP_BOW_WIDTH,
   SCAN_GIFT_WRAP_GLOW_FADE_MS,
   SCAN_GIFT_WRAP_GLOW_INSET,
   SCAN_GIFT_WRAP_HALF_ROTATION_DEGREES,
   SCAN_GIFT_WRAP_HALF_TRAVEL,
-  SCAN_GIFT_WRAP_RIBBON_WIDTH,
   SCAN_GIFT_WRAP_SPARKLE_MS,
-  SCAN_GIFT_WRAP_SPARKLE_SIZE,
+  SCAN_GIFT_WRAP_SPARKLE_PIXEL_SIZE,
   SCAN_GIFT_WRAP_SPARKLES,
+  SCAN_GIFT_WRAP_TOPPER_PIXEL_SIZE,
+  SCAN_GIFT_WRAP_TOPPER_TOP_INSET,
   SCAN_GIFT_WRAP_WIGGLE_DEGREES,
 } from "@/lib/constants/scan-gift-reveal";
 import { CARD_THUMBNAIL_RADIUS } from "@/lib/constants/theme";
 import type { ScanGiftWrapProps, ScanGiftWrapSparkleProps } from "@/lib/interfaces/scanner";
 
-function GiftWrapSparkle({ progress, offsetX, offsetY }: ScanGiftWrapSparkleProps) {
+function GiftWrapSparkle({ progress, offsetX, offsetY, sparkle }: ScanGiftWrapSparkleProps) {
+  const sparkleWidth = sparkle.rows[0].length * SCAN_GIFT_WRAP_SPARKLE_PIXEL_SIZE;
+  const sparkleHeight = sparkle.rows.length * SCAN_GIFT_WRAP_SPARKLE_PIXEL_SIZE;
   const style = useAnimatedStyle(() => ({
     opacity: interpolate(progress.value, [0, 0.3, 1], [0, 1, 0]),
     transform: [
@@ -57,13 +60,13 @@ function GiftWrapSparkle({ progress, offsetX, offsetY }: ScanGiftWrapSparkleProp
           position: "absolute",
           left: "50%",
           top: "50%",
-          marginLeft: -SCAN_GIFT_WRAP_SPARKLE_SIZE / 2,
-          marginTop: -SCAN_GIFT_WRAP_SPARKLE_SIZE / 2,
+          marginLeft: -sparkleWidth / 2,
+          marginTop: -sparkleHeight / 2,
         },
         style,
       ]}
     >
-      <Icon name="sparkles" size={SCAN_GIFT_WRAP_SPARKLE_SIZE} color={SCAN_GIFT_REVEAL_COLORS.ribbon} />
+      <PixelSpriteImage sprite={sparkle} pixelSize={SCAN_GIFT_WRAP_SPARKLE_PIXEL_SIZE} />
     </Animated.View>
   );
 }
@@ -71,8 +74,15 @@ function GiftWrapSparkle({ progress, offsetX, offsetY }: ScanGiftWrapSparkleProp
 export function ScanGiftWrap({ scanId, isVisible, children }: ScanGiftWrapProps) {
   const reduceMotion = useReducedMotion();
   const wrappedReveal = useWrappedScanGiftReveal(scanId);
+  const seasonalTheme = useSeasonalTheme();
+  const revealTheme = seasonalTheme ? SCAN_GIFT_REVEAL_THEMES[seasonalTheme] : null;
   const [unwrappingScanId, setUnwrappingScanId] = useState<string | null>(null);
-  if (isVisible && wrappedReveal && unwrappingScanId !== wrappedReveal.scanId) {
+  const [overlaySize, setOverlaySize] = useState<{ width: number; height: number } | null>(null);
+  const skippedScanId = !revealTheme && wrappedReveal ? wrappedReveal.scanId : null;
+  useEffect(() => {
+    if (skippedScanId) markScanGiftUnwrapped(skippedScanId);
+  }, [skippedScanId]);
+  if (isVisible && wrappedReveal && revealTheme && unwrappingScanId !== wrappedReveal.scanId) {
     setUnwrappingScanId(wrappedReveal.scanId);
   }
   const activeScanId = unwrappingScanId != null && unwrappingScanId === scanId ? unwrappingScanId : null;
@@ -161,43 +171,27 @@ export function ScanGiftWrap({ scanId, isVisible, children }: ScanGiftWrapProps)
   }));
   const glowStyle = useAnimatedStyle(() => ({ opacity: glow.value }));
 
-  const paperHalfStyle = {
-    position: "absolute",
-    top: 0,
-    bottom: 0,
-    width: "50%",
-    backgroundColor: SCAN_GIFT_REVEAL_COLORS.wrapping,
-    borderColor: SCAN_GIFT_REVEAL_COLORS.wrappingShade,
-    borderWidth: 1,
-  } as const;
-  const horizontalRibbonStyle = {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    top: "50%",
-    height: SCAN_GIFT_WRAP_RIBBON_WIDTH,
-    marginTop: -SCAN_GIFT_WRAP_RIBBON_WIDTH / 2,
-    backgroundColor: SCAN_GIFT_REVEAL_COLORS.ribbon,
-  } as const;
-  const bowLoopStyle = {
-    position: "absolute",
-    top: 0,
-    width: SCAN_GIFT_WRAP_BOW_WIDTH / 2,
-    height: SCAN_GIFT_WRAP_BOW_HEIGHT,
-    borderRadius: SCAN_GIFT_WRAP_BOW_HEIGHT / 2,
-    borderWidth: 2,
-    borderColor: SCAN_GIFT_REVEAL_COLORS.ribbon,
-  } as const;
+  const handleOverlayLayout = (event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    setOverlaySize((current) =>
+      current?.width === width && current.height === height ? current : { width, height },
+    );
+  };
+  const topper = revealTheme?.topper;
+  const topperWidth = topper ? topper.rows[0].length * SCAN_GIFT_WRAP_TOPPER_PIXEL_SIZE : 0;
+  const topperHeight = topper ? topper.rows.length * SCAN_GIFT_WRAP_TOPPER_PIXEL_SIZE : 0;
+  const halfStyle = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as const;
 
   return (
     <Animated.View style={wiggleStyle}>
       {children}
-      {activeScanId ? (
+      {activeScanId && revealTheme ? (
         <View
           pointerEvents="none"
           accessible={false}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
+          onLayout={handleOverlayLayout}
           style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
         >
           <Animated.View
@@ -210,8 +204,8 @@ export function ScanGiftWrap({ scanId, isVisible, children }: ScanGiftWrapProps)
                 bottom: -SCAN_GIFT_WRAP_GLOW_INSET,
                 borderRadius: CARD_THUMBNAIL_RADIUS + SCAN_GIFT_WRAP_GLOW_INSET,
                 borderWidth: 2,
-                borderColor: SCAN_GIFT_REVEAL_COLORS.ribbon,
-                shadowColor: SCAN_GIFT_REVEAL_COLORS.ribbon,
+                borderColor: revealTheme.accent,
+                shadowColor: revealTheme.accent,
                 shadowOpacity: 0.9,
                 shadowRadius: 6,
                 shadowOffset: { width: 0, height: 0 },
@@ -219,82 +213,38 @@ export function ScanGiftWrap({ scanId, isVisible, children }: ScanGiftWrapProps)
               glowStyle,
             ]}
           />
-          {reduceMotion ? null : (
+          {reduceMotion || !overlaySize ? null : (
             <>
-              <Animated.View
-                style={[
-                  paperHalfStyle,
-                  {
-                    left: 0,
-                    borderRightWidth: 0,
-                    borderTopLeftRadius: CARD_THUMBNAIL_RADIUS,
-                    borderBottomLeftRadius: CARD_THUMBNAIL_RADIUS,
-                  },
-                  leftHalfStyle,
-                ]}
-              >
-                <View style={horizontalRibbonStyle} />
-                <View
-                  style={{
-                    position: "absolute",
-                    top: 0,
-                    bottom: 0,
-                    right: 0,
-                    width: SCAN_GIFT_WRAP_RIBBON_WIDTH / 2,
-                    backgroundColor: SCAN_GIFT_REVEAL_COLORS.ribbon,
-                  }}
+              <Animated.View style={[halfStyle, leftHalfStyle]}>
+                <PixelPatternHalf
+                  revealTheme={revealTheme}
+                  side="left"
+                  width={overlaySize.width}
+                  height={overlaySize.height}
                 />
               </Animated.View>
-              <Animated.View
-                style={[
-                  paperHalfStyle,
-                  {
-                    right: 0,
-                    borderLeftWidth: 0,
-                    borderTopRightRadius: CARD_THUMBNAIL_RADIUS,
-                    borderBottomRightRadius: CARD_THUMBNAIL_RADIUS,
-                  },
-                  rightHalfStyle,
-                ]}
-              >
-                <View style={horizontalRibbonStyle} />
-                <View
-                  style={{
-                    position: "absolute",
-                    top: 0,
-                    bottom: 0,
-                    left: 0,
-                    width: SCAN_GIFT_WRAP_RIBBON_WIDTH / 2,
-                    backgroundColor: SCAN_GIFT_REVEAL_COLORS.ribbon,
-                  }}
+              <Animated.View style={[halfStyle, rightHalfStyle]}>
+                <PixelPatternHalf
+                  revealTheme={revealTheme}
+                  side="right"
+                  width={overlaySize.width}
+                  height={overlaySize.height}
                 />
               </Animated.View>
               <Animated.View
                 style={[
                   {
                     position: "absolute",
-                    top: -SCAN_GIFT_WRAP_BOW_HEIGHT / 2,
-                    left: "50%",
-                    marginLeft: -SCAN_GIFT_WRAP_BOW_WIDTH / 2,
-                    width: SCAN_GIFT_WRAP_BOW_WIDTH,
-                    height: SCAN_GIFT_WRAP_BOW_HEIGHT,
+                    left: (overlaySize.width - topperWidth) / 2,
+                    top:
+                      revealTheme.topperPlacement === "top"
+                        ? SCAN_GIFT_WRAP_TOPPER_TOP_INSET
+                        : (overlaySize.height - topperHeight) / 2,
                   },
                   bowStyle,
                 ]}
               >
-                <View style={[bowLoopStyle, { left: 0, transform: [{ rotate: "-20deg" }] }]} />
-                <View style={[bowLoopStyle, { right: 0, transform: [{ rotate: "20deg" }] }]} />
-                <View
-                  style={{
-                    position: "absolute",
-                    top: SCAN_GIFT_WRAP_BOW_HEIGHT / 2 - SCAN_GIFT_WRAP_RIBBON_WIDTH / 2,
-                    left: SCAN_GIFT_WRAP_BOW_WIDTH / 2 - SCAN_GIFT_WRAP_RIBBON_WIDTH / 2,
-                    width: SCAN_GIFT_WRAP_RIBBON_WIDTH,
-                    height: SCAN_GIFT_WRAP_RIBBON_WIDTH,
-                    borderRadius: SCAN_GIFT_WRAP_RIBBON_WIDTH / 2,
-                    backgroundColor: SCAN_GIFT_REVEAL_COLORS.ribbonShade,
-                  }}
-                />
+                <PixelSpriteImage sprite={revealTheme.topper} pixelSize={SCAN_GIFT_WRAP_TOPPER_PIXEL_SIZE} />
               </Animated.View>
               {SCAN_GIFT_WRAP_SPARKLES.map((sparkleOffset) => (
                 <GiftWrapSparkle
@@ -302,6 +252,7 @@ export function ScanGiftWrap({ scanId, isVisible, children }: ScanGiftWrapProps)
                   progress={sparkle}
                   offsetX={sparkleOffset.x}
                   offsetY={sparkleOffset.y}
+                  sparkle={revealTheme.sparkle}
                 />
               ))}
             </>

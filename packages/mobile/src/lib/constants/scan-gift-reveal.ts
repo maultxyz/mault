@@ -1,23 +1,18 @@
 import type { ScanGiftReveal } from "@magic-vault/shared";
 
-export const SCAN_GIFT_REVEAL_COLORS = {
-  wrapping: "#c0283b",
-  wrappingShade: "#8f1b2b",
-  ribbon: "#f2c14e",
-  ribbonShade: "#c99a2e",
-} as const;
-
 export const SCAN_GIFT_WRAP_WIGGLE_DEGREES = [-8, 8, -6, 6, -3, 0] as const;
-export const SCAN_GIFT_WRAP_RIBBON_WIDTH = 5;
+export const SCAN_GIFT_WRAP_RIBBON_WIDTH = 6;
+export const SCAN_GIFT_WRAP_RIBBON_SHADE_WIDTH = 2;
+export const SCAN_GIFT_WRAP_PAPER_PIXEL_SIZE = 2;
+export const SCAN_GIFT_WRAP_TOPPER_PIXEL_SIZE = 2;
+export const SCAN_GIFT_WRAP_TOPPER_TOP_INSET = 4;
+export const SCAN_GIFT_WRAP_SPARKLE_PIXEL_SIZE = 2;
 export const SCAN_GIFT_WRAP_HALF_TRAVEL = 28;
 export const SCAN_GIFT_WRAP_HALF_ROTATION_DEGREES = 16;
-export const SCAN_GIFT_WRAP_BOW_WIDTH = 20;
-export const SCAN_GIFT_WRAP_BOW_HEIGHT = 10;
 export const SCAN_GIFT_WRAP_BOW_RISE = 12;
 export const SCAN_GIFT_WRAP_GLOW_INSET = 3;
 export const SCAN_GIFT_WRAP_GLOW_FADE_MS = 300;
 export const SCAN_GIFT_WRAP_SPARKLE_MS = 900;
-export const SCAN_GIFT_WRAP_SPARKLE_SIZE = 10;
 
 export const SCAN_GIFT_WRAP_SPARKLES = [
   { x: -30, y: -28 },

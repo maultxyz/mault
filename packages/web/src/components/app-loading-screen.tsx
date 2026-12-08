@@ -1,5 +1,5 @@
 import { BrandIcon } from "@/components/brand-icon";
-import { SeasonalCornerDecor } from "@/components/seasonal-decor";
+import { SeasonalGarlandStrip } from "@/components/seasonal-decor";
 import { AppShellSkeleton } from "@/components/app-shell-skeleton";
 import {
   APP_SHELL_SKELETON_DELAY_MS,
@@ -81,14 +81,16 @@ export function AppLoadingScreen({
         if (event.target === event.currentTarget) onTransitionEnd?.();
       }}
     >
-      <SeasonalCornerDecor corner="top-left" withHangingAccent className="size-28" />
       {showsShellSkeleton ? (
         <AppShellSkeleton className="absolute inset-0 animate-in fade-in-0 duration-300 motion-reduce:animate-none" />
       ) : (
-        <div className="relative flex flex-col items-center">
-          <HoppingLogo />
-          <LoadingQuip />
-        </div>
+        <>
+          <SeasonalGarlandStrip className="absolute inset-x-0 top-0" />
+          <div className="relative flex flex-col items-center">
+            <HoppingLogo />
+            <LoadingQuip />
+          </div>
+        </>
       )}
       <span role="status" className="sr-only">
         {t("loadingGate.loadingVault")}

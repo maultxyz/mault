@@ -660,6 +660,13 @@
         "invalidPassword": "Das Passwort ist falsch.",
         "signInAgain": "Melde dich zu deiner Sicherheit erneut an, bevor du dein Konto löschst.",
         "signInAgainButton": "Erneut anmelden"
+      },
+      "seasonalDecor": {
+        "heading": "Saisonales Thema",
+        "description": "Wertvolle Karten öffnen sich mit einer Feiertags-Enthüllung, etwa einem Geschenk zu Weihnachten, einem aufbrechenden Ei zu Ostern und einem Kürbis zu Halloween. Automatisch richtet sich nach dem Datum. Wird auf diesem Gerät gespeichert.",
+        "label": "Saisonales Thema",
+        "auto": "Automatisch (nach Datum)",
+        "off": "Aus"
       }
     },
     "settingsRow": "Kontoeinstellungen",
@@ -4992,10 +4999,12 @@
     "debug": {
       "title": "Debug",
       "simulateGiftReveal": {
-        "title": "Geschenk-Enthüllung simulieren",
+        "title": "Enthüllung simulieren: {{holiday}}",
+        "titleWithoutHoliday": "Feiertags-Enthüllung simulieren",
         "subtitle": "Verpackt deinen letzten Scan, als wäre er 50 oder mehr wert",
         "wrapped": "Dein letzter Scan ist verpackt. Öffne den Tab „Scannen“, um ihn auszupacken.",
-        "scanFirst": "Scanne zuerst eine neue Karte im Tab „Scannen“."
+        "scanFirst": "Scanne zuerst eine neue Karte im Tab „Scannen“.",
+        "noHoliday": "Gerade ist keine Feiertags-Enthüllung aktiv. Wähle unter Saisonales Thema im Konto einen Feiertag, um seine Enthüllung anzusehen."
       }
     }
   },
@@ -6865,5 +6874,17 @@
       "addToOfferNamed": "{{name}} zu deinem Angebot hinzufügen",
       "addedToOffer": "{{name}} zu deinem Angebot hinzugefügt"
     }
+  },
+  "seasonalThemes": {
+    "newYear": "Neujahr",
+    "lunarNewYear": "Mondneujahr",
+    "valentines": "Valentinstag",
+    "stPatricks": "St. Patrick's Day",
+    "easter": "Ostern",
+    "independenceDay": "Unabhängigkeitstag (USA)",
+    "birthday": "Geburtstag",
+    "halloween": "Halloween",
+    "thanksgiving": "Thanksgiving",
+    "christmas": "Weihnachten"
   }
 }

@@ -118,14 +118,11 @@
   },
   "seasonalDecor": {
     "heading": "Seasonal decorations",
-    "description": "Holiday touches around the app, like spider webs in October, autumn leaves in November and ornaments in December. Saved on this device.",
+    "description": "Pixel art garlands across the top of the app, and a holiday reveal when you scan a big pull, like a present at Christmas, a cracking egg at Easter and a pumpkin at Halloween. Automatic follows the date. Saved on this device.",
     "label": "Seasonal decorations",
     "options": {
       "auto": "Automatic (by date)",
-      "off": "Off",
-      "halloween": "Halloween",
-      "thanksgiving": "Thanksgiving",
-      "christmas": "Christmas"
+      "off": "Off"
     }
   },
   "deleteAccount": {

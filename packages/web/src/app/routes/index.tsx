@@ -1,4 +1,4 @@
-import { SeasonalCornerDecor } from "@/components/seasonal-decor";
+import { SeasonalGarlandStrip } from "@/components/seasonal-decor";
 import { LandingCta } from "@/features/landing/components/cta";
 import { LandingFeatures } from "@/features/landing/components/features";
 import { LandingFooter } from "@/features/landing/components/footer";
@@ -27,9 +27,9 @@ export default function LandingPage() {
   return (
     <div className="relative isolate flex min-h-screen flex-col overflow-x-clip bg-background text-foreground">
       <PublicBackdrop />
-      <SeasonalCornerDecor corner="top-right" withHangingAccent className="size-28 max-md:hidden" />
       <PublicAnnouncementBanner />
       <PublicNav />
+      <SeasonalGarlandStrip />
       <main id={MAIN_CONTENT_ID} tabIndex={-1} className="flex-1 outline-none">
         <LandingHero />
         <LandingSupportedGames />

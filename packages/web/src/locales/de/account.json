@@ -118,14 +118,11 @@
   },
   "seasonalDecor": {
     "heading": "Saisonale Dekorationen",
-    "description": "Festliche Details in der App, etwa Spinnennetze im Oktober, Herbstlaub im November und Christbaumkugeln im Dezember. Wird auf diesem Gerät gespeichert.",
+    "description": "Pixel-Art-Girlanden oben in der App und eine Feiertags-Enthüllung bei wertvollen Karten, etwa ein Geschenk zu Weihnachten, ein aufbrechendes Ei zu Ostern und ein Kürbis zu Halloween. Automatisch richtet sich nach dem Datum. Wird auf diesem Gerät gespeichert.",
     "label": "Saisonale Dekorationen",
     "options": {
       "auto": "Automatisch (nach Datum)",
-      "off": "Aus",
-      "halloween": "Halloween",
-      "thanksgiving": "Thanksgiving",
-      "christmas": "Weihnachten"
+      "off": "Aus"
     }
   },
   "deleteAccount": {

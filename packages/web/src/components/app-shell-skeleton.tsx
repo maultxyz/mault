@@ -1,3 +1,4 @@
+import { SeasonalGarlandStrip } from "@/components/seasonal-decor";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   APP_SHELL_SKELETON_CARD_COUNT,
@@ -44,13 +45,16 @@ export function AppShellSkeleton({ className }: { className?: string }) {
               />
             ))}
           </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-hidden rounded-card bg-background p-4">
-            <div className="flex flex-col gap-2">
-              <Skeleton className="h-6 w-48 rounded-sm" />
-              <Skeleton className="h-4 w-72 rounded-sm" />
-            </div>
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3">
-              <CardTileSkeletons count={APP_SHELL_SKELETON_CARD_COUNT} />
+          <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-card bg-background">
+            <SeasonalGarlandStrip />
+            <div className="flex min-h-0 flex-1 flex-col gap-4 p-4">
+              <div className="flex flex-col gap-2">
+                <Skeleton className="h-6 w-48 rounded-sm" />
+                <Skeleton className="h-4 w-72 rounded-sm" />
+              </div>
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3">
+                <CardTileSkeletons count={APP_SHELL_SKELETON_CARD_COUNT} />
+              </div>
             </div>
           </div>
         </div>

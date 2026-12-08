@@ -660,6 +660,13 @@
         "invalidPassword": "That password is incorrect.",
         "signInAgain": "For your security, sign in again before deleting your account.",
         "signInAgainButton": "Sign in again"
+      },
+      "seasonalDecor": {
+        "heading": "Seasonal theme",
+        "description": "Big pulls open with a holiday reveal, like a present at Christmas, a cracking egg at Easter and a pumpkin at Halloween. Automatic follows the date. Saved on this device.",
+        "label": "Seasonal theme",
+        "auto": "Automatic (by date)",
+        "off": "Off"
       }
     },
     "settingsRow": "Account settings",
@@ -4992,10 +4999,12 @@
     "debug": {
       "title": "Debug",
       "simulateGiftReveal": {
-        "title": "Simulate gift reveal",
+        "title": "Simulate {{holiday}} reveal",
+        "titleWithoutHoliday": "Simulate holiday reveal",
         "subtitle": "Gift-wrap your last scan as if it were worth 50 or more",
         "wrapped": "Wrapped your last scan. Open the Scan tab to unwrap it.",
-        "scanFirst": "Scan a new card on the Scan tab first."
+        "scanFirst": "Scan a new card on the Scan tab first.",
+        "noHoliday": "No holiday reveal is active. Pick a holiday under Seasonal theme in Account to preview its reveal."
       }
     }
   },
@@ -6865,5 +6874,17 @@
       "addToOfferNamed": "Add {{name}} to your offer",
       "addedToOffer": "{{name}} added to your offer"
     }
+  },
+  "seasonalThemes": {
+    "newYear": "New Year",
+    "lunarNewYear": "Lunar New Year",
+    "valentines": "Valentine's Day",
+    "stPatricks": "St. Patrick's Day",
+    "easter": "Easter",
+    "independenceDay": "Independence Day (US)",
+    "birthday": "Birthday",
+    "halloween": "Halloween",
+    "thanksgiving": "Thanksgiving",
+    "christmas": "Christmas"
   }
 }

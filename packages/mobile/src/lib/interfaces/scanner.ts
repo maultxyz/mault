@@ -1,6 +1,7 @@
 import type { ReactNode, RefObject } from "react";
 import type { CameraDevice, CameraFrameOutput, CameraOutput } from "react-native-vision-camera";
 import type {
+  PixelSprite,
   ScanDestination,
   UnmatchedRetryProgress,
   StorageLocation,
@@ -681,6 +682,7 @@ export interface ScanGiftWrapSparkleProps {
   progress: SharedValue<number>;
   offsetX: number;
   offsetY: number;
+  sparkle: PixelSprite;
 }
 
 export interface CameraSessionChipProps {
