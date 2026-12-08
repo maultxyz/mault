@@ -71,7 +71,9 @@
       "totalValue": "Wert",
       "avgValue": "Ø Karte",
       "scansInRange": "Gescannt",
-      "lastScanAt": "Letzter Scan"
+      "lastScanAt": "Letzter Scan",
+      "costBasis": "Kosten",
+      "margin": "Marge"
     }
   },
   "prices": {

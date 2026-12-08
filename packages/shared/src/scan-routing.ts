@@ -27,6 +27,7 @@ import type {
   ScanRoutingContext,
   ScanRoutingDecision,
 } from "./interfaces/scan-routing.interface";
+import { withCollectionCopies } from "./scan-rule-fields";
 import type { SourceCard } from "./interfaces/card.interface";
 import type { ExplainedBin, ScanRouteReason } from "./interfaces/scan-route-reason.interface";
 import type { BinConfig, BinSet } from "./interfaces/sort-bins.interface";
@@ -242,10 +243,13 @@ export function resolveUnmatchedScanBin(
 }
 
 export function resolveCorrectedScanBin(
-  card: ScanRoutingCard,
+  correctedCard: ScanRoutingCard,
   currentBinNumber: number | null | undefined,
   context: ScanRoutingContext,
 ): CorrectedScanBinTarget {
+  const card = context.collectionCopies
+    ? withCollectionCopies(correctedCard, context.collectionCopies(correctedCard))
+    : correctedCard;
   const { binSet } = context;
   const pickListMatch =
     isRulesMode(binSet ?? undefined) &&

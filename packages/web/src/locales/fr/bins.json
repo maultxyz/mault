@@ -423,7 +423,9 @@
     "marketValueEur": "Valeur marchande (EUR)",
     "collectorNumber": "Numéro de collection (numérique)",
     "game": "Jeu",
-    "stamp": "Tampon"
+    "stamp": "Tampon",
+    "collectionPrintingCopies": "Exemplaires dans la collection (même impression)",
+    "collectionNameCopies": "Exemplaires dans la collection (même nom)"
   },
   "pickList": {
     "modeLabel": "Quand une carte est trouvée",

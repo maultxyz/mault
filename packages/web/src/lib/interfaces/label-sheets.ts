@@ -88,3 +88,19 @@ export interface LabelBrandProps {
 export interface LabelPrintRootProps {
   children: ReactNode;
 }
+
+export interface LabelPrintLayoutProps {
+  selection: ReactNode;
+  setup: ReactNode;
+  preview: ReactNode;
+}
+
+export interface LabelSetupPanelProps {
+  printTip: string;
+  children: ReactNode;
+}
+
+export interface LabelPreviewPanelProps {
+  preview?: LabelSheetPreview;
+  children: ReactNode;
+}

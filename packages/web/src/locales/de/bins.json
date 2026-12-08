@@ -423,7 +423,9 @@
     "marketValueEur": "Marktwert (EUR)",
     "collectorNumber": "Sammlernummer (numerisch)",
     "game": "Spiel",
-    "stamp": "Stempel"
+    "stamp": "Stempel",
+    "collectionPrintingCopies": "Kopien in der Sammlung (gleicher Druck)",
+    "collectionNameCopies": "Kopien in der Sammlung (gleicher Name)"
   },
   "pickList": {
     "modeLabel": "Wenn eine Karte gefunden wird",

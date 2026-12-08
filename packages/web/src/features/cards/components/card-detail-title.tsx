@@ -14,7 +14,7 @@ export function CardDetailTitle({
   return (
     <div className="flex items-start gap-2">
       <div className="min-w-0 flex-1">
-        <div className="flex items-baseline gap-2 max-md:flex-wrap max-md:gap-y-1">
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
           <TitleTag className="font-heading font-semibold text-base truncate max-md:whitespace-normal max-md:line-clamp-2">
             {name}
           </TitleTag>

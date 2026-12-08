@@ -1,3 +1,4 @@
+import { CalibrationStartingValues } from "@/features/build/components/calibration-starting-values";
 import { FeederCalibrationTip } from "@/features/build/components/feeder-calibration-tip";
 import { FlashInBrowserStep } from "@/features/build/components/flash-in-browser-step";
 import { PrintPartsModel } from "@/features/build/components/print-parts-model";
@@ -15,7 +16,9 @@ import {
   ASSEMBLE_MODULES_VIDEO,
   AUTO_FEEDER_SKIPPED_STEP_KEYS,
   BOARD_INFO,
+  FEEDER_CALIBRATION_STARTING_VALUES,
   isPiBoard,
+  MODULE_CALIBRATION_STARTING_VALUES,
   WIRE_AND_CALIBRATE_VIDEO,
 } from "@/lib/constants/build";
 import { PRINT_FILES_URL, REPO_URL } from "@/lib/constants/links";
@@ -540,6 +543,9 @@ export function buildPhases(
           note: t(
             "assembly.phases.wireAndCalibrate.steps.calibrateModules.note",
           ),
+          reference: (
+            <CalibrationStartingValues groups={MODULE_CALIBRATION_STARTING_VALUES} />
+          ),
         },
         {
           key: "adjust-ir",
@@ -560,7 +566,12 @@ export function buildPhases(
           text: t(
             "assembly.phases.wireAndCalibrate.steps.calibrateFeeder.text",
           ),
-          reference: <FeederCalibrationTip />,
+          reference: (
+            <div className="flex flex-col gap-2">
+              <CalibrationStartingValues groups={FEEDER_CALIBRATION_STARTING_VALUES} />
+              <FeederCalibrationTip />
+            </div>
+          ),
         },
         {
           key: "test-bins",

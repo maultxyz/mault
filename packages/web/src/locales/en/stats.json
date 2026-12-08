@@ -71,7 +71,9 @@
       "totalValue": "Value",
       "avgValue": "Avg card",
       "scansInRange": "Scanned",
-      "lastScanAt": "Last scan"
+      "lastScanAt": "Last scan",
+      "costBasis": "Cost",
+      "margin": "Margin"
     }
   },
   "prices": {

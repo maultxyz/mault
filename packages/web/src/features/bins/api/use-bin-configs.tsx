@@ -34,6 +34,7 @@ import {
   type ScanOnlyConfig,
   presetMatchGameKeys,
   presetMatchedGameOptions,
+  withCollectionCopyRuleFields,
   withScanRuleFields,
 } from "@magic-vault/shared";
 
@@ -79,7 +80,10 @@ import { emptyRuleGroup } from "@/lib/rule-groups";
 import { applyBinDrafts } from "@/features/bins/lib/bin-drafts";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useIsMobile } from "@/hooks/use-is-mobile";
-import { SORTING_RULES_BUILDER_FLAG } from "@/lib/constants/bins";
+import {
+  COLLECTION_COPY_RULES_FLAG,
+  SORTING_RULES_BUILDER_FLAG,
+} from "@/lib/constants/bins";
 import type { BinConfigFormValues } from "@/schemas/sort-bins.schema";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
 
@@ -127,6 +131,7 @@ export function BinConfigsProvider({
   const [isBinFormDirty, setBinFormDirty] = useState(false);
   const [pendingBinNumber, setPendingBinNumber] = useState<number | null>(null);
   const usesRuleBuilder = useFeatureFlag(SORTING_RULES_BUILDER_FLAG);
+  const usesCollectionCopyRules = useFeatureFlag(COLLECTION_COPY_RULES_FLAG);
   const isMobile = useIsMobile();
   const keepsBinDrafts = usesRuleBuilder && !isMobile;
   const [binDrafts, setBinDrafts] = useState<BinDrafts>({});
@@ -190,28 +195,39 @@ export function BinConfigsProvider({
     () => presetMatchedGameOptions(selectedSet, allGames),
     [selectedSet, allGames],
   );
-  const ruleFieldDefinitions = useMemo(
-    () =>
-      withScanRuleFields(
-        fieldDefinitions,
-        foilTypes ?? [],
-        gameKey,
-        {
-          foil: t("scanRuleFields.foil"),
-          foilType: t("scanRuleFields.foilType"),
-          matchPercent: t("scanRuleFields.matchPercent"),
-          marketValueUsd: t("scanRuleFields.marketValueUsd"),
-          marketValueEur: t("scanRuleFields.marketValueEur"),
-          collectorNumber: t("scanRuleFields.collectorNumber"),
-          foilOption: t("scanRuleFields.foilOption"),
-          nonFoilOption: t("scanRuleFields.nonFoilOption"),
-          game: t("scanRuleFields.game"),
-          stamp: t("scanRuleFields.stamp"),
-        },
-        matchedGameOptions,
-      ),
-    [fieldDefinitions, foilTypes, gameKey, matchedGameOptions, t],
-  );
+  const ruleFieldDefinitions = useMemo(() => {
+    const labels = {
+      foil: t("scanRuleFields.foil"),
+      foilType: t("scanRuleFields.foilType"),
+      matchPercent: t("scanRuleFields.matchPercent"),
+      marketValueUsd: t("scanRuleFields.marketValueUsd"),
+      marketValueEur: t("scanRuleFields.marketValueEur"),
+      collectorNumber: t("scanRuleFields.collectorNumber"),
+      foilOption: t("scanRuleFields.foilOption"),
+      nonFoilOption: t("scanRuleFields.nonFoilOption"),
+      game: t("scanRuleFields.game"),
+      stamp: t("scanRuleFields.stamp"),
+      collectionPrintingCopies: t("scanRuleFields.collectionPrintingCopies"),
+      collectionNameCopies: t("scanRuleFields.collectionNameCopies"),
+    };
+    const scanRuleFields = withScanRuleFields(
+      fieldDefinitions,
+      foilTypes ?? [],
+      gameKey,
+      labels,
+      matchedGameOptions,
+    );
+    return usesCollectionCopyRules
+      ? withCollectionCopyRuleFields(scanRuleFields, labels)
+      : scanRuleFields;
+  }, [
+    fieldDefinitions,
+    foilTypes,
+    gameKey,
+    matchedGameOptions,
+    usesCollectionCopyRules,
+    t,
+  ]);
 
   const configs = useMemo(
     () => configsFromSet(selectedSet, computeBinCount(moduleCount)),

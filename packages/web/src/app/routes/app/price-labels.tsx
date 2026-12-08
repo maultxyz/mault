@@ -2,6 +2,11 @@ import { Callout } from "@/components/callout";
 import { BusinessTour } from "@/features/business/components/business-tour";
 import { BUSINESS_LABELS_TOUR } from "@/features/business/lib/business-tours";
 import { EmptyState } from "@/components/empty-state";
+import {
+  LabelPreviewPanel,
+  LabelPrintLayout,
+} from "@/components/label-print-layout";
+import { LabelSheetPreviewSkeleton } from "@/components/label-print-skeletons";
 import { ListSkeleton } from "@/components/list-skeleton";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import { MobilePageHeader } from "@/components/mobile-page-header";
@@ -15,10 +20,10 @@ import { useBusinessAccess } from "@/features/business/api/use-business";
 import { BusinessUpgradeCallout } from "@/features/business/components/business-upgrade-callout";
 import { BusinessPageHeader } from "@/features/business/components/business-page-header";
 import { PriceLabelCardList } from "@/features/business/components/price-label-card-list";
-import { PriceLabelOptionsForm } from "@/features/business/components/price-label-options-form";
+import { PriceLabelSetup } from "@/features/business/components/price-label-setup";
+import { PriceLabelSourceFields } from "@/features/business/components/price-label-source-fields";
 import { PriceLabelSheet } from "@/features/business/components/price-label-sheet";
 import { LabelPrintRoot } from "@/components/label-print-root";
-import { LabelSheetPreviewPager } from "@/components/label-sheet-preview-pager";
 import { isLabelRoll, labelSheetPageCount, labelSheetPrintPageStyle } from "@/lib/label-sheet";
 import { PosExportMenu } from "@/features/business/components/pos-export-menu";
 import {
@@ -118,12 +123,6 @@ function PriceLabelsView({ orgId }: PriceLabelsViewProps) {
     showsPrices,
     showsBarcodes,
   };
-  const sheetPreview = (
-    <div className="flex flex-col gap-2">
-      <LabelSheetPreviewPager preview={preview} />
-      <PriceLabelSheet {...sheetProps} visiblePages={preview.visiblePages} />
-    </div>
-  );
   const posExportMenu = (
     <PosExportMenu
       disabled={!canPrint}
@@ -140,6 +139,7 @@ function PriceLabelsView({ orgId }: PriceLabelsViewProps) {
 
   const cardsContent = !sourceGuid ? (
     <EmptyState
+      size="compact"
       icon={IconTag}
       title={t("priceLabels.empty.pickSourceTitle")}
       description={t("priceLabels.empty.pickSourceDescription")}
@@ -160,6 +160,7 @@ function PriceLabelsView({ orgId }: PriceLabelsViewProps) {
     <LoadErrorCallout message={t("errors.loadFailed")} onRetry={() => void cardsQuery.refetch()} />
   ) : !loaded || loaded.cards.length === 0 ? (
     <EmptyState
+      size="compact"
       icon={IconTag}
       title={t("priceLabels.empty.noCardsTitle")}
       description={t("priceLabels.empty.noCardsDescription")}
@@ -180,20 +181,40 @@ function PriceLabelsView({ orgId }: PriceLabelsViewProps) {
         formatLabelPrice={formatLabelPrice}
         showsPrices={showsPrices}
       />
-      {selectedItems.length > 0 ? (
-        sheetPreview
-      ) : (
-        <EmptyState
-          icon={IconPrinter}
-          title={t("priceLabels.empty.noneSelectedTitle")}
-          description={t("priceLabels.empty.noneSelectedDescription")}
-        />
-      )}
     </>
   );
-
-  const optionsForm = (
-    <PriceLabelOptionsForm form={form} orgId={orgId} loadedSourceName={loaded?.sourceName ?? null} />
+  const selection = (
+    <section aria-labelledby="price-label-cards-heading" className="flex flex-col gap-3">
+      <h2 id="price-label-cards-heading" className="text-sm font-medium">
+        {t("priceLabels.form.cardsTitle")}
+      </h2>
+      {access?.isLocked && <BusinessUpgradeCallout />}
+      <PriceLabelSourceFields form={form} orgId={orgId} loadedSourceName={loaded?.sourceName ?? null} />
+      {cardsContent}
+    </section>
+  );
+  const previewContent = !!sourceGuid && cardsQuery.isPending ? (
+    <LabelSheetPreviewSkeleton />
+  ) : selectedItems.length > 0 ? (
+    <PriceLabelSheet {...sheetProps} visiblePages={preview.visiblePages} />
+  ) : (
+    <EmptyState
+      size="compact"
+      icon={IconPrinter}
+      title={t("priceLabels.empty.noneSelectedTitle")}
+      description={t("priceLabels.empty.noneSelectedDescription")}
+    />
+  );
+  const layout = (
+    <LabelPrintLayout
+      selection={selection}
+      setup={<PriceLabelSetup form={form} />}
+      preview={
+        <LabelPreviewPanel preview={selectedItems.length > 0 ? preview : undefined}>
+          {previewContent}
+        </LabelPreviewPanel>
+      }
+    />
   );
   const printPortal = (
     <LabelPrintRoot>
@@ -220,12 +241,7 @@ function PriceLabelsView({ orgId }: PriceLabelsViewProps) {
         </MobilePageHeader>
         <div className={cn("min-h-0 flex-1 overflow-y-auto", MOBILE_NAV_SCROLL_PADDING_CLASS)}>
           <div className="flex flex-col gap-4 p-4">
-            {access?.isLocked && <BusinessUpgradeCallout />}
-            <Callout icon={IconInfoCircle}>
-              {tCommon(isLabelRoll(template) ? "labelSheets.rollPrintTip" : "labelSheets.printTip")}
-            </Callout>
-            {optionsForm}
-            {cardsContent}
+            {layout}
           </div>
         </div>
         {printPortal}
@@ -247,20 +263,7 @@ function PriceLabelsView({ orgId }: PriceLabelsViewProps) {
           </>
         }
       />
-      <div className="grid min-h-0 flex-1 grid-cols-12 overflow-hidden">
-        <section className="col-span-4 flex h-full flex-col gap-2 overflow-y-auto border-r bg-sidebar/70 p-2 lg:col-span-3">
-          {optionsForm}
-        </section>
-        <section className="col-span-8 flex min-h-0 flex-col overflow-y-auto lg:col-span-9">
-          <div className="flex flex-col gap-2 px-3 py-2">
-            {access?.isLocked && <BusinessUpgradeCallout />}
-            <Callout icon={IconInfoCircle}>
-              {tCommon(isLabelRoll(template) ? "labelSheets.rollPrintTip" : "labelSheets.printTip")}
-            </Callout>
-            {cardsContent}
-          </div>
-        </section>
-      </div>
+      {layout}
       {printPortal}
     </div>
   );

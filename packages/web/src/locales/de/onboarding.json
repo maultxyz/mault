@@ -193,15 +193,15 @@
       },
       "todo": {
         "title": "Zu erledigen",
-        "content": "Deine nächsten Aufgaben, zum Beispiel Picks zum Abschließen oder Reservierungen, die abgeholt werden, darunter deine offenen Wareneingänge und Picks. Klicke auf eine Zeile, um direkt hinzugelangen."
+        "content": "Deine nächsten Aufgaben, zum Beispiel Picks zum Abschließen oder Reservierungen, die abgeholt werden. Klicke auf eine Zeile, um direkt hinzugelangen."
       },
-      "performance": {
-        "title": "Leistung",
-        "content": "Umsatz und Gewinn der letzten 30 Tage neben dem aktuellen Wert deines Bestands und dem Gewinn, der noch darin steckt."
+      "sales": {
+        "title": "Letzte 30 Tage",
+        "content": "Was du verkauft hast, mit Umsatz und Gewinn und einem Diagramm pro Tag."
       },
-      "charts": {
-        "title": "Verkäufe und Bestandswert",
-        "content": "Sieh, wie viel du pro Tag verkauft hast und wie sich der Wert deines Bestands entwickelt."
+      "stock": {
+        "title": "Dein Bestand",
+        "content": "Was deine Karten jetzt wert sind, welchen Gewinn du zu deinen Preisen machen würdest und wie viele bereit zum Einstellen oder schon eingestellt sind."
       },
       "views": {
         "title": "Team und Genauigkeit",

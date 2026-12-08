@@ -20,7 +20,7 @@ export function LabelSheetPreviewPager({ preview }: LabelSheetPreviewPagerProps)
         </p>
         <p className="text-xs text-foreground/70">
           {t(isRoll ? "labelSheets.preview.printsAllLabels" : "labelSheets.preview.printsAllSheets", {
-            count: pageCount,
+            total: pageCount,
           })}
         </p>
       </div>

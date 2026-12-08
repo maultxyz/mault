@@ -758,5 +758,37 @@
     "overview": "Use one I²C bus for the PCA9685 and {{count}} digital inputs for the IR sensors. The {{board}} supplies the PCA9685 logic power and connects to its logic GND. The separate servo power supply plugs into the barrel adapter; the adapter’s positive and negative leads connect to PCA9685 <pin>V+</pin> and <pin>GND</pin>. The servo supply does not come from the Pi.",
     "wirePower": "Connect the separate 6V servo power supply through the barrel adapter to PCA9685 V+ and GND.",
     "diagramPending": "The wiring image for this board is not available yet. Use the connection tables below."
+  },
+  "calibrationStartingValues": {
+    "title": "Starting values",
+    "intro": "Enter these in the app as a starting point, then adjust them for your sorter. Every servo and hopper is a little different.",
+    "continuous": "Continuous",
+    "percent": "{{value}}%",
+    "milliseconds": "{{value}} ms",
+    "groups": {
+      "bottomPaddle": "Bottom paddle",
+      "sidePaddles": "Side paddles",
+      "pusher": "Pusher",
+      "timing": "Timing"
+    },
+    "fields": {
+      "closed": "Closed",
+      "open": "Open",
+      "left": "Left",
+      "neutral": "Neutral",
+      "right": "Right",
+      "paddleOpenDelay": "Paddle open delay",
+      "pusherHoldTime": "Pusher hold time",
+      "paddleCloseDelay": "Paddle close delay",
+      "speed": "Feed speed",
+      "stopPoint": "Stop point",
+      "timeout": "Timeout",
+      "feedRetries": "Feed retries",
+      "pulseDuration": "Pulse duration",
+      "pauseDuration": "Pause duration",
+      "finalCardDetectionDelay": "Final card detection delay",
+      "rollbackAfterFeed": "Roll back after feed",
+      "rollbackSpeed": "Roll back speed"
+    }
   }
 }

@@ -249,3 +249,18 @@ export interface PrintPartsKeyProps {
   onSelect: (part: SorterPrintPart | null) => void;
   onPreview: (part: SorterPrintPart | null) => void;
 }
+
+export interface CalibrationStartingValue {
+  fieldKey: string;
+  value: number | "continuous";
+  unit?: "percent" | "milliseconds";
+}
+
+export interface CalibrationStartingValueGroup {
+  groupKey: string;
+  values: readonly CalibrationStartingValue[];
+}
+
+export interface CalibrationStartingValuesProps {
+  groups: readonly CalibrationStartingValueGroup[];
+}

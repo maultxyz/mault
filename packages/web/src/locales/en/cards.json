@@ -59,6 +59,8 @@
     "noListings": "No listings"
   },
   "cardDetailPanel": {
+    "scanHistory": "Scan history",
+    "viewOptions": "View",
     "languagePrintingUnavailable": "This card has no {{language}} printing in the card database.",
     "catalogCardRemovedTitle": "Card no longer in the catalog",
     "catalogCardRemovedDescription": "The card this copy was matched to, {{name}}, was removed from the card database because its data was incorrect. Search for the correct printing so its price and details stay up to date.",
@@ -1090,5 +1092,19 @@
 
 
     "tabsLabel": "Cards and looking for list"
+  },
+  "cardPrintings": {
+    "title": "Other printings",
+    "description_one": "{{count}} printing of this card. Select one to change this copy to it. Prices use this copy's finish and condition.",
+    "description_other": "{{count}} printings of this card. Select one to change this copy to it. Prices use this copy's finish and condition.",
+    "columns": {
+      "printing": "Printing",
+      "price": "Price"
+    },
+    "current": "This copy",
+    "select": "Change to {{set}} #{{number}}",
+    "previewAlt": "{{name}}, {{set}}",
+    "showMore": "Show more",
+    "loadFailed": "Couldn't load the other printings."
   }
 }

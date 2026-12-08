@@ -7,6 +7,7 @@ import { collectionCsvImportRoute } from "./cards-csv-import";
 import { sortOnlyScanRoute } from "./cards-sort-only";
 import { searchOwnedCardsRoute } from "./cards-search";
 import { collectionCardBinsRoute } from "./cards-bins";
+import { collectionCardCopyCountsRoute } from "./cards-copy-counts";
 import { clearCollectionCardsRoute } from "./cards-clear";
 import { deleteCollectionCardRoute } from "./cards-delete";
 import { collectionCardLocationRoute } from "./cards-location";
@@ -67,6 +68,7 @@ const router = new Hono<AppEnv>()
   .route("/", collectionCardCopiesRoute)
   .route("/", exportCollectionCardsRoute)
   .route("/", collectionCardBinsRoute)
+  .route("/", collectionCardCopyCountsRoute)
   .route("/", collectionCardPositionRoute)
   .route("/", addCollectionCardRoute)
   .route("/", addManualCollectionCardRoute)

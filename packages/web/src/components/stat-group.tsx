@@ -37,6 +37,7 @@ function StatTileContent({ tile, prominent }: StatTileContentProps) {
 
 export function StatGroup({
   heading,
+  description,
   tiles,
   live,
   prominent,
@@ -67,6 +68,7 @@ export function StatGroup({
           </>
         )}
       </div>
+      {description && <p className="-mt-1.5 text-sm text-foreground/70">{description}</p>}
       <div className={cn("grid gap-2", gridClassName)}>
         {tiles.map((tile) =>
           tile.to ? (

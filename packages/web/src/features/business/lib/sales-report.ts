@@ -29,8 +29,3 @@ export function salesReportFiltersFrom(
     search: (params.get(BUSINESS_LIST_SEARCH_PARAM) ?? "").trim(),
   };
 }
-
-export function salesMarginPercent(profit: number, costOfSold: number): number {
-  const revenue = profit + costOfSold;
-  return revenue > 0 ? Math.round((profit / revenue) * 1000) / 10 : 0;
-}

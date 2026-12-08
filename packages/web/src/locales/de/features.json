@@ -189,11 +189,11 @@
     "insights": {
       "title": "Wisse, was du besitzt",
       "summary": "Sieh Anzahl und Wert über deine ganze Bibliothek, und mit Business auch Einkaufswert, Margen und den täglichen Wertverlauf.",
-      "body": "Mit An- & Verkauf zeigt die Übersicht zusätzlich den täglich erfassten Bestandswert, den Einkaufswert, die nicht realisierte Marge und eine Aufschlüsselung von Kosten und Wert pro Sammlung. Die Kosten stammen aus abgeschlossenen Wareneingängen oder lassen sich von Hand festlegen.",
+      "body": "Mit An- & Verkauf zeigt die Übersicht den täglich erfassten Bestandswert und den Gewinn, den du beim Verkauf zu deinen Preisen machen würdest. Statistiken ergänzen Kosten und Marge pro Sammlung. Die Kosten stammen aus abgeschlossenen Wareneingängen oder lassen sich von Hand festlegen.",
       "steps": [
         "Öffne Statistiken für Diagramme über deine Sammlungen.",
         "Wechsle in der Bibliothek zwischen Wert und Änderung.",
-        "Öffne mit Business An- & Verkauf und dann Übersicht für Bestandswert und Margen.",
+        "Öffne mit Business An- & Verkauf und dann Übersicht für Bestandswert und Gewinn bei Verkauf.",
         "Lege Kosten für anderswo gekaufte Karten über Preise festlegen und dann Einkaufspreis fest."
       ]
     },

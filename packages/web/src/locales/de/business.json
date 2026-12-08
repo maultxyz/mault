@@ -91,48 +91,29 @@
   },
   "overview": {
     "title": "An- & Verkauf",
-    "description": "Was heute ansteht und wie dein Laden läuft.",
+    "description": "Was heute ansteht, was du verkauft hast und was dein Bestand wert ist.",
     "cards_one": "{{count}} Karte",
     "cards_other": "{{count}} Karten",
-    "intake": {
-      "empty": "Keine offenen Wareneingänge.",
-      "link": "Zu den Wareneingängen",
-      "summary": "{{lots}} offen, {{cards}}"
-    },
-    "picks": {
-      "empty": "Keine offenen Picks.",
-      "progress": "{{picked}} von {{total}} gepickt",
-      "link": "Zu den Picks",
-      "summary": "{{picks}} offen, {{cards}} zu picken"
-    },
-    "catalogs": {
-      "summary_one": "{{count}} Katalog für Kunden",
-      "summary_other": "{{count}} Kataloge für Kunden",
-      "link": "Zu den Katalogen"
-    },
     "views": {
       "overview": "Zusammenfassung",
       "staff": "Team",
       "accuracy": "Genauigkeit"
     },
     "tiles": {
-      "openIntake": "Offene Wareneingänge",
-      "openPicks": "Offene Picks",
       "soldCards": "Verkaufte Karten",
       "revenue": "Umsatz",
       "profit": "Gewinn",
-      "profitNoCosts": "Keine Einkaufspreise erfasst",
+      "profitNoCosts": "Erfasse Einkaufspreise, um das zu sehen",
       "lastDays": "Letzte {{days}} Tage",
-      "salesPeriod": "{{cards}} in den letzten {{days}} Tagen verkauft",
-      "profitMarginPeriod": "{{percent}} % Marge, letzte {{days}} Tage",
       "marketplaceListed": "Auf {{marketplace}} eingestellt",
       "marketplaceRecentlyListed": "{{count}} in den letzten {{hours}} Stunden",
       "readyToList": "Bereit zum Einstellen",
-      "notReadyToList": "{{count}} nicht als bereit markiert"
+      "notReadyToList": "{{count}} nicht als bereit markiert",
+      "soldCount": "{{cards}} verkauft",
+      "profitMargin": "{{percent}} % Marge"
     },
     "sales": {
-      "title": "Verkäufe",
-      "description": "Verkaufte Karten pro Tag in den letzten {{days}} Tagen, aus Picks und abgeholten Reservierungen.",
+      "title": "Verkäufe pro Tag",
       "metrics": {
         "count": "Karten",
         "revenue": "Umsatz"
@@ -159,54 +140,35 @@
       "openIntake": {
         "title_one": "{{count}} offener Wareneingang",
         "title_other": "{{count}} offene Wareneingänge",
-        "detail": "Prüfe die Karten, mach ein Angebot und schließ den Wareneingang dann ab."
+        "detail": "Karten, die du von Kundschaft ankaufst. Prüfe sie, mach ein Angebot und schließ den Wareneingang dann ab."
       },
       "allClear": {
         "title": "Alles erledigt",
         "detail": "Gerade gibt es nichts zu tun."
       }
     },
-    "inventory": {
-      "value": "Bestandswert",
-      "uncosted": "Karten ohne Kosten",
-      "historyDescription": "Täglicher Marktwert von allem, was du besitzt, ohne Karten in offenen Wareneingängen.",
-      "collectionsTitle": "Kosten nach Sammlung",
-      "collectionsDescription": "Was du für jede Sammlung bezahlt hast, verglichen mit ihrem aktuellen Wert.",
-      "rowSummary": "Wert {{value}}, Kosten {{cost}}",
-      "columns": {
-        "name": "Sammlung",
-        "cardCount": "Karten",
-        "totalValue": "Wert",
-        "costBasis": "Kosten",
-        "margin": "Marge"
-      },
-      "setCostsHint": "Um festzuhalten, was du bezahlt hast, wähle Karten in einer Sammlung aus und nutze Preise festlegen.",
-      "sellValueOfCosted": "Verkaufswert",
-      "unrealizedProfit": "Nicht realisierter Gewinn",
-      "marginPercent": "{{percent}} % Marge",
-      "uncostedValue": "{{cards}} ({{percent}} %)"
-    },
     "todo": {
       "heading": "Zu erledigen"
     },
-    "performance": {
-      "heading": "Leistung"
+    "salesSection": {
+      "description": "Karten, die über abgeschlossene Picks und abgeholte Reservierungen verkauft wurden."
     },
-    "listing": {
-      "heading": "Karten zum Einstellen",
-      "summary": "{{ready}} bereit zum Einstellen, {{notReady}} nicht als bereit markiert",
-      "link": "Sammlungen",
-      "empty": "Noch keine Karten im Bestand.",
-      "collectionHint": "Karten auswählen, dann Bereit zum Einstellen wählen.",
-      "collectionCounts": "{{ready}} bereit · {{notReady}} nicht bereit · {{listed}} eingestellt"
+    "stock": {
+      "heading": "Dein Bestand",
+      "description": "Was deine Karten jetzt wert sind. Karten in offenen Wareneingängen zählen noch nicht mit.",
+      "value": "Bestandswert",
+      "profitIfSold": "Gewinn bei Verkauf",
+      "profitIfSoldMargin": "{{percent}} % Marge zu deinen Verkaufspreisen",
+      "chartTitle": "Bestandswert im Zeitverlauf"
     },
-    "priceChanges": {
-      "heading": "Letzte Preisänderungen",
-      "description": "Die zuletzt von Mault gesetzten oder geänderten Verkaufspreise.",
-      "link": "Alle ansehen",
-      "empty": "Noch keine Preisänderungen.",
-      "to": "zu",
-      "tcgplayerHint": "Aktualisiere sie auf TCGplayer mit dem Mault Pricing Tool: Wähle Geänderte Preise aktualisieren."
+    "goTo": {
+      "heading": "Gehe zu",
+      "intake": "Karten von Kundschaft und Händlern ankaufen",
+      "picks": "Verkaufte Karten heraussuchen und Bestellungen abschließen",
+      "reservations": "Karten, die Kundschaft zurücklegen lassen will",
+      "sales": "Jede verkaufte Karte mit Kosten und Gewinn",
+      "pricing": "Marktpreise, Verkaufsregeln und deine Ankaufsliste",
+      "catalogs": "Seiten, auf denen Kundschaft stöbern und bestellen kann"
     }
   },
   "views": {
@@ -1103,14 +1065,13 @@
     "description": "Drucke Preisaufkleber für Karten aus einer Sammlung, einem Lagerort oder einem Wareneingang.",
     "printForLot": "Preisetiketten drucken",
     "form": {
-      "title": "Etiketten",
-      "description": "Wähle die Karten und die Etiketten, auf die du druckst.",
+      "cardsTitle": "Karten für Etiketten",
       "source": "Karten aus",
       "showPrices": "Preise anzeigen",
       "showPricesHint": "Ausschalten, um Etiketten nur mit der Karte und ihrem Lagercode zu drucken.",
       "showBarcodes": "Barcodes anzeigen",
       "showBarcodesHint": "Druckt einen Code-128-Barcode mit der SKU der Karte. Importiere die SKUs mit Für Kasse exportieren in dein Kassensystem und scanne die Etiketten an der Kasse.",
-      "sellPriceHint": "Etiketten zeigen den Verkaufspreis jeder Karte, festgelegt unter <settingsLink>An- & Verkauf > Preise</settingsLink> und mit Preise festlegen für ausgewählte Karten. Gib unten einen eigenen Preis ein, um ihn zu überschreiben."
+      "sellPriceHint": "Etiketten zeigen den Verkaufspreis jeder Karte, festgelegt unter <settingsLink>An- & Verkauf > Preise</settingsLink> und mit Preise festlegen für ausgewählte Karten. Gib in der Kartenliste einen eigenen Preis ein, um ihn zu überschreiben."
     },
     "sources": {
       "collection": "Sammlung",

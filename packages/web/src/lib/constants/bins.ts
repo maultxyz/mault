@@ -118,4 +118,5 @@ export const ALPHABET_IGNORED_WORDS_INPUT_ID = "alphabet-ignored-words";
 export const ALPHABET_IGNORED_WORDS_DESCRIPTION_ID = "alphabet-ignored-words-description";
 
 export const SORTING_RULES_BUILDER_FLAG: FeatureFlagKey = "sortingRulesBuilder";
+export const COLLECTION_COPY_RULES_FLAG: FeatureFlagKey = "collectionCopyRules";
 export const RULE_GROUP_MAX_NESTING = 2;

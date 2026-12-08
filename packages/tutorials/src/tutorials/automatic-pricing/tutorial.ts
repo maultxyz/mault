@@ -82,15 +82,6 @@ export default defineTutorial({
       tutorial.zoomOut();
     });
 
-    await tutorial.step("overviewChanges", async () => {
-      await tutorial.goto(OVERVIEW_PATH);
-      const recentChanges = page
-        .locator("section")
-        .filter({ has: page.getByRole("heading", { name: ui("business:overview.priceChanges.heading") }) })
-        .first();
-      await tutorial.hover(recentChanges, { zoomsIn: true });
-    });
-
     await tutorial.step("openLabels", async () => {
       await tutorial.goto(PRICE_LABELS_PATH);
       await page.locator("#main-content h1").first().waitFor();

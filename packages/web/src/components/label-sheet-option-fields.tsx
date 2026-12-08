@@ -14,6 +14,7 @@ import type {
   LabelSheetOptionFieldsProps,
   LabelSheetTemplateId,
 } from "@/lib/interfaces/label-sheets";
+import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
 export function LabelSheetOptionFields({
@@ -30,7 +31,12 @@ export function LabelSheetOptionFields({
   const availableTemplateIds = useAvailableLabelSheetTemplateIds(templateId);
   const isRoll = isLabelRoll(LABEL_SHEET_TEMPLATES[templateId]);
   return (
-    <>
+    <div
+      className={cn(
+        "grid grid-cols-1 gap-3 md:gap-x-2 md:gap-y-1",
+        !isRoll && "md:grid-cols-[minmax(0,1fr)_7rem]",
+      )}
+    >
       <Field>
         <FieldLabel htmlFor={templateFieldId}>{t("labelSheets.template")}</FieldLabel>
         <Select
@@ -70,12 +76,16 @@ export function LabelSheetOptionFields({
             aria-invalid={!!startPositionError}
             aria-describedby={startPositionHintId}
           />
+        </Field>
+      )}
+      {!isRoll && (
+        <div className="flex flex-col gap-1 md:col-span-2">
+          {startPositionError && <FieldError errors={[startPositionError]} />}
           <p id={startPositionHintId} className="text-xs text-foreground/70">
             {t("labelSheets.startPositionHint")}
           </p>
-          {startPositionError && <FieldError errors={[startPositionError]} />}
-        </Field>
+        </div>
       )}
-    </>
+    </div>
   );
 }

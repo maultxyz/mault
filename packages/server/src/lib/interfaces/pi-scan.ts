@@ -1,4 +1,5 @@
 import type {
+  CollectionCopyCounter,
   PickList,
   ModuleConfig,
   FeederCalibration,
@@ -83,6 +84,7 @@ export interface PiScanRunContext extends PiScanSorterConfiguration {
   counts: Map<number, number>;
   storageBatchStarts: Map<number, number[]>;
   contents: PiScanBinCard[];
+  collectionCopies?: CollectionCopyCounter | null;
 }
 
 export interface PiScanLive {

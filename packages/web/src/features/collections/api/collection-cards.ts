@@ -8,6 +8,7 @@ import type {
   CollectionCardsPage,
   CollectionCardsQuery,
   CollectionCardsSummary,
+  CollectionCopyCountsResponse,
   Result,
   ReviewGridCard,
   ScanTimelineBuckets,
@@ -151,6 +152,18 @@ export function loadBinContents(
   return unwrap(
     apiGet<Result<BinContentCard[]>>(
       `/api/collections/${guid}/cards/bin-contents?${params}`,
+      { signal },
+    ),
+  );
+}
+
+export function loadCollectionCopyCounts(
+  guid: string,
+  signal?: AbortSignal,
+): Promise<CollectionCopyCountsResponse> {
+  return unwrap(
+    apiGet<Result<CollectionCopyCountsResponse>>(
+      `/api/collections/${guid}/cards/copy-counts`,
       { signal },
     ),
   );

@@ -1693,6 +1693,10 @@
     "autoCheckCheckingCard": "Diese Karte wird geprüft"
   },
   "rules": {
+    "scanRuleFields": {
+      "collectionPrintingCopies": "Kopien in der Sammlung (gleicher Druck)",
+      "collectionNameCopies": "Kopien in der Sammlung (gleicher Name)"
+    },
     "transferFile": {
       "copy": "Regeln kopieren",
       "export": "Regeln exportieren",

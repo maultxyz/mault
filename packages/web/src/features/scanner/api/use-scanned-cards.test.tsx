@@ -147,6 +147,9 @@ vi.mock("./use-pending-scan-saves", () => ({
   }),
 }));
 vi.mock("@/hooks/use-pi-host", () => ({ usePiHost: () => false }));
+vi.mock("@/features/feature-flags/api/use-feature-flag", () => ({
+  useFeatureFlag: () => false,
+}));
 vi.mock("@/features/scanner/api/use-pi-scan-mode", async () => {
   const { usePiHost } = await import("@/hooks/use-pi-host");
   return {

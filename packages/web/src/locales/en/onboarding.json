@@ -193,15 +193,15 @@
       },
       "todo": {
         "title": "To do",
-        "content": "Your next jobs, like picks ready to complete or reservations waiting for pickup, with your open intakes and picks below. Click any row to go straight to it."
+        "content": "Your next jobs, like picks ready to complete or reservations waiting for pickup. Click any row to go straight to it."
       },
-      "performance": {
-        "title": "Performance",
-        "content": "Revenue and profit from the last 30 days next to what your stock is worth now and the profit still in it."
+      "sales": {
+        "title": "Last 30 days",
+        "content": "What you sold, the revenue and the profit, with a chart of each day."
       },
-      "charts": {
-        "title": "Sales and stock value",
-        "content": "See how much you sold each day and how the value of your stock changes over time."
+      "stock": {
+        "title": "Your stock",
+        "content": "What your cards are worth now, the profit you would make selling them at your prices, and how many are ready to list or already listed."
       },
       "views": {
         "title": "Staff and accuracy",

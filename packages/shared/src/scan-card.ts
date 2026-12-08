@@ -25,6 +25,7 @@ export function resolveScanCard(
     isFoil: foilType != null,
     foilType,
     stamp,
+    collectionCopies: routingContext.collectionCopies?.(card) ?? null,
   });
   return {
     foilType,

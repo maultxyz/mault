@@ -91,48 +91,29 @@
   },
   "overview": {
     "title": "Achat & vente",
-    "description": "Ce qui reste à faire aujourd’hui et comment se porte votre boutique.",
+    "description": "Ce qui reste à faire aujourd’hui, ce que vous avez vendu et ce que vaut votre stock.",
     "cards_one": "{{count}} carte",
     "cards_other": "{{count}} cartes",
-    "intake": {
-      "empty": "Aucune entrée de stock ouverte.",
-      "link": "Aller aux entrées de stock",
-      "summary": "{{lots}} en cours, {{cards}}"
-    },
-    "picks": {
-      "empty": "Aucune préparation ouverte.",
-      "progress": "{{picked}} sur {{total}} préparées",
-      "link": "Aller aux préparations",
-      "summary": "{{picks}} en cours, {{cards}} à préparer"
-    },
-    "catalogs": {
-      "summary_one": "{{count}} catalogue pour vos clients",
-      "summary_other": "{{count}} catalogues pour vos clients",
-      "link": "Aller aux catalogues"
-    },
     "views": {
       "overview": "Résumé",
       "staff": "Équipe",
       "accuracy": "Précision"
     },
     "tiles": {
-      "openIntake": "Entrées de stock ouvertes",
-      "openPicks": "Préparations ouvertes",
       "soldCards": "Cartes vendues",
       "revenue": "Chiffre d’affaires",
       "profit": "Bénéfice",
-      "profitNoCosts": "Aucun coût enregistré",
+      "profitNoCosts": "Enregistrez ce que vous avez payé pour voir ceci",
       "lastDays": "{{days}} derniers jours",
-      "salesPeriod": "{{cards}} vendues sur les {{days}} derniers jours",
-      "profitMarginPeriod": "Marge de {{percent}} %, {{days}} derniers jours",
       "marketplaceListed": "En vente sur {{marketplace}}",
       "marketplaceRecentlyListed": "{{count}} au cours des {{hours}} dernières heures",
       "readyToList": "Prête à mettre en vente",
-      "notReadyToList": "{{count}} non marquées prêtes"
+      "notReadyToList": "{{count}} non marquées prêtes",
+      "soldCount": "{{cards}} vendues",
+      "profitMargin": "Marge de {{percent}} %"
     },
     "sales": {
-      "title": "Ventes",
-      "description": "Cartes vendues chaque jour sur les {{days}} derniers jours, préparations et retraits de réservations compris.",
+      "title": "Ventes par jour",
       "metrics": {
         "count": "Cartes",
         "revenue": "Chiffre d’affaires"
@@ -159,54 +140,35 @@
       "openIntake": {
         "title_one": "{{count}} entrée de stock ouverte",
         "title_other": "{{count}} entrées de stock ouvertes",
-        "detail": "Vérifiez les cartes, faites une offre, puis terminez l'entrée de stock."
+        "detail": "Cartes que vous achetez à un client. Vérifiez-les, faites une offre, puis terminez l’entrée de stock."
       },
       "allClear": {
         "title": "Tout est à jour",
         "detail": "Rien ne demande votre attention pour le moment."
       }
     },
-    "inventory": {
-      "value": "Valeur du stock",
-      "uncosted": "Cartes sans coût",
-      "historyDescription": "Valeur de marché quotidienne de tout ce que vous possédez, hors cartes des entrées de stock ouvertes.",
-      "collectionsTitle": "Coûts par collection",
-      "collectionsDescription": "Ce que vous avez payé pour chaque collection face à sa valeur actuelle.",
-      "rowSummary": "Vaut {{value}}, coût {{cost}}",
-      "columns": {
-        "name": "Collection",
-        "cardCount": "Cartes",
-        "totalValue": "Valeur",
-        "costBasis": "Coût",
-        "margin": "Marge"
-      },
-      "setCostsHint": "Pour enregistrer ce que vous avez payé, sélectionnez des cartes dans une collection et utilisez Définir les prix.",
-      "sellValueOfCosted": "Valeur de vente",
-      "unrealizedProfit": "Bénéfice latent",
-      "marginPercent": "Marge de {{percent}} %",
-      "uncostedValue": "{{cards}} ({{percent}} %)"
-    },
     "todo": {
       "heading": "À faire"
     },
-    "performance": {
-      "heading": "Performances"
+    "salesSection": {
+      "description": "Cartes vendues via les préparations terminées et les retraits de réservations."
     },
-    "listing": {
-      "heading": "Cartes à mettre en vente",
-      "summary": "{{ready}} prêtes à mettre en vente, {{notReady}} non marquées prêtes",
-      "link": "Collections",
-      "empty": "Aucune carte en stock pour le moment.",
-      "collectionHint": "Sélectionnez des cartes, puis choisissez Prête à mettre en vente.",
-      "collectionCounts": "{{ready}} prêtes · {{notReady}} non prêtes · {{listed}} en vente"
+    "stock": {
+      "heading": "Votre stock",
+      "description": "Ce que valent vos cartes aujourd’hui. Les cartes d’une entrée de stock ouverte ne sont pas encore comptées.",
+      "value": "Valeur du stock",
+      "profitIfSold": "Bénéfice si vendu",
+      "profitIfSoldMargin": "Marge de {{percent}} % à vos prix de vente",
+      "chartTitle": "Valeur du stock dans le temps"
     },
-    "priceChanges": {
-      "heading": "Changements de prix récents",
-      "description": "Les derniers prix de vente fixés ou modifiés par Mault.",
-      "link": "Tout voir",
-      "empty": "Aucun changement de prix pour l'instant.",
-      "to": "à",
-      "tcgplayerHint": "Mettez-les à jour sur TCGplayer avec le Mault Pricing Tool : choisissez Mettre à jour les prix modifiés."
+    "goTo": {
+      "heading": "Aller à",
+      "intake": "Achetez des cartes à vos clients et fournisseurs",
+      "picks": "Sortez les cartes vendues et terminez les commandes",
+      "reservations": "Cartes que vos clients vous ont demandé de réserver",
+      "sales": "Chaque carte vendue, avec son coût et son bénéfice",
+      "pricing": "Prix du marché, règles de vente et liste de rachat",
+      "catalogs": "Pages où vos clients peuvent parcourir et commander"
     }
   },
   "views": {
@@ -1103,14 +1065,13 @@
     "description": "Imprimez des étiquettes de prix pour les cartes d'une collection, d'un emplacement de rangement ou d'une entrée de stock.",
     "printForLot": "Imprimer les étiquettes de prix",
     "form": {
-      "title": "Étiquettes",
-      "description": "Choisissez les cartes et les étiquettes sur lesquelles vous imprimez.",
+      "cardsTitle": "Cartes à étiqueter",
       "source": "Cartes de",
       "showPrices": "Afficher les prix",
       "showPricesHint": "Désactivez pour imprimer des étiquettes avec seulement la carte et son code de rangement.",
       "showBarcodes": "Afficher les codes-barres",
       "showBarcodesHint": "Imprime un code-barres Code 128 avec le SKU de la carte. Importez les SKU dans votre caisse avec Exporter pour la caisse, puis scannez les étiquettes en caisse.",
-      "sellPriceHint": "Les étiquettes affichent le prix de vente de chaque carte, défini dans <settingsLink>Achat & vente > Prix</settingsLink> et avec Définir les prix sur les cartes sélectionnées. Saisissez un prix personnalisé ci-dessous pour le remplacer."
+      "sellPriceHint": "Les étiquettes affichent le prix de vente de chaque carte, défini dans <settingsLink>Achat & vente > Prix</settingsLink> et avec Définir les prix sur les cartes sélectionnées. Saisissez un prix personnalisé dans la liste des cartes pour le remplacer."
     },
     "sources": {
       "collection": "Collection",

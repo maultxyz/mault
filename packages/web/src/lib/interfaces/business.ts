@@ -1,6 +1,5 @@
 import type { SelectToggleOptions } from "@/lib/interfaces/cards";
 import type {
-  BUSINESS_INVENTORY_COLUMNS,
   BUSINESS_MOBILE_PAGE_VIEWS,
   BUSINESS_OVERVIEW_VIEWS,
   BUSINESS_PAGE_VIEWS,
@@ -27,7 +26,6 @@ import type {
   IntakeLot,
   IntakeLotCard,
   IntakeLotStatus,
-  InventoryMargin,
   SaleRow,
   SalesReport,
   ComposedCsvOrder,
@@ -557,7 +555,6 @@ export interface BusinessPageHeaderProps {
   children?: ReactNode;
 }
 export type BusinessSalesMetric = (typeof BUSINESS_SALES_METRICS)[number];
-export type BusinessInventoryColumn = (typeof BUSINESS_INVENTORY_COLUMNS)[number];
 
 export interface SetPricesActionProps {
   scanIds: string[];
@@ -626,27 +623,15 @@ export interface BusinessInventoryValueChartProps {
   report: StatsReport;
 }
 
-export interface BusinessInventoryCostsProps {
-  report: StatsReport;
-  margin: InventoryMargin | null;
-}
-
-export interface BusinessOverviewListPanelProps {
-  heading: string;
-  description: string;
-  to: string;
-  linkLabel: string;
-  emptyText: string;
-  children?: ReactNode;
+export interface BusinessOverviewGoToProps {
+  hasReservations: boolean;
 }
 
 export interface BusinessOverviewRowProps {
   to: string;
   title: string;
-  detail?: string;
-  description?: string;
-  status?: ReactNode;
-  icon?: ComponentType<{ className?: string }>;
+  description: string;
+  icon: ComponentType<{ className?: string }>;
 }
 
 export interface IntakeCardDetailProps {
