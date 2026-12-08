@@ -27,6 +27,8 @@ const totalCardsLayout = (props: TotalCardsWidgetProps, environment: WidgetEnvir
   const isReady = props.status === "ready" && scope !== undefined;
   const secondary = foregroundStyle({ type: "hierarchical", style: "secondary" });
   const url = isReady ? scope.url : props.url;
+  const isFullColor = (environment.widgetRenderingMode ?? "fullColor") === "fullColor";
+  const tileColor = environment.colorScheme === "dark" ? "#2c2c2e" : "#1c1c1e";
 
   if (family === "accessoryInline") {
     return (
@@ -39,7 +41,12 @@ const totalCardsLayout = (props: TotalCardsWidgetProps, environment: WidgetEnvir
       <VStack
         alignment="leading"
         spacing={0}
-        modifiers={[containerBackground("clear", "widget"), widgetURL(url), accessibilityElement("combine")]}
+        modifiers={[
+          containerBackground("clear", "widget"),
+          widgetURL(url),
+          frame({ maxWidth: 10_000, maxHeight: 10_000, alignment: "leading" }),
+          accessibilityElement("combine"),
+        ]}
       >
         <Text modifiers={[font({ textStyle: "headline" }), lineLimit(1)]}>{isReady ? scope.title : props.title}</Text>
         {isReady ? (
@@ -65,22 +72,20 @@ const totalCardsLayout = (props: TotalCardsWidgetProps, environment: WidgetEnvir
       spacing={8}
       modifiers={[containerBackground(PlatformColor("systemBackground"), "widget"), widgetURL(url), fill]}
     >
-      <HStack spacing={8} modifiers={[accessibilityElement("combine")]}>
+      <HStack spacing={6} modifiers={[accessibilityElement("combine")]}>
         {logoUri ? (
           <Image
             uiImage={logoUri}
-            modifiers={[resizable(), aspectRatio({ ratio: 1.61, contentMode: "fit" }), frame({ height: 16 }), accessibilityHidden()]}
+            modifiers={[resizable(), aspectRatio({ ratio: 1.61, contentMode: "fit" }), frame({ height: 12 }), accessibilityHidden()]}
           />
         ) : null}
-        <VStack alignment="leading" spacing={0}>
-          <Text modifiers={[font({ textStyle: "subheadline", weight: "semibold" }), lineLimit(1)]}>
-            {isReady ? scope.title : props.title}
-          </Text>
-          {isReady && props.updated ? (
-            <Text modifiers={[font({ textStyle: "caption" }), secondary, lineLimit(1)]}>{props.updated}</Text>
-          ) : null}
-        </VStack>
+        <Text modifiers={[font({ textStyle: "caption", weight: "semibold" }), lineLimit(1), minimumScaleFactor(0.8)]}>
+          {isReady ? scope.title : props.title}
+        </Text>
         <Spacer />
+        {isReady && isMedium && props.updated ? (
+          <Text modifiers={[font({ textStyle: "caption2" }), secondary, lineLimit(1)]}>{props.updated}</Text>
+        ) : null}
       </HStack>
       {isReady ? (
         <HStack
@@ -89,11 +94,14 @@ const totalCardsLayout = (props: TotalCardsWidgetProps, environment: WidgetEnvir
         >
           {digits.map((digit, index) => (
             <ZStack key={`digit-${index}`} modifiers={[frame({ maxWidth: 10_000, maxHeight: 10_000 })]}>
-              <RoundedRectangle cornerRadius={isMedium ? 12 : 8} modifiers={[foregroundStyle("#1c1c1e")]} />
+              <RoundedRectangle
+                cornerRadius={isMedium ? 12 : 8}
+                modifiers={[foregroundStyle(isFullColor ? tileColor : { type: "hierarchical", style: "quaternary" })]}
+              />
               <Text
                 modifiers={[
                   font({ size: digitFontSize, weight: "semibold", design: "rounded" }),
-                  foregroundStyle("#ffffff"),
+                  foregroundStyle(isFullColor ? "#ffffff" : { type: "hierarchical", style: "primary" }),
                   monospacedDigit(),
                   minimumScaleFactor(0.3),
                   lineLimit(1),
@@ -101,7 +109,9 @@ const totalCardsLayout = (props: TotalCardsWidgetProps, environment: WidgetEnvir
               >
                 {digit}
               </Text>
-              <Rectangle modifiers={[frame({ maxWidth: 10_000, minHeight: 1, maxHeight: 1 }), foregroundStyle("#000000")]} />
+              {isFullColor ? (
+                <Rectangle modifiers={[frame({ maxWidth: 10_000, minHeight: 1, maxHeight: 1 }), foregroundStyle("#000000")]} />
+              ) : null}
             </ZStack>
           ))}
         </HStack>

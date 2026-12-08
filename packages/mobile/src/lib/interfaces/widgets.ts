@@ -69,6 +69,7 @@ export interface WidgetCard {
   detailDirection: "up" | "down" | "";
   price: string;
   imageUri: string;
+  largeImageUri: string;
   url: string;
   accessibilityText: string;
 }

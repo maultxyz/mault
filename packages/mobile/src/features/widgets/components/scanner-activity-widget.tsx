@@ -5,6 +5,7 @@ import {
   containerBackground,
   font,
   foregroundStyle,
+  frame,
   lineLimit,
   minimumScaleFactor,
   monospacedDigit,
@@ -36,7 +37,13 @@ const scannerActivityLayout = (props: ScannerActivityWidgetProps, environment: W
 
   if (family === "accessoryRectangular") {
     return (
-      <VStack alignment="leading" spacing={0} modifiers={[clearBackground, widgetURL(props.url), accessibilityElement("combine")]}>
+      <VStack alignment="leading" spacing={0} modifiers={[
+          clearBackground,
+          widgetURL(props.url),
+          frame({ maxWidth: 10_000, maxHeight: 10_000, alignment: "leading" }),
+          accessibilityElement("combine"),
+        ]}
+      >
         <HStack spacing={4}>
           <Image systemName={statusSymbol} modifiers={[accessibilityHidden()]} />
           <Text modifiers={[font({ textStyle: "headline" }), lineLimit(1)]}>{isReady ? props.headline : props.title}</Text>
@@ -57,63 +64,107 @@ const scannerActivityLayout = (props: ScannerActivityWidgetProps, environment: W
 
   const background = containerBackground(PlatformColor("systemBackground"), "widget");
   const isMedium = family === "systemMedium" || family === "systemLarge" || family === "systemExtraLarge";
+  const fill = frame({ maxWidth: 10_000, maxHeight: 10_000, alignment: "topLeading" });
+  const scanningColor = environment.colorScheme === "dark" ? "#4ade80" : "#15803d";
+
+  const header = (
+    <HStack spacing={6}>
+      <Image
+        systemName={statusSymbol}
+        size={12}
+        color={isScanning ? scanningColor : PlatformColor("secondaryLabel")}
+        modifiers={[accessibilityHidden()]}
+      />
+      <Text modifiers={[font({ textStyle: "caption", weight: "semibold" }), lineLimit(1), minimumScaleFactor(0.8)]}>{props.title}</Text>
+      <Spacer />
+    </HStack>
+  );
+
+  if (!isReady) {
+    return (
+      <VStack alignment="leading" spacing={8} modifiers={[background, widgetURL(props.url), fill, accessibilityElement("combine")]}>
+        {header}
+        <Spacer />
+        <Text modifiers={[font({ textStyle: "footnote" }), secondary, lineLimit(3)]}>{props.message}</Text>
+      </VStack>
+    );
+  }
+
+  const alert = props.alert ? (
+    <HStack spacing={4} alignment="firstTextBaseline">
+      <Image systemName="exclamationmark.triangle.fill" size={11} color={alertColor} modifiers={[accessibilityHidden()]} />
+      <Text modifiers={[font({ textStyle: "caption", weight: "semibold" }), foregroundStyle(alertColor), lineLimit(isMedium ? 2 : 1)]}>
+        {props.alert}
+      </Text>
+    </HStack>
+  ) : null;
+
+  const status = (
+    <VStack alignment="leading" spacing={2}>
+      <Text modifiers={[font({ textStyle: "headline" }), minimumScaleFactor(0.7), lineLimit(1)]}>{props.headline}</Text>
+      {isScanning && props.activeScanners[0] ? (
+        <Text modifiers={[font({ textStyle: "footnote" }), lineLimit(1)]}>{props.activeScanners[0]}</Text>
+      ) : null}
+      {isScanning && progress[0] ? (
+        <Text modifiers={[font({ textStyle: "caption", weight: "semibold" }), secondary, monospacedDigit(), lineLimit(1), minimumScaleFactor(0.7)]}>
+          {progress[0]}
+        </Text>
+      ) : null}
+      {!isScanning && props.message ? (
+        <Text modifiers={[font({ textStyle: "footnote" }), secondary, lineLimit(2)]}>{props.message}</Text>
+      ) : null}
+    </VStack>
+  );
+
+  if (!isMedium) {
+    const showsMoreScanners = isScanning && !!props.moreScannersAfterFirst && !props.alert;
+    return (
+      <VStack alignment="leading" spacing={2} modifiers={[background, widgetURL(props.url), fill, accessibilityElement("combine")]}>
+        {header}
+        <Spacer />
+        {status}
+        {alert}
+        {showsMoreScanners ? (
+          <Text modifiers={[font({ textStyle: "caption" }), secondary, lineLimit(1)]}>{props.moreScannersAfterFirst}</Text>
+        ) : (
+          <Text modifiers={[font({ textStyle: "caption" }), secondary, monospacedDigit(), lineLimit(1)]}>{props.scansToday}</Text>
+        )}
+        {!isScanning && !props.message && props.lastScan ? (
+          <Text modifiers={[font({ textStyle: "caption" }), secondary, lineLimit(1)]}>{props.lastScan}</Text>
+        ) : null}
+        {!props.alert ? <Text modifiers={[font({ textStyle: "caption2" }), secondary, lineLimit(1)]}>{props.updated}</Text> : null}
+      </VStack>
+    );
+  }
 
   return (
-    <VStack alignment="leading" spacing={4} modifiers={[background, widgetURL(props.url), accessibilityElement("combine")]}>
-      <HStack spacing={6}>
-        <Image systemName={statusSymbol} color={isScanning ? "#16a34a" : undefined} modifiers={[accessibilityHidden()]} />
-        <Text modifiers={[font({ textStyle: "subheadline", weight: "semibold" }), lineLimit(1)]}>{props.title}</Text>
-        <Spacer />
-      </HStack>
-      <Spacer />
-      {isReady ? (
-        <VStack alignment="leading" spacing={2}>
-          <Text modifiers={[font({ textStyle: "headline" }), minimumScaleFactor(0.7), lineLimit(1)]}>{props.headline}</Text>
-          {isScanning && props.activeScanners[0] ? (
-            <Text modifiers={[font({ textStyle: "footnote" }), lineLimit(1)]}>{props.activeScanners[0]}</Text>
+    <VStack alignment="leading" spacing={8} modifiers={[background, widgetURL(props.url), fill, accessibilityElement("combine")]}>
+      {header}
+      <HStack spacing={12} alignment="top" modifiers={[fill]}>
+        <VStack alignment="leading" spacing={2} modifiers={[fill]}>
+          {status}
+          {isScanning && props.activeScanners[1] ? (
+            <Text modifiers={[font({ textStyle: "footnote" }), secondary, lineLimit(1)]}>{props.activeScanners[1]}</Text>
           ) : null}
-          {isScanning && progress[0] ? (
-            <Text modifiers={[font({ textStyle: "caption", weight: "semibold" }), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.7)]}>
-              {progress[0]}
-            </Text>
+          {isScanning && props.activeScanners[2] ? (
+            <Text modifiers={[font({ textStyle: "footnote" }), secondary, lineLimit(1)]}>{props.activeScanners[2]}</Text>
           ) : null}
-          {isScanning && isMedium && props.activeScanners[1] ? (
-            <Text modifiers={[font({ textStyle: "footnote" }), lineLimit(1)]}>
-              {progress[1] ? `${props.activeScanners[1]} · ${progress[1]}` : props.activeScanners[1]}
-            </Text>
-          ) : null}
-          {isScanning && isMedium && props.activeScanners[2] ? (
-            <Text modifiers={[font({ textStyle: "footnote" }), lineLimit(1)]}>
-              {progress[2] ? `${props.activeScanners[2]} · ${progress[2]}` : props.activeScanners[2]}
-            </Text>
-          ) : null}
-          {props.alert ? (
-            <HStack spacing={4}>
-              <Image systemName="exclamationmark.triangle.fill" size={11} color={alertColor} modifiers={[accessibilityHidden()]} />
-              <Text modifiers={[font({ textStyle: "caption", weight: "semibold" }), foregroundStyle(alertColor), lineLimit(isMedium ? 1 : 2)]}>
-                {props.alert}
-              </Text>
-            </HStack>
-          ) : null}
-          {isScanning && (isMedium ? props.moreScannersAfterList : props.moreScannersAfterFirst) ? (
-            <Text modifiers={[font({ textStyle: "caption" }), secondary, lineLimit(1)]}>
-              {isMedium ? props.moreScannersAfterList : props.moreScannersAfterFirst}
-            </Text>
-          ) : null}
-          {!isScanning && props.message ? (
-            <Text modifiers={[font({ textStyle: "footnote" }), secondary, lineLimit(2)]}>{props.message}</Text>
-          ) : null}
-          <Text modifiers={[font({ textStyle: "caption" }), secondary, lineLimit(1)]}>{props.scansToday}</Text>
-          {props.lastScan && (isMedium || !isScanning) ? (
-            <Text modifiers={[font({ textStyle: "caption" }), secondary, lineLimit(1)]}>{props.lastScan}</Text>
-          ) : null}
-          {isMedium || !props.alert ? (
-            <Text modifiers={[font({ textStyle: "caption2" }), secondary, lineLimit(1)]}>{props.updated}</Text>
+          {isScanning && props.moreScannersAfterList ? (
+            <Text modifiers={[font({ textStyle: "caption" }), secondary, lineLimit(1)]}>{props.moreScannersAfterList}</Text>
           ) : null}
         </VStack>
-      ) : (
-        <Text modifiers={[font({ textStyle: "footnote" }), secondary, lineLimit(3)]}>{props.message}</Text>
-      )}
+        <VStack alignment="leading" spacing={2} modifiers={[fill]}>
+          <Text modifiers={[font({ textStyle: "subheadline", weight: "semibold" }), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.7)]}>
+            {props.scansToday}
+          </Text>
+          {props.lastScan ? (
+            <Text modifiers={[font({ textStyle: "caption" }), secondary, lineLimit(2)]}>{props.lastScan}</Text>
+          ) : null}
+          {alert}
+          <Spacer />
+          <Text modifiers={[font({ textStyle: "caption2" }), secondary, lineLimit(1)]}>{props.updated}</Text>
+        </VStack>
+      </HStack>
     </VStack>
   );
 };

@@ -101,14 +101,14 @@ const collectionValueLayout = (
   if (!isReady) {
     return (
       <VStack alignment="leading" spacing={8} modifiers={[widgetBackground, widgetURL(url), fill, accessibilityElement("combine")]}>
-        <HStack spacing={8}>
+        <HStack spacing={6}>
           {logoUri ? (
             <Image
               uiImage={logoUri}
-              modifiers={[resizable(), aspectRatio({ ratio: 1.61, contentMode: "fit" }), frame({ height: 16 }), accessibilityHidden()]}
+              modifiers={[resizable(), aspectRatio({ ratio: 1.61, contentMode: "fit" }), frame({ height: 12 }), accessibilityHidden()]}
             />
           ) : null}
-          <Text modifiers={[font({ textStyle: "subheadline", weight: "semibold" }), lineLimit(1)]}>{props.title}</Text>
+          <Text modifiers={[font({ textStyle: "caption", weight: "semibold" }), lineLimit(1)]}>{props.title}</Text>
           <Spacer />
         </HStack>
         <Spacer />
@@ -139,22 +139,24 @@ const collectionValueLayout = (
 
   const valueTile = (
     <VStack alignment="leading" spacing={2} modifiers={[accessibilityElement("ignore"), accessibilityLabel(scope.accessibilityText)]}>
-      {logoUri ? (
+      <HStack spacing={6}>
+        {logoUri ? (
           <Image
             uiImage={logoUri}
-            modifiers={[resizable(), aspectRatio({ ratio: 1.61, contentMode: "fit" }), frame({ height: 16 }), accessibilityHidden()]}
+            modifiers={[resizable(), aspectRatio({ ratio: 1.61, contentMode: "fit" }), frame({ height: 12 }), accessibilityHidden()]}
           />
         ) : null}
+        <Text modifiers={[font({ textStyle: "caption", weight: "semibold" }), lineLimit(1), minimumScaleFactor(0.8)]}>
+          {scope.title}
+        </Text>
+      </HStack>
       <Spacer />
       {scope.badge ? (
         <Text modifiers={[font({ textStyle: "caption2", weight: "semibold" }), foregroundStyle(accent), lineLimit(1)]}>{scope.badge}</Text>
       ) : null}
-      <Text modifiers={[font({ textStyle: "subheadline", weight: "semibold" }), lineLimit(1), minimumScaleFactor(0.8)]}>
-        {scope.title}
-      </Text>
       <Text
         modifiers={[
-          font({ textStyle: "title2", weight: "bold" }),
+          font({ textStyle: "title", weight: "bold" }),
           monospacedDigit(),
           minimumScaleFactor(0.5),
           lineLimit(1),
@@ -214,7 +216,7 @@ const collectionValueLayout = (
             accessibilityElement("combine"),
           ]}
         >
-          <Text modifiers={[font({ textStyle: "subheadline", weight: "semibold" }), lineLimit(1)]}>{props.cardsLabel}</Text>
+          <Text modifiers={[font({ textStyle: "caption", weight: "medium" }), secondary, lineLimit(1)]}>{props.cardsLabel}</Text>
           <HStack spacing={6}>
             <Text modifiers={[font({ textStyle: "title3", weight: "semibold" }), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.6)]}>
               {scope.cardCount}
@@ -236,7 +238,7 @@ const collectionValueLayout = (
             accessibilityElement("combine"),
           ]}
         >
-          <Text modifiers={[font({ textStyle: "subheadline", weight: "semibold" }), lineLimit(1)]}>{props.changeLabel}</Text>
+          <Text modifiers={[font({ textStyle: "caption", weight: "medium" }), secondary, lineLimit(1)]}>{props.changeLabel}</Text>
           {hasChange ? (
             <HStack spacing={4}>
               <Image systemName={changeSymbol} size={12} color={changeColor} modifiers={[accessibilityHidden()]} />

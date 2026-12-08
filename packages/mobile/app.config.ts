@@ -140,9 +140,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           {
             name: "CardOfTheDay",
             displayName: "Card of the day",
-            description: "A random card or two from your collections, new every day. Great for deck ideas.",
+            description: "A random card or two from your collections, new every day. The large size shows one card big enough to read. Great for deck ideas.",
             ios: {
-              supportedFamilies: ["systemSmall", "systemMedium"],
+              supportedFamilies: ["systemSmall", "systemMedium", "systemLarge"],
               configuration: collectionWidgetConfiguration,
             },
           },
