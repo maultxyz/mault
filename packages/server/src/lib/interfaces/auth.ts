@@ -19,6 +19,7 @@ export interface AuthProvider {
     userId: string,
   ): Promise<{ id: string; name: string; role: string }[]>;
   listOrgMemberUserIdsBySeat(orgId: string): Promise<string[]>;
+  listUserOrganisationIdsByJoinDate(userId: string): Promise<string[]>;
 
   getOrganisationName(orgId: string): Promise<string>;
   getOrganisationNames(orgIds: string[]): Promise<Map<string, string>>;

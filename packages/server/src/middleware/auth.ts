@@ -23,13 +23,9 @@ import {
   isMutatingRequestMethod,
 } from "../lib/org-read-cache";
 import { parsePreviewPlan, planPreviewStorage } from "../lib/plan-preview";
+import { findOrgAccessLock } from "../lib/org-access-lock";
 import {
-  findMemberSeatOverflow,
-  memberSeatLimitMessage,
-} from "../lib/member-seat-limit";
-import {
-  MEMBER_SEAT_LIMIT_ERROR_CODE,
-  MEMBER_SEAT_LIMIT_HTTP_STATUS,
+  ORG_ACCESS_LOCK_HTTP_STATUS,
   PLAN_PREVIEW_HEADER,
   PLAN_PREVIEW_ROLE,
   PLATFORM_STAFF_ROLES,
@@ -137,8 +133,7 @@ export async function getUserRole(userId: string): Promise<string> {
 }
 
 export async function isPlatformStaff(userId: string): Promise<boolean> {
-  const staffRoles: readonly string[] = PLATFORM_STAFF_ROLES;
-  return staffRoles.includes(await getUserRole(userId));
+  return isStaffRole(await getUserRole(userId));
 }
 
 export async function getUserContact(
@@ -249,62 +244,77 @@ export const requireAuth = createMiddleware<AppEnv>(async (c, next) => {
   await next();
 });
 
-export const requireOrg = createMiddleware<AppEnv>(async (c, next) => {
-  const orgId = c.req.header("X-Org-Id");
-  if (!orgId) {
-    return c.json(
-      { success: false, message: "Organization context required." },
-      400,
+function isStaffRole(role: string): boolean {
+  const staffRoles: readonly string[] = PLATFORM_STAFF_ROLES;
+  return staffRoles.includes(role);
+}
+
+function createRequireOrg({
+  allowsOrganizationMembershipLock,
+}: {
+  allowsOrganizationMembershipLock: boolean;
+}) {
+  return createMiddleware<AppEnv>(async (c, next) => {
+    const orgId = c.req.header("X-Org-Id");
+    if (!orgId) {
+      return c.json(
+        { success: false, message: "Organization context required." },
+        400,
+      );
+    }
+
+    const userId = c.get("userId");
+    const member = await orgMembershipCache.get(`${userId}:${orgId}`, () =>
+      authProvider.resolveOrgMembership(userId, orgId),
     );
-  }
 
-  const userId = c.get("userId");
-  const member = await orgMembershipCache.get(`${userId}:${orgId}`, () =>
-    authProvider.resolveOrgMembership(userId, orgId),
-  );
+    if (!member) {
+      return c.json(
+        { success: false, message: "Organization not found or access denied." },
+        403,
+      );
+    }
 
-  if (!member) {
-    return c.json(
-      { success: false, message: "Organization not found or access denied." },
-      403,
+    const accessLock = await findOrgAccessLock({
+      orgId,
+      userId,
+      orgRole: member.role,
+      isStaff: isStaffRole(c.get("userRole")),
+      allowsOrganizationMembershipLock,
+    });
+    if (accessLock) return c.json(accessLock, ORG_ACCESS_LOCK_HTTP_STATUS);
+
+    c.set("orgId", orgId);
+    c.set("orgRole", member.role);
+    c.set(
+      "jwtClaims",
+      JSON.stringify({ sub: userId, role: "authenticated", org_id: orgId }),
     );
-  }
-
-  const seatLimit = await findMemberSeatOverflow(orgId, userId, member.role);
-  if (seatLimit != null) {
-    return c.json(
-      {
-        success: false,
-        code: MEMBER_SEAT_LIMIT_ERROR_CODE,
-        message: memberSeatLimitMessage(seatLimit),
-        limit: seatLimit,
-      },
-      MEMBER_SEAT_LIMIT_HTTP_STATUS,
-    );
-  }
-
-  c.set("orgId", orgId);
-  c.set("orgRole", member.role);
-  c.set(
-    "jwtClaims",
-    JSON.stringify({ sub: userId, role: "authenticated", org_id: orgId }),
-  );
-  try {
-    await next();
-  } finally {
-    if (
-      requestInvalidatesOrgReadCaches(
-        c.req.method,
-        c.get("skipsOrgReadCacheInvalidation") === true,
-      )
-    ) {
-      if (c.get("invalidatesOnlyOrgCardReadCaches") === true) {
-        invalidateOrgCardReadCaches(orgId);
-      } else {
-        invalidateOrgReadCaches(orgId);
+    try {
+      await next();
+    } finally {
+      if (
+        requestInvalidatesOrgReadCaches(
+          c.req.method,
+          c.get("skipsOrgReadCacheInvalidation") === true,
+        )
+      ) {
+        if (c.get("invalidatesOnlyOrgCardReadCaches") === true) {
+          invalidateOrgCardReadCaches(orgId);
+        } else {
+          invalidateOrgReadCaches(orgId);
+        }
       }
     }
-  }
+  });
+}
+
+export const requireOrg = createRequireOrg({
+  allowsOrganizationMembershipLock: false,
+});
+
+export const requireOrgWhileMembershipLocked = createRequireOrg({
+  allowsOrganizationMembershipLock: true,
 });
 
 export function requestInvalidatesOrgReadCaches(

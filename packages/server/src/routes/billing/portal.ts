@@ -9,7 +9,7 @@ import {
 import {
   rejectAccountChangesWhileImpersonating,
   requireAuth,
-  requireOrg,
+  requireOrgWhileMembershipLocked,
   requireOrgRole,
   type AppEnv,
 } from "../../middleware/auth";
@@ -19,7 +19,7 @@ export const portalBillingRoute = new Hono<AppEnv>().post(
   "/portal",
   requireAuth,
   rejectAccountChangesWhileImpersonating,
-  requireOrg,
+  requireOrgWhileMembershipLocked,
   requireOrgRole("owner", "admin"),
   async (c) => {
     const orgId = c.get("orgId");

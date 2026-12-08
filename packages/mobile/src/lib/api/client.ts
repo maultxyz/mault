@@ -1,12 +1,7 @@
-import {
-  MEMBER_SEAT_LIMIT_ERROR_CODE,
-  MEMBER_SEAT_LIMIT_HTTP_STATUS,
-  PLAN_PREVIEW_HEADER,
-  type MemberSeatLimitErrorBody,
-} from "@magic-vault/shared";
+import { PLAN_PREVIEW_HEADER, readOrgAccessLock } from "@magic-vault/shared";
 import { ApiResultError } from "@/lib/api/api-result-error";
 import { ApiStatusError } from "@/lib/api/api-status-error";
-import { lockOrgForMemberSeatLimit } from "@/lib/api/member-seat-lock";
+import { lockOrg } from "@/lib/api/org-access-lock";
 import { UpgradeRequiredError } from "@/lib/api/upgrade-required-error";
 import { getPlanPreviewForSignedInAdmin } from "@/lib/auth/plan-preview";
 import {
@@ -46,14 +41,10 @@ export function handleForbidden(res: Response): void {
   throw new ApiStatusError(403);
 }
 
-export async function trackMemberSeatLimit(res: Response, orgId: string | null): Promise<void> {
-  if (!orgId || res.status !== MEMBER_SEAT_LIMIT_HTTP_STATUS) return;
-  const body = (await res
-    .clone()
-    .json()
-    .catch(() => null)) as Partial<MemberSeatLimitErrorBody> | null;
-  if (body?.code !== MEMBER_SEAT_LIMIT_ERROR_CODE) return;
-  lockOrgForMemberSeatLimit({ orgId, limit: body.limit ?? 0 });
+export async function trackOrgAccessLock(res: Response, orgId: string | null): Promise<void> {
+  if (!orgId) return;
+  const lock = await readOrgAccessLock(res, orgId);
+  if (lock) lockOrg(lock);
 }
 
 export async function apiRequest<T>(
@@ -89,7 +80,7 @@ export async function apiRequest<T>(
       }
     }
     handleForbidden(res);
-    await trackMemberSeatLimit(res, resolveRequestOrgId(orgId));
+    await trackOrgAccessLock(res, resolveRequestOrgId(orgId));
     if (!res.ok && !acceptStatuses.includes(res.status)) {
       throw new ApiStatusError(res.status);
     }
@@ -109,7 +100,7 @@ export async function apiPostText(path: string, body: unknown): Promise<string> 
     body: JSON.stringify(body),
   });
   handleForbidden(res);
-  await trackMemberSeatLimit(res, orgId);
+  await trackOrgAccessLock(res, orgId);
   if (!res.ok) throw new ApiStatusError(res.status);
   return res.text();
 }

@@ -443,6 +443,14 @@
     "tryAgain": "Réessayer",
     "signOut": "Se déconnecter"
   },
+  "organizationMembershipLock": {
+    "title": "Cette organisation est verrouillée pour toi",
+    "description_one": "Tu peux faire partie de {{count}} organisation hors de l'offre Business, et les organisations Business n'ont pas de limite. {{name}} n'est pas sur Business et tu l'as rejointe après ton autre organisation, elle reste donc verrouillée pour toi.",
+    "description_other": "Tu peux faire partie de {{count}} organisations hors de l'offre Business, et les organisations Business n'ont pas de limite. {{name}} n'est pas sur Business et tu l'as rejointe après tes autres organisations, elle reste donc verrouillée pour toi.",
+    "ownerHint": "Passe {{name}} à l'offre Business pour la déverrouiller, ou quitte ton autre organisation qui n'est pas sur Business.",
+    "memberHint": "Demande à un propriétaire de {{name}} de la passer à l'offre Business, ou quitte ton autre organisation qui n'est pas sur Business.",
+    "seePlans": "Voir les offres"
+  },
   "planLock": {
     "link": "Voir les offres"
   },

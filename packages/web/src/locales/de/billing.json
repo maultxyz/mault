@@ -21,7 +21,7 @@
     },
     "rows": {
       "dailyScans": "Kartenscans pro Tag",
-      "organizations": "Deine Organisationen",
+      "organizations": "Organisationen, denen du beitreten kannst",
       "membersPerOrg": "Mitglieder pro Organisation",
       "connectedSorters": "Gleichzeitig verbundene Sortierer",
       "soundRules": "Sound-Regeln",

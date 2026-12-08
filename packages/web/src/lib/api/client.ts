@@ -18,11 +18,12 @@ import type {
   AuthenticatedResponse,
 } from "@/lib/interfaces/api-client";
 import { AUTH_PROVIDER, SIGNED_OUT_PARAM, SIGN_IN_PATH } from "@/lib/constants/auth";
-import { readMemberSeatLimit, setMemberSeatLock } from "@/lib/member-seat-lock";
+import { setOrgAccessLock } from "@/lib/org-access-lock";
 import { getPlanPreview } from "@/lib/plan-preview";
 import {
-  MEMBER_SEAT_LIMIT_HTTP_STATUS,
+  ORG_ACCESS_LOCK_HTTP_STATUS,
   PLAN_PREVIEW_HEADER,
+  readOrgAccessLock,
 } from "@magic-vault/shared";
 
 
@@ -53,17 +54,18 @@ export async function getAuthHeaders(): Promise<HeadersInit> {
 
 let forbiddenHandled = false;
 
-async function handleMemberSeatLimit(res: Response): Promise<void> {
-  if (res.status !== MEMBER_SEAT_LIMIT_HTTP_STATUS) return;
-  const limit = await readMemberSeatLimit(res);
-  if (limit == null) return;
+async function handleOrgAccessLock(res: Response): Promise<void> {
+  if (res.status !== ORG_ACCESS_LOCK_HTTP_STATUS) return;
   const { orgId } = await getRequestAuth();
-  if (orgId) setMemberSeatLock({ orgId, limit });
+  if (!orgId) return;
+  const lock = await readOrgAccessLock(res, orgId);
+  if (!lock) return;
+  setOrgAccessLock(lock);
   throw new ApiStatusError(res.status);
 }
 
 export async function handleForbidden(res: Response): Promise<void> {
-  await handleMemberSeatLimit(res);
+  await handleOrgAccessLock(res);
   if (res.status !== 403) return;
   if (!forbiddenHandled) {
     forbiddenHandled = true;

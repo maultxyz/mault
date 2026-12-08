@@ -204,9 +204,9 @@
         "unlimited": "Unbegrenzte Kartenscans"
       },
       "organizations": {
-        "limited_one": "{{count}} eigene Organisation",
-        "limited_other": "Bis zu {{count}} eigene Organisationen",
-        "unlimited": "So viele eigene Organisationen, wie du brauchst"
+        "limited_one": "{{count}} Free- oder Enthusiast-Organisation pro Mitglied",
+        "limited_other": "Bis zu {{count}} Free- oder Enthusiast-Organisationen pro Mitglied",
+        "unlimited": "Beliebig vielen Business-Organisationen beitreten"
       },
       "membersPerOrg": {
         "limited_one": "{{count}} Mitglied pro Organisation",
@@ -268,7 +268,7 @@
       },
       "limits": {
         "dailyScans": "Kartenscans pro Tag",
-        "organizations": "Eigene Organisationen",
+        "organizations": "Organisationen, denen du beitreten kannst",
         "membersPerOrg": "Mitglieder pro Organisation",
         "connectedSorters": "Gleichzeitig verbundene Sortierer",
         "soundRules": "Soundregeln",

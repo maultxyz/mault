@@ -47,9 +47,7 @@
     "newOrganizationDescription": "Crée une nouvelle organisation pour délimiter tes bacs, collections et calibrations.",
     "cancel": "Annuler",
     "organizationCreated": "Organisation « {{name}} » créée.",
-    "organizationLimitReached_one": "L'offre de {{name}} te permet de posséder {{count}} organisation. Passe à une offre supérieure pour en créer d'autres.",
-    "organizationLimitReached_other": "L'offre de {{name}} te permet de posséder {{count}} organisations. Passe à une offre supérieure pour en créer d'autres.",
-    "organizationLimitUpgrade": "Voir les offres"
+    "newOrganizationStartsLocked": "Tu fais déjà partie d'une organisation qui n'est pas sur l'offre Business. Une nouvelle organisation démarre sur Free et reste verrouillée pour toi jusqu'à son passage à Business."
   },
   "discordBot": {
     "heading": "Bot Discord",

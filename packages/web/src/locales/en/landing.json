@@ -204,9 +204,9 @@
         "unlimited": "Unlimited card scans"
       },
       "organizations": {
-        "limited_one": "Own {{count}} organization",
-        "limited_other": "Own up to {{count}} organizations",
-        "unlimited": "Own as many organizations as you need"
+        "limited_one": "{{count}} Free or Enthusiast organization per member",
+        "limited_other": "Up to {{count}} Free or Enthusiast organizations per member",
+        "unlimited": "Join as many Business organizations as you need"
       },
       "membersPerOrg": {
         "limited_one": "{{count}} member per organization",
@@ -268,7 +268,7 @@
       },
       "limits": {
         "dailyScans": "Card scans per day",
-        "organizations": "Organizations you can own",
+        "organizations": "Organizations you can join",
         "membersPerOrg": "Members per organization",
         "connectedSorters": "Sorters connected at once",
         "soundRules": "Sound rules",

@@ -10,7 +10,7 @@ import {
   IDENTIFY_REQUEST_RETRY_DELAYS_MS,
   PREFERRED_ORIENTATION_MAX_DISTANCE,
 } from "./constants/scanner.constant";
-import { MemberSeatLimitError } from "./scan-save";
+import { OrgAccessLockError } from "./org-access-lock";
 import type {
   CardSearchResult,
   CardTextSearchResult,
@@ -325,7 +325,7 @@ export class ScanIdentifyRequestError extends Error {
 }
 
 export function isRetryableIdentifyError(error: unknown): boolean {
-  if (error instanceof MemberSeatLimitError) return false;
+  if (error instanceof OrgAccessLockError) return false;
   if (
     error &&
     typeof error === "object" &&

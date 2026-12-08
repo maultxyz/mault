@@ -9,7 +9,7 @@ import {
   rejectAccountChangesWhileImpersonating,
   getUserContact,
   requireAuth,
-  requireOrg,
+  requireOrgWhileMembershipLocked,
   requireOrgRole,
   type AppEnv,
 } from "../../middleware/auth";
@@ -19,7 +19,7 @@ export const checkoutBillingRoute = new Hono<AppEnv>().post(
   "/checkout",
   requireAuth,
   rejectAccountChangesWhileImpersonating,
-  requireOrg,
+  requireOrgWhileMembershipLocked,
   requireOrgRole("owner", "admin"),
   async (c) => {
     const orgId = c.get("orgId");

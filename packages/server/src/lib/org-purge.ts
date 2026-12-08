@@ -32,6 +32,7 @@ import {
   orgInventorySnapshots,
   collectionValueSnapshots,
   orgSettings,
+  organizationMembershipGrants,
   selfHostedDailyScanStats,
   statsSyncConnections,
   statsSyncKeys,
@@ -121,6 +122,9 @@ export async function purgeOrgData(
   await tx.delete(tradeOffers).where(eq(tradeOffers.orgId, orgId));
   await tx.delete(cardReservations).where(eq(cardReservations.orgId, orgId));
   await tx.delete(blockedGuests).where(eq(blockedGuests.orgId, orgId));
+  await tx
+    .delete(organizationMembershipGrants)
+    .where(eq(organizationMembershipGrants.orgId, orgId));
   const purgedShareLinks = await tx
     .delete(shareLinks)
     .where(eq(shareLinks.orgId, orgId))

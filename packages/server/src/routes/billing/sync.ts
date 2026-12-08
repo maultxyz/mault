@@ -5,7 +5,7 @@ import { orgBilling } from "../../db/schema";
 import { syncOrgBillingFromStripe } from "../../lib/stripe-billing-sync";
 import {
   requireAuth,
-  requireOrg,
+  requireOrgWhileMembershipLocked,
   requireOrgRole,
   type AppEnv,
 } from "../../middleware/auth";
@@ -13,7 +13,7 @@ import {
 export const syncBillingRoute = new Hono<AppEnv>().post(
   "/sync",
   requireAuth,
-  requireOrg,
+  requireOrgWhileMembershipLocked,
   requireOrgRole("owner", "admin"),
   async (c) => {
     const orgId = c.get("orgId");

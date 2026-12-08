@@ -58,7 +58,7 @@ export function defaultPlanConfig(): PlanConfig {
       },
       limits: {
         dailyScans: FREE_PLAN_DAILY_SCAN_LIMIT,
-        organizations: null,
+        organizations: 1,
         membersPerOrg: null,
         connectedSorters: FREE_PLAN_MAX_CONNECTED_SORTERS,
         soundRules: FREE_PLAN_MAX_SOUND_RULES,
@@ -82,7 +82,7 @@ export function defaultPlanConfig(): PlanConfig {
       },
       limits: {
         dailyScans: ENTHUSIAST_PLAN_DAILY_SCAN_LIMIT,
-        organizations: null,
+        organizations: 1,
         membersPerOrg: null,
         connectedSorters: ENTHUSIAST_PLAN_MAX_CONNECTED_SORTERS,
         soundRules: ENTHUSIAST_PLAN_MAX_SOUND_RULES,

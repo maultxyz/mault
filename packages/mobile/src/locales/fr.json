@@ -3056,6 +3056,8 @@
         "title": "Tu ne peux pas utiliser {{name}} pour le moment",
         "description_one": "Le forfait de cette organisation autorise {{count}} membre. Demandez au propriétaire de changer de forfait ou de retirer des membres.",
         "description_other": "Le forfait de cette organisation autorise {{count}} membres. Demandez au propriétaire de changer de forfait ou de retirer des membres.",
+        "membershipLimitDescription_one": "Tu peux faire partie de {{count}} organisation hors de l'offre Business, et les organisations Business n'ont pas de limite. {{name}} n'est pas sur Business et tu l'as rejointe après ton autre organisation, elle reste donc verrouillée pour toi. Quitter ton autre organisation la déverrouille aussi.",
+        "membershipLimitDescription_other": "Tu peux faire partie de {{count}} organisations hors de l'offre Business, et les organisations Business n'ont pas de limite. {{name}} n'est pas sur Business et tu l'as rejointe après tes autres organisations, elle reste donc verrouillée pour toi. Quitter l'une de tes autres organisations la déverrouille aussi.",
         "tryAgain": "Réessayer",
         "switchHeading": "Changer d'organisation"
       }
@@ -3075,7 +3077,7 @@
         },
         "rows": {
           "dailyScans": "Scans de cartes par jour",
-          "organizations": "Organisations dont vous êtes propriétaire",
+          "organizations": "Organisations que vous pouvez rejoindre",
           "membersPerOrg": "Membres par organisation",
           "connectedSorters": "Trieuses connectées en même temps",
           "soundRules": "Règles sonores",
@@ -4568,8 +4570,8 @@
           "description": "Règles de notification Discord tous jeux confondus. Vérifié uniquement à l'ajout d'une règle."
         },
         "organizations": {
-          "label": "Organisations possédées",
-          "description": "Organisations qu'un utilisateur peut posséder. L'application vérifie à la création d'une organisation, d'après l'offre de l'organisation ouverte."
+          "label": "Appartenances aux organisations",
+          "description": "Nombre d'organisations avec limite qu'un membre peut utiliser. Les appartenances comptent dans l'ordre d'arrivée, et une organisation sur cette offre est verrouillée pour toute personne qui a déjà autant d'appartenances plus anciennes à des organisations avec limite. Laisse illimité pour les offres qui ne comptent pas, comme Business. Les appartenances utilisées quand le flag organizationMembershipLimit était désactivé, ou quand l'organisation n'avait pas de limite, restent déverrouillées."
         },
         "membersPerOrg": {
           "label": "Membres par organisation",

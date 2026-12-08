@@ -47,9 +47,7 @@
     "newOrganizationDescription": "Create a new organization to scope your bins, collections, and calibration.",
     "cancel": "Cancel",
     "organizationCreated": "Organization \"{{name}}\" created.",
-    "organizationLimitReached_one": "The plan of {{name}} lets you own {{count}} organization. Upgrade its plan to create more.",
-    "organizationLimitReached_other": "The plan of {{name}} lets you own {{count}} organizations. Upgrade its plan to create more.",
-    "organizationLimitUpgrade": "See plans"
+    "newOrganizationStartsLocked": "You're already in an organization that isn't on the Business plan. A new organization starts on Free and stays locked for you until it moves to Business."
   },
   "discordBot": {
     "heading": "Discord Bot",

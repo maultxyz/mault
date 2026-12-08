@@ -34,7 +34,7 @@ export interface PlanUpgradeOptionProps {
   onCheckout: (request: CheckoutRequest) => void;
 }
 
-export type { MemberSeatLock } from "@magic-vault/shared";
+export type { OrgAccessLock } from "@magic-vault/shared";
 
 export interface PlanNoticeProps {
   message: string;

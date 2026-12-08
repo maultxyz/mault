@@ -443,6 +443,14 @@
     "tryAgain": "Erneut versuchen",
     "signOut": "Abmelden"
   },
+  "organizationMembershipLock": {
+    "title": "Diese Organisation ist für dich gesperrt",
+    "description_one": "Du kannst in {{count}} Organisation außerhalb des Business-Tarifs sein, Business-Organisationen haben kein Limit. {{name}} ist nicht im Business-Tarif und du bist ihr nach deiner anderen Organisation beigetreten, deshalb bleibt sie für dich gesperrt.",
+    "description_other": "Du kannst in {{count}} Organisationen außerhalb des Business-Tarifs sein, Business-Organisationen haben kein Limit. {{name}} ist nicht im Business-Tarif und du bist ihr nach deinen anderen Organisationen beigetreten, deshalb bleibt sie für dich gesperrt.",
+    "ownerHint": "Stelle {{name}} auf den Business-Tarif um, um sie zu entsperren, oder verlasse deine andere Organisation, die nicht im Business-Tarif ist.",
+    "memberHint": "Bitte einen Inhaber von {{name}}, sie auf den Business-Tarif umzustellen, oder verlasse deine andere Organisation, die nicht im Business-Tarif ist.",
+    "seePlans": "Tarife ansehen"
+  },
   "planLock": {
     "link": "Tarife ansehen"
   },

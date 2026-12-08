@@ -21,7 +21,7 @@
     },
     "rows": {
       "dailyScans": "Scans de cartes par jour",
-      "organizations": "Organisations dont vous êtes propriétaire",
+      "organizations": "Organisations que vous pouvez rejoindre",
       "membersPerOrg": "Membres par organisation",
       "connectedSorters": "Trieuses connectées en même temps",
       "soundRules": "Règles sonores",

@@ -472,8 +472,8 @@
         "description": "Discord-Benachrichtigungsregeln über alle Spiele. Wird nur beim Hinzufügen geprüft."
       },
       "organizations": {
-        "label": "Eigene Organisationen",
-        "description": "Organisationen, die ein Nutzer besitzen darf. Die App prüft beim Anlegen einer neuen Organisation gegen den Tarif der gerade geöffneten Organisation."
+        "label": "Organisationsmitgliedschaften",
+        "description": "Wie viele Organisationen mit Limit ein Mitglied nutzen kann. Mitgliedschaften zählen in Beitrittsreihenfolge, und eine Organisation in diesem Tarif ist für alle gesperrt, die schon so viele frühere Mitgliedschaften in Organisationen mit Limit haben. Lass es unbegrenzt für Tarife, die nicht zählen, wie Business. Mitgliedschaften, die genutzt wurden, während das Flag organizationMembershipLimit aus war oder die Organisation kein Limit hatte, bleiben entsperrt."
       },
       "membersPerOrg": {
         "label": "Mitglieder pro Organisation",
@@ -1026,6 +1026,10 @@
       "orderSort": {
         "name": "Sortierung nach TCGplayer-RI",
         "description": "Ein Sortiermodus, der die Packzettel-CSV einer TCGplayer Direct RI importiert und die gewählten Abschnitte in RI-Reihenfolge auf die Fächer verteilt, mit erneuten Durchgängen, einem Stopp bei Karten, die nicht auf der RI stehen, und einer Liste der fehlenden Karten. Desktop- und Mobile-Web, die Mobile-App und der Pi-Host."
+      },
+      "organizationMembershipLimit": {
+        "name": "Limit für Organisationsmitgliedschaften",
+        "description": "Jedes Mitglied kann so viele Organisationen außerhalb des Business-Tarifs nutzen, wie das Limit Organisationsmitgliedschaften der Tarife erlaubt (standardmäßig eine), plus beliebig viele Business-Organisationen. Organisationen über dem Limit bleiben für dieses Mitglied gesperrt, bis sie auf Business umgestellt werden, und Mitgliedschaften, die vor dem Einschalten des Flags genutzt wurden, funktionieren weiter. Desktop- und Mobile-Web, die Mobile-App und der Pi-Host."
       }
     }
   },
