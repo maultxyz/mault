@@ -266,8 +266,10 @@ function scoreOrderSortLine(card: object, line: OrderSortLine): number {
 class OrderSortMatcher {
   private readonly linesByName = new Map<string, number[]>();
   private readonly used = new Map<number, number>();
+  private readonly lines: OrderSortLine[];
 
-  constructor(private readonly lines: OrderSortLine[]) {
+  constructor(lines: OrderSortLine[]) {
+    this.lines = lines;
     lines.forEach((line, index) => {
       const key = orderSortNameKey(line.name);
       this.linesByName.set(key, [...(this.linesByName.get(key) ?? []), index]);
