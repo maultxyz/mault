@@ -80,6 +80,8 @@
     "noMatchesDescription": "Try a different search or clear the filters."
   },
   "cardLocation": {
+    "sectionHeading": "Location",
+    "notStored": "Not in a storage location yet.",
     "heading": "Storage",
     "value": "{{name}} · #{{position}}",
     "remove": "Remove from location",

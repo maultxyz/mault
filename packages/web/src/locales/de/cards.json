@@ -59,6 +59,8 @@
     "noListings": "Keine Angebote"
   },
   "cardDetailPanel": {
+    "scanHistory": "Scanverlauf",
+    "viewOptions": "Ansicht",
     "languagePrintingUnavailable": "Für diese Karte gibt es in der Kartendatenbank keine Druckversion in dieser Sprache ({{language}}).",
     "catalogCardRemovedTitle": "Karte nicht mehr im Katalog",
     "catalogCardRemovedDescription": "Die Karte, der dieses Exemplar zugeordnet war ({{name}}), wurde aus der Kartendatenbank entfernt, weil ihre Daten fehlerhaft waren. Suche die richtige Druckversion, damit Preis und Details aktuell bleiben.",
@@ -1081,5 +1083,19 @@
 
 
     "tabsLabel": "Karten und Suchliste"
+  },
+  "cardPrintings": {
+    "title": "Andere Drucke",
+    "description_one": "{{count}} Druck dieser Karte. Wähle einen aus, um dieses Exemplar darauf zu ändern. Die Preise gelten für Ausführung und Zustand dieses Exemplars.",
+    "description_other": "{{count}} Drucke dieser Karte. Wähle einen aus, um dieses Exemplar darauf zu ändern. Die Preise gelten für Ausführung und Zustand dieses Exemplars.",
+    "columns": {
+      "printing": "Druck",
+      "price": "Preis"
+    },
+    "current": "Dieses Exemplar",
+    "select": "Zu {{set}} #{{number}} ändern",
+    "previewAlt": "{{name}}, {{set}}",
+    "showMore": "Mehr anzeigen",
+    "loadFailed": "Die anderen Drucke konnten nicht geladen werden."
   }
 }

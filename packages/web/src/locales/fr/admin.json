@@ -1010,6 +1010,10 @@
       "sortTestCardSearch": {
         "name": "Recherche de carte dans le test de tri",
         "description": "Le test de tri de la page du préréglage s'ouvre sur une recherche de carte, pour tester la carte voulue, avec un bouton Carte aléatoire pour l'ancien comportement. Web bureau et mobile."
+      },
+      "cardPrintingsTable": {
+        "name": "Tableau des autres impressions",
+        "description": "Ajoute à la page de détail d’une carte, sur ordinateur, un tableau de toutes ses impressions avec leur prix. Sélectionner une ligne change l’exemplaire pour cette impression, et survoler une miniature affiche une image plus grande."
       }
     }
   },

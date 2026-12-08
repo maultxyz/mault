@@ -32,7 +32,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Switch } from "@/components/ui/switch";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { BinLocationDiagram } from "@/features/bins/components/bin-location-diagram";
 import {
   useScanBackImage,
@@ -41,7 +46,10 @@ import {
 import { CapturedImageThumb } from "@/features/cards/components/captured-image-thumb";
 import { CardCorrectionSearch } from "@/features/cards/components/card-correction-search";
 import { CardSearchResultTile } from "@/features/cards/components/card-search-result-tile";
-import { CardStorageLocationSection } from "@/features/storage/components/card-storage-location-section";
+import {
+  CardLocationSection,
+  CardStorageLocationSection,
+} from "@/features/storage/components/card-storage-location-section";
 import { MoveToLocationDialog } from "@/features/storage/components/move-to-location-dialog";
 import { useCardDetailMoveActions } from "@/features/cards/api/use-card-detail-move-actions";
 import { CardScanOriginList } from "@/features/cards/components/card-scan-origin-list";
@@ -53,6 +61,9 @@ import {
 import { CardDetailPrinting } from "@/features/cards/components/card-detail-printing";
 import { CardDetailTitle } from "@/features/cards/components/card-detail-title";
 import { CardImageViewer } from "@/features/cards/components/card-image-viewer";
+import { CardPrintingsSection } from "@/features/cards/components/card-printings-section";
+import { CardAttributeBadgeMenu } from "@/features/cards/components/card-attribute-badge-menu";
+import { FOIL_BADGE_CLASS } from "@/lib/constants/ui";
 import { DownloadScanImageButton } from "@/features/cards/components/download-scan-image-button";
 import { loadCollectionScanImageDownload } from "@/features/cards/api/scan-image-download";
 import { StorageDeleteWarning } from "@/features/cards/components/storage-delete-warning";
@@ -111,6 +122,7 @@ import {
   tcgplayerConditionPriceFor,
   toCardCondition,
   type CardCondition,
+  type CatalogGame,
   type PlayingCard,
   type PlayingCardWithDistance,
   cardStampOptionsFor,
@@ -132,6 +144,7 @@ import { toast } from "@/lib/toast";
 import { useCardCorrectionConfirmation } from "@/features/cards/api/use-card-correction-confirmation";
 import { useCopyCardShareLink } from "@/features/cards/api/use-copy-card-share-link";
 import {
+  IconAdjustmentsHorizontal,
   IconBox,
   IconCheck,
   IconChevronLeft,
@@ -299,6 +312,7 @@ export function CardDetailPanel({
   const isCardActivityEnabled = useFeatureFlag("cardActivity");
   const areYugiohEditionsEnabled = useFeatureFlag("yugiohEditions");
   const areRouteReasonsEnabled = useFeatureFlag("routeReasons");
+  const isCardPrintingsTableEnabled = useFeatureFlag("cardPrintingsTable");
   const routeReasonMessage =
     areRouteReasonsEnabled && routeReason && binNumber != null
       ? scanRouteReasonMessage(routeReason, binNumber)
@@ -574,6 +588,21 @@ export function CardDetailPanel({
     selectedCard,
   );
   const hasMultipleCandidates = candidates.length > 1;
+  const printingsGame: CatalogGame | null =
+    isCardPrintingsTableEnabled &&
+    !isMobile &&
+    !reviewMode &&
+    !editing &&
+    scanId &&
+    selectedCard &&
+    collection?.game
+      ? {
+          gameKey: collection.game.key,
+          gameName: collection.game.name,
+          lang: selectedCard.lang ?? collection.lang,
+          collectionGuid: collection.guid,
+        }
+      : null;
   const isViewing = !!currentCard && !editing;
 
   const startEditing = () => setEditing(true);
@@ -845,31 +874,35 @@ export function CardDetailPanel({
     </>
   );
 
-  const displayToggles = (
-    <>
-      {capturedImageUrl && (
-        <div className="flex items-center gap-2 whitespace-nowrap">
-          <span>{t("cardDetailPanel.showOcrRegions")}</span>
-          <Switch
-            size="sm"
-            aria-label={t("cardDetailPanel.showOcrRegions")}
+  const viewOptionsMenu = (!!capturedImageUrl || (!!scanId && !reviewMode)) && (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button variant="ghost" className="shrink-0">
+            <IconAdjustmentsHorizontal />
+            {t("cardDetailPanel.viewOptions")}
+          </Button>
+        }
+      />
+      <DropdownMenuContent align="end">
+        {capturedImageUrl && (
+          <DropdownMenuCheckboxItem
             checked={showOcrRegions}
             onCheckedChange={setShowOcrRegions}
-          />
-        </div>
-      )}
-      {scanId && !reviewMode && (
-        <div className="flex items-center gap-2 whitespace-nowrap">
-          <span>{t("technicalDetails.toggle")}</span>
-          <Switch
-            size="sm"
-            aria-label={t("technicalDetails.toggle")}
+          >
+            {t("cardDetailPanel.showOcrRegions")}
+          </DropdownMenuCheckboxItem>
+        )}
+        {scanId && !reviewMode && (
+          <DropdownMenuCheckboxItem
             checked={showTechnicalDetails}
             onCheckedChange={handleTechnicalDetailsChange}
-          />
-        </div>
-      )}
-    </>
+          >
+            {t("technicalDetails.toggle")}
+          </DropdownMenuCheckboxItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 
   const similarMatches = hasMultipleCandidates && (
@@ -971,6 +1004,19 @@ export function CardDetailPanel({
     </DetailSection>
   );
 
+  const conditionPriceHint =
+    conditionPrice != null && currentCondition !== DEFAULT_CARD_CONDITION
+      ? isTcgplayerConditionPrice
+        ? t("condition.marketPriceHint", {
+            price: format(conditionPrice),
+            condition: currentCondition,
+          })
+        : t("condition.priceHint", {
+            price: format(conditionPrice),
+            percent: conditionMultipliers[currentCondition],
+          })
+      : null;
+
   const scanAttributeControls = (
     <div className="flex flex-wrap gap-6 items-start max-md:grid max-md:grid-cols-2 max-md:gap-2">
       <div className="flex flex-col gap-1.5">
@@ -1067,20 +1113,9 @@ export function CardDetailPanel({
             ))}
           </SelectContent>
         </Select>
-        {conditionPrice != null &&
-          currentCondition !== DEFAULT_CARD_CONDITION && (
-            <p className="text-2xs text-foreground/70">
-              {isTcgplayerConditionPrice
-                ? t("condition.marketPriceHint", {
-                    price: format(conditionPrice),
-                    condition: currentCondition,
-                  })
-                : t("condition.priceHint", {
-                    price: format(conditionPrice),
-                    percent: conditionMultipliers[currentCondition],
-                  })}
-            </p>
-          )}
+        {conditionPriceHint && (
+          <p className="text-2xs text-foreground/70">{conditionPriceHint}</p>
+        )}
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={languageSelectId}>
@@ -1132,6 +1167,166 @@ export function CardDetailPanel({
   const headerPrice = editing ? null : conditionPrice;
   const typeLine = selectedCard?.typeLine ?? "";
 
+  const usesFocusedSectionOrder = !isMobile && !reviewMode;
+  const usesAttributeBadgeMenus = usesFocusedSectionOrder && !!scanId;
+  const attributeBadgeMenus = usesAttributeBadgeMenus && (
+    <>
+      <CardAttributeBadgeMenu
+        label={t("foil")}
+        value={currentFoilType ?? "none"}
+        options={[
+          { value: "none", label: t("foilNone") },
+          ...cardFoilOptions.map((type) => ({ value: type, label: type })),
+        ]}
+        onChange={(value) => scanDraft.setFoilType(value === "none" ? null : value)}
+        icon={currentFoilType ? <IconSparkles data-icon="inline-start" aria-hidden /> : undefined}
+        className={currentFoilType ? FOIL_BADGE_CLASS : undefined}
+      />
+      {cardStampOptions.length > 0 && (
+        <CardAttributeBadgeMenu
+          label={stampLabel}
+          value={currentStamp ?? "none"}
+          options={[
+            { value: "none", label: stampNoneLabel },
+            ...cardStampOptions.map((option) => ({ value: option, label: option })),
+          ]}
+          onChange={(value) => scanDraft.setStamp(value === "none" ? null : value)}
+        />
+      )}
+      <CardAttributeBadgeMenu
+        label={t("condition.label")}
+        value={currentCondition}
+        options={CARD_CONDITIONS.map((option) => ({
+          value: option,
+          label: t(`condition.names.${option}`),
+        }))}
+        onChange={(value) => {
+          if (isCardCondition(value)) scanDraft.setCondition(value);
+        }}
+      />
+      <CardAttributeBadgeMenu
+        label={t("language")}
+        value={currentLanguage}
+        options={languageOptions.map((option) => ({
+          value: option,
+          label: LANGUAGE_LABELS[option] ?? option,
+        }))}
+        onChange={(value) => void chooseLanguage(value)}
+      />
+    </>
+  );
+  const attributeBadgeNotes = usesAttributeBadgeMenus &&
+    (conditionPriceHint || unavailableLanguage) && (
+      <div className="flex flex-col gap-0.5">
+        {conditionPriceHint && (
+          <p className="text-xs text-foreground/70">{conditionPriceHint}</p>
+        )}
+        {unavailableLanguage && (
+          <FieldError>{languageUnavailableMessage(unavailableLanguage)}</FieldError>
+        )}
+      </div>
+    );
+  const cardPricingBlock = scanId && cardPricing?.scanId === scanId && (
+    <CardPricingBlock
+      pricing={cardPricing}
+      cost={scanDraft.acquisitionCost}
+      costError={scanDraft.acquisitionCostError}
+      onCostChange={scanDraft.setAcquisitionCost}
+    />
+  );
+  const moveButtons = !inCardDrawer &&
+    !editing &&
+    scanId &&
+    (moveActions.canMoveToLocation || moveActions.canMoveToCollection) && (
+      <div className="flex flex-wrap gap-1.5">
+        {moveActions.canMoveToLocation && (
+          <Button
+            variant="outline"
+            disabled={moveActions.isMoving}
+            onClick={() => setMoveTarget("location")}
+          >
+            <IconBox />
+            {t("cardDetailPanel.moveToLocation")}
+          </Button>
+        )}
+        {moveActions.canMoveToCollection && (
+          <Button
+            variant="outline"
+            disabled={moveActions.isMoving}
+            onClick={() => setMoveTarget("collection")}
+          >
+            <IconFolders />
+            {t("cardDetailPanel.moveToCollection")}
+          </Button>
+        )}
+      </div>
+    );
+  const scanOriginBlock = scanOrigin && hasScanOrigin && (
+    <CardScanOriginList origin={scanOrigin} />
+  );
+  const marketplaceListingsBlock = listedOnMarketplaces.length > 0 && (
+    <>
+      <dl className="flex flex-col gap-1.5 text-sm">
+        {listedOnMarketplaces.map(({ marketplace, listedAt }) => (
+          <div key={marketplace.key} className="flex items-center gap-2">
+            <IconTag className="size-4 shrink-0 text-foreground/70" />
+            <dt className="text-foreground/70">
+              {t("marketplaceListing.listed", { marketplace: marketplace.name })}
+            </dt>
+            <dd className="min-w-0 truncate font-medium">
+              <time dateTime={listedAt}>{formatDateTime(listedAt)}</time>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {currentCard &&
+        listedOnMarketplaces.some(({ marketplace }) =>
+          marketplaceSellerListingUrl(marketplace.key, currentCard),
+        ) && (
+          <div className="flex flex-wrap gap-1.5">
+            {listedOnMarketplaces.map(({ marketplace }) => {
+              const listingUrl = marketplaceSellerListingUrl(marketplace.key, currentCard);
+              return listingUrl ? (
+                <Button
+                  key={marketplace.key}
+                  variant="outline"
+                  nativeButton={false}
+                  role="link"
+                  render={<a href={listingUrl} target="_blank" rel="noreferrer" />}
+                >
+                  <IconExternalLink />
+                  {t("marketplaceListing.openListing", { marketplace: marketplace.name })}
+                </Button>
+              ) : null;
+            })}
+          </div>
+        )}
+    </>
+  );
+  const binLocationBlock = binNumber != null && (
+    <div className="flex flex-col gap-1.5">
+      <Label>{t("cardDetailPanel.binLocation")}</Label>
+      <div className="w-48 rounded-lg bg-foreground/6">
+        <BinLocationDiagram binNumber={binNumber} inverted={false} />
+      </div>
+      {routeReasonMessage && (
+        <p className="text-sm text-foreground/70">
+          {t(`routeReason.${routeReasonMessage.key}`, routeReasonMessage.values)}
+        </p>
+      )}
+    </div>
+  );
+  const sortTestBlock = canTestSort && currentCard && (
+    <div className="flex">
+      <CardSortTestButton
+        card={currentCard}
+        isFoil={isFoil}
+        foilType={foilType}
+        scannedBinNumber={binNumber}
+      />
+    </div>
+  );
+
   return (
     <div className="flex h-full overflow-x-hidden">
       {cardCorrectionConfirmationDialog}
@@ -1175,8 +1370,8 @@ export function CardDetailPanel({
               </Button>
             </ButtonGroup>
             {!isMobile && !reviewMode && <CardDetailViewModeMenu />}
-            <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-x-4 gap-y-1 text-xs text-foreground/70">
-              {!isMobile && displayToggles}
+            <div className="flex min-w-0 flex-1 items-center justify-end">
+              {!isMobile && viewOptionsMenu}
             </div>
             {reviewMode && onShowReviewGrid && (
               <Button
@@ -1225,7 +1420,7 @@ export function CardDetailPanel({
             price={headerPrice}
             typeLine={typeLine}
             printing={
-              reviewMode &&
+              (reviewMode || !isMobile) &&
               selectedCard && <CardDetailPrinting card={selectedCard} />
             }
             badges={
@@ -1261,20 +1456,22 @@ export function CardDetailPanel({
                     </Badge>
                   )
                 )}
-                {scanId && currentFoilType && (
+                {attributeBadgeMenus}
+                {scanId && !usesAttributeBadgeMenus && currentFoilType && (
                   <FoilFinishBadge foilType={currentFoilType} className="shrink-0" />
                 )}
-                {scanId && currentStamp && (
+                {scanId && !usesAttributeBadgeMenus && currentStamp && (
                   <Badge variant="secondary" className="shrink-0">
                     {currentStamp}
                   </Badge>
                 )}
-                {scanId && currentCondition !== DEFAULT_CARD_CONDITION && (
+                {scanId && !usesAttributeBadgeMenus && currentCondition !== DEFAULT_CARD_CONDITION && (
                   <Badge variant="secondary" className="shrink-0">
                     {t(`condition.names.${currentCondition}`)}
                   </Badge>
                 )}
                 {scanId &&
+                  !usesAttributeBadgeMenus &&
                   currentLanguage !==
                     (selectedCard?.lang || DEFAULT_CARD_LANGUAGE) && (
                     <Badge variant="secondary" className="shrink-0">
@@ -1310,6 +1507,7 @@ export function CardDetailPanel({
               )
             }
           />
+          {attributeBadgeNotes}
           {scanId && currentCard?.isMissingFromCatalog && !editing && (
             <Callout
               variant="warning"
@@ -1362,9 +1560,7 @@ export function CardDetailPanel({
                     {scanId && scanAttributeControls}
                   </div>
                 </div>
-              ) : (
-                !isMobile && similarMatches
-              )}
+              ) : null}
 
               <div
                 className={cn(
@@ -1380,137 +1576,103 @@ export function CardDetailPanel({
 
                 {selectedCard && (
                   <div className={CARD_DETAIL_SECTIONS_CLASS}>
-                    {scanId && (
-                      <CardStorageLocationSection
-                        scanId={scanId}
-                        collectionGuid={collection?.guid}
-                        canEdit={!extraActions}
-                      />
-                    )}
+                    {usesFocusedSectionOrder ? (
+                      <>
+                        {similarMatches}
 
-                    <CardRulesSection card={selectedCard} />
+                        <CardRulesSection card={selectedCard} />
 
-                    {!reviewMode && scanId && scanAttributeControls}
-
-                    <CardPricesSection
-                      card={selectedCard}
-                      gameKey={collection?.game?.key}
-                      lang={collection?.lang}
-                      isFoil={draftIsFoil}
-                      foilType={currentFoilType}
-                      stamp={currentStamp}
-                      condition={currentCondition}
-                    >
-                      {scanId && cardPricing?.scanId === scanId && (
-                        <CardPricingBlock
-                          pricing={cardPricing}
-                          cost={scanDraft.acquisitionCost}
-                          costError={scanDraft.acquisitionCostError}
-                          onCostChange={scanDraft.setAcquisitionCost}
+                        <CardPricesSection
+                          card={selectedCard}
+                          gameKey={collection?.game?.key}
+                          lang={collection?.lang}
+                          isFoil={draftIsFoil}
+                          foilType={currentFoilType}
+                          stamp={currentStamp}
+                          condition={currentCondition}
+                          leading={cardPricingBlock}
+                          afterPriceDetails={marketplaceListingsBlock}
                         />
-                      )}
-                    </CardPricesSection>
 
-                    {!inCardDrawer &&
-                      !editing &&
-                      scanId &&
-                      (moveActions.canMoveToLocation ||
-                        moveActions.canMoveToCollection) && (
-                        <div className="flex flex-wrap gap-1.5">
-                          {moveActions.canMoveToLocation && (
-                            <Button
-                              variant="outline"
-                              disabled={moveActions.isMoving}
-                              onClick={() => setMoveTarget("location")}
-                            >
-                              <IconBox />
-                              {t("cardDetailPanel.moveToLocation")}
-                            </Button>
-                          )}
-                          {moveActions.canMoveToCollection && (
-                            <Button
-                              variant="outline"
-                              disabled={moveActions.isMoving}
-                              onClick={() => setMoveTarget("collection")}
-                            >
-                              <IconFolders />
-                              {t("cardDetailPanel.moveToCollection")}
-                            </Button>
-                          )}
-                        </div>
-                      )}
+                        {printingsGame && (
+                          <CardPrintingsSection
+                            card={selectedCard}
+                            game={printingsGame}
+                            finish={{ isFoil: draftIsFoil, foilType: currentFoilType }}
+                            condition={currentCondition}
+                            onSelectPrinting={handleSelect}
+                          />
+                        )}
 
-                    {(hasScanOrigin || binNumber != null || canTestSort || listedOnMarketplaces.length > 0) && (
-                      <DetailSection title={t("cardDetailPanel.thisScan")}>
-                        <div className="flex flex-col gap-4 md:gap-2">
-                          {scanOrigin && hasScanOrigin && (
-                            <CardScanOriginList origin={scanOrigin} />
-                          )}
-                          {listedOnMarketplaces.length > 0 && (
-                            <dl className="flex flex-col gap-1.5 text-sm">
-                              {listedOnMarketplaces.map(({ marketplace, listedAt }) => (
-                                <div key={marketplace.key} className="flex items-center gap-2">
-                                  <IconTag className="size-4 shrink-0 text-foreground/70" />
-                                  <dt className="text-foreground/70">
-                                    {t("marketplaceListing.listed", { marketplace: marketplace.name })}
-                                  </dt>
-                                  <dd className="min-w-0 truncate font-medium">
-                                    <time dateTime={listedAt}>{formatDateTime(listedAt)}</time>
-                                  </dd>
-                                </div>
-                              ))}
-                            </dl>
-                          )}
-                          {currentCard &&
-                            listedOnMarketplaces.some(
-                              ({ marketplace }) => marketplaceSellerListingUrl(marketplace.key, currentCard),
-                            ) && (
-                              <div className="flex flex-wrap gap-1.5">
-                                {listedOnMarketplaces.map(({ marketplace }) => {
-                                  const listingUrl = marketplaceSellerListingUrl(marketplace.key, currentCard);
-                                  return listingUrl ? (
-                                    <Button
-                                      key={marketplace.key}
-                                      variant="outline"
-                                      nativeButton={false}
-                                      role="link"
-                                      render={<a href={listingUrl} target="_blank" rel="noreferrer" />}
-                                    >
-                                      <IconExternalLink />
-                                      {t("marketplaceListing.openListing", { marketplace: marketplace.name })}
-                                    </Button>
-                                  ) : null;
-                                })}
-                              </div>
-                            )}
-                          {binNumber != null && (
-                            <div className="flex flex-col gap-1.5">
-                              <Label>{t("cardDetailPanel.binLocation")}</Label>
-                              <div className="w-48 rounded-lg bg-foreground/6">
-                                <BinLocationDiagram
-                                  binNumber={binNumber}
-                                  inverted={false}
-                                />
-                              </div>
-                              {routeReasonMessage && (
-                                <p className="text-sm text-foreground/70">
-                                  {t(`routeReason.${routeReasonMessage.key}`, routeReasonMessage.values)}
-                                </p>
-                              )}
+                        {scanId && (
+                          <CardLocationSection
+                            scanId={scanId}
+                            collectionGuid={collection?.guid}
+                            canEdit={!extraActions}
+                          >
+                            {binLocationBlock}
+                            {moveButtons}
+                          </CardLocationSection>
+                        )}
+
+                        {(hasScanOrigin || canTestSort) && (
+                          <DetailSection title={t("cardDetailPanel.scanHistory")}>
+                            <div className="flex flex-col gap-4 md:gap-2">
+                              {scanOriginBlock}
+                              {sortTestBlock}
                             </div>
-                          )}
-                          {canTestSort && currentCard && (
-                            <div className="flex">
-                              <CardSortTestButton
-                                card={currentCard}
-                                isFoil={isFoil}
-                                foilType={foilType}
-                                scannedBinNumber={binNumber}
-                              />
+                          </DetailSection>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        {scanId && (
+                          <CardStorageLocationSection
+                            scanId={scanId}
+                            collectionGuid={collection?.guid}
+                            canEdit={!extraActions}
+                          />
+                        )}
+
+                        <CardRulesSection card={selectedCard} />
+
+                        {!reviewMode && scanId && scanAttributeControls}
+
+                        <CardPricesSection
+                          card={selectedCard}
+                          gameKey={collection?.game?.key}
+                          lang={collection?.lang}
+                          isFoil={draftIsFoil}
+                          foilType={currentFoilType}
+                          stamp={currentStamp}
+                          condition={currentCondition}
+                        >
+                          {cardPricingBlock}
+                        </CardPricesSection>
+
+                        {printingsGame && (
+                          <CardPrintingsSection
+                            card={selectedCard}
+                            game={printingsGame}
+                            finish={{ isFoil: draftIsFoil, foilType: currentFoilType }}
+                            condition={currentCondition}
+                            onSelectPrinting={handleSelect}
+                          />
+                        )}
+
+                        {moveButtons}
+
+                        {(hasScanOrigin || binNumber != null || canTestSort || listedOnMarketplaces.length > 0) && (
+                          <DetailSection title={t("cardDetailPanel.thisScan")}>
+                            <div className="flex flex-col gap-4 md:gap-2">
+                              {scanOriginBlock}
+                              {marketplaceListingsBlock}
+                              {binLocationBlock}
+                              {sortTestBlock}
                             </div>
-                          )}
-                        </div>
-                      </DetailSection>
+                          </DetailSection>
+                        )}
+                      </>
                     )}
                   </div>
                 )}

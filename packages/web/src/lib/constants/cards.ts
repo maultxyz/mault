@@ -116,7 +116,7 @@ export const CARD_DETAIL_BODY_COLUMNS_CLASS = "@3xl:grid-cols-[auto_minmax(0,1fr
 export const CARD_DETAIL_IMAGES_CLASS =
   "flex flex-wrap gap-3 items-start @3xl:flex-col @6xl:flex-row max-md:grid max-md:grid-cols-2";
 export const CARD_DETAIL_OVERLAY_IMAGES_CLASS = "@3xl:flex-row @3xl:flex-nowrap";
-export const CARD_DETAIL_SECTIONS_CLASS = "flex flex-col gap-6 md:gap-2 min-w-0";
+export const CARD_DETAIL_SECTIONS_CLASS = "flex flex-col gap-6 md:gap-4 min-w-0";
 export const CARD_DETAIL_IMAGE_WIDTH_CLASS = "w-56 max-md:w-full";
 export const CARD_DETAIL_ACTION_BAR_CLASS = "shrink-0 bg-background/80 backdrop-blur-2xl p-2 border-t";
 export const CARD_DETAIL_ACTION_ROW_CLASS =
@@ -177,3 +177,7 @@ export const CARD_DETAIL_OVERLAY_CLASSES = {
 
 export const REMEMBERED_CARD_VIEW_STORAGE_KEY_PREFIX = "mault:card-view:";
 export const LIBRARY_VALUE_MODE_STORAGE_KEY = "mault:library-value-mode";
+export const CARD_PRINTINGS_INITIAL_ROWS = 8;
+export const CARD_PRINTINGS_MORE_ROWS = 24;
+export const CARD_PRINTINGS_SKELETON_ROWS = 4;
+export const CARD_PRINTING_PREVIEW_DELAY_MS = 150;

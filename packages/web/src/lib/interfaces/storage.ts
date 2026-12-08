@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { ClientPagination } from "@/lib/interfaces/pagination";
 import type { EmptyBinLocationFormValues } from "@/schemas/storage.schema";
 import type { UseFormReturn } from "react-hook-form";
@@ -8,6 +9,7 @@ import type {
   SelectToggleOptions,
 } from "@/lib/interfaces/cards";
 import type {
+  CardStorageLocation,
   CardFilters,
   PickListEntry,
   PickListEntryInput,
@@ -300,6 +302,14 @@ export interface CardStorageLocationSectionProps {
   scanId: string;
   collectionGuid: string | undefined;
   canEdit?: boolean;
+}
+
+export interface CardStorageLocationRowProps extends CardStorageLocationSectionProps {
+  location: CardStorageLocation;
+}
+
+export interface CardLocationSectionProps extends CardStorageLocationSectionProps {
+  children?: ReactNode;
 }
 
 export interface StorageCardListProps extends StoredCardSelectionProps {

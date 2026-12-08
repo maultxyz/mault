@@ -9,6 +9,8 @@ import type { HotkeyId } from "@/lib/interfaces/hotkeys";
 import type { CARD_DETAIL_VIEW_MODES } from "@/lib/constants/cards";
 import type {
   CardCondition,
+  CardFinish,
+  CatalogGame,
   CardMarketplaceListings,
   CardSortDirection,
   CardTag,
@@ -139,6 +141,41 @@ export interface CardDetailTitleProps {
   trailing?: ReactNode;
 }
 
+export interface CardAttributeBadgeOption {
+  value: string;
+  label: string;
+}
+
+export interface CardAttributeBadgeMenuProps {
+  label: string;
+  value: string;
+  options: CardAttributeBadgeOption[];
+  onChange: (value: string) => void;
+  icon?: ReactNode;
+  className?: string;
+}
+
+export interface CardPrintingsSectionProps {
+  card: PlayingCard;
+  game: CatalogGame;
+  finish: CardFinish;
+  condition?: CardCondition;
+  onSelectPrinting: (printing: PlayingCard) => void;
+}
+
+export interface CardPrintingSetGroup {
+  setCode: string;
+  setName: string;
+  printings: PlayingCard[];
+}
+
+export interface CardPrintingRowProps {
+  printing: PlayingCard;
+  isCurrent: boolean;
+  price: number | null;
+  onSelect: () => void;
+}
+
 export interface CardDetailPrintingProps {
   card: Pick<PlayingCard, "set" | "setName" | "rarity" | "collectorNumber">;
 }
@@ -164,6 +201,8 @@ export interface CardPricesSectionProps {
   foilType?: string | null;
   stamp?: string | null;
   condition?: CardCondition | null;
+  leading?: ReactNode;
+  afterPriceDetails?: ReactNode;
   children?: ReactNode;
 }
 
