@@ -42,6 +42,10 @@ export const WIDGET_SUMMARY_REFRESH_MS = 60_000;
 
 export const WIDGET_SUMMARY_IDLE_STALE_MS = 5 * 60_000;
 
+export const BACKGROUND_WIDGET_REFRESH_TASK_NAME = "home-widget-refresh";
+
+export const BACKGROUND_WIDGET_REFRESH_MINIMUM_INTERVAL_MINUTES = 15;
+
 export const NOTIFICATIONS_WIDGET_NAME = "Notifications";
 
 export const SCANNER_ACTIVITY_WIDGET_NAME = "ScannerActivity";
