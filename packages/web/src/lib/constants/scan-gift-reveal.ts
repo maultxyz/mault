@@ -5,15 +5,6 @@ import {
 
 export const SCAN_GIFT_REVEAL_DEBUG_PRICE = 123.45;
 
-export const SCAN_GIFT_REVEAL_COLORS = {
-  wrapping: "#c0283b",
-  wrappingShade: "#8f1b2b",
-  ribbon: "#f2c14e",
-  ribbonShade: "#c99a2e",
-} as const;
-
-export const SCAN_GIFT_WRAP_PAPER_BACKGROUND = `repeating-linear-gradient(135deg, ${SCAN_GIFT_REVEAL_COLORS.wrapping} 0 10px, ${SCAN_GIFT_REVEAL_COLORS.wrappingShade} 10px 14px)`;
-
 export const SCAN_GIFT_WRAP_ANIMATIONS = {
   wiggle: `gift-shake ${SCAN_GIFT_REVEAL_WIGGLE_MS}ms ease-in-out both`,
   paperLeft: `gift-paper-left ${SCAN_GIFT_REVEAL_UNWRAP_MS}ms cubic-bezier(0.5, 0, 0.75, 0) both`,
@@ -23,21 +14,28 @@ export const SCAN_GIFT_WRAP_ANIMATIONS = {
   tag: "gift-tag-in 450ms cubic-bezier(0.22, 1.4, 0.36, 1) both",
 } as const;
 
-export const SCAN_GIFT_WRAP_VARIANT_CLASSES = {
+export const SCAN_GIFT_WRAP_VARIANT_SIZES = {
   tile: {
-    verticalRibbon: "w-[7%]",
-    horizontalRibbon: "h-[10%]",
-    bow: "size-[30%]",
-    bowLoopBorder: "border-[5px]",
+    paperPixelSize: 3,
+    topperPixelSize: 5,
+    sparklePixelSize: 3,
+    ribbonPx: 12,
+    ribbonShadePx: 3,
     glowInset: "18px",
   },
   thumbnail: {
-    verticalRibbon: "w-[14%]",
-    horizontalRibbon: "h-[12%]",
-    bow: "size-[45%]",
-    bowLoopBorder: "border-2",
+    paperPixelSize: 2,
+    topperPixelSize: 2,
+    sparklePixelSize: 2,
+    ribbonPx: 6,
+    ribbonShadePx: 2,
     glowInset: "6px",
   },
+} as const;
+
+export const SCAN_GIFT_WRAP_TOPPER_PLACEMENT_CLASSES = {
+  center: "top-1/2 -translate-y-1/2",
+  top: "top-[6%]",
 } as const;
 
 export const SCAN_GIFT_REVEAL_SPARKLES = [

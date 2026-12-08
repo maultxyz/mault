@@ -1,16 +1,12 @@
 import {
   DEFAULT_SEASONAL_DECOR_PREFERENCE,
-  SEASONAL_DECOR_PREFERENCES,
+  isSeasonalDecorPreference,
   SEASONAL_DECOR_STORAGE_KEY,
-} from "@/lib/constants/seasonal";
-import type { SeasonalDecorPreference } from "@/lib/interfaces/seasonal";
+  type SeasonalDecorPreference,
+} from "@magic-vault/shared";
 
 const preferenceListeners = new Set<() => void>();
 let preferenceSetThisPage: SeasonalDecorPreference | null = null;
-
-function isSeasonalDecorPreference(value: unknown): value is SeasonalDecorPreference {
-  return SEASONAL_DECOR_PREFERENCES.includes(value as SeasonalDecorPreference);
-}
 
 function readStoredSeasonalDecorPreference(): SeasonalDecorPreference {
   try {

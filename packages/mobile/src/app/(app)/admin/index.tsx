@@ -15,6 +15,7 @@ import {
 } from "@/features/scanner/lib/scan-gift-reveal-store";
 import { usePricing } from "@/hooks/use-pricing";
 import { useRole } from "@/hooks/use-role";
+import { useSeasonalTheme } from "@/hooks/use-seasonal-theme";
 import { SCAN_GIFT_REVEAL_DEBUG_SAMPLE } from "@/lib/constants/scan-gift-reveal";
 import { ADMIN_SECTIONS } from "@/lib/constants/admin";
 
@@ -23,7 +24,12 @@ export default function AdminScreen() {
   const { isAdmin } = useRole();
   const pricing = usePricing();
   const { showToast } = useToast();
+  const seasonalTheme = useSeasonalTheme();
   const simulateGiftReveal = () => {
+    if (!seasonalTheme) {
+      showToast({ message: t("admin.debug.simulateGiftReveal.noHoliday") });
+      return;
+    }
     const scanId = displayedScanIdForGiftReveal();
     if (scanId) {
       showScanGiftReveal({
@@ -56,7 +62,11 @@ export default function AdminScreen() {
         <ListGroup>
           <ListRow
             icon="gift"
-            title={t("admin.debug.simulateGiftReveal.title")}
+            title={
+              seasonalTheme
+                ? t("admin.debug.simulateGiftReveal.title", { holiday: t(`seasonalThemes.${seasonalTheme}`) })
+                : t("admin.debug.simulateGiftReveal.titleWithoutHoliday")
+            }
             subtitle={t("admin.debug.simulateGiftReveal.subtitle")}
             onPress={simulateGiftReveal}
           />

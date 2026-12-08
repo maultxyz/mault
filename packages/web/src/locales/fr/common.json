@@ -1084,5 +1084,17 @@
     "label": "Afficher",
     "everything": "Trieuse entière",
     "module": "Module {{module}} seulement"
+  },
+  "seasonalThemes": {
+    "newYear": "Nouvel An",
+    "lunarNewYear": "Nouvel An lunaire",
+    "valentines": "Saint-Valentin",
+    "stPatricks": "Saint-Patrick",
+    "easter": "Pâques",
+    "independenceDay": "Fête de l’Indépendance (États-Unis)",
+    "birthday": "Anniversaire",
+    "halloween": "Halloween",
+    "thanksgiving": "Thanksgiving",
+    "christmas": "Noël"
   }
 }

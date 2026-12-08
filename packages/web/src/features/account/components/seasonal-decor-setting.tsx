@@ -6,11 +6,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useSeasonalDecorPreference } from "@/hooks/use-seasonal-decor";
-import {
-  SEASONAL_DECOR_PREFERENCE_LABEL_KEYS,
-  SEASONAL_DECOR_PREFERENCES,
-} from "@/lib/constants/seasonal";
-import type { SeasonalDecorPreference } from "@/lib/interfaces/seasonal";
+import { SEASONAL_DECOR_PREFERENCE_LABEL_KEYS } from "@/lib/constants/seasonal";
+import { SEASONAL_DECOR_PREFERENCES, type SeasonalDecorPreference } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
 export function SeasonalDecorSetting() {

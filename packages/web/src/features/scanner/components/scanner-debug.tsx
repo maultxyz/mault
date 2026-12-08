@@ -27,6 +27,7 @@ import { toast } from "@/lib/toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { useRole } from "@/hooks/use-role";
+import { useSeasonalTheme } from "@/hooks/use-seasonal-decor";
 import { SCAN_GIFT_REVEAL_DEBUG_PRICE } from "@/lib/constants/scan-gift-reveal";
 import { PRICE_SOURCE_FIELDS } from "@magic-vault/shared";
 import { apiPost } from "@/lib/api/client";
@@ -56,6 +57,7 @@ export function ScannerDebug() {
   const { showToast: showUnmatchedRateToast } = useUnmatchedRateToast();
   const { source: priceSource } = usePriceSource();
   const queryClient = useQueryClient();
+  const seasonalTheme = useSeasonalTheme();
 
   if (!isAdmin) return null;
 
@@ -78,6 +80,10 @@ export function ScannerDebug() {
   };
 
   const handleSimulateGiftReveal = async () => {
+    if (!seasonalTheme) {
+      toast.info(t("scannerDebug.giftRevealNeedsSeasonalTheme"));
+      return;
+    }
     const latestCardsPage = activeCollection
       ? await queryClient
           .fetchQuery(collectionCardsPageQueryOptions(activeCollection.guid, ALL_CARDS_QUERY, 0))
@@ -148,7 +154,11 @@ export function ScannerDebug() {
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => void handleSimulateGiftReveal()}>
             <IconGift className="size-3.5" />
-            {t("scannerDebug.simulateGiftReveal")}
+            {seasonalTheme
+              ? t("scannerDebug.simulateGiftReveal", {
+                  holiday: t(`common:seasonalThemes.${seasonalTheme}`),
+                })
+              : t("scannerDebug.simulateGiftRevealWithoutTheme")}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={showUnmatchedRateToast}>
             <IconAlertCircle className="size-3.5" />

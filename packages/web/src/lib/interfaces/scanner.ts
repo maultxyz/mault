@@ -7,6 +7,8 @@ import type {
   OrderSortProgress,
   BinConfig,
   ScanGiftReveal,
+  ScanGiftRevealTheme,
+  PixelSprite,
   RecentSorter,
   CardCondition,
   DesktopDocumentScanArchiveRequest,
@@ -2052,9 +2054,23 @@ export interface ScanGiftWrapProps {
   variant: ScanGiftWrapVariant;
 }
 
+export interface ThemedScanGiftWrapProps extends ScanGiftWrapProps {
+  revealTheme: ScanGiftRevealTheme;
+}
+
 export interface ScanGiftWrapPaperProps {
+  revealTheme: ScanGiftRevealTheme;
   variant: ScanGiftWrapVariant;
   phase: ScanGiftWrapPhase;
+}
+
+export interface ScanGiftWrapHalfProps extends ScanGiftWrapPaperProps {
+  side: "left" | "right";
+}
+
+export interface ScanGiftSparkleBurstProps {
+  sparkle: PixelSprite;
+  variant: ScanGiftWrapVariant;
 }
 
 export interface MonitorCardPages {

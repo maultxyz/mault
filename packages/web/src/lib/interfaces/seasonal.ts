@@ -1,34 +1,21 @@
-import type {
-  SEASONAL_CORNER_CLASS,
-  SEASONAL_DECOR_PREFERENCES,
-} from "@/lib/constants/seasonal";
+import type { PixelSprite } from "@magic-vault/shared";
+import type { CSSProperties } from "react";
 
-export type SeasonalTheme = "halloween" | "thanksgiving" | "christmas";
-
-export type SeasonalDecorPreference = (typeof SEASONAL_DECOR_PREFERENCES)[number];
-
-export type SeasonalCorner = keyof typeof SEASONAL_CORNER_CLASS;
-
-export interface SeasonalCornerDecorProps {
-  corner: SeasonalCorner;
+export interface PixelSpriteImageProps {
+  sprite: PixelSprite;
+  pixelSize: number;
   className?: string;
-  withHangingAccent?: boolean;
+  style?: CSSProperties;
 }
 
-export interface SeasonalCornerArtProps {
-  withHangingAccent?: boolean;
+export interface SeasonalGarland {
+  segments: readonly PixelSprite[];
+}
+
+export interface SeasonalGarlandStripProps {
+  className?: string;
 }
 
 export interface SeasonalAccentProps {
   className?: string;
-}
-
-export interface SvgPoint {
-  x: number;
-  y: number;
-}
-
-export interface GarlandNeedlePaths {
-  dark: string;
-  light: string;
 }

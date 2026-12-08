@@ -392,8 +392,10 @@
     "forceCpu": "CPU erzwingen (ohne WebGPU)",
     "forceError": "Fehler erzwingen",
     "ignoreIrSensors": "IR-Sensoren ignorieren (ohne Sortieren)",
-    "simulateGiftReveal": "Geschenk-Enthüllung simulieren (Karte ab 50 $)",
-    "giftRevealNeedsCard": "Scanne zuerst eine Karte und simuliere dann die Geschenkenthüllung darauf."
+    "simulateGiftReveal": "Enthüllung simulieren: {{holiday}} (Karte ab 50 $)",
+    "simulateGiftRevealWithoutTheme": "Feiertags-Enthüllung simulieren (Karte ab 50 $)",
+    "giftRevealNeedsCard": "Scanne zuerst eine Karte und simuliere dann die Geschenkenthüllung darauf.",
+    "giftRevealNeedsSeasonalTheme": "Gerade ist keine Feiertags-Enthüllung aktiv. Wähle unter Saisonale Dekorationen in den Kontoeinstellungen einen Feiertag, um seine Enthüllung anzusehen."
   },
   "scanGiftReveal": {
     "heading": "Großer Fang!",

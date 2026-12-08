@@ -660,6 +660,13 @@
         "invalidPassword": "Ce mot de passe est incorrect.",
         "signInAgain": "Pour votre sécurité, reconnectez-vous avant de supprimer votre compte.",
         "signInAgainButton": "Se reconnecter"
+      },
+      "seasonalDecor": {
+        "heading": "Thème saisonnier",
+        "description": "Les cartes de valeur s’ouvrent avec une révélation de fête, comme un cadeau à Noël, un œuf qui se brise à Pâques et une citrouille à Halloween. Automatique suit la date. Enregistré sur cet appareil.",
+        "label": "Thème saisonnier",
+        "auto": "Automatique (selon la date)",
+        "off": "Désactivé"
       }
     },
     "settingsRow": "Paramètres du compte",
@@ -4992,10 +4999,12 @@
     "debug": {
       "title": "Débogage",
       "simulateGiftReveal": {
-        "title": "Simuler la révélation cadeau",
+        "title": "Simuler la révélation : {{holiday}}",
+        "titleWithoutHoliday": "Simuler la révélation de fête",
         "subtitle": "Emballe votre dernier scan comme s'il valait 50 ou plus",
         "wrapped": "Votre dernier scan est emballé. Ouvrez l'onglet Scanner pour le déballer.",
-        "scanFirst": "Scannez d'abord une nouvelle carte dans l'onglet Scanner."
+        "scanFirst": "Scannez d'abord une nouvelle carte dans l'onglet Scanner.",
+        "noHoliday": "Aucune révélation de fête n’est active. Choisissez une fête dans Thème saisonnier, dans Compte, pour prévisualiser sa révélation."
       }
     }
   },
@@ -6865,5 +6874,17 @@
       "addToOfferNamed": "Ajouter {{name}} à votre offre",
       "addedToOffer": "{{name}} ajoutée à votre offre"
     }
+  },
+  "seasonalThemes": {
+    "newYear": "Nouvel An",
+    "lunarNewYear": "Nouvel An lunaire",
+    "valentines": "Saint-Valentin",
+    "stPatricks": "Saint-Patrick",
+    "easter": "Pâques",
+    "independenceDay": "Fête de l’Indépendance (États-Unis)",
+    "birthday": "Anniversaire",
+    "halloween": "Halloween",
+    "thanksgiving": "Thanksgiving",
+    "christmas": "Noël"
   }
 }
