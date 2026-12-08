@@ -157,3 +157,8 @@ export const PLAN_GATED_PATHS: readonly PlanGatedPath[] = [
 ];
 
 export const SIDEBAR_EXPANDED_BY_DEFAULT_MEDIA_QUERY = "(min-width: 80rem)";
+
+export const SEGMENT_THUMB_SLIDE_TIMING: KeyframeAnimationOptions = {
+  duration: 220,
+  easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+};

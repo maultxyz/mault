@@ -35,7 +35,7 @@ function AccordionTrigger({
         {...props}
       >
         {children}
-        <IconChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[panel-open]:rotate-180" />
+        <IconChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-out group-data-[panel-open]:rotate-180 motion-reduce:transition-none" />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   )
@@ -47,7 +47,11 @@ function AccordionContent({
   ...props
 }: AccordionPrimitive.Panel.Props) {
   return (
-    <AccordionPrimitive.Panel data-slot="accordion-content" {...props}>
+    <AccordionPrimitive.Panel
+      data-slot="accordion-content"
+      className="-mx-1 -mb-1 h-(--accordion-panel-height) overflow-hidden px-1 pb-1 transition-[height] duration-200 ease-out data-ending-style:h-0 data-ending-style:duration-150 data-starting-style:h-0 motion-reduce:transition-none"
+      {...props}
+    >
       <div className={cn("flex flex-col gap-4 md:gap-2 pb-4", className)}>
         {children}
       </div>
