@@ -1,4 +1,8 @@
 {
+  "mobileMenu": {
+    "searchPlaceholder": "Rechercher dans les paramètres",
+    "noResults": "Aucun paramètre ne correspond à « {{query}} »"
+  },
   "title": "Paramètres",
   "subtitle": "Choisis comment ton organisation fonctionne. Sélectionne une section pour la modifier.",
   "groups": {

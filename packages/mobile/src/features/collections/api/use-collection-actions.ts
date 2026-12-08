@@ -53,7 +53,7 @@ export function useCollectionActions({ includesScanInto = false, onDeleted, shar
       setScanTargetGuid(collection.guid);
       router.navigate("/scan");
     } else if (action === "addCard") {
-      router.push({ pathname: "/search", params: { addToCollection: collection.guid } });
+      router.push({ pathname: "/add-card", params: { addToCollection: collection.guid } });
     } else if (action === "edit") {
       router.push({ pathname: "/collection-edit", params: { guid: collection.guid } });
     } else if (action === "importCsv") {

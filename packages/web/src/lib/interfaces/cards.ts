@@ -881,6 +881,10 @@ export interface CardDetailAction {
   hotkeyId?: HotkeyId;
 }
 
+export interface MobileCardQuickActionsProps {
+  actions: CardDetailAction[];
+}
+
 export interface CardDetailActionsSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;

@@ -51,6 +51,7 @@ import { OptionSheet } from "@/components/ui/option-sheet";
 import { PageHeader } from "@/components/ui/page-header";
 import { PinnedActionsLayout } from "@/components/ui/pinned-actions-layout";
 import { Pill } from "@/components/ui/pill";
+import { QuickActions } from "@/components/ui/quick-actions";
 import { PillButton } from "@/components/ui/pill-button";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Surface } from "@/components/ui/surface";
@@ -692,7 +693,9 @@ export default function CardDetailScreen() {
               {reviewMode ? (
                 <IconButton icon="trash" accessibilityLabel={t("cardDetail.remove")} onPress={removeWithUndo} />
               ) : null}
-              <IconButton icon="more" accessibilityLabel={t("cardDetail.actions")} onPress={() => setSheet("actions")} />
+              {reviewMode ? (
+                <IconButton icon="more" accessibilityLabel={t("cardDetail.actions")} onPress={() => setSheet("actions")} />
+              ) : null}
             </View>
           ) : !editing && position.isPending ? (
             <View style={{ flexDirection: "row", gap: SPACING.sm }}>
@@ -839,6 +842,18 @@ export default function CardDetailScreen() {
               subtitle={cardDetailSubtitle}
               price={price}
             />
+            {entry && !reviewMode ? (
+              <QuickActions
+                actions={[
+                  { key: "share", icon: "share", label: t("cardDetail.quickActions.share"), onPress: () => shareCardLink.mutate(scanId) },
+                  { key: "collection", icon: "transfer", label: t("cardDetail.quickActions.move"), onPress: () => setSheet("collection") },
+                  ...(canMoveToLocation
+                    ? [{ key: "location", icon: "storage" as const, label: t("cardDetail.quickActions.store"), onPress: () => setSheet("location") }]
+                    : []),
+                  { key: "remove", icon: "trash", label: t("cardDetail.remove"), isDestructive: true, onPress: removeWithUndo },
+                ]}
+              />
+            ) : null}
             {entry && card?.isMissingFromCatalog ? (
               <Callout
                 tone="warning"

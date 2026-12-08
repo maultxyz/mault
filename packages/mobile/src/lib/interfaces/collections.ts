@@ -101,6 +101,13 @@ export interface MoveCardsToCollectionVariables {
   targetCollectionGuid: string;
 }
 
+export interface CardQuickFiltersProps {
+  filters: CardFilters;
+  onChange: (filters: CardFilters) => void;
+  activeFilterCount: number;
+  onClear: () => void;
+}
+
 export interface FilterChipProps {
   label: string;
   accessibilityLabel?: string;

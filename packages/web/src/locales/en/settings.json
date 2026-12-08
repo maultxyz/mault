@@ -1,4 +1,8 @@
 {
+  "mobileMenu": {
+    "searchPlaceholder": "Search settings",
+    "noResults": "No settings match \"{{query}}\""
+  },
   "title": "Settings",
   "subtitle": "Choose how your organization works. Pick a section to change it.",
   "groups": {

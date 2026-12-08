@@ -20,9 +20,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { CollectionChangeTrend } from "@/features/collections/components/collection-change-trend";
 import { widgetSummaryQueryOptions } from "@/features/widgets/api/widget-summary";
 import { valueChangeOf } from "@magic-vault/shared";
-import { LIBRARY_CHANGE_PILL_MIN_WIDTH, LIBRARY_CHANGE_SPARKLINE } from "@/lib/constants/library";
+import { LIBRARY_CHANGE_PILL_MIN_WIDTH, LIBRARY_CHANGE_SPARKLINE, LIBRARY_COLLECTION_SORTS } from "@/lib/constants/library";
+import { LIBRARY_COLLECTION_SORT_KEY } from "@/lib/constants/storage-keys";
+import { readKv, writeKv } from "@/lib/storage/kv";
+import { absoluteUrl } from "@/lib/url";
 import { playSelectionHaptic } from "@/lib/haptics";
-import type { LibraryValueMode } from "@/lib/interfaces/library";
+import type { LibraryCollectionSort, LibraryValueMode } from "@/lib/interfaces/library";
 import { useCollectionActions } from "@/features/collections/api/use-collection-actions";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { orgOverviewQueryOptions } from "@/features/home/api/overview";
@@ -64,12 +67,23 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
     return { change, values, baseline: trend?.previousValue ?? null, label };
   };
   const scanTargetGuid = scanTarget?.guid;
+  const [collectionSort, setCollectionSort] = useState<LibraryCollectionSort>(() => {
+    const stored = readKv(LIBRARY_COLLECTION_SORT_KEY);
+    return LIBRARY_COLLECTION_SORTS.find((sort) => sort === stored) ?? "recent";
+  });
+  const [sortSheetOpen, setSortSheetOpen] = useState(false);
+  const collectionValues = overview.data?.collectionValues;
   const [actionsCollection, setActionsCollection] = useState<CollectionActionTarget | null>(null);
   const collectionActions = useCollectionActions({ includesScanInto: true, shareLinkCountGuid: actionsCollection?.guid });
 
   const sorted = useMemo(
     () =>
       [...allCollections].sort((first, second) => {
+        if (collectionSort === "name") return first.name.localeCompare(second.name);
+        if (collectionSort === "cards") return second.cardCount - first.cardCount;
+        if (collectionSort === "value") {
+          return (collectionValues?.[second.guid] ?? 0) - (collectionValues?.[first.guid] ?? 0);
+        }
         const firstIsLive = !!locks[first.guid];
         const secondIsLive = !!locks[second.guid];
         if (firstIsLive !== secondIsLive) return firstIsLive ? -1 : 1;
@@ -78,7 +92,7 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
         if (firstIsTarget !== secondIsTarget) return firstIsTarget ? -1 : 1;
         return new Date(second.updatedAt).getTime() - new Date(first.updatedAt).getTime();
       }),
-    [allCollections, locks, scanTargetGuid],
+    [allCollections, locks, scanTargetGuid, collectionSort, collectionValues],
   );
   const query = search.trim().toLowerCase();
   const filtered = query ? sorted.filter((collection) => collection.name.toLowerCase().includes(query)) : sorted;
@@ -99,6 +113,7 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
   const runListMenuAction = (action: string) => {
     setListMenuOpen(false);
     if (action === "select") setIsSelecting(true);
+    else if (action === "sort") setSortSheetOpen(true);
     else setValueMode(valueMode === "value" ? "change" : "value");
   };
   const [selectedGuids, setSelectedGuids] = useState<string[]>([]);
@@ -169,7 +184,6 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
                   onPress={() => (isSelecting ? stopSelecting() : setListMenuOpen(true))}
                 />
               ) : null}
-              <IconButton icon="search" accessibilityLabel={t("search.open")} onPress={() => router.push("/search")} />
               {sorted.length > 0 && !isSelecting ? (
                 <IconButton icon="plus" variant="primary" accessibilityLabel={t("collections.new")} onPress={openNewCollection} />
               ) : null}
@@ -279,6 +293,7 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
                 key={collection.guid}
                 onPressIn={() => prefetchCollectionFirstPage(collection.guid)}
                 name={collection.name}
+                previewImageUrl={absoluteUrl(collection.previewImages[0])}
                 isScanTarget={isScanTarget}
                 isLive={!!lock}
                 value={valueMode === "value" ? rowValue(value) : null}
@@ -298,7 +313,7 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
                   ) : undefined
                 }
                 trailingAccessibilityLabel={widgetSummary.isPending ? undefined : change.label}
-                subtitle={[statusLabel, t("collection.cardsCount", { count: collection.cardCount })]
+                subtitle={[statusLabel, collection.game?.name, t("collection.cardsCount", { count: collection.cardCount })]
                   .filter(Boolean)
                   .join(" · ")}
                 checked={isSelecting ? selectedGuids.includes(collection.guid) : undefined}
@@ -321,11 +336,25 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
         title={title}
         options={[
           { value: "select", label: t("collections.bulk.select") },
+          { value: "sort", label: t("library.sort.title"), description: t(`library.sort.options.${collectionSort}`) },
           { value: "valueMode", label: t(valueMode === "value" ? "library.showChange" : "library.showValue") },
         ]}
         selected={[]}
         onSelect={runListMenuAction}
         onClose={() => setListMenuOpen(false)}
+      />
+      <OptionSheet
+        visible={sortSheetOpen}
+        title={t("library.sort.title")}
+        options={LIBRARY_COLLECTION_SORTS.map((sort) => ({ value: sort, label: t(`library.sort.options.${sort}`) }))}
+        selected={[collectionSort]}
+        onSelect={(sort) => {
+          const nextSort = LIBRARY_COLLECTION_SORTS.find((candidate) => candidate === sort) ?? "recent";
+          setSortSheetOpen(false);
+          setCollectionSort(nextSort);
+          writeKv(LIBRARY_COLLECTION_SORT_KEY, nextSort);
+        }}
+        onClose={() => setSortSheetOpen(false)}
       />
       <OptionSheet
         visible={actionsCollection !== null}

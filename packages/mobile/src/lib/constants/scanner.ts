@@ -102,3 +102,4 @@ export const SCANNER_TIPS: ScannerTip[] = [
   { key: "qrCode", icon: "qrCode" },
   { key: "sorter", icon: "sorter" },
 ];
+export const NOT_FOIL_OPTION_VALUE = "";

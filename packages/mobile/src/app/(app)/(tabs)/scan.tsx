@@ -7,6 +7,7 @@ import { AccessibilityInfo, Alert, StyleSheet, View } from "react-native";
 import { TabBottomSafeAreaView } from "@/components/ui/tab-bottom-safe-area-view";
 import {
   binSetMode,
+  CARD_CONDITIONS,
   collectionGameLabel,
   DEFAULT_CARD_CONDITION,
   bulkJobLabel,
@@ -24,6 +25,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { OptionSheet } from "@/components/ui/option-sheet";
+import { CameraSessionChip } from "@/features/scanner/components/camera-session-chip";
 import { PageHeader } from "@/components/ui/page-header";
 import { useToast } from "@/components/ui/toast-provider";
 import { Screen } from "@/components/ui/screen";
@@ -76,6 +78,7 @@ import {
   CAPTURE_TARGET_RESOLUTION,
   CARD_SET_PICKER_LIMIT,
   LIVE_DETECTION_PAUSED_PHASES,
+  NOT_FOIL_OPTION_VALUE,
   PAUSE_TONES,
   RUNNING_PHASES,
   SCAN_REMOVAL_NOTICE_TONES,
@@ -159,6 +162,8 @@ export default function ScanScreen() {
   const [cameraPickerOpen, setCameraPickerOpen] = useState(false);
   const [setPickerOpen, setSetPickerOpen] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
+  const [conditionPickerOpen, setConditionPickerOpen] = useState(false);
+  const [foilPickerOpen, setFoilPickerOpen] = useState(false);
   const closePickerAndReturnToOptions = (setIsPickerOpen: (isOpen: boolean) => void) => {
     setIsPickerOpen(false);
     setOptionsOpen(true);
@@ -385,6 +390,8 @@ export default function ScanScreen() {
     cameraPickerOpen ||
     setPickerOpen ||
     optionsOpen ||
+    conditionPickerOpen ||
+    foilPickerOpen ||
     buySheetOpen ||
     sessionOpen ||
     controlsOpen ||
@@ -468,7 +475,14 @@ export default function ScanScreen() {
       actionLabel={t("recovery.retry")}
       onAction={session.retryModelLoad}
     />
-  ) : !collection && collectionsQuery.isPending ? null : !collection && collections.length === 0 ? (
+  ) : !collection && collectionsQuery.isPending ? null : !collection && collectionsQuery.isError ? (
+    <CameraNotice
+      tone="destructive"
+      title={t("collections.loadFailed")}
+      actionLabel={t("recovery.retry")}
+      onAction={() => void collectionsQuery.refetch()}
+    />
+  ) : !collection && collections.length === 0 ? (
     <CameraNotice
       tone="warning"
       title={t("scan.noCollectionsTitle")}
@@ -742,6 +756,22 @@ export default function ScanScreen() {
           <View accessibilityLiveRegion="polite" style={{ alignItems: "center" }}>
             <CameraTextRow emphasis="status" dotColor={phaseColor} label={statusText} />
           </View>
+          {collection && !session.removal.isEnabled ? (
+            <View pointerEvents="box-none" style={{ flexDirection: "row", justifyContent: "center", gap: SPACING.sm }}>
+              <CameraSessionChip
+                label={session.scanCondition}
+                accessibilityLabel={`${t("scan.options.condition")}: ${t(`cardDetail.conditions.${session.scanCondition}`)}`}
+                onPress={() => setConditionPickerOpen(true)}
+              />
+              {foilTypes.length > 0 ? (
+                <CameraSessionChip
+                  label={session.forcedFoilType ?? t("scan.options.notFoil")}
+                  accessibilityLabel={`${t("scan.options.foilType")}: ${session.forcedFoilType ?? t("scan.options.notFoil")}`}
+                  onPress={() => setFoilPickerOpen(true)}
+                />
+              ) : null}
+            </View>
+          ) : null}
           <View pointerEvents="box-none" style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
             <View pointerEvents="box-none" style={{ flex: 1, alignItems: "flex-start" }}>
               {session.sessionCount > 0 ? (
@@ -847,6 +877,32 @@ export default function ScanScreen() {
           setCameraPickerOpen(true);
         }}
         onClose={() => setOptionsOpen(false)}
+      />
+      <OptionSheet
+        visible={conditionPickerOpen}
+        title={t("scan.options.condition")}
+        options={CARD_CONDITIONS.map((condition) => ({ value: condition, label: t(`cardDetail.conditions.${condition}`) }))}
+        selected={[session.scanCondition]}
+        onSelect={(selectedCondition) => {
+          setConditionPickerOpen(false);
+          const condition = CARD_CONDITIONS.find((candidate) => candidate === selectedCondition);
+          if (condition) session.setScanCondition(condition);
+        }}
+        onClose={() => setConditionPickerOpen(false)}
+      />
+      <OptionSheet
+        visible={foilPickerOpen}
+        title={t("scan.options.foilType")}
+        options={[
+          { value: NOT_FOIL_OPTION_VALUE, label: t("scan.options.notFoil") },
+          ...foilTypes.map((foilType) => ({ value: foilType, label: foilType })),
+        ]}
+        selected={[session.forcedFoilType ?? NOT_FOIL_OPTION_VALUE]}
+        onSelect={(foilType) => {
+          setFoilPickerOpen(false);
+          session.setForcedFoilType(foilType === NOT_FOIL_OPTION_VALUE ? null : foilType);
+        }}
+        onClose={() => setFoilPickerOpen(false)}
       />
       <ScannerControlsSheet
         visible={controlsOpen}

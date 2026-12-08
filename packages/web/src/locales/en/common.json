@@ -335,10 +335,12 @@
     "requires": "Requires firmware {{version}} or newer. Update your sorter's firmware to use this."
   },
   "mobileTabs": {
+    "search": "Search",
+    "menu": "Menu",
+    "openMenu": "Open menu",
     "home": "Home",
     "scan": "Scan",
     "library": "Library",
-    "more": "More",
     "business": "Buy and sell"
   },
   "pagination": {

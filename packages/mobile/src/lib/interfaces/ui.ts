@@ -152,6 +152,19 @@ export interface ListRowProps {
   actionTone?: "primary" | "destructive";
 }
 
+export interface QuickAction {
+  key: string;
+  icon: IconName;
+  label: string;
+  isPrimary?: boolean;
+  isDestructive?: boolean;
+  onPress: () => void;
+}
+
+export interface QuickActionsProps {
+  actions: QuickAction[];
+}
+
 export interface CheckboxIndicatorProps {
   checked: boolean;
   disabled?: boolean;
@@ -299,6 +312,7 @@ export interface HomeCollectionRowProps {
   exactValue?: string | null;
   trailing?: ReactNode;
   trailingAccessibilityLabel?: string;
+  previewImageUrl?: string | null;
   isScanTarget: boolean;
   isLive?: boolean;
   checked?: boolean;
@@ -506,10 +520,11 @@ export interface IconButtonProps {
   selected?: boolean;
 }
 
-export type AppTopBarSheet = "alerts";
+export type AppTopBarSheet = "alerts" | "organizations";
 
 export interface AppTopBarProps {
   opensNotificationsFromWidgetLink?: boolean;
+  showsMenuButton?: boolean;
 }
 
 export interface PickerCardProps {

@@ -15,6 +15,7 @@ import { MobileCollectionSheet } from "@/features/scanner/components/mobile-coll
 import { MobilePresetSheet } from "@/features/scanner/components/mobile-preset-sheet";
 import { MobileScanNotice } from "@/features/scanner/components/mobile-scan-notice";
 import { MobileScanControlsSheet } from "@/features/scanner/components/mobile-scan-controls-sheet";
+import { MobileScanSessionChips } from "@/features/scanner/components/mobile-scan-session-chips";
 import { MobileScanOptionsSheet } from "@/features/scanner/components/mobile-scan-options-sheet";
 import { MobileSessionScansSheet } from "@/features/scanner/components/mobile-session-scans-sheet";
 import { usePriceSource } from "@/hooks/use-price-source";
@@ -414,6 +415,7 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
               <span className="truncate">{statusText}</span>
             </span>
           </div>
+          {activeCollection && !isRemoveModeActive && <MobileScanSessionChips />}
           <div className="flex items-center gap-3">
             <div className="flex flex-1 items-center justify-start">
               {sessionScanCount > 0 && (

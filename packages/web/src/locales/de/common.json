@@ -335,10 +335,12 @@
     "requires": "Benötigt Firmware {{version}} oder neuer. Aktualisiere die Firmware deines Sortierers, um das zu nutzen."
   },
   "mobileTabs": {
+    "search": "Suche",
+    "menu": "Menü",
+    "openMenu": "Menü öffnen",
     "home": "Start",
     "scan": "Scannen",
     "library": "Bibliothek",
-    "more": "Mehr",
     "business": "An- & Verkauf"
   },
   "pagination": {

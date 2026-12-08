@@ -46,6 +46,7 @@ import { useToast } from "@/components/ui/toast-provider";
 import { useCardSelection } from "@/features/cards/api/use-card-selection";
 import { CardBulkActionsSheet } from "@/features/cards/components/card-bulk-actions-sheet";
 import { CardSelectionBar } from "@/features/cards/components/card-selection-bar";
+import { CardQuickFilters } from "@/features/collections/components/card-quick-filters";
 import { CardToolbar } from "@/features/collections/components/card-toolbar";
 import { CollectionGridSkeleton } from "@/features/collections/components/collection-grid-skeleton";
 import { CardViewOptionsSheet } from "@/features/collections/components/card-view-options-sheet";
@@ -281,6 +282,12 @@ export default function StorageLocationScreen() {
               searchAccessibilityLabel={t("storage.searchCardsPlaceholder")}
               activeSortAndFilterCount={activeSortAndFilterCount}
               onOpenViewOptions={() => setViewOptionsOpen(true)}
+            />
+            <CardQuickFilters
+              filters={filters}
+              onChange={setFilters}
+              activeFilterCount={countActiveCardFilters(filters)}
+              onClear={() => setFilters(EMPTY_CARD_FILTERS)}
             />
             {selection.isSelecting ? (
               <CardSelectionBar

@@ -121,8 +121,7 @@ export function MobileMonitorCards({
             triggerClassName={MOBILE_ICON_BUTTON_CLASS}
           />
         </div>
-        {(showReviewChip || showUnmatchedChip) && (
-          <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4">
+        <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4">
             {canEditCards && needsReviewCount > 0 && onStartReview && (
               <Button
                 className={MOBILE_FILTER_CHIP_CLASS}
@@ -166,8 +165,31 @@ export function MobileMonitorCards({
               </span>
             </Button>
             )}
+            {(["foil", "nonfoil"] as const).map((finish) => (
+              <Button
+                key={finish}
+                variant="ghost"
+                aria-pressed={filters.finish === finish}
+                className={cn(
+                  MOBILE_FILTER_CHIP_CLASS,
+                  filters.finish === finish
+                    ? MOBILE_FILTER_CHIP_ACTIVE_CLASS
+                    : MOBILE_FILTER_CHIP_IDLE_CLASS,
+                )}
+                onClick={() =>
+                  setFilters({
+                    ...filters,
+                    finish:
+                      filters.finish === finish
+                        ? EMPTY_CARD_FILTERS.finish
+                        : finish,
+                  })
+                }
+              >
+                {t(`mobileMonitor.finishes.${finish}`)}
+              </Button>
+            ))}
           </div>
-        )}
       </div>
 
       {status === "error" && (

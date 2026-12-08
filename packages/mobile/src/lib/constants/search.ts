@@ -7,3 +7,4 @@ export const CATALOG_SEARCH_STALE_MS = 60_000;
 export const CARD_PRINTINGS_QUERY_KEY = "card-printings";
 export const CARD_PRINTINGS_GRID_COLUMNS = 3;
 export const CARD_PRINTINGS_SKELETON_TILES = 6;
+export const RECENT_SEARCHES_MAX_COUNT = 8;

@@ -1,3 +1,5 @@
+import { DeferredSearchInput } from "@/components/deferred-search-input";
+import { EmptyState } from "@/components/empty-state";
 import { MobileSection } from "@/components/mobile-section";
 import { PlanLockTag } from "@/components/plan-lock-tag";
 import { usePlanLockedPath } from "@/hooks/use-plan-locked-path";
@@ -9,17 +11,41 @@ import {
   MOBILE_LIST_ROW_CLASS,
 } from "@/lib/constants/nav";
 import { SETTINGS_PATHS, SETTINGS_SECTION_GROUPS } from "@/lib/constants/settings";
-import { IconChevronRight } from "@tabler/icons-react";
+import { IconChevronRight, IconSearch } from "@tabler/icons-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 export function SettingsMobileMenu() {
   const { t } = useTranslation("settings");
   const { t: tCommon } = useTranslation("common");
-  const sections = useSettingsSections();
+  const allSections = useSettingsSections();
   const { planLockFor } = usePlanLockedPath();
+  const [searchQuery, setSearchQuery] = useState("");
+  const needle = searchQuery.trim().toLowerCase();
+  const sections = needle
+    ? allSections.filter((section) =>
+        t(section.labelKey).toLowerCase().includes(needle),
+      )
+    : allSections;
 
   return (
+    <div className="flex flex-col gap-4">
+      <DeferredSearchInput
+        value={searchQuery}
+        onValueChange={setSearchQuery}
+        placeholder={t("mobileMenu.searchPlaceholder")}
+        delayMs={0}
+        variant="mobile"
+      />
+      {sections.length === 0 && (
+        <div role="status">
+          <EmptyState
+            icon={IconSearch}
+            title={t("mobileMenu.noResults", { query: searchQuery.trim() })}
+          />
+        </div>
+      )}
     <nav
       aria-label={tCommon("a11y.settingsNavigation")}
       className="flex flex-col gap-4"
@@ -67,5 +93,6 @@ export function SettingsMobileMenu() {
         );
       })}
     </nav>
+    </div>
   );
 }

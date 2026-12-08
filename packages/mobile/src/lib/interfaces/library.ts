@@ -1,6 +1,6 @@
 import type { ValueChange } from "@magic-vault/shared";
 import type { ReactNode } from "react";
-import type { LIBRARY_VALUE_MODES, LIBRARY_VIEWS } from "@/lib/constants/library";
+import type { LIBRARY_COLLECTION_SORTS, LIBRARY_VALUE_MODES, LIBRARY_VIEWS } from "@/lib/constants/library";
 
 export type LibraryView = (typeof LIBRARY_VIEWS)[number];
 
@@ -17,3 +17,5 @@ export interface CollectionChangeTrendProps {
   change: ValueChange | null;
   noChangeLabel: string;
 }
+
+export type LibraryCollectionSort = (typeof LIBRARY_COLLECTION_SORTS)[number];

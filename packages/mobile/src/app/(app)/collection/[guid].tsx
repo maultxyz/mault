@@ -26,6 +26,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { PageHeader } from "@/components/ui/page-header";
 import { PillButton } from "@/components/ui/pill-button";
+import { CardQuickFilters } from "@/features/collections/components/card-quick-filters";
 import { ListLoadingFooter } from "@/components/ui/list-loading-footer";
 import { useToast } from "@/components/ui/toast-provider";
 import { useCardSelection } from "@/features/cards/api/use-card-selection";
@@ -485,15 +486,12 @@ export default function CollectionScreen() {
           activeSortAndFilterCount={activeSortAndFilterCount}
           onOpenViewOptions={() => setViewOptionsOpen(true)}
         />
-        {activeFilterCount > 0 ? (
-          <View style={{ flexDirection: "row" }}>
-            <PillButton
-              icon="close"
-              label={t("collection.clearFilters", { count: activeFilterCount })}
-              onPress={clearFilters}
-            />
-          </View>
-        ) : null}
+        <CardQuickFilters
+          filters={filters}
+          onChange={setFilters}
+          activeFilterCount={activeFilterCount}
+          onClear={clearFilters}
+        />
         {selection.isSelecting ? (
           <CardSelectionBar
             selectedCount={selection.selectedCount}

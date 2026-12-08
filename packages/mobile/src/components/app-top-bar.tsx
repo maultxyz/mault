@@ -3,7 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
+import { getInitials } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
+import { InitialBadge } from "@/components/ui/initial-badge";
+import { OptionSheet } from "@/components/ui/option-sheet";
 import { Icon } from "@/components/ui/icon";
 import { BrandIcon } from "@/components/ui/brand-icon";
 import { useAppAlerts } from "@/features/stream/api/use-app-alerts";
@@ -16,7 +19,7 @@ import { useSession } from "@/lib/auth/session";
 import { ValidateMatchesTopBarButton } from "@/features/match-validations/components/validate-matches-top-bar-button";
 import { MATCH_VALIDATIONS_ENABLED } from "@/lib/constants/match-validations";
 import { PlanPreviewTopBarChip } from "@/features/admin/components/plan-preview-top-bar-chip";
-import { useActiveOrg } from "@/hooks/use-org";
+import { useActiveOrg, useSwitchOrg } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
 import { ALERT_BADGE_MAX } from "@/lib/constants/stream";
 import { CONTROL_RADIUS, RADIUS, SPACING } from "@/lib/constants/theme";
@@ -27,18 +30,23 @@ import {
   TOP_BAR_HEIGHT,
   MIN_TOUCH_TARGET,
   TOP_BAR_SWITCHER_HEIGHT,
+  TOP_BAR_AVATAR_SIZE,
+  PRESSED_OPACITY,
 } from "@/lib/constants/ui";
 import { OPEN_NOTIFICATIONS_LINK_PARAM } from "@/lib/constants/widgets";
 import type { AppTopBarProps, AppTopBarSheet } from "@/lib/interfaces/ui";
 
-export function AppTopBar({ opensNotificationsFromWidgetLink = false }: AppTopBarProps) {
+export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuButton = false }: AppTopBarProps) {
   const { t } = useTranslation();
   const colors = useTheme();
   const org = useActiveOrg();
   const orgId = org?.id ?? null;
   const alerts = useAppAlerts();
   const { data: tradeOffers = [] } = useQuery(pendingTradeOffersQueryOptions(orgId));
-  const userId = useSession().user?.id ?? null;
+  const { user, organizations } = useSession();
+  const userId = user?.id ?? null;
+  const switchOrg = useSwitchOrg();
+  const canSwitchOrganization = organizations.length > 1;
   const { data: myReservations = [] } = useQuery(myCardReservationsQueryOptions(userId));
   const reservationAlerts = myReservations.filter((reservation) => reservation.guestAlert !== null);
   const reservationRequestsToPull = useReservationRequestsToPull();
@@ -69,7 +77,30 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false }: AppTopBa
         <View style={{ width: 1, height: 16, marginHorizontal: SPACING.xs, backgroundColor: colors.border }} />
       ) : null}
       <View style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
-        {org ? (
+        {org && canSwitchOrganization ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("topBar.switchOrganizationFrom", { name: org.name })}
+            hitSlop={(MIN_TOUCH_TARGET - TOP_BAR_SWITCHER_HEIGHT) / 2}
+            onPress={() => setOpenSheet("organizations")}
+            style={({ pressed }) => ({
+              flexShrink: 1,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 2,
+              height: TOP_BAR_SWITCHER_HEIGHT,
+              paddingHorizontal: SPACING.sm,
+              marginLeft: -SPACING.sm,
+              borderRadius: CONTROL_RADIUS,
+              backgroundColor: pressed ? colors.shellAccent : "transparent",
+            })}
+          >
+            <AppText weight="semibold" numberOfLines={1} style={{ flexShrink: 1 }}>
+              {org.name}
+            </AppText>
+            <Icon name="selector" size={16} color={colors.foregroundSecondary} />
+          </Pressable>
+        ) : org ? (
           <AppText weight="semibold" numberOfLines={1} style={{ flexShrink: 1 }}>
             {org.name}
           </AppText>
@@ -116,6 +147,38 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false }: AppTopBa
           </View>
         ) : null}
       </Pressable>
+      {showsMenuButton ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("topBar.openMenu")}
+          hitSlop={(MIN_TOUCH_TARGET - TOP_BAR_SWITCHER_HEIGHT) / 2}
+          onPress={() => router.push("/menu")}
+          style={({ pressed }) => ({
+            width: TOP_BAR_SWITCHER_HEIGHT,
+            height: TOP_BAR_SWITCHER_HEIGHT,
+            alignItems: "center",
+            justifyContent: "center",
+            opacity: pressed ? PRESSED_OPACITY : 1,
+          })}
+        >
+          <InitialBadge initials={getInitials(user?.name ?? user?.email)} tone="solid" size={TOP_BAR_AVATAR_SIZE} />
+        </Pressable>
+      ) : null}
+      <OptionSheet
+        visible={openSheet === "organizations"}
+        title={t("topBar.switchOrganization")}
+        options={organizations.map((organization) => ({
+          value: organization.id,
+          label: organization.name,
+          description: t(`account.roles.${organization.role}`, { defaultValue: organization.role }),
+        }))}
+        selected={org ? [org.id] : []}
+        onSelect={(organizationId) => {
+          closeSheet();
+          switchOrg(organizationId);
+        }}
+        onClose={closeSheet}
+      />
       <AlertsSheet
         visible={openSheet === "alerts"}
         alerts={alerts}

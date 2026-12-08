@@ -858,6 +858,10 @@
     "reload": "Recharger"
   },
   "mobileMonitor": {
+    "finishes": {
+      "foil": "Foil",
+      "nonfoil": "Non foil"
+    },
     "loadingMore": "Chargement d’autres cartes…",
     "cards": "Cartes",
     "searchPlaceholder": "Rechercher des cartes",

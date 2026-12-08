@@ -1,6 +1,5 @@
 import {
   LIBRARY_PATH,
-  MOBILE_ACCOUNT_PATH,
   MOBILE_HOME_PATH,
   MOBILE_NAV_TAB_ACTIVE_CLASS,
   MOBILE_NAV_TAB_ICON_ACTIVE_CLASS,
@@ -25,16 +24,16 @@ import { cn } from "@/lib/utils";
 import {
   IconAlbum,
   IconBuildingStore,
-  IconDots,
   IconHome,
   IconScan,
+  IconSearch,
 } from "@tabler/icons-react";
 import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 import { useCollectionLocks, useLiveSessionCounts } from "@/lib/app-stream";
 import { SEARCH_PATH } from "@/lib/constants/search";
-import { SETTINGS_PATHS } from "@/lib/constants/settings";
+import { openGlobalSearch } from "@/lib/global-search-store";
 
 function TabIcon({ icon, dot, active }: MobileNavTabIconProps) {
   return (
@@ -145,15 +144,17 @@ export function MobileNav() {
           active={isBusinessPath}
         />
       )}
-      <MobileNavTab
-        to={MOBILE_ACCOUNT_PATH}
-        icon={<IconDots size={MOBILE_NAV_TAB_ICON_SIZE} />}
-        label={t("mobileTabs.more")}
-        active={
-          pathname.startsWith(MOBILE_ACCOUNT_PATH) ||
-          pathname.startsWith(SETTINGS_PATHS.root)
-        }
-      />
+      <button
+        type="button"
+        onClick={() => openGlobalSearch()}
+        className={cn(MOBILE_NAV_TAB_CLASS, "text-foreground/70")}
+      >
+        <TabIcon
+          icon={<IconSearch size={MOBILE_NAV_TAB_ICON_SIZE} />}
+          active={false}
+        />
+        {t("mobileTabs.search")}
+      </button>
     </nav>
   );
 }

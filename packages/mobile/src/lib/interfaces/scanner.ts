@@ -605,3 +605,9 @@ export interface ScanGiftWrapSparkleProps {
   offsetX: number;
   offsetY: number;
 }
+
+export interface CameraSessionChipProps {
+  label: string;
+  accessibilityLabel: string;
+  onPress: () => void;
+}

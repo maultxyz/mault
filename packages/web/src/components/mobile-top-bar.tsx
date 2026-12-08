@@ -1,11 +1,20 @@
 import { BrandBadge } from "@/components/brand-badge";
 import { NotificationsButton } from "@/components/notifications-button";
 import { ValidateMatchesButton } from "@/components/validate-matches-button";
+import { MobileOrgSwitcher } from "@/features/companies/components/mobile-org-switcher";
 import { MATCH_VALIDATIONS_ENABLED } from "@/lib/constants/match-validations";
+import { MOBILE_ACCOUNT_PATH } from "@/lib/constants/nav";
 import { useOrg } from "@/features/companies/api/use-organization";
+import { useAuthSession } from "@/lib/auth";
+import { getInitials } from "@magic-vault/shared";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 export function MobileTopBar() {
+  const { t } = useTranslation("common");
   const { activeOrg } = useOrg();
+  const { data } = useAuthSession();
+  const user = data?.user;
 
   return (
     <header className="relative flex h-11 shrink-0 items-center gap-1 px-2.5">
@@ -14,14 +23,22 @@ export function MobileTopBar() {
         <span aria-hidden className="mx-1 h-4 w-px bg-sidebar-border" />
       )}
       <div className="flex min-w-0 flex-1 items-center gap-1">
-        {activeOrg && (
-          <span className="truncate text-sm font-semibold">
-            {activeOrg.name}
-          </span>
-        )}
+        <MobileOrgSwitcher />
       </div>
       {MATCH_VALIDATIONS_ENABLED && <ValidateMatchesButton iconOnly />}
       <NotificationsButton />
+      <Link
+        to={MOBILE_ACCOUNT_PATH}
+        aria-label={t("mobileTabs.openMenu")}
+        className="grid size-8 shrink-0 place-items-center rounded-full"
+      >
+        <span
+          aria-hidden
+          className="grid size-7 place-items-center rounded-full bg-primary text-2xs font-semibold text-primary-foreground"
+        >
+          {getInitials(user?.name ?? user?.email)}
+        </span>
+      </Link>
     </header>
   );
 }

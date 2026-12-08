@@ -32,16 +32,22 @@
     "changesSaved": "Changes saved"
   },
   "tabs": {
+    "search": "Search",
+    "menu": "Menu",
     "collections": "Collections",
     "scan": "Scan",
     "sorter": "Sorter",
     "stats": "Stats",
     "storage": "Storage",
     "trades": "Trades",
-    "more": "More",
     "home": "Home",
     "library": "Library",
     "business": "Buy and sell"
+  },
+  "topBar": {
+    "openMenu": "Open menu",
+    "switchOrganization": "Switch organization",
+    "switchOrganizationFrom": "{{name}}, switch organization"
   },
   "auth": {
     "tagline": "Scan, sort and track your cards from your phone.",
@@ -511,7 +517,6 @@
     "other": "Other"
   },
   "account": {
-    "organizations": "Organizations",
     "noOrganizations": "You aren't a member of any organization yet.",
     "about": "About",
     "server": "Server",
@@ -656,12 +661,12 @@
       }
     },
     "settingsRow": "Account settings",
-    "settingsRowSubtitle": "Name, email, password and sessions",
-    "settingsRowSubtitleLocal": "Your name and email",
     "viewPublicProfile": "View public profile",
     "language": "Language",
     "languageSystem": "Phone language",
     "sorterConnection": "Sorter connection",
+    "sorterConnected": "Connected",
+    "sorterNotConnected": "Not connected",
     "manageSection": "Manage",
     "privacyPolicy": "Privacy policy",
     "termsOfUse": "Terms of use",
@@ -1247,6 +1252,17 @@
     }
   },
   "home": {
+    "quickActions": {
+      "scan": "Scan",
+      "photoScan": "Photo scan",
+      "addCard": "Add a card",
+      "trade": "New trade"
+    },
+    "jumpBackIn": "Jump back in",
+    "seeAllCollections": "See all",
+    "pendingSaves": {
+      "open": "Opens the menu"
+    },
     "noOrganization": {
       "title": "Welcome to Mault",
       "description": "Start by naming the space that holds your collections. If a teammate invited you, accept the invite first, then check again.",
@@ -1321,6 +1337,7 @@
     }
   },
   "collection": {
+    "quickFilters": "Quick filters",
     "cardSize": {
       "title": "Card size",
       "small": "Small",
@@ -1433,6 +1450,11 @@
     "openSettings": "Scanning settings"
   },
   "cardDetail": {
+    "quickActions": {
+      "share": "Share",
+      "move": "Move",
+      "store": "Store"
+    },
     "languagePrintingUnavailable": "This card has no {{language}} printing in the card database.",
     "catalogCardRemovedTitle": "Card no longer in the catalog",
     "catalogCardRemovedDescription": "The card this copy was matched to, {{name}}, was removed from the card database because its data was incorrect. Search for the correct printing so its price and details stay up to date.",
@@ -2426,6 +2448,7 @@
     }
   },
   "storage": {
+    "matchingLocations": "Locations",
     "title": "Storage",
     "subtitle": "Where your sorted cards are kept, box by box, in the order they went in.",
     "entrySubtitle": "Boxes and where each card went",
@@ -2628,6 +2651,10 @@
     "deleteInPlans": "It is in the storage plan of: {{presets}}. It will be removed from those plans."
   },
   "settings": {
+    "search": {
+      "placeholder": "Search settings",
+      "noResults": "No settings match \"{{query}}\""
+    },
     "groups": {
       "device": "This device",
       "organization": "Organization",
@@ -5205,8 +5232,13 @@
     "moreActions": "More actions"
   },
   "search": {
+    "clear": "Clear search",
+    "recent": {
+      "title": "Recent searches",
+      "clear": "Clear",
+      "searchAgain": "Searches for this again"
+    },
     "title": "Search",
-    "open": "Search everything",
     "placeholder": "Search cards, collections, locations and settings",
     "promptTitle": "Search everything",
     "promptDescription": "Find any card, in your collections or not, plus collections, storage locations and settings.",
@@ -5290,12 +5322,22 @@
     "noCollection": "Create a {{game}} collection to add this card."
   },
   "library": {
+    "sort": {
+      "title": "Sort by",
+      "options": {
+        "recent": "Recently updated",
+        "name": "Name",
+        "value": "Value",
+        "cards": "Card count"
+      }
+    },
     "showChange": "Show value change",
     "showValue": "Show collection value",
     "noChange": "No history yet",
     "changeLoadFailed": "Couldn't load value changes"
   },
   "business": {
+    "viewSwitcher": "Buy and sell sections",
     "title": "Buy and sell",
     "subtitle": "Bring in new inventory, pick orders from your stock and track your profit.",
     "locked": "Buy and sell is part of a higher plan",
@@ -5412,6 +5454,7 @@
       }
     },
     "views": {
+      "overview": "Summary",
       "intake": "Intake",
       "picks": "Picks",
       "reservations": "Reservations",

@@ -61,6 +61,7 @@ import { OcrRegionCrops } from "@/features/cards/components/ocr-region-crops";
 import { CardDetailViewModeMenu } from "@/features/cards/components/card-detail-view-mode-menu";
 import { OcrRegionOverlay } from "@/features/cards/components/ocr-region-overlay";
 import { CardDetailActionsSheet } from "@/features/cards/components/card-detail-actions-sheet";
+import { MobileCardQuickActions } from "@/features/cards/components/mobile-card-quick-actions";
 import { DetailSection } from "@/features/cards/components/detail-section";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { CardActivityTimeline } from "@/features/cards/components/card-activity-timeline";
@@ -1310,6 +1311,54 @@ export function CardDetailPanel({
               )
             }
           />
+          {inCardDrawer && scanId && currentCard && !editing && !reviewMode && (
+            <MobileCardQuickActions
+              actions={[
+                {
+                  key: "share",
+                  label: t("cardDetailPanel.quickActions.share"),
+                  icon: <IconShare />,
+                  disabled: isCopyingShareLink,
+                  onSelect: () => void copyCardShareLink(scanId),
+                },
+                ...(moveActions.canMoveToCollection
+                  ? [
+                      {
+                        key: "move-to-collection",
+                        label: t("cardDetailPanel.quickActions.move"),
+                        icon: <IconFolders />,
+                        disabled: moveActions.isMoving,
+                        onSelect: () => setMoveTarget("collection"),
+                      },
+                    ]
+                  : []),
+                ...(moveActions.canMoveToLocation
+                  ? [
+                      {
+                        key: "move-to-location",
+                        label: t("cardDetailPanel.quickActions.store"),
+                        icon: <IconBox />,
+                        disabled: moveActions.isMoving,
+                        onSelect: () => setMoveTarget("location"),
+                      },
+                    ]
+                  : []),
+                ...(onRemove
+                  ? [
+                      {
+                        key: "remove",
+                        label: t("cardPicker.remove"),
+                        icon: <IconTrash />,
+                        destructive: true,
+                        onSelect: storageLocation
+                          ? () => setConfirmRemoveOpen(true)
+                          : onRemove,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+          )}
           {scanId && currentCard?.isMissingFromCatalog && !editing && (
             <Callout
               variant="warning"

@@ -4,6 +4,6 @@ import type { AdminGateProps } from "@/lib/interfaces/admin";
 
 export function AdminGate({ requiresPlatformAdmin = false, children }: AdminGateProps) {
   const { isAdmin, isStaff } = useRole();
-  if (requiresPlatformAdmin ? !isAdmin : !isStaff) return <Redirect href="/more" />;
+  if (requiresPlatformAdmin ? !isAdmin : !isStaff) return <Redirect href="/menu" />;
   return children;
 }

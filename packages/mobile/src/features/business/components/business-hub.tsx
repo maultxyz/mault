@@ -2,6 +2,7 @@ import { SALES_REPORT_BUY_PARAM } from "@magic-vault/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { ScrollView } from "react-native";
 import { Callout } from "@/components/ui/callout";
 import { IconButton } from "@/components/ui/icon-button";
 import { PageHeader } from "@/components/ui/page-header";
@@ -16,7 +17,9 @@ import { ReservationsView } from "@/features/business/components/reservations-vi
 import { SalesView } from "@/features/business/components/sales-view";
 import { ShopCatalogsView } from "@/features/business/components/shop-catalogs-view";
 import { useBusinessTips } from "@/features/business/lib/use-business-tips";
+import { FilterChip } from "@/features/collections/components/filter-chip";
 import { useActiveOrgId } from "@/hooks/use-org";
+import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import {
   BUSINESS_CATALOGS_VIEW,
   BUSINESS_INTAKE_VIEW,
@@ -49,6 +52,10 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
   const isCatalogs = view === BUSINESS_CATALOGS_VIEW;
   const tipsTopic = BUSINESS_TIPS_TOPIC_BY_VIEW[view];
   const tips = useBusinessTips(tipsTopic, !!access.data && !isLocked);
+  const shownViews = BUSINESS_VIEWS.filter(
+    (candidate) => candidate !== BUSINESS_CATALOGS_VIEW || !!access.data?.canManageSettings,
+  );
+  const openView = (nextView: BusinessView) => router.setParams({ view: nextView });
   const showCreateAction =
     !isReservations && !isOverview && !isSales && !isCatalogs && (isIntake ? canCreateIntake : canCreatePick);
 
@@ -72,14 +79,31 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
               ) : null}
             </>
           }
-        />
+        >
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            accessibilityRole="radiogroup"
+            accessibilityLabel={t("business.viewSwitcher")}
+            style={{ marginHorizontal: -SCREEN_GUTTER, flexGrow: 0 }}
+            contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, gap: SPACING.sm }}
+          >
+            {shownViews.map((shownView) => (
+              <FilterChip
+                key={shownView}
+                label={t(`business.views.${shownView}`)}
+                selectionRole="radio"
+                selected={shownView === view}
+                onPress={() => openView(shownView)}
+              />
+            ))}
+          </ScrollView>
+        </PageHeader>
       }
     >
       {isLocked ? <Callout tone="info" title={t("business.locked")} description={t("business.lockedDescription")} /> : null}
       {isOverview ? (
-        <BusinessOverviewView
-          onOpenView={(nextView) => router.push({ pathname: "/business", params: { view: nextView } })}
-        />
+        <BusinessOverviewView onOpenView={openView} />
       ) : isIntake ? (
         <IntakeLotsView canAct={canCreateIntake} />
       ) : isReservations ? (

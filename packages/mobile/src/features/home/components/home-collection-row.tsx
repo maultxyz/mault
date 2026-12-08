@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { AppText } from "@/components/ui/app-text";
 import { CheckboxIndicator } from "@/components/ui/checkbox-indicator";
 import { IconBadge } from "@/components/ui/icon-badge";
@@ -7,7 +8,7 @@ import { SwipeRowActions } from "@/components/ui/swipe-row-actions";
 import { longPressProps } from "@/lib/long-press";
 import { useTheme } from "@/hooks/use-theme";
 import { SPACING } from "@/lib/constants/theme";
-import { LIST_ROW_ICON_SIZE, LIST_ROW_MIN_HEIGHT } from "@/lib/constants/ui";
+import { LIST_ROW_ICON_SIZE, LIST_ROW_MIN_HEIGHT, LIST_ROW_THUMBNAIL_WIDTH } from "@/lib/constants/ui";
 import type { HomeCollectionRowProps } from "@/lib/interfaces/ui";
 
 export function HomeCollectionRow({
@@ -17,6 +18,7 @@ export function HomeCollectionRow({
   exactValue,
   trailing,
   trailingAccessibilityLabel,
+  previewImageUrl,
   isScanTarget,
   isLive = false,
   checked,
@@ -52,11 +54,17 @@ export function HomeCollectionRow({
         })}
       >
         {checked === undefined ? null : <CheckboxIndicator checked={checked} />}
-        <IconBadge
-          name={isLive ? "live" : isScanTarget ? "scan" : "collections"}
-          tone={isLive ? "warning" : isScanTarget ? "primary" : "neutral"}
-          size={LIST_ROW_ICON_SIZE}
-        />
+        {previewImageUrl && !isLive ? (
+          <View style={{ width: LIST_ROW_ICON_SIZE, alignItems: "center" }}>
+            <CardThumbnail imageUrl={previewImageUrl} width={LIST_ROW_THUMBNAIL_WIDTH} />
+          </View>
+        ) : (
+          <IconBadge
+            name={isLive ? "live" : isScanTarget ? "scan" : "collections"}
+            tone={isLive ? "warning" : isScanTarget ? "primary" : "neutral"}
+            size={LIST_ROW_ICON_SIZE}
+          />
+        )}
         <View style={{ flex: 1, minWidth: 0 }}>
           <AppText weight="medium" numberOfLines={1}>
             {name}

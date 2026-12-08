@@ -941,7 +941,7 @@
       },
       "mobileSetupGuide": {
         "name": "Guide de configuration mobile",
-        "description": "Assistant de configuration affiché une fois sur téléphone (application mobile et web mobile) aux nouvelles organisations sans cartes : accueil, première collection, accès à la caméra, puis l'onglet Scan. À relancer depuis Plus > Guide de configuration."
+        "description": "Assistant de configuration affiché une fois sur téléphone (application mobile et web mobile) aux nouvelles organisations sans cartes : accueil, première collection, accès à la caméra, puis l'onglet Scan. À relancer depuis le menu > Guide de configuration."
       },
       "missingNumbersAsZero": {
         "name": "Les nombres manquants comptent comme 0",

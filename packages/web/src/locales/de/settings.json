@@ -1,4 +1,8 @@
 {
+  "mobileMenu": {
+    "searchPlaceholder": "Einstellungen durchsuchen",
+    "noResults": "Keine Einstellungen passen zu „{{query}}“"
+  },
   "title": "Einstellungen",
   "subtitle": "Lege fest, wie deine Organisation arbeitet. Wähle einen Bereich aus, um ihn zu ändern.",
   "groups": {

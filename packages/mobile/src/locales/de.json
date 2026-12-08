@@ -32,16 +32,22 @@
     "changesSaved": "Änderungen gespeichert"
   },
   "tabs": {
+    "search": "Suche",
+    "menu": "Menü",
     "collections": "Sammlungen",
     "scan": "Scannen",
     "sorter": "Sortierer",
     "stats": "Statistiken",
     "storage": "Lager",
     "trades": "Tausch",
-    "more": "Mehr",
     "home": "Start",
     "library": "Bibliothek",
     "business": "An- & Verkauf"
+  },
+  "topBar": {
+    "openMenu": "Menü öffnen",
+    "switchOrganization": "Organisation wechseln",
+    "switchOrganizationFrom": "{{name}}, Organisation wechseln"
   },
   "auth": {
     "tagline": "Scanne, sortiere und verwalte deine Karten vom Handy aus.",
@@ -511,7 +517,6 @@
     "other": "Sonstige"
   },
   "account": {
-    "organizations": "Organisationen",
     "noOrganizations": "Du bist noch kein Mitglied einer Organisation.",
     "about": "Info",
     "server": "Server",
@@ -656,12 +661,12 @@
       }
     },
     "settingsRow": "Kontoeinstellungen",
-    "settingsRowSubtitle": "Name, E-Mail, Passwort und Sitzungen",
-    "settingsRowSubtitleLocal": "Dein Name und deine E-Mail",
     "viewPublicProfile": "Öffentliches Profil ansehen",
     "language": "Sprache",
     "languageSystem": "Sprache des Telefons",
     "sorterConnection": "Sortierer-Verbindung",
+    "sorterConnected": "Verbunden",
+    "sorterNotConnected": "Nicht verbunden",
     "manageSection": "Verwalten",
     "privacyPolicy": "Datenschutzerklärung",
     "termsOfUse": "Nutzungsbedingungen",
@@ -1247,6 +1252,17 @@
     }
   },
   "home": {
+    "quickActions": {
+      "scan": "Scannen",
+      "photoScan": "Foto-Scan",
+      "addCard": "Karte hinzufügen",
+      "trade": "Neuer Tausch"
+    },
+    "jumpBackIn": "Weitermachen",
+    "seeAllCollections": "Alle anzeigen",
+    "pendingSaves": {
+      "open": "Öffnet das Menü"
+    },
     "noOrganization": {
       "title": "Willkommen bei Mault",
       "description": "Gib zuerst dem Bereich einen Namen, in dem deine Sammlungen liegen. Wenn dich jemand eingeladen hat, nimm zuerst die Einladung an und prüfe dann erneut.",
@@ -1321,6 +1337,7 @@
     }
   },
   "collection": {
+    "quickFilters": "Schnellfilter",
     "cardSize": {
       "title": "Kartengröße",
       "small": "Klein",
@@ -1433,6 +1450,11 @@
     "openSettings": "Scan-Einstellungen"
   },
   "cardDetail": {
+    "quickActions": {
+      "share": "Teilen",
+      "move": "Verschieben",
+      "store": "Einlagern"
+    },
     "languagePrintingUnavailable": "Für diese Karte gibt es in der Kartendatenbank keine Druckversion in dieser Sprache ({{language}}).",
     "catalogCardRemovedTitle": "Karte nicht mehr im Katalog",
     "catalogCardRemovedDescription": "Die Karte, der dieses Exemplar zugeordnet war ({{name}}), wurde aus der Kartendatenbank entfernt, weil ihre Daten fehlerhaft waren. Suche die richtige Druckversion, damit Preis und Details aktuell bleiben.",
@@ -2426,6 +2448,7 @@
     }
   },
   "storage": {
+    "matchingLocations": "Lagerorte",
     "title": "Lager",
     "subtitle": "Wo deine sortierten Karten liegen, Box für Box, in der Reihenfolge, in der sie hineinkamen.",
     "entrySubtitle": "Kisten und wohin jede Karte kam",
@@ -2628,6 +2651,10 @@
     "deleteInPlans": "Er ist im Lagerplan von: {{presets}}. Er wird aus diesen Plänen entfernt."
   },
   "settings": {
+    "search": {
+      "placeholder": "Einstellungen durchsuchen",
+      "noResults": "Keine Einstellungen passen zu „{{query}}“"
+    },
     "groups": {
       "device": "Dieses Gerät",
       "organization": "Organisation",
@@ -5205,8 +5232,13 @@
     "moreActions": "Weitere Aktionen"
   },
   "search": {
+    "clear": "Suche löschen",
+    "recent": {
+      "title": "Letzte Suchen",
+      "clear": "Löschen",
+      "searchAgain": "Sucht erneut danach"
+    },
     "title": "Suche",
-    "open": "Alles durchsuchen",
     "placeholder": "Karten, Sammlungen, Lagerorte und Einstellungen suchen",
     "promptTitle": "Alles durchsuchen",
     "promptDescription": "Finde jede Karte, ob in deinen Sammlungen oder nicht, sowie Sammlungen, Lagerorte und Einstellungen.",
@@ -5290,12 +5322,22 @@
     "noCollection": "Erstelle eine {{game}}-Sammlung, um diese Karte hinzuzufügen."
   },
   "library": {
+    "sort": {
+      "title": "Sortieren nach",
+      "options": {
+        "recent": "Zuletzt aktualisiert",
+        "name": "Name",
+        "value": "Wert",
+        "cards": "Kartenanzahl"
+      }
+    },
     "showChange": "Wertänderung anzeigen",
     "showValue": "Sammlungswert anzeigen",
     "noChange": "Noch kein Verlauf",
     "changeLoadFailed": "Wertänderungen konnten nicht geladen werden"
   },
   "business": {
+    "viewSwitcher": "Bereiche von Kaufen und Verkaufen",
     "title": "Ankauf und Verkauf",
     "subtitle": "Nimm neuen Bestand auf, picke Bestellungen aus deinem Bestand und verfolge deinen Gewinn.",
     "locked": "Ankauf und Verkauf gehört zu einem höheren Tarif",
@@ -5412,6 +5454,7 @@
       }
     },
     "views": {
+      "overview": "Zusammenfassung",
       "intake": "Wareneingang",
       "picks": "Picks",
       "reservations": "Reservierungen",

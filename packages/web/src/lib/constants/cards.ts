@@ -177,3 +177,7 @@ export const CARD_DETAIL_OVERLAY_CLASSES = {
 
 export const REMEMBERED_CARD_VIEW_STORAGE_KEY_PREFIX = "mault:card-view:";
 export const LIBRARY_VALUE_MODE_STORAGE_KEY = "mault:library-value-mode";
+export const MOBILE_CARD_QUICK_ACTION_CLASS =
+  "flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50";
+export const MOBILE_CARD_QUICK_ACTION_ICON_CLASS =
+  "grid size-13 place-items-center rounded-full bg-foreground/6 [&_svg]:size-5.5";

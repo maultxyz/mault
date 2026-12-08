@@ -20,6 +20,7 @@ import { OptionSheet } from "@/components/ui/option-sheet";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { ListGroupItem } from "@/components/ui/list-group-item";
 import { ListGroup } from "@/components/ui/list-group";
+import { SectionHeader } from "@/components/ui/section-header";
 import { AppText } from "@/components/ui/app-text";
 import { ListLoadingFooter } from "@/components/ui/list-loading-footer";
 import { CheckboxIndicator } from "@/components/ui/checkbox-indicator";
@@ -75,6 +76,9 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
           ? [...current, guid]
           : current,
     );
+  const matchingLocations = query
+    ? list.filter((location) => location.name.toLowerCase().includes(query.toLowerCase()))
+    : [];
   const allSelected = list.length > 0 && list.every((location) => selectedGuids.includes(location.guid));
   const planPresets =
     planMode === "remove"
@@ -95,14 +99,14 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
             <View style={{ flexDirection: "row", gap: SPACING.sm }}>
               {!locked && list.length > 0 ? (
                 <IconButton
-                  icon={isSelecting ? "close" : "success"}
+                  icon={isSelecting ? "close" : "checkAll"}
                   accessibilityLabel={isSelecting ? t("storage.bulk.doneSelecting") : t("storage.bulk.select")}
                   onPress={() => (isSelecting ? stopSelecting() : setIsSelecting(true))}
                 />
               ) : null}
               {list.length > 0 && !isSelecting ? (
                 <IconButton
-                  icon="checkAll"
+                  icon="pickList"
                   accessibilityLabel={t("storage.pickList.open")}
                   onPress={() => router.push("/storage-pick-list")}
                 />
@@ -220,6 +224,23 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
                 />
               ) : null}
               {locationActions.remove.isError ? <Callout tone="destructive" title={t("storage.deleteFailed")} /> : null}
+              {matchingLocations.length > 0 ? (
+                <View style={{ gap: SPACING.sm }}>
+                  <SectionHeader title={t("storage.matchingLocations")} />
+                  <ListGroup>
+                    {matchingLocations.map((location) => (
+                      <ListRow
+                        key={location.guid}
+                        icon="storage"
+                        title={location.name}
+                        subtitle={storageLocationFillLabel(location, t, usesOf(location.guid).length)}
+                        onPress={() => router.push({ pathname: "/storage/[guid]", params: { guid: location.guid } })}
+                        onPressIn={() => prefetchStorageLocation(location.guid)}
+                      />
+                    ))}
+                  </ListGroup>
+                </View>
+              ) : null}
               {query ? (
                 results.isError ? (
                   <Callout
@@ -238,7 +259,9 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
                 ) : results.isPending ? (
                   <ListSkeleton rows={3} leading="thumbnail" hasSubtitle hasTrailing={false} />
                 ) : results.data.length === 0 ? (
-                  <EmptyState icon="search" title={t("storage.noResultsTitle")} description={t("storage.noResultsDescription", { query })} />
+                  matchingLocations.length > 0 ? null : (
+                    <EmptyState icon="search" title={t("storage.noResultsTitle")} description={t("storage.noResultsDescription", { query })} />
+                  )
                 ) : (
                   <ListGroup>
                     {results.data.map((entry) => (

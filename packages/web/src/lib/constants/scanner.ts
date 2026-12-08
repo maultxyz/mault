@@ -231,6 +231,8 @@ export const SCAN_REGION_MASK_STROKE = "rgb(255 255 255 / 0.9)";
 
 export const MOBILE_SCAN_CHIP_CLASS =
   "pointer-events-auto inline-flex h-9 min-w-0 items-center gap-1.5 rounded-lg bg-black/55 px-3 text-sm font-medium text-white backdrop-blur-md active:bg-black/70";
+export const MOBILE_SCAN_SESSION_CHIP_CLASS =
+  "pointer-events-auto border-transparent bg-black/55 text-white shadow-none backdrop-blur-md dark:bg-black/55 dark:hover:bg-black/70 max-md:px-3 max-md:text-sm max-md:data-[size=default]:h-9 [&_svg]:text-white";
 export const MOBILE_SCAN_TEXT_ROW_CLASS =
   "pointer-events-auto flex min-w-0 max-w-full items-center gap-1.5 text-left text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.75)] active:opacity-70 disabled:active:opacity-100 [&_svg]:shrink-0 [&_svg]:drop-shadow";
 export const MOBILE_SCAN_TOP_SCRIM_CLASS =

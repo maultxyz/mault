@@ -335,10 +335,12 @@
     "requires": "Nécessite le firmware {{version}} ou plus récent. Mets à jour le firmware de ton trieur pour l'utiliser."
   },
   "mobileTabs": {
+    "search": "Recherche",
+    "menu": "Menu",
+    "openMenu": "Ouvrir le menu",
     "home": "Accueil",
     "scan": "Scanner",
     "library": "Bibliothèque",
-    "more": "Plus",
     "business": "Achat & vente"
   },
   "pagination": {

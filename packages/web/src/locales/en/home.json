@@ -1,4 +1,11 @@
 {
+  "quickActions": {
+    "scan": "Scan",
+    "addCard": "Add a card",
+    "trade": "New trade"
+  },
+  "jumpBackIn": "Jump back in",
+  "seeAllCollections": "See all",
   "title": "Home",
   "hero": {
     "value": "Collection value",
