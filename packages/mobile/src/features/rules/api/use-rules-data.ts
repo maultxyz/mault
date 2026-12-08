@@ -13,6 +13,7 @@ import { configsFromSet } from "@/features/scanner/lib/bin-routing";
 import { useSorter } from "@/features/sorter/api/use-sorter";
 import { useActiveOrgId } from "@/hooks/use-org";
 import type { RulesData } from "@/lib/interfaces/rules";
+import { useWithCollectionCopyRuleFields } from "@/features/rules/api/use-collection-copy-rule-fields";
 
 export function useRulesData(): RulesData {
   const orgId = useActiveOrgId();
@@ -29,16 +30,26 @@ export function useRulesData(): RulesData {
   const moduleCount = sorter.device?.moduleCount ?? DEFAULT_MODULE_COUNT;
   const bins = useMemo(() => configsFromSet(activeSet, computeBinCount(moduleCount)), [activeSet, moduleCount]);
   const { data: games = [] } = useQuery(gamesQueryOptions);
+  const withCollectionCopyRuleFields = useWithCollectionCopyRuleFields();
   const fieldDefinitions = useMemo(
     () =>
-      withScanRuleFields(
-        collection?.game?.fieldDefinitions ?? [],
-        collection?.game?.foilTypes ?? [],
-        collection?.game?.key,
-        undefined,
-        presetMatchedGameOptions(activeSet, games),
+      withCollectionCopyRuleFields(
+        withScanRuleFields(
+          collection?.game?.fieldDefinitions ?? [],
+          collection?.game?.foilTypes ?? [],
+          collection?.game?.key,
+          undefined,
+          presetMatchedGameOptions(activeSet, games),
+        ),
       ),
-    [collection?.game?.fieldDefinitions, collection?.game?.foilTypes, collection?.game?.key, activeSet, games],
+    [
+      collection?.game?.fieldDefinitions,
+      collection?.game?.foilTypes,
+      collection?.game?.key,
+      activeSet,
+      games,
+      withCollectionCopyRuleFields,
+    ],
   );
   const freeformOptions = !!collection?.lang && collection.lang !== "en";
 

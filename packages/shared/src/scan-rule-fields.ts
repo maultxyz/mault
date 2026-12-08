@@ -1,5 +1,8 @@
 import {
   DEFAULT_SCAN_RULE_FIELD_LABELS,
+  SCAN_RULE_COLLECTION_COPY_FIELDS,
+  SCAN_RULE_COLLECTION_NAME_COPIES_FIELD,
+  SCAN_RULE_COLLECTION_PRINTING_COPIES_FIELD,
   SCAN_RULE_COLLECTOR_NUMBER_FIELD,
   SCAN_RULE_COLLECTOR_NUMBER_GAME_KEYS,
   SCAN_RULE_COLLECTOR_NUMBER_OPERATORS,
@@ -21,14 +24,18 @@ import {
   SCAN_RULE_ROOT,
 } from "./constants/scan-rule-fields.constant";
 import type {
+  CollectionCopyCounts,
   ScanRuleFieldLabels,
   ScanRuleState,
 } from "./interfaces/scan-rule-fields.interface";
 import type {
+  BinConfig,
+  BinRuleGroup,
   ConditionField,
   FieldMeta,
   FieldOption,
 } from "./interfaces/sort-bins.interface";
+import { isRuleGroup } from "./interfaces/sort-bins.interface";
 import type { PlayingCard } from "./interfaces/card.interface";
 import { cardPriceFor } from "./price-source";
 
@@ -166,6 +173,76 @@ export function withScanRuleFields(
   ];
 }
 
+export function collectionCopyRuleFieldDefinitions(
+  labels: Partial<ScanRuleFieldLabels> = {},
+): FieldMeta[] {
+  return [
+    {
+      field: SCAN_RULE_COLLECTION_NAME_COPIES_FIELD,
+      label:
+        labels.collectionNameCopies ??
+        DEFAULT_SCAN_RULE_FIELD_LABELS.collectionNameCopies,
+      type: "numeric",
+      path: `${SCAN_RULE_ROOT}.collectionNameCopies`,
+      operators: SCAN_RULE_COLLECTOR_NUMBER_OPERATORS,
+    },
+    {
+      field: SCAN_RULE_COLLECTION_PRINTING_COPIES_FIELD,
+      label:
+        labels.collectionPrintingCopies ??
+        DEFAULT_SCAN_RULE_FIELD_LABELS.collectionPrintingCopies,
+      type: "numeric",
+      path: `${SCAN_RULE_ROOT}.collectionPrintingCopies`,
+      operators: SCAN_RULE_COLLECTOR_NUMBER_OPERATORS,
+    },
+  ];
+}
+
+export function withCollectionCopyRuleFields(
+  fieldDefinitions: FieldMeta[],
+  labels?: Partial<ScanRuleFieldLabels>,
+): FieldMeta[] {
+  const taken = new Set(fieldDefinitions.map((f) => f.field));
+  return [
+    ...fieldDefinitions,
+    ...collectionCopyRuleFieldDefinitions(labels).filter(
+      (f) => !taken.has(f.field),
+    ),
+  ];
+}
+
+function ruleGroupUsesCollectionCopies(group: BinRuleGroup): boolean {
+  return group.conditions.some((item) =>
+    isRuleGroup(item)
+      ? ruleGroupUsesCollectionCopies(item)
+      : SCAN_RULE_COLLECTION_COPY_FIELDS.includes(item.field),
+  );
+}
+
+export function usesCollectionCopyRules(
+  configs: Pick<BinConfig, "rules" | "isDisabled">[],
+): boolean {
+  return configs.some(
+    (config) => !config.isDisabled && ruleGroupUsesCollectionCopies(config.rules),
+  );
+}
+
+export function withCollectionCopies<T extends object>(
+  ruleCard: T,
+  counts: CollectionCopyCounts | null,
+): T {
+  const scan = (ruleCard as Record<string, unknown>)[SCAN_RULE_ROOT];
+  if (!scan || typeof scan !== "object") return ruleCard;
+  return {
+    ...ruleCard,
+    [SCAN_RULE_ROOT]: {
+      ...scan,
+      collectionPrintingCopies: counts?.printing ?? null,
+      collectionNameCopies: counts?.name ?? null,
+    },
+  };
+}
+
 export function toRuleCard<T extends object>(card: T, scan: ScanRuleState): T {
   return {
     ...card,
@@ -186,6 +263,8 @@ export function toRuleCard<T extends object>(card: T, scan: ScanRuleState): T {
       ),
       collectorNumber: cardCollectorNumber(card),
       game: (card as { gameKey?: unknown }).gameKey ?? "",
+      collectionPrintingCopies: scan.collectionCopies?.printing ?? null,
+      collectionNameCopies: scan.collectionCopies?.name ?? null,
     },
   };
 }

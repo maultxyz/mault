@@ -9,6 +9,7 @@ import { ADAPTERS_BY_GAME_KEY } from "../../lib/card-search/resolve";
 import type { CollectionMatchScope } from "../../lib/interfaces/card-search";
 import type {
   ScanHostApplyTargetRequest,
+  ScanHostContextFeatures,
   ScanHostContextRequest,
   ScanHostGiftRevealRequest,
   ScanHostLockRequest,
@@ -20,6 +21,7 @@ import { PiScanStartError } from "../../lib/pi-scan/errors";
 import { loadScanHostContext } from "../../lib/scan-host/context";
 import { isSorterLedsEnabledFor } from "../devices/shared";
 import { isLedRulesEnabledFor } from "../led-rules/shared";
+import { isCollectionCopyRulesEnabledFor } from "../collections/cards-copy-counts";
 import { acquireHostScanLock, releaseHostScanLock } from "../../lib/scan-lock";
 import { activateScanCollection, activateScanPreset } from "../../lib/scan-targets";
 import { emitToOrg } from "../../lib/session-stream";
@@ -58,16 +60,23 @@ async function collectionBelongsToOrg(c: Context<AppEnv>, collectionGuid: string
   return (await loadCachedCollectionScope(c.get("jwtClaims"), c.get("orgId"), collectionGuid)) !== null;
 }
 
+async function scanHostContextFeatures(c: Context<AppEnv>): Promise<ScanHostContextFeatures> {
+  return {
+    isSorterLedsEnabled: await isSorterLedsEnabledFor(c),
+    isLedRulesEnabled: await isLedRulesEnabledFor(c),
+    isCollectionCopyRulesEnabled: await isCollectionCopyRulesEnabledFor(c),
+  };
+}
+
 export const scanHostRouter = new Hono<AppEnv>()
   .use("*", requireAuth, requireOrg, rejectWhileImpersonating)
   .post("/context", markRequestAsReadOnly, async (c) => {
     const body = await c.req.json<ScanHostContextRequest>();
     const orgId = c.get("orgId");
-    const isSorterLedsEnabled = await isSorterLedsEnabledFor(c);
-    const isLedRulesEnabled = await isLedRulesEnabledFor(c);
+    const features = await scanHostContextFeatures(c);
     try {
       const data = await authQuery(c.get("jwtClaims"), (tx) =>
-        loadScanHostContext(tx, orgId, body.collectionGuid, body.hardwareId, isSorterLedsEnabled, isLedRulesEnabled),
+        loadScanHostContext(tx, orgId, body.collectionGuid, body.hardwareId, features),
       );
       return c.json({ success: true, data });
     } catch (error) {
@@ -125,15 +134,14 @@ export const scanHostRouter = new Hono<AppEnv>()
   .post("/apply-target", async (c) => {
     const body = await c.req.json<ScanHostApplyTargetRequest>();
     const orgId = c.get("orgId");
-    const isSorterLedsEnabled = await isSorterLedsEnabledFor(c);
-    const isLedRulesEnabled = await isLedRulesEnabledFor(c);
+    const features = await scanHostContextFeatures(c);
     try {
       const data = await authQuery(c.get("jwtClaims"), async (tx) => {
         if (body.presetGuid && !(await activateScanPreset(tx, orgId, body.presetGuid)))
           throw new PiScanStartError("Preset not found.", "invalid", 400);
         if (body.activatesCollection && !(await activateScanCollection(tx, orgId, body.collectionGuid)))
           throw new PiScanStartError("Collection not found.", "invalid", 400);
-        return loadScanHostContext(tx, orgId, body.collectionGuid, body.hardwareId, isSorterLedsEnabled, isLedRulesEnabled);
+        return loadScanHostContext(tx, orgId, body.collectionGuid, body.hardwareId, features);
       });
       if (body.activatesCollection) emitToOrg(orgId, "collections_changed", { guid: body.collectionGuid });
       return c.json({ success: true, data });

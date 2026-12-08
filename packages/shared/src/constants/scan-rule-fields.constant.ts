@@ -18,6 +18,12 @@ export const SCAN_RULE_PRICE_CURRENCY_BY_FIELD: Readonly<Record<string, string>>
 export const SCAN_RULE_COLLECTOR_NUMBER_FIELD = "collectorNumberValue";
 export const SCAN_RULE_GAME_FIELD = "scanGame";
 export const SCAN_RULE_STAMP_FIELD = "scanStamp";
+export const SCAN_RULE_COLLECTION_PRINTING_COPIES_FIELD = "collectionPrintingCopies";
+export const SCAN_RULE_COLLECTION_NAME_COPIES_FIELD = "collectionNameCopies";
+export const SCAN_RULE_COLLECTION_COPY_FIELDS: ConditionField[] = [
+  SCAN_RULE_COLLECTION_PRINTING_COPIES_FIELD,
+  SCAN_RULE_COLLECTION_NAME_COPIES_FIELD,
+];
 
 export const SCAN_RULE_FOIL_VALUE = "foil";
 export const SCAN_RULE_NON_FOIL_VALUE = "nonfoil";
@@ -78,6 +84,8 @@ export const DEFAULT_SCAN_RULE_FIELD_LABELS = {
   nonFoilOption: "Non-foil",
   game: "Game",
   stamp: "Stamp",
+  collectionPrintingCopies: "Copies in collection (same printing)",
+  collectionNameCopies: "Copies in collection (same name)",
 };
 
 export const SCAN_RULE_FIELDS: ConditionField[] = [
@@ -89,4 +97,5 @@ export const SCAN_RULE_FIELDS: ConditionField[] = [
   SCAN_RULE_COLLECTOR_NUMBER_FIELD,
   SCAN_RULE_GAME_FIELD,
   SCAN_RULE_STAMP_FIELD,
+  ...SCAN_RULE_COLLECTION_COPY_FIELDS,
 ];

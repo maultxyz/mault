@@ -1,4 +1,5 @@
 import type { SourceCard } from "./card.interface";
+import type { CollectionCopyCounts } from "./scan-rule-fields.interface";
 import type { PickListMatch } from "./pick-list.interface";
 import type { ScanRouteReason } from "./scan-route-reason.interface";
 import type {
@@ -26,6 +27,7 @@ export interface ScanRoutingContext {
   binRoom: (binNumber: number) => number;
   createRuleId: () => string;
   startsStorageBatch?: (binNumber: number) => boolean;
+  collectionCopies?: (card: SourceCard) => CollectionCopyCounts | null;
 }
 
 export interface AutoAssignTarget {

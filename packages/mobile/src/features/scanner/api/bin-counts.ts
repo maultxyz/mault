@@ -1,5 +1,12 @@
 import { queryOptions } from "@tanstack/react-query";
-import type { BinCardCount, BinConfig, BinContentCard, BinWindow, Result } from "@magic-vault/shared";
+import type {
+  BinCardCount,
+  BinConfig,
+  BinContentCard,
+  BinWindow,
+  CollectionCopyCountsResponse,
+  Result,
+} from "@magic-vault/shared";
 import { apiGet, unwrap } from "@/lib/api/client";
 
 export function binWindowsOf(bins: BinConfig[]): BinWindow[] {
@@ -17,6 +24,12 @@ export function fetchBinContents(collectionGuid: string, bins: BinWindow[]): Pro
   const params = new URLSearchParams({ bins: JSON.stringify(bins) });
   return unwrap(
     apiGet<Result<BinContentCard[]>>(`/api/collections/${collectionGuid}/cards/bin-contents?${params}`),
+  );
+}
+
+export function fetchCollectionCopyCounts(collectionGuid: string): Promise<CollectionCopyCountsResponse> {
+  return unwrap(
+    apiGet<Result<CollectionCopyCountsResponse>>(`/api/collections/${collectionGuid}/cards/copy-counts`),
   );
 }
 

@@ -1014,6 +1014,10 @@
       "cardPrintingsTable": {
         "name": "Other printings table",
         "description": "Adds a table of every printing of a card with its price to the card details page on desktop. Selecting a row changes the copy to that printing, and hovering a thumbnail shows a larger image."
+      },
+      "collectionCopyRules": {
+        "name": "Collection copy rules",
+        "description": "Adds sorting rule conditions for how many copies of a card the collection already holds (same printing or same name), so extra copies can go to another bin. Works on the web, in the mobile app and on Raspberry Pi hosts."
       }
     }
   },

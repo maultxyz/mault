@@ -1014,6 +1014,10 @@
       "cardPrintingsTable": {
         "name": "Tabelle anderer Drucke",
         "description": "Fügt der Kartendetailseite am Desktop eine Tabelle aller Drucke einer Karte mit Preis hinzu. Eine Zeile auszuwählen ändert das Exemplar auf diesen Druck, und beim Überfahren eines Vorschaubilds erscheint ein größeres Bild."
+      },
+      "collectionCopyRules": {
+        "name": "Regeln für Kopien in der Sammlung",
+        "description": "Fügt Sortierregeln Bedingungen hinzu, wie viele Kopien einer Karte die Sammlung bereits enthält (gleicher Druck oder gleicher Name), damit weitere Kopien in ein anderes Fach gehen. Funktioniert im Web, in der mobilen App und auf Raspberry-Pi-Hosts."
       }
     }
   },

@@ -1014,6 +1014,10 @@
       "cardPrintingsTable": {
         "name": "Tableau des autres impressions",
         "description": "Ajoute à la page de détail d’une carte, sur ordinateur, un tableau de toutes ses impressions avec leur prix. Sélectionner une ligne change l’exemplaire pour cette impression, et survoler une miniature affiche une image plus grande."
+      },
+      "collectionCopyRules": {
+        "name": "Règles d’exemplaires dans la collection",
+        "description": "Ajoute aux règles de tri des conditions sur le nombre d’exemplaires d’une carte déjà présents dans la collection (même impression ou même nom), pour envoyer les exemplaires en trop dans un autre bac. Fonctionne sur le web, dans l’application mobile et sur les hôtes Raspberry Pi."
       }
     }
   },

@@ -43,6 +43,8 @@ import {
   getChaosBins,
   getRepackPackBins,
   hasMaxCopiesBins,
+  CollectionCopyCounter,
+  usesCollectionCopyRules,
   toRuleCard,
   UNMATCHED_PREVIEW_COUNT,
   withCardTags,
@@ -64,7 +66,10 @@ import {
 import { binsQueryOptions } from "@/features/bins/api/sort-bins";
 import { useBinRoutes } from "@/features/calibration/api/use-bin-routes";
 import { useDevice } from "@/features/calibration/api/use-device";
-import { loadBinContents } from "@/features/collections/api/collection-cards";
+import {
+  loadBinContents,
+  loadCollectionCopyCounts,
+} from "@/features/collections/api/collection-cards";
 import {
   confirmCollectionCard,
   identifyUnmatchedCard as identifyUnmatchedCardApi,
@@ -151,6 +156,8 @@ import { useIgnoreIrSensors } from "@/features/scanner/lib/ignore-ir-sensors";
 import { showScanGiftReveal } from "@/features/scanner/lib/scan-gift-reveal-store";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { useHandScanBins } from "@/features/scanner/lib/hand-scan";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { COLLECTION_COPY_RULES_FLAG } from "@/lib/constants/bins";
 
 const ScannedCardsContext = createContext<ScannedCardsContextValue | null>(
   null,
@@ -353,6 +360,8 @@ export function ScannedCardsProvider({
   const fieldDefinitionsRef = useRef(fieldDefinitions);
   const selectedSetRef = useRef(selectedSet);
   const binContentsRef = useRef<BinContentCard[]>([]);
+  const collectionCopiesRef = useRef<CollectionCopyCounter | null>(null);
+  const isCollectionCopyRulesEnabled = useFeatureFlag(COLLECTION_COPY_RULES_FLAG);
   const [ignoreIrSensors] = useIgnoreIrSensors();
   const [handScanBins] = useHandScanBins();
   const handScanBinsRef = useRef(handScanBins);
@@ -563,6 +572,8 @@ export function ScannedCardsProvider({
       createRuleId: () => crypto.randomUUID(),
       startsStorageBatch: (binNumber) =>
         storageBatchStartBinsRef.current.has(binNumber),
+      collectionCopies: (card) =>
+        collectionCopiesRef.current?.countsFor(card) ?? null,
     }),
     [countCardsLocally, isBinFullLocally, binRoomLocally],
   );
@@ -617,6 +628,8 @@ export function ScannedCardsProvider({
       const target = resolveCorrectedScanBin(ruleCard, currentBinNumber, {
         ...scanRoutingContext(),
         configs: rawBinConfigsRef.current,
+        collectionCopies: (card) =>
+          collectionCopiesRef.current?.otherCopiesOf(card) ?? null,
       });
       return target.autoAssignTarget
         ? { ...target, bin: applyAutoAssign(target.autoAssignTarget) }
@@ -784,6 +797,27 @@ export function ScannedCardsProvider({
       cancelled = true;
     };
   }, [activeCollection?.guid, needsBinContents, binContentsWindowsKey]);
+
+  const needsCollectionCopies =
+    isCollectionCopyRulesEnabled && usesCollectionCopyRules(binConfigs);
+
+  useEffect(() => {
+    collectionCopiesRef.current = null;
+    const guid = activeCollection?.guid;
+    if (!guid || !needsCollectionCopies) return;
+
+    const controller = new AbortController();
+    loadCollectionCopyCounts(guid, controller.signal)
+      .then((counts) => {
+        if (!controller.signal.aborted)
+          collectionCopiesRef.current = new CollectionCopyCounter(counts);
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted)
+          console.error("Failed to load collection copy counts:", err);
+      });
+    return () => controller.abort();
+  }, [activeCollection?.guid, needsCollectionCopies]);
 
   const matchedScanPlanInput = useCallback(
     ({
@@ -995,6 +1029,7 @@ export function ScannedCardsProvider({
             binContentsRef.current = binContentsRef.current.filter(
               (c) => c.scanId !== record.scanId,
             );
+            collectionCopiesRef.current?.untrack([record.scanId]);
             if (billingQueryKey) {
               queryClient.setQueryData(billingQueryKey, (old) =>
                 old
@@ -1147,6 +1182,7 @@ export function ScannedCardsProvider({
             );
           }
           if (decision.persistence.kind === "cards") {
+            collectionCopiesRef.current?.track(record.scanId, record.card);
             pendingScanCardsStore.add({
               scanId: record.scanId,
               collectionGuid: collection.guid,
@@ -1172,6 +1208,7 @@ export function ScannedCardsProvider({
             binContentsRef.current = binContentsRef.current.filter(
               (c) => c.scanId !== scanId,
             );
+            collectionCopiesRef.current?.untrack([scanId]);
             forgetPendingBinCard(scanId);
             pendingScanCardsStore.remove(scanId);
             const update = decision.pickListUpdate;
@@ -1610,6 +1647,7 @@ export function ScannedCardsProvider({
         });
         if (!result.success || !result.data) return false;
         const added = result.data;
+        collectionCopiesRef.current?.track(scanId, added.card);
         dropUnmatched(scanId);
         syncUnmatched(collection.guid);
         if (added.binNumber != null) {
@@ -1654,6 +1692,7 @@ export function ScannedCardsProvider({
   const promptAddedCardBin = useCallback(
     (collectionGuid: string, added: ScannedCard) => {
       if (activeCollectionRef.current?.guid !== collectionGuid) return false;
+      collectionCopiesRef.current?.track(added.scanId, added.card);
       const target = resolveCorrectedBin(
         toRuleCard(added.card, {
           isFoil: added.isFoil,
@@ -1682,6 +1721,7 @@ export function ScannedCardsProvider({
       binContentsRef.current = binContentsRef.current.filter(
         (c) => !idSet.has(c.scanId),
       );
+      collectionCopiesRef.current?.untrack(scanIds);
       removeFromCardPages(queryClient, collection.guid, idSet);
       const request =
         scanIds.length === 1
@@ -1718,6 +1758,7 @@ export function ScannedCardsProvider({
             binContentsRef.current = binContentsRef.current.filter(
               (c) => !idSet.has(c.scanId),
             );
+            collectionCopiesRef.current?.untrack(scanIds);
           }
           removeFromCardPages(queryClient, sourceCollectionGuid, idSet);
           return result.data.moved;
@@ -1753,6 +1794,9 @@ export function ScannedCardsProvider({
       const idSet = new Set(scanIds);
       const removedEntries = isActiveCollection
         ? binContentsRef.current.filter((c) => idSet.has(c.scanId))
+        : [];
+      const untrackedCopies = isActiveCollection
+        ? (collectionCopiesRef.current?.untrack(scanIds) ?? [])
         : [];
       if (isActiveCollection) {
         binContentsRef.current = binContentsRef.current.filter(
@@ -1793,6 +1837,8 @@ export function ScannedCardsProvider({
               ...binContentsRef.current,
               ...removedEntries,
             ];
+            for (const [untrackedScanId, untrackedCard] of untrackedCopies)
+              collectionCopiesRef.current?.track(untrackedScanId, untrackedCard);
             void invalidateCollectionCards(queryClient, collection.guid);
           },
         },
@@ -1841,6 +1887,10 @@ export function ScannedCardsProvider({
         isFoil: correctedFoilType !== null,
         foilType: correctedFoilType ?? undefined,
       };
+      if (collection) {
+        collectionCopiesRef.current?.remove(scanId, scan?.card);
+        collectionCopiesRef.current?.track(scanId, corrected);
+      }
       const applyCorrectedRuleCard = (ruleSourceCard: PlayingCardWithDistance) => {
         const ruleCard = toRuleCard(ruleSourceCard, correctedFinish);
         binContentsRef.current = binContentsRef.current.map((entry) =>

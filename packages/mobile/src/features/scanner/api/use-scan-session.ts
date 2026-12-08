@@ -31,6 +31,8 @@ import {
   getChaosBins,
   getRepackPackBins,
   hasMaxCopiesBins,
+  CollectionCopyCounter,
+  usesCollectionCopyRules,
   classifyFeedReply,
   classifyRouteReply,
   isFedEvent,
@@ -74,6 +76,7 @@ import { showScanGiftReveal } from "@/features/scanner/lib/scan-gift-reveal-stor
 import {
   binWindowsOf,
   fetchBinContents,
+  fetchCollectionCopyCounts,
   fetchBinCounts,
 } from "@/features/scanner/api/bin-counts";
 import {
@@ -82,6 +85,10 @@ import {
   markPickListFound,
   saveBinConfig,
 } from "@/features/rules/api/bin-sets";
+import {
+  useCollectionCopyRulesEnabled,
+  useWithCollectionCopyRuleFields,
+} from "@/features/rules/api/use-collection-copy-rule-fields";
 import { sendSortOnlyScan } from "@/features/scanner/api/scan-saves";
 import { gamesQueryOptions } from "@/features/games/api/games";
 import { usePendingSaves } from "@/features/scanner/api/use-pending-saves";
@@ -199,14 +206,18 @@ export function useScanSession({
     binConfigs: configs,
   });
   const { data: games = [] } = useQuery(gamesQueryOptions);
+  const withCollectionCopyRuleFields = useWithCollectionCopyRuleFields();
+  const isCollectionCopyRulesEnabled = useCollectionCopyRulesEnabled();
   const fieldDefinitions = useMemo(
     () =>
-      withScanRuleFields(
-        collection?.game?.fieldDefinitions ?? [],
-        collection?.game?.foilTypes ?? [],
-        collection?.game?.key,
-        undefined,
-        presetMatchedGameOptions(set, games),
+      withCollectionCopyRuleFields(
+        withScanRuleFields(
+          collection?.game?.fieldDefinitions ?? [],
+          collection?.game?.foilTypes ?? [],
+          collection?.game?.key,
+          undefined,
+          presetMatchedGameOptions(set, games),
+        ),
       ),
     [
       collection?.game?.fieldDefinitions,
@@ -214,6 +225,7 @@ export function useScanSession({
       collection?.game?.key,
       set,
       games,
+      withCollectionCopyRuleFields,
     ],
   );
   const playSoundForCard = useSoundRulePlayer(
@@ -225,6 +237,8 @@ export function useScanSession({
     fieldDefinitions,
   );
   const needsBinContents = !!set?.isRepackMode || hasMaxCopiesBins(configs);
+  const needsCollectionCopies =
+    isCollectionCopyRulesEnabled && usesCollectionCopyRules(configs);
   const collectionGuid = collection?.guid ?? null;
   const binCountWindowsKey = useMemo(
     () => JSON.stringify(binWindowsOf(configs)),
@@ -252,6 +266,8 @@ export function useScanSession({
   const sorterCardOrientationRef = useRef<Orientation | null>(null);
   const pendingDuplicateRef = useRef<IdentifyOutcome | null>(null);
   const binContentsRef = useRef<BinContentCard[]>([]);
+  const collectionCopiesRef = useRef<CollectionCopyCounter | null>(null);
+  const collectionCopiesLoadedRef = useRef(false);
   const locallyUpdatedConfigsRef = useRef<BinConfig[] | null>(null);
 
   const latest = {
@@ -492,6 +508,32 @@ export function useScanSession({
     };
   }, [collectionGuid, binContentsWindowsKey, needsBinContents, binDataReloadAttempt]);
 
+  useEffect(() => {
+    collectionCopiesRef.current = null;
+    collectionCopiesLoadedRef.current = !needsCollectionCopies;
+    if (!collectionGuid || !needsCollectionCopies) return;
+    let cancelled = false;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    void fetchCollectionCopyCounts(collectionGuid)
+      .then((counts) => {
+        if (cancelled) return;
+        collectionCopiesRef.current = new CollectionCopyCounter(counts);
+        collectionCopiesLoadedRef.current = true;
+      })
+      .catch((error: unknown) => {
+        console.warn("Loading collection copy counts failed, retrying", error);
+        if (!cancelled)
+          retryTimer = setTimeout(
+            () => setBinDataReloadAttempt((n) => n + 1),
+            BIN_DATA_RETRY_MS,
+          );
+      });
+    return () => {
+      cancelled = true;
+      if (retryTimer) clearTimeout(retryTimer);
+    };
+  }, [collectionGuid, needsCollectionCopies, binDataReloadAttempt]);
+
   const routeFor = useCallback(
     (binNumber: number): BinRoute =>
       routeForBin(binNumber, latestRef.current.binRoutes ?? []),
@@ -695,6 +737,7 @@ export function useScanSession({
       binContentsRef.current = binContentsRef.current.filter(
         (entry) => entry.scanId !== scanId,
       );
+      collectionCopiesRef.current?.untrack([scanId]);
       if (binNumber == null || countsLoad !== binCountsLoadRef.current) return;
       const count = binCountsRef.current.get(binNumber) ?? 0;
       binCountsRef.current.set(binNumber, Math.max(0, count - 1));
@@ -731,6 +774,7 @@ export function useScanSession({
       if (
         !binCountsLoadedRef.current ||
         !binContentsLoadedRef.current ||
+        !collectionCopiesLoadedRef.current ||
         ctx.binHeightsFailed
       ) {
         pause("bin-data-unavailable");
@@ -748,6 +792,8 @@ export function useScanSession({
         createRuleId: () => Crypto.randomUUID(),
         startsStorageBatch: (binNumber) =>
           storageBatchStartBinsRef.current.has(binNumber),
+        collectionCopies: (copy) =>
+          collectionCopiesRef.current?.countsFor(copy) ?? null,
       };
       const plan = prepareMatchedScanPlan(
         {
@@ -870,6 +916,8 @@ export function useScanSession({
           if (plan.action !== "route") return;
           if (plan.autoAssignTarget)
             applyAutoAssign(configs, plan.autoAssignTarget);
+          if (plan.persistence.kind === "cards")
+            collectionCopiesRef.current?.track(record.scanId, record.card);
           if (record.binNumber != null) {
             claimStorageBatchStart(
               storageBatchStartBinsRef.current,

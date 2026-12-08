@@ -13,6 +13,8 @@ import {
   presetMatchedGameOptions,
   reservePickListBins,
   toRuleCard,
+  usesCollectionCopyRules,
+  withCollectionCopyRuleFields,
   withScanRuleFields,
   type BinConfig,
   type BinDirection,
@@ -23,12 +25,19 @@ import { and, eq, inArray } from "drizzle-orm";
 import type { Transaction } from "../../db";
 import { collections, feederConfigs, games, orgSettings } from "../../db/schema";
 import { loadSets } from "../../routes/bins/shared";
-import { loadBinContents, loadBinCounts } from "../../routes/collections/cards-query";
+import {
+  loadBinContents,
+  loadBinCounts,
+  loadCollectionCopyCounts,
+} from "../../routes/collections/cards-query";
 import { toScanRegion } from "../../routes/org-settings/shared";
 import { loadSoundRules } from "../../routes/sounds/shared";
 import { loadLedRules } from "../../routes/led-rules/shared";
 import type { PiScanBinCard, PiScanRunContext } from "../interfaces/pi-scan";
-import type { ScanHostContextPayload } from "../interfaces/scan-host";
+import type {
+  ScanHostContextFeatures,
+  ScanHostContextPayload,
+} from "../interfaces/scan-host";
 import { PiScanStartError } from "../pi-scan/errors";
 
 function asDirection(value: string): BinDirection | null {
@@ -59,8 +68,7 @@ async function loadRunContext(
   orgId: string,
   collectionGuid: string,
   hardwareId: string,
-  isSorterLedsEnabled: boolean,
-  isLedRulesEnabled: boolean,
+  features: ScanHostContextFeatures,
 ): Promise<PiScanRunContext> {
   const [collection] = await tx
     .select({
@@ -181,13 +189,16 @@ async function loadRunContext(
           .from(games)
           .where(inArray(games.key, [collection.gameKey, ...matchGameKeys]))
       : [];
-  const fieldDefinitions = withScanRuleFields(
+  const scanRuleFields = withScanRuleFields(
     (collection.fieldDefinitions as FieldMeta[] | null) ?? [],
     foilTypes,
     collection.gameKey,
     undefined,
     presetMatchedGameOptions(active, matchedGames),
   );
+  const fieldDefinitions = features.isCollectionCopyRulesEnabled
+    ? withCollectionCopyRuleFields(scanRuleFields)
+    : scanRuleFields;
   const trackContents = active.isRepackMode || hasMaxCopiesBins(active.bins);
   const windows = trackContents
     ? active.bins
@@ -249,7 +260,7 @@ async function loadRunContext(
     feederCalibration: feeder ?? null,
     nudgeCalibration,
     soundRules,
-    ledRules: isLedRulesEnabled ? await loadLedRules(tx, orgId, collection.gameId) : [],
+    ledRules: features.isLedRulesEnabled ? await loadLedRules(tx, orgId, collection.gameId) : [],
     hardwareId,
     collectionId: collection.id,
     collectionName: collection.name,
@@ -261,7 +272,7 @@ async function loadRunContext(
     deviceGuid: device.guid,
     moduleCount: device.moduleCount,
     pipelinedFeed: device.pipelinedFeed,
-    ledBrightness: isSorterLedsEnabled
+    ledBrightness: features.isSorterLedsEnabled
       ? (device.ledBrightness ?? SORTER_LED_DEFAULT_BRIGHTNESS)
       : null,
     region: toScanRegion(device),
@@ -298,16 +309,14 @@ export async function loadScanHostContext(
   orgId: string,
   collectionGuid: string,
   hardwareId: string,
-  isSorterLedsEnabled: boolean,
-  isLedRulesEnabled: boolean,
+  features: ScanHostContextFeatures,
 ): Promise<ScanHostContextPayload> {
   const context = await loadRunContext(
     tx,
     orgId,
     collectionGuid,
     hardwareId,
-    isSorterLedsEnabled,
-    isLedRulesEnabled,
+    features,
   );
   const { counts, storageBatchStarts } = await loadFillCounts(
     tx,
@@ -319,5 +328,10 @@ export async function loadScanHostContext(
     heights: [...context.heights],
     counts: [...counts],
     storageBatchStarts: [...storageBatchStarts],
+    collectionCopyCounts:
+      features.isCollectionCopyRulesEnabled &&
+      usesCollectionCopyRules(context.configs)
+        ? await loadCollectionCopyCounts(tx, context.collectionId)
+        : null,
   };
 }

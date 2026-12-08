@@ -1,5 +1,6 @@
 import type {
   CardSearchEmbeddings,
+  CollectionCopyCountsResponse,
   PiScanPendingSave,
   PiScanSessionStartCode,
   PrintingMarkScanGrids,
@@ -10,12 +11,19 @@ import type { PiScanRunContext } from "./pi-scan";
 
 export type ScanHostContextPayload = Omit<
   PiScanRunContext,
-  "heights" | "counts" | "storageBatchStarts"
+  "heights" | "counts" | "storageBatchStarts" | "collectionCopies"
 > & {
+  collectionCopyCounts?: CollectionCopyCountsResponse | null;
   heights: [number, number][];
   counts: [number, number][];
   storageBatchStarts?: [number, number[]][];
 };
+
+export interface ScanHostContextFeatures {
+  isSorterLedsEnabled: boolean;
+  isLedRulesEnabled: boolean;
+  isCollectionCopyRulesEnabled: boolean;
+}
 
 export interface ScanHostContextRequest {
   collectionGuid: string;

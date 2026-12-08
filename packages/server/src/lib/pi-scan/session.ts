@@ -822,6 +822,7 @@ function routingContext(
         : capacity(bin)! - (context.counts.get(bin) ?? 0),
     createRuleId: randomUUID,
     startsStorageBatch: (bin) => storageBatchStartBins.has(bin),
+    collectionCopies: (card) => context.collectionCopies?.countsFor(card) ?? null,
   };
 }
 
@@ -1049,6 +1050,8 @@ async function processMatched(
       savedCard(session, prefetch.hasPending);
       context.counts.set(binNumber, (context.counts.get(binNumber) ?? 0) + 1);
       if (decision.binContent) context.contents.push(decision.binContent);
+      if (decision.persistence.kind === "cards")
+        context.collectionCopies?.track(decision.record.scanId, decision.record.card);
       session.cardsScanned += 1;
       const clipGuid = selectScanSound(
         decision.ruleCard,

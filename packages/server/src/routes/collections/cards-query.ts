@@ -12,6 +12,7 @@ import {
   type CardFilters,
   type CardStatsAggregate,
   type CollectionCardsQuery,
+  type CollectionCopyCountsResponse,
   type FieldMeta,
   type GroupedScannedCard,
   type OrgPricing,
@@ -1283,4 +1284,32 @@ export async function loadBinContents(
     foilType: row.foil_type ?? undefined,
   }));
   return hydrateSavedScans(collection, contents, { includeRaw: true });
+}
+
+export async function loadCollectionCopyCounts(
+  tx: Transaction,
+  collectionId: number,
+): Promise<CollectionCopyCountsResponse> {
+  const result = await tx.execute(sql`
+    SELECT cc.card_id, cc.card_name, GROUPING(cc.card_id) = 1 AS is_name_count,
+      count(*)::int AS copies
+    FROM collection_cards cc
+    WHERE cc.collection_id = ${collectionId}
+    GROUP BY GROUPING SETS ((cc.card_id), (cc.card_name))
+  `);
+  const rows = result.rows as unknown as {
+    card_id: string | null;
+    card_name: string | null;
+    is_name_count: boolean;
+    copies: number;
+  }[];
+  const counts: CollectionCopyCountsResponse = { printings: [], names: [] };
+  for (const row of rows) {
+    if (row.is_name_count) {
+      if (row.card_name) counts.names.push([row.card_name, row.copies]);
+    } else if (row.card_id) {
+      counts.printings.push([row.card_id, row.copies]);
+    }
+  }
+  return counts;
 }

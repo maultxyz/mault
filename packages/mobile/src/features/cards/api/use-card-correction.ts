@@ -3,10 +3,12 @@ import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
 import * as Crypto from "expo-crypto";
 import {
+  CollectionCopyCounter,
   correctedScanFoilType,
   releasedPickListNameAfterCorrection,
   resolveCorrectedScanBin,
   toRuleCard,
+  usesCollectionCopyRules,
   withRawCardDataForRules,
   type AutoAssignTarget,
   type BinConfig,
@@ -17,6 +19,8 @@ import {
 import { invalidateCollectionCards, updateCollectionCard } from "@/features/collections/api/collection-cards";
 import { binSetsQueryOptions } from "@/features/devices/api/devices";
 import { getCardById } from "@/features/scanner/api/card-search";
+import { fetchCollectionCopyCounts } from "@/features/scanner/api/bin-counts";
+import { useCollectionCopyRulesEnabled } from "@/features/rules/api/use-collection-copy-rule-fields";
 import { orgSettingsQueryOptions } from "@/features/org/api/org-settings";
 import { markPickListFound, saveBinConfig } from "@/features/rules/api/bin-sets";
 import { useRulesData } from "@/features/rules/api/use-rules-data";
@@ -67,7 +71,23 @@ export function useCardCorrection(guid: string): CardCorrection {
   const shouldPromptMove = (entry: ScannedCard) =>
     promptEnabled && entry.binNumber != null && rules.collection?.guid === guid;
 
-  const promptMove = (entry: ScannedCard, card: PlayingCard, ruleCard: PlayingCard) => {
+  const isCollectionCopyRulesEnabled = useCollectionCopyRulesEnabled();
+  const loadCollectionCopies = (): Promise<CollectionCopyCounter | null> =>
+    isCollectionCopyRulesEnabled && usesCollectionCopyRules(rules.bins)
+      ? fetchCollectionCopyCounts(guid)
+          .then((counts) => new CollectionCopyCounter(counts))
+          .catch((error: unknown) => {
+            console.warn("Loading collection copy counts failed", error);
+            return null;
+          })
+      : Promise.resolve(null);
+
+  const promptMove = (
+    entry: ScannedCard,
+    card: PlayingCard,
+    ruleCard: PlayingCard,
+    collectionCopies: CollectionCopyCounter | null,
+  ) => {
     const currentBin = entry.binNumber;
     if (!shouldPromptMove(entry) || currentBin == null) return;
     const routingContext: ScanRoutingContext = {
@@ -79,6 +99,7 @@ export function useCardCorrection(guid: string): CardCorrection {
       isBinFull: () => false,
       binRoom: () => Number.POSITIVE_INFINITY,
       createRuleId: () => Crypto.randomUUID(),
+      collectionCopies: (copy) => collectionCopies?.otherCopiesOf(copy) ?? null,
     };
     const corrected = resolveCorrectedScanBin(ruleCard, currentBin, routingContext);
     if (corrected.bin && corrected.autoAssignTarget) saveAutoAssign(corrected.bin, corrected.autoAssignTarget);
@@ -138,6 +159,7 @@ export function useCardCorrection(guid: string): CardCorrection {
       if (!shouldPromptMove(entry)) return;
       const ruleSourceCard = await ruleSourceCardOf(card, "Loading the corrected card's game fields failed");
       const correctedFoilType = correctedScanFoilType(card, entry, card.gameKey);
+      const collectionCopies = await loadCollectionCopies();
       promptMove(
         entry,
         card,
@@ -145,11 +167,13 @@ export function useCardCorrection(guid: string): CardCorrection {
           { ...ruleSourceCard, distance: 0, confidence: 1 },
           { isFoil: correctedFoilType !== null, foilType: correctedFoilType },
         ),
+        collectionCopies,
       );
     },
     promptAfterScanStateEdit: async (editedEntry) => {
       if (!shouldPromptMove(editedEntry) || editedEntry.storageLocation) return;
       const ruleSourceCard = await ruleSourceCardOf(editedEntry.card, "Loading the edited card's game fields failed");
+      const collectionCopies = await loadCollectionCopies();
       promptMove(
         editedEntry,
         editedEntry.card,
@@ -158,6 +182,7 @@ export function useCardCorrection(guid: string): CardCorrection {
           foilType: editedEntry.foilType ?? null,
           stamp: editedEntry.stamp ?? null,
         }),
+        collectionCopies,
       );
     },
     isPending: correction.isPending,

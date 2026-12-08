@@ -1600,6 +1600,10 @@
     "autoCheckCheckingCard": "Vérification de cette carte"
   },
   "rules": {
+    "scanRuleFields": {
+      "collectionPrintingCopies": "Exemplaires dans la collection (même impression)",
+      "collectionNameCopies": "Exemplaires dans la collection (même nom)"
+    },
     "transferFile": {
       "copy": "Copier les règles",
       "export": "Exporter les règles",
