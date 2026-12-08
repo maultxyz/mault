@@ -1,4 +1,11 @@
 {
+  "quickActions": {
+    "scan": "Scan",
+    "addCard": "Add a card",
+    "trade": "New trade"
+  },
+  "jumpBackIn": "Jump back in",
+  "seeAllCollections": "See all",
   "title": "Home",
   "hero": {
     "value": "Collection value",
@@ -66,7 +73,35 @@
       "value": "Value",
       "change": "Change"
     },
-    "noChange": "No history yet"
+    "noChange": "No history yet",
+    "collectionsCount_one": "{{count, compact}} collection",
+    "collectionsCount_other": "{{count, compact}} collections",
+    "sortLabel": "Sort collections by",
+    "sortOptions": {
+      "recent": "Recently updated",
+      "name": "Name",
+      "value": "Value",
+      "cards": "Card count"
+    },
+    "addedToday_one": "+{{count, compact}} today",
+    "addedToday_other": "+{{count, compact}} today",
+    "updatedAgo": "Updated {{time}}",
+    "scannedToday_one": "{{count, compact}} scanned today",
+    "scannedToday_other": "{{count, compact}} scanned today",
+    "select": "Select",
+    "doneSelecting": "Done",
+    "relativeTime": {
+      "justNow": "just now",
+      "minutes_one": "{{count}} min ago",
+      "minutes_other": "{{count}} min ago",
+      "hours_one": "{{count}} h ago",
+      "hours_other": "{{count}} h ago",
+      "days_one": "{{count}} day ago",
+      "days_other": "{{count}} days ago",
+      "weeks_one": "{{count}} week ago",
+      "weeks_other": "{{count}} weeks ago",
+      "date": "on {{date}}"
+    }
   },
   "setupChecklist": {
     "title": "Get set up",

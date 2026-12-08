@@ -10,8 +10,8 @@ import {
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { ListGroup } from "@/components/ui/list-group";
-import { SectionHeader } from "@/components/ui/section-header";
 import { tradeLinkLookingForQueryOptions } from "@/features/looking-for/api/looking-for-list";
+import { useTradeDraft } from "@/features/trade-offers/api/use-trade-draft";
 import { TradeCardRow } from "@/features/trade-offers/components/trade-card-row";
 import { addOfferedCard } from "@/features/trade-offers/lib/trade-draft";
 import { SPACING } from "@/lib/constants/theme";
@@ -20,7 +20,13 @@ import type { TradeLookingForSectionProps } from "@/lib/interfaces/looking-for";
 export function TradeLookingForSection({ link }: TradeLookingForSectionProps) {
   const { t } = useTranslation();
   const { data: cards = [] } = useQuery(tradeLinkLookingForQueryOptions(link));
+  const draft = useTradeDraft();
   if (cards.length === 0) return null;
+
+  const offeredQuantityOf = (card: LookingForCard) =>
+    draft.offered
+      .filter((entry) => lookingForCardKey(entry) === lookingForCardKey(card))
+      .reduce((sum, entry) => sum + entry.quantity, 0);
 
   const addToOffer = (card: LookingForCard) => {
     addOfferedCard({ ...card, condition: DEFAULT_CARD_CONDITION, isFoil: false });
@@ -29,29 +35,36 @@ export function TradeLookingForSection({ link }: TradeLookingForSectionProps) {
 
   return (
     <View style={{ gap: SPACING.sm }}>
-      <SectionHeader title={t("lookingFor.guest.title")} />
-      <AppText size="xs" tone="secondary">
+      <AppText size="sm" tone="secondary">
         {t("lookingFor.guest.description")}
       </AppText>
       <ListGroup>
-        {cards.map((card) => (
-          <TradeCardRow
-            key={lookingForCardKey(card)}
-            name={card.name}
-            subtitle={lookingForCardSubtitle(card)}
-            imageUrl={card.imageUrl}
-            right={
-              <Button
-                size="sm"
-                variant="secondary"
-                icon="plus"
-                label={t("lookingFor.guest.addToOffer")}
-                accessibilityLabel={t("lookingFor.guest.addToOfferNamed", { name: card.name })}
-                onPress={() => addToOffer(card)}
-              />
-            }
-          />
-        ))}
+        {cards.map((card) => {
+          const offeredQuantity = offeredQuantityOf(card);
+          return (
+            <TradeCardRow
+              key={lookingForCardKey(card)}
+              name={card.name}
+              subtitle={
+                offeredQuantity > 0
+                  ? `${lookingForCardSubtitle(card)} · ${t("lookingFor.guest.inOffer", { count: offeredQuantity })}`
+                  : lookingForCardSubtitle(card)
+              }
+              selected={offeredQuantity > 0}
+              imageUrl={card.imageUrl}
+              right={
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  icon="plus"
+                  label={t("lookingFor.guest.addToOffer")}
+                  accessibilityLabel={t("lookingFor.guest.addToOfferNamed", { name: card.name })}
+                  onPress={() => addToOffer(card)}
+                />
+              }
+            />
+          );
+        })}
       </ListGroup>
     </View>
   );

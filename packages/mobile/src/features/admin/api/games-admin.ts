@@ -2,6 +2,8 @@ import { queryOptions } from "@tanstack/react-query";
 import type { Game, GameInput, Result } from "@magic-vault/shared";
 import { apiGet, apiRequest, unwrap } from "@/lib/api/client";
 import { ADMIN_CARDS_QUERY_KEY, ADMIN_FAILURE_STATUSES_WITH_MESSAGE } from "@/lib/constants/admin-cards";
+import { ApiResultError } from "@/lib/api/api-result-error";
+import { API_RESULT_DEFAULT_MESSAGE } from "@/lib/constants/errors";
 
 export const gameKeyAvailabilityQueryOptions = (gameKey: string, enabled: boolean) =>
   queryOptions({
@@ -33,5 +35,5 @@ export async function deleteGame(gameGuid: string): Promise<void> {
     method: "DELETE",
     acceptStatuses: ADMIN_FAILURE_STATUSES_WITH_MESSAGE,
   });
-  if (!result.success) throw new Error(result.message ?? "Request failed.");
+  if (!result.success) throw new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
 }

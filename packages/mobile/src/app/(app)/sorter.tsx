@@ -29,6 +29,7 @@ import { BUSY_PHASES, PHASE_TONES } from "@/lib/constants/sorter";
 import { SPACING } from "@/lib/constants/theme";
 import { MIN_TOUCH_TARGET } from "@/lib/constants/ui";
 import type { ManualSorterCommand } from "@/lib/interfaces/sorter";
+import { errorMessageWithReason } from "@/lib/error-reason";
 
 export default function SorterScreen() {
   const { t } = useTranslation();
@@ -47,7 +48,7 @@ export default function SorterScreen() {
   const removeSorter = useMutation({
     mutationFn: deleteDevice,
     onSuccess: () => showToast({ message: t("sorter.saved.deleted"), tone: "success" }),
-    onError: () => showToast({ message: t("sorter.saved.deleteFailed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("sorter.saved.deleteFailed"), error, t), tone: "destructive" }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["devices"] }),
   });
   const isFocused = useIsFocused();
@@ -280,6 +281,23 @@ export default function SorterScreen() {
         </>
       ) : (
         <>
+          {wifiSorters.length > 0 ? (
+            <View style={{ gap: SPACING.sm }}>
+              <SectionHeader title={t("sorter.overWifi")} />
+              <ListGroup>
+                {wifiSorters.map((wifi) => (
+                  <ListRow
+                    key={wifi.guid}
+                    icon="wifi"
+                    title={wifi.name}
+                    subtitle={t(`sorter.wifiStatus.${!wifi.online ? "offline" : wifi.inUse ? "inUse" : "online"}`)}
+                    disabled={busy || !wifi.online || wifi.inUse}
+                    onPress={() => void sorter.connectCloud(wifi.guid)}
+                  />
+                ))}
+              </ListGroup>
+            </View>
+          ) : null}
           <Button
             size="lg"
             icon="bluetooth"
@@ -364,23 +382,6 @@ export default function SorterScreen() {
                         />
                       </View>
                     }
-                  />
-                ))}
-              </ListGroup>
-            </View>
-          ) : null}
-          {wifiSorters.length > 0 ? (
-            <View style={{ gap: SPACING.sm }}>
-              <SectionHeader title={t("sorter.overWifi")} />
-              <ListGroup>
-                {wifiSorters.map((wifi) => (
-                  <ListRow
-                    key={wifi.guid}
-                    icon="wifi"
-                    title={wifi.name}
-                    subtitle={t(`sorter.wifiStatus.${!wifi.online ? "offline" : wifi.inUse ? "inUse" : "online"}`)}
-                    disabled={busy || !wifi.online || wifi.inUse}
-                    onPress={() => void sorter.connectCloud(wifi.guid)}
                   />
                 ))}
               </ListGroup>

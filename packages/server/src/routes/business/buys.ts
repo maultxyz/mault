@@ -40,6 +40,7 @@ import { inventoryCardSql } from "../../lib/inventory-sql";
 import { createOrgReadCache } from "../../lib/org-read-cache";
 import { loadOrgPricing } from "../../lib/price-source";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import { containsLikePattern, parseBusinessListSearch } from "../../lib/business-list-search";
 import { isUuid } from "../collections/cards-query";
 import { businessQuery, notFound, pricingCurrency } from "./shared";
 import type { BusinessResult, SaleQueryRow } from "../../lib/interfaces/business";
@@ -130,6 +131,13 @@ function salesFilters(c: Context<AppEnv>, orgId: string, buyLotId: number | null
     conditions.push(sql`cs.sold_at < (${to}::date + interval '1 day')`);
   }
   if (buyLotId !== null) conditions.push(sql`cs.intake_lot_id = ${buyLotId}`);
+  const search = parseBusinessListSearch(c);
+  if (search) {
+    const pattern = containsLikePattern(search);
+    conditions.push(
+      sql`(cs.card_name ILIKE ${pattern} OR cs.set_code ILIKE ${pattern} OR cs.collector_number ILIKE ${pattern})`,
+    );
+  }
   return sql.join(conditions, sql` AND `);
 }
 
@@ -152,6 +160,10 @@ function toSaleRow(row: SaleQueryRow, canViewCosts: boolean): SaleRow {
   return {
     guid: row.guid,
     soldAt: new Date(row.sold_at).toISOString(),
+    cardId: row.card_id,
+    gameKey: row.game_key,
+    lang: row.lang,
+    imageUrl: row.image_url,
     cardName: row.card_name,
     setCode: row.set_code,
     collectorNumber: row.collector_number,
@@ -169,11 +181,13 @@ function toSaleRow(row: SaleQueryRow, canViewCosts: boolean): SaleRow {
 }
 
 const SALE_SELECT = sql`
-  SELECT cs.guid::text AS guid, cs.sold_at, cs.card_name, cs.set_code, cs.collector_number,
+  SELECT cs.guid::text AS guid, cs.sold_at, cs.card_id, cs.game_key, cs.lang, cat.image_small AS image_url,
+    cs.card_name, cs.set_code, cs.collector_number,
     cs.is_foil, cs.condition, cs.sale_price, cs.acquisition_cost, cs.currency,
     cs.collection_name, cs.order_id, il.guid::text AS buy_guid, il.customer_name AS buy_name
   FROM card_sales cs
-  LEFT JOIN intake_lots il ON il.id = cs.intake_lot_id`;
+  LEFT JOIN intake_lots il ON il.id = cs.intake_lot_id
+  LEFT JOIN cards cat ON cat.game_key = cs.game_key AND cat.lang = cs.lang AND cat.card_id = cs.card_id`;
 
 function salesAccessResult(access: {
   isLocked: boolean;

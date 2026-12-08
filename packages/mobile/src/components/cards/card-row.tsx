@@ -5,6 +5,7 @@ import { AppText } from "@/components/ui/app-text";
 import { CheckboxIndicator } from "@/components/ui/checkbox-indicator";
 import { Pill } from "@/components/ui/pill";
 import { useTheme } from "@/hooks/use-theme";
+import { longPressProps } from "@/lib/long-press";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import { LIST_ROW_MIN_HEIGHT } from "@/lib/constants/ui";
 import type { CardRowProps } from "@/lib/interfaces/ui";
@@ -22,6 +23,8 @@ export function CardRow({
   checked,
   onPress,
   onPressIn,
+  onLongPress,
+  longPressLabel,
 }: CardRowProps) {
   const { t } = useTranslation();
   const colors = useTheme();
@@ -43,6 +46,7 @@ export function CardRow({
       disabled={!onPress}
       onPress={onPress}
       onPressIn={onPressIn}
+      {...longPressProps(onLongPress, longPressLabel)}
       style={({ pressed }) => ({
         flexDirection: "row",
         alignItems: "center",

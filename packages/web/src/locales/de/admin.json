@@ -941,7 +941,7 @@
       },
       "mobileSetupGuide": {
         "name": "Einrichtungshilfe auf dem Handy",
-        "description": "Einrichtungsassistent, der neuen Organisationen ohne Karten einmal auf dem Handy (mobile App und mobiles Web) angezeigt wird: Begrüßung, erste Sammlung, Kamerazugriff, dann der Scan-Tab. Neu starten über Mehr > Einrichtungshilfe."
+        "description": "Einrichtungsassistent, der neuen Organisationen ohne Karten einmal auf dem Handy (mobile App und mobiles Web) angezeigt wird: Begrüßung, erste Sammlung, Kamerazugriff, dann der Scan-Tab. Neu starten über das Menü > Einrichtungshilfe."
       },
       "missingNumbersAsZero": {
         "name": "Fehlende Zahlen zählen als 0",

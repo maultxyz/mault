@@ -19,7 +19,10 @@ import {
   storagePickListRequestSchema,
   toCardCondition,
   type FieldMeta,
-  type PagedList,
+  type StorageLocationPage,
+  parseStorageLocationSort,
+  STORAGE_LOCATION_SORT_PARAM,
+  STORAGE_LOCATION_SUMMARY_PARAM,
   type PlayingCardWithDistance,
   type StorageLocation,
   type StorageLocationCard,
@@ -97,6 +100,7 @@ import {
   loadStorageLocationExportCards,
   loadStorageLocationExportSummary,
   loadLocations,
+  loadStorageLocationsSummary,
   locationNameTaken,
   orderedLocationGuids,
   parseLocationName,
@@ -128,7 +132,7 @@ const storageLocationListCache = createOrgReadCache<StorageLocation[]>(
   STORAGE_LOCATION_LIST_CACHE_MAX_ENTRIES,
 );
 
-const storageLocationPageCache = createOrgReadCache<PagedList<StorageLocation>>(
+const storageLocationPageCache = createOrgReadCache<StorageLocationPage>(
   "org.storageLocationPage",
   STORAGE_LOCATION_LIST_CACHE_TTL_MS,
   STORAGE_LOCATION_LIST_CACHE_MAX_ENTRIES,
@@ -161,23 +165,32 @@ const router = new Hono<AppEnv>()
     const orgId = c.get("orgId");
     const jwtClaims = c.get("jwtClaims");
     const params = parsePageParams(c);
+    const sort = parseStorageLocationSort(c.req.query(STORAGE_LOCATION_SORT_PARAM));
+    const includesSummary = c.req.query(STORAGE_LOCATION_SUMMARY_PARAM) === "true";
     const pageVariantKey = JSON.stringify([
       params.page,
       params.pageSize,
       params.selected,
+      sort,
+      includesSummary,
     ]);
     const data = await storageLocationPageCache.get(orgId, pageVariantKey, () =>
-      authQuery(jwtClaims, async (tx): Promise<PagedList<StorageLocation>> => {
+      authQuery(jwtClaims, async (tx): Promise<StorageLocationPage> => {
         const window = resolvePageWindow(
           params,
-          await orderedLocationGuids(tx, orgId),
+          await orderedLocationGuids(tx, orgId, sort),
         );
-        return {
-          items: await loadLocations(tx, orgId, window.guids),
+        const items = await loadLocations(tx, orgId, window.guids);
+        const itemsByGuid = new Map(items.map((item) => [item.guid, item]));
+        const page = {
+          items: window.guids.flatMap((guid) => itemsByGuid.get(guid) ?? []),
           total: window.total,
           page: window.page,
           pageSize: window.pageSize,
         };
+        return includesSummary
+          ? { ...page, summary: await loadStorageLocationsSummary(tx, orgId) }
+          : page;
       }),
     );
     return c.json({ success: true, data });

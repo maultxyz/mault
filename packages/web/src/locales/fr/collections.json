@@ -130,6 +130,18 @@
       "emptyFailed_other": "{{count}} collections sur {{total}} n'ont pas pu être vidées"
     }
   },
+  "quickFilters": {
+    "played": "Jouée",
+    "playedDescription": "Jouée, en dessous de Near Mint",
+    "set": "Édition",
+    "rarity": "Rareté",
+    "pickerSelected": "{{label}} : {{count}}",
+    "pickerLabel": "Filtre {{title}}, {{label}}"
+  },
+  "mostValuable": {
+    "label": "Top : {{name}}, {{price}}",
+    "a11y": "Carte la plus chère : {{name}}, {{price}}. Lance une recherche."
+  },
   "emptyChoice": {
     "title": "Vider {{name}}",
     "titleBulk": "Vider {{count}} collections",

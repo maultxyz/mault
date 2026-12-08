@@ -5,15 +5,19 @@ import { useTranslation } from "react-i18next";
 import { useRarityGameKey } from "@/hooks/use-rarity-game-key";
 import { raritySwatch } from "@/lib/card-swatches";
 
-export function CardDetailsList({ card }: CardDetailsListProps) {
+export function CardDetailsList({ card, showsName = true }: CardDetailsListProps) {
   const { t } = useTranslation("cards");
   const rarityGameKey = useRarityGameKey();
 
   return (
     <>
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1.5 text-sm">
-        <dt className="text-foreground/70">{t("cardDetailPanel.name")}</dt>
-        <dd>{card.name}</dd>
+        {showsName && (
+          <>
+            <dt className="text-foreground/70">{t("cardDetailPanel.name")}</dt>
+            <dd>{card.name}</dd>
+          </>
+        )}
         <dt className="text-foreground/70">{t("cardDetailPanel.set")}</dt>
         <dd>
           {`${card.setName} (${card.set.toUpperCase()}) #${card.collectorNumber}`}

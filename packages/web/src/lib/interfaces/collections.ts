@@ -1,4 +1,4 @@
-import type { ScanLockInfo } from "@magic-vault/shared";
+import type { CardFilters, ScanLockInfo } from "@magic-vault/shared";
 import type { CollectionChangeSummary, LibraryValueMode } from "@/lib/interfaces/library";
 import type {
   CreateCollectionFormValues,
@@ -87,6 +87,18 @@ export interface CollectionPreviewStackProps {
   images: string[];
 }
 
+export type CollectionBulkAction = "empty" | "delete";
+
+export interface CollectionSelectionIslandProps {
+  selectedCount: number;
+  allVisibleSelected: boolean;
+  disabled: boolean;
+  onToggleAllVisible: () => void;
+  onClear: () => void;
+  onEmpty: () => void;
+  onDelete: () => void;
+}
+
 export interface CollectionTarget {
   guid: string;
   name: string;
@@ -134,4 +146,17 @@ export interface CollectionGameBadgeProps {
 
 export interface CollectionCardsSummaryOptions {
   isEnabled?: boolean;
+}
+
+export interface MobileCardQuickFilterChipsProps {
+  filters: CardFilters;
+  onFiltersChange: (filters: CardFilters) => void;
+  sets: { code: string; name: string; count: number }[];
+  rarities: { key: string; label: string; count: number }[];
+}
+
+export interface MostValuableCardButtonProps {
+  name: string;
+  price: number;
+  onSearch: (name: string) => void;
 }

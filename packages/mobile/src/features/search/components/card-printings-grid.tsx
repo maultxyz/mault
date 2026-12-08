@@ -46,6 +46,7 @@ export function CardPrintingsGrid({ game, openedCardId, selectedCardId, onSelect
               label={t("recovery.retry")}
               loading={printingsQuery.isFetching}
               onPress={() => void printingsQuery.refetch()}
+          error={printingsQuery.error}
             />
           }
         />

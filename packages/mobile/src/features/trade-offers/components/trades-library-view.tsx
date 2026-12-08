@@ -3,6 +3,7 @@ import {
   formatPrice,
   isTradeOfferBeingPicked,
   PRICE_SOURCE_FIELDS,
+  summarizeOpenTradeOffers,
   type TradeOffer,
 } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
@@ -203,6 +204,21 @@ export function TradesLibraryView({ title, viewSwitcher }: LibraryViewProps) {
   const receivedOffers = useQuery(tradeOffersQueryOptions(orgId));
   const sentOffers = useQuery(outgoingTradeOffersQueryOptions(userId));
   const visibleOffers = box === "sent" ? sentOffers : box === "reservations" ? myReservations : receivedOffers;
+  const openSummary = summarizeOpenTradeOffers(receivedOffers.data ?? []);
+  const receivedSummary =
+    openSummary.openCount > 0
+      ? [
+          t("tradeOffers.library.summary.open", { count: openSummary.openCount }),
+          ...openSummary.offeredValues.map(({ currency, value }) =>
+            t("tradeOffers.library.summary.offered", { value: formatCompactPriceInCurrency(value, currency) }),
+          ),
+          openSummary.pickingCount > 0
+            ? t("tradeOffers.library.summary.picking", { count: openSummary.pickingCount })
+            : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : null;
   const [newTradeSheet, setNewTradeSheet] = useState<NewTradeSheet | null>(null);
 
   return (
@@ -229,6 +245,11 @@ export function TradesLibraryView({ title, viewSwitcher }: LibraryViewProps) {
         value={box}
         onChange={setBox}
       />
+      {box === "received" && receivedSummary ? (
+        <AppText size="sm" tone="secondary" accessibilityLiveRegion="polite">
+          {receivedSummary}
+        </AppText>
+      ) : null}
       {box === "sent" ? (
         <>
           <StatusMessagesSwitch kind="tradeOffers" />

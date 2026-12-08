@@ -181,6 +181,7 @@ export default function ProfileScreen() {
                 tone="destructive"
                 title={t("account.profile.sessions.loadFailed")}
                 action={<Button size="sm" variant="secondary" label={t("recovery.retry")} onPress={() => void sessions.refetch()} />}
+                error={sessions.error}
               />
             ) : null}
             {sessions.isPending ? (

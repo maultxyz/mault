@@ -66,7 +66,7 @@ export default function ChangeEmailScreen() {
         }
       >
         {emailChange.isError ? (
-          <Callout tone="destructive" title={t("account.profile.email.updateFailed")} />
+          <Callout tone="destructive" title={t("account.profile.email.updateFailed")} error={emailChange.error} />
         ) : null}
         <ListGroup>
           <ListRow title={t("account.profile.email.heading")} value={user?.email ?? ""} />

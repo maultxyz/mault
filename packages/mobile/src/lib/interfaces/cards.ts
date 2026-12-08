@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { ImageProps } from "expo-image";
 import type { CARD_DETAIL_MENU_SHEETS } from "@/lib/constants/cards";
+import type { IconName } from "@/lib/interfaces/ui";
 import type {
   CardCondition,
   CardTag,
@@ -174,8 +175,46 @@ export interface OcrRegionCropsProps {
 }
 
 export interface CardDetailSkeletonProps {
-  showsCapturedScan: boolean;
-  showsAttributePills?: boolean;
+  variant: CardDetailSkeletonVariant;
+}
+
+export type CardDetailSkeletonVariant = "copy" | "catalog";
+
+export interface CardDetailStatus {
+  key: string;
+  icon: IconName;
+  label: string;
+  tone: CardDetailStatusTone;
+}
+
+export type CardDetailStatusTone = "warning" | "success" | "info" | "secondary";
+
+export interface CardDetailHeaderThumbnail {
+  imageUrl: string | null;
+  placeholderUrl?: string | null;
+  accessibilityLabel: string;
+  onPress?: () => void;
+}
+
+export interface CardDetailHeaderLocation {
+  icon: IconName;
+  label: string;
+  accessibilityLabel?: string;
+}
+
+export interface CardDetailHeaderProps {
+  name: string;
+  printing?: string | null;
+  subtitle?: string | null;
+  price?: number | null;
+  showsPrice: boolean;
+  location?: CardDetailHeaderLocation | null;
+  statuses: CardDetailStatus[];
+  thumbnail?: CardDetailHeaderThumbnail | null;
+}
+
+export interface CardDetailStatusLineProps {
+  statuses: CardDetailStatus[];
 }
 
 export interface CardDetailTitleBlockProps {
@@ -196,6 +235,7 @@ export interface CardImageViewerImage {
   imageUrl: string | null;
   placeholderUrl?: string | null;
   accessibilityLabel: string;
+  onDownload?: () => void;
 }
 
 export interface CardImageViewerProps {
@@ -215,11 +255,11 @@ export interface CardDetailInfoSectionsProps {
   card: PlayingCard;
   gameKey?: string | null;
   lang?: string | null;
-  binNumber?: number;
   isFoil: boolean;
   foilType?: string | null;
   stamp?: string | null;
   condition?: CardCondition | null;
+  pricingSection?: ReactNode;
 }
 
 export interface SkeletonTextLineProps {

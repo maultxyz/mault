@@ -119,6 +119,7 @@ export const BADGE_RADIUS = RADIUS.full;
 export const CARD_ART_RADIUS = 12;
 export const SURFACE_RADIUS = 22;
 export const CARD_THUMBNAIL_RADIUS = 4;
+export const CARD_ART_BADGE_RADIUS = CARD_THUMBNAIL_RADIUS;
 export const CONTROL_PADDING_HORIZONTAL = 16;
 
 export const SPACING = {

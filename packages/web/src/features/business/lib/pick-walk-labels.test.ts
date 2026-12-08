@@ -71,7 +71,7 @@ describe("pick walk labels", () => {
         entry({ card: { id: "x" } as PickWalkEntry["card"], locationName: "Box 12", locationPosition: 86 }),
         t,
       ),
-    ).toBe("Slot 87");
+    ).toBe("Slot 86");
     expect(
       pickWalkSpotLabel(
         entry({ card: { id: "x" } as PickWalkEntry["card"], binNumber: 2 }),

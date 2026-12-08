@@ -6,6 +6,7 @@ import { AccessibilityInfo, Alert } from "react-native";
 import type { ShopCatalog } from "@magic-vault/shared";
 import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty-state";
+import { IconButton } from "@/components/ui/icon-button";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
@@ -91,7 +92,7 @@ export function ShopCatalogsView() {
   return (
     <>
       {locked ? <Callout tone="info" title={t("settings.shopCatalogs.upgrade")} /> : null}
-      {list.isError ? <Callout tone="destructive" title={t("settings.shopCatalogs.loadFailed")} /> : null}
+      {list.isError ? <Callout tone="destructive" title={t("settings.shopCatalogs.loadFailed")} error={list.error} /> : null}
       {notice ? <Callout tone={notice.tone} title={notice.text} /> : null}
 
       <SettingsSection title={t("settings.shopCatalogs.heading")} description={t("settings.shopCatalogs.description")}>
@@ -116,6 +117,14 @@ export function ShopCatalogsView() {
                 onPress={() => showLink(catalog.guid)}
                 onLongPress={() => setActionsFor(catalog)}
                 longPressLabel={t("settings.shopCatalogs.actions")}
+                rightIsInteractive
+                right={
+                  <IconButton
+                    icon="more"
+                    accessibilityLabel={t("settings.shopCatalogs.actionsFor", { name: catalog.name })}
+                    onPress={() => setActionsFor(catalog)}
+                  />
+                }
               />
             ))}
             {!locked ? <ListRow icon="plus" title={t("settings.shopCatalogs.add")} onPress={() => openEditor()} /> : null}

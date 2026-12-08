@@ -27,7 +27,7 @@ export function PricingSettingsPage({ title }: PricingSettingsPageProps) {
   const isSaving = draft.isSaving || businessDraft.isSaving;
   const disabled = draft.isLoading || isSaving || !draft.canManageOrgSettings;
   const businessDisabled = isSaving || !businessDraft.canManage;
-  const [tab, setTab] = useState<PricingSettingsTab>("market");
+  const [tab, setTab] = useState<PricingSettingsTab>("selling");
   const hasTabs = businessDraft.hasBusinessTools;
   const showsMarket = !hasTabs || tab === "market";
   return (

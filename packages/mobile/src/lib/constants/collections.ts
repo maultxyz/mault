@@ -33,3 +33,4 @@ export const MIN_MATCH_PERCENT_FILTER_OPTIONS = [0, 50, 70, 80, 90, 95];
 export const COLLECTION_CARD_SIZE_KEY = "mault:collection-card-size";
 export const CARD_SIZE_GRID_COLUMNS = { small: 4, medium: 3, large: 2 } as const;
 export const CARD_SIZES = ["small", "medium", "large"] as const;
+export const QUICK_FILTER_PICKER_MIN_OPTIONS = 2;

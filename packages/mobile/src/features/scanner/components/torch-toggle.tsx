@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { IconButton } from "@/components/ui/icon-button";
-import { MIN_TOUCH_TARGET } from "@/lib/constants/ui";
+import { CAMERA_CONTROL_SIZE } from "@/lib/constants/scanner";
 import type { TorchControlProps } from "@/lib/interfaces/scanner";
 
 export function TorchToggle({ torch }: TorchControlProps) {
@@ -10,7 +10,7 @@ export function TorchToggle({ torch }: TorchControlProps) {
     <IconButton
       icon={torch.isOn ? "torchOn" : "torchOff"}
       variant="camera"
-      size={MIN_TOUCH_TARGET}
+      size={CAMERA_CONTROL_SIZE}
       selected={torch.isOn}
       accessibilityLabel={t("scan.torch.label")}
       onPress={torch.toggle}

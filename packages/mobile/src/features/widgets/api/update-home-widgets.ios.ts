@@ -32,7 +32,7 @@ export function updateHomeWidgets(snapshots: HomeWidgetSnapshots): void {
   if (topCards && changedSince("topCards", topCards)) topCardsWidget.updateSnapshot(topCards);
   if (cardOfTheDay && changedSince("cardOfTheDay", cardOfTheDay)) cardOfTheDayWidget.updateSnapshot(cardOfTheDay);
   if (changedSince("notifications", snapshots.notifications)) notificationsWidget.updateSnapshot(snapshots.notifications);
-  if (changedSince("scannerActivity", snapshots.scannerActivity)) {
+  if (snapshots.scannerActivity && changedSince("scannerActivity", snapshots.scannerActivity)) {
     scannerActivityWidget.updateTimeline(snapshots.scannerActivity);
   }
 }

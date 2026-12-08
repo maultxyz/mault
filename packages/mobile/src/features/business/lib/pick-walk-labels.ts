@@ -11,7 +11,7 @@ export function pickPlaceTitle(
     : t("business.picks.walk.collectionBin", { collection: place.collectionName, bin: place.binNumber });
 }
 
-export function pickWalkSpotLabel(entry: PickWalkEntry, t: TFunction): string {
+export function pickWalkSpotLabel(entry: PullSheetEntry, t: TFunction): string {
   if (entry.locationName != null) {
     return t("business.picks.walk.slot", {
       position: formatStorageSlot(entry.locationPosition ?? 0, entry.locationBatchSize),
@@ -22,7 +22,7 @@ export function pickWalkSpotLabel(entry: PickWalkEntry, t: TFunction): string {
     : t("business.picks.walk.bin", { bin: entry.binNumber });
 }
 
-export function pickWalkPrintingLabel(entry: PickWalkEntry, t: TFunction): string {
+export function pickWalkPrintingLabel(entry: PullSheetEntry, t: TFunction): string {
   return [
     entry.card.setName || entry.card.set.toUpperCase(),
     entry.card.collectorNumber ? `#${entry.card.collectorNumber}` : null,

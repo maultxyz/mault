@@ -12,8 +12,12 @@ import type {
 import type { PickImportFormValues } from "@/schemas/business.schema";
 import type { PricingRuleFormValues } from "@/schemas/pricing-rule-form.schema";
 import {
+  type Icon,
   IconBookmark,
   IconCash,
+  IconCircleCheck,
+  IconCircleX,
+  IconClock,
   IconCoins,
   IconPackageExport,
   IconPencil,
@@ -31,6 +35,7 @@ import {
   SALES_REPORT_BUY_PARAM,
   type BuyStartFormValues,
   type CardCostFormValues,
+  type IntakeLotStatus,
   type SellPriceFormValues,
   type CsvImportField,
   type RepriceScope,
@@ -135,6 +140,15 @@ export const BUSINESS_SECTION_VIEWS = [
   BUSINESS_CATALOGS_VIEW,
 ] as const;
 export const BUSINESS_PAGE_VIEWS = [BUSINESS_OVERVIEW_MAIN_VIEW, ...BUSINESS_SECTION_VIEWS] as const;
+export const BUSINESS_MOBILE_PAGE_VIEWS = [
+  BUSINESS_OVERVIEW_MAIN_VIEW,
+  BUSINESS_INTAKE_VIEW,
+  BUSINESS_PICKS_VIEW,
+  BUSINESS_RESERVATIONS_VIEW,
+  BUSINESS_SALES_VIEW,
+  BUSINESS_PRICING_VIEW,
+  BUSINESS_CATALOGS_VIEW,
+] as const;
 export const BUSINESS_PAGE_VIEW_PATHS = {
   [BUSINESS_OVERVIEW_MAIN_VIEW]: ORDERS_PATH,
   ...BUSINESS_VIEW_PATHS,
@@ -203,6 +217,11 @@ export const STATUS_BADGE_VARIANTS: Record<
   fulfilled: "success",
   completed: "success",
   cancelled: "secondary",
+};
+export const INTAKE_STATUS_ICONS: Record<IntakeLotStatus, Icon> = {
+  open: IconClock,
+  accepted: IconCircleCheck,
+  cancelled: IconCircleX,
 };
 export const INTAKE_CARD_PARAM = "card";
 export const INTAKE_REVIEW_PARAM = "review";
@@ -316,6 +335,7 @@ export const PRICING_RULE_EXAMPLE_MARKET_PRICES = [0.5, 5, 25, 100] as const;
 export const BUSINESS_PRICING_CHANGES_TAB = "changes";
 export const BUSINESS_PRICING_TABS = ["market", "selling", "buying", BUSINESS_PRICING_CHANGES_TAB] as const;
 export const BUSINESS_PRICING_TAB_PARAM = "tab";
+export const BUSINESS_PRICING_DEFAULT_TAB = "selling";
 export const PRICING_RULES_HOW_IT_WORKS_STEPS = ["first", "second", "third"] as const;
 export const PRICING_RULE_EXTRA_OPTION = "extra";
 export const PRICING_SELLING_PATH = `${BUSINESS_PRICING_PATH}?${BUSINESS_PRICING_TAB_PARAM}=selling`;

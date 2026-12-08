@@ -56,9 +56,9 @@ export function SubjectShareLinks({ kind, subjectGuid, onSelect, onNew, showsCre
       }
     >
       {showsCreatedInListNotice ? <Callout tone="success" title={t("shareLinks.createdInList")} /> : null}
-      {links.isError ? <Callout tone="destructive" title={t("shareLinks.loadFailed")} /> : null}
+      {links.isError ? <Callout tone="destructive" title={t("shareLinks.loadFailed")} error={links.error} /> : null}
       {revokeOne.isError ? <Callout tone="destructive" title={t("shareLinks.revokeFailed")} /> : null}
-      {revokeAll.isError ? <Callout tone="destructive" title={t("shareLink.revokeFailed")} /> : null}
+      {revokeAll.isError ? <Callout tone="destructive" title={t("shareLink.revokeFailed")} error={revokeAll.error} /> : null}
       {revokeAll.isSuccess && !hasLinks ? <Callout tone="success" title={t("shareLink.revoked")} /> : null}
       {links.isLoading ? (
         <ListSkeleton rows={2} hasSubtitle hasTrailing={false} />

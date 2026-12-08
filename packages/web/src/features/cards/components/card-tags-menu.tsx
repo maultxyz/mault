@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { MobileListRow } from "@/components/mobile-list-row";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -30,7 +31,7 @@ export function CardTagsMenu({
   isReviewed,
   isAutoReviewed,
   wasCorrected,
-  useSheet,
+  showsAsListRow,
 }: CardTagsMenuProps) {
   const { t } = useTranslation("cards");
   const { setCardTags } = useCardDetailActions();
@@ -83,17 +84,18 @@ export function CardTagsMenu({
     </>
   );
 
-  if (useSheet) {
+  if (showsAsListRow) {
     return (
       <>
-        <Button
-          variant="ghost"
-          className="shrink-0"
-          aria-label={triggerLabel}
+        <MobileListRow
+          label={t("cardTags.title")}
+          value={
+            tagsSet.length === 0
+              ? t("cardDetailPanel.noTags")
+              : tagsSet.map(setTagName).join(", ")
+          }
           onClick={() => setSheetOpen(true)}
-        >
-          {triggerContent}
-        </Button>
+        />
         <CardDetailActionsSheet
           open={sheetOpen}
           onOpenChange={setSheetOpen}

@@ -29,7 +29,8 @@ import { useTheme } from "@/hooks/use-theme";
 import { translateFormErrorMessage } from "@/lib/form-validation";
 
 export default function TransferIntakeLotScreen() {
-  const { guid } = useLocalSearchParams<{ guid: string }>();
+  const { guid, afterFinish } = useLocalSearchParams<{ guid: string; afterFinish?: string }>();
+  const opensAfterFinish = afterFinish === "1";
   const { t } = useTranslation();
   const colors = useTheme();
   const orgId = useActiveOrgId();
@@ -86,17 +87,34 @@ export default function TransferIntakeLotScreen() {
     <View collapsable={false} style={{ flex: 1, backgroundColor: colors.background }}>
       <PageHeader
         title={t("business.transfer.title")}
-        subtitle={lot ? t("business.transfer.description", { name: lot.collectionName }) : null}
+        subtitle={
+          lot
+            ? t(opensAfterFinish ? "business.transfer.afterFinishDescription" : "business.transfer.description", {
+                name: lot.collectionName,
+              })
+            : null
+        }
       />
       <PinnedActionsLayout
         actions={
-          <Button
-            size="lg"
-            label={t("business.transfer.move")}
-            loading={transfer.isPending}
-            disabled={!lot}
-            onPress={() => void submit()}
-          />
+          <>
+            <Button
+              size="lg"
+              label={t("business.transfer.move")}
+              loading={transfer.isPending}
+              disabled={!lot}
+              onPress={() => void submit()}
+            />
+            {opensAfterFinish ? (
+              <Button
+                size="lg"
+                variant="ghost"
+                label={t("business.transfer.later")}
+                disabled={transfer.isPending}
+                onPress={() => router.back()}
+              />
+            ) : null}
+          </>
         }
       >
         {lotQuery.isPending ? (
@@ -104,6 +122,7 @@ export default function TransferIntakeLotScreen() {
         ) : !lot ? (
           <QueryErrorState
             title={t("business.buy.loadFailed")}
+            error={lotQuery.error}
             onRetry={() => void lotQuery.refetch()}
             isRetrying={lotQuery.isFetching}
           />
@@ -113,6 +132,7 @@ export default function TransferIntakeLotScreen() {
           <Callout
             tone="destructive"
             title={transfer.error instanceof Error ? transfer.error.message : t("business.actionFailed")}
+            error={transfer.error}
           />
         ) : null}
         <SelectField

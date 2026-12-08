@@ -84,6 +84,7 @@ import type {
   RepriceSummary,
 } from "@magic-vault/shared";
 import {
+  BUSINESS_LIST_SEARCH_PARAM,
   SALES_REPORT_BUY_PARAM,
   SALES_REPORT_FROM_PARAM,
   SALES_REPORT_TO_PARAM,
@@ -746,6 +747,7 @@ function salesReportParams(filters: SalesReportFilters): URLSearchParams {
   if (filters.from) params.set(SALES_REPORT_FROM_PARAM, filters.from);
   if (filters.to) params.set(SALES_REPORT_TO_PARAM, filters.to);
   if (filters.buyGuid) params.set(SALES_REPORT_BUY_PARAM, filters.buyGuid);
+  if (filters.search) params.set(BUSINESS_LIST_SEARCH_PARAM, filters.search);
   return params;
 }
 

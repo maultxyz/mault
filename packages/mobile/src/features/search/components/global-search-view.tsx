@@ -30,7 +30,9 @@ import { SEARCH_DEBOUNCE_MS } from "@/lib/constants/collections";
 import { LED_RULES_SETTINGS_KEY, SETTINGS_SECTION_LINKS } from "@/lib/constants/settings";
 import { SPACING } from "@/lib/constants/theme";
 import { absoluteUrl } from "@/lib/url";
-import type { AddCardTargetRouteParams } from "@/lib/interfaces/search";
+import { Button } from "@/components/ui/button";
+import { forgetRecentSearches, readRecentSearches, rememberRecentSearch } from "@/features/search/lib/recent-searches";
+import type { AddCardTargetRouteParams, GlobalSearchViewProps } from "@/lib/interfaces/search";
 import {
   CATALOG_SEARCH_MIN_QUERY_LENGTH,
   GLOBAL_SEARCH_MIN_QUERY_LENGTH,
@@ -40,11 +42,17 @@ import {
   ownedCardSearchPlacementOf,
 } from "@magic-vault/shared";
 
-export default function GlobalSearchScreen() {
+export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
   const { t } = useTranslation();
   const orgId = useActiveOrgId();
   const addCardTarget = useLocalSearchParams<AddCardTargetRouteParams>();
   const [search, setSearch] = useState("");
+  const [recentSearches, setRecentSearches] = useState(readRecentSearches);
+  const rememberSearch = () => setRecentSearches(rememberRecentSearch(search));
+  const clearRecentSearches = () => {
+    forgetRecentSearches();
+    setRecentSearches([]);
+  };
   const query = search.trim();
   const debouncedQuery = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
   const searchesCards = debouncedQuery.length >= GLOBAL_SEARCH_MIN_QUERY_LENGTH;
@@ -117,13 +125,15 @@ export default function GlobalSearchScreen() {
   return (
     <Screen
       onRefresh={() => Promise.all([locations.refetch(), searchesCards ? cards.refetch() : null])}
-      header={<PageHeader title={t("search.title")} onBack={() => router.back()} />}
+      header={<PageHeader title={t("search.title")} onBack={onBack} />}
     >
       <SearchInput
         value={search}
         onChangeText={setSearch}
         placeholder={t("search.placeholder")}
         accessibilityLabel={t("search.placeholder")}
+        onClear={() => setSearch("")}
+        clearAccessibilityLabel={t("search.clear")}
       />
 
       {availableGames.length > 1 ? (
@@ -152,9 +162,31 @@ export default function GlobalSearchScreen() {
         </ScrollView>
       ) : null}
 
-      {!query ? (
+      {!query && recentSearches.length > 0 ? (
+        <View style={{ gap: SPACING.sm }}>
+          <SectionHeader
+            title={t("search.recent.title")}
+            action={<Button variant="ghost" size="sm" label={t("search.recent.clear")} onPress={clearRecentSearches} />}
+          />
+          <ListGroup>
+            {recentSearches.map((recentSearch) => (
+              <ListRow
+                key={recentSearch}
+                icon="clock"
+                title={recentSearch}
+                accessibilityHint={t("search.recent.searchAgain")}
+                onPress={() => setSearch(recentSearch)}
+              />
+            ))}
+          </ListGroup>
+        </View>
+      ) : null}
+
+      {!query && recentSearches.length === 0 ? (
         <EmptyState icon="search" title={t("search.promptTitle")} description={t("search.promptDescription")} />
-      ) : (
+      ) : null}
+
+      {!query ? null : (
         <>
           {cardsFailed ? <Callout tone="destructive" title={t("search.loadFailed")} /> : null}
 
@@ -189,12 +221,13 @@ export default function GlobalSearchScreen() {
                           .filter(Boolean)
                           .join(" · ")}
                         leading={<CardThumbnail imageUrl={imageUrl} />}
-                        onPress={() =>
+                        onPress={() => {
+                          rememberSearch();
                           router.push({
                             pathname: "/card/[scanId]",
                             params: { scanId: result.scanId, guid: result.collectionGuid },
-                          })
-                        }
+                          });
+                        }}
                       />
                     );
                   })}
@@ -238,6 +271,7 @@ export default function GlobalSearchScreen() {
                           .join(" · ")}
                         leading={<CardThumbnail {...artSources} />}
                         onPress={() => {
+                          rememberSearch();
                           rememberCatalogCard(queryClient, game.gameKey, card);
                           router.push({
                             pathname: "/catalog-card",
@@ -282,7 +316,10 @@ export default function GlobalSearchScreen() {
                     icon="collections"
                     title={collection.name}
                     subtitle={t("collection.cardsCount", { count: collection.cardCount })}
-                    onPress={() => router.push({ pathname: "/collection/[guid]", params: { guid: collection.guid } })}
+                    onPress={() => {
+                      rememberSearch();
+                      router.push({ pathname: "/collection/[guid]", params: { guid: collection.guid } });
+                    }}
                   />
                 ))}
               </ListGroup>
@@ -299,7 +336,10 @@ export default function GlobalSearchScreen() {
                     icon="storage"
                     title={location.name}
                     subtitle={t("collection.cardsCount", { count: location.cardCount })}
-                    onPress={() => router.push({ pathname: "/storage/[guid]", params: { guid: location.guid } })}
+                    onPress={() => {
+                      rememberSearch();
+                      router.push({ pathname: "/storage/[guid]", params: { guid: location.guid } });
+                    }}
                   />
                 ))}
               </ListGroup>

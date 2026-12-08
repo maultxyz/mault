@@ -69,7 +69,7 @@ export default function NewApiKeyScreen() {
           />
         }
       >
-        {create.isError ? <Callout tone="destructive" title={t("settings.apiKeys.createFailed")} /> : null}
+        {create.isError ? <Callout tone="destructive" title={t("settings.apiKeys.createFailed")} error={create.error} /> : null}
         <Controller
           control={form.control}
           name="name"

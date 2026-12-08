@@ -4,7 +4,7 @@ import { ListPagination } from "@/components/list-pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SidebarListSkeleton } from "@/components/sidebar-list-skeleton";
-import { StatusBadge } from "@/features/business/components/status-badge";
+import { IntakeStatusBadge } from "@/features/business/components/intake-status-badge";
 import { formatDay } from "@/features/business/lib/format";
 import { BUSINESS_LIST_SKELETON_COUNT } from "@/lib/constants/business";
 import type { IntakeLotListProps } from "@/lib/interfaces/business";
@@ -54,7 +54,11 @@ export function IntakeLotList({
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto max-md:gap-2">
         {lots.map((lot) => {
           const total =
-            lot.status === "accepted" ? lot.paidTotal : lot.cashOffer;
+            lot.status === "accepted"
+              ? lot.paidTotal
+              : lot.sourceType === "opened"
+                ? null
+                : lot.cashOffer;
           return (
             <Button
               key={lot.guid}
@@ -76,7 +80,7 @@ export function IntakeLotList({
                     })}
                   </Badge>
                 ) : (
-                  <StatusBadge status={lot.status} />
+                  <IntakeStatusBadge status={lot.status} />
                 )}
               </span>
               <span className="flex w-full items-center justify-between gap-2 text-xs tabular-nums text-foreground/70">

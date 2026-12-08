@@ -84,7 +84,7 @@ export default function ProfileShowcasePickerScreen() {
       footer={<Button size="lg" label={t("common.done")} onPress={() => router.back()} />}
     >
       {collections.isError && !collections.data ? (
-        <QueryErrorState onRetry={() => void collections.refetch()} isRetrying={collections.isFetching} />
+        <QueryErrorState error={collections.error} onRetry={() => void collections.refetch()} isRetrying={collections.isFetching} />
       ) : collections.isLoading ? (
         <ListSkeleton rows={5} leading="thumbnail" hasSubtitle hasTrailing={false} />
       ) : !collection ? (
@@ -114,6 +114,7 @@ export default function ProfileShowcasePickerScreen() {
           ) : cards.isError && entries.length === 0 ? (
             <QueryErrorState
               title={t("settings.orgProfile.showcase.cardsLoadFailed")}
+              error={cards.error}
               onRetry={() => void cards.refetch()}
               isRetrying={cards.isFetching}
             />

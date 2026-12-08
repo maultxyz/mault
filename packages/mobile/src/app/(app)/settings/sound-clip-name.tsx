@@ -54,7 +54,7 @@ export default function SoundClipNameScreen() {
           />
         }
       >
-        {rename.isError ? <Callout tone="destructive" title={t("settings.sounds.library.renameFailed")} /> : null}
+        {rename.isError ? <Callout tone="destructive" title={t("settings.sounds.library.renameFailed")} error={rename.error} /> : null}
         <Controller
           control={form.control}
           name="name"

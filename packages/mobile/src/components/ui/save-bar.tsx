@@ -1,12 +1,14 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useRef } from "react";
 import { AccessibilityInfo, Platform, View } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { useTheme } from "@/hooks/use-theme";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
+import { TRANSIENT_ENTER_MS } from "@/lib/constants/ui";
 import { playSuccessHaptic } from "@/lib/haptics";
 import type { SaveBarProps } from "@/lib/interfaces/ui";
 
@@ -27,7 +29,8 @@ export function SaveBar({ visible, saving, onSave, onDiscard, errorMessage }: Sa
   }, [errorMessage, visible]);
   if (!visible) return null;
   return (
-    <View
+    <Animated.View
+      entering={FadeInDown.duration(TRANSIENT_ENTER_MS)}
       style={{
         gap: SPACING.sm,
         paddingHorizontal: SCREEN_GUTTER,
@@ -56,6 +59,6 @@ export function SaveBar({ visible, saving, onSave, onDiscard, errorMessage }: Sa
         <Button variant="ghost" label={t("common.discard")} disabled={saving} onPress={onDiscard} />
         <Button label={t("common.save")} loading={saving} onPress={onSave} />
       </View>
-    </View>
+    </Animated.View>
   );
 }

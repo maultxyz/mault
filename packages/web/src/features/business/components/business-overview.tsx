@@ -21,6 +21,7 @@ import {
 } from "@/features/business/components/business-inventory-costs";
 import { BusinessSalesChart } from "@/features/business/components/business-overview-charts";
 import { BusinessOverviewSkeleton } from "@/features/business/components/business-overview-skeleton";
+import { BusinessMobileSectionTabs } from "@/features/business/components/business-mobile-section-tabs";
 import { BusinessPageHeader } from "@/features/business/components/business-page-header";
 import { BusinessTour } from "@/features/business/components/business-tour";
 import { BusinessUpgradeCallout } from "@/features/business/components/business-upgrade-callout";
@@ -537,7 +538,9 @@ export function BusinessOverviewDashboard() {
           actions={
             <BusinessTour tour={BUSINESS_OVERVIEW_TOUR} className={MOBILE_CIRCLE_BUTTON_CLASS} />
           }
-        />
+        >
+          <BusinessMobileSectionTabs view="overview" />
+        </MobilePageHeader>
       ) : (
         <BusinessPageHeader
           view="overview"

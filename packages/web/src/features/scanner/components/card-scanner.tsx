@@ -84,6 +84,7 @@ import {
 } from "@/features/scanner/lib/hand-scan";
 import { isWebBluetoothSupported } from "@/lib/web-bluetooth";
 import { PausedTabHiddenToastBody } from "@/features/scanner/components/paused-tab-hidden-toast-body";
+import { useCameraTorch } from "@/features/scanner/api/use-camera-torch";
 
 export function CardScanner({
   className,
@@ -322,6 +323,7 @@ export function CardScanner({
     autoCapture: handScanActive,
     skipDuplicateCheck: isRemoveModeActive,
   });
+  const torch = useCameraTorch(videoRef, isBrowserCameraActive);
   const isCameraActive = piRemote ? piScan.cameraReady : isBrowserCameraActive;
   const piScanLive =
     piScan.state.phase === "running" || piScan.state.phase === "paused";
@@ -1083,6 +1085,7 @@ export function CardScanner({
           onHandScanChange: setHandScan,
           handScanBins,
           onHandScanBinsChange: setHandScanBins,
+          torch,
         })}
         {dialogs}
       </div>

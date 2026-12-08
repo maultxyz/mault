@@ -13,9 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ListGroup } from "@/components/ui/list-group";
-import { ListRow } from "@/components/ui/list-row";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
-import { Pill } from "@/components/ui/pill";
 import { SectionHeader } from "@/components/ui/section-header";
 import { SectionHeaderSkeleton } from "@/components/ui/section-header-skeleton";
 import { SwitchRow } from "@/components/ui/switch-row";
@@ -23,44 +21,17 @@ import { billingQueryOptions } from "@/features/org/api/billing";
 import { useSession } from "@/lib/auth/session";
 import { BusinessListSearch } from "@/features/business/components/business-list-search";
 import { BusinessStatusFilter } from "@/features/business/components/business-status-filter";
+import { OrderRow } from "@/features/business/components/order-row";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { orderQueryOptions, ordersQueryOptions } from "@/features/business/api/business";
 import { useActiveOrgId } from "@/hooks/use-org";
 import {
   BUSINESS_LIST_SEARCH_DEBOUNCE_MS,
   BUSINESS_LIST_SKELETON_ROWS,
-  BUSINESS_STATUS_TONES,
   PICK_WALK_ORDERS_SEPARATOR,
 } from "@/lib/constants/business";
 import { SPACING } from "@/lib/constants/theme";
-import type { BusinessListViewProps, OrderRowProps } from "@/lib/interfaces/business";
-
-function OrderRow({ order, onPress, onPressIn }: OrderRowProps) {
-  const { t, i18n } = useTranslation();
-  const date = new Date(order.createdAt).toLocaleDateString(i18n.language, { dateStyle: "medium" });
-  const progress =
-    order.status === "open"
-      ? t("business.picks.rowProgress", { picked: order.picked, quantity: order.quantity, allocated: order.allocated })
-      : t("business.picks.rowCards", { count: order.quantity });
-  const assignee =
-    order.status === "open" && order.assignedToUserId !== undefined
-      ? order.assignedToName
-        ? t("business.picks.assignment.rowAssignee", { name: order.assignedToName })
-        : t("business.picks.assignment.rowUnassigned")
-      : null;
-  return (
-    <ListRow
-      icon="checkAll"
-      title={order.name}
-      subtitle={[progress, assignee, date].filter(Boolean).join("\n")}
-      subtitleNumberOfLines={assignee ? 3 : 2}
-      right={<Pill label={t(`business.status.${order.status}`)} tone={BUSINESS_STATUS_TONES[order.status]} />}
-      accessibilityHint={t("business.picks.openHint")}
-      onPress={onPress}
-      onPressIn={onPressIn}
-    />
-  );
-}
+import type { BusinessListViewProps } from "@/lib/interfaces/business";
 
 export function OrdersView({ canAct }: BusinessListViewProps) {
   const { t } = useTranslation();
@@ -87,6 +58,7 @@ export function OrdersView({ canAct }: BusinessListViewProps) {
       {tracksPickAssignment ? (
         <ListGroup>
           <SwitchRow
+            isListGroupRow
             title={t("business.picks.assignment.onlyMine")}
             value={onlyAssignedToMe}
             onValueChange={setOnlyAssignedToMe}

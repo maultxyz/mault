@@ -117,3 +117,4 @@ export const STORAGE_CHECK_LIST_SKELETON_COLUMNS: readonly TableSkeletonColumn[]
   { barClassName: "w-20", className: "hidden sm:flex" },
   { barClassName: "w-20", className: "hidden lg:flex" },
 ];
+export const STORAGE_LOCATION_SORT_STORAGE_KEY = "mault:storage-location-sort";

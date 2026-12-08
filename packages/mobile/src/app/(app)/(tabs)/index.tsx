@@ -1,14 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { cardPriceChangeInLatestUpdateOf, valueChangeOf, type OrgOverviewCard } from "@magic-vault/shared";
 import { router, useIsFocused } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { useCompactCount } from "@/hooks/use-compact-count";
 import { EmptyState } from "@/components/ui/empty-state";
-import { IconButton } from "@/components/ui/icon-button";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
-import { PageHeader } from "@/components/ui/page-header";
 import { QueryErrorState } from "@/components/ui/query-error-state";
 import { Screen } from "@/components/ui/screen";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -20,12 +19,16 @@ import { FeatureHighlightsPrompt } from "@/features/feature-highlights/component
 import { orgOverviewQueryOptions } from "@/features/home/api/overview";
 import { HomeActivityFigure } from "@/features/home/components/home-activity-figure";
 import { HomeCardRail } from "@/features/home/components/home-card-rail";
+import { HomeCollectionRail } from "@/features/home/components/home-collection-rail";
+import { QuickActions } from "@/components/ui/quick-actions";
 import { HomeHero } from "@/features/home/components/home-hero";
 import { HomeHighlightRow } from "@/features/home/components/home-highlight-row";
 import { HomeTopCardsList } from "@/features/home/components/home-top-cards-list";
 import { useSetupGuideAutoStart } from "@/features/onboarding/api/use-setup-guide-auto-start";
 import { ScanCalendarHeatmap } from "@/features/home/components/scan-calendar-heatmap";
+import { usePendingSaves } from "@/features/scanner/api/use-pending-saves";
 import { useWarmScanModels } from "@/features/scanner/api/use-warm-scan-models";
+import { NewTradeSheets } from "@/features/trade-offers/components/new-trade-sheets";
 import { pendingTradeOffersQueryOptions } from "@/features/trade-offers/api/trade-offers";
 import { ColumnChart } from "@/features/stats/components/column-chart";
 import { useScanLocks } from "@/features/stream/api/use-app-stream";
@@ -34,10 +37,15 @@ import { useActiveOrgId } from "@/hooks/use-org";
 import { refreshOrganizations, useSession } from "@/lib/auth/session";
 import { useWarmLastOpenedCollection } from "@/hooks/use-warm-last-opened-collection";
 import { usePricing } from "@/hooks/use-pricing";
-import { HOME_CARD_OF_THE_DAY_TILE_WIDTH, HOME_SKELETON_HEIGHTS, HOME_TOP_CARDS_LIST_COUNT } from "@/lib/constants/home";
+import {
+  HOME_CARD_OF_THE_DAY_TILE_WIDTH,
+  HOME_COLLECTION_RAIL_COUNT,
+  HOME_SKELETON_HEIGHTS,
+  HOME_TOP_CARDS_LIST_COUNT,
+} from "@/lib/constants/home";
+import type { NewTradeSheet } from "@/lib/interfaces/trade-offers";
 import { SPACING, SURFACE_RADIUS } from "@/lib/constants/theme";
-import { WIDGET_ONE_DAY_MS } from "@/lib/constants/widgets";
-import { readReviewLayout } from "@/lib/review-layout";
+import { openOrgReview, valueChangeCaption } from "@/features/home/lib/org-review";
 
 export default function HomeScreen() {
   const { t, i18n } = useTranslation();
@@ -47,7 +55,7 @@ export default function HomeScreen() {
   const locks = useScanLocks();
   const isScreenFocused = useIsFocused();
   const isAnyScannerRunning = Object.keys(locks).length > 0;
-  const overview = useQuery(orgOverviewQueryOptions(orgId, isScreenFocused));
+  const overview = useQuery(orgOverviewQueryOptions(orgId));
   const summary = useQuery(widgetSummaryQueryOptions(orgId, isAnyScannerRunning));
   const collections = useQuery(collectionsQueryOptions(orgId));
   const pendingTradeOffers = useQuery(pendingTradeOffersQueryOptions(orgId));
@@ -62,34 +70,19 @@ export default function HomeScreen() {
   const collectionNames = new Map((collections.data ?? []).map((collection) => [collection.guid, collection.name]));
 
   const change = summaryData ? valueChangeOf(summaryData.all, pricing.format, locale) : null;
-  const previousDay = summaryData?.all.previousDay;
-  const yesterday = new Date(Date.now() - WIDGET_ONE_DAY_MS).toISOString().slice(0, 10);
-  const changeCaption = !previousDay
-    ? ""
-    : previousDay === yesterday
-      ? t("home.hero.sinceYesterday")
-      : t("home.hero.sinceDate", {
-          date: new Date(`${previousDay}T00:00:00Z`).toLocaleDateString(locale, {
-            month: "short",
-            day: "numeric",
-            timeZone: "UTC",
-          }),
-        });
+  const changeCaption = valueChangeCaption(summaryData?.all.previousDay, t, locale);
 
   const reviewCount = summaryData?.review.needsReviewCount ?? 0;
   const firstReviewCard = summaryData?.review.cards[0];
   const scanActivityByCollection = new Map((summaryData?.scanActivity ?? []).map((activity) => [activity.collectionGuid, activity]));
   const liveScanners = Object.entries(locks);
-  const openReview = () => {
-    if (!firstReviewCard) {
-      router.navigate("/collections");
-      return;
-    }
-    const { scanId, collectionGuid } = firstReviewCard;
-    if (readReviewLayout() === "grid") router.push({ pathname: "/review-grid", params: { guid: collectionGuid } });
-    else router.push({ pathname: "/card/[scanId]", params: { scanId, guid: collectionGuid, review: "1" } });
-  };
+  const openReview = () => openOrgReview(firstReviewCard);
   const pendingTradeOfferList = pendingTradeOffers.data ?? [];
+  const { pendingCount: pendingSaveCount } = usePendingSaves();
+  const [newTradeSheet, setNewTradeSheet] = useState<NewTradeSheet | null>(null);
+  const recentCollections = [...(collections.data ?? [])]
+    .sort((left, right) => new Date(right.updatedAt).getTime() - new Date(left.updatedAt).getTime())
+    .slice(0, HOME_COLLECTION_RAIL_COUNT);
 
   const cardOfTheDayPriceChange = (card: OrgOverviewCard) => cardPriceChangeInLatestUpdateOf(card, pricing.format, locale);
   const cardOfTheDayCaption = (card: OrgOverviewCard) => {
@@ -105,17 +98,11 @@ export default function HomeScreen() {
       : Promise.all([overview.refetch(), summary.refetch(), collections.refetch(), pendingTradeOffers.refetch()]);
 
   return (
-    <Screen
-      onRefresh={refresh}
-      header={
-        <PageHeader
-          actions={<IconButton icon="search" accessibilityLabel={t("search.open")} onPress={() => router.push("/search")} />}
-        />
-      }
-    >
+    <Screen onRefresh={refresh}>
       {overview.isError && !overviewData ? (
         <QueryErrorState
           title={t("home.loadFailed")}
+          error={overview.error}
           onRetry={() => void overview.refetch()}
           isRetrying={overview.isFetching}
         />
@@ -190,8 +177,29 @@ export default function HomeScreen() {
             />
           ) : null}
 
-          {liveScanners.length > 0 || reviewCount > 0 || pendingTradeOfferList.length > 0 ? (
+          {recentCollections.length > 0 ? (
+            <QuickActions
+              actions={[
+                { key: "scan", icon: "scan", label: t("home.quickActions.scan"), isPrimary: true, onPress: () => router.navigate("/scan") },
+                { key: "photoScan", icon: "multiCard", label: t("home.quickActions.photoScan"), onPress: () => router.push("/batch-scan") },
+                { key: "addCard", icon: "plus", label: t("home.quickActions.addCard"), onPress: () => router.push("/add-card") },
+                { key: "trade", icon: "transfer", label: t("home.quickActions.trade"), onPress: () => setNewTradeSheet("kind") },
+              ]}
+            />
+          ) : null}
+
+          {liveScanners.length > 0 || reviewCount > 0 || pendingTradeOfferList.length > 0 || pendingSaveCount > 0 ? (
             <View style={{ gap: SPACING.sm }}>
+              {pendingSaveCount > 0 ? (
+                <HomeHighlightRow
+                  icon="upload"
+                  tone="neutral"
+                  title={t("account.pendingSaves.title", { count: pendingSaveCount })}
+                  description={t("account.pendingSaves.description")}
+                  actionLabel={t("home.pendingSaves.open")}
+                  onPress={() => router.push("/menu")}
+                />
+              ) : null}
               {liveScanners.map(([collectionGuid, lock]) => {
                 const activity = scanActivityByCollection.get(collectionGuid);
                 return (
@@ -242,6 +250,12 @@ export default function HomeScreen() {
               ) : null}
             </View>
           ) : null}
+
+          <HomeCollectionRail
+            title={t("home.jumpBackIn")}
+            collections={recentCollections}
+            action={{ label: t("home.seeAllCollections"), onPress: () => router.navigate("/collections") }}
+          />
 
           <HomeTopCardsList
             title={t("home.topCards")}
@@ -301,6 +315,7 @@ export default function HomeScreen() {
         </>
       ) : null}
       <FeatureHighlightsPrompt isHomeLoaded={isHomeLoaded} />
+      <NewTradeSheets openSheet={newTradeSheet} onOpenSheetChange={setNewTradeSheet} />
     </Screen>
   );
 }

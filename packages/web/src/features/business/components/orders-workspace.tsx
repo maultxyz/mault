@@ -1,3 +1,4 @@
+import { BusinessMobileSectionTabs } from "@/features/business/components/business-mobile-section-tabs";
 import { BusinessPageHeader } from "@/features/business/components/business-page-header";
 import { EmptyState } from "@/components/empty-state";
 import { LoadErrorCallout } from "@/components/load-error-callout";
@@ -42,7 +43,6 @@ import {
 } from "@/lib/constants/nav";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { cn } from "@/lib/utils";
-import type { OrdersWorkspaceProps } from "@/lib/interfaces/business";
 import {
   IconFileImport,
   IconListCheck,
@@ -53,7 +53,7 @@ import { useServerPagedList } from "@/hooks/use-server-paged-list";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
-export function OrdersWorkspace({ mobileBackToOverview }: OrdersWorkspaceProps) {
+export function OrdersWorkspace() {
   const { t } = useTranslation("business");
   const isMobile = useIsMobile();
   const { orgId, access } = useBusinessAccess();
@@ -233,7 +233,9 @@ export function OrdersWorkspace({ mobileBackToOverview }: OrdersWorkspaceProps) 
               </Button>
             </>
           }
-        />
+        >
+          <BusinessMobileSectionTabs view="picks" />
+        </MobilePageHeader>
         <div
           className={cn(
             "flex min-h-0 flex-1 flex-col",
@@ -241,7 +243,6 @@ export function OrdersWorkspace({ mobileBackToOverview }: OrdersWorkspaceProps) 
           )}
         >
           <div className="flex min-h-0 flex-1 flex-col gap-4 p-4">
-            {mobileBackToOverview}
             {resumeBatch}
             {access?.isLocked && <BusinessUpgradeCallout />}
             <div data-tour="picks-list" className="flex min-h-0 flex-1 flex-col gap-4">

@@ -2,6 +2,7 @@ import { SALES_REPORT_BUY_PARAM } from "@magic-vault/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { ScrollView } from "react-native";
 import { Callout } from "@/components/ui/callout";
 import { IconButton } from "@/components/ui/icon-button";
 import { PageHeader } from "@/components/ui/page-header";
@@ -16,18 +17,23 @@ import { ReservationsView } from "@/features/business/components/reservations-vi
 import { SalesView } from "@/features/business/components/sales-view";
 import { ShopCatalogsView } from "@/features/business/components/shop-catalogs-view";
 import { useBusinessTips } from "@/features/business/lib/use-business-tips";
+import { FilterChip } from "@/features/collections/components/filter-chip";
 import { useActiveOrgId } from "@/hooks/use-org";
+import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import {
   BUSINESS_CATALOGS_VIEW,
+  BUSINESS_HUB_SECTIONS,
   BUSINESS_INTAKE_VIEW,
   BUSINESS_OVERVIEW_VIEW,
+  BUSINESS_PRICING_PATH,
+  BUSINESS_PRICING_SECTION,
   BUSINESS_QUERY_KEY,
   BUSINESS_RESERVATIONS_VIEW,
   BUSINESS_SALES_VIEW,
   BUSINESS_TIPS_TOPIC_BY_VIEW,
   BUSINESS_VIEWS,
 } from "@/lib/constants/business";
-import type { BusinessHubProps, BusinessView } from "@/lib/interfaces/business";
+import type { BusinessHubProps, BusinessHubSection, BusinessView } from "@/lib/interfaces/business";
 
 export function BusinessHub({ onBack }: BusinessHubProps) {
   const { t } = useTranslation();
@@ -49,6 +55,12 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
   const isCatalogs = view === BUSINESS_CATALOGS_VIEW;
   const tipsTopic = BUSINESS_TIPS_TOPIC_BY_VIEW[view];
   const tips = useBusinessTips(tipsTopic, !!access.data && !isLocked);
+  const shownSections = BUSINESS_HUB_SECTIONS.filter(
+    (candidate) => candidate !== BUSINESS_CATALOGS_VIEW || !!access.data?.canManageSettings,
+  );
+  const openView = (nextView: BusinessView) => router.setParams({ view: nextView });
+  const openSection = (section: BusinessHubSection) =>
+    section === BUSINESS_PRICING_SECTION ? router.push(BUSINESS_PRICING_PATH) : openView(section);
   const showCreateAction =
     !isReservations && !isOverview && !isSales && !isCatalogs && (isIntake ? canCreateIntake : canCreatePick);
 
@@ -58,7 +70,6 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
       header={
         <PageHeader
           title={isOverview ? t("business.title") : t(`business.views.${view}`)}
-          subtitle={isOverview ? t("business.subtitle") : undefined}
           onBack={onBack}
           actions={
             <>
@@ -72,14 +83,31 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
               ) : null}
             </>
           }
-        />
+        >
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            accessibilityRole="radiogroup"
+            accessibilityLabel={t("business.viewSwitcher")}
+            style={{ marginHorizontal: -SCREEN_GUTTER, flexGrow: 0 }}
+            contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, gap: SPACING.sm }}
+          >
+            {shownSections.map((section) => (
+              <FilterChip
+                key={section}
+                label={t(`business.views.${section}`)}
+                selectionRole={section === BUSINESS_PRICING_SECTION ? "button" : "radio"}
+                selected={section === view}
+                onPress={() => openSection(section)}
+              />
+            ))}
+          </ScrollView>
+        </PageHeader>
       }
     >
       {isLocked ? <Callout tone="info" title={t("business.locked")} description={t("business.lockedDescription")} /> : null}
       {isOverview ? (
-        <BusinessOverviewView
-          onOpenView={(nextView) => router.push({ pathname: "/business", params: { view: nextView } })}
-        />
+        <BusinessOverviewView onOpenView={openView} />
       ) : isIntake ? (
         <IntakeLotsView canAct={canCreateIntake} />
       ) : isReservations ? (

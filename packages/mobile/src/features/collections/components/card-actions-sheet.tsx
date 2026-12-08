@@ -22,6 +22,7 @@ import { useActiveOrgId } from "@/hooks/use-org";
 import { TOAST_UNDO_DURATION_MS } from "@/lib/constants/ui";
 import type { CardActionsLocationMove, CardActionsSheetProps, CardActionsUpdate } from "@/lib/interfaces/collections";
 import type { CardCachePatchContext } from "@/lib/interfaces/undo";
+import { errorMessageWithReason } from "@/lib/error-reason";
 
 export function CardActionsSheet({ entry, collectionGuid, foilOptions, onClose }: CardActionsSheetProps) {
   const { t } = useTranslation();
@@ -91,7 +92,7 @@ export function CardActionsSheet({ entry, collectionGuid, foilOptions, onClose }
         ? moveCardsToStorageLocation(previousLocationGuid, movedScanIds)
         : removeCardsFromStorageLocations(movedScanIds).then(() => undefined),
     onSuccess: () => AccessibilityInfo.announceForAccessibility(t("recovery.restored")),
-    onError: () => showToast({ message: t("recovery.undoFailed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("recovery.undoFailed"), error, t), tone: "destructive" }),
     onSettled: refreshAfterLocationChange,
   });
 

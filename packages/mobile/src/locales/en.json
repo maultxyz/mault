@@ -32,16 +32,22 @@
     "changesSaved": "Changes saved"
   },
   "tabs": {
+    "search": "Search",
+    "menu": "Menu",
     "collections": "Collections",
     "scan": "Scan",
     "sorter": "Sorter",
     "stats": "Stats",
     "storage": "Storage",
     "trades": "Trades",
-    "more": "More",
     "home": "Home",
     "library": "Library",
     "business": "Buy and sell"
+  },
+  "topBar": {
+    "openMenu": "Open menu",
+    "switchOrganization": "Switch organization",
+    "switchOrganizationFrom": "{{name}}, switch organization"
   },
   "auth": {
     "tagline": "Scan, sort and track your cards from your phone.",
@@ -511,7 +517,6 @@
     "other": "Other"
   },
   "account": {
-    "organizations": "Organizations",
     "noOrganizations": "You aren't a member of any organization yet.",
     "about": "About",
     "server": "Server",
@@ -656,12 +661,12 @@
       }
     },
     "settingsRow": "Account settings",
-    "settingsRowSubtitle": "Name, email, password and sessions",
-    "settingsRowSubtitleLocal": "Your name and email",
     "viewPublicProfile": "View public profile",
     "language": "Language",
     "languageSystem": "Phone language",
     "sorterConnection": "Sorter connection",
+    "sorterConnected": "Connected",
+    "sorterNotConnected": "Not connected",
     "manageSection": "Manage",
     "privacyPolicy": "Privacy policy",
     "termsOfUse": "Terms of use",
@@ -1022,6 +1027,54 @@
       "checkMatch": "Check this match",
       "openHint": "Opens the card so you can check or fix it"
     },
+    "panel": {
+      "fix": "Fix",
+      "fixHint": "Shows close matches or opens the card to correct it",
+      "undo": "Undo",
+      "undoHint": "Removes this scan from the collection",
+      "unmatchedTitle": "Couldn't identify",
+      "unmatchedDescription": "Saved as unmatched. Retry or find it by name.",
+      "bin": "Bin {{number}}",
+      "collectorNumber": "#{{number}}",
+      "alternativesTitle": "Close matches",
+      "useAlternative": "Use {{name}}, {{printing}}",
+      "searchMatches": "Search",
+      "searchMatchesHint": "Opens the card to search for the right one",
+      "swapped": "Changed to {{name}}",
+      "swapFailed": "Couldn't change the card. Try again.",
+      "removed": "Removed {{name}}",
+      "removedFromBin": "Removed {{name}}. Take it out of bin {{bin}}.",
+      "waitForSave": "Available once it's saved",
+      "saveState": {
+        "saving": "Saving",
+        "saved": "Saved",
+        "queued": "Waiting to upload",
+        "failed": "Couldn't save",
+        "notSaved": "Not saved",
+        "removed": "Removed"
+      }
+    },
+    "sessionBar": {
+      "cards_one": "{{count}} card",
+      "cards_other": "{{count}} cards",
+      "waiting_one": "{{count}} waiting to upload",
+      "waiting_other": "{{count}} waiting to upload",
+      "openHint": "Opens the cards scanned this session"
+    },
+    "target": {
+      "title": "Scanning into",
+      "openHint": "Choose the collection and where scanned cards go",
+      "collection": "Collection",
+      "destination": "Destination",
+      "buy": "Buy",
+      "removalQueue": "Removal queue",
+      "removalBin": "Removed cards go to"
+    },
+    "notices": {
+      "more_one": "{{count}} more notice",
+      "more_other": "{{count}} more notices",
+      "showFewer": "Show fewer notices"
+    },
     "chooseCollection": "Choose collection",
     "openSorter": "Connect sorter",
     "modelErrorTitle": "Couldn't load the card recognition models",
@@ -1163,6 +1216,10 @@
         "title": "Hold a card in the frame",
         "description": "Keep the whole card inside the camera view and hold it still. It scans on its own, and you can pause at any time. Turn off Auto-detect cards in Scan options to scan with the button instead."
       },
+      "photoScan": {
+        "title": "Scan many cards from one photo",
+        "description": "Lay several cards out flat, then tap the stacked cards button beside the shutter. One photo adds them all."
+      },
       "qrCode": {
         "title": "Point at a QR code to open it",
         "description": "Shared collection, storage and trade links open in the app, and so do storage labels you printed. A desktop camera pairing code connects this phone as the sorter's camera."
@@ -1239,15 +1296,32 @@
       "openingWithCount_other": "Opening {{name}} · {{count}} cards",
       "start": "Start an intake",
       "openBuy": "Open intake",
-      "cancelFailed": "Couldn't cancel the intake"
+      "cancelFailed": "Couldn't cancel the intake",
+      "chipTitle_one": "{{name}} · {{count}} card",
+      "chipTitle_other": "{{name}} · {{count}} cards",
+      "chipCash": "Cash {{amount}}",
+      "chipCredit": "Credit {{amount}}",
+      "chipMarket": "Market {{amount}}",
+      "chipHint": "Shows the running intake"
     }
   },
   "home": {
+    "quickActions": {
+      "scan": "Scan",
+      "photoScan": "Photo scan",
+      "addCard": "Add a card",
+      "trade": "New trade"
+    },
+    "jumpBackIn": "Jump back in",
+    "seeAllCollections": "See all",
+    "pendingSaves": {
+      "open": "Opens the menu"
+    },
     "noOrganization": {
-      "title": "No organization yet",
-      "description": "Create an organization to start scanning, or accept an invite from a teammate and check again.",
+      "title": "Welcome to Mault",
+      "description": "Start by naming the space that holds your collections. If a teammate invited you, accept the invite first, then check again.",
       "refresh": "Check again",
-      "create": "Create organization"
+      "create": "Get started"
     },
     "searchPlaceholder": "Search collections",
     "noSearchResultsTitle": "No collections found",
@@ -1309,14 +1383,15 @@
     "recentScans": "Recently scanned",
     "seeAllStats": "All stats",
     "organizationNew": {
-      "title": "Create organization",
-      "description": "An organization holds your collections, sorters and settings. You can invite others to it later.",
-      "nameLabel": "Organization name",
-      "submit": "Create organization",
+      "title": "Name your space",
+      "description": "This is your organization: the home for your collections, sorters and settings. Use your own name or your shop's. You can invite others later.",
+      "nameLabel": "Name",
+      "submit": "Continue",
       "failed": "Couldn't create the organization. Try again."
     }
   },
   "collection": {
+    "quickFilters": "Quick filters",
     "cardSize": {
       "title": "Card size",
       "small": "Small",
@@ -1328,6 +1403,11 @@
     "cardsCount_one": "{{count}} card",
     "cardsCount_other": "{{count}} cards",
     "unique": "{{count}} unique",
+    "stats": {
+      "totalValue": "{{value}} total",
+      "mostValuable": "Top: {{name}}, {{price}}",
+      "mostValuableA11y": "Most valuable card: {{name}}, {{price}}. Searches for it."
+    },
     "searchPlaceholder": "Search cards",
     "noCardsYet": "No cards scanned yet",
     "noCardsYetDescription": "Scan cards, add one by name or import a list.",
@@ -1368,6 +1448,11 @@
       "findSet": "Find a set",
       "setsShown": "Showing {{shown, compact}} of {{count, compact}} sets. Search to find others.",
       "noSetMatches": "No sets match",
+      "set": "Set",
+      "played": "Played",
+      "playedDescription": "Played, below near mint",
+      "pickerSelected": "{{label}}: {{count}}",
+      "pickerA11y": "{{title}} filter, {{label}}",
       "optionWithCount": "{{label}} ({{count, compact}})",
       "marketplaceListing": {
         "listed": "Listed",
@@ -1451,7 +1536,6 @@
     "artist": "Artist",
     "dataSource": "Data source",
     "fallbackData": "Fallback data (TCGplayer catalog)",
-    "bin": "Bin",
     "viewSource": "View source",
     "remove": "Remove",
     "removeConfirmTitle": "Remove this card?",
@@ -1481,6 +1565,16 @@
       "cancel": "Keep current card"
     },
     "thisScan": "This scan",
+    "thisCopy": "This copy",
+    "finish": "Finish",
+    "copy": "Copy",
+    "copyOf": "{{index}} of {{count}}",
+    "location": "Location",
+    "noTags": "None",
+    "viewerScan": "Your scan",
+    "viewerScanBack": "Scan back",
+    "viewerCard": "Card",
+    "viewerCardBack": "Card back",
     "foilNone": "Not foil",
     "stamp": "Stamp",
     "stampNone": "No stamp",
@@ -1511,7 +1605,6 @@
       "sorter": "Sorter",
       "deletedSorter": "{{name}} (deleted)"
     },
-    "name": "Name",
     "actions": "Card actions",
     "similarMatchesCount_one": "{{count}} card your scan could be",
     "similarMatchesCount_other": "{{count}} cards your scan could be",
@@ -2427,6 +2520,7 @@
     }
   },
   "storage": {
+    "matchingLocations": "Locations",
     "title": "Storage",
     "subtitle": "Where your sorted cards are kept, box by box, in the order they went in.",
     "entrySubtitle": "Boxes and where each card went",
@@ -2566,6 +2660,18 @@
     "sizeHint": "Capacity is how many cards the location holds. With a batch size, each card's place reads box-batch-card, like A1-2-17.",
     "slotsUsed": "{{used}} of {{capacity}} used",
     "fillOfCapacity": "{{cards}} · {{used}} of {{capacity}} used",
+    "locationsCount_one": "{{count, compact}} location",
+    "locationsCount_other": "{{count, compact}} locations",
+    "usedAgo": "Used {{time}}",
+    "sortCurrent": "Sort by {{sort}}",
+    "sort": {
+      "title": "Sort by",
+      "options": {
+        "name": "Name",
+        "recent": "Recently used",
+        "fullest": "Fullest"
+      }
+    },
     "series": {
       "title": "New series",
       "menuDescription": "Create numbered locations like A1 to A10 in one go",
@@ -2629,10 +2735,21 @@
     "deleteInPlans": "It is in the storage plan of: {{presets}}. It will be removed from those plans."
   },
   "settings": {
+    "search": {
+      "placeholder": "Search settings",
+      "noResults": "No settings match \"{{query}}\""
+    },
+    "groups": {
+      "device": "This device",
+      "organization": "Organization",
+      "scanning": "Scanning and sorter",
+      "selling": "Prices and selling",
+      "connections": "Connections"
+    },
     "title": "Settings",
     "subtitle": "Organization-wide settings for every scanner",
     "loadFailed": "Couldn't load these settings",
-    "entrySubtitle": "Pricing, scanning, branding and integrations",
+    "entrySubtitle": "Appearance, scanning, pricing and integrations",
     "sections": {
       "general": {
         "title": "General",
@@ -2675,7 +2792,7 @@
         "description": "Post scan and storage events to your own server"
       },
       "business": {
-        "title": "Business",
+        "title": "Buy and sell",
         "description": "Buylist offers and member permissions"
       },
       "raspberryPis": {
@@ -3369,6 +3486,7 @@
       "cancel": "Cancel",
       "close": "Close",
       "actions": "Catalog actions",
+      "actionsFor": "Actions for {{name}}",
       "photo": {
         "heading": "Shop photo",
         "description": "Shown on your shop catalogs, public profile, display links and packing slips.",
@@ -3981,7 +4099,6 @@
   },
   "cardTags": {
     "title": "Tags",
-    "edit": "Edit tags",
     "saveFailed": "Couldn't update the tag",
     "names": {
       "downloaded": "Downloaded",
@@ -4835,7 +4952,14 @@
       },
       "picking_one": "Picking, {{count}} left",
       "picking_other": "Picking, {{count}} left",
-      "inPerson": "In person"
+      "inPerson": "In person",
+      "summary": {
+        "open_one": "{{count, compact}} open",
+        "open_other": "{{count, compact}} open",
+        "offered": "{{value}} offered",
+        "picking_one": "{{count, compact}} picking",
+        "picking_other": "{{count, compact}} picking"
+      }
     },
     "cardList": {
       "cardCount_one": "{{count}} card",
@@ -5199,8 +5323,13 @@
     "moreActions": "More actions"
   },
   "search": {
+    "clear": "Clear search",
+    "recent": {
+      "title": "Recent searches",
+      "clear": "Clear",
+      "searchAgain": "Searches for this again"
+    },
     "title": "Search",
-    "open": "Search everything",
     "placeholder": "Search cards, collections, locations and settings",
     "promptTitle": "Search everything",
     "promptDescription": "Find any card, in your collections or not, plus collections, storage locations and settings.",
@@ -5243,6 +5372,17 @@
     "backOnline": "Back online"
   },
   "recovery": {
+    "reasons": {
+      "offline": "Couldn't reach Mault. Check your connection and try again.",
+      "timedOut": "This took too long. Check your connection and try again.",
+      "server": "Something went wrong on our side. Try again in a moment.",
+      "sessionExpired": "Your session has ended. Sign in again.",
+      "memberSeats": "Your organization has more members than its plan includes.",
+      "notAllowed": "Your role in this organization doesn't allow this.",
+      "notFound": "This no longer exists. It may have been deleted.",
+      "tooLarge": "That file is too large.",
+      "tooManyRequests": "Too many attempts. Wait a moment, then try again."
+    },
     "loadFailed": "Couldn't load this",
     "loadFailedDescription": "Check your connection and try again.",
     "undo": "Undo",
@@ -5273,14 +5413,45 @@
     "noCollection": "Create a {{game}} collection to add this card."
   },
   "library": {
+    "sort": {
+      "title": "Sort by",
+      "options": {
+        "recent": "Recently updated",
+        "name": "Name",
+        "value": "Value",
+        "cards": "Card count"
+      }
+    },
     "showChange": "Show value change",
     "showValue": "Show collection value",
     "noChange": "No history yet",
-    "changeLoadFailed": "Couldn't load value changes"
+    "changeLoadFailed": "Couldn't load value changes",
+    "sortCurrent": "Sort by {{sort}}",
+    "collectionsCount_one": "{{count, compact}} collection",
+    "collectionsCount_other": "{{count, compact}} collections",
+    "addedToday_one": "+{{count, compact}} today",
+    "addedToday_other": "+{{count, compact}} today",
+    "updatedAgo": "Updated {{time}}",
+    "summary": {
+      "scannedToday_one": "{{count, compact}} scanned today",
+      "scannedToday_other": "{{count, compact}} scanned today"
+    },
+    "relativeTime": {
+      "justNow": "just now",
+      "minutes_one": "{{count}} min ago",
+      "minutes_other": "{{count}} min ago",
+      "hours_one": "{{count}} h ago",
+      "hours_other": "{{count}} h ago",
+      "days_one": "{{count}} day ago",
+      "days_other": "{{count}} days ago",
+      "weeks_one": "{{count}} week ago",
+      "weeks_other": "{{count}} weeks ago",
+      "date": "on {{date}}"
+    }
   },
   "business": {
+    "viewSwitcher": "Buy and sell sections",
     "title": "Buy and sell",
-    "subtitle": "Bring in new inventory, pick orders from your stock and track your profit.",
     "locked": "Buy and sell is part of a higher plan",
     "lockedDescription": "You can look at past intakes and picks. Starting new ones isn't included in your plan.",
     "loadFailed": "Couldn't load this list.",
@@ -5319,7 +5490,6 @@
       "sales": {
         "heading": "Last {{days}} days",
         "title": "Sales",
-        "description": "Cards sold each day over the last {{days}} days, from picks and reservation pickups.",
         "metrics": {
           "count": "Cards",
           "revenue": "Revenue"
@@ -5355,18 +5525,15 @@
       },
       "reservationsChart": {
         "title": "Reservations by stage",
-        "description": "Open reservation requests and where each one is.",
         "none": "No open reservations.",
         "requests_one": "Request",
         "requests_other": "Requests"
       },
       "intake": {
-        "description": "Bring in new inventory from customers, vendors, bulk lots or opened product. Scan it in, then finish the intake.",
         "empty": "No open intakes.",
         "link": "Go to intakes"
       },
       "picks": {
-        "description": "Pull sold cards from storage and complete the sale.",
         "empty": "No open picks.",
         "progress": "{{picked}} of {{total}} picked",
         "link": "Go to picks"
@@ -5378,10 +5545,6 @@
         "sellValueHint": "Sells for {{value}}",
         "marginPercent": "Margin",
         "marginHint": "Against sell price"
-      },
-      "salesSection": {
-        "description": "Every card you sold, with its cost and profit.",
-        "link": "Go to sales"
       },
       "catalogs": {
         "summary_one": "{{count}} catalog customers can browse",
@@ -5395,6 +5558,7 @@
       }
     },
     "views": {
+      "overview": "Overview",
       "intake": "Intake",
       "picks": "Picks",
       "reservations": "Reservations",
@@ -5432,8 +5596,8 @@
       "notes": "Notes (optional)",
       "emptyTitle": "No intakes yet",
       "emptyDescription": "Start one when a customer brings cards to sell, a vendor order arrives or you open product.",
-      "rowDetails_one": "{{count}} card · {{collection}}",
-      "rowDetails_other": "{{count}} cards · {{collection}}",
+      "rowSummary_one": "{{count}} card · {{date}}",
+      "rowSummary_other": "{{count}} cards · {{date}}",
       "openHint": "Opens the intake",
       "subtitle": "Intake into {{collection}} · started {{date}}",
       "notFound": "This intake doesn't exist anymore.",
@@ -5493,11 +5657,36 @@
       "cancelled": "Intake cancelled",
       "deleteTitle": "Delete this intake?",
       "deleteDescription": "The intake's record is removed. Its cards stay in your collection with their cost.",
-      "deleted": "Intake deleted"
+      "deleted": "Intake deleted",
+      "scanShort": "Scan",
+      "addCard": "Add card",
+      "selectCards": "Select cards",
+      "selectedCount_one": "{{count}} card selected",
+      "selectedCount_other": "{{count}} cards selected",
+      "removeSelected_one": "Remove {{count}} card",
+      "removeSelected_other": "Remove {{count}} cards",
+      "removeCard": "Remove from intake",
+      "removedCard": "{{name}} removed from the intake",
+      "removedCards_one": "{{count}} card removed from the intake",
+      "removedCards_other": "{{count}} cards removed from the intake",
+      "openCardHint": "Opens the card",
+      "marketShort": "Market",
+      "offerShort": "Offer",
+      "costShort": "Cost",
+      "offerSetByHand": "Set by hand",
+      "editOfferHint": "Change the offer for {{name}}",
+      "offerFor": "Offer for {{name}}",
+      "buylistPrice": "Buylist price: {{price}}",
+      "saveOffer": "Save offer",
+      "useBuylist": "Use buylist price",
+      "offerSaved": "Offer for {{name}} is now {{amount}}",
+      "offerSaveFailed": "Couldn't save the offer"
     },
     "transfer": {
       "title": "Move the intake's cards",
       "description": "Move the cards from {{name}} into the collection where you keep your stock.",
+      "afterFinishDescription": "The intake is finished. Move the cards from {{name}} into the collection where you keep your stock, or do it later from the intake.",
+      "later": "Later",
       "target": "Move to",
       "newCollection": "New collection",
       "noTargets": "No other collection for this game yet, so a new one will be created.",
@@ -5527,6 +5716,7 @@
       "rowProgress": "{{picked}} of {{quantity}} picked · {{allocated}} in stock",
       "rowCards_one": "{{count}} card",
       "rowCards_other": "{{count}} cards",
+      "rowPicked": "{{picked}} of {{quantity}} picked",
       "pickAllOpen_one": "Pick {{count}} open pick",
       "pickAllOpen_other": "Pick all {{count}} open picks",
       "noPermission": "You can see this pick, but your role can't mark cards as picked.",
@@ -5640,6 +5830,16 @@
       "inStock_one": "only {{count}} in stock",
       "inStock_other": "only {{count}} in stock",
       "substitute": "Substitute",
+      "substituteHint": "Choose another copy in stock for this card",
+      "lineActions": "Actions for {{name}}",
+      "noPrice": "No price",
+      "moreSpots_one": "+{{count}} more",
+      "moreSpots_other": "+{{count}} more",
+      "removeFromPick": "Remove from pick",
+      "removeLineTitle": "Remove this card from the pick?",
+      "removeLineDescription": "{{name}} comes off the pick, and any copies set aside for it are freed up.",
+      "removeLastLineDescription": "{{name}} is the only card on this pick, so removing it cancels the pick. Any copies set aside are freed up.",
+      "lineRemoved": "Removed {{name}} from the pick",
       "reallocate": "Reallocate",
       "reallocated": "Pick reallocated",
       "reallocateTitle": "Reallocate this pick?",
@@ -5649,6 +5849,7 @@
       "cancelTitle": "Cancel this pick?",
       "cancelDescription": "Its cards stay in stock and become available to other picks.",
       "cancelConfirm": "Cancel pick",
+      "cancelHint": "Its cards stay in stock for other picks",
       "cancelled": "Pick cancelled",
       "deleteTitle": "Delete this pick?",
       "deleteDescription": "The pick's record is removed. Cards already taken out of stock stay removed.",
@@ -5713,10 +5914,14 @@
       "releaseGroupConfirmDescription_other": "They lose their place on every card in this request. Where they were first in line, the next person gets the card held for them.",
       "releasedGroup_one": "Released the reservation of {{name}}",
       "releasedGroup_other": "Released {{count}} reservations of {{name}}",
-      "customerHint": "Opens the actions for this customer's reservation",
+      "customerHint": "Shows contact details and more actions",
       "cardHint": "Opens the actions for this card",
-      "pickedUpCardOption": "Picked up: {{card}}",
-      "releaseCardOption": "Release: {{card}}",
+      "createPickFor_one": "Create a pick for 1 card held for {{name}}",
+      "createPickFor_other": "Create a pick for {{count}} cards held for {{name}}",
+      "pickedUpGroupFor_one": "Mark 1 card as picked up by {{name}}",
+      "pickedUpGroupFor_other": "Mark {{count}} cards as picked up by {{name}}",
+      "releaseGroupFor_one": "Release the reservation of {{name}}",
+      "releaseGroupFor_other": "Release all {{count}} reservations of {{name}}",
       "stages": {
         "readyForPickup": "Ready for pickup",
         "beingPicked": "Being picked",
@@ -5768,6 +5973,7 @@
       "intakePlaceholder": "Search intakes by name or note",
       "picksPlaceholder": "Search picks by name, card or order",
       "reservationsPlaceholder": "Search by customer, card or catalog",
+      "salesPlaceholder": "Search sales by card, set or number",
       "clear": "Clear search"
     },
     "buy": {
@@ -5953,11 +6159,15 @@
       "applied_other": "Repriced {{count}} cards",
       "applyFailed": "Couldn't apply the new prices. Try again.",
       "valueChange": "{{before}} to {{after}}",
-      "noRule": "No price"
-    },
-    "pricing": {
-      "link": "Open pricing",
-      "entrySubtitle": "Market prices, selling rules and your buylist"
+      "noRule": "No price",
+      "applyTo": "Apply the new price to {{name}}",
+      "untickHint": "Untick a card to keep its current price. It stays at that price until you change it.",
+      "keptHint_one": "{{count}} card keeps its current price as a fixed price.",
+      "keptHint_other": "{{count}} cards keep their current price as a fixed price.",
+      "undo": "Undo",
+      "undone_one": "Put {{count}} card back to its old price",
+      "undone_other": "Put {{count}} cards back to their old prices",
+      "undoFailed": "Couldn't put the old prices back. Try again from the pricing page."
     }
   },
   "machines": {
@@ -6160,7 +6370,7 @@
       },
       "sections": {
         "title": "Every section",
-        "description": "Intake, picks, reservations and sales each have their own page further down."
+        "description": "Switch to Intake, Picks, Reservations, Sales, Pricing or Catalogs with the buttons at the top."
       }
     },
     "buys": {
@@ -6563,6 +6773,7 @@
       "title": "Looking for",
       "offerTab": "Your offer",
       "description": "Cards this collector wants most. Add any you have to your offer.",
+      "inOffer": "In your offer: {{count}}",
       "addToOffer": "Add to offer",
       "addToOfferNamed": "Add {{name}} to your offer",
       "addedToOffer": "{{name}} added to your offer"

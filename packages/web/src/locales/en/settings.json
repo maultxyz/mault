@@ -1,6 +1,16 @@
 {
+  "mobileMenu": {
+    "searchPlaceholder": "Search settings",
+    "noResults": "No settings match \"{{query}}\""
+  },
   "title": "Settings",
   "subtitle": "Choose how your organization works. Pick a section to change it.",
+  "groups": {
+    "organization": "Organization",
+    "scanning": "Scanning and sorter",
+    "selling": "Prices and selling",
+    "connections": "Connections"
+  },
   "sections": {
     "general": "General",
     "organization": "Organization",
@@ -10,7 +20,7 @@
     "notifications": "Discord",
     "integrations": "API & webhooks",
     "pricing": "Pricing",
-    "business": "Business",
+    "business": "Buy and sell",
     "raspberryPis": "Raspberry Pis",
     "profile": "Profile page",
     "ledRules": "LED rules",

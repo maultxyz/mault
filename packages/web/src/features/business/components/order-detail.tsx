@@ -47,6 +47,7 @@ import { PickReservationPrompt } from "@/features/business/components/pick-reser
 import { PickAssignmentBar } from "@/features/business/components/pick-assignment-bar";
 import { usePickAssignment } from "@/features/business/api/use-pick-assignment";
 import { PickWalkWorkspace } from "@/features/business/components/pick-walk-workspace";
+import { OrderLineCards } from "@/features/business/components/order-line-cards";
 import { OrderRefLabel } from "@/features/business/components/order-ref-label";
 import { OrderSubstituteDialog } from "@/features/business/components/order-substitute-dialog";
 import { StatusBadge } from "@/features/business/components/status-badge";
@@ -518,6 +519,18 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
     </div>
   );
 
+  const linesContent = isMobile ? (
+    <OrderLineCards
+      order={order}
+      pickedScanIds={pickedSet}
+      canAct={canAct}
+      onFindSubstitute={setSubstituteLineIndex}
+      onRemoveLine={setRemoveLineIndex}
+    />
+  ) : (
+    linesTable
+  );
+
   return (
     <div className="flex flex-col gap-4 md:gap-2">
       <div className="sticky -top-4 z-10 -mx-4 -mt-4 flex flex-wrap items-center gap-1.5 border-b bg-background/80 p-2 pl-4 backdrop-blur-2xl md:-top-2 md:-mx-3 md:-mt-2 md:pl-3">
@@ -609,6 +622,14 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
                       </DropdownMenuItem>
                     </>
                   )}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={() => setCancelOpen(true)}
+                  >
+                    <IconX />
+                    {t("orders.cancel")}
+                  </DropdownMenuItem>
                 </>
               )}
             </DropdownMenuContent>
@@ -638,22 +659,17 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
                 {t("orders.phonePick.button")}
               </Button>
             )}
-            <Button
-              variant="destructive"
-              onClick={() => setCancelOpen(true)}
-            >
-              <IconX />
-              {t("orders.cancel")}
-            </Button>
-            <Button
-              data-tour="pick-complete"
-              disabled={!allPicked || !canPick}
-              title={allPicked ? undefined : t("orders.pickFirst")}
-              onClick={() => setFulfilOpen(true)}
-            >
-              <IconPackageExport />
-              {t("orders.fulfil")}
-            </Button>
+            {!isMobile && (
+              <Button
+                data-tour="pick-complete"
+                disabled={!allPicked || !canPick}
+                title={allPicked ? undefined : t("orders.pickFirst")}
+                onClick={() => setFulfilOpen(true)}
+              >
+                <IconPackageExport />
+                {t("orders.fulfil")}
+              </Button>
+            )}
           </>
         )}
         {!isOpen && access?.canFulfilOrders && (
@@ -760,11 +776,11 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
             onComplete={() => setFulfilOpen(true)}
             headingLevel="h3"
             isProgressSticky={false}
-            linesView={{ label: t("orders.views.lines"), content: linesTable }}
+            linesView={{ label: t("orders.views.lines"), content: linesContent }}
             showsCompleteBelowCards={false}
           />
         ) : (
-          linesTable
+          linesContent
         )}
       </section>
 

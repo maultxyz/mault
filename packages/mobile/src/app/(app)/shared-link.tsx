@@ -126,6 +126,7 @@ export default function SharedLinkScreen() {
       <Screen header={header} onRefresh={() => shortLink.refetch()}>
         <QueryErrorState
           title={t("sharedLink.linkLoadFailed")}
+          error={shortLink.error}
           onRetry={() => void shortLink.refetch()}
           isRetrying={shortLink.isFetching}
         />
@@ -137,6 +138,7 @@ export default function SharedLinkScreen() {
       <Screen header={header} onRefresh={() => info.refetch()}>
         <QueryErrorState
           title={t("sharedLink.linkLoadFailed")}
+          error={info.error}
           onRetry={() => void info.refetch()}
           isRetrying={info.isFetching}
         />
@@ -167,6 +169,7 @@ export default function SharedLinkScreen() {
       ) : cards.isError ? (
         <QueryErrorState
           title={t("sharedLink.loadFailed")}
+          error={cards.error}
           onRetry={() => void cards.refetch()}
           isRetrying={cards.isFetching}
         />

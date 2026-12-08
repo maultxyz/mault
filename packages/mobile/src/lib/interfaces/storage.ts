@@ -113,3 +113,14 @@ export interface ScanModelsReadyState {
   haveModelsFailed: boolean;
   retryModels: () => void;
 }
+
+export interface StorageLocationRowProps {
+  location: StorageLocation;
+  planCount: number;
+  value: string;
+  exactValue: string;
+  onPress: () => void;
+  onPressIn: () => void;
+  onLongPress?: () => void;
+  longPressLabel?: string;
+}

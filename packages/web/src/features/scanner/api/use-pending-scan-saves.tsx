@@ -17,6 +17,7 @@ import type {
   CardSaveResult,
   CardScanSave,
   PendingScanSave,
+  PendingScanSaveCallbacks,
   PendingScanSavesContextValue,
   UnmatchedSaveResult,
   UnmatchedScanSave,
@@ -59,6 +60,7 @@ export function PendingScanSavesProvider({
   const [pendingCount, setPendingCount] = useState(0);
   const orphansFlushedRef = useRef(false);
   const toastShownRef = useRef(false);
+  const queuedCallbacksRef = useRef(new Map<string, () => void>());
   const [queue] = useState(
     () =>
       new PendingSaveQueue<PendingScanSave, CardSaveResult | UnmatchedSaveResult>(
@@ -69,13 +71,15 @@ export function PendingScanSavesProvider({
           remove: deletePendingScanSave,
           onPendingCountChange: (delta) =>
             setPendingCount((count) => count + delta),
-          onRetryableFailure: (save, error, wasQueued) =>
+          onRetryableFailure: (save, error, wasQueued) => {
+            if (!wasQueued) queuedCallbacksRef.current.get(save.scanId)?.();
             console.warn(
               wasQueued
                 ? `Retrying save of scan ${save.scanId}:`
                 : `Saving scan ${save.scanId} failed, queued:`,
               error,
-            ),
+            );
+          },
           onStorageFailure: (save, error) =>
             console.warn(`Could not store scan ${save?.scanId ?? ""}:`, error),
         },
@@ -94,12 +98,18 @@ export function PendingScanSavesProvider({
   }, [queue]);
 
   const submit = useCallback(
-    (save: PendingScanSave) => queue.submit(save),
+    (save: PendingScanSave, callbacks?: PendingScanSaveCallbacks) => {
+      const onQueued = callbacks?.onQueued;
+      if (onQueued) queuedCallbacksRef.current.set(save.scanId, onQueued);
+      return queue
+        .submit(save)
+        .finally(() => queuedCallbacksRef.current.delete(save.scanId));
+    },
     [queue],
   );
 
   const saveCard = useCallback(
-    async (save: CardScanSave) => {
+    async (save: CardScanSave, callbacks?: PendingScanSaveCallbacks) => {
       const { scanId, card } = save.record;
       if (
         !pendingScanCardsStore
@@ -113,12 +123,15 @@ export function PendingScanSavesProvider({
         });
       }
       try {
-        const result = (await submit({
-          ...save,
-          kind: "card",
-          scanId,
-          queuedAt: Date.now(),
-        })) as CardSaveResult;
+        const result = (await submit(
+          {
+            ...save,
+            kind: "card",
+            scanId,
+            queuedAt: Date.now(),
+          },
+          callbacks,
+        )) as CardSaveResult;
         if (result.success) pendingScanCardsStore.markSaved(scanId);
         else pendingScanCardsStore.remove(scanId);
         return result;
@@ -131,13 +144,16 @@ export function PendingScanSavesProvider({
   );
 
   const saveUnmatched = useCallback(
-    (save: UnmatchedScanSave) =>
-      submit({
-        ...save,
-        kind: "unmatched",
-        scanId: save.record.scanId,
-        queuedAt: Date.now(),
-      }) as Promise<UnmatchedSaveResult>,
+    (save: UnmatchedScanSave, callbacks?: PendingScanSaveCallbacks) =>
+      submit(
+        {
+          ...save,
+          kind: "unmatched",
+          scanId: save.record.scanId,
+          queuedAt: Date.now(),
+        },
+        callbacks,
+      ) as Promise<UnmatchedSaveResult>,
     [submit],
   );
 

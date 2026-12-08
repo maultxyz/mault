@@ -18,7 +18,7 @@ import {
 } from "@magic-vault/shared";
 import type { ApiPostFormOptions } from "@/lib/interfaces/api-client";
 import { runtimeEnv } from "@/lib/runtime-env";
-import type { CommLogEntry, DesktopScannerIcon } from "@magic-vault/shared";
+import type { CommLogEntry, DesktopScannerIcon, ScanSaveState } from "@magic-vault/shared";
 import type {
   FeederCardSetup,
   FlatbedPlacement,
@@ -28,6 +28,12 @@ import type {
 } from "@/lib/interfaces/scanner";
 import { MAX_CONNECTED_SORTERS } from "@magic-vault/shared";
 import {
+  IconCircleCheck,
+  IconCircleX,
+  IconCloudOff,
+  IconInfoCircle,
+  IconTrash,
+  IconUpload,
   IconArrowBarToDown,
   IconBolt,
   IconPlayerPause,
@@ -114,6 +120,10 @@ export const SCAN_POSITION_MODULE = 1;
 export const MONITOR_OPEN_CARD_PARAM = "card";
 export const MONITOR_REVIEW_PARAM = "review";
 export const MONITOR_REVIEW_ONE_BY_ONE_PARAM_VALUE = "1";
+
+export function unmatchedCardsPath(collectionGuid: string): string {
+  return `${collectionViewPath(collectionGuid)}?${new URLSearchParams({ [UNMATCHED_VIEW_PARAM]: "1", [UNMATCHED_CARD_PARAM]: "1" })}`;
+}
 
 export function collectionCardPath(
   collectionGuid: string,
@@ -230,15 +240,15 @@ export const SCAN_REGION_MASK_FILL = "rgb(0 0 0 / 0.4)";
 export const SCAN_REGION_MASK_STROKE = "rgb(255 255 255 / 0.9)";
 
 export const MOBILE_SCAN_CHIP_CLASS =
-  "pointer-events-auto inline-flex h-9 min-w-0 items-center gap-1.5 rounded-lg bg-black/55 px-3 text-sm font-medium text-white backdrop-blur-md active:bg-black/70";
+  "pointer-events-auto inline-flex h-11 min-w-11 items-center gap-1.5 rounded-lg bg-black/55 px-3 text-sm font-medium text-white backdrop-blur-md active:bg-black/70";
+export const MOBILE_SCAN_SESSION_CHIP_CLASS =
+  "pointer-events-auto border-transparent bg-black/55 text-white shadow-none backdrop-blur-md dark:bg-black/55 dark:hover:bg-black/70 max-md:px-3 max-md:text-sm max-md:data-[size=default]:h-11 [&_svg]:text-white";
 export const MOBILE_SCAN_TEXT_ROW_CLASS =
   "pointer-events-auto flex min-w-0 max-w-full items-center gap-1.5 text-left text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.75)] active:opacity-70 disabled:active:opacity-100 [&_svg]:shrink-0 [&_svg]:drop-shadow";
 export const MOBILE_SCAN_TOP_SCRIM_CLASS =
   "bg-linear-to-b from-black/60 via-black/60 via-65% to-transparent";
 export const MOBILE_SCAN_BOTTOM_SCRIM_CLASS =
   "bg-linear-to-t from-black/60 via-black/60 via-65% to-transparent";
-export const MOBILE_SCAN_SESSION_THUMBNAIL_CLASS =
-  "pointer-events-auto relative block aspect-[5/7] w-11 shrink-0 overflow-hidden rounded-sm border-2 border-white bg-black/55 transition-transform active:scale-95 motion-reduce:active:scale-100";
 export const MOBILE_SCAN_RESULT_CHIP_CLASS =
   "pointer-events-auto flex min-h-11 items-center gap-2 rounded-lg bg-black/55 px-3 py-1.5 text-white backdrop-blur-md active:bg-black/70";
 export const MOBILE_SCAN_PANEL_CLASS =
@@ -439,3 +449,23 @@ export const NO_SESSION_STORAGE_BATCH_STARTS: SessionStorageBatchStart[] = [];
 export const SERVER_VERSION_QUERY_KEY = ["server-version"] as const;
 
 export const MOBILE_CARD_LIST_LOAD_AHEAD_MARGIN = "0px 0px 600px 0px";
+
+export const SESSION_SCANS_LIMIT = 500;
+export const SESSION_SCANS_IMAGE_LIMIT = 30;
+export const MOBILE_SCAN_NOTICE_VISIBLE_LIMIT = 2;
+export const MOBILE_SCAN_ACTION_CLASS =
+  "pointer-events-auto inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg bg-white/15 px-3 text-sm font-semibold text-white active:bg-white/25 disabled:opacity-50";
+export const MOBILE_SCAN_CHROME_RUNNING_STATUSES: ScannerStatus[] = [
+  "scanning",
+  "settling",
+  "searching",
+  "captured",
+];
+export const SCAN_SAVE_STATE_ICONS = {
+  saving: IconUpload,
+  saved: IconCircleCheck,
+  queued: IconCloudOff,
+  failed: IconCircleX,
+  notSaved: IconInfoCircle,
+  removed: IconTrash,
+} as const satisfies Record<ScanSaveState, Icon>;

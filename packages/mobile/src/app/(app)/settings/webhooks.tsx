@@ -112,6 +112,7 @@ export default function WebhooksSettingsScreen() {
           tone="destructive"
           title={t("settings.webhooks.loadFailed")}
           action={<Button size="sm" variant="secondary" label={t("recovery.retry")} onPress={() => void list.refetch()} />}
+          error={list.error}
         />
       ) : null}
 

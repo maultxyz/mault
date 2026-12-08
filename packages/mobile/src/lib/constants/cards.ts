@@ -8,12 +8,15 @@ export const PRICE_TABLE_COLUMN_WIDTH = 84;
 export const REVIEW_GRID_WIDE_MIN_WIDTH = 600;
 export const REVIEW_GRID_SKELETON_SINGLE_COLUMN_TILE_COUNT = 2;
 export const CARD_DETAIL_SHARE_ACTION = "share";
+export const CARD_DETAIL_REMOVE_ACTION = "remove";
 export const CARD_DETAIL_MENU_SHEETS = ["foil", "stamp", "condition", "language", "location", "collection"] as const;
 export const UNMATCHED_PHOTO_WIDTH_FRACTION = 0.55;
 export const SCAN_ATTRIBUTE_FIELD_WIDTH = "47%";
 
-export const CARD_DETAIL_SKELETON_PILL_WIDTHS = [64, 88, 112, 80] as const;
 export const CARD_DETAIL_SKELETON_DETAIL_ROWS = 4;
+export const CARD_DETAIL_SKELETON_COPY_ROWS = 5;
+export const CARD_DETAIL_HEADER_THUMB_WIDTH = 104;
+export const CARD_DETAIL_STATUS_ICON_SIZE = 14;
 export const CARD_DETAIL_SKELETON_PRICE_ROWS = 2;
 export const CARD_DETAIL_HEADER_ACTION_COUNT = 3;
 export const CARD_REVIEW_ACCEPT_MUTATION_KEY = "card-review-accept";

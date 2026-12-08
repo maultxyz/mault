@@ -20,6 +20,9 @@ import {
   type StorageLocationCardReference,
   type StorageLocationExportCard,
   type StorageLocationExportSummary,
+  type StorageLocationSort,
+  type StorageLocationsSummary,
+  sortStorageLocations,
 } from "@magic-vault/shared";
 import { and, asc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { shortLinkUrlFor } from "../../lib/shortener-client";
@@ -36,6 +39,7 @@ import {
 } from "../../db/schema";
 import type {
   StorageLocationRow,
+  StorageLocationSortRow,
   StorageLocationSizes,
   StoredCardIdsPage,
   StoredCardNavigationRow,
@@ -305,9 +309,39 @@ function toStoredCard(
 export async function orderedLocationGuids(
   tx: Transaction,
   orgId: string,
+  sort: StorageLocationSort = "name",
 ): Promise<(string | null)[]> {
+  if (sort === "fullest") {
+    const result = await tx.execute(sql`
+      SELECT sl.guid, sl.name, sl.capacity, sl.last_used_at,
+        COALESCE((
+          SELECT max(cc.location_position)
+          FROM ${collectionCards} cc
+          JOIN ${collections} col ON col.id = cc.collection_id AND col.is_deleted = false
+          WHERE cc.location_id = sl.id
+        ), 0)::int AS used_slots
+      FROM ${storageLocations} sl
+      WHERE sl.org_id = ${orgId}
+        AND sl.is_deleted = false
+    `);
+    const rows = result.rows as unknown as StorageLocationSortRow[];
+    return sortStorageLocations(
+      rows.map((row) => ({
+        guid: row.guid,
+        name: row.name,
+        capacity: row.capacity,
+        usedSlots: Number(row.used_slots),
+        lastUsedAt: row.last_used_at,
+      })),
+      sort,
+    ).map((row) => row.guid);
+  }
   const rows = await tx
-    .select({ guid: storageLocations.guid, name: storageLocations.name })
+    .select({
+      guid: storageLocations.guid,
+      name: storageLocations.name,
+      lastUsedAt: storageLocations.lastUsedAt,
+    })
     .from(storageLocations)
     .where(
       and(
@@ -316,9 +350,29 @@ export async function orderedLocationGuids(
       ),
     )
     .orderBy(asc(storageLocations.name), asc(storageLocations.id));
-  return rows
-    .sort((left, right) => compareTextInNaturalOrder(left.name, right.name))
-    .map((row) => row.guid);
+  return sortStorageLocations(rows, sort).map((row) => row.guid);
+}
+
+export async function loadStorageLocationsSummary(
+  tx: Transaction,
+  orgId: string,
+): Promise<StorageLocationsSummary> {
+  const pricing = await loadOrgPricing(tx, orgId);
+  const result = await tx.execute(sql`
+    SELECT count(cc.id)::int AS card_count,
+      COALESCE(sum(${joinedScannedCardPriceSql(pricing, CC_ALIAS_SQL_COLUMNS, "cp")}), 0)::float8 AS total_value
+    FROM ${storageLocations} sl
+    JOIN ${collectionCards} cc ON cc.location_id = sl.id
+    JOIN ${collections} col ON col.id = cc.collection_id AND col.is_deleted = false
+    LEFT JOIN games g ON g.id = col.game_id
+    LEFT JOIN card_prices cp ON cp.game_key = g.key
+      AND cp.lang = COALESCE(cc.card_lang, col.lang)
+      AND cp.card_id = cc.card_id
+    WHERE sl.org_id = ${orgId}
+      AND sl.is_deleted = false
+  `);
+  const row = result.rows[0] as { card_count: number; total_value: number } | undefined;
+  return { cardCount: Number(row?.card_count ?? 0), totalValue: Number(row?.total_value ?? 0) };
 }
 
 export async function loadLocations(

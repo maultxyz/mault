@@ -8,7 +8,7 @@ import { SkeletonStatus } from "@/components/skeleton-status";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useBusinessPricingTabs } from "@/features/business/api/use-business-pricing-tabs";
 import { useBusinessSettingsDraft } from "@/features/business/api/use-business-settings-draft";
-import { BusinessOverviewBackButton } from "@/features/business/components/business-overview-back-button";
+import { BusinessMobileSectionTabs } from "@/features/business/components/business-mobile-section-tabs";
 import { BusinessPageHeader } from "@/features/business/components/business-page-header";
 import { BusinessTour } from "@/features/business/components/business-tour";
 import { BuylistSettings } from "@/features/business/components/buylist-settings";
@@ -21,7 +21,7 @@ import {
 import { PRICING_RULES_TOUR } from "@/features/business/lib/business-tours";
 import { useOrgSettingsDraft } from "@/features/companies/api/use-org-settings-draft";
 import { useIsMobile } from "@/hooks/use-is-mobile";
-import { BUSINESS_PRICING_TAB_PARAM } from "@/lib/constants/business";
+import { BUSINESS_PRICING_DEFAULT_TAB, BUSINESS_PRICING_TAB_PARAM } from "@/lib/constants/business";
 import { MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
 import type { BusinessPricingTab } from "@/lib/interfaces/business";
 import { cn } from "@/lib/utils";
@@ -33,7 +33,9 @@ export function BusinessPricingPage() {
   const isMobile = useIsMobile();
   const tabs = useBusinessPricingTabs();
   const [searchParams, setSearchParams] = useSearchParams();
-  const tab = tabs.find((key) => key === searchParams.get(BUSINESS_PRICING_TAB_PARAM)) ?? tabs[0];
+  const tab =
+    tabs.find((key) => key === searchParams.get(BUSINESS_PRICING_TAB_PARAM)) ??
+    BUSINESS_PRICING_DEFAULT_TAB;
   const orgDraft = useOrgSettingsDraft();
   const businessDraft = useBusinessSettingsDraft();
   const businessDisabled =
@@ -61,12 +63,13 @@ export function BusinessPricingPage() {
   return (
     <div className={cn("min-h-0 flex-1 overflow-y-auto", MOBILE_NAV_SCROLL_PADDING_CLASS)}>
       {isMobile ? (
-        <MobilePageHeader title={t("views.pricing")} subtitle={t("pricingPage.description")} />
+        <MobilePageHeader title={t("views.pricing")} subtitle={t("pricingPage.description")}>
+          <BusinessMobileSectionTabs view="pricing" />
+        </MobilePageHeader>
       ) : (
         <BusinessPageHeader view="pricing" description={t("pricingPage.description")} />
       )}
       <div className="flex w-full flex-col gap-4 p-4 md:gap-2 md:px-3 md:py-2">
-        {isMobile && <BusinessOverviewBackButton />}
         <div className="md:self-start">
           <ResponsiveSegmented<BusinessPricingTab>
             label={t("pricingPage.tabsLabel")}

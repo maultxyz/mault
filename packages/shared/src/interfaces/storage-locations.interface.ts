@@ -6,6 +6,8 @@ import type { CardStatsAggregate } from "./collection-cards.interface";
 import type { FieldMeta } from "./sort-bins.interface";
 import type { PickListEntry } from "./pick-list.interface";
 import type { PriceSource } from "./price-source.interface";
+import type { PagedList } from "./result.interface";
+import type { STORAGE_LOCATION_SORTS } from "../constants/sorters.constant";
 
 export interface StorageLocation {
   guid: string;
@@ -18,6 +20,17 @@ export interface StorageLocation {
   capacity?: number | null;
   batchSize?: number | null;
   usedSlots?: number;
+}
+
+export type StorageLocationSort = (typeof STORAGE_LOCATION_SORTS)[number];
+
+export interface StorageLocationsSummary {
+  cardCount: number;
+  totalValue: number;
+}
+
+export interface StorageLocationPage extends PagedList<StorageLocation> {
+  summary?: StorageLocationsSummary;
 }
 
 export interface CardStorageLocation {

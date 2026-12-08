@@ -96,6 +96,7 @@ export interface MobileListRowProps {
   leading?: ReactNode;
   label: string;
   description?: string;
+  details?: ReactNode;
   value?: ReactNode;
   trailing?: ReactNode;
   to?: string;
@@ -255,4 +256,11 @@ export interface PublicNavLinkItemProps {
 export interface PublicNavMenuLinkProps {
   link: PublicNavLink;
   className: string;
+}
+
+export interface MobileSortMenuProps<T extends string> {
+  label: string;
+  value: T;
+  options: readonly { value: T; label: string }[];
+  onChange: (value: T) => void;
 }

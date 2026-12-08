@@ -15,6 +15,7 @@ export function MobileListRow({
   leading,
   label,
   description,
+  details,
   value,
   trailing,
   to,
@@ -48,6 +49,7 @@ export function MobileListRow({
             {description}
           </span>
         )}
+        {details}
       </span>
       {value != null && (
         <span className="max-w-[50%] shrink-0 truncate text-sm font-normal text-foreground/70">

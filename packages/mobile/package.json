@@ -32,6 +32,7 @@
     "expo": "~58.0.11",
     "expo-asset": "~58.0.16",
     "expo-audio": "~58.0.9",
+    "expo-background-task": "~58.0.14",
     "expo-blur": "~58.0.5",
     "expo-build-properties": "~58.0.10",
     "expo-clipboard": "~58.0.4",
@@ -54,6 +55,7 @@
     "expo-status-bar": "~58.0.3",
     "expo-symbols": "~58.0.4",
     "expo-system-ui": "~58.0.6",
+    "expo-task-manager": "~58.0.15",
     "expo-web-browser": "~58.0.8",
     "expo-widgets": "~58.0.27",
     "i18next": "^26.3.6",
@@ -88,7 +90,9 @@
     "autolinking": {
       "android": {
         "exclude": [
-          "expo-widgets"
+          "expo-widgets",
+          "expo-background-task",
+          "expo-task-manager"
         ]
       }
     }

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, View } from "react-native";
 import {
@@ -11,6 +12,7 @@ import {
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
+import { CheckboxIndicator } from "@/components/ui/checkbox-indicator";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
@@ -26,11 +28,18 @@ import {
   applyReprice,
   businessSettingsQueryOptions,
   previewReprice,
+  revertReprice,
 } from "@/features/business/api/business-access";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { usePricing } from "@/hooks/use-pricing";
 import { useTheme } from "@/hooks/use-theme";
-import { BUSINESS_QUERY_KEY, REPRICE_QUERY_KEY, REPRICE_ALL_INVENTORY_SCOPE } from "@/lib/constants/business";
+import {
+  BUSINESS_QUERY_KEY,
+  REPRICE_ALL_INVENTORY_SCOPE,
+  REPRICE_QUERY_KEY,
+  REPRICE_UNDO_TOAST_DURATION_MS,
+} from "@/lib/constants/business";
 import { SPACING } from "@/lib/constants/theme";
 
 export default function RepriceScreen() {
@@ -41,6 +50,30 @@ export default function RepriceScreen() {
   const { showToast } = useToast();
   const { format } = usePricing();
   const settings = useQuery(businessSettingsQueryOptions(orgId));
+  const billing = useQuery(billingQueryOptions(orgId));
+  const isReviewEnabled = billing.data?.featureFlags?.repriceReview === true;
+  const [keptScanIds, setKeptScanIds] = useState<ReadonlySet<string>>(new Set());
+  const toggleKept = (scanId: string) =>
+    setKeptScanIds((current) => {
+      const next = new Set(current);
+      if (next.has(scanId)) next.delete(scanId);
+      else next.add(scanId);
+      return next;
+    });
+  const keepsCards = isReviewEnabled && keptScanIds.size > 0;
+  const announce = (message: string, tone: "success" | "destructive") => {
+    AccessibilityInfo.announceForAccessibility(message);
+    showToast({ message, tone });
+  };
+  const undo = async (runId: string, count: number) => {
+    try {
+      await revertReprice(runId);
+      await queryClient.invalidateQueries({ queryKey: BUSINESS_QUERY_KEY });
+      announce(t("business.reprice.undone", { count }), "success");
+    } catch {
+      announce(t("business.reprice.undoFailed"), "destructive");
+    }
+  };
   const preview = useQuery({
     queryKey: [...REPRICE_QUERY_KEY, orgId],
     queryFn: () => previewReprice(REPRICE_ALL_INVENTORY_SCOPE),
@@ -49,17 +82,31 @@ export default function RepriceScreen() {
     gcTime: 0,
   });
   const apply = useMutation({
-    mutationFn: () => applyReprice(REPRICE_ALL_INVENTORY_SCOPE),
-    onSuccess: async (summary) => {
+    mutationFn: () =>
+      applyReprice(
+        keepsCards ? { ...REPRICE_ALL_INVENTORY_SCOPE, keepScanIds: [...keptScanIds] } : REPRICE_ALL_INVENTORY_SCOPE,
+      ),
+    onSuccess: async (result) => {
       await queryClient.invalidateQueries({ queryKey: BUSINESS_QUERY_KEY });
-      const message = t("business.reprice.applied", { count: summary.changedCount });
+      const message = t("business.reprice.applied", { count: result.changedCount });
+      const runId = result.runId;
       router.back();
       AccessibilityInfo.announceForAccessibility(message);
-      showToast({ message, tone: "success" });
+      showToast({
+        message,
+        tone: "success",
+        ...(runId
+          ? {
+              durationMs: REPRICE_UNDO_TOAST_DURATION_MS,
+              action: { label: t("business.reprice.undo"), onPress: () => void undo(runId, result.changedCount) },
+            }
+          : {}),
+      });
     },
   });
   const rules = settings.data?.settings.sell.rules ?? [];
   const summary = preview.data;
+  const applyCount = Math.max((summary?.changedCount ?? 0) - (isReviewEnabled ? keptScanIds.size : 0), 0);
 
   const ruleName = (ruleId: string | null) =>
     ruleId == null
@@ -86,14 +133,14 @@ export default function RepriceScreen() {
         actions={
           <Button
             size="lg"
-            label={t("business.reprice.apply", { count: summary?.changedCount ?? 0 })}
+            label={t("business.reprice.apply", { count: applyCount })}
             loading={apply.isPending}
-            disabled={!summary || summary.changedCount === 0}
+            disabled={!summary || applyCount === 0}
             onPress={() => apply.mutate()}
           />
         }
       >
-        {apply.isError ? <Callout tone="destructive" title={t("business.reprice.applyFailed")} /> : null}
+        {apply.isError ? <Callout tone="destructive" title={t("business.reprice.applyFailed")} error={apply.error} /> : null}
         {preview.isLoading ? (
           <View style={{ gap: SPACING.md }}>
             <StatGroup>
@@ -105,6 +152,7 @@ export default function RepriceScreen() {
         ) : !summary ? (
           <QueryErrorState
             title={t("business.reprice.loadFailed")}
+            error={preview.error}
             onRetry={() => void preview.refetch()}
             isRetrying={preview.isRefetching}
           />
@@ -155,9 +203,20 @@ export default function RepriceScreen() {
                         before: priceText(change.previousPrice),
                         after: priceText(change.nextPrice),
                       })}
+                      leading={isReviewEnabled ? <CheckboxIndicator checked={!keptScanIds.has(change.scanId)} /> : undefined}
+                      checked={isReviewEnabled ? !keptScanIds.has(change.scanId) : undefined}
+                      accessibilityHint={isReviewEnabled ? t("business.reprice.applyTo", { name: change.name }) : undefined}
+                      onPress={isReviewEnabled ? () => toggleKept(change.scanId) : undefined}
                     />
                   ))}
                 </ListGroup>
+                {isReviewEnabled ? (
+                  <AppText size="xs" tone="secondary" accessibilityLiveRegion="polite">
+                    {keptScanIds.size > 0
+                      ? t("business.reprice.keptHint", { count: keptScanIds.size })
+                      : t("business.reprice.untickHint")}
+                  </AppText>
+                ) : null}
               </View>
             )}
           </View>

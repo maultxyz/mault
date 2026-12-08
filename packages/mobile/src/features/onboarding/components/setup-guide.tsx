@@ -159,7 +159,7 @@ export function SetupGuide() {
       footer={footer}
     >
       {collections.isError && !collections.data ? (
-        <QueryErrorState onRetry={() => void collections.refetch()} isRetrying={collections.isFetching} />
+        <QueryErrorState error={collections.error} onRetry={() => void collections.refetch()} isRetrying={collections.isFetching} />
       ) : steps ? (
         <View style={{ gap: SPACING.lg }}>
           <View style={{ flexDirection: "row" }}>

@@ -28,6 +28,7 @@ import {
   formatPrice,
   isTradeOfferBeingPicked,
   PRICE_SOURCE_FIELDS,
+  summarizeOpenTradeOffers,
   type TradeOffer,
 } from "@magic-vault/shared";
 import { IconArrowsExchange, IconChevronRight } from "@tabler/icons-react";
@@ -127,6 +128,7 @@ function ReceivedTradeOfferList() {
   const isOpen = (offer: TradeOffer) => offer.status === "pending" || isTradeOfferBeingPicked(offer);
   const openOffers = newestFirst.filter(isOpen);
   const answeredOffers = newestFirst.filter((offer) => !isOpen(offer));
+  const openSummary = summarizeOpenTradeOffers(allOffers);
 
   if (offers.isPending) {
     return (
@@ -161,6 +163,21 @@ function ReceivedTradeOfferList() {
   ) : (
     <>
       {!isMobile && <TradeOfferStats offers={allOffers} />}
+      {isMobile && openSummary.openCount > 0 && (
+        <p className="text-sm text-foreground/70 tabular-nums">
+          {[
+            t("tradeOffers.library.summary.open", { count: openSummary.openCount }),
+            ...openSummary.offeredValues.map(({ currency, value }) =>
+              t("tradeOffers.library.summary.offered", { value: formatCompactPriceInCurrency(value, currency) }),
+            ),
+            openSummary.pickingCount > 0
+              ? t("tradeOffers.library.summary.picking", { count: openSummary.pickingCount })
+              : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      )}
       <TradeOfferLibrarySection title={t("tradeOffers.library.open")} offers={openOffers} />
       <TradeOfferLibrarySection title={t("tradeOffers.library.answered")} offers={answeredOffers} />
     </>

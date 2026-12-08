@@ -31,6 +31,7 @@ import {
 } from "@/features/storage/api/storage";
 import { useActiveOrgId } from "@/hooks/use-org";
 import type { CardBulkActionRun, CardBulkActionsOptions } from "@/lib/interfaces/cards";
+import { errorMessageWithReason } from "@/lib/error-reason";
 
 export function useCardBulkActions({ references, storageLocationGuid, exportName, onFinished }: CardBulkActionsOptions) {
   const { t } = useTranslation();
@@ -88,7 +89,7 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
       onFinished();
       showToast({ message: successMessage, tone: "success" });
     },
-    onError: () => showToast({ message: t("cardBulk.failed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("cardBulk.failed"), error, t), tone: "destructive" }),
     onSettled: refresh,
   });
 
@@ -113,7 +114,7 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
       ).catch((error) => console.error("Failed to mark cards downloaded:", error));
     },
     onSuccess: onFinished,
-    onError: () => showToast({ message: t("export.failed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("export.failed"), error, t), tone: "destructive" }),
     onSettled: refresh,
   });
 

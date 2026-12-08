@@ -101,7 +101,7 @@ export default function PresetDetailsScreen() {
           />
         }
       >
-        {save.isError ? <Callout tone="destructive" title={t("rules.presetDetails.saveFailed")} /> : null}
+        {save.isError ? <Callout tone="destructive" title={t("rules.presetDetails.saveFailed")} error={save.error} /> : null}
         {mode === "workflow" ? (
           <Callout tone="info" title={t("rules.stages.newDescription")} />
         ) : null}

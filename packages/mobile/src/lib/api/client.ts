@@ -19,6 +19,7 @@ import {
 } from "@/lib/auth/session";
 import { API_BASE } from "@/lib/constants/config";
 import type { ApiRequestOptions, RequestAuth } from "@/lib/interfaces/api";
+import { API_RESULT_DEFAULT_MESSAGE } from "@/lib/constants/errors";
 
 export async function getRequestAuth(): Promise<RequestAuth> {
   return { token: await getAccessToken(), orgId: getActiveOrgId() };
@@ -151,6 +152,6 @@ export async function unwrapOr<T>(
   fallbackWhenEmpty: T,
 ): Promise<T> {
   const result = await request;
-  if (!result.success) throw new Error(result.message ?? "Request failed.");
+  if (!result.success) throw new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
   return result.data ?? fallbackWhenEmpty;
 }

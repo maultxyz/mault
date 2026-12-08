@@ -36,6 +36,7 @@ export function BlockedGuestsSettings() {
       ) : blockedGuests.isError ? (
         <QueryErrorState
           title={t("guestModeration.blockedList.loadFailed")}
+          error={blockedGuests.error}
           onRetry={() => void blockedGuests.refetch()}
           isRetrying={blockedGuests.isFetching}
         />

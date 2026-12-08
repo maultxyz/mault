@@ -57,9 +57,10 @@ export default function ApiKeysSettingsScreen() {
           tone="destructive"
           title={t("settings.apiKeys.loadFailed")}
           action={<Button size="sm" variant="secondary" label={t("recovery.retry")} onPress={() => void keys.refetch()} />}
+          error={keys.error}
         />
       ) : null}
-      {revoke.isError ? <Callout tone="destructive" title={t("settings.apiKeys.revokeFailed")} /> : null}
+      {revoke.isError ? <Callout tone="destructive" title={t("settings.apiKeys.revokeFailed")} error={revoke.error} /> : null}
 
       {keys.data && apiKeys.length === 0 ? <EmptyState icon="key" title={t("settings.apiKeys.empty")} /> : null}
 

@@ -60,6 +60,7 @@ export default function OrderSubstituteScreen() {
           <Callout
             tone="destructive"
             title={choose.error instanceof Error ? choose.error.message : t("business.actionFailed")}
+            error={choose.error}
           />
         ) : null}
         {substitutes.isPending ? (

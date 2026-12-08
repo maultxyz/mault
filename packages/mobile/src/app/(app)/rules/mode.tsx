@@ -191,7 +191,7 @@ export default function SortingModeScreen() {
         ) : (
           <>
             {!editable ? <Callout tone="info" title={t("rules.noActiveTitle")} description={t("rules.noActiveDescription")} /> : null}
-            {reset.isError ? <Callout tone="destructive" title={t("rules.mode.resetFailed")} /> : null}
+            {reset.isError ? <Callout tone="destructive" title={t("rules.mode.resetFailed")} error={reset.error} /> : null}
 
             <Controller
               control={form.control}

@@ -40,6 +40,7 @@
     "memberLimitUpgrade": "Tarife ansehen"
   },
   "orgSwitcher": {
+    "switchFrom": "{{name}}, Organisation wechseln",
     "organizations": "Organisationen",
     "manageOrganizations": "Organisationseinstellungen",
     "newOrganizationTitle": "Neue Organisation",

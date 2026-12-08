@@ -10,7 +10,6 @@ import {
 } from "@/lib/constants/nav";
 import { COLLECTIONS_PATH } from "@/lib/constants/collections";
 import {
-  INTAKE_PATH,
   LEGACY_INTAKE_PATH,
   ORDERS_PATH,
 } from "@/lib/constants/business";
@@ -26,12 +25,14 @@ import {
   IconBuildingStore,
   IconHome,
   IconScan,
+  IconSearch,
 } from "@tabler/icons-react";
 import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 import { useCollectionLocks, useLiveSessionCounts } from "@/lib/app-stream";
 import { SEARCH_PATH } from "@/lib/constants/search";
+import { openGlobalSearch } from "@/lib/global-search-store";
 
 function TabIcon({ icon, dot, active }: MobileNavTabIconProps) {
   return (
@@ -101,7 +102,7 @@ export function MobileNav() {
       aria-label={t("a11y.mainNavigation")}
       className={cn(
         "absolute inset-x-0 bottom-0 z-40 grid bg-sidebar pb-[env(safe-area-inset-bottom)]",
-        hasBusinessTools ? "grid-cols-4" : "grid-cols-3",
+        hasBusinessTools ? "grid-cols-5" : "grid-cols-4",
       )}
     >
       <MobileNavTab
@@ -136,12 +137,23 @@ export function MobileNav() {
       />
       {hasBusinessTools && (
         <MobileNavTab
-          to={INTAKE_PATH}
+          to={ORDERS_PATH}
           icon={<IconBuildingStore size={MOBILE_NAV_TAB_ICON_SIZE} />}
           label={t("mobileTabs.business")}
           active={isBusinessPath}
         />
       )}
+      <button
+        type="button"
+        onClick={() => openGlobalSearch()}
+        className={cn(MOBILE_NAV_TAB_CLASS, "text-foreground/70")}
+      >
+        <TabIcon
+          icon={<IconSearch size={MOBILE_NAV_TAB_ICON_SIZE} />}
+          active={false}
+        />
+        {t("mobileTabs.search")}
+      </button>
     </nav>
   );
 }

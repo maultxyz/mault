@@ -2,54 +2,46 @@ import { getInitials } from "@magic-vault/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import Constants from "expo-constants";
 import { router } from "expo-router";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Linking, View } from "react-native";
+import { Alert, Linking, Pressable, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { Callout } from "@/components/ui/callout";
+import { Icon } from "@/components/ui/icon";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
-import { OptionSheet } from "@/components/ui/option-sheet";
 import { PageHeader } from "@/components/ui/page-header";
 import { Screen } from "@/components/ui/screen";
 import { SectionHeader } from "@/components/ui/section-header";
 import { InitialBadge } from "@/components/ui/initial-badge";
 import { Surface } from "@/components/ui/surface";
 import { useRole } from "@/hooks/use-role";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
 import { useSetupGuideEnabled } from "@/features/onboarding/api/use-setup-guide-enabled";
 import { usePublishedOrgProfileUrl } from "@/features/org-profile/api/use-published-org-profile-url";
 import { usePendingSaves } from "@/features/scanner/api/use-pending-saves";
-import { useLanguagePreference } from "@/hooks/use-language-preference";
-import { useSwitchOrg } from "@/hooks/use-org";
-import { useThemePreference } from "@/hooks/use-theme-preference";
+import { forgetRecentSearches } from "@/features/search/lib/recent-searches";
+import { useSorter } from "@/features/sorter/api/use-sorter";
+import { useActiveOrg } from "@/hooks/use-org";
+import { useTheme } from "@/hooks/use-theme";
 import { signOut, useSession } from "@/lib/auth/session";
 import { WEB_PRIVACY_POLICY_PATH, WEB_TERMS_OF_USE_PATH } from "@/lib/constants/auth";
-import { API_BASE, AUTH_PROVIDER, WEB_URL } from "@/lib/constants/config";
-import { APP_LANGUAGES, LANGUAGE_NAMES } from "@/lib/constants/i18n";
+import { API_BASE, WEB_URL } from "@/lib/constants/config";
 import { SETUP_GUIDE_PATH } from "@/lib/constants/onboarding";
 import { PROFILE_INITIAL_BADGE_SIZE } from "@/lib/constants/account";
-import { THEME_PREFERENCES } from "@/lib/constants/ui";
-import type { LanguagePreference } from "@/lib/interfaces/i18n";
-import type { ThemePreference } from "@/lib/interfaces/theme";
 import { SPACING } from "@/lib/constants/theme";
 
-export default function MoreScreen() {
+export default function MenuScreen() {
   const { t } = useTranslation();
   const { isStaff } = useRole();
   const queryClient = useQueryClient();
+  const colors = useTheme();
   const { user, organizations, activeOrgId } = useSession();
+  const activeOrg = useActiveOrg();
   const { pendingCount } = usePendingSaves();
-  const [themePreference, setThemePreference] = useThemePreference();
-  const [languagePreference, setLanguagePreference] = useLanguagePreference();
-  const [languageOpen, setLanguageOpen] = useState(false);
-
-  const switchOrg = useSwitchOrg();
+  const sorter = useSorter();
   const hasBusinessTools = useHasBusinessTools();
   const isSetupGuideEnabled = useSetupGuideEnabled();
   const publicProfileUrl = usePublishedOrgProfileUrl();
-  const onlyOrganization = organizations.length === 1 ? organizations[0] : null;
   const confirmSignOut = () =>
     Alert.alert(
       t("account.signOutConfirm.title"),
@@ -63,6 +55,7 @@ export default function MoreScreen() {
           style: "destructive",
           onPress: () => {
             queryClient.clear();
+            forgetRecentSearches();
             void signOut();
           },
         },
@@ -70,9 +63,20 @@ export default function MoreScreen() {
     );
 
   return (
-    <Screen header={<PageHeader title={t("tabs.more")} onBack={() => router.back()} />}>
-      <Surface>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
+    <Screen header={<PageHeader title={t("tabs.menu")} onBack={() => router.back()} />}>
+      <Surface padded={false}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint={t("account.settingsRow")}
+          onPress={() => router.push("/profile")}
+          style={({ pressed }) => ({
+            flexDirection: "row",
+            alignItems: "center",
+            gap: SPACING.md,
+            padding: SPACING.lg,
+            backgroundColor: pressed ? colors.tonal : "transparent",
+          })}
+        >
           <InitialBadge initials={getInitials(user?.name ?? user?.email)} tone="solid" size={PROFILE_INITIAL_BADGE_SIZE} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <AppText size="lg" heading weight="bold" numberOfLines={1} accessibilityRole="header">
@@ -83,49 +87,35 @@ export default function MoreScreen() {
                 {user.email}
               </AppText>
             ) : null}
-            {onlyOrganization ? (
+            {activeOrg ? (
               <AppText size="sm" tone="secondary" numberOfLines={1}>
-                {`${onlyOrganization.name} · ${t(`account.roles.${onlyOrganization.role}`, { defaultValue: onlyOrganization.role })}`}
+                {`${activeOrg.name} · ${t(`account.roles.${activeOrg.role}`, { defaultValue: activeOrg.role })}`}
               </AppText>
             ) : null}
           </View>
-        </View>
+          <Icon name="chevron" size={16} color={colors.foregroundSecondary} />
+        </Pressable>
       </Surface>
       {pendingCount > 0 ? (
-        <Callout
-          tone="info"
-          title={t("account.pendingSaves.title", { count: pendingCount })}
-          description={t("account.pendingSaves.description")}
-        />
+        <ListGroup>
+          <ListRow
+            icon="upload"
+            title={t("account.pendingSaves.title", { count: pendingCount })}
+            subtitle={t("account.pendingSaves.description")}
+            subtitleNumberOfLines={0}
+          />
+        </ListGroup>
       ) : null}
-      {onlyOrganization ? null : (
-      <View style={{ gap: SPACING.sm }}>
-        <SectionHeader title={t("account.organizations")} />
-        {organizations.length === 0 ? (
-          <Callout tone="warning" title={t("account.noOrganizations")} />
-        ) : (
-          <ListGroup>
-            {organizations.map((org) => {
-              const active = org.id === activeOrgId;
-              return (
-                <ListRow
-                  key={org.id}
-                  title={org.name}
-                  subtitle={t(`account.roles.${org.role}`, { defaultValue: org.role })}
-                  selected={active}
-                  onPress={() => switchOrg(org.id)}
-                  leading={<InitialBadge initials={org.name[0]?.toUpperCase() ?? ""} tone={active ? "solid" : "neutral"} />}
-                />
-              );
-            })}
-          </ListGroup>
-        )}
-      </View>
-      )}
+      {organizations.length === 0 ? <Callout tone="warning" title={t("account.noOrganizations")} /> : null}
       <View style={{ gap: SPACING.sm }}>
         <SectionHeader title={t("tabs.sorter")} />
         <ListGroup>
-          <ListRow icon="sorter" title={t("account.sorterConnection")} onPress={() => router.push("/sorter")} />
+          <ListRow
+            icon="sorter"
+            title={t("account.sorterConnection")}
+            value={sorter.isConnected ? t("account.sorterConnected") : t("account.sorterNotConnected")}
+            onPress={() => router.push("/sorter")}
+          />
           <ListRow icon="rules" title={t("rules.title")} onPress={() => router.push("/rules")} />
           <ListRow icon="stats" title={t("tabs.stats")} onPress={() => router.push("/stats")} />
           <ListRow icon="monitor" title={t("machines.title")} onPress={() => router.push("/machines")} />
@@ -162,34 +152,10 @@ export default function MoreScreen() {
           {publicProfileUrl ? (
             <ListRow icon="external" title={t("account.viewPublicProfile")} onPress={() => void Linking.openURL(publicProfileUrl)} />
           ) : null}
-          <ListRow
-            icon="account"
-            title={t("account.settingsRow")}
-            subtitle={AUTH_PROVIDER === "local" ? t("account.settingsRowSubtitleLocal") : t("account.settingsRowSubtitle")}
-            onPress={() => router.push("/profile")}
-          />
           <ListRow icon="health" title={t("health.title")} subtitle={t("health.subtitle")} onPress={() => router.push("/health")} />
           {isStaff ? (
             <ListRow icon="admin" title={t("admin.title")} subtitle={t("admin.entrySubtitle")} onPress={() => router.push("/admin")} />
           ) : null}
-        </ListGroup>
-      </View>
-      <View style={{ gap: SPACING.sm }}>
-        <SectionHeader title={t("account.appearance")} />
-        <Surface>
-          <SegmentedControl<ThemePreference>
-            value={themePreference}
-            onChange={setThemePreference}
-            options={THEME_PREFERENCES.map((value) => ({ value, label: t(`account.themes.${value}`) }))}
-          />
-        </Surface>
-        <ListGroup>
-          <ListRow
-            icon="language"
-            title={t("account.language")}
-            value={languagePreference === "system" ? t("account.languageSystem") : LANGUAGE_NAMES[languagePreference]}
-            onPress={() => setLanguageOpen(true)}
-          />
         </ListGroup>
       </View>
       <View style={{ gap: SPACING.sm }}>
@@ -233,20 +199,6 @@ export default function MoreScreen() {
           onPress={confirmSignOut}
         />
       </ListGroup>
-      <OptionSheet
-        visible={languageOpen}
-        title={t("account.language")}
-        options={[
-          { value: "system", label: t("account.languageSystem") },
-          ...APP_LANGUAGES.map((lang) => ({ value: lang, label: LANGUAGE_NAMES[lang] })),
-        ]}
-        selected={[languagePreference]}
-        onSelect={(value) => {
-          setLanguageOpen(false);
-          setLanguagePreference(value as LanguagePreference);
-        }}
-        onClose={() => setLanguageOpen(false)}
-      />
     </Screen>
   );
 }

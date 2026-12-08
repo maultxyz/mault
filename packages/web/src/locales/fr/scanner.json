@@ -858,6 +858,10 @@
     "reload": "Recharger"
   },
   "mobileMonitor": {
+    "finishes": {
+      "foil": "Foil",
+      "nonfoil": "Non foil"
+    },
     "loadingMore": "Chargement d’autres cartes…",
     "cards": "Cartes",
     "searchPlaceholder": "Rechercher des cartes",
@@ -970,6 +974,56 @@
     "result": {
       "checkMatch": "Vérifie cette correspondance"
     },
+    "panel": {
+      "fix": "Corriger",
+      "fixHint": "Afficher les correspondances proches ou ouvrir la carte pour la corriger",
+      "undo": "Annuler",
+      "unmatchedTitle": "Carte non identifiée",
+      "unmatchedDescription": "Enregistrée comme non identifiée. Réessaie ou cherche-la par nom.",
+      "retry": "Réessayer",
+      "searchByName": "Chercher par nom",
+      "bin": "Bac {{number}}",
+      "collectorNumber": "n° {{number}}",
+      "alternativesTitle": "Correspondances proches",
+      "useAlternative": "Utiliser {{name}}, {{printing}}",
+      "searchMatches": "Chercher",
+      "removed": "{{name}} retirée",
+      "removedFromBin": "{{name}} retirée. Sors-la du bac {{bin}}.",
+      "waitForSave": "Disponible une fois enregistrée",
+      "saveState": {
+        "saving": "Enregistrement",
+        "saved": "Enregistrée",
+        "queued": "En attente d'envoi",
+        "failed": "Échec de l'enregistrement",
+        "notSaved": "Non enregistrée",
+        "removed": "Retirée"
+      }
+    },
+    "sessionBar": {
+      "cards_one": "{{count}} carte",
+      "cards_other": "{{count}} cartes",
+      "waiting_one": "{{count}} en attente d'envoi",
+      "waiting_other": "{{count}} en attente d'envoi",
+      "open": "Ouvrir les cartes scannées pendant cette session"
+    },
+    "target": {
+      "title": "Scan vers",
+      "collection": "Collection",
+      "removalQueue": "File de retrait"
+    },
+    "notices": {
+      "more_one": "{{count}} autre avis",
+      "more_other": "{{count}} autres avis",
+      "showFewer": "Afficher moins d'avis"
+    },
+    "feedback": {
+      "duplicate": "Même carte que la précédente, non ajoutée",
+      "noMatch": "Carte non identifiée",
+      "offline": "Hors ligne",
+      "torch": "Lampe"
+    },
+    "removeCards": "Retirer des cartes",
+    "removeCardsDescription": "Mettre les cartes scannées en file pour les retirer de cette collection au lieu de les ajouter",
     "scanningInto": "Scan dans {{name}}",
     "collection": "Collection",
     "options": "Options de scan",
@@ -1016,8 +1070,6 @@
     "start": "Démarrer le scan",
     "scanOnce": "Scanner une carte",
     "session": {
-      "chip_one": "{{count}} scannée",
-      "chip_other": "{{count}} scannées",
       "title": "Cette session",
       "count_one": "{{count}} carte dans cette session",
       "count_other": "{{count}} cartes dans cette session",
@@ -1039,8 +1091,7 @@
       "neutral": "Remettre au neutre",
       "neutralDescription": "Ramener chaque servo à sa position de repos",
       "stopSession": "Arrêter la session",
-      "stopSessionDescription": "Arrêter le tri et libérer le trieur",
-      "sorterDescription": "Connexion, autotest et état"
+      "stopSessionDescription": "Arrêter le tri et libérer le trieur"
     },
     "condition": "État",
     "foilType": "Type de foil"

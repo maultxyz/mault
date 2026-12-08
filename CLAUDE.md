@@ -530,6 +530,7 @@ UI:
 - Native controls (Compose in base files, SwiftUI in `*.ios.tsx`), not the web look; radii from `theme.ts` by role.
 - Loading is skeletons or `LoadingLogo`, never `ActivityIndicator`. A failed load with no data renders `QueryErrorState`, never defaults or an empty list.
 - Settings pages render through `SettingsPage` (native sections, draft `SaveBar`).
+- iOS sliders are the SwiftUI `Slider` (`slider.ios.tsx`): a JS `PanResponder` can never win against the navigation back swipe or a sheet drag.
 - `SwitchRow` toggles from the whole row (an RN `Switch` inside a SwiftUI sheet can't be reached).
 - iOS buttons get their disabled look from SwiftUI alone (extra RN opacity makes labels unreadable).
 - `PageHeader` `options` must stay referentially stable (a new object loops `setOptions`).
@@ -537,6 +538,7 @@ UI:
 - Bottom sheets go through `Sheet`; iOS can't present a sheet while another animates away (`useQueuedSheetPresentation`). Drawer-like routes are native `formSheet`s (`SHEET_ROUTE_PATTERN`); Android form sheets can't host a pushed page.
 - iOS form sheets: `sheetOptions` adds `bottom: 0`, sheet screens keep their root `View` `collapsable={false}`, actions go in `PinnedActionsLayout`'s bottom bar, never a `KeyboardAvoidingView` root.
 - iOS widgets (`expo-widgets`): the `"widget"` layout runs in the extension and can reference only `@expo/ui` components, modifiers and `PlatformColor`, with pre-translated strings; shared layouts are imported by relative path. Keep system margins and flexible frames, never fixed heights.
+- iOS widgets get data only from the app (the extension never fetches): `useHomeWidgetSync` pushes while the app runs and once more as it goes to the background, and the `expo-background-task` task (`background-widget-refresh.ios.ts`, a `BGProcessingTask` the system schedules, 15 minutes at the soonest) refreshes them while it is closed through shared `buildHomeWidgetSnapshots`. The background task has no stream, so it never writes the scanner widget (`liveScanners: null`). Card of the day in the large size shows only its scope's first card, from the `normal` image (`WidgetCard.largeImageUri`); every other widget image is the `small` one.
 
 Camera and inference:
 

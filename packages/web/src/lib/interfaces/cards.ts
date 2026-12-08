@@ -6,7 +6,7 @@ import type {
   UseQueryOptions,
 } from "@tanstack/react-query";
 import type { HotkeyId } from "@/lib/interfaces/hotkeys";
-import type { CARD_DETAIL_VIEW_MODES } from "@/lib/constants/cards";
+import type { CARD_DETAIL_STATUS_TONE_CLASSES, CARD_DETAIL_VIEW_MODES } from "@/lib/constants/cards";
 import type {
   CardCondition,
   CardMarketplaceListings,
@@ -111,6 +111,7 @@ export interface CardSortOptionsProps {
 
 export interface CardDetailsListProps {
   card: PlayingCard;
+  showsName?: boolean;
 }
 
 export interface CardScanOriginListProps {
@@ -139,6 +140,37 @@ export interface CardDetailTitleProps {
   trailing?: ReactNode;
 }
 
+export type CardDetailStatusTone = keyof typeof CARD_DETAIL_STATUS_TONE_CLASSES;
+
+export interface CardDetailStatus {
+  key: string;
+  icon: ReactNode;
+  label: string;
+  tone: CardDetailStatusTone;
+}
+
+export interface CardDetailStatusLineProps {
+  statuses: CardDetailStatus[];
+}
+
+export interface CardDetailMobileHeaderLocation {
+  icon: ReactNode;
+  label: string;
+}
+
+export interface CardDetailMobileHeaderProps {
+  card?: PlayingCard;
+  name: string;
+  typeLine?: string | null;
+  price?: number | null;
+  showsPrice: boolean;
+  location?: CardDetailMobileHeaderLocation | null;
+  statuses: CardDetailStatus[];
+  showsThumbnail: boolean;
+  onOpenImage?: () => void;
+  trailing?: ReactNode;
+}
+
 export interface CardDetailPrintingProps {
   card: Pick<PlayingCard, "set" | "setName" | "rarity" | "collectorNumber">;
 }
@@ -154,6 +186,7 @@ export interface CardDetailArtProps {
 
 export interface CardRulesSectionProps {
   card: PlayingCard;
+  showsName?: boolean;
 }
 
 export interface CardPricesSectionProps {
@@ -216,6 +249,14 @@ export interface CardImageViewerProps {
   onShowOcrRegionsChange?: (show: boolean) => void;
   ocrRegions?: OcrOverlayRegion[];
   printingMarks?: PrintingMarkRegion[];
+  capturedSideFlip?: CardImageViewerFlip;
+  referenceBackImageUrl?: string | null;
+}
+
+export interface CardImageViewerFlip {
+  label: string;
+  isFlipped: boolean;
+  onFlip: () => void;
 }
 
 export interface PriceTableRow {
@@ -666,7 +707,7 @@ export interface CardTagsMenuProps {
   isReviewed?: boolean;
   isAutoReviewed?: boolean;
   wasCorrected?: boolean;
-  useSheet: boolean;
+  showsAsListRow: boolean;
 }
 
 export interface CardDetailPanelProps {
