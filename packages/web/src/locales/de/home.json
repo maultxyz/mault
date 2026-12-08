@@ -1,4 +1,11 @@
 {
+  "quickActions": {
+    "scan": "Scannen",
+    "addCard": "Karte hinzufügen",
+    "trade": "Neuer Tausch"
+  },
+  "jumpBackIn": "Weitermachen",
+  "seeAllCollections": "Alle anzeigen",
   "title": "Start",
   "hero": {
     "value": "Sammlungswert",
@@ -66,7 +73,35 @@
       "value": "Wert",
       "change": "Änderung"
     },
-    "noChange": "Noch kein Verlauf"
+    "noChange": "Noch kein Verlauf",
+    "collectionsCount_one": "{{count, compact}} Sammlung",
+    "collectionsCount_other": "{{count, compact}} Sammlungen",
+    "sortLabel": "Sammlungen sortieren nach",
+    "sortOptions": {
+      "recent": "Zuletzt aktualisiert",
+      "name": "Name",
+      "value": "Wert",
+      "cards": "Kartenanzahl"
+    },
+    "addedToday_one": "+{{count, compact}} heute",
+    "addedToday_other": "+{{count, compact}} heute",
+    "updatedAgo": "Aktualisiert {{time}}",
+    "scannedToday_one": "{{count, compact}} heute gescannt",
+    "scannedToday_other": "{{count, compact}} heute gescannt",
+    "select": "Auswählen",
+    "doneSelecting": "Fertig",
+    "relativeTime": {
+      "justNow": "gerade eben",
+      "minutes_one": "vor {{count}} Min.",
+      "minutes_other": "vor {{count}} Min.",
+      "hours_one": "vor {{count}} Std.",
+      "hours_other": "vor {{count}} Std.",
+      "days_one": "vor {{count}} Tag",
+      "days_other": "vor {{count}} Tagen",
+      "weeks_one": "vor {{count}} Woche",
+      "weeks_other": "vor {{count}} Wochen",
+      "date": "am {{date}}"
+    }
   },
   "setupChecklist": {
     "title": "Einrichtung",

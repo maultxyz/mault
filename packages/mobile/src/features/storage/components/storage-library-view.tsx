@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { STORAGE_LOCATION_BULK_MAX } from "@magic-vault/shared";
+import { parseStorageLocationSort, STORAGE_LOCATION_BULK_MAX, STORAGE_LOCATION_SORTS } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 import { formatStorageSlot } from "@magic-vault/shared";
 import { FlatList, View } from "react-native";
@@ -20,9 +20,14 @@ import { OptionSheet } from "@/components/ui/option-sheet";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { ListGroupItem } from "@/components/ui/list-group-item";
 import { ListGroup } from "@/components/ui/list-group";
+import { SectionHeader } from "@/components/ui/section-header";
 import { AppText } from "@/components/ui/app-text";
 import { ListLoadingFooter } from "@/components/ui/list-loading-footer";
 import { CheckboxIndicator } from "@/components/ui/checkbox-indicator";
+import { PillButton } from "@/components/ui/pill-button";
+import { StorageLocationRow } from "@/features/storage/components/storage-location-row";
+import { STORAGE_LOCATION_SORT_KEY } from "@/lib/constants/storage-keys";
+import { readKv, writeKv } from "@/lib/storage/kv";
 import { useRulesData } from "@/features/rules/api/use-rules-data";
 import { useStorageBulkActions } from "@/features/storage/api/use-storage-bulk-actions";
 import { useStoragePlanUses } from "@/features/storage/api/use-storage-plan-uses";
@@ -48,7 +53,11 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
   const orgId = useActiveOrgId();
   const [search, setSearch] = useState("");
   const query = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
-  const locations = useInfiniteQuery(storageLocationsPageQueryOptions(orgId));
+  const [locationSort, setLocationSort] = useState(() => parseStorageLocationSort(readKv(STORAGE_LOCATION_SORT_KEY)));
+  const [sortSheetOpen, setSortSheetOpen] = useState(false);
+  const locations = useInfiniteQuery(storageLocationsPageQueryOptions(orgId, locationSort));
+  const firstPage = locations.data?.pages[0];
+  const totals = firstPage?.summary;
   const results = useQuery(storageSearchQueryOptions(query));
   const { data: billing } = useQuery(billingQueryOptions(orgId));
   const locked = billing?.storage === false;
@@ -75,6 +84,9 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
           ? [...current, guid]
           : current,
     );
+  const matchingLocations = query
+    ? list.filter((location) => location.name.toLowerCase().includes(query.toLowerCase()))
+    : [];
   const allSelected = list.length > 0 && list.every((location) => selectedGuids.includes(location.guid));
   const planPresets =
     planMode === "remove"
@@ -90,19 +102,23 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
       header={
         <PageHeader
           title={title}
-          subtitle={t("storage.subtitle")}
+          subtitle={
+            totals
+              ? [t("collection.cardsCount", { count: totals.cardCount }), pricing.formatCompact(totals.totalValue)].join(" · ")
+              : t("storage.subtitle")
+          }
           actions={
             <View style={{ flexDirection: "row", gap: SPACING.sm }}>
               {!locked && list.length > 0 ? (
                 <IconButton
-                  icon={isSelecting ? "close" : "success"}
+                  icon={isSelecting ? "close" : "checkAll"}
                   accessibilityLabel={isSelecting ? t("storage.bulk.doneSelecting") : t("storage.bulk.select")}
                   onPress={() => (isSelecting ? stopSelecting() : setIsSelecting(true))}
                 />
               ) : null}
               {list.length > 0 && !isSelecting ? (
                 <IconButton
-                  icon="checkAll"
+                  icon="pickList"
                   accessibilityLabel={t("storage.pickList.open")}
                   onPress={() => router.push("/storage-pick-list")}
                 />
@@ -195,8 +211,8 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
           />
         }
         ListHeaderComponent={
-          locked || (locations.isError && list.length > 0) || locationActions.remove.isError || query ? (
-            <View style={{ gap: SPACING.lg, paddingBottom: SPACING.lg }}>
+          locked || (locations.isError && list.length > 0) || locationActions.remove.isError || query || list.length > 0 ? (
+            <View style={{ gap: SPACING.lg, paddingBottom: query ? SPACING.lg : SPACING.sm }}>
               {locked ? (
                 <Callout
                   tone="info"
@@ -220,6 +236,36 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
                 />
               ) : null}
               {locationActions.remove.isError ? <Callout tone="destructive" title={t("storage.deleteFailed")} /> : null}
+              {!query && list.length > 0 ? (
+                <SectionHeader
+                  title={t("storage.locationsCount", { count: firstPage?.total ?? list.length })}
+                  action={
+                    <PillButton
+                      icon="selector"
+                      label={t(`storage.sort.options.${locationSort}`)}
+                      accessibilityLabel={t("storage.sortCurrent", { sort: t(`storage.sort.options.${locationSort}`) })}
+                      onPress={() => setSortSheetOpen(true)}
+                    />
+                  }
+                />
+              ) : null}
+              {matchingLocations.length > 0 ? (
+                <View style={{ gap: SPACING.sm }}>
+                  <SectionHeader title={t("storage.matchingLocations")} />
+                  <ListGroup>
+                    {matchingLocations.map((location) => (
+                      <ListRow
+                        key={location.guid}
+                        icon="storage"
+                        title={location.name}
+                        subtitle={storageLocationFillLabel(location, t, usesOf(location.guid).length)}
+                        onPress={() => router.push({ pathname: "/storage/[guid]", params: { guid: location.guid } })}
+                        onPressIn={() => prefetchStorageLocation(location.guid)}
+                      />
+                    ))}
+                  </ListGroup>
+                </View>
+              ) : null}
               {query ? (
                 results.isError ? (
                   <Callout
@@ -238,7 +284,9 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
                 ) : results.isPending ? (
                   <ListSkeleton rows={3} leading="thumbnail" hasSubtitle hasTrailing={false} />
                 ) : results.data.length === 0 ? (
-                  <EmptyState icon="search" title={t("storage.noResultsTitle")} description={t("storage.noResultsDescription", { query })} />
+                  matchingLocations.length > 0 ? null : (
+                    <EmptyState icon="search" title={t("storage.noResultsTitle")} description={t("storage.noResultsDescription", { query })} />
+                  )
                 ) : (
                   <ListGroup>
                     {results.data.map((entry) => (
@@ -267,6 +315,7 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
           ) : locations.isError ? (
             <QueryErrorState
               title={t("storage.loadFailed")}
+              error={locations.error}
               onRetry={() => void locations.refetch()}
               isRetrying={locations.isRefetching}
             />
@@ -288,20 +337,16 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
                 onPress={() => toggleSelected(location.guid)}
               />
             ) : (
-            <ListRow
-              icon="storage"
-              title={location.name}
-              subtitle={storageLocationFillLabel(location, t, usesOf(location.guid).length)}
-              right={
-                <AppText weight="semibold" numberOfLines={1} accessibilityLabel={pricing.format(location.totalValue)}>
-                  {pricing.formatCompact(location.totalValue)}
-                </AppText>
-              }
-              onPress={() => router.push({ pathname: "/storage/[guid]", params: { guid: location.guid } })}
-              onPressIn={() => prefetchStorageLocation(location.guid)}
-              onLongPress={locked ? undefined : () => setActionsLocation({ guid: location.guid, name: location.name })}
-              longPressLabel={t("storage.actions")}
-            />
+              <StorageLocationRow
+                location={location}
+                planCount={usesOf(location.guid).length}
+                value={pricing.formatCompact(location.totalValue)}
+                exactValue={pricing.format(location.totalValue)}
+                onPress={() => router.push({ pathname: "/storage/[guid]", params: { guid: location.guid } })}
+                onPressIn={() => prefetchStorageLocation(location.guid)}
+                onLongPress={locked ? undefined : () => setActionsLocation({ guid: location.guid, name: location.name })}
+                longPressLabel={t("storage.actions")}
+              />
             )}
           </ListGroupItem>
         )}
@@ -317,6 +362,19 @@ export function StorageLibraryView({ title, viewSwitcher }: LibraryViewProps) {
           if (location) locationActions.runAction(location, action);
         }}
         onClose={() => setActionsLocation(null)}
+      />
+      <OptionSheet
+        visible={sortSheetOpen}
+        title={t("storage.sort.title")}
+        options={STORAGE_LOCATION_SORTS.map((sort) => ({ value: sort, label: t(`storage.sort.options.${sort}`) }))}
+        selected={[locationSort]}
+        onSelect={(sort) => {
+          const nextSort = parseStorageLocationSort(sort);
+          setSortSheetOpen(false);
+          setLocationSort(nextSort);
+          writeKv(STORAGE_LOCATION_SORT_KEY, nextSort);
+        }}
+        onClose={() => setSortSheetOpen(false)}
       />
       <OptionSheet
         visible={planMode !== null}

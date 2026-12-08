@@ -39,6 +39,7 @@ export const IOS_SYMBOLS: Record<IconName, IosSymbolName> = {
   torchOff: "bolt.slash.fill",
   check: "checkmark",
   checkAll: "checklist",
+  pickList: "list.bullet.clipboard",
   chevron: "chevron.right",
   selector: "chevron.up.chevron.down",
   close: "xmark.circle",

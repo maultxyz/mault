@@ -219,3 +219,9 @@ export interface TradeOfferSideTotals {
 export interface AddedTradeOfferOfferedCards {
   addedCount: number;
 }
+
+export interface OpenTradeOffersSummary {
+  openCount: number;
+  pickingCount: number;
+  offeredValues: { currency: string; value: number }[];
+}

@@ -107,7 +107,7 @@ export function MatchValidationScanList({ gameKey }: MatchValidationGameFilterPr
       }
       ListEmptyComponent={
         scans.isError ? (
-          <QueryErrorState onRetry={() => void scans.refetch()} isRetrying={scans.isFetching} />
+          <QueryErrorState error={scans.error} onRetry={() => void scans.refetch()} isRetrying={scans.isFetching} />
         ) : scans.isPending ? (
           <MatchValidationScanListSkeleton />
         ) : (

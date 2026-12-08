@@ -115,7 +115,7 @@ export default function CatalogCardScreen() {
             }
           />
         ) : !card ? (
-          <CardDetailSkeleton showsCapturedScan={false} showsAttributePills={false} />
+          <CardDetailSkeleton variant="catalog" />
         ) : (
           <>
             {targets.length === 0 && !collectionsQuery.isPending ? (

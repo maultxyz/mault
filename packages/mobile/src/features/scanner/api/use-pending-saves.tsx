@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -19,6 +20,7 @@ import {
 } from "@/features/scanner/lib/pending-store";
 import type {
   CardSaveResult,
+  PendingSaveCallbacks,
   PendingSavesContextValue,
   PendingScanSave,
 } from "@/lib/interfaces/scanner";
@@ -30,6 +32,7 @@ const PendingSavesContext = createContext<PendingSavesContextValue | null>(null)
 export function PendingSavesProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [pendingCount, setPendingCount] = useState(0);
+  const queuedCallbacksRef = useRef(new Map<string, () => void>());
   const [queue] = useState(
     () =>
       new PendingSaveQueue<PendingScanSave, CardSaveResult>({
@@ -38,6 +41,9 @@ export function PendingSavesProvider({ children }: { children: ReactNode }) {
         put: putPendingSave,
         remove: deletePendingSave,
         onPendingCountChange: (delta) => setPendingCount((count) => count + delta),
+        onRetryableFailure: (save, _error, wasQueued) => {
+          if (!wasQueued) queuedCallbacksRef.current.get(save.key)?.();
+        },
         onStorageFailure: (save, error) =>
           console.warn(`[PendingSaves] could not store scan ${save?.key ?? ""}`, error),
       }),
@@ -69,8 +75,10 @@ export function PendingSavesProvider({ children }: { children: ReactNode }) {
   );
 
   const submit = useCallback(
-    async (save: PendingScanSave): Promise<CardSaveResult> => {
-      const result = await queue.submit(save);
+    async (save: PendingScanSave, callbacks?: PendingSaveCallbacks): Promise<CardSaveResult> => {
+      const onQueued = callbacks?.onQueued;
+      if (onQueued) queuedCallbacksRef.current.set(save.key, onQueued);
+      const result = await queue.submit(save).finally(() => queuedCallbacksRef.current.delete(save.key));
       if (result.success && save.kind === "card") {
         addScannedCardToCardCaches(queryClient, save.collectionGuid, save.record);
       }
@@ -81,26 +89,32 @@ export function PendingSavesProvider({ children }: { children: ReactNode }) {
   );
 
   const saveCard = useCallback<PendingSavesContextValue["saveCard"]>(
-    (save) =>
-      submit({
-        ...save,
-        kind: "card",
-        key: save.record.scanId,
-        userId: getSessionSnapshot().user?.id,
-        attempts: 0,
-      }),
+    (save, callbacks) =>
+      submit(
+        {
+          ...save,
+          kind: "card",
+          key: save.record.scanId,
+          userId: getSessionSnapshot().user?.id,
+          attempts: 0,
+        },
+        callbacks,
+      ),
     [submit],
   );
 
   const saveUnmatched = useCallback<PendingSavesContextValue["saveUnmatched"]>(
-    (save) =>
-      submit({
-        ...save,
-        kind: "unmatched",
-        key: save.record.scanId,
-        userId: getSessionSnapshot().user?.id,
-        attempts: 0,
-      }),
+    (save, callbacks) =>
+      submit(
+        {
+          ...save,
+          kind: "unmatched",
+          key: save.record.scanId,
+          userId: getSessionSnapshot().user?.id,
+          attempts: 0,
+        },
+        callbacks,
+      ),
     [submit],
   );
 

@@ -1,5 +1,6 @@
 import type { SelectToggleOptions } from "@/lib/interfaces/cards";
 import type {
+  BUSINESS_MOBILE_PAGE_VIEWS,
   BUSINESS_OVERVIEW_VIEWS,
   BUSINESS_PAGE_VIEWS,
   BUSINESS_SALES_METRICS,
@@ -195,6 +196,50 @@ export interface IntakeOfferEditorProps {
   card: IntakeLotCard;
 }
 
+export interface IntakeOfferChange {
+  card: IntakeLotCard;
+  offer: number | null;
+}
+
+export type IntakeCardAmountMode = "editOffer" | "showOffer" | "showCost" | "none";
+
+export interface IntakeOfferInlineFormProps {
+  card: IntakeLotCard;
+  buylistOffer: number | null;
+  onCancel: () => void;
+  onSave: (offer: number | null) => void;
+}
+
+export interface MobileIntakeCardRowProps {
+  card: IntakeLotCard;
+  amountMode: IntakeCardAmountMode;
+  showsMarket: boolean;
+  buylistOffer: number | null;
+  isEditing: boolean;
+  isSelecting: boolean;
+  isChecked: boolean;
+  onOpen: () => void;
+  onToggleChecked: () => void;
+  onStartEdit: () => void;
+  onCancelEdit: () => void;
+  onSaveOffer: (offer: number | null) => void;
+}
+
+export interface IntakeOfferFiguresProps {
+  lot: IntakeLot;
+  showsMoney: boolean;
+  isLive: boolean;
+}
+
+export interface IntakeStatusBadgeProps {
+  status: IntakeLot["status"];
+}
+
+export interface MobileScanBuyChipProps {
+  collectionGuid: string;
+  isRemoveModeActive: boolean;
+}
+
 export interface BuyFinishDialogProps {
   lot: IntakeLot;
   open: boolean;
@@ -211,6 +256,7 @@ export interface SalesReportFilters {
   from: string;
   to: string;
   buyGuid: string | null;
+  search: string;
 }
 
 export interface SalesReportListProps {
@@ -276,6 +322,14 @@ export interface OrderEditDialogProps {
 export interface OrderDetailProps {
   guid: string;
   onDeleted: () => void;
+}
+
+export interface OrderLineCardsProps {
+  order: FulfilmentOrderDetail;
+  pickedScanIds: ReadonlySet<string>;
+  canAct: boolean;
+  onFindSubstitute: (lineIndex: number) => void;
+  onRemoveLine: (lineIndex: number) => void;
 }
 
 export interface OrderBinsDialogProps {
@@ -488,6 +542,11 @@ export type BusinessView = (typeof BUSINESS_SECTION_VIEWS)[number];
 export type BusinessOverviewView = (typeof BUSINESS_OVERVIEW_VIEWS)[number];
 
 export type BusinessPageView = (typeof BUSINESS_PAGE_VIEWS)[number];
+export type BusinessMobilePageView = (typeof BUSINESS_MOBILE_PAGE_VIEWS)[number];
+
+export interface BusinessMobileSectionTabsProps {
+  view: BusinessMobilePageView;
+}
 
 export interface BusinessPageHeaderProps {
   view: BusinessPageView;
@@ -573,10 +632,6 @@ export interface BusinessOverviewRowProps {
   title: string;
   description: string;
   icon: ComponentType<{ className?: string }>;
-}
-
-export interface OrdersWorkspaceProps {
-  mobileBackToOverview: ReactNode;
 }
 
 export interface IntakeCardDetailProps {

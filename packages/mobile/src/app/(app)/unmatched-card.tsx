@@ -120,6 +120,7 @@ export default function UnmatchedCardScreen() {
             tone="destructive"
             title={t("unmatchedCards.loadFailed")}
             action={<Button size="sm" variant="secondary" label={t("recovery.retry")} onPress={() => void unmatched.refetch()} />}
+            error={unmatched.error}
           />
         ) : null}
         {scanIsMissing && !isConfirmingMissingScan ? (

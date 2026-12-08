@@ -5,7 +5,7 @@ import { router } from "expo-router";
 import { Alert } from "react-native";
 import { fulfilOrder, updateOrder } from "@/features/business/api/business";
 import { useBusinessAction } from "@/features/business/api/use-business-action";
-import { BUSINESS_RESERVATIONS_VIEW } from "@/lib/constants/business";
+import { BUSINESS_RESERVATIONS_VIEW, BUSINESS_TAB_PATHNAME } from "@/lib/constants/business";
 
 export function usePickActions() {
   const { t } = useTranslation();
@@ -59,7 +59,7 @@ export function usePickActions() {
         { text: t("business.picks.reservationPrompt.stay"), style: "cancel" },
         {
           text: t("business.picks.reservationPrompt.confirm", { count }),
-          onPress: () => router.push({ pathname: "/business", params: { view: BUSINESS_RESERVATIONS_VIEW } }),
+          onPress: () => router.navigate({ pathname: BUSINESS_TAB_PATHNAME, params: { view: BUSINESS_RESERVATIONS_VIEW } }),
         },
       ],
     );

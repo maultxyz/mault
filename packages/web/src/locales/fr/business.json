@@ -90,7 +90,6 @@
     }
   },
   "overview": {
-    "back": "Vue d’ensemble",
     "title": "Achat & vente",
     "description": "Ce qui reste à faire aujourd’hui, ce que vous avez vendu et ce que vaut votre stock.",
     "cards_one": "{{count}} carte",
@@ -189,7 +188,8 @@
     "useBuylist": "Utiliser le prix de rachat",
     "buylistPrice": "Prix de rachat : {{price}}",
     "manual": "Fixé à la main",
-    "edit": "Modifier l'offre pour {{name}}"
+    "edit": "Modifier l'offre pour {{name}}",
+    "saveFailed": "Impossible d'enregistrer l'offre"
   },
   "intake": {
     "description": "Enregistrez chaque achat, du comptoir aux livraisons de fournisseurs, avec le coût de chaque carte.",
@@ -211,6 +211,10 @@
     "cardCount_one": "{{count, compact}} carte",
     "cardCount_other": "{{count, compact}} cartes",
     "openScanner": "Ouvrir Trier",
+    "scanCards": "Scanner des cartes dans cette entrée de stock",
+    "scanShort": "Scanner",
+    "select": "Sélectionner",
+    "selectDone": "Terminé",
     "addCard": "Ajouter une carte",
     "printReceipt": "Reçu",
     "accept": "Terminer",
@@ -416,7 +420,19 @@
     "downloadPullSheet": "Liste de préparation CSV",
     "reallocate": "Réattribuer",
     "reallocated": "Préparation réattribuée",
-    "fulfil": "Terminer",
+    "fulfil": "Terminer la préparation",
+    "scanToPick": {
+      "open": "Scanner pour préparer",
+      "close": "Masquer la caméra",
+      "hint": "Placez une carte de la préparation dans le cadre et touchez Scanner la carte.",
+      "picked": "{{name}} préparée depuis {{spot}}",
+      "alreadyPicked": "Tous les exemplaires de {{name}} de cette préparation sont déjà préparés.",
+      "notOnPick": "{{name}} ne reste pas dans cette préparation."
+    },
+    "lineCards": {
+      "moreSpots_one": "+{{count}} autre",
+      "moreSpots_other": "+{{count}} autres"
+    },
     "fulfilTitle": "Terminer cette préparation",
     "fulfilDescription_one": "Retire {{count}} carte du stock, puisqu'elle part avec la commande.",
     "fulfilDescription_other": "Retire {{count}} cartes du stock, puisqu'elles partent avec la commande.",
@@ -1219,7 +1235,8 @@
     "noResultsDescription": "Rien ne correspond à « {{query}} ». Essayez un autre nom ou mot.",
     "intakePlaceholder": "Rechercher des entrées de stock par nom ou note",
     "picksPlaceholder": "Rechercher des préparations par nom, carte ou commande",
-    "reservationsPlaceholder": "Rechercher par client, carte ou catalogue"
+    "reservationsPlaceholder": "Rechercher par client, carte ou catalogue",
+    "salesPlaceholder": "Rechercher des ventes par carte, extension ou numéro"
   },
   "setPrices": {
     "button": "Définir les prix",
@@ -1358,7 +1375,13 @@
     "openingWithCount_other": "Ouverture de {{name}} · {{count}} cartes",
     "cardCount_one": "{{count}} carte",
     "cardCount_other": "{{count}} cartes",
-    "offer": "Offre {{amount}}"
+    "offer": "Offre {{amount}}",
+    "chipTitle_one": "{{name}} · {{count}} carte",
+    "chipTitle_other": "{{name}} · {{count}} cartes",
+    "chipCash": "Espèces {{amount}}",
+    "chipCredit": "Avoir {{amount}}",
+    "chipMarket": "Marché {{amount}}",
+    "chipOpen": "Afficher l'entrée de stock en cours"
   },
   "pricingRules": {
     "heading": "Règles de prix",

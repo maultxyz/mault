@@ -821,6 +821,10 @@ export type SaleChannel = "pick" | "reservation";
 export interface SaleRow {
   guid: string;
   soldAt: string;
+  cardId: string;
+  gameKey: string | null;
+  lang: string | null;
+  imageUrl: string | null;
   cardName: string;
   setCode: string | null;
   collectorNumber: string | null;

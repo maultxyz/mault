@@ -16,7 +16,18 @@
     "summary_one": "{{count, compact}} carte · {{value}} au total",
     "summary_other": "{{count, compact}} cartes · {{value}} au total",
     "goToBinLevels": "Aller aux niveaux des bacs",
-    "emptyBinHere": "Vider un bac ici"
+    "emptyBinHere": "Vider un bac ici",
+    "locationsCount_one": "{{count, compact}} emplacement",
+    "locationsCount_other": "{{count, compact}} emplacements",
+    "usedAgo": "Utilisé {{time}}"
+  },
+  "sort": {
+    "label": "Trier les emplacements par",
+    "options": {
+      "name": "Nom",
+      "recent": "Utilisé récemment",
+      "fullest": "Le plus rempli"
+    }
   },
   "nameDialog": {
     "label": "Nom",
@@ -85,6 +96,7 @@
     "heading": "Rangement",
     "value": "{{name}} · #{{position}}",
     "remove": "Retirer de l'emplacement",
+    "open": "Ouvrir l'emplacement",
     "move": "Déplacer"
   },
   "toasts": {

@@ -35,7 +35,6 @@ import {
   BUSINESS_CATALOGS_VIEW,
   BUSINESS_INTAKE_VIEW,
   BUSINESS_PICKS_VIEW,
-  BUSINESS_PRICING_PATH,
   BUSINESS_RESERVATIONS_VIEW,
   BUSINESS_SALES_VIEW,
 } from "@/lib/constants/business";
@@ -72,6 +71,7 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
     return (
       <QueryErrorState
         title={t("business.loadFailed")}
+        error={overview.error}
         onRetry={() => void overview.refetch()}
         isRetrying={overview.isRefetching}
       />
@@ -101,6 +101,8 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
 
   return (
     <View style={{ gap: SPACING.xl }}>
+      <StatsHighlights heading={t("business.overview.attention.heading")} insights={insights} />
+
       <StatGroup heading={t("business.overview.now.heading")}>
         <StatTile
           icon="coins"
@@ -197,6 +199,20 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
         ) : null}
       </StatGroup>
 
+      <StatsSection title={t("business.overview.sales.title")}>
+        <AreaChart
+          accessibilityLabel={t(`business.overview.sales.metrics.${showsRevenue ? "revenue" : "count"}`)}
+          data={sales.history.map((day) => ({
+            key: day.day,
+            label: formatSalesDay(day.day, locale),
+            value: showsRevenue ? (day.revenue ?? 0) : day.cardCount,
+          }))}
+          formatValue={(value) => (showsRevenue ? format(value) : t("business.overview.cards", { count: value }))}
+          formatAxisValue={(value) => (showsRevenue ? formatCompact(value) : formatCompactNumber(value, locale))}
+          endLabel={t("business.overview.sales.today")}
+        />
+      </StatsSection>
+
       {canViewCosts && margin.data ? (
         <StatGroup heading={t("business.overview.margin.heading")}>
           <StatTile
@@ -222,53 +238,8 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
         </StatGroup>
       ) : null}
 
-      <StatsHighlights heading={t("business.overview.attention.heading")} insights={insights} />
-
-      <StatsSection
-        title={t("business.overview.sales.title")}
-        description={t("business.overview.sales.description", { days: BUSINESS_OVERVIEW_SALES_DAYS })}
-      >
-        <AreaChart
-          accessibilityLabel={t(`business.overview.sales.metrics.${showsRevenue ? "revenue" : "count"}`)}
-          data={sales.history.map((day) => ({
-            key: day.day,
-            label: formatSalesDay(day.day, locale),
-            value: showsRevenue ? (day.revenue ?? 0) : day.cardCount,
-          }))}
-          formatValue={(value) => (showsRevenue ? format(value) : t("business.overview.cards", { count: value }))}
-          formatAxisValue={(value) => (showsRevenue ? formatCompact(value) : formatCompactNumber(value, locale))}
-          endLabel={t("business.overview.sales.today")}
-        />
-      </StatsSection>
-
-      {data.listingReadiness && data.listingReadiness.collections.length > 0 ? (
-        <View style={{ gap: SPACING.sm }}>
-          <SectionHeader title={t("business.overview.listing.heading")} />
-          <AppText size="sm" tone="secondary">
-            {t("business.overview.listing.description")}
-          </AppText>
-          <ListGroup>
-            {data.listingReadiness.collections.map((collection) => (
-              <ListRow
-                key={collection.guid}
-                title={collection.name}
-                subtitle={t("business.overview.listing.collectionCounts", {
-                  ready: collection.readyCardCount,
-                  notReady: collection.notReadyCardCount,
-                  listed: collection.listedCardCount,
-                })}
-                onPress={() => router.push({ pathname: "/collection/[guid]", params: { guid: collection.guid } })}
-              />
-            ))}
-          </ListGroup>
-        </View>
-      ) : null}
-
       <View style={{ gap: SPACING.sm }}>
         <SectionHeader title={t("business.views.intake")} />
-        <AppText size="sm" tone="secondary">
-          {t("business.overview.intake.description")}
-        </AppText>
         <ListGroup>
           {intake.latestOpenLots.map((lot) => (
             <ListRow
@@ -306,20 +277,7 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
       </View>
 
       <View style={{ gap: SPACING.sm }}>
-        <SectionHeader title={t("business.views.sales")} />
-        <AppText size="sm" tone="secondary">
-          {t("business.overview.salesSection.description")}
-        </AppText>
-        <ListGroup>
-          <ListRow icon="stats" title={t("business.overview.salesSection.link")} onPress={() => onOpenView(BUSINESS_SALES_VIEW)} />
-        </ListGroup>
-      </View>
-
-      <View style={{ gap: SPACING.sm }}>
         <SectionHeader title={t("business.views.picks")} />
-        <AppText size="sm" tone="secondary">
-          {t("business.overview.picks.description")}
-        </AppText>
         <ListGroup>
           {picks.latestOpenPicks.map((pick) => (
             <ListRow
@@ -341,9 +299,6 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
       {reservations ? (
         <View style={{ gap: SPACING.sm }}>
           <SectionHeader title={t("business.overview.reservationsChart.title")} />
-          <AppText size="sm" tone="secondary">
-            {t("business.overview.reservationsChart.description")}
-          </AppText>
           <ListGroup>
             {CARD_RESERVATION_OPEN_STAGES.map((stage) => {
               const figure = compactCount(reservations[stage]);
@@ -362,17 +317,28 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
         </View>
       ) : null}
 
-      <View style={{ gap: SPACING.sm }}>
-        <SectionHeader title={t("business.views.pricing")} />
-        <ListGroup>
-          <ListRow
-            icon="coins"
-            title={t("business.pricing.link")}
-            subtitle={t("business.pricing.entrySubtitle")}
-            onPress={() => router.push(BUSINESS_PRICING_PATH)}
-          />
-        </ListGroup>
-      </View>
+      {data.listingReadiness && data.listingReadiness.collections.length > 0 ? (
+        <View style={{ gap: SPACING.sm }}>
+          <SectionHeader title={t("business.overview.listing.heading")} />
+          <AppText size="sm" tone="secondary">
+            {t("business.overview.listing.description")}
+          </AppText>
+          <ListGroup>
+            {data.listingReadiness.collections.map((collection) => (
+              <ListRow
+                key={collection.guid}
+                title={collection.name}
+                subtitle={t("business.overview.listing.collectionCounts", {
+                  ready: collection.readyCardCount,
+                  notReady: collection.notReadyCardCount,
+                  listed: collection.listedCardCount,
+                })}
+                onPress={() => router.push({ pathname: "/collection/[guid]", params: { guid: collection.guid } })}
+              />
+            ))}
+          </ListGroup>
+        </View>
+      ) : null}
 
       {canManageCatalogs && shopCatalogs.data ? (
         <View style={{ gap: SPACING.sm }}>

@@ -335,10 +335,12 @@
     "requires": "Benötigt Firmware {{version}} oder neuer. Aktualisiere die Firmware deines Sortierers, um das zu nutzen."
   },
   "mobileTabs": {
+    "search": "Suche",
+    "menu": "Menü",
+    "openMenu": "Menü öffnen",
     "home": "Start",
     "scan": "Scannen",
     "library": "Bibliothek",
-    "more": "Mehr",
     "business": "An- & Verkauf"
   },
   "pagination": {
@@ -624,7 +626,14 @@
       },
       "picking_one": "Wird gepickt, noch {{count}}",
       "picking_other": "Wird gepickt, noch {{count}}",
-      "inPerson": "Vor Ort"
+      "inPerson": "Vor Ort",
+      "summary": {
+        "open_one": "{{count, compact}} offen",
+        "open_other": "{{count, compact}} offen",
+        "offered": "{{value}} angeboten",
+        "picking_one": "{{count, compact}} wird gepickt",
+        "picking_other": "{{count, compact}} werden gepickt"
+      }
     },
     "cardList": {
       "cardCount_one": "{{count}} Karte",

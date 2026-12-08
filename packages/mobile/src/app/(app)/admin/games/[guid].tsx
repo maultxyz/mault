@@ -34,6 +34,7 @@ export default function AdminEditGameScreen() {
         {games.isError && !games.data ? (
           <QueryErrorState
             title={t("admin.cards.games.loadFailed")}
+            error={games.error}
             onRetry={() => void games.refetch()}
             isRetrying={games.isFetching}
           />

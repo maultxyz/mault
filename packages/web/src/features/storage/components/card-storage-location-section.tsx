@@ -14,7 +14,7 @@ import {
 } from "@/lib/constants/storage";
 import type {
   CardLocationSectionProps,
-  CardStorageLocationRowProps,
+  CardStorageLocationLinkRowProps,
   CardStorageLocationSectionProps,
 } from "@/lib/interfaces/storage";
 import { IconBox, IconBoxOff } from "@tabler/icons-react";
@@ -23,12 +23,12 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
-function CardStorageLocationRow({
+function CardStorageLocationLinkRow({
   scanId,
   collectionGuid,
   canEdit = true,
   location,
-}: CardStorageLocationRowProps) {
+}: CardStorageLocationLinkRowProps) {
   const { t } = useTranslation("storage");
   const { isLocked: storageLocked } = useStorageAccess();
   const { removeCard, isRemoving } = useRemoveCardFromLocation();
@@ -100,7 +100,7 @@ export function CardStorageLocationSection({
 
   return (
     <DetailSection title={t("cardLocation.heading")}>
-      <CardStorageLocationRow
+      <CardStorageLocationLinkRow
         scanId={scanId}
         collectionGuid={collectionGuid}
         canEdit={canEdit}
@@ -129,7 +129,7 @@ export function CardLocationSection({
             <Skeleton className="h-5 w-48" />
           </SkeletonStatus>
         ) : location ? (
-          <CardStorageLocationRow
+          <CardStorageLocationLinkRow
             scanId={scanId}
             collectionGuid={collectionGuid}
             canEdit={canEdit}

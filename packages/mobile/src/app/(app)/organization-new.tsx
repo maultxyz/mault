@@ -10,15 +10,16 @@ import { Callout } from "@/components/ui/callout";
 import { TextField } from "@/components/ui/text-field";
 import { createOrganization } from "@/features/org/api/organization";
 import { SettingsPage } from "@/features/settings/components/settings-page";
-import { refreshOrganizations, setActiveOrg } from "@/lib/auth/session";
+import { refreshOrganizations, setActiveOrg, useSession } from "@/lib/auth/session";
 import { translateFormErrorMessage } from "@/lib/form-validation";
 
 export default function OrganizationNewScreen() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const accountName = useSession().user?.name?.trim() ?? "";
   const form = useForm<OrganizationNameFormValues>({
     resolver: zodResolver(organizationNameFormSchema),
-    defaultValues: { name: "" },
+    defaultValues: { name: accountName },
   });
 
   const create = useMutation({
@@ -39,7 +40,7 @@ export default function OrganizationNewScreen() {
   return (
     <SettingsPage title={t("home.organizationNew.title")}>
       <AppText tone="secondary">{t("home.organizationNew.description")}</AppText>
-      {create.isError ? <Callout tone="destructive" title={t("home.organizationNew.failed")} /> : null}
+      {create.isError ? <Callout tone="destructive" title={t("home.organizationNew.failed")} error={create.error} /> : null}
       <Controller
         control={form.control}
         name="name"

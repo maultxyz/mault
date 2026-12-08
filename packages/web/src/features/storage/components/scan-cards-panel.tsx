@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 
 export function ScanCardsPanel({ source, mode }: ScanCardsPanelProps) {
   const { t } = useTranslation("storage");
+  const { t: tBusiness } = useTranslation("business");
   const { canScan, isScanning, result, scanVideoFrame } = useScanCards(source);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [cameraFailed, setCameraFailed] = useState(false);
@@ -65,6 +66,19 @@ export function ScanCardsPanel({ source, mode }: ScanCardsPanelProps) {
 
   const resultTitle = (current: ScanCardsResult) => {
     const name = current.cardName ?? "";
+    if (mode === "orderPick") {
+      switch (current.kind) {
+        case "checked":
+          return tBusiness("orders.scanToPick.picked", {
+            name,
+            spot: current.locationName ?? "",
+          });
+        case "already-checked":
+          return tBusiness("orders.scanToPick.alreadyPicked", { name });
+        case "not-listed":
+          return tBusiness("orders.scanToPick.notOnPick", { name });
+      }
+    }
     switch (current.kind) {
       case "checked":
         return mode === "verify"
@@ -129,9 +143,11 @@ export function ScanCardsPanel({ source, mode }: ScanCardsPanelProps) {
           </Callout>
         ) : (
           <p className="text-xs text-foreground/70">
-            {mode === "verify"
-              ? t("verify.scan.hint")
-              : t("pickList.scan.hint")}
+            {mode === "orderPick"
+              ? tBusiness("orders.scanToPick.hint")
+              : mode === "verify"
+                ? t("verify.scan.hint")
+                : t("pickList.scan.hint")}
           </p>
         )}
       </div>

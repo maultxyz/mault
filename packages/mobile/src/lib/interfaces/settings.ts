@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { SETTINGS_SECTION_GROUPS } from "@/lib/constants/settings";
 import type { IconName } from "@/lib/interfaces/ui";
 import type { Control } from "react-hook-form";
 import { type OrgSettingsDraftFormValues } from "@magic-vault/shared";
@@ -36,7 +37,10 @@ export interface SettingsSectionLink {
     | "/settings/looking-for";
   key: string;
   icon: IconName;
+  group: SettingsSectionGroup;
 }
+
+export type SettingsSectionGroup = (typeof SETTINGS_SECTION_GROUPS)[number];
 
 export interface SettingsSectionProps {
   title: string;

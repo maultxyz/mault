@@ -114,7 +114,7 @@ export default function HealthScreen() {
         />
       ) : null}
       {health.isError && !data ? (
-        <QueryErrorState title={t("health.loadFailed")} onRetry={() => void health.refetch()} isRetrying={health.isFetching} />
+        <QueryErrorState title={t("health.loadFailed")} error={health.error} onRetry={() => void health.refetch()} isRetrying={health.isFetching} />
       ) : health.isPending ? (
         <ListSkeleton leading="none" />
       ) : (

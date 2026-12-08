@@ -249,7 +249,7 @@ export default function LedRuleScreen() {
         {!isEnabled ? (
           <Callout tone="info" title={t("settings.ledRules.unavailable")} />
         ) : isLoadError ? (
-          <QueryErrorState onRetry={() => void rules.refetch()} isRetrying={rules.isFetching} />
+          <QueryErrorState error={rules.error} onRetry={() => void rules.refetch()} isRetrying={rules.isFetching} />
         ) : rules.isLoading ? (
           <RuleFormSkeleton fields={4} />
         ) : (

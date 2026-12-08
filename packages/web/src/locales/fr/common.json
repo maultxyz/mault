@@ -335,10 +335,12 @@
     "requires": "Nécessite le firmware {{version}} ou plus récent. Mets à jour le firmware de ton trieur pour l'utiliser."
   },
   "mobileTabs": {
+    "search": "Recherche",
+    "menu": "Menu",
+    "openMenu": "Ouvrir le menu",
     "home": "Accueil",
     "scan": "Scanner",
     "library": "Bibliothèque",
-    "more": "Plus",
     "business": "Achat & vente"
   },
   "pagination": {
@@ -624,7 +626,14 @@
       },
       "picking_one": "Préparation, {{count}} restante",
       "picking_other": "Préparation, {{count}} restantes",
-      "inPerson": "En personne"
+      "inPerson": "En personne",
+      "summary": {
+        "open_one": "{{count, compact}} ouverte",
+        "open_other": "{{count, compact}} ouvertes",
+        "offered": "{{value}} proposés",
+        "picking_one": "{{count, compact}} en préparation",
+        "picking_other": "{{count, compact}} en préparation"
+      }
     },
     "cardList": {
       "cardCount_one": "{{count}} carte",

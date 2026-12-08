@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Control } from "react-hook-form";
+import type { InfiniteData } from "@tanstack/react-query";
 import type {
   SellPriceConfig,
   BuyPerformance,
@@ -11,13 +12,17 @@ import type {
   FulfilmentOrderDetail,
   IntakeLot,
   IntakeLotCard,
+  IntakeLotDetail,
   OrderLine,
+  PagedList,
   PickWalkEntry,
   PickWalkStop,
+  PullSheetEntry,
   SaleRow,
   UnmovedBuy,
 } from "@magic-vault/shared";
 import type {
+  BUSINESS_HUB_SECTIONS,
   BUSINESS_TIPS_TOPICS,
   BUSINESS_VIEWS,
   PRICING_SETTINGS_TABS,
@@ -32,6 +37,7 @@ export type SalesRange = (typeof SALES_RANGES)[number];
 export interface SalesReportFilter {
   fromDay: string | null;
   buyGuid: string | null;
+  search: string;
 }
 
 export interface SalesViewProps {
@@ -61,6 +67,8 @@ export interface UnmovedBuysCalloutProps {
 export interface BusinessHubProps {
   onBack?: () => void;
 }
+
+export type BusinessHubSection = (typeof BUSINESS_HUB_SECTIONS)[number];
 
 export interface PickWalk {
   openOrders: FulfilmentOrderDetail[];
@@ -100,15 +108,30 @@ export interface BusinessListSearchProps {
   placeholder: string;
 }
 
+export interface CardReservationGroupActions {
+  hasMoreActions: (group: CardReservationRequestGroup) => boolean;
+  onOpenMore: (group: CardReservationRequestGroup) => void;
+  onOpenCard: (group: CardReservationRequestGroup, reservationGuid: string) => void;
+  onCreatePick: (group: CardReservationRequestGroup) => void;
+  onOpenPick: (orderGuid: string) => void;
+  onCollect: (group: CardReservationRequestGroup, target: MobileCardReservationTarget) => void;
+  onRelease: (group: CardReservationRequestGroup, target: MobileCardReservationTarget) => void;
+}
+
 export interface CardReservationGroupProps {
   group: CardReservationRequestGroup;
-  onPress?: () => void;
+  actions?: CardReservationGroupActions;
 }
 
 export interface CardReservationRequestSectionProps {
   title: string;
   groups: CardReservationRequestGroup[];
-  onPressGroup?: (group: CardReservationRequestGroup) => void;
+  actions?: CardReservationGroupActions;
+}
+
+export interface CardReservationCardActionsTarget {
+  group: CardReservationRequestGroup;
+  reservationGuid: string;
 }
 
 export type MobileCardReservationTarget =
@@ -121,8 +144,47 @@ export interface IntakeLotRowProps {
   onPressIn: () => void;
 }
 
+export type IntakeLotCardAmountMode = "editOffer" | "showOffer" | "showCost" | "none";
+
 export interface IntakeLotCardRowProps {
   card: IntakeLotCard;
+  amountMode: IntakeLotCardAmountMode;
+  showsMarket: boolean;
+  buylistOffer: number | null;
+  isEditing: boolean;
+  checked?: boolean;
+  onPress: () => void;
+  onStartEdit: () => void;
+  onCancelEdit: () => void;
+  onSaveOffer: (offer: number | null) => void;
+  onRemove?: () => void;
+}
+
+export interface IntakeOfferEditStripProps {
+  card: IntakeLotCard;
+  buylistOffer: number | null;
+  onCancel: () => void;
+  onSave: (offer: number | null) => void;
+}
+
+export interface IntakeOfferChange {
+  card: IntakeLotCard;
+  offer: number | null;
+}
+
+export interface IntakeCardsSnapshot {
+  cards: InfiniteData<PagedList<IntakeLotCard>> | undefined;
+  lot: IntakeLotDetail | undefined;
+}
+
+export interface IntakeOfferSummaryProps {
+  lot: IntakeLot;
+  showsMoney: boolean;
+  isLive: boolean;
+}
+
+export interface ScanBuyChipProps {
+  buy: IntakeLot;
   onPress: () => void;
 }
 
@@ -134,10 +196,10 @@ export interface OrderRowProps {
 
 export interface OrderLineRowProps {
   line: OrderLine;
+  copies: PullSheetEntry[];
   pickedCount: number;
   isOpen: boolean;
-  canAct: boolean;
-  onFindSubstitute: () => void;
+  onOpenActions?: () => void;
 }
 
 export interface PickWalkEntryRowProps {

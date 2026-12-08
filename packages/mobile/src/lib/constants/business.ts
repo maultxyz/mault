@@ -23,12 +23,23 @@ export const BUSINESS_RESERVATIONS_VIEW = "reservations";
 export const BUSINESS_SALES_VIEW = "sales";
 export const BUSINESS_CATALOGS_VIEW = "catalogs";
 export const BUSINESS_PRICING_PATH = "/business/pricing";
+export const BUSINESS_TAB_PATHNAME = "/buy-and-sell";
+export const BUSINESS_PRICING_SECTION = "pricing";
 export const BUSINESS_VIEWS = [
   BUSINESS_OVERVIEW_VIEW,
   BUSINESS_INTAKE_VIEW,
   BUSINESS_PICKS_VIEW,
   BUSINESS_RESERVATIONS_VIEW,
   BUSINESS_SALES_VIEW,
+  BUSINESS_CATALOGS_VIEW,
+] as const;
+export const BUSINESS_HUB_SECTIONS = [
+  BUSINESS_OVERVIEW_VIEW,
+  BUSINESS_INTAKE_VIEW,
+  BUSINESS_PICKS_VIEW,
+  BUSINESS_RESERVATIONS_VIEW,
+  BUSINESS_SALES_VIEW,
+  BUSINESS_PRICING_SECTION,
   BUSINESS_CATALOGS_VIEW,
 ] as const;
 export const BUSINESS_SALES_QUERY_KEY = [...BUSINESS_QUERY_KEY, "sales"] as const;
@@ -51,10 +62,6 @@ export const BUSINESS_ATTENTION_ICONS = {
 export const BUSINESS_RESERVATIONS_QUERY_KEY = [...BUSINESS_QUERY_KEY, "reservations"] as const;
 export const CARD_RESERVATION_ACTION_COLLECT = "collect";
 export const CARD_RESERVATION_ACTION_RELEASE = "release";
-export const CARD_RESERVATION_OPTION_SEPARATOR = ":";
-export const CARD_RESERVATION_REQUEST_OPTION_TARGET = "request";
-export const CARD_RESERVATION_ACTION_PICK = "pick";
-export const CARD_RESERVATION_ACTION_OPEN_PICK = "openPick";
 export const CARD_RESERVATION_STAGE_TONES: Record<CardReservationStage, NonNullable<PillProps["tone"]>> = {
   readyForPickup: "success",
   beingPicked: "info",
@@ -68,6 +75,11 @@ export const CARD_RESERVATION_STAGE_TONES: Record<CardReservationStage, NonNulla
 };
 export const PICK_WALK_ORDERS_SEPARATOR = ",";
 export const PICK_WALK_NEXT_CARD_WIDTH = 104;
+export const ORDER_LINE_ACTION_SUBSTITUTE = "substitute";
+export const ORDER_LINE_ACTION_REMOVE = "remove";
+export const ORDER_ACTION_REALLOCATE = "reallocate";
+export const ORDER_ACTION_CANCEL = "cancel";
+export const ORDER_ACTION_DELETE = "delete";
 export const BUY_START_DEFAULT_VALUES: BuyStartFormValues = {
   sourceType: "customer",
   name: "",
@@ -89,6 +101,11 @@ export const BUSINESS_STATUS_TONES: Record<IntakeLotStatus | FulfilmentOrderStat
   fulfilled: "success",
   cancelled: "neutral",
 };
+export const INTAKE_STATUS_ICONS: Record<IntakeLotStatus, IconName> = {
+  open: "clock",
+  accepted: "check",
+  cancelled: "close",
+};
 export const BUSINESS_LIST_SKELETON_ROWS = 5;
 export const BUSINESS_LIST_SEARCH_DEBOUNCE_MS = 300;
 
@@ -97,8 +114,8 @@ export const BUSINESS_TIPS_TOPICS = ["overview", "buys", "picks", "reservations"
 export const BUSINESS_TIPS: Record<(typeof BUSINESS_TIPS_TOPICS)[number], BusinessTip[]> = {
   overview: [
     { key: "what", icon: "store" },
-    { key: "rightNow", icon: "live" },
     { key: "attention", icon: "warning" },
+    { key: "rightNow", icon: "live" },
     { key: "sales", icon: "stats" },
     { key: "sections", icon: "menu" },
   ],
@@ -158,4 +175,5 @@ export const BUSINESS_OVERVIEW_SKELETON_HIGHLIGHT_COUNT = 2;
 export const REPRICE_ROUTE = "/business/reprice";
 export const REPRICE_QUERY_KEY = [...BUSINESS_QUERY_KEY, "reprice"] as const;
 export const REPRICE_ALL_INVENTORY_SCOPE: RepriceScope = {};
+export const REPRICE_UNDO_TOAST_DURATION_MS = 15_000;
 export const PRICING_SETTINGS_TABS = ["market", "selling", "buying"] as const;

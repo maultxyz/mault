@@ -8,6 +8,10 @@ export interface PendingCardRemoval {
 export interface DeferredCardRemovalRequest {
   collectionGuid: string;
   scanIds: string[];
+  message?: string;
+  onHidden?: () => void;
+  onRestored?: () => void;
+  onCommitted?: () => void;
 }
 
 export type CardCacheSnapshot = Array<[QueryKey, unknown]>;

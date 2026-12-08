@@ -46,6 +46,7 @@ import { useToast } from "@/components/ui/toast-provider";
 import { useCardSelection } from "@/features/cards/api/use-card-selection";
 import { CardBulkActionsSheet } from "@/features/cards/components/card-bulk-actions-sheet";
 import { CardSelectionBar } from "@/features/cards/components/card-selection-bar";
+import { CardQuickFilters } from "@/features/collections/components/card-quick-filters";
 import { CardToolbar } from "@/features/collections/components/card-toolbar";
 import { CollectionGridSkeleton } from "@/features/collections/components/collection-grid-skeleton";
 import { CardViewOptionsSheet } from "@/features/collections/components/card-view-options-sheet";
@@ -80,6 +81,7 @@ import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marke
 import { listedMarketplaceNames } from "@/features/cards/lib/marketplace-listings";
 import { absoluteUrl } from "@/lib/url";
 import { BulkJobSections } from "@/features/bulk-jobs/components/bulk-job-section";
+import { errorMessageWithReason } from "@/lib/error-reason";
 
 export default function StorageLocationScreen() {
   const { guid } = useLocalSearchParams<{ guid: string }>();
@@ -139,7 +141,7 @@ export default function StorageLocationScreen() {
     mutationFn: () => loadStorageLocationCardReferences(guid, cardsQuery),
     onSuccess: (references) =>
       selection.replace(references.map(({ scanId, collectionGuid }) => ({ scanId, collectionGuid }))),
-    onError: () => showToast({ message: t("cardBulk.selectAllFailed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("cardBulk.selectAllFailed"), error, t), tone: "destructive" }),
   });
   const totalMatchingCards = cards.data?.pages[0]?.total ?? 0;
   const allSelected = totalMatchingCards > 0 && selection.selectedCount >= totalMatchingCards;
@@ -281,6 +283,13 @@ export default function StorageLocationScreen() {
               activeSortAndFilterCount={activeSortAndFilterCount}
               onOpenViewOptions={() => setViewOptionsOpen(true)}
             />
+            <CardQuickFilters
+              filters={filters}
+              onChange={setFilters}
+              activeFilterCount={countActiveCardFilters(filters)}
+              onClear={() => setFilters(EMPTY_CARD_FILTERS)}
+              breakdown={breakdown}
+            />
             {selection.isSelecting ? (
               <CardSelectionBar
                 selectedCount={selection.selectedCount}
@@ -340,6 +349,7 @@ export default function StorageLocationScreen() {
                       label={t("recovery.retry")}
                       loading={cards.isRefetching}
                       onPress={() => void cards.refetch()}
+                  error={cards.error}
                     />
                   }
                 />

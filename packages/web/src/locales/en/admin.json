@@ -941,7 +941,7 @@
       },
       "mobileSetupGuide": {
         "name": "Mobile setup guide",
-        "description": "Setup wizard shown once on phones (mobile app and mobile web) to new organizations with no cards: welcome, first collection, camera access, then the Scan tab. Restart it from More > Setup guide."
+        "description": "Setup wizard shown once on phones (mobile app and mobile web) to new organizations with no cards: welcome, first collection, camera access, then the Scan tab. Restart it from the menu > Setup guide."
       },
       "missingNumbersAsZero": {
         "name": "Missing numbers count as 0",

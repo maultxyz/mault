@@ -54,6 +54,7 @@ export function CardActivityTimeline({ collectionGuid, scanId }: CardActivityTim
     return (
       <QueryErrorState
         title={t("cardActivity.loadFailed")}
+        error={activity.error}
         onRetry={() => void activity.refetch()}
         isRetrying={activity.isRefetching}
       />

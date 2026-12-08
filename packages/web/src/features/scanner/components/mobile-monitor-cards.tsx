@@ -23,6 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { CardViewOptionsDrawer } from "@/features/cards/components/card-view-options-drawer";
 import { ClearCardQueryButton } from "@/features/cards/components/clear-card-query-button";
 import { MobileCardTile } from "@/features/scanner/components/mobile-card-tile";
+import { MobileCardQuickFilterChips } from "@/features/collections/components/mobile-card-quick-filter-chips";
 import type { MobileMonitorCardsProps } from "@/lib/interfaces/scanner";
 import {
   IconCards,
@@ -121,8 +122,7 @@ export function MobileMonitorCards({
             triggerClassName={MOBILE_ICON_BUTTON_CLASS}
           />
         </div>
-        {(showReviewChip || showUnmatchedChip) && (
-          <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4">
+        <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4">
             {canEditCards && needsReviewCount > 0 && onStartReview && (
               <Button
                 className={MOBILE_FILTER_CHIP_CLASS}
@@ -166,8 +166,37 @@ export function MobileMonitorCards({
               </span>
             </Button>
             )}
+            {(["foil", "nonfoil"] as const).map((finish) => (
+              <Button
+                key={finish}
+                variant="ghost"
+                aria-pressed={filters.finish === finish}
+                className={cn(
+                  MOBILE_FILTER_CHIP_CLASS,
+                  filters.finish === finish
+                    ? MOBILE_FILTER_CHIP_ACTIVE_CLASS
+                    : MOBILE_FILTER_CHIP_IDLE_CLASS,
+                )}
+                onClick={() =>
+                  setFilters({
+                    ...filters,
+                    finish:
+                      filters.finish === finish
+                        ? EMPTY_CARD_FILTERS.finish
+                        : finish,
+                  })
+                }
+              >
+                {t(`mobileMonitor.finishes.${finish}`)}
+              </Button>
+            ))}
+            <MobileCardQuickFilterChips
+              filters={filters}
+              onFiltersChange={setFilters}
+              sets={stats?.sets ?? []}
+              rarities={stats?.rarities ?? []}
+            />
           </div>
-        )}
       </div>
 
       {status === "error" && (

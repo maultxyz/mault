@@ -1,6 +1,7 @@
 import { SALES_DEFAULT_RANGE_DAYS } from "@/lib/constants/business";
 import type { SalesReportFilters } from "@/lib/interfaces/business";
 import {
+  BUSINESS_LIST_SEARCH_PARAM,
   SALES_REPORT_BUY_PARAM,
   SALES_REPORT_FROM_PARAM,
   SALES_REPORT_TO_PARAM,
@@ -25,5 +26,6 @@ export function salesReportFiltersFrom(
       params.get(SALES_REPORT_FROM_PARAM) ?? (usesDefaultRange ? toLocalIsoDay(defaultFrom) : ""),
     to: params.get(SALES_REPORT_TO_PARAM) ?? (usesDefaultRange ? toLocalIsoDay(today) : ""),
     buyGuid,
+    search: (params.get(BUSINESS_LIST_SEARCH_PARAM) ?? "").trim(),
   };
 }

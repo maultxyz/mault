@@ -48,13 +48,21 @@ export function widgetCardImageUrl(card: OrgOverviewCard): string | null {
   return absoluteUrl(card.card.image?.small ?? card.card.image?.normal);
 }
 
+export function widgetLargeCardImageUrl(card: OrgOverviewCard): string | null {
+  return absoluteUrl(card.card.image?.normal ?? card.card.image?.small);
+}
+
 export function widgetSummaryImageUrls({ summary }: Pick<WidgetSummaryPropsOptions, "summary">): string[] {
   const cards = [
     ...summary.all.cardsOfTheDay,
     ...summary.review.cards,
     ...summary.collections.flatMap((collection) => [...collection.topCards, ...collection.cardsOfTheDay]),
   ];
-  return cards.flatMap((card) => widgetCardImageUrl(card) ?? []);
+  const firstCardsOfTheDay = [summary.all, ...summary.collections].flatMap((scope) => scope.cardsOfTheDay.slice(0, 1));
+  return [
+    ...cards.flatMap((card) => widgetCardImageUrl(card) ?? []),
+    ...firstCardsOfTheDay.flatMap((card) => widgetLargeCardImageUrl(card) ?? []),
+  ];
 }
 
 function toWidgetCard(
@@ -74,6 +82,7 @@ function toWidgetCard(
     detailDirection,
     price,
     imageUri: imageUrl ? (cardImageUris.get(imageUrl) ?? "") : "",
+    largeImageUri: "",
     url: cardDetailUrl(card, isReview),
     accessibilityText: [card.card.name, detail, price].filter(Boolean).join(", "),
   };
@@ -273,11 +282,18 @@ export function buildTopCardsWidgetProps(options: WidgetSummaryPropsOptions): Wi
   };
 }
 
-function toCardOfTheDayWidgetCard(card: OrgOverviewCard, fallbackDetail: string, options: WidgetSummaryPropsOptions): WidgetCard {
+function toCardOfTheDayWidgetCard(
+  card: OrgOverviewCard,
+  indexInScope: number,
+  fallbackDetail: string,
+  options: WidgetSummaryPropsOptions,
+): WidgetCard {
   const priceChange = cardPriceChangeInLatestUpdateOf(card, options.formatPrice, options.locale);
-  return priceChange
+  const widgetCard = priceChange
     ? toWidgetCard(card, priceChange.change, options, false, priceChange.direction)
     : toWidgetCard(card, fallbackDetail, options);
+  const largeImageUrl = indexInScope === 0 ? widgetLargeCardImageUrl(card) : null;
+  return { ...widgetCard, largeImageUri: largeImageUrl ? (options.cardImageUris.get(largeImageUrl) ?? "") : "" };
 }
 
 export function buildCardOfTheDayWidgetProps(options: WidgetSummaryPropsOptions): WidgetCardListProps {
@@ -294,12 +310,12 @@ export function buildCardOfTheDayWidgetProps(options: WidgetSummaryPropsOptions)
       () => ({
         title: t("widgets.allCollections"),
         url: COLLECTION_VALUE_WIDGET_URL,
-        cards: summary.all.cardsOfTheDay.map((card) => toCardOfTheDayWidgetCard(card, setAndCollection(card), options)),
+        cards: summary.all.cardsOfTheDay.map((card, index) => toCardOfTheDayWidgetCard(card, index, setAndCollection(card), options)),
       }),
       (collection) => ({
         title: collection.name,
         url: collectionUrl(collection.guid),
-        cards: collection.cardsOfTheDay.map((card) => toCardOfTheDayWidgetCard(card, card.card.setName, options)),
+        cards: collection.cardsOfTheDay.map((card, index) => toCardOfTheDayWidgetCard(card, index, card.card.setName, options)),
       }),
     ),
   };

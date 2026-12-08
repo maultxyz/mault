@@ -5,6 +5,7 @@ import type {
   RepriceRequest,
   RepriceSummary,
   Result,
+  RevertedReprice,
 } from "@magic-vault/shared";
 import { queryOptions } from "@tanstack/react-query";
 import { apiGet, apiPost, apiPut, unwrap } from "@/lib/api/client";
@@ -34,4 +35,8 @@ export function previewReprice(request: RepriceRequest): Promise<RepriceSummary>
 
 export function applyReprice(request: RepriceRequest): Promise<RepriceSummary> {
   return unwrap(apiPost<Result<RepriceSummary>>("/api/business/reprice/apply", request));
+}
+
+export function revertReprice(runId: string): Promise<RevertedReprice> {
+  return unwrap(apiPost<Result<RevertedReprice>>("/api/business/reprice/revert", { runId }));
 }

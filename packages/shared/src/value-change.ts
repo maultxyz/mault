@@ -1,3 +1,4 @@
+import { RELATIVE_TIME_DAY_MS } from "./constants/relative-time.constant";
 import type { OrgOverviewCard } from "./interfaces/org-overview.interface";
 import type { CardPriceChange, ValueChange } from "./interfaces/value-change.interface";
 import type { WidgetValueTrend } from "./interfaces/widget-summary.interface";
@@ -40,4 +41,8 @@ export function cardPriceChangeInLatestUpdateOf(
         )
       : `${direction === "up" ? "+" : "-"}${formatPrice(Math.abs(difference))}`;
   return { direction, change };
+}
+
+export function isPreviousDayYesterday(previousDay: string | null | undefined, now: number = Date.now()): boolean {
+  return previousDay === new Date(now - RELATIVE_TIME_DAY_MS).toISOString().slice(0, 10);
 }

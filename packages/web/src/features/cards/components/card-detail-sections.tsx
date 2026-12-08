@@ -10,12 +10,12 @@ import type {
 import { DEFAULT_CARD_LANGUAGE } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
-export function CardRulesSection({ card }: CardRulesSectionProps) {
+export function CardRulesSection({ card, showsName }: CardRulesSectionProps) {
   const { t } = useTranslation("cards");
   return (
     <DetailSection title={t("cardDetailPanel.details")}>
       <div className="flex flex-col gap-4 md:gap-2">
-        <CardDetailsList card={card} />
+        <CardDetailsList card={card} showsName={showsName} />
         {card.text && (
           <p className="rounded-lg bg-foreground/6 p-3 text-sm whitespace-pre-line leading-relaxed">
             {card.text}

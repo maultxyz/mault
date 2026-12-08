@@ -10,7 +10,7 @@ import { Pill } from "@/components/ui/pill";
 import { useTheme } from "@/hooks/use-theme";
 import { CARD_ASPECT_RATIO, NO_EXTRA_CAPTIONS, NO_LISTED_MARKETPLACES } from "@/lib/constants/collections";
 import { FOIL_FRAME_WIDTH } from "@/lib/constants/ui";
-import { CARD_ART_RADIUS, CARD_THUMBNAIL_RADIUS, RADIUS, SPACING } from "@/lib/constants/theme";
+import { CARD_ART_BADGE_RADIUS, CARD_ART_RADIUS, RADIUS, SPACING } from "@/lib/constants/theme";
 import type { CardTileProps } from "@/lib/interfaces/ui";
 
 export const CardTile = memo(function CardTile({
@@ -37,6 +37,7 @@ export const CardTile = memo(function CardTile({
   const colors = useTheme();
   const isAwaitingListing = isReadyToList && listedMarketplaceNames.length === 0;
   const hasTopLeftPills = isFoil || isAwaitingListing || listedMarketplaceNames.length > 0;
+  const overlayInset = SPACING.xs + (isFoil ? FOIL_FRAME_WIDTH : 0);
   const accessibilityLabel = [
     name,
     captionHighlight?.accessibilityText ?? captionHighlight?.text,
@@ -99,10 +100,10 @@ export const CardTile = memo(function CardTile({
         {!selected && (reviewStatus === "needsAttention" || reroutedLabel) ? (
           <View
             accessible={false}
-            style={{ position: "absolute", bottom: SPACING.xs, left: SPACING.xs, gap: SPACING.xs, alignItems: "flex-start" }}
+            style={{ position: "absolute", bottom: overlayInset, left: overlayInset, gap: SPACING.xs, alignItems: "flex-start" }}
           >
-            {reroutedLabel ? <Pill tone="warning" icon="sorter" label={t("cards.rerouted")} /> : null}
-            {reviewStatus === "needsAttention" ? <Pill tone="warning" icon="help" label={t("cards.needsCheck")} /> : null}
+            {reroutedLabel ? <Pill tone="warning" icon="sorter" label={t("cards.rerouted")} floatsOverCardArt /> : null}
+            {reviewStatus === "needsAttention" ? <Pill tone="warning" icon="help" label={t("cards.needsCheck")} floatsOverCardArt /> : null}
           </View>
         ) : null}
         {selected ? (
@@ -110,8 +111,8 @@ export const CardTile = memo(function CardTile({
             accessible={false}
             style={{
               position: "absolute",
-              bottom: SPACING.xs,
-              right: SPACING.xs,
+              bottom: overlayInset,
+              right: overlayInset,
               padding: 2,
               borderRadius: RADIUS.full,
               backgroundColor: colors.primary,
@@ -123,12 +124,12 @@ export const CardTile = memo(function CardTile({
         {hasTopLeftPills ? (
           <View
             accessible={false}
-            style={{ position: "absolute", top: SPACING.xs, left: SPACING.xs, maxWidth: "80%", gap: SPACING.xs }}
+            style={{ position: "absolute", top: overlayInset, left: overlayInset, maxWidth: "80%", gap: SPACING.xs }}
           >
-            {isFoil ? <FoilPill foilType={foilType} /> : null}
-            {isAwaitingListing ? <Pill tone="info" icon="store" label={t("cards.readyToListShort")} /> : null}
+            {isFoil ? <FoilPill foilType={foilType} floatsOverCardArt /> : null}
+            {isAwaitingListing ? <Pill tone="info" icon="store" label={t("cards.readyToListShort")} floatsOverCardArt /> : null}
             {listedMarketplaceNames.map((marketplace) => (
-              <Pill key={marketplace} tone="success" icon="store" label={marketplace} />
+              <Pill key={marketplace} tone="success" icon="store" label={marketplace} floatsOverCardArt />
             ))}
           </View>
         ) : null}
@@ -136,10 +137,10 @@ export const CardTile = memo(function CardTile({
           <View
             style={{
               position: "absolute",
-              top: SPACING.xs,
-              right: SPACING.xs,
+              top: overlayInset,
+              right: overlayInset,
               paddingHorizontal: SPACING.xs,
-              borderRadius: CARD_THUMBNAIL_RADIUS,
+              borderRadius: CARD_ART_BADGE_RADIUS,
               backgroundColor: colors.background,
               opacity: 0.92,
             }}

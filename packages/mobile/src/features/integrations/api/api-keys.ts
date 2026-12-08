@@ -1,6 +1,8 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { CreatedOrgApiKey, OrgApiKeyInput, OrgApiKeyList, Result } from "@magic-vault/shared";
 import { apiDelete, apiGet, apiPost, unwrap } from "@/lib/api/client";
+import { ApiResultError } from "@/lib/api/api-result-error";
+import { API_RESULT_DEFAULT_MESSAGE } from "@/lib/constants/errors";
 
 export const apiKeysQueryOptions = (orgId: string | null) =>
   queryOptions({
@@ -15,5 +17,5 @@ export function createApiKey(input: OrgApiKeyInput): Promise<CreatedOrgApiKey> {
 
 export async function revokeApiKey(guid: string): Promise<void> {
   const result = await apiDelete<Result<null>>(`/api/api-keys/${guid}`);
-  if (!result.success) throw new Error(result.message ?? "Request failed.");
+  if (!result.success) throw new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
 }

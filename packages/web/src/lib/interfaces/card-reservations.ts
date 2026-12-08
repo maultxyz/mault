@@ -95,10 +95,6 @@ export interface CardReservationRequestSectionProps extends CardReservationActio
   groups: CardReservationRequestGroup[];
 }
 
-export interface ReservationsWorkspaceProps {
-  mobileBackToOverview: ReactNode;
-}
-
 export type CardReservationConfirmation = {
   action: "collect" | "release";
   target: CardReservationActionTarget;

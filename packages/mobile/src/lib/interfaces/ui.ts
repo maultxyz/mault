@@ -60,6 +60,7 @@ export interface TextFieldProps {
   prefix?: string;
   maxLength?: number;
   inputRef?: RefObject<TextInput | null>;
+  autoFocus?: boolean;
 }
 
 export interface NumberTextFieldProps {
@@ -81,6 +82,8 @@ export interface DecimalTextFieldProps {
   placeholder?: string;
   editable?: boolean;
   allowsNegative?: boolean;
+  autoFocus?: boolean;
+  onSubmitEditing?: () => void;
 }
 
 export interface SearchInputProps {
@@ -102,6 +105,7 @@ export interface CalloutProps {
   tone?: StatusTone;
   title: string;
   description?: string;
+  error?: unknown;
   action?: ReactNode;
 }
 
@@ -115,6 +119,7 @@ export interface EmptyStateProps {
 export interface QueryErrorStateProps {
   title?: string;
   description?: string;
+  error?: unknown;
   onRetry: () => void;
   isRetrying?: boolean;
 }
@@ -148,6 +153,19 @@ export interface ListRowProps {
   checked?: boolean;
   actionLabel?: string;
   actionTone?: "primary" | "destructive";
+}
+
+export interface QuickAction {
+  key: string;
+  icon: IconName;
+  label: string;
+  isPrimary?: boolean;
+  isDestructive?: boolean;
+  onPress: () => void;
+}
+
+export interface QuickActionsProps {
+  actions: QuickAction[];
 }
 
 export interface CheckboxIndicatorProps {
@@ -214,6 +232,7 @@ export interface PillProps {
   label: string;
   tone?: StatusTone | "neutral" | "primary";
   icon?: IconName;
+  floatsOverCardArt?: boolean;
 }
 
 export interface SegmentedControlProps<T extends string> {
@@ -254,6 +273,8 @@ export interface CardRowProps {
   checked?: boolean;
   onPress?: () => void;
   onPressIn?: () => void;
+  onLongPress?: () => void;
+  longPressLabel?: string;
 }
 
 export interface CardTileProps {
@@ -297,6 +318,8 @@ export interface HomeCollectionRowProps {
   exactValue?: string | null;
   trailing?: ReactNode;
   trailingAccessibilityLabel?: string;
+  caption?: string | null;
+  previewImageUrls?: string[];
   isScanTarget: boolean;
   isLive?: boolean;
   checked?: boolean;
@@ -309,7 +332,6 @@ export interface HomeCollectionRowProps {
 
 export interface CardDetailsListProps {
   card: PlayingCard;
-  binNumber?: number;
 }
 
 export interface DetailRowProps {
@@ -317,27 +339,13 @@ export interface DetailRowProps {
   value: string;
 }
 
-export interface BinBadgeProps {
-  binNumber: number;
-}
-
 export interface CameraTextRowProps {
   label: string;
   accessibilityLabel?: string;
-  emphasis?: "title" | "detail";
+  emphasis?: "title" | "status" | "detail";
   dotColor?: string;
   icon?: IconName;
   onPress?: () => void;
-}
-
-export interface ScanSessionThumbnailProps {
-  scanId: string | null;
-  isVisible: boolean;
-  imageUrl: string | null;
-  placeholderUrl: string | null;
-  count: number;
-  accessibilityLabel: string;
-  onPress: () => void;
 }
 
 export interface CameraChipProps {
@@ -400,6 +408,7 @@ export interface SwitchRowProps {
   value: boolean;
   onValueChange: (value: boolean) => void;
   disabled?: boolean;
+  isListGroupRow?: boolean;
 }
 
 export interface SwitchControlProps {
@@ -504,11 +513,11 @@ export interface IconButtonProps {
   selected?: boolean;
 }
 
-export type AppTopBarSheet = "alerts";
+export type AppTopBarSheet = "alerts" | "organizations";
 
 export interface AppTopBarProps {
   opensNotificationsFromWidgetLink?: boolean;
-  showsMoreButton?: boolean;
+  showsMenuButton?: boolean;
 }
 
 export interface PickerCardProps {
@@ -634,4 +643,5 @@ export interface FoilGradientProps {
 
 export interface FoilPillProps {
   foilType?: string | null;
+  floatsOverCardArt?: boolean;
 }

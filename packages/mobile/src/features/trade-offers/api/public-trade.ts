@@ -24,6 +24,8 @@ import {
 } from "@/lib/constants/trade";
 import type { TradeLinkCardsQueryOptions } from "@/lib/interfaces/share-links";
 import type { TradeLinkInfo, TradeLinkRef } from "@/lib/interfaces/trade";
+import { ApiResultError } from "@/lib/api/api-result-error";
+import { API_RESULT_DEFAULT_MESSAGE } from "@/lib/constants/errors";
 
 function publicUrl(link: TradeLinkRef, path: string, params: Record<string, string> = {}): string {
   const query = new URLSearchParams({ token: link.token, ...params }).toString();
@@ -32,7 +34,7 @@ function publicUrl(link: TradeLinkRef, path: string, params: Record<string, stri
 
 async function readResult<T>(response: Response): Promise<T> {
   const result = (await response.json()) as Result<T>;
-  if (!result.success || result.data === undefined) throw new Error(result.message ?? "Request failed.");
+  if (!result.success || result.data === undefined) throw new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
   return result.data;
 }
 

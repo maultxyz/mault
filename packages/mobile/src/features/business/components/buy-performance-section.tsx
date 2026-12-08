@@ -10,7 +10,7 @@ import { StatGroup } from "@/components/ui/stat-group";
 import { StatTile } from "@/components/ui/stat-tile";
 import { useCompactCount } from "@/hooks/use-compact-count";
 import { usePricing } from "@/hooks/use-pricing";
-import { BUSINESS_SALES_VIEW } from "@/lib/constants/business";
+import { BUSINESS_SALES_VIEW, BUSINESS_TAB_PATHNAME } from "@/lib/constants/business";
 import { SPACING } from "@/lib/constants/theme";
 import type { BuyPerformanceSectionProps } from "@/lib/interfaces/business";
 
@@ -63,7 +63,7 @@ export function BuyPerformanceSection({ buyGuid, performance }: BuyPerformanceSe
           icon="stats"
           title={t("business.buy.performance.seeSales")}
           onPress={() =>
-            router.push({ pathname: "/business", params: { view: BUSINESS_SALES_VIEW, [SALES_REPORT_BUY_PARAM]: buyGuid } })
+            router.navigate({ pathname: BUSINESS_TAB_PATHNAME, params: { view: BUSINESS_SALES_VIEW, [SALES_REPORT_BUY_PARAM]: buyGuid } })
           }
         />
       </ListGroup>

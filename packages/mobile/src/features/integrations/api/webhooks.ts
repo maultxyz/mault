@@ -8,6 +8,8 @@ import type {
   WebhookTestResult,
 } from "@magic-vault/shared";
 import { apiDelete, apiGet, apiPost, apiPut, unwrap } from "@/lib/api/client";
+import { ApiResultError } from "@/lib/api/api-result-error";
+import { API_RESULT_DEFAULT_MESSAGE } from "@/lib/constants/errors";
 
 export const webhooksQueryOptions = (orgId: string | null) =>
   queryOptions({
@@ -34,5 +36,5 @@ export function testWebhook(guid: string): Promise<WebhookTestResult> {
 
 export async function deleteWebhook(guid: string): Promise<void> {
   const result = await apiDelete<Result<null>>(`/api/webhooks/${guid}`);
-  if (!result.success) throw new Error(result.message ?? "Request failed.");
+  if (!result.success) throw new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
 }

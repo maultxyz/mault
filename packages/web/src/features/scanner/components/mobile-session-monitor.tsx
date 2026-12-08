@@ -13,6 +13,7 @@ import {
   removeUnmatchedScan,
 } from "@/features/collections/api/collections";
 import { MobileMonitorCards } from "@/features/scanner/components/mobile-monitor-cards";
+import { MostValuableCardButton } from "@/features/collections/components/most-valuable-card-button";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { useScrollCollapse } from "@/hooks/use-scroll-collapse";
 import type { MobileSessionMonitorProps } from "@/lib/interfaces/scanner";
@@ -204,6 +205,13 @@ export function MobileSessionMonitor({
               .filter(Boolean)
               .join(" · ") || " "}
           </p>
+          {hasPricing && stats?.mostValuable && (
+            <MostValuableCardButton
+              name={stats.mostValuable.name}
+              price={stats.mostValuable.price}
+              onSearch={cards.setSearchQuery}
+            />
+          )}
         </div>
       </MobilePageHeader>
 

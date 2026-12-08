@@ -1,4 +1,4 @@
-import { valueChangeOf } from "@magic-vault/shared";
+import { isPreviousDayYesterday, valueChangeOf } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/features/companies/api/use-organization";
@@ -6,7 +6,7 @@ import { widgetSummaryWithCollectionsQueryOptions } from "@/features/home/api/wi
 import { usePriceSource } from "@/hooks/use-price-source";
 import type { CollectionChangeSummary } from "@/lib/interfaces/library";
 
-export function useCollectionChanges(enabled: boolean) {
+export function useCollectionChanges(enabled = true) {
   const { t, i18n } = useTranslation("home");
   const { activeOrg } = useOrg();
   const { format, formatCompact } = usePriceSource();
@@ -31,6 +31,10 @@ export function useCollectionChanges(enabled: boolean) {
         ? `${exactChange.change}, ${exactChange.percent}`
         : t("library.noChange"),
       isLoading,
+      addedToday:
+        trend && trend.previousCardCount != null && isPreviousDayYesterday(trend.previousDay)
+          ? trend.cardCount - trend.previousCardCount
+          : 0,
     };
   };
 }

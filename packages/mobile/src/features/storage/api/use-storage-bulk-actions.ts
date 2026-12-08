@@ -9,6 +9,7 @@ import { bulkDeleteStorageLocations } from "@/features/storage/api/storage";
 import { useStoragePlanUses } from "@/features/storage/api/use-storage-plan-uses";
 import { useActiveOrgId } from "@/hooks/use-org";
 import type { StorageBulkActionsOptions, StoragePlanBulkInput } from "@/lib/interfaces/storage";
+import { errorMessageWithReason } from "@/lib/error-reason";
 
 export function useStorageBulkActions({ selectedGuids, onFinished }: StorageBulkActionsOptions) {
   const { t } = useTranslation();
@@ -28,7 +29,7 @@ export function useStorageBulkActions({ selectedGuids, onFinished }: StorageBulk
       onFinished();
       showToast({ message: t("storage.bulk.deleted", { count: result.updated }), tone: "success" });
     },
-    onError: () => showToast({ message: t("storage.actionFailed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("storage.actionFailed"), error, t), tone: "destructive" }),
     onSettled: refreshCaches,
   });
 
@@ -56,7 +57,7 @@ export function useStorageBulkActions({ selectedGuids, onFinished }: StorageBulk
         tone: "success",
       });
     },
-    onError: () => showToast({ message: t("storage.actionFailed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("storage.actionFailed"), error, t), tone: "destructive" }),
     onSettled: refreshCaches,
   });
 

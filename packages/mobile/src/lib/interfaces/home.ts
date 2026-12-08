@@ -1,4 +1,4 @@
-import type { CardPriceChange, OrgOverviewCard, OrgOverviewDay } from "@magic-vault/shared";
+import type { CardPriceChange, Collection, OrgOverviewCard, OrgOverviewDay } from "@magic-vault/shared";
 import type { IconName } from "@/lib/interfaces/ui";
 import type { ValueChange } from "@magic-vault/shared";
 
@@ -33,7 +33,7 @@ export interface HomeCardRailProps {
 
 export interface HomeHighlightRowProps {
   icon: IconName;
-  tone: "warning" | "success" | "primary";
+  tone: "warning" | "success" | "primary" | "neutral";
   title: string;
   description: string;
   actionLabel: string;
@@ -55,4 +55,10 @@ export interface HomeTopCardsListProps {
 
 export interface ScanCalendarHeatmapProps {
   days: OrgOverviewDay[];
+}
+
+export interface HomeCollectionRailProps {
+  title: string;
+  collections: Collection[];
+  action?: { label: string; onPress: () => void };
 }

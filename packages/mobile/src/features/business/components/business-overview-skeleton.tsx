@@ -18,6 +18,14 @@ export function BusinessOverviewSkeleton() {
   const { t } = useTranslation();
   return (
     <View style={{ gap: SPACING.xl }}>
+      <View style={{ gap: SPACING.sm }}>
+        <SectionHeader title={t("business.overview.attention.heading")} />
+        <View style={{ flexDirection: "row", flexWrap: "wrap", marginHorizontal: -SPACING.xs, rowGap: SPACING.sm }}>
+          {Array.from({ length: BUSINESS_OVERVIEW_SKELETON_HIGHLIGHT_COUNT }).map((_, index) => (
+            <StatsHighlightTileSkeleton key={index} />
+          ))}
+        </View>
+      </View>
       <StatGroup heading={t("business.overview.now.heading")}>
         {Array.from({ length: BUSINESS_OVERVIEW_SKELETON_NOW_TILE_COUNT }).map((_, index) => (
           <StatTileSkeleton key={index} />
@@ -28,14 +36,6 @@ export function BusinessOverviewSkeleton() {
           <StatTileSkeleton key={index} />
         ))}
       </StatGroup>
-      <View style={{ gap: SPACING.sm }}>
-        <SectionHeader title={t("business.overview.attention.heading")} />
-        <View style={{ flexDirection: "row", flexWrap: "wrap", marginHorizontal: -SPACING.xs, rowGap: SPACING.sm }}>
-          {Array.from({ length: BUSINESS_OVERVIEW_SKELETON_HIGHLIGHT_COUNT }).map((_, index) => (
-            <StatsHighlightTileSkeleton key={index} />
-          ))}
-        </View>
-      </View>
       <StatsSectionSkeleton title={t("business.overview.sales.title")}>
         <Skeleton height={STATS_AREA_CHART.height} />
       </StatsSectionSkeleton>

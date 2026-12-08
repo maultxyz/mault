@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -17,10 +18,13 @@ import { StatTile } from "@/components/ui/stat-tile";
 import { StatTileSkeleton } from "@/components/ui/stat-tile-skeleton";
 import { intakeLotQueryOptions, salesReportQueryOptions } from "@/features/business/api/business";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
+import { BusinessListSearch } from "@/features/business/components/business-list-search";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useCompactCount } from "@/hooks/use-compact-count";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { usePricing } from "@/hooks/use-pricing";
 import {
+  BUSINESS_LIST_SEARCH_DEBOUNCE_MS,
   BUSINESS_LIST_SKELETON_ROWS,
   SALES_DEFAULT_RANGE,
   SALES_RANGE_DAYS,
@@ -56,11 +60,18 @@ function SaleRowItem({ sale, showProfit }: SaleRowItemProps) {
     .join(" · ");
   const price = sale.salePrice != null ? format(sale.salePrice) : MISSING_PRICE_TEXT;
   const profit = showProfit && sale.profit != null ? t("business.sales.rowProfit", { amount: format(sale.profit) }) : null;
+  const gameKey = sale.gameKey;
   return (
     <ListRow
+      leading={<CardThumbnail imageUrl={sale.imageUrl} />}
       title={sale.cardName}
       subtitle={printing ? `${printing}\n${details}` : details}
       subtitleNumberOfLines={2}
+      onPress={
+        gameKey
+          ? () => router.push({ pathname: "/catalog-card", params: { id: sale.cardId, gameKey } })
+          : undefined
+      }
       right={
         <View
           accessible
@@ -87,12 +98,14 @@ export function SalesView({ buyGuid }: SalesViewProps) {
   const compactCount = useCompactCount();
   const { format, formatCompact } = usePricing();
   const [range, setRange] = useState<SalesRange>(buyGuid ? "all" : SALES_DEFAULT_RANGE);
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search.trim(), BUSINESS_LIST_SEARCH_DEBOUNCE_MS);
   const days = SALES_RANGE_DAYS[range];
   const fromDay = useMemo(() => (days == null ? null : localDayDaysAgo(days)), [days]);
   const access = useQuery(businessAccessQueryOptions(orgId));
   const showProfit = !!access.data?.canViewCosts;
   const buy = useQuery(intakeLotQueryOptions(buyGuid ?? undefined));
-  const sales = useInfiniteQuery(salesReportQueryOptions(orgId, { fromDay, buyGuid }));
+  const sales = useInfiniteQuery(salesReportQueryOptions(orgId, { fromDay, buyGuid, search: debouncedSearch }));
   const firstPage = sales.data?.pages[0];
   const items = sales.data?.pages.flatMap((page) => page.items) ?? [];
   const totals = firstPage?.totals;
@@ -113,6 +126,7 @@ export function SalesView({ buyGuid }: SalesViewProps) {
           />
         </ListGroup>
       ) : null}
+      <BusinessListSearch value={search} onChange={setSearch} placeholder={t("business.search.salesPlaceholder")} />
       <SegmentedControl<SalesRange>
         value={range}
         onChange={setRange}
@@ -129,7 +143,7 @@ export function SalesView({ buyGuid }: SalesViewProps) {
           <StatTileSkeleton hasHint={false} />
           <StatTileSkeleton hasHint={false} />
         </StatGroup>
-        <ListSkeleton rows={BUSINESS_LIST_SKELETON_ROWS} leading="none" hasSubtitle subtitleLines={2} />
+        <ListSkeleton rows={BUSINESS_LIST_SKELETON_ROWS} leading="thumbnail" hasSubtitle subtitleLines={2} />
       </View>
     );
   }
@@ -139,6 +153,7 @@ export function SalesView({ buyGuid }: SalesViewProps) {
         {filters}
         <QueryErrorState
           title={t("business.loadFailed")}
+          error={sales.error}
           onRetry={() => void sales.refetch()}
           isRetrying={sales.isRefetching}
         />
@@ -173,7 +188,13 @@ export function SalesView({ buyGuid }: SalesViewProps) {
           ) : null}
         </View>
       ) : null}
-      {items.length === 0 ? (
+      {items.length === 0 && debouncedSearch ? (
+        <EmptyState
+          icon="search"
+          title={t("business.search.noResultsTitle")}
+          description={t("business.search.noResultsDescription", { query: debouncedSearch })}
+        />
+      ) : items.length === 0 ? (
         <EmptyState icon="store" title={t("business.sales.emptyTitle")} description={t("business.sales.emptyDescription")} />
       ) : (
         <ListGroup>

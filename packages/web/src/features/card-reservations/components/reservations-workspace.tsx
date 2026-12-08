@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/empty-state";
 import { SidebarListSkeleton } from "@/components/sidebar-list-skeleton";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import { MobilePageHeader } from "@/components/mobile-page-header";
+import { BusinessMobileSectionTabs } from "@/features/business/components/business-mobile-section-tabs";
 import { BusinessPageHeader } from "@/features/business/components/business-page-header";
 import { ResponsiveSegmented } from "@/components/responsive-segmented";
 import { useBusinessAccess, useBusinessAction } from "@/features/business/api/use-business";
@@ -43,7 +44,6 @@ import type {
   CardReservationActionTarget,
   CardReservationConfirmation,
   CardReservationRequestSectionProps,
-  ReservationsWorkspaceProps,
 } from "@/lib/interfaces/card-reservations";
 import { cn } from "@/lib/utils";
 import {
@@ -89,7 +89,7 @@ function CardReservationRequestSection({
   );
 }
 
-export function ReservationsWorkspace({ mobileBackToOverview }: ReservationsWorkspaceProps) {
+export function ReservationsWorkspace() {
   const { t } = useTranslation("business");
   const isMobile = useIsMobile();
   const { orgId, access } = useBusinessAccess();
@@ -290,10 +290,11 @@ export function ReservationsWorkspace({ mobileBackToOverview }: ReservationsWork
               className={MOBILE_CIRCLE_BUTTON_CLASS}
             />
           }
-        />
+        >
+          <BusinessMobileSectionTabs view="reservations" />
+        </MobilePageHeader>
         <div className={cn("min-h-0 flex-1 overflow-y-auto", MOBILE_NAV_SCROLL_PADDING_CLASS)}>
           <div className="flex flex-col gap-4 p-4">
-            {mobileBackToOverview}
             {access?.isLocked && <BusinessUpgradeCallout />}
             {viewSwitch}
             {listSearchInput}

@@ -20,6 +20,7 @@ import { useRulesData } from "@/features/rules/api/use-rules-data";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { BIN_RULES_FILE_MIME_TYPES } from "@/lib/constants/rules";
 import type { BinRulesImportOutcome } from "@/lib/interfaces/rules";
+import { errorMessageWithReason } from "@/lib/error-reason";
 
 export function useBinRulesTransfer() {
   const { t } = useTranslation();
@@ -38,7 +39,7 @@ export function useBinRulesTransfer() {
       if (data) await Clipboard.setStringAsync(serializeBinRulesExport(data));
     },
     onSuccess: () => showToast({ message: t("rules.transferFile.copied"), tone: "success" }),
-    onError: () => showToast({ message: t("rules.transferFile.copyFailed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("rules.transferFile.copyFailed"), error, t), tone: "destructive" }),
   });
 
   const share = useMutation({
@@ -51,7 +52,7 @@ export function useBinRulesTransfer() {
       file.write(serializeBinRulesExport(data));
       await Sharing.shareAsync(file.uri, { mimeType: "application/json", UTI: "public.json", dialogTitle: file.name });
     },
-    onError: () => showToast({ message: t("rules.transferFile.exportFailed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("rules.transferFile.exportFailed"), error, t), tone: "destructive" }),
   });
 
   const importFile = useMutation({
@@ -87,7 +88,7 @@ export function useBinRulesTransfer() {
         tone: "success",
       });
     },
-    onError: () => showToast({ message: t("rules.transferFile.importFailed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("rules.transferFile.importFailed"), error, t), tone: "destructive" }),
   });
 
   return {

@@ -78,7 +78,7 @@ export function CardSellPriceSheet({ visible, pricing, onClose }: CardSellPriceS
       }
     >
       <View style={{ gap: SPACING.md }}>
-        {save.isError ? <Callout tone="destructive" title={t("cardDetail.pricing.sellPriceSaveFailed")} /> : null}
+        {save.isError ? <Callout tone="destructive" title={t("cardDetail.pricing.sellPriceSaveFailed")} error={save.error} /> : null}
         <SegmentedControl
           options={SELL_PRICE_FORM_MODES.map((value) => ({ value, label: t(`cardDetail.pricing.modes.${value}`) }))}
           value={mode}

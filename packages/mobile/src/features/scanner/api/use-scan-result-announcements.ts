@@ -11,7 +11,8 @@ export function useScanResultAnnouncements(feed: ScanFeedEntry[]) {
   useEffect(() => {
     if (!latestEntry || latestEntry.scanId === announcedScanIdRef.current) return;
     announcedScanIdRef.current = latestEntry.scanId;
-    const announcementParts = [latestEntry.card ? latestEntry.card.name : t("scan.unmatched")];
+    const announcementParts = [latestEntry.card ? latestEntry.card.name : t("scan.panel.unmatchedTitle")];
+    if (latestEntry.card && latestEntry.lowConfidence) announcementParts.push(t("scan.result.checkMatch"));
     if (latestEntry.binNumber != null) announcementParts.push(t("scan.handScanBin", { number: latestEntry.binNumber }));
     AccessibilityInfo.announceForAccessibility(announcementParts.join(", "));
   }, [latestEntry, t]);

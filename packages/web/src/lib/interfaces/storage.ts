@@ -24,6 +24,7 @@ import type {
   StorageLocationCardReference,
   StorageLocationCard,
   StorageLocationSearchResult,
+  ScanCheckCard,
   StorageLocationNameFormValues,
   StorageLocationSeriesInput,
   StorageLocationSeriesResult,
@@ -304,12 +305,20 @@ export interface CardStorageLocationSectionProps {
   canEdit?: boolean;
 }
 
-export interface CardStorageLocationRowProps extends CardStorageLocationSectionProps {
+export interface CardStorageLocationLinkRowProps extends CardStorageLocationSectionProps {
   location: CardStorageLocation;
 }
 
 export interface CardLocationSectionProps extends CardStorageLocationSectionProps {
   children?: ReactNode;
+}
+
+export interface CardStorageLocationRowProps {
+  scanId: string;
+  collectionGuid: string | undefined;
+  canEdit: boolean;
+  binNumber?: number;
+  onMoveToLocation?: () => void;
 }
 
 export interface StorageCardListProps extends StoredCardSelectionProps {
@@ -372,7 +381,7 @@ export interface StoragePickListState {
   finish: () => void;
 }
 
-export type ScanCardsMode = "pick" | "verify";
+export type ScanCardsMode = "pick" | "verify" | "orderPick";
 
 export type ScanCardsResultKind =
   | "checked"
@@ -389,8 +398,14 @@ export interface ScanCardsResult {
   position?: string;
 }
 
+export interface ScanCardsCard extends ScanCheckCard {
+  locationName: string;
+  position: number;
+  locationBatchSize?: number | null;
+}
+
 export interface ScanCardsSource {
-  cards: StorageLocationSearchResult[];
+  cards: ScanCardsCard[];
   checkedScanIds: ReadonlySet<string>;
   setChecked: (scanId: string, checked: boolean) => void;
   onNotListed?: (cardName: string) => void;

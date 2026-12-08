@@ -18,6 +18,8 @@ export const IOS_ICON_BUTTON_STYLES = {
   camera: "glass",
 } as const;
 export const MIN_TOUCH_TARGET = 44;
+export const CAMERA_TEXT_ROW_PRESSABLE_HEIGHT = 36;
+export const CAMERA_TEXT_ROW_HIT_SLOP = (MIN_TOUCH_TARGET - CAMERA_TEXT_ROW_PRESSABLE_HEIGHT) / 2;
 export const CHIP_MIN_HEIGHT = 36;
 export const COMPACT_CONTROL_MIN_HEIGHT = 32;
 export const COUNT_BADGE_MIN_SIZE = 16;
@@ -25,6 +27,9 @@ export const COUNT_BADGE_LINE_HEIGHT = 14;
 export const TOP_BAR_HEIGHT = 44;
 export const TOP_BAR_BRAND_ICON_SIZE = 34;
 export const TOP_BAR_SWITCHER_HEIGHT = 32;
+export const TOP_BAR_AVATAR_SIZE = 28;
+export const PRESSED_OPACITY = 0.7;
+export const QUICK_ACTION_ICON_SIZE = 52;
 export const INPUT_HEIGHT = 48;
 export const SEARCH_INPUT_CLEAR_BUTTON_HIT_SLOP = 12;
 export const SEARCH_INPUT_HEIGHT = 44;
@@ -52,9 +57,6 @@ export const THEME_PREFERENCES = ["light", "dark", "system"] as const;
 
 export const SHUTTER_SIZE = 64;
 export const SHUTTER_ICON_SIZE = 26;
-export const SCAN_SESSION_THUMBNAIL_WIDTH = 44;
-export const SCAN_SESSION_THUMBNAIL_POP_SCALE = 1.12;
-export const SCAN_SESSION_THUMBNAIL_POP_MS = 120;
 export const CAMERA_TOP_SCRIM_GRADIENT =
   "linear-gradient(to bottom, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.6) 65%, rgba(0, 0, 0, 0) 100%)";
 export const CAMERA_BOTTOM_SCRIM_GRADIENT =
@@ -77,6 +79,11 @@ export const SHEET_HEADER_SIDE_MIN_WIDTH = 36;
 export const ANDROID_SHEET_TOP_PADDING = 0;
 export const SHEET_DISMISS_FALLBACK_MS = 1000;
 
+export const CALLOUT_ERROR_FADE_IN_MS = 200;
+export const TRANSIENT_ENTER_MS = 200;
+export const TRANSIENT_EXIT_MS = 140;
+export const CHECK_MARK_ENTER_MS = 120;
+export const PROGRESS_BAR_CHANGE_MS = 240;
 export const TOAST_DEFAULT_DURATION_MS = 4000;
 export const TOAST_UNDO_DURATION_MS = 6000;
 export const TOAST_SCREEN_READER_DURATION_MULTIPLIER = 3;
@@ -95,3 +102,5 @@ export const FOIL_GRADIENT_STOPS = [
 export const FOIL_TEXT_COLOR = "#0a0a0a";
 
 export const FOIL_FRAME_WIDTH = 2;
+
+export const FOIL_PILL_OVER_CARD_ART_SHADOW = "0px 1px 4px rgba(0, 0, 0, 0.45)";

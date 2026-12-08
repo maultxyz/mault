@@ -22,7 +22,7 @@ import { BUSINESS_BUYS_TOUR } from "@/features/business/lib/business-tours";
 import { IntakeLotList } from "@/features/business/components/intake-lot-list";
 import { UnmovedBuysCallout } from "@/features/business/components/unmoved-buys-callout";
 import { ListSearchInput } from "@/components/list-search-input";
-import { BusinessOverviewBackButton } from "@/features/business/components/business-overview-back-button";
+import { BusinessMobileSectionTabs } from "@/features/business/components/business-mobile-section-tabs";
 import { BusinessPageHeader } from "@/features/business/components/business-page-header";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useServerPagedList } from "@/hooks/use-server-paged-list";
@@ -244,7 +244,9 @@ export default function IntakePage() {
               </Button>
             </>
           }
-        />
+        >
+          <BusinessMobileSectionTabs view="intake" />
+        </MobilePageHeader>
         <div
           className={cn(
             "flex min-h-0 flex-1 flex-col",
@@ -252,7 +254,6 @@ export default function IntakePage() {
           )}
         >
           <div className="flex min-h-0 flex-1 flex-col gap-4 p-4">
-            <BusinessOverviewBackButton />
             {access?.isLocked && <BusinessUpgradeCallout />}
             <UnmovedBuysCallout />
             {listSearchInput}

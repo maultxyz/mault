@@ -11,6 +11,7 @@ import { collectionsQueryOptions } from "@/features/collections/api/collections"
 import { useActiveOrgId } from "@/hooks/use-org";
 import { TOAST_UNDO_DURATION_MS } from "@/lib/constants/ui";
 import type { MoveCardsToCollectionOptions, MoveCardsToCollectionVariables } from "@/lib/interfaces/collections";
+import { errorMessageWithReason } from "@/lib/error-reason";
 
 export function useMoveCardsToCollection({ sourceCollectionGuid, onMoved }: MoveCardsToCollectionOptions) {
   const { t } = useTranslation();
@@ -40,7 +41,7 @@ export function useMoveCardsToCollection({ sourceCollectionGuid, onMoved }: Move
     mutationFn: ({ scanIds, targetCollectionGuid }: MoveCardsToCollectionVariables) =>
       moveCollectionCardsToCollection(targetCollectionGuid, scanIds, sourceCollectionGuid),
     onSuccess: () => AccessibilityInfo.announceForAccessibility(t("recovery.restored")),
-    onError: () => showToast({ message: t("recovery.undoFailed"), tone: "destructive" }),
+    onError: (error) => showToast({ message: errorMessageWithReason(t("recovery.undoFailed"), error, t), tone: "destructive" }),
     onSettled: (_result, _error, { targetCollectionGuid }) => refreshAfterMove(sourceCollectionGuid, targetCollectionGuid),
   });
 

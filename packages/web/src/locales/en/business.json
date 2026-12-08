@@ -90,7 +90,6 @@
     }
   },
   "overview": {
-    "back": "Overview",
     "title": "Buy and sell",
     "description": "What needs doing today, what you sold and what your stock is worth.",
     "cards_one": "{{count}} card",
@@ -189,7 +188,8 @@
     "useBuylist": "Use buylist price",
     "buylistPrice": "Buylist price: {{price}}",
     "manual": "Set by hand",
-    "edit": "Change offer for {{name}}"
+    "edit": "Change offer for {{name}}",
+    "saveFailed": "Couldn't save the offer"
   },
   "intake": {
     "description": "Record every buy, from counter purchases to vendor deliveries, with what each card cost.",
@@ -211,6 +211,10 @@
     "cardCount_one": "{{count, compact}} card",
     "cardCount_other": "{{count, compact}} cards",
     "openScanner": "Open the Sort page",
+    "scanCards": "Scan cards into this intake",
+    "scanShort": "Scan",
+    "select": "Select",
+    "selectDone": "Done",
     "addCard": "Add card",
     "printReceipt": "Receipt",
     "accept": "Finish",
@@ -416,7 +420,19 @@
     "downloadPullSheet": "Pull sheet CSV",
     "reallocate": "Re-allocate",
     "reallocated": "Pick re-allocated",
-    "fulfil": "Complete",
+    "fulfil": "Complete pick",
+    "scanToPick": {
+      "open": "Scan to pick",
+      "close": "Hide camera",
+      "hint": "Hold a card from the pick in the frame and tap Scan card.",
+      "picked": "Picked {{name}} from {{spot}}",
+      "alreadyPicked": "Every copy of {{name}} on this pick is already picked.",
+      "notOnPick": "{{name}} isn't left on this pick."
+    },
+    "lineCards": {
+      "moreSpots_one": "+{{count}} more",
+      "moreSpots_other": "+{{count}} more"
+    },
     "fulfilTitle": "Complete this pick",
     "fulfilDescription_one": "Removes {{count}} card from inventory, since it's leaving with the order.",
     "fulfilDescription_other": "Removes {{count}} cards from inventory, since they're leaving with the order.",
@@ -1219,7 +1235,8 @@
     "noResultsDescription": "Nothing matches \"{{query}}\". Try another name or word.",
     "intakePlaceholder": "Search intakes by name or note",
     "picksPlaceholder": "Search picks by name, card or order",
-    "reservationsPlaceholder": "Search by customer, card or catalog"
+    "reservationsPlaceholder": "Search by customer, card or catalog",
+    "salesPlaceholder": "Search sales by card, set or number"
   },
   "setPrices": {
     "button": "Set prices",
@@ -1358,7 +1375,13 @@
     "openingWithCount_other": "Opening {{name}} · {{count}} cards",
     "cardCount_one": "{{count}} card",
     "cardCount_other": "{{count}} cards",
-    "offer": "Offer {{amount}}"
+    "offer": "Offer {{amount}}",
+    "chipTitle_one": "{{name}} · {{count}} card",
+    "chipTitle_other": "{{name}} · {{count}} cards",
+    "chipCash": "Cash {{amount}}",
+    "chipCredit": "Credit {{amount}}",
+    "chipMarket": "Market {{amount}}",
+    "chipOpen": "Show the running intake"
   },
   "pricingRules": {
     "heading": "Pricing rules",

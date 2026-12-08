@@ -43,7 +43,7 @@ export function MobileScannerBuy({ collectionGuid, renderTrigger }: MobileScanne
             {openBuy ? (
               <ScannerBuyOverview
                 state={state}
-                editsOffers={false}
+                editsOffers
                 onOpenDialog={openDialogFromSheet}
                 headingLevel="h3"
               />

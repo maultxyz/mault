@@ -38,7 +38,7 @@ export function useStorageLocationActions({ onDeleted, shareLinkCountGuid }: Sto
     if (action === "share") {
       router.push({ pathname: "/share-link", params: { kind: "storage", guid: location.guid } });
     } else if (action === "addCard") {
-      router.push({ pathname: "/search", params: { addToLocation: location.guid } });
+      router.push({ pathname: "/add-card", params: { addToLocation: location.guid } });
     } else if (action === "printLabel") {
       void Linking.openURL(
         `${WEB_URL}${STORAGE_LABELS_PATH}?${STORAGE_LOCATION_SEARCH_PARAM}=${encodeURIComponent(location.guid)}`,

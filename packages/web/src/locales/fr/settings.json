@@ -1,6 +1,16 @@
 {
+  "mobileMenu": {
+    "searchPlaceholder": "Rechercher dans les paramètres",
+    "noResults": "Aucun paramètre ne correspond à « {{query}} »"
+  },
   "title": "Paramètres",
   "subtitle": "Choisis comment ton organisation fonctionne. Sélectionne une section pour la modifier.",
+  "groups": {
+    "organization": "Organisation",
+    "scanning": "Scan et trieuse",
+    "selling": "Prix et vente",
+    "connections": "Connexions"
+  },
   "sections": {
     "general": "Général",
     "organization": "Organisation",
@@ -10,7 +20,7 @@
     "notifications": "Discord",
     "integrations": "API et webhooks",
     "pricing": "Prix",
-    "business": "Business",
+    "business": "Achat & vente",
     "raspberryPis": "Raspberry Pi",
     "profile": "Page de profil",
     "ledRules": "Règles LED",

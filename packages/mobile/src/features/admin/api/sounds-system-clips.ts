@@ -4,6 +4,8 @@ import { apiDelete, apiGet, apiPostForm, apiPut, unwrap, unwrapOr } from "@/lib/
 import { ADMIN_SYSTEM_SOUND_CLIPS_QUERY_KEY } from "@/lib/constants/admin-sounds";
 import { SOUND_CLIP_URL_STALE_MS } from "@/lib/constants/sounds";
 import type { SoundClipUpload } from "@/lib/interfaces/sounds";
+import { ApiResultError } from "@/lib/api/api-result-error";
+import { API_RESULT_DEFAULT_MESSAGE } from "@/lib/constants/errors";
 
 export const systemSoundClipsQueryOptions = queryOptions({
   queryKey: ADMIN_SYSTEM_SOUND_CLIPS_QUERY_KEY,
@@ -25,5 +27,5 @@ export function renameSystemSoundClip(guid: string, name: string): Promise<Sound
 
 export async function deleteSystemSoundClip(guid: string): Promise<void> {
   const result = await apiDelete<Result<null>>(`/api/admin/sound-clips/${guid}`);
-  if (!result.success) throw new Error(result.message ?? "Request failed.");
+  if (!result.success) throw new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
 }

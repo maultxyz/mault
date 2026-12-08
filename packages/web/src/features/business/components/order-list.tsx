@@ -2,6 +2,8 @@ import { EmptyState } from "@/components/empty-state";
 import { ListPagination } from "@/components/list-pagination";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Progress } from "@/components/ui/progress";
+import { usePriceSource } from "@/hooks/use-price-source";
 import { SidebarListSkeleton } from "@/components/sidebar-list-skeleton";
 import { StatusBadge } from "@/features/business/components/status-badge";
 import { formatDay } from "@/features/business/lib/format";
@@ -24,6 +26,7 @@ export function OrderList({
   isFiltered = false,
 }: OrderListProps) {
   const { t } = useTranslation("business");
+  const { format } = usePriceSource();
   const { onMouseDown: onCheckboxMouseDown, consumeShift } = useShiftClick();
 
   if (isLoading) {
@@ -91,15 +94,30 @@ export function OrderList({
                 <span className="min-w-0 flex-1 truncate text-sm font-medium">
                   {order.name}
                 </span>
+                {order.revenue != null && (
+                  <span className="shrink-0 text-sm font-medium tabular-nums">
+                    {format(order.revenue)}
+                  </span>
+                )}
                 <StatusBadge status={order.status} />
               </span>
               <span className="flex w-full items-center justify-between gap-2 text-xs tabular-nums text-foreground/70">
                 <span>
-                  {order.status === "open" && order.picked > 0
-                    ? t("orders.pickedOf", {
-                        picked: order.picked,
-                        allocated: order.allocated,
-                      })
+                  {order.status === "open" && order.allocated > 0
+                    ? [
+                        t("orders.pickedOf", {
+                          picked: order.picked,
+                          allocated: order.allocated,
+                        }),
+                        order.allocated < order.quantity
+                          ? t("orders.allocatedOf", {
+                              allocated: order.allocated,
+                              quantity: order.quantity,
+                            })
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")
                     : t("orders.allocatedOf", {
                         allocated: order.allocated,
                         quantity: order.quantity,
@@ -107,6 +125,15 @@ export function OrderList({
                 </span>
                 <span>{formatDay(order.createdAt)}</span>
               </span>
+              {order.status === "open" && order.allocated > 0 && (
+                <Progress
+                  value={order.picked}
+                  max={order.allocated}
+                  size="sm"
+                  decorative
+                  className="w-full"
+                />
+              )}
               {order.status === "open" && order.assignedToUserId !== undefined && (
                 <span className="w-full truncate text-xs text-foreground/70">
                   {order.assignedToName

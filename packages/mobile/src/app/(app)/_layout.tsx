@@ -59,6 +59,7 @@ export default function AppLayout() {
           }
         >
           <Stack.Screen name="(tabs)" options={{ contentStyle: { backgroundColor: "transparent" } }} />
+          <Stack.Screen name="menu" />
           <Stack.Screen name="collection/[guid]" />
           <Stack.Screen name="card/[scanId]" options={sheetOptions} />
           <Stack.Screen name="review-grid" />
@@ -73,7 +74,6 @@ export default function AppLayout() {
           <Stack.Screen name="rules/fill" />
           <Stack.Screen name="stats" />
           <Stack.Screen name="machines" />
-          <Stack.Screen name="more" />
           <Stack.Screen name="whats-new" />
           <Stack.Screen name="validate-matches" />
           <Stack.Screen name="collection-new" options={sheetOptions} />
@@ -125,7 +125,7 @@ export default function AppLayout() {
             options={{ contentStyle: { backgroundColor: colors.background } }}
           />
           <Stack.Screen name="shared-link" />
-          <Stack.Screen name="search" />
+          <Stack.Screen name="add-card" />
           <Stack.Screen name="in-person-trade" />
           <Stack.Screen name="trade/index" />
           <Stack.Screen name="trade/browse" />

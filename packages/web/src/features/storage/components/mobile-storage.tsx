@@ -63,7 +63,18 @@ import {
   IconPrinter,
   IconTrash,
 } from "@tabler/icons-react";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { MobileSortMenu } from "@/components/mobile-sort-menu";
+import { Progress } from "@/components/ui/progress";
+import { usePersistedState } from "@/hooks/use-persisted-state";
+import { relativeTimeLabel } from "@/lib/relative-time-label";
+import { STORAGE_LOCATION_SORT_STORAGE_KEY } from "@/lib/constants/storage";
+import {
+  parseStorageLocationSort,
+  sortStorageLocations,
+  storageLocationFillFraction,
+  STORAGE_LOCATION_SORTS,
+} from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 import { storageLocationFillText } from "@/features/storage/lib/storage-location-fill";
@@ -73,7 +84,7 @@ export function MobileStorage() {
   const { t } = useTranslation("storage");
   const planCounts = useStoragePlanCounts();
   const { t: tCards } = useTranslation("cards");
-  const { t: tHome } = useTranslation("home");
+  const { t: tHome, i18n } = useTranslation("home");
   const {
     locations,
     isLoading,
@@ -85,7 +96,15 @@ export function MobileStorage() {
     createSeries,
     remove,
   } = useStorageLocations();
-  const { formatCompact } = usePriceSource();
+  const { format, formatCompact } = usePriceSource();
+  const [locationSort, setLocationSort] = usePersistedState(
+    STORAGE_LOCATION_SORT_STORAGE_KEY,
+    parseStorageLocationSort,
+  );
+  const sortedLocations = useMemo(
+    () => sortStorageLocations(locations, locationSort),
+    [locations, locationSort],
+  );
   const { isLocked } = useStorageAccess();
   const [searchParams, setSearchParams] = useSearchParams();
   const dialogState = useStorageLocationDialogs();
@@ -322,6 +341,17 @@ export function MobileStorage() {
     <div className="flex min-h-0 flex-1 flex-col">
       <MobilePageHeader
         title={tHome("library.title")}
+        subtitle={
+          locations.length > 0
+            ? [
+                t("page.locationsCount", { count: locations.length }),
+                t("page.cardCount", {
+                  count: locations.reduce((sum, location) => sum + location.cardCount, 0),
+                }),
+                formatCompact(locations.reduce((sum, location) => sum + location.totalValue, 0)),
+              ].join(" · ")
+            : undefined
+        }
         actions={
           <>
             {!isLocked && locations.length > 0 && (
@@ -429,51 +459,91 @@ export function MobileStorage() {
               <StorageSearchResultsSkeleton />
             )
           ) : (
-            <div className={MOBILE_LIST_CLASS}>
-              {locations.map((location) => (
-                <div key={location.guid} className="flex items-center gap-1">
-                  <div className="min-w-0 flex-1">
-                    <MobileListRow
-                      icon={<IconBox />}
-                      label={location.name}
-                      description={[
-                        storageLocationFillText(location, t) ??
-                          t("page.summary", {
-                            count: location.cardCount,
-                            value: formatCompact(location.totalValue),
-                          }),
-                        planCounts.has(location.guid)
-                          ? t("planUses.rowBadge", {
-                              count: planCounts.get(location.guid),
-                            })
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                      selected={
-                        isSelectingLocations
-                          ? locationSelection.checkedGuids.has(location.guid)
-                          : undefined
-                      }
-                      onClick={() =>
-                        isSelectingLocations
-                          ? locationSelection.toggle(location.guid, false)
-                          : select(location.guid)
-                      }
-                    />
-                  </div>
-                  {!isLocked && !isSelectingLocations && (
-                    <StorageLocationActionsMenu
-                      location={location}
-                      disabled={isMutating}
-                      className="-mr-2 shrink-0"
-                      onShare={(target) => openLocationAction(target, setShareOpen)}
-                      onRename={(target) => openLocationAction(target, setRenameOpen)}
-                      onDelete={(target) => openLocationAction(target, setDeleteOpen)}
-                    />
-                  )}
-                </div>
-              ))}
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="font-heading text-sm font-semibold">
+                  {t("page.locationsCount", { count: locations.length })}
+                </h2>
+                <MobileSortMenu
+                  label={t("sort.label")}
+                  value={locationSort}
+                  options={STORAGE_LOCATION_SORTS.map((sort) => ({
+                    value: sort,
+                    label: t(`sort.options.${sort}`),
+                  }))}
+                  onChange={setLocationSort}
+                />
+              </div>
+              <div className={MOBILE_LIST_CLASS}>
+                {sortedLocations.map((location) => {
+                  const fillFraction = storageLocationFillFraction(location);
+                  return (
+                    <div key={location.guid} className="flex items-center gap-1">
+                      <div className="min-w-0 flex-1">
+                        <MobileListRow
+                          icon={<IconBox />}
+                          label={location.name}
+                          description={[
+                            storageLocationFillText(location, t) ??
+                              t("page.cardCount", { count: location.cardCount }),
+                            planCounts.has(location.guid)
+                              ? t("planUses.rowBadge", {
+                                  count: planCounts.get(location.guid),
+                                })
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                          details={
+                            (fillFraction != null || location.lastUsedAt) && (
+                              <span className="mt-1 flex flex-col gap-1">
+                                {fillFraction != null && (
+                                  <Progress value={fillFraction * 100} size="sm" decorative />
+                                )}
+                                {location.lastUsedAt && (
+                                  <span className="text-xs font-normal text-foreground/70">
+                                    {t("page.usedAgo", {
+                                      time: relativeTimeLabel(location.lastUsedAt, tHome, i18n.language),
+                                    })}
+                                  </span>
+                                )}
+                              </span>
+                            )
+                          }
+                          trailing={
+                            isSelectingLocations ? undefined : (
+                              <span className="shrink-0 font-semibold tabular-nums">
+                                <span aria-hidden>{formatCompact(location.totalValue)}</span>
+                                <span className="sr-only">{format(location.totalValue)}</span>
+                              </span>
+                            )
+                          }
+                          selected={
+                            isSelectingLocations
+                              ? locationSelection.checkedGuids.has(location.guid)
+                              : undefined
+                          }
+                          onClick={() =>
+                            isSelectingLocations
+                              ? locationSelection.toggle(location.guid, false)
+                              : select(location.guid)
+                          }
+                        />
+                      </div>
+                      {!isLocked && !isSelectingLocations && (
+                        <StorageLocationActionsMenu
+                          location={location}
+                          disabled={isMutating}
+                          className="-mr-2 shrink-0"
+                          onShare={(target) => openLocationAction(target, setShareOpen)}
+                          onRename={(target) => openLocationAction(target, setRenameOpen)}
+                          onDelete={(target) => openLocationAction(target, setDeleteOpen)}
+                        />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>

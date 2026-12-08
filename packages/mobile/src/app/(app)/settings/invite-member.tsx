@@ -62,7 +62,7 @@ export default function InviteMemberScreen() {
         {memberLimitReached ? (
           <Callout tone="info" title={t("settings.org.memberLimitReached", { count: memberLimit })} />
         ) : null}
-        {invite.isError ? <Callout tone="destructive" title={t("settings.org.failed")} /> : null}
+        {invite.isError ? <Callout tone="destructive" title={t("settings.org.failed")} error={invite.error} /> : null}
         <Controller
           control={form.control}
           name="email"

@@ -123,11 +123,12 @@ export const buyPerformanceQueryOptions = (guid: string | undefined, enabled: bo
 
 export const salesReportQueryOptions = (orgId: string | null, filter: SalesReportFilter) =>
   infiniteQueryOptions({
-    queryKey: [...BUSINESS_SALES_QUERY_KEY, orgId, filter.fromDay, filter.buyGuid] as const,
+    queryKey: [...BUSINESS_SALES_QUERY_KEY, orgId, filter.fromDay, filter.buyGuid, filter.search] as const,
     queryFn: ({ pageParam }) => {
       const params = new URLSearchParams({ page: String(pageParam) });
       if (filter.fromDay) params.set(SALES_REPORT_FROM_PARAM, filter.fromDay);
       if (filter.buyGuid) params.set(SALES_REPORT_BUY_PARAM, filter.buyGuid);
+      if (filter.search) params.set(BUSINESS_LIST_SEARCH_PARAM, filter.search);
       return unwrap(apiGet<Result<SalesReport>>(`/api/business/sales?${params}`));
     },
     initialPageParam: 1,

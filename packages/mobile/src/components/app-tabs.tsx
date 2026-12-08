@@ -22,7 +22,7 @@ export function AppTabs() {
 
   return (
     <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: colors.background }}>
-      <AppTopBar opensNotificationsFromWidgetLink showsMoreButton />
+      <AppTopBar opensNotificationsFromWidgetLink showsMenuButton />
       {pathname === SCAN_TAB_PATHNAME ? null : <OfflineBanner />}
       <OfflineBannerHostContext.Provider value>
       <NativeTabs
@@ -47,6 +47,10 @@ export function AppTabs() {
         <NativeTabs.Trigger name="buy-and-sell" contentStyle={contentStyle} hidden={!hasBusinessTools}>
           <NativeTabs.Trigger.Icon sf={IOS_SYMBOLS[TAB_ICONS["buy-and-sell"]]} md={ANDROID_TAB_SYMBOLS["buy-and-sell"]} />
           <NativeTabs.Trigger.Label>{t("tabs.business")}</NativeTabs.Trigger.Label>
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="search" role="search" contentStyle={contentStyle}>
+          <NativeTabs.Trigger.Icon sf={IOS_SYMBOLS[TAB_ICONS.search]} md={ANDROID_TAB_SYMBOLS.search} />
+          <NativeTabs.Trigger.Label>{t("tabs.search")}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
       </NativeTabs>
       </OfflineBannerHostContext.Provider>

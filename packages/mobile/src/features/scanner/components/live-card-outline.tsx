@@ -8,9 +8,18 @@ export const LiveCardOutline = memo(function LiveCardOutline({
   isActive,
   isPaused,
   color,
+  holdStillProgress,
+  isIdentifying,
   onDetection,
   onLiveFrame,
 }: LiveCardOutlineProps) {
   const liveCorners = useLiveCorners(grabLiveFrame, isActive, isPaused, onDetection, onLiveFrame);
-  return <DetectedOutline corners={liveCorners} color={color} />;
+  return (
+    <DetectedOutline
+      corners={liveCorners}
+      color={color}
+      holdStillProgress={holdStillProgress}
+      isIdentifying={isIdentifying}
+    />
+  );
 });

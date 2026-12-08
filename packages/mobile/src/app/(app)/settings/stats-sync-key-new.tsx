@@ -62,7 +62,7 @@ export default function NewStatsSyncKeyScreen() {
           />
         }
       >
-        {generate.isError ? <Callout tone="destructive" title={t("settings.statsSync.key.generateFailed")} /> : null}
+        {generate.isError ? <Callout tone="destructive" title={t("settings.statsSync.key.generateFailed")} error={generate.error} /> : null}
         <AppText size="sm" tone="secondary">
           {replacesKey ? t("settings.statsSync.key.regenerateConfirmDescription") : t("settings.statsSync.key.description")}
         </AppText>

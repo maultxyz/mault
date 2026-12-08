@@ -335,10 +335,12 @@
     "requires": "Requires firmware {{version}} or newer. Update your sorter's firmware to use this."
   },
   "mobileTabs": {
+    "search": "Search",
+    "menu": "Menu",
+    "openMenu": "Open menu",
     "home": "Home",
     "scan": "Scan",
     "library": "Library",
-    "more": "More",
     "business": "Buy and sell"
   },
   "pagination": {
@@ -624,7 +626,14 @@
       },
       "picking_one": "Picking, {{count}} left",
       "picking_other": "Picking, {{count}} left",
-      "inPerson": "In person"
+      "inPerson": "In person",
+      "summary": {
+        "open_one": "{{count, compact}} open",
+        "open_other": "{{count, compact}} open",
+        "offered": "{{value}} offered",
+        "picking_one": "{{count, compact}} picking",
+        "picking_other": "{{count, compact}} picking"
+      }
     },
     "cardList": {
       "cardCount_one": "{{count}} card",

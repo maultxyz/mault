@@ -858,6 +858,10 @@
     "reload": "Neu laden"
   },
   "mobileMonitor": {
+    "finishes": {
+      "foil": "Foil",
+      "nonfoil": "Nicht-Foil"
+    },
     "loadingMore": "Weitere Karten werden geladen…",
     "cards": "Karten",
     "searchPlaceholder": "Karten suchen",
@@ -970,6 +974,56 @@
     "result": {
       "checkMatch": "Treffer prüfen"
     },
+    "panel": {
+      "fix": "Korrigieren",
+      "fixHint": "Ähnliche Treffer zeigen oder die Karte zum Korrigieren öffnen",
+      "undo": "Rückgängig",
+      "unmatchedTitle": "Nicht erkannt",
+      "unmatchedDescription": "Als nicht erkannt gespeichert. Versuche es erneut oder suche nach dem Namen.",
+      "retry": "Erneut versuchen",
+      "searchByName": "Nach Namen suchen",
+      "bin": "Fach {{number}}",
+      "collectorNumber": "#{{number}}",
+      "alternativesTitle": "Ähnliche Treffer",
+      "useAlternative": "{{name}} verwenden, {{printing}}",
+      "searchMatches": "Suchen",
+      "removed": "{{name}} entfernt",
+      "removedFromBin": "{{name}} entfernt. Nimm die Karte aus Fach {{bin}}.",
+      "waitForSave": "Verfügbar, sobald gespeichert",
+      "saveState": {
+        "saving": "Wird gespeichert",
+        "saved": "Gespeichert",
+        "queued": "Wartet auf Upload",
+        "failed": "Speichern fehlgeschlagen",
+        "notSaved": "Nicht gespeichert",
+        "removed": "Entfernt"
+      }
+    },
+    "sessionBar": {
+      "cards_one": "{{count}} Karte",
+      "cards_other": "{{count}} Karten",
+      "waiting_one": "{{count}} wartet auf Upload",
+      "waiting_other": "{{count}} warten auf Upload",
+      "open": "Die in dieser Sitzung gescannten Karten öffnen"
+    },
+    "target": {
+      "title": "Scannen in",
+      "collection": "Sammlung",
+      "removalQueue": "Entfernen-Liste"
+    },
+    "notices": {
+      "more_one": "{{count}} weiterer Hinweis",
+      "more_other": "{{count}} weitere Hinweise",
+      "showFewer": "Weniger Hinweise zeigen"
+    },
+    "feedback": {
+      "duplicate": "Dieselbe Karte wie zuletzt, nicht hinzugefügt",
+      "noMatch": "Nicht erkannt",
+      "offline": "Offline",
+      "torch": "Licht"
+    },
+    "removeCards": "Karten entfernen",
+    "removeCardsDescription": "Gescannte Karten zum Entfernen aus dieser Sammlung vormerken, statt sie hinzuzufügen",
     "scanningInto": "Scannen in {{name}}",
     "collection": "Sammlung",
     "options": "Scan-Optionen",
@@ -1016,8 +1070,6 @@
     "start": "Scannen starten",
     "scanOnce": "Karte scannen",
     "session": {
-      "chip_one": "{{count}} gescannt",
-      "chip_other": "{{count}} gescannt",
       "title": "Diese Sitzung",
       "count_one": "{{count}} Karte in dieser Sitzung",
       "count_other": "{{count}} Karten in dieser Sitzung",
@@ -1039,8 +1091,7 @@
       "neutral": "Auf neutral zurücksetzen",
       "neutralDescription": "Alle Servos in ihre Ruheposition bringen",
       "stopSession": "Sitzung beenden",
-      "stopSessionDescription": "Sortierung stoppen und den Sorter freigeben",
-      "sorterDescription": "Verbindung, Selbsttest und Status"
+      "stopSessionDescription": "Sortierung stoppen und den Sorter freigeben"
     },
     "condition": "Zustand",
     "foilType": "Foil-Typ"

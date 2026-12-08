@@ -8,6 +8,8 @@ import { CreateCollectionDialog } from "@/features/collections/components/create
 import { useOrg } from "@/features/companies/api/use-organization";
 import { widgetSummaryQueryOptions } from "@/features/home/api/widget-summary";
 import { HomeCardRail } from "@/features/home/components/home-card-rail";
+import { HomeCollectionRail } from "@/features/home/components/home-collection-rail";
+import { MobileHomeQuickActions } from "@/features/home/components/mobile-home-quick-actions";
 import { HomeDashboardSkeleton } from "@/features/home/components/home-dashboard-skeleton";
 import { HomeHighlightRow } from "@/features/home/components/home-highlight-row";
 import { HomeSetupChecklist } from "@/features/home/components/home-setup-checklist";
@@ -144,6 +146,7 @@ export function HomeDashboard() {
                 : []),
             ]}
           />
+          {isMobile && collections.length > 0 && <MobileHomeQuickActions />}
           {(liveCollections.length > 0 || reviewCount > 0 || pendingTradeOffers.length > 0) && (
             <div className="flex flex-col gap-2 md:gap-1.5">
               {liveCollections.map(([guid, lock]) => (
@@ -228,6 +231,8 @@ export function HomeDashboard() {
               />
             </div>
           )}
+
+          {isMobile && <HomeCollectionRail collections={collections} />}
 
           {(summary.isPending || summaryData) && (
             <HomeCardRail

@@ -536,6 +536,8 @@ export const ordersRoute = new Hono<AppEnv>()
                 AND cc.org_id = ${orgId}
                 AND cc.guid = ANY(${uuidArraySql(ids)})
               RETURNING cc.guid::text AS scan_id, cc.card_id,
+                (SELECT g.key FROM games g WHERE g.id = col.game_id) AS game_key,
+                coalesce(cc.card_lang, col.lang) AS lang,
                 cc.card_name AS name,
                 cc.card_set AS set_code,
                 cc.card_collector_number AS collector_number,
@@ -556,6 +558,8 @@ export const ordersRoute = new Hono<AppEnv>()
             scanId: card.scan_id,
             orderRef: lines[lineOf.get(card.scan_id) ?? 0]?.orderRef ?? null,
             cardId: card.card_id,
+            gameKey: card.game_key,
+            lang: card.lang,
             cardName: card.name,
             setCode: card.set_code,
             collectorNumber: card.collector_number,

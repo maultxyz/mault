@@ -7,6 +7,7 @@ import {
   ADMIN_SYNC_STATUS_RUNNING_REFRESH_MS,
 } from "@/lib/constants/admin-cards";
 import type { AdminMessageResult, AdminSyncSource, StartCardSyncInput, SyncCardByIdInput } from "@/lib/interfaces/admin-cards";
+import { ApiResultError } from "@/lib/api/api-result-error";
 
 export const syncSourcesQueryOptions = queryOptions({
   queryKey: [...ADMIN_CARDS_QUERY_KEY, "sync-sources"] as const,
@@ -42,6 +43,6 @@ export async function syncCardById(input: SyncCardByIdInput): Promise<string> {
     body: input,
     acceptStatuses: ADMIN_FAILURE_STATUSES_WITH_MESSAGE,
   });
-  if (!result.success) throw new Error(result.message);
+  if (!result.success) throw new ApiResultError(result.message);
   return result.message;
 }

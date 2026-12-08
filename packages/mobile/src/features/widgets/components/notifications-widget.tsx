@@ -6,7 +6,9 @@ import {
   containerBackground,
   font,
   foregroundStyle,
+  frame,
   lineLimit,
+  minimumScaleFactor,
   monospacedDigit,
   privacySensitive,
   widgetURL,
@@ -25,6 +27,8 @@ const notificationsLayout = (props: NotificationsWidgetProps, environment: Widge
   const secondary = foregroundStyle({ type: "hierarchical", style: "secondary" });
   const clearBackground = containerBackground("clear", "widget");
   const detail = isReady ? props.summary : props.message;
+  const accent = environment.colorScheme === "dark" ? "#858dff" : "#483bda";
+  const leadingFill = frame({ maxWidth: 10_000, maxHeight: 10_000, alignment: "leading" });
 
   if (family === "accessoryCircular") {
     return (
@@ -46,7 +50,7 @@ const notificationsLayout = (props: NotificationsWidgetProps, environment: Widge
 
   if (family === "accessoryRectangular") {
     return (
-      <VStack alignment="leading" spacing={0} modifiers={[clearBackground, widgetURL(props.url), accessibilityElement("combine")]}>
+      <VStack alignment="leading" spacing={0} modifiers={[clearBackground, widgetURL(props.url), leadingFill, accessibilityElement("combine")]}>
         <HStack spacing={4}>
           <Image systemName={bellSymbol} modifiers={[accessibilityHidden()]} />
           <Text modifiers={[font({ textStyle: "headline" }), lineLimit(1)]}>{props.title}</Text>
@@ -63,16 +67,30 @@ const notificationsLayout = (props: NotificationsWidgetProps, environment: Widge
     <VStack
       alignment="leading"
       spacing={4}
-      modifiers={[containerBackground(PlatformColor("systemBackground"), "widget"), widgetURL(props.url), accessibilityElement("combine")]}
+      modifiers={[
+        containerBackground(PlatformColor("systemBackground"), "widget"),
+        widgetURL(props.url),
+        frame({ maxWidth: 10_000, maxHeight: 10_000, alignment: "topLeading" }),
+        accessibilityElement("combine"),
+      ]}
     >
       <HStack spacing={6}>
-        <Image systemName={bellSymbol} color="#4f46e5" modifiers={[accessibilityHidden()]} />
-        <Text modifiers={[font({ textStyle: "subheadline", weight: "semibold" }), lineLimit(1)]}>{props.title}</Text>
+        <Image systemName={bellSymbol} size={12} color={hasNotifications ? accent : PlatformColor("secondaryLabel")} modifiers={[accessibilityHidden()]} />
+        <Text modifiers={[font({ textStyle: "caption", weight: "semibold" }), lineLimit(1), minimumScaleFactor(0.8)]}>{props.title}</Text>
         <Spacer />
       </HStack>
       <Spacer />
       {isReady ? (
-        <Text modifiers={[font({ textStyle: "largeTitle", weight: "bold" }), monospacedDigit(), accessibilityHidden()]}>
+        <Text
+          modifiers={[
+            font({ textStyle: "largeTitle", weight: "bold" }),
+            foregroundStyle({ type: "hierarchical", style: hasNotifications ? "primary" : "secondary" }),
+            monospacedDigit(),
+            lineLimit(1),
+            minimumScaleFactor(0.6),
+            accessibilityHidden(),
+          ]}
+        >
           {String(props.count)}
         </Text>
       ) : null}

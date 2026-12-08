@@ -79,7 +79,7 @@ export function CardsDatabasePanel() {
           placeholder={t("admin.cards.database.searchPlaceholder")}
           accessibilityLabel={t("admin.cards.database.searchLabel")}
         />
-        {catalog.isError ? <Callout tone="destructive" title={t("admin.cards.database.loadFailed")} /> : null}
+        {catalog.isError ? <Callout tone="destructive" title={t("admin.cards.database.loadFailed")} error={catalog.error} /> : null}
         {revectorizeResult ? <Callout tone={revectorizeResult.tone} title={revectorizeResult.message} /> : null}
         {!debouncedSearch ? (
           <EmptyState icon="search" title={t("admin.cards.database.searchPrompt")} />

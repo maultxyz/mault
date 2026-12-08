@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Share } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -13,6 +12,7 @@ import { ShareLinkQr } from "@/features/share-links/components/share-link-qr";
 import { ShareLinkQrSkeleton } from "@/features/share-links/components/share-link-qr-skeleton";
 import { useActiveOrgId } from "@/hooks/use-org";
 import type { ExistingShareLinkProps } from "@/lib/interfaces/share-links";
+import { shareLink } from "@/lib/share-link";
 
 export function ExistingShareLink({ linkGuid, subjectGuid, onClose }: ExistingShareLinkProps) {
   const { t } = useTranslation();
@@ -28,13 +28,13 @@ export function ExistingShareLink({ linkGuid, subjectGuid, onClose }: ExistingSh
     <PinnedActionsLayout
       actions={
         <>
-          {url ? <Button icon="share" label={t("shareLink.share")} onPress={() => void Share.share({ message: url, url })} /> : null}
+          {url ? <Button icon="share" label={t("shareLink.share")} onPress={() => void shareLink(url)} /> : null}
           {displayUrl ? (
             <Button
               variant="secondary"
               icon="desktop"
               label={t("shareLink.shareDisplay")}
-              onPress={() => void Share.share({ message: displayUrl, url: displayUrl })}
+              onPress={() => void shareLink(displayUrl)}
             />
           ) : null}
           {link ? (

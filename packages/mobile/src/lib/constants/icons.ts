@@ -53,6 +53,7 @@ import IconCamera from "@tabler/icons-react-native/IconCamera";
 import IconChartBar from "@tabler/icons-react-native/IconChartBar";
 import IconCheck from "@tabler/icons-react-native/IconCheck";
 import IconChecks from "@tabler/icons-react-native/IconChecks";
+import IconListCheck from "@tabler/icons-react-native/IconListCheck";
 import IconChevronDown from "@tabler/icons-react-native/IconChevronDown";
 import IconChevronLeft from "@tabler/icons-react-native/IconChevronLeft";
 import IconChevronRight from "@tabler/icons-react-native/IconChevronRight";
@@ -138,6 +139,7 @@ export const ICONS = {
   torchOff: IconBoltOff,
   check: IconCheck,
   checkAll: IconChecks,
+  pickList: IconListCheck,
   chevron: IconChevronRight,
   selector: IconSelector,
   close: IconCircleX,

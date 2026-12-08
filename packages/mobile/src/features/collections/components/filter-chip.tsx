@@ -12,7 +12,7 @@ export function FilterChip({ label, accessibilityLabel, selected, selectionRole 
     <Pressable
       accessibilityRole={selectionRole}
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ checked: selected }}
+      accessibilityState={selectionRole === "button" ? { selected } : { checked: selected }}
       hitSlop={{ top: (MIN_TOUCH_TARGET - CHIP_MIN_HEIGHT) / 2, bottom: (MIN_TOUCH_TARGET - CHIP_MIN_HEIGHT) / 2 }}
       onPress={() => {
         playSelectionHaptic();

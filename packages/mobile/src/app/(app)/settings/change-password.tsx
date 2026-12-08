@@ -87,6 +87,7 @@ export default function ChangePasswordScreen() {
                 ? t("account.profile.password.currentIncorrect")
                 : t("account.profile.password.updateFailed")
             }
+            error={passwordChange.error}
           />
         ) : null}
         {passwordField("currentPassword", t("account.profile.password.currentLabel"), false)}

@@ -40,6 +40,7 @@
     "memberLimitUpgrade": "See plans"
   },
   "orgSwitcher": {
+    "switchFrom": "{{name}}, switch organization",
     "organizations": "Organizations",
     "manageOrganizations": "Organization settings",
     "newOrganizationTitle": "New Organization",

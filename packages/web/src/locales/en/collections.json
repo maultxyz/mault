@@ -130,6 +130,18 @@
       "emptyFailed_other": "{{count}} of {{total}} collections couldn't be emptied"
     }
   },
+  "quickFilters": {
+    "played": "Played",
+    "playedDescription": "Played, below near mint",
+    "set": "Set",
+    "rarity": "Rarity",
+    "pickerSelected": "{{label}}: {{count}}",
+    "pickerLabel": "{{title}} filter, {{label}}"
+  },
+  "mostValuable": {
+    "label": "Top: {{name}}, {{price}}",
+    "a11y": "Most valuable card: {{name}}, {{price}}. Searches for it."
+  },
   "emptyChoice": {
     "title": "Empty {{name}}",
     "titleBulk": "Empty {{count}} collections",

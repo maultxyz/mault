@@ -13,6 +13,10 @@ export interface SwipeRowActionsProps {
   children: ReactNode;
 }
 
+export interface GlobalSearchViewProps {
+  onBack?: () => void;
+}
+
 export interface GlobalSearchLocalResults {
   collections: Collection[];
   locations: StorageLocation[];

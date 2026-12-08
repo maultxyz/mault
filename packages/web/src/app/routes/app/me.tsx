@@ -1,6 +1,5 @@
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { getInitials } from "@magic-vault/shared";
-import { MobileIconBadge } from "@/components/mobile-icon-badge";
 import { MobileListRow } from "@/components/mobile-list-row";
 import { PlanLockTag } from "@/components/plan-lock-tag";
 import { MobilePageHeader } from "@/components/mobile-page-header";
@@ -47,7 +46,7 @@ import {
   IconSettings,
   IconShieldCheck,
   IconSparkles,
-  IconUserCircle,
+  IconChevronRight,
   IconWorld,
 } from "@tabler/icons-react";
 import { WHATS_NEW_PATH } from "@/lib/constants/feature-highlights";
@@ -55,17 +54,16 @@ import { MARKETING_PAGE_PATHS } from "@/lib/constants/marketing-pages";
 import { useTheme } from "next-themes";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 
 export default function MePage() {
   const { t, i18n } = useTranslation("common");
-  const { t: tCompanies } = useTranslation("companies");
   const { t: tSettings } = useTranslation("settings");
   const { t: tHealth } = useTranslation("health");
   const { isStaff } = useRole();
   const isMobile = useIsMobile();
   const { data } = useAuthSession();
-  const { orgs, activeOrg, setActiveOrg } = useOrg();
+  const { activeOrg } = useOrg();
   const { theme, setTheme } = useTheme();
   const signOut = useSignOut();
   const [isConfirmingSignOut, setIsConfirmingSignOut] = useState(false);
@@ -83,7 +81,7 @@ export default function MePage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <MobilePageHeader title={t("mobileTabs.more")} backTo={MOBILE_HOME_PATH} />
+      <MobilePageHeader title={t("mobileTabs.menu")} backTo={MOBILE_HOME_PATH} />
       <div
         className={cn(
           "min-h-0 flex-1 overflow-y-auto",
@@ -91,7 +89,11 @@ export default function MePage() {
         )}
       >
         <div className={MOBILE_PAGE_BODY_CLASS}>
-          <div className="flex items-center gap-3 rounded-card bg-card p-4 md:p-2.5">
+          <Link
+            to="/app/account/settings"
+            aria-label={t("breadcrumb.account")}
+            className="flex items-center gap-3 rounded-card bg-card p-4 md:p-2.5"
+          >
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
               {getInitials(name)}
             </span>
@@ -102,42 +104,17 @@ export default function MePage() {
               {name && email && (
                 <p className="truncate text-xs text-foreground/70">{email}</p>
               )}
-              {orgs.length === 1 && (
-                <p className="truncate text-xs text-foreground/70">{orgs[0].name}</p>
+              {activeOrg && (
+                <p className="truncate text-xs text-foreground/70">
+                  {activeOrg.name}
+                </p>
               )}
             </div>
-          </div>
-
-          {orgs.length > 1 && (
-            <MobileSection title={tCompanies("orgSwitcher.organizations")}>
-              <div className={MOBILE_LIST_CLASS}>
-                {orgs.map((org) => {
-                  const isActive = org.id === activeOrg?.id;
-                  return (
-                    <MobileListRow
-                      key={org.id}
-                      label={org.name}
-                      selected={isActive}
-                      leading={
-                        <MobileIconBadge
-                          className={
-                            isActive
-                              ? "bg-primary text-primary-foreground"
-                              : undefined
-                          }
-                        >
-                          {org.name[0]?.toUpperCase()}
-                        </MobileIconBadge>
-                      }
-                      onClick={() => {
-                        if (!isActive) void setActiveOrg(org.id);
-                      }}
-                    />
-                  );
-                })}
-              </div>
-            </MobileSection>
-          )}
+            <IconChevronRight
+              aria-hidden
+              className="size-4 shrink-0 text-foreground/70"
+            />
+          </Link>
 
           <div className={MOBILE_LIST_CLASS}>
             <MobileListRow
@@ -152,11 +129,6 @@ export default function MePage() {
                 href={publicProfileUrl}
               />
             )}
-            <MobileListRow
-              icon={<IconUserCircle />}
-              label={t("breadcrumb.account")}
-              to="/app/account/settings"
-            />
             <MobileListRow
               icon={<IconLanguage />}
               label={tSettings("appearance.language")}

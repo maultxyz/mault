@@ -362,6 +362,7 @@ export default function NotificationsSettingsScreen() {
           tone="destructive"
           title={t("settings.discord.refreshFailed")}
           action={<Button size="sm" variant="secondary" label={t("recovery.retry")} onPress={() => void integration.refetch()} />}
+          error={integration.error}
         />
       ) : null}
 

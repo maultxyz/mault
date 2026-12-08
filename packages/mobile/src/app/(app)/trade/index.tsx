@@ -213,6 +213,7 @@ export default function TradeScreen() {
         {info.isError && !isInvalidLinkError(info.error) ? (
           <QueryErrorState
             title={t("trade.linkLoadFailed")}
+            error={info.error}
             onRetry={() => void info.refetch()}
             isRetrying={info.isFetching}
           />

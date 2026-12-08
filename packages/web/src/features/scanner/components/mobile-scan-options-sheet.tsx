@@ -1,24 +1,14 @@
 import { MobileListRow } from "@/components/mobile-list-row";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { useCollections } from "@/features/collections/api/use-collections";
-import { useFoilOptions } from "@/features/cards/api/use-foil-options";
-import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
-import { FOIL_NONE_VALUE } from "@/lib/constants/scanner";
+import { useScanRemoval } from "@/features/scanner/api/use-scan-removal";
 import {
   MOBILE_LIST_CLASS,
   MOBILE_SCAN_PAIR_PATH,
   MOBILE_SORTER_PATH,
 } from "@/lib/constants/nav";
-import { CARD_CONDITIONS, isCardCondition } from "@magic-vault/shared";
 import type { MobileScanOptionsSheetProps } from "@/lib/interfaces/scanner";
 import {
   IconAlbum,
@@ -30,8 +20,7 @@ import {
   IconLayoutGrid,
   IconListDetails,
   IconPlayerTrackNext,
-  IconRosette,
-  IconSparkles,
+  IconTrash,
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
@@ -39,16 +28,14 @@ export function MobileScanOptionsSheet({
   open,
   onOpenChange,
   chrome,
+  isRunning,
   onChooseCollection,
   onChoosePreset,
   onChooseCamera,
 }: MobileScanOptionsSheetProps) {
   const { t } = useTranslation("scanner");
-  const { t: tCards } = useTranslation("cards");
   const { activeCollection } = useCollections();
-  const { scanCondition, setScanCondition, forceFoilType, setForceFoilType } =
-    useScannedCards();
-  const foilOptions = useFoilOptions();
+  const { isRemoveModeEnabled, setRemoveModeEnabled } = useScanRemoval();
   const { sets, selectedSet } = useBinConfigs();
   const selectedCameraIndex = chrome.cameras.findIndex(
     (camera) => camera.deviceId === chrome.selectedCameraId,
@@ -107,6 +94,19 @@ export function MobileScanOptionsSheet({
               />
             )}
             <MobileListRow
+              icon={<IconTrash />}
+              label={t("mobileScan.removeCards")}
+              description={t("mobileScan.removeCardsDescription")}
+              trailing={
+                <Switch
+                  checked={isRemoveModeEnabled}
+                  disabled={isRunning}
+                  onCheckedChange={setRemoveModeEnabled}
+                  aria-label={t("mobileScan.removeCards")}
+                />
+              }
+            />
+            <MobileListRow
               icon={<IconCopy />}
               label={t("mobileScan.allowDuplicates")}
               description={t("mobileScan.allowDuplicatesDescription")}
@@ -137,57 +137,6 @@ export function MobileScanOptionsSheet({
                 onClick={onChoosePreset}
               />
             )}
-            <MobileListRow
-              icon={<IconRosette />}
-              label={t("mobileScan.condition")}
-              trailing={
-                <Select
-                  value={scanCondition}
-                  onValueChange={(value) => {
-                    if (isCardCondition(value)) setScanCondition(value);
-                  }}
-                >
-                  <SelectTrigger size="sm" aria-label={t("mobileScan.condition")}>
-                    <SelectValue>{scanCondition}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {CARD_CONDITIONS.map((condition) => (
-                      <SelectItem key={condition} value={condition}>
-                        {tCards(`condition.names.${condition}`)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              }
-            />
-            <MobileListRow
-              icon={<IconSparkles />}
-              label={t("mobileScan.foilType")}
-              trailing={
-                <Select
-                  value={forceFoilType ?? FOIL_NONE_VALUE}
-                  onValueChange={(value) =>
-                    setForceFoilType(
-                      value === FOIL_NONE_VALUE || value == null ? null : value,
-                    )
-                  }
-                >
-                  <SelectTrigger size="sm" aria-label={t("mobileScan.foilType")}>
-                    <SelectValue>{forceFoilType ?? tCards("foilNone")}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={FOIL_NONE_VALUE}>
-                      {tCards("foilNone")}
-                    </SelectItem>
-                    {foilOptions.map((type) => (
-                      <SelectItem key={type} value={type}>
-                        {type}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              }
-            />
             {chrome.cameras.length > 1 && (
               <MobileListRow
                 icon={<IconCamera />}

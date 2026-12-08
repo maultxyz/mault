@@ -1,4 +1,4 @@
-import type { ScanTiming, LedRuleEvent } from "@magic-vault/shared";
+import type { ScanTiming, LedRuleEvent, ScanSaveState, ScanSessionSummary } from "@magic-vault/shared";
 import type { HotkeyId } from "@/lib/interfaces/hotkeys";
 import type { AppToast } from "@/lib/interfaces/toast";
 import type { CardViewMode, ReviewSession } from "@/lib/interfaces/cards";
@@ -214,7 +214,98 @@ export interface WritableScanTimerStore extends ScanTimerStore {
   set: (elapsedMs: number) => void;
 }
 
+export interface SessionScanEntry {
+  scanId: string;
+  scannedAt: number;
+  collectionGuid: string;
+  card: PlayingCardWithDistance | null;
+  binNumber?: number;
+  capturedImageUrl?: string;
+  lowConfidence: boolean;
+  condition?: CardCondition;
+  isFoil?: boolean;
+  foilType?: string;
+  alternatives: PlayingCardWithDistance[];
+  saveState: ScanSaveState;
+}
+
+export type SessionScanEntryPatch = Partial<
+  Pick<SessionScanEntry, "card" | "lowConfidence" | "alternatives" | "saveState" | "isFoil" | "foilType">
+>;
+
+export interface SessionScansStore {
+  subscribe: (listener: () => void) => () => void;
+  getSnapshot: () => SessionScanEntry[];
+  add: (entry: SessionScanEntry) => void;
+  update: (scanId: string, patch: SessionScanEntryPatch) => void;
+  clear: () => void;
+}
+
+export interface PendingScanSaveCallbacks {
+  onQueued?: () => void;
+}
+
+export interface CardRemovalUndoOptions {
+  message?: string;
+  onHidden?: () => void;
+  onRestored?: () => void;
+}
+
+export interface MobileScanResultPanelProps {
+  entry: SessionScanEntry;
+  canRetry: boolean;
+  canChange: boolean;
+  showsAlternatives: boolean;
+  isSwapping: boolean;
+  onFix: () => void;
+  onUndo: () => void;
+  onRetry: () => void;
+  onPickAlternative: (card: PlayingCardWithDistance) => void;
+}
+
+export interface MobileScanAlternativesProps {
+  alternatives: PlayingCardWithDistance[];
+  disabled: boolean;
+  onPick: (card: PlayingCardWithDistance) => void;
+  onSearch: () => void;
+}
+
+export interface MobileScanSessionBarProps {
+  summary: ScanSessionSummary;
+  waitingToUploadCount: number;
+  onOpen: () => void;
+}
+
+export interface MobileScanNoticeStackProps {
+  notices: MobileScanNoticeItem[];
+}
+
+export interface MobileScanNoticeItem {
+  key: string;
+  element: ReactNode;
+}
+
+export interface MobileScanTargetSheetProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  canChangeCollection: boolean;
+  isRunning: boolean;
+  onChooseCollection: () => void;
+  onOpenRemovalQueue: () => void;
+}
+
+export interface TorchConstraintSet extends MediaTrackConstraintSet {
+  torch?: boolean;
+}
+
+export interface CameraTorchControl {
+  isSupported: boolean;
+  isOn: boolean;
+  toggle: () => void;
+}
+
 export interface ScannedCardsContextValue {
+  sessionScans: SessionScansStore;
   unmatchedCards: UnmatchedCard[];
   unmatchedCount: number;
   isLoading: boolean;
@@ -294,7 +385,11 @@ export interface ScannedCardsContextValue {
   showJamToast: (options: JamToastOptions) => void;
   removeCard: (scanId: string) => void;
   removeCards: (scanIds: string[]) => Promise<boolean>;
-  removeCardsWithUndo: (scanIds: string[], collectionGuid?: string) => void;
+  removeCardsWithUndo: (
+    scanIds: string[],
+    collectionGuid?: string,
+    options?: CardRemovalUndoOptions,
+  ) => void;
   moveCardsToCollection: (
     input: MoveCardsToCollectionInput,
   ) => Promise<number | null>;
@@ -842,21 +937,22 @@ export interface ScannerChromeContext {
   onHandScanChange: (value: boolean) => void;
   handScanBins: boolean;
   onHandScanBinsChange: (value: boolean) => void;
+  torch: CameraTorchControl;
 }
 
-export type MobileScanEntryMode = "add" | "remove";
 
 export interface MobileScanControlsSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   chrome: ScannerChromeContext;
+  canEmergencyStop: boolean;
 }
 
 export interface MobileSessionScansSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   collectionGuid: string | undefined;
-  count: number;
+  entries: SessionScanEntry[];
 }
 
 export interface UnmatchedDiagnosticsDetailsProps {
@@ -1405,8 +1501,11 @@ export type PendingScanSave =
     });
 
 export interface PendingScanSavesContextValue {
-  saveCard: (save: CardScanSave) => Promise<CardSaveResult>;
-  saveUnmatched: (save: UnmatchedScanSave) => Promise<UnmatchedSaveResult>;
+  saveCard: (save: CardScanSave, callbacks?: PendingScanSaveCallbacks) => Promise<CardSaveResult>;
+  saveUnmatched: (
+    save: UnmatchedScanSave,
+    callbacks?: PendingScanSaveCallbacks,
+  ) => Promise<UnmatchedSaveResult>;
   pendingCount: number;
 }
 
@@ -1448,6 +1547,7 @@ export interface MobileScanOptionsSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   chrome: ScannerChromeContext;
+  isRunning: boolean;
   onChooseCollection: () => void;
   onChoosePreset: () => void;
   onChooseCamera: () => void;

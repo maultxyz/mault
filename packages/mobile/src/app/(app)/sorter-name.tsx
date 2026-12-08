@@ -54,7 +54,7 @@ export default function SorterNameScreen() {
           />
         }
       >
-        {rename.isError ? <Callout tone="destructive" title={t("sorter.rename.failed")} /> : null}
+        {rename.isError ? <Callout tone="destructive" title={t("sorter.rename.failed")} error={rename.error} /> : null}
         <Controller
           control={form.control}
           name="name"

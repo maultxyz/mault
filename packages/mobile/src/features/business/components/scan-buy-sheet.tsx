@@ -137,6 +137,13 @@ export function ScanBuySheet({ visible, buy, onClose, onShowTips }: ScanBuySheet
               exactValue={format(lot.cashOffer)}
             />
           ) : null}
+          {showMoney && !isOpenedProduct && lot.creditOffer != null ? (
+            <StatTile
+              label={t("business.intake.stats.credit")}
+              value={formatCompact(lot.creditOffer)}
+              exactValue={format(lot.creditOffer)}
+            />
+          ) : null}
         </StatGroup>
         {!isOpenedProduct && belowMinimumCount > 0 ? (
           <Callout tone="info" title={t("business.intake.belowMinimum", { count: belowMinimumCount })} />
