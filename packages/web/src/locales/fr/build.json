@@ -408,8 +408,8 @@
             "text": "Imprime la plaque 5 \"Sorting Module Shroud\" une fois : le capot (camera shroud) qui recouvre les modules empilés, plus le phone mount et deux camera mount. Tu n'as besoin que du support de la caméra que tu utilises."
           },
           "printScannerPlatform": {
-            "text": "Imprime une plateforme de scanner sur laquelle poser ton chargeur automatique. Elle a deux niveaux de même taille : les panneaux de base en dessous, qui portent ta carte de contrôle, et les panneaux d'étagère au-dessus pour le chargeur. Mesure l'emprise du chargeur à ses points les plus larges, pieds et guides papier compris. La largeur va d'un côté à l'autre le long de la fente d'alimentation. La longueur va de l'avant vers l'arrière, du côté tourné vers le trieur jusqu'à l'extrémité opposée. Saisis les deux valeurs en millimètres ci-dessous et les tableaux listent chaque panneau à imprimer pour chaque niveau.",
-            "note": "Chaque panneau couvre 98 mm de largeur et 78,4 mm de longueur, et chaque direction a besoin d'au moins 2 panneaux pour les coins. Les nombres sont arrondis au supérieur, la plateforme est donc toujours au moins aussi grande que ton chargeur. La largeur compte toujours un nombre impair de panneaux, elle est donc arrondie au nombre impair supérieur."
+            "text": "Imprime une plateforme de scanner sur laquelle poser ton chargeur automatique. Elle a trois parties : un niveau de base en panneaux posé sur la table, qui porte ta carte de contrôle, un cadre de 4 tours avec poutres et solives posé dessus, et un plateau au-dessus du cadre pour le chargeur. La base et le plateau ont la même taille. Mesure l'emprise du chargeur à ses points les plus larges, pieds et guides papier compris. La largeur va d'un côté à l'autre le long de la fente d'alimentation. La longueur va de l'avant vers l'arrière, du côté tourné vers le trieur jusqu'à l'extrémité opposée. Saisis les deux valeurs en millimètres ci-dessous et les tableaux listent chaque pièce à imprimer.",
+            "note": "Chaque panneau couvre 98 mm de largeur et 78,4 mm de longueur, et chaque direction a besoin d'au moins 2 panneaux pour les coins. Le chargeur peut dépasser de 6 mm au plus de chaque bord, et les nombres sont arrondis au supérieur à partir de là. La largeur compte toujours un nombre impair de panneaux, elle est donc arrondie au nombre impair supérieur."
           },
           "scannerPlatformParts": {
             "text": "La plateforme est une grille de panneaux à queue d'aronde, et chaque type a sa place :"
@@ -550,11 +550,15 @@
             "text": "Dispose les panneaux de la plateforme avant de les assembler : les coins aux quatre coins, les bords d'extrémité le long de l'extrémité opposée, les bords latéraux des deux côtés, les panneaux intérieurs au milieu et le long du côté trieur, et ton panneau de carte électronique à l'emplacement choisi. Emboîte ensuite les queues d'aronde une rangée à la fois.",
             "note": "Deux coins et les bords latéraux du deuxième côté sont les mêmes pièces tournées de 180°. Vérifie donc que chaque queue d'aronde est alignée avant de l'enfoncer."
           },
+          "assembleScannerFrame": {
+            "text": "Place une tour sur chaque coin du niveau de base. Assemble bout à bout les pièces de chaque poutre, tenon dans la fente, et pose une poutre en travers sur le haut des tours à l'extrémité opposée et une côté trieur. Place ensuite les solives dans les fentes des poutres : une à 9,5 mm à l'intérieur de chaque bord extérieur et une sur chaque jointure entre les panneaux du plateau.",
+            "note": "Le tableau du cadre dans le calculateur indique combien de pièces de poutre et de solive il faut pour ta taille de plateforme. Le dessus du plateau est toujours à 189 mm au-dessus de la table, la sortie du scanner reste donc alignée sur le trieur quelle que soit la taille de la plateforme."
+          },
           "assembleScannerShelf": {
-            "text": "Assemble l'étagère supérieure de la même façon avec les panneaux d'étagère, en suivant le schéma de l'étagère supérieure, puis pose-la sur le niveau inférieur, coins alignés sur ceux de la base."
+            "text": "Assemble le plateau avec les panneaux de plateau de la même façon que la base, en suivant le schéma du plateau, puis pose-le sur le cadre, coins au-dessus des tours."
           },
           "placeAutoFeeder": {
-            "text": "Fixe ta carte de contrôle sur son panneau avant de poser l'étagère. Pose le chargeur automatique sur l'étagère supérieure, sortie des cartes tournée vers le trieur, puis aligne cette sortie sur l'entrée des cartes du trieur.",
+            "text": "Fixe ta carte de contrôle sur son panneau avant de poser le cadre. Pose le chargeur automatique sur le plateau, sortie des cartes tournée vers le trieur, puis aligne cette sortie sur l'entrée des cartes du trieur.",
             "note": "Fais passer quelques cartes avant de numériser pour vérifier que chacune arrive proprement dans le trieur."
           }
         }
@@ -679,10 +683,12 @@
       "sorterEndEdge": "Bord côté trieur",
       "interior": "Intérieur",
       "sideOneEdge": "Bord latéral (côté 1)",
-      "sideTwoEdge": "Bord latéral (côté 2)"
+      "sideTwoEdge": "Bord latéral (côté 2)",
+      "farEndCornerSideOne": "Coin de l'extrémité opposée (côté 1)",
+      "farEndCornerSideTwo": "Coin de l'extrémité opposée (côté 2)"
     },
     "enterMeasurements": "Saisis la largeur et la longueur de ton chargeur pour voir quels panneaux imprimer.",
-    "summary": "Ta plateforme fait {{along}} panneaux de long et {{across}} panneaux de large, avec {{total}} panneaux dans chacun de ses deux niveaux. Elle accueille un chargeur jusqu'à {{width}} mm de large et {{length}} mm de long.",
+    "summary": "Ta plateforme fait {{along}} panneaux de long et {{across}} panneaux de large, avec {{total}} panneaux dans la base et {{total}} dans le plateau. Elle accueille un chargeur jusqu'à {{width}} mm de large et {{length}} mm de long.",
     "grewForBoardPanel": "Elle a un panneau de plus que ce dont ton chargeur a besoin, pour laisser une place au panneau de carte. Essaie une autre position pour le panneau de carte, une plateforme plus petite suffira peut-être.",
     "columns": {
       "part": "Pièce",
@@ -694,8 +700,10 @@
       "endEdges": "<name>Bords de l'extrémité opposée</name> (plaque 22, \"far end edge\") : remplissent l'extrémité opposée entre les coins.",
       "sideEdges": "<name>Bords latéraux</name> (plaque 22, \"side edge\") : remplissent les deux côtés entre les coins. Tourne ceux du deuxième côté de 180°.",
       "interior": "<name>Intérieur</name> (plaque 22, \"interior\") : remplit tout l'espace à l'intérieur des bords, y compris la rangée côté trieur entre les coins, qui reste au ras du trieur.",
-      "board": "<name>Panneau de carte</name> (plaques 23 à 26) : porte ta carte de contrôle à la place de la plaque de carte électronique de la plaque 16. Il prend la place d'un bord d'extrémité, d'un bord latéral ou d'un panneau intérieur selon la position choisie. Imprime uniquement celui pour ta carte et ta position.",
-      "shelf": "<name>Étagère supérieure</name> (plaques 27 et 28, \"scanner shelf panel\") : un deuxième niveau avec ses propres coins, bords d'extrémité, bords latéraux et panneaux intérieurs, disposés exactement comme la base. Elle n'a pas de panneau de carte, l'emplacement au-dessus de la carte reçoit donc le panneau d'étagère normal pour cette position."
+      "board": "<name>Panneau de carte</name> (plaques 23 à 26) : porte ta carte de contrôle à la place de la plaque de carte électronique de la plaque 16. Il prend la place d'un coin, d'un bord d'extrémité, d'un bord latéral ou d'un panneau intérieur selon la position choisie. Imprime uniquement celui pour ta carte et ta position.",
+      "towers": "<name>Tours</name> (plaque 6, \"base frame module (tall, open)\") : chaque plateforme en a 4, une sur chaque coin de la base. N'imprime que le grand cadre de la plaque 6. Elles s'ajoutent à celles dont la base du trieur a besoin.",
+      "frame": "<name>Cadre</name> (plaques 29 et 30) : deux poutres (plaque 29) traversent la largeur, une à l'extrémité opposée et une côté trieur, posées sur les tours. Les solives (plaque 30) suivent la longueur entre les deux poutres : une juste à l'intérieur de chaque bord extérieur et une sous chaque jointure entre les panneaux du plateau, une plateforme de 3 panneaux de large en a donc 4. Chaque poutre se compose d'un end (tab) et d'un end (slot), avec des pièces du milieu entre les deux sur les plateformes plus larges. Les solives sont faites de la même façon, sauf que sur une plateforme de 2 panneaux de long chaque solive est un seul joist - short (2 panel).",
+      "shelf": "<name>Plateau</name> (plaques 27 et 28, \"scanner deck\") : le niveau supérieur sur lequel repose ton chargeur, de la même taille que la base. Les coins et les bords ont un rebord qui repose sur le cadre : bords d'extrémité aux deux extrémités, tournés de 180° côté trieur, bords latéraux des deux côtés et panneaux intérieurs au milieu. Le plateau n'a pas de panneau de carte."
     },
     "codes": {
       "cornerA": "A",
@@ -715,7 +723,8 @@
     },
     "layers": {
       "base": "Niveau inférieur : porte ta carte de contrôle",
-      "shelf": "Étagère supérieure : ton chargeur automatique repose dessus"
+      "frame": "Cadre : tours, poutres et solives entre la base et le plateau",
+      "shelf": "Plateau : ton chargeur automatique repose dessus"
     }
   },
   "imageAlt": {

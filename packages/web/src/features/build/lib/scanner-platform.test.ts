@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  layoutScannerDeck,
   layoutScannerPlatform,
   planScannerPlatform,
   scannerPlatformBoardPanels,
@@ -11,6 +12,20 @@ function countsByKey(plan: ReturnType<typeof planScannerPlatform>) {
   );
 }
 
+function breakoutPanelAt(position: string) {
+  const panel = scannerPlatformBoardPanels("esp32", "breakout").find(
+    (breakoutPanel) => breakoutPanel.position === position,
+  );
+  if (!panel) throw new Error(`missing breakout panel at ${position}`);
+  return panel;
+}
+
+function frameCountsByKey(plan: ReturnType<typeof planScannerPlatform>) {
+  return Object.fromEntries(
+    plan.frameParts.map((part) => [part.key, part.count]),
+  );
+}
+
 describe("planScannerPlatform", () => {
   const [arduinoFarEnd, arduinoSorterEnd] = scannerPlatformBoardPanels(
     "uno_r4",
@@ -18,7 +33,7 @@ describe("planScannerPlatform", () => {
   );
 
   it("rounds each measurement up to whole panels and fills the grid", () => {
-    const plan = planScannerPlatform(300, 160, arduinoFarEnd);
+    const plan = planScannerPlatform(310, 170, arduinoFarEnd);
 
     expect(plan.panelsAcrossWidth).toBe(5);
     expect(plan.panelsAlongLength).toBe(3);
@@ -45,16 +60,92 @@ describe("planScannerPlatform", () => {
         planScannerPlatform(widthMm, 100, arduinoFarEnd).panelsAcrossWidth % 2,
       ).toBe(1);
     expect(planScannerPlatform(196, 100, arduinoFarEnd).panelsAcrossWidth).toBe(3);
-    expect(planScannerPlatform(295, 100, arduinoFarEnd).panelsAcrossWidth).toBe(5);
+    expect(planScannerPlatform(307, 100, arduinoFarEnd).panelsAcrossWidth).toBe(5);
   });
 
-  it("treats an exact multiple of the panel size as fitting", () => {
-    const plan = planScannerPlatform(294, 156.8, arduinoSorterEnd);
+  it("treats an exact multiple of the panel size plus the overhang as fitting", () => {
+    const plan = planScannerPlatform(306, 168.8, arduinoSorterEnd);
 
     expect(plan.panelsAcrossWidth).toBe(3);
     expect(plan.panelsAlongLength).toBe(2);
     expect(plan.grewForBoardPanel).toBe(false);
+    expect(plan.maxFeederWidthMm).toBe(306);
+    expect(plan.maxFeederLengthMm).toBeCloseTo(168.8);
   });
+
+  it("fits a 12 by 5.5 inch fi-7160 on 3 panels across", () => {
+    const plan = planScannerPlatform(304.8, 139.7, arduinoFarEnd);
+
+    expect(plan.panelsAcrossWidth).toBe(3);
+    expect(plan.panelsAlongLength).toBe(2);
+  });
+
+  it.each([
+    {
+      widthMm: 304.8,
+      lengthMm: 139.7,
+      across: 3,
+      along: 2,
+      frame: { girderEndTab: 2, girderEndSlot: 2, shortJoistTwoPanels: 4 },
+      deck: { cornerA: 2, cornerB: 2, endEdge: 2 },
+    },
+    {
+      widthMm: 400,
+      lengthMm: 200,
+      across: 5,
+      along: 3,
+      frame: {
+        girderEndTab: 2,
+        girderEndSlot: 2,
+        girderMiddleTwoRows: 2,
+        joistEndTab: 6,
+        joistEndSlot: 6,
+      },
+      deck: { cornerA: 2, cornerB: 2, endEdge: 6, sideEdge: 2, interior: 3 },
+    },
+    {
+      widthMm: 400,
+      lengthMm: 280,
+      across: 5,
+      along: 4,
+      frame: {
+        girderEndTab: 2,
+        girderEndSlot: 2,
+        girderMiddleTwoRows: 2,
+        joistEndTab: 6,
+        joistEndSlot: 6,
+        joistMiddleOnePanel: 6,
+      },
+      deck: { cornerA: 2, cornerB: 2, endEdge: 6, sideEdge: 4, interior: 6 },
+    },
+    {
+      widthMm: 600,
+      lengthMm: 360,
+      across: 7,
+      along: 5,
+      frame: {
+        girderEndTab: 2,
+        girderEndSlot: 2,
+        girderMiddleTwoRows: 4,
+        joistEndTab: 8,
+        joistEndSlot: 8,
+        joistMiddleTwoPanels: 8,
+      },
+      deck: { cornerA: 2, cornerB: 2, endEdge: 10, sideEdge: 6, interior: 15 },
+    },
+  ])(
+    "frames and decks a $along x $across platform",
+    ({ widthMm, lengthMm, across, along, frame, deck }) => {
+      const plan = planScannerPlatform(widthMm, lengthMm, arduinoFarEnd);
+
+      expect(plan.panelsAcrossWidth).toBe(across);
+      expect(plan.panelsAlongLength).toBe(along);
+      expect(frameCountsByKey(plan)).toEqual({ tower: 4, ...frame });
+      expect(
+        Object.fromEntries(plan.shelfParts.map((part) => [part.key, part.count])),
+      ).toEqual(deck);
+    },
+  );
 
   it("grows the platform when the board panel position has no slot", () => {
     const farEndPlan = planScannerPlatform(150, 100, arduinoFarEnd);
@@ -68,11 +159,11 @@ describe("planScannerPlatform", () => {
       board: 1,
     });
 
-    const sidePanel = scannerPlatformBoardPanels("esp32", "breakout").find(
-      (panel) => panel.position === "sideOneEdge",
+    const sidePlan = planScannerPlatform(
+      150,
+      100,
+      breakoutPanelAt("sideOneEdge"),
     );
-    if (!sidePanel) throw new Error("missing side panel");
-    const sidePlan = planScannerPlatform(150, 100, sidePanel);
     expect(sidePlan.panelsAcrossWidth).toBe(3);
     expect(sidePlan.panelsAlongLength).toBe(3);
     expect(sidePlan.grewForBoardPanel).toBe(true);
@@ -100,15 +191,48 @@ describe("planScannerPlatform", () => {
     });
   });
 
-  it("offers the ESP32 breakout only on the side edges", () => {
-    expect(
-      scannerPlatformBoardPanels("esp32", "breakout").map(
-        (panel) => panel.position,
-      ),
-    ).toEqual(["sideOneEdge", "sideTwoEdge"]);
+  it("defaults the ESP32 breakout to a far end corner so a 2 panel long platform fits it", () => {
+    const breakoutPanels = scannerPlatformBoardPanels("esp32", "breakout");
+    expect(breakoutPanels.map((panel) => panel.position)).toEqual([
+      "farEndCornerSideOne",
+      "farEndCornerSideTwo",
+      "interior",
+      "sideOneEdge",
+      "sideTwoEdge",
+    ]);
 
-    const [sideOne] = scannerPlatformBoardPanels("esp32", "breakout");
-    expect(countsByKey(planScannerPlatform(300, 170, sideOne))).toEqual({
+    const fi7160Plan = planScannerPlatform(304.8, 139.7, breakoutPanels[0]);
+    expect(fi7160Plan.panelsAcrossWidth).toBe(3);
+    expect(fi7160Plan.panelsAlongLength).toBe(2);
+    expect(fi7160Plan.grewForBoardPanel).toBe(false);
+    expect(countsByKey(fi7160Plan)).toEqual({
+      cornerA: 2,
+      cornerB: 1,
+      endEdge: 1,
+      interior: 1,
+      board: 1,
+    });
+    expect(
+      layoutScannerPlatform(fi7160Plan, breakoutPanels[0]).map((row) =>
+        row.map((cell) => cell.key),
+      ),
+    ).toEqual([
+      ["board", "endEdge", "cornerA"],
+      ["cornerA", "interior", "cornerB"],
+    ]);
+
+    const sideTwoCornerLayout = layoutScannerPlatform(
+      fi7160Plan,
+      breakoutPanels[1],
+    );
+    expect(sideTwoCornerLayout[0].map((cell) => cell.key)).toEqual([
+      "cornerB",
+      "endEdge",
+      "board",
+    ]);
+
+    const sideOne = breakoutPanelAt("sideOneEdge");
+    expect(countsByKey(planScannerPlatform(310, 170, sideOne))).toEqual({
       cornerA: 2,
       cornerB: 2,
       endEdge: 3,
@@ -144,29 +268,44 @@ describe("layoutScannerPlatform", () => {
         }
   });
 
-  it("draws the top shelf as a full grid of shelf panels", () => {
-    const [sideOne] = scannerPlatformBoardPanels("esp32", "breakout");
-    const plan = planScannerPlatform(300, 170, sideOne);
-    const drawn: Record<string, number> = {};
-    for (const cell of layoutScannerPlatform(plan, null).flat())
-      drawn[cell.key] = (drawn[cell.key] ?? 0) + 1;
+  it("draws the deck with end edges at both ends, turned at the sorter end", () => {
+    const sideOne = breakoutPanelAt("sideOneEdge");
+    for (const [widthMm, lengthMm] of sizes) {
+      const plan = planScannerPlatform(widthMm, lengthMm, sideOne);
+      const drawn: Record<string, number> = {};
+      for (const cell of layoutScannerDeck(plan).flat())
+        drawn[cell.key] = (drawn[cell.key] ?? 0) + 1;
+      expect(drawn).toEqual(
+        Object.fromEntries(plan.shelfParts.map((part) => [part.key, part.count])),
+      );
+    }
 
-    expect(drawn).toEqual(
-      Object.fromEntries(plan.shelfParts.map((part) => [part.key, part.count])),
-    );
-    expect(plan.shelfParts.map((part) => [part.partName, part.plate, part.count])).toEqual([
-      ["scanner shelf panel - corner A (sorter end side 1, far end side 2)", 27, 2],
-      ["scanner shelf panel - corner B (far end side 1, sorter end side 2)", 27, 2],
-      ["scanner shelf panel - far end edge", 27, 3],
-      ["scanner shelf panel - side edge", 27, 2],
-      ["scanner shelf panel - interior", 28, 6],
+    const layout = layoutScannerDeck(planScannerPlatform(310, 170, sideOne));
+    expect(layout.map((row) => row.map((cell) => cell.key))).toEqual([
+      ["cornerB", "endEdge", "endEdge", "endEdge", "cornerA"],
+      ["sideEdge", "interior", "interior", "interior", "sideEdge"],
+      ["cornerA", "endEdge", "endEdge", "endEdge", "cornerB"],
+    ]);
+    expect(layout[0][1].isTurned).toBe(false);
+    expect(layout[2][1].isTurned).toBe(true);
+    expect(
+      planScannerPlatform(310, 170, sideOne).shelfParts.map((part) => [
+        part.partName,
+        part.plate,
+      ]),
+    ).toEqual([
+      ["scanner deck - corner A", 27],
+      ["scanner deck - corner B", 27],
+      ["scanner deck - end edge", 27],
+      ["scanner deck - side edge", 28],
+      ["scanner deck - interior", 28],
     ]);
   });
 
   it("puts corner A at the sorter end of side 1 and turns the opposite corners", () => {
-    const [sideOne] = scannerPlatformBoardPanels("esp32", "breakout");
+    const sideOne = breakoutPanelAt("sideOneEdge");
     const layout = layoutScannerPlatform(
-      planScannerPlatform(300, 170, sideOne),
+      planScannerPlatform(310, 170, sideOne),
       sideOne,
     );
 

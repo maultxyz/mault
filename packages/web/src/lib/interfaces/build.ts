@@ -100,7 +100,9 @@ export type ScannerPlatformBoardPosition =
   | "sorterEndEdge"
   | "interior"
   | "sideOneEdge"
-  | "sideTwoEdge";
+  | "sideTwoEdge"
+  | "farEndCornerSideOne"
+  | "farEndCornerSideTwo";
 
 export interface ScannerPlatformPrintedPart {
   partName: string;
@@ -129,8 +131,26 @@ export interface ScannerPlatformDiagramProps {
   layout: ScannerPlatformLayoutCell[][];
 }
 
+export type ScannerPlatformFramePartKey =
+  | "tower"
+  | "girderEndTab"
+  | "girderEndSlot"
+  | "girderMiddleTwoRows"
+  | "girderMiddleOneRow"
+  | "shortJoistTwoPanels"
+  | "joistEndTab"
+  | "joistEndSlot"
+  | "joistMiddleTwoPanels"
+  | "joistMiddleOnePanel";
+
+export interface ScannerPlatformFramePartCount
+  extends ScannerPlatformPrintedPart {
+  key: ScannerPlatformFramePartKey;
+  count: number;
+}
+
 export interface ScannerPlatformPartsTableProps {
-  parts: ScannerPlatformPartCount[];
+  parts: (ScannerPlatformPartCount | ScannerPlatformFramePartCount)[];
 }
 
 export interface ScannerPlatformPartSwatchProps {
@@ -140,11 +160,12 @@ export interface ScannerPlatformPartSwatchProps {
 export interface ScannerPlatformPlan {
   panelsAlongLength: number;
   panelsAcrossWidth: number;
-  platformLengthMm: number;
-  platformWidthMm: number;
+  maxFeederLengthMm: number;
+  maxFeederWidthMm: number;
   grewForBoardPanel: boolean;
   totalPanels: number;
   baseParts: ScannerPlatformPartCount[];
+  frameParts: ScannerPlatformFramePartCount[];
   shelfParts: ScannerPlatformPartCount[];
 }
 

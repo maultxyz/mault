@@ -7,6 +7,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ScannerPlatformPartSwatch } from "@/features/build/components/scanner-platform-part-swatch";
+import { isScannerPlatformPanelPart } from "@/features/build/lib/scanner-platform";
 import type { ScannerPlatformPartsTableProps } from "@/lib/interfaces/build";
 import { useTranslation } from "react-i18next";
 
@@ -31,7 +32,9 @@ export function ScannerPlatformPartsTable({
           <TableRow key={part.key}>
             <TableCell>
               <span className="flex items-center gap-2">
-                <ScannerPlatformPartSwatch partKey={part.key} />
+                {isScannerPlatformPanelPart(part) && (
+                  <ScannerPlatformPartSwatch partKey={part.key} />
+                )}
                 {part.partName}
               </span>
             </TableCell>

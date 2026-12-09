@@ -21,6 +21,7 @@ import type {
   FeederType,
   ScannerPlatformBoardKey,
   ScannerPlatformBoardPanel,
+  ScannerPlatformFramePartKey,
   ScannerPlatformPanelKey,
   ScannerPlatformPartKey,
   ScannerPlatformPrintedPart,
@@ -256,6 +257,7 @@ export const SCANNER_PLATFORM_PANEL_WIDTH_MM = 98;
 export const SCANNER_PLATFORM_MIN_PANELS_PER_SIDE = 2;
 export const SCANNER_PLATFORM_CORNER_PANELS_PER_PART = 2;
 export const SCANNER_PLATFORM_ROUNDING_TOLERANCE_MM = 0.001;
+export const SCANNER_PLATFORM_MAX_FEEDER_OVERHANG_PER_SIDE_MM = 6;
 
 export const CUSTOM_AUTO_FEEDER_PRESET_KEY = "custom";
 
@@ -263,14 +265,14 @@ export const AUTO_FEEDER_PRESETS: AutoFeederPreset[] = [
   {
     key: "fi-7160",
     name: "Ricoh (Fujitsu) fi-7160",
-    widthMm: 300,
-    lengthMm: 170,
+    widthMm: 304.8,
+    lengthMm: 139.7,
   },
   {
     key: "fi-8170",
     name: "Ricoh (Fujitsu) fi-8170",
-    widthMm: 300,
-    lengthMm: 170,
+    widthMm: 304.8,
+    lengthMm: 139.7,
   },
 ];
 
@@ -293,6 +295,8 @@ export const SCANNER_PLATFORM_PART_GUIDE_KEYS = [
   "sideEdges",
   "interior",
   "board",
+  "towers",
+  "frame",
   "shelf",
 ] as const;
 
@@ -327,19 +331,63 @@ export const SCANNER_PLATFORM_SHELF_PANELS: Record<
   ScannerPlatformPanelKey,
   ScannerPlatformPrintedPart
 > = {
-  cornerA: {
-    partName:
-      "scanner shelf panel - corner A (sorter end side 1, far end side 2)",
-    plate: 27,
+  cornerA: { partName: "scanner deck - corner A", plate: 27 },
+  cornerB: { partName: "scanner deck - corner B", plate: 27 },
+  endEdge: { partName: "scanner deck - end edge", plate: 27 },
+  sideEdge: { partName: "scanner deck - side edge", plate: 28 },
+  interior: { partName: "scanner deck - interior", plate: 28 },
+};
+
+export const SCANNER_PLATFORM_TOWER_COUNT = 4;
+export const SCANNER_PLATFORM_GIRDER_RUNS = 2;
+export const SCANNER_PLATFORM_PANELS_SPANNED_BY_FRAME_ENDS = 3;
+export const SCANNER_PLATFORM_PANELS_SPANNED_BY_SHORT_JOIST = 2;
+
+export const SCANNER_PLATFORM_FRAME_PART_KEYS: ScannerPlatformFramePartKey[] = [
+  "tower",
+  "girderEndTab",
+  "girderEndSlot",
+  "girderMiddleTwoRows",
+  "girderMiddleOneRow",
+  "shortJoistTwoPanels",
+  "joistEndTab",
+  "joistEndSlot",
+  "joistMiddleTwoPanels",
+  "joistMiddleOnePanel",
+];
+
+export const SCANNER_PLATFORM_FRAME_PARTS: Record<
+  ScannerPlatformFramePartKey,
+  ScannerPlatformPrintedPart
+> = {
+  tower: { partName: "base frame module (tall, open)", plate: 6 },
+  girderEndTab: { partName: "scanner frame girder - end (tab)", plate: 29 },
+  girderEndSlot: { partName: "scanner frame girder - end (slot)", plate: 29 },
+  girderMiddleTwoRows: {
+    partName: "scanner frame girder - middle (2 row)",
+    plate: 29,
   },
-  cornerB: {
-    partName:
-      "scanner shelf panel - corner B (far end side 1, sorter end side 2)",
-    plate: 27,
+  girderMiddleOneRow: {
+    partName: "scanner frame girder - middle (1 row)",
+    plate: 29,
   },
-  endEdge: { partName: "scanner shelf panel - far end edge", plate: 27 },
-  sideEdge: { partName: "scanner shelf panel - side edge", plate: 27 },
-  interior: { partName: "scanner shelf panel - interior", plate: 28 },
+  shortJoistTwoPanels: {
+    partName: "scanner frame joist - short (2 panel)",
+    plate: 30,
+  },
+  joistEndTab: { partName: "scanner frame joist - end (tab)", plate: 30 },
+  joistEndSlot: {
+    partName: "scanner frame joist - end (slot)",
+    plate: 30,
+  },
+  joistMiddleTwoPanels: {
+    partName: "scanner frame joist - middle (2 panel)",
+    plate: 30,
+  },
+  joistMiddleOnePanel: {
+    partName: "scanner frame joist - middle (1 panel)",
+    plate: 30,
+  },
 };
 
 export const SCANNER_PLATFORM_BOARD_PANELS: Record<
@@ -364,7 +412,7 @@ export const SCANNER_PLATFORM_BOARD_PANELS: Record<
     {
       position: "farEndEdge",
       partName: "scanner base panel - ESP32 (far end edge)",
-      plate: 25,
+      plate: 26,
       replaces: "endEdge",
     },
     {
@@ -375,6 +423,24 @@ export const SCANNER_PLATFORM_BOARD_PANELS: Record<
     },
   ],
   esp32Breakout: [
+    {
+      position: "farEndCornerSideOne",
+      partName: "scanner base panel - ESP32 breakout (far end corner, side 1)",
+      plate: 25,
+      replaces: "cornerB",
+    },
+    {
+      position: "farEndCornerSideTwo",
+      partName: "scanner base panel - ESP32 breakout (far end corner, side 2)",
+      plate: 25,
+      replaces: "cornerA",
+    },
+    {
+      position: "interior",
+      partName: "scanner base panel - ESP32 breakout (interior)",
+      plate: 23,
+      replaces: "interior",
+    },
     {
       position: "sideOneEdge",
       partName: "scanner base panel - ESP32 breakout (side 1 edge)",
