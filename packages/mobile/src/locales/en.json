@@ -1608,10 +1608,8 @@
       "cancel": "Keep current card"
     },
     "thisScan": "This scan",
-    "thisCopy": "This copy",
     "finish": "Finish",
-    "copy": "Copy",
-    "copyOf": "{{index}} of {{count}}",
+    "copyOf": "Copy {{index}} of {{count}}",
     "location": "Location",
     "noTags": "None",
     "viewerScan": "Your scan",

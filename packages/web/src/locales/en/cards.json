@@ -118,12 +118,8 @@
       "language": "Language"
     },
     "copyOf": "Copy {{index}} of {{count}}",
-    "thisCopy": "This copy",
     "finish": "Finish",
-    "copy": "Copy",
-    "copyNumber": "{{index}} of {{count}}",
     "location": "Location",
-    "noTags": "None",
     "needsReview": "Needs review",
     "noPrice": "No price",
     "openImage": "Open image",

@@ -118,12 +118,8 @@
       "language": "Sprache"
     },
     "copyOf": "Exemplar {{index}} von {{count}}",
-    "thisCopy": "Dieses Exemplar",
     "finish": "Veredelung",
-    "copy": "Exemplar",
-    "copyNumber": "{{index}} von {{count}}",
     "location": "Ort",
-    "noTags": "Keine",
     "needsReview": "Zu prüfen",
     "noPrice": "Kein Preis",
     "openImage": "Bild öffnen",

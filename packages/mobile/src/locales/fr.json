@@ -1608,10 +1608,8 @@
       "cancel": "Garder la carte actuelle"
     },
     "thisScan": "Ce scan",
-    "thisCopy": "Cet exemplaire",
     "finish": "Finition",
-    "copy": "Exemplaire",
-    "copyOf": "{{index}} sur {{count}}",
+    "copyOf": "Exemplaire {{index}} sur {{count}}",
     "location": "Emplacement",
     "noTags": "Aucune",
     "viewerScan": "Votre scan",

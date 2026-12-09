@@ -44,6 +44,17 @@ export function CardDetailHeader({
         <AppText size="xl" heading weight="semibold" accessibilityRole="header">
           {name}
         </AppText>
+        {showsPrice ? (
+          <AppText
+            size="xl"
+            heading
+            weight="bold"
+            accessibilityLabel={price != null ? undefined : t("priceTable.noPrice")}
+            style={{ fontVariant: ["tabular-nums"] }}
+          >
+            {price != null ? pricing.format(price) : MISSING_PRICE_TEXT}
+          </AppText>
+        ) : null}
         {printing ? (
           <AppText size="sm" weight="medium">
             {printing}
@@ -55,17 +66,6 @@ export function CardDetailHeader({
           </AppText>
         ) : null}
         <CardDetailStatusLine statuses={statuses} />
-        {showsPrice ? (
-          <AppText
-            size="lg"
-            heading
-            weight="bold"
-            accessibilityLabel={price != null ? undefined : t("priceTable.noPrice")}
-            style={{ fontVariant: ["tabular-nums"] }}
-          >
-            {price != null ? pricing.format(price) : MISSING_PRICE_TEXT}
-          </AppText>
-        ) : null}
         {location ? (
           <View
             accessible

@@ -11,6 +11,11 @@ export function CardDetailTitleBlock({ name, printing, subtitle, price }: CardDe
       <AppText size="xl" heading weight="semibold" accessibilityRole="header">
         {name}
       </AppText>
+      {price != null ? (
+        <AppText size="xl" heading weight="bold">
+          {pricing.format(price)}
+        </AppText>
+      ) : null}
       {printing ? (
         <AppText size="sm" weight="medium">
           {printing}
@@ -19,11 +24,6 @@ export function CardDetailTitleBlock({ name, printing, subtitle, price }: CardDe
       {subtitle ? (
         <AppText size="sm" tone="secondary">
           {subtitle}
-        </AppText>
-      ) : null}
-      {price != null ? (
-        <AppText size="lg" heading weight="bold">
-          {pricing.format(price)}
         </AppText>
       ) : null}
     </View>
