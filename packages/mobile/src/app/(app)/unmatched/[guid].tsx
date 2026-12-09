@@ -1,8 +1,8 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { removeUnmatchedScans, UNMATCHED_BULK_SELECTION_MAX } from "@magic-vault/shared";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, FlatList, Pressable, View } from "react-native";
 import { PullToRefreshControl } from "@/components/ui/pull-to-refresh-control";
@@ -59,6 +59,20 @@ export default function UnmatchedCardsScreen() {
   const [isRemovingSelected, setIsRemovingSelected] = useState(false);
   const isBulkActionRunning = retry.isRetrying || isRemovingSelected;
   const allLoadedSelected = cards.length > 0 && cards.every((card) => selection.isSelected(card.scanId));
+  const isScreenFocused = useIsFocused();
+  const hasShownCards = useRef(false);
+  const isEmptied = unmatched.isSuccess && !unmatched.isFetching && total === 0;
+  const canLeaveEmptiedList = isEmptied && isScreenFocused && !isBulkActionRunning;
+  useEffect(() => {
+    if (total > 0) {
+      hasShownCards.current = true;
+      return;
+    }
+    if (!canLeaveEmptiedList || !hasShownCards.current) return;
+    hasShownCards.current = false;
+    showToast({ message: t("unmatchedCards.allResolved"), tone: "success" });
+    router.back();
+  }, [total, canLeaveEmptiedList, showToast, t]);
 
   const clear = useMutation({
     mutationFn: () => clearUnmatchedCards(guid),

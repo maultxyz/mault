@@ -4221,6 +4221,7 @@
     "hint": "These scans didn't match a card. Tap one to pick the right card, or remove it.",
     "emptyTitle": "No unmatched cards",
     "emptyDescription": "Every scan in this collection matched a card.",
+    "allResolved": "No unmatched cards left",
     "loadFailed": "Couldn't load unmatched cards",
     "identifyScan": "Identify the scan from {{scannedAt}}",
     "identifyTitle": "Identify card",

@@ -249,10 +249,7 @@
       "day": "Par jour",
       "hour": "Par heure"
     },
-    "scanTimelineSortNote": "La chronologie affiche toujours les scans les plus récents en premier.",
-    "unmatchedCount_one": "{{count}} non reconnue",
-    "unmatchedCount_other": "{{count}} non reconnues",
-    "showUnmatched": "Afficher uniquement les cartes non reconnues"
+    "scanTimelineSortNote": "La chronologie affiche toujours les scans les plus récents en premier."
   },
   "routeReason": {
     "rule": "Correspond aux règles du bac {{bin}}",

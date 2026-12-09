@@ -4221,6 +4221,7 @@
     "hint": "Ces scans ne correspondent à aucune carte. Touchez-en un pour choisir la bonne carte, ou supprimez-le.",
     "emptyTitle": "Aucune carte non reconnue",
     "emptyDescription": "Chaque scan de cette collection correspond à une carte.",
+    "allResolved": "Il ne reste aucune carte non reconnue",
     "loadFailed": "Impossible de charger les cartes non reconnues",
     "identifyScan": "Identifier le scan du {{scannedAt}}",
     "identifyTitle": "Identifier la carte",

@@ -1,11 +1,10 @@
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { useUnmatchedCardsInGrid } from "@/features/scanner/api/use-unmatched-cards-in-grid";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { UnmatchedCardsPanelProps } from "@/lib/interfaces/scanner";
 import { useUnmatchedView } from "@/features/scanner/api/use-unmatched-view";
 import { UnmatchedCardsGridDialog } from "@/features/scanner/components/unmatched-cards-grid-dialog";
+import { UnmatchedCardsInGridSwitch } from "@/features/scanner/components/unmatched-cards-in-grid-switch";
 import type { UnmatchedCard } from "@magic-vault/shared";
 import { usePersistedFlag } from "@/hooks/use-persisted-state";
 import { UNMATCHED_PANEL_EXPANDED_STORAGE_KEY } from "@/lib/constants/storage-keys";
@@ -16,7 +15,7 @@ import {
   IconPhotoOff,
   IconX,
 } from "@tabler/icons-react";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export function UnmatchedCardsPanel({
@@ -33,18 +32,17 @@ export function UnmatchedCardsPanel({
   const [gridOpen, setGridOpen] = useState(false);
   const [dialogIndex, setDialogIndex] = useState<number | null>(null);
   const unmatchedView = useUnmatchedView();
-  const inGrid = useUnmatchedCardsInGrid();
-  const inGridSwitchId = useId();
+  const { isEnabled: showsUnmatchedCardsInGrid } = useUnmatchedCardsInGrid();
   const [storedExpanded, setStoredExpanded] = usePersistedFlag(
     UNMATCHED_PANEL_EXPANDED_STORAGE_KEY,
   );
-  const isCompact = showsInGridToggle && inGrid.isEnabled;
-  const isCollapsible = !isMobile && !isCompact;
-  const expanded = !isCompact && (!isCollapsible || storedExpanded);
+  const isCollapsible = !isMobile;
+  const expanded = !isCollapsible || storedExpanded;
   if (total === 0 && cards.length === 0) {
     if (gridOpen) setGridOpen(false);
     return null;
   }
+  if (showsInGridToggle && showsUnmatchedCardsInGrid) return null;
 
   const openBrowser = (index: number | null) => {
     if (isMobile) {
@@ -156,22 +154,12 @@ export function UnmatchedCardsPanel({
           )}
         </div>
       )}
-      {showsInGridToggle && (expanded || isCompact) && (
-        <div className="flex items-center justify-between gap-2 px-3 pb-2">
-          <Label
-            htmlFor={inGridSwitchId}
-            className="text-xs font-normal text-warning-foreground"
-          >
-            {t("unmatchedCardsPanel.showInGrid")}
-          </Label>
-          <Switch
-            id={inGridSwitchId}
-            size="sm"
-            checked={inGrid.isEnabled}
-            disabled={inGrid.isLoading}
-            onCheckedChange={inGrid.setEnabled}
-          />
-        </div>
+      {showsInGridToggle && expanded && (
+        <UnmatchedCardsInGridSwitch
+          size="sm"
+          className="px-3 pb-2"
+          labelClassName="text-warning-foreground"
+        />
       )}
       {collectionGuid && (
         <>

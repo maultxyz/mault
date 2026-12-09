@@ -349,7 +349,10 @@
     "heading": "Statistiken",
     "summaryCards_one": "{{count}} Karte",
     "summaryCards_other": "{{count}} Karten",
-    "summaryRate": "{{rate}}/Std"
+    "summaryRate": "{{rate}}/Std",
+    "summaryUnmatched_one": "{{count}} nicht erkannt",
+    "summaryUnmatched_other": "{{count}} nicht erkannt",
+    "unmatched": "Nicht erkannt"
   },
   "scannerControls": {
     "scanAgain": "Erneut scannen",

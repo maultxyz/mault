@@ -249,10 +249,7 @@
       "day": "By day",
       "hour": "By hour"
     },
-    "scanTimelineSortNote": "The scan timeline always shows the newest scans first.",
-    "unmatchedCount_one": "{{count}} unmatched",
-    "unmatchedCount_other": "{{count}} unmatched",
-    "showUnmatched": "Show only unmatched cards"
+    "scanTimelineSortNote": "The scan timeline always shows the newest scans first."
   },
   "routeReason": {
     "rule": "Matched the rules for bin {{bin}}",

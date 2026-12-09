@@ -46,6 +46,7 @@ export function UnmatchedCardsBrowser({
   onRemove,
   onRemoveAll,
   onClose,
+  onEmptied,
   className,
 }: UnmatchedCardsBrowserProps) {
   const { t } = useTranslation("scanner");
@@ -79,11 +80,24 @@ export function UnmatchedCardsBrowser({
   if (data && page > pageCount) setPage(pageCount);
   const pageStart = (page - 1) * pageSize;
 
+  const leaveEmptiedView = onEmptied ?? onClose;
+
   const closeDetail = () => {
     if (openIndex != null) {
       setPage(Math.floor(openIndex / pageSize) + 1);
     }
     setOpenIndex(null);
+  };
+
+  const finishReview = (remainingCount: number) => {
+    if (remainingCount > 0 || !leaveEmptiedView) {
+      closeDetail();
+      return;
+    }
+    toast.success(t("unmatchedCardsPanel.reviewDone"), {
+      description: t("unmatchedCardsPanel.reviewDoneDescription"),
+    });
+    leaveEmptiedView();
   };
 
   const removeAll = async () => {
@@ -93,6 +107,7 @@ export function UnmatchedCardsBrowser({
     if (removedAll) {
       toast.success(t("unmatchedCardsPanel.removedAll", { count: total }));
       setPage(1);
+      leaveEmptiedView?.();
     } else {
       toast.error(t("unmatchedCardsPanel.removeAllFailed"));
     }
@@ -128,6 +143,7 @@ export function UnmatchedCardsBrowser({
     }
     await invalidateUnmatchedCards(queryClient, collectionGuid);
     setIsRemovingSelected(false);
+    if (failedCount === 0 && removedCount >= total) leaveEmptiedView?.();
   };
 
   if (openIndex != null) {
@@ -138,6 +154,7 @@ export function UnmatchedCardsBrowser({
           index={openIndex}
           onIndexChange={setOpenIndex}
           onClose={closeDetail}
+          onDone={finishReview}
           canIdentify={canIdentify}
           onRemove={onRemove}
         />

@@ -29,6 +29,10 @@ export function UnmatchedCardsGridDialog({
         canIdentify={canIdentify}
         onRemove={onRemove}
         onRemoveAll={onRemoveAll}
+        onEmptied={() => {
+          onOpenIndexChange(null);
+          onOpenChange(false);
+        }}
         className="min-h-0 overflow-y-auto border-t"
       />
     </DynamicDialog>

@@ -4221,6 +4221,7 @@
     "hint": "Diese Scans wurden keiner Karte zugeordnet. Tippe auf einen, um die richtige Karte zu wählen, oder entferne ihn.",
     "emptyTitle": "Keine nicht erkannten Karten",
     "emptyDescription": "Jeder Scan in dieser Sammlung wurde einer Karte zugeordnet.",
+    "allResolved": "Keine nicht erkannten Karten mehr übrig",
     "loadFailed": "Nicht erkannte Karten konnten nicht geladen werden",
     "identifyScan": "Scan vom {{scannedAt}} zuordnen",
     "identifyTitle": "Karte zuordnen",

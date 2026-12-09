@@ -36,6 +36,7 @@ import { formatElapsed } from "@/lib/format";
 import type { ScanStatsProps } from "@/lib/interfaces/scanner";
 import { cn } from "@/lib/utils";
 import { CollapsibleStatPanel } from "@/features/scanner/components/collapsible-stat-panel";
+import { ScanStatsUnmatchedRow } from "@/features/scanner/components/scan-stats-unmatched-row";
 import { IconRestore } from "@tabler/icons-react";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
@@ -44,8 +45,13 @@ export function ScanStats({ className, scrollable = true }: ScanStatsProps) {
   const Container = scrollable ? ScrollArea : "div";
   const { t } = useTranslation("scanner");
   const [expandedSets, setExpandedSets] = useState(false);
-  const { isTimerActive, recentScanTimes, sessionScanCount, resetSessionStats } =
-    useScannedCards();
+  const {
+    isTimerActive,
+    recentScanTimes,
+    sessionScanCount,
+    resetSessionStats,
+    unmatchedCount,
+  } = useScannedCards();
   const elapsedMs = useScanElapsedMs();
   const piScan = useSyncExternalStore(subscribePiScan, getPiScanState);
   const piLive =
@@ -132,11 +138,13 @@ export function ScanStats({ className, scrollable = true }: ScanStatsProps) {
 
   if (!stats) {
     return (
-      <div
-        data-tour="scan-stats"
-        className="rounded-card bg-card p-3 md:p-2.5 text-xs font-semibold text-foreground/70"
-      >
-        {t("scanStats.emptyState")}
+      <div data-tour="scan-stats" className="flex flex-col gap-2">
+        <div className="rounded-card bg-card p-3 md:p-2.5 text-xs font-semibold text-foreground/70">
+          {t("scanStats.emptyState")}
+        </div>
+        <div className="rounded-card bg-card empty:hidden">
+          <ScanStatsUnmatchedRow />
+        </div>
       </div>
     );
   }
@@ -151,6 +159,9 @@ export function ScanStats({ className, scrollable = true }: ScanStatsProps) {
     stats.hasPricing ? formatCompact(stats.totalValue) : null,
     cardsPerHour !== null
       ? t("scanStats.summaryRate", { rate: cardsPerHour })
+      : null,
+    unmatchedCount > 0
+      ? t("scanStats.summaryUnmatched", { count: unmatchedCount })
       : null,
   ]
     .filter(Boolean)
@@ -272,6 +283,7 @@ export function ScanStats({ className, scrollable = true }: ScanStatsProps) {
               </StatCard>
             ))}
           </div>
+          <ScanStatsUnmatchedRow />
           {stats.mostValuable && (
             <div className="border-t border-border p-3">
               <p className="text-xs text-foreground/70">

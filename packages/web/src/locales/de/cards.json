@@ -249,10 +249,7 @@
       "day": "Nach Tag",
       "hour": "Nach Stunde"
     },
-    "scanTimelineSortNote": "Die Scan-Zeitachse zeigt immer die neuesten Scans zuerst.",
-    "unmatchedCount_one": "{{count}} nicht erkannt",
-    "unmatchedCount_other": "{{count}} nicht erkannt",
-    "showUnmatched": "Nur nicht erkannte Karten anzeigen"
+    "scanTimelineSortNote": "Die Scan-Zeitachse zeigt immer die neuesten Scans zuerst."
   },
   "routeReason": {
     "rule": "Passte zu den Regeln von Fach {{bin}}",

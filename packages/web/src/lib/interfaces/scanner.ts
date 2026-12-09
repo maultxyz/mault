@@ -1036,6 +1036,17 @@ export interface UnmatchedCardsInGridSetting {
   setEnabled: (isEnabled: boolean) => void;
 }
 
+export interface UnmatchedCardsInGridSwitchProps {
+  size?: "sm" | "default";
+  className?: string;
+  labelClassName?: string;
+}
+
+export interface UnmatchedCardsFilterActionsProps {
+  count: number;
+  onViewAll: () => void;
+}
+
 export interface UnmatchedCardsPanelProps {
   cards: UnmatchedCard[];
   total: number;
@@ -1065,6 +1076,7 @@ export interface UnmatchedCardsBrowserProps {
   onRemove?: (scanId: string) => Promise<boolean>;
   onRemoveAll?: () => Promise<boolean>;
   onClose?: () => void;
+  onEmptied?: () => void;
   className?: string;
 }
 
@@ -1096,6 +1108,7 @@ export interface UnmatchedCardDetailProps {
   index: number;
   onIndexChange: (index: number) => void;
   onClose: () => void;
+  onDone: (remainingCount: number) => void;
   canIdentify: boolean;
   onRemove?: (scanId: string) => Promise<boolean>;
 }
