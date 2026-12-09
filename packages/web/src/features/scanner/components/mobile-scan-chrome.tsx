@@ -381,7 +381,7 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
               onClick={() => (activeCollection ? setTargetOpen(true) : openCollections(null))}
               className={cn(
                 MOBILE_SCAN_TEXT_ROW_CLASS,
-                "min-h-11 flex-1 font-heading text-lg font-semibold",
+                "min-h-11 flex-1 font-heading text-base font-semibold",
               )}
             >
               <span className="truncate">{targetSummary}</span>
@@ -411,18 +411,15 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
               <IconDots className="size-5" />
             </button>
           </div>
-          {activeCollection && !isRemoveModeActive && <MobileScanSessionChips />}
-          {activeCollection && (
-            <MobileScanBuyChip
-              collectionGuid={activeCollection.guid}
-              isRemoveModeActive={isRemoveModeActive}
-            />
-          )}
-          <div className="flex justify-center">
+          <div className="flex flex-wrap items-center gap-2">
+            {activeCollection && !isRemoveModeActive && <MobileScanSessionChips />}
             <span
               role="status"
               aria-live="polite"
-              className={cn(MOBILE_SCAN_TEXT_ROW_CLASS, "pointer-events-none text-xs font-medium")}
+              className={cn(
+                MOBILE_SCAN_TEXT_ROW_CLASS,
+                "pointer-events-none min-w-28 flex-1 justify-end text-right text-xs font-medium",
+              )}
             >
               {phaseDotClassName && (
                 <span
@@ -430,9 +427,15 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
                   className={cn("size-2 shrink-0 rounded-full", phaseDotClassName)}
                 />
               )}
-              <span className="truncate">{statusText}</span>
+              <span className="line-clamp-2">{statusText}</span>
             </span>
           </div>
+          {activeCollection && (
+            <MobileScanBuyChip
+              collectionGuid={activeCollection.guid}
+              isRemoveModeActive={isRemoveModeActive}
+            />
+          )}
           <div role="status" aria-live="polite">
             <MobileScanNoticeStack notices={notices} />
           </div>

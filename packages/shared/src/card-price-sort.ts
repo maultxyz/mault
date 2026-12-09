@@ -1,4 +1,5 @@
 import {
+  CARD_PRICE_CHANGE_AMOUNT_SORT_FIELD,
   CARD_PRICE_CHANGE_SORT_FIELD,
   CARD_PRICE_FIELD_PATTERN,
   CARD_PRICE_SORT_CURRENCIES,
@@ -6,6 +7,7 @@ import {
   CARD_PRICE_SORT_FIELD_ROOT,
   EUR_CARD_PRICE_FIELD_PATTERN,
 } from "./constants/card-price-sort.constant";
+import { CARD_DUPLICATES_SORT_FIELD } from "./constants/collection-cards.constant";
 import { PRICE_SOURCE_FIELDS } from "./constants/price-source.constant";
 import { SORTABLE_FIELD_TYPES } from "./constants/sort-bins.constant";
 import type {
@@ -76,7 +78,32 @@ export function cardSortableFields(
       operators: [],
     });
   }
+  if (labels.priceChangeAmount) {
+    priceSortFields.push({
+      field: CARD_PRICE_CHANGE_AMOUNT_SORT_FIELD,
+      path: CARD_PRICE_CHANGE_AMOUNT_SORT_FIELD,
+      label: labels.priceChangeAmount,
+      type: "numeric",
+      operators: [],
+    });
+  }
   const otherFields = sortable.filter((field) => !isCardPriceField(field));
   const insertAt = firstPriceFieldIndex === -1 ? otherFields.length : firstPriceFieldIndex;
-  return [...otherFields.slice(0, insertAt), ...priceSortFields, ...otherFields.slice(insertAt)];
+  const duplicatesSortFields: FieldMeta[] = labels.duplicates
+    ? [
+        {
+          field: CARD_DUPLICATES_SORT_FIELD,
+          path: CARD_DUPLICATES_SORT_FIELD,
+          label: labels.duplicates,
+          type: "numeric",
+          operators: [],
+        },
+      ]
+    : [];
+  return [
+    ...otherFields.slice(0, insertAt),
+    ...priceSortFields,
+    ...otherFields.slice(insertAt),
+    ...duplicatesSortFields,
+  ];
 }

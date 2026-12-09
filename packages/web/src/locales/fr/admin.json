@@ -1001,7 +1001,7 @@
       },
       "gridPriceChange": {
         "name": "Variation de prix dans les grilles",
-        "description": "Les grilles de cartes affichent, à côté du prix actuel, l'évolution du prix de chaque exemplaire depuis son scan (vert en hausse, rouge en baisse, avec un signe + ou -). Le survol affiche le prix au scan, et le menu de tri propose Variation de prix depuis le scan (en pourcentage, cartes sans prix au scan en dernier). Grilles des collections et du stockage sur le web (ordinateur et mobile) et dans l'app mobile."
+        "description": "Les grilles de cartes affichent, à côté du prix actuel, l'évolution du prix de chaque exemplaire depuis son scan (vert en hausse, rouge en baisse, avec un signe + ou -). Le survol affiche le prix au scan, et le menu de tri propose Variation de prix depuis le scan en pourcentage et en montant (cartes sans prix au scan en dernier). Grilles des collections et du stockage sur le web (ordinateur et mobile) et dans l'app mobile."
       },
       "lookingForList": {
         "name": "Liste de recherche",
@@ -1030,6 +1030,10 @@
       "organizationMembershipLimit": {
         "name": "Limite d'appartenance aux organisations",
         "description": "Chaque membre peut utiliser autant d'organisations hors de l'offre Business que la limite Appartenances aux organisations des offres le permet (une par défaut), plus un nombre illimité d'organisations Business. Les organisations au-delà de la limite restent verrouillées pour ce membre jusqu'à leur passage à Business, et les appartenances utilisées avant l'activation du flag continuent de fonctionner. Web ordinateur et mobile, l'application mobile et l'hôte Pi."
+      },
+      "duplicatesSort": {
+        "name": "Trier par doublons",
+        "description": "Le menu de tri des grilles de collection gagne Doublons, qui classe les cartes selon le nombre d'exemplaires partageant la même impression, la même finition, le même tampon, le même état et la même langue (le nombre affiché sur une tuile groupée), compté dans la recherche et les filtres en cours. Les cartes au même nombre sont classées par nom. Web sur ordinateur et mobile ainsi que l'application mobile ; les listes de rangement ne sont pas incluses."
       }
     }
   },

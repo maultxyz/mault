@@ -59,13 +59,13 @@
     "subtitle": "Mault scanne chaque carte, la reconnaît à partir de l'image et la dépose dans le bon bac, puis garde la trace de son emplacement et de sa valeur."
   },
   "customPcbGroupBuy": {
-    "eyebrow": "Achat groupé",
+    "eyebrow": "Achat groupé : objectif atteint",
     "title": "Circuit imprimé dédié au trieur",
     "description": "Une seule carte qui remplace l'essentiel du câblage : moins de pièces à acheter et moins de connexions à rater. Précommandez-la et elle sera expédiée dès la fabrication des cartes.",
     "preOrderLabel": "Précommande",
-    "goalLabel": "Objectif",
-    "refundNote": "Les cartes ne seront fabriquées que si les précommandes atteignent {{goal}}. Si l'objectif n'est pas atteint, tout le monde est intégralement remboursé.",
-    "cta": "Rejoindre l'achat groupé",
+    "goalLabel": "Objectif atteint",
+    "goalReachedNote": "L'achat groupé a atteint son objectif de {{goal}} : les cartes seront donc fabriquées. Vous pouvez toujours en précommander une, elle sera expédiée avec les autres.",
+    "cta": "Précommander une carte",
     "replacesHeading": "Elle remplace",
     "replacedParts": [
       "La carte pilote de servos PCA9685",

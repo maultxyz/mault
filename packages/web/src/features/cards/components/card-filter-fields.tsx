@@ -12,7 +12,6 @@ import {
   IconCoins,
   IconDownload,
   IconHelpCircle,
-  IconQuestionMark,
   IconTag,
   IconTagStarred,
   IconX,
@@ -34,6 +33,7 @@ import {
 } from "@magic-vault/shared";
 import type { CardFilterFieldsProps } from "@/lib/interfaces/cards";
 import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
+import { UnmatchedCardsFilterActions } from "@/features/scanner/components/unmatched-cards-filter-actions";
 
 function isMarketplaceListingFilter(
   filters: CardFilters,
@@ -402,19 +402,10 @@ export function CardFilterFields({
           <p className="text-xs font-medium text-foreground/70 mb-1.5 max-md:mb-2 max-md:text-sm max-md:font-semibold max-md:text-foreground">
             {t("cardFilterPopover.unmatched")}
           </p>
-          <button
-            type="button"
-            title={t("cardToolbar.showUnmatched")}
-            onClick={onShowUnmatched}
-            className={cn(
-              chipBase,
-              chipInactive,
-              "flex items-center gap-1.5 px-2 h-7 max-md:h-9 max-md:px-3",
-            )}
-          >
-            <IconQuestionMark className="size-3.5 text-destructive" />
-            {t("cardToolbar.unmatchedCount", { count: unmatchedCount })}
-          </button>
+          <UnmatchedCardsFilterActions
+            count={unmatchedCount}
+            onViewAll={onShowUnmatched}
+          />
         </div>
       )}
 

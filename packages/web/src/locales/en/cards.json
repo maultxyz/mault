@@ -118,12 +118,8 @@
       "language": "Language"
     },
     "copyOf": "Copy {{index}} of {{count}}",
-    "thisCopy": "This copy",
     "finish": "Finish",
-    "copy": "Copy",
-    "copyNumber": "{{index}} of {{count}}",
     "location": "Location",
-    "noTags": "None",
     "needsReview": "Needs review",
     "noPrice": "No price",
     "openImage": "Open image",
@@ -218,8 +214,10 @@
     "priceSort": {
       "usd": "Price (USD)",
       "eur": "Price (EUR)",
-      "change": "Price change since scan"
+      "change": "Price change since scan (%)",
+      "changeAmount": "Price change since scan (amount)"
     },
+    "duplicatesSort": "Duplicates",
     "deselectAll": "Deselect all",
     "selectAll": "Select all",
     "gridView": "Grid view",
@@ -251,10 +249,7 @@
       "day": "By day",
       "hour": "By hour"
     },
-    "scanTimelineSortNote": "The scan timeline always shows the newest scans first.",
-    "unmatchedCount_one": "{{count}} unmatched",
-    "unmatchedCount_other": "{{count}} unmatched",
-    "showUnmatched": "Show only unmatched cards"
+    "scanTimelineSortNote": "The scan timeline always shows the newest scans first."
   },
   "routeReason": {
     "rule": "Matched the rules for bin {{bin}}",

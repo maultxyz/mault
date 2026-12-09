@@ -156,6 +156,15 @@ export interface CardAttributeBadgeMenuProps {
   className?: string;
 }
 
+export interface CardAttributeChipProps {
+  label: string;
+  accessibleName?: string;
+  icon?: ReactNode;
+  className?: string;
+  disabled?: boolean;
+  onClick?: () => void;
+}
+
 export interface CardPrintingsSectionProps {
   card: PlayingCard;
   game: CatalogGame;
@@ -746,7 +755,7 @@ export interface CardTagsMenuProps {
   isReviewed?: boolean;
   isAutoReviewed?: boolean;
   wasCorrected?: boolean;
-  showsAsListRow: boolean;
+  showsAsChip: boolean;
 }
 
 export interface CardDetailPanelProps {
@@ -931,6 +940,7 @@ export interface CardGridLocationState {
 
 export interface CardQueryStateOptions {
   persistsSearchAndSortInUrl?: boolean;
+  offersDuplicatesSort?: boolean;
 }
 
 export interface DebouncedSearchParamTextOptions {

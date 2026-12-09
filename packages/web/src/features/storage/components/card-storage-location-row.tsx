@@ -11,7 +11,12 @@ import {
   STORAGE_PATH,
 } from "@/lib/constants/storage";
 import type { CardStorageLocationRowProps } from "@/lib/interfaces/storage";
-import { IconArrowUpRight, IconBox, IconBoxOff } from "@tabler/icons-react";
+import {
+  IconArrowUpRight,
+  IconBox,
+  IconBoxOff,
+  IconStack2,
+} from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -39,8 +44,8 @@ export function CardStorageLocationRow({
   if (!location) {
     return binNumber != null ? (
       <MobileListRow
-        label={tCards("cardDetailPanel.location")}
-        value={tCards("scannedCardItem.bin", { number: binNumber })}
+        icon={<IconStack2 />}
+        label={tCards("scannedCardItem.bin", { number: binNumber })}
       />
     ) : null;
   }
@@ -50,8 +55,8 @@ export function CardStorageLocationRow({
   return (
     <>
       <MobileListRow
-        label={tCards("cardDetailPanel.location")}
-        value={t("cardLocation.value", { name: location.name, position })}
+        icon={<IconBox />}
+        label={t("cardLocation.value", { name: location.name, position })}
         onClick={() => setActionsOpen(true)}
       />
       <CardDetailActionsSheet

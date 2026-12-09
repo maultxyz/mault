@@ -1,4 +1,3 @@
-import { EmptyState } from "@/components/empty-state";
 import { HotkeyHint } from "@/components/hotkey-hint";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
@@ -21,7 +20,6 @@ import type { UnmatchedCardDetailProps } from "@/lib/interfaces/scanner";
 import { toast } from "@/lib/toast";
 import { UNMATCHED_PAGE_SIZE, type PlayingCard } from "@magic-vault/shared";
 import {
-  IconChecks,
   IconChevronDown,
   IconChevronUp,
   IconPlayerSkipForward,
@@ -30,7 +28,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { appLocale } from "@/lib/format";
 
@@ -39,6 +37,7 @@ export function UnmatchedCardDetail({
   index,
   onIndexChange,
   onClose,
+  onDone,
   canIdentify,
   onRemove,
 }: UnmatchedCardDetailProps) {
@@ -58,6 +57,12 @@ export function UnmatchedCardDetail({
     ? (data.cards[index % UNMATCHED_PAGE_SIZE] ?? null)
     : null;
   const isDone = isCurrent && index >= total;
+  const hasReportedDone = useRef(false);
+  useEffect(() => {
+    if (!isDone || hasReportedDone.current) return;
+    hasReportedDone.current = true;
+    onDone(total);
+  }, [isDone, total, onDone]);
   const showsBackSide =
     !!entry?.capturedBackImageUrl && backSideScanId === entry.scanId;
   const toggleSideLabel = showsBackSide
@@ -143,19 +148,7 @@ export function UnmatchedCardDetail({
       </div>
 
       <div className="@container flex flex-1 flex-col gap-6 md:gap-2 p-6">
-        {isDone ? (
-          <EmptyState
-            icon={IconChecks}
-            title={t("unmatchedCardsPanel.reviewDone")}
-            description={t("unmatchedCardsPanel.reviewDoneDescription")}
-            action={
-              <Button variant="outline" onClick={onClose}>
-                {t("unmatchedCardsPanel.backToGrid")}
-              </Button>
-            }
-            className="flex-1"
-          />
-        ) : !entry ? (
+        {!entry ? (
           <>
             <div className="flex min-w-0 flex-col gap-1.5">
               <Skeleton className="h-4 w-48 rounded-sm" />

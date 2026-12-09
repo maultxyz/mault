@@ -118,12 +118,8 @@
       "language": "Sprache"
     },
     "copyOf": "Exemplar {{index}} von {{count}}",
-    "thisCopy": "Dieses Exemplar",
     "finish": "Veredelung",
-    "copy": "Exemplar",
-    "copyNumber": "{{index}} von {{count}}",
     "location": "Ort",
-    "noTags": "Keine",
     "needsReview": "Zu prüfen",
     "noPrice": "Kein Preis",
     "openImage": "Bild öffnen",
@@ -218,8 +214,10 @@
     "priceSort": {
       "usd": "Preis (USD)",
       "eur": "Preis (EUR)",
-      "change": "Preisänderung seit Scan"
+      "change": "Preisänderung seit Scan (%)",
+      "changeAmount": "Preisänderung seit Scan (Betrag)"
     },
+    "duplicatesSort": "Duplikate",
     "deselectAll": "Alle abwählen",
     "selectAll": "Alle auswählen",
     "gridView": "Rasteransicht",
@@ -251,10 +249,7 @@
       "day": "Nach Tag",
       "hour": "Nach Stunde"
     },
-    "scanTimelineSortNote": "Die Scan-Zeitachse zeigt immer die neuesten Scans zuerst.",
-    "unmatchedCount_one": "{{count}} nicht erkannt",
-    "unmatchedCount_other": "{{count}} nicht erkannt",
-    "showUnmatched": "Nur nicht erkannte Karten anzeigen"
+    "scanTimelineSortNote": "Die Scan-Zeitachse zeigt immer die neuesten Scans zuerst."
   },
   "routeReason": {
     "rule": "Passte zu den Regeln von Fach {{bin}}",

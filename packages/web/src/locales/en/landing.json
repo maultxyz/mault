@@ -59,13 +59,13 @@
     "subtitle": "Mault scans every card, recognizes it from the picture and drops it into the right bin, then keeps track of where it lives and what it's worth."
   },
   "customPcbGroupBuy": {
-    "eyebrow": "Group buy",
+    "eyebrow": "Group buy: goal reached",
     "title": "Custom sorter PCB",
     "description": "One board that replaces most of the wiring in a build, so there are fewer parts to buy and fewer connections to get wrong. Pre-order one and it ships when the boards are made.",
     "preOrderLabel": "Pre-order",
-    "goalLabel": "Goal",
-    "refundNote": "The boards are made only if pre-orders reach {{goal}}. If we don't reach the goal, everyone is refunded in full.",
-    "cta": "Join the group buy",
+    "goalLabel": "Goal reached",
+    "goalReachedNote": "The group buy reached its {{goal}} goal, so the boards will be made. You can still pre-order one, and it ships with the rest.",
+    "cta": "Pre-order a board",
     "replacesHeading": "It replaces",
     "replacedParts": [
       "The PCA9685 servo driver board",

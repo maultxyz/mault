@@ -1514,7 +1514,9 @@
       "descending": "{{field}}, descending",
       "priceUsd": "Price (USD)",
       "priceEur": "Price (EUR)",
-      "priceChange": "Price change since scan"
+      "priceChange": "Price change since scan (%)",
+      "priceChangeAmount": "Price change since scan (amount)",
+      "duplicates": "Duplicates"
     },
     "actions": {
       "copies_one": "{{count}} copy",
@@ -1608,10 +1610,8 @@
       "cancel": "Keep current card"
     },
     "thisScan": "This scan",
-    "thisCopy": "This copy",
     "finish": "Finish",
-    "copy": "Copy",
-    "copyOf": "{{index}} of {{count}}",
+    "copyOf": "Copy {{index}} of {{count}}",
     "location": "Location",
     "noTags": "None",
     "viewerScan": "Your scan",
@@ -4221,6 +4221,7 @@
     "hint": "These scans didn't match a card. Tap one to pick the right card, or remove it.",
     "emptyTitle": "No unmatched cards",
     "emptyDescription": "Every scan in this collection matched a card.",
+    "allResolved": "No unmatched cards left",
     "loadFailed": "Couldn't load unmatched cards",
     "identifyScan": "Identify the scan from {{scannedAt}}",
     "identifyTitle": "Identify card",

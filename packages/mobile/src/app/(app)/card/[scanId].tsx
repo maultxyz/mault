@@ -85,6 +85,7 @@ import { CardDetailArt, CardImageFrame } from "@/features/cards/components/card-
 import { CardImageViewer } from "@/components/cards/card-image-viewer";
 import { CardActivityTimeline } from "@/features/cards/components/card-activity-timeline";
 import { CardDetailInfoSections } from "@/features/cards/components/card-detail-info-sections";
+import { CardAttributeChip } from "@/features/cards/components/card-attribute-chip";
 import { CardDetailHeader } from "@/features/cards/components/card-detail-header";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
 import { setCardAcquisitionCost } from "@/features/business/api/card-cost";
@@ -594,17 +595,20 @@ export default function CardDetailScreen() {
     router.back();
   };
 
-  const storageSlot = storage.data ? formatStorageSlot(storage.data.position, storage.data.batchSize) : null;
-  const headerLocation: CardDetailHeaderLocation | null =
-    storage.data && storageSlot
-      ? {
-          icon: "storage",
-          label: `${storage.data.name} · ${t("storage.position", { position: storageSlot })}`,
-          accessibilityLabel: t("storage.storedIn", { name: storage.data.name, position: storageSlot }),
-        }
-      : entry?.binNumber != null && !entry.isBinEmptied
-        ? { icon: "sorter", label: t("cards.bin", { number: entry.binNumber }) }
-        : null;
+  const storedLocation = storage.data
+    ? { name: storage.data.name, slot: formatStorageSlot(storage.data.position, storage.data.batchSize) }
+    : null;
+  const binNumberWhileInBin =
+    !storedLocation && entry?.binNumber != null && !entry.isBinEmptied ? entry.binNumber : null;
+  const headerLocation: CardDetailHeaderLocation | null = storedLocation
+    ? {
+        icon: "storage",
+        label: `${storedLocation.name} · ${t("storage.position", { position: storedLocation.slot })}`,
+        accessibilityLabel: t("storage.storedIn", { name: storedLocation.name, position: storedLocation.slot }),
+      }
+    : binNumberWhileInBin != null
+      ? { icon: "sorter", label: t("cards.bin", { number: binNumberWhileInBin }) }
+      : null;
   const openStorageLocation = () => {
     if (!storage.data) return;
     router.back();
@@ -630,6 +634,9 @@ export default function CardDetailScreen() {
       ]
     : [];
   const copyPosition = position.data?.entry.scanId === scanId ? position.data : null;
+  const copyLabel = copyPosition
+    ? t("cardDetail.copyOf", { index: copyPosition.copyIndex + 1, count: copyPosition.copyCount })
+    : "";
   const tagsValue = tagsSet.length > 0 ? tagsSet.map(setTagName).join(", ") : t("cardDetail.noTags");
 
   const bottomActions = editing ? (
@@ -873,28 +880,72 @@ export default function CardDetailScreen() {
           <CardDetailSkeleton variant="copy" />
         ) : (
           <>
-            <CardDetailHeader
-              name={card?.name ?? t("cardDetail.fallbackTitle")}
-              printing={printing}
-              subtitle={cardDetailSubtitle}
-              price={price}
-              showsPrice={!!card}
-              location={headerLocation}
-              statuses={statuses}
-              thumbnail={
-                reviewMode || !card
-                  ? null
-                  : {
-                      imageUrl: referenceSources.imageUrl ?? frontCapturedUrl ?? null,
-                      placeholderUrl: referenceSources.imageUrl ? referenceSources.placeholderUrl : null,
-                      accessibilityLabel: card.name,
-                      onPress:
-                        allViewerImages.length > 0
-                          ? () => openImageViewerAt(referenceSources.imageUrl ?? frontCapturedUrl)
-                          : undefined,
-                    }
-              }
-            />
+            <View style={{ gap: SPACING.md }}>
+              <CardDetailHeader
+                name={card?.name ?? t("cardDetail.fallbackTitle")}
+                printing={printing}
+                subtitle={cardDetailSubtitle}
+                price={price}
+                showsPrice={!!card}
+                location={headerLocation}
+                statuses={statuses}
+                thumbnail={
+                  reviewMode || !card
+                    ? null
+                    : {
+                        imageUrl: referenceSources.imageUrl ?? frontCapturedUrl ?? null,
+                        placeholderUrl: referenceSources.imageUrl ? referenceSources.placeholderUrl : null,
+                        accessibilityLabel: card.name,
+                        onPress:
+                          allViewerImages.length > 0
+                            ? () => openImageViewerAt(referenceSources.imageUrl ?? frontCapturedUrl)
+                            : undefined,
+                      }
+                }
+              />
+              {entry ? (
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}>
+                  <CardAttributeChip
+                    label={t(`cardDetail.conditions.${draftCondition}`)}
+                    accessibilityLabel={`${t("cardDetail.condition")}: ${t(`cardDetail.conditions.${draftCondition}`)}`}
+                    onPress={() => setSheet("condition")}
+                  />
+                  <CardAttributeChip
+                    label={draftFoil ?? t("cardDetail.foilNone")}
+                    accessibilityLabel={`${t("cardDetail.finish")}: ${draftFoil ?? t("cardDetail.foilNone")}`}
+                    icon={draftFoil ? "sparkles" : undefined}
+                    onPress={() => setSheet("foil")}
+                  />
+                  <CardAttributeChip
+                    label={LANGUAGE_LABELS[draftLanguage] ?? draftLanguage}
+                    accessibilityLabel={`${t("cardDetail.language")}: ${LANGUAGE_LABELS[draftLanguage] ?? draftLanguage}`}
+                    accessibilityHint={languageUnavailableMessage ?? undefined}
+                    onPress={() => setSheet("language")}
+                  />
+                  {stampOptions.length > 0 ? (
+                    <CardAttributeChip
+                      label={draftStamp ?? stampNoneLabel}
+                      accessibilityLabel={`${stampLabel}: ${draftStamp ?? stampNoneLabel}`}
+                      onPress={() => setSheet("stamp")}
+                    />
+                  ) : null}
+                  <CardAttributeChip
+                    label={tagsSet.length > 0 ? tagsValue : t("cardTags.title")}
+                    accessibilityLabel={`${t("cardTags.title")}: ${tagsValue}`}
+                    disabled={toggleTag.isPending}
+                    onPress={() => setSheet("tags")}
+                  />
+                  {copyPosition && copyPosition.copyCount > 1 ? (
+                    <CardAttributeChip label={copyLabel} accessibilityLabel={copyLabel} />
+                  ) : null}
+                </View>
+              ) : null}
+              {languageUnavailableMessage ? (
+                <AppText size="xs" tone="destructive" accessibilityRole="alert" accessibilityLiveRegion="assertive">
+                  {languageUnavailableMessage}
+                </AppText>
+              ) : null}
+            </View>
             {entry && card?.isMissingFromCatalog ? (
               <Callout
                 tone="warning"
@@ -1042,74 +1093,6 @@ export default function CardDetailScreen() {
               </View>
             ) : null}
 
-            {entry ? (
-              <View style={{ gap: SPACING.sm }}>
-                <SectionHeader title={t("cardDetail.thisCopy")} />
-                <ListGroup>
-                  <ListRow
-                    title={t("cardDetail.condition")}
-                    value={t(`cardDetail.conditions.${draftCondition}`)}
-                    onPress={() => setSheet("condition")}
-                  />
-                  <ListRow
-                    title={t("cardDetail.finish")}
-                    value={draftFoil ?? t("cardDetail.foilNone")}
-                    onPress={() => setSheet("foil")}
-                  />
-                  <ListRow
-                    title={t("cardDetail.language")}
-                    value={LANGUAGE_LABELS[draftLanguage] ?? draftLanguage}
-                    accessibilityHint={languageUnavailableMessage ?? undefined}
-                    onPress={() => setSheet("language")}
-                  />
-                  {stampOptions.length > 0 ? (
-                    <ListRow title={stampLabel} value={draftStamp ?? stampNoneLabel} onPress={() => setSheet("stamp")} />
-                  ) : null}
-                  {copyPosition && copyPosition.copyCount > 1 ? (
-                    <ListRow
-                      title={t("cardDetail.copy")}
-                      value={t("cardDetail.copyOf", { index: copyPosition.copyIndex + 1, count: copyPosition.copyCount })}
-                    />
-                  ) : null}
-                  {storage.data && storageSlot ? (
-                    <ListRow
-                      title={t("cardDetail.location")}
-                      value={`${storage.data.name} · ${t("storage.position", { position: storageSlot })}`}
-                      valueAccessibilityLabel={t("storage.storedIn", { name: storage.data.name, position: storageSlot })}
-                      onPress={openStorageLocation}
-                    />
-                  ) : entry.binNumber != null && !entry.isBinEmptied ? (
-                    <ListRow title={t("cardDetail.location")} value={t("cards.bin", { number: entry.binNumber })} />
-                  ) : null}
-                  <ListRow
-                    title={t("cardTags.title")}
-                    value={tagsValue}
-                    disabled={toggleTag.isPending}
-                    onPress={() => setSheet("tags")}
-                  />
-                  {listedOnMarketplaces.map(({ marketplace, listedAt }) => {
-                    const listingUrl = card ? marketplaceSellerListingUrl(marketplace.key, card) : null;
-                    return (
-                      <ListRow
-                        key={marketplace.key}
-                        title={t("cards.listedOnMarketplace", { marketplace: marketplace.name })}
-                        value={formatDateTime(listedAt, i18n.language)}
-                        accessibilityHint={
-                          listingUrl ? t("cards.openMarketplaceListing", { marketplace: marketplace.name }) : undefined
-                        }
-                        onPress={listingUrl ? () => void Linking.openURL(listingUrl) : undefined}
-                      />
-                    );
-                  })}
-                </ListGroup>
-                {languageUnavailableMessage ? (
-                  <AppText size="xs" tone="destructive" accessibilityRole="alert" accessibilityLiveRegion="assertive">
-                    {languageUnavailableMessage}
-                  </AppText>
-                ) : null}
-              </View>
-            ) : null}
-
             {card ? (
               <CardDetailInfoSections
                 card={card}
@@ -1147,13 +1130,75 @@ export default function CardDetailScreen() {
                         ) : null
                       }
                     />
-            
+                  ) : null
+                }
+                afterPriceDetails={
+                  entry && listedOnMarketplaces.length > 0 ? (
+                    <ListGroup>
+                      {listedOnMarketplaces.map(({ marketplace, listedAt }) => {
+                        const listingUrl = marketplaceSellerListingUrl(marketplace.key, card);
+                        return (
+                          <ListRow
+                            key={marketplace.key}
+                            icon="store"
+                            title={t("cards.listedOnMarketplace", { marketplace: marketplace.name })}
+                            value={formatDateTime(listedAt, i18n.language)}
+                            accessibilityHint={
+                              listingUrl ? t("cards.openMarketplaceListing", { marketplace: marketplace.name }) : undefined
+                            }
+                            onPress={listingUrl ? () => void Linking.openURL(listingUrl) : undefined}
+                          />
+                        );
+                      })}
+                    </ListGroup>
                   ) : null
                 }
               />
             ) : null}
 
-            {hasScanOrigin || entry?.binNumber != null || (entry && origin.isLoading) ? (
+            {entry && (storedLocation || binNumberWhileInBin != null || canMoveToLocation) ? (
+              <CollapsibleSection title={t("cardDetail.location")} initiallyOpen>
+                <ListGroup>
+                  {storedLocation ? (
+                    <ListRow
+                      icon="storage"
+                      title={storedLocation.name}
+                      value={t("storage.position", { position: storedLocation.slot })}
+                      valueAccessibilityLabel={t("storage.storedIn", {
+                        name: storedLocation.name,
+                        position: storedLocation.slot,
+                      })}
+                      onPress={openStorageLocation}
+                    />
+                  ) : binNumberWhileInBin != null ? (
+                    <ListRow icon="sorter" title={t("cards.bin", { number: binNumberWhileInBin })} />
+                  ) : null}
+                  {canMoveToLocation ? (
+                    <ListRow
+                      icon="transfer"
+                      title={storedLocation ? t("storage.moveToOtherLocation") : t("storage.moveToLocation")}
+                      disabled={moveToLocation.isPending}
+                      onPress={() => setSheet("location")}
+                    />
+                  ) : null}
+                </ListGroup>
+                {binNumberWhileInBin != null ? (
+                  <Surface style={{ gap: SPACING.sm }}>
+                    <AppText size="sm" weight="medium" tone="secondary">
+                      {t("cardDetail.binLocation")}
+                    </AppText>
+                    <BinLocationDiagram binNumber={binNumberWhileInBin} />
+                    {routeReasonMessage ? (
+                      <AppText size="sm" tone="secondary">
+                        {t(`cards.routeReason.${routeReasonMessage.key}`, routeReasonMessage.values)}
+                      </AppText>
+                    ) : null}
+                  </Surface>
+                ) : null}
+              </CollapsibleSection>
+            ) : null}
+
+            {hasScanOrigin || (entry && origin.isLoading) ? (
               <CollapsibleSection title={t("cardDetail.thisScan")}>
                 {origin.data && hasScanOrigin ? (
                   <ListGroup>
@@ -1179,19 +1224,6 @@ export default function CardDetailScreen() {
                       />
                     ) : null}
                   </ListGroup>
-                ) : null}
-                {entry?.binNumber != null ? (
-                  <Surface style={{ gap: SPACING.sm }}>
-                    <AppText size="sm" weight="medium" tone="secondary">
-                      {t("cardDetail.binLocation")}
-                    </AppText>
-                    <BinLocationDiagram binNumber={entry.binNumber} />
-                    {routeReasonMessage ? (
-                      <AppText size="sm" tone="secondary">
-                        {t(`cards.routeReason.${routeReasonMessage.key}`, routeReasonMessage.values)}
-                      </AppText>
-                    ) : null}
-                  </Surface>
                 ) : null}
               </CollapsibleSection>
             ) : null}

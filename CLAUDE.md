@@ -199,6 +199,7 @@ pnpm + Turborepo, one root `.env`:
 - `collection_cards.card` is a slim scan-time copy referencing `cards` by `(game, lang, card_id)`, not a foreign key. Write through `toSavedCardSnapshots`; every read returning cards goes through `hydrateSavedScans`/`hydrateSavedCards`. It keeps its saved prices (`pricesAtScan`): never refresh prices inside it.
 - SQL over many collection rows reads generated `card_*` columns, never `cc.card ->> ...`; catalog fields come via `cardCatalogJoinSql`. Long lists page on the server.
 - Grids and storage lists filter through `CardFilters`/`cardFilterSql`; price filters use `scannedCardPriceSql`, so they throw without pricing.
+- The duplicates sort (`$duplicates`, flag `duplicatesSort`, collection grids only) orders by the copy count of the grouped-tile key within the filtered rows: ranked lists count it in an inner select (window functions can't nest), and lists ranking by `cardSortKeySql` alone (storage) ignore it.
 - Searches default to the collection's language (`cardSearchLanguageOrCollectionDefault`; `lang=all` searches every language).
 - `matchesEnglishCardNameSql`'s `IN (subquery)` must never share an `OR` with indexed matches (forces a sequential scan): add it as its own `UNION ALL` branch restricted to `lang = ANY` the game's non-English languages.
 - Moving cards between collections is same-game only and clears `bin_number`.

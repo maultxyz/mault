@@ -8,6 +8,8 @@ export const PAGE_SIZE_OPTIONS: readonly number[] = [25, 50, 75, 100];
 
 export const DEFAULT_CARD_SORT = "scan-desc";
 
+export const CARD_DUPLICATES_SORT_FIELD = "$duplicates";
+
 export const EMPTY_CARD_FILTERS: CardFilters = {
   colors: [],
   rarities: [],

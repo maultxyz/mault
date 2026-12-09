@@ -1001,7 +1001,7 @@
       },
       "gridPriceChange": {
         "name": "Preisänderung in Rastern",
-        "description": "Kartenraster zeigen neben dem aktuellen Preis, wie stark sich der Preis jeder Kopie seit dem Scan verändert hat (grün steigend, rot fallend, mit + oder -). Beim Überfahren erscheint der Preis beim Scan, und das Sortiermenü erhält Preisänderung seit Scan (nach Prozent, Karten ohne Scanpreis zuletzt). Sammlungs- und Lagerraster im Web auf Desktop und Mobilgeräten sowie in der mobilen App."
+        "description": "Kartenraster zeigen neben dem aktuellen Preis, wie stark sich der Preis jeder Kopie seit dem Scan verändert hat (grün steigend, rot fallend, mit + oder -). Beim Überfahren erscheint der Preis beim Scan, und das Sortiermenü erhält Preisänderung seit Scan nach Prozent und nach Betrag (Karten ohne Scanpreis zuletzt). Sammlungs- und Lagerraster im Web auf Desktop und Mobilgeräten sowie in der mobilen App."
       },
       "lookingForList": {
         "name": "Suchliste",
@@ -1030,6 +1030,10 @@
       "organizationMembershipLimit": {
         "name": "Limit für Organisationsmitgliedschaften",
         "description": "Jedes Mitglied kann so viele Organisationen außerhalb des Business-Tarifs nutzen, wie das Limit Organisationsmitgliedschaften der Tarife erlaubt (standardmäßig eine), plus beliebig viele Business-Organisationen. Organisationen über dem Limit bleiben für dieses Mitglied gesperrt, bis sie auf Business umgestellt werden, und Mitgliedschaften, die vor dem Einschalten des Flags genutzt wurden, funktionieren weiter. Desktop- und Mobile-Web, die Mobile-App und der Pi-Host."
+      },
+      "duplicatesSort": {
+        "name": "Nach Duplikaten sortieren",
+        "description": "Das Sortiermenü der Sammlungsraster erhält Duplikate: Karten werden danach geordnet, wie viele Exemplare Druck, Finish, Stempel, Zustand und Sprache teilen (die Zahl auf einer gruppierten Kachel), gezählt innerhalb der aktuellen Suche und Filter. Karten mit gleicher Anzahl stehen nach Namen. Desktop- und mobiles Web sowie die mobile App; Lagerlisten sind nicht enthalten."
       }
     }
   },

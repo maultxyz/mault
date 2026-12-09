@@ -349,7 +349,10 @@
     "heading": "Stats",
     "summaryCards_one": "{{count}} card",
     "summaryCards_other": "{{count}} cards",
-    "summaryRate": "{{rate}}/hr"
+    "summaryRate": "{{rate}}/hr",
+    "summaryUnmatched_one": "{{count}} unmatched",
+    "summaryUnmatched_other": "{{count}} unmatched",
+    "unmatched": "Unmatched"
   },
   "scannerControls": {
     "scanAgain": "Scan Again",

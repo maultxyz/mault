@@ -217,6 +217,15 @@ export interface CardDetailStatusLineProps {
   statuses: CardDetailStatus[];
 }
 
+export interface CardAttributeChipProps {
+  label: string;
+  accessibilityLabel: string;
+  icon?: IconName;
+  disabled?: boolean;
+  accessibilityHint?: string;
+  onPress?: () => void;
+}
+
 export interface CardDetailTitleBlockProps {
   name: string;
   printing?: string | null;
@@ -260,6 +269,7 @@ export interface CardDetailInfoSectionsProps {
   stamp?: string | null;
   condition?: CardCondition | null;
   pricingSection?: ReactNode;
+  afterPriceDetails?: ReactNode;
 }
 
 export interface SkeletonTextLineProps {

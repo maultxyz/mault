@@ -1,5 +1,4 @@
 import { Badge } from "@/components/ui/badge";
-import { MobileListRow } from "@/components/mobile-list-row";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -8,6 +7,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useCardDetailActions } from "@/features/cards/api/use-card-detail-scope";
+import { CardAttributeChip } from "@/features/cards/components/card-attribute-chip";
 import { CardDetailActionsSheet } from "@/features/cards/components/card-detail-actions-sheet";
 import { MarketplaceListedBadge } from "@/features/cards/components/marketplace-listed-badge";
 import type { CardTagsMenuProps } from "@/lib/interfaces/cards";
@@ -31,7 +31,7 @@ export function CardTagsMenu({
   isReviewed,
   isAutoReviewed,
   wasCorrected,
-  showsAsListRow,
+  showsAsChip,
 }: CardTagsMenuProps) {
   const { t } = useTranslation("cards");
   const { setCardTags } = useCardDetailActions();
@@ -84,16 +84,16 @@ export function CardTagsMenu({
     </>
   );
 
-  if (showsAsListRow) {
+  if (showsAsChip) {
     return (
       <>
-        <MobileListRow
-          label={t("cardTags.title")}
-          value={
+        <CardAttributeChip
+          label={
             tagsSet.length === 0
-              ? t("cardDetailPanel.noTags")
+              ? t("cardTags.title")
               : tagsSet.map(setTagName).join(", ")
           }
+          accessibleName={triggerLabel}
           onClick={() => setSheetOpen(true)}
         />
         <CardDetailActionsSheet

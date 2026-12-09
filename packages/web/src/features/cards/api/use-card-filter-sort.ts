@@ -2,6 +2,8 @@ import { usePriceSource } from "@/hooks/use-price-source";
 import { useBilling } from "@/features/billing/api/use-billing";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import {
+  CARD_DUPLICATES_SORT_FIELD,
+  CARD_PRICE_CHANGE_AMOUNT_SORT_FIELD,
   CARD_PRICE_CHANGE_SORT_FIELD,
   cardSortableFields,
   DEFAULT_CARD_SORT,
@@ -34,12 +36,17 @@ export function useCardQueryState(
     filters: CardFilters;
     setFilters: (filters: CardFilters) => void;
   },
-  { persistsSearchAndSortInUrl = false }: CardQueryStateOptions = {},
+  {
+    persistsSearchAndSortInUrl = false,
+    offersDuplicatesSort = false,
+  }: CardQueryStateOptions = {},
 ) {
   const { t } = useTranslation("cards");
   const { source: priceSource } = usePriceSource();
   const { isLoading: isBillingLoading } = useBilling();
   const showsPriceChangeSort = useFeatureFlag("gridPriceChange");
+  const isDuplicatesSortEnabled = useFeatureFlag("duplicatesSort");
+  const showsDuplicatesSort = offersDuplicatesSort && isDuplicatesSortEnabled;
   const [searchParams, setSearchParams] = useSearchParams();
   const { text: searchQuery, setText: setSearchQuery } =
     useDebouncedSearchParamText(CARD_GRID_SEARCH_QUERY_PARAM, {
@@ -87,15 +94,25 @@ export function useCardQueryState(
         priceChange: showsPriceChangeSort
           ? t("cardToolbar.priceSort.change")
           : undefined,
+        priceChangeAmount: showsPriceChangeSort
+          ? t("cardToolbar.priceSort.changeAmount")
+          : undefined,
+        duplicates: showsDuplicatesSort
+          ? t("cardToolbar.duplicatesSort")
+          : undefined,
       }),
-    [fieldDefinitions, priceSource, showsPriceChangeSort, t],
+    [fieldDefinitions, priceSource, showsPriceChangeSort, showsDuplicatesSort, t],
   );
 
   useEffect(() => {
     if (!sortKey || sortKey === DEFAULT_CARD_SORT) return;
     if (persistsSearchAndSortInUrl && fieldDefinitions.length === 0) return;
     const { field } = splitSortKey(sortKey);
-    if (field === CARD_PRICE_CHANGE_SORT_FIELD && isBillingLoading) return;
+    const isFlaggedSort =
+      field === CARD_PRICE_CHANGE_SORT_FIELD ||
+      field === CARD_PRICE_CHANGE_AMOUNT_SORT_FIELD ||
+      field === CARD_DUPLICATES_SORT_FIELD;
+    if (isFlaggedSort && isBillingLoading) return;
     if (!sortableFields.some((f) => f.field === field)) {
       setSortKey(DEFAULT_CARD_SORT);
     }

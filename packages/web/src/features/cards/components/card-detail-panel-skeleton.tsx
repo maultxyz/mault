@@ -7,9 +7,11 @@ import {
   CARD_DETAIL_BODY_COLUMNS_CLASS,
   CARD_DETAIL_IMAGE_WIDTH_CLASS,
   CARD_DETAIL_IMAGES_CLASS,
+  CARD_DETAIL_MOBILE_THUMB_CLASS,
   CARD_DETAIL_OVERLAY_IMAGES_CLASS,
   CARD_DETAIL_SCROLL_CLASS,
   CARD_DETAIL_SECTIONS_CLASS,
+  CARD_DETAIL_SKELETON_CHIP_WIDTH_CLASSES,
   CARD_DETAIL_SKELETON_SECTION_COUNT,
   CARD_DETAIL_TOP_BAR_CLASS,
 } from "@/lib/constants/cards";
@@ -50,16 +52,51 @@ export function CardDetailBodySkeleton({ imageCount }: CardDetailBodySkeletonPro
             </div>
           ))}
         </div>
-        <div className={CARD_DETAIL_SECTIONS_CLASS}>
-          {Array.from({ length: CARD_DETAIL_SKELETON_SECTION_COUNT }, (_, section) => (
-            <div key={section} className="flex flex-col gap-2">
-              <Skeleton className="h-3 w-20 rounded-sm" />
-              <Skeleton className="h-3.5 w-full rounded-sm" />
-              <Skeleton className="h-3.5 w-2/3 rounded-sm" />
-            </div>
+        <CardDetailSectionsSkeleton />
+      </div>
+    </>
+  );
+}
+
+function CardDetailSectionsSkeleton() {
+  return (
+    <div className={CARD_DETAIL_SECTIONS_CLASS}>
+      {Array.from({ length: CARD_DETAIL_SKELETON_SECTION_COUNT }, (_, section) => (
+        <div key={section} className="flex flex-col gap-2">
+          <Skeleton className="h-3 w-20 rounded-sm" />
+          <Skeleton className="h-3.5 w-full rounded-sm" />
+          <Skeleton className="h-3.5 w-2/3 rounded-sm" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function CardDetailDrawerBodySkeleton() {
+  return (
+    <>
+      <div className="flex flex-col gap-3">
+        <div className="flex items-start gap-4">
+          <Skeleton
+            className={cn(
+              "aspect-[2.5/3.5] rounded-lg",
+              CARD_DETAIL_MOBILE_THUMB_CLASS,
+            )}
+          />
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <Skeleton className="h-5 w-3/4 rounded-sm" />
+            <Skeleton className="h-5 w-20 rounded-sm" />
+            <Skeleton className="h-3.5 w-2/3 rounded-sm" />
+            <Skeleton className="h-3.5 w-1/2 rounded-sm" />
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {CARD_DETAIL_SKELETON_CHIP_WIDTH_CLASSES.map((widthClass) => (
+            <Skeleton key={widthClass} className={cn("h-9 rounded-lg", widthClass)} />
           ))}
         </div>
       </div>
+      <CardDetailSectionsSkeleton />
     </>
   );
 }
@@ -89,7 +126,11 @@ export function CardDetailPanelSkeleton() {
         </div>
       )}
       <div className={cn(CARD_DETAIL_SCROLL_CLASS, "overflow-hidden")}>
-        <CardDetailBodySkeleton imageCount={2} />
+        {inCardDrawer ? (
+          <CardDetailDrawerBodySkeleton />
+        ) : (
+          <CardDetailBodySkeleton imageCount={2} />
+        )}
       </div>
       {inCardDrawer ? (
         <div className="shrink-0 border-t p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">

@@ -1514,7 +1514,9 @@
       "descending": "{{field}}, absteigend",
       "priceUsd": "Preis (USD)",
       "priceEur": "Preis (EUR)",
-      "priceChange": "Preisänderung seit Scan"
+      "priceChange": "Preisänderung seit Scan (%)",
+      "priceChangeAmount": "Preisänderung seit Scan (Betrag)",
+      "duplicates": "Duplikate"
     },
     "actions": {
       "copies_one": "{{count}} Exemplar",
@@ -1608,10 +1610,8 @@
       "cancel": "Aktuelle Karte behalten"
     },
     "thisScan": "Dieser Scan",
-    "thisCopy": "Dieses Exemplar",
     "finish": "Veredelung",
-    "copy": "Exemplar",
-    "copyOf": "{{index}} von {{count}}",
+    "copyOf": "Exemplar {{index}} von {{count}}",
     "location": "Ort",
     "noTags": "Keine",
     "viewerScan": "Dein Scan",
@@ -4221,6 +4221,7 @@
     "hint": "Diese Scans wurden keiner Karte zugeordnet. Tippe auf einen, um die richtige Karte zu wählen, oder entferne ihn.",
     "emptyTitle": "Keine nicht erkannten Karten",
     "emptyDescription": "Jeder Scan in dieser Sammlung wurde einer Karte zugeordnet.",
+    "allResolved": "Keine nicht erkannten Karten mehr übrig",
     "loadFailed": "Nicht erkannte Karten konnten nicht geladen werden",
     "identifyScan": "Scan vom {{scannedAt}} zuordnen",
     "identifyTitle": "Karte zuordnen",

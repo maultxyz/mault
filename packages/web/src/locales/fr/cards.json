@@ -118,12 +118,8 @@
       "language": "Langue"
     },
     "copyOf": "Exemplaire {{index}} sur {{count}}",
-    "thisCopy": "Cet exemplaire",
     "finish": "Finition",
-    "copy": "Exemplaire",
-    "copyNumber": "{{index}} sur {{count}}",
     "location": "Emplacement",
-    "noTags": "Aucune",
     "needsReview": "À vérifier",
     "noPrice": "Aucun prix",
     "openImage": "Ouvrir l'image",
@@ -218,8 +214,10 @@
     "priceSort": {
       "usd": "Prix (USD)",
       "eur": "Prix (EUR)",
-      "change": "Variation de prix depuis le scan"
+      "change": "Variation de prix depuis le scan (%)",
+      "changeAmount": "Variation de prix depuis le scan (montant)"
     },
+    "duplicatesSort": "Doublons",
     "deselectAll": "Tout désélectionner",
     "selectAll": "Tout sélectionner",
     "gridView": "Vue grille",
@@ -251,10 +249,7 @@
       "day": "Par jour",
       "hour": "Par heure"
     },
-    "scanTimelineSortNote": "La chronologie affiche toujours les scans les plus récents en premier.",
-    "unmatchedCount_one": "{{count}} non reconnue",
-    "unmatchedCount_other": "{{count}} non reconnues",
-    "showUnmatched": "Afficher uniquement les cartes non reconnues"
+    "scanTimelineSortNote": "La chronologie affiche toujours les scans les plus récents en premier."
   },
   "routeReason": {
     "rule": "Correspond aux règles du bac {{bin}}",

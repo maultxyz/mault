@@ -64,11 +64,6 @@ export function CardDetailMobileHeader({
           </h2>
           {trailing}
         </div>
-        {card && <CardDetailPrinting card={card} />}
-        {typeLine && (
-          <p className="text-sm text-foreground/70">{typeLine}</p>
-        )}
-        <CardDetailStatusLine statuses={statuses} />
         {showsPrice && (
           <p className="text-base font-semibold tabular-nums">
             {price != null ? (
@@ -81,6 +76,11 @@ export function CardDetailMobileHeader({
             )}
           </p>
         )}
+        {card && <CardDetailPrinting card={card} />}
+        {typeLine && (
+          <p className="text-sm text-foreground/70">{typeLine}</p>
+        )}
+        <CardDetailStatusLine statuses={statuses} />
         {location && (
           <p className="flex min-w-0 items-center gap-1 text-sm text-foreground/70 [&_svg]:size-3.5 [&_svg]:shrink-0">
             {location.icon}

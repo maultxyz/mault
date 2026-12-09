@@ -1514,7 +1514,9 @@
       "descending": "{{field}}, décroissant",
       "priceUsd": "Prix (USD)",
       "priceEur": "Prix (EUR)",
-      "priceChange": "Variation de prix depuis le scan"
+      "priceChange": "Variation de prix depuis le scan (%)",
+      "priceChangeAmount": "Variation de prix depuis le scan (montant)",
+      "duplicates": "Doublons"
     },
     "actions": {
       "copies_one": "{{count}} exemplaire",
@@ -1608,10 +1610,8 @@
       "cancel": "Garder la carte actuelle"
     },
     "thisScan": "Ce scan",
-    "thisCopy": "Cet exemplaire",
     "finish": "Finition",
-    "copy": "Exemplaire",
-    "copyOf": "{{index}} sur {{count}}",
+    "copyOf": "Exemplaire {{index}} sur {{count}}",
     "location": "Emplacement",
     "noTags": "Aucune",
     "viewerScan": "Votre scan",
@@ -4221,6 +4221,7 @@
     "hint": "Ces scans ne correspondent à aucune carte. Touchez-en un pour choisir la bonne carte, ou supprimez-le.",
     "emptyTitle": "Aucune carte non reconnue",
     "emptyDescription": "Chaque scan de cette collection correspond à une carte.",
+    "allResolved": "Il ne reste aucune carte non reconnue",
     "loadFailed": "Impossible de charger les cartes non reconnues",
     "identifyScan": "Identifier le scan du {{scannedAt}}",
     "identifyTitle": "Identifier la carte",

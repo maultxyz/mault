@@ -232,6 +232,16 @@ export function joinedScannedCardPriceChangeRatioSql(
   return sql<number | null>`(CASE WHEN ${priceAtScan} > 0 THEN (${currentPrice} - ${priceAtScan}) / ${priceAtScan} END)`;
 }
 
+export function joinedScannedCardPriceChangeAmountSql(
+  pricing: OrgPricing,
+  cols: ScannedCardSqlColumns,
+  cardPricesAlias: string,
+): SQL<number | null> {
+  const noPrice = () => sql`NULL::float8`;
+  const priceAtScan = scannedPriceFrom(pricing, cols, noPrice, noPrice, noPrice);
+  return sql<number | null>`(CASE WHEN ${priceAtScan} > 0 THEN ${joinedScannedCardPriceRiseSql(pricing, cols, cardPricesAlias)} END)`;
+}
+
 export function collectionCardPriceRiseSql(pricing: OrgPricing): SQL<number | null> {
   return joinedScannedCardPriceRiseSql(pricing, COLLECTION_CARD_SQL_COLUMNS, "card_prices");
 }

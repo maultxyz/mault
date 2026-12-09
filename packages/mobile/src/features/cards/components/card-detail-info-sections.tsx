@@ -18,10 +18,17 @@ export function CardDetailInfoSections({
   stamp,
   condition,
   pricingSection,
+  afterPriceDetails,
 }: CardDetailInfoSectionsProps) {
   const { t } = useTranslation();
   return (
     <>
+      <CollapsibleSection title={t("cardDetail.details")} initiallyOpen>
+        <Surface>
+          <CardDetailsList card={card} />
+        </Surface>
+      </CollapsibleSection>
+      {pricingSection}
       <CollapsibleSection title={t("cardDetail.prices")} initiallyOpen>
         <Surface style={{ gap: SPACING.md }}>
           <CardPriceDetails card={card} isFoil={isFoil} foilType={foilType} stamp={stamp} condition={condition} />
@@ -35,12 +42,7 @@ export function CardDetailInfoSections({
           ) : null}
           <CardPurchaseLinks card={card} />
         </Surface>
-      </CollapsibleSection>
-      {pricingSection}
-      <CollapsibleSection title={t("cardDetail.details")} initiallyOpen>
-        <Surface>
-          <CardDetailsList card={card} />
-        </Surface>
+        {afterPriceDetails}
       </CollapsibleSection>
     </>
   );

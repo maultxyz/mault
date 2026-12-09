@@ -119,6 +119,9 @@ export const CARD_DETAIL_OVERLAY_IMAGES_CLASS = "@3xl:flex-row @3xl:flex-nowrap"
 export const CARD_DETAIL_SECTIONS_CLASS = "flex flex-col gap-6 md:gap-4 min-w-0";
 export const CARD_DETAIL_IMAGE_WIDTH_CLASS = "w-56 max-md:w-full";
 export const CARD_DETAIL_MOBILE_THUMB_CLASS = "w-24 shrink-0";
+export const CARD_ATTRIBUTE_CHIP_CLASS =
+  "inline-flex h-9 max-w-full min-w-0 items-center gap-1.5 rounded-lg bg-foreground/6 px-3 text-sm font-medium whitespace-nowrap text-foreground [&>svg]:size-3.5 [&>svg]:shrink-0";
+export const CARD_DETAIL_SKELETON_CHIP_WIDTH_CLASSES = ["w-32", "w-24", "w-20", "w-16"] as const;
 export const CARD_DETAIL_STATUS_TONE_CLASSES = {
   warning: "text-warning-foreground",
   success: "text-success-foreground",
