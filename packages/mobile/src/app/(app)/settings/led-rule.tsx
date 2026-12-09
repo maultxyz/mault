@@ -53,6 +53,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { translateFormErrorMessage } from "@/lib/form-validation";
 import { SPACING } from "@/lib/constants/theme";
 import { billingQueryOptions } from "@/features/org/api/billing";
+import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
 function stepsErrorMessage(errors: FieldErrors<LedRuleFormValues>): string | undefined {
   const steps = errors.steps;
@@ -168,7 +169,7 @@ export default function LedRuleScreen() {
   const remove = useMutation({
     mutationFn: () => deleteLedRule(existing?.guid ?? ""),
     onSuccess: (latest) => {
-      form.reset(values);
+      form.reset(values, DISCARD_RESET_OPTIONS);
       finish(latest);
     },
     onError: (err: Error) => setError(err.message || t("settings.ledRules.saveFailed")),

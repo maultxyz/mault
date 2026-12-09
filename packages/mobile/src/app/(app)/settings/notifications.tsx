@@ -52,6 +52,7 @@ import { NOTIFICATION_TEST_TYPES, ROLE_PICKERS } from "@/lib/constants/integrati
 import { RADIUS, SPACING } from "@/lib/constants/theme";
 import type { DiscordChannelPicker, DiscordLinkCode, NotificationTestType } from "@/lib/interfaces/integrations";
 import type { SettingsNotice } from "@/lib/interfaces/settings";
+import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
 export default function NotificationsSettingsScreen() {
   const { t } = useTranslation();
@@ -352,7 +353,7 @@ export default function NotificationsSettingsScreen() {
       isSaving={form.formState.isSubmitting}
       saveError={saveError}
       onSave={() => void form.handleSubmit(submit)()}
-      onDiscard={() => form.reset(values)}
+      onDiscard={() => form.reset(values, DISCARD_RESET_OPTIONS)}
     >
       <AppText size="sm" tone="secondary">
         {t("settings.discord.discord.description")}

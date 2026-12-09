@@ -53,6 +53,7 @@ import { SORTING_MODES } from "@/lib/constants/rules";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import type { ModeFormValues } from "@/lib/interfaces/forms";
 import type { ModePicker } from "@/lib/interfaces/rules";
+import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
 export default function SortingModeScreen() {
   const { t } = useTranslation();
@@ -495,7 +496,7 @@ export default function SortingModeScreen() {
         visible={isDirty && editable}
         saving={save.isPending}
         onSave={form.handleSubmit((values) => save.mutate(values))}
-        onDiscard={() => form.reset()}
+        onDiscard={() => form.reset(undefined, DISCARD_RESET_OPTIONS)}
         errorMessage={
           save.error instanceof OrderSortSaveError
             ? orderSortSaveErrorMessage(save.error, t)

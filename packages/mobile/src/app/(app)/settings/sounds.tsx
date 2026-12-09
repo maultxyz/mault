@@ -41,6 +41,7 @@ import {
 import { createClipPlayer, isPlayerActive, playSoundExclusively, stopSound } from "@/features/sounds/lib/sound-playback";
 import { useActiveOrg } from "@/hooks/use-org";
 import { SOUND_CLIP_MIME_TYPES } from "@/lib/constants/sounds";
+import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
 export default function SoundsSettingsScreen() {
   const { t } = useTranslation();
@@ -241,7 +242,7 @@ export default function SoundsSettingsScreen() {
       isSaving={form.formState.isSubmitting}
       saveError={saveError}
       onSave={() => void form.handleSubmit(submit)()}
-      onDiscard={() => form.reset(values)}
+      onDiscard={() => form.reset(values, DISCARD_RESET_OPTIONS)}
     >
       <AppText size="sm" tone="secondary">
         {collection?.game ? t("settings.sounds.subtitle", { game: collection.game.name }) : t("settings.sounds.subtitleNoGame")}

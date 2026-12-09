@@ -36,6 +36,7 @@ import { SEARCH_DEBOUNCE_MS } from "@/lib/constants/collections";
 import { SPACING } from "@/lib/constants/theme";
 import type { GameEditorFormValues, GamesEditorExit, GamesEditorProps } from "@/lib/interfaces/admin-cards";
 import { SettingsSection } from "@/features/settings/components/settings-section";
+import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
 export function GamesEditor({ game }: GamesEditorProps) {
   const { t } = useTranslation();
@@ -118,7 +119,7 @@ export function GamesEditor({ game }: GamesEditorProps) {
     else router.back();
   }, [exit]);
 
-  const discard = () => reset(savedValues);
+  const discard = () => reset(savedValues, DISCARD_RESET_OPTIONS);
 
   usePreventRemove(isDirty && !save.isPending && !exit, ({ data }) => {
     Alert.alert(t("common.discardTitle"), t("admin.cards.gameForm.discardDescription"), [

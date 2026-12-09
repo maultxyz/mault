@@ -31,6 +31,7 @@ import {
   scanLanguage,
   type CardCondition,
   type CardTag,
+  type CatalogGame,
   type PlayingCard,
   type ScanImageSide,
   scanDraftFormSchema,
@@ -137,6 +138,8 @@ import { formatDateTime } from "@/lib/dates";
 import { readKv, writeKv } from "@/lib/storage/kv";
 import { RADIUS, SPACING, SURFACE_RADIUS } from "@/lib/constants/theme";
 import { PAGE_HEADER_ICON_BUTTON_SIZE, TOAST_UNDO_DURATION_MS } from "@/lib/constants/ui";
+import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
+import { CardPrintingsGrid } from "@/features/search/components/card-printings-grid";
 import { saveReviewLayout } from "@/lib/review-layout";
 import { absoluteUrl } from "@/lib/url";
 import { translateFormErrorMessage } from "@/lib/form-validation";
@@ -201,6 +204,7 @@ export default function CardDetailScreen() {
   const isCardActivityEnabled = billing.data?.featureFlags?.cardActivity === true;
   const areYugiohEditionsEnabled = billing.data?.featureFlags?.yugiohEditions === true;
   const areRouteReasonsEnabled = billing.data?.featureFlags?.routeReasons === true;
+  const isCardPrintingsTableEnabled = billing.data?.featureFlags?.cardPrintingsTable === true;
   const canMoveToLocation = !!billing.data && billing.data.storage !== false;
   const locations = useQuery(storageLocationsQueryOptions(activeOrgId, canMoveToLocation));
   const moveTargets = (locations.data ?? []).filter((location) => location.guid !== storage.data?.guid);
@@ -346,6 +350,15 @@ export default function CardDetailScreen() {
     ? pricing.priceOf(card, { isFoil: draftFoil != null, foilType: draftFoil, stamp: draftStamp }, draftCondition)
     : null;
   const foilOptions = cardFoilTypeOptions(gameFoilOptions, card, draftFoil);
+  const printingsGame: CatalogGame | null =
+    isCardPrintingsTableEnabled && !reviewMode && entry && card && collection?.game
+      ? {
+          gameKey: collection.game.key,
+          gameName: collection.game.name,
+          lang: card.lang ?? collection.lang,
+          collectionGuid: collection.guid,
+        }
+      : null;
   const stampOptions = cardStampOptionsFor(card, draftStamp, areYugiohEditionsEnabled);
   const stampLabel = usesEditionStamps(card) ? t("cardDetail.edition") : t("cardDetail.stamp");
   const stampNoneLabel = usesEditionStamps(card) ? t("cardDetail.editionNone") : t("cardDetail.stampNone");
@@ -398,6 +411,7 @@ export default function CardDetailScreen() {
   const submitDraft = form.handleSubmit((values) =>
     saveDraft.mutate({ values, dirtyFields: { ...form.formState.dirtyFields } }),
   );
+  const discardDraft = () => form.reset(serverValues, DISCARD_RESET_OPTIONS);
 
   const markCorrect = useMutation({
     mutationFn: (kind: "confirm" | "review") =>
@@ -516,7 +530,7 @@ export default function CardDetailScreen() {
         style: "destructive",
         onPress: () => {
           isDiscardingDraftRef.current = true;
-          form.reset();
+          form.reset(serverValues, DISCARD_RESET_OPTIONS);
           navigation.dispatch(data.action);
         },
       },
@@ -646,7 +660,7 @@ export default function CardDetailScreen() {
       <AppText size="xs" tone="secondary" style={{ flex: 1, alignSelf: "center" }}>
         {t("common.unsavedChanges")}
       </AppText>
-      <Button variant="ghost" label={t("common.discard")} disabled={saveDraft.isPending} onPress={() => form.reset()} />
+      <Button variant="ghost" label={t("common.discard")} disabled={saveDraft.isPending} onPress={discardDraft} />
       {entry && reviewMode ? (
         <Button
           icon="check"
@@ -1153,6 +1167,15 @@ export default function CardDetailScreen() {
                     </ListGroup>
                   ) : null
                 }
+              />
+            ) : null}
+
+            {printingsGame && card ? (
+              <CardPrintingsGrid
+                game={printingsGame}
+                openedCardId={card.id}
+                selectedCardId={card.id}
+                onSelect={(selected) => void applyCorrection(selected)}
               />
             ) : null}
 

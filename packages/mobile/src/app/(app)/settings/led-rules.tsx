@@ -35,6 +35,7 @@ import { useSorter } from "@/features/sorter/api/use-sorter";
 import { useActiveOrg } from "@/hooks/use-org";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { ledStepText } from "@/features/led-rules/lib/led-step-text";
+import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
 export default function LedRulesSettingsScreen() {
   const { t } = useTranslation();
@@ -182,7 +183,7 @@ export default function LedRulesSettingsScreen() {
       isSaving={form.formState.isSubmitting}
       saveError={saveError}
       onSave={() => void form.handleSubmit(submit)()}
-      onDiscard={() => form.reset(values)}
+      onDiscard={() => form.reset(values, DISCARD_RESET_OPTIONS)}
     >
       <AppText size="sm" tone="secondary">
         {t("settings.ledRules.subtitle")}

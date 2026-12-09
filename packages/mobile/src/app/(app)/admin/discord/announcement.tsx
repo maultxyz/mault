@@ -35,6 +35,7 @@ import { AdminGate } from "@/features/admin/components/admin-gate";
 import { ANNOUNCEMENT_SEVERITIES } from "@/lib/constants/admin-discord";
 import { SPACING } from "@/lib/constants/theme";
 import type { AnnouncementFormValues } from "@/lib/interfaces/admin-discord";
+import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
 export default function AdminAnnouncementScreen() {
   return (
@@ -91,7 +92,7 @@ function AdminAnnouncementContent() {
       replaceCachedAnnouncements((announcements) =>
         announcements.filter((announcement) => announcement.guid !== existing?.guid),
       );
-      form.reset(values);
+      form.reset(values, DISCARD_RESET_OPTIONS);
       router.back();
     },
     onError: (err: Error) => setError(err.message || t("admin.discord.announcements.deleteFailed")),
@@ -104,7 +105,7 @@ function AdminAnnouncementContent() {
         text: t("common.discard"),
         style: "destructive",
         onPress: () => {
-          form.reset(values);
+          form.reset(values, DISCARD_RESET_OPTIONS);
           navigation.dispatch(data.action);
         },
       },
@@ -269,7 +270,7 @@ function AdminAnnouncementContent() {
         visible={!isMissing && (isDirty || !existing)}
         saving={save.isPending}
         onSave={() => void submit()}
-        onDiscard={() => (existing ? form.reset(values) : router.back())}
+        onDiscard={() => (existing ? form.reset(values, DISCARD_RESET_OPTIONS) : router.back())}
       />
     </View>
   );

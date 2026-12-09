@@ -604,7 +604,6 @@ export function CardDetailPanel({
   const hasMultipleCandidates = candidates.length > 1;
   const printingsGame: CatalogGame | null =
     isCardPrintingsTableEnabled &&
-    !isMobile &&
     !reviewMode &&
     !editing &&
     scanId &&

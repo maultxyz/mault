@@ -6,6 +6,7 @@ import { PLAN_KEYS } from "@magic-vault/shared";
 import { planConfigQueryOptions, savePlanConfig } from "@/features/admin/api/plans-config";
 import { PLAN_SETTINGS_FORM_SCHEMA } from "@/lib/constants/admin-plans";
 import type { PlanSettingsDraft, PlanSettingsDraftOptions, PlanSettingsFormValues } from "@/lib/interfaces/admin-plans";
+import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
 export function usePlanSettingsDraft({ onValidationFailedForPlan }: PlanSettingsDraftOptions): PlanSettingsDraft {
   const queryClient = useQueryClient();
@@ -45,7 +46,7 @@ export function usePlanSettingsDraft({ onValidationFailedForPlan }: PlanSettings
     save: () => void form.handleSubmit(submit, revealFirstInvalidPlan)(),
     discard: () => {
       setSaveError(false);
-      form.reset(data?.config);
+      form.reset(data?.config, DISCARD_RESET_OPTIONS);
     },
     restoreDefaults: () => {
       if (data) form.reset(data.defaults, { keepDefaultValues: true });

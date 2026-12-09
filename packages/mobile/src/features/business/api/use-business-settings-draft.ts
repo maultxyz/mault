@@ -15,6 +15,7 @@ import { businessSettingsQueryOptions, saveBusinessSettings } from "@/features/b
 import { useActiveOrgId } from "@/hooks/use-org";
 import { BUSINESS_CARD_PRICING_QUERY_KEY } from "@/lib/constants/business";
 import type { BusinessSettingsDraft } from "@/lib/interfaces/business";
+import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
 export function useBusinessSettingsDraft(): BusinessSettingsDraft {
   const queryClient = useQueryClient();
@@ -69,6 +70,6 @@ export function useBusinessSettingsDraft(): BusinessSettingsDraft {
     save: () => {
       if (data) void form.handleSubmit(submit)();
     },
-    discard: () => form.reset(values),
+    discard: () => form.reset(values, DISCARD_RESET_OPTIONS),
   };
 }

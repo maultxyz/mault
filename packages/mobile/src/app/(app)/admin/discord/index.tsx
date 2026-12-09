@@ -54,6 +54,7 @@ import { formatDateTime } from "@/lib/dates";
 import type { PlatformDiscordAdminDraftFormValues } from "@/lib/interfaces/admin-discord";
 import type { StatusTone } from "@/lib/interfaces/theme";
 import { SettingsSection } from "@/features/settings/components/settings-section";
+import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
 export default function AdminDiscordScreen() {
   return (
@@ -105,7 +106,7 @@ function AdminDiscordContent() {
         text: t("common.discard"),
         style: "destructive",
         onPress: () => {
-          form.reset(values);
+          form.reset(values, DISCARD_RESET_OPTIONS);
           navigation.dispatch(data.action);
         },
       },
@@ -318,7 +319,7 @@ function AdminDiscordContent() {
         visible={isDirty}
         saving={isSaving}
         onSave={() => void form.handleSubmit(submit)()}
-        onDiscard={() => form.reset(values)}
+        onDiscard={() => form.reset(values, DISCARD_RESET_OPTIONS)}
       />
     </View>
   );

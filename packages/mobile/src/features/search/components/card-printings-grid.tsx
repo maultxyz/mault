@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, View } from "react-native";
 import { CardTile } from "@/components/cards/card-tile";
@@ -20,7 +20,10 @@ export function CardPrintingsGrid({ game, openedCardId, selectedCardId, onSelect
   const { t } = useTranslation();
   const finishPricesText = useFinishPricesText();
   const panelWidth = usePanelWidth();
-  const printingsQuery = useInfiniteQuery(cardPrintingsQueryOptions(game, openedCardId));
+  const printingsQuery = useInfiniteQuery({
+    ...cardPrintingsQueryOptions(game, openedCardId),
+    placeholderData: keepPreviousData,
+  });
   const printings = printingsQuery.data?.pages.flatMap((page) => page.cards) ?? [];
   const totalCount = printingsQuery.data?.pages[0]?.totalCount ?? 0;
   const tileWidth =

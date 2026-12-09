@@ -20,6 +20,7 @@ import {
 import { useActiveOrgId } from "@/hooks/use-org";
 import { LOOKING_FOR_CARD_PICKER_PATH } from "@/lib/constants/looking-for";
 import type { LookingForListDraft } from "@/lib/interfaces/looking-for";
+import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
 export function useLookingForListDraft(): LookingForListDraft {
   const { t } = useTranslation();
@@ -88,6 +89,6 @@ export function useLookingForListDraft(): LookingForListDraft {
     save: () => {
       if (data?.canEdit) void form.handleSubmit(submit)();
     },
-    discard: () => form.reset(values),
+    discard: () => form.reset(values, DISCARD_RESET_OPTIONS),
   };
 }
