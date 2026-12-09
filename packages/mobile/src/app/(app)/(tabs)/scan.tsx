@@ -81,6 +81,7 @@ import { useTheme } from "@/hooks/use-theme";
 import {
   ANY_SET_OPTION,
   CAMERA_CONTROL_SIZE,
+  CAMERA_STATUS_MIN_WIDTH,
   CAPTURE_TARGET_RESOLUTION,
   CARD_SET_PICKER_LIMIT,
   IDENTIFYING_PHASES,
@@ -842,22 +843,32 @@ export default function ScanScreen() {
             onPress={() => setOptionsOpen(true)}
           />
         </View>
-        {collection && !session.removal.isEnabled ? (
-          <View pointerEvents="box-none" style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}>
+        <View
+          pointerEvents="box-none"
+          style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACING.sm }}
+        >
+          {collection && !session.removal.isEnabled ? (
             <CameraSessionChip
               label={session.scanCondition}
               accessibilityLabel={`${t("scan.options.condition")}: ${t(`cardDetail.conditions.${session.scanCondition}`)}`}
               onPress={() => setConditionPickerOpen(true)}
             />
-            {foilTypes.length > 0 ? (
-              <CameraSessionChip
-                label={session.forcedFoilType ?? t("scan.options.notFoil")}
-                accessibilityLabel={`${t("scan.options.foilType")}: ${session.forcedFoilType ?? t("scan.options.notFoil")}`}
-                onPress={() => setFoilPickerOpen(true)}
-              />
-            ) : null}
+          ) : null}
+          {collection && !session.removal.isEnabled && foilTypes.length > 0 ? (
+            <CameraSessionChip
+              label={session.forcedFoilType ?? t("scan.options.notFoil")}
+              accessibilityLabel={`${t("scan.options.foilType")}: ${session.forcedFoilType ?? t("scan.options.notFoil")}`}
+              onPress={() => setFoilPickerOpen(true)}
+            />
+          ) : null}
+          <View
+            pointerEvents="box-none"
+            accessibilityLiveRegion="polite"
+            style={{ flex: 1, minWidth: CAMERA_STATUS_MIN_WIDTH, alignItems: "flex-end" }}
+          >
+            <CameraTextRow emphasis="status" dotColor={phaseColor} label={statusText} />
           </View>
-        ) : null}
+        </View>
         {orderSortProgress ? (
           <View pointerEvents="box-none" style={{ flexDirection: "row" }}>
             <CameraSessionChip
@@ -881,9 +892,6 @@ export default function ScanScreen() {
           />
         ) : null}
         <TorchBrightness torch={torch} />
-        <View pointerEvents="box-none" accessibilityLiveRegion="polite" style={{ alignItems: "center" }}>
-          <CameraTextRow emphasis="status" dotColor={phaseColor} label={statusText} />
-        </View>
         <CameraNoticeStack notices={notices} />
       </View>
 

@@ -33,26 +33,22 @@ export function CameraTextRow({ label, accessibilityLabel, emphasis = "detail", 
       })}
     >
       {dotColor ? (
-        <View
-          style={{
-            width: isStatus ? 10 : 8,
-            height: isStatus ? 10 : 8,
-            borderRadius: RADIUS.full,
-            backgroundColor: dotColor,
-          }}
-        />
+        <View style={{ width: 8, height: 8, borderRadius: RADIUS.full, backgroundColor: dotColor }} />
       ) : null}
-      {icon ? <Icon name={icon} size={isTitle ? 18 : 14} color={colors.onCamera} /> : null}
+      {icon ? <Icon name={icon} size={isTitle ? 16 : 14} color={colors.onCamera} /> : null}
       <AppText
-        size={isTitle ? "lg" : isStatus ? "base" : "xs"}
+        size={isTitle ? "base" : isStatus ? "2xs" : "xs"}
         heading={isTitle}
         weight={isTitle || isStatus ? "semibold" : "medium"}
-        numberOfLines={1}
-        style={[{ flexShrink: 1, color: colors.onCamera }, CAMERA_TEXT_SHADOW]}
+        numberOfLines={isStatus ? 2 : 1}
+        style={[
+          { flexShrink: 1, color: colors.onCamera, textAlign: isStatus ? "right" : "left" },
+          CAMERA_TEXT_SHADOW,
+        ]}
       >
         {label}
       </AppText>
-      {onPress ? <Icon name="chevron" size={isTitle ? 16 : 12} color={colors.onCamera} /> : null}
+      {onPress ? <Icon name="chevron" size={isTitle ? 14 : 12} color={colors.onCamera} /> : null}
     </Pressable>
   );
 }

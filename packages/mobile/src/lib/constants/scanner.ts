@@ -109,6 +109,9 @@ export const SCANNER_TIPS: ScannerTip[] = [
 export const NOT_FOIL_OPTION_VALUE = "";
 
 export const CAMERA_CONTROL_SIZE = Platform.OS === "android" ? 48 : 44;
+export const CAMERA_SESSION_CHIP_HEIGHT = 36;
+export const CAMERA_SESSION_CHIP_HIT_SLOP = (CAMERA_CONTROL_SIZE - CAMERA_SESSION_CHIP_HEIGHT) / 2;
+export const CAMERA_STATUS_MIN_WIDTH = 120;
 export const CAMERA_NOTICE_STACK_VISIBLE_LIMIT = 2;
 export const SCAN_RESULT_PANEL_ART_WIDTH = 52;
 export const SCAN_RESULT_PANEL_DISMISS_DISTANCE = 96;
