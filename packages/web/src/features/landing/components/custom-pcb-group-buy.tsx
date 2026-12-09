@@ -6,7 +6,7 @@ import {
 } from "@/lib/constants/landing";
 import { CUSTOM_PCB_GROUP_BUY_URL } from "@/lib/constants/links";
 import { cn } from "@/lib/utils";
-import { IconCheck, IconCpu, IconExternalLink } from "@tabler/icons-react";
+import { IconCheck, IconCircleCheck, IconCpu, IconExternalLink } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 export function LandingCustomPcbGroupBuy() {
@@ -34,12 +34,15 @@ export function LandingCustomPcbGroupBuy() {
             <dd className="font-heading text-2xl font-semibold tabular-nums">{formatUsd(CUSTOM_PCB_GROUP_BUY_PRE_ORDER_USD)}</dd>
           </div>
           <div className="flex flex-col gap-0.5 rounded-lg bg-foreground/6 px-4 py-3">
-            <dt className="text-sm text-foreground/70">{t("customPcbGroupBuy.goalLabel")}</dt>
+            <dt className="flex items-center gap-1.5 text-sm text-foreground/70">
+              <IconCircleCheck aria-hidden className="size-4 shrink-0 text-success-foreground" />
+              {t("customPcbGroupBuy.goalLabel")}
+            </dt>
             <dd className="font-heading text-2xl font-semibold tabular-nums">{formatUsd(CUSTOM_PCB_GROUP_BUY_GOAL_USD)}</dd>
           </div>
         </dl>
         <p className="text-sm/relaxed text-foreground/70">
-          {t("customPcbGroupBuy.refundNote", { goal: formatUsd(CUSTOM_PCB_GROUP_BUY_GOAL_USD) })}
+          {t("customPcbGroupBuy.goalReachedNote", { goal: formatUsd(CUSTOM_PCB_GROUP_BUY_GOAL_USD) })}
         </p>
         <a
           href={CUSTOM_PCB_GROUP_BUY_URL}
