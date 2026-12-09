@@ -39,6 +39,7 @@ export function useMonitorCards(
   const urlFilters = useCardFiltersSearchParams();
   const queryState = useCardQueryState(fieldDefinitions, urlFilters, {
     persistsSearchAndSortInUrl: true,
+    offersDuplicatesSort: true,
   });
 
   const {

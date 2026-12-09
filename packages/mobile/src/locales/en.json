@@ -1514,7 +1514,8 @@
       "descending": "{{field}}, descending",
       "priceUsd": "Price (USD)",
       "priceEur": "Price (EUR)",
-      "priceChange": "Price change since scan"
+      "priceChange": "Price change since scan",
+      "duplicates": "Duplicates"
     },
     "actions": {
       "copies_one": "{{count}} copy",

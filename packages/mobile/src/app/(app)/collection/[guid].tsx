@@ -292,7 +292,16 @@ export default function CollectionScreen() {
   const foilOptions = collection?.game?.foilTypes?.length ? collection.game.foilTypes : [t("cardDetail.foil")];
   const featureFlags = useQuery(billingQueryOptions(orgId)).data?.featureFlags;
   const showsPriceChangeSinceScan = featureFlags?.gridPriceChange === true;
-  const sortOptions = cardSortOptions(collection?.game?.fieldDefinitions ?? [], t("collection.sort.scanOrder"), sort, pricing.source, t, showsPriceChangeSinceScan);
+  const showsDuplicatesSort = featureFlags?.duplicatesSort === true;
+  const sortOptions = cardSortOptions(
+    collection?.game?.fieldDefinitions ?? [],
+    t("collection.sort.scanOrder"),
+    sort,
+    pricing.source,
+    t,
+    showsPriceChangeSinceScan,
+    showsDuplicatesSort,
+  );
   const activeSortAndFilterCount =
     countActiveCardFilters(filters) + (sort && !scanTimelineGrouping ? 1 : 0) + (scanTimelineGrouping ? 1 : 0);
 

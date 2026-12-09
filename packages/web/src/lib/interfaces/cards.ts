@@ -940,6 +940,7 @@ export interface CardGridLocationState {
 
 export interface CardQueryStateOptions {
   persistsSearchAndSortInUrl?: boolean;
+  offersDuplicatesSort?: boolean;
 }
 
 export interface DebouncedSearchParamTextOptions {

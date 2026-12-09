@@ -1,5 +1,6 @@
 import {
   BULK_SCAN_IDS_MAX,
+  CARD_DUPLICATES_SORT_FIELD,
   CARD_PRICE_CHANGE_SORT_FIELD,
   cardPriceSortCurrencyOf,
   cardPriceSortSource,
@@ -44,6 +45,7 @@ import type {
   CardStatsSource,
   CollectionCardsPageEntries,
   CollectionCardRow,
+  DuplicatesOrderColumns,
   GroupedCardMemberRow,
   GroupedCardRankingPage,
   GroupedCardRankingRow,
@@ -453,6 +455,8 @@ function parseCardSort(
   const dir = sort.slice(split + 1);
   if (dir !== "asc" && dir !== "desc") return null;
 
+  if (field === CARD_DUPLICATES_SORT_FIELD) return { kind: "duplicates", dir };
+
   if (field === CARD_PRICE_CHANGE_SORT_FIELD) {
     return pricing ? { kind: "priceChange", pricing, dir } : null;
   }
@@ -473,16 +477,34 @@ export function sortUsesStoredPrices(
   sortScope: CardSortScope,
 ): boolean {
   const parsed = parseCardSort(sort, sortScope);
-  if (!parsed) return false;
+  if (!parsed || parsed.kind === "duplicates") return false;
   if (parsed.kind === "price" || parsed.kind === "priceChange") return true;
   const { path } = parsed.meta;
   return isCardPriceKey(path) || isCardPriceDetailKey(path.split(".")[0]);
+}
+
+function duplicatesOrderSql(
+  dir: "asc" | "desc",
+  { copies, cardName, duplicateKey, scannedAt, id }: DuplicatesOrderColumns,
+): SQL {
+  const direction = dir === "asc" ? sql`ASC` : sql`DESC`;
+  return sql`${copies} ${direction}, ${cardName} COLLATE "und-x-icu", ${duplicateKey}, ${scannedAt} DESC, ${id} DESC`;
 }
 
 export function cardOrderSql(
   sort: string | null,
   sortScope: CardSortScope,
 ): SQL {
+  const parsed = parseCardSort(sort, sortScope);
+  if (parsed?.kind === "duplicates") {
+    return duplicatesOrderSql(parsed.dir, {
+      copies: sql`count(*) OVER (PARTITION BY ${DUPLICATE_KEY})`,
+      cardName: sql`cc.card_name`,
+      duplicateKey: DUPLICATE_KEY,
+      scannedAt: sql`cc.scanned_at`,
+      id: sql`cc.id`,
+    });
+  }
   const newestFirst = sql`cc.scanned_at DESC, cc.id DESC`;
   const sortKey = cardSortKeySql(sort, sortScope);
   return sortKey ? sql`${sortKey}, ${newestFirst}` : newestFirst;
@@ -493,7 +515,7 @@ export function cardSortKeySql(
   sortScope: CardSortScope,
 ): SQL | null {
   const parsed = parseCardSort(sort, sortScope);
-  if (!parsed) return null;
+  if (!parsed || parsed.kind === "duplicates") return null;
   const direction = parsed.dir === "asc" ? sql`ASC` : sql`DESC`;
 
   if (parsed.kind === "price") {
@@ -535,17 +557,42 @@ function rankedCardRowsCte(
   query: CollectionCardsQuery,
   keepScanId?: string,
 ): SQL {
+  const source = sql`
+      FROM collection_cards cc
+      ${STORAGE_LOCATION_JOIN}
+      ${cardQueryUsesCatalog(query, collection) ? cardCatalogJoinSql(collection, CC_ALIAS_SQL_COLUMNS) : sql``}
+      ${sortUsesStoredPrices(query.sort, collection) ? cardPricesJoinSql("cp", collection, CC_ALIAS_SQL_COLUMNS) : sql``}
+      WHERE cc.collection_id = ${collection.id} AND ${collectionCardFilterSql(query, collection, keepScanId)}`;
+  const parsedSort = parseCardSort(query.sort, collection);
+  if (parsedSort?.kind === "duplicates") {
+    const order = duplicatesOrderSql(parsedSort.dir, {
+      copies: sql`counted.copies`,
+      cardName: sql`counted.card_name`,
+      duplicateKey: sql`counted.dup_key`,
+      scannedAt: sql`counted.scanned_at`,
+      id: sql`counted.id`,
+    });
+    return sql`
+    ranked AS (
+      SELECT
+        counted.id, counted.guid, counted.location_id, counted.dup_key,
+        row_number() OVER (ORDER BY ${order}) AS rn
+      FROM (
+        SELECT
+          cc.id, cc.guid, cc.card_name, cc.scanned_at, sl.id AS location_id,
+          ${DUPLICATE_KEY} AS dup_key,
+          count(*) OVER (PARTITION BY ${DUPLICATE_KEY}) AS copies
+        ${source}
+      ) counted
+    )`;
+  }
   return sql`
     ranked AS (
       SELECT
         cc.id, cc.guid, sl.id AS location_id,
         ${DUPLICATE_KEY} AS dup_key,
         row_number() OVER (ORDER BY ${cardOrderSql(query.sort, collection)}) AS rn
-      FROM collection_cards cc
-      ${STORAGE_LOCATION_JOIN}
-      ${cardQueryUsesCatalog(query, collection) ? cardCatalogJoinSql(collection, CC_ALIAS_SQL_COLUMNS) : sql``}
-      ${sortUsesStoredPrices(query.sort, collection) ? cardPricesJoinSql("cp", collection, CC_ALIAS_SQL_COLUMNS) : sql``}
-      WHERE cc.collection_id = ${collection.id} AND ${collectionCardFilterSql(query, collection, keepScanId)}
+      ${source}
     )`;
 }
 

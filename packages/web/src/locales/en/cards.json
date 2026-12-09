@@ -216,6 +216,7 @@
       "eur": "Price (EUR)",
       "change": "Price change since scan"
     },
+    "duplicatesSort": "Duplicates",
     "deselectAll": "Deselect all",
     "selectAll": "Select all",
     "gridView": "Grid view",

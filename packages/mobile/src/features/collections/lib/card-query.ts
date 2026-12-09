@@ -58,6 +58,7 @@ export function cardSortOptions(
   priceSource: PriceSource,
   t: TFunction,
   includesPriceChangeSort = false,
+  includesDuplicatesSort = false,
 ): CardSortOption[] {
   return [
     {
@@ -70,6 +71,7 @@ export function cardSortOptions(
       USD: t("collection.sort.priceUsd"),
       EUR: t("collection.sort.priceEur"),
       priceChange: includesPriceChangeSort ? t("collection.sort.priceChange") : undefined,
+      duplicates: includesDuplicatesSort ? t("collection.sort.duplicates") : undefined,
     }).map((field) => {
         const direction = cardSortDirectionForField(selectedSort, field.field);
         return {

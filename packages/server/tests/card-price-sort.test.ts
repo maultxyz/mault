@@ -45,6 +45,15 @@ test("the price change sort follows the price sorts only when it has a label", (
   assert.ok(!cardSortableFields(fields, "tcgplayer", LABELS).some((meta) => meta.field === "$priceChange"));
 });
 
+test("the duplicates sort comes last and only when it has a label", () => {
+  const fields = [field("name", "name", "Name", "string"), field("price_usd", "prices.usd", "Price (USD)"), field("set", "set", "Set", "string")];
+  assert.deepEqual(
+    cardSortableFields(fields, "tcgplayer", { ...LABELS, duplicates: "Duplicates" }).map((meta) => meta.field),
+    ["name", "$price.usd", "set", "$duplicates"],
+  );
+  assert.ok(!cardSortableFields(fields, "tcgplayer", LABELS).some((meta) => meta.field === "$duplicates"));
+});
+
 test("string price fields such as Yu-Gi-Oh's are replaced too", () => {
   const sortable = cardSortableFields(
     [field("card_prices_0_tcgplayer_price", "card_prices.0.tcgplayer_price", "Price (USD)", "string")],

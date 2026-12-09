@@ -1514,7 +1514,8 @@
       "descending": "{{field}}, décroissant",
       "priceUsd": "Prix (USD)",
       "priceEur": "Prix (EUR)",
-      "priceChange": "Variation de prix depuis le scan"
+      "priceChange": "Variation de prix depuis le scan",
+      "duplicates": "Doublons"
     },
     "actions": {
       "copies_one": "{{count}} exemplaire",

@@ -260,7 +260,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
   } = useCardQueryState(
     fieldDefinitions,
     { filters, setFilters },
-    { persistsSearchAndSortInUrl: true },
+    { persistsSearchAndSortInUrl: true, offersDuplicatesSort: true },
   );
   useRememberedCardView({
     collectionGuid: viewedCollection?.guid,

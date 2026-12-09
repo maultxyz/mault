@@ -33,7 +33,16 @@ export interface CardSortScope {
 export type ParsedCardSort =
   | { kind: "field"; meta: FieldMeta; dir: "asc" | "desc" }
   | { kind: "price"; currency: CardPriceSortCurrency; pricing: OrgPricing; dir: "asc" | "desc" }
-  | { kind: "priceChange"; pricing: OrgPricing; dir: "asc" | "desc" };
+  | { kind: "priceChange"; pricing: OrgPricing; dir: "asc" | "desc" }
+  | { kind: "duplicates"; dir: "asc" | "desc" };
+
+export interface DuplicatesOrderColumns {
+  copies: SQL;
+  cardName: SQL;
+  duplicateKey: SQL;
+  scannedAt: SQL;
+  id: SQL;
+}
 
 export interface CardsCollection extends CardSortScope {
   id: number;
