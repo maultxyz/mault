@@ -24,13 +24,14 @@ export const piSorterBridgeRuntime = {
   claim: () => claimSorterPort("bridge"),
   release: (port: SorterPort) => releaseSorterPort("bridge", port),
   async readSorterIdentity(): Promise<{ hardwareId: string; firmwareVersion: string | null } | null> {
-    const port = await claimSorterPort("bridge").catch(() => null);
+    const port = await piSorterBridgeRuntime.claim().catch(() => null);
     if (!port) return null;
     try {
-      await wait(PI_SCAN_PORT_DRAIN_MS);
-      const link = new SorterLink(port);
-      for (let attempt = 0; attempt < PI_SORTER_BRIDGE_IDENTITY_ATTEMPTS; attempt++) {
+      await piSorterBridgeRuntime.wait(PI_SCAN_PORT_DRAIN_MS);
+      for (let attempt = 0; attempt < PI_SORTER_BRIDGE_IDENTITY_ATTEMPTS && port.isOpen; attempt++) {
+        const link = new SorterLink(port);
         const status = await link.command({ getStatus: true }, PI_SCAN_STATUS_TIMEOUT_MS).catch(() => null);
+        link.close();
         const hardwareId = typeof status?.id === "string" ? status.id.trim().toUpperCase() : "";
         if (hardwareId) return { hardwareId, firmwareVersion: link.firmwareVersion };
       }
@@ -38,7 +39,7 @@ export const piSorterBridgeRuntime = {
     } catch {
       return null;
     } finally {
-      releaseSorterPort("bridge", port);
+      piSorterBridgeRuntime.release(port);
     }
   },
   async requestCredential(
