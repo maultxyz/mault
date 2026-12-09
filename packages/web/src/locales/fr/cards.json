@@ -214,7 +214,8 @@
     "priceSort": {
       "usd": "Prix (USD)",
       "eur": "Prix (EUR)",
-      "change": "Variation de prix depuis le scan"
+      "change": "Variation de prix depuis le scan (%)",
+      "changeAmount": "Variation de prix depuis le scan (montant)"
     },
     "duplicatesSort": "Doublons",
     "deselectAll": "Tout désélectionner",

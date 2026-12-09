@@ -4,8 +4,11 @@ import {
   cardPriceSortCurrencyOf,
   cardPriceSortSource,
   cardSortableFields,
+  DEFAULT_ORG_PRICING,
   type FieldMeta,
 } from "@magic-vault/shared";
+import { PgDialect } from "drizzle-orm/pg-core";
+import { cardSortKeySql } from "../src/routes/collections/cards-query";
 
 const LABELS = { USD: "Price (USD)", EUR: "Price (EUR)" };
 
@@ -45,6 +48,19 @@ test("the price change sort follows the price sorts only when it has a label", (
   assert.ok(!cardSortableFields(fields, "tcgplayer", LABELS).some((meta) => meta.field === "$priceChange"));
 });
 
+test("the price change amount sort follows the percent sort only when it has a label", () => {
+  const fields = [field("name", "name", "Name", "string"), field("price_usd", "prices.usd", "Price (USD)"), field("set", "set", "Set", "string")];
+  assert.deepEqual(
+    cardSortableFields(fields, "tcgplayer", {
+      ...LABELS,
+      priceChange: "Price change (%)",
+      priceChangeAmount: "Price change (amount)",
+    }).map((meta) => meta.field),
+    ["name", "$price.usd", "$priceChange", "$priceChangeAmount", "set"],
+  );
+  assert.ok(!cardSortableFields(fields, "tcgplayer", LABELS).some((meta) => meta.field === "$priceChangeAmount"));
+});
+
 test("the duplicates sort comes last and only when it has a label", () => {
   const fields = [field("name", "name", "Name", "string"), field("price_usd", "prices.usd", "Price (USD)"), field("set", "set", "Set", "string")];
   assert.deepEqual(
@@ -69,4 +85,14 @@ test("each currency sorts by the org's source when it matches, else the default 
   assert.equal(cardPriceSortSource("EUR", "tcgplayer"), "cardmarket");
   assert.equal(cardPriceSortCurrencyOf("$price.eur"), "EUR");
   assert.equal(cardPriceSortCurrencyOf("price_usd"), null);
+});
+
+test("the price change amount sort orders by current price minus scan price, cards without a scan price last", () => {
+  const sortScope = { fieldDefinitions: [], pricing: DEFAULT_ORG_PRICING };
+  const amountSort = cardSortKeySql("$priceChangeAmount-desc", sortScope);
+  assert.ok(amountSort);
+  const amountSql = new PgDialect().sqlToQuery(amountSort).sql.replace(/\s+/g, " ");
+  assert.match(amountSql, /^\(CASE WHEN .+ > 0 THEN \(.+ - .+\) END\) DESC NULLS LAST$/);
+  assert.doesNotMatch(amountSql, /\//);
+  assert.equal(cardSortKeySql("$priceChangeAmount-asc", { fieldDefinitions: [], pricing: null }), null);
 });

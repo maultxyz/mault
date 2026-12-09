@@ -1001,7 +1001,7 @@
       },
       "gridPriceChange": {
         "name": "Price change in grids",
-        "description": "Card grids show how much each copy's price has moved since it was scanned, next to its current price (green up, red down, with a + or - sign). Hovering shows the price at scan, and the sort menu gains Price change since scan (by percent, cards without a scan price last). Collection and storage grids on desktop and mobile web and in the mobile app."
+        "description": "Card grids show how much each copy's price has moved since it was scanned, next to its current price (green up, red down, with a + or - sign). Hovering shows the price at scan, and the sort menu gains Price change since scan by percent and by amount (cards without a scan price last). Collection and storage grids on desktop and mobile web and in the mobile app."
       },
       "lookingForList": {
         "name": "Looking for list",

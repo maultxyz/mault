@@ -1514,7 +1514,8 @@
       "descending": "{{field}}, décroissant",
       "priceUsd": "Prix (USD)",
       "priceEur": "Prix (EUR)",
-      "priceChange": "Variation de prix depuis le scan",
+      "priceChange": "Variation de prix depuis le scan (%)",
+      "priceChangeAmount": "Variation de prix depuis le scan (montant)",
       "duplicates": "Doublons"
     },
     "actions": {

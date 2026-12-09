@@ -1001,7 +1001,7 @@
       },
       "gridPriceChange": {
         "name": "Variation de prix dans les grilles",
-        "description": "Les grilles de cartes affichent, à côté du prix actuel, l'évolution du prix de chaque exemplaire depuis son scan (vert en hausse, rouge en baisse, avec un signe + ou -). Le survol affiche le prix au scan, et le menu de tri propose Variation de prix depuis le scan (en pourcentage, cartes sans prix au scan en dernier). Grilles des collections et du stockage sur le web (ordinateur et mobile) et dans l'app mobile."
+        "description": "Les grilles de cartes affichent, à côté du prix actuel, l'évolution du prix de chaque exemplaire depuis son scan (vert en hausse, rouge en baisse, avec un signe + ou -). Le survol affiche le prix au scan, et le menu de tri propose Variation de prix depuis le scan en pourcentage et en montant (cartes sans prix au scan en dernier). Grilles des collections et du stockage sur le web (ordinateur et mobile) et dans l'app mobile."
       },
       "lookingForList": {
         "name": "Liste de recherche",

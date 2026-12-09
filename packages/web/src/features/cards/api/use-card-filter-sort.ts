@@ -3,6 +3,7 @@ import { useBilling } from "@/features/billing/api/use-billing";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import {
   CARD_DUPLICATES_SORT_FIELD,
+  CARD_PRICE_CHANGE_AMOUNT_SORT_FIELD,
   CARD_PRICE_CHANGE_SORT_FIELD,
   cardSortableFields,
   DEFAULT_CARD_SORT,
@@ -93,6 +94,9 @@ export function useCardQueryState(
         priceChange: showsPriceChangeSort
           ? t("cardToolbar.priceSort.change")
           : undefined,
+        priceChangeAmount: showsPriceChangeSort
+          ? t("cardToolbar.priceSort.changeAmount")
+          : undefined,
         duplicates: showsDuplicatesSort
           ? t("cardToolbar.duplicatesSort")
           : undefined,
@@ -105,7 +109,9 @@ export function useCardQueryState(
     if (persistsSearchAndSortInUrl && fieldDefinitions.length === 0) return;
     const { field } = splitSortKey(sortKey);
     const isFlaggedSort =
-      field === CARD_PRICE_CHANGE_SORT_FIELD || field === CARD_DUPLICATES_SORT_FIELD;
+      field === CARD_PRICE_CHANGE_SORT_FIELD ||
+      field === CARD_PRICE_CHANGE_AMOUNT_SORT_FIELD ||
+      field === CARD_DUPLICATES_SORT_FIELD;
     if (isFlaggedSort && isBillingLoading) return;
     if (!sortableFields.some((f) => f.field === field)) {
       setSortKey(DEFAULT_CARD_SORT);

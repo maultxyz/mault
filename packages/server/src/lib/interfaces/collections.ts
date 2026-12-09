@@ -34,6 +34,7 @@ export type ParsedCardSort =
   | { kind: "field"; meta: FieldMeta; dir: "asc" | "desc" }
   | { kind: "price"; currency: CardPriceSortCurrency; pricing: OrgPricing; dir: "asc" | "desc" }
   | { kind: "priceChange"; pricing: OrgPricing; dir: "asc" | "desc" }
+  | { kind: "priceChangeAmount"; pricing: OrgPricing; dir: "asc" | "desc" }
   | { kind: "duplicates"; dir: "asc" | "desc" };
 
 export interface DuplicatesOrderColumns {

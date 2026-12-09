@@ -1,4 +1,5 @@
 import {
+  CARD_PRICE_CHANGE_AMOUNT_SORT_FIELD,
   CARD_PRICE_CHANGE_SORT_FIELD,
   CARD_PRICE_FIELD_PATTERN,
   CARD_PRICE_SORT_CURRENCIES,
@@ -73,6 +74,15 @@ export function cardSortableFields(
       field: CARD_PRICE_CHANGE_SORT_FIELD,
       path: CARD_PRICE_CHANGE_SORT_FIELD,
       label: labels.priceChange,
+      type: "numeric",
+      operators: [],
+    });
+  }
+  if (labels.priceChangeAmount) {
+    priceSortFields.push({
+      field: CARD_PRICE_CHANGE_AMOUNT_SORT_FIELD,
+      path: CARD_PRICE_CHANGE_AMOUNT_SORT_FIELD,
+      label: labels.priceChangeAmount,
       type: "numeric",
       operators: [],
     });
