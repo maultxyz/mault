@@ -15,5 +15,7 @@ export const scannerPlatformSchema = z.object({
     "interior",
     "sideOneEdge",
     "sideTwoEdge",
+    "farEndCornerSideOne",
+    "farEndCornerSideTwo",
   ]),
 });

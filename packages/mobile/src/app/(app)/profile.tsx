@@ -34,6 +34,7 @@ import type { AuthSessionRow } from "@/lib/interfaces/auth";
 import type { StatusTone } from "@/lib/interfaces/theme";
 import { updateNameFormSchema, type UpdateNameFormValues } from "@magic-vault/shared";
 import { translateFormErrorMessage } from "@/lib/form-validation";
+import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
 export default function ProfileScreen() {
   const { t, i18n } = useTranslation();
@@ -128,7 +129,7 @@ export default function ProfileScreen() {
       onSave={() => void nameForm.handleSubmit(saveName)()}
       onDiscard={() => {
         setHasNameSaveFailed(false);
-        nameForm.reset(nameValues);
+        nameForm.reset(nameValues, DISCARD_RESET_OPTIONS);
       }}
     >
       {isLocal ? (

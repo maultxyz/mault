@@ -32,6 +32,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { SPACING } from "@/lib/constants/theme";
 import { soundRuleFormSchema, type SoundRuleFormValues } from "@magic-vault/shared";
 import { translateFormErrorMessage } from "@/lib/form-validation";
+import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
 export default function SoundRuleScreen() {
   const { t } = useTranslation();
@@ -88,7 +89,7 @@ export default function SoundRuleScreen() {
   const remove = useMutation({
     mutationFn: () => deleteSoundRule(existing?.guid ?? ""),
     onSuccess: (latest) => {
-      form.reset(values);
+      form.reset(values, DISCARD_RESET_OPTIONS);
       finish(latest);
     },
     onError: (err: Error) => setError(err.message || t("settings.sounds.rules.saveFailed")),

@@ -1017,7 +1017,7 @@
       },
       "cardPrintingsTable": {
         "name": "Other printings table",
-        "description": "Adds a table of every printing of a card with its price to the card details page on desktop. Selecting a row changes the copy to that printing, and hovering a thumbnail shows a larger image."
+        "description": "Adds a table of every printing of a card with its price to the card details page in the web app and the mobile app. Selecting one changes the copy to that printing, and hovering a thumbnail on desktop shows a larger image."
       },
       "collectionCopyRules": {
         "name": "Collection copy rules",

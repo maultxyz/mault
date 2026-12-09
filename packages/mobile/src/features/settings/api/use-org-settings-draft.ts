@@ -11,6 +11,7 @@ import {
 import { orgSettingsQueryOptions, saveOrgSettings } from "@/features/org/api/org-settings";
 import { useActiveOrgId } from "@/hooks/use-org";
 import type { OrgSettingsDraft } from "@/lib/interfaces/settings";
+import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
 function toDraft(settings: OrgSettings): OrgSettingsDraftFormValues {
   return {
@@ -84,6 +85,6 @@ export function useOrgSettingsDraft(): OrgSettingsDraft {
     save: () => {
       if (data) void form.handleSubmit(submit)();
     },
-    discard: () => form.reset(values),
+    discard: () => form.reset(values, DISCARD_RESET_OPTIONS),
   };
 }

@@ -1017,7 +1017,7 @@
       },
       "cardPrintingsTable": {
         "name": "Tableau des autres impressions",
-        "description": "Ajoute à la page de détail d’une carte, sur ordinateur, un tableau de toutes ses impressions avec leur prix. Sélectionner une ligne change l’exemplaire pour cette impression, et survoler une miniature affiche une image plus grande."
+        "description": "Ajoute à la page de détail d’une carte, dans l’app web et l’app mobile, la liste de toutes ses impressions avec leur prix. Sélectionner une impression change l’exemplaire pour celle-ci, et sur ordinateur, survoler une miniature affiche une image plus grande."
       },
       "collectionCopyRules": {
         "name": "Règles d’exemplaires dans la collection",

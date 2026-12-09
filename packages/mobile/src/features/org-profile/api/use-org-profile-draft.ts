@@ -21,6 +21,7 @@ import { readShowcasePick, startShowcasePick, subscribeToShowcasePick } from "@/
 import { useActiveOrg } from "@/hooks/use-org";
 import { ORG_PROFILE_SHOWCASE_PICKER_PATH } from "@/lib/constants/org-profile";
 import type { OrgProfileDraft, OrgProfileShowcaseCardsById } from "@/lib/interfaces/org-profile";
+import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
 function toFormValues(profile: OrgProfile | null, orgName: string): OrgProfileFormValues {
   if (!profile) {
@@ -130,6 +131,6 @@ export function useOrgProfileDraft(): OrgProfileDraft {
     save: () => {
       if (data?.canEdit) void form.handleSubmit(submit)();
     },
-    discard: () => form.reset(values),
+    discard: () => form.reset(values, DISCARD_RESET_OPTIONS),
   };
 }

@@ -13,6 +13,7 @@ import {
 import { ScannerPlatformDiagram } from "@/features/build/components/scanner-platform-diagram";
 import { ScannerPlatformPartsTable } from "@/features/build/components/scanner-platform-parts-table";
 import {
+  layoutScannerDeck,
   layoutScannerPlatform,
   planScannerPlatform,
 } from "@/features/build/lib/scanner-platform";
@@ -151,8 +152,8 @@ export function ScannerPlatformCalculator({
                 along: plan.panelsAlongLength,
                 across: plan.panelsAcrossWidth,
                 total: plan.totalPanels,
-                length: millimeters.format(plan.platformLengthMm),
-                width: millimeters.format(plan.platformWidthMm),
+                length: millimeters.format(plan.maxFeederLengthMm),
+                width: millimeters.format(plan.maxFeederWidthMm),
               })}
             </p>
             {plan.grewForBoardPanel && (
@@ -166,9 +167,10 @@ export function ScannerPlatformCalculator({
                 layout: layoutScannerPlatform(plan, boardPanel),
                 parts: plan.baseParts,
               },
+              { layerKey: "frame", layout: null, parts: plan.frameParts },
               {
                 layerKey: "shelf",
-                layout: layoutScannerPlatform(plan, null),
+                layout: layoutScannerDeck(plan),
                 parts: plan.shelfParts,
               },
             ].map(({ layerKey, layout, parts }) => (
@@ -176,10 +178,12 @@ export function ScannerPlatformCalculator({
                 <p className="text-sm font-medium">
                   {t(`scannerPlatform.layers.${layerKey}`)}
                 </p>
-                <ScannerPlatformDiagram
-                  title={t(`scannerPlatform.layers.${layerKey}`)}
-                  layout={layout}
-                />
+                {layout && (
+                  <ScannerPlatformDiagram
+                    title={t(`scannerPlatform.layers.${layerKey}`)}
+                    layout={layout}
+                  />
+                )}
                 <ScannerPlatformPartsTable parts={parts} />
               </section>
             ))}

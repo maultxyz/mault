@@ -108,6 +108,15 @@ export function buildPhases(
           ),
         },
         {
+          key: "assemble-scanner-frame",
+          text: t(
+            "assembly.phases.assembleModules.steps.assembleScannerFrame.text",
+          ),
+          note: t(
+            "assembly.phases.assembleModules.steps.assembleScannerFrame.note",
+          ),
+        },
+        {
           key: "assemble-scanner-shelf",
           text: t(
             "assembly.phases.assembleModules.steps.assembleScannerShelf.text",

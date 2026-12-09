@@ -408,8 +408,8 @@
             "text": "Drucke Platte 5 \"Sorting Module Shroud\" einmal: die Abdeckung (camera shroud) über den gestapelten Modulen sowie phone mount und zwei camera mount. Du brauchst nur die Halterung für die Kamera, die du verwendest."
           },
           "printScannerPlatform": {
-            "text": "Drucke eine Scannerplattform, auf der dein automatischer Einzug steht. Sie hat zwei gleich große Ebenen: unten die Basisteile, die deine Steuerplatine tragen, und oben die Ablageteile für den Einzug. Miss die Grundfläche des Einzugs an den breitesten Stellen, einschließlich Füßen und Papierführungen. Die Breite verläuft seitlich entlang des Einzugsschlitzes. Die Länge verläuft von vorne nach hinten, von der Seite zum Sortierer bis zum hinteren Ende. Gib beide Werte unten in Millimetern ein, dann zeigen die Tabellen jedes Teil, das du für jede Ebene drucken musst.",
-            "note": "Jedes Teil deckt 98 mm Breite und 78,4 mm Länge ab, und jede Richtung braucht mindestens 2 Teile für die Ecken. Es wird aufgerundet, die Plattform ist also immer mindestens so groß wie dein Einzug. Die Breite ist immer eine ungerade Anzahl Teile, daher wird auf die nächste ungerade Zahl aufgerundet."
+            "text": "Drucke eine Scannerplattform, auf der dein automatischer Einzug steht. Sie besteht aus drei Teilen: einer unteren Ebene aus Basisteilen auf dem Tisch, die deine Steuerplatine trägt, einem Rahmen aus 4 Türmen mit Trägern und Querbalken darauf und einem Deck oben auf dem Rahmen für den Einzug. Basis und Deck sind gleich groß. Miss die Grundfläche des Einzugs an den breitesten Stellen, einschließlich Füßen und Papierführungen. Die Breite verläuft seitlich entlang des Einzugsschlitzes. Die Länge verläuft von vorne nach hinten, von der Seite zum Sortierer bis zum hinteren Ende. Gib beide Werte unten in Millimetern ein, dann zeigen die Tabellen jedes Teil, das du drucken musst.",
+            "note": "Jedes Teil deckt 98 mm Breite und 78,4 mm Länge ab, und jede Richtung braucht mindestens 2 Teile für die Ecken. Der Einzug darf an jeder Kante bis zu 6 mm überstehen, ab da wird aufgerundet. Die Breite ist immer eine ungerade Anzahl Teile, daher wird auf die nächste ungerade Zahl aufgerundet."
           },
           "scannerPlatformParts": {
             "text": "Die Plattform ist ein Raster aus Teilen mit Schwalbenschwanzverbindungen, und jede Art hat ihren Platz:"
@@ -550,11 +550,15 @@
             "text": "Lege die Teile der Scannerplattform vor dem Zusammenstecken aus: Ecken an die vier Ecken, Kanten für das hintere Ende an das hintere Ende, Seitenkanten an beide Seiten, Innenteile in die Mitte und entlang des Sortiererendes und dein Platinenteil an die gewählte Stelle. Schiebe dann die Schwalbenschwänze Reihe für Reihe zusammen.",
             "note": "Zwei Ecken und die Seitenkanten auf der zweiten Seite sind dieselben Teile, um 180° gedreht. Prüfe also bei jedem Schwalbenschwanz, ob er passt, bevor du ihn hineindrückst."
           },
+          "assembleScannerFrame": {
+            "text": "Stelle auf jede Ecke der unteren Ebene einen Turm. Stecke die Teile jedes Trägers der Länge nach zusammen, Zapfen in Schlitz, und lege einen Träger am hinteren Ende und einen am Sortiererende quer über die Türme. Setze dann die Querbalken in die Schlitze der Träger: je einen 9,5 mm innerhalb jeder Außenkante und je einen auf jede Fuge zwischen den Deckteilen.",
+            "note": "Die Rahmentabelle im Rechner zeigt, wie viele Träger- und Querbalkenteile deine Plattformgröße braucht. Die Oberseite des Decks liegt immer 189 mm über dem Tisch, daher passt der Scannerausgang bei jeder Plattformgröße zum Sortierer."
+          },
           "assembleScannerShelf": {
-            "text": "Baue die obere Ablage auf dieselbe Weise aus den Ablageteilen, nach dem Diagramm der oberen Ablage, und setze sie dann auf die untere Ebene, mit den Ecken über den Ecken der Basis."
+            "text": "Baue das Deck aus den Deckteilen auf dieselbe Weise wie die Basis, nach dem Deck-Diagramm, und setze es dann auf den Rahmen, mit den Ecken über den Türmen."
           },
           "placeAutoFeeder": {
-            "text": "Montiere deine Steuerplatine auf ihrem Platinenteil, bevor die Ablage aufgesetzt wird. Stelle den automatischen Einzug so auf die obere Ablage, dass sein Kartenausgang zum Sortierer zeigt, und richte den Ausgang am Karteneingang des Sortierers aus.",
+            "text": "Montiere deine Steuerplatine auf ihrem Platinenteil, bevor der Rahmen aufgesetzt wird. Stelle den automatischen Einzug so auf das Deck, dass sein Kartenausgang zum Sortierer zeigt, und richte den Ausgang am Karteneingang des Sortierers aus.",
             "note": "Lass vor dem Scannen ein paar Karten durchlaufen, um zu prüfen, ob jede sauber im Sortierer landet."
           }
         }
@@ -679,10 +683,12 @@
       "sorterEndEdge": "Kante am Sortiererende",
       "interior": "Innen",
       "sideOneEdge": "Seitenkante (Seite 1)",
-      "sideTwoEdge": "Seitenkante (Seite 2)"
+      "sideTwoEdge": "Seitenkante (Seite 2)",
+      "farEndCornerSideOne": "Ecke am hinteren Ende (Seite 1)",
+      "farEndCornerSideTwo": "Ecke am hinteren Ende (Seite 2)"
     },
     "enterMeasurements": "Gib Breite und Länge deines Einzugs ein, um zu sehen, welche Teile du drucken musst.",
-    "summary": "Deine Plattform ist {{along}} Teile lang und {{across}} Teile breit, mit {{total}} Teilen in jeder ihrer zwei Ebenen. Sie passt für einen Einzug bis {{width}} mm Breite und {{length}} mm Länge.",
+    "summary": "Deine Plattform ist {{along}} Teile lang und {{across}} Teile breit, mit {{total}} Teilen in der Basis und {{total}} im Deck. Sie passt für einen Einzug bis {{width}} mm Breite und {{length}} mm Länge.",
     "grewForBoardPanel": "Sie ist ein Teil größer als dein Einzug braucht, damit das Platinenteil Platz hat. Probiere eine andere Position für das Platinenteil, vielleicht reicht dann eine kleinere Plattform.",
     "columns": {
       "part": "Teil",
@@ -694,8 +700,10 @@
       "endEdges": "<name>Kanten am hinteren Ende</name> (Platte 22, \"far end edge\"): füllen das hintere Ende zwischen den Ecken.",
       "sideEdges": "<name>Seitenkanten</name> (Platte 22, \"side edge\"): füllen beide Seiten zwischen den Ecken. Drehe die Teile auf der zweiten Seite um 180°.",
       "interior": "<name>Innenteile</name> (Platte 22, \"interior\"): füllen alles innerhalb der Kanten, auch die Reihe am Sortiererende zwischen den Ecken, die bündig am Sortierer anliegt.",
-      "board": "<name>Platinenteil</name> (Platten 23 bis 26): hält deine Steuerplatine anstelle der Platinenplatte von Platte 16. Es nimmt den Platz einer Endkante, Seitenkante oder eines Innenteils ein, je nach gewählter Position. Drucke nur das für deine Platine und Position.",
-      "shelf": "<name>Obere Ablage</name> (Platten 27 und 28, \"scanner shelf panel\"): eine zweite Ebene mit eigenen Ecken, Kanten am hinteren Ende, Seitenkanten und Innenteilen, genau wie die Basis angeordnet. Sie hat kein Platinenteil, über der Platine liegt also das normale Ablageteil für diese Position."
+      "board": "<name>Platinenteil</name> (Platten 23 bis 26): hält deine Steuerplatine anstelle der Platinenplatte von Platte 16. Es nimmt den Platz einer Ecke, Endkante, Seitenkante oder eines Innenteils ein, je nach gewählter Position. Drucke nur das für deine Platine und Position.",
+      "towers": "<name>Türme</name> (Platte 6, \"base frame module (tall, open)\"): Jede Plattform hat 4, je einer auf jeder Ecke der Basis. Drucke von Platte 6 nur den hohen Rahmen. Sie kommen zu denen hinzu, die die Basis des Sortierers selbst braucht.",
+      "frame": "<name>Rahmen</name> (Platten 29 und 30): Zwei Träger (Platte 29) verlaufen über die Breite, einer am hinteren Ende und einer am Sortiererende, und liegen auf den Türmen. Querbalken (Platte 30) verlaufen entlang der Länge zwischen den beiden Trägern: je einer knapp innerhalb jeder Außenkante und je einer unter jeder Fuge zwischen den Deckteilen, eine 3 Teile breite Plattform hat also 4. Jeder Träger besteht aus einem end (tab) und einem end (slot), bei breiteren Plattformen mit Mittelstücken dazwischen. Querbalken sind genauso aufgebaut, nur ist bei einer 2 Teile langen Plattform jeder Querbalken ein einzelner joist - short (2 panel).",
+      "shelf": "<name>Deck</name> (Platten 27 und 28, \"scanner deck\"): die oberste Ebene, auf der dein Einzug steht, gleich groß wie die Basis. Ecken und Kanten haben einen Rand, der auf dem Rahmen sitzt: Endkanten an beiden Enden, am Sortiererende um 180° gedreht, Seitenkanten an beiden Seiten und Innenteile in der Mitte. Das Deck hat kein Platinenteil."
     },
     "codes": {
       "cornerA": "A",
@@ -715,7 +723,8 @@
     },
     "layers": {
       "base": "Untere Ebene: trägt deine Steuerplatine",
-      "shelf": "Obere Ablage: darauf steht dein automatischer Einzug"
+      "frame": "Rahmen: Türme, Träger und Querbalken zwischen Basis und Deck",
+      "shelf": "Deck: darauf steht dein automatischer Einzug"
     }
   },
   "imageAlt": {

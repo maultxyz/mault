@@ -43,6 +43,7 @@ import { FONT_SIZE, SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import { MIN_TOUCH_TARGET } from "@/lib/constants/ui";
 import { translateFormErrorMessage } from "@/lib/form-validation";
 import type { RepackFormInput, RepackFormValues } from "@/lib/interfaces/forms";
+import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
 function createSlot(): RepackSlot {
   return { id: Crypto.randomUUID(), rule: emptyRules(), targetCount: 1 };
@@ -329,7 +330,7 @@ export default function RepackEditorScreen() {
         visible={isDirty && editable}
         saving={save.isPending}
         onSave={form.handleSubmit((values) => save.mutate(values))}
-        onDiscard={() => form.reset()}
+        onDiscard={() => form.reset(undefined, DISCARD_RESET_OPTIONS)}
         errorMessage={save.isError ? t("rules.repack.saveFailed") : undefined}
       />
     </KeyboardAvoidingView>

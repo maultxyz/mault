@@ -408,8 +408,8 @@
             "text": "Print Plate 5 \"Sorting Module Shroud\" once: the camera shroud that sits over the stacked modules, plus the phone mount and two camera mounts. You only need the mount for the camera you use."
           },
           "printScannerPlatform": {
-            "text": "Print a scanner platform for your auto feeder to sit on. It has two layers of the same size: base panels underneath, which hold your controller board, and shelf panels on top for the feeder. Measure the feeder's footprint at its widest points, feet and paper guides included. Width runs side to side along the feed slot. Length runs front to back, from the side that faces the sorter to the far end. Enter both in millimeters below and the tables list every panel to print for each layer.",
-            "note": "Each panel covers 98 mm of width and 78.4 mm of length, and each direction needs at least 2 panels for the corners. Counts round up, so the platform is always at least as big as your feeder. The width is always an odd number of panels, so it rounds up to the next odd count."
+            "text": "Print a scanner platform for your auto feeder to sit on. It has three parts: a base layer of panels on the table, which holds your controller board, a frame of 4 towers with girders and joists standing on it, and a deck on top of the frame for the feeder. The base and the deck are the same size. Measure the feeder's footprint at its widest points, feet and paper guides included. Width runs side to side along the feed slot. Length runs front to back, from the side that faces the sorter to the far end. Enter both in millimeters below and the tables list every part to print.",
+            "note": "Each panel covers 98 mm of width and 78.4 mm of length, and each direction needs at least 2 panels for the corners. The feeder can hang up to 6 mm past each edge, and counts round up from there. The width is always an odd number of panels, so it rounds up to the next odd count."
           },
           "scannerPlatformParts": {
             "text": "The platform is a grid of dovetailed panels, and each kind has its own place:"
@@ -550,11 +550,15 @@
             "text": "Lay out the scanner platform panels before joining them: corners at the four corners, far end edges along the far end, side edges along both sides, interior panels in the middle and along the sorter end, and your board panel in the spot you chose. Then slide the dovetails together one row at a time.",
             "note": "Two corners and the side edges on the second side are the same parts turned 180°, so check each dovetail lines up before pressing it in."
           },
+          "assembleScannerFrame": {
+            "text": "Stand a tower on each corner of the base layer. Join each girder's pieces end to end, tab into slot, and lay one girder across the tops of the towers at the far end and one at the sorter end. Then fit the joists into the slots in the girders: one 9.5 mm in from each outer edge and one on every seam between deck panels.",
+            "note": "The calculator's frame table lists how many of each girder and joist piece your platform size needs. The top of the deck always ends up 189 mm above the table, so the scanner's exit lines up with the sorter at any platform size."
+          },
           "assembleScannerShelf": {
-            "text": "Build the top shelf from the shelf panels the same way, following the top shelf diagram, then fit it onto the base layer with its corners over the base corners."
+            "text": "Build the deck from the deck panels the same way as the base, following the deck diagram, then set it on the frame with its corners over the towers."
           },
           "placeAutoFeeder": {
-            "text": "Mount your controller board on its board panel before the shelf goes on. Set the auto feeder on the top shelf with its card exit facing the sorter, then line the exit up with the sorter's card entry.",
+            "text": "Mount your controller board on its board panel before the frame goes on. Set the auto feeder on the deck with its card exit facing the sorter, then line the exit up with the sorter's card entry.",
             "note": "Run a few cards through before scanning to check each one lands cleanly in the sorter."
           }
         }
@@ -679,10 +683,12 @@
       "sorterEndEdge": "Sorter end edge",
       "interior": "Interior",
       "sideOneEdge": "Side edge (side 1)",
-      "sideTwoEdge": "Side edge (side 2)"
+      "sideTwoEdge": "Side edge (side 2)",
+      "farEndCornerSideOne": "Far end corner (side 1)",
+      "farEndCornerSideTwo": "Far end corner (side 2)"
     },
     "enterMeasurements": "Enter your feeder's width and length to see which panels to print.",
-    "summary": "Your platform is {{along}} panels long and {{across}} panels wide, with {{total}} panels in each of its two layers. It fits a feeder up to {{width}} mm wide and {{length}} mm long.",
+    "summary": "Your platform is {{along}} panels long and {{across}} panels wide, with {{total}} panels in the base and {{total}} in the deck. It fits a feeder up to {{width}} mm wide and {{length}} mm long.",
     "grewForBoardPanel": "This is one panel bigger than your feeder needs, so the board panel has a spot. Try another board panel position to see if a smaller platform works.",
     "columns": {
       "part": "Part",
@@ -694,8 +700,10 @@
       "endEdges": "<name>Far end edges</name> (Plate 22, \"far end edge\"): fill the far end between the corners.",
       "sideEdges": "<name>Side edges</name> (Plate 22, \"side edge\"): fill both sides between the corners. Turn the ones on the second side 180°.",
       "interior": "<name>Interior</name> (Plate 22, \"interior\"): fill everything inside the edges, including the sorter end row between the corners, which sits flush against the sorter.",
-      "board": "<name>Board panel</name> (Plates 23 to 26): holds your controller board in place of the Plate 16 board plate. It takes the spot of one end edge, side edge or interior panel, depending on the position you pick. Print only the one for your board and position.",
-      "shelf": "<name>Top shelf</name> (Plates 27 and 28, \"scanner shelf panel\"): a second layer with its own corners, far end edges, side edges and interior panels, laid out exactly like the base. It has no board panel, so the spot above the board gets the regular shelf panel for that position."
+      "board": "<name>Board panel</name> (Plates 23 to 26): holds your controller board in place of the Plate 16 board plate. It takes the spot of one corner, end edge, side edge or interior panel, depending on the position you pick. Print only the one for your board and position.",
+      "towers": "<name>Towers</name> (Plate 6, \"base frame module (tall, open)\"): every platform has 4, one standing on each base corner. Print only the tall frame from Plate 6. These are extra to the ones the sorter's own base needs.",
+      "frame": "<name>Frame</name> (Plates 29 and 30): two girders (Plate 29) run across the width, one at the far end and one at the sorter end, resting on the towers. Joists (Plate 30) run along the length between the two girders: one just inside each outer edge and one under each seam between deck panels, so a platform 3 panels wide has 4. Each girder is an end (tab) and an end (slot), with middle pieces between them on wider platforms. Joists are built the same way, except that on a platform 2 panels long each joist is one piece, the joist - short (2 panel).",
+      "shelf": "<name>Deck</name> (Plates 27 and 28, \"scanner deck\"): the top layer your feeder sits on, the same size as the base. Its corners and edges have a rim that sits over the frame: end edges along both ends, turned 180° at the sorter end, side edges along both sides and interior panels in the middle. The deck has no board panel."
     },
     "codes": {
       "cornerA": "A",
@@ -715,7 +723,8 @@
     },
     "layers": {
       "base": "Base layer: holds your controller board",
-      "shelf": "Top shelf: your auto feeder sits on it"
+      "frame": "Frame: towers, girders and joists between the base and the deck",
+      "shelf": "Deck: your auto feeder sits on it"
     }
   },
   "imageAlt": {

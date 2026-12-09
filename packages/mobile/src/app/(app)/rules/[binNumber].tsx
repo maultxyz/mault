@@ -47,6 +47,7 @@ import { binSaveInputWithRules } from "@/features/rules/lib/bin-rule-transfer";
 import { useTheme } from "@/hooks/use-theme";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import type { BinFormValues } from "@/lib/interfaces/forms";
+import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
 export default function BinEditorScreen() {
   const { binNumber: binParam } = useLocalSearchParams<{ binNumber: string }>();
@@ -658,7 +659,7 @@ export default function BinEditorScreen() {
         onSave={form.handleSubmit((values) => save.mutate(values))}
         onDiscard={() => {
           setCatchAllError(false);
-          form.reset();
+          form.reset(undefined, DISCARD_RESET_OPTIONS);
         }}
         errorMessage={save.isError ? t("rules.saveFailed") : undefined}
       />

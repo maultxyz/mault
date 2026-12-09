@@ -35,6 +35,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { SPACING } from "@/lib/constants/theme";
 import { notificationRuleFormSchema, type NotificationRuleFormValues } from "@magic-vault/shared";
 import { translateFormErrorMessage } from "@/lib/form-validation";
+import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
 export default function NotificationRuleScreen() {
   const { t } = useTranslation();
@@ -95,7 +96,7 @@ export default function NotificationRuleScreen() {
   const remove = useMutation({
     mutationFn: () => deleteNotificationRule(existing?.guid ?? ""),
     onSuccess: async () => {
-      form.reset(values);
+      form.reset(values, DISCARD_RESET_OPTIONS);
       await invalidate();
       leaveWithoutGuard();
     },

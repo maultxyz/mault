@@ -32,6 +32,7 @@ import type { DeleteOrganizationConfirmationValues } from "@/lib/interfaces/form
 import type { OrgMember, OrgRole } from "@/lib/interfaces/settings";
 import { organizationNameFormSchema, type OrganizationNameFormValues } from "@magic-vault/shared";
 import { translateFormErrorMessage } from "@/lib/form-validation";
+import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
 export default function OrganizationSettingsScreen() {
   const { t } = useTranslation();
@@ -126,7 +127,7 @@ export default function OrganizationSettingsScreen() {
       isDirty={!isLoadError && canRename && renameForm.formState.isDirty}
       isSaving={mutate.isPending}
       onSave={() => void saveName()}
-      onDiscard={() => renameForm.reset()}
+      onDiscard={() => renameForm.reset(undefined, DISCARD_RESET_OPTIONS)}
     >
       {error || details.isError ? <Callout tone="destructive" title={t("settings.org.failed")} /> : null}
 

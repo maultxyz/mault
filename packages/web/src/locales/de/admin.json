@@ -1017,7 +1017,7 @@
       },
       "cardPrintingsTable": {
         "name": "Tabelle anderer Drucke",
-        "description": "Fügt der Kartendetailseite am Desktop eine Tabelle aller Drucke einer Karte mit Preis hinzu. Eine Zeile auszuwählen ändert das Exemplar auf diesen Druck, und beim Überfahren eines Vorschaubilds erscheint ein größeres Bild."
+        "description": "Fügt der Kartendetailseite in der Web-App und der mobilen App eine Liste aller Drucke einer Karte mit Preis hinzu. Einen Druck auszuwählen ändert das Exemplar auf diesen Druck, und am Desktop erscheint beim Überfahren eines Vorschaubilds ein größeres Bild."
       },
       "collectionCopyRules": {
         "name": "Regeln für Kopien in der Sammlung",
