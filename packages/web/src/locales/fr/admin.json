@@ -1107,6 +1107,10 @@
       "publicShareLinks": {
         "name": "Liens de partage publics",
         "description": "Un interrupteur Lien public lors de la création d'un lien de partage de collection ou d'emplacement : le lien s'ouvre à /watch/<id du lien> ou /shared/storage/<id du lien> sans jeton dans l'URL, et la révocation ou l'expiration y met quand même fin. Les liens privés (par défaut, et ceux créés par les versions de l'app sur les stores) gardent le jeton signé ?t=."
+      },
+      "phoneUnmatchedScans": {
+        "name": "Scans sans correspondance sur téléphone",
+        "description": "Sur téléphone (l'application mobile et le web mobile) : connecté à une trieuse, le scan se met en pause quand 2 cartes d'affilée n'ont pas de correspondance, pour vérifier la position de la carte, l'éclairage ou la collection avant de continuer (une carte reconnue remet le compteur à zéro). En scan à la main sans trieuse, les cartes sans correspondance sont ignorées : rien n'est enregistré ni listé, et il suffit de réessayer."
       }
     }
   },

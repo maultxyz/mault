@@ -255,7 +255,10 @@
     "showScans": "Gescannte Fotos zeigen",
     "showScansDescription": "Zeigt das Foto, das beim Scannen der Karte aufgenommen wurde, nicht nur das Referenzbild.",
     "publicLink": "Öffentlicher Link",
-    "publicLinkDescription": "Jeder kann ihn ohne Schlüssel in der Adresse öffnen. Widerrufen oder Ablaufen schließt ihn trotzdem. Aus lässt den privaten Link, der seinen Schlüssel in der Adresse trägt."
+    "publicLinkDescription": "Jeder kann ihn ohne Schlüssel in der Adresse öffnen. Widerrufen oder Ablaufen schließt ihn trotzdem. Aus lässt den privaten Link, der seinen Schlüssel in der Adresse trägt.",
+    "labelLabel": "Bezeichnung (optional)",
+    "labelPlaceholder": "Zum Beispiel: Discord-Tauschabend",
+    "labelDescription": "Nur du und dein Team seht das, um Links auseinanderzuhalten."
   },
   "shareLinks": {
     "detailDescription": "Jeder mit diesem Link oder QR-Code kann ihn ohne Anmeldung öffnen.",
@@ -269,7 +272,6 @@
     "revoked": "Link widerrufen.",
     "revokeFailed": "Der Link konnte nicht widerrufen werden.",
     "linkTitle": "Freigabelink",
-    "backToLinks": "Zurück zu den Links",
     "newLink": "Neuer Link",
     "newLinkTitle": "Neuer Freigabelink",
     "subjectDescription": "Links, die für dieses Element noch funktionieren. Tippe auf einen, um seinen QR-Code anzuzeigen, oder drücke lange, um ihn zu widerrufen.",
@@ -293,7 +295,12 @@
     "scansShown": "Gescannte Fotos sichtbar",
     "scansHidden": "Gescannte Fotos ausgeblendet",
     "clicks_one": "{{count}} Klick",
-    "clicks_other": "{{count}} Klicks"
+    "clicks_other": "{{count}} Klicks",
+    "monitorLinkTitle": "Monitor-Link",
+    "tradeLinkTitle": "Tausch-Link",
+    "copy": "Link kopieren",
+    "copied": "Kopiert",
+    "tvDisplay": "TV-Anzeige"
   },
   "cards": {
     "foil": "Foil",
@@ -913,8 +920,8 @@
         "description": ""
       },
       "no-match": {
-        "title": "Kein Treffer",
-        "description": "Die Karte wurde zur Überprüfung gespeichert."
+        "title": "Zwei Karten nacheinander ohne Treffer",
+        "description": "Prüfe, ob die Karten gerade unter der Kamera liegen, das Licht und das Spiel der Sammlung, und tippe dann auf Fortsetzen."
       },
       "feeder-empty": {
         "title": "Einzug ist leer",

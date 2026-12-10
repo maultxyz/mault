@@ -11,6 +11,8 @@ import {
   applyPickListFound,
   scanBinCapacity,
   computeBinCount,
+  consecutiveUnmatchedScansAfter,
+  pausesForConsecutiveUnmatchedScans,
   DEFAULT_CAPTURE_SETTLE_DELAY_MS,
   DEFAULT_FEEDER_CALIBRATION,
   feedNextCardAfterRoutedCard,
@@ -275,6 +277,7 @@ export function useScanSession({
   const binContentsLoadedRef = useRef(false);
   const [binDataReloadAttempt, setBinDataReloadAttempt] = useState(0);
   const lastCardIdRef = useRef<string | null>(null);
+  const consecutiveUnmatchedScansRef = useRef(0);
   const lastScannedCardBinRef = useRef<number | null>(null);
   const storageBatchStartBinsRef = useRef(new Set<number>());
   const binStorageBatchStartsRef = useRef(new Map<number, number[]>());
@@ -308,6 +311,8 @@ export function useScanSession({
     autoFeed,
     allowDuplicates,
     handScanActive,
+    usesPhoneUnmatchedScanRules:
+      billing?.featureFlags?.phoneUnmatchedScans === true,
     removal,
     openStorageLabel,
     storageLocationGuid: collection?.sortsByGame ? undefined : scanDestination.storageLocationGuid,
@@ -1018,6 +1023,10 @@ export function useScanSession({
             );
         },
         route: () => {
+          consecutiveUnmatchedScansRef.current = consecutiveUnmatchedScansAfter(
+            consecutiveUnmatchedScansRef.current,
+            true,
+          );
           pushFeed({
             scanId: record.scanId,
             scannedAt: record.scannedAt,
@@ -1102,6 +1111,13 @@ export function useScanSession({
     async (outcome: IdentifyOutcome) => {
       const ctx = latestRef.current;
       if (!ctx.collection) return;
+      if (ctx.usesPhoneUnmatchedScanRules && ctx.handScanActive) {
+        void Haptics.notificationAsync(
+          Haptics.NotificationFeedbackType.Error,
+        ).catch(() => {});
+        continueAfterCard();
+        return;
+      }
       const collectionGuid = ctx.collection.guid;
       const scanId = Crypto.randomUUID();
       const scannedAt = Date.now();
@@ -1158,16 +1174,32 @@ export function useScanSession({
             alternatives: [],
             saveState: plan.persistence.kind === "none" ? "notSaved" : "saving",
           });
-          ctx.ledRulePlayer.flashForEvent("noMatch");
-          void Haptics.notificationAsync(
-            Haptics.NotificationFeedbackType.Error,
-          ).catch(() => {});
+          consecutiveUnmatchedScansRef.current = consecutiveUnmatchedScansAfter(
+            consecutiveUnmatchedScansRef.current,
+            false,
+          );
+          const pausesForUnmatchedScans =
+            runningRef.current &&
+            ctx.sorter.isReady &&
+            ctx.usesPhoneUnmatchedScanRules &&
+            pausesForConsecutiveUnmatchedScans(
+              consecutiveUnmatchedScansRef.current,
+            );
+          if (pausesForUnmatchedScans) {
+            consecutiveUnmatchedScansRef.current = 0;
+            pause("no-match");
+          } else {
+            ctx.ledRulePlayer.flashForEvent("noMatch");
+            void Haptics.notificationAsync(
+              Haptics.NotificationFeedbackType.Error,
+            ).catch(() => {});
+          }
           lastCardIdRef.current = null;
           if (plan.record.binNumber != null)
             lastScannedCardBinRef.current = plan.record.binNumber;
           if (plan.record.binNumber != null && ctx.sorter.isReady)
             routing = sendToBin(plan.record.binNumber);
-          else continueAfterCard();
+          else if (!pausesForUnmatchedScans) continueAfterCard();
         },
         persist: (plan) => {
           void routing.then((routed) => {

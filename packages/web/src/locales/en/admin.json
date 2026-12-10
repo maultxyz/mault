@@ -1107,6 +1107,10 @@
       "publicShareLinks": {
         "name": "Public share links",
         "description": "A Public link switch when creating a collection or storage share link: the link opens at /watch/<link id> or /shared/storage/<link id> with no token in the URL, and revoking or expiry still ends it. Private links (the default and what store app versions create) keep the signed ?t= token."
+      },
+      "phoneUnmatchedScans": {
+        "name": "Phone unmatched scans",
+        "description": "On phones (the mobile app and mobile web): while connected to a sorter, scanning pauses after 2 cards in a row don't match, so the user can check the card position, lighting or collection before going on (a matched card resets the count). While hand-scanning with no sorter, unmatched cards are ignored: nothing is saved or listed, and the user just tries again."
       }
     }
   },

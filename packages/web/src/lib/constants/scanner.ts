@@ -247,8 +247,6 @@ export const MOBILE_SCAN_TEXT_ROW_CLASS =
   "pointer-events-auto flex min-w-0 max-w-full items-center gap-1.5 text-left text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.75)] active:opacity-70 disabled:active:opacity-100 [&_svg]:shrink-0 [&_svg]:drop-shadow";
 export const MOBILE_SCAN_TOP_SCRIM_CLASS =
   "bg-linear-to-b from-black/60 via-black/60 via-65% to-transparent";
-export const MOBILE_SCAN_BOTTOM_SCRIM_CLASS =
-  "bg-linear-to-t from-black/60 via-black/60 via-65% to-transparent";
 export const MOBILE_SCAN_RESULT_CHIP_CLASS =
   "pointer-events-auto flex min-h-11 items-center gap-2 rounded-lg bg-black/55 px-3 py-1.5 text-white backdrop-blur-md active:bg-black/70";
 export const MOBILE_SCAN_PANEL_CLASS =
@@ -446,6 +444,7 @@ export const SET_SEARCH_MENU_NAVIGATION_KEYS: ReadonlySet<string> = new Set([
 ]);
 
 export const PAUSED_TAB_HIDDEN_TOAST_ID = "scanner-paused-tab-hidden";
+export const PAUSED_AFTER_UNMATCHED_SCANS_TOAST_ID = "scanner-paused-after-unmatched-scans";
 export const MONITOR_CARD_GRID_CLASS =
   "grid gap-2 p-4 md:gap-1.5 md:px-3 md:py-2 grid-cols-3 @md:grid-cols-4 @4xl:grid-cols-6 @5xl:grid-cols-8";
 

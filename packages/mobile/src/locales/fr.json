@@ -255,7 +255,10 @@
     "showScans": "Afficher les photos scannées",
     "showScansDescription": "Affiche la photo prise lors du scan de la carte, pas seulement l'image de référence.",
     "publicLink": "Lien public",
-    "publicLinkDescription": "Tout le monde peut l'ouvrir sans clé dans l'adresse. Le révoquer ou le laisser expirer le ferme quand même. Désactivé, le lien reste privé et porte sa clé dans l'adresse."
+    "publicLinkDescription": "Tout le monde peut l'ouvrir sans clé dans l'adresse. Le révoquer ou le laisser expirer le ferme quand même. Désactivé, le lien reste privé et porte sa clé dans l'adresse.",
+    "labelLabel": "Libellé (facultatif)",
+    "labelPlaceholder": "Par exemple : soirée d'échange Discord",
+    "labelDescription": "Visible uniquement par vous et votre équipe, pour distinguer les liens."
   },
   "shareLinks": {
     "detailDescription": "Toute personne disposant de ce lien ou de ce QR code peut l'ouvrir sans se connecter.",
@@ -269,7 +272,6 @@
     "revoked": "Lien révoqué.",
     "revokeFailed": "Impossible de révoquer le lien.",
     "linkTitle": "Lien de partage",
-    "backToLinks": "Retour aux liens",
     "newLink": "Nouveau lien",
     "newLinkTitle": "Nouveau lien de partage",
     "subjectDescription": "Les liens encore valides pour cet élément. Touchez-en un pour afficher son QR code, ou appuyez longuement pour le révoquer.",
@@ -293,7 +295,12 @@
     "scansShown": "Photos scannées visibles",
     "scansHidden": "Photos scannées masquées",
     "clicks_one": "{{count}} clic",
-    "clicks_other": "{{count}} clics"
+    "clicks_other": "{{count}} clics",
+    "monitorLinkTitle": "Lien de suivi",
+    "tradeLinkTitle": "Lien d'échange",
+    "copy": "Copier le lien",
+    "copied": "Copié",
+    "tvDisplay": "Affichage TV"
   },
   "cards": {
     "foil": "Foil",
@@ -913,8 +920,8 @@
         "description": ""
       },
       "no-match": {
-        "title": "Aucune correspondance",
-        "description": "La carte a été enregistrée pour vérification."
+        "title": "Deux cartes d'affilée sans correspondance",
+        "description": "Vérifie que les cartes sont bien droites sous la caméra, l'éclairage et le jeu de la collection, puis touche Reprendre."
       },
       "feeder-empty": {
         "title": "Le chargeur est vide",

@@ -255,7 +255,10 @@
     "showScans": "Show scanned photos",
     "showScansDescription": "Show the photo taken when the card was scanned, not just the reference image.",
     "publicLink": "Public link",
-    "publicLinkDescription": "Anyone can open it without a key in the address. Revoking it or letting it expire still closes it. Off keeps the private link, which carries its key in the address."
+    "publicLinkDescription": "Anyone can open it without a key in the address. Revoking it or letting it expire still closes it. Off keeps the private link, which carries its key in the address.",
+    "labelLabel": "Label (optional)",
+    "labelPlaceholder": "For example: Discord trade night",
+    "labelDescription": "Only you and your team see this, to tell links apart."
   },
   "shareLinks": {
     "detailDescription": "Anyone with this link or QR code can open it without logging in.",
@@ -269,7 +272,6 @@
     "revoked": "Link revoked.",
     "revokeFailed": "Couldn't revoke the link.",
     "linkTitle": "Share link",
-    "backToLinks": "Back to links",
     "newLink": "New link",
     "newLinkTitle": "New share link",
     "subjectDescription": "Links that still work for this item. Tap one to show its QR code, or long press to revoke it.",
@@ -293,7 +295,12 @@
     "scansShown": "Scanned photos shown",
     "scansHidden": "Scanned photos hidden",
     "clicks_one": "{{count}} click",
-    "clicks_other": "{{count}} clicks"
+    "clicks_other": "{{count}} clicks",
+    "monitorLinkTitle": "Monitor link",
+    "tradeLinkTitle": "Trade link",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "tvDisplay": "TV display"
   },
   "cards": {
     "foil": "Foil",
@@ -913,8 +920,8 @@
         "description": ""
       },
       "no-match": {
-        "title": "No match",
-        "description": "The card was saved for review."
+        "title": "Two cards in a row didn't match",
+        "description": "Check that cards sit straight under the camera, the lighting and the collection's game, then tap Resume."
       },
       "feeder-empty": {
         "title": "Feeder is empty",

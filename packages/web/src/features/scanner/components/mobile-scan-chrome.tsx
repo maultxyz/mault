@@ -25,7 +25,6 @@ import { MobileSessionScansSheet } from "@/features/scanner/components/mobile-se
 import { usePriceSource } from "@/hooks/use-price-source";
 import { ALL_CARDS_QUERY } from "@/lib/constants/card-filters";
 import {
-  MOBILE_SCAN_BOTTOM_SCRIM_CLASS,
   MOBILE_SCAN_CHIP_CLASS,
   MOBILE_SCAN_CHROME_RUNNING_STATUSES,
   MOBILE_SCAN_TEXT_ROW_CLASS,
@@ -441,12 +440,7 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
           </div>
         </div>
 
-        <div
-          className={cn(
-            "flex flex-col gap-3 px-4 pt-6 pb-[calc(var(--mobile-nav-space,0px)+1rem)]",
-            MOBILE_SCAN_BOTTOM_SCRIM_CLASS,
-          )}
-        >
+        <div className="flex flex-col gap-3 px-4 pt-6 pb-[calc(var(--mobile-nav-space,0px)+1rem)]">
           {showsEmergencyStop && (
             <div className="flex">
               <Button
