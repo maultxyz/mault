@@ -1,4 +1,5 @@
 import type { ScanImageUrls } from "@/lib/interfaces/cards";
+import type { CreateCollectionRequest } from "@/lib/interfaces/collections";
 import {
   collectionCardDetailKeys,
   loadThroughCardDetails,
@@ -21,7 +22,6 @@ import {
   type CollectionCsvImportRequest,
   type CollectionCsvImportResult,
   type Collection,
-  type CreateCollectionFormValues,
   type EditCollectionFormValues,
   type IdentifyUnmatchedCardRequest,
   type RetryUnmatchedCardsBatchResult,
@@ -63,7 +63,7 @@ export const collectionsQueryOptions = queryOptions({
 });
 
 export async function createCollection(
-  values: CreateCollectionFormValues,
+  values: CreateCollectionRequest,
 ): Promise<Result<Collection[]>> {
   return apiPost<Result<Collection[]>>("/api/collections", values);
 }

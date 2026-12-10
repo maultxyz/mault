@@ -52,3 +52,5 @@ export const CARD_QUERY_KINDS_KEPT_BY_SCAN_SAVE_RECONCILE = [
   "bin-counts",
 ];
 export const MOBILE_QUICK_FILTER_PICKER_MIN_OPTIONS = 2;
+
+export const ALL_GAMES_COLLECTION_OPTION_VALUE = "all-games";

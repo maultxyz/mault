@@ -43,6 +43,7 @@ export interface ScanHostMatchRequest {
   printingMarkGrids: PrintingMarkScanGrids | null;
   printedLanguageCode: boolean | null;
   playPokemonStamp?: boolean | null;
+  gameOnly?: boolean;
 }
 
 export interface ScanHostOcrRequest {

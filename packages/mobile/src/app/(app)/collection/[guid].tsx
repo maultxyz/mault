@@ -308,7 +308,7 @@ export default function CollectionScreen() {
   const hasPricing = !!stats && stats.priceableCount > 0;
   const tileWidth = (width - CARD_GRID_GUTTER * 2 - CARD_GRID_GAP_X * (gridColumns - 1)) / gridColumns;
   const headerSummary = [
-    collection?.game?.name,
+    collection?.sortsByGame ? t("collections.gameSort.allGames") : collection?.game?.name,
     totalCards != null ? t("collection.cardsCount", { count: totalCards }) : null,
   ]
     .filter(Boolean)
@@ -464,6 +464,12 @@ export default function CollectionScreen() {
     ),
     ListEmptyComponent: cards.isPending ? (
       <CollectionGridSkeleton tileWidth={tileWidth} />
+    ) : collection?.sortsByGame ? (
+      <EmptyState
+        icon="collections"
+        title={t("collections.gameSort.emptyTitle")}
+        description={t("collections.gameSort.emptyDescription")}
+      />
     ) : (
       <EmptyState
         icon={isUnfilteredView ? "collections" : "search"}

@@ -1,9 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
+import type { NewCollectionFormValues } from "@magic-vault/shared";
 import type {
   Collection,
   CollectionCsvImportRequest,
   CollectionCsvImportResult,
-  CreateCollectionFormValues,
   DeckLinkImportResult,
   EditCollectionFormValues,
   Result,
@@ -22,7 +22,7 @@ export const collectionsQueryOptions = (orgId: string | null) =>
     refetchOnWindowFocus: true,
   });
 
-export function createCollection(values: CreateCollectionFormValues): Promise<Collection[]> {
+export function createCollection(values: NewCollectionFormValues): Promise<Collection[]> {
   return unwrap(apiPost<Result<Collection[]>>("/api/collections", values));
 }
 

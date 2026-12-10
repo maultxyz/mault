@@ -680,6 +680,7 @@
         "feeder_empty": "Der Einzug ist leer. Lege Karten ein und scanne erneut.",
         "cover_open": "Die Scannerabdeckung ist offen. Schließe sie und scanne erneut.",
         "no_feeder": "Dieser Scanner hat keinen Dokumenteneinzug. Wähle einen Scanner mit Einzug.",
+        "no_back_side": "Dieser Scanner scannt nur die Vorderseite jedes Blatts. Stelle Gescannte Seite auf Vorderseite des Blatts und lege die Karten so ein, dass der Scanner ihre Vorderseite liest.",
         "scanner_error": "Der Scanner hat angehalten. Prüfe auf Doppeleinzug oder Stau und scanne dann die restlichen Karten.",
         "folder_missing": "Der überwachte Ordner kann nicht gelesen werden. Wähle ihn erneut.",
         "start_failed": "Der Scan konnte nicht gestartet werden. Warte kurz und versuche es erneut.",

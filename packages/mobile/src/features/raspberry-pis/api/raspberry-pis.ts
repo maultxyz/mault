@@ -8,7 +8,6 @@ import {
   type PiHostSummary,
   type PiScanSessionResult,
   type PiScanSessionSettingsBody,
-  type PiScanSessionStartBody,
   type Result,
 } from "@magic-vault/shared";
 import { apiRequest } from "@/lib/api/client";
@@ -43,10 +42,6 @@ export function renameRaspberryPi(guid: string, name: string) {
 
 export function updateRaspberryPiScanSettings(guid: string, body: PiScanSessionSettingsBody) {
   return sendPiHostRequest<PiScanSessionResult>("POST", piHostScanSessionPath(guid, "settings"), body);
-}
-
-export function startRaspberryPiScan(guid: string, body: PiScanSessionStartBody) {
-  return sendPiHostRequest<PiScanSessionResult>("POST", piHostScanSessionPath(guid), body);
 }
 
 export function runRaspberryPiScanAction(guid: string, action: PiHostScanAction) {

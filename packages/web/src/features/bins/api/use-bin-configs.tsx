@@ -16,6 +16,7 @@ import type {
   BinModeDraft,
   ChaosConfig,
   PresetsMutationOptions,
+  GameSortBinAssignment,
 } from "@/lib/interfaces/bins";
 import {
   alphabetIgnoredWordsFromText,
@@ -37,6 +38,8 @@ import {
   presetMatchGameKeys,
   presetMatchedGameOptions,
   withCollectionCopyRuleFields,
+  gameSortBinRules,
+  gameSortMatchGameKeys,
   withScanRuleFields,
 } from "@magic-vault/shared";
 
@@ -88,6 +91,10 @@ import {
   SORTING_RULES_BUILDER_FLAG,
 } from "@/lib/constants/bins";
 import type { BinConfigFormValues } from "@/schemas/sort-bins.schema";
+import {
+  changedGameSortBinAssignments,
+  gameSortCatchAllBinNumber,
+} from "@/features/bins/lib/game-sort-bins";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
 
 function createEmptyConfig(binNumber: number): BinConfig {
@@ -178,6 +185,7 @@ export function BinConfigsProvider({
   const apiDocsUrl = targetCollection?.game?.apiDocsUrl ?? null;
   const hasGame = !!targetCollection?.game;
   const hasCollection = !!targetCollection;
+  const sortsByGame = targetCollection?.sortsByGame === true;
 
   const sets = useMemo(
     () => allSets.filter((s) => matchesGame(s, activeGameGuid)),
@@ -990,6 +998,49 @@ export function BinConfigsProvider({
     }
   };
 
+  const saveGameSortBins = async (assignments: GameSortBinAssignment[]) => {
+    if (!selectedSet) return false;
+    const newId = () => crypto.randomUUID();
+    const presetTarget = { gameGuid: activeGameGuid, presetGuid: selectedSet.guid };
+    const catchAllBinNumber = gameSortCatchAllBinNumber(configs);
+    const catchAllConfig = configs.find((config) => config.binNumber === catchAllBinNumber);
+    if (catchAllConfig && !catchAllConfig.isCatchAll) {
+      const catchAllResult = await saveBinMutation.mutateAsync({
+        ...presetTarget,
+        binNumber: catchAllConfig.binNumber,
+        rules: emptyRuleGroup(),
+        isCatchAll: true,
+      });
+      if (!catchAllResult.success) return false;
+    }
+    for (const assignment of changedGameSortBinAssignments(assignments, configs)) {
+      const binResult = await saveBinMutation.mutateAsync({
+        ...presetTarget,
+        binNumber: assignment.binNumber,
+        rules: gameSortBinRules(assignment.gameKey, newId),
+      });
+      if (!binResult.success) return false;
+    }
+    const matchGameKeys = gameSortMatchGameKeys(
+      assignments.map((assignment) => gameSortBinRules(assignment.gameKey, newId)),
+    );
+    if (matchGameKeys.join() !== selectedSet.matchGameKeys.join()) {
+      const matchGamesResult = await setMatchGamesMutation.mutateAsync({
+        guid: selectedSet.guid,
+        gameKeys: matchGameKeys,
+      });
+      if (!matchGamesResult.success) return false;
+    }
+    if (!selectedSet.skipSaving) {
+      const skipSavingResult = await setSkipSavingMutation.mutateAsync({
+        guid: selectedSet.guid,
+        skipSaving: true,
+      });
+      if (!skipSavingResult.success) return false;
+    }
+    return true;
+  };
+
   const requestSelectBin = useCallback(
     (bin: number) => {
       if (bin === selectedBin) return;
@@ -1019,6 +1070,7 @@ export function BinConfigsProvider({
         gameKey,
         hasGame,
         hasCollection,
+        sortsByGame,
         apiDocsUrl,
         isPending,
         isActivating,
@@ -1057,6 +1109,7 @@ export function BinConfigsProvider({
         isSavingMode,
         stageMode,
         saveMode,
+        saveGameSortBins,
         discardMode,
       }}
     >

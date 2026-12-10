@@ -165,6 +165,11 @@ export interface CollectionMatchScope {
   matchAllLanguages: boolean;
 }
 
+export interface CollectionMatchTarget {
+  scope: CollectionMatchScope | null;
+  sortsByGame: boolean;
+}
+
 export interface SyncSourceCard {
   id: string;
   name: string;

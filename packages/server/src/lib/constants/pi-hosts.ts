@@ -47,6 +47,8 @@ export const PI_LINK_DEVICE_CREDENTIAL_FILE = "pi-link.json";
 export const PI_LINK_DEVICE_URL_ENV = "MAULT_LINK_URL";
 export const PI_HOST_NOT_FOUND_MESSAGE = "Pi not found.";
 
+export const PI_LINK_MACHINE_ID_PREFIX = "pi-link-";
+
 export const PI_LINK_CAMERA_FRAME_INTERVAL_MS = 500;
 export const PI_LINK_CAMERA_FRAME_WIDTH = 640;
 export const PI_LINK_CAMERA_FRAME_QUALITY = 60;

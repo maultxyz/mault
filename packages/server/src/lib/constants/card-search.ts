@@ -282,6 +282,12 @@ export const RANDOM_SAMPLE_CANDIDATE_MULTIPLIER = 5;
 
 export const MATCH_GAME_KEYS_MAX = 12;
 
+export const GAME_ONLY_MATCH_FACE_LIMIT = 1;
+
+export const GAME_ONLY_MATCH_MESSAGE = "Matched the card's game.";
+
+export const GAME_ONLY_TEXT_SEARCH_MESSAGE = "This collection sorts by game and does not read card text.";
+
 export const CATALOG_RELEASE_DATE_PATTERN = "^[0-9]{4}-[0-9]{2}-[0-9]{2}";
 
 export const CATALOG_LEADING_COLLECTOR_NUMBER_PATTERN = "^[0-9]{1,9}";

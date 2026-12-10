@@ -18,7 +18,6 @@ import {
   renameRaspberryPi,
   runRaspberryPiScanAction,
   updateRaspberryPiScanSettings,
-  startRaspberryPiScan,
   stopRaspberryPiScan,
   updateRaspberryPi,
 } from "./raspberry-pis";
@@ -112,13 +111,11 @@ export function useRaspberryPiScan(hostGuid: string) {
   return useMutation({
     mutationFn: async (request: RaspberryPiScanRequest) => {
       const result =
-        request.kind === "start"
-          ? await startRaspberryPiScan(hostGuid, request.body)
-          : request.kind === "settings"
-            ? await updateRaspberryPiScanSettings(hostGuid, request.body)
-            : request.kind === "stop"
-              ? await stopRaspberryPiScan(hostGuid)
-              : await runRaspberryPiScanAction(hostGuid, request.action);
+        request.kind === "settings"
+          ? await updateRaspberryPiScanSettings(hostGuid, request.body)
+          : request.kind === "stop"
+            ? await stopRaspberryPiScan(hostGuid)
+            : await runRaspberryPiScanAction(hostGuid, request.action);
       if (!result.success) throw new Error(result.message || t("raspberryPis.scanFailed"));
       return result.data ?? null;
     },

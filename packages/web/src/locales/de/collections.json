@@ -31,7 +31,10 @@
     "experimental": "Vorschau",
     "limitReached_one": "Dein Tarif enthält {{count}} Sammlung.",
     "limitReached_other": "Dein Tarif enthält {{count}} Sammlungen.",
-    "upgrade": "Upgrade deinen Tarif, um weitere anzulegen."
+    "upgrade": "Upgrade deinen Tarif, um weitere anzulegen.",
+    "allGamesOption": "Alle Spiele (nach Spiel sortieren)",
+    "allGamesName": "Alle Spiele",
+    "allGamesDescription": "Scans erkennen nur, zu welchem Spiel eine Karte gehört, und sortieren sie ins Fach dieses Spiels. Karten werden nicht identifiziert oder gespeichert."
   },
   "requireDialog": {
     "title": "Erstelle deine erste Sammlung",
@@ -42,7 +45,9 @@
     "subtitle": "Ansicht, ohne sie zu aktivieren. Neue Scans landen weiterhin in der aktiven Sammlung.",
     "back": "Zurück zu den Sammlungen",
     "notFoundTitle": "Sammlung nicht gefunden",
-    "notFoundDescription": "Sie wurde möglicherweise gelöscht oder gehört zu einer anderen Organisation."
+    "notFoundDescription": "Sie wurde möglicherweise gelöscht oder gehört zu einer anderen Organisation.",
+    "gameSortTitle": "Diese Sammlung sortiert nur nach Spiel",
+    "gameSortDescription": "Hier gescannte Karten kommen ins Fach ihres Spiels und werden nie gespeichert. Scanne jedes Fach in die Sammlung des jeweiligen Spiels, um die Karten hinzuzufügen."
   },
   "page": {
     "title": "Sammlungen",
@@ -70,7 +75,8 @@
     "viewStats": "Statistiken",
     "actions": "Aktionen für {{name}}",
     "nowActive": "Scans gehen jetzt in {{name}}",
-    "openScanner": "Scanner öffnen"
+    "openScanner": "Scanner öffnen",
+    "allGames": "Alle Spiele"
   },
   "editDialog": {
     "title": "Sammlung bearbeiten",

@@ -6,6 +6,11 @@ public sealed record PaperSources(bool SupportsFeeder, bool SupportsFlatbed);
 
 public sealed record FeederCapabilities(decimal WidthMm, bool SupportsDuplex);
 
+public sealed record SheetScanResult(bool WasDelivered, bool BackSideWasMissing)
+{
+    public static readonly SheetScanResult NotDelivered = new(false, false);
+}
+
 public sealed record ListedScanner(ScanDevice Device, PaperSources? PaperSources);
 
 public static class ScannerListing

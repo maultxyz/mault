@@ -41,3 +41,7 @@ export const CARD_SYNC_STATUS_TONES: Record<SyncStatus, NonNullable<PillProps["t
   failed: "destructive",
   cancelled: "warning",
 };
+
+export const GAME_CARD_BACK_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export const GAME_CARD_BACK_MAX_BYTES = 10 * 1024 * 1024;
+export const GAME_CARD_BACK_PREVIEW_WIDTH = 120;

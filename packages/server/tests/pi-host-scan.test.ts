@@ -34,16 +34,15 @@ test("an offline Pi offers no scan controls", () => {
   const controls = piHostScanControls({ connected: false, scanState: scanState({ phase: "running" }) });
   assert.equal(controls.statusKey, "offline");
   assert.deepEqual(
-    [controls.canStart, controls.canPause, controls.canResume, controls.canStop, controls.canEmergencyStop],
-    [false, false, false, false, false],
+    [controls.canPause, controls.canResume, controls.canStop, controls.canEmergencyStop],
+    [false, false, false, false],
   );
 });
 
-test("an idle or freshly connected Pi can only start", () => {
+test("an idle or freshly connected Pi offers no scan controls", () => {
   for (const state of [null, scanState({ phase: "idle" }), scanState({ phase: "stopped" })]) {
     const controls = piHostScanControls({ connected: true, scanState: state });
     assert.equal(controls.statusKey, "idle");
-    assert.equal(controls.canStart, true);
     assert.equal(controls.canStop || controls.canPause || controls.canEmergencyStop, false);
   }
 });
@@ -51,8 +50,8 @@ test("an idle or freshly connected Pi can only start", () => {
 test("running, paused and stopping scans offer the matching controls", () => {
   const running = piHostScanControls({ connected: true, scanState: scanState({ phase: "running" }) });
   assert.deepEqual(
-    [running.statusKey, running.canStart, running.canPause, running.canResume, running.canStop, running.canEmergencyStop],
-    ["running", false, true, false, true, true],
+    [running.statusKey, running.canPause, running.canResume, running.canStop, running.canEmergencyStop],
+    ["running", true, false, true, true],
   );
   const paused = piHostScanControls({ connected: true, scanState: scanState({ phase: "paused" }) });
   assert.deepEqual([paused.statusKey, paused.canPause, paused.canResume, paused.canStop], ["paused", false, true, true]);
@@ -61,11 +60,11 @@ test("running, paused and stopping scans offer the matching controls", () => {
     scanState: scanState({ phase: "running", stopping: true }),
   });
   assert.deepEqual(
-    [stopping.statusKey, stopping.canStart, stopping.canPause, stopping.canStop, stopping.canEmergencyStop],
-    ["stopping", false, false, false, true],
+    [stopping.statusKey, stopping.canPause, stopping.canStop, stopping.canEmergencyStop],
+    ["stopping", false, false, true],
   );
   const failed = piHostScanControls({ connected: true, scanState: scanState({ phase: "error" }) });
-  assert.deepEqual([failed.statusKey, failed.canStart], ["error", true]);
+  assert.deepEqual([failed.statusKey, failed.canStop], ["error", false]);
 });
 
 test("status events update only the matching Pi", () => {

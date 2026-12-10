@@ -776,5 +776,14 @@
     "confirmDescription_other": "Videz d'abord les bacs, puis chargez les {{count}} cartes de ces lignes dans le bac d'alimentation.",
     "cancel": "Annuler",
     "confirm": "Commencer"
+  },
+  "gameBins": {
+    "heading": "Bacs par jeu",
+    "description": "Choisis un jeu pour chaque bac. Les scans ne vérifient que les jeux choisis et n'enregistrent aucune carte.",
+    "gameLabel": "Jeu du bac {{number}}",
+    "notUsed": "Non utilisé",
+    "catchAllDescription": "Tous les autres jeux, et les cartes qui n'ont pas pu être reconnues",
+    "noGames": "Aucun jeu actif à choisir.",
+    "saveFailed": "Impossible d'enregistrer les bacs par jeu."
   }
 }

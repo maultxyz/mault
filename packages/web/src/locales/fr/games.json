@@ -56,6 +56,22 @@
       "heading": "Cartes",
       "description": "Propriétés physiques des cartes, utilisées pour les options foil et pour savoir quand un bac est plein."
     },
+    "cardBack": {
+      "heading": "Dos de carte",
+      "description": "Une photo du dos des cartes de ce jeu, droite et recadrée sur la carte. Les scans qui lui ressemblent sont traités comme des cartes face cachée et sautent la recherche complète, ce qui les envoie bien plus vite dans le bac fourre-tout.",
+      "upload": "Importer le dos",
+      "replace": "Remplacer",
+      "uploading": "Importation...",
+      "remove": "Supprimer",
+      "uploaded": "Dos de carte enregistré.",
+      "uploadError": "Le dos de carte n'a pas pu être enregistré. Essayez une autre image.",
+      "removed": "Dos de carte supprimé.",
+      "removeError": "Le dos de carte n'a pas pu être supprimé.",
+      "loadError": "Le dos de carte n'a pas pu être chargé.",
+      "empty": "Aucun dos de carte pour l'instant. Les cartes face cachée passent par la recherche complète avant d'être marquées non reconnues.",
+      "imageAlt": "Dos de carte {{name}}",
+      "outdated": "Ce dos de carte a été enregistré pour un ancien modèle de reconnaissance. Importez-le à nouveau pour que les cartes face cachée soient détectées."
+    },
     "editTitle": "Modifier {{name}}",
     "keyLabel": "Clé",
     "keyPlaceholder": "Sélectionner un jeu",

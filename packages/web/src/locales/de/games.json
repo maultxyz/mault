@@ -56,6 +56,22 @@
       "heading": "Karten",
       "description": "Physische Karteneigenschaften, genutzt für Foil-Optionen und um zu bestimmen, wann ein Fach voll ist."
     },
+    "cardBack": {
+      "heading": "Kartenrückseite",
+      "description": "Ein Foto der Kartenrückseite dieses Spiels, gerade und auf die Karte zugeschnitten. Scans, die ihr ähneln, gelten als verdeckt liegende Karten und überspringen die vollständige Suche, sodass sie viel schneller im Sammelfach landen.",
+      "upload": "Rückseite hochladen",
+      "replace": "Ersetzen",
+      "uploading": "Wird hochgeladen...",
+      "remove": "Entfernen",
+      "uploaded": "Kartenrückseite gespeichert.",
+      "uploadError": "Die Kartenrückseite konnte nicht gespeichert werden. Versuche ein anderes Bild.",
+      "removed": "Kartenrückseite entfernt.",
+      "removeError": "Die Kartenrückseite konnte nicht entfernt werden.",
+      "loadError": "Die Kartenrückseite konnte nicht geladen werden.",
+      "empty": "Noch keine Kartenrückseite. Verdeckte Karten durchlaufen die vollständige Suche, bevor sie als nicht erkannt gelten.",
+      "imageAlt": "Kartenrückseite von {{name}}",
+      "outdated": "Diese Kartenrückseite wurde für ein älteres Erkennungsmodell gespeichert. Lade sie erneut hoch, damit verdeckte Karten erkannt werden."
+    },
     "editTitle": "{{name}} bearbeiten",
     "keyLabel": "Schlüssel",
     "keyPlaceholder": "Spiel auswählen",

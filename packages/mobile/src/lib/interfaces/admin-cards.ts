@@ -122,3 +122,13 @@ export interface CardsSyncByIdPanelProps {
 }
 
 export type GamesEditorExit = { kind: "replace"; gameGuid: string } | { kind: "back" };
+
+export interface GamesCardBackSectionProps {
+  game: Game;
+}
+
+export interface GameCardBackUpload {
+  uri: string;
+  fileName: string;
+  mimeType: string;
+}

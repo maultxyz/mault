@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { PiHostClaimFormValues } from "@magic-vault/shared";
 import { useToast } from "@/components/ui/toast-provider";
 import { useActiveOrgId } from "@/hooks/use-org";
-import type { RaspberryPiList, RaspberryPiScanOptions, RaspberryPiScanRequest } from "@/lib/interfaces/raspberry-pis";
+import type { RaspberryPiList, RaspberryPiScanRequest } from "@/lib/interfaces/raspberry-pis";
 import {
   claimRaspberryPi,
   raspberryPisQueryOptions,
@@ -11,7 +11,6 @@ import {
   renameRaspberryPi,
   runRaspberryPiScanAction,
   updateRaspberryPiScanSettings,
-  startRaspberryPiScan,
   stopRaspberryPiScan,
   updateRaspberryPi,
 } from "./raspberry-pis";
@@ -58,7 +57,7 @@ export function useRaspberryPis() {
   return { query, claim, remove, rename };
 }
 
-export function useRaspberryPiScan(hostGuid: string, { reportsErrorsInline = false }: RaspberryPiScanOptions = {}) {
+export function useRaspberryPiScan(hostGuid: string) {
   const { t } = useTranslation();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
@@ -67,13 +66,11 @@ export function useRaspberryPiScan(hostGuid: string, { reportsErrorsInline = fal
   return useMutation({
     mutationFn: async (request: RaspberryPiScanRequest) => {
       const result =
-        request.kind === "start"
-          ? await startRaspberryPiScan(hostGuid, request.body)
-          : request.kind === "settings"
-            ? await updateRaspberryPiScanSettings(hostGuid, request.body)
-            : request.kind === "stop"
-              ? await stopRaspberryPiScan(hostGuid)
-              : await runRaspberryPiScanAction(hostGuid, request.action);
+        request.kind === "settings"
+          ? await updateRaspberryPiScanSettings(hostGuid, request.body)
+          : request.kind === "stop"
+            ? await stopRaspberryPiScan(hostGuid)
+            : await runRaspberryPiScanAction(hostGuid, request.action);
       if (!result.success) throw new Error(result.message || t("settings.raspberryPis.scanFailed"));
       return result.data ?? null;
     },
@@ -88,9 +85,7 @@ export function useRaspberryPiScan(hostGuid: string, { reportsErrorsInline = fal
           : current,
       );
     },
-    onError: (error) => {
-      if (!reportsErrorsInline) showToast({ message: error.message, tone: "destructive" });
-    },
+    onError: (error) => showToast({ message: error.message, tone: "destructive" }),
   });
 }
 

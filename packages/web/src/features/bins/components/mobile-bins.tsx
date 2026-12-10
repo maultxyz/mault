@@ -7,6 +7,7 @@ import { OrderSortPanel } from "@/features/bins/components/order-sort-panel";
 import { BinConfigPanel } from "@/features/bins/components/bin-config-panel";
 import { BinList } from "@/features/bins/components/bin-list";
 import { BinRulesMenu } from "@/features/bins/components/bin-rules-menu";
+import { GameSortBinsPanel } from "@/features/bins/components/game-sort-bins-panel";
 import { MobilePresetSelector } from "@/features/bins/components/mobile-preset-selector";
 import { MobileStoragePlan } from "@/features/bins/components/mobile-storage-plan";
 import { PresetDescriptionNote } from "@/features/bins/components/preset-description-note";
@@ -47,6 +48,7 @@ export function MobileBins() {
     setSelectedBin,
     selectedSet,
     isModeDirty,
+    sortsByGame,
   } = useBinConfigs();
   const activeWorkflow = useActivePresetWorkflow();
   const [isStoragePlanOpen, setIsStoragePlanOpen] = useState(false);
@@ -150,6 +152,20 @@ export function MobileBins() {
           onBack={goBack}
         />
         {screenBody(<RepackPanel />)}
+      </div>
+    );
+  }
+
+  if (sortsByGame) {
+    return (
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <MobilePageHeader title={t("page.title")} />
+        {screenBody(
+          <>
+            <MobilePresetSelector />
+            <GameSortBinsPanel />
+          </>,
+        )}
       </div>
     );
   }

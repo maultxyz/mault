@@ -1,4 +1,5 @@
 import type {
+  MachineStatusInput,
   PiHostSummary,
   PiLinkDeviceIdentity,
   PiLinkScanActionResult,
@@ -33,7 +34,9 @@ export type PiHostClaimResult =
 export interface PiLinkDeviceConnection {
   socket: PiLinkSocket;
   orgId: string;
+  name: string;
   state: PiScanSessionState | null;
+  machine: MachineStatusInput | null;
 }
 
 export interface PiLinkPendingCommand {

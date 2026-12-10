@@ -1,10 +1,7 @@
-import {
-  computeBinCount,
-  type DefaultBinInit,
-} from "@magic-vault/shared";
+import type { DefaultBinInit } from "@magic-vault/shared";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
-import { bins, binSets } from "../../db/schema";
+import { binSets } from "../../db/schema";
 import {
   areValidInitialBins,
   binSetCreationLimitMessage,
@@ -13,13 +10,10 @@ import {
 import { deactivatePresetWorkflows } from "../../lib/preset-workflows";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import {
-  binInsertValues,
   binSetNameTaken,
-  emptyRules,
-  getModuleCount,
+  insertPresetWithEmptyBins,
   loadSets,
   resolveGameId,
-  normalizeOverflowBins,
   activeBinSetWhere,
 } from "./shared";
 
@@ -63,25 +57,12 @@ export const addBinSetRoute = new Hono<AppEnv>().post(
         .where(activeBinSetWhere(binSets, orgId, gameId));
       await deactivatePresetWorkflows(tx, orgId, gameId);
 
-      const [newBinSet] = await tx
-        .insert(binSets)
-        .values({ name, isActive: true, gameId, orgId })
-        .returning({ id: binSets.id });
-      const binsToInsert: DefaultBinInit[] = Array.isArray(initialBins)
-        ? initialBins
-        : Array.from(
-            { length: computeBinCount(await getModuleCount(tx, orgId)) },
-            (_, i) => ({
-              binNumber: i + 1,
-              rules: emptyRules(),
-              isCatchAll: false,
-              isOverride: false,
-            }),
-          );
-      await tx.insert(bins).values(
-        binsToInsert.map((b) => binInsertValues(b, newBinSet.id, orgId)),
-      );
-      await normalizeOverflowBins(tx, newBinSet.id);
+      await insertPresetWithEmptyBins(tx, {
+        orgId,
+        gameId,
+        name,
+        initialBins: Array.isArray(initialBins) ? initialBins : undefined,
+      });
       return loadSets(tx, orgId);
     });
     return c.json(result);

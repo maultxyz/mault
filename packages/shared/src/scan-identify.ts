@@ -41,6 +41,19 @@ export function hasCardMatch(result: CardSearchResult): boolean {
   return (result.data?.length ?? 0) > 0;
 }
 
+export function isCardBackResult(result: CardSearchResult): boolean {
+  return result.diagnostics?.reason === "card_back";
+}
+
+export async function imageResultWithParallelText<Text>(
+  imageSearch: Promise<CardSearchResult>,
+  textRead: Promise<Text> | undefined,
+): Promise<[CardSearchResult, Text | undefined]> {
+  textRead?.catch(() => undefined);
+  const result = await imageSearch;
+  return [result, isCardBackResult(result) ? undefined : await textRead];
+}
+
 export function needsTextSearch(result: CardSearchResult): boolean {
   const reason = result.diagnostics?.reason;
   if (reason === "too_far" || reason === "ambiguous") return true;
@@ -264,6 +277,10 @@ export function isConfidentOrientationMatch(result: CardSearchResult): boolean {
   return leader != null && leader.distance <= PREFERRED_ORIENTATION_MAX_DISTANCE;
 }
 
+function endsOrientationSearch(result: CardSearchResult): boolean {
+  return isConfidentOrientationMatch(result) || isCardBackResult(result);
+}
+
 export function isScanOrientationDetermined(
   pick: OrientedSearchCandidate,
   alternate: OrientedSearchCandidate | null,
@@ -298,9 +315,9 @@ export async function searchScanOrientations<T extends OrientedSearchCandidate>(
       return otherSearch;
     };
     const preferred = await search(preferredOrientation, (imageResult) => {
-      if (!isConfidentOrientationMatch(imageResult)) void searchOther();
+      if (!endsOrientationSearch(imageResult)) void searchOther();
     });
-    if (isConfidentOrientationMatch(preferred.result) && !otherSearch)
+    if (endsOrientationSearch(preferred.result) && !otherSearch)
       return { ...preferred, alternate: null };
     const other = await searchOther();
     return preferredOrientation === "upright"
@@ -400,8 +417,9 @@ export async function identifyScanImage<T extends ScanImageCandidate>(
     },
     preferredOrientation,
   );
-  const mode =
-    typeof options.ocrMode === "function"
+  const mode = isCardBackResult(image.result)
+    ? "off"
+    : typeof options.ocrMode === "function"
       ? options.ocrMode(image)
       : (options.ocrMode ?? (options.ocrEnabled ? "when-unsure" : "off"));
   if (
@@ -477,6 +495,7 @@ export async function identifyScanWithConsensus<T>(
   take: () => Promise<T>,
   cardOf: (attempt: T) => PlayingCardWithDistance | null,
   matchesNeeded: number,
+  noMatchReasonOf: (attempt: T) => string | null | undefined = () => null,
 ): Promise<ScanConsensusOutcome<T>> {
   const attempts: T[] = [];
   const limit = matchesNeeded <= 1 ? 1 : consensusAttemptLimit(matchesNeeded);
@@ -484,6 +503,11 @@ export async function identifyScanWithConsensus<T>(
     const attempt = await take();
     attempts.push(attempt);
     if (matchesNeeded <= 1) return { attempt, attempts, card: cardOf(attempt) };
+    if (
+      noMatchReasonOf(attempt) === "card_back" &&
+      attempts.every((item) => !cardOf(item))
+    )
+      return { attempt, attempts, card: null };
     const agreed = pickConsensus(
       attempts.map((item) => ({ attempt: item, card: cardOf(item) })),
       matchesNeeded,

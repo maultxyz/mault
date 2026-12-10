@@ -31,7 +31,10 @@
     "experimental": "Preview",
     "limitReached_one": "Your plan includes {{count}} collection.",
     "limitReached_other": "Your plan includes {{count}} collections.",
-    "upgrade": "Upgrade your plan to add more."
+    "upgrade": "Upgrade your plan to add more.",
+    "allGamesOption": "All games (sort by game)",
+    "allGamesName": "All games",
+    "allGamesDescription": "Scans only tell which game each card belongs to and sort it into that game's bin. Cards are not identified or saved."
   },
   "requireDialog": {
     "title": "Create your first collection",
@@ -42,7 +45,9 @@
     "subtitle": "Viewing without making it active. New scans still go to the active collection.",
     "back": "Back to collections",
     "notFoundTitle": "Collection not found",
-    "notFoundDescription": "It may have been deleted, or it belongs to another organization."
+    "notFoundDescription": "It may have been deleted, or it belongs to another organization.",
+    "gameSortTitle": "This collection only sorts by game",
+    "gameSortDescription": "Cards scanned here go to the bin for their game and are never saved. Scan each bin into that game's collection to add the cards."
   },
   "page": {
     "title": "Collections",
@@ -70,7 +75,8 @@
     "viewStats": "Stats",
     "actions": "Actions for {{name}}",
     "nowActive": "Now scanning into {{name}}",
-    "openScanner": "Open scanner"
+    "openScanner": "Open scanner",
+    "allGames": "All games"
   },
   "editDialog": {
     "title": "Edit collection",

@@ -3,6 +3,7 @@ import type {
   PI_LINK_PAIRING_STATUSES,
   PI_LINK_SCAN_ACTIONS,
 } from "../constants/pi-link.constant";
+import type { MachineStatusInput } from "./machine-status.interface";
 import type { PiUpdateStatus } from "./pi-update.interface";
 import type { PiScanSessionState } from "./pi-scan.interface";
 
@@ -43,7 +44,6 @@ export type PiHostScanSessionSubpath = PiHostScanAction | "settings";
 
 export interface PiHostScanControls {
   statusKey: PiHostScanStatusKey;
-  canStart: boolean;
   canPause: boolean;
   canResume: boolean;
   canStop: boolean;
@@ -109,7 +109,8 @@ export type PiLinkDeviceMessage =
   | { type: "state"; state: PiScanSessionState; sessionActive: boolean }
   | { type: "ended" }
   | { type: "frame"; image: string }
-  | { type: "update"; update: PiUpdateStatus };
+  | { type: "update"; update: PiUpdateStatus }
+  | { type: "machine"; status: MachineStatusInput | null };
 
 export interface PiHostScanStatus {
   connected: boolean;

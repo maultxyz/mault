@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { checkGameKey } from "@/features/games/api/games";
 import { useSaveGame } from "@/features/games/api/use-save-game";
 import { toGameFormValues } from "@/features/games/lib/game-form";
@@ -43,12 +44,14 @@ import { useEffect, useMemo } from "react";
 import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
+import { GameCardBackSection } from "./game-card-back-section";
 import { GameFieldDefinitionsEditor } from "./game-field-definitions-editor";
 
 export function GameEditor({ game }: GameEditorProps) {
   const { t } = useTranslation("games");
   const navigate = useNavigate();
   const saveGame = useSaveGame(game);
+  const isCardBackDetectionEnabled = useFeatureFlag("cardBackDetection");
   const savedValues = useMemo(() => toGameFormValues(game), [game]);
   const form = useForm<GameFormValues>({
     resolver: zodResolver(createGameFormSchema(t)),
@@ -253,6 +256,8 @@ export function GameEditor({ game }: GameEditorProps) {
           </SettingsSections>
         </form>
       </FormProvider>
+
+      {game && isCardBackDetectionEnabled && <GameCardBackSection game={game} />}
 
       <SaveBar
         show={isDirty}

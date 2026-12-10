@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
-import type { Game, GameInput, Result } from "@magic-vault/shared";
-import { apiGet, apiRequest, unwrap } from "@/lib/api/client";
+import type { Game, GameCardBack, GameInput, Result } from "@magic-vault/shared";
+import { apiGet, apiPostForm, apiRequest, unwrap } from "@/lib/api/client";
+import type { GameCardBackUpload } from "@/lib/interfaces/admin-cards";
 import { ADMIN_CARDS_QUERY_KEY, ADMIN_FAILURE_STATUSES_WITH_MESSAGE } from "@/lib/constants/admin-cards";
 import { ApiResultError } from "@/lib/api/api-result-error";
 import { API_RESULT_DEFAULT_MESSAGE } from "@/lib/constants/errors";
@@ -36,4 +37,26 @@ export async function deleteGame(gameGuid: string): Promise<void> {
     acceptStatuses: ADMIN_FAILURE_STATUSES_WITH_MESSAGE,
   });
   if (!result.success) throw new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
+}
+
+export const gameCardBackQueryOptions = (gameGuid: string) =>
+  queryOptions({
+    queryKey: [...ADMIN_CARDS_QUERY_KEY, "game-card-back", gameGuid] as const,
+    queryFn: () => unwrap(apiGet<Result<GameCardBack>>(`/api/games/${gameGuid}/card-back`)),
+    staleTime: Infinity,
+  });
+
+export function uploadGameCardBack(gameGuid: string, upload: GameCardBackUpload): Promise<GameCardBack> {
+  const form = new FormData();
+  form.append("image", { uri: upload.uri, name: upload.fileName, type: upload.mimeType } as unknown as Blob);
+  return unwrap(apiPostForm<Result<GameCardBack>>(`/api/games/${gameGuid}/card-back`, form));
+}
+
+export function removeGameCardBack(gameGuid: string): Promise<GameCardBack> {
+  return unwrap(
+    apiRequest<Result<GameCardBack>>(`/api/games/${gameGuid}/card-back`, {
+      method: "DELETE",
+      acceptStatuses: ADMIN_FAILURE_STATUSES_WITH_MESSAGE,
+    }),
+  );
 }

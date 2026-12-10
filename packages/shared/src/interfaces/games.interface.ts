@@ -30,6 +30,11 @@ export interface GameCoverage {
   lastUpdated: string | null;
 }
 
+export interface GameCardBack {
+  imageDataUrl: string | null;
+  isCurrent: boolean;
+}
+
 export interface GameInput {
   key: string;
   name: string;

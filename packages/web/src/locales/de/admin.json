@@ -1034,6 +1034,18 @@
       "duplicatesSort": {
         "name": "Nach Duplikaten sortieren",
         "description": "Das Sortiermenü der Sammlungsraster erhält Duplikate: Karten werden danach geordnet, wie viele Exemplare Druck, Finish, Stempel, Zustand und Sprache teilen (die Zahl auf einer gruppierten Kachel), gezählt innerhalb der aktuellen Suche und Filter. Karten mit gleicher Anzahl stehen nach Namen. Desktop- und mobiles Web sowie die mobile App; Lagerlisten sind nicht enthalten."
+      },
+      "linkedPiDevices": {
+        "name": "Verknüpfte Pis unter Maschinen",
+        "description": "Ein mit mault.xyz verknüpfter Raspberry Pi erscheint auf der Seite Maschinen, solange er einen Scan ausführt, mit Kamera, Fortschritt, Füllstand der Fächer, Pause, Fortsetzen und Not-Aus. Funktioniert auch, wenn kein Browser den Scanner geöffnet hat. Desktop- und mobiles Web sowie die mobile App. Nur für Organisationen: Die Stufe Mitarbeitende zeigt nichts an, füge zum Testen eine Organisation der Mitarbeitenden hinzu."
+      },
+      "gameSortCollections": {
+        "name": "Sammlungen nach Spiel sortieren",
+        "description": "Fügt den Sammlungstyp Alle Spiele hinzu, der Karten in der Web-App und der mobilen App nur nach Spiel in Fächer sortiert, ohne sie zu identifizieren oder zu speichern."
+      },
+      "cardBackDetection": {
+        "name": "Kartenrückseiten erkennen",
+        "description": "Erkennt verdeckt liegende Karten anhand der Rückseitenfotos, die das Team für jedes Spiel hochlädt, damit sie die vollständige Suche und Texterkennung überspringen und sofort als nicht erkannt gelten, in der Web-App, der mobilen App und auf Raspberry-Pi-Hosts."
       }
     }
   },

@@ -248,6 +248,15 @@ export interface AlphabetPassDialogProps {
   onClose: () => void;
 }
 
+export interface GameSortBinAssignment {
+  binNumber: number;
+  gameKey: string | null;
+}
+
+export interface GameSortBinsFormValues {
+  bins: { binNumber: number; gameValue: string }[];
+}
+
 export interface BinConfigsContextValue {
   configs: BinConfig[];
   sets: BinSet[];
@@ -256,6 +265,7 @@ export interface BinConfigsContextValue {
   gameKey: string | null;
   hasGame: boolean;
   hasCollection: boolean;
+  sortsByGame: boolean;
   apiDocsUrl: string | null;
   isPending: boolean;
   isActivating: boolean;
@@ -297,6 +307,7 @@ export interface BinConfigsContextValue {
   isSavingMode: boolean;
   stageMode: (patch: Partial<BinModeDraft>) => void;
   saveMode: () => Promise<void>;
+  saveGameSortBins: (assignments: GameSortBinAssignment[]) => Promise<boolean>;
   discardMode: () => void;
 }
 

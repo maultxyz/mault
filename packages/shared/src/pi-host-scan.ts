@@ -8,8 +8,6 @@ import {
   PI_HOST_UPDATE_SEGMENT,
   PI_HOSTS_PATH,
 } from "./constants/pi-link.constant";
-import type { PiHostScanStartFormValues } from "./schemas/forms.schema";
-import type { PiScanSessionStartBody } from "./interfaces/pi-scan.interface";
 import type {
   PiHostScanSessionSubpath,
   PiHostScanControls,
@@ -17,28 +15,6 @@ import type {
   PiHostStatusEvent,
   PiHostSummary,
 } from "./interfaces/pi-link.interface";
-
-export function parseSetCodeList(text: string): string[] {
-  return [
-    ...new Set(
-      text
-        .split(/[\s,]+/)
-        .map((code) => code.trim().toUpperCase())
-        .filter(Boolean),
-    ),
-  ];
-}
-
-export function piHostScanStartBody(values: PiHostScanStartFormValues): PiScanSessionStartBody {
-  return {
-    collectionGuid: values.collectionGuid,
-    condition: values.condition,
-    foilType: values.foilType || null,
-    preferredSetCodes: parseSetCodeList(values.preferredSetCodes),
-    autoFeed: values.autoFeed,
-    allowDuplicates: values.allowDuplicates,
-  };
-}
 
 export function piHostScanSessionPath(hostGuid: string, action?: PiHostScanSessionSubpath): string {
   const base = `${PI_HOSTS_PATH}/${encodeURIComponent(hostGuid)}${PI_HOST_SCAN_SESSION_SEGMENT}`;
@@ -74,7 +50,6 @@ export function piHostScanControls(host: Pick<PiHostSummary, "connected" | "scan
   if (!host.connected)
     return {
       statusKey: "offline",
-      canStart: false,
       canPause: false,
       canResume: false,
       canStop: false,
@@ -88,7 +63,6 @@ export function piHostScanControls(host: Pick<PiHostSummary, "connected" | "scan
       : "idle";
   return {
     statusKey,
-    canStart: !isActive && !state?.stopping,
     canPause: state?.phase === "running" && !state.stopping,
     canResume: state?.phase === "paused" && !state.stopping,
     canStop: isActive && !state?.stopping,

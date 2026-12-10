@@ -237,6 +237,7 @@ Scan timing diagnostics are opt-in and org-scoped, retain at most 500 records in
 - Adapter match flags are stored on `cards` and refilled in the background when stale; sync never writes them, so every write to `data`, `set_code` or `card_id` must set `updated_at`.
 - Regular printings beat promos and list reprints (`rarePrintingSql`, `regular-printing-preference.ts`): a promo never wins on image alone. A confident printing mark or explicit preferred set still wins.
 - Sort by game: identify routes take `matchGameKeys` and keep the closest; a card from another game is only a sort-only scan, never saved.
+- All-games collections (`collections.sorts_by_game`, flag `gameSortCollections`) have no game and use the org's game-less preset (seeded `skipSaving` with a catch-all): each bin holds one `scanGame equals` rule (shared `gameSortBinRules`/`gameSortBinGameKey`), `matchGameKeys` is `gameSortMatchGameKeys` of the bins, identify is game-only (`findGameOnlyMatch`: nearest face across only those games, no OCR, printing marks or ambiguity check), `/cards/by-text` answers 200 `success: false`, and `cards-add` refuses saves.
 - Identify requests go through shared `requestIdentifyWithRetries`; a `ScanIdentifyRequestError` never triggers the server-vectorize fallback.
 - Any SQL comparing a scan to `cards` adds `matchingExclusionFilter(scope)`.
 
@@ -574,7 +575,7 @@ Sign-in:
 - Thumbnail buttons: no calls until shortly after the main window is first shown, and never pass `flags: ["enabled"]`.
 - Serial permissions only allow ports picked through `device-picker.ts`; the permission handler receives Chromium's snake_case object.
 - Build channel `MAULT_DESKTOP_CHANNEL` is baked in by tsup and read by `electron-builder.config.js`; keep the two configs' channel lists in step.
-- Document scanners (Windows): `scanner-helper/` on NAPS2.Sdk (LGPL: ship its DLLs unbundled, never single-file), WIA only through WIA 1.0 mode (NAPS2 TWAIN transfers the whole hopper). The renderer never passes paths.
+- Document scanners (Windows): `scanner-helper/` on NAPS2.Sdk (LGPL: ship its DLLs unbundled, never single-file), WIA only through WIA 1.0 mode (NAPS2 TWAIN transfers the whole hopper). Duplex caps can only be read outside WIA 1.0 and some drivers then scan one side, so a feed waits at most `BackSideWait` for the back and the session drops to one side (waiting fed the next card as the "back"). The renderer never passes paths.
 - Scanner pages: never perspective-dewarp or crop by brightness thresholds (light borders read as background); see `drawScanPageCardRegion`, `straightCardCropOnPage`. Flatbeds scan the full glass width, never a card-sized area.
 
 ## Deploys

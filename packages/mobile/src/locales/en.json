@@ -197,6 +197,14 @@
       "chooseFile": "Choose file",
       "chooseAnother": "Choose another file",
       "readFailed": "Couldn't read that file."
+    },
+    "gameSort": {
+      "oneGame": "One game",
+      "allGames": "All games",
+      "defaultName": "Sort by game",
+      "description": "Sorts cards into bins by game only. Cards are not identified or saved.",
+      "emptyTitle": "This collection only sorts by game",
+      "emptyDescription": "Scanned cards go into the bin for their game and are never saved here. Scan each bin into its game's collection afterwards."
     }
   },
   "shareLink": {
@@ -2275,6 +2283,18 @@
       },
       "preview_one": "{{count}} of your last {{total}} cards would land here",
       "preview_other": "{{count}} of your last {{total}} cards would land here"
+    },
+    "gameBins": {
+      "title": "Game bins",
+      "entrySubtitle_one": "{{count}} game assigned",
+      "entrySubtitle_other": "{{count}} games assigned",
+      "description": "Pick a game for each bin. Scans only compare against the games you assign, and nothing is saved.",
+      "catchAll": "Every other game",
+      "catchAllDescription": "Cards from games without a bin, and cards Mault can't place, go here.",
+      "notUsed": "Not used",
+      "noGames": "Assign a game to at least one bin to start sorting.",
+      "noCatchAll": "Pick a bin for every other game, or cards from unassigned games have nowhere to go.",
+      "saveFailed": "Couldn't save the game bins."
     }
   },
   "calibration": {
@@ -3797,7 +3817,7 @@
     },
     "raspberryPis": {
       "heading": "Linked Raspberry Pis",
-      "description": "A linked Pi saves the cards it scans to this organization. Start a scan here and it runs on the Pi.",
+      "description": "A linked Pi saves the cards it scans to this organization. Start its scans from Sort on a computer.",
       "link": "Link a Raspberry Pi",
       "linkTitle": "Link a Raspberry Pi",
       "linkDescription": "Turn on the Pi and set it up with Mault. It shows an 8-character code: enter it here.",
@@ -3820,9 +3840,6 @@
       "removed": "Raspberry Pi removed",
       "removeFailed": "Could not remove the Raspberry Pi.",
       "offlineHint": "Check that the Pi is turned on and connected to the internet.",
-      "collectionLabel": "Collection",
-      "collectionPlaceholder": "Choose a collection",
-      "start": "Start scanning",
       "pause": "Pause",
       "resume": "Resume",
       "stop": "Stop",
@@ -3842,30 +3859,13 @@
         "error": "Stopped with an error"
       },
       "cancel": "Cancel",
-      "startTitle": "Start scanning on {{name}}",
-      "startDescription": "The Pi feeds and sorts cards into the collection you choose.",
-      "foilLabel": "Foil type",
-      "foilAuto": "Don't force a foil type",
-      "foilDescription": "Saves every card with this foil type.",
-      "setsLabel": "Preferred sets",
-      "setsPlaceholder": "MKM, OTJ",
-      "setsDescription": "Set codes to prefer when a card matches several printings. Separate them with commas.",
       "autoFeedLabel": "Feed cards automatically",
-      "autoFeedDescription": "Turn off to feed one card at a time with Feed next card.",
-      "duplicatesLabel": "Save duplicates",
-      "duplicatesDescription": "Save a card again when the same copy is scanned twice in a row.",
       "feed": "Feed next card",
-      "camera": "Camera",
-      "cameraAlt": "Live camera of {{name}}",
-      "cameraWaiting": "Waiting for the camera",
       "rename": "Rename",
       "renameTitle": "Rename Raspberry Pi",
       "renameFailed": "Could not rename the Raspberry Pi.",
       "conditionLabel": "Condition",
       "renameSave": "Save",
-      "cameraShow": "Show camera",
-      "cameraHide": "Hide camera",
-      "cameraUnavailable": "The camera could not be reached. Close it and try again.",
       "version": "Version {{version}}",
       "update": {
         "available": "Update available: version {{version}}",
@@ -4827,6 +4827,22 @@
         "generalDescription": "Which card source this game uses and how it's listed.",
         "physicalHeading": "Cards",
         "physicalDescription": "Physical card properties, used for foil options and working out when a bin is full.",
+        "cardBack": {
+          "heading": "Card back",
+          "description": "A photo of this game's card back, straight and cropped to the card. Scans that look like it are treated as face-down cards and skip the full search, so they reach the catch-all bin much faster.",
+          "upload": "Upload card back",
+          "replace": "Replace",
+          "uploading": "Uploading...",
+          "remove": "Remove",
+          "uploaded": "Card back saved.",
+          "uploadError": "The card back couldn't be saved. Try a different image.",
+          "removed": "Card back removed.",
+          "removeError": "The card back couldn't be removed.",
+          "loadError": "The card back couldn't be loaded.",
+          "empty": "No card back yet. Face-down cards run the full search before they're marked unmatched.",
+          "imageAlt": "{{name}} card back",
+          "outdated": "This card back was saved for an older matching model. Upload it again so face-down cards are detected."
+        },
         "keyLabel": "Key",
         "keyPlaceholder": "Select a game",
         "nameLabel": "Name",

@@ -197,6 +197,14 @@
       "chooseFile": "Choisir un fichier",
       "chooseAnother": "Choisir un autre fichier",
       "readFailed": "Impossible de lire ce fichier."
+    },
+    "gameSort": {
+      "oneGame": "Un jeu",
+      "allGames": "Tous les jeux",
+      "defaultName": "Tri par jeu",
+      "description": "Trie les cartes dans les bacs uniquement par jeu. Les cartes ne sont ni identifiées ni enregistrées.",
+      "emptyTitle": "Cette collection trie seulement par jeu",
+      "emptyDescription": "Les cartes scannées vont dans le bac de leur jeu et ne sont jamais enregistrées ici. Scanne ensuite chaque bac dans la collection de son jeu."
     }
   },
   "shareLink": {
@@ -2275,6 +2283,18 @@
       },
       "preview_one": "{{count}} de vos {{total}} dernières cartes irait ici",
       "preview_other": "{{count}} de vos {{total}} dernières cartes iraient ici"
+    },
+    "gameBins": {
+      "title": "Bacs par jeu",
+      "entrySubtitle_one": "{{count}} jeu attribué",
+      "entrySubtitle_other": "{{count}} jeux attribués",
+      "description": "Choisis un jeu pour chaque bac. Les scans ne sont comparés qu'aux jeux attribués, et rien n'est enregistré.",
+      "catchAll": "Tous les autres jeux",
+      "catchAllDescription": "Les cartes des jeux sans bac et celles que Mault ne sait pas placer arrivent ici.",
+      "notUsed": "Non utilisé",
+      "noGames": "Attribue un jeu à au moins un bac pour commencer le tri.",
+      "noCatchAll": "Choisis un bac pour tous les autres jeux, sinon les cartes des jeux non attribués n'ont nulle part où aller.",
+      "saveFailed": "Impossible d'enregistrer les bacs par jeu."
     }
   },
   "calibration": {
@@ -3797,7 +3817,7 @@
     },
     "raspberryPis": {
       "heading": "Raspberry Pi associés",
-      "description": "Un Pi associé enregistre les cartes qu'il scanne dans cette organisation. Lancez un scan ici et il s'exécute sur le Pi.",
+      "description": "Un Pi associé enregistre les cartes qu'il scanne dans cette organisation. Lancez ses scans depuis Trier sur un ordinateur.",
       "link": "Associer un Raspberry Pi",
       "linkTitle": "Associer un Raspberry Pi",
       "linkDescription": "Allumez le Pi et configurez-le avec Mault. Il affiche un code de 8 caractères : saisissez-le ici.",
@@ -3820,9 +3840,6 @@
       "removed": "Raspberry Pi retiré",
       "removeFailed": "Impossible de retirer le Raspberry Pi.",
       "offlineHint": "Vérifiez que le Pi est allumé et connecté à Internet.",
-      "collectionLabel": "Collection",
-      "collectionPlaceholder": "Choisissez une collection",
-      "start": "Lancer le scan",
       "pause": "Pause",
       "resume": "Reprendre",
       "stop": "Arrêter",
@@ -3842,30 +3859,13 @@
         "error": "Arrêté sur une erreur"
       },
       "cancel": "Annuler",
-      "startTitle": "Lancer le scan sur {{name}}",
-      "startDescription": "Le Pi fait passer les cartes et les trie dans la collection choisie.",
-      "foilLabel": "Type de foil",
-      "foilAuto": "Ne pas imposer de type de foil",
-      "foilDescription": "Enregistre chaque carte avec ce type de foil.",
-      "setsLabel": "Extensions préférées",
-      "setsPlaceholder": "MKM, OTJ",
-      "setsDescription": "Codes d'extension à privilégier quand une carte correspond à plusieurs impressions. Séparez-les par des virgules.",
       "autoFeedLabel": "Faire passer les cartes automatiquement",
-      "autoFeedDescription": "Désactivez pour faire passer une carte à la fois avec Carte suivante.",
-      "duplicatesLabel": "Enregistrer les doublons",
-      "duplicatesDescription": "Enregistrer à nouveau une carte quand le même exemplaire est scanné deux fois de suite.",
       "feed": "Carte suivante",
-      "camera": "Caméra",
-      "cameraAlt": "Caméra en direct de {{name}}",
-      "cameraWaiting": "En attente de la caméra",
       "rename": "Renommer",
       "renameTitle": "Renommer le Raspberry Pi",
       "renameFailed": "Impossible de renommer le Raspberry Pi.",
       "conditionLabel": "État",
       "renameSave": "Enregistrer",
-      "cameraShow": "Afficher la caméra",
-      "cameraHide": "Masquer la caméra",
-      "cameraUnavailable": "Impossible de joindre la caméra. Fermez-la et réessayez.",
       "version": "Version {{version}}",
       "update": {
         "available": "Mise à jour disponible : version {{version}}",
@@ -4827,6 +4827,22 @@
         "generalDescription": "La source de cartes utilisée par ce jeu et son affichage.",
         "physicalHeading": "Cartes",
         "physicalDescription": "Propriétés physiques des cartes, utilisées pour les options foil et pour savoir quand un bac est plein.",
+        "cardBack": {
+          "heading": "Dos de carte",
+          "description": "Une photo du dos des cartes de ce jeu, droite et recadrée sur la carte. Les scans qui lui ressemblent sont traités comme des cartes face cachée et sautent la recherche complète, ce qui les envoie bien plus vite dans le bac fourre-tout.",
+          "upload": "Importer le dos",
+          "replace": "Remplacer",
+          "uploading": "Importation...",
+          "remove": "Supprimer",
+          "uploaded": "Dos de carte enregistré.",
+          "uploadError": "Le dos de carte n'a pas pu être enregistré. Essayez une autre image.",
+          "removed": "Dos de carte supprimé.",
+          "removeError": "Le dos de carte n'a pas pu être supprimé.",
+          "loadError": "Le dos de carte n'a pas pu être chargé.",
+          "empty": "Aucun dos de carte pour l'instant. Les cartes face cachée passent par la recherche complète avant d'être marquées non reconnues.",
+          "imageAlt": "Dos de carte {{name}}",
+          "outdated": "Ce dos de carte a été enregistré pour un ancien modèle de reconnaissance. Importez-le à nouveau pour que les cartes face cachée soient détectées."
+        },
         "keyLabel": "Clé",
         "keyPlaceholder": "Sélectionner un jeu",
         "nameLabel": "Nom",

@@ -1,6 +1,18 @@
-import { apiDelete, apiGet, apiPost, apiPut } from "@/lib/api/client";
+import {
+  apiDelete,
+  apiGet,
+  apiPost,
+  apiPostForm,
+  apiPut,
+} from "@/lib/api/client";
 import type { SampleCard } from "@/lib/interfaces/games";
-import type { Game, GameCoverage, Result, GameInput } from "@magic-vault/shared";
+import type {
+  Game,
+  GameCardBack,
+  GameCoverage,
+  Result,
+  GameInput,
+} from "@magic-vault/shared";
 import { queryOptions } from "@tanstack/react-query";
 
 
@@ -69,4 +81,33 @@ export async function getSampleCard(
   return apiGet<Result<SampleCard>>(
     `/api/games/sample-card?key=${encodeURIComponent(key)}&query=${encodeURIComponent(query)}`,
   );
+}
+
+export async function getGameCardBack(guid: string): Promise<Result<GameCardBack>> {
+  return apiGet<Result<GameCardBack>>(`/api/games/${guid}/card-back`);
+}
+
+export const gameCardBackQueryOptions = (guid: string) =>
+  queryOptions({
+    queryKey: ["games", guid, "card-back"] as const,
+    queryFn: () => getGameCardBack(guid).then((r) => r.data ?? null),
+    staleTime: Infinity,
+  });
+
+export async function uploadGameCardBack(
+  guid: string,
+  image: File,
+): Promise<Result<GameCardBack>> {
+  const formData = new FormData();
+  formData.append("image", image);
+  return apiPostForm<Result<GameCardBack>>(
+    `/api/games/${guid}/card-back`,
+    formData,
+  );
+}
+
+export async function removeGameCardBack(
+  guid: string,
+): Promise<Result<GameCardBack>> {
+  return apiDelete<Result<GameCardBack>>(`/api/games/${guid}/card-back`);
 }

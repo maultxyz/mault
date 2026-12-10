@@ -776,5 +776,14 @@
     "confirmDescription_other": "Empty the bins first, then load the {{count}} cards for these lines into the hopper.",
     "cancel": "Cancel",
     "confirm": "Start"
+  },
+  "gameBins": {
+    "heading": "Game bins",
+    "description": "Pick a game for each bin. Scans only check the games you pick and never save cards.",
+    "gameLabel": "Game for bin {{number}}",
+    "notUsed": "Not used",
+    "catchAllDescription": "Every other game, and cards that could not be matched",
+    "noGames": "No active games to pick from.",
+    "saveFailed": "Could not save the game bins."
   }
 }

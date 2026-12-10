@@ -18,6 +18,11 @@ import {
   sendMachineCommand,
   storeMachineCameraFrame,
 } from "../lib/machine-status";
+import {
+  linkedPiHostGuidOfMachine,
+  sendPiLinkCommand,
+  watchLinkedPiCamera,
+} from "../lib/pi-link-relay";
 import { grabCameraFrame } from "../lib/pi-scan/camera";
 import {
   emergencyStopPiScanSession,
@@ -35,7 +40,11 @@ import {
 
 function machineIdOf(c: Context<AppEnv>): string | null {
   const machineId = c.req.param("machineId") ?? "";
-  return MACHINE_ID_PATTERN.test(machineId) && machineId !== PI_HOST_MACHINE_ID ? machineId : null;
+  return MACHINE_ID_PATTERN.test(machineId) &&
+    machineId !== PI_HOST_MACHINE_ID &&
+    !linkedPiHostGuidOfMachine(machineId)
+    ? machineId
+    : null;
 }
 
 async function runPiHostCommand(orgId: string, command: MachineCommand): Promise<boolean> {
@@ -73,6 +82,11 @@ export const machinesRouter = new Hono<AppEnv>()
     if (!body.success) return c.json({ success: false, message: "Invalid command." }, 400);
     const status = findMachineStatus(orgId, machineId);
     if (!status) return c.json({ success: false, message: "This machine is offline." }, 404);
+    const linkedPiHostGuid = linkedPiHostGuidOfMachine(machineId);
+    if (linkedPiHostGuid) {
+      const result = await sendPiLinkCommand(linkedPiHostGuid, c.get("userId"), body.data.command);
+      return c.json({ success: result.body.success, message: result.body.message });
+    }
     if (status.source === "piHost") {
       const applied = await runPiHostCommand(orgId, body.data.command);
       return c.json({ success: applied, message: applied ? undefined : "The machine can't do that right now." });
@@ -93,7 +107,9 @@ export const machinesRouter = new Hono<AppEnv>()
     const machineId = c.req.param("machineId");
     const status = findMachineStatus(orgId, machineId);
     if (!status?.hasCamera) return c.json({ success: false, message: "No camera." }, 404);
-    if (status.source === "piHost") {
+    const linkedPiHostGuid = linkedPiHostGuidOfMachine(machineId);
+    if (linkedPiHostGuid) watchLinkedPiCamera(linkedPiHostGuid);
+    else if (status.source === "piHost") {
       const source = getPiScanMachineSource(orgId);
       try {
         const frame = await grabCameraFrame(source?.cameraId ?? undefined);
@@ -104,8 +120,7 @@ export const machinesRouter = new Hono<AppEnv>()
       } catch {
         return c.json({ success: false, message: "Camera is unavailable." }, 503);
       }
-    }
-    renewMachineCameraLease(orgId, machineId);
+    } else renewMachineCameraLease(orgId, machineId);
     const frame = readMachineCameraFrame(orgId, machineId);
     if (!frame) return c.body(null, 204, { "Cache-Control": "no-store" });
     return c.body(new Uint8Array(frame.bytes), 200, {

@@ -171,6 +171,7 @@ export * from "./rule-fields";
 export * from "./game-field-definitions";
 export * from "./scan-rule-fields";
 export * from "./match-games";
+export * from "./game-sort-bins";
 export * from "./price-source";
 export * from "./card-price-history";
 export * from "./constants/card-price-history.constant";
