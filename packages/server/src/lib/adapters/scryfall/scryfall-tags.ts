@@ -132,6 +132,65 @@ function buildDefaultLandCycleSets(): Record<string, ReadonlySet<string>> {
 export const DEFAULT_LAND_CYCLE_SETS: Record<string, ReadonlySet<string>> =
   buildDefaultLandCycleSets();
 
+export function buildLandCycleIndex(
+  cycleSets: Record<string, ReadonlySet<string>>,
+): ReadonlyMap<string, readonly string[]> {
+  const byName = new Map<string, Set<string>>();
+  const addMapping = (name: string, cycle: string) => {
+    if (!name) return;
+    let set = byName.get(name);
+    if (!set) {
+      set = new Set<string>();
+      byName.set(name, set);
+    }
+    set.add(cycle);
+  };
+
+  for (const [cycle, names] of Object.entries(cycleSets)) {
+    for (const rawName of names) {
+      const lowerName = rawName.trim().toLowerCase();
+      if (!lowerName) continue;
+      addMapping(lowerName, cycle);
+      if (lowerName.includes(" // ")) {
+        addMapping(lowerName.split(" // ")[0].trim(), cycle);
+      }
+    }
+  }
+
+  const index = new Map<string, readonly string[]>();
+  for (const [name, cycles] of byName) {
+    index.set(name, Array.from(cycles).sort());
+  }
+  return index;
+}
+
+export const DEFAULT_LAND_CYCLE_INDEX: ReadonlyMap<string, readonly string[]> =
+  buildLandCycleIndex(DEFAULT_LAND_CYCLE_SETS);
+
+export interface ScryfallLandCycleRefreshConfig {
+  apiOrigin: string;
+  headers?: Record<string, string>;
+  onRefreshed?: () => void;
+  refreshIntervalMs?: number;
+}
+
+const DEFAULT_REFRESH_INTERVAL_MS = 24 * 60 * 60 * 1000;
+
+let activeLandCycleIndex: ReadonlyMap<string, readonly string[]> =
+  DEFAULT_LAND_CYCLE_INDEX;
+let refreshConfig: ScryfallLandCycleRefreshConfig | null = null;
+let refreshConfigGeneration = 0;
+let lastRefreshStartedAt = 0;
+let refreshInFlight: Promise<void> | null = null;
+
+export function configureScryfallLandCycleRefresh(
+  config: ScryfallLandCycleRefreshConfig | null,
+): void {
+  refreshConfigGeneration++;
+  refreshConfig = config;
+  lastRefreshStartedAt = 0;
+}
+
 /**
  * Starts from the built-in 23 Scryfall land cycles and refreshes live from
  * Scryfall's `is:<cycle>` search endpoint so newly printed cycle members are
@@ -178,7 +237,10 @@ export async function loadScryfallIsLandCycles(
           if (item.name) cycleSets[cycle].add(item.name.toLowerCase());
         }
         nextUrl = page.has_more && page.next_page ? page.next_page : null;
-        await new Promise((resolve) => setTimeout(resolve, 110));
+        await new Promise<void>((resolve) => {
+          const timer = setTimeout(resolve, 110);
+          timer.unref?.();
+        });
       }
       refreshedCount++;
     } catch {
@@ -194,17 +256,79 @@ export async function loadScryfallIsLandCycles(
   return cycleSets;
 }
 
+function landCycleIndexEquals(
+  a: ReadonlyMap<string, readonly string[]>,
+  b: ReadonlyMap<string, readonly string[]>,
+): boolean {
+  if (a.size !== b.size) return false;
+  for (const [name, tagsA] of a) {
+    const tagsB = b.get(name);
+    if (!tagsB || tagsA.length !== tagsB.length) return false;
+    for (let i = 0; i < tagsA.length; i++) {
+      if (tagsA[i] !== tagsB[i]) return false;
+    }
+  }
+  return true;
+}
+
+function resolveRefreshIntervalMs(config: ScryfallLandCycleRefreshConfig): number {
+  if (
+    typeof config.refreshIntervalMs === "number" &&
+    Number.isFinite(config.refreshIntervalMs) &&
+    config.refreshIntervalMs > 0
+  ) {
+    return config.refreshIntervalMs;
+  }
+  const envHours = Number(process.env.MAULT_SCRYFALL_IS_REFRESH_HOURS);
+  if (Number.isFinite(envHours) && envHours > 0) {
+    return envHours * 60 * 60 * 1000;
+  }
+  return DEFAULT_REFRESH_INTERVAL_MS;
+}
+
+function maybeRefreshLandCyclesInBackground(): void {
+  if (!refreshConfig) return;
+  if (process.env.MAULT_SCRYFALL_IS_OFFLINE === "1") return;
+  if (refreshInFlight !== null) return;
+
+  const intervalMs = resolveRefreshIntervalMs(refreshConfig);
+  if (lastRefreshStartedAt > 0 && Date.now() - lastRefreshStartedAt < intervalMs) {
+    return;
+  }
+
+  const activeConfig = refreshConfig;
+  const configGen = refreshConfigGeneration;
+  lastRefreshStartedAt = Date.now();
+  refreshInFlight = loadScryfallIsLandCycles(
+    activeConfig.apiOrigin,
+    activeConfig.headers ?? {},
+  )
+    .then((sets) => {
+      if (configGen !== refreshConfigGeneration) return;
+      const nextIndex = buildLandCycleIndex(sets);
+      if (!landCycleIndexEquals(activeLandCycleIndex, nextIndex)) {
+        activeLandCycleIndex = nextIndex;
+        activeConfig.onRefreshed?.();
+      }
+    })
+    .catch(() => {
+      // Keep built-in or previously loaded land-cycle index on failure.
+    })
+    .finally(() => {
+      refreshInFlight = null;
+    });
+}
+
 type FaceLike = Record<string, unknown>;
 
 /**
  * Computes Scryfall land-cycle `is:` tags (`fetchland`, `shockland`, `dual`, etc.)
- * using canonical English `raw.name` or front-face name so non-English printings match too.
+ * in O(1) using canonical English `raw.name` or front-face name so non-English printings match too.
  */
 export function computeScryfallLandCycles(
   raw: Record<string, unknown>,
-  landCycleSets: Record<string, ReadonlySet<string>> = DEFAULT_LAND_CYCLE_SETS,
+  landCycleIndex: ReadonlyMap<string, readonly string[]> = activeLandCycleIndex,
 ): string[] {
-  const cycles = new Set<string>();
   const faces = Array.isArray(raw.card_faces)
     ? (raw.card_faces as FaceLike[]).filter((f) => f && typeof f === "object")
     : [];
@@ -217,21 +341,27 @@ export function computeScryfallLandCycles(
         ? fullName.split(" // ")[0].trim()
         : "";
 
-  for (const [cycle, nameSet] of Object.entries(landCycleSets)) {
-    if ((fullName && nameSet.has(fullName)) || (frontName && nameSet.has(frontName))) {
-      cycles.add(cycle);
-    }
-  }
-  return Array.from(cycles).sort();
+  const fullMatches = fullName ? landCycleIndex.get(fullName) : undefined;
+  const frontMatches =
+    frontName && frontName !== fullName ? landCycleIndex.get(frontName) : undefined;
+
+  if (!fullMatches && !frontMatches) return [];
+  if (fullMatches && !frontMatches) return [...fullMatches];
+  if (!fullMatches && frontMatches) return [...frontMatches];
+  return Array.from(new Set([...(fullMatches ?? []), ...(frontMatches ?? [])])).sort();
 }
 
-export function withScryfallIsTags(
-  data: string,
-  landCycleSets: Record<string, ReadonlySet<string>> = DEFAULT_LAND_CYCLE_SETS,
-): string {
-  const raw = JSON.parse(data) as Record<string, unknown>;
-  return JSON.stringify({
-    ...raw,
-    scryfall_land_cycle: computeScryfallLandCycles(raw, landCycleSets),
-  });
+export function withScryfallIsTags<T extends object>(
+  rawInput: unknown,
+  target: T,
+): T & { scryfall_land_cycle: string[] } {
+  maybeRefreshLandCyclesInBackground();
+  const rawObj =
+    rawInput && typeof rawInput === "object"
+      ? (rawInput as Record<string, unknown>)
+      : (target as Record<string, unknown>);
+  return {
+    ...target,
+    scryfall_land_cycle: computeScryfallLandCycles(rawObj),
+  };
 }
