@@ -22,7 +22,6 @@ export function getSorterLinkUrl(): string | null {
 
 export const BMC_URL = "https://buymeacoffee.com/mault";
 
-export const FAB_DEFAULT_URL = "https://api.fleshcube.com/card";
 export const GRAND_ARCHIVE_API_ROOT = "https://api.gatcg.com";
 export const GRAND_ARCHIVE_DEFAULT_URL = `${GRAND_ARCHIVE_API_ROOT}/cards`;
 export const GRAND_ARCHIVE_INDEX_URL = "https://index.gatcg.com";
@@ -37,7 +36,9 @@ export const TCGTRACKING_API_ROOT = "https://openapi.tcgtracking.com/v1";
 export const TCGTRACKING_IMAGE_ROOT = "https://cdn.tcgtracking.com/product";
 export const POKEMON_DEFAULT_URL = "https://api.tcgdex.net/v2/en/cards";
 export const POKEMON_JAPAN_DEFAULT_URL = `${TCGTRACKING_API_ROOT}/85`;
-export const DIGIMON_DEFAULT_URL = `${TCGTRACKING_API_ROOT}/63`;
+export const FAB_DEFAULT_URL = `${TCGTRACKING_API_ROOT}/62`;
+export const TCGPLAYER_PRODUCT_URL_ROOT = "https://www.tcgplayer.com/product";
+export const DIGIMON_DEFAULT_URL =`${TCGTRACKING_API_ROOT}/63`;
 export const ELESTRALS_DEFAULT_URL = `${TCGTRACKING_API_ROOT}/83`;
 export const UNION_ARENA_DEFAULT_URL = `${TCGTRACKING_API_ROOT}/81`;
 export const RIFTBOUND_DEFAULT_URL = "https://api.riftcodex.com/cards";

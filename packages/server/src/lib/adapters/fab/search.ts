@@ -1,14 +1,12 @@
 import { FOIL_FINISH_LABEL, type PlayingCard } from "@magic-vault/shared";
-import { fetchCardApi } from "../../card-search/fetch";
 import type { CardSearchAdapter } from "../../interfaces/card-search";
 import {
-  CARD_API_HEADERS,
   FAB_FALLBACK_TCGPLAYER_SUBTYPES,
   FAB_STANDARD_FOILING,
+  FAB_TCGPLAYER_CATEGORY_ID,
   FAB_TCGPLAYER_EDITION_PREFIXES,
   FAB_TCGPLAYER_FOIL_NAMES,
 } from "../../constants/card-search";
-import { FLESHCUBE_RETRY_DELAY_MS } from "../../constants/timing";
 import { FAB_DEFAULT_URL } from "../../constants/urls";
 import { fabPrintingMarkGroups } from "../../printing-marks/groups";
 import { fabFoilPrintingVariants } from "./foil-printings";
@@ -19,40 +17,6 @@ import type {
   FleshcubeCard,
   FleshcubePrinting,
 } from "../../interfaces/fleshcube";
-
-let fleshcubeQueue: Promise<unknown> = Promise.resolve();
-
-export function fleshcubeFetch(
-  url: string,
-  signal?: AbortSignal,
-): Promise<Response> {
-  const run = async () => {
-    const init = { headers: CARD_API_HEADERS, signal };
-    const res = await fetchCardApi(url, init);
-    if (res.status < 500) return res;
-    await new Promise((resolve) =>
-      setTimeout(resolve, FLESHCUBE_RETRY_DELAY_MS),
-    );
-    return fetchCardApi(url, init);
-  };
-  const next = fleshcubeQueue.then(run, run);
-  fleshcubeQueue = next.catch(() => undefined);
-  return next;
-}
-
-export function searchUrl(
-  baseUrl: string,
-  page: number,
-  pageSize: number,
-  query?: string,
-): string {
-  const url = `${baseUrl}/search/${page}/${pageSize}`;
-  return query ? `${url}?searchOptions=${encodeURIComponent(query)}` : url;
-}
-
-export function printingUrl(baseUrl: string, id: string): string {
-  return `${baseUrl}/cardPrintingUniqueId/${encodeURIComponent(id)}`;
-}
 
 function toFabCard(card: FleshcubeCard): FabCard {
   return {
@@ -134,17 +98,6 @@ export function normalizeFabPrinting(
   };
 }
 
-export async function fetchCardByPrintingId(
-  id: string,
-  baseUrl: string,
-  signal?: AbortSignal,
-): Promise<{ card: FleshcubeCard | null; url: string; status: number }> {
-  const url = printingUrl(baseUrl, id);
-  const res = await fleshcubeFetch(url, signal);
-  if (!res.ok) return { card: null, url, status: res.status };
-  return { card: (await res.json()) as FleshcubeCard, url, status: res.status };
-}
-
 export const fabAdapter: CardSearchAdapter = {
   defaultUrl: FAB_DEFAULT_URL,
   normalizeStored: (raw, id) => {
@@ -156,7 +109,7 @@ export const fabAdapter: CardSearchAdapter = {
   printingMarkGroups: fabPrintingMarkGroups,
   foilPrintingVariants: fabFoilPrintingVariants,
   tcgplayer: {
-    categoryId: 62,
+    categoryId: FAB_TCGPLAYER_CATEGORY_ID,
     productIdFromRaw: (card) =>
       (card.raw as { printing?: FabPrinting }).printing?.tcgplayer_product_id,
     subTypes: (card) => {

@@ -212,6 +212,62 @@ export const FAB_TCGPLAYER_EDITION_PREFIXES: Record<string, string> = {
   U: "Unlimited Edition ",
 };
 
+export const FAB_TCGPLAYER_CATEGORY_ID = 62;
+export const FAB_LANGUAGES = ["en"];
+export const FAB_NO_EDITION = "N";
+export const FAB_TCGPLAYER_EDITION_CODES: [prefix: string, edition: string][] = [
+  ["1st Edition ", "F"],
+  ["Unlimited Edition ", "U"],
+];
+export const FAB_TCGPLAYER_FOILING_CODES: [pattern: RegExp, foiling: string][] = [
+  [/gold/i, "G"],
+  [/cold/i, "C"],
+  [/foil/i, "R"],
+];
+export const FAB_RARITY_CODES: Record<string, string> = {
+  Common: "C",
+  Rare: "R",
+  "Super Rare": "S",
+  Majestic: "M",
+  Legendary: "L",
+  Fabled: "F",
+  Token: "T",
+  Promo: "P",
+  Basic: "B",
+  Marvel: "V",
+};
+export const FAB_PITCH_BY_COLOR: Record<string, string> = {
+  Red: "1",
+  Yellow: "2",
+  Blue: "3",
+};
+export const FAB_ART_VARIATION_CODES: Record<string, string> = {
+  "Extended Art": "EA",
+  "Alternate Art": "AA",
+  "Full Art": "FA",
+  Marvel: "MV",
+};
+export const FAB_PRODUCT_FINISH_TAGS = new Set(["Rainbow Foil", "Cold Foil"]);
+export const FAB_PRODUCT_NUMBER_SUFFIX_PATTERN = /\s+-\s+[A-Z]+\d+[A-Z]*$/;
+export const FAB_PRODUCT_TRAILING_TAG_PATTERN = /\s*\(([^()]+)\)$/;
+export const FAB_PRODUCT_NUMBER_TAG_PATTERN = /^[A-Z]*\d+[A-Z]*(-[A-Z]+)?$/;export const FAB_COLLECTOR_NUMBER_PATTERN = /^([A-Z]+)\d+/;
+export const FAB_GENERATED_CARD_ID_SEPARATOR_PATTERN = /[^a-z0-9]+/g;
+export const FAB_GENERATED_PRINTING_ID_PATTERN = /^(\d+)-[A-Z]{2}$/;
+export const FAB_EXT_KEYS = {
+  text: ["description", "Description"],
+  flavorText: ["flavorText", "Flavor Text"],
+  cardType: ["cardType", "CardType"],
+  cardSubType: ["cardSubType", "CardSubType"],
+  class: ["class", "Class"],
+  talent: ["talent", "Talent"],
+  cost: ["cost", "Cost"],
+  pitch: ["pitchValue", "Pitch Value"],
+  power: ["power", "Power"],
+  defense: ["defenseValue", "Defense Value"],
+  life: ["life", "Life"],
+  intellect: ["intellect", "Intellect"],
+} as const;
+
 export const FAB_FALLBACK_TCGPLAYER_SUBTYPES = {
   price: ["Normal", "1st Edition Normal", "Unlimited Edition Normal"],
   priceFoil: [
