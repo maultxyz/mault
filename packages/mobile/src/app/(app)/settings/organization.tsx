@@ -14,6 +14,7 @@ import { OptionSheet } from "@/components/ui/option-sheet";
 import { TextField } from "@/components/ui/text-field";
 import { ShopPhotoSettings } from "@/features/business/components/shop-photo-settings";
 import { BlockedGuestsSettings } from "@/features/guest-moderation/components/blocked-guests-settings";
+import { OrgProfileDomainsSection } from "@/features/org-profile/components/org-profile-domains-section";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { deleteOrganizationConfirmationSchema } from "@/features/org/lib/delete-organization-schema";
 import { SettingsPage } from "@/features/settings/components/settings-page";
@@ -147,6 +148,8 @@ export default function OrganizationSettingsScreen() {
           )}
         />
       ) : null}
+
+      <OrgProfileDomainsSection />
 
       <ShopPhotoSettings />
 

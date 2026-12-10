@@ -9,6 +9,7 @@ import { db } from "../../db";
 import { orgSettings } from "../../db/schema";
 import { brandedScanImageResponse } from "../../lib/branded-scan-image";
 import { MONITOR_LINK_INVALID_MESSAGE } from "../../lib/constants/auth";
+import { isOutsideRequestStorefront } from "../../lib/org-domains";
 import { PUBLIC_CARD_NOT_FOUND_MESSAGE } from "../../lib/constants/public-cards";
 import type { PublicCardBrowseRouteOptions } from "../../lib/interfaces/public-cards";
 import { loadOrgPricing } from "../../lib/price-source";
@@ -41,12 +42,16 @@ export function createPublicCardBrowseRoute({
     if (key && readsCache && data !== null) readsCache.set(key, data);
     return data;
   };
+  const resolveStorefrontScope = async (c: Context<AppEnv>) => {
+    const scope = await resolveScope(c);
+    return scope && !(await isOutsideRequestStorefront(c, scope.orgId)) ? scope : null;
+  };
   const invalidLink = (c: Context<AppEnv>) =>
     c.json({ success: false, message: MONITOR_LINK_INVALID_MESSAGE }, 401);
 
   return new Hono<AppEnv>()
     .get("/", async (c) => {
-      const scope = await resolveScope(c);
+      const scope = await resolveStorefrontScope(c);
       if (!scope) return invalidLink(c);
       const extras = infoExtras ? await infoExtras(c) : {};
       const data = await cached(publicCardReadsKey(scope, "info", {}), () =>
@@ -77,7 +82,7 @@ export function createPublicCardBrowseRoute({
       return c.json({ success: true, data: { ...extras, ...(data as object) } });
     })
     .get("/facets", async (c) => {
-      const scope = await resolveScope(c);
+      const scope = await resolveStorefrontScope(c);
       if (!scope) return invalidLink(c);
       const gameKey = c.req.query("game") || null;
       const data = await cached(publicCardReadsKey(scope, "facets", c.req.query()), () =>
@@ -88,7 +93,7 @@ export function createPublicCardBrowseRoute({
       return c.json({ success: true, data });
     })
     .get("/cards/:scanId", async (c) => {
-      const scope = await resolveScope(c);
+      const scope = await resolveStorefrontScope(c);
       if (!scope) return invalidLink(c);
       const scanId = c.req.param("scanId");
       const notFound = () =>
@@ -101,7 +106,7 @@ export function createPublicCardBrowseRoute({
       return c.json({ success: true, data });
     })
     .get("/cards/:scanId/scan-image/download", async (c) => {
-      const scope = await resolveScope(c);
+      const scope = await resolveStorefrontScope(c);
       if (!scope) return invalidLink(c);
       const scanId = c.req.param("scanId");
       if (!isUuid(scanId)) return brandedScanImageResponse(c, null);
@@ -109,7 +114,7 @@ export function createPublicCardBrowseRoute({
       return brandedScanImageResponse(c, await loadPublicCardScanImage(scope, scanId, side));
     })
     .get("/cards", async (c) => {
-      const scope = await resolveScope(c);
+      const scope = await resolveStorefrontScope(c);
       if (!scope) return invalidLink(c);
       const request = parsePublicCardsRequest(c.req.query(), scope.showsPrices);
       const data = await cached(publicCardReadsKey(scope, "cards", c.req.query()), () =>

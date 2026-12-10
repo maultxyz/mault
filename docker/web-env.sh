@@ -18,11 +18,34 @@ case "$neon_auth_url" in
 esac
 printf 'set $neon_auth_url "%s";\n' "${neon_auth_url%/}" > /etc/nginx/neon-auth.conf
 
+# Organization storefront hosts for nginx.conf: every host but the app's own
+# (VITE_ORG_DOMAINS_ROOT_HOSTNAME, its www. and localhost) maps to itself.
+# Unset, or a value that isn't a plain hostname, keeps every host the app.
+org_domains_root=$(printenv VITE_ORG_DOMAINS_ROOT_HOSTNAME || true)
+org_domains_root=$(printf '%s' "$org_domains_root" | tr -d '\r\n' | tr 'A-Z' 'a-z')
+if printf '%s' "$org_domains_root" | grep -Eq '^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$'; then
+  cat > /etc/nginx/org-domains.conf <<EOF
+map \$host \$org_storefront_host {
+    hostnames;
+    default \$host;
+    $org_domains_root "";
+    www.$org_domains_root "";
+    localhost "";
+    ~^[0-9.]+\$ "";
+    ~^\[ "";
+}
+EOF
+else
+  org_domains_root=""
+  printf 'map $host $org_storefront_host {\n    default "";\n}\n' > /etc/nginx/org-domains.conf
+fi
+export VITE_ORG_DOMAINS_ROOT_HOSTNAME="$org_domains_root"
+
 out=/usr/share/nginx/html/env.js
 json=""
 VITE_MAULT_HOSTING="${VITE_MAULT_HOSTING:-${MAULT_HOSTING:-}}"
 export VITE_MAULT_HOSTING
-for name in VITE_API_URL VITE_AUTH_PROVIDER VITE_MAULT_HOSTING VITE_NEON_AUTH_URL VITE_NEON_DATA_API_URL VITE_APP_ENV VITE_BETTER_STACK_ERRORS_DSN VITE_SHOW_SCAN_LOGS VITE_API_DOCS_URL; do
+for name in VITE_API_URL VITE_AUTH_PROVIDER VITE_MAULT_HOSTING VITE_NEON_AUTH_URL VITE_NEON_DATA_API_URL VITE_APP_ENV VITE_BETTER_STACK_ERRORS_DSN VITE_SHOW_SCAN_LOGS VITE_API_DOCS_URL VITE_ORG_DOMAINS_ROOT_HOSTNAME; do
   value=$(printenv "$name" || true)
   value=$(printf '%s' "$value" | tr -d '\r\n')
   if [ -n "$value" ]; then

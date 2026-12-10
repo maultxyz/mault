@@ -3653,6 +3653,73 @@
       "showScansDescription": "Zeigt das Foto, das beim Scannen der Karte aufgenommen wurde, nicht nur das Referenzbild."
     },
     "orgProfile": {
+      "domains": {
+        "heading": "Domains",
+        "description": "Gib deiner Profilseite eine eigene Webadresse.",
+        "planLocked": "Domains sind im Business-Tarif enthalten.",
+        "subdomain": {
+          "heading": "Mault-Adresse",
+          "notPublished": "Veröffentliche deine Profilseite, damit deine Subdomain erreichbar ist.",
+          "label": "Subdomain",
+          "description": "Beginnt mit dem Namen deiner Organisation. Du kannst sie ändern, aber Links mit der alten Adresse funktionieren dann nicht mehr.",
+          "preview": "Deine Adresse: {{hostname}}",
+          "save": "Speichern",
+          "saved": "Subdomain gespeichert.",
+          "saveFailed": "Die Subdomain konnte nicht gespeichert werden. Speichere zuerst deine Profilseite und versuch es dann erneut.",
+          "taken": "Diese Subdomain ist bereits vergeben."
+        },
+        "catalog": {
+          "label": "Auf deiner Domain angezeigt",
+          "profileOption": "Profilseite",
+          "description": "Wähle einen öffentlichen Shop-Katalog, der auf deiner Domain geöffnet wird. Deine Profilseite liegt dort dann unter /@handle.",
+          "noPublicCatalogs": "Mach einen Shop-Katalog öffentlich, um ihn auf deiner Domain zu zeigen. Bis dahin zeigt deine Domain deine Profilseite.",
+          "save": "Speichern",
+          "saved": "Gespeichert.",
+          "saveFailed": "Das konnte nicht gespeichert werden. Der Katalog ist eventuell nicht mehr öffentlich."
+        },
+        "custom": {
+          "heading": "Eigene Domain",
+          "label": "Domain",
+          "placeholder": "shop.example.com",
+          "description": "Nutze eine Domain, die dir gehört, zum Beispiel samplecardstore.com oder www.samplecardstore.com. Du legst dafür einen DNS-Eintrag bei deinem Domainanbieter an. Bis zu {{max}} Domains.",
+          "rootDomainNote": "{{hostname}} ist eine Hauptdomain. Gib @ als Namen des Eintrags ein. Nicht jeder DNS-Anbieter erlaubt hier einen CNAME-artigen Eintrag: Suche nach CNAME-Flattening, ALIAS oder ANAME. Falls deiner das nicht kann, füge stattdessen www.{{hostname}} hinzu und leite {{hostname}} bei deinem Anbieter dorthin weiter.",
+          "limitNote": "Du hast {{max}} Domains verbunden. Entferne eine, um eine weitere hinzuzufügen.",
+          "publishFirst": "Veröffentliche deine Profilseite, bevor du eine Domain hinzufügst.",
+          "add": "Domain hinzufügen",
+          "added": "Domain hinzugefügt. Lege die DNS-Einträge an, um sie zu verbinden.",
+          "check": "Erneut prüfen",
+          "remove": "Domain entfernen",
+          "removed": "Domain entfernt.",
+          "removeTitle": "Diese Domain entfernen?",
+          "removeDescription": "{{hostname}} zeigt deine Profilseite dann nicht mehr. Du kannst sie später wieder hinzufügen.",
+          "cancel": "Abbrechen",
+          "recordsLabel": "Anzulegende DNS-Einträge",
+          "recordType": "{{type}}-Eintrag",
+          "recordName": "Name",
+          "recordValue": "Wert",
+          "copyName": "Namen des {{type}}-Eintrags kopieren",
+          "copyValue": "Wert des {{type}}-Eintrags kopieren",
+          "status": {
+            "pending": "Ausstehend",
+            "active": "Verbunden",
+            "failed": "Fehlgeschlagen"
+          },
+          "statusNote": {
+            "pending": "Lege diese Einträge bei deinem Domainanbieter an und prüfe dann erneut. DNS-Änderungen können einige Stunden dauern.",
+            "active": "Deine Profilseite ist unter dieser Domain erreichbar.",
+            "failed": "Die Domain konnte nicht verbunden werden. Prüfe die Einträge, entferne die Domain und füge sie erneut hinzu."
+          }
+        },
+        "errors": {
+          "forbidden": "Nur Inhaber und Admins können Domains ändern.",
+          "unavailable": "Domains sind gerade nicht verfügbar. Veröffentliche deine Profilseite und versuche es erneut.",
+          "planLocked": "Domains sind im Business-Tarif enthalten.",
+          "invalid": "Gib eine Domain ein, die dir gehört, zum Beispiel shop.example.com.",
+          "taken": "Diese Domain ist bereits mit einer anderen Organisation verbunden.",
+          "limitReached": "Entferne eine Domain, bevor du eine weitere hinzufügst.",
+          "providerFailed": "Die Domain konnte nicht eingerichtet werden. Versuche es gleich noch einmal."
+        }
+      },
       "description": "Eine öffentliche Link-in-Bio-Seite für deine Organisation mit deinen Links, Shop-Katalogen und einer Vitrine mit Karten.",
       "managersOnly": "Nur Inhaber und Admins können die Profilseite bearbeiten.",
       "handleTaken": "Dieser Handle ist bereits vergeben. Versuche einen anderen.",
@@ -4177,6 +4244,9 @@
     "wifiSsidRequired": "Gib den Netzwerknamen ein.",
     "wifiSsidTooLong": "Netzwerknamen dürfen höchstens {{max}} Bytes lang sein.",
     "wifiPassword": "Passwörter haben {{min}} bis {{max}} Zeichen oder bleiben für ein offenes Netz leer.",
+    "customDomainRequired": "Gib eine Domain ein.",
+    "customDomainInvalid": "Gib eine Domain wie shop.example.com ein.",
+    "subdomainInvalid": "Nutze 3 bis 63 Kleinbuchstaben, Ziffern und Bindestriche, mit einem Buchstaben oder einer Ziffer am Anfang und Ende.",
     "cardCountRequired": "Gib eine Kartenanzahl ein.",
     "storageLocationRequired": "Wähle, wohin die Karten gekommen sind.",
     "commandRequired": "Gib einen Befehl ein.",

@@ -2,6 +2,10 @@ import { eq, inArray, sql } from "drizzle-orm";
 import { db, type Transaction } from "../db";
 import { deleteShortLinks } from "./shortener-client";
 import {
+  cloudflareCustomHostnamesConfigured,
+  deleteCloudflareCustomHostname,
+} from "./cloudflare-custom-hostnames";
+import {
   accuracyChecks,
   auditLog,
   binHeights,
@@ -20,6 +24,7 @@ import {
   feederConfigs,
   fulfilmentOrders,
   shopCatalogs,
+  orgCustomDomains,
   orgProfiles,
   tradeOffers,
   shareLinks,
@@ -137,6 +142,15 @@ export async function purgeOrgData(
     .delete(storageLocations)
     .where(eq(storageLocations.orgId, orgId))
     .returning({ shortCode: storageLocations.labelShortCode });
+  const purgedCustomDomains = await tx
+    .delete(orgCustomDomains)
+    .where(eq(orgCustomDomains.orgId, orgId))
+    .returning({ providerId: orgCustomDomains.providerId });
+  if (purgedCustomDomains.length > 0 && cloudflareCustomHostnamesConfigured()) {
+    for (const domain of purgedCustomDomains) {
+      await deleteCloudflareCustomHostname(domain.providerId);
+    }
+  }
   const purgedProfiles = await tx
     .delete(orgProfiles)
     .where(eq(orgProfiles.orgId, orgId))

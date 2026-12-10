@@ -11,6 +11,8 @@ import {
   type CsvImportMapping,
   type OrderSortList,
   type OrgProfileLink,
+  type OrgCustomDomainDnsRecord,
+  type OrgCustomDomainStatus,
 } from "@magic-vault/shared";
 import { sql, type SQL } from "drizzle-orm";
 import { authenticatedRole, crudPolicy } from "drizzle-orm/neon/rls";
@@ -1379,6 +1381,7 @@ export const orgProfiles = pgTable(
     id: serial().primaryKey(),
     orgId: text("org_id").notNull(),
     handle: text("handle").notNull(),
+    subdomain: text("subdomain"),
     displayName: text("display_name").notNull(),
     bio: text("bio").notNull().default(""),
     links: jsonb("links").$type<OrgProfileLink[]>().notNull().default(sql`'[]'::jsonb`),
@@ -1387,6 +1390,7 @@ export const orgProfiles = pgTable(
       .notNull()
       .default(sql`'{}'::integer[]`),
     shopCatalogIds: integer("shop_catalog_ids").array().notNull().default(sql`'{}'::integer[]`),
+    domainShopCatalogId: integer("domain_shop_catalog_id"),
     showsPrices: boolean("shows_prices").notNull().default(false),
     isPublished: boolean("is_published").notNull().default(false),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -1395,6 +1399,36 @@ export const orgProfiles = pgTable(
   (table) => [
     unique("org_profiles_org_idx").on(table.orgId),
     unique("org_profiles_handle_idx").on(table.handle),
+    unique("org_profiles_subdomain_idx").on(table.subdomain),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
+  ],
+).enableRLS();
+
+export const orgCustomDomains = pgTable(
+  "org_custom_domains",
+  {
+    id: serial().primaryKey(),
+    guid: uuid("guid").defaultRandom().notNull(),
+    orgId: text("org_id").notNull(),
+    hostname: text("hostname").notNull(),
+    providerId: text("provider_id").notNull(),
+    status: text("status").$type<OrgCustomDomainStatus>().notNull().default("pending"),
+    verificationRecords: jsonb("verification_records")
+      .$type<OrgCustomDomainDnsRecord[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    checkedAt: timestamp("checked_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    unique("org_custom_domains_guid_idx").on(table.guid),
+    unique("org_custom_domains_hostname_idx").on(table.hostname),
+    index("org_custom_domains_org_idx").on(table.orgId),
     crudPolicy({
       role: authenticatedRole,
       read: orgRls(table.orgId),

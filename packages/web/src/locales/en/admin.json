@@ -1099,6 +1099,10 @@
       "dataSectionSwitches": {
         "name": "Data and storage switches",
         "description": "Adds a Data and storage section to the admin App settings page (desktop web), where admins turn off scan photos, scan diagnostics, change history, price history, scan statistics or restorable deletes for the whole server to save database space. While this flag is off, every section stays on."
+      },
+      "orgDomains": {
+        "name": "Profile domains",
+        "description": "Adds a Domains section to the profile page settings (web and app). Business organizations with a published profile page get an address like handle.mault.xyz and can connect their own domain with a CNAME record (hosted only, needs ORG_DOMAINS_ROOT_HOSTNAME, and Cloudflare for SaaS for custom domains). Subdomains and custom domains only answer for organizations this flag is on for; staff rollout alone shows nothing publicly."
       }
     }
   },

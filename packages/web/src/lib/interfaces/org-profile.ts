@@ -1,4 +1,7 @@
 import type {
+  OrgCustomDomain,
+  OrgCustomDomainDnsRecord,
+  OrgDomainSettings,
   OrgProfileFormValues,
   OrgProfileInput,
   OrgProfileShopCatalogChoice,
@@ -74,4 +77,40 @@ export interface PublicOrgProfileViewProps {
 
 export interface OrgProfilePageContentProps {
   handle: string;
+}
+
+export interface OrgProfileDomainsSectionProps {
+  domains: OrgDomainSettings;
+}
+
+export interface OrgProfileDomainCatalogPickerProps {
+  domains: OrgDomainSettings;
+}
+
+export interface OrgProfileSubdomainEditorProps {
+  domains: OrgDomainSettings;
+}
+
+export interface OrgProfileDomainUrlRowProps {
+  url: string;
+  showsActions: boolean;
+}
+
+export interface OrgProfileCustomDomainDetailsProps {
+  customDomain: OrgCustomDomain;
+  canEdit: boolean;
+  onCheck: (guid: string) => void;
+  isChecking: boolean;
+  onRemove: (guid: string) => Promise<boolean>;
+  isRemoving: boolean;
+}
+
+export interface OrgProfileDnsRecordsProps {
+  records: OrgCustomDomainDnsRecord[];
+}
+
+export interface OrgProfileCopyValueProps {
+  label: string;
+  copyLabel: string;
+  value: string;
 }

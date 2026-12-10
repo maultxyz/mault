@@ -16,7 +16,11 @@ import {
   type OrgProfileSettings,
 } from "@magic-vault/shared";
 import { useToast } from "@/components/ui/toast-provider";
-import { orgProfileQueryOptions, saveOrgProfile } from "@/features/org-profile/api/org-profile";
+import {
+  orgDomainSettingsQueryOptions,
+  orgProfileQueryOptions,
+  saveOrgProfile,
+} from "@/features/org-profile/api/org-profile";
 import { readShowcasePick, startShowcasePick, subscribeToShowcasePick } from "@/features/org-profile/lib/showcase-pick";
 import { useActiveOrg } from "@/hooks/use-org";
 import { ORG_PROFILE_SHOWCASE_PICKER_PATH } from "@/lib/constants/org-profile";
@@ -103,6 +107,9 @@ export function useOrgProfileDraft(): OrgProfileDraft {
       queryClient.setQueryData(options.queryKey, (current: OrgProfileSettings | undefined) =>
         current ? { ...current, profile: saved } : current,
       );
+      void queryClient.invalidateQueries({
+        queryKey: orgDomainSettingsQueryOptions(org?.id ?? null).queryKey,
+      });
       form.reset(toFormValues(saved, orgName));
       AccessibilityInfo.announceForAccessibility(t("common.changesSaved"));
     } catch {

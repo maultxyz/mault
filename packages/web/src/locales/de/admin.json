@@ -1099,6 +1099,10 @@
       "dataSectionSwitches": {
         "name": "Schalter für Daten und Speicher",
         "description": "Fügt der Admin-Seite App-Einstellungen (Desktop-Web) den Bereich Daten und Speicher hinzu. Dort schalten Admins Scanfotos, Scandiagnosen, Änderungsverlauf, Preisverlauf, Scanstatistiken oder wiederherstellbares Löschen für den ganzen Server aus, um Datenbankspeicher zu sparen. Solange dieses Flag aus ist, bleiben alle Bereiche an."
+      },
+      "orgDomains": {
+        "name": "Profil-Domains",
+        "description": "Fügt den Einstellungen der Profilseite (Web und App) einen Bereich Domains hinzu. Business-Organisationen mit veröffentlichter Profilseite bekommen eine Adresse wie handle.mault.xyz und können ihre eigene Domain mit einem CNAME-Eintrag verbinden (nur gehostet, braucht ORG_DOMAINS_ROOT_HOSTNAME und für eigene Domains Cloudflare for SaaS). Subdomains und eigene Domains antworten nur für Organisationen, für die dieses Flag an ist; eine Freigabe nur für Mitarbeitende zeigt öffentlich nichts."
       }
     }
   },

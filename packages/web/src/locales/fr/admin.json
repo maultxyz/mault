@@ -1099,6 +1099,10 @@
       "dataSectionSwitches": {
         "name": "Interrupteurs des données et du stockage",
         "description": "Ajoute une section Données et stockage à la page d'administration Paramètres de l'app (web sur ordinateur). Les admins peuvent y désactiver les photos de scan, les diagnostics de scan, l'historique des modifications, l'historique des prix, les statistiques de scan ou la suppression réversible pour tout le serveur afin d'économiser l'espace de la base de données. Tant que ce flag est désactivé, toutes les sections restent actives."
+      },
+      "orgDomains": {
+        "name": "Domaines de profil",
+        "description": "Ajoute une section Domaines aux paramètres de la page de profil (web et app). Les organisations Business avec une page de profil publiée obtiennent une adresse comme handle.mault.xyz et peuvent connecter leur propre domaine avec un enregistrement CNAME (hébergé uniquement, nécessite ORG_DOMAINS_ROOT_HOSTNAME, et Cloudflare for SaaS pour les domaines personnalisés). Les sous-domaines et domaines personnalisés ne répondent que pour les organisations pour lesquelles ce flag est activé ; un déploiement limité à l'équipe n'affiche rien publiquement."
       }
     }
   },

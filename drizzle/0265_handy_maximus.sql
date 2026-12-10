@@ -1,0 +1,1 @@
+ALTER TABLE "org_profiles" ADD COLUMN "domain_shop_catalog_id" integer;

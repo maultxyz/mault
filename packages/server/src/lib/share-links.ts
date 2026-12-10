@@ -35,7 +35,8 @@ import {
 import { getShareLinkLengths } from "./share-link-lengths";
 import { signShareToken } from "./share-tokens";
 import { generateShortLinkCode } from "./short-link-codes";
-import { deleteShortLinks, registerShortLinks, shortLinkUrlFor } from "./shortener-client";
+import { loadOrgPublicOrigin, orgPublicLinkUrl } from "./org-domains";
+import { deleteShortLinks, registerShortLinks } from "./shortener-client";
 
 const ISSUER_BY_KIND: Record<ShareLinkKind, string> = {
   collection: MONITOR_LINK_ISSUER,
@@ -118,11 +119,16 @@ export async function issueShareLink(
     }),
   );
   await registerShortLinks([await shareLinkShortTarget(row)]);
+  const token = await signShareLinkRow(row);
   return {
     guid: row.guid,
-    token: await signShareLinkRow(row),
+    token,
     shortCode: row.shortCode,
-    shortUrl: shortLinkUrlFor(row.shortCode),
+    shortUrl: orgPublicLinkUrl(
+      await loadOrgPublicOrigin(tx, input.orgId),
+      row.shortCode,
+      shareLinkPath(input.kind, row.subjectGuid, token),
+    ),
     expiresAt,
   };
 }
@@ -175,6 +181,7 @@ export async function listSubjectShareLinks(
     )
     .orderBy(desc(shareLinks.issuedAt));
   const allowsLongLinks = await allowsLongShareLinks(tx, orgId);
+  const publicOrigin = await loadOrgPublicOrigin(tx, orgId);
   const lengths = getShareLinkLengths();
   const links: OrgShareLink[] = [];
   for (const { link, collectionName, locationName } of rows) {
@@ -185,6 +192,7 @@ export async function listSubjectShareLinks(
       shareLinkMaxMinutes(purpose, allowsLongLinks, lengths),
     )?.expiresAt;
     if (!expiresAt) continue;
+    const token = await signShareLinkRow(link);
     links.push({
       guid: link.guid,
       kind: link.linkKind as ShareLinkKind,
@@ -195,9 +203,13 @@ export async function listSubjectShareLinks(
       showsScans: link.showsScans,
       createdAt: link.issuedAt.toISOString(),
       expiresAt: expiresAt.toISOString(),
-      token: await signShareLinkRow(link),
+      token,
       shortCode: link.shortCode,
-      shortUrl: shortLinkUrlFor(link.shortCode),
+      shortUrl: orgPublicLinkUrl(
+        publicOrigin,
+        link.shortCode,
+        shareLinkPath(link.linkKind as ShareLinkKind, link.subjectGuid, token),
+      ),
       ...(link.label ? { label: link.label } : {}),
     });
   }

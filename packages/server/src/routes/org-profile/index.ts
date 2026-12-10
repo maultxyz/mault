@@ -26,6 +26,8 @@ import {
   syncOrgProfileShortLink,
   toOrgProfile,
 } from "../../lib/org-profiles";
+import { authProvider } from "../../auth";
+import { orgDomainsConfigured, pickOrgSubdomain } from "../../lib/org-domains";
 import {
   rejectAccountChangesWhileImpersonating,
   requireAuth,
@@ -52,8 +54,9 @@ async function readJsonBody(c: Context<AppEnv>): Promise<unknown> {
 
 export const orgProfileRouter = new Hono<AppEnv>()
   .get("/", requireAuth, requireOrg, async (c) => {
+    const orgId = c.get("orgId");
     const data = await authQuery(c.get("jwtClaims"), (tx) =>
-      loadOrgProfileSettings(tx, c.get("orgId"), canManageOrgSettings(c.get("orgRole"))),
+      loadOrgProfileSettings(tx, orgId, canManageOrgSettings(c.get("orgRole"))),
     );
     const result: Result<OrgProfileSettings> = { success: true, message: "Loaded.", data };
     return c.json(result);
@@ -67,6 +70,13 @@ export const orgProfileRouter = new Hono<AppEnv>()
     const orgId = c.get("orgId");
     const jwtClaims = c.get("jwtClaims");
     const previous = await authQuery(jwtClaims, (tx) => findOrgProfileRow(tx, orgId));
+    const assignedSubdomain =
+      orgDomainsConfigured() && !previous?.subdomain
+        ? await pickOrgSubdomain(orgId, [
+            (await authProvider.getOrganisationNames([orgId])).get(orgId) ?? "",
+            input.data.handle,
+          ])
+        : null;
     const claimsNewShortCode =
       input.data.isPublished && (!previous?.isPublished || previous.handle !== input.data.handle);
     if (claimsNewShortCode && !(await isHandleFreeInShortener(input.data.handle))) {
@@ -85,10 +95,13 @@ export const orgProfileRouter = new Hono<AppEnv>()
       if (!showcaseCollectionCardIds || !shopCatalogIds) {
         return { errorCode: "sourcesInvalid" as const };
       }
-      const saved = await saveOrgProfileRow(tx, orgId, input.data, {
-        showcaseCollectionCardIds,
-        shopCatalogIds,
-      });
+      const saved = await saveOrgProfileRow(
+        tx,
+        orgId,
+        input.data,
+        { showcaseCollectionCardIds, shopCatalogIds },
+        assignedSubdomain,
+      );
       await syncOrgProfileShortLink({ previous: previous ?? null, next: saved });
       return { profile: await toOrgProfile(tx, saved) };
     });

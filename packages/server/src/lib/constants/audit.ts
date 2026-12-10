@@ -9,7 +9,15 @@ export const AUDIT_ENTITY_TYPES = [
   "binRoute",
   "binSet",
   "ledRule",
+  "orgProfile",
 ] as const;
+
+export const ORG_CUSTOM_DOMAIN_AUDIT_ACTIONS = {
+  added: "orgProfile.customDomainAdded",
+  removed: "orgProfile.customDomainRemoved",
+  storefrontCatalogChanged: "orgProfile.storefrontCatalogChanged",
+  subdomainChanged: "orgProfile.subdomainChanged",
+} as const;
 
 export const AUDIT_ACTOR_KINDS = ["user", "automatic", "customer", "apiKey", "unknown"] as const;
 
