@@ -60,7 +60,6 @@ import {
   applyAutoAssignTarget,
   type ScanRoutingContext,
   isCardFromOtherGame,
-  presetMatchGameKeys,
   type CornerDetection,
   type BinConfig,
   type BinRoute,
@@ -110,8 +109,9 @@ import {
   releaseSorterPort,
   SorterPortError,
 } from "../pi-serial-port";
-import { matchScopesForGames } from "../card-search/match-scopes";
-import type { CollectionMatchScope } from "../interfaces/card-search";
+import { GAME_ONLY_MATCH_MESSAGE } from "../constants/card-search";
+import { piGameOnlyMatchRequest, piMatchScopes, sortsOnlyByGame } from "./game-sort";
+import type { CardMatchSearchResult, CollectionMatchScope } from "../interfaces/card-search";
 import type { ServerScanActor } from "../interfaces/scan-actor";
 import { grabSettledCameraFrame } from "./camera";
 import {
@@ -326,7 +326,7 @@ async function rememberAutoAssign(
   try {
     const saved = await saveBinThroughRoute(
       { userId: session.userId, orgId: session.orgId },
-      context.gameGuid,
+      context.gameGuid ?? "",
       target,
     );
     if (!saved) {
@@ -337,15 +337,13 @@ async function rememberAutoAssign(
   }
 }
 
-function piMatchScopes(context: PiScanRunContext): CollectionMatchScope[] {
-  return matchScopesForGames(
-    {
-      gameKey: context.gameKey,
-      lang: context.lang,
-      matchAllLanguages: context.matchAllLanguages,
-    },
-    presetMatchGameKeys(context.set),
-  );
+function noGameSortMatch(): CardMatchSearchResult {
+  return {
+    message: GAME_ONLY_MATCH_MESSAGE,
+    success: true,
+    data: null,
+    nearestDistance: null,
+  };
 }
 
 function piMatchInputsKey(
@@ -367,7 +365,7 @@ function piMatchInputsKey(
 function piScopeForMatchedGame(
   context: PiScanRunContext,
   gameKey: string | undefined,
-): CollectionMatchScope {
+): CollectionMatchScope | undefined {
   const scopes = piMatchScopes(context);
   return scopes.find((scope) => scope.gameKey === gameKey) ?? scopes[0];
 }
@@ -381,6 +379,18 @@ async function searchOrientation(
 ) {
   return measurePiScan("imageSearch", async () => {
     const embeddings = await measurePiScan("embedding", () => vectorizeCardImage(image));
+    if (sortsOnlyByGame(context) || !context.gameKey) {
+      const gameOnlyRequest = piGameOnlyMatchRequest(context, embeddings);
+      return {
+        image,
+        orientation,
+        result: gameOnlyRequest
+          ? await matchThroughRoute(scanActor(session), gameOnlyRequest)
+          : noGameSortMatch(),
+        embedding: embeddings.embedding,
+      };
+    }
+    const gameKey = context.gameKey;
     const markHomography = markSource
       ? contourHomography(markSource.contour)
       : null;
@@ -389,7 +399,7 @@ async function searchOrientation(
         ? scanPrintingMarkGrids(
             markSource.source,
             markHomography,
-            context.gameKey,
+            gameKey,
             orientation,
           )
         : null;
@@ -398,7 +408,7 @@ async function searchOrientation(
         ? (detectPrintedLanguageCode(
             markSource.source,
             markHomography,
-            context.gameKey,
+            gameKey,
             orientation,
           )?.present ?? null)
         : null;
@@ -407,13 +417,13 @@ async function searchOrientation(
         ? detectPlayPokemonStamp(
             markSource.source,
             markHomography,
-            context.gameKey,
+            gameKey,
             orientation,
           )
         : null;
     const result = await matchThroughRoute(scanActor(session), {
       scopes: piMatchScopes(context),
-      primaryGameKey: context.gameKey,
+      primaryGameKey: gameKey,
       embeddings,
       preferredSetCodes: session.preferredSetCodes,
       printingMarkGrids,
@@ -487,12 +497,11 @@ async function matchFrame(
             resolved.card,
           )
         : null;
-    const markerGameKey = piScopeForMatchedGame(
-      context,
-      best.result.data?.[0]?.gameKey,
-    ).gameKey;
+    const markerGameKey = sortsOnlyByGame(context)
+      ? undefined
+      : piScopeForMatchedGame(context, best.result.data?.[0]?.gameKey)?.gameKey;
     const printedFoilMarker =
-      corners.contour && PRINTED_FOIL_MARKER_BANDS_BY_GAME_KEY[markerGameKey]
+      corners.contour && markerGameKey && PRINTED_FOIL_MARKER_BANDS_BY_GAME_KEY[markerGameKey]
         ? detectPrintedFoilMarkerRgba(
             orientedOcrCrop(source, corners.contour, best.orientation),
             markerGameKey,
@@ -522,9 +531,11 @@ async function matchFrame(
       );
       return scanOcrMode(
         context,
-        !!corners.contour &&
+        !sortsOnlyByGame(context) &&
+          !!corners.contour &&
+          !!scope &&
           (OCR_REGIONS_BY_GAME_KEY[scope.gameKey]?.length ?? 0) > 0,
-        readsPrintedLanguageEveryScan(scope, scope.gameKey),
+        !sortsOnlyByGame(context) && !!scope && readsPrintedLanguageEveryScan(scope, scope.gameKey),
       );
     },
     search: async (orientation) =>
@@ -538,11 +549,12 @@ async function matchFrame(
         markSource,
       ),
     readText: (candidate) => measurePiScan("ocrAndTextSearch", async () => {
-      if (!corners.contour || !candidate.embedding) return null;
+      if (sortsOnlyByGame(context) || !corners.contour || !candidate.embedding) return null;
       const scope = piScopeForMatchedGame(
         context,
         candidate.result.data?.[0]?.gameKey,
       );
+      if (!scope) return null;
       const regions = OCR_REGIONS_BY_GAME_KEY[scope.gameKey] ?? [];
       if (!regions.length) return null;
       try {

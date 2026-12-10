@@ -39,6 +39,7 @@ import type {
   ScanHostContextPayload,
 } from "../interfaces/scan-host";
 import { PiScanStartError } from "../pi-scan/errors";
+import { activeScanPreset } from "../pi-scan/game-sort";
 
 function asDirection(value: string): BinDirection | null {
   if (value === "left" || value === "right" || value === "bottom") return value;
@@ -77,6 +78,7 @@ async function loadRunContext(
       gameId: collections.gameId,
       lang: collections.lang,
       matchAllLanguages: collections.matchAllLanguages,
+      sortsByGame: collections.sortsByGame,
       gameKey: games.key,
       gameGuid: games.guid,
       gameName: games.name,
@@ -101,7 +103,7 @@ async function loadRunContext(
       400,
     );
   }
-  if (collection.gameId == null || !collection.gameKey) {
+  if (!collection.sortsByGame && (collection.gameId == null || !collection.gameKey)) {
     throw new PiScanStartError(
       "This collection has no game.",
       "invalid",
@@ -110,10 +112,8 @@ async function loadRunContext(
   }
 
   const sets = await loadSets(tx, orgId, collection.id);
-  const active = sets.data?.find(
-    (item) => item.isActive && item.game?.key === collection.gameKey,
-  );
-  if (!active || !collection.gameGuid) {
+  const active = activeScanPreset(sets.data ?? [], collection);
+  if (!active || (!collection.sortsByGame && !collection.gameGuid)) {
     throw new PiScanStartError(
       "This collection's game has no active bin preset.",
       "invalid",
@@ -187,7 +187,12 @@ async function loadRunContext(
       ? await tx
           .select({ key: games.key, name: games.name })
           .from(games)
-          .where(inArray(games.key, [collection.gameKey, ...matchGameKeys]))
+          .where(
+            inArray(
+              games.key,
+              collection.gameKey ? [collection.gameKey, ...matchGameKeys] : matchGameKeys,
+            ),
+          )
       : [];
   const scanRuleFields = withScanRuleFields(
     (collection.fieldDefinitions as FieldMeta[] | null) ?? [],
@@ -244,11 +249,8 @@ async function loadRunContext(
   const nudgeCalibration =
     moduleCalibrations.find((module) => module.moduleNumber === 1)
       ?.calibration ?? null;
-  const soundRules = await loadSoundRules(
-    tx,
-    orgId,
-    collection.gameId,
-  );
+  const soundRules =
+    collection.gameId == null ? [] : await loadSoundRules(tx, orgId, collection.gameId);
   const sourceBins = active.bins.map((bin) => ({ ...bin }));
 
   return {
@@ -266,6 +268,7 @@ async function loadRunContext(
     collectionName: collection.name,
     gameId: collection.gameId,
     gameKey: collection.gameKey,
+    sortsByGame: collection.sortsByGame,
     gameGuid: collection.gameGuid,
     gameName: collection.gameName ?? undefined,
     lang: collection.lang,
@@ -284,10 +287,11 @@ async function loadRunContext(
     flipCamera: device.flipCamera,
     matchesNeeded: device.matchesNeeded ?? DEFAULT_MATCHES_NEEDED,
     matchAllLanguages: collection.matchAllLanguages,
-    ocrEnabled: settings?.ocrEnabled === true,
-    foilDetectionEnabled: settings?.foilDetectionEnabled === true,
+    ocrEnabled: !collection.sortsByGame && settings?.ocrEnabled === true,
+    foilDetectionEnabled: !collection.sortsByGame && settings?.foilDetectionEnabled === true,
     highAccuracyScans: settings?.highAccuracyScans === true,
-    isFoilStarDetectionEnabled: settings?.foilStarDetectionEnabled === true,
+    isFoilStarDetectionEnabled:
+      !collection.sortsByGame && settings?.foilStarDetectionEnabled === true,
     cardThickness: collection.cardThickness,
     fieldDefinitions,
     foilTypes,

@@ -127,6 +127,16 @@ export const createCollectionFormSchema = z.object({
   matchAllLanguages: z.boolean(),
 });
 
+export const newCollectionFormSchema = z.discriminatedUnion("sortsByGame", [
+  createCollectionFormSchema.extend({ sortsByGame: z.literal(false) }),
+  createCollectionFormSchema.pick({ name: true }).extend({
+    sortsByGame: z.literal(true),
+    gameGuid: z.string(),
+    lang: z.string(),
+    matchAllLanguages: z.boolean(),
+  }),
+]);
+
 export const editCollectionFormSchema = createCollectionFormSchema.omit({
   gameGuid: true,
 });

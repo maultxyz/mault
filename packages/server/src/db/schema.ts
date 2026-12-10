@@ -717,6 +717,7 @@ export const collections = pgTable(
     gameId: integer("game_id").references(() => games.id),
     lang: text("lang").notNull().default("en"),
     matchAllLanguages: boolean("match_all_languages").notNull().default(false),
+    sortsByGame: boolean("sorts_by_game").notNull().default(false),
     orgId: text("org_id").notNull(),
     discordScanChannelId: text("discord_scan_channel_id"),
     discordScanThreadId: text("discord_scan_thread_id"),

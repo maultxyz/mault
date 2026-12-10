@@ -44,7 +44,7 @@ export interface CollectionsContextValue {
   refetch: () => void;
   isActivating: boolean;
   isMutating: boolean;
-  createCollection: (values: CreateCollectionFormValues) => Promise<boolean>;
+  createCollection: (values: CreateCollectionRequest) => Promise<boolean>;
   updateCollection: (
     guid: string,
     values: EditCollectionFormValues,
@@ -53,6 +53,10 @@ export interface CollectionsContextValue {
   deleteCollection: (guid: string) => Promise<boolean>;
   emptyCollection: (guid: string) => Promise<boolean>;
 }
+
+export type CreateCollectionRequest =
+  | CreateCollectionFormValues
+  | { name: string; sortsByGame: true };
 
 export interface CreateCollectionDialogProps {
   trigger?: (ctx: { disabled: boolean; noGames: boolean }) => ReactElement;

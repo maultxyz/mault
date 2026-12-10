@@ -193,7 +193,11 @@ export function CollectionTile({
         <div className="flex items-center justify-between gap-2">
           <p className="min-w-0 truncate text-xs text-foreground/70 tabular-nums">
             {t("page.cardCount", { count: collection.cardCount })} ·{" "}
-            {collection.game ? collection.game.name : t("page.noGame")}
+            {collection.sortsByGame
+              ? t("page.allGames")
+              : collection.game
+                ? collection.game.name
+                : t("page.noGame")}
           </p>
           {valueMode === "change" && change ? (
             <CollectionChangeTrend

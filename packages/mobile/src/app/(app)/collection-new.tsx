@@ -1,4 +1,4 @@
-import { LANGUAGE_LABELS } from "@magic-vault/shared";
+import { LANGUAGE_LABELS, newCollectionFormSchema, type NewCollectionFormValues } from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
@@ -13,6 +13,7 @@ import { OptionSheet } from "@/components/ui/option-sheet";
 import { PageHeader } from "@/components/ui/page-header";
 import { PinnedActionsLayout } from "@/components/ui/pinned-actions-layout";
 import { Pill } from "@/components/ui/pill";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SelectField } from "@/components/ui/select-field";
 import { SwitchRow } from "@/components/ui/switch-row";
 import { TextField } from "@/components/ui/text-field";
@@ -26,7 +27,6 @@ import { useTheme } from "@/hooks/use-theme";
 import { upgradeRequiredMessage } from "@/lib/api/upgrade-required-error";
 import { SEARCH_DEBOUNCE_MS } from "@/lib/constants/collections";
 import { SPACING } from "@/lib/constants/theme";
-import { createCollectionFormSchema, type CreateCollectionFormValues } from "@magic-vault/shared";
 import { translateFormErrorMessage } from "@/lib/form-validation";
 
 export default function NewCollectionScreen() {
@@ -41,10 +41,12 @@ export default function NewCollectionScreen() {
   const collectionLimit = billing?.maxCollections ?? null;
   const collectionLimitReached = collectionLimit != null && (billing?.collectionCount ?? 0) >= collectionLimit;
   const activeGames = useMemo(() => games.filter((g) => g.isActive), [games]);
-  const form = useForm<CreateCollectionFormValues>({
-    resolver: zodResolver(createCollectionFormSchema),
-    defaultValues: { name: "", gameGuid: "", lang: "", matchAllLanguages: false },
+  const canSortByGame = billing?.featureFlags?.gameSortCollections === true;
+  const form = useForm<NewCollectionFormValues>({
+    resolver: zodResolver(newCollectionFormSchema),
+    defaultValues: { name: "", gameGuid: "", lang: "", matchAllLanguages: false, sortsByGame: false },
   });
+  const sortsByGame = form.watch("sortsByGame");
   const gameGuid = form.watch("gameGuid");
   const lang = form.watch("lang");
   const name = form.watch("name");
@@ -106,19 +108,49 @@ export default function NewCollectionScreen() {
         {create.isError ? (
           <Callout tone="destructive" title={t("collections.createFailed")} description={upgradeRequiredMessage(create.error)} />
         ) : null}
-        <View style={{ gap: SPACING.xs }}>
-          <SelectField
-            label={t("collections.gameLabel")}
-            value={activeGames.find((g) => g.guid === gameGuid)?.name ?? null}
-            placeholder={t("collections.gamePlaceholder")}
-            onPress={() => setSheet("game")}
-          />
-          {errors.gameGuid ? (
-            <AppText size="xs" tone="destructive" accessibilityLiveRegion="polite">
-              {translateFormErrorMessage(t, errors.gameGuid.message)}
-            </AppText>
-          ) : null}
-        </View>
+        {canSortByGame ? (
+          <View style={{ gap: SPACING.xs }}>
+            <SegmentedControl
+              options={[
+                { value: "oneGame", label: t("collections.gameSort.oneGame") },
+                { value: "allGames", label: t("collections.gameSort.allGames") },
+              ]}
+              value={sortsByGame ? "allGames" : "oneGame"}
+              onChange={(value) => {
+                const nextSortsByGame = value === "allGames";
+                form.setValue("sortsByGame", nextSortsByGame, { shouldValidate: true });
+                if (!nameEdited) {
+                  form.setValue(
+                    "name",
+                    nextSortsByGame
+                      ? t("collections.gameSort.defaultName")
+                      : (activeGames.find((g) => g.guid === gameGuid)?.name ?? ""),
+                  );
+                }
+              }}
+            />
+            {sortsByGame ? (
+              <AppText size="xs" tone="secondary">
+                {t("collections.gameSort.description")}
+              </AppText>
+            ) : null}
+          </View>
+        ) : null}
+        {sortsByGame ? null : (
+          <View style={{ gap: SPACING.xs }}>
+            <SelectField
+              label={t("collections.gameLabel")}
+              value={activeGames.find((g) => g.guid === gameGuid)?.name ?? null}
+              placeholder={t("collections.gamePlaceholder")}
+              onPress={() => setSheet("game")}
+            />
+            {errors.gameGuid ? (
+              <AppText size="xs" tone="destructive" accessibilityLiveRegion="polite">
+                {translateFormErrorMessage(t, errors.gameGuid.message)}
+              </AppText>
+            ) : null}
+          </View>
+        )}
         <Controller
           control={form.control}
           name="name"
@@ -142,36 +174,40 @@ export default function NewCollectionScreen() {
             />
           )}
         />
-        <View style={{ gap: SPACING.xs }}>
-          <SelectField
-            label={t("collections.langLabel")}
-            value={lang ? (LANGUAGE_LABELS[lang] ?? lang) : null}
-            placeholder={t("collections.langPlaceholder")}
-            disabled={languages.length <= 1}
-            onPress={() => setSheet("lang")}
-          />
-          {errors.lang ? (
-            <AppText size="xs" tone="destructive" accessibilityLiveRegion="polite">
-              {translateFormErrorMessage(t, errors.lang.message)}
-            </AppText>
-          ) : null}
-        </View>
-        <Controller
-          control={form.control}
-          name="matchAllLanguages"
-          render={({ field }) => (
+        {sortsByGame ? null : (
+          <>
             <View style={{ gap: SPACING.xs }}>
-              <Pill label={t("collections.experimental")} />
-              <SwitchRow
-                title={t("collections.matchAllLanguagesLabel")}
-                description={t("collections.matchAllLanguagesDescription")}
-                value={field.value}
+              <SelectField
+                label={t("collections.langLabel")}
+                value={lang ? (LANGUAGE_LABELS[lang] ?? lang) : null}
+                placeholder={t("collections.langPlaceholder")}
                 disabled={languages.length <= 1}
-                onValueChange={field.onChange}
+                onPress={() => setSheet("lang")}
               />
+              {errors.lang ? (
+                <AppText size="xs" tone="destructive" accessibilityLiveRegion="polite">
+                  {translateFormErrorMessage(t, errors.lang.message)}
+                </AppText>
+              ) : null}
             </View>
-          )}
-        />
+            <Controller
+              control={form.control}
+              name="matchAllLanguages"
+              render={({ field }) => (
+                <View style={{ gap: SPACING.xs }}>
+                  <Pill label={t("collections.experimental")} />
+                  <SwitchRow
+                    title={t("collections.matchAllLanguagesLabel")}
+                    description={t("collections.matchAllLanguagesDescription")}
+                    value={field.value}
+                    disabled={languages.length <= 1}
+                    onValueChange={field.onChange}
+                  />
+                </View>
+              )}
+            />
+          </>
+        )}
       </PinnedActionsLayout>
       <OptionSheet
         visible={sheet === "game"}

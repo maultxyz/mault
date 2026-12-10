@@ -21,6 +21,7 @@ import { acquireLock } from "../../lib/scan-lock";
 import { deleteScanImages, storeScanImage } from "../../lib/scan-images";
 import { recordDeviceSorted } from "../../lib/device-alerts";
 import { loadScanSaveContext } from "../../lib/scan-save-context";
+import { GAME_SORT_SAVE_REFUSED_MESSAGE } from "../../lib/constants/game-sort";
 import { lateSaveBinEmptiedAtSql } from "../../lib/bin-emptying";
 import {
   consumeDailyScan,
@@ -207,6 +208,13 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
           return {
             result: { success: false, message: "Collection not found." },
             collectionName: undefined,
+            gameName: undefined,
+            gameId: null,
+          };
+        if (saveContext.collection.sortsByGame)
+          return {
+            result: { success: false, message: GAME_SORT_SAVE_REFUSED_MESSAGE },
+            collectionName: saveContext.collection.name,
             gameName: undefined,
             gameId: null,
           };

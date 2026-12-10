@@ -17,7 +17,6 @@ import { useOrg } from "@/features/companies/api/use-organization";
 import { useStation, useStations } from "@/features/scanner/api/use-stations";
 import {
   computeBinCount,
-  type CreateCollectionFormValues,
   type EditCollectionFormValues,
   createDefaultCatchAllOnlyBins,
   type BinSet,
@@ -34,7 +33,10 @@ import {
 import { useTranslation } from "react-i18next";
 import { toast } from "@/lib/toast";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
-import type { CollectionsContextValue } from "@/lib/interfaces/collections";
+import type {
+  CollectionsContextValue,
+  CreateCollectionRequest,
+} from "@/lib/interfaces/collections";
 
 const CollectionsContext = createContext<CollectionsContextValue | null>(null);
 
@@ -111,7 +113,7 @@ export function CollectionsProvider({
   }
 
   const createMutation = useMutation({
-    mutationFn: (values: CreateCollectionFormValues) =>
+    mutationFn: (values: CreateCollectionRequest) =>
       createCollectionFn(values),
     onSuccess: async (r, { name }) => {
       void queryClient.invalidateQueries({ queryKey: billingKeys.root() });
@@ -124,6 +126,22 @@ export function CollectionsProvider({
         const created = r.data.find((c) => c.isActive);
         if (created) setActiveGuid(created.guid);
 
+        if (created?.sortsByGame) {
+          const freshSets: BinSet[] = await queryClient.fetchQuery({
+            ...binsQueryOptions,
+            staleTime: 0,
+          });
+          const gameSortPreset =
+            freshSets.find((set) => !set.game && set.isActive) ??
+            freshSets.find((set) => !set.game);
+          if (gameSortPreset && !gameSortPreset.isActive) {
+            const activateResult = await activateSetFn(gameSortPreset.guid);
+            if (activateResult.success && activateResult.data) {
+              queryClient.setQueryData(binsQueryOptions.queryKey, activateResult.data);
+            }
+          }
+          return;
+        }
         const gameGuid = created?.game?.guid;
         const existingSets: BinSet[] =
           await queryClient.ensureQueryData(binsQueryOptions);
@@ -230,7 +248,7 @@ export function CollectionsProvider({
     emptyMutation.isPending;
 
   const create = useCallback(
-    async (values: CreateCollectionFormValues) => {
+    async (values: CreateCollectionRequest) => {
       const result = await createMutation.mutateAsync(values);
       return result.success;
     },

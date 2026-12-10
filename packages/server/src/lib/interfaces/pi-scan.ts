@@ -60,8 +60,9 @@ export interface PiScanRunContext extends PiScanSorterConfiguration {
   hardwareId: string;
   collectionId: number;
   collectionName: string;
-  gameId: number;
-  gameKey: string;
+  gameId: number | null;
+  gameKey: string | null;
+  sortsByGame: boolean;
   gameName: string | undefined;
   lang: string;
   deviceGuid: string;
@@ -82,7 +83,7 @@ export interface PiScanRunContext extends PiScanSorterConfiguration {
   cardThickness: number | null;
   fieldDefinitions: FieldMeta[];
   foilTypes: string[];
-  gameGuid: string;
+  gameGuid: string | null;
   set: BinSet;
   configs: BinConfig[];
   pickConfigs: BinConfig[];

@@ -27,6 +27,7 @@ import { createKeyedCache } from "../keyed-cache";
 import type {
   CardSearchAdapter,
   CollectionMatchScope,
+  CollectionMatchTarget,
   ResolvedCardSearch,
 } from "../interfaces/card-search";
 
@@ -62,31 +63,45 @@ export function adapterEntriesForGameKeys(
   return gameKeys.map((gameKey) => [gameKey, ADAPTERS_BY_GAME_KEY[gameKey]]);
 }
 
-const collectionMatchScopeCache = createKeyedCache<CollectionMatchScope | null>(
+const collectionMatchScopeCache = createKeyedCache<CollectionMatchTarget | null>(
   "auth.collectionMatchScope",
   COLLECTION_MATCH_SCOPE_CACHE_TTL_MS,
   AUTH_LOOKUP_CACHE_MAX_ENTRIES,
   { staleWhileRefreshingMs: COLLECTION_MATCH_SCOPE_CACHE_TTL_MS },
 );
 
+async function resolveCollectionMatchTarget(
+  jwtClaims: string,
+  collectionGuid: string | undefined,
+): Promise<CollectionMatchTarget | null> {
+  if (!collectionGuid) return null;
+  return collectionMatchScopeCache.get(`${jwtClaims}|${collectionGuid}`, () =>
+    loadCollectionMatchTarget(jwtClaims, collectionGuid),
+  );
+}
+
 export async function resolveGameKeyAndLang(
   jwtClaims: string,
   collectionGuid: string | undefined,
 ): Promise<CollectionMatchScope | null> {
-  if (!collectionGuid) return null;
-  return collectionMatchScopeCache.get(`${jwtClaims}|${collectionGuid}`, () =>
-    loadCollectionMatchScope(jwtClaims, collectionGuid),
-  );
+  return (await resolveCollectionMatchTarget(jwtClaims, collectionGuid))?.scope ?? null;
+}
+
+export async function resolveCollectionSortsByGame(
+  jwtClaims: string,
+  collectionGuid: string | undefined,
+): Promise<boolean> {
+  return (await resolveCollectionMatchTarget(jwtClaims, collectionGuid))?.sortsByGame === true;
 }
 
 export function clearCollectionMatchScopeCache(): void {
   collectionMatchScopeCache.clear();
 }
 
-async function loadCollectionMatchScope(
+async function loadCollectionMatchTarget(
   jwtClaims: string,
   collectionGuid: string,
-): Promise<CollectionMatchScope | null> {
+): Promise<CollectionMatchTarget | null> {
   const orgId = orgIdOfJwtClaims(jwtClaims);
   if (!orgId) return null;
   return authQuery(jwtClaims, async (tx) => {
@@ -95,9 +110,10 @@ async function loadCollectionMatchScope(
         gameKey: games.key,
         lang: collections.lang,
         matchAllLanguages: collections.matchAllLanguages,
+        sortsByGame: collections.sortsByGame,
       })
       .from(collections)
-      .innerJoin(games, eq(games.id, collections.gameId))
+      .leftJoin(games, eq(games.id, collections.gameId))
       .where(
         and(
           eq(collections.guid, collectionGuid),
@@ -106,7 +122,12 @@ async function loadCollectionMatchScope(
         ),
       )
       .limit(1);
-    return row ?? null;
+    if (!row) return null;
+    const { gameKey, lang, matchAllLanguages, sortsByGame } = row;
+    return {
+      scope: gameKey ? { gameKey, lang, matchAllLanguages } : null,
+      sortsByGame,
+    };
   });
 }
 

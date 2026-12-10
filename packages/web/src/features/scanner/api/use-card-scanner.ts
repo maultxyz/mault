@@ -263,8 +263,9 @@ export function useCardScanner({
     orgSettingsQueryOptions(activeOrg?.id),
   );
   const ocrSupported =
+    !activeCollection?.sortsByGame &&
     (OCR_REGIONS_BY_GAME_KEY[activeCollection?.game?.key ?? ""]?.length ?? 0) >
-    0;
+      0;
   const ocrModeRef = useRef<ScanOcrMode>("off");
   ocrModeRef.current = scanOcrMode(
     orgSettings,

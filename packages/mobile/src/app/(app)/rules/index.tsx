@@ -31,7 +31,7 @@ import { BinRow } from "@/features/rules/components/bin-row";
 import { RuleListSection } from "@/features/rules/components/rule-list-section";
 import { useRulesBuilderEnabled } from "@/features/rules/api/use-rules-builder-enabled";
 import { binModeSummaries, ruleWarningText } from "@/features/rules/lib/rules";
-import { binSetMode, collectionGameLabel, findRuleWarnings } from "@magic-vault/shared";
+import { binSetMode, collectionGameLabel, findRuleWarnings, gameSortMatchGameKeys } from "@magic-vault/shared";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { SPACING } from "@/lib/constants/theme";
@@ -125,7 +125,7 @@ export default function RulesScreen() {
       header={
         <PageHeader
           title={t("rules.title")}
-          subtitle={collection?.game?.name ?? collection?.name}
+          subtitle={collection?.sortsByGame ? t("collections.gameSort.allGames") : (collection?.game?.name ?? collection?.name)}
           onBack={() => router.back()}
           actions={
             hasGame ? (
@@ -168,6 +168,24 @@ export default function RulesScreen() {
             />
           }
         />
+      ) : collection.sortsByGame ? (
+        activeSet ? (
+          <ListGroup>
+            <ListRow
+              icon="adjust"
+              title={t("rules.gameBins.title")}
+              subtitle={t("rules.gameBins.entrySubtitle", { count: gameSortMatchGameKeys(bins.map((bin) => bin.rules)).length })}
+              onPress={() => router.push("/rules/game-bins")}
+            />
+          </ListGroup>
+        ) : (
+          <Callout
+            tone="info"
+            title={t("rules.noPresetsTitle")}
+            description={t("rules.noPresetsDescription")}
+            action={<Button size="sm" variant="secondary" label={t("rules.presetMenu.new")} onPress={() => openNewPreset("new")} />}
+          />
+        )
       ) : !collection.game ? (
         <Callout tone="warning" title={t("rules.noGameTitle")} description={t("rules.noGameDescription")} />
       ) : (

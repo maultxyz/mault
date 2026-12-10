@@ -984,7 +984,7 @@ export default function ScanScreen() {
                   onPress={() => setControlsOpen(true)}
                 />
               ) : null}
-              {collection && !sorter.isConnected && !isSorterSessionRunning ? (
+              {collection && !collection.sortsByGame && !sorter.isConnected && !isSorterSessionRunning ? (
                 <IconButton
                   icon="multiCard"
                   variant="camera"

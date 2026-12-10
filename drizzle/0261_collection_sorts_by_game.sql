@@ -1,0 +1,1 @@
+ALTER TABLE "collections" ADD COLUMN "sorts_by_game" boolean DEFAULT false NOT NULL;

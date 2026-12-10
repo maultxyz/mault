@@ -1,4 +1,5 @@
 import {
+  computeBinCount,
   LOW_MATCH_PERCENT_MAX,
   OVERRIDE_PRIORITY_MAX,
   parseLegacyCatchAllThreshold,
@@ -655,4 +656,41 @@ export async function applyScanOnlyBins(
     });
   }
   await normalizeOverflowBins(tx, binSetId);
+}
+
+export async function insertPresetWithEmptyBins(
+  tx: Transaction,
+  preset: {
+    orgId: string;
+    gameId: number | null;
+    name: string;
+    skipSaving?: boolean;
+    initialBins?: DefaultBinInit[];
+  },
+): Promise<void> {
+  const [newBinSet] = await tx
+    .insert(binSets)
+    .values({
+      name: preset.name,
+      isActive: true,
+      gameId: preset.gameId,
+      orgId: preset.orgId,
+      skipSaving: preset.skipSaving ?? false,
+    })
+    .returning({ id: binSets.id });
+  const binsToInsert: DefaultBinInit[] =
+    preset.initialBins ??
+    Array.from(
+      { length: computeBinCount(await getModuleCount(tx, preset.orgId)) },
+      (_, i) => ({
+        binNumber: i + 1,
+        rules: emptyRules(),
+        isCatchAll: false,
+        isOverride: false,
+      }),
+    );
+  await tx
+    .insert(bins)
+    .values(binsToInsert.map((b) => binInsertValues(b, newBinSet.id, preset.orgId)));
+  await normalizeOverflowBins(tx, newBinSet.id);
 }

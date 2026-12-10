@@ -11,7 +11,11 @@ import {
   parseMatchGameKeys,
   tagWithGame,
 } from "../../lib/card-search/match-games";
-import { resolveGameKeyAndLang } from "../../lib/card-search/resolve";
+import {
+  resolveCollectionSortsByGame,
+  resolveGameKeyAndLang,
+} from "../../lib/card-search/resolve";
+import { findGameOnlyMatch } from "./game-only-match";
 import { sendDiscordNotification } from "../../lib/discord";
 import {
   markRequestAsReadOnly,
@@ -46,6 +50,11 @@ export const searchByVectorRoute = new Hono<AppEnv>().post(
     }
     const embeddings: CardSearchEmbeddings = { embedding };
 
+    if (await resolveCollectionSortsByGame(c.get("jwtClaims"), collectionGuid)) {
+      return c.json(
+        await findGameOnlyMatch(parseMatchGameKeys(body["matchGameKeys"]), embeddings),
+      );
+    }
     const resolved = await resolveGameKeyAndLang(
       c.get("jwtClaims"),
       collectionGuid,

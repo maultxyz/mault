@@ -189,7 +189,7 @@ export function useScanSession({
     () => readKv(HAND_SCAN_BINS_KEY) === "true",
   );
   const scanDestination = useScanDestination();
-  const sortsCards = scanDestination.sortsCards;
+  const sortsCards = scanDestination.sortsCards || !!collection?.sortsByGame;
   const routesIntoBins = sorter.isReady || (sortsCards && handScanBins);
   const handScanActive = handScan && !sorter.isReady;
 
@@ -199,8 +199,9 @@ export function useScanSession({
       (s) =>
         (s.game?.guid ?? undefined) === (collection?.game?.guid ?? undefined),
     );
-    return forGame.find((s) => s.isActive) ?? forGame[0];
-  }, [binSets, collection?.game?.guid, sortsCards]);
+    const chosen = forGame.find((s) => s.isActive) ?? forGame[0];
+    return collection?.sortsByGame && chosen ? { ...chosen, skipSaving: true } : chosen;
+  }, [binSets, collection?.game?.guid, collection?.sortsByGame, sortsCards]);
   const moduleCount = sorter.device?.moduleCount ?? 0;
   const binCount = moduleCount
     ? computeBinCount(moduleCount)
@@ -303,7 +304,7 @@ export function useScanSession({
     handScanActive,
     removal,
     openStorageLabel,
-    storageLocationGuid: scanDestination.storageLocationGuid,
+    storageLocationGuid: collection?.sortsByGame ? undefined : scanDestination.storageLocationGuid,
     feedRetryCount:
       feederConfig?.feedRetryCount ?? DEFAULT_FEEDER_CALIBRATION.feedRetryCount,
   };
@@ -1375,7 +1376,7 @@ export function useScanSession({
                 DEFAULT_CHECK_BOTH_ORIENTATIONS,
               ocrMode: scanOcrMode(
                 ctx.orgSettings,
-                (OCR_REGIONS_BY_GAME_KEY[gameKey]?.length ?? 0) > 0,
+                !ctx.collection?.sortsByGame && (OCR_REGIONS_BY_GAME_KEY[gameKey]?.length ?? 0) > 0,
                 readsPrintedLanguageEveryScan(ctx.collection, gameKey),
               ),
               gameKey: gameKey || null,

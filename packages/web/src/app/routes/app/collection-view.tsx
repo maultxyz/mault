@@ -30,6 +30,7 @@ import { CARD_GRID_CLASS } from "@/lib/constants/card-grid";
 import { STATS_COLLECTION_PARAM, STATS_PATH } from "@/lib/constants/stats";
 import {
   IconAlbum,
+  IconArrowsSplit2,
   IconChartBar,
   IconPlayerPlay,
 } from "@tabler/icons-react";
@@ -258,6 +259,13 @@ function DesktopCollectionPage() {
               onRemoveAll={() => clearUnmatchedScans(collection.guid)}
               onClose={unmatchedView.close}
               className="min-h-full"
+            />
+          ) : collection.sortsByGame ? (
+            <EmptyState
+              className="flex-1"
+              icon={IconArrowsSplit2}
+              title={t("view.gameSortTitle")}
+              description={t("view.gameSortDescription")}
             />
           ) : (
             <RarityGameKeyContext value={collection.game?.key ?? null}>

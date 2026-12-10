@@ -1038,6 +1038,10 @@
       "linkedPiDevices": {
         "name": "Pi liés dans Machines",
         "description": "Un Raspberry Pi lié à mault.xyz apparaît sur la page Machines pendant qu'il exécute un scan, avec sa caméra, sa progression, le remplissage des bacs, la pause, la reprise et l'arrêt d'urgence. Fonctionne même si aucun navigateur n'a le scanner ouvert. Web sur ordinateur et mobile ainsi que l'application mobile. Organisations uniquement : l'étape Équipe n'affiche rien, ajoutez une organisation de l'équipe pour tester."
+      },
+      "gameSortCollections": {
+        "name": "Collections triées par jeu",
+        "description": "Ajoute un type de collection Tous les jeux qui trie seulement les cartes par jeu dans les bacs, sur l'application web et l'application mobile, sans les identifier ni les enregistrer."
       }
     }
   },

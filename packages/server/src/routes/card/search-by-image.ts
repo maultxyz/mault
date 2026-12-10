@@ -5,7 +5,11 @@ import {
   parseMatchGameKeys,
   tagWithGame,
 } from "../../lib/card-search/match-games";
-import { resolveGameKeyAndLang } from "../../lib/card-search/resolve";
+import {
+  resolveCollectionSortsByGame,
+  resolveGameKeyAndLang,
+} from "../../lib/card-search/resolve";
+import { findGameOnlyMatch } from "./game-only-match";
 import { sendDiscordNotification } from "../../lib/discord";
 import { vectorizeCardImage } from "../../lib/vectorize";
 import {
@@ -51,6 +55,24 @@ export const searchByImageRoute = new Hono<AppEnv>().post(
       );
     }
 
+    let buffer: Buffer;
+    let embeddings: Awaited<ReturnType<typeof vectorizeCardImage>>;
+    try {
+      buffer = await toPortraitCardImage(Buffer.from(await file.arrayBuffer()));
+      embeddings = await vectorizeCardImage(buffer);
+    } catch (err) {
+      console.error(err);
+      return c.json(
+        { success: false, message: "Failed to vectorize image." },
+        500,
+      );
+    }
+
+    if (await resolveCollectionSortsByGame(c.get("jwtClaims"), collectionGuid)) {
+      return c.json(
+        await findGameOnlyMatch(parseMatchGameKeys(body["matchGameKeys"]), embeddings),
+      );
+    }
     const resolved = await resolveGameKeyAndLang(
       c.get("jwtClaims"),
       collectionGuid,
@@ -66,19 +88,6 @@ export const searchByImageRoute = new Hono<AppEnv>().post(
       parseMatchGameKeys(body["matchGameKeys"]),
     );
     const preferredSetCodes = parsePreferredSetCodes(body);
-
-    let buffer: Buffer;
-    let embeddings: Awaited<ReturnType<typeof vectorizeCardImage>>;
-    try {
-      buffer = await toPortraitCardImage(Buffer.from(await file.arrayBuffer()));
-      embeddings = await vectorizeCardImage(buffer);
-    } catch (err) {
-      console.error(err);
-      return c.json(
-        { success: false, message: "Failed to vectorize image." },
-        500,
-      );
-    }
 
     const printedLanguageCode = await printedLanguageCodeFromImageBuffer(
       resolved.gameKey,

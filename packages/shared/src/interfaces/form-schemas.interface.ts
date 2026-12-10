@@ -6,6 +6,7 @@ import type {
   changeEmailFormSchema,
   changePasswordFormSchema,
   createCollectionFormSchema,
+  newCollectionFormSchema,
   editCollectionFormSchema,
   organizationNameFormSchema,
   organizationInviteFormSchema,
@@ -38,6 +39,7 @@ export type SignUpFormValues = z.infer<typeof signUpFormSchema>;
 export type ChangeEmailFormValues = z.infer<typeof changeEmailFormSchema>;
 export type ChangePasswordFormValues = z.infer<typeof changePasswordFormSchema>;
 export type CreateCollectionFormValues = z.infer<typeof createCollectionFormSchema>;
+export type NewCollectionFormValues = z.infer<typeof newCollectionFormSchema>;
 export type EditCollectionFormValues = z.infer<typeof editCollectionFormSchema>;
 export type OrganizationNameFormValues = z.infer<typeof organizationNameFormSchema>;
 export type OrganizationInviteFormValues = z.infer<typeof organizationInviteFormSchema>;

@@ -15,6 +15,7 @@ export interface ScanSaveContextRow {
   collection_lang: string;
   game_key: string | null;
   game_name: string | null;
+  sorts_by_game: boolean | null;
   scans_today: number;
   is_already_saved: boolean;
   scanned_by_device_id: number | null;
@@ -32,6 +33,7 @@ export interface ScanSaveContext {
     lang: string;
     gameKey: string | null;
     gameName: string | null;
+    sortsByGame: boolean;
   };
   scansToday: number;
   isAlreadySaved: boolean;

@@ -139,7 +139,7 @@ export function scanRuleFieldDefinitions(
       options: stampOptions.map((stamp) => ({ value: stamp, label: stamp })),
     });
   }
-  if (matchedGameOptions.length > 1) {
+  if (matchedGameOptions.length > 0) {
     fields.push({
       field: SCAN_RULE_GAME_FIELD,
       label: labels.game ?? DEFAULT_SCAN_RULE_FIELD_LABELS.game,

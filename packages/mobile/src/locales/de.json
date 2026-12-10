@@ -197,6 +197,14 @@
       "chooseFile": "Datei auswählen",
       "chooseAnother": "Andere Datei auswählen",
       "readFailed": "Die Datei konnte nicht gelesen werden."
+    },
+    "gameSort": {
+      "oneGame": "Ein Spiel",
+      "allGames": "Alle Spiele",
+      "defaultName": "Nach Spiel sortieren",
+      "description": "Sortiert Karten nur nach Spiel in die Fächer. Karten werden weder erkannt noch gespeichert.",
+      "emptyTitle": "Diese Sammlung sortiert nur nach Spiel",
+      "emptyDescription": "Gescannte Karten landen im Fach ihres Spiels und werden hier nie gespeichert. Scanne danach jedes Fach in die Sammlung seines Spiels."
     }
   },
   "shareLink": {
@@ -2275,6 +2283,18 @@
       },
       "preview_one": "{{count}} deiner letzten {{total}} Karten würde hier landen",
       "preview_other": "{{count}} deiner letzten {{total}} Karten würden hier landen"
+    },
+    "gameBins": {
+      "title": "Spielfächer",
+      "entrySubtitle_one": "{{count}} Spiel zugewiesen",
+      "entrySubtitle_other": "{{count}} Spiele zugewiesen",
+      "description": "Wähle für jedes Fach ein Spiel. Scans werden nur mit den zugewiesenen Spielen verglichen, und nichts wird gespeichert.",
+      "catchAll": "Alle anderen Spiele",
+      "catchAllDescription": "Karten aus Spielen ohne Fach und Karten, die Mault nicht zuordnen kann, landen hier.",
+      "notUsed": "Nicht verwendet",
+      "noGames": "Weise mindestens einem Fach ein Spiel zu, um mit dem Sortieren zu beginnen.",
+      "noCatchAll": "Wähle ein Fach für alle anderen Spiele, sonst haben Karten aus nicht zugewiesenen Spielen kein Ziel.",
+      "saveFailed": "Die Spielfächer konnten nicht gespeichert werden."
     }
   },
   "calibration": {

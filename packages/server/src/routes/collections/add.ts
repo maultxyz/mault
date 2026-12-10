@@ -8,10 +8,14 @@ import {
   isValidCollectionName,
 } from "../../lib/collection-limit";
 import { emitToOrg } from "../../lib/session-stream";
-import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import { isPlatformStaff, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { collectionNameTaken, loadCollections } from "./shared";
 import { orgPlanLimit } from "../../lib/plan-config";
 import { collectionLimitMessage } from "../../lib/plan-limit-messages";
+import { isFeatureEnabled } from "../../lib/feature-flags";
+import { GAME_SORT_PRESET_NAME } from "../../lib/constants/game-sort";
+import { computeBinCount, createDefaultCatchAllOnlyBins } from "@magic-vault/shared";
+import { getModuleCount, insertPresetWithEmptyBins } from "../bins/shared";
 
 export const addCollectionRoute = new Hono<AppEnv>().post(
   "/",
@@ -19,14 +23,25 @@ export const addCollectionRoute = new Hono<AppEnv>().post(
   requireOrg,
   async (c) => {
     const orgId = c.get("orgId");
-    const { name, gameGuid, lang, matchAllLanguages } = await c.req.json<{
+    const { name, gameGuid, lang, matchAllLanguages, sortsByGame } = await c.req.json<{
       name: string;
       gameGuid?: string;
       lang?: string;
       matchAllLanguages?: boolean;
+      sortsByGame?: boolean;
     }>();
     if (!isValidCollectionName(name)) {
       return c.json({ success: false, message: "Invalid collection name." }, 400);
+    }
+    const createsGameSortCollection = sortsByGame === true;
+    if (
+      createsGameSortCollection &&
+      !isFeatureEnabled("gameSortCollections", {
+        orgId,
+        isStaff: await isPlatformStaff(c.get("userId")),
+      })
+    ) {
+      return c.json({ success: false, message: "Sorting by game is not available yet." }, 400);
     }
     const taken = await authQuery(c.get("jwtClaims"), (tx) =>
       collectionNameTaken(tx, orgId, name),
@@ -55,7 +70,7 @@ export const addCollectionRoute = new Hono<AppEnv>().post(
         return { success: false, message: creationLimitMessage };
       }
       let gameId: number | null = null;
-      if (gameGuid) {
+      if (gameGuid && !createsGameSortCollection) {
         const game = await tx.query.games.findFirst({
           where: (t, { eq, and }) =>
             and(eq(t.guid, gameGuid), eq(t.isDeleted, false)),
@@ -78,7 +93,26 @@ export const addCollectionRoute = new Hono<AppEnv>().post(
         gameId,
         lang: lang || "en",
         matchAllLanguages: matchAllLanguages === true,
+        sortsByGame: createsGameSortCollection,
       });
+      if (createsGameSortCollection) {
+        const existingGameSortPreset = await tx.query.binSets.findFirst({
+          where: (t, { and, eq, isNull }) =>
+            and(eq(t.orgId, orgId), isNull(t.gameId), eq(t.isDeleted, false)),
+          columns: { id: true },
+        });
+        if (!existingGameSortPreset) {
+          await insertPresetWithEmptyBins(tx, {
+            orgId,
+            gameId: null,
+            name: GAME_SORT_PRESET_NAME,
+            skipSaving: true,
+            initialBins: createDefaultCatchAllOnlyBins(
+              computeBinCount(await getModuleCount(tx, orgId)),
+            ),
+          });
+        }
+      }
 
       return loadCollections(tx, orgId);
     });

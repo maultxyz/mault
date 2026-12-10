@@ -776,5 +776,14 @@
     "confirmDescription_other": "Leere zuerst die Fächer und lege dann die {{count}} Karten dieser Zeilen in den Kartenschacht.",
     "cancel": "Abbrechen",
     "confirm": "Starten"
+  },
+  "gameBins": {
+    "heading": "Spielfächer",
+    "description": "Wähle für jedes Fach ein Spiel. Scans prüfen nur die gewählten Spiele und speichern keine Karten.",
+    "gameLabel": "Spiel für Fach {{number}}",
+    "notUsed": "Nicht verwendet",
+    "catchAllDescription": "Alle anderen Spiele und Karten, die nicht zugeordnet werden konnten",
+    "noGames": "Keine aktiven Spiele zur Auswahl.",
+    "saveFailed": "Die Spielfächer konnten nicht gespeichert werden."
   }
 }

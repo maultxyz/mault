@@ -197,6 +197,14 @@
       "chooseFile": "Choose file",
       "chooseAnother": "Choose another file",
       "readFailed": "Couldn't read that file."
+    },
+    "gameSort": {
+      "oneGame": "One game",
+      "allGames": "All games",
+      "defaultName": "Sort by game",
+      "description": "Sorts cards into bins by game only. Cards are not identified or saved.",
+      "emptyTitle": "This collection only sorts by game",
+      "emptyDescription": "Scanned cards go into the bin for their game and are never saved here. Scan each bin into its game's collection afterwards."
     }
   },
   "shareLink": {
@@ -2275,6 +2283,18 @@
       },
       "preview_one": "{{count}} of your last {{total}} cards would land here",
       "preview_other": "{{count}} of your last {{total}} cards would land here"
+    },
+    "gameBins": {
+      "title": "Game bins",
+      "entrySubtitle_one": "{{count}} game assigned",
+      "entrySubtitle_other": "{{count}} games assigned",
+      "description": "Pick a game for each bin. Scans only compare against the games you assign, and nothing is saved.",
+      "catchAll": "Every other game",
+      "catchAllDescription": "Cards from games without a bin, and cards Mault can't place, go here.",
+      "notUsed": "Not used",
+      "noGames": "Assign a game to at least one bin to start sorting.",
+      "noCatchAll": "Pick a bin for every other game, or cards from unassigned games have nowhere to go.",
+      "saveFailed": "Couldn't save the game bins."
     }
   },
   "calibration": {

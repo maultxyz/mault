@@ -11,6 +11,7 @@ import { FlowSidebar } from "@/features/bins/components/flow-sidebar";
 import { FlowEditorProvider } from "@/features/bins/api/flow-editor";
 import { MobileBins } from "@/features/bins/components/mobile-bins";
 import { BinRulesMenu } from "@/features/bins/components/bin-rules-menu";
+import { GameSortBinsPanel } from "@/features/bins/components/game-sort-bins-panel";
 import { NoGameBanner } from "@/features/bins/components/no-game-banner";
 import { NonEnglishRulesBanner } from "@/features/bins/components/non-english-rules-banner";
 import { PresetActionsBar } from "@/features/bins/components/preset-actions-bar";
@@ -36,7 +37,7 @@ import {
   SORTING_PASSES_FLAG,
   SORTING_RULES_PRESET_PARAM,
 } from "@/lib/constants/bins";
-import type { BinsPageView } from "@/lib/interfaces/bins";
+import type { AutoAssignPanelProps, BinsPageView } from "@/lib/interfaces/bins";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
@@ -67,6 +68,33 @@ function BinsEditingBanner() {
   return workflow && !isMobile ? null : <EditingStagePresetBanner />;
 }
 
+function RulesSidebarModePanel({ onOpenStoragePlan }: AutoAssignPanelProps) {
+  const { sortsByGame } = useBinConfigs();
+  return sortsByGame ? null : <AutoAssignPanel onOpenStoragePlan={onOpenStoragePlan} />;
+}
+
+function RulesViewContent() {
+  const { sortsByGame } = useBinConfigs();
+  if (sortsByGame) return <GameSortBinsPanel />;
+  return (
+    <>
+      <div className="flex items-start justify-between gap-4">
+        <SortingRulesIntro />
+        <div className="flex shrink-0 items-center gap-1.5">
+          <BinRulesMenu />
+          <BinsHelpTour />
+        </div>
+      </div>
+      <PresetDescriptionNote />
+      <BinsPassesPanel />
+      <RepackPanel />
+      <AlphabetPanel />
+      <OrderSortPanel />
+      <RulesWorkspace />
+    </>
+  );
+}
+
 export default function BinsPage() {
   const { t } = useTranslation("common");
   const [, setHasVisitedSortingRules] = useSortingRulesVisited();
@@ -91,7 +119,7 @@ export default function BinsPage() {
         <h1 className="sr-only">{t("nav.sortingRules")}</h1>
         <section className="col-span-4 lg:col-span-3 overflow-hidden flex flex-col h-full border-r p-2 gap-2 bg-sidebar/70">
           <PresetActionsBar />
-          <AutoAssignPanel onOpenStoragePlan={() => setView("storage")} />
+          <RulesSidebarModePanel onOpenStoragePlan={() => setView("storage")} />
           <BinList />
           <FlowSidebar />
         </section>
@@ -108,21 +136,7 @@ export default function BinsPage() {
           {view === "storage" ? (
             <StoragePlanPanel />
           ) : (
-            <>
-              <div className="flex items-start justify-between gap-4">
-                <SortingRulesIntro />
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <BinRulesMenu />
-                  <BinsHelpTour />
-                </div>
-              </div>
-              <PresetDescriptionNote />
-              <BinsPassesPanel />
-              <RepackPanel />
-              <AlphabetPanel />
-              <OrderSortPanel />
-              <RulesWorkspace />
-            </>
+            <RulesViewContent />
           )}
         </section>
       </div>

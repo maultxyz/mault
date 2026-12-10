@@ -1,4 +1,8 @@
-import { LANGUAGE_LABELS } from "@magic-vault/shared";
+import {
+  LANGUAGE_LABELS,
+  newCollectionFormSchema,
+  type NewCollectionFormValues,
+} from "@magic-vault/shared";
 import { PlanNotice } from "@/components/plan-notice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,10 +33,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { CreateCollectionDialogProps } from "@/lib/interfaces/collections";
-import {
-  createCollectionFormSchema,
-  type CreateCollectionFormValues,
-} from "@magic-vault/shared";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { ALL_GAMES_COLLECTION_OPTION_VALUE } from "@/lib/constants/collections";
 
 export function CreateCollectionDialog({
   trigger,
@@ -49,18 +51,20 @@ export function CreateCollectionDialog({
     (billing?.collectionCount ?? 0) >= collectionLimit;
   const { data: games = [] } = useQuery(gamesQueryOptions);
   const activeGames = games.filter((g) => g.isActive);
+  const isGameSortEnabled = useFeatureFlag("gameSortCollections");
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const open = controlledOpen ?? uncontrolledOpen;
   const setOpen = onOpenChange ?? setUncontrolledOpen;
   const wasOpenRef = useRef(open);
 
-  const form = useForm({
-    resolver: zodResolver(createCollectionFormSchema),
+  const form = useForm<NewCollectionFormValues>({
+    resolver: zodResolver(newCollectionFormSchema),
     defaultValues: {
       name: "",
       gameGuid: "",
       lang: "",
       matchAllLanguages: false,
+      sortsByGame: false,
     },
     mode: "onChange",
   });
@@ -68,6 +72,7 @@ export function CreateCollectionDialog({
   const [nameEdited, setNameEdited] = useState(false);
 
   const selectedGameGuid = form.watch("gameGuid");
+  const sortsByGame = form.watch("sortsByGame");
   const { data: rawGameLanguages = EMPTY_LANGUAGES } = useQuery(
     gameLanguagesQueryOptions(selectedGameGuid || undefined),
   );
@@ -109,6 +114,7 @@ export function CreateCollectionDialog({
       gameGuid: firstGame?.guid ?? "",
       lang: "",
       matchAllLanguages: false,
+      sortsByGame: false,
     });
     setNameEdited(false);
   }, [form, activeGames]);
@@ -127,8 +133,17 @@ export function CreateCollectionDialog({
   );
 
   const handleCreate = useCallback(
-    async (values: CreateCollectionFormValues) => {
-      const created = await createCollection(values);
+    async (values: NewCollectionFormValues) => {
+      const created = await createCollection(
+        values.sortsByGame
+          ? { name: values.name, sortsByGame: true }
+          : {
+              name: values.name,
+              gameGuid: values.gameGuid,
+              lang: values.lang,
+              matchAllLanguages: values.matchAllLanguages,
+            },
+      );
       if (!created) return;
       form.reset();
       setOpen(false);
@@ -188,25 +203,37 @@ export function CreateCollectionDialog({
                 {t("createDialog.gameLabel")}
               </FieldLabel>
               <Select
-                value={field.value}
-                onValueChange={(guid) => {
-                  field.onChange(guid);
+                value={sortsByGame ? ALL_GAMES_COLLECTION_OPTION_VALUE : field.value}
+                onValueChange={(value) => {
+                  if (!value) return;
+                  const choosesAllGames = value === ALL_GAMES_COLLECTION_OPTION_VALUE;
+                  form.setValue("sortsByGame", choosesAllGames, { shouldValidate: true });
+                  field.onChange(choosesAllGames ? "" : value);
                   form.setValue("lang", "", { shouldValidate: true });
                   form.setValue("matchAllLanguages", false);
                   if (!nameEdited) {
-                    const game = activeGames.find((g) => g.guid === guid);
-                    form.setValue("name", game?.name ?? "", {
-                      shouldValidate: true,
-                    });
+                    const game = activeGames.find((g) => g.guid === value);
+                    form.setValue(
+                      "name",
+                      choosesAllGames ? t("createDialog.allGamesName") : (game?.name ?? ""),
+                      { shouldValidate: true },
+                    );
                   }
                 }}
               >
                 <SelectTrigger id="collection-game" autoFocus>
                   <SelectValue placeholder={t("createDialog.gamePlaceholder")}>
-                    {activeGames.find((g) => g.guid === field.value)?.name}
+                    {sortsByGame
+                      ? t("createDialog.allGamesOption")
+                      : activeGames.find((g) => g.guid === field.value)?.name}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
+                  {isGameSortEnabled && (
+                    <SelectItem value={ALL_GAMES_COLLECTION_OPTION_VALUE}>
+                      {t("createDialog.allGamesOption")}
+                    </SelectItem>
+                  )}
                   {activeGames.map((game) => (
                     <SelectItem key={game.guid} value={game.guid}>
                       {game.name}
@@ -214,6 +241,11 @@ export function CreateCollectionDialog({
                   ))}
                 </SelectContent>
               </Select>
+              {sortsByGame && (
+                <p className="text-xs text-foreground/70">
+                  {t("createDialog.allGamesDescription")}
+                </p>
+              )}
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
@@ -240,59 +272,63 @@ export function CreateCollectionDialog({
             </Field>
           )}
         />
-        <Controller
-          name="lang"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid || undefined}>
-              <FieldLabel htmlFor="collection-lang">
-                {t("createDialog.langLabel")}
-              </FieldLabel>
-              <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger
-                  id="collection-lang"
-                  disabled={gameLanguages.length <= 1}
-                >
-                  <SelectValue placeholder={t("createDialog.langPlaceholder")}>
-                    {LANGUAGE_LABELS[field.value] ?? field.value}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {gameLanguages.map((lang) => (
-                    <SelectItem key={lang} value={lang}>
-                      {LANGUAGE_LABELS[lang] ?? lang}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
-        <Controller
-          name="matchAllLanguages"
-          control={form.control}
-          render={({ field }) => (
-            <div className="flex flex-col gap-1">
-              <label className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2 text-xs font-medium">
-                  {t("createDialog.matchAllLanguagesLabel")}
-                  <Badge variant="outline">
-                    {t("createDialog.experimental")}
-                  </Badge>
-                </span>
-                <Switch
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                  disabled={gameLanguages.length <= 1}
-                />
-              </label>
-              <p className="text-2xs text-foreground/70">
-                {t("createDialog.matchAllLanguagesDescription")}
-              </p>
-            </div>
-          )}
-        />
+        {!sortsByGame && (
+          <>
+            <Controller
+              name="lang"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid || undefined}>
+                  <FieldLabel htmlFor="collection-lang">
+                    {t("createDialog.langLabel")}
+                  </FieldLabel>
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger
+                      id="collection-lang"
+                      disabled={gameLanguages.length <= 1}
+                    >
+                      <SelectValue placeholder={t("createDialog.langPlaceholder")}>
+                        {LANGUAGE_LABELS[field.value] ?? field.value}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {gameLanguages.map((lang) => (
+                        <SelectItem key={lang} value={lang}>
+                          {LANGUAGE_LABELS[lang] ?? lang}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
+            <Controller
+              name="matchAllLanguages"
+              control={form.control}
+              render={({ field }) => (
+                <div className="flex flex-col gap-1">
+                  <label className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-2 text-xs font-medium">
+                      {t("createDialog.matchAllLanguagesLabel")}
+                      <Badge variant="outline">
+                        {t("createDialog.experimental")}
+                      </Badge>
+                    </span>
+                    <Switch
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                      disabled={gameLanguages.length <= 1}
+                    />
+                  </label>
+                  <p className="text-2xs text-foreground/70">
+                    {t("createDialog.matchAllLanguagesDescription")}
+                  </p>
+                </div>
+              )}
+            />
+          </>
+        )}
       </form>
     </DynamicDialog>
   );

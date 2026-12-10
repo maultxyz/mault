@@ -31,7 +31,10 @@
     "experimental": "Aperçu",
     "limitReached_one": "Ton offre inclut {{count}} collection.",
     "limitReached_other": "Ton offre inclut {{count}} collections.",
-    "upgrade": "Passe à une offre supérieure pour en ajouter d'autres."
+    "upgrade": "Passe à une offre supérieure pour en ajouter d'autres.",
+    "allGamesOption": "Tous les jeux (tri par jeu)",
+    "allGamesName": "Tous les jeux",
+    "allGamesDescription": "Les scans indiquent seulement à quel jeu appartient chaque carte et la trient dans le bac de ce jeu. Les cartes ne sont ni identifiées ni enregistrées."
   },
   "requireDialog": {
     "title": "Crée ta première collection",
@@ -42,7 +45,9 @@
     "subtitle": "Consultation sans l'activer. Les nouveaux scans vont toujours dans la collection active.",
     "back": "Retour aux collections",
     "notFoundTitle": "Collection introuvable",
-    "notFoundDescription": "Elle a peut-être été supprimée, ou elle appartient à une autre organisation."
+    "notFoundDescription": "Elle a peut-être été supprimée, ou elle appartient à une autre organisation.",
+    "gameSortTitle": "Cette collection trie seulement par jeu",
+    "gameSortDescription": "Les cartes scannées ici vont dans le bac de leur jeu et ne sont jamais enregistrées. Scanne chaque bac dans la collection de son jeu pour ajouter les cartes."
   },
   "page": {
     "title": "Collections",
@@ -70,7 +75,8 @@
     "viewStats": "Statistiques",
     "actions": "Actions pour {{name}}",
     "nowActive": "Les scans vont maintenant dans {{name}}",
-    "openScanner": "Ouvrir le scanner"
+    "openScanner": "Ouvrir le scanner",
+    "allGames": "Tous les jeux"
   },
   "editDialog": {
     "title": "Modifier la collection",

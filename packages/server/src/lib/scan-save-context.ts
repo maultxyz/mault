@@ -30,6 +30,7 @@ export function toScanSaveContext(row: ScanSaveContextRow): ScanSaveContext {
       lang: row.collection_lang,
       gameKey: row.game_key,
       gameName: row.game_name,
+      sortsByGame: row.sorts_by_game === true,
     },
     scansToday: Number(row.scans_today ?? 0),
     isAlreadySaved: row.is_already_saved === true,
@@ -72,6 +73,7 @@ export async function loadScanSaveContext(
       col.game_id,
       col.name AS collection_name,
       col.lang AS collection_lang,
+      col.sorts_by_game,
       g.key AS game_key,
       g.name AS game_name,
       COALESCE((

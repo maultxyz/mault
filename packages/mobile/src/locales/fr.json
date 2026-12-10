@@ -197,6 +197,14 @@
       "chooseFile": "Choisir un fichier",
       "chooseAnother": "Choisir un autre fichier",
       "readFailed": "Impossible de lire ce fichier."
+    },
+    "gameSort": {
+      "oneGame": "Un jeu",
+      "allGames": "Tous les jeux",
+      "defaultName": "Tri par jeu",
+      "description": "Trie les cartes dans les bacs uniquement par jeu. Les cartes ne sont ni identifiées ni enregistrées.",
+      "emptyTitle": "Cette collection trie seulement par jeu",
+      "emptyDescription": "Les cartes scannées vont dans le bac de leur jeu et ne sont jamais enregistrées ici. Scanne ensuite chaque bac dans la collection de son jeu."
     }
   },
   "shareLink": {
@@ -2275,6 +2283,18 @@
       },
       "preview_one": "{{count}} de vos {{total}} dernières cartes irait ici",
       "preview_other": "{{count}} de vos {{total}} dernières cartes iraient ici"
+    },
+    "gameBins": {
+      "title": "Bacs par jeu",
+      "entrySubtitle_one": "{{count}} jeu attribué",
+      "entrySubtitle_other": "{{count}} jeux attribués",
+      "description": "Choisis un jeu pour chaque bac. Les scans ne sont comparés qu'aux jeux attribués, et rien n'est enregistré.",
+      "catchAll": "Tous les autres jeux",
+      "catchAllDescription": "Les cartes des jeux sans bac et celles que Mault ne sait pas placer arrivent ici.",
+      "notUsed": "Non utilisé",
+      "noGames": "Attribue un jeu à au moins un bac pour commencer le tri.",
+      "noCatchAll": "Choisis un bac pour tous les autres jeux, sinon les cartes des jeux non attribués n'ont nulle part où aller.",
+      "saveFailed": "Impossible d'enregistrer les bacs par jeu."
     }
   },
   "calibration": {

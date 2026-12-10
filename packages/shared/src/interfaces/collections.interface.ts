@@ -9,6 +9,7 @@ export interface Collection {
   game: Game | null;
   lang: string;
   matchAllLanguages: boolean;
+  sortsByGame: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

@@ -68,6 +68,7 @@ export default function AppLayout() {
           <Stack.Screen name="rules/index" />
           <Stack.Screen name="rules/[binNumber]" />
           <Stack.Screen name="rules/mode" />
+          <Stack.Screen name="rules/game-bins" />
           <Stack.Screen name="rules/repack" />
           <Stack.Screen name="rules/stages" />
           <Stack.Screen name="rules/history" />

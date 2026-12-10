@@ -237,6 +237,7 @@ Scan timing diagnostics are opt-in and org-scoped, retain at most 500 records in
 - Adapter match flags are stored on `cards` and refilled in the background when stale; sync never writes them, so every write to `data`, `set_code` or `card_id` must set `updated_at`.
 - Regular printings beat promos and list reprints (`rarePrintingSql`, `regular-printing-preference.ts`): a promo never wins on image alone. A confident printing mark or explicit preferred set still wins.
 - Sort by game: identify routes take `matchGameKeys` and keep the closest; a card from another game is only a sort-only scan, never saved.
+- All-games collections (`collections.sorts_by_game`, flag `gameSortCollections`) have no game and use the org's game-less preset (seeded `skipSaving` with a catch-all): each bin holds one `scanGame equals` rule (shared `gameSortBinRules`/`gameSortBinGameKey`), `matchGameKeys` is `gameSortMatchGameKeys` of the bins, identify is game-only (`findGameOnlyMatch`: nearest face across only those games, no OCR, printing marks or ambiguity check), `/cards/by-text` answers 200 `success: false`, and `cards-add` refuses saves.
 - Identify requests go through shared `requestIdentifyWithRetries`; a `ScanIdentifyRequestError` never triggers the server-vectorize fallback.
 - Any SQL comparing a scan to `cards` adds `matchingExclusionFilter(scope)`.
 
