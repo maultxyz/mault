@@ -8,7 +8,7 @@ import {
 } from "./constants/short-links";
 import type { ShopCatalogShortTargetRow } from "./interfaces/short-links";
 import { loadPublishedOrgProfileHandles, orgProfileShortTarget } from "./org-profiles";
-import { shareLinkShortTarget } from "./share-links";
+import { findPublicShareLinkSignedPath, shareLinkShortTarget } from "./share-links";
 import { shopCatalogLinkToken } from "./shop-catalogs";
 import {
   releaseLabelLinksOfDeletedStorageLocations,
@@ -30,7 +30,7 @@ export async function shopCatalogShortTarget(
 }
 
 export async function resolveShortLinkPath(shortCode: string): Promise<string | null> {
-  return findShortLinkTargetPath(shortCode);
+  return (await findPublicShareLinkSignedPath(shortCode)) ?? findShortLinkTargetPath(shortCode);
 }
 
 async function loadLiveShortTargets(): Promise<ShortenerLink[]> {

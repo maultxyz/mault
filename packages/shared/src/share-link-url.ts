@@ -8,6 +8,7 @@ import {
 } from "./constants/monitor-links.constant";
 import { SHOP_CATALOG_PATH_PREFIX } from "./constants/shop-catalogs.constant";
 import type {
+  ParsedPublicShareLinkUrl,
   ParsedShareLinkUrl,
   ShareableLink,
   ShareableShopCatalog,
@@ -41,6 +42,21 @@ export function parseShareLinkUrl(text: string): ParsedShareLinkUrl | null {
   };
 }
 
+const PUBLIC_SHARE_LINK_URL_PATTERN = new RegExp(
+  `^https?://[^/?#\\s]+(${escapeForPattern(WATCH_PATH_PREFIX)}|${escapeForPattern(SHARED_STORAGE_PATH_PREFIX)})/(${UUID_TEXT})(?:/${WATCH_DISPLAY_PATH_SEGMENT})?/?(?:\\?([^#\\s]*))?(?:#\\S*)?$`,
+);
+
+export function parsePublicShareLinkUrl(text: string): ParsedPublicShareLinkUrl | null {
+  const match = PUBLIC_SHARE_LINK_URL_PATTERN.exec(text.trim());
+  if (!match) return null;
+  const [, pathPrefix, linkGuid, query = ""] = match;
+  if (new URLSearchParams(query).has(SHARE_LINK_TOKEN_PARAM)) return null;
+  return {
+    kind: pathPrefix === WATCH_PATH_PREFIX ? "collection" : "storage",
+    linkGuid: linkGuid.toLowerCase(),
+  };
+}
+
 const SHORT_LINK_URL_PATTERN = new RegExp(
   `^https?://[^/?#\\s]+${escapeForPattern(SHORT_LINK_PATH_PREFIX)}/([0-9A-Za-z]{8,16})/?(?:[?#]\\S*)?$`,
 );
@@ -68,11 +84,21 @@ function withoutTrailingSlash(origin: string): string {
   return origin.replace(/\/$/, "");
 }
 
+export function publicShareLinkPath(kind: ShareLinkKind, linkGuid: string): string {
+  return `${SHARE_LINK_PATH_PREFIX_BY_KIND[kind]}/${linkGuid}`;
+}
+
+function publicLinkGuidOf(link: ShareableLink): string | null {
+  return link.isPublic && link.guid ? link.guid : null;
+}
+
 export function buildShareLinkUrl(appOrigin: string, link: ShareableLink): string {
-  return (
-    link.shortUrl ??
-    `${withoutTrailingSlash(appOrigin)}${shareLinkPath(link.kind, link.subjectGuid, link.token)}`
-  );
+  if (link.shortUrl) return link.shortUrl;
+  const publicLinkGuid = publicLinkGuidOf(link);
+  const path = publicLinkGuid
+    ? publicShareLinkPath(link.kind, publicLinkGuid)
+    : shareLinkPath(link.kind, link.subjectGuid, link.token);
+  return `${withoutTrailingSlash(appOrigin)}${path}`;
 }
 
 export function watchDisplayPath(collectionGuid: string, token: string): string {
@@ -84,7 +110,11 @@ export function watchDisplayPath(collectionGuid: string, token: string): string 
 
 export function buildShareLinkDisplayUrl(appOrigin: string, link: ShareableLink): string | null {
   if (link.kind !== "collection") return null;
-  return `${withoutTrailingSlash(appOrigin)}${watchDisplayPath(link.subjectGuid, link.token)}`;
+  const publicLinkGuid = publicLinkGuidOf(link);
+  const path = publicLinkGuid
+    ? `${publicShareLinkPath("collection", publicLinkGuid)}/${WATCH_DISPLAY_PATH_SEGMENT}`
+    : watchDisplayPath(link.subjectGuid, link.token);
+  return `${withoutTrailingSlash(appOrigin)}${path}`;
 }
 
 export function buildShopCatalogLinkUrl(

@@ -1870,6 +1870,13 @@
       "when": 1796933278708,
       "tag": "0266_brainy_shooting_star",
       "breakpoints": true
+    },
+    {
+      "idx": 267,
+      "version": "7",
+      "when": 1796938129170,
+      "tag": "0267_odd_jimmy_woo",
+      "breakpoints": true
     }
   ]
 }

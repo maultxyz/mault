@@ -21,6 +21,7 @@ import {
   resolveControlCardBinNumber,
   runScanWorkflow,
   runScanDisposition,
+  parsePublicShareLinkUrl,
   parseShareLinkUrl,
   parseShortLinkUrl,
   parseStorageLabelUrl,
@@ -1355,12 +1356,18 @@ export function useScanSession({
             return true;
           }
           const shareLink = parseShareLinkUrl(text);
-          const shortCode = shareLink ? null : parseShortLinkUrl(text, shortLinkBaseUrl());
-          if (!shareLink && !shortCode) return false;
+          const publicShareLink = shareLink ? null : parsePublicShareLinkUrl(text);
+          const shortCode =
+            shareLink || publicShareLink ? null : parseShortLinkUrl(text, shortLinkBaseUrl());
+          if (!shareLink && !publicShareLink && !shortCode) return false;
           pause("user");
           router.push({
             pathname: "/shared-link",
-            params: shareLink ? { ...shareLink } : { shortCode },
+            params: shareLink
+              ? { ...shareLink }
+              : publicShareLink
+                ? { publicLinkGuid: publicShareLink.linkGuid }
+                : { shortCode },
           });
           return true;
         },

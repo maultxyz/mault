@@ -561,7 +561,9 @@
     "showScansDescription": "Ausschalten, um nur das Referenzbild der Karte zu zeigen, nie deine Fotos der Karten.",
     "labelLabel": "Bezeichnung (optional)",
     "labelPlaceholder": "Zum Beispiel: Discord-Tauschabend",
-    "labelDescription": "Nur du und dein Team seht das, um Links auseinanderzuhalten."
+    "labelDescription": "Nur du und dein Team seht das, um Links auseinanderzuhalten.",
+    "publicLink": "Öffentlicher Link",
+    "publicLinkDescription": "Jeder kann ihn ohne Schlüssel in der Adresse öffnen. Widerrufen oder Ablaufen schließt ihn trotzdem. Aus lässt den privaten Link, der seinen Schlüssel in der Adresse trägt."
   },
   "tradeOffers": {
     "lookingFor": {

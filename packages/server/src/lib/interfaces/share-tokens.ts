@@ -25,6 +25,7 @@ export interface IssueShareLinkInput {
   showsScans: boolean;
   requiresGuestContact: boolean;
   requiresGuestAccount: boolean;
+  isPublic?: boolean;
   expiresInMinutes: number;
   createdByUserId: string;
   label?: string | null;
@@ -35,6 +36,7 @@ export interface IssuedShareLink {
   token: string;
   shortCode: string;
   shortUrl: string | null;
+  isPublic: boolean;
   expiresAt: Date;
 }
 
@@ -102,6 +104,7 @@ export interface ShareLinkRequestBody {
   showsScans?: unknown;
   requireGuestContact?: unknown;
   requireGuestAccount?: unknown;
+  isPublic?: unknown;
   purpose?: unknown;
   label?: unknown;
 }

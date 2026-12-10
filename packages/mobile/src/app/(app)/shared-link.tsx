@@ -20,6 +20,7 @@ import { QueryErrorState } from "@/components/ui/query-error-state";
 import { Screen } from "@/components/ui/screen";
 import { SearchInput } from "@/components/ui/search-input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { publicShareLinkQueryOptions } from "@/features/share-links/api/public-share-links";
 import { shortLinkQueryOptions } from "@/features/share-links/api/short-links";
 import { useOpenStorageLabel } from "@/features/storage/api/use-open-storage-label";
 import {
@@ -40,12 +41,29 @@ import type { TradeLinkRef } from "@/lib/interfaces/trade";
 
 export default function SharedLinkScreen() {
   const { t } = useTranslation();
-  const params = useLocalSearchParams<{ kind?: string; guid?: string; token?: string; shortCode?: string }>();
+  const params = useLocalSearchParams<{
+    kind?: string;
+    guid?: string;
+    token?: string;
+    shortCode?: string;
+    publicLinkGuid?: string;
+  }>();
   const shortLink = useQuery(shortLinkQueryOptions(params.shortCode ?? ""));
   const shortLinkTarget = shortLink.data;
+  const publicShareLink = useQuery(publicShareLinkQueryOptions(params.publicLinkGuid ?? ""));
+  const publicShareLinkTarget = publicShareLink.data;
   const resolvedShareLink = useMemo(
-    () => (shortLinkTarget ? parseShareLinkUrl(`${WEB_URL}${shortLinkTarget.path}`) : null),
-    [shortLinkTarget],
+    () =>
+      publicShareLinkTarget
+        ? {
+            kind: publicShareLinkTarget.kind,
+            guid: publicShareLinkTarget.subjectGuid,
+            token: publicShareLinkTarget.token,
+          }
+        : shortLinkTarget
+          ? parseShareLinkUrl(`${WEB_URL}${shortLinkTarget.path}`)
+          : null,
+    [publicShareLinkTarget, shortLinkTarget],
   );
   const resolvedStorageLabel = useMemo(
     () => (shortLinkTarget ? parseStorageLabelUrl(`${WEB_URL}${shortLinkTarget.path}`) : null),
@@ -120,6 +138,21 @@ export default function SharedLinkScreen() {
 
   if (params.shortCode && (shortLink.isLoading || shortLinkTarget)) {
     return loadingScreen;
+  }
+  if (params.publicLinkGuid && (publicShareLink.isLoading || publicShareLinkTarget)) {
+    return loadingScreen;
+  }
+  if (params.publicLinkGuid && publicShareLink.isError) {
+    return (
+      <Screen header={header} onRefresh={() => publicShareLink.refetch()}>
+        <QueryErrorState
+          title={t("sharedLink.linkLoadFailed")}
+          error={publicShareLink.error}
+          onRetry={() => void publicShareLink.refetch()}
+          isRetrying={publicShareLink.isFetching}
+        />
+      </Screen>
+    );
   }
   if (params.shortCode && shortLink.isError) {
     return (

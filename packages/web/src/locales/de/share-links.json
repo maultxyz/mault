@@ -25,6 +25,7 @@
   "copyCardLink": "Link für {{name}} kopieren",
   "revokeCardLink": "Link für {{name}} widerrufen",
   "scansHidden": "Scans ausgeblendet",
+  "publicLink": "Öffentlicher Link",
   "copyLabel": "Den am {{date}} erstellten Link kopieren",
   "copied": "Link kopiert",
   "copyFailed": "Link konnte nicht kopiert werden",

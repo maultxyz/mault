@@ -1318,6 +1318,7 @@ export const shareLinks = pgTable(
     showsScans: boolean("shows_scans").notNull().default(true),
     requiresGuestContact: boolean("requires_guest_contact").notNull().default(true),
     requiresGuestAccount: boolean("requires_guest_account").notNull().default(false),
+    isPublic: boolean("is_public").notNull().default(false),
     issuedAt: timestamp("issued_at").notNull(),
     expiresAt: timestamp("expires_at").notNull(),
     createdByUserId: text("created_by_user_id").notNull(),

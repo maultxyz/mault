@@ -252,7 +252,9 @@
     "shareDisplay": "Link zur TV-Anzeige teilen",
     "displayDescription": "Öffne das auf einem Fernseher oder großen Bildschirm, um jede Karte groß anzuzeigen, sobald sie gescannt wird.",
     "showScans": "Gescannte Fotos zeigen",
-    "showScansDescription": "Zeigt das Foto, das beim Scannen der Karte aufgenommen wurde, nicht nur das Referenzbild."
+    "showScansDescription": "Zeigt das Foto, das beim Scannen der Karte aufgenommen wurde, nicht nur das Referenzbild.",
+    "publicLink": "Öffentlicher Link",
+    "publicLinkDescription": "Jeder kann ihn ohne Schlüssel in der Adresse öffnen. Widerrufen oder Ablaufen schließt ihn trotzdem. Aus lässt den privaten Link, der seinen Schlüssel in der Adresse trägt."
   },
   "shareLinks": {
     "detailDescription": "Jeder mit diesem Link oder QR-Code kann ihn ohne Anmeldung öffnen.",

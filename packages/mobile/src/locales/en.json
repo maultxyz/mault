@@ -252,7 +252,9 @@
     "shareDisplay": "Share TV display link",
     "displayDescription": "Open this on a TV or large screen to show each card big as it's scanned.",
     "showScans": "Show scanned photos",
-    "showScansDescription": "Show the photo taken when the card was scanned, not just the reference image."
+    "showScansDescription": "Show the photo taken when the card was scanned, not just the reference image.",
+    "publicLink": "Public link",
+    "publicLinkDescription": "Anyone can open it without a key in the address. Revoking it or letting it expire still closes it. Off keeps the private link, which carries its key in the address."
   },
   "shareLinks": {
     "detailDescription": "Anyone with this link or QR code can open it without logging in.",

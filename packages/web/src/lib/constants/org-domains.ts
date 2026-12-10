@@ -26,7 +26,6 @@ export const ORG_DOMAINS_APP_ORIGIN = ORG_DOMAINS_ROOT_HOSTNAME
   : null;
 
 export const ORG_STOREFRONT_QUERY_KEY = "org-storefront";
-export const ORG_STOREFRONT_SHORT_LINK_QUERY_KEY = "org-storefront-short-link";
 export const ORG_DOMAINS_API_PATH = "/api/org-domains";
 export const ORG_CUSTOM_DOMAINS_API_PATH = `${ORG_DOMAINS_API_PATH}/custom-domains`;
 export const ORG_DOMAIN_SETTINGS_QUERY_KEY = "org-domain-settings";

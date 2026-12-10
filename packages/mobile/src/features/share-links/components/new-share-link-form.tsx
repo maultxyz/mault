@@ -27,6 +27,7 @@ import { PinnedActionsLayout } from "@/components/ui/pinned-actions-layout";
 import { SectionHeader } from "@/components/ui/section-header";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SwitchRow } from "@/components/ui/switch-row";
+import { usePublicShareLinksEnabled } from "@/features/share-links/api/use-public-share-links-enabled";
 import { useShareLinkScanVisibilityEnabled } from "@/features/share-links/api/use-share-link-scan-visibility-enabled";
 import { createMonitorLink } from "@/features/collections/api/collection-cards";
 import { billingQueryOptions } from "@/features/org/api/billing";
@@ -45,6 +46,8 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
   const [showsPrices, setShowsPrices] = useState(DEFAULT_SHARE_LINK_SHOWS_PRICES);
   const [showsScans, setShowsScans] = useState(DEFAULT_SHARE_LINK_SHOWS_SCANS);
   const canChooseScanVisibility = useShareLinkScanVisibilityEnabled();
+  const canCreatePublicLinks = usePublicShareLinksEnabled();
+  const [isPublic, setIsPublic] = useState(false);
   const [requiresGuestContact, setRequiresGuestContact] = useState(DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT);
   const [requiresGuestAccount, setRequiresGuestAccount] = useState(DEFAULT_SHARE_LINK_REQUIRES_GUEST_ACCOUNT);
   const [purpose, setPurpose] = useState<ShareLinkPurpose>(initialPurpose ?? DEFAULT_SHARE_LINK_PURPOSE);
@@ -76,6 +79,7 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
               requiresGuestAccount,
               showsScans,
               expiresInHours,
+              isPublic,
             )
           : await createMonitorLink(
               subjectGuid,
@@ -86,6 +90,7 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
               requiresGuestAccount,
               showsScans,
               expiresInHours,
+              isPublic,
             );
       invalidateShareLinks(queryClient);
       const links = await queryClient.fetchQuery({ ...shareLinksQueryOptions(orgId, subjectGuid), staleTime: 0 });
@@ -183,6 +188,14 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
           description={t("shareLink.showScansDescription")}
           value={showsScans}
           onValueChange={setShowsScans}
+        />
+      ) : null}
+      {canCreatePublicLinks ? (
+        <SwitchRow
+          title={t("shareLink.publicLink")}
+          description={t("shareLink.publicLinkDescription")}
+          value={isPublic}
+          onValueChange={setIsPublic}
         />
       ) : null}
       {purpose === "trade" ? (

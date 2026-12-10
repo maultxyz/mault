@@ -561,7 +561,9 @@
     "showScansDescription": "Turn off to show only the reference card image, never your photos of the cards.",
     "labelLabel": "Label (optional)",
     "labelPlaceholder": "For example: Discord trade night",
-    "labelDescription": "Only you and your team see this, to tell links apart."
+    "labelDescription": "Only you and your team see this, to tell links apart.",
+    "publicLink": "Public link",
+    "publicLinkDescription": "Anyone can open it without a key in the address. Revoking it or letting it expire still closes it. Off keeps the private link, which carries its key in the address."
   },
   "tradeOffers": {
     "lookingFor": {

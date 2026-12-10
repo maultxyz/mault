@@ -313,6 +313,7 @@ export async function createMonitorLink(
   requireGuestAccount: boolean,
   showsScans: boolean,
   expiresInHours: number,
+  isPublic: boolean,
 ): Promise<MonitorLink> {
   const result = await apiPost<ShareLinkCreateResult<MonitorLink>>(`/api/collections/${guid}/monitor-link`, {
     expiresInDays,
@@ -322,6 +323,7 @@ export async function createMonitorLink(
     requireGuestContact,
     requireGuestAccount,
     showsScans,
+    ...(isPublic ? { isPublic } : {}),
   });
   throwIfShareLinkLimitReached(result, SHARE_LINKS_PER_SUBJECT_MAX.collection);
   return unwrap(Promise.resolve(result));

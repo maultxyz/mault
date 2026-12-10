@@ -1,4 +1,10 @@
-import { parseOrderPickUrl, parseShareLinkUrl, parseShortLinkUrl, parseStorageLabelUrl } from "@magic-vault/shared";
+import {
+  parseOrderPickUrl,
+  parsePublicShareLinkUrl,
+  parseShareLinkUrl,
+  parseShortLinkUrl,
+  parseStorageLabelUrl,
+} from "@magic-vault/shared";
 import { parsePairingLink } from "@/features/scanner/api/phone-camera";
 import { shortLinkBaseUrl } from "@/lib/short-link-base-url";
 import type { ScannerQrLink } from "@/lib/interfaces/scanner";
@@ -10,6 +16,8 @@ export function parseScannerQrLink(text: string): ScannerQrLink | null {
   if (orderPick) return { kind: "order-pick", orderPick };
   const shareLink = parseShareLinkUrl(text);
   if (shareLink) return { kind: "share-link", shareLink };
+  const publicShareLink = parsePublicShareLinkUrl(text);
+  if (publicShareLink) return { kind: "public-share-link", linkGuid: publicShareLink.linkGuid };
   const shortCode = parseShortLinkUrl(text, shortLinkBaseUrl());
   if (shortCode) return { kind: "short-link", shortCode };
   const desktopCameraCollectionGuid = parsePairingLink(text);

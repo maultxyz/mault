@@ -451,6 +451,7 @@ export type ScannerQrLink =
   | { kind: "storage-label"; storageLabel: StorageLabelTarget }
   | { kind: "order-pick"; orderPick: OrderPickLinkTarget }
   | { kind: "share-link"; shareLink: ParsedShareLinkUrl }
+  | { kind: "public-share-link"; linkGuid: string }
   | { kind: "short-link"; shortCode: string }
   | { kind: "desktop-camera"; collectionGuid: string };
 

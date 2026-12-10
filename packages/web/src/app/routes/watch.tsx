@@ -1,3 +1,4 @@
+import { usePublicShareLinkCredentials } from "@/features/share-links/api/public-share-link-credentials";
 import { verifyMonitorLink } from "@/features/collections/api/monitor-links";
 import { useSharedSessionMonitor } from "@/features/scanner/api/use-shared-session-monitor";
 import { WatchCardBrowser } from "@/features/public-cards/components/watch-card-browser";
@@ -6,7 +7,6 @@ import { WATCH_DISPLAY_ROUTE_PATH } from "@/lib/constants/public-cards";
 import { PriceSourceProvider } from "@/hooks/use-price-source";
 import { ShareLinkStatusScreen } from "@/features/public-cards/components/share-link-status-screen";
 import {
-  SHARE_LINK_TOKEN_PARAM,
   DEFAULT_ORG_PRICING,
   toConditionMultipliers,
   type OrgPricing,
@@ -16,18 +16,23 @@ import type { WatchLinkState } from "@/lib/interfaces/collections";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useMatch, useParams, useSearchParams } from "react-router-dom";
+import { useMatch, useParams } from "react-router-dom";
 
-export default function WatchPage() {
+function WatchPageContent() {
   const { t } = useTranslation("scanner");
-  const { collectionGuid } = useParams<{ collectionGuid: string }>();
+  const { collectionGuid: subjectParam } = useParams<{ collectionGuid: string }>();
   const isDisplay = !!useMatch(WATCH_DISPLAY_ROUTE_PATH);
-  const [searchParams] = useSearchParams();
-  const token = searchParams.get(SHARE_LINK_TOKEN_PARAM);
+  const credentials = usePublicShareLinkCredentials("collection", subjectParam);
+  const collectionGuid = credentials.status === "ready" ? credentials.subjectGuid : undefined;
+  const token = credentials.status === "ready" ? credentials.token : null;
   const [link, setLink] = useState<WatchLinkState>({ status: "checking" });
   const [checkCount, setCheckCount] = useState(0);
 
   useEffect(() => {
+    if (credentials.status !== "ready") {
+      setLink({ status: credentials.status });
+      return;
+    }
     if (!token || !collectionGuid) {
       setLink({ status: "invalid" });
       return;
@@ -48,7 +53,7 @@ export default function WatchPage() {
     return () => {
       cancelled = true;
     };
-  }, [token, collectionGuid, checkCount]);
+  }, [credentials.status, token, collectionGuid, checkCount]);
 
   const session = useSharedSessionMonitor(
     link.status === "valid" ? collectionGuid : undefined,
@@ -77,6 +82,7 @@ export default function WatchPage() {
         invalidDescription={t("watchPage.invalidDescription")}
         onRetry={() => {
           setLink({ status: "checking" });
+          credentials.retry();
           setCheckCount((n) => n + 1);
         }}
       />
@@ -105,6 +111,14 @@ export default function WatchPage() {
           />
         )}
       </PriceSourceProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default function WatchPage() {
+  return (
+    <QueryClientProvider client={publicQueryClient}>
+      <WatchPageContent />
     </QueryClientProvider>
   );
 }

@@ -84,12 +84,12 @@ export const storageShareLinkRoute = new Hono<AppEnv>()
     if (requestedLabel === undefined) {
       return c.json({ success: false, message: "Invalid link label." }, 400);
     }
-    const label = isFeatureEnabled("shareLinkLabels", {
-      orgId,
-      isStaff: await isPlatformStaff(c.get("userId")),
-    })
-      ? requestedLabel
-      : null;
+    if (body.isPublic !== undefined && typeof body.isPublic !== "boolean") {
+      return c.json({ success: false, message: "Invalid link visibility." }, 400);
+    }
+    const isStaff = await isPlatformStaff(c.get("userId"));
+    const label = isFeatureEnabled("shareLinkLabels", { orgId, isStaff }) ? requestedLabel : null;
+    const isPublic = body.isPublic === true && isFeatureEnabled("publicShareLinks", { orgId, isStaff });
     const result = await auditedQuery(c, async (tx, audit) => {
       if (!(await orgHasFeature(tx, orgId, "storage"))) {
         return STORAGE_LOCKED_RESULT;
@@ -111,7 +111,7 @@ export const storageShareLinkRoute = new Hono<AppEnv>()
       const refusal = await shareLinkCreationRefusal(tx, orgId, "storage", guid);
       if (refusal) return refusal;
       const allowsLongLinks = await allowsLongShareLinks(tx, orgId);
-      const { guid: linkGuid, token, shortCode, shortUrl, expiresAt } = await issueShareLink(tx, audit, {
+      const issued = await issueShareLink(tx, audit, {
         orgId,
         kind: "storage",
         subjectId: location.id,
@@ -130,13 +130,15 @@ export const storageShareLinkRoute = new Hono<AppEnv>()
         ),
         createdByUserId: c.get("userId"),
         label,
+        isPublic,
       });
       const data: StorageShareLink = {
-        guid: linkGuid,
-        token,
-        shortCode,
-        shortUrl,
-        expiresAt: expiresAt.toISOString(),
+        guid: issued.guid,
+        token: issued.token,
+        shortCode: issued.shortCode,
+        shortUrl: issued.shortUrl,
+        ...(issued.isPublic ? { isPublic: true } : {}),
+        expiresAt: issued.expiresAt.toISOString(),
       };
       return { success: true, message: "Created share link.", data };
     });

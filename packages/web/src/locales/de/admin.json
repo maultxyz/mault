@@ -1102,7 +1102,11 @@
       },
       "orgDomains": {
         "name": "Profil-Domains",
-        "description": "Fügt den Einstellungen der Profilseite (Web und App) einen Bereich Domains hinzu. Business-Organisationen mit veröffentlichter Profilseite bekommen eine Adresse wie handle.mault.xyz und können ihre eigene Domain mit einem CNAME-Eintrag verbinden (nur gehostet, braucht ORG_DOMAINS_ROOT_HOSTNAME und für eigene Domains Cloudflare for SaaS). Subdomains und eigene Domains antworten nur für Organisationen, für die dieses Flag an ist; eine Freigabe nur für Mitarbeitende zeigt öffentlich nichts."
+        "description": "Fügt den Einstellungen der Profilseite (Web und App) einen Bereich Domains hinzu. Jede Organisation mit veröffentlichter Profilseite bekommt eine Adresse wie name.maultsorter.com; Business-Organisationen können außerdem ihre eigene Domain mit einem CNAME-Eintrag verbinden (nur gehostet, braucht ORG_DOMAINS_ROOT_HOSTNAME und für eigene Domains Cloudflare for SaaS). Subdomains und eigene Domains antworten nur für Organisationen, für die dieses Flag an ist; ein Rollout nur für Mitarbeitende zeigt öffentlich nichts."
+      },
+      "publicShareLinks": {
+        "name": "Öffentliche Freigabelinks",
+        "description": "Ein Schalter für öffentliche Links beim Erstellen eines Freigabelinks für eine Sammlung oder einen Lagerort: Der Link öffnet unter /watch/<Link-ID> oder /shared/storage/<Link-ID> ohne Token in der URL, und Widerrufen oder Ablaufen beendet ihn trotzdem. Private Links (Standard und das, was App-Store-Versionen erstellen) behalten das signierte ?t=-Token."
       }
     }
   },

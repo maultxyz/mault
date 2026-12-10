@@ -10,9 +10,17 @@ import { SHARE_PREVIEW_ROUTE_PATH } from "../../lib/constants/share-preview";
 import { getPublicApiBaseUrl, getWebUrl } from "../../lib/constants/urls";
 import type { SharePreviewRequest } from "../../lib/interfaces/share-preview";
 import { resolveOrgStorefront } from "../../lib/org-domains";
+import { findPublicShareLinkTarget } from "../../lib/share-links";
 import { loadSharePreview } from "../../lib/share-preview";
 import { parseSharePreviewPath, renderSharePreviewHtml } from "../../lib/share-preview-html";
 import type { AppEnv } from "../../middleware/auth";
+
+async function withPublicShareLinkCredentials(request: SharePreviewRequest): Promise<SharePreviewRequest> {
+  if (request.token || (request.kind !== "collection" && request.kind !== "storage")) return request;
+  const target = await findPublicShareLinkTarget(request.subjectKey);
+  if (!target || target.kind !== request.kind) return request;
+  return { ...request, subjectKey: target.subjectGuid, token: target.token };
+}
 
 async function storefrontRootPreviewRequest(
   storefrontHost: string,
@@ -38,8 +46,9 @@ export const sharePreviewRoute = new Hono<AppEnv>().get(
       storefrontHost && (sharePath === "" || sharePath === "/")
         ? await storefrontRootPreviewRequest(storefrontHost)
         : null;
-    const request = storefrontRoot?.request ?? parseSharePreviewPath(`${sharePath}${url.search}`);
-    if (!request) return c.body(null, 204);
+    const parsedRequest = storefrontRoot?.request ?? parseSharePreviewPath(`${sharePath}${url.search}`);
+    if (!parsedRequest) return c.body(null, 204);
+    const request = await withPublicShareLinkCredentials(parsedRequest);
     const preview = await loadSharePreview(request);
     c.header("Cache-Control", "no-store");
     return c.html(

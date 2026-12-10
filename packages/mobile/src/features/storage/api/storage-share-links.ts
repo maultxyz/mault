@@ -17,6 +17,7 @@ export async function createStorageShareLink(
   requireGuestAccount: boolean,
   showsScans: boolean,
   expiresInHours: number,
+  isPublic: boolean,
 ): Promise<StorageShareLink> {
   const result = await apiPost<ShareLinkCreateResult<StorageShareLink>>(`/api/storage-locations/${locationGuid}/share-link`, {
     expiresInDays,
@@ -26,6 +27,7 @@ export async function createStorageShareLink(
     requireGuestContact,
     requireGuestAccount,
     showsScans,
+    ...(isPublic ? { isPublic } : {}),
   });
   throwIfShareLinkLimitReached(result, SHARE_LINKS_PER_SUBJECT_MAX.storage);
   return unwrap(Promise.resolve(result));

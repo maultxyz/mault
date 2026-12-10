@@ -47,6 +47,9 @@ export function ShareLinkForm({ formId, form, onSubmit }: ShareLinkFormProps) {
   const purpose = useWatch({ control: form.control, name: "purpose" });
   const labelId = useId();
   const showsLabelField = useFeatureFlag("shareLinkLabels");
+  const canCreatePublicLinks = useFeatureFlag("publicShareLinks");
+  const isPublicId = useId();
+  const isPublicDescriptionId = useId();
   const { lengths, allowsLongShareLinks } = useShareLinkLengths();
   const isFixedLengthLink = purpose === "trade" || !allowsLongShareLinks;
   const hourOptions = shareLinkHourOptions(lengths, purpose);
@@ -215,6 +218,28 @@ export function ShareLinkForm({ formId, form, onSubmit }: ShareLinkFormProps) {
               <Switch
                 id={showsScansId}
                 aria-describedby={showsScansDescriptionId}
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
+            </Field>
+          )}
+        />
+      )}
+      {canCreatePublicLinks && (
+        <Controller
+          name="isPublic"
+          control={form.control}
+          render={({ field }) => (
+            <Field orientation="horizontal">
+              <FieldContent>
+                <FieldLabel htmlFor={isPublicId}>{t("shareLink.publicLink")}</FieldLabel>
+                <FieldDescription id={isPublicDescriptionId}>
+                  {t("shareLink.publicLinkDescription")}
+                </FieldDescription>
+              </FieldContent>
+              <Switch
+                id={isPublicId}
+                aria-describedby={isPublicDescriptionId}
                 checked={field.value}
                 onCheckedChange={field.onChange}
               />

@@ -64,6 +64,7 @@ export function ExistingShareLink({ linkGuid, subjectGuid, onClose }: ExistingSh
               link.purpose === "trade" ? t("shareLink.tradeType") : t("shareLink.monitorType"),
               link.showsPrices ? t("shareLinks.pricesShown") : t("shareLinks.pricesHidden"),
               link.showsScans === false ? t("shareLinks.scansHidden") : t("shareLinks.scansShown"),
+              ...(link.isPublic ? [t("shareLink.publicLink")] : []),
             ].join(" · ")}
           </AppText>
           <ShareLinkQr url={url} expiresAt={link.expiresAt} />

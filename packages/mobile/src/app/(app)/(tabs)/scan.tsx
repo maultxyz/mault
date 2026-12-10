@@ -291,6 +291,8 @@ export default function ScanScreen() {
         openOrderPick(qrLink.orderPick);
       } else if (qrLink.kind === "share-link") {
         router.push({ pathname: "/shared-link", params: { ...qrLink.shareLink } });
+      } else if (qrLink.kind === "public-share-link") {
+        router.push({ pathname: "/shared-link", params: { publicLinkGuid: qrLink.linkGuid } });
       } else if (qrLink.kind === "short-link") {
         router.push({ pathname: "/shared-link", params: { shortCode: qrLink.shortCode } });
       } else {

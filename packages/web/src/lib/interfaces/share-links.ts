@@ -26,6 +26,7 @@ export interface ShareLinkOptions {
   requireGuestContact: boolean;
   requireGuestAccount: boolean;
   label: string;
+  isPublic: boolean;
 }
 
 export interface ShareLinkDialogProps {
@@ -131,3 +132,7 @@ export interface ShareLinkListProps {
   onShowQr: (link: OrgShareLink) => void;
   emptyAction?: ReactNode;
 }
+
+export type PublicShareLinkCredentialsState =
+  | { status: "checking" | "invalid" | "failed"; retry: () => void }
+  | { status: "ready"; subjectGuid: string; token: string; retry: () => void };

@@ -1102,7 +1102,11 @@
       },
       "orgDomains": {
         "name": "Profile domains",
-        "description": "Adds a Domains section to the profile page settings (web and app). Business organizations with a published profile page get an address like handle.mault.xyz and can connect their own domain with a CNAME record (hosted only, needs ORG_DOMAINS_ROOT_HOSTNAME, and Cloudflare for SaaS for custom domains). Subdomains and custom domains only answer for organizations this flag is on for; staff rollout alone shows nothing publicly."
+        "description": "Adds a Domains section to the profile page settings (web and app). Every organization with a published profile page gets an address like name.maultsorter.com; Business organizations can also connect their own domain with a CNAME record (hosted only, needs ORG_DOMAINS_ROOT_HOSTNAME, and Cloudflare for SaaS for custom domains). Subdomains and custom domains only answer for organizations this flag is on for; staff rollout alone shows nothing publicly."
+      },
+      "publicShareLinks": {
+        "name": "Public share links",
+        "description": "A Public link switch when creating a collection or storage share link: the link opens at /watch/<link id> or /shared/storage/<link id> with no token in the URL, and revoking or expiry still ends it. Private links (the default and what store app versions create) keep the signed ?t= token."
       }
     }
   },

@@ -24,6 +24,7 @@ export const SHORT_LINK_CODE_LENGTH = 10;
 export const SHORT_LINK_CODE_ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 export const SHORT_LINK_CODE_PATTERN = /^[0-9A-Za-z]{8,16}$/;
 export const SHORT_LINK_RESOLVE_API_PATH = "/api/public/short-link";
+export const PUBLIC_SHARE_LINK_RESOLVE_API_PATH = "/api/public/share-link";
 export const SHORT_LINK_NOT_FOUND_PATH = "/link-not-found";
 export const SHORTENER_INTERNAL_LINKS_PATH = "/internal/links";
 export const SHORTENER_INTERNAL_DELETE_LINKS_PATH = "/internal/links/delete";

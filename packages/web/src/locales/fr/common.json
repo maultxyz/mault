@@ -561,7 +561,9 @@
     "showScansDescription": "Désactivez pour n'afficher que l'image de référence de la carte, jamais vos photos des cartes.",
     "labelLabel": "Libellé (facultatif)",
     "labelPlaceholder": "Par exemple : soirée d'échange Discord",
-    "labelDescription": "Visible uniquement par vous et votre équipe, pour distinguer les liens."
+    "labelDescription": "Visible uniquement par vous et votre équipe, pour distinguer les liens.",
+    "publicLink": "Lien public",
+    "publicLinkDescription": "Tout le monde peut l'ouvrir sans clé dans l'adresse. Le révoquer ou le laisser expirer le ferme quand même. Désactivé, le lien reste privé et porte sa clé dans l'adresse."
   },
   "tradeOffers": {
     "lookingFor": {

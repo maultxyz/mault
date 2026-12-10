@@ -127,14 +127,14 @@ test("an organization's subdomain keeps the app's scheme and port on a local roo
   delete process.env.WEB_URL;
 });
 
-test("public links use the organization's subdomain, short when short links are on", () => {
+test("public links use the shortener when it is on, else the full path on the organization's subdomain", () => {
   const path = "/watch/7f0c2c0e-0000-4000-8000-000000000001?token=abc";
   delete process.env.SHORT_LINK_BASE_URL;
   assert.equal(orgPublicLinkUrl(null, "Ab12Cd34", path), null);
   assert.equal(orgPublicLinkUrl("https://demo.mault.xyz", "Ab12Cd34", path), `https://demo.mault.xyz${path}`);
   process.env.SHORT_LINK_BASE_URL = "https://mlt.example";
   assert.equal(orgPublicLinkUrl(null, "Ab12Cd34", path), "https://mlt.example/Ab12Cd34");
-  assert.equal(orgPublicLinkUrl("https://demo.mault.xyz", "Ab12Cd34", path), "https://demo.mault.xyz/s/Ab12Cd34");
+  assert.equal(orgPublicLinkUrl("https://demo.mault.xyz", "Ab12Cd34", path), "https://mlt.example/Ab12Cd34");
   delete process.env.SHORT_LINK_BASE_URL;
 });
 

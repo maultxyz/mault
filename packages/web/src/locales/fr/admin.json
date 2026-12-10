@@ -1102,7 +1102,11 @@
       },
       "orgDomains": {
         "name": "Domaines de profil",
-        "description": "Ajoute une section Domaines aux paramètres de la page de profil (web et app). Les organisations Business avec une page de profil publiée obtiennent une adresse comme handle.mault.xyz et peuvent connecter leur propre domaine avec un enregistrement CNAME (hébergé uniquement, nécessite ORG_DOMAINS_ROOT_HOSTNAME, et Cloudflare for SaaS pour les domaines personnalisés). Les sous-domaines et domaines personnalisés ne répondent que pour les organisations pour lesquelles ce flag est activé ; un déploiement limité à l'équipe n'affiche rien publiquement."
+        "description": "Ajoute une section Domaines aux paramètres de la page de profil (web et app). Chaque organisation avec une page de profil publiée obtient une adresse comme nom.maultsorter.com ; les organisations Business peuvent aussi connecter leur propre domaine avec un enregistrement CNAME (hébergé uniquement, nécessite ORG_DOMAINS_ROOT_HOSTNAME, et Cloudflare for SaaS pour les domaines personnalisés). Les sous-domaines et domaines personnalisés ne répondent que pour les organisations pour lesquelles ce flag est activé ; un déploiement réservé au personnel n'affiche rien publiquement."
+      },
+      "publicShareLinks": {
+        "name": "Liens de partage publics",
+        "description": "Un interrupteur Lien public lors de la création d'un lien de partage de collection ou d'emplacement : le lien s'ouvre à /watch/<id du lien> ou /shared/storage/<id du lien> sans jeton dans l'URL, et la révocation ou l'expiration y met quand même fin. Les liens privés (par défaut, et ceux créés par les versions de l'app sur les stores) gardent le jeton signé ?t=."
       }
     }
   },

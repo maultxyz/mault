@@ -2,7 +2,6 @@ import {
   ORG_CUSTOM_DOMAINS_MAX,
   ORG_SUBDOMAIN_MAX_SUFFIX,
   ORG_CUSTOM_DOMAIN_ROOT_RECORD_NAME,
-  SHORT_LINK_PATH_PREFIX,
   httpsOriginFor,
   isHostnameWithinRoot,
   isOrgStorefrontHostname,
@@ -50,7 +49,7 @@ import type {
 } from "./interfaces/org-domains";
 import type { OrgProfileRow } from "./interfaces/org-profiles";
 import { orgHasFeature } from "./plan-config";
-import { shortLinksEnabled, shortLinkUrlFor } from "./shortener-client";
+import { shortLinkUrlFor } from "./shortener-client";
 import { createTtlCache } from "./ttl-cache";
 
 const storefrontHosts = createTtlCache<CachedOrgStorefrontHost>({
@@ -363,8 +362,7 @@ export async function loadOrgPublicOrigin(tx: Transaction, orgId: string): Promi
 }
 
 export function orgPublicLinkUrl(origin: string | null, shortCode: string, path: string): string | null {
-  if (!origin) return shortLinkUrlFor(shortCode);
-  return shortLinksEnabled() ? `${origin}${SHORT_LINK_PATH_PREFIX}/${shortCode}` : `${origin}${path}`;
+  return shortLinkUrlFor(shortCode) ?? (origin ? `${origin}${path}` : null);
 }
 
 export function orgShopCatalogPublicUrl(
