@@ -1,6 +1,6 @@
 {
   "name": "@magic-vault/shared",
-  "version": "1.0.230",
+  "version": "1.0.232",
   "private": true,
   "exports": {
     ".": "./src/index.ts"
