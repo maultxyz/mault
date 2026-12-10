@@ -1,6 +1,7 @@
 import type { PlayingCard } from "@magic-vault/shared";
 import type { CardSearchAdapter } from "../../interfaces/card-search";
 import {
+  CARD_API_HEADERS,
   SCRYFALL_FACE_KEYS_UNUSED_BY_PRICING,
   SCRYFALL_FOIL_TYPES_BY_FINISH,
   SCRYFALL_FOIL_TYPES_BY_TCGPLAYER_VARIANT,
@@ -14,6 +15,11 @@ import { scryfallPrintingMarkGroups } from "../../printing-marks/groups";
 import type {
   ScryfallApiCard,
 } from "../../interfaces/scryfall";
+import { clearCatalogReadCaches } from "../../card-search/catalog-read-cache";
+import {
+  configureScryfallLandCycleRefresh,
+  withScryfallIsTags,
+} from "./scryfall-tags";
 
 function withPrintedFields(raw: ScryfallApiCard): ScryfallApiCard {
   const face = raw.card_faces?.[0];
@@ -45,8 +51,14 @@ function textArraySql(values: string[]): SQL {
 const KEYS_UNUSED_BY_PRICING_SQL = textArraySql(SCRYFALL_KEYS_UNUSED_BY_PRICING);
 const FACE_KEYS_UNUSED_BY_PRICING_SQL = textArraySql(SCRYFALL_FACE_KEYS_UNUSED_BY_PRICING);
 
+configureScryfallLandCycleRefresh({
+  apiOrigin: new URL(SCRYFALL_DEFAULT_URL).origin,
+  headers: CARD_API_HEADERS,
+  onRefreshed: clearCatalogReadCaches,
+});
+
 function normalizeScryfallCard(rawInput: ScryfallApiCard): PlayingCard {
-  const raw = withPrintedFields(rawInput);
+  const raw = withScryfallIsTags(rawInput, withPrintedFields(rawInput));
   const face = raw.card_faces?.[0];
   const imageUris = raw.image_uris ?? face?.image_uris;
   const backFaceImageUris = raw.image_uris
