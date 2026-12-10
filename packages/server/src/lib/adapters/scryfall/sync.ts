@@ -7,6 +7,7 @@ import { CARD_API_HEADERS } from "../../constants/card-search";
 import { SCRYFALL_VOLATILE_DATA_KEYS } from "../../constants/sync";
 import { SCRYFALL_DEFAULT_URL } from "../../constants/urls";
 import type { ScryfallBulkCard } from "../../interfaces/scryfall";
+import { loadScryfallLandCycleIndex, withScryfallLandCycles } from "./scryfall-tags";
 
 function cardImageUrl(
   raw: Pick<ScryfallBulkCard, "image_uris" | "card_faces">,
@@ -99,6 +100,8 @@ async function downloadBulkData(
   const entry = catalog.data.find((e) => e.type === bulkType);
   if (!entry) throw new Error(`Could not find ${bulkType} bulk data entry`);
 
+  const landCycleIndex = await loadScryfallLandCycleIndex(apiRoot(baseUrl), addLog, signal);
+
   addLog(`Downloading bulk "${bulkType}" data...`);
 
   const bulkRes = await fetch(entry.jsonl_download_uri, {
@@ -128,12 +131,17 @@ async function downloadBulkData(
       englishCardmarketIdByPrinting.set(printingKeyOf(raw), raw.cardmarket_id);
     }
     if (isForeignOnlyPrintingInEnglishCatalog(raw, lang)) {
-      cards.push(toSyncSourceCard({ ...raw, printed_name: undefined }, englishCatalogDataOf(line)));
+      cards.push(
+        toSyncSourceCard(
+          { ...raw, printed_name: undefined },
+          withScryfallLandCycles(raw, englishCatalogDataOf(line), landCycleIndex),
+        ),
+      );
       foreignOnlyPrintingCount++;
       continue;
     }
     if (lang && raw.lang !== lang) continue;
-    cards.push(toSyncSourceCard(raw, line));
+    cards.push(toSyncSourceCard(raw, withScryfallLandCycles(raw, line, landCycleIndex)));
   }
 
   addLog(`Scanned ${seen} cards, kept ${cards.length}.`);
@@ -214,13 +222,18 @@ async function fetchOne(id: string, baseUrl: string, lang?: string) {
   if (!res.ok) return { card: null, urls: [`${url} [HTTP ${res.status}]`] };
   const responseText = await res.text();
   const raw = JSON.parse(responseText) as ScryfallBulkCard;
-  const data = isForeignOnlyPrintingInEnglishCatalog(raw, lang)
+  const catalogData = isForeignOnlyPrintingInEnglishCatalog(raw, lang)
     ? englishCatalogDataOf(responseText)
     : withEnglishPrintingCardmarketId(
         raw,
         responseText,
         await englishPrintingCardmarketIdOf(baseUrl, raw),
       );
+  const data = withScryfallLandCycles(
+    raw,
+    catalogData,
+    await loadScryfallLandCycleIndex(apiRoot(baseUrl)),
+  );
   return {
     card: {
       name: raw.name,
