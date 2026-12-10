@@ -34,7 +34,7 @@
   "domains": {
     "heading": "Domains",
     "description": "Give your profile page its own web address.",
-    "planLocked": "Domains are included in the Business plan.",
+    "planLocked": "Custom domains are included in the Business plan.",
     "subdomain": {
       "heading": "Mault address",
       "notPublished": "Publish your profile page to make your subdomain live.",
@@ -91,7 +91,7 @@
     "errors": {
       "forbidden": "Only owners and admins can change domains.",
       "unavailable": "Domains aren't available right now. Publish your profile page and try again.",
-      "planLocked": "Domains are included in the Business plan.",
+      "planLocked": "Custom domains are included in the Business plan.",
       "invalid": "Enter a domain you own, like shop.example.com.",
       "taken": "That domain is already connected to another organization.",
       "limitReached": "Remove a domain before adding another.",

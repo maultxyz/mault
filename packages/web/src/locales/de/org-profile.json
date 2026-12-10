@@ -34,7 +34,7 @@
   "domains": {
     "heading": "Domains",
     "description": "Gib deiner Profilseite eine eigene Webadresse.",
-    "planLocked": "Domains sind im Business-Tarif enthalten.",
+    "planLocked": "Eigene Domains sind im Business-Tarif enthalten.",
     "subdomain": {
       "heading": "Mault-Adresse",
       "notPublished": "Veröffentliche deine Profilseite, damit deine Subdomain erreichbar ist.",
@@ -91,7 +91,7 @@
     "errors": {
       "forbidden": "Nur Inhaber und Admins können Domains ändern.",
       "unavailable": "Domains sind gerade nicht verfügbar. Veröffentliche deine Profilseite und versuche es erneut.",
-      "planLocked": "Domains sind im Business-Tarif enthalten.",
+      "planLocked": "Eigene Domains sind im Business-Tarif enthalten.",
       "invalid": "Gib eine Domain ein, die dir gehört, zum Beispiel shop.example.com.",
       "taken": "Diese Domain ist bereits mit einer anderen Organisation verbunden.",
       "limitReached": "Entferne eine Domain, bevor du eine weitere hinzufügst.",

@@ -43,7 +43,7 @@ export interface OrgStorefrontCatalogFormValues {
 
 export interface OrgDomainSettings {
   canEdit: boolean;
-  isPlanLocked: boolean;
+  customDomainsPlanLocked: boolean;
   subdomain: string | null;
   subdomainRootHostname: string;
   subdomainUrl: string | null;

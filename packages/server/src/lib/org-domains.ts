@@ -238,9 +238,9 @@ export async function loadOrgDomainSettings(
   row: OrgProfileRow | null | undefined,
   canEdit: boolean,
 ): Promise<OrgDomainSettings> {
-  const isPlanLocked = !(await orgHasFeature(tx, orgId, "businessTools"));
+  const customDomainsPlanLocked = !(await orgHasFeature(tx, orgId, "businessTools"));
   const subdomainHostname = orgSubdomainHostnameOf(row);
-  const liveSubdomainHostname = row?.isPublished && !isPlanLocked ? subdomainHostname : null;
+  const liveSubdomainHostname = row?.isPublished ? subdomainHostname : null;
   const domainRows = await loadOrgCustomDomainRows(tx, orgId);
   const catalogs = await liveDomainShopCatalogs(tx, orgId);
   const storefrontCatalogChoices: OrgStorefrontCatalogChoice[] = catalogs.map(({ guid, name }) => ({
@@ -249,7 +249,7 @@ export async function loadOrgDomainSettings(
   }));
   return {
     canEdit,
-    isPlanLocked,
+    customDomainsPlanLocked,
     subdomain: row?.subdomain ?? null,
     subdomainRootHostname: getOrgDomainsRootHostname() ?? "",
     subdomainUrl: liveSubdomainHostname ? orgSubdomainOrigin(liveSubdomainHostname) : null,
@@ -274,9 +274,10 @@ export async function isCustomDomainUsedByOtherOrg(orgId: string, hostname: stri
 async function findStorefrontProfile(hostname: string, root: string) {
   const subdomain = orgSubdomainLabel(hostname, root);
   if (subdomain) {
-    return db.query.orgProfiles.findFirst({
+    const profile = await db.query.orgProfiles.findFirst({
       where: (t, { and, eq }) => and(eq(t.subdomain, subdomain), eq(t.isPublished, true)),
     });
+    return profile ? { ...profile, isCustomDomain: false } : undefined;
   }
   if (isHostnameWithinRoot(hostname, root)) return undefined;
   const [match] = await db
@@ -295,7 +296,7 @@ async function findStorefrontProfile(hostname: string, root: string) {
       ),
     )
     .limit(1);
-  return match;
+  return match ? { ...match, isCustomDomain: true } : undefined;
 }
 
 async function resolveOrgStorefrontUncached(hostname: string): Promise<OrgStorefront | null> {
@@ -304,7 +305,7 @@ async function resolveOrgStorefrontUncached(hostname: string): Promise<OrgStoref
   const profile = await findStorefrontProfile(hostname, root);
   if (!profile) return null;
   if (!isFeatureEnabled("orgDomains", { orgId: profile.orgId, isStaff: false })) return null;
-  if (!(await orgHasFeature(db, profile.orgId, "businessTools"))) return null;
+  if (profile.isCustomDomain && !(await orgHasFeature(db, profile.orgId, "businessTools"))) return null;
   const catalog = await findDomainShopCatalog(db, profile.orgId, profile.domainShopCatalogId);
   return { orgId: profile.orgId, handle: profile.handle, shopCatalogGuid: catalog?.guid ?? null };
 }
@@ -341,7 +342,7 @@ async function loadOrgPublicSiteUncached(tx: Transaction, orgId: string): Promis
     columns: { subdomain: true, isPublished: true, domainShopCatalogId: true },
   });
   const hostname = profile?.isPublished ? orgSubdomainHostnameOf(profile) : null;
-  if (!hostname || !(await orgHasFeature(tx, orgId, "businessTools"))) return null;
+  if (!hostname) return null;
   const catalog = await findDomainShopCatalog(tx, orgId, profile?.domainShopCatalogId ?? null);
   return { origin: orgSubdomainOrigin(hostname), shopCatalogId: catalog?.id ?? null };
 }

@@ -3656,7 +3656,7 @@
       "domains": {
         "heading": "Domaines",
         "description": "Donnez à votre page de profil sa propre adresse web.",
-        "planLocked": "Les domaines sont inclus dans l'offre Business.",
+        "planLocked": "Les domaines personnalisés sont inclus dans l'offre Business.",
         "subdomain": {
           "heading": "Adresse Mault",
           "notPublished": "Publiez votre page de profil pour activer votre sous-domaine.",
@@ -3713,7 +3713,7 @@
         "errors": {
           "forbidden": "Seuls les propriétaires et les admins peuvent modifier les domaines.",
           "unavailable": "Les domaines ne sont pas disponibles pour le moment. Publiez votre page de profil et réessayez.",
-          "planLocked": "Les domaines sont inclus dans l'offre Business.",
+          "planLocked": "Les domaines personnalisés sont inclus dans l'offre Business.",
           "invalid": "Saisissez un domaine qui vous appartient, comme shop.example.com.",
           "taken": "Ce domaine est déjà connecté à une autre organisation.",
           "limitReached": "Retirez un domaine avant d'en ajouter un autre.",

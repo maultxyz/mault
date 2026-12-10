@@ -208,9 +208,6 @@ function OrgProfileDomainsSettings({ domains }: OrgProfileDomainsSectionProps) {
       title={t("settings.orgProfile.domains.heading")}
       description={t("settings.orgProfile.domains.description")}
     >
-      {domains.isPlanLocked ? (
-        <Callout tone="info" title={t("settings.orgProfile.domains.planLocked")} />
-      ) : (
         <>
           <View style={{ gap: SPACING.xs }}>
             <AppText size="sm" weight="medium" accessibilityRole="header">
@@ -225,7 +222,7 @@ function OrgProfileDomainsSettings({ domains }: OrgProfileDomainsSectionProps) {
             )}
             <OrgProfileSubdomainEditor domains={domains} />
           </View>
-          <OrgProfileDomainCatalogPicker domains={domains} />
+          {(!domains.customDomainsPlanLocked || domains.storefrontCatalogChoices.length > 0) ? <OrgProfileDomainCatalogPicker domains={domains} /> : null}
           {domains.customDomainsAvailable ? (
             <View style={{ gap: SPACING.md }}>
               <AppText size="sm" weight="medium" accessibilityRole="header">
@@ -242,7 +239,9 @@ function OrgProfileDomainsSettings({ domains }: OrgProfileDomainsSectionProps) {
                   isRemoving={customDomain.removingGuid === connected.guid}
                 />
               ))}
-              {isAtLimit ? null : (
+              {domains.customDomainsPlanLocked ? (
+                <Callout tone="info" title={t("settings.orgProfile.domains.planLocked")} />
+              ) : isAtLimit ? null : (
                 <View style={{ gap: SPACING.sm }}>
                   <Controller
                     control={customDomain.control}
@@ -283,7 +282,6 @@ function OrgProfileDomainsSettings({ domains }: OrgProfileDomainsSectionProps) {
             </View>
           ) : null}
         </>
-      )}
     </SettingsSection>
   );
 }

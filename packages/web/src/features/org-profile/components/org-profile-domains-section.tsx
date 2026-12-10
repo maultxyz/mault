@@ -35,9 +35,6 @@ function OrgProfileDomainsSettings({ domains }: OrgProfileDomainsSectionProps) {
 
   return (
     <SettingsSection heading={t("domains.heading")} description={t("domains.description")}>
-      {domains.isPlanLocked ? (
-        <Callout variant="info">{t("domains.planLocked")}</Callout>
-      ) : (
         <>
           <div className="flex flex-col gap-2">
             <h3 className="text-sm font-medium">{t("domains.subdomain.heading")}</h3>
@@ -48,7 +45,7 @@ function OrgProfileDomainsSettings({ domains }: OrgProfileDomainsSectionProps) {
             )}
             <OrgProfileSubdomainEditor domains={domains} />
           </div>
-          <OrgProfileDomainCatalogPicker domains={domains} />
+          {(!domains.customDomainsPlanLocked || domains.storefrontCatalogChoices.length > 0) && <OrgProfileDomainCatalogPicker domains={domains} />}
           {domains.customDomainsAvailable && (
             <div className="flex flex-col gap-2">
               <h3 className="text-sm font-medium">{t("domains.custom.heading")}</h3>
@@ -68,7 +65,9 @@ function OrgProfileDomainsSettings({ domains }: OrgProfileDomainsSectionProps) {
                   ))}
                 </ul>
               )}
-              {domains.customDomains.length < domains.maxCustomDomains && (
+              {domains.customDomainsPlanLocked ? (
+                <Callout variant="info">{t("domains.planLocked")}</Callout>
+              ) : domains.customDomains.length < domains.maxCustomDomains && (
                 <form
                   noValidate
                   className="flex flex-col gap-2"
@@ -117,7 +116,6 @@ function OrgProfileDomainsSettings({ domains }: OrgProfileDomainsSectionProps) {
             </div>
           )}
         </>
-      )}
     </SettingsSection>
   );
 }
