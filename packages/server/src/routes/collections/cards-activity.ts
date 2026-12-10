@@ -14,6 +14,7 @@ import {
   requireOrg,
   type AppEnv,
 } from "../../middleware/auth";
+import { dataSectionIsOn } from "../../lib/data-sections";
 import { isUuid } from "./cards-query";
 
 export const collectionCardActivityRoute = new Hono<AppEnv>().get(
@@ -23,10 +24,12 @@ export const collectionCardActivityRoute = new Hono<AppEnv>().get(
   async (c) => {
     const orgId = c.get("orgId");
     const scanId = c.req.param("scanId");
-    const isEnabled = isFeatureEnabled("cardActivity", {
-      orgId,
-      isStaff: await isPlatformStaff(c.get("userId")),
-    });
+    const isEnabled =
+      dataSectionIsOn("changeHistory") &&
+      isFeatureEnabled("cardActivity", {
+        orgId,
+        isStaff: await isPlatformStaff(c.get("userId")),
+      });
     if (!isEnabled || !isUuid(scanId)) return c.json({ success: true, data: null });
     const offset = Math.max(Number.parseInt(c.req.query(CARD_ACTIVITY_OFFSET_PARAM) ?? "", 10) || 0, 0);
     const limit = Math.min(

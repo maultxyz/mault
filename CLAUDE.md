@@ -125,6 +125,7 @@ pnpm + Turborepo, one root `.env`:
 - Mutating routes open their transaction with `auditedQuery(c, (tx, audit) => ...)` (`businessQuery` and `/v1` `auditedApiKeyQuery` build on it) and record in that transaction with `audit.record`/`logActivity(audit, ...)`; background jobs use `automaticAuditRecorder`.
 - Every write to a tracked `collection_cards` field goes through `withCardAudit` (`lib/audit/card-changes.ts`); scan saves skip the snapshots (placement on add passes `null`, re-sort records directly).
 - `audit_log` has no foreign keys and outlives what it describes; only whole-org purges delete it. Configuration history endpoints read it and keep their response shapes.
+- Instance data sections (`lib/data-sections.ts`, admin App settings, flag `dataSectionSwitches`) can switch off change history: the recorder then keeps only `AUDIT_ACTIONS_READ_BY_OTHER_FEATURES`, so an action a feature reads back (limits, reverts, pick runs) joins that list.
 
 ### Caches and in-process state
 

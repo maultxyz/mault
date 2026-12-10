@@ -19,6 +19,13 @@ export const AUDIT_LOG_INSERT_CHUNK_SIZE = 1000;
 
 export const CARD_SELL_PRICE_CHANGED_ACTION = "card.sellPriceChanged";
 
+export const AUDIT_ACTIONS_READ_BY_OTHER_FEATURES: readonly string[] = [
+  CARD_SELL_PRICE_CHANGED_ACTION,
+  "catalog.updated",
+  "order.sortPresetCreated",
+  "order.sorterPickCreated",
+];
+
 export const SHARE_LINK_AUDIT_ACTIONS = {
   created: "shareLink.created",
   revoked: "shareLink.revoked",

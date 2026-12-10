@@ -1,7 +1,8 @@
 import { and, desc, eq, type SQL } from "drizzle-orm";
 import type { Transaction } from "../../db";
 import { auditLog } from "../../db/schema";
-import { AUDIT_LOG_INSERT_CHUNK_SIZE } from "../constants/audit";
+import { AUDIT_ACTIONS_READ_BY_OTHER_FEATURES, AUDIT_LOG_INSERT_CHUNK_SIZE } from "../constants/audit";
+import { dataSectionIsOn } from "../data-sections";
 import type {
   AuditRunner,
   AuditActor,
@@ -29,8 +30,14 @@ function toAuditRow(actor: AuditActor, entry: AuditEntry) {
   };
 }
 
+function entriesWorthKeeping(entries: AuditEntry[]): AuditEntry[] {
+  if (dataSectionIsOn("changeHistory")) return entries;
+  return entries.filter((entry) => AUDIT_ACTIONS_READ_BY_OTHER_FEATURES.includes(entry.action));
+}
+
 export function createAuditRecorder(tx: AuditRunner, actor: AuditActor): AuditRecorder {
-  const recordMany = async (entries: AuditEntry[]) => {
+  const recordMany = async (allEntries: AuditEntry[]) => {
+    const entries = entriesWorthKeeping(allEntries);
     for (let start = 0; start < entries.length; start += AUDIT_LOG_INSERT_CHUNK_SIZE) {
       await tx
         .insert(auditLog)

@@ -9,6 +9,7 @@ import {
 import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { EditingPresetMenu } from "@/features/bins/components/editing-preset-menu";
 import { PresetActionDialogs } from "@/features/bins/components/preset-action-dialogs";
+import { useDataSectionOn } from "@/features/data-sections/api/use-data-section-on";
 import type { PresetDialog } from "@/lib/interfaces/bins";
 import {
   IconClockHour3,
@@ -23,6 +24,7 @@ export function PresetActionsBar() {
   const { t } = useTranslation("bins");
   const { sets, selectedSet, isPresetMutating } = useBinConfigs();
   const [openDialog, setOpenDialog] = useState<PresetDialog | null>(null);
+  const showsChangeHistory = useDataSectionOn("changeHistory");
 
   const actions = [
     {
@@ -37,12 +39,16 @@ export function PresetActionsBar() {
       icon: <IconPencil />,
       disabled: !selectedSet || isPresetMutating,
     },
-    {
-      dialog: "history" as const,
-      label: t("presetSelector.viewHistory"),
-      icon: <IconClockHour3 />,
-      disabled: !selectedSet,
-    },
+    ...(showsChangeHistory
+      ? [
+          {
+            dialog: "history" as const,
+            label: t("presetSelector.viewHistory"),
+            icon: <IconClockHour3 />,
+            disabled: !selectedSet,
+          },
+        ]
+      : []),
     {
       dialog: "delete" as const,
       label: t("presetSelector.deleteSetTitle"),

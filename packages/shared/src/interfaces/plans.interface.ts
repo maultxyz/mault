@@ -1,3 +1,4 @@
+import type { DataSections } from "./app-settings.interface";
 import type { BillingShareLinkLengths } from "./share-link-lengths.interface";
 import type { FeatureFlagKey, ResolvedFeatureFlags } from "./feature-flags.interface";
 import type {
@@ -107,6 +108,7 @@ export interface BillingStatus {
   longShareLinks?: boolean;
   shareLinkLengths?: BillingShareLinkLengths;
   featureFlags?: ResolvedFeatureFlags;
+  dataSections?: DataSections;
 }
 
 export type BillingPlanTableRow =

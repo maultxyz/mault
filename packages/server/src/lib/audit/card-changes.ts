@@ -3,6 +3,7 @@ import { inArray } from "drizzle-orm";
 import type { Transaction } from "../../db";
 import { collectionCards } from "../../db/schema";
 import { CARD_AUDIT_ACTION_PREFIX } from "../constants/audit";
+import { dataSectionIsOn } from "../data-sections";
 import type {
   AuditEntry,
   AuditRecorder,
@@ -160,7 +161,7 @@ export async function withCardAudit<T>(
   mutate: () => Promise<T>,
   sameRowsAsPreviousWrite: CardAuditChain | null = null,
 ): Promise<T> {
-  if (!audit) return mutate();
+  if (!audit || !dataSectionIsOn("changeHistory")) return mutate();
   const before =
     sameRowsAsPreviousWrite?.snapshots ?? (await loadCardAuditSnapshots(tx, scope));
   const result = await mutate();

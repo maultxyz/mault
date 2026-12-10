@@ -354,6 +354,7 @@ export * from "./system-benchmark";
 export * from "./constants/system-benchmark.constant";
 export * from "./interfaces/system-benchmark.interface";
 export * from "./feature-flags";
+export * from "./data-sections";
 export * from "./constants/feature-flags.constant";
 export * from "./interfaces/feature-flags.interface";
 export * from "./schemas/feature-flags.schema";

@@ -1,0 +1,1 @@
+ALTER TABLE "platform_app_settings" ADD COLUMN "disabled_data_sections" text[] DEFAULT '{}'::text[] NOT NULL;

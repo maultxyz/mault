@@ -16,6 +16,7 @@ import { sendDiscordNotification } from "./discord";
 import { invalidateOrgReadCaches } from "./org-read-cache";
 import type { DeviceAlertInput } from "./interfaces/business";
 import type { MatchedScanStatsRecord } from "./interfaces/matched-scan-stats";
+import { dataSectionIsOn } from "./data-sections";
 import { matchedScanStatsInsert, recordMatchedScanStats } from "./scan-stats";
 import { emitSorterAlertWebhook } from "./webhooks/events";
 
@@ -83,8 +84,9 @@ export async function raiseDeviceAlert(input: DeviceAlertInput): Promise<void> {
 export async function recordDeviceSorted(
   orgId: string,
   deviceGuid: string | null | undefined,
-  matchedScan?: MatchedScanStatsRecord,
+  sortedScan?: MatchedScanStatsRecord,
 ): Promise<void> {
+  const matchedScan = dataSectionIsOn("scanStats") ? sortedScan : undefined;
   if (!deviceGuid) {
     if (matchedScan) await recordMatchedScanStats(matchedScan);
     return;

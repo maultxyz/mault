@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { db, type Transaction } from "../db";
 import { platformAppSettings } from "../db/schema";
 import { PLATFORM_APP_SETTINGS_ID } from "./constants/app-settings";
+import { rememberStoredDataSections } from "./data-sections";
 
 let cachedLimits: AppLimits = DEFAULT_APP_LIMITS;
 
@@ -18,6 +19,7 @@ export async function refreshAppLimits(): Promise<AppLimits> {
     ? appLimitsSchema.safeParse({ storageLocationsPerOrg: row.storageLocationsPerOrg })
     : null;
   cachedLimits = parsed?.success ? parsed.data : DEFAULT_APP_LIMITS;
+  rememberStoredDataSections(row?.disabledDataSections ?? []);
   return cachedLimits;
 }
 

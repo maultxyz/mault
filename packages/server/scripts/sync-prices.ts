@@ -1,5 +1,7 @@
 import "../src/lib/console-timestamps";
 import { pool } from "../src/db";
+import { refreshAppLimits } from "../src/lib/app-limits";
+import { refreshFeatureFlags } from "../src/lib/feature-flags";
 import { refreshCardPrices } from "../src/lib/card-price-refresh";
 import { cardPriceRefreshScope } from "../src/lib/card-price-refresh-scope";
 import type { PriceSourceChanges } from "../src/lib/interfaces/card-price-refresh-scope";
@@ -220,7 +222,8 @@ async function run(): Promise<boolean> {
   return ok;
 }
 
-(refreshOnly ? refresh() : run())
+Promise.all([refreshFeatureFlags(), refreshAppLimits()])
+  .then(() => (refreshOnly ? refresh() : run()))
   .then((ok) => {
     process.exitCode = ok ? 0 : 1;
   })

@@ -783,6 +783,51 @@
       }
     }
   },
+  "dataSections": {
+    "heading": "Données et stockage",
+    "description": "Désactivez les parties de l'app dont ce serveur n'a pas besoin pour enregistrer moins de données dans la base. Utile avec les petites offres de base de données comme l'offre gratuite de Neon. Une section désactivée n'enregistre plus de nouvelles données et est masquée sur le web et dans l'app mobile. Les données déjà enregistrées restent jusqu'à ce que vous les supprimiez.",
+    "clearStarted": "Suppression des données enregistrées. Elle se fait en arrière-plan et peut prendre quelques minutes.",
+    "clearFailed": "Impossible de lancer la suppression des données enregistrées.",
+    "clearConfirmLabel": "Supprimer",
+    "sections": {
+      "scanPhotos": {
+        "label": "Photos de scan",
+        "description": "Conserve la photo de chaque carte scannée, recto et verso, pour vérifier les scans. Sans stockage d'objets, ces photos sont enregistrées dans la base et occupent le plus de place. Désactivé, les cartes affichent leur image du catalogue et les scans non reconnus n'ont pas de photo.",
+        "clear": "Supprimer les photos de scan enregistrées",
+        "clearConfirm": "Toutes les photos de scan enregistrées sont supprimées, y compris celles des scans non reconnus. Cette action est irréversible."
+      },
+      "scanDiagnostics": {
+        "label": "Diagnostics de scan",
+        "description": "Conserve les détails techniques de l'identification de chaque carte, pour dépanner la reconnaissance. Désactivé, les nouveaux scans n'ont pas de diagnostics.",
+        "clear": "Supprimer les diagnostics enregistrés",
+        "clearConfirm": "Les diagnostics sont retirés de tous les scans enregistrés. Cette action est irréversible."
+      },
+      "changeHistory": {
+        "label": "Historique des modifications",
+        "description": "Journalise les modifications des cartes, des préréglages, de l'étalonnage et de l'activité commerciale, avec les vues d'historique et les restaurations. Désactivé, les vues d'historique, l'activité des cartes et le rapport du personnel sont masqués. Les changements de prix issus d'une réévaluation restent enregistrés pour pouvoir l'annuler.",
+        "clear": "Supprimer l'historique des modifications enregistré",
+        "clearConfirm": "L'historique des modifications de toutes les organisations est supprimé, sauf les changements de prix issus d'une réévaluation. Cette action est irréversible."
+      },
+      "priceHistory": {
+        "label": "Historique des prix",
+        "description": "Enregistre chaque jour le prix du marché de chaque carte pour les graphiques et l'évolution des prix. Désactivé, les graphiques de prix sont masqués et les prix actuels continuent d'être mis à jour.",
+        "clear": "Supprimer l'historique des prix enregistré",
+        "clearConfirm": "Tous les prix quotidiens enregistrés sont supprimés. Les prix actuels sont conservés. Cette action est irréversible."
+      },
+      "scanStats": {
+        "label": "Statistiques de scan",
+        "description": "Conserve un enregistrement par scan pour le rapport du personnel, les classements et les indicateurs d'administration. Désactivé, le rapport du personnel est masqué. Les limites de scan continuent de fonctionner.",
+        "clear": "Supprimer les statistiques de scan enregistrées",
+        "clearConfirm": "Tous les enregistrements par scan sont supprimés, les classements et indicateurs d'administration repartent de zéro. Cette action est irréversible."
+      },
+      "restorableDeletes": {
+        "label": "Suppression réversible",
+        "description": "Conserve les éléments supprimés pendant une semaine pour que l'équipe puisse les restaurer. Désactivé, les éléments supprimés sont effacés définitivement environ 30 secondes après leur suppression.",
+        "clear": "Effacer les éléments supprimés maintenant",
+        "clearConfirm": "Tout ce qui a été supprimé la semaine dernière est effacé définitivement et ne peut plus être restauré. Cette action est irréversible."
+      }
+    }
+  },
   "featureHighlights": {
     "heading": "Nouveautés",
     "description": "Présentations de fonctionnalités affichées à chaque personne après la connexion : une carte sur ordinateur, une feuille sur téléphone. Les nouveautés de version sont livrées avec l'app et n'apparaissent pas ici.",
@@ -1050,6 +1095,10 @@
       "cardLanguageRules": {
         "name": "Règles de tri par langue",
         "description": "Ajoute une condition Langue aux règles de tri, pour envoyer les cartes dans un bac par langue (par exemple anglais, français et japonais). La langue vient de la carte reconnue, donc la collection doit avoir Reconnaître les cartes dans toutes les langues activé. Fonctionne sur l'application web, l'application mobile et les hôtes Raspberry Pi."
+      },
+      "dataSectionSwitches": {
+        "name": "Interrupteurs des données et du stockage",
+        "description": "Ajoute une section Données et stockage à la page d'administration Paramètres de l'app (web sur ordinateur). Les admins peuvent y désactiver les photos de scan, les diagnostics de scan, l'historique des modifications, l'historique des prix, les statistiques de scan ou la suppression réversible pour tout le serveur afin d'économiser l'espace de la base de données. Tant que ce flag est désactivé, toutes les sections restent actives."
       }
     }
   },

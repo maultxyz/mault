@@ -2296,6 +2296,7 @@ export const platformShareLinkSettings = pgTable("platform_share_link_settings",
 export const platformAppSettings = pgTable("platform_app_settings", {
   id: text("id").primaryKey(),
   storageLocationsPerOrg: integer("storage_locations_per_org").notNull(),
+  disabledDataSections: text("disabled_data_sections").array().notNull().default(sql`'{}'::text[]`),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 

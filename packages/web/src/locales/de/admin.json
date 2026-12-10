@@ -783,6 +783,51 @@
       }
     }
   },
+  "dataSections": {
+    "heading": "Daten und Speicher",
+    "description": "Schalte Teile der App aus, die dieser Server nicht braucht, damit weniger in der Datenbank gespeichert wird. Hilfreich bei kleinen Datenbanktarifen wie dem kostenlosen Neon-Tarif. Ein ausgeschalteter Bereich speichert keine neuen Daten mehr und wird im Web und in der Mobile-App ausgeblendet. Bereits gespeicherte Daten bleiben, bis du sie löschst.",
+    "clearStarted": "Die gespeicherten Daten werden gelöscht. Das läuft im Hintergrund und kann einige Minuten dauern.",
+    "clearFailed": "Das Löschen der gespeicherten Daten konnte nicht gestartet werden.",
+    "clearConfirmLabel": "Löschen",
+    "sections": {
+      "scanPhotos": {
+        "label": "Scanfotos",
+        "description": "Speichert das Kamerafoto jeder gescannten Karte, Vorder- und Rückseite, zum Prüfen von Scans. Ohne Objektspeicher liegen diese Fotos in der Datenbank und belegen den meisten Platz. Wenn aus, zeigen Karten ihr Katalogbild und nicht erkannte Scans haben kein Foto.",
+        "clear": "Gespeicherte Scanfotos löschen",
+        "clearConfirm": "Alle gespeicherten Scanfotos werden gelöscht, auch die von nicht erkannten Scans. Das lässt sich nicht rückgängig machen."
+      },
+      "scanDiagnostics": {
+        "label": "Scandiagnosen",
+        "description": "Speichert die technischen Details, wie jede Karte erkannt wurde, zur Fehlersuche bei der Erkennung. Wenn aus, haben neue Scans keine Diagnosen.",
+        "clear": "Gespeicherte Scandiagnosen löschen",
+        "clearConfirm": "Die Diagnosen werden aus allen gespeicherten Scans entfernt. Das lässt sich nicht rückgängig machen."
+      },
+      "changeHistory": {
+        "label": "Änderungsverlauf",
+        "description": "Protokolliert Änderungen an Karten, Presets, Kalibrierung und Geschäftsaktivitäten, mit Verlaufsansichten und Wiederherstellung. Wenn aus, sind Verlaufsansichten, Kartenaktivität und der Mitarbeiterbericht ausgeblendet. Preisänderungen durch Neubepreisung bleiben gespeichert, damit sich eine Neubepreisung rückgängig machen lässt.",
+        "clear": "Gespeicherten Änderungsverlauf löschen",
+        "clearConfirm": "Der Änderungsverlauf aller Organisationen wird gelöscht, außer Preisänderungen durch Neubepreisung. Das lässt sich nicht rückgängig machen."
+      },
+      "priceHistory": {
+        "label": "Preisverlauf",
+        "description": "Speichert täglich den Marktpreis jeder Karte für Preisdiagramme und Preisbewegungen. Wenn aus, sind Preisdiagramme ausgeblendet und aktuelle Preise werden weiter aktualisiert.",
+        "clear": "Gespeicherten Preisverlauf löschen",
+        "clearConfirm": "Alle gespeicherten Tagespreise werden gelöscht. Aktuelle Preise bleiben erhalten. Das lässt sich nicht rückgängig machen."
+      },
+      "scanStats": {
+        "label": "Scanstatistiken",
+        "description": "Speichert einen Eintrag pro Scan für den Mitarbeiterbericht, Bestenlisten und Admin-Kennzahlen. Wenn aus, ist der Mitarbeiterbericht ausgeblendet. Scanlimits funktionieren weiter.",
+        "clear": "Gespeicherte Scanstatistiken löschen",
+        "clearConfirm": "Alle Einträge pro Scan werden gelöscht, Bestenlisten und Admin-Kennzahlen beginnen von vorn. Das lässt sich nicht rückgängig machen."
+      },
+      "restorableDeletes": {
+        "label": "Wiederherstellbares Löschen",
+        "description": "Bewahrt gelöschte Elemente eine Woche lang auf, damit das Team sie wiederherstellen kann. Wenn aus, werden gelöschte Elemente etwa 30 Sekunden nach dem Löschen endgültig entfernt.",
+        "clear": "Gelöschte Elemente jetzt entfernen",
+        "clearConfirm": "Alles, was in der letzten Woche gelöscht wurde, wird endgültig entfernt und lässt sich nicht mehr wiederherstellen. Das lässt sich nicht rückgängig machen."
+      }
+    }
+  },
   "featureHighlights": {
     "heading": "Neuigkeiten",
     "description": "Hinweise auf neue Funktionen, die jede Person nach der Anmeldung sieht: als Karte am Desktop und als Blatt auf Smartphones. Release-Hinweise kommen mit der App und erscheinen hier nicht.",
@@ -1050,6 +1095,10 @@
       "cardLanguageRules": {
         "name": "Sortierregeln nach Sprache",
         "description": "Fügt Sortierregeln eine Bedingung Sprache hinzu, damit Karten je Sprache in ein eigenes Fach gehen (zum Beispiel Englisch, Französisch und Japanisch). Die Sprache stammt von der erkannten Karte, daher muss in der Sammlung Karten in allen Sprachen erkennen aktiviert sein. Funktioniert in der Web-App, der mobilen App und auf Raspberry-Pi-Hosts."
+      },
+      "dataSectionSwitches": {
+        "name": "Schalter für Daten und Speicher",
+        "description": "Fügt der Admin-Seite App-Einstellungen (Desktop-Web) den Bereich Daten und Speicher hinzu. Dort schalten Admins Scanfotos, Scandiagnosen, Änderungsverlauf, Preisverlauf, Scanstatistiken oder wiederherstellbares Löschen für den ganzen Server aus, um Datenbankspeicher zu sparen. Solange dieses Flag aus ist, bleiben alle Bereiche an."
       }
     }
   },

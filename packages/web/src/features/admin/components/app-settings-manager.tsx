@@ -12,6 +12,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useAppSettingsDraft } from "@/features/admin/api/use-app-settings-draft";
+import { DataSectionSwitches } from "@/features/admin/components/data-section-switches";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { SHARE_LINK_LENGTH_OPTION_FIELDS } from "@/lib/constants/admin";
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 import { STORAGE_LOCATIONS_PER_ORG_MAX } from "@magic-vault/shared";
@@ -23,7 +25,9 @@ import { useTranslation } from "react-i18next";
 export function AppSettingsManager() {
   const { t } = useTranslation("admin");
   const idPrefix = useId();
-  const { form, isLoading, isError, refetch, save, restoreDefaults } = useAppSettingsDraft();
+  const { form, isLoading, isError, refetch, save, restoreDefaults, savedDataSections } =
+    useAppSettingsDraft();
+  const showsDataSectionSwitches = useFeatureFlag("dataSectionSwitches");
   const { isDirty, isSubmitting, errors } = form.formState;
 
   if (isError) {
@@ -146,6 +150,13 @@ export function AppSettingsManager() {
           )}
         />
       </SettingsSection>
+      {showsDataSectionSwitches && (
+        <DataSectionSwitches
+          form={form}
+          savedDataSections={savedDataSections}
+          onRestoreDefaults={() => restoreDefaults("dataSections")}
+        />
+      )}
       <SaveBar
         show={isDirty}
         onSave={() => void save()}

@@ -24,6 +24,7 @@ import {
 } from "../lib/org-read-cache";
 import { parsePreviewPlan, planPreviewStorage } from "../lib/plan-preview";
 import { findOrgAccessLock } from "../lib/org-access-lock";
+import { purgeDeletedItemsSoonWhenDeletesArePermanent } from "../lib/permanent-deletes";
 import {
   ORG_ACCESS_LOCK_HTTP_STATUS,
   PLAN_PREVIEW_HEADER,
@@ -303,6 +304,7 @@ function createRequireOrg({
           invalidateOrgCardReadCaches(orgId);
         } else {
           invalidateOrgReadCaches(orgId);
+          purgeDeletedItemsSoonWhenDeletesArePermanent();
         }
       }
     }

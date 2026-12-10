@@ -783,6 +783,51 @@
       }
     }
   },
+  "dataSections": {
+    "heading": "Data and storage",
+    "description": "Turn off parts of the app this server doesn't need, so less is saved to the database. Useful on small database plans such as the Neon free tier. Turning a section off stops it saving new data and hides it on the web and in the mobile app. Data already saved stays until you delete it.",
+    "clearStarted": "Deleting the stored data. This runs in the background and can take a few minutes.",
+    "clearFailed": "Couldn't start deleting the stored data.",
+    "clearConfirmLabel": "Delete",
+    "sections": {
+      "scanPhotos": {
+        "label": "Scan photos",
+        "description": "Keeps the camera photo of every scanned card, front and back, for reviewing scans. Without object storage these photos are saved in the database and take up the most space. When off, cards show their catalog image and unmatched scans have no photo.",
+        "clear": "Delete stored scan photos",
+        "clearConfirm": "Every saved scan photo is deleted, including photos of unmatched scans. This can't be undone."
+      },
+      "scanDiagnostics": {
+        "label": "Scan diagnostics",
+        "description": "Keeps the technical details of how each card was identified, used to troubleshoot matching. When off, new scans have no diagnostics.",
+        "clear": "Delete stored scan diagnostics",
+        "clearConfirm": "Diagnostics are removed from every saved scan. This can't be undone."
+      },
+      "changeHistory": {
+        "label": "Change history",
+        "description": "Keeps a log of changes to cards, presets, calibration and business activity, with history views and rollbacks. When off, history views, card activity and the staff report are hidden. Price changes from repricing are still kept so a reprice can be undone.",
+        "clear": "Delete stored change history",
+        "clearConfirm": "The change history of every organization is deleted, except price changes from repricing. This can't be undone."
+      },
+      "priceHistory": {
+        "label": "Price history",
+        "description": "Records each card's market price every day for price charts and price movement. When off, price charts are hidden and current prices still update.",
+        "clear": "Delete stored price history",
+        "clearConfirm": "Every recorded daily price is deleted. Current prices are kept. This can't be undone."
+      },
+      "scanStats": {
+        "label": "Scan statistics",
+        "description": "Keeps one record per scan for the staff report, leaderboards and admin metrics. When off, the staff report is hidden. Scan limits keep working.",
+        "clear": "Delete stored scan statistics",
+        "clearConfirm": "Every per-scan record is deleted, so leaderboards and admin metrics start over. This can't be undone."
+      },
+      "restorableDeletes": {
+        "label": "Restorable deletes",
+        "description": "Keeps deleted items for a week so staff can restore them. When off, deleted items are removed for good about 30 seconds after they're deleted.",
+        "clear": "Remove deleted items now",
+        "clearConfirm": "Everything deleted in the last week is removed for good and can no longer be restored. This can't be undone."
+      }
+    }
+  },
   "featureHighlights": {
     "heading": "What's new",
     "description": "Feature highlights shown to every user after sign-in, in a card on desktop and a sheet on phones. Release highlights ship with the app and don't appear here.",
@@ -1050,6 +1095,10 @@
       "cardLanguageRules": {
         "name": "Language sorting rules",
         "description": "Adds a Language condition to sorting rules, so cards can go to a bin per language (for example English, French and Japanese). The language comes from the matched card, so the collection needs Match cards in every language turned on. Works on the web app, the mobile app and Raspberry Pi hosts."
+      },
+      "dataSectionSwitches": {
+        "name": "Data and storage switches",
+        "description": "Adds a Data and storage section to the admin App settings page (desktop web), where admins turn off scan photos, scan diagnostics, change history, price history, scan statistics or restorable deletes for the whole server to save database space. While this flag is off, every section stays on."
       }
     }
   },
