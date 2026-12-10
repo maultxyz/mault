@@ -522,14 +522,16 @@
       "ambiguous": "Ambigu",
       "empty_index": "Non synchronisé",
       "no_consensus": "Instable",
-      "lookup_failed": "Échec du chargement"
+      "lookup_failed": "Échec du chargement",
+      "card_back": "Face cachée"
     },
     "reasonHints": {
       "too_far": "La carte la plus proche dépassait la distance limite. Si la bonne carte figure ci-dessous, la limite est peut-être trop stricte. Sinon, la carte n'est peut-être pas synchronisée ou la photo est de mauvaise qualité.",
       "ambiguous": "Deux cartes différentes étaient presque aussi proches l'une que l'autre, aucune n'a donc été choisie.",
       "empty_index": "Aucune carte n'est encore synchronisée pour ce jeu et cette langue. Lance une synchronisation depuis l'administration.",
       "no_consensus": "Les tentatives de scan ne concordaient pas, le nombre de résultats identiques requis n'a donc pas été atteint. Vérifie l'éclairage, la netteté et le mouvement de la carte.",
-      "lookup_failed": "Une carte a été reconnue, mais ses détails n'ont pas pu être chargés."
+      "lookup_failed": "Une carte a été reconnue, mais ses détails n'ont pas pu être chargés.",
+      "card_back": "Le scan ressemblait au dos des cartes de ce jeu, la recherche s'est donc arrêtée tôt. Retournez la carte et scannez-la à nouveau."
     },
     "candidates": "Cartes les plus proches (limite {{threshold}})",
     "runnerUp": "Trop proche de {{name}} à {{distance}}",

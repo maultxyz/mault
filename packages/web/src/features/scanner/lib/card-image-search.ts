@@ -41,6 +41,7 @@ import {
   searchScanOrientations,
   identifyScanImage,
   identifyScanWithConsensus,
+  imageResultWithParallelText,
   hasCardMatch,
   requestIdentifyWithRetries,
   resolveCardSearchMatches,
@@ -347,7 +348,7 @@ async function runCardImageSearch(
             undefined,
             printingMarksFor(orientation),
           );
-          const [result, textResult] = await Promise.all([
+          const [result, textResult] = await imageResultWithParallelText(
             requestIdentifyWithRetries(() =>
               searchByVector(vectorFormData, IDENTIFY_REQUEST_OPTIONS),
             ).then((imageResult) => {
@@ -355,7 +356,7 @@ async function runCardImageSearch(
               return imageResult;
             }),
             readsTextWithImage ? readText(orientation, embedding) : undefined,
-          ]);
+          );
           return {
             canvas: oriented,
             orientation,
@@ -529,6 +530,7 @@ export async function searchCardImageWithConsensus(
     },
     (attempt) => attempt.card,
     matchesNeeded,
+    (attempt) => attempt.noMatchReason,
   );
   return toScanOutcome(
     { ...result.attempt, card: result.card },

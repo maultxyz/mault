@@ -11,6 +11,7 @@ import {
   getDefaultCardDewarpContour,
   identifyScanImage,
   identifyScanWithConsensus,
+  imageResultWithParallelText,
   resolveCardSearchMatches,
   rotateRgba180,
   type CardContour,
@@ -128,7 +129,7 @@ async function attemptOnce(
       const pixels =
         orientation === "rotated" ? rotateRgba180(dewarped) : dewarped;
       const embedding = await embedCard(pixels);
-      const [result, textResult] = await Promise.all([
+      const [result, textResult] = await imageResultWithParallelText(
         searchByVector(
           embedding,
           options.scope,
@@ -145,7 +146,7 @@ async function attemptOnce(
         options.ocrMode === "every-scan" && cardContour
           ? readText(orientation, embedding)
           : undefined,
-      ]);
+      );
       return { pixels, orientation, embedding, result, textResult };
     },
     readText: async (candidate) => {
@@ -229,6 +230,7 @@ export async function identifyCard(
     () => attemptOnce(capture, options, scanRegion),
     (attempt) => attempt.card,
     options.matchesNeeded,
+    (attempt) => attempt.noMatchReason,
   );
   return toOutcome(
     { ...result.attempt, card: result.card },

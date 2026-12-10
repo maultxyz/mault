@@ -1042,6 +1042,10 @@
       "gameSortCollections": {
         "name": "Sammlungen nach Spiel sortieren",
         "description": "Fügt den Sammlungstyp Alle Spiele hinzu, der Karten in der Web-App und der mobilen App nur nach Spiel in Fächer sortiert, ohne sie zu identifizieren oder zu speichern."
+      },
+      "cardBackDetection": {
+        "name": "Kartenrückseiten erkennen",
+        "description": "Erkennt verdeckt liegende Karten anhand der Rückseitenfotos, die das Team für jedes Spiel hochlädt, damit sie die vollständige Suche und Texterkennung überspringen und sofort als nicht erkannt gelten, in der Web-App, der mobilen App und auf Raspberry-Pi-Hosts."
       }
     }
   },

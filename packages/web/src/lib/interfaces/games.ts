@@ -26,6 +26,10 @@ export interface GameEditorProps {
   game: Game | null;
 }
 
+export interface GameCardBackSectionProps {
+  game: Game;
+}
+
 export interface JsonNodeProps {
   path: string;
   keyName: string;

@@ -674,6 +674,7 @@ async function matchUntilConsensus(
       },
       (attempt) => attempt.resolved.card,
       context.matchesNeeded,
+      (attempt) => attempt.resolved.noMatchReason,
     );
     if (outcome.card && outcome.attempt.detection.cardDetected)
       session.lastMatchedOrientation = outcome.attempt.orientation;

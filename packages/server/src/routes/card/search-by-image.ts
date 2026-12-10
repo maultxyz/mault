@@ -12,7 +12,9 @@ import {
 import { findGameOnlyMatch } from "./game-only-match";
 import { sendDiscordNotification } from "../../lib/discord";
 import { vectorizeCardImage } from "../../lib/vectorize";
+import { findCardBack } from "../../lib/card-backs";
 import {
+  isPlatformStaff,
   markRequestAsReadOnly,
   requireAuth,
   requireOrg,
@@ -68,9 +70,21 @@ export const searchByImageRoute = new Hono<AppEnv>().post(
       );
     }
 
+    const audience = {
+      orgId: c.get("orgId"),
+      isStaff: await isPlatformStaff(c.get("userId")),
+    };
+
     if (await resolveCollectionSortsByGame(c.get("jwtClaims"), collectionGuid)) {
+      const gameKeys = parseMatchGameKeys(body["matchGameKeys"]);
       return c.json(
-        await findGameOnlyMatch(parseMatchGameKeys(body["matchGameKeys"]), embeddings),
+        (await findCardBack({
+          gameKeys,
+          lang: null,
+          embedding: embeddings.embedding,
+          includesEmbedding: true,
+          audience,
+        })) ?? (await findGameOnlyMatch(gameKeys, embeddings)),
       );
     }
     const resolved = await resolveGameKeyAndLang(
@@ -87,6 +101,14 @@ export const searchByImageRoute = new Hono<AppEnv>().post(
       resolved,
       parseMatchGameKeys(body["matchGameKeys"]),
     );
+    const cardBack = await findCardBack({
+      gameKeys: scopes.map((scope) => scope.gameKey),
+      lang: resolved.lang,
+      embedding: embeddings.embedding,
+      includesEmbedding: true,
+      audience,
+    });
+    if (cardBack) return c.json(cardBack);
     const preferredSetCodes = parsePreferredSetCodes(body);
 
     const printedLanguageCode = await printedLanguageCodeFromImageBuffer(

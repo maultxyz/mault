@@ -28,7 +28,10 @@ import {
   toGameInput,
 } from "@/features/admin/api/games-form";
 import { CardsTypedConfirmPanel } from "@/features/admin/components/cards-typed-confirm-panel";
+import { GamesCardBackSection } from "@/features/admin/components/games-card-back-section";
 import { GamesFieldDefinitionCard } from "@/features/admin/components/games-field-definition-card";
+import { billingQueryOptions } from "@/features/org/api/billing";
+import { useActiveOrgId } from "@/hooks/use-org";
 import { gamesQueryOptions } from "@/features/games/api/games";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { GAME_EDITOR_VALIDATION_KEYS } from "@/lib/constants/admin-cards";
@@ -59,6 +62,8 @@ export function GamesEditor({ game }: GamesEditorProps) {
   } = form;
   const fieldDefinitions = useFieldArray({ control, name: "fieldDefinitions" });
   const sources = useQuery(syncSourcesQueryOptions);
+  const billing = useQuery(billingQueryOptions(useActiveOrgId()));
+  const isCardBackDetectionEnabled = billing.data?.featureFlags?.cardBackDetection === true;
   const [keySheetOpen, setKeySheetOpen] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [exit, setExit] = useState<GamesEditorExit | null>(null);
@@ -243,6 +248,8 @@ export function GamesEditor({ game }: GamesEditorProps) {
             />
           </Surface>
         </SettingsSection>
+
+        {game && isCardBackDetectionEnabled ? <GamesCardBackSection game={game} /> : null}
 
         <SettingsSection title={t("admin.cards.fields.heading")} description={t("admin.cards.fields.description")}>
           <View style={{ gap: SPACING.md }}>

@@ -1042,6 +1042,10 @@
       "gameSortCollections": {
         "name": "Sort by game collections",
         "description": "Adds an All games collection type that only sorts cards into bins by game, on the web app and the mobile app, without identifying or saving cards."
+      },
+      "cardBackDetection": {
+        "name": "Card back detection",
+        "description": "Recognizes face-down cards from the card back photos staff upload on each game, so they skip the full search and text reading and are marked unmatched right away, on the web app, the mobile app and Raspberry Pi hosts."
       }
     }
   },
