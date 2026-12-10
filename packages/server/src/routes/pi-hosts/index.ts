@@ -27,6 +27,7 @@ import {
 } from "../../lib/pi-hosts";
 import {
   disconnectPiLinkDevice,
+  renameLinkedPi,
   sendPiLinkCommand,
   withPiHostLiveStatus,
 } from "../../lib/pi-link-relay";
@@ -91,6 +92,7 @@ export const piHostsRouter = new Hono<AppEnv>()
       renamePiHost(tx, orgId, guid, parsed.data.name),
     );
     if (!renamed) return c.json({ success: false, message: "Pi not found." }, 404);
+    renameLinkedPi(guid, parsed.data.name);
     return c.json({ success: true });
   })
   .delete("/:guid", requireAuth, rejectAccountChangesWhileImpersonating, requireOrg, async (c) => {

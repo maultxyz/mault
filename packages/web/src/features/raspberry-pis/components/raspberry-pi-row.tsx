@@ -1,19 +1,15 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useCollections } from "@/features/collections/api/use-collections";
-import { useRaspberryPiCamera } from "@/features/raspberry-pis/api/use-raspberry-pi-camera";
 import { useRaspberryPiScan } from "@/features/raspberry-pis/api/use-raspberry-pis";
-import { RaspberryPiStartDialog } from "@/features/raspberry-pis/components/raspberry-pi-start-dialog";
 import { RaspberryPiUpdateStatus } from "@/features/raspberry-pis/components/raspberry-pi-update-status";
 import { formatShortDate } from "@/lib/format";
 import { RASPBERRY_PI_STATUS_BADGE_VARIANTS } from "@/lib/constants/raspberry-pis";
 import type { RaspberryPiRowProps } from "@/lib/interfaces/raspberry-pis";
 import { piHostScanControls } from "@magic-vault/shared";
 import {
-  IconCamera,
   IconCpu,
   IconHandStop,
   IconPlayerPause,
@@ -21,7 +17,6 @@ import {
   IconPlayerStop,
   IconPlayerTrackNext,
 } from "@tabler/icons-react";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export function RaspberryPiRow({ host, canManage, onRemove, onRename }: RaspberryPiRowProps) {
@@ -30,9 +25,6 @@ export function RaspberryPiRow({ host, canManage, onRemove, onRename }: Raspberr
   const scan = useRaspberryPiScan(host.guid);
   const controls = piHostScanControls(host);
   const scanState = host.scanState;
-  const [isStarting, setIsStarting] = useState(false);
-  const [isWatchingCamera, setIsWatchingCamera] = useState(false);
-  const camera = useRaspberryPiCamera(host.guid, isWatchingCamera && host.connected);
   const autoFeedId = `raspberry-pi-auto-feed-${host.guid}`;
   const isBusy = scan.isPending;
   const isActive = controls.canPause || controls.canResume;
@@ -85,29 +77,6 @@ export function RaspberryPiRow({ host, canManage, onRemove, onRename }: Raspberr
         </div>
       )}
 
-      {isWatchingCamera && host.connected && (
-        <div className="overflow-hidden rounded-lg bg-muted">
-          {camera.isUnavailable ? (
-            <p className="p-3 text-xs text-foreground/70" role="alert">
-              {t("raspberryPis.cameraUnavailable")}
-            </p>
-          ) : camera.frame ? (
-            <img
-              src={camera.frame}
-              alt={t("raspberryPis.cameraAlt", { name: host.name })}
-              className="aspect-video w-full object-contain"
-            />
-          ) : (
-            <>
-              <Skeleton className="aspect-video w-full" />
-              <p className="sr-only" role="status">
-                {t("raspberryPis.cameraWaiting")}
-              </p>
-            </>
-          )}
-        </div>
-      )}
-
       {isActive && scanState && (
         <Field orientation="horizontal" className="max-w-sm">
           <FieldLabel htmlFor={autoFeedId}>{t("raspberryPis.autoFeedLabel")}</FieldLabel>
@@ -121,12 +90,6 @@ export function RaspberryPiRow({ host, canManage, onRemove, onRename }: Raspberr
       )}
 
       <div className="flex flex-wrap gap-1.5">
-        {controls.canStart && (
-          <Button type="button" onClick={() => setIsStarting(true)}>
-            <IconPlayerPlay />
-            {t("raspberryPis.start")}
-          </Button>
-        )}
         {controls.canPause && (
           <Button
             type="button"
@@ -181,17 +144,6 @@ export function RaspberryPiRow({ host, canManage, onRemove, onRename }: Raspberr
             {t("raspberryPis.emergencyStop")}
           </Button>
         )}
-        {host.connected && (
-          <Button
-            type="button"
-            variant={isWatchingCamera ? "selected" : "outline"}
-            aria-pressed={isWatchingCamera}
-            onClick={() => setIsWatchingCamera((watching) => !watching)}
-          >
-            <IconCamera />
-            {t("raspberryPis.camera")}
-          </Button>
-        )}
         {canManage && (
           <>
             <Button type="button" variant="ghost" onClick={() => onRename(host)}>
@@ -203,8 +155,6 @@ export function RaspberryPiRow({ host, canManage, onRemove, onRename }: Raspberr
           </>
         )}
       </div>
-
-      <RaspberryPiStartDialog host={host} open={isStarting} onOpenChange={setIsStarting} />
     </div>
   );
 }

@@ -4,7 +4,6 @@ import type {
   PiHostSummary,
   PiLinkLocalStatusResponse,
   PiScanSessionSettingsBody,
-  PiScanSessionStartBody,
 } from "@magic-vault/shared";
 
 export interface RaspberryPiList {
@@ -22,12 +21,6 @@ export interface RaspberryPiRowProps {
 export interface RaspberryPiUpdateStatusProps {
   host: PiHostSummary;
   canManage: boolean;
-}
-
-export interface RaspberryPiStartDialogProps {
-  host: PiHostSummary;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
 }
 
 export interface RenameRaspberryPiDialogProps {
@@ -60,7 +53,6 @@ export interface PiLinkSetupLinkedProps {
 }
 
 export type RaspberryPiScanRequest =
-  | { kind: "start"; body: PiScanSessionStartBody }
   | { kind: "settings"; body: PiScanSessionSettingsBody }
   | { kind: "stop" }
   | { kind: "action"; action: PiHostScanAction };

@@ -1,27 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { AccessibilityInfo, Image, View } from "react-native";
+import { AccessibilityInfo, View } from "react-native";
 import { piHostScanControls } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Surface } from "@/components/ui/surface";
 import { SwitchRow } from "@/components/ui/switch-row";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
-import { useRaspberryPiCamera } from "@/features/raspberry-pis/api/use-raspberry-pi-camera";
 import { useRaspberryPiScan } from "@/features/raspberry-pis/api/use-raspberry-pis";
 import { RaspberryPiUpdateStatus } from "@/features/raspberry-pis/components/raspberry-pi-update-status";
 import { useActiveOrgId } from "@/hooks/use-org";
-import { RADIUS, SPACING } from "@/lib/constants/theme";
-import {
-  RASPBERRY_PI_CAMERA_PLACEHOLDER_HEIGHT,
-  RASPBERRY_PI_RENAME_ROUTE,
-  RASPBERRY_PI_START_ROUTE,
-  RASPBERRY_PI_STATUS_TONES,
-} from "@/lib/constants/raspberry-pis";
+import { SPACING } from "@/lib/constants/theme";
+import { RASPBERRY_PI_RENAME_ROUTE, RASPBERRY_PI_STATUS_TONES } from "@/lib/constants/raspberry-pis";
 import { formatShortDate } from "@/lib/dates";
 import type { RaspberryPiCardProps } from "@/lib/interfaces/raspberry-pis";
 
@@ -32,8 +25,6 @@ export function RaspberryPiCard({ host, canManage, onRemove }: RaspberryPiCardPr
   const controls = piHostScanControls(host);
   const scanState = host.scanState;
   const statusLabel = t(`settings.raspberryPis.status.${controls.statusKey}`);
-  const [isWatchingCamera, setIsWatchingCamera] = useState(false);
-  const camera = useRaspberryPiCamera(host.guid, isWatchingCamera && host.connected);
   const announcedStatus = useRef(statusLabel);
   const isActive = controls.canPause || controls.canResume;
   const collectionName = (guid: string | null | undefined) =>
@@ -98,25 +89,6 @@ export function RaspberryPiCard({ host, canManage, onRemove }: RaspberryPiCardPr
           </View>
         ) : null}
 
-        {isWatchingCamera && host.connected ? (
-          camera.isUnavailable ? (
-            <AppText size="sm" tone="secondary" accessibilityRole="alert">
-              {t("settings.raspberryPis.cameraUnavailable")}
-            </AppText>
-          ) : camera.frame ? (
-            <Image
-              source={{ uri: camera.frame }}
-              accessibilityLabel={t("settings.raspberryPis.cameraAlt", { name: host.name })}
-              resizeMode="contain"
-              style={{ width: "100%", aspectRatio: 16 / 9, borderRadius: RADIUS.md }}
-            />
-          ) : (
-            <View accessibilityLabel={t("settings.raspberryPis.cameraWaiting")} accessible>
-              <Skeleton height={RASPBERRY_PI_CAMERA_PLACEHOLDER_HEIGHT} radius={RADIUS.md} />
-            </View>
-          )
-        ) : null}
-
         {isActive && scanState ? (
           <SwitchRow
             title={t("settings.raspberryPis.autoFeedLabel")}
@@ -127,13 +99,6 @@ export function RaspberryPiCard({ host, canManage, onRemove }: RaspberryPiCardPr
         ) : null}
 
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}>
-          {controls.canStart ? (
-            <Button
-              icon="play"
-              label={t("settings.raspberryPis.start")}
-              onPress={() => router.push({ pathname: RASPBERRY_PI_START_ROUTE, params: { guid: host.guid } })}
-            />
-          ) : null}
           {controls.canPause ? (
             <Button
               variant="secondary"
@@ -176,14 +141,6 @@ export function RaspberryPiCard({ host, canManage, onRemove }: RaspberryPiCardPr
               icon="handStop"
               label={t("settings.raspberryPis.emergencyStop")}
               onPress={() => scan.mutate({ kind: "action", action: "emergency-stop" })}
-            />
-          ) : null}
-          {host.connected ? (
-            <Button
-              variant={isWatchingCamera ? "primary" : "secondary"}
-              icon="camera"
-              label={t(isWatchingCamera ? "settings.raspberryPis.cameraHide" : "settings.raspberryPis.cameraShow")}
-              onPress={() => setIsWatchingCamera((watching) => !watching)}
             />
           ) : null}
         </View>

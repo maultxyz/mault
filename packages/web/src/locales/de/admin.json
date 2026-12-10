@@ -1034,6 +1034,10 @@
       "duplicatesSort": {
         "name": "Nach Duplikaten sortieren",
         "description": "Das Sortiermenü der Sammlungsraster erhält Duplikate: Karten werden danach geordnet, wie viele Exemplare Druck, Finish, Stempel, Zustand und Sprache teilen (die Zahl auf einer gruppierten Kachel), gezählt innerhalb der aktuellen Suche und Filter. Karten mit gleicher Anzahl stehen nach Namen. Desktop- und mobiles Web sowie die mobile App; Lagerlisten sind nicht enthalten."
+      },
+      "linkedPiDevices": {
+        "name": "Verknüpfte Pis unter Maschinen",
+        "description": "Ein mit mault.xyz verknüpfter Raspberry Pi erscheint auf der Seite Maschinen, solange er einen Scan ausführt, mit Kamera, Fortschritt, Füllstand der Fächer, Pause, Fortsetzen und Not-Aus. Funktioniert auch, wenn kein Browser den Scanner geöffnet hat. Desktop- und mobiles Web sowie die mobile App. Nur für Organisationen: Die Stufe Mitarbeitende zeigt nichts an, füge zum Testen eine Organisation der Mitarbeitenden hinzu."
       }
     }
   },

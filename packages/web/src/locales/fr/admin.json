@@ -1034,6 +1034,10 @@
       "duplicatesSort": {
         "name": "Trier par doublons",
         "description": "Le menu de tri des grilles de collection gagne Doublons, qui classe les cartes selon le nombre d'exemplaires partageant la même impression, la même finition, le même tampon, le même état et la même langue (le nombre affiché sur une tuile groupée), compté dans la recherche et les filtres en cours. Les cartes au même nombre sont classées par nom. Web sur ordinateur et mobile ainsi que l'application mobile ; les listes de rangement ne sont pas incluses."
+      },
+      "linkedPiDevices": {
+        "name": "Pi liés dans Machines",
+        "description": "Un Raspberry Pi lié à mault.xyz apparaît sur la page Machines pendant qu'il exécute un scan, avec sa caméra, sa progression, le remplissage des bacs, la pause, la reprise et l'arrêt d'urgence. Fonctionne même si aucun navigateur n'a le scanner ouvert. Web sur ordinateur et mobile ainsi que l'application mobile. Organisations uniquement : l'étape Équipe n'affiche rien, ajoutez une organisation de l'équipe pour tester."
       }
     }
   },

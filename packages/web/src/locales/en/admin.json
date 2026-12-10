@@ -1034,6 +1034,10 @@
       "duplicatesSort": {
         "name": "Sort by duplicates",
         "description": "The sort menu on collection grids gains Duplicates, which orders cards by how many copies share the same printing, finish, stamp, condition and language (the number on a grouped tile), counted within the current search and filters. Cards with the same count are listed by name. Desktop and mobile web and the mobile app; storage lists are not included."
+      },
+      "linkedPiDevices": {
+        "name": "Linked Pis on Machines",
+        "description": "A Raspberry Pi linked to mault.xyz appears on the Machines page while it runs a scan, with its camera, progress, bin fill, pause, resume and emergency stop. Works even when no browser has the scanner open. Desktop and mobile web and the mobile app. Organizations only: the staff stage shows nothing, so add a staff organization to test."
       }
     }
   },

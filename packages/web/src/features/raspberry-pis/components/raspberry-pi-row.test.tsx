@@ -1,6 +1,6 @@
 import { RaspberryPiRow } from "@/features/raspberry-pis/components/raspberry-pi-row";
 import type { PiHostSummary, PiScanSessionState } from "@magic-vault/shared";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mutate = vi.fn();
@@ -13,10 +13,6 @@ vi.mock("@/features/collections/api/use-collections", () => ({
 }));
 
 vi.mock("@/hooks/use-is-mobile", () => ({ useIsMobile: () => false }));
-
-vi.mock("@/features/raspberry-pis/api/use-raspberry-pi-camera", () => ({
-  useRaspberryPiCamera: () => ({ frame: null, isUnavailable: false }),
-}));
 
 const updateMutate = vi.fn();
 
@@ -63,32 +59,10 @@ describe("RaspberryPiRow", () => {
     updateMutate.mockReset();
   });
 
-  it("starts a scan with the chosen options when the Pi is ready", async () => {
+  it("leaves starting a scan and watching the camera to the scanner", () => {
     render(<RaspberryPiRow host={host({})} canManage={false} onRemove={vi.fn()} onRename={vi.fn()} />);
     expect(screen.getByRole("status")).toHaveTextContent("raspberryPis.status.idle");
-    fireEvent.click(screen.getByRole("button", { name: "raspberryPis.start" }));
-    const dialog = await screen.findByRole("dialog");
-    fireEvent.change(within(dialog).getByLabelText("raspberryPis.setsLabel"), {
-      target: { value: "mkm, otj mkm" },
-    });
-    fireEvent.click(within(dialog).getByRole("button", { name: "raspberryPis.start" }));
-    await waitFor(() =>
-      expect(mutate).toHaveBeenCalledWith(
-        {
-          kind: "start",
-          body: {
-            collectionGuid: "collection-1",
-            condition: "NM",
-            foilType: null,
-            preferredSetCodes: ["MKM", "OTJ"],
-            autoFeed: true,
-            allowDuplicates: true,
-          },
-        },
-        expect.anything(),
-      ),
-    );
-    expect(screen.queryByRole("button", { name: "raspberryPis.remove" })).toBeNull();
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
 
   it("feeds one card at a time and toggles auto-feed while scanning", () => {

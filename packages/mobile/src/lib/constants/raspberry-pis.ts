@@ -14,6 +14,4 @@ export const RASPBERRY_PI_STATUS_TONES: Record<PiHostScanStatusKey, NonNullable<
   stopping: "info",
   error: "destructive",
 };
-export const RASPBERRY_PI_START_ROUTE = "/settings/raspberry-pi-scan";
 export const RASPBERRY_PI_RENAME_ROUTE = "/settings/raspberry-pi-rename";
-export const RASPBERRY_PI_CAMERA_PLACEHOLDER_HEIGHT = 180;

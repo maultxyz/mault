@@ -1,5 +1,6 @@
 import { hostname } from "node:os";
 import {
+  MACHINE_STATUS_HEARTBEAT_MS,
   PI_LINK_COMMANDS_SEGMENT,
   PI_LINK_DEVICE_ACTIONS,
   PI_LINK_DEVICE_PATH,
@@ -32,7 +33,9 @@ import { getPiUpdateStatus, startPiUpdate } from "../pi-update";
 import { runPiScanAction } from "../pi-scan/actions";
 import { setPiScanApi } from "../pi-scan/api";
 import { createRemotePiScanApi } from "../pi-scan/remote-api";
+import { piScanMachineStatusInput } from "../pi-scan/machine-status-input";
 import {
+  getPiScanMachineSource,
   getPiScanSession,
   piScanSessionDone,
   stopPiScanSession,
@@ -199,12 +202,27 @@ function connectCommandSocket(credential: PiLinkDeviceCredential): Promise<"revo
         sendToServer(socket, { type: "update", update });
       };
       let finished = false;
+      let lastSentMachine = "";
+      let lastMachineSentAt = 0;
+      const sendMachine = (force: boolean) => {
+        const source = getPiScanMachineSource(credential.orgId);
+        const status = source ? piScanMachineStatusInput(source, credential.hostName, null) : null;
+        const serialized = JSON.stringify(status);
+        const now = Date.now();
+        const isHeartbeatDue = !!status && now - lastMachineSentAt >= MACHINE_STATUS_HEARTBEAT_MS;
+        if (!force && serialized === lastSentMachine && !isHeartbeatDue) return;
+        lastSentMachine = serialized;
+        lastMachineSentAt = now;
+        sendToServer(socket, { type: "machine", status });
+      };
       const sendState = (force: boolean) => {
         const state = getPiScanSession(credential.orgId);
         const serialized = JSON.stringify(state);
-        if (!force && serialized === lastSentState) return;
-        lastSentState = serialized;
-        sendToServer(socket, { type: "state", state, sessionActive });
+        if (force || serialized !== lastSentState) {
+          lastSentState = serialized;
+          sendToServer(socket, { type: "state", state, sessionActive });
+        }
+        sendMachine(force);
       };
       const finish = (revoked: boolean) => {
         if (finished) return;

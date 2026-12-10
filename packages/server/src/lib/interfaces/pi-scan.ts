@@ -32,6 +32,13 @@ import type {
 import type { CardMatchSearchResult } from "./card-search";
 import type { SorterLink } from "../pi-scan/sorter-link";
 
+export interface PiScanMachineSource {
+  state: PiScanSessionState;
+  context: PiScanRunContext | null;
+  cameraId: string | null;
+  jwtClaims: string;
+}
+
 export interface PiScanBinCard {
   binNumber?: number | null;
   scannedAt: number;

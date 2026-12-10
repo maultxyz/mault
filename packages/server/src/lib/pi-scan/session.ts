@@ -84,6 +84,7 @@ import type {
   PiScanIdentification,
   PiScanPrefetchedCard,
   PiScanLive,
+  PiScanMachineSource,
   PiScanRunContext,
   PiScanStartInput,
   PiScanStartResult,
@@ -267,7 +268,7 @@ export function getPiScanSession(orgId: string): PiScanSessionState {
   return publicState(sessions.get(orgId));
 }
 
-export function getPiScanMachineSource(orgId: string) {
+export function getPiScanMachineSource(orgId: string): PiScanMachineSource | null {
   const session = sessions.get(orgId);
   if (!session) return null;
   return {
