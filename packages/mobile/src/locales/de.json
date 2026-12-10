@@ -76,6 +76,7 @@
     "createAccount": "Neu bei Mault? Konto erstellen",
     "forgotPassword": "Passwort vergessen?",
     "opensInBrowser": "Wird im Browser geöffnet",
+    "legalAgreement": "Mit der Anmeldung oder dem Erstellen eines Kontos stimmst du den Nutzungsbedingungen und der Datenschutzerklärung zu. Anstößige Inhalte und missbräuchliche Nutzer werden nicht toleriert.",
     "signedOut": {
       "title": "Du wurdest abgemeldet",
       "session-expired": "Deine Sitzung ist beendet. Melde dich erneut an, um fortzufahren.",

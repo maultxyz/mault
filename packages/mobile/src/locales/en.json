@@ -76,6 +76,7 @@
     "createAccount": "New to Mault? Create an account",
     "forgotPassword": "Forgot password?",
     "opensInBrowser": "Opens in your browser",
+    "legalAgreement": "By signing in or creating an account, you agree to the Terms of use and the Privacy policy. Objectionable content and abusive users aren't tolerated.",
     "signedOut": {
       "title": "You were signed out",
       "session-expired": "Your session ended. Sign in again to continue.",
