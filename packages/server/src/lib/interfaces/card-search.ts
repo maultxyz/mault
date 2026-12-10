@@ -230,6 +230,11 @@ export interface CardMatchCandidate {
   leaderDistance: number;
 }
 
+export interface RegularPrintingChoice {
+  match: CardMatchCandidate;
+  face: CardFaceMatch;
+}
+
 export interface CardMatchSearchResult {
   message: string;
   success: true;
