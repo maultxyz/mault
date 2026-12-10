@@ -178,7 +178,7 @@ function buildImageSearchFormData(blob: Blob, scope: MatchScope): FormData {
 
 async function toAttemptOutcome(
   best: OrientedSearchPick,
-  collectionGuid: string | undefined,
+  { collectionGuid, preferredFoilType }: MatchScope,
   scanWasDewarped: boolean,
   context: Pick<
     ScanAttemptOutcome,
@@ -203,6 +203,7 @@ async function toAttemptOutcome(
           match.gameKey,
         )
       ).data,
+    preferredFoilType,
   );
   const topDistance =
     best.result.data?.[0]?.distance ?? best.result.nearestDistance ?? null;
@@ -268,7 +269,6 @@ async function runCardImageSearch(
   knownCardContour: CardContour | null,
   { settledCapture, onImageMatchBeforeText, timing }: CardImageSearchExtras,
 ): Promise<ScanAttemptOutcome> {
-  const { collectionGuid } = scope;
   let fallbackReason = "card not detected";
   let detection: ScanDetectionDiagnostics = {
     cardDetected: false,
@@ -383,7 +383,7 @@ async function runCardImageSearch(
                 )
               )
                 return;
-              void toAttemptOutcome(image, collectionGuid, true, {
+              void toAttemptOutcome(image, scope, true, {
                 printedFoilMarker: detectPrintedFoilMarker(
                   ocrCrop,
                   image.orientation,
@@ -415,7 +415,7 @@ async function runCardImageSearch(
         pick.orientation,
         gameKey,
       );
-      return toAttemptOutcome(pick, collectionGuid, true, {
+      return toAttemptOutcome(pick, scope, true, {
         printedFoilMarker,
         detectedContour: corners.contour,
         dewarpedCardImage: readCanvasPixels(dewarpedCanvas),
@@ -456,7 +456,7 @@ async function runCardImageSearch(
   created.push(best.canvas);
   if (best.alternate) created.push(best.alternate.canvas);
 
-  return toAttemptOutcome(best, collectionGuid, false, {
+  return toAttemptOutcome(best, scope, false, {
     printedFoilMarker: null,
     detectedContour: null,
     dewarpedCardImage: null,

@@ -147,7 +147,11 @@ export function useCardScanner({
   const phoneCapturesWhenCardSettlesRef = useRef(phoneCapturesWhenCardSettles);
   phoneCapturesWhenCardSettlesRef.current = phoneCapturesWhenCardSettles;
   const { activeCollection } = useCollections();
-  const { forceSetCodes: preferredSetCodes, playLedRuleEvent } = useScannedCards();
+  const {
+    forceSetCodes: preferredSetCodes,
+    forceFoilType: preferredFoilType,
+    playLedRuleEvent,
+  } = useScannedCards();
   const { selectedSet: activePreset } = useBinConfigs();
   const matchGameKeysRef = useRef<string[]>([]);
   matchGameKeysRef.current = presetMatchGameKeys(activePreset);
@@ -211,6 +215,8 @@ export function useCardScanner({
   activeCollectionGuidRef.current = activeCollection?.guid;
   const preferredSetCodesRef = useRef(preferredSetCodes);
   preferredSetCodesRef.current = preferredSetCodes;
+  const preferredFoilTypeRef = useRef(preferredFoilType);
+  preferredFoilTypeRef.current = preferredFoilType;
 
   const gameKeyRef = useRef<string | undefined>(undefined);
   gameKeyRef.current = activeCollection?.game?.key;
@@ -413,6 +419,7 @@ export function useCardScanner({
               {
                 collectionGuid: activeCollectionGuidRef.current,
                 preferredSetCodes: preferredSetCodesRef.current,
+                preferredFoilType: preferredFoilTypeRef.current,
                 matchGameKeys: matchGameKeysRef.current,
               },
               ocrModeRef.current,

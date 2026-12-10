@@ -3,15 +3,18 @@ import {
   POKEMON_FINISH_BASE_LABELS,
   POKEMON_FINISH_PATTERN_LABELS,
   POKEMON_FINISH_SUBTYPES,
+  POKEMON_NON_HOLO_PRODUCT_NAME_PATTERN,
   POKEMON_SEPARATE_FINISH_PRODUCT_SUBTYPES,
   POKEMON_STANDARD_VARIANT_SIZE,
 } from "../../constants/pokemon";
+import { TCGTRACKING_FALLBACK_SOURCE } from "../../constants/tcgtracking";
 import type { TcgplayerFinishProduct } from "../../interfaces/card-search";
 import type {
   PokemonCardDetail,
   PokemonFinish,
   PokemonPricing,
 } from "../../interfaces/pokemon";
+import type { TcgtrackingFallbackData } from "../../interfaces/tcgtracking";
 
 function patternLabel(pattern: string): string {
   return (
@@ -97,6 +100,15 @@ export function pokemonListsNonFoilPrinting(
   raw: PokemonCardDetail | undefined,
 ): boolean {
   return (raw?.variants_detailed ?? []).some((variant) => variant.type === "normal");
+}
+
+export function pokemonListsOnlyNonFoilPrinting(
+  raw: Partial<TcgtrackingFallbackData> | undefined,
+): boolean {
+  return (
+    raw?.source === TCGTRACKING_FALLBACK_SOURCE &&
+    POKEMON_NON_HOLO_PRODUCT_NAME_PATTERN.test(raw.product?.name ?? "")
+  );
 }
 
 export function pokemonFoilOnlyFoilType(

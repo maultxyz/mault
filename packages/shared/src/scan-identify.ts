@@ -2,6 +2,7 @@ import { consensusAttemptLimit } from "./scan-decisions";
 import { pickConsensus } from "./consensus";
 import { isStrongerTextMatch } from "./text-match";
 import { gameReadsPrintedLanguage } from "./card-language";
+import { withSessionFinishLeader } from "./card-finishes";
 import {
   CLOSE_MATCH_DELTA,
   UNCONFIRMED_TEXT_MATCH_MAX_DISTANCE_GAP,
@@ -169,6 +170,7 @@ export function closeCardSearchMatches(
 export async function resolveCardSearchMatches(
   result: CardSearchResult,
   lookupMatchedCard: LookupMatchedCard,
+  sessionFoilType: string | null = null,
 ): Promise<ResolvedCardSearchMatches> {
   const data = result.data;
   if (!data || data.length === 0) {
@@ -207,7 +209,10 @@ export async function resolveCardSearchMatches(
       candidates,
     };
   }
-  const [card, ...alternativeMatches] = cards;
+  const [card, ...alternativeMatches] = withSessionFinishLeader(
+    cards,
+    sessionFoilType,
+  );
   return { card, alternativeMatches, noMatchReason: null, candidates };
 }
 

@@ -49,6 +49,7 @@ export type Orientation = "upright" | "rotated";
 export interface MatchScope {
   collectionGuid: string;
   preferredSetCodes?: string[];
+  preferredFoilType?: string | null;
   matchGameKeys?: string[];
 }
 

@@ -1,4 +1,7 @@
-import { FINISH_PATTERN_SUFFIX_PATTERN } from "./constants/card-finish.constant";
+import {
+  CARD_NAME_TRAILING_TAGS_PATTERN,
+  FINISH_PATTERN_SUFFIX_PATTERN,
+} from "./constants/card-finish.constant";
 import type { PlayingCard } from "./interfaces/card.interface";
 
 export function cardFoilTypeOptions(
@@ -27,4 +30,45 @@ export function scanFoilType(
     (foilType) => finishFamily(foilType) === family,
   );
   return options.length === 1 ? options[0] : sessionFoilType;
+}
+
+function cardListsFinish(card: PlayingCard, foilType: string): boolean {
+  const family = finishFamily(foilType);
+  return [card.foilOnlyFoilType, ...(card.foilTypes ?? [])].some(
+    (option) => !!option && finishFamily(option) === family,
+  );
+}
+
+export function cardIsKnownToLackFinish(
+  card: PlayingCard,
+  foilType: string,
+): boolean {
+  if (card.hasNoFoilPrinting) return true;
+  if (!card.foilOnlyFoilType && !card.foilTypes?.length) return false;
+  return !cardListsFinish(card, foilType);
+}
+
+function cardBaseName(name: string): string {
+  return name.replace(CARD_NAME_TRAILING_TAGS_PATTERN, "").trim().toLowerCase();
+}
+
+export function withSessionFinishLeader<T extends PlayingCard>(
+  cards: T[],
+  sessionFoilType: string | null | undefined,
+): T[] {
+  const [leader] = cards;
+  if (!sessionFoilType || !leader || !cardIsKnownToLackFinish(leader, sessionFoilType)) {
+    return cards;
+  }
+  const leaderBaseName = cardBaseName(leader.name);
+  const replacement = cards.find(
+    (card) =>
+      card !== leader &&
+      cardBaseName(card.name) === leaderBaseName &&
+      !card.hasNoFoilPrinting &&
+      cardListsFinish(card, sessionFoilType),
+  );
+  return replacement
+    ? [replacement, ...cards.filter((card) => card !== replacement)]
+    : cards;
 }

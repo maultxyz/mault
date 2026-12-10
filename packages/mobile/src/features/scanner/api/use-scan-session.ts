@@ -1368,6 +1368,7 @@ export function useScanSession({
               scope: {
                 collectionGuid: ctx.collection!.guid,
                 preferredSetCodes: scanSettingsRef.current.preferredSetCodes,
+                preferredFoilType: scanSettingsRef.current.foilType,
                 matchGameKeys: presetMatchGameKeys(ctx.set),
               },
               matchesNeeded: device?.matchesNeeded ?? DEFAULT_MATCHES_NEEDED,

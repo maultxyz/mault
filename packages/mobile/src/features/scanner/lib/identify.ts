@@ -167,6 +167,7 @@ async function attemptOnce(
       match.lang,
       match.gameKey,
     ),
+    options.scope.preferredFoilType ?? null,
   );
 
   return {
