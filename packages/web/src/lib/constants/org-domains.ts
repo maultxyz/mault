@@ -10,12 +10,16 @@ import { runtimeEnv } from "@/lib/runtime-env";
 
 export const ORG_DOMAINS_ROOT_HOSTNAME = runtimeEnv("VITE_ORG_DOMAINS_ROOT_HOSTNAME")?.toLowerCase() || null;
 
+export const ORG_DOMAINS_APP_HOSTNAME =
+  runtimeEnv("VITE_ORG_DOMAINS_APP_HOSTNAME")?.toLowerCase() || ORG_DOMAINS_ROOT_HOSTNAME;
+
 export const IS_ORG_STOREFRONT_HOST =
   typeof window !== "undefined" &&
   IS_HOSTED_INSTANCE &&
   !SERVED_FROM_PI_BUNDLE &&
   !!ORG_DOMAINS_ROOT_HOSTNAME &&
-  isOrgStorefrontHostname(window.location.hostname, ORG_DOMAINS_ROOT_HOSTNAME);
+  !!ORG_DOMAINS_APP_HOSTNAME &&
+  isOrgStorefrontHostname(window.location.hostname, ORG_DOMAINS_ROOT_HOSTNAME, ORG_DOMAINS_APP_HOSTNAME);
 
 export const ORG_DOMAINS_APP_ORIGIN = ORG_DOMAINS_ROOT_HOSTNAME
   ? httpsOriginFor(ORG_DOMAINS_ROOT_HOSTNAME)

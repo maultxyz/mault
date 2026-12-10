@@ -15,7 +15,8 @@ import { OrgProfileDomainCatalogPicker } from "@/features/org-profile/components
 import { useOrgCustomDomain } from "@/features/org-profile/api/use-org-custom-domain";
 import { SettingsSection } from "@/features/settings/components/settings-section";
 import { ORG_CUSTOM_DOMAIN_STATUS_PILL_TONES } from "@/lib/constants/org-profile";
-import { SPACING } from "@/lib/constants/theme";
+import { RADIUS, SPACING } from "@/lib/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 import { useActiveOrg } from "@/hooks/use-org";
 import { translateFormErrorMessage } from "@/lib/form-validation";
 import type {
@@ -72,14 +73,16 @@ function DomainCopyRow({ label, value, copyLabel }: OrgProfileDomainCopyRowProps
           {value}
         </AppText>
       </View>
-      <Button
-        variant="ghost"
-        icon="copy"
-        iconOnly
-        label={copyLabel}
-        accessibilityLabel={copyLabel}
-        onPress={() => void copyValue(value)}
-      />
+      {copyLabel ? (
+        <Button
+          variant="ghost"
+          icon="copy"
+          iconOnly
+          label={copyLabel}
+          accessibilityLabel={copyLabel}
+          onPress={() => void copyValue(value)}
+        />
+      ) : null}
     </View>
   );
 }
@@ -93,6 +96,7 @@ function CustomDomainDetails({
   isRemoving,
 }: OrgProfileCustomDomainDetailsProps) {
   const { t } = useTranslation();
+  const colors = useTheme();
   const isActive = customDomain.status === "active";
 
   const confirmRemove = () =>
@@ -133,23 +137,32 @@ function CustomDomainDetails({
               title={t("settings.orgProfile.domains.custom.rootDomainNote", { hostname: customDomain.hostname })}
             />
           ) : null}
-          {customDomain.dnsRecords.map((record) => (
-            <View key={`${record.type}:${record.name}`} style={{ gap: SPACING.xs }}>
-              <AppText size="xs" weight="semibold">
-                {t("settings.orgProfile.domains.custom.recordType", { type: record.type })}
-              </AppText>
-              <DomainCopyRow
-                label={t("settings.orgProfile.domains.custom.recordName")}
-                value={record.name}
-                copyLabel={t("settings.orgProfile.domains.custom.copyName", { type: record.type })}
-              />
-              <DomainCopyRow
-                label={t("settings.orgProfile.domains.custom.recordValue")}
-                value={record.value}
-                copyLabel={t("settings.orgProfile.domains.custom.copyValue", { type: record.type })}
-              />
-            </View>
-          ))}
+          <View style={{ gap: SPACING.sm, padding: SPACING.md, borderRadius: RADIUS.md, backgroundColor: colors.muted }}>
+            <AppText size="sm">
+              {t("settings.orgProfile.domains.custom.recordsIntro", { hostname: customDomain.hostname })}
+            </AppText>
+            {customDomain.dnsRecords.map((record) => (
+              <View
+                key={`${record.type}:${record.name}`}
+                style={{ gap: SPACING.xs, padding: SPACING.sm, borderRadius: RADIUS.sm, backgroundColor: colors.card }}
+              >
+                <DomainCopyRow
+                  label={t("settings.orgProfile.domains.custom.recordTypeColumn")}
+                  value={record.type}
+                />
+                <DomainCopyRow
+                  label={t("settings.orgProfile.domains.custom.recordHost")}
+                  value={record.name}
+                  copyLabel={t("settings.orgProfile.domains.custom.copyHost", { type: record.type })}
+                />
+                <DomainCopyRow
+                  label={t("settings.orgProfile.domains.custom.recordTarget")}
+                  value={record.value}
+                  copyLabel={t("settings.orgProfile.domains.custom.copyTarget", { type: record.type })}
+                />
+              </View>
+            ))}
+          </View>
         </>
       )}
       {canEdit ? (
@@ -229,11 +242,7 @@ function OrgProfileDomainsSettings({ domains }: OrgProfileDomainsSectionProps) {
                   isRemoving={customDomain.removingGuid === connected.guid}
                 />
               ))}
-              {isAtLimit ? (
-                <AppText size="sm" tone="secondary">
-                  {t("settings.orgProfile.domains.custom.limitNote", { max: domains.maxCustomDomains })}
-                </AppText>
-              ) : (
+              {isAtLimit ? null : (
                 <View style={{ gap: SPACING.sm }}>
                   <Controller
                     control={customDomain.control}
@@ -259,7 +268,7 @@ function OrgProfileDomainsSettings({ domains }: OrgProfileDomainsSectionProps) {
                   />
                   <AppText size="xs" tone="secondary">
                     {isProfileLive
-                      ? t("settings.orgProfile.domains.custom.description", { max: domains.maxCustomDomains })
+                      ? t("settings.orgProfile.domains.custom.description")
                       : t("settings.orgProfile.domains.custom.publishFirst")}
                   </AppText>
                   <Button

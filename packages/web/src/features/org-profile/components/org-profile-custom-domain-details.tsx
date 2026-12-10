@@ -50,7 +50,7 @@ export function OrgProfileCustomDomainDetails({
               {t("domains.custom.rootDomainNote", { hostname: customDomain.hostname })}
             </Callout>
           )}
-          <OrgProfileDnsRecords records={customDomain.dnsRecords} />
+          <OrgProfileDnsRecords hostname={customDomain.hostname} records={customDomain.dnsRecords} />
         </>
       )}
       {canEdit && (

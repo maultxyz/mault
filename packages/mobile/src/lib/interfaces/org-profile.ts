@@ -72,7 +72,7 @@ export interface OrgProfileCustomDomainDetailsProps {
 export interface OrgProfileDomainCopyRowProps {
   label: string;
   value: string;
-  copyLabel: string;
+  copyLabel?: string;
 }
 
 export interface OrgProfileShopCatalogsSectionProps extends OrgProfileSectionProps {

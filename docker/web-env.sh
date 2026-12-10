@@ -18,18 +18,32 @@ case "$neon_auth_url" in
 esac
 printf 'set $neon_auth_url "%s";\n' "${neon_auth_url%/}" > /etc/nginx/neon-auth.conf
 
-# Organization storefront hosts for nginx.conf: every host but the app's own
-# (VITE_ORG_DOMAINS_ROOT_HOSTNAME, its www. and localhost) maps to itself.
-# Unset, or a value that isn't a plain hostname, keeps every host the app.
+# Organization storefront hosts for nginx.conf: every host maps to itself but
+# the app's own (VITE_ORG_DOMAINS_APP_HOSTNAME, default the root) and its
+# subdomains, the storefront root (VITE_ORG_DOMAINS_ROOT_HOSTNAME) and its www.,
+# localhost and IPs. Unset, or a value that isn't a plain hostname, keeps every
+# host the app.
+hostname_pattern='^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$'
 org_domains_root=$(printenv VITE_ORG_DOMAINS_ROOT_HOSTNAME || true)
 org_domains_root=$(printf '%s' "$org_domains_root" | tr -d '\r\n' | tr 'A-Z' 'a-z')
-if printf '%s' "$org_domains_root" | grep -Eq '^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$'; then
+org_domains_app=$(printenv VITE_ORG_DOMAINS_APP_HOSTNAME || true)
+org_domains_app=$(printf '%s' "$org_domains_app" | tr -d '\r\n' | tr 'A-Z' 'a-z')
+if ! printf '%s' "$org_domains_app" | grep -Eq "$hostname_pattern"; then
+  org_domains_app="$org_domains_root"
+fi
+if printf '%s' "$org_domains_root" | grep -Eq "$hostname_pattern"; then
+  if [ "$org_domains_app" = "$org_domains_root" ]; then
+    org_domains_app_subdomains=""
+  else
+    org_domains_app_subdomains="    .$org_domains_app \"\";"
+  fi
   cat > /etc/nginx/org-domains.conf <<EOF
 map \$host \$org_storefront_host {
     hostnames;
     default \$host;
     $org_domains_root "";
     www.$org_domains_root "";
+$org_domains_app_subdomains
     localhost "";
     ~^[0-9.]+\$ "";
     ~^\[ "";
@@ -40,12 +54,13 @@ else
   printf 'map $host $org_storefront_host {\n    default "";\n}\n' > /etc/nginx/org-domains.conf
 fi
 export VITE_ORG_DOMAINS_ROOT_HOSTNAME="$org_domains_root"
+export VITE_ORG_DOMAINS_APP_HOSTNAME="$org_domains_app"
 
 out=/usr/share/nginx/html/env.js
 json=""
 VITE_MAULT_HOSTING="${VITE_MAULT_HOSTING:-${MAULT_HOSTING:-}}"
 export VITE_MAULT_HOSTING
-for name in VITE_API_URL VITE_AUTH_PROVIDER VITE_MAULT_HOSTING VITE_NEON_AUTH_URL VITE_NEON_DATA_API_URL VITE_APP_ENV VITE_BETTER_STACK_ERRORS_DSN VITE_SHOW_SCAN_LOGS VITE_API_DOCS_URL VITE_ORG_DOMAINS_ROOT_HOSTNAME; do
+for name in VITE_API_URL VITE_AUTH_PROVIDER VITE_MAULT_HOSTING VITE_NEON_AUTH_URL VITE_NEON_DATA_API_URL VITE_APP_ENV VITE_BETTER_STACK_ERRORS_DSN VITE_SHOW_SCAN_LOGS VITE_API_DOCS_URL VITE_ORG_DOMAINS_ROOT_HOSTNAME VITE_ORG_DOMAINS_APP_HOSTNAME; do
   value=$(printenv "$name" || true)
   value=$(printf '%s' "$value" | tr -d '\r\n')
   if [ -n "$value" ]; then

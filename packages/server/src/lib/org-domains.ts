@@ -120,8 +120,13 @@ export function isOrgDomainsEnabled(audience: FeatureFlagAudience): boolean {
   return orgDomainsConfigured() && isFeatureEnabled("orgDomains", audience);
 }
 
+export function orgDomainsAppHostname(): string {
+  return new URL(getWebUrl()).hostname.toLowerCase();
+}
+
 export function isCustomDomainAllowed(hostname: string): boolean {
   const root = getOrgDomainsRootHostname();
+  if (isHostnameWithinRoot(hostname, orgDomainsAppHostname())) return false;
   return !root || !isHostnameWithinRoot(hostname, root);
 }
 
@@ -323,7 +328,7 @@ function requestHostname(c: Context): string | null {
 export async function isOutsideRequestStorefront(c: Context, orgId: string): Promise<boolean> {
   const root = getOrgDomainsRootHostname();
   const hostname = requestHostname(c);
-  if (!root || !hostname || !orgDomainsConfigured() || !isOrgStorefrontHostname(hostname, root)) {
+  if (!root || !hostname || !orgDomainsConfigured() || !isOrgStorefrontHostname(hostname, root, orgDomainsAppHostname())) {
     return false;
   }
   const storefront = await resolveOrgStorefront(hostname);

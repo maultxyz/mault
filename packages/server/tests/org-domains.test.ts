@@ -77,12 +77,22 @@ test("subdomains start from the organization name with spaces turned into dashes
 });
 
 test("isOrgStorefrontHostname treats the app host, www, localhost and IPs as the app", () => {
-  assert.equal(isOrgStorefrontHostname("mault.xyz", ROOT), false);
-  assert.equal(isOrgStorefrontHostname("www.mault.xyz", ROOT), false);
-  assert.equal(isOrgStorefrontHostname("localhost", ROOT), false);
-  assert.equal(isOrgStorefrontHostname("10.0.0.5", ROOT), false);
-  assert.equal(isOrgStorefrontHostname("demo.mault.xyz", ROOT), true);
-  assert.equal(isOrgStorefrontHostname("shop.example.com", ROOT), true);
+  assert.equal(isOrgStorefrontHostname("mault.xyz", ROOT, ROOT), false);
+  assert.equal(isOrgStorefrontHostname("www.mault.xyz", ROOT, ROOT), false);
+  assert.equal(isOrgStorefrontHostname("localhost", ROOT, ROOT), false);
+  assert.equal(isOrgStorefrontHostname("10.0.0.5", ROOT, ROOT), false);
+  assert.equal(isOrgStorefrontHostname("demo.mault.xyz", ROOT, ROOT), true);
+  assert.equal(isOrgStorefrontHostname("shop.example.com", ROOT, ROOT), true);
+});
+
+test("a separate storefront root keeps the app host and its subdomains as the app", () => {
+  const storefrontRoot = "maultsorter.com";
+  assert.equal(isOrgStorefrontHostname("mault.xyz", storefrontRoot, ROOT), false);
+  assert.equal(isOrgStorefrontHostname("dev.mault.xyz", storefrontRoot, ROOT), false);
+  assert.equal(isOrgStorefrontHostname("maultsorter.com", storefrontRoot, ROOT), false);
+  assert.equal(isOrgStorefrontHostname("www.maultsorter.com", storefrontRoot, ROOT), false);
+  assert.equal(isOrgStorefrontHostname("demo.maultsorter.com", storefrontRoot, ROOT), true);
+  assert.equal(isOrgStorefrontHostname("shop.example.com", storefrontRoot, ROOT), true);
 });
 
 test("custom domains may not sit under the root", () => {
@@ -90,6 +100,13 @@ test("custom domains may not sit under the root", () => {
   assert.equal(isCustomDomainAllowed("shop.example.com"), true);
   assert.equal(isCustomDomainAllowed("demo.mault.xyz"), false);
   assert.equal(isCustomDomainAllowed("mault.xyz"), false);
+  process.env.ORG_DOMAINS_ROOT_HOSTNAME = "maultsorter.com";
+  process.env.WEB_URL = "https://mault.xyz";
+  assert.equal(isCustomDomainAllowed("dev.mault.xyz"), false);
+  assert.equal(isCustomDomainAllowed("demo.maultsorter.com"), false);
+  assert.equal(isCustomDomainAllowed("shop.example.com"), true);
+  process.env.ORG_DOMAINS_ROOT_HOSTNAME = ROOT;
+  delete process.env.WEB_URL;
 });
 
 test("an organization's custom domain is a CNAME to its own subdomain", () => {

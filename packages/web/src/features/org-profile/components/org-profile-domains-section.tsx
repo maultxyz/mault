@@ -68,11 +68,7 @@ function OrgProfileDomainsSettings({ domains }: OrgProfileDomainsSectionProps) {
                   ))}
                 </ul>
               )}
-              {domains.customDomains.length >= domains.maxCustomDomains ? (
-                <p className="text-sm text-foreground/70">
-                  {t("domains.custom.limitNote", { max: domains.maxCustomDomains })}
-                </p>
-              ) : (
+              {domains.customDomains.length < domains.maxCustomDomains && (
                 <form
                   noValidate
                   className="flex flex-col gap-2"
@@ -112,7 +108,7 @@ function OrgProfileDomainsSettings({ domains }: OrgProfileDomainsSectionProps) {
                     <FieldError errors={[hostnameError]} />
                     <FieldDescription id={hostnameNoteId}>
                       {isProfileLive
-                        ? t("domains.custom.description", { max: domains.maxCustomDomains })
+                        ? t("domains.custom.description")
                         : t("domains.custom.publishFirst")}
                     </FieldDescription>
                   </Field>

@@ -106,11 +106,11 @@ export interface OrgProfileCustomDomainDetailsProps {
 }
 
 export interface OrgProfileDnsRecordsProps {
+  hostname: string;
   records: OrgCustomDomainDnsRecord[];
 }
 
 export interface OrgProfileCopyValueProps {
-  label: string;
   copyLabel: string;
   value: string;
 }

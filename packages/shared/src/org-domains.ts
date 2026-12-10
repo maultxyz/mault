@@ -75,10 +75,20 @@ export function orgSubdomainLabel(hostname: string, rootHostname: string): strin
   return isValidOrgSubdomain(label) ? label : null;
 }
 
-export function isOrgStorefrontHostname(hostname: string, appHostname: string): boolean {
+export function isOrgStorefrontHostname(
+  hostname: string,
+  rootHostname: string,
+  appHostname: string,
+): boolean {
   const normalized = normalizeHostname(hostname);
   if (!normalized || normalized === "localhost" || /^[0-9.]+$|^\[/.test(normalized)) return false;
-  return normalized !== appHostname && normalized !== `www.${appHostname}`;
+  if (isHostnameWithinRoot(normalized, appHostname)) {
+    return appHostname === rootHostname && orgSubdomainLabel(normalized, rootHostname) !== null;
+  }
+  if (isHostnameWithinRoot(normalized, rootHostname)) {
+    return orgSubdomainLabel(normalized, rootHostname) !== null;
+  }
+  return true;
 }
 
 export function httpsOriginFor(hostname: string): string {

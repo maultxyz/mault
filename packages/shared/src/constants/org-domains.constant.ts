@@ -1,7 +1,7 @@
 export const ORG_STOREFRONT_HOST_PARAM = "host";
 export const ORG_STOREFRONT_HOST_HEADER = "X-Mault-Storefront-Host";
 export const ORG_CUSTOM_DOMAIN_MAX_LENGTH = 253;
-export const ORG_CUSTOM_DOMAINS_MAX = 2;
+export const ORG_CUSTOM_DOMAINS_MAX = 1;
 export const ORG_CUSTOM_DOMAIN_ROOT_RECORD_NAME = "@";
 export const ORG_SUBDOMAIN_MIN_LENGTH = 3;
 export const ORG_SUBDOMAIN_MAX_LENGTH = 63;
