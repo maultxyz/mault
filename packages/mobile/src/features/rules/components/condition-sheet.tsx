@@ -13,6 +13,7 @@ import {
   ruleDateValue,
   type BinCondition,
   type ConditionOperator,
+  type FieldMeta,
 } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
@@ -96,6 +97,17 @@ export function ConditionSheet({
     setDraft({ ...draft, field, operator, value: defaultValueFor(nextMeta, operator) });
     setStep("details");
   };
+
+  const renderFieldRow = (field: FieldMeta) => (
+    <ListRow
+      key={field.field}
+      title={field.label}
+      subtitle={field.unavailableReason}
+      disabled={!!field.unavailableReason}
+      selected={!isNew && draft?.field === field.field ? true : undefined}
+      onPress={() => chooseField(field.field)}
+    />
+  );
 
   const chooseOperator = (operator: ConditionOperator) => {
     if (!draft) return;
@@ -230,29 +242,13 @@ export function ConditionSheet({
                 <SectionHeader title={t("rules.builder.commonFields")} />
               </View>
             ) : null}
-            {(groupsFields ? builderFields.suggested : shownFields).map((field) => (
-              <ListRow
-                key={field.field}
-                title={field.label}
-                selected={!isNew && draft?.field === field.field ? true : undefined}
-                onPress={() => chooseField(field.field)}
-              />
-            ))}
+            {(groupsFields ? builderFields.suggested : shownFields).map(renderFieldRow)}
             {groupsFields && builderFields.others.length > 0 ? (
               <View style={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: SPACING.md }}>
                 <SectionHeader title={t("rules.builder.allFields")} />
               </View>
             ) : null}
-            {groupsFields
-              ? builderFields.others.map((field) => (
-                  <ListRow
-                    key={field.field}
-                    title={field.label}
-                    selected={!isNew && draft?.field === field.field ? true : undefined}
-                    onPress={() => chooseField(field.field)}
-                  />
-                ))
-              : null}
+            {groupsFields ? builderFields.others.map(renderFieldRow) : null}
             {shownFields.length === 0 ? (
               <AppText tone="secondary" style={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: SPACING.sm }}>
                 {t("rules.noFieldMatches")}

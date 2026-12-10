@@ -454,6 +454,10 @@ export interface ConditionChipProps {
   onRemove: () => void;
 }
 
+export interface UnavailableRuleFieldLabelProps {
+  fieldMeta: FieldMeta;
+}
+
 export interface AddConditionMenuProps {
   label: string;
   ariaLabel: string;

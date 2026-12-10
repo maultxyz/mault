@@ -23,6 +23,7 @@ export interface ScanHostContextFeatures {
   isSorterLedsEnabled: boolean;
   isLedRulesEnabled: boolean;
   isCollectionCopyRulesEnabled: boolean;
+  isCardLanguageRulesEnabled: boolean;
 }
 
 export interface ScanHostContextRequest {

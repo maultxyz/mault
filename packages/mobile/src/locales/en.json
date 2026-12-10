@@ -1748,8 +1748,10 @@
   "rules": {
     "scanRuleFields": {
       "collectionPrintingCopies": "Copies in collection (same printing)",
-      "collectionNameCopies": "Copies in collection (same name)"
+      "collectionNameCopies": "Copies in collection (same name)",
+      "language": "Language"
     },
+    "languageNeedsEveryLanguage": "Turn on Match cards in every language in this collection's settings to sort by language.",
     "transferFile": {
       "copy": "Copy rules",
       "export": "Export rules",

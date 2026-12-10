@@ -15,6 +15,12 @@ export interface ScanRuleState {
   collectionCopies?: CollectionCopyCounts | null;
 }
 
+export interface CardLanguageRuleFieldOptions {
+  gameLanguages?: readonly string[];
+  label?: string;
+  unavailableReason?: string;
+}
+
 export interface ScanRuleFieldLabels {
   foil: string;
   foilType: string;
@@ -26,6 +32,7 @@ export interface ScanRuleFieldLabels {
   nonFoilOption: string;
   game?: string;
   stamp?: string;
+  language?: string;
   collectionPrintingCopies?: string;
   collectionNameCopies?: string;
 }

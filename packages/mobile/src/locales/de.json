@@ -1748,8 +1748,10 @@
   "rules": {
     "scanRuleFields": {
       "collectionPrintingCopies": "Kopien in der Sammlung (gleicher Druck)",
-      "collectionNameCopies": "Kopien in der Sammlung (gleicher Name)"
+      "collectionNameCopies": "Kopien in der Sammlung (gleicher Name)",
+      "language": "Sprache"
     },
+    "languageNeedsEveryLanguage": "Aktiviere in den Einstellungen dieser Sammlung Karten in allen Sprachen erkennen, um nach Sprache zu sortieren.",
     "transferFile": {
       "copy": "Regeln kopieren",
       "export": "Regeln exportieren",

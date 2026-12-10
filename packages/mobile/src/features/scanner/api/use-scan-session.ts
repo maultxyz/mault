@@ -94,6 +94,7 @@ import {
   useCollectionCopyRulesEnabled,
   useWithCollectionCopyRuleFields,
 } from "@/features/rules/api/use-collection-copy-rule-fields";
+import { useWithCardLanguageRuleField } from "@/features/rules/api/use-card-language-rule-field";
 import { sendSortOnlyScan } from "@/features/scanner/api/scan-saves";
 import { gamesQueryOptions } from "@/features/games/api/games";
 import { usePendingSaves } from "@/features/scanner/api/use-pending-saves";
@@ -217,15 +218,18 @@ export function useScanSession({
   const { data: games = [] } = useQuery(gamesQueryOptions);
   const withCollectionCopyRuleFields = useWithCollectionCopyRuleFields();
   const isCollectionCopyRulesEnabled = useCollectionCopyRulesEnabled();
+  const withCardLanguageRuleField = useWithCardLanguageRuleField(collection);
   const fieldDefinitions = useMemo(
     () =>
       withCollectionCopyRuleFields(
-        withScanRuleFields(
-          collection?.game?.fieldDefinitions ?? [],
-          collection?.game?.foilTypes ?? [],
-          collection?.game?.key,
-          undefined,
-          presetMatchedGameOptions(set, games),
+        withCardLanguageRuleField(
+          withScanRuleFields(
+            collection?.game?.fieldDefinitions ?? [],
+            collection?.game?.foilTypes ?? [],
+            collection?.game?.key,
+            undefined,
+            presetMatchedGameOptions(set, games),
+          ),
         ),
       ),
     [
@@ -234,6 +238,7 @@ export function useScanSession({
       collection?.game?.key,
       set,
       games,
+      withCardLanguageRuleField,
       withCollectionCopyRuleFields,
     ],
   );

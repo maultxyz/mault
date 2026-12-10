@@ -12,6 +12,8 @@ import {
   SCAN_RULE_FOIL_TYPE_OPERATORS,
   SCAN_RULE_FOIL_VALUE,
   SCAN_RULE_GAME_FIELD,
+  SCAN_RULE_LANGUAGE_FIELD,
+  SCAN_RULE_LANGUAGE_OPERATORS,
   SCAN_RULE_STAMP_FIELD,
   SCAN_RULE_STAMP_OPTIONS_BY_GAME_KEY,
   SCAN_RULE_GAME_OPERATORS,
@@ -24,6 +26,7 @@ import {
   SCAN_RULE_ROOT,
 } from "./constants/scan-rule-fields.constant";
 import type {
+  CardLanguageRuleFieldOptions,
   CollectionCopyCounts,
   ScanRuleFieldLabels,
   ScanRuleState,
@@ -38,6 +41,10 @@ import type {
 import { isRuleGroup } from "./interfaces/sort-bins.interface";
 import type { PlayingCard } from "./interfaces/card.interface";
 import { cardPriceFor } from "./price-source";
+import {
+  CARD_LANGUAGES,
+  LANGUAGE_LABELS,
+} from "./constants/card-language.constant";
 
 export function cardMatchPercent(card: object): number | null {
   const { distance, confidence } = card as {
@@ -211,6 +218,36 @@ export function withCollectionCopyRuleFields(
   ];
 }
 
+export function cardLanguageRuleFieldDefinition({
+  gameLanguages = [],
+  label = DEFAULT_SCAN_RULE_FIELD_LABELS.language,
+  unavailableReason,
+}: CardLanguageRuleFieldOptions = {}): FieldMeta {
+  const languages = gameLanguages.length > 0 ? gameLanguages : CARD_LANGUAGES;
+  return {
+    field: SCAN_RULE_LANGUAGE_FIELD,
+    label,
+    type: "enum",
+    path: `${SCAN_RULE_ROOT}.language`,
+    operators: SCAN_RULE_LANGUAGE_OPERATORS,
+    options: languages.map((language) => ({
+      value: language,
+      label: LANGUAGE_LABELS[language] ?? language,
+    })),
+    ...(unavailableReason ? { unavailableReason } : {}),
+  };
+}
+
+export function withCardLanguageRuleField(
+  fieldDefinitions: FieldMeta[],
+  options?: CardLanguageRuleFieldOptions,
+): FieldMeta[] {
+  if (fieldDefinitions.some((f) => f.field === SCAN_RULE_LANGUAGE_FIELD)) {
+    return fieldDefinitions;
+  }
+  return [...fieldDefinitions, cardLanguageRuleFieldDefinition(options)];
+}
+
 function ruleGroupUsesCollectionCopies(group: BinRuleGroup): boolean {
   return group.conditions.some((item) =>
     isRuleGroup(item)
@@ -263,6 +300,7 @@ export function toRuleCard<T extends object>(card: T, scan: ScanRuleState): T {
       ),
       collectorNumber: cardCollectorNumber(card),
       game: (card as { gameKey?: unknown }).gameKey ?? "",
+      language: (card as { lang?: unknown }).lang ?? "",
       collectionPrintingCopies: scan.collectionCopies?.printing ?? null,
       collectionNameCopies: scan.collectionCopies?.name ?? null,
     },

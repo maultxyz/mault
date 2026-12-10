@@ -440,6 +440,7 @@
     "collectorNumber": "Sammlernummer (numerisch)",
     "game": "Spiel",
     "stamp": "Stempel",
+    "language": "Sprache",
     "collectionPrintingCopies": "Kopien in der Sammlung (gleicher Druck)",
     "collectionNameCopies": "Kopien in der Sammlung (gleicher Name)"
   },
@@ -614,6 +615,7 @@
     "moreOperators": "Mehr",
     "pickValue": "Wert wählen",
     "pickValueHint": "Diese Bedingung hat noch keinen Wert und trifft deshalb auf nichts zu.",
+    "languageNeedsEveryLanguage": "Aktiviere in den Einstellungen dieser Sammlung Karten in allen Sprachen erkennen, um nach Sprache zu sortieren.",
     "noValues": "Keine passenden Werte",
     "unsaved": "Ungespeichert",
     "everythingElse": "Alles andere",

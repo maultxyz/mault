@@ -6,11 +6,16 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import type { AddConditionMenuProps } from "@/lib/interfaces/bins";
 import { ruleBuilderFields, type FieldMeta } from "@magic-vault/shared";
 import { IconPlus } from "@tabler/icons-react";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export function AddConditionMenu({
@@ -22,6 +27,7 @@ export function AddConditionMenu({
 }: AddConditionMenuProps) {
   const { t } = useTranslation("bins");
   const { ruleFieldDefinitions } = useBinConfigs();
+  const menuId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
   const fields = useMemo(
@@ -40,18 +46,47 @@ export function AddConditionMenu({
   };
 
   const fieldButtons = (list: FieldMeta[]) =>
-    list.map((fieldMeta) => (
-      <li key={fieldMeta.field}>
-        <Button
-          type="button"
-          variant="ghost"
-          className="w-full justify-start"
-          onClick={() => pick(fieldMeta)}
-        >
-          {fieldMeta.label}
-        </Button>
-      </li>
-    ));
+    list.map((fieldMeta) => {
+      if (!fieldMeta.unavailableReason) {
+        return (
+          <li key={fieldMeta.field}>
+            <Button
+              type="button"
+              variant="ghost"
+              className="w-full justify-start"
+              onClick={() => pick(fieldMeta)}
+            >
+              {fieldMeta.label}
+            </Button>
+          </li>
+        );
+      }
+      const reasonId = `${menuId}-${fieldMeta.field}-unavailable`;
+      return (
+        <li key={fieldMeta.field}>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-full justify-start aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+                  disabled
+                  focusableWhenDisabled
+                  aria-describedby={reasonId}
+                />
+              }
+            >
+              {fieldMeta.label}
+            </TooltipTrigger>
+            <TooltipContent>{fieldMeta.unavailableReason}</TooltipContent>
+          </Tooltip>
+          <span id={reasonId} className="sr-only">
+            {fieldMeta.unavailableReason}
+          </span>
+        </li>
+      );
+    });
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>

@@ -1046,6 +1046,10 @@
       "cardBackDetection": {
         "name": "Card back detection",
         "description": "Recognizes face-down cards from the card back photos staff upload on each game, so they skip the full search and text reading and are marked unmatched right away, on the web app, the mobile app and Raspberry Pi hosts."
+      },
+      "cardLanguageRules": {
+        "name": "Language sorting rules",
+        "description": "Adds a Language condition to sorting rules, so cards can go to a bin per language (for example English, French and Japanese). The language comes from the matched card, so the collection needs Match cards in every language turned on. Works on the web app, the mobile app and Raspberry Pi hosts."
       }
     }
   },

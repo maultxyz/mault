@@ -1046,6 +1046,10 @@
       "cardBackDetection": {
         "name": "Détection du dos des cartes",
         "description": "Reconnaît les cartes face cachée grâce aux photos de dos que l'équipe importe pour chaque jeu, afin qu'elles sautent la recherche complète et la lecture du texte et soient aussitôt marquées non reconnues, sur l'application web, l'application mobile et les hôtes Raspberry Pi."
+      },
+      "cardLanguageRules": {
+        "name": "Règles de tri par langue",
+        "description": "Ajoute une condition Langue aux règles de tri, pour envoyer les cartes dans un bac par langue (par exemple anglais, français et japonais). La langue vient de la carte reconnue, donc la collection doit avoir Reconnaître les cartes dans toutes les langues activé. Fonctionne sur l'application web, l'application mobile et les hôtes Raspberry Pi."
       }
     }
   },

@@ -1046,6 +1046,10 @@
       "cardBackDetection": {
         "name": "Kartenrückseiten erkennen",
         "description": "Erkennt verdeckt liegende Karten anhand der Rückseitenfotos, die das Team für jedes Spiel hochlädt, damit sie die vollständige Suche und Texterkennung überspringen und sofort als nicht erkannt gelten, in der Web-App, der mobilen App und auf Raspberry-Pi-Hosts."
+      },
+      "cardLanguageRules": {
+        "name": "Sortierregeln nach Sprache",
+        "description": "Fügt Sortierregeln eine Bedingung Sprache hinzu, damit Karten je Sprache in ein eigenes Fach gehen (zum Beispiel Englisch, Französisch und Japanisch). Die Sprache stammt von der erkannten Karte, daher muss in der Sammlung Karten in allen Sprachen erkennen aktiviert sein. Funktioniert in der Web-App, der mobilen App und auf Raspberry-Pi-Hosts."
       }
     }
   },

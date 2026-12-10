@@ -440,6 +440,7 @@
     "collectorNumber": "Numéro de collection (numérique)",
     "game": "Jeu",
     "stamp": "Tampon",
+    "language": "Langue",
     "collectionPrintingCopies": "Exemplaires dans la collection (même impression)",
     "collectionNameCopies": "Exemplaires dans la collection (même nom)"
   },
@@ -614,6 +615,7 @@
     "moreOperators": "Plus",
     "pickValue": "Choisir une valeur",
     "pickValueHint": "Cette condition n'a pas encore de valeur, elle ne correspond donc à rien.",
+    "languageNeedsEveryLanguage": "Activez Reconnaître les cartes dans toutes les langues dans les paramètres de cette collection pour trier par langue.",
     "noValues": "Aucune valeur correspondante",
     "unsaved": "Non enregistré",
     "everythingElse": "Tout le reste",

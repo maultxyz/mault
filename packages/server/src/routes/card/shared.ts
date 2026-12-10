@@ -1072,7 +1072,7 @@ export async function attachMatchedCards<T extends CardMatchSearchResult>(
     if (!card) return match;
     return {
       ...match,
-      card: cardLang === lang ? card : { ...card, lang: cardLang },
+      card: { ...card, lang: cardLang },
     };
   });
   return { ...result, data };
