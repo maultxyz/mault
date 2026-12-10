@@ -3074,7 +3074,7 @@
       "deleteOrganization": "Supprimer l'organisation",
       "deleteOrgDescription": "Supprime définitivement « {{name}} » et toutes ses données. Cette action est irréversible.",
       "deleteConfirmLabel": "Saisissez « {{name}} » pour confirmer",
-      "cancelSubscriptionFirst": "Annulez l'abonnement de cette organisation avant de la supprimer. Une fois qu'il est programmé pour s'arrêter à la fin de la période de facturation, vous pourrez supprimer l'organisation.",
+      "deleteCancelsSubscription": "La supprimer résilie aussi immédiatement son abonnement. Il ne sera pas renouvelé et la période restante n'est pas remboursée.",
       "removeMemberTitle": "Retirer le membre",
       "removeMemberDescription": "Retirer « {{name}} » de cette organisation ? Il perdra immédiatement l'accès.",
       "remove": "Retirer",

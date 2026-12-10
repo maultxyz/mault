@@ -3074,7 +3074,7 @@
       "deleteOrganization": "Organisation löschen",
       "deleteOrgDescription": "Löscht \"{{name}}\" und alle zugehörigen Daten dauerhaft. Dies kann nicht rückgängig gemacht werden.",
       "deleteConfirmLabel": "Gib zur Bestätigung „{{name}}“ ein",
-      "cancelSubscriptionFirst": "Kündige das Abonnement dieser Organisation, bevor du sie löschst. Sobald es zum Ende des Abrechnungszeitraums gekündigt ist, kannst du die Organisation löschen.",
+      "deleteCancelsSubscription": "Beim Löschen wird auch ihr Abo sofort gekündigt. Es verlängert sich nicht, und die restliche Laufzeit wird nicht erstattet.",
       "removeMemberTitle": "Mitglied entfernen",
       "removeMemberDescription": "\"{{name}}\" aus dieser Organisation entfernen? Der Zugriff geht sofort verloren.",
       "remove": "Entfernen",

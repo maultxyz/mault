@@ -3074,7 +3074,7 @@
       "deleteOrganization": "Delete organization",
       "deleteOrgDescription": "Permanently deletes \"{{name}}\" and all its data. This cannot be undone.",
       "deleteConfirmLabel": "Type \"{{name}}\" to confirm",
-      "cancelSubscriptionFirst": "Cancel this organization's subscription before deleting it. Once it's set to cancel at the end of the billing period, you can delete the organization.",
+      "deleteCancelsSubscription": "Deleting it also cancels its subscription right away. It won't renew, and the time left isn't refunded.",
       "removeMemberTitle": "Remove member",
       "removeMemberDescription": "Remove \"{{name}}\" from this organization? They will lose access immediately.",
       "remove": "Remove",

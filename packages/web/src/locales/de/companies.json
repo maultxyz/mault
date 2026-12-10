@@ -33,8 +33,7 @@
     "failedToRemoveMember": "Mitglied konnte nicht entfernt werden.",
     "organizationDeleted": "Organisation gelöscht.",
     "failedToDelete": "Löschen fehlgeschlagen.",
-    "cancelSubscriptionFirst": "Kündige das Abonnement dieser Organisation, bevor du sie löschst. Sobald es zum Ende des Abrechnungszeitraums gekündigt ist, kannst du die Organisation löschen.",
-    "manageBilling": "Abrechnung verwalten",
+    "deleteCancelsSubscription": "Beim Löschen wird auch ihr Abo sofort gekündigt. Es verlängert sich nicht, und die restliche Laufzeit wird nicht erstattet.",
     "memberLimitReached_one": "Dein Tarif enthält {{count}} Mitglied pro Organisation, offene Einladungen mitgezählt. Upgrade deinen Tarif, um mehr einzuladen.",
     "memberLimitReached_other": "Dein Tarif enthält {{count}} Mitglieder pro Organisation, offene Einladungen mitgezählt. Upgrade deinen Tarif, um mehr einzuladen.",
     "memberLimitUpgrade": "Tarife ansehen"

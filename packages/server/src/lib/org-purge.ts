@@ -1,6 +1,9 @@
 import { eq, inArray, sql } from "drizzle-orm";
 import { db, type Transaction } from "../db";
+import { ENDED_SUBSCRIPTION_STATUSES } from "@magic-vault/shared";
 import { deleteShortLinks } from "./shortener-client";
+import { getStripe, isBillingEnabled } from "./stripe";
+import { syncOrgBillingFromStripe } from "./stripe-billing-sync";
 import {
   cloudflareCustomHostnamesConfigured,
   deleteCloudflareCustomHostname,
@@ -53,11 +56,6 @@ import { forgetDiscordGuildOrgs } from "./discord/guild-orgs";
 import { purgeOrgContentReports } from "./guest-moderation";
 import { forgetLeaderboardOptIns } from "./leaderboard";
 import { purgePiHostsOfOrg } from "./pi-hosts";
-const INACTIVE_SUBSCRIPTION_STATUSES = new Set([
-  "canceled",
-  "incomplete_expired",
-]);
-
 export class ActiveSubscriptionError extends Error {
   constructor() {
     super(
@@ -84,19 +82,25 @@ async function assertNoActiveSubscription(
   }
 }
 
-export function isActiveSubscription(billing: {
+function hasRunningSubscription(billing: {
+  subscriptionId: string | null;
+  status: string | null;
+}): boolean {
+  return (
+    !!billing.subscriptionId &&
+    !ENDED_SUBSCRIPTION_STATUSES.some((status) => status === billing.status)
+  );
+}
+
+function isActiveSubscription(billing: {
   subscriptionId: string | null;
   status: string | null;
   cancelAtPeriodEnd: boolean | null;
 }): boolean {
-  return (
-    !!billing.subscriptionId &&
-    !billing.cancelAtPeriodEnd &&
-    !INACTIVE_SUBSCRIPTION_STATUSES.has(billing.status ?? "")
-  );
+  return hasRunningSubscription(billing) && !billing.cancelAtPeriodEnd;
 }
 
-export async function orgIdsWithActiveSubscription(
+export async function orgIdsWithRunningSubscription(
   orgIds: string[],
 ): Promise<Set<string>> {
   if (orgIds.length === 0) return new Set();
@@ -105,11 +109,28 @@ export async function orgIdsWithActiveSubscription(
       orgId: orgBilling.orgId,
       subscriptionId: orgBilling.stripeSubscriptionId,
       status: orgBilling.status,
-      cancelAtPeriodEnd: orgBilling.cancelAtPeriodEnd,
     })
     .from(orgBilling)
     .where(inArray(orgBilling.orgId, orgIds));
-  return new Set(rows.filter(isActiveSubscription).map((row) => row.orgId));
+  return new Set(rows.filter(hasRunningSubscription).map((row) => row.orgId));
+}
+
+export async function cancelSubscriptionOfDeletedOrganization(
+  orgId: string,
+): Promise<void> {
+  if (!isBillingEnabled()) return;
+  const [billing] = await db
+    .select({
+      customerId: orgBilling.stripeCustomerId,
+      subscriptionId: orgBilling.stripeSubscriptionId,
+      status: orgBilling.status,
+    })
+    .from(orgBilling)
+    .where(eq(orgBilling.orgId, orgId))
+    .limit(1);
+  if (!billing?.customerId || !billing.subscriptionId || !hasRunningSubscription(billing)) return;
+  await getStripe().subscriptions.cancel(billing.subscriptionId);
+  await syncOrgBillingFromStripe(orgId, billing.customerId);
 }
 
 export async function purgeOrgData(

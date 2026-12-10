@@ -33,8 +33,7 @@
     "failedToRemoveMember": "Failed to remove member.",
     "organizationDeleted": "Organization deleted.",
     "failedToDelete": "Failed to delete.",
-    "cancelSubscriptionFirst": "Cancel this organization's subscription before deleting it. Once it's set to cancel at the end of the billing period, you can delete the organization.",
-    "manageBilling": "Manage billing",
+    "deleteCancelsSubscription": "Deleting it also cancels its subscription right away. It won't renew, and the time left isn't refunded.",
     "memberLimitReached_one": "Your plan includes {{count}} member per organization, counting pending invites. Upgrade your plan to invite more.",
     "memberLimitReached_other": "Your plan includes {{count}} members per organization, counting pending invites. Upgrade your plan to invite more.",
     "memberLimitUpgrade": "See plans"
