@@ -680,6 +680,7 @@
         "feeder_empty": "The feeder is empty. Load cards and scan again.",
         "cover_open": "The scanner cover is open. Close it and scan again.",
         "no_feeder": "This scanner has no document feeder. Choose a scanner with a feeder.",
+        "no_back_side": "This scanner only scans the front of each sheet. Set Scanned side to Front of the sheet and load the cards so the scanner reads their fronts.",
         "scanner_error": "The scanner stopped. Check for a double feed or jam, then scan the remaining cards.",
         "folder_missing": "Can't read the watched folder. Choose it again.",
         "start_failed": "Couldn't start scanning. Wait a moment and try again.",

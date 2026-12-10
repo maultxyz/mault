@@ -680,6 +680,7 @@
         "feeder_empty": "Le chargeur est vide. Chargez des cartes et numérisez à nouveau.",
         "cover_open": "Le capot du scanner est ouvert. Fermez-le et numérisez à nouveau.",
         "no_feeder": "Ce scanner n'a pas de chargeur de documents. Choisissez un scanner avec chargeur.",
+        "no_back_side": "Ce scanner ne numérise que le recto de chaque feuille. Réglez Côté numérisé sur Recto de la feuille et chargez les cartes pour que le scanner lise leur face.",
         "scanner_error": "Le scanner s'est arrêté. Vérifiez s'il y a eu un double engagement ou un bourrage, puis numérisez les cartes restantes.",
         "folder_missing": "Impossible de lire le dossier surveillé. Choisissez-le à nouveau.",
         "start_failed": "Impossible de lancer la numérisation. Patientez un instant et réessayez.",

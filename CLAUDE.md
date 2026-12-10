@@ -575,7 +575,7 @@ Sign-in:
 - Thumbnail buttons: no calls until shortly after the main window is first shown, and never pass `flags: ["enabled"]`.
 - Serial permissions only allow ports picked through `device-picker.ts`; the permission handler receives Chromium's snake_case object.
 - Build channel `MAULT_DESKTOP_CHANNEL` is baked in by tsup and read by `electron-builder.config.js`; keep the two configs' channel lists in step.
-- Document scanners (Windows): `scanner-helper/` on NAPS2.Sdk (LGPL: ship its DLLs unbundled, never single-file), WIA only through WIA 1.0 mode (NAPS2 TWAIN transfers the whole hopper). The renderer never passes paths.
+- Document scanners (Windows): `scanner-helper/` on NAPS2.Sdk (LGPL: ship its DLLs unbundled, never single-file), WIA only through WIA 1.0 mode (NAPS2 TWAIN transfers the whole hopper). Duplex caps can only be read outside WIA 1.0 and some drivers then scan one side, so a feed waits at most `BackSideWait` for the back and the session drops to one side (waiting fed the next card as the "back"). The renderer never passes paths.
 - Scanner pages: never perspective-dewarp or crop by brightness thresholds (light borders read as background); see `drawScanPageCardRegion`, `straightCardCropOnPage`. Flatbeds scan the full glass width, never a card-sized area.
 
 ## Deploys

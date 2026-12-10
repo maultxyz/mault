@@ -74,6 +74,7 @@ export type DesktopDocumentScanErrorReason =
   | "feeder_empty"
   | "cover_open"
   | "no_feeder"
+  | "no_back_side"
   | "scanner_error"
   | "folder_missing"
   | "scanner_in_use"
