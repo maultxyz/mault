@@ -7,22 +7,19 @@ import {
   customerStatusMessages,
   discordUserLinks,
   featureHighlightViews,
-  orgBilling,
   tradeOffers,
 } from "../db/schema";
 import { isFeatureEnabled } from "./feature-flags";
 import { forgetGuestModerationUser } from "./guest-moderation";
 import {
-  isActiveSubscription,
-  orgIdsWithActiveSubscription,
+  cancelSubscriptionOfDeletedOrganization,
+  orgIdsWithRunningSubscription,
   purgeOrgData,
   purgeOrgServerData,
 } from "./org-purge";
 import { invalidateOrgReadCaches } from "./org-read-cache";
 import { deleteScanImagePrefix, orgScanImagePrefix } from "./scan-images";
 import { detachOrgScanStats } from "./scan-stats";
-import { getStripe, isBillingEnabled } from "./stripe";
-import { syncOrgBillingFromStripe } from "./stripe-billing-sync";
 
 export async function loadAccountDeletionPlan(
   userId: string,
@@ -37,7 +34,7 @@ export async function loadAccountDeletionPlan(
       isFeatureEnabled("accountDeletion", { orgId: membership.id, isStaff }),
     );
   if (!isEnabled) return null;
-  const activeSubscriptionOrgIds = await orgIdsWithActiveSubscription(
+  const runningSubscriptionOrgIds = await orgIdsWithRunningSubscription(
     memberships.map((membership) => membership.id),
   );
   return {
@@ -48,35 +45,16 @@ export async function loadAccountDeletionPlan(
       otherMemberCount: membership.otherMemberCount,
       isDeletedWithAccount:
         membership.role === "owner" && membership.otherOwnerCount === 0,
-      hasActiveSubscription: activeSubscriptionOrgIds.has(membership.id),
+      hasActiveSubscription: runningSubscriptionOrgIds.has(membership.id),
     })),
   };
-}
-
-async function cancelSubscriptionOfOrganizationDeletedWithAccount(
-  orgId: string,
-): Promise<void> {
-  if (!isBillingEnabled()) return;
-  const [billing] = await db
-    .select({
-      customerId: orgBilling.stripeCustomerId,
-      subscriptionId: orgBilling.stripeSubscriptionId,
-      status: orgBilling.status,
-      cancelAtPeriodEnd: orgBilling.cancelAtPeriodEnd,
-    })
-    .from(orgBilling)
-    .where(eq(orgBilling.orgId, orgId))
-    .limit(1);
-  if (!billing?.customerId || !billing.subscriptionId || !isActiveSubscription(billing)) return;
-  await getStripe().subscriptions.cancel(billing.subscriptionId);
-  await syncOrgBillingFromStripe(orgId, billing.customerId);
 }
 
 export async function purgeOrganizationOwnedOnlyByUser(
   userId: string,
   orgId: string,
 ): Promise<void> {
-  await cancelSubscriptionOfOrganizationDeletedWithAccount(orgId);
+  await cancelSubscriptionOfDeletedOrganization(orgId);
   await authQuery(
     JSON.stringify({ sub: userId, role: "authenticated", org_id: orgId }),
     (tx) => purgeOrgData(tx, orgId),

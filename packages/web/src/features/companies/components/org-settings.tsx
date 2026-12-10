@@ -17,7 +17,6 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useBilling } from "@/features/billing/api/use-billing";
-import { hasActiveSubscription } from "@/features/billing/lib/subscription";
 import { apiDelete } from "@/lib/api/client";
 import { neon } from "@/lib/auth/client";
 import {
@@ -31,6 +30,7 @@ import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "@/lib/toast";
 import {
+  organizationDeletionCancelsSubscription,
   organizationInviteFormSchema,
   type OrganizationInviteFormValues,
   organizationNameFormSchema,
@@ -58,8 +58,8 @@ export function OrgSettings() {
   const canManage = myRole === "owner" || myRole === "admin";
   const isOwner = myRole === "owner";
 
-  const { billing, openPortal, isOpeningPortal } = useBilling();
-  const blockedBySubscription = hasActiveSubscription(billing);
+  const { billing } = useBilling();
+  const deletionCancelsSubscription = organizationDeletionCancelsSubscription(billing);
 
   const [deleteOrgOpen, setDeleteOrgOpen] = useState(false);
   const [cancelInviteTarget, setCancelInviteTarget] = useState<string | null>(
@@ -489,25 +489,15 @@ export function OrgSettings() {
                 <p className="text-sm">
                   {t("orgSettings.deleteWarning", { name: activeOrg.name })}
                 </p>
-                {blockedBySubscription && (
+                {deletionCancelsSubscription && (
                   <p className="text-sm font-medium">
-                    {t("orgSettings.cancelSubscriptionFirst")}
+                    {t("orgSettings.deleteCancelsSubscription")}
                   </p>
                 )}
                 <div className="flex flex-wrap gap-1.5">
-                  {blockedBySubscription && (
-                    <Button
-                      variant="secondary"
-                      onClick={openPortal}
-                      disabled={isOpeningPortal}
-                    >
-                      {t("orgSettings.manageBilling")}
-                    </Button>
-                  )}
                   <Button
                     variant="secondary"
                     onClick={() => setDeleteOrgOpen(true)}
-                    disabled={blockedBySubscription}
                   >
                     {t("orgSettings.deleteOrganization")}
                   </Button>
@@ -547,9 +537,12 @@ export function OrgSettings() {
         open={deleteOrgOpen}
         onOpenChange={setDeleteOrgOpen}
         title={t("orgSettings.deleteOrganization")}
-        description={t("orgSettings.deleteOrgDescription", {
-          name: activeOrg?.name,
-        })}
+        description={[
+          t("orgSettings.deleteOrgDescription", { name: activeOrg?.name }),
+          deletionCancelsSubscription && t("orgSettings.deleteCancelsSubscription"),
+        ]
+          .filter(Boolean)
+          .join(" ")}
         confirm={{ type: "name", name: activeOrg?.name ?? "" }}
         onConfirm={handleDelete}
       />

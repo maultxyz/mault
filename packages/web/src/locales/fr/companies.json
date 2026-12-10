@@ -33,8 +33,7 @@
     "failedToRemoveMember": "Échec du retrait du membre.",
     "organizationDeleted": "Organisation supprimée.",
     "failedToDelete": "Échec de la suppression.",
-    "cancelSubscriptionFirst": "Annulez l'abonnement de cette organisation avant de la supprimer. Une fois qu'il est programmé pour s'arrêter à la fin de la période de facturation, vous pourrez supprimer l'organisation.",
-    "manageBilling": "Gérer la facturation",
+    "deleteCancelsSubscription": "La supprimer résilie aussi immédiatement son abonnement. Il ne sera pas renouvelé et la période restante n'est pas remboursée.",
     "memberLimitReached_one": "Ton offre inclut {{count}} membre par organisation, invitations en attente comprises. Passe à une offre supérieure pour inviter plus de monde.",
     "memberLimitReached_other": "Ton offre inclut {{count}} membres par organisation, invitations en attente comprises. Passe à une offre supérieure pour inviter plus de monde.",
     "memberLimitUpgrade": "Voir les offres"

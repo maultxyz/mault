@@ -8,9 +8,11 @@ import {
   NeonAuthUIProvider,
 } from "@neondatabase/neon-js/auth/react/ui";
 import { useTranslation } from "react-i18next";
-import { useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Callout } from "@/components/callout";
 import { SIGNED_OUT_PARAM } from "@/lib/constants/auth";
+import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
+import { MARKETING_PAGE_PATHS } from "@/lib/constants/marketing-pages";
 import { neonAuthLocalization } from "@/lib/neon-auth-localization";
 
 export default function AuthPage() {
@@ -77,6 +79,19 @@ export default function AuthPage() {
             },
           }}
         />
+        {IS_HOSTED_INSTANCE && (path === "sign-in" || path === "sign-up") ? (
+          <div className="flex w-full max-w-sm flex-col items-center gap-2 text-center text-xs text-foreground/70">
+            <p>{t("legalAgreement.description")}</p>
+            <p className="flex gap-4">
+              <Link to={MARKETING_PAGE_PATHS.terms} className="text-primary hover:underline">
+                {t("legalAgreement.terms")}
+              </Link>
+              <Link to={MARKETING_PAGE_PATHS.privacy} className="text-primary hover:underline">
+                {t("legalAgreement.privacy")}
+              </Link>
+            </p>
+          </div>
+        ) : null}
       </main>
     </NeonAuthUIProvider>
   );

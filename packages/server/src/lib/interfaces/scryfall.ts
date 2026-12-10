@@ -65,5 +65,18 @@ export type ScryfallBulkCard = {
   collector_number?: string;
   cardmarket_id?: number;
   image_uris?: ScryfallImageUris;
-  card_faces?: { image_uris?: ScryfallImageUris }[];
+  card_faces?: { name?: string; image_uris?: ScryfallImageUris }[];
 };
+
+export type ScryfallLandCycleIndex = ReadonlyMap<string, readonly string[]>;
+
+export interface ScryfallLandCycleIndexLoad {
+  loadedAt: number;
+  index: Promise<ScryfallLandCycleIndex>;
+}
+
+export interface ScryfallSearchPage {
+  data?: { name?: string }[];
+  has_more?: boolean;
+  next_page?: string;
+}

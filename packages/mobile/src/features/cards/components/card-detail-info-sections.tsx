@@ -6,6 +6,7 @@ import { CardDetailsList } from "@/features/cards/components/card-details-list";
 import { CardPriceDetails } from "@/features/cards/components/card-price-details";
 import { CardPriceHistory } from "@/features/cards/components/card-price-history";
 import { CardPurchaseLinks } from "@/features/cards/components/card-purchase-links";
+import { useDataSectionOn } from "@/hooks/use-data-section-on";
 import { SPACING } from "@/lib/constants/theme";
 import type { CardDetailInfoSectionsProps } from "@/lib/interfaces/cards";
 
@@ -21,6 +22,7 @@ export function CardDetailInfoSections({
   afterPriceDetails,
 }: CardDetailInfoSectionsProps) {
   const { t } = useTranslation();
+  const showsPriceHistory = useDataSectionOn("priceHistory");
   return (
     <>
       <CollapsibleSection title={t("cardDetail.details")} initiallyOpen>
@@ -32,7 +34,7 @@ export function CardDetailInfoSections({
       <CollapsibleSection title={t("cardDetail.prices")} initiallyOpen>
         <Surface style={{ gap: SPACING.md }}>
           <CardPriceDetails card={card} isFoil={isFoil} foilType={foilType} stamp={stamp} condition={condition} />
-          {gameKey ? (
+          {gameKey && showsPriceHistory ? (
             <CardPriceHistory
               card={card}
               gameKey={card.gameKey ?? gameKey}

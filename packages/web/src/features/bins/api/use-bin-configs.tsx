@@ -38,6 +38,7 @@ import {
   presetMatchGameKeys,
   presetMatchedGameOptions,
   withCollectionCopyRuleFields,
+  withCardLanguageRuleField,
   gameSortBinRules,
   gameSortMatchGameKeys,
   withScanRuleFields,
@@ -81,12 +82,17 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { presetWorkflowsQueryKey } from "@/features/bins/api/preset-workflows";
-import { gamesQueryOptions } from "@/features/games/api/games";
+import {
+  gameLanguagesQueryOptions,
+  gamesQueryOptions,
+} from "@/features/games/api/games";
+import { EMPTY_LANGUAGES } from "@/lib/constants/languages";
 import { emptyRuleGroup } from "@/lib/rule-groups";
 import { applyBinDrafts } from "@/features/bins/lib/bin-drafts";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
+  CARD_LANGUAGE_RULES_FLAG,
   COLLECTION_COPY_RULES_FLAG,
   SORTING_RULES_BUILDER_FLAG,
 } from "@/lib/constants/bins";
@@ -142,6 +148,7 @@ export function BinConfigsProvider({
   const [pendingBinNumber, setPendingBinNumber] = useState<number | null>(null);
   const usesRuleBuilder = useFeatureFlag(SORTING_RULES_BUILDER_FLAG);
   const usesCollectionCopyRules = useFeatureFlag(COLLECTION_COPY_RULES_FLAG);
+  const usesCardLanguageRules = useFeatureFlag(CARD_LANGUAGE_RULES_FLAG);
   const isMobile = useIsMobile();
   const keepsBinDrafts = usesRuleBuilder && !isMobile;
   const [binDrafts, setBinDrafts] = useState<BinDrafts>({});
@@ -186,6 +193,7 @@ export function BinConfigsProvider({
   const hasGame = !!targetCollection?.game;
   const hasCollection = !!targetCollection;
   const sortsByGame = targetCollection?.sortsByGame === true;
+  const matchesAllLanguages = targetCollection?.matchAllLanguages === true;
 
   const sets = useMemo(
     () => allSets.filter((s) => matchesGame(s, activeGameGuid)),
@@ -202,6 +210,10 @@ export function BinConfigsProvider({
   );
 
   const { data: allGames = [] } = useQuery(gamesQueryOptions);
+  const { data: gameLanguages = EMPTY_LANGUAGES } = useQuery({
+    ...gameLanguagesQueryOptions(activeGameGuid),
+    enabled: !!activeGameGuid && usesCardLanguageRules,
+  });
   const matchedGameOptions = useMemo(
     () => presetMatchedGameOptions(selectedSet, allGames),
     [selectedSet, allGames],
@@ -218,6 +230,7 @@ export function BinConfigsProvider({
       nonFoilOption: t("scanRuleFields.nonFoilOption"),
       game: t("scanRuleFields.game"),
       stamp: t("scanRuleFields.stamp"),
+      language: t("scanRuleFields.language"),
       collectionPrintingCopies: t("scanRuleFields.collectionPrintingCopies"),
       collectionNameCopies: t("scanRuleFields.collectionNameCopies"),
     };
@@ -228,14 +241,27 @@ export function BinConfigsProvider({
       labels,
       matchedGameOptions,
     );
+    const languageRuleFields =
+      usesCardLanguageRules && gameKey
+        ? withCardLanguageRuleField(scanRuleFields, {
+            gameLanguages,
+            label: labels.language,
+            unavailableReason: matchesAllLanguages
+              ? undefined
+              : t("ruleBuilder.languageNeedsEveryLanguage"),
+          })
+        : scanRuleFields;
     return usesCollectionCopyRules
-      ? withCollectionCopyRuleFields(scanRuleFields, labels)
-      : scanRuleFields;
+      ? withCollectionCopyRuleFields(languageRuleFields, labels)
+      : languageRuleFields;
   }, [
     fieldDefinitions,
     foilTypes,
     gameKey,
+    gameLanguages,
     matchedGameOptions,
+    matchesAllLanguages,
+    usesCardLanguageRules,
     usesCollectionCopyRules,
     t,
   ]);

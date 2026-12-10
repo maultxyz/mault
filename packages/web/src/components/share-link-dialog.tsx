@@ -51,6 +51,7 @@ function formDefaultValues(expiresInDays: number): MonitorLinkFormValues {
     requireGuestContact: DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT,
     requireGuestAccount: DEFAULT_SHARE_LINK_REQUIRES_GUEST_ACCOUNT,
     label: "",
+    isPublic: false,
   };
 }
 
@@ -172,6 +173,7 @@ export function ShareLinkDialog({
         requireGuestContact: values.requireGuestContact,
         requireGuestAccount: values.requireGuestAccount,
         label: values.label,
+        isPublic: values.isPublic,
       });
       void queryClient.invalidateQueries({ queryKey: SHARE_LINKS_QUERY_KEY });
       setDetails({

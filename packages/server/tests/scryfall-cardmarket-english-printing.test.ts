@@ -21,6 +21,9 @@ test("non-English Scryfall cards borrow the English printing's Cardmarket produc
     if (path === "https://bulk.test/all.jsonl.gz") {
       return new Response(gzipSync(bulkLines.map((line) => JSON.stringify(line)).join("\n")));
     }
+    if (path.includes("/cards/search?")) {
+      return Response.json({ data: [], has_more: false });
+    }
     throw new Error(`Unexpected network request: ${path}`);
   });
 

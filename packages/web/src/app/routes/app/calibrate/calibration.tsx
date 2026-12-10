@@ -25,6 +25,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
+import { useDataSectionOn } from "@/features/data-sections/api/use-data-section-on";
 import type {
   AuditEntry,
   FeederConfigAuditEntry,
@@ -137,6 +138,7 @@ export default function CalibrateCalibrationPage() {
   const queryClient = useQueryClient();
   const device = useDevice();
   const { applyToDevice } = useDeviceCalibrationSync();
+  const showsChangeHistory = useDataSectionOn("changeHistory");
   const [moduleHistoryOpen, setModuleHistoryOpen] = useState(false);
   const [feederHistoryOpen, setFeederHistoryOpen] = useState(false);
   const calibrationState = useCalibrationOutletContext();
@@ -269,7 +271,7 @@ export default function CalibrateCalibrationPage() {
       {t("calibratePage.resetServosToDefaults")}
     </button>
   );
-  const feederHistoryAction = (
+  const feederHistoryAction = showsChangeHistory && (
     <button
       type="button"
       onClick={() => setFeederHistoryOpen(true)}
@@ -279,7 +281,7 @@ export default function CalibrateCalibrationPage() {
       {t("calibratePage.history")}
     </button>
   );
-  const moduleHistoryAction = (
+  const moduleHistoryAction = showsChangeHistory && (
     <button
       type="button"
       onClick={() => setModuleHistoryOpen(true)}
@@ -313,22 +315,26 @@ export default function CalibrateCalibrationPage() {
         actions={
           <>
             {resetServosAction}
-            <button
-              type="button"
-              onClick={() => setFeederHistoryOpen(true)}
-              className={historyButtonClass}
-            >
-              <IconClockHour3 size={12} />
-              {t("calibratePage.feederHistoryTitle")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setModuleHistoryOpen(true)}
-              className={historyButtonClass}
-            >
-              <IconClockHour3 size={12} />
-              {t("calibratePage.moduleHistoryTitle")}
-            </button>
+            {showsChangeHistory && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setFeederHistoryOpen(true)}
+                  className={historyButtonClass}
+                >
+                  <IconClockHour3 size={12} />
+                  {t("calibratePage.feederHistoryTitle")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModuleHistoryOpen(true)}
+                  className={historyButtonClass}
+                >
+                  <IconClockHour3 size={12} />
+                  {t("calibratePage.moduleHistoryTitle")}
+                </button>
+              </>
+            )}
           </>
         }
       />

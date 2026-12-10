@@ -12,6 +12,7 @@ import {
   chosenShareLinkHours,
   defaultMonitorLinkExpiryDays,
   HOURS_PER_DAY,
+  SHARE_LINK_LABEL_MAX_LENGTH,
   longestMonitorLinkExpiryDays,
   longestShareLinkHours,
   shareLinkDurationOfHours,
@@ -27,6 +28,9 @@ import { PinnedActionsLayout } from "@/components/ui/pinned-actions-layout";
 import { SectionHeader } from "@/components/ui/section-header";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SwitchRow } from "@/components/ui/switch-row";
+import { TextField } from "@/components/ui/text-field";
+import { usePublicShareLinksEnabled } from "@/features/share-links/api/use-public-share-links-enabled";
+import { useShareLinkLabelsEnabled } from "@/features/share-links/api/use-share-link-labels-enabled";
 import { useShareLinkScanVisibilityEnabled } from "@/features/share-links/api/use-share-link-scan-visibility-enabled";
 import { createMonitorLink } from "@/features/collections/api/collection-cards";
 import { billingQueryOptions } from "@/features/org/api/billing";
@@ -45,6 +49,10 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
   const [showsPrices, setShowsPrices] = useState(DEFAULT_SHARE_LINK_SHOWS_PRICES);
   const [showsScans, setShowsScans] = useState(DEFAULT_SHARE_LINK_SHOWS_SCANS);
   const canChooseScanVisibility = useShareLinkScanVisibilityEnabled();
+  const canCreatePublicLinks = usePublicShareLinksEnabled();
+  const [isPublic, setIsPublic] = useState(false);
+  const showsLabelField = useShareLinkLabelsEnabled();
+  const [label, setLabel] = useState("");
   const [requiresGuestContact, setRequiresGuestContact] = useState(DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT);
   const [requiresGuestAccount, setRequiresGuestAccount] = useState(DEFAULT_SHARE_LINK_REQUIRES_GUEST_ACCOUNT);
   const [purpose, setPurpose] = useState<ShareLinkPurpose>(initialPurpose ?? DEFAULT_SHARE_LINK_PURPOSE);
@@ -65,28 +73,21 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
 
   const create = useMutation({
     mutationFn: async () => {
+      const options = {
+        expiresInDays,
+        expiresInHours,
+        showPrices: showsPrices,
+        purpose,
+        requireGuestContact: requiresGuestContact,
+        requireGuestAccount: requiresGuestAccount,
+        showsScans,
+        isPublic,
+        label: showsLabelField ? label : "",
+      };
       const created =
         kind === "storage"
-          ? await createStorageShareLink(
-              subjectGuid,
-              expiresInDays,
-              showsPrices,
-              purpose,
-              requiresGuestContact,
-              requiresGuestAccount,
-              showsScans,
-              expiresInHours,
-            )
-          : await createMonitorLink(
-              subjectGuid,
-              expiresInDays,
-              showsPrices,
-              purpose,
-              requiresGuestContact,
-              requiresGuestAccount,
-              showsScans,
-              expiresInHours,
-            );
+          ? await createStorageShareLink(subjectGuid, options)
+          : await createMonitorLink(subjectGuid, options);
       invalidateShareLinks(queryClient);
       const links = await queryClient.fetchQuery({ ...shareLinksQueryOptions(orgId, subjectGuid), staleTime: 0 });
       return links.some((link) => link.guid === created.guid) ? created.guid : null;
@@ -96,10 +97,11 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
 
   return (
     <PinnedActionsLayout
+      actionsDirection="row"
       actions={
         <>
-          <Button label={t("shareLink.create")} loading={create.isPending} onPress={() => create.mutate()} />
-          <Button variant="secondary" label={t("shareLinks.backToLinks")} onPress={onBack} />
+          <Button variant="secondary" icon="arrowLeft" label={t("common.back")} style={{ flex: 1 }} onPress={onBack} />
+          <Button icon="plus" label={t("shareLink.create")} style={{ flex: 1 }} loading={create.isPending} onPress={() => create.mutate()} />
         </>
       }
     >
@@ -130,6 +132,22 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
           {purpose === "trade" ? t("shareLink.tradeTypeDescription") : t("shareLink.monitorTypeDescription")}
         </AppText>
       </View>
+      {showsLabelField ? (
+        <View style={{ gap: SPACING.xs }}>
+          <TextField
+            label={t("shareLink.labelLabel")}
+            value={label}
+            onChangeText={setLabel}
+            placeholder={t("shareLink.labelPlaceholder")}
+            maxLength={SHARE_LINK_LABEL_MAX_LENGTH}
+            autoCapitalize="sentences"
+            returnKeyType="done"
+          />
+          <AppText size="xs" tone="secondary">
+            {t("shareLink.labelDescription")}
+          </AppText>
+        </View>
+      ) : null}
       {isFixedLengthLink && (purpose !== "trade" || !hasHourChoices) ? (
         <Callout
           tone="info"
@@ -183,6 +201,14 @@ export function NewShareLinkForm({ kind, subjectGuid, initialPurpose, onCreated,
           description={t("shareLink.showScansDescription")}
           value={showsScans}
           onValueChange={setShowsScans}
+        />
+      ) : null}
+      {canCreatePublicLinks ? (
+        <SwitchRow
+          title={t("shareLink.publicLink")}
+          description={t("shareLink.publicLinkDescription")}
+          value={isPublic}
+          onValueChange={setIsPublic}
         />
       ) : null}
       {purpose === "trade" ? (

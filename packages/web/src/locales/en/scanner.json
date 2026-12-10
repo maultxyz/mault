@@ -315,6 +315,10 @@
       "description": "All bottom paddles were opened to drop any stuck cards."
     },
     "lastSearchImageAlt": "Last search image",
+    "pausedAfterUnmatchedScans": {
+      "title": "Two cards in a row didn't match",
+      "description": "Scanning is paused. Check that cards sit straight under the camera, the lighting and the collection's game, then press Resume."
+    },
     "pausedTabHidden": {
       "title": "Scanning paused",
       "description": "The scanner tab was hidden, so scanning and auto-feed were paused. The camera preview freezes while the tab isn't visible. Press Resume to continue.",

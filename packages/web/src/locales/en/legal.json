@@ -185,6 +185,15 @@
         ]
       },
       {
+        "heading": "Your content and conduct",
+        "body": [
+          "You're responsible for what you add to or send through Mault, such as names, notes, photos, profiles, shop catalogs, trade offers, reservation requests and messages, and you need the right to share it.",
+          "There is no tolerance for objectionable content or abusive users. Don't post or send anything that is illegal, hateful, harassing, threatening, sexually explicit or violent, that impersonates someone, or that infringes someone else's rights, and don't use trade offers, reservation requests or messages to spam, harass or defraud anyone.",
+          "In the app you can report the sender of a trade offer or reservation request and block them from contacting you again. To report anything else, such as a public profile or shop catalog, email us at {{email}}.",
+          "We review reports within 24 hours. We remove content that breaks these rules and block or close the accounts of the people who posted it, without notice or refund."
+        ]
+      },
+      {
         "heading": "Third-party card data",
         "body": [
           "Card names, images, and other metadata shown in the app are sourced from third-party trading card game databases and publishers. Mault doesn't claim ownership of that content, and all related trademarks belong to their respective owners."

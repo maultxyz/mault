@@ -78,6 +78,7 @@ import type {
   CardTextMatchParams,
   CardTextMatchResult,
   CollectionMatchScope,
+  RegularPrintingChoice,
 } from "../../lib/interfaces/card-search";
 import { ocrRegions } from "../../lib/ocr";
 import {
@@ -87,6 +88,7 @@ import {
 } from "../../lib/printing-marks/scan";
 import { printingMarkReferencesFor } from "../../lib/printing-marks/references";
 import { rankByPrintingMarks } from "../../lib/printing-marks/ranking";
+import { printingMarkContenderFaces } from "../../lib/printing-marks/contenders";
 import { preferClosestNameMissingUnreadWords } from "../../lib/ocr-name-choice";
 import { stripLeadingZeros } from "../../lib/ocr-calibration/match";
 
@@ -203,16 +205,9 @@ async function rankFacesByPrintingMarks(
   gameKey: string,
   grids: PrintingMarkScanGrids | null | undefined,
   faces: CardFaceMatch[],
+  regularPrintingFace: CardFaceMatch | undefined,
 ) {
-  const [leader] = faces;
-  const contenders = leader
-    ? faces.filter(
-        (face) =>
-          nameOfRow(face.segment, face.row) === nameOfRow(leader.segment, leader.row) &&
-          face.distance - leader.distance <=
-            PRINTING_MARK_MAX_LEADER_DISTANCE_GAP,
-      )
-    : [];
+  const contenders = printingMarkContenderFaces(faces, regularPrintingFace);
   return rankByPrintingMarks(
     grids,
     grids && contenders.length > 1
@@ -227,24 +222,30 @@ async function rankFacesByPrintingMarks(
 
 function regularPrintingOf(
   matches: CardMatchCandidate[],
+  nearest: CardFaceMatch[],
   segments: CardMatchSegment[],
   query: Float32Array,
-  leaderFace: CardFaceMatch | undefined,
-): CardMatchCandidate | undefined {
+): RegularPrintingChoice | undefined {
   const [leader] = matches;
+  const [leaderFace] = nearest;
   if (!leader?.rarePrinting || !leaderFace) return undefined;
   const amongMatches = regularPrintingAmongMatches(matches);
-  if (amongMatches) return amongMatches;
+  if (amongMatches) {
+    return { match: amongMatches, face: nearest[matches.indexOf(amongMatches)] };
+  }
   const face = closestRegularPrinting(segments, leader.name, query);
   return face
     ? {
-        cardId: cardIdOfRow(face.segment, face.row),
-        lang: face.segment.lang,
-        name: nameOfRow(face.segment, face.row),
-        setCode: setCodeOfRow(face.segment, face.row),
-        rarePrinting: false,
-        distance: face.distance,
-        leaderDistance: faceDistance(face, leaderFace),
+        match: {
+          cardId: cardIdOfRow(face.segment, face.row),
+          lang: face.segment.lang,
+          name: nameOfRow(face.segment, face.row),
+          setCode: setCodeOfRow(face.segment, face.row),
+          rarePrinting: false,
+          distance: face.distance,
+          leaderDistance: faceDistance(face, leaderFace),
+        },
+        face,
       }
     : undefined;
 }
@@ -413,11 +414,13 @@ export async function findCardMatches({
     };
   }
 
-  const regularMatch = regularPrintingOf(matches, segments, query, nearest[0]);
+  const regularPrinting = regularPrintingOf(matches, nearest, segments, query);
+  const regularMatch = regularPrinting?.match;
   const markRanking = await rankFacesByPrintingMarks(
     gameKey,
     printingMarkGrids,
     nearest,
+    regularPrinting?.face,
   );
   const markWinner = markRanking.winnerCardId
     ? matches.find((match) => match.cardId === markRanking.winnerCardId)
@@ -1069,7 +1072,7 @@ export async function attachMatchedCards<T extends CardMatchSearchResult>(
     if (!card) return match;
     return {
       ...match,
-      card: cardLang === lang ? card : { ...card, lang: cardLang },
+      card: { ...card, lang: cardLang },
     };
   });
   return { ...result, data };

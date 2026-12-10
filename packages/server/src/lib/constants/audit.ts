@@ -9,7 +9,15 @@ export const AUDIT_ENTITY_TYPES = [
   "binRoute",
   "binSet",
   "ledRule",
+  "orgProfile",
 ] as const;
+
+export const ORG_CUSTOM_DOMAIN_AUDIT_ACTIONS = {
+  added: "orgProfile.customDomainAdded",
+  removed: "orgProfile.customDomainRemoved",
+  storefrontCatalogChanged: "orgProfile.storefrontCatalogChanged",
+  subdomainChanged: "orgProfile.subdomainChanged",
+} as const;
 
 export const AUDIT_ACTOR_KINDS = ["user", "automatic", "customer", "apiKey", "unknown"] as const;
 
@@ -18,6 +26,13 @@ export const CARD_AUDIT_ACTION_PREFIX = "card.";
 export const AUDIT_LOG_INSERT_CHUNK_SIZE = 1000;
 
 export const CARD_SELL_PRICE_CHANGED_ACTION = "card.sellPriceChanged";
+
+export const AUDIT_ACTIONS_READ_BY_OTHER_FEATURES: readonly string[] = [
+  CARD_SELL_PRICE_CHANGED_ACTION,
+  "catalog.updated",
+  "order.sortPresetCreated",
+  "order.sorterPickCreated",
+];
 
 export const SHARE_LINK_AUDIT_ACTIONS = {
   created: "shareLink.created",

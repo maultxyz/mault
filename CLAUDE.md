@@ -114,7 +114,7 @@ pnpm + Turborepo, one root `.env`:
 
 ### Soft deletes
 
-- Hard-deleted only: `collection_cards`, unmatched scan photos, `cards`, `webhook_endpoints`, whole-org purges, closed trade offers and reservations, `blocked_guests` (unblock). Everything else sets `is_deleted`.
+- Hard-deleted only: `collection_cards`, unmatched scan photos, `cards`, `webhook_endpoints`, whole-org purges, closed trade offers and reservations, `blocked_guests` (unblock), `org_custom_domains` (removed from Cloudflare first). Everything else sets `is_deleted`.
 - Every read, count, limit check and lookup filters `is_deleted = false` (including `with:` blocks and raw SQL). Uniqueness uses partial indexes on live rows; upserts set `isDeleted: false`.
 - A new soft-deletable table needs the column, filtered reads, `DELETED_ITEM_TYPES` and `routes/admin/deleted-items-sources.ts`. An org-owned one also needs `deleted_at` with the `stamp_soft_delete_time` trigger (deletes rarely touch `updated_at`) and an entry in `lib/deleted-items-purge.ts` (`deleted-items-purge.test.ts` checks).
 - Org-owned soft-deleted rows are hard-deleted `DELETED_ITEM_RETENTION_DAYS` after `deleted_at` by `scripts/purge-deleted-items.ts` (hosted: daily `deleted-items-purge.yml`, self-hosted by hand; `--dry-run` only counts). Platform tables (games, announcements, feature highlights) are never purged, and intake lots or storage locations that cards still reference are kept.
@@ -125,6 +125,7 @@ pnpm + Turborepo, one root `.env`:
 - Mutating routes open their transaction with `auditedQuery(c, (tx, audit) => ...)` (`businessQuery` and `/v1` `auditedApiKeyQuery` build on it) and record in that transaction with `audit.record`/`logActivity(audit, ...)`; background jobs use `automaticAuditRecorder`.
 - Every write to a tracked `collection_cards` field goes through `withCardAudit` (`lib/audit/card-changes.ts`); scan saves skip the snapshots (placement on add passes `null`, re-sort records directly).
 - `audit_log` has no foreign keys and outlives what it describes; only whole-org purges delete it. Configuration history endpoints read it and keep their response shapes.
+- Instance data sections (`lib/data-sections.ts`, admin App settings, flag `dataSectionSwitches`) can switch off change history: the recorder then keeps only `AUDIT_ACTIONS_READ_BY_OTHER_FEATURES`, so an action a feature reads back (limits, reverts, pick runs) joins that list.
 
 ### Caches and in-process state
 
@@ -190,6 +191,7 @@ pnpm + Turborepo, one root `.env`:
 - `cards.data` is the source's raw card (read through `normalizeStored`), one entry per artwork; every `cards.data` write also sets `collector_number`.
 - Sync plans through `planCardSync` and writes through `buildCatalogCardRow`. `cards.source_data_hash` sends only changed cards, so a new stored column derived from `data` joins the hash. `hasPartialData` stubs never overwrite a stored row.
 - Source fields that change daily (prices, price timestamps) are left out of the hash via the adapter's `volatileDataKeys`/`withoutVolatileData`, keeping ids; otherwise every sync rewrites the catalog and refills its match flags.
+- MTG sync stamps `scryfall_land_cycle` (Scryfall `is:` land cycles, built-in list plus live searches) only on cards in a cycle: an empty key on every card would rewrite the whole MTG catalog. A failing cycle search fails the sync before writing, so tags never flicker.
 - Pruning runs only after a complete fetch: a source that skips cards on errors calls `markSyncFetchIncomplete`; prunes over `SYNC_PRUNE_MAX_SHARE_OF_STORED_CARDS` are refused.
 - Catalog images are embedded portrait (`toPortraitCardImage` turns landscape 90° clockwise); a no-detection fallback crop is portrait too (`getDefaultCardDewarpContour`).
 - Every embedding write stamps `CARD_EMBEDDING_VERSION`; bump it when normalization or embedding input changes. Swapping the embedding model is a breaking migration.
@@ -395,6 +397,7 @@ Install, updates and privileges:
 ### Share links and public pages
 
 - Collection (`/watch`) and storage location (`/shared/storage`) share links are HS256 JWTs (`lib/share-tokens.ts`), each a `share_links` row whose guid is the `jti`. Revoke via the row or by bumping `monitor_link_version`/`share_link_version`. Tokens are signed deterministically from the row, so lists re-sign instead of storing tokens.
+- Public share links (`share_links.is_public`, flag `publicShareLinks`, request `isPublic`; missing means private, so store app versions keep creating private links) open at `/watch/<link guid>` or `/shared/storage/<link guid>` with no token: pages without `?t=` resolve the link through `GET /public/share-link?guid=` (`findPublicShareLinkTarget`, live rows only, so revoking or expiry ends it) and keep the token in memory; previews and `GET /public/short-link` (signed path for store apps) resolve them the same way. Private links keep the signed `?t=` URL.
 - Missing claims mean defaults: `prices` shown, `purpose` `view`, `contact` required, `account` not required.
 - When prices are off, every public read and guest SSE goes through `pricesForShareLink`; never hide prices only in the UI.
 - Lengths are admin platform settings enforced at verify time from `iat`, so shortening cuts live links; requested day counts are clamped, not rejected.
@@ -417,6 +420,8 @@ Install, updates and privileges:
 
 - One `org_profiles` row per org (every plan), public at `/@handle`; unpublishing hides it (no soft delete). Showcased cards are stored as `collection_card_id`s in owner order and served through `orgProfileScope` (`ordersByCollectionCardIds`).
 - `PUT /org-profile` answers 200 with an `errorCode`, never 403; owner/admin only via `canManageOrgSettings`.
+- Profile domains (flag `orgDomains`, hosted; subdomains on every plan, custom domains need `businessTools`, checked on add and when a custom-domain host resolves): `<subdomain>.ORG_DOMAINS_ROOT_HOSTNAME` (`org_profiles.subdomain`, unique and separate from the handle: picked from the org name by `pickOrgSubdomain` on the first profile save, renamed through `PUT /org-domains/subdomain`) plus up to `ORG_CUSTOM_DOMAINS_MAX` custom domains per org (`org_custom_domains`, Cloudflare for SaaS through `lib/cloudflare-custom-hostnames.ts`), each a CNAME to the org's own subdomain, built from the current subdomain at read time (`@` for root domains). The root may be its own domain: the app host (API `WEB_URL`, web `VITE_ORG_DOMAINS_APP_HOSTNAME`, default the root) and its subdomains are never storefronts (shared `isOrgStorefrontHostname`). The web picks `storefrontRoutes` by hostname (`IS_ORG_STOREFRONT_HOST`; the app never runs there) and nginx's `$org_storefront_host` map (from `web-env.sh`) serves `/` as `share.html`. Hosts resolve only for orgs the flag is on for (staff rollout shows nothing publicly); status refreshes only on Check again, never on a timer. Managed on the Organization settings page (`/org-domains`).
+- Once an org's subdomain is live (`loadOrgPublicOrigin`), its public links (share and trade links, card links, shop catalogs, profile) are built on it through `orgPublicLinkUrl` and returned in the existing `shortUrl` fields, so store app versions pick them up: the shortener URL with short links on, the full path otherwise. The owner may pick one public catalog for the domain root (`org_profiles.domain_shop_catalog_id`, `PUT /org-domains/storefront-catalog`): its links become the bare domain and the profile moves to `/@handle` there; a catalog no longer live and public falls back to the profile. Storefront hosts serve every public link page (`publicLinkPageRoutes`); `createPublicCardBrowseRoute` refuses another org's scope on a storefront host (`isOutsideRequestStorefront`, from `X-Forwarded-Host`/`Host`, so the dev proxy sets `xfwd`).
 
 ### Looking for list
 

@@ -16,6 +16,7 @@ import {
   REPACK_UNIQUE_BY_NAME,
   REPACK_UNIQUE_BY_PRINTING,
   SCAN_RULE_COLLECTOR_NUMBER_FIELD,
+  SCAN_RULE_LANGUAGE_FIELD,
   sortOverrideBins,
   toRuleCard,
   type BinCondition,
@@ -24,6 +25,7 @@ import {
   type ConditionOperator,
   type FieldMeta,
   type RepackSlot,
+  withCardLanguageRuleField,
   withScanRuleFields,
   withStoredMissingCountsAsZero,
 } from "@magic-vault/shared";
@@ -639,6 +641,25 @@ test("collector number rules compare numerically", () => {
   assert.equal(route("2XM-1", [from100, catchAll]), catchAll);
   assert.equal(route("144a", [exactly144, catchAll]), exactly144);
   assert.equal(route("145", [exactly144, catchAll]), catchAll);
+});
+
+test("language rules route by the matched card's language", () => {
+  const languageFields = withCardLanguageRuleField(mtgRuleFields, { gameLanguages: ["en", "fr", "ja"] });
+  const languageField = languageFields.find((f) => f.field === SCAN_RULE_LANGUAGE_FIELD);
+  assert.deepEqual(languageField?.options?.map((option) => option.value), ["en", "fr", "ja"]);
+  assert.equal(withCardLanguageRuleField(languageFields).length, languageFields.length);
+
+  const french = bin(1, [{ id: "lang", field: SCAN_RULE_LANGUAGE_FIELD, operator: "in", value: ["fr"] }]);
+  const asian = bin(2, [{ id: "lang", field: SCAN_RULE_LANGUAGE_FIELD, operator: "in", value: ["ja", "ko"] }]);
+  const notEnglish = bin(3, [{ id: "lang", field: SCAN_RULE_LANGUAGE_FIELD, operator: "not_in", value: ["en"] }]);
+  const route = (lang: string | undefined, binConfigs: BinConfig[]) =>
+    evaluateCardBin(toRuleCard({ lang }, {}), binConfigs, languageFields);
+  assert.equal(route("fr", [french, asian, catchAll]), french);
+  assert.equal(route("ko", [french, asian, catchAll]), asian);
+  assert.equal(route("en", [french, asian, catchAll]), catchAll);
+  assert.equal(route(undefined, [french, asian, catchAll]), catchAll);
+  assert.equal(route("de", [notEnglish, catchAll]), notEnglish);
+  assert.equal(route("en", [notEnglish, catchAll]), catchAll);
 });
 
 test("boolean fields read true, false and unknown from booleans, numbers and text", () => {

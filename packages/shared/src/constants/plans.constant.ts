@@ -76,3 +76,5 @@ export const ORG_ACCESS_LOCK_ERROR_CODES = [
 ] as const;
 
 export const ORG_ACCESS_LOCK_HTTP_STATUS = MEMBER_SEAT_LIMIT_HTTP_STATUS;
+
+export const ENDED_SUBSCRIPTION_STATUSES = ["canceled", "incomplete_expired"] as const;

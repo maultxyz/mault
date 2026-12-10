@@ -213,6 +213,7 @@ export interface StorageShareLink {
   token: string;
   shortCode: string;
   shortUrl?: string | null;
+  isPublic?: boolean;
   expiresAt: string;
 }
 

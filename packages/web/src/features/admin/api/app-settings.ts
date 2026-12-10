@@ -1,8 +1,9 @@
-import { apiGet, apiPut } from "@/lib/api/client";
+import { apiGet, apiPost, apiPut } from "@/lib/api/client";
 import { APP_SETTINGS_QUERY_KEY } from "@/lib/constants/admin";
 import type {
   AdminAppSettings,
   AdminAppSettingsResponse,
+  DataSectionKey,
   Result,
 } from "@magic-vault/shared";
 import { queryOptions } from "@tanstack/react-query";
@@ -19,4 +20,8 @@ export function saveAppSettings(
   settings: AdminAppSettings,
 ): Promise<Result<AdminAppSettingsResponse>> {
   return apiPut("/api/admin/app-settings", settings);
+}
+
+export function clearDataSection(key: DataSectionKey): Promise<Result<{ key: DataSectionKey }>> {
+  return apiPost(`/api/admin/app-settings/data-sections/${key}/clear`);
 }

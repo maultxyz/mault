@@ -408,6 +408,9 @@
     "wifiSsidRequired": "Gib den Netzwerknamen ein.",
     "wifiSsidTooLong": "Netzwerknamen dürfen höchstens {{max}} Bytes lang sein.",
     "wifiPassword": "Passwörter haben {{min}} bis {{max}} Zeichen oder bleiben für ein offenes Netz leer.",
+    "customDomainRequired": "Gib eine Domain ein.",
+    "customDomainInvalid": "Gib eine Domain wie shop.example.com ein.",
+    "subdomainInvalid": "Nutze 3 bis 63 Kleinbuchstaben, Ziffern und Bindestriche, mit einem Buchstaben oder einer Ziffer am Anfang und Ende.",
     "cardCountRequired": "Gib eine Kartenanzahl ein.",
     "storageLocationRequired": "Wähle, wohin die Karten gekommen sind.",
     "commandRequired": "Gib einen Befehl ein.",
@@ -558,7 +561,9 @@
     "showScansDescription": "Ausschalten, um nur das Referenzbild der Karte zu zeigen, nie deine Fotos der Karten.",
     "labelLabel": "Bezeichnung (optional)",
     "labelPlaceholder": "Zum Beispiel: Discord-Tauschabend",
-    "labelDescription": "Nur du und dein Team seht das, um Links auseinanderzuhalten."
+    "labelDescription": "Nur du und dein Team seht das, um Links auseinanderzuhalten.",
+    "publicLink": "Öffentlicher Link",
+    "publicLinkDescription": "Jeder kann ihn ohne Schlüssel in der Adresse öffnen. Widerrufen oder Ablaufen schließt ihn trotzdem. Aus lässt den privaten Link, der seinen Schlüssel in der Adresse trägt."
   },
   "tradeOffers": {
     "lookingFor": {

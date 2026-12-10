@@ -14,6 +14,7 @@ import {
   reservePickListBins,
   toRuleCard,
   usesCollectionCopyRules,
+  withCardLanguageRuleField,
   withCollectionCopyRuleFields,
   withScanRuleFields,
   type BinConfig,
@@ -201,9 +202,13 @@ async function loadRunContext(
     undefined,
     presetMatchedGameOptions(active, matchedGames),
   );
+  const languageRuleFields =
+    features.isCardLanguageRulesEnabled && collection.gameKey
+      ? withCardLanguageRuleField(scanRuleFields)
+      : scanRuleFields;
   const fieldDefinitions = features.isCollectionCopyRulesEnabled
-    ? withCollectionCopyRuleFields(scanRuleFields)
-    : scanRuleFields;
+    ? withCollectionCopyRuleFields(languageRuleFields)
+    : languageRuleFields;
   const trackContents = active.isRepackMode || hasMaxCopiesBins(active.bins);
   const windows = trackContents
     ? active.bins

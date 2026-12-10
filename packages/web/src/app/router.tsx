@@ -1,8 +1,4 @@
 import {
-  SHARED_CARD_PATH_PREFIX,
-  SHARED_STORAGE_PATH_PREFIX,
-  SHOP_CATALOG_PATH_PREFIX,
-  SHORT_LINK_NOT_FOUND_PATH,
   MOBILE_SOCIAL_SIGN_IN_CALLBACK_PATH,
 } from "@magic-vault/shared";
 import {
@@ -16,7 +12,6 @@ import {
   PUBLIC_PATH_REDIRECTS,
 } from "@/lib/constants/nav";
 import type { LegacyMonitorRedirectProps } from "@/lib/interfaces/collections";
-import { WATCH_DISPLAY_ROUTE_PATH } from "@/lib/constants/public-cards";
 import {
   COLLECTIONS_PATH,
   collectionViewPath,
@@ -61,6 +56,7 @@ import {
   MATCH_VALIDATIONS_PATH,
 } from "@/lib/constants/match-validations";
 import { PublicPageLayout } from "@/components/public-page-layout";
+import { publicLinkPageRoutes } from "@/app/public-link-routes";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { loadServerVersion } from "@/lib/server-version";
 import { runTasksOneByOneWhenIdle } from "@/lib/idle-tasks";
@@ -114,27 +110,6 @@ const RequireCollectionDialog = lazy(() =>
 );
 const PiLinkSetupPage = lazyRoute(() => import("@/app/routes/pi-link-setup"));
 
-const WatchPage = lazyRoute(
-  withNamespaces(
-    () => import("@/app/routes/watch"),
-    ["common", "scanner", "cards", "collections"],
-  ),
-);
-const SharedStoragePage = lazyRoute(
-  withNamespaces(
-    () => import("@/app/routes/shared-storage"),
-    ["common", "storage", "cards"],
-  ),
-);
-const SharedCardPage = lazyRoute(
-  withNamespaces(() => import("@/app/routes/shared-card"), ["common", "cards"]),
-);
-const ShopCatalogPage = lazyRoute(
-  withNamespaces(
-    () => import("@/app/routes/shop-catalog"),
-    ["common", "business", "cards"],
-  ),
-);
 const OrgProfilePage = lazyRoute(
   withNamespaces(
     () => import("@/app/routes/org-profile"),
@@ -143,9 +118,6 @@ const OrgProfilePage = lazyRoute(
 );
 const NotFoundPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/not-found"), ["common", "landing"]),
-);
-const LinkNotFoundPage = lazyRoute(
-  withNamespaces(() => import("@/app/routes/link-not-found"), ["common"]),
 );
 const AuthPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/neon/auth"), ["common", "auth"]),
@@ -317,7 +289,7 @@ const SettingsGeneralPage = lazyRoute(
   () => import("@/app/routes/app/settings/general"),
 );
 const SettingsOrganizationPage = lazyRoute(
-  () => import("@/app/routes/app/settings/organization"),
+  withNamespaces(() => import("@/app/routes/app/settings/organization"), ["org-profile"]),
 );
 const SettingsBillingPage = lazyRoute(
   () => import("@/app/routes/app/settings/billing"),
@@ -607,32 +579,7 @@ export const routes: RouteObject[] = [
       ...(SERVED_FROM_PI_BUNDLE ? piHostHomeRoutes : marketingPageRoutes),
       {
         element: <PublicPageLayout />,
-        children: [
-          {
-            path: "/watch/:collectionGuid",
-            element: <WatchPage />,
-          },
-          {
-            path: WATCH_DISPLAY_ROUTE_PATH,
-            element: <WatchPage />,
-          },
-          {
-            path: `${SHARED_STORAGE_PATH_PREFIX}/:locationGuid`,
-            element: <SharedStoragePage />,
-          },
-          {
-            path: `${SHARED_CARD_PATH_PREFIX}/:scanGuid`,
-            element: <SharedCardPage />,
-          },
-          {
-            path: `${SHOP_CATALOG_PATH_PREFIX}/:catalogGuid`,
-            element: <ShopCatalogPage />,
-          },
-          {
-            path: SHORT_LINK_NOT_FOUND_PATH,
-            element: <LinkNotFoundPage />,
-          },
-        ],
+        children: publicLinkPageRoutes,
       },
       {
         path: ORG_PROFILE_ROUTE_PATH,

@@ -93,7 +93,7 @@ import {
   SORTER_MOVING_PHASES,
 } from "@/lib/constants/scanner";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
-import { CAMERA_BOTTOM_SCRIM_GRADIENT, CAMERA_TOP_SCRIM_GRADIENT } from "@/lib/constants/ui";
+import { CAMERA_TOP_SCRIM_GRADIENT } from "@/lib/constants/ui";
 import { SCANNER_QR_REPEAT_MS } from "@/lib/constants/phone-camera";
 import { useCameraMountReady } from "@/hooks/use-camera-mount-ready";
 import { useIsOnline } from "@/hooks/use-is-online";
@@ -291,6 +291,8 @@ export default function ScanScreen() {
         openOrderPick(qrLink.orderPick);
       } else if (qrLink.kind === "share-link") {
         router.push({ pathname: "/shared-link", params: { ...qrLink.shareLink } });
+      } else if (qrLink.kind === "public-share-link") {
+        router.push({ pathname: "/shared-link", params: { publicLinkGuid: qrLink.linkGuid } });
       } else if (qrLink.kind === "short-link") {
         router.push({ pathname: "/shared-link", params: { shortCode: qrLink.shortCode } });
       } else {
@@ -906,7 +908,6 @@ export default function ScanScreen() {
             paddingTop: SPACING.xl,
             paddingBottom: SPACING.lg,
             gap: SPACING.md,
-            experimental_backgroundImage: CAMERA_BOTTOM_SCRIM_GRADIENT,
           }}
         >
           {showsEmergencyStop ? (

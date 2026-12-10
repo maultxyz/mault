@@ -11,6 +11,8 @@ import {
   applyPickListFound,
   scanBinCapacity,
   computeBinCount,
+  consecutiveUnmatchedScansAfter,
+  pausesForConsecutiveUnmatchedScans,
   DEFAULT_CAPTURE_SETTLE_DELAY_MS,
   DEFAULT_FEEDER_CALIBRATION,
   feedNextCardAfterRoutedCard,
@@ -21,6 +23,7 @@ import {
   resolveControlCardBinNumber,
   runScanWorkflow,
   runScanDisposition,
+  parsePublicShareLinkUrl,
   parseShareLinkUrl,
   parseShortLinkUrl,
   parseStorageLabelUrl,
@@ -94,6 +97,7 @@ import {
   useCollectionCopyRulesEnabled,
   useWithCollectionCopyRuleFields,
 } from "@/features/rules/api/use-collection-copy-rule-fields";
+import { useWithCardLanguageRuleField } from "@/features/rules/api/use-card-language-rule-field";
 import { sendSortOnlyScan } from "@/features/scanner/api/scan-saves";
 import { gamesQueryOptions } from "@/features/games/api/games";
 import { usePendingSaves } from "@/features/scanner/api/use-pending-saves";
@@ -217,15 +221,18 @@ export function useScanSession({
   const { data: games = [] } = useQuery(gamesQueryOptions);
   const withCollectionCopyRuleFields = useWithCollectionCopyRuleFields();
   const isCollectionCopyRulesEnabled = useCollectionCopyRulesEnabled();
+  const withCardLanguageRuleField = useWithCardLanguageRuleField(collection);
   const fieldDefinitions = useMemo(
     () =>
       withCollectionCopyRuleFields(
-        withScanRuleFields(
-          collection?.game?.fieldDefinitions ?? [],
-          collection?.game?.foilTypes ?? [],
-          collection?.game?.key,
-          undefined,
-          presetMatchedGameOptions(set, games),
+        withCardLanguageRuleField(
+          withScanRuleFields(
+            collection?.game?.fieldDefinitions ?? [],
+            collection?.game?.foilTypes ?? [],
+            collection?.game?.key,
+            undefined,
+            presetMatchedGameOptions(set, games),
+          ),
         ),
       ),
     [
@@ -234,6 +241,7 @@ export function useScanSession({
       collection?.game?.key,
       set,
       games,
+      withCardLanguageRuleField,
       withCollectionCopyRuleFields,
     ],
   );
@@ -269,6 +277,7 @@ export function useScanSession({
   const binContentsLoadedRef = useRef(false);
   const [binDataReloadAttempt, setBinDataReloadAttempt] = useState(0);
   const lastCardIdRef = useRef<string | null>(null);
+  const consecutiveUnmatchedScansRef = useRef(0);
   const lastScannedCardBinRef = useRef<number | null>(null);
   const storageBatchStartBinsRef = useRef(new Set<number>());
   const binStorageBatchStartsRef = useRef(new Map<number, number[]>());
@@ -302,6 +311,8 @@ export function useScanSession({
     autoFeed,
     allowDuplicates,
     handScanActive,
+    usesPhoneUnmatchedScanRules:
+      billing?.featureFlags?.phoneUnmatchedScans === true,
     removal,
     openStorageLabel,
     storageLocationGuid: collection?.sortsByGame ? undefined : scanDestination.storageLocationGuid,
@@ -1012,6 +1023,10 @@ export function useScanSession({
             );
         },
         route: () => {
+          consecutiveUnmatchedScansRef.current = consecutiveUnmatchedScansAfter(
+            consecutiveUnmatchedScansRef.current,
+            true,
+          );
           pushFeed({
             scanId: record.scanId,
             scannedAt: record.scannedAt,
@@ -1096,6 +1111,13 @@ export function useScanSession({
     async (outcome: IdentifyOutcome) => {
       const ctx = latestRef.current;
       if (!ctx.collection) return;
+      if (ctx.usesPhoneUnmatchedScanRules && ctx.handScanActive) {
+        void Haptics.notificationAsync(
+          Haptics.NotificationFeedbackType.Error,
+        ).catch(() => {});
+        continueAfterCard();
+        return;
+      }
       const collectionGuid = ctx.collection.guid;
       const scanId = Crypto.randomUUID();
       const scannedAt = Date.now();
@@ -1152,16 +1174,32 @@ export function useScanSession({
             alternatives: [],
             saveState: plan.persistence.kind === "none" ? "notSaved" : "saving",
           });
-          ctx.ledRulePlayer.flashForEvent("noMatch");
-          void Haptics.notificationAsync(
-            Haptics.NotificationFeedbackType.Error,
-          ).catch(() => {});
+          consecutiveUnmatchedScansRef.current = consecutiveUnmatchedScansAfter(
+            consecutiveUnmatchedScansRef.current,
+            false,
+          );
+          const pausesForUnmatchedScans =
+            runningRef.current &&
+            ctx.sorter.isReady &&
+            ctx.usesPhoneUnmatchedScanRules &&
+            pausesForConsecutiveUnmatchedScans(
+              consecutiveUnmatchedScansRef.current,
+            );
+          if (pausesForUnmatchedScans) {
+            consecutiveUnmatchedScansRef.current = 0;
+            pause("no-match");
+          } else {
+            ctx.ledRulePlayer.flashForEvent("noMatch");
+            void Haptics.notificationAsync(
+              Haptics.NotificationFeedbackType.Error,
+            ).catch(() => {});
+          }
           lastCardIdRef.current = null;
           if (plan.record.binNumber != null)
             lastScannedCardBinRef.current = plan.record.binNumber;
           if (plan.record.binNumber != null && ctx.sorter.isReady)
             routing = sendToBin(plan.record.binNumber);
-          else continueAfterCard();
+          else if (!pausesForUnmatchedScans) continueAfterCard();
         },
         persist: (plan) => {
           void routing.then((routed) => {
@@ -1350,12 +1388,18 @@ export function useScanSession({
             return true;
           }
           const shareLink = parseShareLinkUrl(text);
-          const shortCode = shareLink ? null : parseShortLinkUrl(text, shortLinkBaseUrl());
-          if (!shareLink && !shortCode) return false;
+          const publicShareLink = shareLink ? null : parsePublicShareLinkUrl(text);
+          const shortCode =
+            shareLink || publicShareLink ? null : parseShortLinkUrl(text, shortLinkBaseUrl());
+          if (!shareLink && !publicShareLink && !shortCode) return false;
           pause("user");
           router.push({
             pathname: "/shared-link",
-            params: shareLink ? { ...shareLink } : { shortCode },
+            params: shareLink
+              ? { ...shareLink }
+              : publicShareLink
+                ? { publicLinkGuid: publicShareLink.linkGuid }
+                : { shortCode },
           });
           return true;
         },
@@ -1368,6 +1412,7 @@ export function useScanSession({
               scope: {
                 collectionGuid: ctx.collection!.guid,
                 preferredSetCodes: scanSettingsRef.current.preferredSetCodes,
+                preferredFoilType: scanSettingsRef.current.foilType,
                 matchGameKeys: presetMatchGameKeys(ctx.set),
               },
               matchesNeeded: device?.matchesNeeded ?? DEFAULT_MATCHES_NEEDED,

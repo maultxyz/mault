@@ -10,6 +10,7 @@ import {
   inventoryMarginQueryOptions,
 } from "@/features/business/api/business";
 import { useBusinessAccess } from "@/features/business/api/use-business";
+import { useDataSectionOn } from "@/features/data-sections/api/use-data-section-on";
 import { AccuracyReportView } from "@/features/business/components/accuracy-report";
 import {
   BusinessInventoryValueChart,
@@ -275,9 +276,15 @@ export function BusinessOverviewDashboard() {
   const { orgId, access } = useBusinessAccess();
   const [params, setParams] = useSearchParams();
   const overview = useQuery(businessOverviewQueryOptions(orgId));
+  const showsChangeHistory = useDataSectionOn("changeHistory");
+  const showsScanStats = useDataSectionOn("scanStats");
+  const showsStaffReport = showsChangeHistory && showsScanStats;
+  const availableViews = BUSINESS_OVERVIEW_VIEWS.filter(
+    (value) => value !== "staff" || showsStaffReport,
+  );
   const view: BusinessOverviewView = isMobile
     ? BUSINESS_OVERVIEW_MAIN_VIEW
-    : (BUSINESS_OVERVIEW_VIEWS.find(
+    : (availableViews.find(
         (value) => value === params.get(BUSINESS_OVERVIEW_VIEW_PARAM),
       ) ?? BUSINESS_OVERVIEW_MAIN_VIEW);
   const range =
@@ -301,7 +308,7 @@ export function BusinessOverviewDashboard() {
     <div data-tour="business-overview-views" className="self-start">
       <ResponsiveSegmented<BusinessOverviewView>
         label={title}
-        items={BUSINESS_OVERVIEW_VIEWS.map((value) => ({
+        items={availableViews.map((value) => ({
           key: value,
           label: t(`overview.views.${value}`),
         }))}

@@ -31,6 +31,7 @@ export function ShareStorageLinkDialog({
       requireGuestContact,
       requireGuestAccount,
       label,
+      isPublic,
     }: ShareLinkOptions) => {
       const result = await createStorageShareLink(
         locationGuid,
@@ -42,6 +43,7 @@ export function ShareStorageLinkDialog({
         showsScans,
         label,
         expiresInHours,
+        isPublic,
       );
       throwIfShareLinkLimitReached(result, SHARE_LINKS_PER_SUBJECT_MAX.storage);
       if (!result.success || !result.data) throw new Error(result.message);

@@ -315,6 +315,10 @@
       "description": "Alle Bodenklappen wurden geöffnet, um festsitzende Karten zu lösen."
     },
     "lastSearchImageAlt": "Letztes Suchbild",
+    "pausedAfterUnmatchedScans": {
+      "title": "Zwei Karten nacheinander ohne Treffer",
+      "description": "Das Scannen ist pausiert. Prüfe, ob die Karten gerade unter der Kamera liegen, das Licht und das Spiel der Sammlung, und drücke dann Fortsetzen."
+    },
     "pausedTabHidden": {
       "title": "Scannen pausiert",
       "description": "Der Scanner-Tab wurde ausgeblendet, daher wurden Scannen und automatisches Zuführen pausiert. Die Kameravorschau friert ein, solange der Tab nicht sichtbar ist. Drücke Fortsetzen, um weiterzumachen.",

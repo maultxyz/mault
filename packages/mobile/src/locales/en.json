@@ -76,6 +76,7 @@
     "createAccount": "New to Mault? Create an account",
     "forgotPassword": "Forgot password?",
     "opensInBrowser": "Opens in your browser",
+    "legalAgreement": "By signing in or creating an account, you agree to the Terms of use and the Privacy policy. Objectionable content and abusive users aren't tolerated.",
     "signedOut": {
       "title": "You were signed out",
       "session-expired": "Your session ended. Sign in again to continue.",
@@ -252,7 +253,12 @@
     "shareDisplay": "Share TV display link",
     "displayDescription": "Open this on a TV or large screen to show each card big as it's scanned.",
     "showScans": "Show scanned photos",
-    "showScansDescription": "Show the photo taken when the card was scanned, not just the reference image."
+    "showScansDescription": "Show the photo taken when the card was scanned, not just the reference image.",
+    "publicLink": "Public link",
+    "publicLinkDescription": "Anyone can open it without a key in the address. Revoking it or letting it expire still closes it. Off keeps the private link, which carries its key in the address.",
+    "labelLabel": "Label (optional)",
+    "labelPlaceholder": "For example: Discord trade night",
+    "labelDescription": "Only you and your team see this, to tell links apart."
   },
   "shareLinks": {
     "detailDescription": "Anyone with this link or QR code can open it without logging in.",
@@ -266,7 +272,6 @@
     "revoked": "Link revoked.",
     "revokeFailed": "Couldn't revoke the link.",
     "linkTitle": "Share link",
-    "backToLinks": "Back to links",
     "newLink": "New link",
     "newLinkTitle": "New share link",
     "subjectDescription": "Links that still work for this item. Tap one to show its QR code, or long press to revoke it.",
@@ -290,7 +295,12 @@
     "scansShown": "Scanned photos shown",
     "scansHidden": "Scanned photos hidden",
     "clicks_one": "{{count}} click",
-    "clicks_other": "{{count}} clicks"
+    "clicks_other": "{{count}} clicks",
+    "monitorLinkTitle": "Monitor link",
+    "tradeLinkTitle": "Trade link",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "tvDisplay": "TV display"
   },
   "cards": {
     "foil": "Foil",
@@ -910,8 +920,8 @@
         "description": ""
       },
       "no-match": {
-        "title": "No match",
-        "description": "The card was saved for review."
+        "title": "Two cards in a row didn't match",
+        "description": "Check that cards sit straight under the camera, the lighting and the collection's game, then tap Resume."
       },
       "feeder-empty": {
         "title": "Feeder is empty",
@@ -1748,8 +1758,10 @@
   "rules": {
     "scanRuleFields": {
       "collectionPrintingCopies": "Copies in collection (same printing)",
-      "collectionNameCopies": "Copies in collection (same name)"
+      "collectionNameCopies": "Copies in collection (same name)",
+      "language": "Language"
     },
+    "languageNeedsEveryLanguage": "Turn on Match cards in every language in this collection's settings to sort by language.",
     "transferFile": {
       "copy": "Copy rules",
       "export": "Export rules",
@@ -3062,7 +3074,7 @@
       "deleteOrganization": "Delete organization",
       "deleteOrgDescription": "Permanently deletes \"{{name}}\" and all its data. This cannot be undone.",
       "deleteConfirmLabel": "Type \"{{name}}\" to confirm",
-      "cancelSubscriptionFirst": "Cancel this organization's subscription before deleting it. Once it's set to cancel at the end of the billing period, you can delete the organization.",
+      "deleteCancelsSubscription": "Deleting it also cancels its subscription right away. It won't renew, and the time left isn't refunded.",
       "removeMemberTitle": "Remove member",
       "removeMemberDescription": "Remove \"{{name}}\" from this organization? They will lose access immediately.",
       "remove": "Remove",
@@ -3651,6 +3663,73 @@
       "showScansDescription": "Show the photo taken when the card was scanned, not just the reference image."
     },
     "orgProfile": {
+      "domains": {
+        "heading": "Domains",
+        "description": "Give your profile page its own web address.",
+        "planLocked": "Custom domains are included in the Business plan.",
+        "subdomain": {
+          "heading": "Mault address",
+          "notPublished": "Publish your profile page to make your subdomain live.",
+          "label": "Subdomain",
+          "description": "Starts from your organization name. You can change it, but links using the old address stop working.",
+          "preview": "Your address: {{hostname}}",
+          "save": "Save",
+          "saved": "Subdomain saved.",
+          "saveFailed": "The subdomain couldn't be saved. Save your profile page first, then try again.",
+          "taken": "That subdomain is already taken."
+        },
+        "catalog": {
+          "label": "Shown at your domain",
+          "profileOption": "Profile page",
+          "description": "Pick a public shop catalog to open at your domain. Your profile page moves to /@handle there.",
+          "noPublicCatalogs": "Make a shop catalog public to show it at your domain. Until then, your domain shows your profile page.",
+          "save": "Save",
+          "saved": "Saved.",
+          "saveFailed": "That couldn't be saved. The catalog may no longer be public."
+        },
+        "custom": {
+          "heading": "Your own domain",
+          "label": "Domain",
+          "placeholder": "shop.example.com",
+          "description": "Use a domain you own, like shop.samplecardstore.com. You add a DNS record for it at your domain provider.",
+          "rootDomainNote": "{{hostname}} is a root domain. Enter @ as the record name. Not every DNS provider allows a CNAME-style record here: look for CNAME flattening, ALIAS or ANAME. If yours doesn't, add www.{{hostname}} instead and forward {{hostname}} to it at your provider.",
+          "publishFirst": "Publish your profile page before adding a domain.",
+          "add": "Add domain",
+          "added": "Domain added. Add the DNS records to connect it.",
+          "check": "Check again",
+          "remove": "Remove domain",
+          "removed": "Domain removed.",
+          "removeTitle": "Remove this domain?",
+          "removeDescription": "{{hostname}} will stop showing your profile page. You can add it again later.",
+          "cancel": "Cancel",
+          "recordsLabel": "DNS records to add",
+          "recordsIntro": "Point {{hostname}} to Mault by adding these records at your domain provider.",
+          "recordTypeColumn": "Record type",
+          "recordHost": "Host",
+          "recordTarget": "Target",
+          "copyHost": "Copy {{type}} record host",
+          "copyTarget": "Copy {{type}} record target",
+          "status": {
+            "pending": "Waiting",
+            "active": "Connected",
+            "failed": "Failed"
+          },
+          "statusNote": {
+            "pending": "Add these records at your domain provider, then check again. DNS changes can take a few hours to show up.",
+            "active": "Your profile page is live at this domain.",
+            "failed": "The domain couldn't be connected. Check the records, then remove the domain and add it again."
+          }
+        },
+        "errors": {
+          "forbidden": "Only owners and admins can change domains.",
+          "unavailable": "Domains aren't available right now. Publish your profile page and try again.",
+          "planLocked": "Custom domains are included in the Business plan.",
+          "invalid": "Enter a domain you own, like shop.example.com.",
+          "taken": "That domain is already connected to another organization.",
+          "limitReached": "Remove a domain before adding another.",
+          "providerFailed": "The domain couldn't be set up. Try again in a moment."
+        }
+      },
       "description": "A public link in bio page for your organization with your links, shop catalogs and a showcase of cards.",
       "managersOnly": "Only owners and admins can edit the profile page.",
       "handleTaken": "This handle is already taken. Try another one.",
@@ -4175,6 +4254,9 @@
     "wifiSsidRequired": "Enter the network name.",
     "wifiSsidTooLong": "Network names can be at most {{max}} bytes.",
     "wifiPassword": "Passwords are {{min}} to {{max}} characters, or empty for an open network.",
+    "customDomainRequired": "Enter a domain.",
+    "customDomainInvalid": "Enter a domain like shop.example.com.",
+    "subdomainInvalid": "Use 3 to 63 lowercase letters, numbers and dashes, starting and ending with a letter or number.",
     "cardCountRequired": "Enter a number of cards.",
     "storageLocationRequired": "Choose where the cards went.",
     "commandRequired": "Enter a command.",

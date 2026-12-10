@@ -18,8 +18,10 @@ import {
 import { readRiftboundPromoMarker } from "../src/lib/card-search/printed-markers";
 import {
   buildCardMatchSegment,
+  cardIdOfRow,
   printingMarkGroupsOfRow,
 } from "../src/lib/card-match-search";
+import { printingMarkContenderFaces } from "../src/lib/printing-marks/contenders";
 import { MILO_EMBEDDING_DIM } from "../src/lib/constants/card-search";
 import { scryfallPrintingMarkGroups } from "../src/lib/printing-marks/groups";
 import { rankByPrintingMarks } from "../src/lib/printing-marks/ranking";
@@ -248,6 +250,51 @@ test("the match index keeps each card's printing mark groups", () => {
     listIcon: "plain",
   });
   assert.equal(printingMarkGroupsOfRow(segment, 1), null);
+});
+
+test("the regular printing a List match would fall back to is always judged by its marks", () => {
+  const printing = (
+    cardId: string,
+    setCode: string,
+    rarePrinting: boolean,
+    listIcon: string,
+  ) => ({
+    cardId,
+    name: "Sol Ring",
+    setCode,
+    collectorNumber: "1",
+    rarePrinting,
+    promoPrinting: false,
+    printingMarkGroups: { listIcon },
+    embedding: new Float32Array(MILO_EMBEDDING_DIM).fill(1),
+    backEmbedding: null,
+  });
+  const segment = buildCardMatchSegment("mtg", "en", [
+    printing("plst-c21-263", "plst", true, "list|2015"),
+    printing("c21-263", "c21", false, "plain|2015|black"),
+  ]);
+  const listFace = { segment, row: 0, isBackFace: false, distance: 0.1 };
+  const regularFace = { segment, row: 1, isBackFace: false, distance: 0.3 };
+  const cardIdsOf = (faces: { row: number }[]) =>
+    faces.map((face) => cardIdOfRow(segment, face.row));
+
+  assert.deepEqual(
+    cardIdsOf(printingMarkContenderFaces([listFace, regularFace], undefined)),
+    ["plst-c21-263"],
+  );
+  assert.deepEqual(
+    cardIdsOf(printingMarkContenderFaces([listFace], regularFace)),
+    ["plst-c21-263", "c21-263"],
+  );
+  assert.deepEqual(
+    cardIdsOf(
+      printingMarkContenderFaces(
+        [listFace, { ...regularFace, distance: 0.12 }],
+        regularFace,
+      ),
+    ),
+    ["plst-c21-263", "c21-263"],
+  );
 });
 
 test("MTG printing marks only tell List reprints apart", () => {

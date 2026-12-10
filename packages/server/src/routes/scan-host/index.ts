@@ -26,6 +26,7 @@ import { acquireHostScanLock, releaseHostScanLock } from "../../lib/scan-lock";
 import { activateScanCollection, activateScanPreset } from "../../lib/scan-targets";
 import { emitToOrg } from "../../lib/session-stream";
 import { findCardBack } from "../../lib/card-backs";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 import {
   getUserDisplayName,
   isPlatformStaff,
@@ -69,6 +70,10 @@ async function scanHostContextFeatures(c: Context<AppEnv>): Promise<ScanHostCont
     isSorterLedsEnabled: await isSorterLedsEnabledFor(c),
     isLedRulesEnabled: await isLedRulesEnabledFor(c),
     isCollectionCopyRulesEnabled: await isCollectionCopyRulesEnabledFor(c),
+    isCardLanguageRulesEnabled: isFeatureEnabled("cardLanguageRules", {
+      orgId: c.get("orgId"),
+      isStaff: await isPlatformStaff(c.get("userId")),
+    }),
   };
 }
 

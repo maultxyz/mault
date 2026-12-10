@@ -353,6 +353,7 @@ function piMatchInputsKey(
   return JSON.stringify([
     session.collectionGuid,
     session.preferredSetCodes,
+    session.foilType,
     piMatchScopes(context),
     context.region,
     context.flipCamera,
@@ -489,6 +490,7 @@ async function matchFrame(
     const resolved = await resolveCardSearchMatches(
       best.result,
       async () => null,
+      session.foilType,
     );
     const stampDetection =
       corners.contour && resolved.card?.stamps?.length

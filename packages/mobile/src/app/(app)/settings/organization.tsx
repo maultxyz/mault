@@ -14,6 +14,7 @@ import { OptionSheet } from "@/components/ui/option-sheet";
 import { TextField } from "@/components/ui/text-field";
 import { ShopPhotoSettings } from "@/features/business/components/shop-photo-settings";
 import { BlockedGuestsSettings } from "@/features/guest-moderation/components/blocked-guests-settings";
+import { OrgProfileDomainsSection } from "@/features/org-profile/components/org-profile-domains-section";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { deleteOrganizationConfirmationSchema } from "@/features/org/lib/delete-organization-schema";
 import { SettingsPage } from "@/features/settings/components/settings-page";
@@ -30,7 +31,11 @@ import { useActiveOrg } from "@/hooks/use-org";
 import { refreshOrganizations, useSession } from "@/lib/auth/session";
 import type { DeleteOrganizationConfirmationValues } from "@/lib/interfaces/forms";
 import type { OrgMember, OrgRole } from "@/lib/interfaces/settings";
-import { organizationNameFormSchema, type OrganizationNameFormValues } from "@magic-vault/shared";
+import {
+  organizationDeletionCancelsSubscription,
+  organizationNameFormSchema,
+  type OrganizationNameFormValues,
+} from "@magic-vault/shared";
 import { translateFormErrorMessage } from "@/lib/form-validation";
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 
@@ -46,7 +51,7 @@ export default function OrganizationSettingsScreen() {
   const { data: billing } = useQuery(billingQueryOptions(orgId));
   const [roleSheet, setRoleSheet] = useState<OrgMember | null>(null);
   const [error, setError] = useState(false);
-  const subscriptionBlocksDelete = !!billing && billing.plan !== "free" && !billing.cancelAtPeriodEnd;
+  const deletionCancelsSubscription = organizationDeletionCancelsSubscription(billing);
   const memberLimit = billing?.maxMembersPerOrg ?? null;
   const memberLimitReached = memberLimit != null && (billing?.memberCount ?? 0) >= memberLimit;
   const canRename = canManage && !!details.data?.canRename;
@@ -148,6 +153,8 @@ export default function OrganizationSettingsScreen() {
         />
       ) : null}
 
+      <OrgProfileDomainsSection />
+
       <ShopPhotoSettings />
 
       <SettingsSection title={t("settings.org.membersHeading")}>
@@ -213,13 +220,9 @@ export default function OrganizationSettingsScreen() {
               icon="trash"
               tone="destructive"
               title={t("settings.org.deleteOrganization")}
-              subtitle={
-                subscriptionBlocksDelete
-                  ? t("settings.org.cancelSubscriptionFirst")
-                  : t("settings.org.deleteWarning", { name: org?.name ?? "" })
-              }
+              subtitle={t("settings.org.deleteWarning", { name: org?.name ?? "" })}
               subtitleNumberOfLines={3}
-              disabled={subscriptionBlocksDelete || isConfirmingDelete}
+              disabled={isConfirmingDelete}
               onPress={() => setIsConfirmingDelete(true)}
             />
           </ListGroup>
@@ -228,6 +231,11 @@ export default function OrganizationSettingsScreen() {
               <AppText size="sm" tone="secondary">
                 {t("settings.org.deleteOrgDescription", { name: organizationName })}
               </AppText>
+              {deletionCancelsSubscription ? (
+                <AppText size="sm" weight="medium">
+                  {t("settings.org.deleteCancelsSubscription")}
+                </AppText>
+              ) : null}
               <Controller
                 control={deleteConfirmationForm.control}
                 name="confirmationName"

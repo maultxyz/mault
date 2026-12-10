@@ -440,6 +440,7 @@
     "collectorNumber": "Collector number (numeric)",
     "game": "Game",
     "stamp": "Stamp",
+    "language": "Language",
     "collectionPrintingCopies": "Copies in collection (same printing)",
     "collectionNameCopies": "Copies in collection (same name)"
   },
@@ -614,6 +615,7 @@
     "moreOperators": "More",
     "pickValue": "Pick a value",
     "pickValueHint": "This condition has no value yet, so it matches nothing.",
+    "languageNeedsEveryLanguage": "Turn on Match cards in every language in this collection's settings to sort by language.",
     "noValues": "No matching values",
     "unsaved": "Unsaved",
     "everythingElse": "Everything else",

@@ -4,6 +4,7 @@ import {
   buildShareLinkDisplayUrl,
   buildShareLinkUrl,
   buildShopCatalogLinkUrl,
+  parsePublicShareLinkUrl,
   buildShortenerUrl,
   parseShareLinkUrl,
   parseShortLinkUrl,
@@ -51,6 +52,19 @@ test("builds card links under /shared/card and keeps them out of in-app link par
     }),
     "https://mlt.to/Ab3dE6gH9k",
   );
+});
+
+test("public links open at the link's own guid with no token", () => {
+  const LINK = "7f0c2c0e-0000-4000-8000-000000000001";
+  const link = { kind: "collection" as const, subjectGuid: GUID, token: "abc.def", guid: LINK, isPublic: true };
+  assert.equal(buildShareLinkUrl("https://mault.xyz/", link), `https://mault.xyz/watch/${LINK}`);
+  assert.equal(buildShareLinkDisplayUrl("https://mault.xyz", link), `https://mault.xyz/watch/${LINK}/display`);
+  assert.equal(buildShareLinkUrl("https://mault.xyz", { ...link, isPublic: false }), `https://mault.xyz/watch/${GUID}?t=abc.def`);
+  assert.equal(buildShareLinkUrl("https://mault.xyz", { ...link, kind: "storage" }), `https://mault.xyz/shared/storage/${LINK}`);
+  assert.deepEqual(parsePublicShareLinkUrl(`https://demo.maultsorter.com/watch/${LINK}`), { kind: "collection", linkGuid: LINK });
+  assert.deepEqual(parsePublicShareLinkUrl(`https://mault.xyz/shared/storage/${LINK}?q=x`), { kind: "storage", linkGuid: LINK });
+  assert.equal(parsePublicShareLinkUrl(`https://mault.xyz/watch/${LINK}?t=abc`), null);
+  assert.equal(parsePublicShareLinkUrl(`https://mault.xyz/shared/card/${LINK}`), null);
 });
 
 test("reads legacy /s short links on any host", () => {

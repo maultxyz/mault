@@ -76,6 +76,7 @@
     "createAccount": "Neu bei Mault? Konto erstellen",
     "forgotPassword": "Passwort vergessen?",
     "opensInBrowser": "Wird im Browser geöffnet",
+    "legalAgreement": "Mit der Anmeldung oder dem Erstellen eines Kontos stimmst du den Nutzungsbedingungen und der Datenschutzerklärung zu. Anstößige Inhalte und missbräuchliche Nutzer werden nicht toleriert.",
     "signedOut": {
       "title": "Du wurdest abgemeldet",
       "session-expired": "Deine Sitzung ist beendet. Melde dich erneut an, um fortzufahren.",
@@ -252,7 +253,12 @@
     "shareDisplay": "Link zur TV-Anzeige teilen",
     "displayDescription": "Öffne das auf einem Fernseher oder großen Bildschirm, um jede Karte groß anzuzeigen, sobald sie gescannt wird.",
     "showScans": "Gescannte Fotos zeigen",
-    "showScansDescription": "Zeigt das Foto, das beim Scannen der Karte aufgenommen wurde, nicht nur das Referenzbild."
+    "showScansDescription": "Zeigt das Foto, das beim Scannen der Karte aufgenommen wurde, nicht nur das Referenzbild.",
+    "publicLink": "Öffentlicher Link",
+    "publicLinkDescription": "Jeder kann ihn ohne Schlüssel in der Adresse öffnen. Widerrufen oder Ablaufen schließt ihn trotzdem. Aus lässt den privaten Link, der seinen Schlüssel in der Adresse trägt.",
+    "labelLabel": "Bezeichnung (optional)",
+    "labelPlaceholder": "Zum Beispiel: Discord-Tauschabend",
+    "labelDescription": "Nur du und dein Team seht das, um Links auseinanderzuhalten."
   },
   "shareLinks": {
     "detailDescription": "Jeder mit diesem Link oder QR-Code kann ihn ohne Anmeldung öffnen.",
@@ -266,7 +272,6 @@
     "revoked": "Link widerrufen.",
     "revokeFailed": "Der Link konnte nicht widerrufen werden.",
     "linkTitle": "Freigabelink",
-    "backToLinks": "Zurück zu den Links",
     "newLink": "Neuer Link",
     "newLinkTitle": "Neuer Freigabelink",
     "subjectDescription": "Links, die für dieses Element noch funktionieren. Tippe auf einen, um seinen QR-Code anzuzeigen, oder drücke lange, um ihn zu widerrufen.",
@@ -290,7 +295,12 @@
     "scansShown": "Gescannte Fotos sichtbar",
     "scansHidden": "Gescannte Fotos ausgeblendet",
     "clicks_one": "{{count}} Klick",
-    "clicks_other": "{{count}} Klicks"
+    "clicks_other": "{{count}} Klicks",
+    "monitorLinkTitle": "Monitor-Link",
+    "tradeLinkTitle": "Tausch-Link",
+    "copy": "Link kopieren",
+    "copied": "Kopiert",
+    "tvDisplay": "TV-Anzeige"
   },
   "cards": {
     "foil": "Foil",
@@ -910,8 +920,8 @@
         "description": ""
       },
       "no-match": {
-        "title": "Kein Treffer",
-        "description": "Die Karte wurde zur Überprüfung gespeichert."
+        "title": "Zwei Karten nacheinander ohne Treffer",
+        "description": "Prüfe, ob die Karten gerade unter der Kamera liegen, das Licht und das Spiel der Sammlung, und tippe dann auf Fortsetzen."
       },
       "feeder-empty": {
         "title": "Einzug ist leer",
@@ -1748,8 +1758,10 @@
   "rules": {
     "scanRuleFields": {
       "collectionPrintingCopies": "Kopien in der Sammlung (gleicher Druck)",
-      "collectionNameCopies": "Kopien in der Sammlung (gleicher Name)"
+      "collectionNameCopies": "Kopien in der Sammlung (gleicher Name)",
+      "language": "Sprache"
     },
+    "languageNeedsEveryLanguage": "Aktiviere in den Einstellungen dieser Sammlung Karten in allen Sprachen erkennen, um nach Sprache zu sortieren.",
     "transferFile": {
       "copy": "Regeln kopieren",
       "export": "Regeln exportieren",
@@ -3062,7 +3074,7 @@
       "deleteOrganization": "Organisation löschen",
       "deleteOrgDescription": "Löscht \"{{name}}\" und alle zugehörigen Daten dauerhaft. Dies kann nicht rückgängig gemacht werden.",
       "deleteConfirmLabel": "Gib zur Bestätigung „{{name}}“ ein",
-      "cancelSubscriptionFirst": "Kündige das Abonnement dieser Organisation, bevor du sie löschst. Sobald es zum Ende des Abrechnungszeitraums gekündigt ist, kannst du die Organisation löschen.",
+      "deleteCancelsSubscription": "Beim Löschen wird auch ihr Abo sofort gekündigt. Es verlängert sich nicht, und die restliche Laufzeit wird nicht erstattet.",
       "removeMemberTitle": "Mitglied entfernen",
       "removeMemberDescription": "\"{{name}}\" aus dieser Organisation entfernen? Der Zugriff geht sofort verloren.",
       "remove": "Entfernen",
@@ -3651,6 +3663,73 @@
       "showScansDescription": "Zeigt das Foto, das beim Scannen der Karte aufgenommen wurde, nicht nur das Referenzbild."
     },
     "orgProfile": {
+      "domains": {
+        "heading": "Domains",
+        "description": "Gib deiner Profilseite eine eigene Webadresse.",
+        "planLocked": "Eigene Domains sind im Business-Tarif enthalten.",
+        "subdomain": {
+          "heading": "Mault-Adresse",
+          "notPublished": "Veröffentliche deine Profilseite, damit deine Subdomain erreichbar ist.",
+          "label": "Subdomain",
+          "description": "Beginnt mit dem Namen deiner Organisation. Du kannst sie ändern, aber Links mit der alten Adresse funktionieren dann nicht mehr.",
+          "preview": "Deine Adresse: {{hostname}}",
+          "save": "Speichern",
+          "saved": "Subdomain gespeichert.",
+          "saveFailed": "Die Subdomain konnte nicht gespeichert werden. Speichere zuerst deine Profilseite und versuch es dann erneut.",
+          "taken": "Diese Subdomain ist bereits vergeben."
+        },
+        "catalog": {
+          "label": "Auf deiner Domain angezeigt",
+          "profileOption": "Profilseite",
+          "description": "Wähle einen öffentlichen Shop-Katalog, der auf deiner Domain geöffnet wird. Deine Profilseite liegt dort dann unter /@handle.",
+          "noPublicCatalogs": "Mach einen Shop-Katalog öffentlich, um ihn auf deiner Domain zu zeigen. Bis dahin zeigt deine Domain deine Profilseite.",
+          "save": "Speichern",
+          "saved": "Gespeichert.",
+          "saveFailed": "Das konnte nicht gespeichert werden. Der Katalog ist eventuell nicht mehr öffentlich."
+        },
+        "custom": {
+          "heading": "Eigene Domain",
+          "label": "Domain",
+          "placeholder": "shop.example.com",
+          "description": "Nutze eine Domain, die dir gehört, z. B. shop.samplecardstore.com. Du legst dafür einen DNS-Eintrag bei deinem Domainanbieter an.",
+          "rootDomainNote": "{{hostname}} ist eine Hauptdomain. Gib @ als Namen des Eintrags ein. Nicht jeder DNS-Anbieter erlaubt hier einen CNAME-artigen Eintrag: Suche nach CNAME-Flattening, ALIAS oder ANAME. Falls deiner das nicht kann, füge stattdessen www.{{hostname}} hinzu und leite {{hostname}} bei deinem Anbieter dorthin weiter.",
+          "publishFirst": "Veröffentliche deine Profilseite, bevor du eine Domain hinzufügst.",
+          "add": "Domain hinzufügen",
+          "added": "Domain hinzugefügt. Lege die DNS-Einträge an, um sie zu verbinden.",
+          "check": "Erneut prüfen",
+          "remove": "Domain entfernen",
+          "removed": "Domain entfernt.",
+          "removeTitle": "Diese Domain entfernen?",
+          "removeDescription": "{{hostname}} zeigt deine Profilseite dann nicht mehr. Du kannst sie später wieder hinzufügen.",
+          "cancel": "Abbrechen",
+          "recordsLabel": "Anzulegende DNS-Einträge",
+          "recordsIntro": "Leite {{hostname}} zu Mault, indem du diese Einträge bei deinem Domainanbieter anlegst.",
+          "recordTypeColumn": "Eintragstyp",
+          "recordHost": "Host",
+          "recordTarget": "Ziel",
+          "copyHost": "Host des {{type}}-Eintrags kopieren",
+          "copyTarget": "Ziel des {{type}}-Eintrags kopieren",
+          "status": {
+            "pending": "Ausstehend",
+            "active": "Verbunden",
+            "failed": "Fehlgeschlagen"
+          },
+          "statusNote": {
+            "pending": "Lege diese Einträge bei deinem Domainanbieter an und prüfe dann erneut. DNS-Änderungen können einige Stunden dauern.",
+            "active": "Deine Profilseite ist unter dieser Domain erreichbar.",
+            "failed": "Die Domain konnte nicht verbunden werden. Prüfe die Einträge, entferne die Domain und füge sie erneut hinzu."
+          }
+        },
+        "errors": {
+          "forbidden": "Nur Inhaber und Admins können Domains ändern.",
+          "unavailable": "Domains sind gerade nicht verfügbar. Veröffentliche deine Profilseite und versuche es erneut.",
+          "planLocked": "Eigene Domains sind im Business-Tarif enthalten.",
+          "invalid": "Gib eine Domain ein, die dir gehört, zum Beispiel shop.example.com.",
+          "taken": "Diese Domain ist bereits mit einer anderen Organisation verbunden.",
+          "limitReached": "Entferne eine Domain, bevor du eine weitere hinzufügst.",
+          "providerFailed": "Die Domain konnte nicht eingerichtet werden. Versuche es gleich noch einmal."
+        }
+      },
       "description": "Eine öffentliche Link-in-Bio-Seite für deine Organisation mit deinen Links, Shop-Katalogen und einer Vitrine mit Karten.",
       "managersOnly": "Nur Inhaber und Admins können die Profilseite bearbeiten.",
       "handleTaken": "Dieser Handle ist bereits vergeben. Versuche einen anderen.",
@@ -4175,6 +4254,9 @@
     "wifiSsidRequired": "Gib den Netzwerknamen ein.",
     "wifiSsidTooLong": "Netzwerknamen dürfen höchstens {{max}} Bytes lang sein.",
     "wifiPassword": "Passwörter haben {{min}} bis {{max}} Zeichen oder bleiben für ein offenes Netz leer.",
+    "customDomainRequired": "Gib eine Domain ein.",
+    "customDomainInvalid": "Gib eine Domain wie shop.example.com ein.",
+    "subdomainInvalid": "Nutze 3 bis 63 Kleinbuchstaben, Ziffern und Bindestriche, mit einem Buchstaben oder einer Ziffer am Anfang und Ende.",
     "cardCountRequired": "Gib eine Kartenanzahl ein.",
     "storageLocationRequired": "Wähle, wohin die Karten gekommen sind.",
     "commandRequired": "Gib einen Befehl ein.",

@@ -33,6 +33,7 @@ import { useRulesBuilderEnabled } from "@/features/rules/api/use-rules-builder-e
 import { binModeSummaries, ruleWarningText } from "@/features/rules/lib/rules";
 import { binSetMode, collectionGameLabel, findRuleWarnings, gameSortMatchGameKeys } from "@magic-vault/shared";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
+import { useDataSectionOn } from "@/hooks/use-data-section-on";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { SPACING } from "@/lib/constants/theme";
 
@@ -58,6 +59,7 @@ export default function RulesScreen() {
   const rulesTransfer = useBinRulesTransfer();
   const queryClient = useQueryClient();
   const orgId = useActiveOrgId();
+  const showsChangeHistory = useDataSectionOn("changeHistory");
   const remove = useMutation({
     mutationFn: deleteBinSet,
     onSuccess: (next) => {
@@ -74,7 +76,7 @@ export default function RulesScreen() {
     ...(activeSet
       ? [
           { value: "rename", label: t("rules.presetMenu.rename") },
-          { value: "history", label: t("rules.presetMenu.history") },
+          ...(showsChangeHistory ? [{ value: "history", label: t("rules.presetMenu.history") }] : []),
         ]
       : []),
     ...(rulesTransfer.canExport

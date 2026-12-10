@@ -25,6 +25,7 @@ export function createMonitorLink(
   showsScans = DEFAULT_SHARE_LINK_SHOWS_SCANS,
   label = "",
   expiresInHours: number | null = null,
+  isPublic = false,
 ): Promise<ShareLinkCreateResult<MonitorLink>> {
   return apiPost<ShareLinkCreateResult<MonitorLink>>(
     `/api/collections/${collectionGuid}/monitor-link`,
@@ -37,6 +38,7 @@ export function createMonitorLink(
       requireGuestContact,
       requireGuestAccount,
       ...(label ? { label } : {}),
+      ...(isPublic ? { isPublic } : {}),
     },
   );
 }

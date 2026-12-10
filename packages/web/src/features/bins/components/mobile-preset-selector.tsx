@@ -8,6 +8,7 @@ import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { MobilePresetList } from "@/features/bins/components/mobile-preset-list";
 import { PresetActionDialogs } from "@/features/bins/components/preset-action-dialogs";
 import { useOrg } from "@/features/companies/api/use-organization";
+import { useDataSectionOn } from "@/features/data-sections/api/use-data-section-on";
 import { controlCardsPath } from "@/lib/constants/control-cards";
 import { MOBILE_LIST_CLASS } from "@/lib/constants/nav";
 import type { PresetDialog } from "@/lib/interfaces/bins";
@@ -34,6 +35,7 @@ export function MobilePresetSelector() {
   const navigate = useNavigate();
   const { activeOrg } = useOrg();
   const { sets, selectedSet, isPresetMutating } = useBinConfigs();
+  const showsChangeHistory = useDataSectionOn("changeHistory");
   const picker = usePresetPicker();
   const isActivating = picker.isChoosing;
   const { isLoading } = useQuery({ ...binsQueryOptions, enabled: !!activeOrg });
@@ -114,12 +116,14 @@ export function MobilePresetSelector() {
                 disabled={!selectedSet || isPresetMutating}
                 onClick={() => openPresetDialog("rename")}
               />
-              <MobileListRow
-                icon={<IconClockHour3 />}
-                label={t("presetSelector.viewHistory")}
-                disabled={!selectedSet}
-                onClick={() => openPresetDialog("history")}
-              />
+              {showsChangeHistory && (
+                <MobileListRow
+                  icon={<IconClockHour3 />}
+                  label={t("presetSelector.viewHistory")}
+                  disabled={!selectedSet}
+                  onClick={() => openPresetDialog("history")}
+                />
+              )}
               <MobileListRow
                 icon={<IconQrcode />}
                 label={t("presetSelector.printControlCard")}

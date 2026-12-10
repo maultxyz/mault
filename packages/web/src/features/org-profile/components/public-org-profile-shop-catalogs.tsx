@@ -1,4 +1,5 @@
 import { IconBadge } from "@/components/icon-badge";
+import { IS_ORG_STOREFRONT_HOST } from "@/lib/constants/org-domains";
 import type { PublicOrgProfileShopCatalogsProps } from "@/lib/interfaces/org-profile";
 import { IconBuildingStore, IconChevronRight } from "@tabler/icons-react";
 import { useId } from "react";
@@ -18,7 +19,7 @@ export function PublicOrgProfileShopCatalogs({ catalogs }: PublicOrgProfileShopC
         {catalogs.map((catalog) => (
           <li key={catalog.url}>
             <a
-              href={catalog.url}
+              href={IS_ORG_STOREFRONT_HOST ? catalog.path : catalog.url}
               className="flex items-center gap-3 rounded-card bg-card p-3 transition-colors outline-none hover:bg-foreground/6 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
             >
               <IconBadge aria-hidden>

@@ -10,6 +10,7 @@ import { Callout } from "@/components/ui/callout";
 import { PageHeader } from "@/components/ui/page-header";
 import { Screen } from "@/components/ui/screen";
 import { TextField } from "@/components/ui/text-field";
+import { LegalAgreementLinks } from "@/features/account/components/legal-agreement-links";
 import { signUp } from "@/lib/auth/session";
 import { VERIFY_EMAIL_ERROR } from "@/lib/constants/auth";
 import { SPACING } from "@/lib/constants/theme";
@@ -121,6 +122,7 @@ export default function SignUpScreen() {
               disabled={formState.isSubmitting}
               onPress={onSubmit}
             />
+            <LegalAgreementLinks />
           </View>
         )}
       </Screen>

@@ -32,6 +32,8 @@ export const POKEMON_FINISH_SUBTYPES: Record<string, string[]> = {
   reverse: ["Reverse Holofoil", "Holofoil"],
 };
 
+export const POKEMON_NON_HOLO_PRODUCT_NAME_PATTERN = /\(Non-Holo\)/i;
+
 export const POKEMON_SEPARATE_FINISH_PRODUCT_SUBTYPES = ["Normal"];
 
 export const POKEMON_FOIL_TYPES_BY_TCGPLAYER_VARIANT: Record<string, string> = {

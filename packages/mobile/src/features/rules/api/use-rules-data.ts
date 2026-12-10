@@ -14,6 +14,7 @@ import { useSorter } from "@/features/sorter/api/use-sorter";
 import { useActiveOrgId } from "@/hooks/use-org";
 import type { RulesData } from "@/lib/interfaces/rules";
 import { useWithCollectionCopyRuleFields } from "@/features/rules/api/use-collection-copy-rule-fields";
+import { useWithCardLanguageRuleField } from "@/features/rules/api/use-card-language-rule-field";
 
 export function useRulesData(): RulesData {
   const orgId = useActiveOrgId();
@@ -31,15 +32,18 @@ export function useRulesData(): RulesData {
   const bins = useMemo(() => configsFromSet(activeSet, computeBinCount(moduleCount)), [activeSet, moduleCount]);
   const { data: games = [] } = useQuery(gamesQueryOptions);
   const withCollectionCopyRuleFields = useWithCollectionCopyRuleFields();
+  const withCardLanguageRuleField = useWithCardLanguageRuleField(collection);
   const fieldDefinitions = useMemo(
     () =>
       withCollectionCopyRuleFields(
-        withScanRuleFields(
-          collection?.game?.fieldDefinitions ?? [],
-          collection?.game?.foilTypes ?? [],
-          collection?.game?.key,
-          undefined,
-          presetMatchedGameOptions(activeSet, games),
+        withCardLanguageRuleField(
+          withScanRuleFields(
+            collection?.game?.fieldDefinitions ?? [],
+            collection?.game?.foilTypes ?? [],
+            collection?.game?.key,
+            undefined,
+            presetMatchedGameOptions(activeSet, games),
+          ),
         ),
       ),
     [
@@ -48,6 +52,7 @@ export function useRulesData(): RulesData {
       collection?.game?.key,
       activeSet,
       games,
+      withCardLanguageRuleField,
       withCollectionCopyRuleFields,
     ],
   );

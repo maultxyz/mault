@@ -7,15 +7,11 @@ import { BrandIcon } from "@/components/ui/brand-icon";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { Screen } from "@/components/ui/screen";
+import { LegalAgreementLinks } from "@/features/account/components/legal-agreement-links";
 import { SignInForm } from "@/features/account/components/sign-in-form";
 import { useTheme } from "@/hooks/use-theme";
 import { useSession } from "@/lib/auth/session";
-import {
-  SIGN_IN_BRAND_ICON_SIZE,
-  WEB_FORGOT_PASSWORD_PATH,
-  WEB_PRIVACY_POLICY_PATH,
-  WEB_TERMS_OF_USE_PATH,
-} from "@/lib/constants/auth";
+import { SIGN_IN_BRAND_ICON_SIZE, WEB_FORGOT_PASSWORD_PATH } from "@/lib/constants/auth";
 import { WEB_URL } from "@/lib/constants/config";
 import { SPACING } from "@/lib/constants/theme";
 
@@ -54,18 +50,7 @@ export default function SignInScreen() {
           label={t("auth.createAccount")}
           onPress={() => router.push("/sign-up")}
         />
-        <Button
-          variant="ghost"
-          label={t("account.privacyPolicy")}
-          accessibilityHint={t("auth.opensInBrowser")}
-          onPress={() => void Linking.openURL(`${WEB_URL}${WEB_PRIVACY_POLICY_PATH}`)}
-        />
-        <Button
-          variant="ghost"
-          label={t("account.termsOfUse")}
-          accessibilityHint={t("auth.opensInBrowser")}
-          onPress={() => void Linking.openURL(`${WEB_URL}${WEB_TERMS_OF_USE_PATH}`)}
-        />
+        <LegalAgreementLinks />
       </Screen>
     </KeyboardAvoidingView>
   );

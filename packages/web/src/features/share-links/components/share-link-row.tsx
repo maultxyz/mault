@@ -43,6 +43,7 @@ export function ShareLinkRow({
             <Badge variant="outline">{t("pricesHidden")}</Badge>
           )}
           {!link.showsScans && <Badge variant="outline">{t("scansHidden")}</Badge>}
+          {link.isPublic && <Badge variant="outline">{t("publicLink")}</Badge>}
         </div>
         <p className="text-xs text-foreground/70">
           {[

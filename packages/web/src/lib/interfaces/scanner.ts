@@ -182,6 +182,7 @@ export interface DocumentScannerPages {
 export interface MatchScope {
   collectionGuid?: string;
   preferredSetCodes?: string[];
+  preferredFoilType?: string | null;
   matchGameKeys?: string[];
 }
 
