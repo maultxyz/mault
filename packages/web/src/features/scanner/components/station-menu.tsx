@@ -13,6 +13,12 @@ import { useSorterSelection } from "@/features/scanner/api/use-sorter-selection"
 import { useStationAttentionLabel } from "@/features/scanner/api/use-station-attention-label";
 import { useStationName } from "@/features/scanner/api/use-station-name";
 import { useStations } from "@/features/scanner/api/use-stations";
+import {
+  piScanHoldsPort,
+  stopPiScanSession,
+} from "@/features/scanner/api/pi-scan-session";
+import { settlePiScanSessionRequest } from "@/features/scanner/lib/pi-scan-session-result";
+import { useHostStationSession } from "@/features/scanner/api/use-host-station-session";
 import { ConnectSorterMenuOptions } from "@/features/scanner/components/connect-sorter-menu-options";
 import { StationStatusDot } from "@/features/scanner/components/station-status-dot";
 import { SORTERS_OVERVIEW_PATH } from "@/lib/constants/scanner";
@@ -29,6 +35,7 @@ import {
   IconCpu,
   IconLayoutGrid,
   IconPlugConnectedX,
+  IconPlayerStop,
   IconSelector,
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
@@ -81,7 +88,26 @@ function DisconnectActiveStationItem({
 }: StationIdentityProps) {
   const { t } = useTranslation("scanner");
   const { disconnectStation } = useStations();
+  const hostState = useHostStationSession(station.id);
+  const hostOwnsStation = hostState !== null && piScanHoldsPort(hostState);
   const name = useStationName(station, index);
+  if (hostOwnsStation) {
+    return (
+      <DropdownMenuItem
+        variant="destructive"
+        disabled={hostState.stopping}
+        onClick={() =>
+          void settlePiScanSessionRequest(
+            stopPiScanSession(),
+            t("piScan.requestFailed"),
+          )
+        }
+      >
+        <IconPlayerStop />
+        {t("piScan.stop")}
+      </DropdownMenuItem>
+    );
+  }
   return (
     <DropdownMenuItem
       variant="destructive"

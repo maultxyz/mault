@@ -3,7 +3,7 @@
   "name": "__MSG_extensionName__",
   "short_name": "Mault",
   "description": "__MSG_extensionDescription__",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "default_locale": "en",
   "icons": {
     "16": "icons/icon-192.png",

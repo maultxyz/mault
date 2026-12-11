@@ -11,6 +11,7 @@ import { useStationName } from "@/features/scanner/api/use-station-name";
 import { stationCanResume } from "@/features/scanner/lib/station-attention";
 import { useStation, useStations } from "@/features/scanner/api/use-stations";
 import { useSorterSelection } from "@/features/scanner/api/use-sorter-selection";
+import { useHostStationSession } from "@/features/scanner/api/use-host-station-session";
 import { BinLevelGrid } from "@/features/scanner/components/bin-level-grid";
 import { RenameDeviceButton } from "@/features/scanner/components/rename-device-button";
 import { StationOverviewCard } from "@/features/scanner/components/station-overview-card";
@@ -35,19 +36,37 @@ export function StationOverviewTile() {
   const stream = useCameraPreviewStream();
   const { station, index } = useStation();
   const { setActiveStation } = useStations();
+  const hostState = useHostStationSession(station.id);
+  const usesHostSession = hostState !== null;
   const navigate = useNavigate();
   const name = useStationName(station, index);
   const device = useDevice();
   const { cameraSource } = useCameraContext();
   const {
-    isTimerActive,
+    isTimerActive: browserIsRunning,
     pause,
     resume,
     attention,
     reopenAttention,
-    sessionScanCount,
+    sessionScanCount: browserScanCount,
   } = useScannedCards();
   const { isReady } = useSerial();
+  const {
+    selectedKeys,
+    toggleSelected,
+    isSelecting,
+    runningKeys,
+    resumableKeys,
+    pauseSorters,
+    resumeSorters,
+  } = useSorterSelection();
+  const selectionKey = station.deviceGuid ?? station.id;
+  const isTimerActive = usesHostSession
+    ? runningKeys.has(selectionKey)
+    : browserIsRunning;
+  const sessionScanCount = usesHostSession
+    ? hostState.cardsScanned
+    : browserScanCount;
   const attentionLabel = useStationAttentionLabel();
   const attentionFix = attention ? STATION_ATTENTION_FIXES[attention.kind] : null;
   const isSortersPageEnabled = useIsSortersPageEnabled();
@@ -61,14 +80,14 @@ export function StationOverviewTile() {
       : isSortersPageEnabled && sessionScanCount === 0
         ? "ready"
         : "paused";
-  const canResume = stationCanResume(isReady, isTimerActive, attention);
+  const canResume = usesHostSession
+    ? resumableKeys.has(selectionKey)
+    : stationCanResume(isReady, isTimerActive, attention);
   const openStation = () => {
     setActiveStation(station.id);
     navigate(SCANNER_PATH);
   };
-  const { selectedKeys, toggleSelected, isSelecting } = useSorterSelection();
   const showsSelection = !isSortersPageEnabled || isSelecting;
-  const selectionKey = station.deviceGuid ?? station.id;
   const pauseLabel = t("stations.overview.pause", { name });
   const { activeCollection } = useCollections();
   const totalCount = useCollectionCardCount(activeCollection?.guid);
@@ -115,7 +134,10 @@ export function StationOverviewTile() {
             </Button>
           )}
           {canResume && (
-            <Button variant="outline" onClick={resume}>
+            <Button
+              variant="outline"
+              onClick={usesHostSession ? () => resumeSorters([selectionKey]) : resume}
+            >
               <IconPlayerPlay />
               {attention || sessionScanCount > 0
                 ? t("stations.attention.fixes.resume")
@@ -128,7 +150,7 @@ export function StationOverviewTile() {
               variant="outline"
               aria-label={pauseLabel}
               title={pauseLabel}
-              onClick={pause}
+              onClick={usesHostSession ? () => pauseSorters([selectionKey]) : pause}
             >
               <IconPlayerPause />
             </Button>

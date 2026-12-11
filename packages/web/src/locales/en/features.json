@@ -145,7 +145,7 @@
     "stations": {
       "title": "Several sorters at once",
       "summary": "Run more than one sorter from a single browser tab, each with its own camera and collection.",
-      "body": "Each connected sorter becomes a station with its own tab, camera and collection. Background stations keep sorting while you look at another one, and the All sorters overview shows every sorter in your organization with its last card and a live camera view.",
+      "body": "Each connected sorter becomes a station with its own tab, camera and collection. Background stations keep sorting while you look at another one, and the All sorters overview shows every sorter in your organization with its last card and a live camera view. On a self-hosted Pi, a sorter stays listed while the host scan is running or paused, even without a direct browser connection. The sorter menu offers Stop to end that host scan.",
       "steps": [
         "Open Sort and connect your first sorter.",
         "From the scanner menu, choose Connect another sorter over USB, Bluetooth or Wi-Fi.",
