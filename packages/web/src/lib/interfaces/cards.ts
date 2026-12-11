@@ -1,4 +1,4 @@
-import type { CardCondition, CardTag, ScanRouteReason } from "@magic-vault/shared";
+import type { ScanRouteReason } from "@magic-vault/shared";
 import type { useCardActions } from "@/features/cards/api/use-card-actions";
 import type {
   FetchQueryOptions,
