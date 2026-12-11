@@ -5,10 +5,8 @@ import {
   type OrgCustomDomainResult,
   type OrgDomainSettingsResult,
 } from "@magic-vault/shared";
-import { eq } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { authQuery } from "../../db";
-import { orgProfiles } from "../../db/schema";
 import { auditedQuery } from "../../lib/audit/audited-query";
 import { ORG_CUSTOM_DOMAIN_AUDIT_ACTIONS } from "../../lib/constants/audit";
 import {
@@ -19,10 +17,14 @@ import {
   ORG_CUSTOM_DOMAIN_UNAVAILABLE_MESSAGE,
 } from "../../lib/constants/org-domains";
 import {
+  ensureOrgSubdomain,
   findDomainShopCatalogByGuid,
+  findOrgDomainSite,
+  forgetOrgStorefrontHosts,
   isOrgDomainsEnabled,
   isOrgSubdomainUsedByOtherOrg,
   loadOrgDomainSettings,
+  saveOrgDomainSite,
 } from "../../lib/org-domains";
 import { findOrgProfileRow, forgetOrgProfile } from "../../lib/org-profiles";
 import {
@@ -51,6 +53,11 @@ function domainSettingsFailure(
   return c.json(result);
 }
 
+function forgetOrgPublicPages(handle: string | null) {
+  forgetOrgStorefrontHosts();
+  if (handle) forgetOrgProfile(handle);
+}
+
 export const orgDomainsRouter = new Hono<AppEnv>()
   .route("/custom-domains", orgCustomDomainRouter)
   .get("/", requireAuth, requireOrg, async (c) => {
@@ -61,7 +68,7 @@ export const orgDomainsRouter = new Hono<AppEnv>()
           loadOrgDomainSettings(
             tx,
             orgId,
-            await findOrgProfileRow(tx, orgId),
+            await ensureOrgSubdomain(tx, orgId),
             canManageOrgSettings(c.get("orgRole")),
           ),
         )
@@ -84,26 +91,21 @@ export const orgDomainsRouter = new Hono<AppEnv>()
       return domainSettingsFailure(c, "taken", ORG_SUBDOMAIN_TAKEN_MESSAGE);
     }
     const saved = await auditedQuery(c, async (tx, audit) => {
-      const profile = await findOrgProfileRow(tx, orgId);
-      if (!profile) return null;
-      await tx
-        .update(orgProfiles)
-        .set({ subdomain, updatedAt: new Date() })
-        .where(eq(orgProfiles.orgId, orgId));
+      const previous = await findOrgDomainSite(tx, orgId);
+      const site = await saveOrgDomainSite(tx, orgId, { subdomain });
       await audit.record({
         entityType: "orgProfile",
         entityId: orgId,
         action: ORG_CUSTOM_DOMAIN_AUDIT_ACTIONS.subdomainChanged,
-        before: { subdomain: profile.subdomain },
+        before: { subdomain: previous.subdomain },
         after: { subdomain },
       });
       return {
-        handle: profile.handle,
-        settings: await loadOrgDomainSettings(tx, orgId, { ...profile, subdomain }, true),
+        handle: (await findOrgProfileRow(tx, orgId))?.handle ?? null,
+        settings: await loadOrgDomainSettings(tx, orgId, site, true),
       };
     });
-    if (!saved) return domainSettingsFailure(c, "unavailable", ORG_CUSTOM_DOMAIN_UNAVAILABLE_MESSAGE);
-    forgetOrgProfile(saved.handle);
+    forgetOrgPublicPages(saved.handle);
     const result: OrgCustomDomainResult = { success: true, message: "Saved.", data: saved.settings };
     return c.json(result);
   })
@@ -126,31 +128,27 @@ export const orgDomainsRouter = new Hono<AppEnv>()
       }
       const requestedGuid = input.data.shopCatalogGuid;
       const saved = await auditedQuery(c, async (tx, audit) => {
-        const profile = await findOrgProfileRow(tx, orgId);
-        if (!profile) return null;
         const catalog = requestedGuid
           ? await findDomainShopCatalogByGuid(tx, orgId, requestedGuid)
           : null;
         if (requestedGuid && !catalog) return null;
         const domainShopCatalogId = catalog?.id ?? null;
-        await tx
-          .update(orgProfiles)
-          .set({ domainShopCatalogId, updatedAt: new Date() })
-          .where(eq(orgProfiles.orgId, orgId));
+        const previous = await findOrgDomainSite(tx, orgId);
+        const site = await saveOrgDomainSite(tx, orgId, { domainShopCatalogId });
         await audit.record({
           entityType: "orgProfile",
           entityId: orgId,
           action: ORG_CUSTOM_DOMAIN_AUDIT_ACTIONS.storefrontCatalogChanged,
-          before: { domainShopCatalogId: profile.domainShopCatalogId },
+          before: { domainShopCatalogId: previous.domainShopCatalogId },
           after: { domainShopCatalogId },
         });
         return {
-          handle: profile.handle,
-          settings: await loadOrgDomainSettings(tx, orgId, { ...profile, domainShopCatalogId }, true),
+          handle: (await findOrgProfileRow(tx, orgId))?.handle ?? null,
+          settings: await loadOrgDomainSettings(tx, orgId, site, true),
         };
       });
       if (!saved) return domainSettingsFailure(c, "invalid", ORG_CUSTOM_DOMAIN_INVALID_MESSAGE);
-      forgetOrgProfile(saved.handle);
+      forgetOrgPublicPages(saved.handle);
       const result: OrgCustomDomainResult = { success: true, message: "Saved.", data: saved.settings };
       return c.json(result);
     },

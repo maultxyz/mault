@@ -61,6 +61,7 @@ export interface OrgCustomDomainResult extends Result<OrgDomainSettings> {
 }
 
 export interface OrgStorefrontHost {
-  handle: string;
+  name: string;
+  handle: string | null;
   shopCatalogGuid: string | null;
 }

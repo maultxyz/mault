@@ -200,7 +200,7 @@ function OrgProfileDomainsSettings({ domains }: OrgProfileDomainsSectionProps) {
   const { t } = useTranslation();
   const canEdit = domains.canEdit;
   const customDomain = useOrgCustomDomain();
-  const isProfileLive = !!domains.subdomainUrl;
+  const hasSubdomain = !!domains.subdomainUrl;
   const isAtLimit = domains.customDomains.length >= domains.maxCustomDomains;
 
   return (
@@ -217,7 +217,7 @@ function OrgProfileDomainsSettings({ domains }: OrgProfileDomainsSectionProps) {
               <DomainUrlRow url={domains.subdomainUrl} />
             ) : (
               <AppText size="sm" tone="secondary">
-                {t("settings.orgProfile.domains.subdomain.notPublished")}
+                {t("settings.orgProfile.domains.subdomain.notReady")}
               </AppText>
             )}
             <OrgProfileSubdomainEditor domains={domains} />
@@ -258,7 +258,7 @@ function OrgProfileDomainsSettings({ domains }: OrgProfileDomainsSectionProps) {
                         autoCorrect={false}
                         keyboardType="url"
                         maxLength={ORG_CUSTOM_DOMAIN_MAX_LENGTH}
-                        editable={canEdit && isProfileLive && !customDomain.isAdding}
+                        editable={canEdit && hasSubdomain && !customDomain.isAdding}
                         returnKeyType="done"
                         onSubmitEditing={customDomain.add}
                         error={translateFormErrorMessage(t, fieldState.error?.message)}
@@ -266,15 +266,15 @@ function OrgProfileDomainsSettings({ domains }: OrgProfileDomainsSectionProps) {
                     )}
                   />
                   <AppText size="xs" tone="secondary">
-                    {isProfileLive
+                    {hasSubdomain
                       ? t("settings.orgProfile.domains.custom.description")
-                      : t("settings.orgProfile.domains.custom.publishFirst")}
+                      : t("settings.orgProfile.domains.custom.notReady")}
                   </AppText>
                   <Button
                     icon="plus"
                     label={t("settings.orgProfile.domains.custom.add")}
                     loading={customDomain.isAdding}
-                    disabled={!canEdit || !isProfileLive}
+                    disabled={!canEdit || !hasSubdomain}
                     onPress={customDomain.add}
                   />
                 </View>

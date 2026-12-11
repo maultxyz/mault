@@ -114,3 +114,7 @@ export interface OrgProfileCopyValueProps {
   copyLabel: string;
   value: string;
 }
+
+export interface OrgStorefrontComingSoonProps {
+  name: string;
+}

@@ -318,10 +318,8 @@ export async function saveOrgProfileRow(
   orgId: string,
   input: OrgProfileInput,
   sourceIds: { showcaseCollectionCardIds: number[]; shopCatalogIds: number[] },
-  assignedSubdomain: string | null = null,
 ): Promise<OrgProfileRow> {
   const values = {
-    ...(assignedSubdomain ? { subdomain: assignedSubdomain } : {}),
     handle: input.handle,
     displayName: input.displayName,
     bio: input.bio,

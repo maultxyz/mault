@@ -1952,6 +1952,8 @@ export const orgSettings = pgTable(
     sellConfig: jsonb("sell_config"),
     businessPermissions: jsonb("business_permissions"),
     lookingForCards: jsonb("looking_for_cards"),
+    subdomain: text("subdomain"),
+    domainShopCatalogId: integer("domain_shop_catalog_id"),
     discordGuildId: text("discord_guild_id"),
     discordLinkCode: text("discord_link_code"),
     discordLinkCodeExpiresAt: timestamp("discord_link_code_expires_at"),
@@ -1968,6 +1970,7 @@ export const orgSettings = pgTable(
   },
   (table) => [
     unique("org_settings_org_idx").on(table.orgId),
+    unique("org_settings_subdomain_idx").on(table.subdomain),
     crudPolicy({
       role: authenticatedRole,
       read: orgRls(table.orgId),

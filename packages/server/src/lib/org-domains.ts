@@ -20,10 +20,11 @@ import {
   type OrgDomainSettings,
   type OrgStorefrontCatalogChoice,
 } from "@magic-vault/shared";
-import { and, asc, eq, ne } from "drizzle-orm";
+import { and, asc, eq, ne, sql } from "drizzle-orm";
 import type { Context } from "hono";
 import { db, type Transaction } from "../db";
-import { orgCustomDomains, orgProfiles, shopCatalogs } from "../db/schema";
+import { authProvider } from "../auth";
+import { orgCustomDomains, orgProfiles, orgSettings, shopCatalogs } from "../db/schema";
 import {
   cloudflareCustomHostnamesConfigured,
   getCloudflareCustomHostname,
@@ -44,10 +45,10 @@ import type {
   CloudflareCustomHostname,
   OrgCustomDomainProviderState,
   OrgCustomDomainRow,
+  OrgDomainSite,
   OrgPublicSite,
   OrgStorefront,
 } from "./interfaces/org-domains";
-import type { OrgProfileRow } from "./interfaces/org-profiles";
 import { orgHasFeature } from "./plan-config";
 import { shortLinkUrlFor } from "./shortener-client";
 import { createTtlCache } from "./ttl-cache";
@@ -78,19 +79,69 @@ export function orgCustomDomainsConfigured(): boolean {
 }
 
 export function orgSubdomainHostnameOf(
-  row: Pick<OrgProfileRow, "subdomain"> | null | undefined,
+  site: Pick<OrgDomainSite, "subdomain"> | null | undefined,
 ): string | null {
   const root = getOrgDomainsRootHostname();
-  return root && row?.subdomain ? orgSubdomainHostname(row.subdomain, root) : null;
+  return root && site?.subdomain ? orgSubdomainHostname(site.subdomain, root) : null;
 }
 
 export async function isOrgSubdomainUsedByOtherOrg(orgId: string, subdomain: string): Promise<boolean> {
   const [row] = await db
-    .select({ id: orgProfiles.id })
-    .from(orgProfiles)
-    .where(and(eq(orgProfiles.subdomain, subdomain), ne(orgProfiles.orgId, orgId)))
+    .select({ id: orgSettings.id })
+    .from(orgSettings)
+    .where(and(eq(orgSettings.subdomain, subdomain), ne(orgSettings.orgId, orgId)))
     .limit(1);
   return !!row;
+}
+
+export async function findOrgDomainSite(
+  executor: Transaction | typeof db,
+  orgId: string,
+): Promise<OrgDomainSite> {
+  const [row] = await executor
+    .select({ subdomain: orgSettings.subdomain, domainShopCatalogId: orgSettings.domainShopCatalogId })
+    .from(orgSettings)
+    .where(eq(orgSettings.orgId, orgId))
+    .limit(1);
+  return { subdomain: row?.subdomain ?? null, domainShopCatalogId: row?.domainShopCatalogId ?? null };
+}
+
+export async function saveOrgDomainSite(
+  tx: Transaction,
+  orgId: string,
+  values: Partial<OrgDomainSite>,
+): Promise<OrgDomainSite> {
+  await tx
+    .insert(orgSettings)
+    .values({ orgId, ...values })
+    .onConflictDoUpdate({ target: [orgSettings.orgId], set: { ...values, updatedAt: new Date() } });
+  return findOrgDomainSite(tx, orgId);
+}
+
+async function orgSubdomainNameChoices(tx: Transaction, orgId: string): Promise<string[]> {
+  const [profile] = await tx
+    .select({ handle: orgProfiles.handle })
+    .from(orgProfiles)
+    .where(eq(orgProfiles.orgId, orgId))
+    .limit(1);
+  const orgName = (await authProvider.getOrganisationNames([orgId])).get(orgId) ?? "";
+  return profile ? [orgName, profile.handle] : [orgName];
+}
+
+export async function ensureOrgSubdomain(tx: Transaction, orgId: string): Promise<OrgDomainSite> {
+  const site = await findOrgDomainSite(tx, orgId);
+  if (site.subdomain || !orgDomainsConfigured()) return site;
+  const subdomain = await pickOrgSubdomain(orgId, await orgSubdomainNameChoices(tx, orgId));
+  if (!subdomain) return site;
+  await tx
+    .insert(orgSettings)
+    .values({ orgId, subdomain })
+    .onConflictDoUpdate({
+      target: [orgSettings.orgId],
+      set: { subdomain: sql`coalesce(${orgSettings.subdomain}, excluded.subdomain)`, updatedAt: new Date() },
+    });
+  forgetOrgStorefrontHosts();
+  return findOrgDomainSite(tx, orgId);
 }
 
 export async function pickOrgSubdomain(
@@ -234,12 +285,11 @@ export async function findDomainShopCatalogByGuid(tx: Transaction, orgId: string
 export async function loadOrgDomainSettings(
   tx: Transaction,
   orgId: string,
-  row: OrgProfileRow | null | undefined,
+  site: OrgDomainSite,
   canEdit: boolean,
 ): Promise<OrgDomainSettings> {
   const customDomainsPlanLocked = !(await orgHasFeature(tx, orgId, "businessTools"));
-  const subdomainHostname = orgSubdomainHostnameOf(row);
-  const liveSubdomainHostname = row?.isPublished ? subdomainHostname : null;
+  const subdomainHostname = orgSubdomainHostnameOf(site);
   const domainRows = await loadOrgCustomDomainRows(tx, orgId);
   const catalogs = await liveDomainShopCatalogs(tx, orgId);
   const storefrontCatalogChoices: OrgStorefrontCatalogChoice[] = catalogs.map(({ guid, name }) => ({
@@ -249,14 +299,14 @@ export async function loadOrgDomainSettings(
   return {
     canEdit,
     customDomainsPlanLocked,
-    subdomain: row?.subdomain ?? null,
+    subdomain: site.subdomain,
     subdomainRootHostname: getOrgDomainsRootHostname() ?? "",
-    subdomainUrl: liveSubdomainHostname ? orgSubdomainOrigin(liveSubdomainHostname) : null,
+    subdomainUrl: subdomainHostname ? orgSubdomainOrigin(subdomainHostname) : null,
     customDomainsAvailable: orgCustomDomainsConfigured(),
     customDomains: domainRows.map((domain) => toOrgCustomDomain(domain, subdomainHostname)),
     maxCustomDomains: ORG_CUSTOM_DOMAINS_MAX,
     storefrontCatalogGuid:
-      catalogs.find((catalog) => catalog.id === row?.domainShopCatalogId)?.guid ?? null,
+      catalogs.find((catalog) => catalog.id === site.domainShopCatalogId)?.guid ?? null,
     storefrontCatalogChoices,
   };
 }
@@ -270,43 +320,52 @@ export async function isCustomDomainUsedByOtherOrg(orgId: string, hostname: stri
   return !!row;
 }
 
-async function findStorefrontProfile(hostname: string, root: string) {
+async function findStorefrontSite(
+  hostname: string,
+  root: string,
+): Promise<{ orgId: string; domainShopCatalogId: number | null; isCustomDomain: boolean } | undefined> {
   const subdomain = orgSubdomainLabel(hostname, root);
   if (subdomain) {
-    const profile = await db.query.orgProfiles.findFirst({
-      where: (t, { and, eq }) => and(eq(t.subdomain, subdomain), eq(t.isPublished, true)),
-    });
-    return profile ? { ...profile, isCustomDomain: false } : undefined;
+    const [row] = await db
+      .select({ orgId: orgSettings.orgId, domainShopCatalogId: orgSettings.domainShopCatalogId })
+      .from(orgSettings)
+      .where(eq(orgSettings.subdomain, subdomain))
+      .limit(1);
+    return row ? { ...row, isCustomDomain: false } : undefined;
   }
   if (isHostnameWithinRoot(hostname, root)) return undefined;
   const [match] = await db
-    .select({
-      orgId: orgProfiles.orgId,
-      handle: orgProfiles.handle,
-      domainShopCatalogId: orgProfiles.domainShopCatalogId,
-    })
+    .select({ orgId: orgCustomDomains.orgId, domainShopCatalogId: orgSettings.domainShopCatalogId })
     .from(orgCustomDomains)
-    .innerJoin(orgProfiles, eq(orgProfiles.orgId, orgCustomDomains.orgId))
-    .where(
-      and(
-        eq(orgCustomDomains.hostname, hostname),
-        eq(orgCustomDomains.status, "active"),
-        eq(orgProfiles.isPublished, true),
-      ),
-    )
+    .leftJoin(orgSettings, eq(orgSettings.orgId, orgCustomDomains.orgId))
+    .where(and(eq(orgCustomDomains.hostname, hostname), eq(orgCustomDomains.status, "active")))
     .limit(1);
   return match ? { ...match, isCustomDomain: true } : undefined;
+}
+
+async function findPublishedProfileHandle(orgId: string): Promise<string | null> {
+  const [row] = await db
+    .select({ handle: orgProfiles.handle })
+    .from(orgProfiles)
+    .where(and(eq(orgProfiles.orgId, orgId), eq(orgProfiles.isPublished, true)))
+    .limit(1);
+  return row?.handle ?? null;
 }
 
 async function resolveOrgStorefrontUncached(hostname: string): Promise<OrgStorefront | null> {
   const root = getOrgDomainsRootHostname();
   if (!root || !orgDomainsConfigured()) return null;
-  const profile = await findStorefrontProfile(hostname, root);
-  if (!profile) return null;
-  if (!isFeatureEnabled("orgDomains", { orgId: profile.orgId, isStaff: false })) return null;
-  if (profile.isCustomDomain && !(await orgHasFeature(db, profile.orgId, "businessTools"))) return null;
-  const catalog = await findDomainShopCatalog(db, profile.orgId, profile.domainShopCatalogId);
-  return { orgId: profile.orgId, handle: profile.handle, shopCatalogGuid: catalog?.guid ?? null };
+  const site = await findStorefrontSite(hostname, root);
+  if (!site) return null;
+  if (!isFeatureEnabled("orgDomains", { orgId: site.orgId, isStaff: false })) return null;
+  if (site.isCustomDomain && !(await orgHasFeature(db, site.orgId, "businessTools"))) return null;
+  const catalog = await findDomainShopCatalog(db, site.orgId, site.domainShopCatalogId);
+  return {
+    orgId: site.orgId,
+    name: (await authProvider.getOrganisationNames([site.orgId])).get(site.orgId) ?? "",
+    handle: await findPublishedProfileHandle(site.orgId),
+    shopCatalogGuid: catalog?.guid ?? null,
+  };
 }
 
 export async function resolveOrgStorefront(host: string): Promise<OrgStorefront | null> {
@@ -335,15 +394,32 @@ export async function isOutsideRequestStorefront(c: Context, orgId: string): Pro
   return !!storefront && storefront.orgId !== orgId;
 }
 
+export function orgPublicSiteHostname(
+  subdomainHostname: string,
+  customDomains: Pick<OrgCustomDomainRow, "hostname" | "status">[],
+  allowsCustomDomains: boolean,
+): string {
+  const customDomain = allowsCustomDomains
+    ? customDomains.find((domain) => domain.status === "active")
+    : undefined;
+  return customDomain?.hostname ?? subdomainHostname;
+}
+
 async function loadOrgPublicSiteUncached(tx: Transaction, orgId: string): Promise<OrgPublicSite | null> {
-  const profile = await tx.query.orgProfiles.findFirst({
-    where: (t, { eq }) => eq(t.orgId, orgId),
-    columns: { subdomain: true, isPublished: true, domainShopCatalogId: true },
-  });
-  const hostname = profile?.isPublished ? orgSubdomainHostnameOf(profile) : null;
-  if (!hostname) return null;
-  const catalog = await findDomainShopCatalog(tx, orgId, profile?.domainShopCatalogId ?? null);
-  return { origin: orgSubdomainOrigin(hostname), shopCatalogId: catalog?.id ?? null };
+  const site = await findOrgDomainSite(tx, orgId);
+  const subdomainHostname = orgSubdomainHostnameOf(site);
+  if (!subdomainHostname) return null;
+  const customDomains = orgCustomDomainsConfigured() ? await loadOrgCustomDomainRows(tx, orgId) : [];
+  const hostname = orgPublicSiteHostname(
+    subdomainHostname,
+    customDomains,
+    customDomains.length > 0 && (await orgHasFeature(tx, orgId, "businessTools")),
+  );
+  const catalog = await findDomainShopCatalog(tx, orgId, site.domainShopCatalogId);
+  return {
+    origin: hostname === subdomainHostname ? orgSubdomainOrigin(hostname) : httpsOriginFor(hostname),
+    shopCatalogId: catalog?.id ?? null,
+  };
 }
 
 export async function loadOrgPublicSite(tx: Transaction, orgId: string): Promise<OrgPublicSite | null> {
@@ -362,7 +438,7 @@ export async function loadOrgPublicOrigin(tx: Transaction, orgId: string): Promi
 }
 
 export function orgPublicLinkUrl(origin: string | null, shortCode: string, path: string): string | null {
-  return shortLinkUrlFor(shortCode) ?? (origin ? `${origin}${path}` : null);
+  return origin ? `${origin}${path}` : shortLinkUrlFor(shortCode);
 }
 
 export function orgShopCatalogPublicUrl(

@@ -29,8 +29,14 @@ export interface OrgCustomDomainProviderState {
 
 export interface OrgStorefront {
   orgId: string;
-  handle: string;
+  name: string;
+  handle: string | null;
   shopCatalogGuid: string | null;
+}
+
+export interface OrgDomainSite {
+  subdomain: string | null;
+  domainShopCatalogId: number | null;
 }
 
 export interface OrgPublicSite {
