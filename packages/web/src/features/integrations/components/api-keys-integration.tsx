@@ -20,7 +20,10 @@ import { Input } from "@/components/ui/input";
 import { DynamicDialog } from "@/components/ui/responsive-dialog";
 import { DividedRowsSkeleton } from "@/components/divided-rows-skeleton";
 import { Switch } from "@/components/ui/switch";
+import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useOrgApiKeys } from "@/features/integrations/api/use-org-api-keys";
+import { ManapoolConnectionSection } from "@/features/integrations/components/manapool-connection-section";
 import { StatsSyncConnectionSection } from "@/features/integrations/components/stats-sync-connection-section";
 import { StatsSyncKeySection } from "@/features/integrations/components/stats-sync-key-section";
 import { WebhooksSection } from "@/features/integrations/components/webhooks-section";
@@ -51,6 +54,8 @@ export function ApiKeysIntegration() {
   const { t } = useTranslation("integrations");
   const { keys, canManage, isLocked, isLoading, isError, refetch, create, revoke } =
     useOrgApiKeys();
+  const canListOnMarketplaces = useMarketplaceListingsEnabled();
+  const isManapoolReleased = useFeatureFlag("manapoolSync");
   const [showCreate, setShowCreate] = useState(false);
   const [revokeTarget, setRevokeTarget] = useState<OrgApiKey | null>(null);
   const [newRawKey, setNewRawKey] = useState<string | null>(null);
@@ -221,6 +226,9 @@ export function ApiKeysIntegration() {
           )}
         </SettingsSection>
         <WebhooksSection />
+        {canListOnMarketplaces && isManapoolReleased && (
+          <ManapoolConnectionSection />
+        )}
         {IS_HOSTED_INSTANCE ? (
           <StatsSyncKeySection />
         ) : (

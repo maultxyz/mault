@@ -30,8 +30,8 @@ import {
   IconSquare,
   IconTrash,
 } from "@tabler/icons-react";
-import { CARD_CONDITIONS, cardTagsFor } from "@magic-vault/shared";
-import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
+import { CARD_CONDITIONS } from "@magic-vault/shared";
+import { useAvailableCardTags } from "@/features/business/api/use-marketplace-listings-enabled";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -43,7 +43,7 @@ export function CardContextMenu({
   children,
 }: CardContextMenuProps) {
   const { t } = useTranslation("cards");
-  const canListOnMarketplaces = useMarketplaceListingsEnabled();
+  const availableCardTags = useAvailableCardTags();
   const showsHoverActions = useFeatureFlag("cardHoverActions");
   const hoverActions = useCardHoverActions();
   const actions = useCardActions(entry);
@@ -174,7 +174,7 @@ export function CardContextMenu({
               {t("cardTags.title")}
             </ContextMenuSubTrigger>
             <ContextMenuSubContent>
-              {cardTagsFor(canListOnMarketplaces).map((tag) => (
+              {availableCardTags.map((tag) => (
                 <ContextMenuItem key={tag} onClick={() => toggleTag(tag)}>
                   {tagsSet.includes(tag) ? (
                     <IconCheck />

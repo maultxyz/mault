@@ -244,5 +244,44 @@
         "rejected": "Die Mault-Hauptseite hat die letzte Synchronisierung abgelehnt. Innerhalb einer Stunde folgt ein neuer Versuch."
       }
     }
+  },
+  "manapool": {
+    "heading": "Mana Pool",
+    "description": "Verknüpfe dein Mana-Pool-Verkäuferkonto, um Magic-Karten mit dem Tag Bereit zum Einstellen hochzuladen und Mana-Pool-Verkäufe in Picks umzuwandeln. Jeder Upload erhöht deinen Mana-Pool-Bestand um diese Exemplare zu ihrem Verkaufspreis in US-Dollar und markiert sie dann als Auf Mana Pool eingestellt, damit sie nie doppelt gesendet werden.",
+    "connect": "Mana Pool verknüpfen",
+    "connectHint": "Mana Pool fragt, ob du Mault zulässt, und bringt dich dann hierher zurück.",
+    "connectFailed": "Die Verknüpfung mit Mana Pool konnte nicht gestartet werden.",
+    "notConfigured": "Auf diesem Mault-Server ist noch keine Mana-Pool-App eingerichtet.",
+    "loadFailed": "Die Mana-Pool-Verknüpfung konnte nicht geladen werden.",
+    "managersOnly": "Nur Inhaber und Admins der Organisation können Mana Pool verknüpfen und Karten hochladen.",
+    "notConnected": "Es ist kein Mana-Pool-Konto verknüpft.",
+    "connectedAs": "Verknüpft als {{username}}",
+    "lastUploaded": "Letzter Upload {{date}}",
+    "neverUploaded": "Noch nichts hochgeladen",
+    "uploadedCopies_one": "{{formattedCount}} Exemplar bisher hochgeladen",
+    "uploadedCopies_other": "{{formattedCount}} Exemplare bisher hochgeladen",
+    "openInventory": "Mana-Pool-Bestand öffnen",
+    "actionsTitle": "Mana Pool",
+    "disconnect": "Verknüpfung lösen",
+    "disconnectConfirmTitle": "Mana-Pool-Verknüpfung lösen?",
+    "disconnectConfirmDescription": "Mault lädt nicht mehr zu diesem Mana-Pool-Konto hoch und gibt seinen Zugriff ab. Karten, die schon auf Mana Pool sind, bleiben dort eingestellt. Um Mault ganz aus deinem Konto zu entfernen, trenne es auch auf Mana Pool unter Apps & API > Connected apps.",
+    "disconnected": "Mana-Pool-Verknüpfung gelöst.",
+    "disconnectFailed": "Die Mana-Pool-Verknüpfung konnte nicht gelöst werden.",
+    "cancel": "Abbrechen",
+    "connectResults": {
+      "connected": "Mana-Pool-Konto verknüpft.",
+      "declined": "Mana Pool hat keinen Zugriff gewährt. Wenn schon eine andere App oder ein anderes Tool deinen Mana-Pool-Bestand verwaltet, trenne es dort zuerst und versuche es dann erneut.",
+      "expired": "Diese Mana-Pool-Freigabe ist abgelaufen. Starte die Verknüpfung erneut.",
+      "missingScope": "Mana Pool hat Mault nicht erlaubt, deinen Bestand zu ändern, daher wurde nichts verknüpft.",
+      "unavailable": "Mana Pool ist nicht erreichbar. Versuche es gleich noch einmal."
+    },
+    "ordersAutomatic": "Neue Mana-Pool-Verkäufe werden automatisch zu Picks. Bestellungen importieren auf der Seite Picks holt verpasste nach.",
+    "ordersManual": "Mana Pool kann neue Verkäufe nicht an diesen Server senden. Hole sie mit Bestellungen importieren auf der Seite Picks.",
+    "ordersNeedRelink": "Löse die Verknüpfung und verknüpfe Mana Pool erneut, um Verkäufe in Picks umzuwandeln.",
+    "lastOrderImported": "Letzte Bestellung importiert {{date}}",
+    "noOrdersImported": "Noch keine Bestellungen importiert",
+    "importedOrderCount_one": "{{formattedCount}} Bestellung bisher importiert",
+    "importedOrderCount_other": "{{formattedCount}} Bestellungen bisher importiert",
+    "uploadHint": "Zum Hochladen wähle Karten in einer Sammlung oder einem Lagerort aus und tippe auf Zu Mana Pool hochladen. Filtere nach dem Tag Bereit zum Einstellen, um die markierten Karten zu finden."
   }
 }

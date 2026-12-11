@@ -24,7 +24,6 @@ import {
   isCardCondition,
   LANGUAGE_LABELS,
   LISTING_READINESS_FILTERS,
-  MARKETPLACES,
   MARKETPLACE_LISTING_STATES,
   type CardFilters,
   type MarketplaceKey,
@@ -32,7 +31,10 @@ import {
   type PublicCardFinish,
 } from "@magic-vault/shared";
 import type { CardFilterFieldsProps } from "@/lib/interfaces/cards";
-import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
+import {
+  useMarketplaceListingsEnabled,
+  useReleasedMarketplaces,
+} from "@/features/business/api/use-marketplace-listings-enabled";
 import { UnmatchedCardsFilterActions } from "@/features/scanner/components/unmatched-cards-filter-actions";
 
 function isMarketplaceListingFilter(
@@ -70,6 +72,7 @@ export function CardFilterFields({
 }: CardFilterFieldsProps) {
   const { t } = useTranslation("cards");
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
+  const releasedMarketplaces = useReleasedMarketplaces();
   const bins = Array.from({ length: binCount ?? 0 }, (_, i) => i + 1);
   const minMatchLabelId = useId();
   const conditionOptions = [...(filterFacets?.conditions ?? [])]
@@ -469,7 +472,7 @@ export function CardFilterFields({
       )}
 
       {(canListOnMarketplaces || activeFilters.marketplaceListing) &&
-        MARKETPLACES.map((marketplace) => (
+        releasedMarketplaces.map((marketplace) => (
         <div key={marketplace.key}>
           <p className="text-xs font-medium text-foreground/70 mb-1.5 max-md:mb-2 max-md:text-sm max-md:font-semibold max-md:text-foreground">
             {marketplace.name}

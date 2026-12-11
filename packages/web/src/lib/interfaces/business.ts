@@ -557,6 +557,16 @@ export interface BusinessPageHeaderProps {
 }
 export type BusinessSalesMetric = (typeof BUSINESS_SALES_METRICS)[number];
 
+export interface ManapoolUploadActionProps {
+  scanIds: string[];
+  buttonClassName?: string;
+}
+
+export interface ManapoolOrderImportButtonProps {
+  isCompact: boolean;
+  buttonClassName?: string;
+}
+
 export interface SetPricesActionProps {
   scanIds: string[];
   buttonClassName?: string;

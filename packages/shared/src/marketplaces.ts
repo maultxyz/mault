@@ -2,6 +2,7 @@ import { tcgplayerId } from "./card-export/tcgplayer";
 import { MARKETPLACES } from "./constants/marketplaces.constant";
 import { TCGPLAYER_PRODUCT_MANAGE_URL_PREFIX } from "./constants/tcgplayer-listings.constant";
 import type { PlayingCard } from "./interfaces/card.interface";
+import type { ResolvedFeatureFlags } from "./interfaces/feature-flags.interface";
 import type {
   CardMarketplaceListing,
   CardMarketplaceListings,
@@ -12,6 +13,17 @@ import type {
 
 export function marketplaceByKey(key: string | null | undefined): Marketplace | null {
   return MARKETPLACES.find((marketplace) => marketplace.key === key) ?? null;
+}
+
+export function isMarketplaceReleased(
+  marketplace: Marketplace,
+  featureFlags: Partial<ResolvedFeatureFlags> | null | undefined,
+): boolean {
+  return marketplace.releaseFlag === null || featureFlags?.[marketplace.releaseFlag] === true;
+}
+
+export function releasedMarketplaces(featureFlags: Partial<ResolvedFeatureFlags> | null | undefined): Marketplace[] {
+  return MARKETPLACES.filter((marketplace) => isMarketplaceReleased(marketplace, featureFlags));
 }
 
 export function marketplaceByListedTag(tag: string): Marketplace | null {

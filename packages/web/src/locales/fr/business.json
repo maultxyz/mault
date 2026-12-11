@@ -403,7 +403,8 @@
     "sources": {
       "tcgplayer": "TCGplayer",
       "shopify": "Shopify",
-      "generic": "Liste"
+      "generic": "Liste",
+      "manapool": "Mana Pool"
     },
     "emptyTitle": "Aucune préparation",
     "emptyDescription": "Créez une préparation pour obtenir une liste avec la boîte et la position de chaque carte.",
@@ -1666,5 +1667,37 @@
       "buying": "Achat",
       "changes": "Changements de prix"
     }
+  },
+  "manapool": {
+    "upload": "Envoyer sur Mana Pool",
+    "uploading": "Envoi sur Mana Pool en cours",
+    "uploaded_one": "{{formattedCount}} exemplaire envoyé sur Mana Pool.",
+    "uploaded_other": "{{formattedCount}} exemplaires envoyés sur Mana Pool.",
+    "nothingUploaded": "Rien n'a été envoyé.",
+    "uploadFailed": "Impossible d'envoyer sur Mana Pool.",
+    "skipped": {
+      "notEligible_one": "{{formattedCount}} exemplaire n'est pas une carte Magic, est déjà sur Mana Pool ou est réservé pour une préparation, un échange ou une réservation.",
+      "notEligible_other": "{{formattedCount}} exemplaires ne sont pas des cartes Magic, sont déjà sur Mana Pool ou sont réservés pour une préparation, un échange ou une réservation.",
+      "noPrice_one": "{{formattedCount}} exemplaire n'a pas de prix de vente.",
+      "noPrice_other": "{{formattedCount}} exemplaires n'ont pas de prix de vente.",
+      "noProduct_one": "{{formattedCount}} exemplaire ne correspond à aucun produit Mana Pool.",
+      "noProduct_other": "{{formattedCount}} exemplaires ne correspondent à aucun produit Mana Pool.",
+      "unsupportedLanguage_one": "{{formattedCount}} exemplaire est dans une langue que Mana Pool ne vend pas.",
+      "unsupportedLanguage_other": "{{formattedCount}} exemplaires sont dans une langue que Mana Pool ne vend pas."
+    },
+    "errors": {
+      "reconnectNeeded": "Mana Pool n'accepte plus l'accès de Mault. Dissocie, puis associe Mana Pool à nouveau.",
+      "rateLimited": "Mana Pool limite les requêtes. Réessaie dans quelques minutes.",
+      "unavailable": "Mana Pool est injoignable. Réessaie dans un instant.",
+      "needsUsdPricing": "Mana Pool vend en dollars américains. Choisis une source de prix en dollars américains dans Prix pour envoyer.",
+      "uploadInProgress": "Un envoi vers Mana Pool est déjà en cours.",
+      "ordersNotAllowed": "Cette association Mana Pool ne peut pas lire les commandes. Dissocie, puis associe Mana Pool à nouveau."
+    },
+    "importOrders": "Importer les commandes",
+    "importingOrders": "Import des commandes en cours",
+    "importedOrders_one": "{{formattedCount}} commande Mana Pool importée comme préparation.",
+    "importedOrders_other": "{{formattedCount}} commandes Mana Pool importées comme préparations.",
+    "noNewOrders": "Aucune nouvelle commande Mana Pool à importer.",
+    "importOrdersFailed": "Impossible d'importer les commandes Mana Pool."
   }
 }

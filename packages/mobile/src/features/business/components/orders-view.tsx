@@ -21,6 +21,7 @@ import { billingQueryOptions } from "@/features/org/api/billing";
 import { useSession } from "@/lib/auth/session";
 import { BusinessListSearch } from "@/features/business/components/business-list-search";
 import { BusinessStatusFilter } from "@/features/business/components/business-status-filter";
+import { useManapoolActions } from "@/features/integrations/api/use-manapool-actions";
 import { OrderRow } from "@/features/business/components/order-row";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { orderQueryOptions, ordersQueryOptions } from "@/features/business/api/business";
@@ -37,6 +38,16 @@ export function OrdersView({ canAct }: BusinessListViewProps) {
   const { t } = useTranslation();
   const orgId = useActiveOrgId();
   const queryClient = useQueryClient();
+  const manapool = useManapoolActions();
+  const manapoolImportButton = manapool.canImportOrders ? (
+    <Button
+      icon="download"
+      variant="secondary"
+      label={manapool.importOrders.isPending ? t("settings.manapool.importingOrders") : t("settings.manapool.importOrders")}
+      loading={manapool.importOrders.isPending}
+      onPress={() => manapool.importOrders.mutate()}
+    />
+  ) : null;
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search.trim(), BUSINESS_LIST_SEARCH_DEBOUNCE_MS);
   const [statusFilter, setStatusFilter] = useState<FulfilmentOrderStatus | null>(null);
@@ -123,19 +134,23 @@ export function OrdersView({ canAct }: BusinessListViewProps) {
   }
   if (items.length === 0) {
     return (
-      <EmptyState
-        icon="checkAll"
-        title={t("business.picks.emptyTitle")}
-        description={t("business.picks.emptyDescription")}
-        action={
-          canAct ? <Button icon="plus" label={t("business.picks.new")} onPress={() => router.push("/business/pick-new")} /> : undefined
-        }
-      />
+      <View style={{ gap: SPACING.lg }}>
+        {manapoolImportButton}
+          <EmptyState
+          icon="checkAll"
+          title={t("business.picks.emptyTitle")}
+          description={t("business.picks.emptyDescription")}
+          action={
+            canAct ? <Button icon="plus" label={t("business.picks.new")} onPress={() => router.push("/business/pick-new")} /> : undefined
+          }
+        />
+      </View>
     );
   }
   return (
     <View style={{ gap: SPACING.lg }}>
       {searchInput}
+      {manapoolImportButton}
       {canAct && pickableOrderGuids.length > 1 ? (
         <Button
           icon="checkAll"

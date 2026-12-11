@@ -1123,6 +1123,10 @@
       "desktopCloseToTray": {
         "name": "Fermer dans la zone de notification pendant le scan",
         "description": "Dans l’application de bureau Mault, fermer la fenêtre pendant un scan en cours ou en pause la masque dans la zone de notification (barre des menus sur macOS) pour que le tri continue. Le menu propose les commandes du scanner, Afficher Mault et Quitter Mault."
+      },
+      "manapoolSync": {
+        "name": "Envois vers Mana Pool",
+        "description": "Les organisations avec Achat et vente peuvent associer un compte vendeur Mana Pool dans Réglages > API et webhooks et envoyer les cartes Magic marquées Prête à mettre en vente, et leurs ventes Mana Pool deviennent des préparations. Affiche aussi l'étiquette En vente sur Mana Pool, son filtre et ses chiffres dans l'aperçu. Le réglage Annonces sur les places de marché doit aussi être activé."
       }
     }
   },

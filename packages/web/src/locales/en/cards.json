@@ -751,6 +751,7 @@
       "autoReviewed": "Auto-reviewed",
       "corrected": "Corrected",
       "listedOnTcgplayer": "Listed on TCGplayer",
+      "listedOnManapool": "Listed on Mana Pool",
       "readyToList": "Ready to list"
     }
   },

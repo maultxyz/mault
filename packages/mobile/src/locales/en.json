@@ -3894,6 +3894,75 @@
       },
       "cancel": "Cancel"
     },
+    "manapool": {
+      "heading": "Mana Pool",
+      "description": "Link your Mana Pool seller account to upload Magic cards tagged Ready to list and to turn Mana Pool sales into picks. Each upload adds the copies to your Mana Pool quantity at their sell price in US dollars, then tags them Listed on Mana Pool so they are never sent twice.",
+      "connect": "Link Mana Pool",
+      "connectHint": "Mana Pool asks you to approve Mault, then brings you back here.",
+      "connectFailed": "Couldn't start linking Mana Pool.",
+      "notConfigured": "This Mault server has no Mana Pool app set up yet.",
+      "loadFailed": "Couldn't load your Mana Pool link.",
+      "managersOnly": "Only organization owners and admins can link Mana Pool and upload cards.",
+      "notConnected": "No Mana Pool account is linked.",
+      "connectedAs": "Linked as {{username}}",
+      "lastUploaded": "Last upload {{date}}",
+      "neverUploaded": "Nothing uploaded yet",
+      "uploadedCopies_one": "{{formattedCount}} copy uploaded so far",
+      "uploadedCopies_other": "{{formattedCount}} copies uploaded so far",
+      "upload": "Upload to Mana Pool",
+      "uploading": "Uploading to Mana Pool",
+      "uploaded_one": "Uploaded {{formattedCount}} copy to Mana Pool.",
+      "uploaded_other": "Uploaded {{formattedCount}} copies to Mana Pool.",
+      "nothingUploaded": "Nothing was uploaded.",
+      "uploadFailed": "Couldn't upload to Mana Pool.",
+      "skipped": {
+        "notEligible_one": "{{formattedCount}} copy isn't Magic, is already on Mana Pool or is held for a pick, trade or reservation.",
+        "notEligible_other": "{{formattedCount}} copies aren't Magic, are already on Mana Pool or are held for a pick, trade or reservation.",
+        "noPrice_one": "{{formattedCount}} copy has no sell price.",
+        "noPrice_other": "{{formattedCount}} copies have no sell price.",
+        "noProduct_one": "{{formattedCount}} copy has no Mana Pool product to match.",
+        "noProduct_other": "{{formattedCount}} copies have no Mana Pool product to match.",
+        "unsupportedLanguage_one": "{{formattedCount}} copy is in a language Mana Pool doesn't sell.",
+        "unsupportedLanguage_other": "{{formattedCount}} copies are in a language Mana Pool doesn't sell."
+      },
+      "openInventory": "Open Mana Pool inventory",
+      "actionsTitle": "Mana Pool",
+      "disconnect": "Unlink",
+      "disconnectConfirmTitle": "Unlink Mana Pool?",
+      "disconnectConfirmDescription": "Mault stops uploading to this Mana Pool account and gives up its access. Cards already on Mana Pool stay listed there. To remove Mault from your account completely, also disconnect it on Mana Pool under Apps & API > Connected apps.",
+      "disconnected": "Mana Pool account unlinked.",
+      "disconnectFailed": "Couldn't unlink Mana Pool.",
+      "cancel": "Cancel",
+      "connectResults": {
+        "connected": "Mana Pool account linked.",
+        "declined": "Mana Pool didn't grant access. If another app or tool already manages your Mana Pool inventory, disconnect it there first, then try again.",
+        "expired": "That Mana Pool approval expired. Start linking again.",
+        "missingScope": "Mana Pool didn't allow Mault to change your inventory, so nothing was linked.",
+        "unavailable": "Mana Pool could not be reached. Try again in a moment."
+      },
+      "errors": {
+        "reconnectNeeded": "Mana Pool no longer accepts Mault's access. Unlink, then link Mana Pool again.",
+        "rateLimited": "Mana Pool is limiting requests. Try again in a few minutes.",
+        "unavailable": "Mana Pool could not be reached. Try again in a moment.",
+        "needsUsdPricing": "Mana Pool sells in US dollars. Choose a US dollar price source under Pricing to upload.",
+        "uploadInProgress": "An upload to Mana Pool is already running.",
+        "ordersNotAllowed": "This Mana Pool link can't read orders. Unlink, then link Mana Pool again."
+      },
+      "ordersAutomatic": "New Mana Pool sales become picks automatically. Import orders on the Picks page catches any that were missed.",
+      "ordersManual": "Mana Pool can't send new sales to this server. Use Import orders on the Picks page to bring them in.",
+      "ordersNeedRelink": "Unlink, then link Mana Pool again to turn its sales into picks.",
+      "lastOrderImported": "Last order imported {{date}}",
+      "noOrdersImported": "No orders imported yet",
+      "importedOrderCount_one": "{{formattedCount}} order imported so far",
+      "importedOrderCount_other": "{{formattedCount}} orders imported so far",
+      "importOrders": "Import orders",
+      "importingOrders": "Importing orders",
+      "importedOrders_one": "Imported {{formattedCount}} Mana Pool order as a pick.",
+      "importedOrders_other": "Imported {{formattedCount}} Mana Pool orders as picks.",
+      "noNewOrders": "No new Mana Pool orders to import.",
+      "importOrdersFailed": "Couldn't import Mana Pool orders.",
+      "uploadHint": "To upload, select cards in a collection or storage location and choose Upload to Mana Pool. Filter by the Ready to list tag to find the ones you marked."
+    },
     "raspberryPis": {
       "heading": "Linked Raspberry Pis",
       "description": "A linked Pi saves the cards it scans to this organization. Start its scans from Sort on a computer.",
@@ -4293,6 +4362,7 @@
       "autoReviewed": "Auto-reviewed",
       "corrected": "Corrected",
       "listedOnTcgplayer": "Listed on TCGplayer",
+      "listedOnManapool": "Listed on Mana Pool",
       "readyToList": "Ready to list"
     }
   },
@@ -6002,7 +6072,8 @@
       "sources": {
         "tcgplayer": "TCGplayer",
         "shopify": "Shopify",
-        "generic": "List"
+        "generic": "List",
+        "manapool": "Mana Pool"
       },
       "notFound": "This pick doesn't exist anymore.",
       "moreActions": "More pick actions",

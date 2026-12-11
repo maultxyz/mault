@@ -56,7 +56,10 @@ import { useMoveCardsToLocation } from "@/features/storage/api/use-storage-locat
 import { useMoveCardsToCollection } from "@/features/collections/api/use-move-cards-to-collection";
 import { SetPricesAction } from "@/features/business/components/set-prices-action";
 import { useOpenBuy } from "@/features/business/api/use-open-buy";
-import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
+import {
+  useAvailableCardTags,
+  useMarketplaceListingsEnabled,
+} from "@/features/business/api/use-marketplace-listings-enabled";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useMoveTargetCollections } from "@/features/collections/api/use-move-target-collections";
 import { MoveToLocationDialog } from "@/features/storage/components/move-to-location-dialog";
@@ -138,7 +141,6 @@ import {
   CARD_CONDITIONS,
   type CardCondition,
   READY_TO_LIST_CARD_TAG,
-  cardTagsFor,
   computeBinCount,
   EMPTY_CARD_FILTERS,
   UNMATCHED_PREVIEW_COUNT,
@@ -167,6 +169,7 @@ import {
 } from "react-router-dom";
 import { useHotkeys } from "@/hooks/use-hotkeys";
 import { useScanSelection } from "@/hooks/use-scan-selection";
+import { ManapoolUploadAction } from "@/features/integrations/components/manapool-upload-action";
 import {
   groupedCardKey,
   groupedCardScanIds,
@@ -238,6 +241,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
   const { openBuy, acceptingBuy, hasLoaded: hasLoadedOpenBuys } = useOpenBuy(collectionGuid);
   const openBuyGuid = (openBuy ?? acceptingBuy)?.guid ?? null;
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
+  const availableCardTags = useAvailableCardTags();
   const showsRouteReasons = useFeatureFlag("routeReasons");
   useEffect(() => {
     if (!filters.intakeLotGuid || !hasLoadedOpenBuys) return;
@@ -1518,7 +1522,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
                     <DropdownMenuGroup key={labelKey}>
                       {index > 0 && <DropdownMenuSeparator />}
                       <DropdownMenuLabel>{t(labelKey)}</DropdownMenuLabel>
-                      {cardTagsFor(canListOnMarketplaces).map((tag) => (
+                      {availableCardTags.map((tag) => (
                         <DropdownMenuItem
                           key={tag}
                           onClick={() =>
@@ -1533,6 +1537,10 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
                 </DropdownMenuContent>
               </DropdownMenu>
               <SetPricesAction
+                scanIds={Array.from(selectedIds)}
+                buttonClassName={SELECTION_ACTION_BAR_BUTTON_CLASS}
+              />
+              <ManapoolUploadAction
                 scanIds={Array.from(selectedIds)}
                 buttonClassName={SELECTION_ACTION_BAR_BUTTON_CLASS}
               />

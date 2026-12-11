@@ -3894,6 +3894,75 @@
       },
       "cancel": "Annuler"
     },
+    "manapool": {
+      "heading": "Mana Pool",
+      "description": "Associe ton compte vendeur Mana Pool pour envoyer les cartes Magic marquées Prête à mettre en vente et transformer tes ventes Mana Pool en préparations. Chaque envoi ajoute les exemplaires à ta quantité sur Mana Pool à leur prix de vente en dollars américains, puis les marque En vente sur Mana Pool pour qu'ils ne soient jamais envoyés deux fois.",
+      "connect": "Associer Mana Pool",
+      "connectHint": "Mana Pool te demande d'autoriser Mault, puis te ramène ici.",
+      "connectFailed": "Impossible de lancer l'association avec Mana Pool.",
+      "notConfigured": "Aucune app Mana Pool n'est encore configurée sur ce serveur Mault.",
+      "loadFailed": "Impossible de charger l'association Mana Pool.",
+      "managersOnly": "Seuls les propriétaires et admins de l'organisation peuvent associer Mana Pool et envoyer des cartes.",
+      "notConnected": "Aucun compte Mana Pool n'est associé.",
+      "connectedAs": "Associé en tant que {{username}}",
+      "lastUploaded": "Dernier envoi {{date}}",
+      "neverUploaded": "Rien n'a encore été envoyé",
+      "uploadedCopies_one": "{{formattedCount}} exemplaire envoyé jusqu'ici",
+      "uploadedCopies_other": "{{formattedCount}} exemplaires envoyés jusqu'ici",
+      "upload": "Envoyer sur Mana Pool",
+      "uploading": "Envoi sur Mana Pool en cours",
+      "uploaded_one": "{{formattedCount}} exemplaire envoyé sur Mana Pool.",
+      "uploaded_other": "{{formattedCount}} exemplaires envoyés sur Mana Pool.",
+      "nothingUploaded": "Rien n'a été envoyé.",
+      "uploadFailed": "Impossible d'envoyer sur Mana Pool.",
+      "skipped": {
+        "notEligible_one": "{{formattedCount}} exemplaire n'est pas une carte Magic, est déjà sur Mana Pool ou est réservé pour une préparation, un échange ou une réservation.",
+        "notEligible_other": "{{formattedCount}} exemplaires ne sont pas des cartes Magic, sont déjà sur Mana Pool ou sont réservés pour une préparation, un échange ou une réservation.",
+        "noPrice_one": "{{formattedCount}} exemplaire n'a pas de prix de vente.",
+        "noPrice_other": "{{formattedCount}} exemplaires n'ont pas de prix de vente.",
+        "noProduct_one": "{{formattedCount}} exemplaire ne correspond à aucun produit Mana Pool.",
+        "noProduct_other": "{{formattedCount}} exemplaires ne correspondent à aucun produit Mana Pool.",
+        "unsupportedLanguage_one": "{{formattedCount}} exemplaire est dans une langue que Mana Pool ne vend pas.",
+        "unsupportedLanguage_other": "{{formattedCount}} exemplaires sont dans une langue que Mana Pool ne vend pas."
+      },
+      "openInventory": "Ouvrir le stock Mana Pool",
+      "actionsTitle": "Mana Pool",
+      "disconnect": "Dissocier",
+      "disconnectConfirmTitle": "Dissocier Mana Pool ?",
+      "disconnectConfirmDescription": "Mault arrête d'envoyer vers ce compte Mana Pool et renonce à son accès. Les cartes déjà sur Mana Pool y restent en vente. Pour retirer complètement Mault de ton compte, déconnecte-le aussi sur Mana Pool dans Apps & API > Connected apps.",
+      "disconnected": "Compte Mana Pool dissocié.",
+      "disconnectFailed": "Impossible de dissocier Mana Pool.",
+      "cancel": "Annuler",
+      "connectResults": {
+        "connected": "Compte Mana Pool associé.",
+        "declined": "Mana Pool n'a pas accordé l'accès. Si une autre app ou un autre outil gère déjà ton stock Mana Pool, déconnecte-le d'abord, puis réessaie.",
+        "expired": "Cette autorisation Mana Pool a expiré. Relance l'association.",
+        "missingScope": "Mana Pool n'a pas autorisé Mault à modifier ton stock, donc rien n'a été associé.",
+        "unavailable": "Mana Pool est injoignable. Réessaie dans un instant."
+      },
+      "errors": {
+        "reconnectNeeded": "Mana Pool n'accepte plus l'accès de Mault. Dissocie, puis associe Mana Pool à nouveau.",
+        "rateLimited": "Mana Pool limite les requêtes. Réessaie dans quelques minutes.",
+        "unavailable": "Mana Pool est injoignable. Réessaie dans un instant.",
+        "needsUsdPricing": "Mana Pool vend en dollars américains. Choisis une source de prix en dollars américains dans Prix pour envoyer.",
+        "uploadInProgress": "Un envoi vers Mana Pool est déjà en cours.",
+        "ordersNotAllowed": "Cette association Mana Pool ne peut pas lire les commandes. Dissocie, puis associe Mana Pool à nouveau."
+      },
+      "ordersAutomatic": "Les nouvelles ventes Mana Pool deviennent automatiquement des préparations. Importer les commandes, sur la page Préparations, rattrape celles qui ont été manquées.",
+      "ordersManual": "Mana Pool ne peut pas envoyer les nouvelles ventes à ce serveur. Utilise Importer les commandes sur la page Préparations pour les récupérer.",
+      "ordersNeedRelink": "Dissocie, puis associe Mana Pool à nouveau pour transformer ses ventes en préparations.",
+      "lastOrderImported": "Dernière commande importée {{date}}",
+      "noOrdersImported": "Aucune commande importée pour l'instant",
+      "importedOrderCount_one": "{{formattedCount}} commande importée jusqu'ici",
+      "importedOrderCount_other": "{{formattedCount}} commandes importées jusqu'ici",
+      "importOrders": "Importer les commandes",
+      "importingOrders": "Import des commandes en cours",
+      "importedOrders_one": "{{formattedCount}} commande Mana Pool importée comme préparation.",
+      "importedOrders_other": "{{formattedCount}} commandes Mana Pool importées comme préparations.",
+      "noNewOrders": "Aucune nouvelle commande Mana Pool à importer.",
+      "importOrdersFailed": "Impossible d'importer les commandes Mana Pool.",
+      "uploadHint": "Pour envoyer, sélectionne des cartes dans une collection ou un emplacement de rangement et choisis Envoyer sur Mana Pool. Filtre par l'étiquette Prête à mettre en vente pour retrouver celles que tu as marquées."
+    },
     "raspberryPis": {
       "heading": "Raspberry Pi associés",
       "description": "Un Pi associé enregistre les cartes qu'il scanne dans cette organisation. Lancez ses scans depuis Trier sur un ordinateur.",
@@ -4293,6 +4362,7 @@
       "autoReviewed": "Vérifiée automatiquement",
       "corrected": "Corrigée",
       "listedOnTcgplayer": "En vente sur TCGplayer",
+      "listedOnManapool": "En vente sur Mana Pool",
       "readyToList": "Prête à mettre en vente"
     }
   },
@@ -6002,7 +6072,8 @@
       "sources": {
         "tcgplayer": "TCGplayer",
         "shopify": "Shopify",
-        "generic": "Liste"
+        "generic": "Liste",
+        "manapool": "Mana Pool"
       },
       "notFound": "Cette préparation n'existe plus.",
       "moreActions": "Plus d'actions pour la préparation",

@@ -208,7 +208,7 @@ export interface IntakeCancelInput {
   removeCards: boolean;
 }
 
-export type OrderSource = "tcgplayer" | "shopify" | "generic";
+export type OrderSource = "tcgplayer" | "shopify" | "generic" | "manapool";
 
 export type FulfilmentOrderStatus = "open" | "fulfilled" | "cancelled";
 

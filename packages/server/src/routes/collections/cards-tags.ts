@@ -1,5 +1,7 @@
 import {
   isBusinessCardTag,
+  isMarketplaceReleased,
+  marketplaceByListedTag,
   setCardTagsRequestSchema,
   type BulkJob,
 } from "@magic-vault/shared";
@@ -13,7 +15,7 @@ import {
 import { queueCollectionCardsJob, setCardsTags } from "../../lib/collection-card-bulk-actions";
 import { BUSINESS_CARD_TAGS_NEED_BUSINESS_TOOLS } from "../../lib/constants/collections";
 import { orgHasFeature } from "../../lib/plan-config";
-import { isFeatureEnabled } from "../../lib/feature-flags";
+import { isFeatureEnabled, resolvedFeatureFlags } from "../../lib/feature-flags";
 import { isPlatformStaff, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 
 export const setCollectionCardTagsRoute = new Hono<AppEnv>().post(
@@ -40,6 +42,10 @@ export const setCollectionCardTagsRoute = new Hono<AppEnv>().post(
         usesListingTags &&
         !(
           isFeatureEnabled("marketplaceListings", { orgId, isStaff }) &&
+          tags.every((tag) => {
+            const marketplace = marketplaceByListedTag(tag);
+            return !marketplace || isMarketplaceReleased(marketplace, resolvedFeatureFlags({ orgId, isStaff }));
+          }) &&
           (await orgHasFeature(tx, orgId, "businessTools"))
         )
       ) {

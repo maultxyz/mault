@@ -1123,6 +1123,10 @@
       "desktopCloseToTray": {
         "name": "Desktop close to tray while scanning",
         "description": "In the Mault desktop app, closing the window while a scan is running or paused hides it to the system tray (menu bar on macOS) so sorting continues. The tray menu offers the scanner controls, Show Mault and Quit Mault."
+      },
+      "manapoolSync": {
+        "name": "Mana Pool uploads",
+        "description": "Organizations with Buy and sell can link a Mana Pool seller account under Settings > API & webhooks and upload Magic cards tagged Ready to list, and their Mana Pool sales become picks. Also shows the Listed on Mana Pool card tag, filter and overview counts. Needs Marketplace listings on as well."
       }
     }
   },

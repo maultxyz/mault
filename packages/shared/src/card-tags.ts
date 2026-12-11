@@ -4,14 +4,28 @@ import type {
   CardTagNameKey,
 } from "./interfaces/card-tags.interface";
 import { BUSINESS_CARD_TAGS, CARD_TAGS, READY_TO_LIST_CARD_TAG } from "./constants/card-tags.constant";
-import { marketplaceByListedTag, marketplaceListedTagsSetOn, withMarketplaceListedTags } from "./marketplaces";
+import type { ResolvedFeatureFlags } from "./interfaces/feature-flags.interface";
+import {
+  isMarketplaceReleased,
+  marketplaceByListedTag,
+  marketplaceListedTagsSetOn,
+  withMarketplaceListedTags,
+} from "./marketplaces";
 
 export function isBusinessCardTag(tag: string): boolean {
   return BUSINESS_CARD_TAGS.some((businessTag) => businessTag === tag);
 }
 
-export function cardTagsFor(hasBusinessTools: boolean): readonly CardTag[] {
-  return hasBusinessTools ? CARD_TAGS : CARD_TAGS.filter((tag) => !isBusinessCardTag(tag));
+export function cardTagsFor(
+  hasBusinessTools: boolean,
+  featureFlags: Partial<ResolvedFeatureFlags> | null | undefined,
+): readonly CardTag[] {
+  return CARD_TAGS.filter((tag) => {
+    if (!isBusinessCardTag(tag)) return true;
+    if (!hasBusinessTools) return false;
+    const marketplace = marketplaceByListedTag(tag);
+    return !marketplace || isMarketplaceReleased(marketplace, featureFlags);
+  });
 }
 
 export function isAwaitingListing(card: CardTagFlags): boolean {

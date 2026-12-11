@@ -1,4 +1,7 @@
-export const MARKETPLACES = [{ key: "tcgplayer", name: "TCGplayer", listedTag: "listedOnTcgplayer" }] as const;
+export const MARKETPLACES = [
+  { key: "tcgplayer", name: "TCGplayer", listedTag: "listedOnTcgplayer", releaseFlag: null },
+  { key: "manapool", name: "Mana Pool", listedTag: "listedOnManapool", releaseFlag: "manapoolSync" },
+] as const;
 
 export const MARKETPLACE_KEYS = MARKETPLACES.map((marketplace) => marketplace.key);
 

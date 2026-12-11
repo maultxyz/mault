@@ -21,6 +21,7 @@ import { useMoveTargetCollections } from "@/features/collections/api/use-move-ta
 import { useMarkStorageCardsDownloaded } from "@/features/storage/api/use-mark-storage-cards-downloaded";
 import { useStorageAccess } from "@/features/storage/api/use-storage-access";
 import { SetPricesAction } from "@/features/business/components/set-prices-action";
+import { ManapoolUploadAction } from "@/features/integrations/components/manapool-upload-action";
 import { useStoredCardBulkActions } from "@/features/storage/api/use-stored-card-bulk-actions";
 import { MoveToLocationDialog } from "@/features/storage/components/move-to-location-dialog";
 import {
@@ -30,8 +31,8 @@ import {
 import { BULK_TAG_ACTIONS } from "@/lib/constants/card-tags";
 import type { StorageCardSelectionBarProps } from "@/lib/interfaces/storage";
 import { toast } from "@/lib/toast";
-import { CARD_CONDITIONS, cardTagsFor } from "@magic-vault/shared";
-import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
+import { CARD_CONDITIONS } from "@magic-vault/shared";
+import { useAvailableCardTags } from "@/features/business/api/use-marketplace-listings-enabled";
 import {
   IconBoxOff,
   IconChevronDown,
@@ -53,7 +54,7 @@ export function StorageCardSelectionBar({
 }: StorageCardSelectionBarProps) {
   const { t } = useTranslation("cards");
   const { t: tStorage } = useTranslation("storage");
-  const canListOnMarketplaces = useMarketplaceListingsEnabled();
+  const availableCardTags = useAvailableCardTags();
   const { data: collections = [] } = useQuery(collectionsQueryOptions);
   const { isLocked: storageLocked } = useStorageAccess();
   const bulkActions = useStoredCardBulkActions();
@@ -258,7 +259,7 @@ export function StorageCardSelectionBar({
               <DropdownMenuGroup key={labelKey}>
                 {index > 0 && <DropdownMenuSeparator />}
                 <DropdownMenuLabel>{t(labelKey)}</DropdownMenuLabel>
-                {cardTagsFor(canListOnMarketplaces).map((tag) => (
+                {availableCardTags.map((tag) => (
                   <DropdownMenuItem
                     key={tag}
                     onClick={() =>
@@ -277,6 +278,10 @@ export function StorageCardSelectionBar({
           </DropdownMenuContent>
         </DropdownMenu>
         <SetPricesAction
+          scanIds={selectedScanIds}
+          buttonClassName={SELECTION_ACTION_BAR_BUTTON_CLASS}
+        />
+        <ManapoolUploadAction
           scanIds={selectedScanIds}
           buttonClassName={SELECTION_ACTION_BAR_BUTTON_CLASS}
         />

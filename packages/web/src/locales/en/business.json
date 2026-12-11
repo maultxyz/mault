@@ -403,7 +403,8 @@
     "sources": {
       "tcgplayer": "TCGplayer",
       "shopify": "Shopify",
-      "generic": "List"
+      "generic": "List",
+      "manapool": "Mana Pool"
     },
     "emptyTitle": "No picks yet",
     "emptyDescription": "Create a pick to get a pull sheet with every card's box and position.",
@@ -1666,5 +1667,37 @@
       "buying": "Buying",
       "changes": "Price changes"
     }
+  },
+  "manapool": {
+    "upload": "Upload to Mana Pool",
+    "uploading": "Uploading to Mana Pool",
+    "uploaded_one": "Uploaded {{formattedCount}} copy to Mana Pool.",
+    "uploaded_other": "Uploaded {{formattedCount}} copies to Mana Pool.",
+    "nothingUploaded": "Nothing was uploaded.",
+    "uploadFailed": "Couldn't upload to Mana Pool.",
+    "skipped": {
+      "notEligible_one": "{{formattedCount}} copy isn't Magic, is already on Mana Pool or is held for a pick, trade or reservation.",
+      "notEligible_other": "{{formattedCount}} copies aren't Magic, are already on Mana Pool or are held for a pick, trade or reservation.",
+      "noPrice_one": "{{formattedCount}} copy has no sell price.",
+      "noPrice_other": "{{formattedCount}} copies have no sell price.",
+      "noProduct_one": "{{formattedCount}} copy has no Mana Pool product to match.",
+      "noProduct_other": "{{formattedCount}} copies have no Mana Pool product to match.",
+      "unsupportedLanguage_one": "{{formattedCount}} copy is in a language Mana Pool doesn't sell.",
+      "unsupportedLanguage_other": "{{formattedCount}} copies are in a language Mana Pool doesn't sell."
+    },
+    "errors": {
+      "reconnectNeeded": "Mana Pool no longer accepts Mault's access. Unlink, then link Mana Pool again.",
+      "rateLimited": "Mana Pool is limiting requests. Try again in a few minutes.",
+      "unavailable": "Mana Pool could not be reached. Try again in a moment.",
+      "needsUsdPricing": "Mana Pool sells in US dollars. Choose a US dollar price source under Pricing to upload.",
+      "uploadInProgress": "An upload to Mana Pool is already running.",
+      "ordersNotAllowed": "This Mana Pool link can't read orders. Unlink, then link Mana Pool again."
+    },
+    "importOrders": "Import orders",
+    "importingOrders": "Importing orders",
+    "importedOrders_one": "Imported {{formattedCount}} Mana Pool order as a pick.",
+    "importedOrders_other": "Imported {{formattedCount}} Mana Pool orders as picks.",
+    "noNewOrders": "No new Mana Pool orders to import.",
+    "importOrdersFailed": "Couldn't import Mana Pool orders."
   }
 }

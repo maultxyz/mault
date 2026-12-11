@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { apiKeysQueryOptions, revokeApiKey } from "@/features/integrations/api/api-keys";
+import { ManapoolSettingsSection } from "@/features/integrations/components/manapool-settings-section";
 import { StatsSyncSettingsSection } from "@/features/integrations/components/stats-sync-settings-section";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { SettingsPage } from "@/features/settings/components/settings-page";
@@ -90,6 +91,7 @@ export default function ApiKeysSettingsScreen() {
           ) : null}
         </ListGroup>
       ) : null}
+      <ManapoolSettingsSection />
       <StatsSyncSettingsSection />
     </SettingsPage>
   );

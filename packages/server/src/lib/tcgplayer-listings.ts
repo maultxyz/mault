@@ -15,7 +15,6 @@ import {
 } from "@magic-vault/shared";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Transaction } from "../db";
-import { withCardAudit } from "./audit/card-changes";
 import type { AuditRecorder } from "./interfaces/audit";
 import { collectionCards, collections } from "../db/schema";
 import { findCardsCollection, loadAllCards } from "../routes/collections/cards-query";
@@ -33,8 +32,8 @@ import { inventoryCardSql } from "./inventory-sql";
 import { TCGPLAYER_MARKETPLACE_KEY } from "./constants/api-keys";
 import {
   isListedOnMarketplaceSql,
+  markCardsListedOnMarketplace,
   marketplaceListedAtSql,
-  withMarketplaceListedSql,
 } from "./marketplace-listings";
 import { notHeldForPickingSql } from "./order-reservations";
 import { uuidArraySql } from "./sql-arrays";
@@ -239,42 +238,14 @@ export async function loadTcgplayerRecentlyListed(
   };
 }
 
-export async function markTcgplayerListed(
+export function markTcgplayerListed(
   tx: Transaction,
   audit: AuditRecorder,
   orgId: string,
   cardIds: string[],
   listedAt: Date,
 ): Promise<MarkedTcgplayerListed> {
-  const listedCardsWhere = and(
-    eq(collectionCards.orgId, orgId),
-    sql`${collectionCards.guid} = ANY(${uuidArraySql(cardIds)})`,
-  )!;
-  const updated = await withCardAudit(tx, audit, { where: listedCardsWhere }, () =>
-    tx
-      .update(collectionCards)
-      .set({
-        marketplaceListings: withMarketplaceListedSql(
-          sql`${collectionCards.marketplaceListings}`,
-          TCGPLAYER_MARKETPLACE_KEY,
-          listedAt,
-        ),
-      })
-      .where(listedCardsWhere)
-      .returning({ collectionId: collectionCards.collectionId }),
-  );
-  const collectionIds = [...new Set(updated.map((row) => row.collectionId))];
-  const changedCollections =
-    collectionIds.length === 0
-      ? []
-      : await tx
-          .select({ guid: collections.guid })
-          .from(collections)
-          .where(and(eq(collections.orgId, orgId), inArray(collections.id, collectionIds)));
-  return {
-    updated: updated.length,
-    collectionGuids: changedCollections.flatMap((collection) => (collection.guid ? [collection.guid] : [])),
-  };
+  return markCardsListedOnMarketplace(tx, audit, orgId, cardIds, TCGPLAYER_MARKETPLACE_KEY, listedAt);
 }
 
 export async function recordTcgplayerPricesSent(

@@ -1,0 +1,62 @@
+name: Mana Pool Token Refresh
+
+on:
+  # Weekly on Mondays at 04:17 UTC, off the top of the hour since GitHub delays
+  # or drops scheduled runs when load peaks at :00. Mana Pool refresh tokens
+  # lapse 90 days after they were issued, so every connection not refreshed by
+  # an upload in the last 30 days is refreshed here, well before that.
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: manapool-token-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      MANAPOOL_CLIENT_ID: ${{ secrets.MANAPOOL_CLIENT_ID }}
+      MANAPOOL_CLIENT_SECRET: ${{ secrets.MANAPOOL_CLIENT_SECRET }}
+    steps:
+      - name: Check secrets
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Set the DATABASE_URL secret in the production environment."
+            exit 1
+          fi
+          if [ -z "$MANAPOOL_CLIENT_ID" ] || [ -z "$MANAPOOL_CLIENT_SECRET" ]; then
+            echo "Mana Pool is not configured, nothing to refresh."
+            echo "SKIP_REFRESH=true" >> "$GITHUB_ENV"
+          fi
+
+      - name: Checkout
+        if: env.SKIP_REFRESH != 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        if: env.SKIP_REFRESH != 'true'
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node
+        if: env.SKIP_REFRESH != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install server dependencies
+        if: env.SKIP_REFRESH != 'true'
+        run: pnpm install --frozen-lockfile --filter @magic-vault/server...
+
+      - name: Refresh idle connections
+        if: env.SKIP_REFRESH != 'true'
+        run: pnpm --filter @magic-vault/server exec tsx scripts/refresh-manapool-connections.ts
