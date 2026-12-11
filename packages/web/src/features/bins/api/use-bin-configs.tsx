@@ -42,6 +42,7 @@ import {
   gameSortBinRules,
   gameSortMatchGameKeys,
   withScanRuleFields,
+  withoutRuleFieldDeprecation,
 } from "@magic-vault/shared";
 
 import {
@@ -94,6 +95,7 @@ import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
   CARD_LANGUAGE_RULES_FLAG,
   COLLECTION_COPY_RULES_FLAG,
+  DEPRECATED_RULE_FIELDS_FLAG,
   SORTING_RULES_BUILDER_FLAG,
 } from "@/lib/constants/bins";
 import type { BinConfigFormValues } from "@/schemas/sort-bins.schema";
@@ -149,6 +151,7 @@ export function BinConfigsProvider({
   const usesRuleBuilder = useFeatureFlag(SORTING_RULES_BUILDER_FLAG);
   const usesCollectionCopyRules = useFeatureFlag(COLLECTION_COPY_RULES_FLAG);
   const usesCardLanguageRules = useFeatureFlag(CARD_LANGUAGE_RULES_FLAG);
+  const usesDeprecatedRuleFields = useFeatureFlag(DEPRECATED_RULE_FIELDS_FLAG);
   const isMobile = useIsMobile();
   const keepsBinDrafts = usesRuleBuilder && !isMobile;
   const [binDrafts, setBinDrafts] = useState<BinDrafts>({});
@@ -235,7 +238,9 @@ export function BinConfigsProvider({
       collectionNameCopies: t("scanRuleFields.collectionNameCopies"),
     };
     const scanRuleFields = withScanRuleFields(
-      fieldDefinitions,
+      usesDeprecatedRuleFields
+        ? fieldDefinitions
+        : withoutRuleFieldDeprecation(fieldDefinitions),
       foilTypes ?? [],
       gameKey,
       labels,
@@ -263,6 +268,7 @@ export function BinConfigsProvider({
     matchesAllLanguages,
     usesCardLanguageRules,
     usesCollectionCopyRules,
+    usesDeprecatedRuleFields,
     t,
   ]);
 

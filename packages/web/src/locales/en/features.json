@@ -254,13 +254,12 @@
     },
     "fleet": {
       "title": "Sorter alerts",
-      "summary": "Get told on Discord or by webhook when a sorter jams, goes offline or is due for service.",
-      "body": "Fleet health shows every sorter's cards sorted, when it was last seen and cards since its last service, with a history of jams, errors, restarts, empty feeders and offline spells.",
+      "summary": "Get told on Discord or by webhook when a sorter jams, errors or goes offline.",
+      "body": "Fleet health shows every sorter's cards sorted and when it was last seen, with a history of jams, errors, restarts, empty feeders and offline spells.",
       "steps": [
         "Open All sorters from the sorter menu.",
-        "In Fleet health, set a service interval for each sorter.",
-        "Pick an Errors and alerts channel under Settings, Discord, and optionally a role to ping.",
-        "After servicing a sorter, press Mark serviced."
+        "See recent jams, errors and lost connections under Fleet health.",
+        "Pick an Errors and alerts channel under Settings, Discord, and optionally a role to ping."
       ]
     },
     "trades": {

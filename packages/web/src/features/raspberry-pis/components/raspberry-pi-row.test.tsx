@@ -14,6 +14,7 @@ vi.mock("@/features/collections/api/use-collections", () => ({
 
 vi.mock("@/hooks/use-is-mobile", () => ({ useIsMobile: () => false }));
 
+
 const updateMutate = vi.fn();
 
 vi.mock("@/features/raspberry-pis/api/use-raspberry-pis", () => ({

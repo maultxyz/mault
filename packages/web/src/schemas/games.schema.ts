@@ -10,6 +10,7 @@ export function createGameFormSchema(t: TFunction<"games">) {
     path: z.string().min(1, t("gameForm.validation.required")),
     optionsText: z.string().optional(),
     missingCountsAsZero: z.boolean(),
+    isDeprecated: z.boolean(),
     originalField: z.string().optional(),
   });
 

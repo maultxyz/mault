@@ -76,3 +76,29 @@ test("a failed frame is skipped and the feed keeps going", async () => {
   for (let tick = 0; tick < 5 && sent.length === 0; tick++) await new Promise((resolve) => setImmediate(resolve));
   assert.equal(sent.length, 1);
 });
+
+test("a calibration viewer gets full-size frames from the camera it chose, more often", async () => {
+  const cameraIds: (string | undefined)[] = [];
+  const waits: number[] = [];
+  piLinkCameraRuntime.readFrame = async (cameraId) => {
+    cameraIds.push(cameraId);
+    return Buffer.from("frame");
+  };
+  piLinkCameraRuntime.shrinkFrame = async () => Buffer.from("small");
+  piLinkCameraRuntime.calibrationFrame = async () => Buffer.from("sharp");
+  piLinkCameraRuntime.wait = (ms) => {
+    waits.push(ms);
+    return new Promise<void>(() => {});
+  };
+  const sent: string[] = [];
+  const feed = createPiLinkCameraFeed((image) => sent.push(image), () => "/dev/session", {
+    isBackedUp: () => false,
+    isScanning: () => false,
+  });
+  feed.setWatching(true, { quality: "calibration", cameraId: "/dev/video2" });
+  await new Promise((resolve) => setImmediate(resolve));
+  feed.stop();
+  assert.deepEqual(cameraIds, ["/dev/video2"]);
+  assert.deepEqual(sent.map((image) => Buffer.from(image, "base64").toString()), ["sharp"]);
+  assert.deepEqual(waits, [250]);
+});

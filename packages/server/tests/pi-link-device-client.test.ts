@@ -50,7 +50,10 @@ test("a linked Pi connects with its token, runs commands and pairs again once un
   );
   process.env.PI_HOST = "1";
   process.env.MAULT_LINK_URL = `${baseUrl}/`;
-  const { piLinkLocalStatus, startPiLinkDevice } = await import("../src/lib/pi-link-device/client");
+  const { piLinkDeviceRuntime, piLinkLocalStatus, startPiLinkDevice } = await import(
+    "../src/lib/pi-link-device/client"
+  );
+  piLinkDeviceRuntime.downloadScanModels = async () => [];
 
   const firstStateArrived = new Promise<PiLinkDeviceMessage>((resolve) =>
     server.once("connection", (socket) => void nextMessage(socket).then(resolve)),

@@ -506,7 +506,7 @@
       },
       "fleetHealth": {
         "label": "Fleet health",
-        "description": "The sorter health panel on the Sorters page: status, cards since service, alert history and service intervals. Jam and offline alerts are still recorded and sent either way."
+        "description": "The sorter health panel on the Sorters page: status, cards sorted and alert history. Jam and offline alerts are still recorded and sent either way."
       },
       "longShareLinks": {
         "label": "Longer monitor links",
@@ -1084,6 +1084,14 @@
         "name": "Linked Pis on Machines",
         "description": "A Raspberry Pi linked to mault.xyz appears on the Machines page while it runs a scan, with its camera, progress, bin fill, pause, resume and emergency stop. Works even when no browser has the scanner open. Desktop and mobile web and the mobile app. Organizations only: the staff stage shows nothing, so add a staff organization to test."
       },
+      "linkedPiCameraCalibration": {
+        "name": "Linked Pi camera calibration",
+        "description": "On Calibrate > Camera, a sorter run by a linked Raspberry Pi shows that Pi's camera, and focus and zoom change on the Pi. Desktop web and the desktop app; the Pi needs a matching update. Organizations only: the staff stage shows nothing, so add a staff organization to test."
+      },
+      "linkedPiLocalCalibration": {
+        "name": "Calibrate on the Pi's own page",
+        "description": "A linked Raspberry Pi's own web page offers the calibrate pages to anyone on its network, without signing in. Changes save to the organization on mault.xyz and are recorded in the history as made by the Pi. Organizations only: the staff stage shows nothing, so add a staff organization to test."
+      },
       "gameSortCollections": {
         "name": "Sort by game collections",
         "description": "Adds an All games collection type that only sorts cards into bins by game, on the web app and the mobile app, without identifying or saving cards."
@@ -1131,6 +1139,22 @@
       "marketplacePriceUpdates": {
         "name": "Marketplace price updates",
         "description": "Adds a Price updates tab to the Pricing page listing cards whose sell price changed since it was last sent to each marketplace they're on, with an Update prices button for marketplaces Mault can update directly, and a to-do on the Buy and sell overview counting them. Needs Marketplace listings on as well."
+      },
+      "deprecatedRuleFields": {
+        "name": "Deprecated rule fields",
+        "description": "Adds a Deprecated option to game fields (admin game editor, web and app). Deprecated fields disappear from the field pickers in sorting rules, so new conditions cannot use them, while rules that already use one keep working and show a note asking to pick another field. Use it for fields like a catalog Price (USD) that ignores the scanned finish."
+      },
+      "piQuickSetup": {
+        "name": "Raspberry Pi quick setup",
+        "description": "Adds Set up a Raspberry Pi to Settings, Raspberry Pis (web and app). Mault makes a one-time setup code and a setup file with the Wi-Fi details for the SD card, so a new Pi joins the network and links itself to the organization without showing or typing a link code. The setup code can also be entered on the Mault-Setup Wi-Fi network a board opens when it starts without a network."
+      },
+      "sorterHub": {
+        "name": "Raspberry Pi hub",
+        "description": "Linked Raspberry Pis show as tiles on Sorters and as pages on Machines, with camera, bins, run controls and Start a run, plus Home rows while a Pi sorts."
+      },
+      "sortersPage": {
+        "name": "Sorters page",
+        "description": "The Sorters page puts sorters that need you first, with what to do, shows each sorter's preset, run count, speed and nearly full bins, lists unconnected sorters compactly with Connect, and adds a Sorters sidebar entry. Machines lists sorters needing you first too."
       }
     }
   },

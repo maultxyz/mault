@@ -1,4 +1,8 @@
-import { PLATFORM_STAFF_ROLES, withStoredMissingCountsAsZero } from "@magic-vault/shared";
+import {
+  PLATFORM_STAFF_ROLES,
+  withStoredMissingCountsAsZero,
+  withStoredRuleFieldDeprecation,
+} from "@magic-vault/shared";
 import type { FieldMeta, GameInput } from "@magic-vault/shared";
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import { eq } from "drizzle-orm";
@@ -64,11 +68,16 @@ export const editGameRoute = new Hono<AppEnv>().put(
           : {};
 
       if (fieldDefinitions !== undefined)
-        updates.fieldDefinitions = withStoredMissingCountsAsZero(
-          fieldDefinitions,
+        updates.fieldDefinitions = withStoredRuleFieldDeprecation(
+          withStoredMissingCountsAsZero(
+            fieldDefinitions,
+            storedFieldDefinitions,
+            renames,
+            isFeatureEnabled("missingNumbersAsZero", { orgId: null, isStaff: true }),
+          ),
           storedFieldDefinitions,
           renames,
-          isFeatureEnabled("missingNumbersAsZero", { orgId: null, isStaff: true }),
+          isFeatureEnabled("deprecatedRuleFields", { orgId: null, isStaff: true }),
         );
       if (apiDocsUrl !== undefined)
         updates.apiDocsUrl = apiDocsUrl?.trim() || null;

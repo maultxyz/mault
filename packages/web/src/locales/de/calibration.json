@@ -1,12 +1,5 @@
 {
   "rollerCleaning": {
-    "servicePrompt": {
-      "title": "{{name}} als gewartet markieren?",
-      "description": "Damit wird die Wartungserinnerung unter Zustand der Sortierer zurückgesetzt und die Kartenzählung beginnt ab jetzt neu.",
-      "confirm": "Als gewartet markieren",
-      "cancel": "Nicht jetzt",
-      "serviced": "Wartung erfasst"
-    },
     "start": "Rollen reinigen",
     "stop": "Rollen stoppen",
     "activeTitle": "Die Rollen drehen sich",
@@ -219,7 +212,10 @@
     "cameraLabel": "Kamera",
     "cameraPlaceholder": "Kamera auswählen",
     "cameraFallbackLabel": "Kamera {{index}}",
-    "heading": "Scanbereich"
+    "heading": "Scanbereich",
+    "linkedPiUpdateRequired": "Aktualisiere {{name}}, um seine Kamera hier zu kalibrieren. Nutze Aktualisieren auf der Einstellungsseite Raspberry Pis.",
+    "linkedPiOffline": "{{name}} ist offline. Schalte ihn ein und verbinde ihn, um seine Kamera zu kalibrieren.",
+    "reconnectPiCamera": "Kamera von {{name}} neu verbinden"
   },
   "cameraPrintingScore": {
     "heading": "Hilfe zur Kamerakalibrierung",

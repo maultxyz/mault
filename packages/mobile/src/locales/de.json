@@ -1455,6 +1455,14 @@
       "title_other": "{{count}} gelistete Karten brauchen einen neuen Preis",
       "description": "Ihr Verkaufspreis hat sich seit dem Senden an einen Marktplatz geändert. Sende die neuen Preise, damit deine Angebote aktuell bleiben.",
       "open": "Öffnet Preisaktualisierungen"
+    },
+    "raspberryPi": {
+      "attention": "{{name}} braucht dich",
+      "stopping": "{{name}} wird gestoppt",
+      "sorting": "{{name}} sortiert",
+      "paused": "{{name}} ist pausiert",
+      "progress_one": "{{count}} Karte in diesem Lauf",
+      "progress_other": "{{count}} Karten in diesem Lauf"
     }
   },
   "collection": {
@@ -1936,6 +1944,8 @@
     "value": "Wert",
     "selectPlaceholder": "Auswählen...",
     "noFieldMatches": "Keine passenden Felder",
+    "deprecatedField": "Veraltet",
+    "deprecatedFieldHint": "Dieses Feld ist veraltet. Diese Regel funktioniert weiter, aber neue Bedingungen können es nicht verwenden. Wähle ein anderes Feld als Ersatz.",
     "rulesLabel": "Regeln",
     "rulesDescription": "Passende Karten kommen in dieses Fach.",
     "overrideLabel": "Vorrangige Regeln",
@@ -2317,13 +2327,6 @@
   },
   "calibration": {
     "rollerCleaning": {
-      "servicePrompt": {
-        "title": "{{name}} als gewartet markieren?",
-        "description": "Damit wird die Wartungserinnerung unter Zustand der Sortierer zurückgesetzt und die Kartenzählung beginnt ab jetzt neu.",
-        "confirm": "Als gewartet markieren",
-        "cancel": "Nicht jetzt",
-        "failed": "Die Wartung konnte nicht erfasst werden. Versuch es noch einmal."
-      },
       "start": "Rollen reinigen",
       "stop": "Rollen stoppen",
       "activeTitle": "Die Rollen drehen sich",
@@ -3209,7 +3212,7 @@
           "stored": "Ein Fach wurde in einen Lagerort einsortiert. Enthält Box und Position jeder Karte."
         },
         "sorter": {
-          "alert": "Ein Sortierer hatte einen Stau oder Fehler, wurde neu gestartet, hat die Verbindung verloren oder braucht eine Wartung."
+          "alert": "Ein Sortierer hatte einen Stau oder Fehler, wurde neu gestartet oder hat die Verbindung verloren."
         }
       },
       "empty": "Noch keine Webhooks.",
@@ -3672,24 +3675,24 @@
     "orgProfile": {
       "domains": {
         "heading": "Domains",
-        "description": "Gib deiner Profilseite eine eigene Webadresse.",
+        "description": "Gib deiner Organisation eine eigene Webadresse.",
         "planLocked": "Eigene Domains sind im Business-Tarif enthalten.",
         "subdomain": {
           "heading": "Mault-Adresse",
-          "notPublished": "Veröffentliche deine Profilseite, damit deine Subdomain erreichbar ist.",
+          "notReady": "Deine Mault-Adresse ist noch nicht bereit. Versuch es gleich noch einmal.",
           "label": "Subdomain",
           "description": "Beginnt mit dem Namen deiner Organisation. Du kannst sie ändern, aber Links mit der alten Adresse funktionieren dann nicht mehr.",
           "preview": "Deine Adresse: {{hostname}}",
           "save": "Speichern",
           "saved": "Subdomain gespeichert.",
-          "saveFailed": "Die Subdomain konnte nicht gespeichert werden. Speichere zuerst deine Profilseite und versuch es dann erneut.",
+          "saveFailed": "Die Subdomain konnte nicht gespeichert werden. Versuch es erneut.",
           "taken": "Diese Subdomain ist bereits vergeben."
         },
         "catalog": {
           "label": "Auf deiner Domain angezeigt",
           "profileOption": "Profilseite",
-          "description": "Wähle einen öffentlichen Shop-Katalog, der auf deiner Domain geöffnet wird. Deine Profilseite liegt dort dann unter /@handle.",
-          "noPublicCatalogs": "Mach einen Shop-Katalog öffentlich, um ihn auf deiner Domain zu zeigen. Bis dahin zeigt deine Domain deine Profilseite.",
+          "description": "Wähle einen öffentlichen Shop-Katalog, der auf deiner Domain geöffnet wird. Deine Profilseite liegt dort dann, falls veröffentlicht, unter /@handle.",
+          "noPublicCatalogs": "Mach einen Shop-Katalog öffentlich, um ihn auf deiner Domain zu zeigen. Bis dahin zeigt deine Domain deine Profilseite oder, falls sie nicht veröffentlicht ist, eine Demnächst-Seite.",
           "save": "Speichern",
           "saved": "Gespeichert.",
           "saveFailed": "Das konnte nicht gespeichert werden. Der Katalog ist eventuell nicht mehr öffentlich."
@@ -3700,14 +3703,14 @@
           "placeholder": "shop.example.com",
           "description": "Nutze eine Domain, die dir gehört, z. B. shop.samplecardstore.com. Du legst dafür einen DNS-Eintrag bei deinem Domainanbieter an.",
           "rootDomainNote": "{{hostname}} ist eine Hauptdomain. Gib @ als Namen des Eintrags ein. Nicht jeder DNS-Anbieter erlaubt hier einen CNAME-artigen Eintrag: Suche nach CNAME-Flattening, ALIAS oder ANAME. Falls deiner das nicht kann, füge stattdessen www.{{hostname}} hinzu und leite {{hostname}} bei deinem Anbieter dorthin weiter.",
-          "publishFirst": "Veröffentliche deine Profilseite, bevor du eine Domain hinzufügst.",
+          "notReady": "Deine Mault-Adresse muss bereit sein, bevor du eine Domain hinzufügst.",
           "add": "Domain hinzufügen",
           "added": "Domain hinzugefügt. Lege die DNS-Einträge an, um sie zu verbinden.",
           "check": "Erneut prüfen",
           "remove": "Domain entfernen",
           "removed": "Domain entfernt.",
           "removeTitle": "Diese Domain entfernen?",
-          "removeDescription": "{{hostname}} zeigt deine Profilseite dann nicht mehr. Du kannst sie später wieder hinzufügen.",
+          "removeDescription": "{{hostname}} zeigt deine Seiten dann nicht mehr. Du kannst sie später wieder hinzufügen.",
           "cancel": "Abbrechen",
           "recordsLabel": "Anzulegende DNS-Einträge",
           "recordsIntro": "Leite {{hostname}} zu Mault, indem du diese Einträge bei deinem Domainanbieter anlegst.",
@@ -3991,11 +3994,12 @@
       "heading": "Verbundene Raspberry Pis",
       "description": "Ein verbundener Pi speichert die gescannten Karten in dieser Organisation. Starte seine Scans unter Sortieren auf einem Computer.",
       "link": "Raspberry Pi verbinden",
+      "linkWithCode": "Mit Code verknüpfen",
       "linkTitle": "Raspberry Pi verbinden",
       "linkDescription": "Schalte den Pi ein und richte ihn mit Mault ein. Er zeigt einen Code mit 8 Zeichen an: Gib ihn hier ein.",
       "codeLabel": "Code vom Pi",
       "codePlaceholder": "ABCD-2345",
-      "codeDescription": "Führe sudo mault link auf dem Pi aus, um den Code erneut anzuzeigen.",
+      "codeDescription": "Öffne http://mault.local im Netzwerk des Pi, um den Code erneut zu sehen.",
       "nameLabel": "Name",
       "namePlaceholder": "Sortierer in der Werkstatt",
       "linked": "Raspberry Pi verbunden",
@@ -4048,7 +4052,39 @@
         "retry": "Erneut versuchen",
         "started": "Update gestartet",
         "failedToStart": "Das Update konnte nicht gestartet werden."
-      }
+      },
+      "setup": {
+        "open": "Raspberry Pi einrichten",
+        "title": "Raspberry Pi einrichten",
+        "description": "Mault erstellt eine Einrichtungsdatei für die SD-Karte des Pi. Der Pi verbindet sich mit deinem WLAN und verknüpft sich selbst mit dieser Organisation, ganz ohne Code.",
+        "emptyDescription": "Richte hier einen ein: Mault erstellt eine Einrichtungsdatei und der Pi verknüpft sich selbst.",
+        "wifiNameLabel": "WLAN-Netzwerk",
+        "wifiNameDescription": "Lass das Feld leer, wenn der Pi ein Ethernet-Kabel nutzt.",
+        "wifiPasswordLabel": "WLAN-Passwort",
+        "wifiPasswordDescription": "Landet nur in der Einrichtungsdatei auf diesem Gerät, nie bei Mault.",
+        "wifiCountryLabel": "Land",
+        "wifiCountryDescription": "Zweistelliger Code des Landes, in dem der Pi steht, zum Beispiel DE, AT, CH oder US.",
+        "create": "Einrichtungsdatei erstellen",
+        "createFailed": "Der Einrichtungscode konnte nicht erstellt werden.",
+        "stepImage": "Lade das Mault-SD-Karten-Image herunter und schreibe es mit dem Raspberry Pi Imager auf eine microSD-Karte (16 GB oder größer). Überspringe die Anpassungsseite des Imagers.",
+        "downloadImage": "Image herunterladen",
+        "getImager": "Raspberry Pi Imager holen",
+        "stepFile": "Speichere deine Einrichtungsdatei und kopiere sie auf das Laufwerk bootfs der Karte. Sie ersetzt die dort vorhandene {{fileName}}.",
+        "downloadFile": "Einrichtungsdatei herunterladen",
+        "shareFile": "Einrichtungsdatei speichern",
+        "stepBoot": "Steck die Karte in den Pi und schalte ihn ein. Der erste Start dauert ein paar Minuten, dann verknüpft sich der Pi selbst und erscheint hier.",
+        "hotspotTitle": "Du kannst die Datei nicht kopieren?",
+        "hotspot": "Schalte den Pi trotzdem ein. Ohne Netzwerk öffnet er ein WLAN namens {{network}}. Verbinde dein Handy damit, wähle dein WLAN und gib diesen Einrichtungscode ein.",
+        "codeLabel": "Einrichtungscode",
+        "copyCode": "Einrichtungscode kopieren",
+        "codeCopied": "Einrichtungscode kopiert",
+        "copyFailed": "Der Einrichtungscode konnte nicht kopiert werden.",
+        "codeExpires": "Gilt einmal, bis {{date}}.",
+        "waiting": "Warte darauf, dass sich der Pi verknüpft.",
+        "linked": "{{name}} ist verknüpft.",
+        "done": "Fertig"
+      },
+      "startRun": "Lauf starten"
     },
     "timing": {
       "heading": "Scan-Zeitdiagnose",
@@ -4347,6 +4383,8 @@
     "wifiSsidRequired": "Gib den Netzwerknamen ein.",
     "wifiSsidTooLong": "Netzwerknamen dürfen höchstens {{max}} Bytes lang sein.",
     "wifiPassword": "Passwörter haben {{min}} bis {{max}} Zeichen oder bleiben für ein offenes Netz leer.",
+    "wifiPasswordRequired": "Gib das WLAN-Passwort ein.",
+    "wifiCountryInvalid": "Gib den zweistelligen Ländercode ein, zum Beispiel DE.",
     "customDomainRequired": "Gib eine Domain ein.",
     "customDomainInvalid": "Gib eine Domain wie shop.example.com ein.",
     "subdomainInvalid": "Nutze 3 bis 63 Kleinbuchstaben, Ziffern und Bindestriche, mit einem Buchstaben oder einer Ziffer am Anfang und Ende.",
@@ -4725,7 +4763,7 @@
         },
         "fleetHealth": {
           "label": "Flottenzustand",
-          "description": "Das Zustandspanel auf der Sortierer-Seite: Status, Karten seit der letzten Wartung, Alarmverlauf und Wartungsintervalle. Stau- und Offline-Alarme werden in jedem Fall weiter erfasst und gesendet."
+          "description": "Das Zustandspanel auf der Sortierer-Seite: Status, sortierte Karten und Alarmverlauf. Stau- und Offline-Alarme werden in jedem Fall weiter erfasst und gesendet."
         },
         "longShareLinks": {
           "label": "Längere Monitor-Links",
@@ -5055,7 +5093,9 @@
         "optionsLabel": "Optionen",
         "optionsPlaceholder": "common, rare",
         "missingCountsAsZeroLabel": "Fehlender Wert zählt als 0",
-        "missingCountsAsZeroDescription": "Karten ohne diesen Wert zählen in Größer-als- und Kleiner-als-Regeln als 0."
+        "missingCountsAsZeroDescription": "Karten ohne diesen Wert zählen in Größer-als- und Kleiner-als-Regeln als 0.",
+        "deprecatedLabel": "Veraltet",
+        "deprecatedDescription": "Blendet dieses Feld in neuen Regeln aus. Regeln, die es bereits verwenden, funktionieren weiter."
       },
       "fieldTypes": {
         "string": "Text",
@@ -6598,7 +6638,53 @@
       "sorterLimit": "Sortiererlimit erreicht",
       "collectionLocked": "Die Sammlung ist gesperrt",
       "scannerError": "Kamerafehler",
-      "emergencyStopped": "Not-Stopp"
+      "emergencyStopped": "Not-Stopp",
+      "howToFix": {
+        "jam": "Öffne das Modul, entferne die feststeckende Karte und setze dann fort.",
+        "hopperEmpty": "Lege weitere Karten in den Einzug und setze dann fort.",
+        "feederError": "Prüfe, ob die Karten flach im Einzug liegen und sich das Einzugsrad frei dreht, und setze dann fort.",
+        "noCardDetected": "Prüfe, ob Karten im Einzug liegen und nichts den Weg zur Kamera blockiert, und setze dann fort.",
+        "cardStuckInModuleOne": "Nimm die Karte aus Modul 1 und setze dann fort.",
+        "sorterNotResponding": "Prüfe die Stromversorgung des Sortierers und seine Kabel- oder Bluetooth-Verbindung und setze dann fort.",
+        "routingFailed": "Finde die Stelle, an der die Karte stehen geblieben ist, lege sie von Hand ins richtige Fach und setze dann fort.",
+        "binLimit": "Leere das volle Fach und setze dann fort.",
+        "binsFull": "Leere die vollen Fächer und setze dann fort.",
+        "packsComplete": "Alle Packs sind fertig. Nimm die Packs heraus, um die nächsten zu beginnen.",
+        "orderSortNotOnList": "Nimm diese Karte aus dem Fach, lege sie beiseite und setze dann fort.",
+        "orderSortExtraCopy": "Nimm die zusätzliche Kopie aus dem Fach und setze dann fort.",
+        "saveFailed": "Prüfe die Internetverbindung und setze dann fort.",
+        "scanLimit": "Das heutige Scanlimit ist erreicht. Morgen kann weiter sortiert werden.",
+        "sorterLimit": "Trenne einen anderen Sortierer, um mit diesem weiterzusortieren.",
+        "collectionLocked": "Ein anderes Gerät scannt in diese Sammlung. Stoppe es dort oder wähle eine andere Sammlung.",
+        "scannerError": "Behebe, was die Meldung sagt, und setze dann fort. Wenn es wieder passiert, prüfe die Kameraverbindung.",
+        "emergencyStopped": "Stelle sicher, dass nichts im Sortierer feststeckt, und setze dann den Not-Stopp zurück."
+      }
+    },
+    "hub": {
+      "status": {
+        "offline": "Offline",
+        "updating": "Wird aktualisiert",
+        "attention": "Braucht dich",
+        "stopping": "Wird gestoppt",
+        "sorting": "Sortiert",
+        "paused": "Pausiert",
+        "idle": "Bereit"
+      },
+      "offlineHint": "Prüfe Stromversorgung und Netzwerk.",
+      "idleHint": "Bereit für einen Lauf.",
+      "cardsPerMinute": "{{rate}} Karten/Min.",
+      "open": "{{name}} öffnen",
+      "cameraOffline": "Die Kamera erscheint, sobald der Pi wieder online ist",
+      "run": {
+        "title": "Lauf auf {{name}} starten",
+        "description": "Der Pi zieht und sortiert Karten selbstständig ein. Du kannst ihn von hier aus beobachten und stoppen.",
+        "start": "Starten",
+        "collectionLabel": "Sammlung",
+        "collectionPlaceholder": "Sammlung wählen",
+        "collectionDescription": "Karten werden hier gespeichert und nach ihrer aktiven Vorlage sortiert.",
+        "conditionLabel": "Zustand",
+        "autoFeedLabel": "Nächste Karte automatisch einziehen"
+      }
     }
   },
   "featureHighlights": {

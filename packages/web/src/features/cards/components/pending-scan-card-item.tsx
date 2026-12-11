@@ -6,7 +6,11 @@ import type { PendingScanCardItemProps } from "@/lib/interfaces/cards";
 import { savedCardFinish } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
-export function PendingScanCardItem({ card }: PendingScanCardItemProps) {
+export function PendingScanCardItem({
+  card,
+  finish,
+  condition,
+}: PendingScanCardItemProps) {
   const { t } = useTranslation("cards");
   const { priceOf } = usePriceSource();
   return (
@@ -31,7 +35,7 @@ export function PendingScanCardItem({ card }: PendingScanCardItemProps) {
       >
         {t("cardGrid.pendingScanSaving")}
       </Badge>
-      <CardTileCaption card={card} price={priceOf(card, savedCardFinish(card))} />
+      <CardTileCaption card={card} price={priceOf(card, finish ?? savedCardFinish(card), condition)} />
     </div>
   );
 }

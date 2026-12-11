@@ -6,10 +6,12 @@ import { useActiveOrgId } from "@/hooks/use-org";
 import type { RaspberryPiList, RaspberryPiScanRequest } from "@/lib/interfaces/raspberry-pis";
 import {
   claimRaspberryPi,
+  createRaspberryPiSetupCode,
   raspberryPisQueryOptions,
   removeRaspberryPi,
   renameRaspberryPi,
   runRaspberryPiScanAction,
+  startRaspberryPiScan,
   updateRaspberryPiScanSettings,
   stopRaspberryPiScan,
   updateRaspberryPi,
@@ -34,6 +36,15 @@ export function useRaspberryPis() {
     },
   });
 
+  const createSetupCode = useMutation({
+    mutationFn: async (name: string) => {
+      const result = await createRaspberryPiSetupCode(name);
+      if (!result.success || !result.data)
+        throw new Error(result.message || t("settings.raspberryPis.setup.createFailed"));
+      return result.data;
+    },
+  });
+
   const remove = useMutation({
     mutationFn: async (guid: string) => {
       const result = await removeRaspberryPi(guid);
@@ -54,7 +65,7 @@ export function useRaspberryPis() {
     onSuccess: invalidate,
   });
 
-  return { query, claim, remove, rename };
+  return { query, claim, createSetupCode, remove, rename };
 }
 
 export function useRaspberryPiScan(hostGuid: string) {
@@ -66,7 +77,9 @@ export function useRaspberryPiScan(hostGuid: string) {
   return useMutation({
     mutationFn: async (request: RaspberryPiScanRequest) => {
       const result =
-        request.kind === "settings"
+        request.kind === "start"
+          ? await startRaspberryPiScan(hostGuid, request.body)
+          : request.kind === "settings"
           ? await updateRaspberryPiScanSettings(hostGuid, request.body)
           : request.kind === "stop"
             ? await stopRaspberryPiScan(hostGuid)

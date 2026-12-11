@@ -14,6 +14,7 @@ export function buildFieldDefinition(definition: {
   path: string;
   options?: FieldOption[];
   missingCountsAsZero?: boolean;
+  isDeprecated?: boolean;
 }): FieldMeta {
   const options =
     definition.type === "boolean"
@@ -30,6 +31,7 @@ export function buildFieldDefinition(definition: {
     operators: DEFAULT_OPERATORS_BY_FIELD_TYPE[definition.type],
     ...(options?.length ? { options } : {}),
     ...(keepsMissingCountsAsZero ? { missingCountsAsZero: definition.missingCountsAsZero } : {}),
+    ...(definition.isDeprecated !== undefined ? { isDeprecated: definition.isDeprecated } : {}),
   };
 }
 
@@ -46,6 +48,30 @@ export function withStoredMissingCountsAsZero(
     const value = acceptsChanges && requested !== undefined ? requested : storedValue;
     return definition.type === "numeric" && value !== undefined ? { ...rest, missingCountsAsZero: value } : rest;
   });
+}
+
+export function withStoredRuleFieldDeprecation(
+  incoming: FieldMeta[],
+  stored: FieldMeta[],
+  fieldRenames: Record<string, string>,
+  acceptsChanges: boolean,
+): FieldMeta[] {
+  const storedByCurrentKey = new Map(stored.map((definition) => [fieldRenames[definition.field] ?? definition.field, definition]));
+  return incoming.map((definition) => {
+    const { isDeprecated: requested, ...rest } = definition;
+    const storedValue = storedByCurrentKey.get(definition.field)?.isDeprecated;
+    const isDeprecated = acceptsChanges && requested !== undefined ? requested : storedValue;
+    return isDeprecated ? { ...rest, isDeprecated: true } : rest;
+  });
+}
+
+export function withoutRuleFieldDeprecation(fieldDefinitions: FieldMeta[]): FieldMeta[] {
+  if (!fieldDefinitions.some((definition) => definition.isDeprecated)) return fieldDefinitions;
+  return fieldDefinitions.map(({ isDeprecated: _isDeprecated, ...definition }) => definition);
+}
+
+export function offeredRuleFields(fieldDefinitions: FieldMeta[], currentField?: string): FieldMeta[] {
+  return fieldDefinitions.filter((definition) => !definition.isDeprecated || definition.field === currentField);
 }
 
 export function ruleBooleanValue(value: unknown): typeof RULE_BOOLEAN_TRUE_VALUE | typeof RULE_BOOLEAN_FALSE_VALUE | null {

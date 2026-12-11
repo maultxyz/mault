@@ -1,5 +1,8 @@
 import { selfHostStepKey } from "@/features/self-host/lib/sections";
-import { SELF_HOST_SETUP_ANCHOR } from "@/lib/constants/self-host";
+import {
+  SELF_HOST_COMMANDS_ANCHOR,
+  SELF_HOST_SETUP_ANCHOR,
+} from "@/lib/constants/self-host";
 import type { GuideTocEntry } from "@/lib/interfaces/guide";
 import type { SelfHostSection } from "@/lib/interfaces/self-host";
 import { useMemo } from "react";
@@ -8,6 +11,7 @@ import { useTranslation } from "react-i18next";
 export function useSelfHostToc(
   sections: SelfHostSection[],
   checked: Record<string, boolean>,
+  showsCommandReference: boolean,
 ): GuideTocEntry[] {
   const { t } = useTranslation("selfhost");
 
@@ -29,7 +33,17 @@ export function useSelfHostToc(
         depth: 0,
         number: i + 2,
       })),
+      ...(showsCommandReference
+        ? [
+            {
+              id: SELF_HOST_COMMANDS_ANCHOR,
+              label: t("commands.label"),
+              depth: 0 as const,
+              number: sections.length + 2,
+            },
+          ]
+        : []),
     ],
-    [t, sections, checked],
+    [t, sections, checked, showsCommandReference],
   );
 }

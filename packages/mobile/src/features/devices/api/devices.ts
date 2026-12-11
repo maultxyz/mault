@@ -16,8 +16,6 @@ import { ApiStatusError } from "@/lib/api/api-status-error";
 import { apiDelete, apiGet, apiPost, apiRequest, unwrap } from "@/lib/api/client";
 import { QUERY_STALE_MS } from "@/lib/constants/query";
 import type { Device } from "@magic-vault/shared";
-import { ApiResultError } from "@/lib/api/api-result-error";
-import { API_RESULT_DEFAULT_MESSAGE } from "@/lib/constants/errors";
 
 export const devicesQueryOptions = (orgId: string | null) =>
   queryOptions({
@@ -56,11 +54,6 @@ export const binSetsQueryOptions = (orgId: string | null) =>
 
 export function resolveDevice(hardwareId: string): Promise<Device> {
   return unwrap(apiPost<Result<Device>>("/api/devices/resolve", { hardwareId }));
-}
-
-export async function markDeviceServiced(deviceGuid: string): Promise<void> {
-  const result = await apiPost<Result<null>>(`/api/business/fleet/${deviceGuid}/serviced`);
-  if (!result.success) throw new ApiResultError(result.message ?? API_RESULT_DEFAULT_MESSAGE);
 }
 
 export function createSorterLink(deviceGuid: string): Promise<SorterLinkCredentials> {

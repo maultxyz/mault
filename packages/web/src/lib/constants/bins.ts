@@ -127,6 +127,7 @@ export const ALPHABET_IGNORED_WORDS_DESCRIPTION_ID = "alphabet-ignored-words-des
 export const SORTING_RULES_BUILDER_FLAG: FeatureFlagKey = "sortingRulesBuilder";
 export const COLLECTION_COPY_RULES_FLAG: FeatureFlagKey = "collectionCopyRules";
 export const CARD_LANGUAGE_RULES_FLAG: FeatureFlagKey = "cardLanguageRules";
+export const DEPRECATED_RULE_FIELDS_FLAG: FeatureFlagKey = "deprecatedRuleFields";
 export const UNAVAILABLE_RULE_FIELD_ITEM_CLASS = "data-disabled:opacity-100";
 export const RULE_GROUP_MAX_NESTING = 2;
 

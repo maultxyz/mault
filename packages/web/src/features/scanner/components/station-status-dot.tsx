@@ -24,6 +24,7 @@ export function StationStatusDot({ status }: StationStatusDotProps) {
             status === "sorting" &&
               "bg-success-foreground motion-safe:animate-pulse",
             status === "offline" && STATUS_DOT_OFFLINE_CLASS,
+            status === "ready" && "bg-foreground/50",
           )}
         />
       )}

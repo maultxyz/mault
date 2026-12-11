@@ -572,6 +572,10 @@
       "submit_other": "Add {{count}} locations"
     }
   },
+  "deprecatedRuleField": {
+    "badge": "Deprecated",
+    "hint": "This field is deprecated. This rule keeps working, but new conditions can't use it. Pick another field to replace it."
+  },
   "ruleBuilder": {
     "operators": {
       "is": "is",

@@ -2,7 +2,9 @@ import { useDevice } from "@/features/calibration/api/use-device";
 import { useCollections } from "@/features/collections/api/use-collections";
 import { useCameraContext, useCameraPreviewStream } from "@/features/scanner/api/use-camera";
 import { useCollectionCardCount } from "@/features/scanner/api/use-collection-card-count";
-import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
+import { useScanElapsedMs, useScannedCards } from "@/features/scanner/api/use-scanned-cards";
+import { useIsSortersPageEnabled, useSorterAttentionHelp } from "@/features/scanner/api/use-sorters-page";
+import { useStationMachineStatus } from "@/features/machines/api/use-station-machine-status";
 import { useSerial } from "@/features/scanner/api/use-serial";
 import { useStationAttentionLabel } from "@/features/scanner/api/use-station-attention-label";
 import { useStationName } from "@/features/scanner/api/use-station-name";
@@ -17,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { SCANNER_PATH, STATION_ATTENTION_FIXES } from "@/lib/constants/scanner";
 import type { StationStatus } from "@/lib/interfaces/stations";
 import { cn } from "@/lib/utils";
+import { cardsPerMinuteOf } from "@magic-vault/shared";
 import {
   IconArrowRight,
   IconBox,
@@ -51,6 +54,7 @@ export function StationOverviewTile() {
   const {
     selectedKeys,
     toggleSelected,
+    isSelecting,
     runningKeys,
     resumableKeys,
     pauseSorters,
@@ -65,11 +69,17 @@ export function StationOverviewTile() {
     : browserScanCount;
   const attentionLabel = useStationAttentionLabel();
   const attentionFix = attention ? STATION_ATTENTION_FIXES[attention.kind] : null;
+  const isSortersPageEnabled = useIsSortersPageEnabled();
+  const attentionHelp = useSorterAttentionHelp();
+  const machineStatus = useStationMachineStatus();
+  const elapsedMs = useScanElapsedMs(isTimerActive);
   const status: StationStatus = attention
     ? "attention"
     : isTimerActive
       ? "sorting"
-      : "paused";
+      : isSortersPageEnabled && sessionScanCount === 0
+        ? "ready"
+        : "paused";
   const canResume = usesHostSession
     ? resumableKeys.has(selectionKey)
     : stationCanResume(isReady, isTimerActive, attention);
@@ -77,6 +87,7 @@ export function StationOverviewTile() {
     setActiveStation(station.id);
     navigate(SCANNER_PATH);
   };
+  const showsSelection = !isSortersPageEnabled || isSelecting;
   const pauseLabel = t("stations.overview.pause", { name });
   const { activeCollection } = useCollections();
   const totalCount = useCollectionCardCount(activeCollection?.guid);
@@ -101,8 +112,13 @@ export function StationOverviewTile() {
       totalCount={totalCount}
       sessionScanCount={sessionScanCount}
       attentionLabel={attention ? attentionLabel(attention) : undefined}
-      selected={selectedKeys.has(selectionKey)}
-      onToggleSelect={() => toggleSelected(selectionKey)}
+      attentionHelp={attentionHelp(attention?.kind)}
+      showsRunDetails={isSortersPageEnabled}
+      presetName={machineStatus.presetName}
+      binFill={machineStatus.binFill}
+      cardsPerMinute={cardsPerMinuteOf(sessionScanCount, elapsedMs)}
+      selected={showsSelection && selectedKeys.has(selectionKey)}
+      onToggleSelect={showsSelection ? () => toggleSelected(selectionKey) : undefined}
       action={
         <>
           {attentionFix === "emptyBin" && (

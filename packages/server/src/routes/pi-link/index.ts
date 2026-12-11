@@ -1,6 +1,7 @@
 import type { NodeWebSocket } from "@hono/node-ws";
 import {
   PI_LINK_COMMANDS_SEGMENT,
+  PI_LINK_DEVICE_CALIBRATION_SEGMENT,
   PI_LINK_DEVICE_PATH,
   type PiLinkDeviceIdentity,
 } from "@magic-vault/shared";
@@ -28,6 +29,7 @@ import {
   receivePiLinkDeviceMessage,
 } from "../../lib/pi-link-relay";
 import { isPiLinkAllowedRoute, requestAsScanActor } from "../../lib/scan-actor-routes";
+import { piLinkCalibrationRouter } from "./calibration";
 
 const consumeSorterBridgeRateLimit = createRateLimiter({
   requests: PI_SORTER_BRIDGE_RATE_LIMIT_REQUESTS,
@@ -75,6 +77,8 @@ export function createPiLinkDeviceRouter(upgradeWebSocket: NodeWebSocket["upgrad
       if (!data) return c.json({ success: false, message: PI_SORTER_BRIDGE_OTHER_SORTER_MESSAGE }, 409);
       return c.json({ success: true, data });
     })
+    .use(`${PI_LINK_DEVICE_CALIBRATION_SEGMENT}/*`, requirePiHostToken)
+    .route(PI_LINK_DEVICE_CALIBRATION_SEGMENT, piLinkCalibrationRouter)
     .get("/me", requirePiHostToken, (c) => {
       const host = c.get("piHost");
       const data: PiLinkDeviceIdentity = { hostGuid: host.hostGuid, orgId: host.orgId, name: host.name };

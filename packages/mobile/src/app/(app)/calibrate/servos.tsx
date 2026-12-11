@@ -141,7 +141,7 @@ export default function CalibrateScreen() {
               icon={rollers.isCleaningRollers ? "stop" : "spray"}
               label={t(rollers.isCleaningRollers ? "calibration.rollerCleaning.stop" : "calibration.rollerCleaning.start")}
               disabled={!rollers.isCleaningRollers && (!state.isReady || state.isTesting || retract.isRetracting)}
-              onPress={rollers.isCleaningRollers ? rollers.finishCleaningRollers : rollers.startCleaningRollers}
+              onPress={rollers.isCleaningRollers ? rollers.stopCleaningRollers : rollers.startCleaningRollers}
             />
           ) : null}
           {rollers.isCleaningRollers ? (

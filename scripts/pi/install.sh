@@ -250,7 +250,7 @@ fi
 
 echo "[install] Installing system packages"
 packages=(curl ca-certificates libatomic1 python3 python3-smbus v4l-utils ffmpeg postgresql nginx
-  bluez python3-bleak dbus-user-session avahi-daemon unattended-upgrades)
+  bluez python3-bleak dbus-user-session avahi-daemon unattended-upgrades dnsmasq-base)
 if [[ "$is_raspberry_pi" -eq 1 ]]; then
   packages+=(python3-lgpio)
 fi

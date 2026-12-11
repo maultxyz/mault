@@ -89,5 +89,31 @@
     "emergencyStopped": "Not-Stopp",
     "orderSortNotOnList": "{{name}} steht nicht in diesem RI-Durchgang. Prüfe Fach {{bins}}",
     "orderSortExtraCopy": "Zusätzliche Kopie von {{name}}. Prüfe Fach {{bins}}"
+  },
+  "hub": {
+    "status": {
+      "offline": "Offline",
+      "updating": "Wird aktualisiert",
+      "attention": "Braucht dich",
+      "stopping": "Wird gestoppt",
+      "sorting": "Sortiert",
+      "paused": "Pausiert",
+      "idle": "Bereit"
+    },
+    "offlineHint": "Prüfe Stromversorgung und Netzwerk.",
+    "idleHint": "Bereit für einen Lauf.",
+    "cardsPerMinute": "{{rate}} Karten/Min.",
+    "manage": "Umbenennen oder entfernen",
+    "cameraOffline": "Die Kamera erscheint, sobald der Pi wieder online ist",
+    "run": {
+      "title": "Lauf auf {{name}} starten",
+      "description": "Der Pi zieht und sortiert Karten selbstständig ein. Du kannst ihn von hier aus beobachten und stoppen.",
+      "start": "Starten",
+      "collectionLabel": "Sammlung",
+      "collectionPlaceholder": "Sammlung wählen",
+      "collectionDescription": "Karten werden hier gespeichert und nach ihrer aktiven Vorlage sortiert.",
+      "conditionLabel": "Zustand",
+      "autoFeedLabel": "Nächste Karte automatisch einziehen"
+    }
   }
 }

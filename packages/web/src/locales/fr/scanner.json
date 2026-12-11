@@ -803,7 +803,23 @@
       "resumeAll": "Tout reprendre",
       "resumeSelected": "Reprendre ({{count}})",
       "sessionCount_one": "{{count, compact}} dans cette session",
-      "sessionCount_other": "{{count, compact}} dans cette session"
+      "sessionCount_other": "{{count, compact}} dans cette session",
+      "ready": "Prête",
+      "moreActions": "Autres actions pour {{name}}",
+      "cardsPerMinute": "{{rate}} cartes/min",
+      "binsNearlyFull_one": "Le bac {{bins}} est presque plein",
+      "binsNearlyFull_other": "Les bacs {{bins}} sont presque pleins",
+      "selectMode": "Sélectionner",
+      "doneSelecting": "Terminé",
+      "offlineHeading": "Non connectées ({{count}})",
+      "lastCollection": "Dernier tri dans {{name}}",
+      "lastConnected": "Dernière connexion le {{date}}",
+      "lastSeen": "Vu pour la dernière fois le {{date}}",
+      "neverConnectedHere": "Pas encore connectée depuis cet ordinateur",
+      "connect": "Connecter",
+      "piOfflineHint": "Vérifiez qu'il est alimenté et connecté au réseau",
+      "cardsSorted_one": "{{formattedCount}} carte triée",
+      "cardsSorted_other": "{{formattedCount}} cartes triées"
     },
     "cpuInferenceLimitReached": {
       "title": "WASM gère une seule trieuse à la fois",
@@ -848,6 +864,27 @@
         "resume": "Reprendre",
         "emptyBin": "Vider le bac",
         "openSorter": "Ouvrir la trieuse"
+      },
+      "howToFix": {
+        "jam": "Ouvrez le module, retirez la carte coincée, puis reprenez.",
+        "hopperEmpty": "Ajoutez des cartes dans le chargeur, puis reprenez.",
+        "feederError": "Vérifiez que les cartes sont bien à plat dans le chargeur et que la roue d'alimentation tourne librement, puis reprenez.",
+        "noCardDetected": "Vérifiez que le chargeur contient des cartes et que rien ne bloque le passage vers la caméra, puis reprenez.",
+        "cardStuckInModuleOne": "Retirez la carte du module 1, puis reprenez.",
+        "sorterNotResponding": "Vérifiez l'alimentation de la trieuse et sa connexion par câble ou Bluetooth, puis reprenez.",
+        "routingFailed": "Trouvez où la carte s'est arrêtée, placez-la à la main dans le bon bac, puis reprenez.",
+        "binLimit": "Videz le bac plein, puis reprenez.",
+        "binsFull": "Videz les bacs pleins, puis reprenez.",
+        "packsComplete": "Tous les paquets sont terminés. Retirez-les pour commencer les suivants.",
+        "orderSortNotOnList": "Retirez cette carte du bac, mettez-la de côté, puis reprenez.",
+        "orderSortExtraCopy": "Retirez l'exemplaire en trop du bac, puis reprenez.",
+        "saveFailed": "Vérifiez la connexion Internet, puis reprenez.",
+        "scanLimit": "La limite de scans du jour est atteinte. Le tri pourra continuer demain.",
+        "sorterLimit": "Déconnectez une autre trieuse pour continuer à trier avec celle-ci.",
+        "collectionLocked": "Un autre appareil scanne dans cette collection. Arrêtez-le là-bas ou choisissez une autre collection.",
+        "scannerError": "Corrigez ce qu'indique le message, puis reprenez. Si cela se reproduit, vérifiez la connexion de la caméra.",
+        "emergencyStopped": "Vérifiez que rien n'est coincé dans la trieuse, puis réinitialisez l'arrêt d'urgence.",
+        "piStopped": "Le tri s'est arrêté. Corrigez ce qu'indique le message, puis lancez un nouveau tri."
       }
     }
   },

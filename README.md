@@ -141,9 +141,55 @@ ON CONFLICT (user_id) DO UPDATE SET role = 'admin';
 
 ### Raspberry Pi and Orange Pi Zero 4
 
-A Raspberry Pi or Orange Pi Zero 4 runs the sorter headlessly, either linked to a Mault account at mault.xyz or hosting the local-auth app itself (see the hosting choice below). Nothing is cloned or built on the board: it runs a prebuilt release built by `.github/workflows/pi-release.yml`. It runs nightly on master and can be dispatched by hand: from master it publishes `pi-v<app version>` (bundle and installer) and points the `pi-latest` release's `manifest.json` and `install.sh` at it. The SD image is rebuilt weekly and kept on `pi-latest`, so it can be a few releases behind; from dev it publishes `<version>-dev.<run>` to the moving `pi-dev` pre-release, which dev installs update from. The bundle holds its own Node, the built API with its runtime dependencies, the Pi-mode web build and the Pi helpers. The scanner camera is a USB webcam plugged into the board, owned by `mault-camera.service`. Phone and computer browsers use the authenticated camera relay; they do not need browser permission to access that webcam.
+A Raspberry Pi or Orange Pi Zero 4 runs the sorter headlessly, either linked to a Mault account at mault.xyz or hosting the local-auth app itself (see the hosting choice below).
 
-**Raspberry Pi 4 or 5:** download `mault-pi.img.xz` from the `pi-latest` release and flash it with Raspberry Pi Imager (Imager offers no OS customisation for custom images). After the first boot, update Mault (**Update Mault** in the app, or `sudo mault update`), since the image is rebuilt weekly. Before the first boot, open the card's `bootfs` drive on any computer and fill in `mault-config.txt`: `hosting=self` to keep cards and accounts on the board (the default `hosting=mault.xyz` links it to a Mault account instead), a username and password (an administrator account), `ssh=yes` for `ssh <username>@mault.local`, and Wi-Fi details; Ethernet needs none of it. `mault-boot-config.service` applies it on every boot, erases the passwords from the file and writes the result on its `Status` line, so the same file also resets a forgotten password. On first boot, `mault-setup.service` writes secrets, creates the database (self-hosted only) and starts Mault. A self-hosted board is then ready at `http://mault.local` (or the board's IP address) from any browser on the network; a linked board shows its link code instead (`sudo mault link`).
+#### What you need
+
+- **Board:** a Raspberry Pi 4 or 5 with a 16 GB or larger microSD card and Raspberry Pi Imager, or another arm64 board on a 64-bit Debian-based OS (such as an Orange Pi Zero 4) for the installer command.
+- **Camera:** a USB webcam plugged into the board. It is the scanner camera.
+- **Sorter:** either a PCA9685 servo driver and sensors wired to the board's GPIO/I2C header (no firmware needed), or an Arduino/ESP32 with Mault firmware over USB or Bluetooth (Bluetooth needs a BLE adapter).
+- **Network:** Ethernet or Wi-Fi with internet access (card data, updates, linking, and `huggingface.co` for the model). Open `http://mault.local` from a device on the same network.
+- **Linked boards:** a Mault account where you are an owner or admin of the organization the sorter scans into.
+- **Optional:** SSH, for the [`mault` commands](#commands-on-the-board). Getting running needs only a browser.
+
+#### Getting running
+
+1. **Install:** flash `mault-pi.img.xz` and fill in `mault-config.txt` (Raspberry Pi 4/5), or run the installer command on another board. Details below.
+2. **Linked board:** open `http://mault.local`, sign in to Mault and enter the link code it shows (also `sudo mault link`). Pick the Pi in the scanner's sorter menu, calibrate and scan.
+3. **Self-hosted board:** open `http://mault.local` and sign up (the first account is platform admin), sync a game in Admin, run `sudo mault prices` once, then calibrate and scan.
+4. **Keep it current:** use **Update** in the app or `sudo mault update`. OS security updates install themselves.
+
+#### Commands on the board
+
+Run these over SSH (`ssh <username>@mault.local`, with the username from `mault-config.txt`). `sudo mault help` prints the list.
+
+| Command | What it does |
+| ------- | ------------ |
+| `sudo mault status` | Installed version and the state of each Mault service |
+| `sudo mault urls` | Addresses to open Mault from on this network |
+| `sudo mault version` | Installed version only |
+| `sudo mault link [--wait]` | Link code, or link status once linked; `--wait` waits up to 30 s for a code |
+| `sudo mault logs [api\|camera\|controller\|update\|setup]` | Recent log output, `api` by default (last 200 lines); `controller` is direct mode only, `setup` is the first-boot setup |
+| `sudo mault start` / `stop` / `restart` | Control the Mault services. They start at boot on their own; `start` and `restart` print the addresses |
+| `sudo mault update [--bundle FILE]` | Install the latest release, or a downloaded bundle. Refused during scans; rolls back if the new version doesn't answer |
+| `sudo mault os-updates` | Turn on automatic OS security updates (already on for new installs) |
+| `sudo mault sorter usb` | Use an Arduino/ESP32 over USB or Bluetooth (`PI_SORTER=0`) |
+| `sudo mault sorter builtin [raspberry-pi\|orange-pi-zero4]` | Drive the sorter over GPIO/I2C (`PI_SORTER=1`) |
+| `sudo mault hosting mault.xyz\|self` | Link to a Mault account, or keep cards and accounts on the board. Scanned cards don't move |
+| `sudo mault prices` | Pull prices now (self-hosted; also runs daily at 04:00) |
+| `sudo reboot` | Restart the board when the app asks after an OS update; wait until no scan is running |
+| `sudo systemctl --user -M mault-service@ list-timers mault-prices.timer` | When the next daily price sync runs (self-hosted) |
+| `sudo -u postgres pg_dump mault > mault-backup.sql` | Back up a self-hosted board's database; keep `/var/lib/mault/.env` with it |
+
+#### How it is built and installed
+
+Nothing is cloned or built on the board: it runs a prebuilt release built by `.github/workflows/pi-release.yml`. It runs nightly on master and can be dispatched by hand: from master it publishes `pi-v<app version>` (bundle and installer) and points the `pi-latest` release's `manifest.json` and `install.sh` at it. Each production release also builds the SD image, kept on `pi-latest`; from dev it publishes `<version>-dev.<run>` to the moving `pi-dev` pre-release, which dev installs update from. The bundle holds its own Node, the built API with its runtime dependencies, the Pi-mode web build and the Pi helpers. The scanner camera is a USB webcam plugged into the board, owned by `mault-camera.service`. Phone and computer browsers use the authenticated camera relay; they do not need browser permission to access that webcam.
+
+**Raspberry Pi 4 or 5:** download `mault-pi.img.xz` from the `pi-latest` release and flash it with Raspberry Pi Imager (Imager offers no OS customisation for custom images). A linked board installs the newest release on its own right after it links; a self-hosted board offers updates in the app (**Update Mault**, or `sudo mault update`). Before the first boot, open the card's `bootfs` drive on any computer and fill in `mault-config.txt`: `hosting=self` to keep cards and accounts on the board (the default `hosting=mault.xyz` links it to a Mault account instead), a username and password (an administrator account), `ssh=yes` for `ssh <username>@mault.local`, and Wi-Fi details; Ethernet needs none of it. `mault-boot-config.service` applies it on every boot, erases the passwords from the file and writes the result on its `Status` line, so the same file also resets a forgotten password. On first boot, `mault-setup.service` writes secrets, creates the database (self-hosted only) and starts Mault. A self-hosted board is then ready at `http://mault.local` (or the board's IP address) from any browser on the network; a linked board shows its link code instead (`sudo mault link`).
+
+**Quick setup (flag `piQuickSetup`):** Settings, Raspberry Pis, **Set up a Raspberry Pi** makes a one-time 12-character setup code (`pi_host_setup_codes`, valid 7 days) and, in the browser or app only, a ready `mault-config.txt` with the Wi-Fi details and `setup_code=`. The Wi-Fi password never reaches the server. `mault-boot-config.service` hands the code to the service in `/var/lib/mault-system/setup-code` and erases it from the card; the linked runtime redeems it at `POST /public/pi-link/setup-codes` with an install id kept in its state directory (a retry from the same install within an hour gets a fresh token for the same Pi), and falls back to the link code when the code is refused. Mault sees the new Pi through its first `pi_host_status` event.
+
+**Setup hotspot:** `mault-setup-hotspot.service` (root helper `setup-hotspot.py`) waits 90 s after boot for a network. A board with Wi-Fi hardware and no network then opens an open `Mault-Setup-XXXX` network (NetworkManager shared mode on 10.42.0.1; `dnsmasq-shared.d/mault-setup.conf` answers every name with the board, and nginx sends requests on that address to the page on 127.0.0.1:8766). A phone picks the Wi-Fi (open networks allowed) and an optional setup code; the board then leaves the hotspot and joins, and comes back to the hotspot with the error if it can't. While idle, the hotspot retries saved Wi-Fi every 5 minutes, so a slow router never strands the board.
 
 **Other arm64 boards, or an existing Raspberry Pi OS install:**
 
@@ -177,22 +223,7 @@ Headless scanning runs one session per organization. Stop that session before sw
 
 The `mault-*` units are systemd user services of `mault-service`. The API binds only to localhost; HTTP and WebSocket requests reach it through nginx. Other deployments keep the existing API bind address unless `API_HOST` is configured. The web app in the bundle runs in Pi mode (`VITE_PI_HOST=true` in its `env.js`): `/` goes straight to sign-in and the marketing and legal pages are left out.
 
-Everything on the board goes through the `mault` command:
-
-```bash
-sudo mault status            # version and service state
-sudo mault version           # installed version only
-sudo mault update            # install the latest release
-sudo mault update --bundle mault-pi-arm64.tar.gz   # install a downloaded bundle
-sudo mault os-updates        # turn on automatic OS security updates
-sudo mault sorter usb | builtin [raspberry-pi|orange-pi-zero4]
-sudo mault logs [api|camera|controller|update|setup]
-sudo mault start | stop | restart
-sudo mault hosting mault.xyz|self   # keep cards in a Mault account or on this board
-sudo mault link              # show the link code or link status
-sudo mault prices            # pull prices now
-sudo mault urls              # addresses to open
-```
+The board's commands are listed under [Commands on the board](#commands-on-the-board).
 
 Admins can also update from the app's update banner (**Update Mault**), which asks the root updater (`mault-update.path` and `mault-update.service`) to run `/usr/local/lib/mault/run-update.sh`. The app can only request an update, never choose what gets installed: the updater downloads the bundle named in the manifest its `release.json` points at (`pi-latest` or `pi-dev`), checks its SHA-256, unpacks it next to the running release, stops the services, switches `/opt/mault/current`, re-renders the units and starts them. If the new version does not answer, it switches back to the previous release. Boards install whatever version the manifest names, so dispatching Pi Release from master with `rollback_tag: pi-vX.Y.Z` moves every board back to that release. It keeps the running and previous releases. Finish scanning, disconnect the sorter and stop any database sync first; the API refuses browser updates otherwise. Settings, accounts and saved cards stay in place, and database migrations run when the API starts.
 
@@ -224,7 +255,7 @@ The API log is at `/var/lib/mault/.local/state/mault/api.log` (`sudo mault logs`
 
 Open `http://mault.local` (or port 8080) from another computer to scan. That browser is not on localhost, so while `PI_HOST` is on it uses the Pi's webcam stream and the sorter plugged into the Pi. The scan loop runs in the API: feed, wait the capture settle delay once, take the photo, match, and route. The camera helper owns the webcam, and the API owns the sorter during a scan. Camera preview and focus control require signing in to an organization.
 
-The API reports a Pi host when `PI_HOST=1`, and also when `/proc/device-tree/model` contains `Raspberry Pi` and `PI_HOST` is unset. `PI_HOST=0` turns the remote-browser behavior off. Hosted boards get `MAULT_LINK_URL` (default `https://mault.xyz/api`; set it in the environment at install time to link to another server) and run a slim API (`dist/pi-link.js`) with no local database: `run-api.sh` skips Postgres and migrations and price sync does nothing. `WEBCAM_DEVICE` selects a specific `/dev/video*` node when the helper should not pick one itself.
+The API reports a Pi host when `PI_HOST=1`, and also when `/proc/device-tree/model` contains `Raspberry Pi` and `PI_HOST` is unset. `PI_HOST=0` turns the remote-browser behavior off. Hosted boards get `MAULT_LINK_URL` (the bundle's `release.json` `linkUrl`: `https://mault.xyz/api` for releases, `https://dev.mault.xyz/api` for `pi-dev` builds; set it in the environment at install time to link to another server) and run a slim API (`dist/pi-link.js`) with no local database: `run-api.sh` skips Postgres and migrations and price sync does nothing. `WEBCAM_DEVICE` selects a specific `/dev/video*` node when the helper should not pick one itself.
 
 On a self-hosted board, sign up on the Pi's page. The first account is the platform admin. Add a game in Admin and sync it before scanning. On a Pi host, **Start on this computer** uses the remote computer's browser to vectorize missing card images for the bulk database sync. Keep that admin page open while it works; the cards-at-a-time control sets its concurrency. Live scans still identify cards on the Pi.
 

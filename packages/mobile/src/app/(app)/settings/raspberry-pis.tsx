@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Alert, View } from "react-native";
@@ -7,10 +8,12 @@ import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import { useRaspberryPis } from "@/features/raspberry-pis/api/use-raspberry-pis";
 import { RaspberryPiCard } from "@/features/raspberry-pis/components/raspberry-pi-card";
 import { SettingsPage } from "@/features/settings/components/settings-page";
-import { RASPBERRY_PI_LINK_ROUTE } from "@/lib/constants/raspberry-pis";
+import { useActiveOrgId } from "@/hooks/use-org";
+import { RASPBERRY_PI_LINK_ROUTE, RASPBERRY_PI_SETUP_ROUTE } from "@/lib/constants/raspberry-pis";
 import { SPACING } from "@/lib/constants/theme";
 
 export default function RaspberryPisSettingsScreen() {
@@ -18,6 +21,8 @@ export default function RaspberryPisSettingsScreen() {
   const { query, remove } = useRaspberryPis();
   const hosts = query.data?.hosts ?? [];
   const canManage = query.data?.canManage ?? false;
+  const billing = useQuery(billingQueryOptions(useActiveOrgId()));
+  const isQuickSetupEnabled = billing.data?.featureFlags?.piQuickSetup === true;
 
   const confirmRemove = (host: PiHostSummary) =>
     Alert.alert(
@@ -46,7 +51,11 @@ export default function RaspberryPisSettingsScreen() {
         <EmptyState
           icon="sorter"
           title={t("settings.raspberryPis.empty")}
-          description={t("settings.raspberryPis.emptyDescription")}
+          description={
+            isQuickSetupEnabled
+              ? t("settings.raspberryPis.setup.emptyDescription")
+              : t("settings.raspberryPis.emptyDescription")
+          }
         />
       ) : null}
       {hosts.length > 0 ? (
@@ -58,7 +67,18 @@ export default function RaspberryPisSettingsScreen() {
       ) : null}
       {canManage ? (
         <ListGroup>
-          <ListRow icon="plus" title={t("settings.raspberryPis.link")} onPress={() => router.push(RASPBERRY_PI_LINK_ROUTE)} />
+          {isQuickSetupEnabled ? (
+            <ListRow
+              icon="plus"
+              title={t("settings.raspberryPis.setup.open")}
+              onPress={() => router.push(RASPBERRY_PI_SETUP_ROUTE)}
+            />
+          ) : null}
+          <ListRow
+            icon={isQuickSetupEnabled ? "connection" : "plus"}
+            title={isQuickSetupEnabled ? t("settings.raspberryPis.linkWithCode") : t("settings.raspberryPis.link")}
+            onPress={() => router.push(RASPBERRY_PI_LINK_ROUTE)}
+          />
         </ListGroup>
       ) : null}
     </SettingsPage>

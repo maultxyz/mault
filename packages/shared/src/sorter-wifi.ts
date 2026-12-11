@@ -13,21 +13,24 @@ function utf8ByteLength(value: string): number {
   return bytes;
 }
 
+export const wifiSsidSchema = z
+  .string()
+  .refine(
+    (value) => utf8ByteLength(value) <= WIFI_SSID_MAX_LENGTH,
+    formValidationMessage("wifiSsidTooLong", { max: WIFI_SSID_MAX_LENGTH }),
+  );
+
+export const wifiPasswordSchema = z
+  .string()
+  .refine(
+    (value) =>
+      value.length === 0 || (value.length >= WIFI_PASSWORD_MIN_LENGTH && value.length <= WIFI_PASSWORD_MAX_LENGTH),
+    formValidationMessage("wifiPassword", { min: WIFI_PASSWORD_MIN_LENGTH, max: WIFI_PASSWORD_MAX_LENGTH }),
+  );
+
 export const sorterWifiFormSchema = z.object({
-  ssid: z
-    .string()
-    .min(1, formValidationMessage("wifiSsidRequired"))
-    .refine(
-      (value) => utf8ByteLength(value) <= WIFI_SSID_MAX_LENGTH,
-      formValidationMessage("wifiSsidTooLong", { max: WIFI_SSID_MAX_LENGTH }),
-    ),
-  password: z
-    .string()
-    .refine(
-      (value) =>
-        value.length === 0 || (value.length >= WIFI_PASSWORD_MIN_LENGTH && value.length <= WIFI_PASSWORD_MAX_LENGTH),
-      formValidationMessage("wifiPassword", { min: WIFI_PASSWORD_MIN_LENGTH, max: WIFI_PASSWORD_MAX_LENGTH }),
-    ),
+  ssid: wifiSsidSchema.refine((value) => value.length > 0, formValidationMessage("wifiSsidRequired")),
+  password: wifiPasswordSchema,
 });
 
 export type SorterWifiFormValues = z.infer<typeof sorterWifiFormSchema>;

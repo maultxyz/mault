@@ -136,5 +136,13 @@
     "title_one": "{{count}} carte en vente a besoin d'un nouveau prix",
     "title_other": "{{count}} cartes en vente ont besoin d'un nouveau prix",
     "description": "Leur prix de vente a changé depuis l'envoi à une marketplace. Envoie les nouveaux prix pour garder tes annonces à jour."
+  },
+  "raspberryPi": {
+    "attention": "{{name}} a besoin de vous",
+    "stopping": "{{name}} s'arrête",
+    "sorting": "{{name}} trie",
+    "paused": "{{name}} est en pause",
+    "progress_one": "{{count}} carte pendant ce tri",
+    "progress_other": "{{count}} cartes pendant ce tri"
   }
 }

@@ -572,6 +572,10 @@
       "submit_other": "{{count}} Lagerorte hinzufügen"
     }
   },
+  "deprecatedRuleField": {
+    "badge": "Veraltet",
+    "hint": "Dieses Feld ist veraltet. Diese Regel funktioniert weiter, aber neue Bedingungen können es nicht verwenden. Wähle ein anderes Feld als Ersatz."
+  },
   "ruleBuilder": {
     "operators": {
       "is": "ist",

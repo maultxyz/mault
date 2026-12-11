@@ -443,7 +443,7 @@
       },
       "fleetHealth": {
         "label": "Flottenzustand",
-        "description": "Das Zustandspanel auf der Sortierer-Seite: Status, Karten seit der letzten Wartung, Alarmverlauf und Wartungsintervalle. Stau- und Offline-Alarme werden in jedem Fall weiter erfasst und gesendet."
+        "description": "Das Zustandspanel auf der Sortierer-Seite: Status, sortierte Karten und Alarmverlauf. Stau- und Offline-Alarme werden in jedem Fall weiter erfasst und gesendet."
       },
       "longShareLinks": {
         "label": "Längere Monitor-Links",
@@ -1084,6 +1084,14 @@
         "name": "Verknüpfte Pis unter Maschinen",
         "description": "Ein mit mault.xyz verknüpfter Raspberry Pi erscheint auf der Seite Maschinen, solange er einen Scan ausführt, mit Kamera, Fortschritt, Füllstand der Fächer, Pause, Fortsetzen und Not-Aus. Funktioniert auch, wenn kein Browser den Scanner geöffnet hat. Desktop- und mobiles Web sowie die mobile App. Nur für Organisationen: Die Stufe Mitarbeitende zeigt nichts an, füge zum Testen eine Organisation der Mitarbeitenden hinzu."
       },
+      "linkedPiCameraCalibration": {
+        "name": "Kamerakalibrierung für verbundene Pis",
+        "description": "Unter Kalibrieren > Kamera zeigt ein Sortierer, den ein verbundener Raspberry Pi steuert, die Kamera dieses Pi. Fokus und Zoom werden auf dem Pi geändert. Desktop-Web und Desktop-App; der Pi braucht ein passendes Update. Nur Organisationen: Die Stufe Mitarbeitende zeigt nichts, füge zum Testen eine Mitarbeiterorganisation hinzu."
+      },
+      "linkedPiLocalCalibration": {
+        "name": "Auf der eigenen Seite des Pi kalibrieren",
+        "description": "Die eigene Webseite eines verbundenen Raspberry Pi bietet die Kalibrierungsseiten allen in seinem Netzwerk an, ohne Anmeldung. Änderungen werden in der Organisation auf mault.xyz gespeichert und im Verlauf dem Pi zugeordnet. Nur Organisationen: Die Stufe Mitarbeitende zeigt nichts, füge zum Testen eine Mitarbeiterorganisation hinzu."
+      },
       "gameSortCollections": {
         "name": "Sammlungen nach Spiel sortieren",
         "description": "Fügt den Sammlungstyp Alle Spiele hinzu, der Karten in der Web-App und der mobilen App nur nach Spiel in Fächer sortiert, ohne sie zu identifizieren oder zu speichern."
@@ -1131,6 +1139,22 @@
       "marketplacePriceUpdates": {
         "name": "Preisaktualisierungen für Marktplätze",
         "description": "Fügt der Seite Preise einen Tab Preisaktualisierungen mit Karten hinzu, deren Verkaufspreis sich seit dem letzten Senden an ihre Marktplätze geändert hat, mit einer Schaltfläche Preise aktualisieren für Marktplätze, die Mault direkt aktualisieren kann, und eine Aufgabe in der Übersicht von Kaufen und Verkaufen, die sie zählt. Benötigt auch Marktplatz-Angebote."
+      },
+      "deprecatedRuleFields": {
+        "name": "Veraltete Regelfelder",
+        "description": "Fügt Spielfeldern eine Option Veraltet hinzu (Admin-Spieleditor, Web und App). Veraltete Felder verschwinden aus der Feldauswahl in Sortierregeln, sodass neue Bedingungen sie nicht verwenden können. Regeln, die eines bereits verwenden, funktionieren weiter und zeigen einen Hinweis, ein anderes Feld zu wählen. Gedacht für Felder wie einen Katalog-Preis (USD), der die gescannte Veredelung ignoriert."
+      },
+      "piQuickSetup": {
+        "name": "Raspberry Pi Schnelleinrichtung",
+        "description": "Fügt Raspberry Pi einrichten unter Einstellungen, Raspberry Pis hinzu (Web und App). Mault erstellt einen einmaligen Einrichtungscode und eine Einrichtungsdatei mit den WLAN-Daten für die SD-Karte, damit sich ein neuer Pi mit dem Netzwerk verbindet und selbst mit der Organisation verknüpft, ohne Verknüpfungscode. Den Einrichtungscode kann man auch im WLAN Mault-Setup eingeben, das ein Board ohne Netzwerk beim Start öffnet."
+      },
+      "sorterHub": {
+        "name": "Raspberry-Pi-Übersicht",
+        "description": "Verknüpfte Raspberry Pis erscheinen als Kacheln unter Sortierer und als Seiten unter Maschinen, mit Kamera, Fächern, Laufsteuerung und Lauf starten, dazu Zeilen auf der Startseite, während ein Pi sortiert."
+      },
+      "sortersPage": {
+        "name": "Sortierer-Seite",
+        "description": "Die Sortierer-Seite zeigt Sortierer, die Hilfe brauchen, zuerst und sagt, was zu tun ist, zeigt Preset, Anzahl im Lauf, Tempo und fast volle Fächer jedes Sortierers, listet nicht verbundene Sortierer kompakt mit Verbinden auf und fügt einen Eintrag Sortierer in der Seitenleiste hinzu. Auch Maschinen zeigt Sortierer, die Hilfe brauchen, zuerst."
       }
     }
   },

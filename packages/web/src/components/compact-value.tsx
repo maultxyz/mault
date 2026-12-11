@@ -21,7 +21,7 @@ export function CompactValue({
 }: CompactValueProps) {
   if (compact === exact) return <span className={className}>{exact}</span>;
   const compacted = (
-    <Tooltip>
+    <Tooltip showsWhenTooltipsAreOff>
       <TooltipTrigger
         render={
           <span

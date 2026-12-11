@@ -126,6 +126,42 @@ class BootConfigTests(unittest.TestCase):
                 self.assertEqual(CONFIG.print_hosting(Path(directory) / "missing.txt"), 0)
             self.assertEqual(output.getvalue(), "self\n")
 
+    def test_setup_code_is_handed_to_the_service_and_erased_from_the_card(self):
+        saved = []
+        settings = CONFIG.read_settings(filled(setup_code="abcd-efgh-jklm"))
+        result = CONFIG.apply(settings, RecordingRunner(), no_user, all_groups, saved.append)
+        self.assertEqual(result, "applied setup code saved")
+        self.assertEqual(saved, ["abcd-efgh-jklm"])
+        rewritten = CONFIG.rewrite(filled(setup_code="abcd-efgh-jklm"), result)
+        self.assertEqual(CONFIG.read_settings(rewritten)["setup_code"], "")
+
+    def test_setup_code_file_is_normalized_and_group_readable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "setup-code"
+            CONFIG.write_setup_code(" abcd-efgh jklm ", path)
+            self.assertEqual(path.read_text(encoding="utf-8"), "ABCDEFGHJKLM\n")
+
+    def test_invalid_setup_code_changes_nothing(self):
+        saved = []
+        settings = CONFIG.read_settings(filled(setup_code="ABCD-EFGH"))
+        result = CONFIG.apply(settings, RecordingRunner(), no_user, all_groups, saved.append)
+        self.assertIn("setup_code must be", result)
+        self.assertEqual(saved, [])
+
+    def test_wifi_name_without_password_is_left_alone_after_the_password_was_erased(self):
+        runner = RecordingRunner()
+        settings = CONFIG.read_settings(filled(wifi_name="Home Net"))
+        self.assertIsNone(CONFIG.apply(settings, runner, no_user, all_groups))
+        self.assertEqual(runner.calls, [])
+
+    def test_open_network_is_added_without_security(self):
+        runner = RecordingRunner()
+        CONFIG.apply_wifi("Cafe", "", "GB", runner)
+        add = next(call for call, _ in runner.calls if call[:3] == ["nmcli", "connection", "add"])
+        self.assertNotIn("wifi-sec.psk", add)
+        self.assertEqual(CONFIG.wifi_errors("Cafe", "", "GB", allows_open_network=True), [])
+        self.assertTrue(CONFIG.wifi_errors("Cafe", "", "GBR", allows_open_network=True))
+
     def test_missing_file_is_ignored(self):
         self.assertEqual(CONFIG.main(Path(tempfile.gettempdir()) / "no-such-mault-config.txt"), 0)
 

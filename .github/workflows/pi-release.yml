@@ -28,6 +28,8 @@ env:
   IS_DEV: ${{ github.ref_name == 'dev' }}
   LATEST_TAG: pi-latest
   DEV_TAG: pi-dev
+  PRODUCTION_LINK_URL: https://mault.xyz/api
+  DEV_LINK_URL: https://dev.mault.xyz/api
   WEEKLY_IMAGE_CRON: "17 4 * * 0"
 
 jobs:
@@ -58,7 +60,7 @@ jobs:
           fi
           gh release upload "$LATEST_TAG" rollback/install.sh --clobber
           gh release upload "$LATEST_TAG" rollback/manifest.json --clobber
-          gh release edit "$LATEST_TAG" --notes "Points Pi installs at [${ROLLBACK_TAG}](https://github.com/${GH_REPO}/releases/tag/${ROLLBACK_TAG}) (rollback). **mault-pi.img.xz** here is the newest SD image and is rebuilt weekly, so it can be a few releases behind: flash it, then update Mault (Update Mault in the app, or \`sudo mault update\`)."
+          gh release edit "$LATEST_TAG" --notes "Points Pi installs at [${ROLLBACK_TAG}](https://github.com/${GH_REPO}/releases/tag/${ROLLBACK_TAG}) (rollback). **mault-pi.img.xz** here is the newest SD image, built with every release. A board that boots an older image updates itself during first setup."
           {
             echo "## Pi rollback to ${ROLLBACK_TAG}"
             echo ""
@@ -72,6 +74,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
       manifest-url: ${{ steps.version.outputs.manifest-url }}
+      link-url: ${{ steps.version.outputs.link-url }}
       should-release: ${{ steps.version.outputs.should-release }}
       image-mode: ${{ steps.version.outputs.image-mode }}
       image-tag: ${{ steps.version.outputs.image-tag }}
@@ -114,9 +117,11 @@ jobs:
             VERSION="${VERSION}-dev.${GITHUB_RUN_NUMBER}"
             TAG="$DEV_TAG"
             MANIFEST_URL="$REPO_RELEASES/$DEV_TAG/manifest.json"
+            LINK_URL="$DEV_LINK_URL"
           else
             TAG="pi-v${VERSION}"
             MANIFEST_URL="$REPO_RELEASES/$LATEST_TAG/manifest.json"
+            LINK_URL="$PRODUCTION_LINK_URL"
             LAST_TAG=$(git tag -l 'pi-v*' --sort=-v:refname | head -1)
             if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
               SKIP_REASON="$TAG is already released. The next Pi release needs a new app version."
@@ -134,7 +139,7 @@ jobs:
           # the bundle of the release pi-latest points at).
           WANTS_IMAGE=false
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            if [ "${{ github.event.schedule }}" = "$WEEKLY_IMAGE_CRON" ]; then WANTS_IMAGE=true; fi
+            if [ "${{ github.event.schedule }}" = "$WEEKLY_IMAGE_CRON" ] || [ "$IS_DEV" != "true" ]; then WANTS_IMAGE=true; fi
           elif [ "${{ inputs.image }}" = "true" ]; then
             WANTS_IMAGE=true
           fi
@@ -157,6 +162,7 @@ jobs:
             echo "version=$VERSION"
             echo "tag=$TAG"
             echo "manifest-url=$MANIFEST_URL"
+            echo "link-url=$LINK_URL"
             echo "should-release=$([ -z "$SKIP_REASON" ] && echo true || echo false)"
             echo "image-mode=$IMAGE_MODE"
             echo "image-tag=$IMAGE_TAG"
@@ -191,6 +197,7 @@ jobs:
           bash scripts/pi/build-bundle.sh \
             --version "${{ needs.prepare.outputs.version }}" \
             --manifest-url "${{ needs.prepare.outputs.manifest-url }}" \
+            --link-url "${{ needs.prepare.outputs.link-url }}" \
             --out dist-pi
 
       - name: Upload bundle
@@ -314,13 +321,16 @@ jobs:
       - name: Publish dev release
         if: env.IS_DEV == 'true'
         run: |
+          if [ ! -f artifacts/mault-pi.img.xz ] && gh release download "$DEV_TAG" -p mault-pi.img.xz -D artifacts 2>/dev/null; then
+            ASSETS="$ASSETS artifacts/mault-pi.img.xz"
+          fi
           gh release delete "$DEV_TAG" --cleanup-tag -y 2>/dev/null || true
           # shellcheck disable=SC2086
           gh release create "$DEV_TAG" $ASSETS artifacts/manifest.json \
             --target "${{ github.sha }}" \
             --prerelease \
             --title "Mault for Raspberry Pi v${VERSION} (dev)" \
-            --notes "Dev build from ${{ github.sha }}. Dev installs update from this release; the next dev build replaces it."
+            --notes "Dev build from ${{ github.sha }}. Dev installs update from this release and link to dev.mault.xyz; the next dev build replaces it and keeps the newest dev SD image."
 
       # The versioned release holds the bundle and image. pi-latest only holds
       # the manifest (pointing at this release's bundle) and the installer, so
@@ -355,7 +365,7 @@ jobs:
           if [ -f artifacts/mault-pi.img.xz ]; then
             gh release upload "$LATEST_TAG" artifacts/mault-pi.img.xz --clobber
           fi
-          gh release edit "$LATEST_TAG" --notes "Points Pi installs at [${TAG}](https://github.com/${GH_REPO}/releases/tag/${TAG}). **mault-pi.img.xz** here is the newest SD image and is rebuilt weekly, so it can be a few releases behind: flash it, then update Mault (Update Mault in the app, or \`sudo mault update\`)."
+          gh release edit "$LATEST_TAG" --notes "Points Pi installs at [${TAG}](https://github.com/${GH_REPO}/releases/tag/${TAG}). **mault-pi.img.xz** here is the newest SD image, built with every release. A board that boots an older image updates itself during first setup."
 
       - name: Summary
         run: |
@@ -389,7 +399,7 @@ jobs:
         run: |
           gh release upload "$IMAGE_TAG" artifacts/mault-pi.img.xz --clobber
           gh release upload "$LATEST_TAG" artifacts/mault-pi.img.xz --clobber
-          gh release edit "$LATEST_TAG" --notes "Points Pi installs at [${IMAGE_TAG}](https://github.com/${GH_REPO}/releases/tag/${IMAGE_TAG}). **mault-pi.img.xz** here is the newest SD image and is rebuilt weekly, so it can be a few releases behind: flash it, then update Mault (Update Mault in the app, or \`sudo mault update\`)."
+          gh release edit "$LATEST_TAG" --notes "Points Pi installs at [${IMAGE_TAG}](https://github.com/${GH_REPO}/releases/tag/${IMAGE_TAG}). **mault-pi.img.xz** here is the newest SD image, built with every release. A board that boots an older image updates itself during first setup."
           {
             echo "## Mault for Raspberry Pi SD image rebuilt"
             echo ""

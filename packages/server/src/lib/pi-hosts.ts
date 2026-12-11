@@ -1,14 +1,17 @@
 import {
   PI_LINK_PAIRING_CODE_ALPHABET,
   PI_LINK_PAIRING_CODE_LENGTH,
+  PI_SETUP_CODE_LENGTH,
   SORTER_LINK_CLOSE_REVOKED,
+  type PiHostSetupCodeCreated,
   type PiLinkPairingCreated,
   type PiLinkPairingPoll,
+  type PiLinkSetupCodeRedeemed,
 } from "@magic-vault/shared";
 import { and, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { db, type Transaction } from "../db";
-import { devices, piHostPairings, piHosts } from "../db/schema";
+import { devices, piHostPairings, piHostSetupCodes, piHosts } from "../db/schema";
 import { resolveDeviceByHardwareId } from "./devices";
 import { closeDeviceLink, generateSorterLinkToken, hashSorterLinkToken } from "./sorter-link";
 import {
@@ -21,6 +24,9 @@ import {
   PI_LINK_PAIRING_RETENTION_MS,
   PI_LINK_PAIRING_TTL_MS,
   PI_LINK_POLL_SECRET_BYTES,
+  PI_SETUP_CODE_REDEEM_RETRY_MS,
+  PI_SETUP_CODE_RETENTION_MS,
+  PI_SETUP_CODE_TTL_MS,
 } from "./constants/pi-hosts";
 import type {
   PiHostClaimResult,
@@ -49,11 +55,19 @@ function secretMatchesHash(secret: string, expectedHash: string): boolean {
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
-export function generatePiPairingCode(): string {
+function generateCodeOfLength(length: number): string {
   let code = "";
-  for (let index = 0; index < PI_LINK_PAIRING_CODE_LENGTH; index++)
+  for (let index = 0; index < length; index++)
     code += PI_LINK_PAIRING_CODE_ALPHABET[randomInt(PI_LINK_PAIRING_CODE_ALPHABET.length)];
   return code;
+}
+
+export function generatePiPairingCode(): string {
+  return generateCodeOfLength(PI_LINK_PAIRING_CODE_LENGTH);
+}
+
+export function generatePiSetupCode(): string {
+  return generateCodeOfLength(PI_SETUP_CODE_LENGTH);
 }
 
 export function generatePiHostToken(): string {
@@ -155,6 +169,88 @@ export async function claimPiLinkPairing(
   });
 }
 
+export async function createPiHostSetupCode(
+  orgId: string,
+  userId: string,
+  hostName: string,
+): Promise<PiHostSetupCodeCreated> {
+  const now = new Date();
+  await db
+    .delete(piHostSetupCodes)
+    .where(lt(piHostSetupCodes.expiresAt, new Date(now.getTime() - PI_SETUP_CODE_RETENTION_MS)));
+  const expiresAt = new Date(now.getTime() + PI_SETUP_CODE_TTL_MS);
+  for (let attempt = 0; attempt < PI_LINK_PAIRING_CODE_ATTEMPTS; attempt++) {
+    const code = generatePiSetupCode();
+    const inserted = await db
+      .insert(piHostSetupCodes)
+      .values({ orgId, codeHash: hashPiLinkSecret(code), hostName, createdBy: userId, expiresAt })
+      .onConflictDoNothing({ target: piHostSetupCodes.codeHash })
+      .returning({ id: piHostSetupCodes.id });
+    if (inserted.length > 0) return { code, expiresAt: expiresAt.toISOString() };
+  }
+  throw new Error("Could not allocate a Pi setup code.");
+}
+
+export function canRetryPiSetupCodeRedemption(
+  setupCode: { usedAt: Date | null; installIdHash: string | null; piHostId: number | null },
+  installIdHash: string,
+  now: Date,
+): boolean {
+  return (
+    !!setupCode.usedAt &&
+    setupCode.piHostId != null &&
+    setupCode.installIdHash === installIdHash &&
+    now.getTime() - setupCode.usedAt.getTime() < PI_SETUP_CODE_REDEEM_RETRY_MS
+  );
+}
+
+export async function redeemPiHostSetupCode(
+  code: string,
+  installId: string,
+): Promise<PiLinkSetupCodeRedeemed | null> {
+  const redeemed = await db.transaction(async (tx) => {
+    const [setupCode] = await tx
+      .select()
+      .from(piHostSetupCodes)
+      .where(eq(piHostSetupCodes.codeHash, hashPiLinkSecret(code)))
+      .for("update")
+      .limit(1);
+    if (!setupCode) return null;
+    const now = new Date();
+    const installIdHash = hashPiLinkSecret(installId);
+    const token = generatePiHostToken();
+    if (setupCode.usedAt) {
+      if (!canRetryPiSetupCodeRedemption(setupCode, installIdHash, now)) return null;
+      const [host] = await tx
+        .update(piHosts)
+        .set({ tokenHash: hashPiLinkSecret(token), updatedAt: now })
+        .where(and(eq(piHosts.id, setupCode.piHostId!), isNull(piHosts.revokedAt)))
+        .returning({ guid: piHosts.guid, orgId: piHosts.orgId, name: piHosts.name });
+      return host ? { token, orgId: host.orgId, hostGuid: host.guid, hostName: host.name } : null;
+    }
+    if (setupCode.expiresAt <= now) return null;
+    const [host] = await tx
+      .insert(piHosts)
+      .values({
+        orgId: setupCode.orgId,
+        name: setupCode.hostName,
+        pairedBy: setupCode.createdBy,
+        tokenHash: hashPiLinkSecret(token),
+      })
+      .returning({ id: piHosts.id, guid: piHosts.guid, orgId: piHosts.orgId, name: piHosts.name });
+    await tx
+      .update(piHostSetupCodes)
+      .set({ usedAt: now, installIdHash, piHostId: host.id })
+      .where(eq(piHostSetupCodes.id, setupCode.id));
+    return { token, orgId: host.orgId, hostGuid: host.guid, hostName: host.name };
+  });
+  if (redeemed) {
+    piHostByTokenHashCache.clear();
+    invalidateOrgReadCaches(redeemed.orgId);
+  }
+  return redeemed;
+}
+
 export async function listPiHosts(tx: Transaction, orgId: string): Promise<StoredPiHostSummary[]> {
   const rows = await tx
     .select({
@@ -239,6 +335,8 @@ export function findPiHostByToken(token: string): Promise<PiHostTokenRecord | nu
         name: piHosts.name,
         lastSeenAt: piHosts.lastSeenAt,
         activeScanUserId: piHosts.activeScanUserId,
+        pairedBy: piHosts.pairedBy,
+        sorterHardwareId: piHosts.sorterHardwareId,
       })
       .from(piHosts)
       .where(and(eq(piHosts.tokenHash, tokenHash), isNull(piHosts.revokedAt)))
@@ -251,9 +349,40 @@ export function findPiHostByToken(token: string): Promise<PiHostTokenRecord | nu
           name: row.name,
           lastSeenAt: row.lastSeenAt,
           activeScanUserId: row.activeScanUserId,
+          pairedBy: row.pairedBy,
+          sorterHardwareId: row.sorterHardwareId,
         }
       : null;
   });
+}
+
+export async function findPiHostSorterDeviceGuid(orgId: string, hardwareId: string): Promise<string | null> {
+  const [row] = await db
+    .select({ guid: devices.guid })
+    .from(devices)
+    .where(and(eq(devices.orgId, orgId), eq(devices.hardwareId, hardwareId), eq(devices.isDeleted, false)))
+    .limit(1);
+  return row?.guid ?? null;
+}
+
+export async function bindPiHostSorter(hostId: number, hardwareId: string): Promise<boolean> {
+  const bound = await db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({ sorterHardwareId: piHosts.sorterHardwareId })
+      .from(piHosts)
+      .where(and(eq(piHosts.id, hostId), isNull(piHosts.revokedAt)))
+      .for("update")
+      .limit(1);
+    if (!row) return false;
+    if (row.sorterHardwareId) return row.sorterHardwareId === hardwareId;
+    await tx
+      .update(piHosts)
+      .set({ sorterHardwareId: hardwareId, updatedAt: new Date() })
+      .where(eq(piHosts.id, hostId));
+    return true;
+  });
+  piHostByTokenHashCache.clear();
+  return bound;
 }
 
 export async function setPiHostActiveScanUser(
@@ -287,6 +416,7 @@ export async function purgePiHostsOfOrg(tx: Transaction, orgId: string): Promise
   const hostIds = hosts.map((row) => row.id);
   if (hostIds.length > 0)
     await tx.delete(piHostPairings).where(inArray(piHostPairings.piHostId, hostIds));
+  await tx.delete(piHostSetupCodes).where(eq(piHostSetupCodes.orgId, orgId));
   forgetPiHostTokens(hostIds);
 }
 
@@ -316,6 +446,7 @@ export async function issuePiSorterBridgeCredential(
     return resolved;
   });
   if (!device) return null;
+  piHostByTokenHashCache.clear();
   invalidateOrgReadCaches(host.orgId);
   closeDeviceLink(device.guid!, SORTER_LINK_CLOSE_REVOKED);
   return { token, deviceGuid: device.guid! };

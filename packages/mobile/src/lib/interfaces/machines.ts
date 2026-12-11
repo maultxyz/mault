@@ -1,4 +1,4 @@
-import type { MachineBinFill, MachineCommand, MachineStatus } from "@magic-vault/shared";
+import type { MachineBinFill, MachineCommand, MachinesPageEntry, MachineStatus, PiHostSummary } from "@magic-vault/shared";
 
 export interface MachinePanelProps {
   machine: MachineStatus;
@@ -28,7 +28,7 @@ export interface MachineCommandVariables {
 }
 
 export interface MachinePageDotsProps {
-  machines: MachineStatus[];
+  entries: MachinesPageEntry[];
   selectedMachineId: string;
   onSelectMachine: (machineId: string) => void;
 }
@@ -39,5 +39,19 @@ export interface MachineRecentCardsStripProps {
 }
 
 export interface MachinesLayoutProps {
-  machines: MachineStatus[];
+  entries: MachinesPageEntry[];
+  requestedMachineId?: string;
+}
+
+export interface MachinesPageEntryPanelProps {
+  entry: MachinesPageEntry;
+  showsName: boolean;
+  isVisible: boolean;
+}
+
+export interface LinkedPiMachinePanelProps {
+  host: PiHostSummary;
+  machine: MachineStatus | null;
+  showsName: boolean;
+  isVisible: boolean;
 }

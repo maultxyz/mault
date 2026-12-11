@@ -21,7 +21,7 @@ vi.mock("../api/use-stations", () => ({
 }));
 vi.mock("../api/use-sorter-selection", () => ({
   useSorterSelection: () => ({
-    selectedKeys: new Set(), toggleSelected: vi.fn(),
+    selectedKeys: new Set(), toggleSelected: vi.fn(), isSelecting: false,
     runningKeys: new Set(mocks.running ? ["device"] : []),
     resumableKeys: new Set(mocks.canResume ? ["device"] : []),
     pauseSorters: mocks.pause, resumeSorters: mocks.resume,
@@ -32,8 +32,16 @@ vi.mock("../api/use-scanned-cards", () => ({
     isTimerActive: false, sessionScanCount: 0, attention: null,
     pause: mocks.browserPause, resume: mocks.browserResume,
   }),
+  useScanElapsedMs: () => 0,
 }));
 vi.mock("../api/use-serial", () => ({ useSerial: () => ({ isReady: true }) }));
+vi.mock("../api/use-sorters-page", () => ({
+  useIsSortersPageEnabled: () => false,
+  useSorterAttentionHelp: () => () => undefined,
+}));
+vi.mock("@/features/machines/api/use-station-machine-status", () => ({
+  useStationMachineStatus: () => ({ presetName: null, binFill: null }),
+}));
 vi.mock("../api/use-camera", () => ({
   useCameraPreviewStream: () => null,
   useCameraContext: () => ({ cameraSource: "pi" }),

@@ -89,6 +89,19 @@ class HostingChoiceTests(unittest.TestCase):
         self.assertEqual(settings["MAULT_LINK_URL"], "https://mault.xyz/api")
         self.assertEqual(settings["DATABASE_URL"], "postgresql://local")
 
+    def test_first_install_links_to_the_server_the_release_was_built_for(self):
+        release = Path(self.directory.name) / "release.json"
+        release.write_text('{"version":"1.0.0-dev.7","linkUrl":"https://dev.mault.xyz/api"}')
+        with patch.object(MODE, "RELEASE_FILE", release):
+            MODE.configure(self.path, choose=lambda prompt: "1")
+        self.assertEqual(MODE.read_settings(self.path)["MAULT_LINK_URL"], "https://dev.mault.xyz/api")
+
+    def test_release_without_a_link_address_uses_mault_xyz(self):
+        release = Path(self.directory.name) / "release.json"
+        release.write_text('{"version":"1.0.0"}')
+        self.assertEqual(MODE.release_link_url(release), "https://mault.xyz/api")
+        self.assertEqual(MODE.release_link_url(Path(self.directory.name) / "missing.json"), "https://mault.xyz/api")
+
     def test_choosing_this_board_removes_the_link(self):
         self.path.write_text("PI_SORTER=0\nMAULT_LINK_URL='https://mault.xyz/api'\n")
         MODE.configure(self.path, choose=lambda prompt: "2")

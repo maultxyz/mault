@@ -9,6 +9,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { ConditionRow } from "@/features/rules/components/condition-row";
 import { ConditionSheet } from "@/features/rules/components/condition-sheet";
+import { useRuleFieldDeprecation } from "@/features/rules/api/use-rule-field-deprecation";
 import { useRulesBuilderEnabled } from "@/features/rules/api/use-rules-builder-enabled";
 import { createBuilderCondition, createCondition, createGroup } from "@/features/rules/lib/rules";
 import { useTheme } from "@/hooks/use-theme";
@@ -22,13 +23,14 @@ export function RuleGroupEditor({
   onChange,
   onRemove,
   depth = 0,
-  fieldDefinitions,
+  fieldDefinitions: allFieldDefinitions,
   freeformOptions,
   disabled = false,
 }: RuleGroupEditorProps) {
   const { t } = useTranslation();
   const colors = useTheme();
   const usesBuilder = useRulesBuilderEnabled();
+  const fieldDefinitions = useRuleFieldDeprecation(allFieldDefinitions);
   const [combinatorOpen, setCombinatorOpen] = useState(false);
   const [editing, setEditing] = useState<{ target: ConditionEditTarget; condition: BinCondition } | null>(null);
   const nested = depth > 0;

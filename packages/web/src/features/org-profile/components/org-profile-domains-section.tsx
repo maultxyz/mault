@@ -31,7 +31,7 @@ function OrgProfileDomainsSettings({ domains }: OrgProfileDomainsSectionProps) {
   const hostnameNoteId = useId();
   const customDomain = useOrgCustomDomain();
   const hostnameError = customDomain.form.formState.errors.hostname;
-  const isProfileLive = !!domains.subdomainUrl;
+  const hasSubdomain = !!domains.subdomainUrl;
 
   return (
     <SettingsSection heading={t("domains.heading")} description={t("domains.description")}>
@@ -41,7 +41,7 @@ function OrgProfileDomainsSettings({ domains }: OrgProfileDomainsSectionProps) {
             {domains.subdomainUrl ? (
               <OrgProfileDomainUrlRow url={domains.subdomainUrl} showsActions />
             ) : (
-              <p className="text-sm text-foreground/70">{t("domains.subdomain.notPublished")}</p>
+              <p className="text-sm text-foreground/70">{t("domains.subdomain.notReady")}</p>
             )}
             <OrgProfileSubdomainEditor domains={domains} />
           </div>
@@ -89,12 +89,12 @@ function OrgProfileDomainsSettings({ domains }: OrgProfileDomainsSectionProps) {
                         maxLength={ORG_CUSTOM_DOMAIN_MAX_LENGTH}
                         aria-invalid={!!hostnameError}
                         aria-describedby={hostnameNoteId}
-                        disabled={!canEdit || !isProfileLive || customDomain.isAdding}
+                        disabled={!canEdit || !hasSubdomain || customDomain.isAdding}
                         {...customDomain.form.register("hostname")}
                       />
                       <Button
                         type="submit"
-                        disabled={!canEdit || !isProfileLive || customDomain.isAdding}
+                        disabled={!canEdit || !hasSubdomain || customDomain.isAdding}
                       >
                         {customDomain.isAdding ? (
                           <IconLoader2 className="animate-spin motion-reduce:animate-none" />
@@ -106,9 +106,9 @@ function OrgProfileDomainsSettings({ domains }: OrgProfileDomainsSectionProps) {
                     </div>
                     <FieldError errors={[hostnameError]} />
                     <FieldDescription id={hostnameNoteId}>
-                      {isProfileLive
+                      {hasSubdomain
                         ? t("domains.custom.description")
-                        : t("domains.custom.publishFirst")}
+                        : t("domains.custom.notReady")}
                     </FieldDescription>
                   </Field>
                 </form>

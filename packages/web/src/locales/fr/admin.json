@@ -443,7 +443,7 @@
       },
       "fleetHealth": {
         "label": "Santé du parc",
-        "description": "Le panneau de santé de la page Trieuses : état, cartes depuis le dernier entretien, historique des alertes et intervalles d'entretien. Les alertes de bourrage et de déconnexion restent enregistrées et envoyées dans tous les cas."
+        "description": "Le panneau de santé de la page Trieuses : état, cartes triées et historique des alertes. Les alertes de bourrage et de déconnexion restent enregistrées et envoyées dans tous les cas."
       },
       "longShareLinks": {
         "label": "Liens de suivi plus longs",
@@ -1084,6 +1084,14 @@
         "name": "Pi liés dans Machines",
         "description": "Un Raspberry Pi lié à mault.xyz apparaît sur la page Machines pendant qu'il exécute un scan, avec sa caméra, sa progression, le remplissage des bacs, la pause, la reprise et l'arrêt d'urgence. Fonctionne même si aucun navigateur n'a le scanner ouvert. Web sur ordinateur et mobile ainsi que l'application mobile. Organisations uniquement : l'étape Équipe n'affiche rien, ajoutez une organisation de l'équipe pour tester."
       },
+      "linkedPiCameraCalibration": {
+        "name": "Calibrage de la caméra des Pi liés",
+        "description": "Dans Calibrer > Caméra, un trieur piloté par un Raspberry Pi lié affiche la caméra de ce Pi, et la mise au point et le zoom changent sur le Pi. Web sur ordinateur et application de bureau ; le Pi doit être mis à jour. Organisations uniquement : l'étape équipe n'affiche rien, ajoutez une organisation de l'équipe pour tester."
+      },
+      "linkedPiLocalCalibration": {
+        "name": "Calibrer depuis la page du Pi",
+        "description": "La page web d'un Raspberry Pi lié propose les pages de calibrage à toute personne sur son réseau, sans connexion. Les modifications sont enregistrées dans l'organisation sur mault.xyz et attribuées au Pi dans l'historique. Organisations uniquement : l'étape équipe n'affiche rien, ajoutez une organisation de l'équipe pour tester."
+      },
       "gameSortCollections": {
         "name": "Collections triées par jeu",
         "description": "Ajoute un type de collection Tous les jeux qui trie seulement les cartes par jeu dans les bacs, sur l'application web et l'application mobile, sans les identifier ni les enregistrer."
@@ -1131,6 +1139,22 @@
       "marketplacePriceUpdates": {
         "name": "Mises à jour de prix des marketplaces",
         "description": "Ajoute à la page Prix un onglet Mises à jour de prix avec les cartes dont le prix de vente a changé depuis le dernier envoi à leurs marketplaces, un bouton Mettre à jour les prix pour les marketplaces que Mault peut mettre à jour directement, et une tâche dans l'aperçu Achat et vente qui les compte. Nécessite aussi les annonces marketplace."
+      },
+      "deprecatedRuleFields": {
+        "name": "Champs de règle obsolètes",
+        "description": "Ajoute une option Obsolète aux champs de jeu (éditeur de jeux admin, web et app). Les champs obsolètes disparaissent du choix de champ dans les règles de tri, donc les nouvelles conditions ne peuvent pas les utiliser, tandis que les règles qui en utilisent déjà un continuent de fonctionner et affichent une note invitant à choisir un autre champ. Utile pour des champs comme un Prix (USD) du catalogue qui ignore la finition scannée."
+      },
+      "piQuickSetup": {
+        "name": "Configuration rapide du Raspberry Pi",
+        "description": "Ajoute Configurer un Raspberry Pi dans Paramètres, Raspberry Pis (web et application). Mault crée un code de configuration à usage unique et un fichier de configuration avec les informations Wi-Fi pour la carte SD : un nouveau Pi rejoint le réseau et s'associe tout seul à l'organisation, sans code d'association. Le code de configuration peut aussi être saisi sur le réseau Wi-Fi Mault-Setup qu'une carte ouvre quand elle démarre sans réseau."
+      },
+      "sorterHub": {
+        "name": "Espace Raspberry Pi",
+        "description": "Les Raspberry Pi liés apparaissent en tuiles sur Trieuses et en pages sur Machines, avec caméra, bacs, commandes et Lancer un tri, plus des lignes sur l'accueil pendant qu'un Pi trie."
+      },
+      "sortersPage": {
+        "name": "Page Trieuses",
+        "description": "La page Trieuses affiche d'abord les trieuses qui ont besoin de vous, avec ce qu'il faut faire, montre le préréglage, le nombre de cartes du tri, la vitesse et les bacs presque pleins de chaque trieuse, liste les trieuses non connectées de façon compacte avec Connecter et ajoute une entrée Trieuses dans la barre latérale. Machines affiche aussi d'abord les trieuses qui ont besoin de vous."
       }
     }
   },

@@ -116,6 +116,7 @@
     "dataPathPlaceholder": "prices.usd",
     "optionsPlaceholder": "commune, rare",
     "missingCountsAsZero": "Valeur manquante comptée comme 0",
+    "deprecatedForNewRules": "Obsolète : masquer des nouvelles règles",
     "pickFromSample": "Choisir depuis une carte",
     "hideSample": "Masquer le navigateur de cartes",
     "removeField": "Retirer le champ",

@@ -28,6 +28,11 @@ import {
   withCardLanguageRuleField,
   withScanRuleFields,
   withStoredMissingCountsAsZero,
+  withStoredRuleFieldDeprecation,
+  withoutRuleFieldDeprecation,
+  offeredRuleFields,
+  ruleBuilderFields,
+  createDefaultRuleCondition,
 } from "@magic-vault/shared";
 
 const fields: FieldMeta[] = [
@@ -122,6 +127,40 @@ test("game edits keep the stored missingCountsAsZero when a client omits it or t
   assert.equal(withStoredMissingCountsAsZero(turnedOff, stored, {}, false)[0].missingCountsAsZero, true);
   assert.equal(withStoredMissingCountsAsZero(stored, [], {}, false)[0].missingCountsAsZero, undefined);
   assert.equal("missingCountsAsZero" in withStoredMissingCountsAsZero(asText, stored, {}, true)[0], false);
+});
+
+test("game edits keep a deprecated field deprecated when a client omits it or the flag is off", () => {
+  const stored = [buildFieldDefinition({ field: "price", label: "Price (USD)", type: "numeric", path: "prices.usd", isDeprecated: true })];
+  const fromOldClient = [buildFieldDefinition({ field: "price_usd", label: "Price (USD)", type: "numeric", path: "prices.usd" })];
+  const restored = [buildFieldDefinition({ field: "price", label: "Price (USD)", type: "numeric", path: "prices.usd", isDeprecated: false })];
+
+  assert.equal(withStoredRuleFieldDeprecation(fromOldClient, stored, { price: "price_usd" }, true)[0].isDeprecated, true);
+  assert.equal("isDeprecated" in withStoredRuleFieldDeprecation(restored, stored, {}, true)[0], false);
+  assert.equal(withStoredRuleFieldDeprecation(restored, stored, {}, false)[0].isDeprecated, true);
+  assert.equal("isDeprecated" in withStoredRuleFieldDeprecation(stored, [], {}, false)[0], false);
+});
+
+test("deprecated fields stay out of new rules but remain on conditions that use them", () => {
+  const definitions = [
+    buildFieldDefinition({ field: "price", label: "A price", type: "numeric", path: "prices.usd", isDeprecated: true }),
+    buildFieldDefinition({ field: "hp", label: "HP", type: "numeric", path: "hp" }),
+  ];
+  const fieldKeys = (list: FieldMeta[]) => list.map((definition) => definition.field);
+  const builderKeys = (current?: string) => {
+    const { suggested, others } = ruleBuilderFields(definitions, current);
+    return fieldKeys([...suggested, ...others]);
+  };
+
+  assert.deepEqual(fieldKeys(offeredRuleFields(definitions)), ["hp"]);
+  assert.deepEqual(fieldKeys(offeredRuleFields(definitions, "price")), ["price", "hp"]);
+  assert.deepEqual(builderKeys(), ["hp"]);
+  assert.deepEqual(builderKeys("price"), ["price", "hp"]);
+  assert.equal(createDefaultRuleCondition(definitions, () => "id")?.field, "hp");
+  assert.deepEqual(fieldKeys(offeredRuleFields(withoutRuleFieldDeprecation(definitions))), ["price", "hp"]);
+  assert.equal(
+    evaluateCondition({ prices: { usd: 0.1 } }, { id: "c", field: "price", operator: "lt", value: 0.2 }, definitions),
+    true,
+  );
 });
 
 test("numeric rules compare ISO release dates by day, not by year", () => {

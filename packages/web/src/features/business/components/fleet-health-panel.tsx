@@ -1,35 +1,24 @@
-import { Progress } from "@/components/ui/progress";
 import { EmptyState } from "@/components/empty-state";
 import { ListPagination } from "@/components/list-pagination";
 import { FleetHealthSkeleton } from "@/features/business/components/fleet-health-skeleton";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import { PlanNotice } from "@/components/plan-notice";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { useBilling } from "@/features/billing/api/use-billing";
-import {
-  fleetQueryOptions,
-  markDeviceServiced,
-} from "@/features/business/api/business";
-import {
-  useBusinessAccess,
-  useBusinessAction,
-} from "@/features/business/api/use-business";
-import { ServiceIntervalDialog } from "@/features/business/components/service-interval-dialog";
+import { fleetQueryOptions } from "@/features/business/api/business";
+import { useBusinessAccess } from "@/features/business/api/use-business";
 import { formatDateTime } from "@/features/business/lib/format";
 import { useClientPagination } from "@/hooks/use-client-pagination";
 import { FLEET_ALERTS_PAGE_SIZE } from "@/lib/constants/pagination";
-import type { DeviceHealth } from "@magic-vault/shared";
-import { IconBellRinging, IconSettings, IconTool } from "@tabler/icons-react";
+import type { FleetHealthPanelProps } from "@/lib/interfaces/business";
+import { IconBellRinging } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { appLocale } from "@/lib/format";
 
-export function FleetHealthPanel() {
+export function FleetHealthPanel({ showsDevices }: FleetHealthPanelProps) {
   const { t } = useTranslation("business");
-  const { orgId, access } = useBusinessAccess();
-  const run = useBusinessAction();
+  const { orgId } = useBusinessAccess();
   const { billing } = useBilling();
   const isFleetHealthLocked = billing?.fleetHealth === false;
   const fleetOptions = fleetQueryOptions(orgId);
@@ -37,9 +26,9 @@ export function FleetHealthPanel() {
     ...fleetOptions,
     enabled: fleetOptions.enabled && !isFleetHealthLocked,
   });
-  const [intervalTarget, setIntervalTarget] = useState<DeviceHealth | null>(null);
+  const alerts = (fleet?.alerts ?? []).filter((alert) => alert.type !== "maintenance");
   const alertsPagination = useClientPagination(
-    fleet?.alerts ?? [],
+    alerts,
     FLEET_ALERTS_PAGE_SIZE,
   );
 
@@ -72,113 +61,56 @@ export function FleetHealthPanel() {
         <h2 className="font-heading text-sm font-semibold">{t("fleet.title")}</h2>
         <p className="text-xs text-foreground/70">{t("fleet.description")}</p>
       </div>
-      <div className="grid gap-3 md:gap-2 md:grid-cols-2 xl:grid-cols-3">
-        {fleet.devices.map((device) => {
-          const interval = device.maintenanceIntervalCards;
-          const progress = interval
-            ? Math.min(device.cardsSinceService / interval, 1)
-            : null;
-          return (
-            <div key={device.guid} className="flex flex-col gap-3 md:gap-2 rounded-card bg-card p-4 md:p-2.5">
-              <div className="flex items-center gap-2">
-                <p className="min-w-0 flex-1 truncate text-sm font-medium">
-                  {device.name}
-                </p>
-                {device.isConnected ? (
-                  <Badge variant="success">{t("fleet.connected")}</Badge>
-                ) : (
-                  <Badge variant="outline">{t("fleet.offline")}</Badge>
-                )}
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div>
-                  <p className="text-foreground/70">{t("fleet.cardsSorted")}</p>
-                  <p className="font-semibold tabular-nums">
-                    {device.cardsSorted.toLocaleString(appLocale())}
+      {showsDevices && (
+        <div className="grid gap-3 md:gap-2 md:grid-cols-2 xl:grid-cols-3">
+          {fleet.devices.map((device) => {
+            const recentAlerts = device.recentAlerts.filter((alert) => alert.type !== "maintenance");
+            return (
+              <div key={device.guid} className="flex flex-col gap-3 md:gap-2 rounded-card bg-card p-4 md:p-2.5">
+                <div className="flex items-center gap-2">
+                  <p className="min-w-0 flex-1 truncate text-sm font-medium">
+                    {device.name}
                   </p>
+                  {device.isConnected ? (
+                    <Badge variant="success">{t("fleet.connected")}</Badge>
+                  ) : (
+                    <Badge variant="outline">{t("fleet.offline")}</Badge>
+                  )}
                 </div>
-                <div>
-                  <p className="text-foreground/70">{t("fleet.lastSeen")}</p>
-                  <p className="font-semibold">{formatDateTime(device.lastSeenAt)}</p>
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div>
+                    <p className="text-foreground/70">{t("fleet.cardsSorted")}</p>
+                    <p className="font-semibold tabular-nums">
+                      {device.cardsSorted.toLocaleString(appLocale())}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-foreground/70">{t("fleet.lastSeen")}</p>
+                    <p className="font-semibold">{formatDateTime(device.lastSeenAt)}</p>
+                  </div>
                 </div>
-              </div>
-              <div className="flex flex-col gap-1">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-foreground/70">{t("fleet.sinceService")}</span>
-                  <span className="tabular-nums">
-                    {interval
-                      ? `${device.cardsSinceService.toLocaleString(appLocale())} / ${interval.toLocaleString(appLocale())}`
-                      : device.cardsSinceService.toLocaleString(appLocale())}
-                  </span>
-                </div>
-                {progress !== null && interval && (
-                  <Progress
-                    aria-label={t("fleet.sinceService")}
-                    aria-valuetext={
-                      device.serviceDue
-                        ? `${device.cardsSinceService.toLocaleString(appLocale())} / ${interval.toLocaleString(appLocale())}, ${t("fleet.types.maintenance")}`
-                        : `${device.cardsSinceService.toLocaleString(appLocale())} / ${interval.toLocaleString(appLocale())}`
-                    }
-                    value={device.cardsSinceService}
-                    max={interval}
-                    tone={device.serviceDue ? "warning" : "primary"}
-                  />
-                )}
-                <p className="text-2xs text-foreground/70">
-                  {device.lastServicedAt
-                    ? t("fleet.lastServiced", {
-                        date: formatDateTime(device.lastServicedAt),
-                      })
-                    : t("fleet.neverServiced")}
-                </p>
-              </div>
-              {device.recentAlerts.length > 0 && (
-                <ul className="flex flex-col gap-1 text-xs">
-                  {device.recentAlerts.slice(0, 3).map((alert) => (
-                    <li key={alert.guid} className="flex items-center gap-1.5">
-                      <IconBellRinging className="size-3 shrink-0 text-foreground/70" />
-                      <span className="min-w-0 flex-1 truncate">{alert.title}</span>
-                      <span className="shrink-0 text-foreground/70">
-                        {formatDateTime(alert.createdAt)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div className="mt-auto flex gap-1.5">
-                <Button
-                  variant={device.serviceDue ? "default" : "outline"}
-                  className="flex-1"
-                  onClick={() =>
-                    void run(
-                      () => markDeviceServiced(device.guid),
-                      t("fleet.serviced"),
-                    )
-                  }
-                >
-                  <IconTool />
-                  {t("fleet.markServiced")}
-                </Button>
-                {access?.canManageSettings && (
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label={t("fleet.intervalTitle")}
-                    title={t("fleet.intervalTitle")}
-                    onClick={() => setIntervalTarget(device)}
-                  >
-                    <IconSettings />
-                  </Button>
+                {recentAlerts.length > 0 && (
+                  <ul className="flex flex-col gap-1 text-xs">
+                    {recentAlerts.slice(0, 3).map((alert) => (
+                      <li key={alert.guid} className="flex items-center gap-1.5">
+                        <IconBellRinging className="size-3 shrink-0 text-foreground/70" />
+                        <span className="min-w-0 flex-1 truncate">{alert.title}</span>
+                        <span className="shrink-0 text-foreground/70">
+                          {formatDateTime(alert.createdAt)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
 
       <section className="flex flex-col gap-2">
         <h2 className="font-heading text-sm font-semibold">{t("fleet.alerts")}</h2>
-        {fleet.alerts.length === 0 ? (
+        {alerts.length === 0 ? (
           <EmptyState
             size="compact"
             icon={IconBellRinging}
@@ -191,7 +123,7 @@ export function FleetHealthPanel() {
               {alertsPagination.pageItems.map((alert) => (
                 <div key={alert.guid} className="flex flex-col gap-0.5 px-3 py-2">
                   <div className="flex items-center gap-2">
-                    <Badge variant={alert.type === "maintenance" ? "outline" : "destructive"}>
+                    <Badge variant="destructive">
                       {t(`fleet.types.${alert.type}`)}
                     </Badge>
                     <span className="min-w-0 flex-1 truncate text-sm font-medium">
@@ -213,10 +145,6 @@ export function FleetHealthPanel() {
         )}
       </section>
 
-      <ServiceIntervalDialog
-        device={intervalTarget}
-        onOpenChange={(open) => !open && setIntervalTarget(null)}
-      />
     </div>
   );
 }

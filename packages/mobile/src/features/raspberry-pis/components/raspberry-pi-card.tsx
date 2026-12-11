@@ -8,9 +8,8 @@ import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
 import { Surface } from "@/components/ui/surface";
-import { SwitchRow } from "@/components/ui/switch-row";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
-import { useRaspberryPiScan } from "@/features/raspberry-pis/api/use-raspberry-pis";
+import { RaspberryPiScanControls } from "@/features/raspberry-pis/components/raspberry-pi-scan-controls";
 import { RaspberryPiUpdateStatus } from "@/features/raspberry-pis/components/raspberry-pi-update-status";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { SPACING } from "@/lib/constants/theme";
@@ -21,12 +20,10 @@ import type { RaspberryPiCardProps } from "@/lib/interfaces/raspberry-pis";
 export function RaspberryPiCard({ host, canManage, onRemove }: RaspberryPiCardProps) {
   const { t, i18n } = useTranslation();
   const { data: collections = [] } = useQuery(collectionsQueryOptions(useActiveOrgId()));
-  const scan = useRaspberryPiScan(host.guid);
   const controls = piHostScanControls(host);
   const scanState = host.scanState;
   const statusLabel = t(`settings.raspberryPis.status.${controls.statusKey}`);
   const announcedStatus = useRef(statusLabel);
-  const isActive = controls.canPause || controls.canResume;
   const collectionName = (guid: string | null | undefined) =>
     collections.find((collection) => collection.guid === guid)?.name ?? "";
   const showsProgress = !!scanState && controls.statusKey !== "offline" && controls.statusKey !== "idle";
@@ -89,61 +86,7 @@ export function RaspberryPiCard({ host, canManage, onRemove }: RaspberryPiCardPr
           </View>
         ) : null}
 
-        {isActive && scanState ? (
-          <SwitchRow
-            title={t("settings.raspberryPis.autoFeedLabel")}
-            value={scanState.autoFeed}
-            disabled={scan.isPending}
-            onValueChange={(autoFeed) => scan.mutate({ kind: "settings", body: { autoFeed } })}
-          />
-        ) : null}
-
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}>
-          {controls.canPause ? (
-            <Button
-              variant="secondary"
-              icon="pause"
-              label={t("settings.raspberryPis.pause")}
-              disabled={scan.isPending}
-              onPress={() => scan.mutate({ kind: "action", action: "pause" })}
-            />
-          ) : null}
-          {controls.canResume ? (
-            <Button
-              variant="secondary"
-              icon="play"
-              label={t("settings.raspberryPis.resume")}
-              disabled={scan.isPending}
-              onPress={() => scan.mutate({ kind: "action", action: "resume" })}
-            />
-          ) : null}
-          {controls.canPause && scanState && !scanState.autoFeed ? (
-            <Button
-              variant="secondary"
-              icon="arrowRight"
-              label={t("settings.raspberryPis.feed")}
-              disabled={scan.isPending}
-              onPress={() => scan.mutate({ kind: "action", action: "feed" })}
-            />
-          ) : null}
-          {controls.canStop ? (
-            <Button
-              variant="secondary"
-              icon="stop"
-              label={t("settings.raspberryPis.stop")}
-              disabled={scan.isPending}
-              onPress={() => scan.mutate({ kind: "stop" })}
-            />
-          ) : null}
-          {controls.canEmergencyStop ? (
-            <Button
-              variant="destructive"
-              icon="handStop"
-              label={t("settings.raspberryPis.emergencyStop")}
-              onPress={() => scan.mutate({ kind: "action", action: "emergency-stop" })}
-            />
-          ) : null}
-        </View>
+        <RaspberryPiScanControls host={host} />
 
         {canManage ? (
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}>

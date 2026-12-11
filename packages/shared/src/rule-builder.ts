@@ -5,6 +5,7 @@ import {
   RULE_VALUELESS_OPERATORS,
 } from "./constants/rule-builder.constant";
 import { SCAN_RULE_PRICE_CURRENCY_BY_FIELD } from "./constants/scan-rule-fields.constant";
+import { offeredRuleFields } from "./game-field-definitions";
 import { COUNT_OPERATORS, MULTI_VALUE_OPERATORS } from "./constants/sort-bins.constant";
 import { isOverflowTarget, isOverrideBin, sortOverrideBins } from "./evaluate-bin";
 import type {
@@ -129,11 +130,12 @@ function isSuggestedRuleField(fieldMeta: FieldMeta): boolean {
   return optionCount > 0 && optionCount <= RULE_BUILDER_SUGGESTED_FIELD_MAX_OPTIONS;
 }
 
-export function ruleBuilderFields(fieldDefinitions: FieldMeta[]): RuleBuilderFields {
+export function ruleBuilderFields(fieldDefinitions: FieldMeta[], currentField?: string): RuleBuilderFields {
   const byLabel = (a: FieldMeta, b: FieldMeta) => a.label.localeCompare(b.label);
+  const offered = offeredRuleFields(fieldDefinitions, currentField);
   return {
-    suggested: fieldDefinitions.filter(isSuggestedRuleField).sort(byLabel),
-    others: fieldDefinitions.filter((fieldMeta) => !isSuggestedRuleField(fieldMeta)).sort(byLabel),
+    suggested: offered.filter(isSuggestedRuleField).sort(byLabel),
+    others: offered.filter((fieldMeta) => !isSuggestedRuleField(fieldMeta)).sort(byLabel),
   };
 }
 

@@ -54,6 +54,7 @@ import { SETTINGS_PATHS } from "@/lib/constants/settings";
 import { cn } from "@/lib/utils";
 import {
   IconAdjustments,
+  IconLayoutGrid,
   IconAlbum,
   IconArrowsExchange,
   IconArrowsSplit2,
@@ -73,6 +74,8 @@ import {
   IconShoppingCart,
   IconStarFilled,
 } from "@tabler/icons-react";
+import { useIsSortersPageEnabled } from "@/features/scanner/api/use-sorters-page";
+import { SORTERS_OVERVIEW_PATH } from "@/lib/constants/scanner";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useId } from "react";
 import { useTranslation } from "react-i18next";
@@ -386,6 +389,7 @@ export function AppNav() {
       ? `${t("nav.githubAriaLabel")} (${t("nav.githubStars", { count: githubStars })})`
       : t("nav.githubAriaLabel");
   const { isStaff } = useRole();
+  const isSortersPageEnabled = useIsSortersPageEnabled();
   const { planLockFor } = usePlanLockedPath();
   const planGated = (path: string) => {
     const lock = planLockFor(path);
@@ -458,6 +462,15 @@ export function AppNav() {
       label: t("nav.scanner"),
       end: true,
     },
+    ...(isSortersPageEnabled
+      ? [
+          {
+            to: SORTERS_OVERVIEW_PATH,
+            icon: <IconLayoutGrid size={16} />,
+            label: t("nav.sorters"),
+          },
+        ]
+      : []),
     {
       to: COLLECTIONS_PATH,
       activePaths: [STORAGE_PATH, TRADES_PATH],

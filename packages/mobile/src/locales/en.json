@@ -1455,6 +1455,14 @@
       "title_other": "{{count}} listed cards need a new price",
       "description": "Their sell price changed since it was sent to a marketplace. Send the new prices to keep your listings current.",
       "open": "Opens price updates"
+    },
+    "raspberryPi": {
+      "attention": "{{name}} needs you",
+      "stopping": "{{name}} is stopping",
+      "sorting": "{{name}} is sorting",
+      "paused": "{{name}} is paused",
+      "progress_one": "{{count}} card this run",
+      "progress_other": "{{count}} cards this run"
     }
   },
   "collection": {
@@ -1936,6 +1944,8 @@
     "value": "Value",
     "selectPlaceholder": "Select...",
     "noFieldMatches": "No fields match",
+    "deprecatedField": "Deprecated",
+    "deprecatedFieldHint": "This field is deprecated. This rule keeps working, but new conditions can't use it. Pick another field to replace it.",
     "rulesLabel": "Rules",
     "rulesDescription": "Cards that match go to this bin.",
     "overrideLabel": "Override rules",
@@ -2317,13 +2327,6 @@
   },
   "calibration": {
     "rollerCleaning": {
-      "servicePrompt": {
-        "title": "Mark {{name}} as serviced?",
-        "description": "This resets its service reminder in Fleet health, so the card count starts again from now.",
-        "confirm": "Mark serviced",
-        "cancel": "Not now",
-        "failed": "Couldn't record the service. Try again."
-      },
       "start": "Clean rollers",
       "stop": "Stop rollers",
       "activeTitle": "Rollers are spinning",
@@ -3209,7 +3212,7 @@
           "stored": "A bin was put away into a storage location. Includes each card's box and position."
         },
         "sorter": {
-          "alert": "A sorter jammed, errored, restarted, lost its connection or is due for service."
+          "alert": "A sorter jammed, errored, restarted or lost its connection."
         }
       },
       "empty": "No webhooks yet.",
@@ -3672,24 +3675,24 @@
     "orgProfile": {
       "domains": {
         "heading": "Domains",
-        "description": "Give your profile page its own web address.",
+        "description": "Give your organization its own web address.",
         "planLocked": "Custom domains are included in the Business plan.",
         "subdomain": {
           "heading": "Mault address",
-          "notPublished": "Publish your profile page to make your subdomain live.",
+          "notReady": "Your Mault address isn't ready yet. Try again in a moment.",
           "label": "Subdomain",
           "description": "Starts from your organization name. You can change it, but links using the old address stop working.",
           "preview": "Your address: {{hostname}}",
           "save": "Save",
           "saved": "Subdomain saved.",
-          "saveFailed": "The subdomain couldn't be saved. Save your profile page first, then try again.",
+          "saveFailed": "The subdomain couldn't be saved. Try again.",
           "taken": "That subdomain is already taken."
         },
         "catalog": {
           "label": "Shown at your domain",
           "profileOption": "Profile page",
-          "description": "Pick a public shop catalog to open at your domain. Your profile page moves to /@handle there.",
-          "noPublicCatalogs": "Make a shop catalog public to show it at your domain. Until then, your domain shows your profile page.",
+          "description": "Pick a public shop catalog to open at your domain. Your profile page, if published, moves to /@handle there.",
+          "noPublicCatalogs": "Make a shop catalog public to show it at your domain. Until then, your domain shows your profile page, or a coming soon page if it isn't published.",
           "save": "Save",
           "saved": "Saved.",
           "saveFailed": "That couldn't be saved. The catalog may no longer be public."
@@ -3700,14 +3703,14 @@
           "placeholder": "shop.example.com",
           "description": "Use a domain you own, like shop.samplecardstore.com. You add a DNS record for it at your domain provider.",
           "rootDomainNote": "{{hostname}} is a root domain. Enter @ as the record name. Not every DNS provider allows a CNAME-style record here: look for CNAME flattening, ALIAS or ANAME. If yours doesn't, add www.{{hostname}} instead and forward {{hostname}} to it at your provider.",
-          "publishFirst": "Publish your profile page before adding a domain.",
+          "notReady": "Your Mault address needs to be ready before you add a domain.",
           "add": "Add domain",
           "added": "Domain added. Add the DNS records to connect it.",
           "check": "Check again",
           "remove": "Remove domain",
           "removed": "Domain removed.",
           "removeTitle": "Remove this domain?",
-          "removeDescription": "{{hostname}} will stop showing your profile page. You can add it again later.",
+          "removeDescription": "{{hostname}} will stop showing your pages. You can add it again later.",
           "cancel": "Cancel",
           "recordsLabel": "DNS records to add",
           "recordsIntro": "Point {{hostname}} to Mault by adding these records at your domain provider.",
@@ -3991,11 +3994,12 @@
       "heading": "Linked Raspberry Pis",
       "description": "A linked Pi saves the cards it scans to this organization. Start its scans from Sort on a computer.",
       "link": "Link a Raspberry Pi",
+      "linkWithCode": "Link with a code",
       "linkTitle": "Link a Raspberry Pi",
       "linkDescription": "Turn on the Pi and set it up with Mault. It shows an 8-character code: enter it here.",
       "codeLabel": "Code from the Pi",
       "codePlaceholder": "ABCD-2345",
-      "codeDescription": "Run sudo mault link on the Pi to see the code again.",
+      "codeDescription": "Open http://mault.local on the Pi's network to see its code again.",
       "nameLabel": "Name",
       "namePlaceholder": "Workbench sorter",
       "linked": "Raspberry Pi linked",
@@ -4048,7 +4052,39 @@
         "retry": "Try again",
         "started": "Update started",
         "failedToStart": "Couldn't start the update."
-      }
+      },
+      "setup": {
+        "open": "Set up a Raspberry Pi",
+        "title": "Set up a Raspberry Pi",
+        "description": "Mault makes a setup file for the Pi's SD card. The Pi joins your Wi-Fi and links itself to this organization, so there's no code to type.",
+        "emptyDescription": "Set one up here: Mault makes a setup file and the Pi links itself.",
+        "wifiNameLabel": "Wi-Fi network",
+        "wifiNameDescription": "Leave this empty if the Pi uses an Ethernet cable.",
+        "wifiPasswordLabel": "Wi-Fi password",
+        "wifiPasswordDescription": "Goes only into the setup file on this device, never to Mault.",
+        "wifiCountryLabel": "Country",
+        "wifiCountryDescription": "Two-letter code of the country the Pi is in, for example US, GB, DE or FR.",
+        "create": "Make setup file",
+        "createFailed": "Could not make a setup code.",
+        "stepImage": "Download the Mault SD card image and write it to a microSD card (16 GB or larger) with Raspberry Pi Imager. Skip Imager's customisation screen.",
+        "downloadImage": "Download image",
+        "getImager": "Get Raspberry Pi Imager",
+        "stepFile": "Save your setup file, then copy it onto the card's bootfs drive, replacing the {{fileName}} that's already there.",
+        "downloadFile": "Download setup file",
+        "shareFile": "Save setup file",
+        "stepBoot": "Put the card in the Pi and turn it on. The first start takes a few minutes, then the Pi links itself and shows up here.",
+        "hotspotTitle": "Can't copy the file?",
+        "hotspot": "Turn the Pi on anyway. Without a network it opens a Wi-Fi network named {{network}}. Join it on your phone, choose your Wi-Fi and enter this setup code.",
+        "codeLabel": "Setup code",
+        "copyCode": "Copy setup code",
+        "codeCopied": "Setup code copied",
+        "copyFailed": "Could not copy the setup code.",
+        "codeExpires": "Works once, until {{date}}.",
+        "waiting": "Waiting for the Pi to link.",
+        "linked": "{{name}} is linked.",
+        "done": "Done"
+      },
+      "startRun": "Start a run"
     },
     "timing": {
       "heading": "Scan timing diagnostics",
@@ -4347,6 +4383,8 @@
     "wifiSsidRequired": "Enter the network name.",
     "wifiSsidTooLong": "Network names can be at most {{max}} bytes.",
     "wifiPassword": "Passwords are {{min}} to {{max}} characters, or empty for an open network.",
+    "wifiPasswordRequired": "Enter the Wi-Fi password.",
+    "wifiCountryInvalid": "Enter the two-letter country code, for example US.",
     "customDomainRequired": "Enter a domain.",
     "customDomainInvalid": "Enter a domain like shop.example.com.",
     "subdomainInvalid": "Use 3 to 63 lowercase letters, numbers and dashes, starting and ending with a letter or number.",
@@ -4725,7 +4763,7 @@
         },
         "fleetHealth": {
           "label": "Fleet health",
-          "description": "The sorter health panel on the Sorters page: status, cards since service, alert history and service intervals. Jam and offline alerts are still recorded and sent either way."
+          "description": "The sorter health panel on the Sorters page: status, cards sorted and alert history. Jam and offline alerts are still recorded and sent either way."
         },
         "longShareLinks": {
           "label": "Longer monitor links",
@@ -5055,7 +5093,9 @@
         "optionsLabel": "Options",
         "optionsPlaceholder": "common, rare",
         "missingCountsAsZeroLabel": "Missing counts as 0",
-        "missingCountsAsZeroDescription": "Cards without this value count as 0 in greater-than and less-than rules."
+        "missingCountsAsZeroDescription": "Cards without this value count as 0 in greater-than and less-than rules.",
+        "deprecatedLabel": "Deprecated",
+        "deprecatedDescription": "Hide this field from new rules. Rules already using it keep working."
       },
       "fieldTypes": {
         "string": "String",
@@ -6598,7 +6638,53 @@
       "sorterLimit": "Sorter limit reached",
       "collectionLocked": "Collection is locked",
       "scannerError": "Camera error",
-      "emergencyStopped": "Emergency stop"
+      "emergencyStopped": "Emergency stop",
+      "howToFix": {
+        "jam": "Open the module, clear the stuck card, then resume.",
+        "hopperEmpty": "Add more cards to the hopper, then resume.",
+        "feederError": "Check that the cards sit flat in the hopper and the feeder wheel turns freely, then resume.",
+        "noCardDetected": "Check that the hopper has cards and nothing blocks the way to the camera, then resume.",
+        "cardStuckInModuleOne": "Take the card out of module 1, then resume.",
+        "sorterNotResponding": "Check the sorter's power and its cable or Bluetooth connection, then resume.",
+        "routingFailed": "Find where the card stopped, put it in the right bin by hand, then resume.",
+        "binLimit": "Empty the full bin, then resume.",
+        "binsFull": "Empty the full bins, then resume.",
+        "packsComplete": "Every pack is complete. Take the packs out to start the next ones.",
+        "orderSortNotOnList": "Take that card out of the bin and set it aside, then resume.",
+        "orderSortExtraCopy": "Take the extra copy out of the bin, then resume.",
+        "saveFailed": "Check the internet connection, then resume.",
+        "scanLimit": "Today's scan limit is reached. Sorting can continue tomorrow.",
+        "sorterLimit": "Disconnect another sorter to keep sorting with this one.",
+        "collectionLocked": "Another device is scanning into this collection. Stop it there or choose another collection.",
+        "scannerError": "Fix what the message says, then resume. If it keeps happening, check the camera connection.",
+        "emergencyStopped": "Make sure nothing is stuck in the sorter, then reset the emergency stop."
+      }
+    },
+    "hub": {
+      "status": {
+        "offline": "Offline",
+        "updating": "Updating",
+        "attention": "Needs you",
+        "stopping": "Stopping",
+        "sorting": "Sorting",
+        "paused": "Paused",
+        "idle": "Ready"
+      },
+      "offlineHint": "Check its power and network.",
+      "idleHint": "Ready for a run.",
+      "cardsPerMinute": "{{rate}} cards/min",
+      "open": "Open {{name}}",
+      "cameraOffline": "The camera shows once the Pi is back online",
+      "run": {
+        "title": "Start a run on {{name}}",
+        "description": "The Pi feeds and sorts cards on its own. You can watch and stop it from here.",
+        "start": "Start",
+        "collectionLabel": "Collection",
+        "collectionPlaceholder": "Choose a collection",
+        "collectionDescription": "Cards are saved here and sorted by its active preset.",
+        "conditionLabel": "Condition",
+        "autoFeedLabel": "Feed the next card automatically"
+      }
     }
   },
   "featureHighlights": {

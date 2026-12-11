@@ -14,6 +14,10 @@
 # Change it later with: sudo mault hosting mault.xyz|self
 hosting=mault.xyz
 
+# Setup code from Mault (Settings, Raspberry Pis, Set up a Raspberry Pi): the
+# board links itself to your organization, so you don't need its link code.
+setup_code=
+
 # Login: creates this account (or changes its password) with administrator
 # (sudo) rights. Use lowercase letters, digits, - or _, starting with a letter.
 username=

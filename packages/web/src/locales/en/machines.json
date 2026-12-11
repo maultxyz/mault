@@ -89,5 +89,31 @@
     "emergencyStopped": "Emergency stop",
     "orderSortNotOnList": "{{name}} isn't on this RI pass. Check bin {{bins}}",
     "orderSortExtraCopy": "Extra copy of {{name}}. Check bin {{bins}}"
+  },
+  "hub": {
+    "status": {
+      "offline": "Offline",
+      "updating": "Updating",
+      "attention": "Needs you",
+      "stopping": "Stopping",
+      "sorting": "Sorting",
+      "paused": "Paused",
+      "idle": "Ready"
+    },
+    "offlineHint": "Check its power and network.",
+    "idleHint": "Ready for a run.",
+    "cardsPerMinute": "{{rate}} cards/min",
+    "manage": "Rename or remove",
+    "cameraOffline": "The camera shows once the Pi is back online",
+    "run": {
+      "title": "Start a run on {{name}}",
+      "description": "The Pi feeds and sorts cards on its own. You can watch and stop it from here.",
+      "start": "Start",
+      "collectionLabel": "Collection",
+      "collectionPlaceholder": "Choose a collection",
+      "collectionDescription": "Cards are saved here and sorted by its active preset.",
+      "conditionLabel": "Condition",
+      "autoFeedLabel": "Feed the next card automatically"
+    }
   }
 }

@@ -1243,6 +1243,12 @@ export function ScannedCardsProvider({
               scanId: record.scanId,
               collectionGuid: collection.guid,
               card: decision.persistence.record.card,
+              finish: {
+                isFoil: record.isFoil,
+                foilType: record.foilType,
+                stamp: record.stamp,
+              },
+              condition: record.condition,
             });
           }
         },
@@ -2518,6 +2524,10 @@ export function useScanElapsedMs(isLive = true): number {
     );
   }
   return useScanTimerElapsedMs(context.scanTimer, isLive);
+}
+
+export function useIsScanTimerActive(): boolean {
+  return useContext(ScannedCardsContext)?.isTimerActive ?? false;
 }
 
 export function useScannedCards() {

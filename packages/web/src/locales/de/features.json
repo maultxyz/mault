@@ -254,13 +254,12 @@
     },
     "fleet": {
       "title": "Sortierer-Meldungen",
-      "summary": "Erfahre über Discord oder per Webhook, wenn ein Sortierer klemmt, offline geht oder eine Wartung fällig ist.",
-      "body": "Der Zustand der Sortierer zeigt für jeden Sortierer die sortierten Karten, wann er zuletzt online war und die Karten seit der letzten Wartung, mit einem Verlauf von Staus, Fehlern, Neustarts, leeren Zuführungen und Offline-Zeiten.",
+      "summary": "Erfahre über Discord oder per Webhook, wenn ein Sortierer klemmt, einen Fehler hat oder offline geht.",
+      "body": "Der Zustand der Sortierer zeigt für jeden Sortierer die sortierten Karten und wann er zuletzt online war, mit einem Verlauf von Staus, Fehlern, Neustarts, leeren Zuführungen und Offline-Zeiten.",
       "steps": [
         "Öffne Alle Sortierer über das Sortierer-Menü.",
-        "Lege unter Zustand der Sortierer für jeden Sortierer ein Wartungsintervall fest.",
-        "Wähle unter Einstellungen, Discord einen Kanal für Fehler und Warnungen und optional eine Rolle, die erwähnt wird.",
-        "Klicke nach der Wartung eines Sortierers auf Als gewartet markieren."
+        "Sieh unter Zustand der Sortierer die letzten Staus, Fehler und Verbindungsabbrüche.",
+        "Wähle unter Einstellungen, Discord einen Kanal für Fehler und Warnungen und optional eine Rolle, die erwähnt wird."
       ]
     },
     "trades": {

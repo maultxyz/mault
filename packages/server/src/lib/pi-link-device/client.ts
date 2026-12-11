@@ -1,10 +1,13 @@
 import { hostname } from "node:os";
 import {
   MACHINE_STATUS_HEARTBEAT_MS,
+  PI_CAMERA_ID_PATTERN,
+  PI_LINK_CAMERA_QUALITIES,
   PI_LINK_COMMANDS_SEGMENT,
   PI_LINK_DEVICE_ACTIONS,
   PI_LINK_DEVICE_PATH,
   PI_LINK_SCAN_ACTIONS,
+  type PiLinkCameraMessage,
   type PiLinkCommandAction,
   type PiLinkCommandMessage,
   type PiLinkDeviceMessage,
@@ -18,6 +21,7 @@ import WebSocket from "ws";
 import {
   PI_CAMERA_MAX_BUFFERED_BYTES,
   PI_LINK_CLOSE_REVOKED,
+  PI_LINK_DEVICE_CAPABILITIES,
   PI_LINK_DEVICE_RECONNECT_MAX_MS,
   PI_LINK_DEVICE_RECONNECT_MIN_MS,
   PI_LINK_DEVICE_STATE_INTERVAL_MS,
@@ -28,6 +32,7 @@ import {
   PI_LINK_UPDATE_STATUS_INTERVAL_MS,
 } from "../constants/pi-hosts";
 import type { PiLinkDeviceCredential } from "../interfaces/pi-hosts";
+import { resolveCardDetectorModelPath, resolveMiloModelPath } from "../models/model-registry";
 import { isPiHost } from "../pi-host";
 import { getPiUpdateStatus, startPiUpdate } from "../pi-update";
 import { runPiScanAction } from "../pi-scan/actions";
@@ -46,7 +51,9 @@ import {
   writePiLinkCredential,
 } from "./credential";
 import { createPiLinkCameraFeed } from "./camera";
+import { runPiCameraHelperCommand } from "./camera-helper";
 import { pairPiLink } from "./pairing";
+import { linkWithPiSetupCode } from "./setup-code";
 import { isSecureOrLocalUrl } from "./link-url";
 import { createPiSorterBridge } from "./sorter-bridge";
 
@@ -56,6 +63,27 @@ let scanStarting = false;
 let currentSocket: WebSocket | null = null;
 let sorterBridge: ReturnType<typeof createPiSorterBridge> | null = null;
 let requestedUpdate: { state: PiUpdateState; at: number } | null = null;
+let currentCredential: PiLinkDeviceCredential | null = null;
+const localSorterSockets = new Set<WebSocket>();
+
+export function piLinkCurrentCredential(): PiLinkDeviceCredential | null {
+  return localStatus.state === "linked" ? currentCredential : null;
+}
+
+export function isPiLinkScanActive(): boolean {
+  return sessionActive || scanStarting;
+}
+
+export function claimSorterForLocalPage(socket: WebSocket) {
+  sorterBridge?.releaseForScan();
+  localSorterSockets.add(socket);
+  socket.once("close", () => localSorterSockets.delete(socket));
+}
+
+function releaseLocalSorterSockets() {
+  for (const socket of localSorterSockets) socket.close();
+  localSorterSockets.clear();
+}
 
 export function piLinkLocalStatus(): PiLinkLocalStatus {
   return localStatus;
@@ -96,11 +124,21 @@ function isCommand(message: Partial<PiLinkCommandMessage>): message is PiLinkCom
   );
 }
 
+function parseCameraMessage(message: Partial<PiLinkCameraMessage>): PiLinkCameraMessage | null {
+  if (typeof message.watching !== "boolean") return null;
+  const quality = PI_LINK_CAMERA_QUALITIES.find((known) => known === message.quality) ?? "preview";
+  const cameraId =
+    typeof message.cameraId === "string" && PI_CAMERA_ID_PATTERN.test(message.cameraId)
+      ? message.cameraId
+      : undefined;
+  return { type: "camera", watching: message.watching, quality, ...(cameraId ? { cameraId } : {}) };
+}
+
 function parseServerMessage(raw: string): PiLinkServerMessage | null {
   if (raw.length > PI_LINK_MAX_MESSAGE_BYTES) return null;
   try {
     const message = JSON.parse(raw) as Partial<PiLinkServerMessage>;
-    if (message.type === "camera") return typeof message.watching === "boolean" ? (message as PiLinkServerMessage) : null;
+    if (message.type === "camera") return parseCameraMessage(message as Partial<PiLinkCameraMessage>);
     return isCommand(message as Partial<PiLinkCommandMessage>) ? (message as PiLinkCommandMessage) : null;
   } catch {
     return null;
@@ -149,10 +187,13 @@ async function runCommand(
   command: PiLinkCommandMessage,
 ): Promise<PiLinkScanActionResult> {
   if (command.action === "update") return runUpdateCommand();
+  if (command.action === "camera")
+    return runPiCameraHelperCommand(command.body, () => sessionActive || scanStarting);
   const isStart = command.action === "start";
   if (isStart) {
     scanStarting = true;
     sorterBridge?.releaseForScan();
+    releaseLocalSorterSockets();
   }
   try {
     const result = await runPiScanAction(
@@ -248,6 +289,7 @@ function connectCommandSocket(credential: PiLinkDeviceCredential): Promise<"revo
         currentSocket = socket;
         if (localStatus.state === "linked") localStatus = { ...localStatus, connected: true };
         sendState(true);
+        sendToServer(socket, { type: "hello", capabilities: PI_LINK_DEVICE_CAPABILITIES });
         stateTimer = setInterval(() => sendState(false), PI_LINK_DEVICE_STATE_INTERVAL_MS);
         void sendUpdate(true);
         updateTimer = setInterval(() => void sendUpdate(false), PI_LINK_UPDATE_STATUS_INTERVAL_MS);
@@ -256,7 +298,10 @@ function connectCommandSocket(credential: PiLinkDeviceCredential): Promise<"revo
         const message = parseServerMessage(data.toString());
         if (!message) return;
         if (message.type === "camera") {
-          cameraFeed.setWatching(message.watching);
+          cameraFeed.setWatching(message.watching, {
+            quality: message.quality ?? "preview",
+            ...(message.cameraId ? { cameraId: message.cameraId } : {}),
+          });
           return;
         }
         const command = message;
@@ -276,28 +321,56 @@ function connectCommandSocket(credential: PiLinkDeviceCredential): Promise<"revo
   });
 }
 
-async function linkedCredential(baseUrl: string): Promise<PiLinkDeviceCredential> {
+async function linkedCredential(
+  baseUrl: string,
+): Promise<{ credential: PiLinkDeviceCredential; isNewLink: boolean }> {
   const saved = await readPiLinkCredential();
-  if (saved?.baseUrl === baseUrl) return saved;
+  if (saved?.baseUrl === baseUrl) return { credential: saved, isNewLink: false };
   localStatus = { state: "pairing", code: null, expiresAt: null };
-  const credential = await pairPiLink(baseUrl, hostname(), (pairing) => {
-    localStatus = { state: "pairing", code: pairing.code, expiresAt: pairing.expiresAt };
-  });
+  const credential =
+    (await linkWithPiSetupCode(baseUrl)) ??
+    (await pairPiLink(baseUrl, hostname(), (pairing) => {
+      localStatus = { state: "pairing", code: pairing.code, expiresAt: pairing.expiresAt };
+    }));
   await writePiLinkCredential(credential);
   console.log(`[pi-link] Linked as "${credential.hostName}".`);
-  return credential;
+  return { credential, isNewLink: true };
+}
+
+async function installLatestReleaseAfterLinking() {
+  const status = await getPiUpdateStatus().catch(() => null);
+  if (!status?.available || status.state.phase === "running") return;
+  console.log(`[pi-link] Installing Mault ${status.latestVersion} now that this Pi is linked.`);
+  await startPiUpdate(0).catch((error: unknown) =>
+    console.warn("[pi-link] Could not start the update after linking:", error),
+  );
+}
+
+export const piLinkDeviceRuntime = {
+  downloadScanModels: () => Promise.all([resolveMiloModelPath(), resolveCardDetectorModelPath()]),
+};
+
+async function downloadScanModels() {
+  await piLinkDeviceRuntime.downloadScanModels().catch((error: unknown) =>
+    console.warn("[pi-link] Could not download the scan models yet; the first scan downloads them:", error),
+  );
 }
 
 async function runPiLinkDevice(baseUrl: string) {
   for (;;) {
-    const credential = await linkedCredential(baseUrl);
+    const { credential, isNewLink } = await linkedCredential(baseUrl);
+    if (isNewLink) void installLatestReleaseAfterLinking();
+    void downloadScanModels();
     setPiScanApi(createRemotePiScanApi({ baseUrl, token: credential.token }));
+    currentCredential = credential;
     localStatus = { state: "linked", hostName: credential.hostName, connected: false };
     sorterBridge = createPiSorterBridge(credential, () => sessionActive || scanStarting);
     sorterBridge.start();
     await connectCommandSocket(credential);
     sorterBridge.stop();
     sorterBridge = null;
+    currentCredential = null;
+    releaseLocalSorterSockets();
     stopPiScanSession(credential.orgId);
     console.warn("[pi-link] This Pi was unlinked. Pair it again to keep scanning.");
     await deletePiLinkCredential();

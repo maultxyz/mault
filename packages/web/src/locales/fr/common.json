@@ -45,7 +45,8 @@
     "home": "Accueil",
     "library": "Bibliothèque",
     "tradeOfferFrom": "Échange de {{name}}",
-    "reservationFrom": "Réservation de {{name}}"
+    "reservationFrom": "Réservation de {{name}}",
+    "sorters": "Trieuses"
   },
   "alerts": {
     "dismiss": "Ignorer",
@@ -408,6 +409,8 @@
     "wifiSsidRequired": "Saisis le nom du réseau.",
     "wifiSsidTooLong": "Les noms de réseau font au plus {{max}} octets.",
     "wifiPassword": "Les mots de passe font de {{min}} à {{max}} caractères, ou restent vides pour un réseau ouvert.",
+    "wifiPasswordRequired": "Saisissez le mot de passe Wi-Fi.",
+    "wifiCountryInvalid": "Saisissez le code pays à deux lettres, par exemple FR.",
     "customDomainRequired": "Saisis un domaine.",
     "customDomainInvalid": "Saisis un domaine comme shop.example.com.",
     "subdomainInvalid": "Utilise 3 à 63 lettres minuscules, chiffres et tirets, en commençant et en finissant par une lettre ou un chiffre.",
@@ -965,7 +968,15 @@
     "connected": "Connectée à Mault. Tu peux fermer cette page et scanner depuis Mault sur n'importe quel ordinateur ou téléphone.",
     "disconnected": "Pas connectée à Mault pour le moment. Vérifie la connexion réseau de la trieuse.",
     "openMault": "Ouvrir Mault",
-    "unreachable": "Impossible de joindre la configuration de cette trieuse. Vérifie qu'elle est allumée, puis actualise cette page."
+    "unreachable": "Impossible de joindre la configuration de cette trieuse. Vérifie qu'elle est allumée, puis actualise cette page.",
+    "calibrateButton": "Calibrer cette trieuse",
+    "calibrateHint": "Toute personne sur ce réseau peut calibrer la trieuse ici sans se connecter."
+  },
+  "linkedPiCalibration": {
+    "hostLabel": "Calibration de {{name}}",
+    "orgLabel": "Organisation : {{name}}",
+    "savesTo": "Les modifications sont enregistrées dans {{org}} sur Mault.",
+    "backToSetup": "Configuration de la trieuse"
   },
   "guestModeration": {
     "report": "Signaler",

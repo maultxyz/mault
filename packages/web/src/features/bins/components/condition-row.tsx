@@ -5,6 +5,7 @@ import {
   ConditionOperator,
   FieldMeta,
   isScanRuleField,
+  offeredRuleFields,
 } from "@magic-vault/shared";
 
 import { Button } from "@/components/ui/button";
@@ -54,8 +55,8 @@ export function ConditionRow({
   const { activeCollection } = useCollections();
   const fieldMeta = getFieldMeta(condition.field, fieldDefinitions);
   const sortedFields = useMemo(
-    () => sortByLabel(fieldDefinitions),
-    [fieldDefinitions],
+    () => sortByLabel(offeredRuleFields(fieldDefinitions, condition.field)),
+    [fieldDefinitions, condition.field],
   );
   const isFreeformOptions =
     !!activeCollection?.lang &&
@@ -188,6 +189,11 @@ export function ConditionRow({
       >
         <IconX />
       </Button>
+      {fieldMeta?.isDeprecated && (
+        <p className="w-full text-xs text-foreground/70">
+          {t("deprecatedRuleField.hint")}
+        </p>
+      )}
     </div>
   );
 }

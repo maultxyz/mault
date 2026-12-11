@@ -69,6 +69,8 @@ export const FORM_VALIDATION_MESSAGE_KEYS = [
   "wifiSsidRequired",
   "wifiSsidTooLong",
   "wifiPassword",
+  "wifiCountryInvalid",
+  "wifiPasswordRequired",
   "customDomainRequired",
   "customDomainInvalid",
   "subdomainInvalid",

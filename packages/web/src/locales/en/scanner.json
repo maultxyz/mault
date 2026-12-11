@@ -803,7 +803,23 @@
       "resumeAll": "Resume all",
       "resumeSelected": "Resume ({{count}})",
       "sessionCount_one": "{{count, compact}} this session",
-      "sessionCount_other": "{{count, compact}} this session"
+      "sessionCount_other": "{{count, compact}} this session",
+      "ready": "Ready",
+      "moreActions": "More actions for {{name}}",
+      "cardsPerMinute": "{{rate}} cards/min",
+      "binsNearlyFull_one": "Bin {{bins}} is almost full",
+      "binsNearlyFull_other": "Bins {{bins}} are almost full",
+      "selectMode": "Select",
+      "doneSelecting": "Done",
+      "offlineHeading": "Not connected ({{count}})",
+      "lastCollection": "Last sorted into {{name}}",
+      "lastConnected": "Last connected {{date}}",
+      "lastSeen": "Last seen {{date}}",
+      "neverConnectedHere": "Not connected from this computer yet",
+      "connect": "Connect",
+      "piOfflineHint": "Check that it has power and a network connection",
+      "cardsSorted_one": "{{formattedCount}} card sorted",
+      "cardsSorted_other": "{{formattedCount}} cards sorted"
     },
     "cpuInferenceLimitReached": {
       "title": "WASM runs one sorter at a time",
@@ -848,6 +864,27 @@
         "resume": "Resume",
         "emptyBin": "Empty bin",
         "openSorter": "Open sorter"
+      },
+      "howToFix": {
+        "jam": "Open the module, clear the stuck card, then resume.",
+        "hopperEmpty": "Add more cards to the hopper, then resume.",
+        "feederError": "Check that the cards sit flat in the hopper and the feeder wheel turns freely, then resume.",
+        "noCardDetected": "Check that the hopper has cards and nothing blocks the way to the camera, then resume.",
+        "cardStuckInModuleOne": "Take the card out of module 1, then resume.",
+        "sorterNotResponding": "Check the sorter's power and its cable or Bluetooth connection, then resume.",
+        "routingFailed": "Find where the card stopped, put it in the right bin by hand, then resume.",
+        "binLimit": "Empty the full bin, then resume.",
+        "binsFull": "Empty the full bins, then resume.",
+        "packsComplete": "Every pack is complete. Take the packs out to start the next ones.",
+        "orderSortNotOnList": "Take that card out of the bin and set it aside, then resume.",
+        "orderSortExtraCopy": "Take the extra copy out of the bin, then resume.",
+        "saveFailed": "Check the internet connection, then resume.",
+        "scanLimit": "Today's scan limit is reached. Sorting can continue tomorrow.",
+        "sorterLimit": "Disconnect another sorter to keep sorting with this one.",
+        "collectionLocked": "Another device is scanning into this collection. Stop it there or choose another collection.",
+        "scannerError": "Fix what the message says, then resume. If it keeps happening, check the camera connection.",
+        "emergencyStopped": "Make sure nothing is stuck in the sorter, then reset the emergency stop.",
+        "piStopped": "The run stopped. Fix what the message says, then start a new run."
       }
     }
   },

@@ -51,7 +51,8 @@ import {
 } from "../constants/webhooks.constant";
 import { isConditionMultiplier } from "../card-condition";
 import { formValidationMessage } from "../form-validation";
-import { PI_HOST_NAME_MAX_LENGTH } from "../constants/pi-link.constant";
+import { PI_HOST_NAME_MAX_LENGTH, PI_SETUP_WIFI_COUNTRY_PATTERN } from "../constants/pi-link.constant";
+import { wifiPasswordSchema, wifiSsidSchema } from "../sorter-wifi";
 import { isPiPairingCode, normalizePiPairingCode } from "../pi-link";
 import type {
   CardCondition,
@@ -163,9 +164,36 @@ export const piHostClaimFormSchema = z.object({
   name: nameSchema(PI_HOST_NAME_MAX_LENGTH),
 });
 
+export const raspberryPiRunFormSchema = z.object({
+  collectionGuid: z.string().min(1, formValidationMessage("collectionRequired")),
+  condition: z.enum(CARD_CONDITIONS as [CardCondition, ...CardCondition[]]),
+  autoFeed: z.boolean(),
+});
+
 export const piHostNameFormSchema = z.object({
   name: nameSchema(PI_HOST_NAME_MAX_LENGTH),
 });
+
+export const piHostSetupFormSchema = z
+  .object({
+    name: nameSchema(PI_HOST_NAME_MAX_LENGTH),
+    wifiName: wifiSsidSchema,
+    wifiPassword: wifiPasswordSchema,
+    wifiCountry: z
+      .string()
+      .transform((value) => value.trim().toUpperCase())
+      .refine((value) => PI_SETUP_WIFI_COUNTRY_PATTERN.test(value), formValidationMessage("wifiCountryInvalid")),
+  })
+  .superRefine((values, context) => {
+    if (!values.wifiName && values.wifiPassword)
+      context.addIssue({ code: "custom", path: ["wifiName"], message: formValidationMessage("wifiSsidRequired") });
+    if (values.wifiName && !values.wifiPassword)
+      context.addIssue({
+        code: "custom",
+        path: ["wifiPassword"],
+        message: formValidationMessage("wifiPasswordRequired"),
+      });
+  });
 
 export const syncApiKeyFormSchema = z.object({
   name: nameSchema(API_KEY_NAME_MAX_LENGTH),
@@ -497,6 +525,9 @@ export type PresetDetailsFormValues = z.infer<typeof presetDetailsFormSchema>;
 export type PiHostClaimFormInput = z.input<typeof piHostClaimFormSchema>;
 export type PiHostClaimFormValues = z.output<typeof piHostClaimFormSchema>;
 export type PiHostNameFormValues = z.infer<typeof piHostNameFormSchema>;
+export type RaspberryPiRunFormValues = z.infer<typeof raspberryPiRunFormSchema>;
+export type PiHostSetupFormInput = z.input<typeof piHostSetupFormSchema>;
+export type PiHostSetupFormValues = z.output<typeof piHostSetupFormSchema>;
 
 export const deleteAccountPasswordSchema = (requiresPassword: boolean) =>
   z.object({

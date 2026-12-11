@@ -244,7 +244,7 @@
       "orderSort": "Tri par RI : répartissez les cartes d'une facture TCGplayer Direct (RI) dans vos bacs, dans l'ordre du bordereau",
       "repacks": "Créer des repacks : chaque bac remplit son propre pack à partir des créneaux que vous définissez",
       "customSounds": "Sons personnalisés : importez vos propres clips à jouer quand des cartes correspondantes sont triées",
-      "fleetHealth": "Santé du parc : consultez l'état de chaque trieuse, les cartes depuis le dernier entretien et l'historique des alertes, et définissez les intervalles d'entretien",
+      "fleetHealth": "Santé du parc : consultez l'état de chaque trieuse, ses cartes triées et l'historique des alertes",
       "storage": "Emplacements de rangement : notez dans quelle boîte et à quelle place se trouve chaque carte, remplissez les boîtes directement depuis vos bacs, partagez une boîte par lien et cherchez dans toutes",
       "apiAccess": "Accès API et webhooks : votre boutique en ligne retrouve la boîte et la position de chaque carte, et vous êtes prévenu quand des cartes sont scannées ou rangées ou qu'un trieur a besoin d'attention",
       "businessTools": "Achat et vente : racheter des collections avec des offres en direct et un reçu, fixer vos prix avec des règles de prix, préparer les commandes depuis vos boîtes, réserver des cartes pour vos clients, publier des catalogues de boutique, et suivre coûts d'achat et marges",

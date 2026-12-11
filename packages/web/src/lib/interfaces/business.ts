@@ -20,7 +20,6 @@ import type {
   BusinessOverview,
   BusinessSettingsDraftValues,
   AccuracyCheckStatus,
-  DeviceHealth,
   FulfilmentOrder,
   FulfilmentOrderDetail,
   FulfilmentOrderStatus,
@@ -534,11 +533,6 @@ export interface SpotCheckRunnerProps {
   onClose: () => void;
 }
 
-export interface ServiceIntervalDialogProps {
-  device: DeviceHealth | null;
-  onOpenChange: (open: boolean) => void;
-}
-
 export type BusinessView = (typeof BUSINESS_SECTION_VIEWS)[number];
 
 export type BusinessOverviewView = (typeof BUSINESS_OVERVIEW_VIEWS)[number];
@@ -816,4 +810,8 @@ export interface AssignedToMeToggleProps {
 export interface MarketplacePriceUpdateRowProps {
   update: MarketplacePriceUpdate;
   currency: string;
+}
+
+export interface FleetHealthPanelProps {
+  showsDevices: boolean;
 }

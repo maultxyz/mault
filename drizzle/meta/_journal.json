@@ -1891,6 +1891,20 @@
       "when": 1796962737767,
       "tag": "0269_illegal_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 270,
+      "version": "7",
+      "when": 1796970239340,
+      "tag": "0270_youthful_darkstar",
+      "breakpoints": true
+    },
+    {
+      "idx": 271,
+      "version": "7",
+      "when": 1797010280955,
+      "tag": "0271_pi_host_setup_codes",
+      "breakpoints": true
     }
   ]
 }

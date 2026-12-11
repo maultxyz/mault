@@ -28,7 +28,7 @@ async function storefrontRootPreviewRequest(
   const storefront = await resolveOrgStorefront(storefrontHost);
   const rootPath = storefront?.shopCatalogGuid
     ? shopCatalogPath(storefront.shopCatalogGuid, null)
-    : storefront
+    : storefront?.handle
       ? orgProfilePath(storefront.handle)
       : null;
   const request = rootPath ? parseSharePreviewPath(rootPath) : null;

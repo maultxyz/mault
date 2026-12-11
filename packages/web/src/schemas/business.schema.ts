@@ -2,8 +2,6 @@ import {
   businessMoneySchema,
   CARD_CONDITIONS,
   CSV_IMPORT_NAME_MAX_LENGTH,
-  DEVICE_MAINTENANCE_INTERVAL_MAX,
-  DEVICE_MAINTENANCE_INTERVAL_MIN,
   formValidationMessage,
   ORDER_LINE_QUANTITY_MAX,
   ORDER_LINES_MAX,
@@ -112,21 +110,3 @@ export const accuracyCheckSchema = z.object({
 });
 
 export type AccuracyCheckFormValues = z.infer<typeof accuracyCheckSchema>;
-
-export const serviceIntervalSchema = z.object({
-  enabled: z.boolean(),
-  interval: z
-    .number({ message: formValidationMessage("cardCountRequired") })
-    .int(formValidationMessage("wholeNumber"))
-    .min(
-      DEVICE_MAINTENANCE_INTERVAL_MIN,
-      formValidationMessage("atLeast", { min: DEVICE_MAINTENANCE_INTERVAL_MIN }),
-    )
-    .max(
-      DEVICE_MAINTENANCE_INTERVAL_MAX,
-      formValidationMessage("atMost", { max: DEVICE_MAINTENANCE_INTERVAL_MAX }),
-    ),
-});
-
-export type ServiceIntervalFormValues = z.infer<typeof serviceIntervalSchema>;
-

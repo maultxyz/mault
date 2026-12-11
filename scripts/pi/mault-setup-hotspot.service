@@ -1,0 +1,15 @@
+[Unit]
+Description=Mault setup Wi-Fi network when the board starts without a network
+After=NetworkManager.service mault-boot-config.service nginx.service
+Wants=NetworkManager.service
+ConditionPathExists=/usr/bin/nmcli
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I /usr/local/lib/mault/setup-hotspot.py
+PrivateTmp=yes
+ProtectHome=yes
+StandardOutput=journal+console
+
+[Install]
+WantedBy=multi-user.target

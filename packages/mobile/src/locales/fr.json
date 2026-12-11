@@ -1455,6 +1455,14 @@
       "title_other": "{{count}} cartes en vente ont besoin d'un nouveau prix",
       "description": "Leur prix de vente a changé depuis l'envoi à une marketplace. Envoie les nouveaux prix pour garder tes annonces à jour.",
       "open": "Ouvre les mises à jour de prix"
+    },
+    "raspberryPi": {
+      "attention": "{{name}} a besoin de vous",
+      "stopping": "{{name}} s'arrête",
+      "sorting": "{{name}} trie",
+      "paused": "{{name}} est en pause",
+      "progress_one": "{{count}} carte pendant ce tri",
+      "progress_other": "{{count}} cartes pendant ce tri"
     }
   },
   "collection": {
@@ -1936,6 +1944,8 @@
     "value": "Valeur",
     "selectPlaceholder": "Sélectionner...",
     "noFieldMatches": "Aucun champ correspondant",
+    "deprecatedField": "Obsolète",
+    "deprecatedFieldHint": "Ce champ est obsolète. Cette règle continue de fonctionner, mais les nouvelles conditions ne peuvent pas l'utiliser. Choisissez un autre champ pour le remplacer.",
     "rulesLabel": "Règles",
     "rulesDescription": "Les cartes qui correspondent vont dans ce bac.",
     "overrideLabel": "Règles prioritaires",
@@ -2317,13 +2327,6 @@
   },
   "calibration": {
     "rollerCleaning": {
-      "servicePrompt": {
-        "title": "Marquer {{name}} comme entretenue ?",
-        "description": "Cela réinitialise son rappel d’entretien dans État des trieuses : le décompte de cartes repart de maintenant.",
-        "confirm": "Marquer comme entretenue",
-        "cancel": "Pas maintenant",
-        "failed": "Impossible d’enregistrer l’entretien. Réessayez."
-      },
       "start": "Nettoyer les rouleaux",
       "stop": "Arrêter les rouleaux",
       "activeTitle": "Les rouleaux tournent",
@@ -3209,7 +3212,7 @@
           "stored": "Un bac a été rangé dans un emplacement. Inclut la boîte et la position de chaque carte."
         },
         "sorter": {
-          "alert": "Une trieuse a eu un bourrage ou une erreur, a redémarré, a perdu sa connexion ou doit être entretenue."
+          "alert": "Une trieuse a eu un bourrage ou une erreur, a redémarré ou a perdu sa connexion."
         }
       },
       "empty": "Aucun webhook pour l'instant.",
@@ -3672,24 +3675,24 @@
     "orgProfile": {
       "domains": {
         "heading": "Domaines",
-        "description": "Donnez à votre page de profil sa propre adresse web.",
+        "description": "Donnez à votre organisation sa propre adresse web.",
         "planLocked": "Les domaines personnalisés sont inclus dans l'offre Business.",
         "subdomain": {
           "heading": "Adresse Mault",
-          "notPublished": "Publiez votre page de profil pour activer votre sous-domaine.",
+          "notReady": "Votre adresse Mault n'est pas encore prête. Réessayez dans un instant.",
           "label": "Sous-domaine",
           "description": "Il reprend le nom de votre organisation. Vous pouvez le modifier, mais les liens avec l'ancienne adresse ne fonctionneront plus.",
           "preview": "Votre adresse : {{hostname}}",
           "save": "Enregistrer",
           "saved": "Sous-domaine enregistré.",
-          "saveFailed": "Impossible d'enregistrer le sous-domaine. Enregistrez d'abord votre page de profil, puis réessayez.",
+          "saveFailed": "Impossible d'enregistrer le sous-domaine. Réessayez.",
           "taken": "Ce sous-domaine est déjà pris."
         },
         "catalog": {
           "label": "Affiché sur votre domaine",
           "profileOption": "Page de profil",
-          "description": "Choisissez un catalogue public à ouvrir sur votre domaine. Votre page de profil se trouve alors à /@handle.",
-          "noPublicCatalogs": "Rendez un catalogue public pour l'afficher sur votre domaine. En attendant, votre domaine affiche votre page de profil.",
+          "description": "Choisissez un catalogue public à ouvrir sur votre domaine. Votre page de profil, si elle est publiée, se trouve alors à /@handle.",
+          "noPublicCatalogs": "Rendez un catalogue public pour l'afficher sur votre domaine. En attendant, votre domaine affiche votre page de profil, ou une page « bientôt disponible » si elle n'est pas publiée.",
           "save": "Enregistrer",
           "saved": "Enregistré.",
           "saveFailed": "Impossible d'enregistrer. Le catalogue n'est peut-être plus public."
@@ -3700,14 +3703,14 @@
           "placeholder": "shop.example.com",
           "description": "Utilisez un domaine qui vous appartient, comme shop.samplecardstore.com. Vous ajoutez un enregistrement DNS chez votre fournisseur de domaine.",
           "rootDomainNote": "{{hostname}} est un domaine racine. Saisissez @ comme nom de l'enregistrement. Tous les fournisseurs DNS n'acceptent pas un enregistrement de type CNAME ici : cherchez CNAME flattening, ALIAS ou ANAME. Si le vôtre ne le permet pas, ajoutez plutôt www.{{hostname}} et redirigez {{hostname}} vers celui-ci chez votre fournisseur.",
-          "publishFirst": "Publiez votre page de profil avant d'ajouter un domaine.",
+          "notReady": "Votre adresse Mault doit être prête avant d'ajouter un domaine.",
           "add": "Ajouter le domaine",
           "added": "Domaine ajouté. Ajoutez les enregistrements DNS pour le connecter.",
           "check": "Vérifier à nouveau",
           "remove": "Retirer le domaine",
           "removed": "Domaine retiré.",
           "removeTitle": "Retirer ce domaine ?",
-          "removeDescription": "{{hostname}} n'affichera plus votre page de profil. Vous pourrez l'ajouter de nouveau plus tard.",
+          "removeDescription": "{{hostname}} n'affichera plus vos pages. Vous pourrez l'ajouter de nouveau plus tard.",
           "cancel": "Annuler",
           "recordsLabel": "Enregistrements DNS à ajouter",
           "recordsIntro": "Faites pointer {{hostname}} vers Mault en ajoutant ces enregistrements chez votre fournisseur de domaine.",
@@ -3991,11 +3994,12 @@
       "heading": "Raspberry Pi associés",
       "description": "Un Pi associé enregistre les cartes qu'il scanne dans cette organisation. Lancez ses scans depuis Trier sur un ordinateur.",
       "link": "Associer un Raspberry Pi",
+      "linkWithCode": "Associer avec un code",
       "linkTitle": "Associer un Raspberry Pi",
       "linkDescription": "Allumez le Pi et configurez-le avec Mault. Il affiche un code de 8 caractères : saisissez-le ici.",
       "codeLabel": "Code affiché sur le Pi",
       "codePlaceholder": "ABCD-2345",
-      "codeDescription": "Exécutez sudo mault link sur le Pi pour revoir le code.",
+      "codeDescription": "Ouvrez http://mault.local sur le réseau du Pi pour revoir son code.",
       "nameLabel": "Nom",
       "namePlaceholder": "Trieur de l'atelier",
       "linked": "Raspberry Pi associé",
@@ -4048,7 +4052,39 @@
         "retry": "Réessayer",
         "started": "Mise à jour lancée",
         "failedToStart": "Impossible de lancer la mise à jour."
-      }
+      },
+      "setup": {
+        "open": "Configurer un Raspberry Pi",
+        "title": "Configurer un Raspberry Pi",
+        "description": "Mault prépare un fichier de configuration pour la carte SD du Pi. Le Pi rejoint votre Wi-Fi et s'associe tout seul à cette organisation, sans code à saisir.",
+        "emptyDescription": "Configurez-en un ici : Mault prépare un fichier de configuration et le Pi s'associe tout seul.",
+        "wifiNameLabel": "Réseau Wi-Fi",
+        "wifiNameDescription": "Laissez vide si le Pi utilise un câble Ethernet.",
+        "wifiPasswordLabel": "Mot de passe Wi-Fi",
+        "wifiPasswordDescription": "Il va uniquement dans le fichier de configuration sur cet appareil, jamais chez Mault.",
+        "wifiCountryLabel": "Pays",
+        "wifiCountryDescription": "Code à deux lettres du pays où se trouve le Pi, par exemple FR, BE, CH ou CA.",
+        "create": "Préparer le fichier",
+        "createFailed": "Impossible de créer un code de configuration.",
+        "stepImage": "Téléchargez l'image de carte SD Mault et écrivez-la sur une carte microSD (16 Go ou plus) avec Raspberry Pi Imager. Passez l'écran de personnalisation d'Imager.",
+        "downloadImage": "Télécharger l'image",
+        "getImager": "Obtenir Raspberry Pi Imager",
+        "stepFile": "Enregistrez votre fichier de configuration, puis copiez-le sur le lecteur bootfs de la carte, à la place du fichier {{fileName}} déjà présent.",
+        "downloadFile": "Télécharger le fichier de configuration",
+        "shareFile": "Enregistrer le fichier de configuration",
+        "stepBoot": "Insérez la carte dans le Pi et allumez-le. Le premier démarrage prend quelques minutes, puis le Pi s'associe tout seul et apparaît ici.",
+        "hotspotTitle": "Impossible de copier le fichier ?",
+        "hotspot": "Allumez quand même le Pi. Sans réseau, il ouvre un réseau Wi-Fi nommé {{network}}. Rejoignez-le avec votre téléphone, choisissez votre Wi-Fi et saisissez ce code de configuration.",
+        "codeLabel": "Code de configuration",
+        "copyCode": "Copier le code de configuration",
+        "codeCopied": "Code de configuration copié",
+        "copyFailed": "Impossible de copier le code de configuration.",
+        "codeExpires": "Valable une fois, jusqu'au {{date}}.",
+        "waiting": "En attente de l'association du Pi.",
+        "linked": "{{name}} est associé.",
+        "done": "Terminé"
+      },
+      "startRun": "Lancer un tri"
     },
     "timing": {
       "heading": "Diagnostic des durées de scan",
@@ -4347,6 +4383,8 @@
     "wifiSsidRequired": "Saisis le nom du réseau.",
     "wifiSsidTooLong": "Les noms de réseau font au plus {{max}} octets.",
     "wifiPassword": "Les mots de passe font de {{min}} à {{max}} caractères, ou restent vides pour un réseau ouvert.",
+    "wifiPasswordRequired": "Saisissez le mot de passe Wi-Fi.",
+    "wifiCountryInvalid": "Saisissez le code pays à deux lettres, par exemple FR.",
     "customDomainRequired": "Saisis un domaine.",
     "customDomainInvalid": "Saisis un domaine comme shop.example.com.",
     "subdomainInvalid": "Utilise 3 à 63 lettres minuscules, chiffres et tirets, en commençant et en finissant par une lettre ou un chiffre.",
@@ -4725,7 +4763,7 @@
         },
         "fleetHealth": {
           "label": "Santé du parc",
-          "description": "Le panneau de santé de la page Trieuses : état, cartes depuis le dernier entretien, historique des alertes et intervalles d'entretien. Les alertes de bourrage et de déconnexion restent enregistrées et envoyées dans tous les cas."
+          "description": "Le panneau de santé de la page Trieuses : état, cartes triées et historique des alertes. Les alertes de bourrage et de déconnexion restent enregistrées et envoyées dans tous les cas."
         },
         "longShareLinks": {
           "label": "Liens de suivi plus longs",
@@ -5055,7 +5093,9 @@
         "optionsLabel": "Options",
         "optionsPlaceholder": "commune, rare",
         "missingCountsAsZeroLabel": "Valeur manquante comptée comme 0",
-        "missingCountsAsZeroDescription": "Les cartes sans cette valeur comptent comme 0 dans les règles supérieur à et inférieur à."
+        "missingCountsAsZeroDescription": "Les cartes sans cette valeur comptent comme 0 dans les règles supérieur à et inférieur à.",
+        "deprecatedLabel": "Obsolète",
+        "deprecatedDescription": "Masque ce champ dans les nouvelles règles. Les règles qui l'utilisent déjà continuent de fonctionner."
       },
       "fieldTypes": {
         "string": "Texte",
@@ -6598,7 +6638,53 @@
       "sorterLimit": "Limite de trieuses atteinte",
       "collectionLocked": "La collection est verrouillée",
       "scannerError": "Erreur de caméra",
-      "emergencyStopped": "Arrêt d'urgence"
+      "emergencyStopped": "Arrêt d'urgence",
+      "howToFix": {
+        "jam": "Ouvrez le module, retirez la carte coincée, puis reprenez.",
+        "hopperEmpty": "Ajoutez des cartes dans le chargeur, puis reprenez.",
+        "feederError": "Vérifiez que les cartes sont bien à plat dans le chargeur et que la roue d'alimentation tourne librement, puis reprenez.",
+        "noCardDetected": "Vérifiez que le chargeur contient des cartes et que rien ne bloque le passage vers la caméra, puis reprenez.",
+        "cardStuckInModuleOne": "Retirez la carte du module 1, puis reprenez.",
+        "sorterNotResponding": "Vérifiez l'alimentation de la trieuse et sa connexion par câble ou Bluetooth, puis reprenez.",
+        "routingFailed": "Trouvez où la carte s'est arrêtée, placez-la à la main dans le bon bac, puis reprenez.",
+        "binLimit": "Videz le bac plein, puis reprenez.",
+        "binsFull": "Videz les bacs pleins, puis reprenez.",
+        "packsComplete": "Tous les paquets sont terminés. Retirez-les pour commencer les suivants.",
+        "orderSortNotOnList": "Retirez cette carte du bac, mettez-la de côté, puis reprenez.",
+        "orderSortExtraCopy": "Retirez l'exemplaire en trop du bac, puis reprenez.",
+        "saveFailed": "Vérifiez la connexion Internet, puis reprenez.",
+        "scanLimit": "La limite de scans du jour est atteinte. Le tri pourra continuer demain.",
+        "sorterLimit": "Déconnectez une autre trieuse pour continuer à trier avec celle-ci.",
+        "collectionLocked": "Un autre appareil scanne dans cette collection. Arrêtez-le là-bas ou choisissez une autre collection.",
+        "scannerError": "Corrigez ce qu'indique le message, puis reprenez. Si cela se reproduit, vérifiez la connexion de la caméra.",
+        "emergencyStopped": "Vérifiez que rien n'est coincé dans la trieuse, puis réinitialisez l'arrêt d'urgence."
+      }
+    },
+    "hub": {
+      "status": {
+        "offline": "Hors ligne",
+        "updating": "Mise à jour",
+        "attention": "Intervention requise",
+        "stopping": "Arrêt en cours",
+        "sorting": "Tri en cours",
+        "paused": "En pause",
+        "idle": "Prête"
+      },
+      "offlineHint": "Vérifiez son alimentation et son réseau.",
+      "idleHint": "Prête pour un tri.",
+      "cardsPerMinute": "{{rate}} cartes/min",
+      "open": "Ouvrir {{name}}",
+      "cameraOffline": "La caméra s'affiche dès que le Pi est de nouveau en ligne",
+      "run": {
+        "title": "Lancer un tri sur {{name}}",
+        "description": "Le Pi charge et trie les cartes tout seul. Vous pouvez le suivre et l'arrêter d'ici.",
+        "start": "Lancer",
+        "collectionLabel": "Collection",
+        "collectionPlaceholder": "Choisir une collection",
+        "collectionDescription": "Les cartes sont enregistrées ici et triées selon son préréglage actif.",
+        "conditionLabel": "État",
+        "autoFeedLabel": "Charger automatiquement la carte suivante"
+      }
     }
   },
   "featureHighlights": {

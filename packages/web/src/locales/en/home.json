@@ -136,5 +136,13 @@
     "title_one": "{{count}} listed card needs a new price",
     "title_other": "{{count}} listed cards need a new price",
     "description": "Their sell price changed since it was sent to a marketplace. Send the new prices to keep your listings current."
+  },
+  "raspberryPi": {
+    "attention": "{{name}} needs you",
+    "stopping": "{{name}} is stopping",
+    "sorting": "{{name}} is sorting",
+    "paused": "{{name}} is paused",
+    "progress_one": "{{count}} card this run",
+    "progress_other": "{{count}} cards this run"
   }
 }

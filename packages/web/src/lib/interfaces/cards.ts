@@ -404,12 +404,16 @@ export interface PendingScanCard {
   scanId: string;
   collectionGuid: string;
   card: PlayingCardWithDistance;
+  finish?: CardFinish;
+  condition?: CardCondition;
   status: PendingScanCardStatus;
   savedAt?: number;
 }
 
 export interface PendingScanCardItemProps {
   card: PlayingCardWithDistance;
+  finish?: CardFinish;
+  condition?: CardCondition;
 }
 
 export interface AddCardButtonGroupProps {

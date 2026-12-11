@@ -74,9 +74,6 @@
       "title": "Avant de commencer",
       "description": "Ce qu'il faut avoir sous la main.",
       "steps": {
-        "maultAccount": {
-          "text": "Un compte Mault sur <code>mault.xyz</code> où vous êtes propriétaire ou admin de l'organisation dans laquelle la trieuse scanne."
-        },
         "docker": {
           "text": "Docker avec Compose v2. Cette commande doit afficher une version."
         },
@@ -92,17 +89,35 @@
         "node": {
           "text": "Node.js, Git et pnpm sur n'importe quelle machine, pour les migrations Neon. Corepack installe la bonne version de pnpm."
         },
+        "piBoard": {
+          "text": "Un Raspberry Pi 4 ou 5. Une autre carte arm64 sous un système 64 bits basé sur Debian fonctionne aussi, comme un Orange Pi Zero 4."
+        },
+        "piCard": {
+          "text": "Pour l'image Raspberry Pi : une carte microSD de 16 Go ou plus et Raspberry Pi Imager sur ton ordinateur. Les autres cartes utilisent plutôt la commande d'installation."
+        },
+        "piWebcam": {
+          "text": "Une webcam USB branchée sur la carte. C'est la caméra du scanner, donc les navigateurs n'ont jamais besoin d'accès à la caméra."
+        },
+        "piSorterGpio": {
+          "text": "Le pilote de servos PCA9685 et les capteurs de ta trieuse câblés sur le connecteur GPIO/I2C de la carte. Aucun firmware Arduino ou ESP32 n'est nécessaire."
+        },
+        "piSorterUsb": {
+          "text": "Une trieuse Arduino ou ESP32 avec le firmware Mault, relié à la carte en USB ou en Bluetooth. Le Bluetooth demande un adaptateur BLE sur la carte."
+        },
+        "piNetwork": {
+          "text": "Ethernet ou Wi-Fi avec accès à Internet pour les données de cartes et les mises à jour. Le téléphone ou l'ordinateur utilisé pour la configuration doit être sur le même réseau pour ouvrir <code>mault.local</code>."
+        },
+        "maultAccount": {
+          "text": "Un compte Mault sur <code>mault.xyz</code> où vous êtes propriétaire ou admin de l'organisation dans laquelle la trieuse scanne."
+        },
+        "piSsh": {
+          "text": "Facultatif : un client SSH pour les commandes <code>sudo mault</code> à la fin de ce guide. Un navigateur suffit pour démarrer."
+        },
         "huggingface": {
           "text": "Un accès sortant à <code>huggingface.co</code> pour le modèle du scanner. Autorise-le dans les bloqueurs DNS comme Pi-hole."
         },
         "domain": {
           "text": "Facultatif : un domaine et un proxy inverse HTTPS pour un accès depuis l'extérieur de ton réseau."
-        },
-        "piSystem": {
-          "text": "Utilisez un Raspberry Pi 4 ou 5 avec une carte microSD d'au moins 16 Go, ou une autre carte arm64 avec un système 64 bits basé sur Debian (comme l'Orange Pi Zero 4). Pour l'image Raspberry Pi, installez Raspberry Pi Imager sur votre ordinateur."
-        },
-        "piHardware": {
-          "text": "Branchez une webcam USB sur la carte et préparez votre trieuse : câblage GPIO/I2C pour le contrôle direct, ou un Arduino/ESP32 avec un firmware Mault compatible pour l'USB ou le Bluetooth. Le Bluetooth nécessite aussi un adaptateur BLE sur la carte. La carte a besoin d'un accès Internet pour les données des cartes et les mises à jour."
         }
       }
     },
@@ -338,11 +353,11 @@
       "steps": {
         "flash": {
           "text": "Téléchargez <code>mault-pi.img.xz</code> depuis la dernière version Pi et flashez-le sur la carte microSD avec Raspberry Pi Imager. Imager ne propose pas de personnalisation de l'OS pour cette image, passez cet écran.",
-          "note": "Ethernet fonctionne sans configuration. La connexion, SSH et le Wi-Fi viennent du fichier de l'étape suivante."
+          "note": "Ethernet fonctionne sans configuration. La connexion, SSH et le Wi-Fi viennent du fichier de l'étape suivante. Une fois associée, la carte installe d'elle-même la dernière version de Mault."
         },
         "config": {
           "text": "Avant le premier démarrage, ouvrez le lecteur <code>bootfs</code> de la carte sur n'importe quel ordinateur et remplissez <code>mault-config.txt</code>. Gardez <code>hosting=mault.xyz</code>, puis ajoutez vos informations Wi-Fi et, si vous le souhaitez, un nom d'utilisateur et un mot de passe avec <code>ssh=yes</code> pour l'accès au terminal.",
-          "note": "En Ethernet, vous pouvez passer cette étape : l'association ne demande qu'un navigateur. Choisissez n'importe quel nom d'utilisateur sauf mault-service. La carte applique le fichier à chaque démarrage et en efface les mots de passe."
+          "note": "En Ethernet, vous pouvez passer cette étape : l'association ne demande qu'un navigateur. Impossible de modifier le fichier ? Passez aussi cette étape : une carte qui démarre sans réseau ouvre un réseau Wi-Fi nommé Mault-Setup-XXXX. Rejoignez-le avec votre téléphone et choisissez votre Wi-Fi. Choisissez n'importe quel nom d'utilisateur sauf mault-service. La carte applique le fichier à chaque démarrage et en efface les mots de passe."
         },
         "boot": {
           "text": "Insérez la carte dans le Pi et allumez-le. Le premier démarrage prend quelques minutes. Si un pilote de servos PCA9685 répond sur le connecteur I2C, Mault contrôle la trieuse directement (GPIO) ; sinon il attend une trieuse USB ou Bluetooth.",
@@ -396,7 +411,7 @@
     "linkedMaintain": {
       "label": "Maintenance",
       "title": "Mettre à jour et entretenir la carte",
-      "description": "Les propriétaires et admins mettent la carte à jour depuis Mault. La commande mault s'occupe du reste en SSH.",
+      "description": "Les propriétaires et admins mettent la carte à jour depuis Mault. La commande mault s'occupe du reste en SSH. Toutes les commandes sont listées dans Commandes, à la fin de ce guide.",
       "steps": {
         "update": {
           "text": "Quand Paramètres, Raspberry Pi indique une mise à jour pour la carte, arrêtez son scan et choisissez Mettre à jour. En SSH, cette commande fait la même chose.",
@@ -412,9 +427,6 @@
         "selfHost": {
           "text": "Pour garder plutôt les cartes et les comptes sur la carte, passez-la en auto-hébergement.",
           "note": "Les cartes déjà dans votre compte Mault y restent. sudo mault hosting mault.xyz revient en arrière."
-        },
-        "logs": {
-          "text": "En cas d'échec au démarrage, à l'association ou au scan, consultez le journal."
         }
       }
     },
@@ -425,7 +437,7 @@
       "steps": {
         "flash": {
           "text": "Téléchargez <code>mault-pi.img.xz</code> depuis la dernière version Pi et écrivez-la sur la carte microSD avec Raspberry Pi Imager. Imager ne propose pas de personnalisation de l'OS pour cette image : passez cet écran.",
-          "note": "L'Ethernet fonctionne sans configuration. La connexion, SSH et le Wi-Fi viennent du fichier de l'étape suivante. L'image est reconstruite chaque semaine : mettez Mault à jour après le premier démarrage, avec Mettre à jour Mault dans l'application ou sudo mault update."
+          "note": "L'Ethernet fonctionne sans configuration. La connexion, SSH et le Wi-Fi viennent du fichier de l'étape suivante. L'image est construite à chaque version. Si Mault propose une mise à jour plus tard, utilisez Mettre à jour Mault dans l'application ou sudo mault update."
         },
         "config": {
           "text": "Avant le premier démarrage, ouvrez le lecteur <code>bootfs</code> de la carte sur n'importe quel ordinateur et remplissez <code>mault-config.txt</code> : <code>hosting=self</code> pour garder les cartes sur cette carte, un nom d'utilisateur et un mot de passe pour un compte administrateur, <code>ssh=yes</code> pour un accès au terminal et vos informations Wi-Fi.",
@@ -490,7 +502,7 @@
     "piMaintain": {
       "label": "Maintenance",
       "title": "Mettre à jour et entretenir la carte",
-      "description": "Les admins peuvent mettre à jour depuis la bannière de l'application. Tout le reste passe par la commande mault en SSH.",
+      "description": "Les admins peuvent mettre à jour depuis la bannière de l'application. Tout le reste passe par la commande mault en SSH. Toutes les commandes sont listées dans Commandes, à la fin de ce guide.",
       "steps": {
         "update": {
           "text": "Terminez les scans, déconnectez la trieuse et arrêtez les synchronisations de la base de données, puis choisissez « Mettre à jour Mault » dans l'application ou lancez cette commande. Elle télécharge la nouvelle version, redémarre Mault et migre la base de données. Actualisez vos navigateurs une fois terminé.",
@@ -510,18 +522,68 @@
         "backup": {
           "text": "Sauvegardez Postgres régulièrement.",
           "note": "Conservez aussi des copies sécurisées de /var/lib/mault/.env et, en mode direct, de /var/lib/mault/.pi-controller/calibration.json."
-        },
-        "logs": {
-          "text": "En cas d'échec au démarrage ou pendant un scan, consultez le journal de l'API."
-        },
-        "automatic": {
-          "text": "Mault démarre automatiquement quand la carte s'allume ou redémarre ; vous n'avez normalement pas besoin des commandes de démarrage et d'arrêt ci-dessous."
-        },
-        "start": {
-          "text": "Démarrez Mault manuellement si nécessaire."
-        },
-        "stop": {
-          "text": "Pour arrêter Mault, terminez d'abord tout scan, puis lancez cette commande."
+        }
+      }
+    }
+  },
+  "commands": {
+    "label": "Commandes",
+    "title": "Commandes sur la carte",
+    "description": "Connecte-toi en SSH avec le nom d'utilisateur de <code>mault-config.txt</code>, par exemple <code>ssh username@mault.local</code>, puis lance ces commandes. Seules les commandes adaptées à ta configuration sont listées.",
+    "groups": {
+      "check": {
+        "title": "Vérifier Mault",
+        "commands": {
+          "status": "Affiche la version installée et l'état de chaque service Mault.",
+          "urls": "Liste les adresses pour ouvrir Mault sur ce réseau.",
+          "version": "Affiche seulement la version installée.",
+          "link": "Affiche le code d'association, ou l'état de l'association une fois la carte associée.",
+          "help": "Liste toutes les commandes <code>mault</code>."
+        }
+      },
+      "logs": {
+        "title": "Journaux",
+        "commands": {
+          "api": "Les 200 dernières lignes du journal de l'API : problèmes au démarrage, au scan et avec la trieuse.",
+          "camera": "État et sortie récente de l'assistant caméra, qui contrôle la webcam USB.",
+          "controller": "État et sortie récente du contrôleur de trieuse GPIO/I2C.",
+          "update": "Le journal des mises à jour, retours automatiques compris.",
+          "setup": "La sortie de la configuration au premier démarrage, si la carte ne l'a jamais terminée."
+        }
+      },
+      "services": {
+        "title": "Démarrer et arrêter",
+        "commands": {
+          "start": "Démarre Mault et affiche les adresses pour l'ouvrir. Mault démarre déjà tout seul au démarrage de la carte.",
+          "stop": "Arrête Mault jusqu'au prochain démarrage. Termine d'abord tout scan en cours.",
+          "restart": "Redémarre les services Mault, par exemple après avoir branché une autre webcam.",
+          "reboot": "Redémarre toute la carte, par exemple quand l'app le demande après une mise à jour du système. Attends qu'aucun scan ne tourne."
+        }
+      },
+      "updates": {
+        "title": "Mises à jour",
+        "commands": {
+          "update": "Installe la dernière version, comme Mettre à jour dans l'app. Termine le scan et déconnecte la trieuse avant. Si la nouvelle version ne démarre pas, la carte revient à la précédente.",
+          "bundle": "Installe plutôt un paquet de version téléchargé depuis la page des versions Pi.",
+          "osUpdates": "Active les mises à jour de sécurité quotidiennes et automatiques du système. Les nouvelles installations les ont déjà."
+        }
+      },
+      "change": {
+        "title": "Modifier la configuration",
+        "commands": {
+          "sorterUsb": "Utiliser une trieuse Arduino ou ESP32 reliée en USB ou en Bluetooth.",
+          "sorterBuiltin": "Piloter la trieuse directement en GPIO/I2C. Termine la commande par <code>raspberry-pi</code> ou <code>orange-pi-zero4</code> selon ta carte.",
+          "hostingSelf": "Garder les cartes et les comptes sur cette carte plutôt que dans ton compte Mault. Les cartes déjà scannées restent dans ton compte.",
+          "hostingLinked": "Associer plutôt cette carte à ton compte Mault sur mault.xyz. Les cartes déjà scannées restent dans la base de données de cette carte.",
+          "linkWait": "Attend jusqu'à 30 secondes un code d'association, par exemple juste après un redémarrage."
+        }
+      },
+      "data": {
+        "title": "Prix et données",
+        "commands": {
+          "prices": "Récupère les prix des cartes tout de suite. Ils se synchronisent aussi chaque jour à 04:00, donc lance cette commande seulement après ta première synchronisation de jeu.",
+          "priceTimer": "Affiche quand la prochaine synchronisation quotidienne des prix aura lieu.",
+          "backup": "Enregistre la base de données de la carte (comptes, collections et cartes) dans un fichier. Copie-le hors de la carte avec <code>/var/lib/mault/.env</code>."
         }
       }
     }

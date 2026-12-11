@@ -51,7 +51,6 @@ export const BOARD_INFO: Record<BoardType, BoardInfo> = {
     usbCableName: "USB-A-to-USB-C cable",
     i2cSda: "SDA",
     i2cScl: "SCL",
-    wiringDiagramSrc: "/instructions/wiring_diagram.png",
   },
   esp32: {
     displayName: "ESP32-S3-WROOM-1",
@@ -62,7 +61,6 @@ export const BOARD_INFO: Record<BoardType, BoardInfo> = {
     usbCableName: "USB-A-to-USB-C cable",
     i2cSda: "GPIO8",
     i2cScl: "GPIO9",
-    wiringDiagramSrc: "/instructions/wiring_diagram_esp32.png",
   },
   "raspberry-pi": {
     displayName: "Raspberry Pi",
@@ -75,7 +73,6 @@ export const BOARD_INFO: Record<BoardType, BoardInfo> = {
     usbCableName: "USB power cable",
     i2cSda: "SDA · 3",
     i2cScl: "SCL · 5",
-    wiringDiagramSrc: "/instructions/wiring_diagram_raspberry.png",
   },
   "orange-pi-zero4": {
     displayName: "Orange Pi Zero 4",
@@ -88,7 +85,6 @@ export const BOARD_INFO: Record<BoardType, BoardInfo> = {
     usbCableName: "USB power cable",
     i2cSda: "SDA · 3",
     i2cScl: "SCL · 5",
-    wiringDiagramSrc: "/instructions/wiring_diagram_orange.png",
   },
 };
 

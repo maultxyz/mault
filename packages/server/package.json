@@ -20,6 +20,7 @@
     "calibrate:ocr-regions": "tsx --env-file ../../.env scripts/calibrate-ocr-regions.ts",
     "seed:intake-lot": "tsx --env-file ../../.env scripts/seed-intake-lot.ts",
     "seed:demo-org": "tsx --env-file ../../.env scripts/seed-demo-org.ts",
+    "assign-org-subdomains": "tsx --env-file ../../.env scripts/assign-org-subdomains.ts",
     "clean:dev-db": "tsx --env-file ../../.env scripts/clean-dev-database.ts"
   },
   "dependencies": {

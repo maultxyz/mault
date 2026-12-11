@@ -23,7 +23,11 @@ export const publicOrgStorefrontRoute = new Hono<AppEnv>().get("/org-storefront"
   const result: Result<OrgStorefrontHost> = {
     success: true,
     message: "Found.",
-    data: { handle: storefront.handle, shopCatalogGuid: storefront.shopCatalogGuid },
+    data: {
+      name: storefront.name,
+      handle: storefront.handle,
+      shopCatalogGuid: storefront.shopCatalogGuid,
+    },
   };
   return c.json(result);
 });

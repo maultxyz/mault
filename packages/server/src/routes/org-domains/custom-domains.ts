@@ -31,12 +31,12 @@ import {
   isCustomDomainAllowed,
   isCustomDomainUsedByOtherOrg,
   isOrgDomainsEnabled,
+  ensureOrgSubdomain,
   loadOrgCustomDomainRows,
   loadOrgDomainSettings,
   orgCustomDomainsConfigured,
   orgSubdomainHostnameOf,
 } from "../../lib/org-domains";
-import { findOrgProfileRow } from "../../lib/org-profiles";
 import { orgHasFeature } from "../../lib/plan-config";
 import {
   isPlatformStaff,
@@ -88,7 +88,7 @@ async function customDomainAccessFailure(
 async function loadCustomDomainContext(c: Context<AppEnv>) {
   const orgId = c.get("orgId");
   return authQuery(c.get("jwtClaims"), async (tx) => ({
-    profile: await findOrgProfileRow(tx, orgId),
+    site: await ensureOrgSubdomain(tx, orgId),
     domains: await loadOrgCustomDomainRows(tx, orgId),
     hasPlanFeature: await orgHasFeature(tx, orgId, "businessTools"),
   }));
@@ -114,8 +114,8 @@ export const orgCustomDomainRouter = new Hono<AppEnv>()
     }
     const hostname = input.data.hostname;
     const orgId = c.get("orgId");
-    const { profile, domains, hasPlanFeature } = await loadCustomDomainContext(c);
-    if (!profile?.isPublished || !orgSubdomainHostnameOf(profile)) {
+    const { site, domains, hasPlanFeature } = await loadCustomDomainContext(c);
+    if (!orgSubdomainHostnameOf(site)) {
       return customDomainFailure(c, "unavailable");
     }
     if (!hasPlanFeature) return customDomainFailure(c, "planLocked");
@@ -147,7 +147,7 @@ export const orgCustomDomainRouter = new Hono<AppEnv>()
         action: ORG_CUSTOM_DOMAIN_AUDIT_ACTIONS.added,
         after: { hostname },
       });
-      return loadOrgDomainSettings(tx, orgId, profile, true);
+      return loadOrgDomainSettings(tx, orgId, site, true);
     });
     return respondWithSettings(c, data, "Domain added.");
   })
@@ -155,7 +155,7 @@ export const orgCustomDomainRouter = new Hono<AppEnv>()
     const accessFailure = await customDomainAccessFailure(c);
     if (accessFailure) return customDomainFailure(c, accessFailure);
     const orgId = c.get("orgId");
-    const { profile, domains } = await loadCustomDomainContext(c);
+    const { site, domains } = await loadCustomDomainContext(c);
     const domain = domains.find((candidate) => candidate.guid === domainGuidParam(c));
     if (!domain) return customDomainFailure(c, "unavailable");
     let providerState: Awaited<ReturnType<typeof checkCustomDomainProviderState>>;
@@ -169,14 +169,14 @@ export const orgCustomDomainRouter = new Hono<AppEnv>()
         .update(orgCustomDomains)
         .set({ ...providerState, updatedAt: new Date() })
         .where(and(eq(orgCustomDomains.orgId, orgId), eq(orgCustomDomains.id, domain.id)));
-      return loadOrgDomainSettings(tx, orgId, profile, true);
+      return loadOrgDomainSettings(tx, orgId, site, true);
     });
     return respondWithSettings(c, data, "Checked.");
   })
   .delete("/:guid", requireAuth, rejectAccountChangesWhileImpersonating, requireOrg, async (c) => {
     if (!canManageOrgSettings(c.get("orgRole"))) return customDomainFailure(c, "forbidden");
     const orgId = c.get("orgId");
-    const { profile, domains } = await loadCustomDomainContext(c);
+    const { site, domains } = await loadCustomDomainContext(c);
     const domain = domains.find((candidate) => candidate.guid === domainGuidParam(c));
     if (!domain) return customDomainFailure(c, "unavailable");
     try {
@@ -194,7 +194,7 @@ export const orgCustomDomainRouter = new Hono<AppEnv>()
         action: ORG_CUSTOM_DOMAIN_AUDIT_ACTIONS.removed,
         before: { hostname: domain.hostname },
       });
-      return loadOrgDomainSettings(tx, orgId, profile, true);
+      return loadOrgDomainSettings(tx, orgId, site, true);
     });
     return respondWithSettings(c, data, "Domain removed.");
   });

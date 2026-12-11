@@ -124,6 +124,8 @@ export type CameraTrackCapabilities = MediaTrackCapabilities & {
 
 export interface CameraContextValue {
   claimPiCameraStream: () => () => void;
+  claimLinkedPiCalibrationCamera: () => () => void;
+  linkedPiCameraGuid: string | null;
   stream: MediaStream | null;
   status: CameraStatus;
   errorMessage: string;

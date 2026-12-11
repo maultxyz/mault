@@ -9,6 +9,7 @@ import {
   DEVICES_PER_ORG_LIMIT,
 } from "../../lib/constants/org-creation-limits";
 import { orgCreationLimitMessage } from "../../lib/org-creation-limits";
+import { ensureOrgSubdomain } from "../../lib/org-domains";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { isSorterLedsEnabledFor, toDevice, withSorterLedFields } from "./shared";
 
@@ -32,6 +33,7 @@ export const createDeviceRoute = new Hono<AppEnv>().post(
       );
     }
     const isSorterLedsEnabled = await isSorterLedsEnabledFor(c);
+    await authQuery(c.get("jwtClaims"), (tx) => ensureOrgSubdomain(tx, orgId));
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const limitMessage = await orgCreationLimitMessage(tx, {
         table: devices,

@@ -61,6 +61,7 @@ export interface GameFieldDefinitionDraft {
   path: string;
   optionsText: string;
   missingCountsAsZero: boolean;
+  isDeprecated: boolean;
   originalField?: string;
 }
 

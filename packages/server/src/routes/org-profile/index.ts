@@ -26,8 +26,7 @@ import {
   syncOrgProfileShortLink,
   toOrgProfile,
 } from "../../lib/org-profiles";
-import { authProvider } from "../../auth";
-import { orgDomainsConfigured, pickOrgSubdomain } from "../../lib/org-domains";
+import { ensureOrgSubdomain } from "../../lib/org-domains";
 import {
   rejectAccountChangesWhileImpersonating,
   requireAuth,
@@ -70,13 +69,6 @@ export const orgProfileRouter = new Hono<AppEnv>()
     const orgId = c.get("orgId");
     const jwtClaims = c.get("jwtClaims");
     const previous = await authQuery(jwtClaims, (tx) => findOrgProfileRow(tx, orgId));
-    const assignedSubdomain =
-      orgDomainsConfigured() && !previous?.subdomain
-        ? await pickOrgSubdomain(orgId, [
-            (await authProvider.getOrganisationNames([orgId])).get(orgId) ?? "",
-            input.data.handle,
-          ])
-        : null;
     const claimsNewShortCode =
       input.data.isPublished && (!previous?.isPublished || previous.handle !== input.data.handle);
     if (claimsNewShortCode && !(await isHandleFreeInShortener(input.data.handle))) {
@@ -100,8 +92,8 @@ export const orgProfileRouter = new Hono<AppEnv>()
         orgId,
         input.data,
         { showcaseCollectionCardIds, shopCatalogIds },
-        assignedSubdomain,
       );
+      await ensureOrgSubdomain(tx, orgId);
       await syncOrgProfileShortLink({ previous: previous ?? null, next: saved });
       return { profile: await toOrgProfile(tx, saved) };
     });

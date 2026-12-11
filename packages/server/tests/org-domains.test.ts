@@ -16,6 +16,7 @@ import {
   isCustomDomainAllowed,
   orgProfilePublicUrl,
   orgPublicLinkUrl,
+  orgPublicSiteHostname,
   orgShopCatalogPublicPath,
   orgShopCatalogPublicUrl,
   orgSubdomainHostnameOf,
@@ -127,15 +128,26 @@ test("an organization's subdomain keeps the app's scheme and port on a local roo
   delete process.env.WEB_URL;
 });
 
-test("public links use the shortener when it is on, else the full path on the organization's subdomain", () => {
+test("public links use the organization's domain, else the shortener when it is on", () => {
   const path = "/watch/7f0c2c0e-0000-4000-8000-000000000001?token=abc";
   delete process.env.SHORT_LINK_BASE_URL;
   assert.equal(orgPublicLinkUrl(null, "Ab12Cd34", path), null);
   assert.equal(orgPublicLinkUrl("https://demo.mault.xyz", "Ab12Cd34", path), `https://demo.mault.xyz${path}`);
   process.env.SHORT_LINK_BASE_URL = "https://mlt.example";
   assert.equal(orgPublicLinkUrl(null, "Ab12Cd34", path), "https://mlt.example/Ab12Cd34");
-  assert.equal(orgPublicLinkUrl("https://demo.mault.xyz", "Ab12Cd34", path), "https://mlt.example/Ab12Cd34");
+  assert.equal(orgPublicLinkUrl("https://demo.mault.xyz", "Ab12Cd34", path), `https://demo.mault.xyz${path}`);
   delete process.env.SHORT_LINK_BASE_URL;
+});
+
+test("public links prefer the oldest connected custom domain over the subdomain", () => {
+  const domains = [
+    { hostname: "pending.example.com", status: "pending" as const },
+    { hostname: "shop.example.com", status: "active" as const },
+    { hostname: "later.example.com", status: "active" as const },
+  ];
+  assert.equal(orgPublicSiteHostname("demo.mault.xyz", domains, true), "shop.example.com");
+  assert.equal(orgPublicSiteHostname("demo.mault.xyz", domains, false), "demo.mault.xyz");
+  assert.equal(orgPublicSiteHostname("demo.mault.xyz", domains.slice(0, 1), true), "demo.mault.xyz");
 });
 
 test("the catalog chosen for the domain opens at the domain root and the profile moves to /@handle", () => {
