@@ -817,8 +817,3 @@ export interface MarketplacePriceUpdateRowProps {
   update: MarketplacePriceUpdate;
   currency: string;
 }
-
-export interface PriceUpdatesTraySectionProps {
-  cardCount: number;
-  onNavigate: () => void;
-}

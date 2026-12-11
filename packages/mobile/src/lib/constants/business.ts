@@ -184,3 +184,4 @@ export const REPRICE_ALL_INVENTORY_SCOPE: RepriceScope = {};
 export const REPRICE_UNDO_TOAST_DURATION_MS = 15_000;
 export const PRICING_UPDATES_TAB = "updates";
 export const PRICING_SETTINGS_TABS = ["market", "selling", "buying", PRICING_UPDATES_TAB] as const;
+export const PRICE_UPDATES_TOAST_DURATION_MS = 10_000;

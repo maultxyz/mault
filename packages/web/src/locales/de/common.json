@@ -1103,9 +1103,8 @@
     "christmas": "Weihnachten"
   },
   "priceUpdates": {
-    "trayHeading": "Preisaktualisierungen",
-    "trayMessage_one": "{{count}} gelistete Karte braucht einen neuen Preis",
-    "trayMessage_other": "{{count}} gelistete Karten brauchen einen neuen Preis",
-    "trayReview": "Ansehen"
+    "alertMessage_one": "{{count}} gelistete Karte braucht einen neuen Preis. Sende die neuen Preise, damit deine Angebote aktuell bleiben.",
+    "alertMessage_other": "{{count}} gelistete Karten brauchen einen neuen Preis. Sende die neuen Preise, damit deine Angebote aktuell bleiben.",
+    "alertAction": "Preise prüfen"
   }
 }

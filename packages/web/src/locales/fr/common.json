@@ -1103,9 +1103,8 @@
     "christmas": "Noël"
   },
   "priceUpdates": {
-    "trayHeading": "Mises à jour de prix",
-    "trayMessage_one": "{{count}} carte en vente a besoin d'un nouveau prix",
-    "trayMessage_other": "{{count}} cartes en vente ont besoin d'un nouveau prix",
-    "trayReview": "Voir"
+    "alertMessage_one": "{{count}} carte en vente a besoin d'un nouveau prix. Envoie les nouveaux prix pour garder tes annonces à jour.",
+    "alertMessage_other": "{{count}} cartes en vente ont besoin d'un nouveau prix. Envoie les nouveaux prix pour garder tes annonces à jour.",
+    "alertAction": "Voir les prix"
   }
 }

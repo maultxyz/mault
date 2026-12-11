@@ -29,3 +29,4 @@ export const RECENT_SEARCHES_KEY = "mault.recent-searches";
 export const LIBRARY_COLLECTION_SORT_KEY = "mault.library-collection-sort";
 export const STORAGE_LOCATION_SORT_KEY = "mault.storage-location-sort";
 export const COLLECTION_CARD_VIEW_MODE_KEY = "mault.collection-card-view-mode";
+export const NOTIFIED_PRICE_UPDATE_COUNT_KEY_PREFIX = "mault.notified-price-update-count.";
