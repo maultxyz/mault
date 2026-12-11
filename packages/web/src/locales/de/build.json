@@ -315,7 +315,6 @@
       },
       "diagram": {
         "title": "Verkabelungsdiagramm",
-        "alt": "Verkabelungsdiagramm mit den Anschlüssen von PCA9685, Mikrocontroller, Servos und IR-Sensoren",
         "anyColorNote": "Die Kabelfarben im Diagramm dienen nur der Übersicht. Deine Kabel können jede Farbe haben, solange jedes die richtigen Pins verbindet."
       }
     },
@@ -359,7 +358,6 @@
       "viewMode": "Anzeigen als",
       "table": "Tabelle",
       "diagram": "Schaltplan",
-      "openFullSize": "In voller Größe öffnen",
       "colWire": "Kabel im Schaltplan",
       "colSignalWire": "Signalkabel im Schaltplan"
     },
@@ -374,6 +372,111 @@
       "red": "Rot",
       "black": "Schwarz",
       "white": "Weiß"
+    },
+    "canvas": {
+      "roleDescription": "interaktiver Schaltplan",
+      "ariaLabel": "Schaltplan für den {{board}} mit {{count}} Sortiermodulen. Jedes Kabel steht auch in der Liste unter dem Plan.",
+      "hint": "Ziehen zum Verschieben. Mit zwei Fingern, Strg + Scrollen oder den Knöpfen zoomen.",
+      "hintExpanded": "Ziehen zum Verschieben. Scrollen oder mit zwei Fingern zoomen. Mit Escape schließen.",
+      "zoomIn": "Vergrößern",
+      "zoomOut": "Verkleinern",
+      "zoomLevel": "{{percent}} %",
+      "fit": "Ganz anzeigen",
+      "expand": "Vollbild",
+      "collapse": "Vollbild beenden",
+      "layersLabel": "Angezeigte Kabel",
+      "layers": {
+        "logic": "Logik und I²C",
+        "sensors": "Sensoren",
+        "servoPower": "Servostrom",
+        "servos": "Servokabel"
+      },
+      "selectHint": "Wähle ein Kabel oder Teil im Plan aus oder öffne unten Alle Verbindungen, um genau zu sehen, wohin es führt.",
+      "from": "Von",
+      "to": "Nach",
+      "wire": "Kabel",
+      "clear": "Auswahl aufheben",
+      "partConnections": "Kabel an diesem Teil",
+      "allConnections_one": "Alle Verbindungen ({{count}})",
+      "allConnections_other": "Alle Verbindungen ({{count}})",
+      "fromTo": "{{from}} nach {{to}}",
+      "legend": {
+        "servoCable": "Servokabel: Orange an PWM, Rot an V+, Braun an GND",
+        "fadedPins": "Pins mit kräftigem Rand werden verkabelt. Blasse Pins bleiben frei.",
+        "wago": "Wago-Hebelklemme: Alle Drähte in einer Klemme sind miteinander verbunden.",
+        "title": "So liest du das Diagramm",
+        "pins": "Pins",
+        "wires": "Drähte",
+        "servoPlug": "Dunkler Block: ein Servostecker auf den drei Pins eines PCA9685-Kanals."
+      },
+      "leaveEmpty": "frei lassen",
+      "notUsed": "nicht belegt",
+      "module": "Modul {{n}}",
+      "dcPlugCable": "DC-Kabel",
+      "servoCable": "Servokabel (3 Adern)",
+      "components": {
+        "irSensor": "IR-Sensor",
+        "controllerUsb": "USB-C zum Computer",
+        "controllerPi": "Führt Mault aus, eigenes Netzteil",
+        "servoDriver": "PCA9685-Servotreiber",
+        "servoDriverAddress": "I²C-Adresse 0x40",
+        "barrelAdapter": "Hohlbuchsen-Adapter",
+        "powerSupply": "Netzteil 6V 3A",
+        "wagoPower": "Wago: Strom {{voltage}}",
+        "wagoGround": "Wago: Masse"
+      },
+      "pins": {
+        "channel": "CH {{n}}"
+      },
+      "captions": {
+        "screwTerminal": "Schraubklemme",
+        "inputHeader": "Eingang (vom Controller)",
+        "chainHeader": "Ausgang (zu einer zweiten Platine)"
+      },
+      "wires": {
+        "logicGround": "Masse",
+        "scl": "SCL · I²C-Takt",
+        "sda": "SDA · I²C-Daten",
+        "logicPower": "Logikstrom {{voltage}}",
+        "sensorSignal": "{{sensor}}: Signal",
+        "sensorGround": "{{sensor}}: Masse",
+        "sensorPower": "{{sensor}}: Strom",
+        "dcPlug": "DC-Stecker",
+        "servoPositive": "Servostrom +6V",
+        "servoNegative": "Servostrom Masse",
+        "servoCable": "{{servo}}: Kabel",
+        "wagoToDriver": "PCA9685 Logikstrom {{voltage}}",
+        "sensorGroundFeed": "Sensormasse"
+      },
+      "notes": {
+        "sharedGround": "Controller, PCA9685 und 6V-Netzteil brauchen eine gemeinsame Masse, sonst zucken die Servos oder reagieren nicht.",
+        "activeLow": "Liest LOW, wenn eine Karte den Sensor verdeckt. Der interne Pull-up des Boards wird genutzt, ein Widerstand ist nicht nötig.",
+        "servoPlug": "Braun an GND, Rot an V+ und Orange an PWM.",
+        "servoPower": "Das 6V-Netzteil ist nur für die Servos. Schließe es nie an den {{board}} oder an den VCC-Pin des PCA9685 an.",
+        "wago": "Eine Wago-Hebelklemme verbindet alle Drähte, die in ihr stecken. Etwa 11 mm abisolieren, Hebel öffnen, Draht einschieben und Hebel schließen. Eine Klemme führt Strom, die andere Masse, so braucht kein Pin am Controller zwei Drähte für die Sensoren und den PCA9685.",
+        "wagoLink": "Diese braucht {{count}} Drähte und eine Wago fasst {{ports}}, also verbinde zwei Klemmen mit einem kurzen Draht.",
+        "kitSensorColors": "Kit-Kabel: Die Drähte der IR-Sensoren im Kit wechseln an den Wago-Klemmen die Farbe. Der Strom läuft rot vom {{voltage}}-Pin des {{board}} zur Strom-Wago und dann schwarz von dieser Wago zum VCC jedes Sensors. Die Masse läuft schwarz vom GND-Pin des {{board}} zur Masse-Wago und dann rot von dieser Wago zum GND jedes Sensors. Richte dich nach den Pins, nicht nach den Farben."
+      },
+      "headers": {
+        "power": "Stromversorgung",
+        "analog": "Analog",
+        "digital": "Digital",
+        "gpioHeader": "{{count}}-polige Stiftleiste"
+      },
+      "pinKinds": {
+        "power": "Stromversorgung",
+        "ground": "Masse",
+        "i2c": "I²C",
+        "gpio": "GPIO und Signal",
+        "other": "Sonstige"
+      },
+      "emphasis": {
+        "showing": "Hervorgehoben sind die {{count}} Drähte aus der Tabelle {{table}}. Wähle einen Draht oder ein Teil, um stattdessen dieses anzusehen.",
+        "hidden": "Alle Drähte werden angezeigt.",
+        "showAll": "Alle Drähte zeigen",
+        "highlight": "Drähte für {{table}} hervorheben"
+      },
+      "nothingSelected": "Nichts ausgewählt"
     }
   },
   "assembly": {
@@ -762,11 +865,9 @@
     "mount": "Befestige den Pi sicher mit isolierenden Abstandshaltern oder einem passenden Gehäuse. Die gedruckte Arduino/ESP32-Halterung passt nicht zu diesen Platinen.",
     "essentials": "Pi-Netzteil, Boot-Speicher, GPIO-Verbindungskabel und USB-Kamera",
     "requirements": "Verwende eine unterstützte Linux-Installation, zum Pi-Modell passende Speichermedien und Stromversorgung, GPIO-Verbindungskabel und eine unterstützte USB-Kamera. Raspberry-Pi-Modelle benötigen den 40-poligen GPIO-Header. Der Pi hostet Mault und steuert den Sortierer direkt.",
-    "diagramAlt": "Schaltplan für {{board}} mit physischen Header-Pins, 3,3-V-Logik und separater Servoversorgung.",
     "boardNotes": "Der Pi hostet Mault und steuert den Sortierer direkt. Raspberry-Pi-Modelle benötigen den 40-poligen GPIO-Header.",
     "overview": "Ein I²C-Bus verbindet den PCA9685; {{count}} digitale Eingänge dienen den IR-Sensoren. Der {{board}} versorgt die PCA9685-Logik und ist mit deren Logik-GND verbunden. Das separate Servonetzteil wird in den Hohlsteckeradapter gesteckt; dessen Plus- und Minusleitungen führen zu PCA9685 <pin>V+</pin> und <pin>GND</pin>. Die Servoversorgung kommt nicht vom Pi.",
-    "wirePower": "Verbinde das separate 6-V-Servonetzteil über den Hohlsteckeradapter mit PCA9685 V+ und GND.",
-    "diagramPending": "Das Schaltbild für diese Platine ist noch nicht verfügbar. Verwende die Anschlusstabellen unten."
+    "wirePower": "Verbinde das separate 6-V-Servonetzteil über den Hohlsteckeradapter mit PCA9685 V+ und GND."
   },
   "calibrationStartingValues": {
     "title": "Startwerte",

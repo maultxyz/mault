@@ -315,7 +315,6 @@
       },
       "diagram": {
         "title": "Wiring diagram",
-        "alt": "Wiring diagram showing the PCA9685, microcontroller, servo, and IR sensor connections",
         "anyColorNote": "The wire colors in the diagram are only there to make it easier to read. Your wires can be any color, as long as each one connects the right pins."
       }
     },
@@ -359,7 +358,6 @@
       "viewMode": "Show as",
       "table": "Table",
       "diagram": "Diagram",
-      "openFullSize": "Open full size",
       "colWire": "Wire in diagram",
       "colSignalWire": "Signal wire in diagram"
     },
@@ -374,6 +372,111 @@
       "red": "Red",
       "black": "Black",
       "white": "White"
+    },
+    "canvas": {
+      "roleDescription": "interactive wiring diagram",
+      "ariaLabel": "Wiring diagram for the {{board}} with {{count}} sorting modules. Every wire is also listed below the diagram.",
+      "hint": "Drag to move. Pinch, Ctrl + scroll or the buttons zoom.",
+      "hintExpanded": "Drag to move. Scroll or pinch to zoom. Press Escape to close.",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "zoomLevel": "{{percent}}%",
+      "fit": "Fit to view",
+      "expand": "Full screen",
+      "collapse": "Exit full screen",
+      "layersLabel": "Wires to show",
+      "layers": {
+        "logic": "Logic and I²C",
+        "sensors": "Sensors",
+        "servoPower": "Servo power",
+        "servos": "Servo cables"
+      },
+      "selectHint": "Select a wire or part in the diagram, or open All connections below, to see exactly where it goes.",
+      "from": "From",
+      "to": "To",
+      "wire": "Wire",
+      "clear": "Clear selection",
+      "partConnections": "Wires on this part",
+      "allConnections_one": "All connections ({{count}})",
+      "allConnections_other": "All connections ({{count}})",
+      "fromTo": "{{from}} to {{to}}",
+      "legend": {
+        "servoCable": "Servo cable: orange to PWM, red to V+, brown to GND",
+        "fadedPins": "Pins with a bold outline are wired. Faded pins stay empty.",
+        "wago": "Wago lever connector: all wires clipped into one connector are joined.",
+        "title": "How to read the diagram",
+        "pins": "Pins",
+        "wires": "Wires",
+        "servoPlug": "Dark block: a servo plug pushed onto a PCA9685 channel's three pins."
+      },
+      "leaveEmpty": "leave empty",
+      "notUsed": "not used",
+      "module": "Module {{n}}",
+      "dcPlugCable": "DC cable",
+      "servoCable": "Servo cable (3 wires)",
+      "components": {
+        "irSensor": "IR sensor",
+        "controllerUsb": "USB-C to your computer",
+        "controllerPi": "Runs Mault on its own power supply",
+        "servoDriver": "PCA9685 servo driver",
+        "servoDriverAddress": "I²C address 0x40",
+        "barrelAdapter": "Barrel jack adapter",
+        "powerSupply": "6V 3A power supply",
+        "wagoPower": "Wago: power {{voltage}}",
+        "wagoGround": "Wago: ground"
+      },
+      "pins": {
+        "channel": "CH {{n}}"
+      },
+      "captions": {
+        "screwTerminal": "Screw terminal",
+        "inputHeader": "Input header (from the controller)",
+        "chainHeader": "Output header (to a second board)"
+      },
+      "wires": {
+        "logicGround": "Ground",
+        "scl": "SCL · I²C clock",
+        "sda": "SDA · I²C data",
+        "logicPower": "Logic power {{voltage}}",
+        "sensorSignal": "{{sensor}} signal",
+        "sensorGround": "{{sensor}} ground",
+        "sensorPower": "{{sensor}} power",
+        "dcPlug": "DC plug",
+        "servoPositive": "Servo power +6V",
+        "servoNegative": "Servo power ground",
+        "servoCable": "{{servo}} cable",
+        "wagoToDriver": "PCA9685 logic power {{voltage}}",
+        "sensorGroundFeed": "Sensor ground"
+      },
+      "notes": {
+        "sharedGround": "The controller, the PCA9685 and the 6V supply must share ground, or the servos twitch or ignore commands.",
+        "activeLow": "Reads LOW when a card blocks the sensor. The board's internal pull-up is used, so no resistor is needed.",
+        "servoPlug": "Brown goes to GND, red to V+ and orange to PWM.",
+        "servoPower": "The 6V supply is only for the servos. Never connect it to the {{board}} or to the PCA9685's VCC pin.",
+        "wago": "A Wago lever connector joins every wire clipped into it. Strip about 11 mm, lift a lever, push the wire in and close the lever. One connector carries power, the other ground, so the sensors and the PCA9685 never need two wires on one controller pin.",
+        "wagoLink": "This one needs {{count}} wires and a Wago holds {{ports}}, so link two connectors with a short wire.",
+        "kitSensorColors": "Kit cables: the IR sensor wires in the kit swap colors at the Wago connectors. Power runs red from the {{board}}'s {{voltage}} pin to the power Wago, then black from that Wago to each sensor's VCC. Ground runs black from the {{board}}'s GND pin to the ground Wago, then red from that Wago to each sensor's GND. Go by the pins, not the colors."
+      },
+      "headers": {
+        "power": "Power",
+        "analog": "Analog",
+        "digital": "Digital",
+        "gpioHeader": "{{count}}-pin header"
+      },
+      "pinKinds": {
+        "power": "Power",
+        "ground": "Ground",
+        "i2c": "I²C",
+        "gpio": "GPIO and signal",
+        "other": "Other"
+      },
+      "emphasis": {
+        "showing": "Highlighting the {{count}} wires from the {{table}} table. Select any wire or part to look at it instead.",
+        "hidden": "Showing every wire.",
+        "showAll": "Show all wires",
+        "highlight": "Highlight {{table}} wires"
+      },
+      "nothingSelected": "Nothing selected"
     }
   },
   "assembly": {
@@ -762,11 +865,9 @@
     "mount": "Mount the Pi securely with insulated standoffs or a suitable case. The Arduino/ESP32 printed controller plate does not fit these boards.",
     "essentials": "Pi power supply, boot storage, GPIO jumper wires and USB camera",
     "requirements": "Use a supported Linux installation, storage and power supply appropriate for your Pi model, GPIO jumper wires, and a supported USB camera. Raspberry Pi models need the 40-pin GPIO header. The Pi hosts Mault and controls the sorter directly.",
-    "diagramAlt": "{{board}} wiring diagram with physical header pins, 3.3V logic and separate servo power.",
     "boardNotes": "The Pi hosts Mault and controls the sorter directly. Raspberry Pi models require the 40-pin GPIO header.",
     "overview": "Use one I²C bus for the PCA9685 and {{count}} digital inputs for the IR sensors. The {{board}} supplies the PCA9685 logic power and connects to its logic GND. The separate servo power supply plugs into the barrel adapter; the adapter’s positive and negative leads connect to PCA9685 <pin>V+</pin> and <pin>GND</pin>. The servo supply does not come from the Pi.",
-    "wirePower": "Connect the separate 6V servo power supply through the barrel adapter to PCA9685 V+ and GND.",
-    "diagramPending": "The wiring image for this board is not available yet. Use the connection tables below."
+    "wirePower": "Connect the separate 6V servo power supply through the barrel adapter to PCA9685 V+ and GND."
   },
   "calibrationStartingValues": {
     "title": "Starting values",

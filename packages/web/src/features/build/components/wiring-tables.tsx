@@ -8,14 +8,16 @@ import {
 } from "@/components/ui/accordion";
 import { useBuildSetup } from "@/features/build/api/use-build-setup";
 import { AnchorLinkButton } from "@/components/guide/anchor-link-button";
+import { WiringCanvas } from "@/features/build/components/wiring-canvas";
 import {
   Pin,
   WireSwatch,
-  WiringDiagram,
   WiringReference,
   WiringTable,
 } from "@/features/build/components/wiring-reference";
+import { useWiringDiagramModel } from "@/features/build/api/use-wiring-diagram-model";
 import { wiringAnchorId } from "@/features/build/lib/anchors";
+import { controllerPinLabel } from "@/features/build/lib/wiring-diagram-model";
 import {
   BOARD_INFO,
   BUILD_WIRING_ANCHOR,
@@ -26,9 +28,21 @@ import { useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
 
+function KitSensorColorsCallout() {
+  const { t } = useTranslation("build");
+  const { boardType } = useBuildSetup();
+  const board = BOARD_INFO[boardType];
+
+  return (
+    <Callout variant="warning" icon={IconAlertTriangle} className="px-3 py-2 text-sm/relaxed">
+      {t("wiring.canvas.notes.kitSensorColors", { board: board.shortName, voltage: board.logicVoltage })}
+    </Callout>
+  );
+}
+
 export function WiringOverview() {
   const { t } = useTranslation("build");
-  const { moduleCount, boardType } = useBuildSetup();
+  const { moduleCount, boardType, usingKit } = useBuildSetup();
   const board = BOARD_INFO[boardType];
   const diagramId = wiringAnchorId("diagram");
   const [open, setOpen] = useState<string[]>([]);
@@ -66,6 +80,7 @@ export function WiringOverview() {
       >
         {t("wiring.powerSupplyWarning")}
       </Callout>
+      {usingKit && <KitSensorColorsCallout />}
       <Accordion multiple value={open} onValueChange={setOpen}>
         <AccordionItem
           value="diagram"
@@ -81,7 +96,7 @@ export function WiringOverview() {
             <AnchorLinkButton id={diagramId} />
           </div>
           <AccordionContent className="pb-0">
-            <WiringDiagram />
+            <WiringCanvas />
           </AccordionContent>
         </AccordionItem>
       </Accordion>
@@ -92,6 +107,8 @@ export function WiringOverview() {
 export function I2cWiringReference() {
   const { t } = useTranslation("build");
   const { boardType } = useBuildSetup();
+  const model = useWiringDiagramModel();
+  const piPin = (connectionId: string) => `${t("pi.pin")} ${controllerPinLabel(model, connectionId)}`;
   const board = BOARD_INFO[boardType];
   const isEsp32 = boardType === "esp32";
   const isPi = isPiBoard(boardType);
@@ -117,12 +134,12 @@ export function I2cWiringReference() {
         rows={[
           [
             <Pin key="a">SDA</Pin>,
-            <Pin key="b">{isPi ? `${t("pi.pin")} 3 · SDA` : board.i2cSda}</Pin>,
+            <Pin key="b">{isPi ? piPin("sda") : board.i2cSda}</Pin>,
             <WireSwatch key="c" wire="sda" />,
           ],
           [
             <Pin key="a">SCL</Pin>,
-            <Pin key="b">{isPi ? `${t("pi.pin")} 5 · SCL` : board.i2cScl}</Pin>,
+            <Pin key="b">{isPi ? piPin("scl") : board.i2cScl}</Pin>,
             <WireSwatch key="c" wire="scl" />,
           ],
           [
@@ -134,13 +151,13 @@ export function I2cWiringReference() {
               />
             </span>,
             <Pin key="b">
-              {isPi ? `${t("pi.pin")} 1 · 3.3V` : board.logicVoltage}
+              {isPi ? piPin("logic-vcc") : board.logicVoltage}
             </Pin>,
             <WireSwatch key="c" wire="vcc" />,
           ],
           [
             <Pin key="a">GND</Pin>,
-            <Pin key="b">{isPi ? `${t("pi.pin")} 6 · GND` : "GND"}</Pin>,
+            <Pin key="b">{isPi ? piPin("gnd-link") : "GND"}</Pin>,
             <WireSwatch key="c" wire="gnd" />,
           ],
         ]}
@@ -200,7 +217,7 @@ export function ServoPowerWiringReference() {
 
 export function IrSensorWiringReference() {
   const { t } = useTranslation("build");
-  const { moduleCount, boardType } = useBuildSetup();
+  const { moduleCount, boardType, usingKit } = useBuildSetup();
   const board = BOARD_INFO[boardType];
   const isEsp32 = boardType === "esp32";
   const isPi = isPiBoard(boardType);
@@ -231,6 +248,7 @@ export function IrSensorWiringReference() {
     <WiringReference
       anchorKey="ir-sensors"
       title={t("wiring.sections.irSensors.title")}
+      notice={usingKit ? <KitSensorColorsCallout /> : undefined}
       description={
         <Trans
           t={t}

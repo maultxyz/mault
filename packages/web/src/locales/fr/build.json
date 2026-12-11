@@ -315,7 +315,6 @@
       },
       "diagram": {
         "title": "Schéma de câblage",
-        "alt": "Schéma de câblage montrant les connexions du PCA9685, du microcontrôleur, des servos et des capteurs IR",
         "anyColorNote": "Les couleurs des fils du schéma servent seulement à le rendre plus lisible. Tes fils peuvent être de n'importe quelle couleur, tant que chacun relie les bonnes broches."
       }
     },
@@ -359,7 +358,6 @@
       "viewMode": "Afficher en",
       "table": "Tableau",
       "diagram": "Schéma",
-      "openFullSize": "Ouvrir en taille réelle",
       "colWire": "Fil sur le schéma",
       "colSignalWire": "Fil de signal sur le schéma"
     },
@@ -374,6 +372,111 @@
       "red": "rouge",
       "black": "noir",
       "white": "blanc"
+    },
+    "canvas": {
+      "roleDescription": "schéma de câblage interactif",
+      "ariaLabel": "Schéma de câblage pour la carte {{board}} avec {{count}} modules de tri. Chaque fil figure aussi dans la liste sous le schéma.",
+      "hint": "Faites glisser pour vous déplacer. Pincez, utilisez Ctrl + molette ou les boutons pour zoomer.",
+      "hintExpanded": "Faites glisser pour vous déplacer. Molette ou pincement pour zoomer. Échap pour fermer.",
+      "zoomIn": "Zoomer",
+      "zoomOut": "Dézoomer",
+      "zoomLevel": "{{percent}} %",
+      "fit": "Tout afficher",
+      "expand": "Plein écran",
+      "collapse": "Quitter le plein écran",
+      "layersLabel": "Fils affichés",
+      "layers": {
+        "logic": "Logique et I²C",
+        "sensors": "Capteurs",
+        "servoPower": "Alimentation des servos",
+        "servos": "Câbles des servos"
+      },
+      "selectHint": "Sélectionnez un fil ou une pièce dans le schéma, ou ouvrez Toutes les connexions ci-dessous, pour voir exactement où il va.",
+      "from": "De",
+      "to": "Vers",
+      "wire": "Fil",
+      "clear": "Effacer la sélection",
+      "partConnections": "Fils de cette pièce",
+      "allConnections_one": "Toutes les connexions ({{count}})",
+      "allConnections_other": "Toutes les connexions ({{count}})",
+      "fromTo": "{{from}} vers {{to}}",
+      "legend": {
+        "servoCable": "Câble de servo : orange sur PWM, rouge sur V+, marron sur GND",
+        "fadedPins": "Les broches au contour marqué sont câblées. Les broches pâles restent libres.",
+        "wago": "Connecteur à levier Wago : tous les fils insérés dans un même connecteur sont reliés.",
+        "title": "Comment lire le schéma",
+        "pins": "Broches",
+        "wires": "Fils",
+        "servoPlug": "Bloc foncé : une fiche de servo branchée sur les trois broches d'un canal du PCA9685."
+      },
+      "leaveEmpty": "laisser libre",
+      "notUsed": "non utilisé",
+      "module": "Module {{n}}",
+      "dcPlugCable": "Câble DC",
+      "servoCable": "Câble de servo (3 fils)",
+      "components": {
+        "irSensor": "Capteur IR",
+        "controllerUsb": "USB-C vers votre ordinateur",
+        "controllerPi": "Exécute Mault, alimentation séparée",
+        "servoDriver": "Contrôleur de servos PCA9685",
+        "servoDriverAddress": "Adresse I²C 0x40",
+        "barrelAdapter": "Adaptateur jack",
+        "powerSupply": "Alimentation 6V 3A",
+        "wagoPower": "Wago : alimentation {{voltage}}",
+        "wagoGround": "Wago : masse"
+      },
+      "pins": {
+        "channel": "CH {{n}}"
+      },
+      "captions": {
+        "screwTerminal": "Bornier à vis",
+        "inputHeader": "Entrée (depuis le contrôleur)",
+        "chainHeader": "Sortie (vers une deuxième carte)"
+      },
+      "wires": {
+        "logicGround": "Masse",
+        "scl": "SCL · horloge I²C",
+        "sda": "SDA · données I²C",
+        "logicPower": "Alimentation logique {{voltage}}",
+        "sensorSignal": "{{sensor}} : signal",
+        "sensorGround": "{{sensor}} : masse",
+        "sensorPower": "{{sensor}} : alimentation",
+        "dcPlug": "Fiche DC",
+        "servoPositive": "Alimentation servos +6V",
+        "servoNegative": "Masse des servos",
+        "servoCable": "{{servo}} : câble",
+        "wagoToDriver": "Alimentation logique du PCA9685 {{voltage}}",
+        "sensorGroundFeed": "Masse des capteurs"
+      },
+      "notes": {
+        "sharedGround": "Le contrôleur, le PCA9685 et l'alimentation 6V doivent partager la même masse, sinon les servos tressautent ou ignorent les commandes.",
+        "activeLow": "Lit LOW quand une carte masque le capteur. La résistance de tirage interne de la carte est utilisée, aucune résistance n'est nécessaire.",
+        "servoPlug": "Marron sur GND, rouge sur V+ et orange sur PWM.",
+        "servoPower": "L'alimentation 6V sert uniquement aux servos. Ne la reliez jamais à la carte {{board}} ni à la broche VCC du PCA9685.",
+        "wago": "Un connecteur à levier Wago relie tous les fils qui y sont insérés. Dénudez environ 11 mm, levez un levier, insérez le fil et refermez le levier. Un connecteur porte l'alimentation, l'autre la masse, ainsi aucune broche du contrôleur ne reçoit deux fils pour les capteurs et le PCA9685.",
+        "wagoLink": "Celui-ci reçoit {{count}} fils et un Wago en accepte {{ports}} : reliez deux connecteurs avec un fil court.",
+        "kitSensorColors": "Câbles du kit : les fils des capteurs IR du kit changent de couleur aux connecteurs Wago. L'alimentation passe en rouge de la broche {{voltage}} du {{board}} au Wago d'alimentation, puis en noir de ce Wago au VCC de chaque capteur. La masse passe en noir de la broche GND du {{board}} au Wago de masse, puis en rouge de ce Wago au GND de chaque capteur. Fiez-vous aux broches, pas aux couleurs."
+      },
+      "headers": {
+        "power": "Alimentation",
+        "analog": "Analogique",
+        "digital": "Numérique",
+        "gpioHeader": "Connecteur {{count}} broches"
+      },
+      "pinKinds": {
+        "power": "Alimentation",
+        "ground": "Masse",
+        "i2c": "I²C",
+        "gpio": "GPIO et signal",
+        "other": "Autres"
+      },
+      "emphasis": {
+        "showing": "Les {{count}} fils du tableau {{table}} sont mis en évidence. Sélectionnez un fil ou une pièce pour l'examiner à la place.",
+        "hidden": "Tous les fils sont affichés.",
+        "showAll": "Afficher tous les fils",
+        "highlight": "Mettre en évidence les fils : {{table}}"
+      },
+      "nothingSelected": "Rien de sélectionné"
     }
   },
   "assembly": {
@@ -762,11 +865,9 @@
     "mount": "Fixez le Pi avec des entretoises isolantes ou un boîtier adapté. Le support imprimé Arduino/ESP32 ne convient pas à ces cartes.",
     "essentials": "Alimentation Pi, support de démarrage, fils GPIO et caméra USB",
     "requirements": "Utilisez une installation Linux prise en charge, un stockage et une alimentation adaptés au modèle de Pi, des fils GPIO et une caméra USB compatible. Les modèles Raspberry Pi nécessitent le connecteur GPIO à 40 broches. Le Pi héberge Mault et commande directement le trieur.",
-    "diagramAlt": "Schéma de câblage {{board}} avec broches physiques, logique 3,3 V et alimentation séparée des servos.",
     "boardNotes": "Le Pi héberge Mault et commande directement le trieur. Les modèles Raspberry Pi nécessitent le connecteur GPIO à 40 broches.",
     "overview": "Un bus I²C relie le PCA9685 et {{count}} entrées numériques reçoivent les capteurs IR. Le {{board}} fournit l’alimentation logique du PCA9685 et se relie à sa masse logique GND. L’alimentation séparée des servos se branche sur l’adaptateur à prise cylindrique ; les fils positif et négatif de cet adaptateur se relient à <pin>V+</pin> et <pin>GND</pin> du PCA9685. L’alimentation des servos ne vient pas du Pi.",
-    "wirePower": "Reliez l’alimentation séparée de 6 V des servos à V+ et GND du PCA9685 via l’adaptateur à prise cylindrique.",
-    "diagramPending": "L’image de câblage de cette carte n’est pas encore disponible. Utilisez les tableaux de connexion ci-dessous."
+    "wirePower": "Reliez l’alimentation séparée de 6 V des servos à V+ et GND du PCA9685 via l’adaptateur à prise cylindrique."
   },
   "calibrationStartingValues": {
     "title": "Valeurs de départ",

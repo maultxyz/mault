@@ -1,11 +1,10 @@
-import { isPiBoard } from "@/lib/constants/build";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { useBuildSetup } from "@/features/build/api/use-build-setup";
 import { AnchorLinkButton } from "@/components/guide/anchor-link-button";
+import { WiringCanvas } from "@/features/build/components/wiring-canvas";
 import { wiringAnchorId } from "@/features/build/lib/anchors";
 import {
-  BOARD_INFO,
   BOARD_WIRE_COLORS,
   BUILD_PIN_BADGE_CLASS,
   BUILD_TABLE_FRAME_CLASS,
@@ -22,7 +21,7 @@ import type {
   WiringViewMode,
 } from "@/lib/interfaces/build";
 import { cn } from "@/lib/utils";
-import { IconExternalLink, IconPlugConnected } from "@tabler/icons-react";
+import { IconPlugConnected } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -91,53 +90,12 @@ export function WiringTable({ columns, rows }: WiringTableProps) {
   );
 }
 
-export function WiringDiagram() {
-  const { t } = useTranslation("build");
-  const { boardType } = useBuildSetup();
-  const src = BOARD_INFO[boardType].wiringDiagramSrc;
-  if (!src)
-    return (
-      <p className="max-w-md text-sm/relaxed text-foreground/70">
-        {t("pi.diagramPending")}
-      </p>
-    );
-
-  return (
-    <div className="flex flex-col gap-2">
-      <a href={src} target="_blank" rel="noopener noreferrer">
-        <img
-          src={src}
-          loading="lazy"
-          decoding="async"
-          alt={
-            isPiBoard(boardType)
-              ? t("pi.diagramAlt", { board: BOARD_INFO[boardType].displayName })
-              : t("wiring.sections.diagram.alt")
-          }
-          className="w-full rounded-lg border bg-card"
-        />
-      </a>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm/relaxed text-foreground/70">
-        <span>{t("wiring.sections.diagram.anyColorNote")}</span>
-        <a
-          href={src}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 font-medium text-primary underline-offset-2 hover:underline"
-        >
-          <IconExternalLink className="size-4" />
-          {t("wiring.reference.openFullSize")}
-        </a>
-      </div>
-    </div>
-  );
-}
-
 export function WiringReference({
   anchorKey,
   title,
   description,
   footnote,
+  notice,
   children,
 }: WiringReferenceProps) {
   const { t } = useTranslation("build");
@@ -180,6 +138,7 @@ export function WiringReference({
           })}
         </ButtonGroup>
       </div>
+      {notice}
       {mode === "table" ? (
         <>
           {description && (
@@ -191,7 +150,7 @@ export function WiringReference({
           )}
         </>
       ) : (
-        <WiringDiagram />
+        <WiringCanvas emphasis={{ reference: anchorKey, title }} />
       )}
     </div>
   );
