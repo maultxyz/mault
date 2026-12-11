@@ -1,6 +1,8 @@
 import { EmptyState } from "@/components/empty-state";
 import { MobilePageHeader } from "@/components/mobile-page-header";
-import { useMachineStatuses } from "@/features/machines/api/use-machine-statuses";
+import { useMachinesPageStatuses } from "@/features/machines/api/use-machines-page-statuses";
+import { useIsRaspberryPiHubEnabled } from "@/features/raspberry-pis/api/use-raspberry-pi-hub";
+import { RASPBERRY_PI_HUB_PATH } from "@/lib/constants/raspberry-pis";
 import { MachinePageDots } from "@/features/machines/components/machine-page-dots";
 import { MachinePanel } from "@/features/machines/components/machine-panel";
 import { MachinePicker } from "@/features/machines/components/machine-picker";
@@ -16,7 +18,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate } from "react-router-dom";
 
 function MobileMachinesPager() {
-  const machines = useMachineStatuses();
+  const machines = useMachinesPageStatuses();
   const [selectedMachineId, setSelectedMachineId] = useState<string | null>(null);
   const pagerRef = useRef<HTMLDivElement>(null);
   const selectedId =
@@ -88,7 +90,8 @@ function MobileMachinesPager() {
 export default function MachinesPage() {
   const { t } = useTranslation("machines");
   const isMobile = useIsMobile();
-  const machines = useMachineStatuses();
+  const machines = useMachinesPageStatuses();
+  const isRaspberryPiHubEnabled = useIsRaspberryPiHubEnabled();
 
   const emptyState = (
     <EmptyState
@@ -98,7 +101,7 @@ export default function MachinesPage() {
       className="m-4"
       action={
         IS_HOSTED_INSTANCE ? (
-          <Button variant="secondary" nativeButton={false} role="link" render={<Link to={SETTINGS_PATHS["raspberry-pis"]} />}>
+          <Button variant="secondary" nativeButton={false} role="link" render={<Link to={isRaspberryPiHubEnabled ? RASPBERRY_PI_HUB_PATH : SETTINGS_PATHS["raspberry-pis"]} />}>
             {t("raspberryPis")}
           </Button>
         ) : undefined

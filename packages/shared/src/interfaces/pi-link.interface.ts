@@ -5,6 +5,7 @@ import type {
   PI_LINK_DEVICE_ACTIONS,
   PI_LINK_PAIRING_STATUSES,
   PI_LINK_SCAN_ACTIONS,
+  RASPBERRY_PI_HUB_STATUS_KEYS,
 } from "../constants/pi-link.constant";
 import type { MachineStatusInput } from "./machine-status.interface";
 import type { BillingStatus } from "./plans.interface";
@@ -59,6 +60,8 @@ export type PiHostScanStatusKey = "offline" | "idle" | "running" | "paused" | "s
 export type PiHostScanAction = "pause" | "resume" | "emergency-stop" | "feed";
 
 export type PiHostScanSessionSubpath = PiHostScanAction | "settings";
+
+export type RaspberryPiHubStatusKey = (typeof RASPBERRY_PI_HUB_STATUS_KEYS)[number];
 
 export interface PiHostScanControls {
   statusKey: PiHostScanStatusKey;
@@ -153,3 +156,22 @@ export interface PiLinkLocalCalibrationContext {
 }
 
 export type PiLinkLocalStatusResponse = PiLinkLocalStatus & { appUrl: string | null };
+
+export interface PiHostSetupCodeCreated {
+  code: string;
+  expiresAt: string;
+}
+
+export interface PiLinkSetupCodeRedeemed {
+  token: string;
+  orgId: string;
+  hostGuid: string;
+  hostName: string;
+}
+
+export interface PiSetupConfigFileInput {
+  setupCode: string;
+  wifiName: string;
+  wifiPassword: string;
+  wifiCountry: string;
+}

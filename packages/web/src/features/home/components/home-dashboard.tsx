@@ -31,12 +31,21 @@ import { SCANNER_PATH, collectionReviewPath } from "@/lib/constants/scanner";
 import { STATS_PATH } from "@/lib/constants/stats";
 import { TRADES_PATH, tradeOfferPath } from "@/lib/constants/trade-offers";
 import { ONE_DAY_MS } from "@/lib/constants/timing";
-import { cardPriceChangeInLatestUpdateOf, valueChangeOf, type OrgOverviewCard } from "@magic-vault/shared";
+import {
+  cardPriceChangeInLatestUpdateOf,
+  RASPBERRY_PI_HUB_BUSY_STATUS_KEYS,
+  raspberryPiHubStatus,
+  valueChangeOf,
+  type OrgOverviewCard,
+} from "@magic-vault/shared";
+import { useRaspberryPiHub } from "@/features/raspberry-pis/api/use-raspberry-pi-hub";
+import { raspberryPiPagePath } from "@/lib/constants/raspberry-pis";
 import {
   IconAlbum,
   IconAlertTriangle,
   IconArrowsExchange,
   IconBroadcast,
+  IconCpu,
   IconHelpCircle,
   IconPlus,
   IconScan,
@@ -80,7 +89,12 @@ export function HomeDashboard() {
       : t("hero.sinceDate", { date: formatDay(previousDay, locale) });
   const reviewCount = summaryData?.review.needsReviewCount ?? 0;
   const firstReviewCard = summaryData?.review.cards[0];
-  const liveCollections = Object.entries(locks);
+  const raspberryPiHub = useRaspberryPiHub();
+  const busyRaspberryPis = raspberryPiHub.entries
+    .map((entry) => ({ ...entry, statusKey: raspberryPiHubStatus(entry.host, entry.machine) }))
+    .filter((entry) => RASPBERRY_PI_HUB_BUSY_STATUS_KEYS.includes(entry.statusKey));
+  const raspberryPiCollectionGuids = new Set(busyRaspberryPis.map((entry) => entry.host.scanState?.collectionGuid));
+  const liveCollections = Object.entries(locks).filter(([guid]) => !raspberryPiCollectionGuids.has(guid));
   const cardOfTheDayPriceChange = (card: OrgOverviewCard) => cardPriceChangeInLatestUpdateOf(card, format, locale);
   const cardOfTheDayCaption = (card: OrgOverviewCard) => {
     const price = card.price != null ? format(card.price) : null;
@@ -152,10 +166,21 @@ export function HomeDashboard() {
           />
           {isMobile && collections.length > 0 && <MobileHomeQuickActions />}
           {(liveCollections.length > 0 ||
+            busyRaspberryPis.length > 0 ||
             reviewCount > 0 ||
             pendingTradeOffers.length > 0 ||
             priceUpdateCardCount > 0) && (
             <div className="flex flex-col gap-2 md:gap-1.5">
+              {busyRaspberryPis.map((entry) => (
+                <HomeHighlightRow
+                  key={entry.host.guid}
+                  icon={entry.statusKey === "attention" ? IconAlertTriangle : IconCpu}
+                  tone={entry.statusKey === "attention" ? "warning" : "success"}
+                  title={t(`raspberryPi.${entry.statusKey}`, { name: entry.host.name })}
+                  description={t("raspberryPi.progress", { count: entry.host.scanState?.cardsScanned ?? 0 })}
+                  to={raspberryPiPagePath(entry.host.guid)}
+                />
+              ))}
               {liveCollections.map(([guid, lock]) => (
                 <HomeHighlightRow
                   key={guid}

@@ -5,22 +5,24 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $0 --version <x.y.z> --manifest-url <url> --out <directory>" >&2
+  echo "Usage: $0 --version <x.y.z> --manifest-url <url> [--link-url <url>] --out <directory>" >&2
   exit 1
 }
 
 VERSION=""
 MANIFEST_URL=""
+LINK_URL="https://mault.xyz/api"
 OUT=""
 while [[ "$#" -gt 0 ]]; do
   case "$1" in
     --version) VERSION="${2:-}"; shift 2 ;;
     --manifest-url) MANIFEST_URL="${2:-}"; shift 2 ;;
+    --link-url) LINK_URL="${2:-}"; shift 2 ;;
     --out) OUT="${2:-}"; shift 2 ;;
     *) usage ;;
   esac
 done
-[[ -n "$VERSION" && -n "$MANIFEST_URL" && -n "$OUT" ]] || usage
+[[ -n "$VERSION" && -n "$MANIFEST_URL" && -n "$LINK_URL" && -n "$OUT" ]] || usage
 [[ "$(uname -m)" == aarch64 ]] || { echo "[bundle] Build on linux-arm64." >&2; exit 1; }
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -66,7 +68,7 @@ tar -xJf "$STAGE/$NODE_ARCHIVE" -C "$STAGE/node" --strip-components=1
 rm -rf "${STAGE:?}/$NODE_ARCHIVE" "$STAGE/SHASUMS256.txt" "$STAGE/node/include" "$STAGE/node/share"
 
 cat > "$STAGE/release.json" <<JSON
-{"version":"${VERSION}","nodeVersion":"${NODE_VERSION}","manifestUrl":"${MANIFEST_URL}"}
+{"version":"${VERSION}","nodeVersion":"${NODE_VERSION}","manifestUrl":"${MANIFEST_URL}","linkUrl":"${LINK_URL}"}
 JSON
 
 echo "[bundle] Packing"

@@ -45,7 +45,8 @@
     "home": "Home",
     "library": "Library",
     "tradeOfferFrom": "Trade from {{name}}",
-    "reservationFrom": "Reservation from {{name}}"
+    "reservationFrom": "Reservation from {{name}}",
+    "raspberryPis": "Raspberry Pis"
   },
   "alerts": {
     "dismiss": "Dismiss",
@@ -408,6 +409,8 @@
     "wifiSsidRequired": "Enter the network name.",
     "wifiSsidTooLong": "Network names can be at most {{max}} bytes.",
     "wifiPassword": "Passwords are {{min}} to {{max}} characters, or empty for an open network.",
+    "wifiPasswordRequired": "Enter the Wi-Fi password.",
+    "wifiCountryInvalid": "Enter the two-letter country code, for example US.",
     "customDomainRequired": "Enter a domain.",
     "customDomainInvalid": "Enter a domain like shop.example.com.",
     "subdomainInvalid": "Use 3 to 63 lowercase letters, numbers and dashes, starting and ending with a letter or number.",

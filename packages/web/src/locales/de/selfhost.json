@@ -353,11 +353,11 @@
       "steps": {
         "flash": {
           "text": "Lade <code>mault-pi.img.xz</code> aus dem neuesten Pi-Release herunter und spiele es mit dem Raspberry Pi Imager auf die microSD-Karte. Der Imager bietet für dieses Image keine OS-Anpassung, überspringe diesen Bildschirm.",
-          "note": "Ethernet funktioniert ohne Einrichtung. Login, SSH und WLAN kommen aus der Datei im nächsten Schritt."
+          "note": "Ethernet funktioniert ohne Einrichtung. Login, SSH und WLAN kommen aus der Datei im nächsten Schritt. Sobald das Board verbunden ist, installiert es selbst die neueste Mault-Version."
         },
         "config": {
           "text": "Öffne vor dem ersten Start das Laufwerk <code>bootfs</code> der Karte an einem beliebigen Computer und fülle <code>mault-config.txt</code> aus. Lass <code>hosting=mault.xyz</code> stehen und trage deine WLAN-Daten ein, optional auch Benutzername und Passwort mit <code>ssh=yes</code> für den Terminalzugang.",
-          "note": "Mit Ethernet kannst du diesen Schritt überspringen: Zum Verbinden genügt ein Browser. Wähle einen beliebigen Benutzernamen außer mault-service. Das Board übernimmt die Datei bei jedem Start und löscht die Passwörter daraus."
+          "note": "Mit Ethernet kannst du diesen Schritt überspringen: Zum Verbinden genügt ein Browser. Du kannst die Datei nicht bearbeiten? Überspringe den Schritt ebenfalls: Ein Board, das ohne Netzwerk startet, öffnet ein WLAN namens Mault-Setup-XXXX. Verbinde dein Handy damit und wähle dort dein WLAN. Wähle einen beliebigen Benutzernamen außer mault-service. Das Board übernimmt die Datei bei jedem Start und löscht die Passwörter daraus."
         },
         "boot": {
           "text": "Steck die Karte in den Pi und schalte ihn ein. Der erste Start dauert ein paar Minuten. Antwortet ein PCA9685-Servotreiber am I2C-Anschluss, steuert Mault den Sortierer direkt (GPIO); sonst wartet es auf einen USB- oder Bluetooth-Sortierer.",
@@ -437,7 +437,7 @@
       "steps": {
         "flash": {
           "text": "Lade <code>mault-pi.img.xz</code> aus dem neuesten Pi-Release herunter und schreibe es mit dem Raspberry Pi Imager auf die microSD-Karte. Der Imager bietet für dieses Image keine Betriebssystem-Anpassung, überspringe diesen Schritt also.",
-          "note": "Ethernet funktioniert ohne Einrichtung. Anmeldung, SSH und WLAN kommen aus der Datei im nächsten Schritt. Das Image wird wöchentlich neu gebaut, aktualisiere Mault also nach dem ersten Start: über Mault aktualisieren in der App oder mit sudo mault update."
+          "note": "Ethernet funktioniert ohne Einrichtung. Anmeldung, SSH und WLAN kommen aus der Datei im nächsten Schritt. Das Image wird mit jedem Release gebaut. Zeigt Mault später ein Update an, nutze Mault aktualisieren in der App oder sudo mault update."
         },
         "config": {
           "text": "Öffne vor dem ersten Start das Laufwerk <code>bootfs</code> der Karte an einem beliebigen Computer und fülle <code>mault-config.txt</code> aus: <code>hosting=self</code>, damit die Karten auf diesem Board bleiben, Benutzername und Passwort für ein Administratorkonto, <code>ssh=yes</code> für Terminalzugriff und deine WLAN-Daten.",

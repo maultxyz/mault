@@ -1143,6 +1143,14 @@
       "deprecatedRuleFields": {
         "name": "Deprecated rule fields",
         "description": "Adds a Deprecated option to game fields (admin game editor, web and app). Deprecated fields disappear from the field pickers in sorting rules, so new conditions cannot use them, while rules that already use one keep working and show a note asking to pick another field. Use it for fields like a catalog Price (USD) that ignores the scanned finish."
+      },
+      "piQuickSetup": {
+        "name": "Raspberry Pi quick setup",
+        "description": "Adds Set up a Raspberry Pi to Settings, Raspberry Pis (web and app). Mault makes a one-time setup code and a setup file with the Wi-Fi details for the SD card, so a new Pi joins the network and links itself to the organization without showing or typing a link code. The setup code can also be entered on the Mault-Setup Wi-Fi network a board opens when it starts without a network."
+      },
+      "sorterHub": {
+        "name": "Raspberry Pi hub",
+        "description": "A device page for each linked Raspberry Pi with camera, bins, run controls and Start a run from any device, plus Home rows while a Pi sorts. Machines stops listing linked Pis."
       }
     }
   },

@@ -87,7 +87,7 @@ $$;
 -- platform_match_validations, api_key_usage_daily, public_route_usage_daily,
 -- platform_stats_settings, platform_billing_settings, platform_share_link_settings, platform_app_settings, platform_feature_flags,
 -- platform_discord_channels, platform_discord_roles,
--- webhook_deliveries, discord_user_links, customer_status_messages, pi_host_pairings, organization_membership_grants
+-- webhook_deliveries, discord_user_links, customer_status_messages, pi_host_pairings, pi_host_setup_codes, organization_membership_grants
 -- and content_reports are intentionally not granted here - the app only ever
 -- touches them via `db` directly (see auth/local.ts, routes/impersonation.ts,
 -- lib/sync-api-keys.ts, routes/admin/foil-labels.ts, routes/match-validations,

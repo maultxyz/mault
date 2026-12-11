@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   FlatList,
@@ -21,13 +21,14 @@ import { Screen } from "@/components/ui/screen";
 import { useMachineLabels } from "@/features/machines/api/use-machine-labels";
 import { MachinePageDots } from "@/features/machines/components/machine-page-dots";
 import { MachinePanel } from "@/features/machines/components/machine-panel";
+import { useIsRaspberryPiHubEnabled } from "@/features/raspberry-pis/api/use-raspberry-pi-hub";
 import { useMachineStatuses } from "@/features/stream/api/use-app-stream";
 import { useTheme } from "@/hooks/use-theme";
 import { IS_HOSTED_INSTANCE } from "@/lib/constants/config";
 import { MACHINES_TABLET_MIN_WIDTH } from "@/lib/constants/machines";
-import { RASPBERRY_PIS_SETTINGS_ROUTE } from "@/lib/constants/raspberry-pis";
+import { RASPBERRY_PI_HUB_ROUTE, RASPBERRY_PIS_SETTINGS_ROUTE } from "@/lib/constants/raspberry-pis";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
-import type { MachineStatus } from "@magic-vault/shared";
+import { linkedPiHostGuidOfMachine, type MachineStatus } from "@magic-vault/shared";
 import type { MachinesLayoutProps } from "@/lib/interfaces/machines";
 
 function PhoneMachinesPager({ machines }: MachinesLayoutProps) {
@@ -150,10 +151,19 @@ function TabletMachinesGrid({ machines }: MachinesLayoutProps) {
 
 export default function MachinesScreen() {
   const { t } = useTranslation();
-  const machines = useMachineStatuses();
+  const allMachines = useMachineStatuses();
+  const isRaspberryPiHubEnabled = useIsRaspberryPiHubEnabled();
+  const machines = useMemo(
+    () =>
+      isRaspberryPiHubEnabled
+        ? allMachines.filter((machine) => !linkedPiHostGuidOfMachine(machine.machineId))
+        : allMachines,
+    [allMachines, isRaspberryPiHubEnabled],
+  );
   const { width } = useWindowDimensions();
   const isTablet = width >= MACHINES_TABLET_MIN_WIDTH;
   const showsRaspberryPis = IS_HOSTED_INSTANCE;
+  const raspberryPisRoute = isRaspberryPiHubEnabled ? RASPBERRY_PI_HUB_ROUTE : RASPBERRY_PIS_SETTINGS_ROUTE;
 
   return (
     <Screen
@@ -168,7 +178,7 @@ export default function MachinesScreen() {
               <IconButton
                 icon="sorter"
                 accessibilityLabel={t("machines.raspberryPis")}
-                onPress={() => router.push(RASPBERRY_PIS_SETTINGS_ROUTE)}
+                onPress={() => router.push(raspberryPisRoute)}
               />
             ) : undefined
           }
@@ -187,7 +197,7 @@ export default function MachinesScreen() {
                   variant="secondary"
                   icon="sorter"
                   label={t("machines.raspberryPis")}
-                  onPress={() => router.push(RASPBERRY_PIS_SETTINGS_ROUTE)}
+                  onPress={() => router.push(raspberryPisRoute)}
                 />
               ) : undefined
             }

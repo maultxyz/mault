@@ -17,7 +17,7 @@ TRUSTED_TREE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(TRUSTED_TREE)
 
 ROOT_SCRIPTS = ("install.sh", "secure-layout.sh", "mault.sh", "setup.sh", "update.sh", "run-update.sh", "os-updates.sh")
-ROOT_UNITS = ("mault-boot-config.service", "mault-update.service", "mault-setup.service")
+ROOT_UNITS = ("mault-boot-config.service", "mault-update.service", "mault-setup.service", "mault-setup-hotspot.service")
 PINNED_PATH = 'if [[ "$EUID" -eq 0 ]]; then export PATH=/usr/sbin:/usr/bin:/sbin:/bin; fi'
 
 

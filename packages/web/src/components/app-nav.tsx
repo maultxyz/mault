@@ -42,6 +42,8 @@ import { storageLocationsQueryOptions } from "@/features/storage/api/storage-loc
 import { usePendingTradeOffers } from "@/features/trade-offers/api/trade-offers";
 import { useReservationRequestsToPull } from "@/features/card-reservations/api/use-reservation-requests-to-pull";
 import { useOrg } from "@/features/companies/api/use-organization";
+import { useRaspberryPiHub } from "@/features/raspberry-pis/api/use-raspberry-pi-hub";
+import { RASPBERRY_PI_HUB_PATH } from "@/lib/constants/raspberry-pis";
 import { SORTING_RULES_PATH } from "@/lib/constants/bins";
 import { STATS_PATH } from "@/lib/constants/stats";
 import {
@@ -63,6 +65,7 @@ import {
   IconBrandDiscord,
   IconBrandGithub,
   IconCameraSpark,
+  IconCpu,
   IconCash,
   IconDatabaseCog,
   IconHome,
@@ -386,6 +389,7 @@ export function AppNav() {
       ? `${t("nav.githubAriaLabel")} (${t("nav.githubStars", { count: githubStars })})`
       : t("nav.githubAriaLabel");
   const { isStaff } = useRole();
+  const raspberryPiHub = useRaspberryPiHub();
   const { planLockFor } = usePlanLockedPath();
   const planGated = (path: string) => {
     const lock = planLockFor(path);
@@ -458,6 +462,15 @@ export function AppNav() {
       label: t("nav.scanner"),
       end: true,
     },
+    ...(raspberryPiHub.isEnabled && raspberryPiHub.entries.length > 0
+      ? [
+          {
+            to: RASPBERRY_PI_HUB_PATH,
+            icon: <IconCpu size={16} />,
+            label: t("nav.raspberryPis"),
+          },
+        ]
+      : []),
     {
       to: COLLECTIONS_PATH,
       activePaths: [STORAGE_PATH, TRADES_PATH],

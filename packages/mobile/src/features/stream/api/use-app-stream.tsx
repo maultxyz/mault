@@ -20,6 +20,7 @@ import {
   ORG_CARD_STATS_REFRESHED_EVENT,
   PI_HOST_STATUS_EVENT,
   applyPiHostStatusEvent,
+  isUnknownPiHostStatusEvent,
   SCAN_SAVE_COLLECTIONS_REFRESH_MS,
   createKeyedRefreshThrottle,
   type CollectionsChangedEvent,
@@ -198,7 +199,13 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
       on(PI_HOST_STATUS_EVENT, (data) => {
         const event = parse<PiHostStatusEvent>(data);
         if (!event) return;
-        queryClient.setQueryData<RaspberryPiList>([RASPBERRY_PIS_QUERY_KEY, activeOrgId], (current) =>
+        const queryKey = [RASPBERRY_PIS_QUERY_KEY, activeOrgId];
+        const current = queryClient.getQueryData<RaspberryPiList>(queryKey);
+        if (current && isUnknownPiHostStatusEvent(current.hosts, event)) {
+          void queryClient.invalidateQueries({ queryKey });
+          return;
+        }
+        queryClient.setQueryData<RaspberryPiList>(queryKey, (current) =>
           current ? { ...current, hosts: applyPiHostStatusEvent(current.hosts, event) } : current,
         );
       });

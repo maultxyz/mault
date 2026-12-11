@@ -1,4 +1,5 @@
 import argparse
+import json
 import ipaddress
 import os
 import re
@@ -16,6 +17,7 @@ except ModuleNotFoundError as error:
 
 
 HOSTED_LINK_URL = "https://mault.xyz/api"
+RELEASE_FILE = Path(__file__).resolve().parents[2] / "release.json"
 HOSTING_CHOICES = {"hosted": "hosted", "mault.xyz": "hosted", "self": "self", "self-hosted": "self"}
 
 
@@ -59,8 +61,17 @@ def is_local_host(host):
     return address.is_private or address.is_loopback
 
 
+def release_link_url(release_file=None):
+    try:
+        release = json.loads(Path(release_file or RELEASE_FILE).read_text())
+    except (OSError, ValueError):
+        return HOSTED_LINK_URL
+    url = release.get("linkUrl") if isinstance(release, dict) else None
+    return url if isinstance(url, str) and url.strip() else HOSTED_LINK_URL
+
+
 def hosted_link_url(settings):
-    url = (os.environ.get("MAULT_LINK_URL") or settings.get("MAULT_LINK_URL") or HOSTED_LINK_URL).strip()
+    url = (os.environ.get("MAULT_LINK_URL") or settings.get("MAULT_LINK_URL") or release_link_url()).strip()
     if not re.fullmatch(r"https?://[A-Za-z0-9.:\-]+(/[A-Za-z0-9._~/-]*)?", url):
         raise ValueError("MAULT_LINK_URL must be an http(s) address")
     if url.startswith("http://") and not is_local_host(urlsplit(url).hostname or ""):

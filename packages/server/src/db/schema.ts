@@ -547,6 +547,26 @@ export const piHostPairings = pgTable(
   (table) => [uniqueIndex("pi_host_pairings_code_idx").on(table.code)],
 ).enableRLS();
 
+export const piHostSetupCodes = pgTable(
+  "pi_host_setup_codes",
+  {
+    id: serial().primaryKey(),
+    orgId: text("org_id").notNull(),
+    codeHash: text("code_hash").notNull(),
+    hostName: text("host_name").notNull(),
+    createdBy: text("created_by").notNull(),
+    expiresAt: timestamp("expires_at").notNull(),
+    usedAt: timestamp("used_at"),
+    installIdHash: text("install_id_hash"),
+    piHostId: integer("pi_host_id"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("pi_host_setup_codes_code_hash_idx").on(table.codeHash),
+    index("pi_host_setup_codes_org_idx").on(table.orgId),
+  ],
+).enableRLS();
+
 export const bins = pgTable(
   "bins",
   {

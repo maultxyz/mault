@@ -4,6 +4,8 @@ import {
   PI_HOST_CAMERA_CLOSE_REFRESH,
   PI_HOST_STATUS_EVENT,
   PI_LINK_CAPABILITIES,
+  linkedPiHostGuidOfMachine,
+  linkedPiMachineId,
   machineStatusInputSchema,
   type MachineStatusInput,
   type PiHostScanStatus,
@@ -25,7 +27,6 @@ import {
   PI_LINK_CLOSE_REPLACED,
   PI_LINK_CLOSE_REVOKED,
   PI_LINK_COMMAND_TIMEOUT_MS,
-  PI_LINK_MACHINE_ID_PREFIX,
   PI_LINK_MAX_MESSAGE_BYTES,
   PI_LINK_OFFLINE_MESSAGE,
   PI_LINK_TIMEOUT_CODE,
@@ -57,20 +58,14 @@ export const piLinkRelayRuntime = {
   removeMachine: (orgId: string, machineId: string) => removeMachineStatus(orgId, machineId),
   storeMachineFrame: (orgId: string, machineId: string, bytes: Buffer) =>
     storeMachineCameraFrame(orgId, machineId, bytes),
-  showsOnMachines: (orgId: string) => isFeatureEnabled("linkedPiDevices", { orgId, isStaff: false }),
+  showsOnMachines: (orgId: string) =>
+    isFeatureEnabled("linkedPiDevices", { orgId, isStaff: false }) ||
+    isFeatureEnabled("sorterHub", { orgId, isStaff: false }),
   cameraCalibrationEnabled: (orgId: string) =>
     isFeatureEnabled("linkedPiCameraCalibration", { orgId, isStaff: false }),
 };
 
-export function linkedPiMachineId(hostGuid: string): string {
-  return `${PI_LINK_MACHINE_ID_PREFIX}${hostGuid}`;
-}
-
-export function linkedPiHostGuidOfMachine(machineId: string): string | null {
-  return machineId.startsWith(PI_LINK_MACHINE_ID_PREFIX)
-    ? machineId.slice(PI_LINK_MACHINE_ID_PREFIX.length)
-    : null;
-}
+export { linkedPiHostGuidOfMachine, linkedPiMachineId };
 
 function publishStatus(orgId: string, hostGuid: string, scanState: PiScanSessionState | null) {
   piLinkRelayRuntime.emitStatus(orgId, {

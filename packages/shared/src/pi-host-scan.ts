@@ -8,6 +8,7 @@ import {
   PI_HOST_SCAN_SESSION_SEGMENT,
   PI_HOST_UPDATE_SEGMENT,
   PI_HOSTS_PATH,
+  PI_LINK_MACHINE_ID_PREFIX,
 } from "./constants/pi-link.constant";
 import type {
   PiLinkCameraHelperAction,
@@ -17,7 +18,10 @@ import type {
   PiHostUpdateControls,
   PiHostStatusEvent,
   PiHostSummary,
+  RaspberryPiHubStatusKey,
 } from "./interfaces/pi-link.interface";
+import type { MachineStatusInput } from "./interfaces/machine-status.interface";
+import type { PiScanSessionState } from "./interfaces/pi-scan.interface";
 
 export function piHostScanSessionPath(hostGuid: string, action?: PiHostScanSessionSubpath): string {
   const base = `${PI_HOSTS_PATH}/${encodeURIComponent(hostGuid)}${PI_HOST_SCAN_SESSION_SEGMENT}`;
@@ -113,4 +117,44 @@ export function piHostUpdateControls(
     latestVersion,
     canUpdate,
   };
+}
+
+export function linkedPiMachineId(hostGuid: string): string {
+  return `${PI_LINK_MACHINE_ID_PREFIX}${hostGuid}`;
+}
+
+export function linkedPiHostGuidOfMachine(machineId: string): string | null {
+  return machineId.startsWith(PI_LINK_MACHINE_ID_PREFIX) ? machineId.slice(PI_LINK_MACHINE_ID_PREFIX.length) : null;
+}
+
+export function raspberryPiHubStatus(
+  host: Pick<PiHostSummary, "connected" | "scanState" | "update">,
+  machine: Pick<MachineStatusInput, "runState"> | null,
+): RaspberryPiHubStatusKey {
+  if (!host.connected) return "offline";
+  if (host.update?.state.phase === "running") return "updating";
+  const state = host.scanState;
+  if (machine?.runState === "attention" || state?.phase === "error" || state?.emergencyStopped) return "attention";
+  if (state?.stopping) return "stopping";
+  if (state?.phase === "running") return "sorting";
+  if (state?.phase === "paused") return "paused";
+  return "idle";
+}
+
+export function piScanRunElapsedMs(
+  state: Pick<PiScanSessionState, "startedAt" | "pausedMs" | "pausedAt">,
+  nowMs: number,
+): number {
+  if (!state.startedAt) return 0;
+  const pausedNowMs = state.pausedAt ? Math.max(nowMs - Date.parse(state.pausedAt), 0) : 0;
+  return Math.max(nowMs - Date.parse(state.startedAt) - state.pausedMs - pausedNowMs, 0);
+}
+
+export function piScanCardsPerMinute(
+  state: Pick<PiScanSessionState, "startedAt" | "pausedMs" | "pausedAt" | "cardsScanned">,
+  nowMs: number,
+): number | null {
+  const elapsedMs = piScanRunElapsedMs(state, nowMs);
+  if (state.cardsScanned === 0 || elapsedMs < 60_000) return null;
+  return state.cardsScanned / (elapsedMs / 60_000);
 }

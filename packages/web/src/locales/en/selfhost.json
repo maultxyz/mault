@@ -353,11 +353,11 @@
       "steps": {
         "flash": {
           "text": "Download <code>mault-pi.img.xz</code> from the latest Pi release and flash it to the microSD card with Raspberry Pi Imager. Imager offers no OS customisation for this image, so skip that screen.",
-          "note": "Ethernet works without any setup. The login, SSH and Wi-Fi come from the file in the next step."
+          "note": "Ethernet works without any setup. The login, SSH and Wi-Fi come from the file in the next step. Once linked, the board installs the newest Mault on its own."
         },
         "config": {
           "text": "Before the first boot, open the card's <code>bootfs</code> drive on any computer and fill in <code>mault-config.txt</code>. Keep <code>hosting=mault.xyz</code>, then add your Wi-Fi details, and optionally a username and password with <code>ssh=yes</code> for terminal access.",
-          "note": "On Ethernet you can skip this step: linking needs only a browser. Choose any username except mault-service. The board applies the file on every boot and erases the passwords from it."
+          "note": "On Ethernet you can skip this step: linking needs only a browser. No way to edit the file? Skip it too: a board that starts without a network opens a Wi-Fi network called Mault-Setup-XXXX. Join it from your phone and choose your Wi-Fi there. Choose any username except mault-service. The board applies the file on every boot and erases the passwords from it."
         },
         "boot": {
           "text": "Put the card in the Pi and power it on. The first boot takes a few minutes. If a PCA9685 servo driver answers on the I2C header, Mault controls the sorter directly (GPIO); otherwise it waits for a USB or Bluetooth sorter.",
@@ -437,7 +437,7 @@
       "steps": {
         "flash": {
           "text": "Download <code>mault-pi.img.xz</code> from the latest Pi release and flash it to the microSD card with Raspberry Pi Imager. Imager offers no OS customisation for this image, so skip that screen.",
-          "note": "Ethernet works without any setup. The login, SSH and Wi-Fi come from the file in the next step. The image is rebuilt weekly, so update Mault after the first boot: use Update Mault in the app, or run sudo mault update."
+          "note": "Ethernet works without any setup. The login, SSH and Wi-Fi come from the file in the next step. The image is built with every release. If Mault shows an update later, use Update Mault in the app, or run sudo mault update."
         },
         "config": {
           "text": "Before the first boot, open the card's <code>bootfs</code> drive on any computer and fill in <code>mault-config.txt</code>: <code>hosting=self</code> to keep cards on this board, a username and password for an administrator account, <code>ssh=yes</code> for terminal access, and your Wi-Fi details.",

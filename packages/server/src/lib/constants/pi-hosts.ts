@@ -9,6 +9,18 @@ export const PI_LINK_PAIRING_TTL_MS = 15 * 60_000;
 export const PI_LINK_PAIRING_RETENTION_MS = 24 * 60 * 60_000;
 export const PI_LINK_PAIRING_CODE_ATTEMPTS = 5;
 
+export const PI_SETUP_CODE_TTL_MS = 7 * 24 * 60 * 60_000;
+export const PI_SETUP_CODE_RETENTION_MS = 30 * 24 * 60 * 60_000;
+export const PI_SETUP_CODE_REDEEM_RETRY_MS = 60 * 60_000;
+export const PI_SETUP_CODE_CREATE_RATE_LIMIT_REQUESTS = 20;
+export const PI_SETUP_CODE_CREATE_RATE_LIMIT_WINDOW_MS = 10 * 60_000;
+export const PI_SETUP_CODE_REDEEM_RATE_LIMIT_REQUESTS = 60;
+export const PI_SETUP_CODE_REDEEM_RATE_LIMIT_WINDOW_MS = 60_000;
+export const PI_SETUP_CODE_REDEEM_RATE_LIMIT_KEY = "pi-setup-code-redeem";
+export const PI_SETUP_CODE_NOT_FOUND_MESSAGE =
+  "That setup code was not found, was already used or has expired. Make a new one in Mault.";
+export const PI_SETUP_CODE_UNAVAILABLE_MESSAGE = "Setting up a Raspberry Pi this way is not available yet.";
+
 export const PI_LINK_PAIRING_CREATE_RATE_LIMIT_REQUESTS = 30;
 export const PI_LINK_PAIRING_CREATE_RATE_LIMIT_WINDOW_MS = 60_000;
 export const PI_LINK_PAIRING_CREATE_RATE_LIMIT_KEY = "pi-link-pairing-create";
@@ -44,10 +56,14 @@ export const PI_LINK_DEVICE_STATE_INTERVAL_MS = 1_000;
 export const PI_LINK_DEVICE_PAIRING_POLL_MS = 3_000;
 export const PI_LINK_DEVICE_PAIRING_RETRY_MS = 30_000;
 export const PI_LINK_DEVICE_CREDENTIAL_FILE = "pi-link.json";
+export const PI_SETUP_CODE_FILE = "/var/lib/mault-system/setup-code";
+export const PI_SETUP_INSTALL_ID_FILE = "pi-setup-install-id";
+export const PI_SETUP_INSTALL_ID_BYTES = 32;
+export const PI_SETUP_CODE_REDEEM_RETRY_MIN_MS = 5_000;
+export const PI_SETUP_CODE_REDEEM_RETRY_MAX_MS = 60_000;
 export const PI_LINK_DEVICE_URL_ENV = "MAULT_LINK_URL";
 export const PI_HOST_NOT_FOUND_MESSAGE = "Pi not found.";
 
-export const PI_LINK_MACHINE_ID_PREFIX = "pi-link-";
 
 export const PI_LINK_CAMERA_FRAME_INTERVAL_MS = 500;
 export const PI_LINK_CAMERA_FRAME_WIDTH = 640;

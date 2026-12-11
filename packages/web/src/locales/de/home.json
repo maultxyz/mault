@@ -136,5 +136,13 @@
     "title_one": "{{count}} gelistete Karte braucht einen neuen Preis",
     "title_other": "{{count}} gelistete Karten brauchen einen neuen Preis",
     "description": "Ihr Verkaufspreis hat sich seit dem Senden an einen Marktplatz geändert. Sende die neuen Preise, damit deine Angebote aktuell bleiben."
+  },
+  "raspberryPi": {
+    "attention": "{{name}} braucht dich",
+    "stopping": "{{name}} wird gestoppt",
+    "sorting": "{{name}} sortiert",
+    "paused": "{{name}} ist pausiert",
+    "progress_one": "{{count}} Karte in diesem Lauf",
+    "progress_other": "{{count}} Karten in diesem Lauf"
   }
 }

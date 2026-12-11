@@ -45,7 +45,8 @@
     "home": "Accueil",
     "library": "Bibliothèque",
     "tradeOfferFrom": "Échange de {{name}}",
-    "reservationFrom": "Réservation de {{name}}"
+    "reservationFrom": "Réservation de {{name}}",
+    "raspberryPis": "Raspberry Pi"
   },
   "alerts": {
     "dismiss": "Ignorer",
@@ -408,6 +409,8 @@
     "wifiSsidRequired": "Saisis le nom du réseau.",
     "wifiSsidTooLong": "Les noms de réseau font au plus {{max}} octets.",
     "wifiPassword": "Les mots de passe font de {{min}} à {{max}} caractères, ou restent vides pour un réseau ouvert.",
+    "wifiPasswordRequired": "Saisissez le mot de passe Wi-Fi.",
+    "wifiCountryInvalid": "Saisissez le code pays à deux lettres, par exemple FR.",
     "customDomainRequired": "Saisis un domaine.",
     "customDomainInvalid": "Saisis un domaine comme shop.example.com.",
     "subdomainInvalid": "Utilise 3 à 63 lettres minuscules, chiffres et tirets, en commençant et en finissant par une lettre ou un chiffre.",

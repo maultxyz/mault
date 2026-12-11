@@ -32,6 +32,7 @@ import {
   PI_LINK_UPDATE_STATUS_INTERVAL_MS,
 } from "../constants/pi-hosts";
 import type { PiLinkDeviceCredential } from "../interfaces/pi-hosts";
+import { resolveCardDetectorModelPath, resolveMiloModelPath } from "../models/model-registry";
 import { isPiHost } from "../pi-host";
 import { getPiUpdateStatus, startPiUpdate } from "../pi-update";
 import { runPiScanAction } from "../pi-scan/actions";
@@ -52,6 +53,7 @@ import {
 import { createPiLinkCameraFeed } from "./camera";
 import { runPiCameraHelperCommand } from "./camera-helper";
 import { pairPiLink } from "./pairing";
+import { linkWithPiSetupCode } from "./setup-code";
 import { isSecureOrLocalUrl } from "./link-url";
 import { createPiSorterBridge } from "./sorter-bridge";
 
@@ -319,21 +321,46 @@ function connectCommandSocket(credential: PiLinkDeviceCredential): Promise<"revo
   });
 }
 
-async function linkedCredential(baseUrl: string): Promise<PiLinkDeviceCredential> {
+async function linkedCredential(
+  baseUrl: string,
+): Promise<{ credential: PiLinkDeviceCredential; isNewLink: boolean }> {
   const saved = await readPiLinkCredential();
-  if (saved?.baseUrl === baseUrl) return saved;
+  if (saved?.baseUrl === baseUrl) return { credential: saved, isNewLink: false };
   localStatus = { state: "pairing", code: null, expiresAt: null };
-  const credential = await pairPiLink(baseUrl, hostname(), (pairing) => {
-    localStatus = { state: "pairing", code: pairing.code, expiresAt: pairing.expiresAt };
-  });
+  const credential =
+    (await linkWithPiSetupCode(baseUrl)) ??
+    (await pairPiLink(baseUrl, hostname(), (pairing) => {
+      localStatus = { state: "pairing", code: pairing.code, expiresAt: pairing.expiresAt };
+    }));
   await writePiLinkCredential(credential);
   console.log(`[pi-link] Linked as "${credential.hostName}".`);
-  return credential;
+  return { credential, isNewLink: true };
+}
+
+async function installLatestReleaseAfterLinking() {
+  const status = await getPiUpdateStatus().catch(() => null);
+  if (!status?.available || status.state.phase === "running") return;
+  console.log(`[pi-link] Installing Mault ${status.latestVersion} now that this Pi is linked.`);
+  await startPiUpdate(0).catch((error: unknown) =>
+    console.warn("[pi-link] Could not start the update after linking:", error),
+  );
+}
+
+export const piLinkDeviceRuntime = {
+  downloadScanModels: () => Promise.all([resolveMiloModelPath(), resolveCardDetectorModelPath()]),
+};
+
+async function downloadScanModels() {
+  await piLinkDeviceRuntime.downloadScanModels().catch((error: unknown) =>
+    console.warn("[pi-link] Could not download the scan models yet; the first scan downloads them:", error),
+  );
 }
 
 async function runPiLinkDevice(baseUrl: string) {
   for (;;) {
-    const credential = await linkedCredential(baseUrl);
+    const { credential, isNewLink } = await linkedCredential(baseUrl);
+    if (isNewLink) void installLatestReleaseAfterLinking();
+    void downloadScanModels();
     setPiScanApi(createRemotePiScanApi({ baseUrl, token: credential.token }));
     currentCredential = credential;
     localStatus = { state: "linked", hostName: credential.hostName, connected: false };

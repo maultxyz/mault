@@ -1455,6 +1455,14 @@
       "title_other": "{{count}} cartes en vente ont besoin d'un nouveau prix",
       "description": "Leur prix de vente a changé depuis l'envoi à une marketplace. Envoie les nouveaux prix pour garder tes annonces à jour.",
       "open": "Ouvre les mises à jour de prix"
+    },
+    "raspberryPi": {
+      "attention": "{{name}} a besoin de vous",
+      "stopping": "{{name}} s'arrête",
+      "sorting": "{{name}} trie",
+      "paused": "{{name}} est en pause",
+      "progress_one": "{{count}} carte pendant ce tri",
+      "progress_other": "{{count}} cartes pendant ce tri"
     }
   },
   "collection": {
@@ -3993,11 +4001,12 @@
       "heading": "Raspberry Pi associés",
       "description": "Un Pi associé enregistre les cartes qu'il scanne dans cette organisation. Lancez ses scans depuis Trier sur un ordinateur.",
       "link": "Associer un Raspberry Pi",
+      "linkWithCode": "Associer avec un code",
       "linkTitle": "Associer un Raspberry Pi",
       "linkDescription": "Allumez le Pi et configurez-le avec Mault. Il affiche un code de 8 caractères : saisissez-le ici.",
       "codeLabel": "Code affiché sur le Pi",
       "codePlaceholder": "ABCD-2345",
-      "codeDescription": "Exécutez sudo mault link sur le Pi pour revoir le code.",
+      "codeDescription": "Ouvrez http://mault.local sur le réseau du Pi pour revoir son code.",
       "nameLabel": "Nom",
       "namePlaceholder": "Trieur de l'atelier",
       "linked": "Raspberry Pi associé",
@@ -4050,7 +4059,40 @@
         "retry": "Réessayer",
         "started": "Mise à jour lancée",
         "failedToStart": "Impossible de lancer la mise à jour."
-      }
+      },
+      "setup": {
+        "open": "Configurer un Raspberry Pi",
+        "title": "Configurer un Raspberry Pi",
+        "description": "Mault prépare un fichier de configuration pour la carte SD du Pi. Le Pi rejoint votre Wi-Fi et s'associe tout seul à cette organisation, sans code à saisir.",
+        "emptyDescription": "Configurez-en un ici : Mault prépare un fichier de configuration et le Pi s'associe tout seul.",
+        "wifiNameLabel": "Réseau Wi-Fi",
+        "wifiNameDescription": "Laissez vide si le Pi utilise un câble Ethernet.",
+        "wifiPasswordLabel": "Mot de passe Wi-Fi",
+        "wifiPasswordDescription": "Il va uniquement dans le fichier de configuration sur cet appareil, jamais chez Mault.",
+        "wifiCountryLabel": "Pays",
+        "wifiCountryDescription": "Code à deux lettres du pays où se trouve le Pi, par exemple FR, BE, CH ou CA.",
+        "create": "Préparer le fichier",
+        "createFailed": "Impossible de créer un code de configuration.",
+        "stepImage": "Téléchargez l'image de carte SD Mault et écrivez-la sur une carte microSD (16 Go ou plus) avec Raspberry Pi Imager. Passez l'écran de personnalisation d'Imager.",
+        "downloadImage": "Télécharger l'image",
+        "getImager": "Obtenir Raspberry Pi Imager",
+        "stepFile": "Enregistrez votre fichier de configuration, puis copiez-le sur le lecteur bootfs de la carte, à la place du fichier {{fileName}} déjà présent.",
+        "downloadFile": "Télécharger le fichier de configuration",
+        "shareFile": "Enregistrer le fichier de configuration",
+        "stepBoot": "Insérez la carte dans le Pi et allumez-le. Le premier démarrage prend quelques minutes, puis le Pi s'associe tout seul et apparaît ici.",
+        "hotspotTitle": "Impossible de copier le fichier ?",
+        "hotspot": "Allumez quand même le Pi. Sans réseau, il ouvre un réseau Wi-Fi nommé {{network}}. Rejoignez-le avec votre téléphone, choisissez votre Wi-Fi et saisissez ce code de configuration.",
+        "codeLabel": "Code de configuration",
+        "copyCode": "Copier le code de configuration",
+        "codeCopied": "Code de configuration copié",
+        "copyFailed": "Impossible de copier le code de configuration.",
+        "codeExpires": "Valable une fois, jusqu'au {{date}}.",
+        "waiting": "En attente de l'association du Pi.",
+        "linked": "{{name}} est associé.",
+        "done": "Terminé"
+      },
+      "startRun": "Lancer un tri",
+      "open": "Ouvrir"
     },
     "timing": {
       "heading": "Diagnostic des durées de scan",
@@ -4349,6 +4391,8 @@
     "wifiSsidRequired": "Saisis le nom du réseau.",
     "wifiSsidTooLong": "Les noms de réseau font au plus {{max}} octets.",
     "wifiPassword": "Les mots de passe font de {{min}} à {{max}} caractères, ou restent vides pour un réseau ouvert.",
+    "wifiPasswordRequired": "Saisissez le mot de passe Wi-Fi.",
+    "wifiCountryInvalid": "Saisissez le code pays à deux lettres, par exemple FR.",
     "customDomainRequired": "Saisis un domaine.",
     "customDomainInvalid": "Saisis un domaine comme shop.example.com.",
     "subdomainInvalid": "Utilise 3 à 63 lettres minuscules, chiffres et tirets, en commençant et en finissant par une lettre ou un chiffre.",
@@ -6603,6 +6647,44 @@
       "collectionLocked": "La collection est verrouillée",
       "scannerError": "Erreur de caméra",
       "emergencyStopped": "Arrêt d'urgence"
+    },
+    "hub": {
+      "title": "Raspberry Pi",
+      "description": "Surveillez, lancez et arrêtez vos trieuses associées où que vous soyez.",
+      "loadFailed": "Impossible de charger vos Raspberry Pi.",
+      "status": {
+        "offline": "Hors ligne",
+        "updating": "Mise à jour",
+        "attention": "Intervention requise",
+        "stopping": "Arrêt en cours",
+        "sorting": "Tri en cours",
+        "paused": "En pause",
+        "idle": "Prête"
+      },
+      "offlineHint": "Vérifiez son alimentation et son réseau.",
+      "idleHint": "Prête pour un tri.",
+      "cardsPerMinute": "{{rate}} cartes/min",
+      "open": "Ouvrir {{name}}",
+      "runHeading": "Tri",
+      "deviceHeading": "Appareil",
+      "manage": "Renommer ou retirer",
+      "cameraOffline": "La caméra s'affiche dès que le Pi est de nouveau en ligne",
+      "empty": {
+        "title": "Aucun Raspberry Pi",
+        "description": "Associez un Raspberry Pi pour le surveiller et le piloter ici.",
+        "action": "Configurer un Raspberry Pi"
+      },
+      "run": {
+        "open": "Lancer un tri",
+        "title": "Lancer un tri sur {{name}}",
+        "description": "Le Pi charge et trie les cartes tout seul. Vous pouvez le suivre et l'arrêter d'ici.",
+        "start": "Lancer",
+        "collectionLabel": "Collection",
+        "collectionPlaceholder": "Choisir une collection",
+        "collectionDescription": "Les cartes sont enregistrées ici et triées selon son préréglage actif.",
+        "conditionLabel": "État",
+        "autoFeedLabel": "Charger automatiquement la carte suivante"
+      }
     }
   },
   "featureHighlights": {

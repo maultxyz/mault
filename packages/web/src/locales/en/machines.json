@@ -89,5 +89,43 @@
     "emergencyStopped": "Emergency stop",
     "orderSortNotOnList": "{{name}} isn't on this RI pass. Check bin {{bins}}",
     "orderSortExtraCopy": "Extra copy of {{name}}. Check bin {{bins}}"
+  },
+  "hub": {
+    "title": "Raspberry Pis",
+    "description": "Watch, start and stop your linked sorters from anywhere.",
+    "loadFailed": "Couldn't load your Raspberry Pis.",
+    "status": {
+      "offline": "Offline",
+      "updating": "Updating",
+      "attention": "Needs you",
+      "stopping": "Stopping",
+      "sorting": "Sorting",
+      "paused": "Paused",
+      "idle": "Ready"
+    },
+    "offlineHint": "Check its power and network.",
+    "idleHint": "Ready for a run.",
+    "cardsPerMinute": "{{rate}} cards/min",
+    "open": "Open {{name}}",
+    "runHeading": "Run",
+    "deviceHeading": "Device",
+    "manage": "Rename or remove",
+    "cameraOffline": "The camera shows once the Pi is back online",
+    "empty": {
+      "title": "No Raspberry Pis yet",
+      "description": "Link a Raspberry Pi to watch and control it here.",
+      "action": "Set up a Raspberry Pi"
+    },
+    "run": {
+      "open": "Start a run",
+      "title": "Start a run on {{name}}",
+      "description": "The Pi feeds and sorts cards on its own. You can watch and stop it from here.",
+      "start": "Start",
+      "collectionLabel": "Collection",
+      "collectionPlaceholder": "Choose a collection",
+      "collectionDescription": "Cards are saved here and sorted by its active preset.",
+      "conditionLabel": "Condition",
+      "autoFeedLabel": "Feed the next card automatically"
+    }
   }
 }

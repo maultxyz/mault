@@ -5,12 +5,14 @@ import { EmptyState } from "@/components/empty-state";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import { SettingsSection, SettingsSections } from "@/components/settings-section";
 import { Button } from "@/components/ui/button";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useRaspberryPis } from "@/features/raspberry-pis/api/use-raspberry-pis";
 import { LinkRaspberryPiDialog } from "@/features/raspberry-pis/components/link-raspberry-pi-dialog";
 import { RaspberryPiRow } from "@/features/raspberry-pis/components/raspberry-pi-row";
 import { RenameRaspberryPiDialog } from "@/features/raspberry-pis/components/rename-raspberry-pi-dialog";
+import { SetupRaspberryPiDialog } from "@/features/raspberry-pis/components/setup-raspberry-pi-dialog";
 import type { PiHostSummary } from "@magic-vault/shared";
-import { IconCpu, IconPlus } from "@tabler/icons-react";
+import { IconCpu, IconLink, IconPlus } from "@tabler/icons-react";
 import { RASPBERRY_PI_LINK_CODE_PARAM } from "@/lib/constants/raspberry-pis";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -18,8 +20,11 @@ import { useSearchParams } from "react-router-dom";
 
 export function RaspberryPisSettings() {
   const { t } = useTranslation("settings");
-  const { hosts, canManage, isLoading, isError, refetch, claim, remove, rename } = useRaspberryPis();
+  const { hosts, canManage, isLoading, isError, refetch, claim, createSetupCode, remove, rename } =
+    useRaspberryPis();
+  const isQuickSetupEnabled = useFeatureFlag("piQuickSetup");
   const [isLinking, setIsLinking] = useState(false);
+  const [isSettingUp, setIsSettingUp] = useState(false);
   const [removeTarget, setRemoveTarget] = useState<PiHostSummary | null>(null);
   const [renameTarget, setRenameTarget] = useState<PiHostSummary | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -47,12 +52,24 @@ export function RaspberryPisSettings() {
         heading={t("raspberryPis.heading")}
         description={t("raspberryPis.description")}
         action={
-          canManage && (
+          canManage &&
+          (isQuickSetupEnabled ? (
+            <div className="flex flex-wrap gap-1.5">
+              <Button type="button" variant="outline" onClick={() => setIsLinking(true)}>
+                <IconLink />
+                {t("raspberryPis.linkWithCode")}
+              </Button>
+              <Button type="button" onClick={() => setIsSettingUp(true)}>
+                <IconPlus />
+                {t("raspberryPis.setup.open")}
+              </Button>
+            </div>
+          ) : (
             <Button type="button" variant="outline" onClick={() => setIsLinking(true)}>
               <IconPlus />
               {t("raspberryPis.link")}
             </Button>
-          )
+          ))
         }
       >
         {!canManage && !isLoading && !isError && (
@@ -67,7 +84,20 @@ export function RaspberryPisSettings() {
             size="compact"
             icon={IconCpu}
             title={t("raspberryPis.empty")}
-            description={t("raspberryPis.emptyDescription")}
+            description={
+              isQuickSetupEnabled
+                ? t("raspberryPis.setup.emptyDescription")
+                : t("raspberryPis.emptyDescription")
+            }
+            action={
+              isQuickSetupEnabled &&
+              canManage && (
+                <Button type="button" onClick={() => setIsSettingUp(true)}>
+                  <IconPlus />
+                  {t("raspberryPis.setup.open")}
+                </Button>
+              )
+            }
           />
         )}
         {!isLoading && hosts.length > 0 && (
@@ -91,6 +121,15 @@ export function RaspberryPisSettings() {
         onLink={claim.mutateAsync}
         initialCode={initialLinkCode}
       />
+
+      {isQuickSetupEnabled && (
+        <SetupRaspberryPiDialog
+          open={isSettingUp}
+          onOpenChange={setIsSettingUp}
+          hosts={hosts}
+          onCreateSetupCode={createSetupCode.mutateAsync}
+        />
+      )}
 
       <RenameRaspberryPiDialog
         host={renameTarget}

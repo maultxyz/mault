@@ -1,4 +1,5 @@
 import {
+  PI_HOST_SETUP_CODES_SEGMENT,
   PI_HOST_UPDATE_SEGMENT,
   piHostClaimFormSchema,
   piHostNameFormSchema,
@@ -15,11 +16,16 @@ import {
   PI_LINK_PAIRING_NOT_FOUND_MESSAGE,
   PI_LINK_RATE_LIMIT_MAX_ENTRIES,
   PI_LINK_RATE_LIMITED_MESSAGE,
+  PI_SETUP_CODE_CREATE_RATE_LIMIT_REQUESTS,
+  PI_SETUP_CODE_CREATE_RATE_LIMIT_WINDOW_MS,
+  PI_SETUP_CODE_UNAVAILABLE_MESSAGE,
 } from "../../lib/constants/pi-hosts";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 import { createRateLimiter } from "../../lib/public-api/rate-limit";
 import { UUID_PATTERN } from "../../lib/constants/validation";
 import {
   claimPiLinkPairing,
+  createPiHostSetupCode,
   findPiHostActiveScanUser,
   listPiHosts,
   renamePiHost,
@@ -32,6 +38,7 @@ import {
   withPiHostLiveStatus,
 } from "../../lib/pi-link-relay";
 import {
+  isPlatformStaff,
   rejectAccountChangesWhileImpersonating,
   rejectWhileImpersonating,
   requireAuth,
@@ -44,6 +51,12 @@ import { piHostScanSessionRouter } from "./scan-session";
 const consumeClaimRateLimit = createRateLimiter({
   requests: PI_HOST_CLAIM_RATE_LIMIT_REQUESTS,
   windowMs: PI_HOST_CLAIM_RATE_LIMIT_WINDOW_MS,
+  maxEntries: PI_LINK_RATE_LIMIT_MAX_ENTRIES,
+});
+
+const consumeSetupCodeRateLimit = createRateLimiter({
+  requests: PI_SETUP_CODE_CREATE_RATE_LIMIT_REQUESTS,
+  windowMs: PI_SETUP_CODE_CREATE_RATE_LIMIT_WINDOW_MS,
   maxEntries: PI_LINK_RATE_LIMIT_MAX_ENTRIES,
 });
 
@@ -80,6 +93,20 @@ export const piHostsRouter = new Hono<AppEnv>()
       await authQuery(c.get("jwtClaims"), (tx) => listPiHosts(tx, orgId)),
     );
     return c.json({ success: true, data, guid: claimed.guid });
+  })
+  .post(PI_HOST_SETUP_CODES_SEGMENT, requireAuth, rejectAccountChangesWhileImpersonating, requireOrg, async (c) => {
+    if (!PI_HOST_MANAGER_ROLES.includes(c.get("orgRole")))
+      return c.json({ success: false, message: PI_HOST_MANAGERS_ONLY_MESSAGE });
+    const orgId = c.get("orgId");
+    const userId = c.get("userId");
+    if (!isFeatureEnabled("piQuickSetup", { orgId, isStaff: await isPlatformStaff(userId) }))
+      return c.json({ success: false, message: PI_SETUP_CODE_UNAVAILABLE_MESSAGE }, 404);
+    if (!consumeSetupCodeRateLimit(userId).allowed)
+      return c.json({ success: false, message: PI_LINK_RATE_LIMITED_MESSAGE }, 429);
+    const parsed = piHostNameFormSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ success: false, message: "Enter a name." }, 400);
+    const data = await createPiHostSetupCode(orgId, userId, parsed.data.name);
+    return c.json({ success: true, data });
   })
   .put("/:guid", requireAuth, requireOrg, async (c) => {
     if (!PI_HOST_MANAGER_ROLES.includes(c.get("orgRole")))

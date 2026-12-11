@@ -21,6 +21,8 @@ import { usePublishedOrgProfileUrl } from "@/features/org-profile/api/use-publis
 import { usePendingSaves } from "@/features/scanner/api/use-pending-saves";
 import { forgetRecentSearches } from "@/features/search/lib/recent-searches";
 import { useSorter } from "@/features/sorter/api/use-sorter";
+import { useRaspberryPiHub } from "@/features/raspberry-pis/api/use-raspberry-pi-hub";
+import { RASPBERRY_PI_HUB_ROUTE } from "@/lib/constants/raspberry-pis";
 import { useActiveOrg } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
 import { signOut, useSession } from "@/lib/auth/session";
@@ -39,6 +41,7 @@ export default function MenuScreen() {
   const activeOrg = useActiveOrg();
   const { pendingCount } = usePendingSaves();
   const sorter = useSorter();
+  const raspberryPiHub = useRaspberryPiHub();
   const hasBusinessTools = useHasBusinessTools();
   const isSetupGuideEnabled = useSetupGuideEnabled();
   const publicProfileUrl = usePublishedOrgProfileUrl();
@@ -118,6 +121,9 @@ export default function MenuScreen() {
           />
           <ListRow icon="rules" title={t("rules.title")} onPress={() => router.push("/rules")} />
           <ListRow icon="stats" title={t("tabs.stats")} onPress={() => router.push("/stats")} />
+          {raspberryPiHub.isEnabled && raspberryPiHub.entries.length > 0 ? (
+            <ListRow icon="sorter" title={t("machines.hub.title")} onPress={() => router.push(RASPBERRY_PI_HUB_ROUTE)} />
+          ) : null}
           <ListRow icon="monitor" title={t("machines.title")} onPress={() => router.push("/machines")} />
         </ListGroup>
       </View>

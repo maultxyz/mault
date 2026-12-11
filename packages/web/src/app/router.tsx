@@ -37,6 +37,7 @@ import {
 } from "@/lib/i18n";
 import { lazyRoute } from "@/lib/route-chunks";
 import { MACHINES_ROUTE_PATH } from "@/lib/constants/machines";
+import { RASPBERRY_PI_HUB_PATH } from "@/lib/constants/raspberry-pis";
 import { WHATS_NEW_PATH } from "@/lib/constants/feature-highlights";
 import { SORTERS_OVERVIEW_PATH } from "@/lib/constants/scanner";
 import {
@@ -276,6 +277,12 @@ const MachinesPage = lazyRoute(
     () => import("@/app/routes/app/machines"),
     ["common", "machines", "scanner"],
   ),
+);
+const RaspberryPisPage = lazyRoute(
+  withNamespaces(() => import("@/app/routes/app/raspberry-pis"), ["common", "machines", "settings", "cards"]),
+);
+const RaspberryPiPage = lazyRoute(
+  withNamespaces(() => import("@/app/routes/app/raspberry-pi"), ["common", "machines", "settings", "cards"]),
 );
 const PhoneCameraPage = lazyRoute(() => import("@/app/routes/app/phone-camera"));
 const ScanPage = lazyRoute(() => import("@/app/routes/app/scan"));
@@ -834,6 +841,14 @@ export const routes: RouteObject[] = [
               {
                 path: MACHINES_ROUTE_PATH,
                 element: <MachinesPage />,
+              },
+              {
+                path: RASPBERRY_PI_HUB_PATH,
+                element: <RaspberryPisPage />,
+              },
+              {
+                path: `${RASPBERRY_PI_HUB_PATH}/:hostGuid`,
+                element: <RaspberryPiPage />,
               },
               {
                 path: WHATS_NEW_PATH,

@@ -1143,6 +1143,14 @@
       "deprecatedRuleFields": {
         "name": "Champs de règle obsolètes",
         "description": "Ajoute une option Obsolète aux champs de jeu (éditeur de jeux admin, web et app). Les champs obsolètes disparaissent du choix de champ dans les règles de tri, donc les nouvelles conditions ne peuvent pas les utiliser, tandis que les règles qui en utilisent déjà un continuent de fonctionner et affichent une note invitant à choisir un autre champ. Utile pour des champs comme un Prix (USD) du catalogue qui ignore la finition scannée."
+      },
+      "piQuickSetup": {
+        "name": "Configuration rapide du Raspberry Pi",
+        "description": "Ajoute Configurer un Raspberry Pi dans Paramètres, Raspberry Pis (web et application). Mault crée un code de configuration à usage unique et un fichier de configuration avec les informations Wi-Fi pour la carte SD : un nouveau Pi rejoint le réseau et s'associe tout seul à l'organisation, sans code d'association. Le code de configuration peut aussi être saisi sur le réseau Wi-Fi Mault-Setup qu'une carte ouvre quand elle démarre sans réseau."
+      },
+      "sorterHub": {
+        "name": "Espace Raspberry Pi",
+        "description": "Une page par Raspberry Pi associé avec caméra, bacs, commandes et Lancer un tri depuis n'importe quel appareil, plus des lignes sur l'accueil pendant un tri. Machines n'affiche plus les Pi associés."
       }
     }
   },

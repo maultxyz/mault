@@ -1143,6 +1143,14 @@
       "deprecatedRuleFields": {
         "name": "Veraltete Regelfelder",
         "description": "Fügt Spielfeldern eine Option Veraltet hinzu (Admin-Spieleditor, Web und App). Veraltete Felder verschwinden aus der Feldauswahl in Sortierregeln, sodass neue Bedingungen sie nicht verwenden können. Regeln, die eines bereits verwenden, funktionieren weiter und zeigen einen Hinweis, ein anderes Feld zu wählen. Gedacht für Felder wie einen Katalog-Preis (USD), der die gescannte Veredelung ignoriert."
+      },
+      "piQuickSetup": {
+        "name": "Raspberry Pi Schnelleinrichtung",
+        "description": "Fügt Raspberry Pi einrichten unter Einstellungen, Raspberry Pis hinzu (Web und App). Mault erstellt einen einmaligen Einrichtungscode und eine Einrichtungsdatei mit den WLAN-Daten für die SD-Karte, damit sich ein neuer Pi mit dem Netzwerk verbindet und selbst mit der Organisation verknüpft, ohne Verknüpfungscode. Den Einrichtungscode kann man auch im WLAN Mault-Setup eingeben, das ein Board ohne Netzwerk beim Start öffnet."
+      },
+      "sorterHub": {
+        "name": "Raspberry-Pi-Übersicht",
+        "description": "Eine Geräteseite für jeden verknüpften Raspberry Pi mit Kamera, Fächern, Laufsteuerung und Lauf starten von jedem Gerät, dazu Zeilen auf der Startseite, während ein Pi sortiert. Maschinen listet verknüpfte Pis nicht mehr."
       }
     }
   },

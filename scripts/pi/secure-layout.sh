@@ -7,8 +7,8 @@
 #                               trusted-tree.py has checked it
 #   /usr/local/sbin/mault       the mault command
 #   /usr/local/lib/mault        root helpers that never run from a release:
-#                               boot config, OS updates, the root updater and
-#                               the release trust check
+#                               boot config, the setup hotspot, OS updates,
+#                               the root updater and the release trust check
 #   /var/lib/mault-system       root state (setup marker, update state and log),
 #                               readable by the service's group
 #   /var/lib/mault-system/requests
@@ -28,8 +28,8 @@ MAULT_SYSTEM_STATE=/var/lib/mault-system
 MAULT_LIB=/usr/local/lib/mault
 MAULT_USER=mault-service
 SCRIPTS="$MAULT_HOME/current/scripts/pi"
-ROOT_HELPERS=(boot-config.py os-updates.sh run-update.sh trusted-tree.py)
-ROOT_UNITS=(mault-setup.service mault-boot-config.service mault-update.service mault-update.path)
+ROOT_HELPERS=(boot-config.py setup-hotspot.py os-updates.sh run-update.sh trusted-tree.py)
+ROOT_UNITS=(mault-setup.service mault-boot-config.service mault-setup-hotspot.service mault-update.service mault-update.path)
 
 if [[ "$(id -u)" -ne 0 ]]; then
   echo "Run this as root." >&2
@@ -62,7 +62,9 @@ fi
 for unit in "${ROOT_UNITS[@]}"; do
   install_root_file "$SCRIPTS/$unit" "/etc/systemd/system/$unit" 644
 done
-systemctl enable mault-boot-config.service mault-update.path
+install -d -o root -g root -m 755 /etc/NetworkManager/dnsmasq-shared.d
+install_root_file "$SCRIPTS/dnsmasq-mault-setup.conf" /etc/NetworkManager/dnsmasq-shared.d/mault-setup.conf 644
+systemctl enable mault-boot-config.service mault-setup-hotspot.service mault-update.path
 if [[ -d /run/systemd/system ]]; then
   systemctl daemon-reload
   systemctl start mault-update.path
