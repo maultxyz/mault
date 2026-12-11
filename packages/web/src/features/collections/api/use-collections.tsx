@@ -308,6 +308,10 @@ export function CollectionsProvider({
   );
 }
 
+export function useOptionalActiveCollection() {
+  return useContext(CollectionsContext)?.activeCollection ?? null;
+}
+
 export function useCollections() {
   const context = useContext(CollectionsContext);
   if (!context) {

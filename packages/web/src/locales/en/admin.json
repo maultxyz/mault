@@ -1084,6 +1084,14 @@
         "name": "Linked Pis on Machines",
         "description": "A Raspberry Pi linked to mault.xyz appears on the Machines page while it runs a scan, with its camera, progress, bin fill, pause, resume and emergency stop. Works even when no browser has the scanner open. Desktop and mobile web and the mobile app. Organizations only: the staff stage shows nothing, so add a staff organization to test."
       },
+      "linkedPiCameraCalibration": {
+        "name": "Linked Pi camera calibration",
+        "description": "On Calibrate > Camera, a sorter run by a linked Raspberry Pi shows that Pi's camera, and focus and zoom change on the Pi. Desktop web and the desktop app; the Pi needs a matching update. Organizations only: the staff stage shows nothing, so add a staff organization to test."
+      },
+      "linkedPiLocalCalibration": {
+        "name": "Calibrate on the Pi's own page",
+        "description": "A linked Raspberry Pi's own web page offers the calibrate pages to anyone on its network, without signing in. Changes save to the organization on mault.xyz and are recorded in the history as made by the Pi. Organizations only: the staff stage shows nothing, so add a staff organization to test."
+      },
       "gameSortCollections": {
         "name": "Sort by game collections",
         "description": "Adds an All games collection type that only sorts cards into bins by game, on the web app and the mobile app, without identifying or saving cards."

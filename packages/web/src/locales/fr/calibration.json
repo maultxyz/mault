@@ -219,7 +219,10 @@
     "cameraLabel": "Caméra",
     "cameraPlaceholder": "Choisir une caméra",
     "cameraFallbackLabel": "Caméra {{index}}",
-    "heading": "Zone de scan"
+    "heading": "Zone de scan",
+    "linkedPiUpdateRequired": "Mettez à jour {{name}} pour calibrer sa caméra ici. Utilisez Mettre à jour dans les paramètres Raspberry Pi.",
+    "linkedPiOffline": "{{name}} est hors ligne. Allumez-le et connectez-le pour calibrer sa caméra.",
+    "reconnectPiCamera": "Reconnecter la caméra de {{name}}"
   },
   "cameraPrintingScore": {
     "heading": "Aide au calibrage de la caméra",

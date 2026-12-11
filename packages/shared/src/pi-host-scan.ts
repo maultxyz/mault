@@ -1,5 +1,6 @@
 import {
   PI_HOST_CAMERA_CLOSE_REFRESH,
+  PI_HOST_CAMERA_HELPER_SEGMENT,
   PI_HOST_CAMERA_MAX_FAILED_CONNECTS,
   PI_HOST_CAMERA_RECONNECT_MAX_MS,
   PI_HOST_CAMERA_RECONNECT_MIN_MS,
@@ -9,6 +10,8 @@ import {
   PI_HOSTS_PATH,
 } from "./constants/pi-link.constant";
 import type {
+  PiLinkCameraHelperAction,
+  PiLinkCapability,
   PiHostScanSessionSubpath,
   PiHostScanControls,
   PiHostUpdateControls,
@@ -23,6 +26,14 @@ export function piHostScanSessionPath(hostGuid: string, action?: PiHostScanSessi
 
 export function piHostCameraPath(hostGuid: string): string {
   return `${PI_HOSTS_PATH}/${encodeURIComponent(hostGuid)}${PI_HOST_CAMERA_SEGMENT}`;
+}
+
+export function piHostCameraHelperPath(hostGuid: string, action: PiLinkCameraHelperAction): string {
+  return `${PI_HOSTS_PATH}/${encodeURIComponent(hostGuid)}${PI_HOST_CAMERA_HELPER_SEGMENT}/${action}`;
+}
+
+export function piHostSupports(host: Pick<PiHostSummary, "capabilities">, capability: PiLinkCapability): boolean {
+  return host.capabilities?.includes(capability) ?? false;
 }
 
 export function piHostCameraReconnectDelayMs(closeCode: number, failedConnects: number): number | null {
@@ -40,7 +51,13 @@ export function applyPiHostStatusEvent(
 ): PiHostSummary[] {
   return hosts.map((host) =>
     host.guid === event.hostGuid
-      ? { ...host, connected: event.connected, scanState: event.scanState, update: event.update }
+      ? {
+          ...host,
+          connected: event.connected,
+          scanState: event.scanState,
+          update: event.update,
+          ...(event.capabilities ? { capabilities: event.capabilities } : {}),
+        }
       : host,
   );
 }

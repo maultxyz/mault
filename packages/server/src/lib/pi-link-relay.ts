@@ -3,6 +3,7 @@ import {
   MACHINE_CAMERA_LEASE_MS,
   PI_HOST_CAMERA_CLOSE_REFRESH,
   PI_HOST_STATUS_EVENT,
+  PI_LINK_CAPABILITIES,
   machineStatusInputSchema,
   type MachineStatusInput,
   type PiHostScanStatus,
@@ -10,6 +11,7 @@ import {
   type PiHostSummary,
   type PiScanSessionState,
   type PiLinkCameraMessage,
+  type PiLinkCapability,
   type PiLinkCommandMessage,
   type PiLinkDeviceMessage,
   type PiLinkCommandAction,
@@ -30,6 +32,7 @@ import {
   PI_LINK_TIMEOUT_MESSAGE,
 } from "./constants/pi-hosts";
 import type {
+  PiCameraViewerPreferences,
   PiHostTokenRecord,
   PiLinkDeviceConnection,
   PiLinkPendingCommand,
@@ -55,6 +58,8 @@ export const piLinkRelayRuntime = {
   storeMachineFrame: (orgId: string, machineId: string, bytes: Buffer) =>
     storeMachineCameraFrame(orgId, machineId, bytes),
   showsOnMachines: (orgId: string) => isFeatureEnabled("linkedPiDevices", { orgId, isStaff: false }),
+  cameraCalibrationEnabled: (orgId: string) =>
+    isFeatureEnabled("linkedPiCameraCalibration", { orgId, isStaff: false }),
 };
 
 export function linkedPiMachineId(hostGuid: string): string {
@@ -73,7 +78,13 @@ function publishStatus(orgId: string, hostGuid: string, scanState: PiScanSession
     connected: connections.has(hostGuid),
     scanState,
     update: updateStatuses.get(hostGuid) ?? null,
+    ...liveCapabilities(orgId, hostGuid),
   });
+}
+
+function liveCapabilities(orgId: string, hostGuid: string): { capabilities?: PiLinkCapability[] } {
+  if (!piLinkRelayRuntime.cameraCalibrationEnabled(orgId)) return {};
+  return { capabilities: connections.get(hostGuid)?.capabilities ?? [] };
 }
 
 const connections = new Map<string, PiLinkDeviceConnection>();
@@ -106,6 +117,8 @@ function scheduleOfflineLockRelease(hostGuid: string) {
   offlineLockTimers.set(hostGuid, timer);
 }
 const cameraViewers = new Map<string, Set<PiLinkSocket>>();
+const cameraViewerPreferences = new Map<PiLinkSocket, PiCameraViewerPreferences>();
+const sentCameraMessages = new Map<string, string>();
 const latestCameraFrames = new Map<string, string>();
 const machineCameraLeases = new Map<string, number>();
 
@@ -113,11 +126,34 @@ function isCameraWatched(hostGuid: string): boolean {
   return (cameraViewers.get(hostGuid)?.size ?? 0) > 0 || (machineCameraLeases.get(hostGuid) ?? 0) > Date.now();
 }
 
-function sendCameraWatching(hostGuid: string) {
+function calibrationViewerPreferences(hostGuid: string): PiCameraViewerPreferences | null {
+  let newest: PiCameraViewerPreferences | null = null;
+  for (const viewer of cameraViewers.get(hostGuid) ?? []) {
+    const preferences = cameraViewerPreferences.get(viewer);
+    if (preferences?.quality === "calibration") newest = preferences;
+  }
+  return newest;
+}
+
+function cameraMessage(hostGuid: string): PiLinkCameraMessage {
+  const watching = isCameraWatched(hostGuid);
+  const calibration = watching ? calibrationViewerPreferences(hostGuid) : null;
+  if (!calibration) return { type: "camera", watching };
+  return {
+    type: "camera",
+    watching,
+    quality: "calibration",
+    ...(calibration.cameraId ? { cameraId: calibration.cameraId } : {}),
+  };
+}
+
+function sendCameraWatching(hostGuid: string, force = true) {
   const connection = connections.get(hostGuid);
   if (!connection) return;
-  const message: PiLinkCameraMessage = { type: "camera", watching: isCameraWatched(hostGuid) };
-  connection.socket.send(JSON.stringify(message));
+  const serialized = JSON.stringify(cameraMessage(hostGuid));
+  if (!force && sentCameraMessages.get(hostGuid) === serialized) return;
+  sentCameraMessages.set(hostGuid, serialized);
+  connection.socket.send(serialized);
 }
 
 export function watchLinkedPiCamera(hostGuid: string) {
@@ -126,10 +162,15 @@ export function watchLinkedPiCamera(hostGuid: string) {
   if (!wasWatched) sendCameraWatching(hostGuid);
 }
 
-export function attachPiCameraViewer(hostGuid: string, viewer: PiLinkSocket) {
+export function attachPiCameraViewer(
+  hostGuid: string,
+  viewer: PiLinkSocket,
+  preferences: PiCameraViewerPreferences = { quality: "preview" },
+) {
   const viewers = cameraViewers.get(hostGuid) ?? new Set<PiLinkSocket>();
   const wasWatched = viewers.size > 0;
   viewers.add(viewer);
+  cameraViewerPreferences.set(viewer, preferences);
   cameraViewers.set(hostGuid, viewers);
   const refresh = setTimeout(
     () => viewer.close(PI_HOST_CAMERA_CLOSE_REFRESH, "Reconnect to keep watching"),
@@ -139,15 +180,19 @@ export function attachPiCameraViewer(hostGuid: string, viewer: PiLinkSocket) {
   cameraViewerTimers.set(viewer, refresh);
   const latest = latestCameraFrames.get(hostGuid);
   if (latest) viewer.send(latest);
-  if (!wasWatched) sendCameraWatching(hostGuid);
+  sendCameraWatching(hostGuid, !wasWatched);
 }
 
 export function detachPiCameraViewer(hostGuid: string, viewer: PiLinkSocket) {
   clearTimeout(cameraViewerTimers.get(viewer));
   cameraViewerTimers.delete(viewer);
+  cameraViewerPreferences.delete(viewer);
   const viewers = cameraViewers.get(hostGuid);
   if (!viewers?.delete(viewer)) return;
-  if (viewers.size > 0) return;
+  if (viewers.size > 0) {
+    sendCameraWatching(hostGuid, false);
+    return;
+  }
   cameraViewers.delete(hostGuid);
   latestCameraFrames.delete(hostGuid);
   sendCameraWatching(hostGuid);
@@ -220,6 +265,11 @@ function clearActiveScanUser(host: PiHostTokenRecord) {
   );
 }
 
+function knownCapabilities(raw: unknown): PiLinkCapability[] {
+  if (!Array.isArray(raw)) return [];
+  return PI_LINK_CAPABILITIES.filter((capability) => raw.includes(capability));
+}
+
 function parseDeviceMessage(raw: unknown): PiLinkDeviceMessage | null {
   if (typeof raw !== "string" || raw.length > PI_LINK_MAX_MESSAGE_BYTES) return null;
   try {
@@ -235,7 +285,15 @@ export function attachPiLinkDevice(host: PiHostTokenRecord, socket: PiLinkSocket
   if (previous && previous.socket !== socket)
     previous.socket.close(PI_LINK_CLOSE_REPLACED, "Replaced by a newer connection");
   if (previous) removeMachineOfConnection(host.hostGuid, previous);
-  connections.set(host.hostGuid, { socket, orgId: host.orgId, name: host.name, state: null, machine: null });
+  connections.set(host.hostGuid, {
+    socket,
+    orgId: host.orgId,
+    name: host.name,
+    state: null,
+    machine: null,
+    capabilities: [],
+  });
+  sentCameraMessages.delete(host.hostGuid);
   cancelOfflineLockRelease(host.hostGuid);
   publishStatus(host.orgId, host.hostGuid, null);
   if (cameraViewers.get(host.hostGuid)?.size) sendCameraWatching(host.hostGuid);
@@ -285,6 +343,11 @@ export function receivePiLinkDeviceMessage(host: PiHostTokenRecord, socket: PiLi
     publishMachine(host.hostGuid, connection, message.status);
     return;
   }
+  if (message.type === "hello") {
+    connection.capabilities = knownCapabilities(message.capabilities);
+    publishStatus(host.orgId, host.hostGuid, connection.state);
+    return;
+  }
   if (message.type === "ended") clearActiveScanUser(host);
 }
 
@@ -293,6 +356,7 @@ export function sendPiLinkCommand(
   userId: string,
   action: PiLinkCommandAction,
   body?: unknown,
+  timeoutMs = PI_LINK_COMMAND_TIMEOUT_MS,
 ): Promise<PiLinkScanActionResult> {
   const connection = connections.get(hostGuid);
   if (!connection) return Promise.resolve(offlineResult(PI_LINK_OFFLINE_MESSAGE));
@@ -301,7 +365,7 @@ export function sendPiLinkCommand(
   return new Promise((resolve) => {
     const timer = setTimeout(
       () => settlePendingCommand(id, offlineResult(PI_LINK_TIMEOUT_MESSAGE, PI_LINK_TIMEOUT_CODE)),
-      PI_LINK_COMMAND_TIMEOUT_MS,
+      timeoutMs,
     );
     pendingCommands.set(id, { hostGuid, resolve, timer });
     connection.socket.send(JSON.stringify(command));
@@ -318,6 +382,10 @@ export function endPiHostScanStart(hostGuid: string) {
   startingHosts.delete(hostGuid);
 }
 
+export function linkedPiHasCapability(hostGuid: string, capability: PiLinkCapability): boolean {
+  return connections.get(hostGuid)?.capabilities.includes(capability) ?? false;
+}
+
 export function piHostScanStatus(hostGuid: string): PiHostScanStatus {
   const connection = connections.get(hostGuid);
   return { connected: !!connection, state: connection?.state ?? null };
@@ -331,6 +399,7 @@ export function withPiHostLiveStatus(hosts: StoredPiHostSummary[]): PiHostSummar
       connected: !!connection,
       scanState: connection?.state ?? null,
       update: updateStatuses.get(host.guid) ?? null,
+      ...(connection ? liveCapabilities(connection.orgId, host.guid) : {}),
     };
   });
 }
@@ -341,6 +410,7 @@ export function disconnectPiLinkDevice(hostGuid: string) {
   const connection = connections.get(hostGuid);
   if (!connection) return;
   connections.delete(hostGuid);
+  sentCameraMessages.delete(hostGuid);
   removeMachineOfConnection(hostGuid, connection);
   updateStatuses.delete(hostGuid);
   settleCommandsOfHost(hostGuid);

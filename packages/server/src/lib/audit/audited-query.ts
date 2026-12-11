@@ -1,11 +1,20 @@
 import type { Context } from "hono";
 import { apiKeyQuery, authQuery } from "../../db";
 import type { AppEnv } from "../../middleware/auth";
+import { SERVER_SCAN_ACTOR } from "../constants/scan-actor";
 import type { ApiKeyEnv } from "../interfaces/api-keys";
 import type { AuditActor, AuditedTransactionCallback } from "../interfaces/audit";
 import { apiKeyAuditRecorder, createAuditRecorder } from "./audit-log";
 
 export function requestAuditActor(c: Context<AppEnv>): AuditActor {
+  if (c.env?.[SERVER_SCAN_ACTOR]?.piHostGuid)
+    return {
+      orgId: c.get("orgId"),
+      actorKind: "piHost",
+      actorUserId: null,
+      impersonatedByUserId: null,
+      apiKeyGuid: null,
+    };
   const userId = c.get("userId") ?? null;
   return {
     orgId: c.get("orgId"),

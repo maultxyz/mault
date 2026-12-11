@@ -6,12 +6,14 @@ import { ExperimentalFeaturesPanel } from "@/features/calibration/components/exp
 import { FirmwarePanel } from "@/features/calibration/components/firmware-panel";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
 import { SorterWifiPanel } from "@/features/scanner/components/sorter-wifi-panel";
+import { useIsLinkedPiLocalSession } from "@/hooks/use-linked-pi-local-session";
 import { useTranslation } from "react-i18next";
 
 export default function CalibrateConnectionPage() {
   const { t } = useTranslation("calibration");
   const toast = useStationToast();
   const deviceToggles = useDeviceTogglesDraft();
+  const isLinkedPiLocalSession = useIsLinkedPiLocalSession();
 
   async function handleSave() {
     try {
@@ -28,8 +30,12 @@ export default function CalibrateConnectionPage() {
         isLoaded={deviceToggles.isLoaded}
         onChange={deviceToggles.set}
       />
-      <FirmwarePanel />
-      <SorterWifiPanel />
+      {!isLinkedPiLocalSession && (
+        <>
+          <FirmwarePanel />
+          <SorterWifiPanel />
+        </>
+      )}
       <ExperimentalFeaturesPanel
         values={deviceToggles.values}
         isLoaded={deviceToggles.isLoaded}

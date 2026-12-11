@@ -20,7 +20,16 @@ import {
 } from "../src/lib/pi-link-relay";
 
 function fakeHost(hostGuid: string): PiHostTokenRecord {
-  return { id: 1, hostGuid, orgId: "org-1", name: "Pi", lastSeenAt: null, activeScanUserId: null };
+  return {
+    id: 1,
+    hostGuid,
+    orgId: "org-1",
+    name: "Pi",
+    lastSeenAt: null,
+    activeScanUserId: null,
+    pairedBy: "user-1",
+    sorterHardwareId: null,
+  };
 }
 
 function fakeSocket() {
@@ -400,4 +409,46 @@ test("unlinking an offline Pi that was scanning releases its collection without 
   assert.deepEqual(released, []);
   disconnectPiLinkDevice(host.hostGuid);
   assert.deepEqual(released, ["org-1:collection-8"]);
+});
+
+test("a calibration viewer asks the Pi for sharper frames from its camera until it leaves", () => {
+  const host = fakeHost("host-calibration-camera");
+  const pi = fakeSocket();
+  attachPiLinkDevice(host, pi.socket);
+  const preview = fakeSocket();
+  const calibration = fakeSocket();
+  attachPiCameraViewer(host.hostGuid, preview.socket);
+  attachPiCameraViewer(host.hostGuid, calibration.socket, { quality: "calibration", cameraId: "/dev/video2" });
+  detachPiCameraViewer(host.hostGuid, calibration.socket);
+  detachPiCameraViewer(host.hostGuid, preview.socket);
+  assert.deepEqual(pi.sent.map((message) => JSON.parse(message)), [
+    { type: "camera", watching: true },
+    { type: "camera", watching: true, quality: "calibration", cameraId: "/dev/video2" },
+    { type: "camera", watching: true },
+    { type: "camera", watching: false },
+  ]);
+  disconnectPiLinkDevice(host.hostGuid);
+});
+
+test("a Pi's announced capabilities are listed only while camera calibration is on", () => {
+  const host = fakeHost("host-capabilities");
+  const { socket } = fakeSocket();
+  attachPiLinkDevice(host, socket);
+  receivePiLinkDeviceMessage(host, socket, JSON.stringify({ type: "hello", capabilities: ["cameraHelper", "unknown"] }));
+  const stored = { name: "Pi", pairedAt: "2026-12-11T00:00:00.000Z", lastSeenAt: null, sorterDeviceGuid: null };
+  piLinkRelayRuntime.cameraCalibrationEnabled = () => false;
+  assert.equal(withPiHostLiveStatus([{ guid: host.hostGuid, ...stored }])[0].capabilities, undefined);
+  piLinkRelayRuntime.cameraCalibrationEnabled = () => true;
+  assert.deepEqual(withPiHostLiveStatus([{ guid: host.hostGuid, ...stored }])[0].capabilities, ["cameraHelper"]);
+  disconnectPiLinkDevice(host.hostGuid);
+});
+
+test("commands can wait less than the default before timing out", async () => {
+  const host = fakeHost("host-short-timeout");
+  const { socket } = fakeSocket();
+  attachPiLinkDevice(host, socket);
+  const result = await sendPiLinkCommand(host.hostGuid, "user-1", "camera", { helperAction: "health" }, 5);
+  assert.equal(result.status, 503);
+  assert.equal(result.body.code, "timeout");
+  disconnectPiLinkDevice(host.hostGuid);
 });

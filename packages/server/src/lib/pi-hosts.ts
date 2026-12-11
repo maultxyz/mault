@@ -239,6 +239,8 @@ export function findPiHostByToken(token: string): Promise<PiHostTokenRecord | nu
         name: piHosts.name,
         lastSeenAt: piHosts.lastSeenAt,
         activeScanUserId: piHosts.activeScanUserId,
+        pairedBy: piHosts.pairedBy,
+        sorterHardwareId: piHosts.sorterHardwareId,
       })
       .from(piHosts)
       .where(and(eq(piHosts.tokenHash, tokenHash), isNull(piHosts.revokedAt)))
@@ -251,9 +253,40 @@ export function findPiHostByToken(token: string): Promise<PiHostTokenRecord | nu
           name: row.name,
           lastSeenAt: row.lastSeenAt,
           activeScanUserId: row.activeScanUserId,
+          pairedBy: row.pairedBy,
+          sorterHardwareId: row.sorterHardwareId,
         }
       : null;
   });
+}
+
+export async function findPiHostSorterDeviceGuid(orgId: string, hardwareId: string): Promise<string | null> {
+  const [row] = await db
+    .select({ guid: devices.guid })
+    .from(devices)
+    .where(and(eq(devices.orgId, orgId), eq(devices.hardwareId, hardwareId), eq(devices.isDeleted, false)))
+    .limit(1);
+  return row?.guid ?? null;
+}
+
+export async function bindPiHostSorter(hostId: number, hardwareId: string): Promise<boolean> {
+  const bound = await db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({ sorterHardwareId: piHosts.sorterHardwareId })
+      .from(piHosts)
+      .where(and(eq(piHosts.id, hostId), isNull(piHosts.revokedAt)))
+      .for("update")
+      .limit(1);
+    if (!row) return false;
+    if (row.sorterHardwareId) return row.sorterHardwareId === hardwareId;
+    await tx
+      .update(piHosts)
+      .set({ sorterHardwareId: hardwareId, updatedAt: new Date() })
+      .where(eq(piHosts.id, hostId));
+    return true;
+  });
+  piHostByTokenHashCache.clear();
+  return bound;
 }
 
 export async function setPiHostActiveScanUser(
@@ -316,6 +349,7 @@ export async function issuePiSorterBridgeCredential(
     return resolved;
   });
   if (!device) return null;
+  piHostByTokenHashCache.clear();
   invalidateOrgReadCaches(host.orgId);
   closeDeviceLink(device.guid!, SORTER_LINK_CLOSE_REVOKED);
   return { token, deviceGuid: device.guid! };

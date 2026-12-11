@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { usePiLinkSetup } from "@/features/pi-link-setup/api/use-pi-link-setup";
 import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
 import { SIGN_IN_PATH } from "@/lib/constants/auth";
+import { CALIBRATE_PATH } from "@/lib/constants/calibration";
 import { HOME_PATH } from "@/lib/constants/nav";
 import { RASPBERRY_PI_LINK_CODE_PARAM } from "@/lib/constants/raspberry-pis";
 import { SETTINGS_PATHS } from "@/lib/constants/settings";
@@ -19,9 +20,10 @@ import type {
   PiLinkSetupStepsProps,
 } from "@/lib/interfaces/raspberry-pis";
 import { formatPiPairingCode } from "@magic-vault/shared";
-import { IconCircleCheck, IconExternalLink } from "@tabler/icons-react";
+import { IconAdjustments, IconCircleCheck, IconExternalLink } from "@tabler/icons-react";
 import { useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 function PiLinkSetupStepNumber({ children }: { children: ReactNode }) {
   return (
@@ -92,7 +94,12 @@ function PiLinkSetupSteps({ code, appUrl }: PiLinkSetupStepsProps) {
   );
 }
 
-function PiLinkSetupLinked({ hostName, connected, appUrl }: PiLinkSetupLinkedProps) {
+function PiLinkSetupLinked({
+  hostName,
+  connected,
+  appUrl,
+  calibrationAvailable,
+}: PiLinkSetupLinkedProps) {
   const { t } = useTranslation("common");
   return (
     <div className="flex flex-col gap-3">
@@ -112,6 +119,15 @@ function PiLinkSetupLinked({ hostName, connected, appUrl }: PiLinkSetupLinkedPro
           <IconExternalLink />
           <span className="sr-only">{t("publicNav.opensInNewTab")}</span>
         </Button>
+      )}
+      {calibrationAvailable && (
+        <div className="flex flex-col gap-2">
+          <Button variant="outline" nativeButton={false} render={<Link to={CALIBRATE_PATH} />}>
+            <IconAdjustments />
+            {t("piLinkSetup.calibrateButton")}
+          </Button>
+          <p className="text-xs text-foreground/70">{t("piLinkSetup.calibrateHint")}</p>
+        </div>
       )}
     </div>
   );
@@ -144,7 +160,12 @@ export function PiLinkSetupPage() {
     );
   } else if (status.state === "linked") {
     content = (
-      <PiLinkSetupLinked hostName={status.hostName} connected={status.connected} appUrl={appUrl} />
+      <PiLinkSetupLinked
+        hostName={status.hostName}
+        connected={status.connected}
+        appUrl={appUrl}
+        calibrationAvailable={status.calibrationAvailable === true}
+      />
     );
   } else if (status.state === "pairing" && status.code && appUrl) {
     content = <PiLinkSetupSteps code={status.code} appUrl={appUrl} />;

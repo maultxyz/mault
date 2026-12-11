@@ -27,10 +27,6 @@ export const PUBLIC_API_EXPOSED_HEADERS = [
   "X-RateLimit-Reset",
   "Retry-After",
 ];
-export const PUBLIC_API_RATE_LIMIT_REQUESTS = 60;
-export const PUBLIC_API_RATE_LIMIT_WINDOW_MS = 60_000;
-export const PUBLIC_API_RATE_LIMIT_MAX_ENTRIES = 100_000;
-export const RATE_LIMIT_KEY_MAX_LENGTH = 64;
 export const SHARE_LINK_RATE_LIMIT_REQUESTS = 120;
 export const SHARE_LINK_RATE_LIMIT_WINDOW_MS = 60_000;
 export const SHARE_LINK_CLAIMS_CACHE_TTL_MS = 30_000;

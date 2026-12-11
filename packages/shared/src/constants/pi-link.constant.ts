@@ -15,6 +15,8 @@ export const PI_LINK_PAIRING_STATUSES = ["pending", "claimed", "expired"] as con
 
 export const PI_LINK_COMMANDS_SEGMENT = "/commands";
 export const PI_LINK_LOCAL_STATUS_PATH = "/pi-link/local";
+export const PI_LINK_LOCAL_CALIBRATION_CONTEXT_PATH = "/pi-link/local/calibration";
+export const PI_LINK_DEVICE_CALIBRATION_SEGMENT = "/calibration";
 
 export const PI_LINK_SCAN_ACTIONS = [
   "state",
@@ -29,7 +31,16 @@ export const PI_LINK_SCAN_ACTIONS = [
   "removal",
 ] as const;
 
-export const PI_LINK_DEVICE_ACTIONS = ["update"] as const;
+export const PI_LINK_DEVICE_ACTIONS = ["update", "camera"] as const;
+
+export const PI_LINK_CAMERA_HELPER_ACTIONS = ["devices", "health", "focus", "zoom"] as const;
+export const PI_LINK_CAMERA_HELPER_WRITE_ACTIONS = ["focus", "zoom"] as const;
+export const PI_LINK_CAPABILITIES = ["cameraHelper", "localCalibration"] as const;
+export const PI_LINK_CAMERA_QUALITIES = ["preview", "calibration"] as const;
+export const PI_HOST_CAMERA_HELPER_SEGMENT = "/camera-helper";
+export const PI_HOST_CAMERA_QUALITY_PARAM = "quality";
+export const PI_HOST_CAMERA_ID_PARAM = "cameraId";
+export const PI_CAMERA_ID_PATTERN = /^\/dev\/[A-Za-z0-9/_.:-]{1,200}$/;
 
 export const PI_HOST_UPDATE_SEGMENT = "/update";
 

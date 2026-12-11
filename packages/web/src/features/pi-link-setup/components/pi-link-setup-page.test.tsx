@@ -54,3 +54,27 @@ it("explains when the board's setup can't be reached", () => {
   renderPage({ status: null, isUnreachable: true });
   expect(screen.getByRole("alert")).toBeInTheDocument();
 });
+
+it("offers local calibration once the linked Pi allows it", () => {
+  const { container } = renderPage({
+    status: {
+      state: "linked",
+      hostName: "Workbench",
+      connected: true,
+      calibrationAvailable: true,
+      appUrl: "https://mault.xyz",
+    },
+    isUnreachable: false,
+  });
+  expect(screen.getByText("piLinkSetup.calibrateButton")).toBeInTheDocument();
+  expect(anchorHrefs(container)).toContain("/app/calibrate");
+});
+
+it("hides local calibration while the linked Pi doesn't allow it", () => {
+  const { container } = renderPage({
+    status: { state: "linked", hostName: "Workbench", connected: true, appUrl: "https://mault.xyz" },
+    isUnreachable: false,
+  });
+  expect(screen.queryByText("piLinkSetup.calibrateButton")).not.toBeInTheDocument();
+  expect(anchorHrefs(container)).not.toContain("/app/calibrate");
+});

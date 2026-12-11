@@ -19,7 +19,7 @@ export const ORG_CUSTOM_DOMAIN_AUDIT_ACTIONS = {
   subdomainChanged: "orgProfile.subdomainChanged",
 } as const;
 
-export const AUDIT_ACTOR_KINDS = ["user", "automatic", "customer", "apiKey", "unknown"] as const;
+export const AUDIT_ACTOR_KINDS = ["user", "automatic", "customer", "apiKey", "piHost", "unknown"] as const;
 
 export const CARD_AUDIT_ACTION_PREFIX = "card.";
 

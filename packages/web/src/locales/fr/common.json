@@ -965,7 +965,15 @@
     "connected": "Connectée à Mault. Tu peux fermer cette page et scanner depuis Mault sur n'importe quel ordinateur ou téléphone.",
     "disconnected": "Pas connectée à Mault pour le moment. Vérifie la connexion réseau de la trieuse.",
     "openMault": "Ouvrir Mault",
-    "unreachable": "Impossible de joindre la configuration de cette trieuse. Vérifie qu'elle est allumée, puis actualise cette page."
+    "unreachable": "Impossible de joindre la configuration de cette trieuse. Vérifie qu'elle est allumée, puis actualise cette page.",
+    "calibrateButton": "Calibrer cette trieuse",
+    "calibrateHint": "Toute personne sur ce réseau peut calibrer la trieuse ici sans se connecter."
+  },
+  "linkedPiCalibration": {
+    "hostLabel": "Calibration de {{name}}",
+    "orgLabel": "Organisation : {{name}}",
+    "savesTo": "Les modifications sont enregistrées dans {{org}} sur Mault.",
+    "backToSetup": "Configuration de la trieuse"
   },
   "guestModeration": {
     "report": "Signaler",

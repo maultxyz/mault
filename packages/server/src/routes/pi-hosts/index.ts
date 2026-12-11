@@ -38,6 +38,7 @@ import {
   requireOrg,
   type AppEnv,
 } from "../../middleware/auth";
+import { piHostCameraHelperRouter } from "./camera-helper";
 import { piHostScanSessionRouter } from "./scan-session";
 
 const consumeClaimRateLimit = createRateLimiter({
@@ -117,4 +118,5 @@ export const piHostsRouter = new Hono<AppEnv>()
     const result = await sendPiLinkCommand(guid, c.get("userId"), "update");
     return c.json(result.body, result.status as ContentfulStatusCode);
   })
-  .route("/:guid/scan-session", piHostScanSessionRouter);
+  .route("/:guid/scan-session", piHostScanSessionRouter)
+  .route("/", piHostCameraHelperRouter);

@@ -55,6 +55,7 @@ import {
 } from "@/lib/constants/calibration";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { usePiHostState } from "@/hooks/use-pi-host";
+import { useIsLinkedPiLocalSession } from "@/hooks/use-linked-pi-local-session";
 import { MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
 import { cn } from "@/lib/utils";
 import { PageIntro } from "@/components/page-intro";
@@ -124,13 +125,15 @@ export default function CalibrateLayout() {
   const isMobile = useIsMobile();
   const { piHost, piSorter } = usePiHostState();
   const device = useDevice();
+  const isLinkedPiLocalSession = useIsLinkedPiLocalSession();
   const {
     isRollerCleaningEnabled,
     isCleaningRollers,
     startCleaningRollers,
     stopCleaningRollers,
   } = useRollerCleaning(
-    isReady &&
+    !isLinkedPiLocalSession &&
+      isReady &&
       activeBin === null &&
       !isSampleRunning &&
       !isRetracting &&
@@ -146,7 +149,7 @@ export default function CalibrateLayout() {
     if (billing?.fleetHealth === true && device) setIsServicePromptOpen(true);
   };
   const sorterSelect =
-    !isMobile && !piSorter && !isConnected ? (
+    !isMobile && !piSorter && !isConnected && !isLinkedPiLocalSession ? (
       <CalibrationSorterSelect isDisabled={isOfflineCalibration} />
     ) : null;
 
@@ -165,7 +168,10 @@ export default function CalibrateLayout() {
         <div
           className={cn(
             "flex-1 lg:col-span-10 min-h-0 lg:h-full overflow-y-auto @container p-4 pt-0 md:px-3 flex flex-col gap-4 md:gap-2",
-            isMobile && piHost && MOBILE_NAV_SCROLL_PADDING_CLASS,
+            isMobile &&
+              piHost &&
+              !isLinkedPiLocalSession &&
+              MOBILE_NAV_SCROLL_PADDING_CLASS,
           )}
         >
           <div
@@ -254,7 +260,7 @@ export default function CalibrateLayout() {
                 >
                   {t("binRoutingControls.retractCard")}
                 </Button>
-                {isRollerCleaningEnabled && (
+                {isRollerCleaningEnabled && !isLinkedPiLocalSession && (
                   <Button
                     variant={isCleaningRollers ? "outline-selected" : "outline"}
                     aria-pressed={isCleaningRollers}
@@ -349,7 +355,9 @@ export default function CalibrateLayout() {
                   if (file) void handleImportConfig(file);
                 }}
               />
-              <CalibrationTour section={section} setSection={setSection} />
+              {!isLinkedPiLocalSession && (
+                <CalibrationTour section={section} setSection={setSection} />
+              )}
             </div>
           </div>
 

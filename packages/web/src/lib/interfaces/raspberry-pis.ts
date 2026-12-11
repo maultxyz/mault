@@ -1,7 +1,9 @@
+import type { ReactNode } from "react";
 import type {
   PiHostClaimFormValues,
   PiHostScanAction,
   PiHostSummary,
+  PiLinkLocalCalibrationContext,
   PiLinkLocalStatusResponse,
   PiScanSessionSettingsBody,
 } from "@magic-vault/shared";
@@ -50,6 +52,17 @@ export interface PiLinkSetupLinkedProps {
   hostName: string;
   connected: boolean;
   appUrl: string | null;
+  calibrationAvailable: boolean;
+}
+
+export interface LinkedPiStationScopeProps {
+  deviceGuid: string | null;
+  children: ReactNode;
+}
+
+export interface LinkedPiLocalCalibrationContextResponse {
+  success: boolean;
+  data?: PiLinkLocalCalibrationContext;
 }
 
 export type RaspberryPiScanRequest =

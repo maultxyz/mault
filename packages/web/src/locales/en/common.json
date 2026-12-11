@@ -965,7 +965,15 @@
     "connected": "Connected to Mault. You can close this page and scan from Mault on any computer or phone.",
     "disconnected": "Not connected to Mault right now. Check the sorter's network connection.",
     "openMault": "Open Mault",
-    "unreachable": "Can't reach this sorter's setup. Check that the sorter is on, then refresh this page."
+    "unreachable": "Can't reach this sorter's setup. Check that the sorter is on, then refresh this page.",
+    "calibrateButton": "Calibrate this sorter",
+    "calibrateHint": "Anyone on this network can calibrate the sorter here without signing in."
+  },
+  "linkedPiCalibration": {
+    "hostLabel": "Calibrating {{name}}",
+    "orgLabel": "Organization: {{name}}",
+    "savesTo": "Changes save to {{org}} in Mault.",
+    "backToSetup": "Sorter setup"
   },
   "guestModeration": {
     "report": "Report",

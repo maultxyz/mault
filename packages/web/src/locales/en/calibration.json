@@ -219,7 +219,10 @@
     "cameraLabel": "Camera",
     "cameraPlaceholder": "Select a camera",
     "cameraFallbackLabel": "Camera {{index}}",
-    "heading": "Scan region"
+    "heading": "Scan region",
+    "linkedPiUpdateRequired": "Update {{name}} to calibrate its camera here. Use Update on the Raspberry Pis settings page.",
+    "linkedPiOffline": "{{name}} is offline. Turn it on and connect it to calibrate its camera.",
+    "reconnectPiCamera": "Reconnect {{name}}'s camera"
   },
   "cameraPrintingScore": {
     "heading": "Camera calibration aid",

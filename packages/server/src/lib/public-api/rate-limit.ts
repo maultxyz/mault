@@ -4,7 +4,7 @@ import {
   PUBLIC_API_RATE_LIMIT_REQUESTS,
   PUBLIC_API_RATE_LIMIT_WINDOW_MS,
   RATE_LIMIT_KEY_MAX_LENGTH,
-} from "../constants/api-keys";
+} from "../constants/rate-limit";
 import type {
   RateLimiterConfig,
   RateLimitResult,

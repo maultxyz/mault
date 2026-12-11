@@ -965,7 +965,15 @@
     "connected": "Mit Mault verbunden. Du kannst diese Seite schließen und in Mault auf jedem Computer oder Handy scannen.",
     "disconnected": "Gerade nicht mit Mault verbunden. Prüfe die Netzwerkverbindung des Sortierers.",
     "openMault": "Mault öffnen",
-    "unreachable": "Die Einrichtung dieses Sortierers ist nicht erreichbar. Prüfe, ob der Sortierer eingeschaltet ist, und lade die Seite neu."
+    "unreachable": "Die Einrichtung dieses Sortierers ist nicht erreichbar. Prüfe, ob der Sortierer eingeschaltet ist, und lade die Seite neu.",
+    "calibrateButton": "Diesen Sortierer kalibrieren",
+    "calibrateHint": "Jeder in diesem Netzwerk kann den Sortierer hier ohne Anmeldung kalibrieren."
+  },
+  "linkedPiCalibration": {
+    "hostLabel": "{{name}} wird kalibriert",
+    "orgLabel": "Organisation: {{name}}",
+    "savesTo": "Änderungen werden in {{org}} in Mault gespeichert.",
+    "backToSetup": "Sortierer-Einrichtung"
   },
   "guestModeration": {
     "report": "Melden",

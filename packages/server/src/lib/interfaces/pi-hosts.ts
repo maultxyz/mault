@@ -1,7 +1,11 @@
 import type {
   MachineStatusInput,
   PiHostSummary,
+  PiLinkCameraHelperAction,
+  PiLinkCameraQuality,
+  PiLinkCapability,
   PiLinkDeviceIdentity,
+  PiLinkLocalCalibrationContext,
   PiLinkScanActionResult,
   PiScanSessionState,
 } from "@magic-vault/shared";
@@ -12,11 +16,17 @@ export interface PiHostTokenRecord extends PiLinkDeviceIdentity {
   id: number;
   lastSeenAt: Date | null;
   activeScanUserId: string | null;
+  pairedBy: string;
+  sorterHardwareId: string | null;
 }
 
 export type StoredPiHostSummary = Omit<PiHostSummary, "connected" | "scanState" | "update">;
 
 export type PiLinkEnv = { Variables: { piHost: PiHostTokenRecord } };
+
+export type PiLinkLocalCalibrationEnv = {
+  Variables: { calibrationContext: PiLinkLocalCalibrationContext };
+};
 
 export interface PiLinkPairingRow {
   expiresAt: Date;
@@ -37,6 +47,23 @@ export interface PiLinkDeviceConnection {
   name: string;
   state: PiScanSessionState | null;
   machine: MachineStatusInput | null;
+  capabilities: PiLinkCapability[];
+}
+
+export interface PiCameraHelperRequest {
+  action: PiLinkCameraHelperAction;
+  cameraId: string | undefined;
+  body: Record<string, unknown> | null;
+}
+
+export interface PiLinkCameraFeedSettings {
+  quality: PiLinkCameraQuality;
+  cameraId?: string;
+}
+
+export interface PiCameraViewerPreferences {
+  quality: PiLinkCameraQuality;
+  cameraId?: string;
 }
 
 export interface PiLinkPendingCommand {
@@ -55,11 +82,28 @@ export interface PiLinkDeviceCredential {
   hostName: string;
 }
 
-export type PiHostCameraEnv = { Variables: { piHostGuid: string } };
+export type PiHostCameraEnv = {
+  Variables: { piHostGuid: string; piCameraViewer: PiCameraViewerPreferences };
+};
 
 export interface PiSorterBridgeCredential {
   token: string;
   deviceGuid: string;
+}
+
+export interface PiLinkCalibrationRoute {
+  method: string;
+  pattern: RegExp;
+  writes: boolean;
+}
+
+export interface PiCalibrationRouteRequest {
+  host: PiHostTokenRecord;
+  router: "devices" | "billing" | "orgSettings";
+  method: string;
+  path: string;
+  body?: BodyInit | null;
+  signal?: AbortSignal;
 }
 
 export interface PiLinkLocalSubnet {

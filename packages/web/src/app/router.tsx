@@ -22,11 +22,13 @@ import ErrorPage from "@/app/routes/error";
 import { MarketingRoute } from "@/app/marketing-route";
 import { MARKETING_PAGE_PATHS } from "@/lib/constants/marketing-pages";
 import { RouteLoadingFallback } from "@/components/route-loading-fallback";
-import { CALIBRATE_PATH } from "@/lib/constants/calibration";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { usePiHostState } from "@/hooks/use-pi-host";
 import { useRole } from "@/hooks/use-role";
 import { useImpersonation } from "@/hooks/use-impersonation";
+import { useIsLinkedPiLocalSession } from "@/hooks/use-linked-pi-local-session";
+import { isCalibratePath } from "@/lib/calibrate-path";
+import { PiLinkSetupGate } from "@/app/pi-link-setup-gate";
 import { ScanningBlockedWhileImpersonating } from "@/components/scanning-blocked-while-impersonating";
 import {
   ALL_NAMESPACES,
@@ -57,8 +59,7 @@ import {
 } from "@/lib/constants/match-validations";
 import { PublicPageLayout } from "@/components/public-page-layout";
 import { publicLinkPageRoutes } from "@/app/public-link-routes";
-import { lazy, Suspense, useEffect, useState } from "react";
-import { loadServerVersion } from "@/lib/server-version";
+import { lazy, Suspense, useEffect } from "react";
 import { runTasksOneByOneWhenIdle } from "@/lib/idle-tasks";
 import {
   IDLE_ROUTE_PRELOAD_DELAY_MS,
@@ -108,7 +109,12 @@ const RequireCollectionDialog = lazy(() =>
     default: module.RequireCollectionDialog,
   })),
 );
-const PiLinkSetupPage = lazyRoute(() => import("@/app/routes/pi-link-setup"));
+const LinkedPiCalibrationShell = lazyRoute(
+  withNamespaces(
+    () => import("@/app/routes/linked-pi-calibration"),
+    APP_SHELL_NAMESPACES,
+  ),
+);
 
 const OrgProfilePage = lazyRoute(
   withNamespaces(
@@ -394,15 +400,17 @@ const IntakeReceiptPage = lazyRoute(
 
 function AppChunkPreloader() {
   const isMobile = useIsMobile();
+  const isLinkedPiLocalSession = useIsLinkedPiLocalSession();
   const isInApp = useLocation().pathname.startsWith("/app");
   useEffect(() => {
+    if (isLinkedPiLocalSession) return;
     const ignoreFailure = () => {};
     loadAuthGuard().catch(ignoreFailure);
     loadAppLayout().catch(ignoreFailure);
     loadHomePage().catch(ignoreFailure);
-  }, []);
+  }, [isLinkedPiLocalSession]);
   useEffect(() => {
-    if (!isInApp) return;
+    if (!isInApp || isLinkedPiLocalSession) return;
     let cancelIdlePreload = () => {};
     const delayHandle = setTimeout(() => {
       cancelIdlePreload = runTasksOneByOneWhenIdle(
@@ -421,7 +429,7 @@ function AppChunkPreloader() {
       clearTimeout(delayHandle);
       cancelIdlePreload();
     };
-  }, [isInApp, isMobile]);
+  }, [isInApp, isMobile, isLinkedPiLocalSession]);
   return null;
 }
 
@@ -449,37 +457,13 @@ function DesktopOrPiHostGuard() {
   const isMobile = useIsMobile();
   const { pathname } = useLocation();
   const { piHost, settled } = usePiHostState();
-  const onCalibrate =
-    pathname === CALIBRATE_PATH || pathname.startsWith(`${CALIBRATE_PATH}/`);
+  const onCalibrate = isCalibratePath(pathname);
   const onScanner = pathname === "/app" || pathname.startsWith("/app/cards/");
   const piPage = onCalibrate || onScanner;
   if (!isMobile) return <Outlet />;
   if (piPage && !settled) return null;
   if (piPage && piHost) return <Outlet />;
   return <Navigate to={HOME_PATH} replace />;
-}
-
-function PiLinkSetupGate() {
-  const { pathname } = useLocation();
-  const [piLinked, setPiLinked] = useState<boolean | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    void loadServerVersion().then((serverVersion) => {
-      if (!cancelled) setPiLinked(serverVersion?.piLinked === true);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-  if (piLinked === null) return null;
-  if (!piLinked) return <Outlet />;
-  if (pathname !== MARKETING_PAGE_PATHS.home)
-    return <Navigate to={MARKETING_PAGE_PATHS.home} replace />;
-  return (
-    <Suspense fallback={null}>
-      <PiLinkSetupPage />
-    </Suspense>
-  );
 }
 
 function MonitorIndexRedirect() {
@@ -511,7 +495,15 @@ function LegacyIntakeReceiptRedirect() {
   return <Navigate to={`${intakeReceiptPath(guid ?? "")}${search}`} replace />;
 }
 
+function AppLayoutOrLinkedPiCalibrationShell() {
+  const isLinkedPiLocalSession = useIsLinkedPiLocalSession();
+  if (isLinkedPiLocalSession) return <LinkedPiCalibrationShell />;
+  return <AppLayout />;
+}
+
 function RequireCollectionGuard() {
+  const isLinkedPiLocalSession = useIsLinkedPiLocalSession();
+  if (isLinkedPiLocalSession) return <Outlet />;
   return (
     <>
       <Suspense fallback={null}>
@@ -647,7 +639,7 @@ export const routes: RouteObject[] = [
               ),
           },
           {
-            element: <AppLayout />,
+            element: <AppLayoutOrLinkedPiCalibrationShell />,
             children: [
               {
                 element: <DesktopOrPiHostGuard />,
