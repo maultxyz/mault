@@ -5,7 +5,8 @@ import {
   MULTI_CARD_MAX_CARDS,
   MULTI_CARD_MERGE_IOU,
   MULTI_CARD_MIN_AREA_RATIO,
-  MULTI_CARD_REFINE_PADDING_RATIO,
+  MULTI_CARD_VERIFY_MIN_IOU,
+  MULTI_CARD_VERIFY_WINDOW_SCALE,
   MULTI_CARD_WINDOW_SCALES,
   MULTI_CARD_WINDOW_STRIDE_RATIO,
 } from "./constants/multi-card.constant";
@@ -13,23 +14,23 @@ import type { MultiCardCandidate, PixelBox } from "./interfaces/multi-card.inter
 import type { CardContour, Point } from "./interfaces/scanner.interface";
 import { contourToPoints, quadArea } from "./vision";
 
-function windowStarts(length: number, size: number, stride: number): number[] {
-  if (size >= length) return [0];
-  const starts: number[] = [];
-  for (let start = 0; start + size < length; start += stride) starts.push(Math.round(start));
-  starts.push(Math.round(length - size));
-  return starts;
+function windowStarts(length: number, size: number, maxStride: number): number[] {
+  const travel = length - size;
+  if (travel <= 0) return [0];
+  const steps = Math.ceil(travel / maxStride);
+  return Array.from({ length: steps + 1 }, (_, step) => Math.round((travel * step) / steps));
 }
 
 export function multiCardProposalWindows(width: number, height: number): PixelBox[] {
-  const shortSide = Math.min(width, height);
   const windows: PixelBox[] = [];
   for (const scale of MULTI_CARD_WINDOW_SCALES) {
-    const size = Math.round(shortSide * scale);
-    const stride = Math.max(1, Math.round(size * MULTI_CARD_WINDOW_STRIDE_RATIO));
-    for (const y of windowStarts(height, size, stride)) {
-      for (const x of windowStarts(width, size, stride)) {
-        windows.push({ x, y, width: Math.min(size, width), height: Math.min(size, height) });
+    const windowWidth = Math.min(width, Math.round(width * scale));
+    const windowHeight = Math.min(height, Math.round(height * scale));
+    const strideX = Math.max(1, Math.round(windowWidth * MULTI_CARD_WINDOW_STRIDE_RATIO));
+    const strideY = Math.max(1, Math.round(windowHeight * MULTI_CARD_WINDOW_STRIDE_RATIO));
+    for (const y of windowStarts(height, windowHeight, strideY)) {
+      for (const x of windowStarts(width, windowWidth, strideX)) {
+        windows.push({ x, y, width: windowWidth, height: windowHeight });
       }
     }
   }
@@ -129,13 +130,21 @@ export function sortCardsInReadingOrder(candidates: MultiCardCandidate[]): Multi
   );
 }
 
-export function multiCardRefineWindow(contour: CardContour, width: number, height: number): PixelBox {
+export function multiCardVerifyWindow(contour: CardContour, width: number, height: number): PixelBox {
   const bounds = contourBounds(contour);
-  const padX = bounds.width * MULTI_CARD_REFINE_PADDING_RATIO;
-  const padY = bounds.height * MULTI_CARD_REFINE_PADDING_RATIO;
-  const x = Math.max(0, Math.floor(bounds.x - padX));
-  const y = Math.max(0, Math.floor(bounds.y - padY));
-  const right = Math.min(width, Math.ceil(bounds.x + bounds.width + padX));
-  const bottom = Math.min(height, Math.ceil(bounds.y + bounds.height + padY));
-  return { x, y, width: right - x, height: bottom - y };
+  const center = boxCenter(bounds);
+  const scale = MULTI_CARD_VERIFY_WINDOW_SCALE * Math.max(bounds.width / width, bounds.height / height);
+  const windowWidth = Math.min(width, Math.round(width * scale));
+  const windowHeight = Math.min(height, Math.round(height * scale));
+  const clamp = (value: number, max: number) => Math.min(Math.max(0, Math.round(value)), max);
+  return {
+    x: clamp(center.x - windowWidth / 2, width - windowWidth),
+    y: clamp(center.y - windowHeight / 2, height - windowHeight),
+    width: windowWidth,
+    height: windowHeight,
+  };
+}
+
+export function isSameCardDetection(a: CardContour, b: CardContour): boolean {
+  return boxIntersectionOverUnion(contourBounds(a), contourBounds(b)) >= MULTI_CARD_VERIFY_MIN_IOU;
 }
