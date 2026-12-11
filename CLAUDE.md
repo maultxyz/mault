@@ -290,7 +290,7 @@ Scan timing diagnostics are opt-in and org-scoped, retain at most 500 records in
 - Never use the Asyncify ORT build for WASM (iOS 26 Safari uses gigabytes compiling it, WebKit bug 304810); it's only for WebGPU models (`inference-webgpu.worker.ts`).
 - Multithreading needs cross-origin isolation (COOP `same-origin` + COEP `credentialless`), so cross-origin iframes need `credentialless` and auth/checkout can't rely on popups. Threaded workers load ORT glue from its own file; the bundled copy hangs.
 - The web detector runs on WASM (`alwaysRunOnCpu`) at the default optimization level; server and mobile keep `disabled` (onnxruntime-node 1.21 crashes in `GatherSliceToSplitFusion`).
-- ORT versions are exact pins (web 1.30.0, Expo iOS/Android 1.30.0, node 1.31.1): change one deliberately and check embeddings still match across web, mobile and server.
+- ORT versions are exact pins (web 1.30.0, Expo iOS/Android 1.30.0, node 1.31.1 on server and desktop): change one deliberately and check embeddings still match across web, mobile and server.
 - Mobile Safari reloads canvas-heavy tabs: reuse scratch canvases, free per-scan ones with `releaseCanvases`, warp on the CPU (`warpRgba`), never WebGL.
 - Scan elapsed time is read through `useScanElapsedMs`, never the `useScannedCards()` context.
 
@@ -576,6 +576,10 @@ Sign-in:
 
 - Loads the hosted web app, never a bundled copy. The web app talks to it only through the feature-detected `window.maultDesktop` bridge (`DesktopBridge` in `shared`, methods optional for older shells).
 - The web `AppTopBar` is the drag region; its buttons, links and inputs stay `no-drag`.
+- Native vision (flags `desktopNativeInference`, `desktopLocalOcr`): `vision-worker.ts` runs in a `utilityProcess` and reuses server `lib/ocr.ts`, `paddle-ocr.ts` and `models/model-registry.ts` by relative import, so those stay free of `db`, route and env-dependent imports. Only `VISION_ALLOWED_MODELS` run, on the CPU provider with the server's session options, so embeddings equal the catalog's. Any failure falls back to the browser runtime (or server OCR) for the page.
+- `onnxruntime-node` and `sharp` are devDependencies (a real `dependencies` entry makes electron-builder pack the whole workspace): `stage-vision-runtime.mjs` npm-installs them into `resources/node_modules`, which `app.asar/dist` resolves by walking up (utility processes ignore `NODE_PATH`).
+- `/by-text` uses client `ocrReadouts` only when `ocrReadoutsGameKey` equals the game it resolved and the flag is on for the org; otherwise the server reads the text.
+- Close to tray (flag `desktopCloseToTray`): the window hides instead of closing only while scanner buttons are published (`scanner-controls.ts`, shared by thumbar and tray); `DesktopWindowState.inTray` keeps the PiP from opening.
 - `backgroundThrottling: false` hides occlusion from the page, so "covered or minimized" comes from `window-state.ts`/`window-coverage.ts`.
 - Thumbnail buttons: no calls until shortly after the main window is first shown, and never pass `flags: ["enabled"]`.
 - Serial permissions only allow ports picked through `device-picker.ts`; the permission handler receives Chromium's snake_case object.

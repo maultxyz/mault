@@ -1111,6 +1111,18 @@
       "phoneUnmatchedScans": {
         "name": "Scans sans correspondance sur téléphone",
         "description": "Sur téléphone (l'application mobile et le web mobile) : connecté à une trieuse, le scan se met en pause quand 2 cartes d'affilée n'ont pas de correspondance, pour vérifier la position de la carte, l'éclairage ou la collection avant de continuer (une carte reconnue remet le compteur à zéro). En scan à la main sans trieuse, les cartes sans correspondance sont ignorées : rien n'est enregistré ni listé, et il suffit de réessayer."
+      },
+      "desktopNativeInference": {
+        "name": "Reconnaissance native des cartes sur ordinateur",
+        "description": "Dans l’application de bureau Mault (Windows, macOS, Linux), la détection des cartes et les embeddings de reconnaissance s’exécutent directement sur l’ordinateur plutôt que dans le moteur du navigateur. C’est plusieurs fois plus rapide, cela lève la limite d’un seul trieur du moteur WASM et donne les mêmes embeddings que le serveur. Revient au moteur du navigateur si le moteur natif échoue."
+      },
+      "desktopLocalOcr": {
+        "name": "Lecture locale du texte sur ordinateur",
+        "description": "Dans l’application de bureau Mault, le texte de la carte (nom, ligne d’extension, numéro) est lu sur l’ordinateur et envoyé avec la recherche par texte, ce qui évite au serveur sa propre file de lecture du texte. Le serveur vérifie toujours le résultat et lit le texte lui-même s’il manque ou concerne un autre jeu."
+      },
+      "desktopCloseToTray": {
+        "name": "Fermer dans la zone de notification pendant le scan",
+        "description": "Dans l’application de bureau Mault, fermer la fenêtre pendant un scan en cours ou en pause la masque dans la zone de notification (barre des menus sur macOS) pour que le tri continue. Le menu propose les commandes du scanner, Afficher Mault et Quitter Mault."
       }
     }
   },

@@ -25,6 +25,7 @@ import { PhoneCameraPairingDialog } from "@/features/scanner/components/phone-ca
 import { drawDetectionOverlay } from "@/features/scanner/lib/card-detection";
 import { getDefaultCardContour } from "@magic-vault/shared";
 import { detectCardCorners } from "@/features/scanner/lib/cornelius";
+import { useDesktopRunsVisionModels } from "@/features/scanner/lib/desktop-vision";
 import {
   getOnnxRuntimeFailure,
   useExecutionProviderPreference,
@@ -71,6 +72,7 @@ export function ScanRegionCalibrationPanel({
 
   const [executionProvider, setExecutionProvider] =
     useExecutionProviderPreference();
+  const desktopRunsVisionModels = useDesktopRunsVisionModels();
 
   const {
     status: cameraStatus,
@@ -576,29 +578,35 @@ export function ScanRegionCalibrationPanel({
               {t("scanRegionCalibrationPanel.executionProviderLabel")}
             </p>
             <p className="text-xs text-foreground/70">
-              {t("scanRegionCalibrationPanel.executionProviderDescription")}
+              {t(
+                desktopRunsVisionModels
+                  ? "scanRegionCalibrationPanel.executionProviderNative"
+                  : "scanRegionCalibrationPanel.executionProviderDescription",
+              )}
             </p>
-            <Select
-              value={executionProvider}
-              onValueChange={(value) =>
-                setExecutionProvider(value as OnnxExecutionProviderPreference)
-              }
-            >
-              <SelectTrigger
-                className="w-full"
-                aria-label={t("scanRegionCalibrationPanel.executionProviderLabel")}
+            {!desktopRunsVisionModels && (
+              <Select
+                value={executionProvider}
+                onValueChange={(value) =>
+                  setExecutionProvider(value as OnnxExecutionProviderPreference)
+                }
               >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="wasm">
-                  {t("scanRegionCalibrationPanel.executionProviderWasm")}
-                </SelectItem>
-                <SelectItem value="webgpu">
-                  {t("scanRegionCalibrationPanel.executionProviderWebGpu")}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+                <SelectTrigger
+                  className="w-full"
+                  aria-label={t("scanRegionCalibrationPanel.executionProviderLabel")}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="wasm">
+                    {t("scanRegionCalibrationPanel.executionProviderWasm")}
+                  </SelectItem>
+                  <SelectItem value="webgpu">
+                    {t("scanRegionCalibrationPanel.executionProviderWebGpu")}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            )}
           </div>
         </div>
       </div>

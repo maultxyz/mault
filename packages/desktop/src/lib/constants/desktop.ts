@@ -104,6 +104,11 @@ export const DOCUMENT_SCAN_IMAGE_MIME_TYPES: Record<string, string> = {
 
 export const NOTIFICATION_CHANNEL = "desktop:notify";
 
+export const TRAY_CHANNELS = {
+  closeToTray: "tray:close-to-tray",
+} as const;
+export const TRAY_ICON_SIZE_PX = 16;
+
 export const WINDOW_STATE_CHANNELS = {
   get: "window:get-state",
   state: "window:state",
@@ -170,6 +175,11 @@ export const DESKTOP_STRINGS: Record<DesktopLocale, DesktopStrings> = {
     offlineTitle: "Can't reach Mault",
     offlineBody: "Check your internet connection and try again.",
     retry: "Retry",
+    trayTooltip: "Mault is sorting in the background",
+    trayShow: "Show Mault",
+    trayQuit: "Quit Mault",
+    trayNoticeTitle: "Mault is still sorting",
+    trayNoticeBody: "Scanning continues in the background. Open Mault from the tray icon, or quit it there to stop.",
   },
   de: {
     serialTitle: "Sorter-Anschluss auswählen",
@@ -181,6 +191,11 @@ export const DESKTOP_STRINGS: Record<DesktopLocale, DesktopStrings> = {
     offlineTitle: "Mault ist nicht erreichbar",
     offlineBody: "Prüfe deine Internetverbindung und versuche es erneut.",
     retry: "Erneut versuchen",
+    trayTooltip: "Mault sortiert im Hintergrund",
+    trayShow: "Mault anzeigen",
+    trayQuit: "Mault beenden",
+    trayNoticeTitle: "Mault sortiert weiter",
+    trayNoticeBody: "Das Scannen läuft im Hintergrund weiter. Öffne Mault über das Symbol im Infobereich oder beende es dort, um aufzuhören.",
   },
   fr: {
     serialTitle: "Choisir le port du trieur",
@@ -192,5 +207,10 @@ export const DESKTOP_STRINGS: Record<DesktopLocale, DesktopStrings> = {
     offlineTitle: "Impossible de joindre Mault",
     offlineBody: "Vérifiez votre connexion Internet et réessayez.",
     retry: "Réessayer",
+    trayTooltip: "Mault trie en arrière-plan",
+    trayShow: "Afficher Mault",
+    trayQuit: "Quitter Mault",
+    trayNoticeTitle: "Mault continue de trier",
+    trayNoticeBody: "Le scan continue en arrière-plan. Ouvrez Mault depuis l'icône de la zone de notification, ou quittez-le depuis cette icône pour arrêter.",
   },
 };

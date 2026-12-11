@@ -1,6 +1,7 @@
 import { usePiHostState } from "@/hooks/use-pi-host";
 import { billingQueryOptions } from "@/features/billing/api/billing";
 import { useOrg } from "@/features/companies/api/use-organization";
+import { useDesktopRunsVisionModels } from "@/features/scanner/lib/desktop-vision";
 import { useEffectiveExecutionProvider } from "@/features/scanner/lib/onnx-runtime";
 import {
   CPU_INFERENCE_MAX_CONNECTED_SORTERS,
@@ -64,12 +65,13 @@ export function StationsProvider({ children }: { children: React.ReactNode }) {
   const { data: billing } = useQuery(billingQueryOptions(orgId));
   const { piHost, piSorter } = usePiHostState();
   const executionProvider = useEffectiveExecutionProvider();
+  const desktopRunsVisionModels = useDesktopRunsVisionModels();
   const planSorterLimit = Math.min(
     billing?.maxConnectedSorters ?? MAX_CONNECTED_SORTERS,
     MAX_CONNECTED_SORTERS,
   );
   const inferenceSorterLimit =
-    executionProvider === "wasm" && !piHost
+    executionProvider === "wasm" && !piHost && !desktopRunsVisionModels
       ? CPU_INFERENCE_MAX_CONNECTED_SORTERS
       : MAX_CONNECTED_SORTERS;
   const maxConnectedSorters = piSorter ? 1 : Math.min(planSorterLimit, inferenceSorterLimit);

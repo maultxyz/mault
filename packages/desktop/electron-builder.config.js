@@ -60,6 +60,7 @@ module.exports = {
     buildResources: "build",
   },
   files: ["dist/**", "package.json"],
+  extraResources: [{ from: "native/vision-runtime/node_modules", to: "node_modules" }],
   icon: channel.icon,
   mac: {
     category: "public.app-category.utilities",

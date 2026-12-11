@@ -1,3 +1,4 @@
+import path from "node:path";
 import { defineConfig } from "tsup";
 
 const desktopChannel = process.env.MAULT_DESKTOP_CHANNEL ?? "production";
@@ -9,6 +10,7 @@ export default defineConfig({
     main: "src/main.ts",
     "main-preload": "src/main-preload.ts",
     "picker-preload": "src/picker-preload.ts",
+    "vision-worker": "src/vision-worker.ts",
   },
   format: ["cjs"],
   platform: "node",
@@ -20,6 +22,9 @@ export default defineConfig({
     "process.env.MAULT_DESKTOP_CHANNEL": JSON.stringify(desktopChannel),
     "process.env.MAULT_DESKTOP_APP_USER_MODEL_ID": JSON.stringify(appUserModelId),
   },
-  external: ["electron", /^@koromix\//],
-  noExternal: [/^(?!electron$|@koromix\/).*/],
+  external: ["electron", /^@koromix\//, "onnxruntime-node", "sharp"],
+  noExternal: [/^(?!electron$|@koromix\/|onnxruntime-node$|sharp$).*/],
+  esbuildOptions(options) {
+    options.nodePaths = [path.resolve("node_modules")];
+  },
 });

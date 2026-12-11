@@ -4,6 +4,7 @@ import type {
   OcrField,
   OcrReadout,
   OcrRegion,
+  OcrRegionReadouts,
   OcrRegionTrace,
   PlayingCard,
   SearchCardMatch,
@@ -12,6 +13,9 @@ import type {
 import {
   CLOSE_MATCH_DELTA,
   DISTANCE_THRESHOLD,
+  OCR_READOUTS_FORM_FIELD,
+  OCR_READOUTS_GAME_KEY_FORM_FIELD,
+  ocrRegionReadoutsSchema,
   PRINTING_MARK_MAX_LEADER_DISTANCE_GAP,
   PRINTING_MARK_REORDER_MARGIN,
   readPrintedLanguage,
@@ -139,6 +143,22 @@ export function parseEmbeddingField(value: unknown): number[] | null {
   try {
     const parsed = JSON.parse(value);
     return Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function parseClientOcrReadouts(
+  body: Record<string, unknown>,
+  gameKey: string,
+): OcrRegionReadouts | null {
+  const value = body[OCR_READOUTS_FORM_FIELD];
+  if (body[OCR_READOUTS_GAME_KEY_FORM_FIELD] !== gameKey || typeof value !== "string") {
+    return null;
+  }
+  try {
+    const parsed = ocrRegionReadoutsSchema.safeParse(JSON.parse(value));
+    return parsed.success ? parsed.data : null;
   } catch {
     return null;
   }
@@ -929,7 +949,8 @@ export async function findCardMatchesByOcr(
     printedLanguageCode,
     playPokemonStamp,
   ] = await Promise.all([
-    ocrRegions(buffer, regions, trace, params.refusesWhenOcrIsBusy),
+    params.clientOcrReadouts ??
+      ocrRegions(buffer, regions, trace, params.refusesWhenOcrIsBusy),
     params.printingMarkGrids ??
       scanGridsFromImageBuffer(params.gameKey, buffer),
     params.printedLanguageCode ??

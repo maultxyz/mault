@@ -15,6 +15,12 @@ export interface OcrRegion {
 
 export type OcrReadout = Record<OcrField, string>;
 
+export interface OcrRegionReadouts {
+  primary: OcrReadout;
+  fallback: OcrReadout;
+  regions: OcrReadRegion[];
+}
+
 export interface OcrReadRegion {
   field: OcrField;
   fallback: boolean;

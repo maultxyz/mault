@@ -34,13 +34,24 @@ const occludedWindows = new WeakSet<BrowserWindow>();
 const coveredWindows = new WeakSet<BrowserWindow>();
 const pipWindows = new Map<number, BrowserWindow>();
 const pipWindowSizes = new WeakMap<BrowserWindow, PipWindowSize>();
+const trayWindows = new WeakSet<BrowserWindow>();
 
 function stateOf(window: BrowserWindow): DesktopWindowState {
   return {
     background: !window.isVisible() || window.isMinimized() ||
       occludedWindows.has(window) ||
       coveredWindows.has(window),
+    inTray: trayWindows.has(window),
   };
+}
+
+export function isInTray(window: BrowserWindow): boolean {
+  return trayWindows.has(window);
+}
+
+export function setInTray(window: BrowserWindow, inTray: boolean) {
+  if (inTray) trayWindows.add(window);
+  else trayWindows.delete(window);
 }
 
 function isWindowOffset(value: unknown): value is DesktopWindowOffset {

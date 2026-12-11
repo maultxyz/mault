@@ -165,6 +165,7 @@ export * from "./scan-route-reason";
 export * from "./constants/scan-route-reason.constant";
 export * from "./interfaces/scan-route-reason.interface";
 export * from "./schemas/scan-route-reason.schema";
+export * from "./schemas/ocr-readouts.schema";
 export * from "./interfaces/pick-list.interface";
 export * from "./constants/pick-list.constant";
 export * from "./rule-fields";

@@ -207,6 +207,7 @@
     "regionLabel": "Scanbereich",
     "regionKeyboardHint": "Ziehe den gestrichelten Rahmen oder fokussiere ihn, verschiebe ihn mit den Pfeiltasten und ändere seine Größe mit Plus und Minus. Halte die Umschalttaste gedrückt für größere Schritte.",
     "executionProviderWasm": "WASM (Standard)",
+    "executionProviderNative": "Mault Desktop führt Kartenerkennung und Abgleich direkt auf diesem Computer aus. Das ist schneller als beide Browser-Backends, daher gilt diese Einstellung hier nicht.",
     "usePhoneAsCamera": "Telefon als Kamera verwenden",
     "phoneCameraConnected": "Telefonkamera verbunden",
     "takePhoto": "Foto aufnehmen",

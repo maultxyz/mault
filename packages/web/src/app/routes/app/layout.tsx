@@ -17,6 +17,7 @@ import { MobileTopBar } from "@/components/mobile-top-bar";
 import { PageTransition } from "@/components/page-transition";
 import { PlanBadge } from "@/components/plan-badge";
 import { PiScanStatusBar } from "@/features/scanner/components/pi-scan-status-bar";
+import { DesktopFeatureSync } from "@/features/scanner/components/desktop-feature-sync";
 import { DesktopScannerPip } from "@/features/scanner/components/desktop-scanner-pip";
 import { ScannerPip } from "@/features/scanner/components/scanner-pip";
 import { FooterDivider, StatusFooter } from "@/components/status-footer";
@@ -61,6 +62,7 @@ export default function AppLayout() {
       <RouteLoadingIndicator />
       <GlobalSearchCommand />
       <ServiceWorkerRegistration />
+      <DesktopFeatureSync />
       {isMobile ? (
         <div
           className={cn(

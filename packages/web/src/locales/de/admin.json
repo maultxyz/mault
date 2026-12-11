@@ -1111,6 +1111,18 @@
       "phoneUnmatchedScans": {
         "name": "Scans ohne Treffer am Handy",
         "description": "Auf Handys (in der mobilen App und im mobilen Web): Mit verbundenem Sortierer pausiert das Scannen, wenn 2 Karten nacheinander keinen Treffer haben, damit Position, Licht oder Sammlung geprüft werden können, bevor es weitergeht (eine erkannte Karte setzt die Zählung zurück). Beim Scannen von Hand ohne Sortierer werden Karten ohne Treffer ignoriert: Nichts wird gespeichert oder aufgelistet, und man versucht es einfach noch einmal."
+      },
+      "desktopNativeInference": {
+        "name": "Native Kartenerkennung in der Desktop-App",
+        "description": "In der Mault Desktop-App (Windows, macOS, Linux) laufen Kartenerkennung und die Embeddings für den Kartenabgleich direkt auf dem Computer statt in der Browser-Laufzeit. Das ist um ein Vielfaches schneller, hebt die Grenze von einem Sorter beim WASM-Backend auf und liefert dieselben Embeddings wie der Server. Fällt auf die Browser-Laufzeit zurück, wenn die native Laufzeit fehlschlägt."
+      },
+      "desktopLocalOcr": {
+        "name": "Lokales Lesen von Text in der Desktop-App",
+        "description": "In der Mault Desktop-App wird der Kartentext (Name, Set-Zeile, Nummer) auf dem Computer gelesen und mit der Textsuche gesendet, sodass der Server seine eigene Warteschlange zum Lesen von Text überspringt. Der Server prüft das Ergebnis weiterhin und liest den Text selbst, wenn es fehlt oder zu einem anderen Spiel gehört."
+      },
+      "desktopCloseToTray": {
+        "name": "Desktop-App beim Scannen in den Infobereich schließen",
+        "description": "In der Mault Desktop-App wird das Fenster beim Schließen während eines laufenden oder pausierten Scans im Infobereich (unter macOS in der Menüleiste) ausgeblendet, damit weiter sortiert wird. Das Menü dort bietet die Scanner-Steuerung, Mault anzeigen und Mault beenden."
       }
     }
   },

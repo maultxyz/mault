@@ -8,9 +8,11 @@ export function useDesktopBackground(): boolean {
     if (!desktop) return;
     let active = true;
     void desktop.getWindowState().then((state) => {
-      if (active) setBackground(state.background);
+      if (active) setBackground(state.background && !state.inTray);
     });
-    const unsubscribe = desktop.onWindowState((state) => setBackground(state.background));
+    const unsubscribe = desktop.onWindowState((state) =>
+      setBackground(state.background && !state.inTray),
+    );
     return () => {
       active = false;
       unsubscribe();

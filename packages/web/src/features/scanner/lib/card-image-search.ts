@@ -14,6 +14,7 @@ import {
   dewarpSettledCard,
 } from "@/features/scanner/lib/client-vectorize";
 import { detectStamp } from "@/features/scanner/lib/card-stamp";
+import { appendDesktopOcrReadouts } from "@/features/scanner/lib/desktop-vision";
 import { detectPrintedFoilMarker } from "@/features/scanner/lib/printed-foil-marker";
 import { printingMarksSampler } from "@/features/scanner/lib/printing-marks";
 import { dewarpCard } from "@/features/scanner/lib/perspective-warp";
@@ -108,6 +109,7 @@ async function searchOrientationText(
   embedding: number[],
   scope: MatchScope,
   created: HTMLCanvasElement[],
+  collectionGameKey: string | undefined,
   resolvedGameKey?: string,
 ): Promise<CardTextSearchResult | null> {
   const crop =
@@ -116,13 +118,15 @@ async function searchOrientationText(
       : uprightOcrCrop;
   if (crop !== uprightOcrCrop) created.push(crop);
   try {
-    const formData = buildSearchFormData(
-      embedding,
-      scope,
-      await canvasToBlob(crop),
-    );
+    const image = await canvasToBlob(crop);
+    const formData = buildSearchFormData(embedding, scope, image);
     if (resolvedGameKey)
       formData.append(RESOLVED_GAME_KEY_FORM_FIELD, resolvedGameKey);
+    await appendDesktopOcrReadouts(
+      formData,
+      image,
+      resolvedGameKey ?? collectionGameKey,
+    );
     const result = await requestIdentifyWithRetries(() =>
       searchByText(formData, IDENTIFY_REQUEST_OPTIONS),
     );
@@ -321,6 +325,7 @@ async function runCardImageSearch(
               embedding,
               scope,
               created,
+              gameKey,
               resolvedGameKey,
             )
           : Promise.resolve(null));
