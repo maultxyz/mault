@@ -40,8 +40,48 @@ function addLandCycleName(
   }
 }
 
-function waitBetweenScryfallSearches(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, SCRYFALL_SEARCH_REQUEST_SPACING_MS));
+const MAX_RATE_LIMIT_BACKOFF_MS = 10_000;
+
+function waitMs(ms: number, signal: AbortSignal | undefined): Promise<void> {
+  if (signal?.aborted) return Promise.reject(signal.reason);
+  return new Promise((resolve, reject) => {
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(signal?.reason);
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+function waitBetweenScryfallSearches(
+  signal: AbortSignal | undefined,
+): Promise<void> {
+  return waitMs(SCRYFALL_SEARCH_REQUEST_SPACING_MS, signal);
+}
+
+class ScryfallSearchHttpError extends Error {
+  readonly status: number;
+  readonly retryAfterMs: number | null;
+
+  constructor(status: number, retryAfterMs: number | null, cycle: string) {
+    super(`Scryfall is:${cycle} search failed: ${status}`);
+    this.status = status;
+    this.retryAfterMs = retryAfterMs;
+  }
+}
+
+function parseRetryAfterMs(header: string | null): number | null {
+  if (!header) return null;
+  const seconds = Number(header);
+  if (Number.isFinite(seconds) && seconds >= 0) {
+    return Math.ceil(seconds * 1000);
+  }
+  const dateMs = Date.parse(header);
+  return Number.isFinite(dateMs) ? Math.max(0, dateMs - Date.now()) : null;
 }
 
 async function searchLandCycleNamesOnce(
@@ -59,14 +99,18 @@ async function searchLandCycleNamesOnce(
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
     if (!response.ok) {
-      throw new Error(`Scryfall is:${cycle} search failed: ${response.status}`);
+      throw new ScryfallSearchHttpError(
+        response.status,
+        parseRetryAfterMs(response.headers.get("retry-after")),
+        cycle,
+      );
     }
     const page = (await response.json()) as ScryfallSearchPage;
     for (const card of page.data ?? []) {
       if (card.name) names.push(card.name);
     }
     nextUrl = page.has_more && page.next_page ? page.next_page : null;
-    await waitBetweenScryfallSearches();
+    await waitBetweenScryfallSearches(signal);
   }
   return names;
 }
@@ -80,8 +124,24 @@ async function searchLandCycleNames(
     try {
       return await searchLandCycleNamesOnce(apiOrigin, cycle, signal);
     } catch (err) {
-      if (signal?.aborted || attempt >= SCRYFALL_LAND_CYCLE_SEARCH_ATTEMPTS) throw err;
-      await waitBetweenScryfallSearches();
+      if (signal?.aborted || attempt >= SCRYFALL_LAND_CYCLE_SEARCH_ATTEMPTS) {
+        throw err;
+      }
+      const isRateLimited =
+        err instanceof ScryfallSearchHttpError && err.status === 429;
+      if (
+        isRateLimited &&
+        (err.retryAfterMs ?? 0) > MAX_RATE_LIMIT_BACKOFF_MS
+      ) {
+        throw err;
+      }
+      const backoffMs = isRateLimited
+        ? Math.min(
+            MAX_RATE_LIMIT_BACKOFF_MS,
+            Math.max(err.retryAfterMs ?? 0, 2000 * 2 ** (attempt - 1)),
+          )
+        : SCRYFALL_SEARCH_REQUEST_SPACING_MS;
+      await waitMs(backoffMs, signal);
     }
   }
 }
@@ -94,18 +154,38 @@ async function loadLandCycleIndex(
   const cyclesByName = new Map<string, Set<string>>();
   for (const [cycle, builtInNames] of Object.entries(SCRYFALL_IS_LAND_CYCLES)) {
     for (const name of builtInNames) addLandCycleName(cyclesByName, name, cycle);
-    for (const name of await searchLandCycleNames(apiOrigin, cycle, signal)) {
-      addLandCycleName(cyclesByName, name, cycle);
+  }
+
+  let liveSkipped = 0;
+  for (const cycle of Object.keys(SCRYFALL_IS_LAND_CYCLES)) {
+    try {
+      for (const name of await searchLandCycleNames(apiOrigin, cycle, signal)) {
+        addLandCycleName(cyclesByName, name, cycle);
+      }
+    } catch (err) {
+      if (signal?.aborted) throw err;
+      liveSkipped++;
+      const message = err instanceof Error ? err.message : String(err);
+      addLog?.(
+        `Warning: ${message}; falling back to built-in Scryfall land cycles.`,
+      );
+      if (err instanceof ScryfallSearchHttpError && err.status === 429) {
+        break;
+      }
     }
   }
+
   addLog?.(
-    `Loaded ${Object.keys(SCRYFALL_IS_LAND_CYCLES).length} Scryfall land cycles covering ${cyclesByName.size} card names.`,
+    `Loaded ${Object.keys(SCRYFALL_IS_LAND_CYCLES).length} Scryfall land cycles covering ${cyclesByName.size} card names${
+      liveSkipped > 0
+        ? " (used built-in fallback for rate-limited/failed live lookups)"
+        : ""
+    }.`,
   );
   return new Map(
     [...cyclesByName].map(([name, cycles]) => [name, [...cycles].sort()]),
   );
 }
-
 export function loadScryfallLandCycleIndex(
   apiOrigin: string,
   addLog?: (message: string) => void,
