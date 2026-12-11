@@ -46,6 +46,7 @@ import type {
   PickWalkStop,
   StatsRange,
   StatsReport,
+  MarketplacePriceUpdate,
 } from "@magic-vault/shared";
 import type { Icon } from "@tabler/icons-react";
 import type { ComponentProps, ComponentType, ReactNode } from "react";
@@ -557,9 +558,10 @@ export interface BusinessPageHeaderProps {
 }
 export type BusinessSalesMetric = (typeof BUSINESS_SALES_METRICS)[number];
 
-export interface ManapoolUploadActionProps {
+export interface CardBulkSellMenuProps {
   scanIds: string[];
   buttonClassName?: string;
+  onMarkReadyToList?: () => void;
 }
 
 export interface ManapoolOrderImportButtonProps {
@@ -809,4 +811,14 @@ export interface PickAssignmentBarProps {
 export interface AssignedToMeToggleProps {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
+}
+
+export interface MarketplacePriceUpdateRowProps {
+  update: MarketplacePriceUpdate;
+  currency: string;
+}
+
+export interface PriceUpdatesTraySectionProps {
+  cardCount: number;
+  onNavigate: () => void;
 }

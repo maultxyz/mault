@@ -8,7 +8,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   businessOverviewQueryOptions,
   inventoryMarginQueryOptions,
+  marketplacePriceUpdatesQueryOptions,
 } from "@/features/business/api/business";
+import { useMarketplacePriceUpdatesEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import { useBusinessAccess } from "@/features/business/api/use-business";
 import { useDataSectionOn } from "@/features/data-sections/api/use-data-section-on";
 import { AccuracyReportView } from "@/features/business/components/accuracy-report";
@@ -27,6 +29,7 @@ import { BusinessUpgradeCallout } from "@/features/business/components/business-
 import { StaffReportView } from "@/features/business/components/staff-report";
 import { BUSINESS_OVERVIEW_TOUR } from "@/features/business/lib/business-tours";
 import { statsReportQueryOptions } from "@/features/stats/api/stats";
+import { ManapoolListingCheckButton } from "@/features/integrations/components/manapool-listing-check-button";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
   BUSINESS_ATTENTION_ICONS,
@@ -55,6 +58,7 @@ import type { StatGroupTile } from "@/lib/interfaces/stat-group";
 import { cn } from "@/lib/utils";
 import {
   BUSINESS_OVERVIEW_SALES_DAYS,
+  MANAPOOL_MARKETPLACE_KEY,
   MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS,
   marketplaceByKey,
   businessOverviewAttentionItems,
@@ -77,7 +81,13 @@ function BusinessOverviewBody({ overview }: BusinessOverviewBodyProps) {
   );
   const inventoryMargin = useQuery(inventoryMarginQueryOptions(orgId, canViewCosts));
   const { sales } = overview;
-  const attention = businessOverviewAttentionItems(overview);
+  const isPriceUpdatesEnabled =
+    useMarketplacePriceUpdatesEnabled() && !!access?.canManageSettings;
+  const priceUpdates = useQuery(marketplacePriceUpdatesQueryOptions(orgId, isPriceUpdatesEnabled));
+  const attention = businessOverviewAttentionItems(
+    overview,
+    priceUpdates.data?.totalUpdateCount ?? 0,
+  );
   const inventoryReport =
     costReport.data?.costsVisible && costReport.data.totals.cardCount > 0
       ? costReport.data
@@ -180,6 +190,8 @@ function BusinessOverviewBody({ overview }: BusinessOverviewBodyProps) {
           count: listings.recentlyListedCardCount,
           hours: MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS,
         }),
+        action:
+          listings.marketplace === MANAPOOL_MARKETPLACE_KEY ? <ManapoolListingCheckButton /> : undefined,
       })),
   ];
 

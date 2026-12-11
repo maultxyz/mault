@@ -26,3 +26,9 @@ export function useIsManapoolReleased(): boolean {
   const billing = useQuery(billingQueryOptions(useActiveOrgId()));
   return canListOnMarketplaces && billing.data?.featureFlags?.manapoolSync === true;
 }
+
+export function useMarketplacePriceUpdatesEnabled(): boolean {
+  const canListOnMarketplaces = useMarketplaceListingsEnabled();
+  const billing = useQuery(billingQueryOptions(useActiveOrgId()));
+  return canListOnMarketplaces && billing.data?.featureFlags?.marketplacePriceUpdates === true;
+}

@@ -1,11 +1,26 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { manapoolOrderImportSummary, manapoolUploadSummary, type ManapoolUploadSummary } from "@magic-vault/shared";
+import {
+  manapoolListingCheckSummary,
+  manapoolOrderImportSummary,
+  manapoolRemovalSummary,
+  manapoolUploadSummary,
+  type ManapoolConnectionStatus,
+  type ManapoolUploadSummary,
+} from "@magic-vault/shared";
 import { useToast } from "@/components/ui/toast-provider";
+import { invalidateCollectionCards } from "@/features/collections/api/collection-cards";
 import { useIsManapoolReleased } from "@/features/business/api/use-marketplace-listings-enabled";
-import { importManapoolOrders, manapoolConnectionQueryOptions, uploadToManapool } from "@/features/integrations/api/manapool";
+import {
+  checkManapoolListings,
+  importManapoolOrders,
+  manapoolConnectionQueryOptions,
+  removeFromManapool,
+  uploadToManapool,
+} from "@/features/integrations/api/manapool";
+import { BUSINESS_OVERVIEW_QUERY_KEY } from "@/lib/constants/business";
 import { useActiveOrg } from "@/hooks/use-org";
-import { MANAPOOL_UPLOAD_TOAST_TONES } from "@/lib/constants/manapool";
+import { ACTION_SUMMARY_TOAST_TONES } from "@/lib/constants/action-summary";
 import { errorMessageWithReason } from "@/lib/error-reason";
 
 export function useManapoolActions() {
@@ -27,25 +42,45 @@ export function useManapoolActions() {
           ),
         )
         .join(" "),
-      tone: MANAPOOL_UPLOAD_TOAST_TONES[summary.tone],
+      tone: ACTION_SUMMARY_TOAST_TONES[summary.tone],
     });
+  const finish = (
+    status: ManapoolConnectionStatus,
+    summary: ManapoolUploadSummary,
+    changedCollectionGuids: string[] = [],
+  ) => {
+    queryClient.setQueryData(connectionOptions.queryKey, status);
+    void queryClient.invalidateQueries({ queryKey: BUSINESS_OVERVIEW_QUERY_KEY });
+    for (const collectionGuid of changedCollectionGuids) invalidateCollectionCards(queryClient, collectionGuid);
+    showSummary(summary);
+  };
   const upload = useMutation({
     mutationFn: uploadToManapool,
     onSuccess: (result) => {
-      queryClient.setQueryData(connectionOptions.queryKey, result.status);
-      showSummary(manapoolUploadSummary(result));
+      finish(result.status, manapoolUploadSummary(result), result.changedCollectionGuids);
     },
     onError: (error) =>
       showToast({ message: errorMessageWithReason(t("settings.manapool.uploadFailed"), error, t), tone: "destructive" }),
   });
+  const remove = useMutation({
+    mutationFn: removeFromManapool,
+    onSuccess: (result) => finish(result.status, manapoolRemovalSummary(result), result.changedCollectionGuids),
+    onError: (error) =>
+      showToast({ message: errorMessageWithReason(t("settings.manapool.removeFailed"), error, t), tone: "destructive" }),
+  });
   const importOrders = useMutation({
     mutationFn: importManapoolOrders,
     onSuccess: (result) => {
-      queryClient.setQueryData(connectionOptions.queryKey, result.status);
-      showSummary(manapoolOrderImportSummary(result));
+      finish(result.status, manapoolOrderImportSummary(result), result.changedCollectionGuids);
     },
     onError: (error) =>
       showToast({ message: errorMessageWithReason(t("settings.manapool.importOrdersFailed"), error, t), tone: "destructive" }),
   });
-  return { canUpload: canAct, canImportOrders: canAct && !!connection?.canImportOrders, upload, importOrders };
+  const checkListings = useMutation({
+    mutationFn: checkManapoolListings,
+    onSuccess: (result) => finish(result.status, manapoolListingCheckSummary(result), result.changedCollectionGuids),
+    onError: (error) =>
+      showToast({ message: errorMessageWithReason(t("settings.manapool.checkListingsFailed"), error, t), tone: "destructive" }),
+  });
+  return { canUpload: canAct, remove, checkListings, canImportOrders: canAct && !!connection?.canImportOrders, upload, importOrders };
 }

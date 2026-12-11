@@ -131,5 +131,10 @@
         "action": "Sorting rules"
       }
     }
+  },
+  "priceUpdates": {
+    "title_one": "{{count}} listed card needs a new price",
+    "title_other": "{{count}} listed cards need a new price",
+    "description": "Their sell price changed since it was sent to a marketplace. Send the new prices to keep your listings current."
   }
 }

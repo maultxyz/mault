@@ -1,4 +1,5 @@
 import {
+  MANAPOOL_MARKETPLACE_KEY,
   MANAPOOL_UPLOAD_SKIP_REASONS,
   type ManapoolUploadSkipReason,
   type ManapoolUploadSkipped,
@@ -14,7 +15,10 @@ import {
 } from "../constants/manapool";
 import type {
   ManapoolCopy,
+  ManapoolCopyListing,
   ManapoolFinishId,
+  ManapoolInventoryChange,
+  ManapoolRemovalPlan,
   ManapoolInventoryListItem,
   ManapoolInventoryUpdateItem,
   ManapoolListingDraft,
@@ -51,20 +55,52 @@ export function manapoolListingKey(
   return [idKind, productId.toLowerCase(), languageId, finishId, conditionId].join("|");
 }
 
+export function manapoolCopyListing(card: ScannedCard): ManapoolCopyListing | ManapoolUploadSkipReason {
+  const language = copyLanguage(card);
+  const languageId = MANAPOOL_LANGUAGE_IDS[language];
+  if (!languageId) return "unsupportedLanguage";
+  const product = productIdOf(card, language);
+  if (!product) return "noProduct";
+  const finishId = finishIdOf(card);
+  const conditionId = card.condition ?? "NM";
+  return {
+    key: manapoolListingKey(product.idKind, product.productId, languageId, finishId, conditionId),
+    ...product,
+    languageId,
+    finishId,
+    conditionId,
+  };
+}
+
+export function manapoolCopiesMissingFromInventory(
+  listedCards: ScannedCard[],
+  listedQuantities: ReadonlyMap<string, number>,
+): string[] {
+  const copiesByKey = new Map<string, ScannedCard[]>();
+  for (const card of listedCards) {
+    const listing = manapoolCopyListing(card);
+    if (typeof listing === "string") continue;
+    copiesByKey.set(listing.key, [...(copiesByKey.get(listing.key) ?? []), card]);
+  }
+  const listedAtOf = (card: ScannedCard) => card.marketplaceListings?.[MANAPOOL_MARKETPLACE_KEY] ?? "";
+  return [...copiesByKey].flatMap(([key, cards]) => {
+    const missing = cards.length - (listedQuantities.get(key) ?? 0);
+    if (missing <= 0) return [];
+    return [...cards]
+      .sort((a, b) => listedAtOf(b).localeCompare(listedAtOf(a)) || a.scanId.localeCompare(b.scanId))
+      .slice(0, missing)
+      .map((card) => card.scanId);
+  });
+}
+
 export function planManapoolListings(copies: ManapoolCopy[]): ManapoolListingPlan {
   const listings = new Map<string, ManapoolListingDraft>();
   const skippedCounts = new Map<ManapoolUploadSkipReason, number>();
   const skip = (reason: ManapoolUploadSkipReason) => skippedCounts.set(reason, (skippedCounts.get(reason) ?? 0) + 1);
   for (const copy of copies) {
-    const language = copyLanguage(copy.card);
-    const languageId = MANAPOOL_LANGUAGE_IDS[language];
-    if (!languageId) {
-      skip("unsupportedLanguage");
-      continue;
-    }
-    const product = productIdOf(copy.card, language);
-    if (!product) {
-      skip("noProduct");
+    const copyListing = manapoolCopyListing(copy.card);
+    if (typeof copyListing === "string") {
+      skip(copyListing);
       continue;
     }
     const priceCents = copy.price == null ? null : Math.round(copy.price * 100);
@@ -72,21 +108,10 @@ export function planManapoolListings(copies: ManapoolCopy[]): ManapoolListingPla
       skip("noPrice");
       continue;
     }
-    const finishId = finishIdOf(copy.card);
-    const conditionId = copy.card.condition ?? "NM";
-    const key = manapoolListingKey(product.idKind, product.productId, languageId, finishId, conditionId);
-    const listing = listings.get(key) ?? {
-      key,
-      ...product,
-      languageId,
-      finishId,
-      conditionId,
-      priceCents,
-      cardIds: [],
-    };
+    const listing = listings.get(copyListing.key) ?? { ...copyListing, priceCents, cardIds: [] };
     listing.priceCents = Math.max(listing.priceCents, priceCents);
     listing.cardIds.push(copy.scanId);
-    listings.set(key, listing);
+    listings.set(copyListing.key, listing);
   }
   return {
     listings: [...listings.values()],
@@ -119,11 +144,11 @@ export function manapoolListedQuantities(items: ManapoolInventoryListItem[]): Ma
   return quantities;
 }
 
-export function manapoolInventoryUpdate(
-  listing: ManapoolListingDraft,
-  listedQuantities: ReadonlyMap<string, number>,
+function manapoolInventoryItem(
+  listing: ManapoolCopyListing,
+  priceCents: number | null,
+  quantity: number | null,
 ): ManapoolInventoryUpdateItem {
-  const quantity = Math.min((listedQuantities.get(listing.key) ?? 0) + listing.cardIds.length, MANAPOOL_MAX_QUANTITY);
   return {
     ...(listing.idKind === "tcgplayer_id"
       ? { tcgplayer_id: Number(listing.productId) }
@@ -131,7 +156,61 @@ export function manapoolInventoryUpdate(
     language_id: listing.languageId,
     finish_id: listing.finishId,
     condition_id: listing.conditionId,
-    price_cents: listing.priceCents,
+    price_cents: priceCents,
     quantity,
   };
+}
+
+export function manapoolInventoryUpdate(
+  listing: ManapoolListingDraft,
+  listedQuantities: ReadonlyMap<string, number>,
+): ManapoolInventoryUpdateItem {
+  const quantity = Math.min((listedQuantities.get(listing.key) ?? 0) + listing.cardIds.length, MANAPOOL_MAX_QUANTITY);
+  return manapoolInventoryItem(listing, listing.priceCents, quantity);
+}
+
+export function manapoolPriceUpdate(listing: ManapoolListingDraft): ManapoolInventoryUpdateItem {
+  return manapoolInventoryItem(listing, listing.priceCents, null);
+}
+
+export function manapoolListingsWithChangedPrices(
+  listings: ManapoolListingDraft[],
+  sentPrices: ReadonlyMap<string, number | null>,
+): ManapoolListingDraft[] {
+  return listings.filter((listing) =>
+    listing.cardIds.some((cardId) => {
+      const sentPrice = sentPrices.get(cardId);
+      return sentPrice == null || Math.round(sentPrice * 100) !== listing.priceCents;
+    }),
+  );
+}
+
+export function planManapoolRemovals(
+  listedCards: ScannedCard[],
+  listedQuantities: ReadonlyMap<string, number>,
+): ManapoolRemovalPlan {
+  const groups = new Map<string, { listing: ManapoolCopyListing; cardIds: string[] }>();
+  for (const card of listedCards) {
+    const listing = manapoolCopyListing(card);
+    if (typeof listing === "string") continue;
+    const group = groups.get(listing.key) ?? { listing, cardIds: [] };
+    group.cardIds.push(card.scanId);
+    groups.set(listing.key, group);
+  }
+  const changes: ManapoolInventoryChange[] = [];
+  const alreadyGoneCardIds: string[] = [];
+  for (const { listing, cardIds } of groups.values()) {
+    const listedQuantity = listedQuantities.get(listing.key) ?? 0;
+    if (listedQuantity === 0) {
+      alreadyGoneCardIds.push(...cardIds);
+      continue;
+    }
+    changes.push({
+      key: listing.key,
+      idKind: listing.idKind,
+      item: manapoolInventoryItem(listing, null, Math.max(0, listedQuantity - cardIds.length)),
+      cardIds,
+    });
+  }
+  return { changes, alreadyGoneCardIds };
 }

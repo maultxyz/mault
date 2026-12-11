@@ -12,6 +12,7 @@ import { BusinessMobileSectionTabs } from "@/features/business/components/busine
 import { BusinessPageHeader } from "@/features/business/components/business-page-header";
 import { BusinessTour } from "@/features/business/components/business-tour";
 import { BuylistSettings } from "@/features/business/components/buylist-settings";
+import { MarketplacePriceUpdates } from "@/features/business/components/marketplace-price-updates";
 import { PriceChangeReportView } from "@/features/business/components/price-change-report";
 import { PricingRulesSettings } from "@/features/business/components/pricing-rules-settings";
 import {
@@ -80,6 +81,10 @@ export function BusinessPricingPage() {
         </div>
         {tab === "changes" ? (
           <PriceChangeReportView />
+        ) : tab === "updates" ? (
+          <SettingsSections>
+            <MarketplacePriceUpdates />
+          </SettingsSections>
         ) : (
           <SettingsSections>
             {tab === "market" && <MarketPricingSections draft={orgDraft} />}

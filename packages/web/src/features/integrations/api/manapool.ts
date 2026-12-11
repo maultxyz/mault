@@ -3,7 +3,10 @@ import type {
   ManapoolAuthorization,
   ManapoolAuthorizationRequest,
   ManapoolConnectionStatus,
+  ManapoolListingCheckResult,
   ManapoolOrderImportResult,
+  ManapoolRemovalRequest,
+  ManapoolRemovalResult,
   ManapoolUploadRequest,
   ManapoolUploadResult,
   Result,
@@ -41,3 +44,12 @@ export function uploadToManapool(input: ManapoolUploadRequest): Promise<Result<M
 export function importManapoolOrders(): Promise<Result<ManapoolOrderImportResult>> {
   return apiPost<Result<ManapoolOrderImportResult>>("/api/manapool/order-imports", {});
 }
+
+export function checkManapoolListings(): Promise<Result<ManapoolListingCheckResult>> {
+  return apiPost<Result<ManapoolListingCheckResult>>("/api/manapool/listing-checks", {});
+}
+
+export function removeFromManapool(input: ManapoolRemovalRequest): Promise<Result<ManapoolRemovalResult>> {
+  return apiPost<Result<ManapoolRemovalResult>>("/api/manapool/removals", input);
+}
+

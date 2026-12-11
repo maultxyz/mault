@@ -1101,5 +1101,11 @@
     "halloween": "Halloween",
     "thanksgiving": "Thanksgiving",
     "christmas": "Christmas"
+  },
+  "priceUpdates": {
+    "trayHeading": "Price updates",
+    "trayMessage_one": "{{count}} listed card needs a new price",
+    "trayMessage_other": "{{count}} listed cards need a new price",
+    "trayReview": "Review"
   }
 }

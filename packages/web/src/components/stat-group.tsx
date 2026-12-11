@@ -87,6 +87,7 @@ export function StatGroup({
           ) : (
             <div key={tile.key} className="flex flex-col items-start rounded-card bg-card p-3 md:p-2">
               <StatTileContent tile={tile} prominent={prominent} />
+              {tile.action}
             </div>
           ),
         )}

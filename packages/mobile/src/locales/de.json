@@ -1449,6 +1449,12 @@
       "nameLabel": "Name",
       "submit": "Weiter",
       "failed": "Die Organisation konnte nicht erstellt werden. Versuche es noch einmal."
+    },
+    "priceUpdates": {
+      "title_one": "{{count}} gelistete Karte braucht einen neuen Preis",
+      "title_other": "{{count}} gelistete Karten brauchen einen neuen Preis",
+      "description": "Ihr Verkaufspreis hat sich seit dem Senden an einen Marktplatz geändert. Sende die neuen Preise, damit deine Angebote aktuell bleiben.",
+      "open": "Öffnet Preisaktualisierungen"
     }
   },
   "collection": {
@@ -3027,7 +3033,8 @@
       "tabs": {
         "market": "Marktpreise",
         "selling": "Verkaufen",
-        "buying": "Ankaufen"
+        "buying": "Ankaufen",
+        "updates": "Preisaktualisierungen"
       }
     },
     "conditionPricing": {
@@ -3945,7 +3952,7 @@
         "rateLimited": "Mana Pool begrenzt gerade Anfragen. Versuche es in ein paar Minuten erneut.",
         "unavailable": "Mana Pool ist nicht erreichbar. Versuche es gleich noch einmal.",
         "needsUsdPricing": "Mana Pool verkauft in US-Dollar. Wähle unter Preise eine Preisquelle in US-Dollar, um hochzuladen.",
-        "uploadInProgress": "Ein Upload zu Mana Pool läuft bereits.",
+        "uploadInProgress": "Ein anderer Upload zu Mana Pool oder eine Entfernung läuft bereits.",
         "ordersNotAllowed": "Diese Mana-Pool-Verknüpfung kann keine Bestellungen lesen. Löse die Verknüpfung und verknüpfe Mana Pool dann erneut."
       },
       "ordersAutomatic": "Neue Mana-Pool-Verkäufe werden automatisch zu Picks. Bestellungen importieren auf der Seite Picks holt verpasste nach.",
@@ -3961,7 +3968,24 @@
       "importedOrders_other": "{{formattedCount}} Mana-Pool-Bestellungen als Picks importiert.",
       "noNewOrders": "Keine neuen Mana-Pool-Bestellungen zum Importieren.",
       "importOrdersFailed": "Mana-Pool-Bestellungen konnten nicht importiert werden.",
-      "uploadHint": "Zum Hochladen wähle Karten in einer Sammlung oder einem Lagerort aus und tippe auf Zu Mana Pool hochladen. Filtere nach dem Tag Bereit zum Einstellen, um die markierten Karten zu finden."
+      "uploadHint": "Zum Hochladen wähle Karten in einer Sammlung oder einem Lagerort aus und tippe auf Zu Mana Pool hochladen. Filtere nach dem Tag Bereit zum Einstellen, um die markierten Karten zu finden.",
+      "linkExpiry": "Mana Pool beendet diese Verknüpfung am {{date}}, wenn Mault sie bis dahin nicht nutzt. Karten hochladen, Bestellungen importieren oder ein neu eingehender Verkauf verlängern sie jeweils um 90 Tage. Danach verknüpfe Mana Pool erneut.",
+      "linkLifetime": "Mana Pool beendet eine Verknüpfung, die Mault 90 Tage lang nicht nutzt, lade also mindestens so oft Karten hoch oder importiere Bestellungen.",
+      "delisted_one": "{{formattedCount}} Exemplar ist nicht mehr auf Mana Pool, daher hat Mault seine Tags Auf Mana Pool eingestellt und Bereit zum Einstellen entfernt.",
+      "delisted_other": "{{formattedCount}} Exemplare sind nicht mehr auf Mana Pool, daher hat Mault ihre Tags Auf Mana Pool eingestellt und Bereit zum Einstellen entfernt.",
+      "allStillListed": "Jedes Exemplar mit dem Tag Auf Mana Pool eingestellt ist noch auf Mana Pool.",
+      "checkListings": "Mana-Pool-Angebote prüfen",
+      "checkingListings": "Mana-Pool-Angebote werden geprüft",
+      "checkListingsFailed": "Mana-Pool-Angebote konnten nicht geprüft werden.",
+      "checkListingsDescription": "Mault vergleicht deine Exemplare mit dem Tag Auf Mana Pool eingestellt mit dem, was Mana Pool noch anbietet, und entfernt den Tag bei fehlenden. Exemplare, die in einem Pick warten, gelten als verkauft, nicht als entfernt.",
+      "remove": "Von Mana Pool entfernen",
+      "removing": "Wird von Mana Pool entfernt",
+      "removeFailed": "Die Karten konnten nicht von Mana Pool entfernt werden.",
+      "removed_one": "{{formattedCount}} Exemplar von Mana Pool entfernt.",
+      "removed_other": "{{formattedCount}} Exemplare von Mana Pool entfernt.",
+      "nothingRemoved": "Keines der ausgewählten Exemplare ist auf Mana Pool eingestellt.",
+      "notListed_one": "{{formattedCount}} ausgewähltes Exemplar wurde nicht von Mault auf Mana Pool eingestellt und bleibt unverändert.",
+      "notListed_other": "{{formattedCount}} ausgewählte Exemplare wurden nicht von Mault auf Mana Pool eingestellt und bleiben unverändert."
     },
     "raspberryPis": {
       "heading": "Verbundene Raspberry Pis",
@@ -5574,6 +5598,16 @@
       "doneTitle": "Alles erledigt",
       "doneMessage": "Keine Scans müssen geprüft werden.",
       "moreInApp": "Öffne Mault, um den Rest zu prüfen."
+    },
+    "priceUpdates": {
+      "title": "Preisaktualisierungen",
+      "unavailable": "Erscheint hier für Inhaber und Admins, wenn Kaufen und Verkaufen aktiv ist.",
+      "count_one": "{{count}} Karte braucht einen neuen Preis",
+      "count_other": "{{count}} Karten brauchen einen neuen Preis",
+      "allCurrent": "Alle gelisteten Preise sind aktuell",
+      "marketplaceCount_one": "{{marketplace}} {{count}} Exemplar",
+      "marketplaceCount_other": "{{marketplace}} {{count}} Exemplare",
+      "hint": "Öffnen, um zu prüfen und zu senden"
     }
   },
   "sharedLink": {
@@ -5788,6 +5822,11 @@
         "allClear": {
           "title": "Alles erledigt",
           "detail": "Gerade gibt es nichts zu tun."
+        },
+        "priceUpdates": {
+          "title_one": "{{count}} Karte braucht einen neuen Preis",
+          "title_other": "{{count}} Karten brauchen einen neuen Preis",
+          "detail": "Ihr Verkaufspreis hat sich seit dem letzten Senden an einen Marktplatz geändert. Prüfe und sende die neuen Preise unter Preise."
         }
       },
       "picks": {
@@ -5818,6 +5857,35 @@
       },
       "setup": {
         "heading": "Einrichtung"
+      },
+      "priceUpdates": {
+        "heading": "Preisaktualisierungen",
+        "marketplaceCount_one": "{{marketplace}}: {{count}} Exemplar braucht einen neuen Preis",
+        "marketplaceCount_other": "{{marketplace}}: {{count}} Exemplare brauchen einen neuen Preis",
+        "update": "Preise aktualisieren",
+        "updating": "Preise werden aktualisiert",
+        "failed": "Preise konnten nicht aktualisiert werden.",
+        "updated_one": "Preis von {{formattedCount}} Exemplar auf {{marketplace}} aktualisiert.",
+        "updated_other": "Preis von {{formattedCount}} Exemplaren auf {{marketplace}} aktualisiert.",
+        "allCurrent": "Alle Preise, die Mault senden kann, sind bereits aktuell.",
+        "errors": {
+          "reconnectNeeded": "{{marketplace}} akzeptiert den Zugriff von Mault nicht mehr. Trenne die Verknüpfung und verknüpfe erneut.",
+          "rateLimited": "{{marketplace}} begrenzt Anfragen. Versuche es in ein paar Minuten erneut.",
+          "unavailable": "{{marketplace}} ist nicht erreichbar. Versuche es gleich erneut.",
+          "needsUsdPricing": "{{marketplace}} verkauft in US-Dollar. Wähle unter Preise eine Preisquelle in US-Dollar.",
+          "busy": "Ein anderer Upload zu {{marketplace}} oder eine Entfernung läuft bereits. Versuche es danach erneut."
+        },
+        "pricingToolHint": "Sende {{marketplace}}-Preise mit Geänderte Preise aktualisieren im Mault Pricing Tool.",
+        "copies_one": "({{count}} Exemplar)",
+        "copies_other": "({{count}} Exemplare)",
+        "notRecorded": "Nicht erfasst",
+        "now": "jetzt",
+        "moreCards_one": "{{count}} weitere Karte braucht ebenfalls einen neuen Preis.",
+        "moreCards_other": "{{count}} weitere Karten brauchen ebenfalls einen neuen Preis.",
+        "description": "Gelistete Karten, deren Verkaufspreis sich seit dem letzten Senden an ihren Marktplatz geändert hat.",
+        "emptyTitle": "Alle gelisteten Preise sind aktuell",
+        "emptyDescription": "Karten erscheinen hier, wenn sich ihr Verkaufspreis nach dem Senden an einen Marktplatz ändert.",
+        "loadFailed": "Preisaktualisierungen konnten nicht geladen werden."
       }
     },
     "views": {
@@ -6432,6 +6500,12 @@
       "undone_one": "{{count}} Karte auf den alten Preis zurückgesetzt",
       "undone_other": "{{count}} Karten auf die alten Preise zurückgesetzt",
       "undoFailed": "Die alten Preise konnten nicht wiederhergestellt werden. Versuche es auf der Preisseite erneut."
+    },
+    "priceUpdatesAlert": {
+      "trayHeading": "Preisaktualisierungen",
+      "trayMessage_one": "{{count}} gelistete Karte braucht einen neuen Preis",
+      "trayMessage_other": "{{count}} gelistete Karten brauchen einen neuen Preis",
+      "trayReview": "Ansehen"
     }
   },
   "machines": {

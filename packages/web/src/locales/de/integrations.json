@@ -282,6 +282,8 @@
     "noOrdersImported": "Noch keine Bestellungen importiert",
     "importedOrderCount_one": "{{formattedCount}} Bestellung bisher importiert",
     "importedOrderCount_other": "{{formattedCount}} Bestellungen bisher importiert",
-    "uploadHint": "Zum Hochladen wähle Karten in einer Sammlung oder einem Lagerort aus und tippe auf Zu Mana Pool hochladen. Filtere nach dem Tag Bereit zum Einstellen, um die markierten Karten zu finden."
+    "uploadHint": "Zum Hochladen wähle Karten in einer Sammlung oder einem Lagerort aus und tippe auf Zu Mana Pool hochladen. Filtere nach dem Tag Bereit zum Einstellen, um die markierten Karten zu finden.",
+    "linkExpiry": "Mana Pool beendet diese Verknüpfung am {{date}}, wenn Mault sie bis dahin nicht nutzt. Karten hochladen, Bestellungen importieren oder ein neu eingehender Verkauf verlängern sie jeweils um 90 Tage. Danach verknüpfe Mana Pool erneut.",
+    "linkLifetime": "Mana Pool beendet eine Verknüpfung, die Mault 90 Tage lang nicht nutzt, lade also mindestens so oft Karten hoch oder importiere Bestellungen."
   }
 }

@@ -194,7 +194,8 @@
     "moreUnmatched_other": "{{count}} more unmatched cards",
     "selectAll": "Select all",
     "selectAllMatching_one": "Select all {{count}}",
-    "selectAllMatching_other": "Select all {{count}}"
+    "selectAllMatching_other": "Select all {{count}}",
+    "bulkEdit": "Edit"
   },
   "cardSelectDialog": {
     "defaultTitle": "Select Card",

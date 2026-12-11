@@ -194,7 +194,8 @@
     "moreUnmatched_other": "{{count}} weitere nicht erkannte Karten",
     "selectAll": "Alle auswählen",
     "selectAllMatching_one": "Alle {{count}} auswählen",
-    "selectAllMatching_other": "Alle {{count}} auswählen"
+    "selectAllMatching_other": "Alle {{count}} auswählen",
+    "bulkEdit": "Bearbeiten"
   },
   "cardSelectDialog": {
     "defaultTitle": "Karte auswählen",

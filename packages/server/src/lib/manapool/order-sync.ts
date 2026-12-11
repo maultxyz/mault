@@ -18,6 +18,7 @@ import {
   registerManapoolOrderWebhook,
 } from "./client";
 import { withManapoolAccessToken } from "./connection";
+import { checkManapoolListingsAutomatically } from "./listing-check";
 import { createManapoolOrderPick, importedManapoolOrderIds } from "./orders";
 
 export function hasManapoolOrdersScope(scopes: string): boolean {
@@ -134,6 +135,9 @@ export async function importManapoolOrderFromWebhook(
     }
   });
   await recordManapoolOrderImport(orgId, importedOrderCount, null);
+  await checkManapoolListingsAutomatically(orgId).catch((error: unknown) => {
+    if (!(error instanceof ManapoolRequestError)) throw error;
+  });
 }
 
 export async function canImportManapoolOrders(orgId: string): Promise<boolean> {

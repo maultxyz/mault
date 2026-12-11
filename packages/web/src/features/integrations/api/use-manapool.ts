@@ -1,10 +1,15 @@
+import { businessKeys } from "@/features/business/api/business";
 import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
+import { invalidateCollectionCards } from "@/features/collections/lib/card-page-cache";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { storageLocationKeys } from "@/features/storage/api/storage-locations";
 import { toast } from "@/lib/toast";
 import {
   MANAPOOL_CONNECT_RESULT_PARAM,
+  manapoolListingCheckSummary,
   manapoolOrderImportSummary,
+  manapoolRemovalSummary,
   manapoolUploadSummary,
   toManapoolConnectResult,
   type ManapoolConnectionStatus,
@@ -16,9 +21,11 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import {
+  checkManapoolListings,
   disconnectManapool,
   importManapoolOrders,
   manapoolConnectionQueryOptions,
+  removeFromManapool,
   manapoolKeys,
   startManapoolAuthorization,
   uploadToManapool,
@@ -96,7 +103,23 @@ export function useManapoolConnection() {
 
 export function useManapoolActions() {
   const { t, i18n } = useTranslation("business");
+  const { activeOrg } = useOrg();
+  const queryClient = useQueryClient();
   const { query, setStatus } = useManapoolStatusQuery();
+  const finish = (
+    status: ManapoolConnectionStatus,
+    summary: ManapoolUploadSummary,
+    changedCollectionGuids: string[] = [],
+  ) => {
+    setStatus(status);
+    void queryClient.invalidateQueries({ queryKey: businessKeys.overview(activeOrg?.id) });
+    void queryClient.invalidateQueries({ queryKey: businessKeys.marketplacePriceUpdates(activeOrg?.id) });
+    if (changedCollectionGuids.length > 0) {
+      void queryClient.invalidateQueries({ queryKey: storageLocationKeys.root() });
+      for (const collectionGuid of changedCollectionGuids) invalidateCollectionCards(queryClient, collectionGuid);
+    }
+    showSummary(summary);
+  };
   const connection = query.data?.connection ?? null;
   const canAct = !!connection && !!query.data?.canManage;
   const numberFormat = new Intl.NumberFormat(i18n.language);
@@ -115,8 +138,16 @@ export function useManapoolActions() {
     mutationFn: async (scanIds: string[]) =>
       dataOrThrow(await uploadToManapool({ scanIds }), t("manapool.uploadFailed")),
     onSuccess: (result) => {
-      setStatus(result.status);
-      showSummary(manapoolUploadSummary(result));
+      finish(result.status, manapoolUploadSummary(result), result.changedCollectionGuids);
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const remove = useMutation({
+    mutationFn: async (scanIds: string[]) =>
+      dataOrThrow(await removeFromManapool({ scanIds }), t("manapool.removeFailed")),
+    onSuccess: (result) => {
+      finish(result.status, manapoolRemovalSummary(result), result.changedCollectionGuids);
     },
     onError: (err) => toast.error(err.message),
   });
@@ -125,8 +156,16 @@ export function useManapoolActions() {
     mutationFn: async () =>
       dataOrThrow(await importManapoolOrders(), t("manapool.importOrdersFailed")),
     onSuccess: (result) => {
-      setStatus(result.status);
-      showSummary(manapoolOrderImportSummary(result));
+      finish(result.status, manapoolOrderImportSummary(result), result.changedCollectionGuids);
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const checkListings = useMutation({
+    mutationFn: async () =>
+      dataOrThrow(await checkManapoolListings(), t("manapool.checkListingsFailed")),
+    onSuccess: (result) => {
+      finish(result.status, manapoolListingCheckSummary(result), result.changedCollectionGuids);
     },
     onError: (err) => toast.error(err.message),
   });
@@ -135,6 +174,8 @@ export function useManapoolActions() {
     canUpload: canAct,
     canImportOrders: canAct && !!connection?.canImportOrders,
     upload,
+    remove,
     importOrders,
+    checkListings,
   };
 }

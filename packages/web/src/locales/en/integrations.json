@@ -282,6 +282,8 @@
     "noOrdersImported": "No orders imported yet",
     "importedOrderCount_one": "{{formattedCount}} order imported so far",
     "importedOrderCount_other": "{{formattedCount}} orders imported so far",
-    "uploadHint": "To upload, select cards in a collection or storage location and choose Upload to Mana Pool. Filter by the Ready to list tag to find the ones you marked."
+    "uploadHint": "To upload, select cards in a collection or storage location and choose Upload to Mana Pool. Filter by the Ready to list tag to find the ones you marked.",
+    "linkExpiry": "Mana Pool ends this link on {{date}} unless Mault uses it before then. Uploading cards, importing orders or a new sale arriving each keep it for another 90 days. After that, link Mana Pool again.",
+    "linkLifetime": "Mana Pool ends a link that Mault doesn't use for 90 days, so upload cards or import orders at least that often."
   }
 }

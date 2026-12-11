@@ -47,15 +47,23 @@ export interface ManapoolCopy {
   price: number | null;
 }
 
-export interface ManapoolListingDraft {
+export interface ManapoolCopyListing {
   key: string;
   idKind: ManapoolProductIdKind;
   productId: string;
   languageId: string;
   finishId: ManapoolFinishId;
   conditionId: CardCondition;
+}
+
+export interface ManapoolListingDraft extends ManapoolCopyListing {
   priceCents: number;
   cardIds: string[];
+}
+
+export interface ManapoolDelisted {
+  delistedCopyCount: number;
+  collectionGuids: string[];
 }
 
 export interface ManapoolListingPlan {
@@ -69,8 +77,8 @@ export interface ManapoolInventoryUpdateItem {
   language_id: string;
   finish_id: ManapoolFinishId;
   condition_id: CardCondition;
-  price_cents: number;
-  quantity: number;
+  price_cents: number | null;
+  quantity: number | null;
 }
 
 export interface ManapoolInventoryListItem {
@@ -91,9 +99,25 @@ export interface ManapoolInventoryPage {
   pagination: { next_cursor: string | null };
 }
 
-export interface ManapoolSentListings {
-  uploadedCardIds: string[];
+export interface ManapoolInventoryChange {
+  key: string;
+  idKind: ManapoolProductIdKind;
+  item: ManapoolInventoryUpdateItem;
+  cardIds: string[];
+}
+
+export interface ManapoolSentChanges {
+  sentCardIds: string[];
   errorCode: ManapoolErrorCode | null;
+}
+
+export type ManapoolListedCopies =
+  | { kind: "needsUsdPricing" }
+  | { kind: "ready"; listings: ManapoolListingDraft[]; sentPrices: Map<string, number | null> };
+
+export interface ManapoolRemovalPlan {
+  changes: ManapoolInventoryChange[];
+  alreadyGoneCardIds: string[];
 }
 
 export type ManapoolReadyCopies =

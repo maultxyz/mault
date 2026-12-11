@@ -3,6 +3,7 @@ import type {
   CardReviewWidgetProps,
   CollectionValueWidgetProps,
   NotificationsWidgetProps,
+  PriceUpdatesWidgetProps,
   ScannerActivityWidgetProps,
   TotalCardsWidgetProps,
   WidgetCardListProps,
@@ -47,6 +48,10 @@ export const BACKGROUND_WIDGET_REFRESH_TASK_NAME = "home-widget-refresh";
 export const BACKGROUND_WIDGET_REFRESH_MINIMUM_INTERVAL_MINUTES = 15;
 
 export const NOTIFICATIONS_WIDGET_NAME = "Notifications";
+
+export const PRICE_UPDATES_WIDGET_NAME = "PriceUpdates";
+
+export const PRICE_UPDATES_WIDGET_URL = "mault:///business/pricing?tab=updates";
 
 export const SCANNER_ACTIVITY_WIDGET_NAME = "ScannerActivity";
 
@@ -124,6 +129,17 @@ export const EMPTY_NOTIFICATIONS_WIDGET_PROPS: NotificationsWidgetProps = {
   countLabel: "",
   summary: "",
   latestMessage: "",
+};
+
+export const EMPTY_PRICE_UPDATES_WIDGET_PROPS: PriceUpdatesWidgetProps = {
+  status: "empty",
+  url: PRICE_UPDATES_WIDGET_URL,
+  title: "Mault",
+  message: "",
+  count: 0,
+  countLabel: "",
+  summary: "",
+  hint: "",
 };
 
 export const EMPTY_SCANNER_ACTIVITY_WIDGET_PROPS: ScannerActivityWidgetProps = {

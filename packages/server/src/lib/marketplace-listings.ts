@@ -28,6 +28,34 @@ export function withoutMarketplaceListedSql(listings: SQL, marketplace: Marketpl
   return sql`(${listings} - ${marketplace}::text)`;
 }
 
+export function marketplaceSentPriceSql(sentPrices: SQL, marketplace: MarketplaceKey): SQL {
+  return sql`(${sentPrices} ->> ${marketplace}::text)::float8`;
+}
+
+export async function recordMarketplaceSentPrices(
+  tx: Transaction,
+  orgId: string,
+  marketplace: MarketplaceKey,
+  groups: { cardIds: string[]; price: number }[],
+): Promise<MarkedMarketplaceListed> {
+  const updated: { collectionId: number }[] = [];
+  for (const group of groups) {
+    if (group.cardIds.length === 0) continue;
+    updated.push(
+      ...(await tx
+        .update(collectionCards)
+        .set({
+          marketplaceSentPrices: sql`(${collectionCards.marketplaceSentPrices} || jsonb_build_object(${marketplace}::text, ${group.price}::float8))`,
+        })
+        .where(
+          and(eq(collectionCards.orgId, orgId), sql`${collectionCards.guid} = ANY(${uuidArraySql(group.cardIds)})`),
+        )
+        .returning({ collectionId: collectionCards.collectionId })),
+    );
+  }
+  return { updated: updated.length, collectionGuids: await collectionGuidsOf(tx, orgId, updated) };
+}
+
 export function marketplaceListedTagsSql(
   listings: SQL,
   tags: readonly string[],
@@ -73,16 +101,40 @@ export async function markCardsListedOnMarketplace(
       .where(listedCardsWhere)
       .returning({ collectionId: collectionCards.collectionId }),
   );
-  const collectionIds = [...new Set(updated.map((row) => row.collectionId))];
-  const changedCollections =
-    collectionIds.length === 0
-      ? []
-      : await tx
-          .select({ guid: collections.guid })
-          .from(collections)
-          .where(and(eq(collections.orgId, orgId), inArray(collections.id, collectionIds)));
-  return {
-    updated: updated.length,
-    collectionGuids: changedCollections.flatMap((collection) => (collection.guid ? [collection.guid] : [])),
-  };
+  return { updated: updated.length, collectionGuids: await collectionGuidsOf(tx, orgId, updated) };
+}
+
+async function collectionGuidsOf(tx: Transaction, orgId: string, rows: { collectionId: number }[]): Promise<string[]> {
+  const collectionIds = [...new Set(rows.map((row) => row.collectionId))];
+  if (collectionIds.length === 0) return [];
+  const changedCollections = await tx
+    .select({ guid: collections.guid })
+    .from(collections)
+    .where(and(eq(collections.orgId, orgId), inArray(collections.id, collectionIds)));
+  return changedCollections.flatMap((collection) => (collection.guid ? [collection.guid] : []));
+}
+
+export async function unmarkCardsListedOnMarketplace(
+  tx: Transaction,
+  audit: AuditRecorder,
+  orgId: string,
+  cardIds: string[],
+  marketplace: MarketplaceKey,
+): Promise<MarkedMarketplaceListed> {
+  if (cardIds.length === 0) return { updated: 0, collectionGuids: [] };
+  const delistedCardsWhere = and(
+    eq(collectionCards.orgId, orgId),
+    sql`${collectionCards.guid} = ANY(${uuidArraySql(cardIds)})`,
+  )!;
+  const updated = await withCardAudit(tx, audit, { where: delistedCardsWhere }, () =>
+    tx
+      .update(collectionCards)
+      .set({
+        marketplaceListings: withoutMarketplaceListedSql(sql`${collectionCards.marketplaceListings}`, marketplace),
+        readyToListAt: null,
+      })
+      .where(delistedCardsWhere)
+      .returning({ collectionId: collectionCards.collectionId }),
+  );
+  return { updated: updated.length, collectionGuids: await collectionGuidsOf(tx, orgId, updated) };
 }

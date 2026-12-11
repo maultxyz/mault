@@ -5,7 +5,7 @@ import { LoadErrorCallout } from "@/components/load-error-callout";
 import { SettingsSection } from "@/components/settings-section";
 import { Button } from "@/components/ui/button";
 import { useManapoolConnection } from "@/features/integrations/api/use-manapool";
-import { formatShortDateTime } from "@/lib/format";
+import { formatShortDate, formatShortDateTime } from "@/lib/format";
 import { MANAPOOL_SELLER_INVENTORY_URL } from "@magic-vault/shared";
 import {
   IconAlertTriangle,
@@ -54,7 +54,9 @@ export function ManapoolConnectionSection() {
 
       {status?.isConfigured && !connection && canManage && (
         <div className="flex flex-col gap-2">
-          <p className="text-sm text-foreground/70">{t("manapool.connectHint")}</p>
+          <p className="text-sm text-foreground/70">
+            {t("manapool.connectHint")} {t("manapool.linkLifetime")}
+          </p>
           <div>
             <Button
               type="button"
@@ -123,6 +125,9 @@ export function ManapoolConnectionSection() {
               </Button>
             )}
           </div>
+          <p className="px-3 text-sm text-foreground/70">
+            {t("manapool.linkExpiry", { date: formatShortDate(connection.linkExpiresAt) })}
+          </p>
           <p className="px-3 text-sm text-foreground/70">{t("manapool.uploadHint")}</p>
           <div className="flex items-center gap-3 px-3 py-2.5 text-sm max-md:flex-wrap">
             <IconReceipt className="size-4 shrink-0 text-foreground/70" />

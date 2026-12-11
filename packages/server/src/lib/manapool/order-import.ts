@@ -4,6 +4,7 @@ import type { AppEnv } from "../../middleware/auth";
 import { auditedQuery } from "../audit/audited-query";
 import type { ManapoolOrder } from "../interfaces/manapool";
 import { ManapoolRequestError } from "./client";
+import { announceManapoolDelisted, delistCopiesMissingFromManapool, fetchManapoolListedQuantities } from "./listing-check";
 import { loadManapoolConnectionStatus } from "./connection";
 import { canImportManapoolOrders, loadNewManapoolOrders, recordManapoolOrderImport } from "./order-sync";
 import { createManapoolOrderPick } from "./orders";
@@ -13,9 +14,13 @@ export async function importManapoolOrdersToShip(c: Context<AppEnv>): Promise<Ma
   const result = async (
     importedOrderCount: number,
     errorCode: ManapoolErrorCode | null,
+    delistedCopyCount = 0,
+    changedCollectionGuids: string[] = [],
   ): Promise<ManapoolOrderImportResult> => ({
     status: await loadManapoolConnectionStatus(orgId, true),
     importedOrderCount,
+    delistedCopyCount,
+    changedCollectionGuids,
     errorCode,
   });
   if (!(await canImportManapoolOrders(orgId))) return result(0, "ordersNotAllowed");
@@ -38,5 +43,16 @@ export async function importManapoolOrdersToShip(c: Context<AppEnv>): Promise<Ma
           return created;
         });
   await recordManapoolOrderImport(orgId, importedOrderCount, null);
-  return result(importedOrderCount, null);
+  let listedQuantities: Map<string, number>;
+  try {
+    listedQuantities = await fetchManapoolListedQuantities(orgId);
+  } catch (error) {
+    if (!(error instanceof ManapoolRequestError)) throw error;
+    return result(importedOrderCount, error.errorCode);
+  }
+  const delisted = await auditedQuery(c, (tx, audit) =>
+    delistCopiesMissingFromManapool(tx, audit, orgId, listedQuantities),
+  );
+  announceManapoolDelisted(orgId, delisted);
+  return result(importedOrderCount, null, delisted.delistedCopyCount, delisted.collectionGuids);
 }

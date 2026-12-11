@@ -2,7 +2,9 @@ import { queryOptions } from "@tanstack/react-query";
 import type {
   ManapoolAuthorization,
   ManapoolConnectionStatus,
+  ManapoolListingCheckResult,
   ManapoolOrderImportResult,
+  ManapoolRemovalResult,
   ManapoolUploadResult,
   Result,
 } from "@magic-vault/shared";
@@ -30,3 +32,12 @@ export function uploadToManapool(scanIds: string[]): Promise<ManapoolUploadResul
 export function importManapoolOrders(): Promise<ManapoolOrderImportResult> {
   return unwrap(apiPost<Result<ManapoolOrderImportResult>>("/api/manapool/order-imports", {}));
 }
+
+export function checkManapoolListings(): Promise<ManapoolListingCheckResult> {
+  return unwrap(apiPost<Result<ManapoolListingCheckResult>>("/api/manapool/listing-checks", {}));
+}
+
+export function removeFromManapool(scanIds: string[]): Promise<ManapoolRemovalResult> {
+  return unwrap(apiPost<Result<ManapoolRemovalResult>>("/api/manapool/removals", { scanIds }));
+}
+

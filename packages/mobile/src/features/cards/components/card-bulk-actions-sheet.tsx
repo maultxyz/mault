@@ -73,6 +73,14 @@ export function CardBulkActionsSheet({
               onPress={() => choose(() => manapool.upload.mutate(references.map((reference) => reference.scanId)))}
             />
           ) : null}
+          {manapool.canUpload ? (
+            <ListRow
+              icon="close"
+              title={t("settings.manapool.remove")}
+              disabled={manapool.remove.isPending}
+              onPress={() => choose(() => manapool.remove.mutate(references.map((reference) => reference.scanId)))}
+            />
+          ) : null}
           <ListRow icon="bookmark" title={t("cardBulk.addTag")} disabled={bulk.isPending} onPress={() => setPicker("addTag")} />
           <ListRow
             icon="bookmark"

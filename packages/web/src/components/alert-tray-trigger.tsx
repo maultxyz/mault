@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { DynamicPopover } from "@/components/ui/responsive-popover";
+import { usePriceUpdateCardCount } from "@/features/business/api/use-price-update-card-count";
+import { PriceUpdatesTraySection } from "@/features/business/components/price-updates-tray-section";
 import { usePendingTradeOffers } from "@/features/trade-offers/api/trade-offers";
 import { useMyCardReservationAlerts } from "@/features/card-reservations/api/use-my-card-reservations";
 import { MyCardReservationTraySection } from "@/features/card-reservations/components/my-card-reservation-tray-section";
@@ -72,7 +74,9 @@ export function AlertTrayTrigger({
   const tradeOffers = usePendingTradeOffers();
   const reservationAlerts = useMyCardReservationAlerts();
   const reservationRequestsToPull = useReservationRequestsToPull();
+  const priceUpdateCardCount = usePriceUpdateCardCount();
   const trayItemCount =
+    (priceUpdateCardCount > 0 ? 1 : 0) +
     trayAlerts.length +
     tradeOffers.length +
     reservationRequestsToPull.length +
@@ -155,6 +159,10 @@ export function AlertTrayTrigger({
       )}
       <ReservationRequestsTraySection
         groups={reservationRequestsToPull}
+        onNavigate={() => setIsTrayOpen(false)}
+      />
+      <PriceUpdatesTraySection
+        cardCount={priceUpdateCardCount}
         onNavigate={() => setIsTrayOpen(false)}
       />
       <MyCardReservationTraySection

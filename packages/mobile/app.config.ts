@@ -187,6 +187,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
             },
           },
           {
+            name: "PriceUpdates",
+            displayName: "Price updates",
+            description: "How many listed cards need a new price on each marketplace, so your listings stay current.",
+            ios: {
+              supportedFamilies: ["systemSmall", "systemMedium", "accessoryCircular", "accessoryRectangular", "accessoryInline"],
+            },
+          },
+          {
             name: "ScannerActivity",
             displayName: "Scanners",
             description: "Which scanners are running, their progress and scan rate, and any sorter errors.",

@@ -712,6 +712,37 @@ export interface BusinessOverviewListingReadiness {
   collections: BusinessOverviewListingCollection[];
 }
 
+export interface MarketplacePriceChange {
+  marketplace: MarketplaceKey;
+  sentPrice: number | null;
+  price: number;
+}
+
+export interface MarketplacePriceUpdate {
+  collectionGuid: string;
+  scanIds: string[];
+  name: string;
+  setName: string;
+  collectorNumber: string;
+  imageUrl: string | null;
+  condition: CardCondition | null;
+  isFoil: boolean;
+  foilType: string | null;
+  changes: MarketplacePriceChange[];
+}
+
+export interface MarketplacePriceUpdateCount {
+  marketplace: MarketplaceKey;
+  copyCount: number;
+}
+
+export interface MarketplacePriceUpdates {
+  currency: string;
+  counts: MarketplacePriceUpdateCount[];
+  updates: MarketplacePriceUpdate[];
+  totalUpdateCount: number;
+}
+
 export interface BusinessOverviewMarketplaceListings {
   marketplace: MarketplaceKey;
   listedCardCount: number;
@@ -740,9 +771,10 @@ export type BusinessOverviewAttentionKey =
   | "readyForPickup"
   | "readyToComplete"
   | "toPull"
-  | "openIntake";
+  | "openIntake"
+  | "priceUpdates";
 
-export type BusinessOverviewSection = "intake" | "picks" | "reservations";
+export type BusinessOverviewSection = "intake" | "picks" | "reservations" | "pricing";
 
 export interface BusinessOverviewAttentionItem {
   key: BusinessOverviewAttentionKey;

@@ -1884,6 +1884,13 @@
       "when": 1796957978442,
       "tag": "0268_long_warbound",
       "breakpoints": true
+    },
+    {
+      "idx": 269,
+      "version": "7",
+      "when": 1796962737767,
+      "tag": "0269_illegal_chat",
+      "breakpoints": true
     }
   ]
 }

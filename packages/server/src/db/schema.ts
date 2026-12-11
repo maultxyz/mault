@@ -980,6 +980,7 @@ export const collectionCards = pgTable(
       .default({}),
     tcgplayerSentPrice: doublePrecision("tcgplayer_sent_price"),
     tcgplayerPriceSentAt: timestamp("tcgplayer_price_sent_at"),
+    marketplaceSentPrices: jsonb("marketplace_sent_prices").$type<Partial<Record<MarketplaceKey, number>>>().notNull().default({}),
     intakeOffer: doublePrecision("intake_offer"),
     intakeOfferCurrency: text("intake_offer_currency"),
     acquiredAt: timestamp("acquired_at"),

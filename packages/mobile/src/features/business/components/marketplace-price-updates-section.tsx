@@ -1,0 +1,116 @@
+import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { View } from "react-native";
+import { formatPriceInCurrency, marketplaceByKey } from "@magic-vault/shared";
+import { CardThumbnail } from "@/components/cards/card-thumbnail";
+import { AppText } from "@/components/ui/app-text";
+import { ListGroup } from "@/components/ui/list-group";
+import { ListRow } from "@/components/ui/list-row";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ListSkeleton } from "@/components/ui/list-skeleton";
+import { QueryErrorState } from "@/components/ui/query-error-state";
+import { marketplacePriceUpdatesQueryOptions } from "@/features/business/api/business";
+import { useUpdateMarketplacePrices } from "@/features/business/api/use-update-marketplace-prices";
+import { SettingsSection } from "@/features/settings/components/settings-section";
+import { useActiveOrgId } from "@/hooks/use-org";
+import type { MarketplacePriceUpdateRowProps } from "@/lib/interfaces/business";
+
+function MarketplacePriceUpdateRow({ update, currency }: MarketplacePriceUpdateRowProps) {
+  const { t } = useTranslation();
+  const details = [
+    update.setName,
+    update.collectorNumber ? `#${update.collectorNumber}` : null,
+    update.condition ? t(`cardDetail.conditions.${update.condition}`) : null,
+    update.isFoil ? (update.foilType ?? t("cards.foil")) : null,
+  ].filter(Boolean);
+  const changeLines = update.changes.map((change) => {
+    const name = marketplaceByKey(change.marketplace)?.name ?? change.marketplace;
+    const sent =
+      change.sentPrice == null
+        ? t("business.overview.priceUpdates.notRecorded")
+        : formatPriceInCurrency(change.sentPrice, currency);
+    return `${name}: ${sent} → ${formatPriceInCurrency(change.price, currency)}`;
+  });
+  return (
+    <ListRow
+      leading={<CardThumbnail imageUrl={update.imageUrl} />}
+      title={
+        update.scanIds.length > 1
+          ? `${update.name} ${t("business.overview.priceUpdates.copies", { count: update.scanIds.length })}`
+          : update.name
+      }
+      subtitle={[details.join(" · "), ...changeLines].join("\n")}
+      subtitleNumberOfLines={1 + changeLines.length}
+    />
+  );
+}
+
+export function MarketplacePriceUpdatesSection() {
+  const { t } = useTranslation();
+  const orgId = useActiveOrgId();
+  const priceUpdates = useQuery(marketplacePriceUpdatesQueryOptions(orgId, true));
+  const updatePrices = useUpdateMarketplacePrices();
+  const data = priceUpdates.data;
+  if (priceUpdates.isError) {
+    return (
+      <QueryErrorState
+        title={t("business.overview.priceUpdates.loadFailed")}
+        error={priceUpdates.error}
+        onRetry={() => void priceUpdates.refetch()}
+        isRetrying={priceUpdates.isRefetching}
+      />
+    );
+  }
+  if (!data) return <ListSkeleton rows={4} leading="thumbnail" hasSubtitle subtitleLines={2} />;
+  if (data.updates.length === 0) {
+    return (
+      <EmptyState
+        icon="check"
+        title={t("business.overview.priceUpdates.emptyTitle")}
+        description={t("business.overview.priceUpdates.emptyDescription")}
+      />
+    );
+  }
+  const marketplaces = data.counts.map((count) => ({ ...count, marketplace: marketplaceByKey(count.marketplace) }));
+  const hasUpdatableMarketplace = marketplaces.some((count) => count.marketplace?.updatesPricesFromMault);
+  const hiddenUpdateCount = data.totalUpdateCount - data.updates.length;
+  return (
+    <SettingsSection
+      title={t("business.overview.priceUpdates.heading")}
+      description={t("business.overview.priceUpdates.description")}
+    >
+      <View style={{ gap: 2 }}>
+        {marketplaces.map(({ marketplace, copyCount }) => (
+          <AppText key={marketplace?.key} size="sm" tone="secondary">
+            {t("business.overview.priceUpdates.marketplaceCount", { marketplace: marketplace?.name, count: copyCount })}
+            {marketplace && !marketplace.updatesPricesFromMault
+              ? ` ${t("business.overview.priceUpdates.pricingToolHint", { marketplace: marketplace.name })}`
+              : ""}
+          </AppText>
+        ))}
+      </View>
+      <ListGroup>
+        {hasUpdatableMarketplace ? (
+          <ListRow
+            icon="refresh"
+            title={
+              updatePrices.isPending
+                ? t("business.overview.priceUpdates.updating")
+                : t("business.overview.priceUpdates.update")
+            }
+            disabled={updatePrices.isPending}
+            onPress={() => updatePrices.mutate()}
+          />
+        ) : null}
+        {data.updates.map((update) => (
+          <MarketplacePriceUpdateRow key={update.scanIds[0]} update={update} currency={data.currency} />
+        ))}
+      </ListGroup>
+      {hiddenUpdateCount > 0 ? (
+        <AppText size="xs" tone="secondary">
+          {t("business.overview.priceUpdates.moreCards", { count: hiddenUpdateCount })}
+        </AppText>
+      ) : null}
+    </SettingsSection>
+  );
+}

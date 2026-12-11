@@ -100,12 +100,11 @@ test("recording sent prices only updates copies in the API key's organization", 
       { card_ids: [CARD_A], price: 4.5 },
       { card_ids: [CARD_B, CARD_C], price: 2 },
     ],
-    new Date("2026-11-29T12:00:00Z"),
   );
   const updates = queries.filter((query) => query.sql.startsWith("update"));
   assert.equal(updates.length, 2);
   for (const update of updates) {
-    assert.match(update.sql, /"tcgplayer_sent_price" = \$\d+/);
+    assert.match(update.sql, /"marketplace_sent_prices" = \("collection_cards"\."marketplace_sent_prices" \|\| jsonb_build_object\(\$\d+::text, \$\d+::float8\)\)/);
     assert.match(update.sql, /"collection_cards"\."org_id" = \$\d+/);
     assert.ok(update.params.includes("org-1"));
   }

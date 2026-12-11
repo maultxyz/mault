@@ -145,6 +145,11 @@
       "allClear": {
         "title": "All caught up",
         "detail": "Nothing needs your attention right now."
+      },
+      "priceUpdates": {
+        "title_one": "{{count}} card needs a new price",
+        "title_other": "{{count}} cards need a new price",
+        "detail": "Their sell price changed since it was last sent to a marketplace. Review and send the new prices under Pricing."
       }
     },
     "todo": {
@@ -1665,6 +1670,7 @@
       "market": "Market prices",
       "selling": "Selling",
       "buying": "Buying",
+      "updates": "Price updates",
       "changes": "Price changes"
     }
   },
@@ -1690,7 +1696,7 @@
       "rateLimited": "Mana Pool is limiting requests. Try again in a few minutes.",
       "unavailable": "Mana Pool could not be reached. Try again in a moment.",
       "needsUsdPricing": "Mana Pool sells in US dollars. Choose a US dollar price source under Pricing to upload.",
-      "uploadInProgress": "An upload to Mana Pool is already running.",
+      "uploadInProgress": "Another Mana Pool upload or removal is already running.",
       "ordersNotAllowed": "This Mana Pool link can't read orders. Unlink, then link Mana Pool again."
     },
     "importOrders": "Import orders",
@@ -1698,6 +1704,52 @@
     "importedOrders_one": "Imported {{formattedCount}} Mana Pool order as a pick.",
     "importedOrders_other": "Imported {{formattedCount}} Mana Pool orders as picks.",
     "noNewOrders": "No new Mana Pool orders to import.",
-    "importOrdersFailed": "Couldn't import Mana Pool orders."
+    "importOrdersFailed": "Couldn't import Mana Pool orders.",
+    "delisted_one": "{{formattedCount}} copy is no longer on Mana Pool, so Mault removed its Listed on Mana Pool and Ready to list tags.",
+    "delisted_other": "{{formattedCount}} copies are no longer on Mana Pool, so Mault removed their Listed on Mana Pool and Ready to list tags.",
+    "allStillListed": "Every copy tagged Listed on Mana Pool is still on Mana Pool.",
+    "checkListings": "Check Mana Pool listings",
+    "checkingListings": "Checking Mana Pool listings",
+    "checkListingsFailed": "Couldn't check Mana Pool listings.",
+    "remove": "Remove from Mana Pool",
+    "removing": "Removing from Mana Pool",
+    "removeFailed": "Couldn't remove the cards from Mana Pool.",
+    "removed_one": "Removed {{formattedCount}} copy from Mana Pool.",
+    "removed_other": "Removed {{formattedCount}} copies from Mana Pool.",
+    "nothingRemoved": "None of the selected copies are listed on Mana Pool.",
+    "notListed_one": "{{formattedCount}} selected copy wasn't listed on Mana Pool by Mault, so it was left as it is.",
+    "notListed_other": "{{formattedCount}} selected copies weren't listed on Mana Pool by Mault, so they were left as they are."
+  },
+  "bulkSell": {
+    "button": "Sell"
+  },
+  "priceUpdates": {
+    "heading": "Price updates",
+    "marketplaceCount_one": "{{marketplace}}: {{count}} copy needs a new price",
+    "marketplaceCount_other": "{{marketplace}}: {{count}} copies need a new price",
+    "update": "Update prices",
+    "updating": "Updating prices",
+    "failed": "Couldn't update prices.",
+    "updated_one": "Updated the price of {{formattedCount}} copy on {{marketplace}}.",
+    "updated_other": "Updated the price of {{formattedCount}} copies on {{marketplace}}.",
+    "allCurrent": "Every price Mault can send is already up to date.",
+    "errors": {
+      "reconnectNeeded": "{{marketplace}} no longer accepts Mault's access. Unlink, then link it again.",
+      "rateLimited": "{{marketplace}} is limiting requests. Try again in a few minutes.",
+      "unavailable": "{{marketplace}} could not be reached. Try again in a moment.",
+      "needsUsdPricing": "{{marketplace}} sells in US dollars. Choose a US dollar price source under Pricing.",
+      "busy": "Another {{marketplace}} upload or removal is already running. Try again when it finishes."
+    },
+    "pricingToolHint": "Send {{marketplace}} prices with Update changed prices in the Mault Pricing Tool.",
+    "copies_one": "({{count}} copy)",
+    "copies_other": "({{count}} copies)",
+    "notRecorded": "Not recorded",
+    "now": "now",
+    "moreCards_one": "{{count}} more card also needs a new price.",
+    "moreCards_other": "{{count}} more cards also need a new price.",
+    "description": "Listed cards whose sell price changed since it was last sent to the marketplace they're on.",
+    "emptyTitle": "Every listed price is up to date",
+    "emptyDescription": "Cards show up here when their sell price changes after it was sent to a marketplace.",
+    "loadFailed": "Couldn't load price updates."
   }
 }

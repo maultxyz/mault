@@ -9,3 +9,7 @@ export const manapoolAuthorizationRequestSchema = z.object({
 export const manapoolUploadRequestSchema = z.object({
   scanIds: z.array(z.string().uuid()).min(1).max(BULK_SCAN_IDS_MAX).optional(),
 });
+
+export const manapoolRemovalRequestSchema = z.object({
+  scanIds: z.array(z.string().uuid()).min(1).max(BULK_SCAN_IDS_MAX),
+});

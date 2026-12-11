@@ -1,4 +1,5 @@
 import type { CardCondition, OrgRole } from "@magic-vault/shared";
+import type { ManapoolProductIdKind } from "../interfaces/manapool";
 
 export const MANAPOOL_API_BASE_URL = "https://manapool.com/api/v1";
 export const MANAPOOL_AUTHORIZE_URL = "https://auth.manapool.com/oauth2/auth";
@@ -30,7 +31,7 @@ export const MANAPOOL_CONDITIONS: Readonly<Record<string, CardCondition>> = {
 };
 export const MANAPOOL_AUTHORIZATION_TTL_MS = 10 * 60 * 1000;
 export const MANAPOOL_ACCESS_TOKEN_REFRESH_MARGIN_MS = 60 * 1000;
-export const MANAPOOL_IDLE_REFRESH_AFTER_DAYS = 30;
+export const MANAPOOL_REFRESH_TOKEN_LIFETIME_DAYS = 90;
 export const MANAPOOL_REQUEST_TIMEOUT_MS = 30_000;
 export const MANAPOOL_INVENTORY_UPDATE_MAX_ITEMS = 2000;
 export const MANAPOOL_INVENTORY_PAGE_LIMIT = 10_000;
@@ -67,6 +68,9 @@ export const MANAPOOL_LANGUAGE_IDS: Readonly<Record<string, string>> = {
 
 export const MANAPOOL_UNAVAILABLE_MESSAGE = "Mana Pool uploads are not available for this organization.";
 export const MANAPOOL_INVALID_UPLOAD_MESSAGE = "Choose the cards to upload.";
+export const MANAPOOL_INVALID_REMOVAL_MESSAGE = "Choose the cards to remove from Mana Pool.";
 export const MANAPOOL_NOT_CONFIGURED_MESSAGE = "This server has no Mana Pool app configured.";
 export const MANAPOOL_MANAGERS_ONLY_MESSAGE = "Only organization owners and admins can manage Mana Pool.";
 export const MANAPOOL_NOT_CONNECTED_MESSAGE = "Link a Mana Pool account first.";
+
+export const MANAPOOL_PRODUCT_ID_KINDS: ManapoolProductIdKind[] = ["tcgplayer_id", "scryfall_id"];

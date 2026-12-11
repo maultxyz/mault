@@ -8,6 +8,11 @@ import {
   type Marketplace,
 } from "@magic-vault/shared";
 
+export function useMarketplacePriceUpdatesEnabled(): boolean {
+  const isFlagOn = useFeatureFlag("marketplacePriceUpdates");
+  return useMarketplaceListingsEnabled() && isFlagOn;
+}
+
 export function useMarketplaceListingsEnabled(): boolean {
   const hasBusinessTools = useHasBusinessTools();
   const isFlagOn = useFeatureFlag("marketplaceListings");

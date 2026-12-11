@@ -3,12 +3,12 @@ import {
   type ManapoolConnectionStatus,
   type ManapoolErrorCode,
 } from "@magic-vault/shared";
-import { eq, lt, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "../../db";
 import { manapoolConnections } from "../../db/schema";
 import {
   MANAPOOL_ACCESS_TOKEN_REFRESH_MARGIN_MS,
-  MANAPOOL_IDLE_REFRESH_AFTER_DAYS,
+  MANAPOOL_REFRESH_TOKEN_LIFETIME_DAYS,
   MANAPOOL_ORDERS_SCOPE,
 } from "../constants/manapool";
 import type { ManapoolOAuthConfig, ManapoolTokens } from "../interfaces/manapool";
@@ -36,6 +36,9 @@ export async function loadManapoolConnectionStatus(
       ? {
           username: row.username,
           connectedAt: row.connectedAt.toISOString(),
+          linkExpiresAt: new Date(
+            row.tokensRefreshedAt.getTime() + MANAPOOL_REFRESH_TOKEN_LIFETIME_DAYS * 24 * 60 * 60 * 1000,
+          ).toISOString(),
           lastUploadedAt: row.lastUploadedAt?.toISOString() ?? null,
           lastErrorCode: toErrorCode(row.lastErrorCode),
           uploadedCopyCount: row.uploadedCopyCount,
@@ -124,27 +127,6 @@ export async function withManapoolAccessToken<T>(orgId: string, run: (accessToke
     if (!(error instanceof ManapoolRequestError) || !error.needsFreshAccessToken) throw error;
     return run(await refreshOnce(config, orgId));
   }
-}
-
-export async function refreshIdleManapoolConnections(): Promise<{ refreshed: number; failed: number }> {
-  const config = manapoolOAuthConfig();
-  if (!config) return { refreshed: 0, failed: 0 };
-  const idleSince = new Date(Date.now() - MANAPOOL_IDLE_REFRESH_AFTER_DAYS * 24 * 60 * 60 * 1000);
-  const idle = await db
-    .select({ orgId: manapoolConnections.orgId })
-    .from(manapoolConnections)
-    .where(lt(manapoolConnections.tokensRefreshedAt, idleSince));
-  let refreshed = 0;
-  let failed = 0;
-  for (const { orgId } of idle) {
-    const succeeded = await refreshOnce(config, orgId).then(
-      () => true,
-      () => false,
-    );
-    if (succeeded) refreshed += 1;
-    else failed += 1;
-  }
-  return { refreshed, failed };
 }
 
 export async function disconnectManapool(orgId: string): Promise<void> {

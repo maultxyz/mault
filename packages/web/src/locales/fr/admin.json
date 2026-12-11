@@ -1127,6 +1127,10 @@
       "manapoolSync": {
         "name": "Envois vers Mana Pool",
         "description": "Les organisations avec Achat et vente peuvent associer un compte vendeur Mana Pool dans Réglages > API et webhooks et envoyer les cartes Magic marquées Prête à mettre en vente, et leurs ventes Mana Pool deviennent des préparations. Affiche aussi l'étiquette En vente sur Mana Pool, son filtre et ses chiffres dans l'aperçu. Le réglage Annonces sur les places de marché doit aussi être activé."
+      },
+      "marketplacePriceUpdates": {
+        "name": "Mises à jour de prix des marketplaces",
+        "description": "Ajoute à la page Prix un onglet Mises à jour de prix avec les cartes dont le prix de vente a changé depuis le dernier envoi à leurs marketplaces, un bouton Mettre à jour les prix pour les marketplaces que Mault peut mettre à jour directement, et une tâche dans l'aperçu Achat et vente qui les compte. Nécessite aussi les annonces marketplace."
       }
     }
   },

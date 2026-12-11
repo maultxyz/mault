@@ -1,13 +1,13 @@
-import { MANAPOOL_MARKETPLACE_KEY, PRICE_SOURCE_FIELDS } from "@magic-vault/shared";
+import { MANAPOOL_MARKETPLACE_KEY, PRICE_SOURCE_FIELDS, type ScannedCard } from "@magic-vault/shared";
 import { sql, type SQL } from "drizzle-orm";
 import type { Transaction } from "../../db";
 import { loadAllCards } from "../../routes/collections/cards-query";
 import { notHeldByCardReservationsSql } from "../card-reservation-sql";
 import { loadCardSellPrices } from "../card-pricing";
 import { MANAPOOL_GAME_KEY, MANAPOOL_LISTING_CURRENCY } from "../constants/manapool";
-import type { ManapoolCopy, ManapoolReadyCopies } from "../interfaces/manapool";
+import type { ManapoolCopy, ManapoolListedCopies, ManapoolReadyCopies } from "../interfaces/manapool";
 import { inventoryCardSql } from "../inventory-sql";
-import { isListedOnMarketplaceSql } from "../marketplace-listings";
+import { isListedOnMarketplaceSql, marketplaceSentPriceSql } from "../marketplace-listings";
 import { notHeldForPickingSql } from "../order-reservations";
 import { uuidArraySql } from "../sql-arrays";
 import { loadOrgPricing } from "../price-source";
@@ -26,16 +26,21 @@ function readyCopiesFromSql(orgId: string, scanIds: string[] | null): SQL {
       AND ${notHeldForPickingSql(orgId, sql`cc.guid`)}`;
 }
 
-export async function loadManapoolReadyCopies(
-  tx: Transaction,
-  orgId: string,
-  scanIds: string[] | null,
-): Promise<ManapoolReadyCopies> {
-  const pricing = await loadOrgPricing(tx, orgId);
-  if (PRICE_SOURCE_FIELDS[pricing.source].currency !== MANAPOOL_LISTING_CURRENCY) return { kind: "needsUsdPricing" };
+function listedCopiesFromSql(orgId: string, scanIds: string[] | null): SQL {
+  return sql`
+    FROM collection_cards cc
+    JOIN collections c ON c.id = cc.collection_id AND c.org_id = ${orgId} AND c.is_deleted = false
+    JOIN games g ON g.id = c.game_id AND g.key = ${MANAPOOL_GAME_KEY}
+    WHERE cc.org_id = ${orgId}
+      AND ${scanIds ? sql`cc.guid = ANY(${uuidArraySql(scanIds)})` : sql`TRUE`}
+      AND ${isListedOnMarketplaceSql(sql`cc.marketplace_listings`, MANAPOOL_MARKETPLACE_KEY)}
+      AND ${notHeldForPickingSql(orgId, sql`cc.guid`)}`;
+}
+
+async function loadCopyCards(tx: Transaction, fromSql: SQL): Promise<ScannedCard[]> {
   const result = await tx.execute(sql`
     SELECT cc.guid::text AS guid, c.id AS collection_id, c.lang AS collection_lang
-    ${readyCopiesFromSql(orgId, scanIds)}
+    ${fromSql}
   `);
   const rows = result.rows as { guid: string; collection_id: number; collection_lang: string }[];
   const scanIdsByCollection = new Map<number, { lang: string; scanIds: string[] }>();
@@ -44,21 +49,42 @@ export async function loadManapoolReadyCopies(
     entry.scanIds.push(row.guid);
     scanIdsByCollection.set(row.collection_id, entry);
   }
-  const copies: ManapoolCopy[] = [];
+  const cards: ScannedCard[] = [];
   for (const [collectionId, { lang, scanIds }] of scanIdsByCollection) {
-    const cards = await loadAllCards(tx, { id: collectionId, gameKey: MANAPOOL_GAME_KEY, lang }, scanIds);
-    const sellPrices = await loadCardSellPrices(
-      tx,
-      orgId,
-      cards.map((card) => card.scanId),
-      pricing,
-    );
-    for (const card of cards) {
-      copies.push({ scanId: card.scanId, card, price: sellPrices.get(card.scanId) ?? null });
-    }
+    cards.push(...(await loadAllCards(tx, { id: collectionId, gameKey: MANAPOOL_GAME_KEY, lang }, scanIds)));
   }
+  return cards;
+}
+
+export function loadManapoolListedCards(
+  tx: Transaction,
+  orgId: string,
+  scanIds: string[] | null = null,
+): Promise<ScannedCard[]> {
+  return loadCopyCards(tx, listedCopiesFromSql(orgId, scanIds));
+}
+
+export async function loadManapoolReadyCopies(
+  tx: Transaction,
+  orgId: string,
+  scanIds: string[] | null,
+): Promise<ManapoolReadyCopies> {
+  const pricing = await loadOrgPricing(tx, orgId);
+  if (PRICE_SOURCE_FIELDS[pricing.source].currency !== MANAPOOL_LISTING_CURRENCY) return { kind: "needsUsdPricing" };
+  const cards = await loadCopyCards(tx, readyCopiesFromSql(orgId, scanIds));
+  const sellPrices = await loadCardSellPrices(
+    tx,
+    orgId,
+    cards.map((card) => card.scanId),
+    pricing,
+  );
+  const copies: ManapoolCopy[] = cards.map((card) => ({
+    scanId: card.scanId,
+    card,
+    price: sellPrices.get(card.scanId) ?? null,
+  }));
   const plan = planManapoolListings(copies);
-  const notEligibleCount = scanIds ? new Set(scanIds).size - rows.length : 0;
+  const notEligibleCount = scanIds ? new Set(scanIds).size - cards.length : 0;
   return {
     kind: "planned",
     plan:
@@ -66,4 +92,28 @@ export async function loadManapoolReadyCopies(
         ? { ...plan, skipped: [{ reason: "notEligible", count: notEligibleCount }, ...plan.skipped] }
         : plan,
   };
+}
+
+export async function loadManapoolListedCopies(tx: Transaction, orgId: string): Promise<ManapoolListedCopies> {
+  const pricing = await loadOrgPricing(tx, orgId);
+  if (PRICE_SOURCE_FIELDS[pricing.source].currency !== MANAPOOL_LISTING_CURRENCY) return { kind: "needsUsdPricing" };
+  const cards = await loadManapoolListedCards(tx, orgId);
+  const scanIds = cards.map((card) => card.scanId);
+  const sellPrices = await loadCardSellPrices(tx, orgId, scanIds, pricing);
+  const plan = planManapoolListings(
+    cards.map((card) => ({ scanId: card.scanId, card, price: sellPrices.get(card.scanId) ?? null })),
+  );
+  const sentPrices = new Map<string, number | null>();
+  if (scanIds.length > 0) {
+    const result = await tx.execute(sql`
+      SELECT guid::text AS guid,
+        ${marketplaceSentPriceSql(sql`marketplace_sent_prices`, MANAPOOL_MARKETPLACE_KEY)} AS sent_price
+      FROM collection_cards
+      WHERE org_id = ${orgId} AND guid = ANY(${uuidArraySql(scanIds)})
+    `);
+    for (const row of result.rows as { guid: string; sent_price: number | null }[]) {
+      sentPrices.set(row.guid, row.sent_price == null ? null : Number(row.sent_price));
+    }
+  }
+  return { kind: "ready", listings: plan.listings, sentPrices };
 }

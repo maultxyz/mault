@@ -1,4 +1,4 @@
-import type { ScanRouteReason } from "@magic-vault/shared";
+import type { CardCondition, CardTag, ScanRouteReason } from "@magic-vault/shared";
 import type { useCardActions } from "@/features/cards/api/use-card-actions";
 import type {
   FetchQueryOptions,
@@ -1319,4 +1319,14 @@ export interface ScannedCardGridTileProps {
   showsRouteReasons: boolean;
   onOpenScan: (scanId: string) => void;
   onSelectScan: (scanId: string, options: SelectToggleOptions) => void;
+}
+
+export interface CardBulkEditMenuProps {
+  foilOptions: readonly string[] | null;
+  tags: readonly CardTag[];
+  disabled?: boolean;
+  buttonClassName?: string;
+  onSetFoilType: (foilType: string | null) => void;
+  onSetCondition: (condition: CardCondition) => void;
+  onSetTag: (tag: CardTag, enabled: boolean) => void;
 }

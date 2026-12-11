@@ -9,6 +9,9 @@ import type {
   Marketplace,
   MarketplaceKey,
   MarketplaceListedTag,
+  MarketplacePriceUpdateNotice,
+  MarketplacePriceUpdateResult,
+  MarketplacePriceUpdateSummary,
 } from "./interfaces/marketplaces.interface";
 
 export function marketplaceByKey(key: string | null | undefined): Marketplace | null {
@@ -61,4 +64,13 @@ export function marketplaceSellerListingUrl(marketplaceKey: MarketplaceKey, card
   if (marketplaceKey !== "tcgplayer") return null;
   const productId = tcgplayerId(card);
   return productId ? `${TCGPLAYER_PRODUCT_MANAGE_URL_PREFIX}${productId}` : null;
+}
+
+export function marketplacePriceUpdateSummary(result: MarketplacePriceUpdateResult): MarketplacePriceUpdateSummary {
+  const notices: MarketplacePriceUpdateNotice[] = result.outcomes.flatMap(({ marketplace, updatedCopyCount, errorCode }) => [
+    ...(errorCode ? [{ key: `errors.${errorCode}`, marketplace }] : []),
+    ...(updatedCopyCount > 0 ? [{ key: "updated", marketplace, count: updatedCopyCount }] : []),
+  ]);
+  if (result.outcomes.some((outcome) => outcome.errorCode)) return { tone: "error", notices };
+  return notices.length > 0 ? { tone: "success", notices } : { tone: "neutral", notices: [{ key: "allCurrent" }] };
 }

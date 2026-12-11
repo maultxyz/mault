@@ -1127,6 +1127,10 @@
       "manapoolSync": {
         "name": "Mana-Pool-Uploads",
         "description": "Organisationen mit Ankauf und Verkauf können unter Einstellungen > API & Webhooks ein Mana-Pool-Verkäuferkonto verknüpfen und Magic-Karten mit dem Tag Bereit zum Einstellen hochladen, und ihre Mana-Pool-Verkäufe werden zu Picks. Zeigt außerdem den Karten-Tag Auf Mana Pool eingestellt, den Filter und die Zahlen in der Übersicht. Marktplatz-Angebote müssen ebenfalls an sein."
+      },
+      "marketplacePriceUpdates": {
+        "name": "Preisaktualisierungen für Marktplätze",
+        "description": "Fügt der Seite Preise einen Tab Preisaktualisierungen mit Karten hinzu, deren Verkaufspreis sich seit dem letzten Senden an ihre Marktplätze geändert hat, mit einer Schaltfläche Preise aktualisieren für Marktplätze, die Mault direkt aktualisieren kann, und eine Aufgabe in der Übersicht von Kaufen und Verkaufen, die sie zählt. Benötigt auch Marktplatz-Angebote."
       }
     }
   },

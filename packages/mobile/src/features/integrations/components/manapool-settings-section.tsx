@@ -126,6 +126,16 @@ export function ManapoolSettingsSection() {
           )}
         </ListGroup>
       ) : null}
+      {status.data && !connection && canManage && status.data.isConfigured ? (
+        <AppText size="sm" tone="secondary">
+          {t("settings.manapool.linkLifetime")}
+        </AppText>
+      ) : null}
+      {connection ? (
+        <AppText size="sm" tone="secondary">
+          {t("settings.manapool.linkExpiry", { date: formatShortDate(connection.linkExpiresAt, i18n.language) })}
+        </AppText>
+      ) : null}
       {connection ? (
         <AppText size="sm" tone="secondary">
           {t("settings.manapool.uploadHint")}

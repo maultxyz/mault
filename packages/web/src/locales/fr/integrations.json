@@ -282,6 +282,8 @@
     "noOrdersImported": "Aucune commande importée pour l'instant",
     "importedOrderCount_one": "{{formattedCount}} commande importée jusqu'ici",
     "importedOrderCount_other": "{{formattedCount}} commandes importées jusqu'ici",
-    "uploadHint": "Pour envoyer, sélectionne des cartes dans une collection ou un emplacement de rangement et choisis Envoyer sur Mana Pool. Filtre par l'étiquette Prête à mettre en vente pour retrouver celles que tu as marquées."
+    "uploadHint": "Pour envoyer, sélectionne des cartes dans une collection ou un emplacement de rangement et choisis Envoyer sur Mana Pool. Filtre par l'étiquette Prête à mettre en vente pour retrouver celles que tu as marquées.",
+    "linkExpiry": "Mana Pool met fin à cette association le {{date}} si Mault ne l'utilise pas d'ici là. Envoyer des cartes, importer des commandes ou recevoir une nouvelle vente la prolonge chaque fois de 90 jours. Ensuite, associe Mana Pool à nouveau.",
+    "linkLifetime": "Mana Pool met fin à une association que Mault n'utilise pas pendant 90 jours : envoie des cartes ou importe des commandes au moins aussi souvent."
   }
 }

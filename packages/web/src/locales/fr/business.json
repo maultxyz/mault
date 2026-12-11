@@ -145,6 +145,11 @@
       "allClear": {
         "title": "Tout est à jour",
         "detail": "Rien ne demande votre attention pour le moment."
+      },
+      "priceUpdates": {
+        "title_one": "{{count}} carte a besoin d'un nouveau prix",
+        "title_other": "{{count}} cartes ont besoin d'un nouveau prix",
+        "detail": "Leur prix de vente a changé depuis le dernier envoi à une marketplace. Vérifie et envoie les nouveaux prix dans Prix."
       }
     },
     "todo": {
@@ -1665,6 +1670,7 @@
       "market": "Prix du marché",
       "selling": "Vente",
       "buying": "Achat",
+      "updates": "Mises à jour de prix",
       "changes": "Changements de prix"
     }
   },
@@ -1690,7 +1696,7 @@
       "rateLimited": "Mana Pool limite les requêtes. Réessaie dans quelques minutes.",
       "unavailable": "Mana Pool est injoignable. Réessaie dans un instant.",
       "needsUsdPricing": "Mana Pool vend en dollars américains. Choisis une source de prix en dollars américains dans Prix pour envoyer.",
-      "uploadInProgress": "Un envoi vers Mana Pool est déjà en cours.",
+      "uploadInProgress": "Un autre envoi ou retrait Mana Pool est déjà en cours.",
       "ordersNotAllowed": "Cette association Mana Pool ne peut pas lire les commandes. Dissocie, puis associe Mana Pool à nouveau."
     },
     "importOrders": "Importer les commandes",
@@ -1698,6 +1704,52 @@
     "importedOrders_one": "{{formattedCount}} commande Mana Pool importée comme préparation.",
     "importedOrders_other": "{{formattedCount}} commandes Mana Pool importées comme préparations.",
     "noNewOrders": "Aucune nouvelle commande Mana Pool à importer.",
-    "importOrdersFailed": "Impossible d'importer les commandes Mana Pool."
+    "importOrdersFailed": "Impossible d'importer les commandes Mana Pool.",
+    "delisted_one": "{{formattedCount}} exemplaire n'est plus sur Mana Pool, Mault a donc retiré ses étiquettes En vente sur Mana Pool et Prête à mettre en vente.",
+    "delisted_other": "{{formattedCount}} exemplaires ne sont plus sur Mana Pool, Mault a donc retiré leurs étiquettes En vente sur Mana Pool et Prête à mettre en vente.",
+    "allStillListed": "Chaque exemplaire marqué En vente sur Mana Pool est toujours sur Mana Pool.",
+    "checkListings": "Vérifier les annonces Mana Pool",
+    "checkingListings": "Vérification des annonces Mana Pool",
+    "checkListingsFailed": "Impossible de vérifier les annonces Mana Pool.",
+    "remove": "Retirer de Mana Pool",
+    "removing": "Retrait de Mana Pool en cours",
+    "removeFailed": "Impossible de retirer les cartes de Mana Pool.",
+    "removed_one": "{{formattedCount}} exemplaire retiré de Mana Pool.",
+    "removed_other": "{{formattedCount}} exemplaires retirés de Mana Pool.",
+    "nothingRemoved": "Aucun des exemplaires sélectionnés n'est en vente sur Mana Pool.",
+    "notListed_one": "{{formattedCount}} exemplaire sélectionné n'a pas été mis en vente sur Mana Pool par Mault, il reste tel quel.",
+    "notListed_other": "{{formattedCount}} exemplaires sélectionnés n'ont pas été mis en vente sur Mana Pool par Mault, ils restent tels quels."
+  },
+  "bulkSell": {
+    "button": "Vendre"
+  },
+  "priceUpdates": {
+    "heading": "Mises à jour de prix",
+    "marketplaceCount_one": "{{marketplace}} : {{count}} exemplaire a besoin d'un nouveau prix",
+    "marketplaceCount_other": "{{marketplace}} : {{count}} exemplaires ont besoin d'un nouveau prix",
+    "update": "Mettre à jour les prix",
+    "updating": "Mise à jour des prix",
+    "failed": "Impossible de mettre à jour les prix.",
+    "updated_one": "Prix de {{formattedCount}} exemplaire mis à jour sur {{marketplace}}.",
+    "updated_other": "Prix de {{formattedCount}} exemplaires mis à jour sur {{marketplace}}.",
+    "allCurrent": "Tous les prix que Mault peut envoyer sont déjà à jour.",
+    "errors": {
+      "reconnectNeeded": "{{marketplace}} n'accepte plus l'accès de Mault. Dissocie puis associe-le à nouveau.",
+      "rateLimited": "{{marketplace}} limite les requêtes. Réessaie dans quelques minutes.",
+      "unavailable": "{{marketplace}} est injoignable. Réessaie dans un instant.",
+      "needsUsdPricing": "{{marketplace}} vend en dollars américains. Choisis une source de prix en dollars américains dans Prix.",
+      "busy": "Un autre envoi ou retrait {{marketplace}} est déjà en cours. Réessaie quand il sera terminé."
+    },
+    "pricingToolHint": "Envoie les prix {{marketplace}} avec Mettre à jour les prix modifiés dans le Mault Pricing Tool.",
+    "copies_one": "({{count}} exemplaire)",
+    "copies_other": "({{count}} exemplaires)",
+    "notRecorded": "Non enregistré",
+    "now": "maintenant",
+    "moreCards_one": "{{count}} autre carte a aussi besoin d'un nouveau prix.",
+    "moreCards_other": "{{count}} autres cartes ont aussi besoin d'un nouveau prix.",
+    "description": "Cartes en vente dont le prix de vente a changé depuis le dernier envoi à leur marketplace.",
+    "emptyTitle": "Tous les prix en vente sont à jour",
+    "emptyDescription": "Les cartes apparaissent ici quand leur prix de vente change après un envoi à une marketplace.",
+    "loadFailed": "Impossible de charger les mises à jour de prix."
   }
 }

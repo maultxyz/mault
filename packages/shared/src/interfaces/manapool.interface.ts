@@ -16,6 +16,7 @@ export type ManapoolConnectResult = (typeof MANAPOOL_CONNECT_RESULTS)[number];
 export interface ManapoolConnection {
   username: string;
   connectedAt: string;
+  linkExpiresAt: string;
   lastUploadedAt: string | null;
   lastErrorCode: ManapoolErrorCode | null;
   uploadedCopyCount: number;
@@ -39,6 +40,18 @@ export interface ManapoolUploadRequest {
   scanIds?: string[];
 }
 
+export interface ManapoolRemovalRequest {
+  scanIds: string[];
+}
+
+export interface ManapoolRemovalResult {
+  status: ManapoolConnectionStatus;
+  removedCopyCount: number;
+  notListedCopyCount: number;
+  changedCollectionGuids: string[];
+  errorCode: ManapoolErrorCode | null;
+}
+
 export interface ManapoolAuthorization {
   authorizeUrl: string;
 }
@@ -52,6 +65,15 @@ export interface ManapoolUploadResult {
   status: ManapoolConnectionStatus;
   uploadedCopyCount: number;
   skipped: ManapoolUploadSkipped[];
+  delistedCopyCount: number;
+  changedCollectionGuids: string[];
+  errorCode: ManapoolErrorCode | null;
+}
+
+export interface ManapoolListingCheckResult {
+  status: ManapoolConnectionStatus;
+  delistedCopyCount: number;
+  changedCollectionGuids: string[];
   errorCode: ManapoolErrorCode | null;
 }
 
@@ -68,5 +90,7 @@ export interface ManapoolUploadSummary {
 export interface ManapoolOrderImportResult {
   status: ManapoolConnectionStatus;
   importedOrderCount: number;
+  delistedCopyCount: number;
+  changedCollectionGuids: string[];
   errorCode: ManapoolErrorCode | null;
 }

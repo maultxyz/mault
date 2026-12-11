@@ -1,5 +1,6 @@
 import * as BackgroundTask from "expo-background-task";
 import * as TaskManager from "expo-task-manager";
+import { marketplacePriceUpdatesQueryOptions } from "@/features/business/api/business";
 import { orgOverviewQueryOptions } from "@/features/home/api/overview";
 import { orgSettingsQueryOptions } from "@/features/org/api/org-settings";
 import { activeAnnouncementsQueryOptions } from "@/features/stream/api/announcements";
@@ -33,6 +34,9 @@ async function refreshHomeWidgetsWhileAppIsInBackground(): Promise<void> {
     queryClient.ensureQueryData(orgSettingsQueryOptions(orgId)),
     cacheWidgetLogo(),
   ]);
+  const priceUpdates = await queryClient
+    .fetchQuery({ ...marketplacePriceUpdatesQueryOptions(orgId, true), staleTime: 0 })
+    .catch(() => undefined);
   const cardImageUris = await cacheWidgetCardImages(widgetSummaryImageUrls({ summary: widgetSummary }));
   const pricing = priceFormatterFor(orgSettings.priceSource, orgSettings.conditionMultipliers);
   const summaryPropsOptions = {
@@ -52,6 +56,7 @@ async function refreshHomeWidgetsWhileAppIsInBackground(): Promise<void> {
       overview,
       tradeOffers,
       alerts: announcements,
+      priceUpdates,
       liveScanners: null,
       widgetSummary,
     }),

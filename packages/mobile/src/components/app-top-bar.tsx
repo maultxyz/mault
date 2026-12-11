@@ -12,8 +12,14 @@ import { BrandIcon } from "@/components/ui/brand-icon";
 import { useAppAlerts } from "@/features/stream/api/use-app-alerts";
 import { pendingTradeOffersQueryOptions } from "@/features/trade-offers/api/trade-offers";
 import { AlertsSheet } from "@/features/stream/components/alerts-sheet";
+import { usePriceUpdateCardCount } from "@/features/business/api/use-price-update-card-count";
 import { useReservationRequestsToPull } from "@/features/business/api/use-reservation-requests-to-pull";
-import { BUSINESS_RESERVATIONS_VIEW, BUSINESS_TAB_PATHNAME } from "@/lib/constants/business";
+import {
+  BUSINESS_PRICING_PATH,
+  BUSINESS_RESERVATIONS_VIEW,
+  BUSINESS_TAB_PATHNAME,
+  PRICING_UPDATES_TAB,
+} from "@/lib/constants/business";
 import { myCardReservationsQueryOptions } from "@/features/card-reservations/api/my-card-reservations";
 import { useSession } from "@/lib/auth/session";
 import { ValidateMatchesTopBarButton } from "@/features/match-validations/components/validate-matches-top-bar-button";
@@ -50,7 +56,9 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
   const { data: myReservations = [] } = useQuery(myCardReservationsQueryOptions(userId));
   const reservationAlerts = myReservations.filter((reservation) => reservation.guestAlert !== null);
   const reservationRequestsToPull = useReservationRequestsToPull();
+  const priceUpdateCardCount = usePriceUpdateCardCount();
   const notificationCount =
+    (priceUpdateCardCount > 0 ? 1 : 0) +
     alerts.length + tradeOffers.length + reservationRequestsToPull.length + reservationAlerts.length;
   const [openSheet, setOpenSheet] = useState<AppTopBarSheet | null>(null);
   const closeSheet = () => setOpenSheet(null);
@@ -185,6 +193,11 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
         tradeOffers={tradeOffers}
         reservationAlerts={reservationAlerts}
         reservationRequestsToPull={reservationRequestsToPull}
+        priceUpdateCardCount={priceUpdateCardCount}
+        onOpenPriceUpdates={() => {
+          closeSheet();
+          router.push({ pathname: BUSINESS_PRICING_PATH, params: { tab: PRICING_UPDATES_TAB } });
+        }}
         onOpenReservationRequests={() => {
           closeSheet();
           router.navigate({ pathname: BUSINESS_TAB_PATHNAME, params: { view: BUSINESS_RESERVATIONS_VIEW } });
