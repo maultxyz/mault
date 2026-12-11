@@ -100,13 +100,6 @@ importers:
         version: 5.9.3
 
   packages/desktop:
-    dependencies:
-      onnxruntime-node:
-        specifier: 1.31.1
-        version: 1.31.1
-      sharp:
-        specifier: ^0.34.1
-        version: 0.34.5
     devDependencies:
       '@magic-vault/shared':
         specifier: workspace:*
@@ -126,6 +119,12 @@ importers:
       koffi:
         specifier: ^3.3.3
         version: 3.3.3
+      onnxruntime-node:
+        specifier: 1.31.1
+        version: 1.31.1
+      sharp:
+        specifier: ^0.34.1
+        version: 0.34.5
       tsup:
         specifier: ^8.4.0
         version: 8.5.1(jiti@2.7.0)(postcss@8.5.29)(tsx@4.21.0)(typescript@5.9.3)(yaml@2.9.1)
