@@ -31,14 +31,19 @@ import type {
 import { resolvePaddleOcrModelPaths } from "./models/model-registry";
 
 let sessionsPromise: Promise<PaddleOcrSessions> | null = null;
+let sessionOptions: InferenceSession.SessionOptions = {};
+
+export function setPaddleOcrSessionOptions(options: InferenceSession.SessionOptions): void {
+  sessionOptions = options;
+}
 
 function getSessions(): Promise<PaddleOcrSessions> {
   if (!sessionsPromise) {
     sessionsPromise = (async () => {
       const paths = await resolvePaddleOcrModelPaths();
       const [detection, recognition, dictionary] = await Promise.all([
-        InferenceSession.create(paths.detection),
-        InferenceSession.create(paths.recognition),
+        InferenceSession.create(paths.detection, sessionOptions),
+        InferenceSession.create(paths.recognition, sessionOptions),
         readFile(paths.dictionary, "utf8"),
       ]);
       console.log("[paddle-ocr] Detection and recognition models loaded");

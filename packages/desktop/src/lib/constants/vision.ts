@@ -12,8 +12,10 @@ export const VISION_MODEL_CACHE_ENV = "COLLECTORVISION_CACHE";
 
 export const VISION_ALLOWED_MODELS: readonly PinnedModel[] = [CORNER_DETECTOR_MODEL, MILO_MODEL];
 
-export const VISION_MODEL_SESSION_OPTIONS: Record<string, InferenceSession.SessionOptions> = {
-  [CORNER_DETECTOR_MODEL.sha256]: { graphOptimizationLevel: "disabled" },
+export const VISION_SESSION_OPTIONS: InferenceSession.SessionOptions = {
+  executionProviders: ["cpu"],
+  intraOpNumThreads: 4,
+  extra: { session: { intra_op: { allow_spinning: "0" } } },
 };
 
 export const VISION_MAX_IMAGE_SIDE_PX = 4096;

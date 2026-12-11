@@ -3,7 +3,8 @@ import type { PinnedModel } from "@magic-vault/shared";
 import { InferenceSession, Tensor } from "../../server/src/lib/onnx-runtime";
 import { resolvePinnedModelPath } from "../../server/src/lib/models/model-registry";
 import { ocrRegions } from "../../server/src/lib/ocr";
-import { VISION_MODEL_SESSION_OPTIONS } from "./lib/constants/vision";
+import { setPaddleOcrSessionOptions } from "../../server/src/lib/paddle-ocr";
+import { VISION_SESSION_OPTIONS } from "./lib/constants/vision";
 import type {
   VisionWorkerReply,
   VisionWorkerRequest,
@@ -11,13 +12,15 @@ import type {
   VisionWorkerReadTextRequest,
 } from "./lib/interfaces/vision";
 
+setPaddleOcrSessionOptions(VISION_SESSION_OPTIONS);
+
 const sessions = new Map<string, Promise<InferenceSession>>();
 
 function sessionFor(model: PinnedModel): Promise<InferenceSession> {
   let session = sessions.get(model.sha256);
   if (!session) {
     session = resolvePinnedModelPath(model).then((modelPath) =>
-      InferenceSession.create(modelPath, VISION_MODEL_SESSION_OPTIONS[model.sha256] ?? {}),
+      InferenceSession.create(modelPath, VISION_SESSION_OPTIONS),
     );
     sessions.set(model.sha256, session);
     session.catch(() => {
