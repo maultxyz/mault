@@ -1139,6 +1139,10 @@
       "marketplacePriceUpdates": {
         "name": "Mises à jour de prix des marketplaces",
         "description": "Ajoute à la page Prix un onglet Mises à jour de prix avec les cartes dont le prix de vente a changé depuis le dernier envoi à leurs marketplaces, un bouton Mettre à jour les prix pour les marketplaces que Mault peut mettre à jour directement, et une tâche dans l'aperçu Achat et vente qui les compte. Nécessite aussi les annonces marketplace."
+      },
+      "deprecatedRuleFields": {
+        "name": "Champs de règle obsolètes",
+        "description": "Ajoute une option Obsolète aux champs de jeu (éditeur de jeux admin, web et app). Les champs obsolètes disparaissent du choix de champ dans les règles de tri, donc les nouvelles conditions ne peuvent pas les utiliser, tandis que les règles qui en utilisent déjà un continuent de fonctionner et affichent une note invitant à choisir un autre champ. Utile pour des champs comme un Prix (USD) du catalogue qui ignore la finition scannée."
       }
     }
   },

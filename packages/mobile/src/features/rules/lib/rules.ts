@@ -8,6 +8,7 @@ import {
   getCatchAllBin,
   getOrderSortPass,
   isRuleGroup,
+  offeredRuleFields,
   summarizeRuleCondition,
   type BinCondition,
   type BinConfig,
@@ -33,7 +34,7 @@ export function defaultValueFor(meta: FieldMeta | undefined, operator: BinCondit
 }
 
 export function createCondition(fields: FieldMeta[]): BinCondition {
-  const meta = sortFields(fields)[0];
+  const meta = sortFields(offeredRuleFields(fields))[0];
   const operator = meta?.operators[0]?.value ?? "equals";
   return {
     id: Crypto.randomUUID(),

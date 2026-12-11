@@ -43,8 +43,8 @@ export function SentenceConditionRow({
     (definition) => definition.field === condition.field,
   );
   const fields = useMemo(
-    () => ruleBuilderFields(fieldDefinitions),
-    [fieldDefinitions],
+    () => ruleBuilderFields(fieldDefinitions, condition.field),
+    [fieldDefinitions, condition.field],
   );
   const orderedFields = useMemo(
     () => [...fields.suggested, ...fields.others],
@@ -139,6 +139,11 @@ export function SentenceConditionRow({
           <IconX />
         </Button>
       </div>
+      {fieldMeta?.isDeprecated && (
+        <p className="text-xs text-foreground/70">
+          {t("deprecatedRuleField.hint")}
+        </p>
+      )}
       {isRuleConditionIncomplete(condition) && (
         <p className="text-xs text-foreground/70">
           {t("ruleBuilder.pickValueHint")}

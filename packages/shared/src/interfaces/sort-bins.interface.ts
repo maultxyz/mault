@@ -58,6 +58,7 @@ export interface FieldMeta {
   options?: FieldOption[];
   missingCountsAsZero?: boolean;
   unavailableReason?: string;
+  isDeprecated?: boolean;
 }
 
 export function isRuleGroup(

@@ -1936,6 +1936,8 @@
     "value": "Wert",
     "selectPlaceholder": "Auswählen...",
     "noFieldMatches": "Keine passenden Felder",
+    "deprecatedField": "Veraltet",
+    "deprecatedFieldHint": "Dieses Feld ist veraltet. Diese Regel funktioniert weiter, aber neue Bedingungen können es nicht verwenden. Wähle ein anderes Feld als Ersatz.",
     "rulesLabel": "Regeln",
     "rulesDescription": "Passende Karten kommen in dieses Fach.",
     "overrideLabel": "Vorrangige Regeln",
@@ -5055,7 +5057,9 @@
         "optionsLabel": "Optionen",
         "optionsPlaceholder": "common, rare",
         "missingCountsAsZeroLabel": "Fehlender Wert zählt als 0",
-        "missingCountsAsZeroDescription": "Karten ohne diesen Wert zählen in Größer-als- und Kleiner-als-Regeln als 0."
+        "missingCountsAsZeroDescription": "Karten ohne diesen Wert zählen in Größer-als- und Kleiner-als-Regeln als 0.",
+        "deprecatedLabel": "Veraltet",
+        "deprecatedDescription": "Blendet dieses Feld in neuen Regeln aus. Regeln, die es bereits verwenden, funktionieren weiter."
       },
       "fieldTypes": {
         "string": "Text",

@@ -1936,6 +1936,8 @@
     "value": "Value",
     "selectPlaceholder": "Select...",
     "noFieldMatches": "No fields match",
+    "deprecatedField": "Deprecated",
+    "deprecatedFieldHint": "This field is deprecated. This rule keeps working, but new conditions can't use it. Pick another field to replace it.",
     "rulesLabel": "Rules",
     "rulesDescription": "Cards that match go to this bin.",
     "overrideLabel": "Override rules",
@@ -5055,7 +5057,9 @@
         "optionsLabel": "Options",
         "optionsPlaceholder": "common, rare",
         "missingCountsAsZeroLabel": "Missing counts as 0",
-        "missingCountsAsZeroDescription": "Cards without this value count as 0 in greater-than and less-than rules."
+        "missingCountsAsZeroDescription": "Cards without this value count as 0 in greater-than and less-than rules.",
+        "deprecatedLabel": "Deprecated",
+        "deprecatedDescription": "Hide this field from new rules. Rules already using it keep working."
       },
       "fieldTypes": {
         "string": "String",

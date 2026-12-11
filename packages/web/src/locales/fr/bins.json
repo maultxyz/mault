@@ -572,6 +572,10 @@
       "submit_other": "Ajouter {{count}} emplacements"
     }
   },
+  "deprecatedRuleField": {
+    "badge": "Obsolète",
+    "hint": "Ce champ est obsolète. Cette règle continue de fonctionner, mais les nouvelles conditions ne peuvent pas l'utiliser. Choisissez un autre champ pour le remplacer."
+  },
   "ruleBuilder": {
     "operators": {
       "is": "est",

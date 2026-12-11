@@ -1364,6 +1364,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
                   <PendingScanCardItem
                     key={`pending-${pendingScanCard.scanId}`}
                     card={pendingScanCard.card}
+                    finish={pendingScanCard.finish}
+                    condition={pendingScanCard.condition}
                   />
                 ))}
                 {gridTiles.map(renderGridTile)}

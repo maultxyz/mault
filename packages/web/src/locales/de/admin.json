@@ -1139,6 +1139,10 @@
       "marketplacePriceUpdates": {
         "name": "Preisaktualisierungen für Marktplätze",
         "description": "Fügt der Seite Preise einen Tab Preisaktualisierungen mit Karten hinzu, deren Verkaufspreis sich seit dem letzten Senden an ihre Marktplätze geändert hat, mit einer Schaltfläche Preise aktualisieren für Marktplätze, die Mault direkt aktualisieren kann, und eine Aufgabe in der Übersicht von Kaufen und Verkaufen, die sie zählt. Benötigt auch Marktplatz-Angebote."
+      },
+      "deprecatedRuleFields": {
+        "name": "Veraltete Regelfelder",
+        "description": "Fügt Spielfeldern eine Option Veraltet hinzu (Admin-Spieleditor, Web und App). Veraltete Felder verschwinden aus der Feldauswahl in Sortierregeln, sodass neue Bedingungen sie nicht verwenden können. Regeln, die eines bereits verwenden, funktionieren weiter und zeigen einen Hinweis, ein anderes Feld zu wählen. Gedacht für Felder wie einen Katalog-Preis (USD), der die gescannte Veredelung ignoriert."
       }
     }
   },

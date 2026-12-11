@@ -116,6 +116,7 @@
     "dataPathPlaceholder": "prices.usd",
     "optionsPlaceholder": "common, rare",
     "missingCountsAsZero": "Missing counts as 0",
+    "deprecatedForNewRules": "Deprecated: hide from new rules",
     "pickFromSample": "Pick from a card",
     "hideSample": "Hide card browser",
     "removeField": "Remove field",

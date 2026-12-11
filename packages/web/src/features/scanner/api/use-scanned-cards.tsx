@@ -1243,6 +1243,12 @@ export function ScannedCardsProvider({
               scanId: record.scanId,
               collectionGuid: collection.guid,
               card: decision.persistence.record.card,
+              finish: {
+                isFoil: record.isFoil,
+                foilType: record.foilType,
+                stamp: record.stamp,
+              },
+              condition: record.condition,
             });
           }
         },

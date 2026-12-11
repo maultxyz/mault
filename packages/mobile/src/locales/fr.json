@@ -1936,6 +1936,8 @@
     "value": "Valeur",
     "selectPlaceholder": "Sélectionner...",
     "noFieldMatches": "Aucun champ correspondant",
+    "deprecatedField": "Obsolète",
+    "deprecatedFieldHint": "Ce champ est obsolète. Cette règle continue de fonctionner, mais les nouvelles conditions ne peuvent pas l'utiliser. Choisissez un autre champ pour le remplacer.",
     "rulesLabel": "Règles",
     "rulesDescription": "Les cartes qui correspondent vont dans ce bac.",
     "overrideLabel": "Règles prioritaires",
@@ -5055,7 +5057,9 @@
         "optionsLabel": "Options",
         "optionsPlaceholder": "commune, rare",
         "missingCountsAsZeroLabel": "Valeur manquante comptée comme 0",
-        "missingCountsAsZeroDescription": "Les cartes sans cette valeur comptent comme 0 dans les règles supérieur à et inférieur à."
+        "missingCountsAsZeroDescription": "Les cartes sans cette valeur comptent comme 0 dans les règles supérieur à et inférieur à.",
+        "deprecatedLabel": "Obsolète",
+        "deprecatedDescription": "Masque ce champ dans les nouvelles règles. Les règles qui l'utilisent déjà continuent de fonctionner."
       },
       "fieldTypes": {
         "string": "Texte",

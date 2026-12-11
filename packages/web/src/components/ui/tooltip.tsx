@@ -18,12 +18,16 @@ function TooltipProvider({
   )
 }
 
-function Tooltip({ disabled, ...props }: TooltipPrimitive.Root.Props) {
+function Tooltip({
+  disabled,
+  showsWhenTooltipsAreOff = false,
+  ...props
+}: TooltipPrimitive.Root.Props & { showsWhenTooltipsAreOff?: boolean }) {
   const tooltipsEnabled = useTooltipsEnabled()
   return (
     <TooltipPrimitive.Root
       data-slot="tooltip"
-      disabled={disabled || !tooltipsEnabled}
+      disabled={disabled || (!tooltipsEnabled && !showsWhenTooltipsAreOff)}
       {...props}
     />
   )
