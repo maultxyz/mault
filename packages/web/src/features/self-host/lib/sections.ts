@@ -1,5 +1,9 @@
-import { SELF_HOST_SECTIONS } from "@/lib/constants/self-host";
+import {
+  SELF_HOST_COMMAND_GROUPS,
+  SELF_HOST_SECTIONS,
+} from "@/lib/constants/self-host";
 import type {
+  SelfHostCommandGroup,
   SelfHostCondition,
   SelfHostSection,
   SelfHostSetupState,
@@ -34,4 +38,17 @@ export function visibleSelfHostSections(
 
 export function selfHostStepKey(sectionKey: string, stepKey: string): string {
   return `${sectionKey}.${stepKey}`;
+}
+
+export function visibleSelfHostCommandGroups(
+  setup: SelfHostSetupState,
+): SelfHostCommandGroup[] {
+  return SELF_HOST_COMMAND_GROUPS.filter((group) => matches(group.when, setup))
+    .map((group) => ({
+      ...group,
+      commands: group.commands.filter((command) =>
+        matches(command.when, setup),
+      ),
+    }))
+    .filter((group) => group.commands.length > 0);
 }

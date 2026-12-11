@@ -2,6 +2,7 @@ import SelfHostPage from "@/app/routes/self-host";
 import { visibleSelfHostSections } from "@/features/self-host/lib/sections";
 import {
   DEFAULT_SELF_HOST_SETUP,
+  SELF_HOST_COMMAND_GROUPS,
   SELF_HOST_SECTIONS,
 } from "@/lib/constants/self-host";
 import type { SelfHostAuth, SelfHostHost } from "@/lib/interfaces/self-host";
@@ -73,7 +74,18 @@ describe("Pi/Linux self-host guide", () => {
       "piOpen",
       "piPrices",
       "piMaintain",
+      "commands",
     ]);
+    const commands = within(container.querySelector("#commands") as HTMLElement);
+    expect(commands.getByText("sudo mault prices")).toBeInTheDocument();
+    expect(commands.getByText("sudo mault hosting mault.xyz")).toBeInTheDocument();
+    expect(commands.getByText("sudo mault sorter usb")).toBeInTheDocument();
+    expect(commands.queryByText("sudo mault link --wait")).not.toBeInTheDocument();
+    expect(commands.queryByText("sudo mault logs controller")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Commands/ })).toHaveAttribute(
+      "href",
+      "#commands",
+    );
     expect(container.textContent).toContain("mault-pi.img.xz");
     expect(container.textContent).toContain("install.sh | sudo MAULT_HOSTING=self bash");
     expect(container.textContent).toContain("sudo mault update");
@@ -223,17 +235,10 @@ describe("Pi/Linux self-host guide", () => {
     expect(prices.textContent).toContain("sudo mault prices");
     expect(prices.textContent).toContain("mault-prices.timer");
     const maintenance = container.querySelector("#piMaintain")!;
-    expect(maintenance.textContent).toContain(
-      "starts automatically when the board powers on or reboots",
-    );
-    expect(
-      maintenance.textContent!.indexOf(
-        en.sections.piMaintain.steps.automatic.text,
-      ),
-    ).toBeLessThan(
-      maintenance.textContent!.indexOf(en.sections.piMaintain.steps.start.text),
-    );
     expect(maintenance.textContent).not.toContain("--headless");
+    expect(container.querySelector("#commands")?.textContent).toContain(
+      en.commands.groups.services.commands.start,
+    );
   });
   it("falls back to the linked Pi for invalid URL choices", () => {
     renderGuide("/self-host?host=unknown&auth=unknown");
@@ -285,7 +290,10 @@ describe("linked Pi guide", () => {
       "linkedLink",
       "linkedScan",
       "linkedMaintain",
+      "commands",
     ]);
+    expect(container.textContent).toContain("sudo mault link --wait");
+    expect(container.textContent).toContain("sudo mault hosting self");
     expect(container.textContent).toContain("hosting=mault.xyz");
     expect(container.textContent).toContain("install.sh | sudo MAULT_HOSTING=hosted bash");
     expect(container.textContent).toContain("sudo mault link");
@@ -349,6 +357,18 @@ describe("guide translations", () => {
             expect(
               translations.exists(`selfhost:setup.${group}.${value}.${field}`),
             ).toBe(true);
+      }
+      expect(translations.exists("selfhost:commands.title")).toBe(true);
+      for (const group of SELF_HOST_COMMAND_GROUPS) {
+        expect(
+          translations.exists(`selfhost:commands.groups.${group.key}.title`),
+        ).toBe(true);
+        for (const command of group.commands)
+          expect(
+            translations.exists(
+              `selfhost:commands.groups.${group.key}.commands.${command.key}`,
+            ),
+          ).toBe(true);
       }
       for (const section of SELF_HOST_SECTIONS) {
         for (const key of ["label", "title", "description"])

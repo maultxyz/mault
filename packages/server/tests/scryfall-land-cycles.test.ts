@@ -19,8 +19,13 @@ const bulkLines = [
 
 function mockScryfall(
   context: TestContext,
-  { failingCycle, liveNamesByCycle = {} }: { failingCycle?: string; liveNamesByCycle?: Record<string, string[]> } = {},
+  {
+    failingCycle,
+    rateLimitedOnceCycle,
+    liveNamesByCycle = {},
+  }: { failingCycle?: string; rateLimitedOnceCycle?: string; liveNamesByCycle?: Record<string, string[]> } = {},
 ) {
+  let rateLimitSent = false;
   context.mock.method(globalThis, "fetch", async (url: string | URL | Request) => {
     const path = String(url);
     if (path.endsWith("/bulk-data")) {
@@ -32,6 +37,10 @@ function mockScryfall(
     const cycle = new URL(path).searchParams.get("q")?.replace(/^is:/, "");
     if (cycle) {
       if (cycle === failingCycle) return new Response("unavailable", { status: 503 });
+      if (cycle === rateLimitedOnceCycle && !rateLimitSent) {
+        rateLimitSent = true;
+        return new Response("slow down", { status: 429, headers: { "Retry-After": "1" } });
+      }
       const names = liveNamesByCycle[cycle] ?? [];
       return Response.json({ data: names.map((name) => ({ name })), has_more: false });
     }
@@ -50,6 +59,15 @@ test("sync tags only land cycle cards, including live cycle members and front fa
   assert.deepEqual(dataById.get("new-fetch").scryfall_land_cycle, ["fetchland"]);
   assert.equal("scryfall_land_cycle" in dataById.get("bolt"), false);
   assert.equal(cards.find((card) => card.id === "bolt")?.data, JSON.stringify(bulkLines[1]));
+});
+
+test("sync waits out a rate-limited land cycle search and still tags cards", async (context) => {
+  mockScryfall(context, { rateLimitedOnceCycle: "creatureland" });
+
+  const cards = await scryfallSyncSource.fetchCards("https://rate-limited.scryfall.test/cards", () => {}, "en");
+  const dataById = new Map(cards.map((card) => [card.id, JSON.parse(card.data)]));
+
+  assert.deepEqual(dataById.get("tarn").scryfall_land_cycle, ["fetchland"]);
 });
 
 test("sync stops before writing cards when a land cycle search keeps failing", async (context) => {

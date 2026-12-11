@@ -3,6 +3,7 @@ import { MARKETING_PAGE_PATHS } from "@/lib/constants/marketing-pages";
 import type {
   SelfHostAuth,
   SelfHostBoard,
+  SelfHostCommandGroup,
   SelfHostHost,
   SelfHostOption,
   SelfHostSection,
@@ -22,6 +23,8 @@ import {
 export const SELF_HOST_PATH = MARKETING_PAGE_PATHS.selfHost;
 
 export const SELF_HOST_SETUP_ANCHOR = "setup";
+
+export const SELF_HOST_COMMANDS_ANCHOR = "commands";
 
 export const SELF_HOST_SETUP_PARAMS = {
   host: "host",
@@ -94,9 +97,20 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
       { key: "coolify", when: { host: "coolify" } },
       { key: "neonAccount", when: { auth: "neon" } },
       { key: "node", code: "corepack enable", when: { auth: "neon" } },
+      { key: "piBoard", when: { host: SELF_HOST_BOARD_HOSTS } },
+      { key: "piCard", when: { host: SELF_HOST_BOARD_HOSTS } },
+      { key: "piWebcam", when: { host: SELF_HOST_BOARD_HOSTS } },
+      {
+        key: "piSorterGpio",
+        when: { host: SELF_HOST_BOARD_HOSTS, sorter: "gpio" },
+      },
+      {
+        key: "piSorterUsb",
+        when: { host: SELF_HOST_BOARD_HOSTS, sorter: "usb" },
+      },
+      { key: "piNetwork", when: { host: SELF_HOST_BOARD_HOSTS } },
       { key: "maultAccount", when: { host: "linked" } },
-      { key: "piSystem", when: { host: SELF_HOST_BOARD_HOSTS } },
-      { key: "piHardware", when: { host: SELF_HOST_BOARD_HOSTS } },
+      { key: "piSsh", when: { host: SELF_HOST_BOARD_HOSTS } },
       { key: "huggingface" },
       { key: "domain", when: { host: "compose" } },
     ],
@@ -262,7 +276,6 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
       { key: "osUpdates", code: "sudo mault os-updates" },
       { key: "relink", code: "sudo mault link", hasNote: true },
       { key: "selfHost", code: "sudo mault hosting self", hasNote: true },
-      { key: "logs", code: "sudo mault logs" },
     ],
   },
   {
@@ -330,10 +343,6 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
         code: "sudo -u postgres pg_dump mault > mault-backup.sql",
         hasNote: true,
       },
-      { key: "logs", code: "sudo mault logs" },
-      { key: "automatic" },
-      { key: "start", code: "sudo mault start" },
-      { key: "stop", code: "sudo mault stop" },
     ],
   },
   {
@@ -415,6 +424,100 @@ export const SELF_HOST_SECTIONS: SelfHostSection[] = [
       },
       { key: "backupNeon", when: { auth: "neon" } },
       { key: "secrets", when: { auth: "local" } },
+    ],
+  },
+];
+
+export const SELF_HOST_COMMAND_GROUPS: SelfHostCommandGroup[] = [
+  {
+    key: "check",
+    commands: [
+      { key: "status", command: "sudo mault status" },
+      { key: "urls", command: "sudo mault urls" },
+      { key: "version", command: "sudo mault version" },
+      { key: "link", command: "sudo mault link", when: { host: "linked" } },
+      { key: "help", command: "sudo mault help" },
+    ],
+  },
+  {
+    key: "logs",
+    commands: [
+      { key: "api", command: "sudo mault logs" },
+      { key: "camera", command: "sudo mault logs camera" },
+      {
+        key: "controller",
+        command: "sudo mault logs controller",
+        when: { sorter: "gpio" },
+      },
+      { key: "update", command: "sudo mault logs update" },
+      { key: "setup", command: "sudo mault logs setup" },
+    ],
+  },
+  {
+    key: "services",
+    commands: [
+      { key: "start", command: "sudo mault start" },
+      { key: "stop", command: "sudo mault stop" },
+      { key: "restart", command: "sudo mault restart" },
+      { key: "reboot", command: "sudo reboot" },
+    ],
+  },
+  {
+    key: "updates",
+    commands: [
+      { key: "update", command: "sudo mault update" },
+      {
+        key: "bundle",
+        command: "sudo mault update --bundle mault-pi-arm64.tar.gz",
+      },
+      { key: "osUpdates", command: "sudo mault os-updates" },
+    ],
+  },
+  {
+    key: "change",
+    commands: [
+      { key: "sorterUsb", command: "sudo mault sorter usb" },
+      {
+        key: "sorterBuiltin",
+        command: "sudo mault sorter builtin raspberry-pi",
+        when: { board: "raspberry-pi" },
+      },
+      {
+        key: "sorterBuiltin",
+        command: "sudo mault sorter builtin orange-pi-zero4",
+        when: { board: "orange-pi-zero4" },
+      },
+      {
+        key: "hostingSelf",
+        command: "sudo mault hosting self",
+        when: { host: "linked" },
+      },
+      {
+        key: "hostingLinked",
+        command: "sudo mault hosting mault.xyz",
+        when: { host: "pi" },
+      },
+      {
+        key: "linkWait",
+        command: "sudo mault link --wait",
+        when: { host: "linked" },
+      },
+    ],
+  },
+  {
+    key: "data",
+    when: { host: "pi" },
+    commands: [
+      { key: "prices", command: "sudo mault prices" },
+      {
+        key: "priceTimer",
+        command:
+          "sudo systemctl --user -M mault-service@ list-timers mault-prices.timer",
+      },
+      {
+        key: "backup",
+        command: "sudo -u postgres pg_dump mault > mault-backup.sql",
+      },
     ],
   },
 ];

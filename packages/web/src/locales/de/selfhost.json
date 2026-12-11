@@ -74,9 +74,6 @@
       "title": "Bevor du anfängst",
       "description": "Was du bereithalten solltest.",
       "steps": {
-        "maultAccount": {
-          "text": "Ein Mault-Konto auf <code>mault.xyz</code>, in dem du Owner oder Admin der Organisation bist, in die der Sortierer scannt."
-        },
         "docker": {
           "text": "Docker mit Compose v2. Dieser Befehl sollte eine Version ausgeben."
         },
@@ -92,17 +89,35 @@
         "node": {
           "text": "Node.js, Git und pnpm auf einem beliebigen Rechner, für die Neon-Migrationen. Corepack installiert die passende pnpm-Version."
         },
+        "piBoard": {
+          "text": "Ein Raspberry Pi 4 oder 5. Ein anderes arm64-Board mit einem 64-Bit-Debian-basierten System funktioniert auch, zum Beispiel ein Orange Pi Zero 4."
+        },
+        "piCard": {
+          "text": "Für das Raspberry-Pi-Image: eine microSD-Karte ab 16 GB und den Raspberry Pi Imager auf deinem Computer. Andere Boards nutzen stattdessen den Installationsbefehl."
+        },
+        "piWebcam": {
+          "text": "Eine USB-Webcam am Board. Sie ist die Scannerkamera, Browser brauchen also nie eine Kamerafreigabe."
+        },
+        "piSorterGpio": {
+          "text": "Der PCA9685-Servotreiber und die Sensoren deines Sortierers, verkabelt mit dem GPIO/I2C-Header des Boards. Arduino- oder ESP32-Firmware ist nicht nötig."
+        },
+        "piSorterUsb": {
+          "text": "Ein Arduino- oder ESP32-Sortierer mit Mault-Firmware, per USB oder Bluetooth mit dem Board verbunden. Bluetooth braucht einen BLE-Adapter am Board."
+        },
+        "piNetwork": {
+          "text": "Ethernet oder WLAN mit Internetzugang für Kartendaten und Updates. Das Handy oder der Computer, mit dem du einrichtest, muss im selben Netzwerk sein, um <code>mault.local</code> zu öffnen."
+        },
+        "maultAccount": {
+          "text": "Ein Mault-Konto auf <code>mault.xyz</code>, in dem du Owner oder Admin der Organisation bist, in die der Sortierer scannt."
+        },
+        "piSsh": {
+          "text": "Optional: ein SSH-Client für die <code>sudo mault</code>-Befehle am Ende dieser Anleitung. Zum Loslegen reicht ein Browser."
+        },
         "huggingface": {
           "text": "Ausgehender Zugriff auf <code>huggingface.co</code> für das Modell des Scanners. Gib die Domain in DNS-Blockern wie Pi-hole frei."
         },
         "domain": {
           "text": "Optional: eine Domain und ein HTTPS-Reverse-Proxy für den Zugriff von außerhalb deines Netzwerks."
-        },
-        "piSystem": {
-          "text": "Verwende einen Raspberry Pi 4 oder 5 mit einer microSD-Karte ab 16 GB oder ein anderes arm64-Board mit einem 64-Bit-Debian-basierten System (zum Beispiel Orange Pi Zero 4). Für das Raspberry-Pi-Image brauchst du den Raspberry Pi Imager auf deinem Computer."
-        },
-        "piHardware": {
-          "text": "Schließe eine USB-Webcam an das Board an und halte deinen Sortierer bereit: GPIO/I2C-Verkabelung für die direkte Steuerung oder ein Arduino/ESP32 mit kompatibler Mault-Firmware für USB oder Bluetooth. Bluetooth braucht zusätzlich einen BLE-Adapter am Board. Das Board braucht Internetzugang für Kartendaten und Updates."
         }
       }
     },
@@ -396,7 +411,7 @@
     "linkedMaintain": {
       "label": "Wartung",
       "title": "Board aktualisieren und pflegen",
-      "description": "Owner und Admins aktualisieren das Board in Mault. Alles andere erledigt der mault-Befehl per SSH.",
+      "description": "Owner und Admins aktualisieren das Board in Mault. Alles andere erledigt der mault-Befehl per SSH. Alle Befehle stehen unter Befehle am Ende dieser Anleitung.",
       "steps": {
         "update": {
           "text": "Wenn unter Einstellungen, Raspberry Pis ein Update für das Board angezeigt wird, beende seinen Scan und wähle Aktualisieren. Per SSH macht dieser Befehl dasselbe.",
@@ -412,9 +427,6 @@
         "selfHost": {
           "text": "Um Karten und Konten stattdessen auf dem Board zu speichern, stelle es auf Selbsthosting um.",
           "note": "Karten in deinem Mault-Konto bleiben dort. sudo mault hosting mault.xyz stellt wieder zurück."
-        },
-        "logs": {
-          "text": "Bei Fehlern beim Starten, Verbinden oder Scannen sieh dir das Log an."
         }
       }
     },
@@ -490,7 +502,7 @@
     "piMaintain": {
       "label": "Wartung",
       "title": "Board aktualisieren und pflegen",
-      "description": "Admins können über das Banner in der App aktualisieren. Alles andere erledigt der Befehl mault per SSH.",
+      "description": "Admins können über das Banner in der App aktualisieren. Alles andere erledigt der Befehl mault per SSH. Alle Befehle stehen unter Befehle am Ende dieser Anleitung.",
       "steps": {
         "update": {
           "text": "Beende Scans, trenne den Sortierer und stoppe Datenbankabgleiche. Wähle dann in der App „Mault aktualisieren“ oder führe diesen Befehl aus. Er lädt das neue Release, startet Mault neu und migriert die Datenbank. Lade deine Browser neu, wenn er fertig ist.",
@@ -510,18 +522,68 @@
         "backup": {
           "text": "Sichere Postgres regelmäßig.",
           "note": "Bewahre außerdem sichere Kopien von /var/lib/mault/.env und im Direktmodus von /var/lib/mault/.pi-controller/calibration.json auf."
-        },
-        "logs": {
-          "text": "Prüfe bei Start- oder Scanfehlern das API-Protokoll."
-        },
-        "automatic": {
-          "text": "Mault startet automatisch, wenn das Board eingeschaltet oder neu gestartet wird. Die Start- und Stoppbefehle unten brauchst du normalerweise nicht."
-        },
-        "start": {
-          "text": "Starte Mault bei Bedarf manuell."
-        },
-        "stop": {
-          "text": "Wenn du Mault stoppen musst, beende zuerst jeden Scan und führe diesen Befehl aus."
+        }
+      }
+    }
+  },
+  "commands": {
+    "label": "Befehle",
+    "title": "Befehle auf dem Board",
+    "description": "Melde dich per SSH mit dem Benutzernamen aus <code>mault-config.txt</code> an, zum Beispiel <code>ssh username@mault.local</code>, und führe diese Befehle aus. Es stehen nur die Befehle da, die zu deinem Setup passen.",
+    "groups": {
+      "check": {
+        "title": "Mault prüfen",
+        "commands": {
+          "status": "Zeigt die installierte Version und ob jeder Mault-Dienst läuft.",
+          "urls": "Listet die Adressen, unter denen Mault in diesem Netzwerk erreichbar ist.",
+          "version": "Gibt nur die installierte Version aus.",
+          "link": "Zeigt den Verknüpfungscode oder, sobald das Board verknüpft ist, den Verknüpfungsstatus.",
+          "help": "Listet alle <code>mault</code>-Befehle."
+        }
+      },
+      "logs": {
+        "title": "Protokolle",
+        "commands": {
+          "api": "Die letzten 200 Zeilen des API-Protokolls: Probleme beim Start, beim Scannen und mit dem Sortierer.",
+          "camera": "Status und letzte Ausgabe des Kamerahelfers, dem die USB-Webcam gehört.",
+          "controller": "Status und letzte Ausgabe der GPIO/I2C-Sortiersteuerung.",
+          "update": "Das Update-Protokoll, einschließlich automatischer Rücksprünge.",
+          "setup": "Ausgabe der Einrichtung beim ersten Start, falls das Board sie nie abgeschlossen hat."
+        }
+      },
+      "services": {
+        "title": "Starten und stoppen",
+        "commands": {
+          "start": "Startet Mault und gibt die Adressen aus, unter denen es erreichbar ist. Mault startet beim Hochfahren schon von selbst.",
+          "stop": "Stoppt Mault bis zum nächsten Start oder Neustart. Beende vorher jeden Scan.",
+          "restart": "Startet die Mault-Dienste neu, zum Beispiel nach dem Anschließen einer anderen Webcam.",
+          "reboot": "Startet das ganze Board neu, zum Beispiel wenn die App nach einem Systemupdate darum bittet. Warte, bis kein Scan läuft."
+        }
+      },
+      "updates": {
+        "title": "Updates",
+        "commands": {
+          "update": "Installiert das neueste Release, genau wie Aktualisieren in der App. Beende vorher das Scannen und trenne den Sortierer. Startet die neue Version nicht, kehrt das Board zur vorherigen zurück.",
+          "bundle": "Installiert stattdessen ein Release-Paket, das du von der Pi-Release-Seite heruntergeladen hast.",
+          "osUpdates": "Schaltet automatische tägliche Sicherheitsupdates des Systems ein. Neue Installationen haben sie schon."
+        }
+      },
+      "change": {
+        "title": "Setup ändern",
+        "commands": {
+          "sorterUsb": "Einen Arduino- oder ESP32-Sortierer per USB oder Bluetooth verwenden.",
+          "sorterBuiltin": "Den Sortierer direkt über GPIO/I2C steuern. Beende den Befehl mit <code>raspberry-pi</code> oder <code>orange-pi-zero4</code> für dein Board.",
+          "hostingSelf": "Karten und Konten auf diesem Board statt in deinem Mault-Konto speichern. Bereits gescannte Karten bleiben in deinem Konto.",
+          "hostingLinked": "Dieses Board stattdessen mit deinem Mault-Konto auf mault.xyz verknüpfen. Bereits gescannte Karten bleiben in der Datenbank dieses Boards.",
+          "linkWait": "Wartet bis zu 30 Sekunden auf einen Verknüpfungscode, zum Beispiel direkt nach einem Neustart."
+        }
+      },
+      "data": {
+        "title": "Preise und Daten",
+        "commands": {
+          "prices": "Lädt Kartenpreise sofort. Sie werden auch täglich um 04:00 synchronisiert, führe das also nur nach deiner ersten Spielsynchronisierung aus.",
+          "priceTimer": "Zeigt, wann die nächste tägliche Preissynchronisierung läuft.",
+          "backup": "Speichert die Datenbank des Boards (Konten, Sammlungen und Karten) in einer Datei. Kopiere sie zusammen mit <code>/var/lib/mault/.env</code> vom Board."
         }
       }
     }

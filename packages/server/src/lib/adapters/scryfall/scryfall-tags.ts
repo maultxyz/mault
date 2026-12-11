@@ -6,6 +6,8 @@ import {
   SCRYFALL_LAND_CYCLE_INDEX_MAX_AGE_MS,
   SCRYFALL_LAND_CYCLE_SEARCH_ATTEMPTS,
   SCRYFALL_LAND_CYCLE_SEARCH_TIMEOUT_MS,
+  SCRYFALL_RATE_LIMITED_DEFAULT_WAIT_MS,
+  SCRYFALL_RATE_LIMITED_MAX_WAIT_MS,
   SCRYFALL_SEARCH_REQUEST_SPACING_MS,
 } from "../../constants/scryfall-land-cycles";
 import type {
@@ -40,8 +42,30 @@ function addLandCycleName(
   }
 }
 
+class ScryfallRateLimitedError extends Error {
+  constructor(
+    message: string,
+    readonly waitMs: number,
+  ) {
+    super(message);
+  }
+}
+
+function waitMs(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 function waitBetweenScryfallSearches(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, SCRYFALL_SEARCH_REQUEST_SPACING_MS));
+  return waitMs(SCRYFALL_SEARCH_REQUEST_SPACING_MS);
+}
+
+function rateLimitedWaitMsOf(response: Response): number {
+  const retryAfterSeconds = Number(response.headers.get("retry-after"));
+  const requestedMs =
+    Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+      ? retryAfterSeconds * 1000
+      : SCRYFALL_RATE_LIMITED_DEFAULT_WAIT_MS;
+  return Math.min(requestedMs, SCRYFALL_RATE_LIMITED_MAX_WAIT_MS);
 }
 
 async function searchLandCycleNamesOnce(
@@ -58,6 +82,12 @@ async function searchLandCycleNamesOnce(
       headers: { Accept: "application/json", ...CARD_API_HEADERS },
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
+    if (response.status === 429) {
+      throw new ScryfallRateLimitedError(
+        `Scryfall is:${cycle} search failed: 429`,
+        rateLimitedWaitMsOf(response),
+      );
+    }
     if (!response.ok) {
       throw new Error(`Scryfall is:${cycle} search failed: ${response.status}`);
     }
@@ -81,7 +111,9 @@ async function searchLandCycleNames(
       return await searchLandCycleNamesOnce(apiOrigin, cycle, signal);
     } catch (err) {
       if (signal?.aborted || attempt >= SCRYFALL_LAND_CYCLE_SEARCH_ATTEMPTS) throw err;
-      await waitBetweenScryfallSearches();
+      await (err instanceof ScryfallRateLimitedError
+        ? waitMs(err.waitMs)
+        : waitBetweenScryfallSearches());
     }
   }
 }

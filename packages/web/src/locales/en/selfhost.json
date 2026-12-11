@@ -74,9 +74,6 @@
       "title": "Before you start",
       "description": "What to have ready.",
       "steps": {
-        "maultAccount": {
-          "text": "A Mault account at <code>mault.xyz</code> where you're an owner or admin of the organization the sorter scans into."
-        },
         "docker": {
           "text": "Docker with Compose v2. This should print a version."
         },
@@ -92,17 +89,35 @@
         "node": {
           "text": "Node.js, Git and pnpm on any machine, to run the Neon migrations. Corepack installs the right pnpm."
         },
+        "piBoard": {
+          "text": "A Raspberry Pi 4 or 5. Another arm64 board running a 64-bit Debian-based OS also works, such as an Orange Pi Zero 4."
+        },
+        "piCard": {
+          "text": "For the Raspberry Pi image: a 16 GB or larger microSD card and Raspberry Pi Imager on your computer. Other boards use the installer command instead."
+        },
+        "piWebcam": {
+          "text": "A USB webcam plugged into the board. It is the scanner camera, so browsers never need camera permission."
+        },
+        "piSorterGpio": {
+          "text": "Your sorter's PCA9685 servo driver and sensors wired to the board's GPIO/I2C header. No Arduino or ESP32 firmware is needed."
+        },
+        "piSorterUsb": {
+          "text": "An Arduino or ESP32 sorter with Mault firmware, connected to the board over USB or Bluetooth. Bluetooth needs a BLE adapter on the board."
+        },
+        "piNetwork": {
+          "text": "Ethernet or Wi-Fi with internet access for card data and updates. The phone or computer you set up from must be on the same network to open <code>mault.local</code>."
+        },
+        "maultAccount": {
+          "text": "A Mault account at <code>mault.xyz</code> where you're an owner or admin of the organization the sorter scans into."
+        },
+        "piSsh": {
+          "text": "Optional: an SSH client for the <code>sudo mault</code> commands at the end of this guide. Getting running needs only a browser."
+        },
         "huggingface": {
           "text": "Outbound access to <code>huggingface.co</code> for the scanner's model. Allowlist it in DNS blockers such as Pi-hole."
         },
         "domain": {
           "text": "Optional: a domain and an HTTPS reverse proxy for access outside your network."
-        },
-        "piSystem": {
-          "text": "Use a Raspberry Pi 4 or 5 with a 16 GB or larger microSD card, or another arm64 board running a 64-bit Debian-based OS (such as Orange Pi Zero 4). You need Raspberry Pi Imager on your computer for the Raspberry Pi image."
-        },
-        "piHardware": {
-          "text": "Connect a USB webcam to the board and have your sorter ready: GPIO/I2C wiring for direct control, or an Arduino/ESP32 with compatible Mault firmware for USB or Bluetooth. Bluetooth also needs a BLE adapter on the board. The board needs internet access for card data and updates."
         }
       }
     },
@@ -396,7 +411,7 @@
     "linkedMaintain": {
       "label": "Maintenance",
       "title": "Update and look after the board",
-      "description": "Owners and admins update the board from Mault. The mault command covers the rest over SSH.",
+      "description": "Owners and admins update the board from Mault. The mault command covers the rest over SSH. Every command is listed under Commands at the end of this guide.",
       "steps": {
         "update": {
           "text": "When Settings, Raspberry Pis shows an update for the board, stop its scan and select Update. Over SSH, this command does the same.",
@@ -412,9 +427,6 @@
         "selfHost": {
           "text": "To keep cards and accounts on the board instead, switch it to self-hosting.",
           "note": "Cards already in your Mault account stay there. sudo mault hosting mault.xyz switches back."
-        },
-        "logs": {
-          "text": "For startup, link or scan failures, inspect the log."
         }
       }
     },
@@ -490,7 +502,7 @@
     "piMaintain": {
       "label": "Maintenance",
       "title": "Update and look after the board",
-      "description": "Admins can update from the banner in the app. Everything else uses the mault command over SSH.",
+      "description": "Admins can update from the banner in the app. Everything else uses the mault command over SSH. Every command is listed under Commands at the end of this guide.",
       "steps": {
         "update": {
           "text": "Finish scanning, disconnect the sorter and stop database syncs, then select Update Mault in the app or run this command. It downloads the new release, restarts Mault and migrates the database. Refresh your browsers when it finishes.",
@@ -510,18 +522,68 @@
         "backup": {
           "text": "Back up Postgres regularly.",
           "note": "Also keep secure copies of /var/lib/mault/.env and, in direct mode, /var/lib/mault/.pi-controller/calibration.json."
-        },
-        "logs": {
-          "text": "For startup or scan failures, inspect the API log."
-        },
-        "automatic": {
-          "text": "Mault starts automatically when the board powers on or reboots, so you normally do not need the start and stop commands below."
-        },
-        "start": {
-          "text": "Start Mault manually when needed."
-        },
-        "stop": {
-          "text": "When you need to stop Mault, finish any scan first and run this command."
+        }
+      }
+    }
+  },
+  "commands": {
+    "label": "Commands",
+    "title": "Commands on the board",
+    "description": "Sign in over SSH with the username from <code>mault-config.txt</code>, for example <code>ssh username@mault.local</code>, and run these. Only the commands that fit your setup are listed.",
+    "groups": {
+      "check": {
+        "title": "Check on Mault",
+        "commands": {
+          "status": "Shows the installed version and whether each Mault service is running.",
+          "urls": "Lists the addresses to open Mault from on this network.",
+          "version": "Prints the installed version only.",
+          "link": "Shows the link code, or the link status once the board is linked.",
+          "help": "Lists every <code>mault</code> command."
+        }
+      },
+      "logs": {
+        "title": "Logs",
+        "commands": {
+          "api": "The last 200 lines of the API log: startup, scan and sorter problems.",
+          "camera": "Status and recent output of the camera helper, which owns the USB webcam.",
+          "controller": "Status and recent output of the GPIO/I2C sorter controller.",
+          "update": "The update log, including automatic rollbacks.",
+          "setup": "Output of the first-boot setup, if the board never finished setting up."
+        }
+      },
+      "services": {
+        "title": "Start and stop",
+        "commands": {
+          "start": "Starts Mault and prints the addresses to open it from. Mault already starts by itself at boot.",
+          "stop": "Stops Mault until the next start or reboot. Finish any scan first.",
+          "restart": "Restarts the Mault services, for example after plugging in a different webcam.",
+          "reboot": "Restarts the whole board, for example when the app asks for it after an OS update. Wait until no scan is running."
+        }
+      },
+      "updates": {
+        "title": "Updates",
+        "commands": {
+          "update": "Installs the latest release, the same as Update in the app. Finish scanning and disconnect the sorter first. If the new version doesn't start, the board goes back to the previous one.",
+          "bundle": "Installs a release bundle you downloaded from the Pi release page instead.",
+          "osUpdates": "Turns on automatic daily OS security updates. New installs already have them."
+        }
+      },
+      "change": {
+        "title": "Change the setup",
+        "commands": {
+          "sorterUsb": "Use an Arduino or ESP32 sorter connected over USB or Bluetooth.",
+          "sorterBuiltin": "Control the sorter directly over GPIO/I2C. End the command with <code>raspberry-pi</code> or <code>orange-pi-zero4</code> for your board.",
+          "hostingSelf": "Keep cards and accounts on this board instead of your Mault account. Cards already scanned stay in your account.",
+          "hostingLinked": "Link this board to your Mault account at mault.xyz instead. Cards already scanned stay in this board's database.",
+          "linkWait": "Waits up to 30 seconds for a link code, for example right after a restart."
+        }
+      },
+      "data": {
+        "title": "Prices and data",
+        "commands": {
+          "prices": "Pulls card prices now. They also sync every day at 04:00, so run this only after your first game sync.",
+          "priceTimer": "Shows when the next daily price sync runs.",
+          "backup": "Saves the board's database (accounts, collections and cards) to a file. Copy it off the board together with <code>/var/lib/mault/.env</code>."
         }
       }
     }

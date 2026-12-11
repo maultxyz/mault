@@ -6,9 +6,13 @@ import { useSelfHostChecklist } from "@/features/self-host/api/use-self-host-che
 import { useSelfHostSetup } from "@/features/self-host/api/use-self-host-setup";
 import { useSelfHostToc } from "@/features/self-host/api/use-self-host-toc";
 import { GuideFooter } from "@/components/guide-footer";
+import { SelfHostCommandReference } from "@/features/self-host/components/command-reference";
 import { SelfHostGuideSection } from "@/features/self-host/components/guide-section";
 import { SelfHostSetup } from "@/features/self-host/components/setup";
-import { visibleSelfHostSections } from "@/features/self-host/lib/sections";
+import {
+  visibleSelfHostCommandGroups,
+  visibleSelfHostSections,
+} from "@/features/self-host/lib/sections";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import {
   SELF_HOST_BOARD_HOSTS,
@@ -26,8 +30,15 @@ export default function SelfHostPage() {
     () => visibleSelfHostSections({ host, auth, sorter, board }),
     [host, auth, sorter, board],
   );
-  const toc = useSelfHostToc(sections, checked);
   const isBoardHost = SELF_HOST_BOARD_HOSTS.includes(host);
+  const commandGroups = useMemo(
+    () =>
+      isBoardHost
+        ? visibleSelfHostCommandGroups({ host, auth, sorter, board })
+        : [],
+    [isBoardHost, host, auth, sorter, board],
+  );
+  const toc = useSelfHostToc(sections, checked, commandGroups.length > 0);
   const selectionItems = [
     t(`setup.host.${host}.title`),
     ...(isBoardHost ? [t(`setup.sorter.${sorter}.title`)] : []),
@@ -65,6 +76,12 @@ export default function SelfHostPage() {
           toggle={toggle}
         />
       ))}
+      {commandGroups.length > 0 && (
+        <SelfHostCommandReference
+          groups={commandGroups}
+          step={String(sections.length + 2).padStart(2, "0")}
+        />
+      )}
     </GuidePage>
   );
 }
