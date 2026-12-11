@@ -297,7 +297,7 @@ test("the regular printing a List match would fall back to is always judged by i
   );
 });
 
-test("MTG printing marks only tell List reprints apart", () => {
+test("MTG printing marks tell List reprints and set symbols apart", () => {
   const groupsOf = (raw: Record<string, unknown>) =>
     scryfallPrintingMarkGroups({ raw } as unknown as PlayingCard);
   const base = {
@@ -306,12 +306,17 @@ test("MTG printing marks only tell List reprints apart", () => {
     border_color: "black",
     collector_number: "113",
   };
-  assert.deepEqual(groupsOf({ ...base, set: "sos" }), {
+  assert.deepEqual(groupsOf({ ...base, set: "sos", layout: "normal" }), {
     listIcon: "plain|2015|black",
+    setSymbol: "set|normal|2015|black||sos|rare",
   });
   assert.deepEqual(
     groupsOf({ ...base, set: "plst", collector_number: "CLB-187" }),
-    { listIcon: "list|2015" },
+    { listIcon: "list|2015", setSymbol: "set||2015|black||plst|rare" },
+  );
+  assert.notEqual(
+    groupsOf({ ...base, set: "m12", frame: "2003" }).setSymbol,
+    groupsOf({ ...base, set: "m21" }).setSymbol,
   );
 });
 

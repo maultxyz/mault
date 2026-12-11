@@ -49,6 +49,7 @@ export interface ScryfallApiCard {
   promo_types?: string[];
   set_type?: string;
   frame?: string;
+  layout?: string;
   border_color?: string;
   frame_effects?: string[];
   tcgplayer_id?: number;

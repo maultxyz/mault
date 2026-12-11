@@ -106,6 +106,7 @@ export interface CardSearchAdapter {
   releaseSequenceSql?: SQL;
   excludedFromMatchingSql?: SQL;
   ocrMatchesByPrintedSetAndNumber?: boolean;
+  confirmsPrintingOnlyFromCollectorLine?: boolean;
   readPrintedPromoMarker?(setLine: string): boolean | null;
   printingMarkGroups?(card: PlayingCard): PrintingMarkGroups;
   foilPrintingVariants?: FoilPrintingVariants;
