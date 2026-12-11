@@ -25,7 +25,7 @@ async function sha256Of(filePath: string): Promise<string> {
   return createHash("sha256").update(buffer).digest("hex");
 }
 
-async function resolvePinnedModel(model: PinnedModel): Promise<string> {
+export async function resolvePinnedModelPath(model: PinnedModel): Promise<string> {
   const dir = path.join(cacheRoot(), "models", model.sha256);
   const destination = path.join(dir, model.filename);
 
@@ -53,11 +53,11 @@ async function resolvePinnedModel(model: PinnedModel): Promise<string> {
 }
 
 export function resolveMiloModelPath(): Promise<string> {
-  return resolvePinnedModel(MILO_MODEL);
+  return resolvePinnedModelPath(MILO_MODEL);
 }
 
 export function resolveCardDetectorModelPath(): Promise<string> {
-  return resolvePinnedModel(CORNER_DETECTOR_MODEL);
+  return resolvePinnedModelPath(CORNER_DETECTOR_MODEL);
 }
 
 export function resolvePaddleOcrModelPaths(): Promise<{
@@ -66,9 +66,9 @@ export function resolvePaddleOcrModelPaths(): Promise<{
   dictionary: string;
 }> {
   return Promise.all([
-    resolvePinnedModel(PADDLE_OCR_DETECTION_MODEL),
-    resolvePinnedModel(PADDLE_OCR_RECOGNITION_MODEL),
-    resolvePinnedModel(PADDLE_OCR_DICTIONARY),
+    resolvePinnedModelPath(PADDLE_OCR_DETECTION_MODEL),
+    resolvePinnedModelPath(PADDLE_OCR_RECOGNITION_MODEL),
+    resolvePinnedModelPath(PADDLE_OCR_DICTIONARY),
   ]).then(([detection, recognition, dictionary]) => ({
     detection,
     recognition,

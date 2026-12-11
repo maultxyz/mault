@@ -980,6 +980,7 @@ export const collectionCards = pgTable(
       .default({}),
     tcgplayerSentPrice: doublePrecision("tcgplayer_sent_price"),
     tcgplayerPriceSentAt: timestamp("tcgplayer_price_sent_at"),
+    marketplaceSentPrices: jsonb("marketplace_sent_prices").$type<Partial<Record<MarketplaceKey, number>>>().notNull().default({}),
     intakeOffer: doublePrecision("intake_offer"),
     intakeOfferCurrency: text("intake_offer_currency"),
     acquiredAt: timestamp("acquired_at"),
@@ -1556,6 +1557,7 @@ export const fulfilmentOrders = pgTable(
     name: text("name").notNull(),
     source: text("source").notNull().default("generic"),
     status: text("status").notNull().default("open"),
+    externalOrderId: text("external_order_id"),
     lines: jsonb("lines").notNull().default([]),
     orderBins: jsonb("order_bins").notNull().default({}),
     createdByUserId: text("created_by_user_id"),
@@ -1572,6 +1574,9 @@ export const fulfilmentOrders = pgTable(
   (table) => [
     unique("fulfilment_orders_guid_idx").on(table.guid),
     index("fulfilment_orders_org_idx").on(table.orgId, table.createdAt),
+    uniqueIndex("fulfilment_orders_external_order_idx")
+      .on(table.orgId, table.source, table.externalOrderId)
+      .where(sql`${table.externalOrderId} IS NOT NULL`),
     crudPolicy({
       role: authenticatedRole,
       read: orgRls(table.orgId),
@@ -2302,6 +2307,37 @@ export const statsSyncConnections = pgTable(
     syncedScanCount: integer("synced_scan_count"),
   },
   () => [
+    crudPolicy({
+      role: authenticatedRole,
+      read: false,
+      modify: false,
+    }),
+  ],
+).enableRLS();
+
+export const manapoolConnections = pgTable(
+  "manapool_connections",
+  {
+    orgId: text("org_id").primaryKey(),
+    username: text("username").notNull(),
+    accessToken: text("access_token").notNull(),
+    accessTokenExpiresAt: timestamp("access_token_expires_at").notNull(),
+    refreshToken: text("refresh_token").notNull(),
+    tokensRefreshedAt: timestamp("tokens_refreshed_at").defaultNow().notNull(),
+    connectedBy: text("connected_by").notNull(),
+    connectedAt: timestamp("connected_at").defaultNow().notNull(),
+    lastUploadedAt: timestamp("last_uploaded_at"),
+    lastErrorCode: text("last_error_code"),
+    uploadedCopyCount: integer("uploaded_copy_count").default(0).notNull(),
+    scopes: text("scopes").default("").notNull(),
+    orderWebhookKey: text("order_webhook_key"),
+    orderWebhookId: text("order_webhook_id"),
+    orderWebhookSecret: text("order_webhook_secret"),
+    lastOrderImportedAt: timestamp("last_order_imported_at"),
+    importedOrderCount: integer("imported_order_count").default(0).notNull(),
+  },
+  (table) => [
+    unique("manapool_connections_order_webhook_key_idx").on(table.orderWebhookKey),
     crudPolicy({
       role: authenticatedRole,
       read: false,

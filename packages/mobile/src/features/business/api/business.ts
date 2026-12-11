@@ -8,6 +8,8 @@ import {
   type UnmovedBuy,
   BUSINESS_LIST_STATUS_PARAM,
   type BusinessOverview,
+  type MarketplacePriceUpdates,
+  type MarketplacePriceUpdateResult,
   CARD_RESERVATION_LIST_VIEW_PARAM,
   type CardReservation,
   type CardReservationListView,
@@ -49,6 +51,7 @@ import {
   BUSINESS_INVENTORY_MARGIN_QUERY_KEY,
   BUSINESS_SALES_QUERY_KEY,
   BUSINESS_OVERVIEW_QUERY_KEY,
+  MARKETPLACE_PRICE_UPDATES_QUERY_KEY,
   BUSINESS_LIST_PAGE_SIZE,
   BUSINESS_ORDERS_QUERY_KEY,
   INTAKE_LOT_CARDS_PAGE_SIZE,
@@ -85,6 +88,18 @@ export const intakeLotsQueryOptions = (
     enabled: !!orgId && enabled,
     staleTime: QUERY_STALE_MS,
   });
+
+export const marketplacePriceUpdatesQueryOptions = (orgId: string | null, isEnabled: boolean) =>
+  queryOptions({
+    queryKey: [...MARKETPLACE_PRICE_UPDATES_QUERY_KEY, orgId] as const,
+    queryFn: () => unwrap(apiGet<Result<MarketplacePriceUpdates>>("/api/business/marketplace-price-updates")),
+    enabled: !!orgId && isEnabled,
+    staleTime: QUERY_STALE_MS,
+  });
+
+export function updateMarketplacePrices(): Promise<MarketplacePriceUpdateResult> {
+  return unwrap(apiPost<Result<MarketplacePriceUpdateResult>>("/api/business/marketplace-price-updates", {}));
+}
 
 export const businessOverviewQueryOptions = (orgId: string | null) =>
   queryOptions({

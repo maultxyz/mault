@@ -1,3 +1,4 @@
+import { CompactCount, CompactPrice } from "@/components/compact-value";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -27,10 +28,9 @@ import { useSyncState } from "@/lib/app-stream";
 import { useLatestFirmwareVersion } from "@/hooks/use-latest-firmware-version";
 import { isFirmwareVersionOutdated } from "@magic-vault/shared";
 import { IconCopy } from "@tabler/icons-react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
-import { usePriceSource } from "@/hooks/use-price-source";
 import type {
   StatusDotProps,
   StatusItemProps,
@@ -307,7 +307,6 @@ export function StatusFooter() {
   const { t } = useTranslation("common");
   const { status: cameraStatus } = useCameraContext();
   const { totalCount, totalValue } = useCollectionCardsSummary();
-  const { formatCompact } = usePriceSource();
 
   const cameraDot =
     cameraStatus === "ready"
@@ -343,10 +342,15 @@ export function StatusFooter() {
         <>
           <FooterDivider />
           <p className="text-xs tabular-nums">
-            {t("statusFooter.cardTotal", {
-              count: totalCount,
-              value: formatCompact(totalValue),
-            })}
+            <Trans
+              t={t}
+              i18nKey="statusFooter.cardTotal"
+              count={totalCount}
+              components={{
+                cards: <CompactCount value={totalCount} />,
+                total: <CompactPrice value={totalValue} />,
+              }}
+            />
           </p>
         </>
       )}

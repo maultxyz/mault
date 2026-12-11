@@ -104,8 +104,8 @@
     "syncCompleted": "Synchronisation des vecteurs d'image terminée",
     "syncFailed": "Échec de la synchronisation des vecteurs d'image",
     "sync": "Synchronisation des vecteurs d'image des cartes",
-    "cardTotal_one": "{{count, compact}} carte · {{value}}",
-    "cardTotal_other": "{{count, compact}} cartes · {{value}}",
+    "cardTotal_one": "<cards></cards> carte · <total></total>",
+    "cardTotal_other": "<cards></cards> cartes · <total></total>",
     "healthIssues_one": "{{count}} problème détecté",
     "healthIssues_other": "{{count}} problèmes détectés",
     "healthIssuesTooltip": "Problème avec : {{names}}. Cliquez pour les détails.",
@@ -1101,5 +1101,10 @@
     "halloween": "Halloween",
     "thanksgiving": "Thanksgiving",
     "christmas": "Noël"
+  },
+  "priceUpdates": {
+    "alertMessage_one": "{{count}} carte en vente a besoin d'un nouveau prix. Envoie les nouveaux prix pour garder tes annonces à jour.",
+    "alertMessage_other": "{{count}} cartes en vente ont besoin d'un nouveau prix. Envoie les nouveaux prix pour garder tes annonces à jour.",
+    "alertAction": "Voir les prix"
   }
 }

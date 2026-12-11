@@ -4,10 +4,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -20,26 +17,23 @@ import { collectionsQueryOptions } from "@/features/collections/api/collections"
 import { useMoveTargetCollections } from "@/features/collections/api/use-move-target-collections";
 import { useMarkStorageCardsDownloaded } from "@/features/storage/api/use-mark-storage-cards-downloaded";
 import { useStorageAccess } from "@/features/storage/api/use-storage-access";
-import { SetPricesAction } from "@/features/business/components/set-prices-action";
+import { CardBulkSellMenu } from "@/features/business/components/card-bulk-sell-menu";
+import { CardBulkEditMenu } from "@/features/cards/components/card-bulk-edit-menu";
 import { useStoredCardBulkActions } from "@/features/storage/api/use-stored-card-bulk-actions";
 import { MoveToLocationDialog } from "@/features/storage/components/move-to-location-dialog";
 import {
   SELECTION_ACTION_BAR_BUTTON_CLASS,
   SELECTION_ACTION_BAR_DESTRUCTIVE_BUTTON_CLASS,
 } from "@/lib/constants/card-grid";
-import { BULK_TAG_ACTIONS } from "@/lib/constants/card-tags";
 import type { StorageCardSelectionBarProps } from "@/lib/interfaces/storage";
 import { toast } from "@/lib/toast";
-import { CARD_CONDITIONS, cardTagsFor } from "@magic-vault/shared";
-import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
+import { READY_TO_LIST_CARD_TAG } from "@magic-vault/shared";
+import { useAvailableCardTags } from "@/features/business/api/use-marketplace-listings-enabled";
 import {
   IconBoxOff,
   IconChevronDown,
   IconDownload,
   IconLoader2,
-  IconRosette,
-  IconSparkles,
-  IconTag,
   IconTransfer,
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
@@ -53,7 +47,7 @@ export function StorageCardSelectionBar({
 }: StorageCardSelectionBarProps) {
   const { t } = useTranslation("cards");
   const { t: tStorage } = useTranslation("storage");
-  const canListOnMarketplaces = useMarketplaceListingsEnabled();
+  const availableCardTags = useAvailableCardTags();
   const { data: collections = [] } = useQuery(collectionsQueryOptions);
   const { isLocked: storageLocked } = useStorageAccess();
   const bulkActions = useStoredCardBulkActions();
@@ -176,109 +170,23 @@ export function StorageCardSelectionBar({
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
-        {foilOptions && (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  disabled={bulkActions.isUpdating}
-                  className={SELECTION_ACTION_BAR_BUTTON_CLASS}
-                />
-              }
-            >
-              <IconSparkles />
-              {t("cardContextMenu.foil")}
-              <IconChevronDown />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="center" side="top">
-              <DropdownMenuItem
-                onClick={() =>
-                  void bulkActions.setFoilType(selectedReferences, null)
-                }
-              >
-                {t("cardContextMenu.nonFoil")}
-              </DropdownMenuItem>
-              {foilOptions.map((option) => (
-                <DropdownMenuItem
-                  key={option}
-                  onClick={() =>
-                    void bulkActions.setFoilType(selectedReferences, option)
-                  }
-                >
-                  {option}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                variant="ghost"
-                disabled={bulkActions.isUpdating}
-                className={SELECTION_ACTION_BAR_BUTTON_CLASS}
-              />
-            }
-          >
-            <IconRosette />
-            {t("condition.setSelected")}
-            <IconChevronDown />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="center" side="top">
-            {CARD_CONDITIONS.map((option) => (
-              <DropdownMenuItem
-                key={option}
-                onClick={() =>
-                  void bulkActions.setCondition(selectedReferences, option)
-                }
-              >
-                {t(`condition.names.${option}`)}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                variant="ghost"
-                disabled={bulkActions.isUpdating}
-                className={SELECTION_ACTION_BAR_BUTTON_CLASS}
-              />
-            }
-          >
-            <IconTag />
-            {t("cardTags.title")}
-            <IconChevronDown />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="center" side="top">
-            {BULK_TAG_ACTIONS.map(({ enabled, labelKey }, index) => (
-              <DropdownMenuGroup key={labelKey}>
-                {index > 0 && <DropdownMenuSeparator />}
-                <DropdownMenuLabel>{t(labelKey)}</DropdownMenuLabel>
-                {cardTagsFor(canListOnMarketplaces).map((tag) => (
-                  <DropdownMenuItem
-                    key={tag}
-                    onClick={() =>
-                      void bulkActions.setTags(
-                        selectedReferences,
-                        [tag],
-                        enabled,
-                      )
-                    }
-                  >
-                    {t(`cardTags.names.${tag}`)}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuGroup>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <SetPricesAction
+        <CardBulkEditMenu
+          foilOptions={foilOptions ?? null}
+          tags={availableCardTags}
+          disabled={bulkActions.isUpdating}
+          buttonClassName={SELECTION_ACTION_BAR_BUTTON_CLASS}
+          onSetFoilType={(foilType) => void bulkActions.setFoilType(selectedReferences, foilType)}
+          onSetCondition={(condition) => void bulkActions.setCondition(selectedReferences, condition)}
+          onSetTag={(tag, enabled) => void bulkActions.setTags(selectedReferences, [tag], enabled)}
+        />
+        <CardBulkSellMenu
           scanIds={selectedScanIds}
           buttonClassName={SELECTION_ACTION_BAR_BUTTON_CLASS}
+          onMarkReadyToList={
+            availableCardTags.includes(READY_TO_LIST_CARD_TAG)
+              ? () => void bulkActions.setTags(selectedReferences, [READY_TO_LIST_CARD_TAG], true)
+              : undefined
+          }
         />
         {(!storageLocked || moveTargetCollections.length > 0) && (
           <Button

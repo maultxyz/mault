@@ -207,6 +207,7 @@
     "regionLabel": "Scan region",
     "regionKeyboardHint": "Drag the dashed box, or focus it and use the arrow keys to move it and the plus and minus keys to resize it. Hold Shift for bigger steps.",
     "executionProviderWasm": "WASM (default)",
+    "executionProviderNative": "Mault desktop runs card detection and matching natively on this computer, which is faster than either browser backend, so this setting does not apply here.",
     "usePhoneAsCamera": "Use Phone as Camera",
     "phoneCameraConnected": "Phone Camera Connected",
     "takePhoto": "Take Photo",

@@ -1,3 +1,6 @@
+import type { OcrRegionReadouts } from "./ocr-region.interface";
+import type { PinnedModel } from "./vision-model.interface";
+
 export type DesktopScannerCommand =
   | "pause"
   | "resume"
@@ -26,6 +29,24 @@ export interface DesktopNotification {
 
 export interface DesktopWindowState {
   background: boolean;
+  inTray?: boolean;
+}
+
+export interface DesktopVisionModelRequest {
+  model: PinnedModel;
+  pixels: Uint8Array;
+  width: number;
+  height: number;
+}
+
+export interface DesktopVisionModelResult {
+  outputs: Record<string, Float32Array>;
+  outputNames: string[];
+}
+
+export interface DesktopCardTextRequest {
+  gameKey: string;
+  image: Uint8Array;
 }
 
 export type DesktopTitleBarTheme = "light" | "dark";
@@ -187,4 +208,7 @@ export interface DesktopBridge {
   chooseDocumentScanArchiveFolder?: () => Promise<string | null>;
   clearDocumentScanArchiveFolder?: () => Promise<void>;
   archiveDocumentScan?: (request: DesktopDocumentScanArchiveRequest) => Promise<void>;
+  runVisionModel?: (request: DesktopVisionModelRequest) => Promise<DesktopVisionModelResult>;
+  readCardText?: (request: DesktopCardTextRequest) => Promise<OcrRegionReadouts | null>;
+  setCloseToTray?: (enabled: boolean) => void;
 }

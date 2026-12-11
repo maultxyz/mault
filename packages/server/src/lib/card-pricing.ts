@@ -19,7 +19,7 @@ import { loadOrgPricing } from "./price-source";
 import { uuidArraySql } from "./sql-arrays";
 import { toBuySourceType } from "./intake";
 
-function pricingCurrency(pricing: OrgPricing): string {
+export function pricingCurrency(pricing: OrgPricing): string {
   return PRICE_SOURCE_FIELDS[pricing.source].currency;
 }
 

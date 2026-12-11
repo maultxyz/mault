@@ -9,8 +9,10 @@ import {
   DOCUMENT_SCAN_CHANNELS,
   NOTIFICATION_CHANNEL,
   SCANNER_CHANNELS,
+  TRAY_CHANNELS,
   WINDOW_STATE_CHANNELS,
 } from "./lib/constants/desktop";
+import { VISION_CHANNELS } from "./lib/constants/vision";
 
 const bridge: DesktopBridge = {
   setScannerButtons: (buttons) => ipcRenderer.send(SCANNER_CHANNELS.buttons, buttons),
@@ -60,6 +62,9 @@ const bridge: DesktopBridge = {
       ipcRenderer.removeListener(DOCUMENT_SCAN_CHANNELS.event, handler);
     };
   },
+  runVisionModel: (request) => ipcRenderer.invoke(VISION_CHANNELS.runModel, request),
+  readCardText: (request) => ipcRenderer.invoke(VISION_CHANNELS.readText, request),
+  setCloseToTray: (enabled) => ipcRenderer.send(TRAY_CHANNELS.closeToTray, enabled),
 };
 
 contextBridge.exposeInMainWorld("maultDesktop", bridge);

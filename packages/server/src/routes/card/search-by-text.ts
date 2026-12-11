@@ -18,7 +18,9 @@ import { MILO_EMBEDDING_DIM } from "../../lib/constants/card-search";
 import { OcrBusyError } from "../../lib/ocr";
 import { GAME_ONLY_TEXT_SEARCH_MESSAGE } from "../../lib/constants/card-search";
 import { scanLog } from "../../lib/scan-log";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 import {
+  isPlatformStaff,
   markRequestAsReadOnly,
   requireAuth,
   requireOrg,
@@ -28,6 +30,7 @@ import {
   attachMatchedCards,
   findCardMatches,
   findCardMatchesByOcr,
+  parseClientOcrReadouts,
   parsePreferredSetCodes,
   parseEmbeddingField,
 } from "./shared";
@@ -104,6 +107,14 @@ export const searchByTextRoute = new Hono<AppEnv>().post(
       );
     }
 
+    const clientOcrReadouts = parseClientOcrReadouts(body, gameKey);
+    const usesClientOcrReadouts =
+      !!clientOcrReadouts &&
+      isFeatureEnabled("desktopLocalOcr", {
+        orgId: c.get("orgId"),
+        isStaff: await isPlatformStaff(c.get("userId")),
+      });
+
     try {
       const result = await findCardMatchesByOcr(
         Buffer.from(await file.arrayBuffer()),
@@ -113,6 +124,7 @@ export const searchByTextRoute = new Hono<AppEnv>().post(
           embeddings: { embedding },
           preferredSetCodes: parsePreferredSetCodes(body),
           refusesWhenOcrIsBusy: true,
+          clientOcrReadouts: usesClientOcrReadouts ? clientOcrReadouts : null,
         },
       );
       const { readout } = result.ocr;

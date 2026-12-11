@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import type { Control } from "react-hook-form";
 import type { InfiniteData } from "@tanstack/react-query";
 import type {
+  MarketplacePriceUpdate,
+  MarketplacePriceUpdates,
   SellPriceConfig,
   BuyPerformance,
   BuySourceType,
@@ -293,6 +295,11 @@ export interface BusinessTipsState {
   close: () => void;
 }
 
+export interface PriceUpdatesAlertProps {
+  cardCount: number;
+  onOpenPriceUpdates: () => void;
+}
+
 export interface ReservationRequestsAlertsProps {
   groups: CardReservationRequestGroup[];
   onOpenReservations: () => void;
@@ -309,10 +316,21 @@ export type PricingSettingsTab = (typeof PRICING_SETTINGS_TABS)[number];
 
 export interface PricingSettingsPageProps {
   title: string;
+  initialTab?: PricingSettingsTab;
 }
 
 
 export interface PickAssignmentSectionProps {
   order: FulfilmentOrder;
   canFulfilOrders: boolean;
+}
+
+export interface MarketplacePriceUpdateRowProps {
+  update: MarketplacePriceUpdate;
+  currency: string;
+}
+
+export interface PriceUpdatesQueryState {
+  isAvailable: boolean;
+  data: MarketplacePriceUpdates | undefined;
 }

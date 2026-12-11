@@ -244,5 +244,46 @@
         "rejected": "The main Mault site rejected the last sync. It will try again within an hour."
       }
     }
+  },
+  "manapool": {
+    "heading": "Mana Pool",
+    "description": "Link your Mana Pool seller account to upload Magic cards tagged Ready to list and to turn Mana Pool sales into picks. Each upload adds the copies to your Mana Pool quantity at their sell price in US dollars, then tags them Listed on Mana Pool so they are never sent twice.",
+    "connect": "Link Mana Pool",
+    "connectHint": "Mana Pool asks you to approve Mault, then brings you back here.",
+    "connectFailed": "Couldn't start linking Mana Pool.",
+    "notConfigured": "This Mault server has no Mana Pool app set up yet.",
+    "loadFailed": "Couldn't load your Mana Pool link.",
+    "managersOnly": "Only organization owners and admins can link Mana Pool and upload cards.",
+    "notConnected": "No Mana Pool account is linked.",
+    "connectedAs": "Linked as {{username}}",
+    "lastUploaded": "Last upload {{date}}",
+    "neverUploaded": "Nothing uploaded yet",
+    "uploadedCopies_one": "{{formattedCount}} copy uploaded so far",
+    "uploadedCopies_other": "{{formattedCount}} copies uploaded so far",
+    "openInventory": "Open Mana Pool inventory",
+    "actionsTitle": "Mana Pool",
+    "disconnect": "Unlink",
+    "disconnectConfirmTitle": "Unlink Mana Pool?",
+    "disconnectConfirmDescription": "Mault stops uploading to this Mana Pool account and gives up its access. Cards already on Mana Pool stay listed there. To remove Mault from your account completely, also disconnect it on Mana Pool under Apps & API > Connected apps.",
+    "disconnected": "Mana Pool account unlinked.",
+    "disconnectFailed": "Couldn't unlink Mana Pool.",
+    "cancel": "Cancel",
+    "connectResults": {
+      "connected": "Mana Pool account linked.",
+      "declined": "Mana Pool didn't grant access. If another app or tool already manages your Mana Pool inventory, disconnect it there first, then try again.",
+      "expired": "That Mana Pool approval expired. Start linking again.",
+      "missingScope": "Mana Pool didn't allow Mault to change your inventory, so nothing was linked.",
+      "unavailable": "Mana Pool could not be reached. Try again in a moment."
+    },
+    "ordersAutomatic": "New Mana Pool sales become picks automatically. Import orders on the Picks page catches any that were missed.",
+    "ordersManual": "Mana Pool can't send new sales to this server. Use Import orders on the Picks page to bring them in.",
+    "ordersNeedRelink": "Unlink, then link Mana Pool again to turn its sales into picks.",
+    "lastOrderImported": "Last order imported {{date}}",
+    "noOrdersImported": "No orders imported yet",
+    "importedOrderCount_one": "{{formattedCount}} order imported so far",
+    "importedOrderCount_other": "{{formattedCount}} orders imported so far",
+    "uploadHint": "To upload, select cards in a collection or storage location and choose Upload to Mana Pool. Filter by the Ready to list tag to find the ones you marked.",
+    "linkExpiry": "Mana Pool ends this link on {{date}} unless Mault uses it before then. Uploading cards, importing orders or a new sale arriving each keep it for another 90 days. After that, link Mana Pool again.",
+    "linkLifetime": "Mana Pool ends a link that Mault doesn't use for 90 days, so upload cards or import orders at least that often."
   }
 }

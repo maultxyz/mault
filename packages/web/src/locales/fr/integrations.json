@@ -244,5 +244,46 @@
         "rejected": "Le site principal de Mault a refusé la dernière synchronisation. Nouvel essai dans l'heure."
       }
     }
+  },
+  "manapool": {
+    "heading": "Mana Pool",
+    "description": "Associe ton compte vendeur Mana Pool pour envoyer les cartes Magic marquées Prête à mettre en vente et transformer tes ventes Mana Pool en préparations. Chaque envoi ajoute les exemplaires à ta quantité sur Mana Pool à leur prix de vente en dollars américains, puis les marque En vente sur Mana Pool pour qu'ils ne soient jamais envoyés deux fois.",
+    "connect": "Associer Mana Pool",
+    "connectHint": "Mana Pool te demande d'autoriser Mault, puis te ramène ici.",
+    "connectFailed": "Impossible de lancer l'association avec Mana Pool.",
+    "notConfigured": "Aucune app Mana Pool n'est encore configurée sur ce serveur Mault.",
+    "loadFailed": "Impossible de charger l'association Mana Pool.",
+    "managersOnly": "Seuls les propriétaires et admins de l'organisation peuvent associer Mana Pool et envoyer des cartes.",
+    "notConnected": "Aucun compte Mana Pool n'est associé.",
+    "connectedAs": "Associé en tant que {{username}}",
+    "lastUploaded": "Dernier envoi {{date}}",
+    "neverUploaded": "Rien n'a encore été envoyé",
+    "uploadedCopies_one": "{{formattedCount}} exemplaire envoyé jusqu'ici",
+    "uploadedCopies_other": "{{formattedCount}} exemplaires envoyés jusqu'ici",
+    "openInventory": "Ouvrir le stock Mana Pool",
+    "actionsTitle": "Mana Pool",
+    "disconnect": "Dissocier",
+    "disconnectConfirmTitle": "Dissocier Mana Pool ?",
+    "disconnectConfirmDescription": "Mault arrête d'envoyer vers ce compte Mana Pool et renonce à son accès. Les cartes déjà sur Mana Pool y restent en vente. Pour retirer complètement Mault de ton compte, déconnecte-le aussi sur Mana Pool dans Apps & API > Connected apps.",
+    "disconnected": "Compte Mana Pool dissocié.",
+    "disconnectFailed": "Impossible de dissocier Mana Pool.",
+    "cancel": "Annuler",
+    "connectResults": {
+      "connected": "Compte Mana Pool associé.",
+      "declined": "Mana Pool n'a pas accordé l'accès. Si une autre app ou un autre outil gère déjà ton stock Mana Pool, déconnecte-le d'abord, puis réessaie.",
+      "expired": "Cette autorisation Mana Pool a expiré. Relance l'association.",
+      "missingScope": "Mana Pool n'a pas autorisé Mault à modifier ton stock, donc rien n'a été associé.",
+      "unavailable": "Mana Pool est injoignable. Réessaie dans un instant."
+    },
+    "ordersAutomatic": "Les nouvelles ventes Mana Pool deviennent automatiquement des préparations. Importer les commandes, sur la page Préparations, rattrape celles qui ont été manquées.",
+    "ordersManual": "Mana Pool ne peut pas envoyer les nouvelles ventes à ce serveur. Utilise Importer les commandes sur la page Préparations pour les récupérer.",
+    "ordersNeedRelink": "Dissocie, puis associe Mana Pool à nouveau pour transformer ses ventes en préparations.",
+    "lastOrderImported": "Dernière commande importée {{date}}",
+    "noOrdersImported": "Aucune commande importée pour l'instant",
+    "importedOrderCount_one": "{{formattedCount}} commande importée jusqu'ici",
+    "importedOrderCount_other": "{{formattedCount}} commandes importées jusqu'ici",
+    "uploadHint": "Pour envoyer, sélectionne des cartes dans une collection ou un emplacement de rangement et choisis Envoyer sur Mana Pool. Filtre par l'étiquette Prête à mettre en vente pour retrouver celles que tu as marquées.",
+    "linkExpiry": "Mana Pool met fin à cette association le {{date}} si Mault ne l'utilise pas d'ici là. Envoyer des cartes, importer des commandes ou recevoir une nouvelle vente la prolonge chaque fois de 90 jours. Ensuite, associe Mana Pool à nouveau.",
+    "linkLifetime": "Mana Pool met fin à une association que Mault n'utilise pas pendant 90 jours : envoie des cartes ou importe des commandes au moins aussi souvent."
   }
 }

@@ -24,6 +24,7 @@ import {
   IconShieldCheck,
   IconSparkles,
   IconTrendingDown,
+  IconTag,
   IconTruckDelivery,
 } from "@tabler/icons-react";
 import { CARD_RESERVATION_REQUEST_PARAM } from "@/lib/constants/card-reservations";
@@ -48,6 +49,10 @@ export const PICK_IMPORT_PATH = `${PICKS_PATH}/new`;
 export const PRICE_LABELS_PATH = `${ORDERS_PATH}/labels`;
 export const SALES_PATH = `${ORDERS_PATH}/sales`;
 export const BUSINESS_PRICING_PATH = `${ORDERS_PATH}/pricing`;
+export const BUSINESS_PRICING_TAB_PARAM = "tab";
+export const BUSINESS_PRICING_CHANGES_TAB = "changes";
+export const BUSINESS_PRICING_UPDATES_TAB = "updates";
+export const PRICING_UPDATES_PATH = `${BUSINESS_PRICING_PATH}?${BUSINESS_PRICING_TAB_PARAM}=${BUSINESS_PRICING_UPDATES_TAB}`;
 export const SHOP_CATALOGS_PATH = `${ORDERS_PATH}/catalogs`;
 export const SHOP_CATALOG_NEW_PATH = `${SHOP_CATALOGS_PATH}/new`;
 export const SHOP_CATALOG_GUID_PARAM = "catalogGuid";
@@ -111,6 +116,7 @@ export const BUSINESS_ATTENTION_ICONS = {
   readyToComplete: IconPackageExport,
   toPull: IconTruckDelivery,
   openIntake: IconCash,
+  priceUpdates: IconTag,
 } as const;
 export const ORDER_SHORT_LINE_SUBSTITUTE_BUTTONS = 3;
 export const REPRICE_UNDO_TOAST_DURATION_MS = 15_000;
@@ -121,6 +127,7 @@ export const BUSINESS_SECTION_PATHS = {
   intake: INTAKE_PATH,
   picks: PICKS_PATH,
   reservations: RESERVATIONS_PATH,
+  pricing: PRICING_UPDATES_PATH,
 } as const;
 export const intakeLotPath = (lotGuid: string) => `${INTAKE_PATH}?${INTAKE_LOT_PARAM}=${lotGuid}`;
 export const BUSINESS_SECTION_VIEWS = [
@@ -327,9 +334,13 @@ export const PRICING_RULE_ADJUST_UNITS = ["percent", "amount"] as const;
 export const PRICING_RULE_LOWER_PERCENT_MAX = 90;
 export const PRICING_RULE_FALLBACK_SLOTS = 2;
 export const PRICING_RULE_EXAMPLE_MARKET_PRICES = [0.5, 5, 25, 100] as const;
-export const BUSINESS_PRICING_CHANGES_TAB = "changes";
-export const BUSINESS_PRICING_TABS = ["market", "selling", "buying", BUSINESS_PRICING_CHANGES_TAB] as const;
-export const BUSINESS_PRICING_TAB_PARAM = "tab";
+export const BUSINESS_PRICING_TABS = [
+  "market",
+  "selling",
+  "buying",
+  BUSINESS_PRICING_UPDATES_TAB,
+  BUSINESS_PRICING_CHANGES_TAB,
+] as const;
 export const BUSINESS_PRICING_DEFAULT_TAB = "selling";
 export const PRICING_RULES_HOW_IT_WORKS_STEPS = ["first", "second", "third"] as const;
 export const PRICING_RULE_EXTRA_OPTION = "extra";

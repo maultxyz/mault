@@ -1320,3 +1320,13 @@ export interface ScannedCardGridTileProps {
   onOpenScan: (scanId: string) => void;
   onSelectScan: (scanId: string, options: SelectToggleOptions) => void;
 }
+
+export interface CardBulkEditMenuProps {
+  foilOptions: readonly string[] | null;
+  tags: readonly CardTag[];
+  disabled?: boolean;
+  buttonClassName?: string;
+  onSetFoilType: (foilType: string | null) => void;
+  onSetCondition: (condition: CardCondition) => void;
+  onSetTag: (tag: CardTag, enabled: boolean) => void;
+}

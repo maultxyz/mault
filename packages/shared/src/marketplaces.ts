@@ -2,16 +2,31 @@ import { tcgplayerId } from "./card-export/tcgplayer";
 import { MARKETPLACES } from "./constants/marketplaces.constant";
 import { TCGPLAYER_PRODUCT_MANAGE_URL_PREFIX } from "./constants/tcgplayer-listings.constant";
 import type { PlayingCard } from "./interfaces/card.interface";
+import type { ResolvedFeatureFlags } from "./interfaces/feature-flags.interface";
 import type {
   CardMarketplaceListing,
   CardMarketplaceListings,
   Marketplace,
   MarketplaceKey,
   MarketplaceListedTag,
+  MarketplacePriceUpdateNotice,
+  MarketplacePriceUpdateResult,
+  MarketplacePriceUpdateSummary,
 } from "./interfaces/marketplaces.interface";
 
 export function marketplaceByKey(key: string | null | undefined): Marketplace | null {
   return MARKETPLACES.find((marketplace) => marketplace.key === key) ?? null;
+}
+
+export function isMarketplaceReleased(
+  marketplace: Marketplace,
+  featureFlags: Partial<ResolvedFeatureFlags> | null | undefined,
+): boolean {
+  return marketplace.releaseFlag === null || featureFlags?.[marketplace.releaseFlag] === true;
+}
+
+export function releasedMarketplaces(featureFlags: Partial<ResolvedFeatureFlags> | null | undefined): Marketplace[] {
+  return MARKETPLACES.filter((marketplace) => isMarketplaceReleased(marketplace, featureFlags));
 }
 
 export function marketplaceByListedTag(tag: string): Marketplace | null {
@@ -49,4 +64,13 @@ export function marketplaceSellerListingUrl(marketplaceKey: MarketplaceKey, card
   if (marketplaceKey !== "tcgplayer") return null;
   const productId = tcgplayerId(card);
   return productId ? `${TCGPLAYER_PRODUCT_MANAGE_URL_PREFIX}${productId}` : null;
+}
+
+export function marketplacePriceUpdateSummary(result: MarketplacePriceUpdateResult): MarketplacePriceUpdateSummary {
+  const notices: MarketplacePriceUpdateNotice[] = result.outcomes.flatMap(({ marketplace, updatedCopyCount, errorCode }) => [
+    ...(errorCode ? [{ key: `errors.${errorCode}`, marketplace }] : []),
+    ...(updatedCopyCount > 0 ? [{ key: "updated", marketplace, count: updatedCopyCount }] : []),
+  ]);
+  if (result.outcomes.some((outcome) => outcome.errorCode)) return { tone: "error", notices };
+  return notices.length > 0 ? { tone: "success", notices } : { tone: "neutral", notices: [{ key: "allCurrent" }] };
 }

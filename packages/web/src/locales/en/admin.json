@@ -1111,6 +1111,26 @@
       "phoneUnmatchedScans": {
         "name": "Phone unmatched scans",
         "description": "On phones (the mobile app and mobile web): while connected to a sorter, scanning pauses after 2 cards in a row don't match, so the user can check the card position, lighting or collection before going on (a matched card resets the count). While hand-scanning with no sorter, unmatched cards are ignored: nothing is saved or listed, and the user just tries again."
+      },
+      "desktopNativeInference": {
+        "name": "Desktop native card recognition",
+        "description": "In the Mault desktop app (Windows, macOS, Linux), card detection and card matching embeddings run natively on the computer instead of in the browser runtime. It is several times faster, lifts the one-sorter limit of the WASM backend and gives the same embeddings as the server. Falls back to the browser runtime if the native runtime fails."
+      },
+      "desktopLocalOcr": {
+        "name": "Desktop local text reading",
+        "description": "In the Mault desktop app, card text (name, set line, number) is read on the computer and sent with the text search, so the server skips its own text reading queue. The server still checks the readout and reads the text itself when it is missing or for another game."
+      },
+      "desktopCloseToTray": {
+        "name": "Desktop close to tray while scanning",
+        "description": "In the Mault desktop app, closing the window while a scan is running or paused hides it to the system tray (menu bar on macOS) so sorting continues. The tray menu offers the scanner controls, Show Mault and Quit Mault."
+      },
+      "manapoolSync": {
+        "name": "Mana Pool uploads",
+        "description": "Organizations with Buy and sell can link a Mana Pool seller account under Settings > API & webhooks and upload Magic cards tagged Ready to list, and their Mana Pool sales become picks. Also shows the Listed on Mana Pool card tag, filter and overview counts. Needs Marketplace listings on as well."
+      },
+      "marketplacePriceUpdates": {
+        "name": "Marketplace price updates",
+        "description": "Adds a Price updates tab to the Pricing page listing cards whose sell price changed since it was last sent to each marketplace they're on, with an Update prices button for marketplaces Mault can update directly, and a to-do on the Buy and sell overview counting them. Needs Marketplace listings on as well."
       }
     }
   },

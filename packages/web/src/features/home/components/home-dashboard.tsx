@@ -3,6 +3,7 @@ import { CompactCount, CompactPrice } from "@/components/compact-value";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { orgOverviewQueryOptions } from "@/features/collections/api/org-overview";
+import { usePriceUpdateCardCount } from "@/features/business/api/use-price-update-card-count";
 import { useCollections } from "@/features/collections/api/use-collections";
 import { CreateCollectionDialog } from "@/features/collections/components/create-collection-dialog";
 import { useOrg } from "@/features/companies/api/use-organization";
@@ -22,6 +23,7 @@ import { ValueHero } from "@/features/stats/components/value-hero";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { useCollectionLocks } from "@/lib/app-stream";
+import { PRICING_UPDATES_PATH } from "@/lib/constants/business";
 import { collectionViewPath } from "@/lib/constants/collections";
 import { HOME_CARD_OF_THE_DAY_TILE_CLASS } from "@/lib/constants/home";
 import { MOBILE_SCAN_PATH } from "@/lib/constants/nav";
@@ -38,6 +40,7 @@ import {
   IconHelpCircle,
   IconPlus,
   IconScan,
+  IconTag,
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -57,6 +60,7 @@ export function HomeDashboard() {
   const overview =useQuery(orgOverviewQueryOptions(activeOrg?.id));
   const summary = useQuery(widgetSummaryQueryOptions(activeOrg?.id));
   const pendingTradeOffers = usePendingTradeOffers();
+  const priceUpdateCardCount = usePriceUpdateCardCount();
   const locale = i18n.language;
   const overviewData = overview.data;
   useMobileSetupAutoStart(overviewData?.cardCount ?? null);
@@ -147,7 +151,10 @@ export function HomeDashboard() {
             ]}
           />
           {isMobile && collections.length > 0 && <MobileHomeQuickActions />}
-          {(liveCollections.length > 0 || reviewCount > 0 || pendingTradeOffers.length > 0) && (
+          {(liveCollections.length > 0 ||
+            reviewCount > 0 ||
+            pendingTradeOffers.length > 0 ||
+            priceUpdateCardCount > 0) && (
             <div className="flex flex-col gap-2 md:gap-1.5">
               {liveCollections.map(([guid, lock]) => (
                 <HomeHighlightRow
@@ -179,6 +186,15 @@ export function HomeDashboard() {
                   title={t("trades.title", { count: pendingTradeOffers.length })}
                   description={t("trades.description")}
                   to={pendingTradeOffers.length === 1 ? tradeOfferPath(pendingTradeOffers[0].guid) : TRADES_PATH}
+                />
+              )}
+              {priceUpdateCardCount > 0 && (
+                <HomeHighlightRow
+                  icon={IconTag}
+                  tone="warning"
+                  title={t("priceUpdates.title", { count: priceUpdateCardCount })}
+                  description={t("priceUpdates.description")}
+                  to={PRICING_UPDATES_PATH}
                 />
               )}
             </div>

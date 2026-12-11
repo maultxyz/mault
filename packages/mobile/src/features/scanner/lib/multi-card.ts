@@ -1,8 +1,10 @@
 import {
   isCompleteCardInWindow,
+  isSameCardDetection,
   mergeCardCandidates,
+  MULTI_CARD_VERIFY_MAX_PASSES,
   multiCardProposalWindows,
-  multiCardRefineWindow,
+  multiCardVerifyWindow,
   offsetContour,
   type CardContour,
   type MultiCardCandidate,
@@ -19,22 +21,46 @@ function cropImage(image: Image, box: PixelBox): Promise<Image> {
   return image.cropAsync(box.x, box.y, box.x + box.width, box.y + box.height);
 }
 
+async function detectCompleteCardInWindow(frame: CapturedFrame, window: PixelBox): Promise<MultiCardCandidate | null> {
+  const crop = await cropImage(frame.image, window);
+  const detection = await detectCornersInImage(crop, window.width, window.height);
+  if (!detection.cardPresent || !detection.contour) return null;
+  if (!isCompleteCardInWindow(detection.contour, window.width, window.height)) return null;
+  return { contour: offsetContour(detection.contour, window), confidence: detection.confidence };
+}
+
+async function verifyCandidate(frame: CapturedFrame, candidate: MultiCardCandidate): Promise<MultiCardCandidate | null> {
+  const { width, height } = frame.pixels;
+  let current = candidate;
+  for (let pass = 0; pass < MULTI_CARD_VERIFY_MAX_PASSES; pass++) {
+    const refined = await detectCompleteCardInWindow(frame, multiCardVerifyWindow(current.contour, width, height));
+    if (!refined) return null;
+    if (isSameCardDetection(current.contour, refined.contour)) return refined;
+    current = refined;
+  }
+  return null;
+}
+
 export async function findCardsInFrame(
   frame: CapturedFrame,
   onProgress: (done: number, total: number) => void,
 ): Promise<CardContour[]> {
-  const { width, height } = frame.pixels;
-  const windows = multiCardProposalWindows(width, height);
+  const windows = multiCardProposalWindows(frame.pixels.width, frame.pixels.height);
   const candidates: MultiCardCandidate[] = [];
   for (const [index, window] of windows.entries()) {
-    const crop = await cropImage(frame.image, window);
-    const detection = await detectCornersInImage(crop, window.width, window.height);
-    if (detection.cardPresent && detection.contour && isCompleteCardInWindow(detection.contour, window.width, window.height)) {
-      candidates.push({ contour: offsetContour(detection.contour, window), confidence: detection.confidence });
-    }
+    const candidate = await detectCompleteCardInWindow(frame, window);
+    if (candidate) candidates.push(candidate);
     onProgress(index + 1, windows.length);
   }
-  return mergeCardCandidates(candidates).map((candidate) => candidate.contour);
+  const proposals = mergeCardCandidates(candidates);
+  const total = windows.length + proposals.length;
+  const verified: MultiCardCandidate[] = [];
+  for (const [index, proposal] of proposals.entries()) {
+    const candidate = await verifyCandidate(frame, proposal);
+    if (candidate) verified.push(candidate);
+    onProgress(windows.length + index + 1, total);
+  }
+  return mergeCardCandidates(verified).map((candidate) => candidate.contour);
 }
 
 export async function identifyCardInFrame(
@@ -43,7 +69,7 @@ export async function identifyCardInFrame(
   options: IdentifyOptions,
   scanRegion: ScanRegion,
 ): Promise<IdentifyOutcome> {
-  const window = multiCardRefineWindow(contour, frame.pixels.width, frame.pixels.height);
+  const window = multiCardVerifyWindow(contour, frame.pixels.width, frame.pixels.height);
   const image = await cropImage(frame.image, window);
   const cardFrame: CapturedFrame = { image, pixels: await imageToRgba(image), scale: frame.scale };
   return identifyCard(async () => cardFrame, options, scanRegion);

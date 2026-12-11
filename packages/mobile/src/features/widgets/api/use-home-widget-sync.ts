@@ -6,6 +6,7 @@ import { collectionsQueryOptions } from "@/features/collections/api/collections"
 import { orgOverviewQueryOptions } from "@/features/home/api/overview";
 import { useAppAlerts } from "@/features/stream/api/use-app-alerts";
 import { useScanLocks } from "@/features/stream/api/use-app-stream";
+import { usePriceUpdatesQuery } from "@/features/business/api/use-price-updates-query";
 import { pendingTradeOffersQueryOptions } from "@/features/trade-offers/api/trade-offers";
 import { registerBackgroundWidgetRefresh } from "@/features/widgets/api/background-widget-refresh";
 import { subscribeToCardReviewWidgetPresses, syncCardReviewWidget } from "@/features/widgets/api/card-review-widget-sync";
@@ -18,6 +19,7 @@ import { buildCardReviewWidgetProps, widgetSummaryImageUrls } from "@/features/w
 import { useActiveOrgId } from "@/hooks/use-org";
 import { usePricing } from "@/hooks/use-pricing";
 import { useSession } from "@/lib/auth/session";
+import { MARKETPLACE_PRICE_UPDATES_QUERY_KEY } from "@/lib/constants/business";
 import { TRADE_OFFERS_QUERY_KEY } from "@/lib/constants/trade-offers";
 import {
   EMPTY_CARD_REVIEW_WIDGET_PROPS,
@@ -37,6 +39,8 @@ export function useHomeWidgetSync(): void {
   const { data: overview } = useQuery({ ...orgOverviewQueryOptions(orgId), enabled: isWidgetDataEnabled });
   const { data: tradeOffers } = useQuery({ ...pendingTradeOffersQueryOptions(orgId), enabled: isWidgetDataEnabled });
   const alerts = useAppAlerts();
+  const priceUpdatesQuery = usePriceUpdatesQuery();
+  const priceUpdates = priceUpdatesQuery.isAvailable ? priceUpdatesQuery.data : null;
   const locks = useScanLocks();
   const { data: collections } = useQuery({ ...collectionsQueryOptions(orgId), enabled: isWidgetDataEnabled });
   const isAnyScannerRunning = Object.keys(locks).length > 0;
@@ -80,6 +84,7 @@ export function useHomeWidgetSync(): void {
         for (const rootKey of [WIDGET_SUMMARY_QUERY_KEY, "org-overview", TRADE_OFFERS_QUERY_KEY]) {
           void queryClient.invalidateQueries({ queryKey: [rootKey] });
         }
+        void queryClient.invalidateQueries({ queryKey: MARKETPLACE_PRICE_UPDATES_QUERY_KEY });
       }
     });
     return () => {
@@ -150,6 +155,7 @@ export function useHomeWidgetSync(): void {
         overview,
         tradeOffers,
         alerts,
+        priceUpdates,
         liveScanners: {
           locks,
           collectionNames: new Map((collections ?? []).map((collection) => [collection.guid, collection.name])),
@@ -165,6 +171,7 @@ export function useHomeWidgetSync(): void {
     overview,
     tradeOffers,
     alerts,
+    priceUpdates,
     locks,
     collections,
     widgetSummary,

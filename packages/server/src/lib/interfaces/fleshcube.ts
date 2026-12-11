@@ -46,24 +46,28 @@ export interface FleshcubeCard {
   cardPrintings: FleshcubePrinting[];
 }
 
-export interface FleshcubeSearchPrinting {
-  uniqueId: string;
-  cardId: string;
-  setId: string;
-  imageUrl: string | null;
+export interface FabStoredPrinting {
+  printingId: string;
+  cardUniqueId: string;
+  edition: string;
+  foiling: string;
 }
 
-export interface FleshcubeSearchCard {
-  uniqueId: string;
+export interface FabStoredPrintingIds {
+  byProductFinish: Map<string, FabStoredPrinting>;
+  productIdByPrintingId: Map<string, number>;
+}
+
+export interface FabProductName {
   name: string;
-  printings: FleshcubeSearchPrinting[];
+  color: string | null;
+  artVariations: string[];
 }
 
-export interface FleshcubeSearchResponse {
-  results: FleshcubeSearchCard[];
-  page: number;
-  pageSize: number;
-  total: number;
+export interface FabProductFinish {
+  edition: string;
+  foiling: string;
+  tcgplayerSubType: string;
 }
 
 export interface FabPrinting {

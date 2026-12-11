@@ -207,6 +207,7 @@
     "regionLabel": "Zone de scan",
     "regionKeyboardHint": "Fais glisser le cadre en pointillés, ou place le focus dessus, déplace-le avec les touches fléchées et redimensionne-le avec les touches plus et moins. Maintiens Maj pour des pas plus grands.",
     "executionProviderWasm": "WASM (par défaut)",
+    "executionProviderNative": "Mault Desktop exécute la détection et la reconnaissance des cartes directement sur cet ordinateur, plus rapidement que les deux moteurs du navigateur. Ce réglage ne s’applique donc pas ici.",
     "usePhoneAsCamera": "Utiliser le téléphone comme caméra",
     "phoneCameraConnected": "Caméra du téléphone connectée",
     "takePhoto": "Prendre une photo",

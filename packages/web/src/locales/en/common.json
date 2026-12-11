@@ -104,8 +104,8 @@
     "syncCompleted": "Card image vector sync completed",
     "syncFailed": "Card image vector sync failed",
     "sync": "Card image vector sync",
-    "cardTotal_one": "{{count, compact}} card · {{value}}",
-    "cardTotal_other": "{{count, compact}} cards · {{value}}",
+    "cardTotal_one": "<cards></cards> card · <total></total>",
+    "cardTotal_other": "<cards></cards> cards · <total></total>",
     "healthIssues_one": "{{count}} issue detected",
     "healthIssues_other": "{{count}} issues detected",
     "healthIssuesTooltip": "Having trouble: {{names}}. Click for details.",
@@ -1101,5 +1101,10 @@
     "halloween": "Halloween",
     "thanksgiving": "Thanksgiving",
     "christmas": "Christmas"
+  },
+  "priceUpdates": {
+    "alertMessage_one": "{{count}} listed card needs a new price. Send the new prices to keep your listings current.",
+    "alertMessage_other": "{{count}} listed cards need a new price. Send the new prices to keep your listings current.",
+    "alertAction": "Review prices"
   }
 }

@@ -47,6 +47,11 @@ export interface DesktopStrings {
   offlineTitle: string;
   offlineBody: string;
   retry: string;
+  trayTooltip: string;
+  trayShow: string;
+  trayQuit: string;
+  trayNoticeTitle: string;
+  trayNoticeBody: string;
 }
 
 export interface PickerBridge {

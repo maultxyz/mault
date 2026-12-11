@@ -1,4 +1,11 @@
-import { TRADE_OFFER_TRAY_MESSAGE_KEYS, tradeOfferMessageValues, tradeOfferOfferKind } from "@magic-vault/shared";
+import {
+  marketplaceByKey,
+  TRADE_OFFER_TRAY_MESSAGE_KEYS,
+  tradeOfferMessageValues,
+  tradeOfferOfferKind,
+  type MarketplacePriceUpdates,
+} from "@magic-vault/shared";
+import type { TFunction } from "i18next";
 import { buildScannerActivityTimeline } from "@/features/widgets/lib/scanner-activity-timeline";
 import {
   buildCardOfTheDayWidgetProps,
@@ -11,16 +18,45 @@ import {
   EMPTY_CARD_LIST_WIDGET_PROPS,
   EMPTY_COLLECTION_VALUE_WIDGET_PROPS,
   EMPTY_NOTIFICATIONS_WIDGET_PROPS,
+  EMPTY_PRICE_UPDATES_WIDGET_PROPS,
   EMPTY_SCANNER_ACTIVITY_WIDGET_PROPS,
   EMPTY_TOTAL_CARDS_WIDGET_PROPS,
   NOTIFICATIONS_WIDGET_URL,
 } from "@/lib/constants/widgets";
 import type {
+  PriceUpdatesWidgetProps,
   HomeWidgetSnapshots,
   HomeWidgetSnapshotsOptions,
   SignedOutHomeWidgetSnapshotsOptions,
   WidgetSummaryPropsOptions,
 } from "@/lib/interfaces/widgets";
+
+function buildPriceUpdatesWidgetProps(
+  t: TFunction,
+  priceUpdates: MarketplacePriceUpdates | null,
+): PriceUpdatesWidgetProps {
+  const title = t("widgets.priceUpdates.title");
+  if (!priceUpdates) {
+    return { ...EMPTY_PRICE_UPDATES_WIDGET_PROPS, title, message: t("widgets.priceUpdates.unavailable") };
+  }
+  const count = priceUpdates.totalUpdateCount;
+  return {
+    ...EMPTY_PRICE_UPDATES_WIDGET_PROPS,
+    status: "ready",
+    title,
+    count,
+    countLabel: count > 0 ? t("widgets.priceUpdates.count", { count }) : t("widgets.priceUpdates.allCurrent"),
+    summary: priceUpdates.counts
+      .map(({ marketplace, copyCount }) =>
+        t("widgets.priceUpdates.marketplaceCount", {
+          marketplace: marketplaceByKey(marketplace)?.name ?? marketplace,
+          count: copyCount,
+        }),
+      )
+      .join(" · "),
+    hint: t("widgets.priceUpdates.hint"),
+  };
+}
 
 export function buildSignedOutHomeWidgetSnapshots({ t, logo }: SignedOutHomeWidgetSnapshotsOptions): HomeWidgetSnapshots {
   const message = t("widgets.signedOut");
@@ -42,6 +78,12 @@ export function buildSignedOutHomeWidgetSnapshots({ t, logo }: SignedOutHomeWidg
       message,
     },
     notifications: { ...EMPTY_NOTIFICATIONS_WIDGET_PROPS, status: "signed-out", title: t("alerts.title"), message },
+    priceUpdates: {
+      ...EMPTY_PRICE_UPDATES_WIDGET_PROPS,
+      status: "signed-out",
+      title: t("widgets.priceUpdates.title"),
+      message,
+    },
     scannerActivity: [
       {
         date: new Date(),
@@ -65,6 +107,7 @@ export function buildHomeWidgetSnapshots({
   overview,
   tradeOffers,
   alerts,
+  priceUpdates,
   liveScanners,
   widgetSummary,
   cardImageUris,
@@ -113,6 +156,7 @@ export function buildHomeWidgetSnapshots({
       summary: summaryParts.length > 0 ? summaryParts.join(" · ") : t("alerts.empty"),
       latestMessage,
     },
+    priceUpdates: priceUpdates === undefined ? undefined : buildPriceUpdatesWidgetProps(t, priceUpdates),
     scannerActivity: liveScanners
       ? buildScannerActivityTimeline({
           t,

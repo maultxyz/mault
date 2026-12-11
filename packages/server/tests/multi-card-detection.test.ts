@@ -3,9 +3,10 @@ import { test } from "node:test";
 import {
   cardQuadAspect,
   isCompleteCardInWindow,
+  isSameCardDetection,
   mergeCardCandidates,
   multiCardProposalWindows,
-  multiCardRefineWindow,
+  multiCardVerifyWindow,
   offsetContour,
   type CardContour,
 } from "@magic-vault/shared";
@@ -72,11 +73,34 @@ test("merged cards come back in reading order", () => {
   );
 });
 
-test("refine window pads the card and stays inside the frame", () => {
-  const window = multiCardRefineWindow(cardAt(5, 10), 200, 200);
-  assert.equal(window.x, 0);
-  assert.ok(window.y < 10);
-  assert.ok(window.width > 63 && window.height > 88);
+test("proposal windows share the frame shape and leave no card-sized gaps", () => {
+  const windows = multiCardProposalWindows(1500, 2000);
+  assert.ok(windows.length <= 40);
+  for (const window of windows) assert.ok(Math.abs(window.width / window.height - 0.75) < 0.01);
+  for (let top = 50; top + 360 <= 1950; top += 40) {
+    for (let left = 50; left + 260 <= 1450; left += 40) {
+      const card = cardAt(left, top, 260, 360);
+      const covered = windows.some((window) =>
+        isCompleteCardInWindow(offsetContour(card, { x: -window.x, y: -window.y }), window.width, window.height),
+      );
+      assert.ok(covered, `card at ${left},${top} is never fully inside a window`);
+    }
+  }
+});
+
+test("verify window centers the card with frame-shaped padding inside the frame", () => {
+  const window = multiCardVerifyWindow(cardAt(600, 800, 260, 360), 1500, 2000);
+  assert.ok(Math.abs(window.width / window.height - 0.75) < 0.01);
+  assert.ok(window.x < 600 && window.x + window.width > 860);
+  assert.ok(window.y < 800 && window.y + window.height > 1160);
+  const cornerWindow = multiCardVerifyWindow(cardAt(5, 10, 260, 360), 1500, 2000);
+  assert.equal(cornerWindow.x, 0);
+  assert.equal(cornerWindow.y, 0);
   const shifted = offsetContour(cardAt(0, 0), { x: 10, y: 20 });
   assert.deepEqual(shifted.topLeft, { x: 10, y: 20 });
+});
+
+test("a refined detection must agree with the proposal", () => {
+  assert.equal(isSameCardDetection(cardAt(100, 100, 260, 360), cardAt(110, 105, 255, 360)), true);
+  assert.equal(isSameCardDetection(cardAt(100, 100, 260, 360), cardAt(100, 300, 260, 360)), false);
 });

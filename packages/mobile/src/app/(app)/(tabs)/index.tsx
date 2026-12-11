@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
+import { usePriceUpdateCardCount } from "@/features/business/api/use-price-update-card-count";
+import { BUSINESS_PRICING_PATH, PRICING_UPDATES_TAB } from "@/lib/constants/business";
 import { cardPriceChangeInLatestUpdateOf, valueChangeOf, type OrgOverviewCard } from "@magic-vault/shared";
 import { router, useIsFocused } from "expo-router";
 import { useState } from "react";
@@ -78,6 +80,7 @@ export default function HomeScreen() {
   const liveScanners = Object.entries(locks);
   const openReview = () => openOrgReview(firstReviewCard);
   const pendingTradeOfferList = pendingTradeOffers.data ?? [];
+  const priceUpdateCardCount = usePriceUpdateCardCount();
   const { pendingCount: pendingSaveCount } = usePendingSaves();
   const [newTradeSheet, setNewTradeSheet] = useState<NewTradeSheet | null>(null);
   const recentCollections = [...(collections.data ?? [])]
@@ -188,7 +191,11 @@ export default function HomeScreen() {
             />
           ) : null}
 
-          {liveScanners.length > 0 || reviewCount > 0 || pendingTradeOfferList.length > 0 || pendingSaveCount > 0 ? (
+          {liveScanners.length > 0 ||
+          reviewCount > 0 ||
+          pendingTradeOfferList.length > 0 ||
+          pendingSaveCount > 0 ||
+          priceUpdateCardCount > 0 ? (
             <View style={{ gap: SPACING.sm }}>
               {pendingSaveCount > 0 ? (
                 <HomeHighlightRow
@@ -246,6 +253,16 @@ export default function HomeScreen() {
                       ? router.push({ pathname: "/trade-offer/[guid]", params: { guid: pendingTradeOfferList[0].guid } })
                       : router.navigate({ pathname: "/collections", params: { view: "trades" } })
                   }
+                />
+              ) : null}
+              {priceUpdateCardCount > 0 ? (
+                <HomeHighlightRow
+                  icon="refresh"
+                  tone="warning"
+                  title={t("home.priceUpdates.title", { count: priceUpdateCardCount })}
+                  description={t("home.priceUpdates.description")}
+                  actionLabel={t("home.priceUpdates.open")}
+                  onPress={() => router.push({ pathname: BUSINESS_PRICING_PATH, params: { tab: PRICING_UPDATES_TAB } })}
                 />
               ) : null}
             </View>

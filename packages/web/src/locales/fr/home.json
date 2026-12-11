@@ -131,5 +131,10 @@
         "action": "Règles de tri"
       }
     }
+  },
+  "priceUpdates": {
+    "title_one": "{{count}} carte en vente a besoin d'un nouveau prix",
+    "title_other": "{{count}} cartes en vente ont besoin d'un nouveau prix",
+    "description": "Leur prix de vente a changé depuis l'envoi à une marketplace. Envoie les nouveaux prix pour garder tes annonces à jour."
   }
 }

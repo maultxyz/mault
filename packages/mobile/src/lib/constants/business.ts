@@ -56,11 +56,13 @@ export const SALES_RANGE_DAYS: Record<(typeof SALES_RANGES)[number], number | nu
 };
 export const SALES_DEFAULT_RANGE: (typeof SALES_RANGES)[number] = "30";
 export const BUSINESS_OVERVIEW_QUERY_KEY = [...BUSINESS_QUERY_KEY, "overview"] as const;
+export const MARKETPLACE_PRICE_UPDATES_QUERY_KEY = [...BUSINESS_QUERY_KEY, "marketplace-price-updates"] as const;
 export const BUSINESS_ATTENTION_ICONS = {
   readyForPickup: "bookmark",
   readyToComplete: "checkAll",
   toPull: "upload",
   openIntake: "coins",
+  priceUpdates: "refresh",
 } as const;
 export const BUSINESS_RESERVATIONS_QUERY_KEY = [...BUSINESS_QUERY_KEY, "reservations"] as const;
 export const CARD_RESERVATION_ACTION_COLLECT = "collect";
@@ -180,4 +182,6 @@ export const REPRICE_ROUTE = "/business/reprice";
 export const REPRICE_QUERY_KEY = [...BUSINESS_QUERY_KEY, "reprice"] as const;
 export const REPRICE_ALL_INVENTORY_SCOPE: RepriceScope = {};
 export const REPRICE_UNDO_TOAST_DURATION_MS = 15_000;
-export const PRICING_SETTINGS_TABS = ["market", "selling", "buying"] as const;
+export const PRICING_UPDATES_TAB = "updates";
+export const PRICING_SETTINGS_TABS = ["market", "selling", "buying", PRICING_UPDATES_TAB] as const;
+export const PRICE_UPDATES_TOAST_DURATION_MS = 10_000;

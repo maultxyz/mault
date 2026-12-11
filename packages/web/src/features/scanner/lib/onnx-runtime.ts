@@ -2,6 +2,7 @@ import { INFERENCE_WORKERS_PER_MODEL } from "@/lib/constants/scanner";
 import { ONNX_EXECUTION_PROVIDER_STORAGE_KEY } from "@/lib/constants/storage-keys";
 import { useSyncExternalStore } from "react";
 import type { PinnedModel } from "@magic-vault/shared";
+import { runDesktopVisionModel } from "./desktop-vision";
 import { fetchPinnedModel } from "./model-fetch";
 import type {
   InferenceWorkerMessage,
@@ -367,13 +368,15 @@ function resetWorkerPools(): void {
   workerPools.clear();
 }
 
-export function runVisionModel(
+export async function runVisionModel(
   modelKey: string,
   model: PinnedModel,
   imageData: ImageData,
   runOptions: VisionModelRunOptions = {},
 ): Promise<VisionModelOutputs> {
-  if (runtimeFailure) return Promise.reject(runtimeFailure);
+  const desktopOutputs = await runDesktopVisionModel(model, imageData);
+  if (desktopOutputs) return desktopOutputs;
+  if (runtimeFailure) throw runtimeFailure;
   let pool = workerPools.get(modelKey);
   if (!pool) {
     pool = new InferenceWorkerPool(model, runOptions);

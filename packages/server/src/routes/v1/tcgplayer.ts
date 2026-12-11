@@ -93,7 +93,7 @@ export const recordTcgplayerPricesSentHandler: Handler<ApiKeyEnv> = async (c) =>
     return apiError(c, 403, "forbidden", PUBLIC_API_BUSINESS_TOOLS_REQUIRED);
   }
   const recorded = await auditedApiKeyQuery(c, (tx) =>
-    recordTcgplayerPricesSent(tx, orgId, body.prices, new Date()),
+    recordTcgplayerPricesSent(tx, orgId, body.prices),
   );
   for (const collectionGuid of recorded.collectionGuids) emitCollectionCardsChanged(orgId, collectionGuid);
   return c.json({ object: "tcgplayer_prices_sent", updated: recorded.updated });

@@ -131,5 +131,10 @@
         "action": "Sortierregeln"
       }
     }
+  },
+  "priceUpdates": {
+    "title_one": "{{count}} gelistete Karte braucht einen neuen Preis",
+    "title_other": "{{count}} gelistete Karten brauchen einen neuen Preis",
+    "description": "Ihr Verkaufspreis hat sich seit dem Senden an einen Marktplatz geändert. Sende die neuen Preise, damit deine Angebote aktuell bleiben."
   }
 }

@@ -7,8 +7,8 @@ import {
   NEON_AUTH_SESSION_VERIFIER_PARAM,
   type NeonSocialProvider,
 } from "@magic-vault/shared";
-import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
+import { readQueryParam } from "@/lib/url";
 import {
   EMAIL_IN_USE_ERROR,
   NEON_EMAIL_IN_USE_ERROR_CODES,
@@ -81,11 +81,6 @@ async function readNeonErrorCode(res: Response, fallback: string): Promise<strin
 function sessionChallengeCookieFrom(res: Response): string | null {
   const cookies = res.headers.get("set-cookie")?.match(NEON_AUTH_SESSION_CHALLENGE_COOKIE_PATTERN);
   return cookies?.length ? cookies.join("; ") : null;
-}
-
-function readQueryParam(url: string, name: string): string | null {
-  const value = Linking.parse(url).queryParams?.[name];
-  return typeof value === "string" && value ? value : null;
 }
 
 function mobileSignInStartUrl(providerSignInUrl: string): string {

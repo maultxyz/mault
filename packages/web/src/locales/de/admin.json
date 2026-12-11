@@ -1111,6 +1111,26 @@
       "phoneUnmatchedScans": {
         "name": "Scans ohne Treffer am Handy",
         "description": "Auf Handys (in der mobilen App und im mobilen Web): Mit verbundenem Sortierer pausiert das Scannen, wenn 2 Karten nacheinander keinen Treffer haben, damit Position, Licht oder Sammlung geprüft werden können, bevor es weitergeht (eine erkannte Karte setzt die Zählung zurück). Beim Scannen von Hand ohne Sortierer werden Karten ohne Treffer ignoriert: Nichts wird gespeichert oder aufgelistet, und man versucht es einfach noch einmal."
+      },
+      "desktopNativeInference": {
+        "name": "Native Kartenerkennung in der Desktop-App",
+        "description": "In der Mault Desktop-App (Windows, macOS, Linux) laufen Kartenerkennung und die Embeddings für den Kartenabgleich direkt auf dem Computer statt in der Browser-Laufzeit. Das ist um ein Vielfaches schneller, hebt die Grenze von einem Sorter beim WASM-Backend auf und liefert dieselben Embeddings wie der Server. Fällt auf die Browser-Laufzeit zurück, wenn die native Laufzeit fehlschlägt."
+      },
+      "desktopLocalOcr": {
+        "name": "Lokales Lesen von Text in der Desktop-App",
+        "description": "In der Mault Desktop-App wird der Kartentext (Name, Set-Zeile, Nummer) auf dem Computer gelesen und mit der Textsuche gesendet, sodass der Server seine eigene Warteschlange zum Lesen von Text überspringt. Der Server prüft das Ergebnis weiterhin und liest den Text selbst, wenn es fehlt oder zu einem anderen Spiel gehört."
+      },
+      "desktopCloseToTray": {
+        "name": "Desktop-App beim Scannen in den Infobereich schließen",
+        "description": "In der Mault Desktop-App wird das Fenster beim Schließen während eines laufenden oder pausierten Scans im Infobereich (unter macOS in der Menüleiste) ausgeblendet, damit weiter sortiert wird. Das Menü dort bietet die Scanner-Steuerung, Mault anzeigen und Mault beenden."
+      },
+      "manapoolSync": {
+        "name": "Mana-Pool-Uploads",
+        "description": "Organisationen mit Ankauf und Verkauf können unter Einstellungen > API & Webhooks ein Mana-Pool-Verkäuferkonto verknüpfen und Magic-Karten mit dem Tag Bereit zum Einstellen hochladen, und ihre Mana-Pool-Verkäufe werden zu Picks. Zeigt außerdem den Karten-Tag Auf Mana Pool eingestellt, den Filter und die Zahlen in der Übersicht. Marktplatz-Angebote müssen ebenfalls an sein."
+      },
+      "marketplacePriceUpdates": {
+        "name": "Preisaktualisierungen für Marktplätze",
+        "description": "Fügt der Seite Preise einen Tab Preisaktualisierungen mit Karten hinzu, deren Verkaufspreis sich seit dem letzten Senden an ihre Marktplätze geändert hat, mit einer Schaltfläche Preise aktualisieren für Marktplätze, die Mault direkt aktualisieren kann, und eine Aufgabe in der Übersicht von Kaufen und Verkaufen, die sie zählt. Benötigt auch Marktplatz-Angebote."
       }
     }
   },

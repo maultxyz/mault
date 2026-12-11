@@ -13,11 +13,10 @@ import {
   type TcgplayerSkuMatch,
   TCGPLAYER_RECENTLY_LISTED_WINDOW_HOURS,
 } from "@magic-vault/shared";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { Transaction } from "../db";
-import { withCardAudit } from "./audit/card-changes";
 import type { AuditRecorder } from "./interfaces/audit";
-import { collectionCards, collections } from "../db/schema";
+import { collections } from "../db/schema";
 import { findCardsCollection, loadAllCards } from "../routes/collections/cards-query";
 import { ADAPTERS_BY_GAME_KEY } from "./card-search/resolve";
 import { loadCardSellPrices } from "./card-pricing";
@@ -33,11 +32,12 @@ import { inventoryCardSql } from "./inventory-sql";
 import { TCGPLAYER_MARKETPLACE_KEY } from "./constants/api-keys";
 import {
   isListedOnMarketplaceSql,
+  markCardsListedOnMarketplace,
   marketplaceListedAtSql,
-  withMarketplaceListedSql,
+  marketplaceSentPriceSql,
+  recordMarketplaceSentPrices,
 } from "./marketplace-listings";
 import { notHeldForPickingSql } from "./order-reservations";
-import { uuidArraySql } from "./sql-arrays";
 import { resolveTcgplayerSkus } from "./tcgplayer-skus";
 
 async function loadListableCardStates(
@@ -49,7 +49,7 @@ async function loadListableCardStates(
     SELECT
       cc.guid::text AS guid,
       ${isListedOnMarketplaceSql(sql`cc.marketplace_listings`, TCGPLAYER_MARKETPLACE_KEY)} AS is_listed,
-      cc.tcgplayer_sent_price AS sent_price
+      ${marketplaceSentPriceSql(sql`cc.marketplace_sent_prices`, TCGPLAYER_MARKETPLACE_KEY)} AS sent_price
     FROM collection_cards cc
     WHERE cc.collection_id = ${collectionId}
       AND cc.org_id = ${orgId}
@@ -239,75 +239,25 @@ export async function loadTcgplayerRecentlyListed(
   };
 }
 
-export async function markTcgplayerListed(
+export function markTcgplayerListed(
   tx: Transaction,
   audit: AuditRecorder,
   orgId: string,
   cardIds: string[],
   listedAt: Date,
 ): Promise<MarkedTcgplayerListed> {
-  const listedCardsWhere = and(
-    eq(collectionCards.orgId, orgId),
-    sql`${collectionCards.guid} = ANY(${uuidArraySql(cardIds)})`,
-  )!;
-  const updated = await withCardAudit(tx, audit, { where: listedCardsWhere }, () =>
-    tx
-      .update(collectionCards)
-      .set({
-        marketplaceListings: withMarketplaceListedSql(
-          sql`${collectionCards.marketplaceListings}`,
-          TCGPLAYER_MARKETPLACE_KEY,
-          listedAt,
-        ),
-      })
-      .where(listedCardsWhere)
-      .returning({ collectionId: collectionCards.collectionId }),
-  );
-  const collectionIds = [...new Set(updated.map((row) => row.collectionId))];
-  const changedCollections =
-    collectionIds.length === 0
-      ? []
-      : await tx
-          .select({ guid: collections.guid })
-          .from(collections)
-          .where(and(eq(collections.orgId, orgId), inArray(collections.id, collectionIds)));
-  return {
-    updated: updated.length,
-    collectionGuids: changedCollections.flatMap((collection) => (collection.guid ? [collection.guid] : [])),
-  };
+  return markCardsListedOnMarketplace(tx, audit, orgId, cardIds, TCGPLAYER_MARKETPLACE_KEY, listedAt);
 }
 
-export async function recordTcgplayerPricesSent(
+export function recordTcgplayerPricesSent(
   tx: Transaction,
   orgId: string,
   groups: { card_ids: string[]; price: number }[],
-  sentAt: Date,
 ): Promise<TcgplayerPricesSentResult> {
-  const collectionIds = new Set<number>();
-  let updatedCount = 0;
-  for (const group of groups) {
-    const updated = await tx
-      .update(collectionCards)
-      .set({ tcgplayerSentPrice: group.price, tcgplayerPriceSentAt: sentAt })
-      .where(
-        and(
-          eq(collectionCards.orgId, orgId),
-          sql`${collectionCards.guid} = ANY(${uuidArraySql(group.card_ids)})`,
-        ),
-      )
-      .returning({ collectionId: collectionCards.collectionId });
-    updatedCount += updated.length;
-    for (const row of updated) collectionIds.add(row.collectionId);
-  }
-  const changedCollections =
-    collectionIds.size === 0
-      ? []
-      : await tx
-          .select({ guid: collections.guid })
-          .from(collections)
-          .where(and(eq(collections.orgId, orgId), inArray(collections.id, [...collectionIds])));
-  return {
-    updated: updatedCount,
-    collectionGuids: changedCollections.flatMap((collection) => (collection.guid ? [collection.guid] : [])),
-  };
+  return recordMarketplaceSentPrices(
+    tx,
+    orgId,
+    TCGPLAYER_MARKETPLACE_KEY,
+    groups.map((group) => ({ cardIds: group.card_ids, price: group.price })),
+  );
 }

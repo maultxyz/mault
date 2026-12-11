@@ -101,7 +101,7 @@ test("Yu-Gi-Oh printing changes still change the source data hash", () => {
   );
 });
 
-function fabCard(marketPrice: number, rarity = "M") {
+function fabCard(rarity = "M") {
   return {
     uniqueId: "FM9T9Dg8bj9h9MW7k9HCQ",
     name: "10,000 Year Reunion",
@@ -110,22 +110,12 @@ function fabCard(marketPrice: number, rarity = "M") {
         uniqueId: "q9B6nmKrdz8HnQnJMpQdc",
         rarity,
         tcgplayerProductId: "551703",
-        tcgPlayerPrice: {
-          lowPrice: marketPrice,
-          midPrice: marketPrice,
-          highPrice: marketPrice,
-          marketPrice,
-          priceLastUpdated: `2026-11-2${Math.round(marketPrice)}T04:33:08Z`,
-        },
+        tcgPlayerPrice: null,
       },
     ],
   };
 }
 
-test("Flesh and Blood price moves keep the source data hash", () => {
-  assert.equal(hashOf(fabSyncSource, fabCard(0.46)), hashOf(fabSyncSource, fabCard(5)));
-});
-
 test("Flesh and Blood printing changes still change the source data hash", () => {
-  assert.notEqual(hashOf(fabSyncSource, fabCard(0.46)), hashOf(fabSyncSource, fabCard(0.46, "R")));
+  assert.notEqual(hashOf(fabSyncSource, fabCard()), hashOf(fabSyncSource, fabCard("R")));
 });

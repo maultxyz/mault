@@ -1318,6 +1318,11 @@ export interface VisionModelRunOptions {
   alwaysRunOnCpu?: boolean;
 }
 
+export interface DesktopVisionFeatures {
+  nativeInference: boolean;
+  localOcr: boolean;
+}
+
 export interface VisionModelOutputs {
   outputs: Record<string, Float32Array>;
   outputNames: string[];

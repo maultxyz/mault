@@ -13,6 +13,7 @@ import { PendingSavesProvider } from "@/features/scanner/api/use-pending-saves";
 import { SorterProvider } from "@/features/sorter/api/use-sorter";
 import { AppStreamProvider } from "@/features/stream/api/use-app-stream";
 import { BulkJobToasts } from "@/features/bulk-jobs/components/bulk-job-toasts";
+import { PriceUpdateToasts } from "@/features/business/components/price-update-toasts";
 import { HomeWidgetSync } from "@/features/widgets/components/home-widget-sync";
 import { useTheme } from "@/hooks/use-theme";
 import { applyThemePreference, readThemePreference } from "@/lib/appearance";
@@ -90,6 +91,7 @@ export default function RootLayout() {
                   <ToastProvider>
                     <RootNavigator />
                     <BulkJobToasts />
+                    <PriceUpdateToasts />
                   </ToastProvider>
                 </PendingSavesProvider>
               </AppStreamProvider>

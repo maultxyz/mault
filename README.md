@@ -316,6 +316,7 @@ docker compose --profile bot up --build -d   # + Discord bot (internal :3002)
 - Neon is the recommended database (see [Neon](#neon)). With `AUTH_PROVIDER=neon`, `.env` must point at a migrated Neon project; the bundled `postgres` then sits unused.
 - Prices need the cron job from [Prices](#prices).
 - Leaderboards: an owner or admin can link an organization to the hosted Mault leaderboards under Settings > Integrations with a stats sync key from mault.xyz. Only daily scan totals are sent, first every past day, then once a day. `STATS_SYNC_TARGET_URL` (default `https://mault.xyz/api`) changes where they go.
+- Mana Pool uploads (flag `manapoolSync`): register an integrator app on Mana Pool with the redirect URI `<API URL>/public/manapool/callback` (for example `https://mault.example/api/public/manapool/callback`) and the scopes `inventory:read`, `inventory:write`, `orders:read` and `offline_access`, add your API host to the app's webhook domains so new sales arrive as picks, then set `MANAPOOL_CLIENT_ID` and `MANAPOOL_CLIENT_SECRET`. A link Mault doesn't use for 90 days lapses and the seller links Mana Pool again; the link section shows the date.
 
 ### Link shortener
 

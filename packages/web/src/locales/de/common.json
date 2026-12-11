@@ -104,8 +104,8 @@
     "syncCompleted": "Kartenbild-Vektor-Sync abgeschlossen",
     "syncFailed": "Kartenbild-Vektor-Sync fehlgeschlagen",
     "sync": "Kartenbild-Vektor-Sync",
-    "cardTotal_one": "{{count, compact}} Karte · {{value}}",
-    "cardTotal_other": "{{count, compact}} Karten · {{value}}",
+    "cardTotal_one": "<cards></cards> Karte · <total></total>",
+    "cardTotal_other": "<cards></cards> Karten · <total></total>",
     "healthIssues_one": "{{count}} Problem erkannt",
     "healthIssues_other": "{{count}} Probleme erkannt",
     "healthIssuesTooltip": "Probleme bei: {{names}}. Für Details klicken.",
@@ -1101,5 +1101,10 @@
     "halloween": "Halloween",
     "thanksgiving": "Thanksgiving",
     "christmas": "Weihnachten"
+  },
+  "priceUpdates": {
+    "alertMessage_one": "{{count}} gelistete Karte braucht einen neuen Preis. Sende die neuen Preise, damit deine Angebote aktuell bleiben.",
+    "alertMessage_other": "{{count}} gelistete Karten brauchen einen neuen Preis. Sende die neuen Preise, damit deine Angebote aktuell bleiben.",
+    "alertAction": "Preise prüfen"
   }
 }

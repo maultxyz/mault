@@ -9,7 +9,6 @@ import {
   PRICE_SOURCE_FIELDS,
   PUBLIC_CARD_FINISHES,
   LISTING_READINESS_FILTERS,
-  MARKETPLACES,
   MARKETPLACE_LISTING_STATES,
 } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
@@ -18,7 +17,7 @@ import { SearchInput } from "@/components/ui/search-input";
 import { Sheet } from "@/components/ui/sheet";
 import { CardPriceRangeFields } from "@/features/collections/components/card-price-range-fields";
 import { usePricing } from "@/hooks/use-pricing";
-import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
+import { useMarketplaceListingsEnabled, useReleasedMarketplaces } from "@/features/business/api/use-marketplace-listings-enabled";
 import { FilterChip } from "@/features/collections/components/filter-chip";
 import {
   CARD_SIZES,
@@ -56,6 +55,7 @@ export function CardViewOptionsSheet({
 }: CardViewOptionsSheetProps) {
   const { t } = useTranslation();
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
+  const releasedMarketplaces = useReleasedMarketplaces();
   const scanTimelineIsOn = !!scanTimeline && scanTimeline !== "off";
   const bins = Array.from({ length: binCount ?? 0 }, (_, i) => i + 1);
   const pricing = usePricing();
@@ -376,7 +376,7 @@ export function CardViewOptionsSheet({
           )
         : null}
       {canListOnMarketplaces || filters.marketplaceListing
-        ? MARKETPLACES.map((marketplace) => (
+        ? releasedMarketplaces.map((marketplace) => (
             <View key={marketplace.key}>
             {section(
               marketplace.name,

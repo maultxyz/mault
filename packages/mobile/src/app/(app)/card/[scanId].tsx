@@ -18,7 +18,6 @@ import {
   CARD_CONDITIONS,
   CARD_LANGUAGES,
   READY_TO_LIST_CARD_TAG,
-  cardTagsFor,
   cardTagNameKey,
   cardMarketplaceListings,
   marketplaceSellerListingUrl,
@@ -46,7 +45,7 @@ import { Icon } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
-import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
+import { useAvailableCardTags, useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { PageHeader } from "@/components/ui/page-header";
 import { PinnedActionsLayout } from "@/components/ui/pinned-actions-layout";
@@ -175,6 +174,7 @@ export default function CardDetailScreen() {
   const businessAccess = useQuery(businessAccessQueryOptions(activeOrgId));
   const hasBusinessTools = !!businessAccess.data && !businessAccess.data.isLocked;
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
+  const availableTags = useAvailableCardTags();
   const canViewCosts = hasBusinessTools && !!businessAccess.data?.canViewCosts;
   const canEditSellRule = hasBusinessTools && !!businessAccess.data?.canManageSettings;
   const cardPricing = useQuery(cardPricingQueryOptions(activeOrgId, scanId, hasBusinessTools));
@@ -295,7 +295,6 @@ export default function CardDetailScreen() {
       : null;
   const canConfirm = !!entry && (!!entry.lowConfidenceMatch || !!entry.alternativeMatches?.length) && !entry.corrected;
   const isReviewed = !!entry?.reviewed || !!entry?.corrected;
-  const availableTags = cardTagsFor(canListOnMarketplaces);
   const tagsSet = entry ? cardTagsSetOn(entry).filter((tag) => availableTags.includes(tag)) : [];
   const listedOnMarketplaces = cardMarketplaceListings(canListOnMarketplaces ? entry?.marketplaceListings : null);
   const setTagName = (tag: CardTag) => t(`cardTags.names.${entry ? cardTagNameKey(tag, entry) : tag}`);
@@ -1341,10 +1340,10 @@ export default function CardDetailScreen() {
       <OptionSheet
         visible={sheet === "tags"}
         title={t("cardTags.title")}
-        options={cardTagsFor(canListOnMarketplaces).map((tag) => ({ value: tag, label: setTagName(tag) }))}
+        options={availableTags.map((tag) => ({ value: tag, label: setTagName(tag) }))}
         selected={tagsSet}
         onSelect={(value) => {
-          const tag = cardTagsFor(canListOnMarketplaces).find((candidate) => candidate === value);
+          const tag = availableTags.find((candidate) => candidate === value);
           if (tag) toggleTag.mutate({ tag, enabled: !tagsSet.includes(tag) });
         }}
         onClose={() => setSheet(null)}

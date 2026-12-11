@@ -3,6 +3,7 @@ import type {
   CardSearchEmbeddings,
   OcrDiagnostics,
   OcrReadout,
+  OcrRegionReadouts,
   PlayingCard,
   PrintedLanguageCodeMatch,
   PrintingMarkGroups,
@@ -256,6 +257,7 @@ export interface CardTextMatchParams {
   playPokemonStamp?: boolean | null;
   printingMarkGrids?: PrintingMarkScanGrids | null;
   refusesWhenOcrIsBusy?: boolean;
+  clientOcrReadouts?: OcrRegionReadouts | null;
 }
 
 export interface CardTextMatchResult extends CardMatchSearchResult {

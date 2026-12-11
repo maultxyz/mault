@@ -1,5 +1,6 @@
 import {
   BUSINESS_OVERVIEW_SALES_DAYS,
+  MANAPOOL_MARKETPLACE_KEY,
   MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS,
   marketplaceByKey,
   businessOverviewAttentionItems,
@@ -11,7 +12,7 @@ import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { Alert, View } from "react-native";
 import { IconBadge } from "@/components/ui/icon-badge";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
@@ -21,10 +22,16 @@ import { Sheet } from "@/components/ui/sheet";
 import { StatGroup } from "@/components/ui/stat-group";
 import { StatTile } from "@/components/ui/stat-tile";
 import { Surface } from "@/components/ui/surface";
-import { businessOverviewQueryOptions, inventoryMarginQueryOptions } from "@/features/business/api/business";
+import {
+  businessOverviewQueryOptions,
+  inventoryMarginQueryOptions,
+  marketplacePriceUpdatesQueryOptions,
+} from "@/features/business/api/business";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
 import { shopCatalogsQueryOptions } from "@/features/business/api/shop-catalogs";
+import { useMarketplacePriceUpdatesEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import { BusinessOverviewSkeleton } from "@/features/business/components/business-overview-skeleton";
+import { useManapoolActions } from "@/features/integrations/api/use-manapool-actions";
 import { AreaChart } from "@/features/stats/components/area-chart";
 import { useCompactCount } from "@/hooks/use-compact-count";
 import { useActiveOrgId } from "@/hooks/use-org";
@@ -34,7 +41,10 @@ import {
   BUSINESS_CATALOGS_VIEW,
   BUSINESS_OVERVIEW_BAND_GAP,
   BUSINESS_OVERVIEW_SECTION_GAP,
+  BUSINESS_PRICING_PATH,
+  BUSINESS_PRICING_SECTION,
   BUSINESS_SALES_VIEW,
+  PRICING_UPDATES_TAB,
 } from "@/lib/constants/business";
 import { SPACING } from "@/lib/constants/theme";
 import { LIST_ROW_ICON_SIZE } from "@/lib/constants/ui";
@@ -60,10 +70,18 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
   const margin = useQuery(inventoryMarginQueryOptions(orgId, canViewCosts));
   const canManageCatalogs = !!access.data?.canManageSettings;
   const shopCatalogs = useQuery(shopCatalogsQueryOptions(orgId, canManageCatalogs));
+  const isPriceUpdatesEnabled = useMarketplacePriceUpdatesEnabled() && canManageCatalogs;
+  const priceUpdates = useQuery(marketplacePriceUpdatesQueryOptions(orgId, isPriceUpdatesEnabled));
   const [isListingSheetOpen, setIsListingSheetOpen] = useState(false);
   const data = overview.data;
   const formatPercent = (value: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value);
 
+  const manapool = useManapoolActions();
+  const confirmManapoolListingCheck = () =>
+    Alert.alert(t("settings.manapool.checkListings"), t("settings.manapool.checkListingsDescription"), [
+      { text: t("settings.manapool.cancel"), style: "cancel" },
+      { text: t("settings.manapool.checkListings"), onPress: () => manapool.checkListings.mutate() },
+    ]);
   if (overview.isPending) return <BusinessOverviewSkeleton />;
   if (overview.isError || !data) {
     return (
@@ -77,7 +95,7 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
   }
 
   const { intake, picks, sales } = data;
-  const attention = businessOverviewAttentionItems(data);
+  const attention = businessOverviewAttentionItems(data, priceUpdates.data?.totalUpdateCount ?? 0);
   const showsRevenue = sales.total != null;
   const costedMargin = canViewCosts && margin.data?.costedCount ? margin.data : null;
   const listedMarketplaces = (data.marketplaceListings ?? []).filter((listings) => listings.listedCardCount > 0);
@@ -100,7 +118,11 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
                   title={t(`business.overview.attention.${item.key}.title`, { count: item.count })}
                   subtitle={t(`business.overview.attention.${item.key}.detail`, { count: item.count })}
                   subtitleNumberOfLines={2}
-                  onPress={() => onOpenView(item.section)}
+                  onPress={() =>
+                    item.section === BUSINESS_PRICING_SECTION
+                      ? router.push({ pathname: BUSINESS_PRICING_PATH, params: { tab: PRICING_UPDATES_TAB } })
+                      : onOpenView(item.section)
+                  }
                 />
               ))
             ) : (
@@ -260,6 +282,13 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
                   count: listings.recentlyListedCardCount,
                   hours: MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS,
                 })}
+                onPress={
+                  listings.marketplace === MANAPOOL_MARKETPLACE_KEY &&
+                  manapool.canUpload &&
+                  !manapool.checkListings.isPending
+                    ? confirmManapoolListingCheck
+                    : undefined
+                }
               />
             ))}
           </StatGroup>
@@ -276,6 +305,7 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
           </ListGroup>
         ) : null}
       </View>
+
 
       {showsSetup ? (
         <View style={{ gap: SPACING.sm }}>

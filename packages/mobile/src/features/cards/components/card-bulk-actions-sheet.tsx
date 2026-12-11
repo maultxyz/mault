@@ -7,6 +7,7 @@ import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { Sheet } from "@/components/ui/sheet";
 import { useCardBulkActions } from "@/features/cards/api/use-card-bulk-actions";
+import { useManapoolActions } from "@/features/integrations/api/use-manapool-actions";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { storageLocationsQueryOptions } from "@/features/storage/api/storage";
 import { useActiveOrgId } from "@/hooks/use-org";
@@ -29,8 +30,10 @@ export function CardBulkActionsSheet({
   const moveTargets = (locations.data ?? []).filter((location) => location.guid !== storageLocationGuid);
   const bulk = useCardBulkActions({ references, storageLocationGuid, exportName, onFinished });
   const count = references.length;
+  const manapool = useManapoolActions();
   const tagOptions = cardTagsFor(
     billing.data?.businessTools === true && billing.data.featureFlags?.marketplaceListings === true,
+    billing.data?.featureFlags,
   ).map((tag) => ({
     value: tag,
     label: t(`cardTags.names.${tag}`),
@@ -62,6 +65,22 @@ export function CardBulkActionsSheet({
             disabled={bulk.isPending}
             onPress={() => setPicker("condition")}
           />
+          {manapool.canUpload ? (
+            <ListRow
+              icon="upload"
+              title={t("settings.manapool.upload")}
+              disabled={manapool.upload.isPending}
+              onPress={() => choose(() => manapool.upload.mutate(references.map((reference) => reference.scanId)))}
+            />
+          ) : null}
+          {manapool.canUpload ? (
+            <ListRow
+              icon="close"
+              title={t("settings.manapool.remove")}
+              disabled={manapool.remove.isPending}
+              onPress={() => choose(() => manapool.remove.mutate(references.map((reference) => reference.scanId)))}
+            />
+          ) : null}
           <ListRow icon="bookmark" title={t("cardBulk.addTag")} disabled={bulk.isPending} onPress={() => setPicker("addTag")} />
           <ListRow
             icon="bookmark"

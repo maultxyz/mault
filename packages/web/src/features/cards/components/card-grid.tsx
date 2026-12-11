@@ -11,10 +11,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ListSkeleton } from "@/components/list-skeleton";
@@ -54,9 +51,13 @@ import { SessionSummaryDialog } from "@/features/cards/components/session-summar
 import { useStorageAccess } from "@/features/storage/api/use-storage-access";
 import { useMoveCardsToLocation } from "@/features/storage/api/use-storage-locations";
 import { useMoveCardsToCollection } from "@/features/collections/api/use-move-cards-to-collection";
-import { SetPricesAction } from "@/features/business/components/set-prices-action";
+import { CardBulkSellMenu } from "@/features/business/components/card-bulk-sell-menu";
+import { CardBulkEditMenu } from "@/features/cards/components/card-bulk-edit-menu";
 import { useOpenBuy } from "@/features/business/api/use-open-buy";
-import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
+import {
+  useAvailableCardTags,
+  useMarketplaceListingsEnabled,
+} from "@/features/business/api/use-marketplace-listings-enabled";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useMoveTargetCollections } from "@/features/collections/api/use-move-target-collections";
 import { MoveToLocationDialog } from "@/features/storage/components/move-to-location-dialog";
@@ -104,7 +105,6 @@ import { collectionViewPath } from "@/lib/constants/collections";
 import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import { cn } from "@/lib/utils";
 import { useElementHeight } from "@/hooks/use-element-height";
-import { BULK_TAG_ACTIONS } from "@/lib/constants/card-tags";
 import {
   CARD_GRID_DENSITY_CLASS,
   CARD_GRID_SELECTION_GROUP_CLASS,
@@ -128,17 +128,11 @@ import {
   IconFileImport,
   IconLoader2,
   IconPhotoUp,
-  IconRosette,
-  IconSparkles,
-  IconTag,
-  IconTagStarred,
 } from "@tabler/icons-react";
 import {
   buildCardGridTiles,
-  CARD_CONDITIONS,
   type CardCondition,
   READY_TO_LIST_CARD_TAG,
-  cardTagsFor,
   computeBinCount,
   EMPTY_CARD_FILTERS,
   UNMATCHED_PREVIEW_COUNT,
@@ -238,6 +232,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
   const { openBuy, acceptingBuy, hasLoaded: hasLoadedOpenBuys } = useOpenBuy(collectionGuid);
   const openBuyGuid = (openBuy ?? acceptingBuy)?.guid ?? null;
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
+  const availableCardTags = useAvailableCardTags();
   const showsRouteReasons = useFeatureFlag("routeReasons");
   useEffect(() => {
     if (!filters.intakeLotGuid || !hasLoadedOpenBuys) return;
@@ -1429,112 +1424,22 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
             </DropdownMenuContent>
           </DropdownMenu>
           <>
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button
-                      variant="ghost"
-                      className={SELECTION_ACTION_BAR_BUTTON_CLASS}
-                    />
-                  }
-                >
-                  <IconSparkles />
-                  {t("cardContextMenu.foil")}
-                  <IconChevronDown />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="center" side="top">
-                  <DropdownMenuItem
-                    onClick={() =>
-                      setCardsFoilType(Array.from(selectedIds), null)
-                    }
-                  >
-                    {t("cardContextMenu.nonFoil")}
-                  </DropdownMenuItem>
-                  {foilOptions.map((option) => (
-                    <DropdownMenuItem
-                      key={option}
-                      onClick={() =>
-                        setCardsFoilType(Array.from(selectedIds), option)
-                      }
-                    >
-                      {option}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button
-                      variant="ghost"
-                      className={SELECTION_ACTION_BAR_BUTTON_CLASS}
-                    />
-                  }
-                >
-                  <IconRosette />
-                  {t("condition.setSelected")}
-                  <IconChevronDown />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="center" side="top">
-                  {CARD_CONDITIONS.map((option) => (
-                    <DropdownMenuItem
-                      key={option}
-                      onClick={() =>
-                        setCardsCondition(Array.from(selectedIds), option)
-                      }
-                    >
-                      {t(`condition.names.${option}`)}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-              {canListOnMarketplaces && (
-                <Button
-                  variant="ghost"
-                  className={SELECTION_ACTION_BAR_BUTTON_CLASS}
-                  onClick={() =>
-                    setCardsTags(Array.from(selectedIds), [READY_TO_LIST_CARD_TAG], true)
-                  }
-                >
-                  <IconTagStarred />
-                  {t("listingReadiness.markReady")}
-                </Button>
-              )}
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button
-                      variant="ghost"
-                      className={SELECTION_ACTION_BAR_BUTTON_CLASS}
-                    />
-                  }
-                >
-                  <IconTag />
-                  {t("cardTags.title")}
-                  <IconChevronDown />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="center" side="top">
-                  {BULK_TAG_ACTIONS.map(({ enabled, labelKey }, index) => (
-                    <DropdownMenuGroup key={labelKey}>
-                      {index > 0 && <DropdownMenuSeparator />}
-                      <DropdownMenuLabel>{t(labelKey)}</DropdownMenuLabel>
-                      {cardTagsFor(canListOnMarketplaces).map((tag) => (
-                        <DropdownMenuItem
-                          key={tag}
-                          onClick={() =>
-                            setCardsTags(Array.from(selectedIds), [tag], enabled)
-                          }
-                        >
-                          {t(`cardTags.names.${tag}`)}
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuGroup>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <SetPricesAction
+              <CardBulkEditMenu
+                foilOptions={foilOptions}
+                tags={availableCardTags}
+                buttonClassName={SELECTION_ACTION_BAR_BUTTON_CLASS}
+                onSetFoilType={(foilType) => setCardsFoilType(Array.from(selectedIds), foilType)}
+                onSetCondition={(condition) => setCardsCondition(Array.from(selectedIds), condition)}
+                onSetTag={(tag, enabled) => setCardsTags(Array.from(selectedIds), [tag], enabled)}
+              />
+              <CardBulkSellMenu
                 scanIds={Array.from(selectedIds)}
                 buttonClassName={SELECTION_ACTION_BAR_BUTTON_CLASS}
+                onMarkReadyToList={
+                  canListOnMarketplaces
+                    ? () => setCardsTags(Array.from(selectedIds), [READY_TO_LIST_CARD_TAG], true)
+                    : undefined
+                }
               />
               {(!storageLocked || moveTargetCollections.length > 0) && (
                 <Button

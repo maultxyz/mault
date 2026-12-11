@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { CARD_CONDITIONS, cardTagsFor, toCardCondition } from "@magic-vault/shared";
+import { CARD_CONDITIONS, toCardCondition } from "@magic-vault/shared";
 import {
   IconBox,
   IconCheck,
@@ -28,7 +28,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useCopyCardShareLink } from "@/features/cards/api/use-copy-card-share-link";
-import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
+import { useAvailableCardTags } from "@/features/business/api/use-marketplace-listings-enabled";
 import { cardHoverActionsPlacement } from "@/features/cards/lib/card-hover-actions-position";
 import {
   CARD_HOVER_ACTIONS_NON_FOIL_VALUE,
@@ -80,7 +80,7 @@ export function CardHoverActions({
 }: CardHoverActionsProps) {
   const { t } = useTranslation("cards");
   const { copyCardShareLink, isCopying } = useCopyCardShareLink();
-  const canListOnMarketplaces = useMarketplaceListingsEnabled();
+  const availableCardTags = useAvailableCardTags();
   const [openMenuCount, setOpenMenuCount] = useState(0);
   const trackMenu = (open: boolean) =>
     setOpenMenuCount((count) => Math.max(0, count + (open ? 1 : -1)));
@@ -231,7 +231,7 @@ export function CardHoverActions({
           <DropdownMenuGroup>
             <DropdownMenuLabel>{t("cardTags.title")}</DropdownMenuLabel>
           </DropdownMenuGroup>
-          {cardTagsFor(canListOnMarketplaces).map((tag) => (
+          {availableCardTags.map((tag) => (
             <DropdownMenuCheckboxItem
               key={tag}
               checked={actions.tagsSet.includes(tag)}
