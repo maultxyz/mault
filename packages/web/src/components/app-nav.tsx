@@ -42,8 +42,6 @@ import { storageLocationsQueryOptions } from "@/features/storage/api/storage-loc
 import { usePendingTradeOffers } from "@/features/trade-offers/api/trade-offers";
 import { useReservationRequestsToPull } from "@/features/card-reservations/api/use-reservation-requests-to-pull";
 import { useOrg } from "@/features/companies/api/use-organization";
-import { useRaspberryPiHub } from "@/features/raspberry-pis/api/use-raspberry-pi-hub";
-import { RASPBERRY_PI_HUB_PATH } from "@/lib/constants/raspberry-pis";
 import { SORTING_RULES_PATH } from "@/lib/constants/bins";
 import { STATS_PATH } from "@/lib/constants/stats";
 import {
@@ -56,6 +54,7 @@ import { SETTINGS_PATHS } from "@/lib/constants/settings";
 import { cn } from "@/lib/utils";
 import {
   IconAdjustments,
+  IconLayoutGrid,
   IconAlbum,
   IconArrowsExchange,
   IconArrowsSplit2,
@@ -65,7 +64,6 @@ import {
   IconBrandDiscord,
   IconBrandGithub,
   IconCameraSpark,
-  IconCpu,
   IconCash,
   IconDatabaseCog,
   IconHome,
@@ -76,6 +74,8 @@ import {
   IconShoppingCart,
   IconStarFilled,
 } from "@tabler/icons-react";
+import { useIsSortersPageEnabled } from "@/features/scanner/api/use-sorters-page";
+import { SORTERS_OVERVIEW_PATH } from "@/lib/constants/scanner";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useId } from "react";
 import { useTranslation } from "react-i18next";
@@ -389,7 +389,7 @@ export function AppNav() {
       ? `${t("nav.githubAriaLabel")} (${t("nav.githubStars", { count: githubStars })})`
       : t("nav.githubAriaLabel");
   const { isStaff } = useRole();
-  const raspberryPiHub = useRaspberryPiHub();
+  const isSortersPageEnabled = useIsSortersPageEnabled();
   const { planLockFor } = usePlanLockedPath();
   const planGated = (path: string) => {
     const lock = planLockFor(path);
@@ -462,12 +462,12 @@ export function AppNav() {
       label: t("nav.scanner"),
       end: true,
     },
-    ...(raspberryPiHub.isEnabled && raspberryPiHub.entries.length > 0
+    ...(isSortersPageEnabled
       ? [
           {
-            to: RASPBERRY_PI_HUB_PATH,
-            icon: <IconCpu size={16} />,
-            label: t("nav.raspberryPis"),
+            to: SORTERS_OVERVIEW_PATH,
+            icon: <IconLayoutGrid size={16} />,
+            label: t("nav.sorters"),
           },
         ]
       : []),

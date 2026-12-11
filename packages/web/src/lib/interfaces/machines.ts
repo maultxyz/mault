@@ -1,4 +1,4 @@
-import type { MachineBinFill, MachineCommand, MachineStatus } from "@magic-vault/shared";
+import type { MachineBinFill, MachineCommand, MachinesPageEntry, MachineStatus } from "@magic-vault/shared";
 
 export interface MachinePanelProps {
   machine: MachineStatus;
@@ -15,7 +15,7 @@ export interface MachineCommandVariables {
 }
 
 export interface MachinePickerProps {
-  machines: MachineStatus[];
+  entries: MachinesPageEntry[];
   selectedMachineId: string;
   onSelectMachine: (machineId: string) => void;
 }

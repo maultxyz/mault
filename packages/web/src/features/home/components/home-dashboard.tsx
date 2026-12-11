@@ -27,19 +27,20 @@ import { PRICING_UPDATES_PATH } from "@/lib/constants/business";
 import { collectionViewPath } from "@/lib/constants/collections";
 import { HOME_CARD_OF_THE_DAY_TILE_CLASS } from "@/lib/constants/home";
 import { MOBILE_SCAN_PATH } from "@/lib/constants/nav";
-import { SCANNER_PATH, collectionReviewPath } from "@/lib/constants/scanner";
+import { SCANNER_PATH, SORTERS_OVERVIEW_PATH, collectionReviewPath } from "@/lib/constants/scanner";
 import { STATS_PATH } from "@/lib/constants/stats";
 import { TRADES_PATH, tradeOfferPath } from "@/lib/constants/trade-offers";
 import { ONE_DAY_MS } from "@/lib/constants/timing";
 import {
   cardPriceChangeInLatestUpdateOf,
+  linkedPiMachineId,
   RASPBERRY_PI_HUB_BUSY_STATUS_KEYS,
   raspberryPiHubStatus,
   valueChangeOf,
   type OrgOverviewCard,
 } from "@magic-vault/shared";
 import { useRaspberryPiHub } from "@/features/raspberry-pis/api/use-raspberry-pi-hub";
-import { raspberryPiPagePath } from "@/lib/constants/raspberry-pis";
+import { machinesPagePath } from "@/lib/constants/machines";
 import {
   IconAlbum,
   IconAlertTriangle,
@@ -178,7 +179,7 @@ export function HomeDashboard() {
                   tone={entry.statusKey === "attention" ? "warning" : "success"}
                   title={t(`raspberryPi.${entry.statusKey}`, { name: entry.host.name })}
                   description={t("raspberryPi.progress", { count: entry.host.scanState?.cardsScanned ?? 0 })}
-                  to={raspberryPiPagePath(entry.host.guid)}
+                  to={isMobile ? machinesPagePath(linkedPiMachineId(entry.host.guid)) : SORTERS_OVERVIEW_PATH}
                 />
               ))}
               {liveCollections.map(([guid, lock]) => (

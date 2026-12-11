@@ -443,7 +443,7 @@
       },
       "fleetHealth": {
         "label": "Flottenzustand",
-        "description": "Das Zustandspanel auf der Sortierer-Seite: Status, Karten seit der letzten Wartung, Alarmverlauf und Wartungsintervalle. Stau- und Offline-Alarme werden in jedem Fall weiter erfasst und gesendet."
+        "description": "Das Zustandspanel auf der Sortierer-Seite: Status, sortierte Karten und Alarmverlauf. Stau- und Offline-Alarme werden in jedem Fall weiter erfasst und gesendet."
       },
       "longShareLinks": {
         "label": "Längere Monitor-Links",
@@ -1150,7 +1150,11 @@
       },
       "sorterHub": {
         "name": "Raspberry-Pi-Übersicht",
-        "description": "Eine Geräteseite für jeden verknüpften Raspberry Pi mit Kamera, Fächern, Laufsteuerung und Lauf starten von jedem Gerät, dazu Zeilen auf der Startseite, während ein Pi sortiert. Maschinen listet verknüpfte Pis nicht mehr."
+        "description": "Verknüpfte Raspberry Pis erscheinen als Kacheln unter Sortierer und als Seiten unter Maschinen, mit Kamera, Fächern, Laufsteuerung und Lauf starten, dazu Zeilen auf der Startseite, während ein Pi sortiert."
+      },
+      "sortersPage": {
+        "name": "Sortierer-Seite",
+        "description": "Die Sortierer-Seite zeigt Sortierer, die Hilfe brauchen, zuerst und sagt, was zu tun ist, zeigt Preset, Anzahl im Lauf, Tempo und fast volle Fächer jedes Sortierers, listet nicht verbundene Sortierer kompakt mit Verbinden auf und fügt einen Eintrag Sortierer in der Seitenleiste hinzu. Auch Maschinen zeigt Sortierer, die Hilfe brauchen, zuerst."
       }
     }
   },

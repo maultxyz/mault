@@ -46,7 +46,7 @@
     "library": "Bibliothèque",
     "tradeOfferFrom": "Échange de {{name}}",
     "reservationFrom": "Réservation de {{name}}",
-    "raspberryPis": "Raspberry Pi"
+    "sorters": "Trieuses"
   },
   "alerts": {
     "dismiss": "Ignorer",

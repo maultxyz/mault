@@ -254,13 +254,12 @@
     },
     "fleet": {
       "title": "Alertes des trieuses",
-      "summary": "Soyez prévenu sur Discord ou par webhook quand une trieuse se bloque, passe hors ligne ou doit être entretenue.",
-      "body": "L'état des trieuses affiche pour chacune les cartes triées, sa dernière connexion et les cartes depuis son dernier entretien, avec un historique des blocages, erreurs, redémarrages, chargeurs vides et périodes hors ligne.",
+      "summary": "Soyez prévenu sur Discord ou par webhook quand une trieuse se bloque, rencontre une erreur ou passe hors ligne.",
+      "body": "L'état des trieuses affiche pour chacune les cartes triées et sa dernière connexion, avec un historique des blocages, erreurs, redémarrages, chargeurs vides et périodes hors ligne.",
       "steps": [
         "Ouvrez Tous les trieurs depuis le menu de la trieuse.",
-        "Dans État des trieuses, définissez un intervalle d'entretien pour chaque trieuse.",
-        "Choisissez un salon Erreurs et alertes dans Paramètres, Discord, et éventuellement un rôle à mentionner.",
-        "Après l'entretien d'une trieuse, appuyez sur Marquer comme entretenue."
+        "Consultez dans État des trieuses les derniers bourrages, erreurs et pertes de connexion.",
+        "Choisissez un salon Erreurs et alertes dans Paramètres, Discord, et éventuellement un rôle à mentionner."
       ]
     },
     "trades": {

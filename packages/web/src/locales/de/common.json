@@ -46,7 +46,7 @@
     "library": "Bibliothek",
     "tradeOfferFrom": "Tausch von {{name}}",
     "reservationFrom": "Reservierung von {{name}}",
-    "raspberryPis": "Raspberry Pis"
+    "sorters": "Sortierer"
   },
   "alerts": {
     "dismiss": "Verwerfen",

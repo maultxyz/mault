@@ -104,7 +104,6 @@ export interface RaspberryPiHubEntry {
 
 export interface RaspberryPiHubCardProps {
   entry: RaspberryPiHubEntry;
-  onStartRun: (host: PiHostSummary) => void;
 }
 
 export interface RaspberryPiScanControlsProps {
@@ -116,4 +115,8 @@ export interface RaspberryPiRunDialogProps {
   host: PiHostSummary;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+}
+
+export interface LinkedPiTileCameraProps {
+  machine: MachineStatus;
 }

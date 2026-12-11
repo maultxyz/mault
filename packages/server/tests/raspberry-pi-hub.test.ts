@@ -3,10 +3,15 @@ import { test } from "node:test";
 import {
   linkedPiHostGuidOfMachine,
   linkedPiMachineId,
+  cardsPerMinuteOf,
+  machinesPageEntries,
+  machinesPageEntriesNeedingYouFirst,
+  nearlyFullBinNumbers,
   piScanCardsPerMinute,
   piScanRunElapsedMs,
   raspberryPiHubStatus,
   raspberryPiRunFormSchema,
+  type MachineStatus,
   type PiHostSummary,
   type PiScanSessionState,
 } from "@magic-vault/shared";
@@ -80,4 +85,55 @@ test("run time leaves out pauses, and the rate waits for a full minute of sortin
 test("starting a run needs a collection", () => {
   assert.equal(raspberryPiRunFormSchema.safeParse({ collectionGuid: "", condition: "NM", autoFeed: true }).success, false);
   assert.equal(raspberryPiRunFormSchema.safeParse({ collectionGuid: "c", condition: "LP", autoFeed: false }).success, true);
+});
+
+test("Machines lists every linked Pi once, live or not, after the other machines", () => {
+  const station = { machineId: "station-1", name: "Desk" } as MachineStatus;
+  const livePi = { machineId: linkedPiMachineId("pi-1"), name: "Bench Pi" } as MachineStatus;
+  const benchPi = { guid: "pi-1", name: "Bench Pi" } as PiHostSummary;
+  const idlePi = { guid: "pi-2", name: "Shelf Pi" } as PiHostSummary;
+  assert.deepEqual(
+    machinesPageEntries([livePi, station], [benchPi, idlePi]).map((entry) => [entry.id, entry.machine?.name ?? null, entry.host?.guid ?? null]),
+    [
+      ["station-1", "Desk", null],
+      [linkedPiMachineId("pi-1"), "Bench Pi", "pi-1"],
+      [linkedPiMachineId("pi-2"), null, "pi-2"],
+    ],
+  );
+  assert.deepEqual(
+    machinesPageEntries([livePi, station], null).map((entry) => entry.id),
+    [linkedPiMachineId("pi-1"), "station-1"],
+  );
+});
+
+test("Machines puts sorters needing you first, then sorting, and unconnected Pis last", () => {
+  const idle = { machineId: "station-idle", name: "Idle", runState: "idle" } as MachineStatus;
+  const stuck = { machineId: "station-stuck", name: "Stuck", runState: "attention" } as MachineStatus;
+  const offlinePi = { guid: "pi-off", name: "Shelf Pi", connected: false, scanState: null, update: null } as PiHostSummary;
+  const sortingPi = {
+    guid: "pi-on",
+    name: "Bench Pi",
+    connected: true,
+    scanState: scanState({}),
+    update: null,
+  } as PiHostSummary;
+  const entries = machinesPageEntries([idle, stuck], [offlinePi, sortingPi]);
+  assert.deepEqual(
+    machinesPageEntriesNeedingYouFirst(entries).map((entry) => entry.name),
+    ["Stuck", "Bench Pi", "Idle", "Shelf Pi"],
+  );
+});
+
+test("nearly full bins are listed fullest first, ignoring bins without a capacity", () => {
+  assert.deepEqual(
+    nearlyFullBinNumbers([
+      { binNumber: 1, count: 90, capacity: 100, isCatchAll: false },
+      { binNumber: 2, count: 50, capacity: 100, isCatchAll: false },
+      { binNumber: 3, count: 98, capacity: 100, isCatchAll: false },
+      { binNumber: 4, count: 900, capacity: null, isCatchAll: true },
+    ]),
+    [3, 1],
+  );
+  assert.equal(cardsPerMinuteOf(30, 3 * 60_000), 10);
+  assert.equal(cardsPerMinuteOf(30, 59_000), null);
 });

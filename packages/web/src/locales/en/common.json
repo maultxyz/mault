@@ -46,7 +46,7 @@
     "library": "Library",
     "tradeOfferFrom": "Trade from {{name}}",
     "reservationFrom": "Reservation from {{name}}",
-    "raspberryPis": "Raspberry Pis"
+    "sorters": "Sorters"
   },
   "alerts": {
     "dismiss": "Dismiss",

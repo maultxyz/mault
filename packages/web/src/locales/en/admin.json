@@ -506,7 +506,7 @@
       },
       "fleetHealth": {
         "label": "Fleet health",
-        "description": "The sorter health panel on the Sorters page: status, cards since service, alert history and service intervals. Jam and offline alerts are still recorded and sent either way."
+        "description": "The sorter health panel on the Sorters page: status, cards sorted and alert history. Jam and offline alerts are still recorded and sent either way."
       },
       "longShareLinks": {
         "label": "Longer monitor links",
@@ -1150,7 +1150,11 @@
       },
       "sorterHub": {
         "name": "Raspberry Pi hub",
-        "description": "A device page for each linked Raspberry Pi with camera, bins, run controls and Start a run from any device, plus Home rows while a Pi sorts. Machines stops listing linked Pis."
+        "description": "Linked Raspberry Pis show as tiles on Sorters and as pages on Machines, with camera, bins, run controls and Start a run, plus Home rows while a Pi sorts."
+      },
+      "sortersPage": {
+        "name": "Sorters page",
+        "description": "The Sorters page puts sorters that need you first, with what to do, shows each sorter's preset, run count, speed and nearly full bins, lists unconnected sorters compactly with Connect, and adds a Sorters sidebar entry. Machines lists sorters needing you first too."
       }
     }
   },

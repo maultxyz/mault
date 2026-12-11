@@ -9,26 +9,24 @@ import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
 import { Surface } from "@/components/ui/surface";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
-import { useIsRaspberryPiHubEnabled } from "@/features/raspberry-pis/api/use-raspberry-pi-hub";
 import { RaspberryPiScanControls } from "@/features/raspberry-pis/components/raspberry-pi-scan-controls";
 import { RaspberryPiUpdateStatus } from "@/features/raspberry-pis/components/raspberry-pi-update-status";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { SPACING } from "@/lib/constants/theme";
-import { RASPBERRY_PI_PAGE_ROUTE, RASPBERRY_PI_RENAME_ROUTE, RASPBERRY_PI_STATUS_TONES } from "@/lib/constants/raspberry-pis";
+import { RASPBERRY_PI_RENAME_ROUTE, RASPBERRY_PI_STATUS_TONES } from "@/lib/constants/raspberry-pis";
 import { formatShortDate } from "@/lib/dates";
 import type { RaspberryPiCardProps } from "@/lib/interfaces/raspberry-pis";
 
 export function RaspberryPiCard({ host, canManage, onRemove }: RaspberryPiCardProps) {
   const { t, i18n } = useTranslation();
   const { data: collections = [] } = useQuery(collectionsQueryOptions(useActiveOrgId()));
-  const isHubEnabled = useIsRaspberryPiHubEnabled();
   const controls = piHostScanControls(host);
   const scanState = host.scanState;
   const statusLabel = t(`settings.raspberryPis.status.${controls.statusKey}`);
   const announcedStatus = useRef(statusLabel);
   const collectionName = (guid: string | null | undefined) =>
     collections.find((collection) => collection.guid === guid)?.name ?? "";
-  const showsProgress = !isHubEnabled && !!scanState && controls.statusKey !== "offline" && controls.statusKey !== "idle";
+  const showsProgress = !!scanState && controls.statusKey !== "offline" && controls.statusKey !== "idle";
 
   useEffect(() => {
     if (announcedStatus.current === statusLabel) return;
@@ -88,16 +86,7 @@ export function RaspberryPiCard({ host, canManage, onRemove }: RaspberryPiCardPr
           </View>
         ) : null}
 
-        {isHubEnabled ? (
-          <Button
-            variant="secondary"
-            icon="chevron"
-            label={t("settings.raspberryPis.open")}
-            onPress={() => router.push({ pathname: RASPBERRY_PI_PAGE_ROUTE, params: { hostGuid: host.guid } })}
-          />
-        ) : (
-          <RaspberryPiScanControls host={host} />
-        )}
+        <RaspberryPiScanControls host={host} />
 
         {canManage ? (
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}>

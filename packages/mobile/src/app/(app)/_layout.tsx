@@ -75,8 +75,6 @@ export default function AppLayout() {
           <Stack.Screen name="rules/fill" />
           <Stack.Screen name="stats" />
           <Stack.Screen name="machines" />
-          <Stack.Screen name="raspberry-pis/index" />
-          <Stack.Screen name="raspberry-pis/[hostGuid]" />
           <Stack.Screen name="raspberry-pi-run" options={sheetOptions} />
           <Stack.Screen name="whats-new" />
           <Stack.Screen name="validate-matches" />

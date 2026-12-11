@@ -27,8 +27,6 @@ import { ADMIN_PATH } from "@/lib/constants/admin";
 import { useRole } from "@/hooks/use-role";
 import { STATS_PATH } from "@/lib/constants/stats";
 import { MACHINES_ROUTE_PATH } from "@/lib/constants/machines";
-import { RASPBERRY_PI_HUB_PATH } from "@/lib/constants/raspberry-pis";
-import { useRaspberryPiHub } from "@/features/raspberry-pis/api/use-raspberry-pi-hub";
 import { SORTING_RULES_PATH } from "@/lib/constants/bins";
 import { INTAKE_PATH } from "@/lib/constants/business";
 import type { SupportedLanguage } from "@/lib/interfaces/languages";
@@ -36,7 +34,6 @@ import type { ThemeOption } from "@/lib/interfaces/nav";
 import { cn } from "@/lib/utils";
 import {
   IconActivityHeartbeat,
-  IconCpu,
   IconArrowsSplit2,
   IconDatabaseCog,
   IconCash,
@@ -75,7 +72,6 @@ export default function MePage() {
   const hasBusinessTools = useHasBusinessTools();
   const publicProfileUrl = usePublishedOrgProfileUrl();
   const isSetupGuideEnabled = useFeatureFlag("mobileSetupGuide");
-  const raspberryPiHub = useRaspberryPiHub();
 
   if (!isMobile) return <Navigate to={SETTINGS_PATHS.root} replace />;
 
@@ -149,9 +145,6 @@ export default function MePage() {
               label={t("nav.stats")}
               to={STATS_PATH}
             />
-            {raspberryPiHub.isEnabled && raspberryPiHub.entries.length > 0 && (
-              <MobileListRow icon={<IconCpu />} label={t("nav.raspberryPis")} to={RASPBERRY_PI_HUB_PATH} />
-            )}
             <MobileListRow
               icon={<IconDeviceDesktopAnalytics />}
               label={t("nav.machines")}

@@ -220,8 +220,7 @@
       "linked": "{{name}} est associé.",
       "done": "Terminé"
     },
-    "startRun": "Lancer un tri",
-    "open": "Ouvrir"
+    "startRun": "Lancer un tri"
   },
   "timing": {
     "heading": "Diagnostic des durées de scan",

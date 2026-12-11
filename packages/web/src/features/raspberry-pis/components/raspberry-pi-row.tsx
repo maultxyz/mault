@@ -1,27 +1,23 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useCollections } from "@/features/collections/api/use-collections";
-import { useIsRaspberryPiHubEnabled } from "@/features/raspberry-pis/api/use-raspberry-pi-hub";
 import { RaspberryPiScanControls } from "@/features/raspberry-pis/components/raspberry-pi-scan-controls";
 import { RaspberryPiUpdateStatus } from "@/features/raspberry-pis/components/raspberry-pi-update-status";
 import { formatShortDate } from "@/lib/format";
-import { RASPBERRY_PI_STATUS_BADGE_VARIANTS, raspberryPiPagePath } from "@/lib/constants/raspberry-pis";
+import { RASPBERRY_PI_STATUS_BADGE_VARIANTS } from "@/lib/constants/raspberry-pis";
 import type { RaspberryPiRowProps } from "@/lib/interfaces/raspberry-pis";
 import { piHostScanControls } from "@magic-vault/shared";
-import { IconChevronRight, IconCpu } from "@tabler/icons-react";
+import { IconCpu } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
 
 export function RaspberryPiRow({ host, canManage, onRemove, onRename }: RaspberryPiRowProps) {
   const { t } = useTranslation("settings");
   const { collections } = useCollections();
-  const isHubEnabled = useIsRaspberryPiHubEnabled();
   const controls = piHostScanControls(host);
   const scanState = host.scanState;
   const collectionName = (guid: string | null | undefined) =>
     collections.find((collection) => collection.guid === guid)?.name ?? "";
-  const showsProgress =
-    !isHubEnabled && !!scanState && controls.statusKey !== "offline" && controls.statusKey !== "idle";
+  const showsProgress = !!scanState && controls.statusKey !== "offline" && controls.statusKey !== "idle";
 
   return (
     <div className="flex flex-col gap-3 px-3 py-2.5 text-sm md:gap-2">
@@ -67,26 +63,18 @@ export function RaspberryPiRow({ host, canManage, onRemove, onRename }: Raspberr
         </div>
       )}
 
-      {!isHubEnabled && <RaspberryPiScanControls host={host} />}
+      <RaspberryPiScanControls host={host} />
 
-      <div className="flex flex-wrap gap-1.5 empty:hidden">
-        {isHubEnabled && (
-          <Button variant="outline" nativeButton={false} render={<Link to={raspberryPiPagePath(host.guid)} />}>
-            {t("raspberryPis.open")}
-            <IconChevronRight />
+      {canManage && (
+        <div className="flex flex-wrap gap-1.5">
+          <Button type="button" variant="ghost" onClick={() => onRename(host)}>
+            {t("raspberryPis.rename")}
           </Button>
-        )}
-        {canManage && (
-          <>
-            <Button type="button" variant="ghost" onClick={() => onRename(host)}>
-              {t("raspberryPis.rename")}
-            </Button>
-            <Button type="button" variant="ghost" onClick={() => onRemove(host)}>
-              {t("raspberryPis.remove")}
-            </Button>
-          </>
-        )}
-      </div>
+          <Button type="button" variant="ghost" onClick={() => onRemove(host)}>
+            {t("raspberryPis.remove")}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

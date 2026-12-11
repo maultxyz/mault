@@ -443,7 +443,7 @@
       },
       "fleetHealth": {
         "label": "Santé du parc",
-        "description": "Le panneau de santé de la page Trieuses : état, cartes depuis le dernier entretien, historique des alertes et intervalles d'entretien. Les alertes de bourrage et de déconnexion restent enregistrées et envoyées dans tous les cas."
+        "description": "Le panneau de santé de la page Trieuses : état, cartes triées et historique des alertes. Les alertes de bourrage et de déconnexion restent enregistrées et envoyées dans tous les cas."
       },
       "longShareLinks": {
         "label": "Liens de suivi plus longs",
@@ -1150,7 +1150,11 @@
       },
       "sorterHub": {
         "name": "Espace Raspberry Pi",
-        "description": "Une page par Raspberry Pi associé avec caméra, bacs, commandes et Lancer un tri depuis n'importe quel appareil, plus des lignes sur l'accueil pendant un tri. Machines n'affiche plus les Pi associés."
+        "description": "Les Raspberry Pi liés apparaissent en tuiles sur Trieuses et en pages sur Machines, avec caméra, bacs, commandes et Lancer un tri, plus des lignes sur l'accueil pendant qu'un Pi trie."
+      },
+      "sortersPage": {
+        "name": "Page Trieuses",
+        "description": "La page Trieuses affiche d'abord les trieuses qui ont besoin de vous, avec ce qu'il faut faire, montre le préréglage, le nombre de cartes du tri, la vitesse et les bacs presque pleins de chaque trieuse, liste les trieuses non connectées de façon compacte avec Connecter et ajoute une entrée Trieuses dans la barre latérale. Machines affiche aussi d'abord les trieuses qui ont besoin de vous."
       }
     }
   },

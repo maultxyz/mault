@@ -1,6 +1,12 @@
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { StationStatusDot } from "@/features/scanner/components/station-status-dot";
 import {
   COLLECTION_TILE_CLASS,
@@ -13,7 +19,8 @@ import {
 } from "@/lib/constants/scanner";
 import type { StationOverviewCardProps } from "@/lib/interfaces/stations";
 import { cn } from "@/lib/utils";
-import { IconAlertTriangle } from "@tabler/icons-react";
+import { nearlyFullBinNumbers } from "@magic-vault/shared";
+import { IconAlertTriangle, IconDots } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 export function StationOverviewCard({
@@ -25,19 +32,41 @@ export function StationOverviewCard({
   totalCount,
   sessionScanCount = 0,
   attentionLabel,
+  attentionHelp,
+  statusLabel,
+  presetName,
+  cardsPerMinute,
+  binFill,
+  showsRunDetails = false,
   onOpen,
   openLabel,
   action,
+  menu,
   selected = false,
   onToggleSelect,
 }: StationOverviewCardProps) {
-  const { t } = useTranslation("scanner");
-  const statusLabel = {
+  const { t, i18n } = useTranslation("scanner");
+  const defaultStatusLabel = {
     sorting: t("scannerPip.sorting"),
     paused: t("scannerPip.paused"),
+    ready: t("stations.overview.ready"),
     attention: t("stations.attention.needsAttention"),
     offline: t("stations.overview.offline"),
   }[status];
+  const nearlyFullBins = showsRunDetails ? nearlyFullBinNumbers(binFill) : [];
+  const runDetails = showsRunDetails
+    ? [
+        presetName,
+        sessionScanCount > 0
+          ? t("stations.overview.sessionCount", { count: sessionScanCount })
+          : t("cardCount", { count: totalCount }),
+        cardsPerMinute == null
+          ? null
+          : t("stations.overview.cardsPerMinute", {
+              rate: new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(cardsPerMinute),
+            }),
+      ].filter((detail): detail is string => !!detail)
+    : null;
 
   const cameraArea = (
     <div className="relative aspect-[3/4] overflow-hidden bg-black">
@@ -91,7 +120,7 @@ export function StationOverviewCard({
             className="shadow-sm"
           >
             <StationStatusDot status={status} />
-            {statusLabel}
+            {statusLabel ?? defaultStatusLabel}
           </Badge>
         </div>
         <Badge
@@ -101,26 +130,64 @@ export function StationOverviewCard({
           {collectionName ?? t("scannerPip.noCollection")}
         </Badge>
       </div>
-      <div className="flex items-center gap-3 border-t p-3">
-        <div className="min-w-0 flex-1">
-          {onOpen ? (
-            <button
-              type="button"
-              onClick={onOpen}
-              className="block max-w-full truncate rounded-sm text-left text-sm font-semibold hover:underline"
-            >
-              {name}
-            </button>
-          ) : (
-            <p className="truncate text-sm font-semibold">{name}</p>
+      <div className="flex flex-col gap-2 border-t p-3">
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            {onOpen ? (
+              <button
+                type="button"
+                onClick={onOpen}
+                className="block max-w-full truncate rounded-sm text-left text-sm font-semibold hover:underline"
+              >
+                {name}
+              </button>
+            ) : (
+              <p className="truncate text-sm font-semibold">{name}</p>
+            )}
+            <p className="truncate text-xs tabular-nums text-foreground/70">
+              {runDetails
+                ? runDetails.join(" · ")
+                : `${t("cardCount", { count: totalCount })}${
+                    sessionScanCount > 0
+                      ? ` · ${t("stations.overview.sessionCount", { count: sessionScanCount })}`
+                      : ""
+                  }`}
+            </p>
+          </div>
+          {(action || menu) && (
+            <ButtonGroup className="shrink-0">
+              {action}
+              {menu && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        size="icon"
+                        variant="outline"
+                        aria-label={t("stations.overview.moreActions", { name })}
+                      />
+                    }
+                  >
+                    <IconDots />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">{menu}</DropdownMenuContent>
+                </DropdownMenu>
+              )}
+            </ButtonGroup>
           )}
-          <p className="truncate text-xs tabular-nums text-foreground/70">
-            {t("cardCount", { count: totalCount })}
-            {sessionScanCount > 0 &&
-              ` · ${t("stations.overview.sessionCount", { count: sessionScanCount })}`}
-          </p>
         </div>
-        {action && <ButtonGroup className="shrink-0">{action}</ButtonGroup>}
+        {attentionLabel && attentionHelp && (
+          <p className="text-xs text-foreground/70">{attentionHelp}</p>
+        )}
+        {nearlyFullBins.length > 0 && (
+          <p className="flex items-center gap-1.5 text-xs font-medium text-warning-foreground">
+            <IconAlertTriangle aria-hidden className="size-3.5 shrink-0" />
+            {t("stations.overview.binsNearlyFull", {
+              count: nearlyFullBins.length,
+              bins: nearlyFullBins.join(", "),
+            })}
+          </p>
+        )}
       </div>
     </article>
   );

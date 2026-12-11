@@ -372,10 +372,11 @@ export const STANDALONE_DOCUMENT_FEED_STATUSES: readonly ScannerStatus[] = [
 
 export const STATION_STATUS_BADGE_VARIANTS: Record<
   StationStatus,
-  "success" | "warning" | "destructive" | "outline"
+  "success" | "warning" | "destructive" | "outline" | "secondary"
 > = {
   sorting: "success",
   paused: "warning",
+  ready: "secondary",
   attention: "destructive",
   offline: "outline",
 };
@@ -403,6 +404,14 @@ export const STATION_ATTENTION_FIXES: Record<
   scannerError: "openSorter",
   emergencyStopped: "openSorter",
 };
+
+export const SORTER_TILE_PRIORITY = {
+  attention: 0,
+  sorting: 1,
+  paused: 2,
+  ready: 3,
+  offline: 4,
+} as const satisfies Record<StationStatus, number>;
 
 export const STATION_TILE_ATTENTION_CLASS =
   "border-destructive ring-1 ring-destructive";

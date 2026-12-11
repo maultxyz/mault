@@ -91,9 +91,6 @@
     "orderSortExtraCopy": "Exemplaire en trop de {{name}}. Vérifiez le bac {{bins}}"
   },
   "hub": {
-    "title": "Raspberry Pi",
-    "description": "Surveillez, lancez et arrêtez vos trieuses associées où que vous soyez.",
-    "loadFailed": "Impossible de charger vos Raspberry Pi.",
     "status": {
       "offline": "Hors ligne",
       "updating": "Mise à jour",
@@ -106,18 +103,9 @@
     "offlineHint": "Vérifiez son alimentation et son réseau.",
     "idleHint": "Prête pour un tri.",
     "cardsPerMinute": "{{rate}} cartes/min",
-    "open": "Ouvrir {{name}}",
-    "runHeading": "Tri",
-    "deviceHeading": "Appareil",
     "manage": "Renommer ou retirer",
     "cameraOffline": "La caméra s'affiche dès que le Pi est de nouveau en ligne",
-    "empty": {
-      "title": "Aucun Raspberry Pi",
-      "description": "Associez un Raspberry Pi pour le surveiller et le piloter ici.",
-      "action": "Configurer un Raspberry Pi"
-    },
     "run": {
-      "open": "Lancer un tri",
       "title": "Lancer un tri sur {{name}}",
       "description": "Le Pi charge et trie les cartes tout seul. Vous pouvez le suivre et l'arrêter d'ici.",
       "start": "Lancer",

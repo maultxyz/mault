@@ -104,7 +104,7 @@ export async function recordDeviceSorted(
             ),
         ]
       : [];
-    const [row] = await db
+    await db
       .with(...recordedMatchedScans)
       .update(devices)
       .set({
@@ -117,41 +117,7 @@ export async function recordDeviceSorted(
           eq(devices.orgId, orgId),
           eq(devices.isDeleted, false),
         ),
-      )
-      .returning({
-        id: devices.id,
-        guid: devices.guid,
-        name: devices.name,
-        cardsSorted: devices.cardsSorted,
-        cardsAtLastService: devices.cardsAtLastService,
-        maintenanceIntervalCards: devices.maintenanceIntervalCards,
-        maintenanceAlertSentAt: devices.maintenanceAlertSentAt,
-      });
-    if (
-      !row?.maintenanceIntervalCards ||
-      row.maintenanceAlertSentAt ||
-      row.cardsSorted - row.cardsAtLastService < row.maintenanceIntervalCards
-    ) {
-      return;
-    }
-    const [claimed] = await db
-      .update(devices)
-      .set({ maintenanceAlertSentAt: new Date() })
-      .where(
-        and(
-          eq(devices.id, row.id),
-          sql`${devices.maintenanceAlertSentAt} IS NULL`,
-        ),
-      )
-      .returning({ id: devices.id });
-    if (!claimed) return;
-    await raiseDeviceAlert({
-      orgId,
-      deviceGuid: row.guid,
-      type: "maintenance",
-      title: "Service Due",
-      description: `${row.cardsSorted - row.cardsAtLastService} cards sorted since the last service (interval ${row.maintenanceIntervalCards}). Clean the rollers, check the paddles and mark it serviced on the Sorters page.`,
-    });
+      );
   } catch (err) {
     console.error("[device-alerts] Failed to count sorted card:", err);
   }

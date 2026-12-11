@@ -1,12 +1,5 @@
 {
   "rollerCleaning": {
-    "servicePrompt": {
-      "title": "{{name}} als gewartet markieren?",
-      "description": "Damit wird die Wartungserinnerung unter Zustand der Sortierer zurückgesetzt und die Kartenzählung beginnt ab jetzt neu.",
-      "confirm": "Als gewartet markieren",
-      "cancel": "Nicht jetzt",
-      "serviced": "Wartung erfasst"
-    },
     "start": "Rollen reinigen",
     "stop": "Rollen stoppen",
     "activeTitle": "Die Rollen drehen sich",

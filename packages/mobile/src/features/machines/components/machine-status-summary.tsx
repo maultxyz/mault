@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { Callout } from "@/components/ui/callout";
 import { useMachineLabels } from "@/features/machines/api/use-machine-labels";
+import { useSorterAttentionHelp } from "@/features/machines/api/use-sorter-attention-help";
 import { useTheme } from "@/hooks/use-theme";
 import { MACHINE_STATUS_DOT_SIZE } from "@/lib/constants/machines";
 import { RADIUS, SPACING } from "@/lib/constants/theme";
@@ -21,6 +22,7 @@ export function MachineStatusSummary({ machine }: MachinePanelProps) {
   const { t } = useTranslation();
   const colors = useTheme();
   const { statusLabel } = useMachineLabels();
+  const attentionHelp = useSorterAttentionHelp();
   const isStale = isMachineStatusStale(machine, Date.now());
   const summary = [
     t(`machines.runState.${machine.runState}`),
@@ -57,7 +59,7 @@ export function MachineStatusSummary({ machine }: MachinePanelProps) {
         ].join(" · ")}
       </AppText>
       {machine.attention ? (
-        <Callout tone="destructive" title={statusLabel(machine)} description={machine.attention.detail} />
+        <Callout tone="destructive" title={statusLabel(machine)} description={attentionHelp(machine.attention)} />
       ) : null}
     </View>
   );

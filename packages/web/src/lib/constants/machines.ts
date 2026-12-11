@@ -1,4 +1,9 @@
 export const MACHINES_ROUTE_PATH = "/app/machines";
+export const MACHINES_SELECTED_MACHINE_PARAM = "machine";
+
+export function machinesPagePath(machineId: string): string {
+  return `${MACHINES_ROUTE_PATH}?${MACHINES_SELECTED_MACHINE_PARAM}=${encodeURIComponent(machineId)}`;
+}
 export const STATION_MACHINE_ID_PREFIX = "station-";
 export const MACHINE_ID_UNSAFE_CHARACTERS = /[^A-Za-z0-9:_-]/g;
 export const MACHINE_RECENT_CARDS_COUNT = 5;

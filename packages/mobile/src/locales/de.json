@@ -2327,13 +2327,6 @@
   },
   "calibration": {
     "rollerCleaning": {
-      "servicePrompt": {
-        "title": "{{name}} als gewartet markieren?",
-        "description": "Damit wird die Wartungserinnerung unter Zustand der Sortierer zurückgesetzt und die Kartenzählung beginnt ab jetzt neu.",
-        "confirm": "Als gewartet markieren",
-        "cancel": "Nicht jetzt",
-        "failed": "Die Wartung konnte nicht erfasst werden. Versuch es noch einmal."
-      },
       "start": "Rollen reinigen",
       "stop": "Rollen stoppen",
       "activeTitle": "Die Rollen drehen sich",
@@ -3219,7 +3212,7 @@
           "stored": "Ein Fach wurde in einen Lagerort einsortiert. Enthält Box und Position jeder Karte."
         },
         "sorter": {
-          "alert": "Ein Sortierer hatte einen Stau oder Fehler, wurde neu gestartet, hat die Verbindung verloren oder braucht eine Wartung."
+          "alert": "Ein Sortierer hatte einen Stau oder Fehler, wurde neu gestartet oder hat die Verbindung verloren."
         }
       },
       "empty": "Noch keine Webhooks.",
@@ -4091,8 +4084,7 @@
         "linked": "{{name}} ist verknüpft.",
         "done": "Fertig"
       },
-      "startRun": "Lauf starten",
-      "open": "Öffnen"
+      "startRun": "Lauf starten"
     },
     "timing": {
       "heading": "Scan-Zeitdiagnose",
@@ -4771,7 +4763,7 @@
         },
         "fleetHealth": {
           "label": "Flottenzustand",
-          "description": "Das Zustandspanel auf der Sortierer-Seite: Status, Karten seit der letzten Wartung, Alarmverlauf und Wartungsintervalle. Stau- und Offline-Alarme werden in jedem Fall weiter erfasst und gesendet."
+          "description": "Das Zustandspanel auf der Sortierer-Seite: Status, sortierte Karten und Alarmverlauf. Stau- und Offline-Alarme werden in jedem Fall weiter erfasst und gesendet."
         },
         "longShareLinks": {
           "label": "Längere Monitor-Links",
@@ -6646,12 +6638,29 @@
       "sorterLimit": "Sortiererlimit erreicht",
       "collectionLocked": "Die Sammlung ist gesperrt",
       "scannerError": "Kamerafehler",
-      "emergencyStopped": "Not-Stopp"
+      "emergencyStopped": "Not-Stopp",
+      "howToFix": {
+        "jam": "Öffne das Modul, entferne die feststeckende Karte und setze dann fort.",
+        "hopperEmpty": "Lege weitere Karten in den Einzug und setze dann fort.",
+        "feederError": "Prüfe, ob die Karten flach im Einzug liegen und sich das Einzugsrad frei dreht, und setze dann fort.",
+        "noCardDetected": "Prüfe, ob Karten im Einzug liegen und nichts den Weg zur Kamera blockiert, und setze dann fort.",
+        "cardStuckInModuleOne": "Nimm die Karte aus Modul 1 und setze dann fort.",
+        "sorterNotResponding": "Prüfe die Stromversorgung des Sortierers und seine Kabel- oder Bluetooth-Verbindung und setze dann fort.",
+        "routingFailed": "Finde die Stelle, an der die Karte stehen geblieben ist, lege sie von Hand ins richtige Fach und setze dann fort.",
+        "binLimit": "Leere das volle Fach und setze dann fort.",
+        "binsFull": "Leere die vollen Fächer und setze dann fort.",
+        "packsComplete": "Alle Packs sind fertig. Nimm die Packs heraus, um die nächsten zu beginnen.",
+        "orderSortNotOnList": "Nimm diese Karte aus dem Fach, lege sie beiseite und setze dann fort.",
+        "orderSortExtraCopy": "Nimm die zusätzliche Kopie aus dem Fach und setze dann fort.",
+        "saveFailed": "Prüfe die Internetverbindung und setze dann fort.",
+        "scanLimit": "Das heutige Scanlimit ist erreicht. Morgen kann weiter sortiert werden.",
+        "sorterLimit": "Trenne einen anderen Sortierer, um mit diesem weiterzusortieren.",
+        "collectionLocked": "Ein anderes Gerät scannt in diese Sammlung. Stoppe es dort oder wähle eine andere Sammlung.",
+        "scannerError": "Behebe, was die Meldung sagt, und setze dann fort. Wenn es wieder passiert, prüfe die Kameraverbindung.",
+        "emergencyStopped": "Stelle sicher, dass nichts im Sortierer feststeckt, und setze dann den Not-Stopp zurück."
+      }
     },
     "hub": {
-      "title": "Raspberry Pis",
-      "description": "Verknüpfte Sortierer von überall beobachten, starten und stoppen.",
-      "loadFailed": "Deine Raspberry Pis konnten nicht geladen werden.",
       "status": {
         "offline": "Offline",
         "updating": "Wird aktualisiert",
@@ -6665,17 +6674,8 @@
       "idleHint": "Bereit für einen Lauf.",
       "cardsPerMinute": "{{rate}} Karten/Min.",
       "open": "{{name}} öffnen",
-      "runHeading": "Lauf",
-      "deviceHeading": "Gerät",
-      "manage": "Umbenennen oder entfernen",
       "cameraOffline": "Die Kamera erscheint, sobald der Pi wieder online ist",
-      "empty": {
-        "title": "Noch keine Raspberry Pis",
-        "description": "Verknüpfe einen Raspberry Pi, um ihn hier zu beobachten und zu steuern.",
-        "action": "Raspberry Pi einrichten"
-      },
       "run": {
-        "open": "Lauf starten",
         "title": "Lauf auf {{name}} starten",
         "description": "Der Pi zieht und sortiert Karten selbstständig ein. Du kannst ihn von hier aus beobachten und stoppen.",
         "start": "Starten",

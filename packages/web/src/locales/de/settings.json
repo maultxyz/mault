@@ -220,8 +220,7 @@
       "linked": "{{name}} ist verknüpft.",
       "done": "Fertig"
     },
-    "startRun": "Lauf starten",
-    "open": "Öffnen"
+    "startRun": "Lauf starten"
   },
   "timing": {
     "heading": "Scan-Zeitdiagnose",

@@ -7,7 +7,7 @@ import type {
   PI_LINK_SCAN_ACTIONS,
   RASPBERRY_PI_HUB_STATUS_KEYS,
 } from "../constants/pi-link.constant";
-import type { MachineStatusInput } from "./machine-status.interface";
+import type { MachineStatus, MachineStatusInput } from "./machine-status.interface";
 import type { BillingStatus } from "./plans.interface";
 import type { PiUpdateStatus } from "./pi-update.interface";
 import type { PiScanSessionState } from "./pi-scan.interface";
@@ -62,6 +62,13 @@ export type PiHostScanAction = "pause" | "resume" | "emergency-stop" | "feed";
 export type PiHostScanSessionSubpath = PiHostScanAction | "settings";
 
 export type RaspberryPiHubStatusKey = (typeof RASPBERRY_PI_HUB_STATUS_KEYS)[number];
+
+export interface MachinesPageEntry {
+  id: string;
+  name: string;
+  machine: MachineStatus | null;
+  host: PiHostSummary | null;
+}
 
 export interface PiHostScanControls {
   statusKey: PiHostScanStatusKey;

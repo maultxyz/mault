@@ -91,9 +91,6 @@
     "orderSortExtraCopy": "Zusätzliche Kopie von {{name}}. Prüfe Fach {{bins}}"
   },
   "hub": {
-    "title": "Raspberry Pis",
-    "description": "Verknüpfte Sortierer von überall beobachten, starten und stoppen.",
-    "loadFailed": "Deine Raspberry Pis konnten nicht geladen werden.",
     "status": {
       "offline": "Offline",
       "updating": "Wird aktualisiert",
@@ -106,18 +103,9 @@
     "offlineHint": "Prüfe Stromversorgung und Netzwerk.",
     "idleHint": "Bereit für einen Lauf.",
     "cardsPerMinute": "{{rate}} Karten/Min.",
-    "open": "{{name}} öffnen",
-    "runHeading": "Lauf",
-    "deviceHeading": "Gerät",
     "manage": "Umbenennen oder entfernen",
     "cameraOffline": "Die Kamera erscheint, sobald der Pi wieder online ist",
-    "empty": {
-      "title": "Noch keine Raspberry Pis",
-      "description": "Verknüpfe einen Raspberry Pi, um ihn hier zu beobachten und zu steuern.",
-      "action": "Raspberry Pi einrichten"
-    },
     "run": {
-      "open": "Lauf starten",
       "title": "Lauf auf {{name}} starten",
       "description": "Der Pi zieht und sortiert Karten selbstständig ein. Du kannst ihn von hier aus beobachten und stoppen.",
       "start": "Starten",

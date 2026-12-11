@@ -156,7 +156,7 @@
         "stored": "A bin was put away into a storage location. Includes each card's box and position."
       },
       "sorter": {
-        "alert": "A sorter jammed, errored, restarted, lost its connection or is due for service."
+        "alert": "A sorter jammed, errored, restarted or lost its connection."
       }
     },
     "empty": "No webhooks yet.",

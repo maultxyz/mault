@@ -11,8 +11,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useCalibrationPage } from "@/features/calibration/api/use-calibration-page";
 import { useRollerCleaning } from "@/features/calibration/api/use-roller-cleaning";
-import { RollerCleaningServiceDialog } from "@/features/calibration/components/roller-cleaning-service-dialog";
-import { useBilling } from "@/features/billing/api/use-billing";
 import { useSetupWizard } from "@/features/calibration/api/use-setup-wizard";
 import { useRole } from "@/hooks/use-role";
 import { useImpersonation } from "@/hooks/use-impersonation";
@@ -39,7 +37,7 @@ import {
   IconSpray,
   IconUpload,
 } from "@tabler/icons-react";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Outlet,
@@ -142,12 +140,6 @@ export default function CalibrateLayout() {
       !isImpersonating,
     feederSpeedValue,
   );
-  const { billing } = useBilling();
-  const [isServicePromptOpen, setIsServicePromptOpen] = useState(false);
-  const finishCleaningRollers = () => {
-    stopCleaningRollers();
-    if (billing?.fleetHealth === true && device) setIsServicePromptOpen(true);
-  };
   const sorterSelect =
     !isMobile && !piSorter && !isConnected && !isLinkedPiLocalSession ? (
       <CalibrationSorterSelect isDisabled={isOfflineCalibration} />
@@ -274,7 +266,7 @@ export default function CalibrateLayout() {
                     }
                     onClick={
                       isCleaningRollers
-                        ? finishCleaningRollers
+                        ? stopCleaningRollers
                         : () => void startCleaningRollers()
                     }
                   >
@@ -390,15 +382,6 @@ export default function CalibrateLayout() {
             </div>
           </SettingsSectionLayoutContext>
         </div>
-
-        {device && (
-          <RollerCleaningServiceDialog
-            open={isServicePromptOpen}
-            onOpenChange={setIsServicePromptOpen}
-            deviceGuid={device.guid}
-            deviceName={device.name}
-          />
-        )}
 
         <StaleDeviceDialog
           open={staleDialogOpen}

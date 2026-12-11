@@ -14,7 +14,6 @@ vi.mock("@/features/collections/api/use-collections", () => ({
 
 vi.mock("@/hooks/use-is-mobile", () => ({ useIsMobile: () => false }));
 
-vi.mock("@/features/raspberry-pis/api/use-raspberry-pi-hub", () => ({ useIsRaspberryPiHubEnabled: () => false }));
 
 const updateMutate = vi.fn();
 

@@ -33,7 +33,6 @@ import type {
   BuyPerformance,
   CardAcquisitionCost,
   CardAcquisitionCostInput,
-  DeviceMaintenanceInput,
   FleetHealth,
   FulfilmentOrder,
   FulfilmentOrderDetail,
@@ -711,17 +710,6 @@ export const fleetQueryOptions = (orgId: string | undefined) =>
     enabled: !!orgId,
     refetchInterval: FLEET_REFETCH_MS,
   });
-
-export function setDeviceMaintenance(
-  guid: string,
-  input: DeviceMaintenanceInput,
-) {
-  return apiPut<Result<null>>(`/api/business/fleet/${guid}/maintenance`, input);
-}
-
-export function markDeviceServiced(guid: string) {
-  return apiPost<Result<null>>(`/api/business/fleet/${guid}/serviced`);
-}
 
 export const priceLabelCardsQueryOptions = (
   orgId: string | undefined,

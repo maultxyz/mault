@@ -18,9 +18,11 @@ import type {
   PiHostUpdateControls,
   PiHostStatusEvent,
   PiHostSummary,
+  MachinesPageEntry,
   RaspberryPiHubStatusKey,
 } from "./interfaces/pi-link.interface";
-import type { MachineStatusInput } from "./interfaces/machine-status.interface";
+import type { MachineRunState, MachineStatus, MachineStatusInput } from "./interfaces/machine-status.interface";
+import { cardsPerMinuteOf } from "./machine-status";
 import type { PiScanSessionState } from "./interfaces/pi-scan.interface";
 
 export function piHostScanSessionPath(hostGuid: string, action?: PiHostScanSessionSubpath): string {
@@ -127,6 +129,55 @@ export function linkedPiHostGuidOfMachine(machineId: string): string | null {
   return machineId.startsWith(PI_LINK_MACHINE_ID_PREFIX) ? machineId.slice(PI_LINK_MACHINE_ID_PREFIX.length) : null;
 }
 
+const MACHINE_RUN_STATE_PRIORITY: Record<MachineRunState, number> = {
+  attention: 0,
+  running: 1,
+  paused: 2,
+  idle: 3,
+  stopped: 3,
+};
+
+const RASPBERRY_PI_HUB_STATUS_PRIORITY: Record<RaspberryPiHubStatusKey, number> = {
+  attention: 0,
+  sorting: 1,
+  stopping: 2,
+  paused: 2,
+  updating: 3,
+  idle: 3,
+  offline: 4,
+};
+
+export function machinesPageEntryPriority(entry: MachinesPageEntry): number {
+  if (entry.host) return RASPBERRY_PI_HUB_STATUS_PRIORITY[raspberryPiHubStatus(entry.host, entry.machine)];
+  return entry.machine ? MACHINE_RUN_STATE_PRIORITY[entry.machine.runState] : MACHINE_RUN_STATE_PRIORITY.idle;
+}
+
+export function machinesPageEntriesNeedingYouFirst(entries: readonly MachinesPageEntry[]): MachinesPageEntry[] {
+  return entries
+    .map((entry, index) => ({ entry, index, priority: machinesPageEntryPriority(entry) }))
+    .sort((a, b) => a.priority - b.priority || a.index - b.index)
+    .map(({ entry }) => entry);
+}
+
+export function machinesPageEntries(
+  machines: readonly MachineStatus[],
+  linkedPis: readonly PiHostSummary[] | null,
+): MachinesPageEntry[] {
+  const machineEntries = machines
+    .filter((machine) => !linkedPis || !linkedPiHostGuidOfMachine(machine.machineId))
+    .map((machine) => ({ id: machine.machineId, name: machine.name, machine, host: null }));
+  const linkedPiEntries = (linkedPis ?? []).map((host) => {
+    const id = linkedPiMachineId(host.guid);
+    return {
+      id,
+      name: host.name,
+      machine: machines.find((machine) => machine.machineId === id) ?? null,
+      host,
+    };
+  });
+  return [...machineEntries, ...linkedPiEntries];
+}
+
 export function raspberryPiHubStatus(
   host: Pick<PiHostSummary, "connected" | "scanState" | "update">,
   machine: Pick<MachineStatusInput, "runState"> | null,
@@ -154,7 +205,5 @@ export function piScanCardsPerMinute(
   state: Pick<PiScanSessionState, "startedAt" | "pausedMs" | "pausedAt" | "cardsScanned">,
   nowMs: number,
 ): number | null {
-  const elapsedMs = piScanRunElapsedMs(state, nowMs);
-  if (state.cardsScanned === 0 || elapsedMs < 60_000) return null;
-  return state.cardsScanned / (elapsedMs / 60_000);
+  return cardsPerMinuteOf(state.cardsScanned, piScanRunElapsedMs(state, nowMs));
 }

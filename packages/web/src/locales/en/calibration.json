@@ -1,12 +1,5 @@
 {
   "rollerCleaning": {
-    "servicePrompt": {
-      "title": "Mark {{name}} as serviced?",
-      "description": "This resets its service reminder in Fleet health, so the card count starts again from now.",
-      "confirm": "Mark serviced",
-      "cancel": "Not now",
-      "serviced": "Service recorded"
-    },
     "start": "Clean rollers",
     "stop": "Stop rollers",
     "activeTitle": "Rollers are spinning",

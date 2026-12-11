@@ -40,10 +40,6 @@ export interface RaspberryPiHubEntry {
   machine: MachineStatus | null;
 }
 
-export interface RaspberryPiHubCardProps {
-  entry: RaspberryPiHubEntry;
-}
-
 export interface RaspberryPiScanControlsProps {
   host: PiHostSummary;
   showsStartRun?: boolean;

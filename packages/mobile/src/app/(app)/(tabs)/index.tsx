@@ -3,13 +3,14 @@ import { usePriceUpdateCardCount } from "@/features/business/api/use-price-updat
 import { BUSINESS_PRICING_PATH, PRICING_UPDATES_TAB } from "@/lib/constants/business";
 import {
   cardPriceChangeInLatestUpdateOf,
+  linkedPiMachineId,
   RASPBERRY_PI_HUB_BUSY_STATUS_KEYS,
   raspberryPiHubStatus,
   valueChangeOf,
   type OrgOverviewCard,
 } from "@magic-vault/shared";
 import { useRaspberryPiHub } from "@/features/raspberry-pis/api/use-raspberry-pi-hub";
-import { RASPBERRY_PI_PAGE_ROUTE } from "@/lib/constants/raspberry-pis";
+import { MACHINES_ROUTE } from "@/lib/constants/machines";
 import { router, useIsFocused } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -229,7 +230,7 @@ export default function HomeScreen() {
                   title={t(`home.raspberryPi.${entry.statusKey}`, { name: entry.host.name })}
                   description={t("home.raspberryPi.progress", { count: entry.host.scanState?.cardsScanned ?? 0 })}
                   actionLabel={t("machines.hub.open", { name: entry.host.name })}
-                  onPress={() => router.push({ pathname: RASPBERRY_PI_PAGE_ROUTE, params: { hostGuid: entry.host.guid } })}
+                  onPress={() => router.push({ pathname: MACHINES_ROUTE, params: { machine: linkedPiMachineId(entry.host.guid) } })}
                 />
               ))}
               {liveScanners.map(([collectionGuid, lock]) => {

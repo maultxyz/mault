@@ -220,8 +220,7 @@
       "linked": "{{name}} is linked.",
       "done": "Done"
     },
-    "startRun": "Start a run",
-    "open": "Open"
+    "startRun": "Start a run"
   },
   "timing": {
     "heading": "Scan timing diagnostics",

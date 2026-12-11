@@ -1,4 +1,8 @@
-import { MACHINE_STATUS_STALE_AFTER_MS } from "./constants/machine-status.constant";
+import {
+  CARDS_PER_MINUTE_MIN_ELAPSED_MS,
+  MACHINE_BIN_NEARLY_FULL_SHARE,
+  MACHINE_STATUS_STALE_AFTER_MS,
+} from "./constants/machine-status.constant";
 import type {
   MachineBinFill,
   MachineRunState,
@@ -94,4 +98,16 @@ export function machineBinFillFromCounts(
         isCatchAll: !!bin.isCatchAll,
       })),
   );
+}
+
+export function cardsPerMinuteOf(cardCount: number, elapsedMs: number): number | null {
+  if (cardCount === 0 || elapsedMs < CARDS_PER_MINUTE_MIN_ELAPSED_MS) return null;
+  return cardCount / (elapsedMs / 60_000);
+}
+
+export function nearlyFullBinNumbers(binFill: readonly MachineBinFill[] | null | undefined): number[] {
+  return (binFill ?? [])
+    .filter((bin) => bin.capacity != null && bin.capacity > 0 && bin.count / bin.capacity >= MACHINE_BIN_NEARLY_FULL_SHARE)
+    .sort((a, b) => b.count / b.capacity! - a.count / a.capacity!)
+    .map((bin) => bin.binNumber);
 }

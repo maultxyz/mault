@@ -1,6 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
-import { linkedPiMachineId } from "@magic-vault/shared";
+import { useMemo, useState } from "react";
+import {
+  linkedPiMachineId,
+  machinesPageEntries,
+  machinesPageEntriesNeedingYouFirst,
+  type MachinesPageEntry,
+} from "@magic-vault/shared";
+import { useIsSortersPageEnabled } from "@/features/machines/api/use-sorter-attention-help";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { raspberryPisQueryOptions } from "@/features/raspberry-pis/api/raspberry-pis";
 import { useMachineStatuses } from "@/features/stream/api/use-app-stream";
@@ -13,28 +19,42 @@ export function useIsRaspberryPiHubEnabled(): boolean {
   return IS_HOSTED_INSTANCE && billing.data?.featureFlags?.sorterHub === true;
 }
 
-export function useRaspberryPiHub() {
+function useLinkedPiHosts() {
   const orgId = useActiveOrgId();
-  const billing = useQuery(billingQueryOptions(orgId));
-  const isEnabled = IS_HOSTED_INSTANCE && billing.data?.featureFlags?.sorterHub === true;
+  const isEnabled = useIsRaspberryPiHubEnabled();
   const query = useQuery({ ...raspberryPisQueryOptions(orgId), enabled: !!orgId && isEnabled });
+  return { isEnabled, hosts: isEnabled ? (query.data?.hosts ?? null) : null };
+}
+
+export function useRaspberryPiHub() {
+  const { hosts } = useLinkedPiHosts();
   const machines = useMachineStatuses();
   const entries = useMemo<RaspberryPiHubEntry[]>(
     () =>
-      (query.data?.hosts ?? []).map((host) => ({
+      (hosts ?? []).map((host) => ({
         host,
         machine: machines.find((machine) => machine.machineId === linkedPiMachineId(host.guid)) ?? null,
       })),
-    [query.data?.hosts, machines],
+    [hosts, machines],
   );
+  return { entries };
+}
 
-  return {
-    isEnabled,
-    isFlagLoading: billing.isLoading,
-    entries,
-    canManage: query.data?.canManage ?? false,
-    isLoading: query.isLoading,
-    isError: query.isError,
-    refetch: query.refetch,
-  };
+export function useMachinesPageEntries(): MachinesPageEntry[] {
+  const { hosts } = useLinkedPiHosts();
+  const machines = useMachineStatuses();
+  const entries = useMemo(() => machinesPageEntries(machines, hosts), [machines, hosts]);
+  const ordersNeedingYouFirst = useIsSortersPageEnabled();
+  const entryIdsKey = entries.map((entry) => entry.id).sort().join("|");
+  const [order, setOrder] = useState({ entryIdsKey: "", ids: [] as string[] });
+  if (ordersNeedingYouFirst && order.entryIdsKey !== entryIdsKey) {
+    setOrder({ entryIdsKey, ids: machinesPageEntriesNeedingYouFirst(entries).map((entry) => entry.id) });
+  }
+  return useMemo(
+    () =>
+      ordersNeedingYouFirst
+        ? [...entries].sort((a, b) => order.ids.indexOf(a.id) - order.ids.indexOf(b.id))
+        : entries,
+    [entries, order.ids, ordersNeedingYouFirst],
+  );
 }

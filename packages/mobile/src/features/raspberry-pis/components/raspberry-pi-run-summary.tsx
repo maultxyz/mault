@@ -7,6 +7,7 @@ import { Callout } from "@/components/ui/callout";
 import { Pill } from "@/components/ui/pill";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
 import { useMachineLabels } from "@/features/machines/api/use-machine-labels";
+import { useSorterAttentionHelp } from "@/features/machines/api/use-sorter-attention-help";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { useNow } from "@/hooks/use-now";
 import { RASPBERRY_PI_HUB_STATUS_TONES, RASPBERRY_PI_RATE_REFRESH_MS } from "@/lib/constants/raspberry-pis";
@@ -16,6 +17,7 @@ import type { RaspberryPiHubEntry } from "@/lib/interfaces/raspberry-pis";
 export function RaspberryPiRunSummary({ host, machine }: RaspberryPiHubEntry) {
   const { t, i18n } = useTranslation();
   const { statusLabel } = useMachineLabels();
+  const attentionHelp = useSorterAttentionHelp();
   const { data: collections = [] } = useQuery(collectionsQueryOptions(useActiveOrgId()));
   const now = useNow(RASPBERRY_PI_RATE_REFRESH_MS);
   const statusKey = raspberryPiHubStatus(host, machine);
@@ -64,7 +66,7 @@ export function RaspberryPiRunSummary({ host, machine }: RaspberryPiHubEntry) {
         </AppText>
       ) : null}
       {machine?.attention ? (
-        <Callout tone="destructive" title={statusLabel(machine)} description={machine.attention.detail} />
+        <Callout tone="destructive" title={statusLabel(machine)} description={attentionHelp(machine.attention)} />
       ) : null}
     </View>
   );

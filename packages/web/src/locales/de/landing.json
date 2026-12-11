@@ -244,7 +244,7 @@
       "orderSort": "RI-Sortierung: verteile die Karten einer TCGplayer-Direct-Rechnung (RI) in Packzettel-Reihenfolge auf deine Fächer",
       "repacks": "Repacks erstellen: jedes Fach füllt sein eigenes Pack aus den Slots, die du festlegst",
       "customSounds": "Eigene Sounds: lade deine eigenen Clips hoch, die beim Sortieren passender Karten abgespielt werden",
-      "fleetHealth": "Flottenzustand: sieh Status, Karten seit der letzten Wartung und Alarmverlauf jedes Sortierers und lege Wartungsintervalle fest",
+      "fleetHealth": "Flottenzustand: sieh Status, sortierte Karten und Alarmverlauf jedes Sortierers",
       "storage": "Lagerorte: halte fest, in welcher Box jede Karte an welcher Stelle liegt, fülle Boxen direkt aus deinen Fächern, teile eine Box per Link und durchsuche sie alle",
       "apiAccess": "API-Zugriff und Webhooks: dein Onlineshop schlägt nach, in welcher Box und an welcher Stelle jede Karte liegt, und du wirst benachrichtigt, wenn Karten gescannt oder eingelagert werden oder ein Sortierer Hilfe braucht",
       "businessTools": "Kaufen und Verkaufen: Sammlungen mit Live-Angeboten und Beleg ankaufen, Bestand mit Preisregeln bepreisen, Online-Bestellungen aus deinen Boxen picken, Karten für Kunden reservieren, Shop-Kataloge veröffentlichen und Einkaufspreise sowie Margen verfolgen",

@@ -1,9 +1,11 @@
 import { devicesQueryOptions } from "@/features/calibration/api/devices";
 import { useOrg } from "@/features/companies/api/use-organization";
+import { useRaspberryPiHub } from "@/features/raspberry-pis/api/use-raspberry-pi-hub";
 import { useSorterSelection } from "@/features/scanner/api/use-sorter-selection";
 import { useStations } from "@/features/scanner/api/use-stations";
 import { findStationDeviceName } from "@/features/scanner/lib/station-name";
 import type { SorterOverview } from "@/lib/interfaces/stations";
+import { raspberryPiHubStatus } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
@@ -16,6 +18,10 @@ export function useSorterOverview(searchQuery: string): SorterOverview {
   const { stations, connectedStationIds, stationIdsNeedingAttention } =
     useStations();
   const { runningKeys } = useSorterSelection();
+  const linkedPiHub = useRaspberryPiHub();
+  const linkedPis = linkedPiHub.entries;
+  const linkedPiStatuses = linkedPis.map((entry) => raspberryPiHubStatus(entry.host, entry.machine));
+  const linkedPiDeviceGuids = new Set(linkedPis.map((entry) => entry.host.sorterDeviceGuid));
 
   const connectedSorters = stations
     .filter((station) => connectedStationIds.has(station.id))
@@ -31,7 +37,9 @@ export function useSorterOverview(searchQuery: string): SorterOverview {
     connectedSorters.map((sorter) => sorter.station.deviceGuid),
   );
   const offlineDevices = devices.filter(
-    (device) => !connectedDeviceGuids.has(device.guid),
+    (device) =>
+      !connectedDeviceGuids.has(device.guid) &&
+      !linkedPiDeviceGuids.has(device.guid),
   );
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -39,7 +47,7 @@ export function useSorterOverview(searchQuery: string): SorterOverview {
     !normalizedQuery || name.toLowerCase().includes(normalizedQuery);
 
   return {
-    isLoading,
+    isLoading: isLoading || linkedPiHub.isLoading,
     connectedSorters,
     offlineDevices,
     matchingConnectedSorters: connectedSorters.filter((sorter) =>
@@ -48,10 +56,15 @@ export function useSorterOverview(searchQuery: string): SorterOverview {
     matchingOfflineDevices: offlineDevices.filter((device) =>
       matchesSearch(device.name),
     ),
-    sortingCount: connectedSorters.filter((sorter) =>
-      runningKeys.has(sorter.selectionKey),
-    ).length,
-    attentionCount: stationIdsNeedingAttention.length,
-    totalCount: connectedSorters.length + offlineDevices.length,
+    matchingLinkedPis: linkedPis.filter((entry) => matchesSearch(entry.host.name)),
+    sortingCount:
+      connectedSorters.filter((sorter) => runningKeys.has(sorter.selectionKey)).length +
+      linkedPiStatuses.filter((status) => status === "sorting").length,
+    attentionCount:
+      stationIdsNeedingAttention.length +
+      linkedPiStatuses.filter((status) => status === "attention").length,
+    connectedLinkedPiCount: linkedPis.filter((entry) => entry.host.connected).length,
+    offlineLinkedPiCount: linkedPis.filter((entry) => !entry.host.connected).length,
+    totalCount: connectedSorters.length + offlineDevices.length + linkedPis.length,
   };
 }

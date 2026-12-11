@@ -2327,13 +2327,6 @@
   },
   "calibration": {
     "rollerCleaning": {
-      "servicePrompt": {
-        "title": "Marquer {{name}} comme entretenue ?",
-        "description": "Cela réinitialise son rappel d’entretien dans État des trieuses : le décompte de cartes repart de maintenant.",
-        "confirm": "Marquer comme entretenue",
-        "cancel": "Pas maintenant",
-        "failed": "Impossible d’enregistrer l’entretien. Réessayez."
-      },
       "start": "Nettoyer les rouleaux",
       "stop": "Arrêter les rouleaux",
       "activeTitle": "Les rouleaux tournent",
@@ -3219,7 +3212,7 @@
           "stored": "Un bac a été rangé dans un emplacement. Inclut la boîte et la position de chaque carte."
         },
         "sorter": {
-          "alert": "Une trieuse a eu un bourrage ou une erreur, a redémarré, a perdu sa connexion ou doit être entretenue."
+          "alert": "Une trieuse a eu un bourrage ou une erreur, a redémarré ou a perdu sa connexion."
         }
       },
       "empty": "Aucun webhook pour l'instant.",
@@ -4091,8 +4084,7 @@
         "linked": "{{name}} est associé.",
         "done": "Terminé"
       },
-      "startRun": "Lancer un tri",
-      "open": "Ouvrir"
+      "startRun": "Lancer un tri"
     },
     "timing": {
       "heading": "Diagnostic des durées de scan",
@@ -4771,7 +4763,7 @@
         },
         "fleetHealth": {
           "label": "Santé du parc",
-          "description": "Le panneau de santé de la page Trieuses : état, cartes depuis le dernier entretien, historique des alertes et intervalles d'entretien. Les alertes de bourrage et de déconnexion restent enregistrées et envoyées dans tous les cas."
+          "description": "Le panneau de santé de la page Trieuses : état, cartes triées et historique des alertes. Les alertes de bourrage et de déconnexion restent enregistrées et envoyées dans tous les cas."
         },
         "longShareLinks": {
           "label": "Liens de suivi plus longs",
@@ -6646,12 +6638,29 @@
       "sorterLimit": "Limite de trieuses atteinte",
       "collectionLocked": "La collection est verrouillée",
       "scannerError": "Erreur de caméra",
-      "emergencyStopped": "Arrêt d'urgence"
+      "emergencyStopped": "Arrêt d'urgence",
+      "howToFix": {
+        "jam": "Ouvrez le module, retirez la carte coincée, puis reprenez.",
+        "hopperEmpty": "Ajoutez des cartes dans le chargeur, puis reprenez.",
+        "feederError": "Vérifiez que les cartes sont bien à plat dans le chargeur et que la roue d'alimentation tourne librement, puis reprenez.",
+        "noCardDetected": "Vérifiez que le chargeur contient des cartes et que rien ne bloque le passage vers la caméra, puis reprenez.",
+        "cardStuckInModuleOne": "Retirez la carte du module 1, puis reprenez.",
+        "sorterNotResponding": "Vérifiez l'alimentation de la trieuse et sa connexion par câble ou Bluetooth, puis reprenez.",
+        "routingFailed": "Trouvez où la carte s'est arrêtée, placez-la à la main dans le bon bac, puis reprenez.",
+        "binLimit": "Videz le bac plein, puis reprenez.",
+        "binsFull": "Videz les bacs pleins, puis reprenez.",
+        "packsComplete": "Tous les paquets sont terminés. Retirez-les pour commencer les suivants.",
+        "orderSortNotOnList": "Retirez cette carte du bac, mettez-la de côté, puis reprenez.",
+        "orderSortExtraCopy": "Retirez l'exemplaire en trop du bac, puis reprenez.",
+        "saveFailed": "Vérifiez la connexion Internet, puis reprenez.",
+        "scanLimit": "La limite de scans du jour est atteinte. Le tri pourra continuer demain.",
+        "sorterLimit": "Déconnectez une autre trieuse pour continuer à trier avec celle-ci.",
+        "collectionLocked": "Un autre appareil scanne dans cette collection. Arrêtez-le là-bas ou choisissez une autre collection.",
+        "scannerError": "Corrigez ce qu'indique le message, puis reprenez. Si cela se reproduit, vérifiez la connexion de la caméra.",
+        "emergencyStopped": "Vérifiez que rien n'est coincé dans la trieuse, puis réinitialisez l'arrêt d'urgence."
+      }
     },
     "hub": {
-      "title": "Raspberry Pi",
-      "description": "Surveillez, lancez et arrêtez vos trieuses associées où que vous soyez.",
-      "loadFailed": "Impossible de charger vos Raspberry Pi.",
       "status": {
         "offline": "Hors ligne",
         "updating": "Mise à jour",
@@ -6665,17 +6674,8 @@
       "idleHint": "Prête pour un tri.",
       "cardsPerMinute": "{{rate}} cartes/min",
       "open": "Ouvrir {{name}}",
-      "runHeading": "Tri",
-      "deviceHeading": "Appareil",
-      "manage": "Renommer ou retirer",
       "cameraOffline": "La caméra s'affiche dès que le Pi est de nouveau en ligne",
-      "empty": {
-        "title": "Aucun Raspberry Pi",
-        "description": "Associez un Raspberry Pi pour le surveiller et le piloter ici.",
-        "action": "Configurer un Raspberry Pi"
-      },
       "run": {
-        "open": "Lancer un tri",
         "title": "Lancer un tri sur {{name}}",
         "description": "Le Pi charge et trie les cartes tout seul. Vous pouvez le suivre et l'arrêter d'ici.",
         "start": "Lancer",
