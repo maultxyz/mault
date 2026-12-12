@@ -42,6 +42,8 @@ import {
   DEWARP_OUTPUT_SIZE,
   OCR_CROP_HEIGHT,
   OCR_CROP_WIDTH,
+  PRINTED_FOIL_MARKER_CROP_HEIGHT,
+  PRINTED_FOIL_MARKER_CROP_WIDTH,
   OCR_REGIONS_BY_GAME_KEY,
   detectCardStampRgba,
   detectedStampOf,
@@ -505,7 +507,13 @@ async function matchFrame(
     const printedFoilMarker =
       corners.contour && markerGameKey && PRINTED_FOIL_MARKER_BANDS_BY_GAME_KEY[markerGameKey]
         ? detectPrintedFoilMarkerRgba(
-            orientedOcrCrop(source, corners.contour, best.orientation),
+            orientedCrop(
+              source,
+              corners.contour,
+              best.orientation,
+              PRINTED_FOIL_MARKER_CROP_WIDTH,
+              PRINTED_FOIL_MARKER_CROP_HEIGHT,
+            ),
             markerGameKey,
           )
         : null;
@@ -565,7 +573,13 @@ async function matchFrame(
           tagsGame: piMatchScopes(context).length > 1,
           imageBase64: (
             await rgbaToJpeg(
-              orientedOcrCrop(source, corners.contour, candidate.orientation),
+              orientedCrop(
+                source,
+                corners.contour,
+                candidate.orientation,
+                OCR_CROP_WIDTH,
+                OCR_CROP_HEIGHT,
+              ),
             )
           ).toString("base64"),
           embedding: candidate.embedding,
@@ -611,12 +625,14 @@ async function matchFrame(
   });
 }
 
-function orientedOcrCrop(
+function orientedCrop(
   source: RgbaImage,
   contour: CardContour,
   orientation: ScanOrientation,
+  width: number,
+  height: number,
 ): RgbaImage {
-  const crop = dewarpRgba(source, contour, OCR_CROP_WIDTH, OCR_CROP_HEIGHT);
+  const crop = dewarpRgba(source, contour, width, height);
   return orientation === "rotated" ? rotateRgba180(crop) : crop;
 }
 
