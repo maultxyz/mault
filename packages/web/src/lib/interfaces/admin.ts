@@ -3,6 +3,7 @@ import type {
   CustomShortLink,
   DataSections,
   DeletedItemType,
+  FeatureFlagRollout,
   PlatformDiscordChannelKey,
   PlatformDiscordGuildSummary,
   SyncState,
@@ -15,6 +16,8 @@ import type { AppSettingsFormValues } from "@/schemas/app-settings.schema";
 import type { UseFormReturn } from "react-hook-form";
 
 export type DeletedItemTypeFilter = DeletedItemType | "all";
+
+export type FeatureFlagRolloutFilter = FeatureFlagRollout | "all";
 
 export interface AdminCard {
   id: number;

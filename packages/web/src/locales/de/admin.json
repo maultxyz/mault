@@ -908,7 +908,7 @@
     "heading": "Feature-Flags",
     "description": "Neue Funktionen werden ausgeschaltet ausgeliefert. Schalte sie hier für das Team, für ausgewählte Organisationen oder für alle frei, ohne neue Version.",
     "searchPlaceholder": "Feature-Flags durchsuchen",
-    "noMatches": "Keine Feature-Flags passen zu deiner Suche.",
+    "noMatches": "Keine Feature-Flags passen zu deiner Suche und deinem Filter.",
     "readOnlyNote": "Nur Admins können Feature-Flags ändern.",
     "loadFailed": "Die Feature-Flags konnten nicht geladen werden.",
     "saved": "Feature-Flags gespeichert.",
@@ -919,6 +919,11 @@
       "staff": "Nur Team",
       "organizations": "Ausgewählte Organisationen",
       "everyone": "Alle"
+    },
+    "rolloutFilter": {
+      "label": "Feature-Flags nach Empfängern filtern",
+      "all": "Alle",
+      "option": "{{label}} ({{count}})"
     },
     "rolloutHints": {
       "off": "Niemand kann diese Funktion nutzen.",

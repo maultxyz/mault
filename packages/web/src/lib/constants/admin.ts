@@ -16,11 +16,12 @@ import {
 import { appSettingsToFormValues } from "@/features/admin/lib/app-settings-form";
 import { featureFlagsToFormValues } from "@/features/admin/lib/feature-flags-form";
 import type { FeatureFlagsFormValues } from "@/schemas/feature-flags.schema";
-import { defaultFeatureFlagSettings } from "@magic-vault/shared";
+import { defaultFeatureFlagSettings, FEATURE_FLAG_ROLLOUTS } from "@magic-vault/shared";
 import type { AppSettingsFormValues } from "@/schemas/app-settings.schema";
 import type {
   AppSettingsSection,
   DeletedItemTypeFilter,
+  FeatureFlagRolloutFilter,
   ShareLinkLengthOptionField,
 } from "@/lib/interfaces/admin";
 import type { PlatformDiscordChannelsFormValues } from "@/schemas/platform-discord-channels.schema";
@@ -99,6 +100,11 @@ export const FEATURE_FLAGS_QUERY_KEY = ["admin", "feature-flags"] as const;
 export const EMPTY_FEATURE_FLAGS_FORM: FeatureFlagsFormValues = featureFlagsToFormValues(
   defaultFeatureFlagSettings(),
 );
+export const ALL_FEATURE_FLAG_ROLLOUTS = "all";
+export const FEATURE_FLAG_ROLLOUT_FILTERS: FeatureFlagRolloutFilter[] = [
+  ALL_FEATURE_FLAG_ROLLOUTS,
+  ...FEATURE_FLAG_ROLLOUTS,
+];
 export const APP_SETTINGS_QUERY_KEY = ["admin", "app-settings"] as const;
 export const EMPTY_APP_SETTINGS_FORM: AppSettingsFormValues = appSettingsToFormValues({
   shareLinkLengths: DEFAULT_SHARE_LINK_LENGTHS,

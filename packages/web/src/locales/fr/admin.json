@@ -908,7 +908,7 @@
     "heading": "Feature flags",
     "description": "Les nouvelles fonctionnalités sont livrées désactivées. Activez-les ici pour l'équipe, pour des organisations choisies ou pour tout le monde, sans nouvelle version.",
     "searchPlaceholder": "Rechercher des feature flags",
-    "noMatches": "Aucun feature flag ne correspond à votre recherche.",
+    "noMatches": "Aucun feature flag ne correspond à votre recherche et à votre filtre.",
     "readOnlyNote": "Seuls les administrateurs peuvent modifier les feature flags.",
     "loadFailed": "Impossible de charger les feature flags.",
     "saved": "Feature flags enregistrés.",
@@ -919,6 +919,11 @@
       "staff": "Équipe uniquement",
       "organizations": "Organisations choisies",
       "everyone": "Tout le monde"
+    },
+    "rolloutFilter": {
+      "label": "Filtrer les feature flags par destinataires",
+      "all": "Tous",
+      "option": "{{label}} ({{count}})"
     },
     "rolloutHints": {
       "off": "Personne ne peut utiliser cette fonctionnalité.",

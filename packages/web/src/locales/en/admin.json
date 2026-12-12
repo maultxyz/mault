@@ -908,7 +908,7 @@
     "heading": "Feature flags",
     "description": "New features ship switched off. Turn each one on here for staff, for chosen organizations, or for everyone, without a new release.",
     "searchPlaceholder": "Search feature flags",
-    "noMatches": "No feature flags match your search.",
+    "noMatches": "No feature flags match your search and filter.",
     "readOnlyNote": "Only admins can change feature flags.",
     "loadFailed": "Couldn't load the feature flags.",
     "saved": "Feature flags saved.",
@@ -919,6 +919,11 @@
       "staff": "Staff only",
       "organizations": "Chosen organizations",
       "everyone": "Everyone"
+    },
+    "rolloutFilter": {
+      "label": "Show flags by who gets them",
+      "all": "All",
+      "option": "{{label}} ({{count}})"
     },
     "rolloutHints": {
       "off": "Nobody can use this feature.",
