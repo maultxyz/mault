@@ -57,7 +57,7 @@ export function EmptyBinToLocationDialog({
   const { isLocked: isStorageLocked } = useStorageAccess();
   const isLocked = isStorageLocked || !asksForLocation;
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { configs } = useBinConfigs();
+  const { configs, selectedSet } = useBinConfigs();
   const fillLevels = useBinFillLevels();
   const open = binNumber != null;
   const claimedLocation =
@@ -182,7 +182,7 @@ export function EmptyBinToLocationDialog({
             {description ??
               (step
                 ? t("emptyDialog.allFullDescription", { bin: binNumber })
-                : !asksForLocation
+                : !asksForLocation && selectedSet?.isRepackMode
                   ? t("emptyDialog.packDescription", { bin: binNumber })
                   : isLocked
                     ? t("emptyDialog.lockedDescription", { bin: binNumber })

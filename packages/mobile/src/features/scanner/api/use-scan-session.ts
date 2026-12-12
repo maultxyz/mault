@@ -67,6 +67,7 @@ import {
   scanGiftRevealOf,
   scanPanelAlternatives,
   toConditionMultipliers,
+  storesEmptiedBinCards,
 } from "@magic-vault/shared";
 import {
   binHeightsQueryOptions,
@@ -1640,41 +1641,54 @@ export function useScanSession({
     return true;
   }, []);
 
-  const markFullBinsEmpty = useCallback(async (): Promise<boolean> => {
+  const emptyBinsInSession = useCallback(async (binNumbers: number[]): Promise<boolean> => {
     const ctx = latestRef.current;
-    if (fullBinNumbers.length === 0) return false;
+    if (binNumbers.length === 0) return false;
     try {
       const collectionGuid = ctx.collection?.guid;
       const storesInClaimedLocations =
         !!collectionGuid &&
-        !ctx.set?.isRepackMode &&
+        storesEmptiedBinCards(ctx.set) &&
         ctx.configs.some((config) => config.claimedStorageLocation != null);
       await emptyBins(
-        fullBinNumbers,
+        binNumbers,
         ctx.collection?.game?.guid,
         { collectionGuid, storeInClaimedLocations: storesInClaimedLocations },
       );
     } catch {
       return false;
     }
-    for (const binNumber of fullBinNumbers) {
+    for (const binNumber of binNumbers) {
       binCountsRef.current.set(binNumber, 0);
       binStorageBatchStartsRef.current.delete(binNumber);
     }
-    const emptiedBins = new Set(fullBinNumbers);
+    const emptiedBins = new Set(binNumbers);
     binContentsRef.current = binContentsRef.current.filter(
       (entry) => !emptiedBins.has(entry.binNumber),
     );
     publishOrderSortBinContents();
     binCountsLoadRef.current += 1;
-    setFullBinNumbers([]);
     await queryClient.invalidateQueries({
       queryKey: binSetsQueryOptions(ctx.orgId).queryKey,
     });
     void queryClient.invalidateQueries({ queryKey: ["storage-locations"] });
+    return true;
+  }, [publishOrderSortBinContents, queryClient]);
+
+  const markFullBinsEmpty = useCallback(async (): Promise<boolean> => {
+    if (!(await emptyBinsInSession(fullBinNumbers))) return false;
+    setFullBinNumbers([]);
     start();
     return true;
-  }, [fullBinNumbers, publishOrderSortBinContents, queryClient, start]);
+  }, [emptyBinsInSession, fullBinNumbers, start]);
+
+  const binsHoldingCards = useCallback(
+    () =>
+      latestRef.current.configs
+        .map((config) => config.binNumber)
+        .filter((binNumber) => (binCountsRef.current.get(binNumber) ?? 0) > 0),
+    [],
+  );
 
   const scanOnce = useCallback(() => {
     if (runningRef.current) return;
@@ -1785,6 +1799,8 @@ export function useScanSession({
     resetScanSettings,
     fullBinNumbers,
     markFullBinsEmpty,
+    emptyBinsInSession,
+    binsHoldingCards,
     binConfigs: configs,
     removal,
     holdStillProgress,

@@ -1,3 +1,4 @@
+import { storesEmptiedBinCards } from "@magic-vault/shared";
 import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { useBinRoutes } from "@/features/calibration/api/use-bin-routes";
 import { useCollections } from "@/features/collections/api/use-collections";
@@ -104,7 +105,7 @@ export function BinLevelGrid({ className }: BinLevelGridProps) {
       <EmptyBinToLocationDialog
         binNumber={confirmBin}
         preferLocation={!!selectedSet?.isChaosMode}
-        asksForLocation={!selectedSet?.isRepackMode}
+        asksForLocation={storesEmptiedBinCards(selectedSet)}
         requestedLocationGuid={requestedLocationGuid}
         collectionGuid={activeCollection?.guid}
         onOpenChange={(open) => {

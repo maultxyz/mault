@@ -1202,6 +1202,14 @@
       "storeBin": "Fach {{bin}} in {{location}}",
       "storeConfirm": "Einlagern und leeren"
     },
+    "presetSwitch": {
+      "title": "Fächer vor dem Wechsel leeren?",
+      "description_one": "Fach {{bins}} enthält noch Karten, die nach deinen aktuellen Regeln sortiert wurden. Leere es zuerst, damit nach {{next}} sortierte Karten nicht darauf landen.",
+      "description_other": "Die Fächer {{bins}} enthalten noch Karten, die nach deinen aktuellen Regeln sortiert wurden. Leere sie zuerst, damit nach {{next}} sortierte Karten nicht darauf landen.",
+      "emptyBins_one": "Fach leeren",
+      "emptyBins_other": "Fächer leeren",
+      "switchWithoutEmptying": "Ohne Leeren wechseln"
+    },
     "removal": {
       "title": "Entfernen aus {{collection}}",
       "queued_one": "{{count}} vorgemerkt",

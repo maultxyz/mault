@@ -64,6 +64,7 @@ import {
   parseSerialReply,
   pausesForConsecutiveUnmatchedScans,
   type ScannerStatus,
+  storesEmptiedBinCards,
 } from "@magic-vault/shared";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useFeederConfig } from "@/features/calibration/api/use-feeder-config";
@@ -987,7 +988,7 @@ export function CardScanner({
         })}
         dismissLabel={t("binLimitDialog.notNow")}
         preferLocation={!!selectedSet?.isChaosMode}
-        asksForLocation={!selectedSet?.isRepackMode}
+        asksForLocation={storesEmptiedBinCards(selectedSet)}
         collectionGuid={activeCollection?.guid}
         onOpenChange={(open) => {
           if (!open) dismissBinLimit();
@@ -1009,6 +1010,7 @@ export function CardScanner({
               }
             : undefined
         }
+        asksForLocation={storesEmptiedBinCards(selectedSet)}
         collectionGuid={activeCollection?.guid}
         onOpenChange={(open) => {
           if (!open) dismissFullBins();

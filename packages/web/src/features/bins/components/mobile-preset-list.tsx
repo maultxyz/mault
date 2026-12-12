@@ -1,6 +1,7 @@
 import { MobileListRow } from "@/components/mobile-list-row";
 import { usePresetPicker } from "@/features/bins/api/use-preset-picker";
 import { PresetPickerBadge } from "@/features/bins/components/preset-picker-badge";
+import { SwitchPresetEmptyBinsDialog } from "@/features/bins/components/switch-preset-empty-bins-dialog";
 import { MOBILE_LIST_CLASS } from "@/lib/constants/nav";
 import type { MobilePresetListProps } from "@/lib/interfaces/bins";
 
@@ -17,11 +18,18 @@ export function MobilePresetList({ onPresetChosen }: MobilePresetListProps) {
           disabled={picker.isChoosing}
           value={<PresetPickerBadge item={item} />}
           onClick={() => {
-            picker.choose(item);
-            onPresetChosen();
+            if (!picker.choose(item)) onPresetChosen();
           }}
         />
       ))}
+      <SwitchPresetEmptyBinsDialog
+        pendingSwitch={picker.pendingSwitch}
+        onSwitch={() => {
+          picker.confirmSwitch();
+          onPresetChosen();
+        }}
+        onCancel={picker.cancelSwitch}
+      />
     </div>
   );
 }

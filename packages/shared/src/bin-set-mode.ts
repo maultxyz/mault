@@ -12,3 +12,9 @@ export function binSetMode(set: BinSet | null | undefined): BinSetMode {
   if (set.scanOnly) return "scan-only";
   return "rules";
 }
+
+export function storesEmptiedBinCards(
+  set: Pick<BinSet, "isRepackMode" | "skipSaving"> | null | undefined,
+): boolean {
+  return !set?.isRepackMode && !set?.skipSaving;
+}

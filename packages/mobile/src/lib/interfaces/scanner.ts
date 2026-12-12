@@ -290,6 +290,8 @@ export interface ScanSessionValue extends ScanSessionState {
   resetScanSettings: () => void;
   fullBinNumbers: number[];
   markFullBinsEmpty: () => Promise<boolean>;
+  emptyBinsInSession: (binNumbers: number[]) => Promise<boolean>;
+  binsHoldingCards: () => number[];
   binConfigs: BinConfig[];
   removal: ScanRemovalValue;
   holdStillProgress: number;

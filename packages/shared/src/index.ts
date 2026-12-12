@@ -144,6 +144,7 @@ export * from "./constants/api-usage.constant";
 export * from "./interfaces/api-usage.interface";
 
 export * from "./evaluate-bin";
+export * from "./bin-emptied-times";
 export * from "./order-sort";
 export * from "./constants/order-sort.constant";
 export * from "./interfaces/order-sort.interface";

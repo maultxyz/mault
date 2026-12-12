@@ -1,3 +1,4 @@
+import { storesEmptiedBinCards } from "@magic-vault/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -39,7 +40,7 @@ export default function BinFillScreen() {
   const [emptyingBin, setEmptyingBin] = useState<BinConfig | null>(null);
   const countOf = (binNumber: number) => counts.data?.find((entry) => entry.binNumber === binNumber)?.count ?? 0;
   const filledBins = bins.filter((bin) => countOf(bin.binNumber) > 0);
-  const storesInLocations = !activeSet?.isRepackMode;
+  const storesInLocations = storesEmptiedBinCards(activeSet);
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ["bin-sets"] });

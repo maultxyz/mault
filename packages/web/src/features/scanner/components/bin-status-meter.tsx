@@ -1,8 +1,10 @@
+import { storesEmptiedBinCards } from "@magic-vault/shared";
 import { DeleteDialog } from "@/components/delete-dialog";
 import { Button } from "@/components/ui/button";
 import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { useCollections } from "@/features/collections/api/use-collections";
 import { useBinFillLevels } from "@/features/scanner/api/use-bin-fill-levels";
+import { useIsSorterConnected } from "@/features/scanner/api/use-is-sorter-connected";
 import { BinLevelGrid } from "@/features/scanner/components/bin-level-grid";
 import { useStorageAccess } from "@/features/storage/api/use-storage-access";
 import { EmptyAllBinsDialog } from "@/features/storage/components/empty-all-bins-dialog";
@@ -22,6 +24,7 @@ import { useTranslation } from "react-i18next";
 export function BinStatusMeter() {
   const { t } = useTranslation("scanner");
   const levels = useBinFillLevels();
+  const isSorterConnected = useIsSorterConnected();
   const { emptyAllBins, selectedSet, sets } = useBinConfigs();
   const { activeCollection } = useCollections();
   const [confirmAll, setConfirmAll] = useState(false);
@@ -31,12 +34,13 @@ export function BinStatusMeter() {
   );
   const collapsed = !expanded;
   const { isLocked: isStorageLocked } = useStorageAccess();
-  const skipsStorageLocation = isStorageLocked || !!selectedSet?.isRepackMode;
+  const skipsStorageLocation =
+    isStorageLocked || !storesEmptiedBinCards(selectedSet);
   const summary = useMemo(() => summarizeBinLevels(levels), [levels]);
   const canResetAutoAssignedRules = !!sets.find((set) => set.isActive)
     ?.autoAssignField;
 
-  if (levels.length === 0) return null;
+  if (levels.length === 0 || !isSorterConnected) return null;
 
   const toggleCollapsed = () => setExpanded(!expanded);
 

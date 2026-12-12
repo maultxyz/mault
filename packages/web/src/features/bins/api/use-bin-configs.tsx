@@ -41,6 +41,8 @@ import {
   withCardLanguageRuleField,
   gameSortBinRules,
   gameSortMatchGameKeys,
+  rememberBinsEmptiedLocally,
+  withBinsEmptiedLocally,
   withCollectorNumberRuleFieldWhenReleased,
   withScanRuleFields,
   withoutRuleFieldDeprecation,
@@ -97,6 +99,7 @@ import {
   CARD_LANGUAGE_RULES_FLAG,
   COLLECTION_COPY_RULES_FLAG,
   COLLECTOR_NUMBER_RULES_FLAG,
+  NO_BINS_EMPTIED_LOCALLY,
   DEPRECATED_RULE_FIELDS_FLAG,
   SORTING_RULES_BUILDER_FLAG,
 } from "@/lib/constants/bins";
@@ -280,9 +283,24 @@ export function BinConfigsProvider({
     t,
   ]);
 
+  const [binsEmptiedLocallyAt, setBinsEmptiedLocallyAt] = useState(
+    NO_BINS_EMPTIED_LOCALLY,
+  );
+  const rememberBinsEmptiedHere = useCallback(
+    (binNumbers: number[], emptiedAt: number) =>
+      setBinsEmptiedLocallyAt((current) =>
+        rememberBinsEmptiedLocally(current, binNumbers, emptiedAt),
+      ),
+    [],
+  );
+
   const configs = useMemo(
-    () => configsFromSet(selectedSet, computeBinCount(moduleCount)),
-    [selectedSet, moduleCount],
+    () =>
+      withBinsEmptiedLocally(
+        configsFromSet(selectedSet, computeBinCount(moduleCount)),
+        binsEmptiedLocallyAt,
+      ),
+    [selectedSet, moduleCount, binsEmptiedLocallyAt],
   );
 
   const draftConfigs = useMemo(
@@ -551,16 +569,18 @@ export function BinConfigsProvider({
     }: {
       binNumber: number;
       options?: EmptyBinOptions;
+      emptiedAt: number;
     }) =>
       emptyBinAction(binNumber, activeGameGuid, {
         collectionGuid: targetCollection?.guid,
         ...options,
       }),
-    onSuccess: (result, { binNumber }) => {
+    onSuccess: (result, { binNumber, emptiedAt }) => {
       if (!result.success) {
         toast.error(result.message ?? t("useBinConfigs.toasts.emptyBinFailed"));
         return;
       }
+      rememberBinsEmptiedHere([binNumber], emptiedAt);
       if (result.assignedCount) {
         toast.success(
           t("useBinConfigs.toasts.cardsStored", {
@@ -609,12 +629,14 @@ export function BinConfigsProvider({
     }: {
       binNumbers: number[];
       options?: EmptyAllBinsOptions;
+      emptiedAt: number;
     }) =>
       emptyAllBinsAction(binNumbers, activeGameGuid, {
         collectionGuid: targetCollection?.guid,
         ...options,
       }),
-    onSuccess: (result) => {
+    onSuccess: (result, { binNumbers, emptiedAt }) => {
+      if (result.success) rememberBinsEmptiedHere(binNumbers, emptiedAt);
       if (result.success && result.data) {
         queryClient.setQueryData(binsQueryOptions.queryKey, result.data);
         if (result.assignedCount) {
@@ -780,7 +802,11 @@ export function BinConfigsProvider({
 
   const emptyBin = useCallback(
     async (binNumber: number, options?: EmptyBinOptions) => {
-      const result = await emptyBinMutation.mutateAsync({ binNumber, options });
+      const result = await emptyBinMutation.mutateAsync({
+        binNumber,
+        options,
+        emptiedAt: Date.now(),
+      });
       return result.success;
     },
     [emptyBinMutation],
@@ -791,6 +817,7 @@ export function BinConfigsProvider({
       const result = await emptyAllBinsMutation.mutateAsync({
         binNumbers,
         options,
+        emptiedAt: Date.now(),
       });
       return result.success;
     },

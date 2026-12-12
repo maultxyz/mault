@@ -1202,6 +1202,14 @@
       "storeBin": "bac {{bin}} dans {{location}}",
       "storeConfirm": "Ranger et vider"
     },
+    "presetSwitch": {
+      "title": "Vider les bacs avant de changer ?",
+      "description_one": "Le bac {{bins}} contient encore des cartes triées selon vos règles actuelles. Videz-le d'abord pour que les cartes triées selon {{next}} ne s'y empilent pas.",
+      "description_other": "Les bacs {{bins}} contiennent encore des cartes triées selon vos règles actuelles. Videz-les d'abord pour que les cartes triées selon {{next}} ne s'y empilent pas.",
+      "emptyBins_one": "Vider le bac",
+      "emptyBins_other": "Vider les bacs",
+      "switchWithoutEmptying": "Changer sans vider"
+    },
     "removal": {
       "title": "Retrait de {{collection}}",
       "queued_one": "{{count}} en file",
