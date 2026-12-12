@@ -57,6 +57,11 @@ export interface FeatureHighlightDiscordImage {
   attachmentBytes?: number;
 }
 
+export interface FeatureHighlightDiscordSlideMedia {
+  video: FeatureHighlightDiscordImage | null;
+  image: FeatureHighlightDiscordImage | null;
+}
+
 export interface CardScannedEmbedOptions {
   isFoil?: boolean;
   foilType?: string;

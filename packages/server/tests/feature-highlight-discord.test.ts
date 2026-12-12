@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { AdminFeatureHighlightSlideInput } from "@magic-vault/shared";
-import { buildFeatureHighlightEmbeds } from "../src/lib/discord/feature-highlight";
+import {
+  buildFeatureHighlightEmbeds,
+  withinAttachmentSizeLimit,
+} from "../src/lib/discord/feature-highlight";
+import { DISCORD_MESSAGE_ATTACHMENTS_MAX_BYTES } from "../src/lib/constants/discord";
 import { adminFeatureHighlightCreateInputSchema } from "../src/lib/feature-highlight-input";
 
 const GUILD_ID = "111111111111111111";
@@ -141,4 +145,34 @@ test("the embeds stay within Discord's total text limit", () => {
     0,
   );
   assert.ok(totalLength <= 6000);
+});
+
+function attachedMediaOf(name: string, attachmentBytes: number) {
+  return {
+    embedUrl: `attachment://${name}`,
+    attachment: { dataUrl: "data:video/mp4;base64,AA==", name },
+    attachmentBytes,
+  };
+}
+
+test("a video that fits is attached instead of its poster", () => {
+  const [slide] = withinAttachmentSizeLimit([
+    {
+      video: attachedMediaOf("highlight-1.mp4", 1024),
+      image: attachedMediaOf("highlight-1.png", 1024),
+    },
+  ]);
+  assert.equal(slide.video?.attachment?.name, "highlight-1.mp4");
+  assert.equal(slide.image, null);
+});
+
+test("a video past Discord's upload limit falls back to its poster", () => {
+  const [slide] = withinAttachmentSizeLimit([
+    {
+      video: attachedMediaOf("highlight-1.mp4", DISCORD_MESSAGE_ATTACHMENTS_MAX_BYTES + 1),
+      image: attachedMediaOf("highlight-1.png", 1024),
+    },
+  ]);
+  assert.equal(slide.video, null);
+  assert.equal(slide.image?.attachment?.name, "highlight-1.png");
 });
