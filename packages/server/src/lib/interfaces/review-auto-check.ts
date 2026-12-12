@@ -1,5 +1,6 @@
 import type {
   PlayingCard,
+  ReviewAutoCheckClientInput,
   ReviewAutoCheckDecision,
 } from "@magic-vault/shared";
 
@@ -8,6 +9,14 @@ export interface ReviewAutoCheckRequestContext {
   orgId: string;
   collectionGuid: string;
   scanIds: string[];
+  clientInputs: ReviewAutoCheckClientInput[];
+  usesClientEmbeddings: boolean;
+  usesClientOcrReadouts: boolean;
+}
+
+export interface ReviewAutoCheckRowInputs {
+  embedding: number[] | null;
+  ocrReadouts: ReviewAutoCheckClientInput["ocrReadouts"] | null;
 }
 
 export interface ReviewAutoCheckRow {

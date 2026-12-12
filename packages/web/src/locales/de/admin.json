@@ -828,6 +828,24 @@
       }
     }
   },
+  "visionWork": {
+    "heading": "Kartenerkennung",
+    "description": "Lege fest, wo die aufwendige Kartenerkennung läuft. Client nimmt die Last von diesem Server und verlagert sie auf den Computer, der Karten prüft oder scannt. Smartphones und die mobile App überlassen diese Arbeit immer dem Server.",
+    "locations": {
+      "client": "Client",
+      "server": "Server"
+    },
+    "kinds": {
+      "embedding": {
+        "label": "Bild-Embeddings",
+        "description": "Wo die automatische Prüfung das Bild-Embedding für jedes gespeicherte Scanfoto erzeugt. Client nutzt den Browser oder die Desktop-App auf einem Computer. Beim Scannen entstehen Embeddings immer auf dem scannenden Gerät."
+      },
+      "ocr": {
+        "label": "Kartentext lesen (OCR)",
+        "description": "Wo Kartentext beim Scannen und bei der automatischen Prüfung gelesen wird. Client braucht die Mault-Desktop-App: In einem normalen Browser liest weiterhin der Server den Text."
+      }
+    }
+  },
   "featureHighlights": {
     "heading": "Neuigkeiten",
     "description": "Hinweise auf neue Funktionen, die jede Person nach der Anmeldung sieht: als Karte am Desktop und als Blatt auf Smartphones. Release-Hinweise kommen mit der App und erscheinen hier nicht.",
@@ -1140,6 +1158,10 @@
       "desktopCloseToTray": {
         "name": "Desktop-App beim Scannen in den Infobereich schließen",
         "description": "In der Mault Desktop-App wird das Fenster beim Schließen während eines laufenden oder pausierten Scans im Infobereich (unter macOS in der Menüleiste) ausgeblendet, damit weiter sortiert wird. Das Menü dort bietet die Scanner-Steuerung, Mault anzeigen und Mault beenden."
+      },
+      "clientVisionWork": {
+        "name": "Kartenerkennung auf Client oder Server",
+        "description": "Fügt der Admin-Seite App-Einstellungen (Desktop-Web) einen Abschnitt Kartenerkennung hinzu. Dort legen Admins fest, ob Bild-Embeddings und das Lesen von Kartentext auf dem Server oder auf dem arbeitenden Computer laufen. Solange dieses Flag aus ist, läuft alles wie bisher."
       },
       "manapoolSync": {
         "name": "Mana-Pool-Uploads",

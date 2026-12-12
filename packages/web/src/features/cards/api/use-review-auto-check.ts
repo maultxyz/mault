@@ -1,6 +1,13 @@
 import { useBilling } from "@/features/billing/api/use-billing";
 import { useReviewGridActions } from "@/features/cards/api/use-review-grid-actions";
-import { autoCheckCollectionReviewCards } from "@/features/collections/api/collections";
+import { reviewAutoCheckClientInputs } from "@/features/cards/lib/review-auto-check-client-inputs";
+import {
+  autoCheckCollectionReviewCards,
+  collectionsQueryOptions,
+} from "@/features/collections/api/collections";
+import { desktopReadsCardText } from "@/features/scanner/lib/desktop-vision";
+import { useVisionWorkLocation } from "@/features/vision-work/api/use-vision-work-location";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import type { ReviewAutoCheckOptions } from "@/lib/interfaces/cards";
 import { toast } from "@/lib/toast";
 import {
@@ -13,6 +20,7 @@ import {
   type ReviewAutoCheckStatus,
   type ReviewGridCard,
 } from "@magic-vault/shared";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -35,6 +43,9 @@ export function useReviewAutoCheck({
   const { t } = useTranslation("cards");
   const { billing } = useBilling();
   const { refreshReviewedCards } = useReviewGridActions();
+  const queryClient = useQueryClient();
+  const isMobile = useIsMobile();
+  const embeddingWorkLocation = useVisionWorkLocation("embedding");
   const [status, setStatus] = useState<ReviewAutoCheckStatus>("idle");
   const [progress, setProgress] = useState<ReviewAutoCheckProgress | null>(
     null,
@@ -104,6 +115,25 @@ export function useReviewAutoCheck({
       }
     : undefined;
 
+  const checkCollectionCards = async (collectionGuid: string, scanIds: string[]) => {
+    const sendsEmbeddings = !isMobile && embeddingWorkLocation === "client";
+    const sendsOcrReadouts = !isMobile && desktopReadsCardText();
+    if (!sendsEmbeddings && !sendsOcrReadouts) {
+      return autoCheckCollectionReviewCards(collectionGuid, scanIds);
+    }
+    const collections = await queryClient.fetchQuery(collectionsQueryOptions);
+    const gameKey = collections.find((collection) => collection.guid === collectionGuid)?.game
+      ?.key;
+    const clientInputs = await reviewAutoCheckClientInputs({
+      collectionGuid,
+      scanIds,
+      gameKey,
+      sendsEmbeddings,
+      sendsOcrReadouts,
+    });
+    return autoCheckCollectionReviewCards(collectionGuid, scanIds, clientInputs);
+  };
+
   const bumpTotal = () =>
     setProgress((previous) => {
       if (!previous) return previous;
@@ -149,7 +179,7 @@ export function useReviewAutoCheck({
         loadMoreCards,
         checkCollectionCards: async (collectionGuid, scanIds) => {
           touchedCollectionGuids.add(collectionGuid);
-          return autoCheckCollectionReviewCards(collectionGuid, scanIds);
+          return checkCollectionCards(collectionGuid, scanIds);
         },
         onBatchStart: (scanIds) => {
           revealPacer.addBatch(scanIds);

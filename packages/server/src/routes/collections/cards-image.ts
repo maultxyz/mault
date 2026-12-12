@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { brandedScanImageResponse } from "../../lib/branded-scan-image";
 import {
+  loadScanImage,
   loadScanImageSide,
   resolveBackScanImageUrl,
   resolveScanImageUrl,
@@ -36,6 +37,26 @@ export const collectionCardImageRoute = new Hono<AppEnv>().get(
       };
     });
     return c.json(result);
+  },
+).get(
+  "/:guid/cards/:scanId/image/raw",
+  requireAuth,
+  requireOrg,
+  async (c) => {
+    const orgId = c.get("orgId");
+    const scanId = c.req.param("scanId");
+    const existing = await authQuery(c.get("jwtClaims"), (tx) =>
+      tx.query.collectionCards.findFirst({
+        where: (t, { eq, and }) => and(eq(t.guid, scanId), eq(t.orgId, orgId)),
+        columns: { capturedImageDataUrl: true, capturedImageKey: true },
+      }),
+    );
+    const photo = existing ? await loadScanImage(existing) : null;
+    if (!photo) return c.json({ success: false, message: "Scan photo not found." }, 404);
+    return c.body(new Uint8Array(photo), 200, {
+      "Content-Type": "image/jpeg",
+      "Cache-Control": "private, no-store",
+    });
   },
 ).get(
   "/:guid/cards/:scanId/image/download",

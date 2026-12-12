@@ -1,0 +1,2 @@
+ALTER TABLE "platform_app_settings" ADD COLUMN "embedding_work_location" text DEFAULT 'server' NOT NULL;--> statement-breakpoint
+ALTER TABLE "platform_app_settings" ADD COLUMN "ocr_work_location" text DEFAULT 'server' NOT NULL;

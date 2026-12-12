@@ -34,6 +34,7 @@ import {
   parsePreferredSetCodes,
   parseEmbeddingField,
 } from "./shared";
+import { clientDoesVisionWork } from "../../lib/vision-work";
 export const searchByTextRoute = new Hono<AppEnv>().post(
   "/by-text",
   requireAuth,
@@ -110,10 +111,11 @@ export const searchByTextRoute = new Hono<AppEnv>().post(
     const clientOcrReadouts = parseClientOcrReadouts(body, gameKey);
     const usesClientOcrReadouts =
       !!clientOcrReadouts &&
-      isFeatureEnabled("desktopLocalOcr", {
-        orgId: c.get("orgId"),
-        isStaff: await isPlatformStaff(c.get("userId")),
-      });
+      (clientDoesVisionWork("ocr") ||
+        isFeatureEnabled("desktopLocalOcr", {
+          orgId: c.get("orgId"),
+          isStaff: await isPlatformStaff(c.get("userId")),
+        }));
 
     try {
       const result = await findCardMatchesByOcr(

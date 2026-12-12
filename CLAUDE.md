@@ -282,6 +282,7 @@ Scan timing diagnostics are opt-in and org-scoped, retain at most 500 records in
 ### Review and unmatched scans
 
 - Any correct, confirm or review accept sets `is_reviewed` and clears `low_confidence_match`; `is_corrected` stays separate.
+- Card recognition locations (admin App settings, flag `clientVisionWork`, `lib/vision-work.ts`): with `client`, desktop web/Electron auto-check sends embeddings and Electron OCR readouts made from `/image/raw` photos, and `client` OCR also turns on Electron local OCR for scans. The server still computes whatever a client didn't send, and phones (mobile web, Expo) never send any.
 - Unmatched scans become cards only through `lib/unmatched-promotion.ts`. Retry runs only on user-selected scans and saves matches with `low_confidence_match`.
 
 ### Web inference and memory

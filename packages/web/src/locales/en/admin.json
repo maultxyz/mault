@@ -828,6 +828,24 @@
       }
     }
   },
+  "visionWork": {
+    "heading": "Card recognition",
+    "description": "Choose where the heavy card recognition work runs. Client moves the load off this server and onto the computer that is checking or scanning cards. Phones and the mobile app always leave this work to the server.",
+    "locations": {
+      "client": "Client",
+      "server": "Server"
+    },
+    "kinds": {
+      "embedding": {
+        "label": "Image embeddings",
+        "description": "Where auto-check makes the image embedding for each stored scan photo. Client uses the browser or desktop app on a computer. Scanning always makes embeddings on the scanning device."
+      },
+      "ocr": {
+        "label": "Card text reading (OCR)",
+        "description": "Where card text is read during scanning and auto-check. Client needs the Mault desktop app: in a plain browser the server still reads the text."
+      }
+    }
+  },
   "featureHighlights": {
     "heading": "What's new",
     "description": "Feature highlights shown to every user after sign-in, in a card on desktop and a sheet on phones. Release highlights ship with the app and don't appear here.",
@@ -1140,6 +1158,10 @@
       "desktopCloseToTray": {
         "name": "Desktop close to tray while scanning",
         "description": "In the Mault desktop app, closing the window while a scan is running or paused hides it to the system tray (menu bar on macOS) so sorting continues. The tray menu offers the scanner controls, Show Mault and Quit Mault."
+      },
+      "clientVisionWork": {
+        "name": "Client or server card recognition",
+        "description": "Adds a Card recognition section to the admin App settings page (desktop web), where admins choose whether image embeddings and card text reading run on the server or on the computer doing the work. While this flag is off, everything runs as before."
       },
       "manapoolSync": {
         "name": "Mana Pool uploads",

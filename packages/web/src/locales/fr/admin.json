@@ -828,6 +828,24 @@
       }
     }
   },
+  "visionWork": {
+    "heading": "Reconnaissance des cartes",
+    "description": "Choisissez où tourne le travail lourd de reconnaissance des cartes. Client retire la charge de ce serveur et la confie à l’ordinateur qui vérifie ou scanne les cartes. Les téléphones et l’app mobile laissent toujours ce travail au serveur.",
+    "locations": {
+      "client": "Client",
+      "server": "Serveur"
+    },
+    "kinds": {
+      "embedding": {
+        "label": "Embeddings d’image",
+        "description": "Où la vérification automatique calcule l’embedding d’image de chaque photo de scan enregistrée. Client utilise le navigateur ou l’app de bureau sur un ordinateur. Le scan calcule toujours les embeddings sur l’appareil qui scanne."
+      },
+      "ocr": {
+        "label": "Lecture du texte des cartes (OCR)",
+        "description": "Où le texte des cartes est lu pendant le scan et la vérification automatique. Client nécessite l’app de bureau Mault : dans un navigateur classique, le serveur lit toujours le texte."
+      }
+    }
+  },
   "featureHighlights": {
     "heading": "Nouveautés",
     "description": "Présentations de fonctionnalités affichées à chaque personne après la connexion : une carte sur ordinateur, une feuille sur téléphone. Les nouveautés de version sont livrées avec l'app et n'apparaissent pas ici.",
@@ -1140,6 +1158,10 @@
       "desktopCloseToTray": {
         "name": "Fermer dans la zone de notification pendant le scan",
         "description": "Dans l’application de bureau Mault, fermer la fenêtre pendant un scan en cours ou en pause la masque dans la zone de notification (barre des menus sur macOS) pour que le tri continue. Le menu propose les commandes du scanner, Afficher Mault et Quitter Mault."
+      },
+      "clientVisionWork": {
+        "name": "Reconnaissance des cartes sur le client ou le serveur",
+        "description": "Ajoute une section Reconnaissance des cartes à la page admin Paramètres de l’app (web sur ordinateur), où les admins choisissent si les embeddings d’image et la lecture du texte des cartes tournent sur le serveur ou sur l’ordinateur qui fait le travail. Tant que ce flag est désactivé, tout fonctionne comme avant."
       },
       "manapoolSync": {
         "name": "Envois vers Mana Pool",

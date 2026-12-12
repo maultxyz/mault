@@ -2,6 +2,8 @@ import type {
   DATA_SECTION_KEYS,
   STORAGE_LOCATION_CREATION_RATE_LIMITED_ERROR_CODE,
   STORAGE_LOCATION_LIMIT_REACHED_ERROR_CODE,
+  VISION_WORK_KINDS,
+  VISION_WORK_LOCATIONS,
 } from "../constants/app-settings.constant";
 import type { Result } from "./result.interface";
 import type { ShareLinkLengths } from "./share-link-lengths.interface";
@@ -14,10 +16,17 @@ export type DataSectionKey = (typeof DATA_SECTION_KEYS)[number];
 
 export type DataSections = Record<DataSectionKey, boolean>;
 
+export type VisionWorkLocation = (typeof VISION_WORK_LOCATIONS)[number];
+
+export type VisionWorkKind = (typeof VISION_WORK_KINDS)[number];
+
+export type VisionWorkLocations = Record<VisionWorkKind, VisionWorkLocation>;
+
 export interface AdminAppSettings {
   shareLinkLengths: ShareLinkLengths;
   limits: AppLimits;
   dataSections: DataSections;
+  visionWork: VisionWorkLocations;
 }
 
 export interface AdminAppSettingsResponse {

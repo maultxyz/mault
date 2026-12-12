@@ -207,13 +207,18 @@ export interface CustomShortLinkDialogProps {
   onSaved: () => Promise<unknown>;
 }
 
-export type AppSettingsSection = "shareLinks" | "limits" | "dataSections";
+export type AppSettingsSection = "shareLinks" | "limits" | "dataSections" | "visionWork";
 
 export interface ShareLinkLengthOptionField {
   name: "tradeLinkHoursText" | "restrictedShareLinkHoursText" | "monitorLinkExpiryDaysText";
   copyKey: "tradeLinkHours" | "restrictedShareLinkHours" | "monitorLinkExpiryDays";
   maxValue: number;
   maxOptions: number;
+}
+
+export interface VisionWorkLocationFieldsProps {
+  form: UseFormReturn<AppSettingsFormValues>;
+  onRestoreDefaults: () => void;
 }
 
 export interface DataSectionSwitchesProps {
