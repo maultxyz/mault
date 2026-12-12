@@ -471,8 +471,8 @@
       "descriptions": {
         "totalScans_one": "Die {{count}} Organisation, die mit Mault die meisten Karten gescannt hat.",
         "totalScans_other": "Die {{count}} Organisationen, die mit Mault die meisten Karten gescannt haben.",
-        "cardsPerHour_one": "Die {{count}} Organisation mit der schnellsten Maschine auf dem gehosteten Mault, gemessen an ihren besten 15 Minuten und als Karten pro Stunde angegeben.",
-        "cardsPerHour_other": "Die {{count}} Organisationen mit den schnellsten Maschinen auf dem gehosteten Mault, gemessen an den besten 15 Minuten jeder Maschine und als Karten pro Stunde angegeben."
+        "cardsPerHour_one": "Die {{count}} Organisation mit der schnellsten Maschine auf dem gehosteten Mault, gemessen an ihren besten 5 Minuten und als Karten pro Stunde angegeben.",
+        "cardsPerHour_other": "Die {{count}} Organisationen mit den schnellsten Maschinen auf dem gehosteten Mault, gemessen an den besten 5 Minuten jeder Maschine und als Karten pro Stunde angegeben."
       },
       "metrics": {
         "label": "Rangliste nach",
@@ -499,7 +499,8 @@
         "label": "Selbst gehostete Scans ausblenden",
         "description": "Selbst gehostete Server melden ihre Zahlen selbst, diese können nicht überprüft werden. Schalte dies ein, um nur gehostete Scans zu werten."
       },
-      "selfHostedBadge": "Selbst gehostet"
+      "selfHostedBadge": "Selbst gehostet",
+      "openProfile": "Öffnet ihre öffentliche Profilseite"
     },
     "highlights": {
       "title": "Auf einen Blick"
@@ -1201,6 +1202,14 @@
       "storeDescription": "Erst nachdem du die Karten herausgenommen hast. Die Karten werden in ihren Orten gespeichert: {{locations}}.",
       "storeBin": "Fach {{bin}} in {{location}}",
       "storeConfirm": "Einlagern und leeren"
+    },
+    "presetSwitch": {
+      "title": "Fächer vor dem Wechsel leeren?",
+      "description_one": "Fach {{bins}} enthält noch Karten, die nach deinen aktuellen Regeln sortiert wurden. Leere es zuerst, damit nach {{next}} sortierte Karten nicht darauf landen.",
+      "description_other": "Die Fächer {{bins}} enthalten noch Karten, die nach deinen aktuellen Regeln sortiert wurden. Leere sie zuerst, damit nach {{next}} sortierte Karten nicht darauf landen.",
+      "emptyBins_one": "Fach leeren",
+      "emptyBins_other": "Fächer leeren",
+      "switchWithoutEmptying": "Ohne Leeren wechseln"
     },
     "removal": {
       "title": "Entfernen aus {{collection}}",

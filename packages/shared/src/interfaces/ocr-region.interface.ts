@@ -43,6 +43,7 @@ export interface OcrDiagnostics {
   regions?: OcrReadRegion[];
   printedPromo?: boolean | null;
   scopedToPrintedLanguage?: string | null;
+  nameLanguage?: string | null;
 }
 
 export interface OcrOverlayRegion extends OcrRegion {

@@ -1068,6 +1068,10 @@
         "name": "Regeln für Kopien in der Sammlung",
         "description": "Fügt Sortierregeln Bedingungen hinzu, wie viele Kopien einer Karte die Sammlung bereits enthält (gleicher Druck oder gleicher Name), damit weitere Kopien in ein anderes Fach gehen. Funktioniert im Web, in der mobilen App und auf Raspberry-Pi-Hosts."
       },
+      "collectorNumberRules": {
+        "name": "Sammlernummer-Regeln für alle Spiele",
+        "description": "Bietet die Sortierregel-Bedingung Sammlernummer (numerisch) für jedes Spiel mit Sammlernummern an, nicht nur für Magic. So kann eine Regel wie 1 bis 5 Yu-Gi-Oh! EN001 bis EN005 oder Pokémon 1 bis 5 in ein Fach sortieren. Funktioniert im Web, in der mobilen App und auf Raspberry-Pi-Hosts."
+      },
       "orderSort": {
         "name": "Sortierung nach TCGplayer-RI",
         "description": "Ein Sortiermodus, der die Packzettel-CSV einer TCGplayer Direct RI importiert und die gewählten Abschnitte in RI-Reihenfolge auf die Fächer verteilt, mit erneuten Durchgängen, einem Stopp bei Karten, die nicht auf der RI stehen, und einer Liste der fehlenden Karten. Desktop- und Mobile-Web, die Mobile-App und der Pi-Host."

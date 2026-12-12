@@ -471,8 +471,8 @@
       "descriptions": {
         "totalScans_one": "La {{count}} organisation qui a scanné le plus de cartes avec Mault.",
         "totalScans_other": "Les {{count}} organisations qui ont scanné le plus de cartes avec Mault.",
-        "cardsPerHour_one": "L'organisation dont la machine est la plus rapide sur Mault hébergé, d'après ses 15 meilleures minutes de scan, exprimé en cartes par heure.",
-        "cardsPerHour_other": "Les {{count}} organisations dont les machines sont les plus rapides sur Mault hébergé, d'après les 15 meilleures minutes de chaque machine, exprimé en cartes par heure."
+        "cardsPerHour_one": "L'organisation dont la machine est la plus rapide sur Mault hébergé, d'après ses 5 meilleures minutes de scan, exprimé en cartes par heure.",
+        "cardsPerHour_other": "Les {{count}} organisations dont les machines sont les plus rapides sur Mault hébergé, d'après les 5 meilleures minutes de chaque machine, exprimé en cartes par heure."
       },
       "metrics": {
         "label": "Classer par",
@@ -499,7 +499,8 @@
         "label": "Masquer les scans auto-hébergés",
         "description": "Les serveurs auto-hébergés déclarent eux-mêmes leurs chiffres, qui ne peuvent pas être vérifiés. Active cette option pour ne classer que les scans hébergés."
       },
-      "selfHostedBadge": "Auto-hébergé"
+      "selfHostedBadge": "Auto-hébergé",
+      "openProfile": "Ouvre leur page de profil publique"
     },
     "highlights": {
       "title": "En bref"
@@ -1201,6 +1202,14 @@
       "storeDescription": "Ne le fais qu'après avoir retiré les cartes. Les cartes sont rangées dans leurs emplacements : {{locations}}.",
       "storeBin": "bac {{bin}} dans {{location}}",
       "storeConfirm": "Ranger et vider"
+    },
+    "presetSwitch": {
+      "title": "Vider les bacs avant de changer ?",
+      "description_one": "Le bac {{bins}} contient encore des cartes triées selon vos règles actuelles. Videz-le d'abord pour que les cartes triées selon {{next}} ne s'y empilent pas.",
+      "description_other": "Les bacs {{bins}} contiennent encore des cartes triées selon vos règles actuelles. Videz-les d'abord pour que les cartes triées selon {{next}} ne s'y empilent pas.",
+      "emptyBins_one": "Vider le bac",
+      "emptyBins_other": "Vider les bacs",
+      "switchWithoutEmptying": "Changer sans vider"
     },
     "removal": {
       "title": "Retrait de {{collection}}",

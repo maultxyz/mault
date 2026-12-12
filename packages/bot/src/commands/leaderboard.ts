@@ -85,7 +85,7 @@ function describeLeaderboard(
   includesSelfHosted: boolean,
 ): string {
   if (ranking === "cardsPerHour") {
-    return `The ${size} organizations with the fastest machines on hosted Mault, from each machine's best 15 minutes of scanning, shown as cards per hour. Hand scans without a sorter and self-hosted instances aren't ranked here.`;
+    return `The ${size} organizations with the fastest machines on hosted Mault, from each machine's best 5 minutes of scanning, shown as cards per hour. Hand scans without a sorter and self-hosted instances aren't ranked here.`;
   }
   return includesSelfHosted
     ? `The ${size} organizations that have scanned the most cards with Mault, including scans synced from self-hosted instances (marked self-hosted).`

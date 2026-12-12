@@ -163,6 +163,14 @@
     "descriptionLabel": "Description",
     "descriptionPlaceholder": "Notes about this preset, what it sorts, when to use it..."
   },
+  "presetSwitchEmptyBins": {
+    "title": "Empty the bins before switching?",
+    "description_one": "Bin {{bins}} still holds cards sorted by your current rules. Empty it first so cards sorted by {{next}} don't land on top of them.",
+    "description_other": "Bins {{bins}} still hold cards sorted by your current rules. Empty them first so cards sorted by {{next}} don't land on top of them.",
+    "emptyBins_one": "Empty bin",
+    "emptyBins_other": "Empty bins",
+    "switchWithoutEmptying": "Switch without emptying"
+  },
   "useBinConfigs": {
     "toasts": {
       "saveBinFailed": "Failed to save bin config",

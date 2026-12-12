@@ -41,6 +41,7 @@ import { binSetMode } from "@magic-vault/shared";
 import { useActivePresetWorkflow } from "@/features/bins/api/use-active-preset-workflow";
 import { usePresetPicker } from "@/features/bins/api/use-preset-picker";
 import { PresetPickerBadge } from "@/features/bins/components/preset-picker-badge";
+import { SwitchPresetEmptyBinsDialog } from "@/features/bins/components/switch-preset-empty-bins-dialog";
 
 export function PresetMenu() {
   const { t } = useTranslation("bins");
@@ -219,6 +220,11 @@ export function PresetMenu() {
       <PresetActionDialogs
         openDialog={openDialog}
         onOpenDialogChange={setOpenDialog}
+      />
+      <SwitchPresetEmptyBinsDialog
+        pendingSwitch={picker.pendingSwitch}
+        onSwitch={picker.confirmSwitch}
+        onCancel={picker.cancelSwitch}
       />
     </>
   );

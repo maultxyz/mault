@@ -79,7 +79,7 @@
       },
       "leaderboard": {
         "usage": "/leaderboard [ranking] [period]",
-        "description": "Zeigt die Organisationen, die mit Mault die meisten Karten gescannt haben, dieselbe Liste wie die Bestenliste unter Statistiken. Wähle die Rangliste Karten pro Stunde, um zu sehen, welche einzelne Maschine am schnellsten scannt, gemessen an ihren besten 15 Minuten."
+        "description": "Zeigt die Organisationen, die mit Mault die meisten Karten gescannt haben, dieselbe Liste wie die Bestenliste unter Statistiken. Wähle die Rangliste Karten pro Stunde, um zu sehen, welche einzelne Maschine am schnellsten scannt, gemessen an ihren besten 5 Minuten."
       }
     },
     "eyebrow": "Befehle"

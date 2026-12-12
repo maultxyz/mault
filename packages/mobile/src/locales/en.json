@@ -471,8 +471,8 @@
       "descriptions": {
         "totalScans_one": "The {{count}} organization that has scanned the most cards with Mault.",
         "totalScans_other": "The {{count}} organizations that have scanned the most cards with Mault.",
-        "cardsPerHour_one": "The {{count}} organization with the fastest machine on hosted Mault, from its best 15 minutes of scanning, shown as cards per hour.",
-        "cardsPerHour_other": "The {{count}} organizations with the fastest machines on hosted Mault, from each machine's best 15 minutes of scanning, shown as cards per hour."
+        "cardsPerHour_one": "The {{count}} organization with the fastest machine on hosted Mault, from its best 5 minutes of scanning, shown as cards per hour.",
+        "cardsPerHour_other": "The {{count}} organizations with the fastest machines on hosted Mault, from each machine's best 5 minutes of scanning, shown as cards per hour."
       },
       "metrics": {
         "label": "Rank by",
@@ -499,7 +499,8 @@
         "label": "Hide self-hosted scans",
         "description": "Self-hosted servers report their own counts, which can't be verified. Turn this on to rank hosted scans only."
       },
-      "selfHostedBadge": "Self-hosted"
+      "selfHostedBadge": "Self-hosted",
+      "openProfile": "Opens their public profile page"
     },
     "highlights": {
       "title": "Highlights"
@@ -1201,6 +1202,14 @@
       "storeDescription": "Only do this after taking the cards out. Cards are stored in their locations: {{locations}}.",
       "storeBin": "bin {{bin}} in {{location}}",
       "storeConfirm": "Store and mark empty"
+    },
+    "presetSwitch": {
+      "title": "Empty the bins before switching?",
+      "description_one": "Bin {{bins}} still holds cards sorted by your current rules. Empty it first so cards sorted by {{next}} don't land on top of them.",
+      "description_other": "Bins {{bins}} still hold cards sorted by your current rules. Empty them first so cards sorted by {{next}} don't land on top of them.",
+      "emptyBins_one": "Empty bin",
+      "emptyBins_other": "Empty bins",
+      "switchWithoutEmptying": "Switch without emptying"
     },
     "removal": {
       "title": "Removing from {{collection}}",

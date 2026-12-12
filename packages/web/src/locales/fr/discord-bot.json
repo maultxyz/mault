@@ -79,7 +79,7 @@
       },
       "leaderboard": {
         "usage": "/leaderboard [ranking] [period]",
-        "description": "Affiche les organisations qui ont scanné le plus de cartes avec Mault, la même liste que le classement dans Statistiques. Choisissez le classement cartes par heure pour voir quelle machine scanne le plus vite, d'après ses 15 meilleures minutes."
+        "description": "Affiche les organisations qui ont scanné le plus de cartes avec Mault, la même liste que le classement dans Statistiques. Choisissez le classement cartes par heure pour voir quelle machine scanne le plus vite, d'après ses 5 meilleures minutes."
       }
     },
     "eyebrow": "Commandes"

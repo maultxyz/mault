@@ -5,6 +5,7 @@ import { gameReadsPrintedLanguage } from "./card-language";
 import { withSessionFinishLeader } from "./card-finishes";
 import {
   CLOSE_MATCH_DELTA,
+  CONFIDENT_IMAGE_PRINTING_MIN_CONFIDENCE,
   UNCONFIRMED_TEXT_MATCH_MAX_DISTANCE_GAP,
 } from "./constants/ocr-regions.constant";
 import {
@@ -127,6 +128,31 @@ export function prefersTextMatch(
   return (
     needsTextSearch(imageResult) &&
     !textMatchLooksClearlyWorseThanImageMatch(imageResult, textResult)
+  );
+}
+
+export function textPickDisagreesWithConfidentImageMatch(
+  imageResult: CardSearchResult,
+  textResult: CardSearchResult | null | undefined,
+  textOcr: { scopedToPrintedLanguage?: string | null } | null | undefined,
+): boolean {
+  const imageLeader = imageResult.data?.[0];
+  const textLeader = textResult?.data?.[0];
+  if (!imageLeader || !textLeader || imageLeader.cardId === textLeader.cardId)
+    return false;
+  if (imageMatchIsInOtherLanguage(imageResult, textOcr?.scopedToPrintedLanguage))
+    return false;
+  if (
+    imageResult.diagnostics?.reason === "ambiguous" ||
+    imageResult.diagnostics?.reason === "too_far" ||
+    imageLeader.confidence < CONFIDENT_IMAGE_PRINTING_MIN_CONFIDENCE
+  )
+    return false;
+  const textLeaderInImage = imageResult.data?.find(
+    (match) => match.cardId === textLeader.cardId,
+  );
+  return (
+    !textLeaderInImage || textLeaderInImage.confidence < imageLeader.confidence
   );
 }
 
@@ -483,16 +509,21 @@ export async function identifyScanImage<T extends ScanImageCandidate>(
   const text = texts[bestIndex];
   const ocr =
     text?.ocr ?? texts.find((candidate) => candidate?.ocr)?.ocr ?? null;
-  const usesText =
+  const prefersText =
     !!text &&
     hasCardMatch(text.result) &&
     prefersTextMatch(image.result, ocr, text.result);
+  const signalsDisagree =
+    prefersText &&
+    textPickDisagreesWithConfidentImageMatch(image.result, text?.result, ocr);
+  const usesText = prefersText && (!signalsDisagree || !!ocr?.printingConfirmed);
   return {
     pick: usesText ? text : image,
     alternate: image.alternate,
     ocr,
     matchedBy: usesText ? "ocr" : "embedding",
-    lowConfidenceMatch: usesText && !hasCardMatch(image.result),
+    lowConfidenceMatch:
+      signalsDisagree || (usesText && !hasCardMatch(image.result)),
   };
 }
 

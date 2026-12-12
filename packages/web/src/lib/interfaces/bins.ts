@@ -191,6 +191,17 @@ export type PresetPickerItem =
       workflow: PresetWorkflow;
     };
 
+export interface PendingPresetSwitch {
+  item: PresetPickerItem;
+  bins: { binNumber: number; count: number }[];
+}
+
+export interface SwitchPresetEmptyBinsDialogProps {
+  pendingSwitch: PendingPresetSwitch | null;
+  onSwitch: () => void;
+  onCancel: () => void;
+}
+
 export interface PresetWorkflowStageCardProps {
   workflow: PresetWorkflow;
   control: Control<PresetWorkflowStagesFormValues>;

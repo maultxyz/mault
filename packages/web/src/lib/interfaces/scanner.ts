@@ -396,6 +396,7 @@ export interface ScannedCardsContextValue {
   emptyNextFullBin: (options: EmptyBinOptions) => Promise<boolean>;
   emptyAllFullBins: () => Promise<boolean>;
   dismissFullBins: () => void;
+  countCardsInBin: (binNumber: number) => number;
   registerCardArrivedHook: (fn: () => void) => () => void;
   registerFeedSource: (feedSource: FeedSource) => () => void;
   feedOneCard: () => Promise<SerialRequestResult>;

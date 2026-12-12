@@ -100,6 +100,7 @@ export const scryfallAdapter: CardSearchAdapter = {
   excludedFromMatchingSql: sql`(data->>'digital') = 'true'`,
   releasedAtSql: sql`data->>'released_at'`,
   printingMarkGroups: scryfallPrintingMarkGroups,
+  confirmsPrintingOnlyFromCollectorLine: true,
   foilPrintingVariants: scryfallFoilPrintingVariants,
   sourceListsNonFoilPrinting: (card) =>
     (card.raw as ScryfallApiCard | undefined)?.finishes?.includes("nonfoil") ?? false,

@@ -19,6 +19,15 @@ export function scryfallPrintingMarkGroups(
     listIcon: SCRYFALL_LIST_SET_CODES_WITH_ICON.includes(raw.set)
       ? `${LIST_ICON_GROUP_PREFIX}${frame}`
       : `plain|${frame}|${border}`,
+    setSymbol: [
+      "set",
+      raw.layout ?? "",
+      frame,
+      border,
+      (raw.frame_effects ?? []).join("+"),
+      raw.set,
+      raw.rarity ?? "",
+    ].join("|"),
   };
 }
 
