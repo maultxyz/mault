@@ -72,7 +72,8 @@ export const SCAN_RULE_COLLECTOR_NUMBER_OPERATORS: {
   ...SCAN_RULE_NUMERIC_OPERATORS,
 ];
 
-export const SCAN_RULE_COLLECTOR_NUMBER_GAME_KEYS: string[] = ["mtg"];
+export const SCAN_RULE_COLLECTOR_NUMBER_RELEASED_GAME_KEYS: string[] = ["mtg"];
+export const SCAN_RULE_COLLECTOR_NUMBER_GAME_KEYS_WITHOUT_NUMBERS: string[] = ["sorcery"];
 
 export const SCAN_RULE_STAMP_OPTIONS_BY_GAME_KEY: Record<string, string[]> = {
   pokemon: [FIRST_EDITION_STAMP],

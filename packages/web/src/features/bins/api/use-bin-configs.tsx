@@ -41,6 +41,7 @@ import {
   withCardLanguageRuleField,
   gameSortBinRules,
   gameSortMatchGameKeys,
+  withCollectorNumberRuleFieldWhenReleased,
   withScanRuleFields,
   withoutRuleFieldDeprecation,
 } from "@magic-vault/shared";
@@ -95,6 +96,7 @@ import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
   CARD_LANGUAGE_RULES_FLAG,
   COLLECTION_COPY_RULES_FLAG,
+  COLLECTOR_NUMBER_RULES_FLAG,
   DEPRECATED_RULE_FIELDS_FLAG,
   SORTING_RULES_BUILDER_FLAG,
 } from "@/lib/constants/bins";
@@ -150,6 +152,7 @@ export function BinConfigsProvider({
   const [pendingBinNumber, setPendingBinNumber] = useState<number | null>(null);
   const usesRuleBuilder = useFeatureFlag(SORTING_RULES_BUILDER_FLAG);
   const usesCollectionCopyRules = useFeatureFlag(COLLECTION_COPY_RULES_FLAG);
+  const usesCollectorNumberRules = useFeatureFlag(COLLECTOR_NUMBER_RULES_FLAG);
   const usesCardLanguageRules = useFeatureFlag(CARD_LANGUAGE_RULES_FLAG);
   const usesDeprecatedRuleFields = useFeatureFlag(DEPRECATED_RULE_FIELDS_FLAG);
   const isMobile = useIsMobile();
@@ -237,14 +240,18 @@ export function BinConfigsProvider({
       collectionPrintingCopies: t("scanRuleFields.collectionPrintingCopies"),
       collectionNameCopies: t("scanRuleFields.collectionNameCopies"),
     };
-    const scanRuleFields = withScanRuleFields(
-      usesDeprecatedRuleFields
-        ? fieldDefinitions
-        : withoutRuleFieldDeprecation(fieldDefinitions),
-      foilTypes ?? [],
+    const scanRuleFields = withCollectorNumberRuleFieldWhenReleased(
+      withScanRuleFields(
+        usesDeprecatedRuleFields
+          ? fieldDefinitions
+          : withoutRuleFieldDeprecation(fieldDefinitions),
+        foilTypes ?? [],
+        gameKey,
+        labels,
+        matchedGameOptions,
+      ),
       gameKey,
-      labels,
-      matchedGameOptions,
+      usesCollectorNumberRules,
     );
     const languageRuleFields =
       usesCardLanguageRules && gameKey
@@ -268,6 +275,7 @@ export function BinConfigsProvider({
     matchesAllLanguages,
     usesCardLanguageRules,
     usesCollectionCopyRules,
+    usesCollectorNumberRules,
     usesDeprecatedRuleFields,
     t,
   ]);

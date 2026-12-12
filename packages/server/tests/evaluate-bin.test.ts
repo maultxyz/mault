@@ -26,6 +26,7 @@ import {
   type FieldMeta,
   type RepackSlot,
   withCardLanguageRuleField,
+  withCollectorNumberRuleFieldWhenReleased,
   withScanRuleFields,
   withStoredMissingCountsAsZero,
   withStoredRuleFieldDeprecation,
@@ -640,13 +641,39 @@ test("overflow: the catch-all can overflow too", () => {
 
 const mtgRuleFields = withScanRuleFields(fields, [], "mtg");
 
-test("the numeric collector number field is only added for Magic", () => {
+test("the numeric collector number field is added for every game with collector numbers", () => {
   const hasField = (gameKey?: string | null) =>
     withScanRuleFields(fields, [], gameKey).some((f) => f.field === SCAN_RULE_COLLECTOR_NUMBER_FIELD);
   assert.equal(hasField("mtg"), true);
-  assert.equal(hasField("pokemon"), false);
+  assert.equal(hasField("pokemon"), true);
+  assert.equal(hasField("yugioh"), true);
+  assert.equal(hasField("sorcery"), false);
   assert.equal(hasField(null), false);
   assert.equal(hasField(), false);
+});
+
+test("rule editors offer the collector number field beyond Magic only once it is released", () => {
+  const offers = (gameKey: string, isReleasedForEveryGame: boolean) =>
+    withCollectorNumberRuleFieldWhenReleased(
+      withScanRuleFields(fields, [], gameKey),
+      gameKey,
+      isReleasedForEveryGame,
+    ).some((f) => f.field === SCAN_RULE_COLLECTOR_NUMBER_FIELD);
+  assert.equal(offers("mtg", false), true);
+  assert.equal(offers("yugioh", false), false);
+  assert.equal(offers("yugioh", true), true);
+});
+
+test("a 1 to 5 collector number rule sends Yu-Gi-Oh! EN001 to EN005 to one bin", () => {
+  const yugiohRuleFields = withScanRuleFields(fields, [], "yugioh");
+  const firstFive = bin(1, [
+    { id: "from", field: SCAN_RULE_COLLECTOR_NUMBER_FIELD, operator: "gte", value: 1 },
+    { id: "to", field: SCAN_RULE_COLLECTOR_NUMBER_FIELD, operator: "lte", value: 5 },
+  ]);
+  const route = (collectorNumber: string) =>
+    evaluateCardBin(toRuleCard({ collectorNumber }, {}), [firstFive, catchAll], yugiohRuleFields);
+  for (const number of ["EN001", "EN003", "EN005"]) assert.equal(route(number), firstFive, number);
+  for (const number of ["EN006", "EN105"]) assert.equal(route(number), catchAll, number);
 });
 
 test("collector numbers are read as their last run of digits", () => {

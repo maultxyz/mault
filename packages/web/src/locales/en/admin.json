@@ -1068,6 +1068,10 @@
         "name": "Collection copy rules",
         "description": "Adds sorting rule conditions for how many copies of a card the collection already holds (same printing or same name), so extra copies can go to another bin. Works on the web, in the mobile app and on Raspberry Pi hosts."
       },
+      "collectorNumberRules": {
+        "name": "Collector number rules for every game",
+        "description": "Offers the Collector number (numeric) sorting rule condition for every game with collector numbers, not only Magic, so a rule like 1 to 5 can send Yu-Gi-Oh! EN001 to EN005 or Pokémon 1 to 5 to one bin. Works on the web, in the mobile app and on Raspberry Pi hosts."
+      },
       "orderSort": {
         "name": "TCGplayer RI order sort",
         "description": "A sorting mode that imports a TCGplayer Direct RI packing slip CSV and splits the chosen sections across the bins in RI order, with refeed passes, a stop for cards not on the RI and a list of what is missing. Desktop and mobile web, the mobile app and the Pi host."

@@ -4,7 +4,8 @@ import {
   SCAN_RULE_COLLECTION_NAME_COPIES_FIELD,
   SCAN_RULE_COLLECTION_PRINTING_COPIES_FIELD,
   SCAN_RULE_COLLECTOR_NUMBER_FIELD,
-  SCAN_RULE_COLLECTOR_NUMBER_GAME_KEYS,
+  SCAN_RULE_COLLECTOR_NUMBER_GAME_KEYS_WITHOUT_NUMBERS,
+  SCAN_RULE_COLLECTOR_NUMBER_RELEASED_GAME_KEYS,
   SCAN_RULE_COLLECTOR_NUMBER_OPERATORS,
   SCAN_RULE_FOIL_FIELD,
   SCAN_RULE_FOIL_OPERATORS,
@@ -124,7 +125,10 @@ export function scanRuleFieldDefinitions(
       options: foilTypes.map((type) => ({ value: type, label: type })),
     });
   }
-  if (gameKey && SCAN_RULE_COLLECTOR_NUMBER_GAME_KEYS.includes(gameKey)) {
+  if (
+    gameKey &&
+    !SCAN_RULE_COLLECTOR_NUMBER_GAME_KEYS_WITHOUT_NUMBERS.includes(gameKey)
+  ) {
     fields.push({
       field: SCAN_RULE_COLLECTOR_NUMBER_FIELD,
       label: labels.collectorNumber,
@@ -178,6 +182,21 @@ export function withScanRuleFields(
       (f) => !taken.has(f.field),
     ),
   ];
+}
+
+export function withCollectorNumberRuleFieldWhenReleased(
+  fieldDefinitions: FieldMeta[],
+  gameKey: string | null | undefined,
+  isReleasedForEveryGame: boolean,
+): FieldMeta[] {
+  if (
+    isReleasedForEveryGame ||
+    (!!gameKey && SCAN_RULE_COLLECTOR_NUMBER_RELEASED_GAME_KEYS.includes(gameKey))
+  )
+    return fieldDefinitions;
+  return fieldDefinitions.filter(
+    (field) => field.field !== SCAN_RULE_COLLECTOR_NUMBER_FIELD,
+  );
 }
 
 export function collectionCopyRuleFieldDefinitions(
