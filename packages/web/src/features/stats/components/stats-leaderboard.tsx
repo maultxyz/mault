@@ -6,6 +6,7 @@ import {
   LEADERBOARD_PERIODS,
   LEADERBOARD_SIZE,
   leaderboardMetricCountsSelfHosted,
+  orgProfilePath,
   type LeaderboardMetric,
   type LeaderboardPeriod,
 } from "@magic-vault/shared";
@@ -104,12 +105,15 @@ function StatsLeaderboardContent({
   );
 
   const selfHostedToggle = (
-    <div className="flex items-center justify-between gap-3 rounded-lg bg-foreground/6 px-3 py-2">
+    <div className="flex items-center justify-between gap-3 px-1">
       <div className="flex min-w-0 flex-col">
-        <Label htmlFor="leaderboard-hide-self-hosted" className="text-control">
+        <Label
+          htmlFor="leaderboard-hide-self-hosted"
+          className="text-xs font-normal text-foreground/70"
+        >
           {t("leaderboard.hideSelfHosted.label")}
         </Label>
-        <span className="text-xs text-foreground/70">
+        <span className="text-2xs text-foreground/70">
           {t("leaderboard.hideSelfHosted.description")}
         </span>
       </div>
@@ -188,17 +192,29 @@ function StatsLeaderboardContent({
               </TableCell>
               <TableCell className="max-w-56 text-sm">
                 <span className="flex min-w-0 items-center gap-2">
-                  <span
-                    className={cn(
-                      "truncate font-medium",
-                      entry.isOwnOrg ? "text-primary" : "text-foreground",
-                    )}
-                  >
-                    {entry.name ??
-                      (entry.isAnonymous
-                        ? t("leaderboard.anonymousOrg")
-                        : t("leaderboard.unknownOrg"))}
-                  </span>
+                  {entry.profileHandle && entry.name ? (
+                    <Link
+                      to={orgProfilePath(entry.profileHandle)}
+                      className={cn(
+                        "truncate font-medium underline-offset-2 hover:underline",
+                        entry.isOwnOrg ? "text-primary" : "text-foreground",
+                      )}
+                    >
+                      {entry.name}
+                    </Link>
+                  ) : (
+                    <span
+                      className={cn(
+                        "truncate font-medium",
+                        entry.isOwnOrg ? "text-primary" : "text-foreground",
+                      )}
+                    >
+                      {entry.name ??
+                        (entry.isAnonymous
+                          ? t("leaderboard.anonymousOrg")
+                          : t("leaderboard.unknownOrg"))}
+                    </span>
+                  )}
                   {leaderboard.includesSelfHosted &&
                     entry.selfHostedScanCount > 0 && (
                       <Badge variant="outline">
@@ -228,8 +244,8 @@ function StatsLeaderboardContent({
     <div className="flex min-h-0 flex-col gap-3 overflow-y-auto">
       {metricTabs}
       {periodPicker}
-      {canIncludeSelfHosted && selfHostedToggle}
       {body}
+      {canIncludeSelfHosted && selfHostedToggle}
     </div>
   );
 }

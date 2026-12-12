@@ -499,7 +499,8 @@
         "label": "Masquer les scans auto-hébergés",
         "description": "Les serveurs auto-hébergés déclarent eux-mêmes leurs chiffres, qui ne peuvent pas être vérifiés. Active cette option pour ne classer que les scans hébergés."
       },
-      "selfHostedBadge": "Auto-hébergé"
+      "selfHostedBadge": "Auto-hébergé",
+      "openProfile": "Ouvre leur page de profil publique"
     },
     "highlights": {
       "title": "En bref"

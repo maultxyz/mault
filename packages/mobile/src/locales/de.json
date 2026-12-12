@@ -499,7 +499,8 @@
         "label": "Selbst gehostete Scans ausblenden",
         "description": "Selbst gehostete Server melden ihre Zahlen selbst, diese können nicht überprüft werden. Schalte dies ein, um nur gehostete Scans zu werten."
       },
-      "selfHostedBadge": "Selbst gehostet"
+      "selfHostedBadge": "Selbst gehostet",
+      "openProfile": "Öffnet ihre öffentliche Profilseite"
     },
     "highlights": {
       "title": "Auf einen Blick"
