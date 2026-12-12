@@ -599,7 +599,7 @@ Sign-in:
 - `deploy.yml` builds GHCR images; Coolify pulls `:latest` (master) or `:dev`. Files the plan stage changes reach later stages only through the `release-overlay` artifact, so never change build inputs in a later stage.
 - Anything that changes a baked-in file (e.g. firmware) must dispatch `deploy.yml`. The bundled firmware version is read from `firmware/main/main.ino` `FIRMWARE_VERSION` by the server and served via `/public/version`.
 - The web image rebuilds only when its change filter matches: add any new file the image copies to that filter. A new file the Pi bundle copies goes in `BUNDLE_SOURCES` in `pi-release.yml`.
-- A release with `deploy_to_coolify` off tags the work as released, so the nightly run won't deploy it: bring hosted up with a forced deploy, never a rollback to that tag (rollbacks skip migrations).
+- A release with `deploy_to_coolify` off tags the work as released, so the next release won't deploy it: bring hosted up with a forced deploy, never a rollback to that tag (rollbacks skip migrations).
 - Every release workflow takes a `rollback_tag`. Desktop, firmware and mobile rebuild the tag under the next version (updaters and stores never take a lower one).
 - `chrome-extension-release.yml` is dispatched by hand from master, only builds the store zip (uploaded by hand) and owns the extension's version in both `package.json` and `static/manifest.json`.
 - `mobile-release.yml` builds; on master it also submits iOS to App Store Connect (store ids from environment variables). Android is turned off there for now. The mobile version is bumped by hand.
