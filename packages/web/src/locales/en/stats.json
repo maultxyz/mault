@@ -111,8 +111,8 @@
     "descriptions": {
       "totalScans_one": "The {{count}} organization that has scanned the most cards with Mault.",
       "totalScans_other": "The {{count}} organizations that have scanned the most cards with Mault.",
-      "cardsPerHour_one": "The {{count}} organization with the fastest machine on hosted Mault, from its best 15 minutes of scanning, shown as cards per hour.",
-      "cardsPerHour_other": "The {{count}} organizations with the fastest machines on hosted Mault, from each machine's best 15 minutes of scanning, shown as cards per hour."
+      "cardsPerHour_one": "The {{count}} organization with the fastest machine on hosted Mault, from its best 5 minutes of scanning, shown as cards per hour.",
+      "cardsPerHour_other": "The {{count}} organizations with the fastest machines on hosted Mault, from each machine's best 5 minutes of scanning, shown as cards per hour."
     },
     "metrics": {
       "label": "Rank by",

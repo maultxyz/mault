@@ -60,7 +60,11 @@ function periodStartOf(period: LeaderboardPeriod, day: string): Date | null {
 
 function snapshotVariantOf(query: LeaderboardQuery): string {
   const selfHosted = query.includeSelfHosted ? "withSelfHosted" : "hostedOnly";
-  return `${query.metric}:${query.period}:${selfHosted}`;
+  const metric =
+    query.metric === "cardsPerHour"
+      ? `${query.metric}${LEADERBOARD_CARDS_PER_HOUR_WINDOW_MINUTES}m`
+      : query.metric;
+  return `${metric}:${query.period}:${selfHosted}`;
 }
 
 export function parseLeaderboardQuery(

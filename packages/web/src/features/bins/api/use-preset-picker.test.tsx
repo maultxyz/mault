@@ -54,7 +54,7 @@ const byNumber = {
   guid: "numbers",
   name: "By number",
   preset: presets[1],
-} as Parameters<ReturnType<typeof usePresetPicker>["choose"]>[0];
+} as unknown as Parameters<ReturnType<typeof usePresetPicker>["choose"]>[0];
 
 beforeEach(() => {
   state.isConnected = true;
