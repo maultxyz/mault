@@ -50,7 +50,11 @@ import {
 } from "../../lib/shop-catalogs";
 import { generateShortLinkCode } from "../../lib/short-link-codes";
 import { shopCatalogShortTarget } from "../../lib/short-links";
-import { loadOrgPublicSite, orgShopCatalogPublicUrl } from "../../lib/org-domains";
+import {
+  loadOrgPublicOrigin,
+  loadOrgPublicSite,
+  orgShopCatalogPublicUrl,
+} from "../../lib/org-domains";
 import { deleteShortLinks, registerShortLinks } from "../../lib/shortener-client";
 import { uuidArraySql } from "../../lib/sql-arrays";
 import { rejectAccountChangesWhileImpersonating, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
@@ -266,7 +270,9 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
           shortCode: generateShortLinkCode(),
         })
         .returning();
-      await registerShortLinks([await shopCatalogShortTarget(created)]);
+      await registerShortLinks([
+        await shopCatalogShortTarget(created, await loadOrgPublicOrigin(tx, orgId)),
+      ]);
       await logActivity(audit, {
         action: "catalog.created",
         summary: created.name,
@@ -308,7 +314,9 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
         .where(eq(shopCatalogs.id, existing.id))
         .returning();
       if (updated.isPublic !== existing.isPublic) {
-        await registerShortLinks([await shopCatalogShortTarget(updated)]);
+        await registerShortLinks([
+          await shopCatalogShortTarget(updated, await loadOrgPublicOrigin(tx, orgId)),
+        ]);
       }
       await logActivity(audit, {
         action: "catalog.updated",
@@ -339,7 +347,9 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
         .where(eq(shopCatalogs.id, existing.id))
         .returning();
       await deleteShortLinks([existing.shortCode]);
-      await registerShortLinks([await shopCatalogShortTarget(updated)]);
+      await registerShortLinks([
+        await shopCatalogShortTarget(updated, await loadOrgPublicOrigin(tx, orgId)),
+      ]);
       await logActivity(audit, {
         action: "catalog.updated",
         summary: updated.name,

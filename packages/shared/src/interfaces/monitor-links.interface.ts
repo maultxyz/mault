@@ -81,6 +81,7 @@ export interface ShareableShopCatalog {
 export interface ShortenerLink {
   code: string;
   targetPath: string;
+  targetOrigin?: string | null;
   expiresAt: string | null;
 }
 

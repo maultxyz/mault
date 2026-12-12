@@ -128,14 +128,14 @@ test("an organization's subdomain keeps the app's scheme and port on a local roo
   delete process.env.WEB_URL;
 });
 
-test("public links use the organization's domain, else the shortener when it is on", () => {
+test("public links use the shortener when it is on, else the organization's domain", () => {
   const path = "/watch/7f0c2c0e-0000-4000-8000-000000000001?token=abc";
   delete process.env.SHORT_LINK_BASE_URL;
   assert.equal(orgPublicLinkUrl(null, "Ab12Cd34", path), null);
   assert.equal(orgPublicLinkUrl("https://demo.mault.xyz", "Ab12Cd34", path), `https://demo.mault.xyz${path}`);
   process.env.SHORT_LINK_BASE_URL = "https://mlt.example";
   assert.equal(orgPublicLinkUrl(null, "Ab12Cd34", path), "https://mlt.example/Ab12Cd34");
-  assert.equal(orgPublicLinkUrl("https://demo.mault.xyz", "Ab12Cd34", path), `https://demo.mault.xyz${path}`);
+  assert.equal(orgPublicLinkUrl("https://demo.mault.xyz", "Ab12Cd34", path), "https://mlt.example/Ab12Cd34");
   delete process.env.SHORT_LINK_BASE_URL;
 });
 
@@ -161,6 +161,10 @@ test("the catalog chosen for the domain opens at the domain root and the profile
   assert.equal(orgShopCatalogPublicUrl(null, 7, "Ab12Cd34", path), null);
   assert.equal(orgProfilePublicUrl(site, "demo"), "https://demo.mault.xyz/@demo");
   assert.equal(orgProfilePublicUrl(null, "demo"), null);
+  process.env.SHORT_LINK_BASE_URL = "https://mlt.example";
+  assert.equal(orgShopCatalogPublicUrl(site, 7, "Ab12Cd34", path), "https://mlt.example/Ab12Cd34");
+  assert.equal(orgProfilePublicUrl(site, "demo"), "https://mlt.example/demo");
+  delete process.env.SHORT_LINK_BASE_URL;
 });
 
 test("customDomainProviderState maps Cloudflare states and keeps verification records", () => {

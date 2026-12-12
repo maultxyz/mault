@@ -35,6 +35,7 @@ import {
   type AppEnv,
 } from "../../middleware/auth";
 import { orgCustomDomainRouter } from "./custom-domains";
+import { syncOrgShortLinksInBackground } from "../../lib/short-links";
 
 async function readJsonBody(c: Context<AppEnv>): Promise<unknown> {
   try {
@@ -53,9 +54,10 @@ function domainSettingsFailure(
   return c.json(result);
 }
 
-function forgetOrgPublicPages(handle: string | null) {
+function forgetOrgPublicPages(orgId: string, handle: string | null) {
   forgetOrgStorefrontHosts();
   if (handle) forgetOrgProfile(handle);
+  syncOrgShortLinksInBackground(orgId);
 }
 
 export const orgDomainsRouter = new Hono<AppEnv>()
@@ -73,6 +75,7 @@ export const orgDomainsRouter = new Hono<AppEnv>()
           ),
         )
       : null;
+    if (data) syncOrgShortLinksInBackground(orgId);
     const result: OrgDomainSettingsResult = { success: true, message: "Loaded.", data };
     return c.json(result);
   })
@@ -105,7 +108,7 @@ export const orgDomainsRouter = new Hono<AppEnv>()
         settings: await loadOrgDomainSettings(tx, orgId, site, true),
       };
     });
-    forgetOrgPublicPages(saved.handle);
+    forgetOrgPublicPages(orgId, saved.handle);
     const result: OrgCustomDomainResult = { success: true, message: "Saved.", data: saved.settings };
     return c.json(result);
   })
@@ -148,7 +151,7 @@ export const orgDomainsRouter = new Hono<AppEnv>()
         };
       });
       if (!saved) return domainSettingsFailure(c, "invalid", ORG_CUSTOM_DOMAIN_INVALID_MESSAGE);
-      forgetOrgPublicPages(saved.handle);
+      forgetOrgPublicPages(orgId, saved.handle);
       const result: OrgCustomDomainResult = { success: true, message: "Saved.", data: saved.settings };
       return c.json(result);
     },
