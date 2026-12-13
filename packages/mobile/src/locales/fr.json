@@ -1074,6 +1074,7 @@
     "panel": {
       "fix": "Corriger",
       "fixHint": "Affiche les correspondances proches ou ouvre la carte pour la corriger",
+      "openCardHint": "Ouvre les détails de la carte",
       "undo": "Annuler",
       "undoHint": "Retire ce scan de la collection",
       "unmatchedTitle": "Carte non identifiée",
@@ -4511,7 +4512,8 @@
     },
     "showInGrid": "Afficher dans la grille de cartes",
     "showInGridDescription": "Les scans non reconnus apparaissent entre vos cartes avec une bordure rouge. S'applique à tous les membres de cette organisation.",
-    "showInGridFailed": "Impossible d'enregistrer le réglage"
+    "showInGridFailed": "Impossible d'enregistrer le réglage",
+    "selectAction": "Sélectionner"
   },
   "matchValidations": {
     "ocrFallback": "{{field}} (zone de secours)",
@@ -5734,7 +5736,13 @@
       "count_other": "{{count}} impressions",
       "selected": "Impression {{printing}} affichée",
       "loadFailed": "Impossible de charger les autres impressions.",
-      "showMore": "Afficher plus d'impressions"
+      "showMore": "Afficher plus d'impressions",
+      "finishPrice": "{{finish}} {{price}}",
+      "nonFoil": "Non foil",
+      "setFilter": "Extension",
+      "allSets": "Toutes les extensions",
+      "setOption_one": "{{set}} ({{code}}), {{count}} impression",
+      "setOption_other": "{{set}} ({{code}}), {{count}} impressions"
     },
     "inBin": "Dans la case {{bin}} du trieur"
   },
@@ -7237,6 +7245,7 @@
   },
   "scanPile": {
     "title": "Pile",
+    "cardDetails": "Détails de la carte",
     "chip": "Pile {{game}}",
     "barCards_one": "Pile : {{count}} carte",
     "barCards_other": "Pile : {{count}} cartes",

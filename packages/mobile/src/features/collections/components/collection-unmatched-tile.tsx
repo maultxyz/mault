@@ -8,6 +8,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { CARD_ASPECT_RATIO } from "@/lib/constants/collections";
 import { CARD_ART_RADIUS, RADIUS, SPACING } from "@/lib/constants/theme";
 import { formatDateTime } from "@/lib/dates";
+import { longPressProps } from "@/lib/long-press";
 import type { CollectionUnmatchedTileProps } from "@/lib/interfaces/collections";
 import { absoluteUrl } from "@/lib/url";
 
@@ -15,6 +16,7 @@ export const CollectionUnmatchedTile = memo(function CollectionUnmatchedTile({
   entry,
   width,
   onOpen,
+  onLongPress,
 }: CollectionUnmatchedTileProps) {
   const { t, i18n } = useTranslation();
   const colors = useTheme();
@@ -26,6 +28,7 @@ export const CollectionUnmatchedTile = memo(function CollectionUnmatchedTile({
         accessibilityRole="button"
         accessibilityLabel={t("collection.unmatchedTileLabel", { scannedAt })}
         onPress={() => onOpen(entry.scanId)}
+        {...longPressProps(onLongPress && (() => onLongPress(entry)), t("cards.cardActions"))}
         style={({ pressed }) => ({ flex: 1, minWidth: 0, gap: 6, transform: [{ scale: pressed ? 0.97 : 1 }] })}
       >
         <View

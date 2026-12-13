@@ -623,7 +623,12 @@
     },
     "showInGrid": "Show in card grid",
     "showInGridFailed": "Couldn't save the setting. Try again.",
-    "enterPicks": "Identify as {{name}}"
+    "enterPicks": "Identify as {{name}}",
+    "contextMenu": {
+      "identify": "Identify card",
+      "select": "Select",
+      "deselect": "Deselect"
+    }
   },
   "binStatusMeter": {
     "heading": "Bin Levels",
@@ -1546,6 +1551,7 @@
   },
   "scanPile": {
     "title": "Pile",
+    "cardDetails": "Card details",
     "chip": "{{game}} pile",
     "barCards_one": "Pile: {{count}} card",
     "barCards_other": "Pile: {{count}} cards",

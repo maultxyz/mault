@@ -1,10 +1,10 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, ScrollView, View } from "react-native";
 import { CardThumbnail } from "@/components/cards/card-thumbnail";
-import { cardArtSources } from "@/lib/card-art";
+import { cardTileArtSources } from "@/lib/card-art";
 import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ListGroup } from "@/components/ui/list-group";
@@ -32,6 +32,8 @@ import { SPACING } from "@/lib/constants/theme";
 import { absoluteUrl } from "@/lib/url";
 import { Button } from "@/components/ui/button";
 import { forgetRecentSearches, readRecentSearches, rememberRecentSearch } from "@/features/search/lib/recent-searches";
+import { subscribeToGlobalSearchRequests, takeRequestedGlobalSearch } from "@/features/search/lib/global-search-requests";
+import { GLOBAL_SEARCH_TAB_VIEW_KEY } from "@/lib/constants/search";
 import type { AddCardTargetRouteParams, GlobalSearchViewProps } from "@/lib/interfaces/search";
 import {
   CATALOG_SEARCH_MIN_QUERY_LENGTH,
@@ -47,6 +49,17 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
   const orgId = useActiveOrgId();
   const addCardTarget = useLocalSearchParams<AddCardTargetRouteParams>();
   const [search, setSearch] = useState("");
+  const searchViewKey = useId();
+  const isSearchTab = !onBack;
+  useEffect(() => {
+    const viewKeys = isSearchTab ? [searchViewKey, GLOBAL_SEARCH_TAB_VIEW_KEY] : [searchViewKey];
+    const applyRequestedSearch = () => {
+      const requestedQuery = takeRequestedGlobalSearch(viewKeys);
+      if (requestedQuery != null) setSearch(requestedQuery);
+    };
+    applyRequestedSearch();
+    return subscribeToGlobalSearchRequests(applyRequestedSearch);
+  }, [isSearchTab, searchViewKey]);
   const [recentSearches, setRecentSearches] = useState(readRecentSearches);
   const rememberSearch = () => setRecentSearches(rememberRecentSearch(search));
   const clearRecentSearches = () => {
@@ -254,7 +267,7 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
               ) : (
                 <ListGroup>
                   {catalogResults.map(({ game, card, printingCount }) => {
-                    const artSources = cardArtSources(card.image);
+                    const artSources = cardTileArtSources(card.image);
                     const price = pricing.priceOf(card);
                     return (
                       <ListRow
@@ -278,6 +291,8 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
                             params: {
                               id: card.id,
                               gameKey: game.gameKey,
+                              searchViewKey,
+                              searchQuery: query,
                               ...(addCardTarget.addToCollection ? { addToCollection: addCardTarget.addToCollection } : {}),
                               ...(addCardTarget.addToLocation ? { addToLocation: addCardTarget.addToLocation } : {}),
                             },

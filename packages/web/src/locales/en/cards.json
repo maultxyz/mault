@@ -1093,8 +1093,8 @@
   },
   "cardPrintings": {
     "title": "Other printings",
-    "description_one": "{{count}} printing of this card. Select one to change this copy to it. Prices use this copy's finish and condition.",
-    "description_other": "{{count}} printings of this card. Select one to change this copy to it. Prices use this copy's finish and condition.",
+    "description_one": "{{count}} printing of this card. Select one to change this copy to it. Prices are shown for each finish in this copy's condition.",
+    "description_other": "{{count}} printings of this card. Select one to change this copy to it. Prices are shown for each finish in this copy's condition.",
     "columns": {
       "printing": "Printing",
       "price": "Price"
@@ -1103,6 +1103,17 @@
     "select": "Change to {{set}} #{{number}}",
     "previewAlt": "{{name}}, {{set}}",
     "showMore": "Show more",
-    "loadFailed": "Couldn't load the other printings."
+    "loadFailed": "Couldn't load the other printings.",
+    "titleBrowse": "Printings",
+    "descriptionBrowse_one": "{{count}} printing of this card, priced for each finish. Select one to show it.",
+    "descriptionBrowse_other": "{{count}} printings of this card, priced for each finish. Select one to show it.",
+    "currentBrowse": "Showing",
+    "selectBrowse": "Show {{set}} #{{number}}",
+    "selectedBrowse": "Showing the {{printing}} printing",
+    "nonFoil": "Non-foil",
+    "setFilter": "Set",
+    "allSets": "All sets",
+    "setOption_one": "{{set}} ({{code}}), {{count}} printing",
+    "setOption_other": "{{set}} ({{code}}), {{count}} printings"
   }
 }

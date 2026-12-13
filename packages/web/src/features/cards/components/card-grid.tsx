@@ -85,7 +85,9 @@ import {
 import { useInlineUnmatchedCards } from "@/features/scanner/api/use-inline-unmatched-cards";
 import { useUnmatchedCardsInGrid } from "@/features/scanner/api/use-unmatched-cards-in-grid";
 import { MoreUnmatchedCardsTile } from "@/features/scanner/components/more-unmatched-cards-tile";
+import { UnmatchedCardContextMenu } from "@/features/scanner/components/unmatched-card-context-menu";
 import { UnmatchedCardTile } from "@/features/scanner/components/unmatched-card-tile";
+import { useRetryUnmatchedCards } from "@/features/scanner/api/use-retry-unmatched-cards";
 import { UnmatchedCardsGridDialog } from "@/features/scanner/components/unmatched-cards-grid-dialog";
 import { CardScanTimeline } from "@/features/cards/components/card-scan-timeline";
 import { useCollectionCardsSummary } from "@/features/collections/api/use-collection-cards";
@@ -203,6 +205,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
   const inlineUnmatched = useInlineUnmatchedCards();
   const { isEnabled: showsUnmatchedCardsInGrid } = useUnmatchedCardsInGrid();
   const collectionGuid = viewedCollection?.guid;
+  const retryUnmatched = useRetryUnmatchedCards(collectionGuid ?? "");
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [addCardOpen, setAddCardOpen] = useState(false);
   const [addCardInitialQuery, setAddCardInitialQuery] = useState("");
@@ -1183,13 +1186,32 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
   const renderGridTile = (tile: CardGridTile) => {
     if (tile.kind === "card") return renderCardGridItem(tile.entry);
     if (tile.kind === "unmatched") {
-      return (
+      const key = `unmatched-${tile.entry.scanId}`;
+      const open = () => inlineUnmatched.open(tile.entry.position);
+      const unmatchedTile = (
         <UnmatchedCardTile
-          key={`unmatched-${tile.entry.scanId}`}
+          key={key}
           entry={tile.entry}
-          onOpen={() => inlineUnmatched.open(tile.entry.position)}
+          onOpen={open}
           className="ring-2 ring-destructive"
         />
+      );
+      if (!collectionGuid) return unmatchedTile;
+      return (
+        <UnmatchedCardContextMenu
+          key={key}
+          entry={tile.entry}
+          collectionGuid={collectionGuid}
+          onOpen={open}
+          onRetry={
+            retryUnmatched.isRetrying
+              ? undefined
+              : (scanId) => void retryUnmatched.start([scanId])
+          }
+          onRemove={removeInlineUnmatchedCard}
+        >
+          {unmatchedTile}
+        </UnmatchedCardContextMenu>
       );
     }
     return (

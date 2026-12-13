@@ -72,6 +72,7 @@ export interface MobilePageHeaderProps {
   subtitleLeading?: ReactNode;
   backTo?: string;
   onBack?: () => void;
+  backRowContent?: ReactNode;
   actions?: ReactNode;
   children?: ReactNode;
   collapsed?: boolean;

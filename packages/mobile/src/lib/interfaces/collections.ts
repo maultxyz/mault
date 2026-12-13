@@ -6,6 +6,7 @@ import type {
   GroupedScannedCard,
   InlineUnmatchedCard,
   ScanTimelineGrouping,
+  UnmatchedCard,
 } from "@magic-vault/shared";
 import type { CardUpdateBody } from "@/lib/interfaces/cards";
 import type { PriceFormatter } from "@/lib/interfaces/pricing";
@@ -32,6 +33,15 @@ export interface CollectionUnmatchedTileProps {
   entry: InlineUnmatchedCard;
   width: number;
   onOpen: (scanId: string) => void;
+  onLongPress?: (entry: InlineUnmatchedCard) => void;
+}
+
+export interface UnmatchedScanActionsSheetProps {
+  scan: UnmatchedCard | null;
+  collectionGuid: string;
+  onClose: () => void;
+  onRetry?: (scanId: string) => void;
+  onSelect?: (scanId: string) => void;
 }
 
 export interface CollectionMoreUnmatchedTileProps {

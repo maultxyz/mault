@@ -9,7 +9,7 @@ import { Surface } from "@/components/ui/surface";
 import { useSessionStream } from "@/features/monitor/api/use-session-stream";
 import { usePricing } from "@/hooks/use-pricing";
 import { useTheme } from "@/hooks/use-theme";
-import { cardArtSources } from "@/lib/card-art";
+import { cardTileArtSources } from "@/lib/card-art";
 import {
   MACHINE_RECENT_CARD_ART_WIDTH,
   MACHINE_RECENT_CARD_WIDTH_FRACTION,
@@ -48,7 +48,7 @@ function MachineRecentCardsStrip({ collectionGuid, fallback }: MachineRecentCard
     >
       {cards.map((entry) => {
         const price = pricing.priceOf(entry.card, { isFoil: !!entry.isFoil, foilType: entry.foilType ?? null }, entry.condition);
-        const art = cardArtSources(entry.card.image);
+        const art = cardTileArtSources(entry.card.image);
         return (
           <Pressable
             key={entry.scanId}

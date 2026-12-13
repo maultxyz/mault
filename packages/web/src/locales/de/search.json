@@ -40,14 +40,8 @@
     "noCollection": "Erstelle eine {{game}}-Sammlung, um diese Karte hinzuzufügen."
   },
   "printings": {
-    "title": "Drucke",
-    "titleWithCount_one": "Drucke ({{count}})",
-    "titleWithCount_other": "Drucke ({{count}})",
     "count_one": "{{count}} Druck",
-    "count_other": "{{count}} Drucke",
-    "selected": "Druck {{printing}} wird angezeigt",
-    "loadFailed": "Die anderen Drucke konnten nicht geladen werden.",
-    "showMore": "Weitere Drucke anzeigen"
+    "count_other": "{{count}} Drucke"
   },
   "inBin": "In Sortierfach {{bin}}"
 }

@@ -12,7 +12,7 @@ import {
 } from "@/lib/constants/home";
 import { CARD_ART_RADIUS, SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import type { HomeCardRailProps } from "@/lib/interfaces/home";
-import { cardArtSources } from "@/lib/card-art";
+import { cardTileArtSources } from "@/lib/card-art";
 import { usePrefetchCollectionCard } from "@/hooks/use-prefetch-collection-card";
 
 export function HomeCardRail({
@@ -59,7 +59,7 @@ export function HomeCardRail({
                   ? { text: priceChange.change, tone: priceChange.direction === "up" ? "success" : "destructive" }
                   : null
               }
-              {...cardArtSources(card.card.image)}
+              {...cardTileArtSources(card.card.image)}
               isFoil={card.isFoil}
               onPress={() =>
                 router.push({ pathname: "/card/[scanId]", params: { scanId: card.scanId, guid: card.collectionGuid } })

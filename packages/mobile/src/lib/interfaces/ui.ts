@@ -93,6 +93,7 @@ export interface SearchInputProps {
   accessibilityLabel: string;
   onClear?: () => void;
   clearAccessibilityLabel?: string;
+  onSubmit?: () => void;
 }
 
 export interface SurfaceProps {

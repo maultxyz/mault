@@ -26,6 +26,7 @@ import { MobileScanSessionChips } from "@/features/scanner/components/mobile-sca
 import { MobileScanOptionsSheet } from "@/features/scanner/components/mobile-scan-options-sheet";
 import { MobileScanTargetSheet } from "@/features/scanner/components/mobile-scan-target-sheet";
 import { MobileSessionScansSheet } from "@/features/scanner/components/mobile-session-scans-sheet";
+import { scannedCardDetailsPath } from "@/features/scanner/lib/scanned-card-details-path";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { ALL_CARDS_QUERY } from "@/lib/constants/card-filters";
 import {
@@ -106,6 +107,7 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
   const inPile = chrome.scansIntoPile;
   const [pileTargetOpen, setPileTargetOpen] = useState(false);
   const openPile = () => navigate(MOBILE_SCAN_PILE_PATH);
+  const catalogGameKey = (inPile ? scanPile.scope?.gameKey : activeCollection?.game?.key) ?? null;
 
   const isHostSession = chrome.onStopSession !== null;
   const { data: latestCardsPage } = useQuery({
@@ -529,6 +531,7 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
                 onRetry={() => void retryUnmatched.start([latestScan.scanId])}
                 onPickAlternative={(card) => swapToAlternative(latestScan, card)}
                 onDismiss={() => setDismissedScanId(latestScan.scanId)}
+                cardDetailsPath={scannedCardDetailsPath(latestScan, catalogGameKey)}
               />
             )}
           </div>
@@ -646,6 +649,7 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
         open={sessionOpen}
         onOpenChange={setSessionOpen}
         collectionGuid={activeCollection?.guid}
+        catalogGameKey={catalogGameKey}
         entries={sessionScans}
       />
     </>

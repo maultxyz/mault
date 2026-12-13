@@ -11,7 +11,7 @@ import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import type { SessionScansSheetProps } from "@/lib/interfaces/scanner";
 import { absoluteUrl } from "@/lib/url";
 
-export function SessionScansSheet({ visible, entries, collectionGuid, onClose }: SessionScansSheetProps) {
+export function SessionScansSheet({ visible, entries, collectionGuid, onClose, onOpenCard }: SessionScansSheetProps) {
   const { t, i18n } = useTranslation();
   const pricing = usePricing();
 
@@ -67,7 +67,12 @@ export function SessionScansSheet({ visible, entries, collectionGuid, onClose }:
                         if (item.card) router.push({ pathname: "/card/[scanId]", params });
                         else router.push({ pathname: "/unmatched-card", params });
                       }
-                    : undefined
+                    : item.card && onOpenCard
+                      ? () => {
+                          onClose();
+                          onOpenCard(item);
+                        }
+                      : undefined
                 }
               />
             </ListGroupItem>

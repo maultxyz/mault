@@ -1,20 +1,7 @@
-import type { CatalogGame, PlayingCard } from "@magic-vault/shared";
+import type { CatalogGame } from "@magic-vault/shared";
 import type { ComponentType, ReactNode } from "react";
 
 export type { CatalogCardResult } from "@magic-vault/shared";
-
-export interface CardPrintingsGridProps {
-  game: CatalogGame | null;
-  openedCardId: string;
-  selectedCardId: string;
-  onSelect: (printing: PlayingCard) => void;
-}
-
-export interface CardPrintingTileProps {
-  printing: PlayingCard;
-  isSelected: boolean;
-  onSelect: (printing: PlayingCard) => void;
-}
 
 export type { AddCatalogCardInput } from "@magic-vault/shared";
 
@@ -61,4 +48,8 @@ export interface SearchResultIconProps {
 
 export interface GlobalSearchEntryProps {
   className?: string;
+}
+
+export interface CatalogCardSearchButtonProps {
+  query: string;
 }

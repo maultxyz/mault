@@ -8,6 +8,7 @@ import { usePriceSource } from "@/hooks/use-price-source";
 import {
   MOBILE_SCAN_ACTION_CLASS,
   MOBILE_SCAN_PANEL_CLASS,
+  MOBILE_SCAN_PANEL_ROW_CLASS,
   SCAN_SAVE_STATE_ICONS,
 } from "@/lib/constants/scanner";
 import type { MobileScanResultPanelProps } from "@/lib/interfaces/scanner";
@@ -15,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { MISSING_PRICE_TEXT } from "@magic-vault/shared";
 import { IconAlertTriangle } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 export function MobileScanResultPanel({
   entry,
@@ -28,6 +30,7 @@ export function MobileScanResultPanel({
   onPickAlternative,
   onDismiss,
   gameFoilTypes,
+  cardDetailsPath,
 }: MobileScanResultPanelProps) {
   const { t } = useTranslation("scanner");
   const { t: tCards } = useTranslation("cards");
@@ -64,6 +67,37 @@ export function MobileScanResultPanel({
     : null;
   const SaveStateIcon = SCAN_SAVE_STATE_ICONS[entry.saveState];
   const swipe = useSwipeToDismiss(onDismiss);
+  const rowContent = (
+    <>
+      <span className="relative block aspect-[5/7] w-13 shrink-0 overflow-hidden rounded-sm">
+        <CardImage
+          src={card ? (card.image?.small ?? card.image?.normal) : entry.capturedImageUrl}
+          alt={card?.name ?? t("mobileScan.panel.unmatchedTitle")}
+          className="absolute inset-0"
+          loading="eager"
+        />
+        {giftReveal && (
+          <ScanGiftWrap key={giftReveal.scanId} reveal={giftReveal} variant="thumbnail" />
+        )}
+      </span>
+      <div className="min-w-0 flex-1">
+        {card && <p className="truncate text-base font-semibold">{card.name}</p>}
+        <p className={cn("text-xs text-white/90", card ? "truncate" : "line-clamp-2")}>
+          {printingText}
+        </p>
+        {detailText && <p className="truncate text-xs tabular-nums text-white/90">{detailText}</p>}
+        <p className="flex items-center gap-1 text-xs font-medium">
+          <SaveStateIcon aria-hidden className="size-3.5 shrink-0" />
+          {t(`mobileScan.panel.saveState.${entry.saveState}`)}
+        </p>
+      </div>
+      {entry.binNumber != null && (
+        <span className="shrink-0 rounded-sm bg-primary px-3 py-1 text-xl font-bold tabular-nums text-primary-foreground">
+          {t("mobileScan.panel.bin", { number: entry.binNumber })}
+        </span>
+      )}
+    </>
+  );
 
   return (
     <div
@@ -85,35 +119,23 @@ export function MobileScanResultPanel({
           {card ? t("mobileScan.result.checkMatch") : t("mobileScan.panel.unmatchedTitle")}
         </p>
       )}
-      <div className="flex touch-pan-y items-center gap-3 select-none" {...swipe.surfaceHandlers}>
-        <span className="relative block aspect-[5/7] w-13 shrink-0 overflow-hidden rounded-sm">
-          <CardImage
-            src={card ? (card.image?.small ?? card.image?.normal) : entry.capturedImageUrl}
-            alt={card?.name ?? t("mobileScan.panel.unmatchedTitle")}
-            className="absolute inset-0"
-            loading="eager"
-          />
-          {giftReveal && (
-            <ScanGiftWrap key={giftReveal.scanId} reveal={giftReveal} variant="thumbnail" />
+      {cardDetailsPath ? (
+        <Link
+          to={cardDetailsPath}
+          draggable={false}
+          className={cn(
+            MOBILE_SCAN_PANEL_ROW_CLASS,
+            "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
           )}
-        </span>
-        <div className="min-w-0 flex-1">
-          {card && <p className="truncate text-base font-semibold">{card.name}</p>}
-          <p className={cn("text-xs text-white/90", card ? "truncate" : "line-clamp-2")}>
-            {printingText}
-          </p>
-          {detailText && <p className="truncate text-xs tabular-nums text-white/90">{detailText}</p>}
-          <p className="flex items-center gap-1 text-xs font-medium">
-            <SaveStateIcon aria-hidden className="size-3.5 shrink-0" />
-            {t(`mobileScan.panel.saveState.${entry.saveState}`)}
-          </p>
+          {...swipe.surfaceHandlers}
+        >
+          {rowContent}
+        </Link>
+      ) : (
+        <div className={MOBILE_SCAN_PANEL_ROW_CLASS} {...swipe.surfaceHandlers}>
+          {rowContent}
         </div>
-        {entry.binNumber != null && (
-          <span className="shrink-0 rounded-sm bg-primary px-3 py-1 text-xl font-bold tabular-nums text-primary-foreground">
-            {t("mobileScan.panel.bin", { number: entry.binNumber })}
-          </span>
-        )}
-      </div>
+      )}
       {card && showsAlternatives && entry.alternatives.length > 0 && (
         <MobileScanAlternatives
           alternatives={entry.alternatives}

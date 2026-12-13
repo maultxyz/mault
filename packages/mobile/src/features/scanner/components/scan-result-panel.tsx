@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useWindowDimensions, View } from "react-native";
+import { Pressable, useWindowDimensions, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
@@ -25,6 +25,7 @@ import {
   SCAN_RESULT_PANEL_SWIPE_FAIL_OFFSET,
 } from "@/lib/constants/scanner";
 import { CARD_THUMBNAIL_RADIUS, RADIUS, SPACING } from "@/lib/constants/theme";
+import { PRESSED_OPACITY } from "@/lib/constants/ui";
 import type { ScanResultPanelProps } from "@/lib/interfaces/scanner";
 import { absoluteUrl } from "@/lib/url";
 
@@ -41,6 +42,7 @@ export function ScanResultPanel({
   onSearchByName,
   onPickAlternative,
   onDismiss,
+  onOpenCard,
 }: ScanResultPanelProps) {
   const { t } = useTranslation();
   const colors = useTheme();
@@ -117,8 +119,12 @@ export function ScanResultPanel({
         </View>
       ) : null}
       <GestureDetector gesture={swipeToDismiss}>
-        <View
+        <Pressable
           accessible
+          accessibilityRole={card && onOpenCard ? "button" : undefined}
+          accessibilityHint={card && onOpenCard ? t("scan.panel.openCardHint") : undefined}
+          disabled={!card || !onOpenCard}
+          onPress={onOpenCard}
           accessibilityLabel={[
             card ? card.name : t("scan.panel.unmatchedTitle"),
             printingText,
@@ -128,7 +134,7 @@ export function ScanResultPanel({
           ]
             .filter(Boolean)
             .join(", ")}
-          style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}
+          style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: SPACING.md, opacity: pressed ? PRESSED_OPACITY : 1 })}
         >
           <ScanGiftWrap scanId={entry.scanId} isVisible={isVisible}>
             <CardArt
@@ -172,7 +178,7 @@ export function ScanResultPanel({
               </AppText>
             </View>
           ) : null}
-        </View>
+        </Pressable>
       </GestureDetector>
       {card && showsAlternatives && entry.alternatives.length > 0 ? (
         <ScanResultAlternatives

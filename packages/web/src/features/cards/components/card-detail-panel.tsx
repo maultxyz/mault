@@ -1792,7 +1792,7 @@ export function CardDetailPanel({
                           <CardPrintingsSection
                             card={selectedCard}
                             game={printingsGame}
-                            finish={{ isFoil: draftIsFoil, foilType: currentFoilType }}
+                            purpose="changeCopy"
                             condition={currentCondition}
                             onSelectPrinting={handleSelect}
                           />
@@ -1855,7 +1855,7 @@ export function CardDetailPanel({
                           <CardPrintingsSection
                             card={selectedCard}
                             game={printingsGame}
-                            finish={{ isFoil: draftIsFoil, foilType: currentFoilType }}
+                            purpose="changeCopy"
                             condition={currentCondition}
                             onSelectPrinting={handleSelect}
                           />

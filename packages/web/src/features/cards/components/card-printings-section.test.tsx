@@ -32,6 +32,18 @@ vi.mock("@/hooks/use-price-source", () => ({
   }),
 }));
 
+Object.defineProperty(window, "matchMedia", {
+  configurable: true,
+  value: (query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+  }),
+});
+
 vi.mock("@/components/card-image", () => ({
   CardImage: ({ src, alt }: { src?: string; alt: string }) => <img src={src} alt={alt} />,
 }));
@@ -52,7 +64,7 @@ function renderSection(onSelectPrinting: (printing: PlayingCard) => void) {
       <CardPrintingsSection
         card={PRINTINGS[1]}
         game={{ gameKey: "mtg", gameName: "Magic", lang: "en", collectionGuid: "collection" }}
-        finish={{ isFoil: false }}
+        purpose="changeCopy"
         onSelectPrinting={onSelectPrinting}
       />
     </QueryClientProvider>,
@@ -74,8 +86,16 @@ describe("CardPrintingsSection", () => {
     ]);
     expect(rows[2].getAttribute("aria-current")).toBe("true");
     expect(rows[2].querySelector("button")).toBeNull();
-    expect(screen.getByText("$400.00")).toBeTruthy();
-    expect(screen.getByText("$1.50")).toBeTruthy();
+    expect(screen.getAllByText("$400.00").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("$1.50").length).toBeGreaterThan(0);
+  });
+
+  it("prices every finish a printing comes in instead of the copy's finish", async () => {
+    renderSection(vi.fn());
+    const rows = await screen.findAllByRole("row");
+    const currentRow = rows[2];
+    expect(currentRow.textContent).toContain("cardPrintings.nonFoil");
+    expect(currentRow.textContent).toContain("Traditional");
   });
 
   it("changes the copy to the printing whose row is selected", async () => {

@@ -8,5 +8,9 @@ export function cardArtSources(image: CardArtImageUrls | null | undefined): Card
 }
 
 export function cardThumbnailUrl(image: CardArtImageUrls | null | undefined): string | null {
-  return absoluteUrl(image?.small ?? image?.normal);
+  return absoluteUrl(image?.small || image?.normal);
+}
+
+export function cardTileArtSources(image: CardArtImageUrls | null | undefined): CardArtSources {
+  return { imageUrl: cardThumbnailUrl(image), placeholderUrl: null };
 }

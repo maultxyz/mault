@@ -40,4 +40,6 @@ export type AddCardTargetRouteParams = {
 export type CatalogCardRouteParams = AddCardTargetRouteParams & {
   id: string;
   gameKey: string;
+  searchViewKey?: string;
+  searchQuery?: string;
 };

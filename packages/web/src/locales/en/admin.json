@@ -1190,6 +1190,10 @@
       "scanPile": {
         "name": "Phone scan pile",
         "description": "On phones (the mobile app and mobile web): hand scans with no sorter go into a pile kept on the phone instead of a collection. The scan screen picks a game and language, and when the user is done they file the pile into a collection (one per language) and an optional storage location."
+      },
+      "unmatchedCardActions": {
+        "name": "Unmatched card actions",
+        "description": "Right-click or long-press an unmatched scan in the collection grid or the unmatched cards list to identify, select, retry or remove it, like a normal card. Works on desktop web, mobile web and the mobile app."
       }
     }
   },

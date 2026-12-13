@@ -8,6 +8,7 @@ import { Callout } from "@/components/ui/callout";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { PageHeader } from "@/components/ui/page-header";
 import { PinnedActionsLayout } from "@/components/ui/pinned-actions-layout";
+import { SearchInput } from "@/components/ui/search-input";
 import { useToast } from "@/components/ui/toast-provider";
 import { useAddCatalogCard } from "@/features/cards/api/add-catalog-card";
 import { CardDetailArt } from "@/features/cards/components/card-detail-art";
@@ -18,8 +19,10 @@ import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { catalogCardQueryOptions, rememberCatalogCard } from "@/features/search/api/catalog-card-search";
 import { useCatalogGames } from "@/features/search/api/use-catalog-games";
 import { CardPrintingsGrid } from "@/features/search/components/card-printings-grid";
+import { requestGlobalSearch } from "@/features/search/lib/global-search-requests";
 import { usePricing } from "@/hooks/use-pricing";
 import { useTheme } from "@/hooks/use-theme";
+import { GLOBAL_SEARCH_TAB_VIEW_KEY } from "@/lib/constants/search";
 import { SPACING } from "@/lib/constants/theme";
 import type { CatalogCardRouteParams } from "@/lib/interfaces/search";
 import { savedCardFinish, type PlayingCard } from "@magic-vault/shared";
@@ -27,7 +30,9 @@ import { savedCardFinish, type PlayingCard } from "@magic-vault/shared";
 export default function CatalogCardScreen() {
   const { t } = useTranslation();
   const colors = useTheme();
-  const { id, gameKey, addToCollection, addToLocation } = useLocalSearchParams<CatalogCardRouteParams>();
+  const { id, gameKey, addToCollection, addToLocation, searchViewKey, searchQuery } =
+    useLocalSearchParams<CatalogCardRouteParams>();
+  const [searchText, setSearchText] = useState(searchQuery ?? "");
   const { collections, collection: scanTargetCollection, collectionsQuery } = useScanTarget();
   const pricing = usePricing();
   const { showToast } = useToast();
@@ -45,6 +50,18 @@ export default function CatalogCardScreen() {
     requestedTarget ?? targets.find((collection) => collection.guid === scanTargetCollection?.guid) ?? targets[0] ?? null;
   const addsDirectly = (targets.length === 1 || !!requestedTarget) && !!defaultTarget;
   const hasFailed = cardQuery.isError || (!cardQuery.isPending && !card) || (!game && !catalogGamesLoading);
+
+  const searchAgain = () => {
+    const query = searchText.trim();
+    if (!query) return;
+    if (searchViewKey) {
+      requestGlobalSearch(searchViewKey, query);
+      router.back();
+      return;
+    }
+    requestGlobalSearch(GLOBAL_SEARCH_TAB_VIEW_KEY, query);
+    router.navigate("/search");
+  };
 
   const selectPrinting = (printing: PlayingCard) => {
     rememberCatalogCard(queryClient, gameKey, printing);
@@ -98,7 +115,17 @@ export default function CatalogCardScreen() {
 
   return (
     <View collapsable={false} style={{ flex: 1, backgroundColor: colors.background }}>
-      <PageHeader title={t("catalogCard.title")} onBack={() => router.back()} />
+      <PageHeader title={t("catalogCard.title")} onBack={() => router.back()}>
+        <SearchInput
+          value={searchText}
+          onChangeText={setSearchText}
+          onSubmit={searchAgain}
+          placeholder={t("search.placeholder")}
+          accessibilityLabel={t("search.placeholder")}
+          onClear={() => setSearchText("")}
+          clearAccessibilityLabel={t("search.clear")}
+        />
+      </PageHeader>
       <PinnedActionsLayout actions={bottomActions} actionsDirection="row">
         {hasFailed ? (
           <Callout

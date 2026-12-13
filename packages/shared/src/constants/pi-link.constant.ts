@@ -62,6 +62,7 @@ export const PI_SETUP_INSTALL_ID_PATTERN = /^[A-Za-z0-9_-]{22,64}$/;
 export const PI_SETUP_CONFIG_FILE_NAME = "mault-config.txt";
 export const PI_SETUP_HOTSPOT_SSID_PREFIX = "Mault-Setup-";
 export const PI_SETUP_DEFAULT_WIFI_COUNTRY = "US";
+export const PI_SETUP_LOCALE_REGION_PATTERN = /[-_]([A-Za-z]{2})(?=[-_@]|$)/;
 export const PI_SETUP_WIFI_COUNTRY_PATTERN = /^[A-Z]{2}$/;
 export const PI_SETUP_IMAGE_URL = "https://github.com/maultxyz/mault/releases/download/pi-latest/mault-pi.img.xz";
 export const PI_SETUP_DEV_IMAGE_URL = "https://github.com/maultxyz/mault/releases/download/pi-dev/mault-pi.img.xz";

@@ -1074,6 +1074,7 @@
     "panel": {
       "fix": "Fix",
       "fixHint": "Shows close matches or opens the card to correct it",
+      "openCardHint": "Opens the card details",
       "undo": "Undo",
       "undoHint": "Removes this scan from the collection",
       "unmatchedTitle": "Couldn't identify",
@@ -4511,7 +4512,8 @@
     },
     "showInGrid": "Show in card grid",
     "showInGridDescription": "Unmatched scans appear between your cards with a red border. Applies to everyone in this organization.",
-    "showInGridFailed": "Couldn't save the setting"
+    "showInGridFailed": "Couldn't save the setting",
+    "selectAction": "Select"
   },
   "matchValidations": {
     "ocrFallback": "{{field}} (fallback)",
@@ -5734,7 +5736,13 @@
       "count_other": "{{count}} printings",
       "selected": "Showing the {{printing}} printing",
       "loadFailed": "Couldn't load the other printings.",
-      "showMore": "Show more printings"
+      "showMore": "Show more printings",
+      "finishPrice": "{{finish}} {{price}}",
+      "nonFoil": "Non-foil",
+      "setFilter": "Set",
+      "allSets": "All sets",
+      "setOption_one": "{{set}} ({{code}}), {{count}} printing",
+      "setOption_other": "{{set}} ({{code}}), {{count}} printings"
     },
     "inBin": "In sorter bin {{bin}}"
   },
@@ -7237,6 +7245,7 @@
   },
   "scanPile": {
     "title": "Pile",
+    "cardDetails": "Card details",
     "chip": "{{game}} pile",
     "barCards_one": "Pile: {{count}} card",
     "barCards_other": "Pile: {{count}} cards",

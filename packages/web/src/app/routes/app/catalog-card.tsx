@@ -11,7 +11,8 @@ import { useCollections } from "@/features/collections/api/use-collections";
 import { catalogCardQueryOptions, rememberCatalogCard } from "@/features/search/api/global-search";
 import { useAddCatalogCard } from "@/features/search/api/use-add-catalog-card";
 import { useCatalogGames } from "@/features/search/api/use-catalog-games";
-import { CardPrintingsGrid } from "@/features/search/components/card-printings-grid";
+import { CardPrintingsSection } from "@/features/cards/components/card-printings-section";
+import { CatalogCardSearchButton } from "@/features/search/components/catalog-card-search-button";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { usePriceSource } from "@/hooks/use-price-source";
 import {
@@ -48,7 +49,8 @@ export default function CatalogCardPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const selectedCardId = selectedCatalogPrintingId(searchParams, cardId);
-  const backTo = searchPathFor(searchParams.get(SEARCH_QUERY_PARAM) ?? "");
+  const searchQuery = searchParams.get(SEARCH_QUERY_PARAM) ?? "";
+  const backTo = searchPathFor(searchQuery);
   const { collections, activeCollection, isLoading: collectionsLoading } = useCollections();
   const { priceOf } = usePriceSource();
   const addCard = useAddCatalogCard();
@@ -95,7 +97,12 @@ export default function CatalogCardPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {isMobile ? (
-        <MobilePageHeader title={title} titleVisuallyHidden backTo={backTo} />
+        <MobilePageHeader
+          title={title}
+          titleVisuallyHidden
+          backTo={backTo}
+          backRowContent={<CatalogCardSearchButton query={searchQuery} />}
+        />
       ) : (
         <div className={CARD_DETAIL_TOP_BAR_CLASS}>
           <Button
@@ -109,6 +116,7 @@ export default function CatalogCardPage() {
           >
             <IconArrowLeft />
           </Button>
+          <CatalogCardSearchButton query={searchQuery} />
           {!card && <h1 className="sr-only">{title}</h1>}
         </div>
       )}
@@ -141,12 +149,15 @@ export default function CatalogCardPage() {
                 <CardPricesSection card={card} gameKey={gameKey} lang={game?.lang} isFoil={false} />
               </div>
             </div>
-            <CardPrintingsGrid
-              game={game}
-              openedCardId={cardId}
-              selectedCardId={selectedCardId}
-              onSelect={selectPrinting}
-            />
+            {game && (
+              <CardPrintingsSection
+                card={card}
+                game={game}
+                purpose="browse"
+                listedCardId={cardId}
+                onSelectPrinting={selectPrinting}
+              />
+            )}
           </>
         )}
       </div>

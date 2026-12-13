@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { router, useIsFocused } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -56,6 +56,7 @@ import { TorchBrightness } from "@/features/scanner/components/torch-brightness"
 import { TorchToggle } from "@/features/scanner/components/torch-toggle";
 import { useScanSession } from "@/features/scanner/api/use-scan-session";
 import { useScanPile } from "@/features/scanner/api/use-scan-pile";
+import { openCatalogCard } from "@/features/search/lib/open-catalog-card";
 import { gameLanguagesQueryOptions, gamesQueryOptions } from "@/features/games/api/games";
 import { useScanDestination } from "@/features/scanner/api/use-scan-destination";
 import { ScanDestinationSheet } from "@/features/scanner/components/scan-destination-sheet";
@@ -505,6 +506,18 @@ export default function ScanScreen() {
     holdHandScanWhileAway();
     if (!entry.collectionGuid) return;
     router.push({ pathname: "/card/[scanId]", params: { scanId: entry.scanId, guid: entry.collectionGuid } });
+  };
+  const queryClient = useQueryClient();
+  const scannedCardOpener = (entry: ScanFeedEntry): (() => void) | undefined => {
+    const card = entry.card;
+    if (!card) return undefined;
+    if (entry.collectionGuid && entry.saveState === "saved") return () => openCardDetail(entry);
+    const gameKey = card.gameKey ?? (inPile ? scanPile.scope?.gameKey : collection?.game?.key);
+    if (!gameKey) return undefined;
+    return () => {
+      holdHandScanWhileAway();
+      openCatalogCard(queryClient, gameKey, card);
+    };
   };
   const openPile = () => {
     holdHandScanWhileAway();
@@ -1083,6 +1096,7 @@ export default function ScanScreen() {
               }}
               onPickAlternative={(alternative) => void swapToAlternative(latestFeedEntry, alternative)}
               onDismiss={() => setDismissedScanId(latestFeedEntry.scanId)}
+              onOpenCard={scannedCardOpener(latestFeedEntry)}
             />
           ) : null}
           <View pointerEvents="box-none" style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
@@ -1369,6 +1383,7 @@ export default function ScanScreen() {
         entries={session.feed}
         collectionGuid={inPile ? null : (collection?.guid ?? null)}
         onClose={() => setSessionOpen(false)}
+        onOpenCard={(entry) => scannedCardOpener(entry)?.()}
       />
     </View>
   );

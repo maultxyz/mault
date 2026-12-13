@@ -76,7 +76,7 @@ import { STORAGE_LOCATION_TABS } from "@/lib/constants/storage";
 import type { StorageLocationTab } from "@/lib/interfaces/storage";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import { readReviewLayout } from "@/lib/review-layout";
-import { cardArtSources } from "@/lib/card-art";
+import { cardTileArtSources } from "@/lib/card-art";
 import { useMarketplaceListingsEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import { listedMarketplaceNames } from "@/features/cards/lib/marketplace-listings";
 import { absoluteUrl } from "@/lib/url";
@@ -419,7 +419,7 @@ export default function StorageLocationScreen() {
                           }
                         : null
                     }
-                    {...cardArtSources(entry.card.image)}
+                    {...cardTileArtSources(entry.card.image)}
                     isFoil={entry.isFoil}
                     foilType={entry.foilType}
                     listedMarketplaceNames={listedMarketplaceNames(canListOnMarketplaces ? entry.marketplaceListings : null)}

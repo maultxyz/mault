@@ -190,4 +190,5 @@ export const LIBRARY_VALUE_MODE_STORAGE_KEY = "mault:library-value-mode";
 export const CARD_PRINTINGS_INITIAL_ROWS = 8;
 export const CARD_PRINTINGS_MORE_ROWS = 24;
 export const CARD_PRINTINGS_SKELETON_ROWS = 4;
+export const CARD_PRINTINGS_ALL_SETS = "all";
 export const CARD_PRINTING_PREVIEW_DELAY_MS = 150;

@@ -7,7 +7,7 @@ import { FOIL_FRAME_CLASS } from "@/lib/constants/ui";
 import type { CardSearchResultTileProps } from "@/lib/interfaces/cards";
 import { cn, matchPercent as getMatchPercent } from "@/lib/utils";
 import { formatMatchPercent, isConfidentMatchPercent } from "@/lib/match-percent";
-import { cardFinishPricesFor, savedCardFinish } from "@magic-vault/shared";
+import { cardFinishPricesFor, cardTileImageUrl, savedCardFinish } from "@magic-vault/shared";
 
 export function CardSearchResultTile({
   card,
@@ -62,8 +62,7 @@ export function CardSearchResultTile({
       >
         {card.image?.small ? (
           <CardImage
-            src={card.image.normal || card.image.small}
-            placeholderSrc={card.image.small}
+            src={cardTileImageUrl(card.image)}
             alt={card.name}
             className={cn(finish.isFoil && "rounded-md")}
           />
