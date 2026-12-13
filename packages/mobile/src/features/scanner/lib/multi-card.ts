@@ -44,6 +44,10 @@ function quadArea(contour: CardContour): number {
   return Math.abs(sum) / 2;
 }
 
+function isPlausibleCardQuad(contour: CardContour): boolean {
+  const pts = contourToPoints(contour);
+  if (pts.length !== 4) return false;
+
   // Line below checks for Convex corners. no acute angles allowed
   let sign = 0;
   for (let i = 0; i < 4; i++) {
