@@ -253,6 +253,11 @@ export interface FulfilmentOrderInput {
   lines: OrderLineInput[];
 }
 
+export interface FulfilmentOrderCreated {
+  guid: string | null;
+  skippedImportedOrderCount?: number;
+}
+
 export interface FulfilmentOrderUpdateInput {
   name: string;
   salesChannel?: SalesChannel | null;

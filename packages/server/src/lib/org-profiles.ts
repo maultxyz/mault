@@ -36,7 +36,11 @@ import { orgHasFeature } from "./plan-config";
 import { loadOrgPricing } from "./price-source";
 import { loadPublicCardGames, loadPublicCardPage } from "./public-card-browse";
 import { orgProfileScope, shopCatalogScope } from "./share-link-scopes";
-import { loadShopCatalogSources, shopCatalogLinkToken } from "./shop-catalogs";
+import {
+  loadShopCatalogSources,
+  shopCatalogHidesMarketplaceListedCards,
+  shopCatalogLinkToken,
+} from "./shop-catalogs";
 import {
   deleteShortLinks,
   findShortLinkTargetPath,
@@ -241,6 +245,7 @@ async function loadPublicProfileShopCatalogs(
         storageLocationIds: sources.storageLocations.map((source) => source.id),
         showsPrices: row.showsPrices,
         showsScans: row.showsScans,
+        hidesMarketplaceListedCards: shopCatalogHidesMarketplaceListedCards(row),
       }),
     );
     catalogs.push({ name: row.name, url, path, cardCount, games });

@@ -6,6 +6,7 @@ export const CONDITION_MULTIPLIER_INPUT_WIDTH = 96;
 
 export const BUSINESS_PRICING_SETTINGS_KEY = "pricing";
 export const LED_RULES_SETTINGS_KEY = "ledRules";
+export const MARKETPLACES_SETTINGS_KEY = "marketplaces";
 
 export const SETTINGS_SECTION_GROUPS = ["organization", "scanning", "selling", "connections"] as const;
 
@@ -24,4 +25,5 @@ export const SETTINGS_SECTION_LINKS: SettingsSectionLink[] = [
   { path: "/settings/integrations", key: "integrations", icon: "key", group: "connections" },
   { path: "/settings/webhooks", key: "webhooks", icon: "connection", group: "connections" },
   { path: "/settings/business", key: "business", icon: "store", group: "selling" },
+  { path: "/settings/marketplaces", key: MARKETPLACES_SETTINGS_KEY, icon: "shoppingBag", group: "selling" },
 ];

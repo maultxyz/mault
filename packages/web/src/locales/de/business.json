@@ -1763,12 +1763,11 @@
       "description": "Verkaufte Karten der letzten {{days}} Tage, nach dem Kanal ihrer Pickliste.",
       "emptyTitle": "Noch keine Verkäufe",
       "emptyDescription": "Schließe Picklisten ab, um zu sehen, über welche Kanäle du verkaufst.",
-      "channel": "Kanal",
-      "itemSales": "Umsatz",
-      "cards": "Karten",
-      "orders": "Bestellungen",
-      "averageCard": "Ø Karte",
-      "share": "{{percent}} %"
+      "shareOfSales": "{{percent}} % des Umsatzes",
+      "shareOfCards": "{{percent}} % der verkauften Karten",
+      "orderCount_one": "{{count}} Bestellung",
+      "orderCount_other": "{{count}} Bestellungen",
+      "averageCardValue": "Ø Karte {{value}}"
     }
   }
 }

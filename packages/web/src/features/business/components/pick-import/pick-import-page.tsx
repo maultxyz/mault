@@ -180,6 +180,7 @@ export function PickImportPage() {
     }
     let lastGuid: string | null = null;
     let created = 0;
+    let skippedImportedOrderCount = 0;
     const progressToastId = requests.length > 1 ? toast.loading(t("pickImport.review.creating", { index: 1, total: requests.length })) : undefined;
     for (const request of requests) {
       if (progressToastId !== undefined) {
@@ -187,10 +188,15 @@ export function PickImportPage() {
       }
       const result = await run(() => createOrder(request));
       if (!result?.data) break;
+      skippedImportedOrderCount += result.data.skippedImportedOrderCount ?? 0;
+      if (!result.data.guid) continue;
       lastGuid = result.data.guid;
       created++;
     }
     if (progressToastId !== undefined) toast.dismiss(progressToastId);
+    if (skippedImportedOrderCount > 0) {
+      toast.info(t("pickImport.review.skippedImportedOrders", { count: skippedImportedOrderCount }));
+    }
     if (!lastGuid) return;
     toast.success(t("pickImport.review.created", { count: created }));
     setCreatedGuid(lastGuid);

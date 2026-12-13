@@ -3,6 +3,7 @@ import {
   apiTcgplayerPricesSentBodySchema,
   apiTcgplayerListingsQuerySchema,
   PRICE_SOURCE_FIELDS,
+  TCGPLAYER_MARKETPLACE_KEY,
   type TcgplayerListing,
 } from "@magic-vault/shared";
 import type { Handler } from "hono";
@@ -19,6 +20,7 @@ import type { ApiKeyEnv } from "../../lib/interfaces/api-keys";
 import { createOrgReadCache } from "../../lib/org-read-cache";
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import { orgHasFeature } from "../../lib/plan-config";
+import { recordMarketplaceActivity } from "../../lib/marketplace-sync/org-marketplaces";
 import { loadOrgPricing } from "../../lib/price-source";
 import { emitCollectionCardsChanged } from "../../lib/session-stream";
 import { parsePublicApiInput } from "../../lib/public-api/pagination";
@@ -76,9 +78,11 @@ export const markTcgplayerListedHandler: Handler<ApiKeyEnv> = async (c) => {
   if (!(await hasBusinessTools(orgId))) {
     return apiError(c, 403, "forbidden", PUBLIC_API_BUSINESS_TOOLS_REQUIRED);
   }
-  const marked = await auditedApiKeyQuery(c, (tx, audit) =>
-    markTcgplayerListed(tx, audit, orgId, body.card_ids, new Date()),
-  );
+  const marked = await auditedApiKeyQuery(c, async (tx, audit) => {
+    const result = await markTcgplayerListed(tx, audit, orgId, body.card_ids, new Date());
+    await recordMarketplaceActivity(tx, orgId, TCGPLAYER_MARKETPLACE_KEY, "listing", null);
+    return result;
+  });
   for (const collectionGuid of marked.collectionGuids) emitCollectionCardsChanged(orgId, collectionGuid);
   return c.json({ object: "tcgplayer_listed", updated: marked.updated });
 };
@@ -92,9 +96,11 @@ export const recordTcgplayerPricesSentHandler: Handler<ApiKeyEnv> = async (c) =>
   if (!(await hasBusinessTools(orgId))) {
     return apiError(c, 403, "forbidden", PUBLIC_API_BUSINESS_TOOLS_REQUIRED);
   }
-  const recorded = await auditedApiKeyQuery(c, (tx) =>
-    recordTcgplayerPricesSent(tx, orgId, body.prices),
-  );
+  const recorded = await auditedApiKeyQuery(c, async (tx) => {
+    const result = await recordTcgplayerPricesSent(tx, orgId, body.prices);
+    await recordMarketplaceActivity(tx, orgId, TCGPLAYER_MARKETPLACE_KEY, "priceUpdates", null);
+    return result;
+  });
   for (const collectionGuid of recorded.collectionGuids) emitCollectionCardsChanged(orgId, collectionGuid);
   return c.json({ object: "tcgplayer_prices_sent", updated: recorded.updated });
 };

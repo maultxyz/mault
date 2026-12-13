@@ -80,9 +80,9 @@ export function MarketplacePriceUpdates() {
     );
   }
   const marketplaces = data.counts.map((count) => ({ ...count, marketplace: marketplaceByKey(count.marketplace) }));
-  const updatableCount = marketplaces.filter((count) => count.marketplace?.updatesPricesFromMault).length;
+  const updatableCount = marketplaces.filter((count) => count.marketplace?.integration.priceUpdates === "automatic").length;
   const pricingToolMarketplaces = marketplaces.filter(
-    (count) => count.marketplace && !count.marketplace.updatesPricesFromMault,
+    (count) => count.marketplace && count.marketplace.integration.priceUpdates !== "automatic",
   );
   const hiddenUpdateCount = data.totalUpdateCount - data.updates.length;
   return (

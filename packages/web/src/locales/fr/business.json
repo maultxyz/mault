@@ -1763,12 +1763,11 @@
       "description": "Cartes vendues ces {{days}} derniers jours, selon le canal de leur liste de préparation.",
       "emptyTitle": "Aucune vente pour l'instant",
       "emptyDescription": "Termine des listes de préparation pour voir d'où viennent tes ventes.",
-      "channel": "Canal",
-      "itemSales": "Ventes",
-      "cards": "Cartes",
-      "orders": "Commandes",
-      "averageCard": "Carte moy.",
-      "share": "{{percent}} %"
+      "shareOfSales": "{{percent}} % des ventes",
+      "shareOfCards": "{{percent}} % des cartes vendues",
+      "orderCount_one": "{{count}} commande",
+      "orderCount_other": "{{count}} commandes",
+      "averageCardValue": "Carte moy. {{value}}"
     }
   }
 }

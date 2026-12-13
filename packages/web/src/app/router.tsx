@@ -340,6 +340,7 @@ const SettingsIntegrationsPage = lazyRoute(
     ["integrations"],
   ),
 );
+const SettingsMarketplacesPage = lazyRoute(() => import("@/app/routes/app/settings/marketplaces"));
 const SettingsRaspberryPisPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/settings/raspberry-pis"), ["cards"]),
 );
@@ -1036,6 +1037,7 @@ export const routes: RouteObject[] = [
                   { path: "scanning", element: <SettingsScanningPage /> },
                   { path: "pricing", element: <SettingsPricingPage /> },
                   { path: "business", element: <SettingsBusinessPage /> },
+                  { path: "marketplaces", element: <SettingsMarketplacesPage /> },
                   { path: "profile", element: <SettingsProfilePage /> },
                   { path: "looking-for", element: <SettingsLookingForPage /> },
                   { path: "sounds", element: <SettingsSoundsPage /> },

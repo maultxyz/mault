@@ -57,6 +57,7 @@ export default function NewPickScreen() {
       }),
     onSuccess: ({ guid }) => {
       void queryClient.invalidateQueries({ queryKey: BUSINESS_ORDERS_QUERY_KEY });
+      if (!guid) return;
       router.back();
       router.push({ pathname: "/business/order/[guid]", params: { guid } });
     },

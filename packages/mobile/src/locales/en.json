@@ -2968,6 +2968,10 @@
       "lookingFor": {
         "title": "Looking for",
         "description": "Cards you want, shown on your trade links and shop catalogs"
+      },
+      "marketplaces": {
+        "title": "Marketplaces",
+        "description": "What Mault does on each marketplace, and stock sync"
       }
     },
     "appearance": {
@@ -4188,6 +4192,65 @@
         "route": "Sorter route confirmation",
         "persist": "Save scan",
         "pauseOrRefresh": "Pause / settings refresh"
+      }
+    },
+    "marketplaces": {
+      "unavailable": "Marketplaces need a plan with buy and sell tools, and you need permission to see orders or settings.",
+      "managersOnly": "Only owners and admins can change these settings.",
+      "errors": {
+        "notAllowed": "Only owners and admins can change these settings.",
+        "unknownMarketplace": "This marketplace isn't available for your organization."
+      },
+      "description": "What Mault does on {{marketplace}}, and when it last ran.",
+      "linked": "Linked",
+      "notLinked": "Not linked",
+      "activities": {
+        "listing": "Listing cards",
+        "priceUpdates": "Price updates",
+        "orderImport": "Order import",
+        "stockSync": "Stock sync"
+      },
+      "methods": {
+        "automatic": "Automatic",
+        "chromeExtension": "Chrome extension",
+        "fileImport": "Order file import on the web",
+        "byHand": "Checklist here and in the Chrome extension"
+      },
+      "lastSucceeded": "Done {{date}}",
+      "lastFailed": "Failed {{date}}",
+      "neverRan": "Not run yet",
+      "syncStock": "Keep stock in sync",
+      "syncStockDescriptions": {
+        "automatic": "When a copy listed on {{marketplace}} sells somewhere else, is set aside for a pick, trade or reservation, or is deleted, Mault lowers its quantity on {{marketplace}}.",
+        "checklist": "When a copy listed on {{marketplace}} sells somewhere else, is set aside for a pick, trade or reservation, or is deleted, Mault adds it to a checklist of copies to take off {{marketplace}}. The Chrome extension shows the same list."
+      },
+      "pending_one": "{{count}} copy is waiting to come off {{marketplace}}.",
+      "pending_other": "{{count}} copies are waiting to come off {{marketplace}}.",
+      "nothingPending": "Nothing is waiting to come off {{marketplace}}.",
+      "sendNow": "Send now",
+      "sent_one": "Took {{count}} copy off {{marketplace}}.",
+      "sent_other": "Took {{count}} copies off {{marketplace}}.",
+      "sendFailed": "Couldn't reach {{marketplace}}. Mault tries again after the next change.",
+      "cancel": "Cancel",
+      "removals": {
+        "loadFailed": "Couldn't load the copies to take off.",
+        "empty": "Nothing to take off {{marketplace}}. Copies show up here when they sell somewhere else or are set aside.",
+        "heading": "Take these off {{marketplace}}",
+        "open": "Open on {{marketplace}}",
+        "markRemoved": "Mark removed",
+        "markAllRemoved": "Mark all removed",
+        "markedRemoved_one": "Marked {{count}} copy as removed.",
+        "markedRemoved_other": "Marked {{count}} copies as removed.",
+        "markFailed": "Couldn't mark these copies as removed.",
+        "foil": "Foil",
+        "quantity_one": "Take off {{count}}",
+        "quantity_other": "Take off {{count}}",
+        "more": "Showing the oldest {{shown}} of {{total}} copies.",
+        "reasons": {
+          "removed": "Sold or removed",
+          "held": "Set aside"
+        },
+        "actionsHint": "Shows options for these copies"
       }
     }
   },
@@ -6597,10 +6660,11 @@
         "description": "Sold cards in the last {{days}} days, by where their pick was sold.",
         "emptyTitle": "No sales yet",
         "emptyDescription": "Complete picks to see which channels your sales come from.",
-        "share": "{{percent}}%",
         "orderCount_one": "{{count}} order",
         "orderCount_other": "{{count}} orders",
-        "averageCardValue": "Avg card {{value}}"
+        "averageCardValue": "Avg card {{value}}",
+        "shareOfSales": "{{percent}}% of sales",
+        "shareOfCards": "{{percent}}% of cards sold"
       }
     }
   },

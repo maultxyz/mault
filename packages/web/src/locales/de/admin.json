@@ -1206,6 +1206,14 @@
       "unmatchedCardActions": {
         "name": "Aktionen für nicht erkannte Karten",
         "description": "Ein nicht erkannter Scan im Kartenraster der Sammlung oder in der Liste nicht erkannter Karten lässt sich per Rechtsklick oder langem Drücken bestimmen, auswählen, erneut prüfen oder entfernen, wie eine normale Karte. Funktioniert im Desktop-Web, im mobilen Web und in der mobilen App."
+      },
+      "marketplaceSync": {
+        "name": "Marktplatz-Abgleich",
+        "description": "Einstellungen > Marktplätze zeigt, was Mault auf jedem Marktplatz erledigt (Einstellen, Preisaktualisierungen, Bestellimport, Bestandsabgleich) und wann es zuletzt lief. Bestand abgleichen nimmt Exemplare von anderen Marktplätzen, wenn sie anderswo verkauft, für einen Pick, Tausch oder eine Reservierung zurückgelegt oder gelöscht werden: automatisch auf Mana Pool, als Checkliste (Web, App und Chrome-Erweiterung) für TCGplayer. Picks mit einem Marktplatz als Verkaufskanal überspringen bereits importierte Bestellungen."
+      },
+      "reservationCatalogsHideListedCards": {
+        "name": "Gelistete Karten in Reservierungskatalogen ausblenden",
+        "description": "Shop-Kataloge mit Reservierungen zeigen keine Exemplare mehr, die als auf einem Marktplatz gelistet markiert sind (TCGplayer, Mana Pool und andere), damit Kunden keine Karte reservieren, die online verkauft werden könnte. Wird die Markierung entfernt, erscheint das Exemplar wieder. Kataloge ohne Reservierungen bleiben unverändert. Wird für die Organisation des Katalogs geprüft."
       }
     }
   },

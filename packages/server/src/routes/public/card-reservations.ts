@@ -31,6 +31,7 @@ import { guestKeyHashFromHeader, hashGuestKey } from "../../lib/guest-keys";
 import type { CardReservationSelection } from "../../lib/interfaces/card-reservations";
 import type { ShopCatalogClaims } from "../../lib/interfaces/share-tokens";
 import { emitToOrg } from "../../lib/session-stream";
+import { scheduleMarketplaceStockSync } from "../../lib/marketplace-sync/stock-sync";
 import { shopCatalogScope } from "../../lib/share-link-scopes";
 import { requestGuestUserId } from "./guest-user";
 import { watchCustomerOrgInBackground } from "../../lib/customer-stream";
@@ -138,6 +139,7 @@ export function createPublicCardReservationsRoute(
             );
           }
           emitToOrg(catalog.orgId, CARD_RESERVATIONS_CHANGED_EVENT, result.changed);
+          scheduleMarketplaceStockSync(catalog.orgId);
           if (result.changed.createdReservation) {
             void sendCardReservationCreatedDiscordNotification({
               orgId: catalog.orgId,

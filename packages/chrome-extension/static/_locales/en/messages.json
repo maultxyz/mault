@@ -403,5 +403,41 @@
   },
   "connected": {
     "message": "Connected to Mault"
+  },
+  "stockRemovalsTitle": {
+    "message": "Sold elsewhere"
+  },
+  "stockRemovalsDescription": {
+    "message": "Lower these listings on TCGplayer. They sold somewhere else or were set aside in Mault."
+  },
+  "stockRemovalQuantity": {
+    "message": "-$1"
+  },
+  "stockRemovalFoil": {
+    "message": "Foil"
+  },
+  "stockRemovalReasonRemoved": {
+    "message": "Sold or removed"
+  },
+  "stockRemovalReasonHeld": {
+    "message": "Set aside"
+  },
+  "stockRemovalOpen": {
+    "message": "Open"
+  },
+  "stockRemovalOpenLabel": {
+    "message": "Open $1 on TCGplayer"
+  },
+  "stockRemovalDone": {
+    "message": "Done"
+  },
+  "stockRemovalDoneLabel": {
+    "message": "Mark $1 as lowered on TCGplayer"
+  },
+  "stockRemovalAllDone": {
+    "message": "Mark all as lowered"
+  },
+  "stockRemovedNotice": {
+    "message": "Marked $1 copies as lowered on TCGplayer."
   }
 }

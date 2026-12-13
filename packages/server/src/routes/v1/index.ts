@@ -15,6 +15,7 @@ import {
   removeCardFromLocationHandler,
 } from "./card-writes";
 import { getCardHandler, listCardsHandler } from "./cards";
+import { listMarketplaceStockRemovalsHandler, markMarketplaceStockRemovedHandler } from "./marketplaces";
 import {
   getTcgplayerRecentlyListedHandler,
   listTcgplayerListingsHandler,
@@ -40,6 +41,8 @@ const handlers: Record<PublicApiOperationId, Handler<ApiKeyEnv>> = {
   markTcgplayerListed: markTcgplayerListedHandler,
   recordTcgplayerPricesSent: recordTcgplayerPricesSentHandler,
   getTcgplayerRecentlyListed: getTcgplayerRecentlyListedHandler,
+  listMarketplaceStockRemovals: listMarketplaceStockRemovalsHandler,
+  markMarketplaceStockRemoved: markMarketplaceStockRemovedHandler,
 };
 
 const router = new Hono<ApiKeyEnv>();

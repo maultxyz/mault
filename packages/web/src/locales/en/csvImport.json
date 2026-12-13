@@ -172,7 +172,9 @@
       "cards_other": "{{count}} cards",
       "created_one": "Pick created",
       "created_other": "{{count}} picks created",
-      "creating": "Creating pick {{index}} of {{total}}…"
+      "creating": "Creating pick {{index}} of {{total}}…",
+      "skippedImportedOrders_one": "Skipped {{count}} order you already imported.",
+      "skippedImportedOrders_other": "Skipped {{count}} orders you already imported."
     },
     "actions": {
       "back": "Back",

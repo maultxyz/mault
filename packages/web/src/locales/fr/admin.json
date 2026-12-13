@@ -1206,6 +1206,14 @@
       "unmatchedCardActions": {
         "name": "Actions sur les cartes non reconnues",
         "description": "Un clic droit ou un appui long sur un scan non reconnu, dans la grille de la collection ou la liste des cartes non reconnues, permet de l’identifier, le sélectionner, le réessayer ou le supprimer, comme une carte normale. Fonctionne sur le web pour ordinateur, le web mobile et l’application mobile."
+      },
+      "marketplaceSync": {
+        "name": "Synchro des places de marché",
+        "description": "Réglages > Places de marché montre ce que Mault fait sur chaque place de marché (mise en vente, mises à jour des prix, import des commandes, synchro du stock) et quand ça a tourné. Garder le stock aligné retire les exemplaires des autres places de marché quand ils sont vendus ailleurs, mis de côté pour un pick, un échange ou une réservation, ou supprimés : automatiquement sur Mana Pool, sous forme de liste (web, app et extension Chrome) pour TCGplayer. Les picks avec une place de marché comme canal de vente ignorent les commandes déjà importées."
+      },
+      "reservationCatalogsHideListedCards": {
+        "name": "Masquer les cartes en vente des catalogues avec réservations",
+        "description": "Les catalogues de boutique qui acceptent les réservations n'affichent plus les exemplaires marqués comme en vente sur une place de marché (TCGplayer, Mana Pool et autres), pour qu'un client ne réserve pas une carte qui pourrait se vendre en ligne. Retirer l'étiquette affiche à nouveau l'exemplaire. Les catalogues sans réservations ne changent pas. Vérifié pour l'organisation du catalogue."
       }
     }
   },

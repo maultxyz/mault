@@ -11,7 +11,11 @@ import type {
 import { RECENTLY_LISTED_TIMEOUT_MS } from "./constants";
 import { MaultApiError } from "./errors";
 import { batchPricesSent } from "./prices-sent";
-import type { MaultCollection, MaultConnection } from "./interfaces";
+import type { MarketplaceStockRemovalRow, MaultCollection, MaultConnection } from "./interfaces";
+import {
+  MARKETPLACE_STOCK_REMOVAL_IDS_MAX,
+  TCGPLAYER_MARKETPLACE_KEY,
+} from "../../../shared/src/constants/marketplaces.constant";
 import { maultApiUrl } from "./urls";
 
 async function request<T>(connection: MaultConnection, path: string, init: RequestInit = {}): Promise<T> {
@@ -83,4 +87,32 @@ export async function recordTcgplayerPricesSent(
     updated += result.updated;
   }
   return updated;
+}
+
+export async function listTcgplayerStockRemovals(connection: MaultConnection): Promise<MarketplaceStockRemovalRow[] | null> {
+  try {
+    const result = await request<{ data: MarketplaceStockRemovalRow[] }>(
+      connection,
+      `/marketplace-stock-removals?marketplace=${TCGPLAYER_MARKETPLACE_KEY}`,
+    );
+    return result.data;
+  } catch (error) {
+    if (error instanceof MaultApiError && (error.status === 403 || error.status === 404)) return null;
+    throw error;
+  }
+}
+
+export async function markTcgplayerStockRemoved(connection: MaultConnection, removalIds: string[]): Promise<number> {
+  let removed = 0;
+  for (let start = 0; start < removalIds.length; start += MARKETPLACE_STOCK_REMOVAL_IDS_MAX) {
+    const result = await request<{ removed: number }>(connection, "/marketplace-stock-removals/removed", {
+      method: "POST",
+      body: JSON.stringify({
+        marketplace: TCGPLAYER_MARKETPLACE_KEY,
+        removal_ids: removalIds.slice(start, start + MARKETPLACE_STOCK_REMOVAL_IDS_MAX),
+      }),
+    });
+    removed += result.removed;
+  }
+  return removed;
 }

@@ -19,6 +19,7 @@ import {
   type FulfilmentOrder,
   type FulfilmentOrderDetail,
   type PagedList,
+  type FulfilmentOrderCreated,
   type FulfilmentOrderInput,
   type FulfilmentOrderUpdateInput,
   type OrderFulfilInput,
@@ -38,6 +39,7 @@ import {
   type OrderBulkAssigneeInput,
   type PickAssignee,
   isSalesChannel,
+  marketplaceByKey,
   salesChannelForOrderSource,
 } from "@magic-vault/shared";
 import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
@@ -123,6 +125,10 @@ import {
   withPickAssignee,
 } from "../../lib/pick-assignment";
 import { isSalesChannelsEnabled, withSalesChannel } from "../../lib/sales-channels";
+import { isMarketplaceSyncEnabled } from "../../lib/marketplace-sync/feature";
+import { importedMarketplaceOrderRefs } from "../../lib/marketplace-sync/order-refs";
+import { recordMarketplaceActivity } from "../../lib/marketplace-sync/org-marketplaces";
+import { setAsideHeldListedCopies } from "../../lib/marketplace-sync/stock-sync";
 
 async function findOrder(tx: Transaction, orgId: string, guid: string) {
   if (!UUID_PATTERN.test(guid)) return null;
@@ -310,10 +316,9 @@ export const ordersRoute = new Hono<AppEnv>()
     )
       ? (body.source as OrderSource)
       : "generic";
-    const salesChannel =
-      (await isSalesChannelsEnabled(c)) && isSalesChannel(body.salesChannel)
-        ? body.salesChannel
-        : salesChannelForOrderSource(source);
+    const choseSalesChannel = (await isSalesChannelsEnabled(c)) && isSalesChannel(body.salesChannel);
+    const salesChannel = choseSalesChannel ? body.salesChannel! : salesChannelForOrderSource(source);
+    const salesMarketplace = choseSalesChannel && (await isMarketplaceSyncEnabled(c)) ? marketplaceByKey(salesChannel)?.key ?? null : null;
     if (!name || !lines) {
       return c.json({ success: false, message: "Invalid pick." }, 400);
     }
@@ -322,8 +327,17 @@ export const ordersRoute = new Hono<AppEnv>()
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
+      const importedOrderRefs = salesMarketplace
+        ? await importedMarketplaceOrderRefs(tx, orgId, salesMarketplace, lines)
+        : new Set<string>();
+      const newLines = lines.filter((line) => !line.orderRef || !importedOrderRefs.has(line.orderRef));
+      const skippedImportedOrderCount = importedOrderRefs.size;
+      if (newLines.length === 0) {
+        const data: FulfilmentOrderCreated = { guid: null, skippedImportedOrderCount };
+        return { success: true, data };
+      }
       const allocated = withOrderLineNames(
-        await allocateOrderLines(tx, orgId, null, lines),
+        await allocateOrderLines(tx, orgId, null, newLines),
         productNames,
       );
       const [created] = await tx
@@ -342,11 +356,15 @@ export const ordersRoute = new Hono<AppEnv>()
         summary: name,
         details: {
           orderGuid: created.guid,
-          lines: lines.length,
-          quantity: lines.reduce((sum, line) => sum + line.quantity, 0),
+          lines: newLines.length,
+          quantity: newLines.reduce((sum, line) => sum + line.quantity, 0),
         },
       });
-      return { success: true, data: { guid: created.guid } };
+      if (salesMarketplace) await recordMarketplaceActivity(tx, orgId, salesMarketplace, "orderImport", null);
+      const data: FulfilmentOrderCreated = salesMarketplace
+        ? { guid: created.guid, skippedImportedOrderCount }
+        : { guid: created.guid };
+      return { success: true, data };
     });
   })
   .get("/pick-assignees", requireAuth, requireOrg, async (c) => {
@@ -551,6 +569,7 @@ export const ordersRoute = new Hono<AppEnv>()
         (id) => !readyForPickupScanIds.has(id) && !reservationPickScanIds.has(id),
       );
       const sellPriceByScanId = await loadCardSellPrices(tx, orgId, ids);
+      if (ids.length > 0) await setAsideHeldListedCopies(tx, audit, orgId);
       const sold = ids.length
         ? ((
             await tx.execute(sql`

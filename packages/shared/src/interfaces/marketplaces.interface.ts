@@ -1,5 +1,10 @@
+import type { CardCondition } from "./card-condition.interface";
 import type {
   MARKETPLACES,
+  MARKETPLACE_ACTIVITY_KINDS,
+  MARKETPLACE_INTEGRATION_METHODS,
+  MARKETPLACE_SETTINGS_ERROR_CODES,
+  MARKETPLACE_STOCK_REMOVAL_REASONS,
   MARKETPLACE_LISTING_STATES,
   MARKETPLACE_PRICE_UPDATE_ERROR_CODES,
 } from "../constants/marketplaces.constant";
@@ -47,4 +52,76 @@ export interface MarketplaceListingFilter {
 export interface CardMarketplaceListing {
   marketplace: Marketplace;
   listedAt: string;
+}
+
+export type MarketplaceIntegrationMethod = (typeof MARKETPLACE_INTEGRATION_METHODS)[number];
+
+export type MarketplaceActivityKind = (typeof MARKETPLACE_ACTIVITY_KINDS)[number];
+
+export type MarketplaceStockRemovalReason = (typeof MARKETPLACE_STOCK_REMOVAL_REASONS)[number];
+
+export type MarketplaceSettingsErrorCode = (typeof MARKETPLACE_SETTINGS_ERROR_CODES)[number];
+
+export interface MarketplaceActivity {
+  lastSucceededAt: string | null;
+  lastFailedAt: string | null;
+  lastErrorCode: string | null;
+}
+
+export type MarketplaceActivities = Partial<Record<MarketplaceActivityKind, MarketplaceActivity>>;
+
+export interface MarketplaceStatus {
+  marketplace: MarketplaceKey;
+  isLinked: boolean | null;
+  syncsStock: boolean;
+  pendingStockRemovalCount: number;
+  activities: MarketplaceActivities;
+}
+
+export interface MarketplaceStatusList {
+  canManage: boolean;
+  marketplaces: MarketplaceStatus[];
+}
+
+export interface MarketplaceSettingsInput {
+  syncsStock: boolean;
+}
+
+export interface MarketplaceSettingsResult {
+  errorCode: MarketplaceSettingsErrorCode | null;
+  status: MarketplaceStatusList;
+}
+
+export interface MarketplaceStockRemoval {
+  removalIds: string[];
+  marketplace: MarketplaceKey;
+  name: string;
+  setName: string | null;
+  collectorNumber: string | null;
+  condition: CardCondition;
+  isFoil: boolean;
+  language: string | null;
+  quantity: number;
+  reason: MarketplaceStockRemovalReason;
+  tcgplayerProductId: string | null;
+  sellerListingUrl: string | null;
+  queuedAt: string;
+}
+
+export interface MarketplaceStockRemovalList {
+  removals: MarketplaceStockRemoval[];
+  totalCount: number;
+}
+
+export interface MarketplaceStockRemovedInput {
+  removalIds: string[];
+}
+
+export interface MarketplaceStockRemovedResult {
+  removedCount: number;
+}
+
+export interface MarketplaceStockSyncResult {
+  removedCount: number;
+  errorCode: string | null;
 }

@@ -54,6 +54,8 @@ export const API_USAGE_REPORT_ROW_LIMIT = 200;
 export const API_USAGE_ID_SEGMENT_PATTERN = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\d+(?:\.\d+)*|[A-Za-z0-9_-]{24,})$/i;
 export const MONITOR_LINK_STREAM_USAGE_ENDPOINT = "GET /stream?share";
 export const PUBLIC_API_BUSINESS_TOOLS_REQUIRED = "This needs a plan with business tools.";
+
+export const PUBLIC_API_MARKETPLACE_SYNC_REQUIRED = "This needs a plan with business tools and marketplace stock sync.";
 export const PUBLIC_API_TCGPLAYER_NEEDS_USD =
   "TCGplayer listings need USD prices. Set your price source to TCGplayer or Card Kingdom.";
 export { TCGPLAYER_MARKETPLACE_KEY } from "@magic-vault/shared";

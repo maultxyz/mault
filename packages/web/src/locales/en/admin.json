@@ -1206,6 +1206,14 @@
       "unmatchedCardActions": {
         "name": "Unmatched card actions",
         "description": "Right-click or long-press an unmatched scan in the collection grid or the unmatched cards list to identify, select, retry or remove it, like a normal card. Works on desktop web, mobile web and the mobile app."
+      },
+      "marketplaceSync": {
+        "name": "Marketplace sync",
+        "description": "Settings > Marketplaces shows what Mault does on each marketplace (listing, price updates, order import, stock sync) and when each last ran. Keep stock in sync takes copies off other marketplaces when they sell elsewhere, are set aside for a pick, trade or reservation, or are deleted: automatically on Mana Pool, as a checklist (web, app and Chrome extension) for TCGplayer. Picks with a marketplace sales channel skip orders already imported."
+      },
+      "reservationCatalogsHideListedCards": {
+        "name": "Hide listed cards from reservation catalogs",
+        "description": "Shop catalogs that take reservations stop showing copies tagged as listed on a marketplace (TCGplayer, Mana Pool and others), so a customer can't reserve a card that could sell online. Untagging a copy shows it again. Catalogs without reservations are unchanged. Checked for the catalog's organization."
       }
     }
   },

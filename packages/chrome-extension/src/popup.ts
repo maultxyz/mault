@@ -13,7 +13,12 @@ import {
   tcgplayerPricesSent,
 } from "../../shared/src/tcgplayer-listings";
 import { pricesSentForHandListingItems } from "./lib/prices-sent";
-import { listCollections, listTcgplayerListings } from "./lib/api";
+import {
+  listCollections,
+  listTcgplayerListings,
+  listTcgplayerStockRemovals,
+  markTcgplayerStockRemoved,
+} from "./lib/api";
 import {
   ALL_COLLECTIONS_OPTION,
   MAULT_URL,
@@ -35,6 +40,7 @@ import { listingLimitStatus } from "./lib/listing-limit";
 import type {
   AttachResult,
   HandListing,
+  MarketplaceStockRemovalRow,
   MaultCollection,
   MessageResult,
   PendingSync,
@@ -85,6 +91,8 @@ const state: PopupState = {
   draftApiKey: "",
   sellerLevel: null,
   recentlyListedBatches: null,
+  stockRemovals: null,
+  isMarkingStockRemoved: false,
 };
 let isPreviewOpen = false;
 
@@ -109,10 +117,21 @@ async function refreshListings() {
     const collections = await listCollections(connection);
     await saveCachedCollections(collections);
     const collectionId = selectableCollectionId(collections, state.collectionId);
-    const listings = await listTcgplayerListings(connection, collectionId);
+    const [listings, stockRemovals] = await Promise.all([
+      listTcgplayerListings(connection, collectionId),
+      listTcgplayerStockRemovals(connection),
+    ]);
     const fetchedAt = new Date().toISOString();
     await saveCachedListings(collectionId, { listings, fetchedAt });
-    update({ collections, collectionId, listings, listingsFetchedAt: fetchedAt, isLoading: false, isRefreshing: false });
+    update({
+      collections,
+      collectionId,
+      listings,
+      stockRemovals,
+      listingsFetchedAt: fetchedAt,
+      isLoading: false,
+      isRefreshing: false,
+    });
   } catch (error) {
     update({ error: errorMessage(error), isLoading: false, isRefreshing: false });
   }
@@ -520,6 +539,89 @@ function renderPreview(plan: TcgplayerSyncPlan): HTMLElement | null {
   return details;
 }
 
+async function markStockRemoved(rows: MarketplaceStockRemovalRow[]) {
+  const connection = state.connection;
+  if (!connection || rows.length === 0) return;
+  update({ isMarkingStockRemoved: true, error: null, notice: null });
+  try {
+    await markTcgplayerStockRemoved(
+      connection,
+      rows.flatMap((row) => row.removal_ids),
+    );
+    update({
+      stockRemovals: (state.stockRemovals ?? []).filter((row) => !rows.includes(row)),
+      isMarkingStockRemoved: false,
+      notice: t("stockRemovedNotice", formatCount(rows.reduce((sum, row) => sum + row.quantity, 0))),
+    });
+  } catch (error) {
+    update({ error: errorMessage(error), isMarkingStockRemoved: false });
+  }
+}
+
+function stockRemovalDetails(row: MarketplaceStockRemovalRow): string {
+  return [
+    row.set_name,
+    row.collector_number ? `#${row.collector_number}` : null,
+    row.condition,
+    row.is_foil ? t("stockRemovalFoil") : null,
+    row.language?.toUpperCase() ?? null,
+    t(row.reason === "held" ? "stockRemovalReasonHeld" : "stockRemovalReasonRemoved"),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function renderStockRemovals(): HTMLElement | null {
+  const rows = state.stockRemovals;
+  if (!rows || rows.length === 0) return null;
+  const shown = rows.slice(0, PREVIEW_ROW_LIMIT);
+  const disabled = state.isMarkingStockRemoved ? { disabled: "" } : {};
+  return element("section", { className: "card stack", attrs: { "aria-labelledby": "stock-removals-heading" } }, [
+    element("h2", { text: t("stockRemovalsTitle"), attrs: { id: "stock-removals-heading" } }),
+    element("p", { className: "hint", text: t("stockRemovalsDescription") }),
+    element("ul", { className: "preview", attrs: { "aria-label": t("stockRemovalsTitle") } }, [
+      ...shown.map((row) =>
+        element("li", { className: "row" }, [
+          element("span", { className: "row-main" }, [
+            element("span", { className: "row-name", text: row.name }),
+            element("span", { className: "hint", text: stockRemovalDetails(row) }),
+          ]),
+          element("span", { className: "row-side" }, [
+            element("span", { className: "badge", text: t("stockRemovalQuantity", formatCount(row.quantity)) }),
+            row.seller_listing_url
+              ? element("a", {
+                  className: "button link",
+                  text: t("stockRemovalOpen"),
+                  attrs: {
+                    href: row.seller_listing_url,
+                    target: "_blank",
+                    rel: "noreferrer",
+                    "aria-label": t("stockRemovalOpenLabel", row.name),
+                  },
+                })
+              : null,
+            element("button", {
+              className: "button ghost",
+              text: t("stockRemovalDone"),
+              attrs: { type: "button", "aria-label": t("stockRemovalDoneLabel", row.name), ...disabled },
+              onClick: () => void markStockRemoved([row]),
+            }),
+          ]),
+        ]),
+      ),
+      rows.length > shown.length
+        ? element("li", { className: "hint more", text: t("previewMore", formatCount(rows.length - shown.length)) })
+        : null,
+    ]),
+    element("button", {
+      className: "button",
+      text: t("stockRemovalAllDone"),
+      attrs: { type: "button", ...disabled },
+      onClick: () => void markStockRemoved(rows),
+    }),
+  ]);
+}
+
 function renderPlanSkeleton(): HTMLElement {
   return element("div", { className: "card stack", attrs: { role: "status", "aria-label": t("loading") } }, [
     element("div", { className: "skeleton skeleton-title" }),
@@ -548,6 +650,7 @@ function renderConnected(): HTMLElement {
   }
   const plan = currentPlan();
   return element("div", { className: "stack" }, [
+    renderStockRemovals(),
     state.isLoading ? renderPlanSkeleton() : plan ? renderSummary(plan) : null,
     renderOptions(),
     !state.isLoading && plan ? renderPreview(plan) : null,

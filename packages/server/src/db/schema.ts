@@ -6,6 +6,7 @@ import {
   REPACK_UNIQUE_BY_PRINTING,
   type AdminFeatureHighlightSlideInput,
   type CardMarketplaceListings,
+  type MarketplaceActivities,
   type CardStatsAggregate,
   type PrintingMarkGroups,
   type CsvImportMapping,
@@ -2368,6 +2369,60 @@ export const manapoolConnections = pgTable(
       read: false,
       modify: false,
     }),
+  ],
+).enableRLS();
+
+export const orgMarketplaces = pgTable(
+  "org_marketplaces",
+  {
+    id: serial().primaryKey(),
+    orgId: text("org_id").notNull(),
+    marketplace: text("marketplace").notNull(),
+    stockSyncEnabledAt: timestamp("stock_sync_enabled_at"),
+    activities: jsonb("activities").$type<MarketplaceActivities>().notNull().default({}),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("org_marketplaces_org_marketplace_idx").on(table.orgId, table.marketplace),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
+    apiServiceOrgRead(table.orgId),
+    ...apiServiceOrgWrite(table.orgId),
+    apiServiceOrgInsert(table.orgId),
+  ],
+).enableRLS();
+
+export const marketplaceStockRemovals = pgTable(
+  "marketplace_stock_removals",
+  {
+    id: serial().primaryKey(),
+    guid: uuid("guid").defaultRandom().notNull(),
+    orgId: text("org_id").notNull(),
+    marketplace: text("marketplace").notNull(),
+    collectionCardGuid: uuid("collection_card_guid"),
+    gameKey: text("game_key").notNull(),
+    collectionLang: text("collection_lang").notNull(),
+    card: jsonb("card").notNull(),
+    condition: text("condition").notNull(),
+    isFoil: boolean("is_foil").notNull(),
+    foilType: text("foil_type"),
+    language: text("language"),
+    reason: text("reason").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    unique("marketplace_stock_removals_guid_idx").on(table.guid),
+    index("marketplace_stock_removals_org_marketplace_idx").on(table.orgId, table.marketplace, table.createdAt),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
+    apiServiceOrgRead(table.orgId),
+    ...apiServiceOrgWrite(table.orgId),
   ],
 ).enableRLS();
 

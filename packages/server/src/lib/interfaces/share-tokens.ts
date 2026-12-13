@@ -137,6 +137,7 @@ export interface ShopCatalogClaims {
   reservationsRequireAccount: boolean;
   isKiosk: boolean;
   reservationHoldDays: number;
+  hidesMarketplaceListedCards: boolean;
 }
 
 export interface ShareLinkLifetime {

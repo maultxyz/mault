@@ -2968,6 +2968,10 @@
       "lookingFor": {
         "title": "Suchliste",
         "description": "Karten, die du suchst, sichtbar auf deinen Tauschlinks und Shop-Katalogen"
+      },
+      "marketplaces": {
+        "title": "Marktplätze",
+        "description": "Was Mault auf jedem Marktplatz erledigt, und Bestandsabgleich"
       }
     },
     "appearance": {
@@ -4188,6 +4192,65 @@
         "route": "Sortierbestätigung",
         "persist": "Scan speichern",
         "pauseOrRefresh": "Pause / Einstellungen aktualisieren"
+      }
+    },
+    "marketplaces": {
+      "unavailable": "Marktplätze brauchen einen Plan mit Kauf- und Verkaufswerkzeugen, und du brauchst die Berechtigung, Bestellungen oder Einstellungen zu sehen.",
+      "managersOnly": "Nur Inhaber und Admins können diese Einstellungen ändern.",
+      "errors": {
+        "notAllowed": "Nur Inhaber und Admins können diese Einstellungen ändern.",
+        "unknownMarketplace": "Dieser Marktplatz ist für deine Organisation nicht verfügbar."
+      },
+      "description": "Was Mault auf {{marketplace}} erledigt und wann es zuletzt lief.",
+      "linked": "Verknüpft",
+      "notLinked": "Nicht verknüpft",
+      "activities": {
+        "listing": "Karten einstellen",
+        "priceUpdates": "Preisaktualisierungen",
+        "orderImport": "Bestellimport",
+        "stockSync": "Bestandsabgleich"
+      },
+      "methods": {
+        "automatic": "Automatisch",
+        "chromeExtension": "Chrome-Erweiterung",
+        "fileImport": "Bestelldatei-Import im Web",
+        "byHand": "Checkliste hier und in der Chrome-Erweiterung"
+      },
+      "lastSucceeded": "Erledigt {{date}}",
+      "lastFailed": "Fehlgeschlagen {{date}}",
+      "neverRan": "Noch nicht gelaufen",
+      "syncStock": "Bestand abgleichen",
+      "syncStockDescriptions": {
+        "automatic": "Wenn ein auf {{marketplace}} eingestelltes Exemplar anderswo verkauft, für einen Pick, Tausch oder eine Reservierung zurückgelegt oder gelöscht wird, senkt Mault seine Menge auf {{marketplace}}.",
+        "checklist": "Wenn ein auf {{marketplace}} eingestelltes Exemplar anderswo verkauft, für einen Pick, Tausch oder eine Reservierung zurückgelegt oder gelöscht wird, setzt Mault es auf eine Checkliste der Exemplare, die von {{marketplace}} genommen werden müssen. Die Chrome-Erweiterung zeigt dieselbe Liste."
+      },
+      "pending_one": "{{count}} Exemplar wartet darauf, von {{marketplace}} genommen zu werden.",
+      "pending_other": "{{count}} Exemplare warten darauf, von {{marketplace}} genommen zu werden.",
+      "nothingPending": "Nichts wartet darauf, von {{marketplace}} genommen zu werden.",
+      "sendNow": "Jetzt senden",
+      "sent_one": "{{count}} Exemplar von {{marketplace}} genommen.",
+      "sent_other": "{{count}} Exemplare von {{marketplace}} genommen.",
+      "sendFailed": "{{marketplace}} ist nicht erreichbar. Mault versucht es nach der nächsten Änderung erneut.",
+      "cancel": "Abbrechen",
+      "removals": {
+        "loadFailed": "Die zu entfernenden Exemplare konnten nicht geladen werden.",
+        "empty": "Nichts von {{marketplace}} zu nehmen. Exemplare erscheinen hier, wenn sie anderswo verkauft oder zurückgelegt werden.",
+        "heading": "Diese von {{marketplace}} nehmen",
+        "open": "Auf {{marketplace}} öffnen",
+        "markRemoved": "Als entfernt markieren",
+        "markAllRemoved": "Alle als entfernt markieren",
+        "markedRemoved_one": "{{count}} Exemplar als entfernt markiert.",
+        "markedRemoved_other": "{{count}} Exemplare als entfernt markiert.",
+        "markFailed": "Diese Exemplare konnten nicht als entfernt markiert werden.",
+        "foil": "Foil",
+        "quantity_one": "{{count}} entfernen",
+        "quantity_other": "{{count}} entfernen",
+        "more": "Die ältesten {{shown}} von {{total}} Exemplaren werden angezeigt.",
+        "reasons": {
+          "removed": "Verkauft oder entfernt",
+          "held": "Zurückgelegt"
+        },
+        "actionsHint": "Zeigt Optionen für diese Exemplare"
       }
     }
   },
@@ -6597,10 +6660,11 @@
         "description": "Verkaufte Karten der letzten {{days}} Tage, nach dem Kanal ihrer Pickliste.",
         "emptyTitle": "Noch keine Verkäufe",
         "emptyDescription": "Schließe Picklisten ab, um zu sehen, über welche Kanäle du verkaufst.",
-        "share": "{{percent}} %",
         "orderCount_one": "{{count}} Bestellung",
         "orderCount_other": "{{count}} Bestellungen",
-        "averageCardValue": "Ø Karte {{value}}"
+        "averageCardValue": "Ø Karte {{value}}",
+        "shareOfSales": "{{percent}} % des Umsatzes",
+        "shareOfCards": "{{percent}} % der verkauften Karten"
       }
     }
   },

@@ -1763,12 +1763,11 @@
       "description": "Sold cards in the last {{days}} days, by where their pick was sold.",
       "emptyTitle": "No sales yet",
       "emptyDescription": "Complete picks to see which channels your sales come from.",
-      "channel": "Channel",
-      "itemSales": "Item sales",
-      "cards": "Cards",
-      "orders": "Orders",
-      "averageCard": "Avg card",
-      "share": "{{percent}}%"
+      "shareOfSales": "{{percent}}% of sales",
+      "shareOfCards": "{{percent}}% of cards sold",
+      "orderCount_one": "{{count}} order",
+      "orderCount_other": "{{count}} orders",
+      "averageCardValue": "Avg card {{value}}"
     }
   }
 }

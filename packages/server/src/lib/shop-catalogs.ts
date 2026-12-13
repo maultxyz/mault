@@ -34,6 +34,15 @@ export const shopCatalogReadsCache = createTtlCache<unknown>({
   maxEntries: SHARE_LINK_CACHE_MAX_ENTRIES,
 });
 
+export function shopCatalogHidesMarketplaceListedCards(
+  catalog: Pick<typeof shopCatalogs.$inferSelect, "orgId" | "allowsReservations">,
+): boolean {
+  return (
+    catalog.allowsReservations &&
+    isFeatureEnabled("reservationCatalogsHideListedCards", { orgId: catalog.orgId, isStaff: false })
+  );
+}
+
 export function forgetShopCatalogLinks(catalogGuid: string): void {
   verifiedShopCatalogLinks.deleteWhere(
     (token) => verifiedShopCatalogLinks.get(token)?.catalogGuid === catalogGuid,
@@ -130,6 +139,7 @@ async function loadShopCatalogClaims(
       isKiosk:
         catalog.isKiosk && isFeatureEnabled("kioskCatalogs", { orgId: catalog.orgId, isStaff: false }),
       reservationHoldDays: catalog.reservationHoldDays,
+      hidesMarketplaceListedCards: shopCatalogHidesMarketplaceListedCards(catalog),
     };
   });
 }

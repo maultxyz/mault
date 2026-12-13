@@ -36,6 +36,7 @@ import type {
   FleetHealth,
   FulfilmentOrder,
   FulfilmentOrderDetail,
+  FulfilmentOrderCreated,
   FulfilmentOrderInput,
   FulfilmentOrderUpdateInput,
   OrderAssigneeInput,
@@ -448,7 +449,7 @@ export const orderQueryOptions = (guid: string | undefined) =>
   });
 
 export function createOrder(input: FulfilmentOrderInput) {
-  return apiPost<Result<{ guid: string }>>("/api/business/orders", input);
+  return apiPost<Result<FulfilmentOrderCreated>>("/api/business/orders", input);
 }
 
 export function updateOrder(guid: string, input: FulfilmentOrderUpdateInput) {

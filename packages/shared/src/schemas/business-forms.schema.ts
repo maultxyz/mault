@@ -210,3 +210,9 @@ export const buyStartSchema = z
   });
 
 export type BuyStartFormValues = z.infer<typeof buyStartSchema>;
+
+export const marketplaceSettingsFormSchema = z.object({
+  syncsStock: z.record(z.string(), z.boolean()),
+});
+
+export type MarketplaceSettingsFormValues = z.infer<typeof marketplaceSettingsFormSchema>;

@@ -8,3 +8,14 @@ export interface BusinessOverviewSalesChannel {
   cardCount: number;
   orderCount: number;
 }
+
+export interface SalesChannelMixRow extends BusinessOverviewSalesChannel {
+  value: number;
+  percent: number;
+}
+
+export interface SalesChannelMix {
+  showsRevenue: boolean;
+  total: number;
+  rows: SalesChannelMixRow[];
+}

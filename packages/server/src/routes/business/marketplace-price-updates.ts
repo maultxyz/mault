@@ -15,6 +15,7 @@ import {
 } from "../../lib/constants/marketplace-price-updates";
 import { isFeatureEnabled, resolvedFeatureFlags } from "../../lib/feature-flags";
 import { MARKETPLACE_PRICE_UPDATERS } from "../../lib/marketplace-price-updaters";
+import { recordMarketplaceActivity } from "../../lib/marketplace-sync/org-marketplaces";
 import { loadMarketplacePriceUpdates } from "../../lib/marketplace-price-updates";
 import { createOrgReadCache } from "../../lib/org-read-cache";
 import {
@@ -70,7 +71,11 @@ export const marketplacePriceUpdatesRoute = new Hono<AppEnv>()
       const outcomes = [];
       for (const marketplace of marketplaces) {
         const outcome = await MARKETPLACE_PRICE_UPDATERS[marketplace]?.(c);
-        if (outcome) outcomes.push(outcome);
+        if (!outcome) continue;
+        outcomes.push(outcome);
+        await authQuery(c.get("jwtClaims"), (tx) =>
+          recordMarketplaceActivity(tx, c.get("orgId"), marketplace, "priceUpdates", outcome.errorCode),
+        );
       }
       const data: MarketplacePriceUpdateResult = { outcomes };
       return c.json({ success: true, data });

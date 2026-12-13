@@ -25,18 +25,19 @@ import type {
   ManapoolListingPlan,
   ManapoolProductIdKind,
 } from "../interfaces/manapool";
+import type { MarketplaceListableCopy } from "../interfaces/marketplace-sync";
 import { UUID_PATTERN } from "../constants/validation";
 
-function copyLanguage(card: ScannedCard): string {
+function copyLanguage(card: MarketplaceListableCopy): string {
   return (card.language ?? card.card.lang ?? MANAPOOL_ENGLISH_LANGUAGE).toLowerCase();
 }
 
-function finishIdOf(card: ScannedCard): ManapoolFinishId {
+function finishIdOf(card: MarketplaceListableCopy): ManapoolFinishId {
   if (!card.isFoil) return "NF";
   return card.foilType === SCRYFALL_ETCHED_FINISH ? "EF" : "FO";
 }
 
-function productIdOf(card: ScannedCard, language: string): { idKind: ManapoolProductIdKind; productId: string } | null {
+function productIdOf(card: MarketplaceListableCopy, language: string): { idKind: ManapoolProductIdKind; productId: string } | null {
   const tcgplayerProductId = card.card.tcgplayerId ?? "";
   if (MANAPOOL_TCGPLAYER_ID_PATTERN.test(tcgplayerProductId)) return { idKind: "tcgplayer_id", productId: tcgplayerProductId };
   if (language === MANAPOOL_ENGLISH_LANGUAGE && UUID_PATTERN.test(card.card.id)) {
@@ -55,7 +56,7 @@ export function manapoolListingKey(
   return [idKind, productId.toLowerCase(), languageId, finishId, conditionId].join("|");
 }
 
-export function manapoolCopyListing(card: ScannedCard): ManapoolCopyListing | ManapoolUploadSkipReason {
+export function manapoolCopyListing(card: MarketplaceListableCopy): ManapoolCopyListing | ManapoolUploadSkipReason {
   const language = copyLanguage(card);
   const languageId = MANAPOOL_LANGUAGE_IDS[language];
   if (!languageId) return "unsupportedLanguage";
@@ -186,7 +187,7 @@ export function manapoolListingsWithChangedPrices(
 }
 
 export function planManapoolRemovals(
-  listedCards: ScannedCard[],
+  listedCards: MarketplaceListableCopy[],
   listedQuantities: ReadonlyMap<string, number>,
 ): ManapoolRemovalPlan {
   const groups = new Map<string, { listing: ManapoolCopyListing; cardIds: string[] }>();
