@@ -7,8 +7,8 @@ import {
 } from "../../lib/card-search/match-games";
 import {
   resolveCollectionSortsByGame,
-  resolveGameKeyAndLang,
 } from "../../lib/card-search/resolve";
+import { resolveScanMatchScope } from "../../lib/card-search/scan-match-scope";
 import { findGameOnlyMatch } from "./game-only-match";
 import { sendDiscordNotification } from "../../lib/discord";
 import { vectorizeCardImage } from "../../lib/vectorize";
@@ -87,10 +87,7 @@ export const searchByImageRoute = new Hono<AppEnv>().post(
         })) ?? (await findGameOnlyMatch(gameKeys, embeddings)),
       );
     }
-    const resolved = await resolveGameKeyAndLang(
-      c.get("jwtClaims"),
-      collectionGuid,
-    );
+    const resolved = await resolveScanMatchScope(c.get("jwtClaims"), collectionGuid, body);
     if (!resolved) {
       return c.json(
         { success: false, message: "No game configured for this collection." },

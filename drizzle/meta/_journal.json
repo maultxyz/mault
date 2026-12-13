@@ -1905,6 +1905,13 @@
       "when": 1797010280955,
       "tag": "0271_pi_host_setup_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 272,
+      "version": "7",
+      "when": 1797097437390,
+      "tag": "0272_cultured_vindicator",
+      "breakpoints": true
     }
   ]
 }

@@ -828,6 +828,24 @@
       }
     }
   },
+  "visionWork": {
+    "heading": "Card recognition",
+    "description": "Choose where the heavy card recognition work runs. Client moves the load off this server and onto the computer that is checking or scanning cards. Phones and the mobile app always leave this work to the server.",
+    "locations": {
+      "client": "Client",
+      "server": "Server"
+    },
+    "kinds": {
+      "embedding": {
+        "label": "Image embeddings",
+        "description": "Where auto-check makes the image embedding for each stored scan photo. Client uses the browser or desktop app on a computer. Scanning always makes embeddings on the scanning device."
+      },
+      "ocr": {
+        "label": "Card text reading (OCR)",
+        "description": "Where card text is read during scanning and auto-check. Client needs the Mault desktop app: in a plain browser the server still reads the text."
+      }
+    }
+  },
   "featureHighlights": {
     "heading": "What's new",
     "description": "Feature highlights shown to every user after sign-in, in a card on desktop and a sheet on phones. Release highlights ship with the app and don't appear here.",
@@ -908,7 +926,7 @@
     "heading": "Feature flags",
     "description": "New features ship switched off. Turn each one on here for staff, for chosen organizations, or for everyone, without a new release.",
     "searchPlaceholder": "Search feature flags",
-    "noMatches": "No feature flags match your search.",
+    "noMatches": "No feature flags match your search and filter.",
     "readOnlyNote": "Only admins can change feature flags.",
     "loadFailed": "Couldn't load the feature flags.",
     "saved": "Feature flags saved.",
@@ -919,6 +937,11 @@
       "staff": "Staff only",
       "organizations": "Chosen organizations",
       "everyone": "Everyone"
+    },
+    "rolloutFilter": {
+      "label": "Show flags by who gets them",
+      "all": "All",
+      "option": "{{label}} ({{count}})"
     },
     "rolloutHints": {
       "off": "Nobody can use this feature.",
@@ -1136,6 +1159,10 @@
         "name": "Desktop close to tray while scanning",
         "description": "In the Mault desktop app, closing the window while a scan is running or paused hides it to the system tray (menu bar on macOS) so sorting continues. The tray menu offers the scanner controls, Show Mault and Quit Mault."
       },
+      "clientVisionWork": {
+        "name": "Client or server card recognition",
+        "description": "Adds a Card recognition section to the admin App settings page (desktop web), where admins choose whether image embeddings and card text reading run on the server or on the computer doing the work. While this flag is off, everything runs as before."
+      },
       "manapoolSync": {
         "name": "Mana Pool uploads",
         "description": "Organizations with Buy and sell can link a Mana Pool seller account under Settings > API & webhooks and upload Magic cards tagged Ready to list, and their Mana Pool sales become picks. Also shows the Listed on Mana Pool card tag, filter and overview counts. Needs Marketplace listings on as well."
@@ -1159,6 +1186,10 @@
       "sortersPage": {
         "name": "Sorters page",
         "description": "The Sorters page puts sorters that need you first, with what to do, shows each sorter's preset, run count, speed and nearly full bins, lists unconnected sorters compactly with Connect, and adds a Sorters sidebar entry. Machines lists sorters needing you first too."
+      },
+      "scanPile": {
+        "name": "Phone scan pile",
+        "description": "On phones (the mobile app and mobile web): hand scans with no sorter go into a pile kept on the phone instead of a collection. The scan screen picks a game and language, and when the user is done they file the pile into a collection (one per language) and an optional storage location."
       }
     }
   },

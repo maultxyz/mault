@@ -21,13 +21,20 @@ import {
   PRINTED_FOIL_MARKER_STAR_MIN_SHAPE_SCORE,
   PRINTED_FOIL_MARKER_TEXT_CONTRAST,
   PRINTED_FOIL_MARKER_TEXT_CONTRAST_SHARE_OF_SPREAD,
+  PRINTED_FOIL_MARKER_CROP_HEIGHT,
+  PRINTED_FOIL_MARKER_CROP_WIDTH,
 } from "./constants/printed-foil-marker.constant";
+import type { PixelBox } from "./interfaces/multi-card.interface";
 import type {
   PrintedFoilMarker,
+  PrintedFoilMarkerBand,
   PrintedFoilMarkerDetection,
   TextComponent,
 } from "./interfaces/printed-foil-marker.interface";
+import type { ScanOrientation } from "./interfaces/scan-identify.interface";
+import type { Point } from "./interfaces/scanner.interface";
 import type { RgbaImage } from "./interfaces/vision-model.interface";
+import { rotateRgba180, solveHomographyDstToSrc, warpRgba } from "./vision";
 
 const NOT_FOUND: PrintedFoilMarkerDetection = {
   marker: null,
@@ -326,32 +333,136 @@ function languageEndIndex(
   );
 }
 
+function bandBoxOnCard(
+  band: PrintedFoilMarkerBand,
+  cardWidth: number,
+  cardHeight: number,
+): PixelBox {
+  const x = Math.round(band.x * cardWidth);
+  const y = Math.round(band.y * cardHeight);
+  return {
+    x,
+    y,
+    width: Math.min(cardWidth - x, Math.round(band.width * cardWidth)),
+    height: Math.min(cardHeight - y, Math.round(band.height * cardHeight)),
+  };
+}
+
+function bandHomographyOnSource(
+  cardCorners: Point[],
+  orientation: ScanOrientation,
+  band: PrintedFoilMarkerBand,
+): { homography: number[]; box: PixelBox } {
+  const cardWidth = PRINTED_FOIL_MARKER_CROP_WIDTH;
+  const cardHeight = PRINTED_FOIL_MARKER_CROP_HEIGHT;
+  const box = bandBoxOnCard(band, cardWidth, cardHeight);
+  const left = orientation === "rotated" ? cardWidth - box.x - box.width : box.x;
+  const top = orientation === "rotated" ? cardHeight - box.y - box.height : box.y;
+  const scaleX = box.width / cardWidth;
+  const scaleY = box.height / cardHeight;
+  const offsetX = left / cardWidth;
+  const offsetY = top / cardHeight;
+  const h = solveHomographyDstToSrc(cardCorners);
+  return {
+    box,
+    homography: [
+      h[0] * scaleX,
+      h[1] * scaleY,
+      h[0] * offsetX + h[1] * offsetY + h[2],
+      h[3] * scaleX,
+      h[4] * scaleY,
+      h[3] * offsetX + h[4] * offsetY + h[5],
+      h[6] * scaleX,
+      h[7] * scaleY,
+      h[6] * offsetX + h[7] * offsetY + h[8],
+    ],
+  };
+}
+
+export function printedFoilMarkerSourceBounds(
+  cardCorners: Point[],
+  orientation: ScanOrientation,
+  gameKey: string | null | undefined,
+): PixelBox | null {
+  const band = gameKey ? PRINTED_FOIL_MARKER_BANDS_BY_GAME_KEY[gameKey] : null;
+  if (!band) return null;
+  const { homography: h } = bandHomographyOnSource(cardCorners, orientation, band);
+  const corners = [
+    [0, 0],
+    [1, 0],
+    [1, 1],
+    [0, 1],
+  ].map(([nx, ny]) => {
+    const w = h[6] * nx + h[7] * ny + h[8];
+    return {
+      x: (h[0] * nx + h[1] * ny + h[2]) / w,
+      y: (h[3] * nx + h[4] * ny + h[5]) / w,
+    };
+  });
+  const x = Math.floor(Math.min(...corners.map((point) => point.x)));
+  const y = Math.floor(Math.min(...corners.map((point) => point.y)));
+  return {
+    x,
+    y,
+    width: Math.ceil(Math.max(...corners.map((point) => point.x))) + 2 - x,
+    height: Math.ceil(Math.max(...corners.map((point) => point.y))) + 2 - y,
+  };
+}
+
+export function detectPrintedFoilMarkerOnCard(
+  source: RgbaImage,
+  cardCorners: Point[],
+  orientation: ScanOrientation,
+  gameKey: string | null | undefined,
+): PrintedFoilMarkerDetection {
+  const band = gameKey ? PRINTED_FOIL_MARKER_BANDS_BY_GAME_KEY[gameKey] : null;
+  if (!band) return NOT_FOUND;
+  const { homography, box } = bandHomographyOnSource(
+    cardCorners,
+    orientation,
+    band,
+  );
+  if (box.width <= 0 || box.height <= 0) return NOT_FOUND;
+  const warped = warpRgba(source, homography, box.width, box.height);
+  return detectInBand(
+    orientation === "rotated" ? rotateRgba180(warped) : warped,
+    { x: 0, y: 0, width: box.width, height: box.height },
+    PRINTED_FOIL_MARKER_CROP_WIDTH,
+    PRINTED_FOIL_MARKER_CROP_HEIGHT,
+  );
+}
+
 export function detectPrintedFoilMarkerRgba(
   image: RgbaImage,
   gameKey: string | null | undefined,
 ): PrintedFoilMarkerDetection {
   const band = gameKey ? PRINTED_FOIL_MARKER_BANDS_BY_GAME_KEY[gameKey] : null;
   if (!band) return NOT_FOUND;
-  const left = Math.round(band.x * image.width);
-  const top = Math.round(band.y * image.height);
-  const width = Math.min(
-    image.width - left,
-    Math.round(band.width * image.width),
+  return detectInBand(
+    image,
+    bandBoxOnCard(band, image.width, image.height),
+    image.width,
+    image.height,
   );
-  const height = Math.min(
-    image.height - top,
-    Math.round(band.height * image.height),
-  );
+}
+
+function detectInBand(
+  image: RgbaImage,
+  bandBox: PixelBox,
+  cardWidth: number,
+  cardHeight: number,
+): PrintedFoilMarkerDetection {
+  const { width, height } = bandBox;
   if (width <= 0 || height <= 0) return NOT_FOUND;
   const pixelScale = Math.max(
     1,
-    image.width / PRINTED_FOIL_MARKER_PIXEL_THRESHOLDS_REFERENCE_WIDTH,
+    cardWidth / PRINTED_FOIL_MARKER_PIXEL_THRESHOLDS_REFERENCE_WIDTH,
   );
 
   const luminance: number[] = [];
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      luminance.push(luminanceAt(image, left + x, top + y));
+      luminance.push(luminanceAt(image, bandBox.x + x, bandBox.y + y));
     }
   }
   const background = median(luminance);
@@ -361,7 +472,7 @@ export function detectPrintedFoilMarkerRgba(
   );
   const isText = (x: number, y: number) => textMask[y * width + x];
 
-  const maxLineHeight = PRINTED_FOIL_MARKER_MAX_LINE_HEIGHT * image.height;
+  const maxLineHeight = PRINTED_FOIL_MARKER_MAX_LINE_HEIGHT * cardHeight;
   const minGlyphs = PRINTED_FOIL_MARKER_MIN_SET_CODE_GLYPHS + 3;
   const lines = textLinesOf(
     componentsIn(

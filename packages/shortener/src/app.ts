@@ -67,6 +67,7 @@ export function createShortenerApp(store: ShortLinkStore, config: ShortenerConfi
     if (link && isPersonFollowingLink(c)) recordClickInBackground(link.code);
     const target = link?.targetPath;
     if (target && isAbsoluteWebUrl(target)) return c.redirect(target, 302);
+    if (target && link?.targetOrigin) return c.redirect(`${link.targetOrigin}${target}`, 302);
     return c.redirect(`${origin}${target ?? SHORT_LINK_NOT_FOUND_PATH}`, 302);
   }
 

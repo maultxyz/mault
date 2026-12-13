@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { collectionViewPath } from "@/lib/constants/collections";
 import { appLocale } from "@/lib/format";
-import { MOBILE_LIST_CLASS, MOBILE_LIST_ROW_CLASS } from "@/lib/constants/nav";
+import { MOBILE_LIST_CLASS, MOBILE_LIST_ROW_CLASS, MOBILE_SCAN_PILE_PATH } from "@/lib/constants/nav";
 import { collectionCardPath, unmatchedCardsPath } from "@/lib/constants/scanner";
 import type { MobileSessionScansSheetProps } from "@/lib/interfaces/scanner";
 import { IconAlbum, IconAlertTriangle, IconScan } from "@tabler/icons-react";
@@ -50,9 +50,11 @@ export function MobileSessionScansSheet({
                   <Link
                     key={entry.scanId}
                     to={
-                      entry.card
-                        ? collectionCardPath(entry.collectionGuid, entry.scanId)
-                        : unmatchedCardsPath(entry.collectionGuid)
+                      !entry.collectionGuid
+                        ? MOBILE_SCAN_PILE_PATH
+                        : entry.card
+                          ? collectionCardPath(entry.collectionGuid, entry.scanId)
+                          : unmatchedCardsPath(entry.collectionGuid)
                     }
                     className={MOBILE_LIST_ROW_CLASS}
                   >

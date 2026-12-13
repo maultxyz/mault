@@ -438,7 +438,7 @@ export async function loadOrgPublicOrigin(tx: Transaction, orgId: string): Promi
 }
 
 export function orgPublicLinkUrl(origin: string | null, shortCode: string, path: string): string | null {
-  return origin ? `${origin}${path}` : shortLinkUrlFor(shortCode);
+  return shortLinkUrlFor(shortCode) ?? (origin ? `${origin}${path}` : null);
 }
 
 export function orgShopCatalogPublicUrl(
@@ -447,8 +447,10 @@ export function orgShopCatalogPublicUrl(
   shortCode: string,
   path: string,
 ): string | null {
+  const shortUrl = shortLinkUrlFor(shortCode);
+  if (shortUrl) return shortUrl;
   if (site && site.shopCatalogId === catalogId) return site.origin;
-  return orgPublicLinkUrl(site?.origin ?? null, shortCode, path);
+  return site ? `${site.origin}${path}` : null;
 }
 
 export function orgShopCatalogPublicPath(site: OrgPublicSite | null, catalogId: number, path: string): string {
@@ -456,5 +458,5 @@ export function orgShopCatalogPublicPath(site: OrgPublicSite | null, catalogId: 
 }
 
 export function orgProfilePublicUrl(site: OrgPublicSite | null, handle: string): string | null {
-  return site ? `${site.origin}${orgProfilePath(handle)}` : shortLinkUrlFor(handle);
+  return shortLinkUrlFor(handle) ?? (site ? `${site.origin}${orgProfilePath(handle)}` : null);
 }

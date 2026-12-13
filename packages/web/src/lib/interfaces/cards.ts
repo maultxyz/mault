@@ -815,6 +815,14 @@ export interface ReviewGridProps {
   loadReviewCardPage?: (page: number) => Promise<ReviewGridCard[]>;
 }
 
+export interface ReviewAutoCheckClientInputsRequest {
+  collectionGuid: string;
+  scanIds: string[];
+  gameKey: string | undefined;
+  sendsEmbeddings: boolean;
+  sendsOcrReadouts: boolean;
+}
+
 export interface ReviewAutoCheckOptions {
   cards: ReviewGridCard[];
   hiddenScanIds: ReadonlySet<string>;

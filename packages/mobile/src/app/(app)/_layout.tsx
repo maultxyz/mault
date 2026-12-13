@@ -122,6 +122,7 @@ export default function AppLayout() {
           <Stack.Screen name="business/pick-new" options={sheetOptions} />
           <Stack.Screen name="business/substitute" options={sheetOptions} />
           <Stack.Screen name="batch-scan" options={{ contentStyle: { backgroundColor: colors.background } }} />
+          <Stack.Screen name="scan-pile" options={{ contentStyle: { backgroundColor: colors.background } }} />
           <Stack.Screen
             name="storage-card-scan"
             options={{ contentStyle: { backgroundColor: colors.background } }}

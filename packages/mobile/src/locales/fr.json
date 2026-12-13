@@ -479,6 +479,14 @@
         "totalScans": "Le plus de cartes",
         "cardsPerHour": "Cartes par heure"
       },
+      "periods": {
+        "label": "Période",
+        "allTime": "Depuis le début",
+        "week": "Dernière semaine",
+        "month": "Dernier mois",
+        "year": "Dernière année"
+      },
+      "updatedDaily": "Le classement est mis à jour une fois par jour.",
       "error": "Impossible de charger le classement. Réessayez dans un instant.",
       "rank": "#{{rank}}",
       "you": "Vous",
@@ -1089,7 +1097,8 @@
         "queued": "En attente d'envoi",
         "failed": "Échec de l'enregistrement",
         "notSaved": "Non enregistrée",
-        "removed": "Retirée"
+        "removed": "Retirée",
+        "inPile": "Dans la pile"
       }
     },
     "sessionBar": {
@@ -7225,5 +7234,58 @@
     "halloween": "Halloween",
     "thanksgiving": "Thanksgiving",
     "christmas": "Noël"
+  },
+  "scanPile": {
+    "title": "Pile",
+    "chip": "Pile {{game}}",
+    "barCards_one": "Pile : {{count}} carte",
+    "barCards_other": "Pile : {{count}} cartes",
+    "openHint": "Ouvre la pile pour la ranger dans une collection",
+    "game": "Jeu",
+    "chooseGame": "Choisir un jeu",
+    "language": "Langue",
+    "languageDescription": "Choisissez la langue des cartes que vous scannez, ou Toutes les langues pour reconnaître n'importe quelle langue.",
+    "allLanguages": "Toutes les langues",
+    "allLanguagesBadge": "Toutes les langues",
+    "summary_one": "{{count}} carte",
+    "summary_other": "{{count}} cartes",
+    "summaryWithValue_one": "{{count}} carte · {{value}}",
+    "summaryWithValue_other": "{{count}} cartes · {{value}}",
+    "emptyTitle": "Votre pile est vide",
+    "emptyDescription": "Les cartes que vous scannez à la main arrivent ici. Une fois terminé, rangez-les dans une collection.",
+    "cardsHeading_one": "{{count}} carte dans la pile",
+    "cardsHeading_other": "{{count}} cartes dans la pile",
+    "groupTitle_one": "{{game}} · {{language}} ({{count}} carte)",
+    "groupTitle_other": "{{game}} · {{language}} ({{count}} cartes)",
+    "chooseCollection": "Choisir une collection",
+    "noMatchingCollections": "Aucune collection pour ce jeu et cette langue pour l'instant.",
+    "newCollectionFor": "Nouvelle collection ({{language}})",
+    "newCollectionName": "{{game}} {{language}}",
+    "severalGroupsTitle_one": "Cette pile contient des cartes en {{count}} langue",
+    "severalGroupsTitle_other": "Cette pile contient des cartes en {{count}} langues",
+    "severalGroupsDescription": "Choisissez une collection pour chaque langue. S'il n'y en a pas encore, créez-la depuis la liste.",
+    "file_one": "Ranger {{count}} carte",
+    "file_other": "Ranger {{count}} cartes",
+    "filingProgress": "{{filed}} sur {{total}} rangées",
+    "filed_one": "{{count}} carte rangée",
+    "filed_other": "{{count}} cartes rangées",
+    "filedPartialTitle_one": "{{count}} carte rangée",
+    "filedPartialTitle_other": "{{count}} cartes rangées",
+    "stopReasons": {
+      "scanLimit": "Vous avez atteint la limite de scans du jour. Les autres cartes restent dans la pile.",
+      "locked": "Quelqu'un d'autre scanne dans cette collection. Les autres cartes restent dans la pile, réessayez plus tard.",
+      "storageUnavailable": "Cet emplacement de rangement ne peut pas être utilisé. Choisissez-en un autre et réessayez.",
+      "collectionUnavailable": "Choisissez une collection pour chaque langue, puis réessayez.",
+      "failed": "Certaines cartes n'ont pas pu être rangées. Elles restent dans la pile, réessayez."
+    },
+    "removed": "{{name}} retirée de la pile",
+    "undo": "Annuler",
+    "remove": "Retirer de la pile",
+    "swapDescription": "Choisissez la bonne carte, ou retirez-la de la pile.",
+    "noAlternatives": "Aucune autre correspondance pour cette carte.",
+    "addBatchCards_one": "Ajouter {{count}} carte à la pile",
+    "addBatchCards_other": "Ajouter {{count}} cartes à la pile",
+    "addedFromBatch_one": "{{count}} carte ajoutée à la pile",
+    "addedFromBatch_other": "{{count}} cartes ajoutées à la pile"
   }
 }

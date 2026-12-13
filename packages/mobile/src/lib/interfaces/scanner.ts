@@ -22,6 +22,11 @@ import type {
   RgbaImage,
   ScanAttemptResult,
   ScanOcrMode,
+  Collection,
+  Game,
+  ScanPileCard,
+  ScanPileFilingResult,
+  ScanPileScope,
   ScanRegion,
   ScannedCard,
   ScannerControlCommand,
@@ -47,7 +52,8 @@ export interface CapturedFrame {
 export type Orientation = "upright" | "rotated";
 
 export interface MatchScope {
-  collectionGuid: string;
+  collectionGuid: string | null;
+  pileScope?: ScanPileScope;
   preferredSetCodes?: string[];
   preferredFoilType?: string | null;
   matchGameKeys?: string[];
@@ -169,7 +175,7 @@ export interface ScanTipsSheetProps {
 export interface ScanFeedEntry {
   scanId: string;
   scannedAt: number;
-  collectionGuid: string;
+  collectionGuid: string | null;
   card: PlayingCardWithDistance | null;
   binNumber?: number;
   capturedImageUrl?: string;
@@ -254,6 +260,7 @@ export interface ScanSessionInputs {
 }
 
 export interface ScanSessionValue extends ScanSessionState {
+  scansIntoPile: boolean;
   retryModelLoad: () => void;
   isRunning: boolean;
   canStart: boolean;
@@ -528,7 +535,7 @@ export interface BatchScanRowProps {
   card: BatchScanCard;
   isRemoveMode: boolean;
   onToggleIncluded: () => void;
-  onCorrect: () => void;
+  onCorrect?: () => void;
 }
 
 export interface BatchScanCorrectionSheetProps {
@@ -598,6 +605,7 @@ export interface ScanSessionBarProps {
   summary: ScanSessionSummary;
   waitingToUploadCount: number;
   formattedValue: string | null;
+  isPile?: boolean;
   onPress: () => void;
 }
 
@@ -633,6 +641,54 @@ export interface CameraNoticeActionProps {
 
 export interface CameraEmptyStateFrameProps {
   children: ReactNode;
+}
+
+export interface ScanPileStoreState {
+  scope: ScanPileScope | null;
+  cards: ScanPileCard[];
+}
+
+export interface ScanPileFilingChoices {
+  collectionGuidsByGameLang: Record<string, string>;
+  storageLocationGuid: string | null;
+}
+
+export interface ScanPileState {
+  isEnabled: boolean;
+  ownerKey: string | null;
+  scope: ScanPileScope | null;
+  game: Game | null;
+  cards: ScanPileCard[];
+  setScope: (scope: ScanPileScope) => void;
+  add: (card: ScanPileCard) => void;
+  replace: (scanId: string, patch: Partial<ScanPileCard>) => void;
+  remove: (scanIds: readonly string[]) => ScanPileCard[];
+  restore: (cards: ScanPileCard[]) => void;
+}
+
+export interface ScanPileFilingGroup {
+  lang: string;
+  gameKey: string;
+  cards: ScanPileCard[];
+  collections: Collection[];
+  collectionGuid: string | null;
+}
+
+export interface ScanPileFilingProgress {
+  filed: number;
+  total: number;
+}
+
+export interface ScanPileFilingState {
+  groups: ScanPileFilingGroup[];
+  storageLocationGuid: string | null;
+  canStore: boolean;
+  storageLocations: StorageLocation[];
+  setCollectionGuid: (gameKey: string, lang: string, collectionGuid: string) => void;
+  setStorageLocationGuid: (storageLocationGuid: string | null) => void;
+  canFile: boolean;
+  progress: ScanPileFilingProgress | null;
+  file: () => Promise<ScanPileFilingResult>;
 }
 
 export interface ScanDestinationState {

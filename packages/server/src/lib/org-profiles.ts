@@ -26,6 +26,7 @@ import type {
 } from "./interfaces/org-profiles";
 import {
   forgetOrgStorefrontHosts,
+  loadOrgPublicOrigin,
   loadOrgPublicSite,
   orgProfilePublicUrl,
   orgShopCatalogPublicPath,
@@ -64,14 +65,14 @@ export function forgetOrgProfile(handle: string): void {
   forgetOrgStorefrontHosts();
 }
 
-export function orgProfileShortTarget(handle: string): ShortenerLink {
-  return { code: handle, targetPath: orgProfilePath(handle), expiresAt: null };
+export function orgProfileShortTarget(handle: string, targetOrigin: string | null): ShortenerLink {
+  return { code: handle, targetPath: orgProfilePath(handle), targetOrigin, expiresAt: null };
 }
 
-export async function syncOrgProfileShortLink({
-  previous,
-  next,
-}: OrgProfileShortLinkChange): Promise<void> {
+export async function syncOrgProfileShortLink(
+  tx: Transaction,
+  { previous, next }: OrgProfileShortLinkChange,
+): Promise<void> {
   const previousRegisteredHandle = previous?.isPublished ? previous.handle : null;
   if (
     previousRegisteredHandle &&
@@ -79,7 +80,11 @@ export async function syncOrgProfileShortLink({
   ) {
     await deleteShortLinks([previousRegisteredHandle]);
   }
-  if (next.isPublished) await registerShortLinks([orgProfileShortTarget(next.handle)]);
+  if (next.isPublished) {
+    await registerShortLinks([
+      orgProfileShortTarget(next.handle, await loadOrgPublicOrigin(tx, next.orgId)),
+    ]);
+  }
 }
 
 export async function isHandleFreeInShortener(handle: string): Promise<boolean> {
@@ -373,10 +378,13 @@ export async function loadPublishedOrgProfile(
   return profile;
 }
 
-export async function loadPublishedOrgProfileHandles(): Promise<string[]> {
-  const rows = await db
-    .select({ handle: orgProfiles.handle })
+export async function loadPublishedOrgProfileHandles(
+  orgId?: string,
+): Promise<{ handle: string; orgId: string }[]> {
+  return db
+    .select({ handle: orgProfiles.handle, orgId: orgProfiles.orgId })
     .from(orgProfiles)
-    .where(eq(orgProfiles.isPublished, true));
-  return rows.map((row) => row.handle);
+    .where(
+      and(eq(orgProfiles.isPublished, true), orgId ? eq(orgProfiles.orgId, orgId) : undefined),
+    );
 }

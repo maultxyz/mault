@@ -8,17 +8,21 @@ import { RADIUS, SPACING } from "@/lib/constants/theme";
 import { PRESSED_OPACITY } from "@/lib/constants/ui";
 import type { ScanSessionBarProps } from "@/lib/interfaces/scanner";
 
-export function ScanSessionBar({ summary, waitingToUploadCount, formattedValue, onPress }: ScanSessionBarProps) {
+export function ScanSessionBar({ summary, waitingToUploadCount, formattedValue, isPile = false, onPress }: ScanSessionBarProps) {
   const { t } = useTranslation();
   const colors = useTheme();
-  const countText = t("scan.sessionBar.cards", { count: summary.count });
+  const countText = isPile
+    ? t("scanPile.barCards", { count: summary.count })
+    : t("scan.sessionBar.cards", { count: summary.count });
   const waitingText =
     waitingToUploadCount > 0 ? t("scan.sessionBar.waiting", { count: waitingToUploadCount }) : null;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[t("scan.sessionScans.title"), countText, formattedValue, waitingText].filter(Boolean).join(", ")}
-      accessibilityHint={t("scan.sessionBar.openHint")}
+      accessibilityLabel={[isPile ? t("scanPile.title") : t("scan.sessionScans.title"), countText, formattedValue, waitingText]
+        .filter(Boolean)
+        .join(", ")}
+      accessibilityHint={isPile ? t("scanPile.openHint") : t("scan.sessionBar.openHint")}
       onPress={onPress}
       style={({ pressed }) => ({
         minHeight: CAMERA_CONTROL_SIZE,

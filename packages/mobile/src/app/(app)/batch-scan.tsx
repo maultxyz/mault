@@ -65,15 +65,17 @@ export default function BatchScanScreen() {
   const [destinationPickerOpen, setDestinationPickerOpen] = useState(false);
   const [previewSize, setPreviewSize] = useState({ width: 0, height: 0 });
   const isRemoveMode = batch.mode === "remove";
-  const destinationName =
-    batch.collection && (batch.storageLocation || batch.scanDestination.canStore)
+  const pileName = batch.pileScope ? t("scanPile.chip", { game: batch.scanPileGame?.name ?? "" }) : null;
+  const destinationName = pileName ??
+    (batch.collection && (batch.storageLocation || batch.scanDestination.canStore)
       ? t("scan.destination.collectionAndLocation", {
           collection: batch.collection.name,
           location: batch.storageLocation?.name ?? t("scan.destination.noLocation"),
         })
-      : batch.collection?.name;
+      : batch.collection?.name);
+  const canScanBatch = !!batch.collection || !!batch.pileScope;
   const canChooseDestination =
-    !isRemoveMode && !!batch.collection && batch.scanDestination.canStore && !batch.isSaving;
+    !isRemoveMode && !batch.pileScope && !!batch.collection && batch.scanDestination.canStore && !batch.isSaving;
   const openDestinationPicker = canChooseDestination ? () => setDestinationPickerOpen(true) : undefined;
   const destinationSheet = (
     <ScanDestinationSheet
@@ -120,7 +122,10 @@ export default function BatchScanScreen() {
       return;
     }
     router.back();
-    showToast({ message: t("batchScan.savedTitle", { count: saved }), tone: "success" });
+    showToast({
+      message: batch.pileScope ? t("scanPile.addedFromBatch", { count: saved }) : t("batchScan.savedTitle", { count: saved }),
+      tone: "success",
+    });
   };
 
   const reviewRemoval = async () => {
@@ -204,7 +209,7 @@ export default function BatchScanScreen() {
                     card={card}
                     isRemoveMode={isRemoveMode}
                     onToggleIncluded={() => batch.toggleIncluded(card.key)}
-                    onCorrect={() => setCorrectingKey(card.key)}
+                    onCorrect={batch.collection && !batch.pileScope ? () => setCorrectingKey(card.key) : undefined}
                   />
                 </View>
               ))}
@@ -234,14 +239,18 @@ export default function BatchScanScreen() {
             <Button
               style={{ flex: 1 }}
               icon="plus"
-              label={t("batchScan.addCards", { count: includedCount })}
+              label={
+                batch.pileScope
+                  ? t("scanPile.addBatchCards", { count: includedCount })
+                  : t("batchScan.addCards", { count: includedCount })
+              }
               loading={batch.isSaving}
               disabled={isProcessing || includedCount === 0}
               onPress={() => void saveCards()}
             />
           )}
         </BottomActionBar>
-        {batch.collection ? (
+        {batch.collection && !batch.pileScope ? (
           <BatchScanCorrectionSheet
             card={correcting}
             collectionGuid={batch.collection.guid}
@@ -316,10 +325,10 @@ export default function BatchScanScreen() {
             icon="multiCard"
             dotColor={isRemoveMode ? colors.destructive : undefined}
             label={
-              batch.collection
-                ? isRemoveMode
+              canScanBatch
+                ? isRemoveMode && batch.collection
                   ? t("scan.removal.title", { collection: batch.collection.name })
-                  : (destinationName ?? batch.collection.name)
+                  : (destinationName ?? batch.collection?.name ?? "")
                 : t("batchScan.title")
             }
             onPress={openDestinationPicker}
@@ -343,7 +352,7 @@ export default function BatchScanScreen() {
       >
         {modelError ? (
           <CameraNotice tone="destructive" title={t("scan.modelErrorTitle")} description={modelError} />
-        ) : !batch.collection ? (
+        ) : !canScanBatch ? (
           <CameraNotice tone="warning" title={t("scan.noCollectionTitle")} description={t("scan.noCollectionDescription")} />
         ) : (
           <View style={{ alignItems: "center", gap: SPACING.xs }}>
@@ -366,7 +375,7 @@ export default function BatchScanScreen() {
           running={isCapturing}
           icon="camera"
           label={t("batchScan.takePhoto")}
-          disabled={!active || !modelsReady || !!modelError || isCapturing || !batch.collection}
+          disabled={!active || !modelsReady || !!modelError || isCapturing || !canScanBatch}
           onPress={() => void takePhoto()}
         />
       </View>

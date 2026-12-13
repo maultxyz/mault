@@ -11,12 +11,15 @@ import {
   type ScannedCard,
   readsPrintedLanguageEveryScan,
   scanOcrMode,
+  scanPileCardOf,
+  CARD_SEARCH_ALL_LANGUAGES,
 } from "@magic-vault/shared";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
 import { orgSettingsQueryOptions } from "@/features/org/api/org-settings";
 import { usePendingSaves } from "@/features/scanner/api/use-pending-saves";
 import { useScanDestination } from "@/features/scanner/api/use-scan-destination";
 import { useScanRemoval } from "@/features/scanner/api/use-scan-removal";
+import { useScanPile } from "@/features/scanner/api/use-scan-pile";
 import { imageToJpegTempFile } from "@/features/scanner/lib/frame";
 import { findCardsInFrame, identifyCardInFrame } from "@/features/scanner/lib/multi-card";
 import { useActiveOrgId } from "@/hooks/use-org";
@@ -47,13 +50,16 @@ export function useBatchScan(initialMode: BatchScanMode) {
   const [isQueueingRemoval, setIsQueueingRemoval] = useState(false);
   const removal = useScanRemoval({ collectionGuid: collection?.guid ?? null, binConfigs: [] });
   const runIdRef = useRef(0);
+  const scanPile = useScanPile();
+  const pileScope = scanPile.isEnabled && mode === "add" ? scanPile.scope : null;
+  const scanGame = pileScope ? scanPile.game : (collection?.game ?? null);
 
   const updateCard = (key: string, change: Partial<BatchScanCard>) =>
     setCards((current) => current.map((card) => (card.key === key ? { ...card, ...change } : card)));
 
   const processPhoto = useCallback(
     async (frame: CapturedFrame) => {
-      if (!collection) return;
+      if (!collection && !pileScope) return;
       const runId = ++runIdRef.current;
       const isCurrentRun = () => runIdRef.current === runId;
       setCards([]);
@@ -76,16 +82,21 @@ export function useBatchScan(initialMode: BatchScanMode) {
         included: true,
       }));
       setCards(found);
-      const gameKey = collection.game?.key ?? "";
+      const gameKey = scanGame?.key ?? "";
       const options = {
-        scope: { collectionGuid: collection.guid },
+        scope: pileScope
+          ? { collectionGuid: null, pileScope }
+          : { collectionGuid: collection?.guid ?? null },
         matchesNeeded: 1,
         checkBothOrientations: DEFAULT_CHECK_BOTH_ORIENTATIONS,
         preferredOrientation: "upright" as const,
         ocrMode: scanOcrMode(
           orgSettings,
           (OCR_REGIONS_BY_GAME_KEY[gameKey]?.length ?? 0) > 0,
-          readsPrintedLanguageEveryScan(collection, gameKey),
+          readsPrintedLanguageEveryScan(
+            pileScope ? { matchAllLanguages: pileScope.lang === CARD_SEARCH_ALL_LANGUAGES } : collection,
+            gameKey,
+          ),
         ),
         gameKey: gameKey || null,
       };
@@ -102,7 +113,7 @@ export function useBatchScan(initialMode: BatchScanMode) {
       }
       if (isCurrentRun()) setProgress(null);
     },
-    [collection, orgSettings],
+    [collection, orgSettings, pileScope, scanGame],
   );
 
   const reset = useCallback(() => {
@@ -139,10 +150,12 @@ export function useBatchScan(initialMode: BatchScanMode) {
   };
 
   const save = async (): Promise<{ saved: number; failed: number }> => {
-    if (!collection) return { saved: 0, failed: 0 };
+    if (!collection && !pileScope) return { saved: 0, failed: 0 };
     setIsSaving(true);
     const scannedAt = Date.now();
-    const included = cards.filter((card) => card.included && (card.outcome || card.correctedCard));
+    const included = cards.filter(
+      (card) => card.included && (card.correctedCard || (pileScope ? card.outcome?.card : card.outcome)),
+    );
     const results = await Promise.allSettled(
       included.map((card, index) => {
         const scanId = Crypto.randomUUID();
@@ -153,8 +166,8 @@ export function useBatchScan(initialMode: BatchScanMode) {
             card: matchedCard,
             sessionFoilType: null,
             foilDetection: null,
-            fallbackFoilTypes: collection.game?.foilTypes ?? [],
-            gameKey: collection.game?.key,
+            fallbackFoilTypes: scanGame?.foilTypes ?? [],
+            gameKey: scanGame?.key,
             printedFoilMarker: outcome?.matched?.diagnostics.printedFoilMarker,
             isNudgeFoilDetectionEnabled: false,
             isFoilStarDetectionEnabled: orgSettings?.foilStarDetectionEnabled ?? false,
@@ -175,6 +188,11 @@ export function useBatchScan(initialMode: BatchScanMode) {
               ? undefined
               : (detectedStampOf(outcome?.matched?.diagnostics.stampDetection) ?? undefined),
           };
+          if (pileScope) {
+            scanPile.add(scanPileCardOf({ ...record, diagnostics: outcome?.matched?.diagnostics }, pileScope));
+            return Promise.resolve({ success: true });
+          }
+          if (!collection) return Promise.resolve({ success: false });
           return saveCard({
             orgId,
             collectionGuid: collection.guid,
@@ -182,6 +200,7 @@ export function useBatchScan(initialMode: BatchScanMode) {
             record: { ...record, diagnostics: outcome?.matched?.diagnostics },
           });
         }
+        if (!collection || pileScope) return Promise.resolve({ success: false });
         return saveUnmatched({
           orgId,
           collectionGuid: collection.guid,
@@ -203,6 +222,8 @@ export function useBatchScan(initialMode: BatchScanMode) {
 
   return {
     collection,
+    pileScope,
+    scanPileGame: scanPile.game,
     scanDestination,
     storageLocation: storageLocationGuid ? scanDestination.storageLocation : null,
     photo,

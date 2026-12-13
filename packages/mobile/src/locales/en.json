@@ -479,6 +479,14 @@
         "totalScans": "Most cards",
         "cardsPerHour": "Cards per hour"
       },
+      "periods": {
+        "label": "Time period",
+        "allTime": "All time",
+        "week": "Past week",
+        "month": "Past month",
+        "year": "Past year"
+      },
+      "updatedDaily": "Rankings update once a day.",
       "error": "Couldn't load the leaderboard. Try again in a moment.",
       "rank": "#{{rank}}",
       "you": "You",
@@ -1089,7 +1097,8 @@
         "queued": "Waiting to upload",
         "failed": "Couldn't save",
         "notSaved": "Not saved",
-        "removed": "Removed"
+        "removed": "Removed",
+        "inPile": "In pile"
       }
     },
     "sessionBar": {
@@ -7225,5 +7234,58 @@
     "halloween": "Halloween",
     "thanksgiving": "Thanksgiving",
     "christmas": "Christmas"
+  },
+  "scanPile": {
+    "title": "Pile",
+    "chip": "{{game}} pile",
+    "barCards_one": "Pile: {{count}} card",
+    "barCards_other": "Pile: {{count}} cards",
+    "openHint": "Opens the pile to file it into a collection",
+    "game": "Game",
+    "chooseGame": "Choose a game",
+    "language": "Language",
+    "languageDescription": "Pick the language of the cards you're scanning, or All languages to match any language.",
+    "allLanguages": "All languages",
+    "allLanguagesBadge": "All languages",
+    "summary_one": "{{count}} card",
+    "summary_other": "{{count}} cards",
+    "summaryWithValue_one": "{{count}} card · {{value}}",
+    "summaryWithValue_other": "{{count}} cards · {{value}}",
+    "emptyTitle": "Your pile is empty",
+    "emptyDescription": "Cards you scan by hand land here. When you're done, file them into a collection.",
+    "cardsHeading_one": "{{count}} card in the pile",
+    "cardsHeading_other": "{{count}} cards in the pile",
+    "groupTitle_one": "{{game}} · {{language}} ({{count}} card)",
+    "groupTitle_other": "{{game}} · {{language}} ({{count}} cards)",
+    "chooseCollection": "Choose a collection",
+    "noMatchingCollections": "No collection for this game and language yet.",
+    "newCollectionFor": "New {{language}} collection",
+    "newCollectionName": "{{game}} {{language}}",
+    "severalGroupsTitle_one": "This pile has cards in {{count}} language",
+    "severalGroupsTitle_other": "This pile has cards in {{count}} languages",
+    "severalGroupsDescription": "Choose a collection for each language. If one doesn't exist yet, create it from the list.",
+    "file_one": "File {{count}} card",
+    "file_other": "File {{count}} cards",
+    "filingProgress": "Filed {{filed}} of {{total}}",
+    "filed_one": "Filed {{count}} card",
+    "filed_other": "Filed {{count}} cards",
+    "filedPartialTitle_one": "Filed {{count}} card",
+    "filedPartialTitle_other": "Filed {{count}} cards",
+    "stopReasons": {
+      "scanLimit": "You've reached today's scan limit. The rest stay in the pile.",
+      "locked": "Someone else is scanning into that collection. The rest stay in the pile, so try again when they're done.",
+      "storageUnavailable": "That storage location can't be used. Choose another and try again.",
+      "collectionUnavailable": "Choose a collection for every language, then try again.",
+      "failed": "Some cards couldn't be filed. They stay in the pile, so try again."
+    },
+    "removed": "Removed {{name}} from the pile",
+    "undo": "Undo",
+    "remove": "Remove from pile",
+    "swapDescription": "Pick the right card, or remove it from the pile.",
+    "noAlternatives": "No other matches for this card.",
+    "addBatchCards_one": "Add {{count}} card to pile",
+    "addBatchCards_other": "Add {{count}} cards to pile",
+    "addedFromBatch_one": "Added {{count}} card to the pile",
+    "addedFromBatch_other": "Added {{count}} cards to the pile"
   }
 }

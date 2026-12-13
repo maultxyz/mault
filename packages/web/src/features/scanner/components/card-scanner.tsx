@@ -29,6 +29,8 @@ import { useFoilNudgeCheck } from "@/features/scanner/api/use-foil-nudge-check";
 import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import { useDocumentScanArchive } from "@/features/scanner/api/use-document-scan-archive";
 import { useScanRemoval } from "@/features/scanner/api/use-scan-removal";
+import { useScanPile } from "@/features/scanner/api/use-scan-pile";
+import { useScanPileCapture } from "@/features/scanner/api/use-scan-pile-capture";
 import { useBinFillLevels } from "@/features/scanner/api/use-bin-fill-levels";
 import { useSerial, useSerialMessage } from "@/features/scanner/api/use-serial";
 import { useVerifyJam } from "@/features/scanner/api/use-verify-jam";
@@ -209,10 +211,22 @@ export function CardScanner({
   const visibleLastRoutedBin = isRemoveModeActive ? null : lastRoutedBin;
   const { hasCatchAll, selectedSet } = useBinConfigs();
   const { activeCollection } = useCollections();
+  const scanPile = useScanPile();
+  const addScanToPile = useScanPileCapture(scanPile);
   const allowDuplicatesRef = useRef(true);
   const getAllowDuplicates = useCallback(() => allowDuplicatesRef.current, []);
   const piScan = usePiScanSession(getAllowDuplicates);
   const { setAutoFeed: setPiAutoFeed, startOrResume: startPiScan } = piScan;
+  const scansIntoPile =
+    isMobile &&
+    scanPile.isEnabled &&
+    !!scanPile.scope &&
+    !isConnected &&
+    !isRemoveModeActive &&
+    !piHost &&
+    !piRemote &&
+    piScan.state.phase !== "running" &&
+    piScan.state.phase !== "paused";
   const changeAutoFeed = useCallback(
     (enabled: boolean) => {
       setAutoFeed(enabled);
@@ -288,6 +302,7 @@ export function CardScanner({
     hasStillPhoto,
     isAtScanLimit,
   } = useCardScanner({
+    pileScope: scansIntoPile ? scanPile.scope : null,
     onSearchResults: (
       cards,
       capturedImageUrl,
@@ -297,6 +312,11 @@ export function CardScanner({
       earlyRoute,
       timing,
     ) => {
+      if (scansIntoPile && cards.length > 0) {
+        addScanToPile(cards, capturedImageUrl, vectorizedOn, details, capturedBackImageUrl);
+        timing?.finish("pile");
+        return;
+      }
       if (cards.length > 0) {
         recordScanOutcome(true);
         const placement = addCard(
@@ -324,7 +344,7 @@ export function CardScanner({
       capturedBackImageUrl,
       timing,
     ) => {
-      if (usesPhoneUnmatchedScanRules && handScanActive) {
+      if (scansIntoPile || (usesPhoneUnmatchedScanRules && handScanActive)) {
         timing?.finish("unmatched");
         return;
       }
@@ -1115,6 +1135,7 @@ export function CardScanner({
           onResetAfterEmergencyStop: () =>
             void handleResetAfterEmergencyStop(),
           onStopSession: piScanLive ? () => void piScan.stop() : null,
+          scansIntoPile,
           handScan,
           handScanActive,
           lastRoutedBin: visibleLastRoutedBin,

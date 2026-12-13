@@ -11,7 +11,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useFeatureFlagsDraft } from "@/features/admin/api/use-feature-flags-draft";
 import { useRole } from "@/hooks/use-role";
+import {
+  ALL_FEATURE_FLAG_ROLLOUTS,
+  FEATURE_FLAG_ROLLOUT_FILTERS,
+} from "@/lib/constants/admin";
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
+import type { FeatureFlagRolloutFilter } from "@/lib/interfaces/admin";
 import { FEATURE_FLAG_KEYS, FEATURE_FLAG_ROLLOUTS } from "@magic-vault/shared";
 import { useId, useState } from "react";
 import { Controller, useWatch } from "react-hook-form";
@@ -26,13 +31,24 @@ export function FeatureFlagsManager() {
   const heading = t("featureFlags.heading");
   const { isAdmin } = useRole();
   const [searchInput, setSearchInput] = useState("");
+  const [rolloutFilter, setRolloutFilter] = useState<FeatureFlagRolloutFilter>(
+    ALL_FEATURE_FLAG_ROLLOUTS,
+  );
+  const savedFlags = form.formState.defaultValues?.flags;
+  const savedRolloutOf = (key: (typeof FEATURE_FLAG_KEYS)[number]) =>
+    savedFlags?.[key]?.rollout ?? "off";
+  const flagCountFor = (filter: FeatureFlagRolloutFilter) =>
+    filter === ALL_FEATURE_FLAG_ROLLOUTS
+      ? FEATURE_FLAG_KEYS.length
+      : FEATURE_FLAG_KEYS.filter((key) => savedRolloutOf(key) === filter).length;
   const search = searchInput.trim().toLowerCase();
   const visibleKeys = FEATURE_FLAG_KEYS.filter(
     (key) =>
-      !search ||
-      [key, t(`featureFlags.flags.${key}.name`), t(`featureFlags.flags.${key}.description`)].some(
-        (text) => text.toLowerCase().includes(search),
-      ),
+      (rolloutFilter === ALL_FEATURE_FLAG_ROLLOUTS || savedRolloutOf(key) === rolloutFilter) &&
+      (!search ||
+        [key, t(`featureFlags.flags.${key}.name`), t(`featureFlags.flags.${key}.description`)].some(
+          (text) => text.toLowerCase().includes(search),
+        )),
   );
 
   if (isError) {
@@ -58,6 +74,21 @@ export function FeatureFlagsManager() {
           value={searchInput}
           onChange={setSearchInput}
           placeholder={t("featureFlags.searchPlaceholder")}
+        />
+        <ResponsiveSegmented
+          label={t("featureFlags.rolloutFilter.label")}
+          items={FEATURE_FLAG_ROLLOUT_FILTERS.map((filter) => ({
+            key: filter,
+            label: t("featureFlags.rolloutFilter.option", {
+              label:
+                filter === ALL_FEATURE_FLAG_ROLLOUTS
+                  ? t("featureFlags.rolloutFilter.all")
+                  : t(`featureFlags.rollouts.${filter}`),
+              count: flagCountFor(filter),
+            }),
+          }))}
+          value={rolloutFilter}
+          onChange={setRolloutFilter}
         />
         {!isAdmin && <Callout>{t("featureFlags.readOnlyNote")}</Callout>}
       </SettingsSection>

@@ -1,6 +1,7 @@
 import {
   OCR_READOUTS_FORM_FIELD,
   OCR_READOUTS_GAME_KEY_FORM_FIELD,
+  type OcrRegionReadouts,
   type PinnedModel,
 } from "@magic-vault/shared";
 import { useSyncExternalStore } from "react";
@@ -72,23 +73,40 @@ export async function runDesktopVisionModel(
   }
 }
 
+export function desktopReadsCardText(): boolean {
+  return (
+    features.localOcr &&
+    !localOcrFailed &&
+    typeof window !== "undefined" &&
+    !!window.maultDesktop?.readCardText
+  );
+}
+
+export async function readDesktopCardText(
+  image: Blob,
+  gameKey: string | undefined,
+): Promise<OcrRegionReadouts | null> {
+  const readCardText = desktopReadsCardText() ? window.maultDesktop?.readCardText : undefined;
+  if (!readCardText || !gameKey) return null;
+  try {
+    return await readCardText({
+      gameKey,
+      image: new Uint8Array(await image.arrayBuffer()),
+    });
+  } catch (error) {
+    console.warn("[desktop-vision] local text reading failed, the server reads the text:", error);
+    localOcrFailed = true;
+    return null;
+  }
+}
+
 export async function appendDesktopOcrReadouts(
   formData: FormData,
   image: Blob,
   gameKey: string | undefined,
 ): Promise<void> {
-  const readCardText = window.maultDesktop?.readCardText;
-  if (!features.localOcr || localOcrFailed || !readCardText || !gameKey) return;
-  try {
-    const readouts = await readCardText({
-      gameKey,
-      image: new Uint8Array(await image.arrayBuffer()),
-    });
-    if (!readouts) return;
-    formData.append(OCR_READOUTS_FORM_FIELD, JSON.stringify(readouts));
-    formData.append(OCR_READOUTS_GAME_KEY_FORM_FIELD, gameKey);
-  } catch (error) {
-    console.warn("[desktop-vision] local text reading failed, the server reads the text:", error);
-    localOcrFailed = true;
-  }
+  const readouts = await readDesktopCardText(image, gameKey);
+  if (!readouts || !gameKey) return;
+  formData.append(OCR_READOUTS_FORM_FIELD, JSON.stringify(readouts));
+  formData.append(OCR_READOUTS_GAME_KEY_FORM_FIELD, gameKey);
 }

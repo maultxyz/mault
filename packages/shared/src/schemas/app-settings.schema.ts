@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { STORAGE_LOCATIONS_PER_ORG_MAX } from "../constants/app-settings.constant";
+import {
+  STORAGE_LOCATIONS_PER_ORG_MAX,
+  VISION_WORK_LOCATIONS,
+} from "../constants/app-settings.constant";
 import { formValidationMessage } from "../form-validation";
 import { shareLinkLengthsSchema } from "./share-link-lengths.schema";
 
@@ -25,8 +28,14 @@ export const dataSectionsSchema = z.object({
   restorableDeletes: z.boolean(),
 });
 
+export const visionWorkLocationsSchema = z.object({
+  embedding: z.enum(VISION_WORK_LOCATIONS),
+  ocr: z.enum(VISION_WORK_LOCATIONS),
+});
+
 export const adminAppSettingsSchema = z.object({
   shareLinkLengths: shareLinkLengthsSchema,
   limits: appLimitsSchema,
   dataSections: dataSectionsSchema,
+  visionWork: visionWorkLocationsSchema,
 });

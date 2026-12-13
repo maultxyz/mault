@@ -8,6 +8,9 @@ import { TabBottomSafeAreaView } from "@/components/ui/tab-bottom-safe-area-view
 import {
   binSetMode,
   CARD_CONDITIONS,
+  CARD_SEARCH_ALL_LANGUAGES,
+  defaultCatalogLangOf,
+  LANGUAGE_LABELS,
   collectionGameLabel,
   DEFAULT_CARD_CONDITION,
   bulkJobLabel,
@@ -52,6 +55,8 @@ import { useCameraTorch } from "@/features/scanner/api/use-camera-torch";
 import { TorchBrightness } from "@/features/scanner/components/torch-brightness";
 import { TorchToggle } from "@/features/scanner/components/torch-toggle";
 import { useScanSession } from "@/features/scanner/api/use-scan-session";
+import { useScanPile } from "@/features/scanner/api/use-scan-pile";
+import { gameLanguagesQueryOptions, gamesQueryOptions } from "@/features/games/api/games";
 import { useScanDestination } from "@/features/scanner/api/use-scan-destination";
 import { ScanDestinationSheet } from "@/features/scanner/components/scan-destination-sheet";
 import { useScanResultAnnouncements } from "@/features/scanner/api/use-scan-result-announcements";
@@ -117,7 +122,6 @@ export default function ScanScreen() {
   const orgId = useActiveOrgId();
   const { collection, collections, collectionsQuery, setScanTargetGuid } = useScanTarget();
   const { showToast } = useToast();
-  const foilTypes = collection?.game?.foilTypes ?? [];
   const { sets: presets, activeSet } = useRulesData();
   const activePreset = activeSet?.isActive ? activeSet : null;
   const activePresetMode = binSetMode(activePreset);
@@ -191,6 +195,28 @@ export default function ScanScreen() {
   });
   const capture = useCallback(() => captureFrame(photoOutput), [photoOutput]);
   const session = useScanSession({ capture });
+  const scanPile = useScanPile();
+  const inPile = session.scansIntoPile;
+  const foilTypes = (inPile ? scanPile.game : collection?.game)?.foilTypes ?? [];
+  const { data: games = [] } = useQuery(gamesQueryOptions);
+  const activeGames = games.filter((game) => game.isActive);
+  const [pileGamePickerOpen, setPileGamePickerOpen] = useState(false);
+  const [pileLanguagePickerOpen, setPileLanguagePickerOpen] = useState(false);
+  const { data: pileGameLanguages = [] } = useQuery(gameLanguagesQueryOptions(scanPile.game?.guid ?? null));
+  const languageName = (lang: string) =>
+    lang === CARD_SEARCH_ALL_LANGUAGES ? t("scanPile.allLanguages") : (LANGUAGE_LABELS[lang] ?? lang);
+  const pileLabel = scanPile.scope
+    ? [scanPile.game?.name ?? scanPile.scope.gameKey, languageName(scanPile.scope.lang)].join(" · ")
+    : t("scanPile.chooseGame");
+  const pileSummary = useMemo(
+    () =>
+      summarizeScanSession(
+        scanPile.cards.map((card) => ({ card, isMatched: true, saveState: "inPile" as const })),
+        ({ card }) =>
+          pricing.priceOf(card.card, { isFoil: !!card.isFoil, foilType: card.foilType }, card.condition),
+      ),
+    [scanPile.cards, pricing],
+  );
   useScanResultAnnouncements(session.feed);
   const orderSortProgress = session.orderSortProgress;
   const { data: cardSets } = useQuery({
@@ -356,10 +382,10 @@ export default function ScanScreen() {
     setTipsOpen(false);
     writeKv(SCAN_TIPS_SEEN_KEY, "true");
   };
-  const showsOpenBuyLine = !!openBuy && !!openBuyLabel && !session.removal.isEnabled;
+  const showsOpenBuyLine = !inPile && !!openBuy && !!openBuyLabel && !session.removal.isEnabled;
   const isSorterSessionRunning = session.isRunning && !session.handScanActive;
   const showsStartBuyLine =
-    !!collection && !openBuy && canStartBuy && !isSorterSessionRunning && !session.removal.isEnabled;
+    !inPile && !!collection && !openBuy && canStartBuy && !isSorterSessionRunning && !session.removal.isEnabled;
   const scanBuyTips = useBusinessTips(
     "scanBuy",
     (showsOpenBuyLine || showsStartBuyLine) && !tipsOpen && !session.isRunning,
@@ -399,7 +425,7 @@ export default function ScanScreen() {
   useScanLiveActivity({
     isActive: session.isRunning && focused,
     phase: session.phase,
-    collectionName: collection?.name ?? null,
+    collectionName: inPile ? pileLabel : (collection?.name ?? null),
     sessionCount: session.sessionCount,
     lastCardName: session.feed.find((entry) => entry.card)?.card?.name ?? null,
     lastBinNumber: session.feed[0]?.binNumber ?? null,
@@ -446,6 +472,8 @@ export default function ScanScreen() {
     controlsOpen ||
     removalQueueOpen ||
     removalBinPickerOpen ||
+    pileGamePickerOpen ||
+    pileLanguagePickerOpen ||
     orderSortProgressOpen;
   const [isHandScanHeldForInterruption, setIsHandScanHeldForInterruption] = useState(false);
   const pauseScanSession = session.pause;
@@ -475,7 +503,12 @@ export default function ScanScreen() {
   };
   const openCardDetail = (entry: ScanFeedEntry) => {
     holdHandScanWhileAway();
+    if (!entry.collectionGuid) return;
     router.push({ pathname: "/card/[scanId]", params: { scanId: entry.scanId, guid: entry.collectionGuid } });
+  };
+  const openPile = () => {
+    holdHandScanWhileAway();
+    router.push("/scan-pile");
   };
   const fixScan = (entry: ScanFeedEntry) => {
     const showsStripFirst =
@@ -484,11 +517,28 @@ export default function ScanScreen() {
       setAlternativesOpenScanId(entry.scanId);
       return;
     }
-    openCardDetail(entry);
+    if (entry.saveState === "inPile") openPile();
+    else openCardDetail(entry);
   };
   const undoScan = (entry: ScanFeedEntry) => {
     const card = entry.card;
     if (!card) return;
+    if (entry.saveState === "inPile") {
+      const removed = scanPile.remove([entry.scanId]);
+      session.updateFeedEntry(entry.scanId, { saveState: "removed" });
+      showToast({
+        message: t("scanPile.removed", { name: card.name }),
+        action: {
+          label: t("scanPile.undo"),
+          onPress: () => {
+            scanPile.restore(removed);
+            session.updateFeedEntry(entry.scanId, { saveState: "inPile" });
+          },
+        },
+      });
+      return;
+    }
+    if (!entry.collectionGuid) return;
     removeCardsWithUndo({
       collectionGuid: entry.collectionGuid,
       scanIds: [entry.scanId],
@@ -503,6 +553,22 @@ export default function ScanScreen() {
   const swapToAlternative = async (entry: ScanFeedEntry, alternative: PlayingCardWithDistance) => {
     const card = entry.card;
     if (!card) return;
+    if (entry.saveState === "inPile") {
+      scanPile.replace(entry.scanId, {
+        card: { ...alternative, distance: 0, confidence: 1 },
+        lang: alternative.lang ?? scanPile.cards.find((pileCard) => pileCard.scanId === entry.scanId)?.lang,
+        lowConfidenceMatch: undefined,
+        alternativeMatches: scanPanelAlternatives(alternative, [card, ...entry.alternatives]),
+      });
+      session.updateFeedEntry(entry.scanId, {
+        card: { ...alternative, distance: 0, confidence: 1 },
+        lowConfidence: false,
+        alternatives: scanPanelAlternatives(alternative, [card, ...entry.alternatives]),
+      });
+      setAlternativesOpenScanId(null);
+      AccessibilityInfo.announceForAccessibility(t("scan.panel.swapped", { name: alternative.name }));
+      return;
+    }
     setSwappingScanId(entry.scanId);
     try {
       await cardCorrection.correct(
@@ -531,7 +597,7 @@ export default function ScanScreen() {
     }
   };
   const explainSorterSessionLock = () => showToast({ message: t("scan.pauseToChange") });
-  const canScanOnce = !!collection && !session.modelError && session.phase !== "loading-models";
+  const canScanOnce = (!!collection || inPile) && !session.modelError && session.phase !== "loading-models";
   const phaseColor =
     session.phase === "error"
       ? colors.destructive
@@ -579,7 +645,7 @@ export default function ScanScreen() {
     );
   }
 
-  const collectionNotice = !collection && collectionsQuery.isPending ? null : !collection && collectionsQuery.isError ? (
+  const collectionNotice = inPile ? null : !collection && collectionsQuery.isPending ? null : !collection && collectionsQuery.isError ? (
     <CameraNotice
       tone="destructive"
       title={t("collections.loadFailed")}
@@ -708,7 +774,32 @@ export default function ScanScreen() {
     setTargetSheetOpen(false);
     next();
   };
-  const targetRows: ScanTargetSheetRow[] = collection
+  const pileTargetRows: ScanTargetSheetRow[] = [
+    {
+      key: "pile-game",
+      icon: "game",
+      title: t("scanPile.game"),
+      value: scanPile.game?.name ?? t("scanPile.chooseGame"),
+      onPress: closeTargetSheetAnd(() => setPileGamePickerOpen(true)),
+    },
+    {
+      key: "pile-language",
+      icon: "language",
+      title: t("scanPile.language"),
+      value: scanPile.scope ? languageName(scanPile.scope.lang) : undefined,
+      onPress: scanPile.game ? closeTargetSheetAnd(() => setPileLanguagePickerOpen(true)) : undefined,
+    },
+    {
+      key: "pile",
+      icon: "multiCard",
+      title: t("scanPile.title"),
+      value: t("scanPile.barCards", { count: scanPile.cards.length }),
+      onPress: closeTargetSheetAnd(openPile),
+    },
+  ];
+  const targetRows: ScanTargetSheetRow[] = inPile
+    ? pileTargetRows
+    : collection
     ? [
         {
           key: "collection",
@@ -798,7 +889,9 @@ export default function ScanScreen() {
           : []),
       ]
     : [];
-  const targetSummary = collection
+  const targetSummary = inPile
+    ? pileLabel
+    : collection
     ? [
         collection.name,
         session.removal.isEnabled
@@ -809,7 +902,10 @@ export default function ScanScreen() {
   const showsEmergencyStop =
     sorter.isConnected && !emergencyStopped && (session.isRunning || SORTER_MOVING_PHASES.includes(session.phase));
   const showsScanPanel =
-    !!latestFeedEntry && !!collection && !session.removal.isActive && latestFeedEntry.scanId !== dismissedScanId;
+    !!latestFeedEntry &&
+    (!!collection || inPile) &&
+    !session.removal.isActive &&
+    latestFeedEntry.scanId !== dismissedScanId;
   const formattedSessionValue = sessionSummary.value != null ? formatPrice(sessionSummary.value) : null;
 
   return (
@@ -871,10 +967,10 @@ export default function ScanScreen() {
               icon={session.removal.isEnabled ? "trash" : undefined}
               label={targetSummary}
               accessibilityLabel={
-                collection ? `${t("scan.target.title")}: ${targetSummary}` : t("scan.chooseCollection")
+                inPile || collection ? `${t("scan.target.title")}: ${targetSummary}` : t("scan.chooseCollection")
               }
               onPress={
-                collection
+                inPile || collection
                   ? () => setTargetSheetOpen(true)
                   : collections.length === 0 && !collectionsQuery.isPending
                     ? () => router.push("/collection-new")
@@ -895,14 +991,14 @@ export default function ScanScreen() {
           pointerEvents="box-none"
           style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACING.sm }}
         >
-          {collection && !session.removal.isEnabled ? (
+          {(collection || inPile) && !session.removal.isEnabled ? (
             <CameraSessionChip
               label={session.scanCondition}
               accessibilityLabel={`${t("scan.options.condition")}: ${t(`cardDetail.conditions.${session.scanCondition}`)}`}
               onPress={() => setConditionPickerOpen(true)}
             />
           ) : null}
-          {collection && !session.removal.isEnabled && foilTypes.length > 0 ? (
+          {(collection || inPile) && !session.removal.isEnabled && foilTypes.length > 0 ? (
             <CameraSessionChip
               label={session.forcedFoilType ?? t("scan.options.notFoil")}
               accessibilityLabel={`${t("scan.options.foilType")}: ${session.forcedFoilType ?? t("scan.options.notFoil")}`}
@@ -982,7 +1078,7 @@ export default function ScanScreen() {
                 holdHandScanWhileAway();
                 router.push({
                   pathname: "/unmatched-card",
-                  params: { guid: latestFeedEntry.collectionGuid, scanId: latestFeedEntry.scanId },
+                  params: { guid: latestFeedEntry.collectionGuid ?? "", scanId: latestFeedEntry.scanId },
                 });
               }}
               onPickAlternative={(alternative) => void swapToAlternative(latestFeedEntry, alternative)}
@@ -991,7 +1087,15 @@ export default function ScanScreen() {
           ) : null}
           <View pointerEvents="box-none" style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
             <View pointerEvents="box-none" style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>
-              {sessionSummary.count > 0 || pendingCount > 0 ? (
+              {inPile && pileSummary.count > 0 ? (
+                <ScanSessionBar
+                  summary={pileSummary}
+                  waitingToUploadCount={pendingCount}
+                  formattedValue={pileSummary.value != null ? formatPrice(pileSummary.value) : null}
+                  isPile
+                  onPress={openPile}
+                />
+              ) : sessionSummary.count > 0 || pendingCount > 0 ? (
                 <ScanSessionBar
                   summary={sessionSummary}
                   waitingToUploadCount={pendingCount}
@@ -1031,7 +1135,7 @@ export default function ScanScreen() {
                   onPress={() => setControlsOpen(true)}
                 />
               ) : null}
-              {collection && !collection.sortsByGame && !sorter.isConnected && !isSorterSessionRunning ? (
+              {(inPile || (collection && !collection.sortsByGame)) && !sorter.isConnected && !isSorterSessionRunning ? (
                 <IconButton
                   icon="multiCard"
                   variant="camera"
@@ -1234,10 +1338,36 @@ export default function ScanScreen() {
           onClose={() => setOrderSortProgressOpen(false)}
         />
       ) : null}
+      <OptionSheet
+        visible={pileGamePickerOpen}
+        title={t("scanPile.game")}
+        options={activeGames.map((game) => ({ value: game.key, label: game.name }))}
+        selected={scanPile.scope ? [scanPile.scope.gameKey] : []}
+        onSelect={(gameKey) => {
+          setPileGamePickerOpen(false);
+          scanPile.setScope({ gameKey, lang: defaultCatalogLangOf(gameKey) });
+        }}
+        onClose={() => setPileGamePickerOpen(false)}
+      />
+      <OptionSheet
+        visible={pileLanguagePickerOpen}
+        title={t("scanPile.language")}
+        description={t("scanPile.languageDescription")}
+        options={[
+          { value: CARD_SEARCH_ALL_LANGUAGES, label: t("scanPile.allLanguages") },
+          ...pileGameLanguages.map((lang) => ({ value: lang, label: languageName(lang) })),
+        ]}
+        selected={scanPile.scope ? [scanPile.scope.lang] : []}
+        onSelect={(lang) => {
+          setPileLanguagePickerOpen(false);
+          if (scanPile.scope) scanPile.setScope({ gameKey: scanPile.scope.gameKey, lang });
+        }}
+        onClose={() => setPileLanguagePickerOpen(false)}
+      />
       <SessionScansSheet
         visible={sessionOpen}
         entries={session.feed}
-        collectionGuid={collection?.guid ?? null}
+        collectionGuid={inPile ? null : (collection?.guid ?? null)}
         onClose={() => setSessionOpen(false)}
       />
     </View>

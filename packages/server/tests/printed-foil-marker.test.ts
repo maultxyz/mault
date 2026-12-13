@@ -1,11 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  contourToPoints,
+  detectPrintedFoilMarkerOnCard,
   detectPrintedFoilMarkerRgba,
+  dewarpRgba,
   OCR_CROP_HEIGHT,
   OCR_CROP_WIDTH,
   PRINTED_FOIL_MARKER_CROP_HEIGHT,
   PRINTED_FOIL_MARKER_CROP_WIDTH,
+  printedFoilMarkerSourceBounds,
+  rotateRgba180,
+  type CardContour,
   type RgbaImage,
 } from "@magic-vault/shared";
 
@@ -249,6 +255,68 @@ test("a wide set code letter split in two does not shift the marker", () => {
     detectPrintedFoilMarkerRgba(scaledToFoilMarkerCrop(line), "mtg").marker,
     "star",
   );
+});
+
+function cropOf(image: RgbaImage, x: number, y: number, width: number, height: number): RgbaImage {
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let row = 0; row < height; row++) {
+    const from = ((y + row) * image.width + x) * 4;
+    data.set(image.data.subarray(from, from + width * 4), row * width * 4);
+  }
+  return { width, height, data };
+}
+
+const TILTED_CARD_CONTOUR: CardContour = {
+  topLeft: { x: 4, y: 2 },
+  topRight: { x: 628, y: 6 },
+  bottomRight: { x: 630, y: 879 },
+  bottomLeft: { x: 0, y: 875 },
+};
+
+test("reading only the marker band from the frame matches the full foil marker crop", () => {
+  for (const orientation of ["upright", "rotated"] as const) {
+    for (const marker of ["star", "dot"] as const) {
+      const card = collectorLine(marker);
+      const frame = orientation === "rotated" ? rotateRgba180(card) : card;
+      const corners = contourToPoints(TILTED_CARD_CONTOUR);
+      const fullCrop = dewarpRgba(
+        frame,
+        TILTED_CARD_CONTOUR,
+        PRINTED_FOIL_MARKER_CROP_WIDTH,
+        PRINTED_FOIL_MARKER_CROP_HEIGHT,
+      );
+      const expected = detectPrintedFoilMarkerRgba(
+        orientation === "rotated" ? rotateRgba180(fullCrop) : fullCrop,
+        "mtg",
+      );
+      assert.equal(expected.marker, marker);
+      assert.deepEqual(
+        detectPrintedFoilMarkerOnCard(frame, corners, orientation, "mtg"),
+        expected,
+      );
+
+      const bounds = printedFoilMarkerSourceBounds(corners, orientation, "mtg");
+      assert.ok(bounds);
+      const left = Math.max(0, bounds.x);
+      const top = Math.max(0, bounds.y);
+      const region = cropOf(
+        frame,
+        left,
+        top,
+        Math.min(frame.width, bounds.x + bounds.width) - left,
+        Math.min(frame.height, bounds.y + bounds.height) - top,
+      );
+      assert.deepEqual(
+        detectPrintedFoilMarkerOnCard(
+          region,
+          corners.map((point) => ({ x: point.x - left, y: point.y - top })),
+          orientation,
+          "mtg",
+        ),
+        expected,
+      );
+    }
+  }
 });
 
 test("a card without a collector line reads no marker", () => {

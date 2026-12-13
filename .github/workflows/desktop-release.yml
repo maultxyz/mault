@@ -4,7 +4,7 @@ name: Desktop Release
 # change to the desktop shell since the last desktop release ends green without
 # building, so installed apps are not sent an update that changes nothing.
 on:
-  # 04:37 UTC, after the nightly Release and off the top of the hour since
+  # 04:37 UTC, off the top of the hour since
   # GitHub delays or drops scheduled runs when load peaks at :00. Scheduled
   # runs always use master and bump the patch.
   schedule:

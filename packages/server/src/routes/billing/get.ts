@@ -18,6 +18,7 @@ import { currentPreviewPlan } from "../../lib/plan-preview";
 import { isLegacyPricingActive } from "../../lib/pricing-mode";
 import { getShareLinkLengths } from "../../lib/share-link-lengths";
 import { featureFlagsWithDataSections, getDataSections } from "../../lib/data-sections";
+import { getVisionWork, visionWorkSettingsAreReleased } from "../../lib/vision-work";
 import { isFeatureEnabled, resolvedFeatureFlags } from "../../lib/feature-flags";
 import { dailyScanLimitForPlan } from "../../lib/scan-usage";
 import { findPlanForPriceId, getPaidPlanPrices } from "../../lib/stripe";
@@ -102,6 +103,9 @@ export const getBillingRoute = new Hono<AppEnv>().get(
         shareLinkLengths: billingShareLinkLengths(getShareLinkLengths()),
         featureFlags: featureFlagsWithDataSections(resolvedFeatureFlags({ orgId, isStaff })),
         dataSections: getDataSections(),
+        ...(visionWorkSettingsAreReleased()
+          ? { visionWork: getVisionWork() }
+          : {}),
       },
     });
   },

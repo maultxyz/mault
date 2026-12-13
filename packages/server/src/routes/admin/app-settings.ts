@@ -4,6 +4,7 @@ import {
   DEFAULT_APP_LIMITS,
   DEFAULT_DATA_SECTIONS,
   DEFAULT_SHARE_LINK_LENGTHS,
+  DEFAULT_VISION_WORK_LOCATIONS,
   type AdminAppSettings,
   type AdminAppSettingsResponse,
 } from "@magic-vault/shared";
@@ -17,6 +18,7 @@ import {
   refreshShareLinkLengths,
   saveShareLinkLengths,
 } from "../../lib/share-link-lengths";
+import { getStoredVisionWork, saveVisionWork } from "../../lib/vision-work";
 import { requireAuth, requireRole, type AppEnv } from "../../middleware/auth";
 
 async function loadAdminAppSettings(): Promise<AdminAppSettingsResponse> {
@@ -25,11 +27,17 @@ async function loadAdminAppSettings(): Promise<AdminAppSettingsResponse> {
     refreshAppLimits(),
   ]);
   return {
-    settings: { shareLinkLengths, limits, dataSections: getStoredDataSections() },
+    settings: {
+      shareLinkLengths,
+      limits,
+      dataSections: getStoredDataSections(),
+      visionWork: getStoredVisionWork(),
+    },
     defaults: {
       shareLinkLengths: DEFAULT_SHARE_LINK_LENGTHS,
       limits: DEFAULT_APP_LIMITS,
       dataSections: DEFAULT_DATA_SECTIONS,
+      visionWork: DEFAULT_VISION_WORK_LOCATIONS,
     },
   };
 }
@@ -39,7 +47,12 @@ function parseAdminAppSettings(input: unknown): AdminAppSettings | null {
   if (!parsed.success) return null;
   const shareLinkLengths = parseShareLinkLengths(parsed.data.shareLinkLengths);
   return shareLinkLengths
-    ? { shareLinkLengths, limits: parsed.data.limits, dataSections: parsed.data.dataSections }
+    ? {
+        shareLinkLengths,
+        limits: parsed.data.limits,
+        dataSections: parsed.data.dataSections,
+        visionWork: parsed.data.visionWork,
+      }
     : null;
 }
 
@@ -56,6 +69,7 @@ export const appSettingsRoute = new Hono<AppEnv>()
       await saveShareLinkLengths(tx, settings.shareLinkLengths);
       await saveAppLimits(tx, settings.limits);
       await saveDataSections(tx, settings.dataSections);
+      await saveVisionWork(tx, settings.visionWork);
     });
     return c.json({ success: true, data: await loadAdminAppSettings() });
   })

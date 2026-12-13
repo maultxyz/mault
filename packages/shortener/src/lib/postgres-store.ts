@@ -28,7 +28,8 @@ export async function ensureShortLinkSchema(pool: Pool): Promise<void> {
     ALTER TABLE shortener.short_links
       ADD COLUMN IF NOT EXISTS is_custom boolean NOT NULL DEFAULT false,
       ADD COLUMN IF NOT EXISTS click_count bigint NOT NULL DEFAULT 0,
-      ADD COLUMN IF NOT EXISTS last_clicked_at timestamptz;
+      ADD COLUMN IF NOT EXISTS last_clicked_at timestamptz,
+      ADD COLUMN IF NOT EXISTS target_origin text;
     CREATE INDEX IF NOT EXISTS short_links_expires_at_idx
       ON shortener.short_links (expires_at) WHERE expires_at IS NOT NULL;
   `);
@@ -57,8 +58,8 @@ const CUSTOM_LINK_COLUMNS =
 export function createPostgresShortLinkStore(pool: Pool): ShortLinkStore {
   return {
     async findLink(code) {
-      const result = await pool.query<{ code: string; target_path: string }>(
-        `SELECT code, target_path FROM shortener.short_links
+      const result = await pool.query<{ code: string; target_path: string; target_origin: string | null }>(
+        `SELECT code, target_path, target_origin FROM shortener.short_links
           WHERE (code = $1 OR (is_custom AND code = lower($1)))
             AND (expires_at IS NULL OR expires_at > now())
           ORDER BY code = $1 DESC
@@ -66,7 +67,9 @@ export function createPostgresShortLinkStore(pool: Pool): ShortLinkStore {
         [code],
       );
       const row = result.rows[0];
-      return row ? { code: row.code, targetPath: row.target_path } : null;
+      return row
+        ? { code: row.code, targetPath: row.target_path, targetOrigin: row.target_origin }
+        : null;
     },
     async recordClick(code) {
       await pool.query(
@@ -88,10 +91,11 @@ export function createPostgresShortLinkStore(pool: Pool): ShortLinkStore {
     async saveLinks(links: ShortenerLink[]) {
       if (links.length === 0) return;
       await pool.query(
-        `INSERT INTO shortener.short_links (code, target_path, expires_at)
-         SELECT * FROM unnest($1::text[], $2::text[], $3::timestamptz[])
+        `INSERT INTO shortener.short_links (code, target_path, expires_at, target_origin)
+         SELECT * FROM unnest($1::text[], $2::text[], $3::timestamptz[], $4::text[])
          ON CONFLICT (code) DO UPDATE
            SET target_path = excluded.target_path,
+               target_origin = excluded.target_origin,
                expires_at = excluded.expires_at,
                updated_at = now()
            WHERE NOT shortener.short_links.is_custom`,
@@ -99,6 +103,7 @@ export function createPostgresShortLinkStore(pool: Pool): ShortLinkStore {
           links.map((link) => link.code),
           links.map((link) => link.targetPath),
           links.map((link) => link.expiresAt),
+          links.map((link) => link.targetOrigin ?? null),
         ],
       );
       await pool.query(

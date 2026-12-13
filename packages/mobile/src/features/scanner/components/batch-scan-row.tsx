@@ -51,8 +51,8 @@ export function BatchScanRow({ index, card, isRemoveMode, onToggleIncluded, onCo
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={rowAccessibilityLabel}
-        accessibilityHint={t("batchScan.correctHint")}
-        disabled={isWorking}
+        accessibilityHint={onCorrect ? t("batchScan.correctHint") : undefined}
+        disabled={isWorking || !onCorrect}
         onPress={onCorrect}
         style={({ pressed }) => ({ flex: 1, flexDirection: "row", alignItems: "center", gap: SPACING.md, opacity: pressed ? 0.7 : 1 })}
       >

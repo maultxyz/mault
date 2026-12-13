@@ -46,7 +46,10 @@ function sendPendingSave(
 ): Promise<CardSaveResult | UnmatchedSaveResult> {
   const options = { deviceGuid: save.deviceGuid, orgId: save.orgId, isRetry };
   return save.kind === "card"
-    ? addCollectionCard(save.collectionGuid, save.record, options)
+    ? addCollectionCard(save.collectionGuid, save.record, {
+        ...options,
+        storageLocationGuid: save.storageLocationGuid,
+      })
     : addUnmatchedCard(save.collectionGuid, save.record, options);
 }
 

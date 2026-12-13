@@ -8,6 +8,10 @@ import { useRetryUnmatchedCards } from "@/features/scanner/api/use-retry-unmatch
 import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import { useScanRemoval } from "@/features/scanner/api/use-scan-removal";
 import { useSessionScans } from "@/features/scanner/api/use-session-scans";
+import { useScanPile } from "@/features/scanner/api/use-scan-pile";
+import { MobileScanPileBar } from "@/features/scanner/components/mobile-scan-pile-bar";
+import { MobileScanPileTargetSheet } from "@/features/scanner/components/mobile-scan-pile-target-sheet";
+import { toast } from "@/lib/toast";
 import { MobileScanBuyChip } from "@/features/business/components/mobile-scan-buy-chip";
 import { MobileScanRemovalSheet } from "@/features/scanner/components/mobile-scan-removal-sheet";
 import { MobileCameraSheet } from "@/features/scanner/components/mobile-camera-sheet";
@@ -33,6 +37,7 @@ import {
   unmatchedCardsPath,
 } from "@/lib/constants/scanner";
 import { SETTINGS_PATHS } from "@/lib/constants/settings";
+import { MOBILE_SCAN_PILE_PATH } from "@/lib/constants/nav";
 import type {
   MobileScanChromeProps,
   MobileScanNoticeItem,
@@ -40,8 +45,12 @@ import type {
 } from "@/lib/interfaces/scanner";
 import { cn } from "@/lib/utils";
 import {
+  CARD_SEARCH_ALL_LANGUAGES,
+  LANGUAGE_LABELS,
   canFixScanInPlace,
+  scanPileAlternativeKey,
   summarizeScanSession,
+  swappedScanPileCard,
   type PlayingCardWithDistance,
 } from "@magic-vault/shared";
 import {
@@ -93,6 +102,10 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
     null,
   );
   const { queuedCount: removalQueuedCount, isRemoveModeActive } = useScanRemoval();
+  const scanPile = useScanPile();
+  const inPile = chrome.scansIntoPile;
+  const [pileTargetOpen, setPileTargetOpen] = useState(false);
+  const openPile = () => navigate(MOBILE_SCAN_PILE_PATH);
 
   const isHostSession = chrome.onStopSession !== null;
   const { data: latestCardsPage } = useQuery({
@@ -173,12 +186,17 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
       if (!open) setOptionsOpen(true);
     };
 
-  const openScanDetail = (entry: SessionScanEntry) =>
+  const openScanDetail = (entry: SessionScanEntry) => {
+    if (!entry.collectionGuid) {
+      openPile();
+      return;
+    }
     navigate(
       entry.card
         ? collectionCardPath(entry.collectionGuid, entry.scanId)
         : unmatchedCardsPath(entry.collectionGuid),
     );
+  };
   const fixScan = (entry: SessionScanEntry) => {
     if (
       entry.card &&
@@ -193,10 +211,37 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
   };
   const swapToAlternative = (entry: SessionScanEntry, card: PlayingCardWithDistance) => {
     setAlternativesOpenScanId(null);
+    if (entry.saveState === "inPile") {
+      const pileCard = scanPile.cards.find((candidate) => candidate.scanId === entry.scanId);
+      const swapped = pileCard ? swappedScanPileCard(pileCard, scanPileAlternativeKey(card)) : null;
+      if (!swapped?.card) return;
+      scanPile.replace(entry.scanId, swapped);
+      sessionScansStore.update(entry.scanId, {
+        card: swapped.card,
+        lowConfidence: false,
+        alternatives: swapped.alternativeMatches ?? [],
+      });
+      return;
+    }
     correctCard(entry.scanId, card);
   };
   const undoScan = (entry: SessionScanEntry) => {
     const name = entry.card?.name ?? t("mobileScan.panel.unmatchedTitle");
+    if (entry.saveState === "inPile") {
+      const removed = scanPile.remove([entry.scanId]);
+      sessionScansStore.update(entry.scanId, { saveState: "removed" });
+      toast.success(t("scanPile.removed", { name }), {
+        action: {
+          label: t("scanPile.undo"),
+          onClick: () => {
+            scanPile.restore(removed);
+            sessionScansStore.update(entry.scanId, { saveState: "inPile" });
+          },
+        },
+      });
+      return;
+    }
+    if (!entry.collectionGuid) return;
     removeCardsWithUndo([entry.scanId], entry.collectionGuid, {
       message:
         chrome.isConnected && entry.binNumber != null
@@ -253,9 +298,17 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
     : chrome.isReady || (chrome.handScanActive && chrome.handScanBins)
       ? selectedSet?.name
       : null;
-  const targetSummary = activeCollection
-    ? [activeCollection.name, destination].filter(Boolean).join(" · ")
-    : t("mobileScan.chooseCollection");
+  const pileLanguage = scanPile.scope
+    ? scanPile.scope.lang === CARD_SEARCH_ALL_LANGUAGES
+      ? t("scanPile.allLanguages")
+      : (LANGUAGE_LABELS[scanPile.scope.lang] ?? scanPile.scope.lang)
+    : null;
+  const targetSummary = inPile
+    ? [scanPile.game?.name, pileLanguage].filter(Boolean).join(" · ")
+    : activeCollection
+      ? [activeCollection.name, destination].filter(Boolean).join(" · ")
+      : t("mobileScan.chooseCollection");
+  const hasScanTarget = inPile || !!activeCollection;
 
   const notices: MobileScanNoticeItem[] = [];
   if (chrome.isEmergencyStopped) {
@@ -373,11 +426,17 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
             <button
               type="button"
               aria-label={
-                activeCollection
+                hasScanTarget
                   ? t("mobileScan.scanningInto", { name: targetSummary })
                   : t("mobileScan.chooseCollection")
               }
-              onClick={() => (activeCollection ? setTargetOpen(true) : openCollections(null))}
+              onClick={() =>
+                inPile
+                  ? setPileTargetOpen(true)
+                  : activeCollection
+                    ? setTargetOpen(true)
+                    : openCollections(null)
+              }
               className={cn(
                 MOBILE_SCAN_TEXT_ROW_CLASS,
                 "min-h-11 flex-1 font-heading text-base font-semibold",
@@ -411,7 +470,7 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {activeCollection && !isRemoveModeActive && <MobileScanSessionChips />}
+            {hasScanTarget && !isRemoveModeActive && <MobileScanSessionChips gameFoilTypes={inPile ? (scanPile.game?.foilTypes ?? null) : undefined} />}
             <span
               role="status"
               aria-live="polite"
@@ -429,7 +488,7 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
               <span className="line-clamp-2">{statusText}</span>
             </span>
           </div>
-          {activeCollection && (
+          {activeCollection && !inPile && (
             <MobileScanBuyChip
               collectionGuid={activeCollection.guid}
               isRemoveModeActive={isRemoveModeActive}
@@ -454,10 +513,11 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
             </div>
           )}
           <div role="status" aria-live="polite">
-            {latestScan && activeCollection && !isRemoveModeActive && latestScan.scanId !== dismissedScanId && (
+            {latestScan && hasScanTarget && !isRemoveModeActive && latestScan.scanId !== dismissedScanId && (
               <MobileScanResultPanel
                 key={latestScan.scanId}
                 entry={latestScan}
+                gameFoilTypes={inPile ? (scanPile.game?.foilTypes ?? null) : undefined}
                 canRetry={!!activeCollection && !retryUnmatched.isRetrying}
                 canChange={canFixScanInPlace(latestScan.saveState)}
                 showsAlternatives={
@@ -474,7 +534,9 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
           </div>
           <div className="flex items-center gap-3">
             <div className="flex min-w-0 flex-1 items-center justify-start">
-              {(sessionSummary.count > 0 || pendingCount > 0) && (
+              {inPile ? (
+                <MobileScanPileBar count={scanPile.cards.length} onOpen={openPile} />
+              ) : (sessionSummary.count > 0 || pendingCount > 0) && (
                 <MobileScanSessionBar
                   summary={sessionSummary}
                   waitingToUploadCount={pendingCount}
@@ -529,6 +591,12 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
         }}
       />
       <CreateCollectionDialog open={createCollectionOpen} onOpenChange={setCreateCollectionOpen} />
+      <MobileScanPileTargetSheet
+        open={pileTargetOpen}
+        onOpenChange={setPileTargetOpen}
+        scanPile={scanPile}
+        onOpenPile={openPile}
+      />
       <MobileScanTargetSheet
         open={targetOpen}
         onOpenChange={setTargetOpen}

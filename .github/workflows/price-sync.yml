@@ -1,12 +1,15 @@
 name: Price Sync
 
 on:
-  # Daily at 04:17 UTC, off the top of the hour since GitHub delays or drops
-  # scheduled runs when load peaks at :00. Once a day is enough: TCGplayer
-  # prices only re-download sets TCGTracking reports as changed, and the Card
-  # Kingdom step skips any run within 20 hours of its last pull anyway.
+  # Nightly at 07:23 UTC (about 1 to 2 AM America/Chicago), an hour before the
+  # card catalog sync, and off the top of the hour since GitHub delays or
+  # drops scheduled runs when load peaks at :00. It picks up the prices
+  # TCGTracking posted the previous afternoon (sets are marked
+  # pricing_modified around 12:15 and 13:36 US Eastern). Once a day is enough:
+  # TCGplayer prices only re-download sets TCGTracking reports as changed, and
+  # the Card Kingdom step skips any run within 20 hours of its last pull anyway.
   schedule:
-    - cron: "17 4 * * *"
+    - cron: "23 7 * * *"
   workflow_dispatch:
     inputs:
       games:

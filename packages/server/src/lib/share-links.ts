@@ -79,10 +79,12 @@ async function sharedShareLinkPath(row: ShareLinkSigningRow & { isPublic: boolea
 
 export async function shareLinkShortTarget(
   row: ShareLinkSigningRow & { shortCode: string; isPublic: boolean },
+  targetOrigin: string | null,
 ): Promise<ShortenerLink> {
   return {
     code: row.shortCode,
     targetPath: await sharedShareLinkPath(row),
+    targetOrigin,
     expiresAt: row.linkKind === "card" ? null : row.expiresAt.toISOString(),
   };
 }
@@ -160,14 +162,15 @@ export async function issueShareLink(
       ...(row.isPublic ? { isPublic: true } : {}),
     }),
   );
-  await registerShortLinks([await shareLinkShortTarget(row)]);
+  const publicOrigin = await loadOrgPublicOrigin(tx, input.orgId);
+  await registerShortLinks([await shareLinkShortTarget(row, publicOrigin)]);
   const token = await signShareLinkRow(row);
   return {
     guid: row.guid,
     token,
     shortCode: row.shortCode,
     shortUrl: orgPublicLinkUrl(
-      await loadOrgPublicOrigin(tx, input.orgId),
+      publicOrigin,
       row.shortCode,
       await sharedShareLinkPath(row),
     ),
