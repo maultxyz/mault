@@ -1,8 +1,4 @@
-import {
-  PLATFORM_STAFF_ROLES,
-  withStoredMissingCountsAsZero,
-  withStoredRuleFieldDeprecation,
-} from "@magic-vault/shared";
+import { PLATFORM_STAFF_ROLES, withStoredMissingCountsAsZero } from "@magic-vault/shared";
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import { Hono } from "hono";
 import { db } from "../../db";
@@ -52,16 +48,11 @@ export const addGameRoute = new Hono<AppEnv>().post(
         .values({
           key: trimmedKey,
           name: name.trim(),
-          fieldDefinitions: withStoredRuleFieldDeprecation(
-            withStoredMissingCountsAsZero(
-              fieldDefinitions,
-              [],
-              {},
-              isFeatureEnabled("missingNumbersAsZero", { orgId: null, isStaff: true }),
-            ),
+          fieldDefinitions: withStoredMissingCountsAsZero(
+            fieldDefinitions,
             [],
             {},
-            isFeatureEnabled("deprecatedRuleFields", { orgId: null, isStaff: true }),
+            isFeatureEnabled("missingNumbersAsZero", { orgId: null, isStaff: true }),
           ),
           apiDocsUrl: apiDocsUrl?.trim() || null,
           cardThickness: cardThickness ?? null,

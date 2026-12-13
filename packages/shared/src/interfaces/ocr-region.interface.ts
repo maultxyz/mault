@@ -15,12 +15,6 @@ export interface OcrRegion {
 
 export type OcrReadout = Record<OcrField, string>;
 
-export interface OcrRegionReadouts {
-  primary: OcrReadout;
-  fallback: OcrReadout;
-  regions: OcrReadRegion[];
-}
-
 export interface OcrReadRegion {
   field: OcrField;
   fallback: boolean;
@@ -43,7 +37,6 @@ export interface OcrDiagnostics {
   regions?: OcrReadRegion[];
   printedPromo?: boolean | null;
   scopedToPrintedLanguage?: string | null;
-  nameLanguage?: string | null;
 }
 
 export interface OcrOverlayRegion extends OcrRegion {

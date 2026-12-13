@@ -1,6 +1,5 @@
 import { BusinessMobileSectionTabs } from "@/features/business/components/business-mobile-section-tabs";
 import { BusinessPageHeader } from "@/features/business/components/business-page-header";
-import { ManapoolOrderImportButton } from "@/features/integrations/components/manapool-order-import-button";
 import { EmptyState } from "@/components/empty-state";
 import { LoadErrorCallout } from "@/components/load-error-callout";
 import { MobilePageHeader } from "@/components/mobile-page-header";
@@ -221,7 +220,6 @@ export function OrdersWorkspace() {
           actions={
             <>
               <BusinessTour tour={BUSINESS_PICKS_TOUR} className={MOBILE_CIRCLE_BUTTON_CLASS} />
-              <ManapoolOrderImportButton isCompact buttonClassName={MOBILE_CIRCLE_BUTTON_CLASS} />
               <Button
                 variant="ghost"
                 className={MOBILE_CIRCLE_BUTTON_CLASS}
@@ -276,7 +274,6 @@ export function OrdersWorkspace() {
         actions={
           <>
             <BusinessTour tour={BUSINESS_PICKS_TOUR} />
-            <ManapoolOrderImportButton isCompact={false} />
             <Button
               data-tour="picks-import"
               disabled={access?.isLocked || !access?.canFulfilOrders}

@@ -1,5 +1,5 @@
 import { phoneCameraPath } from "@/lib/constants/collections";
-import { useOptionalActiveCollection } from "@/features/collections/api/use-collections";
+import { useCollections } from "@/features/collections/api/use-collections";
 import {
   usePhoneCameraCapture,
 } from "@/features/scanner/api/use-phone-camera-capture";
@@ -15,7 +15,6 @@ import {
   saveZoom,
 } from "@/features/scanner/lib/camera-zoom";
 import {
-  acquireLinkedPiCameraStream,
   acquirePiRelayStream,
   applyTrackFocus,
   applyPiFocus,
@@ -57,10 +56,9 @@ import {
   storeFlatbedPlacement,
 } from "@/features/scanner/lib/flatbed-placement";
 import { generateScanId } from "@/lib/utils";
-import {
-  piHostSupports,
-  type DesktopDocumentScannerCaptureRequest,
-  type DesktopDocumentScannerFeedResult,
+import type {
+  DesktopDocumentScannerCaptureRequest,
+  DesktopDocumentScannerFeedResult,
 } from "@magic-vault/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -104,28 +102,7 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation("scanner");
   const isMobile = useIsMobile();
   const piRemote = usePiHost();
-  const { linkedPi } = usePiScanMode();
-  const usesLinkedPiCamera = !!linkedPi;
-  const linkedPiCalibrationGuid =
-    linkedPi && linkedPi.connected && piHostSupports(linkedPi, "cameraHelper") ? linkedPi.guid : null;
-  const linkedCalibrationClaimsRef = useRef(0);
-  const [linkedCalibrationRequested, setLinkedCalibrationRequested] = useState(false);
-  const [linkedCameraRestart, setLinkedCameraRestart] = useState(0);
-  const claimLinkedPiCalibrationCamera = useCallback(() => {
-    linkedCalibrationClaimsRef.current += 1;
-    if (linkedCalibrationClaimsRef.current === 1) setLinkedCalibrationRequested(true);
-    let released = false;
-    return () => {
-      if (released) return;
-      released = true;
-      linkedCalibrationClaimsRef.current -= 1;
-      if (linkedCalibrationClaimsRef.current === 0) setLinkedCalibrationRequested(false);
-    };
-  }, []);
-  const linkedPiCameraGuid = linkedCalibrationRequested ? linkedPiCalibrationGuid : null;
-  const linkedPreviewCameraIdRef = useRef<string | null>(null);
-  const linkedPiCameraGuidRef = useRef(linkedPiCameraGuid);
-  linkedPiCameraGuidRef.current = linkedPiCameraGuid;
+  const usesLinkedPiCamera = !!usePiScanMode().linkedPi;
   const [stream, setStream] = useState<MediaStream | null>(null);
   const relayClaimsRef = useRef(0);
   const [relayRequested, setRelayRequested] = useState(false);
@@ -232,7 +209,7 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
   );
   const feederCardSetupRef = useRef(feederCardSetup);
   feederCardSetupRef.current = feederCardSetup;
-  const activeCollection = useOptionalActiveCollection();
+  const { activeCollection } = useCollections();
   const { station, isLive } = useStation();
   const stationsCtx = useStations();
   const stationsRef = useRef(stationsCtx);
@@ -256,11 +233,7 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
     setIsRefreshingCameraList(true);
     try {
       await Promise.all([
-        linkedPiCameraGuidRef.current
-          ? listPiCameras(linkedPiCameraGuidRef.current).then(setCameras)
-          : piRemote
-            ? listPiCameras().then(setCameras)
-            : enumerateWebcams(),
+        piRemote ? listPiCameras().then(setCameras) : enumerateWebcams(),
         documentScannerBridge
           ? queryClient.fetchQuery({
               queryKey: DOCUMENT_SCANNERS_QUERY_KEY,
@@ -602,7 +575,7 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
   const applyFocusDistance = useCallback(async (value: number | null, persist = true) => {
     const track = streamRef.current?.getVideoTracks()[0];
     if (browserMustUsePiCamera() || (track && isPiRelayTrack(track))) {
-      await applyPiFocus(value, selectedCameraId, persist, linkedPiCameraGuidRef.current);
+      await applyPiFocus(value, selectedCameraId, persist);
     } else {
       if (!track) throw new Error("Camera is unavailable");
       if (selectedCameraId && track.getSettings().deviceId !== selectedCameraId)
@@ -621,9 +594,7 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
     const track = streamRef.current?.getVideoTracks()[0];
     setZoomLevelState(value);
     if (browserMustUsePiCamera() || (track && isPiRelayTrack(track))) {
-      void applyPiZoom(value, selectedCameraId, linkedPiCameraGuidRef.current).catch(() =>
-        toast.error(t("cameraAccessError")),
-      );
+      void applyPiZoom(value, selectedCameraId).catch(() => toast.error(t("cameraAccessError")));
       return;
     }
     if (!track) return;
@@ -685,56 +656,6 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
     };
   }, [piRemote, isMobile, relayRequested, status, cameraSource, selectedCameraId, t]);
 
-  useEffect(() => {
-    if (!linkedPiCameraGuid) return;
-    const hostGuid = linkedPiCameraGuid;
-    const controller = new AbortController();
-    let acquired: MediaStream | null = null;
-    const attempt = ++cameraStartAttemptRef.current;
-    const isCurrent = () => !controller.signal.aborted && attempt === cameraStartAttemptRef.current;
-    setCameraSource("local");
-    setStatus("requesting");
-    setErrorMessage("");
-    void (async () => {
-      const piDevices = await listPiCameras(hostGuid);
-      const stationCamera = linkedPreviewCameraIdRef.current ?? stationCameraIdRef.current;
-      const selected =
-        stationCamera && piDevices.some((camera) => camera.deviceId === stationCamera)
-          ? stationCamera
-          : (piDevices[0]?.deviceId ?? PI_CAMERA_DEVICE_ID);
-      const health = await readPiCameraHealth(selected, hostGuid);
-      if (!isCurrent()) return;
-      if (health.status !== "ready") throw new Error("linked Pi camera unavailable");
-      acquired = acquireLinkedPiCameraStream(hostGuid, selected, controller.signal);
-      streamRef.current = acquired;
-      setStream(acquired);
-      setCameras(piDevices);
-      setSelectedCameraId(selected);
-      setFocusRange(health.focus);
-      setFocusDistanceState(health.focusMode === "manual" ? health.lensPosition ?? null : null);
-      setZoomRange(health.zoom);
-      setZoomLevelState(health.zoom ? health.zoomLevel ?? health.zoom.min : null);
-      setStatus("ready");
-    })().catch((error: unknown) => {
-      if (!isCurrent()) return;
-      console.error("[camera] the linked Pi's camera failed to start:", error);
-      setErrorMessage(t("camera.piUnavailable"));
-      setStatus("error");
-    });
-    return () => {
-      controller.abort();
-      if (attempt === cameraStartAttemptRef.current) cameraStartAttemptRef.current += 1;
-      stopMediaStream(acquired);
-      if (streamRef.current === acquired) {
-        streamRef.current = null;
-        setStream(null);
-      }
-      setFocusRange(null);
-      setZoomRange(null);
-      setStatus("idle");
-    };
-  }, [linkedPiCameraGuid, linkedCameraRestart, t]);
-
   const stopCamera = useCallback(() => {
     if (cameraSource === "phone") {
       stopPhonePairingInternal();
@@ -753,10 +674,6 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
   ]);
 
   const retryCamera = useCallback(async () => {
-    if (linkedPiCameraGuidRef.current) {
-      setLinkedCameraRestart((count) => count + 1);
-      return;
-    }
     stopCamera();
     await startCamera(selectedCameraId ?? undefined);
   }, [startCamera, stopCamera, selectedCameraId]);
@@ -776,12 +693,6 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
 
   const selectCamera = useCallback(
     async (deviceId: string, persist = true) => {
-      if (linkedPiCameraGuidRef.current) {
-        linkedPreviewCameraIdRef.current = persist ? null : deviceId;
-        if (persist) stationsRef.current.setStationCamera(stationId, deviceId);
-        setLinkedCameraRestart((count) => count + 1);
-        return true;
-      }
       const heldByOtherStations = otherStationCameraIds();
       console.warn("[camera] select", { deviceId, heldByOtherStations: [...heldByOtherStations] });
       if (heldByOtherStations.has(deviceId)) return false;
@@ -849,8 +760,6 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
       value={{
         stream,
         claimPiCameraStream,
-        claimLinkedPiCalibrationCamera,
-        linkedPiCameraGuid,
         status,
         errorMessage,
         focusRange,

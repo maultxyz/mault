@@ -7,10 +7,8 @@ import { API_BASE } from "@/lib/constants/api";
 import type { PiSorterDevice } from "@magic-vault/shared";
 import type { PiSorterMenuItemsProps } from "@/lib/interfaces/stations";
 import { useOrg } from "@/features/companies/api/use-organization";
-import { useIsLinkedPiLocalSession } from "@/hooks/use-linked-pi-local-session";
 
 export function PiSorterMenuItems({ onSelect, disabled }: PiSorterMenuItemsProps) {
-  const isLinkedPiLocalSession = useIsLinkedPiLocalSession();
   const { t } = useTranslation("scanner");
   const { activeOrg } = useOrg();
   const { data, isPending, isError } = useQuery({
@@ -30,6 +28,5 @@ export function PiSorterMenuItems({ onSelect, disabled }: PiSorterMenuItemsProps
       disabled={disabled || (!device.builtin && device.busy)} onClick={() => onSelect(device.id)}>
       {device.builtin ? t("serial.piSorterBuiltIn") : device.label}
     </DropdownMenuItem>);
-  if (isLinkedPiLocalSession) return usbItems;
   return <>{usbItems}<PiBluetoothMenuItems onSelect={onSelect} disabled={disabled} /></>;
 }

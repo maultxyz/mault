@@ -3,7 +3,6 @@ import {
   DELETED_ITEM_TYPES,
   SYNC_VECTORIZE_CONCURRENCY_MAX,
   DEFAULT_APP_LIMITS,
-  DEFAULT_DATA_SECTIONS,
   DEFAULT_SHARE_LINK_LENGTHS,
   MONITOR_LINK_EXPIRY_DAYS_MAX,
   MONITOR_LINK_EXPIRY_OPTIONS_MAX,
@@ -103,7 +102,6 @@ export const APP_SETTINGS_QUERY_KEY = ["admin", "app-settings"] as const;
 export const EMPTY_APP_SETTINGS_FORM: AppSettingsFormValues = appSettingsToFormValues({
   shareLinkLengths: DEFAULT_SHARE_LINK_LENGTHS,
   limits: DEFAULT_APP_LIMITS,
-  dataSections: DEFAULT_DATA_SECTIONS,
 });
 export const SHARE_LINK_LENGTH_OPTION_FIELDS: readonly ShareLinkLengthOptionField[] = [
   {
@@ -131,7 +129,6 @@ export const APP_SETTINGS_SECTION_FIELDS: Record<
 > = {
   shareLinks: SHARE_LINK_LENGTH_OPTION_FIELDS.map((field) => field.name),
   limits: ["storageLocationsPerOrg"],
-  dataSections: ["dataSections"],
 };
 
 export const ADMIN_SECTIONS = [

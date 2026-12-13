@@ -5,9 +5,9 @@ import { useTranslation } from "react-i18next";
 
 export function NoGameBanner() {
   const { t } = useTranslation("bins");
-  const { hasCollection, hasGame, sortsByGame } = useBinConfigs();
+  const { hasCollection, hasGame } = useBinConfigs();
 
-  if (!hasCollection || hasGame || sortsByGame) return null;
+  if (!hasCollection || hasGame) return null;
 
   return (
     <AlertBanner

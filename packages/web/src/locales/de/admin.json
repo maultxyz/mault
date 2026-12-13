@@ -443,7 +443,7 @@
       },
       "fleetHealth": {
         "label": "Flottenzustand",
-        "description": "Das Zustandspanel auf der Sortierer-Seite: Status, sortierte Karten und Alarmverlauf. Stau- und Offline-Alarme werden in jedem Fall weiter erfasst und gesendet."
+        "description": "Das Zustandspanel auf der Sortierer-Seite: Status, Karten seit der letzten Wartung, Alarmverlauf und Wartungsintervalle. Stau- und Offline-Alarme werden in jedem Fall weiter erfasst und gesendet."
       },
       "longShareLinks": {
         "label": "Längere Monitor-Links",
@@ -783,51 +783,6 @@
       }
     }
   },
-  "dataSections": {
-    "heading": "Daten und Speicher",
-    "description": "Schalte Teile der App aus, die dieser Server nicht braucht, damit weniger in der Datenbank gespeichert wird. Hilfreich bei kleinen Datenbanktarifen wie dem kostenlosen Neon-Tarif. Ein ausgeschalteter Bereich speichert keine neuen Daten mehr und wird im Web und in der Mobile-App ausgeblendet. Bereits gespeicherte Daten bleiben, bis du sie löschst.",
-    "clearStarted": "Die gespeicherten Daten werden gelöscht. Das läuft im Hintergrund und kann einige Minuten dauern.",
-    "clearFailed": "Das Löschen der gespeicherten Daten konnte nicht gestartet werden.",
-    "clearConfirmLabel": "Löschen",
-    "sections": {
-      "scanPhotos": {
-        "label": "Scanfotos",
-        "description": "Speichert das Kamerafoto jeder gescannten Karte, Vorder- und Rückseite, zum Prüfen von Scans. Ohne Objektspeicher liegen diese Fotos in der Datenbank und belegen den meisten Platz. Wenn aus, zeigen Karten ihr Katalogbild und nicht erkannte Scans haben kein Foto.",
-        "clear": "Gespeicherte Scanfotos löschen",
-        "clearConfirm": "Alle gespeicherten Scanfotos werden gelöscht, auch die von nicht erkannten Scans. Das lässt sich nicht rückgängig machen."
-      },
-      "scanDiagnostics": {
-        "label": "Scandiagnosen",
-        "description": "Speichert die technischen Details, wie jede Karte erkannt wurde, zur Fehlersuche bei der Erkennung. Wenn aus, haben neue Scans keine Diagnosen.",
-        "clear": "Gespeicherte Scandiagnosen löschen",
-        "clearConfirm": "Die Diagnosen werden aus allen gespeicherten Scans entfernt. Das lässt sich nicht rückgängig machen."
-      },
-      "changeHistory": {
-        "label": "Änderungsverlauf",
-        "description": "Protokolliert Änderungen an Karten, Presets, Kalibrierung und Geschäftsaktivitäten, mit Verlaufsansichten und Wiederherstellung. Wenn aus, sind Verlaufsansichten, Kartenaktivität und der Mitarbeiterbericht ausgeblendet. Preisänderungen durch Neubepreisung bleiben gespeichert, damit sich eine Neubepreisung rückgängig machen lässt.",
-        "clear": "Gespeicherten Änderungsverlauf löschen",
-        "clearConfirm": "Der Änderungsverlauf aller Organisationen wird gelöscht, außer Preisänderungen durch Neubepreisung. Das lässt sich nicht rückgängig machen."
-      },
-      "priceHistory": {
-        "label": "Preisverlauf",
-        "description": "Speichert täglich den Marktpreis jeder Karte für Preisdiagramme und Preisbewegungen. Wenn aus, sind Preisdiagramme ausgeblendet und aktuelle Preise werden weiter aktualisiert.",
-        "clear": "Gespeicherten Preisverlauf löschen",
-        "clearConfirm": "Alle gespeicherten Tagespreise werden gelöscht. Aktuelle Preise bleiben erhalten. Das lässt sich nicht rückgängig machen."
-      },
-      "scanStats": {
-        "label": "Scanstatistiken",
-        "description": "Speichert einen Eintrag pro Scan für den Mitarbeiterbericht, Bestenlisten und Admin-Kennzahlen. Wenn aus, ist der Mitarbeiterbericht ausgeblendet. Scanlimits funktionieren weiter.",
-        "clear": "Gespeicherte Scanstatistiken löschen",
-        "clearConfirm": "Alle Einträge pro Scan werden gelöscht, Bestenlisten und Admin-Kennzahlen beginnen von vorn. Das lässt sich nicht rückgängig machen."
-      },
-      "restorableDeletes": {
-        "label": "Wiederherstellbares Löschen",
-        "description": "Bewahrt gelöschte Elemente eine Woche lang auf, damit das Team sie wiederherstellen kann. Wenn aus, werden gelöschte Elemente etwa 30 Sekunden nach dem Löschen endgültig entfernt.",
-        "clear": "Gelöschte Elemente jetzt entfernen",
-        "clearConfirm": "Alles, was in der letzten Woche gelöscht wurde, wird endgültig entfernt und lässt sich nicht mehr wiederherstellen. Das lässt sich nicht rückgängig machen."
-      }
-    }
-  },
   "featureHighlights": {
     "heading": "Neuigkeiten",
     "description": "Hinweise auf neue Funktionen, die jede Person nach der Anmeldung sieht: als Karte am Desktop und als Blatt auf Smartphones. Release-Hinweise kommen mit der App und erscheinen hier nicht.",
@@ -1068,10 +1023,6 @@
         "name": "Regeln für Kopien in der Sammlung",
         "description": "Fügt Sortierregeln Bedingungen hinzu, wie viele Kopien einer Karte die Sammlung bereits enthält (gleicher Druck oder gleicher Name), damit weitere Kopien in ein anderes Fach gehen. Funktioniert im Web, in der mobilen App und auf Raspberry-Pi-Hosts."
       },
-      "collectorNumberRules": {
-        "name": "Sammlernummer-Regeln für alle Spiele",
-        "description": "Bietet die Sortierregel-Bedingung Sammlernummer (numerisch) für jedes Spiel mit Sammlernummern an, nicht nur für Magic. So kann eine Regel wie 1 bis 5 Yu-Gi-Oh! EN001 bis EN005 oder Pokémon 1 bis 5 in ein Fach sortieren. Funktioniert im Web, in der mobilen App und auf Raspberry-Pi-Hosts."
-      },
       "orderSort": {
         "name": "Sortierung nach TCGplayer-RI",
         "description": "Ein Sortiermodus, der die Packzettel-CSV einer TCGplayer Direct RI importiert und die gewählten Abschnitte in RI-Reihenfolge auf die Fächer verteilt, mit erneuten Durchgängen, einem Stopp bei Karten, die nicht auf der RI stehen, und einer Liste der fehlenden Karten. Desktop- und Mobile-Web, die Mobile-App und der Pi-Host."
@@ -1083,82 +1034,6 @@
       "duplicatesSort": {
         "name": "Nach Duplikaten sortieren",
         "description": "Das Sortiermenü der Sammlungsraster erhält Duplikate: Karten werden danach geordnet, wie viele Exemplare Druck, Finish, Stempel, Zustand und Sprache teilen (die Zahl auf einer gruppierten Kachel), gezählt innerhalb der aktuellen Suche und Filter. Karten mit gleicher Anzahl stehen nach Namen. Desktop- und mobiles Web sowie die mobile App; Lagerlisten sind nicht enthalten."
-      },
-      "linkedPiDevices": {
-        "name": "Verknüpfte Pis unter Maschinen",
-        "description": "Ein mit mault.xyz verknüpfter Raspberry Pi erscheint auf der Seite Maschinen, solange er einen Scan ausführt, mit Kamera, Fortschritt, Füllstand der Fächer, Pause, Fortsetzen und Not-Aus. Funktioniert auch, wenn kein Browser den Scanner geöffnet hat. Desktop- und mobiles Web sowie die mobile App. Nur für Organisationen: Die Stufe Mitarbeitende zeigt nichts an, füge zum Testen eine Organisation der Mitarbeitenden hinzu."
-      },
-      "linkedPiCameraCalibration": {
-        "name": "Kamerakalibrierung für verbundene Pis",
-        "description": "Unter Kalibrieren > Kamera zeigt ein Sortierer, den ein verbundener Raspberry Pi steuert, die Kamera dieses Pi. Fokus und Zoom werden auf dem Pi geändert. Desktop-Web und Desktop-App; der Pi braucht ein passendes Update. Nur Organisationen: Die Stufe Mitarbeitende zeigt nichts, füge zum Testen eine Mitarbeiterorganisation hinzu."
-      },
-      "linkedPiLocalCalibration": {
-        "name": "Auf der eigenen Seite des Pi kalibrieren",
-        "description": "Die eigene Webseite eines verbundenen Raspberry Pi bietet die Kalibrierungsseiten allen in seinem Netzwerk an, ohne Anmeldung. Änderungen werden in der Organisation auf mault.xyz gespeichert und im Verlauf dem Pi zugeordnet. Nur Organisationen: Die Stufe Mitarbeitende zeigt nichts, füge zum Testen eine Mitarbeiterorganisation hinzu."
-      },
-      "gameSortCollections": {
-        "name": "Sammlungen nach Spiel sortieren",
-        "description": "Fügt den Sammlungstyp Alle Spiele hinzu, der Karten in der Web-App und der mobilen App nur nach Spiel in Fächer sortiert, ohne sie zu identifizieren oder zu speichern."
-      },
-      "cardBackDetection": {
-        "name": "Kartenrückseiten erkennen",
-        "description": "Erkennt verdeckt liegende Karten anhand der Rückseitenfotos, die das Team für jedes Spiel hochlädt, damit sie die vollständige Suche und Texterkennung überspringen und sofort als nicht erkannt gelten, in der Web-App, der mobilen App und auf Raspberry-Pi-Hosts."
-      },
-      "cardLanguageRules": {
-        "name": "Sortierregeln nach Sprache",
-        "description": "Fügt Sortierregeln eine Bedingung Sprache hinzu, damit Karten je Sprache in ein eigenes Fach gehen (zum Beispiel Englisch, Französisch und Japanisch). Die Sprache stammt von der erkannten Karte, daher muss in der Sammlung Karten in allen Sprachen erkennen aktiviert sein. Funktioniert in der Web-App, der mobilen App und auf Raspberry-Pi-Hosts."
-      },
-      "dataSectionSwitches": {
-        "name": "Schalter für Daten und Speicher",
-        "description": "Fügt der Admin-Seite App-Einstellungen (Desktop-Web) den Bereich Daten und Speicher hinzu. Dort schalten Admins Scanfotos, Scandiagnosen, Änderungsverlauf, Preisverlauf, Scanstatistiken oder wiederherstellbares Löschen für den ganzen Server aus, um Datenbankspeicher zu sparen. Solange dieses Flag aus ist, bleiben alle Bereiche an."
-      },
-      "orgDomains": {
-        "name": "Profil-Domains",
-        "description": "Fügt den Einstellungen der Profilseite (Web und App) einen Bereich Domains hinzu. Jede Organisation mit veröffentlichter Profilseite bekommt eine Adresse wie name.maultsorter.com; Business-Organisationen können außerdem ihre eigene Domain mit einem CNAME-Eintrag verbinden (nur gehostet, braucht ORG_DOMAINS_ROOT_HOSTNAME und für eigene Domains Cloudflare for SaaS). Subdomains und eigene Domains antworten nur für Organisationen, für die dieses Flag an ist; ein Rollout nur für Mitarbeitende zeigt öffentlich nichts."
-      },
-      "publicShareLinks": {
-        "name": "Öffentliche Freigabelinks",
-        "description": "Ein Schalter für öffentliche Links beim Erstellen eines Freigabelinks für eine Sammlung oder einen Lagerort: Der Link öffnet unter /watch/<Link-ID> oder /shared/storage/<Link-ID> ohne Token in der URL, und Widerrufen oder Ablaufen beendet ihn trotzdem. Private Links (Standard und das, was App-Store-Versionen erstellen) behalten das signierte ?t=-Token."
-      },
-      "phoneUnmatchedScans": {
-        "name": "Scans ohne Treffer am Handy",
-        "description": "Auf Handys (in der mobilen App und im mobilen Web): Mit verbundenem Sortierer pausiert das Scannen, wenn 2 Karten nacheinander keinen Treffer haben, damit Position, Licht oder Sammlung geprüft werden können, bevor es weitergeht (eine erkannte Karte setzt die Zählung zurück). Beim Scannen von Hand ohne Sortierer werden Karten ohne Treffer ignoriert: Nichts wird gespeichert oder aufgelistet, und man versucht es einfach noch einmal."
-      },
-      "desktopNativeInference": {
-        "name": "Native Kartenerkennung in der Desktop-App",
-        "description": "In der Mault Desktop-App (Windows, macOS, Linux) laufen Kartenerkennung und die Embeddings für den Kartenabgleich direkt auf dem Computer statt in der Browser-Laufzeit. Das ist um ein Vielfaches schneller, hebt die Grenze von einem Sorter beim WASM-Backend auf und liefert dieselben Embeddings wie der Server. Fällt auf die Browser-Laufzeit zurück, wenn die native Laufzeit fehlschlägt."
-      },
-      "desktopLocalOcr": {
-        "name": "Lokales Lesen von Text in der Desktop-App",
-        "description": "In der Mault Desktop-App wird der Kartentext (Name, Set-Zeile, Nummer) auf dem Computer gelesen und mit der Textsuche gesendet, sodass der Server seine eigene Warteschlange zum Lesen von Text überspringt. Der Server prüft das Ergebnis weiterhin und liest den Text selbst, wenn es fehlt oder zu einem anderen Spiel gehört."
-      },
-      "desktopCloseToTray": {
-        "name": "Desktop-App beim Scannen in den Infobereich schließen",
-        "description": "In der Mault Desktop-App wird das Fenster beim Schließen während eines laufenden oder pausierten Scans im Infobereich (unter macOS in der Menüleiste) ausgeblendet, damit weiter sortiert wird. Das Menü dort bietet die Scanner-Steuerung, Mault anzeigen und Mault beenden."
-      },
-      "manapoolSync": {
-        "name": "Mana-Pool-Uploads",
-        "description": "Organisationen mit Ankauf und Verkauf können unter Einstellungen > API & Webhooks ein Mana-Pool-Verkäuferkonto verknüpfen und Magic-Karten mit dem Tag Bereit zum Einstellen hochladen, und ihre Mana-Pool-Verkäufe werden zu Picks. Zeigt außerdem den Karten-Tag Auf Mana Pool eingestellt, den Filter und die Zahlen in der Übersicht. Marktplatz-Angebote müssen ebenfalls an sein."
-      },
-      "marketplacePriceUpdates": {
-        "name": "Preisaktualisierungen für Marktplätze",
-        "description": "Fügt der Seite Preise einen Tab Preisaktualisierungen mit Karten hinzu, deren Verkaufspreis sich seit dem letzten Senden an ihre Marktplätze geändert hat, mit einer Schaltfläche Preise aktualisieren für Marktplätze, die Mault direkt aktualisieren kann, und eine Aufgabe in der Übersicht von Kaufen und Verkaufen, die sie zählt. Benötigt auch Marktplatz-Angebote."
-      },
-      "deprecatedRuleFields": {
-        "name": "Veraltete Regelfelder",
-        "description": "Fügt Spielfeldern eine Option Veraltet hinzu (Admin-Spieleditor, Web und App). Veraltete Felder verschwinden aus der Feldauswahl in Sortierregeln, sodass neue Bedingungen sie nicht verwenden können. Regeln, die eines bereits verwenden, funktionieren weiter und zeigen einen Hinweis, ein anderes Feld zu wählen. Gedacht für Felder wie einen Katalog-Preis (USD), der die gescannte Veredelung ignoriert."
-      },
-      "piQuickSetup": {
-        "name": "Raspberry Pi Schnelleinrichtung",
-        "description": "Fügt Raspberry Pi einrichten unter Einstellungen, Raspberry Pis hinzu (Web und App). Mault erstellt einen einmaligen Einrichtungscode und eine Einrichtungsdatei mit den WLAN-Daten für die SD-Karte, damit sich ein neuer Pi mit dem Netzwerk verbindet und selbst mit der Organisation verknüpft, ohne Verknüpfungscode. Den Einrichtungscode kann man auch im WLAN Mault-Setup eingeben, das ein Board ohne Netzwerk beim Start öffnet."
-      },
-      "sorterHub": {
-        "name": "Raspberry-Pi-Übersicht",
-        "description": "Verknüpfte Raspberry Pis erscheinen als Kacheln unter Sortierer und als Seiten unter Maschinen, mit Kamera, Fächern, Laufsteuerung und Lauf starten, dazu Zeilen auf der Startseite, während ein Pi sortiert."
-      },
-      "sortersPage": {
-        "name": "Sortierer-Seite",
-        "description": "Die Sortierer-Seite zeigt Sortierer, die Hilfe brauchen, zuerst und sagt, was zu tun ist, zeigt Preset, Anzahl im Lauf, Tempo und fast volle Fächer jedes Sortierers, listet nicht verbundene Sortierer kompakt mit Verbinden auf und fügt einen Eintrag Sortierer in der Seitenleiste hinzu. Auch Maschinen zeigt Sortierer, die Hilfe brauchen, zuerst."
       }
     }
   },

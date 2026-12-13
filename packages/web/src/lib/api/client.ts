@@ -11,7 +11,6 @@ import {
   refreshAuthTokenRejectedByApi,
 } from "@/lib/auth/session";
 import { API_BASE } from "@/lib/constants/api";
-import { getLinkedPiLocalSession } from "@/lib/linked-pi-local-session";
 import type {
   ApiGetOptions,
   ApiPostFormOptions,
@@ -32,10 +31,6 @@ export async function getRequestAuth(): Promise<{
   token: string | null;
   orgId: string | null;
 }> {
-  const linkedPiLocalSession = getLinkedPiLocalSession();
-  if (linkedPiLocalSession) {
-    return { token: null, orgId: linkedPiLocalSession.orgId };
-  }
   const impersonation = getImpersonationState();
   if (impersonation) {
     return {
@@ -72,7 +67,6 @@ async function handleOrgAccessLock(res: Response): Promise<void> {
 export async function handleForbidden(res: Response): Promise<void> {
   await handleOrgAccessLock(res);
   if (res.status !== 403) return;
-  if (getLinkedPiLocalSession()) throw new ApiStatusError(403);
   if (!forbiddenHandled) {
     forbiddenHandled = true;
     if (AUTH_PROVIDER === "local") {

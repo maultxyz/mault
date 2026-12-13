@@ -45,10 +45,7 @@ test("browser catalog grids produce the same reference data as server image deco
   const browser = printingMarksFromBrowser(source, "en", card, result(image));
   const server = await readCatalogPrintingMarks("mtg", "en", card.id, JSON.parse(card.data), buffer);
   assert.deepEqual(browser, server);
-  assert.deepEqual(browser.groups, {
-    listIcon: "list|2015",
-    setSymbol: "set||2015|||plst|",
-  });
+  assert.deepEqual(browser.groups, { listIcon: "list|2015" });
 });
 
 test("browser printing marks reject stale versions, missing regions and invalid cell values", () => {

@@ -8,11 +8,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   businessOverviewQueryOptions,
   inventoryMarginQueryOptions,
-  marketplacePriceUpdatesQueryOptions,
 } from "@/features/business/api/business";
-import { useMarketplacePriceUpdatesEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import { useBusinessAccess } from "@/features/business/api/use-business";
-import { useDataSectionOn } from "@/features/data-sections/api/use-data-section-on";
 import { AccuracyReportView } from "@/features/business/components/accuracy-report";
 import {
   BusinessInventoryValueChart,
@@ -29,7 +26,6 @@ import { BusinessUpgradeCallout } from "@/features/business/components/business-
 import { StaffReportView } from "@/features/business/components/staff-report";
 import { BUSINESS_OVERVIEW_TOUR } from "@/features/business/lib/business-tours";
 import { statsReportQueryOptions } from "@/features/stats/api/stats";
-import { ManapoolListingCheckButton } from "@/features/integrations/components/manapool-listing-check-button";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
   BUSINESS_ATTENTION_ICONS,
@@ -58,7 +54,6 @@ import type { StatGroupTile } from "@/lib/interfaces/stat-group";
 import { cn } from "@/lib/utils";
 import {
   BUSINESS_OVERVIEW_SALES_DAYS,
-  MANAPOOL_MARKETPLACE_KEY,
   MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS,
   marketplaceByKey,
   businessOverviewAttentionItems,
@@ -81,13 +76,7 @@ function BusinessOverviewBody({ overview }: BusinessOverviewBodyProps) {
   );
   const inventoryMargin = useQuery(inventoryMarginQueryOptions(orgId, canViewCosts));
   const { sales } = overview;
-  const isPriceUpdatesEnabled =
-    useMarketplacePriceUpdatesEnabled() && !!access?.canManageSettings;
-  const priceUpdates = useQuery(marketplacePriceUpdatesQueryOptions(orgId, isPriceUpdatesEnabled));
-  const attention = businessOverviewAttentionItems(
-    overview,
-    priceUpdates.data?.totalUpdateCount ?? 0,
-  );
+  const attention = businessOverviewAttentionItems(overview);
   const inventoryReport =
     costReport.data?.costsVisible && costReport.data.totals.cardCount > 0
       ? costReport.data
@@ -190,8 +179,6 @@ function BusinessOverviewBody({ overview }: BusinessOverviewBodyProps) {
           count: listings.recentlyListedCardCount,
           hours: MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS,
         }),
-        action:
-          listings.marketplace === MANAPOOL_MARKETPLACE_KEY ? <ManapoolListingCheckButton /> : undefined,
       })),
   ];
 
@@ -288,15 +275,9 @@ export function BusinessOverviewDashboard() {
   const { orgId, access } = useBusinessAccess();
   const [params, setParams] = useSearchParams();
   const overview = useQuery(businessOverviewQueryOptions(orgId));
-  const showsChangeHistory = useDataSectionOn("changeHistory");
-  const showsScanStats = useDataSectionOn("scanStats");
-  const showsStaffReport = showsChangeHistory && showsScanStats;
-  const availableViews = BUSINESS_OVERVIEW_VIEWS.filter(
-    (value) => value !== "staff" || showsStaffReport,
-  );
   const view: BusinessOverviewView = isMobile
     ? BUSINESS_OVERVIEW_MAIN_VIEW
-    : (availableViews.find(
+    : (BUSINESS_OVERVIEW_VIEWS.find(
         (value) => value === params.get(BUSINESS_OVERVIEW_VIEW_PARAM),
       ) ?? BUSINESS_OVERVIEW_MAIN_VIEW);
   const range =
@@ -320,7 +301,7 @@ export function BusinessOverviewDashboard() {
     <div data-tour="business-overview-views" className="self-start">
       <ResponsiveSegmented<BusinessOverviewView>
         label={title}
-        items={availableViews.map((value) => ({
+        items={BUSINESS_OVERVIEW_VIEWS.map((value) => ({
           key: value,
           label: t(`overview.views.${value}`),
         }))}

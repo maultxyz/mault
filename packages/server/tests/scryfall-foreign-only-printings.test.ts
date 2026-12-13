@@ -42,9 +42,6 @@ function mockScryfall(context: TestContext, singleCard?: object) {
     if (singleCard && path === "https://api.scryfall.test/cards/ph-norn") {
       return Response.json(singleCard);
     }
-    if (path.includes("/cards/search?")) {
-      return Response.json({ data: [], has_more: false });
-    }
     throw new Error(`Unexpected network request: ${path}`);
   });
 }

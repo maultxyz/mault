@@ -50,20 +50,3 @@ export interface SelfHostSectionProps {
   checked: Record<string, boolean>;
   toggle: (key: string) => void;
 }
-
-export interface SelfHostCommand {
-  key: string;
-  command: string;
-  when?: SelfHostCondition;
-}
-
-export interface SelfHostCommandGroup {
-  key: string;
-  commands: SelfHostCommand[];
-  when?: SelfHostCondition;
-}
-
-export interface SelfHostCommandReferenceProps {
-  groups: SelfHostCommandGroup[];
-  step: string;
-}

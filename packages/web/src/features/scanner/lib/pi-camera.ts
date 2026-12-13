@@ -12,46 +12,24 @@ import { isPiHost, loadPiHost } from "@/lib/pi-host";
 import { applyFocus, currentFocusDistance, manualFocusRange } from "./camera-focus";
 import { trackZoomRange } from "./camera-zoom";
 
-import {
-  PI_HOST_CAMERA_ID_PARAM,
-  PI_HOST_CAMERA_QUALITY_PARAM,
-  piHostCameraHelperPath,
-  piHostCameraPath,
-  piHostCameraReconnectDelayMs,
-  type PiCameraDevice,
-  type PiLinkCameraHelperAction,
-} from "@magic-vault/shared";
-import { getRequestAuth } from "@/lib/api/client";
-import { toWebSocketUrl } from "./sorter-link";
+import type { PiCameraDevice } from "@magic-vault/shared";
 
 const piRelayTracks = new WeakSet<MediaStreamTrack>();
 const piRelayCameraIds = new WeakMap<MediaStreamTrack, string>();
 const piRelayCanvases = new WeakMap<MediaStream, HTMLCanvasElement>();
-const linkedPiTracks = new WeakMap<MediaStreamTrack, string>();
 
-function helperCameraId(cameraId?: string | null): string | undefined {
-  return cameraId?.startsWith(`${PI_CAMERA_DEVICE_ID}:`)
+export function piCameraUrl(action: string, cameraId?: string | null): string {
+  const id = cameraId?.startsWith(`${PI_CAMERA_DEVICE_ID}:`)
     ? cameraId.slice(PI_CAMERA_DEVICE_ID.length + 1) : cameraId?.startsWith("/dev/") ? cameraId : undefined;
-}
-
-export function piCameraUrl(action: string, cameraId?: string | null, linkedHostGuid?: string | null): string {
-  const id = helperCameraId(cameraId);
-  const base = linkedHostGuid
-    ? `${API_BASE}/api${piHostCameraHelperPath(linkedHostGuid, action as PiLinkCameraHelperAction)}`
-    : `${API_BASE}${PI_CAMERA_BASE}/${action}`;
-  return `${base}${id ? `?cameraId=${encodeURIComponent(id)}` : ""}`;
-}
-
-export function linkedPiHostOfTrack(track: MediaStreamTrack | undefined): string | null {
-  return track ? linkedPiTracks.get(track) ?? null : null;
+  return `${API_BASE}${PI_CAMERA_BASE}/${action}${id ? `?cameraId=${encodeURIComponent(id)}` : ""}`;
 }
 
 export function isPiCameraId(cameraId: string | null | undefined): boolean {
   return cameraId === PI_CAMERA_DEVICE_ID || !!cameraId?.startsWith(`${PI_CAMERA_DEVICE_ID}:`);
 }
 
-export async function listPiCameras(linkedHostGuid?: string | null): Promise<MediaDeviceInfo[]> {
-  const response = await fetch(piCameraUrl("devices", null, linkedHostGuid), { headers: await getAuthHeaders(), cache: "no-store" });
+export async function listPiCameras(): Promise<MediaDeviceInfo[]> {
+  const response = await fetch(piCameraUrl("devices"), { headers: await getAuthHeaders(), cache: "no-store" });
   if (!response.ok) throw new Error("Could not list Pi cameras");
   const body = await response.json() as { devices: PiCameraDevice[] };
   return body.devices.map((device) => piCameraDevice(device.label, `${PI_CAMERA_DEVICE_ID}:${device.id}`));
@@ -112,13 +90,10 @@ function parseCameraRange(
     : null;
 }
 
-export async function readPiCameraHealth(
-  cameraId?: string | null,
-  linkedHostGuid?: string | null,
-): Promise<PiCameraHealth> {
-  if (!linkedHostGuid && !(await loadPiHost())) return { status: "absent" };
+export async function readPiCameraHealth(cameraId?: string | null): Promise<PiCameraHealth> {
+  if (!(await loadPiHost())) return { status: "absent" };
   try {
-    const response = await fetch(piCameraUrl("health", cameraId, linkedHostGuid), {
+    const response = await fetch(piCameraUrl("health", cameraId), {
       cache: "no-store",
       headers: await getAuthHeaders(),
     });
@@ -202,7 +177,8 @@ function takeJpeg(
   return null;
 }
 
-function createJpegCanvasStream(cameraId: string, signal?: AbortSignal) {
+export async function acquirePiRelayStream(cameraId = PI_CAMERA_DEVICE_ID, signal?: AbortSignal): Promise<MediaStream> {
+  signal?.throwIfAborted();
   const canvas = document.createElement("canvas");
   canvas.width = PI_CAMERA_WIDTH;
   canvas.height = PI_CAMERA_HEIGHT;
@@ -222,6 +198,25 @@ function createJpegCanvasStream(cameraId: string, signal?: AbortSignal) {
     stop();
   };
   signal?.addEventListener("abort", abort, { once: true });
+
+  let response: Response;
+  try {
+    const headers = await getAuthHeaders();
+    signal?.throwIfAborted();
+    response = await fetch(piCameraUrl("stream", cameraId), {
+      signal: controller.signal,
+      cache: "no-store",
+      headers,
+    });
+    controller.signal.throwIfAborted();
+  } catch (error) {
+    track.stop();
+    throw error;
+  }
+  if (!response.ok || !response.body) {
+    track.stop();
+    throw new Error("camera stream failed");
+  }
 
   let pending: Uint8Array<ArrayBuffer> | null = null;
   let decoding = false;
@@ -275,37 +270,6 @@ function createJpegCanvasStream(cameraId: string, signal?: AbortSignal) {
     }
   };
 
-  const pushJpeg = (jpeg: Uint8Array<ArrayBuffer>) => {
-    pending = jpeg;
-    void drawLatest();
-  };
-
-  return { stream, track, controller, pushJpeg };
-}
-
-export async function acquirePiRelayStream(cameraId = PI_CAMERA_DEVICE_ID, signal?: AbortSignal): Promise<MediaStream> {
-  signal?.throwIfAborted();
-  const { stream, track, controller, pushJpeg } = createJpegCanvasStream(cameraId, signal);
-
-  let response: Response;
-  try {
-    const headers = await getAuthHeaders();
-    signal?.throwIfAborted();
-    response = await fetch(piCameraUrl("stream", cameraId), {
-      signal: controller.signal,
-      cache: "no-store",
-      headers,
-    });
-    controller.signal.throwIfAborted();
-  } catch (error) {
-    track.stop();
-    throw error;
-  }
-  if (!response.ok || !response.body) {
-    track.stop();
-    throw new Error("camera stream failed");
-  }
-
   const readFrames = async (body: ReadableStream<Uint8Array>) => {
     const reader = body.getReader();
     let buffer = new Uint8Array(0);
@@ -316,16 +280,15 @@ export async function acquirePiRelayStream(cameraId = PI_CAMERA_DEVICE_ID, signa
       next.set(buffer);
       next.set(value, buffer.length);
       buffer = next;
-      let latest: Uint8Array<ArrayBuffer> | null = null;
       let parsed = takeJpeg(buffer);
       while (parsed) {
-        latest = parsed.jpeg;
+        pending = parsed.jpeg;
         buffer = parsed.rest;
         parsed = takeJpeg(buffer);
       }
       if (buffer.length > 8_000_000)
         buffer = copyBytes(buffer, buffer.length - 2);
-      if (latest) pushJpeg(latest);
+      if (pending) void drawLatest();
     }
   };
 
@@ -354,78 +317,10 @@ export async function acquirePiRelayStream(cameraId = PI_CAMERA_DEVICE_ID, signa
   return stream;
 }
 
-async function linkedPiCameraSocketUrl(hostGuid: string, cameraId: string): Promise<string | null> {
-  const { token, orgId } = await getRequestAuth();
-  if (!token || !orgId) return null;
-  const url = toWebSocketUrl(piHostCameraPath(hostGuid));
-  url.searchParams.set("token", token);
-  url.searchParams.set("orgId", orgId);
-  url.searchParams.set(PI_HOST_CAMERA_QUALITY_PARAM, "calibration");
-  const id = helperCameraId(cameraId);
-  if (id) url.searchParams.set(PI_HOST_CAMERA_ID_PARAM, id);
-  return url.toString();
-}
-
-function base64ToBytes(base64: string): Uint8Array<ArrayBuffer> {
-  const binary = atob(base64);
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
-  return bytes;
-}
-
-export function acquireLinkedPiCameraStream(
-  hostGuid: string,
-  cameraId = PI_CAMERA_DEVICE_ID,
-  signal?: AbortSignal,
-): MediaStream {
-  signal?.throwIfAborted();
-  const { stream, track, controller, pushJpeg } = createJpegCanvasStream(cameraId, signal);
-  linkedPiTracks.set(track, hostGuid);
-  let socket: WebSocket | null = null;
-  let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
-  let failedConnects = 0;
-  controller.signal.addEventListener("abort", () => {
-    clearTimeout(reconnectTimer);
-    socket?.close();
-  });
-  const connect = async () => {
-    const url = await linkedPiCameraSocketUrl(hostGuid, cameraId).catch(() => null);
-    if (controller.signal.aborted || !url) return;
-    const next = new WebSocket(url);
-    socket = next;
-    let opened = false;
-    next.addEventListener("open", () => {
-      opened = true;
-      failedConnects = 0;
-    });
-    next.addEventListener("message", (event) => {
-      if (typeof event.data !== "string" || controller.signal.aborted) return;
-      try {
-        pushJpeg(base64ToBytes(event.data));
-      } catch {
-        return;
-      }
-    });
-    next.addEventListener("close", (event) => {
-      if (controller.signal.aborted || socket !== next) return;
-      if (!opened) failedConnects += 1;
-      const delay = piHostCameraReconnectDelayMs(event.code, failedConnects);
-      if (delay !== null) reconnectTimer = setTimeout(() => void connect(), delay);
-    });
-  };
-  void connect();
-  return stream;
-}
-
-export async function applyPiFocus(
-  value: number | null,
-  cameraId?: string | null,
-  persist = true,
-  linkedHostGuid?: string | null,
-): Promise<void> {
+export async function applyPiFocus(value: number | null, cameraId?: string | null, persist = true): Promise<void> {
   const body =
     value === null ? { mode: "auto" } : { mode: "manual", lensPosition: value };
-  const response = await fetch(piCameraUrl("focus", cameraId, linkedHostGuid), {
+  const response = await fetch(piCameraUrl("focus", cameraId), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -440,12 +335,8 @@ export async function applyPiFocus(
   }
 }
 
-export async function applyPiZoom(
-  value: number,
-  cameraId?: string | null,
-  linkedHostGuid?: string | null,
-): Promise<void> {
-  const response = await fetch(piCameraUrl("zoom", cameraId, linkedHostGuid), {
+export async function applyPiZoom(value: number, cameraId?: string | null): Promise<void> {
+  const response = await fetch(piCameraUrl("zoom", cameraId), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -470,7 +361,7 @@ export async function applyTrackFocus(
   value: number | null,
 ): Promise<void> {
   if (isPiRelayTrack(track)) {
-    await applyPiFocus(value, piRelayCameraIds.get(track), true, linkedPiTracks.get(track));
+    await applyPiFocus(value, piRelayCameraIds.get(track));
     return;
   }
   await applyFocus(track, value);
@@ -485,11 +376,7 @@ export async function lockTrackFocus(
   if (!browserMustUsePiCamera() && !(track && isPiRelayTrack(track))) {
     return (track && currentFocusDistance(track)) ?? fallback;
   }
-  const response = await fetch(piCameraUrl(
-    "focus",
-    cameraId ?? (track ? piRelayCameraIds.get(track) : undefined),
-    linkedPiHostOfTrack(track),
-  ), {
+  const response = await fetch(piCameraUrl("focus", cameraId ?? (track ? piRelayCameraIds.get(track) : undefined)), {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(await getAuthHeaders()) },
     body: JSON.stringify(persist ? { mode: "lock" } : { mode: "lock", persist: false }),

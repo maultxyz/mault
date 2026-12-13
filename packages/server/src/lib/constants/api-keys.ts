@@ -1,4 +1,4 @@
-import type { OrgRole } from "@magic-vault/shared";
+import type { MarketplaceKey, OrgRole } from "@magic-vault/shared";
 import { orgApiKeys } from "../../db/schema";
 
 export const API_ACCESS_UPGRADE_MESSAGE =
@@ -27,6 +27,10 @@ export const PUBLIC_API_EXPOSED_HEADERS = [
   "X-RateLimit-Reset",
   "Retry-After",
 ];
+export const PUBLIC_API_RATE_LIMIT_REQUESTS = 60;
+export const PUBLIC_API_RATE_LIMIT_WINDOW_MS = 60_000;
+export const PUBLIC_API_RATE_LIMIT_MAX_ENTRIES = 100_000;
+export const RATE_LIMIT_KEY_MAX_LENGTH = 64;
 export const SHARE_LINK_RATE_LIMIT_REQUESTS = 120;
 export const SHARE_LINK_RATE_LIMIT_WINDOW_MS = 60_000;
 export const SHARE_LINK_CLAIMS_CACHE_TTL_MS = 30_000;
@@ -56,5 +60,5 @@ export const MONITOR_LINK_STREAM_USAGE_ENDPOINT = "GET /stream?share";
 export const PUBLIC_API_BUSINESS_TOOLS_REQUIRED = "This needs a plan with business tools.";
 export const PUBLIC_API_TCGPLAYER_NEEDS_USD =
   "TCGplayer listings need USD prices. Set your price source to TCGplayer or Card Kingdom.";
-export { TCGPLAYER_MARKETPLACE_KEY } from "@magic-vault/shared";
+export const TCGPLAYER_MARKETPLACE_KEY: MarketplaceKey = "tcgplayer";
 export const TCGPLAYER_LISTING_CURRENCY = "USD";

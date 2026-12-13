@@ -110,7 +110,7 @@ export function PendingScanSavesProvider({
 
   const saveCard = useCallback(
     async (save: CardScanSave, callbacks?: PendingScanSaveCallbacks) => {
-      const { scanId, card, isFoil, foilType, stamp, condition } = save.record;
+      const { scanId, card } = save.record;
       if (
         !pendingScanCardsStore
           .getSnapshot()
@@ -120,8 +120,6 @@ export function PendingScanSavesProvider({
           scanId,
           collectionGuid: save.collectionGuid,
           card,
-          finish: { isFoil, foilType, stamp },
-          condition,
         });
       }
       try {

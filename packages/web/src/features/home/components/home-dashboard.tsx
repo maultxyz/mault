@@ -3,7 +3,6 @@ import { CompactCount, CompactPrice } from "@/components/compact-value";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { orgOverviewQueryOptions } from "@/features/collections/api/org-overview";
-import { usePriceUpdateCardCount } from "@/features/business/api/use-price-update-card-count";
 import { useCollections } from "@/features/collections/api/use-collections";
 import { CreateCollectionDialog } from "@/features/collections/components/create-collection-dialog";
 import { useOrg } from "@/features/companies/api/use-organization";
@@ -23,34 +22,22 @@ import { ValueHero } from "@/features/stats/components/value-hero";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { useCollectionLocks } from "@/lib/app-stream";
-import { PRICING_UPDATES_PATH } from "@/lib/constants/business";
 import { collectionViewPath } from "@/lib/constants/collections";
 import { HOME_CARD_OF_THE_DAY_TILE_CLASS } from "@/lib/constants/home";
 import { MOBILE_SCAN_PATH } from "@/lib/constants/nav";
-import { SCANNER_PATH, SORTERS_OVERVIEW_PATH, collectionReviewPath } from "@/lib/constants/scanner";
+import { SCANNER_PATH, collectionReviewPath } from "@/lib/constants/scanner";
 import { STATS_PATH } from "@/lib/constants/stats";
 import { TRADES_PATH, tradeOfferPath } from "@/lib/constants/trade-offers";
 import { ONE_DAY_MS } from "@/lib/constants/timing";
-import {
-  cardPriceChangeInLatestUpdateOf,
-  linkedPiMachineId,
-  RASPBERRY_PI_HUB_BUSY_STATUS_KEYS,
-  raspberryPiHubStatus,
-  valueChangeOf,
-  type OrgOverviewCard,
-} from "@magic-vault/shared";
-import { useRaspberryPiHub } from "@/features/raspberry-pis/api/use-raspberry-pi-hub";
-import { machinesPagePath } from "@/lib/constants/machines";
+import { cardPriceChangeInLatestUpdateOf, valueChangeOf, type OrgOverviewCard } from "@magic-vault/shared";
 import {
   IconAlbum,
   IconAlertTriangle,
   IconArrowsExchange,
   IconBroadcast,
-  IconCpu,
   IconHelpCircle,
   IconPlus,
   IconScan,
-  IconTag,
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -70,7 +57,6 @@ export function HomeDashboard() {
   const overview =useQuery(orgOverviewQueryOptions(activeOrg?.id));
   const summary = useQuery(widgetSummaryQueryOptions(activeOrg?.id));
   const pendingTradeOffers = usePendingTradeOffers();
-  const priceUpdateCardCount = usePriceUpdateCardCount();
   const locale = i18n.language;
   const overviewData = overview.data;
   useMobileSetupAutoStart(overviewData?.cardCount ?? null);
@@ -90,12 +76,7 @@ export function HomeDashboard() {
       : t("hero.sinceDate", { date: formatDay(previousDay, locale) });
   const reviewCount = summaryData?.review.needsReviewCount ?? 0;
   const firstReviewCard = summaryData?.review.cards[0];
-  const raspberryPiHub = useRaspberryPiHub();
-  const busyRaspberryPis = raspberryPiHub.entries
-    .map((entry) => ({ ...entry, statusKey: raspberryPiHubStatus(entry.host, entry.machine) }))
-    .filter((entry) => RASPBERRY_PI_HUB_BUSY_STATUS_KEYS.includes(entry.statusKey));
-  const raspberryPiCollectionGuids = new Set(busyRaspberryPis.map((entry) => entry.host.scanState?.collectionGuid));
-  const liveCollections = Object.entries(locks).filter(([guid]) => !raspberryPiCollectionGuids.has(guid));
+  const liveCollections = Object.entries(locks);
   const cardOfTheDayPriceChange = (card: OrgOverviewCard) => cardPriceChangeInLatestUpdateOf(card, format, locale);
   const cardOfTheDayCaption = (card: OrgOverviewCard) => {
     const price = card.price != null ? format(card.price) : null;
@@ -166,22 +147,8 @@ export function HomeDashboard() {
             ]}
           />
           {isMobile && collections.length > 0 && <MobileHomeQuickActions />}
-          {(liveCollections.length > 0 ||
-            busyRaspberryPis.length > 0 ||
-            reviewCount > 0 ||
-            pendingTradeOffers.length > 0 ||
-            priceUpdateCardCount > 0) && (
+          {(liveCollections.length > 0 || reviewCount > 0 || pendingTradeOffers.length > 0) && (
             <div className="flex flex-col gap-2 md:gap-1.5">
-              {busyRaspberryPis.map((entry) => (
-                <HomeHighlightRow
-                  key={entry.host.guid}
-                  icon={entry.statusKey === "attention" ? IconAlertTriangle : IconCpu}
-                  tone={entry.statusKey === "attention" ? "warning" : "success"}
-                  title={t(`raspberryPi.${entry.statusKey}`, { name: entry.host.name })}
-                  description={t("raspberryPi.progress", { count: entry.host.scanState?.cardsScanned ?? 0 })}
-                  to={isMobile ? machinesPagePath(linkedPiMachineId(entry.host.guid)) : SORTERS_OVERVIEW_PATH}
-                />
-              ))}
               {liveCollections.map(([guid, lock]) => (
                 <HomeHighlightRow
                   key={guid}
@@ -212,15 +179,6 @@ export function HomeDashboard() {
                   title={t("trades.title", { count: pendingTradeOffers.length })}
                   description={t("trades.description")}
                   to={pendingTradeOffers.length === 1 ? tradeOfferPath(pendingTradeOffers[0].guid) : TRADES_PATH}
-                />
-              )}
-              {priceUpdateCardCount > 0 && (
-                <HomeHighlightRow
-                  icon={IconTag}
-                  tone="warning"
-                  title={t("priceUpdates.title", { count: priceUpdateCardCount })}
-                  description={t("priceUpdates.description")}
-                  to={PRICING_UPDATES_PATH}
                 />
               )}
             </div>

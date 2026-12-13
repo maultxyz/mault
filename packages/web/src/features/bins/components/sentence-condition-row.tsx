@@ -10,12 +10,10 @@ import {
 import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { ConditionOperatorSelect } from "@/features/bins/components/condition-operator-select";
 import { ConditionValueInput } from "@/features/bins/components/condition-value-input";
-import { UnavailableRuleFieldLabel } from "@/features/bins/components/unavailable-rule-field-label";
 import { useCollections } from "@/features/collections/api/use-collections";
 import {
   CONDITION_FIELD_CLASS,
   CONDITION_SELECT_TRIGGER_CLASS,
-  UNAVAILABLE_RULE_FIELD_ITEM_CLASS,
 } from "@/lib/constants/bins";
 import type { ConditionRowProps } from "@/lib/interfaces/bins";
 import { cn } from "@/lib/utils";
@@ -43,8 +41,8 @@ export function SentenceConditionRow({
     (definition) => definition.field === condition.field,
   );
   const fields = useMemo(
-    () => ruleBuilderFields(fieldDefinitions, condition.field),
-    [fieldDefinitions, condition.field],
+    () => ruleBuilderFields(fieldDefinitions),
+    [fieldDefinitions],
   );
   const orderedFields = useMemo(
     () => [...fields.suggested, ...fields.others],
@@ -91,14 +89,9 @@ export function SentenceConditionRow({
             <ComboboxEmpty>{t("conditionRow.noFields")}</ComboboxEmpty>
             <ComboboxList>
               {(meta: FieldMeta) => (
-                <ComboboxItem
-                  key={meta.field}
-                  value={meta}
-                  disabled={!!meta.unavailableReason}
-                  className={UNAVAILABLE_RULE_FIELD_ITEM_CLASS}
-                >
-                  <UnavailableRuleFieldLabel fieldMeta={meta} />
-                  {!meta.unavailableReason && suggestedFieldKeys.has(meta.field) && (
+                <ComboboxItem key={meta.field} value={meta}>
+                  <span className="min-w-0 flex-1 truncate">{meta.label}</span>
+                  {suggestedFieldKeys.has(meta.field) && (
                     <span className="shrink-0 text-xs text-foreground/70">
                       {t("ruleBuilder.commonFields")}
                     </span>
@@ -139,11 +132,6 @@ export function SentenceConditionRow({
           <IconX />
         </Button>
       </div>
-      {fieldMeta?.isDeprecated && (
-        <p className="text-xs text-foreground/70">
-          {t("deprecatedRuleField.hint")}
-        </p>
-      )}
       {isRuleConditionIncomplete(condition) && (
         <p className="text-xs text-foreground/70">
           {t("ruleBuilder.pickValueHint")}

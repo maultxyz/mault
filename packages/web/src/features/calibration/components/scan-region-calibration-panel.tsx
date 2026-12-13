@@ -1,6 +1,5 @@
 import { SettingsSection } from "@/components/settings-section";
 import { SliderField } from "@/components/slider-field";
-import { Callout } from "@/components/callout";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -20,15 +19,12 @@ import {
   rawContourToPortraitBox,
 } from "@/features/calibration/lib/scan-region-geometry";
 import { useCameraContext, useCameraPreviewStream } from "@/features/scanner/api/use-camera";
-import { usePiScanMode } from "@/features/scanner/api/use-pi-scan-mode";
-import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { CameraFocusControl } from "@/features/scanner/components/camera-focus-control";
 import { CameraZoomControl } from "@/features/scanner/components/camera-zoom-control";
 import { PhoneCameraPairingDialog } from "@/features/scanner/components/phone-camera-pairing-dialog";
 import { drawDetectionOverlay } from "@/features/scanner/lib/card-detection";
 import { getDefaultCardContour } from "@magic-vault/shared";
 import { detectCardCorners } from "@/features/scanner/lib/cornelius";
-import { useDesktopRunsVisionModels } from "@/features/scanner/lib/desktop-vision";
 import {
   getOnnxRuntimeFailure,
   useExecutionProviderPreference,
@@ -46,7 +42,6 @@ import {
   IconDeviceMobile,
   IconRotate,
 } from "@tabler/icons-react";
-import { useIsLinkedPiLocalSession } from "@/hooks/use-linked-pi-local-session";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { OnnxExecutionProviderPreference } from "@/lib/interfaces/scanner";
@@ -76,7 +71,6 @@ export function ScanRegionCalibrationPanel({
 
   const [executionProvider, setExecutionProvider] =
     useExecutionProviderPreference();
-  const desktopRunsVisionModels = useDesktopRunsVisionModels();
 
   const {
     status: cameraStatus,
@@ -90,22 +84,7 @@ export function ScanRegionCalibrationPanel({
     stopPhonePairing,
     requestPhoneCapture,
     sendPhoneScanRegion,
-    claimLinkedPiCalibrationCamera,
-    linkedPiCameraGuid,
   } = useCameraContext();
-  const { linkedPi } = usePiScanMode();
-  const linkedPiCalibrationOn = useFeatureFlag("linkedPiCameraCalibration");
-  const isLinkedPiLocalSession = useIsLinkedPiLocalSession();
-  const linkedPiShown = linkedPiCalibrationOn && !!linkedPi;
-  const linkedPiNotice =
-    linkedPiShown && !linkedPiCameraGuid
-      ? linkedPi.connected
-        ? t("scanRegionCalibrationPanel.linkedPiUpdateRequired", { name: linkedPi.name })
-        : t("scanRegionCalibrationPanel.linkedPiOffline", { name: linkedPi.name })
-      : null;
-  useEffect(() => {
-    if (linkedPiCalibrationOn) return claimLinkedPiCalibrationCamera();
-  }, [linkedPiCalibrationOn, claimLinkedPiCalibrationCamera]);
   const isCameraActive = cameraSource === "local" && cameraStatus === "ready";
   const [isConnecting, setIsConnecting] = useState(false);
 
@@ -308,55 +287,39 @@ export function ScanRegionCalibrationPanel({
             onDisconnect={handleDisconnectPhone}
           />
 
-          {linkedPiNotice && <Callout>{linkedPiNotice}</Callout>}
-          {linkedPiShown ? (
-            linkedPiCameraGuid && (
-              <Button variant="outline" onClick={handleConnectCamera} disabled={isConnecting}>
-                <IconCameraSpark />
-                {isConnecting
-                  ? t("scanRegionCalibrationPanel.connecting")
-                  : t("scanRegionCalibrationPanel.reconnectPiCamera", { name: linkedPi.name })}
-              </Button>
-            )
-          ) : (
-            <div className="flex gap-1.5">
-              <Button
-                variant="outline"
-                onClick={handleConnectCamera}
-                disabled={isConnecting}
-                className="flex-1"
-              >
-                <IconCameraSpark />
-                {isConnecting
-                  ? t("scanRegionCalibrationPanel.connecting")
-                  : isCameraActive
-                    ? t("scanRegionCalibrationPanel.reconnectWebcam")
-                    : t("scanRegionCalibrationPanel.connectWebcam")}
-              </Button>
-              {!isLinkedPiLocalSession && (
-                <Button
-                  variant="outline"
-                  onClick={handleOpenPhonePairing}
-                  className="flex-1"
-                >
-                  <IconDeviceMobile />
-                  {cameraSource === "phone" && phonePairingStatus === "connected"
-                    ? t("scanRegionCalibrationPanel.phoneCameraConnected")
-                    : t("scanRegionCalibrationPanel.usePhoneAsCamera")}
-                </Button>
-              )}
-            </div>
-          )}
+          <div className="flex gap-1.5">
+            <Button
+              variant="outline"
+              onClick={handleConnectCamera}
+              disabled={isConnecting}
+              className="flex-1"
+            >
+              <IconCameraSpark />
+              {isConnecting
+                ? t("scanRegionCalibrationPanel.connecting")
+                : isCameraActive
+                  ? t("scanRegionCalibrationPanel.reconnectWebcam")
+                  : t("scanRegionCalibrationPanel.connectWebcam")}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleOpenPhonePairing}
+              className="flex-1"
+            >
+              <IconDeviceMobile />
+              {cameraSource === "phone" && phonePairingStatus === "connected"
+                ? t("scanRegionCalibrationPanel.phoneCameraConnected")
+                : t("scanRegionCalibrationPanel.usePhoneAsCamera")}
+            </Button>
+          </div>
 
-          {!isLinkedPiLocalSession && (
-            <CameraPrintingScore
-              canvasRef={canvasRef}
-              region={region}
-              checkBothOrientations={checkBothOrientations}
-              canCapture={isCameraActive || !!phonePhotoUrl}
-              showCameraControls={isCameraActive}
-            />
-          )}
+          <CameraPrintingScore
+            canvasRef={canvasRef}
+            region={region}
+            checkBothOrientations={checkBothOrientations}
+            canCapture={isCameraActive || !!phonePhotoUrl}
+            showCameraControls={isCameraActive}
+          />
 
           {cameraSource === "local" && cameras.length > 0 && (
             <div className="flex flex-col gap-1.5">
@@ -613,35 +576,29 @@ export function ScanRegionCalibrationPanel({
               {t("scanRegionCalibrationPanel.executionProviderLabel")}
             </p>
             <p className="text-xs text-foreground/70">
-              {t(
-                desktopRunsVisionModels
-                  ? "scanRegionCalibrationPanel.executionProviderNative"
-                  : "scanRegionCalibrationPanel.executionProviderDescription",
-              )}
+              {t("scanRegionCalibrationPanel.executionProviderDescription")}
             </p>
-            {!desktopRunsVisionModels && (
-              <Select
-                value={executionProvider}
-                onValueChange={(value) =>
-                  setExecutionProvider(value as OnnxExecutionProviderPreference)
-                }
+            <Select
+              value={executionProvider}
+              onValueChange={(value) =>
+                setExecutionProvider(value as OnnxExecutionProviderPreference)
+              }
+            >
+              <SelectTrigger
+                className="w-full"
+                aria-label={t("scanRegionCalibrationPanel.executionProviderLabel")}
               >
-                <SelectTrigger
-                  className="w-full"
-                  aria-label={t("scanRegionCalibrationPanel.executionProviderLabel")}
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="wasm">
-                    {t("scanRegionCalibrationPanel.executionProviderWasm")}
-                  </SelectItem>
-                  <SelectItem value="webgpu">
-                    {t("scanRegionCalibrationPanel.executionProviderWebGpu")}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            )}
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="wasm">
+                  {t("scanRegionCalibrationPanel.executionProviderWasm")}
+                </SelectItem>
+                <SelectItem value="webgpu">
+                  {t("scanRegionCalibrationPanel.executionProviderWebGpu")}
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </div>
       </div>

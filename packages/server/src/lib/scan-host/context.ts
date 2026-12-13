@@ -14,7 +14,6 @@ import {
   reservePickListBins,
   toRuleCard,
   usesCollectionCopyRules,
-  withCardLanguageRuleField,
   withCollectionCopyRuleFields,
   withScanRuleFields,
   type BinConfig,
@@ -40,7 +39,6 @@ import type {
   ScanHostContextPayload,
 } from "../interfaces/scan-host";
 import { PiScanStartError } from "../pi-scan/errors";
-import { activeScanPreset } from "../pi-scan/game-sort";
 
 function asDirection(value: string): BinDirection | null {
   if (value === "left" || value === "right" || value === "bottom") return value;
@@ -79,7 +77,6 @@ async function loadRunContext(
       gameId: collections.gameId,
       lang: collections.lang,
       matchAllLanguages: collections.matchAllLanguages,
-      sortsByGame: collections.sortsByGame,
       gameKey: games.key,
       gameGuid: games.guid,
       gameName: games.name,
@@ -104,7 +101,7 @@ async function loadRunContext(
       400,
     );
   }
-  if (!collection.sortsByGame && (collection.gameId == null || !collection.gameKey)) {
+  if (collection.gameId == null || !collection.gameKey) {
     throw new PiScanStartError(
       "This collection has no game.",
       "invalid",
@@ -113,8 +110,10 @@ async function loadRunContext(
   }
 
   const sets = await loadSets(tx, orgId, collection.id);
-  const active = activeScanPreset(sets.data ?? [], collection);
-  if (!active || (!collection.sortsByGame && !collection.gameGuid)) {
+  const active = sets.data?.find(
+    (item) => item.isActive && item.game?.key === collection.gameKey,
+  );
+  if (!active || !collection.gameGuid) {
     throw new PiScanStartError(
       "This collection's game has no active bin preset.",
       "invalid",
@@ -188,12 +187,7 @@ async function loadRunContext(
       ? await tx
           .select({ key: games.key, name: games.name })
           .from(games)
-          .where(
-            inArray(
-              games.key,
-              collection.gameKey ? [collection.gameKey, ...matchGameKeys] : matchGameKeys,
-            ),
-          )
+          .where(inArray(games.key, [collection.gameKey, ...matchGameKeys]))
       : [];
   const scanRuleFields = withScanRuleFields(
     (collection.fieldDefinitions as FieldMeta[] | null) ?? [],
@@ -202,13 +196,9 @@ async function loadRunContext(
     undefined,
     presetMatchedGameOptions(active, matchedGames),
   );
-  const languageRuleFields =
-    features.isCardLanguageRulesEnabled && collection.gameKey
-      ? withCardLanguageRuleField(scanRuleFields)
-      : scanRuleFields;
   const fieldDefinitions = features.isCollectionCopyRulesEnabled
-    ? withCollectionCopyRuleFields(languageRuleFields)
-    : languageRuleFields;
+    ? withCollectionCopyRuleFields(scanRuleFields)
+    : scanRuleFields;
   const trackContents = active.isRepackMode || hasMaxCopiesBins(active.bins);
   const windows = trackContents
     ? active.bins
@@ -254,8 +244,11 @@ async function loadRunContext(
   const nudgeCalibration =
     moduleCalibrations.find((module) => module.moduleNumber === 1)
       ?.calibration ?? null;
-  const soundRules =
-    collection.gameId == null ? [] : await loadSoundRules(tx, orgId, collection.gameId);
+  const soundRules = await loadSoundRules(
+    tx,
+    orgId,
+    collection.gameId,
+  );
   const sourceBins = active.bins.map((bin) => ({ ...bin }));
 
   return {
@@ -273,7 +266,6 @@ async function loadRunContext(
     collectionName: collection.name,
     gameId: collection.gameId,
     gameKey: collection.gameKey,
-    sortsByGame: collection.sortsByGame,
     gameGuid: collection.gameGuid,
     gameName: collection.gameName ?? undefined,
     lang: collection.lang,
@@ -292,11 +284,10 @@ async function loadRunContext(
     flipCamera: device.flipCamera,
     matchesNeeded: device.matchesNeeded ?? DEFAULT_MATCHES_NEEDED,
     matchAllLanguages: collection.matchAllLanguages,
-    ocrEnabled: !collection.sortsByGame && settings?.ocrEnabled === true,
-    foilDetectionEnabled: !collection.sortsByGame && settings?.foilDetectionEnabled === true,
+    ocrEnabled: settings?.ocrEnabled === true,
+    foilDetectionEnabled: settings?.foilDetectionEnabled === true,
     highAccuracyScans: settings?.highAccuracyScans === true,
-    isFoilStarDetectionEnabled:
-      !collection.sortsByGame && settings?.foilStarDetectionEnabled === true,
+    isFoilStarDetectionEnabled: settings?.foilStarDetectionEnabled === true,
     cardThickness: collection.cardThickness,
     fieldDefinitions,
     foilTypes,

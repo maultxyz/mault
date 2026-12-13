@@ -3,7 +3,6 @@ import {
   SHOP_PHOTO_MAX_UPLOAD_BYTES,
   SHOP_PHOTO_MIME_TYPES,
   SHOP_PHOTO_UPLOAD_FIELD,
-  shopCatalogPath,
   shopCatalogRequestSchema,
   type ShopCatalog,
   type ShopCatalogInput,
@@ -50,8 +49,11 @@ import {
 } from "../../lib/shop-catalogs";
 import { generateShortLinkCode } from "../../lib/short-link-codes";
 import { shopCatalogShortTarget } from "../../lib/short-links";
-import { loadOrgPublicSite, orgShopCatalogPublicUrl } from "../../lib/org-domains";
-import { deleteShortLinks, registerShortLinks } from "../../lib/shortener-client";
+import {
+  deleteShortLinks,
+  registerShortLinks,
+  shortLinkUrlFor,
+} from "../../lib/shortener-client";
 import { uuidArraySql } from "../../lib/sql-arrays";
 import { rejectAccountChangesWhileImpersonating, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { businessQuery, notFound, readJson } from "./shared";
@@ -68,7 +70,6 @@ async function toShopCatalog(
     row.collectionIds,
     row.storageLocationIds,
   );
-  const linkToken = await shopCatalogLinkToken(row.guid, row.orgId, row.shareLinkVersion);
   return {
     guid: row.guid,
     name: row.name,
@@ -80,14 +81,13 @@ async function toShopCatalog(
     reservationHoldDays: row.reservationHoldDays,
     collections: toShopCatalogSources(sources.collections),
     storageLocations: toShopCatalogSources(sources.storageLocations),
-    linkToken,
-    shortCode: row.shortCode,
-    shortUrl: orgShopCatalogPublicUrl(
-      await loadOrgPublicSite(tx, row.orgId),
-      row.id,
-      row.shortCode,
-      shopCatalogPath(row.guid, row.isPublic ? null : linkToken),
+    linkToken: await shopCatalogLinkToken(
+      row.guid,
+      row.orgId,
+      row.shareLinkVersion,
     ),
+    shortCode: row.shortCode,
+    shortUrl: shortLinkUrlFor(row.shortCode),
     createdAt: row.createdAt.toISOString(),
   };
 }

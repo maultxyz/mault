@@ -1,9 +1,4 @@
-import {
-  raspberryPiHubStatus,
-  type MachineAttention,
-  type MachinesPageEntry,
-  type MachineStatus,
-} from "@magic-vault/shared";
+import type { MachineAttention, MachineStatus } from "@magic-vault/shared";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -32,13 +27,5 @@ export function useMachineLabels() {
     [attentionLabel, t],
   );
 
-  const entryStatusLabel = useCallback(
-    (entry: MachinesPageEntry) => {
-      if (entry.machine && (entry.machine.attention || !entry.host)) return statusLabel(entry.machine);
-      return entry.host ? t(`machines.hub.status.${raspberryPiHubStatus(entry.host, entry.machine)}`) : "";
-    },
-    [statusLabel, t],
-  );
-
-  return { attentionLabel, statusLabel, entryStatusLabel };
+  return { attentionLabel, statusLabel };
 }

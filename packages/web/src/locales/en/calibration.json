@@ -1,5 +1,12 @@
 {
   "rollerCleaning": {
+    "servicePrompt": {
+      "title": "Mark {{name}} as serviced?",
+      "description": "This resets its service reminder in Fleet health, so the card count starts again from now.",
+      "confirm": "Mark serviced",
+      "cancel": "Not now",
+      "serviced": "Service recorded"
+    },
     "start": "Clean rollers",
     "stop": "Stop rollers",
     "activeTitle": "Rollers are spinning",
@@ -200,7 +207,6 @@
     "regionLabel": "Scan region",
     "regionKeyboardHint": "Drag the dashed box, or focus it and use the arrow keys to move it and the plus and minus keys to resize it. Hold Shift for bigger steps.",
     "executionProviderWasm": "WASM (default)",
-    "executionProviderNative": "Mault desktop runs card detection and matching natively on this computer, which is faster than either browser backend, so this setting does not apply here.",
     "usePhoneAsCamera": "Use Phone as Camera",
     "phoneCameraConnected": "Phone Camera Connected",
     "takePhoto": "Take Photo",
@@ -212,10 +218,7 @@
     "cameraLabel": "Camera",
     "cameraPlaceholder": "Select a camera",
     "cameraFallbackLabel": "Camera {{index}}",
-    "heading": "Scan region",
-    "linkedPiUpdateRequired": "Update {{name}} to calibrate its camera here. Use Update on the Raspberry Pis settings page.",
-    "linkedPiOffline": "{{name}} is offline. Turn it on and connect it to calibrate its camera.",
-    "reconnectPiCamera": "Reconnect {{name}}'s camera"
+    "heading": "Scan region"
   },
   "cameraPrintingScore": {
     "heading": "Camera calibration aid",

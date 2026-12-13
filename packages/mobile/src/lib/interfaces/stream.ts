@@ -18,8 +18,6 @@ export interface AlertsSheetProps {
   tradeOffers: TradeOffer[];
   reservationAlerts: MyCardReservation[];
   reservationRequestsToPull: CardReservationRequestGroup[];
-  priceUpdateCardCount: number;
-  onOpenPriceUpdates: () => void;
   onOpenTradeOffer: (guid: string) => void;
   onOpenReservations: () => void;
   onOpenReservationRequests: () => void;

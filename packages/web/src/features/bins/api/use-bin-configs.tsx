@@ -16,7 +16,6 @@ import type {
   BinModeDraft,
   ChaosConfig,
   PresetsMutationOptions,
-  GameSortBinAssignment,
 } from "@/lib/interfaces/bins";
 import {
   alphabetIgnoredWordsFromText,
@@ -38,14 +37,7 @@ import {
   presetMatchGameKeys,
   presetMatchedGameOptions,
   withCollectionCopyRuleFields,
-  withCardLanguageRuleField,
-  gameSortBinRules,
-  gameSortMatchGameKeys,
-  rememberBinsEmptiedLocally,
-  withBinsEmptiedLocally,
-  withCollectorNumberRuleFieldWhenReleased,
   withScanRuleFields,
-  withoutRuleFieldDeprecation,
 } from "@magic-vault/shared";
 
 import {
@@ -86,28 +78,16 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { presetWorkflowsQueryKey } from "@/features/bins/api/preset-workflows";
-import {
-  gameLanguagesQueryOptions,
-  gamesQueryOptions,
-} from "@/features/games/api/games";
-import { EMPTY_LANGUAGES } from "@/lib/constants/languages";
+import { gamesQueryOptions } from "@/features/games/api/games";
 import { emptyRuleGroup } from "@/lib/rule-groups";
 import { applyBinDrafts } from "@/features/bins/lib/bin-drafts";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
-  CARD_LANGUAGE_RULES_FLAG,
   COLLECTION_COPY_RULES_FLAG,
-  COLLECTOR_NUMBER_RULES_FLAG,
-  NO_BINS_EMPTIED_LOCALLY,
-  DEPRECATED_RULE_FIELDS_FLAG,
   SORTING_RULES_BUILDER_FLAG,
 } from "@/lib/constants/bins";
 import type { BinConfigFormValues } from "@/schemas/sort-bins.schema";
-import {
-  changedGameSortBinAssignments,
-  gameSortCatchAllBinNumber,
-} from "@/features/bins/lib/game-sort-bins";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
 
 function createEmptyConfig(binNumber: number): BinConfig {
@@ -155,9 +135,6 @@ export function BinConfigsProvider({
   const [pendingBinNumber, setPendingBinNumber] = useState<number | null>(null);
   const usesRuleBuilder = useFeatureFlag(SORTING_RULES_BUILDER_FLAG);
   const usesCollectionCopyRules = useFeatureFlag(COLLECTION_COPY_RULES_FLAG);
-  const usesCollectorNumberRules = useFeatureFlag(COLLECTOR_NUMBER_RULES_FLAG);
-  const usesCardLanguageRules = useFeatureFlag(CARD_LANGUAGE_RULES_FLAG);
-  const usesDeprecatedRuleFields = useFeatureFlag(DEPRECATED_RULE_FIELDS_FLAG);
   const isMobile = useIsMobile();
   const keepsBinDrafts = usesRuleBuilder && !isMobile;
   const [binDrafts, setBinDrafts] = useState<BinDrafts>({});
@@ -201,8 +178,6 @@ export function BinConfigsProvider({
   const apiDocsUrl = targetCollection?.game?.apiDocsUrl ?? null;
   const hasGame = !!targetCollection?.game;
   const hasCollection = !!targetCollection;
-  const sortsByGame = targetCollection?.sortsByGame === true;
-  const matchesAllLanguages = targetCollection?.matchAllLanguages === true;
 
   const sets = useMemo(
     () => allSets.filter((s) => matchesGame(s, activeGameGuid)),
@@ -219,10 +194,6 @@ export function BinConfigsProvider({
   );
 
   const { data: allGames = [] } = useQuery(gamesQueryOptions);
-  const { data: gameLanguages = EMPTY_LANGUAGES } = useQuery({
-    ...gameLanguagesQueryOptions(activeGameGuid),
-    enabled: !!activeGameGuid && usesCardLanguageRules,
-  });
   const matchedGameOptions = useMemo(
     () => presetMatchedGameOptions(selectedSet, allGames),
     [selectedSet, allGames],
@@ -239,68 +210,31 @@ export function BinConfigsProvider({
       nonFoilOption: t("scanRuleFields.nonFoilOption"),
       game: t("scanRuleFields.game"),
       stamp: t("scanRuleFields.stamp"),
-      language: t("scanRuleFields.language"),
       collectionPrintingCopies: t("scanRuleFields.collectionPrintingCopies"),
       collectionNameCopies: t("scanRuleFields.collectionNameCopies"),
     };
-    const scanRuleFields = withCollectorNumberRuleFieldWhenReleased(
-      withScanRuleFields(
-        usesDeprecatedRuleFields
-          ? fieldDefinitions
-          : withoutRuleFieldDeprecation(fieldDefinitions),
-        foilTypes ?? [],
-        gameKey,
-        labels,
-        matchedGameOptions,
-      ),
+    const scanRuleFields = withScanRuleFields(
+      fieldDefinitions,
+      foilTypes ?? [],
       gameKey,
-      usesCollectorNumberRules,
+      labels,
+      matchedGameOptions,
     );
-    const languageRuleFields =
-      usesCardLanguageRules && gameKey
-        ? withCardLanguageRuleField(scanRuleFields, {
-            gameLanguages,
-            label: labels.language,
-            unavailableReason: matchesAllLanguages
-              ? undefined
-              : t("ruleBuilder.languageNeedsEveryLanguage"),
-          })
-        : scanRuleFields;
     return usesCollectionCopyRules
-      ? withCollectionCopyRuleFields(languageRuleFields, labels)
-      : languageRuleFields;
+      ? withCollectionCopyRuleFields(scanRuleFields, labels)
+      : scanRuleFields;
   }, [
     fieldDefinitions,
     foilTypes,
     gameKey,
-    gameLanguages,
     matchedGameOptions,
-    matchesAllLanguages,
-    usesCardLanguageRules,
     usesCollectionCopyRules,
-    usesCollectorNumberRules,
-    usesDeprecatedRuleFields,
     t,
   ]);
 
-  const [binsEmptiedLocallyAt, setBinsEmptiedLocallyAt] = useState(
-    NO_BINS_EMPTIED_LOCALLY,
-  );
-  const rememberBinsEmptiedHere = useCallback(
-    (binNumbers: number[], emptiedAt: number) =>
-      setBinsEmptiedLocallyAt((current) =>
-        rememberBinsEmptiedLocally(current, binNumbers, emptiedAt),
-      ),
-    [],
-  );
-
   const configs = useMemo(
-    () =>
-      withBinsEmptiedLocally(
-        configsFromSet(selectedSet, computeBinCount(moduleCount)),
-        binsEmptiedLocallyAt,
-      ),
-    [selectedSet, moduleCount, binsEmptiedLocallyAt],
+    () => configsFromSet(selectedSet, computeBinCount(moduleCount)),
+    [selectedSet, moduleCount],
   );
 
   const draftConfigs = useMemo(
@@ -569,18 +503,16 @@ export function BinConfigsProvider({
     }: {
       binNumber: number;
       options?: EmptyBinOptions;
-      emptiedAt: number;
     }) =>
       emptyBinAction(binNumber, activeGameGuid, {
         collectionGuid: targetCollection?.guid,
         ...options,
       }),
-    onSuccess: (result, { binNumber, emptiedAt }) => {
+    onSuccess: (result, { binNumber }) => {
       if (!result.success) {
         toast.error(result.message ?? t("useBinConfigs.toasts.emptyBinFailed"));
         return;
       }
-      rememberBinsEmptiedHere([binNumber], emptiedAt);
       if (result.assignedCount) {
         toast.success(
           t("useBinConfigs.toasts.cardsStored", {
@@ -629,14 +561,12 @@ export function BinConfigsProvider({
     }: {
       binNumbers: number[];
       options?: EmptyAllBinsOptions;
-      emptiedAt: number;
     }) =>
       emptyAllBinsAction(binNumbers, activeGameGuid, {
         collectionGuid: targetCollection?.guid,
         ...options,
       }),
-    onSuccess: (result, { binNumbers, emptiedAt }) => {
-      if (result.success) rememberBinsEmptiedHere(binNumbers, emptiedAt);
+    onSuccess: (result) => {
       if (result.success && result.data) {
         queryClient.setQueryData(binsQueryOptions.queryKey, result.data);
         if (result.assignedCount) {
@@ -802,11 +732,7 @@ export function BinConfigsProvider({
 
   const emptyBin = useCallback(
     async (binNumber: number, options?: EmptyBinOptions) => {
-      const result = await emptyBinMutation.mutateAsync({
-        binNumber,
-        options,
-        emptiedAt: Date.now(),
-      });
+      const result = await emptyBinMutation.mutateAsync({ binNumber, options });
       return result.success;
     },
     [emptyBinMutation],
@@ -817,7 +743,6 @@ export function BinConfigsProvider({
       const result = await emptyAllBinsMutation.mutateAsync({
         binNumbers,
         options,
-        emptiedAt: Date.now(),
       });
       return result.success;
     },
@@ -1065,49 +990,6 @@ export function BinConfigsProvider({
     }
   };
 
-  const saveGameSortBins = async (assignments: GameSortBinAssignment[]) => {
-    if (!selectedSet) return false;
-    const newId = () => crypto.randomUUID();
-    const presetTarget = { gameGuid: activeGameGuid, presetGuid: selectedSet.guid };
-    const catchAllBinNumber = gameSortCatchAllBinNumber(configs);
-    const catchAllConfig = configs.find((config) => config.binNumber === catchAllBinNumber);
-    if (catchAllConfig && !catchAllConfig.isCatchAll) {
-      const catchAllResult = await saveBinMutation.mutateAsync({
-        ...presetTarget,
-        binNumber: catchAllConfig.binNumber,
-        rules: emptyRuleGroup(),
-        isCatchAll: true,
-      });
-      if (!catchAllResult.success) return false;
-    }
-    for (const assignment of changedGameSortBinAssignments(assignments, configs)) {
-      const binResult = await saveBinMutation.mutateAsync({
-        ...presetTarget,
-        binNumber: assignment.binNumber,
-        rules: gameSortBinRules(assignment.gameKey, newId),
-      });
-      if (!binResult.success) return false;
-    }
-    const matchGameKeys = gameSortMatchGameKeys(
-      assignments.map((assignment) => gameSortBinRules(assignment.gameKey, newId)),
-    );
-    if (matchGameKeys.join() !== selectedSet.matchGameKeys.join()) {
-      const matchGamesResult = await setMatchGamesMutation.mutateAsync({
-        guid: selectedSet.guid,
-        gameKeys: matchGameKeys,
-      });
-      if (!matchGamesResult.success) return false;
-    }
-    if (!selectedSet.skipSaving) {
-      const skipSavingResult = await setSkipSavingMutation.mutateAsync({
-        guid: selectedSet.guid,
-        skipSaving: true,
-      });
-      if (!skipSavingResult.success) return false;
-    }
-    return true;
-  };
-
   const requestSelectBin = useCallback(
     (bin: number) => {
       if (bin === selectedBin) return;
@@ -1137,7 +1019,6 @@ export function BinConfigsProvider({
         gameKey,
         hasGame,
         hasCollection,
-        sortsByGame,
         apiDocsUrl,
         isPending,
         isActivating,
@@ -1176,7 +1057,6 @@ export function BinConfigsProvider({
         isSavingMode,
         stageMode,
         saveMode,
-        saveGameSortBins,
         discardMode,
       }}
     >

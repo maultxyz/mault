@@ -1,8 +1,5 @@
 import type { ReactNode } from "react";
 import type { Device } from "@/lib/interfaces/calibration";
-import type { RaspberryPiHubEntry } from "@/lib/interfaces/raspberry-pis";
-import type { DeviceHealth, MachineBinFill, PiHostSummary } from "@magic-vault/shared";
-import type { ReconnectableRecentSorter } from "@/lib/interfaces/scanner";
 
 export type StationPanelLayout = "horizontal" | "vertical";
 
@@ -116,7 +113,7 @@ export interface StationMenuItemProps extends StationIdentityProps {
   isActive: boolean;
 }
 
-export type StationStatus = "sorting" | "paused" | "ready" | "attention" | "offline";
+export type StationStatus = "sorting" | "paused" | "attention" | "offline";
 
 export interface StationStatusDotProps {
   status: StationStatus;
@@ -135,9 +132,6 @@ export interface SorterOverview {
   offlineDevices: Device[];
   matchingConnectedSorters: ConnectedSorterSummary[];
   matchingOfflineDevices: Device[];
-  matchingLinkedPis: RaspberryPiHubEntry[];
-  connectedLinkedPiCount: number;
-  offlineLinkedPiCount: number;
   sortingCount: number;
   attentionCount: number;
   totalCount: number;
@@ -157,16 +151,9 @@ export interface StationOverviewCardProps {
   totalCount: number;
   sessionScanCount?: number;
   attentionLabel?: string;
-  attentionHelp?: string | null;
-  statusLabel?: string;
-  presetName?: string | null;
-  cardsPerMinute?: number | null;
-  binFill?: MachineBinFill[] | null;
-  showsRunDetails?: boolean;
   onOpen?: () => void;
   openLabel?: string;
   action?: ReactNode;
-  menu?: ReactNode;
   selected?: boolean;
   onToggleSelect?: () => void;
 }
@@ -191,8 +178,6 @@ export interface SorterSelectionContextValue {
   toggleSelected: (key: string) => void;
   setSelected: (keys: Iterable<string>) => void;
   clearSelected: () => void;
-  isSelecting: boolean;
-  setIsSelecting: (isSelecting: boolean) => void;
   registerSorterControl: (key: string, control: SorterControl) => () => void;
   pauseSorters: (keys: Iterable<string>) => void;
   resumeSorters: (keys: Iterable<string>) => void;
@@ -200,22 +185,6 @@ export interface SorterSelectionContextValue {
 
 export interface OfflineDeviceTileProps {
   device: Device;
-}
-
-export interface OfflineDeviceRowProps {
-  device: Device;
-  recentSorter: ReconnectableRecentSorter | null;
-  health: DeviceHealth | null;
-}
-
-export interface OfflinePiRowProps {
-  host: PiHostSummary;
-  health: DeviceHealth | null;
-}
-
-export interface OfflineSorterListProps {
-  devices: Device[];
-  linkedPis: RaspberryPiHubEntry[];
 }
 
 export interface RenameDeviceButtonProps {

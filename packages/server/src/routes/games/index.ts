@@ -1,7 +1,6 @@
 import { Hono } from "hono";
 import type { AppEnv } from "../../middleware/auth";
 import { addGameRoute } from "./add";
-import { gameCardBackRoute } from "./card-back";
 import { checkKeyRoute } from "./check-key";
 import { gameCoverageRoute } from "./coverage";
 import { deleteGameRoute } from "./delete";
@@ -18,7 +17,6 @@ const router = new Hono<AppEnv>()
   .route("/", gameLanguagesRoute)
   .route("/", addGameRoute)
   .route("/", editGameRoute)
-  .route("/", gameCardBackRoute)
   .route("/", deleteGameRoute);
 
 export { router as gamesRouter };

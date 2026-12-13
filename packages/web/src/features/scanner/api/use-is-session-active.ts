@@ -1,4 +1,4 @@
-import { useIsScanTimerActive } from "@/features/scanner/api/use-scanned-cards";
+import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import { piScanHoldsPort } from "@/features/scanner/api/pi-scan-session";
 import {
   getPiScanState,
@@ -8,7 +8,7 @@ import { useSyncExternalStore } from "react";
 import { usePiHostState } from "@/hooks/use-pi-host";
 
 export function useIsSessionActive() {
-  const localSessionActive = useIsScanTimerActive();
+  const localSessionActive = useScannedCards().isTimerActive;
   const { piSorter } = usePiHostState();
   const piSession = useSyncExternalStore(subscribePiScan, getPiScanState);
   return localSessionActive || (piSorter && piScanHoldsPort(piSession));

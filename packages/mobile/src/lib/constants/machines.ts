@@ -1,4 +1,3 @@
-export const MACHINES_ROUTE = "/machines";
 export const MACHINES_TABLET_MIN_WIDTH = 768;
 export const MACHINE_RECENT_CARDS_COUNT = 5;
 export const MACHINE_RECENT_CARD_WIDTH_FRACTION = 0.78;

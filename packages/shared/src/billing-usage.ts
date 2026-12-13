@@ -1,4 +1,4 @@
-import { ENDED_SUBSCRIPTION_STATUSES, PLAN_FEATURE_KEYS, PLAN_LIMIT_KEYS } from "./constants/plans.constant";
+import { PLAN_FEATURE_KEYS, PLAN_LIMIT_KEYS } from "./constants/plans.constant";
 import type {
   BillingPlanTableRow,
   BillingStatus,
@@ -110,11 +110,4 @@ export function dailyScanLimitResetCountdown(
     hours: Math.floor(minutesUntilReset / 60),
     minutes: minutesUntilReset % 60,
   };
-}
-
-export function organizationDeletionCancelsSubscription(
-  billing: Pick<BillingStatus, "plan" | "status"> | null | undefined,
-): boolean {
-  if (!billing || billing.plan === "free" || !billing.status) return false;
-  return !ENDED_SUBSCRIPTION_STATUSES.some((status) => status === billing.status);
 }

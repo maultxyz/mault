@@ -1,14 +1,10 @@
-import type { ReactNode } from "react";
 import type {
   PiHostClaimFormValues,
   PiHostScanAction,
   PiHostSummary,
-  PiLinkLocalCalibrationContext,
   PiLinkLocalStatusResponse,
-  MachineStatus,
   PiScanSessionSettingsBody,
   PiScanSessionStartBody,
-  PiSetupConfigFileInput,
 } from "@magic-vault/shared";
 
 export interface RaspberryPiList {
@@ -28,6 +24,12 @@ export interface RaspberryPiUpdateStatusProps {
   canManage: boolean;
 }
 
+export interface RaspberryPiStartDialogProps {
+  host: PiHostSummary;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
 export interface RenameRaspberryPiDialogProps {
   host: PiHostSummary | null;
   onOpenChange: (open: boolean) => void;
@@ -39,24 +41,6 @@ export interface LinkRaspberryPiDialogProps {
   onOpenChange: (open: boolean) => void;
   onLink: (values: PiHostClaimFormValues) => Promise<unknown>;
   initialCode?: string | null;
-}
-
-export interface SetupRaspberryPiDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  hosts: PiHostSummary[];
-  onCreateSetupCode: (name: string) => Promise<{ code: string; expiresAt: string }>;
-}
-
-export interface RaspberryPiSetupResult {
-  configFile: PiSetupConfigFileInput;
-  expiresAt: string;
-  knownHostGuids: ReadonlySet<string>;
-}
-
-export interface RaspberryPiSetupStepsProps {
-  result: RaspberryPiSetupResult;
-  linkedHost: PiHostSummary | null;
 }
 
 export interface PiLinkSetup {
@@ -73,17 +57,6 @@ export interface PiLinkSetupLinkedProps {
   hostName: string;
   connected: boolean;
   appUrl: string | null;
-  calibrationAvailable: boolean;
-}
-
-export interface LinkedPiStationScopeProps {
-  deviceGuid: string | null;
-  children: ReactNode;
-}
-
-export interface LinkedPiLocalCalibrationContextResponse {
-  success: boolean;
-  data?: PiLinkLocalCalibrationContext;
 }
 
 export type RaspberryPiScanRequest =
@@ -95,28 +68,4 @@ export type RaspberryPiScanRequest =
 export interface RaspberryPiCamera {
   frame: string | null;
   isUnavailable: boolean;
-}
-
-export interface RaspberryPiHubEntry {
-  host: PiHostSummary;
-  machine: MachineStatus | null;
-}
-
-export interface RaspberryPiHubCardProps {
-  entry: RaspberryPiHubEntry;
-}
-
-export interface RaspberryPiScanControlsProps {
-  host: PiHostSummary;
-  onStartRun?: () => void;
-}
-
-export interface RaspberryPiRunDialogProps {
-  host: PiHostSummary;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}
-
-export interface LinkedPiTileCameraProps {
-  machine: MachineStatus;
 }

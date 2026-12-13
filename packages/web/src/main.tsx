@@ -1,8 +1,6 @@
 import { AppShell } from "@/app/app-shell";
 import { loadMarketingPage } from "@/app/marketing-pages";
 import { routes } from "@/app/router";
-import { storefrontRoutes } from "@/app/storefront-routes";
-import { IS_ORG_STOREFRONT_HOST } from "@/lib/constants/org-domains";
 import "@/index.css";
 import { i18nReady, initialLanguage } from "@/lib/i18n";
 import { trimTrailingSlashes } from "@/lib/pathname";
@@ -20,7 +18,7 @@ performance.mark("app:modules-evaluated");
 void loadPiHost();
 
 const rootElement = document.getElementById("root")!;
-const router = createBrowserRouter(IS_ORG_STOREFRONT_HOST ? storefrontRoutes : routes);
+const router = createBrowserRouter(routes);
 const app = (
   <StrictMode>
     <AppShell>
@@ -31,7 +29,6 @@ const app = (
 
 const prerenderedPath = rootElement.dataset.prerenderedPath;
 const canHydrate =
-  !IS_ORG_STOREFRONT_HOST &&
   !!prerenderedPath &&
   rootElement.hasChildNodes() &&
   prerenderedPath === trimTrailingSlashes(location.pathname) &&

@@ -147,11 +147,7 @@ export function useCardScanner({
   const phoneCapturesWhenCardSettlesRef = useRef(phoneCapturesWhenCardSettles);
   phoneCapturesWhenCardSettlesRef.current = phoneCapturesWhenCardSettles;
   const { activeCollection } = useCollections();
-  const {
-    forceSetCodes: preferredSetCodes,
-    forceFoilType: preferredFoilType,
-    playLedRuleEvent,
-  } = useScannedCards();
+  const { forceSetCodes: preferredSetCodes, playLedRuleEvent } = useScannedCards();
   const { selectedSet: activePreset } = useBinConfigs();
   const matchGameKeysRef = useRef<string[]>([]);
   matchGameKeysRef.current = presetMatchGameKeys(activePreset);
@@ -215,8 +211,6 @@ export function useCardScanner({
   activeCollectionGuidRef.current = activeCollection?.guid;
   const preferredSetCodesRef = useRef(preferredSetCodes);
   preferredSetCodesRef.current = preferredSetCodes;
-  const preferredFoilTypeRef = useRef(preferredFoilType);
-  preferredFoilTypeRef.current = preferredFoilType;
 
   const gameKeyRef = useRef<string | undefined>(undefined);
   gameKeyRef.current = activeCollection?.game?.key;
@@ -269,9 +263,8 @@ export function useCardScanner({
     orgSettingsQueryOptions(activeOrg?.id),
   );
   const ocrSupported =
-    !activeCollection?.sortsByGame &&
     (OCR_REGIONS_BY_GAME_KEY[activeCollection?.game?.key ?? ""]?.length ?? 0) >
-      0;
+    0;
   const ocrModeRef = useRef<ScanOcrMode>("off");
   ocrModeRef.current = scanOcrMode(
     orgSettings,
@@ -419,7 +412,6 @@ export function useCardScanner({
               {
                 collectionGuid: activeCollectionGuidRef.current,
                 preferredSetCodes: preferredSetCodesRef.current,
-                preferredFoilType: preferredFoilTypeRef.current,
                 matchGameKeys: matchGameKeysRef.current,
               },
               ocrModeRef.current,

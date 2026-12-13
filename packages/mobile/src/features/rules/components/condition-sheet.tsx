@@ -8,13 +8,11 @@ import {
   COUNT_OPERATORS,
   defaultRuleOperator,
   isScanRuleField,
-  offeredRuleFields,
   ruleBuilderFields,
   ruleBuilderOperators,
   ruleDateValue,
   type BinCondition,
   type ConditionOperator,
-  type FieldMeta,
 } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
@@ -59,17 +57,10 @@ export function ConditionSheet({
     setNumericText(condition && !Array.isArray(condition.value) ? String(condition.value) : "");
   }, [condition, isNew]);
 
-  const savedField = isNew ? undefined : condition?.field;
-  const fields = useMemo(
-    () => sortFields(offeredRuleFields(fieldDefinitions, savedField)),
-    [fieldDefinitions, savedField],
-  );
+  const fields = useMemo(() => sortFields(fieldDefinitions), [fieldDefinitions]);
   const query = fieldQuery.trim().toLowerCase();
   const shownFields = query ? fields.filter((f) => f.label.toLowerCase().includes(query)) : fields;
-  const builderFields = useMemo(
-    () => ruleBuilderFields(fieldDefinitions, savedField),
-    [fieldDefinitions, savedField],
-  );
+  const builderFields = useMemo(() => ruleBuilderFields(fieldDefinitions), [fieldDefinitions]);
   const groupsFields = usesBuilder && !query && builderFields.suggested.length > 0;
   const meta = draft ? fieldDefinitions.find((f) => f.field === draft.field) : undefined;
   const builderOperators = usesBuilder && meta && draft ? ruleBuilderOperators(meta, draft.operator) : null;
@@ -105,17 +96,6 @@ export function ConditionSheet({
     setDraft({ ...draft, field, operator, value: defaultValueFor(nextMeta, operator) });
     setStep("details");
   };
-
-  const renderFieldRow = (field: FieldMeta) => (
-    <ListRow
-      key={field.field}
-      title={field.label}
-      subtitle={field.unavailableReason ?? (field.isDeprecated ? t("rules.deprecatedField") : undefined)}
-      disabled={!!field.unavailableReason}
-      selected={!isNew && draft?.field === field.field ? true : undefined}
-      onPress={() => chooseField(field.field)}
-    />
-  );
 
   const chooseOperator = (operator: ConditionOperator) => {
     if (!draft) return;
@@ -250,13 +230,29 @@ export function ConditionSheet({
                 <SectionHeader title={t("rules.builder.commonFields")} />
               </View>
             ) : null}
-            {(groupsFields ? builderFields.suggested : shownFields).map(renderFieldRow)}
+            {(groupsFields ? builderFields.suggested : shownFields).map((field) => (
+              <ListRow
+                key={field.field}
+                title={field.label}
+                selected={!isNew && draft?.field === field.field ? true : undefined}
+                onPress={() => chooseField(field.field)}
+              />
+            ))}
             {groupsFields && builderFields.others.length > 0 ? (
               <View style={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: SPACING.md }}>
                 <SectionHeader title={t("rules.builder.allFields")} />
               </View>
             ) : null}
-            {groupsFields ? builderFields.others.map(renderFieldRow) : null}
+            {groupsFields
+              ? builderFields.others.map((field) => (
+                  <ListRow
+                    key={field.field}
+                    title={field.label}
+                    selected={!isNew && draft?.field === field.field ? true : undefined}
+                    onPress={() => chooseField(field.field)}
+                  />
+                ))
+              : null}
             {shownFields.length === 0 ? (
               <AppText tone="secondary" style={{ paddingHorizontal: SCREEN_GUTTER, paddingVertical: SPACING.sm }}>
                 {t("rules.noFieldMatches")}
@@ -274,11 +270,6 @@ export function ConditionSheet({
             <View style={{ marginHorizontal: -SCREEN_GUTTER }}>
               <ListRow title={t("rules.field")} value={meta?.label ?? draft.field} onPress={() => setStep("field")} />
             </View>
-            {meta?.isDeprecated ? (
-              <AppText size="sm" tone="secondary">
-                {t("rules.deprecatedFieldHint")}
-              </AppText>
-            ) : null}
             {meta ? (
               <View style={{ gap: SPACING.sm }}>
                 <AppText size="sm" tone="secondary" weight="medium">

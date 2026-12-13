@@ -404,16 +404,12 @@ export interface PendingScanCard {
   scanId: string;
   collectionGuid: string;
   card: PlayingCardWithDistance;
-  finish?: CardFinish;
-  condition?: CardCondition;
   status: PendingScanCardStatus;
   savedAt?: number;
 }
 
 export interface PendingScanCardItemProps {
   card: PlayingCardWithDistance;
-  finish?: CardFinish;
-  condition?: CardCondition;
 }
 
 export interface AddCardButtonGroupProps {
@@ -1323,14 +1319,4 @@ export interface ScannedCardGridTileProps {
   showsRouteReasons: boolean;
   onOpenScan: (scanId: string) => void;
   onSelectScan: (scanId: string, options: SelectToggleOptions) => void;
-}
-
-export interface CardBulkEditMenuProps {
-  foilOptions: readonly string[] | null;
-  tags: readonly CardTag[];
-  disabled?: boolean;
-  buttonClassName?: string;
-  onSetFoilType: (foilType: string | null) => void;
-  onSetCondition: (condition: CardCondition) => void;
-  onSetTag: (tag: CardTag, enabled: boolean) => void;
 }

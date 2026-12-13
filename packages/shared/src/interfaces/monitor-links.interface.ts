@@ -23,7 +23,6 @@ export interface MonitorLink {
   token: string;
   shortCode: string;
   shortUrl?: string | null;
-  isPublic?: boolean;
   expiresAt: string;
 }
 
@@ -56,19 +55,6 @@ export interface ShareableLink {
   subjectGuid: string;
   token: string;
   shortUrl?: string | null;
-  guid?: string;
-  isPublic?: boolean;
-}
-
-export interface ParsedPublicShareLinkUrl {
-  kind: "collection" | "storage";
-  linkGuid: string;
-}
-
-export interface PublicShareLinkTarget {
-  kind: "collection" | "storage";
-  subjectGuid: string;
-  token: string;
 }
 
 export interface ShareableShopCatalog {
@@ -135,7 +121,6 @@ export interface OrgShareLink {
   token: string;
   shortCode: string;
   shortUrl?: string | null;
-  isPublic?: boolean;
   label?: string | null;
   clickCount?: number;
 }

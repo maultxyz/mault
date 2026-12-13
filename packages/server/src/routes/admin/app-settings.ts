@@ -1,8 +1,6 @@
 import {
   adminAppSettingsSchema,
-  DATA_SECTION_KEYS,
   DEFAULT_APP_LIMITS,
-  DEFAULT_DATA_SECTIONS,
   DEFAULT_SHARE_LINK_LENGTHS,
   type AdminAppSettings,
   type AdminAppSettingsResponse,
@@ -10,8 +8,6 @@ import {
 import { Hono } from "hono";
 import { db } from "../../db";
 import { refreshAppLimits, saveAppLimits } from "../../lib/app-limits";
-import { isDataSectionBeingCleared, startClearingDataSection } from "../../lib/data-section-clearing";
-import { getStoredDataSections, saveDataSections } from "../../lib/data-sections";
 import {
   parseShareLinkLengths,
   refreshShareLinkLengths,
@@ -25,12 +21,8 @@ async function loadAdminAppSettings(): Promise<AdminAppSettingsResponse> {
     refreshAppLimits(),
   ]);
   return {
-    settings: { shareLinkLengths, limits, dataSections: getStoredDataSections() },
-    defaults: {
-      shareLinkLengths: DEFAULT_SHARE_LINK_LENGTHS,
-      limits: DEFAULT_APP_LIMITS,
-      dataSections: DEFAULT_DATA_SECTIONS,
-    },
+    settings: { shareLinkLengths, limits },
+    defaults: { shareLinkLengths: DEFAULT_SHARE_LINK_LENGTHS, limits: DEFAULT_APP_LIMITS },
   };
 }
 
@@ -38,9 +30,7 @@ function parseAdminAppSettings(input: unknown): AdminAppSettings | null {
   const parsed = adminAppSettingsSchema.safeParse(input);
   if (!parsed.success) return null;
   const shareLinkLengths = parseShareLinkLengths(parsed.data.shareLinkLengths);
-  return shareLinkLengths
-    ? { shareLinkLengths, limits: parsed.data.limits, dataSections: parsed.data.dataSections }
-    : null;
+  return shareLinkLengths ? { shareLinkLengths, limits: parsed.data.limits } : null;
 }
 
 export const appSettingsRoute = new Hono<AppEnv>()
@@ -55,25 +45,6 @@ export const appSettingsRoute = new Hono<AppEnv>()
     await db.transaction(async (tx) => {
       await saveShareLinkLengths(tx, settings.shareLinkLengths);
       await saveAppLimits(tx, settings.limits);
-      await saveDataSections(tx, settings.dataSections);
     });
     return c.json({ success: true, data: await loadAdminAppSettings() });
-  })
-  .post(
-    "/app-settings/data-sections/:key/clear",
-    requireAuth,
-    requireRole("admin"),
-    async (c) => {
-      const key = DATA_SECTION_KEYS.find((sectionKey) => sectionKey === c.req.param("key"));
-      if (!key) return c.json({ success: false, message: "Unknown data section." }, 400);
-      await refreshAppLimits();
-      if (getStoredDataSections()[key]) {
-        return c.json(
-          { success: false, message: "Turn this section off and save before deleting its data." },
-          400,
-        );
-      }
-      if (!isDataSectionBeingCleared(key)) startClearingDataSection(key);
-      return c.json({ success: true, data: { key } });
-    },
-  );
+  });

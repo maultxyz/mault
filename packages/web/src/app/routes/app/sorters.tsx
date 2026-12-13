@@ -11,13 +11,11 @@ import { Input } from "@/components/ui/input";
 import { FleetHealthPanel } from "@/features/business/components/fleet-health-panel";
 import { useSorterOverview } from "@/features/scanner/api/use-sorter-overview";
 import { useSorterSelection } from "@/features/scanner/api/use-sorter-selection";
-import { useIsSortersPageEnabled } from "@/features/scanner/api/use-sorters-page";
 import { ConnectSorterMenuOptions } from "@/features/scanner/components/connect-sorter-menu-options";
 import { StationOverviewGrid } from "@/features/scanner/components/station-overview-grid";
 import { MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
 import { cn } from "@/lib/utils";
 import {
-  IconCheckbox,
   IconPlayerPause,
   IconPlayerPlay,
   IconPlus,
@@ -37,10 +35,7 @@ export default function SortersPage() {
     resumableKeys,
     pauseSorters,
     resumeSorters,
-    isSelecting,
-    setIsSelecting,
   } = useSorterSelection();
-  const isSortersPageEnabled = useIsSortersPageEnabled();
   const {
     isLoading,
     connectedSorters,
@@ -48,8 +43,6 @@ export default function SortersPage() {
     sortingCount,
     attentionCount,
     totalCount,
-    connectedLinkedPiCount,
-    offlineLinkedPiCount,
   } = overview;
   const connectedKeys = connectedSorters.map((sorter) => sorter.selectionKey);
   const runningConnectedKeys = connectedKeys.filter((key) =>
@@ -68,7 +61,7 @@ export default function SortersPage() {
     {
       key: "connected",
       label: t("stations.overview.stats.connected"),
-      value: connectedSorters.length + connectedLinkedPiCount,
+      value: connectedSorters.length,
     },
     {
       key: "sorting",
@@ -83,7 +76,7 @@ export default function SortersPage() {
     {
       key: "offline",
       label: t("stations.overview.stats.offline"),
-      value: offlineDevices.length + offlineLinkedPiCount,
+      value: offlineDevices.length,
     },
   ];
 
@@ -99,12 +92,6 @@ export default function SortersPage() {
         description={t("stations.overview.description")}
         actions={
           <div className="flex gap-1.5">
-            {isSortersPageEnabled && !isSelecting && totalCount > 0 && (
-              <Button variant="outline" onClick={() => setIsSelecting(true)}>
-                <IconCheckbox />
-                {t("stations.overview.selectMode")}
-              </Button>
-            )}
             {connectedKeys.length > 1 && (
               <>
                 <Button
@@ -171,7 +158,7 @@ export default function SortersPage() {
           overview={overview}
           isSearching={!!searchQuery.trim()}
         />
-        <FleetHealthPanel showsDevices={!isSortersPageEnabled} />
+        <FleetHealthPanel />
       </div>
     </div>
   );

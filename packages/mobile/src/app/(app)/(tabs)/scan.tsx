@@ -17,7 +17,6 @@ import {
   scanPanelAlternatives,
   summarizeScanSession,
   type PlayingCardWithDistance,
-  storesEmptiedBinCards,
 } from "@magic-vault/shared";
 import {
   Camera,
@@ -94,7 +93,7 @@ import {
   SORTER_MOVING_PHASES,
 } from "@/lib/constants/scanner";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
-import { CAMERA_TOP_SCRIM_GRADIENT } from "@/lib/constants/ui";
+import { CAMERA_BOTTOM_SCRIM_GRADIENT, CAMERA_TOP_SCRIM_GRADIENT } from "@/lib/constants/ui";
 import { SCANNER_QR_REPEAT_MS } from "@/lib/constants/phone-camera";
 import { useCameraMountReady } from "@/hooks/use-camera-mount-ready";
 import { useIsOnline } from "@/hooks/use-is-online";
@@ -107,7 +106,7 @@ import { useDeferredCardRemoval } from "@/features/cards/api/use-deferred-card-r
 import { usePendingSaves } from "@/features/scanner/api/use-pending-saves";
 
 export default function ScanScreen() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const colors = useTheme();
   const focused = useIsFocused();
   const cameraMounted = useCameraMountReady(focused);
@@ -197,50 +196,6 @@ export default function ScanScreen() {
     ...cardSetsQueryOptions(collection?.guid ?? null),
     enabled: !!collection?.guid && (setPickerOpen || session.forcedSetCodes.length > 0),
   });
-  const choosePresetAfterEmptyingBins = (value: string) => {
-    const bins =
-      sorter.isConnected && !presetPicker.selected.includes(value)
-        ? session.binsHoldingCards()
-        : [];
-    if (bins.length === 0) {
-      presetPicker.choose(value);
-      return;
-    }
-    const claimedBins = storesEmptiedBinCards(session.binSet)
-      ? session.binConfigs.filter(
-          (bin) => bins.includes(bin.binNumber) && bin.claimedStorageLocation != null,
-        )
-      : [];
-    const description = t("scan.presetSwitch.description", {
-      count: bins.length,
-      bins: new Intl.ListFormat(i18n.language, { type: "conjunction" }).format(bins.map(String)),
-      next: presetPicker.options.find((option) => option.value === value)?.label ?? "",
-    });
-    Alert.alert(
-      t("scan.presetSwitch.title"),
-      claimedBins.length > 0
-        ? `${description} ${t("scan.emptyBin.storeDescription", {
-            locations: claimedBins
-              .map((bin) =>
-                t("scan.emptyBin.storeBin", { bin: bin.binNumber, location: bin.claimedStorageLocation?.name ?? "" }),
-              )
-              .join(", "),
-          })}`
-        : description,
-      [
-        { text: t("common.cancel"), style: "cancel" },
-        { text: t("scan.presetSwitch.switchWithoutEmptying"), onPress: () => presetPicker.choose(value) },
-        {
-          text: t("scan.presetSwitch.emptyBins", { count: bins.length }),
-          onPress: () =>
-            void session.emptyBinsInSession(bins).then((emptied) => {
-              if (emptied) presetPicker.choose(value);
-              else Alert.alert(t("scan.emptyBin.failed"));
-            }),
-        },
-      ],
-    );
-  };
   const [markFullBinsEmptyFailed, setMarkFullBinsEmptyFailed] = useState(false);
   const markFullBinsEmpty = () => {
     setMarkFullBinsEmptyFailed(false);
@@ -248,10 +203,9 @@ export default function ScanScreen() {
   };
   const emptiesCompletePacks = session.pauseReason === "repack-complete";
   const confirmMarkFullBinsEmpty = () => {
-    const claimedBins =
-      emptiesCompletePacks || !storesEmptiedBinCards(session.binSet)
-        ? []
-        : session.binConfigs.filter((bin) => bin.claimedStorageLocation != null);
+    const claimedBins = emptiesCompletePacks
+      ? []
+      : session.binConfigs.filter((bin) => bin.claimedStorageLocation != null);
     Alert.alert(
       t("scan.emptyBin.confirmTitle", { bins: session.fullBinNumbers.join(", ") }),
       claimedBins.length > 0
@@ -337,8 +291,6 @@ export default function ScanScreen() {
         openOrderPick(qrLink.orderPick);
       } else if (qrLink.kind === "share-link") {
         router.push({ pathname: "/shared-link", params: { ...qrLink.shareLink } });
-      } else if (qrLink.kind === "public-share-link") {
-        router.push({ pathname: "/shared-link", params: { publicLinkGuid: qrLink.linkGuid } });
       } else if (qrLink.kind === "short-link") {
         router.push({ pathname: "/shared-link", params: { shortCode: qrLink.shortCode } });
       } else {
@@ -954,6 +906,7 @@ export default function ScanScreen() {
             paddingTop: SPACING.xl,
             paddingBottom: SPACING.lg,
             gap: SPACING.md,
+            experimental_backgroundImage: CAMERA_BOTTOM_SCRIM_GRADIENT,
           }}
         >
           {showsEmergencyStop ? (
@@ -1031,7 +984,7 @@ export default function ScanScreen() {
                   onPress={() => setControlsOpen(true)}
                 />
               ) : null}
-              {collection && !collection.sortsByGame && !sorter.isConnected && !isSorterSessionRunning ? (
+              {collection && !sorter.isConnected && !isSorterSessionRunning ? (
                 <IconButton
                   icon="multiCard"
                   variant="camera"
@@ -1172,7 +1125,7 @@ export default function ScanScreen() {
         selected={presetPicker.selected}
         onSelect={(value) => {
           closePickerAndReturnToOptions(setPresetPickerOpen);
-          choosePresetAfterEmptyingBins(value);
+          presetPicker.choose(value);
         }}
         onClose={() => closePickerAndReturnToOptions(setPresetPickerOpen)}
       />

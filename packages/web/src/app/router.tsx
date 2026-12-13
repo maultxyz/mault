@@ -1,4 +1,8 @@
 import {
+  SHARED_CARD_PATH_PREFIX,
+  SHARED_STORAGE_PATH_PREFIX,
+  SHOP_CATALOG_PATH_PREFIX,
+  SHORT_LINK_NOT_FOUND_PATH,
   MOBILE_SOCIAL_SIGN_IN_CALLBACK_PATH,
 } from "@magic-vault/shared";
 import {
@@ -12,6 +16,7 @@ import {
   PUBLIC_PATH_REDIRECTS,
 } from "@/lib/constants/nav";
 import type { LegacyMonitorRedirectProps } from "@/lib/interfaces/collections";
+import { WATCH_DISPLAY_ROUTE_PATH } from "@/lib/constants/public-cards";
 import {
   COLLECTIONS_PATH,
   collectionViewPath,
@@ -22,13 +27,11 @@ import ErrorPage from "@/app/routes/error";
 import { MarketingRoute } from "@/app/marketing-route";
 import { MARKETING_PAGE_PATHS } from "@/lib/constants/marketing-pages";
 import { RouteLoadingFallback } from "@/components/route-loading-fallback";
+import { CALIBRATE_PATH } from "@/lib/constants/calibration";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { usePiHostState } from "@/hooks/use-pi-host";
 import { useRole } from "@/hooks/use-role";
 import { useImpersonation } from "@/hooks/use-impersonation";
-import { useIsLinkedPiLocalSession } from "@/hooks/use-linked-pi-local-session";
-import { isCalibratePath } from "@/lib/calibrate-path";
-import { PiLinkSetupGate } from "@/app/pi-link-setup-gate";
 import { ScanningBlockedWhileImpersonating } from "@/components/scanning-blocked-while-impersonating";
 import {
   ALL_NAMESPACES,
@@ -58,8 +61,8 @@ import {
   MATCH_VALIDATIONS_PATH,
 } from "@/lib/constants/match-validations";
 import { PublicPageLayout } from "@/components/public-page-layout";
-import { publicLinkPageRoutes } from "@/app/public-link-routes";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { loadServerVersion } from "@/lib/server-version";
 import { runTasksOneByOneWhenIdle } from "@/lib/idle-tasks";
 import {
   IDLE_ROUTE_PRELOAD_DELAY_MS,
@@ -109,13 +112,29 @@ const RequireCollectionDialog = lazy(() =>
     default: module.RequireCollectionDialog,
   })),
 );
-const LinkedPiCalibrationShell = lazyRoute(
+const PiLinkSetupPage = lazyRoute(() => import("@/app/routes/pi-link-setup"));
+
+const WatchPage = lazyRoute(
   withNamespaces(
-    () => import("@/app/routes/linked-pi-calibration"),
-    APP_SHELL_NAMESPACES,
+    () => import("@/app/routes/watch"),
+    ["common", "scanner", "cards", "collections"],
   ),
 );
-
+const SharedStoragePage = lazyRoute(
+  withNamespaces(
+    () => import("@/app/routes/shared-storage"),
+    ["common", "storage", "cards"],
+  ),
+);
+const SharedCardPage = lazyRoute(
+  withNamespaces(() => import("@/app/routes/shared-card"), ["common", "cards"]),
+);
+const ShopCatalogPage = lazyRoute(
+  withNamespaces(
+    () => import("@/app/routes/shop-catalog"),
+    ["common", "business", "cards"],
+  ),
+);
 const OrgProfilePage = lazyRoute(
   withNamespaces(
     () => import("@/app/routes/org-profile"),
@@ -124,6 +143,9 @@ const OrgProfilePage = lazyRoute(
 );
 const NotFoundPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/not-found"), ["common", "landing"]),
+);
+const LinkNotFoundPage = lazyRoute(
+  withNamespaces(() => import("@/app/routes/link-not-found"), ["common"]),
 );
 const AuthPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/neon/auth"), ["common", "auth"]),
@@ -274,7 +296,7 @@ const WhatsNewPage = lazyRoute(() => import("@/app/routes/app/whats-new"));
 const MachinesPage = lazyRoute(
   withNamespaces(
     () => import("@/app/routes/app/machines"),
-    ["common", "machines", "scanner", "settings", "cards"],
+    ["common", "machines", "scanner"],
   ),
 );
 const PhoneCameraPage = lazyRoute(() => import("@/app/routes/app/phone-camera"));
@@ -295,7 +317,7 @@ const SettingsGeneralPage = lazyRoute(
   () => import("@/app/routes/app/settings/general"),
 );
 const SettingsOrganizationPage = lazyRoute(
-  withNamespaces(() => import("@/app/routes/app/settings/organization"), ["org-profile"]),
+  () => import("@/app/routes/app/settings/organization"),
 );
 const SettingsBillingPage = lazyRoute(
   () => import("@/app/routes/app/settings/billing"),
@@ -348,9 +370,7 @@ const AccountPage = lazyRoute(
 const HealthPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/health"), ["games", "health"]),
 );
-const SortersPage = lazyRoute(
-  withNamespaces(() => import("@/app/routes/app/sorters"), ["machines", "settings", "cards"]),
-);
+const SortersPage = lazyRoute(() => import("@/app/routes/app/sorters"));
 const StoragePage = lazyRoute(loadStoragePage);
 const TradesPage = lazyRoute(() => import("@/app/routes/app/trades"));
 const InPersonTradePage = lazyRoute(
@@ -402,17 +422,15 @@ const IntakeReceiptPage = lazyRoute(
 
 function AppChunkPreloader() {
   const isMobile = useIsMobile();
-  const isLinkedPiLocalSession = useIsLinkedPiLocalSession();
   const isInApp = useLocation().pathname.startsWith("/app");
   useEffect(() => {
-    if (isLinkedPiLocalSession) return;
     const ignoreFailure = () => {};
     loadAuthGuard().catch(ignoreFailure);
     loadAppLayout().catch(ignoreFailure);
     loadHomePage().catch(ignoreFailure);
-  }, [isLinkedPiLocalSession]);
+  }, []);
   useEffect(() => {
-    if (!isInApp || isLinkedPiLocalSession) return;
+    if (!isInApp) return;
     let cancelIdlePreload = () => {};
     const delayHandle = setTimeout(() => {
       cancelIdlePreload = runTasksOneByOneWhenIdle(
@@ -431,7 +449,7 @@ function AppChunkPreloader() {
       clearTimeout(delayHandle);
       cancelIdlePreload();
     };
-  }, [isInApp, isMobile, isLinkedPiLocalSession]);
+  }, [isInApp, isMobile]);
   return null;
 }
 
@@ -459,13 +477,37 @@ function DesktopOrPiHostGuard() {
   const isMobile = useIsMobile();
   const { pathname } = useLocation();
   const { piHost, settled } = usePiHostState();
-  const onCalibrate = isCalibratePath(pathname);
+  const onCalibrate =
+    pathname === CALIBRATE_PATH || pathname.startsWith(`${CALIBRATE_PATH}/`);
   const onScanner = pathname === "/app" || pathname.startsWith("/app/cards/");
   const piPage = onCalibrate || onScanner;
   if (!isMobile) return <Outlet />;
   if (piPage && !settled) return null;
   if (piPage && piHost) return <Outlet />;
   return <Navigate to={HOME_PATH} replace />;
+}
+
+function PiLinkSetupGate() {
+  const { pathname } = useLocation();
+  const [piLinked, setPiLinked] = useState<boolean | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void loadServerVersion().then((serverVersion) => {
+      if (!cancelled) setPiLinked(serverVersion?.piLinked === true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  if (piLinked === null) return null;
+  if (!piLinked) return <Outlet />;
+  if (pathname !== MARKETING_PAGE_PATHS.home)
+    return <Navigate to={MARKETING_PAGE_PATHS.home} replace />;
+  return (
+    <Suspense fallback={null}>
+      <PiLinkSetupPage />
+    </Suspense>
+  );
 }
 
 function MonitorIndexRedirect() {
@@ -497,15 +539,7 @@ function LegacyIntakeReceiptRedirect() {
   return <Navigate to={`${intakeReceiptPath(guid ?? "")}${search}`} replace />;
 }
 
-function AppLayoutOrLinkedPiCalibrationShell() {
-  const isLinkedPiLocalSession = useIsLinkedPiLocalSession();
-  if (isLinkedPiLocalSession) return <LinkedPiCalibrationShell />;
-  return <AppLayout />;
-}
-
 function RequireCollectionGuard() {
-  const isLinkedPiLocalSession = useIsLinkedPiLocalSession();
-  if (isLinkedPiLocalSession) return <Outlet />;
   return (
     <>
       <Suspense fallback={null}>
@@ -573,7 +607,32 @@ export const routes: RouteObject[] = [
       ...(SERVED_FROM_PI_BUNDLE ? piHostHomeRoutes : marketingPageRoutes),
       {
         element: <PublicPageLayout />,
-        children: publicLinkPageRoutes,
+        children: [
+          {
+            path: "/watch/:collectionGuid",
+            element: <WatchPage />,
+          },
+          {
+            path: WATCH_DISPLAY_ROUTE_PATH,
+            element: <WatchPage />,
+          },
+          {
+            path: `${SHARED_STORAGE_PATH_PREFIX}/:locationGuid`,
+            element: <SharedStoragePage />,
+          },
+          {
+            path: `${SHARED_CARD_PATH_PREFIX}/:scanGuid`,
+            element: <SharedCardPage />,
+          },
+          {
+            path: `${SHOP_CATALOG_PATH_PREFIX}/:catalogGuid`,
+            element: <ShopCatalogPage />,
+          },
+          {
+            path: SHORT_LINK_NOT_FOUND_PATH,
+            element: <LinkNotFoundPage />,
+          },
+        ],
       },
       {
         path: ORG_PROFILE_ROUTE_PATH,
@@ -641,7 +700,7 @@ export const routes: RouteObject[] = [
               ),
           },
           {
-            element: <AppLayoutOrLinkedPiCalibrationShell />,
+            element: <AppLayout />,
             children: [
               {
                 element: <DesktopOrPiHostGuard />,

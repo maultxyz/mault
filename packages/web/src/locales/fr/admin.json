@@ -443,7 +443,7 @@
       },
       "fleetHealth": {
         "label": "Santé du parc",
-        "description": "Le panneau de santé de la page Trieuses : état, cartes triées et historique des alertes. Les alertes de bourrage et de déconnexion restent enregistrées et envoyées dans tous les cas."
+        "description": "Le panneau de santé de la page Trieuses : état, cartes depuis le dernier entretien, historique des alertes et intervalles d'entretien. Les alertes de bourrage et de déconnexion restent enregistrées et envoyées dans tous les cas."
       },
       "longShareLinks": {
         "label": "Liens de suivi plus longs",
@@ -783,51 +783,6 @@
       }
     }
   },
-  "dataSections": {
-    "heading": "Données et stockage",
-    "description": "Désactivez les parties de l'app dont ce serveur n'a pas besoin pour enregistrer moins de données dans la base. Utile avec les petites offres de base de données comme l'offre gratuite de Neon. Une section désactivée n'enregistre plus de nouvelles données et est masquée sur le web et dans l'app mobile. Les données déjà enregistrées restent jusqu'à ce que vous les supprimiez.",
-    "clearStarted": "Suppression des données enregistrées. Elle se fait en arrière-plan et peut prendre quelques minutes.",
-    "clearFailed": "Impossible de lancer la suppression des données enregistrées.",
-    "clearConfirmLabel": "Supprimer",
-    "sections": {
-      "scanPhotos": {
-        "label": "Photos de scan",
-        "description": "Conserve la photo de chaque carte scannée, recto et verso, pour vérifier les scans. Sans stockage d'objets, ces photos sont enregistrées dans la base et occupent le plus de place. Désactivé, les cartes affichent leur image du catalogue et les scans non reconnus n'ont pas de photo.",
-        "clear": "Supprimer les photos de scan enregistrées",
-        "clearConfirm": "Toutes les photos de scan enregistrées sont supprimées, y compris celles des scans non reconnus. Cette action est irréversible."
-      },
-      "scanDiagnostics": {
-        "label": "Diagnostics de scan",
-        "description": "Conserve les détails techniques de l'identification de chaque carte, pour dépanner la reconnaissance. Désactivé, les nouveaux scans n'ont pas de diagnostics.",
-        "clear": "Supprimer les diagnostics enregistrés",
-        "clearConfirm": "Les diagnostics sont retirés de tous les scans enregistrés. Cette action est irréversible."
-      },
-      "changeHistory": {
-        "label": "Historique des modifications",
-        "description": "Journalise les modifications des cartes, des préréglages, de l'étalonnage et de l'activité commerciale, avec les vues d'historique et les restaurations. Désactivé, les vues d'historique, l'activité des cartes et le rapport du personnel sont masqués. Les changements de prix issus d'une réévaluation restent enregistrés pour pouvoir l'annuler.",
-        "clear": "Supprimer l'historique des modifications enregistré",
-        "clearConfirm": "L'historique des modifications de toutes les organisations est supprimé, sauf les changements de prix issus d'une réévaluation. Cette action est irréversible."
-      },
-      "priceHistory": {
-        "label": "Historique des prix",
-        "description": "Enregistre chaque jour le prix du marché de chaque carte pour les graphiques et l'évolution des prix. Désactivé, les graphiques de prix sont masqués et les prix actuels continuent d'être mis à jour.",
-        "clear": "Supprimer l'historique des prix enregistré",
-        "clearConfirm": "Tous les prix quotidiens enregistrés sont supprimés. Les prix actuels sont conservés. Cette action est irréversible."
-      },
-      "scanStats": {
-        "label": "Statistiques de scan",
-        "description": "Conserve un enregistrement par scan pour le rapport du personnel, les classements et les indicateurs d'administration. Désactivé, le rapport du personnel est masqué. Les limites de scan continuent de fonctionner.",
-        "clear": "Supprimer les statistiques de scan enregistrées",
-        "clearConfirm": "Tous les enregistrements par scan sont supprimés, les classements et indicateurs d'administration repartent de zéro. Cette action est irréversible."
-      },
-      "restorableDeletes": {
-        "label": "Suppression réversible",
-        "description": "Conserve les éléments supprimés pendant une semaine pour que l'équipe puisse les restaurer. Désactivé, les éléments supprimés sont effacés définitivement environ 30 secondes après leur suppression.",
-        "clear": "Effacer les éléments supprimés maintenant",
-        "clearConfirm": "Tout ce qui a été supprimé la semaine dernière est effacé définitivement et ne peut plus être restauré. Cette action est irréversible."
-      }
-    }
-  },
   "featureHighlights": {
     "heading": "Nouveautés",
     "description": "Présentations de fonctionnalités affichées à chaque personne après la connexion : une carte sur ordinateur, une feuille sur téléphone. Les nouveautés de version sont livrées avec l'app et n'apparaissent pas ici.",
@@ -1068,10 +1023,6 @@
         "name": "Règles d’exemplaires dans la collection",
         "description": "Ajoute aux règles de tri des conditions sur le nombre d’exemplaires d’une carte déjà présents dans la collection (même impression ou même nom), pour envoyer les exemplaires en trop dans un autre bac. Fonctionne sur le web, dans l’application mobile et sur les hôtes Raspberry Pi."
       },
-      "collectorNumberRules": {
-        "name": "Règles de numéro de collection pour tous les jeux",
-        "description": "Propose la condition de règle de tri Numéro de collection (numérique) pour chaque jeu avec des numéros de collection, pas seulement Magic. Une règle de 1 à 5 peut ainsi envoyer Yu-Gi-Oh! EN001 à EN005 ou Pokémon 1 à 5 dans un même bac. Fonctionne sur le web, dans l’application mobile et sur les hôtes Raspberry Pi."
-      },
       "orderSort": {
         "name": "Tri par RI TCGplayer",
         "description": "Un mode de tri qui importe le CSV du bordereau d'une RI TCGplayer Direct et répartit les sections choisies dans les bacs dans l'ordre de la RI, avec des passages de rechargement, un arrêt pour les cartes absentes de la RI et la liste de ce qui manque. Web ordinateur et mobile, l'application mobile et l'hôte Pi."
@@ -1083,82 +1034,6 @@
       "duplicatesSort": {
         "name": "Trier par doublons",
         "description": "Le menu de tri des grilles de collection gagne Doublons, qui classe les cartes selon le nombre d'exemplaires partageant la même impression, la même finition, le même tampon, le même état et la même langue (le nombre affiché sur une tuile groupée), compté dans la recherche et les filtres en cours. Les cartes au même nombre sont classées par nom. Web sur ordinateur et mobile ainsi que l'application mobile ; les listes de rangement ne sont pas incluses."
-      },
-      "linkedPiDevices": {
-        "name": "Pi liés dans Machines",
-        "description": "Un Raspberry Pi lié à mault.xyz apparaît sur la page Machines pendant qu'il exécute un scan, avec sa caméra, sa progression, le remplissage des bacs, la pause, la reprise et l'arrêt d'urgence. Fonctionne même si aucun navigateur n'a le scanner ouvert. Web sur ordinateur et mobile ainsi que l'application mobile. Organisations uniquement : l'étape Équipe n'affiche rien, ajoutez une organisation de l'équipe pour tester."
-      },
-      "linkedPiCameraCalibration": {
-        "name": "Calibrage de la caméra des Pi liés",
-        "description": "Dans Calibrer > Caméra, un trieur piloté par un Raspberry Pi lié affiche la caméra de ce Pi, et la mise au point et le zoom changent sur le Pi. Web sur ordinateur et application de bureau ; le Pi doit être mis à jour. Organisations uniquement : l'étape équipe n'affiche rien, ajoutez une organisation de l'équipe pour tester."
-      },
-      "linkedPiLocalCalibration": {
-        "name": "Calibrer depuis la page du Pi",
-        "description": "La page web d'un Raspberry Pi lié propose les pages de calibrage à toute personne sur son réseau, sans connexion. Les modifications sont enregistrées dans l'organisation sur mault.xyz et attribuées au Pi dans l'historique. Organisations uniquement : l'étape équipe n'affiche rien, ajoutez une organisation de l'équipe pour tester."
-      },
-      "gameSortCollections": {
-        "name": "Collections triées par jeu",
-        "description": "Ajoute un type de collection Tous les jeux qui trie seulement les cartes par jeu dans les bacs, sur l'application web et l'application mobile, sans les identifier ni les enregistrer."
-      },
-      "cardBackDetection": {
-        "name": "Détection du dos des cartes",
-        "description": "Reconnaît les cartes face cachée grâce aux photos de dos que l'équipe importe pour chaque jeu, afin qu'elles sautent la recherche complète et la lecture du texte et soient aussitôt marquées non reconnues, sur l'application web, l'application mobile et les hôtes Raspberry Pi."
-      },
-      "cardLanguageRules": {
-        "name": "Règles de tri par langue",
-        "description": "Ajoute une condition Langue aux règles de tri, pour envoyer les cartes dans un bac par langue (par exemple anglais, français et japonais). La langue vient de la carte reconnue, donc la collection doit avoir Reconnaître les cartes dans toutes les langues activé. Fonctionne sur l'application web, l'application mobile et les hôtes Raspberry Pi."
-      },
-      "dataSectionSwitches": {
-        "name": "Interrupteurs des données et du stockage",
-        "description": "Ajoute une section Données et stockage à la page d'administration Paramètres de l'app (web sur ordinateur). Les admins peuvent y désactiver les photos de scan, les diagnostics de scan, l'historique des modifications, l'historique des prix, les statistiques de scan ou la suppression réversible pour tout le serveur afin d'économiser l'espace de la base de données. Tant que ce flag est désactivé, toutes les sections restent actives."
-      },
-      "orgDomains": {
-        "name": "Domaines de profil",
-        "description": "Ajoute une section Domaines aux paramètres de la page de profil (web et app). Chaque organisation avec une page de profil publiée obtient une adresse comme nom.maultsorter.com ; les organisations Business peuvent aussi connecter leur propre domaine avec un enregistrement CNAME (hébergé uniquement, nécessite ORG_DOMAINS_ROOT_HOSTNAME, et Cloudflare for SaaS pour les domaines personnalisés). Les sous-domaines et domaines personnalisés ne répondent que pour les organisations pour lesquelles ce flag est activé ; un déploiement réservé au personnel n'affiche rien publiquement."
-      },
-      "publicShareLinks": {
-        "name": "Liens de partage publics",
-        "description": "Un interrupteur Lien public lors de la création d'un lien de partage de collection ou d'emplacement : le lien s'ouvre à /watch/<id du lien> ou /shared/storage/<id du lien> sans jeton dans l'URL, et la révocation ou l'expiration y met quand même fin. Les liens privés (par défaut, et ceux créés par les versions de l'app sur les stores) gardent le jeton signé ?t=."
-      },
-      "phoneUnmatchedScans": {
-        "name": "Scans sans correspondance sur téléphone",
-        "description": "Sur téléphone (l'application mobile et le web mobile) : connecté à une trieuse, le scan se met en pause quand 2 cartes d'affilée n'ont pas de correspondance, pour vérifier la position de la carte, l'éclairage ou la collection avant de continuer (une carte reconnue remet le compteur à zéro). En scan à la main sans trieuse, les cartes sans correspondance sont ignorées : rien n'est enregistré ni listé, et il suffit de réessayer."
-      },
-      "desktopNativeInference": {
-        "name": "Reconnaissance native des cartes sur ordinateur",
-        "description": "Dans l’application de bureau Mault (Windows, macOS, Linux), la détection des cartes et les embeddings de reconnaissance s’exécutent directement sur l’ordinateur plutôt que dans le moteur du navigateur. C’est plusieurs fois plus rapide, cela lève la limite d’un seul trieur du moteur WASM et donne les mêmes embeddings que le serveur. Revient au moteur du navigateur si le moteur natif échoue."
-      },
-      "desktopLocalOcr": {
-        "name": "Lecture locale du texte sur ordinateur",
-        "description": "Dans l’application de bureau Mault, le texte de la carte (nom, ligne d’extension, numéro) est lu sur l’ordinateur et envoyé avec la recherche par texte, ce qui évite au serveur sa propre file de lecture du texte. Le serveur vérifie toujours le résultat et lit le texte lui-même s’il manque ou concerne un autre jeu."
-      },
-      "desktopCloseToTray": {
-        "name": "Fermer dans la zone de notification pendant le scan",
-        "description": "Dans l’application de bureau Mault, fermer la fenêtre pendant un scan en cours ou en pause la masque dans la zone de notification (barre des menus sur macOS) pour que le tri continue. Le menu propose les commandes du scanner, Afficher Mault et Quitter Mault."
-      },
-      "manapoolSync": {
-        "name": "Envois vers Mana Pool",
-        "description": "Les organisations avec Achat et vente peuvent associer un compte vendeur Mana Pool dans Réglages > API et webhooks et envoyer les cartes Magic marquées Prête à mettre en vente, et leurs ventes Mana Pool deviennent des préparations. Affiche aussi l'étiquette En vente sur Mana Pool, son filtre et ses chiffres dans l'aperçu. Le réglage Annonces sur les places de marché doit aussi être activé."
-      },
-      "marketplacePriceUpdates": {
-        "name": "Mises à jour de prix des marketplaces",
-        "description": "Ajoute à la page Prix un onglet Mises à jour de prix avec les cartes dont le prix de vente a changé depuis le dernier envoi à leurs marketplaces, un bouton Mettre à jour les prix pour les marketplaces que Mault peut mettre à jour directement, et une tâche dans l'aperçu Achat et vente qui les compte. Nécessite aussi les annonces marketplace."
-      },
-      "deprecatedRuleFields": {
-        "name": "Champs de règle obsolètes",
-        "description": "Ajoute une option Obsolète aux champs de jeu (éditeur de jeux admin, web et app). Les champs obsolètes disparaissent du choix de champ dans les règles de tri, donc les nouvelles conditions ne peuvent pas les utiliser, tandis que les règles qui en utilisent déjà un continuent de fonctionner et affichent une note invitant à choisir un autre champ. Utile pour des champs comme un Prix (USD) du catalogue qui ignore la finition scannée."
-      },
-      "piQuickSetup": {
-        "name": "Configuration rapide du Raspberry Pi",
-        "description": "Ajoute Configurer un Raspberry Pi dans Paramètres, Raspberry Pis (web et application). Mault crée un code de configuration à usage unique et un fichier de configuration avec les informations Wi-Fi pour la carte SD : un nouveau Pi rejoint le réseau et s'associe tout seul à l'organisation, sans code d'association. Le code de configuration peut aussi être saisi sur le réseau Wi-Fi Mault-Setup qu'une carte ouvre quand elle démarre sans réseau."
-      },
-      "sorterHub": {
-        "name": "Espace Raspberry Pi",
-        "description": "Les Raspberry Pi liés apparaissent en tuiles sur Trieuses et en pages sur Machines, avec caméra, bacs, commandes et Lancer un tri, plus des lignes sur l'accueil pendant qu'un Pi trie."
-      },
-      "sortersPage": {
-        "name": "Page Trieuses",
-        "description": "La page Trieuses affiche d'abord les trieuses qui ont besoin de vous, avec ce qu'il faut faire, montre le préréglage, le nombre de cartes du tri, la vitesse et les bacs presque pleins de chaque trieuse, liste les trieuses non connectées de façon compacte avec Connecter et ajoute une entrée Trieuses dans la barre latérale. Machines affiche aussi d'abord les trieuses qui ont besoin de vous."
       }
     }
   },

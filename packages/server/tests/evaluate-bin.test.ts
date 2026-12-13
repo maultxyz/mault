@@ -16,7 +16,6 @@ import {
   REPACK_UNIQUE_BY_NAME,
   REPACK_UNIQUE_BY_PRINTING,
   SCAN_RULE_COLLECTOR_NUMBER_FIELD,
-  SCAN_RULE_LANGUAGE_FIELD,
   sortOverrideBins,
   toRuleCard,
   type BinCondition,
@@ -25,15 +24,8 @@ import {
   type ConditionOperator,
   type FieldMeta,
   type RepackSlot,
-  withCardLanguageRuleField,
-  withCollectorNumberRuleFieldWhenReleased,
   withScanRuleFields,
   withStoredMissingCountsAsZero,
-  withStoredRuleFieldDeprecation,
-  withoutRuleFieldDeprecation,
-  offeredRuleFields,
-  ruleBuilderFields,
-  createDefaultRuleCondition,
 } from "@magic-vault/shared";
 
 const fields: FieldMeta[] = [
@@ -128,40 +120,6 @@ test("game edits keep the stored missingCountsAsZero when a client omits it or t
   assert.equal(withStoredMissingCountsAsZero(turnedOff, stored, {}, false)[0].missingCountsAsZero, true);
   assert.equal(withStoredMissingCountsAsZero(stored, [], {}, false)[0].missingCountsAsZero, undefined);
   assert.equal("missingCountsAsZero" in withStoredMissingCountsAsZero(asText, stored, {}, true)[0], false);
-});
-
-test("game edits keep a deprecated field deprecated when a client omits it or the flag is off", () => {
-  const stored = [buildFieldDefinition({ field: "price", label: "Price (USD)", type: "numeric", path: "prices.usd", isDeprecated: true })];
-  const fromOldClient = [buildFieldDefinition({ field: "price_usd", label: "Price (USD)", type: "numeric", path: "prices.usd" })];
-  const restored = [buildFieldDefinition({ field: "price", label: "Price (USD)", type: "numeric", path: "prices.usd", isDeprecated: false })];
-
-  assert.equal(withStoredRuleFieldDeprecation(fromOldClient, stored, { price: "price_usd" }, true)[0].isDeprecated, true);
-  assert.equal("isDeprecated" in withStoredRuleFieldDeprecation(restored, stored, {}, true)[0], false);
-  assert.equal(withStoredRuleFieldDeprecation(restored, stored, {}, false)[0].isDeprecated, true);
-  assert.equal("isDeprecated" in withStoredRuleFieldDeprecation(stored, [], {}, false)[0], false);
-});
-
-test("deprecated fields stay out of new rules but remain on conditions that use them", () => {
-  const definitions = [
-    buildFieldDefinition({ field: "price", label: "A price", type: "numeric", path: "prices.usd", isDeprecated: true }),
-    buildFieldDefinition({ field: "hp", label: "HP", type: "numeric", path: "hp" }),
-  ];
-  const fieldKeys = (list: FieldMeta[]) => list.map((definition) => definition.field);
-  const builderKeys = (current?: string) => {
-    const { suggested, others } = ruleBuilderFields(definitions, current);
-    return fieldKeys([...suggested, ...others]);
-  };
-
-  assert.deepEqual(fieldKeys(offeredRuleFields(definitions)), ["hp"]);
-  assert.deepEqual(fieldKeys(offeredRuleFields(definitions, "price")), ["price", "hp"]);
-  assert.deepEqual(builderKeys(), ["hp"]);
-  assert.deepEqual(builderKeys("price"), ["price", "hp"]);
-  assert.equal(createDefaultRuleCondition(definitions, () => "id")?.field, "hp");
-  assert.deepEqual(fieldKeys(offeredRuleFields(withoutRuleFieldDeprecation(definitions))), ["price", "hp"]);
-  assert.equal(
-    evaluateCondition({ prices: { usd: 0.1 } }, { id: "c", field: "price", operator: "lt", value: 0.2 }, definitions),
-    true,
-  );
 });
 
 test("numeric rules compare ISO release dates by day, not by year", () => {
@@ -641,39 +599,13 @@ test("overflow: the catch-all can overflow too", () => {
 
 const mtgRuleFields = withScanRuleFields(fields, [], "mtg");
 
-test("the numeric collector number field is added for every game with collector numbers", () => {
+test("the numeric collector number field is only added for Magic", () => {
   const hasField = (gameKey?: string | null) =>
     withScanRuleFields(fields, [], gameKey).some((f) => f.field === SCAN_RULE_COLLECTOR_NUMBER_FIELD);
   assert.equal(hasField("mtg"), true);
-  assert.equal(hasField("pokemon"), true);
-  assert.equal(hasField("yugioh"), true);
-  assert.equal(hasField("sorcery"), false);
+  assert.equal(hasField("pokemon"), false);
   assert.equal(hasField(null), false);
   assert.equal(hasField(), false);
-});
-
-test("rule editors offer the collector number field beyond Magic only once it is released", () => {
-  const offers = (gameKey: string, isReleasedForEveryGame: boolean) =>
-    withCollectorNumberRuleFieldWhenReleased(
-      withScanRuleFields(fields, [], gameKey),
-      gameKey,
-      isReleasedForEveryGame,
-    ).some((f) => f.field === SCAN_RULE_COLLECTOR_NUMBER_FIELD);
-  assert.equal(offers("mtg", false), true);
-  assert.equal(offers("yugioh", false), false);
-  assert.equal(offers("yugioh", true), true);
-});
-
-test("a 1 to 5 collector number rule sends Yu-Gi-Oh! EN001 to EN005 to one bin", () => {
-  const yugiohRuleFields = withScanRuleFields(fields, [], "yugioh");
-  const firstFive = bin(1, [
-    { id: "from", field: SCAN_RULE_COLLECTOR_NUMBER_FIELD, operator: "gte", value: 1 },
-    { id: "to", field: SCAN_RULE_COLLECTOR_NUMBER_FIELD, operator: "lte", value: 5 },
-  ]);
-  const route = (collectorNumber: string) =>
-    evaluateCardBin(toRuleCard({ collectorNumber }, {}), [firstFive, catchAll], yugiohRuleFields);
-  for (const number of ["EN001", "EN003", "EN005"]) assert.equal(route(number), firstFive, number);
-  for (const number of ["EN006", "EN105"]) assert.equal(route(number), catchAll, number);
 });
 
 test("collector numbers are read as their last run of digits", () => {
@@ -707,25 +639,6 @@ test("collector number rules compare numerically", () => {
   assert.equal(route("2XM-1", [from100, catchAll]), catchAll);
   assert.equal(route("144a", [exactly144, catchAll]), exactly144);
   assert.equal(route("145", [exactly144, catchAll]), catchAll);
-});
-
-test("language rules route by the matched card's language", () => {
-  const languageFields = withCardLanguageRuleField(mtgRuleFields, { gameLanguages: ["en", "fr", "ja"] });
-  const languageField = languageFields.find((f) => f.field === SCAN_RULE_LANGUAGE_FIELD);
-  assert.deepEqual(languageField?.options?.map((option) => option.value), ["en", "fr", "ja"]);
-  assert.equal(withCardLanguageRuleField(languageFields).length, languageFields.length);
-
-  const french = bin(1, [{ id: "lang", field: SCAN_RULE_LANGUAGE_FIELD, operator: "in", value: ["fr"] }]);
-  const asian = bin(2, [{ id: "lang", field: SCAN_RULE_LANGUAGE_FIELD, operator: "in", value: ["ja", "ko"] }]);
-  const notEnglish = bin(3, [{ id: "lang", field: SCAN_RULE_LANGUAGE_FIELD, operator: "not_in", value: ["en"] }]);
-  const route = (lang: string | undefined, binConfigs: BinConfig[]) =>
-    evaluateCardBin(toRuleCard({ lang }, {}), binConfigs, languageFields);
-  assert.equal(route("fr", [french, asian, catchAll]), french);
-  assert.equal(route("ko", [french, asian, catchAll]), asian);
-  assert.equal(route("en", [french, asian, catchAll]), catchAll);
-  assert.equal(route(undefined, [french, asian, catchAll]), catchAll);
-  assert.equal(route("de", [notEnglish, catchAll]), notEnglish);
-  assert.equal(route("en", [notEnglish, catchAll]), catchAll);
 });
 
 test("boolean fields read true, false and unknown from booleans, numbers and text", () => {

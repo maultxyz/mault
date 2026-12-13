@@ -5,23 +5,15 @@
 # Raspberry Pi Imager doesn't offer OS customisation for custom images, so this
 # file is how an image owner gets a login. Applied passwords are erased from
 # the file and a Status line records the result, readable from any computer.
-# hosting= is read once by setup.sh on first boot (--print-hosting). A
-# setup_code= from Mault is handed to the service in /var/lib/mault-system,
-# where the linked runtime redeems it to link the board without a link code.
-# setup-hotspot.py imports this file to apply what the setup hotspot collects.
+# hosting= is read once by setup.sh on first boot (--print-hosting).
 import datetime
-import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 DEFAULT_PATH = Path("/boot/firmware/mault-config.txt")
-SETUP_CODE_PATH = Path("/var/lib/mault-system/setup-code")
-SECRET_KEYS = ("password", "wifi_password", "setup_code")
-SETUP_CODE_PATTERN = re.compile(r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{12}")
-WIFI_PASSWORD_MIN_LENGTH = 8
-WIFI_PASSWORD_MAX_LENGTH = 64
+SECRET_KEYS = ("password", "wifi_password")
 USERNAME_PATTERN = re.compile(r"[a-z][a-z0-9_-]{0,31}")
 COUNTRY_PATTERN = re.compile(r"[A-Z]{2}")
 RESERVED_USERNAMES = {"root", "mault-service"}
@@ -40,10 +32,6 @@ def read_settings(text):
         if match:
             settings[match[1]] = match[2].strip()
     return settings
-
-
-def normalize_setup_code(value):
-    return re.sub(r"[\s-]", "", value.upper())
 
 
 def hosting_choice(settings):
@@ -104,22 +92,14 @@ def validate(settings, uid_of=user_uid):
         errors.append("hosting must be mault.xyz or self")
     if settings.get("ssh", "no").lower() not in ("yes", "no", ""):
         errors.append("ssh must be yes or no")
-    errors.extend(wifi_errors(settings.get("wifi_name", ""), settings.get("wifi_password", ""),
-                              settings.get("wifi_country", "")))
-    setup_code = settings.get("setup_code", "")
-    if setup_code and not SETUP_CODE_PATTERN.fullmatch(normalize_setup_code(setup_code)):
-        errors.append("setup_code must be the 12-character code from Mault")
-    return errors
-
-
-def wifi_errors(name, password, country, allows_open_network=False):
-    errors = []
-    if password and not name:
+    wifi_name = settings.get("wifi_name", "")
+    wifi_password = settings.get("wifi_password", "")
+    if wifi_password and not wifi_name:
         errors.append("wifi_password is set but wifi_name is empty")
-    if name and (password or allows_open_network):
-        if password and not WIFI_PASSWORD_MIN_LENGTH <= len(password) <= WIFI_PASSWORD_MAX_LENGTH:
-            errors.append(f"wifi_password must be {WIFI_PASSWORD_MIN_LENGTH} to {WIFI_PASSWORD_MAX_LENGTH} characters")
-        if not COUNTRY_PATTERN.fullmatch(country.upper()):
+    if wifi_name and wifi_password:
+        if not 8 <= len(wifi_password) <= 63:
+            errors.append("wifi_password must be 8 to 63 characters")
+        if not COUNTRY_PATTERN.fullmatch(settings.get("wifi_country", "").upper()):
             errors.append("wifi_country must be a two-letter country code")
     return errors
 
@@ -138,25 +118,14 @@ def apply_ssh(run):
     run(["systemctl", "start", "--no-block", "ssh"])
 
 
-def apply_wifi(name, password, country, run, wait_seconds=20):
+def apply_wifi(name, password, country, run):
     run(["raspi-config", "nonint", "do_wifi_country", country], check=False)
     run(["rfkill", "unblock", "wifi"], check=False)
     run(["nmcli", "connection", "delete", WIFI_CONNECTION_NAME], check=False)
-    security = ["wifi-sec.key-mgmt", "wpa-psk", "wifi-sec.psk", password] if password else []
     run(["nmcli", "connection", "add", "type", "wifi", "con-name", WIFI_CONNECTION_NAME,
-         "ifname", "wlan0", "ssid", name, *security, "connection.autoconnect", "yes"])
-    return run(["nmcli", "--wait", str(wait_seconds), "connection", "up", WIFI_CONNECTION_NAME], check=False)
-
-
-def write_setup_code(code, path=SETUP_CODE_PATH):
-    temporary = path.with_name(path.name + ".tmp")
-    previous_umask = os.umask(0o027)
-    try:
-        temporary.write_text(normalize_setup_code(code) + "\n", encoding="utf-8")
-        os.chmod(temporary, 0o640)
-        os.replace(temporary, path)
-    finally:
-        os.umask(previous_umask)
+         "ifname", "wlan0", "ssid", name, "wifi-sec.key-mgmt", "wpa-psk", "wifi-sec.psk", password,
+         "connection.autoconnect", "yes"])
+    run(["nmcli", "--wait", "20", "connection", "up", WIFI_CONNECTION_NAME], check=False)
 
 
 def system_run(arguments, input=None, check=True):
@@ -164,7 +133,7 @@ def system_run(arguments, input=None, check=True):
                           stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 
 
-def apply(settings, run=system_run, uid_of=user_uid, groups_of=existing_groups, save_setup_code=write_setup_code):
+def apply(settings, run=system_run, uid_of=user_uid, groups_of=existing_groups):
     errors = validate(settings, uid_of)
     if errors:
         return "error: " + "; ".join(errors)
@@ -177,10 +146,6 @@ def apply(settings, run=system_run, uid_of=user_uid, groups_of=existing_groups, 
     if settings.get("ssh", "no").lower() == "yes":
         apply_ssh(run)
         applied.append("SSH on")
-    setup_code = settings.get("setup_code", "")
-    if setup_code:
-        save_setup_code(setup_code)
-        applied.append("setup code saved")
     wifi_name = settings.get("wifi_name", "")
     wifi_password = settings.get("wifi_password", "")
     if wifi_name and wifi_password:
@@ -189,14 +154,12 @@ def apply(settings, run=system_run, uid_of=user_uid, groups_of=existing_groups, 
     return "applied " + ", ".join(applied) if applied else None
 
 
-def main(path, run=system_run, uid_of=user_uid, groups_of=existing_groups, save_setup_code=write_setup_code):
+def main(path, run=system_run, uid_of=user_uid, groups_of=existing_groups):
     if not path.is_file():
         return 0
     text = path.read_text(encoding="utf-8-sig")
     try:
-        result = apply(read_settings(text), run, uid_of, groups_of, save_setup_code)
-    except OSError as error:
-        result = f"error: {error.strerror or error}"
+        result = apply(read_settings(text), run, uid_of, groups_of)
     except subprocess.CalledProcessError as error:
         result = f"error: {' '.join(error.cmd[:2])} failed ({(error.stderr or '').strip()[:200]})"
     if result is None:

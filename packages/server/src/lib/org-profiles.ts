@@ -3,7 +3,6 @@ import {
   ORG_PROFILE_SHOWCASE_CARDS_MAX,
   buildShopCatalogLinkUrl,
   orgProfilePath,
-  shopCatalogPath,
   type OrgProfile,
   type OrgProfileInput,
   type OrgProfileSettings,
@@ -24,13 +23,6 @@ import type {
   OrgProfileShowcaseRows,
   PublishedOrgProfile,
 } from "./interfaces/org-profiles";
-import {
-  forgetOrgStorefrontHosts,
-  loadOrgPublicSite,
-  orgProfilePublicUrl,
-  orgShopCatalogPublicPath,
-  orgShopCatalogPublicUrl,
-} from "./org-domains";
 import { orgHasFeature } from "./plan-config";
 import { loadOrgPricing } from "./price-source";
 import { loadPublicCardGames, loadPublicCardPage } from "./public-card-browse";
@@ -41,6 +33,7 @@ import {
   findShortLinkTargetPath,
   listCustomShortLinks,
   registerShortLinks,
+  shortLinkUrlFor,
   shortLinksEnabled,
 } from "./shortener-client";
 import { integerArraySql, uuidArraySql } from "./sql-arrays";
@@ -61,7 +54,6 @@ export const orgProfileReadsCache = createTtlCache<unknown>({
 export function forgetOrgProfile(handle: string): void {
   publishedOrgProfiles.deleteWhere((key) => key === handle);
   orgProfileReadsCache.deleteWhere((key) => key.startsWith(`${handle}|`));
-  forgetOrgStorefrontHosts();
 }
 
 export function orgProfileShortTarget(handle: string): ShortenerLink {
@@ -203,22 +195,18 @@ async function loadPublicProfileShopCatalogs(
   shopCatalogIds: number[],
 ): Promise<PublicOrgProfileShopCatalog[]> {
   if (shopCatalogIds.length === 0) return [];
-  const publicSite = await loadOrgPublicSite(tx, orgId);
   const rowsById = new Map((await loadOrgShopCatalogRows(tx, orgId)).map((row) => [row.id, row]));
   const catalogs: PublicOrgProfileShopCatalog[] = [];
   for (const id of shopCatalogIds) {
     const row = rowsById.get(id);
     if (!row) continue;
-    const linkToken = row.isPublic
-      ? null
-      : await shopCatalogLinkToken(row.guid, row.orgId, row.shareLinkVersion);
-    const catalogPath = shopCatalogPath(row.guid, linkToken);
-    const path = orgShopCatalogPublicPath(publicSite, row.id, catalogPath);
     const url = buildShopCatalogLinkUrl(getWebUrl(), {
       guid: row.guid,
       isPublic: row.isPublic,
-      linkToken,
-      shortUrl: orgShopCatalogPublicUrl(publicSite, row.id, row.shortCode, catalogPath),
+      linkToken: row.isPublic
+        ? null
+        : await shopCatalogLinkToken(row.guid, row.orgId, row.shareLinkVersion),
+      shortUrl: shortLinkUrlFor(row.shortCode),
     });
     if (!url) continue;
     const sources = await loadShopCatalogSources(
@@ -238,7 +226,7 @@ async function loadPublicProfileShopCatalogs(
         showsScans: row.showsScans,
       }),
     );
-    catalogs.push({ name: row.name, url, path, cardCount, games });
+    catalogs.push({ name: row.name, url, cardCount, games });
   }
   return catalogs;
 }
@@ -286,9 +274,7 @@ export async function toOrgProfile(tx: Transaction, row: OrgProfileRow): Promise
     }),
     showsPrices: row.showsPrices,
     isPublished: row.isPublished,
-    shortUrl: row.isPublished
-      ? orgProfilePublicUrl(await loadOrgPublicSite(tx, row.orgId), row.handle)
-      : null,
+    shortUrl: row.isPublished ? shortLinkUrlFor(row.handle) : null,
     updatedAt: row.updatedAt.toISOString(),
   };
 }

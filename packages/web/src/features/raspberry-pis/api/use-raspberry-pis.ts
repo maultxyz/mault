@@ -4,7 +4,6 @@ import type { RaspberryPiList, RaspberryPiScanRequest } from "@/lib/interfaces/r
 import { toast } from "@/lib/toast";
 import {
   applyPiHostStatusEvent,
-  isUnknownPiHostStatusEvent,
   PI_HOST_STATUS_EVENT,
   type PiHostClaimFormValues,
   type PiHostStatusEvent,
@@ -14,13 +13,12 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import {
   claimRaspberryPi,
-  createRaspberryPiSetupCode,
   raspberryPisQueryOptions,
   removeRaspberryPi,
   renameRaspberryPi,
   runRaspberryPiScanAction,
-  startRaspberryPiScan,
   updateRaspberryPiScanSettings,
+  startRaspberryPiScan,
   stopRaspberryPiScan,
   updateRaspberryPi,
 } from "./raspberry-pis";
@@ -42,11 +40,6 @@ export function useLiveRaspberryPiList(enabled = true) {
     const queryKey = raspberryPisQueryOptions(orgId).queryKey;
     const applyStatus = (message: Event) => {
       const event = JSON.parse((message as MessageEvent).data) as PiHostStatusEvent;
-      const current = queryClient.getQueryData<RaspberryPiList>(queryKey);
-      if (current && isUnknownPiHostStatusEvent(current.hosts, event)) {
-        void queryClient.invalidateQueries({ queryKey });
-        return;
-      }
       queryClient.setQueryData<RaspberryPiList>(queryKey, (current) =>
         current ? { ...current, hosts: applyPiHostStatusEvent(current.hosts, event) } : current,
       );
@@ -74,16 +67,6 @@ export function useRaspberryPis() {
     onSuccess: () => {
       toast.success(t("raspberryPis.linked"));
       return invalidate();
-    },
-    onError: (error) => toast.error(error.message),
-  });
-
-  const createSetupCode = useMutation({
-    mutationFn: async (name: string) => {
-      const result = await createRaspberryPiSetupCode(name);
-      if (!result.success || !result.data)
-        throw new Error(result.message || t("raspberryPis.setup.createFailed"));
-      return result.data;
     },
     onError: (error) => toast.error(error.message),
   });
@@ -117,7 +100,6 @@ export function useRaspberryPis() {
     isError,
     refetch,
     claim,
-    createSetupCode,
     remove,
   };
 }
@@ -133,10 +115,10 @@ export function useRaspberryPiScan(hostGuid: string) {
         request.kind === "start"
           ? await startRaspberryPiScan(hostGuid, request.body)
           : request.kind === "settings"
-          ? await updateRaspberryPiScanSettings(hostGuid, request.body)
-          : request.kind === "stop"
-            ? await stopRaspberryPiScan(hostGuid)
-            : await runRaspberryPiScanAction(hostGuid, request.action);
+            ? await updateRaspberryPiScanSettings(hostGuid, request.body)
+            : request.kind === "stop"
+              ? await stopRaspberryPiScan(hostGuid)
+              : await runRaspberryPiScanAction(hostGuid, request.action);
       if (!result.success) throw new Error(result.message || t("raspberryPis.scanFailed"));
       return result.data ?? null;
     },

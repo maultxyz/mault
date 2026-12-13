@@ -124,8 +124,6 @@ export type CameraTrackCapabilities = MediaTrackCapabilities & {
 
 export interface CameraContextValue {
   claimPiCameraStream: () => () => void;
-  claimLinkedPiCalibrationCamera: () => () => void;
-  linkedPiCameraGuid: string | null;
   stream: MediaStream | null;
   status: CameraStatus;
   errorMessage: string;
@@ -184,7 +182,6 @@ export interface DocumentScannerPages {
 export interface MatchScope {
   collectionGuid?: string;
   preferredSetCodes?: string[];
-  preferredFoilType?: string | null;
   matchGameKeys?: string[];
 }
 
@@ -396,7 +393,6 @@ export interface ScannedCardsContextValue {
   emptyNextFullBin: (options: EmptyBinOptions) => Promise<boolean>;
   emptyAllFullBins: () => Promise<boolean>;
   dismissFullBins: () => void;
-  countCardsInBin: (binNumber: number) => number;
   registerCardArrivedHook: (fn: () => void) => () => void;
   registerFeedSource: (feedSource: FeedSource) => () => void;
   feedOneCard: () => Promise<SerialRequestResult>;
@@ -1319,11 +1315,6 @@ export interface OnnxRuntimeWasmPaths {
 
 export interface VisionModelRunOptions {
   alwaysRunOnCpu?: boolean;
-}
-
-export interface DesktopVisionFeatures {
-  nativeInference: boolean;
-  localOcr: boolean;
 }
 
 export interface VisionModelOutputs {

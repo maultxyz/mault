@@ -1,5 +1,12 @@
 {
   "rollerCleaning": {
+    "servicePrompt": {
+      "title": "{{name}} als gewartet markieren?",
+      "description": "Damit wird die Wartungserinnerung unter Zustand der Sortierer zurückgesetzt und die Kartenzählung beginnt ab jetzt neu.",
+      "confirm": "Als gewartet markieren",
+      "cancel": "Nicht jetzt",
+      "serviced": "Wartung erfasst"
+    },
     "start": "Rollen reinigen",
     "stop": "Rollen stoppen",
     "activeTitle": "Die Rollen drehen sich",
@@ -200,7 +207,6 @@
     "regionLabel": "Scanbereich",
     "regionKeyboardHint": "Ziehe den gestrichelten Rahmen oder fokussiere ihn, verschiebe ihn mit den Pfeiltasten und ändere seine Größe mit Plus und Minus. Halte die Umschalttaste gedrückt für größere Schritte.",
     "executionProviderWasm": "WASM (Standard)",
-    "executionProviderNative": "Mault Desktop führt Kartenerkennung und Abgleich direkt auf diesem Computer aus. Das ist schneller als beide Browser-Backends, daher gilt diese Einstellung hier nicht.",
     "usePhoneAsCamera": "Telefon als Kamera verwenden",
     "phoneCameraConnected": "Telefonkamera verbunden",
     "takePhoto": "Foto aufnehmen",
@@ -212,10 +218,7 @@
     "cameraLabel": "Kamera",
     "cameraPlaceholder": "Kamera auswählen",
     "cameraFallbackLabel": "Kamera {{index}}",
-    "heading": "Scanbereich",
-    "linkedPiUpdateRequired": "Aktualisiere {{name}}, um seine Kamera hier zu kalibrieren. Nutze Aktualisieren auf der Einstellungsseite Raspberry Pis.",
-    "linkedPiOffline": "{{name}} ist offline. Schalte ihn ein und verbinde ihn, um seine Kamera zu kalibrieren.",
-    "reconnectPiCamera": "Kamera von {{name}} neu verbinden"
+    "heading": "Scanbereich"
   },
   "cameraPrintingScore": {
     "heading": "Hilfe zur Kamerakalibrierung",

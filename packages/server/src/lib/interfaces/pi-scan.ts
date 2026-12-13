@@ -32,13 +32,6 @@ import type {
 import type { CardMatchSearchResult } from "./card-search";
 import type { SorterLink } from "../pi-scan/sorter-link";
 
-export interface PiScanMachineSource {
-  state: PiScanSessionState;
-  context: PiScanRunContext | null;
-  cameraId: string | null;
-  jwtClaims: string;
-}
-
 export interface PiScanBinCard {
   binNumber?: number | null;
   scannedAt: number;
@@ -60,9 +53,8 @@ export interface PiScanRunContext extends PiScanSorterConfiguration {
   hardwareId: string;
   collectionId: number;
   collectionName: string;
-  gameId: number | null;
-  gameKey: string | null;
-  sortsByGame: boolean;
+  gameId: number;
+  gameKey: string;
   gameName: string | undefined;
   lang: string;
   deviceGuid: string;
@@ -83,7 +75,7 @@ export interface PiScanRunContext extends PiScanSorterConfiguration {
   cardThickness: number | null;
   fieldDefinitions: FieldMeta[];
   foilTypes: string[];
-  gameGuid: string | null;
+  gameGuid: string;
   set: BinSet;
   configs: BinConfig[];
   pickConfigs: BinConfig[];

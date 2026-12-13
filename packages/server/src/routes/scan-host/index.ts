@@ -25,11 +25,8 @@ import { isCollectionCopyRulesEnabledFor } from "../collections/cards-copy-count
 import { acquireHostScanLock, releaseHostScanLock } from "../../lib/scan-lock";
 import { activateScanCollection, activateScanPreset } from "../../lib/scan-targets";
 import { emitToOrg } from "../../lib/session-stream";
-import { findCardBack } from "../../lib/card-backs";
-import { isFeatureEnabled } from "../../lib/feature-flags";
 import {
   getUserDisplayName,
-  isPlatformStaff,
   markRequestAsReadOnly,
   rejectWhileImpersonating,
   requireAuth,
@@ -39,9 +36,7 @@ import {
 import { PI_SCAN_PENDING_SAVE_EVENT } from "../../lib/constants/pi-scan";
 import { toPendingSaveEvent } from "../../lib/scan-host/pending-save";
 import { loadSets } from "../bins/shared";
-import { OcrBusyError } from "../../lib/ocr";
-import { attachMatchedCards, findCardMatches, findCardMatchesByOcr } from "../card/shared";
-import { findGameOnlyMatch } from "../card/game-only-match";
+import { OcrBusyError } from "../../lib/ocr";import { attachMatchedCards, findCardMatches, findCardMatchesByOcr } from "../card/shared";
 import { loadCollections } from "../collections/shared";
 
 function startErrorResponse(c: Context, error: unknown): Response {
@@ -70,10 +65,6 @@ async function scanHostContextFeatures(c: Context<AppEnv>): Promise<ScanHostCont
     isSorterLedsEnabled: await isSorterLedsEnabledFor(c),
     isLedRulesEnabled: await isLedRulesEnabledFor(c),
     isCollectionCopyRulesEnabled: await isCollectionCopyRulesEnabledFor(c),
-    isCardLanguageRulesEnabled: isFeatureEnabled("cardLanguageRules", {
-      orgId: c.get("orgId"),
-      isStaff: await isPlatformStaff(c.get("userId")),
-    }),
   };
 }
 
@@ -97,26 +88,6 @@ export const scanHostRouter = new Hono<AppEnv>()
     const scopes = Array.isArray(body.scopes) ? body.scopes.filter(isKnownScope) : [];
     if (scopes.length === 0 || scopes.length > MATCH_GAME_KEYS_MAX + 1 || !Array.isArray(body.embeddings?.embedding))
       return c.json({ success: false, message: "Invalid match request." }, 400);
-    const cardBack = await findCardBack({
-      gameKeys: scopes.map((matchScope) => matchScope.gameKey),
-      lang: body.gameOnly ? null : scopes[0].lang,
-      embedding: body.embeddings.embedding,
-      includesEmbedding: false,
-      audience: {
-        orgId: c.get("orgId"),
-        isStaff: await isPlatformStaff(c.get("userId")),
-      },
-    });
-    if (cardBack) return c.json({ success: true, data: cardBack });
-    if (body.gameOnly) {
-      return c.json({
-        success: true,
-        data: await findGameOnlyMatch(
-          scopes.map((matchScope) => matchScope.gameKey),
-          body.embeddings,
-        ),
-      });
-    }
     const playPokemonStamp = body.playPokemonStamp ?? null;
     const { result: nearest, scope } = await findBestMatchAcrossGames(scopes, (matchScope) =>
       findCardMatches({

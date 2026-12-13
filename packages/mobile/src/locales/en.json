@@ -76,7 +76,6 @@
     "createAccount": "New to Mault? Create an account",
     "forgotPassword": "Forgot password?",
     "opensInBrowser": "Opens in your browser",
-    "legalAgreement": "By signing in or creating an account, you agree to the Terms of use and the Privacy policy. Objectionable content and abusive users aren't tolerated.",
     "signedOut": {
       "title": "You were signed out",
       "session-expired": "Your session ended. Sign in again to continue.",
@@ -198,14 +197,6 @@
       "chooseFile": "Choose file",
       "chooseAnother": "Choose another file",
       "readFailed": "Couldn't read that file."
-    },
-    "gameSort": {
-      "oneGame": "One game",
-      "allGames": "All games",
-      "defaultName": "Sort by game",
-      "description": "Sorts cards into bins by game only. Cards are not identified or saved.",
-      "emptyTitle": "This collection only sorts by game",
-      "emptyDescription": "Scanned cards go into the bin for their game and are never saved here. Scan each bin into its game's collection afterwards."
     }
   },
   "shareLink": {
@@ -253,12 +244,7 @@
     "shareDisplay": "Share TV display link",
     "displayDescription": "Open this on a TV or large screen to show each card big as it's scanned.",
     "showScans": "Show scanned photos",
-    "showScansDescription": "Show the photo taken when the card was scanned, not just the reference image.",
-    "publicLink": "Public link",
-    "publicLinkDescription": "Anyone can open it without a key in the address. Revoking it or letting it expire still closes it. Off keeps the private link, which carries its key in the address.",
-    "labelLabel": "Label (optional)",
-    "labelPlaceholder": "For example: Discord trade night",
-    "labelDescription": "Only you and your team see this, to tell links apart."
+    "showScansDescription": "Show the photo taken when the card was scanned, not just the reference image."
   },
   "shareLinks": {
     "detailDescription": "Anyone with this link or QR code can open it without logging in.",
@@ -272,6 +258,7 @@
     "revoked": "Link revoked.",
     "revokeFailed": "Couldn't revoke the link.",
     "linkTitle": "Share link",
+    "backToLinks": "Back to links",
     "newLink": "New link",
     "newLinkTitle": "New share link",
     "subjectDescription": "Links that still work for this item. Tap one to show its QR code, or long press to revoke it.",
@@ -295,12 +282,7 @@
     "scansShown": "Scanned photos shown",
     "scansHidden": "Scanned photos hidden",
     "clicks_one": "{{count}} click",
-    "clicks_other": "{{count}} clicks",
-    "monitorLinkTitle": "Monitor link",
-    "tradeLinkTitle": "Trade link",
-    "copy": "Copy link",
-    "copied": "Copied",
-    "tvDisplay": "TV display"
+    "clicks_other": "{{count}} clicks"
   },
   "cards": {
     "foil": "Foil",
@@ -471,8 +453,8 @@
       "descriptions": {
         "totalScans_one": "The {{count}} organization that has scanned the most cards with Mault.",
         "totalScans_other": "The {{count}} organizations that have scanned the most cards with Mault.",
-        "cardsPerHour_one": "The {{count}} organization with the fastest machine on hosted Mault, from its best 5 minutes of scanning, shown as cards per hour.",
-        "cardsPerHour_other": "The {{count}} organizations with the fastest machines on hosted Mault, from each machine's best 5 minutes of scanning, shown as cards per hour."
+        "cardsPerHour_one": "The {{count}} organization with the fastest machine on hosted Mault, from its best 15 minutes of scanning, shown as cards per hour.",
+        "cardsPerHour_other": "The {{count}} organizations with the fastest machines on hosted Mault, from each machine's best 15 minutes of scanning, shown as cards per hour."
       },
       "metrics": {
         "label": "Rank by",
@@ -499,8 +481,7 @@
         "label": "Hide self-hosted scans",
         "description": "Self-hosted servers report their own counts, which can't be verified. Turn this on to rank hosted scans only."
       },
-      "selfHostedBadge": "Self-hosted",
-      "openProfile": "Opens their public profile page"
+      "selfHostedBadge": "Self-hosted"
     },
     "highlights": {
       "title": "Highlights"
@@ -921,8 +902,8 @@
         "description": ""
       },
       "no-match": {
-        "title": "Two cards in a row didn't match",
-        "description": "Check that cards sit straight under the camera, the lighting and the collection's game, then tap Resume."
+        "title": "No match",
+        "description": "The card was saved for review."
       },
       "feeder-empty": {
         "title": "Feeder is empty",
@@ -1203,14 +1184,6 @@
       "storeBin": "bin {{bin}} in {{location}}",
       "storeConfirm": "Store and mark empty"
     },
-    "presetSwitch": {
-      "title": "Empty the bins before switching?",
-      "description_one": "Bin {{bins}} still holds cards sorted by your current rules. Empty it first so cards sorted by {{next}} don't land on top of them.",
-      "description_other": "Bins {{bins}} still hold cards sorted by your current rules. Empty them first so cards sorted by {{next}} don't land on top of them.",
-      "emptyBins_one": "Empty bin",
-      "emptyBins_other": "Empty bins",
-      "switchWithoutEmptying": "Switch without emptying"
-    },
     "removal": {
       "title": "Removing from {{collection}}",
       "queued_one": "{{count}} queued",
@@ -1458,20 +1431,6 @@
       "nameLabel": "Name",
       "submit": "Continue",
       "failed": "Couldn't create the organization. Try again."
-    },
-    "priceUpdates": {
-      "title_one": "{{count}} listed card needs a new price",
-      "title_other": "{{count}} listed cards need a new price",
-      "description": "Their sell price changed since it was sent to a marketplace. Send the new prices to keep your listings current.",
-      "open": "Opens price updates"
-    },
-    "raspberryPi": {
-      "attention": "{{name}} needs you",
-      "stopping": "{{name}} is stopping",
-      "sorting": "{{name}} is sorting",
-      "paused": "{{name}} is paused",
-      "progress_one": "{{count}} card this run",
-      "progress_other": "{{count}} cards this run"
     }
   },
   "collection": {
@@ -1781,10 +1740,8 @@
   "rules": {
     "scanRuleFields": {
       "collectionPrintingCopies": "Copies in collection (same printing)",
-      "collectionNameCopies": "Copies in collection (same name)",
-      "language": "Language"
+      "collectionNameCopies": "Copies in collection (same name)"
     },
-    "languageNeedsEveryLanguage": "Turn on Match cards in every language in this collection's settings to sort by language.",
     "transferFile": {
       "copy": "Copy rules",
       "export": "Export rules",
@@ -1953,8 +1910,6 @@
     "value": "Value",
     "selectPlaceholder": "Select...",
     "noFieldMatches": "No fields match",
-    "deprecatedField": "Deprecated",
-    "deprecatedFieldHint": "This field is deprecated. This rule keeps working, but new conditions can't use it. Pick another field to replace it.",
     "rulesLabel": "Rules",
     "rulesDescription": "Cards that match go to this bin.",
     "overrideLabel": "Override rules",
@@ -2320,22 +2275,17 @@
       },
       "preview_one": "{{count}} of your last {{total}} cards would land here",
       "preview_other": "{{count}} of your last {{total}} cards would land here"
-    },
-    "gameBins": {
-      "title": "Game bins",
-      "entrySubtitle_one": "{{count}} game assigned",
-      "entrySubtitle_other": "{{count}} games assigned",
-      "description": "Pick a game for each bin. Scans only compare against the games you assign, and nothing is saved.",
-      "catchAll": "Every other game",
-      "catchAllDescription": "Cards from games without a bin, and cards Mault can't place, go here.",
-      "notUsed": "Not used",
-      "noGames": "Assign a game to at least one bin to start sorting.",
-      "noCatchAll": "Pick a bin for every other game, or cards from unassigned games have nowhere to go.",
-      "saveFailed": "Couldn't save the game bins."
     }
   },
   "calibration": {
     "rollerCleaning": {
+      "servicePrompt": {
+        "title": "Mark {{name}} as serviced?",
+        "description": "This resets its service reminder in Fleet health, so the card count starts again from now.",
+        "confirm": "Mark serviced",
+        "cancel": "Not now",
+        "failed": "Couldn't record the service. Try again."
+      },
       "start": "Clean rollers",
       "stop": "Stop rollers",
       "activeTitle": "Rollers are spinning",
@@ -3045,8 +2995,7 @@
       "tabs": {
         "market": "Market prices",
         "selling": "Selling",
-        "buying": "Buying",
-        "updates": "Price updates"
+        "buying": "Buying"
       }
     },
     "conditionPricing": {
@@ -3093,7 +3042,7 @@
       "deleteOrganization": "Delete organization",
       "deleteOrgDescription": "Permanently deletes \"{{name}}\" and all its data. This cannot be undone.",
       "deleteConfirmLabel": "Type \"{{name}}\" to confirm",
-      "deleteCancelsSubscription": "Deleting it also cancels its subscription right away. It won't renew, and the time left isn't refunded.",
+      "cancelSubscriptionFirst": "Cancel this organization's subscription before deleting it. Once it's set to cancel at the end of the billing period, you can delete the organization.",
       "removeMemberTitle": "Remove member",
       "removeMemberDescription": "Remove \"{{name}}\" from this organization? They will lose access immediately.",
       "remove": "Remove",
@@ -3221,7 +3170,7 @@
           "stored": "A bin was put away into a storage location. Includes each card's box and position."
         },
         "sorter": {
-          "alert": "A sorter jammed, errored, restarted or lost its connection."
+          "alert": "A sorter jammed, errored, restarted, lost its connection or is due for service."
         }
       },
       "empty": "No webhooks yet.",
@@ -3682,73 +3631,6 @@
       "showScansDescription": "Show the photo taken when the card was scanned, not just the reference image."
     },
     "orgProfile": {
-      "domains": {
-        "heading": "Domains",
-        "description": "Give your organization its own web address.",
-        "planLocked": "Custom domains are included in the Business plan.",
-        "subdomain": {
-          "heading": "Mault address",
-          "notReady": "Your Mault address isn't ready yet. Try again in a moment.",
-          "label": "Subdomain",
-          "description": "Starts from your organization name. You can change it, but links using the old address stop working.",
-          "preview": "Your address: {{hostname}}",
-          "save": "Save",
-          "saved": "Subdomain saved.",
-          "saveFailed": "The subdomain couldn't be saved. Try again.",
-          "taken": "That subdomain is already taken."
-        },
-        "catalog": {
-          "label": "Shown at your domain",
-          "profileOption": "Profile page",
-          "description": "Pick a public shop catalog to open at your domain. Your profile page, if published, moves to /@handle there.",
-          "noPublicCatalogs": "Make a shop catalog public to show it at your domain. Until then, your domain shows your profile page, or a coming soon page if it isn't published.",
-          "save": "Save",
-          "saved": "Saved.",
-          "saveFailed": "That couldn't be saved. The catalog may no longer be public."
-        },
-        "custom": {
-          "heading": "Your own domain",
-          "label": "Domain",
-          "placeholder": "shop.example.com",
-          "description": "Use a domain you own, like shop.samplecardstore.com. You add a DNS record for it at your domain provider.",
-          "rootDomainNote": "{{hostname}} is a root domain. Enter @ as the record name. Not every DNS provider allows a CNAME-style record here: look for CNAME flattening, ALIAS or ANAME. If yours doesn't, add www.{{hostname}} instead and forward {{hostname}} to it at your provider.",
-          "notReady": "Your Mault address needs to be ready before you add a domain.",
-          "add": "Add domain",
-          "added": "Domain added. Add the DNS records to connect it.",
-          "check": "Check again",
-          "remove": "Remove domain",
-          "removed": "Domain removed.",
-          "removeTitle": "Remove this domain?",
-          "removeDescription": "{{hostname}} will stop showing your pages. You can add it again later.",
-          "cancel": "Cancel",
-          "recordsLabel": "DNS records to add",
-          "recordsIntro": "Point {{hostname}} to Mault by adding these records at your domain provider.",
-          "recordTypeColumn": "Record type",
-          "recordHost": "Host",
-          "recordTarget": "Target",
-          "copyHost": "Copy {{type}} record host",
-          "copyTarget": "Copy {{type}} record target",
-          "status": {
-            "pending": "Waiting",
-            "active": "Connected",
-            "failed": "Failed"
-          },
-          "statusNote": {
-            "pending": "Add these records at your domain provider, then check again. DNS changes can take a few hours to show up.",
-            "active": "Your profile page is live at this domain.",
-            "failed": "The domain couldn't be connected. Check the records, then remove the domain and add it again."
-          }
-        },
-        "errors": {
-          "forbidden": "Only owners and admins can change domains.",
-          "unavailable": "Domains aren't available right now. Publish your profile page and try again.",
-          "planLocked": "Custom domains are included in the Business plan.",
-          "invalid": "Enter a domain you own, like shop.example.com.",
-          "taken": "That domain is already connected to another organization.",
-          "limitReached": "Remove a domain before adding another.",
-          "providerFailed": "The domain couldn't be set up. Try again in a moment."
-        }
-      },
       "description": "A public link in bio page for your organization with your links, shop catalogs and a showcase of cards.",
       "managersOnly": "Only owners and admins can edit the profile page.",
       "handleTaken": "This handle is already taken. Try another one.",
@@ -3913,102 +3795,15 @@
       },
       "cancel": "Cancel"
     },
-    "manapool": {
-      "heading": "Mana Pool",
-      "description": "Link your Mana Pool seller account to upload Magic cards tagged Ready to list and to turn Mana Pool sales into picks. Each upload adds the copies to your Mana Pool quantity at their sell price in US dollars, then tags them Listed on Mana Pool so they are never sent twice.",
-      "connect": "Link Mana Pool",
-      "connectHint": "Mana Pool asks you to approve Mault, then brings you back here.",
-      "connectFailed": "Couldn't start linking Mana Pool.",
-      "notConfigured": "This Mault server has no Mana Pool app set up yet.",
-      "loadFailed": "Couldn't load your Mana Pool link.",
-      "managersOnly": "Only organization owners and admins can link Mana Pool and upload cards.",
-      "notConnected": "No Mana Pool account is linked.",
-      "connectedAs": "Linked as {{username}}",
-      "lastUploaded": "Last upload {{date}}",
-      "neverUploaded": "Nothing uploaded yet",
-      "uploadedCopies_one": "{{formattedCount}} copy uploaded so far",
-      "uploadedCopies_other": "{{formattedCount}} copies uploaded so far",
-      "upload": "Upload to Mana Pool",
-      "uploading": "Uploading to Mana Pool",
-      "uploaded_one": "Uploaded {{formattedCount}} copy to Mana Pool.",
-      "uploaded_other": "Uploaded {{formattedCount}} copies to Mana Pool.",
-      "nothingUploaded": "Nothing was uploaded.",
-      "uploadFailed": "Couldn't upload to Mana Pool.",
-      "skipped": {
-        "notEligible_one": "{{formattedCount}} copy isn't Magic, is already on Mana Pool or is held for a pick, trade or reservation.",
-        "notEligible_other": "{{formattedCount}} copies aren't Magic, are already on Mana Pool or are held for a pick, trade or reservation.",
-        "noPrice_one": "{{formattedCount}} copy has no sell price.",
-        "noPrice_other": "{{formattedCount}} copies have no sell price.",
-        "noProduct_one": "{{formattedCount}} copy has no Mana Pool product to match.",
-        "noProduct_other": "{{formattedCount}} copies have no Mana Pool product to match.",
-        "unsupportedLanguage_one": "{{formattedCount}} copy is in a language Mana Pool doesn't sell.",
-        "unsupportedLanguage_other": "{{formattedCount}} copies are in a language Mana Pool doesn't sell."
-      },
-      "openInventory": "Open Mana Pool inventory",
-      "actionsTitle": "Mana Pool",
-      "disconnect": "Unlink",
-      "disconnectConfirmTitle": "Unlink Mana Pool?",
-      "disconnectConfirmDescription": "Mault stops uploading to this Mana Pool account and gives up its access. Cards already on Mana Pool stay listed there. To remove Mault from your account completely, also disconnect it on Mana Pool under Apps & API > Connected apps.",
-      "disconnected": "Mana Pool account unlinked.",
-      "disconnectFailed": "Couldn't unlink Mana Pool.",
-      "cancel": "Cancel",
-      "connectResults": {
-        "connected": "Mana Pool account linked.",
-        "declined": "Mana Pool didn't grant access. If another app or tool already manages your Mana Pool inventory, disconnect it there first, then try again.",
-        "expired": "That Mana Pool approval expired. Start linking again.",
-        "missingScope": "Mana Pool didn't allow Mault to change your inventory, so nothing was linked.",
-        "unavailable": "Mana Pool could not be reached. Try again in a moment."
-      },
-      "errors": {
-        "reconnectNeeded": "Mana Pool no longer accepts Mault's access. Unlink, then link Mana Pool again.",
-        "rateLimited": "Mana Pool is limiting requests. Try again in a few minutes.",
-        "unavailable": "Mana Pool could not be reached. Try again in a moment.",
-        "needsUsdPricing": "Mana Pool sells in US dollars. Choose a US dollar price source under Pricing to upload.",
-        "uploadInProgress": "Another Mana Pool upload or removal is already running.",
-        "ordersNotAllowed": "This Mana Pool link can't read orders. Unlink, then link Mana Pool again."
-      },
-      "ordersAutomatic": "New Mana Pool sales become picks automatically. Import orders on the Picks page catches any that were missed.",
-      "ordersManual": "Mana Pool can't send new sales to this server. Use Import orders on the Picks page to bring them in.",
-      "ordersNeedRelink": "Unlink, then link Mana Pool again to turn its sales into picks.",
-      "lastOrderImported": "Last order imported {{date}}",
-      "noOrdersImported": "No orders imported yet",
-      "importedOrderCount_one": "{{formattedCount}} order imported so far",
-      "importedOrderCount_other": "{{formattedCount}} orders imported so far",
-      "importOrders": "Import orders",
-      "importingOrders": "Importing orders",
-      "importedOrders_one": "Imported {{formattedCount}} Mana Pool order as a pick.",
-      "importedOrders_other": "Imported {{formattedCount}} Mana Pool orders as picks.",
-      "noNewOrders": "No new Mana Pool orders to import.",
-      "importOrdersFailed": "Couldn't import Mana Pool orders.",
-      "uploadHint": "To upload, select cards in a collection or storage location and choose Upload to Mana Pool. Filter by the Ready to list tag to find the ones you marked.",
-      "linkExpiry": "Mana Pool ends this link on {{date}} unless Mault uses it before then. Uploading cards, importing orders or a new sale arriving each keep it for another 90 days. After that, link Mana Pool again.",
-      "linkLifetime": "Mana Pool ends a link that Mault doesn't use for 90 days, so upload cards or import orders at least that often.",
-      "delisted_one": "{{formattedCount}} copy is no longer on Mana Pool, so Mault removed its Listed on Mana Pool and Ready to list tags.",
-      "delisted_other": "{{formattedCount}} copies are no longer on Mana Pool, so Mault removed their Listed on Mana Pool and Ready to list tags.",
-      "allStillListed": "Every copy tagged Listed on Mana Pool is still on Mana Pool.",
-      "checkListings": "Check Mana Pool listings",
-      "checkingListings": "Checking Mana Pool listings",
-      "checkListingsFailed": "Couldn't check Mana Pool listings.",
-      "checkListingsDescription": "Mault compares your copies tagged Listed on Mana Pool with what Mana Pool still lists and untags any that are gone. Copies waiting in a pick count as sold, not removed.",
-      "remove": "Remove from Mana Pool",
-      "removing": "Removing from Mana Pool",
-      "removeFailed": "Couldn't remove the cards from Mana Pool.",
-      "removed_one": "Removed {{formattedCount}} copy from Mana Pool.",
-      "removed_other": "Removed {{formattedCount}} copies from Mana Pool.",
-      "nothingRemoved": "None of the selected copies are listed on Mana Pool.",
-      "notListed_one": "{{formattedCount}} selected copy wasn't listed on Mana Pool by Mault, so it was left as it is.",
-      "notListed_other": "{{formattedCount}} selected copies weren't listed on Mana Pool by Mault, so they were left as they are."
-    },
     "raspberryPis": {
       "heading": "Linked Raspberry Pis",
-      "description": "A linked Pi saves the cards it scans to this organization. Start its scans from Sort on a computer.",
+      "description": "A linked Pi saves the cards it scans to this organization. Start a scan here and it runs on the Pi.",
       "link": "Link a Raspberry Pi",
-      "linkWithCode": "Link with a code",
       "linkTitle": "Link a Raspberry Pi",
       "linkDescription": "Turn on the Pi and set it up with Mault. It shows an 8-character code: enter it here.",
       "codeLabel": "Code from the Pi",
       "codePlaceholder": "ABCD-2345",
-      "codeDescription": "Open http://mault.local on the Pi's network to see its code again.",
+      "codeDescription": "Run sudo mault link on the Pi to see the code again.",
       "nameLabel": "Name",
       "namePlaceholder": "Workbench sorter",
       "linked": "Raspberry Pi linked",
@@ -4025,6 +3820,9 @@
       "removed": "Raspberry Pi removed",
       "removeFailed": "Could not remove the Raspberry Pi.",
       "offlineHint": "Check that the Pi is turned on and connected to the internet.",
+      "collectionLabel": "Collection",
+      "collectionPlaceholder": "Choose a collection",
+      "start": "Start scanning",
       "pause": "Pause",
       "resume": "Resume",
       "stop": "Stop",
@@ -4044,13 +3842,30 @@
         "error": "Stopped with an error"
       },
       "cancel": "Cancel",
+      "startTitle": "Start scanning on {{name}}",
+      "startDescription": "The Pi feeds and sorts cards into the collection you choose.",
+      "foilLabel": "Foil type",
+      "foilAuto": "Don't force a foil type",
+      "foilDescription": "Saves every card with this foil type.",
+      "setsLabel": "Preferred sets",
+      "setsPlaceholder": "MKM, OTJ",
+      "setsDescription": "Set codes to prefer when a card matches several printings. Separate them with commas.",
       "autoFeedLabel": "Feed cards automatically",
+      "autoFeedDescription": "Turn off to feed one card at a time with Feed next card.",
+      "duplicatesLabel": "Save duplicates",
+      "duplicatesDescription": "Save a card again when the same copy is scanned twice in a row.",
       "feed": "Feed next card",
+      "camera": "Camera",
+      "cameraAlt": "Live camera of {{name}}",
+      "cameraWaiting": "Waiting for the camera",
       "rename": "Rename",
       "renameTitle": "Rename Raspberry Pi",
       "renameFailed": "Could not rename the Raspberry Pi.",
       "conditionLabel": "Condition",
       "renameSave": "Save",
+      "cameraShow": "Show camera",
+      "cameraHide": "Hide camera",
+      "cameraUnavailable": "The camera could not be reached. Close it and try again.",
       "version": "Version {{version}}",
       "update": {
         "available": "Update available: version {{version}}",
@@ -4061,39 +3876,7 @@
         "retry": "Try again",
         "started": "Update started",
         "failedToStart": "Couldn't start the update."
-      },
-      "setup": {
-        "open": "Set up a Raspberry Pi",
-        "title": "Set up a Raspberry Pi",
-        "description": "Mault makes a setup file for the Pi's SD card. The Pi joins your Wi-Fi and links itself to this organization, so there's no code to type.",
-        "emptyDescription": "Set one up here: Mault makes a setup file and the Pi links itself.",
-        "wifiNameLabel": "Wi-Fi network",
-        "wifiNameDescription": "Leave this empty if the Pi uses an Ethernet cable.",
-        "wifiPasswordLabel": "Wi-Fi password",
-        "wifiPasswordDescription": "Goes only into the setup file on this device, never to Mault.",
-        "wifiCountryLabel": "Country",
-        "wifiCountryDescription": "Two-letter code of the country the Pi is in, for example US, GB, DE or FR.",
-        "create": "Make setup file",
-        "createFailed": "Could not make a setup code.",
-        "stepImage": "Download the Mault SD card image and write it to a microSD card (16 GB or larger) with Raspberry Pi Imager. Skip Imager's customisation screen.",
-        "downloadImage": "Download image",
-        "getImager": "Get Raspberry Pi Imager",
-        "stepFile": "Save your setup file, then copy it onto the card's bootfs drive, replacing the {{fileName}} that's already there.",
-        "downloadFile": "Download setup file",
-        "shareFile": "Save setup file",
-        "stepBoot": "Put the card in the Pi and turn it on. The first start takes a few minutes, then the Pi links itself and shows up here.",
-        "hotspotTitle": "Can't copy the file?",
-        "hotspot": "Turn the Pi on anyway. Without a network it opens a Wi-Fi network named {{network}}. Join it on your phone, choose your Wi-Fi and enter this setup code.",
-        "codeLabel": "Setup code",
-        "copyCode": "Copy setup code",
-        "codeCopied": "Setup code copied",
-        "copyFailed": "Could not copy the setup code.",
-        "codeExpires": "Works once, until {{date}}.",
-        "waiting": "Waiting for the Pi to link.",
-        "linked": "{{name}} is linked.",
-        "done": "Done"
-      },
-      "startRun": "Start a run"
+      }
     },
     "timing": {
       "heading": "Scan timing diagnostics",
@@ -4392,11 +4175,6 @@
     "wifiSsidRequired": "Enter the network name.",
     "wifiSsidTooLong": "Network names can be at most {{max}} bytes.",
     "wifiPassword": "Passwords are {{min}} to {{max}} characters, or empty for an open network.",
-    "wifiPasswordRequired": "Enter the Wi-Fi password.",
-    "wifiCountryInvalid": "Enter the two-letter country code, for example US.",
-    "customDomainRequired": "Enter a domain.",
-    "customDomainInvalid": "Enter a domain like shop.example.com.",
-    "subdomainInvalid": "Use 3 to 63 lowercase letters, numbers and dashes, starting and ending with a letter or number.",
     "cardCountRequired": "Enter a number of cards.",
     "storageLocationRequired": "Choose where the cards went.",
     "commandRequired": "Enter a command.",
@@ -4433,7 +4211,6 @@
       "autoReviewed": "Auto-reviewed",
       "corrected": "Corrected",
       "listedOnTcgplayer": "Listed on TCGplayer",
-      "listedOnManapool": "Listed on Mana Pool",
       "readyToList": "Ready to list"
     }
   },
@@ -4772,7 +4549,7 @@
         },
         "fleetHealth": {
           "label": "Fleet health",
-          "description": "The sorter health panel on the Sorters page: status, cards sorted and alert history. Jam and offline alerts are still recorded and sent either way."
+          "description": "The sorter health panel on the Sorters page: status, cards since service, alert history and service intervals. Jam and offline alerts are still recorded and sent either way."
         },
         "longShareLinks": {
           "label": "Longer monitor links",
@@ -5050,22 +4827,6 @@
         "generalDescription": "Which card source this game uses and how it's listed.",
         "physicalHeading": "Cards",
         "physicalDescription": "Physical card properties, used for foil options and working out when a bin is full.",
-        "cardBack": {
-          "heading": "Card back",
-          "description": "A photo of this game's card back, straight and cropped to the card. Scans that look like it are treated as face-down cards and skip the full search, so they reach the catch-all bin much faster.",
-          "upload": "Upload card back",
-          "replace": "Replace",
-          "uploading": "Uploading...",
-          "remove": "Remove",
-          "uploaded": "Card back saved.",
-          "uploadError": "The card back couldn't be saved. Try a different image.",
-          "removed": "Card back removed.",
-          "removeError": "The card back couldn't be removed.",
-          "loadError": "The card back couldn't be loaded.",
-          "empty": "No card back yet. Face-down cards run the full search before they're marked unmatched.",
-          "imageAlt": "{{name}} card back",
-          "outdated": "This card back was saved for an older matching model. Upload it again so face-down cards are detected."
-        },
         "keyLabel": "Key",
         "keyPlaceholder": "Select a game",
         "nameLabel": "Name",
@@ -5102,9 +4863,7 @@
         "optionsLabel": "Options",
         "optionsPlaceholder": "common, rare",
         "missingCountsAsZeroLabel": "Missing counts as 0",
-        "missingCountsAsZeroDescription": "Cards without this value count as 0 in greater-than and less-than rules.",
-        "deprecatedLabel": "Deprecated",
-        "deprecatedDescription": "Hide this field from new rules. Rules already using it keep working."
+        "missingCountsAsZeroDescription": "Cards without this value count as 0 in greater-than and less-than rules."
       },
       "fieldTypes": {
         "string": "String",
@@ -5647,16 +5406,6 @@
       "doneTitle": "All caught up",
       "doneMessage": "No scans need review.",
       "moreInApp": "Open Mault to review the rest."
-    },
-    "priceUpdates": {
-      "title": "Price updates",
-      "unavailable": "Shows here for owners and admins when Buy and sell is on.",
-      "count_one": "{{count}} card needs a new price",
-      "count_other": "{{count}} cards need a new price",
-      "allCurrent": "Every listed price is up to date",
-      "marketplaceCount_one": "{{marketplace}} {{count}} copy",
-      "marketplaceCount_other": "{{marketplace}} {{count}} copies",
-      "hint": "Open to review and send"
     }
   },
   "sharedLink": {
@@ -5871,11 +5620,6 @@
         "allClear": {
           "title": "All caught up",
           "detail": "Nothing needs your attention right now."
-        },
-        "priceUpdates": {
-          "title_one": "{{count}} card needs a new price",
-          "title_other": "{{count}} cards need a new price",
-          "detail": "Their sell price changed since it was last sent to a marketplace. Review and send the new prices under Pricing."
         }
       },
       "picks": {
@@ -5906,35 +5650,6 @@
       },
       "setup": {
         "heading": "Setup"
-      },
-      "priceUpdates": {
-        "heading": "Price updates",
-        "marketplaceCount_one": "{{marketplace}}: {{count}} copy needs a new price",
-        "marketplaceCount_other": "{{marketplace}}: {{count}} copies need a new price",
-        "update": "Update prices",
-        "updating": "Updating prices",
-        "failed": "Couldn't update prices.",
-        "updated_one": "Updated the price of {{formattedCount}} copy on {{marketplace}}.",
-        "updated_other": "Updated the price of {{formattedCount}} copies on {{marketplace}}.",
-        "allCurrent": "Every price Mault can send is already up to date.",
-        "errors": {
-          "reconnectNeeded": "{{marketplace}} no longer accepts Mault's access. Unlink, then link it again.",
-          "rateLimited": "{{marketplace}} is limiting requests. Try again in a few minutes.",
-          "unavailable": "{{marketplace}} could not be reached. Try again in a moment.",
-          "needsUsdPricing": "{{marketplace}} sells in US dollars. Choose a US dollar price source under Pricing.",
-          "busy": "Another {{marketplace}} upload or removal is already running. Try again when it finishes."
-        },
-        "pricingToolHint": "Send {{marketplace}} prices with Update changed prices in the Mault Pricing Tool.",
-        "copies_one": "({{count}} copy)",
-        "copies_other": "({{count}} copies)",
-        "notRecorded": "Not recorded",
-        "now": "now",
-        "moreCards_one": "{{count}} more card also needs a new price.",
-        "moreCards_other": "{{count}} more cards also need a new price.",
-        "description": "Listed cards whose sell price changed since it was last sent to the marketplace they're on.",
-        "emptyTitle": "Every listed price is up to date",
-        "emptyDescription": "Cards show up here when their sell price changes after it was sent to a marketplace.",
-        "loadFailed": "Couldn't load price updates."
       }
     },
     "views": {
@@ -6189,8 +5904,7 @@
       "sources": {
         "tcgplayer": "TCGplayer",
         "shopify": "Shopify",
-        "generic": "List",
-        "manapool": "Mana Pool"
+        "generic": "List"
       },
       "notFound": "This pick doesn't exist anymore.",
       "moreActions": "More pick actions",
@@ -6549,12 +6263,6 @@
       "undone_one": "Put {{count}} card back to its old price",
       "undone_other": "Put {{count}} cards back to their old prices",
       "undoFailed": "Couldn't put the old prices back. Try again from the pricing page."
-    },
-    "priceUpdatesAlert": {
-      "trayHeading": "Price updates",
-      "trayMessage_one": "{{count}} listed card needs a new price",
-      "trayMessage_other": "{{count}} listed cards need a new price",
-      "trayReview": "Review"
     }
   },
   "machines": {
@@ -6647,53 +6355,7 @@
       "sorterLimit": "Sorter limit reached",
       "collectionLocked": "Collection is locked",
       "scannerError": "Camera error",
-      "emergencyStopped": "Emergency stop",
-      "howToFix": {
-        "jam": "Open the module, clear the stuck card, then resume.",
-        "hopperEmpty": "Add more cards to the hopper, then resume.",
-        "feederError": "Check that the cards sit flat in the hopper and the feeder wheel turns freely, then resume.",
-        "noCardDetected": "Check that the hopper has cards and nothing blocks the way to the camera, then resume.",
-        "cardStuckInModuleOne": "Take the card out of module 1, then resume.",
-        "sorterNotResponding": "Check the sorter's power and its cable or Bluetooth connection, then resume.",
-        "routingFailed": "Find where the card stopped, put it in the right bin by hand, then resume.",
-        "binLimit": "Empty the full bin, then resume.",
-        "binsFull": "Empty the full bins, then resume.",
-        "packsComplete": "Every pack is complete. Take the packs out to start the next ones.",
-        "orderSortNotOnList": "Take that card out of the bin and set it aside, then resume.",
-        "orderSortExtraCopy": "Take the extra copy out of the bin, then resume.",
-        "saveFailed": "Check the internet connection, then resume.",
-        "scanLimit": "Today's scan limit is reached. Sorting can continue tomorrow.",
-        "sorterLimit": "Disconnect another sorter to keep sorting with this one.",
-        "collectionLocked": "Another device is scanning into this collection. Stop it there or choose another collection.",
-        "scannerError": "Fix what the message says, then resume. If it keeps happening, check the camera connection.",
-        "emergencyStopped": "Make sure nothing is stuck in the sorter, then reset the emergency stop."
-      }
-    },
-    "hub": {
-      "status": {
-        "offline": "Offline",
-        "updating": "Updating",
-        "attention": "Needs you",
-        "stopping": "Stopping",
-        "sorting": "Sorting",
-        "paused": "Paused",
-        "idle": "Ready"
-      },
-      "offlineHint": "Check its power and network.",
-      "idleHint": "Ready for a run.",
-      "cardsPerMinute": "{{rate}} cards/min",
-      "open": "Open {{name}}",
-      "cameraOffline": "The camera shows once the Pi is back online",
-      "run": {
-        "title": "Start a run on {{name}}",
-        "description": "The Pi feeds and sorts cards on its own. You can watch and stop it from here.",
-        "start": "Start",
-        "collectionLabel": "Collection",
-        "collectionPlaceholder": "Choose a collection",
-        "collectionDescription": "Cards are saved here and sorted by its active preset.",
-        "conditionLabel": "Condition",
-        "autoFeedLabel": "Feed the next card automatically"
-      }
+      "emergencyStopped": "Emergency stop"
     }
   },
   "featureHighlights": {

@@ -1,7 +1,5 @@
 import type { Control } from "react-hook-form";
 import type {
-  OrgCustomDomain,
-  OrgDomainSettings,
   OrgProfile,
   OrgProfileFormValues,
   OrgProfileInput,
@@ -42,37 +40,6 @@ export interface OrgProfileSectionProps {
 
 export interface OrgProfileLinkSectionProps extends OrgProfileSectionProps {
   savedProfile: OrgProfile | null;
-}
-
-export interface OrgProfileDomainsSectionProps {
-  domains: OrgDomainSettings;
-}
-
-export interface OrgProfileDomainCatalogPickerProps {
-  domains: OrgDomainSettings;
-}
-
-export interface OrgProfileSubdomainEditorProps {
-  domains: OrgDomainSettings;
-}
-
-export interface OrgProfileDomainUrlRowProps {
-  url: string;
-}
-
-export interface OrgProfileCustomDomainDetailsProps {
-  customDomain: OrgCustomDomain;
-  canEdit: boolean;
-  onCheck: (guid: string) => void;
-  isChecking: boolean;
-  onRemove: (guid: string) => void;
-  isRemoving: boolean;
-}
-
-export interface OrgProfileDomainCopyRowProps {
-  label: string;
-  value: string;
-  copyLabel?: string;
 }
 
 export interface OrgProfileShopCatalogsSectionProps extends OrgProfileSectionProps {

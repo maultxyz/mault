@@ -369,11 +369,10 @@ export function renderSharePreviewHtml(
   preview: SharePreview,
   webUrl: string,
   publicApiBaseUrl: string,
-  pageUrl: string | null = null,
 ): string {
   const title = `${preview.title} | ${SHARE_PREVIEW_SITE_NAME}`;
   const description = truncate(preview.description, SHARE_PREVIEW_DESCRIPTION_MAX_LENGTH);
-  const url = pageUrl ?? absoluteUrl(webUrl, preview.pathWithQuery);
+  const url = absoluteUrl(webUrl, preview.pathWithQuery);
   const image = preview.openGraphImage
     ? {
         url: openGraphImageUrlFor(preview.pathWithQuery, publicApiBaseUrl),

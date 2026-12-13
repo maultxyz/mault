@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { router } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -21,57 +21,49 @@ import { Screen } from "@/components/ui/screen";
 import { useMachineLabels } from "@/features/machines/api/use-machine-labels";
 import { MachinePageDots } from "@/features/machines/components/machine-page-dots";
 import { MachinePanel } from "@/features/machines/components/machine-panel";
-import { useMachinesPageEntries } from "@/features/raspberry-pis/api/use-raspberry-pi-hub";
-import { LinkedPiMachinePanel } from "@/features/raspberry-pis/components/linked-pi-machine-panel";
+import { useMachineStatuses } from "@/features/stream/api/use-app-stream";
 import { useTheme } from "@/hooks/use-theme";
 import { IS_HOSTED_INSTANCE } from "@/lib/constants/config";
 import { MACHINES_TABLET_MIN_WIDTH } from "@/lib/constants/machines";
 import { RASPBERRY_PIS_SETTINGS_ROUTE } from "@/lib/constants/raspberry-pis";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
-import type { MachinesPageEntry } from "@magic-vault/shared";
-import type { MachinesLayoutProps, MachinesPageEntryPanelProps } from "@/lib/interfaces/machines";
+import type { MachineStatus } from "@magic-vault/shared";
+import type { MachinesLayoutProps } from "@/lib/interfaces/machines";
 
-function MachinesPageEntryPanel({ entry, showsName, isVisible }: MachinesPageEntryPanelProps) {
-  if (entry.host) {
-    return <LinkedPiMachinePanel host={entry.host} machine={entry.machine} showsName={showsName} isVisible={isVisible} />;
-  }
-  return entry.machine ? <MachinePanel machine={entry.machine} showsName={showsName} isVisible={isVisible} /> : null;
-}
-
-function PhoneMachinesPager({ entries, requestedMachineId }: MachinesLayoutProps) {
+function PhoneMachinesPager({ machines }: MachinesLayoutProps) {
   const { t } = useTranslation();
   const colors = useTheme();
-  const { entryStatusLabel } = useMachineLabels();
+  const { statusLabel } = useMachineLabels();
   const { width } = useWindowDimensions();
-  const pagerRef = useRef<FlatList<MachinesPageEntry>>(null);
-  const [selectedMachineId, setSelectedMachineId] = useState<string | null>(requestedMachineId ?? null);
+  const pagerRef = useRef<FlatList<MachineStatus>>(null);
+  const [selectedMachineId, setSelectedMachineId] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const selectedIndex = Math.max(
     0,
-    entries.findIndex((entry) => entry.id === selectedMachineId),
+    machines.findIndex((machine) => machine.machineId === selectedMachineId),
   );
-  const selected = entries[selectedIndex];
+  const selected = machines[selectedIndex];
 
   const showMachine = useCallback(
     (machineId: string) => {
-      const index = entries.findIndex((entry) => entry.id === machineId);
+      const index = machines.findIndex((machine) => machine.machineId === machineId);
       if (index < 0) return;
       setSelectedMachineId(machineId);
       pagerRef.current?.scrollToIndex({ index, animated: true });
     },
-    [entries],
+    [machines],
   );
 
   const syncSelectedPage = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const index = Math.round(event.nativeEvent.contentOffset.x / Math.max(width, 1));
-    const entry = entries[index];
-    if (entry) setSelectedMachineId(entry.id);
+    const machine = machines[index];
+    if (machine) setSelectedMachineId(machine.machineId);
   };
 
   return (
     <View style={{ flex: 1 }}>
       <View style={{ paddingHorizontal: SCREEN_GUTTER, paddingBottom: SPACING.sm }}>
-        {entries.length > 1 ? (
+        {machines.length > 1 ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("machines.machinePicker", { name: selected?.name ?? "" })}
@@ -91,12 +83,11 @@ function PhoneMachinesPager({ entries, requestedMachineId }: MachinesLayoutProps
       </View>
       <FlatList
         ref={pagerRef}
-        data={entries}
+        data={machines}
         horizontal
         pagingEnabled
-        initialScrollIndex={selectedIndex}
         showsHorizontalScrollIndicator={false}
-        keyExtractor={(entry) => entry.id}
+        keyExtractor={(machine) => machine.machineId}
         getItemLayout={(_data, index) => ({ length: width, offset: width * index, index })}
         onMomentumScrollEnd={syncSelectedPage}
         renderItem={({ item, index }) => (
@@ -104,26 +95,26 @@ function PhoneMachinesPager({ entries, requestedMachineId }: MachinesLayoutProps
             style={{ width }}
             contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingBottom: SPACING.xxl * 2 }}
           >
-            <MachinesPageEntryPanel entry={item} showsName={false} isVisible={index === selectedIndex} />
+            <MachinePanel machine={item} showsName={false} isVisible={index === selectedIndex} />
           </ScrollView>
         )}
       />
       <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: SPACING.md }}>
         <MachinePageDots
-          entries={entries}
-          selectedMachineId={selected?.id ?? ""}
+          machines={machines}
+          selectedMachineId={selected?.machineId ?? ""}
           onSelectMachine={showMachine}
         />
       </View>
       <OptionSheet
         visible={pickerOpen}
         title={t("machines.chooseMachine")}
-        options={entries.map((entry) => ({
-          value: entry.id,
-          label: entry.name,
-          description: entryStatusLabel(entry),
+        options={machines.map((machine) => ({
+          value: machine.machineId,
+          label: machine.name,
+          description: statusLabel(machine),
         }))}
-        selected={selected ? [selected.id] : []}
+        selected={selected ? [selected.machineId] : []}
         onSelect={(machineId) => {
           setPickerOpen(false);
           showMachine(machineId);
@@ -134,7 +125,7 @@ function PhoneMachinesPager({ entries, requestedMachineId }: MachinesLayoutProps
   );
 }
 
-function TabletMachinesGrid({ entries }: MachinesLayoutProps) {
+function TabletMachinesGrid({ machines }: MachinesLayoutProps) {
   const { width } = useWindowDimensions();
   const columnWidth = (width - SCREEN_GUTTER * 2 - SPACING.xl) / 2;
 
@@ -148,9 +139,9 @@ function TabletMachinesGrid({ entries }: MachinesLayoutProps) {
         paddingBottom: SPACING.xxl,
       }}
     >
-      {entries.map((entry) => (
-        <View key={entry.id} style={{ width: entries.length === 1 ? "100%" : columnWidth }}>
-          <MachinesPageEntryPanel entry={entry} showsName isVisible />
+      {machines.map((machine) => (
+        <View key={machine.machineId} style={{ width: machines.length === 1 ? "100%" : columnWidth }}>
+          <MachinePanel machine={machine} showsName isVisible />
         </View>
       ))}
     </ScrollView>
@@ -159,8 +150,7 @@ function TabletMachinesGrid({ entries }: MachinesLayoutProps) {
 
 export default function MachinesScreen() {
   const { t } = useTranslation();
-  const { machine: requestedMachineId } = useLocalSearchParams<{ machine?: string }>();
-  const entries = useMachinesPageEntries();
+  const machines = useMachineStatuses();
   const { width } = useWindowDimensions();
   const isTablet = width >= MACHINES_TABLET_MIN_WIDTH;
   const showsRaspberryPis = IS_HOSTED_INSTANCE;
@@ -174,7 +164,7 @@ export default function MachinesScreen() {
           title={t("machines.title")}
           onBack={() => router.back()}
           actions={
-            entries.length > 0 && showsRaspberryPis ? (
+            machines.length > 0 && showsRaspberryPis ? (
               <IconButton
                 icon="sorter"
                 accessibilityLabel={t("machines.raspberryPis")}
@@ -185,7 +175,7 @@ export default function MachinesScreen() {
         />
       }
     >
-      {entries.length === 0 ? (
+      {machines.length === 0 ? (
         <View style={{ padding: SCREEN_GUTTER }}>
           <EmptyState
             icon="monitor"
@@ -204,9 +194,9 @@ export default function MachinesScreen() {
           />
         </View>
       ) : isTablet ? (
-        <TabletMachinesGrid entries={entries} />
+        <TabletMachinesGrid machines={machines} />
       ) : (
-        <PhoneMachinesPager entries={entries} requestedMachineId={requestedMachineId} />
+        <PhoneMachinesPager machines={machines} />
       )}
     </Screen>
   );

@@ -506,7 +506,7 @@
       },
       "fleetHealth": {
         "label": "Fleet health",
-        "description": "The sorter health panel on the Sorters page: status, cards sorted and alert history. Jam and offline alerts are still recorded and sent either way."
+        "description": "The sorter health panel on the Sorters page: status, cards since service, alert history and service intervals. Jam and offline alerts are still recorded and sent either way."
       },
       "longShareLinks": {
         "label": "Longer monitor links",
@@ -783,51 +783,6 @@
       }
     }
   },
-  "dataSections": {
-    "heading": "Data and storage",
-    "description": "Turn off parts of the app this server doesn't need, so less is saved to the database. Useful on small database plans such as the Neon free tier. Turning a section off stops it saving new data and hides it on the web and in the mobile app. Data already saved stays until you delete it.",
-    "clearStarted": "Deleting the stored data. This runs in the background and can take a few minutes.",
-    "clearFailed": "Couldn't start deleting the stored data.",
-    "clearConfirmLabel": "Delete",
-    "sections": {
-      "scanPhotos": {
-        "label": "Scan photos",
-        "description": "Keeps the camera photo of every scanned card, front and back, for reviewing scans. Without object storage these photos are saved in the database and take up the most space. When off, cards show their catalog image and unmatched scans have no photo.",
-        "clear": "Delete stored scan photos",
-        "clearConfirm": "Every saved scan photo is deleted, including photos of unmatched scans. This can't be undone."
-      },
-      "scanDiagnostics": {
-        "label": "Scan diagnostics",
-        "description": "Keeps the technical details of how each card was identified, used to troubleshoot matching. When off, new scans have no diagnostics.",
-        "clear": "Delete stored scan diagnostics",
-        "clearConfirm": "Diagnostics are removed from every saved scan. This can't be undone."
-      },
-      "changeHistory": {
-        "label": "Change history",
-        "description": "Keeps a log of changes to cards, presets, calibration and business activity, with history views and rollbacks. When off, history views, card activity and the staff report are hidden. Price changes from repricing are still kept so a reprice can be undone.",
-        "clear": "Delete stored change history",
-        "clearConfirm": "The change history of every organization is deleted, except price changes from repricing. This can't be undone."
-      },
-      "priceHistory": {
-        "label": "Price history",
-        "description": "Records each card's market price every day for price charts and price movement. When off, price charts are hidden and current prices still update.",
-        "clear": "Delete stored price history",
-        "clearConfirm": "Every recorded daily price is deleted. Current prices are kept. This can't be undone."
-      },
-      "scanStats": {
-        "label": "Scan statistics",
-        "description": "Keeps one record per scan for the staff report, leaderboards and admin metrics. When off, the staff report is hidden. Scan limits keep working.",
-        "clear": "Delete stored scan statistics",
-        "clearConfirm": "Every per-scan record is deleted, so leaderboards and admin metrics start over. This can't be undone."
-      },
-      "restorableDeletes": {
-        "label": "Restorable deletes",
-        "description": "Keeps deleted items for a week so staff can restore them. When off, deleted items are removed for good about 30 seconds after they're deleted.",
-        "clear": "Remove deleted items now",
-        "clearConfirm": "Everything deleted in the last week is removed for good and can no longer be restored. This can't be undone."
-      }
-    }
-  },
   "featureHighlights": {
     "heading": "What's new",
     "description": "Feature highlights shown to every user after sign-in, in a card on desktop and a sheet on phones. Release highlights ship with the app and don't appear here.",
@@ -1068,10 +1023,6 @@
         "name": "Collection copy rules",
         "description": "Adds sorting rule conditions for how many copies of a card the collection already holds (same printing or same name), so extra copies can go to another bin. Works on the web, in the mobile app and on Raspberry Pi hosts."
       },
-      "collectorNumberRules": {
-        "name": "Collector number rules for every game",
-        "description": "Offers the Collector number (numeric) sorting rule condition for every game with collector numbers, not only Magic, so a rule like 1 to 5 can send Yu-Gi-Oh! EN001 to EN005 or Pokémon 1 to 5 to one bin. Works on the web, in the mobile app and on Raspberry Pi hosts."
-      },
       "orderSort": {
         "name": "TCGplayer RI order sort",
         "description": "A sorting mode that imports a TCGplayer Direct RI packing slip CSV and splits the chosen sections across the bins in RI order, with refeed passes, a stop for cards not on the RI and a list of what is missing. Desktop and mobile web, the mobile app and the Pi host."
@@ -1083,82 +1034,6 @@
       "duplicatesSort": {
         "name": "Sort by duplicates",
         "description": "The sort menu on collection grids gains Duplicates, which orders cards by how many copies share the same printing, finish, stamp, condition and language (the number on a grouped tile), counted within the current search and filters. Cards with the same count are listed by name. Desktop and mobile web and the mobile app; storage lists are not included."
-      },
-      "linkedPiDevices": {
-        "name": "Linked Pis on Machines",
-        "description": "A Raspberry Pi linked to mault.xyz appears on the Machines page while it runs a scan, with its camera, progress, bin fill, pause, resume and emergency stop. Works even when no browser has the scanner open. Desktop and mobile web and the mobile app. Organizations only: the staff stage shows nothing, so add a staff organization to test."
-      },
-      "linkedPiCameraCalibration": {
-        "name": "Linked Pi camera calibration",
-        "description": "On Calibrate > Camera, a sorter run by a linked Raspberry Pi shows that Pi's camera, and focus and zoom change on the Pi. Desktop web and the desktop app; the Pi needs a matching update. Organizations only: the staff stage shows nothing, so add a staff organization to test."
-      },
-      "linkedPiLocalCalibration": {
-        "name": "Calibrate on the Pi's own page",
-        "description": "A linked Raspberry Pi's own web page offers the calibrate pages to anyone on its network, without signing in. Changes save to the organization on mault.xyz and are recorded in the history as made by the Pi. Organizations only: the staff stage shows nothing, so add a staff organization to test."
-      },
-      "gameSortCollections": {
-        "name": "Sort by game collections",
-        "description": "Adds an All games collection type that only sorts cards into bins by game, on the web app and the mobile app, without identifying or saving cards."
-      },
-      "cardBackDetection": {
-        "name": "Card back detection",
-        "description": "Recognizes face-down cards from the card back photos staff upload on each game, so they skip the full search and text reading and are marked unmatched right away, on the web app, the mobile app and Raspberry Pi hosts."
-      },
-      "cardLanguageRules": {
-        "name": "Language sorting rules",
-        "description": "Adds a Language condition to sorting rules, so cards can go to a bin per language (for example English, French and Japanese). The language comes from the matched card, so the collection needs Match cards in every language turned on. Works on the web app, the mobile app and Raspberry Pi hosts."
-      },
-      "dataSectionSwitches": {
-        "name": "Data and storage switches",
-        "description": "Adds a Data and storage section to the admin App settings page (desktop web), where admins turn off scan photos, scan diagnostics, change history, price history, scan statistics or restorable deletes for the whole server to save database space. While this flag is off, every section stays on."
-      },
-      "orgDomains": {
-        "name": "Profile domains",
-        "description": "Adds a Domains section to the profile page settings (web and app). Every organization with a published profile page gets an address like name.maultsorter.com; Business organizations can also connect their own domain with a CNAME record (hosted only, needs ORG_DOMAINS_ROOT_HOSTNAME, and Cloudflare for SaaS for custom domains). Subdomains and custom domains only answer for organizations this flag is on for; staff rollout alone shows nothing publicly."
-      },
-      "publicShareLinks": {
-        "name": "Public share links",
-        "description": "A Public link switch when creating a collection or storage share link: the link opens at /watch/<link id> or /shared/storage/<link id> with no token in the URL, and revoking or expiry still ends it. Private links (the default and what store app versions create) keep the signed ?t= token."
-      },
-      "phoneUnmatchedScans": {
-        "name": "Phone unmatched scans",
-        "description": "On phones (the mobile app and mobile web): while connected to a sorter, scanning pauses after 2 cards in a row don't match, so the user can check the card position, lighting or collection before going on (a matched card resets the count). While hand-scanning with no sorter, unmatched cards are ignored: nothing is saved or listed, and the user just tries again."
-      },
-      "desktopNativeInference": {
-        "name": "Desktop native card recognition",
-        "description": "In the Mault desktop app (Windows, macOS, Linux), card detection and card matching embeddings run natively on the computer instead of in the browser runtime. It is several times faster, lifts the one-sorter limit of the WASM backend and gives the same embeddings as the server. Falls back to the browser runtime if the native runtime fails."
-      },
-      "desktopLocalOcr": {
-        "name": "Desktop local text reading",
-        "description": "In the Mault desktop app, card text (name, set line, number) is read on the computer and sent with the text search, so the server skips its own text reading queue. The server still checks the readout and reads the text itself when it is missing or for another game."
-      },
-      "desktopCloseToTray": {
-        "name": "Desktop close to tray while scanning",
-        "description": "In the Mault desktop app, closing the window while a scan is running or paused hides it to the system tray (menu bar on macOS) so sorting continues. The tray menu offers the scanner controls, Show Mault and Quit Mault."
-      },
-      "manapoolSync": {
-        "name": "Mana Pool uploads",
-        "description": "Organizations with Buy and sell can link a Mana Pool seller account under Settings > API & webhooks and upload Magic cards tagged Ready to list, and their Mana Pool sales become picks. Also shows the Listed on Mana Pool card tag, filter and overview counts. Needs Marketplace listings on as well."
-      },
-      "marketplacePriceUpdates": {
-        "name": "Marketplace price updates",
-        "description": "Adds a Price updates tab to the Pricing page listing cards whose sell price changed since it was last sent to each marketplace they're on, with an Update prices button for marketplaces Mault can update directly, and a to-do on the Buy and sell overview counting them. Needs Marketplace listings on as well."
-      },
-      "deprecatedRuleFields": {
-        "name": "Deprecated rule fields",
-        "description": "Adds a Deprecated option to game fields (admin game editor, web and app). Deprecated fields disappear from the field pickers in sorting rules, so new conditions cannot use them, while rules that already use one keep working and show a note asking to pick another field. Use it for fields like a catalog Price (USD) that ignores the scanned finish."
-      },
-      "piQuickSetup": {
-        "name": "Raspberry Pi quick setup",
-        "description": "Adds Set up a Raspberry Pi to Settings, Raspberry Pis (web and app). Mault makes a one-time setup code and a setup file with the Wi-Fi details for the SD card, so a new Pi joins the network and links itself to the organization without showing or typing a link code. The setup code can also be entered on the Mault-Setup Wi-Fi network a board opens when it starts without a network."
-      },
-      "sorterHub": {
-        "name": "Raspberry Pi hub",
-        "description": "Linked Raspberry Pis show as tiles on Sorters and as pages on Machines, with camera, bins, run controls and Start a run, plus Home rows while a Pi sorts."
-      },
-      "sortersPage": {
-        "name": "Sorters page",
-        "description": "The Sorters page puts sorters that need you first, with what to do, shows each sorter's preset, run count, speed and nearly full bins, lists unconnected sorters compactly with Connect, and adds a Sorters sidebar entry. Machines lists sorters needing you first too."
       }
     }
   },

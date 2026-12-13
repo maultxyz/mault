@@ -72,7 +72,6 @@ export function useOrgProfileDraft() {
       queryClient.setQueryData<OrgProfileSettings>(orgProfileKeys.settings(orgId), (previous) =>
         previous ? { ...previous, profile: savedProfile } : previous,
       );
-      void queryClient.invalidateQueries({ queryKey: orgProfileKeys.domains(orgId) });
       form.reset(orgProfileFormValues(savedProfile, orgName));
       toast.success(t("saved"));
     } catch {

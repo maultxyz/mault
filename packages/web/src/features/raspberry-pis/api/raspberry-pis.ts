@@ -2,13 +2,11 @@ import { apiGet, fetchWithAuthRetry } from "@/lib/api/client";
 import { RASPBERRY_PIS_QUERY_KEY } from "@/lib/constants/raspberry-pis";
 import type { RaspberryPiList } from "@/lib/interfaces/raspberry-pis";
 import {
-  PI_HOST_SETUP_CODES_SEGMENT,
   PI_HOSTS_PATH,
   piHostScanSessionPath,
   piHostUpdatePath,
   type PiHostClaimFormValues,
   type PiHostScanAction,
-  type PiHostSetupCodeCreated,
   type PiHostSummary,
   type PiScanSessionResult,
   type PiScanSessionSettingsBody,
@@ -46,14 +44,6 @@ export function claimRaspberryPi(values: PiHostClaimFormValues) {
   return sendPiHostRequest<Result<PiHostSummary[]>>("POST", `${PI_HOSTS_PATH}/claim`, values);
 }
 
-export function createRaspberryPiSetupCode(name: string) {
-  return sendPiHostRequest<Result<PiHostSetupCodeCreated>>(
-    "POST",
-    `${PI_HOSTS_PATH}${PI_HOST_SETUP_CODES_SEGMENT}`,
-    { name },
-  );
-}
-
 export function removeRaspberryPi(guid: string) {
   return sendPiHostRequest<Result<null>>("DELETE", `${PI_HOSTS_PATH}/${encodeURIComponent(guid)}`);
 }
@@ -62,12 +52,12 @@ export function renameRaspberryPi(guid: string, name: string) {
   return sendPiHostRequest<Result<null>>("PUT", `${PI_HOSTS_PATH}/${encodeURIComponent(guid)}`, { name });
 }
 
-export function startRaspberryPiScan(guid: string, body: PiScanSessionStartBody) {
-  return sendPiHostRequest<PiScanSessionResult>("POST", piHostScanSessionPath(guid), body);
-}
-
 export function updateRaspberryPiScanSettings(guid: string, body: PiScanSessionSettingsBody) {
   return sendPiHostRequest<PiScanSessionResult>("POST", piHostScanSessionPath(guid, "settings"), body);
+}
+
+export function startRaspberryPiScan(guid: string, body: PiScanSessionStartBody) {
+  return sendPiHostRequest<PiScanSessionResult>("POST", piHostScanSessionPath(guid), body);
 }
 
 export function runRaspberryPiScanAction(guid: string, action: PiHostScanAction) {

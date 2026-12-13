@@ -3,7 +3,6 @@ import type { OrgShareLink } from "@magic-vault/shared";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { useConfirmRevokeShareLink } from "@/features/share-links/api/use-confirm-revoke-share-link";
-import { shareLinkIcon, shareLinkPurposeTitle, shareLinkTitle } from "@/features/share-links/lib/share-link-title";
 import { formatDateTime } from "@/lib/dates";
 import type { ShareLinkListProps } from "@/lib/interfaces/share-links";
 
@@ -12,9 +11,8 @@ export function ShareLinkList({ links, onSelect, onRevoke }: ShareLinkListProps)
   const confirmRevoke = useConfirmRevokeShareLink();
   const details = (link: OrgShareLink) =>
     [
-      ...(link.label?.trim() ? [shareLinkPurposeTitle(t, link)] : []),
+      link.purpose === "trade" ? t("shareLink.tradeType") : t("shareLink.monitorType"),
       link.showsPrices ? t("shareLinks.pricesShown") : t("shareLinks.pricesHidden"),
-      ...(link.isPublic ? [t("shareLink.publicLink")] : []),
     ].join(" · ");
   const expiryAndClicks = (link: OrgShareLink) =>
     [
@@ -29,9 +27,9 @@ export function ShareLinkList({ links, onSelect, onRevoke }: ShareLinkListProps)
       {links.map((link) => (
         <ListRow
           key={link.guid}
-          icon={shareLinkIcon(link)}
-          title={shareLinkTitle(t, link)}
-          subtitle={`${details(link)}\n${expiryAndClicks(link)}`}
+          icon="share"
+          title={details(link)}
+          subtitle={expiryAndClicks(link)}
           onPress={() => onSelect(link)}
           onLongPress={() => confirmRevoke(() => onRevoke(link))}
           longPressLabel={t("shareLinks.revoke")}

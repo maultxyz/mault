@@ -1,10 +1,8 @@
 import type {
-  MachineStatus,
   PiHostScanAction,
   PiHostSummary,
   PiScanSessionSettingsBody,
   PiScanSessionStartBody,
-  PiSetupConfigFileInput,
 } from "@magic-vault/shared";
 
 export interface RaspberryPiList {
@@ -18,10 +16,8 @@ export type RaspberryPiScanRequest =
   | { kind: "stop" }
   | { kind: "action"; action: PiHostScanAction };
 
-export interface RaspberryPiSetupResult {
-  configFile: PiSetupConfigFileInput;
-  expiresAt: string;
-  knownHostGuids: ReadonlySet<string>;
+export interface RaspberryPiScanOptions {
+  reportsErrorsInline?: boolean;
 }
 
 export interface RaspberryPiUpdateStatusProps {
@@ -35,12 +31,9 @@ export interface RaspberryPiCardProps {
   onRemove: (host: PiHostSummary) => void;
 }
 
-export interface RaspberryPiHubEntry {
-  host: PiHostSummary;
-  machine: MachineStatus | null;
-}
+export type RaspberryPiStartPicker = "collection" | "condition" | "foil" | null;
 
-export interface RaspberryPiScanControlsProps {
-  host: PiHostSummary;
-  showsStartRun?: boolean;
+export interface RaspberryPiCamera {
+  frame: string | null;
+  isUnavailable: boolean;
 }

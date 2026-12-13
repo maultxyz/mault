@@ -9,11 +9,10 @@ export function presetMatchedGameOptions(
   games: { key: string; name: string }[],
 ): FieldOption[] {
   const matchGameKeys = presetMatchGameKeys(binSet);
-  if (!binSet || matchGameKeys.length === 0) return [];
+  if (!binSet?.game || matchGameKeys.length === 0) return [];
   const gameName = (gameKey: string) =>
     games.find((game) => game.key === gameKey)?.name ?? gameKey;
-  const optionGameKeys = binSet.game ? [binSet.game.key, ...matchGameKeys] : matchGameKeys;
-  return optionGameKeys.map((gameKey) => ({
+  return [binSet.game.key, ...matchGameKeys].map((gameKey) => ({
     value: gameKey,
     label: gameName(gameKey),
   }));

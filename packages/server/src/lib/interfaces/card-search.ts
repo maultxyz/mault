@@ -3,7 +3,6 @@ import type {
   CardSearchEmbeddings,
   OcrDiagnostics,
   OcrReadout,
-  OcrRegionReadouts,
   PlayingCard,
   PrintedLanguageCodeMatch,
   PrintingMarkGroups,
@@ -106,7 +105,6 @@ export interface CardSearchAdapter {
   releaseSequenceSql?: SQL;
   excludedFromMatchingSql?: SQL;
   ocrMatchesByPrintedSetAndNumber?: boolean;
-  confirmsPrintingOnlyFromCollectorLine?: boolean;
   readPrintedPromoMarker?(setLine: string): boolean | null;
   printingMarkGroups?(card: PlayingCard): PrintingMarkGroups;
   foilPrintingVariants?: FoilPrintingVariants;
@@ -165,11 +163,6 @@ export interface CollectionMatchScope {
   gameKey: string;
   lang: string;
   matchAllLanguages: boolean;
-}
-
-export interface CollectionMatchTarget {
-  scope: CollectionMatchScope | null;
-  sortsByGame: boolean;
 }
 
 export interface SyncSourceCard {
@@ -232,11 +225,6 @@ export interface CardMatchCandidate {
   leaderDistance: number;
 }
 
-export interface RegularPrintingChoice {
-  match: CardMatchCandidate;
-  face: CardFaceMatch;
-}
-
 export interface CardMatchSearchResult {
   message: string;
   success: true;
@@ -258,7 +246,6 @@ export interface CardTextMatchParams {
   playPokemonStamp?: boolean | null;
   printingMarkGrids?: PrintingMarkScanGrids | null;
   refusesWhenOcrIsBusy?: boolean;
-  clientOcrReadouts?: OcrRegionReadouts | null;
 }
 
 export interface CardTextMatchResult extends CardMatchSearchResult {

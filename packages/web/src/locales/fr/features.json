@@ -145,7 +145,7 @@
     "stations": {
       "title": "Plusieurs trieuses à la fois",
       "summary": "Faites tourner plusieurs trieuses depuis un seul onglet du navigateur, chacune avec sa caméra et sa collection.",
-      "body": "Chaque trieuse connectée devient une station avec son propre onglet, sa caméra et sa collection. Les stations en arrière-plan continuent de trier pendant que vous en regardez une autre, et la vue Tous les trieurs montre toutes les trieuses de votre organisation avec leur dernière carte et la caméra en direct. Sur un Pi auto-hébergé, une trieuse reste affichée pendant que le scan sur l’hôte est en cours ou en pause, même sans connexion directe au navigateur. Le menu de la trieuse propose Arrêter pour terminer ce scan sur l’hôte.",
+      "body": "Chaque trieuse connectée devient une station avec son propre onglet, sa caméra et sa collection. Les stations en arrière-plan continuent de trier pendant que vous en regardez une autre, et la vue Tous les trieurs montre toutes les trieuses de votre organisation avec leur dernière carte et la caméra en direct.",
       "steps": [
         "Ouvrez Trier et connectez votre première trieuse.",
         "Dans le menu du scanner, choisissez Connecter une autre trieuse en USB, Bluetooth ou Wi-Fi.",
@@ -254,12 +254,13 @@
     },
     "fleet": {
       "title": "Alertes des trieuses",
-      "summary": "Soyez prévenu sur Discord ou par webhook quand une trieuse se bloque, rencontre une erreur ou passe hors ligne.",
-      "body": "L'état des trieuses affiche pour chacune les cartes triées et sa dernière connexion, avec un historique des blocages, erreurs, redémarrages, chargeurs vides et périodes hors ligne.",
+      "summary": "Soyez prévenu sur Discord ou par webhook quand une trieuse se bloque, passe hors ligne ou doit être entretenue.",
+      "body": "L'état des trieuses affiche pour chacune les cartes triées, sa dernière connexion et les cartes depuis son dernier entretien, avec un historique des blocages, erreurs, redémarrages, chargeurs vides et périodes hors ligne.",
       "steps": [
         "Ouvrez Tous les trieurs depuis le menu de la trieuse.",
-        "Consultez dans État des trieuses les derniers bourrages, erreurs et pertes de connexion.",
-        "Choisissez un salon Erreurs et alertes dans Paramètres, Discord, et éventuellement un rôle à mentionner."
+        "Dans État des trieuses, définissez un intervalle d'entretien pour chaque trieuse.",
+        "Choisissez un salon Erreurs et alertes dans Paramètres, Discord, et éventuellement un rôle à mentionner.",
+        "Après l'entretien d'une trieuse, appuyez sur Marquer comme entretenue."
       ]
     },
     "trades": {

@@ -3,7 +3,6 @@ import { and, asc, eq, gt, isNotNull, sql } from "drizzle-orm";
 import { db } from "../db";
 import { cardImageVectors, cardPrices } from "../db/schema";
 import { recordCardPriceHistory } from "./card-price-history";
-import { dataSectionIsOn } from "./data-sections";
 import { resolveLiveCardPrices } from "./card-search/card-prices";
 import { adapterEntriesForGameKeys } from "./card-search/resolve";
 import {
@@ -131,7 +130,7 @@ export async function refreshCardPrices({
             priceCardKingdom: cardPrices.priceCardKingdom,
             priceCardKingdomFoil: cardPrices.priceCardKingdomFoil,
           });
-        if (dataSectionIsOn("priceHistory")) await recordCardPriceHistory(tx, changedPrices);
+        await recordCardPriceHistory(tx, changedPrices);
         return changedPrices;
       });
       written += changed.length;

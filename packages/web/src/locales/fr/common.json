@@ -45,8 +45,7 @@
     "home": "Accueil",
     "library": "Bibliothèque",
     "tradeOfferFrom": "Échange de {{name}}",
-    "reservationFrom": "Réservation de {{name}}",
-    "sorters": "Trieuses"
+    "reservationFrom": "Réservation de {{name}}"
   },
   "alerts": {
     "dismiss": "Ignorer",
@@ -105,8 +104,8 @@
     "syncCompleted": "Synchronisation des vecteurs d'image terminée",
     "syncFailed": "Échec de la synchronisation des vecteurs d'image",
     "sync": "Synchronisation des vecteurs d'image des cartes",
-    "cardTotal_one": "<cards></cards> carte · <total></total>",
-    "cardTotal_other": "<cards></cards> cartes · <total></total>",
+    "cardTotal_one": "{{count, compact}} carte · {{value}}",
+    "cardTotal_other": "{{count, compact}} cartes · {{value}}",
     "healthIssues_one": "{{count}} problème détecté",
     "healthIssues_other": "{{count}} problèmes détectés",
     "healthIssuesTooltip": "Problème avec : {{names}}. Cliquez pour les détails.",
@@ -409,11 +408,6 @@
     "wifiSsidRequired": "Saisis le nom du réseau.",
     "wifiSsidTooLong": "Les noms de réseau font au plus {{max}} octets.",
     "wifiPassword": "Les mots de passe font de {{min}} à {{max}} caractères, ou restent vides pour un réseau ouvert.",
-    "wifiPasswordRequired": "Saisissez le mot de passe Wi-Fi.",
-    "wifiCountryInvalid": "Saisissez le code pays à deux lettres, par exemple FR.",
-    "customDomainRequired": "Saisis un domaine.",
-    "customDomainInvalid": "Saisis un domaine comme shop.example.com.",
-    "subdomainInvalid": "Utilise 3 à 63 lettres minuscules, chiffres et tirets, en commençant et en finissant par une lettre ou un chiffre.",
     "cardCountRequired": "Saisis un nombre de cartes.",
     "storageLocationRequired": "Choisis où sont allées les cartes.",
     "commandRequired": "Saisis une commande.",
@@ -564,9 +558,7 @@
     "showScansDescription": "Désactivez pour n'afficher que l'image de référence de la carte, jamais vos photos des cartes.",
     "labelLabel": "Libellé (facultatif)",
     "labelPlaceholder": "Par exemple : soirée d'échange Discord",
-    "labelDescription": "Visible uniquement par vous et votre équipe, pour distinguer les liens.",
-    "publicLink": "Lien public",
-    "publicLinkDescription": "Tout le monde peut l'ouvrir sans clé dans l'adresse. Le révoquer ou le laisser expirer le ferme quand même. Désactivé, le lien reste privé et porte sa clé dans l'adresse."
+    "labelDescription": "Visible uniquement par vous et votre équipe, pour distinguer les liens."
   },
   "tradeOffers": {
     "lookingFor": {
@@ -968,15 +960,7 @@
     "connected": "Connectée à Mault. Tu peux fermer cette page et scanner depuis Mault sur n'importe quel ordinateur ou téléphone.",
     "disconnected": "Pas connectée à Mault pour le moment. Vérifie la connexion réseau de la trieuse.",
     "openMault": "Ouvrir Mault",
-    "unreachable": "Impossible de joindre la configuration de cette trieuse. Vérifie qu'elle est allumée, puis actualise cette page.",
-    "calibrateButton": "Calibrer cette trieuse",
-    "calibrateHint": "Toute personne sur ce réseau peut calibrer la trieuse ici sans se connecter."
-  },
-  "linkedPiCalibration": {
-    "hostLabel": "Calibration de {{name}}",
-    "orgLabel": "Organisation : {{name}}",
-    "savesTo": "Les modifications sont enregistrées dans {{org}} sur Mault.",
-    "backToSetup": "Configuration de la trieuse"
+    "unreachable": "Impossible de joindre la configuration de cette trieuse. Vérifie qu'elle est allumée, puis actualise cette page."
   },
   "guestModeration": {
     "report": "Signaler",
@@ -1112,10 +1096,5 @@
     "halloween": "Halloween",
     "thanksgiving": "Thanksgiving",
     "christmas": "Noël"
-  },
-  "priceUpdates": {
-    "alertMessage_one": "{{count}} carte en vente a besoin d'un nouveau prix. Envoie les nouveaux prix pour garder tes annonces à jour.",
-    "alertMessage_other": "{{count}} cartes en vente ont besoin d'un nouveau prix. Envoie les nouveaux prix pour garder tes annonces à jour.",
-    "alertAction": "Voir les prix"
   }
 }

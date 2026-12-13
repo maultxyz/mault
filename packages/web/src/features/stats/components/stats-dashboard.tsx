@@ -1,5 +1,5 @@
 import { CardImage } from "@/components/card-image";
-import { CompactCount, CompactPrice } from "@/components/compact-value";
+import { CompactPrice } from "@/components/compact-value";
 import { StatGroup } from "@/components/stat-group";
 import { SettingsSection } from "@/components/settings-section";
 import { ResponsiveSegmented } from "@/components/responsive-segmented";
@@ -408,7 +408,7 @@ export function StatsDashboard({
         STATS_SPLIT_MAX_SEGMENTS,
         { key: "other", label: t("other"), color: "var(--muted-foreground)" },
       )}
-      centerValue={<CompactCount value={totals.cardCount} />}
+      centerValue={formatCompactNumber(totals.cardCount, locale)}
       centerLabel={t("tiles.cards")}
       formatShare={(value, total) =>
         t("compare.share", { percent: statsSharePercent(value, total) })

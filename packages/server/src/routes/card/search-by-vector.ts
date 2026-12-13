@@ -11,15 +11,9 @@ import {
   parseMatchGameKeys,
   tagWithGame,
 } from "../../lib/card-search/match-games";
-import {
-  resolveCollectionSortsByGame,
-  resolveGameKeyAndLang,
-} from "../../lib/card-search/resolve";
-import { findGameOnlyMatch } from "./game-only-match";
+import { resolveGameKeyAndLang } from "../../lib/card-search/resolve";
 import { sendDiscordNotification } from "../../lib/discord";
-import { findCardBack } from "../../lib/card-backs";
 import {
-  isPlatformStaff,
   markRequestAsReadOnly,
   requireAuth,
   requireOrg,
@@ -51,23 +45,7 @@ export const searchByVectorRoute = new Hono<AppEnv>().post(
       return c.json({ success: false, message: "No embedding provided." }, 400);
     }
     const embeddings: CardSearchEmbeddings = { embedding };
-    const audience = {
-      orgId: c.get("orgId"),
-      isStaff: await isPlatformStaff(c.get("userId")),
-    };
 
-    if (await resolveCollectionSortsByGame(c.get("jwtClaims"), collectionGuid)) {
-      const gameKeys = parseMatchGameKeys(body["matchGameKeys"]);
-      return c.json(
-        (await findCardBack({
-          gameKeys,
-          lang: null,
-          embedding,
-          includesEmbedding: false,
-          audience,
-        })) ?? (await findGameOnlyMatch(gameKeys, embeddings)),
-      );
-    }
     const resolved = await resolveGameKeyAndLang(
       c.get("jwtClaims"),
       collectionGuid,
@@ -82,14 +60,6 @@ export const searchByVectorRoute = new Hono<AppEnv>().post(
       resolved,
       parseMatchGameKeys(body["matchGameKeys"]),
     );
-    const cardBack = await findCardBack({
-      gameKeys: scopes.map((scope) => scope.gameKey),
-      lang: resolved.lang,
-      embedding,
-      includesEmbedding: false,
-      audience,
-    });
-    if (cardBack) return c.json(cardBack);
     const preferredSetCodes = parsePreferredSetCodes(body);
     const printingMarksGameKey =
       typeof body["printingMarksGameKey"] === "string"

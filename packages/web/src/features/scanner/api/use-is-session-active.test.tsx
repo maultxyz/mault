@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useIsSessionActive } from "@/features/scanner/api/use-is-session-active";
-import { useIsScanTimerActive } from "@/features/scanner/api/use-scanned-cards";
+import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import { getPiScanState } from "@/features/scanner/lib/pi-scan-store";
 import { IDLE_PI_SCAN_SESSION } from "@/lib/constants/scanner";
 import { usePiHostState } from "@/hooks/use-pi-host";
@@ -9,7 +9,7 @@ import { usePiHostState } from "@/hooks/use-pi-host";
 vi.mock("@/hooks/use-pi-host", () => ({ usePiHostState: vi.fn() }));
 
 vi.mock("@/features/scanner/api/use-scanned-cards", () => ({
-  useIsScanTimerActive: vi.fn(),
+  useScannedCards: vi.fn(),
 }));
 vi.mock("@/features/scanner/lib/pi-scan-store", () => ({
   getPiScanState: vi.fn(),
@@ -23,7 +23,9 @@ describe("hardware editing session lock", () => {
       piSorter: true,
       settled: true,
     });
-    vi.mocked(useIsScanTimerActive).mockReturnValue(false);
+    vi.mocked(useScannedCards).mockReturnValue({
+      isTimerActive: false,
+    } as ReturnType<typeof useScannedCards>);
     vi.mocked(getPiScanState).mockReturnValue(IDLE_PI_SCAN_SESSION);
   });
 
@@ -43,7 +45,9 @@ describe("hardware editing session lock", () => {
   );
 
   it("preserves the existing browser-owned scan lock", () => {
-    vi.mocked(useIsScanTimerActive).mockReturnValue(true);
+    vi.mocked(useScannedCards).mockReturnValue({
+      isTimerActive: true,
+    } as ReturnType<typeof useScannedCards>);
     expect(renderHook(() => useIsSessionActive()).result.current).toBe(true);
   });
 

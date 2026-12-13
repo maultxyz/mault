@@ -10,7 +10,6 @@ import {
   SCAN_OUTCOME_MATCHED,
   SCAN_OUTCOME_UNMATCHED,
 } from "./constants/scan-stats";
-import { dataSectionIsOn } from "./data-sections";
 import type { MatchedScanStatsRecord } from "./interfaces/matched-scan-stats";
 
 function toVectorizeSource(value: unknown): ScanVectorizeSource | null {
@@ -18,7 +17,6 @@ function toVectorizeSource(value: unknown): ScanVectorizeSource | null {
 }
 
 async function record(write: () => Promise<unknown>): Promise<void> {
-  if (!dataSectionIsOn("scanStats")) return;
   try {
     await write();
   } catch (err) {

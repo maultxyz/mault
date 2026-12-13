@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MACHINE_CAMERA_LEASE_MS, type PiLinkCommandMessage, type PiScanSessionState } from "@magic-vault/shared";
+import type { PiLinkCommandMessage, PiScanSessionState } from "@magic-vault/shared";
 import { PI_LINK_CLOSE_REPLACED, PI_LINK_CLOSE_REVOKED } from "../src/lib/constants/pi-hosts";
 import type { PiHostTokenRecord, PiLinkSocket } from "../src/lib/interfaces/pi-hosts";
 import {
@@ -15,21 +15,11 @@ import {
   piLinkRelayRuntime,
   receivePiLinkDeviceMessage,
   sendPiLinkCommand,
-  watchLinkedPiCamera,
   withPiHostLiveStatus,
 } from "../src/lib/pi-link-relay";
 
 function fakeHost(hostGuid: string): PiHostTokenRecord {
-  return {
-    id: 1,
-    hostGuid,
-    orgId: "org-1",
-    name: "Pi",
-    lastSeenAt: null,
-    activeScanUserId: null,
-    pairedBy: "user-1",
-    sorterHardwareId: null,
-  };
+  return { id: 1, hostGuid, orgId: "org-1", name: "Pi", lastSeenAt: null, activeScanUserId: null };
 }
 
 function fakeSocket() {
@@ -46,44 +36,6 @@ const idleState = { phase: "idle", stopping: false } as unknown as PiScanSession
 
 piLinkRelayRuntime.emitStatus = () => {};
 piLinkRelayRuntime.releaseScanLock = () => true;
-piLinkRelayRuntime.showsOnMachines = () => true;
-
-function trackMachines() {
-  const events: string[] = [];
-  const frames: string[] = [];
-  piLinkRelayRuntime.publishMachine = (orgId, machineId, status) => {
-    events.push(`publish ${orgId} ${machineId} ${status.name} ${status.runState}`);
-    return { ...status, machineId, source: "piHost", updatedAt: 0 };
-  };
-  piLinkRelayRuntime.removeMachine = (orgId, machineId) => {
-    events.push(`remove ${orgId} ${machineId}`);
-    return true;
-  };
-  piLinkRelayRuntime.storeMachineFrame = (_orgId, machineId, bytes) => {
-    frames.push(`${machineId} ${bytes.toString()}`);
-    return { stored: true, keepSending: true };
-  };
-  return { events, frames };
-}
-
-const machineStatus = {
-  name: "pi-hostname",
-  deviceGuid: null,
-  collectionGuid: null,
-  collectionName: "Binder",
-  runState: "running",
-  attention: null,
-  isEmergencyStopped: false,
-  canPause: true,
-  canResume: false,
-  canEmergencyStop: true,
-  sessionScanCount: 3,
-  presetName: null,
-  workflowStep: null,
-  binFill: null,
-  hasCamera: true,
-  lastCard: null,
-};
 
 function trackClears() {
   const cleared: string[] = [];
@@ -343,57 +295,6 @@ test("unlinking a scanning Pi releases the collection it had locked at once", ()
   assert.deepEqual(released, ["org-1:collection-7"]);
 });
 
-test("a linked Pi's scan shows on Machines under its linked name until it ends or goes offline", () => {
-  const { events } = trackMachines();
-  const host = fakeHost("host-machine");
-  const { socket } = fakeSocket();
-  attachPiLinkDevice(host, socket);
-  receivePiLinkDeviceMessage(host, socket, JSON.stringify({ type: "machine", status: null }));
-  receivePiLinkDeviceMessage(host, socket, JSON.stringify({ type: "machine", status: machineStatus }));
-  receivePiLinkDeviceMessage(host, socket, JSON.stringify({ type: "machine", status: { ...machineStatus, runState: "bogus" } }));
-  receivePiLinkDeviceMessage(host, socket, JSON.stringify({ type: "machine", status: null }));
-  receivePiLinkDeviceMessage(host, socket, JSON.stringify({ type: "machine", status: machineStatus }));
-  detachPiLinkDevice(host.hostGuid, socket);
-  assert.deepEqual(events, [
-    "publish org-1 pi-link-host-machine Pi running",
-    "remove org-1 pi-link-host-machine",
-    "publish org-1 pi-link-host-machine Pi running",
-    "remove org-1 pi-link-host-machine",
-  ]);
-});
-
-test("a linked Pi stays off Machines while its organization doesn't have the feature", () => {
-  const { events } = trackMachines();
-  piLinkRelayRuntime.showsOnMachines = () => false;
-  const host = fakeHost("host-machine-flag-off");
-  const { socket } = fakeSocket();
-  attachPiLinkDevice(host, socket);
-  receivePiLinkDeviceMessage(host, socket, JSON.stringify({ type: "machine", status: machineStatus }));
-  detachPiLinkDevice(host.hostGuid, socket);
-  piLinkRelayRuntime.showsOnMachines = () => true;
-  assert.deepEqual(events, []);
-});
-
-test("watching a linked Pi on Machines asks for frames, stores them and stops once nobody watches", (t) => {
-  const { frames } = trackMachines();
-  const host = fakeHost("host-machine-camera");
-  const pi = fakeSocket();
-  attachPiLinkDevice(host, pi.socket);
-  receivePiLinkDeviceMessage(host, pi.socket, JSON.stringify({ type: "machine", status: machineStatus }));
-  t.mock.timers.enable({ apis: ["Date"], now: 1_000 });
-  watchLinkedPiCamera(host.hostGuid);
-  watchLinkedPiCamera(host.hostGuid);
-  receivePiLinkDeviceMessage(host, pi.socket, JSON.stringify({ type: "frame", image: Buffer.from("jpeg-1").toString("base64") }));
-  t.mock.timers.tick(MACHINE_CAMERA_LEASE_MS + 1);
-  receivePiLinkDeviceMessage(host, pi.socket, JSON.stringify({ type: "frame", image: Buffer.from("jpeg-2").toString("base64") }));
-  assert.deepEqual(frames, ["pi-link-host-machine-camera jpeg-1"]);
-  assert.deepEqual(pi.sent.map((message) => JSON.parse(message)), [
-    { type: "camera", watching: true },
-    { type: "camera", watching: false },
-  ]);
-  disconnectPiLinkDevice(host.hostGuid);
-});
-
 test("unlinking an offline Pi that was scanning releases its collection without waiting", () => {
   const released: string[] = [];
   piLinkRelayRuntime.releaseScanLock = (orgId, collectionGuid) => {
@@ -409,46 +310,4 @@ test("unlinking an offline Pi that was scanning releases its collection without 
   assert.deepEqual(released, []);
   disconnectPiLinkDevice(host.hostGuid);
   assert.deepEqual(released, ["org-1:collection-8"]);
-});
-
-test("a calibration viewer asks the Pi for sharper frames from its camera until it leaves", () => {
-  const host = fakeHost("host-calibration-camera");
-  const pi = fakeSocket();
-  attachPiLinkDevice(host, pi.socket);
-  const preview = fakeSocket();
-  const calibration = fakeSocket();
-  attachPiCameraViewer(host.hostGuid, preview.socket);
-  attachPiCameraViewer(host.hostGuid, calibration.socket, { quality: "calibration", cameraId: "/dev/video2" });
-  detachPiCameraViewer(host.hostGuid, calibration.socket);
-  detachPiCameraViewer(host.hostGuid, preview.socket);
-  assert.deepEqual(pi.sent.map((message) => JSON.parse(message)), [
-    { type: "camera", watching: true },
-    { type: "camera", watching: true, quality: "calibration", cameraId: "/dev/video2" },
-    { type: "camera", watching: true },
-    { type: "camera", watching: false },
-  ]);
-  disconnectPiLinkDevice(host.hostGuid);
-});
-
-test("a Pi's announced capabilities are listed only while camera calibration is on", () => {
-  const host = fakeHost("host-capabilities");
-  const { socket } = fakeSocket();
-  attachPiLinkDevice(host, socket);
-  receivePiLinkDeviceMessage(host, socket, JSON.stringify({ type: "hello", capabilities: ["cameraHelper", "unknown"] }));
-  const stored = { name: "Pi", pairedAt: "2026-12-11T00:00:00.000Z", lastSeenAt: null, sorterDeviceGuid: null };
-  piLinkRelayRuntime.cameraCalibrationEnabled = () => false;
-  assert.equal(withPiHostLiveStatus([{ guid: host.hostGuid, ...stored }])[0].capabilities, undefined);
-  piLinkRelayRuntime.cameraCalibrationEnabled = () => true;
-  assert.deepEqual(withPiHostLiveStatus([{ guid: host.hostGuid, ...stored }])[0].capabilities, ["cameraHelper"]);
-  disconnectPiLinkDevice(host.hostGuid);
-});
-
-test("commands can wait less than the default before timing out", async () => {
-  const host = fakeHost("host-short-timeout");
-  const { socket } = fakeSocket();
-  attachPiLinkDevice(host, socket);
-  const result = await sendPiLinkCommand(host.hostGuid, "user-1", "camera", { helperAction: "health" }, 5);
-  assert.equal(result.status, 503);
-  assert.equal(result.body.code, "timeout");
-  disconnectPiLinkDevice(host.hostGuid);
 });

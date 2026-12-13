@@ -69,11 +69,6 @@ export const FORM_VALIDATION_MESSAGE_KEYS = [
   "wifiSsidRequired",
   "wifiSsidTooLong",
   "wifiPassword",
-  "wifiCountryInvalid",
-  "wifiPasswordRequired",
-  "customDomainRequired",
-  "customDomainInvalid",
-  "subdomainInvalid",
 ] as const;
 
 export const ORGANIZATION_NAME_MAX_LENGTH = 100;

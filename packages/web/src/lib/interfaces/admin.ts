@@ -1,7 +1,6 @@
 import type {
   AdminOrganizationSummary,
   CustomShortLink,
-  DataSections,
   DeletedItemType,
   PlatformDiscordChannelKey,
   PlatformDiscordGuildSummary,
@@ -11,7 +10,6 @@ import type {
 import type { PlatformDiscordChannelsFormValues } from "@/schemas/platform-discord-channels.schema";
 import type { PlatformDiscordLinkedRoleFormValues } from "@/schemas/platform-discord-linked-role.schema";
 import type { PlatformStatsFormValues } from "@/schemas/platform-stats.schema";
-import type { AppSettingsFormValues } from "@/schemas/app-settings.schema";
 import type { UseFormReturn } from "react-hook-form";
 
 export type DeletedItemTypeFilter = DeletedItemType | "all";
@@ -204,17 +202,11 @@ export interface CustomShortLinkDialogProps {
   onSaved: () => Promise<unknown>;
 }
 
-export type AppSettingsSection = "shareLinks" | "limits" | "dataSections";
+export type AppSettingsSection = "shareLinks" | "limits";
 
 export interface ShareLinkLengthOptionField {
   name: "tradeLinkHoursText" | "restrictedShareLinkHoursText" | "monitorLinkExpiryDaysText";
   copyKey: "tradeLinkHours" | "restrictedShareLinkHours" | "monitorLinkExpiryDays";
   maxValue: number;
   maxOptions: number;
-}
-
-export interface DataSectionSwitchesProps {
-  form: UseFormReturn<AppSettingsFormValues>;
-  savedDataSections: DataSections | null;
-  onRestoreDefaults: () => void;
 }

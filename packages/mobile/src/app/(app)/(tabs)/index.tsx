@@ -1,16 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { usePriceUpdateCardCount } from "@/features/business/api/use-price-update-card-count";
-import { BUSINESS_PRICING_PATH, PRICING_UPDATES_TAB } from "@/lib/constants/business";
-import {
-  cardPriceChangeInLatestUpdateOf,
-  linkedPiMachineId,
-  RASPBERRY_PI_HUB_BUSY_STATUS_KEYS,
-  raspberryPiHubStatus,
-  valueChangeOf,
-  type OrgOverviewCard,
-} from "@magic-vault/shared";
-import { useRaspberryPiHub } from "@/features/raspberry-pis/api/use-raspberry-pi-hub";
-import { MACHINES_ROUTE } from "@/lib/constants/machines";
+import { cardPriceChangeInLatestUpdateOf, valueChangeOf, type OrgOverviewCard } from "@magic-vault/shared";
 import { router, useIsFocused } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -86,15 +75,9 @@ export default function HomeScreen() {
   const reviewCount = summaryData?.review.needsReviewCount ?? 0;
   const firstReviewCard = summaryData?.review.cards[0];
   const scanActivityByCollection = new Map((summaryData?.scanActivity ?? []).map((activity) => [activity.collectionGuid, activity]));
-  const raspberryPiHub = useRaspberryPiHub();
-  const busyRaspberryPis = raspberryPiHub.entries
-    .map((entry) => ({ ...entry, statusKey: raspberryPiHubStatus(entry.host, entry.machine) }))
-    .filter((entry) => RASPBERRY_PI_HUB_BUSY_STATUS_KEYS.includes(entry.statusKey));
-  const raspberryPiCollectionGuids = new Set(busyRaspberryPis.map((entry) => entry.host.scanState?.collectionGuid));
-  const liveScanners = Object.entries(locks).filter(([guid]) => !raspberryPiCollectionGuids.has(guid));
+  const liveScanners = Object.entries(locks);
   const openReview = () => openOrgReview(firstReviewCard);
   const pendingTradeOfferList = pendingTradeOffers.data ?? [];
-  const priceUpdateCardCount = usePriceUpdateCardCount();
   const { pendingCount: pendingSaveCount } = usePendingSaves();
   const [newTradeSheet, setNewTradeSheet] = useState<NewTradeSheet | null>(null);
   const recentCollections = [...(collections.data ?? [])]
@@ -205,12 +188,7 @@ export default function HomeScreen() {
             />
           ) : null}
 
-          {liveScanners.length > 0 ||
-          busyRaspberryPis.length > 0 ||
-          reviewCount > 0 ||
-          pendingTradeOfferList.length > 0 ||
-          pendingSaveCount > 0 ||
-          priceUpdateCardCount > 0 ? (
+          {liveScanners.length > 0 || reviewCount > 0 || pendingTradeOfferList.length > 0 || pendingSaveCount > 0 ? (
             <View style={{ gap: SPACING.sm }}>
               {pendingSaveCount > 0 ? (
                 <HomeHighlightRow
@@ -222,17 +200,6 @@ export default function HomeScreen() {
                   onPress={() => router.push("/menu")}
                 />
               ) : null}
-              {busyRaspberryPis.map((entry) => (
-                <HomeHighlightRow
-                  key={entry.host.guid}
-                  icon={entry.statusKey === "attention" ? "warning" : "sorter"}
-                  tone={entry.statusKey === "attention" ? "warning" : "success"}
-                  title={t(`home.raspberryPi.${entry.statusKey}`, { name: entry.host.name })}
-                  description={t("home.raspberryPi.progress", { count: entry.host.scanState?.cardsScanned ?? 0 })}
-                  actionLabel={t("machines.hub.open", { name: entry.host.name })}
-                  onPress={() => router.push({ pathname: MACHINES_ROUTE, params: { machine: linkedPiMachineId(entry.host.guid) } })}
-                />
-              ))}
               {liveScanners.map(([collectionGuid, lock]) => {
                 const activity = scanActivityByCollection.get(collectionGuid);
                 return (
@@ -279,16 +246,6 @@ export default function HomeScreen() {
                       ? router.push({ pathname: "/trade-offer/[guid]", params: { guid: pendingTradeOfferList[0].guid } })
                       : router.navigate({ pathname: "/collections", params: { view: "trades" } })
                   }
-                />
-              ) : null}
-              {priceUpdateCardCount > 0 ? (
-                <HomeHighlightRow
-                  icon="refresh"
-                  tone="warning"
-                  title={t("home.priceUpdates.title", { count: priceUpdateCardCount })}
-                  description={t("home.priceUpdates.description")}
-                  actionLabel={t("home.priceUpdates.open")}
-                  onPress={() => router.push({ pathname: BUSINESS_PRICING_PATH, params: { tab: PRICING_UPDATES_TAB } })}
                 />
               ) : null}
             </View>

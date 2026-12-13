@@ -1,7 +1,4 @@
-import {
-  CONSECUTIVE_UNMATCHED_SCANS_BEFORE_PAUSE,
-  CONSENSUS_RETRY_BUDGET,
-} from "./constants/scanner.constant";
+import { CONSENSUS_RETRY_BUDGET } from "./constants/scanner.constant";
 import type { BinRoute } from "./interfaces/bin-routes.interface";
 import type { UnmatchedReason } from "./interfaces/scanner.interface";
 
@@ -10,17 +7,6 @@ export function routeForBin(binNumber: number, routes: BinRoute[]): BinRoute {
   if (found) return found;
   const lastModule = Math.max(1, ...routes.map((route) => route.module));
   return { binNumber, module: lastModule, direction: "bottom" };
-}
-
-export function consecutiveUnmatchedScansAfter(
-  previousCount: number,
-  wasMatched: boolean,
-): number {
-  return wasMatched ? 0 : previousCount + 1;
-}
-
-export function pausesForConsecutiveUnmatchedScans(count: number): boolean {
-  return count >= CONSECUTIVE_UNMATCHED_SCANS_BEFORE_PAUSE;
 }
 
 export function consensusAttemptLimit(matchesNeeded: number): number {

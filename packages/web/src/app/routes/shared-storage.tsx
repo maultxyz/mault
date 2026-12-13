@@ -1,4 +1,3 @@
-import { usePublicShareLinkCredentials } from "@/features/share-links/api/public-share-link-credentials";
 import { verifyStorageShareLink } from "@/features/storage/api/storage-share-links";
 import { StorageCardBrowser } from "@/features/public-cards/components/storage-card-browser";
 import { PriceSourceProvider } from "@/hooks/use-price-source";
@@ -6,28 +5,24 @@ import { ShareLinkStatusScreen } from "@/features/public-cards/components/share-
 import type { SharedStorageLinkState } from "@/lib/interfaces/share-links";
 import { publicQueryClient } from "@/lib/query-client";
 import {
+  SHARE_LINK_TOKEN_PARAM,
   toConditionMultipliers,
   type OrgPricing,
 } from "@magic-vault/shared";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 
-function SharedStoragePageContent() {
+export default function SharedStoragePage() {
   const { t } = useTranslation("storage");
-  const { locationGuid: subjectParam } = useParams<{ locationGuid: string }>();
-  const credentials = usePublicShareLinkCredentials("storage", subjectParam);
-  const locationGuid = credentials.status === "ready" ? credentials.subjectGuid : undefined;
-  const token = credentials.status === "ready" ? credentials.token : null;
+  const { locationGuid } = useParams<{ locationGuid: string }>();
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get(SHARE_LINK_TOKEN_PARAM);
   const [link, setLink] = useState<SharedStorageLinkState>({ status: "checking" });
   const [checkCount, setCheckCount] = useState(0);
 
   useEffect(() => {
-    if (credentials.status !== "ready") {
-      setLink({ status: credentials.status });
-      return;
-    }
     if (!token || !locationGuid) {
       setLink({ status: "invalid" });
       return;
@@ -48,7 +43,7 @@ function SharedStoragePageContent() {
     return () => {
       cancelled = true;
     };
-  }, [credentials.status, token, locationGuid, checkCount]);
+  }, [token, locationGuid, checkCount]);
 
   const linkInfo = link.status === "valid" ? link.info : undefined;
   const pricing = useMemo<OrgPricing | null>(
@@ -76,7 +71,6 @@ function SharedStoragePageContent() {
         invalidDescription={t("sharedPage.invalidDescription")}
         onRetry={() => {
           setLink({ status: "checking" });
-          credentials.retry();
           setCheckCount((n) => n + 1);
         }}
       />
@@ -94,14 +88,6 @@ function SharedStoragePageContent() {
             requiresGuestAccount={linkInfo.requiresGuestAccount === true}
           />
       </PriceSourceProvider>
-    </QueryClientProvider>
-  );
-}
-
-export default function SharedStoragePage() {
-  return (
-    <QueryClientProvider client={publicQueryClient}>
-      <SharedStoragePageContent />
     </QueryClientProvider>
   );
 }

@@ -1,12 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
-import type {
-  MarketplacePriceUpdates,
-  OrgOverview,
-  TradeOffer,
-  WidgetScanActivity,
-  WidgetSummary,
-} from "@magic-vault/shared";
+import type { OrgOverview, TradeOffer, WidgetScanActivity, WidgetSummary } from "@magic-vault/shared";
 import type { AppAlert, ScanLockInfo } from "@/lib/interfaces/stream";
 
 export type HomeWidgetStatus = "empty" | "signed-out" | "ready";
@@ -125,17 +119,6 @@ export interface NotificationsWidgetProps {
   latestMessage: string;
 }
 
-export interface PriceUpdatesWidgetProps {
-  status: HomeWidgetStatus;
-  url: string;
-  title: string;
-  message: string;
-  count: number;
-  countLabel: string;
-  summary: string;
-  hint: string;
-}
-
 export type ScannerActivityState = "scanning" | "idle" | "unknown";
 
 export interface ScannerActivityWidgetProps {
@@ -188,7 +171,6 @@ export interface HomeWidgetSnapshots {
   topCards?: WidgetCardListProps;
   cardOfTheDay?: WidgetCardListProps;
   notifications: NotificationsWidgetProps;
-  priceUpdates?: PriceUpdatesWidgetProps;
   scannerActivity?: ScannerActivityTimelineEntry[];
   collectionOptions: WidgetCollectionOptions;
 }
@@ -211,7 +193,6 @@ export interface HomeWidgetSnapshotsOptions {
   overview: OrgOverview;
   tradeOffers: TradeOffer[];
   alerts: Pick<AppAlert, "message">[];
-  priceUpdates: MarketplacePriceUpdates | null | undefined;
   liveScanners: HomeWidgetLiveScanners | null;
   widgetSummary: WidgetSummary | undefined;
   cardImageUris: Map<string, string>;

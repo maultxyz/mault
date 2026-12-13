@@ -11,8 +11,6 @@ import {
   applyPickListFound,
   scanBinCapacity,
   computeBinCount,
-  consecutiveUnmatchedScansAfter,
-  pausesForConsecutiveUnmatchedScans,
   DEFAULT_CAPTURE_SETTLE_DELAY_MS,
   DEFAULT_FEEDER_CALIBRATION,
   feedNextCardAfterRoutedCard,
@@ -23,7 +21,6 @@ import {
   resolveControlCardBinNumber,
   runScanWorkflow,
   runScanDisposition,
-  parsePublicShareLinkUrl,
   parseShareLinkUrl,
   parseShortLinkUrl,
   parseStorageLabelUrl,
@@ -67,7 +64,6 @@ import {
   scanGiftRevealOf,
   scanPanelAlternatives,
   toConditionMultipliers,
-  storesEmptiedBinCards,
 } from "@magic-vault/shared";
 import {
   binHeightsQueryOptions,
@@ -98,7 +94,6 @@ import {
   useCollectionCopyRulesEnabled,
   useWithCollectionCopyRuleFields,
 } from "@/features/rules/api/use-collection-copy-rule-fields";
-import { useWithCardLanguageRuleField } from "@/features/rules/api/use-card-language-rule-field";
 import { sendSortOnlyScan } from "@/features/scanner/api/scan-saves";
 import { gamesQueryOptions } from "@/features/games/api/games";
 import { usePendingSaves } from "@/features/scanner/api/use-pending-saves";
@@ -194,7 +189,7 @@ export function useScanSession({
     () => readKv(HAND_SCAN_BINS_KEY) === "true",
   );
   const scanDestination = useScanDestination();
-  const sortsCards = scanDestination.sortsCards || !!collection?.sortsByGame;
+  const sortsCards = scanDestination.sortsCards;
   const routesIntoBins = sorter.isReady || (sortsCards && handScanBins);
   const handScanActive = handScan && !sorter.isReady;
 
@@ -204,9 +199,8 @@ export function useScanSession({
       (s) =>
         (s.game?.guid ?? undefined) === (collection?.game?.guid ?? undefined),
     );
-    const chosen = forGame.find((s) => s.isActive) ?? forGame[0];
-    return collection?.sortsByGame && chosen ? { ...chosen, skipSaving: true } : chosen;
-  }, [binSets, collection?.game?.guid, collection?.sortsByGame, sortsCards]);
+    return forGame.find((s) => s.isActive) ?? forGame[0];
+  }, [binSets, collection?.game?.guid, sortsCards]);
   const moduleCount = sorter.device?.moduleCount ?? 0;
   const binCount = moduleCount
     ? computeBinCount(moduleCount)
@@ -222,18 +216,15 @@ export function useScanSession({
   const { data: games = [] } = useQuery(gamesQueryOptions);
   const withCollectionCopyRuleFields = useWithCollectionCopyRuleFields();
   const isCollectionCopyRulesEnabled = useCollectionCopyRulesEnabled();
-  const withCardLanguageRuleField = useWithCardLanguageRuleField(collection);
   const fieldDefinitions = useMemo(
     () =>
       withCollectionCopyRuleFields(
-        withCardLanguageRuleField(
-          withScanRuleFields(
-            collection?.game?.fieldDefinitions ?? [],
-            collection?.game?.foilTypes ?? [],
-            collection?.game?.key,
-            undefined,
-            presetMatchedGameOptions(set, games),
-          ),
+        withScanRuleFields(
+          collection?.game?.fieldDefinitions ?? [],
+          collection?.game?.foilTypes ?? [],
+          collection?.game?.key,
+          undefined,
+          presetMatchedGameOptions(set, games),
         ),
       ),
     [
@@ -242,7 +233,6 @@ export function useScanSession({
       collection?.game?.key,
       set,
       games,
-      withCardLanguageRuleField,
       withCollectionCopyRuleFields,
     ],
   );
@@ -278,7 +268,6 @@ export function useScanSession({
   const binContentsLoadedRef = useRef(false);
   const [binDataReloadAttempt, setBinDataReloadAttempt] = useState(0);
   const lastCardIdRef = useRef<string | null>(null);
-  const consecutiveUnmatchedScansRef = useRef(0);
   const lastScannedCardBinRef = useRef<number | null>(null);
   const storageBatchStartBinsRef = useRef(new Set<number>());
   const binStorageBatchStartsRef = useRef(new Map<number, number[]>());
@@ -312,11 +301,9 @@ export function useScanSession({
     autoFeed,
     allowDuplicates,
     handScanActive,
-    usesPhoneUnmatchedScanRules:
-      billing?.featureFlags?.phoneUnmatchedScans === true,
     removal,
     openStorageLabel,
-    storageLocationGuid: collection?.sortsByGame ? undefined : scanDestination.storageLocationGuid,
+    storageLocationGuid: scanDestination.storageLocationGuid,
     feedRetryCount:
       feederConfig?.feedRetryCount ?? DEFAULT_FEEDER_CALIBRATION.feedRetryCount,
   };
@@ -1024,10 +1011,6 @@ export function useScanSession({
             );
         },
         route: () => {
-          consecutiveUnmatchedScansRef.current = consecutiveUnmatchedScansAfter(
-            consecutiveUnmatchedScansRef.current,
-            true,
-          );
           pushFeed({
             scanId: record.scanId,
             scannedAt: record.scannedAt,
@@ -1112,13 +1095,6 @@ export function useScanSession({
     async (outcome: IdentifyOutcome) => {
       const ctx = latestRef.current;
       if (!ctx.collection) return;
-      if (ctx.usesPhoneUnmatchedScanRules && ctx.handScanActive) {
-        void Haptics.notificationAsync(
-          Haptics.NotificationFeedbackType.Error,
-        ).catch(() => {});
-        continueAfterCard();
-        return;
-      }
       const collectionGuid = ctx.collection.guid;
       const scanId = Crypto.randomUUID();
       const scannedAt = Date.now();
@@ -1175,32 +1151,16 @@ export function useScanSession({
             alternatives: [],
             saveState: plan.persistence.kind === "none" ? "notSaved" : "saving",
           });
-          consecutiveUnmatchedScansRef.current = consecutiveUnmatchedScansAfter(
-            consecutiveUnmatchedScansRef.current,
-            false,
-          );
-          const pausesForUnmatchedScans =
-            runningRef.current &&
-            ctx.sorter.isReady &&
-            ctx.usesPhoneUnmatchedScanRules &&
-            pausesForConsecutiveUnmatchedScans(
-              consecutiveUnmatchedScansRef.current,
-            );
-          if (pausesForUnmatchedScans) {
-            consecutiveUnmatchedScansRef.current = 0;
-            pause("no-match");
-          } else {
-            ctx.ledRulePlayer.flashForEvent("noMatch");
-            void Haptics.notificationAsync(
-              Haptics.NotificationFeedbackType.Error,
-            ).catch(() => {});
-          }
+          ctx.ledRulePlayer.flashForEvent("noMatch");
+          void Haptics.notificationAsync(
+            Haptics.NotificationFeedbackType.Error,
+          ).catch(() => {});
           lastCardIdRef.current = null;
           if (plan.record.binNumber != null)
             lastScannedCardBinRef.current = plan.record.binNumber;
           if (plan.record.binNumber != null && ctx.sorter.isReady)
             routing = sendToBin(plan.record.binNumber);
-          else if (!pausesForUnmatchedScans) continueAfterCard();
+          else continueAfterCard();
         },
         persist: (plan) => {
           void routing.then((routed) => {
@@ -1389,18 +1349,12 @@ export function useScanSession({
             return true;
           }
           const shareLink = parseShareLinkUrl(text);
-          const publicShareLink = shareLink ? null : parsePublicShareLinkUrl(text);
-          const shortCode =
-            shareLink || publicShareLink ? null : parseShortLinkUrl(text, shortLinkBaseUrl());
-          if (!shareLink && !publicShareLink && !shortCode) return false;
+          const shortCode = shareLink ? null : parseShortLinkUrl(text, shortLinkBaseUrl());
+          if (!shareLink && !shortCode) return false;
           pause("user");
           router.push({
             pathname: "/shared-link",
-            params: shareLink
-              ? { ...shareLink }
-              : publicShareLink
-                ? { publicLinkGuid: publicShareLink.linkGuid }
-                : { shortCode },
+            params: shareLink ? { ...shareLink } : { shortCode },
           });
           return true;
         },
@@ -1413,7 +1367,6 @@ export function useScanSession({
               scope: {
                 collectionGuid: ctx.collection!.guid,
                 preferredSetCodes: scanSettingsRef.current.preferredSetCodes,
-                preferredFoilType: scanSettingsRef.current.foilType,
                 matchGameKeys: presetMatchGameKeys(ctx.set),
               },
               matchesNeeded: device?.matchesNeeded ?? DEFAULT_MATCHES_NEEDED,
@@ -1422,7 +1375,7 @@ export function useScanSession({
                 DEFAULT_CHECK_BOTH_ORIENTATIONS,
               ocrMode: scanOcrMode(
                 ctx.orgSettings,
-                !ctx.collection?.sortsByGame && (OCR_REGIONS_BY_GAME_KEY[gameKey]?.length ?? 0) > 0,
+                (OCR_REGIONS_BY_GAME_KEY[gameKey]?.length ?? 0) > 0,
                 readsPrintedLanguageEveryScan(ctx.collection, gameKey),
               ),
               gameKey: gameKey || null,
@@ -1641,54 +1594,41 @@ export function useScanSession({
     return true;
   }, []);
 
-  const emptyBinsInSession = useCallback(async (binNumbers: number[]): Promise<boolean> => {
+  const markFullBinsEmpty = useCallback(async (): Promise<boolean> => {
     const ctx = latestRef.current;
-    if (binNumbers.length === 0) return false;
+    if (fullBinNumbers.length === 0) return false;
     try {
       const collectionGuid = ctx.collection?.guid;
       const storesInClaimedLocations =
         !!collectionGuid &&
-        storesEmptiedBinCards(ctx.set) &&
+        !ctx.set?.isRepackMode &&
         ctx.configs.some((config) => config.claimedStorageLocation != null);
       await emptyBins(
-        binNumbers,
+        fullBinNumbers,
         ctx.collection?.game?.guid,
         { collectionGuid, storeInClaimedLocations: storesInClaimedLocations },
       );
     } catch {
       return false;
     }
-    for (const binNumber of binNumbers) {
+    for (const binNumber of fullBinNumbers) {
       binCountsRef.current.set(binNumber, 0);
       binStorageBatchStartsRef.current.delete(binNumber);
     }
-    const emptiedBins = new Set(binNumbers);
+    const emptiedBins = new Set(fullBinNumbers);
     binContentsRef.current = binContentsRef.current.filter(
       (entry) => !emptiedBins.has(entry.binNumber),
     );
     publishOrderSortBinContents();
     binCountsLoadRef.current += 1;
+    setFullBinNumbers([]);
     await queryClient.invalidateQueries({
       queryKey: binSetsQueryOptions(ctx.orgId).queryKey,
     });
     void queryClient.invalidateQueries({ queryKey: ["storage-locations"] });
-    return true;
-  }, [publishOrderSortBinContents, queryClient]);
-
-  const markFullBinsEmpty = useCallback(async (): Promise<boolean> => {
-    if (!(await emptyBinsInSession(fullBinNumbers))) return false;
-    setFullBinNumbers([]);
     start();
     return true;
-  }, [emptyBinsInSession, fullBinNumbers, start]);
-
-  const binsHoldingCards = useCallback(
-    () =>
-      latestRef.current.configs
-        .map((config) => config.binNumber)
-        .filter((binNumber) => (binCountsRef.current.get(binNumber) ?? 0) > 0),
-    [],
-  );
+  }, [fullBinNumbers, publishOrderSortBinContents, queryClient, start]);
 
   const scanOnce = useCallback(() => {
     if (runningRef.current) return;
@@ -1799,8 +1739,6 @@ export function useScanSession({
     resetScanSettings,
     fullBinNumbers,
     markFullBinsEmpty,
-    emptyBinsInSession,
-    binsHoldingCards,
     binConfigs: configs,
     removal,
     holdStillProgress,

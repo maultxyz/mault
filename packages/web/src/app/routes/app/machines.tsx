@@ -1,8 +1,6 @@
 import { EmptyState } from "@/components/empty-state";
 import { MobilePageHeader } from "@/components/mobile-page-header";
-import { useMachinesPageEntries } from "@/features/raspberry-pis/api/use-raspberry-pi-hub";
-import { LinkedPiMachinePanel } from "@/features/raspberry-pis/components/linked-pi-machine-panel";
-import { MACHINES_SELECTED_MACHINE_PARAM } from "@/lib/constants/machines";
+import { useMachineStatuses } from "@/features/machines/api/use-machine-statuses";
 import { MachinePageDots } from "@/features/machines/components/machine-page-dots";
 import { MachinePanel } from "@/features/machines/components/machine-panel";
 import { MachinePicker } from "@/features/machines/components/machine-picker";
@@ -15,58 +13,45 @@ import { cn } from "@/lib/utils";
 import { IconDeviceDesktopAnalytics } from "@tabler/icons-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 
 function MobileMachinesPager() {
-  const entries = useMachinesPageEntries();
-  const [searchParams] = useSearchParams();
-  const [selectedMachineId, setSelectedMachineId] = useState<string | null>(
-    searchParams.get(MACHINES_SELECTED_MACHINE_PARAM),
-  );
+  const machines = useMachineStatuses();
+  const [selectedMachineId, setSelectedMachineId] = useState<string | null>(null);
   const pagerRef = useRef<HTMLDivElement>(null);
-  const hasScrolledToRequested = useRef(false);
   const selectedId =
-    entries.find((entry) => entry.id === selectedMachineId)?.id ??
-    entries[0]?.id ??
+    machines.find((machine) => machine.machineId === selectedMachineId)?.machineId ??
+    machines[0]?.machineId ??
     "";
 
   const showMachine = useCallback(
     (machineId: string) => {
       setSelectedMachineId(machineId);
-      const index = entries.findIndex((entry) => entry.id === machineId);
+      const index = machines.findIndex((machine) => machine.machineId === machineId);
       const pager = pagerRef.current;
       if (!pager || index < 0) return;
       pager.scrollTo({ left: index * pager.clientWidth, behavior: "smooth" });
     },
-    [entries],
+    [machines],
   );
-
-  useEffect(() => {
-    if (hasScrolledToRequested.current) return;
-    const index = entries.findIndex((entry) => entry.id === selectedMachineId);
-    const pager = pagerRef.current;
-    if (!pager || index < 0) return;
-    hasScrolledToRequested.current = true;
-    pager.scrollTo({ left: index * pager.clientWidth });
-  }, [entries, selectedMachineId]);
 
   useEffect(() => {
     const pager = pagerRef.current;
     if (!pager) return;
     const syncSelectedPage = () => {
       const index = Math.round(pager.scrollLeft / Math.max(pager.clientWidth, 1));
-      const entry = entries[index];
-      if (entry) setSelectedMachineId(entry.id);
+      const machine = machines[index];
+      if (machine) setSelectedMachineId(machine.machineId);
     };
     pager.addEventListener("scroll", syncSelectedPage, { passive: true });
     return () => pager.removeEventListener("scroll", syncSelectedPage);
-  }, [entries]);
+  }, [machines]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="px-4 pt-3 pb-2">
         <MachinePicker
-          entries={entries}
+          machines={machines}
           selectedMachineId={selectedId}
           onSelectMachine={showMachine}
         />
@@ -75,26 +60,22 @@ function MobileMachinesPager() {
         ref={pagerRef}
         className="flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
       >
-        {entries.map((entry) => (
+        {machines.map((machine) => (
           <div
-            key={entry.id}
+            key={machine.machineId}
             className={cn(
               "w-full shrink-0 snap-start overflow-y-auto px-4 pb-4",
               MOBILE_NAV_SCROLL_PADDING_CLASS,
             )}
           >
-            {entry.host ? (
-              <LinkedPiMachinePanel host={entry.host} machine={entry.machine} />
-            ) : entry.machine ? (
-              <MachinePanel machine={entry.machine} />
-            ) : null}
+            <MachinePanel machine={machine} />
           </div>
         ))}
       </div>
       <div className="pointer-events-none absolute inset-x-0 bottom-[calc(var(--mobile-nav-space,0px)+0.75rem)] flex justify-center">
         <div className="pointer-events-auto">
           <MachinePageDots
-            entries={entries}
+            machines={machines}
             selectedMachineId={selectedId}
             onSelectMachine={showMachine}
           />
@@ -107,7 +88,7 @@ function MobileMachinesPager() {
 export default function MachinesPage() {
   const { t } = useTranslation("machines");
   const isMobile = useIsMobile();
-  const entries = useMachinesPageEntries();
+  const machines = useMachineStatuses();
 
   const emptyState = (
     <EmptyState
@@ -130,7 +111,7 @@ export default function MachinesPage() {
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <MobilePageHeader title={t("title")} titleVisuallyHidden />
-      {entries.length === 0 ? emptyState : <MobileMachinesPager />}
+      {machines.length === 0 ? emptyState : <MobileMachinesPager />}
     </div>
   );
 }

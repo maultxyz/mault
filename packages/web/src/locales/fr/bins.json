@@ -163,14 +163,6 @@
     "descriptionLabel": "Description",
     "descriptionPlaceholder": "Notes sur ce préréglage, ce qu'il trie, quand l'utiliser..."
   },
-  "presetSwitchEmptyBins": {
-    "title": "Vider les bacs avant de changer ?",
-    "description_one": "Le bac {{bins}} contient encore des cartes triées selon vos règles actuelles. Videz-le d'abord pour que les cartes triées selon {{next}} ne s'y empilent pas.",
-    "description_other": "Les bacs {{bins}} contiennent encore des cartes triées selon vos règles actuelles. Videz-les d'abord pour que les cartes triées selon {{next}} ne s'y empilent pas.",
-    "emptyBins_one": "Vider le bac",
-    "emptyBins_other": "Vider les bacs",
-    "switchWithoutEmptying": "Changer sans vider"
-  },
   "useBinConfigs": {
     "toasts": {
       "saveBinFailed": "Échec de l'enregistrement de la configuration du bac",
@@ -448,7 +440,6 @@
     "collectorNumber": "Numéro de collection (numérique)",
     "game": "Jeu",
     "stamp": "Tampon",
-    "language": "Langue",
     "collectionPrintingCopies": "Exemplaires dans la collection (même impression)",
     "collectionNameCopies": "Exemplaires dans la collection (même nom)"
   },
@@ -580,10 +571,6 @@
       "submit_other": "Ajouter {{count}} emplacements"
     }
   },
-  "deprecatedRuleField": {
-    "badge": "Obsolète",
-    "hint": "Ce champ est obsolète. Cette règle continue de fonctionner, mais les nouvelles conditions ne peuvent pas l'utiliser. Choisissez un autre champ pour le remplacer."
-  },
   "ruleBuilder": {
     "operators": {
       "is": "est",
@@ -627,7 +614,6 @@
     "moreOperators": "Plus",
     "pickValue": "Choisir une valeur",
     "pickValueHint": "Cette condition n'a pas encore de valeur, elle ne correspond donc à rien.",
-    "languageNeedsEveryLanguage": "Activez Reconnaître les cartes dans toutes les langues dans les paramètres de cette collection pour trier par langue.",
     "noValues": "Aucune valeur correspondante",
     "unsaved": "Non enregistré",
     "everythingElse": "Tout le reste",
@@ -790,14 +776,5 @@
     "confirmDescription_other": "Videz d'abord les bacs, puis chargez les {{count}} cartes de ces lignes dans le bac d'alimentation.",
     "cancel": "Annuler",
     "confirm": "Commencer"
-  },
-  "gameBins": {
-    "heading": "Bacs par jeu",
-    "description": "Choisis un jeu pour chaque bac. Les scans ne vérifient que les jeux choisis et n'enregistrent aucune carte.",
-    "gameLabel": "Jeu du bac {{number}}",
-    "notUsed": "Non utilisé",
-    "catchAllDescription": "Tous les autres jeux, et les cartes qui n'ont pas pu être reconnues",
-    "noGames": "Aucun jeu actif à choisir.",
-    "saveFailed": "Impossible d'enregistrer les bacs par jeu."
   }
 }

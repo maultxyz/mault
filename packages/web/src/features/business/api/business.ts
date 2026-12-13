@@ -21,8 +21,6 @@ import type {
   CardPriceChangePage,
   CardPriceChangeSource,
   BusinessOverview,
-  MarketplacePriceUpdates,
-  MarketplacePriceUpdateResult,
   CardCostRequest,
   CardPricesUpdateResult,
   CardPricing,
@@ -33,6 +31,7 @@ import type {
   BuyPerformance,
   CardAcquisitionCost,
   CardAcquisitionCostInput,
+  DeviceMaintenanceInput,
   FleetHealth,
   FulfilmentOrder,
   FulfilmentOrderDetail,
@@ -102,8 +101,6 @@ export const businessKeys = {
     [...businessKeys.root(), "card-pricing", orgId, scanId] as const,
   overview: (orgId: string | undefined) =>
     [...businessKeys.root(), "overview", orgId] as const,
-  marketplacePriceUpdates: (orgId: string | undefined) =>
-    [...businessKeys.root(), "marketplace-price-updates", orgId] as const,
   reprice: (orgId: string | undefined, scope: RepriceScope) =>
     [...businessKeys.root(), "reprice", orgId, scope] as const,
   intakeRoot: () => [...businessKeys.root(), "intake"] as const,
@@ -257,18 +254,6 @@ export function deletePricingRule(ruleId: string) {
 
 export function saveBusinessSettings(settings: BusinessSettingsUpdate) {
   return apiPut<Result<BusinessSettings>>("/api/business/settings", settings);
-}
-
-export const marketplacePriceUpdatesQueryOptions = (orgId: string | undefined, isEnabled: boolean) =>
-  queryOptions({
-    queryKey: businessKeys.marketplacePriceUpdates(orgId),
-    queryFn: () =>
-      apiGet<Result<MarketplacePriceUpdates>>("/api/business/marketplace-price-updates").then(unwrap),
-    enabled: !!orgId && isEnabled,
-  });
-
-export function updateMarketplacePrices() {
-  return apiPost<Result<MarketplacePriceUpdateResult>>("/api/business/marketplace-price-updates", {});
 }
 
 export const businessOverviewQueryOptions = (orgId: string | undefined) =>
@@ -710,6 +695,17 @@ export const fleetQueryOptions = (orgId: string | undefined) =>
     enabled: !!orgId,
     refetchInterval: FLEET_REFETCH_MS,
   });
+
+export function setDeviceMaintenance(
+  guid: string,
+  input: DeviceMaintenanceInput,
+) {
+  return apiPut<Result<null>>(`/api/business/fleet/${guid}/maintenance`, input);
+}
+
+export function markDeviceServiced(guid: string) {
+  return apiPost<Result<null>>(`/api/business/fleet/${guid}/serviced`);
+}
 
 export const priceLabelCardsQueryOptions = (
   orgId: string | undefined,

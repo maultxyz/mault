@@ -315,10 +315,6 @@
       "description": "Alle Bodenklappen wurden geöffnet, um festsitzende Karten zu lösen."
     },
     "lastSearchImageAlt": "Letztes Suchbild",
-    "pausedAfterUnmatchedScans": {
-      "title": "Zwei Karten nacheinander ohne Treffer",
-      "description": "Das Scannen ist pausiert. Prüfe, ob die Karten gerade unter der Kamera liegen, das Licht und das Spiel der Sammlung, und drücke dann Fortsetzen."
-    },
     "pausedTabHidden": {
       "title": "Scannen pausiert",
       "description": "Der Scanner-Tab wurde ausgeblendet, daher wurden Scannen und automatisches Zuführen pausiert. Die Kameravorschau friert ein, solange der Tab nicht sichtbar ist. Drücke Fortsetzen, um weiterzumachen.",
@@ -526,16 +522,14 @@
       "ambiguous": "Mehrdeutig",
       "empty_index": "Nicht synchronisiert",
       "no_consensus": "Instabil",
-      "lookup_failed": "Abruf fehlgeschlagen",
-      "card_back": "Verdeckt"
+      "lookup_failed": "Abruf fehlgeschlagen"
     },
     "reasonHints": {
       "too_far": "Die nächste Karte lag außerhalb der Trefferdistanz. Steht die richtige Karte unten, ist das Limit eventuell zu streng. Sonst ist die Karte vielleicht nicht synchronisiert oder das Foto schlecht.",
       "ambiguous": "Zwei verschiedene Karten lagen fast gleich nah, daher wurde keine gewählt.",
       "empty_index": "Für dieses Spiel und diese Sprache sind noch keine Karten synchronisiert. Starte eine Synchronisierung im Admin-Bereich.",
       "no_consensus": "Die Scanversuche erkannten unterschiedliche Karten, daher wurde die nötige Anzahl gleicher Ergebnisse nicht erreicht. Prüfe Licht, Schärfe und Kartenbewegung.",
-      "lookup_failed": "Eine Karte wurde erkannt, aber ihre Details konnten nicht geladen werden.",
-      "card_back": "Der Scan sah aus wie die Kartenrückseite dieses Spiels, daher wurde die Suche früh beendet. Dreh die Karte um und scanne sie erneut."
+      "lookup_failed": "Eine Karte wurde erkannt, aber ihre Details konnten nicht geladen werden."
     },
     "candidates": "Nächste Karten (Trefferlimit {{threshold}})",
     "runnerUp": "Zu nah an {{name}} mit {{distance}}",
@@ -803,23 +797,7 @@
       "resumeAll": "Alle fortsetzen",
       "resumeSelected": "Fortsetzen ({{count}})",
       "sessionCount_one": "{{count, compact}} in dieser Sitzung",
-      "sessionCount_other": "{{count, compact}} in dieser Sitzung",
-      "ready": "Bereit",
-      "moreActions": "Weitere Aktionen für {{name}}",
-      "cardsPerMinute": "{{rate}} Karten/Min.",
-      "binsNearlyFull_one": "Fach {{bins}} ist fast voll",
-      "binsNearlyFull_other": "Fächer {{bins}} sind fast voll",
-      "selectMode": "Auswählen",
-      "doneSelecting": "Fertig",
-      "offlineHeading": "Nicht verbunden ({{count}})",
-      "lastCollection": "Zuletzt in {{name}} sortiert",
-      "lastConnected": "Zuletzt verbunden am {{date}}",
-      "lastSeen": "Zuletzt gesehen am {{date}}",
-      "neverConnectedHere": "Noch nicht von diesem Computer aus verbunden",
-      "connect": "Verbinden",
-      "piOfflineHint": "Prüfe, ob er Strom und eine Netzwerkverbindung hat",
-      "cardsSorted_one": "{{formattedCount}} Karte sortiert",
-      "cardsSorted_other": "{{formattedCount}} Karten sortiert"
+      "sessionCount_other": "{{count, compact}} in dieser Sitzung"
     },
     "cpuInferenceLimitReached": {
       "title": "WASM betreibt jeweils einen Sortierer",
@@ -864,27 +842,6 @@
         "resume": "Fortsetzen",
         "emptyBin": "Fach leeren",
         "openSorter": "Sortierer öffnen"
-      },
-      "howToFix": {
-        "jam": "Öffne das Modul, entferne die feststeckende Karte und setze dann fort.",
-        "hopperEmpty": "Lege weitere Karten in den Einzug und setze dann fort.",
-        "feederError": "Prüfe, ob die Karten flach im Einzug liegen und sich das Einzugsrad frei dreht, und setze dann fort.",
-        "noCardDetected": "Prüfe, ob Karten im Einzug liegen und nichts den Weg zur Kamera blockiert, und setze dann fort.",
-        "cardStuckInModuleOne": "Nimm die Karte aus Modul 1 und setze dann fort.",
-        "sorterNotResponding": "Prüfe die Stromversorgung des Sortierers und seine Kabel- oder Bluetooth-Verbindung und setze dann fort.",
-        "routingFailed": "Finde die Stelle, an der die Karte stehen geblieben ist, lege sie von Hand ins richtige Fach und setze dann fort.",
-        "binLimit": "Leere das volle Fach und setze dann fort.",
-        "binsFull": "Leere die vollen Fächer und setze dann fort.",
-        "packsComplete": "Alle Packs sind fertig. Nimm die Packs heraus, um die nächsten zu beginnen.",
-        "orderSortNotOnList": "Nimm diese Karte aus dem Fach, lege sie beiseite und setze dann fort.",
-        "orderSortExtraCopy": "Nimm die zusätzliche Kopie aus dem Fach und setze dann fort.",
-        "saveFailed": "Prüfe die Internetverbindung und setze dann fort.",
-        "scanLimit": "Das heutige Scanlimit ist erreicht. Morgen kann weiter sortiert werden.",
-        "sorterLimit": "Trenne einen anderen Sortierer, um mit diesem weiterzusortieren.",
-        "collectionLocked": "Ein anderes Gerät scannt in diese Sammlung. Stoppe es dort oder wähle eine andere Sammlung.",
-        "scannerError": "Behebe, was die Meldung sagt, und setze dann fort. Wenn es wieder passiert, prüfe die Kameraverbindung.",
-        "emergencyStopped": "Stelle sicher, dass nichts im Sortierer feststeckt, und setze dann den Not-Stopp zurück.",
-        "piStopped": "Der Lauf wurde beendet. Behebe, was die Meldung sagt, und starte dann einen neuen Lauf."
       }
     }
   },

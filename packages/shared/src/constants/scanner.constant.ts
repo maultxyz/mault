@@ -15,7 +15,6 @@ export const DEFAULT_CHECK_BOTH_ORIENTATIONS = true;
 export const OCR_CROP_WIDTH = 630;
 export const OCR_CROP_HEIGHT = 880;
 export const CONSENSUS_RETRY_BUDGET = 3;
-export const CONSECUTIVE_UNMATCHED_SCANS_BEFORE_PAUSE = 2;
 export const CONSENSUS_MAX_VOTE_DISTANCE = 0.7;
 export const CARD_DETECTION_RETRY_TIMEOUT_MS = 1000;
 export const CARD_DETECTION_RETRY_INTERVAL_MS = 100;
@@ -28,15 +27,10 @@ export const PHONE_CAMERA_CAPTURE_MAX_BYTES = 8 * 1024 * 1024;
 export const PHONE_CAMERA_CAPTURE_FORM_FIELD = "image";
 
 export const PREFERRED_ORIENTATION_MAX_DISTANCE = 0.3;
-export const CARD_BACK_MAX_DISTANCE = 0.3;
 
 export const IDENTIFY_REQUEST_TIMEOUT_MS = 20_000;
 export const IDENTIFY_REQUEST_RETRY_DELAYS_MS = [300, 1000];
 export const RESOLVED_GAME_KEY_FORM_FIELD = "resolvedGameKey";
-export const OCR_READOUTS_FORM_FIELD = "ocrReadouts";
-export const OCR_READOUTS_GAME_KEY_FORM_FIELD = "ocrReadoutsGameKey";
-export const OCR_READOUT_TEXT_MAX_LENGTH = 1000;
-export const OCR_READOUT_MAX_REGIONS = 32;
 
 export const HAND_SCAN_STABLE_TICKS = 3;
 export const HAND_SCAN_REMOVAL_TICKS = 2;

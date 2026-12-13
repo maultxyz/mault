@@ -25,7 +25,6 @@ export function buildGamesExport(games: Game[]): GamesExport {
         path: f.path,
         ...(f.options?.length ? { options: f.options } : {}),
         ...(f.missingCountsAsZero ? { missingCountsAsZero: true } : {}),
-        ...(f.isDeprecated ? { isDeprecated: true } : {}),
       })),
     })),
   };

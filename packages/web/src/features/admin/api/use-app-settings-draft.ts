@@ -54,6 +54,5 @@ export function useAppSettingsDraft() {
     refetch,
     save: form.handleSubmit(save),
     restoreDefaults,
-    savedDataSections: data?.settings.dataSections ?? null,
   };
 }

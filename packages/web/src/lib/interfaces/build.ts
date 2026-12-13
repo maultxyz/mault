@@ -2,7 +2,6 @@ import type { Icon } from "@tabler/icons-react";
 import type { TFunction } from "i18next";
 import type { ReactNode } from "react";
 import type { SorterPrintPart } from "@/lib/interfaces/sorter-model";
-import type { WiringReferenceKey } from "@/lib/interfaces/wiring-canvas";
 
 export type BoardType = "uno_r4" | "esp32" | "raspberry-pi" | "orange-pi-zero4";
 
@@ -17,6 +16,7 @@ export interface BoardInfo {
   usbCableName: string;
   i2cSda: string;
   i2cScl: string;
+  wiringDiagramSrc: string;
 }
 
 export type BuildTFunction = TFunction<"build">;
@@ -226,11 +226,10 @@ export interface WiringTableProps {
 }
 
 export interface WiringReferenceProps {
-  anchorKey: WiringReferenceKey;
+  anchorKey: string;
   title: string;
   description?: ReactNode;
   footnote?: ReactNode;
-  notice?: ReactNode;
   children: ReactNode;
 }
 

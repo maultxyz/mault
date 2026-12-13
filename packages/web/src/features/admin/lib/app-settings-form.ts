@@ -9,7 +9,6 @@ export function appSettingsToFormValues(settings: AdminAppSettings): AppSettings
   return {
     ...shareLinkLengthsToFormValues(settings.shareLinkLengths),
     storageLocationsPerOrg: settings.limits.storageLocationsPerOrg,
-    dataSections: settings.dataSections,
   };
 }
 
@@ -17,6 +16,5 @@ export function appSettingsFromFormValues(values: AppSettingsFormValues): AdminA
   return {
     shareLinkLengths: shareLinkLengthsFromFormValues(values),
     limits: { storageLocationsPerOrg: values.storageLocationsPerOrg },
-    dataSections: values.dataSections,
   };
 }

@@ -2,7 +2,6 @@ import {
   CARD_RESERVATION_ACTIVE_STATUSES,
   MY_CARD_RESERVATIONS_LIST_MAX,
   buildShopCatalogLinkUrl,
-  shopCatalogPath,
   type CardReservationGuestAlert,
   type MyCardReservation,
 } from "@magic-vault/shared";
@@ -18,24 +17,17 @@ import {
 import { getWebUrl } from "./constants/urls";
 import type { ClaimMyCardReservationsInput } from "./interfaces/card-reservations";
 import { shopCatalogLinkToken } from "./shop-catalogs";
-import { loadOrgPublicSite, orgShopCatalogPublicUrl } from "./org-domains";
+import { shortLinkUrlFor } from "./shortener-client";
 
 async function catalogUrlOf(
-  tx: Transaction,
   catalog: typeof shopCatalogs.$inferSelect | null,
 ): Promise<string | null> {
   if (!catalog || catalog.isDeleted) return null;
-  const linkToken = await shopCatalogLinkToken(catalog.guid, catalog.orgId, catalog.shareLinkVersion);
   return buildShopCatalogLinkUrl(getWebUrl(), {
     guid: catalog.guid,
     isPublic: catalog.isPublic,
-    linkToken,
-    shortUrl: orgShopCatalogPublicUrl(
-      await loadOrgPublicSite(tx, catalog.orgId),
-      catalog.id,
-      catalog.shortCode,
-      shopCatalogPath(catalog.guid, catalog.isPublic ? null : linkToken),
-    ),
+    linkToken: await shopCatalogLinkToken(catalog.guid, catalog.orgId, catalog.shareLinkVersion),
+    shortUrl: shortLinkUrlFor(catalog.shortCode),
   });
 }
 
@@ -71,7 +63,7 @@ export async function listMyCardReservations(
   const catalogUrls = new Map<number, string | null>();
   for (const row of rows) {
     if (row.catalog && !catalogUrls.has(row.catalog.id)) {
-      catalogUrls.set(row.catalog.id, await catalogUrlOf(tx, row.catalog));
+      catalogUrls.set(row.catalog.id, await catalogUrlOf(row.catalog));
     }
   }
   return rows.map(({ reservation, scanId, catalog }) => ({

@@ -1,4 +1,3 @@
-import { CompactCount, CompactPrice } from "@/components/compact-value";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -16,10 +15,6 @@ import { useHealthQuery } from "@/features/health/api/health";
 import { useCameraContext } from "@/features/scanner/api/use-camera";
 import { useCollectionCardsSummary } from "@/features/collections/api/use-collection-cards";
 import { useCommLog, useSerial } from "@/features/scanner/api/use-serial";
-import { piScanHoldsPort } from "@/features/scanner/api/pi-scan-session";
-import { useStation } from "@/features/scanner/api/use-stations";
-import { piScanStatusText } from "@/features/scanner/lib/pi-scan-status";
-import { useHostStationSession } from "@/features/scanner/api/use-host-station-session";
 import { CommLogEntries } from "@/features/scanner/components/comm-log-entries";
 import { formatCommLog } from "@/features/scanner/lib/comm-log";
 import { useRole } from "@/hooks/use-role";
@@ -28,9 +23,10 @@ import { useSyncState } from "@/lib/app-stream";
 import { useLatestFirmwareVersion } from "@/hooks/use-latest-firmware-version";
 import { isFirmwareVersionOutdated } from "@magic-vault/shared";
 import { IconCopy } from "@tabler/icons-react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useStationToast } from "@/features/scanner/api/use-station-toast";
+import { usePriceSource } from "@/hooks/use-price-source";
 import type {
   StatusDotProps,
   StatusItemProps,
@@ -148,35 +144,22 @@ function SorterStatusItem() {
   const toast = useStationToast();
   const { isConnected, isReady, firmwareVersion, checkFirmwareVersion } =
     useSerial();
-  const { station } = useStation();
-  const hostState = useHostStationSession(station.id);
-  const hostOwnsStation = hostState !== null && piScanHoldsPort(hostState);
   const latestFirmwareVersion = useLatestFirmwareVersion();
   const entries = useCommLog();
   const commLogRef = useStickToBottom(entries);
 
-  const dot = hostOwnsStation
-    ? hostState.phase === "paused" || hostState.stopping
-      ? "warning"
-      : "success"
-    : !isConnected
-      ? "muted"
-      : !isReady
-        ? "warning"
-        : "success";
+  const dot = !isConnected ? "muted" : !isReady ? "warning" : "success";
   const label =
     isConnected && firmwareVersion
       ? t("statusFooter.sorterWithVersion", { version: firmwareVersion })
       : t("statusFooter.sorter");
-  const statusText = hostOwnsStation
-    ? piScanStatusText(tScanner, hostState)
-    : !isConnected
-      ? t("statusFooter.sorterDisconnected")
-      : !isReady
-        ? t("statusFooter.sorterSelfTest")
-        : firmwareVersion
-          ? t("statusFooter.sorterReadyWithVersion", { version: firmwareVersion })
-          : t("statusFooter.sorterReady");
+  const statusText = !isConnected
+    ? t("statusFooter.sorterDisconnected")
+    : !isReady
+      ? t("statusFooter.sorterSelfTest")
+      : firmwareVersion
+        ? t("statusFooter.sorterReadyWithVersion", { version: firmwareVersion })
+        : t("statusFooter.sorterReady");
 
   const handleCheckFirmware = async () => {
     const toastId = toast.loading(t("statusFooter.firmwareChecking"));
@@ -231,7 +214,7 @@ function SorterStatusItem() {
         <div className="flex items-center justify-between gap-2">
           <PopoverTitle className="truncate">{statusText}</PopoverTitle>
           <div className="flex items-center gap-1 shrink-0">
-            {isConnected && !hostOwnsStation && (
+            {isConnected && (
               <Button variant="outline" onClick={handleCheckFirmware}>
                 {t("statusFooter.checkFirmware")}
               </Button>
@@ -307,6 +290,7 @@ export function StatusFooter() {
   const { t } = useTranslation("common");
   const { status: cameraStatus } = useCameraContext();
   const { totalCount, totalValue } = useCollectionCardsSummary();
+  const { formatCompact } = usePriceSource();
 
   const cameraDot =
     cameraStatus === "ready"
@@ -342,15 +326,10 @@ export function StatusFooter() {
         <>
           <FooterDivider />
           <p className="text-xs tabular-nums">
-            <Trans
-              t={t}
-              i18nKey="statusFooter.cardTotal"
-              count={totalCount}
-              components={{
-                cards: <CompactCount value={totalCount} />,
-                total: <CompactPrice value={totalValue} />,
-              }}
-            />
+            {t("statusFooter.cardTotal", {
+              count: totalCount,
+              value: formatCompact(totalValue),
+            })}
           </p>
         </>
       )}

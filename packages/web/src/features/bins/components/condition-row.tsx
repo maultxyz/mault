@@ -5,7 +5,6 @@ import {
   ConditionOperator,
   FieldMeta,
   isScanRuleField,
-  offeredRuleFields,
 } from "@magic-vault/shared";
 
 import { Button } from "@/components/ui/button";
@@ -26,12 +25,10 @@ import {
 } from "@/components/ui/select";
 import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { ConditionValueInput } from "@/features/bins/components/condition-value-input";
-import { UnavailableRuleFieldLabel } from "@/features/bins/components/unavailable-rule-field-label";
 import { useCollections } from "@/features/collections/api/use-collections";
 import {
   CONDITION_FIELD_CLASS,
   CONDITION_SELECT_TRIGGER_CLASS,
-  UNAVAILABLE_RULE_FIELD_ITEM_CLASS,
 } from "@/lib/constants/bins";
 import { cn, sortByLabel } from "@/lib/utils";
 import { IconX } from "@tabler/icons-react";
@@ -55,8 +52,8 @@ export function ConditionRow({
   const { activeCollection } = useCollections();
   const fieldMeta = getFieldMeta(condition.field, fieldDefinitions);
   const sortedFields = useMemo(
-    () => sortByLabel(offeredRuleFields(fieldDefinitions, condition.field)),
-    [fieldDefinitions, condition.field],
+    () => sortByLabel(fieldDefinitions),
+    [fieldDefinitions],
   );
   const isFreeformOptions =
     !!activeCollection?.lang &&
@@ -128,13 +125,8 @@ export function ConditionRow({
           <ComboboxEmpty>{t("conditionRow.noFields")}</ComboboxEmpty>
           <ComboboxList>
             {(meta: FieldMeta) => (
-              <ComboboxItem
-                key={meta.field}
-                value={meta}
-                disabled={!!meta.unavailableReason}
-                className={UNAVAILABLE_RULE_FIELD_ITEM_CLASS}
-              >
-                <UnavailableRuleFieldLabel fieldMeta={meta} />
+              <ComboboxItem key={meta.field} value={meta}>
+                <span className="truncate">{meta.label}</span>
               </ComboboxItem>
             )}
           </ComboboxList>
@@ -189,11 +181,6 @@ export function ConditionRow({
       >
         <IconX />
       </Button>
-      {fieldMeta?.isDeprecated && (
-        <p className="w-full text-xs text-foreground/70">
-          {t("deprecatedRuleField.hint")}
-        </p>
-      )}
     </div>
   );
 }

@@ -29,6 +29,7 @@ import {
   type CollectionCardsQuery,
   type MonitorLink,
   type ShareLinkCreateResult,
+  type ShareLinkPurpose,
   type CollectionCardsPage,
   type CollectionCardsSummary,
   type Result,
@@ -43,7 +44,6 @@ import { UNFILTERED_CARDS_QUERY } from "@/lib/constants/collections";
 import { CARD_EDIT_REFRESH_DELAY_MS, SCAN_IMAGE_STALE_MS } from "@/lib/constants/query";
 import type { CardUpdateBody } from "@/lib/interfaces/cards";
 import type { ScanImageResponse } from "@/lib/interfaces/collections";
-import type { ShareLinkCreateOptions } from "@/lib/interfaces/share-links";
 import { collectionCardDetailKeys, loadThroughCardDetails } from "@/features/collections/api/card-details";
 import { withQueuedBulkJob } from "@/features/bulk-jobs/lib/queued-bulk-jobs";
 
@@ -306,12 +306,22 @@ export function fetchCollectionCardCopies(guid: string, cardIds: string[]): Prom
 
 export async function createMonitorLink(
   guid: string,
-  { isPublic, label, ...options }: ShareLinkCreateOptions,
+  expiresInDays: number,
+  showPrices: boolean,
+  purpose: ShareLinkPurpose,
+  requireGuestContact: boolean,
+  requireGuestAccount: boolean,
+  showsScans: boolean,
+  expiresInHours: number,
 ): Promise<MonitorLink> {
   const result = await apiPost<ShareLinkCreateResult<MonitorLink>>(`/api/collections/${guid}/monitor-link`, {
-    ...options,
-    ...(isPublic ? { isPublic } : {}),
-    ...(label.trim() ? { label: label.trim() } : {}),
+    expiresInDays,
+    expiresInHours,
+    showPrices,
+    purpose,
+    requireGuestContact,
+    requireGuestAccount,
+    showsScans,
   });
   throwIfShareLinkLimitReached(result, SHARE_LINKS_PER_SUBJECT_MAX.collection);
   return unwrap(Promise.resolve(result));

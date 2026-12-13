@@ -1,7 +1,6 @@
 import {
   DEFAULT_SHARE_LINK_REQUIRES_GUEST_ACCOUNT,
   DEFAULT_SHARE_LINK_REQUIRES_GUEST_CONTACT,
-  shareLinkPath,
   type CardShareLink,
   type SharedCardLink,
 } from "@magic-vault/shared";
@@ -23,7 +22,7 @@ import { MINUTES_PER_DAY } from "./constants/timing";
 import type { CardShareLinkClaims } from "./interfaces/share-tokens";
 import { issueShareLink, signShareLinkRow } from "./share-links";
 import { verifyShareToken } from "./share-tokens";
-import { loadOrgPublicOrigin, orgPublicLinkUrl } from "./org-domains";
+import { shortLinkUrlFor } from "./shortener-client";
 import { createTtlCache } from "./ttl-cache";
 
 const verifiedCardShareLinks = createTtlCache<CardShareLinkClaims>({
@@ -112,16 +111,11 @@ export async function findOrIssueCardShareLink(
     .orderBy(desc(shareLinks.issuedAt))
     .limit(1);
   if (existing) {
-    const token = await signShareLinkRow(existing);
     return {
       guid: existing.guid,
-      token,
+      token: await signShareLinkRow(existing),
       shortCode: existing.shortCode,
-      shortUrl: orgPublicLinkUrl(
-        await loadOrgPublicOrigin(tx, orgId),
-        existing.shortCode,
-        shareLinkPath("card", existing.subjectGuid, token),
-      ),
+      shortUrl: shortLinkUrlFor(existing.shortCode),
       expiresAt: existing.expiresAt.toISOString(),
     };
   }
@@ -185,26 +179,18 @@ export async function listCollectionCardShareLinks(
       ),
     )
     .orderBy(desc(shareLinks.issuedAt));
-  const publicOrigin = await loadOrgPublicOrigin(tx, orgId);
   return Promise.all(
-    rows.map(async ({ link, scanId, cardName, setCode }) => {
-      const token = await signShareLinkRow(link);
-      return {
-        guid: link.guid,
-        kind: "card" as const,
-        subjectGuid: link.subjectGuid,
-        scanId: scanId ?? link.subjectGuid,
-        cardName: cardName ?? "",
-        setCode,
-        createdAt: link.issuedAt.toISOString(),
-        token,
-        shortCode: link.shortCode,
-        shortUrl: orgPublicLinkUrl(
-          publicOrigin,
-          link.shortCode,
-          shareLinkPath("card", link.subjectGuid, token),
-        ),
-      };
-    }),
+    rows.map(async ({ link, scanId, cardName, setCode }) => ({
+      guid: link.guid,
+      kind: "card" as const,
+      subjectGuid: link.subjectGuid,
+      scanId: scanId ?? link.subjectGuid,
+      cardName: cardName ?? "",
+      setCode,
+      createdAt: link.issuedAt.toISOString(),
+      token: await signShareLinkRow(link),
+      shortCode: link.shortCode,
+      shortUrl: shortLinkUrlFor(link.shortCode),
+    })),
   );
 }

@@ -68,14 +68,12 @@ export default function AppLayout() {
           <Stack.Screen name="rules/index" />
           <Stack.Screen name="rules/[binNumber]" />
           <Stack.Screen name="rules/mode" />
-          <Stack.Screen name="rules/game-bins" />
           <Stack.Screen name="rules/repack" />
           <Stack.Screen name="rules/stages" />
           <Stack.Screen name="rules/history" />
           <Stack.Screen name="rules/fill" />
           <Stack.Screen name="stats" />
           <Stack.Screen name="machines" />
-          <Stack.Screen name="raspberry-pi-run" options={sheetOptions} />
           <Stack.Screen name="whats-new" />
           <Stack.Screen name="validate-matches" />
           <Stack.Screen name="collection-new" options={sheetOptions} />
@@ -93,7 +91,7 @@ export default function AppLayout() {
           <Stack.Screen name="settings/webhook-edit" options={sheetOptions} />
           <Stack.Screen name="settings/api-key-new" options={sheetOptions} />
           <Stack.Screen name="settings/raspberry-pi-link" options={sheetOptions} />
-          <Stack.Screen name="settings/raspberry-pi-setup" options={sheetOptions} />
+          <Stack.Screen name="settings/raspberry-pi-scan" options={sheetOptions} />
           <Stack.Screen name="settings/raspberry-pi-rename" options={sheetOptions} />
           <Stack.Screen name="settings/stats-sync-key-new" options={sheetOptions} />
           <Stack.Screen name="settings/stats-sync-connect" options={sheetOptions} />

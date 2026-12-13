@@ -1,7 +1,6 @@
 import { cardOfTheDayWidget } from "@/features/widgets/components/card-of-the-day-widget";
 import { collectionValueWidget } from "@/features/widgets/components/collection-value-widget";
 import { notificationsWidget } from "@/features/widgets/components/notifications-widget";
-import { priceUpdatesWidget } from "@/features/widgets/components/price-updates-widget";
 import { scannerActivityWidget } from "@/features/widgets/components/scanner-activity-widget";
 import { topCardsWidget } from "@/features/widgets/components/top-cards-widget";
 import { totalCardsWidget } from "@/features/widgets/components/total-cards-widget";
@@ -33,9 +32,6 @@ export function updateHomeWidgets(snapshots: HomeWidgetSnapshots): void {
   if (topCards && changedSince("topCards", topCards)) topCardsWidget.updateSnapshot(topCards);
   if (cardOfTheDay && changedSince("cardOfTheDay", cardOfTheDay)) cardOfTheDayWidget.updateSnapshot(cardOfTheDay);
   if (changedSince("notifications", snapshots.notifications)) notificationsWidget.updateSnapshot(snapshots.notifications);
-  if (snapshots.priceUpdates && changedSince("priceUpdates", snapshots.priceUpdates)) {
-    priceUpdatesWidget.updateSnapshot(snapshots.priceUpdates);
-  }
   if (snapshots.scannerActivity && changedSince("scannerActivity", snapshots.scannerActivity)) {
     scannerActivityWidget.updateTimeline(snapshots.scannerActivity);
   }

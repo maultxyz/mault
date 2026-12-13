@@ -5,16 +5,10 @@ import {
   parseMatchGameKeys,
   tagWithGame,
 } from "../../lib/card-search/match-games";
-import {
-  resolveCollectionSortsByGame,
-  resolveGameKeyAndLang,
-} from "../../lib/card-search/resolve";
-import { findGameOnlyMatch } from "./game-only-match";
+import { resolveGameKeyAndLang } from "../../lib/card-search/resolve";
 import { sendDiscordNotification } from "../../lib/discord";
 import { vectorizeCardImage } from "../../lib/vectorize";
-import { findCardBack } from "../../lib/card-backs";
 import {
-  isPlatformStaff,
   markRequestAsReadOnly,
   requireAuth,
   requireOrg,
@@ -57,36 +51,6 @@ export const searchByImageRoute = new Hono<AppEnv>().post(
       );
     }
 
-    let buffer: Buffer;
-    let embeddings: Awaited<ReturnType<typeof vectorizeCardImage>>;
-    try {
-      buffer = await toPortraitCardImage(Buffer.from(await file.arrayBuffer()));
-      embeddings = await vectorizeCardImage(buffer);
-    } catch (err) {
-      console.error(err);
-      return c.json(
-        { success: false, message: "Failed to vectorize image." },
-        500,
-      );
-    }
-
-    const audience = {
-      orgId: c.get("orgId"),
-      isStaff: await isPlatformStaff(c.get("userId")),
-    };
-
-    if (await resolveCollectionSortsByGame(c.get("jwtClaims"), collectionGuid)) {
-      const gameKeys = parseMatchGameKeys(body["matchGameKeys"]);
-      return c.json(
-        (await findCardBack({
-          gameKeys,
-          lang: null,
-          embedding: embeddings.embedding,
-          includesEmbedding: true,
-          audience,
-        })) ?? (await findGameOnlyMatch(gameKeys, embeddings)),
-      );
-    }
     const resolved = await resolveGameKeyAndLang(
       c.get("jwtClaims"),
       collectionGuid,
@@ -101,15 +65,20 @@ export const searchByImageRoute = new Hono<AppEnv>().post(
       resolved,
       parseMatchGameKeys(body["matchGameKeys"]),
     );
-    const cardBack = await findCardBack({
-      gameKeys: scopes.map((scope) => scope.gameKey),
-      lang: resolved.lang,
-      embedding: embeddings.embedding,
-      includesEmbedding: true,
-      audience,
-    });
-    if (cardBack) return c.json(cardBack);
     const preferredSetCodes = parsePreferredSetCodes(body);
+
+    let buffer: Buffer;
+    let embeddings: Awaited<ReturnType<typeof vectorizeCardImage>>;
+    try {
+      buffer = await toPortraitCardImage(Buffer.from(await file.arrayBuffer()));
+      embeddings = await vectorizeCardImage(buffer);
+    } catch (err) {
+      console.error(err);
+      return c.json(
+        { success: false, message: "Failed to vectorize image." },
+        500,
+      );
+    }
 
     const printedLanguageCode = await printedLanguageCodeFromImageBuffer(
       resolved.gameKey,

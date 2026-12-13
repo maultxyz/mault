@@ -5,7 +5,6 @@ import {
   groupCardReservationsByRequest,
   MARKETPLACE_KEYS,
   MARKETPLACE_RECENTLY_LISTED_WINDOW_HOURS,
-  releasedMarketplaces,
   type BusinessOverview,
   type BusinessOverviewReservations,
   type BusinessOverviewSales,
@@ -26,7 +25,7 @@ import { inventoryCardSql } from "../../lib/inventory-sql";
 import { isListedOnMarketplaceSql, marketplaceListedAtSql } from "../../lib/marketplace-listings";
 import { isOrderReadyToComplete, summarizeOrder, toOrderLines } from "../../lib/orders";
 import { loadOrgPricing } from "../../lib/price-source";
-import { isFeatureEnabled, resolvedFeatureFlags } from "../../lib/feature-flags";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 import { isPlatformStaff, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { businessQuery, pricingCurrency } from "./shared";
 
@@ -265,20 +264,9 @@ export const overviewRoute = new Hono<AppEnv>().get("/overview", requireAuth, re
       JSON.stringify([includesReservations, includesMarketplaceListings]),
       () => loadBusinessOverview(tx, orgId, includesReservations, includesMarketplaceListings),
     );
-    const releasedMarketplaceKeys = new Set<string>(
-      releasedMarketplaces(resolvedFeatureFlags({ orgId, isStaff })).map((marketplace) => marketplace.key),
-    );
-    const withReleasedMarketplaces: BusinessOverview = overview.marketplaceListings
-      ? {
-          ...overview,
-          marketplaceListings: overview.marketplaceListings.filter((listings) =>
-            releasedMarketplaceKeys.has(listings.marketplace),
-          ),
-        }
-      : overview;
     const data: BusinessOverview = access.canViewCosts
-      ? withReleasedMarketplaces
-      : { ...withReleasedMarketplaces, sales: withoutSalesCosts(withReleasedMarketplaces.sales) };
+      ? overview
+      : { ...overview, sales: withoutSalesCosts(overview.sales) };
     return { success: true, data };
   });
 });

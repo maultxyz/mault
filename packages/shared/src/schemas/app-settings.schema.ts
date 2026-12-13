@@ -16,17 +16,7 @@ export const appLimitsSchema = z.object({
   storageLocationsPerOrg: storageLocationsPerOrgSchema,
 });
 
-export const dataSectionsSchema = z.object({
-  scanPhotos: z.boolean(),
-  scanDiagnostics: z.boolean(),
-  changeHistory: z.boolean(),
-  priceHistory: z.boolean(),
-  scanStats: z.boolean(),
-  restorableDeletes: z.boolean(),
-});
-
 export const adminAppSettingsSchema = z.object({
   shareLinkLengths: shareLinkLengthsSchema,
   limits: appLimitsSchema,
-  dataSections: dataSectionsSchema,
 });

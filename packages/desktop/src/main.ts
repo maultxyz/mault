@@ -20,16 +20,9 @@ import { registerBluetoothPicker, registerSerialPicker } from "./lib/devices";
 import { registerNavigation } from "./lib/navigation";
 import { registerDesktopNotifications } from "./lib/notifications";
 import { registerPermissionHandlers } from "./lib/permissions";
-import { registerScannerControlsIpc, trackScannerControls } from "./lib/scanner-controls";
 import { registerScannerThumbar, trackScannerThumbar } from "./lib/thumbar";
-import { registerCloseToTray, trackCloseToTray } from "./lib/tray";
 import { startAutoUpdates } from "./lib/updater";
-import { registerVisionIpc } from "./lib/vision";
-import {
-  bringToFront,
-  registerWindowStateIpc,
-  trackWindowState,
-} from "./lib/window-state";
+import { registerWindowStateIpc, trackWindowState } from "./lib/window-state";
 
 loadDevelopmentEnv();
 
@@ -68,9 +61,7 @@ function createMainWindow() {
   window.on("closed", () => {
     if (mainWindow === window) mainWindow = null;
   });
-  trackScannerControls(window);
   trackScannerThumbar(window);
-  trackCloseToTray(window);
   trackWindowState(window);
   registerDevelopmentTools(window);
   void window.loadURL(getStartUrl());
@@ -84,7 +75,9 @@ if (!app.requestSingleInstanceLock()) {
   if (process.platform === "win32" && APP_USER_MODEL_ID) app.setAppUserModelId(APP_USER_MODEL_ID);
 
   app.on("second-instance", () => {
-    if (mainWindow) bringToFront(mainWindow);
+    if (!mainWindow) return;
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.focus();
   });
 
   app.on("web-contents-created", (_event, contents) => {
@@ -97,18 +90,14 @@ if (!app.requestSingleInstanceLock()) {
     registerPermissionHandlers(session.defaultSession);
     registerSerialPicker(session.defaultSession);
     registerDevicePickerIpc();
-    registerScannerControlsIpc();
     registerScannerThumbar();
-    registerCloseToTray();
-    registerVisionIpc();
     registerDesktopNotifications();
     registerWindowStateIpc();
     registerDocumentScanIpc();
     createMainWindow();
     startAutoUpdates();
     app.on("activate", () => {
-      if (mainWindow) bringToFront(mainWindow);
-      else if (BrowserWindow.getAllWindows().length === 0) createMainWindow();
+      if (BrowserWindow.getAllWindows().length === 0) createMainWindow();
     });
   });
 

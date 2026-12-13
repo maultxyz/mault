@@ -1,7 +1,6 @@
 import type {
   OcrReadout,
   OcrRegion,
-  OcrRegionReadouts,
   OcrRegionTrace,
 } from "@magic-vault/shared";
 import {
@@ -22,6 +21,7 @@ import type {
 import type {
   OcrRectangle,
   OcrRegionLocation,
+  OcrRegionReadouts,
   OcrRgbPixels,
   OcrTextBox,
   OcrTimings,

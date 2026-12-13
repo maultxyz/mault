@@ -2,10 +2,8 @@ import { consensusAttemptLimit } from "./scan-decisions";
 import { pickConsensus } from "./consensus";
 import { isStrongerTextMatch } from "./text-match";
 import { gameReadsPrintedLanguage } from "./card-language";
-import { withSessionFinishLeader } from "./card-finishes";
 import {
   CLOSE_MATCH_DELTA,
-  CONFIDENT_IMAGE_PRINTING_MIN_CONFIDENCE,
   UNCONFIRMED_TEXT_MATCH_MAX_DISTANCE_GAP,
 } from "./constants/ocr-regions.constant";
 import {
@@ -41,19 +39,6 @@ import type {
 
 export function hasCardMatch(result: CardSearchResult): boolean {
   return (result.data?.length ?? 0) > 0;
-}
-
-export function isCardBackResult(result: CardSearchResult): boolean {
-  return result.diagnostics?.reason === "card_back";
-}
-
-export async function imageResultWithParallelText<Text>(
-  imageSearch: Promise<CardSearchResult>,
-  textRead: Promise<Text> | undefined,
-): Promise<[CardSearchResult, Text | undefined]> {
-  textRead?.catch(() => undefined);
-  const result = await imageSearch;
-  return [result, isCardBackResult(result) ? undefined : await textRead];
 }
 
 export function needsTextSearch(result: CardSearchResult): boolean {
@@ -131,31 +116,6 @@ export function prefersTextMatch(
   );
 }
 
-export function textPickDisagreesWithConfidentImageMatch(
-  imageResult: CardSearchResult,
-  textResult: CardSearchResult | null | undefined,
-  textOcr: { scopedToPrintedLanguage?: string | null } | null | undefined,
-): boolean {
-  const imageLeader = imageResult.data?.[0];
-  const textLeader = textResult?.data?.[0];
-  if (!imageLeader || !textLeader || imageLeader.cardId === textLeader.cardId)
-    return false;
-  if (imageMatchIsInOtherLanguage(imageResult, textOcr?.scopedToPrintedLanguage))
-    return false;
-  if (
-    imageResult.diagnostics?.reason === "ambiguous" ||
-    imageResult.diagnostics?.reason === "too_far" ||
-    imageLeader.confidence < CONFIDENT_IMAGE_PRINTING_MIN_CONFIDENCE
-  )
-    return false;
-  const textLeaderInImage = imageResult.data?.find(
-    (match) => match.cardId === textLeader.cardId,
-  );
-  return (
-    !textLeaderInImage || textLeaderInImage.confidence < imageLeader.confidence
-  );
-}
-
 export function pickUnmatchedRetryMatch(
   imageResult: CardSearchResult,
   textResult: CardTextSearchResult | null,
@@ -196,7 +156,6 @@ export function closeCardSearchMatches(
 export async function resolveCardSearchMatches(
   result: CardSearchResult,
   lookupMatchedCard: LookupMatchedCard,
-  sessionFoilType: string | null = null,
 ): Promise<ResolvedCardSearchMatches> {
   const data = result.data;
   if (!data || data.length === 0) {
@@ -235,10 +194,7 @@ export async function resolveCardSearchMatches(
       candidates,
     };
   }
-  const [card, ...alternativeMatches] = withSessionFinishLeader(
-    cards,
-    sessionFoilType,
-  );
+  const [card, ...alternativeMatches] = cards;
   return { card, alternativeMatches, noMatchReason: null, candidates };
 }
 
@@ -308,10 +264,6 @@ export function isConfidentOrientationMatch(result: CardSearchResult): boolean {
   return leader != null && leader.distance <= PREFERRED_ORIENTATION_MAX_DISTANCE;
 }
 
-function endsOrientationSearch(result: CardSearchResult): boolean {
-  return isConfidentOrientationMatch(result) || isCardBackResult(result);
-}
-
 export function isScanOrientationDetermined(
   pick: OrientedSearchCandidate,
   alternate: OrientedSearchCandidate | null,
@@ -346,9 +298,9 @@ export async function searchScanOrientations<T extends OrientedSearchCandidate>(
       return otherSearch;
     };
     const preferred = await search(preferredOrientation, (imageResult) => {
-      if (!endsOrientationSearch(imageResult)) void searchOther();
+      if (!isConfidentOrientationMatch(imageResult)) void searchOther();
     });
-    if (endsOrientationSearch(preferred.result) && !otherSearch)
+    if (isConfidentOrientationMatch(preferred.result) && !otherSearch)
       return { ...preferred, alternate: null };
     const other = await searchOther();
     return preferredOrientation === "upright"
@@ -448,9 +400,8 @@ export async function identifyScanImage<T extends ScanImageCandidate>(
     },
     preferredOrientation,
   );
-  const mode = isCardBackResult(image.result)
-    ? "off"
-    : typeof options.ocrMode === "function"
+  const mode =
+    typeof options.ocrMode === "function"
       ? options.ocrMode(image)
       : (options.ocrMode ?? (options.ocrEnabled ? "when-unsure" : "off"));
   if (
@@ -509,21 +460,16 @@ export async function identifyScanImage<T extends ScanImageCandidate>(
   const text = texts[bestIndex];
   const ocr =
     text?.ocr ?? texts.find((candidate) => candidate?.ocr)?.ocr ?? null;
-  const prefersText =
+  const usesText =
     !!text &&
     hasCardMatch(text.result) &&
     prefersTextMatch(image.result, ocr, text.result);
-  const signalsDisagree =
-    prefersText &&
-    textPickDisagreesWithConfidentImageMatch(image.result, text?.result, ocr);
-  const usesText = prefersText && (!signalsDisagree || !!ocr?.printingConfirmed);
   return {
     pick: usesText ? text : image,
     alternate: image.alternate,
     ocr,
     matchedBy: usesText ? "ocr" : "embedding",
-    lowConfidenceMatch:
-      signalsDisagree || (usesText && !hasCardMatch(image.result)),
+    lowConfidenceMatch: usesText && !hasCardMatch(image.result),
   };
 }
 
@@ -531,7 +477,6 @@ export async function identifyScanWithConsensus<T>(
   take: () => Promise<T>,
   cardOf: (attempt: T) => PlayingCardWithDistance | null,
   matchesNeeded: number,
-  noMatchReasonOf: (attempt: T) => string | null | undefined = () => null,
 ): Promise<ScanConsensusOutcome<T>> {
   const attempts: T[] = [];
   const limit = matchesNeeded <= 1 ? 1 : consensusAttemptLimit(matchesNeeded);
@@ -539,11 +484,6 @@ export async function identifyScanWithConsensus<T>(
     const attempt = await take();
     attempts.push(attempt);
     if (matchesNeeded <= 1) return { attempt, attempts, card: cardOf(attempt) };
-    if (
-      noMatchReasonOf(attempt) === "card_back" &&
-      attempts.every((item) => !cardOf(item))
-    )
-      return { attempt, attempts, card: null };
     const agreed = pickConsensus(
       attempts.map((item) => ({ attempt: item, card: cardOf(item) })),
       matchesNeeded,

@@ -25,7 +25,6 @@
   "copyCardLink": "Copier le lien de {{name}}",
   "revokeCardLink": "Révoquer le lien de {{name}}",
   "scansHidden": "Scans masqués",
-  "publicLink": "Lien public",
   "copyLabel": "Copier le lien créé le {{date}}",
   "copied": "Lien copié",
   "copyFailed": "Impossible de copier le lien",

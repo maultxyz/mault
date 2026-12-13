@@ -4,8 +4,7 @@ import {
   SCAN_RULE_COLLECTION_NAME_COPIES_FIELD,
   SCAN_RULE_COLLECTION_PRINTING_COPIES_FIELD,
   SCAN_RULE_COLLECTOR_NUMBER_FIELD,
-  SCAN_RULE_COLLECTOR_NUMBER_GAME_KEYS_WITHOUT_NUMBERS,
-  SCAN_RULE_COLLECTOR_NUMBER_RELEASED_GAME_KEYS,
+  SCAN_RULE_COLLECTOR_NUMBER_GAME_KEYS,
   SCAN_RULE_COLLECTOR_NUMBER_OPERATORS,
   SCAN_RULE_FOIL_FIELD,
   SCAN_RULE_FOIL_OPERATORS,
@@ -13,8 +12,6 @@ import {
   SCAN_RULE_FOIL_TYPE_OPERATORS,
   SCAN_RULE_FOIL_VALUE,
   SCAN_RULE_GAME_FIELD,
-  SCAN_RULE_LANGUAGE_FIELD,
-  SCAN_RULE_LANGUAGE_OPERATORS,
   SCAN_RULE_STAMP_FIELD,
   SCAN_RULE_STAMP_OPTIONS_BY_GAME_KEY,
   SCAN_RULE_GAME_OPERATORS,
@@ -27,7 +24,6 @@ import {
   SCAN_RULE_ROOT,
 } from "./constants/scan-rule-fields.constant";
 import type {
-  CardLanguageRuleFieldOptions,
   CollectionCopyCounts,
   ScanRuleFieldLabels,
   ScanRuleState,
@@ -42,10 +38,6 @@ import type {
 import { isRuleGroup } from "./interfaces/sort-bins.interface";
 import type { PlayingCard } from "./interfaces/card.interface";
 import { cardPriceFor } from "./price-source";
-import {
-  CARD_LANGUAGES,
-  LANGUAGE_LABELS,
-} from "./constants/card-language.constant";
 
 export function cardMatchPercent(card: object): number | null {
   const { distance, confidence } = card as {
@@ -125,10 +117,7 @@ export function scanRuleFieldDefinitions(
       options: foilTypes.map((type) => ({ value: type, label: type })),
     });
   }
-  if (
-    gameKey &&
-    !SCAN_RULE_COLLECTOR_NUMBER_GAME_KEYS_WITHOUT_NUMBERS.includes(gameKey)
-  ) {
+  if (gameKey && SCAN_RULE_COLLECTOR_NUMBER_GAME_KEYS.includes(gameKey)) {
     fields.push({
       field: SCAN_RULE_COLLECTOR_NUMBER_FIELD,
       label: labels.collectorNumber,
@@ -150,7 +139,7 @@ export function scanRuleFieldDefinitions(
       options: stampOptions.map((stamp) => ({ value: stamp, label: stamp })),
     });
   }
-  if (matchedGameOptions.length > 0) {
+  if (matchedGameOptions.length > 1) {
     fields.push({
       field: SCAN_RULE_GAME_FIELD,
       label: labels.game ?? DEFAULT_SCAN_RULE_FIELD_LABELS.game,
@@ -182,21 +171,6 @@ export function withScanRuleFields(
       (f) => !taken.has(f.field),
     ),
   ];
-}
-
-export function withCollectorNumberRuleFieldWhenReleased(
-  fieldDefinitions: FieldMeta[],
-  gameKey: string | null | undefined,
-  isReleasedForEveryGame: boolean,
-): FieldMeta[] {
-  if (
-    isReleasedForEveryGame ||
-    (!!gameKey && SCAN_RULE_COLLECTOR_NUMBER_RELEASED_GAME_KEYS.includes(gameKey))
-  )
-    return fieldDefinitions;
-  return fieldDefinitions.filter(
-    (field) => field.field !== SCAN_RULE_COLLECTOR_NUMBER_FIELD,
-  );
 }
 
 export function collectionCopyRuleFieldDefinitions(
@@ -235,36 +209,6 @@ export function withCollectionCopyRuleFields(
       (f) => !taken.has(f.field),
     ),
   ];
-}
-
-export function cardLanguageRuleFieldDefinition({
-  gameLanguages = [],
-  label = DEFAULT_SCAN_RULE_FIELD_LABELS.language,
-  unavailableReason,
-}: CardLanguageRuleFieldOptions = {}): FieldMeta {
-  const languages = gameLanguages.length > 0 ? gameLanguages : CARD_LANGUAGES;
-  return {
-    field: SCAN_RULE_LANGUAGE_FIELD,
-    label,
-    type: "enum",
-    path: `${SCAN_RULE_ROOT}.language`,
-    operators: SCAN_RULE_LANGUAGE_OPERATORS,
-    options: languages.map((language) => ({
-      value: language,
-      label: LANGUAGE_LABELS[language] ?? language,
-    })),
-    ...(unavailableReason ? { unavailableReason } : {}),
-  };
-}
-
-export function withCardLanguageRuleField(
-  fieldDefinitions: FieldMeta[],
-  options?: CardLanguageRuleFieldOptions,
-): FieldMeta[] {
-  if (fieldDefinitions.some((f) => f.field === SCAN_RULE_LANGUAGE_FIELD)) {
-    return fieldDefinitions;
-  }
-  return [...fieldDefinitions, cardLanguageRuleFieldDefinition(options)];
 }
 
 function ruleGroupUsesCollectionCopies(group: BinRuleGroup): boolean {
@@ -319,7 +263,6 @@ export function toRuleCard<T extends object>(card: T, scan: ScanRuleState): T {
       ),
       collectorNumber: cardCollectorNumber(card),
       game: (card as { gameKey?: unknown }).gameKey ?? "",
-      language: (card as { lang?: unknown }).lang ?? "",
       collectionPrintingCopies: scan.collectionCopies?.printing ?? null,
       collectionNameCopies: scan.collectionCopies?.name ?? null,
     },

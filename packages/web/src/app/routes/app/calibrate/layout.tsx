@@ -11,6 +11,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useCalibrationPage } from "@/features/calibration/api/use-calibration-page";
 import { useRollerCleaning } from "@/features/calibration/api/use-roller-cleaning";
+import { RollerCleaningServiceDialog } from "@/features/calibration/components/roller-cleaning-service-dialog";
+import { useBilling } from "@/features/billing/api/use-billing";
 import { useSetupWizard } from "@/features/calibration/api/use-setup-wizard";
 import { useRole } from "@/hooks/use-role";
 import { useImpersonation } from "@/hooks/use-impersonation";
@@ -37,7 +39,7 @@ import {
   IconSpray,
   IconUpload,
 } from "@tabler/icons-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Outlet,
@@ -53,7 +55,6 @@ import {
 } from "@/lib/constants/calibration";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { usePiHostState } from "@/hooks/use-pi-host";
-import { useIsLinkedPiLocalSession } from "@/hooks/use-linked-pi-local-session";
 import { MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
 import { cn } from "@/lib/utils";
 import { PageIntro } from "@/components/page-intro";
@@ -123,15 +124,13 @@ export default function CalibrateLayout() {
   const isMobile = useIsMobile();
   const { piHost, piSorter } = usePiHostState();
   const device = useDevice();
-  const isLinkedPiLocalSession = useIsLinkedPiLocalSession();
   const {
     isRollerCleaningEnabled,
     isCleaningRollers,
     startCleaningRollers,
     stopCleaningRollers,
   } = useRollerCleaning(
-    !isLinkedPiLocalSession &&
-      isReady &&
+    isReady &&
       activeBin === null &&
       !isSampleRunning &&
       !isRetracting &&
@@ -140,8 +139,14 @@ export default function CalibrateLayout() {
       !isImpersonating,
     feederSpeedValue,
   );
+  const { billing } = useBilling();
+  const [isServicePromptOpen, setIsServicePromptOpen] = useState(false);
+  const finishCleaningRollers = () => {
+    stopCleaningRollers();
+    if (billing?.fleetHealth === true && device) setIsServicePromptOpen(true);
+  };
   const sorterSelect =
-    !isMobile && !piSorter && !isConnected && !isLinkedPiLocalSession ? (
+    !isMobile && !piSorter && !isConnected ? (
       <CalibrationSorterSelect isDisabled={isOfflineCalibration} />
     ) : null;
 
@@ -160,10 +165,7 @@ export default function CalibrateLayout() {
         <div
           className={cn(
             "flex-1 lg:col-span-10 min-h-0 lg:h-full overflow-y-auto @container p-4 pt-0 md:px-3 flex flex-col gap-4 md:gap-2",
-            isMobile &&
-              piHost &&
-              !isLinkedPiLocalSession &&
-              MOBILE_NAV_SCROLL_PADDING_CLASS,
+            isMobile && piHost && MOBILE_NAV_SCROLL_PADDING_CLASS,
           )}
         >
           <div
@@ -252,7 +254,7 @@ export default function CalibrateLayout() {
                 >
                   {t("binRoutingControls.retractCard")}
                 </Button>
-                {isRollerCleaningEnabled && !isLinkedPiLocalSession && (
+                {isRollerCleaningEnabled && (
                   <Button
                     variant={isCleaningRollers ? "outline-selected" : "outline"}
                     aria-pressed={isCleaningRollers}
@@ -266,7 +268,7 @@ export default function CalibrateLayout() {
                     }
                     onClick={
                       isCleaningRollers
-                        ? stopCleaningRollers
+                        ? finishCleaningRollers
                         : () => void startCleaningRollers()
                     }
                   >
@@ -347,9 +349,7 @@ export default function CalibrateLayout() {
                   if (file) void handleImportConfig(file);
                 }}
               />
-              {!isLinkedPiLocalSession && (
-                <CalibrationTour section={section} setSection={setSection} />
-              )}
+              <CalibrationTour section={section} setSection={setSection} />
             </div>
           </div>
 
@@ -382,6 +382,15 @@ export default function CalibrateLayout() {
             </div>
           </SettingsSectionLayoutContext>
         </div>
+
+        {device && (
+          <RollerCleaningServiceDialog
+            open={isServicePromptOpen}
+            onOpenChange={setIsServicePromptOpen}
+            deviceGuid={device.guid}
+            deviceName={device.name}
+          />
+        )}
 
         <StaleDeviceDialog
           open={staleDialogOpen}

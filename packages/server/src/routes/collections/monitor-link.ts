@@ -83,12 +83,12 @@ export const monitorLinkRoute = new Hono<AppEnv>()
     if (requestedLabel === undefined) {
       return c.json({ success: false, message: "Invalid link label." }, 400);
     }
-    if (body.isPublic !== undefined && typeof body.isPublic !== "boolean") {
-      return c.json({ success: false, message: "Invalid link visibility." }, 400);
-    }
-    const isStaff = await isPlatformStaff(c.get("userId"));
-    const label = isFeatureEnabled("shareLinkLabels", { orgId, isStaff }) ? requestedLabel : null;
-    const isPublic = body.isPublic === true && isFeatureEnabled("publicShareLinks", { orgId, isStaff });
+    const label = isFeatureEnabled("shareLinkLabels", {
+      orgId,
+      isStaff: await isPlatformStaff(c.get("userId")),
+    })
+      ? requestedLabel
+      : null;
     const link = await auditedQuery(c, async (tx, audit) => {
       const [collection] = await tx
         .select({ id: collections.id, monitorLinkVersion: collections.monitorLinkVersion })
@@ -124,7 +124,6 @@ export const monitorLinkRoute = new Hono<AppEnv>()
         ),
         createdByUserId: c.get("userId"),
         label,
-        isPublic,
       });
     });
     if (!link) {
@@ -142,7 +141,6 @@ export const monitorLinkRoute = new Hono<AppEnv>()
         token,
         shortCode,
         shortUrl,
-        ...(link.isPublic ? { isPublic: true } : {}),
         expiresAt: expiresAt.toISOString(),
       } satisfies MonitorLink,
     });

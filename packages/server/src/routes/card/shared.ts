@@ -4,7 +4,6 @@ import type {
   OcrField,
   OcrReadout,
   OcrRegion,
-  OcrRegionReadouts,
   OcrRegionTrace,
   PlayingCard,
   SearchCardMatch,
@@ -13,10 +12,6 @@ import type {
 import {
   CLOSE_MATCH_DELTA,
   DISTANCE_THRESHOLD,
-  OCR_READOUTS_FORM_FIELD,
-  OCR_READOUTS_GAME_KEY_FORM_FIELD,
-  ocrRegionReadoutsSchema,
-  PRINTED_LANGUAGE_CODES_BY_GAME_KEY,
   PRINTING_MARK_MAX_LEADER_DISTANCE_GAP,
   PRINTING_MARK_REORDER_MARGIN,
   readPrintedLanguage,
@@ -43,10 +38,8 @@ import {
   OCR_MAX_NAME_LINES,
   OCR_NAME_CANDIDATE_LIMIT,
   OCR_NAME_MIN_LENGTH,
-  OCR_NAME_LANGUAGE_MIN_SCORE,
   OCR_NAME_MIN_SIMILARITY,
   OCR_PRINTED_NUMBER_CANDIDATE_LIMIT,
-  PRINTED_SET_CODE_TOKEN_MIN_LENGTH,
 } from "../../lib/constants/ocr";
 import {
   cardMatchSegments,
@@ -85,7 +78,6 @@ import type {
   CardTextMatchParams,
   CardTextMatchResult,
   CollectionMatchScope,
-  RegularPrintingChoice,
 } from "../../lib/interfaces/card-search";
 import { ocrRegions } from "../../lib/ocr";
 import {
@@ -95,7 +87,6 @@ import {
 } from "../../lib/printing-marks/scan";
 import { printingMarkReferencesFor } from "../../lib/printing-marks/references";
 import { rankByPrintingMarks } from "../../lib/printing-marks/ranking";
-import { printingMarkContenderFaces } from "../../lib/printing-marks/contenders";
 import { preferClosestNameMissingUnreadWords } from "../../lib/ocr-name-choice";
 import { stripLeadingZeros } from "../../lib/ocr-calibration/match";
 
@@ -146,22 +137,6 @@ export function parseEmbeddingField(value: unknown): number[] | null {
   try {
     const parsed = JSON.parse(value);
     return Array.isArray(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
-export function parseClientOcrReadouts(
-  body: Record<string, unknown>,
-  gameKey: string,
-): OcrRegionReadouts | null {
-  const value = body[OCR_READOUTS_FORM_FIELD];
-  if (body[OCR_READOUTS_GAME_KEY_FORM_FIELD] !== gameKey || typeof value !== "string") {
-    return null;
-  }
-  try {
-    const parsed = ocrRegionReadoutsSchema.safeParse(JSON.parse(value));
-    return parsed.success ? parsed.data : null;
   } catch {
     return null;
   }
@@ -228,9 +203,16 @@ async function rankFacesByPrintingMarks(
   gameKey: string,
   grids: PrintingMarkScanGrids | null | undefined,
   faces: CardFaceMatch[],
-  regularPrintingFace: CardFaceMatch | undefined,
 ) {
-  const contenders = printingMarkContenderFaces(faces, regularPrintingFace);
+  const [leader] = faces;
+  const contenders = leader
+    ? faces.filter(
+        (face) =>
+          nameOfRow(face.segment, face.row) === nameOfRow(leader.segment, leader.row) &&
+          face.distance - leader.distance <=
+            PRINTING_MARK_MAX_LEADER_DISTANCE_GAP,
+      )
+    : [];
   return rankByPrintingMarks(
     grids,
     grids && contenders.length > 1
@@ -245,30 +227,24 @@ async function rankFacesByPrintingMarks(
 
 function regularPrintingOf(
   matches: CardMatchCandidate[],
-  nearest: CardFaceMatch[],
   segments: CardMatchSegment[],
   query: Float32Array,
-): RegularPrintingChoice | undefined {
+  leaderFace: CardFaceMatch | undefined,
+): CardMatchCandidate | undefined {
   const [leader] = matches;
-  const [leaderFace] = nearest;
   if (!leader?.rarePrinting || !leaderFace) return undefined;
   const amongMatches = regularPrintingAmongMatches(matches);
-  if (amongMatches) {
-    return { match: amongMatches, face: nearest[matches.indexOf(amongMatches)] };
-  }
+  if (amongMatches) return amongMatches;
   const face = closestRegularPrinting(segments, leader.name, query);
   return face
     ? {
-        match: {
-          cardId: cardIdOfRow(face.segment, face.row),
-          lang: face.segment.lang,
-          name: nameOfRow(face.segment, face.row),
-          setCode: setCodeOfRow(face.segment, face.row),
-          rarePrinting: false,
-          distance: face.distance,
-          leaderDistance: faceDistance(face, leaderFace),
-        },
-        face,
+        cardId: cardIdOfRow(face.segment, face.row),
+        lang: face.segment.lang,
+        name: nameOfRow(face.segment, face.row),
+        setCode: setCodeOfRow(face.segment, face.row),
+        rarePrinting: false,
+        distance: face.distance,
+        leaderDistance: faceDistance(face, leaderFace),
       }
     : undefined;
 }
@@ -437,13 +413,11 @@ export async function findCardMatches({
     };
   }
 
-  const regularPrinting = regularPrintingOf(matches, nearest, segments, query);
-  const regularMatch = regularPrinting?.match;
+  const regularMatch = regularPrintingOf(matches, segments, query, nearest[0]);
   const markRanking = await rankFacesByPrintingMarks(
     gameKey,
     printingMarkGrids,
     nearest,
-    regularPrinting?.face,
   );
   const markWinner = markRanking.winnerCardId
     ? matches.find((match) => match.cardId === markRanking.winnerCardId)
@@ -568,31 +542,6 @@ function matchesSetLine(setCode: string, setLineTokens: string[]): boolean {
   );
 }
 
-export function readsCollectorLineSetCode(
-  setCode: string,
-  printedTokens: string[],
-  printedLanguageCodes: Record<string, string>,
-): boolean {
-  const code = normalizeForMatch(setCode);
-  return (
-    code.length >= PRINTED_SET_CODE_TOKEN_MIN_LENGTH &&
-    printedTokens.some(
-      (token, index) =>
-        token === code && !!printedLanguageCodes[printedTokens[index + 1]],
-    )
-  );
-}
-
-export function collectorLineNumberCandidates(text: string): string[] {
-  return [
-    ...new Set(
-      [...text.matchAll(/(\d+)\s*\/\s*\d+/g)].map((match) =>
-        stripLeadingZeros(match[1]),
-      ),
-    ),
-  ];
-}
-
 function ocrNumberCandidates(text: string): string[] {
   return (text.replace(/\/\s*\d+/g, " ").match(/\d+/g) ?? []).map(
     stripLeadingZeros,
@@ -674,17 +623,6 @@ function leadingCollectorNumber(collectorNumber: string | null): string | null {
   return digits ? digits.replace(/^0+(?=[0-9])/, "") : null;
 }
 
-function onlyLanguageWithName(
-  segments: CardMatchSegment[],
-  rowsWithName: OcrCandidateRow[],
-  nameScore: number,
-): string | null {
-  if (nameScore < OCR_NAME_LANGUAGE_MIN_SCORE) return null;
-  if (new Set(segments.map((segment) => segment.lang)).size < 2) return null;
-  const languages = new Set(rowsWithName.map(({ segment }) => segment.lang));
-  return languages.size === 1 ? [...languages][0] : null;
-}
-
 export async function findCardMatchesByText({
   embeddings,
   readout,
@@ -711,37 +649,12 @@ export async function findCardMatchesByText({
   const numberCandidates = ocrNumberCandidates(
     readout.number || readout.setLine,
   );
-  const readsCollectorLineStrictly = !!resolveCardSearchForGame(
-    scope.gameKey,
-    scope.lang,
-  )?.adapter.confirmsPrintingOnlyFromCollectorLine;
-  const collectorLineTokens = extractOcrTokens(
-    [readout.setLine, readout.number].join("\n"),
-  );
-  const collectorLineNumbers = collectorLineNumberCandidates(
-    readout.number || readout.setLine,
-  );
-  const printedLanguageCodes =
-    PRINTED_LANGUAGE_CODES_BY_GAME_KEY[scope.gameKey] ?? {};
-  const setLineMatchOf = (setCode: string) =>
-    readsCollectorLineStrictly
-      ? readsCollectorLineSetCode(
-          setCode,
-          collectorLineTokens,
-          printedLanguageCodes,
-        )
-      : matchesSetLine(setCode, setLineTokens);
-  const numberCandidatesOf = (setLineMatch: boolean) =>
-    readsCollectorLineStrictly && !setLineMatch
-      ? collectorLineNumbers
-      : numberCandidates;
   const readSetTotals = printedSetTotalCandidates(
     readout.number || readout.setLine,
   );
 
   const nameOf = ({ segment, row }: OcrCandidateRow) => nameOfRow(segment, row);
   let rows: (OcrCandidateRow & { score: number })[] = [];
-  let rowsWithBestName: OcrCandidateRow[] = [];
   let bestNameScore = 0;
   for (const nameQuery of nameQueries) {
     const matches = cardsWithSimilarName(
@@ -764,63 +677,51 @@ export async function findCardMatchesByText({
         nameOf,
         nameQuery,
       ).slice(0, OCR_NAME_CANDIDATE_LIMIT);
-      rowsWithBestName = matches;
     }
   }
   if (rows.length === 0) return noMatch;
 
   const matchedName = nameOf(rows[0]);
   const nameScore = rows[0].score;
-  const nameLanguage = onlyLanguageWithName(
-    segments,
-    rowsWithBestName.filter((candidate) => nameOf(candidate) === matchedName),
-    nameScore,
-  );
 
   const textRankedPrintings = rows
     .filter((candidate) => nameOf(candidate) === matchedName)
-    .map(({ segment, row, distance }) => {
-      const setLineMatch = setLineMatchOf(setCodeOfRow(segment, row));
-      return {
-        id: cardIdOfRow(segment, row),
-        cardId: cardIdOfRow(segment, row),
-        lang: segment.lang,
-        setCode: setCodeOfRow(segment, row),
-        distance,
-        setLineMatch,
-        setTotalMatch: matchesPrintedSetTotal(
-          segment.printedSetTotals[row],
-          readSetTotals,
-        ),
-        letteredNumberMatch: readsLetteredCollectorNumber(
-          collectorNumberOfRow(segment, row),
-          readout.number || readout.setLine,
-        ),
-        numberMatch:
-          matchesCollectorNumber(
-            collectorNumberOfRow(segment, row),
-            numberCandidatesOf(setLineMatch),
-          ) &&
-          !contradictsPrintedSetTotal(segment.printedSetTotals[row], readSetTotals),
-        isPreferredSet: isPreferredSetCode(
-          setCodeOfRow(segment, row),
-          preferredSetCodes,
-        ),
-        matchesPrintedPromo:
-          printedPromo == null ||
-          (segment.promoPrinting[row] === 1) === printedPromo,
-        matchesPrintedLanguageCode: agreesWithDetectedFlag(
-          printedLanguageCodeOfRow(segment, row),
-          printedLanguageCode,
-        ),
-        matchesPlayPokemonStamp: agreesWithDetectedFlag(
-          playPokemonStampOfRow(segment, row),
-          playPokemonStamp,
-        ),
-        rarePrinting: segment.rarePrinting[row] === 1,
-        printingMarkGroups: printingMarkGroupsOfRow(segment, row),
-      };
-    })
+    .map(({ segment, row, distance }) => ({
+      id: cardIdOfRow(segment, row),
+      cardId: cardIdOfRow(segment, row),
+      lang: segment.lang,
+      setCode: setCodeOfRow(segment, row),
+      distance,
+      setLineMatch: matchesSetLine(setCodeOfRow(segment, row), setLineTokens),
+      setTotalMatch: matchesPrintedSetTotal(
+        segment.printedSetTotals[row],
+        readSetTotals,
+      ),
+      letteredNumberMatch: readsLetteredCollectorNumber(
+        collectorNumberOfRow(segment, row),
+        readout.number || readout.setLine,
+      ),
+      numberMatch:
+        matchesCollectorNumber(collectorNumberOfRow(segment, row), numberCandidates) &&
+        !contradictsPrintedSetTotal(segment.printedSetTotals[row], readSetTotals),
+      isPreferredSet: isPreferredSetCode(
+        setCodeOfRow(segment, row),
+        preferredSetCodes,
+      ),
+      matchesPrintedPromo:
+        printedPromo == null ||
+        (segment.promoPrinting[row] === 1) === printedPromo,
+      matchesPrintedLanguageCode: agreesWithDetectedFlag(
+        printedLanguageCodeOfRow(segment, row),
+        printedLanguageCode,
+      ),
+      matchesPlayPokemonStamp: agreesWithDetectedFlag(
+        playPokemonStampOfRow(segment, row),
+        playPokemonStamp,
+      ),
+      rarePrinting: segment.rarePrinting[row] === 1,
+      printingMarkGroups: printingMarkGroupsOfRow(segment, row),
+    }))
     .sort(compareTextRankedPrintings);
   const [textLeader] = textRankedPrintings;
   const contenders = textRankedPrintings.filter(
@@ -858,7 +759,6 @@ export async function findCardMatchesByText({
     readout,
     matchedName,
     nameScore,
-    nameLanguage,
     printingConfirmed:
       isLeadingPrintingConfirmed(printings) ||
       markRanking.diagnostics.confirmed,
@@ -1026,8 +926,7 @@ export async function findCardMatchesByOcr(
     printedLanguageCode,
     playPokemonStamp,
   ] = await Promise.all([
-    params.clientOcrReadouts ??
-      ocrRegions(buffer, regions, trace, params.refusesWhenOcrIsBusy),
+    ocrRegions(buffer, regions, trace, params.refusesWhenOcrIsBusy),
     params.printingMarkGrids ??
       scanGridsFromImageBuffer(params.gameKey, buffer),
     params.printedLanguageCode ??
@@ -1036,9 +935,9 @@ export async function findCardMatchesByOcr(
       playPokemonStampFromImageBuffer(params.gameKey, buffer),
   ]);
   const readout = mergeReadouts(primary, fallback);
-  const printedLanguageCodeScope = await printedLanguageScope(params, readout);
-  const scopedParams = printedLanguageCodeScope
-    ? { ...params, lang: printedLanguageCodeScope, matchAllLanguages: false }
+  const scopedToPrintedLanguage = await printedLanguageScope(params, readout);
+  const scopedParams = scopedToPrintedLanguage
+    ? { ...params, lang: scopedToPrintedLanguage, matchAllLanguages: false }
     : params;
   const adapter = resolveCardSearchForGame(
     params.gameKey,
@@ -1049,16 +948,13 @@ export async function findCardMatchesByOcr(
   const withReadRegions = async (
     result: CardTextMatchResult,
   ): Promise<CardTextMatchResult> => {
-    const scopedToPrintedLanguage =
-      printedLanguageCodeScope ??
-      (result.data ? (result.ocr.nameLanguage ?? null) : null);
     const ocr = {
       ...result.ocr,
       regions: readRegions,
       printedPromo,
       scopedToPrintedLanguage,
     };
-    if (!printedLanguageCodeScope || result.data) return { ...result, ocr };
+    if (!scopedToPrintedLanguage || result.data) return { ...result, ocr };
     const imageMatchInPrintedLanguage = await findCardMatches({
       ...scopedParams,
       printingMarkGrids,
@@ -1173,7 +1069,7 @@ export async function attachMatchedCards<T extends CardMatchSearchResult>(
     if (!card) return match;
     return {
       ...match,
-      card: { ...card, lang: cardLang },
+      card: cardLang === lang ? card : { ...card, lang: cardLang },
     };
   });
   return { ...result, data };

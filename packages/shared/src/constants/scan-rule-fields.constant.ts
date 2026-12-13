@@ -18,7 +18,6 @@ export const SCAN_RULE_PRICE_CURRENCY_BY_FIELD: Readonly<Record<string, string>>
 export const SCAN_RULE_COLLECTOR_NUMBER_FIELD = "collectorNumberValue";
 export const SCAN_RULE_GAME_FIELD = "scanGame";
 export const SCAN_RULE_STAMP_FIELD = "scanStamp";
-export const SCAN_RULE_LANGUAGE_FIELD = "scanLanguage";
 export const SCAN_RULE_COLLECTION_PRINTING_COPIES_FIELD = "collectionPrintingCopies";
 export const SCAN_RULE_COLLECTION_NAME_COPIES_FIELD = "collectionNameCopies";
 export const SCAN_RULE_COLLECTION_COPY_FIELDS: ConditionField[] = [
@@ -49,10 +48,6 @@ export const SCAN_RULE_FOIL_TYPE_OPERATORS: {
   { value: "is_not_null", label: "is not empty" },
 ];
 
-export const SCAN_RULE_LANGUAGE_OPERATORS = SCAN_RULE_FOIL_TYPE_OPERATORS.filter(
-  (operator) => operator.value === "in" || operator.value === "not_in",
-);
-
 export const SCAN_RULE_NUMERIC_OPERATORS: {
   value: ConditionOperator;
   label: string;
@@ -72,8 +67,7 @@ export const SCAN_RULE_COLLECTOR_NUMBER_OPERATORS: {
   ...SCAN_RULE_NUMERIC_OPERATORS,
 ];
 
-export const SCAN_RULE_COLLECTOR_NUMBER_RELEASED_GAME_KEYS: string[] = ["mtg"];
-export const SCAN_RULE_COLLECTOR_NUMBER_GAME_KEYS_WITHOUT_NUMBERS: string[] = ["sorcery"];
+export const SCAN_RULE_COLLECTOR_NUMBER_GAME_KEYS: string[] = ["mtg"];
 
 export const SCAN_RULE_STAMP_OPTIONS_BY_GAME_KEY: Record<string, string[]> = {
   pokemon: [FIRST_EDITION_STAMP],
@@ -90,7 +84,6 @@ export const DEFAULT_SCAN_RULE_FIELD_LABELS = {
   nonFoilOption: "Non-foil",
   game: "Game",
   stamp: "Stamp",
-  language: "Language",
   collectionPrintingCopies: "Copies in collection (same printing)",
   collectionNameCopies: "Copies in collection (same name)",
 };
@@ -104,6 +97,5 @@ export const SCAN_RULE_FIELDS: ConditionField[] = [
   SCAN_RULE_COLLECTOR_NUMBER_FIELD,
   SCAN_RULE_GAME_FIELD,
   SCAN_RULE_STAMP_FIELD,
-  SCAN_RULE_LANGUAGE_FIELD,
   ...SCAN_RULE_COLLECTION_COPY_FIELDS,
 ];

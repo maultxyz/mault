@@ -10,17 +10,11 @@ import {
   tagWithGame,
 } from "../../lib/card-search/match-games";
 import { isOcrEnabledForOrg } from "../../lib/card-search/org-ocr-setting";
-import {
-  resolveCollectionSortsByGame,
-  resolveGameKeyAndLang,
-} from "../../lib/card-search/resolve";
+import { resolveGameKeyAndLang } from "../../lib/card-search/resolve";
 import { MILO_EMBEDDING_DIM } from "../../lib/constants/card-search";
 import { OcrBusyError } from "../../lib/ocr";
-import { GAME_ONLY_TEXT_SEARCH_MESSAGE } from "../../lib/constants/card-search";
 import { scanLog } from "../../lib/scan-log";
-import { isFeatureEnabled } from "../../lib/feature-flags";
 import {
-  isPlatformStaff,
   markRequestAsReadOnly,
   requireAuth,
   requireOrg,
@@ -30,7 +24,6 @@ import {
   attachMatchedCards,
   findCardMatches,
   findCardMatchesByOcr,
-  parseClientOcrReadouts,
   parsePreferredSetCodes,
   parseEmbeddingField,
 } from "./shared";
@@ -56,9 +49,6 @@ export const searchByTextRoute = new Hono<AppEnv>().post(
       return c.json({ success: false, message: "No embedding provided." }, 400);
     }
 
-    if (await resolveCollectionSortsByGame(c.get("jwtClaims"), collectionGuid)) {
-      return c.json({ success: false, message: GAME_ONLY_TEXT_SEARCH_MESSAGE });
-    }
     const collectionScope = await resolveGameKeyAndLang(
       c.get("jwtClaims"),
       collectionGuid,
@@ -107,14 +97,6 @@ export const searchByTextRoute = new Hono<AppEnv>().post(
       );
     }
 
-    const clientOcrReadouts = parseClientOcrReadouts(body, gameKey);
-    const usesClientOcrReadouts =
-      !!clientOcrReadouts &&
-      isFeatureEnabled("desktopLocalOcr", {
-        orgId: c.get("orgId"),
-        isStaff: await isPlatformStaff(c.get("userId")),
-      });
-
     try {
       const result = await findCardMatchesByOcr(
         Buffer.from(await file.arrayBuffer()),
@@ -124,7 +106,6 @@ export const searchByTextRoute = new Hono<AppEnv>().post(
           embeddings: { embedding },
           preferredSetCodes: parsePreferredSetCodes(body),
           refusesWhenOcrIsBusy: true,
-          clientOcrReadouts: usesClientOcrReadouts ? clientOcrReadouts : null,
         },
       );
       const { readout } = result.ocr;

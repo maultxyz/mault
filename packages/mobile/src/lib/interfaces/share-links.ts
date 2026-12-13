@@ -4,24 +4,9 @@ import type { OrgShareLink } from "@magic-vault/shared";
 export type { ShareLinkKind };
 
 
-export interface ShareLinkCreateOptions {
-  expiresInDays: number;
-  expiresInHours: number;
-  showPrices: boolean;
-  purpose: ShareLinkPurpose;
-  requireGuestContact: boolean;
-  requireGuestAccount: boolean;
-  showsScans: boolean;
-  isPublic: boolean;
-  label: string;
-}
-
 export interface ShareLinkQrProps {
   url: string;
-}
-
-export interface ShareLinkDetailPillsProps {
-  link: OrgShareLink;
+  expiresAt: string;
 }
 
 export interface ExistingShareLinkProps {

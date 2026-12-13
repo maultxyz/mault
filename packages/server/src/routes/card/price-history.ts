@@ -1,7 +1,6 @@
 import { Hono } from "hono";
 import { loadCardPriceHistory } from "../../lib/card-price-history";
 import { ADAPTERS_BY_GAME_KEY } from "../../lib/card-search/resolve";
-import { dataSectionIsOn } from "../../lib/data-sections";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 
 export const cardPriceHistoryRoute = new Hono<AppEnv>().get(
@@ -18,9 +17,7 @@ export const cardPriceHistoryRoute = new Hono<AppEnv>().get(
     if (!cardId) {
       return c.json({ success: false, message: "A card id is required." }, 400);
     }
-    const points = dataSectionIsOn("priceHistory")
-      ? await loadCardPriceHistory({ gameKey, lang, cardId })
-      : [];
+    const points = await loadCardPriceHistory({ gameKey, lang, cardId });
     return c.json({ success: true, data: { points } });
   },
 );

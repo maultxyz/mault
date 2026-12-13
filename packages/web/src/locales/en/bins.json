@@ -163,14 +163,6 @@
     "descriptionLabel": "Description",
     "descriptionPlaceholder": "Notes about this preset, what it sorts, when to use it..."
   },
-  "presetSwitchEmptyBins": {
-    "title": "Empty the bins before switching?",
-    "description_one": "Bin {{bins}} still holds cards sorted by your current rules. Empty it first so cards sorted by {{next}} don't land on top of them.",
-    "description_other": "Bins {{bins}} still hold cards sorted by your current rules. Empty them first so cards sorted by {{next}} don't land on top of them.",
-    "emptyBins_one": "Empty bin",
-    "emptyBins_other": "Empty bins",
-    "switchWithoutEmptying": "Switch without emptying"
-  },
   "useBinConfigs": {
     "toasts": {
       "saveBinFailed": "Failed to save bin config",
@@ -448,7 +440,6 @@
     "collectorNumber": "Collector number (numeric)",
     "game": "Game",
     "stamp": "Stamp",
-    "language": "Language",
     "collectionPrintingCopies": "Copies in collection (same printing)",
     "collectionNameCopies": "Copies in collection (same name)"
   },
@@ -580,10 +571,6 @@
       "submit_other": "Add {{count}} locations"
     }
   },
-  "deprecatedRuleField": {
-    "badge": "Deprecated",
-    "hint": "This field is deprecated. This rule keeps working, but new conditions can't use it. Pick another field to replace it."
-  },
   "ruleBuilder": {
     "operators": {
       "is": "is",
@@ -627,7 +614,6 @@
     "moreOperators": "More",
     "pickValue": "Pick a value",
     "pickValueHint": "This condition has no value yet, so it matches nothing.",
-    "languageNeedsEveryLanguage": "Turn on Match cards in every language in this collection's settings to sort by language.",
     "noValues": "No matching values",
     "unsaved": "Unsaved",
     "everythingElse": "Everything else",
@@ -790,14 +776,5 @@
     "confirmDescription_other": "Empty the bins first, then load the {{count}} cards for these lines into the hopper.",
     "cancel": "Cancel",
     "confirm": "Start"
-  },
-  "gameBins": {
-    "heading": "Game bins",
-    "description": "Pick a game for each bin. Scans only check the games you pick and never save cards.",
-    "gameLabel": "Game for bin {{number}}",
-    "notUsed": "Not used",
-    "catchAllDescription": "Every other game, and cards that could not be matched",
-    "noGames": "No active games to pick from.",
-    "saveFailed": "Could not save the game bins."
   }
 }

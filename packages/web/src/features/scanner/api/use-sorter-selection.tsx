@@ -27,7 +27,6 @@ export function SorterSelectionProvider({ children }: { children: ReactNode }) {
   const [resumableKeys, setResumableKeys] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
-  const [isSelecting, setIsSelecting] = useState(false);
   const controlsRef = useRef(new Map<string, SorterControl>());
 
   const setKeyMembership = useCallback(
@@ -97,14 +96,11 @@ export function SorterSelectionProvider({ children }: { children: ReactNode }) {
       toggleSelected,
       setSelected,
       clearSelected,
-      isSelecting,
-      setIsSelecting,
       registerSorterControl,
       pauseSorters,
       resumeSorters,
     }),
     [
-      isSelecting,
       selectedKeys,
       runningKeys,
       resumableKeys,

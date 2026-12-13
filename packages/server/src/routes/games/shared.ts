@@ -1,9 +1,8 @@
 import type { FieldMeta, FieldRenames, Game } from "@magic-vault/shared";
 import { db } from "../../db";
 import { games } from "../../db/schema";
-import type { GameApiRow } from "../../lib/interfaces/card-backs";
 
-export function toGame(row: GameApiRow): Game {
+export function toGame(row: typeof games.$inferSelect): Game {
   return {
     guid: row.guid!,
     key: row.key,

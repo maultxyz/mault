@@ -249,7 +249,6 @@ export function decodePrintingMarkGrids(
           PRINTING_MARK_SEARCH_MARGIN / (region.height / region.gridHeight),
         );
     const size = columns * rows;
-    if (offset === bytes.length && grids.length > 0) break;
     if (offset + size > bytes.length) return null;
     grids.push({
       region,

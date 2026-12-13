@@ -1,8 +1,3 @@
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { usePriceSource } from "@/hooks/use-price-source";
 import type {
   CompactCountProps,
@@ -21,19 +16,13 @@ export function CompactValue({
 }: CompactValueProps) {
   if (compact === exact) return <span className={className}>{exact}</span>;
   const compacted = (
-    <Tooltip showsWhenTooltipsAreOff>
-      <TooltipTrigger
-        render={
-          <span
-            className={cn(compactsOnlyBelowMd && "md:hidden", className)}
-          />
-        }
-      >
-        <span aria-hidden>{compact}</span>
-        <span className="sr-only">{exact}</span>
-      </TooltipTrigger>
-      <TooltipContent className="tabular-nums">{exact}</TooltipContent>
-    </Tooltip>
+    <span
+      title={exact}
+      className={cn(compactsOnlyBelowMd && "md:hidden", className)}
+    >
+      <span aria-hidden>{compact}</span>
+      <span className="sr-only">{exact}</span>
+    </span>
   );
   if (!compactsOnlyBelowMd) return compacted;
   return (

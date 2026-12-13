@@ -14,7 +14,6 @@ import {
 } from "@/features/notifications/api/notification-settings";
 import { refreshPiScanHold } from "@/features/scanner/api/pi-scan-session";
 import { useStation, useStations } from "@/features/scanner/api/use-stations";
-import { useStationConnection } from "@/features/scanner/api/use-station-connection";
 import { formatCommLog } from "@/features/scanner/lib/comm-log";
 import { rememberBleDevice } from "@/features/scanner/lib/ble-device-map";
 import { rememberRecentSorterForOrg } from "@/features/scanner/lib/recent-sorters";
@@ -1536,7 +1535,9 @@ export function SerialProvider({ children }: { children: React.ReactNode }) {
     return session.subscribe(listener);
   }, [toast, t, session]);
 
-  useStationConnection(isConnected);
+  useEffect(() => {
+    stationsRef.current.setStationConnected(station.id, isConnected);
+  }, [station.id, isConnected]);
 
   useEffect(() => {
     const stationId = station.id;

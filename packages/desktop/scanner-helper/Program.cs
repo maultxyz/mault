@@ -12,9 +12,6 @@ public static class Program
     private const int JpegQuality = 92;
     private const decimal DefaultFeederWidthMm = 216m;
     private const decimal CardFeedHeightMm = 127m;
-    private static readonly TimeSpan BackSideWait = TimeSpan.FromMilliseconds(2500);
-    private const string NoBackSideReason = "no_back_side";
-    private const string NoBackSideMessage = "The scanner only scans the front of each sheet";
     private static readonly PageSize DefaultFlatbedGlass = new(216m, 297m, PageSizeUnit.Millimetre);
 
     public static async Task<int> Main(string[] arguments)
@@ -145,7 +142,6 @@ public static class Program
         var device = CreateDevice(scanArguments);
         PageSize? flatbedGlass = null;
         FeederCapabilities? feederCapabilities = null;
-        var scannerDeliversBackSides = true;
         var pageCount = 0;
         HelperOutput.Write(new SessionReadyMessage("ready"));
         while (Console.In.ReadLine() is { } line)
@@ -159,18 +155,11 @@ public static class Program
             if (command == "feed")
             {
                 faceIsBackOfSheet = commandParts.ElementAtOrDefault(1) == "back";
-                if (faceIsBackOfSheet && !scannerDeliversBackSides)
-                {
-                    HelperOutput.WriteError(NoBackSideReason, NoBackSideMessage);
-                    continue;
-                }
-
                 feederCapabilities ??= await ReadFeederCapabilities(controller, device);
                 options = CreateFeederOptions(
                     scanArguments,
                     feederCapabilities.WidthMm,
-                    scansBothSides: scannerDeliversBackSides &&
-                                    (feederCapabilities.SupportsDuplex || faceIsBackOfSheet));
+                    scansBothSides: feederCapabilities.SupportsDuplex || faceIsBackOfSheet);
                 options.WiaOptions = new WiaOptions { WiaApiVersion = WiaApiVersion.Wia10 };
             }
             else if (command == "flatbed" && commandParts.Length == 2 &&
@@ -190,15 +179,13 @@ public static class Program
                 continue;
             }
 
-            var sheetScan = await ScanOneSheet(controller, options, scanArguments.OutputDirectory, pageCount, faceIsBackOfSheet);
-            if (sheetScan.BackSideWasMissing) scannerDeliversBackSides = false;
-            if (sheetScan.WasDelivered) pageCount++;
+            if (await ScanOneSheet(controller, options, scanArguments.OutputDirectory, pageCount, faceIsBackOfSheet)) pageCount++;
         }
 
         return 0;
     }
 
-    private static async Task<SheetScanResult> ScanOneSheet(
+    private static async Task<bool> ScanOneSheet(
         ScanController controller,
         ScanOptions options,
         string outputDirectory,
@@ -225,12 +212,7 @@ public static class Program
                     sideFilePaths.Add(SaveImage(image, outputDirectory, pageIndex, side));
                 }
 
-                if (sideFilePaths.Count < sideCount)
-                {
-                    cancellation.CancelAfter(BackSideWait);
-                    continue;
-                }
-
+                if (sideFilePaths.Count < sideCount) continue;
                 cancellation.Cancel();
                 break;
             }
@@ -241,7 +223,7 @@ public static class Program
         catch (Exception error)
         {
             HelperOutput.WriteError(ScanErrorReasons.FromException(error), error.Message);
-            return SheetScanResult.NotDelivered;
+            return false;
         }
         finally
         {
@@ -251,26 +233,13 @@ public static class Program
         if (sideFilePaths.Count == 0)
         {
             HelperOutput.WriteError("feeder_empty", "The scanner did not feed a card");
-            return SheetScanResult.NotDelivered;
-        }
-
-        var backSideWasMissing = sideFilePaths.Count < sideCount;
-        if (backSideWasMissing)
-        {
-            Console.Error.WriteLine("The scanner sent no back side, so this session scans one side per card");
-        }
-
-        if (backSideWasMissing && faceIsBackOfSheet)
-        {
-            File.Delete(sideFilePaths[0]);
-            HelperOutput.WriteError(NoBackSideReason, NoBackSideMessage);
-            return new SheetScanResult(WasDelivered: false, BackSideWasMissing: true);
+            return false;
         }
 
         var faceIndex = faceIsBackOfSheet && sideFilePaths.Count > 1 ? 1 : 0;
         var otherSideFilePath = sideFilePaths.Count > 1 ? sideFilePaths[1 - faceIndex] : null;
         WritePageMessage(sideFilePaths[faceIndex], pageIndex, options, otherSideFilePath);
-        return new SheetScanResult(WasDelivered: true, BackSideWasMissing: backSideWasMissing);
+        return true;
     }
 
     private static ScanDevice CreateDevice(ScanArguments scanArguments) =>

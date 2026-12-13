@@ -2,7 +2,6 @@ import { Hono } from "hono";
 import { authQuery } from "../../db";
 import {
   ActiveSubscriptionError,
-  cancelSubscriptionOfDeletedOrganization,
   purgeOrgServerData,
   purgeOrgData,
 } from "../../lib/org-purge";
@@ -28,7 +27,6 @@ export const deleteOrgDataRoute = new Hono<AppEnv>().delete(
   async (c) => {
     const orgId = c.get("orgId");
     try {
-      await cancelSubscriptionOfDeletedOrganization(orgId);
       await authQuery(c.get("jwtClaims"), (tx) => purgeOrgData(tx, orgId));
       await purgeOrgServerData(orgId);
       await detachOrgScanStats(orgId);

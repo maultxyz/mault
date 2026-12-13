@@ -16,18 +16,13 @@ import { useSorterSelection } from "@/features/scanner/api/use-sorter-selection"
 import { useStations } from "@/features/scanner/api/use-stations";
 import { ConnectSorterMenuOptions } from "@/features/scanner/components/connect-sorter-menu-options";
 import { OfflineDeviceTile } from "@/features/scanner/components/offline-device-tile";
-import { OfflineSorterList } from "@/features/scanner/components/offline-sorter-list";
-import { useIsSortersPageEnabled } from "@/features/scanner/api/use-sorters-page";
-import { RaspberryPiHubCard } from "@/features/raspberry-pis/components/raspberry-pi-hub-card";
 import { useHotkeys } from "@/hooks/use-hotkeys";
 import {
   COLLECTION_SELECTION_ISLAND_BUTTON_CLASS,
   COLLECTION_SELECTION_ISLAND_CLASS,
   COLLECTIONS_SKELETON_COUNT,
 } from "@/lib/constants/collections";
-import { SORTER_TILE_PRIORITY, SORTERS_GRID_CLASS } from "@/lib/constants/scanner";
-import { RASPBERRY_PI_HUB_TILE_STATUS } from "@/lib/constants/raspberry-pis";
-import { raspberryPiHubStatus } from "@magic-vault/shared";
+import { SORTERS_GRID_CLASS } from "@/lib/constants/scanner";
 import type { StationOverviewGridProps } from "@/lib/interfaces/stations";
 import {
   IconDevices,
@@ -46,16 +41,13 @@ export function StationOverviewGrid({
 }: StationOverviewGridProps) {
   const { piSorter } = usePiHostState();
   const { t } = useTranslation("scanner");
-  const { attachOverview, getOverviewTileElement, stationIdsNeedingAttention } = useStations();
-  const isSortersPageEnabled = useIsSortersPageEnabled();
+  const { attachOverview, getOverviewTileElement } = useStations();
   const {
     selectedKeys,
     runningKeys,
     resumableKeys,
     setSelected,
     clearSelected,
-    isSelecting,
-    setIsSelecting,
     pauseSorters,
     resumeSorters,
   } = useSorterSelection();
@@ -67,7 +59,6 @@ export function StationOverviewGrid({
     offlineDevices,
     matchingConnectedSorters,
     matchingOfflineDevices,
-    matchingLinkedPis,
     totalCount,
   } = overview;
 
@@ -88,47 +79,10 @@ export function StationOverviewGrid({
     selectedKeys.has(device.guid),
   );
 
-  const stopSelecting = () => {
-    clearSelected();
-    setIsSelecting(false);
-  };
-  const showsSelectionIsland = isSortersPageEnabled ? isSelecting : selected.length > 0;
-  const liveTiles = [
-    ...matchingConnectedSorters.map((sorter) => ({
-      key: sorter.station.id,
-      station: sorter.station,
-      entry: null,
-      priority: stationIdsNeedingAttention.includes(sorter.station.id)
-        ? SORTER_TILE_PRIORITY.attention
-        : runningKeys.has(sorter.selectionKey)
-          ? SORTER_TILE_PRIORITY.sorting
-          : resumableKeys.has(sorter.selectionKey)
-            ? SORTER_TILE_PRIORITY.paused
-            : SORTER_TILE_PRIORITY.ready,
-    })),
-    ...matchingLinkedPis
-      .filter((entry) => !isSortersPageEnabled || entry.host.connected)
-      .map((entry) => ({
-        key: entry.host.guid,
-        station: null,
-        entry,
-        priority: SORTER_TILE_PRIORITY[RASPBERRY_PI_HUB_TILE_STATUS[raspberryPiHubStatus(entry.host, entry.machine)]],
-      })),
-  ];
-  const orderedLiveTiles = isSortersPageEnabled
-    ? liveTiles
-        .map((tile, index) => ({ tile, index }))
-        .sort((a, b) => a.tile.priority - b.tile.priority || a.index - b.index)
-        .map(({ tile }) => tile)
-    : liveTiles;
-
   useLayoutEffect(() => attachOverview(), [attachOverview]);
-  useEffect(() => () => {
-    clearSelected();
-    setIsSelecting(false);
-  }, [clearSelected, setIsSelecting]);
+  useEffect(() => clearSelected, [clearSelected]);
   useHotkeys({
-    clearSelection: showsSelectionIsland ? stopSelecting : undefined,
+    clearSelection: selected.length > 0 ? clearSelected : undefined,
   });
 
   if (isLoading) {
@@ -160,7 +114,7 @@ export function StationOverviewGrid({
     );
   }
 
-  if (visibleKeys.length === 0 && matchingLinkedPis.length === 0) {
+  if (visibleKeys.length === 0) {
     return (
       <EmptyState
         icon={IconDevices}
@@ -173,24 +127,19 @@ export function StationOverviewGrid({
   return (
     <>
       <div className={SORTERS_GRID_CLASS}>
-        {orderedLiveTiles.map((tile) =>
-          tile.station ? (
-            <div
-              key={tile.key}
-              className="flex flex-col"
-              ref={(node) => {
-                const el = getOverviewTileElement(tile.key);
-                if (node && el.parentNode !== node) node.appendChild(el);
-              }}
-            />
-          ) : tile.entry ? (
-            <RaspberryPiHubCard key={tile.key} entry={tile.entry} />
-          ) : null,
-        )}
-        {!isSortersPageEnabled &&
-          matchingOfflineDevices.map((device) => (
-            <OfflineDeviceTile key={device.guid} device={device} />
-          ))}
+        {matchingConnectedSorters.map(({ station }) => (
+          <div
+            key={station.id}
+            className="flex flex-col"
+            ref={(node) => {
+              const el = getOverviewTileElement(station.id);
+              if (node && el.parentNode !== node) node.appendChild(el);
+            }}
+          />
+        ))}
+        {matchingOfflineDevices.map((device) => (
+          <OfflineDeviceTile key={device.guid} device={device} />
+        ))}
         {!isSearching && !piSorter && (
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -212,13 +161,7 @@ export function StationOverviewGrid({
           </DropdownMenu>
         )}
       </div>
-      {isSortersPageEnabled && (
-        <OfflineSorterList
-          devices={matchingOfflineDevices}
-          linkedPis={matchingLinkedPis.filter((entry) => !entry.host.connected)}
-        />
-      )}
-      {showsSelectionIsland &&
+      {selected.length > 0 &&
         createPortal(
           <div role="status" className={COLLECTION_SELECTION_ISLAND_CLASS}>
             <span className="font-medium">
@@ -243,9 +186,9 @@ export function StationOverviewGrid({
               <Button
                 variant="ghost"
                 className={COLLECTION_SELECTION_ISLAND_BUTTON_CLASS}
-                onClick={isSortersPageEnabled ? stopSelecting : clearSelected}
+                onClick={clearSelected}
               >
-                {isSortersPageEnabled ? t("stations.overview.doneSelecting") : t("stations.overview.clearSelection")}
+                {t("stations.overview.clearSelection")}
               </Button>
               <Button
                 variant="ghost"

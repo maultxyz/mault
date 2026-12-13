@@ -10,7 +10,6 @@ import {
   pokemonFoilOnlyFoilType,
   pokemonTcgplayerProductId,
   pokemonListsNonFoilPrinting,
-  pokemonListsOnlyNonFoilPrinting,
 } from "./finishes";
 import { CARD_API_HEADERS } from "../../constants/card-search";
 import {
@@ -24,7 +23,6 @@ import type {
   PokemonCardDetail,
   PokemonPricing,
 } from "../../interfaces/pokemon";
-import type { TcgtrackingFallbackData } from "../../interfaces/tcgtracking";
 
 function assetUrl(image: string, quality: "low" | "high"): string {
   return proxiedImageUrl(`${image}/${quality}.webp`);
@@ -127,8 +125,6 @@ export const pokemonAdapter: CardSearchAdapter = {
   printingMarkGroups: pokemonPrintingMarkGroups,
   sourceListsNonFoilPrinting: (card) =>
     pokemonListsNonFoilPrinting(card.raw as PokemonCardDetail | undefined),
-  sourceListsOnlyNonFoilPrinting: (card) =>
-    pokemonListsOnlyNonFoilPrinting(card.raw as Partial<TcgtrackingFallbackData> | undefined),
   tcgplayer: {
     categoryId: 3,
     foilTypeOfVariant: (variant) =>

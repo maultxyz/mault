@@ -49,7 +49,6 @@ export type Orientation = "upright" | "rotated";
 export interface MatchScope {
   collectionGuid: string;
   preferredSetCodes?: string[];
-  preferredFoilType?: string | null;
   matchGameKeys?: string[];
 }
 
@@ -290,8 +289,6 @@ export interface ScanSessionValue extends ScanSessionState {
   resetScanSettings: () => void;
   fullBinNumbers: number[];
   markFullBinsEmpty: () => Promise<boolean>;
-  emptyBinsInSession: (binNumbers: number[]) => Promise<boolean>;
-  binsHoldingCards: () => number[];
   binConfigs: BinConfig[];
   removal: ScanRemovalValue;
   holdStillProgress: number;
@@ -453,7 +450,6 @@ export type ScannerQrLink =
   | { kind: "storage-label"; storageLabel: StorageLabelTarget }
   | { kind: "order-pick"; orderPick: OrderPickLinkTarget }
   | { kind: "share-link"; shareLink: ParsedShareLinkUrl }
-  | { kind: "public-share-link"; linkGuid: string }
   | { kind: "short-link"; shortCode: string }
   | { kind: "desktop-camera"; collectionGuid: string };
 
@@ -519,6 +515,7 @@ export interface BatchScanPhotoInfo {
 }
 
 export interface BatchScanPhotoProps {
+	onToggleInclude?: (key: string) => void;
   photo: BatchScanPhotoInfo;
   cards: BatchScanCard[];
 }

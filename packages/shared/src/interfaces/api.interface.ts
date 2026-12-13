@@ -13,11 +13,7 @@ export interface SearchCardMatch {
   card?: PlayingCard;
 }
 
-export type SearchNoMatchReason =
-  | "too_far"
-  | "ambiguous"
-  | "empty_index"
-  | "card_back";
+export type SearchNoMatchReason = "too_far" | "ambiguous" | "empty_index";
 
 export interface SearchCandidateDiagnostic {
   cardId: string;

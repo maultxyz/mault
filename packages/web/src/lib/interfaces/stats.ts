@@ -64,7 +64,7 @@ export interface DonutSegment {
 
 export interface DonutChartProps {
   segments: DonutSegment[];
-  centerValue: ReactNode;
+  centerValue: string;
   centerLabel: string;
   formatShare: (value: number, total: number) => string;
 }

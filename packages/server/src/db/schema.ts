@@ -11,8 +11,6 @@ import {
   type CsvImportMapping,
   type OrderSortList,
   type OrgProfileLink,
-  type OrgCustomDomainDnsRecord,
-  type OrgCustomDomainStatus,
 } from "@magic-vault/shared";
 import { sql, type SQL } from "drizzle-orm";
 import { authenticatedRole, crudPolicy } from "drizzle-orm/neon/rls";
@@ -215,10 +213,6 @@ export const games = pgTable(
     foilTypes: jsonb("foil_types").notNull().default([]),
     apiDocsUrl: text("api_docs_url"),
     cardThickness: doublePrecision("card_thickness"),
-    cardBackEmbedding: vector("card_back_embedding"),
-    cardBackRotatedEmbedding: vector("card_back_rotated_embedding"),
-    cardBackEmbeddingVersion: smallint("card_back_embedding_version"),
-    cardBackImage: text("card_back_image"),
     isActive: boolean("is_active").notNull().default(true),
     isDeleted: boolean("is_deleted").notNull().default(false),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -547,26 +541,6 @@ export const piHostPairings = pgTable(
   (table) => [uniqueIndex("pi_host_pairings_code_idx").on(table.code)],
 ).enableRLS();
 
-export const piHostSetupCodes = pgTable(
-  "pi_host_setup_codes",
-  {
-    id: serial().primaryKey(),
-    orgId: text("org_id").notNull(),
-    codeHash: text("code_hash").notNull(),
-    hostName: text("host_name").notNull(),
-    createdBy: text("created_by").notNull(),
-    expiresAt: timestamp("expires_at").notNull(),
-    usedAt: timestamp("used_at"),
-    installIdHash: text("install_id_hash"),
-    piHostId: integer("pi_host_id"),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-  },
-  (table) => [
-    uniqueIndex("pi_host_setup_codes_code_hash_idx").on(table.codeHash),
-    index("pi_host_setup_codes_org_idx").on(table.orgId),
-  ],
-).enableRLS();
-
 export const bins = pgTable(
   "bins",
   {
@@ -743,7 +717,6 @@ export const collections = pgTable(
     gameId: integer("game_id").references(() => games.id),
     lang: text("lang").notNull().default("en"),
     matchAllLanguages: boolean("match_all_languages").notNull().default(false),
-    sortsByGame: boolean("sorts_by_game").notNull().default(false),
     orgId: text("org_id").notNull(),
     discordScanChannelId: text("discord_scan_channel_id"),
     discordScanThreadId: text("discord_scan_thread_id"),
@@ -1000,7 +973,6 @@ export const collectionCards = pgTable(
       .default({}),
     tcgplayerSentPrice: doublePrecision("tcgplayer_sent_price"),
     tcgplayerPriceSentAt: timestamp("tcgplayer_price_sent_at"),
-    marketplaceSentPrices: jsonb("marketplace_sent_prices").$type<Partial<Record<MarketplaceKey, number>>>().notNull().default({}),
     intakeOffer: doublePrecision("intake_offer"),
     intakeOfferCurrency: text("intake_offer_currency"),
     acquiredAt: timestamp("acquired_at"),
@@ -1339,7 +1311,6 @@ export const shareLinks = pgTable(
     showsScans: boolean("shows_scans").notNull().default(true),
     requiresGuestContact: boolean("requires_guest_contact").notNull().default(true),
     requiresGuestAccount: boolean("requires_guest_account").notNull().default(false),
-    isPublic: boolean("is_public").notNull().default(false),
     issuedAt: timestamp("issued_at").notNull(),
     expiresAt: timestamp("expires_at").notNull(),
     createdByUserId: text("created_by_user_id").notNull(),
@@ -1403,7 +1374,6 @@ export const orgProfiles = pgTable(
     id: serial().primaryKey(),
     orgId: text("org_id").notNull(),
     handle: text("handle").notNull(),
-    subdomain: text("subdomain"),
     displayName: text("display_name").notNull(),
     bio: text("bio").notNull().default(""),
     links: jsonb("links").$type<OrgProfileLink[]>().notNull().default(sql`'[]'::jsonb`),
@@ -1412,7 +1382,6 @@ export const orgProfiles = pgTable(
       .notNull()
       .default(sql`'{}'::integer[]`),
     shopCatalogIds: integer("shop_catalog_ids").array().notNull().default(sql`'{}'::integer[]`),
-    domainShopCatalogId: integer("domain_shop_catalog_id"),
     showsPrices: boolean("shows_prices").notNull().default(false),
     isPublished: boolean("is_published").notNull().default(false),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -1421,36 +1390,6 @@ export const orgProfiles = pgTable(
   (table) => [
     unique("org_profiles_org_idx").on(table.orgId),
     unique("org_profiles_handle_idx").on(table.handle),
-    unique("org_profiles_subdomain_idx").on(table.subdomain),
-    crudPolicy({
-      role: authenticatedRole,
-      read: orgRls(table.orgId),
-      modify: orgRls(table.orgId),
-    }),
-  ],
-).enableRLS();
-
-export const orgCustomDomains = pgTable(
-  "org_custom_domains",
-  {
-    id: serial().primaryKey(),
-    guid: uuid("guid").defaultRandom().notNull(),
-    orgId: text("org_id").notNull(),
-    hostname: text("hostname").notNull(),
-    providerId: text("provider_id").notNull(),
-    status: text("status").$type<OrgCustomDomainStatus>().notNull().default("pending"),
-    verificationRecords: jsonb("verification_records")
-      .$type<OrgCustomDomainDnsRecord[]>()
-      .notNull()
-      .default(sql`'[]'::jsonb`),
-    checkedAt: timestamp("checked_at"),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at").defaultNow().notNull(),
-  },
-  (table) => [
-    unique("org_custom_domains_guid_idx").on(table.guid),
-    unique("org_custom_domains_hostname_idx").on(table.hostname),
-    index("org_custom_domains_org_idx").on(table.orgId),
     crudPolicy({
       role: authenticatedRole,
       read: orgRls(table.orgId),
@@ -1577,7 +1516,6 @@ export const fulfilmentOrders = pgTable(
     name: text("name").notNull(),
     source: text("source").notNull().default("generic"),
     status: text("status").notNull().default("open"),
-    externalOrderId: text("external_order_id"),
     lines: jsonb("lines").notNull().default([]),
     orderBins: jsonb("order_bins").notNull().default({}),
     createdByUserId: text("created_by_user_id"),
@@ -1594,9 +1532,6 @@ export const fulfilmentOrders = pgTable(
   (table) => [
     unique("fulfilment_orders_guid_idx").on(table.guid),
     index("fulfilment_orders_org_idx").on(table.orgId, table.createdAt),
-    uniqueIndex("fulfilment_orders_external_order_idx")
-      .on(table.orgId, table.source, table.externalOrderId)
-      .where(sql`${table.externalOrderId} IS NOT NULL`),
     crudPolicy({
       role: authenticatedRole,
       read: orgRls(table.orgId),
@@ -1972,8 +1907,6 @@ export const orgSettings = pgTable(
     sellConfig: jsonb("sell_config"),
     businessPermissions: jsonb("business_permissions"),
     lookingForCards: jsonb("looking_for_cards"),
-    subdomain: text("subdomain"),
-    domainShopCatalogId: integer("domain_shop_catalog_id"),
     discordGuildId: text("discord_guild_id"),
     discordLinkCode: text("discord_link_code"),
     discordLinkCodeExpiresAt: timestamp("discord_link_code_expires_at"),
@@ -1990,7 +1923,6 @@ export const orgSettings = pgTable(
   },
   (table) => [
     unique("org_settings_org_idx").on(table.orgId),
-    unique("org_settings_subdomain_idx").on(table.subdomain),
     crudPolicy({
       role: authenticatedRole,
       read: orgRls(table.orgId),
@@ -2338,37 +2270,6 @@ export const statsSyncConnections = pgTable(
   ],
 ).enableRLS();
 
-export const manapoolConnections = pgTable(
-  "manapool_connections",
-  {
-    orgId: text("org_id").primaryKey(),
-    username: text("username").notNull(),
-    accessToken: text("access_token").notNull(),
-    accessTokenExpiresAt: timestamp("access_token_expires_at").notNull(),
-    refreshToken: text("refresh_token").notNull(),
-    tokensRefreshedAt: timestamp("tokens_refreshed_at").defaultNow().notNull(),
-    connectedBy: text("connected_by").notNull(),
-    connectedAt: timestamp("connected_at").defaultNow().notNull(),
-    lastUploadedAt: timestamp("last_uploaded_at"),
-    lastErrorCode: text("last_error_code"),
-    uploadedCopyCount: integer("uploaded_copy_count").default(0).notNull(),
-    scopes: text("scopes").default("").notNull(),
-    orderWebhookKey: text("order_webhook_key"),
-    orderWebhookId: text("order_webhook_id"),
-    orderWebhookSecret: text("order_webhook_secret"),
-    lastOrderImportedAt: timestamp("last_order_imported_at"),
-    importedOrderCount: integer("imported_order_count").default(0).notNull(),
-  },
-  (table) => [
-    unique("manapool_connections_order_webhook_key_idx").on(table.orderWebhookKey),
-    crudPolicy({
-      role: authenticatedRole,
-      read: false,
-      modify: false,
-    }),
-  ],
-).enableRLS();
-
 export const platformBillingSettings = pgTable("platform_billing_settings", {
   id: text("id").primaryKey(),
   isLegacyPricingActive: boolean("is_legacy_pricing_active")
@@ -2390,7 +2291,6 @@ export const platformShareLinkSettings = pgTable("platform_share_link_settings",
 export const platformAppSettings = pgTable("platform_app_settings", {
   id: text("id").primaryKey(),
   storageLocationsPerOrg: integer("storage_locations_per_org").notNull(),
-  disabledDataSections: text("disabled_data_sections").array().notNull().default(sql`'{}'::text[]`),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 

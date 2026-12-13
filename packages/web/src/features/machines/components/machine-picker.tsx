@@ -1,5 +1,6 @@
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { useMachineLabels } from "@/features/machines/api/use-machine-labels";
+import { MACHINE_RUN_STATE_DOT_CLASS } from "@/lib/constants/machines";
 import { MOBILE_LIST_CLASS, MOBILE_LIST_ROW_CLASS } from "@/lib/constants/nav";
 import type { MachinePickerProps } from "@/lib/interfaces/machines";
 import { cn } from "@/lib/utils";
@@ -7,12 +8,12 @@ import { IconCheck, IconChevronDown } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-export function MachinePicker({ entries, selectedMachineId, onSelectMachine }: MachinePickerProps) {
+export function MachinePicker({ machines, selectedMachineId, onSelectMachine }: MachinePickerProps) {
   const { t } = useTranslation("machines");
-  const { entryStatus } = useMachineLabels();
+  const { statusLabel } = useMachineLabels();
   const [open, setOpen] = useState(false);
-  const selected = entries.find((entry) => entry.id === selectedMachineId);
-  const canChoose = entries.length > 1;
+  const selected = machines.find((machine) => machine.machineId === selectedMachineId);
+  const canChoose = machines.length > 1;
 
   if (!selected) return null;
   if (!canChoose) {
@@ -39,28 +40,28 @@ export function MachinePicker({ entries, selectedMachineId, onSelectMachine }: M
               {t("chooseMachine")}
             </DrawerTitle>
             <div className={MOBILE_LIST_CLASS}>
-              {entries.map((entry) => (
+              {machines.map((machine) => (
                 <button
-                  key={entry.id}
+                  key={machine.machineId}
                   type="button"
-                  aria-current={entry.id === selectedMachineId}
+                  aria-current={machine.machineId === selectedMachineId}
                   onClick={() => {
-                    onSelectMachine(entry.id);
+                    onSelectMachine(machine.machineId);
                     setOpen(false);
                   }}
                   className={MOBILE_LIST_ROW_CLASS}
                 >
                   <span
                     aria-hidden
-                    className={cn("size-2 shrink-0 rounded-full", entryStatus(entry).dotClass)}
+                    className={cn("size-2 shrink-0 rounded-full", MACHINE_RUN_STATE_DOT_CLASS[machine.runState])}
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate">{entry.name}</span>
+                    <span className="block truncate">{machine.name}</span>
                     <span className="block truncate text-xs font-normal text-foreground/70">
-                      {entryStatus(entry).label}
+                      {statusLabel(machine)}
                     </span>
                   </span>
-                  {entry.id === selectedMachineId && (
+                  {machine.machineId === selectedMachineId && (
                     <IconCheck aria-hidden className="size-4 shrink-0 text-primary" />
                   )}
                 </button>

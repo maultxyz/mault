@@ -191,17 +191,6 @@ export type PresetPickerItem =
       workflow: PresetWorkflow;
     };
 
-export interface PendingPresetSwitch {
-  item: PresetPickerItem;
-  bins: { binNumber: number; count: number }[];
-}
-
-export interface SwitchPresetEmptyBinsDialogProps {
-  pendingSwitch: PendingPresetSwitch | null;
-  onSwitch: () => void;
-  onCancel: () => void;
-}
-
 export interface PresetWorkflowStageCardProps {
   workflow: PresetWorkflow;
   control: Control<PresetWorkflowStagesFormValues>;
@@ -259,15 +248,6 @@ export interface AlphabetPassDialogProps {
   onClose: () => void;
 }
 
-export interface GameSortBinAssignment {
-  binNumber: number;
-  gameKey: string | null;
-}
-
-export interface GameSortBinsFormValues {
-  bins: { binNumber: number; gameValue: string }[];
-}
-
 export interface BinConfigsContextValue {
   configs: BinConfig[];
   sets: BinSet[];
@@ -276,7 +256,6 @@ export interface BinConfigsContextValue {
   gameKey: string | null;
   hasGame: boolean;
   hasCollection: boolean;
-  sortsByGame: boolean;
   apiDocsUrl: string | null;
   isPending: boolean;
   isActivating: boolean;
@@ -318,7 +297,6 @@ export interface BinConfigsContextValue {
   isSavingMode: boolean;
   stageMode: (patch: Partial<BinModeDraft>) => void;
   saveMode: () => Promise<void>;
-  saveGameSortBins: (assignments: GameSortBinAssignment[]) => Promise<boolean>;
   discardMode: () => void;
 }
 
@@ -463,10 +441,6 @@ export interface ConditionChipProps {
   onOpenChange: (isOpen: boolean) => void;
   onChange: (condition: BinCondition) => void;
   onRemove: () => void;
-}
-
-export interface UnavailableRuleFieldLabelProps {
-  fieldMeta: FieldMeta;
 }
 
 export interface AddConditionMenuProps {

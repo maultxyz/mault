@@ -323,17 +323,9 @@ async function bestOtherSideCardOnPage(
         ),
       ),
   );
-  if (best.supportedEdgeCount >= SCAN_PAGE_OTHER_SIDE_MIN_SUPPORTED_EDGES) {
-    return { cardOnPage: contourOnPage(best.contour, page, drawnPage), mirrorAxis };
-  }
-  const expectedLayout = scored[candidates.length - layouts.length];
-  scanLog(
-    `[document-scan] other side: too few card edges found, cropping at the expected "${expectedLayout.layout}" position`,
-  );
-  return {
-    cardOnPage: contourOnPage(expectedLayout.contour, page, drawnPage),
-    mirrorAxis: otherSideCard.mirrorAxis,
-  };
+  return best.supportedEdgeCount >= SCAN_PAGE_OTHER_SIDE_MIN_SUPPORTED_EDGES
+    ? { cardOnPage: contourOnPage(best.contour, page, drawnPage), mirrorAxis }
+    : null;
 }
 
 export async function drawScanPageCardRegion(

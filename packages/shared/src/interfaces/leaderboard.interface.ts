@@ -13,7 +13,6 @@ export interface LeaderboardEntry {
   isOwnOrg: boolean;
   isAnonymous: boolean;
   selfHostedScanCount: number;
-  profileHandle?: string | null;
 }
 
 export interface Leaderboard {

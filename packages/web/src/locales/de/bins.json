@@ -163,14 +163,6 @@
     "descriptionLabel": "Beschreibung",
     "descriptionPlaceholder": "Notizen zu dieser Vorlage, was sie sortiert, wann man sie nutzt..."
   },
-  "presetSwitchEmptyBins": {
-    "title": "Fächer vor dem Wechsel leeren?",
-    "description_one": "Fach {{bins}} enthält noch Karten, die nach deinen aktuellen Regeln sortiert wurden. Leere es zuerst, damit nach {{next}} sortierte Karten nicht darauf landen.",
-    "description_other": "Die Fächer {{bins}} enthalten noch Karten, die nach deinen aktuellen Regeln sortiert wurden. Leere sie zuerst, damit nach {{next}} sortierte Karten nicht darauf landen.",
-    "emptyBins_one": "Fach leeren",
-    "emptyBins_other": "Fächer leeren",
-    "switchWithoutEmptying": "Ohne Leeren wechseln"
-  },
   "useBinConfigs": {
     "toasts": {
       "saveBinFailed": "Fach-Konfiguration konnte nicht gespeichert werden",
@@ -448,7 +440,6 @@
     "collectorNumber": "Sammlernummer (numerisch)",
     "game": "Spiel",
     "stamp": "Stempel",
-    "language": "Sprache",
     "collectionPrintingCopies": "Kopien in der Sammlung (gleicher Druck)",
     "collectionNameCopies": "Kopien in der Sammlung (gleicher Name)"
   },
@@ -580,10 +571,6 @@
       "submit_other": "{{count}} Lagerorte hinzufügen"
     }
   },
-  "deprecatedRuleField": {
-    "badge": "Veraltet",
-    "hint": "Dieses Feld ist veraltet. Diese Regel funktioniert weiter, aber neue Bedingungen können es nicht verwenden. Wähle ein anderes Feld als Ersatz."
-  },
   "ruleBuilder": {
     "operators": {
       "is": "ist",
@@ -627,7 +614,6 @@
     "moreOperators": "Mehr",
     "pickValue": "Wert wählen",
     "pickValueHint": "Diese Bedingung hat noch keinen Wert und trifft deshalb auf nichts zu.",
-    "languageNeedsEveryLanguage": "Aktiviere in den Einstellungen dieser Sammlung Karten in allen Sprachen erkennen, um nach Sprache zu sortieren.",
     "noValues": "Keine passenden Werte",
     "unsaved": "Ungespeichert",
     "everythingElse": "Alles andere",
@@ -790,14 +776,5 @@
     "confirmDescription_other": "Leere zuerst die Fächer und lege dann die {{count}} Karten dieser Zeilen in den Kartenschacht.",
     "cancel": "Abbrechen",
     "confirm": "Starten"
-  },
-  "gameBins": {
-    "heading": "Spielfächer",
-    "description": "Wähle für jedes Fach ein Spiel. Scans prüfen nur die gewählten Spiele und speichern keine Karten.",
-    "gameLabel": "Spiel für Fach {{number}}",
-    "notUsed": "Nicht verwendet",
-    "catchAllDescription": "Alle anderen Spiele und Karten, die nicht zugeordnet werden konnten",
-    "noGames": "Keine aktiven Spiele zur Auswahl.",
-    "saveFailed": "Die Spielfächer konnten nicht gespeichert werden."
   }
 }

@@ -5,7 +5,7 @@ import {
 import { useDevice } from "@/features/calibration/api/use-device";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
-import { useIsScanTimerActive } from "@/features/scanner/api/use-scanned-cards";
+import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import { useSorterLeds } from "@/features/scanner/api/use-sorter-leds";
 import { SORTER_LED_PREVIEW_DEBOUNCE_MS } from "@/lib/constants/calibration";
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
@@ -23,7 +23,7 @@ export function useSorterLedDraft(): SorterLedDraft {
   const { activeOrg } = useOrg();
   const device = useDevice();
   const queryClient = useQueryClient();
-  const isTimerActive = useIsScanTimerActive();
+  const { isTimerActive } = useScannedCards();
   const { canControlLeds, applyLeds } = useSorterLeds();
   const [isSaving, setIsSaving] = useState(false);
   const [isPreviewFailing, setIsPreviewFailing] = useState(false);

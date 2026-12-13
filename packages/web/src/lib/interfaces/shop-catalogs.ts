@@ -29,7 +29,3 @@ export interface ShopPhotoSettingsProps {
   onUpload: (file: File) => void;
   onRemove: () => void;
 }
-
-export interface ShopCatalogPageContentProps {
-  catalogGuid: string;
-}

@@ -28,7 +28,7 @@ vi.mock("@tanstack/react-query", () => ({
 vi.mock("sonner", () => ({ toast: { error: mocks.toastError } }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: mocks.t }) }));
 vi.mock("@/features/collections/api/use-collections", () => ({
-  useOptionalActiveCollection: () => null,
+  useCollections: () => ({ activeCollection: null }),
 }));
 vi.mock("./use-phone-camera-capture", () => ({
   usePhoneCameraCapture: () => ({}),

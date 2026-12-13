@@ -3,7 +3,6 @@ import { CardPriceDetails } from "@/features/cards/components/card-price-details
 import { CardPriceHistory } from "@/features/cards/components/card-price-history";
 import { CardPurchaseLinks } from "@/features/cards/components/card-purchase-links";
 import { DetailSection } from "@/features/cards/components/detail-section";
-import { useDataSectionOn } from "@/features/data-sections/api/use-data-section-on";
 import type {
   CardPricesSectionProps,
   CardRulesSectionProps,
@@ -40,7 +39,6 @@ export function CardPricesSection({
   children,
 }: CardPricesSectionProps) {
   const { t } = useTranslation("cards");
-  const showsPriceHistory = useDataSectionOn("priceHistory");
   return (
     <DetailSection title={t("cardDetailPanel.prices")}>
       <div className="flex flex-col gap-4 md:gap-2">
@@ -53,7 +51,7 @@ export function CardPricesSection({
           condition={condition}
         />
         {afterPriceDetails}
-        {gameKey && showsPriceHistory && (
+        {gameKey && (
           <CardPriceHistory
             card={card}
             gameKey={card.gameKey ?? gameKey}

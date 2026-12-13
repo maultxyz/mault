@@ -23,7 +23,6 @@ export interface ScanHostContextFeatures {
   isSorterLedsEnabled: boolean;
   isLedRulesEnabled: boolean;
   isCollectionCopyRulesEnabled: boolean;
-  isCardLanguageRulesEnabled: boolean;
 }
 
 export interface ScanHostContextRequest {
@@ -44,7 +43,6 @@ export interface ScanHostMatchRequest {
   printingMarkGrids: PrintingMarkScanGrids | null;
   printedLanguageCode: boolean | null;
   playPokemonStamp?: boolean | null;
-  gameOnly?: boolean;
 }
 
 export interface ScanHostOcrRequest {

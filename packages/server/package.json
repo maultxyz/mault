@@ -1,6 +1,6 @@
 {
   "name": "@magic-vault/server",
-  "version": "1.0.235",
+  "version": "1.0.233",
   "private": true,
   "scripts": {
     "dev": "tsx watch --env-file ../../.env src/index.ts",
@@ -19,9 +19,7 @@
     "backfill:collector-numbers": "tsx --env-file ../../.env scripts/backfill-collector-numbers.ts",
     "calibrate:ocr-regions": "tsx --env-file ../../.env scripts/calibrate-ocr-regions.ts",
     "seed:intake-lot": "tsx --env-file ../../.env scripts/seed-intake-lot.ts",
-    "seed:demo-org": "tsx --env-file ../../.env scripts/seed-demo-org.ts",
-    "assign-org-subdomains": "tsx --env-file ../../.env scripts/assign-org-subdomains.ts",
-    "clean:dev-db": "tsx --env-file ../../.env scripts/clean-dev-database.ts"
+    "seed:demo-org": "tsx --env-file ../../.env scripts/seed-demo-org.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1144.0",

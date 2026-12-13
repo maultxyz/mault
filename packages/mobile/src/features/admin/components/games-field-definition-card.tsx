@@ -22,7 +22,6 @@ export function GamesFieldDefinitionCard({ index, onRemove }: GamesFieldDefiniti
   const [isTypeSheetOpen, setIsTypeSheetOpen] = useState(false);
   const billing = useQuery(billingQueryOptions(useActiveOrgId()));
   const isMissingNumbersAsZeroEnabled = billing.data?.featureFlags?.missingNumbersAsZero === true;
-  const isRuleFieldDeprecationEnabled = billing.data?.featureFlags?.deprecatedRuleFields === true;
   const fieldType = useWatch({ control, name: `fieldDefinitions.${index}.type` });
   const fieldLabel = useWatch({ control, name: `fieldDefinitions.${index}.label` });
   const translateError = (message: string | undefined) => (message ? t(message) : undefined);
@@ -131,20 +130,6 @@ export function GamesFieldDefinitionCard({ index, onRemove }: GamesFieldDefiniti
             <SwitchRow
               title={t("admin.cards.fields.missingCountsAsZeroLabel")}
               description={t("admin.cards.fields.missingCountsAsZeroDescription")}
-              value={field.value}
-              onValueChange={field.onChange}
-            />
-          )}
-        />
-      ) : null}
-      {isRuleFieldDeprecationEnabled ? (
-        <Controller
-          control={control}
-          name={`fieldDefinitions.${index}.isDeprecated`}
-          render={({ field }) => (
-            <SwitchRow
-              title={t("admin.cards.fields.deprecatedLabel")}
-              description={t("admin.cards.fields.deprecatedDescription")}
               value={field.value}
               onValueChange={field.onChange}
             />

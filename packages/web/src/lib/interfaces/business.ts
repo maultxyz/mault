@@ -20,6 +20,7 @@ import type {
   BusinessOverview,
   BusinessSettingsDraftValues,
   AccuracyCheckStatus,
+  DeviceHealth,
   FulfilmentOrder,
   FulfilmentOrderDetail,
   FulfilmentOrderStatus,
@@ -45,7 +46,6 @@ import type {
   PickWalkStop,
   StatsRange,
   StatsReport,
-  MarketplacePriceUpdate,
 } from "@magic-vault/shared";
 import type { Icon } from "@tabler/icons-react";
 import type { ComponentProps, ComponentType, ReactNode } from "react";
@@ -533,6 +533,11 @@ export interface SpotCheckRunnerProps {
   onClose: () => void;
 }
 
+export interface ServiceIntervalDialogProps {
+  device: DeviceHealth | null;
+  onOpenChange: (open: boolean) => void;
+}
+
 export type BusinessView = (typeof BUSINESS_SECTION_VIEWS)[number];
 
 export type BusinessOverviewView = (typeof BUSINESS_OVERVIEW_VIEWS)[number];
@@ -551,17 +556,6 @@ export interface BusinessPageHeaderProps {
   children?: ReactNode;
 }
 export type BusinessSalesMetric = (typeof BUSINESS_SALES_METRICS)[number];
-
-export interface CardBulkSellMenuProps {
-  scanIds: string[];
-  buttonClassName?: string;
-  onMarkReadyToList?: () => void;
-}
-
-export interface ManapoolOrderImportButtonProps {
-  isCompact: boolean;
-  buttonClassName?: string;
-}
 
 export interface SetPricesActionProps {
   scanIds: string[];
@@ -805,13 +799,4 @@ export interface PickAssignmentBarProps {
 export interface AssignedToMeToggleProps {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
-}
-
-export interface MarketplacePriceUpdateRowProps {
-  update: MarketplacePriceUpdate;
-  currency: string;
-}
-
-export interface FleetHealthPanelProps {
-  showsDevices: boolean;
 }

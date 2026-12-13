@@ -12,12 +12,11 @@ import {
   type LeaderboardPeriod,
   type LeaderboardQuery,
 } from "@magic-vault/shared";
-import { and, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { eq, sql, type SQL } from "drizzle-orm";
 import { authProvider } from "../auth";
 import { db, type Transaction } from "../db";
 import {
   leaderboardSnapshots,
-  orgProfiles,
   orgSettings,
   scanStats,
   selfHostedDailyScanStats,
@@ -29,7 +28,6 @@ import {
   LEADERBOARD_OPT_IN_CACHE_MS,
   LEADERBOARD_ORG_NAMES_CACHE_MAX_ENTRIES,
   LEADERBOARD_ORG_NAMES_CACHE_MS,
-  LEADERBOARD_PROFILE_HANDLES_CACHE_MS,
   LEADERBOARD_SNAPSHOT_LOCK_PREFIX,
 } from "./constants/leaderboard";
 import { createKeyedCache } from "./keyed-cache";
@@ -48,11 +46,6 @@ const orgNamesCache = createKeyedCache<Map<string, string>>(
   LEADERBOARD_ORG_NAMES_CACHE_MS,
   LEADERBOARD_ORG_NAMES_CACHE_MAX_ENTRIES,
 );
-const profileHandlesCache = createKeyedCache<Map<string, string>>(
-  "leaderboard.profileHandles",
-  LEADERBOARD_PROFILE_HANDLES_CACHE_MS,
-  LEADERBOARD_ORG_NAMES_CACHE_MAX_ENTRIES,
-);
 
 function utcDayOf(date: Date): string {
   return date.toISOString().slice(0, 10);
@@ -67,11 +60,7 @@ function periodStartOf(period: LeaderboardPeriod, day: string): Date | null {
 
 function snapshotVariantOf(query: LeaderboardQuery): string {
   const selfHosted = query.includeSelfHosted ? "withSelfHosted" : "hostedOnly";
-  const metric =
-    query.metric === "cardsPerHour"
-      ? `${query.metric}${LEADERBOARD_CARDS_PER_HOUR_WINDOW_MINUTES}m`
-      : query.metric;
-  return `${metric}:${query.period}:${selfHosted}`;
+  return `${query.metric}:${query.period}:${selfHosted}`;
 }
 
 export function parseLeaderboardQuery(
@@ -291,18 +280,6 @@ function getOrganisationNames(orgIds: string[]): Promise<Map<string, string>> {
   );
 }
 
-function getPublishedProfileHandles(orgIds: string[]): Promise<Map<string, string>> {
-  if (!orgIds.length) return Promise.resolve(new Map());
-  const sortedOrgIds = [...new Set(orgIds)].sort();
-  return profileHandlesCache.get(sortedOrgIds.join(","), async () => {
-    const rows = await db
-      .select({ orgId: orgProfiles.orgId, handle: orgProfiles.handle })
-      .from(orgProfiles)
-      .where(and(inArray(orgProfiles.orgId, sortedOrgIds), eq(orgProfiles.isPublished, true)));
-    return new Map(rows.map((row) => [row.orgId, row.handle]));
-  });
-}
-
 function rankOf(scanCount: number, ranked: OrgScanCount[]): number {
   const firstNotAbove = ranked.findIndex((row) => row.scanCount <= scanCount);
   return (firstNotAbove === -1 ? ranked.length : firstNotAbove) + 1;
@@ -313,16 +290,13 @@ function toEntry(
   ranked: OrgScanCount[],
   optedInOrgIds: Set<string>,
   names: Map<string, string>,
-  profileHandles: Map<string, string>,
   viewerOrgId: string | null,
 ): LeaderboardEntry {
   const isOwnOrg = row.orgId === viewerOrgId;
   const optedIn = optedInOrgIds.has(row.orgId);
-  const showsName = optedIn || isOwnOrg;
   return {
     rank: rankOf(row.scanCount, ranked),
-    name: showsName ? (names.get(row.orgId) ?? null) : null,
-    profileHandle: showsName ? (profileHandles.get(row.orgId) ?? null) : null,
+    name: optedIn || isOwnOrg ? (names.get(row.orgId) ?? null) : null,
     scanCount: row.scanCount,
     isOwnOrg,
     isAnonymous: !optedIn,
@@ -336,17 +310,17 @@ export async function loadTopLeaderboardEntries(
   const ranked = await getRankedScanCounts(resolveLeaderboardQuery(requestedQuery));
   const top = ranked.slice(0, LEADERBOARD_SIZE);
   const optedInOrgIds = await getOptedInOrgIds();
-  const shownOrgIds = top.map((row) => row.orgId).filter((orgId) => optedInOrgIds.has(orgId));
-  const names = await getOrganisationNames(shownOrgIds);
-  const profileHandles = await getPublishedProfileHandles(shownOrgIds);
-  return top.map((row) => toEntry(row, ranked, optedInOrgIds, names, profileHandles, null));
+  const names = await getOrganisationNames(
+    top.map((row) => row.orgId).filter((orgId) => optedInOrgIds.has(orgId)),
+  );
+  return top.map((row) => toEntry(row, ranked, optedInOrgIds, names, null));
 }
 
 export function publicLeaderboardRows(
   leaderboard: Leaderboard,
 ): LeaderboardEntry[] {
   const anonymise = (entry: LeaderboardEntry): LeaderboardEntry =>
-    entry.isAnonymous ? { ...entry, name: null, profileHandle: null } : entry;
+    entry.isAnonymous ? { ...entry, name: null } : entry;
   const entries = leaderboard.entries.map(anonymise);
   if (entries.some((entry) => entry.isOwnOrg)) return entries;
   return [...entries, anonymise(leaderboard.ownEntry)];
@@ -367,10 +341,6 @@ export async function loadLeaderboard(
     getOrganisationNames([orgId]),
   ]);
   const names = new Map([...topNames, ...ownName]);
-  const profileHandles = await getPublishedProfileHandles([
-    ...top.map((row) => row.orgId).filter((topOrgId) => optedInOrgIds.has(topOrgId)),
-    orgId,
-  ]);
   const own = ranked.find((row) => row.orgId === orgId) ?? {
     orgId,
     scanCount: 0,
@@ -378,8 +348,8 @@ export async function loadLeaderboard(
   };
 
   return {
-    entries: top.map((row) => toEntry(row, ranked, optedInOrgIds, names, profileHandles, orgId)),
-    ownEntry: toEntry(own, ranked, optedInOrgIds, names, profileHandles, orgId),
+    entries: top.map((row) => toEntry(row, ranked, optedInOrgIds, names, orgId)),
+    ownEntry: toEntry(own, ranked, optedInOrgIds, names, orgId),
     optedIn: optedInOrgIds.has(orgId),
     includesSelfHosted: query.includeSelfHosted,
     metric: query.metric,

@@ -11,7 +11,6 @@ export const monitorLinkSchema = z.object({
   showsScans: z.boolean(),
   requireGuestContact: z.boolean(),
   requireGuestAccount: z.boolean(),
-  isPublic: z.boolean(),
   label: z.string().trim().max(SHARE_LINK_LABEL_MAX_LENGTH),
 });
 

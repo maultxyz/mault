@@ -1,10 +1,9 @@
-import { dataSectionsSchema, storageLocationsPerOrgSchema } from "@magic-vault/shared";
+import { storageLocationsPerOrgSchema } from "@magic-vault/shared";
 import type { z } from "zod";
 import { shareLinkLengthsFormSchema } from "@/schemas/share-link-lengths.schema";
 
 export const appSettingsFormSchema = shareLinkLengthsFormSchema.extend({
   storageLocationsPerOrg: storageLocationsPerOrgSchema,
-  dataSections: dataSectionsSchema,
 });
 
 export type AppSettingsFormValues = z.infer<typeof appSettingsFormSchema>;

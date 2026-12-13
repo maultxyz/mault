@@ -27,7 +27,6 @@ export function toCollection(row: {
   cardCount: string | number;
   lang: string;
   matchAllLanguages: boolean;
-  sortsByGame: boolean;
   createdAt: Date;
   updatedAt: Date;
   gameGuid: string | null;
@@ -50,7 +49,6 @@ export function toCollection(row: {
     previewImages: row.previewImages ?? [],
     lang: row.lang,
     matchAllLanguages: row.matchAllLanguages,
-    sortsByGame: row.sortsByGame,
     game: row.gameGuid
       ? {
           guid: row.gameGuid,
@@ -192,7 +190,6 @@ export async function loadCollections(
       cardCount: sql<number>`CASE WHEN ${collections.id} = ANY(${collectionIdsWithStoredCardCount}) THEN 0 ELSE (SELECT count(*)::int FROM ${collectionCards} cc WHERE cc.collection_id = ${collections.id} AND cc.org_id = ${orgId}) END`,
       lang: collections.lang,
       matchAllLanguages: collections.matchAllLanguages,
-      sortsByGame: collections.sortsByGame,
       createdAt: collections.createdAt,
       updatedAt: collections.updatedAt,
       gameGuid: games.guid,

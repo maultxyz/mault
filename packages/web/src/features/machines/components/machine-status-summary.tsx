@@ -1,6 +1,5 @@
 import { Callout } from "@/components/callout";
 import { useMachineLabels } from "@/features/machines/api/use-machine-labels";
-import { useSorterAttentionHelp } from "@/features/scanner/api/use-sorters-page";
 import { MACHINE_RUN_STATE_DOT_CLASS } from "@/lib/constants/machines";
 import type { MachinePanelProps } from "@/lib/interfaces/machines";
 import { cn } from "@/lib/utils";
@@ -11,7 +10,6 @@ import { useTranslation } from "react-i18next";
 export function MachineStatusSummary({ machine }: MachinePanelProps) {
   const { t } = useTranslation("machines");
   const { statusLabel } = useMachineLabels();
-  const attentionHelp = useSorterAttentionHelp();
   const isStale = isMachineStatusStale(machine, Date.now());
 
   return (
@@ -37,7 +35,6 @@ export function MachineStatusSummary({ machine }: MachinePanelProps) {
       {machine.attention && (
         <Callout variant="error" icon={IconAlertTriangle} title={statusLabel(machine)}>
           {machine.attention.detail}
-          {attentionHelp(machine.attention.kind) && <p>{attentionHelp(machine.attention.kind)}</p>}
         </Callout>
       )}
     </div>

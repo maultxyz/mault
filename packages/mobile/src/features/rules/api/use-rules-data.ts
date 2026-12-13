@@ -4,7 +4,6 @@ import {
   computeBinCount,
   DEFAULT_MODULE_COUNT,
   presetMatchedGameOptions,
-  withCollectorNumberRuleFieldWhenReleased,
   withScanRuleFields,
 } from "@magic-vault/shared";
 import { gamesQueryOptions } from "@/features/games/api/games";
@@ -15,8 +14,6 @@ import { useSorter } from "@/features/sorter/api/use-sorter";
 import { useActiveOrgId } from "@/hooks/use-org";
 import type { RulesData } from "@/lib/interfaces/rules";
 import { useWithCollectionCopyRuleFields } from "@/features/rules/api/use-collection-copy-rule-fields";
-import { useWithCardLanguageRuleField } from "@/features/rules/api/use-card-language-rule-field";
-import { useCollectorNumberRulesEnabled } from "@/features/rules/api/use-collector-number-rules-enabled";
 
 export function useRulesData(): RulesData {
   const orgId = useActiveOrgId();
@@ -34,23 +31,15 @@ export function useRulesData(): RulesData {
   const bins = useMemo(() => configsFromSet(activeSet, computeBinCount(moduleCount)), [activeSet, moduleCount]);
   const { data: games = [] } = useQuery(gamesQueryOptions);
   const withCollectionCopyRuleFields = useWithCollectionCopyRuleFields();
-  const withCardLanguageRuleField = useWithCardLanguageRuleField(collection);
-  const collectorNumberRulesEnabled = useCollectorNumberRulesEnabled();
   const fieldDefinitions = useMemo(
     () =>
       withCollectionCopyRuleFields(
-        withCardLanguageRuleField(
-          withCollectorNumberRuleFieldWhenReleased(
-            withScanRuleFields(
-              collection?.game?.fieldDefinitions ?? [],
-              collection?.game?.foilTypes ?? [],
-              collection?.game?.key,
-              undefined,
-              presetMatchedGameOptions(activeSet, games),
-            ),
-            collection?.game?.key,
-            collectorNumberRulesEnabled,
-          ),
+        withScanRuleFields(
+          collection?.game?.fieldDefinitions ?? [],
+          collection?.game?.foilTypes ?? [],
+          collection?.game?.key,
+          undefined,
+          presetMatchedGameOptions(activeSet, games),
         ),
       ),
     [
@@ -58,9 +47,7 @@ export function useRulesData(): RulesData {
       collection?.game?.foilTypes,
       collection?.game?.key,
       activeSet,
-      collectorNumberRulesEnabled,
       games,
-      withCardLanguageRuleField,
       withCollectionCopyRuleFields,
     ],
   );

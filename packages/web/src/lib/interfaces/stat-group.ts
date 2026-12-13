@@ -9,7 +9,6 @@ export interface StatGroupTile {
   icon?: Icon;
   onClick?: () => void;
   to?: string;
-  action?: ReactNode;
 }
 
 export interface StatTileContentProps {

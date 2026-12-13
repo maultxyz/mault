@@ -1,5 +1,4 @@
 import { getRequestAuth } from "@/lib/api/client";
-import { isLinkedPiLocalSession } from "@/lib/linked-pi-local-session";
 import { API_BASE } from "@/lib/constants/api";
 import {
   BLE_ATT_HEADER_SIZE,
@@ -356,9 +355,8 @@ function copyBytes(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
   return copy;
 }
 
-function piSerialUrl(token: string | null, orgId: string, builtin: boolean, controllerId?: string): string {
-  const params = new URLSearchParams({ orgId });
-  if (token) params.set("token", token);
+function piSerialUrl(token: string, orgId: string, builtin: boolean, controllerId?: string): string {
+  const params = new URLSearchParams({ token, orgId });
   if (controllerId) params.set("controllerId", controllerId);
   const endpoint = builtin ? "pi-sorter" : "pi-serial";
   if (API_BASE.startsWith("http://") || API_BASE.startsWith("https://")) {
@@ -423,7 +421,7 @@ export class PiSerialTransport implements ByteTransport {
     | { ok: false; reason: PiSerialErrorReason }
   > {
     const { token, orgId } = await getRequestAuth();
-    if (!orgId || (!token && !isLinkedPiLocalSession())) return { ok: false, reason: "open-failed" };
+    if (!token || !orgId) return { ok: false, reason: "open-failed" };
 
     let ws: WebSocket;
     try {

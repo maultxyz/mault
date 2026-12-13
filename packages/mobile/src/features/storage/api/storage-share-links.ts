@@ -3,19 +3,29 @@ import {
   throwIfShareLinkLimitReached,
   type Result,
   type ShareLinkCreateResult,
+  type ShareLinkPurpose,
   type StorageShareLink,
 } from "@magic-vault/shared";
 import { apiPost, unwrap } from "@/lib/api/client";
-import type { ShareLinkCreateOptions } from "@/lib/interfaces/share-links";
 
 export async function createStorageShareLink(
   locationGuid: string,
-  { isPublic, label, ...options }: ShareLinkCreateOptions,
+  expiresInDays: number,
+  showPrices: boolean,
+  purpose: ShareLinkPurpose,
+  requireGuestContact: boolean,
+  requireGuestAccount: boolean,
+  showsScans: boolean,
+  expiresInHours: number,
 ): Promise<StorageShareLink> {
   const result = await apiPost<ShareLinkCreateResult<StorageShareLink>>(`/api/storage-locations/${locationGuid}/share-link`, {
-    ...options,
-    ...(isPublic ? { isPublic } : {}),
-    ...(label.trim() ? { label: label.trim() } : {}),
+    expiresInDays,
+    expiresInHours,
+    showPrices,
+    purpose,
+    requireGuestContact,
+    requireGuestAccount,
+    showsScans,
   });
   throwIfShareLinkLimitReached(result, SHARE_LINKS_PER_SUBJECT_MAX.storage);
   return unwrap(Promise.resolve(result));

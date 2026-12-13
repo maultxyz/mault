@@ -47,7 +47,6 @@ import { usePiHost } from "@/hooks/use-pi-host";
 import { useRole } from "@/hooks/use-role";
 import {
   PAUSE_WHEN_HIDDEN_STATUSES,
-  PAUSED_AFTER_UNMATCHED_SCANS_TOAST_ID,
   PAUSED_TAB_HIDDEN_TOAST_ID,
   SESSION_TIMER_RUNNING_STATUSES,
   STATION_ATTENTION_FIXES,
@@ -58,15 +57,11 @@ import type {
   ScannerOverlayProps,
 } from "@/lib/interfaces/scanner";
 import {
-  consecutiveUnmatchedScansAfter,
   FEEDER_RESPONSE_TIMEOUT_MS,
   feedWithRetries,
   parseSerialReply,
-  pausesForConsecutiveUnmatchedScans,
   type ScannerStatus,
-  storesEmptiedBinCards,
 } from "@magic-vault/shared";
-import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useFeederConfig } from "@/features/calibration/api/use-feeder-config";
 import { IconEye } from "@tabler/icons-react";
 import { useStationAttentionLabel } from "@/features/scanner/api/use-station-attention-label";
@@ -225,27 +220,6 @@ export function CardScanner({
     !piScan.state.autoFeed &&
     piScan.state.activity == null;
   const { recordScanOutcome } = useUnmatchedRateToast();
-  const usesPhoneUnmatchedScanRules =
-    useFeatureFlag("phoneUnmatchedScans") && isMobile;
-  const consecutiveUnmatchedScansRef = useRef(0);
-  const recordConsecutiveScanOutcome = (wasMatched: boolean) => {
-    consecutiveUnmatchedScansRef.current = consecutiveUnmatchedScansAfter(
-      consecutiveUnmatchedScansRef.current,
-      wasMatched,
-    );
-    if (
-      !usesPhoneUnmatchedScanRules ||
-      !isReady ||
-      !pausesForConsecutiveUnmatchedScans(consecutiveUnmatchedScansRef.current)
-    )
-      return;
-    consecutiveUnmatchedScansRef.current = 0;
-    pause();
-    toast.info(t("cardScanner.pausedAfterUnmatchedScans.title"), {
-      id: PAUSED_AFTER_UNMATCHED_SCANS_TOAST_ID,
-      description: t("cardScanner.pausedAfterUnmatchedScans.description"),
-    });
-  };
   useOnnxRuntimeFailureToast();
   const setAllowDuplicatesRef = useRef<(allowDuplicates: boolean) => void>(
     () => {},
@@ -314,7 +288,6 @@ export function CardScanner({
           frontImageUrl: capturedImageUrl,
           backImageUrl: capturedBackImageUrl,
         });
-        recordConsecutiveScanOutcome(true);
       }
     },
     onNoMatch: (
@@ -324,10 +297,6 @@ export function CardScanner({
       capturedBackImageUrl,
       timing,
     ) => {
-      if (usesPhoneUnmatchedScanRules && handScanActive) {
-        timing?.finish("unmatched");
-        return;
-      }
       recordScanOutcome(false);
       const placement = addUnmatchedCard(
         capturedImageUrl,
@@ -341,7 +310,6 @@ export function CardScanner({
         frontImageUrl: capturedImageUrl,
         backImageUrl: capturedBackImageUrl,
       });
-      recordConsecutiveScanOutcome(false);
     },
     onRouteEarly: routeCardEarly,
     isRemoval: () => isRemoveModeActive,
@@ -510,10 +478,7 @@ export function CardScanner({
   }, [toast, pause, piScan.cameraReady, t, isMobile]);
 
   useEffect(() => {
-    if (status !== "paused") {
-      toast.dismiss(PAUSED_TAB_HIDDEN_TOAST_ID);
-      toast.dismiss(PAUSED_AFTER_UNMATCHED_SCANS_TOAST_ID);
-    }
+    if (status !== "paused") toast.dismiss(PAUSED_TAB_HIDDEN_TOAST_ID);
   }, [status, toast]);
 
   const deviceNeutralRef = useRef(false);
@@ -988,7 +953,7 @@ export function CardScanner({
         })}
         dismissLabel={t("binLimitDialog.notNow")}
         preferLocation={!!selectedSet?.isChaosMode}
-        asksForLocation={storesEmptiedBinCards(selectedSet)}
+        asksForLocation={!selectedSet?.isRepackMode}
         collectionGuid={activeCollection?.guid}
         onOpenChange={(open) => {
           if (!open) dismissBinLimit();
@@ -1010,7 +975,6 @@ export function CardScanner({
               }
             : undefined
         }
-        asksForLocation={storesEmptiedBinCards(selectedSet)}
         collectionGuid={activeCollection?.guid}
         onOpenChange={(open) => {
           if (!open) dismissFullBins();

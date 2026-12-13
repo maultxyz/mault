@@ -3,16 +3,15 @@ import { useTranslation } from "react-i18next";
 import type { PiHostClaimFormValues } from "@magic-vault/shared";
 import { useToast } from "@/components/ui/toast-provider";
 import { useActiveOrgId } from "@/hooks/use-org";
-import type { RaspberryPiList, RaspberryPiScanRequest } from "@/lib/interfaces/raspberry-pis";
+import type { RaspberryPiList, RaspberryPiScanOptions, RaspberryPiScanRequest } from "@/lib/interfaces/raspberry-pis";
 import {
   claimRaspberryPi,
-  createRaspberryPiSetupCode,
   raspberryPisQueryOptions,
   removeRaspberryPi,
   renameRaspberryPi,
   runRaspberryPiScanAction,
-  startRaspberryPiScan,
   updateRaspberryPiScanSettings,
+  startRaspberryPiScan,
   stopRaspberryPiScan,
   updateRaspberryPi,
 } from "./raspberry-pis";
@@ -36,15 +35,6 @@ export function useRaspberryPis() {
     },
   });
 
-  const createSetupCode = useMutation({
-    mutationFn: async (name: string) => {
-      const result = await createRaspberryPiSetupCode(name);
-      if (!result.success || !result.data)
-        throw new Error(result.message || t("settings.raspberryPis.setup.createFailed"));
-      return result.data;
-    },
-  });
-
   const remove = useMutation({
     mutationFn: async (guid: string) => {
       const result = await removeRaspberryPi(guid);
@@ -65,10 +55,10 @@ export function useRaspberryPis() {
     onSuccess: invalidate,
   });
 
-  return { query, claim, createSetupCode, remove, rename };
+  return { query, claim, remove, rename };
 }
 
-export function useRaspberryPiScan(hostGuid: string) {
+export function useRaspberryPiScan(hostGuid: string, { reportsErrorsInline = false }: RaspberryPiScanOptions = {}) {
   const { t } = useTranslation();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
@@ -80,10 +70,10 @@ export function useRaspberryPiScan(hostGuid: string) {
         request.kind === "start"
           ? await startRaspberryPiScan(hostGuid, request.body)
           : request.kind === "settings"
-          ? await updateRaspberryPiScanSettings(hostGuid, request.body)
-          : request.kind === "stop"
-            ? await stopRaspberryPiScan(hostGuid)
-            : await runRaspberryPiScanAction(hostGuid, request.action);
+            ? await updateRaspberryPiScanSettings(hostGuid, request.body)
+            : request.kind === "stop"
+              ? await stopRaspberryPiScan(hostGuid)
+              : await runRaspberryPiScanAction(hostGuid, request.action);
       if (!result.success) throw new Error(result.message || t("settings.raspberryPis.scanFailed"));
       return result.data ?? null;
     },
@@ -98,7 +88,9 @@ export function useRaspberryPiScan(hostGuid: string) {
           : current,
       );
     },
-    onError: (error) => showToast({ message: error.message, tone: "destructive" }),
+    onError: (error) => {
+      if (!reportsErrorsInline) showToast({ message: error.message, tone: "destructive" });
+    },
   });
 }
 

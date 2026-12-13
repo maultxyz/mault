@@ -5,7 +5,6 @@ import { useEmailVerificationAlert } from "@/hooks/alerts/use-email-verification
 import { useFirmwareMissingAlert } from "@/hooks/alerts/use-firmware-missing-alert";
 import { useFirmwareVersionAlert } from "@/hooks/alerts/use-firmware-version-alert";
 import { usePiRebootAlert } from "@/hooks/alerts/use-pi-reboot-alert";
-import { usePriceUpdatesAlert } from "@/hooks/alerts/use-price-updates-alert";
 import { usePiHost } from "@/hooks/use-pi-host";
 import { usePiUpdate } from "@/hooks/use-pi-update";
 import { useRole } from "@/hooks/use-role";
@@ -42,7 +41,6 @@ export function AppAlertsProvider({ children }: { children: ReactNode }) {
   const firmwareVersion = useFirmwareVersionAlert();
   const firmwareMissing = useFirmwareMissingAlert();
   const announcements = useAnnouncementAlerts();
-  const priceUpdates = usePriceUpdatesAlert();
 
   const alerts = useMemo(
     () =>
@@ -53,7 +51,6 @@ export function AppAlertsProvider({ children }: { children: ReactNode }) {
         piReboot,
         firmwareVersion.alert,
         firmwareMissing,
-        priceUpdates,
         ...announcements,
       ].filter((alert): alert is AppAlert => alert !== null),
     [
@@ -63,7 +60,6 @@ export function AppAlertsProvider({ children }: { children: ReactNode }) {
       piReboot,
       firmwareVersion.alert,
       firmwareMissing,
-      priceUpdates,
       announcements,
     ],
   );

@@ -58,7 +58,6 @@ export function GameFieldDefinitionsEditor() {
   const rows = useWatch({ control, name: "fieldDefinitions" });
   const [showSample, setShowSample] = useState(false);
   const isMissingNumbersAsZeroEnabled = useFeatureFlag("missingNumbersAsZero");
-  const isRuleFieldDeprecationEnabled = useFeatureFlag("deprecatedRuleFields");
 
   const fieldTypeOptions = GAME_FIELD_TYPES.map((value) => ({
     value,
@@ -79,7 +78,6 @@ export function GameFieldDefinitionsEditor() {
         path: picked.path,
         optionsText: "",
         missingCountsAsZero: false,
-        isDeprecated: false,
       },
       { shouldFocus: false },
     );
@@ -118,7 +116,6 @@ export function GameFieldDefinitionsEditor() {
                 path: "",
                 optionsText: "",
                 missingCountsAsZero: false,
-                isDeprecated: false,
               })
             }
           >
@@ -265,23 +262,6 @@ export function GameFieldDefinitionsEditor() {
                             )}
                           />
                         )}
-                      {isRuleFieldDeprecationEnabled && (
-                        <Controller
-                          control={control}
-                          name={`fieldDefinitions.${index}.isDeprecated`}
-                          render={({ field }) => (
-                            <Label className="flex items-center gap-2 py-1.5 font-normal">
-                              <Checkbox
-                                checked={field.value}
-                                onCheckedChange={(checked) =>
-                                  field.onChange(checked === true)
-                                }
-                              />
-                              {t("fieldDefinitionsEditor.deprecatedForNewRules")}
-                            </Label>
-                          )}
-                        />
-                      )}
                     </TableCell>
                     <TableCell>
                       <Button

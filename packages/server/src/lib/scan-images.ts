@@ -1,5 +1,4 @@
 import { OBJECT_STORAGE_ENABLED } from "./constants/object-storage";
-import { dataSectionIsOn } from "./data-sections";
 import {
   SCAN_IMAGE_CONTENT_TYPE_PATTERN,
   SCAN_IMAGE_MAX_BYTES,
@@ -52,7 +51,7 @@ export async function storeScanImage(
   dataUrl: string | null | undefined,
 ): Promise<StoredScanImage> {
   const noImage: StoredScanImage = { key: null, dataUrl: null };
-  if (!dataUrl || !dataSectionIsOn("scanPhotos")) return noImage;
+  if (!dataUrl) return noImage;
   const parsed = parseDataUrl(dataUrl);
   if (!parsed) return dataUrl.length <= SCAN_IMAGE_TEXT_MAX_LENGTH ? { key: null, dataUrl } : noImage;
   if (

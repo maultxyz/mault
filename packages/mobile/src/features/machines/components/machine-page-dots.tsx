@@ -5,10 +5,10 @@ import { MACHINE_PAGE_DOT_SIZE, MACHINE_PAGE_DOT_TARGET_SIZE } from "@/lib/const
 import { RADIUS, SPACING } from "@/lib/constants/theme";
 import type { MachinePageDotsProps } from "@/lib/interfaces/machines";
 
-export function MachinePageDots({ entries, selectedMachineId, onSelectMachine }: MachinePageDotsProps) {
+export function MachinePageDots({ machines, selectedMachineId, onSelectMachine }: MachinePageDotsProps) {
   const { t } = useTranslation();
   const colors = useTheme();
-  if (entries.length < 2) return null;
+  if (machines.length < 2) return null;
 
   return (
     <View
@@ -21,15 +21,15 @@ export function MachinePageDots({ entries, selectedMachineId, onSelectMachine }:
         backgroundColor: colors.tonal,
       }}
     >
-      {entries.map((entry) => {
-        const isSelected = entry.id === selectedMachineId;
+      {machines.map((machine) => {
+        const isSelected = machine.machineId === selectedMachineId;
         return (
           <Pressable
-            key={entry.id}
+            key={machine.machineId}
             accessibilityRole="button"
-            accessibilityLabel={t("machines.pages.goTo", { name: entry.name })}
+            accessibilityLabel={t("machines.pages.goTo", { name: machine.name })}
             accessibilityState={{ selected: isSelected }}
-            onPress={() => onSelectMachine(entry.id)}
+            onPress={() => onSelectMachine(machine.machineId)}
             style={{
               width: MACHINE_PAGE_DOT_TARGET_SIZE,
               height: MACHINE_PAGE_DOT_TARGET_SIZE,

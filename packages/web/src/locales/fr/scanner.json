@@ -315,10 +315,6 @@
       "description": "Toutes les trappes inférieures ont été ouvertes pour libérer les cartes coincées."
     },
     "lastSearchImageAlt": "Dernière image de recherche",
-    "pausedAfterUnmatchedScans": {
-      "title": "Deux cartes d'affilée sans correspondance",
-      "description": "La numérisation est en pause. Vérifie que les cartes sont bien droites sous la caméra, l'éclairage et le jeu de la collection, puis appuie sur Reprendre."
-    },
     "pausedTabHidden": {
       "title": "Numérisation en pause",
       "description": "L'onglet du scanner a été masqué, la numérisation et l'alimentation automatique ont donc été mises en pause. L'aperçu de la caméra se fige tant que l'onglet n'est pas visible. Appuie sur Reprendre pour continuer.",
@@ -526,16 +522,14 @@
       "ambiguous": "Ambigu",
       "empty_index": "Non synchronisé",
       "no_consensus": "Instable",
-      "lookup_failed": "Échec du chargement",
-      "card_back": "Face cachée"
+      "lookup_failed": "Échec du chargement"
     },
     "reasonHints": {
       "too_far": "La carte la plus proche dépassait la distance limite. Si la bonne carte figure ci-dessous, la limite est peut-être trop stricte. Sinon, la carte n'est peut-être pas synchronisée ou la photo est de mauvaise qualité.",
       "ambiguous": "Deux cartes différentes étaient presque aussi proches l'une que l'autre, aucune n'a donc été choisie.",
       "empty_index": "Aucune carte n'est encore synchronisée pour ce jeu et cette langue. Lance une synchronisation depuis l'administration.",
       "no_consensus": "Les tentatives de scan ne concordaient pas, le nombre de résultats identiques requis n'a donc pas été atteint. Vérifie l'éclairage, la netteté et le mouvement de la carte.",
-      "lookup_failed": "Une carte a été reconnue, mais ses détails n'ont pas pu être chargés.",
-      "card_back": "Le scan ressemblait au dos des cartes de ce jeu, la recherche s'est donc arrêtée tôt. Retournez la carte et scannez-la à nouveau."
+      "lookup_failed": "Une carte a été reconnue, mais ses détails n'ont pas pu être chargés."
     },
     "candidates": "Cartes les plus proches (limite {{threshold}})",
     "runnerUp": "Trop proche de {{name}} à {{distance}}",
@@ -803,23 +797,7 @@
       "resumeAll": "Tout reprendre",
       "resumeSelected": "Reprendre ({{count}})",
       "sessionCount_one": "{{count, compact}} dans cette session",
-      "sessionCount_other": "{{count, compact}} dans cette session",
-      "ready": "Prête",
-      "moreActions": "Autres actions pour {{name}}",
-      "cardsPerMinute": "{{rate}} cartes/min",
-      "binsNearlyFull_one": "Le bac {{bins}} est presque plein",
-      "binsNearlyFull_other": "Les bacs {{bins}} sont presque pleins",
-      "selectMode": "Sélectionner",
-      "doneSelecting": "Terminé",
-      "offlineHeading": "Non connectées ({{count}})",
-      "lastCollection": "Dernier tri dans {{name}}",
-      "lastConnected": "Dernière connexion le {{date}}",
-      "lastSeen": "Vu pour la dernière fois le {{date}}",
-      "neverConnectedHere": "Pas encore connectée depuis cet ordinateur",
-      "connect": "Connecter",
-      "piOfflineHint": "Vérifiez qu'il est alimenté et connecté au réseau",
-      "cardsSorted_one": "{{formattedCount}} carte triée",
-      "cardsSorted_other": "{{formattedCount}} cartes triées"
+      "sessionCount_other": "{{count, compact}} dans cette session"
     },
     "cpuInferenceLimitReached": {
       "title": "WASM gère une seule trieuse à la fois",
@@ -864,27 +842,6 @@
         "resume": "Reprendre",
         "emptyBin": "Vider le bac",
         "openSorter": "Ouvrir la trieuse"
-      },
-      "howToFix": {
-        "jam": "Ouvrez le module, retirez la carte coincée, puis reprenez.",
-        "hopperEmpty": "Ajoutez des cartes dans le chargeur, puis reprenez.",
-        "feederError": "Vérifiez que les cartes sont bien à plat dans le chargeur et que la roue d'alimentation tourne librement, puis reprenez.",
-        "noCardDetected": "Vérifiez que le chargeur contient des cartes et que rien ne bloque le passage vers la caméra, puis reprenez.",
-        "cardStuckInModuleOne": "Retirez la carte du module 1, puis reprenez.",
-        "sorterNotResponding": "Vérifiez l'alimentation de la trieuse et sa connexion par câble ou Bluetooth, puis reprenez.",
-        "routingFailed": "Trouvez où la carte s'est arrêtée, placez-la à la main dans le bon bac, puis reprenez.",
-        "binLimit": "Videz le bac plein, puis reprenez.",
-        "binsFull": "Videz les bacs pleins, puis reprenez.",
-        "packsComplete": "Tous les paquets sont terminés. Retirez-les pour commencer les suivants.",
-        "orderSortNotOnList": "Retirez cette carte du bac, mettez-la de côté, puis reprenez.",
-        "orderSortExtraCopy": "Retirez l'exemplaire en trop du bac, puis reprenez.",
-        "saveFailed": "Vérifiez la connexion Internet, puis reprenez.",
-        "scanLimit": "La limite de scans du jour est atteinte. Le tri pourra continuer demain.",
-        "sorterLimit": "Déconnectez une autre trieuse pour continuer à trier avec celle-ci.",
-        "collectionLocked": "Un autre appareil scanne dans cette collection. Arrêtez-le là-bas ou choisissez une autre collection.",
-        "scannerError": "Corrigez ce qu'indique le message, puis reprenez. Si cela se reproduit, vérifiez la connexion de la caméra.",
-        "emergencyStopped": "Vérifiez que rien n'est coincé dans la trieuse, puis réinitialisez l'arrêt d'urgence.",
-        "piStopped": "Le tri s'est arrêté. Corrigez ce qu'indique le message, puis lancez un nouveau tri."
       }
     }
   },

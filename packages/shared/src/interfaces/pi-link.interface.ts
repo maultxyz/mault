@@ -1,14 +1,8 @@
 import type {
-  PI_LINK_CAMERA_HELPER_ACTIONS,
-  PI_LINK_CAMERA_QUALITIES,
-  PI_LINK_CAPABILITIES,
   PI_LINK_DEVICE_ACTIONS,
   PI_LINK_PAIRING_STATUSES,
   PI_LINK_SCAN_ACTIONS,
-  RASPBERRY_PI_HUB_STATUS_KEYS,
 } from "../constants/pi-link.constant";
-import type { MachineStatus, MachineStatusInput } from "./machine-status.interface";
-import type { BillingStatus } from "./plans.interface";
 import type { PiUpdateStatus } from "./pi-update.interface";
 import type { PiScanSessionState } from "./pi-scan.interface";
 
@@ -23,7 +17,6 @@ export interface PiHostSummary {
   connected: boolean;
   scanState: PiScanSessionState | null;
   update: PiUpdateStatus | null;
-  capabilities?: PiLinkCapability[];
 }
 
 export interface PiHostStatusEvent {
@@ -31,19 +24,6 @@ export interface PiHostStatusEvent {
   connected: boolean;
   scanState: PiScanSessionState | null;
   update: PiUpdateStatus | null;
-  capabilities?: PiLinkCapability[];
-}
-
-export type PiLinkCapability = (typeof PI_LINK_CAPABILITIES)[number];
-
-export type PiLinkCameraHelperAction = (typeof PI_LINK_CAMERA_HELPER_ACTIONS)[number];
-
-export type PiLinkCameraQuality = (typeof PI_LINK_CAMERA_QUALITIES)[number];
-
-export interface PiLinkCameraHelperCommand {
-  helperAction: PiLinkCameraHelperAction;
-  cameraId?: string;
-  body?: unknown;
 }
 
 export type PiHostUpdateStatusKey = "updating" | "available" | "failed";
@@ -61,17 +41,9 @@ export type PiHostScanAction = "pause" | "resume" | "emergency-stop" | "feed";
 
 export type PiHostScanSessionSubpath = PiHostScanAction | "settings";
 
-export type RaspberryPiHubStatusKey = (typeof RASPBERRY_PI_HUB_STATUS_KEYS)[number];
-
-export interface MachinesPageEntry {
-  id: string;
-  name: string;
-  machine: MachineStatus | null;
-  host: PiHostSummary | null;
-}
-
 export interface PiHostScanControls {
   statusKey: PiHostScanStatusKey;
+  canStart: boolean;
   canPause: boolean;
   canResume: boolean;
   canStop: boolean;
@@ -114,7 +86,6 @@ export interface PiLinkScanActionResult {
     message?: string;
     code?: string;
     data?: PiScanSessionState;
-    helper?: unknown;
   };
 }
 
@@ -129,8 +100,6 @@ export interface PiLinkCommandMessage {
 export interface PiLinkCameraMessage {
   type: "camera";
   watching: boolean;
-  quality?: PiLinkCameraQuality;
-  cameraId?: string;
 }
 
 export type PiLinkServerMessage = PiLinkCommandMessage | PiLinkCameraMessage;
@@ -140,9 +109,7 @@ export type PiLinkDeviceMessage =
   | { type: "state"; state: PiScanSessionState; sessionActive: boolean }
   | { type: "ended" }
   | { type: "frame"; image: string }
-  | { type: "update"; update: PiUpdateStatus }
-  | { type: "machine"; status: MachineStatusInput | null }
-  | { type: "hello"; capabilities: PiLinkCapability[] };
+  | { type: "update"; update: PiUpdateStatus };
 
 export interface PiHostScanStatus {
   connected: boolean;
@@ -152,33 +119,6 @@ export interface PiHostScanStatus {
 export type PiLinkLocalStatus =
   | { state: "off" }
   | { state: "pairing"; code: string | null; expiresAt: string | null }
-  | { state: "linked"; hostName: string; connected: boolean; calibrationAvailable?: boolean };
-
-export interface PiLinkLocalCalibrationContext {
-  orgId: string;
-  orgName: string;
-  hostName: string;
-  deviceGuid: string | null;
-  billing: BillingStatus;
-}
+  | { state: "linked"; hostName: string; connected: boolean };
 
 export type PiLinkLocalStatusResponse = PiLinkLocalStatus & { appUrl: string | null };
-
-export interface PiHostSetupCodeCreated {
-  code: string;
-  expiresAt: string;
-}
-
-export interface PiLinkSetupCodeRedeemed {
-  token: string;
-  orgId: string;
-  hostGuid: string;
-  hostName: string;
-}
-
-export interface PiSetupConfigFileInput {
-  setupCode: string;
-  wifiName: string;
-  wifiPassword: string;
-  wifiCountry: string;
-}

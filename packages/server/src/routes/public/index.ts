@@ -10,7 +10,6 @@ import { publicMetricsRoute } from "./metrics";
 import { publicMonitorLinkRoute } from "./monitor-link";
 import { publicPiLinkRoute } from "./pi-link";
 import { publicOrgProfileRoute } from "./org-profile";
-import { publicOrgStorefrontRoute } from "./org-storefront";
 import { openGraphImageRoute } from "./open-graph-image";
 import { pricingRoute } from "./pricing";
 import { sharePreviewRoute } from "./share-preview";
@@ -38,7 +37,6 @@ const router = new Hono<AppEnv>()
   .route("/", publicCardShareLinkRoute)
   .route("/", publicShopCatalogRoute)
   .route("/", publicOrgProfileRoute)
-  .route("/", publicOrgStorefrontRoute)
   .route("/", sharePreviewRoute)
   .route("/", openGraphImageRoute)
   .route("/", publicShortLinkRoute)

@@ -33,7 +33,6 @@ export function ShareMonitorLinkDialog({
       requireGuestContact,
       requireGuestAccount,
       label,
-      isPublic,
     }: ShareLinkOptions) => {
       const result = await createMonitorLink(
         collectionGuid,
@@ -45,7 +44,6 @@ export function ShareMonitorLinkDialog({
         showsScans,
         label,
         expiresInHours,
-        isPublic,
       );
       throwIfShareLinkLimitReached(result, SHARE_LINKS_PER_SUBJECT_MAX.collection);
       if (!result.success || !result.data) throw new Error(result.message);

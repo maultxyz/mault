@@ -56,7 +56,6 @@ export interface OrgProfileSaveResult extends Result<OrgProfile> {
 export interface PublicOrgProfileShopCatalog {
   name: string;
   url: string;
-  path: string;
   cardCount: number;
   games: PublicCardGame[];
 }
