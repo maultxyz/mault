@@ -5,6 +5,7 @@ import {
   toSyncStartRequest,
 } from "../../lib/sync-job/start-request";
 import type { SyncStartBody } from "../../lib/interfaces/sync-job";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 import { requireAuth, requireRole, type AppEnv } from "../../middleware/auth";
 
 export const syncStartRoute = new Hono<AppEnv>().post(
@@ -12,11 +13,16 @@ export const syncStartRoute = new Hono<AppEnv>().post(
   requireAuth,
   requireRole("admin"),
   async (c) => {
-    const body = await c.req.json<SyncStartBody>().catch(() => ({}));
-    const outcome = await requestSyncStart(
-      c.req.header("X-Org-Id"),
-      toSyncStartRequest(body),
-    );
+    const body: SyncStartBody = await c.req
+      .json<SyncStartBody>()
+      .catch(() => ({}));
+    const orgId = c.req.header("X-Org-Id");
+    const outcome = await requestSyncStart(orgId, {
+      ...toSyncStartRequest(body),
+      queueWhenRunning:
+        body.queueWhenRunning === true &&
+        isFeatureEnabled("cardSyncQueue", { orgId: orgId ?? null, isStaff: true }),
+    });
     if (!outcome.success) {
       return c.json(
         { success: false, message: outcome.message },

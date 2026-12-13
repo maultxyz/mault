@@ -217,7 +217,16 @@
     "etaRemaining": "~{{duration}} restant",
     "errorsCount": "{{count}} erreurs",
     "printingMarksLabel": "Progression des marques d'impression",
-    "printingMarksCount": "Marques d'impression : {{done}} / {{total}} cartes lues"
+    "printingMarksCount": "Marques d'impression : {{done}} / {{total}} cartes lues",
+    "addToQueueButton": "Ajouter à la file",
+    "queueOnComputerButton": "Mettre en file sur cet ordinateur",
+    "queueHeading": "À suivre",
+    "queueEntryOnComputer": "sur cet ordinateur",
+    "queueEntryForceResync": "resynchronisation complète",
+    "queueEntryConcurrency": "{{count}} à la fois",
+    "removeQueuedSync": "Retirer {{source}} de la file",
+    "removeQueuedSyncButton": "Retirer",
+    "queueFull": "La file est pleine. Jusqu'à {{count}} synchronisations peuvent attendre."
   },
   "log": {
     "heading": "Journal",
@@ -1214,6 +1223,10 @@
       "reservationCatalogsHideListedCards": {
         "name": "Masquer les cartes en vente des catalogues avec réservations",
         "description": "Les catalogues de boutique qui acceptent les réservations n'affichent plus les exemplaires marqués comme en vente sur une place de marché (TCGplayer, Mana Pool et autres), pour qu'un client ne réserve pas une carte qui pourrait se vendre en ligne. Retirer l'étiquette affiche à nouveau l'exemplaire. Les catalogues sans réservations ne changent pas. Vérifié pour l'organisation du catalogue."
+      },
+      "cardSyncQueue": {
+        "name": "File de synchronisation des cartes",
+        "description": "Les admins peuvent mettre en file jusqu'à deux synchronisations de vecteurs d'images de cartes pendant qu'une autre tourne. Chacune démarre seule à la fin de la précédente, y compris si celle-ci échoue ou est annulée. La file vit dans le processus serveur, un redémarrage la vide."
       }
     }
   },

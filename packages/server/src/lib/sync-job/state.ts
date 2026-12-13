@@ -1,5 +1,6 @@
 import type { SyncState } from "@magic-vault/shared";
 import type { SseWriter } from "../interfaces/sse";
+import type { QueuedSync } from "../interfaces/sync-job";
 
 const INITIAL_STATE: SyncState = {
   status: "idle",
@@ -17,6 +18,7 @@ const INITIAL_STATE: SyncState = {
 };
 
 let state: SyncState = INITIAL_STATE;
+let queuedSyncList: QueuedSync[] = [];
 const writers = new Set<SseWriter>();
 
 function emit(event: string, data: unknown): void {
@@ -28,7 +30,22 @@ function emit(event: string, data: unknown): void {
 }
 
 export function getStatus(): SyncState {
-  return { ...state, logs: [...state.logs] };
+  return {
+    ...state,
+    logs: [...state.logs],
+    ...(queuedSyncList.length > 0
+      ? { queue: queuedSyncList.map((queuedSync) => queuedSync.entry) }
+      : {}),
+  };
+}
+
+export function queuedSyncs(): readonly QueuedSync[] {
+  return queuedSyncList;
+}
+
+export function setQueuedSyncs(next: QueuedSync[]): void {
+  queuedSyncList = next;
+  emit("status", getStatus());
 }
 
 export function getState(): Readonly<SyncState> {

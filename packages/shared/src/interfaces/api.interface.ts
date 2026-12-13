@@ -58,6 +58,15 @@ export type SyncStatus =
 
 export type SyncVectorizeOn = "server" | "browser";
 
+export interface SyncQueueEntry {
+  id: string;
+  gameKey: string;
+  lang: string;
+  forceResync: boolean;
+  concurrency?: number;
+  vectorizeOn: SyncVectorizeOn;
+}
+
 export interface SyncState {
   status: SyncStatus;
   gameKey: string;
@@ -81,6 +90,7 @@ export interface SyncState {
   removedCards?: number;
   newCardNames?: string[];
   fatalError?: string;
+  queue?: SyncQueueEntry[];
 }
 
 export interface BrowserSyncWorkCard {

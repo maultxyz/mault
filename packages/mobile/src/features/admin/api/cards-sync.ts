@@ -21,11 +21,20 @@ export const syncStatusQueryOptions = queryOptions({
   refetchInterval: (query) => (query.state.data?.status === "running" ? ADMIN_SYNC_STATUS_RUNNING_REFRESH_MS : false),
 });
 
-export function startCardSync({ gameKey, lang, forceResync, concurrency }: StartCardSyncInput): Promise<SyncState> {
+export function startCardSync({ gameKey, lang, forceResync, concurrency, queueWhenRunning }: StartCardSyncInput): Promise<SyncState> {
   return unwrap(
     apiRequest<Result<SyncState>>("/api/admin/sync", {
       method: "POST",
-      body: { gameKey, lang, forceResync, concurrency, vectorizeOn: "server" },
+      body: { gameKey, lang, forceResync, concurrency, vectorizeOn: "server", queueWhenRunning },
+      acceptStatuses: ADMIN_FAILURE_STATUSES_WITH_MESSAGE,
+    }),
+  );
+}
+
+export function removeQueuedCardSync(id: string): Promise<SyncState> {
+  return unwrap(
+    apiRequest<Result<SyncState>>(`/api/admin/sync/queue/${encodeURIComponent(id)}`, {
+      method: "DELETE",
       acceptStatuses: ADMIN_FAILURE_STATUSES_WITH_MESSAGE,
     }),
   );

@@ -1,10 +1,17 @@
 import { useBrowserVectorize } from "@/features/admin/api/use-browser-vectorize";
-import { cancelSync, listSyncSources, startSync } from "@/lib/api/admin";
+import {
+  cancelSync,
+  listSyncSources,
+  removeQueuedSync,
+  startSync,
+} from "@/lib/api/admin";
 import { useSyncState } from "@/lib/app-stream";
 import { browserSyncParallel } from "@/lib/constants/admin";
 import { LIVE_CLOCK_TICK_MS } from "@/lib/constants/timing";
-import type { CardSyncContextValue } from "@/lib/interfaces/admin";
-import type { SyncVectorizeOn } from "@magic-vault/shared";
+import type {
+  CardSyncContextValue,
+  StartSyncInput,
+} from "@/lib/interfaces/admin";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   createContext,
@@ -40,13 +47,20 @@ export function CardSyncProvider({ children }: { children: ReactNode }) {
       forceResync,
       concurrency,
       vectorizeOn,
-    }: {
-      gameKey: string;
-      lang: string;
-      forceResync?: boolean;
-      concurrency?: number;
-      vectorizeOn?: SyncVectorizeOn;
-    }) => startSync(gameKey, lang, forceResync, concurrency, vectorizeOn),
+    }: StartSyncInput) => startSync(gameKey, lang, forceResync, concurrency, vectorizeOn),
+  });
+  const queueSyncMutation = useMutation({
+    mutationFn: ({
+      gameKey,
+      lang,
+      forceResync,
+      concurrency,
+      vectorizeOn,
+    }: StartSyncInput) =>
+      startSync(gameKey, lang, forceResync, concurrency, vectorizeOn, true),
+  });
+  const removeQueuedSyncMutation = useMutation({
+    mutationFn: removeQueuedSync,
   });
   const cancelSyncMutation = useMutation({ mutationFn: cancelSync });
 
@@ -129,6 +143,16 @@ export function CardSyncProvider({ children }: { children: ReactNode }) {
             vectorizeOn,
           }),
         isStarting: startSyncMutation.isPending,
+        addToQueue: (gameKey, lang, forceResync, concurrency, vectorizeOn) =>
+          queueSyncMutation.mutate({
+            gameKey,
+            lang,
+            forceResync,
+            concurrency,
+            vectorizeOn,
+          }),
+        isQueueing: queueSyncMutation.isPending,
+        removeFromQueue: (id) => removeQueuedSyncMutation.mutate(id),
         cancel: () => cancelSyncMutation.mutate(),
         isCancelling: cancelSyncMutation.isPending,
       }}

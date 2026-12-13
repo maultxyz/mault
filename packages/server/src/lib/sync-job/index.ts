@@ -1,4 +1,5 @@
 import { SYNC_WORK_RESPONSE_TIMEOUT_MS } from "../constants/sync";
+import { SYNC_QUEUE_MAX_ENTRIES } from "@magic-vault/shared";
 import type {
   BrowserSyncWorkCard,
   BrowserSyncWorkFailure,
@@ -12,6 +13,7 @@ import path from "node:path";
 import { sendDiscordNotification } from "../discord";
 import type {
   PendingSyncWork,
+  QueuedSync,
   ClaimWorkMessage,
   StartMessage,
   SubmitWorkMessage,
@@ -28,7 +30,9 @@ import {
   getStatus,
   incrementCounters,
   patchState,
+  queuedSyncs,
   resetState,
+  setQueuedSyncs,
   subscribeSSE,
 } from "./state";
 
@@ -183,13 +187,15 @@ export function startSync(
     publicGamesCache.invalidate();
     invalidateCardMatchIndex(gameKey);
     rejectPendingWork("Sync worker stopped.");
-    if (reachedTerminalStatus) return;
-    const reason = signal ? `signal ${signal}` : `code ${code ?? "unknown"}`;
-    const msg = `Sync worker exited unexpectedly (${reason}).`;
-    patchState({ status: "failed", fatalError: msg });
-    addLog(`Fatal error: ${msg}`);
-    emitEvent("error", { message: msg });
-    notifyFailure(msg);
+    if (!reachedTerminalStatus) {
+      const reason = signal ? `signal ${signal}` : `code ${code ?? "unknown"}`;
+      const msg = `Sync worker exited unexpectedly (${reason}).`;
+      patchState({ status: "failed", fatalError: msg });
+      addLog(`Fatal error: ${msg}`);
+      emitEvent("error", { message: msg });
+      notifyFailure(msg);
+    }
+    startNextQueuedSync();
   });
 
   const startMessage: StartMessage = {
@@ -202,6 +208,38 @@ export function startSync(
     initialState,
   };
   child.send(startMessage);
+}
+
+function startNextQueuedSync(): void {
+  const [nextSync, ...remainingSyncs] = queuedSyncs();
+  if (!nextSync) return;
+  setQueuedSyncs(remainingSyncs);
+  const { entry } = nextSync;
+  startSync(
+    nextSync.orgId,
+    entry.gameKey,
+    entry.lang,
+    entry.forceResync,
+    undefined,
+    entry.concurrency,
+    entry.vectorizeOn,
+  );
+}
+
+export function queueSync(
+  orgId: string | undefined,
+  entry: Omit<QueuedSync["entry"], "id">,
+): boolean {
+  if (queuedSyncs().length >= SYNC_QUEUE_MAX_ENTRIES) return false;
+  setQueuedSyncs([
+    ...queuedSyncs(),
+    { orgId, entry: { id: randomUUID(), ...entry } },
+  ]);
+  return true;
+}
+
+export function removeQueuedSync(id: string): void {
+  setQueuedSyncs(queuedSyncs().filter((queuedSync) => queuedSync.entry.id !== id));
 }
 
 export function isSyncWorkerRunning(): boolean {
