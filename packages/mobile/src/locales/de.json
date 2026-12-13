@@ -3683,6 +3683,8 @@
       "reservationsOn": "Nimmt Reservierungen an",
       "reservationsRequireAccount": "Konto zum Reservieren verlangen",
       "reservationsRequireAccountDescription": "Nur angemeldete Kunden können Karten reservieren. Sie bekommen Updates und sehen ihre Reservierungen auf jedem Gerät.",
+      "isKiosk": "Kiosk-Modus",
+      "isKioskDescription": "Für ein Tablet oder einen Computer in deinem Laden. Kunden reservieren als Gäste und können sich nicht anmelden. Auf dem Gerät wird nichts gespeichert, also beginnt der nächste Kunde neu und kann frühere Reservierungen weder sehen noch stornieren.",
       "detailsHeading": "Details",
       "visibilityHeading": "Wer ihn sehen kann",
       "reservationsHeading": "Reservierungen",

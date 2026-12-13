@@ -1377,6 +1377,7 @@ export const shopCatalogs = pgTable(
     isPublic: boolean("is_public").notNull().default(false),
     allowsReservations: boolean("allows_reservations").notNull().default(false),
     reservationsRequireAccount: boolean("reservations_require_account").notNull().default(false),
+    isKiosk: boolean("is_kiosk").notNull().default(false),
     reservationHoldDays: integer("reservation_hold_days").notNull().default(3),
     shareLinkVersion: integer("share_link_version").notNull().default(0),
     shortCode: text("short_code").notNull(),

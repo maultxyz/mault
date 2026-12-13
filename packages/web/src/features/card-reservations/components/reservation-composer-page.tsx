@@ -52,6 +52,8 @@ export function ReservationComposerPage({
   const { t: tCommon } = useTranslation("common");
   const queryClient = useQueryClient();
   const reservations = useCardReservationsContext();
+  const isKiosk = reservations?.isKiosk ?? false;
+  const guestFieldAutoComplete = isKiosk ? "off" : undefined;
   const { mustLogIn, promptGuestToLogIn } = useGuestAccount(
     "reservations",
     reservations?.requiresAccount ?? false,
@@ -69,12 +71,12 @@ export function ReservationComposerPage({
   const form = useForm<CardReservationFormValues>({
     resolver: zodResolver(cardReservationFormSchema),
     defaultValues: {
-      guestName: rememberedGuestName(),
-      guestContact: rememberedGuestContact(),
+      guestName: isKiosk ? "" : rememberedGuestName(),
+      guestContact: isKiosk ? "" : rememberedGuestContact(),
       guestNote: "",
     },
   });
-  useAccountGuestDetails(form);
+  useAccountGuestDetails(form, !isKiosk);
   const { errors, isSubmitting } = form.formState;
   const cart = reservations?.cart ?? [];
   const holdDays = reservations?.holdDays ?? 0;
@@ -96,13 +98,18 @@ export function ReservationComposerPage({
   const submit = form.handleSubmit(async (values) => {
     if (!isReady || !reservations || mustLogIn) return;
     try {
-      const created = await reserveCards(source, {
-        ...values,
-        scanIds: cart.map((entry) => entry.scanId),
-      });
-      rememberGuestName(values.guestName);
-      rememberGuestContact(values.guestContact);
-      form.reset({ ...values, guestNote: "" });
+      const created = await reserveCards(
+        source,
+        { ...values, scanIds: cart.map((entry) => entry.scanId) },
+        isKiosk,
+      );
+      if (isKiosk) {
+        form.reset({ guestName: "", guestContact: "", guestNote: "" });
+      } else {
+        rememberGuestName(values.guestName);
+        rememberGuestContact(values.guestContact);
+        form.reset({ ...values, guestNote: "" });
+      }
       reservations.clearCart();
       toast.success(
         created.waitingCount === 0
@@ -112,7 +119,8 @@ export function ReservationComposerPage({
               waiting: created.waitingCount,
             }),
       );
-      promptGuestToLogIn();
+      if (isKiosk) onBack();
+      else promptGuestToLogIn();
     } catch (error) {
       toast.error(
         error instanceof Error && error.message ? error.message : t("reservations.createFailed"),
@@ -142,10 +150,12 @@ export function ReservationComposerPage({
           </p>
         </div>
 
-        <GuestAccountNotice
-          kind="reservations"
-          isAccountRequired={reservations?.requiresAccount ?? false}
-        />
+        {!isKiosk && (
+          <GuestAccountNotice
+            kind="reservations"
+            isAccountRequired={reservations?.requiresAccount ?? false}
+          />
+        )}
 
         <TradeOfferPanel
           step={1}
@@ -156,13 +166,18 @@ export function ReservationComposerPage({
           <div className="grid gap-3 md:gap-2 md:grid-cols-2">
             <Field data-invalid={!!errors.guestName}>
               <FieldLabel htmlFor={nameId}>{t("reservations.nameLabel")}</FieldLabel>
-              <Input id={nameId} autoComplete="name" {...form.register("guestName")} />
+              <Input
+                id={nameId}
+                autoComplete={guestFieldAutoComplete ?? "name"}
+                {...form.register("guestName")}
+              />
               <FieldError errors={[errors.guestName]} />
             </Field>
             <Field data-invalid={!!errors.guestContact}>
               <FieldLabel htmlFor={contactId}>{t("reservations.contactLabel")}</FieldLabel>
               <Input
                 id={contactId}
+                autoComplete={guestFieldAutoComplete}
                 aria-describedby={contactHintId}
                 {...form.register("guestContact")}
               />
@@ -172,7 +187,12 @@ export function ReservationComposerPage({
           </div>
           <Field data-invalid={!!errors.guestNote}>
             <FieldLabel htmlFor={noteId}>{t("reservations.noteLabel")}</FieldLabel>
-            <Textarea id={noteId} rows={2} {...form.register("guestNote")} />
+            <Textarea
+              id={noteId}
+              rows={2}
+              autoComplete={guestFieldAutoComplete}
+              {...form.register("guestNote")}
+            />
             <FieldError errors={[errors.guestNote]} />
           </Field>
         </TradeOfferPanel>

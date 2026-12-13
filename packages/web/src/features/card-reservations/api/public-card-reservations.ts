@@ -1,4 +1,7 @@
-import { guestRequestHeaders } from "@/features/trade-offers/lib/guest-identity";
+import {
+  guestRequestHeaders,
+  kioskGuestRequestHeaders,
+} from "@/features/trade-offers/lib/guest-identity";
 import { API_BASE } from "@/lib/constants/api";
 import {
   PUBLIC_CARD_RESERVATIONS_QUERY_KEY,
@@ -29,12 +32,20 @@ async function readResult<T>(response: Response): Promise<T> {
 export const publicCardReservationsKey = (source: PublicCardsSource) =>
   [PUBLIC_CARD_RESERVATIONS_QUERY_KEY, source.basePath, source.linkParams] as const;
 
-export const publicCardReservationsQueryOptions = (source: PublicCardsSource, accountId: string | null) =>
+async function reservationRequestHeaders(isKiosk: boolean): Promise<Record<string, string>> {
+  return isKiosk ? kioskGuestRequestHeaders() : guestRequestHeaders();
+}
+
+export const publicCardReservationsQueryOptions = (
+  source: PublicCardsSource,
+  accountId: string | null,
+  isKiosk: boolean,
+) =>
   queryOptions({
-    queryKey: [...publicCardReservationsKey(source), accountId],
+    queryKey: [...publicCardReservationsKey(source), isKiosk ? null : accountId, isKiosk],
     queryFn: async () =>
       readResult<PublicCardReservations>(
-        await fetch(reservationsUrl(source), { headers: await guestRequestHeaders() }),
+        await fetch(reservationsUrl(source), { headers: await reservationRequestHeaders(isKiosk) }),
       ),
     staleTime: PUBLIC_CARD_RESERVATIONS_STALE_MS,
   });
@@ -42,11 +53,12 @@ export const publicCardReservationsQueryOptions = (source: PublicCardsSource, ac
 export async function reserveCards(
   source: PublicCardsSource,
   request: CardReservationRequest,
+  isKiosk: boolean,
 ): Promise<CreatedCardReservations> {
   return readResult<CreatedCardReservations>(
     await fetch(reservationsUrl(source), {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...(await guestRequestHeaders()) },
+      headers: { "Content-Type": "application/json", ...(await reservationRequestHeaders(isKiosk)) },
       body: JSON.stringify(request),
     }),
   );

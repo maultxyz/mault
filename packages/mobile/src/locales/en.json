@@ -3683,6 +3683,8 @@
       "reservationsOn": "Takes reservations",
       "reservationsRequireAccount": "Require an account to reserve",
       "reservationsRequireAccountDescription": "Only customers who log in can reserve cards. They get updates and see their reservations on any device.",
+      "isKiosk": "Kiosk mode",
+      "isKioskDescription": "For a tablet or computer in your store. Customers reserve as guests and can't log in. Nothing is kept on the device, so the next customer starts fresh and can't see or cancel earlier reservations.",
       "detailsHeading": "Details",
       "visibilityHeading": "Who can see it",
       "reservationsHeading": "Reservations",

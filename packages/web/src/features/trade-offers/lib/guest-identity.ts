@@ -35,6 +35,10 @@ export async function guestRequestHeaders(): Promise<Record<string, string>> {
   };
 }
 
+export function kioskGuestRequestHeaders(): Record<string, string> {
+  return { [SHARE_LINK_GUEST_KEY_HEADER]: newGuestKey() };
+}
+
 export function rememberedGuestName(): string {
   try {
     return localStorage.getItem(SHARE_LINK_GUEST_NAME_STORAGE_KEY) ?? "";

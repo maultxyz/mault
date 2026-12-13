@@ -1,5 +1,6 @@
 import {
   DEFAULT_SHOP_CATALOG_ALLOWS_RESERVATIONS,
+  DEFAULT_SHOP_CATALOG_IS_KIOSK,
   DEFAULT_SHOP_CATALOG_RESERVATIONS_REQUIRE_ACCOUNT,
 } from "./constants/card-reservations.constant";
 import {
@@ -20,6 +21,7 @@ export function toShopCatalogFormValues(catalog: ShopCatalog | null): ShopCatalo
     allowsReservations: catalog?.allowsReservations ?? DEFAULT_SHOP_CATALOG_ALLOWS_RESERVATIONS,
     reservationsRequireAccount:
       catalog?.reservationsRequireAccount ?? DEFAULT_SHOP_CATALOG_RESERVATIONS_REQUIRE_ACCOUNT,
+    isKiosk: catalog?.isKiosk ?? DEFAULT_SHOP_CATALOG_IS_KIOSK,
     reservationHoldDays: toCardReservationHoldDays(catalog?.reservationHoldDays),
     collectionGuids: catalog?.collections.map((source) => source.guid) ?? [],
     storageLocationGuids: catalog?.storageLocations.map((source) => source.guid) ?? [],

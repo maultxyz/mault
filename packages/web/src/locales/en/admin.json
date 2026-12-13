@@ -1135,6 +1135,10 @@
         "name": "Data and storage switches",
         "description": "Adds a Data and storage section to the admin App settings page (desktop web), where admins turn off scan photos, scan diagnostics, change history, price history, scan statistics or restorable deletes for the whole server to save database space. While this flag is off, every section stays on."
       },
+      "kioskCatalogs": {
+        "name": "Kiosk catalogs",
+        "description": "Adds a Kiosk mode switch to shop catalogs that take reservations (web and app). A kiosk catalog hides logging in, ignores any signed-in account, and keeps nothing on the device: each reservation gets a one-time guest key, so it isn't listed or cancellable from that device. Customers' names and contact details are still sent to the store. Checked for the catalog's organization."
+      },
       "storefrontSignIn": {
         "name": "Sign in on shop domains",
         "description": "Lets customers sign in on an organization's subdomain or custom domain without leaving it. They confirm once on the main app, which hands the shop a one-time code (bound to that domain and the browser that asked) that it swaps for a one-hour customer token. That token only works for sending trade offers and reserving cards on that domain. Needs orgDomains and IMPERSONATION_SECRET. Roll out by organization: the flag is checked for the shop's organization, not the customer."

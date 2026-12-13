@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 export interface CardReservationsContextValue {
   holdDays: number;
   requiresAccount: boolean;
+  isKiosk: boolean;
   cart: PublicCard[];
   isInCart: (scanId: string) => boolean;
   toggleInCart: (entry: PublicCard) => void;
@@ -30,6 +31,7 @@ export interface CardReservationsProviderProps {
   source: PublicCardsSource;
   holdDays: number;
   requiresAccount: boolean;
+  isKiosk: boolean;
   onOpenComposer: () => void;
   children: ReactNode;
 }

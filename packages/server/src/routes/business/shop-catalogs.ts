@@ -10,7 +10,7 @@ import {
   type ShopPhoto,
 } from "@magic-vault/shared";
 import { and, asc, eq, sql } from "drizzle-orm";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import type { Transaction } from "../../db";
 import {
   collections,
@@ -57,14 +57,29 @@ import {
 } from "../../lib/org-domains";
 import { deleteShortLinks, registerShortLinks } from "../../lib/shortener-client";
 import { uuidArraySql } from "../../lib/sql-arrays";
-import { rejectAccountChangesWhileImpersonating, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import { isFeatureEnabled } from "../../lib/feature-flags";
+import {
+  isPlatformStaff,
+  rejectAccountChangesWhileImpersonating,
+  requireAuth,
+  requireOrg,
+  type AppEnv,
+} from "../../middleware/auth";
 import { businessQuery, notFound, readJson } from "./shared";
 
 type ShopCatalogRow = typeof shopCatalogs.$inferSelect;
 
+async function kioskCatalogsEnabled(c: Context<AppEnv>): Promise<boolean> {
+  return isFeatureEnabled("kioskCatalogs", {
+    orgId: c.get("orgId"),
+    isStaff: await isPlatformStaff(c.get("userId")),
+  });
+}
+
 async function toShopCatalog(
   tx: Transaction,
   row: ShopCatalogRow,
+  includesKiosk: boolean,
 ): Promise<ShopCatalog> {
   const sources = await loadShopCatalogSources(
     tx,
@@ -81,6 +96,7 @@ async function toShopCatalog(
     isPublic: row.isPublic,
     allowsReservations: row.allowsReservations,
     reservationsRequireAccount: row.reservationsRequireAccount,
+    ...(includesKiosk ? { isKiosk: row.isKiosk } : {}),
     reservationHoldDays: row.reservationHoldDays,
     collections: toShopCatalogSources(sources.collections),
     storageLocations: toShopCatalogSources(sources.storageLocations),
@@ -222,8 +238,9 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
     forgetShopCatalogReadsForOrg(orgId);
     return result;
   })
-  .get("/shop-catalogs", requireAuth, requireOrg, (c) =>
-    businessQuery(c, async (tx, access, audit) => {
+  .get("/shop-catalogs", requireAuth, requireOrg, async (c) => {
+    const includesKiosk = await kioskCatalogsEnabled(c);
+    return businessQuery(c, async (tx, access, audit) => {
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
       const rows = await tx
         .select()
@@ -236,15 +253,16 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
         )
         .orderBy(asc(shopCatalogs.name), asc(shopCatalogs.id));
       const data: ShopCatalog[] = [];
-      for (const row of rows) data.push(await toShopCatalog(tx, row));
+      for (const row of rows) data.push(await toShopCatalog(tx, row, includesKiosk));
       return { success: true, data };
-    }),
-  )
+    });
+  })
   .post("/shop-catalogs", requireAuth, rejectAccountChangesWhileImpersonating, requireOrg, async (c) => {
     const input = shopCatalogRequestSchema.safeParse(await readJson(c));
     if (!input.success) {
       return c.json({ success: false, message: SHOP_CATALOG_INVALID_MESSAGE }, 400);
     }
+    const includesKiosk = await kioskCatalogsEnabled(c);
     return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
@@ -265,6 +283,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
           isPublic: input.data.isPublic,
           allowsReservations: input.data.allowsReservations,
           reservationsRequireAccount: input.data.reservationsRequireAccount,
+          isKiosk: includesKiosk && (input.data.isKiosk ?? false),
           reservationHoldDays: input.data.reservationHoldDays,
           ...sourceIds,
           shortCode: generateShortLinkCode(),
@@ -278,7 +297,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
         summary: created.name,
         details: { catalogGuid: created.guid },
       });
-      return { success: true, data: await toShopCatalog(tx, created) };
+      return { success: true, data: await toShopCatalog(tx, created, includesKiosk) };
     });
   })
   .put("/shop-catalogs/:guid", requireAuth, requireOrg, async (c) => {
@@ -287,6 +306,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
       return c.json({ success: false, message: SHOP_CATALOG_INVALID_MESSAGE }, 400);
     }
     const guid = c.req.param("guid");
+    const includesKiosk = await kioskCatalogsEnabled(c);
     const result = await businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
@@ -307,6 +327,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
           allowsReservations: input.data.allowsReservations ?? existing.allowsReservations,
           reservationsRequireAccount:
             input.data.reservationsRequireAccount ?? existing.reservationsRequireAccount,
+          isKiosk: includesKiosk ? (input.data.isKiosk ?? existing.isKiosk) : existing.isKiosk,
           reservationHoldDays: input.data.reservationHoldDays ?? existing.reservationHoldDays,
           ...sourceIds,
           updatedAt: new Date(),
@@ -323,13 +344,14 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
         summary: updated.name,
         details: { catalogGuid: updated.guid },
       });
-      return { success: true, data: await toShopCatalog(tx, updated) };
+      return { success: true, data: await toShopCatalog(tx, updated, includesKiosk) };
     });
     forgetShopCatalogLinks(guid);
     return result;
   })
   .post("/shop-catalogs/:guid/reset-link", requireAuth, rejectAccountChangesWhileImpersonating, requireOrg, async (c) => {
     const guid = c.req.param("guid");
+    const includesKiosk = await kioskCatalogsEnabled(c);
     const result = await businessQuery(c, async (tx, access, audit) => {
       if (!access.canManageSettings) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
@@ -355,7 +377,7 @@ export const shopCatalogsRoute = new Hono<AppEnv>()
         summary: updated.name,
         details: { catalogGuid: updated.guid, linkReset: true },
       });
-      return { success: true, data: await toShopCatalog(tx, updated) };
+      return { success: true, data: await toShopCatalog(tx, updated, includesKiosk) };
     });
     forgetShopCatalogLinks(guid);
     return result;

@@ -19,6 +19,7 @@ import {
 } from "./share-tokens";
 import { createTtlCache } from "./ttl-cache";
 import { orgHasFeature } from "./plan-config";
+import { isFeatureEnabled } from "./feature-flags";
 
 const verifiedShopCatalogLinks = createTtlCache<ShopCatalogClaims>({
   name: "shareLinks.shopCatalogClaims",
@@ -126,6 +127,8 @@ async function loadShopCatalogClaims(
       showsScans: catalog.showsScans,
       allowsReservations: catalog.allowsReservations,
       reservationsRequireAccount: catalog.reservationsRequireAccount,
+      isKiosk:
+        catalog.isKiosk && isFeatureEnabled("kioskCatalogs", { orgId: catalog.orgId, isStaff: false }),
       reservationHoldDays: catalog.reservationHoldDays,
     };
   });

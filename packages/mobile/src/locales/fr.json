@@ -3683,6 +3683,8 @@
       "reservationsOn": "Accepte les réservations",
       "reservationsRequireAccount": "Exiger un compte pour réserver",
       "reservationsRequireAccountDescription": "Seuls les clients connectés peuvent réserver des cartes. Ils reçoivent des mises à jour et voient leurs réservations sur tous leurs appareils.",
+      "isKiosk": "Mode borne",
+      "isKioskDescription": "Pour une tablette ou un ordinateur dans ta boutique. Les clients réservent en tant qu'invités et ne peuvent pas se connecter. Rien n'est gardé sur l'appareil, donc le client suivant repart de zéro et ne peut ni voir ni annuler les réservations précédentes.",
       "detailsHeading": "Détails",
       "visibilityHeading": "Qui peut le voir",
       "reservationsHeading": "Réservations",

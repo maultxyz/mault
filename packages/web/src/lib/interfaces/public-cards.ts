@@ -39,6 +39,7 @@ export interface PublicCardBrowserProps {
   tradeOfferLink?: TradeOfferLink;
   reservationHoldDays?: number | null;
   reservationsRequireAccount?: boolean;
+  reservationsAreKiosk?: boolean;
 }
 
 export interface PublicCardResultsProps {

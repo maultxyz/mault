@@ -30,6 +30,7 @@ export function CardReservationsProvider({
   source,
   holdDays,
   requiresAccount,
+  isKiosk,
   onOpenComposer,
   children,
 }: CardReservationsProviderProps) {
@@ -37,11 +38,13 @@ export function CardReservationsProvider({
   const queryClient = useQueryClient();
   const { data: session, isPending: isSessionPending } = useAuthSession();
   const { data } = useQuery({
-    ...publicCardReservationsQueryOptions(source, session?.user?.id ?? null),
-    enabled: !isSessionPending,
+    ...publicCardReservationsQueryOptions(source, session?.user?.id ?? null, isKiosk),
+    enabled: isKiosk || !isSessionPending,
   });
-  const [cart, setCart] = useState<PublicCard[]>(() => readReservationCart(source));
-  useEffect(() => saveReservationCart(source, cart), [source, cart]);
+  const [cart, setCart] = useState<PublicCard[]>(() => (isKiosk ? [] : readReservationCart(source)));
+  useEffect(() => {
+    if (!isKiosk) saveReservationCart(source, cart);
+  }, [isKiosk, source, cart]);
   const cancelMutation = useMutation({
     mutationFn: (target: GuestCardReservationCancelTarget) =>
       cancelCardReservations(source, target),
@@ -70,7 +73,8 @@ export function CardReservationsProvider({
     );
     return {
       holdDays,
-      requiresAccount,
+      requiresAccount: requiresAccount && !isKiosk,
+      isKiosk,
       cart,
       isInCart: (scanId) => cart.some((entry) => entry.scanId === scanId),
       toggleInCart: (entry) => {
@@ -97,7 +101,7 @@ export function CardReservationsProvider({
       cancel,
       isCancelling: (target) => cancellingKey === guestCancelKey(target),
     };
-  }, [data, holdDays, requiresAccount, cart, onOpenComposer, cancel, cancellingKey, t]);
+  }, [data, holdDays, requiresAccount, isKiosk, cart, onOpenComposer, cancel, cancellingKey, t]);
 
   return <CardReservationsContext value={value}>{children}</CardReservationsContext>;
 }

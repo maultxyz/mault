@@ -97,6 +97,7 @@ export function PublicCardBrowser({
   tradeOfferLink,
   reservationHoldDays = null,
   reservationsRequireAccount = false,
+  reservationsAreKiosk = false,
 }: PublicCardBrowserProps) {
   const { t } = useTranslation("cards");
   const isMobile = useIsMobile();
@@ -554,6 +555,7 @@ export function PublicCardBrowser({
         source={source}
         holdDays={reservationHoldDays}
         requiresAccount={reservationsRequireAccount}
+        isKiosk={reservationsAreKiosk}
         onOpenComposer={openReservationComposer}
       >
         {pageWithRarityGame}

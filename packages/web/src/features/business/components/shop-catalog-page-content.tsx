@@ -80,6 +80,7 @@ export function ShopCatalogPageContent({ catalogGuid }: ShopCatalogPageContentPr
             : null
         }
         reservationsRequireAccount={validInfo.reservationsRequireAccount === true}
+        reservationsAreKiosk={validInfo.isKiosk === true}
       />
     </PriceSourceProvider>
   );

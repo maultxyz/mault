@@ -1135,6 +1135,10 @@
         "name": "Schalter für Daten und Speicher",
         "description": "Fügt der Admin-Seite App-Einstellungen (Desktop-Web) den Bereich Daten und Speicher hinzu. Dort schalten Admins Scanfotos, Scandiagnosen, Änderungsverlauf, Preisverlauf, Scanstatistiken oder wiederherstellbares Löschen für den ganzen Server aus, um Datenbankspeicher zu sparen. Solange dieses Flag aus ist, bleiben alle Bereiche an."
       },
+      "kioskCatalogs": {
+        "name": "Kiosk-Kataloge",
+        "description": "Fügt Shop-Katalogen mit Reservierungen einen Schalter Kiosk-Modus hinzu (Web und App). Ein Kiosk-Katalog blendet das Anmelden aus, ignoriert angemeldete Konten und speichert nichts auf dem Gerät: Jede Reservierung bekommt einen einmaligen Gastschlüssel, sodass sie auf diesem Gerät weder angezeigt noch storniert werden kann. Namen und Kontaktdaten der Kunden gehen weiterhin an den Laden. Wird für die Organisation des Katalogs geprüft."
+      },
       "storefrontSignIn": {
         "name": "Anmelden auf Shop-Domains",
         "description": "Kunden können sich auf der Subdomain oder eigenen Domain einer Organisation anmelden, ohne sie zu verlassen. Sie bestätigen einmal in der Haupt-App, die dem Shop einen Einmalcode gibt (an diese Domain und den anfragenden Browser gebunden), den er gegen ein Kunden-Token für eine Stunde tauscht. Das Token gilt nur für Tauschangebote und Kartenreservierungen auf dieser Domain. Braucht orgDomains und IMPERSONATION_SECRET. Nach Organisation ausrollen: Das Flag wird für die Organisation des Shops geprüft, nicht für den Kunden."

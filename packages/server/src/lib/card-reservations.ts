@@ -213,6 +213,7 @@ export async function createCardReservations(
   }
   if (
     !input.guestUserId &&
+    !input.catalog.isKiosk &&
     ((recentForOrg?.recentAnonymous ?? 0) + scanIds.length > CARD_RESERVATIONS_ANONYMOUS_PER_ORG_HOURLY_MAX ||
       (recentForOrg?.activeAnonymous ?? 0) + scanIds.length > CARD_RESERVATIONS_ACTIVE_ANONYMOUS_PER_ORG_MAX)
   ) {

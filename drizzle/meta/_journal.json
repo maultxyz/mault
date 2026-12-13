@@ -1912,6 +1912,13 @@
       "when": 1797097437390,
       "tag": "0272_cultured_vindicator",
       "breakpoints": true
+    },
+    {
+      "idx": 273,
+      "version": "7",
+      "when": 1797182679483,
+      "tag": "0273_condemned_leper_queen",
+      "breakpoints": true
     }
   ]
 }

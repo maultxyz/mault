@@ -36,7 +36,9 @@ export function PublicAccountHeaderButton({ isIconOnly = false }: PublicAccountH
   const reservations = useCardReservationsContext();
   const { data, isPending } = useAuthSession();
   const signOut = useSignOut({ staysOnPage: true });
-  if ((!tradeOffer && !reservations) || isPending) return null;
+  if ((!tradeOffer && !reservations) || (!tradeOffer && reservations?.isKiosk) || isPending) {
+    return null;
+  }
 
   const user = data?.user;
   if (!user) {

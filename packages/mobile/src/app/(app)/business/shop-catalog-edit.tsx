@@ -25,6 +25,7 @@ import { SwitchRow } from "@/components/ui/switch-row";
 import { useShareLinkScanVisibilityEnabled } from "@/features/share-links/api/use-share-link-scan-visibility-enabled";
 import { SwitchRowSkeleton } from "@/components/ui/switch-row-skeleton";
 import { TextField } from "@/components/ui/text-field";
+import { useKioskCatalogsEnabled } from "@/features/business/api/use-kiosk-catalogs-enabled";
 import { createShopCatalog, shopCatalogsQueryOptions, updateShopCatalog } from "@/features/business/api/shop-catalogs";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
@@ -88,6 +89,8 @@ export default function ShopCatalogEditScreen() {
     resetOptions: { keepDirtyValues: true },
   });
   const allowsReservations = form.watch("allowsReservations");
+  const canUseKiosk = useKioskCatalogsEnabled();
+  const isKiosk = form.watch("isKiosk") && canUseKiosk;
   const { leaveWithoutGuard } = useDiscardChangesGuard(form.formState.isDirty);
 
   const save = useMutation({
@@ -237,7 +240,21 @@ export default function ShopCatalogEditScreen() {
                 )}
               />
             ) : null}
-            {allowsReservations ? (
+            {allowsReservations && canUseKiosk ? (
+              <Controller
+                control={form.control}
+                name="isKiosk"
+                render={({ field }) => (
+                  <SwitchRow
+                    title={t("settings.shopCatalogs.isKiosk")}
+                    description={t("settings.shopCatalogs.isKioskDescription")}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  />
+                )}
+              />
+            ) : null}
+            {allowsReservations && !isKiosk ? (
               <Controller
                 control={form.control}
                 name="reservationsRequireAccount"

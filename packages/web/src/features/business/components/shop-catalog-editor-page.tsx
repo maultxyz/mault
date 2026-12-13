@@ -66,6 +66,9 @@ function ShopCatalogEditorForm({ catalog, isSaving, onSubmit }: ShopCatalogEdito
   const allowsReservationsDescriptionId = useId();
   const reservationsRequireAccountId = useId();
   const reservationsRequireAccountDescriptionId = useId();
+  const isKioskId = useId();
+  const isKioskDescriptionId = useId();
+  const canUseKiosk = useFeatureFlag("kioskCatalogs");
   const sourcesId = useId();
   const { data: collections = [] } = useQuery(collectionsQueryOptions);
   const { data: storageLocations = [] } = useQuery(storageLocationsQueryOptions(activeOrg?.id));
@@ -76,6 +79,7 @@ function ShopCatalogEditorForm({ catalog, isSaving, onSubmit }: ShopCatalogEdito
     resetOptions: { keepDirtyValues: true },
   });
   const allowsReservations = useWatch({ control: form.control, name: "allowsReservations" });
+  const isKiosk = useWatch({ control: form.control, name: "isKiosk" }) && canUseKiosk;
   const { errors, isDirty } = form.formState;
   const [leavePath, setLeavePath] = useState<string | null>(null);
 
@@ -215,7 +219,29 @@ function ShopCatalogEditorForm({ catalog, isSaving, onSubmit }: ShopCatalogEdito
               )}
             />
           )}
-          {allowsReservations && (
+          {allowsReservations && canUseKiosk && (
+            <Controller
+              control={form.control}
+              name="isKiosk"
+              render={({ field }) => (
+                <Field orientation="horizontal">
+                  <FieldContent>
+                    <FieldLabel htmlFor={isKioskId}>{t("shopCatalogs.isKiosk")}</FieldLabel>
+                    <FieldDescription id={isKioskDescriptionId}>
+                      {t("shopCatalogs.isKioskDescription")}
+                    </FieldDescription>
+                  </FieldContent>
+                  <Switch
+                    id={isKioskId}
+                    aria-describedby={isKioskDescriptionId}
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </Field>
+              )}
+            />
+          )}
+          {allowsReservations && !isKiosk && (
             <Controller
               control={form.control}
               name="reservationsRequireAccount"
