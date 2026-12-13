@@ -33,6 +33,8 @@ export default function CatalogCardScreen() {
   const { id, gameKey, addToCollection, addToLocation, searchViewKey, searchQuery } =
     useLocalSearchParams<CatalogCardRouteParams>();
   const [searchText, setSearchText] = useState(searchQuery ?? "");
+  const [titleBottom, setTitleBottom] = useState<number | null>(null);
+  const [isTitleScrolledPast, setIsTitleScrolledPast] = useState(false);
   const { collections, collection: scanTargetCollection, collectionsQuery } = useScanTarget();
   const pricing = usePricing();
   const { showToast } = useToast();
@@ -115,7 +117,10 @@ export default function CatalogCardScreen() {
 
   return (
     <View collapsable={false} style={{ flex: 1, backgroundColor: colors.background }}>
-      <PageHeader title={t("catalogCard.title")} onBack={() => router.back()}>
+      <PageHeader
+        title={card && isTitleScrolledPast ? card.name : t("catalogCard.title")}
+        onBack={() => router.back()}
+      >
         <SearchInput
           value={searchText}
           onChangeText={setSearchText}
@@ -126,7 +131,11 @@ export default function CatalogCardScreen() {
           clearAccessibilityLabel={t("search.clear")}
         />
       </PageHeader>
-      <PinnedActionsLayout actions={bottomActions} actionsDirection="row">
+      <PinnedActionsLayout
+        actions={bottomActions}
+        actionsDirection="row"
+        onScrollOffsetChange={(offsetY) => setIsTitleScrolledPast(titleBottom != null && offsetY > titleBottom)}
+      >
         {hasFailed ? (
           <Callout
             tone="destructive"
@@ -148,11 +157,13 @@ export default function CatalogCardScreen() {
             {targets.length === 0 && !collectionsQuery.isPending ? (
               <Callout tone="info" title={t("catalogCard.noCollection", { game: game?.gameName ?? "" })} />
             ) : null}
-            <CardDetailTitleBlock
-              name={card.name}
-              subtitle={card.typeLine}
-              price={pricing.priceOf(card, { ...savedCardFinish(card), stamp: null })}
-            />
+            <View onLayout={(event) => setTitleBottom(event.nativeEvent.layout.y + event.nativeEvent.layout.height)}>
+              <CardDetailTitleBlock
+                name={card.name}
+                subtitle={card.typeLine}
+                price={pricing.priceOf(card, { ...savedCardFinish(card), stamp: null })}
+              />
+            </View>
             <View style={{ flexDirection: "row", gap: SPACING.md, alignItems: "flex-start" }}>
               <CardDetailArt card={card} />
             </View>

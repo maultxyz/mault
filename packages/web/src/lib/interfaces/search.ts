@@ -1,4 +1,4 @@
-import type { CatalogGame } from "@magic-vault/shared";
+import type { CatalogGame, GlobalSearchSectionKey } from "@magic-vault/shared";
 import type { ComponentType, ReactNode } from "react";
 
 export type { CatalogCardResult } from "@magic-vault/shared";
@@ -23,7 +23,8 @@ export interface GlobalSearchShowMoreItemProps {
 export interface GlobalSearchState {
   isOpen: boolean;
   initialQuery: string;
-  selectedGameKey: string | null;
+  selectedGameKey: string | null | undefined;
+  collapsedSections: GlobalSearchSectionKey[];
 }
 
 export interface GlobalSearchResultItemProps {
@@ -52,4 +53,11 @@ export interface GlobalSearchEntryProps {
 
 export interface CatalogCardSearchButtonProps {
   query: string;
+  compact?: boolean;
+}
+
+export interface GlobalSearchSectionHeadingProps {
+  label: string;
+  isCollapsed: boolean;
+  onToggle: () => void;
 }

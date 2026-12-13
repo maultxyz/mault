@@ -132,6 +132,12 @@ export interface CardPurchaseLinksProps {
 
 export type CardDetailTitleTag = "h1" | "h2" | "p";
 
+export interface CardDetailTopBarTitleProps {
+  card: PlayingCard;
+  name: string;
+  price: number | null | undefined;
+}
+
 export interface CardDetailTitleProps {
   name: string;
   price?: number | null;

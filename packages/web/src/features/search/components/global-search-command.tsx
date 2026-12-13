@@ -5,6 +5,7 @@ import { Command, CommandDialog, CommandGroup, CommandInput, CommandList } from 
 import { rememberCatalogCard } from "@/features/search/api/global-search";
 import { useGlobalSearchResults } from "@/features/search/api/use-global-search-results";
 import { GlobalSearchGameBadges } from "@/features/search/components/global-search-game-badges";
+import { GlobalSearchSectionHeading } from "@/features/search/components/global-search-section-heading";
 import { GlobalSearchLoadingGroup } from "@/features/search/components/global-search-loading-group";
 import { GlobalSearchLoadingRow } from "@/features/search/components/global-search-loading-row";
 import { GlobalSearchResultItem } from "@/features/search/components/global-search-result-item";
@@ -22,9 +23,10 @@ import {
   closeGlobalSearch,
   openGlobalSearch,
   selectGlobalSearchGame,
+  toggleGlobalSearchSection,
   useGlobalSearchState,
 } from "@/lib/global-search-store";
-import type { OwnedCardSearchResult } from "@magic-vault/shared";
+import type { GlobalSearchSectionKey, OwnedCardSearchResult } from "@magic-vault/shared";
 import { IconAlbum, IconArchive, IconSearch } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -37,7 +39,7 @@ export function GlobalSearchCommand() {
   const queryClient = useQueryClient();
   const isMobile = useIsMobile();
   const { priceOf, format } = usePriceSource();
-  const { isOpen, initialQuery, selectedGameKey: requestedGameKey } = useGlobalSearchState();
+  const { isOpen, initialQuery, selectedGameKey: requestedGameKey, collapsedSections } = useGlobalSearchState();
   const [search, setSearch] = useState(initialQuery);
   const [wasOpen, setWasOpen] = useState(isOpen);
   if (isOpen !== wasOpen) {
@@ -64,6 +66,13 @@ export function GlobalSearchCommand() {
     })}`;
   };
   const collectionPath = collectionViewPath;
+  const sectionHeading = (section: GlobalSearchSectionKey) => (
+    <GlobalSearchSectionHeading
+      label={t(`sections.${section}`)}
+      isCollapsed={collapsedSections.includes(section)}
+      onToggle={() => toggleGlobalSearchSection(section)}
+    />
+  );
 
   return (
     <CommandDialog
@@ -106,51 +115,56 @@ export function GlobalSearchCommand() {
                 <GlobalSearchLoadingGroup heading={t("sections.cards")} />
               ) : (
                 results.cardResults.length > 0 && (
-                  <CommandGroup heading={t("sections.cards")}>
-                    {results.cardResults.map((result) => {
-                      const placement = ownedCardSearchPlacementOf(result);
-                      const placementText =
-                        placement?.kind === "location"
-                          ? placement.slot
-                            ? t("locationPosition", { location: placement.locationName, position: placement.slot })
-                            : placement.locationName
-                          : placement?.kind === "bin"
-                            ? t("inBin", { bin: placement.binNumber })
-                            : null;
-                      return (
-                        <GlobalSearchResultItem
-                          key={result.scanId}
-                          value={`card-${result.scanId}`}
-                          onSelect={() => openPath(ownedCardPath(result))}
-                          title={result.cardName}
-                          subtitle={[
-                            placementText,
-                            result.collectionName,
-                            result.setName ?? result.setCode?.toUpperCase(),
-                            result.isFoil ? t("foil") : null,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                          leading={
-                            <span className={SEARCH_RESULT_THUMBNAIL_CLASS}>
-                              <CardImage src={result.imageUrl ?? undefined} alt="" />
-                            </span>
-                          }
-                        />
-                      );
-                    })}
-                    {results.loadMoreCardsFailed && (
-                      <p role="alert" className="px-2.5 py-1.5 text-xs text-destructive">
-                        {t("loadMoreFailed")}
-                      </p>
-                    )}
-                    {results.hasMoreCards && (
-                      <GlobalSearchShowMoreItem
-                        value="show-more-cards"
-                        label={results.isLoadingMoreCards ? t("loadingMore") : t("showMoreCards")}
-                        isLoading={results.isLoadingMoreCards}
-                        onSelect={results.loadMoreCards}
-                      />
+                  <CommandGroup>
+                    {sectionHeading("cards")}
+                    {!collapsedSections.includes("cards") && (
+                      <>
+                        {results.cardResults.map((result) => {
+                          const placement = ownedCardSearchPlacementOf(result);
+                          const placementText =
+                            placement?.kind === "location"
+                              ? placement.slot
+                                ? t("locationPosition", { location: placement.locationName, position: placement.slot })
+                                : placement.locationName
+                              : placement?.kind === "bin"
+                                ? t("inBin", { bin: placement.binNumber })
+                                : null;
+                          return (
+                            <GlobalSearchResultItem
+                              key={result.scanId}
+                              value={`card-${result.scanId}`}
+                              onSelect={() => openPath(ownedCardPath(result))}
+                              title={result.cardName}
+                              subtitle={[
+                                placementText,
+                                result.collectionName,
+                                result.setName ?? result.setCode?.toUpperCase(),
+                                result.isFoil ? t("foil") : null,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                              leading={
+                                <span className={SEARCH_RESULT_THUMBNAIL_CLASS}>
+                                  <CardImage src={result.imageUrl ?? undefined} alt="" />
+                                </span>
+                              }
+                            />
+                          );
+                        })}
+                        {results.loadMoreCardsFailed && (
+                          <p role="alert" className="px-2.5 py-1.5 text-xs text-destructive">
+                            {t("loadMoreFailed")}
+                          </p>
+                        )}
+                        {results.hasMoreCards && (
+                          <GlobalSearchShowMoreItem
+                            value="show-more-cards"
+                            label={results.isLoadingMoreCards ? t("loadingMore") : t("showMoreCards")}
+                            isLoading={results.isLoadingMoreCards}
+                            onSelect={results.loadMoreCards}
+                          />
+                        )}
+                      </>
                     )}
                   </CommandGroup>
                 )
@@ -160,49 +174,54 @@ export function GlobalSearchCommand() {
                 <GlobalSearchLoadingGroup heading={t("sections.catalog")} />
               ) : (
                 results.catalogResults.length > 0 && (
-                  <CommandGroup heading={t("sections.catalog")}>
-                    {results.catalogResults.map(({ game, card, printingCount }) => {
-                      const price = priceOf(card, false);
-                      return (
-                        <GlobalSearchResultItem
-                          key={`${game.gameKey}-${card.id}`}
-                          value={`catalog-${game.gameKey}-${card.id}`}
-                          onSelect={() =>
-                            openPath(catalogCardPath(game.gameKey, card.id, results.query), () =>
-                              rememberCatalogCard(queryClient, game.gameKey, card),
-                            )
-                          }
-                          title={card.name}
-                          subtitle={[
-                            card.setName || card.set.toUpperCase(),
-                            card.collectorNumber ? `#${card.collectorNumber}` : null,
-                            results.showsGameName ? game.gameName : null,
-                            price != null ? format(price) : null,
-                            printingCount > 1 ? t("printings.count", { count: printingCount }) : null,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                          leading={
-                            <span className={SEARCH_RESULT_THUMBNAIL_CLASS}>
-                              <CardImage src={card.image?.small} alt="" />
-                            </span>
-                          }
-                        />
-                      );
-                    })}
-                    {results.isLoadingOtherCatalogGames && <GlobalSearchLoadingRow label={t("loadingMore")} />}
-                    {results.loadMoreCatalogCardsFailed && (
-                      <p role="alert" className="px-2.5 py-1.5 text-xs text-destructive">
-                        {t("loadMoreFailed")}
-                      </p>
-                    )}
-                    {results.hasMoreCatalogCards && (
-                      <GlobalSearchShowMoreItem
-                        value="show-more-catalog-cards"
-                        label={results.isLoadingMoreCatalogCards ? t("loadingMore") : t("showMoreCatalogCards")}
-                        isLoading={results.isLoadingMoreCatalogCards}
-                        onSelect={results.loadMoreCatalogCards}
-                      />
+                  <CommandGroup>
+                    {sectionHeading("catalog")}
+                    {!collapsedSections.includes("catalog") && (
+                      <>
+                        {results.catalogResults.map(({ game, card, printingCount }) => {
+                          const price = priceOf(card, false);
+                          return (
+                            <GlobalSearchResultItem
+                              key={`${game.gameKey}-${card.id}`}
+                              value={`catalog-${game.gameKey}-${card.id}`}
+                              onSelect={() =>
+                                openPath(catalogCardPath(game.gameKey, card.id, results.query), () =>
+                                  rememberCatalogCard(queryClient, game.gameKey, card),
+                                )
+                              }
+                              title={card.name}
+                              subtitle={[
+                                card.setName || card.set.toUpperCase(),
+                                card.collectorNumber ? `#${card.collectorNumber}` : null,
+                                results.showsGameName ? game.gameName : null,
+                                price != null ? format(price) : null,
+                                printingCount > 1 ? t("printings.count", { count: printingCount }) : null,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                              leading={
+                                <span className={SEARCH_RESULT_THUMBNAIL_CLASS}>
+                                  <CardImage src={card.image?.small} alt="" />
+                                </span>
+                              }
+                            />
+                          );
+                        })}
+                        {results.isLoadingOtherCatalogGames && <GlobalSearchLoadingRow label={t("loadingMore")} />}
+                        {results.loadMoreCatalogCardsFailed && (
+                          <p role="alert" className="px-2.5 py-1.5 text-xs text-destructive">
+                            {t("loadMoreFailed")}
+                          </p>
+                        )}
+                        {results.hasMoreCatalogCards && (
+                          <GlobalSearchShowMoreItem
+                            value="show-more-catalog-cards"
+                            label={results.isLoadingMoreCatalogCards ? t("loadingMore") : t("showMoreCatalogCards")}
+                            isLoading={results.isLoadingMoreCatalogCards}
+                            onSelect={results.loadMoreCatalogCards}
+                          />
+                        )}
+                      </>
                     )}
                   </CommandGroup>
                 )
@@ -215,17 +234,22 @@ export function GlobalSearchCommand() {
               )}
 
               {results.matchedCollections.length > 0 && (
-                <CommandGroup heading={t("sections.collections")}>
-                  {results.matchedCollections.map((collection) => (
-                    <GlobalSearchResultItem
-                      key={collection.guid}
-                      value={`collection-${collection.guid}`}
-                      onSelect={() => openPath(collectionPath(collection.guid))}
-                      title={collection.name}
-                      subtitle={t("cardsCount", { count: collection.cardCount })}
-                      leading={<SearchResultIcon icon={IconAlbum} />}
-                    />
-                  ))}
+                <CommandGroup>
+                  {sectionHeading("collections")}
+                  {!collapsedSections.includes("collections") && (
+                    <>
+                      {results.matchedCollections.map((collection) => (
+                        <GlobalSearchResultItem
+                          key={collection.guid}
+                          value={`collection-${collection.guid}`}
+                          onSelect={() => openPath(collectionPath(collection.guid))}
+                          title={collection.name}
+                          subtitle={t("cardsCount", { count: collection.cardCount })}
+                          leading={<SearchResultIcon icon={IconAlbum} />}
+                        />
+                      ))}
+                    </>
+                  )}
                 </CommandGroup>
               )}
 
@@ -236,36 +260,46 @@ export function GlobalSearchCommand() {
               )}
 
               {results.matchedLocations.length > 0 && (
-                <CommandGroup heading={t("sections.locations")}>
-                  {results.matchedLocations.map((location) => (
-                    <GlobalSearchResultItem
-                      key={location.guid}
-                      value={`location-${location.guid}`}
-                      onSelect={() =>
-                        openPath(
-                          `${STORAGE_PATH}?${new URLSearchParams({ [STORAGE_LOCATION_SEARCH_PARAM]: location.guid })}`,
-                        )
-                      }
-                      title={location.name}
-                      subtitle={t("cardsCount", { count: location.cardCount })}
-                      leading={<SearchResultIcon icon={IconArchive} />}
-                    />
-                  ))}
+                <CommandGroup>
+                  {sectionHeading("locations")}
+                  {!collapsedSections.includes("locations") && (
+                    <>
+                      {results.matchedLocations.map((location) => (
+                        <GlobalSearchResultItem
+                          key={location.guid}
+                          value={`location-${location.guid}`}
+                          onSelect={() =>
+                            openPath(
+                              `${STORAGE_PATH}?${new URLSearchParams({ [STORAGE_LOCATION_SEARCH_PARAM]: location.guid })}`,
+                            )
+                          }
+                          title={location.name}
+                          subtitle={t("cardsCount", { count: location.cardCount })}
+                          leading={<SearchResultIcon icon={IconArchive} />}
+                        />
+                      ))}
+                    </>
+                  )}
                 </CommandGroup>
               )}
 
               {results.matchedSettingsSections.length > 0 && (
-                <CommandGroup heading={t("sections.settings")}>
-                  {results.matchedSettingsSections.map((section) => (
-                    <GlobalSearchResultItem
-                      key={section.path}
-                      value={`settings-${section.path}`}
-                      onSelect={() => openPath(SETTINGS_PATHS[section.path])}
-                      title={t(`settings:${section.labelKey}`)}
-                      subtitle={t(`settings:sectionIntros.${section.path}`)}
-                      leading={<SearchResultIcon icon={section.icon} />}
-                    />
-                  ))}
+                <CommandGroup>
+                  {sectionHeading("settings")}
+                  {!collapsedSections.includes("settings") && (
+                    <>
+                      {results.matchedSettingsSections.map((section) => (
+                        <GlobalSearchResultItem
+                          key={section.path}
+                          value={`settings-${section.path}`}
+                          onSelect={() => openPath(SETTINGS_PATHS[section.path])}
+                          title={t(`settings:${section.labelKey}`)}
+                          subtitle={t(`settings:sectionIntros.${section.path}`)}
+                          leading={<SearchResultIcon icon={section.icon} />}
+                        />
+                      ))}
+                    </>
+                  )}
                 </CommandGroup>
               )}
 

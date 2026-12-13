@@ -110,6 +110,8 @@ export const SMALL_MATCH_CARD_WIDTH_CLASS = "w-64 max-md:w-56";
 export const LARGE_MATCH_CARD_WIDTH_CLASS = "w-56 max-md:w-36";
 export const CARD_DETAIL_TOP_BAR_CLASS =
   "sticky top-0 z-10 bg-background/80 backdrop-blur-2xl border-b p-2 flex items-center justify-between gap-2";
+export const CARD_DETAIL_TOP_BAR_TITLE_CLASS =
+  "flex min-w-0 flex-1 items-center gap-2 animate-in fade-in-0 motion-reduce:animate-none";
 export const CARD_DETAIL_SCROLL_CLASS =
   "@container flex-1 min-h-0 overflow-y-auto p-4 md:px-3 md:py-2 flex flex-col gap-5 md:gap-2";
 export const CARD_DETAIL_BODY_COLUMNS_CLASS = "@3xl:grid-cols-[auto_minmax(0,1fr)]";

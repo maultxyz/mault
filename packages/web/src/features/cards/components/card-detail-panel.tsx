@@ -60,6 +60,7 @@ import {
 } from "@/features/cards/components/card-detail-sections";
 import { CardDetailPrinting } from "@/features/cards/components/card-detail-printing";
 import { CardDetailTitle } from "@/features/cards/components/card-detail-title";
+import { CardDetailTopBarTitle } from "@/features/cards/components/card-detail-top-bar-title";
 import { CardDetailMobileHeader } from "@/features/cards/components/card-detail-mobile-header";
 import { CardStorageLocationRow } from "@/features/storage/components/card-storage-location-row";
 import { cardStorageLocationQueryOptions } from "@/features/storage/api/storage-locations";
@@ -106,6 +107,7 @@ import {
   SMALL_MATCH_CARD_WIDTH_CLASS,
 } from "@/lib/constants/cards";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { useScrolledPast } from "@/hooks/use-scrolled-past";
 import { CardDrawerContext } from "@/lib/card-drawer-context";
 import { CardDetailOverlayContext } from "@/lib/card-detail-overlay-context";
 import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
@@ -249,6 +251,8 @@ export function CardDetailPanel({
   const inCardDrawer = useContext(CardDrawerContext);
   const inCardDetailOverlay = useContext(CardDetailOverlayContext);
   const [actionsOpen, setActionsOpen] = useState(false);
+  const [titleElement, setTitleElement] = useState<HTMLDivElement | null>(null);
+  const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(null);
   const { copyCardShareLink, isCopying: isCopyingShareLink } = useCopyCardShareLink();
   const [attributePicker, setAttributePicker] =
     useState<CardDetailAttributePicker | null>(null);
@@ -1175,6 +1179,7 @@ export function CardDetailPanel({
 
   const cardName =
     selectedCard?.name ?? t("cardDetailPanel.cardDetailsFallback");
+  const isTitleScrolledPast = useScrolledPast(titleElement, scrollElement);
   const referenceImageUrl =
     selectedCard?.image?.normal || selectedCard?.image?.small || null;
   const headerPrice = editing ? null : conditionPrice;
@@ -1557,7 +1562,10 @@ export function CardDetailPanel({
               </Button>
             </ButtonGroup>
             {!isMobile && !reviewMode && <CardDetailViewModeMenu />}
-            <div className="flex min-w-0 flex-1 items-center justify-end">
+            <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
+              {isTitleScrolledPast && selectedCard && (
+                <CardDetailTopBarTitle card={selectedCard} name={cardName} price={headerPrice} />
+              )}
               {!isMobile && viewOptionsMenu}
             </div>
             {reviewMode && onShowReviewGrid && (
@@ -1601,7 +1609,7 @@ export function CardDetailPanel({
             </Button>
           </div>
         )}
-        <div className={CARD_DETAIL_SCROLL_CLASS}>
+        <div ref={setScrollElement} className={CARD_DETAIL_SCROLL_CLASS}>
           {inCardDrawer ? (
             <div className="flex flex-col gap-3">
               <CardDetailMobileHeader
@@ -1626,80 +1634,82 @@ export function CardDetailPanel({
               {mobileAttributeChips}
             </div>
           ) : (
-            <CardDetailTitle
-              name={cardName}
-              price={headerPrice}
-              typeLine={typeLine}
-              printing={
-                (reviewMode || !isMobile) &&
-                selectedCard && <CardDetailPrinting card={selectedCard} />
-              }
-              badges={
-                <>
-                  {!(reviewMode && !isMobile) &&
-                    total != null &&
-                    currentIndex != null && (
-                      <span className="text-xs text-foreground/70 shrink-0">
-                        {currentIndex + 1} / {total}
-                      </span>
-                    )}
-                  {reviewMode && (
-                    <Badge variant="outline" className="shrink-0">
-                      {t("review.badge")}
-                    </Badge>
-                  )}
-                  {scanId ? (
-                    <CardTagsMenu
-                      scanId={scanId}
-                      isDownloaded={isDownloaded}
-                      marketplaceListings={marketplaceListings}
-                      isReadyToList={isReadyToList}
-                      isReviewed={isReviewed}
-                      isAutoReviewed={isAutoReviewed}
-                      wasCorrected={wasCorrected}
-                      showsAsChip={false}
-                    />
-                  ) : (
-                    (isReviewed || wasCorrected) && (
-                      <Badge variant="success" className="shrink-0">
-                        <IconCheck />
-                        {t("technicalDetails.reviewed")}
+            <div ref={setTitleElement}>
+              <CardDetailTitle
+                name={cardName}
+                price={headerPrice}
+                typeLine={typeLine}
+                printing={
+                  (reviewMode || !isMobile) &&
+                  selectedCard && <CardDetailPrinting card={selectedCard} />
+                }
+                badges={
+                  <>
+                    {!(reviewMode && !isMobile) &&
+                      total != null &&
+                      currentIndex != null && (
+                        <span className="text-xs text-foreground/70 shrink-0">
+                          {currentIndex + 1} / {total}
+                        </span>
+                      )}
+                    {reviewMode && (
+                      <Badge variant="outline" className="shrink-0">
+                        {t("review.badge")}
                       </Badge>
-                    )
-                  )}
-                  {attributeBadgeMenus}
-                  {scanId && !usesAttributeBadgeMenus && currentFoilType && (
-                    <FoilFinishBadge foilType={currentFoilType} className="shrink-0" />
-                  )}
-                  {scanId && !usesAttributeBadgeMenus && currentStamp && (
-                    <Badge variant="secondary" className="shrink-0">
-                      {currentStamp}
-                    </Badge>
-                  )}
-                  {scanId && !usesAttributeBadgeMenus && currentCondition !== DEFAULT_CARD_CONDITION && (
-                    <Badge variant="secondary" className="shrink-0">
-                      {t(`condition.names.${currentCondition}`)}
-                    </Badge>
-                  )}
-                  {scanId &&
-                    !usesAttributeBadgeMenus &&
-                    currentLanguage !==
-                      (selectedCard?.lang || DEFAULT_CARD_LANGUAGE) && (
+                    )}
+                    {scanId ? (
+                      <CardTagsMenu
+                        scanId={scanId}
+                        isDownloaded={isDownloaded}
+                        marketplaceListings={marketplaceListings}
+                        isReadyToList={isReadyToList}
+                        isReviewed={isReviewed}
+                        isAutoReviewed={isAutoReviewed}
+                        wasCorrected={wasCorrected}
+                        showsAsChip={false}
+                      />
+                    ) : (
+                      (isReviewed || wasCorrected) && (
+                        <Badge variant="success" className="shrink-0">
+                          <IconCheck />
+                          {t("technicalDetails.reviewed")}
+                        </Badge>
+                      )
+                    )}
+                    {attributeBadgeMenus}
+                    {scanId && !usesAttributeBadgeMenus && currentFoilType && (
+                      <FoilFinishBadge foilType={currentFoilType} className="shrink-0" />
+                    )}
+                    {scanId && !usesAttributeBadgeMenus && currentStamp && (
                       <Badge variant="secondary" className="shrink-0">
-                        {LANGUAGE_LABELS[currentLanguage] ?? currentLanguage}
+                        {currentStamp}
                       </Badge>
                     )}
-                  {copyCount != null && copyCount > 1 && (
-                    <Badge variant="secondary" className="shrink-0">
-                      {t("cardDetailPanel.copyOf", {
-                        index: (copyIndex ?? 0) + 1,
-                        count: copyCount,
-                      })}
-                    </Badge>
-                  )}
-                </>
-              }
-            />
+                    {scanId && !usesAttributeBadgeMenus && currentCondition !== DEFAULT_CARD_CONDITION && (
+                      <Badge variant="secondary" className="shrink-0">
+                        {t(`condition.names.${currentCondition}`)}
+                      </Badge>
+                    )}
+                    {scanId &&
+                      !usesAttributeBadgeMenus &&
+                      currentLanguage !==
+                        (selectedCard?.lang || DEFAULT_CARD_LANGUAGE) && (
+                        <Badge variant="secondary" className="shrink-0">
+                          {LANGUAGE_LABELS[currentLanguage] ?? currentLanguage}
+                        </Badge>
+                      )}
+                    {copyCount != null && copyCount > 1 && (
+                      <Badge variant="secondary" className="shrink-0">
+                        {t("cardDetailPanel.copyOf", {
+                          index: (copyIndex ?? 0) + 1,
+                          count: copyCount,
+                        })}
+                      </Badge>
+                    )}
+                  </>
+                }
+              />
+            </div>
           )}
           {attributeBadgeNotes}
           {scanId && currentCard?.isMissingFromCatalog && !editing && (

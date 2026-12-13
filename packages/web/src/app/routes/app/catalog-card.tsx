@@ -7,6 +7,7 @@ import { CardDetailArt } from "@/features/cards/components/card-detail-art";
 import { CardDetailBodySkeleton } from "@/features/cards/components/card-detail-panel-skeleton";
 import { CardPricesSection, CardRulesSection } from "@/features/cards/components/card-detail-sections";
 import { CardDetailTitle } from "@/features/cards/components/card-detail-title";
+import { CardDetailTopBarTitle } from "@/features/cards/components/card-detail-top-bar-title";
 import { useCollections } from "@/features/collections/api/use-collections";
 import { catalogCardQueryOptions, rememberCatalogCard } from "@/features/search/api/global-search";
 import { useAddCatalogCard } from "@/features/search/api/use-add-catalog-card";
@@ -14,6 +15,7 @@ import { useCatalogGames } from "@/features/search/api/use-catalog-games";
 import { CardPrintingsSection } from "@/features/cards/components/card-printings-section";
 import { CatalogCardSearchButton } from "@/features/search/components/catalog-card-search-button";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { useScrolledPast } from "@/hooks/use-scrolled-past";
 import { usePriceSource } from "@/hooks/use-price-source";
 import {
   CARD_DETAIL_ACTION_BAR_CLASS,
@@ -64,6 +66,17 @@ export default function CatalogCardPage() {
   const target = targets.find((collection) => collection.guid === pickedCollectionGuid) ?? defaultTarget;
   const unknownGame = !game && !catalogGamesLoading;
   const title = card?.name ?? t("catalogCard.title");
+  const [titleElement, setTitleElement] = useState<HTMLDivElement | null>(null);
+  const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(null);
+  const isTitleScrolledPast = useScrolledPast(titleElement, scrollElement);
+  const topBarTitle = isTitleScrolledPast && card && (
+    <CardDetailTopBarTitle
+      card={card}
+      name={card.name}
+      price={priceOf(card, { isFoil: false, foilType: null, stamp: null })}
+    />
+  );
+  const searchButton = <CatalogCardSearchButton query={searchQuery} compact={isTitleScrolledPast} />;
   const backLabel = t("common:mobileMenu.back");
 
   const selectPrinting = (printing: PlayingCard) => {
@@ -101,7 +114,12 @@ export default function CatalogCardPage() {
           title={title}
           titleVisuallyHidden
           backTo={backTo}
-          backRowContent={<CatalogCardSearchButton query={searchQuery} />}
+          backRowContent={
+            <>
+              {topBarTitle}
+              {searchButton}
+            </>
+          }
         />
       ) : (
         <div className={CARD_DETAIL_TOP_BAR_CLASS}>
@@ -116,11 +134,12 @@ export default function CatalogCardPage() {
           >
             <IconArrowLeft />
           </Button>
-          <CatalogCardSearchButton query={searchQuery} />
+          {topBarTitle}
+          {searchButton}
           {!card && <h1 className="sr-only">{title}</h1>}
         </div>
       )}
-      <div className={CARD_DETAIL_SCROLL_CLASS}>
+      <div ref={setScrollElement} className={CARD_DETAIL_SCROLL_CLASS}>
         {cardQuery.isError || unknownGame ? (
           <LoadErrorCallout message={t("catalogCard.loadFailed")} onRetry={() => void cardQuery.refetch()} />
         ) : !card ? (
@@ -134,12 +153,14 @@ export default function CatalogCardPage() {
                 {t("catalogCard.noCollection", { game: game?.gameName ?? "" })}
               </Callout>
             )}
-            <CardDetailTitle
-              name={card.name}
-              titleTag={isMobile ? "p" : "h1"}
-              price={priceOf(card, { isFoil: false, foilType: null, stamp: null })}
-              typeLine={card.typeLine}
-            />
+            <div ref={setTitleElement}>
+              <CardDetailTitle
+                name={card.name}
+                titleTag={isMobile ? "p" : "h1"}
+                price={priceOf(card, { isFoil: false, foilType: null, stamp: null })}
+                typeLine={card.typeLine}
+              />
+            </div>
             <div className={cn("grid gap-6", CARD_DETAIL_BODY_COLUMNS_CLASS)}>
               <div className={CARD_DETAIL_IMAGES_CLASS}>
                 <CardDetailArt card={card} widthClass={CARD_DETAIL_IMAGE_WIDTH_CLASS} />

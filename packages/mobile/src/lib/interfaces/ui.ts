@@ -245,6 +245,8 @@ export interface SegmentedControlProps<T extends string> {
 export interface SectionHeaderProps {
   title: string;
   action?: ReactNode;
+  isCollapsed?: boolean;
+  onToggleCollapsed?: () => void;
 }
 
 export interface StatGroupProps {
@@ -425,6 +427,7 @@ export interface PinnedActionsLayoutProps {
   children: ReactNode;
   actions?: ReactNode;
   actionsDirection?: "row" | "column";
+  onScrollOffsetChange?: (offsetY: number) => void;
 }
 
 export interface SaveBarProps {
