@@ -1,4 +1,4 @@
-export const MULTI_CARD_WINDOW_SCALES = [0.8, 0.6, 0.45] as const;
+export const MULTI_CARD_WINDOW_SCALES = [1.0, 0.8, 0.6, 0.45] as const;
 export const MULTI_CARD_WINDOW_STRIDE_RATIO = 0.4;
 export const MULTI_CARD_EDGE_MARGIN_RATIO = 0.02;
 export const MULTI_CARD_MIN_AREA_RATIO = 0.15;
