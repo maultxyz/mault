@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   cardQuadAspect,
+  filterCardCandidateAreaOutliers,
   isCompleteCardInWindow,
   isSameCardDetection,
   mergeCardCandidates,
@@ -45,6 +46,14 @@ test("a card cut off by the window edge is rejected", () => {
   assert.equal(isCompleteCardInWindow(cardAt(20, 20, 6, 8), 400, 400), false);
 });
 
+test("card outlines must be convex with similarly sized opposite edges", () => {
+  const asymmetric = { ...cardAt(20, 20, 80, 100), topRight: { x: 65, y: 20 } };
+  const concave = { ...cardAt(20, 20, 80, 100), bottomRight: { x: 40, y: 60 } };
+  assert.equal(isCompleteCardInWindow(asymmetric, 150, 150), false);
+  assert.equal(isCompleteCardInWindow(concave, 150, 150), false);
+  assert.equal(isCompleteCardInWindow(cardAt(20, 20, 80, 100), 150, 150), true);
+});
+
 test("overlapping detections of the same card merge, keeping the most confident", () => {
   const merged = mergeCardCandidates([
     { contour: cardAt(100, 100), confidence: 0.6 },
@@ -53,6 +62,25 @@ test("overlapping detections of the same card merge, keeping the most confident"
   ]);
   assert.equal(merged.length, 2);
   assert.equal(merged[0].confidence, 0.9);
+});
+
+test("substantially overlapping boxes merge even when their centers do not overlap", () => {
+  const merged = mergeCardCandidates([
+    { contour: cardAt(0, 0, 100, 100), confidence: 0.9 },
+    { contour: cardAt(70, 0, 63, 88), confidence: 0.8 },
+  ]);
+  assert.equal(merged.length, 1);
+});
+
+test("area filtering removes substantially smaller or larger boxes", () => {
+  const candidates = [
+    { contour: cardAt(0, 0, 63, 88), confidence: 0.9 },
+    { contour: cardAt(100, 0, 63, 88), confidence: 0.9 },
+    { contour: cardAt(200, 0, 20, 30), confidence: 0.9 },
+    { contour: cardAt(300, 0, 126, 176), confidence: 0.9 },
+  ];
+  assert.deepEqual(filterCardCandidateAreaOutliers(candidates), candidates.slice(0, 2));
+  assert.deepEqual(filterCardCandidateAreaOutliers(candidates.slice(0, 2)), candidates.slice(0, 2));
 });
 
 test("merged cards come back in reading order", () => {

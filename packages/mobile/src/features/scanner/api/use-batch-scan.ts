@@ -106,7 +106,13 @@ export function useBatchScan(initialMode: BatchScanMode) {
         updateCard(card.key, { status: "identifying" });
         try {
           const outcome = await identifyCardInFrame(frame, card.contour, options, DEFAULT_SCAN_REGION);
-          if (isCurrentRun()) updateCard(card.key, { status: "done", outcome, included: !!outcome.card });
+          if (isCurrentRun()) {
+            updateCard(card.key, {
+              status: "done",
+              outcome,
+              included: Boolean(outcome.card) && !outcome.matched?.lowConfidenceMatch,
+            });
+          }
         } catch {
           if (isCurrentRun()) updateCard(card.key, { status: "failed" });
         }
