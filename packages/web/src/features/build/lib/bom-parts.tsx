@@ -126,7 +126,7 @@ export const GROUPS: BomGroup[] = [
         name: "MG90S servo, 360° continuous rotation",
         part: (t) => t("bom.groups.electronics.items.mg90sContinuous.part"),
         notes: (t) => t("bom.groups.electronics.items.mg90sContinuous.notes"),
-        buyUrl: "https://amzn.to/4dyAkpZ",
+        buyUrl: "https://link.amazon/B0c47hoA3",
       },
     ],
   },
