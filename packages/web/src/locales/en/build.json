@@ -705,16 +705,9 @@
             "tip": {
               "title": "Getting a better calibration",
               "steps": {
-                "removeShim": "Remove the rear shim if you have one.",
-                "openGap": "Turn the screw clockwise until two cards fit in easily.",
-                "placeCards": "Place 2 cards between the feeder roller and the top roller, lying flat on the hopper.",
-                "findContact": "Slide the top card back and forth while turning the screw counterclockwise, until the top card spins the top roller.",
-                "replaceShim": "Refit the rear shim.",
-                "loadCards": "Load some cards.",
-                "testFeed": "Test the feed.",
-                "backOff": "If more than one card comes out, turn the screw counterclockwise 1/8 of a turn.",
-                "testMore": "Test 5-10 cards.",
-                "repeat": "If more than one card still comes out, repeat from step 6 as many times as needed."
+                "lockTopRoller": "Tighten the top roller until it can't turn. It should hold still while cards slide beneath it.",
+                "setSpringScrew": "Turn the spring screw until a single card slides through with no drag, but two stacked cards won't fit.",
+                "setFastSpeed": "Set the feed speed high. Each card should snap out in one quick motion, like a tablecloth whipped out from under a set table."
               }
             }
           },

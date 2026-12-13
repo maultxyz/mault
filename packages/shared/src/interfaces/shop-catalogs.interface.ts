@@ -13,6 +13,7 @@ export interface ShopCatalog {
   isPublic: boolean;
   allowsReservations?: boolean;
   reservationsRequireAccount?: boolean;
+  isKiosk?: boolean;
   reservationHoldDays?: number;
   collections: ShopCatalogSource[];
   storageLocations: ShopCatalogSource[];
@@ -29,6 +30,7 @@ export interface ShopCatalogInput {
   isPublic: boolean;
   allowsReservations?: boolean;
   reservationsRequireAccount?: boolean;
+  isKiosk?: boolean;
   reservationHoldDays?: number;
   collectionGuids: string[];
   storageLocationGuids: string[];
@@ -39,6 +41,7 @@ export interface ShopCatalogInfo extends PublicCardBrowseInfo {
   name: string;
   allowsReservations?: boolean;
   reservationsRequireAccount?: boolean;
+  isKiosk?: boolean;
   reservationHoldDays?: number;
 }
 

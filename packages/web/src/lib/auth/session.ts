@@ -1,5 +1,7 @@
 import { neon } from "@/lib/auth/client";
 import { getLocalToken } from "@/lib/auth/local-token";
+import { clearStorefrontAuthSession, storefrontAuthToken } from "@/lib/auth/storefront-session";
+import { IS_ORG_STOREFRONT_HOST } from "@/lib/constants/org-domains";
 import { ACTIVE_ORG_STORAGE_KEY } from "@/lib/constants/storage-keys";
 import type { AuthSession } from "@/lib/interfaces/auth";
 import { AUTH_PROVIDER, NEON_AUTH_BASE_URL } from "@/lib/constants/auth";
@@ -15,6 +17,10 @@ function isLaterExpiringToken(candidate: string, current: string | undefined): b
 }
 
 export async function getAuthSession(): Promise<AuthSession | null> {
+  if (IS_ORG_STOREFRONT_HOST) {
+    const token = storefrontAuthToken();
+    return token ? { token } : null;
+  }
   if (AUTH_PROVIDER === "local") {
     const token = getLocalToken();
     return token ? { token } : null;
@@ -38,6 +44,10 @@ export async function getAuthSession(): Promise<AuthSession | null> {
 export async function refreshAuthTokenRejectedByApi(
   rejectedToken: string,
 ): Promise<string | null> {
+  if (IS_ORG_STOREFRONT_HOST) {
+    clearStorefrontAuthSession();
+    return null;
+  }
   if (AUTH_PROVIDER === "local") return null;
   const response = await fetch(`${NEON_AUTH_BASE_URL}/get-session`, {
     credentials: "include",

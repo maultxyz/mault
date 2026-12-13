@@ -53,7 +53,7 @@ export function cardShareLinkScope(claims: CardShareLinkClaims): PublicCardBrows
 export function shopCatalogScope(
   claims: Pick<
     ShopCatalogClaims,
-    "orgId" | "catalogGuid" | "collectionIds" | "storageLocationIds" | "showsPrices" | "showsScans"
+    "orgId" | "catalogGuid" | "collectionIds" | "storageLocationIds" | "showsPrices" | "showsScans" | "hidesMarketplaceListedCards"
   >,
 ): PublicCardBrowseScope {
   return {
@@ -63,10 +63,11 @@ export function shopCatalogScope(
     inventoryOnly: true,
     hidesCardsReservedByOpenPicks: true,
     hidesCardsHeldByReservations: false,
+    hidesMarketplaceListedCards: claims.hidesMarketplaceListedCards,
     showsPrices: claims.showsPrices,
     showsScans: claims.showsScans,
     usesSellPrices: true,
-    readsCacheKey: `${claims.catalogGuid}|${claims.orgId}|${claims.showsScans ? "scans" : "no-scans"}`,
+    readsCacheKey: `${claims.catalogGuid}|${claims.orgId}|${claims.showsScans ? "scans" : "no-scans"}|${claims.hidesMarketplaceListedCards ? "unlisted" : "all"}`,
   };
 }
 

@@ -19,6 +19,7 @@ import {
 } from "./share-tokens";
 import { createTtlCache } from "./ttl-cache";
 import { orgHasFeature } from "./plan-config";
+import { isFeatureEnabled } from "./feature-flags";
 
 const verifiedShopCatalogLinks = createTtlCache<ShopCatalogClaims>({
   name: "shareLinks.shopCatalogClaims",
@@ -32,6 +33,15 @@ export const shopCatalogReadsCache = createTtlCache<unknown>({
   ttlMs: SHARED_STORAGE_READS_CACHE_TTL_MS,
   maxEntries: SHARE_LINK_CACHE_MAX_ENTRIES,
 });
+
+export function shopCatalogHidesMarketplaceListedCards(
+  catalog: Pick<typeof shopCatalogs.$inferSelect, "orgId" | "allowsReservations">,
+): boolean {
+  return (
+    catalog.allowsReservations &&
+    isFeatureEnabled("reservationCatalogsHideListedCards", { orgId: catalog.orgId, isStaff: false })
+  );
+}
 
 export function forgetShopCatalogLinks(catalogGuid: string): void {
   verifiedShopCatalogLinks.deleteWhere(
@@ -126,7 +136,10 @@ async function loadShopCatalogClaims(
       showsScans: catalog.showsScans,
       allowsReservations: catalog.allowsReservations,
       reservationsRequireAccount: catalog.reservationsRequireAccount,
+      isKiosk:
+        catalog.isKiosk && isFeatureEnabled("kioskCatalogs", { orgId: catalog.orgId, isStaff: false }),
       reservationHoldDays: catalog.reservationHoldDays,
+      hidesMarketplaceListedCards: shopCatalogHidesMarketplaceListedCards(catalog),
     };
   });
 }

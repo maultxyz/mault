@@ -10,6 +10,7 @@ import {
 import type { SerializedSseData, SseWriter } from "./interfaces/sse";
 import { notifyCustomersOfOrgEvent } from "./customer-stream";
 import type {
+  CollectionCardsChangedListener,
   SessionEntry,
   ViewerEntry,
   ViewerInfo,
@@ -26,9 +27,9 @@ const pendingCollectionCardsChanged = new Map<
 >();
 const pendingCollectionCardsChangeIsOnlyScanSaves = new Map<string, boolean>();
 const pendingCollectionCardsChangeGuids = new Map<string, Set<string>>();
-const collectionCardsChangedListeners = new Set<(orgId: string) => void>();
+const collectionCardsChangedListeners = new Set<CollectionCardsChangedListener>();
 
-export function onCollectionCardsChanged(listener: (orgId: string) => void): void {
+export function onCollectionCardsChanged(listener: CollectionCardsChangedListener): void {
   collectionCardsChangedListeners.add(listener);
 }
 const lastPickListChangedAt = new Map<string, number>();
@@ -61,7 +62,7 @@ export function emitCollectionCardsChanged(
 ) {
   invalidateOrgCardReadCaches(orgId);
   if (!cause.isScanSave) invalidateOrgReadCachesAfterNonScanCardChange(orgId);
-  for (const listener of collectionCardsChangedListeners) listener(orgId);
+  for (const listener of collectionCardsChangedListeners) listener(orgId, cause);
   const changedGuids = pendingCollectionCardsChangeGuids.get(orgId) ?? new Set<string>();
   changedGuids.add(guid);
   pendingCollectionCardsChangeGuids.set(orgId, changedGuids);

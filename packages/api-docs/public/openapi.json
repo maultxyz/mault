@@ -28,6 +28,9 @@
     },
     {
       "name": "TCGplayer"
+    },
+    {
+      "name": "Marketplaces"
     }
   ],
   "paths": {
@@ -1667,6 +1670,269 @@
           }
         }
       }
+    },
+    "/v1/marketplace-stock-removals": {
+      "get": {
+        "operationId": "listMarketplaceStockRemovals",
+        "tags": [
+          "Marketplaces"
+        ],
+        "summary": "List copies to take off a marketplace",
+        "description": "Copies that were listed on the marketplace and then sold elsewhere, removed or set aside, grouped by card, condition, finish and language. Only filled while stock sync is on for that marketplace. Needs business tools.",
+        "parameters": [
+          {
+            "name": "marketplace",
+            "in": "query",
+            "required": true,
+            "description": "Marketplace key, e.g. tcgplayer.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "tcgplayer",
+                "manapool"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketplaceStockRemovalList"
+                }
+              }
+            },
+            "headers": {
+              "X-RateLimit-Limit": {
+                "description": "Requests allowed per minute for this key.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Reset": {
+                "description": "Seconds until the window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the request body is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The organization's plan doesn't include API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-RateLimit-Limit": {
+                "description": "Requests allowed per minute for this key.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Reset": {
+                "description": "Seconds until the window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something went wrong on Mault's side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/marketplace-stock-removals/removed": {
+      "post": {
+        "operationId": "markMarketplaceStockRemoved",
+        "tags": [
+          "Marketplaces"
+        ],
+        "summary": "Mark copies as taken off a marketplace",
+        "description": "Clears removals from the list once their quantity was lowered on the marketplace. Needs a read and write key.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "The request body.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkMarketplaceStockRemovedRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkMarketplaceStockRemovedResult"
+                }
+              }
+            },
+            "headers": {
+              "X-RateLimit-Limit": {
+                "description": "Requests allowed per minute for this key.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Reset": {
+                "description": "Seconds until the window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter or the request body is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The organization's plan doesn't include API access, or the key is read-only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-RateLimit-Limit": {
+                "description": "Requests allowed per minute for this key.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Reset": {
+                "description": "Seconds until the window resets.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Something went wrong on Mault's side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "webhooks": {
@@ -3101,6 +3367,197 @@
         "required": [
           "object",
           "updated"
+        ],
+        "additionalProperties": false
+      },
+      "MarketplaceStockRemoval": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "marketplace_stock_removal"
+          },
+          "removal_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            },
+            "description": "Pass these to the removed endpoint once the quantity was lowered on the marketplace."
+          },
+          "marketplace": {
+            "type": "string",
+            "enum": [
+              "tcgplayer",
+              "manapool"
+            ],
+            "description": "Marketplace key, e.g. tcgplayer."
+          },
+          "name": {
+            "type": "string"
+          },
+          "set_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "collector_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "condition": {
+            "type": "string",
+            "description": "Mault condition: NM, LP, MP, HP or DMG."
+          },
+          "is_foil": {
+            "type": "boolean"
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Copies to take off the marketplace listing."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "removed",
+              "held"
+            ],
+            "description": "removed: the copies left inventory. held: they were set aside for a pick, trade or reservation."
+          },
+          "tcgplayer_product_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seller_listing_url": {
+            "description": "Where to change the listing on the marketplace, when known.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "queued_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "UTC ISO 8601 timestamp."
+          }
+        },
+        "required": [
+          "object",
+          "removal_ids",
+          "marketplace",
+          "name",
+          "set_name",
+          "collector_number",
+          "condition",
+          "is_foil",
+          "language",
+          "quantity",
+          "reason",
+          "tcgplayer_product_id",
+          "seller_listing_url",
+          "queued_at"
+        ],
+        "additionalProperties": false
+      },
+      "MarketplaceStockRemovalList": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "list"
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "True when another page follows."
+          },
+          "next_page": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The full URL of the next page, or null."
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketplaceStockRemoval"
+            }
+          }
+        },
+        "required": [
+          "object",
+          "has_more",
+          "next_page",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "MarkMarketplaceStockRemovedRequest": {
+        "type": "object",
+        "properties": {
+          "marketplace": {
+            "type": "string",
+            "enum": [
+              "tcgplayer",
+              "manapool"
+            ],
+            "description": "Marketplace key, e.g. tcgplayer."
+          },
+          "removal_ids": {
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            },
+            "description": "Removals that were done on the marketplace, up to 500 per request."
+          }
+        },
+        "required": [
+          "marketplace",
+          "removal_ids"
+        ],
+        "additionalProperties": false
+      },
+      "MarkMarketplaceStockRemovedResult": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "marketplace_stock_removed"
+          },
+          "removed": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Removals cleared from the list."
+          }
+        },
+        "required": [
+          "object",
+          "removed"
         ],
         "additionalProperties": false
       }

@@ -5,7 +5,12 @@ export const MARKETPLACES = [
     listedTag: "listedOnTcgplayer",
     releaseFlag: null,
     listingCurrency: "USD",
-    updatesPricesFromMault: false,
+    integration: {
+      listing: "chromeExtension",
+      priceUpdates: "chromeExtension",
+      orderImport: "fileImport",
+      stockSync: "byHand",
+    },
   },
   {
     key: "manapool",
@@ -13,7 +18,12 @@ export const MARKETPLACES = [
     listedTag: "listedOnManapool",
     releaseFlag: "manapoolSync",
     listingCurrency: "USD",
-    updatesPricesFromMault: true,
+    integration: {
+      listing: "automatic",
+      priceUpdates: "automatic",
+      orderImport: "automatic",
+      stockSync: "automatic",
+    },
   },
 ] as const;
 
@@ -22,6 +32,18 @@ export const TCGPLAYER_MARKETPLACE_KEY = "tcgplayer";
 export const MARKETPLACE_KEYS = MARKETPLACES.map((marketplace) => marketplace.key);
 
 export const MARKETPLACE_LISTED_TAGS = MARKETPLACES.map((marketplace) => marketplace.listedTag);
+
+export const MARKETPLACE_INTEGRATION_METHODS = ["automatic", "chromeExtension", "fileImport", "byHand"] as const;
+
+export const MARKETPLACE_ACTIVITY_KINDS = ["listing", "priceUpdates", "orderImport", "stockSync"] as const;
+
+export const MARKETPLACE_STOCK_REMOVAL_REASONS = ["removed", "held"] as const;
+
+export const MARKETPLACE_STOCK_REMOVALS_MAX_ROWS = 500;
+
+export const MARKETPLACE_STOCK_REMOVAL_IDS_MAX = 500;
+
+export const MARKETPLACE_SETTINGS_ERROR_CODES = ["notAllowed", "unknownMarketplace"] as const;
 
 export const MARKETPLACE_LISTING_STATES = ["listed", "unlisted"] as const;
 

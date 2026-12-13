@@ -1,4 +1,4 @@
-import { orderLineLabel, toOrderLineInput, type OrderLine, type PullSheetEntry } from "@magic-vault/shared";
+import { isSalesChannel, orderLineLabel, toOrderLineInput, type OrderLine, type PullSheetEntry } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
@@ -20,6 +20,8 @@ import { SectionSkeleton } from "@/components/ui/section-skeleton";
 import { StatGroup } from "@/components/ui/stat-group";
 import { StatTile } from "@/components/ui/stat-tile";
 import { allocateOrder, cancelOrder, deleteOrder, orderQueryOptions, updateOrder } from "@/features/business/api/business";
+import { useSalesChannelsEnabled } from "@/features/business/api/use-sales-channels-enabled";
+import { salesChannelOptions } from "@/features/business/lib/sales-channel-options";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
 import { BusinessDetailSkeleton } from "@/features/business/components/business-detail-skeleton";
 import { BusinessTipsButton } from "@/features/business/components/business-tips-button";
@@ -39,6 +41,7 @@ import {
   ORDER_ACTION_CANCEL,
   ORDER_ACTION_DELETE,
   ORDER_ACTION_REALLOCATE,
+  ORDER_ACTION_SALES_CHANNEL,
   ORDER_LINE_ACTION_REMOVE,
   ORDER_LINE_ACTION_SUBSTITUTE,
 } from "@/lib/constants/business";
@@ -56,6 +59,8 @@ export default function OrderScreen() {
   const actions = usePickActions();
   const { run: runAction } = useBusinessAction();
   const [menuOpen, setMenuOpen] = useState(false);
+  const editsSalesChannel = useSalesChannelsEnabled();
+  const [isSalesChannelSheetOpen, setIsSalesChannelSheetOpen] = useState(false);
   const detail = order.data;
   const isOpen = detail?.status === "open";
   const assignment = usePickAssignment(detail);
@@ -74,9 +79,24 @@ export default function OrderScreen() {
   const isFullyPicked = !!detail && isOpen && detail.pullSheet.length > 0 && detail.pullSheet.every((entry) => entry.picked);
   const actionLine = lineActionsFor == null ? null : (detail?.lines[lineActionsFor] ?? null);
 
+  const chooseSalesChannel = (value: string) => {
+    setIsSalesChannelSheetOpen(false);
+    if (!detail || !isSalesChannel(value) || value === detail.salesChannel) return;
+    void runAction(
+      () =>
+        updateOrder(detail.guid, {
+          name: detail.name,
+          salesChannel: value,
+          lines: detail.lines.map(toOrderLineInput),
+        }),
+      t("business.salesChannels.changed"),
+    );
+  };
+
   const chooseMenuAction = (action: string) => {
     setMenuOpen(false);
     if (!detail) return;
+    if (action === ORDER_ACTION_SALES_CHANNEL) setIsSalesChannelSheetOpen(true);
     if (action === ORDER_ACTION_REALLOCATE) {
       Alert.alert(t("business.order.reallocateTitle"), t("business.order.reallocateDescription"), [
         { text: t("business.back"), style: "cancel" },
@@ -157,6 +177,15 @@ export default function OrderScreen() {
           label: t("business.order.reallocate"),
           description: t("business.order.reallocateHint"),
         },
+        ...(editsSalesChannel
+          ? [
+              {
+                value: ORDER_ACTION_SALES_CHANNEL,
+                label: t("business.salesChannels.change"),
+                description: t("business.salesChannels.hint"),
+              },
+            ]
+          : []),
         { value: ORDER_ACTION_CANCEL, label: t("business.order.cancel"), description: t("business.order.cancelHint") },
       ]
     : [{ value: ORDER_ACTION_DELETE, label: t("business.delete") }];
@@ -206,7 +235,10 @@ export default function OrderScreen() {
           subtitle={
             detail
               ? t("business.order.subtitle", {
-                  source: t(`business.order.sources.${detail.source}`),
+                  source:
+                    detail.salesChannel === undefined
+                      ? t(`business.order.sources.${detail.source}`)
+                      : t(`business.salesChannels.names.${detail.salesChannel ?? "notSet"}`),
                   date: new Date(detail.createdAt).toLocaleDateString(i18n.language, { dateStyle: "medium" }),
                 })
               : null
@@ -278,6 +310,14 @@ export default function OrderScreen() {
         selected={[]}
         onSelect={chooseMenuAction}
         onClose={() => setMenuOpen(false)}
+      />
+      <OptionSheet
+        visible={isSalesChannelSheetOpen}
+        title={t("business.salesChannels.label")}
+        options={salesChannelOptions(t)}
+        selected={detail?.salesChannel ? [detail.salesChannel] : []}
+        onSelect={chooseSalesChannel}
+        onClose={() => setIsSalesChannelSheetOpen(false)}
       />
       <OptionSheet
         visible={actionLine != null}

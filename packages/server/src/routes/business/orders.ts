@@ -19,6 +19,7 @@ import {
   type FulfilmentOrder,
   type FulfilmentOrderDetail,
   type PagedList,
+  type FulfilmentOrderCreated,
   type FulfilmentOrderInput,
   type FulfilmentOrderUpdateInput,
   type OrderFulfilInput,
@@ -37,6 +38,9 @@ import {
   type OrderAssigneeInput,
   type OrderBulkAssigneeInput,
   type PickAssignee,
+  isSalesChannel,
+  marketplaceByKey,
+  salesChannelForOrderSource,
 } from "@magic-vault/shared";
 import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import {
@@ -61,6 +65,7 @@ import {
   markReservedCardsReadyForPickup,
   reservationHeldScanIds,
   reservationRequestGuidsOfPick,
+  scanIdsOfReservationPick,
   unlinkCardReservationPick,
 } from "../../lib/card-reservations";
 import { UUID_PATTERN } from "../../lib/constants/validation";
@@ -119,6 +124,11 @@ import {
   setPickAssignee,
   withPickAssignee,
 } from "../../lib/pick-assignment";
+import { isSalesChannelsEnabled, withSalesChannel } from "../../lib/sales-channels";
+import { isMarketplaceSyncEnabled } from "../../lib/marketplace-sync/feature";
+import { importedMarketplaceOrderRefs } from "../../lib/marketplace-sync/order-refs";
+import { recordMarketplaceActivity } from "../../lib/marketplace-sync/org-marketplaces";
+import { setAsideHeldListedCopies } from "../../lib/marketplace-sync/stock-sync";
 
 async function findOrder(tx: Transaction, orgId: string, guid: string) {
   if (!UUID_PATTERN.test(guid)) return null;
@@ -176,11 +186,12 @@ async function allocateOrderRow(
 ): Promise<string | null> {
   if (row.status !== "open") return PICK_CLOSED_MESSAGE;
   const lines = await allocateOrderLines(tx, orgId, row.id, toOrderLines(row.lines));
-  await tx
+  const updated = await tx
     .update(fulfilmentOrders)
     .set({ lines, updatedAt: new Date() })
-    .where(eq(fulfilmentOrders.id, row.id));
-  return null;
+    .where(and(eq(fulfilmentOrders.id, row.id), eq(fulfilmentOrders.status, "open")))
+    .returning({ id: fulfilmentOrders.id });
+  return updated.length === 0 ? PICK_CLOSED_MESSAGE : null;
 }
 
 async function cancelOrderRow(
@@ -192,10 +203,12 @@ async function cancelOrderRow(
 ): Promise<string | null> {
   if (row.status !== "open") return PICK_CLOSED_MESSAGE;
   const now = new Date();
-  await tx
+  const cancelled = await tx
     .update(fulfilmentOrders)
     .set({ status: "cancelled", closedAt: now, closedByUserId: userId, updatedAt: now })
-    .where(eq(fulfilmentOrders.id, row.id));
+    .where(and(eq(fulfilmentOrders.id, row.id), eq(fulfilmentOrders.status, "open")))
+    .returning({ id: fulfilmentOrders.id });
+  if (cancelled.length === 0) return PICK_CLOSED_MESSAGE;
   await unlinkCardReservationPick(tx, orgId, row.id);
   await logActivity(audit, {
     action: "order.cancelled",
@@ -225,6 +238,7 @@ export const ordersRoute = new Hono<AppEnv>()
   })
   .get("/orders", requireAuth, requireOrg, async (c) => {
     const assignmentEnabled = await isPickAssignmentEnabled(c);
+    const salesChannelsEnabled = await isSalesChannelsEnabled(c);
     const onlyAssignedToMe =
       assignmentEnabled &&
       c.req.query(FULFILMENT_ORDER_ASSIGNEE_PARAM) === FULFILMENT_ORDER_ASSIGNED_TO_ME;
@@ -280,7 +294,8 @@ export const ordersRoute = new Hono<AppEnv>()
             await orderCreatorName(row.createdByUserId),
             access.canViewCosts,
           );
-          return assignmentEnabled ? withPickAssignee(summary, row.assignedToUserId) : summary;
+          const withChannel = salesChannelsEnabled ? withSalesChannel(summary, row.salesChannel) : summary;
+          return assignmentEnabled ? withPickAssignee(withChannel, row.assignedToUserId) : withChannel;
         }),
       );
       const data: PagedList<FulfilmentOrder> = {
@@ -301,6 +316,9 @@ export const ordersRoute = new Hono<AppEnv>()
     )
       ? (body.source as OrderSource)
       : "generic";
+    const choseSalesChannel = (await isSalesChannelsEnabled(c)) && isSalesChannel(body.salesChannel);
+    const salesChannel = choseSalesChannel ? body.salesChannel! : salesChannelForOrderSource(source);
+    const salesMarketplace = choseSalesChannel && (await isMarketplaceSyncEnabled(c)) ? marketplaceByKey(salesChannel)?.key ?? null : null;
     if (!name || !lines) {
       return c.json({ success: false, message: "Invalid pick." }, 400);
     }
@@ -309,8 +327,17 @@ export const ordersRoute = new Hono<AppEnv>()
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
+      const importedOrderRefs = salesMarketplace
+        ? await importedMarketplaceOrderRefs(tx, orgId, salesMarketplace, lines)
+        : new Set<string>();
+      const newLines = lines.filter((line) => !line.orderRef || !importedOrderRefs.has(line.orderRef));
+      const skippedImportedOrderCount = importedOrderRefs.size;
+      if (newLines.length === 0) {
+        const data: FulfilmentOrderCreated = { guid: null, skippedImportedOrderCount };
+        return { success: true, data };
+      }
       const allocated = withOrderLineNames(
-        await allocateOrderLines(tx, orgId, null, lines),
+        await allocateOrderLines(tx, orgId, null, newLines),
         productNames,
       );
       const [created] = await tx
@@ -319,6 +346,7 @@ export const ordersRoute = new Hono<AppEnv>()
           orgId,
           name,
           source,
+          salesChannel,
           lines: allocated,
           createdByUserId: c.get("userId"),
         })
@@ -328,11 +356,15 @@ export const ordersRoute = new Hono<AppEnv>()
         summary: name,
         details: {
           orderGuid: created.guid,
-          lines: lines.length,
-          quantity: lines.reduce((sum, line) => sum + line.quantity, 0),
+          lines: newLines.length,
+          quantity: newLines.reduce((sum, line) => sum + line.quantity, 0),
         },
       });
-      return { success: true, data: { guid: created.guid } };
+      if (salesMarketplace) await recordMarketplaceActivity(tx, orgId, salesMarketplace, "orderImport", null);
+      const data: FulfilmentOrderCreated = salesMarketplace
+        ? { guid: created.guid, skippedImportedOrderCount }
+        : { guid: created.guid };
+      return { success: true, data };
     });
   })
   .get("/pick-assignees", requireAuth, requireOrg, async (c) => {
@@ -346,6 +378,7 @@ export const ordersRoute = new Hono<AppEnv>()
   })
   .get("/orders/:guid", requireAuth, requireOrg, async (c) => {
     const assignmentEnabled = await isPickAssignmentEnabled(c);
+    const salesChannelsEnabled = await isSalesChannelsEnabled(c);
     return businessQuery(c, async (tx, access, audit) => {
       const orgId = c.get("orgId");
       const row = await findOrder(tx, orgId, c.req.param("guid"));
@@ -368,8 +401,9 @@ export const ordersRoute = new Hono<AppEnv>()
         await orderCreatorName(row.createdByUserId),
         access.canViewCosts,
       );
+      const withChannel = salesChannelsEnabled ? withSalesChannel(summary, row.salesChannel) : summary;
       const data: FulfilmentOrderDetail = {
-        ...(assignmentEnabled ? await withPickAssignee(summary, row.assignedToUserId) : summary),
+        ...(assignmentEnabled ? await withPickAssignee(withChannel, row.assignedToUserId) : withChannel),
         lines: access.canViewCosts
           ? visibleLines
           : visibleLines.map((line) => ({ ...line, unitPrice: null })),
@@ -424,11 +458,15 @@ export const ordersRoute = new Hono<AppEnv>()
     }
     const productNames = await loadOrderLineProductNames(lines);
     const assignmentEnabled = await isPickAssignmentEnabled(c);
+    const changesSalesChannel =
+      body.salesChannel !== undefined &&
+      (body.salesChannel === null || isSalesChannel(body.salesChannel)) &&
+      (await isSalesChannelsEnabled(c));
     return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
-      const row = await findOrder(tx, orgId, c.req.param("guid"));
+      const row = await findOrderForUpdate(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(PICK_NOT_FOUND_MESSAGE);
       if (row.status !== "open") {
         return { success: false, message: "This pick is closed." };
@@ -451,6 +489,7 @@ export const ordersRoute = new Hono<AppEnv>()
         .update(fulfilmentOrders)
         .set({
           name,
+          ...(changesSalesChannel ? { salesChannel: body.salesChannel ?? null } : {}),
           lines: allocated,
           orderBins: toOrderBins(row.orderBins, allocated),
           updatedAt: new Date(),
@@ -473,7 +512,7 @@ export const ordersRoute = new Hono<AppEnv>()
     return businessQuery(c, async (tx, access, audit) => {
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
-      const row = await findOrder(tx, orgId, c.req.param("guid"));
+      const row = await findOrderForUpdate(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(PICK_NOT_FOUND_MESSAGE);
       const failure =
         managePickFailure(row, c.get("userId"), access, assignmentEnabled) ??
@@ -525,8 +564,12 @@ export const ordersRoute = new Hono<AppEnv>()
         [...lineOf.keys()],
         now,
       );
-      const ids = [...lineOf.keys()].filter((id) => !readyForPickupScanIds.has(id));
+      const reservationPickScanIds = await scanIdsOfReservationPick(tx, orgId, row.id);
+      const ids = [...lineOf.keys()].filter(
+        (id) => !readyForPickupScanIds.has(id) && !reservationPickScanIds.has(id),
+      );
       const sellPriceByScanId = await loadCardSellPrices(tx, orgId, ids);
+      if (ids.length > 0) await setAsideHeldListedCopies(tx, audit, orgId);
       const sold = ids.length
         ? ((
             await tx.execute(sql`
@@ -770,7 +813,7 @@ export const ordersRoute = new Hono<AppEnv>()
     return businessQuery(c, async (tx, access, audit) => {
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
-      const row = await findOrder(tx, orgId, c.req.param("guid"));
+      const row = await findOrderForUpdate(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(PICK_NOT_FOUND_MESSAGE);
       const failure =
         managePickFailure(row, c.get("userId"), access, assignmentEnabled) ??

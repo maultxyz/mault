@@ -24,7 +24,8 @@
     "raspberryPis": "Raspberry Pi",
     "profile": "Page de profil",
     "ledRules": "Règles LED",
-    "lookingFor": "Recherché"
+    "lookingFor": "Recherché",
+    "marketplaces": "Places de marché"
   },
   "organizations": {
     "heading": "Organisations"
@@ -118,7 +119,8 @@
     "raspberry-pis": "Associez un trieur Raspberry Pi à cette organisation, puis lancez et arrêtez ses scans depuis cette page.",
     "profile": "Votre page publique sur mault.xyz/@handle avec vos liens, catalogues de boutique et cartes favorites.",
     "led-rules": "Allume les LED du trieur dans une couleur quand une carte correspond à une règle ou quand un événement survient pendant le scan.",
-    "looking-for": "Les cartes que vous recherchez. Les visiteurs voient cette liste sur vos liens d'échange et vos catalogues boutique."
+    "looking-for": "Les cartes que vous recherchez. Les visiteurs voient cette liste sur vos liens d'échange et vos catalogues boutique.",
+    "marketplaces": "Vois ce que Mault fait sur chaque place de marché où tu vends, et garde le stock aligné pour qu'une carte vendue à un endroit disparaisse des autres."
   },
   "invites": {
     "heading": "Invitations"
@@ -303,6 +305,71 @@
       "route": "Confirmation du tri",
       "persist": "Enregistrer le scan",
       "pauseOrRefresh": "Pause / actualisation des paramètres"
+    }
+  },
+  "marketplaces": {
+    "loadFailed": "Impossible de charger tes places de marché.",
+    "unavailable": "Les places de marché demandent un forfait avec les outils d'achat et de vente, et l'autorisation de voir les commandes ou les réglages.",
+    "managersOnly": "Seuls les propriétaires et les admins peuvent modifier ces réglages.",
+    "saved": "Réglages des places de marché enregistrés.",
+    "saveFailed": "Impossible d'enregistrer les réglages des places de marché.",
+    "description": "Ce que Mault fait sur {{marketplace}}, et quand ça a tourné pour la dernière fois.",
+    "linked": "Lié",
+    "notLinked": "Non lié",
+    "link": "Lier {{marketplace}}",
+    "tableLabel": "Ce que Mault fait sur {{marketplace}}",
+    "columns": {
+      "task": "Tâche",
+      "how": "Comment",
+      "lastRun": "Dernière fois"
+    },
+    "activities": {
+      "listing": "Mise en vente",
+      "priceUpdates": "Mises à jour des prix",
+      "orderImport": "Import des commandes",
+      "stockSync": "Synchro du stock"
+    },
+    "methods": {
+      "automatic": "Automatique",
+      "chromeExtension": "Extension Chrome",
+      "fileImport": "Importer le fichier de commandes dans Picks",
+      "byHand": "Liste ici et dans l'extension Chrome"
+    },
+    "lastSucceeded": "Fait le {{date}}",
+    "lastFailed": "Échec le {{date}}",
+    "neverRan": "Pas encore lancé",
+    "syncStock": "Garder le stock aligné",
+    "syncStockDescriptions": {
+      "automatic": "Quand un exemplaire en vente sur {{marketplace}} est vendu ailleurs, mis de côté pour un pick, un échange ou une réservation, ou supprimé, Mault baisse sa quantité sur {{marketplace}}.",
+      "checklist": "Quand un exemplaire en vente sur {{marketplace}} est vendu ailleurs, mis de côté pour un pick, un échange ou une réservation, ou supprimé, Mault l'ajoute à une liste d'exemplaires à retirer de {{marketplace}}. L'extension Chrome affiche la même liste."
+    },
+    "pending_one": "{{count}} exemplaire attend d'être retiré de {{marketplace}}.",
+    "pending_other": "{{count}} exemplaires attendent d'être retirés de {{marketplace}}.",
+    "nothingPending": "Rien n'attend d'être retiré de {{marketplace}}.",
+    "sendNow": "Envoyer maintenant",
+    "sent_one": "{{count}} exemplaire retiré de {{marketplace}}.",
+    "sent_other": "{{count}} exemplaires retirés de {{marketplace}}.",
+    "sendFailed": "Impossible de joindre {{marketplace}}. Mault réessaie après le prochain changement.",
+    "removals": {
+      "loadFailed": "Impossible de charger les exemplaires à retirer.",
+      "emptyTitle": "Rien à retirer de {{marketplace}}",
+      "emptyDescription": "Les exemplaires apparaissent ici quand ils sont vendus ailleurs ou mis de côté.",
+      "heading": "Retire-les de {{marketplace}}",
+      "markAllRemoved": "Tout marquer comme retiré",
+      "markRemoved": "Marquer comme retiré",
+      "markRemovedLabel": "Marquer {{card}} comme retiré",
+      "markedRemoved_one": "{{count}} exemplaire marqué comme retiré.",
+      "markedRemoved_other": "{{count}} exemplaires marqués comme retirés.",
+      "markFailed": "Impossible de marquer ces exemplaires comme retirés.",
+      "open": "Ouvrir sur {{marketplace}}",
+      "foil": "Foil",
+      "quantity_one": "Retirer {{count}}",
+      "quantity_other": "Retirer {{count}}",
+      "more": "Affiche les {{shown}} plus anciens sur {{total}} exemplaires.",
+      "reasons": {
+        "removed": "Vendu ou supprimé",
+        "held": "Mis de côté"
+      }
     }
   }
 }

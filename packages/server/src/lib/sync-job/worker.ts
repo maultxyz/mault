@@ -39,6 +39,7 @@ import {
 import { planSyncPrune } from "./prune";
 import { fetchPortraitCardImage } from "./card-image-fetch";
 import { planCardSync } from "./card-sync-plan";
+import { withCanonicalLanguageData } from "./canonical-data";
 import { oneMarkWriteAtATime, storePrintingMarks } from "./printing-marks";
 import { buildCatalogCardRow, sourceDataHashOf } from "./catalog-row";
 import {
@@ -524,7 +525,11 @@ async function runSync(
 
   let cards: Awaited<ReturnType<SyncSource["fetchCards"]>>;
   try {
-    cards = await source.fetchCards(baseUrl, addLog, lang, getAbortSignal());
+    cards = await withCanonicalLanguageData(
+      source,
+      lang,
+      await source.fetchCards(baseUrl, addLog, lang, getAbortSignal()),
+    );
   } catch (err) {
     if (isCancelled()) {
       emitCancelledDone();

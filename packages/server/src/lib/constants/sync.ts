@@ -19,6 +19,8 @@ export const NETDECK_SYNC_PAGE_SIZE = 100;
 
 export const POKEMON_SYNC_PAGE_LIMIT = 1000;
 export const POKEMON_DETAIL_CONCURRENCY = 8;
+
+export const POKEMON_CANONICAL_LANGUAGE_DATA = { lang: "en", keys: ["variants_detailed"] };
 export const POKEMON_DETAIL_LOG_EVERY = 1000;
 export const POKEMON_DIGITAL_ONLY_SERIES_IDS = ["tcgp"];
 

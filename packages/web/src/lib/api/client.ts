@@ -1,4 +1,6 @@
 import { ApiStatusError } from "@/lib/api/api-status-error";
+import { clearStorefrontAuthSession } from "@/lib/auth/storefront-session";
+import { IS_ORG_STOREFRONT_HOST } from "@/lib/constants/org-domains";
 import { neon } from "@/lib/auth/client";
 import {
   clearImpersonation,
@@ -73,6 +75,10 @@ export async function handleForbidden(res: Response): Promise<void> {
   await handleOrgAccessLock(res);
   if (res.status !== 403) return;
   if (getLinkedPiLocalSession()) throw new ApiStatusError(403);
+  if (IS_ORG_STOREFRONT_HOST) {
+    clearStorefrontAuthSession();
+    throw new ApiStatusError(403);
+  }
   if (!forbiddenHandled) {
     forbiddenHandled = true;
     if (AUTH_PROVIDER === "local") {

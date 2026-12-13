@@ -18,6 +18,7 @@ import {
   readCatalogPrintingMarks,
 } from "../../lib/printing-marks/catalog";
 import { PRINTING_MARK_VERSION } from "../../lib/constants/printing-marks";
+import { withCanonicalLanguageData } from "../../lib/sync-job/canonical-data";
 import type {
   CatalogPrintingMarks,
   PrintingMarkBatch,
@@ -79,7 +80,10 @@ export async function syncOneCard(
   }
   const baseUrl = source.defaultUrl;
 
-  const { card, urls } = await source.fetchOne(cardId, baseUrl, lang);
+  const { card: fetchedCard, urls } = await source.fetchOne(cardId, baseUrl, lang);
+  const [card] = fetchedCard
+    ? await withCanonicalLanguageData(source, lang, [{ ...fetchedCard, id: cardId }])
+    : [null];
   const attempted = urls.length > 0 ? ` (tried: ${urls.join(", ")})` : "";
   if (!card) {
     return {

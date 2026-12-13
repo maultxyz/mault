@@ -47,7 +47,8 @@ const shopCatalogBrowseRoute = createPublicCardBrowseRoute({
           catalogGuid: claims.catalogGuid,
           name: claims.name,
           allowsReservations: claims.allowsReservations,
-          reservationsRequireAccount: claims.reservationsRequireAccount,
+          reservationsRequireAccount: claims.reservationsRequireAccount && !claims.isKiosk,
+          ...(claims.isKiosk ? { isKiosk: true } : {}),
           reservationHoldDays: claims.reservationHoldDays,
         }
       : {};

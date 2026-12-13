@@ -26,17 +26,18 @@ import {
   CARD_RESERVATIONS_NOT_ALLOWED_MESSAGE,
 } from "../../lib/constants/card-reservations";
 import { sendCardReservationCreatedDiscordNotification } from "../../lib/discord/card-reservation";
-import { guestKeyHashFromHeader } from "../../lib/guest-keys";
+import { randomUUID } from "node:crypto";
+import { guestKeyHashFromHeader, hashGuestKey } from "../../lib/guest-keys";
 import type { CardReservationSelection } from "../../lib/interfaces/card-reservations";
 import type { ShopCatalogClaims } from "../../lib/interfaces/share-tokens";
 import { emitToOrg } from "../../lib/session-stream";
+import { scheduleMarketplaceStockSync } from "../../lib/marketplace-sync/stock-sync";
 import { shopCatalogScope } from "../../lib/share-link-scopes";
-import { optionalVerifiedUserId } from "../../lib/optional-auth";
+import { requestGuestUserId } from "./guest-user";
 import { watchCustomerOrgInBackground } from "../../lib/customer-stream";
 import { sendCreatedReservationStatusMessageInBackground } from "../../lib/customer-status-messages";
 import {
   findOrgMembership,
-  verifyHardwareClientToken,
   type AppEnv,
 } from "../../middleware/auth";
 import { isUuid } from "../collections/cards-query";
@@ -46,12 +47,15 @@ async function cancelForGuest(
   catalog: ShopCatalogClaims,
   selection: CardReservationSelection | null,
 ) {
+  if (catalog.isKiosk) {
+    return c.json({ success: false, message: CARD_RESERVATION_NOT_FOUND_MESSAGE }, 404);
+  }
   const guestKeyHash = guestKeyHashFromHeader(c.req.header(SHARE_LINK_GUEST_KEY_HEADER));
+  const guestUserId = await requestGuestUserId(c);
   const cancelled =
-    !!guestKeyHash &&
     !!selection &&
     (await db.transaction((tx) =>
-      cancelGuestCardReservation(tx, { orgId: catalog.orgId, selection, guestKeyHash }),
+      cancelGuestCardReservation(tx, { orgId: catalog.orgId, selection, guestKeyHash, guestUserId }),
     ));
   if (!cancelled) {
     return c.json({ success: false, message: CARD_RESERVATION_NOT_FOUND_MESSAGE }, 404);
@@ -70,9 +74,12 @@ export function createPublicCardReservationsRoute(
     .get("/reservations", async (c) => {
       const catalog = await resolveCatalog(c);
       if (!catalog) return invalidLink(c);
-      const guestKeyHash = guestKeyHashFromHeader(c.req.header(SHARE_LINK_GUEST_KEY_HEADER));
+      const guestKeyHash = catalog.isKiosk
+        ? null
+        : guestKeyHashFromHeader(c.req.header(SHARE_LINK_GUEST_KEY_HEADER));
+      const guestUserId = catalog.isKiosk ? null : await requestGuestUserId(c);
       const data = await db.transaction((tx) =>
-        listPublicCardReservations(tx, catalog, guestKeyHash),
+        listPublicCardReservations(tx, catalog, guestKeyHash, guestUserId),
       );
       return c.json({ success: true, data });
     })
@@ -82,7 +89,9 @@ export function createPublicCardReservationsRoute(
       if (!catalog.allowsReservations) {
         return c.json({ success: false, message: CARD_RESERVATIONS_NOT_ALLOWED_MESSAGE }, 403);
       }
-      const guestKeyHash = guestKeyHashFromHeader(c.req.header(SHARE_LINK_GUEST_KEY_HEADER));
+      const guestKeyHash = catalog.isKiosk
+        ? hashGuestKey(randomUUID())
+        : guestKeyHashFromHeader(c.req.header(SHARE_LINK_GUEST_KEY_HEADER));
       if (!guestKeyHash) {
         return c.json({ success: false, message: CARD_RESERVATION_GUEST_KEY_MESSAGE }, 400);
       }
@@ -90,11 +99,8 @@ export function createPublicCardReservationsRoute(
       if (!parsed.success) {
         return c.json({ success: false, message: CARD_RESERVATION_INVALID_MESSAGE }, 400);
       }
-      const guestUserId = await optionalVerifiedUserId(
-        c.req.header("Authorization"),
-        verifyHardwareClientToken,
-      );
-      if (catalog.reservationsRequireAccount && !guestUserId) {
+      const guestUserId = catalog.isKiosk ? null : await requestGuestUserId(c);
+      if (catalog.reservationsRequireAccount && !catalog.isKiosk && !guestUserId) {
         return c.json({ success: false, message: CARD_RESERVATION_ACCOUNT_REQUIRED_MESSAGE }, 401);
       }
       if (guestUserId && (await findOrgMembership(guestUserId, catalog.orgId))) {
@@ -133,6 +139,7 @@ export function createPublicCardReservationsRoute(
             );
           }
           emitToOrg(catalog.orgId, CARD_RESERVATIONS_CHANGED_EVENT, result.changed);
+          scheduleMarketplaceStockSync(catalog.orgId);
           if (result.changed.createdReservation) {
             void sendCardReservationCreatedDiscordNotification({
               orgId: catalog.orgId,

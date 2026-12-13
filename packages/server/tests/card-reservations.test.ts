@@ -164,10 +164,12 @@ test("catalog saves from app versions without reservation settings still parse",
       showsScans: true,
       allowsReservations: true,
       reservationsRequireAccount: false,
+      isKiosk: false,
       reservationHoldDays: 7,
     }).success,
     true,
   );
+  assert.equal(shopCatalogRequestSchema.safeParse({ ...storeAppRequest, isKiosk: true }).success, true);
   assert.equal(
     shopCatalogRequestSchema.safeParse({
       ...storeAppRequest,

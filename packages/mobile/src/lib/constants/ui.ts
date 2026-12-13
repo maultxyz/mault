@@ -107,3 +107,5 @@ export const FOIL_TEXT_COLOR = "#0a0a0a";
 export const FOIL_FRAME_WIDTH = 2;
 
 export const FOIL_PILL_OVER_CARD_ART_SHADOW = "0px 1px 4px rgba(0, 0, 0, 0.45)";
+
+export const STAT_TILE_DOT_SIZE = 8;

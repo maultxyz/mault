@@ -1053,6 +1053,8 @@
     "reservationsOn": "Accepte les réservations",
     "reservationsRequireAccount": "Exiger un compte pour réserver",
     "reservationsRequireAccountDescription": "Seuls les clients connectés peuvent réserver des cartes. Ils reçoivent des mises à jour et voient leurs réservations sur tous leurs appareils.",
+    "isKiosk": "Mode borne",
+    "isKioskDescription": "Pour une tablette ou un ordinateur dans ta boutique. Les clients réservent en tant qu'invités et ne peuvent pas se connecter. Rien n'est gardé sur l'appareil, donc le client suivant repart de zéro et ne peut ni voir ni annuler les réservations précédentes.",
     "editor": {
       "detailsHeading": "Détails",
       "visibilityHeading": "Qui peut le voir",
@@ -1741,5 +1743,31 @@
     "emptyTitle": "Tous les prix en vente sont à jour",
     "emptyDescription": "Les cartes apparaissent ici quand leur prix de vente change après un envoi à une marketplace.",
     "loadFailed": "Impossible de charger les mises à jour de prix."
+  },
+  "salesChannels": {
+    "label": "Canal de vente",
+    "hint": "Où cette commande a été vendue, pour que l'aperçu montre d'où viennent tes ventes.",
+    "choose": "Choisir un canal",
+    "names": {
+      "tcgplayer": "TCGplayer",
+      "cardmarket": "Cardmarket",
+      "manapool": "Mana Pool",
+      "ebay": "eBay",
+      "shopify": "Shopify",
+      "inStore": "En boutique",
+      "other": "Autre",
+      "notSet": "Non indiqué"
+    },
+    "mix": {
+      "title": "Canaux de vente",
+      "description": "Cartes vendues ces {{days}} derniers jours, selon le canal de leur liste de préparation.",
+      "emptyTitle": "Aucune vente pour l'instant",
+      "emptyDescription": "Termine des listes de préparation pour voir d'où viennent tes ventes.",
+      "shareOfSales": "{{percent}} % des ventes",
+      "shareOfCards": "{{percent}} % des cartes vendues",
+      "orderCount_one": "{{count}} commande",
+      "orderCount_other": "{{count}} commandes",
+      "averageCardValue": "Carte moy. {{value}}"
+    }
   }
 }

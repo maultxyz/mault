@@ -17,6 +17,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { updateOrder } from "@/features/business/api/business";
+import { SalesChannelSelect } from "@/features/business/components/sales-channel-select";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useBusinessAction } from "@/features/business/api/use-business";
 import type { OrderEditDialogProps } from "@/lib/interfaces/business";
 import {
@@ -43,9 +45,10 @@ export function OrderEditDialog({
 }: OrderEditDialogProps) {
   const { t } = useTranslation("business");
   const run = useBusinessAction();
+  const editsSalesChannel = useFeatureFlag("salesChannels");
   const form = useForm<OrderEditFormValues>({
     resolver: zodResolver(orderEditSchema),
-    defaultValues: { name: "", lines: [], cardsToAdd: "" },
+    defaultValues: { name: "", salesChannel: null, lines: [], cardsToAdd: "" },
   });
   const { fields, replace, remove } = useFieldArray({
     control: form.control,
@@ -59,6 +62,7 @@ export function OrderEditDialog({
     if (!open) return;
     form.reset({
       name: order.name,
+      salesChannel: order.salesChannel ?? null,
       lines: order.lines.map(toOrderLineInput),
       cardsToAdd: "",
     });
@@ -75,6 +79,7 @@ export function OrderEditDialog({
       () =>
         updateOrder(order.guid, {
           name: values.name,
+          ...(editsSalesChannel ? { salesChannel: values.salesChannel ?? null } : {}),
           lines: addOrderLines(
             values.lines,
             parseOrderImport(values.cardsToAdd).lines,
@@ -112,6 +117,22 @@ export function OrderEditDialog({
               </Field>
             )}
           />
+          {editsSalesChannel && (
+            <Controller
+              name="salesChannel"
+              control={form.control}
+              render={({ field }) => (
+                <Field>
+                  <FieldLabel htmlFor="order-edit-sales-channel">{t("salesChannels.label")}</FieldLabel>
+                  <SalesChannelSelect
+                    id="order-edit-sales-channel"
+                    value={field.value ?? null}
+                    onChange={field.onChange}
+                  />
+                </Field>
+              )}
+            />
+          )}
           <Field data-invalid={!!form.formState.errors.lines || undefined}>
             <FieldLabel>{t("orders.lines")}</FieldLabel>
             <ul className="flex max-h-[40svh] flex-col divide-y divide-border overflow-y-auto rounded-lg bg-foreground/6">

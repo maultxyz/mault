@@ -1053,6 +1053,8 @@
     "reservationsOn": "Nimmt Reservierungen an",
     "reservationsRequireAccount": "Konto zum Reservieren verlangen",
     "reservationsRequireAccountDescription": "Nur angemeldete Kunden können Karten reservieren. Sie bekommen Updates und sehen ihre Reservierungen auf jedem Gerät.",
+    "isKiosk": "Kiosk-Modus",
+    "isKioskDescription": "Für ein Tablet oder einen Computer in deinem Laden. Kunden reservieren als Gäste und können sich nicht anmelden. Auf dem Gerät wird nichts gespeichert, also beginnt der nächste Kunde neu und kann frühere Reservierungen weder sehen noch stornieren.",
     "editor": {
       "detailsHeading": "Details",
       "visibilityHeading": "Wer ihn sehen kann",
@@ -1741,5 +1743,31 @@
     "emptyTitle": "Alle gelisteten Preise sind aktuell",
     "emptyDescription": "Karten erscheinen hier, wenn sich ihr Verkaufspreis nach dem Senden an einen Marktplatz ändert.",
     "loadFailed": "Preisaktualisierungen konnten nicht geladen werden."
+  },
+  "salesChannels": {
+    "label": "Verkaufskanal",
+    "hint": "Wo diese Bestellung verkauft wurde, damit die Übersicht zeigen kann, woher deine Verkäufe kommen.",
+    "choose": "Kanal wählen",
+    "names": {
+      "tcgplayer": "TCGplayer",
+      "cardmarket": "Cardmarket",
+      "manapool": "Mana Pool",
+      "ebay": "eBay",
+      "shopify": "Shopify",
+      "inStore": "Im Laden",
+      "other": "Sonstiges",
+      "notSet": "Nicht angegeben"
+    },
+    "mix": {
+      "title": "Verkaufskanäle",
+      "description": "Verkaufte Karten der letzten {{days}} Tage, nach dem Kanal ihrer Pickliste.",
+      "emptyTitle": "Noch keine Verkäufe",
+      "emptyDescription": "Schließe Picklisten ab, um zu sehen, über welche Kanäle du verkaufst.",
+      "shareOfSales": "{{percent}} % des Umsatzes",
+      "shareOfCards": "{{percent}} % der verkauften Karten",
+      "orderCount_one": "{{count}} Bestellung",
+      "orderCount_other": "{{count}} Bestellungen",
+      "averageCardValue": "Ø Karte {{value}}"
+    }
   }
 }

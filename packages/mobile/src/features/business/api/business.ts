@@ -20,6 +20,7 @@ import {
   type FulfilmentOrder,
   type FulfilmentOrderStatus,
   type FulfilmentOrderDetail,
+  type FulfilmentOrderCreated,
   type FulfilmentOrderInput,
   type FulfilmentOrderUpdateInput,
   type IntakeAcceptInput,
@@ -256,8 +257,8 @@ export const orderLineSubstitutesQueryOptions = (orderGuid: string | undefined, 
     enabled: !!orderGuid && lineIndex !== null,
   });
 
-export function createOrder(input: FulfilmentOrderInput): Promise<{ guid: string }> {
-  return unwrap(apiPost<Result<{ guid: string }>>("/api/business/orders", input));
+export function createOrder(input: FulfilmentOrderInput): Promise<FulfilmentOrderCreated> {
+  return unwrap(apiPost<Result<FulfilmentOrderCreated>>("/api/business/orders", input));
 }
 
 export function updateOrder(guid: string, input: FulfilmentOrderUpdateInput): Promise<null> {

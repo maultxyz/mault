@@ -1,8 +1,10 @@
 import { Callout } from "@/components/callout";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PickImportChoice } from "@/features/business/components/pick-import/pick-import-choice";
 import { PickImportOrderRow } from "@/features/business/components/pick-import/pick-import-order-row";
+import { SalesChannelSelect } from "@/features/business/components/sales-channel-select";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { PICK_IMPORT_COMPOSITIONS } from "@/lib/constants/business";
 import type {
   PickImportCreateMode,
@@ -26,6 +28,7 @@ export function PickImportReview({
   const { t } = useTranslation("csvImport");
   const { t: tBusiness } = useTranslation("business");
   const createMode = useWatch({ control, name: "createMode" });
+  const asksForSalesChannel = useFeatureFlag("salesChannels");
   const { mapping, table } = csvImport;
   const composition = mapping?.composition ?? "single";
   const isPlainList = !mapping;
@@ -113,6 +116,31 @@ export function PickImportReview({
                 maxLength={ORDER_NAME_MAX_LENGTH}
                 aria-invalid={fieldState.invalid}
               />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
+      )}
+
+      {asksForSalesChannel && (
+        <Controller
+          name="salesChannel"
+          control={control}
+          render={({ field, fieldState }) => (
+            <Field className="max-w-sm" data-invalid={fieldState.invalid || undefined}>
+              <FieldLabel htmlFor="pick-import-sales-channel">
+                {tBusiness("salesChannels.label")}
+              </FieldLabel>
+              <SalesChannelSelect
+                id="pick-import-sales-channel"
+                value={field.value}
+                onChange={field.onChange}
+                isInvalid={fieldState.invalid}
+                describedBy="pick-import-sales-channel-hint"
+              />
+              <FieldDescription id="pick-import-sales-channel-hint">
+                {tBusiness("salesChannels.hint")}
+              </FieldDescription>
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}

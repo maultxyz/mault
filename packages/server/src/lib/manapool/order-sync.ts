@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { ORDERS_CHANGED_EVENT, type ManapoolErrorCode } from "@magic-vault/shared";
+import { MANAPOOL_MARKETPLACE_KEY, ORDERS_CHANGED_EVENT, type ManapoolErrorCode } from "@magic-vault/shared";
 import { eq, sql } from "drizzle-orm";
 import { db } from "../../db";
 import { manapoolConnections } from "../../db/schema";
@@ -8,6 +8,8 @@ import { automaticAuditRecorder } from "../audit/audit-log";
 import { MANAPOOL_ORDER_WEBHOOK_PATH, MANAPOOL_ORDERS_SCOPE } from "../constants/manapool";
 import { getPublicApiBaseUrl } from "../constants/urls";
 import type { ManapoolOrder } from "../interfaces/manapool";
+import { recordMarketplaceActivity } from "../marketplace-sync/org-marketplaces";
+import { scheduleMarketplaceStockSync } from "../marketplace-sync/stock-sync";
 import { emitToOrg } from "../session-stream";
 import { isManapoolAvailableFor } from "./availability";
 import {
@@ -104,7 +106,10 @@ export async function recordManapoolOrderImport(
       ...(importedOrderCount > 0 ? { lastOrderImportedAt: new Date() } : {}),
     })
     .where(eq(manapoolConnections.orgId, orgId));
-  if (importedOrderCount > 0) emitToOrg(orgId, ORDERS_CHANGED_EVENT, {});
+  await recordMarketplaceActivity(db, orgId, MANAPOOL_MARKETPLACE_KEY, "orderImport", errorCode);
+  if (importedOrderCount === 0) return;
+  emitToOrg(orgId, ORDERS_CHANGED_EVENT, {});
+  scheduleMarketplaceStockSync(orgId);
 }
 
 export async function findManapoolOrderWebhook(webhookKey: string) {

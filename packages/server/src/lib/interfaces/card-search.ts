@@ -215,6 +215,7 @@ export interface SyncSource {
   languages: string[];
   volatileDataKeys?: string[];
   withoutVolatileData?(data: unknown): unknown;
+  canonicalLanguageData?: { lang: string; keys: string[] };
   fetchCards(
     baseUrl: string,
     addLog: (msg: string) => void,

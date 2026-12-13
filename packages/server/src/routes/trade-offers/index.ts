@@ -42,6 +42,7 @@ import {
   TRADE_OFFER_RECEIVE_UNAVAILABLE_MESSAGE,
   TRADE_OFFER_RECEIVE_WRONG_GAME_MESSAGE,
   TRADE_OFFER_NOT_PENDING_MESSAGE,
+  TRADE_OFFER_WANTED_CARDS_GONE_MESSAGE,
   TRADE_OFFER_WANTED_CARDS_HELD_MESSAGE,
   OWNER_TRADE_OFFERS_CACHE_MAX_ENTRIES,
   OWNER_TRADE_OFFERS_CACHE_TTL_MS,
@@ -131,6 +132,9 @@ async function respond(
   }
   if (result.status === "cards-held") {
     return c.json({ success: false, message: TRADE_OFFER_WANTED_CARDS_HELD_MESSAGE }, 409);
+  }
+  if (result.status === "cards-gone") {
+    return c.json({ success: false, message: TRADE_OFFER_WANTED_CARDS_GONE_MESSAGE }, 409);
   }
   publishTradeOfferChanges(orgId, result.response);
   return c.json({ success: true, data: { removedCount: result.response.removedCards.length } });

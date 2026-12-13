@@ -15,7 +15,10 @@ function StatTileContent({ tile, prominent }: StatTileContentProps) {
           <TileIcon className="size-4" />
         </IconBadge>
       )}
-      <p className="text-xs text-foreground/70">{tile.label}</p>
+      <p className="flex items-center gap-1.5 text-xs text-foreground/70">
+        {tile.labelAdornment}
+        {tile.label}
+      </p>
       <div
         className={cn(
           "font-semibold tabular-nums text-foreground",
@@ -30,6 +33,9 @@ function StatTileContent({ tile, prominent }: StatTileContentProps) {
       </div>
       {tile.detail !== undefined && (
         <p className="text-2xs text-foreground/70">{tile.detail ?? "-"}</p>
+      )}
+      {tile.secondaryDetail && (
+        <p className="text-2xs text-foreground/70">{tile.secondaryDetail}</p>
       )}
     </>
   );

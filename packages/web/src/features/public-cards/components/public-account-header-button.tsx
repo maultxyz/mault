@@ -11,7 +11,7 @@ import {
 import { UserInitials } from "@/components/user-initials";
 import { useSignOut } from "@/features/account/api/use-sign-out";
 import { useAuthSession } from "@/lib/auth";
-import { signInPathReturningTo } from "@/lib/auth-redirect";
+import { openPublicSignIn } from "@/features/public-cards/lib/public-sign-in";
 import { useCardReservationsContext } from "@/lib/card-reservations-context";
 import { ACCOUNT_SETTINGS_PATH } from "@/lib/constants/nav";
 import { MY_RESERVATIONS_PATH, SENT_TRADES_PATH } from "@/lib/constants/trade-offers";
@@ -25,7 +25,7 @@ import {
   IconUserCircle,
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 export function PublicAccountHeaderButton({ isIconOnly = false }: PublicAccountHeaderButtonProps) {
   const { t } = useTranslation("cards");
@@ -36,7 +36,9 @@ export function PublicAccountHeaderButton({ isIconOnly = false }: PublicAccountH
   const reservations = useCardReservationsContext();
   const { data, isPending } = useAuthSession();
   const signOut = useSignOut({ staysOnPage: true });
-  if ((!tradeOffer && !reservations) || isPending) return null;
+  if ((!tradeOffer && !reservations) || (!tradeOffer && reservations?.isKiosk) || isPending) {
+    return null;
+  }
 
   const user = data?.user;
   if (!user) {
@@ -47,13 +49,10 @@ export function PublicAccountHeaderButton({ isIconOnly = false }: PublicAccountH
         size={isIconOnly ? "icon" : "default"}
         className={isIconOnly ? "shrink-0" : undefined}
         aria-label={isIconOnly ? label : undefined}
-        nativeButton={false}
-        render={
-          <Link
-            to={signInPathReturningTo(`${location.pathname}${location.search}`)}
-            onClick={() => tradeOffer?.keepWantedForSignIn()}
-          />
-        }
+        onClick={() => {
+          tradeOffer?.keepWantedForSignIn();
+          void openPublicSignIn(`${location.pathname}${location.search}`, navigate);
+        }}
       >
         <IconLogin2 />
         {isIconOnly ? null : label}

@@ -1,0 +1,1 @@
+ALTER TABLE "shop_catalogs" ADD COLUMN "is_kiosk" boolean DEFAULT false NOT NULL;

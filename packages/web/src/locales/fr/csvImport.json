@@ -172,7 +172,9 @@
       "cards_other": "{{count}} cartes",
       "created_one": "Préparation créée",
       "created_other": "{{count}} préparations créées",
-      "creating": "Création de la préparation {{index}} sur {{total}}…"
+      "creating": "Création de la préparation {{index}} sur {{total}}…",
+      "skippedImportedOrders_one": "{{count}} commande déjà importée ignorée.",
+      "skippedImportedOrders_other": "{{count}} commandes déjà importées ignorées."
     },
     "actions": {
       "back": "Retour",

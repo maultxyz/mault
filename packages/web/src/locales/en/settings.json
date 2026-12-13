@@ -24,7 +24,8 @@
     "raspberryPis": "Raspberry Pis",
     "profile": "Profile page",
     "ledRules": "LED rules",
-    "lookingFor": "Looking for"
+    "lookingFor": "Looking for",
+    "marketplaces": "Marketplaces"
   },
   "organizations": {
     "heading": "Organizations"
@@ -124,7 +125,8 @@
     "raspberry-pis": "Link a Raspberry Pi sorter to this organization, then start and stop its scans from here.",
     "profile": "Your public page at mault.xyz/@handle with your links, shop catalogs and favorite cards.",
     "led-rules": "Light the sorter's LEDs in a color when a card matches a rule or something happens while scanning.",
-    "looking-for": "Cards you want. People see this list on your trade links and shop catalogs."
+    "looking-for": "Cards you want. People see this list on your trade links and shop catalogs.",
+    "marketplaces": "See what Mault does on each marketplace you sell on, and keep stock in step so a card that sells in one place comes off the others."
   },
   "controlCards": {
     "heading": "Control cards",
@@ -303,6 +305,71 @@
       "route": "Sorter route confirmation",
       "persist": "Save scan",
       "pauseOrRefresh": "Pause / settings refresh"
+    }
+  },
+  "marketplaces": {
+    "loadFailed": "Couldn't load your marketplaces.",
+    "unavailable": "Marketplaces need a plan with buy and sell tools, and you need permission to see orders or settings.",
+    "managersOnly": "Only owners and admins can change these settings.",
+    "saved": "Marketplace settings saved.",
+    "saveFailed": "Couldn't save your marketplace settings.",
+    "description": "What Mault does on {{marketplace}}, and when it last ran.",
+    "linked": "Linked",
+    "notLinked": "Not linked",
+    "link": "Link {{marketplace}}",
+    "tableLabel": "What Mault does on {{marketplace}}",
+    "columns": {
+      "task": "Task",
+      "how": "How",
+      "lastRun": "Last run"
+    },
+    "activities": {
+      "listing": "Listing cards",
+      "priceUpdates": "Price updates",
+      "orderImport": "Order import",
+      "stockSync": "Stock sync"
+    },
+    "methods": {
+      "automatic": "Automatic",
+      "chromeExtension": "Chrome extension",
+      "fileImport": "Import the order file on Picks",
+      "byHand": "Checklist here and in the Chrome extension"
+    },
+    "lastSucceeded": "Done {{date}}",
+    "lastFailed": "Failed {{date}}",
+    "neverRan": "Not run yet",
+    "syncStock": "Keep stock in sync",
+    "syncStockDescriptions": {
+      "automatic": "When a copy listed on {{marketplace}} sells somewhere else, is set aside for a pick, trade or reservation, or is deleted, Mault lowers its quantity on {{marketplace}}.",
+      "checklist": "When a copy listed on {{marketplace}} sells somewhere else, is set aside for a pick, trade or reservation, or is deleted, Mault adds it to a checklist of copies to take off {{marketplace}}. The Chrome extension shows the same list."
+    },
+    "pending_one": "{{count}} copy is waiting to come off {{marketplace}}.",
+    "pending_other": "{{count}} copies are waiting to come off {{marketplace}}.",
+    "nothingPending": "Nothing is waiting to come off {{marketplace}}.",
+    "sendNow": "Send now",
+    "sent_one": "Took {{count}} copy off {{marketplace}}.",
+    "sent_other": "Took {{count}} copies off {{marketplace}}.",
+    "sendFailed": "Couldn't reach {{marketplace}}. Mault tries again after the next change.",
+    "removals": {
+      "loadFailed": "Couldn't load the copies to take off.",
+      "emptyTitle": "Nothing to take off {{marketplace}}",
+      "emptyDescription": "Copies show up here when they sell somewhere else or are set aside.",
+      "heading": "Take these off {{marketplace}}",
+      "markAllRemoved": "Mark all removed",
+      "markRemoved": "Mark removed",
+      "markRemovedLabel": "Mark {{card}} removed",
+      "markedRemoved_one": "Marked {{count}} copy as removed.",
+      "markedRemoved_other": "Marked {{count}} copies as removed.",
+      "markFailed": "Couldn't mark these copies as removed.",
+      "open": "Open on {{marketplace}}",
+      "foil": "Foil",
+      "quantity_one": "Take off {{count}}",
+      "quantity_other": "Take off {{count}}",
+      "more": "Showing the oldest {{shown}} of {{total}} copies.",
+      "reasons": {
+        "removed": "Sold or removed",
+        "held": "Set aside"
+      }
     }
   }
 }

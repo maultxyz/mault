@@ -12,6 +12,11 @@ import {
 } from "../constants/api-keys.constant";
 import { DEVICE_ALERT_TYPES } from "../constants/business.constant";
 import { TCGPLAYER_RECENTLY_LISTED_WINDOW_HOURS } from "../constants/tcgplayer-listings.constant";
+import {
+  MARKETPLACE_KEYS,
+  MARKETPLACE_STOCK_REMOVAL_IDS_MAX,
+  MARKETPLACE_STOCK_REMOVAL_REASONS,
+} from "../constants/marketplaces.constant";
 
 const timestamp = z.iso.datetime().describe("UTC ISO 8601 timestamp.");
 const price = z
@@ -476,3 +481,56 @@ export const apiMarkTcgplayerListedResultSchema = z
     updated: z.number().int().describe("Copies marked as listed."),
   })
   .meta({ id: "MarkTcgplayerListedResult" });
+
+const marketplaceKeySchema = z
+  .enum(MARKETPLACE_KEYS as [(typeof MARKETPLACE_KEYS)[number], ...(typeof MARKETPLACE_KEYS)[number][]])
+  .describe("Marketplace key, e.g. tcgplayer.");
+
+export const apiMarketplaceStockRemovalsQuerySchema = z.object({
+  marketplace: marketplaceKeySchema,
+});
+
+export const apiMarketplaceStockRemovalSchema = z
+  .object({
+    object: z.literal("marketplace_stock_removal"),
+    removal_ids: z
+      .array(z.guid())
+      .describe("Pass these to the removed endpoint once the quantity was lowered on the marketplace."),
+    marketplace: marketplaceKeySchema,
+    name: z.string(),
+    set_name: z.string().nullable(),
+    collector_number: z.string().nullable(),
+    condition: z.string().describe("Mault condition: NM, LP, MP, HP or DMG."),
+    is_foil: z.boolean(),
+    language: z.string().nullable(),
+    quantity: z.number().int().describe("Copies to take off the marketplace listing."),
+    reason: z
+      .enum(MARKETPLACE_STOCK_REMOVAL_REASONS)
+      .describe("removed: the copies left inventory. held: they were set aside for a pick, trade or reservation."),
+    tcgplayer_product_id: z.string().nullable(),
+    seller_listing_url: z.string().nullable().describe("Where to change the listing on the marketplace, when known."),
+    queued_at: timestamp,
+  })
+  .meta({ id: "MarketplaceStockRemoval" });
+
+export const apiMarketplaceStockRemovalListSchema = listSchema(apiMarketplaceStockRemovalSchema).meta({
+  id: "MarketplaceStockRemovalList",
+});
+
+export const apiMarketplaceStockRemovedBodySchema = z
+  .object({
+    marketplace: marketplaceKeySchema,
+    removal_ids: z
+      .array(z.guid())
+      .min(1)
+      .max(MARKETPLACE_STOCK_REMOVAL_IDS_MAX)
+      .describe(`Removals that were done on the marketplace, up to ${MARKETPLACE_STOCK_REMOVAL_IDS_MAX} per request.`),
+  })
+  .meta({ id: "MarkMarketplaceStockRemovedRequest" });
+
+export const apiMarketplaceStockRemovedResultSchema = z
+  .object({
+    object: z.literal("marketplace_stock_removed"),
+    removed: z.number().int().describe("Removals cleared from the list."),
+  })
+  .meta({ id: "MarkMarketplaceStockRemovedResult" });

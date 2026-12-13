@@ -4,11 +4,21 @@ import { AppText } from "@/components/ui/app-text";
 import { IconBadge } from "@/components/ui/icon-badge";
 import { useTheme } from "@/hooks/use-theme";
 import { SPACING, SURFACE_RADIUS } from "@/lib/constants/theme";
+import { STAT_TILE_DOT_SIZE } from "@/lib/constants/ui";
 import type { StatTileProps } from "@/lib/interfaces/ui";
 
-export function StatTile({ label, value, exactValue, hint, icon, onPress }: StatTileProps) {
+export function StatTile({
+  label,
+  value,
+  exactValue,
+  hint,
+  secondaryHint,
+  dotColor,
+  icon,
+  onPress,
+}: StatTileProps) {
   const colors = useTheme();
-  const accessibilityLabel = [`${label}: ${exactValue ?? value}`, hint].filter(Boolean).join(", ");
+  const accessibilityLabel = [`${label}: ${exactValue ?? value}`, hint, secondaryHint].filter(Boolean).join(", ");
   const tileStyle = {
     flex: 1,
     minWidth: 0,
@@ -27,15 +37,32 @@ export function StatTile({ label, value, exactValue, hint, icon, onPress }: Stat
         </View>
       ) : null}
       <View style={{ gap: 2 }}>
-        <AppText size="xs" tone="secondary" numberOfLines={1}>
-          {label}
-        </AppText>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
+          {dotColor ? (
+            <View
+              style={{
+                width: STAT_TILE_DOT_SIZE,
+                height: STAT_TILE_DOT_SIZE,
+                borderRadius: STAT_TILE_DOT_SIZE / 2,
+                backgroundColor: dotColor,
+              }}
+            />
+          ) : null}
+          <AppText size="xs" tone="secondary" numberOfLines={1} style={{ flexShrink: 1 }}>
+            {label}
+          </AppText>
+        </View>
         <AppText size="2xl" heading weight="bold" numberOfLines={1} adjustsFontSizeToFit>
           {value}
         </AppText>
         {hint ? (
           <AppText size="xs" tone="secondary" numberOfLines={1}>
             {hint}
+          </AppText>
+        ) : null}
+        {secondaryHint ? (
+          <AppText size="xs" tone="secondary" numberOfLines={2}>
+            {secondaryHint}
           </AppText>
         ) : null}
       </View>

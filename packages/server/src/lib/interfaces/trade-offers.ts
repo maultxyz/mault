@@ -64,7 +64,8 @@ export interface RespondToTradeOfferInput {
 export type RespondToTradeOfferResult =
   | { status: "responded"; response: TradeOfferResponse }
   | { status: "not-pending" }
-  | { status: "cards-held"; heldScanIds: string[] };
+  | { status: "cards-held"; heldScanIds: string[] }
+  | { status: "cards-gone"; goneScanIds: string[] };
 
 export interface PickTradeOfferCardsInput {
   orgId: string;

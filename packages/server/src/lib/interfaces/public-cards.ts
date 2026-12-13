@@ -16,6 +16,7 @@ export interface PublicCardBrowseScope {
   inventoryOnly: boolean;
   hidesCardsReservedByOpenPicks: boolean;
   hidesCardsHeldByReservations: boolean;
+  hidesMarketplaceListedCards?: boolean;
   showsPrices: boolean;
   showsScans: boolean;
   usesSellPrices?: boolean;

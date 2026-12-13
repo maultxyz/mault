@@ -7,6 +7,7 @@ import {
   ORDER_LINES_MAX,
   ORDER_NAME_MAX_LENGTH,
   orderDecklistSchema,
+  salesChannelFieldSchema,
   orderSortCatchAllBin,
   ACCURACY_SAMPLE_SIZES,
   intakeAcceptSchema,
@@ -30,6 +31,7 @@ const orderLineQuantity = z
 
 export const orderEditSchema = z.object({
   name: orderDecklistSchema.shape.name,
+  salesChannel: salesChannelFieldSchema.optional(),
   lines: z
     .array(
       z.object({
@@ -55,6 +57,7 @@ export type OrderEditFormValues = z.infer<typeof orderEditSchema>;
 export const pickImportSchema = z.object({
   text: z.string(),
   createMode: z.enum(PICK_IMPORT_CREATE_MODES),
+  salesChannel: salesChannelFieldSchema,
   pickName: z
     .string()
     .max(ORDER_NAME_MAX_LENGTH, formValidationMessage("nameTooLong", { max: ORDER_NAME_MAX_LENGTH })),

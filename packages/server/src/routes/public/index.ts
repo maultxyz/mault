@@ -17,6 +17,7 @@ import { sharePreviewRoute } from "./share-preview";
 import { publicShopCatalogRoute } from "./shop-catalog";
 import { publicShortLinkRoute } from "./short-link";
 import { publicStorageShareLinkRoute } from "./storage-share-link";
+import { publicStorefrontAuthRoute } from "./storefront-auth";
 import { versionRoute } from "./version";
 import { webhookBuyMeACoffeeRoute } from "./webhook-buymeacoffee";
 import { webhookStripeRoute } from "./webhook-stripe";
@@ -38,6 +39,7 @@ const router = new Hono<AppEnv>()
   .route("/", publicCardShareLinkRoute)
   .route("/", publicShopCatalogRoute)
   .route("/", publicOrgProfileRoute)
+  .route("/", publicStorefrontAuthRoute)
   .route("/", publicOrgStorefrontRoute)
   .route("/", sharePreviewRoute)
   .route("/", openGraphImageRoute)

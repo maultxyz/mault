@@ -13,3 +13,5 @@ export interface SessionEntry {
   orgId: string;
   viewers: Set<ViewerEntry>;
 }
+
+export type CollectionCardsChangedListener = (orgId: string, cause: { isScanSave: boolean }) => void;

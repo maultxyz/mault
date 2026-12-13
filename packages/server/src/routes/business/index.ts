@@ -6,6 +6,7 @@ import { fleetRoute } from "./fleet";
 import { buysRoute } from "./buys";
 import { intakeRoute } from "./intake";
 import { marketplacePriceUpdatesRoute } from "./marketplace-price-updates";
+import { marketplacesRoute } from "./marketplaces";
 import { ordersRoute } from "./orders";
 import { overviewRoute } from "./overview";
 import { cardPricingRoute } from "./card-pricing";
@@ -26,6 +27,7 @@ const router = new Hono<AppEnv>()
   .route("/", ordersRoute)
   .route("/", overviewRoute)
   .route("/", marketplacePriceUpdatesRoute)
+  .route("/", marketplacesRoute)
   .route("/", cardPricingRoute)
   .route("/", pickRunsRoute)
   .route("/", priceLabelsRoute)
