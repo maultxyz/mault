@@ -4,11 +4,15 @@ import {
   PRINTED_FOIL_MARKER_DOT_MAX_WIDTH_RATIO,
   PRINTED_FOIL_MARKER_LANGUAGE_GAP_RATIO,
   PRINTED_FOIL_MARKER_LINE_MIN_VERTICAL_OVERLAP,
+  PRINTED_FOIL_MARKER_MAX_EXTRA_SET_CODE_GLYPHS,
   PRINTED_FOIL_MARKER_MAX_LINE_HEIGHT,
   PRINTED_FOIL_MARKER_MIN_COMPONENT_AREA_PX,
   PRINTED_FOIL_MARKER_MIN_LINE_HEIGHT_PX,
   PRINTED_FOIL_MARKER_MIN_SET_CODE_GLYPHS,
+  PRINTED_FOIL_MARKER_MIN_TEXT_CONTRAST,
+  PRINTED_FOIL_MARKER_PIXEL_THRESHOLDS_REFERENCE_WIDTH,
   PRINTED_FOIL_MARKER_SPLIT_GLYPH_MAX_GAP_PX,
+  PRINTED_FOIL_MARKER_SPREAD_PERCENTILE,
   PRINTED_FOIL_MARKER_SPLIT_GLYPH_MAX_JOINED_WIDTH_RATIO,
   PRINTED_FOIL_MARKER_SPLIT_GLYPH_MAX_PIECE_WIDTH_RATIO,
   PRINTED_FOIL_MARKER_STAR_GRID_SIZE,
@@ -16,6 +20,7 @@ import {
   PRINTED_FOIL_MARKER_STAR_MIN_HEIGHT_RATIO,
   PRINTED_FOIL_MARKER_STAR_MIN_SHAPE_SCORE,
   PRINTED_FOIL_MARKER_TEXT_CONTRAST,
+  PRINTED_FOIL_MARKER_TEXT_CONTRAST_SHARE_OF_SPREAD,
 } from "./constants/printed-foil-marker.constant";
 import type {
   PrintedFoilMarker,
@@ -45,10 +50,27 @@ function median(values: number[]): number {
   return sorted[Math.floor(sorted.length / 2)] ?? 0;
 }
 
+function textContrastFor(luminance: number[], background: number): number {
+  const sorted = [...luminance].sort((a, b) => a - b);
+  const brightest =
+    sorted[Math.floor(PRINTED_FOIL_MARKER_SPREAD_PERCENTILE * (sorted.length - 1))];
+  const darkest =
+    sorted[Math.floor((1 - PRINTED_FOIL_MARKER_SPREAD_PERCENTILE) * (sorted.length - 1))];
+  const spread = Math.max(brightest - background, background - darkest);
+  return Math.min(
+    PRINTED_FOIL_MARKER_TEXT_CONTRAST,
+    Math.max(
+      PRINTED_FOIL_MARKER_MIN_TEXT_CONTRAST,
+      PRINTED_FOIL_MARKER_TEXT_CONTRAST_SHARE_OF_SPREAD * spread,
+    ),
+  );
+}
+
 function componentsIn(
   isText: (x: number, y: number) => boolean,
   width: number,
   height: number,
+  minComponentArea: number,
 ): TextComponent[] {
   const seen = new Uint8Array(width * height);
   const components: TextComponent[] = [];
@@ -82,7 +104,7 @@ function componentsIn(
           }
         }
       }
-      if (pixels.length < PRINTED_FOIL_MARKER_MIN_COMPONENT_AREA_PX) continue;
+      if (pixels.length < minComponentArea) continue;
       components.push({
         left: Math.min(...pixels.map(([x]) => x)),
         right: Math.max(...pixels.map(([x]) => x)) + 1,
@@ -149,6 +171,7 @@ function mergeOverlappingColumns(components: TextComponent[]): TextComponent[] {
 function joinSplitGlyphs(
   glyphs: TextComponent[],
   lineHeight: number,
+  maxSplitGap: number,
 ): TextComponent[] {
   const widthOf = (glyph: TextComponent) => glyph.right - glyph.left;
   const isFragment = (glyph: TextComponent) =>
@@ -161,7 +184,7 @@ function joinSplitGlyphs(
       last &&
       isFragment(last) &&
       isFragment(glyph) &&
-      glyph.left - last.right <= PRINTED_FOIL_MARKER_SPLIT_GLYPH_MAX_GAP_PX &&
+      glyph.left - last.right <= maxSplitGap &&
       glyph.right - last.left <=
         PRINTED_FOIL_MARKER_SPLIT_GLYPH_MAX_JOINED_WIDTH_RATIO * lineHeight
     ) {
@@ -275,6 +298,34 @@ function classify(
   return null;
 }
 
+function languageEndIndex(
+  glyphs: TextComponent[],
+  lineHeight: number,
+  width: number,
+): number {
+  const languageGap = lineHeight * PRINTED_FOIL_MARKER_LANGUAGE_GAP_RATIO;
+  const firstLanguageEnd = PRINTED_FOIL_MARKER_MIN_SET_CODE_GLYPHS + 2;
+  const gapAfter = (index: number) =>
+    (glyphs[index + 1]?.left ?? width) - glyphs[index].right;
+  const candidates = glyphs
+    .map((_, index) => index)
+    .filter(
+      (index) =>
+        index >= firstLanguageEnd &&
+        index <= firstLanguageEnd + PRINTED_FOIL_MARKER_MAX_EXTRA_SET_CODE_GLYPHS &&
+        index < glyphs.length - 1 &&
+        gapAfter(index) >= languageGap,
+    );
+  if (candidates.length === 0) {
+    return glyphs.findIndex(
+      (_, index) => index >= firstLanguageEnd && gapAfter(index) >= languageGap,
+    );
+  }
+  return candidates.reduce((widest, index) =>
+    gapAfter(index) > gapAfter(widest) ? index : widest,
+  );
+}
+
 export function detectPrintedFoilMarkerRgba(
   image: RgbaImage,
   gameKey: string | null | undefined,
@@ -292,6 +343,10 @@ export function detectPrintedFoilMarkerRgba(
     Math.round(band.height * image.height),
   );
   if (width <= 0 || height <= 0) return NOT_FOUND;
+  const pixelScale = Math.max(
+    1,
+    image.width / PRINTED_FOIL_MARKER_PIXEL_THRESHOLDS_REFERENCE_WIDTH,
+  );
 
   const luminance: number[] = [];
   for (let y = 0; y < height; y++) {
@@ -300,35 +355,41 @@ export function detectPrintedFoilMarkerRgba(
     }
   }
   const background = median(luminance);
+  const textContrast = textContrastFor(luminance, background);
   const textMask = luminance.map(
-    (value) =>
-      Math.abs(value - background) >= PRINTED_FOIL_MARKER_TEXT_CONTRAST,
+    (value) => Math.abs(value - background) >= textContrast,
   );
   const isText = (x: number, y: number) => textMask[y * width + x];
 
   const maxLineHeight = PRINTED_FOIL_MARKER_MAX_LINE_HEIGHT * image.height;
   const minGlyphs = PRINTED_FOIL_MARKER_MIN_SET_CODE_GLYPHS + 3;
-  const lines = textLinesOf(componentsIn(isText, width, height))
+  const lines = textLinesOf(
+    componentsIn(
+      isText,
+      width,
+      height,
+      PRINTED_FOIL_MARKER_MIN_COMPONENT_AREA_PX * pixelScale * pixelScale,
+    ),
+  )
     .map((line) => mergeOverlappingColumns(line.sort((a, b) => a.left - b.left)))
     .filter((line) => {
       if (line.length < minGlyphs) return false;
       const lineHeight = median(line.map((glyph) => glyph.bottom - glyph.top));
       return (
-        lineHeight >= PRINTED_FOIL_MARKER_MIN_LINE_HEIGHT_PX &&
+        lineHeight >= PRINTED_FOIL_MARKER_MIN_LINE_HEIGHT_PX * pixelScale &&
         lineHeight <= maxLineHeight
       );
     });
   const setLine = lines[lines.length - 1];
   if (!setLine) return NOT_FOUND;
   const lineHeight = median(setLine.map((glyph) => glyph.bottom - glyph.top));
-  const glyphs = joinSplitGlyphs(setLine, lineHeight);
-
-  const languageGap = lineHeight * PRINTED_FOIL_MARKER_LANGUAGE_GAP_RATIO;
-  const languageEnd = glyphs.findIndex(
-    (glyph, index) =>
-      index >= PRINTED_FOIL_MARKER_MIN_SET_CODE_GLYPHS + 2 &&
-      (glyphs[index + 1]?.left ?? width) - glyph.right >= languageGap,
+  const glyphs = joinSplitGlyphs(
+    setLine,
+    lineHeight,
+    Math.ceil(PRINTED_FOIL_MARKER_SPLIT_GLYPH_MAX_GAP_PX * pixelScale),
   );
+
+  const languageEnd = languageEndIndex(glyphs, lineHeight, width);
   if (languageEnd < 0) return NOT_FOUND;
   const marker = glyphs[languageEnd - 2];
 
