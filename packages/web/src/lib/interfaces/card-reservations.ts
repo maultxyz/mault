@@ -153,3 +153,12 @@ export interface ReservationRequestsTraySectionProps {
   groups: CardReservationRequestGroup[];
   onNavigate: () => void;
 }
+
+export interface ReservationCartCardProps {
+  entry: PublicCard;
+  queueLength: number;
+  holdDays: number;
+  price: number | null;
+  showsPrices: boolean;
+  onRemove: () => void;
+}

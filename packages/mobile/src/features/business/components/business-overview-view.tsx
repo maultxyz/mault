@@ -31,6 +31,7 @@ import { businessAccessQueryOptions } from "@/features/business/api/business-acc
 import { shopCatalogsQueryOptions } from "@/features/business/api/shop-catalogs";
 import { useMarketplacePriceUpdatesEnabled } from "@/features/business/api/use-marketplace-listings-enabled";
 import { BusinessOverviewSkeleton } from "@/features/business/components/business-overview-skeleton";
+import { BusinessSalesChannelMix } from "@/features/business/components/business-sales-channel-mix";
 import { useManapoolActions } from "@/features/integrations/api/use-manapool-actions";
 import { AreaChart } from "@/features/stats/components/area-chart";
 import { useCompactCount } from "@/hooks/use-compact-count";
@@ -238,6 +239,7 @@ export function BusinessOverviewView({ onOpenView }: BusinessOverviewViewProps) 
             />
           </Surface>
         </View>
+        {data.salesChannels ? <BusinessSalesChannelMix channels={data.salesChannels} /> : null}
         {stockTileCount > 0 ? (
           <StatGroup heading={t("business.overview.stock.heading")}>
             {costedMargin ? (

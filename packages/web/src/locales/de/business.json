@@ -1743,5 +1743,32 @@
     "emptyTitle": "Alle gelisteten Preise sind aktuell",
     "emptyDescription": "Karten erscheinen hier, wenn sich ihr Verkaufspreis nach dem Senden an einen Marktplatz ändert.",
     "loadFailed": "Preisaktualisierungen konnten nicht geladen werden."
+  },
+  "salesChannels": {
+    "label": "Verkaufskanal",
+    "hint": "Wo diese Bestellung verkauft wurde, damit die Übersicht zeigen kann, woher deine Verkäufe kommen.",
+    "choose": "Kanal wählen",
+    "names": {
+      "tcgplayer": "TCGplayer",
+      "cardmarket": "Cardmarket",
+      "manapool": "Mana Pool",
+      "ebay": "eBay",
+      "shopify": "Shopify",
+      "inStore": "Im Laden",
+      "other": "Sonstiges",
+      "notSet": "Nicht angegeben"
+    },
+    "mix": {
+      "title": "Verkaufskanäle",
+      "description": "Verkaufte Karten der letzten {{days}} Tage, nach dem Kanal ihrer Pickliste.",
+      "emptyTitle": "Noch keine Verkäufe",
+      "emptyDescription": "Schließe Picklisten ab, um zu sehen, über welche Kanäle du verkaufst.",
+      "channel": "Kanal",
+      "itemSales": "Umsatz",
+      "cards": "Karten",
+      "orders": "Bestellungen",
+      "averageCard": "Ø Karte",
+      "share": "{{percent}} %"
+    }
   }
 }

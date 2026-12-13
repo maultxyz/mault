@@ -1135,6 +1135,10 @@
         "name": "Interrupteurs des données et du stockage",
         "description": "Ajoute une section Données et stockage à la page d'administration Paramètres de l'app (web sur ordinateur). Les admins peuvent y désactiver les photos de scan, les diagnostics de scan, l'historique des modifications, l'historique des prix, les statistiques de scan ou la suppression réversible pour tout le serveur afin d'économiser l'espace de la base de données. Tant que ce flag est désactivé, toutes les sections restent actives."
       },
+      "salesChannels": {
+        "name": "Canaux de vente",
+        "description": "Les listes de préparation demandent où la commande a été vendue (TCGplayer, Cardmarket, Mana Pool, eBay, Shopify, en boutique ou autre), et l'aperçu Acheter et vendre montre la répartition des 30 derniers jours : ventes et part, commandes et carte moyenne par canal (web et app). Les listes importées de TCGplayer, Shopify et Mana Pool et les retraits de réservations sont remplis automatiquement ; les listes existantes ont été complétées de la même façon. Les versions de l'app sans ce champ continuent de créer des listes sans canal."
+      },
       "kioskCatalogs": {
         "name": "Catalogues en mode borne",
         "description": "Ajoute un interrupteur Mode borne aux catalogues de boutique qui acceptent les réservations (web et app). Un catalogue en mode borne masque la connexion, ignore tout compte connecté et ne garde rien sur l'appareil : chaque réservation reçoit une clé invité à usage unique, elle n'est donc ni listée ni annulable depuis cet appareil. Les noms et coordonnées des clients sont toujours envoyés à la boutique. Vérifié pour l'organisation du catalogue."

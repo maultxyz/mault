@@ -1743,5 +1743,32 @@
     "emptyTitle": "Every listed price is up to date",
     "emptyDescription": "Cards show up here when their sell price changes after it was sent to a marketplace.",
     "loadFailed": "Couldn't load price updates."
+  },
+  "salesChannels": {
+    "label": "Sales channel",
+    "hint": "Where this order was sold, so the overview can show where your sales come from.",
+    "choose": "Choose a channel",
+    "names": {
+      "tcgplayer": "TCGplayer",
+      "cardmarket": "Cardmarket",
+      "manapool": "Mana Pool",
+      "ebay": "eBay",
+      "shopify": "Shopify",
+      "inStore": "In store",
+      "other": "Other",
+      "notSet": "Not set"
+    },
+    "mix": {
+      "title": "Sales channels",
+      "description": "Sold cards in the last {{days}} days, by where their pick was sold.",
+      "emptyTitle": "No sales yet",
+      "emptyDescription": "Complete picks to see which channels your sales come from.",
+      "channel": "Channel",
+      "itemSales": "Item sales",
+      "cards": "Cards",
+      "orders": "Orders",
+      "averageCard": "Avg card",
+      "share": "{{percent}}%"
+    }
   }
 }

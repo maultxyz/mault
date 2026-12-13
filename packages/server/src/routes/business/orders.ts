@@ -37,6 +37,8 @@ import {
   type OrderAssigneeInput,
   type OrderBulkAssigneeInput,
   type PickAssignee,
+  isSalesChannel,
+  salesChannelForOrderSource,
 } from "@magic-vault/shared";
 import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import {
@@ -120,6 +122,7 @@ import {
   setPickAssignee,
   withPickAssignee,
 } from "../../lib/pick-assignment";
+import { isSalesChannelsEnabled, withSalesChannel } from "../../lib/sales-channels";
 
 async function findOrder(tx: Transaction, orgId: string, guid: string) {
   if (!UUID_PATTERN.test(guid)) return null;
@@ -229,6 +232,7 @@ export const ordersRoute = new Hono<AppEnv>()
   })
   .get("/orders", requireAuth, requireOrg, async (c) => {
     const assignmentEnabled = await isPickAssignmentEnabled(c);
+    const salesChannelsEnabled = await isSalesChannelsEnabled(c);
     const onlyAssignedToMe =
       assignmentEnabled &&
       c.req.query(FULFILMENT_ORDER_ASSIGNEE_PARAM) === FULFILMENT_ORDER_ASSIGNED_TO_ME;
@@ -284,7 +288,8 @@ export const ordersRoute = new Hono<AppEnv>()
             await orderCreatorName(row.createdByUserId),
             access.canViewCosts,
           );
-          return assignmentEnabled ? withPickAssignee(summary, row.assignedToUserId) : summary;
+          const withChannel = salesChannelsEnabled ? withSalesChannel(summary, row.salesChannel) : summary;
+          return assignmentEnabled ? withPickAssignee(withChannel, row.assignedToUserId) : withChannel;
         }),
       );
       const data: PagedList<FulfilmentOrder> = {
@@ -305,6 +310,10 @@ export const ordersRoute = new Hono<AppEnv>()
     )
       ? (body.source as OrderSource)
       : "generic";
+    const salesChannel =
+      (await isSalesChannelsEnabled(c)) && isSalesChannel(body.salesChannel)
+        ? body.salesChannel
+        : salesChannelForOrderSource(source);
     if (!name || !lines) {
       return c.json({ success: false, message: "Invalid pick." }, 400);
     }
@@ -323,6 +332,7 @@ export const ordersRoute = new Hono<AppEnv>()
           orgId,
           name,
           source,
+          salesChannel,
           lines: allocated,
           createdByUserId: c.get("userId"),
         })
@@ -350,6 +360,7 @@ export const ordersRoute = new Hono<AppEnv>()
   })
   .get("/orders/:guid", requireAuth, requireOrg, async (c) => {
     const assignmentEnabled = await isPickAssignmentEnabled(c);
+    const salesChannelsEnabled = await isSalesChannelsEnabled(c);
     return businessQuery(c, async (tx, access, audit) => {
       const orgId = c.get("orgId");
       const row = await findOrder(tx, orgId, c.req.param("guid"));
@@ -372,8 +383,9 @@ export const ordersRoute = new Hono<AppEnv>()
         await orderCreatorName(row.createdByUserId),
         access.canViewCosts,
       );
+      const withChannel = salesChannelsEnabled ? withSalesChannel(summary, row.salesChannel) : summary;
       const data: FulfilmentOrderDetail = {
-        ...(assignmentEnabled ? await withPickAssignee(summary, row.assignedToUserId) : summary),
+        ...(assignmentEnabled ? await withPickAssignee(withChannel, row.assignedToUserId) : withChannel),
         lines: access.canViewCosts
           ? visibleLines
           : visibleLines.map((line) => ({ ...line, unitPrice: null })),
@@ -428,6 +440,10 @@ export const ordersRoute = new Hono<AppEnv>()
     }
     const productNames = await loadOrderLineProductNames(lines);
     const assignmentEnabled = await isPickAssignmentEnabled(c);
+    const changesSalesChannel =
+      body.salesChannel !== undefined &&
+      (body.salesChannel === null || isSalesChannel(body.salesChannel)) &&
+      (await isSalesChannelsEnabled(c));
     return businessQuery(c, async (tx, access, audit) => {
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
@@ -455,6 +471,7 @@ export const ordersRoute = new Hono<AppEnv>()
         .update(fulfilmentOrders)
         .set({
           name,
+          ...(changesSalesChannel ? { salesChannel: body.salesChannel ?? null } : {}),
           lines: allocated,
           orderBins: toOrderBins(row.orderBins, allocated),
           updatedAt: new Date(),

@@ -439,7 +439,8 @@
     "organizationIdInvalid": "Gib eine Organisations-ID ein (Buchstaben, Ziffern, - oder _, mindestens 8 Zeichen).",
     "piPairingCodeInvalid": "Gib den 8-stelligen Code ein, den der Pi anzeigt.",
     "pricingInputsRequired": "Wähle einen Ausgangspreis.",
-    "rangeInvalid": "Dieser Wert muss mindestens so groß wie der untere Wert sein."
+    "rangeInvalid": "Dieser Wert muss mindestens so groß wie der untere Wert sein.",
+    "salesChannelRequired": "Wähle, wo diese Bestellung verkauft wurde."
   },
   "memberSeatLock": {
     "title": "Diese Organisation hat ihr Mitgliederlimit überschritten",

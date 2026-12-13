@@ -4434,7 +4434,8 @@
     "organizationIdInvalid": "Saisissez un identifiant d'organisation (lettres, chiffres, - ou _, au moins 8 caractères).",
     "piPairingCodeInvalid": "Saisissez le code à 8 caractères affiché par le Pi.",
     "pricingInputsRequired": "Choisissez un prix de départ.",
-    "rangeInvalid": "Cette valeur doit être au moins égale à la valeur basse."
+    "rangeInvalid": "Cette valeur doit être au moins égale à la valeur basse.",
+    "salesChannelRequired": "Choisis où cette commande a été vendue."
   },
   "cardTags": {
     "title": "Étiquettes",
@@ -6574,6 +6575,33 @@
       "trayMessage_one": "{{count}} carte en vente a besoin d'un nouveau prix",
       "trayMessage_other": "{{count}} cartes en vente ont besoin d'un nouveau prix",
       "trayReview": "Voir"
+    },
+    "salesChannels": {
+      "label": "Canal de vente",
+      "hint": "Où cette commande a été vendue, pour que l'aperçu montre d'où viennent tes ventes.",
+      "choose": "Choisir un canal",
+      "change": "Changer le canal de vente",
+      "changed": "Canal de vente modifié",
+      "names": {
+        "tcgplayer": "TCGplayer",
+        "cardmarket": "Cardmarket",
+        "manapool": "Mana Pool",
+        "ebay": "eBay",
+        "shopify": "Shopify",
+        "inStore": "En boutique",
+        "other": "Autre",
+        "notSet": "Non indiqué"
+      },
+      "mix": {
+        "title": "Canaux de vente",
+        "description": "Cartes vendues ces {{days}} derniers jours, selon le canal de leur liste de préparation.",
+        "emptyTitle": "Aucune vente pour l'instant",
+        "emptyDescription": "Termine des listes de préparation pour voir d'où viennent tes ventes.",
+        "share": "{{percent}} %",
+        "orderCount_one": "{{count}} commande",
+        "orderCount_other": "{{count}} commandes",
+        "averageCardValue": "Carte moy. {{value}}"
+      }
     }
   },
   "machines": {

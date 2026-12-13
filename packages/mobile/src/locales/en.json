@@ -4434,7 +4434,8 @@
     "organizationIdInvalid": "Enter an organization id (letters, numbers, - or _, at least 8 characters).",
     "piPairingCodeInvalid": "Enter the 8-character code shown on the Pi.",
     "pricingInputsRequired": "Pick a price to start from.",
-    "rangeInvalid": "Make this at least the lower value."
+    "rangeInvalid": "Make this at least the lower value.",
+    "salesChannelRequired": "Choose where this order was sold."
   },
   "cardTags": {
     "title": "Tags",
@@ -6574,6 +6575,33 @@
       "trayMessage_one": "{{count}} listed card needs a new price",
       "trayMessage_other": "{{count}} listed cards need a new price",
       "trayReview": "Review"
+    },
+    "salesChannels": {
+      "label": "Sales channel",
+      "hint": "Where this order was sold, so the overview can show where your sales come from.",
+      "choose": "Choose a channel",
+      "change": "Change sales channel",
+      "changed": "Sales channel changed",
+      "names": {
+        "tcgplayer": "TCGplayer",
+        "cardmarket": "Cardmarket",
+        "manapool": "Mana Pool",
+        "ebay": "eBay",
+        "shopify": "Shopify",
+        "inStore": "In store",
+        "other": "Other",
+        "notSet": "Not set"
+      },
+      "mix": {
+        "title": "Sales channels",
+        "description": "Sold cards in the last {{days}} days, by where their pick was sold.",
+        "emptyTitle": "No sales yet",
+        "emptyDescription": "Complete picks to see which channels your sales come from.",
+        "share": "{{percent}}%",
+        "orderCount_one": "{{count}} order",
+        "orderCount_other": "{{count}} orders",
+        "averageCardValue": "Avg card {{value}}"
+      }
     }
   },
   "machines": {

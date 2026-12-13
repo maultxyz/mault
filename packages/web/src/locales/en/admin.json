@@ -1135,6 +1135,10 @@
         "name": "Data and storage switches",
         "description": "Adds a Data and storage section to the admin App settings page (desktop web), where admins turn off scan photos, scan diagnostics, change history, price history, scan statistics or restorable deletes for the whole server to save database space. While this flag is off, every section stays on."
       },
+      "salesChannels": {
+        "name": "Sales channels",
+        "description": "Picks ask where the order was sold (TCGplayer, Cardmarket, Mana Pool, eBay, Shopify, in store or other), and the Buy and sell overview shows a sales channel mix for the last 30 days: item sales and share, orders and average card per channel (web and app). Imported TCGplayer, Shopify and Mana Pool picks and reservation pickups fill it in automatically; existing picks were backfilled the same way. Store app versions without the field keep creating picks with no channel."
+      },
       "kioskCatalogs": {
         "name": "Kiosk catalogs",
         "description": "Adds a Kiosk mode switch to shop catalogs that take reservations (web and app). A kiosk catalog hides logging in, ignores any signed-in account, and keeps nothing on the device: each reservation gets a one-time guest key, so it isn't listed or cancellable from that device. Customers' names and contact details are still sent to the store. Checked for the catalog's organization."

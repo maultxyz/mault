@@ -1,3 +1,4 @@
+import type { BusinessOverviewSalesChannel, SalesChannel } from "./sales-channels.interface";
 import type {
   BUY_SOURCE_TYPES,
   CARD_COST_MODES,
@@ -248,11 +249,13 @@ export interface OrderFulfilResult {
 export interface FulfilmentOrderInput {
   name: string;
   source: OrderSource;
+  salesChannel?: SalesChannel | null;
   lines: OrderLineInput[];
 }
 
 export interface FulfilmentOrderUpdateInput {
   name: string;
+  salesChannel?: SalesChannel | null;
   lines: OrderLineInput[];
   releasedScanIds?: string[];
 }
@@ -261,6 +264,7 @@ export interface FulfilmentOrder {
   guid: string;
   name: string;
   source: OrderSource;
+  salesChannel?: SalesChannel | null;
   status: FulfilmentOrderStatus;
   lineCount: number;
   quantity: number;
@@ -765,6 +769,7 @@ export interface BusinessOverview {
   sales: BusinessOverviewSales;
   marketplaceListings?: BusinessOverviewMarketplaceListings[];
   listingReadiness?: BusinessOverviewListingReadiness;
+  salesChannels?: BusinessOverviewSalesChannel[];
 }
 
 export type BusinessOverviewAttentionKey =

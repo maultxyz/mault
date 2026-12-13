@@ -18,6 +18,7 @@ import {
   buildPickImportRequests,
 } from "@/features/business/lib/pick-import";
 import { useCsvImport } from "@/hooks/use-csv-import";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
   PICK_IMPORT_DEFAULT_VALUES,
@@ -41,7 +42,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   composeCsvOrders,
   detectSource,
+  formValidationMessage,
   parseDecklist,
+  salesChannelForOrderSource,
   type FulfilmentOrderInput,
   type OrderLineInput,
 } from "@magic-vault/shared";
@@ -63,6 +66,7 @@ export function PickImportPage() {
   const navigate = useNavigate();
   const { access } = useBusinessAccess();
   const run = useBusinessAction();
+  const requiresSalesChannel = useFeatureFlag("salesChannels");
   const form = useForm<PickImportFormValues>({
     resolver: zodResolver(pickImportSchema),
     defaultValues: PICK_IMPORT_DEFAULT_VALUES,
@@ -71,6 +75,7 @@ export function PickImportPage() {
   const createMode = useWatch({ control: form.control, name: "createMode" });
   const pickName = useWatch({ control: form.control, name: "pickName" });
   const orderNames = useWatch({ control: form.control, name: "orderNames" });
+  const salesChannel = useWatch({ control: form.control, name: "salesChannel" });
   const csvImport = useCsvImport({ type: "orders", text, enabled: true });
   const { table, isTabular, mapping } = csvImport;
   const [step, setStep] = useState<PickImportStep>("source");
@@ -96,6 +101,14 @@ export function PickImportPage() {
     [isTabular, text],
   );
   const rawOrders = useMemo(() => composed?.orders ?? [], [composed]);
+  const detectedSource = isTabular
+    ? detectSource(table.headers.map((header) => header.toLowerCase()))
+    : "generic";
+
+  useEffect(() => {
+    if (form.getFieldState("salesChannel").isDirty) return;
+    form.setValue("salesChannel", salesChannelForOrderSource(detectedSource));
+  }, [detectedSource, form]);
 
   useEffect(() => {
     form.setValue("orderNames", []);
@@ -119,7 +132,7 @@ export function PickImportPage() {
     setStep(next);
   };
 
-  const requests: FulfilmentOrderInput[] = mapping
+  const requestsWithoutChannel: FulfilmentOrderInput[] = mapping
     ? buildPickImportRequests({
         orders: applyPickImportOrderNames(rawOrders, orderNames),
         composition: mapping.composition,
@@ -141,6 +154,11 @@ export function PickImportPage() {
         ]
       : [];
 
+  const requests = requestsWithoutChannel.map((request) => ({
+    ...request,
+    ...(requiresSalesChannel ? { salesChannel } : {}),
+  }));
+
   const canLeaveSource = isTabular ? mapping !== null : plainListLines.length > 0;
   const canLeaveColumns =
     csvImport.missingFields.length === 0 &&
@@ -156,6 +174,10 @@ export function PickImportPage() {
     form.setValue("text", fileText, { shouldDirty: true });
 
   const submit = form.handleSubmit(async () => {
+    if (requiresSalesChannel && !salesChannel) {
+      form.setError("salesChannel", { message: formValidationMessage("salesChannelRequired") });
+      return;
+    }
     let lastGuid: string | null = null;
     let created = 0;
     const progressToastId = requests.length > 1 ? toast.loading(t("pickImport.review.creating", { index: 1, total: requests.length })) : undefined;

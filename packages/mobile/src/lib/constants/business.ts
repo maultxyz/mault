@@ -1,3 +1,4 @@
+import type { OrderDecklistFormValues } from "@magic-vault/shared";
 import type { RepriceScope } from "@magic-vault/shared";
 import type {
   BuySourceType,
@@ -99,7 +100,10 @@ export const BUY_SOURCE_ICONS: Record<BuySourceType, IconName> = {
   vendor: "store",
   opened: "sparkles",
 };
-export const ORDER_DECKLIST_DEFAULT_VALUES = { name: "", decklist: "" };
+export const ORDER_DECKLIST_DEFAULT_VALUES: OrderDecklistFormValues = { name: "", decklist: "", salesChannel: null };
+export const ORDER_ACTION_SALES_CHANNEL = "salesChannel";
+export const SALES_CHANNEL_DOT_SIZE = 10;
+export const SALES_CHANNEL_BAR_HEIGHT = 8;
 export const BUSINESS_STATUS_TONES: Record<IntakeLotStatus | FulfilmentOrderStatus, NonNullable<PillProps["tone"]>> = {
   open: "info",
   accepted: "success",

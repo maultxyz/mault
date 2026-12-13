@@ -1,7 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  formValidationMessage,
+  isSalesChannel,
   normalizePickListEntries,
-  orderDecklistSchema,
+  orderDecklistWithChannelSchema,
   parseDecklist,
   type OrderDecklistFormValues,
 } from "@magic-vault/shared";
@@ -9,13 +11,18 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { useState } from "react";
 import { View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
+import { OptionSheet } from "@/components/ui/option-sheet";
+import { SelectField } from "@/components/ui/select-field";
 import { PageHeader } from "@/components/ui/page-header";
 import { PinnedActionsLayout } from "@/components/ui/pinned-actions-layout";
 import { TextField } from "@/components/ui/text-field";
 import { createOrder } from "@/features/business/api/business";
+import { useSalesChannelsEnabled } from "@/features/business/api/use-sales-channels-enabled";
+import { salesChannelOptions } from "@/features/business/lib/sales-channel-options";
 import { useTheme } from "@/hooks/use-theme";
 import { BUSINESS_ORDERS_QUERY_KEY, ORDER_DECKLIST_DEFAULT_VALUES } from "@/lib/constants/business";
 import { translateFormErrorMessage } from "@/lib/form-validation";
@@ -25,14 +32,24 @@ export default function NewPickScreen() {
   const colors = useTheme();
   const queryClient = useQueryClient();
   const form = useForm<OrderDecklistFormValues>({
-    resolver: zodResolver(orderDecklistSchema),
+    resolver: zodResolver(orderDecklistWithChannelSchema),
     defaultValues: ORDER_DECKLIST_DEFAULT_VALUES,
+  });
+  const asksForSalesChannel = useSalesChannelsEnabled();
+  const [isSalesChannelSheetOpen, setIsSalesChannelSheetOpen] = useState(false);
+  const submit = form.handleSubmit((values) => {
+    if (asksForSalesChannel && !values.salesChannel) {
+      form.setError("salesChannel", { message: formValidationMessage("salesChannelRequired") });
+      return;
+    }
+    create.mutate(values);
   });
   const create = useMutation({
     mutationFn: (values: OrderDecklistFormValues) =>
       createOrder({
         name: values.name.trim(),
         source: "generic",
+        ...(asksForSalesChannel ? { salesChannel: values.salesChannel } : {}),
         lines: normalizePickListEntries(parseDecklist(values.decklist)).map((entry) => ({
           name: entry.name,
           quantity: entry.quantity,
@@ -54,7 +71,7 @@ export default function NewPickScreen() {
             size="lg"
             label={t("business.picks.create")}
             loading={create.isPending}
-            onPress={form.handleSubmit((values) => create.mutate(values))}
+            onPress={() => void submit()}
           />
         }
       >
@@ -79,6 +96,36 @@ export default function NewPickScreen() {
             />
           )}
         />
+        {asksForSalesChannel ? (
+          <Controller
+            control={form.control}
+            name="salesChannel"
+            render={({ field, fieldState }) => (
+              <>
+                <SelectField
+                  label={t("business.salesChannels.label")}
+                  value={field.value ? t(`business.salesChannels.names.${field.value}`) : null}
+                  placeholder={t("business.salesChannels.choose")}
+                  onPress={() => setIsSalesChannelSheetOpen(true)}
+                  error={fieldState.error ? translateFormErrorMessage(t, fieldState.error.message) : undefined}
+                />
+                <OptionSheet
+                  visible={isSalesChannelSheetOpen}
+                  title={t("business.salesChannels.label")}
+                  description={t("business.salesChannels.hint")}
+                  options={salesChannelOptions(t)}
+                  selected={field.value ? [field.value] : []}
+                  onSelect={(value) => {
+                    field.onChange(isSalesChannel(value) ? value : null);
+                    form.clearErrors("salesChannel");
+                    setIsSalesChannelSheetOpen(false);
+                  }}
+                  onClose={() => setIsSalesChannelSheetOpen(false)}
+                />
+              </>
+            )}
+          />
+        ) : null}
         <Controller
           control={form.control}
           name="decklist"

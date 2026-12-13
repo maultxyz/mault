@@ -1,0 +1,3 @@
+ALTER TABLE "fulfilment_orders" ADD COLUMN "sales_channel" text;--> statement-breakpoint
+UPDATE "fulfilment_orders" SET "sales_channel" = "source" WHERE "source" IN ('tcgplayer', 'shopify', 'manapool');--> statement-breakpoint
+UPDATE "fulfilment_orders" SET "sales_channel" = 'inStore' WHERE "sales_channel" IS NULL AND "id" IN (SELECT "fulfilment_order_id" FROM "card_reservations" WHERE "fulfilment_order_id" IS NOT NULL);

@@ -10,6 +10,7 @@ export const FORM_VALIDATION_MESSAGE_KEYS = [
   "languageRequired",
   "collectionRequired",
   "channelRequired",
+  "salesChannelRequired",
   "clipRequired",
   "eventRequired",
   "ledsRequired",

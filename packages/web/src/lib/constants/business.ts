@@ -205,6 +205,7 @@ export const PICK_IMPORT_NO_COLUMN = "none";
 export const PICK_IMPORT_DEFAULT_VALUES: PickImportFormValues = {
   text: "",
   createMode: "together",
+  salesChannel: null,
   pickName: "",
   orderNames: [],
 };

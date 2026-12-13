@@ -1577,6 +1577,7 @@ export const fulfilmentOrders = pgTable(
     guid: uuid("guid").defaultRandom(),
     name: text("name").notNull(),
     source: text("source").notNull().default("generic"),
+    salesChannel: text("sales_channel"),
     status: text("status").notNull().default("open"),
     externalOrderId: text("external_order_id"),
     lines: jsonb("lines").notNull().default([]),

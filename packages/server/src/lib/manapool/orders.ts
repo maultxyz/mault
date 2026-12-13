@@ -71,6 +71,7 @@ export async function createManapoolOrderPick(
       orgId,
       name,
       source: MANAPOOL_ORDER_SOURCE,
+      salesChannel: "manapool",
       externalOrderId: order.id,
       lines: await allocateOrderLines(tx, orgId, null, lines),
       createdByUserId,

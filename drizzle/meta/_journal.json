@@ -1919,6 +1919,13 @@
       "when": 1797182679483,
       "tag": "0273_condemned_leper_queen",
       "breakpoints": true
+    },
+    {
+      "idx": 274,
+      "version": "7",
+      "when": 1797183295567,
+      "tag": "0274_rapid_nextwave",
+      "breakpoints": true
     }
   ]
 }

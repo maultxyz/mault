@@ -21,6 +21,7 @@ import {
   type PublicCardReservations,
 } from "@magic-vault/shared";
 import { randomUUID } from "node:crypto";
+import { RESERVATION_PICK_SALES_CHANNEL } from "@magic-vault/shared";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Transaction } from "../db";
 import {
@@ -719,7 +720,14 @@ export async function createCardReservationPick(
   }));
   const [created] = await tx
     .insert(fulfilmentOrders)
-    .values({ orgId, name: input.name, source: "generic", lines, createdByUserId: input.userId })
+    .values({
+      orgId,
+      name: input.name,
+      source: "generic",
+      salesChannel: RESERVATION_PICK_SALES_CHANNEL,
+      lines,
+      createdByUserId: input.userId,
+    })
     .returning({ id: fulfilmentOrders.id, guid: fulfilmentOrders.guid });
   await tx
     .update(cardReservations)

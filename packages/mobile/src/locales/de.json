@@ -4434,7 +4434,8 @@
     "organizationIdInvalid": "Gib eine Organisations-ID ein (Buchstaben, Ziffern, - oder _, mindestens 8 Zeichen).",
     "piPairingCodeInvalid": "Gib den 8-stelligen Code ein, den der Pi anzeigt.",
     "pricingInputsRequired": "Wähle einen Ausgangspreis.",
-    "rangeInvalid": "Dieser Wert muss mindestens so groß wie der untere Wert sein."
+    "rangeInvalid": "Dieser Wert muss mindestens so groß wie der untere Wert sein.",
+    "salesChannelRequired": "Wähle, wo diese Bestellung verkauft wurde."
   },
   "cardTags": {
     "title": "Markierungen",
@@ -6574,6 +6575,33 @@
       "trayMessage_one": "{{count}} gelistete Karte braucht einen neuen Preis",
       "trayMessage_other": "{{count}} gelistete Karten brauchen einen neuen Preis",
       "trayReview": "Ansehen"
+    },
+    "salesChannels": {
+      "label": "Verkaufskanal",
+      "hint": "Wo diese Bestellung verkauft wurde, damit die Übersicht zeigen kann, woher deine Verkäufe kommen.",
+      "choose": "Kanal wählen",
+      "change": "Verkaufskanal ändern",
+      "changed": "Verkaufskanal geändert",
+      "names": {
+        "tcgplayer": "TCGplayer",
+        "cardmarket": "Cardmarket",
+        "manapool": "Mana Pool",
+        "ebay": "eBay",
+        "shopify": "Shopify",
+        "inStore": "Im Laden",
+        "other": "Sonstiges",
+        "notSet": "Nicht angegeben"
+      },
+      "mix": {
+        "title": "Verkaufskanäle",
+        "description": "Verkaufte Karten der letzten {{days}} Tage, nach dem Kanal ihrer Pickliste.",
+        "emptyTitle": "Noch keine Verkäufe",
+        "emptyDescription": "Schließe Picklisten ab, um zu sehen, über welche Kanäle du verkaufst.",
+        "share": "{{percent}} %",
+        "orderCount_one": "{{count}} Bestellung",
+        "orderCount_other": "{{count}} Bestellungen",
+        "averageCardValue": "Ø Karte {{value}}"
+      }
     }
   },
   "machines": {
