@@ -2,9 +2,13 @@ import {
   MULTI_CARD_ASPECT_MAX,
   MULTI_CARD_ASPECT_MIN,
   MULTI_CARD_EDGE_MARGIN_RATIO,
+  MULTI_CARD_MAX_AREA_VS_MEDIAN,
   MULTI_CARD_MAX_CARDS,
+  MULTI_CARD_MERGE_IOMIN,
   MULTI_CARD_MERGE_IOU,
+  MULTI_CARD_MIN_AREA_VS_MEDIAN,
   MULTI_CARD_MIN_AREA_RATIO,
+  MULTI_CARD_MIN_OPPOSITE_EDGE_RATIO,
   MULTI_CARD_VERIFY_MIN_IOU,
   MULTI_CARD_VERIFY_WINDOW_SCALE,
   MULTI_CARD_WINDOW_SCALES,
@@ -66,6 +70,30 @@ export function cardQuadAspect(contour: CardContour): number {
   return longSide > 0 ? Math.min(horizontal, vertical) / longSide : 0;
 }
 
+function isConvexAndSymmetricQuad(contour: CardContour): boolean {
+  const points = contourToPoints(contour);
+  let sign = 0;
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i];
+    const b = points[(i + 1) % points.length];
+    const c = points[(i + 2) % points.length];
+    const cross = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+    if (cross === 0 || !Number.isFinite(cross)) return false;
+    const currentSign = Math.sign(cross);
+    if (sign !== 0 && sign !== currentSign) return false;
+    sign = currentSign;
+  }
+  const lengths = points.map((point, index) => {
+    const next = points[(index + 1) % points.length];
+    return Math.hypot(next.x - point.x, next.y - point.y);
+  });
+  if (Math.min(...lengths) <= 0) return false;
+  return (
+    Math.min(lengths[0], lengths[2]) / Math.max(lengths[0], lengths[2]) >= MULTI_CARD_MIN_OPPOSITE_EDGE_RATIO &&
+    Math.min(lengths[1], lengths[3]) / Math.max(lengths[1], lengths[3]) >= MULTI_CARD_MIN_OPPOSITE_EDGE_RATIO
+  );
+}
+
 export function isCompleteCardInWindow(contour: CardContour, windowWidth: number, windowHeight: number): boolean {
   const marginX = windowWidth * MULTI_CARD_EDGE_MARGIN_RATIO;
   const marginY = windowHeight * MULTI_CARD_EDGE_MARGIN_RATIO;
@@ -74,6 +102,7 @@ export function isCompleteCardInWindow(contour: CardContour, windowWidth: number
       point.x > marginX && point.x < windowWidth - marginX && point.y > marginY && point.y < windowHeight - marginY,
   );
   if (!insideWindow) return false;
+  if (!isConvexAndSymmetricQuad(contour)) return false;
   const aspect = cardQuadAspect(contour);
   if (aspect < MULTI_CARD_ASPECT_MIN || aspect > MULTI_CARD_ASPECT_MAX) return false;
   return quadArea(contourToPoints(contour)) >= windowWidth * windowHeight * MULTI_CARD_MIN_AREA_RATIO;
@@ -85,6 +114,13 @@ export function boxIntersectionOverUnion(a: PixelBox, b: PixelBox): number {
   const overlap = overlapWidth * overlapHeight;
   const union = a.width * a.height + b.width * b.height - overlap;
   return union > 0 ? overlap / union : 0;
+}
+
+function boxIntersectionOverMinArea(a: PixelBox, b: PixelBox): number {
+  const overlapWidth = Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x));
+  const overlapHeight = Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+  const minArea = Math.min(a.width * a.height, b.width * b.height);
+  return minArea > 0 ? (overlapWidth * overlapHeight) / minArea : 0;
 }
 
 function boxContainsPoint(box: PixelBox, point: Point): boolean {
@@ -104,6 +140,7 @@ export function mergeCardCandidates(candidates: MultiCardCandidate[]): MultiCard
     const duplicate = kept.some(
       (existing) =>
         boxIntersectionOverUnion(existing.bounds, bounds) > MULTI_CARD_MERGE_IOU ||
+        boxIntersectionOverMinArea(existing.bounds, bounds) > MULTI_CARD_MERGE_IOMIN ||
         boxContainsPoint(existing.bounds, center) ||
         boxContainsPoint(bounds, boxCenter(existing.bounds)),
     );
@@ -111,6 +148,17 @@ export function mergeCardCandidates(candidates: MultiCardCandidate[]): MultiCard
     if (kept.length >= MULTI_CARD_MAX_CARDS) break;
   }
   return sortCardsInReadingOrder(kept.map((entry) => entry.candidate));
+}
+
+export function filterCardCandidateAreaOutliers(candidates: MultiCardCandidate[]): MultiCardCandidate[] {
+  if (candidates.length < 3) return candidates;
+  const withAreas = candidates.map((candidate) => ({ candidate, area: quadArea(contourToPoints(candidate.contour)) }));
+  const sortedAreas = withAreas.map(({ area }) => area).sort((a, b) => a - b);
+  const median = sortedAreas[Math.floor(sortedAreas.length / 2)];
+  if (median <= 0) return candidates;
+  return withAreas
+    .filter(({ area }) => area >= median * MULTI_CARD_MIN_AREA_VS_MEDIAN && area <= median * MULTI_CARD_MAX_AREA_VS_MEDIAN)
+    .map(({ candidate }) => candidate);
 }
 
 export function sortCardsInReadingOrder(candidates: MultiCardCandidate[]): MultiCardCandidate[] {
