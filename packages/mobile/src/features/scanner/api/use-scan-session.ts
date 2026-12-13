@@ -5,6 +5,8 @@ import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   applyAutoAssignTarget,
+  CARD_SEARCH_ALL_LANGUAGES,
+  scanPileCardOf,
   prepareMatchedScanPlan,
   prepareUnmatchedScanPlan,
   scanCompletionPauseReason,
@@ -105,6 +107,7 @@ import { usePendingSaves } from "@/features/scanner/api/use-pending-saves";
 import { usePersistedScanSettings } from "@/features/scanner/api/use-persisted-scan-settings";
 import { useScanDestination } from "@/features/scanner/api/use-scan-destination";
 import { useScanRemoval } from "@/features/scanner/api/use-scan-removal";
+import { useScanPile } from "@/features/scanner/api/use-scan-pile";
 import { configsFromSet } from "@/features/scanner/lib/bin-routing";
 import { createHandScanTracker } from "@/features/scanner/lib/hand-scan";
 import { identifyCard } from "@/features/scanner/lib/identify";
@@ -194,7 +197,10 @@ export function useScanSession({
     () => readKv(HAND_SCAN_BINS_KEY) === "true",
   );
   const scanDestination = useScanDestination();
-  const sortsCards = scanDestination.sortsCards || !!collection?.sortsByGame;
+  const scanPile = useScanPile();
+  const scansIntoPileWhenNotRemoving = scanPile.isEnabled && !!scanPile.scope && !sorter.isReady;
+  const sortsCards =
+    !scansIntoPileWhenNotRemoving && (scanDestination.sortsCards || !!collection?.sortsByGame);
   const routesIntoBins = sorter.isReady || (sortsCards && handScanBins);
   const handScanActive = handScan && !sorter.isReady;
 
@@ -219,27 +225,29 @@ export function useScanSession({
     collectionGuid: collection?.guid ?? null,
     binConfigs: configs,
   });
+  const scansIntoPile = scansIntoPileWhenNotRemoving && !removal.isActive;
+  const scanGame = scansIntoPile ? scanPile.game : (collection?.game ?? null);
   const { data: games = [] } = useQuery(gamesQueryOptions);
   const withCollectionCopyRuleFields = useWithCollectionCopyRuleFields();
   const isCollectionCopyRulesEnabled = useCollectionCopyRulesEnabled();
-  const withCardLanguageRuleField = useWithCardLanguageRuleField(collection);
+  const withCardLanguageRuleField = useWithCardLanguageRuleField(scansIntoPile ? null : collection);
   const fieldDefinitions = useMemo(
     () =>
       withCollectionCopyRuleFields(
         withCardLanguageRuleField(
           withScanRuleFields(
-            collection?.game?.fieldDefinitions ?? [],
-            collection?.game?.foilTypes ?? [],
-            collection?.game?.key,
+            scanGame?.fieldDefinitions ?? [],
+            scanGame?.foilTypes ?? [],
+            scanGame?.key,
             undefined,
             presetMatchedGameOptions(set, games),
           ),
         ),
       ),
     [
-      collection?.game?.fieldDefinitions,
-      collection?.game?.foilTypes,
-      collection?.game?.key,
+      scanGame?.fieldDefinitions,
+      scanGame?.foilTypes,
+      scanGame?.key,
       set,
       games,
       withCardLanguageRuleField,
@@ -247,11 +255,11 @@ export function useScanSession({
     ],
   );
   const playSoundForCard = useSoundRulePlayer(
-    collection?.game?.guid,
+    scanGame?.guid,
     fieldDefinitions,
   );
   const ledRulePlayer = useLedRulePlayer(
-    collection?.game?.guid,
+    scanGame?.guid,
     fieldDefinitions,
   );
   const needsBinContents = tracksScanBinContents(set, hasMaxCopiesBins(configs));
@@ -295,6 +303,9 @@ export function useScanSession({
     collections,
     binSets,
     collection,
+    scanGame,
+    scanPile,
+    scansIntoPile,
     set,
     configs,
     fieldDefinitions,
@@ -825,7 +836,7 @@ export function useScanSession({
     async (outcome: IdentifyOutcome) => {
       const ctx = latestRef.current;
       const card = outcome.card;
-      if (!card || !ctx.collection) return;
+      if (!card || (!ctx.collection && !ctx.scansIntoPile)) return;
       lastCardIdRef.current = card.id;
       if (
         !binCountsLoadedRef.current ||
@@ -857,13 +868,13 @@ export function useScanSession({
           scannedAt: Date.now(),
           card,
           capturedImageUrl: outcome.capturedImageUrl ?? undefined,
-          gameKey: ctx.collection.game?.key,
+          gameKey: ctx.scanGame?.key,
           isNudgeFoilDetectionEnabled: false,
           isFoilStarDetectionEnabled:
             ctx.orgSettings?.foilStarDetectionEnabled ?? false,
           alternativeMatches: outcome.alternativeMatches,
           sessionFoilType: scanSettingsRef.current.foilType,
-          fallbackFoilTypes: ctx.collection.game?.foilTypes ?? [],
+          fallbackFoilTypes: ctx.scanGame?.foilTypes ?? [],
           condition: scanSettingsRef.current.condition,
           lowConfidenceMatch: outcome.matched?.lowConfidenceMatch,
           diagnostics: outcome.matched?.diagnostics,
@@ -873,6 +884,31 @@ export function useScanSession({
         routingContext,
       );
       const { record, ruleCard } = plan;
+      if (ctx.scansIntoPile && ctx.scanPile.scope) {
+        ctx.scanPile.add(scanPileCardOf(record, ctx.scanPile.scope));
+        pushFeed({
+          scanId: record.scanId,
+          scannedAt: record.scannedAt,
+          collectionGuid: null,
+          card,
+          capturedImageUrl: record.capturedImageUrl,
+          lowConfidence: record.lowConfidenceMatch,
+          condition: record.condition,
+          isFoil: record.isFoil,
+          foilType: record.foilType,
+          alternatives: scanPanelAlternatives(card, record.alternativeMatches),
+          saveState: "inPile",
+        });
+        void (record.lowConfidenceMatch
+          ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)
+          : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+        ).catch(() => {});
+        setTimeout(() => ctx.playSoundForCard(ruleCard), 0);
+        ctx.ledRulePlayer.flashForCard(ruleCard);
+        continueAfterCard();
+        return;
+      }
+      if (!ctx.collection) return;
       const collectionGuid = ctx.collection.guid;
       let completionPauseReason: ScanCompletionPauseReason | null = null;
       let routing: Promise<boolean> = Promise.resolve(true);
@@ -1111,6 +1147,13 @@ export function useScanSession({
   const handleUnmatched = useCallback(
     async (outcome: IdentifyOutcome) => {
       const ctx = latestRef.current;
+      if (ctx.scansIntoPile) {
+        void Haptics.notificationAsync(
+          Haptics.NotificationFeedbackType.Error,
+        ).catch(() => {});
+        continueAfterCard();
+        return;
+      }
       if (!ctx.collection) return;
       if (ctx.usesPhoneUnmatchedScanRules && ctx.handScanActive) {
         void Haptics.notificationAsync(
@@ -1358,7 +1401,7 @@ export function useScanSession({
 
   const runCapture = useCallback(async () => {
     const ctx = latestRef.current;
-    if (!ctx.collection) return;
+    if (!ctx.collection && !ctx.scansIntoPile) return;
     const device = ctx.sorter.device;
     const atLimit =
       !!ctx.billing &&
@@ -1374,7 +1417,8 @@ export function useScanSession({
         device?.captureSettleDelayMs ?? DEFAULT_CAPTURE_SETTLE_DELAY_MS,
       );
     setPhase("identifying");
-    const gameKey = ctx.collection.game?.key ?? "";
+    const gameKey = ctx.scanGame?.key ?? "";
+    const pileScope = ctx.scansIntoPile ? ctx.scanPile.scope : null;
     try {
       await runScanWorkflow<{ frame: CapturedFrame | null }, IdentifyOutcome>({
         controlStage: "after-miss",
@@ -1411,7 +1455,8 @@ export function useScanSession({
             async () => (captured.frame = await ctx.capture()),
             {
               scope: {
-                collectionGuid: ctx.collection!.guid,
+                collectionGuid: pileScope ? null : ctx.collection!.guid,
+                pileScope: pileScope ?? undefined,
                 preferredSetCodes: scanSettingsRef.current.preferredSetCodes,
                 preferredFoilType: scanSettingsRef.current.foilType,
                 matchGameKeys: presetMatchGameKeys(ctx.set),
@@ -1423,7 +1468,10 @@ export function useScanSession({
               ocrMode: scanOcrMode(
                 ctx.orgSettings,
                 !ctx.collection?.sortsByGame && (OCR_REGIONS_BY_GAME_KEY[gameKey]?.length ?? 0) > 0,
-                readsPrintedLanguageEveryScan(ctx.collection, gameKey),
+                readsPrintedLanguageEveryScan(
+                  pileScope ? { matchAllLanguages: pileScope.lang === CARD_SEARCH_ALL_LANGUAGES } : ctx.collection,
+                  gameKey,
+                ),
               ),
               gameKey: gameKey || null,
               preferredOrientation: isSorterScan ? sorterCardOrientationRef.current : "upright",
@@ -1581,7 +1629,7 @@ export function useScanSession({
   });
 
   const canStart =
-    !!collection &&
+    (!!collection || scansIntoPile) &&
     (sorter.isReady || handScanActive) &&
     !modelError &&
     phase !== "loading-models" &&
@@ -1590,7 +1638,7 @@ export function useScanSession({
   const start = useCallback(() => {
     const ctx = latestRef.current;
     if (emergencyStoppedRef.current) return;
-    if (!ctx.collection || (!ctx.sorter.isReady && !ctx.handScanActive)) return;
+    if ((!ctx.collection && !ctx.scansIntoPile) || (!ctx.sorter.isReady && !ctx.handScanActive)) return;
     runningRef.current = true;
     setIsRunning(true);
     setPauseReason(null);
@@ -1783,6 +1831,7 @@ export function useScanSession({
     handScanBins,
     setHandScanBins,
     handScanActive,
+    scansIntoPile,
     hasBinPreset: !!set,
     binSet: set,
     orderSortProgress,

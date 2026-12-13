@@ -62,6 +62,13 @@ export interface CreateCollectionDialogProps {
   trigger?: (ctx: { disabled: boolean; noGames: boolean }) => ReactElement;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  prefill?: CreateCollectionPrefill | null;
+}
+
+export interface CreateCollectionPrefill {
+  gameKey: string;
+  lang: string;
+  name: string;
 }
 
 export interface EditCollectionDialogProps {

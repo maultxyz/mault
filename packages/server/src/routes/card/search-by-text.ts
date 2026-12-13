@@ -12,8 +12,8 @@ import {
 import { isOcrEnabledForOrg } from "../../lib/card-search/org-ocr-setting";
 import {
   resolveCollectionSortsByGame,
-  resolveGameKeyAndLang,
 } from "../../lib/card-search/resolve";
+import { resolveScanMatchScope } from "../../lib/card-search/scan-match-scope";
 import { MILO_EMBEDDING_DIM } from "../../lib/constants/card-search";
 import { OcrBusyError } from "../../lib/ocr";
 import { GAME_ONLY_TEXT_SEARCH_MESSAGE } from "../../lib/constants/card-search";
@@ -60,10 +60,7 @@ export const searchByTextRoute = new Hono<AppEnv>().post(
     if (await resolveCollectionSortsByGame(c.get("jwtClaims"), collectionGuid)) {
       return c.json({ success: false, message: GAME_ONLY_TEXT_SEARCH_MESSAGE });
     }
-    const collectionScope = await resolveGameKeyAndLang(
-      c.get("jwtClaims"),
-      collectionGuid,
-    );
+    const collectionScope = await resolveScanMatchScope(c.get("jwtClaims"), collectionGuid, body);
     if (!collectionScope) {
       return c.json(
         { success: false, message: "No game configured for this collection." },

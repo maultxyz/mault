@@ -132,4 +132,5 @@ export const SCAN_SAVE_STATE_ICONS = {
   failed: "error",
   notSaved: "info",
   removed: "trash",
+  inPile: "multiCard",
 } as const satisfies Record<ScanSaveState, IconName>;

@@ -1186,6 +1186,10 @@
       "sortersPage": {
         "name": "Page Trieuses",
         "description": "La page Trieuses affiche d'abord les trieuses qui ont besoin de vous, avec ce qu'il faut faire, montre le préréglage, le nombre de cartes du tri, la vitesse et les bacs presque pleins de chaque trieuse, liste les trieuses non connectées de façon compacte avec Connecter et ajoute une entrée Trieuses dans la barre latérale. Machines affiche aussi d'abord les trieuses qui ont besoin de vous."
+      },
+      "scanPile": {
+        "name": "Pile de scans sur téléphone",
+        "description": "Sur téléphone (application mobile et web mobile) : les scans à la main sans trieuse vont dans une pile gardée sur le téléphone au lieu d’une collection. L’écran de scan choisit un jeu et une langue, et une fois terminé, l’utilisateur range la pile dans une collection (une par langue) et un emplacement de rangement facultatif."
       }
     }
   },

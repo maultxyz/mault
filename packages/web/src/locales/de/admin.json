@@ -1186,6 +1186,10 @@
       "sortersPage": {
         "name": "Sortierer-Seite",
         "description": "Die Sortierer-Seite zeigt Sortierer, die Hilfe brauchen, zuerst und sagt, was zu tun ist, zeigt Preset, Anzahl im Lauf, Tempo und fast volle Fächer jedes Sortierers, listet nicht verbundene Sortierer kompakt mit Verbinden auf und fügt einen Eintrag Sortierer in der Seitenleiste hinzu. Auch Maschinen zeigt Sortierer, die Hilfe brauchen, zuerst."
+      },
+      "scanPile": {
+        "name": "Scan-Stapel am Handy",
+        "description": "Auf Handys (mobile App und mobiles Web): Handscans ohne Sortierer landen in einem Stapel auf dem Handy statt in einer Sammlung. Auf dem Scan-Bildschirm werden Spiel und Sprache gewählt, und am Ende legt der Nutzer den Stapel in einer Sammlung (eine pro Sprache) und optional an einem Lagerort ab."
       }
     }
   },

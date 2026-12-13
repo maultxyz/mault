@@ -27,11 +27,12 @@ export function MobileScanResultPanel({
   onRetry,
   onPickAlternative,
   onDismiss,
+  gameFoilTypes,
 }: MobileScanResultPanelProps) {
   const { t } = useTranslation("scanner");
   const { t: tCards } = useTranslation("cards");
   const { priceOf, format } = usePriceSource();
-  const foilOptions = useFoilOptions();
+  const foilOptions = useFoilOptions(gameFoilTypes);
   const giftReveal = useWrappedScanGiftReveal(entry.scanId);
   const card = entry.card;
   const isUnsure = !!card && entry.lowConfidence;

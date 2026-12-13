@@ -1,7 +1,7 @@
 import { LANGUAGE_LABELS, newCollectionFormSchema, type NewCollectionFormValues } from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -19,6 +19,7 @@ import { SwitchRow } from "@/components/ui/switch-row";
 import { TextField } from "@/components/ui/text-field";
 import { checkCollectionName, collectionsQueryOptions, createCollection } from "@/features/collections/api/collections";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
+import { rememberScanPileCollection } from "@/features/scanner/lib/scan-pile-store";
 import { gameLanguagesQueryOptions, gamesQueryOptions } from "@/features/games/api/games";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -34,6 +35,7 @@ export default function NewCollectionScreen() {
   const colors = useTheme();
   const queryClient = useQueryClient();
   const orgId = useActiveOrgId();
+  const pileGroup = useLocalSearchParams<{ gameKey?: string; lang?: string }>();
   const [sheet, setSheet] = useState<"game" | "lang" | null>(null);
   const [nameEdited, setNameEdited] = useState(false);
   const { data: games = [] } = useQuery(gamesQueryOptions);
@@ -59,15 +61,24 @@ export default function NewCollectionScreen() {
   });
 
   useEffect(() => {
-    if (activeGames.length > 0 && !form.getValues("gameGuid")) {
-      form.setValue("gameGuid", activeGames[0].guid);
-      form.setValue("name", activeGames[0].name);
-    }
-  }, [activeGames, form]);
+    if (activeGames.length === 0 || form.getValues("gameGuid")) return;
+    const pileGame = activeGames.find((game) => game.key === pileGroup.gameKey);
+    const initialGame = pileGame ?? activeGames[0];
+    form.setValue("gameGuid", initialGame.guid);
+    form.setValue(
+      "name",
+      pileGame && pileGroup.lang
+        ? t("scanPile.newCollectionName", { game: pileGame.name, language: LANGUAGE_LABELS[pileGroup.lang] ?? pileGroup.lang })
+        : initialGame.name,
+    );
+  }, [activeGames, form, pileGroup.gameKey, pileGroup.lang, t]);
 
   useEffect(() => {
     if (languages.length === 1) form.setValue("lang", languages[0], { shouldValidate: true });
-  }, [languages, form]);
+    else if (pileGroup.lang && languages.includes(pileGroup.lang) && !form.getValues("lang")) {
+      form.setValue("lang", pileGroup.lang, { shouldValidate: true });
+    }
+  }, [languages, form, pileGroup.lang]);
 
   const { setScanTargetGuid } = useScanTarget();
   const create = useMutation({
@@ -76,6 +87,9 @@ export default function NewCollectionScreen() {
       queryClient.setQueryData(collectionsQueryOptions(orgId).queryKey, next);
       const createdCollection = next.find((collection) => collection.isActive);
       if (createdCollection) setScanTargetGuid(createdCollection.guid);
+      if (createdCollection && orgId && pileGroup.gameKey && pileGroup.lang) {
+        rememberScanPileCollection(orgId, pileGroup.gameKey, pileGroup.lang, createdCollection.guid);
+      }
       void queryClient.invalidateQueries({ queryKey: ["org-overview"] });
       void queryClient.invalidateQueries({ queryKey: billingQueryOptions(orgId).queryKey });
       router.back();

@@ -7,6 +7,7 @@ import {
   MOBILE_ACCOUNT_PATH,
   MOBILE_SETUP_PATH,
   MOBILE_SCAN_PAIR_PATH,
+  MOBILE_SCAN_PILE_PATH,
   MOBILE_SCAN_PATH,
   MOBILE_SORTER_PATH,
   PUBLIC_PATH_REDIRECTS,
@@ -280,6 +281,7 @@ const MachinesPage = lazyRoute(
 const PhoneCameraPage = lazyRoute(() => import("@/app/routes/app/phone-camera"));
 const ScanPage = lazyRoute(() => import("@/app/routes/app/scan"));
 const ScanPairPage = lazyRoute(() => import("@/app/routes/app/scan-pair"));
+const ScanPilePage = lazyRoute(() => import("@/app/routes/app/scan-pile"));
 const SorterPage = lazyRoute(() => import("@/app/routes/app/sorter"));
 const MePage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/me"), ["health"]),
@@ -892,6 +894,10 @@ export const routes: RouteObject[] = [
                   {
                     path: MOBILE_SCAN_PAIR_PATH,
                     element: <ScanPairPage />,
+                  },
+                  {
+                    path: MOBILE_SCAN_PILE_PATH,
+                    element: <ScanPilePage />,
                   },
                   {
                     path: MOBILE_SORTER_PATH,

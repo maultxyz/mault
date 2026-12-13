@@ -165,7 +165,7 @@ async function attemptOnce(
       match.cardId,
       options.scope.collectionGuid,
       match.lang,
-      match.gameKey,
+      match.gameKey ?? options.scope.pileScope?.gameKey,
     ),
     options.scope.preferredFoilType ?? null,
   );

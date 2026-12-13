@@ -1,4 +1,8 @@
-import { measureScanTiming } from "@magic-vault/shared";
+import {
+  measureScanTiming,
+  SCAN_SCOPE_GAME_KEY_FORM_FIELD,
+  SCAN_SCOPE_LANG_FORM_FIELD,
+} from "@magic-vault/shared";
 import {
   searchByImage,
   searchByText,
@@ -61,6 +65,10 @@ import {
 function appendMatchScope(formData: FormData, scope: MatchScope): void {
   if (scope.collectionGuid)
     formData.append("collectionGuid", scope.collectionGuid);
+  else if (scope.pileScope) {
+    formData.append(SCAN_SCOPE_GAME_KEY_FORM_FIELD, scope.pileScope.gameKey);
+    formData.append(SCAN_SCOPE_LANG_FORM_FIELD, scope.pileScope.lang);
+  }
   if (scope.preferredSetCodes?.length)
     formData.append(
       "preferredSetCodes",
@@ -182,7 +190,7 @@ function buildImageSearchFormData(blob: Blob, scope: MatchScope): FormData {
 
 async function toAttemptOutcome(
   best: OrientedSearchPick,
-  { collectionGuid, preferredFoilType }: MatchScope,
+  { collectionGuid, pileScope, preferredFoilType }: MatchScope,
   scanWasDewarped: boolean,
   context: Pick<
     ScanAttemptOutcome,
@@ -204,7 +212,7 @@ async function toAttemptOutcome(
           match.cardId,
           collectionGuid,
           match.lang,
-          match.gameKey,
+          match.gameKey ?? pileScope?.gameKey,
         )
       ).data,
     preferredFoilType,

@@ -1,4 +1,15 @@
-import type { ScanTiming, LedRuleEvent, ScanSaveState, ScanSessionSummary } from "@magic-vault/shared";
+import type {
+  Collection as ScanPileCollection,
+  Game as ScanPileGame,
+  StorageLocation as ScanPileStorageLocation,
+  ScanPileCard,
+  ScanPileFilingResult,
+  ScanTiming,
+  LedRuleEvent,
+  ScanPileScope,
+  ScanSaveState,
+  ScanSessionSummary,
+} from "@magic-vault/shared";
 import type { HotkeyId } from "@/lib/interfaces/hotkeys";
 import type { AppToast } from "@/lib/interfaces/toast";
 import type { CardViewMode, ReviewSession } from "@/lib/interfaces/cards";
@@ -183,6 +194,7 @@ export interface DocumentScannerPages {
 
 export interface MatchScope {
   collectionGuid?: string;
+  pileScope?: ScanPileScope;
   preferredSetCodes?: string[];
   preferredFoilType?: string | null;
   matchGameKeys?: string[];
@@ -220,10 +232,66 @@ export interface WritableScanTimerStore extends ScanTimerStore {
   set: (elapsedMs: number) => void;
 }
 
+export type AddScanToPile = (
+  matches: PlayingCardWithDistance[],
+  capturedImageUrl?: string,
+  vectorizedOn?: ScanVectorizeSource,
+  details?: MatchedScanDetails,
+  capturedBackImageUrl?: string,
+) => void;
+
+export interface ScanPileStoreState {
+  scope: ScanPileScope | null;
+  cards: ScanPileCard[];
+}
+
+export interface ScanPileFilingChoices {
+  collectionGuidsByGameLang: Record<string, string>;
+  storageLocationGuid: string | null;
+}
+
+export interface ScanPileState {
+  isEnabled: boolean;
+  ownerKey: string | null;
+  scope: ScanPileScope | null;
+  game: ScanPileGame | null;
+  cards: ScanPileCard[];
+  setScope: (scope: ScanPileScope) => void;
+  add: (card: ScanPileCard) => void;
+  replace: (scanId: string, patch: Partial<ScanPileCard>) => void;
+  remove: (scanIds: readonly string[]) => ScanPileCard[];
+  restore: (cards: ScanPileCard[]) => void;
+}
+
+export interface ScanPileFilingGroup {
+  lang: string;
+  gameKey: string;
+  cards: ScanPileCard[];
+  collections: ScanPileCollection[];
+  collectionGuid: string | null;
+}
+
+export interface ScanPileFilingProgress {
+  filed: number;
+  total: number;
+}
+
+export interface ScanPileFilingState {
+  groups: ScanPileFilingGroup[];
+  storageLocationGuid: string | null;
+  canStore: boolean;
+  storageLocations: ScanPileStorageLocation[];
+  setCollectionGuid: (gameKey: string, lang: string, collectionGuid: string) => void;
+  setStorageLocationGuid: (storageLocationGuid: string | null) => void;
+  canFile: boolean;
+  progress: ScanPileFilingProgress | null;
+  file: () => Promise<ScanPileFilingResult>;
+}
+
 export interface SessionScanEntry {
   scanId: string;
   scannedAt: number;
-  collectionGuid: string;
+  collectionGuid: string | null;
   card: PlayingCardWithDistance | null;
   binNumber?: number;
   capturedImageUrl?: string;
@@ -257,7 +325,12 @@ export interface CardRemovalUndoOptions {
   onRestored?: () => void;
 }
 
+export interface MobileScanSessionChipsProps {
+  gameFoilTypes?: string[] | null;
+}
+
 export interface MobileScanResultPanelProps {
+  gameFoilTypes?: string[] | null;
   entry: SessionScanEntry;
   canRetry: boolean;
   canChange: boolean;
@@ -963,6 +1036,7 @@ export interface ScannerChromeContext {
   onEmergencyStop: () => void;
   onResetAfterEmergencyStop: () => void;
   onStopSession: (() => void) | null;
+  scansIntoPile: boolean;
   handScan: boolean;
   handScanActive: boolean;
   lastRoutedBin: LastRoutedBin | null;
@@ -1285,6 +1359,7 @@ export interface CardScannerOptions
   scanRegion?: ScanRegion;
   autoCapture?: boolean;
   skipDuplicateCheck?: boolean;
+  pileScope?: ScanPileScope | null;
 }
 
 export interface RouteCardToBinParams {
@@ -1514,6 +1589,7 @@ export interface ScanSaveOptions {
   deviceGuid?: string;
   orgId?: string | null;
   isRetry?: boolean;
+  storageLocationGuid?: string;
 }
 
 export type CardSaveResult = Result<ScannedCard> & {
@@ -1521,6 +1597,7 @@ export type CardSaveResult = Result<ScannedCard> & {
   sorterLimitReached?: boolean;
   binLimitReached?: boolean;
   binNumber?: number;
+  storageLocationUnavailable?: boolean;
 };
 
 export type UnmatchedSaveResult = Result<UnmatchedCard> & {
@@ -1536,6 +1613,7 @@ interface ScanSaveTarget {
 
 export interface CardScanSave extends ScanSaveTarget {
   record: ScannedCard;
+  storageLocationGuid?: string;
 }
 
 export interface UnmatchedScanSave extends ScanSaveTarget {
@@ -1607,6 +1685,37 @@ export interface MobileCameraSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   chrome: ScannerChromeContext;
+}
+
+export interface MobileScanOptionSheetOption {
+  value: string;
+  label: string;
+  description?: string;
+  leading?: ReactNode;
+}
+
+export interface MobileScanOptionSheetProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description?: string;
+  options: MobileScanOptionSheetOption[];
+  selectedValue?: string | null;
+  emptyText?: string;
+  onSelect: (value: string) => void;
+  footer?: ReactNode;
+}
+
+export interface MobileScanPileTargetSheetProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  scanPile: ScanPileState;
+  onOpenPile: () => void;
+}
+
+export interface MobileScanPileBarProps {
+  count: number;
+  onOpen: () => void;
 }
 
 export interface MobileCollectionSheetProps {

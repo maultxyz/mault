@@ -45,5 +45,5 @@ export function scanPanelAlternatives<TCard extends Pick<PlayingCard, "id" | "la
 }
 
 export function canFixScanInPlace(saveState: ScanSessionSummaryEntry["saveState"]): boolean {
-  return saveState === "saved";
+  return saveState === "saved" || saveState === "inPile";
 }

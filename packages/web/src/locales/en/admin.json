@@ -1186,6 +1186,10 @@
       "sortersPage": {
         "name": "Sorters page",
         "description": "The Sorters page puts sorters that need you first, with what to do, shows each sorter's preset, run count, speed and nearly full bins, lists unconnected sorters compactly with Connect, and adds a Sorters sidebar entry. Machines lists sorters needing you first too."
+      },
+      "scanPile": {
+        "name": "Phone scan pile",
+        "description": "On phones (the mobile app and mobile web): hand scans with no sorter go into a pile kept on the phone instead of a collection. The scan screen picks a game and language, and when the user is done they file the pile into a collection (one per language) and an optional storage location."
       }
     }
   },

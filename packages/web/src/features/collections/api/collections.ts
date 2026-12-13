@@ -169,12 +169,12 @@ function scanSaveHeaders(orgId: string | null | undefined): Record<string, strin
 export async function addCollectionCard(
   guid: string,
   record: ScannedCard,
-  { deviceGuid, orgId, isRetry }: ScanSaveOptions,
+  { deviceGuid, orgId, isRetry, storageLocationGuid }: ScanSaveOptions,
 ): Promise<CardSaveResult> {
   const { res } = await fetchWithAuthRetry(`/api/collections/${guid}/cards`, {
     method: "POST",
     headers: scanSaveHeaders(orgId),
-    body: JSON.stringify(buildScanSaveRequest(record, { deviceGuid, isRetry })),
+    body: JSON.stringify(buildScanSaveRequest(record, { deviceGuid, isRetry, storageLocationGuid })),
     signal: AbortSignal.timeout(SCAN_SAVE_REQUEST_TIMEOUT_MS),
   });
   await handleForbidden(res);
