@@ -438,6 +438,7 @@ Install, updates and privileges:
 ### Trades
 
 - Offers only on trade links. The guest is `X-Guest-Key` (stored hashed); wanted cards are snapshotted at send. Optional bearer via `optionalVerifiedUserId` (invalid means anonymous, never 401).
+- A row made while signed in (`guest_user_id` set) belongs to that account, not the browser: public link lists and guest cancels go through `ownedByGuestSql`, so the guest key alone only reaches anonymous rows. The guest key still drives per-guest limits and blocks.
 - Guest moderation (flag `guestModeration`, App Store guideline 1.2): owners report or block the sender of a link trade offer or reservation request (`lib/guest-moderation.ts`). Blocks live in `blocked_guests` (guest key hash or user id) and are enforced on every public offer or reservation create regardless of the flag (409, never 403). Reports snapshot the guest into platform table `content_reports` (plain `db`, no policies) because closed offers are hard-deleted; staff resolve them on the web admin Reports page.
 - Cross-org customer reads (`/trade-offers/outgoing`, `/card-reservations/mine`) use plain `db` filtered by the verified user id, guest-visible fields only, never prices.
 - Offers end `accepted`/`declined` (no soft delete). Accepting removes wanted cards via `removeTradeOfferWantedCards` (immediately, or deferred to a pick list with `removeWantedCardsWhenPicked`).

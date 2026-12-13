@@ -4,6 +4,8 @@ import {
   SHARE_LINK_GUEST_KEY_STORAGE_KEY,
   SHARE_LINK_GUEST_NAME_STORAGE_KEY,
 } from "@/lib/constants/share-links";
+import { getAuthSession } from "@/lib/auth/session";
+import { SHARE_LINK_GUEST_KEY_HEADER } from "@magic-vault/shared";
 
 let sessionGuestKey: string | null = null;
 
@@ -23,6 +25,14 @@ export function shareLinkGuestKey(): string {
     sessionGuestKey ??= newGuestKey();
     return sessionGuestKey;
   }
+}
+
+export async function guestRequestHeaders(): Promise<Record<string, string>> {
+  const session = await getAuthSession().catch(() => null);
+  return {
+    [SHARE_LINK_GUEST_KEY_HEADER]: shareLinkGuestKey(),
+    ...(session?.token ? { Authorization: `Bearer ${session.token}` } : {}),
+  };
 }
 
 export function rememberedGuestName(): string {

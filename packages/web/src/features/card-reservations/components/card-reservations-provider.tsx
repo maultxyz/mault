@@ -22,6 +22,7 @@ import {
   type PublicCard,
 } from "@magic-vault/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuthSession } from "@/lib/auth";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -34,7 +35,11 @@ export function CardReservationsProvider({
 }: CardReservationsProviderProps) {
   const { t } = useTranslation("cards");
   const queryClient = useQueryClient();
-  const { data } = useQuery(publicCardReservationsQueryOptions(source));
+  const { data: session, isPending: isSessionPending } = useAuthSession();
+  const { data } = useQuery({
+    ...publicCardReservationsQueryOptions(source, session?.user?.id ?? null),
+    enabled: !isSessionPending,
+  });
   const [cart, setCart] = useState<PublicCard[]>(() => readReservationCart(source));
   useEffect(() => saveReservationCart(source, cart), [source, cart]);
   const cancelMutation = useMutation({

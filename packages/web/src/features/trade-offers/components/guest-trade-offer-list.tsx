@@ -13,12 +13,17 @@ import {
   TRADE_OFFER_STATUS_BADGE_VARIANTS,
 } from "@/lib/constants/trade-offers";
 import type { GuestTradeOfferListProps } from "@/lib/interfaces/trade-offers";
+import { useAuthSession } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 export function GuestTradeOfferList({ link }: GuestTradeOfferListProps) {
   const { t, i18n } = useTranslation("cards");
-  const { data: offers = [] } = useQuery(guestTradeOffersQueryOptions(link));
+  const { data: session, isPending: isSessionPending } = useAuthSession();
+  const { data: offers = [] } = useQuery({
+    ...guestTradeOffersQueryOptions(link, session?.user?.id ?? null),
+    enabled: !isSessionPending,
+  });
   if (offers.length === 0) return null;
 
   return (

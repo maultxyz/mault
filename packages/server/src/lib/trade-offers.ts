@@ -57,6 +57,7 @@ import type {
 import { notHeldForPickingSql } from "./order-reservations";
 import { lockOrgCardHolds, notHeldByCardReservationsSql } from "./card-reservation-sql";
 import { uuidArraySql } from "./sql-arrays";
+import { ownedByGuestSql } from "./guest-keys";
 import { isBlockedGuest, loadBlockedGuests } from "./guest-moderation";
 import {
   TRADE_OFFER_ANONYMOUS_PENDING_PER_ORG_HOURLY_MAX,
@@ -249,15 +250,18 @@ export async function createTradeOffer(
 export async function listGuestTradeOffers(
   tx: Transaction,
   scope: TradeOfferScope,
-  guestKeyHash: string,
+  guestKeyHash: string | null,
+  guestUserId: string | null,
 ): Promise<PublicTradeOffer[]> {
+  const ownedByGuest = ownedByGuestSql(tradeOffers, guestKeyHash, guestUserId);
+  if (!ownedByGuest) return [];
   const rows = await tx
     .select()
     .from(tradeOffers)
     .where(
       and(
         eq(tradeOffers.orgId, scope.orgId),
-        eq(tradeOffers.guestKeyHash, guestKeyHash),
+        ownedByGuest,
         scopeTradeOffersSql(scope),
       ),
     )

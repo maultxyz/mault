@@ -31,13 +31,11 @@ import type { CardReservationSelection } from "../../lib/interfaces/card-reserva
 import type { ShopCatalogClaims } from "../../lib/interfaces/share-tokens";
 import { emitToOrg } from "../../lib/session-stream";
 import { shopCatalogScope } from "../../lib/share-link-scopes";
-import { optionalVerifiedUserId } from "../../lib/optional-auth";
-import { customerTokenVerifier } from "../../lib/storefront-auth";
+import { requestGuestUserId } from "./guest-user";
 import { watchCustomerOrgInBackground } from "../../lib/customer-stream";
 import { sendCreatedReservationStatusMessageInBackground } from "../../lib/customer-status-messages";
 import {
   findOrgMembership,
-  verifyHardwareClientToken,
   type AppEnv,
 } from "../../middleware/auth";
 import { isUuid } from "../collections/cards-query";
@@ -48,11 +46,11 @@ async function cancelForGuest(
   selection: CardReservationSelection | null,
 ) {
   const guestKeyHash = guestKeyHashFromHeader(c.req.header(SHARE_LINK_GUEST_KEY_HEADER));
+  const guestUserId = await requestGuestUserId(c);
   const cancelled =
-    !!guestKeyHash &&
     !!selection &&
     (await db.transaction((tx) =>
-      cancelGuestCardReservation(tx, { orgId: catalog.orgId, selection, guestKeyHash }),
+      cancelGuestCardReservation(tx, { orgId: catalog.orgId, selection, guestKeyHash, guestUserId }),
     ));
   if (!cancelled) {
     return c.json({ success: false, message: CARD_RESERVATION_NOT_FOUND_MESSAGE }, 404);
@@ -72,8 +70,9 @@ export function createPublicCardReservationsRoute(
       const catalog = await resolveCatalog(c);
       if (!catalog) return invalidLink(c);
       const guestKeyHash = guestKeyHashFromHeader(c.req.header(SHARE_LINK_GUEST_KEY_HEADER));
+      const guestUserId = await requestGuestUserId(c);
       const data = await db.transaction((tx) =>
-        listPublicCardReservations(tx, catalog, guestKeyHash),
+        listPublicCardReservations(tx, catalog, guestKeyHash, guestUserId),
       );
       return c.json({ success: true, data });
     })
@@ -91,10 +90,7 @@ export function createPublicCardReservationsRoute(
       if (!parsed.success) {
         return c.json({ success: false, message: CARD_RESERVATION_INVALID_MESSAGE }, 400);
       }
-      const guestUserId = await optionalVerifiedUserId(
-        c.req.header("Authorization"),
-        customerTokenVerifier(c, verifyHardwareClientToken),
-      );
+      const guestUserId = await requestGuestUserId(c);
       if (catalog.reservationsRequireAccount && !guestUserId) {
         return c.json({ success: false, message: CARD_RESERVATION_ACCOUNT_REQUIRED_MESSAGE }, 401);
       }

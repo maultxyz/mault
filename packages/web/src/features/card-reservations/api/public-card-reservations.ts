@@ -1,5 +1,4 @@
-import { shareLinkGuestKey } from "@/features/trade-offers/lib/guest-identity";
-import { getAuthSession } from "@/lib/auth/session";
+import { guestRequestHeaders } from "@/features/trade-offers/lib/guest-identity";
 import { API_BASE } from "@/lib/constants/api";
 import {
   PUBLIC_CARD_RESERVATIONS_QUERY_KEY,
@@ -9,7 +8,6 @@ import { guestCancelPath } from "@/features/card-reservations/lib/guest-cancel-k
 import type { GuestCardReservationCancelTarget } from "@/lib/interfaces/card-reservations";
 import type { PublicCardsSource } from "@/lib/interfaces/public-cards";
 import {
-  SHARE_LINK_GUEST_KEY_HEADER,
   type CardReservationRequest,
   type CreatedCardReservations,
   type PublicCardReservations,
@@ -31,14 +29,12 @@ async function readResult<T>(response: Response): Promise<T> {
 export const publicCardReservationsKey = (source: PublicCardsSource) =>
   [PUBLIC_CARD_RESERVATIONS_QUERY_KEY, source.basePath, source.linkParams] as const;
 
-export const publicCardReservationsQueryOptions = (source: PublicCardsSource) =>
+export const publicCardReservationsQueryOptions = (source: PublicCardsSource, accountId: string | null) =>
   queryOptions({
-    queryKey: publicCardReservationsKey(source),
+    queryKey: [...publicCardReservationsKey(source), accountId],
     queryFn: async () =>
       readResult<PublicCardReservations>(
-        await fetch(reservationsUrl(source), {
-          headers: { [SHARE_LINK_GUEST_KEY_HEADER]: shareLinkGuestKey() },
-        }),
+        await fetch(reservationsUrl(source), { headers: await guestRequestHeaders() }),
       ),
     staleTime: PUBLIC_CARD_RESERVATIONS_STALE_MS,
   });
@@ -47,15 +43,10 @@ export async function reserveCards(
   source: PublicCardsSource,
   request: CardReservationRequest,
 ): Promise<CreatedCardReservations> {
-  const session = await getAuthSession().catch(() => null);
   return readResult<CreatedCardReservations>(
     await fetch(reservationsUrl(source), {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        [SHARE_LINK_GUEST_KEY_HEADER]: shareLinkGuestKey(),
-        ...(session?.token ? { Authorization: `Bearer ${session.token}` } : {}),
-      },
+      headers: { "Content-Type": "application/json", ...(await guestRequestHeaders()) },
       body: JSON.stringify(request),
     }),
   );
@@ -68,7 +59,7 @@ export async function cancelCardReservations(
   return readResult<null>(
     await fetch(reservationsUrl(source, guestCancelPath(target)), {
       method: "DELETE",
-      headers: { [SHARE_LINK_GUEST_KEY_HEADER]: shareLinkGuestKey() },
+      headers: await guestRequestHeaders(),
     }),
   );
 }

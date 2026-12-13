@@ -66,6 +66,7 @@ import { loadCardSellPrices } from "./card-pricing";
 import { findPublicCardRowIds } from "./public-card-browse";
 import { lockOrgCardHolds } from "./card-reservation-sql";
 import { integerArraySql, uuidArraySql } from "./sql-arrays";
+import { ownedByGuestSql } from "./guest-keys";
 import { isBlockedGuest, loadBlockedGuests } from "./guest-moderation";
 import { loadCurrentWantedCards, storedCardPrice } from "./trade-offers";
 
@@ -287,6 +288,7 @@ export async function listPublicCardReservations(
   tx: Transaction,
   catalog: ShopCatalogClaims,
   guestKeyHash: string | null,
+  guestUserId: string | null,
 ): Promise<PublicCardReservations> {
   await settleCardReservations(tx, catalog.orgId);
   const queues = cardReservationQueuesByCard(await loadActiveCardReservationRows(tx, catalog.orgId));
@@ -304,7 +306,8 @@ export async function listPublicCardReservations(
                 OR ${collectionCards.locationId} = ANY(${integerArraySql(catalog.storageLocationIds)}))`,
             ),
           );
-  const mineRows = guestKeyHash
+  const ownedByGuest = ownedByGuestSql(cardReservations, guestKeyHash, guestUserId);
+  const mineRows = ownedByGuest
     ? await tx
         .select({ reservation: cardReservations, scanId: collectionCards.guid })
         .from(cardReservations)
@@ -313,7 +316,7 @@ export async function listPublicCardReservations(
           and(
             eq(cardReservations.orgId, catalog.orgId),
             eq(cardReservations.shopCatalogId, catalog.catalogId),
-            eq(cardReservations.guestKeyHash, guestKeyHash),
+            ownedByGuest,
           ),
         )
         .orderBy(desc(cardReservations.createdAt), desc(cardReservations.id))
@@ -339,6 +342,8 @@ export async function cancelGuestCardReservation(
   tx: Transaction,
   input: CancelGuestCardReservationInput,
 ): Promise<boolean> {
+  const ownedByGuest = ownedByGuestSql(cardReservations, input.guestKeyHash, input.guestUserId);
+  if (!ownedByGuest) return false;
   await lockOrgCardHolds(tx, input.orgId);
   const now = new Date();
   const cancelled = await tx
@@ -348,7 +353,7 @@ export async function cancelGuestCardReservation(
       and(
         isActiveReservation(input.orgId),
         selectedReservationSql(input.selection),
-        eq(cardReservations.guestKeyHash, input.guestKeyHash),
+        ownedByGuest,
       ),
     )
     .returning({ id: cardReservations.id });
