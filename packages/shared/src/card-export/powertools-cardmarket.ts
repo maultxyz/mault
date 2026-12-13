@@ -37,6 +37,7 @@ export const powertoolsCardmarketAdapter: ExportAdapter = {
   label: "TCG Powertools",
   filenameSlug: "tcg-powertools",
   groupBy: "card-foil",
+  splitsRowsByStorageStack: true,
   games: POWERTOOLS_CARDMARKET_GAME_KEYS,
   headers: () => [
     "cardmarketId",
@@ -50,6 +51,7 @@ export const powertoolsCardmarketAdapter: ExportAdapter = {
     "comment",
     "finishType",
     "buyPrice",
+    "location",
   ],
   row: (entry) => [
     cardmarketId(entry),
@@ -63,5 +65,6 @@ export const powertoolsCardmarketAdapter: ExportAdapter = {
     "",
     entry.isFoil ? FOIL_FINISH_TYPE : REGULAR_FINISH_TYPE,
     "",
+    csvEscape(entry.storageStack ?? ""),
   ],
 };
