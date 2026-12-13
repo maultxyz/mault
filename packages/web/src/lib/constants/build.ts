@@ -550,16 +550,9 @@ export const isPiBoard = (board: BoardType): boolean =>
   board === "raspberry-pi" || board === "orange-pi-zero4";
 
 export const FEEDER_CALIBRATION_TIP_STEP_KEYS = [
-  "removeShim",
-  "openGap",
-  "placeCards",
-  "findContact",
-  "replaceShim",
-  "loadCards",
-  "testFeed",
-  "backOff",
-  "testMore",
-  "repeat",
+  "lockTopRoller",
+  "setSpringScrew",
+  "setFastSpeed",
 ] as const;
 
 export const MODULE_CALIBRATION_STARTING_VALUES: readonly CalibrationStartingValueGroup[] = [

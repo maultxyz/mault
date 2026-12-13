@@ -705,16 +705,9 @@
             "tip": {
               "title": "Obtenir une meilleure calibration",
               "steps": {
-                "removeShim": "Retire la cale arrière si tu en as une.",
-                "openGap": "Tourne la vis dans le sens horaire jusqu'à ce que deux cartes passent facilement.",
-                "placeCards": "Place 2 cartes entre le rouleau du chargeur et le rouleau supérieur, bien à plat sur la trémie.",
-                "findContact": "Fais aller et venir la carte du dessus tout en tournant la vis dans le sens antihoraire, jusqu'à ce que la carte du dessus fasse tourner le rouleau supérieur.",
-                "replaceShim": "Remets la cale arrière.",
-                "loadCards": "Charge quelques cartes.",
-                "testFeed": "Teste l'alimentation.",
-                "backOff": "Si plus d'une carte sort, tourne la vis d'1/8 de tour dans le sens antihoraire.",
-                "testMore": "Teste 5 à 10 cartes.",
-                "repeat": "Si plus d'une carte sort encore, reprends à l'étape 6 autant de fois que nécessaire."
+                "lockTopRoller": "Serre le rouleau supérieur jusqu'à ce qu'il ne tourne plus. Il doit rester immobile pendant que les cartes glissent dessous.",
+                "setSpringScrew": "Tourne la vis du ressort jusqu'à ce qu'une seule carte glisse sans résistance, mais que deux cartes empilées ne passent pas.",
+                "setFastSpeed": "Règle une vitesse d'alimentation élevée. Chaque carte doit sortir d'un seul coup sec, comme une nappe tirée d'un geste vif sous une table dressée."
               }
             }
           },
