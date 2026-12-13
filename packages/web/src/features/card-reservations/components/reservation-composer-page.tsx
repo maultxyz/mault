@@ -1,3 +1,4 @@
+import { useAccountGuestDetails } from "@/features/public-cards/api/use-account-guest-details";
 import { MissingPrice } from "@/components/missing-price";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
@@ -73,6 +74,7 @@ export function ReservationComposerPage({
       guestNote: "",
     },
   });
+  useAccountGuestDetails(form);
   const { errors, isSubmitting } = form.formState;
   const cart = reservations?.cart ?? [];
   const holdDays = reservations?.holdDays ?? 0;

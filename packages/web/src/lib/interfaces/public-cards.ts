@@ -147,3 +147,8 @@ export interface WatchDisplayCardProps {
   entry: PublicCard;
   showsPrices: boolean;
 }
+
+export interface GuestDetailsFormValues {
+  guestName: string;
+  guestContact: string;
+}
