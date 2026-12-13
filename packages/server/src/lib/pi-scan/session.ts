@@ -49,7 +49,8 @@ import {
   scanPrintingMarkGrids,
   detectPlayPokemonStamp,
   detectPrintedLanguageCode,
-  detectPrintedFoilMarkerRgba,
+  contourToPoints,
+  detectPrintedFoilMarkerOnCard,
   PRINTED_FOIL_MARKER_BANDS_BY_GAME_KEY,
   dewarpRgba,
   getDefaultCardDewarpContour,
@@ -436,6 +437,7 @@ async function searchOrientation(
       orientation,
       result,
       embedding: embeddings.embedding,
+      printingMarks: { printingMarkGrids, printedLanguageCode, playPokemonStamp },
     };
   });
 }
@@ -504,8 +506,10 @@ async function matchFrame(
       : piScopeForMatchedGame(context, best.result.data?.[0]?.gameKey)?.gameKey;
     const printedFoilMarker =
       corners.contour && markerGameKey && PRINTED_FOIL_MARKER_BANDS_BY_GAME_KEY[markerGameKey]
-        ? detectPrintedFoilMarkerRgba(
-            orientedOcrCrop(source, corners.contour, best.orientation),
+        ? detectPrintedFoilMarkerOnCard(
+            source,
+            contourToPoints(corners.contour),
+            best.orientation,
             markerGameKey,
           )
         : null;
@@ -570,6 +574,7 @@ async function matchFrame(
           ).toString("base64"),
           embedding: candidate.embedding,
           preferredSetCodes: session.preferredSetCodes,
+          ...(scope.gameKey === context.gameKey ? candidate.printingMarks : {}),
         });
         if (!result) return null;
         return {

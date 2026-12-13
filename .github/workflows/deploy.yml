@@ -1,25 +1,19 @@
 name: Release
 
 on:
-  # Nightly at 19:17 America/Chicago, off the top of the hour since GitHub
-  # delays or drops scheduled runs when load peaks at :00. Cron is UTC-only,
-  # so both offsets are scheduled and "Compute deploy flag" keeps only the one
-  # matching the current CDT/CST offset. Scheduled runs always use the default branch (master), and
-  # only deploy when something changed since the last release tag.
-  # Dev deploys are manual only (dispatch on dev, or a dev Firmware Release):
+  # Manual only: dispatch it on master to release, and it only deploys when
+  # something changed since the last release tag (or with force).
+  # Dev deploys are manual too (dispatch on dev, or a dev Firmware Release):
   # no release commit or tag, and images move the :dev tag rather than :latest.
-  schedule:
-    - cron: "17 0 * * *"
-    - cron: "17 1 * * *"
   workflow_dispatch:
     inputs:
       bump:
-        description: Version bump (master only; scheduled runs and dev deploys bump the patch)
+        description: Version bump (master only; dev deploys bump the patch)
         type: choice
         options: [patch, minor, major]
         default: patch
       target:
-        description: What to deploy. Anything but everything skips the release commit and tag, so the nightly run still sees the rest as pending.
+        description: What to deploy. Anything but everything skips the release commit and tag, so the next release still sees the rest as pending.
         type: choice
         options: [everything, web-and-server, bot, api-docs, shortener]
         default: everything
@@ -56,7 +50,7 @@ env:
 # With deploy_to_coolify off the run is still a full release for self-hosters
 # (bump, commit, tag, channel tags), but nothing is sent to Coolify and no
 # migrations run. The release tag then marks that work as released, so the
-# nightly run won't deploy it: run a forced deploy to bring the hosted app up
+# next release won't deploy it: run a forced deploy to bring the hosted app up
 # (that runs the migrations). Until then a manual redeploy in Coolify would
 # pull the new images onto the old schema.
 jobs:
@@ -105,7 +99,7 @@ jobs:
       # A rollback deploys a release tag's code under that tag's version. The
       # images were pushed as :v<version> when the tag was released, so they
       # are reused; only the channel tags and Coolify move. Nothing is
-      # committed or tagged, so the next nightly run still sees nothing
+      # committed or tagged, so the next release still sees nothing
       # pending and the rollback stays until new work lands or you deploy.
       - name: Resolve rollback
         id: rollback
@@ -233,16 +227,8 @@ jobs:
         id: deploy
         run: |
           echo "coolify=${{ (github.event_name == 'workflow_dispatch' && inputs.deploy_to_coolify == false) && 'false' || 'true' }}" >> "$GITHUB_OUTPUT"
-          if [ "$(TZ=America/Chicago date +%Z)" = "CDT" ]; then
-            EXPECTED_CRON="17 0 * * *"
-          else
-            EXPECTED_CRON="17 1 * * *"
-          fi
           if [ "${{ steps.targets.outputs.any }}" != "true" ]; then
             echo "Skipping: nothing to deploy"
-            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" != "$EXPECTED_CRON" ]; then
-            echo "Skipping: ${{ github.event.schedule }} is not 19:17 America/Chicago today"
             echo "should_deploy=false" >> "$GITHUB_OUTPUT"
           else
             echo "should_deploy=true" >> "$GITHUB_OUTPUT"
@@ -255,10 +241,8 @@ jobs:
             TITLE="Rollback to ${{ inputs.rollback_tag }}"
           elif [ "$IS_DEV" = "true" ]; then
             TITLE="Dev deploy"
-          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TITLE="Manual deploy"
           else
-            TITLE="Nightly deploy (${{ steps.changes.outputs.count }} commits)"
+            TITLE="Manual deploy"
           fi
           if [ "${{ steps.targets.outputs.partial }}" = "true" ]; then
             TITLE="$TITLE (${{ steps.targets.outputs.labels }})"
@@ -285,7 +269,7 @@ jobs:
       # version; the changed files travel to the later stages as the
       # release-overlay artifact. Nothing is committed or tagged until every
       # image is pushed, so a failed build never leaves a tag behind that makes
-      # the next nightly run think nothing is pending. Dev builds keep the
+      # the next release think nothing is pending. Dev builds keep the
       # current version with a -dev.<sha> suffix, so the web app's version
       # check and the wait step below still see each dev deploy as a new version.
       - name: Compute app version

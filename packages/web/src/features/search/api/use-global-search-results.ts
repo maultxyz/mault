@@ -19,10 +19,14 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
-export function useGlobalSearchResults(search: string, isSearchOpen: boolean, requestedGameKey: string | null) {
+export function useGlobalSearchResults(
+  search: string,
+  isSearchOpen: boolean,
+  requestedGameKey: string | null | undefined,
+) {
   const { t } = useTranslation("settings");
   const { activeOrg } = useOrg();
-  const { collections } = useCollections();
+  const { collections, activeCollection } = useCollections();
   const settingsSections = useSettingsSections();
   const query = search.trim();
   const debouncedQuery = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
@@ -31,7 +35,7 @@ export function useGlobalSearchResults(search: string, isSearchOpen: boolean, re
   const isWaitingForDebounce = query.length >= GLOBAL_SEARCH_MIN_QUERY_LENGTH && query !== debouncedQuery;
 
   const { catalogGames: availableGames } = useCatalogGames();
-  const selectedGameKey = selectedGlobalSearchGameKey(availableGames, requestedGameKey);
+  const selectedGameKey = selectedGlobalSearchGameKey(availableGames, requestedGameKey, activeCollection?.game?.key);
   const catalogGames = useMemo(
     () => globalSearchGamesFor(availableGames, selectedGameKey),
     [availableGames, selectedGameKey],

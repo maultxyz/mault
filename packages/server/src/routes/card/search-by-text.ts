@@ -12,8 +12,8 @@ import {
 import { isOcrEnabledForOrg } from "../../lib/card-search/org-ocr-setting";
 import {
   resolveCollectionSortsByGame,
-  resolveGameKeyAndLang,
 } from "../../lib/card-search/resolve";
+import { resolveScanMatchScope } from "../../lib/card-search/scan-match-scope";
 import { MILO_EMBEDDING_DIM } from "../../lib/constants/card-search";
 import { OcrBusyError } from "../../lib/ocr";
 import { GAME_ONLY_TEXT_SEARCH_MESSAGE } from "../../lib/constants/card-search";
@@ -31,9 +31,11 @@ import {
   findCardMatches,
   findCardMatchesByOcr,
   parseClientOcrReadouts,
+  parseClientPrintingMarks,
   parsePreferredSetCodes,
   parseEmbeddingField,
 } from "./shared";
+import { clientDoesVisionWork } from "../../lib/vision-work";
 export const searchByTextRoute = new Hono<AppEnv>().post(
   "/by-text",
   requireAuth,
@@ -59,10 +61,7 @@ export const searchByTextRoute = new Hono<AppEnv>().post(
     if (await resolveCollectionSortsByGame(c.get("jwtClaims"), collectionGuid)) {
       return c.json({ success: false, message: GAME_ONLY_TEXT_SEARCH_MESSAGE });
     }
-    const collectionScope = await resolveGameKeyAndLang(
-      c.get("jwtClaims"),
-      collectionGuid,
-    );
+    const collectionScope = await resolveScanMatchScope(c.get("jwtClaims"), collectionGuid, body);
     if (!collectionScope) {
       return c.json(
         { success: false, message: "No game configured for this collection." },
@@ -110,10 +109,11 @@ export const searchByTextRoute = new Hono<AppEnv>().post(
     const clientOcrReadouts = parseClientOcrReadouts(body, gameKey);
     const usesClientOcrReadouts =
       !!clientOcrReadouts &&
-      isFeatureEnabled("desktopLocalOcr", {
-        orgId: c.get("orgId"),
-        isStaff: await isPlatformStaff(c.get("userId")),
-      });
+      (clientDoesVisionWork("ocr") ||
+        isFeatureEnabled("desktopLocalOcr", {
+          orgId: c.get("orgId"),
+          isStaff: await isPlatformStaff(c.get("userId")),
+        }));
 
     try {
       const result = await findCardMatchesByOcr(
@@ -125,6 +125,7 @@ export const searchByTextRoute = new Hono<AppEnv>().post(
           preferredSetCodes: parsePreferredSetCodes(body),
           refusesWhenOcrIsBusy: true,
           clientOcrReadouts: usesClientOcrReadouts ? clientOcrReadouts : null,
+          ...parseClientPrintingMarks(body, gameKey),
         },
       );
       const { readout } = result.ocr;

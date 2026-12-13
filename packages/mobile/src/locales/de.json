@@ -479,6 +479,14 @@
         "totalScans": "Meiste Karten",
         "cardsPerHour": "Karten pro Stunde"
       },
+      "periods": {
+        "label": "Zeitraum",
+        "allTime": "Gesamt",
+        "week": "Letzte Woche",
+        "month": "Letzter Monat",
+        "year": "Letztes Jahr"
+      },
+      "updatedDaily": "Die Ranglisten werden einmal am Tag aktualisiert.",
       "error": "Die Bestenliste konnte nicht geladen werden. Versuch es gleich noch einmal.",
       "rank": "#{{rank}}",
       "you": "Du",
@@ -1066,6 +1074,7 @@
     "panel": {
       "fix": "Korrigieren",
       "fixHint": "Zeigt ähnliche Treffer oder öffnet die Karte zum Korrigieren",
+      "openCardHint": "Öffnet die Kartendetails",
       "undo": "Rückgängig",
       "undoHint": "Entfernt diesen Scan aus der Sammlung",
       "unmatchedTitle": "Nicht erkannt",
@@ -1089,7 +1098,8 @@
         "queued": "Wartet auf Upload",
         "failed": "Speichern fehlgeschlagen",
         "notSaved": "Nicht gespeichert",
-        "removed": "Entfernt"
+        "removed": "Entfernt",
+        "inPile": "Im Stapel"
       }
     },
     "sessionBar": {
@@ -4502,7 +4512,8 @@
     },
     "showInGrid": "Im Kartenraster anzeigen",
     "showInGridDescription": "Nicht erkannte Scans erscheinen mit rotem Rahmen zwischen deinen Karten. Gilt für alle in dieser Organisation.",
-    "showInGridFailed": "Die Einstellung konnte nicht gespeichert werden"
+    "showInGridFailed": "Die Einstellung konnte nicht gespeichert werden",
+    "selectAction": "Auswählen"
   },
   "matchValidations": {
     "ocrFallback": "{{field}} (Ausweichbereich)",
@@ -5725,7 +5736,13 @@
       "count_other": "{{count}} Drucke",
       "selected": "Druck {{printing}} wird angezeigt",
       "loadFailed": "Die anderen Drucke konnten nicht geladen werden.",
-      "showMore": "Weitere Drucke anzeigen"
+      "showMore": "Weitere Drucke anzeigen",
+      "finishPrice": "{{finish}} {{price}}",
+      "nonFoil": "Nicht-Foil",
+      "setFilter": "Set",
+      "allSets": "Alle Sets",
+      "setOption_one": "{{set}} ({{code}}), {{count}} Druck",
+      "setOption_other": "{{set}} ({{code}}), {{count}} Drucke"
     },
     "inBin": "In Sortierfach {{bin}}"
   },
@@ -7225,5 +7242,59 @@
     "halloween": "Halloween",
     "thanksgiving": "Thanksgiving",
     "christmas": "Weihnachten"
+  },
+  "scanPile": {
+    "title": "Stapel",
+    "cardDetails": "Kartendetails",
+    "chip": "{{game}}-Stapel",
+    "barCards_one": "Stapel: {{count}} Karte",
+    "barCards_other": "Stapel: {{count}} Karten",
+    "openHint": "Öffnet den Stapel, um ihn in einer Sammlung abzulegen",
+    "game": "Spiel",
+    "chooseGame": "Spiel wählen",
+    "language": "Sprache",
+    "languageDescription": "Wähle die Sprache der Karten, die du scannst, oder Alle Sprachen, um jede Sprache zu erkennen.",
+    "allLanguages": "Alle Sprachen",
+    "allLanguagesBadge": "Alle Sprachen",
+    "summary_one": "{{count}} Karte",
+    "summary_other": "{{count}} Karten",
+    "summaryWithValue_one": "{{count}} Karte · {{value}}",
+    "summaryWithValue_other": "{{count}} Karten · {{value}}",
+    "emptyTitle": "Dein Stapel ist leer",
+    "emptyDescription": "Karten, die du von Hand scannst, landen hier. Wenn du fertig bist, legst du sie in einer Sammlung ab.",
+    "cardsHeading_one": "{{count}} Karte im Stapel",
+    "cardsHeading_other": "{{count}} Karten im Stapel",
+    "groupTitle_one": "{{game}} · {{language}} ({{count}} Karte)",
+    "groupTitle_other": "{{game}} · {{language}} ({{count}} Karten)",
+    "chooseCollection": "Sammlung wählen",
+    "noMatchingCollections": "Noch keine Sammlung für dieses Spiel und diese Sprache.",
+    "newCollectionFor": "Neue Sammlung ({{language}})",
+    "newCollectionName": "{{game}} {{language}}",
+    "severalGroupsTitle_one": "Dieser Stapel enthält Karten in {{count}} Sprache",
+    "severalGroupsTitle_other": "Dieser Stapel enthält Karten in {{count}} Sprachen",
+    "severalGroupsDescription": "Wähle für jede Sprache eine Sammlung. Gibt es noch keine, erstelle sie aus der Liste.",
+    "file_one": "{{count}} Karte ablegen",
+    "file_other": "{{count}} Karten ablegen",
+    "filingProgress": "{{filed}} von {{total}} abgelegt",
+    "filed_one": "{{count}} Karte abgelegt",
+    "filed_other": "{{count}} Karten abgelegt",
+    "filedPartialTitle_one": "{{count}} Karte abgelegt",
+    "filedPartialTitle_other": "{{count}} Karten abgelegt",
+    "stopReasons": {
+      "scanLimit": "Du hast das heutige Scanlimit erreicht. Die restlichen Karten bleiben im Stapel.",
+      "locked": "Jemand anderes scannt gerade in diese Sammlung. Die restlichen Karten bleiben im Stapel, versuche es später noch einmal.",
+      "storageUnavailable": "Dieser Lagerort kann nicht verwendet werden. Wähle einen anderen und versuche es noch einmal.",
+      "collectionUnavailable": "Wähle für jede Sprache eine Sammlung und versuche es dann noch einmal.",
+      "failed": "Einige Karten konnten nicht abgelegt werden. Sie bleiben im Stapel, versuche es noch einmal."
+    },
+    "removed": "{{name}} aus dem Stapel entfernt",
+    "undo": "Rückgängig",
+    "remove": "Aus dem Stapel entfernen",
+    "swapDescription": "Wähle die richtige Karte oder entferne sie aus dem Stapel.",
+    "noAlternatives": "Keine weiteren Treffer für diese Karte.",
+    "addBatchCards_one": "{{count}} Karte zum Stapel hinzufügen",
+    "addBatchCards_other": "{{count}} Karten zum Stapel hinzufügen",
+    "addedFromBatch_one": "{{count}} Karte zum Stapel hinzugefügt",
+    "addedFromBatch_other": "{{count}} Karten zum Stapel hinzugefügt"
   }
 }

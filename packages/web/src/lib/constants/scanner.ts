@@ -33,6 +33,7 @@ import {
   IconCloudOff,
   IconInfoCircle,
   IconTrash,
+  IconCards,
   IconUpload,
   IconArrowBarToDown,
   IconBolt,
@@ -234,6 +235,11 @@ export const SCANNER_CONTROL_QR_MAX_DIMENSION = 1024;
 export const PENDING_SCAN_SAVES_DB_NAME = "magic-vault-pending-scan-saves";
 export const PENDING_SCAN_SAVES_STORE_NAME = "saves";
 export const PENDING_SCAN_SAVES_DB_VERSION = 1;
+export const SCAN_PILE_DB_NAME = "magic-vault-scan-pile";
+export const SCAN_PILE_STORE_NAME = "piles";
+export const SCAN_PILE_DB_VERSION = 1;
+export const SCAN_PILE_FILING_CHOICES_STORAGE_KEY = "mault.scan-pile-filing-choices";
+export const NO_STORAGE_LOCATION_OPTION_VALUE = "none";
 export const PENDING_SCAN_SAVES_TOAST_ID = "pending-scan-saves";
 
 export const SCAN_REGION_MASK_FILL = "rgb(0 0 0 / 0.4)";
@@ -251,6 +257,7 @@ export const MOBILE_SCAN_RESULT_CHIP_CLASS =
   "pointer-events-auto flex min-h-11 items-center gap-2 rounded-lg bg-black/55 px-3 py-1.5 text-white backdrop-blur-md active:bg-black/70";
 export const MOBILE_SCAN_PANEL_CLASS =
   "pointer-events-auto rounded-xl bg-black/60 p-3 text-white backdrop-blur-md";
+export const MOBILE_SCAN_PANEL_ROW_CLASS = "flex touch-pan-y items-center gap-3 select-none";
 export const SWIPE_TO_DISMISS_ACTIVATION_PX = 16;
 export const SWIPE_TO_DISMISS_DISTANCE_PX = 96;
 
@@ -480,4 +487,5 @@ export const SCAN_SAVE_STATE_ICONS = {
   failed: IconCircleX,
   notSaved: IconInfoCircle,
   removed: IconTrash,
+  inPile: IconCards,
 } as const satisfies Record<ScanSaveState, Icon>;

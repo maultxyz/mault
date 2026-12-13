@@ -53,6 +53,7 @@ import type {
   VideoPreviewLoop,
 } from "@/lib/interfaces/scanner";
 import {
+  CARD_SEARCH_ALL_LANGUAGES,
   DEFAULT_CAPTURE_SETTLE_DELAY_MS,
   DEFAULT_CHECK_BOTH_ORIENTATIONS,
   DEFAULT_MATCHES_NEEDED,
@@ -124,6 +125,7 @@ export function useCardScanner({
   scanRegion: scanRegionProp,
   autoCapture = false,
   skipDuplicateCheck = false,
+  pileScope = null,
 }: CardScannerOptions = {}) {
   const { t } = useTranslation("scanner");
   const {
@@ -219,7 +221,9 @@ export function useCardScanner({
   preferredFoilTypeRef.current = preferredFoilType;
 
   const gameKeyRef = useRef<string | undefined>(undefined);
-  gameKeyRef.current = activeCollection?.game?.key;
+  gameKeyRef.current = pileScope ? pileScope.gameKey : activeCollection?.game?.key;
+  const pileScopeRef = useRef(pileScope);
+  pileScopeRef.current = pileScope;
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const displayCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -268,17 +272,19 @@ export function useCardScanner({
   const { data: orgSettings } = useQuery(
     orgSettingsQueryOptions(activeOrg?.id),
   );
+  const scanGameKey = pileScope ? pileScope.gameKey : activeCollection?.game?.key;
   const ocrSupported =
-    !activeCollection?.sortsByGame &&
-    (OCR_REGIONS_BY_GAME_KEY[activeCollection?.game?.key ?? ""]?.length ?? 0) >
-      0;
+    (pileScope != null || !activeCollection?.sortsByGame) &&
+    (OCR_REGIONS_BY_GAME_KEY[scanGameKey ?? ""]?.length ?? 0) > 0;
   const ocrModeRef = useRef<ScanOcrMode>("off");
   ocrModeRef.current = scanOcrMode(
     orgSettings,
     ocrSupported,
     readsPrintedLanguageEveryScan(
-      activeCollection,
-      activeCollection?.game?.key,
+      pileScope
+        ? { matchAllLanguages: pileScope.lang === CARD_SEARCH_ALL_LANGUAGES }
+        : activeCollection,
+      scanGameKey,
     ),
   );
   const [hasStillPhoto, setHasStillPhoto] = useState(false);
@@ -417,7 +423,10 @@ export function useCardScanner({
               fromLiveVideo ? drawLatestVideoFrame : () => {},
               contour,
               {
-                collectionGuid: activeCollectionGuidRef.current,
+                collectionGuid: pileScopeRef.current
+                  ? undefined
+                  : activeCollectionGuidRef.current,
+                pileScope: pileScopeRef.current ?? undefined,
                 preferredSetCodes: preferredSetCodesRef.current,
                 preferredFoilType: preferredFoilTypeRef.current,
                 matchGameKeys: matchGameKeysRef.current,

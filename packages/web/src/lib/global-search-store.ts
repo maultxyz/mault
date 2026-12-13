@@ -1,8 +1,9 @@
 import type { GlobalSearchState } from "@/lib/interfaces/search";
+import { toggledGlobalSearchSections, type GlobalSearchSectionKey } from "@magic-vault/shared";
 import { useSyncExternalStore } from "react";
 
 const listeners = new Set<() => void>();
-const closedGlobalSearchState: GlobalSearchState = { isOpen: false, initialQuery: "", selectedGameKey: null };
+const closedGlobalSearchState: GlobalSearchState = { isOpen: false, initialQuery: "", selectedGameKey: undefined, collapsedSections: [] };
 let globalSearchState: GlobalSearchState = closedGlobalSearchState;
 
 function setGlobalSearchState(nextState: GlobalSearchState): void {
@@ -17,6 +18,13 @@ export function openGlobalSearch(initialQuery = ""): void {
 export function selectGlobalSearchGame(selectedGameKey: string | null): void {
   if (globalSearchState.selectedGameKey === selectedGameKey) return;
   setGlobalSearchState({ ...globalSearchState, selectedGameKey });
+}
+
+export function toggleGlobalSearchSection(section: GlobalSearchSectionKey): void {
+  setGlobalSearchState({
+    ...globalSearchState,
+    collapsedSections: toggledGlobalSearchSections(globalSearchState.collapsedSections, section),
+  });
 }
 
 export function closeGlobalSearch(): void {

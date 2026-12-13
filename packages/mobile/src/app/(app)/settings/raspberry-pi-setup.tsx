@@ -7,8 +7,9 @@ import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, Linking, View } from "react-native";
 import {
   formatPiSetupCode,
+  normalizeHostname,
   PI_SETUP_CONFIG_FILE_NAME,
-  PI_SETUP_DEFAULT_WIFI_COUNTRY,
+  piSetupWifiCountryForLocale,
   PI_SETUP_HOTSPOT_SSID_PREFIX,
   piHostSetupFormSchema,
   piHostsAddedSince,
@@ -33,11 +34,6 @@ import { formatShortDate } from "@/lib/dates";
 import { translateFormErrorMessage } from "@/lib/form-validation";
 import type { RaspberryPiSetupResult } from "@/lib/interfaces/raspberry-pis";
 
-function deviceWifiCountry(): string {
-  const region = new Intl.Locale(Intl.DateTimeFormat().resolvedOptions().locale).maximize().region;
-  return region && /^[A-Z]{2}$/.test(region) ? region : PI_SETUP_DEFAULT_WIFI_COUNTRY;
-}
-
 export default function SetupRaspberryPiScreen() {
   const { t } = useTranslation();
   const colors = useTheme();
@@ -47,7 +43,12 @@ export default function SetupRaspberryPiScreen() {
   const [copyFailed, setCopyFailed] = useState(false);
   const form = useForm<PiHostSetupFormInput, unknown, PiHostSetupFormValues>({
     resolver: zodResolver(piHostSetupFormSchema),
-    defaultValues: { name: "", wifiName: "", wifiPassword: "", wifiCountry: deviceWifiCountry() },
+    defaultValues: {
+      name: "",
+      wifiName: "",
+      wifiPassword: "",
+      wifiCountry: piSetupWifiCountryForLocale(Intl.DateTimeFormat().resolvedOptions().locale),
+    },
   });
   const linkedHostGuid = result ? piHostsAddedSince(hosts, result.knownHostGuids)[0] : undefined;
   const linkedHost = hosts.find((host) => host.guid === linkedHostGuid) ?? null;
@@ -98,7 +99,7 @@ export default function SetupRaspberryPiScreen() {
             variant="secondary"
             icon="download"
             label={t("settings.raspberryPis.setup.downloadImage")}
-            onPress={() => void Linking.openURL(piSetupImageUrl(new URL(API_BASE).hostname))}
+            onPress={() => void Linking.openURL(piSetupImageUrl(normalizeHostname(API_BASE)))}
           />
           <Button
             variant="ghost"

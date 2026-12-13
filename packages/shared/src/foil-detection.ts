@@ -2,7 +2,7 @@ import {
   DETECTED_FOIL_TYPE_BY_GAME_KEY,
   FOIL_FINISH_LABEL,
 } from "./constants/card-export.constant";
-import { finishFamily, scanFoilType } from "./card-finishes";
+import { cardIsKnownToLackFinish, finishFamily, scanFoilType } from "./card-finishes";
 import type { CardFinish, PlayingCard } from "./interfaces/card.interface";
 import type { ScanFoilTypeInput } from "./interfaces/foil-detection.interface";
 
@@ -25,10 +25,32 @@ export function correctedScanFoilType(
   gameKey: string | null | undefined,
 ): string | null {
   const keepsFoil = !!currentFinish.isFoil && !card.hasNoFoilPrinting;
-  return scanFoilType(
-    card,
-    keepsFoil ? (currentFinish.foilType ?? detectedFoilFamily(card, [], gameKey)) : null,
-  );
+  const currentFoilType = keepsFoil
+    ? (currentFinish.foilType ?? detectedFoilFamily(card, [], gameKey))
+    : null;
+  if (
+    currentFoilType &&
+    card.foilOnlyFoilType &&
+    cardIsKnownToLackFinish(card, currentFoilType)
+  ) {
+    return card.foilOnlyFoilType;
+  }
+  return scanFoilType(card, currentFoilType);
+}
+
+export function availableCardFinishes(
+  card: PlayingCard,
+  gameKey: string | null | undefined,
+): { isFoil: boolean; foilType: string | null }[] {
+  const regular = card.foilOnlyFoilType ? [] : [{ isFoil: false, foilType: null }];
+  if (card.hasNoFoilPrinting) return regular;
+  const foilTypes = card.foilTypes?.length
+    ? card.foilTypes
+    : [correctedScanFoilType(card, { isFoil: true }, gameKey ?? card.gameKey)];
+  return [
+    ...regular,
+    ...foilTypes.flatMap((foilType) => (foilType ? [{ isFoil: true, foilType }] : [])),
+  ];
 }
 
 export function savedCardFinish(

@@ -3,6 +3,7 @@ import type { ShortLinkClicksByCode, ShortenerCustomLink, ShortenerLink } from "
 export interface StoredShortLink {
   code: string;
   targetPath: string;
+  targetOrigin: string | null;
 }
 
 export interface ShortLinkStore {

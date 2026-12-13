@@ -4,6 +4,7 @@ import {
   SYNC_VECTORIZE_CONCURRENCY_MAX,
   DEFAULT_APP_LIMITS,
   DEFAULT_DATA_SECTIONS,
+  DEFAULT_VISION_WORK_LOCATIONS,
   DEFAULT_SHARE_LINK_LENGTHS,
   MONITOR_LINK_EXPIRY_DAYS_MAX,
   MONITOR_LINK_EXPIRY_OPTIONS_MAX,
@@ -16,11 +17,12 @@ import {
 import { appSettingsToFormValues } from "@/features/admin/lib/app-settings-form";
 import { featureFlagsToFormValues } from "@/features/admin/lib/feature-flags-form";
 import type { FeatureFlagsFormValues } from "@/schemas/feature-flags.schema";
-import { defaultFeatureFlagSettings } from "@magic-vault/shared";
+import { defaultFeatureFlagSettings, FEATURE_FLAG_ROLLOUTS } from "@magic-vault/shared";
 import type { AppSettingsFormValues } from "@/schemas/app-settings.schema";
 import type {
   AppSettingsSection,
   DeletedItemTypeFilter,
+  FeatureFlagRolloutFilter,
   ShareLinkLengthOptionField,
 } from "@/lib/interfaces/admin";
 import type { PlatformDiscordChannelsFormValues } from "@/schemas/platform-discord-channels.schema";
@@ -99,11 +101,17 @@ export const FEATURE_FLAGS_QUERY_KEY = ["admin", "feature-flags"] as const;
 export const EMPTY_FEATURE_FLAGS_FORM: FeatureFlagsFormValues = featureFlagsToFormValues(
   defaultFeatureFlagSettings(),
 );
+export const ALL_FEATURE_FLAG_ROLLOUTS = "all";
+export const FEATURE_FLAG_ROLLOUT_FILTERS: FeatureFlagRolloutFilter[] = [
+  ALL_FEATURE_FLAG_ROLLOUTS,
+  ...FEATURE_FLAG_ROLLOUTS,
+];
 export const APP_SETTINGS_QUERY_KEY = ["admin", "app-settings"] as const;
 export const EMPTY_APP_SETTINGS_FORM: AppSettingsFormValues = appSettingsToFormValues({
   shareLinkLengths: DEFAULT_SHARE_LINK_LENGTHS,
   limits: DEFAULT_APP_LIMITS,
   dataSections: DEFAULT_DATA_SECTIONS,
+  visionWork: DEFAULT_VISION_WORK_LOCATIONS,
 });
 export const SHARE_LINK_LENGTH_OPTION_FIELDS: readonly ShareLinkLengthOptionField[] = [
   {
@@ -132,6 +140,7 @@ export const APP_SETTINGS_SECTION_FIELDS: Record<
   shareLinks: SHARE_LINK_LENGTH_OPTION_FIELDS.map((field) => field.name),
   limits: ["storageLocationsPerOrg"],
   dataSections: ["dataSections"],
+  visionWork: ["visionWork"],
 };
 
 export const ADMIN_SECTIONS = [

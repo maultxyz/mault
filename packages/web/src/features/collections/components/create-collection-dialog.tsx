@@ -1,4 +1,6 @@
 import {
+  CARD_SEARCH_ALL_LANGUAGES,
+  defaultCatalogLangOf,
   LANGUAGE_LABELS,
   newCollectionFormSchema,
   type NewCollectionFormValues,
@@ -40,6 +42,7 @@ export function CreateCollectionDialog({
   trigger,
   open: controlledOpen,
   onOpenChange,
+  prefill = null,
 }: CreateCollectionDialogProps) {
   const { t } = useTranslation("collections");
   const { isMutating, createCollection } = useCollections();
@@ -108,16 +111,26 @@ export function CreateCollectionDialog({
   }, [open, nameValue, nameCheck, form, t]);
 
   const resetForNewCollection = useCallback(() => {
-    const firstGame = activeGames[0];
+    const prefilledGame = prefill
+      ? activeGames.find((game) => game.key === prefill.gameKey)
+      : undefined;
+    const firstGame = prefilledGame ?? activeGames[0];
+    const matchAllLanguages =
+      !!prefilledGame && prefill?.lang === CARD_SEARCH_ALL_LANGUAGES;
     form.reset({
-      name: firstGame?.name ?? "",
+      name: prefilledGame && prefill ? prefill.name : (firstGame?.name ?? ""),
       gameGuid: firstGame?.guid ?? "",
-      lang: "",
-      matchAllLanguages: false,
+      lang:
+        prefilledGame && prefill
+          ? matchAllLanguages
+            ? defaultCatalogLangOf(prefilledGame.key)
+            : prefill.lang
+          : "",
+      matchAllLanguages,
       sortsByGame: false,
     });
-    setNameEdited(false);
-  }, [form, activeGames]);
+    setNameEdited(!!prefilledGame);
+  }, [form, activeGames, prefill]);
 
   useEffect(() => {
     if (open && !wasOpenRef.current) resetForNewCollection();

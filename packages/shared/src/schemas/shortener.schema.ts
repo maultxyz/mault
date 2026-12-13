@@ -6,6 +6,8 @@ import {
   RESERVED_SHORT_LINK_CODES,
   SHORTENER_MAX_LINKS_PER_REQUEST,
   SHORTENER_TARGET_PATH_MAX_LENGTH,
+  SHORTENER_TARGET_ORIGIN_MAX_LENGTH,
+  SHORTENER_TARGET_ORIGIN_PATTERN,
   SHORTENER_TARGET_PATH_PATTERN,
   SHORT_LINK_PATH_CODE_PATTERN,
 } from "../constants/monitor-links.constant";
@@ -59,6 +61,12 @@ export const shortenerRegisterLinksSchema = z.object({
           .string()
           .regex(SHORTENER_TARGET_PATH_PATTERN)
           .max(SHORTENER_TARGET_PATH_MAX_LENGTH),
+        targetOrigin: z
+          .string()
+          .regex(SHORTENER_TARGET_ORIGIN_PATTERN)
+          .max(SHORTENER_TARGET_ORIGIN_MAX_LENGTH)
+          .nullable()
+          .optional(),
         expiresAt: z.iso.datetime().nullable(),
       }),
     )

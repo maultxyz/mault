@@ -11,15 +11,16 @@ import {
   FOIL_NONE_VALUE,
   MOBILE_SCAN_SESSION_CHIP_CLASS,
 } from "@/lib/constants/scanner";
+import type { MobileScanSessionChipsProps } from "@/lib/interfaces/scanner";
 import { CARD_CONDITIONS, isCardCondition } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
-export function MobileScanSessionChips() {
+export function MobileScanSessionChips({ gameFoilTypes }: MobileScanSessionChipsProps) {
   const { t } = useTranslation("scanner");
   const { t: tCards } = useTranslation("cards");
   const { scanCondition, setScanCondition, forceFoilType, setForceFoilType } =
     useScannedCards();
-  const foilOptions = useFoilOptions();
+  const foilOptions = useFoilOptions(gameFoilTypes);
 
   return (
     <>

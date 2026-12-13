@@ -43,6 +43,10 @@ test("global search narrows games and collections to the selected game", () => {
   assert.deepEqual(globalSearchGamesFor([magic, pokemon], "pokemon"), [pokemon]);
   assert.equal(selectedGlobalSearchGameKey([magic, pokemon], "pokemon"), "pokemon");
   assert.equal(selectedGlobalSearchGameKey([magic], "pokemon"), null);
+  assert.equal(selectedGlobalSearchGameKey([magic, pokemon], undefined, "pokemon"), "pokemon");
+  assert.equal(selectedGlobalSearchGameKey([magic, pokemon], null, "pokemon"), null);
+  assert.equal(selectedGlobalSearchGameKey([magic], undefined, "pokemon"), null);
+  assert.equal(selectedGlobalSearchGameKey([magic, pokemon], undefined, null), null);
   assert.equal(isGlobalSearchGameSelected(null, undefined), true);
   assert.equal(isGlobalSearchGameSelected("mtg", "pokemon"), false);
 });

@@ -1,6 +1,7 @@
 import {
   OCR_REGIONS_BY_GAME_KEY,
   pickUnmatchedRetryMatch,
+  type OcrRegionReadouts,
   type OcrRegionTrace,
   type PlayingCardWithDistance,
 } from "@magic-vault/shared";
@@ -25,6 +26,7 @@ export function ocrRegionsForStoredScan(row: Pick<AdminScanRow, "gameKey">) {
 export async function readStoredScanText(
   row: AdminScanRow,
   trace?: OcrRegionTrace[],
+  clientOcrReadouts: OcrRegionReadouts | null = null,
 ): Promise<CardTextMatchResult | null> {
   const regions = ocrRegionsForStoredScan(row);
   if (!row.gameKey || !row.embedding || regions.length === 0) return null;
@@ -44,6 +46,7 @@ export async function readStoredScanText(
         lang: row.lang,
         matchAllLanguages: row.matchAllLanguages,
         embeddings: { embedding: row.embedding },
+        clientOcrReadouts,
       },
       trace,
     ),

@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { collectionViewPath } from "@/lib/constants/collections";
 import { appLocale } from "@/lib/format";
-import { MOBILE_LIST_CLASS, MOBILE_LIST_ROW_CLASS } from "@/lib/constants/nav";
-import { collectionCardPath, unmatchedCardsPath } from "@/lib/constants/scanner";
+import { MOBILE_LIST_CLASS, MOBILE_LIST_ROW_CLASS, MOBILE_SCAN_PILE_PATH } from "@/lib/constants/nav";
+import { unmatchedCardsPath } from "@/lib/constants/scanner";
+import { scannedCardDetailsPath } from "@/features/scanner/lib/scanned-card-details-path";
 import type { MobileSessionScansSheetProps } from "@/lib/interfaces/scanner";
 import { IconAlbum, IconAlertTriangle, IconScan } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
@@ -16,6 +17,7 @@ export function MobileSessionScansSheet({
   open,
   onOpenChange,
   collectionGuid,
+  catalogGameKey,
   entries,
 }: MobileSessionScansSheetProps) {
   const { t } = useTranslation("scanner");
@@ -50,9 +52,8 @@ export function MobileSessionScansSheet({
                   <Link
                     key={entry.scanId}
                     to={
-                      entry.card
-                        ? collectionCardPath(entry.collectionGuid, entry.scanId)
-                        : unmatchedCardsPath(entry.collectionGuid)
+                      scannedCardDetailsPath(entry, catalogGameKey) ??
+                      (entry.collectionGuid ? unmatchedCardsPath(entry.collectionGuid) : MOBILE_SCAN_PILE_PATH)
                     }
                     className={MOBILE_LIST_ROW_CLASS}
                   >

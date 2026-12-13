@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { SectionHeader } from "@/components/ui/section-header";
-import { cardArtSources } from "@/lib/card-art";
+import { cardTileArtSources } from "@/lib/card-art";
 import { usePrefetchCollectionCard } from "@/hooks/use-prefetch-collection-card";
 import { SPACING } from "@/lib/constants/theme";
 import type { HomeTopCardsListProps } from "@/lib/interfaces/home";
@@ -22,7 +22,7 @@ export function HomeTopCardsList({ title, cards, priceOf, action }: HomeTopCards
       />
       <ListGroup>
         {cards.map((card) => {
-          const sources = cardArtSources({
+          const sources = cardTileArtSources({
             small: absoluteUrl(card.card.image?.small),
             normal: absoluteUrl(card.card.image?.normal),
           });

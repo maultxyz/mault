@@ -35,7 +35,7 @@ function createMemoryStore(): ShortLinkStore & { links: Map<string, MemoryLink> 
       const link = links.get(code) ?? (lowered?.isCustom ? lowered : undefined);
       if (!link) return null;
       if (link.expiresAt && new Date(link.expiresAt) <= new Date()) return null;
-      return { code: link.code, targetPath: link.targetPath };
+      return { code: link.code, targetPath: link.targetPath, targetOrigin: link.targetOrigin ?? null };
     },
     async recordClick(code) {
       const link = links.get(code);
@@ -114,6 +114,33 @@ test("redirects a registered code on its own domain and under /s", async () => {
 
   const appPath = await app.request(`/s/${CODE}`);
   assert.equal(appPath.headers.get("Location"), target);
+});
+
+test("redirects a link registered with an org domain to that domain", async () => {
+  const { app } = createApp();
+  const target = "/watch/3f2b8c1e-9a4d-4e6f-8b2a-1c3d5e7f9a0b";
+  const registered = await register(app, [
+    { code: CODE, targetPath: target, targetOrigin: "https://democardshop.com", expiresAt: null },
+  ]);
+  assert.equal(registered.status, 200);
+  for (const path of [`/${CODE}`, `/s/${CODE}`]) {
+    const response = await app.request(path);
+    assert.equal(response.headers.get("Location"), `https://democardshop.com${target}`);
+  }
+  const headers = { [SHORTENER_API_SECRET_HEADER]: SECRET };
+  const found = await app.request(`${SHORTENER_INTERNAL_LINKS_PATH}/${CODE}`, { headers });
+  assert.deepEqual(await found.json(), { success: true, data: { targetPath: target } });
+});
+
+test("refuses target origins with a path or another scheme", async () => {
+  const { app, store } = createApp();
+  for (const targetOrigin of ["https://evil.example/x", "javascript:alert(1)", "https://evil.example@x"]) {
+    const response = await register(app, [
+      { code: CODE, targetPath: "/shop/x", targetOrigin, expiresAt: null },
+    ]);
+    assert.equal(response.status, 400, targetOrigin);
+  }
+  assert.equal(store.links.size, 0);
 });
 
 test("sends unknown, invalid and expired codes to the not found page", async () => {

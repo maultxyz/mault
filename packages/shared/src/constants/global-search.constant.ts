@@ -11,3 +11,4 @@ export const OWNED_CARD_SEARCH_COLLECTION_PARAM = "collectionGuid";
 export const CATALOG_SEARCH_GROUP_BY_PARAM = "groupBy";
 export const CATALOG_SEARCH_GROUP_BY_NAME = "name";
 export const CARD_PRINTINGS_PAGE_SIZE = 60;
+export const GLOBAL_SEARCH_SECTION_KEYS = ["cards", "catalog", "collections", "locations", "settings"] as const;

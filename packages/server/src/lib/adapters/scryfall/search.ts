@@ -1,10 +1,15 @@
 import type { PlayingCard } from "@magic-vault/shared";
-import type { CardSearchAdapter } from "../../interfaces/card-search";
+import type {
+  CardSearchAdapter,
+  PrintedCollectorLine,
+} from "../../interfaces/card-search";
 import {
   SCRYFALL_FACE_KEYS_UNUSED_BY_PRICING,
   SCRYFALL_FOIL_TYPES_BY_FINISH,
+  SCRYFALL_FOIL_TYPES_BY_PROMO_TYPE,
   SCRYFALL_FOIL_TYPES_BY_TCGPLAYER_VARIANT,
   SCRYFALL_KEYS_UNUSED_BY_PRICING,
+  SCRYFALL_LIST_COLLECTOR_NUMBER_PATTERN,
   SCRYFALL_LIST_SET_CODES,
 } from "../../constants/card-search";
 import { sql, type SQL } from "drizzle-orm";
@@ -14,6 +19,17 @@ import { scryfallPrintingMarkGroups } from "../../printing-marks/groups";
 import type {
   ScryfallApiCard,
 } from "../../interfaces/scryfall";
+
+export function scryfallPrintedCollectorLine(
+  setCode: string,
+  collectorNumber: string | null,
+): PrintedCollectorLine | null {
+  if (!SCRYFALL_LIST_SET_CODES.includes(setCode.toLowerCase())) return null;
+  const original = collectorNumber?.match(SCRYFALL_LIST_COLLECTOR_NUMBER_PATTERN);
+  return original
+    ? { setCode: original[1], collectorNumber: original[2] }
+    : null;
+}
 
 function withPrintedFields(raw: ScryfallApiCard): ScryfallApiCard {
   const face = raw.card_faces?.[0];
@@ -35,7 +51,14 @@ function parsePrice(value: string | null | undefined): number | null {
 
 function foilOnlyFoilTypeOf(raw: ScryfallApiCard): string | undefined {
   const finishes = raw.finishes ?? [];
-  return finishes.length === 1 ? SCRYFALL_FOIL_TYPES_BY_FINISH[finishes[0]] : undefined;
+  if (finishes.length !== 1) return undefined;
+  if (finishes[0] !== "foil") return SCRYFALL_FOIL_TYPES_BY_FINISH[finishes[0]];
+  const treatment = raw.promo_types?.find(
+    (promoType) => SCRYFALL_FOIL_TYPES_BY_PROMO_TYPE[promoType] !== undefined,
+  );
+  return treatment
+    ? SCRYFALL_FOIL_TYPES_BY_PROMO_TYPE[treatment]
+    : SCRYFALL_FOIL_TYPES_BY_FINISH.foil;
 }
 
 function textArraySql(values: string[]): SQL {
@@ -101,6 +124,7 @@ export const scryfallAdapter: CardSearchAdapter = {
   releasedAtSql: sql`data->>'released_at'`,
   printingMarkGroups: scryfallPrintingMarkGroups,
   confirmsPrintingOnlyFromCollectorLine: true,
+  printedCollectorLine: scryfallPrintedCollectorLine,
   foilPrintingVariants: scryfallFoilPrintingVariants,
   sourceListsNonFoilPrinting: (card) =>
     (card.raw as ScryfallApiCard | undefined)?.finishes?.includes("nonfoil") ?? false,

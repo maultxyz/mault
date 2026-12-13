@@ -4,7 +4,8 @@ export type ScanSaveState =
   | "queued"
   | "failed"
   | "notSaved"
-  | "removed";
+  | "removed"
+  | "inPile";
 
 export interface ScanSessionSummaryEntry {
   isMatched: boolean;

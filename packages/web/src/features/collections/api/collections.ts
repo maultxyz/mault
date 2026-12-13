@@ -31,6 +31,7 @@ import {
   type Result,
   type SetCardTagsRequest,
   type ReviewAcceptRequest,
+  type ReviewAutoCheckClientInput,
   type ReviewAutoCheckResult,
   type ReviewAcceptResult,
   type ReviewGridAttributeUpdate,
@@ -168,12 +169,12 @@ function scanSaveHeaders(orgId: string | null | undefined): Record<string, strin
 export async function addCollectionCard(
   guid: string,
   record: ScannedCard,
-  { deviceGuid, orgId, isRetry }: ScanSaveOptions,
+  { deviceGuid, orgId, isRetry, storageLocationGuid }: ScanSaveOptions,
 ): Promise<CardSaveResult> {
   const { res } = await fetchWithAuthRetry(`/api/collections/${guid}/cards`, {
     method: "POST",
     headers: scanSaveHeaders(orgId),
-    body: JSON.stringify(buildScanSaveRequest(record, { deviceGuid, isRetry })),
+    body: JSON.stringify(buildScanSaveRequest(record, { deviceGuid, isRetry, storageLocationGuid })),
     signal: AbortSignal.timeout(SCAN_SAVE_REQUEST_TIMEOUT_MS),
   });
   await handleForbidden(res);
@@ -348,10 +349,11 @@ export async function removeCollectionCard(
 export async function autoCheckCollectionReviewCards(
   guid: string,
   scanIds: string[],
+  clientInputs: ReviewAutoCheckClientInput[] = [],
 ): Promise<ReviewAutoCheckResult> {
   const result = await apiPost<Result<ReviewAutoCheckResult>>(
     `/api/collections/${guid}/cards/auto-check`,
-    { scanIds },
+    clientInputs.length > 0 ? { scanIds, clientInputs } : { scanIds },
   );
   if (!result.success || !result.data) throw new Error(result.message);
   return result.data;

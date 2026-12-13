@@ -1,0 +1,2 @@
+export const SCAN_PILE_FILING_CONCURRENCY = 4;
+export const SCAN_PILE_MAX_CARDS = 2000;

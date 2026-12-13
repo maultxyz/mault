@@ -2391,6 +2391,8 @@ export const platformAppSettings = pgTable("platform_app_settings", {
   id: text("id").primaryKey(),
   storageLocationsPerOrg: integer("storage_locations_per_org").notNull(),
   disabledDataSections: text("disabled_data_sections").array().notNull().default(sql`'{}'::text[]`),
+  embeddingWorkLocation: text("embedding_work_location").notNull().default("server"),
+  ocrWorkLocation: text("ocr_work_location").notNull().default("server"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 

@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useAppSettingsDraft } from "@/features/admin/api/use-app-settings-draft";
 import { DataSectionSwitches } from "@/features/admin/components/data-section-switches";
+import { VisionWorkLocationFields } from "@/features/admin/components/vision-work-location-fields";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { SHARE_LINK_LENGTH_OPTION_FIELDS } from "@/lib/constants/admin";
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
@@ -28,6 +29,7 @@ export function AppSettingsManager() {
   const { form, isLoading, isError, refetch, save, restoreDefaults, savedDataSections } =
     useAppSettingsDraft();
   const showsDataSectionSwitches = useFeatureFlag("dataSectionSwitches");
+  const showsVisionWorkLocations = useFeatureFlag("clientVisionWork");
   const { isDirty, isSubmitting, errors } = form.formState;
 
   if (isError) {
@@ -155,6 +157,12 @@ export function AppSettingsManager() {
           form={form}
           savedDataSections={savedDataSections}
           onRestoreDefaults={() => restoreDefaults("dataSections")}
+        />
+      )}
+      {showsVisionWorkLocations && (
+        <VisionWorkLocationFields
+          form={form}
+          onRestoreDefaults={() => restoreDefaults("visionWork")}
         />
       )}
       <SaveBar

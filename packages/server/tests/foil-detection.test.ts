@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  availableCardFinishes,
   cardFinishPricesFor,
   correctedScanFoilType,
   resolveScanFoilType,
@@ -141,6 +142,41 @@ test("correcting to a foil-only printing switches a non-foil scan to that finish
   assert.equal(correctedScanFoilType(card, { isFoil: true, foilType: "Etched" }, "mtg"), "Etched");
   const nonFoilOnly = { ...card, hasNoFoilPrinting: true } as PlayingCard;
   assert.equal(correctedScanFoilType(nonFoilOnly, { isFoil: true, foilType: "Etched" }, "mtg"), null);
+});
+
+test("correcting to a foil-only treatment printing takes its finish over one it lacks", () => {
+  const surge = { ...card, foilOnlyFoilType: "Surge" } as PlayingCard;
+  assert.equal(correctedScanFoilType(surge, { isFoil: true, foilType: "Traditional" }, "mtg"), "Surge");
+  assert.equal(correctedScanFoilType(surge, { isFoil: true }, "mtg"), "Surge");
+  assert.equal(correctedScanFoilType(surge, { isFoil: false }, "mtg"), "Surge");
+  const traditional = { ...card, foilOnlyFoilType: "Traditional" } as PlayingCard;
+  assert.equal(correctedScanFoilType(traditional, { isFoil: true, foilType: "Surge" }, "mtg"), "Traditional");
+  const holoWithReverse = {
+    ...card,
+    foilOnlyFoilType: "Holofoil",
+    foilTypes: ["Holofoil", "Reverse Holofoil"],
+  } as PlayingCard;
+  assert.equal(
+    correctedScanFoilType(holoWithReverse, { isFoil: true, foilType: "Reverse Holofoil" }, "pokemon"),
+    "Reverse Holofoil",
+  );
+});
+
+test("printing tables list every finish a printing comes in", () => {
+  assert.deepEqual(availableCardFinishes(card, "mtg"), [
+    { isFoil: false, foilType: null },
+    { isFoil: true, foilType: "Traditional" },
+  ]);
+  const surge = { ...card, foilOnlyFoilType: "Surge" } as PlayingCard;
+  assert.deepEqual(availableCardFinishes(surge, "mtg"), [{ isFoil: true, foilType: "Surge" }]);
+  const pokemon = { ...card, foilTypes: ["Holofoil", "Reverse Holofoil"] } as PlayingCard;
+  assert.deepEqual(availableCardFinishes(pokemon, "pokemon"), [
+    { isFoil: false, foilType: null },
+    { isFoil: true, foilType: "Holofoil" },
+    { isFoil: true, foilType: "Reverse Holofoil" },
+  ]);
+  const nonFoilOnly = { ...card, hasNoFoilPrinting: true } as PlayingCard;
+  assert.deepEqual(availableCardFinishes(nonFoilOnly, "mtg"), [{ isFoil: false, foilType: null }]);
 });
 
 test("search results show the finish a card will save with", () => {

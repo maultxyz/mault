@@ -3,7 +3,7 @@ import { GLOBAL_SEARCH_MAX_LOCAL_RESULTS } from "./constants/global-search.const
 import type { PlayingCard } from "./interfaces/card.interface";
 import type { Collection } from "./interfaces/collections.interface";
 import type { Game } from "./interfaces/games.interface";
-import type { CatalogGame } from "./interfaces/global-search.interface";
+import type { CatalogGame, GlobalSearchSectionKey } from "./interfaces/global-search.interface";
 
 export function normalizeGlobalSearchQuery(rawQuery: string): string {
   return rawQuery.trim().toLowerCase();
@@ -79,6 +79,20 @@ export function globalSearchGamesFor(games: CatalogGame[], selectedGameKey: stri
   return games.filter((game) => isGlobalSearchGameSelected(selectedGameKey, game.gameKey));
 }
 
-export function selectedGlobalSearchGameKey(games: CatalogGame[], requestedGameKey: string | null): string | null {
-  return requestedGameKey && games.some((game) => game.gameKey === requestedGameKey) ? requestedGameKey : null;
+export function selectedGlobalSearchGameKey(
+  games: CatalogGame[],
+  requestedGameKey: string | null | undefined,
+  currentCollectionGameKey?: string | null,
+): string | null {
+  const gameKey = requestedGameKey === undefined ? currentCollectionGameKey : requestedGameKey;
+  return gameKey && games.some((game) => game.gameKey === gameKey) ? gameKey : null;
+}
+
+export function toggledGlobalSearchSections(
+  collapsedSections: readonly GlobalSearchSectionKey[],
+  section: GlobalSearchSectionKey,
+): GlobalSearchSectionKey[] {
+  return collapsedSections.includes(section)
+    ? collapsedSections.filter((collapsedSection) => collapsedSection !== section)
+    : [...collapsedSections, section];
 }

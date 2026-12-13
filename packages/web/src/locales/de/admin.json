@@ -828,6 +828,24 @@
       }
     }
   },
+  "visionWork": {
+    "heading": "Kartenerkennung",
+    "description": "Lege fest, wo die aufwendige Kartenerkennung läuft. Client nimmt die Last von diesem Server und verlagert sie auf den Computer, der Karten prüft oder scannt. Smartphones und die mobile App überlassen diese Arbeit immer dem Server.",
+    "locations": {
+      "client": "Client",
+      "server": "Server"
+    },
+    "kinds": {
+      "embedding": {
+        "label": "Bild-Embeddings",
+        "description": "Wo die automatische Prüfung das Bild-Embedding für jedes gespeicherte Scanfoto erzeugt. Client nutzt den Browser oder die Desktop-App auf einem Computer. Beim Scannen entstehen Embeddings immer auf dem scannenden Gerät."
+      },
+      "ocr": {
+        "label": "Kartentext lesen (OCR)",
+        "description": "Wo Kartentext beim Scannen und bei der automatischen Prüfung gelesen wird. Client braucht die Mault-Desktop-App: In einem normalen Browser liest weiterhin der Server den Text."
+      }
+    }
+  },
   "featureHighlights": {
     "heading": "Neuigkeiten",
     "description": "Hinweise auf neue Funktionen, die jede Person nach der Anmeldung sieht: als Karte am Desktop und als Blatt auf Smartphones. Release-Hinweise kommen mit der App und erscheinen hier nicht.",
@@ -908,7 +926,7 @@
     "heading": "Feature-Flags",
     "description": "Neue Funktionen werden ausgeschaltet ausgeliefert. Schalte sie hier für das Team, für ausgewählte Organisationen oder für alle frei, ohne neue Version.",
     "searchPlaceholder": "Feature-Flags durchsuchen",
-    "noMatches": "Keine Feature-Flags passen zu deiner Suche.",
+    "noMatches": "Keine Feature-Flags passen zu deiner Suche und deinem Filter.",
     "readOnlyNote": "Nur Admins können Feature-Flags ändern.",
     "loadFailed": "Die Feature-Flags konnten nicht geladen werden.",
     "saved": "Feature-Flags gespeichert.",
@@ -919,6 +937,11 @@
       "staff": "Nur Team",
       "organizations": "Ausgewählte Organisationen",
       "everyone": "Alle"
+    },
+    "rolloutFilter": {
+      "label": "Feature-Flags nach Empfängern filtern",
+      "all": "Alle",
+      "option": "{{label}} ({{count}})"
     },
     "rolloutHints": {
       "off": "Niemand kann diese Funktion nutzen.",
@@ -1136,6 +1159,10 @@
         "name": "Desktop-App beim Scannen in den Infobereich schließen",
         "description": "In der Mault Desktop-App wird das Fenster beim Schließen während eines laufenden oder pausierten Scans im Infobereich (unter macOS in der Menüleiste) ausgeblendet, damit weiter sortiert wird. Das Menü dort bietet die Scanner-Steuerung, Mault anzeigen und Mault beenden."
       },
+      "clientVisionWork": {
+        "name": "Kartenerkennung auf Client oder Server",
+        "description": "Fügt der Admin-Seite App-Einstellungen (Desktop-Web) einen Abschnitt Kartenerkennung hinzu. Dort legen Admins fest, ob Bild-Embeddings und das Lesen von Kartentext auf dem Server oder auf dem arbeitenden Computer laufen. Solange dieses Flag aus ist, läuft alles wie bisher."
+      },
       "manapoolSync": {
         "name": "Mana-Pool-Uploads",
         "description": "Organisationen mit Ankauf und Verkauf können unter Einstellungen > API & Webhooks ein Mana-Pool-Verkäuferkonto verknüpfen und Magic-Karten mit dem Tag Bereit zum Einstellen hochladen, und ihre Mana-Pool-Verkäufe werden zu Picks. Zeigt außerdem den Karten-Tag Auf Mana Pool eingestellt, den Filter und die Zahlen in der Übersicht. Marktplatz-Angebote müssen ebenfalls an sein."
@@ -1159,6 +1186,14 @@
       "sortersPage": {
         "name": "Sortierer-Seite",
         "description": "Die Sortierer-Seite zeigt Sortierer, die Hilfe brauchen, zuerst und sagt, was zu tun ist, zeigt Preset, Anzahl im Lauf, Tempo und fast volle Fächer jedes Sortierers, listet nicht verbundene Sortierer kompakt mit Verbinden auf und fügt einen Eintrag Sortierer in der Seitenleiste hinzu. Auch Maschinen zeigt Sortierer, die Hilfe brauchen, zuerst."
+      },
+      "scanPile": {
+        "name": "Scan-Stapel am Handy",
+        "description": "Auf Handys (mobile App und mobiles Web): Handscans ohne Sortierer landen in einem Stapel auf dem Handy statt in einer Sammlung. Auf dem Scan-Bildschirm werden Spiel und Sprache gewählt, und am Ende legt der Nutzer den Stapel in einer Sammlung (eine pro Sprache) und optional an einem Lagerort ab."
+      },
+      "unmatchedCardActions": {
+        "name": "Aktionen für nicht erkannte Karten",
+        "description": "Ein nicht erkannter Scan im Kartenraster der Sammlung oder in der Liste nicht erkannter Karten lässt sich per Rechtsklick oder langem Drücken bestimmen, auswählen, erneut prüfen oder entfernen, wie eine normale Karte. Funktioniert im Desktop-Web, im mobilen Web und in der mobilen App."
       }
     }
   },

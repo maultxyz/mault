@@ -1,23 +1,33 @@
 import {
-  detectPrintedFoilMarkerRgba,
-  PRINTED_FOIL_MARKER_BANDS_BY_GAME_KEY,
-  rotateRgba180,
+  contourToPoints,
+  detectPrintedFoilMarkerOnCard,
+  printedFoilMarkerSourceBounds,
+  type CardContour,
   type PrintedFoilMarkerDetection,
   type ScanOrientation,
 } from "@magic-vault/shared";
 
 export function detectPrintedFoilMarker(
-  uprightCrop: () => HTMLCanvasElement | null,
+  frame: HTMLCanvasElement,
+  cardContour: CardContour | null,
   orientation: ScanOrientation,
   gameKey: string | undefined,
 ): PrintedFoilMarkerDetection | null {
-  if (!gameKey || !PRINTED_FOIL_MARKER_BANDS_BY_GAME_KEY[gameKey]) return null;
-  const crop = uprightCrop();
-  const ctx = crop?.getContext("2d");
-  if (!crop || !ctx) return null;
-  const pixels = ctx.getImageData(0, 0, crop.width, crop.height);
-  return detectPrintedFoilMarkerRgba(
-    orientation === "rotated" ? rotateRgba180(pixels) : pixels,
+  if (!cardContour) return null;
+  const cardCorners = contourToPoints(cardContour);
+  const bounds = printedFoilMarkerSourceBounds(cardCorners, orientation, gameKey);
+  if (!bounds) return null;
+  const left = Math.max(0, bounds.x);
+  const top = Math.max(0, bounds.y);
+  const right = Math.min(frame.width, bounds.x + bounds.width);
+  const bottom = Math.min(frame.height, bounds.y + bounds.height);
+  if (right <= left || bottom <= top) return null;
+  const ctx = frame.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return null;
+  return detectPrintedFoilMarkerOnCard(
+    ctx.getImageData(left, top, right - left, bottom - top),
+    cardCorners.map((point) => ({ x: point.x - left, y: point.y - top })),
+    orientation,
     gameKey,
   );
 }

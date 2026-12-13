@@ -23,6 +23,7 @@ import type {
   DiscordChannelCheckFailure,
   DiscordEmbed,
   FeatureHighlightDiscordImage,
+  FeatureHighlightDiscordSlideMedia,
 } from "../interfaces/discord";
 import { getObject, parseDataUrl, toDataUrl } from "../object-storage";
 import { discordChannelProblem, fetchDiscordGuild } from "./guild";
@@ -99,7 +100,7 @@ export function buildFeatureHighlightEmbeds(
   });
 }
 
-function attachedImage(
+function attachedMedia(
   dataUrl: string,
   extension: string,
   slideIndex: number,
@@ -121,11 +122,10 @@ function contentTypeOfExtension(extension: string): string | null {
   );
 }
 
-async function featureHighlightSlideDiscordImage(
-  slide: AdminFeatureHighlightSlideInput,
+async function featureHighlightDiscordMedia(
+  mediaUrl: string | null,
   slideIndex: number,
 ): Promise<FeatureHighlightDiscordImage | null> {
-  const mediaUrl = slide.mediaType === "image" ? slide.mediaUrl : null;
   if (!mediaUrl) return null;
 
   const storedKey = storedFeatureHighlightMediaKeyOf(mediaUrl);
@@ -135,7 +135,7 @@ async function featureHighlightSlideDiscordImage(
     const contentType = contentTypeOfExtension(extension);
     if (!contentType) return null;
     const body = await getObject(storedKey);
-    return attachedImage(
+    return attachedMedia(
       toDataUrl(body, contentType),
       extension,
       slideIndex,
@@ -147,53 +147,76 @@ async function featureHighlightSlideDiscordImage(
   if (dataUrl) {
     const extension = FEATURE_HIGHLIGHT_MEDIA_EXTENSIONS[dataUrl.contentType];
     return extension
-      ? attachedImage(mediaUrl, extension, slideIndex, dataUrl.body.length)
+      ? attachedMedia(mediaUrl, extension, slideIndex, dataUrl.body.length)
       : null;
   }
 
   return isHttpUrl(mediaUrl) ? { embedUrl: mediaUrl } : null;
 }
 
-function withinAttachmentSizeLimit(
-  images: (FeatureHighlightDiscordImage | null)[],
-): (FeatureHighlightDiscordImage | null)[] {
-  let attachedBytes = 0;
-  return images.map((image) => {
-    if (!image?.attachmentBytes) return image;
-    if (
-      attachedBytes + image.attachmentBytes >
-      DISCORD_MESSAGE_ATTACHMENTS_MAX_BYTES
-    ) {
-      console.error(
-        `[discord] Left out the highlight image ${image.attachment?.name}: the message would pass Discord's upload limit.`,
-      );
-      return null;
-    }
-    attachedBytes += image.attachmentBytes;
-    return image;
+function loggingLoadFailures(
+  media: Promise<FeatureHighlightDiscordImage | null>,
+): Promise<FeatureHighlightDiscordImage | null> {
+  return media.catch((error) => {
+    console.error("[discord] Failed to load highlight media:", error);
+    return null;
   });
+}
+
+async function featureHighlightSlideDiscordMedia(
+  slide: AdminFeatureHighlightSlideInput,
+  slideIndex: number,
+): Promise<FeatureHighlightDiscordSlideMedia> {
+  const isVideo = slide.mediaType === "video";
+  const [video, image] = await Promise.all([
+    isVideo
+      ? loggingLoadFailures(featureHighlightDiscordMedia(slide.mediaUrl, slideIndex))
+      : null,
+    loggingLoadFailures(
+      featureHighlightDiscordMedia(
+        isVideo ? slide.mediaPosterUrl : slide.mediaType === "image" ? slide.mediaUrl : null,
+        slideIndex,
+      ),
+    ),
+  ]);
+  return { video: video?.attachment ? video : null, image };
+}
+
+export function withinAttachmentSizeLimit(
+  slidesMedia: FeatureHighlightDiscordSlideMedia[],
+): FeatureHighlightDiscordSlideMedia[] {
+  let attachedBytes = 0;
+  const fits = (media: FeatureHighlightDiscordImage | null) => {
+    if (!media?.attachmentBytes) return true;
+    if (attachedBytes + media.attachmentBytes > DISCORD_MESSAGE_ATTACHMENTS_MAX_BYTES) {
+      console.error(
+        `[discord] Left out the highlight media ${media.attachment?.name}: the message would pass Discord's upload limit.`,
+      );
+      return false;
+    }
+    attachedBytes += media.attachmentBytes;
+    return true;
+  };
+  return slidesMedia.map(({ video, image }) =>
+    video && fits(video)
+      ? { video, image: null }
+      : { video: null, image: fits(image) ? image : null },
+  );
 }
 
 export async function postFeatureHighlightToDiscord(
   slides: AdminFeatureHighlightSlideInput[],
   post: AdminFeatureHighlightDiscordPost,
 ): Promise<FeatureHighlightDiscordPostStatus> {
-  const images = withinAttachmentSizeLimit(
-    await Promise.all(
-      slides.map((slide, slideIndex) =>
-        featureHighlightSlideDiscordImage(slide, slideIndex).catch((error) => {
-          console.error("[discord] Failed to load a highlight image:", error);
-          return null;
-        }),
-      ),
-    ),
+  const slidesMedia = withinAttachmentSizeLimit(
+    await Promise.all(slides.map(featureHighlightSlideDiscordMedia)),
   );
   const [firstEmbed, ...additionalEmbeds] = buildFeatureHighlightEmbeds(
     slides,
-    images,
+    slidesMedia.map(({ image }) => image),
   );
-  const attachments = images.flatMap((image) =>
-    image?.attachment ? [image.attachment] : [],
+  const attachments = slidesMedia.flatMap(({ video, image }) =>
+    [video, image].flatMap((media) => (media?.attachment ? [media.attachment] : [])),
   );
   const sent = await sendDiscordChannelMessage({
     guildId: post.guildId,

@@ -17,6 +17,7 @@ export function MobilePageHeader({
   subtitleLeading,
   backTo,
   onBack,
+  backRowContent,
   actions,
   children,
   collapsed = false,
@@ -42,6 +43,7 @@ export function MobilePageHeader({
           >
             <IconChevronLeft />
           </Button>
+          {backRowContent}
           {actionGroup}
         </div>
       )}

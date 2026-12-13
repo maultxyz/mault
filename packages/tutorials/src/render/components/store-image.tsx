@@ -1,6 +1,7 @@
 import { AbsoluteFill, Img, staticFile } from "remotion";
 import {
   STORE_BRAND_NAME,
+  STORE_BROWSER_BRAND_FONT_SHARE,
   STORE_BROWSER_EYEBROW_FONT_SHARE,
   STORE_BROWSER_HEADLINE_FONT_SHARE,
   STORE_BROWSER_SIDE_PADDING_SHARE,
@@ -12,6 +13,7 @@ import {
   STORE_GRAPHIC_CIRCLE_SHARE,
   STORE_GRAPHIC_MARK_SHARE,
   STORE_GRAPHIC_TAGLINE_FONT_SHARE,
+  STORE_PHONE_BRAND_FONT_SHARE,
   STORE_PHONE_DEVICE_TOP_SHARE,
   STORE_PHONE_DEVICE_WIDTH_SHARE,
   STORE_PHONE_EYEBROW_FONT_SHARE,
@@ -46,6 +48,7 @@ function HeadlineBlock({
   highlightedWords,
   fontSize,
   eyebrowFontSize,
+  brandFontSize,
   theme,
 }: {
   eyebrow: string | null;
@@ -53,17 +56,30 @@ function HeadlineBlock({
   highlightedWords: string | null;
   fontSize: number;
   eyebrowFontSize: number;
+  brandFontSize: number;
   theme: StoreTheme;
 }) {
   const [before, highlighted, after] = splitHeadline(headline ?? "", highlightedWords);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: eyebrowFontSize * 0.9 }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: brandFontSize * 0.4,
+          marginBottom: brandFontSize * 0.9,
+          fontSize: brandFontSize,
+          fontWeight: 800,
+          letterSpacing: -brandFontSize * 0.02,
+          color: theme.text,
+        }}
+      >
+        <BrandMark width={brandFontSize * 1.25} color={theme.text} />
+        {STORE_BRAND_NAME}
+      </div>
       {eyebrow ? (
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: eyebrowFontSize * 0.6,
             fontSize: eyebrowFontSize,
             fontWeight: 700,
             letterSpacing: eyebrowFontSize * 0.14,
@@ -71,7 +87,6 @@ function HeadlineBlock({
             color: theme.accent,
           }}
         >
-          <div style={{ width: eyebrowFontSize * 1.6, height: eyebrowFontSize * 0.16, background: theme.accent }} />
           {eyebrow}
         </div>
       ) : null}
@@ -134,6 +149,7 @@ function PhoneImage({
           highlightedWords={highlightedWords}
           fontSize={width * STORE_PHONE_HEADLINE_FONT_SHARE}
           eyebrowFontSize={width * STORE_PHONE_EYEBROW_FONT_SHARE}
+          brandFontSize={width * STORE_PHONE_BRAND_FONT_SHARE}
           theme={theme}
         />
       </div>
@@ -181,6 +197,7 @@ function BrowserImage({
           highlightedWords={highlightedWords}
           fontSize={height * STORE_BROWSER_HEADLINE_FONT_SHARE}
           eyebrowFontSize={height * STORE_BROWSER_EYEBROW_FONT_SHARE}
+          brandFontSize={height * STORE_BROWSER_BRAND_FONT_SHARE}
           theme={theme}
         />
       </div>

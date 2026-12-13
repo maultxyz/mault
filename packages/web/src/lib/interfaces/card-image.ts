@@ -1,5 +1,5 @@
 export interface CardImageProps {
-  src: string | undefined;
+  src: string | null | undefined;
   placeholderSrc?: string;
   alt: string;
   className?: string;

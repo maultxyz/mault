@@ -1,0 +1,310 @@
+import { router, useIsFocused } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Alert, FlatList, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  LANGUAGE_LABELS,
+  scanPileAlternativeKey,
+  scanPileGroupKey,
+  summarizeScanSession,
+  swappedScanPileCard,
+  type ScanPileCard,
+} from "@magic-vault/shared";
+import { CardRow } from "@/components/cards/card-row";
+import { AppText } from "@/components/ui/app-text";
+import { BottomActionBar } from "@/components/ui/bottom-action-bar";
+import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ListGroupItem } from "@/components/ui/list-group-item";
+import { ListRow } from "@/components/ui/list-row";
+import { OptionSheet } from "@/components/ui/option-sheet";
+import { PageHeader } from "@/components/ui/page-header";
+import { ProgressBar } from "@/components/ui/progress-bar";
+import { Surface } from "@/components/ui/surface";
+import { useToast } from "@/components/ui/toast-provider";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { gamesQueryOptions } from "@/features/games/api/games";
+import { useScanPile } from "@/features/scanner/api/use-scan-pile";
+import { useScanPileFiling } from "@/features/scanner/api/use-scan-pile-filing";
+import { openCatalogCard } from "@/features/search/lib/open-catalog-card";
+import { usePricing } from "@/hooks/use-pricing";
+import { useTheme } from "@/hooks/use-theme";
+import { NO_STORAGE_LOCATION_OPTION_VALUE } from "@/lib/constants/scan-pile";
+import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
+import { absoluteUrl } from "@/lib/url";
+
+export default function ScanPileScreen() {
+  const { t } = useTranslation();
+  const colors = useTheme();
+  const insets = useSafeAreaInsets();
+  const focused = useIsFocused();
+  const { showToast } = useToast();
+  const pricing = usePricing();
+  const pile = useScanPile();
+  const queryClient = useQueryClient();
+  const filing = useScanPileFiling(pile);
+  const { data: games = [] } = useQuery(gamesQueryOptions);
+  const [choosingGroupKey, setChoosingGroupKey] = useState<string | null>(null);
+  const [locationPickerOpen, setLocationPickerOpen] = useState(false);
+  const [selectedScanId, setSelectedScanId] = useState<string | null>(null);
+  const choosingGroup =
+    filing.groups.find((group) => scanPileGroupKey(group.gameKey, group.lang) === choosingGroupKey) ?? null;
+  const selectedCard = pile.cards.find((card) => card.scanId === selectedScanId) ?? null;
+  const gameName = (gameKey: string) => games.find((game) => game.key === gameKey)?.name ?? gameKey;
+  const languageName = (lang: string) => LANGUAGE_LABELS[lang] ?? lang;
+  const priceOfCard = (card: ScanPileCard) =>
+    pricing.priceOf(card.card, { isFoil: !!card.isFoil, foilType: card.foilType }, card.condition);
+  const summary = useMemo(
+    () =>
+      summarizeScanSession(
+        pile.cards.map((card) => ({ card, isMatched: true, saveState: "inPile" as const })),
+        ({ card }) => pricing.priceOf(card.card, { isFoil: !!card.isFoil, foilType: card.foilType }, card.condition),
+      ),
+    [pile.cards, pricing],
+  );
+  const storageLocationName =
+    filing.storageLocations.find((location) => location.guid === filing.storageLocationGuid)?.name ??
+    t("scan.destination.noLocation");
+  const usesSeveralGroups = filing.groups.length > 1;
+
+  const removeCard = (card: ScanPileCard) => {
+    const removed = pile.remove([card.scanId]);
+    setSelectedScanId(null);
+    showToast({
+      message: t("scanPile.removed", { name: card.card.name }),
+      action: { label: t("scanPile.undo"), onPress: () => pile.restore(removed) },
+    });
+  };
+
+  const swapCard = (card: ScanPileCard, alternativeKey: string) => {
+    const swapped = swappedScanPileCard(card, alternativeKey);
+    setSelectedScanId(null);
+    if (!swapped?.card) return;
+    pile.replace(card.scanId, swapped);
+    showToast({ message: t("scan.panel.swapped", { name: swapped.card.name }), tone: "success" });
+  };
+
+  const filePile = async () => {
+    const result = await filing.file();
+    if (result.stopReason) {
+      Alert.alert(
+        t("scanPile.filedPartialTitle", { count: result.filedScanIds.length }),
+        t(`scanPile.stopReasons.${result.stopReason}`),
+      );
+      return;
+    }
+    router.back();
+    showToast({ message: t("scanPile.filed", { count: result.filedScanIds.length }), tone: "success" });
+  };
+
+  const filingSection = (
+    <View style={{ gap: SPACING.md, paddingHorizontal: SCREEN_GUTTER, paddingBottom: SPACING.lg }}>
+      {usesSeveralGroups ? (
+        <Callout
+          tone="info"
+          title={t("scanPile.severalGroupsTitle", { count: filing.groups.length })}
+          description={t("scanPile.severalGroupsDescription")}
+        />
+      ) : null}
+      <Surface padded={false} style={{ paddingVertical: SPACING.xs }}>
+        {filing.groups.map((group) => {
+          const key = scanPileGroupKey(group.gameKey, group.lang);
+          const collectionName = group.collections.find(
+            (collection) => collection.guid === group.collectionGuid,
+          )?.name;
+          return (
+            <ListRow
+              key={key}
+              icon="collections"
+              title={t("scanPile.groupTitle", {
+                game: gameName(group.gameKey),
+                language: languageName(group.lang),
+                count: group.cards.length,
+              })}
+              value={collectionName ?? t("scanPile.chooseCollection")}
+              tone={collectionName ? "default" : "destructive"}
+              disabled={filing.progress != null}
+              onPress={() => setChoosingGroupKey(key)}
+            />
+          );
+        })}
+        {filing.canStore ? (
+          <ListRow
+            icon="storage"
+            title={t("scan.destination.title")}
+            value={storageLocationName}
+            disabled={filing.progress != null}
+            onPress={() => setLocationPickerOpen(true)}
+          />
+        ) : null}
+      </Surface>
+      {filing.progress ? (
+        <View style={{ gap: SPACING.xs }}>
+          <AppText size="sm" tone="secondary" accessibilityLiveRegion="polite">
+            {t("scanPile.filingProgress", { filed: filing.progress.filed, total: filing.progress.total })}
+          </AppText>
+          <ProgressBar
+            fraction={filing.progress.total > 0 ? filing.progress.filed / filing.progress.total : 0}
+            accessibilityValue={{ min: 0, max: filing.progress.total, now: filing.progress.filed }}
+          />
+        </View>
+      ) : null}
+      <AppText size="sm" weight="semibold" accessibilityRole="header">
+        {t("scanPile.cardsHeading", { count: pile.cards.length })}
+      </AppText>
+    </View>
+  );
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top }}>
+      {focused ? <StatusBar style="auto" /> : null}
+      <PageHeader
+        title={t("scanPile.title")}
+        subtitle={
+          summary.value != null
+            ? t("scanPile.summaryWithValue", { count: summary.count, value: pricing.format(summary.value) })
+            : t("scanPile.summary", { count: summary.count })
+        }
+        onBack={() => router.back()}
+      />
+      {pile.cards.length === 0 ? (
+        <View style={{ flex: 1, paddingHorizontal: SCREEN_GUTTER }}>
+          <EmptyState icon="multiCard" title={t("scanPile.emptyTitle")} description={t("scanPile.emptyDescription")} />
+        </View>
+      ) : (
+        <FlatList
+          data={pile.cards}
+          keyExtractor={(card) => card.scanId}
+          ListHeaderComponent={filingSection}
+          contentContainerStyle={{ paddingTop: SCREEN_GUTTER, paddingBottom: SPACING.xl }}
+          renderItem={({ item, index }) => {
+            const price = priceOfCard(item);
+            return (
+              <View style={{ paddingHorizontal: SCREEN_GUTTER }}>
+                <ListGroupItem index={index} count={pile.cards.length}>
+                  <CardRow
+                    name={item.card.name}
+                    subtitle={[item.card.setName, usesSeveralGroups ? languageName(item.lang) : null]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    imageUrl={absoluteUrl(item.card.image?.small ?? item.capturedImageUrl)}
+                    price={price != null ? pricing.format(price) : null}
+                    lowConfidence={item.lowConfidenceMatch}
+                    onPress={filing.progress ? undefined : () => setSelectedScanId(item.scanId)}
+                  />
+                </ListGroupItem>
+              </View>
+            );
+          }}
+        />
+      )}
+      {pile.cards.length > 0 ? (
+        <BottomActionBar>
+          <Button
+            size="lg"
+            icon="collections"
+            label={t("scanPile.file", { count: pile.cards.length })}
+            loading={filing.progress != null}
+            disabled={!filing.canFile}
+            onPress={() => void filePile()}
+          />
+        </BottomActionBar>
+      ) : null}
+      <OptionSheet
+        visible={!!choosingGroup}
+        title={t("scanPile.chooseCollection")}
+        description={
+          choosingGroup
+            ? t("scanPile.groupTitle", {
+                game: gameName(choosingGroup.gameKey),
+                language: languageName(choosingGroup.lang),
+                count: choosingGroup.cards.length,
+              })
+            : undefined
+        }
+        options={(choosingGroup?.collections ?? []).map((collection) => ({
+          value: collection.guid,
+          label: collection.name,
+          badge: collection.matchAllLanguages ? t("scanPile.allLanguagesBadge") : undefined,
+        }))}
+        selected={choosingGroup?.collectionGuid ? [choosingGroup.collectionGuid] : []}
+        emptyMessage={t("scanPile.noMatchingCollections")}
+        onSelect={(collectionGuid) => {
+          if (choosingGroup) filing.setCollectionGuid(choosingGroup.gameKey, choosingGroup.lang, collectionGuid);
+          setChoosingGroupKey(null);
+        }}
+        onClose={() => setChoosingGroupKey(null)}
+        footer={
+          choosingGroup ? (
+            <Button
+              variant="secondary"
+              icon="plus"
+              label={t("scanPile.newCollectionFor", { language: languageName(choosingGroup.lang) })}
+              onPress={() => {
+                const { gameKey, lang } = choosingGroup;
+                setChoosingGroupKey(null);
+                router.push({ pathname: "/collection-new", params: { gameKey, lang } });
+              }}
+            />
+          ) : undefined
+        }
+      />
+      <OptionSheet
+        visible={locationPickerOpen}
+        title={t("scan.destination.title")}
+        options={[
+          { value: NO_STORAGE_LOCATION_OPTION_VALUE, label: t("scan.destination.noLocation") },
+          ...filing.storageLocations.map((location) => ({ value: location.guid, label: location.name })),
+        ]}
+        selected={[filing.storageLocationGuid ?? NO_STORAGE_LOCATION_OPTION_VALUE]}
+        onSelect={(value) => {
+          filing.setStorageLocationGuid(value === NO_STORAGE_LOCATION_OPTION_VALUE ? null : value);
+          setLocationPickerOpen(false);
+        }}
+        onClose={() => setLocationPickerOpen(false)}
+      />
+      <OptionSheet
+        visible={!!selectedCard}
+        title={selectedCard?.card.name ?? ""}
+        description={selectedCard?.alternativeMatches?.length ? t("scanPile.swapDescription") : undefined}
+        options={(selectedCard?.alternativeMatches ?? []).map((alternative) => ({
+          value: scanPileAlternativeKey(alternative),
+          label: alternative.name,
+          description: [alternative.setName, alternative.lang ? languageName(alternative.lang) : null]
+            .filter(Boolean)
+            .join(" · "),
+        }))}
+        selected={[]}
+        emptyMessage={t("scanPile.noAlternatives")}
+        onSelect={(value) => {
+          if (selectedCard) swapCard(selectedCard, value);
+        }}
+        onClose={() => setSelectedScanId(null)}
+        footer={
+          selectedCard ? (
+            <View style={{ gap: SPACING.sm }}>
+              <Button
+                variant="secondary"
+                icon="info"
+                label={t("scanPile.cardDetails")}
+                onPress={() => {
+                  setSelectedScanId(null);
+                  openCatalogCard(queryClient, selectedCard.gameKey, selectedCard.card);
+                }}
+              />
+              <Button
+                variant="destructive"
+                icon="trash"
+                label={t("scanPile.remove")}
+                onPress={() => removeCard(selectedCard)}
+              />
+            </View>
+          ) : undefined
+        }
+      />
+    </View>
+  );
+}

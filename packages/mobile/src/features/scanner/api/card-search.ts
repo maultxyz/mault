@@ -3,6 +3,8 @@ import {
   IDENTIFY_REQUEST_TIMEOUT_MS,
   requestIdentifyWithRetries,
   RESOLVED_GAME_KEY_FORM_FIELD,
+  SCAN_SCOPE_GAME_KEY_FORM_FIELD,
+  SCAN_SCOPE_LANG_FORM_FIELD,
   type CardSearchResult,
   type CardTextSearchResult,
   type PlayingCard,
@@ -14,7 +16,11 @@ import type { MatchScope } from "@/lib/interfaces/scanner";
 
 function scopeForm(embedding: number[], scope: MatchScope): FormData {
   const form = new FormData();
-  form.append("collectionGuid", scope.collectionGuid);
+  if (scope.collectionGuid) form.append("collectionGuid", scope.collectionGuid);
+  else if (scope.pileScope) {
+    form.append(SCAN_SCOPE_GAME_KEY_FORM_FIELD, scope.pileScope.gameKey);
+    form.append(SCAN_SCOPE_LANG_FORM_FIELD, scope.pileScope.lang);
+  }
   if (scope.preferredSetCodes?.length) {
     form.append("preferredSetCodes", JSON.stringify(scope.preferredSetCodes));
   }
@@ -41,11 +47,13 @@ export function searchByText(
   embedding: number[],
   scope: MatchScope,
   imageUri: string,
+  printingMarks: PrintingMarksPayload | null,
   resolvedGameKey?: string,
 ): Promise<CardTextSearchResult> {
   const form = scopeForm(embedding, scope);
   form.append("image", { uri: imageUri, name: "card.jpg", type: "image/jpeg" } as unknown as Blob);
   if (resolvedGameKey) form.append(RESOLVED_GAME_KEY_FORM_FIELD, resolvedGameKey);
+  appendPrintingMarksFormFields(form, printingMarks);
   return requestIdentifyWithRetries(() =>
     apiPostForm<CardTextSearchResult>("/api/cards/by-text", form, IDENTIFY_REQUEST_TIMEOUT_MS),
   );

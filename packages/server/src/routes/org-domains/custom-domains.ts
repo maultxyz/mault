@@ -45,6 +45,7 @@ import {
   requireOrg,
   type AppEnv,
 } from "../../middleware/auth";
+import { syncOrgShortLinksInBackground } from "../../lib/short-links";
 
 const FAILURE_MESSAGES: Record<OrgCustomDomainErrorCode, string> = {
   forbidden: ORG_CUSTOM_DOMAIN_FORBIDDEN_MESSAGE,
@@ -100,6 +101,7 @@ function domainGuidParam(c: Context<AppEnv>): string {
 
 function respondWithSettings(c: Context<AppEnv>, data: OrgCustomDomainResult["data"], message: string) {
   forgetOrgStorefrontHosts();
+  syncOrgShortLinksInBackground(c.get("orgId"));
   const result: OrgCustomDomainResult = { success: true, message, data };
   return c.json(result);
 }

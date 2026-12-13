@@ -10,7 +10,7 @@ import type { PublicCardTileProps } from "@/lib/interfaces/public-cards";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useTradeOfferContext } from "@/lib/trade-offer-context";
-import { rarityLabel } from "@magic-vault/shared";
+import { rarityLabel, cardTileImageUrl } from "@magic-vault/shared";
 import { IconCheck, IconPlus } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
@@ -55,8 +55,7 @@ export function PublicCardTile({ entry, showsPrices, onOpen }: PublicCardTilePro
             <CardReservationTileBadge scanId={entry.scanId} />
           </PublicCardBadges>
           <CardImage
-            src={entry.card.image?.normal || entry.card.image?.small}
-            placeholderSrc={entry.card.image?.small}
+            src={cardTileImageUrl(entry.card.image)}
             alt=""
             className={cn(entry.isFoil && "rounded-md")}
           />

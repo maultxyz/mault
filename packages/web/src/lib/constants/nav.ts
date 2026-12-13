@@ -88,6 +88,7 @@ export const LIBRARY_PATH = "/app/library";
 export const MOBILE_HOME_PATH = HOME_PATH;
 export const MOBILE_SCAN_PATH = "/app/scan";
 export const MOBILE_SCAN_PAIR_PATH = "/app/scan/pair";
+export const MOBILE_SCAN_PILE_PATH = "/app/scan/pile";
 export const MOBILE_SORTER_PATH = "/app/sorter";
 export const MOBILE_ACCOUNT_PATH = "/app/me";
 export const MOBILE_SETUP_PATH = "/app/setup";

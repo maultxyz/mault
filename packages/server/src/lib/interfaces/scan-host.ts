@@ -6,7 +6,7 @@ import type {
   PrintingMarkScanGrids,
   ScannedCard,
 } from "@magic-vault/shared";
-import type { CollectionMatchScope } from "./card-search";
+import type { ClientPrintingMarks, CollectionMatchScope } from "./card-search";
 import type { PiScanRunContext } from "./pi-scan";
 
 export type ScanHostContextPayload = Omit<
@@ -47,7 +47,7 @@ export interface ScanHostMatchRequest {
   gameOnly?: boolean;
 }
 
-export interface ScanHostOcrRequest {
+export interface ScanHostOcrRequest extends Partial<ClientPrintingMarks> {
   scope: CollectionMatchScope;
   tagsGame: boolean;
   imageBase64: string;

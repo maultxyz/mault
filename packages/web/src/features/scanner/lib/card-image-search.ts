@@ -1,4 +1,8 @@
-import { measureScanTiming } from "@magic-vault/shared";
+import {
+  measureScanTiming,
+  SCAN_SCOPE_GAME_KEY_FORM_FIELD,
+  SCAN_SCOPE_LANG_FORM_FIELD,
+} from "@magic-vault/shared";
 import {
   searchByImage,
   searchByText,
@@ -61,6 +65,10 @@ import {
 function appendMatchScope(formData: FormData, scope: MatchScope): void {
   if (scope.collectionGuid)
     formData.append("collectionGuid", scope.collectionGuid);
+  else if (scope.pileScope) {
+    formData.append(SCAN_SCOPE_GAME_KEY_FORM_FIELD, scope.pileScope.gameKey);
+    formData.append(SCAN_SCOPE_LANG_FORM_FIELD, scope.pileScope.lang);
+  }
   if (scope.preferredSetCodes?.length)
     formData.append(
       "preferredSetCodes",
@@ -110,6 +118,7 @@ async function searchOrientationText(
   scope: MatchScope,
   created: HTMLCanvasElement[],
   collectionGameKey: string | undefined,
+  printingMarks: PrintingMarksPayload | null,
   resolvedGameKey?: string,
 ): Promise<CardTextSearchResult | null> {
   const crop =
@@ -119,7 +128,7 @@ async function searchOrientationText(
   if (crop !== uprightOcrCrop) created.push(crop);
   try {
     const image = await canvasToBlob(crop);
-    const formData = buildSearchFormData(embedding, scope, image);
+    const formData = buildSearchFormData(embedding, scope, image, printingMarks);
     if (resolvedGameKey)
       formData.append(RESOLVED_GAME_KEY_FORM_FIELD, resolvedGameKey);
     await appendDesktopOcrReadouts(
@@ -182,7 +191,7 @@ function buildImageSearchFormData(blob: Blob, scope: MatchScope): FormData {
 
 async function toAttemptOutcome(
   best: OrientedSearchPick,
-  { collectionGuid, preferredFoilType }: MatchScope,
+  { collectionGuid, pileScope, preferredFoilType }: MatchScope,
   scanWasDewarped: boolean,
   context: Pick<
     ScanAttemptOutcome,
@@ -204,7 +213,7 @@ async function toAttemptOutcome(
           match.cardId,
           collectionGuid,
           match.lang,
-          match.gameKey,
+          match.gameKey ?? pileScope?.gameKey,
         )
       ).data,
     preferredFoilType,
@@ -312,6 +321,11 @@ async function runCardImageSearch(
         }
         return uprightOcrCrop;
       };
+      const printingMarksFor = printingMarksSampler(
+        frame,
+        cardContour,
+        gameKey,
+      );
       const readText = (
         orientation: OrientedCandidate["orientation"],
         embedding: number[],
@@ -326,15 +340,11 @@ async function runCardImageSearch(
               scope,
               created,
               gameKey,
+              printingMarksFor(orientation),
               resolvedGameKey,
             )
           : Promise.resolve(null));
       };
-      const printingMarksFor = printingMarksSampler(
-        frame,
-        cardContour,
-        gameKey,
-      );
       const readsTextWithImage = ocrMode === "every-scan" && !!cardContour;
       const identified = await identifyScanImage({
         checkBothOrientations,
@@ -390,7 +400,8 @@ async function runCardImageSearch(
                 return;
               void toAttemptOutcome(image, scope, true, {
                 printedFoilMarker: detectPrintedFoilMarker(
-                  ocrCrop,
+                  frame,
+                  cardContour,
                   image.orientation,
                   gameKey,
                 ),
@@ -416,7 +427,8 @@ async function runCardImageSearch(
       );
       const pick = { ...identified.pick, alternate: identified.alternate };
       const printedFoilMarker = detectPrintedFoilMarker(
-        ocrCrop,
+        frame,
+        cardContour,
         pick.orientation,
         gameKey,
       );

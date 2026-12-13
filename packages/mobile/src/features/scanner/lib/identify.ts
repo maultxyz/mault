@@ -17,6 +17,7 @@ import {
   type CardContour,
   type CardTextSearchResult,
   printingMarksPayload,
+  type PrintingMarksPayload,
   type CornerDetection,
   type ScanDetectionDiagnostics,
   type ScanRegion,
@@ -67,13 +68,14 @@ async function searchOrientationText(
   orientation: OrientedPick["orientation"],
   embedding: number[],
   scope: MatchScope,
+  printingMarks: PrintingMarksPayload | null,
   resolvedGameKey?: string,
 ): Promise<CardTextSearchResult | null> {
   const crop =
     orientation === "rotated" ? rotateRgba180(uprightOcrCrop) : uprightOcrCrop;
   try {
     const uri = await writeJpegTempFile(crop, OCR_IMAGE_JPEG_QUALITY);
-    return await searchByText(embedding, scope, uri, resolvedGameKey);
+    return await searchByText(embedding, scope, uri, printingMarks, resolvedGameKey);
   } catch {
     return null;
   }
@@ -111,6 +113,19 @@ async function attemptOnce(
       OCR_CROP_WIDTH,
       OCR_CROP_HEIGHT,
     ));
+  const printingMarksByOrientation = new Map<
+    OrientedPick["orientation"],
+    PrintingMarksPayload | null
+  >();
+  const printingMarksFor = (orientation: OrientedPick["orientation"]) => {
+    if (!printingMarksByOrientation.has(orientation)) {
+      printingMarksByOrientation.set(
+        orientation,
+        printingMarksPayload(frame.pixels, cardContour, options.gameKey, orientation),
+      );
+    }
+    return printingMarksByOrientation.get(orientation) ?? null;
+  };
   const readText: ReadOrientationText = (orientation, embedding, resolvedGameKey) => {
     if (!cardContour) return Promise.resolve(null);
     return searchOrientationText(
@@ -118,6 +133,7 @@ async function attemptOnce(
       orientation,
       embedding,
       options.scope,
+      printingMarksFor(orientation),
       resolvedGameKey,
     );
   };
@@ -130,16 +146,7 @@ async function attemptOnce(
         orientation === "rotated" ? rotateRgba180(dewarped) : dewarped;
       const embedding = await embedCard(pixels);
       const [result, textResult] = await imageResultWithParallelText(
-        searchByVector(
-          embedding,
-          options.scope,
-          printingMarksPayload(
-            frame.pixels,
-            cardContour,
-            options.gameKey,
-            orientation,
-          ),
-        ).then((imageResult) => {
+        searchByVector(embedding, options.scope, printingMarksFor(orientation)).then((imageResult) => {
           reportImageResult(imageResult);
           return imageResult;
         }),
@@ -165,7 +172,7 @@ async function attemptOnce(
       match.cardId,
       options.scope.collectionGuid,
       match.lang,
-      match.gameKey,
+      match.gameKey ?? options.scope.pileScope?.gameKey,
     ),
     options.scope.preferredFoilType ?? null,
   );

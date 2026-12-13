@@ -33,6 +33,7 @@ import {
   requireOrg,
   type AppEnv,
 } from "../../middleware/auth";
+import { syncOrgShortLinksInBackground } from "../../lib/short-links";
 
 function saveFailure(
   c: Context<AppEnv>,
@@ -94,11 +95,12 @@ export const orgProfileRouter = new Hono<AppEnv>()
         { showcaseCollectionCardIds, shopCatalogIds },
       );
       await ensureOrgSubdomain(tx, orgId);
-      await syncOrgProfileShortLink({ previous: previous ?? null, next: saved });
+      await syncOrgProfileShortLink(tx, { previous: previous ?? null, next: saved });
       return { profile: await toOrgProfile(tx, saved) };
     });
     if (previous) forgetOrgProfile(previous.handle);
     forgetOrgProfile(input.data.handle);
+    syncOrgShortLinksInBackground(orgId);
     if (outcome.errorCode === "handleTaken") {
       return saveFailure(c, "handleTaken", ORG_PROFILE_HANDLE_TAKEN_MESSAGE);
     }

@@ -1,3 +1,4 @@
+import type { GLOBAL_SEARCH_SECTION_KEYS } from "../constants/global-search.constant";
 import type { PlayingCard } from "./card.interface";
 import type { OwnedCardSearchResult } from "./owned-card-search.interface";
 
@@ -64,3 +65,5 @@ export interface CatalogSearchSummary {
   isLoadingMore: boolean;
   loadMoreFailed: boolean;
 }
+
+export type GlobalSearchSectionKey = (typeof GLOBAL_SEARCH_SECTION_KEYS)[number];

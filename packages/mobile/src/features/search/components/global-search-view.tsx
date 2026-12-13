@@ -1,10 +1,10 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, ScrollView, View } from "react-native";
 import { CardThumbnail } from "@/components/cards/card-thumbnail";
-import { cardArtSources } from "@/lib/card-art";
+import { cardTileArtSources } from "@/lib/card-art";
 import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ListGroup } from "@/components/ui/list-group";
@@ -32,6 +32,8 @@ import { SPACING } from "@/lib/constants/theme";
 import { absoluteUrl } from "@/lib/url";
 import { Button } from "@/components/ui/button";
 import { forgetRecentSearches, readRecentSearches, rememberRecentSearch } from "@/features/search/lib/recent-searches";
+import { subscribeToGlobalSearchRequests, takeRequestedGlobalSearch } from "@/features/search/lib/global-search-requests";
+import { GLOBAL_SEARCH_TAB_VIEW_KEY } from "@/lib/constants/search";
 import type { AddCardTargetRouteParams, GlobalSearchViewProps } from "@/lib/interfaces/search";
 import {
   CATALOG_SEARCH_MIN_QUERY_LENGTH,
@@ -40,6 +42,8 @@ import {
   isGlobalSearchGameSelected,
   selectedGlobalSearchGameKey,
   ownedCardSearchPlacementOf,
+  toggledGlobalSearchSections,
+  type GlobalSearchSectionKey,
 } from "@magic-vault/shared";
 
 export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
@@ -47,6 +51,20 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
   const orgId = useActiveOrgId();
   const addCardTarget = useLocalSearchParams<AddCardTargetRouteParams>();
   const [search, setSearch] = useState("");
+  const [collapsedSections, setCollapsedSections] = useState<GlobalSearchSectionKey[]>([]);
+  const toggleSection = (section: GlobalSearchSectionKey) =>
+    setCollapsedSections((current) => toggledGlobalSearchSections(current, section));
+  const searchViewKey = useId();
+  const isSearchTab = !onBack;
+  useEffect(() => {
+    const viewKeys = isSearchTab ? [searchViewKey, GLOBAL_SEARCH_TAB_VIEW_KEY] : [searchViewKey];
+    const applyRequestedSearch = () => {
+      const requestedQuery = takeRequestedGlobalSearch(viewKeys);
+      if (requestedQuery != null) setSearch(requestedQuery);
+    };
+    applyRequestedSearch();
+    return subscribeToGlobalSearchRequests(applyRequestedSearch);
+  }, [isSearchTab, searchViewKey]);
   const [recentSearches, setRecentSearches] = useState(readRecentSearches);
   const rememberSearch = () => setRecentSearches(rememberRecentSearch(search));
   const clearRecentSearches = () => {
@@ -57,12 +75,12 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
   const debouncedQuery = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
   const searchesCards = debouncedQuery.length >= GLOBAL_SEARCH_MIN_QUERY_LENGTH;
   const searchesCatalog = debouncedQuery.length >= CATALOG_SEARCH_MIN_QUERY_LENGTH;
-  const { collections } = useScanTarget();
+  const { collections, collection: scanTargetCollection } = useScanTarget();
   const queryClient = useQueryClient();
   const pricing = usePricing();
-  const [requestedGameKey, setRequestedGameKey] = useState<string | null>(null);
+  const [requestedGameKey, setRequestedGameKey] = useState<string | null | undefined>(undefined);
   const { catalogGames: availableGames } = useCatalogGames();
-  const selectedGameKey = selectedGlobalSearchGameKey(availableGames, requestedGameKey);
+  const selectedGameKey = selectedGlobalSearchGameKey(availableGames, requestedGameKey, scanTargetCollection?.game?.key);
   const catalogGames = useMemo(
     () => globalSearchGamesFor(availableGames, selectedGameKey),
     [availableGames, selectedGameKey],
@@ -192,115 +210,133 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
 
           {isSearchingCards || isWaitingForDebounce || cardResults.length > 0 ? (
             <View style={{ gap: SPACING.sm }}>
-              <SectionHeader title={t("search.sections.cards")} />
-              {isSearchingCards || isWaitingForDebounce ? (
-                <ListSkeleton rows={3} leading="thumbnail" hasSubtitle hasTrailing={false} />
-              ) : (
-                <ListGroup>
-                  {cardResults.map((result) => {
-                    const placement = ownedCardSearchPlacementOf(result);
-                    const placementText =
-                      placement?.kind === "location"
-                        ? placement.slot
-                          ? t("search.locationPosition", { location: placement.locationName, position: placement.slot })
-                          : placement.locationName
-                        : placement?.kind === "bin"
-                          ? t("search.inBin", { bin: placement.binNumber })
-                          : null;
-                    const imageUrl = absoluteUrl(result.imageUrl);
-                    return (
-                      <ListRow
-                        key={result.scanId}
-                        title={result.cardName}
-                        subtitle={[
-                          placementText,
-                          result.collectionName,
-                          result.setName ?? result.setCode?.toUpperCase(),
-                          result.isFoil ? t("search.foil") : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                        leading={<CardThumbnail imageUrl={imageUrl} />}
-                        onPress={() => {
-                          rememberSearch();
-                          router.push({
-                            pathname: "/card/[scanId]",
-                            params: { scanId: result.scanId, guid: result.collectionGuid },
-                          });
-                        }}
-                      />
-                    );
-                  })}
-                  {searchesCards && cards.hasNextPage ? (
-                    <ListRow
-                      icon="expand"
-                      title={cards.isFetchingNextPage ? t("search.loadingMore") : t("search.showMoreCards")}
-                      subtitle={cards.isFetchNextPageError ? t("search.loadMoreFailed") : undefined}
-                      tone={cards.isFetchNextPageError ? "destructive" : "default"}
-                      disabled={cards.isFetchingNextPage}
-                      onPress={() => void cards.fetchNextPage()}
-                    />
-                  ) : null}
-                </ListGroup>
+              <SectionHeader
+                title={t("search.sections.cards")}
+                isCollapsed={collapsedSections.includes("cards")}
+                onToggleCollapsed={() => toggleSection("cards")}
+              />
+              {collapsedSections.includes("cards") ? null : (
+                <>
+                  {isSearchingCards || isWaitingForDebounce ? (
+                    <ListSkeleton rows={3} leading="thumbnail" hasSubtitle hasTrailing={false} />
+                  ) : (
+                    <ListGroup>
+                      {cardResults.map((result) => {
+                        const placement = ownedCardSearchPlacementOf(result);
+                        const placementText =
+                          placement?.kind === "location"
+                            ? placement.slot
+                              ? t("search.locationPosition", { location: placement.locationName, position: placement.slot })
+                              : placement.locationName
+                            : placement?.kind === "bin"
+                              ? t("search.inBin", { bin: placement.binNumber })
+                              : null;
+                        const imageUrl = absoluteUrl(result.imageUrl);
+                        return (
+                          <ListRow
+                            key={result.scanId}
+                            title={result.cardName}
+                            subtitle={[
+                              placementText,
+                              result.collectionName,
+                              result.setName ?? result.setCode?.toUpperCase(),
+                              result.isFoil ? t("search.foil") : null,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                            leading={<CardThumbnail imageUrl={imageUrl} />}
+                            onPress={() => {
+                              rememberSearch();
+                              router.push({
+                                pathname: "/card/[scanId]",
+                                params: { scanId: result.scanId, guid: result.collectionGuid },
+                              });
+                            }}
+                          />
+                        );
+                      })}
+                      {searchesCards && cards.hasNextPage ? (
+                        <ListRow
+                          icon="expand"
+                          title={cards.isFetchingNextPage ? t("search.loadingMore") : t("search.showMoreCards")}
+                          subtitle={cards.isFetchNextPageError ? t("search.loadMoreFailed") : undefined}
+                          tone={cards.isFetchNextPageError ? "destructive" : "default"}
+                          disabled={cards.isFetchingNextPage}
+                          onPress={() => void cards.fetchNextPage()}
+                        />
+                      ) : null}
+                    </ListGroup>
+                  )}
+                </>
               )}
             </View>
           ) : null}
 
           {isSearchingCatalog || (isWaitingForDebounce && catalogGames.length > 0) || catalogResults.length > 0 ? (
             <View style={{ gap: SPACING.sm }}>
-              <SectionHeader title={t("search.sections.catalog")} />
-              {isSearchingCatalog || isWaitingForDebounce ? (
-                <ListSkeleton rows={3} leading="thumbnail" hasSubtitle hasTrailing={false} />
-              ) : (
-                <ListGroup>
-                  {catalogResults.map(({ game, card, printingCount }) => {
-                    const artSources = cardArtSources(card.image);
-                    const price = pricing.priceOf(card);
-                    return (
-                      <ListRow
-                        key={`${game.gameKey}-${card.id}`}
-                        title={card.name}
-                        subtitle={[
-                          card.setName || card.set.toUpperCase(),
-                          card.collectorNumber ? `#${card.collectorNumber}` : null,
-                          showsGameName ? game.gameName : null,
-                          price != null ? pricing.format(price) : null,
-                          printingCount > 1 ? t("search.printings.count", { count: printingCount }) : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                        leading={<CardThumbnail {...artSources} />}
-                        onPress={() => {
-                          rememberSearch();
-                          rememberCatalogCard(queryClient, game.gameKey, card);
-                          router.push({
-                            pathname: "/catalog-card",
-                            params: {
-                              id: card.id,
-                              gameKey: game.gameKey,
-                              ...(addCardTarget.addToCollection ? { addToCollection: addCardTarget.addToCollection } : {}),
-                              ...(addCardTarget.addToLocation ? { addToLocation: addCardTarget.addToLocation } : {}),
-                            },
-                          });
-                        }}
-                      />
-                    );
-                  })}
-                  {searchesCatalog && catalog.hasMore && !isLoadingOtherCatalogGames ? (
-                    <ListRow
-                      icon="expand"
-                      title={catalog.isLoadingMore ? t("search.loadingMore") : t("search.showMoreCatalogCards")}
-                      subtitle={catalog.loadMoreFailed && !catalog.isLoadingMore ? t("search.loadMoreFailed") : undefined}
-                      tone={catalog.loadMoreFailed && !catalog.isLoadingMore ? "destructive" : "default"}
-                      disabled={catalog.isLoadingMore}
-                      onPress={catalog.loadMore}
-                    />
+              <SectionHeader
+                title={t("search.sections.catalog")}
+                isCollapsed={collapsedSections.includes("catalog")}
+                onToggleCollapsed={() => toggleSection("catalog")}
+              />
+              {collapsedSections.includes("catalog") ? null : (
+                <>
+                  {isSearchingCatalog || isWaitingForDebounce ? (
+                    <ListSkeleton rows={3} leading="thumbnail" hasSubtitle hasTrailing={false} />
+                  ) : (
+                    <ListGroup>
+                      {catalogResults.map(({ game, card, printingCount }) => {
+                        const artSources = cardTileArtSources(card.image);
+                        const price = pricing.priceOf(card);
+                        return (
+                          <ListRow
+                            key={`${game.gameKey}-${card.id}`}
+                            title={card.name}
+                            subtitle={[
+                              card.setName || card.set.toUpperCase(),
+                              card.collectorNumber ? `#${card.collectorNumber}` : null,
+                              showsGameName ? game.gameName : null,
+                              price != null ? pricing.format(price) : null,
+                              printingCount > 1 ? t("search.printings.count", { count: printingCount }) : null,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                            leading={<CardThumbnail {...artSources} />}
+                            onPress={() => {
+                              rememberSearch();
+                              rememberCatalogCard(queryClient, game.gameKey, card);
+                              router.push({
+                                pathname: "/catalog-card",
+                                params: {
+                                  id: card.id,
+                                  gameKey: game.gameKey,
+                                  searchViewKey,
+                                  searchQuery: query,
+                                  ...(addCardTarget.addToCollection ? { addToCollection: addCardTarget.addToCollection } : {}),
+                                  ...(addCardTarget.addToLocation ? { addToLocation: addCardTarget.addToLocation } : {}),
+                                },
+                              });
+                            }}
+                          />
+                        );
+                      })}
+                      {searchesCatalog && catalog.hasMore && !isLoadingOtherCatalogGames ? (
+                        <ListRow
+                          icon="expand"
+                          title={catalog.isLoadingMore ? t("search.loadingMore") : t("search.showMoreCatalogCards")}
+                          subtitle={catalog.loadMoreFailed && !catalog.isLoadingMore ? t("search.loadMoreFailed") : undefined}
+                          tone={catalog.loadMoreFailed && !catalog.isLoadingMore ? "destructive" : "default"}
+                          disabled={catalog.isLoadingMore}
+                          onPress={catalog.loadMore}
+                        />
+                      ) : null}
+                    </ListGroup>
+                  )}
+                  {isLoadingOtherCatalogGames && !isWaitingForDebounce ? (
+                    <ListSkeleton rows={1} leading="thumbnail" hasSubtitle hasTrailing={false} />
                   ) : null}
-                </ListGroup>
+                </>
               )}
-              {isLoadingOtherCatalogGames && !isWaitingForDebounce ? (
-                <ListSkeleton rows={1} leading="thumbnail" hasSubtitle hasTrailing={false} />
-              ) : null}
             </View>
           ) : null}
 
@@ -308,58 +344,82 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
 
           {localResults.collections.length > 0 ? (
             <View style={{ gap: SPACING.sm }}>
-              <SectionHeader title={t("search.sections.collections")} />
-              <ListGroup>
-                {localResults.collections.map((collection) => (
-                  <ListRow
-                    key={collection.guid}
-                    icon="collections"
-                    title={collection.name}
-                    subtitle={t("collection.cardsCount", { count: collection.cardCount })}
-                    onPress={() => {
-                      rememberSearch();
-                      router.push({ pathname: "/collection/[guid]", params: { guid: collection.guid } });
-                    }}
-                  />
-                ))}
-              </ListGroup>
+              <SectionHeader
+                title={t("search.sections.collections")}
+                isCollapsed={collapsedSections.includes("collections")}
+                onToggleCollapsed={() => toggleSection("collections")}
+              />
+              {collapsedSections.includes("collections") ? null : (
+                <>
+                  <ListGroup>
+                    {localResults.collections.map((collection) => (
+                      <ListRow
+                        key={collection.guid}
+                        icon="collections"
+                        title={collection.name}
+                        subtitle={t("collection.cardsCount", { count: collection.cardCount })}
+                        onPress={() => {
+                          rememberSearch();
+                          router.push({ pathname: "/collection/[guid]", params: { guid: collection.guid } });
+                        }}
+                      />
+                    ))}
+                  </ListGroup>
+                </>
+              )}
             </View>
           ) : null}
 
           {localResults.locations.length > 0 ? (
             <View style={{ gap: SPACING.sm }}>
-              <SectionHeader title={t("search.sections.locations")} />
-              <ListGroup>
-                {localResults.locations.map((location) => (
-                  <ListRow
-                    key={location.guid}
-                    icon="storage"
-                    title={location.name}
-                    subtitle={t("collection.cardsCount", { count: location.cardCount })}
-                    onPress={() => {
-                      rememberSearch();
-                      router.push({ pathname: "/storage/[guid]", params: { guid: location.guid } });
-                    }}
-                  />
-                ))}
-              </ListGroup>
+              <SectionHeader
+                title={t("search.sections.locations")}
+                isCollapsed={collapsedSections.includes("locations")}
+                onToggleCollapsed={() => toggleSection("locations")}
+              />
+              {collapsedSections.includes("locations") ? null : (
+                <>
+                  <ListGroup>
+                    {localResults.locations.map((location) => (
+                      <ListRow
+                        key={location.guid}
+                        icon="storage"
+                        title={location.name}
+                        subtitle={t("collection.cardsCount", { count: location.cardCount })}
+                        onPress={() => {
+                          rememberSearch();
+                          router.push({ pathname: "/storage/[guid]", params: { guid: location.guid } });
+                        }}
+                      />
+                    ))}
+                  </ListGroup>
+                </>
+              )}
             </View>
           ) : null}
 
           {localResults.settingsSections.length > 0 ? (
             <View style={{ gap: SPACING.sm }}>
-              <SectionHeader title={t("search.sections.settings")} />
-              <ListGroup>
-                {localResults.settingsSections.map((section) => (
-                  <ListRow
-                    key={section.path}
-                    icon={section.icon}
-                    title={t(`settings.sections.${section.key}.title`)}
-                    subtitle={t(`settings.sections.${section.key}.description`)}
-                    onPress={() => router.push(section.path)}
-                  />
-                ))}
-              </ListGroup>
+              <SectionHeader
+                title={t("search.sections.settings")}
+                isCollapsed={collapsedSections.includes("settings")}
+                onToggleCollapsed={() => toggleSection("settings")}
+              />
+              {collapsedSections.includes("settings") ? null : (
+                <>
+                  <ListGroup>
+                    {localResults.settingsSections.map((section) => (
+                      <ListRow
+                        key={section.path}
+                        icon={section.icon}
+                        title={t(`settings.sections.${section.key}.title`)}
+                        subtitle={t(`settings.sections.${section.key}.description`)}
+                        onPress={() => router.push(section.path)}
+                      />
+                    ))}
+                  </ListGroup>
+                </>
+              )}
             </View>
           ) : null}
 

@@ -40,14 +40,8 @@
     "noCollection": "Create a {{game}} collection to add this card."
   },
   "printings": {
-    "title": "Printings",
-    "titleWithCount_one": "Printings ({{count}})",
-    "titleWithCount_other": "Printings ({{count}})",
     "count_one": "{{count}} printing",
-    "count_other": "{{count}} printings",
-    "selected": "Showing the {{printing}} printing",
-    "loadFailed": "Couldn't load the other printings.",
-    "showMore": "Show more printings"
+    "count_other": "{{count}} printings"
   },
   "inBin": "In sorter bin {{bin}}"
 }

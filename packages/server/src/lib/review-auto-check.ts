@@ -20,6 +20,7 @@ import type {
   CheckedReviewAutoCheckRow,
   ReviewAutoCheckRequestContext,
   ReviewAutoCheckRow,
+  ReviewAutoCheckRowInputs,
 } from "./interfaces/review-auto-check";
 import { printedLanguageCodeFromImageBuffer } from "./printing-marks/scan";
 import { toSavedCardSnapshots } from "./saved-cards";
@@ -94,15 +95,34 @@ async function loadUnreviewedRows(
   );
 }
 
+function rowInputsFromClient({
+  clientInputs,
+  usesClientEmbeddings,
+  usesClientOcrReadouts,
+}: ReviewAutoCheckRequestContext): Map<string, ReviewAutoCheckRowInputs> {
+  return new Map(
+    clientInputs.map((input) => [
+      input.scanId,
+      {
+        embedding: usesClientEmbeddings ? (input.embedding ?? null) : null,
+        ocrReadouts: usesClientOcrReadouts ? (input.ocrReadouts ?? null) : null,
+      },
+    ]),
+  );
+}
+
 async function reidentifyStoredScan(
   row: ReviewAutoCheckRow,
+  inputs: ReviewAutoCheckRowInputs | undefined,
 ): Promise<ReviewAutoCheckDecision> {
   if (!row.gameKey) return UNSURE_DECISION;
   const photo = await loadScanImage(row);
   if (!photo) return UNSURE_DECISION;
   const portrait = await toPortraitCardImage(photo);
-  const [{ embedding }, printedLanguageCode] = await Promise.all([
-    vectorizeCardImage(portrait),
+  const clientEmbedding = inputs?.embedding ?? null;
+  const [embedding, printedLanguageCode] = await Promise.all([
+    clientEmbedding ??
+      vectorizeCardImage(portrait).then((vectorized) => vectorized.embedding),
     printedLanguageCodeFromImageBuffer(row.gameKey, portrait),
   ]);
   const scope = {
@@ -116,7 +136,7 @@ async function reidentifyStoredScan(
       embeddings: { embedding },
       printedLanguageCode,
     }).then((result) => attachMatchedCards(result, row.gameKey!, row.lang)),
-    readStoredScanText({ ...row, embedding }),
+    readStoredScanText({ ...row, embedding }, undefined, inputs?.ocrReadouts ?? null),
   ]);
   return decideReviewAutoCheck(
     { cardId: row.cardId, lang: row.cardLang },
@@ -127,6 +147,7 @@ async function reidentifyStoredScan(
 
 async function reidentifyRows(
   rows: ReviewAutoCheckRow[],
+  inputsByScanId: Map<string, ReviewAutoCheckRowInputs>,
 ): Promise<CheckedReviewAutoCheckRow[]> {
   const checked: CheckedReviewAutoCheckRow[] = [];
   for (let i = 0; i < rows.length; i += REVIEW_AUTO_CHECK_CONCURRENCY) {
@@ -134,7 +155,10 @@ async function reidentifyRows(
       ...(await Promise.all(
         rows
           .slice(i, i + REVIEW_AUTO_CHECK_CONCURRENCY)
-          .map(async (row) => ({ row, decision: await reidentifyStoredScan(row) })),
+          .map(async (row) => ({
+            row,
+            decision: await reidentifyStoredScan(row, inputsByScanId.get(row.scanId)),
+          })),
       )),
     );
   }
@@ -222,7 +246,7 @@ export async function autoCheckReviewCards(
     const rows = await authQuery(request.jwtClaims, (tx) =>
       loadUnreviewedRows(tx, request),
     );
-    const checked = await reidentifyRows(rows);
+    const checked = await reidentifyRows(rows, rowInputsFromClient(request));
     const suggestedAlternatives = new Map<string, PlayingCard[] | null>();
     for (const { row, decision } of checked) {
       if (decision.verdict !== "different" || !decision.suggestion?.card)

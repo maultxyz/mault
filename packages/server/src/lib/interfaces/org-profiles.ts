@@ -20,7 +20,7 @@ export interface PublishedOrgProfile extends OrgProfileShowcaseRows {
 
 export interface OrgProfileShortLinkChange {
   previous: Pick<OrgProfileRow, "handle" | "isPublished"> | null;
-  next: Pick<OrgProfileRow, "handle" | "isPublished">;
+  next: Pick<OrgProfileRow, "handle" | "isPublished" | "orgId">;
 }
 
 export interface OrgProfileScopeSource extends OrgProfileShowcaseRows {

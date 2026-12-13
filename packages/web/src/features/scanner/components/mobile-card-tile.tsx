@@ -1,4 +1,4 @@
-import { hasAlternativeMatches, priceChangeSinceScan } from "@magic-vault/shared";
+import { hasAlternativeMatches, priceChangeSinceScan, cardTileImageUrl } from "@magic-vault/shared";
 import { CardImage } from "@/components/card-image";
 import { useLongPress } from "@/hooks/use-long-press";
 import { usePriceSource } from "@/hooks/use-price-source";
@@ -46,8 +46,7 @@ export const MobileCardTile = memo(function MobileCardTile({
         )}
       >
         <CardImage
-          src={entry.card.image?.normal || entry.card.image?.small}
-          placeholderSrc={entry.card.image?.small}
+          src={cardTileImageUrl(entry.card.image)}
           alt=""
         />
         {flagged && (

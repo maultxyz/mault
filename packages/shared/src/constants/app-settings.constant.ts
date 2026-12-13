@@ -1,4 +1,8 @@
-import type { AppLimits, DataSections } from "../interfaces/app-settings.interface";
+import type {
+  AppLimits,
+  DataSections,
+  VisionWorkLocations,
+} from "../interfaces/app-settings.interface";
 
 export const DEFAULT_STORAGE_LOCATIONS_PER_ORG = 250;
 export const STORAGE_LOCATIONS_PER_ORG_MAX = 100_000;
@@ -23,4 +27,10 @@ export const DEFAULT_DATA_SECTIONS: DataSections = {
   priceHistory: true,
   scanStats: true,
   restorableDeletes: true,
+};
+export const VISION_WORK_LOCATIONS = ["client", "server"] as const;
+export const VISION_WORK_KINDS = ["embedding", "ocr"] as const;
+export const DEFAULT_VISION_WORK_LOCATIONS: VisionWorkLocations = {
+  embedding: "server",
+  ocr: "server",
 };

@@ -35,7 +35,7 @@ export const BOT_API_SECRET = process.env.BOT_API_SECRET ?? "";
 export const NOTIFY_SERVER_PORT = parseInt(process.env.BOT_PORT ?? "3002");
 
 export const SCAN_ATTACHMENT_NAME = "scan.jpg";
-export const NOTIFY_ATTACHMENT_NAME_PATTERN = /^[a-z0-9-]{1,40}.(?:png|jpg|webp|gif)$/;
+export const NOTIFY_ATTACHMENT_NAME_PATTERN = /^[a-z0-9-]{1,40}\.(?:png|jpg|webp|gif|mp4|webm)$/;
 export const DISCORD_MESSAGE_MAX_EMBEDS = 10;
 export const DISCORD_MESSAGE_MAX_ATTACHMENTS = 10;
 
