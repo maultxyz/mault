@@ -1,9 +1,10 @@
+import { cardTileImageUrl } from "./card-tile-image";
 import type { PlayingCard } from "./interfaces/card.interface";
 import type { OwnedCardSearchResult } from "./interfaces/owned-card-search.interface";
 import type { TradeOfferCardOption } from "./interfaces/trade-offers.interface";
 
 export function tradeOfferCardImageUrl(card: Pick<PlayingCard, "image">): string | null {
-  return card.image?.small || card.image?.normal || null;
+  return cardTileImageUrl(card.image);
 }
 
 export function toTradeOfferCardOption(card: PlayingCard, gameKey: string): TradeOfferCardOption {

@@ -623,7 +623,12 @@
     },
     "showInGrid": "Afficher dans la grille de cartes",
     "showInGridFailed": "Impossible d'enregistrer le réglage. Réessaie.",
-    "enterPicks": "Identifier comme {{name}}"
+    "enterPicks": "Identifier comme {{name}}",
+    "contextMenu": {
+      "identify": "Identifier la carte",
+      "select": "Sélectionner",
+      "deselect": "Désélectionner"
+    }
   },
   "binStatusMeter": {
     "heading": "Niveaux des bacs",
@@ -1546,6 +1551,7 @@
   },
   "scanPile": {
     "title": "Pile",
+    "cardDetails": "Détails de la carte",
     "chip": "Pile {{game}}",
     "barCards_one": "Pile : {{count}} carte",
     "barCards_other": "Pile : {{count}} cartes",

@@ -40,14 +40,8 @@
     "noCollection": "Créez une collection {{game}} pour ajouter cette carte."
   },
   "printings": {
-    "title": "Impressions",
-    "titleWithCount_one": "Impressions ({{count}})",
-    "titleWithCount_other": "Impressions ({{count}})",
     "count_one": "{{count}} impression",
-    "count_other": "{{count}} impressions",
-    "selected": "Impression {{printing}} affichée",
-    "loadFailed": "Impossible de charger les autres impressions.",
-    "showMore": "Afficher plus d'impressions"
+    "count_other": "{{count}} impressions"
   },
   "inBin": "Dans la case {{bin}} du trieur"
 }

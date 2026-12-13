@@ -6,7 +6,7 @@ import { CANDIDATE_SECTION_PADDING } from "@/lib/constants/cards";
 import { NO_EXTRA_CAPTIONS } from "@/lib/constants/collections";
 import { SPACING } from "@/lib/constants/theme";
 import type { CandidateStripProps } from "@/lib/interfaces/cards";
-import { cardArtSources } from "@/lib/card-art";
+import { cardTileArtSources } from "@/lib/card-art";
 
 export function CandidateStrip({ candidates, selectedId, selectedLabel, thumbWidth, onSelect, disabled = false }: CandidateStripProps) {
   const pricing = usePricing();
@@ -28,7 +28,7 @@ export function CandidateStrip({ candidates, selectedId, selectedLabel, thumbWid
               name={candidate.name}
               caption={price != null ? `${printing} · ${pricing.format(price)}` : printing}
               extraCaptions={isSelected ? [selectedLabel, ...rarityCaptions] : rarityCaptions}
-              {...cardArtSources(candidate.image)}
+              {...cardTileArtSources(candidate.image)}
               selected={isSelected}
               disabled={disabled}
               onPress={() => onSelect(candidate)}

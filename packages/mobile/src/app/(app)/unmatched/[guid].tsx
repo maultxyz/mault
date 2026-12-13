@@ -1,7 +1,7 @@
-import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { router, useIsFocused, useLocalSearchParams } from "expo-router";
-import { removeUnmatchedScans, UNMATCHED_BULK_SELECTION_MAX } from "@magic-vault/shared";
+import { removeUnmatchedScans, UNMATCHED_BULK_SELECTION_MAX, type UnmatchedCard } from "@magic-vault/shared";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, FlatList, Pressable, View } from "react-native";
@@ -17,6 +17,10 @@ import { SwitchRow } from "@/components/ui/switch-row";
 import { ListLoadingFooter } from "@/components/ui/list-loading-footer";
 import { useToast } from "@/components/ui/toast-provider";
 import { CollectionGridSkeleton } from "@/features/collections/components/collection-grid-skeleton";
+import { UnmatchedScanActionsSheet } from "@/features/collections/components/unmatched-scan-actions-sheet";
+import { billingQueryOptions } from "@/features/org/api/billing";
+import { useActiveOrgId } from "@/hooks/use-org";
+import { longPressProps } from "@/lib/long-press";
 import {
   clearUnmatchedCards,
   invalidateUnmatchedCards,
@@ -60,6 +64,10 @@ export default function UnmatchedCardsScreen() {
   const isBulkActionRunning = retry.isRetrying || isRemovingSelected;
   const allLoadedSelected = cards.length > 0 && cards.every((card) => selection.isSelected(card.scanId));
   const isScreenFocused = useIsFocused();
+  const orgId = useActiveOrgId();
+  const showsUnmatchedCardActions =
+    useQuery(billingQueryOptions(orgId)).data?.featureFlags?.unmatchedCardActions === true;
+  const [actionsScan, setActionsScan] = useState<UnmatchedCard | null>(null);
   const hasShownCards = useRef(false);
   const isEmptied = unmatched.isSuccess && !unmatched.isFetching && total === 0;
   const canLeaveEmptiedList = isEmptied && isScreenFocused && !isBulkActionRunning;
@@ -282,6 +290,12 @@ export default function UnmatchedCardsScreen() {
                   ? selection.toggle(item.scanId)
                   : router.push({ pathname: "/unmatched-card", params: { guid, scanId: item.scanId } })
               }
+              {...longPressProps(
+                showsUnmatchedCardActions && !selection.isSelecting && !isBulkActionRunning
+                  ? () => setActionsScan(item)
+                  : undefined,
+                t("cards.cardActions"),
+              )}
               style={({ pressed }) => ({ width: tileWidth, gap: 6, transform: [{ scale: pressed ? 0.97 : 1 }] })}
             >
               <View
@@ -306,6 +320,16 @@ export default function UnmatchedCardsScreen() {
               </AppText>
             </Pressable>
           );
+        }}
+      />
+      <UnmatchedScanActionsSheet
+        scan={actionsScan}
+        collectionGuid={guid}
+        onClose={() => setActionsScan(null)}
+        onRetry={(scanId) => void retry.start([scanId])}
+        onSelect={(scanId) => {
+          selection.startSelecting();
+          selection.toggle(scanId);
         }}
       />
     </View>

@@ -33,6 +33,7 @@ import {
   DEFAULT_CARD_CONDITION,
   isUnexpectedScanRoute,
   scanRouteReasonMessage,
+  cardTileImageUrl,
 } from "@magic-vault/shared";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -221,8 +222,7 @@ export const ScannedCardItem = memo(function ScannedCardItem({
             )}
           </div>
           <CardImage
-            src={card.image?.normal || card.image?.small}
-            placeholderSrc={card.image?.small}
+            src={cardTileImageUrl(card.image)}
             alt={card.name}
             className={cn("bg-transparent", isFoil && "rounded-md")}
           />

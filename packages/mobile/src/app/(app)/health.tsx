@@ -37,7 +37,7 @@ import { OCR_TILE_COLUMNS } from "@/lib/constants/health";
 import { ANY_SET_OPTION, CARD_SET_PICKER_LIMIT } from "@/lib/constants/scanner";
 import { RADIUS, SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import { formatShortDate } from "@/lib/dates";
-import { cardArtSources } from "@/lib/card-art";
+import { cardTileArtSources } from "@/lib/card-art";
 import { SettingsSection } from "@/features/settings/components/settings-section";
 
 export default function HealthScreen() {
@@ -221,7 +221,7 @@ export default function HealthScreen() {
                 <CardTile
                   name={card.name}
                   caption={cardLookupCaption(card)}
-                  {...cardArtSources(card.image)}
+                  {...cardTileArtSources(card.image)}
                 />
               </View>
             ))}

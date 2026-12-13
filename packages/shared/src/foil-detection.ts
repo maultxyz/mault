@@ -38,6 +38,21 @@ export function correctedScanFoilType(
   return scanFoilType(card, currentFoilType);
 }
 
+export function availableCardFinishes(
+  card: PlayingCard,
+  gameKey: string | null | undefined,
+): { isFoil: boolean; foilType: string | null }[] {
+  const regular = card.foilOnlyFoilType ? [] : [{ isFoil: false, foilType: null }];
+  if (card.hasNoFoilPrinting) return regular;
+  const foilTypes = card.foilTypes?.length
+    ? card.foilTypes
+    : [correctedScanFoilType(card, { isFoil: true }, gameKey ?? card.gameKey)];
+  return [
+    ...regular,
+    ...foilTypes.flatMap((foilType) => (foilType ? [{ isFoil: true, foilType }] : [])),
+  ];
+}
+
 export function savedCardFinish(
   card: PlayingCard,
   isFoil = false,

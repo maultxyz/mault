@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  availableCardFinishes,
   cardFinishPricesFor,
   correctedScanFoilType,
   resolveScanFoilType,
@@ -159,6 +160,23 @@ test("correcting to a foil-only treatment printing takes its finish over one it 
     correctedScanFoilType(holoWithReverse, { isFoil: true, foilType: "Reverse Holofoil" }, "pokemon"),
     "Reverse Holofoil",
   );
+});
+
+test("printing tables list every finish a printing comes in", () => {
+  assert.deepEqual(availableCardFinishes(card, "mtg"), [
+    { isFoil: false, foilType: null },
+    { isFoil: true, foilType: "Traditional" },
+  ]);
+  const surge = { ...card, foilOnlyFoilType: "Surge" } as PlayingCard;
+  assert.deepEqual(availableCardFinishes(surge, "mtg"), [{ isFoil: true, foilType: "Surge" }]);
+  const pokemon = { ...card, foilTypes: ["Holofoil", "Reverse Holofoil"] } as PlayingCard;
+  assert.deepEqual(availableCardFinishes(pokemon, "pokemon"), [
+    { isFoil: false, foilType: null },
+    { isFoil: true, foilType: "Holofoil" },
+    { isFoil: true, foilType: "Reverse Holofoil" },
+  ]);
+  const nonFoilOnly = { ...card, hasNoFoilPrinting: true } as PlayingCard;
+  assert.deepEqual(availableCardFinishes(nonFoilOnly, "mtg"), [{ isFoil: false, foilType: null }]);
 });
 
 test("search results show the finish a card will save with", () => {

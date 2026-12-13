@@ -9,7 +9,7 @@ import type {
   SetupRaspberryPiDialogProps,
 } from "@/lib/interfaces/raspberry-pis";
 import {
-  PI_SETUP_DEFAULT_WIFI_COUNTRY,
+  piSetupWifiCountryForLocale,
   piHostSetupFormSchema,
   piHostsAddedSince,
   type PiHostSetupFormInput,
@@ -21,11 +21,6 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-function browserWifiCountry(): string {
-  const region = new Intl.Locale(navigator.language).maximize().region;
-  return region && /^[A-Z]{2}$/.test(region) ? region : PI_SETUP_DEFAULT_WIFI_COUNTRY;
-}
-
 export function SetupRaspberryPiDialog({
   open,
   onOpenChange,
@@ -36,7 +31,7 @@ export function SetupRaspberryPiDialog({
   const [result, setResult] = useState<RaspberryPiSetupResult | null>(null);
   const form = useForm<PiHostSetupFormInput, unknown, PiHostSetupFormValues>({
     resolver: zodResolver(piHostSetupFormSchema),
-    defaultValues: { name: "", wifiName: "", wifiPassword: "", wifiCountry: browserWifiCountry() },
+    defaultValues: { name: "", wifiName: "", wifiPassword: "", wifiCountry: piSetupWifiCountryForLocale(navigator.language) },
   });
   const linkedHostGuid = result ? piHostsAddedSince(hosts, result.knownHostGuids)[0] : undefined;
   const linkedHost = hosts.find((host) => host.guid === linkedHostGuid) ?? null;

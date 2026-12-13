@@ -17,6 +17,7 @@ import {
   type CardFilters,
   type CardGridTile,
   type GroupedScannedCard,
+  type InlineUnmatchedCard,
 } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
@@ -48,6 +49,8 @@ import { ListGroupItem } from "@/components/ui/list-group-item";
 import { COLLECTION_CARD_VIEW_MODE_KEY } from "@/lib/constants/storage-keys";
 import { CollectionMoreUnmatchedTile } from "@/features/collections/components/collection-more-unmatched-tile";
 import { CollectionUnmatchedTile } from "@/features/collections/components/collection-unmatched-tile";
+import { UnmatchedScanActionsSheet } from "@/features/collections/components/unmatched-scan-actions-sheet";
+import { useRetryUnmatchedCards } from "@/features/collections/api/use-retry-unmatched-cards";
 import { useUnmatchedCardsInGrid } from "@/features/org/api/use-unmatched-cards-in-grid";
 import { CardViewOptionsSheet } from "@/features/collections/components/card-view-options-sheet";
 import { CardToolbar } from "@/features/collections/components/card-toolbar";
@@ -148,6 +151,8 @@ export default function CollectionScreen() {
   const scanTimelineGrouping = scanTimeline === "off" ? null : scanTimeline;
   const scanTimelineTimeZone = useMemo(() => deviceTimeZone(), []);
   const [actionsEntry, setActionsEntry] = useState<GroupedScannedCard | null>(null);
+  const [unmatchedActionsEntry, setUnmatchedActionsEntry] = useState<InlineUnmatchedCard | null>(null);
+  const retryUnmatched = useRetryUnmatchedCards(guid);
   const prefetchCollectionCard = usePrefetchCollectionCard();
   const listRef = useRef<FlatList<CardGridTile> | FlatList<ScanTimelineListRow> | null>(null);
   const [initialScrollRestoreOffset] = useState(() =>
@@ -344,6 +349,7 @@ export default function CollectionScreen() {
 
   const canListOnMarketplaces = useMarketplaceListingsEnabled();
   const showsRouteReasons = featureFlags?.routeReasons === true;
+  const showsUnmatchedCardActions = featureFlags?.unmatchedCardActions === true;
   const renderCardTile = useCallback(
     (item: GroupedScannedCard) => (
       <CollectionCardTile
@@ -676,7 +682,12 @@ export default function CollectionScreen() {
                 renderCardTile(tile.entry)
               )
             ) : tile.kind === "unmatched" ? (
-              <CollectionUnmatchedTile entry={tile.entry} width={tileWidth} onOpen={openUnmatchedCard} />
+              <CollectionUnmatchedTile
+                entry={tile.entry}
+                width={tileWidth}
+                onOpen={openUnmatchedCard}
+                onLongPress={showsUnmatchedCardActions ? setUnmatchedActionsEntry : undefined}
+              />
             ) : (
               <CollectionMoreUnmatchedTile hiddenCount={tile.hiddenCount} width={tileWidth} onOpen={openUnmatched} />
             )
@@ -730,6 +741,12 @@ export default function CollectionScreen() {
         collectionGuid={guid}
         foilOptions={foilOptions}
         onClose={() => setActionsEntry(null)}
+      />
+      <UnmatchedScanActionsSheet
+        scan={unmatchedActionsEntry}
+        collectionGuid={guid}
+        onClose={() => setUnmatchedActionsEntry(null)}
+        onRetry={retryUnmatched.isRetrying ? undefined : (scanId) => void retryUnmatched.start([scanId])}
       />
     </View>
   );

@@ -1190,6 +1190,10 @@
       "scanPile": {
         "name": "Pile de scans sur téléphone",
         "description": "Sur téléphone (application mobile et web mobile) : les scans à la main sans trieuse vont dans une pile gardée sur le téléphone au lieu d’une collection. L’écran de scan choisit un jeu et une langue, et une fois terminé, l’utilisateur range la pile dans une collection (une par langue) et un emplacement de rangement facultatif."
+      },
+      "unmatchedCardActions": {
+        "name": "Actions sur les cartes non reconnues",
+        "description": "Un clic droit ou un appui long sur un scan non reconnu, dans la grille de la collection ou la liste des cartes non reconnues, permet de l’identifier, le sélectionner, le réessayer ou le supprimer, comme une carte normale. Fonctionne sur le web pour ordinateur, le web mobile et l’application mobile."
       }
     }
   },

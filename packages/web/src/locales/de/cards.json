@@ -1093,8 +1093,8 @@
   },
   "cardPrintings": {
     "title": "Andere Drucke",
-    "description_one": "{{count}} Druck dieser Karte. Wähle einen aus, um dieses Exemplar darauf zu ändern. Die Preise gelten für Ausführung und Zustand dieses Exemplars.",
-    "description_other": "{{count}} Drucke dieser Karte. Wähle einen aus, um dieses Exemplar darauf zu ändern. Die Preise gelten für Ausführung und Zustand dieses Exemplars.",
+    "description_one": "{{count}} Druck dieser Karte. Wähle einen aus, um dieses Exemplar darauf zu ändern. Die Preise gelten für jede Ausführung im Zustand dieses Exemplars.",
+    "description_other": "{{count}} Drucke dieser Karte. Wähle einen aus, um dieses Exemplar darauf zu ändern. Die Preise gelten für jede Ausführung im Zustand dieses Exemplars.",
     "columns": {
       "printing": "Druck",
       "price": "Preis"
@@ -1103,6 +1103,17 @@
     "select": "Zu {{set}} #{{number}} ändern",
     "previewAlt": "{{name}}, {{set}}",
     "showMore": "Mehr anzeigen",
-    "loadFailed": "Die anderen Drucke konnten nicht geladen werden."
+    "loadFailed": "Die anderen Drucke konnten nicht geladen werden.",
+    "titleBrowse": "Drucke",
+    "descriptionBrowse_one": "{{count}} Druck dieser Karte, mit Preisen für jede Ausführung. Wähle einen aus, um ihn anzuzeigen.",
+    "descriptionBrowse_other": "{{count}} Drucke dieser Karte, mit Preisen für jede Ausführung. Wähle einen aus, um ihn anzuzeigen.",
+    "currentBrowse": "Angezeigt",
+    "selectBrowse": "{{set}} #{{number}} anzeigen",
+    "selectedBrowse": "Druck {{printing}} wird angezeigt",
+    "nonFoil": "Nicht-Foil",
+    "setFilter": "Set",
+    "allSets": "Alle Sets",
+    "setOption_one": "{{set}} ({{code}}), {{count}} Druck",
+    "setOption_other": "{{set}} ({{code}}), {{count}} Drucke"
   }
 }

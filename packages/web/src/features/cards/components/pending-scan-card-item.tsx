@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { CardTileCaption } from "@/features/cards/components/card-tile-caption";
 import { usePriceSource } from "@/hooks/use-price-source";
 import type { PendingScanCardItemProps } from "@/lib/interfaces/cards";
-import { savedCardFinish } from "@magic-vault/shared";
+import { savedCardFinish, cardTileImageUrl } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
 export function PendingScanCardItem({
@@ -23,8 +23,7 @@ export function PendingScanCardItem({
       </span>
       <div className="aspect-[2.5/3.5] rounded-lg overflow-hidden animate-pulse motion-reduce:animate-none motion-reduce:opacity-60">
         <CardImage
-          src={card.image?.normal || card.image?.small}
-          placeholderSrc={card.image?.small}
+          src={cardTileImageUrl(card.image)}
           alt=""
         />
       </div>

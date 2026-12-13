@@ -6,6 +6,7 @@ import { HOME_CARD_RAIL_LOADING_TILE_COUNT, HOME_CARD_RAIL_TILE_CLASS } from "@/
 import { collectionCardPath } from "@/lib/constants/scanner";
 import type { HomeCardRailProps } from "@/lib/interfaces/home";
 import { cn } from "@/lib/utils";
+import { cardTileImageUrl } from "@magic-vault/shared";
 import { Link } from "react-router-dom";
 
 export function HomeCardRail({
@@ -55,8 +56,7 @@ export function HomeCardRail({
             >
               <span className="relative block aspect-[2.5/3.5] w-full overflow-hidden rounded-lg bg-muted">
                 <CardImage
-                  src={card.card.image?.normal || card.card.image?.small}
-                  placeholderSrc={card.card.image?.small}
+                  src={cardTileImageUrl(card.card.image)}
                   alt={card.card.name}
                 />
               </span>

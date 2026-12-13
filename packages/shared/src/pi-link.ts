@@ -3,9 +3,11 @@ import {
   PI_LINK_PAIRING_CODE_PATTERN,
   PI_SETUP_CODE_GROUP_LENGTH,
   PI_SETUP_CODE_PATTERN,
+  PI_SETUP_DEFAULT_WIFI_COUNTRY,
   PI_SETUP_DEV_HOSTNAME,
   PI_SETUP_DEV_IMAGE_URL,
   PI_SETUP_IMAGE_URL,
+  PI_SETUP_LOCALE_REGION_PATTERN,
 } from "./constants/pi-link.constant";
 import type { PiHostSummary, PiHostStatusEvent, PiSetupConfigFileInput } from "./interfaces/pi-link.interface";
 
@@ -32,6 +34,20 @@ export function isPiSetupCode(input: string): boolean {
 
 export function piSetupImageUrl(appHostname: string): string {
   return appHostname.toLowerCase() === PI_SETUP_DEV_HOSTNAME ? PI_SETUP_DEV_IMAGE_URL : PI_SETUP_IMAGE_URL;
+}
+
+export function piSetupWifiCountryForLocale(locale: string): string {
+  const region = locale.match(PI_SETUP_LOCALE_REGION_PATTERN)?.[1]?.toUpperCase() ?? maximizedLocaleRegion(locale);
+  return region && /^[A-Z]{2}$/.test(region) ? region : PI_SETUP_DEFAULT_WIFI_COUNTRY;
+}
+
+function maximizedLocaleRegion(locale: string): string | undefined {
+  if (typeof Intl.Locale !== "function") return undefined;
+  try {
+    return new Intl.Locale(locale).maximize().region;
+  } catch {
+    return undefined;
+  }
 }
 
 export function formatPiSetupCode(code: string): string {

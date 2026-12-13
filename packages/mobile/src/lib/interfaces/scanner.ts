@@ -389,6 +389,7 @@ export interface SessionScansSheetProps {
   entries: ScanFeedEntry[];
   collectionGuid: string | null;
   onClose: () => void;
+  onOpenCard?: (entry: ScanFeedEntry) => void;
 }
 
 export interface ScannerControlsSheetProps {
@@ -588,6 +589,7 @@ export interface ScanResultPanelProps {
   onSearchByName: () => void;
   onPickAlternative: (card: PlayingCardWithDistance) => void;
   onDismiss: () => void;
+  onOpenCard?: () => void;
 }
 
 export interface ScanResultAlternativesProps {

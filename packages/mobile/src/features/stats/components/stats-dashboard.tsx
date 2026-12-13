@@ -49,7 +49,7 @@ import type {
   StatsDashboardProps,
   StatsTopCardsProps,
 } from "@/lib/interfaces/stats";
-import { cardArtSources } from "@/lib/card-art";
+import { cardTileArtSources } from "@/lib/card-art";
 
 function StatsActivitySection({ report }: StatsActivitySectionProps) {
   const { t, i18n } = useTranslation();
@@ -181,7 +181,7 @@ function StatsTopCards({ cards }: StatsTopCardsProps) {
               }}
             >
               <CardArt
-                {...cardArtSources(entry.card.image)}
+                {...cardTileArtSources(entry.card.image)}
                 style={{ width: "100%", height: "100%" }}
                 contentFit="cover"
               />

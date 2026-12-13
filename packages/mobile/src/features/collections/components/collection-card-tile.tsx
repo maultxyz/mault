@@ -9,7 +9,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { CardTile } from "@/components/cards/card-tile";
-import { cardArtSources } from "@/lib/card-art";
+import { cardTileArtSources } from "@/lib/card-art";
 import { listedMarketplaceNames } from "@/features/cards/lib/marketplace-listings";
 import type { CollectionCardTileProps } from "@/lib/interfaces/collections";
 
@@ -59,7 +59,7 @@ export const CollectionCardTile = memo(function CollectionCardTile({
               }
             : null
         }
-        {...cardArtSources(item.card.image)}
+        {...cardTileArtSources(item.card.image)}
         isFoil={item.isFoil}
         foilType={item.foilType}
         quantity={item.quantity}

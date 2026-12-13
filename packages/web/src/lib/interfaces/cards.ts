@@ -132,6 +132,12 @@ export interface CardPurchaseLinksProps {
 
 export type CardDetailTitleTag = "h1" | "h2" | "p";
 
+export interface CardDetailTopBarTitleProps {
+  card: PlayingCard;
+  name: string;
+  price: number | null | undefined;
+}
+
 export interface CardDetailTitleProps {
   name: string;
   price?: number | null;
@@ -168,9 +174,18 @@ export interface CardAttributeChipProps {
 export interface CardPrintingsSectionProps {
   card: PlayingCard;
   game: CatalogGame;
-  finish: CardFinish;
+  purpose: CardPrintingsPurpose;
+  listedCardId?: string;
   condition?: CardCondition;
   onSelectPrinting: (printing: PlayingCard) => void;
+}
+
+export type CardPrintingsPurpose = "changeCopy" | "browse";
+
+export interface CardPrintingFinishPrice {
+  key: string;
+  label: string;
+  price: number | null;
 }
 
 export interface CardPrintingSetGroup {
@@ -182,8 +197,8 @@ export interface CardPrintingSetGroup {
 export interface CardPrintingRowProps {
   printing: PlayingCard;
   isCurrent: boolean;
-  foilType: string | null;
-  price: number | null;
+  purpose: CardPrintingsPurpose;
+  finishPrices: CardPrintingFinishPrice[];
   onSelect: () => void;
 }
 

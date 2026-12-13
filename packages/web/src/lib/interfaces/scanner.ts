@@ -341,6 +341,7 @@ export interface MobileScanResultPanelProps {
   onRetry: () => void;
   onPickAlternative: (card: PlayingCardWithDistance) => void;
   onDismiss: () => void;
+  cardDetailsPath: string | null;
 }
 
 export interface SwipeToDismissPointerStart {
@@ -355,7 +356,7 @@ export interface SwipeToDismissState {
   isDragging: boolean;
   surfaceHandlers: Pick<
     DOMAttributes<HTMLElement>,
-    "onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointerCancel"
+    "onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointerCancel" | "onClickCapture"
   >;
   onTransitionEnd: () => void;
 }
@@ -1058,6 +1059,7 @@ export interface MobileSessionScansSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   collectionGuid: string | undefined;
+  catalogGameKey: string | null;
   entries: SessionScanEntry[];
 }
 
@@ -1189,6 +1191,17 @@ export interface UnmatchedCardDetailProps {
   onDone: (remainingCount: number) => void;
   canIdentify: boolean;
   onRemove?: (scanId: string) => Promise<boolean>;
+}
+
+export interface UnmatchedCardContextMenuProps {
+  entry: UnmatchedCard;
+  collectionGuid: string;
+  isSelected?: boolean;
+  onOpen: () => void;
+  onToggleSelect?: () => void;
+  onRetry?: (scanId: string) => void;
+  onRemove?: (scanId: string) => Promise<boolean>;
+  children: ReactNode;
 }
 
 export interface UnmatchedCardTileProps {

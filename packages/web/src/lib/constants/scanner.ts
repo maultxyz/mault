@@ -257,6 +257,7 @@ export const MOBILE_SCAN_RESULT_CHIP_CLASS =
   "pointer-events-auto flex min-h-11 items-center gap-2 rounded-lg bg-black/55 px-3 py-1.5 text-white backdrop-blur-md active:bg-black/70";
 export const MOBILE_SCAN_PANEL_CLASS =
   "pointer-events-auto rounded-xl bg-black/60 p-3 text-white backdrop-blur-md";
+export const MOBILE_SCAN_PANEL_ROW_CLASS = "flex touch-pan-y items-center gap-3 select-none";
 export const SWIPE_TO_DISMISS_ACTIVATION_PX = 16;
 export const SWIPE_TO_DISMISS_DISTANCE_PX = 96;
 

@@ -14,6 +14,7 @@ import { useIsMobile } from "@/hooks/use-is-mobile";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { MOBILE_LIST_CLASS, MOBILE_NAV_SCROLL_PADDING_CLASS, MOBILE_SCAN_PATH } from "@/lib/constants/nav";
 import { NO_STORAGE_LOCATION_OPTION_VALUE } from "@/lib/constants/scanner";
+import { catalogCardPath } from "@/lib/constants/search";
 import type { CreateCollectionPrefill } from "@/lib/interfaces/collections";
 import type { ScanPileFilingGroup } from "@/lib/interfaces/scanner";
 import { toast } from "@/lib/toast";
@@ -30,7 +31,7 @@ import { IconAlbum, IconBox, IconCards, IconPlus } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 
 export default function ScanPilePage() {
   const { t } = useTranslation("scanner");
@@ -256,9 +257,17 @@ export default function ScanPilePage() {
         }}
         footer={
           openCard && (
-            <Button variant="destructive" onClick={() => removeCard(openCard)}>
-              {t("scanPile.remove")}
-            </Button>
+            <>
+              <Button
+                variant="secondary"
+                render={<Link to={catalogCardPath(openCard.gameKey, openCard.card.id, "")} />}
+              >
+                {t("scanPile.cardDetails")}
+              </Button>
+              <Button variant="destructive" onClick={() => removeCard(openCard)}>
+                {t("scanPile.remove")}
+              </Button>
+            </>
           )
         }
       />

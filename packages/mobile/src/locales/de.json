@@ -1074,6 +1074,7 @@
     "panel": {
       "fix": "Korrigieren",
       "fixHint": "Zeigt ähnliche Treffer oder öffnet die Karte zum Korrigieren",
+      "openCardHint": "Öffnet die Kartendetails",
       "undo": "Rückgängig",
       "undoHint": "Entfernt diesen Scan aus der Sammlung",
       "unmatchedTitle": "Nicht erkannt",
@@ -4511,7 +4512,8 @@
     },
     "showInGrid": "Im Kartenraster anzeigen",
     "showInGridDescription": "Nicht erkannte Scans erscheinen mit rotem Rahmen zwischen deinen Karten. Gilt für alle in dieser Organisation.",
-    "showInGridFailed": "Die Einstellung konnte nicht gespeichert werden"
+    "showInGridFailed": "Die Einstellung konnte nicht gespeichert werden",
+    "selectAction": "Auswählen"
   },
   "matchValidations": {
     "ocrFallback": "{{field}} (Ausweichbereich)",
@@ -5734,7 +5736,13 @@
       "count_other": "{{count}} Drucke",
       "selected": "Druck {{printing}} wird angezeigt",
       "loadFailed": "Die anderen Drucke konnten nicht geladen werden.",
-      "showMore": "Weitere Drucke anzeigen"
+      "showMore": "Weitere Drucke anzeigen",
+      "finishPrice": "{{finish}} {{price}}",
+      "nonFoil": "Nicht-Foil",
+      "setFilter": "Set",
+      "allSets": "Alle Sets",
+      "setOption_one": "{{set}} ({{code}}), {{count}} Druck",
+      "setOption_other": "{{set}} ({{code}}), {{count}} Drucke"
     },
     "inBin": "In Sortierfach {{bin}}"
   },
@@ -7237,6 +7245,7 @@
   },
   "scanPile": {
     "title": "Stapel",
+    "cardDetails": "Kartendetails",
     "chip": "{{game}}-Stapel",
     "barCards_one": "Stapel: {{count}} Karte",
     "barCards_other": "Stapel: {{count}} Karten",

@@ -4,6 +4,7 @@ import {
   closeGlobalSearch,
   openGlobalSearch,
   selectGlobalSearchGame,
+  toggleGlobalSearchSection,
   useGlobalSearchState,
 } from "@/lib/global-search-store";
 
@@ -13,16 +14,26 @@ describe("global search store", () => {
     expect(result.current.isOpen).toBe(false);
 
     act(() => openGlobalSearch("lightning bolt"));
-    expect(result.current).toEqual({ isOpen: true, initialQuery: "lightning bolt", selectedGameKey: null });
+    expect(result.current).toEqual({
+      isOpen: true,
+      initialQuery: "lightning bolt",
+      selectedGameKey: undefined,
+      collapsedSections: [],
+    });
 
     act(() => closeGlobalSearch());
-    expect(result.current).toEqual({ isOpen: false, initialQuery: "lightning bolt", selectedGameKey: null });
+    expect(result.current).toEqual({
+      isOpen: false,
+      initialQuery: "lightning bolt",
+      selectedGameKey: undefined,
+      collapsedSections: [],
+    });
   });
 
   it("opens with an empty query by default", () => {
     const { result } = renderHook(() => useGlobalSearchState());
     act(() => openGlobalSearch());
-    expect(result.current).toEqual({ isOpen: true, initialQuery: "", selectedGameKey: null });
+    expect(result.current).toEqual({ isOpen: true, initialQuery: "", selectedGameKey: undefined, collapsedSections: [] });
     act(() => closeGlobalSearch());
   });
 
@@ -36,5 +47,15 @@ describe("global search store", () => {
     expect(result.current.selectedGameKey).toBe("pokemon");
     act(() => closeGlobalSearch());
     act(() => selectGlobalSearchGame(null));
+  });
+
+  it("collapses and expands result sections", () => {
+    const { result } = renderHook(() => useGlobalSearchState());
+    act(() => toggleGlobalSearchSection("catalog"));
+    act(() => toggleGlobalSearchSection("settings"));
+    expect(result.current.collapsedSections).toEqual(["catalog", "settings"]);
+    act(() => toggleGlobalSearchSection("catalog"));
+    expect(result.current.collapsedSections).toEqual(["settings"]);
+    act(() => toggleGlobalSearchSection("settings"));
   });
 });

@@ -50,6 +50,7 @@ import {
   statsHeroSparklineValues,
   statsSharePercent,
   type StatsCollectionRow,
+  cardTileImageUrl,
 } from "@magic-vault/shared";
 import {
   IconArrowDown,
@@ -346,8 +347,7 @@ function StatsTopCards({ cards }: StatsTopCardsProps) {
           >
             <div className="relative aspect-[2.5/3.5] w-full overflow-hidden rounded-lg bg-muted">
               <CardImage
-                src={entry.card.image?.normal || entry.card.image?.small}
-                placeholderSrc={entry.card.image?.small}
+                src={cardTileImageUrl(entry.card.image)}
                 alt={entry.card.name}
               />
             </div>

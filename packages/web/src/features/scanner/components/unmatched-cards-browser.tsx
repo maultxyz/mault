@@ -11,6 +11,7 @@ import { invalidateUnmatchedCards } from "@/features/collections/lib/card-page-c
 import { useRetryUnmatchedCards } from "@/features/scanner/api/use-retry-unmatched-cards";
 import { useUnmatchedCardSelection } from "@/features/scanner/api/use-unmatched-card-selection";
 import { UnmatchedCardDetail } from "@/features/scanner/components/unmatched-card-detail";
+import { UnmatchedCardContextMenu } from "@/features/scanner/components/unmatched-card-context-menu";
 import { UnmatchedCardTile } from "@/features/scanner/components/unmatched-card-tile";
 import {
   CARD_GRID_CLASS,
@@ -288,19 +289,37 @@ export function UnmatchedCardsBrowser({
             </p>
           )}
           <div className={CARD_GRID_CLASS}>
-            {cards.map((entry, i) => (
-              <UnmatchedCardTile
-                key={entry.scanId}
-                entry={entry}
-                onOpen={() => setOpenIndex(pageStart + i)}
-                isSelected={selection.isSelected(entry.scanId)}
-                onToggleSelect={
-                  canSelect && !isBulkActionRunning
-                    ? () => selection.toggle(entry.scanId)
-                    : undefined
-                }
-              />
-            ))}
+            {cards.map((entry, i) => {
+              const open = () => setOpenIndex(pageStart + i);
+              const isSelected = selection.isSelected(entry.scanId);
+              const toggleSelect =
+                canSelect && !isBulkActionRunning
+                  ? () => selection.toggle(entry.scanId)
+                  : undefined;
+              return (
+                <UnmatchedCardContextMenu
+                  key={entry.scanId}
+                  entry={entry}
+                  collectionGuid={collectionGuid}
+                  isSelected={isSelected}
+                  onOpen={open}
+                  onToggleSelect={toggleSelect}
+                  onRetry={
+                    canIdentify && !isBulkActionRunning
+                      ? (scanId) => void retry.start([scanId])
+                      : undefined
+                  }
+                  onRemove={isBulkActionRunning ? undefined : onRemove}
+                >
+                  <UnmatchedCardTile
+                    entry={entry}
+                    onOpen={open}
+                    isSelected={isSelected}
+                    onToggleSelect={toggleSelect}
+                  />
+                </UnmatchedCardContextMenu>
+              );
+            })}
           </div>
           <ListPagination
             alignsEnd

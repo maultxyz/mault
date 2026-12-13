@@ -12,12 +12,6 @@ export const CATALOG_SEARCH_PAGE_QUERY_KEY = "catalog-card-search-page";
 export const CATALOG_CARD_QUERY_KEY = "catalog-card";
 export const CARD_PRINTINGS_QUERY_KEY = "card-printings";
 export const CATALOG_PRINTING_QUERY_PARAM = "printing";
-export const CARD_PRINTINGS_SKELETON_TILES = 6;
-export const CARD_PRINTINGS_GRID_CLASS =
-  "grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-3 md:grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] md:gap-1.5";
-export const CARD_PRINTING_TILE_CLASS =
-  "group flex w-full flex-col gap-1.5 rounded-lg p-1.5 text-left outline-none transition-colors hover:bg-foreground/6 focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-primary/10 aria-pressed:ring-2 aria-pressed:ring-primary md:gap-1 md:p-1";
-export const CARD_PRINTING_TILE_ART_CLASS = "relative block aspect-[2.5/3.5] w-full overflow-hidden rounded-md";
 export const CATALOG_SEARCH_STALE_MS = 60_000;
 export const SEARCH_RESULT_SKELETON_ROWS = 3;
 export const SEARCH_RESULT_THUMBNAIL_CLASS =
@@ -42,3 +36,5 @@ export function selectedCatalogPrintingId(searchParams: URLSearchParams, openedC
   return searchParams.get(CATALOG_PRINTING_QUERY_PARAM) || openedCardId;
 }
 
+export const CATALOG_CARD_SEARCH_BUTTON_CLASS =
+  "flex h-7 min-w-0 flex-1 items-center gap-2 rounded-lg border border-input bg-card px-2.5 text-left text-base shadow-input outline-none transition-colors hover:bg-foreground/6 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 max-md:h-11 max-md:px-3 md:text-control dark:bg-border/30";

@@ -25,10 +25,11 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { Surface } from "@/components/ui/surface";
 import { useToast } from "@/components/ui/toast-provider";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { gamesQueryOptions } from "@/features/games/api/games";
 import { useScanPile } from "@/features/scanner/api/use-scan-pile";
 import { useScanPileFiling } from "@/features/scanner/api/use-scan-pile-filing";
+import { openCatalogCard } from "@/features/search/lib/open-catalog-card";
 import { usePricing } from "@/hooks/use-pricing";
 import { useTheme } from "@/hooks/use-theme";
 import { NO_STORAGE_LOCATION_OPTION_VALUE } from "@/lib/constants/scan-pile";
@@ -43,6 +44,7 @@ export default function ScanPileScreen() {
   const { showToast } = useToast();
   const pricing = usePricing();
   const pile = useScanPile();
+  const queryClient = useQueryClient();
   const filing = useScanPileFiling(pile);
   const { data: games = [] } = useQuery(gamesQueryOptions);
   const [choosingGroupKey, setChoosingGroupKey] = useState<string | null>(null);
@@ -283,12 +285,23 @@ export default function ScanPileScreen() {
         onClose={() => setSelectedScanId(null)}
         footer={
           selectedCard ? (
-            <Button
-              variant="destructive"
-              icon="trash"
-              label={t("scanPile.remove")}
-              onPress={() => removeCard(selectedCard)}
-            />
+            <View style={{ gap: SPACING.sm }}>
+              <Button
+                variant="secondary"
+                icon="info"
+                label={t("scanPile.cardDetails")}
+                onPress={() => {
+                  setSelectedScanId(null);
+                  openCatalogCard(queryClient, selectedCard.gameKey, selectedCard.card);
+                }}
+              />
+              <Button
+                variant="destructive"
+                icon="trash"
+                label={t("scanPile.remove")}
+                onPress={() => removeCard(selectedCard)}
+              />
+            </View>
           ) : undefined
         }
       />

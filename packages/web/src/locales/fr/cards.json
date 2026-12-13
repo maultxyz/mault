@@ -1093,8 +1093,8 @@
   },
   "cardPrintings": {
     "title": "Autres impressions",
-    "description_one": "{{count}} impression de cette carte. Sélectionnez-en une pour y changer cet exemplaire. Les prix suivent la finition et l’état de cet exemplaire.",
-    "description_other": "{{count}} impressions de cette carte. Sélectionnez-en une pour y changer cet exemplaire. Les prix suivent la finition et l’état de cet exemplaire.",
+    "description_one": "{{count}} impression de cette carte. Sélectionnez-en une pour y changer cet exemplaire. Les prix sont indiqués pour chaque finition, dans l’état de cet exemplaire.",
+    "description_other": "{{count}} impressions de cette carte. Sélectionnez-en une pour y changer cet exemplaire. Les prix sont indiqués pour chaque finition, dans l’état de cet exemplaire.",
     "columns": {
       "printing": "Impression",
       "price": "Prix"
@@ -1103,6 +1103,17 @@
     "select": "Changer pour {{set}} n° {{number}}",
     "previewAlt": "{{name}}, {{set}}",
     "showMore": "Afficher plus",
-    "loadFailed": "Impossible de charger les autres impressions."
+    "loadFailed": "Impossible de charger les autres impressions.",
+    "titleBrowse": "Impressions",
+    "descriptionBrowse_one": "{{count}} impression de cette carte, avec le prix de chaque finition. Sélectionnez-en une pour l’afficher.",
+    "descriptionBrowse_other": "{{count}} impressions de cette carte, avec le prix de chaque finition. Sélectionnez-en une pour l’afficher.",
+    "currentBrowse": "Affichée",
+    "selectBrowse": "Afficher {{set}} n° {{number}}",
+    "selectedBrowse": "Impression {{printing}} affichée",
+    "nonFoil": "Non foil",
+    "setFilter": "Extension",
+    "allSets": "Toutes les extensions",
+    "setOption_one": "{{set}} ({{code}}), {{count}} impression",
+    "setOption_other": "{{set}} ({{code}}), {{count}} impressions"
   }
 }

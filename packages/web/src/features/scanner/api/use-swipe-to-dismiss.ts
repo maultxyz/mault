@@ -12,6 +12,7 @@ export function useSwipeToDismiss(onDismiss: () => void): SwipeToDismissState {
   const [isDragging, setIsDragging] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
   const pointerStart = useRef<SwipeToDismissPointerStart | null>(null);
+  const hasSwipedSincePointerDown = useRef(false);
 
   const finishSwipe = (event: PointerEvent<HTMLElement>, isCancelled: boolean) => {
     const start = pointerStart.current;
@@ -37,6 +38,7 @@ export function useSwipeToDismiss(onDismiss: () => void): SwipeToDismissState {
     surfaceHandlers: {
       onPointerDown: (event) => {
         if (event.pointerType === "mouse" && event.button !== 0) return;
+        hasSwipedSincePointerDown.current = false;
         pointerStart.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, axis: null };
       },
       onPointerMove: (event) => {
@@ -48,6 +50,7 @@ export function useSwipeToDismiss(onDismiss: () => void): SwipeToDismissState {
           if (Math.max(Math.abs(distanceX), Math.abs(distanceY)) < SWIPE_TO_DISMISS_ACTIVATION_PX) return;
           start.axis = Math.abs(distanceX) > Math.abs(distanceY) ? "x" : "y";
           if (start.axis !== "x") return;
+          hasSwipedSincePointerDown.current = true;
           event.currentTarget.setPointerCapture(event.pointerId);
           setIsDragging(true);
         }
@@ -55,6 +58,11 @@ export function useSwipeToDismiss(onDismiss: () => void): SwipeToDismissState {
       },
       onPointerUp: (event) => finishSwipe(event, false),
       onPointerCancel: (event) => finishSwipe(event, true),
+      onClickCapture: (event) => {
+        if (!hasSwipedSincePointerDown.current) return;
+        event.preventDefault();
+        event.stopPropagation();
+      },
     },
     onTransitionEnd: () => {
       if (isLeaving) onDismiss();
