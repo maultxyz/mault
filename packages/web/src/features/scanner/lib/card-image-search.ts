@@ -43,6 +43,8 @@ import {
   closeCardSearchMatches,
   OCR_CROP_HEIGHT,
   OCR_CROP_WIDTH,
+  PRINTED_FOIL_MARKER_CROP_HEIGHT,
+  PRINTED_FOIL_MARKER_CROP_WIDTH,
   searchScanOrientations,
   identifyScanImage,
   identifyScanWithConsensus,
@@ -320,6 +322,19 @@ async function runCardImageSearch(
         }
         return uprightOcrCrop;
       };
+      let uprightFoilMarkerCrop: HTMLCanvasElement | null = null;
+      const foilMarkerCrop = () => {
+        if (!uprightFoilMarkerCrop && cardContour) {
+          uprightFoilMarkerCrop = dewarpCard(
+            frame,
+            cardContour,
+            PRINTED_FOIL_MARKER_CROP_WIDTH,
+            PRINTED_FOIL_MARKER_CROP_HEIGHT,
+          );
+          created.push(uprightFoilMarkerCrop);
+        }
+        return uprightFoilMarkerCrop;
+      };
       const readText = (
         orientation: OrientedCandidate["orientation"],
         embedding: number[],
@@ -398,7 +413,7 @@ async function runCardImageSearch(
                 return;
               void toAttemptOutcome(image, scope, true, {
                 printedFoilMarker: detectPrintedFoilMarker(
-                  ocrCrop,
+                  foilMarkerCrop,
                   image.orientation,
                   gameKey,
                 ),
@@ -424,7 +439,7 @@ async function runCardImageSearch(
       );
       const pick = { ...identified.pick, alternate: identified.alternate };
       const printedFoilMarker = detectPrintedFoilMarker(
-        ocrCrop,
+        foilMarkerCrop,
         pick.orientation,
         gameKey,
       );
