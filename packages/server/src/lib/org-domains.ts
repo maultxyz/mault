@@ -378,7 +378,7 @@ export async function resolveOrgStorefront(host: string): Promise<OrgStorefront 
   return storefront;
 }
 
-function requestHostname(c: Context): string | null {
+export function requestHostname(c: Context): string | null {
   const forwardedHost = c.req.header("X-Forwarded-Host")?.split(",")[0]?.trim();
   const hostname = normalizeHostname(forwardedHost || c.req.header("Host") || "");
   return hostname || null;

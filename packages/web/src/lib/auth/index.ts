@@ -10,10 +10,16 @@ import { PENDING_INVITE_STORAGE_KEY as PENDING_INVITE_KEY } from "@/lib/constant
 import type { LocalAuthResult } from "@/lib/interfaces/auth";
 import { AUTH_PROVIDER } from "@/lib/constants/auth";
 import { API_BASE } from "@/lib/constants/api";
+import { IS_ORG_STOREFRONT_HOST } from "@/lib/constants/org-domains";
+import {
+  clearStorefrontAuthSession,
+  useStorefrontAuthSession,
+} from "@/lib/auth/storefront-session";
 
 
-export const useAuthSession =
-  AUTH_PROVIDER === "local"
+export const useAuthSession = IS_ORG_STOREFRONT_HOST
+  ? useStorefrontAuthSession
+  : AUTH_PROVIDER === "local"
     ? useLocalAuthSession
     : () => neon.auth.useSession();
 
@@ -100,6 +106,10 @@ export async function signUpLocal(
 }
 
 export async function signOut(): Promise<void> {
+  if (IS_ORG_STOREFRONT_HOST) {
+    clearStorefrontAuthSession();
+    return;
+  }
   if (AUTH_PROVIDER === "local") {
     if (getLocalToken()) {
       await apiPost("/api/local-auth/sign-out").catch(() => {});

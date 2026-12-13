@@ -1135,6 +1135,10 @@
         "name": "Data and storage switches",
         "description": "Adds a Data and storage section to the admin App settings page (desktop web), where admins turn off scan photos, scan diagnostics, change history, price history, scan statistics or restorable deletes for the whole server to save database space. While this flag is off, every section stays on."
       },
+      "storefrontSignIn": {
+        "name": "Sign in on shop domains",
+        "description": "Lets customers sign in on an organization's subdomain or custom domain without leaving it. They confirm once on the main app, which hands the shop a one-time code (bound to that domain and the browser that asked) that it swaps for a one-hour customer token. That token only works for sending trade offers and reserving cards on that domain. Needs orgDomains and IMPERSONATION_SECRET. Roll out by organization: the flag is checked for the shop's organization, not the customer."
+      },
       "orgDomains": {
         "name": "Profile domains",
         "description": "Adds a Domains section to the profile page settings (web and app). Every organization with a published profile page gets an address like name.maultsorter.com; Business organizations can also connect their own domain with a CNAME record (hosted only, needs ORG_DOMAINS_ROOT_HOSTNAME, and Cloudflare for SaaS for custom domains). Subdomains and custom domains only answer for organizations this flag is on for; staff rollout alone shows nothing publicly."

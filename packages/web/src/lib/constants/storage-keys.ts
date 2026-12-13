@@ -108,3 +108,6 @@ export const QUICK_ADD_FOIL_STORAGE_KEY = "magic-vault:quick-add-foil";
 export const MOBILE_SETUP_COMPLETED_KEY = "magic-vault:mobile-setup-completed";
 export const SETUP_CHECKLIST_DISMISSED_KEY = "magic-vault:setup-checklist-dismissed";
 export const SORTING_RULES_VISITED_KEY = "magic-vault:sorting-rules-visited";
+export const STOREFRONT_AUTH_SESSION_STORAGE_KEY = "magic-vault:storefront-auth-session";
+export const STOREFRONT_SIGN_IN_VERIFIER_STORAGE_KEY = "magic-vault:storefront-sign-in-verifier";
+export const STOREFRONT_SIGN_IN_CONSENTED_ORIGINS_STORAGE_KEY = "magic-vault:storefront-sign-in-origins";

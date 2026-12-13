@@ -2,12 +2,13 @@ import { Callout } from "@/components/callout";
 import { Button } from "@/components/ui/button";
 import { claimOutgoingTradeOffersOnce } from "@/features/trade-offers/api/outgoing-trade-offers";
 import { useAuthSession } from "@/lib/auth";
-import { signInPathReturningTo } from "@/lib/auth-redirect";
+import { openPublicSignIn } from "@/features/public-cards/lib/public-sign-in";
+import { IS_ORG_STOREFRONT_HOST } from "@/lib/constants/org-domains";
 import type { GuestAccountNoticeProps } from "@/lib/interfaces/public-cards";
 import { IconLogin2, IconUserCheck } from "@tabler/icons-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 export function GuestAccountNotice({
   kind,
@@ -16,12 +17,15 @@ export function GuestAccountNotice({
 }: GuestAccountNoticeProps) {
   const { t } = useTranslation("cards");
   const location = useLocation();
+  const navigate = useNavigate();
   const { data, isPending } = useAuthSession();
   const signedInUser = data?.user ?? null;
   const signedInUserId = signedInUser?.id ?? null;
 
   useEffect(() => {
-    if (kind === "tradeOffers" && signedInUserId) void claimOutgoingTradeOffersOnce(signedInUserId);
+    if (kind === "tradeOffers" && signedInUserId && !IS_ORG_STOREFRONT_HOST) {
+      void claimOutgoingTradeOffersOnce(signedInUserId);
+    }
   }, [kind, signedInUserId]);
 
   if (isPending) return null;
@@ -44,13 +48,10 @@ export function GuestAccountNotice({
       action={
         <Button
           variant="outline"
-          nativeButton={false}
-          render={
-            <Link
-              to={signInPathReturningTo(`${location.pathname}${location.search}`)}
-              onClick={onBeforeSignIn}
-            />
-          }
+          onClick={() => {
+            onBeforeSignIn?.();
+            void openPublicSignIn(`${location.pathname}${location.search}`, navigate);
+          }}
         >
           <IconLogin2 />
           {t("publicBrowse.logIn")}

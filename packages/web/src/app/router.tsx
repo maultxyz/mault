@@ -1,6 +1,8 @@
 import {
   MOBILE_SOCIAL_SIGN_IN_CALLBACK_PATH,
+  STOREFRONT_SIGN_IN_PATH,
 } from "@magic-vault/shared";
+import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
 import {
   HOME_PATH,
   LIBRARY_PATH,
@@ -134,6 +136,9 @@ const MobileAuthCallbackPage = lazyRoute(
     () => import("@/app/routes/neon/mobile-auth-callback"),
     ["common", "auth"],
   ),
+);
+const StorefrontSignInPage = lazyRoute(
+  withNamespaces(() => import("@/app/routes/storefront-sign-in"), ["common", "auth"]),
 );
 const AuthLocalPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/local/auth"), ["common", "auth"]),
@@ -593,6 +598,9 @@ export const routes: RouteObject[] = [
               element: <MobileAuthCallbackPage />,
             },
           ]
+        : []),
+      ...(IS_HOSTED_INSTANCE
+        ? [{ path: STOREFRONT_SIGN_IN_PATH, element: <StorefrontSignInPage /> }]
         : []),
       {
         path: "/auth/:path",

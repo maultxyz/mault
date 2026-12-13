@@ -756,6 +756,19 @@ export async function markReservedCardsReadyForPickup(
   return new Set((result.rows as { scan_id: string }[]).map((row) => row.scan_id));
 }
 
+export async function scanIdsOfReservationPick(
+  tx: Transaction,
+  orgId: string,
+  orderId: number,
+): Promise<Set<string>> {
+  const rows = await tx
+    .select({ scanId: collectionCards.guid })
+    .from(cardReservations)
+    .innerJoin(collectionCards, eq(collectionCards.id, cardReservations.collectionCardId))
+    .where(and(eq(cardReservations.orgId, orgId), eq(cardReservations.fulfilmentOrderId, orderId)));
+  return new Set(rows.flatMap((row) => (row.scanId ? [row.scanId] : [])));
+}
+
 export async function unlinkCardReservationPick(
   tx: Transaction,
   orgId: string,

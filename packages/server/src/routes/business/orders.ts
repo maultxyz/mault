@@ -61,6 +61,7 @@ import {
   markReservedCardsReadyForPickup,
   reservationHeldScanIds,
   reservationRequestGuidsOfPick,
+  scanIdsOfReservationPick,
   unlinkCardReservationPick,
 } from "../../lib/card-reservations";
 import { UUID_PATTERN } from "../../lib/constants/validation";
@@ -176,11 +177,12 @@ async function allocateOrderRow(
 ): Promise<string | null> {
   if (row.status !== "open") return PICK_CLOSED_MESSAGE;
   const lines = await allocateOrderLines(tx, orgId, row.id, toOrderLines(row.lines));
-  await tx
+  const updated = await tx
     .update(fulfilmentOrders)
     .set({ lines, updatedAt: new Date() })
-    .where(eq(fulfilmentOrders.id, row.id));
-  return null;
+    .where(and(eq(fulfilmentOrders.id, row.id), eq(fulfilmentOrders.status, "open")))
+    .returning({ id: fulfilmentOrders.id });
+  return updated.length === 0 ? PICK_CLOSED_MESSAGE : null;
 }
 
 async function cancelOrderRow(
@@ -192,10 +194,12 @@ async function cancelOrderRow(
 ): Promise<string | null> {
   if (row.status !== "open") return PICK_CLOSED_MESSAGE;
   const now = new Date();
-  await tx
+  const cancelled = await tx
     .update(fulfilmentOrders)
     .set({ status: "cancelled", closedAt: now, closedByUserId: userId, updatedAt: now })
-    .where(eq(fulfilmentOrders.id, row.id));
+    .where(and(eq(fulfilmentOrders.id, row.id), eq(fulfilmentOrders.status, "open")))
+    .returning({ id: fulfilmentOrders.id });
+  if (cancelled.length === 0) return PICK_CLOSED_MESSAGE;
   await unlinkCardReservationPick(tx, orgId, row.id);
   await logActivity(audit, {
     action: "order.cancelled",
@@ -428,7 +432,7 @@ export const ordersRoute = new Hono<AppEnv>()
       if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
-      const row = await findOrder(tx, orgId, c.req.param("guid"));
+      const row = await findOrderForUpdate(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(PICK_NOT_FOUND_MESSAGE);
       if (row.status !== "open") {
         return { success: false, message: "This pick is closed." };
@@ -473,7 +477,7 @@ export const ordersRoute = new Hono<AppEnv>()
     return businessQuery(c, async (tx, access, audit) => {
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
-      const row = await findOrder(tx, orgId, c.req.param("guid"));
+      const row = await findOrderForUpdate(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(PICK_NOT_FOUND_MESSAGE);
       const failure =
         managePickFailure(row, c.get("userId"), access, assignmentEnabled) ??
@@ -525,7 +529,10 @@ export const ordersRoute = new Hono<AppEnv>()
         [...lineOf.keys()],
         now,
       );
-      const ids = [...lineOf.keys()].filter((id) => !readyForPickupScanIds.has(id));
+      const reservationPickScanIds = await scanIdsOfReservationPick(tx, orgId, row.id);
+      const ids = [...lineOf.keys()].filter(
+        (id) => !readyForPickupScanIds.has(id) && !reservationPickScanIds.has(id),
+      );
       const sellPriceByScanId = await loadCardSellPrices(tx, orgId, ids);
       const sold = ids.length
         ? ((
@@ -770,7 +777,7 @@ export const ordersRoute = new Hono<AppEnv>()
     return businessQuery(c, async (tx, access, audit) => {
       if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
       const orgId = c.get("orgId");
-      const row = await findOrder(tx, orgId, c.req.param("guid"));
+      const row = await findOrderForUpdate(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(PICK_NOT_FOUND_MESSAGE);
       const failure =
         managePickFailure(row, c.get("userId"), access, assignmentEnabled) ??

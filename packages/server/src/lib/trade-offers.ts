@@ -515,6 +515,23 @@ export async function removeTradeOfferWantedCards(
   };
 }
 
+async function findGoneWantedScanIds(
+  tx: Transaction,
+  orgId: string,
+  wantedScanIds: string[],
+): Promise<string[]> {
+  if (wantedScanIds.length === 0) return [];
+  const result = await tx.execute(sql`
+    SELECT cc.guid::text AS scan_id
+    FROM collection_cards cc
+    JOIN collections col ON col.id = cc.collection_id AND col.is_deleted = false
+    WHERE cc.org_id = ${orgId}
+      AND cc.guid = ANY(${uuidArraySql(wantedScanIds)})
+  `);
+  const remaining = new Set((result.rows as { scan_id: string }[]).map((row) => row.scan_id));
+  return wantedScanIds.filter((scanId) => !remaining.has(scanId));
+}
+
 async function findHeldWantedScanIds(
   tx: Transaction,
   orgId: string,
@@ -556,6 +573,8 @@ export async function respondToTradeOffer(
   if (input.status === "accepted") {
     const heldScanIds = await findHeldWantedScanIds(tx, input.orgId, wantedScanIds);
     if (heldScanIds.length > 0) return { status: "cards-held", heldScanIds };
+    const goneScanIds = await findGoneWantedScanIds(tx, input.orgId, wantedScanIds);
+    if (goneScanIds.length > 0) return { status: "cards-gone", goneScanIds };
   }
   const defersRemovalToPickList = input.status === "accepted" && input.removeWantedCardsWhenPicked;
   await tx

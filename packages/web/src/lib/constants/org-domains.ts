@@ -1,5 +1,4 @@
 import {
-  httpsOriginFor,
   isOrgStorefrontHostname,
   type OrgCustomDomainErrorCode,
   type OrgCustomDomainStatus,
@@ -21,9 +20,10 @@ export const IS_ORG_STOREFRONT_HOST =
   !!ORG_DOMAINS_APP_HOSTNAME &&
   isOrgStorefrontHostname(window.location.hostname, ORG_DOMAINS_ROOT_HOSTNAME, ORG_DOMAINS_APP_HOSTNAME);
 
-export const ORG_DOMAINS_APP_ORIGIN = ORG_DOMAINS_ROOT_HOSTNAME
-  ? httpsOriginFor(ORG_DOMAINS_ROOT_HOSTNAME)
-  : null;
+export const ORG_DOMAINS_APP_ORIGIN =
+  ORG_DOMAINS_APP_HOSTNAME && typeof window !== "undefined"
+    ? `${window.location.protocol}//${ORG_DOMAINS_APP_HOSTNAME}${window.location.port ? `:${window.location.port}` : ""}`
+    : null;
 
 export const ORG_STOREFRONT_QUERY_KEY = "org-storefront";
 export const ORG_DOMAINS_API_PATH = "/api/org-domains";

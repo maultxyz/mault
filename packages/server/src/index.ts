@@ -80,6 +80,7 @@ import { gamesRouter } from "./routes/games";
 import { impersonationRouter } from "./routes/impersonation";
 import { localAuthRouter } from "./routes/local-auth";
 import { meRouter } from "./routes/me";
+import { storefrontAuthRouter } from "./routes/storefront-auth";
 import { notificationsRouter } from "./routes/notifications";
 import { orgSettingsRouter } from "./routes/org-settings";
 import { orgDomainsRouter } from "./routes/org-domains";
@@ -167,6 +168,7 @@ if (process.env.AUTH_PROVIDER === "local") {
 
 app.route("/bot", botRouter);
 app.route("/me", meRouter);
+app.route("/storefront-auth", storefrontAuthRouter);
 app.route("/cards", cardRouter);
 app.route("/bins", sortBinsRouter);
 app.route("/preset-workflows", presetWorkflowsRouter);

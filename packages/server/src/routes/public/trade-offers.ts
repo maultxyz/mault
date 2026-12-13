@@ -34,6 +34,7 @@ import {
   searchTradeOfferCards,
 } from "../../lib/trade-offers";
 import { optionalVerifiedUserId } from "../../lib/optional-auth";
+import { customerTokenVerifier } from "../../lib/storefront-auth";
 import { loadPublicLookingForCards } from "../../lib/looking-for-list";
 import { watchCustomerOrgInBackground } from "../../lib/customer-stream";
 import { sendCreatedTradeOfferStatusMessageInBackground } from "../../lib/customer-status-messages";
@@ -117,7 +118,7 @@ export function createPublicTradeOffersRoute(
       }
       const guestUserId = await optionalVerifiedUserId(
         c.req.header("Authorization"),
-        verifyHardwareClientToken,
+        customerTokenVerifier(c, verifyHardwareClientToken),
       );
       if (link.requiresGuestAccount && !guestUserId) {
         return c.json({ success: false, message: TRADE_OFFER_ACCOUNT_REQUIRED_MESSAGE }, 401);

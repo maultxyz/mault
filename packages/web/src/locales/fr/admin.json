@@ -1135,6 +1135,10 @@
         "name": "Interrupteurs des données et du stockage",
         "description": "Ajoute une section Données et stockage à la page d'administration Paramètres de l'app (web sur ordinateur). Les admins peuvent y désactiver les photos de scan, les diagnostics de scan, l'historique des modifications, l'historique des prix, les statistiques de scan ou la suppression réversible pour tout le serveur afin d'économiser l'espace de la base de données. Tant que ce flag est désactivé, toutes les sections restent actives."
       },
+      "storefrontSignIn": {
+        "name": "Connexion sur les domaines des boutiques",
+        "description": "Permet aux clients de se connecter sur le sous-domaine ou le domaine personnalisé d'une organisation sans le quitter. Ils confirment une fois dans l'app principale, qui donne à la boutique un code à usage unique (lié à ce domaine et au navigateur qui l'a demandé), échangé contre un jeton client valable une heure. Ce jeton ne sert qu'à envoyer des offres d'échange et réserver des cartes sur ce domaine. Nécessite orgDomains et IMPERSONATION_SECRET. Déploiement par organisation : le flag est vérifié pour l'organisation de la boutique, pas pour le client."
+      },
       "orgDomains": {
         "name": "Domaines de profil",
         "description": "Ajoute une section Domaines aux paramètres de la page de profil (web et app). Chaque organisation avec une page de profil publiée obtient une adresse comme nom.maultsorter.com ; les organisations Business peuvent aussi connecter leur propre domaine avec un enregistrement CNAME (hébergé uniquement, nécessite ORG_DOMAINS_ROOT_HOSTNAME, et Cloudflare for SaaS pour les domaines personnalisés). Les sous-domaines et domaines personnalisés ne répondent que pour les organisations pour lesquelles ce flag est activé ; un déploiement réservé au personnel n'affiche rien publiquement."

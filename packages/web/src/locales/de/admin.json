@@ -1135,6 +1135,10 @@
         "name": "Schalter für Daten und Speicher",
         "description": "Fügt der Admin-Seite App-Einstellungen (Desktop-Web) den Bereich Daten und Speicher hinzu. Dort schalten Admins Scanfotos, Scandiagnosen, Änderungsverlauf, Preisverlauf, Scanstatistiken oder wiederherstellbares Löschen für den ganzen Server aus, um Datenbankspeicher zu sparen. Solange dieses Flag aus ist, bleiben alle Bereiche an."
       },
+      "storefrontSignIn": {
+        "name": "Anmelden auf Shop-Domains",
+        "description": "Kunden können sich auf der Subdomain oder eigenen Domain einer Organisation anmelden, ohne sie zu verlassen. Sie bestätigen einmal in der Haupt-App, die dem Shop einen Einmalcode gibt (an diese Domain und den anfragenden Browser gebunden), den er gegen ein Kunden-Token für eine Stunde tauscht. Das Token gilt nur für Tauschangebote und Kartenreservierungen auf dieser Domain. Braucht orgDomains und IMPERSONATION_SECRET. Nach Organisation ausrollen: Das Flag wird für die Organisation des Shops geprüft, nicht für den Kunden."
+      },
       "orgDomains": {
         "name": "Profil-Domains",
         "description": "Fügt den Einstellungen der Profilseite (Web und App) einen Bereich Domains hinzu. Jede Organisation mit veröffentlichter Profilseite bekommt eine Adresse wie name.maultsorter.com; Business-Organisationen können außerdem ihre eigene Domain mit einem CNAME-Eintrag verbinden (nur gehostet, braucht ORG_DOMAINS_ROOT_HOSTNAME und für eigene Domains Cloudflare for SaaS). Subdomains und eigene Domains antworten nur für Organisationen, für die dieses Flag an ist; ein Rollout nur für Mitarbeitende zeigt öffentlich nichts."

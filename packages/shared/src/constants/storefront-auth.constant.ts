@@ -1,0 +1,14 @@
+export const STOREFRONT_SIGN_IN_PATH = "/auth/shop-sign-in";
+export const STOREFRONT_SIGN_IN_CALLBACK_PATH = "/auth/shop-callback";
+export const STOREFRONT_SIGN_IN_ORIGIN_PARAM = "origin";
+export const STOREFRONT_SIGN_IN_CHALLENGE_PARAM = "challenge";
+export const STOREFRONT_SIGN_IN_RETURN_PARAM = "return";
+export const STOREFRONT_SIGN_IN_CODE_PARAM = "code";
+export const STOREFRONT_AUTH_CODES_API_PATH = "/storefront-auth/codes";
+export const STOREFRONT_AUTH_SESSIONS_API_PATH = "/public/storefront-auth/sessions";
+export const STOREFRONT_AUTH_CODE_TTL_SECONDS = 60;
+export const STOREFRONT_AUTH_TOKEN_TTL_SECONDS = 3600;
+export const STOREFRONT_AUTH_CODE_CHALLENGE_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+export const STOREFRONT_AUTH_CODE_VERIFIER_PATTERN = /^[A-Za-z0-9_-]{43,128}$/;
+export const STOREFRONT_AUTH_CODE_MAX_LENGTH = 2048;
+export const STOREFRONT_SIGN_IN_RETURN_PATH_MAX_LENGTH = 512;

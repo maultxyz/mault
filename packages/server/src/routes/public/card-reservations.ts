@@ -32,6 +32,7 @@ import type { ShopCatalogClaims } from "../../lib/interfaces/share-tokens";
 import { emitToOrg } from "../../lib/session-stream";
 import { shopCatalogScope } from "../../lib/share-link-scopes";
 import { optionalVerifiedUserId } from "../../lib/optional-auth";
+import { customerTokenVerifier } from "../../lib/storefront-auth";
 import { watchCustomerOrgInBackground } from "../../lib/customer-stream";
 import { sendCreatedReservationStatusMessageInBackground } from "../../lib/customer-status-messages";
 import {
@@ -92,7 +93,7 @@ export function createPublicCardReservationsRoute(
       }
       const guestUserId = await optionalVerifiedUserId(
         c.req.header("Authorization"),
-        verifyHardwareClientToken,
+        customerTokenVerifier(c, verifyHardwareClientToken),
       );
       if (catalog.reservationsRequireAccount && !guestUserId) {
         return c.json({ success: false, message: CARD_RESERVATION_ACCOUNT_REQUIRED_MESSAGE }, 401);
