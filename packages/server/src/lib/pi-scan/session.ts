@@ -42,8 +42,6 @@ import {
   DEWARP_OUTPUT_SIZE,
   OCR_CROP_HEIGHT,
   OCR_CROP_WIDTH,
-  PRINTED_FOIL_MARKER_CROP_HEIGHT,
-  PRINTED_FOIL_MARKER_CROP_WIDTH,
   OCR_REGIONS_BY_GAME_KEY,
   detectCardStampRgba,
   detectedStampOf,
@@ -51,7 +49,8 @@ import {
   scanPrintingMarkGrids,
   detectPlayPokemonStamp,
   detectPrintedLanguageCode,
-  detectPrintedFoilMarkerRgba,
+  contourToPoints,
+  detectPrintedFoilMarkerOnCard,
   PRINTED_FOIL_MARKER_BANDS_BY_GAME_KEY,
   dewarpRgba,
   getDefaultCardDewarpContour,
@@ -506,14 +505,10 @@ async function matchFrame(
       : piScopeForMatchedGame(context, best.result.data?.[0]?.gameKey)?.gameKey;
     const printedFoilMarker =
       corners.contour && markerGameKey && PRINTED_FOIL_MARKER_BANDS_BY_GAME_KEY[markerGameKey]
-        ? detectPrintedFoilMarkerRgba(
-            orientedCrop(
-              source,
-              corners.contour,
-              best.orientation,
-              PRINTED_FOIL_MARKER_CROP_WIDTH,
-              PRINTED_FOIL_MARKER_CROP_HEIGHT,
-            ),
+        ? detectPrintedFoilMarkerOnCard(
+            source,
+            contourToPoints(corners.contour),
+            best.orientation,
             markerGameKey,
           )
         : null;
@@ -573,13 +568,7 @@ async function matchFrame(
           tagsGame: piMatchScopes(context).length > 1,
           imageBase64: (
             await rgbaToJpeg(
-              orientedCrop(
-                source,
-                corners.contour,
-                candidate.orientation,
-                OCR_CROP_WIDTH,
-                OCR_CROP_HEIGHT,
-              ),
+              orientedOcrCrop(source, corners.contour, candidate.orientation),
             )
           ).toString("base64"),
           embedding: candidate.embedding,
@@ -625,14 +614,12 @@ async function matchFrame(
   });
 }
 
-function orientedCrop(
+function orientedOcrCrop(
   source: RgbaImage,
   contour: CardContour,
   orientation: ScanOrientation,
-  width: number,
-  height: number,
 ): RgbaImage {
-  const crop = dewarpRgba(source, contour, width, height);
+  const crop = dewarpRgba(source, contour, OCR_CROP_WIDTH, OCR_CROP_HEIGHT);
   return orientation === "rotated" ? rotateRgba180(crop) : crop;
 }
 

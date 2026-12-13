@@ -181,7 +181,7 @@ pnpm + Turborepo, one root `.env`:
 - Finishes come from the adapter (`PlayingCard.foilTypes`, `finishPrices`); `cardPriceFor` takes `{ isFoil, foilType }`. Never detect the foil pattern from the photo.
 - `foilOnlyFoilType` forces foil on every save, so it comes only from catalog finish data, never a missing price.
 - Every save path decides foil through `resolveScanFoilType`; forced and foil-only finishes stay authoritative. It has two detection inputs:
-  - MTG's collector-line star, the only photo foil signal (`detectPrintedFoilMarkerRgba`, on the OCR-sized crop, never the 448 px embedding image; PaddleOCR can't read it).
+  - MTG's collector-line star, the only photo foil signal (web and Pi host warp only its band from the camera frame at `PRINTED_FOIL_MARKER_CROP_WIDTH` card scale through `detectPrintedFoilMarkerOnCard`, Expo reads the OCR crop with `detectPrintedFoilMarkerRgba`; never the 448 px embedding image; PaddleOCR can't read it).
   - The shared sorter foil nudge, the only look-based detection (desktop web/Electron and Pi host; hardware limits under Firmware and serial).
 
 ### Catalog sync
