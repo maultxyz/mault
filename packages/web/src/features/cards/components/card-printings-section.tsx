@@ -19,6 +19,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { DetailSection } from "@/features/cards/components/detail-section";
+import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { groupPrintingsBySet } from "@/features/cards/lib/card-printing-groups";
 import { cardPrintingsQueryOptions } from "@/features/search/api/global-search";
 import { usePriceSource } from "@/hooks/use-price-source";
@@ -33,12 +34,12 @@ import type {
   CardPrintingsSectionProps,
 } from "@/lib/interfaces/cards";
 import { cn } from "@/lib/utils";
-import { MISSING_PRICE_TEXT, rarityLabel } from "@magic-vault/shared";
+import { correctedScanFoilType, MISSING_PRICE_TEXT, rarityLabel } from "@magic-vault/shared";
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-function CardPrintingRow({ printing, isCurrent, price, onSelect }: CardPrintingRowProps) {
+function CardPrintingRow({ printing, isCurrent, foilType, price, onSelect }: CardPrintingRowProps) {
   const { t } = useTranslation("cards");
   const { format } = usePriceSource();
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -69,8 +70,11 @@ function CardPrintingRow({ printing, isCurrent, price, onSelect }: CardPrintingR
 
   const label = (
     <span className="flex min-w-0 flex-col">
-      <span className="truncate text-sm font-medium tabular-nums">
-        {printing.collectorNumber ? `#${printing.collectorNumber}` : setCode}
+      <span className="flex min-w-0 items-center gap-1.5">
+        <span className="truncate text-sm font-medium tabular-nums">
+          {printing.collectorNumber ? `#${printing.collectorNumber}` : setCode}
+        </span>
+        {foilType && <FoilFinishBadge foilType={foilType} className="shrink-0" />}
       </span>
       {rarity && (
         <span className="flex items-center gap-1 text-xs text-foreground/70">
@@ -205,15 +209,23 @@ export function CardPrintingsSection({
                   </span>
                 </TableHead>
               </TableRow>
-              {group.printings.map((printing) => (
-                <CardPrintingRow
-                  key={printing.id}
-                  printing={printing}
-                  isCurrent={printing.id === card.id}
-                  price={priceOf(printing, finish, condition)}
-                  onSelect={() => onSelectPrinting(printing)}
-                />
-              ))}
+              {group.printings.map((printing) => {
+                const foilType = correctedScanFoilType(printing, finish, game.gameKey);
+                return (
+                  <CardPrintingRow
+                    key={printing.id}
+                    printing={printing}
+                    isCurrent={printing.id === card.id}
+                    foilType={foilType}
+                    price={priceOf(
+                      printing,
+                      { isFoil: foilType !== null, foilType, stamp: finish.stamp },
+                      condition,
+                    )}
+                    onSelect={() => onSelectPrinting(printing)}
+                  />
+                );
+              })}
             </TableBody>
           ))}
         </Table>

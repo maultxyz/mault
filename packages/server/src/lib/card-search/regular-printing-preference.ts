@@ -45,8 +45,8 @@ export function compareTextRankedPrintings(
   return (
     Number(b.isPreferredSet) - Number(a.isPreferredSet) ||
     Number(b.matchesPrintedPromo) - Number(a.matchesPrintedPromo) ||
-    Number(b.setLineMatch) - Number(a.setLineMatch) ||
     Number(b.letteredNumberMatch) - Number(a.letteredNumberMatch) ||
+    Number(b.setLineMatch) - Number(a.setLineMatch) ||
     Number(b.numberMatch) - Number(a.numberMatch) ||
     Number(b.setTotalMatch) - Number(a.setTotalMatch) ||
     Number(b.matchesPrintedLanguageCode) -

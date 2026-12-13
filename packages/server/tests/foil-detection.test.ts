@@ -143,6 +143,24 @@ test("correcting to a foil-only printing switches a non-foil scan to that finish
   assert.equal(correctedScanFoilType(nonFoilOnly, { isFoil: true, foilType: "Etched" }, "mtg"), null);
 });
 
+test("correcting to a foil-only treatment printing takes its finish over one it lacks", () => {
+  const surge = { ...card, foilOnlyFoilType: "Surge" } as PlayingCard;
+  assert.equal(correctedScanFoilType(surge, { isFoil: true, foilType: "Traditional" }, "mtg"), "Surge");
+  assert.equal(correctedScanFoilType(surge, { isFoil: true }, "mtg"), "Surge");
+  assert.equal(correctedScanFoilType(surge, { isFoil: false }, "mtg"), "Surge");
+  const traditional = { ...card, foilOnlyFoilType: "Traditional" } as PlayingCard;
+  assert.equal(correctedScanFoilType(traditional, { isFoil: true, foilType: "Surge" }, "mtg"), "Traditional");
+  const holoWithReverse = {
+    ...card,
+    foilOnlyFoilType: "Holofoil",
+    foilTypes: ["Holofoil", "Reverse Holofoil"],
+  } as PlayingCard;
+  assert.equal(
+    correctedScanFoilType(holoWithReverse, { isFoil: true, foilType: "Reverse Holofoil" }, "pokemon"),
+    "Reverse Holofoil",
+  );
+});
+
 test("search results show the finish a card will save with", () => {
   const foilOnly = { ...card, foilOnlyFoilType: "Traditional", gameKey: "mtg" } as PlayingCard;
   assert.deepEqual(savedCardFinish(foilOnly), { isFoil: true, foilType: "Traditional" });

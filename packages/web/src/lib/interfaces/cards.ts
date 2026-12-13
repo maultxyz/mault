@@ -182,6 +182,7 @@ export interface CardPrintingSetGroup {
 export interface CardPrintingRowProps {
   printing: PlayingCard;
   isCurrent: boolean;
+  foilType: string | null;
   price: number | null;
   onSelect: () => void;
 }

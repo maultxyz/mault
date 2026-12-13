@@ -47,11 +47,13 @@ export function searchByText(
   embedding: number[],
   scope: MatchScope,
   imageUri: string,
+  printingMarks: PrintingMarksPayload | null,
   resolvedGameKey?: string,
 ): Promise<CardTextSearchResult> {
   const form = scopeForm(embedding, scope);
   form.append("image", { uri: imageUri, name: "card.jpg", type: "image/jpeg" } as unknown as Blob);
   if (resolvedGameKey) form.append(RESOLVED_GAME_KEY_FORM_FIELD, resolvedGameKey);
+  appendPrintingMarksFormFields(form, printingMarks);
   return requestIdentifyWithRetries(() =>
     apiPostForm<CardTextSearchResult>("/api/cards/by-text", form, IDENTIFY_REQUEST_TIMEOUT_MS),
   );

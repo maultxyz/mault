@@ -92,6 +92,17 @@ export interface FoilPrintingVariants {
   matchesFoilType(card: PlayingCard, foilType: string | null): boolean;
 }
 
+export interface ClientPrintingMarks {
+  printingMarkGrids: PrintingMarkScanGrids | null;
+  printedLanguageCode: boolean | null;
+  playPokemonStamp: boolean | null;
+}
+
+export interface PrintedCollectorLine {
+  setCode: string;
+  collectorNumber: string | null;
+}
+
 export interface CardSearchAdapter {
   defaultUrl: string;
   urlForLang?(lang: string): string;
@@ -108,6 +119,10 @@ export interface CardSearchAdapter {
   ocrMatchesByPrintedSetAndNumber?: boolean;
   confirmsPrintingOnlyFromCollectorLine?: boolean;
   readPrintedPromoMarker?(setLine: string): boolean | null;
+  printedCollectorLine?(
+    setCode: string,
+    collectorNumber: string | null,
+  ): PrintedCollectorLine | null;
   printingMarkGroups?(card: PlayingCard): PrintingMarkGroups;
   foilPrintingVariants?: FoilPrintingVariants;
   sourceListsNonFoilPrinting?(card: PlayingCard): boolean;
@@ -220,6 +235,15 @@ export interface TextRankedPrintingEvidence {
   setTotalMatch: boolean;
   rarePrinting: boolean;
   distance: number;
+}
+
+export interface TextRankedPrinting extends TextRankedPrintingEvidence {
+  id: string;
+  cardId: string;
+  lang: string;
+  setCode: string;
+  printedSetCode: string;
+  printingMarkGroups: PrintingMarkGroups | null;
 }
 
 export interface CardMatchCandidate {
