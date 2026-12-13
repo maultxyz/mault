@@ -1,4 +1,5 @@
 import { EmptyState } from "@/components/empty-state";
+import { ShopPhoto } from "@/features/public-cards/components/shop-photo";
 import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -64,13 +65,7 @@ export function WatchDisplay({
       className="flex min-h-dvh flex-col gap-4 bg-background p-4 outline-none md:h-dvh md:overflow-hidden md:p-6 2xl:gap-6 2xl:p-10"
     >
       <header className="flex shrink-0 items-center gap-3 2xl:gap-5">
-        {info?.shopPhotoUrl && (
-          <img
-            src={info.shopPhotoUrl}
-            alt=""
-            className="size-10 shrink-0 rounded-lg object-cover md:size-12 2xl:size-16"
-          />
-        )}
+        <ShopPhoto src={info?.shopPhotoUrl} className="size-10 shrink-0 rounded-lg object-cover md:size-12 2xl:size-16" />
         <h1 className="min-w-0 truncate font-heading text-2xl font-semibold md:text-3xl 2xl:text-5xl">
           {collectionName}
         </h1>

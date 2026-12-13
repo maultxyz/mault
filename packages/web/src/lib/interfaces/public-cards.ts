@@ -153,3 +153,8 @@ export interface GuestDetailsFormValues {
   guestName: string;
   guestContact: string;
 }
+
+export interface ShopPhotoProps {
+  src: string | null | undefined;
+  className?: string;
+}
