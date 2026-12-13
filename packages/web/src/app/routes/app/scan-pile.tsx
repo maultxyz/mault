@@ -133,12 +133,18 @@ export default function ScanPilePage() {
               {filing.progress && (
                 <>
                   <p className="text-sm font-medium tabular-nums">
-                    {t("scanPile.filingProgress", filing.progress)}
+                    {t("scanPile.filingProgress", {
+                      filed: filing.progress.filed,
+                      total: filing.progress.total,
+                    })}
                   </p>
                   <Progress
                     value={filing.progress.filed}
                     max={filing.progress.total}
-                    aria-label={t("scanPile.filingProgress", filing.progress)}
+                    aria-label={t("scanPile.filingProgress", {
+                      filed: filing.progress.filed,
+                      total: filing.progress.total,
+                    })}
                   />
                 </>
               )}
