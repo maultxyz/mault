@@ -3,6 +3,7 @@ import { withRawData } from "../../card-search/with-raw-data";
 import { CARD_API_HEADERS } from "../../constants/card-search";
 import { POKEMON_DEFAULT_URL } from "../../constants/urls";
 import {
+  POKEMON_CANONICAL_LANGUAGE_DATA,
   POKEMON_DETAIL_CONCURRENCY,
   POKEMON_DETAIL_LOG_EVERY,
   POKEMON_DIGITAL_ONLY_SERIES_IDS,
@@ -176,6 +177,7 @@ export const pokemonSyncSource: SyncSource = {
   gameKey: "pokemon",
   label: "Pokémon (TCGdex)",
   withoutVolatileData: withoutPokemonVolatileData,
+  canonicalLanguageData: POKEMON_CANONICAL_LANGUAGE_DATA,
   defaultUrl: POKEMON_DEFAULT_URL,
   fetchHeaders: CARD_API_HEADERS,
   languages: [
