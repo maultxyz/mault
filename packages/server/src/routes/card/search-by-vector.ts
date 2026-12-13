@@ -1,10 +1,5 @@
-import {
-  decodePrintingMarkGrids,
-  parsePrintedLanguageCodeFormValue,
-  PLAY_POKEMON_STAMP_FORM_FIELD,
-  PRINTED_LANGUAGE_CODE_FORM_FIELD,
-  type CardSearchEmbeddings,
-} from "@magic-vault/shared";import { Hono } from "hono";
+import type { CardSearchEmbeddings } from "@magic-vault/shared";
+import { Hono } from "hono";
 import {
   findBestMatchAcrossGames,
   matchScopesForGames,
@@ -28,6 +23,7 @@ import {
 import {
   attachMatchedCards,
   findCardMatches,
+  parseClientPrintingMarks,
   parseEmbeddingField,
   parsePreferredSetCodes,
 } from "./shared";
@@ -88,16 +84,6 @@ export const searchByVectorRoute = new Hono<AppEnv>().post(
     });
     if (cardBack) return c.json(cardBack);
     const preferredSetCodes = parsePreferredSetCodes(body);
-    const printingMarksGameKey =
-      typeof body["printingMarksGameKey"] === "string"
-        ? body["printingMarksGameKey"]
-        : null;
-    const printedLanguageCode = parsePrintedLanguageCodeFormValue(
-      body[PRINTED_LANGUAGE_CODE_FORM_FIELD],
-    );
-    const playPokemonStamp = parsePrintedLanguageCodeFormValue(
-      body[PLAY_POKEMON_STAMP_FORM_FIELD],
-    );
 
     try {
       const { result, scope } = await findBestMatchAcrossGames(
@@ -108,21 +94,7 @@ export const searchByVectorRoute = new Hono<AppEnv>().post(
             embeddings,
             preferredSetCodes,
             skipsUnloadedIndex: matchScope.gameKey !== resolved.gameKey,
-            printingMarkGrids:
-              matchScope.gameKey === printingMarksGameKey
-                ? decodePrintingMarkGrids(
-                    body["printingMarks"],
-                    matchScope.gameKey,
-                  )
-                : null,
-            printedLanguageCode:
-              matchScope.gameKey === printingMarksGameKey
-                ? printedLanguageCode
-                : null,
-            playPokemonStamp:
-              matchScope.gameKey === printingMarksGameKey
-                ? playPokemonStamp
-                : null,
+            ...parseClientPrintingMarks(body, matchScope.gameKey),
           }),
       );
       const attached = await attachMatchedCards(

@@ -12,6 +12,7 @@ import {
   IDENTIFY_REQUEST_RETRY_DELAYS_MS,
   PREFERRED_ORIENTATION_MAX_DISTANCE,
 } from "./constants/scanner.constant";
+import { PRINTING_MARK_CONFIRM_MARGIN } from "./constants/printing-regions.constant";
 import { OrgAccessLockError } from "./org-access-lock";
 import type {
   CardSearchResult,
@@ -34,6 +35,7 @@ import type {
   ScanOcrMode,
 } from "./interfaces/scan-identify.interface";
 import type { OcrDiagnostics } from "./interfaces/ocr-region.interface";
+import type { PrintingMarkMatch } from "./interfaces/printing-regions.interface";
 import type {
   ScanAttemptDiagnostic,
   ScanVectorizeSource,
@@ -56,6 +58,54 @@ export async function imageResultWithParallelText<Text>(
   return [result, isCardBackResult(result) ? undefined : await textRead];
 }
 
+function printingMarksSettledLeader(
+  marks: PrintingMarkMatch,
+  leaderCardId: string,
+): string[] | null {
+  if (marks.confirmed && marks.cardId === leaderCardId) {
+    const winner = marks.candidates.find(
+      (candidate) => candidate.cardId === leaderCardId,
+    );
+    const othersStayBehind = marks.candidates.every(
+      (candidate) =>
+        candidate === winner ||
+        candidate.evidence <= marks.evidence - PRINTING_MARK_CONFIRM_MARGIN,
+    );
+    return othersStayBehind && marks.replacedCardId
+      ? [marks.replacedCardId, ...marks.candidates.map(({ cardId }) => cardId)]
+      : null;
+  }
+  const keptLeader =
+    marks.cardId === null &&
+    marks.replacedCardId === leaderCardId &&
+    marks.candidates.length > 0 &&
+    marks.candidates.every(
+      (candidate) => candidate.evidence <= -PRINTING_MARK_CONFIRM_MARGIN,
+    );
+  return keptLeader
+    ? [leaderCardId, ...marks.candidates.map(({ cardId }) => cardId)]
+    : null;
+}
+
+export function printingMarksSettleCloseMatches(
+  result: CardSearchResult,
+): boolean {
+  const [leader, ...others] = result.data ?? [];
+  if (!leader || !result.printingMarks) return false;
+  const compared = printingMarksSettledLeader(
+    result.printingMarks,
+    leader.cardId,
+  );
+  return (
+    !!compared &&
+    others.every(
+      (match) =>
+        match.distance - leader.distance > CLOSE_MATCH_DELTA ||
+        compared.includes(match.cardId),
+    )
+  );
+}
+
 export function needsTextSearch(result: CardSearchResult): boolean {
   const reason = result.diagnostics?.reason;
   if (reason === "too_far" || reason === "ambiguous") return true;
@@ -63,7 +113,8 @@ export function needsTextSearch(result: CardSearchResult): boolean {
   return (
     leader != null &&
     runnerUp != null &&
-    runnerUp.distance - leader.distance <= CLOSE_MATCH_DELTA
+    runnerUp.distance - leader.distance <= CLOSE_MATCH_DELTA &&
+    !printingMarksSettleCloseMatches(result)
   );
 }
 

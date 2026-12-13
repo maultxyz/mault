@@ -118,6 +118,7 @@ async function searchOrientationText(
   scope: MatchScope,
   created: HTMLCanvasElement[],
   collectionGameKey: string | undefined,
+  printingMarks: PrintingMarksPayload | null,
   resolvedGameKey?: string,
 ): Promise<CardTextSearchResult | null> {
   const crop =
@@ -127,7 +128,7 @@ async function searchOrientationText(
   if (crop !== uprightOcrCrop) created.push(crop);
   try {
     const image = await canvasToBlob(crop);
-    const formData = buildSearchFormData(embedding, scope, image);
+    const formData = buildSearchFormData(embedding, scope, image, printingMarks);
     if (resolvedGameKey)
       formData.append(RESOLVED_GAME_KEY_FORM_FIELD, resolvedGameKey);
     await appendDesktopOcrReadouts(
@@ -320,6 +321,11 @@ async function runCardImageSearch(
         }
         return uprightOcrCrop;
       };
+      const printingMarksFor = printingMarksSampler(
+        frame,
+        cardContour,
+        gameKey,
+      );
       const readText = (
         orientation: OrientedCandidate["orientation"],
         embedding: number[],
@@ -334,15 +340,11 @@ async function runCardImageSearch(
               scope,
               created,
               gameKey,
+              printingMarksFor(orientation),
               resolvedGameKey,
             )
           : Promise.resolve(null));
       };
-      const printingMarksFor = printingMarksSampler(
-        frame,
-        cardContour,
-        gameKey,
-      );
       const readsTextWithImage = ocrMode === "every-scan" && !!cardContour;
       const identified = await identifyScanImage({
         checkBothOrientations,

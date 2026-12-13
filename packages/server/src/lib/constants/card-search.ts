@@ -12,6 +12,8 @@ export const DUPLICATE_PRINTING_MAX_DISTANCE = 0.02;
 
 export const SCRYFALL_LIST_SET_CODES = ["plst", "ulst"];
 
+export const SCRYFALL_LIST_COLLECTOR_NUMBER_PATTERN = /^([a-z0-9]+)-(.+)$/i;
+
 export const SCRYFALL_KEYS_UNUSED_BY_PRICING = [
   "all_parts",
   "related_uris",
@@ -50,32 +52,34 @@ export const SCRYFALL_FOIL_TYPES_BY_FINISH: Record<string, string> = {
   etched: "Etched",
 };
 
-export const SCRYFALL_FOIL_PROMO_TYPES = [
-  "surgefoil",
-  "galaxyfoil",
-  "silverfoil",
-  "ripplefoil",
-  "rainbowfoil",
-  "doublerainbow",
-  "halofoil",
-  "textured",
-  "stepandcompleat",
-  "fracturefoil",
-  "raisedfoil",
-  "manafoil",
-  "gilded",
-  "confettifoil",
-  "neonink",
-  "oilslick",
-  "invisibleink",
-  "chocobotrackfoil",
-  "facetfoil",
-  "dazzlefoil",
-  "dragonscalefoil",
-  "cosmicfoil",
-  "singularityfoil",
-  "firstplacefoil",
-];
+export const SCRYFALL_FOIL_TYPES_BY_PROMO_TYPE: Record<string, string> = {
+  surgefoil: "Surge",
+  galaxyfoil: "Galaxy",
+  silverfoil: "Silverscreen",
+  ripplefoil: "Ripple",
+  rainbowfoil: "Rainbow",
+  doublerainbow: "Double Rainbow",
+  halofoil: "Halo",
+  textured: "Textured",
+  stepandcompleat: "Step-And-Compleat",
+  fracturefoil: "Fracture",
+  raisedfoil: "Raised",
+  manafoil: "Mana",
+  gilded: "Gilded",
+  confettifoil: "Confetti",
+  neonink: "Neon Ink",
+  oilslick: "Oil Slick",
+  invisibleink: "Invisible Ink",
+  chocobotrackfoil: "Chocobo Track",
+  facetfoil: "Facet",
+  dazzlefoil: "Dazzle",
+  dragonscalefoil: "Dragon Scale",
+  cosmicfoil: "Cosmic",
+  singularityfoil: "Singularity",
+  firstplacefoil: "First Place",
+};
+
+export const SCRYFALL_FOIL_PROMO_TYPES = Object.keys(SCRYFALL_FOIL_TYPES_BY_PROMO_TYPE);
 
 export const SCRYFALL_FOIL_TYPE_ALIASES: Record<string, string> = {
   silverscreen: "silverfoil",

@@ -31,6 +31,7 @@ import {
   findCardMatches,
   findCardMatchesByOcr,
   parseClientOcrReadouts,
+  parseClientPrintingMarks,
   parsePreferredSetCodes,
   parseEmbeddingField,
 } from "./shared";
@@ -124,6 +125,7 @@ export const searchByTextRoute = new Hono<AppEnv>().post(
           preferredSetCodes: parsePreferredSetCodes(body),
           refusesWhenOcrIsBusy: true,
           clientOcrReadouts: usesClientOcrReadouts ? clientOcrReadouts : null,
+          ...parseClientPrintingMarks(body, gameKey),
         },
       );
       const { readout } = result.ocr;

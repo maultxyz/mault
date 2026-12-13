@@ -437,6 +437,7 @@ async function searchOrientation(
       orientation,
       result,
       embedding: embeddings.embedding,
+      printingMarks: { printingMarkGrids, printedLanguageCode, playPokemonStamp },
     };
   });
 }
@@ -573,6 +574,7 @@ async function matchFrame(
           ).toString("base64"),
           embedding: candidate.embedding,
           preferredSetCodes: session.preferredSetCodes,
+          ...(scope.gameKey === context.gameKey ? candidate.printingMarks : {}),
         });
         if (!result) return null;
         return {

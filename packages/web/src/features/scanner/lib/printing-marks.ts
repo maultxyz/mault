@@ -14,7 +14,8 @@ export function printingMarksSampler(
   gameKey: string | undefined,
 ): (orientation: ScanOrientation) => PrintingMarksPayload | null {
   let pixels: RgbaImage | null = null;
-  return (orientation) => {
+  const payloads = new Map<ScanOrientation, PrintingMarksPayload | null>();
+  const sample = (orientation: ScanOrientation) => {
     if (
       !contour ||
       !gameKey ||
@@ -29,5 +30,9 @@ export function printingMarksSampler(
       pixels = ctx.getImageData(0, 0, frame.width, frame.height);
     }
     return printingMarksPayload(pixels, contour, gameKey, orientation);
+  };
+  return (orientation) => {
+    if (!payloads.has(orientation)) payloads.set(orientation, sample(orientation));
+    return payloads.get(orientation) ?? null;
   };
 }

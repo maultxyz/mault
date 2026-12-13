@@ -6,6 +6,7 @@ import {
   scryfallFoilTreatment,
 } from "../src/lib/adapters/scryfall/foil-printings";
 import { scryfallAdapter } from "../src/lib/adapters/scryfall/search";
+import { SCRYFALL_FOIL_TYPES_BY_PROMO_TYPE } from "../src/lib/constants/card-search";
 
 function printing(raw: Record<string, unknown>): PlayingCard {
   return {
@@ -59,9 +60,9 @@ test("Scryfall finishes decide whether a printing has a nonfoil copy", () => {
 });
 
 test("foil-only Scryfall printings carry their finish so saves default to foil", () => {
-  const normalize = (finishes: string[]) =>
+  const normalize = (finishes: string[], promo_types?: string[]) =>
     scryfallAdapter.normalizeStored(
-      { id: "a", name: "Welcoming Vampire", set: "pvow", prices: {}, finishes },
+      { id: "a", name: "Welcoming Vampire", set: "pvow", prices: {}, finishes, promo_types },
       "a",
       "en",
     )?.foilOnlyFoilType;
@@ -69,4 +70,13 @@ test("foil-only Scryfall printings carry their finish so saves default to foil",
   assert.equal(normalize(["etched"]), "Etched");
   assert.equal(normalize(["nonfoil", "foil"]), undefined);
   assert.equal(normalize(["nonfoil"]), undefined);
+  assert.equal(normalize(["foil"], ["thick", "surgefoil", "universesbeyond"]), "Surge");
+  assert.equal(normalize(["foil"], ["universesbeyond"]), "Traditional");
+  assert.equal(normalize(["nonfoil", "foil"], ["surgefoil"]), undefined);
+});
+
+test("every foil treatment label maps back to its Scryfall promo type", () => {
+  for (const [promoType, label] of Object.entries(SCRYFALL_FOIL_TYPES_BY_PROMO_TYPE)) {
+    assert.equal(scryfallFoilTreatment(label), promoType);
+  }
 });

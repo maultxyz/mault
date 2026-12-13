@@ -143,6 +143,9 @@ export const scanHostRouter = new Hono<AppEnv>()
       embeddings: { embedding: body.embedding },
       preferredSetCodes: body.preferredSetCodes ?? [],
       refusesWhenOcrIsBusy: true,
+      printingMarkGrids: body.printingMarkGrids,
+      printedLanguageCode: body.printedLanguageCode,
+      playPokemonStamp: body.playPokemonStamp,
     }).catch((error: unknown) => {
       if (error instanceof OcrBusyError) return null;
       throw error;
