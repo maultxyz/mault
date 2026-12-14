@@ -44,6 +44,7 @@ test("tcg powertools export: writes the documented header", () => {
     "comment",
     "finishType",
     "buyPrice",
+    "location",
   ]);
 });
 
@@ -53,8 +54,8 @@ test("tcg powertools export: groups copies by finish and condition with Cardmark
     { card: totallyLost, isFoil: false, condition: "NM", language: "en" },
     { card: totallyLost, isFoil: false, condition: "NM", language: "en" },
   ]);
-  assert.deepEqual(foilRow, ["260009", "1", "Totally Lost", "Gatecrash", "GD", "English", "false", "0.48", "", "Foil", ""]);
-  assert.deepEqual(regularRow, ["260009", "2", "Totally Lost", "Gatecrash", "NM", "English", "false", "0.12", "", "Regular", ""]);
+  assert.deepEqual(foilRow, ["260009", "1", "Totally Lost", "Gatecrash", "GD", "English", "false", "0.48", "", "Foil", "", ""]);
+  assert.deepEqual(regularRow, ["260009", "2", "Totally Lost", "Gatecrash", "NM", "English", "false", "0.12", "", "Regular", "", ""]);
 });
 
 test("tcg powertools export: prefers the priced Cardmarket product id", () => {
@@ -65,6 +66,48 @@ test("tcg powertools export: prefers the priced Cardmarket product id", () => {
   const [, row] = exportRows([{ card, isFoil: false, condition: "NM", language: "de" }]);
   assert.equal(row[0], "111");
   assert.equal(row[5], "German");
+});
+
+const kiste = { guid: "kiste-guid", name: "Kiste 2", position: 1, batchSize: 50 };
+
+const locationOf = (position: number) => ({ ...kiste, position });
+
+function locationColumn(cards: Parameters<typeof buildExportCsv>[1]): string[] {
+  return exportRows(cards)
+    .slice(1)
+    .map((row) => row[row.length - 1]);
+}
+
+test("tcg powertools export: writes the storage location name and stack in the location column", () => {
+  assert.deepEqual(
+    locationColumn([
+      { card: totallyLost, isFoil: false, condition: "NM", language: "en", storageLocation: locationOf(1) },
+      { card: totallyLost, isFoil: false, condition: "NM", language: "en", storageLocation: locationOf(51) },
+    ]),
+    ["Kiste 2 #1", "Kiste 2 #2"],
+  );
+});
+
+test("tcg powertools export: keeps copies from different stacks in separate rows", () => {
+  const rows = exportRows([
+    { card: totallyLost, isFoil: false, condition: "NM", language: "en", storageLocation: locationOf(3) },
+    { card: totallyLost, isFoil: false, condition: "NM", language: "en", storageLocation: locationOf(40) },
+    { card: totallyLost, isFoil: false, condition: "NM", language: "en", storageLocation: locationOf(60) },
+  ]).slice(1);
+  assert.deepEqual(
+    rows.map((row) => [row[1], row[row.length - 1]]),
+    [["2", "Kiste 2 #1"], ["1", "Kiste 2 #2"]],
+  );
+});
+
+test("tcg powertools export: location is just the name without a stack size, empty without a location", () => {
+  assert.deepEqual(
+    locationColumn([
+      { card: totallyLost, isFoil: false, condition: "NM", language: "en", storageLocation: { ...kiste, batchSize: null } },
+      { card: totallyLost, isFoil: true, condition: "NM", language: "en" },
+    ]),
+    ["Kiste 2", ""],
+  );
 });
 
 test("tcg powertools export: offered for Magic but not for Pokemon, which keeps its own Powertools export", () => {

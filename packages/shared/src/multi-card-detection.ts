@@ -3,6 +3,7 @@ import {
   MULTI_CARD_ASPECT_MIN,
   MULTI_CARD_EDGE_MARGIN_RATIO,
   MULTI_CARD_MAX_CARDS,
+  MULTI_CARD_MERGE_IOMIN,
   MULTI_CARD_MERGE_IOU,
   MULTI_CARD_MIN_AREA_RATIO,
   MULTI_CARD_VERIFY_MIN_IOU,
@@ -87,6 +88,14 @@ export function boxIntersectionOverUnion(a: PixelBox, b: PixelBox): number {
   return union > 0 ? overlap / union : 0;
 }
 
+function boxIntersectionOverMinArea(a: PixelBox, b: PixelBox): number {
+  const overlapWidth = Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x));
+  const overlapHeight = Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+  const overlap = overlapWidth * overlapHeight;
+  const minArea = Math.min(a.width * a.height, b.width * b.height);
+  return minArea > 0 ? overlap / minArea : 0;
+}
+
 function boxContainsPoint(box: PixelBox, point: Point): boolean {
   return point.x >= box.x && point.x <= box.x + box.width && point.y >= box.y && point.y <= box.y + box.height;
 }
@@ -104,6 +113,7 @@ export function mergeCardCandidates(candidates: MultiCardCandidate[]): MultiCard
     const duplicate = kept.some(
       (existing) =>
         boxIntersectionOverUnion(existing.bounds, bounds) > MULTI_CARD_MERGE_IOU ||
+        boxIntersectionOverMinArea(existing.bounds, bounds) > MULTI_CARD_MERGE_IOMIN ||
         boxContainsPoint(existing.bounds, center) ||
         boxContainsPoint(bounds, boxCenter(existing.bounds)),
     );

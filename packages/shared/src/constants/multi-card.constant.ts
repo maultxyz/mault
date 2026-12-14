@@ -1,10 +1,11 @@
-export const MULTI_CARD_WINDOW_SCALES = [1, 0.75, 0.5] as const;
-export const MULTI_CARD_WINDOW_STRIDE_RATIO = 0.3;
+export const MULTI_CARD_WINDOW_SCALES = [1.0, 0.8, 0.6, 0.45] as const;
+export const MULTI_CARD_WINDOW_STRIDE_RATIO = 0.4;
 export const MULTI_CARD_EDGE_MARGIN_RATIO = 0.02;
-export const MULTI_CARD_MIN_AREA_RATIO = 0.08;
+export const MULTI_CARD_MIN_AREA_RATIO = 0.15;
 export const MULTI_CARD_ASPECT_MIN = 0.55;
 export const MULTI_CARD_ASPECT_MAX = 0.85;
 export const MULTI_CARD_MERGE_IOU = 0.3;
+export const MULTI_CARD_MERGE_IOMIN = 0.45;
 export const MULTI_CARD_MAX_CARDS = 30;
 export const MULTI_CARD_VERIFY_WINDOW_SCALE = 1.35;
 export const MULTI_CARD_VERIFY_MIN_IOU = 0.7;
