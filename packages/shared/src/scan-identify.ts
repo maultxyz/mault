@@ -6,6 +6,7 @@ import { withSessionFinishLeader } from "./card-finishes";
 import {
   CLOSE_MATCH_DELTA,
   CONFIDENT_IMAGE_PRINTING_MIN_CONFIDENCE,
+  DISTANCE_THRESHOLD,
   UNCONFIRMED_TEXT_MATCH_MAX_DISTANCE_GAP,
 } from "./constants/ocr-regions.constant";
 import {
@@ -568,13 +569,18 @@ export async function identifyScanImage<T extends ScanImageCandidate>(
     prefersText &&
     textPickDisagreesWithConfidentImageMatch(image.result, text?.result, ocr);
   const usesText = prefersText && (!signalsDisagree || !!ocr?.printingConfirmed);
+  const textPickLooksUnlikeScan =
+    usesText &&
+    (text?.result.data?.[0]?.distance ?? 0) >= DISTANCE_THRESHOLD;
   return {
     pick: usesText ? text : image,
     alternate: image.alternate,
     ocr,
     matchedBy: usesText ? "ocr" : "embedding",
     lowConfidenceMatch:
-      signalsDisagree || (usesText && !hasCardMatch(image.result)),
+      signalsDisagree ||
+      textPickLooksUnlikeScan ||
+      (usesText && !hasCardMatch(image.result)),
   };
 }
 

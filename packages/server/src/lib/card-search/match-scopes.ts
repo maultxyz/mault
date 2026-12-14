@@ -38,3 +38,21 @@ export function tagWithGame<T extends CardMatchSearchResult>(
     })),
   };
 }
+
+function nearestFaceDistance(result: CardMatchSearchResult): number {
+  return (
+    result.nearestDistance ??
+    result.data?.[0]?.distance ??
+    Number.POSITIVE_INFINITY
+  );
+}
+
+export function closestGameResult<T extends CardMatchSearchResult>(
+  results: { scope: CollectionMatchScope; result: T }[],
+): { scope: CollectionMatchScope; result: T } {
+  return results.reduce((closest, candidate) =>
+    nearestFaceDistance(candidate.result) < nearestFaceDistance(closest.result)
+      ? candidate
+      : closest,
+  );
+}

@@ -34,17 +34,22 @@ import {
   regularPrintingAmongMatches,
   compareTextRankedPrintings,
   readsLetteredCollectorNumber,
+  sharesLeaderArt,
 } from "../../lib/card-search/regular-printing-preference";
+import { sameCardAsLeaderFlags } from "../../lib/card-search/same-card-group";
 import {
   DUPLICATE_PRINTING_MAX_DISTANCE,
   MATCH_CONFIDENCE_TEMPERATURE,
   MATCH_MAX_DISTANCE_RATIO,
   CARD_MATCH_LIMIT,
   CARD_MATCH_RUNNER_UP_SEARCH_LIMIT,
+  CARD_MATCH_WIDE_RUNNER_UP_SEARCH_LIMIT,
 } from "../../lib/constants/card-search";
 import { SHOW_SCAN_LOGS } from "../../lib/constants/logging";
 import {
+  OCR_CONFIRMED_MATCH_MAX_IMAGE_DISTANCE,
   OCR_MATCH_MAX_IMAGE_DISTANCE,
+  OCR_PRINTING_CONFIRM_MIN_NAME_SCORE,
   OCR_MAX_NAME_LINES,
   OCR_NAME_CANDIDATE_LIMIT,
   OCR_NAME_MIN_LENGTH,
@@ -71,7 +76,11 @@ import {
   playPokemonStampOfRow,
   printedLanguageCodeOfRow,
   printingMarkGroupsOfRow,
+  dequantizedFaceEmbedding,
   faceDistance,
+  faceDistanceToEmbedding,
+  facesWithLeaderNameWithin,
+  withExtraFaces,
   nearestCardFacesOffMainThread,
   normalizedEmbedding,
 } from "../../lib/card-match-search";
@@ -266,6 +275,21 @@ async function rankFacesByPrintingMarks(
   );
 }
 
+function matchCandidatesOf(nearest: CardFaceMatch[]): CardMatchCandidate[] {
+  if (nearest.length === 0) return [];
+  const leaderEmbedding = dequantizedFaceEmbedding(nearest[0]);
+  return nearest.map((face) => ({
+    cardId: cardIdOfRow(face.segment, face.row),
+    lang: face.segment.lang,
+    name: nameOfRow(face.segment, face.row),
+    setCode: setCodeOfRow(face.segment, face.row),
+    collectorNumber: collectorNumberOfRow(face.segment, face.row),
+    rarePrinting: face.segment.rarePrinting[face.row] === 1,
+    distance: face.distance,
+    leaderDistance: faceDistanceToEmbedding(face, leaderEmbedding),
+  }));
+}
+
 function regularPrintingOf(
   matches: CardMatchCandidate[],
   nearest: CardFaceMatch[],
@@ -280,20 +304,37 @@ function regularPrintingOf(
     return { match: amongMatches, face: nearest[matches.indexOf(amongMatches)] };
   }
   const face = closestRegularPrinting(segments, leader.name, query);
-  return face
-    ? {
-        match: {
-          cardId: cardIdOfRow(face.segment, face.row),
-          lang: face.segment.lang,
-          name: nameOfRow(face.segment, face.row),
-          setCode: setCodeOfRow(face.segment, face.row),
-          rarePrinting: false,
-          distance: face.distance,
-          leaderDistance: faceDistance(face, leaderFace),
-        },
-        face,
-      }
-    : undefined;
+  if (!face) return undefined;
+  const leaderDistance = faceDistance(face, leaderFace);
+  if (!sharesLeaderArt(leaderDistance)) return undefined;
+  return {
+    match: {
+      cardId: cardIdOfRow(face.segment, face.row),
+      lang: face.segment.lang,
+      name: nameOfRow(face.segment, face.row),
+      setCode: setCodeOfRow(face.segment, face.row),
+      collectorNumber: collectorNumberOfRow(face.segment, face.row),
+      rarePrinting: false,
+      distance: face.distance,
+      leaderDistance,
+    },
+    face,
+  };
+}
+
+function collectionLanguagePrintingOf(
+  matches: CardMatchCandidate[],
+  isSameCardAsLeader: boolean[],
+  { lang, matchAllLanguages }: CollectionMatchScope,
+): CardMatchCandidate | undefined {
+  const [leader] = matches;
+  if (!matchAllLanguages || !leader || leader.lang === lang) return undefined;
+  return matches.find(
+    (match, index) =>
+      isSameCardAsLeader[index] &&
+      match.lang === lang &&
+      match.distance - leader.distance <= CLOSE_MATCH_DELTA,
+  );
 }
 
 function agreesWithDetectedFlag(
@@ -381,23 +422,36 @@ export async function findCardMatches({
     ? loadedCardMatchSegments(scope)
     : await cardMatchSegments(scope);
   const query = normalizedEmbedding(embeddings.embedding);
-  const nearest = await nearestCardFacesOffMainThread(
+  let nearest = await nearestCardFacesOffMainThread(
     segments,
     query,
     CARD_MATCH_RUNNER_UP_SEARCH_LIMIT,
   );
-  const matches: CardMatchCandidate[] = nearest.map((face) => ({
-    cardId: cardIdOfRow(face.segment, face.row),
-    lang: face.segment.lang,
-    name: nameOfRow(face.segment, face.row),
-    setCode: setCodeOfRow(face.segment, face.row),
-    rarePrinting: face.segment.rarePrinting[face.row] === 1,
-    distance: face.distance,
-    leaderDistance: faceDistance(face, nearest[0]),
-  }));
+  if (
+    nearest.length === CARD_MATCH_RUNNER_UP_SEARCH_LIMIT &&
+    sameCardAsLeaderFlags(matchCandidatesOf(nearest)).every(Boolean)
+  ) {
+    nearest = await nearestCardFacesOffMainThread(
+      segments,
+      query,
+      CARD_MATCH_WIDE_RUNNER_UP_SEARCH_LIMIT,
+    );
+  }
+  if (nearest[0]) {
+    nearest = withExtraFaces(
+      nearest,
+      facesWithLeaderNameWithin(
+        segments,
+        nearest[0],
+        query,
+        nearest[0].distance + PRINTING_MARK_MAX_LEADER_DISTANCE_GAP,
+      ),
+    );
+  }
+  const matches = matchCandidatesOf(nearest);
+  const isSameCardAsLeader = sameCardAsLeaderFlags(matches);
 
-  const leaderName = matches[0]?.name;
-  const runnerUp = matches.find((match) => match.name !== leaderName);
+  const runnerUp = matches.find((_, index) => !isSameCardAsLeader[index]);
   const runnerUpDistance = runnerUp?.distance ?? null;
 
   const candidates = poolDuplicatePrintings(
@@ -476,7 +530,9 @@ export async function findCardMatches({
     (markRanking.evidenceByCardId.get(regularMatch.cardId) ?? 0) <=
       -PRINTING_MARK_REORDER_MARGIN;
   const promoted =
-    markWinner ?? (marksRejectRegular ? undefined : regularMatch);
+    markWinner ??
+    (marksRejectRegular ? undefined : regularMatch) ??
+    collectionLanguagePrintingOf(matches, isSameCardAsLeader, scope);
   const promotedRows = promoted
     ? [
         {
@@ -484,6 +540,7 @@ export async function findCardMatches({
           id: promoted.cardId,
           cardId: promoted.cardId,
           lang: promoted.lang,
+          name: promoted.name,
           setCode: promoted.setCode,
           distance: promoted.distance,
         },
@@ -919,16 +976,19 @@ export async function findCardMatchesByTextInSegments(
     nameScore,
     nameLanguage,
     printingConfirmed:
-      isLeadingPrintingConfirmed(
-        printings,
-        (tied) =>
-          !markWinner &&
-          tied.every(
-            (printing) =>
-              (markRanking.evidenceByCardId.get(printing.cardId) ??
-                Number.POSITIVE_INFINITY) <= -PRINTING_MARK_CONFIRM_MARGIN,
-          ),
-      ) || markRanking.diagnostics.confirmed,
+      ((readsCollectorLineStrictly ||
+        nameScore >= OCR_PRINTING_CONFIRM_MIN_NAME_SCORE) &&
+        isLeadingPrintingConfirmed(
+          printings,
+          (tied) =>
+            !markWinner &&
+            tied.every(
+              (printing) =>
+                (markRanking.evidenceByCardId.get(printing.cardId) ??
+                  Number.POSITIVE_INFINITY) <= -PRINTING_MARK_CONFIRM_MARGIN,
+            ),
+        )) ||
+      markRanking.diagnostics.confirmed,
   };
 
   const data: SearchCardMatch[] = withConfidence(
@@ -1038,15 +1098,14 @@ async function findCardMatchesByPrintedSetAndNumber({
   };
 }
 
-function withoutDistantUnconfirmedMatch(
+function withoutDistantTextMatch(
   result: CardTextMatchResult,
 ): CardTextMatchResult {
   const leader = result.data?.[0];
-  if (
-    leader &&
-    !result.ocr.printingConfirmed &&
-    leader.distance > OCR_MATCH_MAX_IMAGE_DISTANCE
-  ) {
+  const maxImageDistance = result.ocr.printingConfirmed
+    ? OCR_CONFIRMED_MATCH_MAX_IMAGE_DISTANCE
+    : OCR_MATCH_MAX_IMAGE_DISTANCE;
+  if (leader && leader.distance > maxImageDistance) {
     return {
       message: "The card matched by text looks too different from the scan.",
       success: true,
@@ -1141,7 +1200,7 @@ export async function findCardMatchesByOcr(
   };
   if (adapter?.ocrMatchesByPrintedSetAndNumber) {
     return withReadRegions(
-      withoutDistantUnconfirmedMatch(
+      withoutDistantTextMatch(
         await findCardMatchesByPrintedSetAndNumber({
           ...scopedParams,
           readout,
@@ -1183,7 +1242,7 @@ export async function findCardMatchesByOcr(
     isCloserTextMatch(candidate.result, best.result) ? candidate : best,
   );
   return withReadRegions(
-    withoutDistantUnconfirmedMatch({
+    withoutDistantTextMatch({
       ...closest.result,
       ocr: {
         ...closest.result.ocr,
