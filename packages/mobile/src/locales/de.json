@@ -5660,6 +5660,14 @@
       },
       "noMatchesTitle": "Nichts gefunden",
       "noMatchesDescription": "Nichts passt zu diesem Filter."
+    },
+    "tradeLinks": {
+      "button": "Tauschlinks",
+      "title": "Tauschlinks",
+      "description": "Alle aktiven Tauschlinks dieser Organisation. Kopiere einen, zeige seinen QR-Code oder widerrufe ihn.",
+      "loadFailed": "Tauschlinks konnten nicht geladen werden.",
+      "emptyTitle": "Keine aktiven Tauschlinks",
+      "emptyDescription": "Erstelle einen über Neuer Tausch und dann Tauschlink."
     }
   },
   "trade": {

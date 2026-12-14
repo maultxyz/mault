@@ -950,6 +950,16 @@
         "sent": "Sent",
         "reservations": "Reservations"
       }
+    },
+    "tradeLinks": {
+      "button": "Trade links",
+      "title": "Trade links",
+      "description": "Every active trade link in this organization. Copy one, show its QR code or revoke it.",
+      "qrDescription": "Share this link or let someone scan the QR code to open the trade page.",
+      "back": "All trade links",
+      "loadFailed": "Couldn't load trade links.",
+      "emptyTitle": "No active trade links",
+      "emptyDescription": "Make one with New trade, then Trade link."
     }
   },
   "labelSheets": {

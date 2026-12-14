@@ -5660,6 +5660,14 @@
       },
       "noMatchesTitle": "Rien ici",
       "noMatchesDescription": "Rien ne correspond à ce filtre."
+    },
+    "tradeLinks": {
+      "button": "Liens d'échange",
+      "title": "Liens d'échange",
+      "description": "Tous les liens d'échange actifs de cette organisation. Copiez-en un, affichez son code QR ou révoquez-le.",
+      "loadFailed": "Impossible de charger les liens d'échange.",
+      "emptyTitle": "Aucun lien d'échange actif",
+      "emptyDescription": "Créez-en un avec Nouvel échange, puis Lien d'échange."
     }
   },
   "trade": {

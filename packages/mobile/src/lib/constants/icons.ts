@@ -7,6 +7,7 @@ import IconArrowDown from "@tabler/icons-react-native/IconArrowDown";
 import IconArrowsSplit2 from "@tabler/icons-react-native/IconArrowsSplit2";
 import IconBell from "@tabler/icons-react-native/IconBell";
 import IconSend from "@tabler/icons-react-native/IconSend";
+import IconLink from "@tabler/icons-react-native/IconLink";
 import IconShoppingBag from "@tabler/icons-react-native/IconShoppingBag";
 import IconFlag from "@tabler/icons-react-native/IconFlag";
 import IconBan from "@tabler/icons-react-native/IconBan";
@@ -202,6 +203,7 @@ export const ICONS = {
   users: IconUsers,
   game: IconDeviceGamepad2,
   send: IconSend,
+  link: IconLink,
   shoppingBag: IconShoppingBag,
   flag: IconFlag,
   ban: IconBan,

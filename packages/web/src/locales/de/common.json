@@ -950,6 +950,16 @@
         "sent": "Gesendet",
         "reservations": "Reservierungen"
       }
+    },
+    "tradeLinks": {
+      "button": "Tauschlinks",
+      "title": "Tauschlinks",
+      "description": "Alle aktiven Tauschlinks dieser Organisation. Kopiere einen, zeige seinen QR-Code oder widerrufe ihn.",
+      "qrDescription": "Teile diesen Link oder lass jemanden den QR-Code scannen, um die Tauschseite zu öffnen.",
+      "back": "Alle Tauschlinks",
+      "loadFailed": "Tauschlinks konnten nicht geladen werden.",
+      "emptyTitle": "Keine aktiven Tauschlinks",
+      "emptyDescription": "Erstelle einen über Neuer Tausch und dann Tauschlink."
     }
   },
   "labelSheets": {

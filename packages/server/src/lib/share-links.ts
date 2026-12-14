@@ -12,7 +12,7 @@ import {
   type ShareLinkPurpose,
   type ShortenerLink,
 } from "@magic-vault/shared";
-import { and, desc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import { db, type Transaction } from "../db";
 import { shareLinkAuditEntry } from "./audit/share-link-audit";
 import type { AuditRecorder } from "./interfaces/audit";
@@ -188,10 +188,22 @@ export async function isShareLinkActive(orgId: string, linkGuid: string): Promis
   return !!row;
 }
 
-export async function listSubjectShareLinks(
+export function listSubjectShareLinks(
   tx: Transaction,
   orgId: string,
   subjectGuid: string,
+): Promise<OrgShareLink[]> {
+  return listOrgShareLinks(tx, orgId, eq(shareLinks.subjectGuid, subjectGuid));
+}
+
+export function listOrgTradeShareLinks(tx: Transaction, orgId: string): Promise<OrgShareLink[]> {
+  return listOrgShareLinks(tx, orgId, eq(shareLinks.purpose, "trade"));
+}
+
+async function listOrgShareLinks(
+  tx: Transaction,
+  orgId: string,
+  linkFilter: SQL,
 ): Promise<OrgShareLink[]> {
   const rows = await tx
     .select({
@@ -219,7 +231,7 @@ export async function listSubjectShareLinks(
     .where(
       and(
         eq(shareLinks.orgId, orgId),
-        eq(shareLinks.subjectGuid, subjectGuid),
+        linkFilter,
         isNull(shareLinks.revokedAt),
         gt(shareLinks.expiresAt, sql`now()`),
         or(sql`${collections.id} is not null`, sql`${storageLocations.id} is not null`),

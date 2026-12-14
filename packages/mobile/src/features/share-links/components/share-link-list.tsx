@@ -7,11 +7,12 @@ import { shareLinkIcon, shareLinkPurposeTitle, shareLinkTitle } from "@/features
 import { formatDateTime } from "@/lib/dates";
 import type { ShareLinkListProps } from "@/lib/interfaces/share-links";
 
-export function ShareLinkList({ links, onSelect, onRevoke }: ShareLinkListProps) {
+export function ShareLinkList({ links, onSelect, onRevoke, showsSubject = false }: ShareLinkListProps) {
   const { t, i18n } = useTranslation();
   const confirmRevoke = useConfirmRevokeShareLink();
   const details = (link: OrgShareLink) =>
     [
+      ...(showsSubject && link.subjectName ? [link.subjectName] : []),
       ...(link.label?.trim() ? [shareLinkPurposeTitle(t, link)] : []),
       link.showsPrices ? t("shareLinks.pricesShown") : t("shareLinks.pricesHidden"),
       ...(link.isPublic ? [t("shareLink.publicLink")] : []),

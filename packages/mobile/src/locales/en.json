@@ -5660,6 +5660,14 @@
       },
       "noMatchesTitle": "Nothing here",
       "noMatchesDescription": "Nothing matches this filter."
+    },
+    "tradeLinks": {
+      "button": "Trade links",
+      "title": "Trade links",
+      "description": "Every active trade link in this organization. Copy one, show its QR code or revoke it.",
+      "loadFailed": "Couldn't load trade links.",
+      "emptyTitle": "No active trade links",
+      "emptyDescription": "Make one with New trade, then Trade link."
     }
   },
   "trade": {

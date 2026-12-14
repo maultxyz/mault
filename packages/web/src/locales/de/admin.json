@@ -1251,6 +1251,10 @@
       "tradeDeclineAlerts": {
         "name": "Hinweise zu abgelehnten Tauschen",
         "description": "Angemeldete Absender sehen einen Hinweis in der Glocke, wenn ein Shop ihr Tauschangebot ablehnt. Das Öffnen des Angebots oder Ausblenden entfernt ihn."
+      },
+      "tradeLinksList": {
+        "name": "Liste der Tauschlinks",
+        "description": "Eine Schaltfläche Tauschlinks auf der Tauschseite listet alle aktiven Tauschlinks der Organisation, mit Kopieren, QR-Code und Widerrufen."
       }
     }
   },

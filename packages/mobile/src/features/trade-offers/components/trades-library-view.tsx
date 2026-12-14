@@ -30,6 +30,7 @@ import { Screen } from "@/components/ui/screen";
 import { SectionHeader } from "@/components/ui/section-header";
 import { SectionHeaderSkeleton } from "@/components/ui/section-header-skeleton";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import { myCardReservationsQueryOptions } from "@/features/card-reservations/api/my-card-reservations";
 import {
   MyCardReservationActionsSheet,
@@ -69,7 +70,7 @@ function TradesInboxRow({
     const offeredCount = offer.offered.reduce((sum, card) => sum + card.quantity, 0);
     return (
       <ListRow
-        icon="inbox"
+        icon="transfer"
         title={
           offer.guestName ||
           (offer.linkKind === "inPerson" ? t("tradeOffers.inPerson.title") : t("tradeOffers.library.unnamedGuest"))
@@ -202,6 +203,8 @@ export function TradesLibraryView({ title, viewSwitcher }: LibraryViewProps) {
   const sentOffers = useQuery(outgoingTradeOffersQueryOptions(userId));
   const myReservations = useQuery(myCardReservationsQueryOptions(userId));
   const newReservationGuids = useMyCardReservationNewGuids();
+  const billing = useQuery(billingQueryOptions(orgId));
+  const areTradeLinksListed = billing.data?.featureFlags?.tradeLinksList === true;
   const [openReservation, setOpenReservation] = useState<MyCardReservationGroup | null>(null);
   const [newTradeSheet, setNewTradeSheet] = useState<NewTradeSheet | null>(null);
 
@@ -227,11 +230,20 @@ export function TradesLibraryView({ title, viewSwitcher }: LibraryViewProps) {
           title={title}
           subtitle={t("tradeOffers.library.subtitle")}
           actions={
-            <IconButton
-              icon="plus"
-              accessibilityLabel={t("tradeOffers.newTrade.button")}
-              onPress={() => setNewTradeSheet("kind")}
-            />
+            <View style={{ flexDirection: "row", gap: SPACING.sm }}>
+              {areTradeLinksListed ? (
+                <IconButton
+                  icon="link"
+                  accessibilityLabel={t("tradeOffers.tradeLinks.button")}
+                  onPress={() => router.push("/trade-links")}
+                />
+              ) : null}
+              <IconButton
+                icon="plus"
+                accessibilityLabel={t("tradeOffers.newTrade.button")}
+                onPress={() => setNewTradeSheet("kind")}
+              />
+            </View>
           }
         >
           {viewSwitcher}

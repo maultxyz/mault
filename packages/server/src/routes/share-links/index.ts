@@ -10,7 +10,8 @@ import { CARD_NOT_FOUND_MESSAGE } from "../../lib/constants/card-share-links";
 import { UUID_PATTERN } from "../../lib/constants/validation";
 import { closeMonitorLinkStreams, forgetVerifiedMonitorLinks } from "../../lib/monitor-links";
 import { forgetSharedStorageReads } from "../../lib/shared-storage-reads-cache";
-import { listSubjectShareLinks, revokeShareLink } from "../../lib/share-links";
+import { isFeatureEnabled } from "../../lib/feature-flags";
+import { listOrgTradeShareLinks, listSubjectShareLinks, revokeShareLink } from "../../lib/share-links";
 import { withShortLinkClickCounts } from "../../lib/short-link-clicks";
 import { isShareTokenConfigured } from "../../lib/share-tokens";
 import { forgetVerifiedStorageShareLinks } from "../../lib/storage-share-links";
@@ -35,6 +36,16 @@ export const shareLinksRouter = new Hono<AppEnv>()
       orgId: c.get("orgId"),
       isStaff: await isPlatformStaff(c.get("userId")),
     });
+    return c.json({ success: true, data });
+  })
+  .get("/trade", requireAuth, requireOrg, async (c) => {
+    const orgId = c.get("orgId");
+    const isStaff = await isPlatformStaff(c.get("userId"));
+    if (!(await isFeatureEnabled("tradeLinksList", { orgId, isStaff }))) {
+      return c.json({ success: false, message: "Not found." }, 404);
+    }
+    const links = await authQuery(c.get("jwtClaims"), (tx) => listOrgTradeShareLinks(tx, orgId));
+    const data = await withShortLinkClickCounts(links, { orgId, isStaff });
     return c.json({ success: true, data });
   })
   .get("/cards", requireAuth, requireOrg, async (c) => {

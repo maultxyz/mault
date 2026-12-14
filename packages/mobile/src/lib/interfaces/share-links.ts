@@ -34,6 +34,7 @@ export interface ShareLinkListProps {
   links: OrgShareLink[];
   onSelect: (link: OrgShareLink) => void;
   onRevoke: (link: OrgShareLink) => void;
+  showsSubject?: boolean;
 }
 
 export interface SharedCardLinksProps {

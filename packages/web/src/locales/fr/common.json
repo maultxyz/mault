@@ -950,6 +950,16 @@
         "sent": "Envoyées",
         "reservations": "Réservations"
       }
+    },
+    "tradeLinks": {
+      "button": "Liens d'échange",
+      "title": "Liens d'échange",
+      "description": "Tous les liens d'échange actifs de cette organisation. Copiez-en un, affichez son code QR ou révoquez-le.",
+      "qrDescription": "Partagez ce lien ou faites scanner le code QR pour ouvrir la page d'échange.",
+      "back": "Tous les liens d'échange",
+      "loadFailed": "Impossible de charger les liens d'échange.",
+      "emptyTitle": "Aucun lien d'échange actif",
+      "emptyDescription": "Créez-en un avec Nouvel échange, puis Lien d'échange."
     }
   },
   "labelSheets": {

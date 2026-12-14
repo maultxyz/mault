@@ -1251,6 +1251,10 @@
       "tradeDeclineAlerts": {
         "name": "Declined trade alerts",
         "description": "Signed-in senders see a notification in the bell when a shop declines their trade offer. Opening the offer or dismissing the notification clears it."
+      },
+      "tradeLinksList": {
+        "name": "Trade links list",
+        "description": "A Trade links button on the Trades page lists every active trade link in the organization, with copy, QR code and revoke."
       }
     }
   },

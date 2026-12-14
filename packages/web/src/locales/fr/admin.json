@@ -1251,6 +1251,10 @@
       "tradeDeclineAlerts": {
         "name": "Alertes d’échanges refusés",
         "description": "Les expéditeurs connectés voient une notification dans la cloche quand une boutique refuse leur offre d’échange. Ouvrir l’offre ou masquer la notification la supprime."
+      },
+      "tradeLinksList": {
+        "name": "Liste des liens d'échange",
+        "description": "Un bouton Liens d'échange sur la page Échanges liste tous les liens d'échange actifs de l'organisation, avec copie, code QR et révocation."
       }
     }
   },
