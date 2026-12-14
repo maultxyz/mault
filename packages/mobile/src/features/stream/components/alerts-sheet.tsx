@@ -13,6 +13,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { Icon } from "@/components/ui/icon";
 import { Sheet } from "@/components/ui/sheet";
 import { MyCardReservationAlerts } from "@/features/card-reservations/components/my-card-reservation-alerts";
+import { DeclinedTradeOfferAlerts } from "@/features/trade-offers/components/declined-trade-offer-alerts";
 import { PriceUpdatesAlert } from "@/features/business/components/price-updates-alert";
 import { ReservationRequestsAlerts } from "@/features/business/components/reservation-requests-alerts";
 import { useAlertsRefresh } from "@/features/stream/api/use-alerts-refresh";
@@ -25,17 +26,23 @@ export function AlertsSheet({
   alerts,
   tradeOffers,
   reservationAlerts,
+  declinedTradeOffers,
   reservationRequestsToPull,
   priceUpdateCardCount,
   onOpenPriceUpdates,
   onOpenTradeOffer,
+  onOpenSentTradeOffer,
   onOpenReservations,
   onOpenReservationRequests,
   onClose,
 }: AlertsSheetProps) {
   const itemCount =
     (priceUpdateCardCount > 0 ? 1 : 0) +
-    alerts.length + tradeOffers.length + reservationRequestsToPull.length + reservationAlerts.length;
+    alerts.length +
+    tradeOffers.length +
+    reservationRequestsToPull.length +
+    reservationAlerts.length +
+    declinedTradeOffers.length;
   const { t } = useTranslation();
   const colors = useTheme();
   const toneColor = { info: colors.infoForeground, warning: colors.warningForeground, danger: colors.destructiveForeground };
@@ -108,6 +115,7 @@ export function AlertsSheet({
         onOpenReservations={onOpenReservationRequests}
       />
       <PriceUpdatesAlert cardCount={priceUpdateCardCount} onOpenPriceUpdates={onOpenPriceUpdates} />
+      <DeclinedTradeOfferAlerts offers={declinedTradeOffers} onOpenSentTradeOffer={onOpenSentTradeOffer} />
       <MyCardReservationAlerts alerts={reservationAlerts} onOpenReservations={onOpenReservations} />
       {itemCount === 0 ? (
         <EmptyState icon="bell" title={t("alerts.empty")} />

@@ -9,11 +9,9 @@ export type MyCardReservationCancelTarget =
   | { kind: "reservation"; reservationGuid: string }
   | { kind: "request"; requestGuid: string };
 
-export interface MyCardReservationSectionProps {
-  title: string;
-  groups: MyCardReservationGroup[];
-  newGuids: ReadonlySet<string>;
-  onPressGroup: (group: MyCardReservationGroup) => void;
+export interface MyCardReservationActionsSheetProps {
+  group: MyCardReservationGroup | null;
+  onClose: () => void;
 }
 
 export interface MyCardReservationAlertsProps {

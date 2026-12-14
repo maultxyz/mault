@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   animator: { cancel: vi.fn(), setTarget: vi.fn() },
 }));
 import {
+  DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS,
   CARD_SETTLE_POLL_INTERVAL_MS,
   CARD_SETTLE_STABLE_TICKS,
   DEFAULT_CAPTURE_SETTLE_DELAY_MS,
@@ -303,25 +304,28 @@ it("browser matched capture refines foil before delivering the scan", async () =
 });
 
 
-it("captures once the detector confirms a still card, before the settle delay ends", async () => {
+it("waits the full settle delay even when the card is already still", async () => {
   vi.useFakeTimers();
   try {
     vi.mocked(detectCardCorners).mockResolvedValue(stillCard);
     const { result } = renderHook(() => useCardScanner({}));
     attachCanvas(result);
     act(() => result.current.captureCard());
-    expect(mocks.search).not.toHaveBeenCalled();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(
         CARD_SETTLE_POLL_INTERVAL_MS * CARD_SETTLE_STABLE_TICKS + 1,
       );
+    });
+    expect(mocks.search).not.toHaveBeenCalled();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(DEFAULT_CAPTURE_SETTLE_DELAY_MS);
     });
     expect(mocks.search).toHaveBeenCalledOnce();
     expect(mocks.search.mock.calls[0][10].settledCapture.detection).toBe(
       stillCard,
     );
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(DEFAULT_CAPTURE_SETTLE_DELAY_MS);
+      await vi.advanceTimersByTimeAsync(DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS);
     });
     expect(mocks.search).toHaveBeenCalledOnce();
   } finally {
@@ -329,7 +333,7 @@ it("captures once the detector confirms a still card, before the settle delay en
   }
 });
 
-it("waits for the full settle delay while the detector sees no still card", async () => {
+it("captures anyway once the card stays unsettled past the delay", async () => {
   vi.useFakeTimers();
   try {
     vi.mocked(detectCardCorners).mockResolvedValue({
@@ -341,7 +345,9 @@ it("waits for the full settle delay while the detector sees no still card", asyn
     attachCanvas(result);
     act(() => result.current.captureCard());
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(DEFAULT_CAPTURE_SETTLE_DELAY_MS - 1);
+      await vi.advanceTimersByTimeAsync(
+        DEFAULT_CAPTURE_SETTLE_DELAY_MS + DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS - 1,
+      );
     });
     expect(mocks.search).not.toHaveBeenCalled();
     await act(async () => {

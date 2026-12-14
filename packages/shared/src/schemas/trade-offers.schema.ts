@@ -11,7 +11,9 @@ import {
   TRADE_OFFER_GUEST_NAME_MAX_LENGTH,
   TRADE_OFFER_GUEST_NOTE_MAX_LENGTH,
   TRADE_OFFER_OFFERED_CARDS_MAX,
+  TRADE_OFFER_PICK_NAME_MAX_LENGTH,
   TRADE_OFFER_WANTED_CARDS_MAX,
+  OUTGOING_TRADE_OFFER_DECLINES_SEEN_MAX,
 } from "../constants/trade-offers.constant";
 import { formValidationMessage } from "../form-validation";
 import { parseTradeOfferCashInput } from "../trade-offer-cash";
@@ -112,8 +114,34 @@ export const inPersonTradeRequestSchema = inPersonTradeFormSchema
     { path: ["givenScanIds"] },
   );
 
+export const tradeOfferCounterFormSchema = z.object({
+  note: tradeOfferFormSchema.shape.guestNote,
+  cash: tradeOfferFormSchema.shape.offeredCash,
+  cashDirection: z.enum(IN_PERSON_TRADE_CASH_DIRECTIONS),
+});
+
+export const tradeOfferCounterRequestSchema = tradeOfferQuoteRequestSchema
+  .extend({
+    offeredCashAmount: z.number().positive().max(TRADE_OFFER_CASH_AMOUNT_MAX).optional(),
+    givenCashAmount: z.number().positive().max(TRADE_OFFER_CASH_AMOUNT_MAX).optional(),
+    note: tradeOfferFormSchema.shape.guestNote.optional(),
+    removeWantedCardsWhenPicked: z.boolean().optional(),
+    pickName: z.string().trim().max(TRADE_OFFER_PICK_NAME_MAX_LENGTH).optional(),
+  })
+  .refine((request) => !(request.offeredCashAmount != null && request.givenCashAmount != null), {
+    path: ["givenCashAmount"],
+  })
+  .refine(
+    (request) =>
+      request.wantedScanIds.length + request.offered.length > 0 ||
+      request.offeredCashAmount != null ||
+      request.givenCashAmount != null,
+    { path: ["wantedScanIds"] },
+  );
+
 export const tradeOfferAcceptRequestSchema = z.object({
   removeWantedCardsWhenPicked: z.boolean().optional(),
+  pickName: z.string().trim().max(TRADE_OFFER_PICK_NAME_MAX_LENGTH).optional(),
 });
 
 export const tradeOfferReceiveOfferedRequestSchema = z.object({
@@ -127,7 +155,27 @@ export const tradeOfferPickedRequestSchema = z.object({
 export type TradeOfferFormValues = z.infer<typeof tradeOfferFormSchema>;
 export type TradeOfferRequest = z.infer<typeof tradeOfferRequestSchema>;
 export type TradeOfferQuoteRequest = z.infer<typeof tradeOfferQuoteRequestSchema>;
+export type TradeOfferCounterFormValues = z.infer<typeof tradeOfferCounterFormSchema>;
+export type TradeOfferCounterRequest = z.infer<typeof tradeOfferCounterRequestSchema>;
 export type InPersonTradeFormValues = z.infer<typeof inPersonTradeFormSchema>;
 export type InPersonTradeQuoteRequest = z.infer<typeof inPersonTradeQuoteRequestSchema>;
 export type InPersonTradeRequest = z.infer<typeof inPersonTradeRequestSchema>;
 export type InPersonTradeReceivedCardInput = z.infer<typeof inPersonTradeReceivedCardSchema>;
+
+export const seenOutgoingTradeOfferDeclinesRequestSchema = z.object({
+  guids: z.array(z.uuid()).min(1).max(OUTGOING_TRADE_OFFER_DECLINES_SEEN_MAX),
+});
+
+export type SeenOutgoingTradeOfferDeclinesRequest = z.infer<typeof seenOutgoingTradeOfferDeclinesRequestSchema>;
+
+export const tradeOfferOfferedCardFormSchema = z.object({
+  quantity: z
+    .number(formValidationMessage("valueRequired"))
+    .int(formValidationMessage("wholeNumber"))
+    .min(1, formValidationMessage("atLeast", { min: 1 }))
+    .max(TRADE_OFFER_CARD_QUANTITY_MAX, formValidationMessage("atMost", { max: TRADE_OFFER_CARD_QUANTITY_MAX })),
+  condition: z.enum(CARD_CONDITIONS as [CardCondition, ...CardCondition[]]),
+  isFoil: z.boolean(),
+});
+
+export type TradeOfferOfferedCardFormValues = z.infer<typeof tradeOfferOfferedCardFormSchema>;

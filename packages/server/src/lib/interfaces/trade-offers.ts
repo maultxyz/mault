@@ -6,6 +6,7 @@ import type {
   TradeOfferWantedPlacement,
 } from "@magic-vault/shared";
 import type { tradeOffers } from "../../db/schema";
+import type { PublicCardBrowseScope } from "./public-cards";
 
 export type TradeOfferRow = typeof tradeOffers.$inferSelect;
 
@@ -38,7 +39,14 @@ export interface PublicTradeOfferLink {
 
 export type TradeOfferScope =
   | { kind: "collection"; orgId: string; collectionId: number }
-  | { kind: "storage"; orgId: string; locationId: number };
+  | { kind: "storage"; orgId: string; locationId: number }
+  | { kind: "catalog"; orgId: string; catalogId: number; browseScope: PublicCardBrowseScope };
+
+export interface TradeOfferScopeColumns {
+  collectionId: number | null;
+  storageLocationId: number | null;
+  shopCatalogId: number | null;
+}
 
 export interface TradeOfferResponse {
   removedCards: { scanId: string; collectionGuid: string }[];
@@ -59,10 +67,20 @@ export interface RespondToTradeOfferInput {
   tradeOfferGuid: string;
   status: Exclude<TradeOfferStatus, "pending">;
   removeWantedCardsWhenPicked: boolean;
+  createsPick: boolean;
+}
+
+export interface CreateTradeOfferPickInput {
+  orgId: string;
+  userId: string;
+  tradeOfferGuid: string;
+  guestName: string;
+  scanIds: string[];
+  pickName: string | undefined;
 }
 
 export type RespondToTradeOfferResult =
-  | { status: "responded"; response: TradeOfferResponse }
+  | { status: "responded"; response: TradeOfferResponse; pickFor: { guestName: string; scanIds: string[] } | null }
   | { status: "not-pending" }
   | { status: "cards-held"; heldScanIds: string[] }
   | { status: "cards-gone"; goneScanIds: string[] };

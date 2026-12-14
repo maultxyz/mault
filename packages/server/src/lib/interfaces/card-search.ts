@@ -252,6 +252,7 @@ export interface CardMatchCandidate {
   lang: string;
   name: string;
   setCode: string;
+  collectorNumber: string | null;
   rarePrinting: boolean;
   distance: number;
   leaderDistance: number;

@@ -16,6 +16,7 @@ import { queueCollectionCardsJob, setCardsTags } from "../../lib/collection-card
 import { BUSINESS_CARD_TAGS_NEED_BUSINESS_TOOLS } from "../../lib/constants/collections";
 import { orgHasFeature } from "../../lib/plan-config";
 import { isFeatureEnabled, resolvedFeatureFlags } from "../../lib/feature-flags";
+import { removeFromManapoolBeforeUntagging } from "../../lib/manapool/removal";
 import { isPlatformStaff, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 
 export const setCollectionCardTagsRoute = new Hono<AppEnv>().post(
@@ -34,6 +35,10 @@ export const setCollectionCardTagsRoute = new Hono<AppEnv>().post(
     const { scanIds, tags, enabled } = parsed.data;
     const usesListingTags = tags.some(isBusinessCardTag);
     const isStaff = usesListingTags && (await isPlatformStaff(c.get("userId")));
+    const manapoolRemovalFailure = await removeFromManapoolBeforeUntagging(c, { scanIds, tags, enabled, isStaff });
+    if (manapoolRemovalFailure) {
+      return c.json({ success: false, message: manapoolRemovalFailure });
+    }
     const inBackground =
       isLargeBulkAction(scanIds.length) && (await runsLargeBulkActionsInBackground(c));
     const jobs = new BulkJobStarter();

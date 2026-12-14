@@ -1,5 +1,6 @@
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { CardImage } from "@/components/card-image";
+import { ScanPhoto } from "@/components/scan-photo";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { usePriceSource } from "@/hooks/use-price-source";
@@ -58,11 +59,11 @@ export function MobileSessionScansSheet({
                     className={MOBILE_LIST_ROW_CLASS}
                   >
                     <span className="relative aspect-[2.5/3.5] w-10 shrink-0 overflow-hidden rounded-sm bg-muted">
-                      <CardImage
-                        src={entry.card?.image?.small ?? entry.capturedImageUrl}
-                        alt=""
-                        className="absolute inset-0"
-                      />
+                      {entry.card?.image?.small ? (
+                        <CardImage src={entry.card.image.small} alt="" className="absolute inset-0" />
+                      ) : (
+                        <ScanPhoto src={entry.capturedImageUrl} alt="" className="absolute inset-0" />
+                      )}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-1 truncate font-semibold">

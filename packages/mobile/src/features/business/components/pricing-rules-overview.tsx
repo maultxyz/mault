@@ -31,7 +31,7 @@ export function PricingRulesOverview({
   const fallbackRule = useWatch({ control, name: "sell.fallbackRule" });
   const describe = usePricingRuleDescription();
   const rulesChanged =
-    savedSell.rules.length > 0 && hasRulesChangedSinceReprice(savedSell.rulesUpdatedAt, savedSell.lastRepricedAt);
+    hasRulesChangedSinceReprice(savedSell.rulesUpdatedAt, savedSell.lastRepricedAt);
 
   return (
     <SettingsSection title={t("business.pricingRules.heading")} description={t("business.pricingRules.description")}>
@@ -71,7 +71,7 @@ export function PricingRulesOverview({
           )}
         />
       </Surface>
-      {!disabled && savedSell.rules.length > 0 ? (
+      {!disabled ? (
         <View style={{ gap: SPACING.xs }}>
           <Button
             label={t("business.pricingRules.reprice")}

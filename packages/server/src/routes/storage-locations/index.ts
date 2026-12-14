@@ -74,6 +74,7 @@ import { buildCardExport, csvResponse } from "../../lib/card-export";
 import { FULL_CARD_LIST_QUEUE_FULL_MESSAGE } from "../../lib/constants/org-request-queues";
 import { cardExportQueue, cardIdListQueue } from "../../lib/org-request-queue";
 import {
+  isPlatformStaff,
   markRequestAsReadOnly,
   requireAuth,
   requireOrg,
@@ -83,6 +84,8 @@ import { revalidateWithEtag } from "../../middleware/etag";
 import { storageShareLinkRoute } from "./share-link";
 import { parseCardsQuery, parseScanIds } from "../collections/cards-query";
 import { loadOrgPricing } from "../../lib/price-source";
+import { TCGPLAYER_EXPORT_FORMAT } from "../../lib/constants/tcgplayer-export";
+import { loadTcgplayerExportListing, recordTcgplayerExportListing } from "../../lib/tcgplayer-export";
 import {
   findLocationId,
   loadLocationCardStats,
@@ -97,6 +100,7 @@ import {
   removeCardsFromLocations,
   selectLocatedCards,
   toLocatedCards,
+  exportableStorageCard,
   loadStorageLocationExportCards,
   loadStorageLocationExportSummary,
   loadLocations,
@@ -767,6 +771,8 @@ const router = new Hono<AppEnv>()
     if (!input.success) {
       return c.json({ success: false, message: "Invalid export request." }, 400);
     }
+    const isStaff =
+      input.data.format === TCGPLAYER_EXPORT_FORMAT && (await isPlatformStaff(c.get("userId")));
     const queuedLoad = cardExportQueue.tryRun(orgId, () => authQuery(c.get("jwtClaims"), async (tx) => {
       const location = await tx.query.storageLocations.findFirst({
         where: (t, { eq, and }) =>
@@ -789,7 +795,15 @@ const router = new Hono<AppEnv>()
             columns: { key: true, name: true, fieldDefinitions: true },
           })
         : undefined;
-      return { location, cards, gameKeys, game, pricing: await loadOrgPricing(tx, orgId) };
+      const pricing = await loadOrgPricing(tx, orgId);
+      const tcgplayerListing = await loadTcgplayerExportListing(tx, {
+        orgId,
+        isStaff,
+        format: input.data.format,
+        cards: cards.map((card) => ({ ...exportableStorageCard(card), scanId: card.scanId })),
+        pricing,
+      });
+      return { location, cards, gameKeys, game, pricing, tcgplayerListing };
     }));
     if (!queuedLoad) {
       return c.json({ success: false, message: FULL_CARD_LIST_QUEUE_FULL_MESSAGE }, 429);
@@ -798,24 +812,11 @@ const router = new Hono<AppEnv>()
     if (!loaded) {
       return c.json({ success: false, message: STORAGE_LOCATION_NOT_FOUND_MESSAGE }, 404);
     }
-    const { location, cards, gameKeys, game, pricing } = loaded;
+    const { location, cards, gameKeys, game, pricing, tcgplayerListing } = loaded;
     const result = await buildCardExport({
       format: input.data.format,
       combineDuplicates: input.data.combineDuplicates,
-      cards: cards.map((card) => ({
-        card: card.card,
-        isFoil: card.isFoil,
-        foilType: card.foilType ?? undefined,
-        stamp: card.stamp ?? undefined,
-        condition: card.condition,
-        language: card.language ?? undefined,
-        storageLocation: {
-          guid,
-          name: location.name,
-          position: card.position,
-          batchSize: location.batchSize,
-        },
-      })),
+      cards: cards.map(exportableStorageCard),
       gameKeys,
       game: game
         ? {
@@ -826,8 +827,10 @@ const router = new Hono<AppEnv>()
         : null,
       exportName: location.name,
       pricing,
+      listingPricesByEntryKey: tcgplayerListing?.pricesByEntryKey,
     });
     if (!result.success) return c.json(result, 400);
+    if (tcgplayerListing) await recordTcgplayerExportListing(c, tcgplayerListing);
     return csvResponse(c, result.csv, result.filename);
   })
   .post("/:guid/cards/mark-downloaded", requireAuth, requireOrg, async (c) => {

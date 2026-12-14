@@ -191,6 +191,7 @@ export default function ScanPileScreen() {
                       .filter(Boolean)
                       .join(" · ")}
                     imageUrl={absoluteUrl(item.card.image?.small ?? item.capturedImageUrl)}
+                    isScanPhoto={!item.card.image?.small}
                     price={price != null ? pricing.format(price) : null}
                     lowConfidence={item.lowConfidenceMatch}
                     onPress={filing.progress ? undefined : () => setSelectedScanId(item.scanId)}

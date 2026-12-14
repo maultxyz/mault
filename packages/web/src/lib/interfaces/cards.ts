@@ -683,11 +683,6 @@ export interface CardFiltersContextValue {
   toggleSet: (setCode: string) => void;
 }
 
-export interface CapturedImageThumbProps {
-  src: string;
-  alt: string;
-}
-
 export interface OcrRegionOverlayProps {
   showLabels?: boolean;
   regions?: OcrOverlayRegion[];

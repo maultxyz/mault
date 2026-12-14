@@ -74,13 +74,9 @@ export const CardTile = memo(function CardTile({
           borderRadius: CARD_ART_RADIUS,
           overflow: "hidden",
           backgroundColor: colors.muted,
-          borderWidth: selected || reviewStatus ? 2 : 0,
+          borderWidth: selected || reviewStatus === "needsAttention" ? 2 : 0,
           borderStyle: !selected && reviewStatus === "needsAttention" ? "dashed" : "solid",
-          borderColor: selected
-            ? colors.primary
-            : reviewStatus === "reviewed"
-              ? colors.successForeground
-              : colors.warningForeground,
+          borderColor: selected ? colors.primary : colors.warningForeground,
           opacity: disabled ? 0.5 : 1,
         }}
       >

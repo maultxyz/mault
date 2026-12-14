@@ -1,5 +1,7 @@
 import type {
   TradeOffer,
+  TradeOfferAcceptMode,
+  TradeOfferAcceptModeInput,
   TradeOfferPickListItem,
   TradeOfferPickListSection,
   TradeOfferPickProgress,
@@ -34,6 +36,20 @@ export function isTradeOfferBeingPicked(
   offer: Pick<TradeOffer, "status" | "remainingPickScanIds">,
 ): boolean {
   return offer.status === "accepted" && (offer.remainingPickScanIds?.length ?? 0) > 0;
+}
+
+export function tradeOfferAcceptMode({
+  tradePicksEnabled,
+  hasBusinessTools,
+}: TradeOfferAcceptModeInput): TradeOfferAcceptMode {
+  if (!tradePicksEnabled) return "pickList";
+  return hasBusinessTools ? "askForPick" : "removeNow";
+}
+
+export function isTradeOfferAwaitingPick(
+  offer: Pick<TradeOffer, "status" | "remainingPickScanIds" | "pick">,
+): boolean {
+  return isTradeOfferBeingPicked(offer) || (offer.status === "accepted" && offer.pick?.status === "open");
 }
 
 export function tradeOfferPickProgress(

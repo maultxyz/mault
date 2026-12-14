@@ -30,6 +30,11 @@ code {
     source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
 }
 
+[data-save-bar-clearance] {
+  padding-bottom: var(--save-bar-clearance);
+  scroll-padding-bottom: var(--save-bar-clearance);
+}
+
 [data-sonner-toaster]:not(.app-toaster) {
   display: none;
 }

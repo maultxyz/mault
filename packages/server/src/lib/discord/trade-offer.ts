@@ -1,7 +1,7 @@
 import { formatTradeOfferCash, type TradeOfferCash } from "@magic-vault/shared";
 import { eq } from "drizzle-orm";
 import { db } from "../../db";
-import { collections, storageLocations } from "../../db/schema";
+import { collections, shopCatalogs, storageLocations } from "../../db/schema";
 import { TRADE_OFFER_EMBED_COLOR, TRADE_OFFER_REVIEW_WEB_PATH } from "../constants/discord";
 import { getWebUrl } from "../constants/urls";
 import type { TradeOfferCreatedNotification } from "../interfaces/discord";
@@ -14,6 +14,14 @@ async function loadTradeOfferSourceName(scope: TradeOfferScope): Promise<string 
       .select({ name: collections.name })
       .from(collections)
       .where(eq(collections.id, scope.collectionId))
+      .limit(1);
+    return row?.name ?? null;
+  }
+  if (scope.kind === "catalog") {
+    const [row] = await db
+      .select({ name: shopCatalogs.name })
+      .from(shopCatalogs)
+      .where(eq(shopCatalogs.id, scope.catalogId))
       .limit(1);
     return row?.name ?? null;
   }

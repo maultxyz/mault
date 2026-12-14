@@ -73,7 +73,7 @@ export function shopCatalogLookingForSource(source: PublicCardsSource): PublicLo
 export function tradeLinkLookingForSource(link: TradeOfferLink): PublicLookingForSource {
   return {
     path: `${link.basePath}${LOOKING_FOR_TRADE_LINK_PATH_SUFFIX}`,
-    params: { token: link.token },
+    params: link.linkParams,
   };
 }
 

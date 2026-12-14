@@ -26,6 +26,7 @@ import {
   creditOfferFor,
   DEFAULT_BUYLIST_CONFIG,
   INTAKE_PAYOUT_METHODS,
+  intakeAcceptTotalOverride,
 } from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconLoader2 } from "@tabler/icons-react";
@@ -83,12 +84,15 @@ export function BuyFinishDialog({
     : t("intake.finish.destination", { collection: lot.collectionName });
 
   const submit = async (values: BuyFinishFormValues) => {
-    const sendsOverride = isOpenedProduct || roundToCents(values.totalPaid) !== offeredTotal;
     const result = await run(
       () =>
         acceptIntakeLot(lot.guid, {
           payoutMethod: isCustomer ? values.payoutMethod : "cash",
-          totalOverride: sendsOverride ? values.totalPaid : null,
+          totalOverride: intakeAcceptTotalOverride({
+            isOpenedProduct,
+            totalPaid: values.totalPaid,
+            offeredTotal,
+          }),
         }),
     );
     if (!result) return;

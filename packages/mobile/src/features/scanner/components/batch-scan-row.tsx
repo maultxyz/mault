@@ -1,6 +1,6 @@
-import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
+import { ScanPhoto } from "@/components/cards/scan-photo";
 import { AppText } from "@/components/ui/app-text";
 import { CheckboxIndicator } from "@/components/ui/checkbox-indicator";
 import { Icon } from "@/components/ui/icon";
@@ -68,7 +68,7 @@ export function BatchScanRow({ index, card, isRemoveMode, onToggleIncluded, onCo
             backgroundColor: colors.muted,
           }}
         >
-          {thumbnail ? <Image source={{ uri: thumbnail }} style={{ flex: 1 }} contentFit="fill" accessible={false} /> : null}
+          {thumbnail ? <ScanPhoto imageUrl={thumbnail} /> : null}
         </View>
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           {isWorking ? (

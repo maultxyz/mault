@@ -1,4 +1,5 @@
 import { CardImage } from "@/components/card-image";
+import { ScanPhoto } from "@/components/scan-photo";
 import { MobileScanAlternatives } from "@/features/scanner/components/mobile-scan-alternatives";
 import { ScanGiftWrap } from "@/features/scanner/components/scan-gift-wrap";
 import { useSwipeToDismiss } from "@/features/scanner/api/use-swipe-to-dismiss";
@@ -70,12 +71,21 @@ export function MobileScanResultPanel({
   const rowContent = (
     <>
       <span className="relative block aspect-[5/7] w-13 shrink-0 overflow-hidden rounded-sm">
-        <CardImage
-          src={card ? (card.image?.small ?? card.image?.normal) : entry.capturedImageUrl}
-          alt={card?.name ?? t("mobileScan.panel.unmatchedTitle")}
-          className="absolute inset-0"
-          loading="eager"
-        />
+        {card ? (
+          <CardImage
+            src={card.image?.small ?? card.image?.normal}
+            alt={card.name}
+            className="absolute inset-0"
+            loading="eager"
+          />
+        ) : (
+          <ScanPhoto
+            src={entry.capturedImageUrl}
+            alt={t("mobileScan.panel.unmatchedTitle")}
+            className="absolute inset-0"
+            loading="eager"
+          />
+        )}
         {giftReveal && (
           <ScanGiftWrap key={giftReveal.scanId} reveal={giftReveal} variant="thumbnail" />
         )}

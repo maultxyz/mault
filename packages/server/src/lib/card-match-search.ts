@@ -468,7 +468,7 @@ function toCardFaceMatches(
   }));
 }
 
-function dequantizedFaceEmbedding(face: CardFaceMatch): Float32Array {
+export function dequantizedFaceEmbedding(face: CardFaceMatch): Float32Array {
   const index = face.isBackFace
     ? face.segment.backFaceIndexByRow[face.row]
     : face.row;
@@ -486,14 +486,53 @@ function dequantizedFaceEmbedding(face: CardFaceMatch): Float32Array {
   return dequantized;
 }
 
+export function faceDistanceToEmbedding(
+  face: CardFaceMatch,
+  embedding: Float32Array,
+): number {
+  return face.isBackFace
+    ? backFaceDistance(face.segment, face.row, embedding)
+    : frontFaceDistance(face.segment, face.row, embedding);
+}
+
 export function faceDistance(
   face: CardFaceMatch,
   other: CardFaceMatch,
 ): number {
-  const otherEmbedding = dequantizedFaceEmbedding(other);
-  return face.isBackFace
-    ? backFaceDistance(face.segment, face.row, otherEmbedding)
-    : frontFaceDistance(face.segment, face.row, otherEmbedding);
+  return faceDistanceToEmbedding(face, dequantizedFaceEmbedding(other));
+}
+
+export function facesWithLeaderNameWithin(
+  segments: CardMatchSegment[],
+  leader: CardFaceMatch,
+  query: Float32Array,
+  maxDistance: number,
+): CardFaceMatch[] {
+  const name = nameOfRow(leader.segment, leader.row);
+  const faces: CardFaceMatch[] = [];
+  for (const segment of segments) {
+    const nameIndex = segment.nameTable.indexOf(name);
+    if (nameIndex < 0) continue;
+    for (let row = 0; row < segment.rowCount; row++) {
+      if (segment.nameIndexByRow[row] !== nameIndex) continue;
+      const face = closestFaceOfRow(segment, row, query);
+      if (face.distance <= maxDistance) faces.push(face);
+    }
+  }
+  return faces;
+}
+
+export function withExtraFaces(
+  nearest: CardFaceMatch[],
+  extraFaces: CardFaceMatch[],
+): CardFaceMatch[] {
+  const isListed = (face: CardFaceMatch) =>
+    nearest.some(
+      (listed) => listed.segment === face.segment && listed.row === face.row,
+    );
+  const added = extraFaces.filter((face) => !isListed(face));
+  if (added.length === 0) return nearest;
+  return [...nearest, ...added].sort((a, b) => a.distance - b.distance);
 }
 
 export function closestPrintingInSets(

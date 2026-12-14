@@ -15,6 +15,7 @@ export const GAME_ABBREVIATIONS: Record<string, string> = {
   digimon: "DCG",
   elestrals: "ELE",
   unionarena: "UA",
+  weissschwarz: "WS",
 };
 
 export const GAME_ABBREVIATION_FALLBACK_LENGTH = 4;

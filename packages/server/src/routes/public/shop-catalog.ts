@@ -3,8 +3,9 @@ import { Hono, type Context } from "hono";
 import { createMiddleware } from "hono/factory";
 import type { ShopCatalogClaims } from "../../lib/interfaces/share-tokens";
 import { rejectWhenShareLinkRateLimited } from "../../lib/share-link-rate-limit";
-import { shopCatalogScope } from "../../lib/share-link-scopes";
+import { shopCatalogScope, shopCatalogTradeOfferLink } from "../../lib/share-link-scopes";
 import {
+  isCatalogTradeOffersEnabled,
   shopCatalogReadsCache,
   verifyPublicShopCatalog,
   verifyShopCatalogLink,
@@ -15,6 +16,7 @@ import { PUBLIC_SHOP_CATALOG_CACHE_PREFIX } from "../../lib/constants/shop-catal
 import type { AppEnv } from "../../middleware/auth";
 import { createPublicCardBrowseRoute } from "./card-browse";
 import { createPublicCardReservationsRoute } from "./card-reservations";
+import { createPublicTradeOffersRoute } from "./trade-offers";
 
 function claimsFor(c: Context<AppEnv>): Promise<ShopCatalogClaims | null> {
   const token = c.req.query("token");
@@ -48,6 +50,9 @@ const shopCatalogBrowseRoute = createPublicCardBrowseRoute({
           name: claims.name,
           allowsReservations: claims.allowsReservations,
           reservationsRequireAccount: claims.reservationsRequireAccount && !claims.isKiosk,
+          ...(isCatalogTradeOffersEnabled(claims.orgId)
+            ? { acceptsTradeOffers: claims.acceptsTradeOffers }
+            : {}),
           ...(claims.isKiosk ? { isKiosk: true } : {}),
           reservationHoldDays: claims.reservationHoldDays,
         }
@@ -64,4 +69,13 @@ export const publicShopCatalogRoute = new Hono<AppEnv>()
     return c.json({ success: true, data: await loadPublicLookingForCards(claims.orgId) });
   })
   .route("/shop-catalog", createPublicCardReservationsRoute(claimsFor))
+  .route(
+    "/shop-catalog",
+    createPublicTradeOffersRoute(async (c) => {
+      const claims = await claimsFor(c);
+      return claims
+        ? shopCatalogTradeOfferLink(claims, isCatalogTradeOffersEnabled(claims.orgId))
+        : null;
+    }),
+  )
   .route("/shop-catalog", shopCatalogBrowseRoute);

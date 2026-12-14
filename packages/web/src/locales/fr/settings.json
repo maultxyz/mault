@@ -75,6 +75,8 @@
     "starToggleDescription": "Marque les cartes Magic comme foil quand la ligne de collection montre l'étoile ★ imprimée sur les foils. Fonctionne sur tous les appareils, sans temps supplémentaire.",
     "toggleLabel": "Détecter les foils en poussant la carte",
     "nudgeToggleDescription": "Fonctionne pour tous les jeux tant qu'un trieur avec un firmware à jour est connecté. Le trieur fait bouger doucement la carte un peu de chaque côté sans qu'elle quitte sa place, et des photos montrent si son reflet change. Ajoute environ une seconde par carte.",
+    "lightingToggleLabel": "Vérifier les foils avec l'éclairage du trieur",
+    "lightingToggleDescription": "Nécessite un trieur avec une bande LED et le firmware 2.15.0 ou plus récent. Chaque moitié de la bande éclaire la carte tour à tour pendant qu'elle reste immobile. L'étoile ou le point foil imprimé décide de la finition quand le scanner peut le lire ; sinon une carte dont les couleurs changent comme un foil est enregistrée en foil, et une carte incertaine est vérifiée une seconde fois puis marquée à vérifier. Seules les impressions qui existent dans les deux finitions sont vérifiées. Cette option ne peut pas être utilisée en même temps que le mouvement de la carte. Ajoute environ une seconde par carte.",
     "badge": "Aperçu"
   },
   "draft": {

@@ -8,6 +8,7 @@ import {
   formatPrice,
   formatTradeOfferCash,
   isTradeOfferBeingPicked,
+  isTradeOfferCountered,
   tradeOfferOfferKind,
   tradeOfferOfferedCardCount,
   tradeOfferPickProgress,
@@ -24,10 +25,11 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { Surface } from "@/components/ui/surface";
 import { TabStrip } from "@/components/ui/tab-strip";
 import {
-  acceptTradeOfferWithPickList,
+  acceptTradeOffer,
   declineTradeOffer,
 } from "@/features/trade-offers/api/trade-offers";
 import { useTradeOfferPicking } from "@/features/trade-offers/api/use-trade-offer-picking";
+import { useTradeOfferAcceptMode } from "@/features/trade-offers/api/use-trade-offer-accept-mode";
 import { TradeLookingForUpdate } from "@/features/looking-for/components/trade-looking-for-update";
 import { GuestModerationRows } from "@/features/guest-moderation/components/guest-moderation-rows";
 import { TradeOfferOfferedCash } from "@/features/trade-offers/components/trade-offer-offered-cash";
@@ -36,11 +38,13 @@ import { TradeOfferReviewSide } from "@/features/trade-offers/components/trade-o
 import { useTheme } from "@/hooks/use-theme";
 import { SPACING } from "@/lib/constants/theme";
 import {
+  TRADE_OFFER_ACCEPT_HINT_KEYS,
   TRADE_OFFER_STATUS_TONES,
   TRADE_OFFER_TWO_COLUMN_MIN_WINDOW_WIDTH,
   TRADE_OFFERS_QUERY_KEY,
 } from "@/lib/constants/trade-offers";
-import type { TradeOfferReviewProps, TradeOfferSide } from "@/lib/interfaces/trade-offers";
+import type { TradeOfferResponseChoice, TradeOfferReviewProps, TradeOfferSide } from "@/lib/interfaces/trade-offers";
+import { tradeOfferSourceLabel } from "@/features/trade-offers/lib/trade-offer-source-label";
 
 export function TradeOfferReview({ offer }: TradeOfferReviewProps) {
   const { t, i18n } = useTranslation();
@@ -52,32 +56,77 @@ export function TradeOfferReview({ offer }: TradeOfferReviewProps) {
   const picking = useTradeOfferPicking(offer);
   const isPending = offer.status === "pending";
   const isPicking = isTradeOfferBeingPicked(offer);
+  const counter = isTradeOfferCountered(offer) ? (offer.counter ?? null) : null;
+  const acceptMode = useTradeOfferAcceptMode();
+  const openPick = (pickGuid: string) => router.push({ pathname: "/business/order/[guid]", params: { guid: pickGuid } });
   const progress = tradeOfferPickProgress(offer.wanted, picking.remainingScanIds);
   const offeredCount = tradeOfferOfferedCardCount(offer);
   const isInPerson = offer.linkKind === "inPerson";
   const valueDifference = Math.round((offer.offeredValue - offer.wantedValue) * 100) / 100;
   const respond = useMutation({
-    mutationFn: (accepts: boolean) =>
-      accepts ? acceptTradeOfferWithPickList(offer.guid) : declineTradeOffer(offer.guid),
-    onSuccess: (_, accepts) => {
+    mutationFn: async ({ accepts, removesCardsNow }: TradeOfferResponseChoice) =>
+      accepts
+        ? acceptTradeOffer(
+            offer.guid,
+            t("tradeOffers.pickName", { name: offer.guestName || t("tradeOffers.library.unnamedGuest") }),
+            removesCardsNow,
+          )
+        : (await declineTradeOffer(offer.guid), null),
+    onSuccess: (result, { accepts, removesCardsNow }) => {
+      const pickGuid = result?.pickGuid ?? null;
       AccessibilityInfo.announceForAccessibility(
-        accepts ? t("tradeOffers.pickList.started") : t("tradeOffers.declined"),
+        !accepts
+          ? t("tradeOffers.declined")
+          : pickGuid
+            ? t("tradeOffers.pickCreated")
+            : removesCardsNow
+              ? t("tradeOffers.acceptedRemoved", { count: result?.removedCount ?? 0 })
+              : t("tradeOffers.pickList.started"),
       );
       void queryClient.invalidateQueries({ queryKey: [TRADE_OFFERS_QUERY_KEY] });
       if (!accepts) router.back();
+      else if (pickGuid) openPick(pickGuid);
     },
   });
 
   const confirmAccept = () =>
-    Alert.alert(t("tradeOffers.acceptTitle"), t("tradeOffers.pickList.acceptDescription", { count: offer.wanted.length }), [
-      { text: t("tradeOffers.cancel"), style: "cancel" },
-      { text: t("tradeOffers.accept"), onPress: () => respond.mutate(true) },
-    ]);
+    acceptMode === "askForPick"
+      ? Alert.alert(
+          t("tradeOffers.acceptTitle"),
+          t("tradeOffers.acceptPickMessage", { count: offer.wanted.length }),
+          [
+            { text: t("tradeOffers.cancel"), style: "cancel" },
+            {
+              text: t("tradeOffers.acceptPickNo"),
+              onPress: () => respond.mutate({ accepts: true, removesCardsNow: true }),
+            },
+            {
+              text: t("tradeOffers.acceptPickYes"),
+              onPress: () => respond.mutate({ accepts: true, removesCardsNow: false }),
+            },
+          ],
+        )
+      : Alert.alert(
+          t("tradeOffers.acceptTitle"),
+          t(
+            acceptMode === "removeNow"
+              ? "tradeOffers.removeAcceptDescription"
+              : "tradeOffers.pickList.acceptDescription",
+            { count: offer.wanted.length },
+          ),
+          [
+            { text: t("tradeOffers.cancel"), style: "cancel" },
+            {
+              text: t("tradeOffers.accept"),
+              onPress: () => respond.mutate({ accepts: true, removesCardsNow: acceptMode === "removeNow" }),
+            },
+          ],
+        );
 
   const confirmDecline = () =>
     Alert.alert(t("tradeOffers.declineTitle"), t("tradeOffers.declineDescription"), [
       { text: t("tradeOffers.cancel"), style: "cancel" },
-      { text: t("tradeOffers.decline"), style: "destructive", onPress: () => respond.mutate(false) },
+      { text: t("tradeOffers.decline"), style: "destructive", onPress: () => respond.mutate({ accepts: false, removesCardsNow: false }) },
     ]);
 
   const confirmFinish = () =>
@@ -143,17 +192,19 @@ export function TradeOfferReview({ offer }: TradeOfferReviewProps) {
               style={{ flex: 1 }}
               variant="destructive"
               label={t("tradeOffers.decline")}
-              loading={respond.isPending && respond.variables === false}
+              loading={respond.isPending && respond.variables?.accepts === false}
               disabled={respond.isPending}
               onPress={confirmDecline}
             />
-            <Button
-              style={{ flex: 1 }}
-              label={t("tradeOffers.accept")}
-              loading={respond.isPending && respond.variables === true}
-              disabled={respond.isPending}
-              onPress={confirmAccept}
-            />
+            {counter ? null : (
+              <Button
+                style={{ flex: 1 }}
+                label={t("tradeOffers.accept")}
+                loading={respond.isPending && respond.variables?.accepts === true}
+                disabled={respond.isPending}
+                onPress={confirmAccept}
+              />
+            )}
           </>
         ) : isPicking ? (
           <Button
@@ -163,6 +214,13 @@ export function TradeOfferReview({ offer }: TradeOfferReviewProps) {
             disabled={picking.isFinishing}
             onPress={confirmFinish}
           />
+        ) : offer.pick ? (
+          <Button
+            style={{ flex: 1 }}
+            variant={offer.pick.status === "open" ? "primary" : "secondary"}
+            label={t("tradeOffers.openPick")}
+            onPress={() => offer.pick && openPick(offer.pick.guid)}
+          />
         ) : null
       }
     >
@@ -171,17 +229,36 @@ export function TradeOfferReview({ offer }: TradeOfferReviewProps) {
       {!isPending ? (
         <Pill label={t(`tradeOffers.library.status.${offer.status}`)} tone={TRADE_OFFER_STATUS_TONES[offer.status]} />
       ) : null}
+      {offer.pick ? (
+        <AppText size="sm" tone="secondary">
+          {t(`tradeOffers.pickStatus.${offer.pick.status}`)}
+        </AppText>
+      ) : null}
       <AppText size="sm" tone="secondary">
         {isInPerson
           ? t("tradeOffers.inPerson.recordedOn", { date: new Date(offer.createdAt).toLocaleString(i18n.language) })
           : t("tradeOffers.reviewDescription", {
-              source: offer.sourceName ?? t("tradeOffers.unknownSource"),
+              source: tradeOfferSourceLabel(offer, t),
               date: new Date(offer.createdAt).toLocaleString(i18n.language),
             })}
       </AppText>
-      {isPending ? (
+      {counter ? (
+        <Callout
+          tone="info"
+          title={t("tradeOffers.counter.waitingTitle")}
+          description={[
+            t("tradeOffers.counter.waitingDescription", {
+              date: new Date(counter.counteredAt).toLocaleString(i18n.language),
+              name: offer.guestName || t("tradeOffers.library.unnamedGuest"),
+            }),
+            counter.note ? t("tradeOffers.counter.yourNote", { note: counter.note }) : null,
+          ]
+            .filter(Boolean)
+            .join("\n")}
+        />
+      ) : isPending ? (
         <AppText size="sm" tone="secondary">
-          {t("tradeOffers.pickList.acceptHint")}
+          {t(TRADE_OFFER_ACCEPT_HINT_KEYS[acceptMode])}
         </AppText>
       ) : null}
       <TradeLookingForUpdate offer={offer} />

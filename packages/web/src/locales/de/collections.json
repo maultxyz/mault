@@ -4,14 +4,14 @@
     "label": "Sammlung",
     "sessionReleased": "Sitzung freigegeben",
     "releaseFailed": "Sitzung konnte nicht freigegeben werden",
-    "monitorLinkCopied": "Freigabelink kopiert",
+    "monitorLinkCopied": "Ansichtslink kopiert",
     "monitorLinkCopiedDescription_one": "Jeder mit diesem Link kann die Sitzung {{count}} Tag lang ohne Anmeldung ansehen.",
     "monitorLinkCopiedDescription_other": "Jeder mit diesem Link kann die Sitzung {{count}} Tage lang ohne Anmeldung ansehen.",
     "copyLinkFailed": "Link konnte nicht kopiert werden",
     "noCollectionSelected": "Keine Sammlung ausgewählt",
     "noCollection": "Keine Sammlung",
     "manageCollections": "Sammlungen verwalten",
-    "copyMonitorLink": "Freigabelink kopieren",
+    "copyMonitorLink": "Ansichtslink kopieren",
     "giveUpSession": "Sitzung abgeben",
     "noGamesHint": "Bitte einen Admin, zuerst ein Spiel hinzuzufügen, bevor eine Sammlung erstellt werden kann"
   },
@@ -70,7 +70,7 @@
       "live": "Gerade live",
       "heading": "Übersicht"
     },
-    "shareLink": "Link zur Live-Ansicht teilen",
+    "shareLink": "Ansichtslink teilen",
     "printControlCard": "Steuerkarte drucken",
     "viewStats": "Statistiken",
     "actions": "Aktionen für {{name}}",
@@ -104,7 +104,7 @@
   "deleteCollection": "Sammlung löschen",
   "shareMonitorLink": {
     "trigger": "Teilen",
-    "title": "Live-Ansicht teilen",
+    "title": "Ansichtslink teilen",
     "description": "Jeder mit diesem Link kann die Scan-Sitzung dieser Sammlung ohne Anmeldung ansehen. Ändern kann er nichts.",
     "revoked": "Alle geteilten Links für diese Sammlung funktionieren nicht mehr."
   },

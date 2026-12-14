@@ -137,7 +137,8 @@
   "shopCatalogs": {
     "heading": "Shop-Kataloge",
     "description": "Zeige Schaltflächen für diese Kataloge auf deiner Seite. Bis zu {{max}}.",
-    "publicBadge": "Öffentlich"
+    "publicBadge": "Öffentlich",
+    "linkOnlyHint": "Katalog nur per Link. Profilbesucher können ihn öffnen."
   },
   "showcase": {
     "heading": "Vitrine",

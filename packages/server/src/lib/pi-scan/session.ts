@@ -5,7 +5,7 @@ import { updatePiScanRemovalQueue } from "./removal";
 import { runPiScanCardWorkflow } from "./workflow";
 import { readPiScannerControlCode } from "./control-code";
 import { configurePiScanSorter } from "./configure";
-import { checkPiScanFoil } from "./foil";
+import { checkPiScanFoil, checkPiScanFoilLighting } from "./foil";
 import { PiScanPrefetch, usablePrefetchedMatch } from "./prefetch";
 import { routeLoadedPiCard } from "./route-card";
 import { feedNextPiScanCard } from "./feed-next-card";
@@ -520,6 +520,7 @@ async function matchFrame(
       detection,
       stampDetection,
       printedFoilMarker,
+      cardContour: contour,
       foilDetection: null,
     };
   };
@@ -663,7 +664,7 @@ async function matchUntilConsensus(
           initial = undefined;
           return earlyMatch;
         }
-        const frame = initial ?? (await grabSettledCameraFrame(undefined, undefined, session.cameraId));
+        const frame = initial ?? (await grabSettledCameraFrame({ cameraId: session.cameraId }));
         initial = undefined;
         return matchFrame(
           session,
@@ -905,6 +906,7 @@ function matchedScanPlanInput(
     printedFoilMarker: matched.printedFoilMarker,
     printingMarks: matched.result.printingMarks ?? null,
     foilDetection: matched.foilDetection,
+    foilLighting: matched.foilLighting ?? null,
   };
   return {
     ...scan,
@@ -916,6 +918,7 @@ function matchedScanPlanInput(
     fallbackFoilTypes: context.foilTypes,
     gameKey: context.gameKey,
     isNudgeFoilDetectionEnabled: context.foilDetectionEnabled,
+    isLightingFoilDetectionEnabled: context.foilLightingCheckEnabled,
     isFoilStarDetectionEnabled: context.isFoilStarDetectionEnabled,
     lowConfidenceMatch: matched.lowConfidenceFromOcr,
     diagnostics,
@@ -936,6 +939,7 @@ function routePiCardEarly(
     !card ||
     !session.allowDuplicates ||
     context.foilDetectionEnabled ||
+    context.foilLightingCheckEnabled ||
     session.stopRequested ||
     session.pauseRequested
   )
@@ -1470,11 +1474,10 @@ async function runLoop(session: PiScanLive, link: SorterLink) {
     ) {
       return null;
     }
-    const frame = await grabSettledCameraFrame(
-      undefined,
-      undefined,
-      session.cameraId,
-    );
+    const frame = await grabSettledCameraFrame({
+      cameraId: session.cameraId,
+      minimumWaitMs: context.settleMs,
+    });
     const matchInputsKey = piMatchInputsKey(session, context);
     const match = await matchFrame(session, context, frame).catch(
       (error: unknown) => {
@@ -1609,7 +1612,10 @@ async function runLoop(session: PiScanLive, link: SorterLink) {
           const outcome = await runPiScanCardWorkflow(session, {
             capture: async () =>
               prefetched?.identified?.frame ??
-              grabSettledCameraFrame(undefined, undefined, session.cameraId),
+              grabSettledCameraFrame({
+                cameraId: session.cameraId,
+                minimumWaitMs: context.settleMs,
+              }),
             readControl: readPiScannerControlCode,
             applyControl: (command) =>
               applyControlCard(session, context, link, command),
@@ -1650,6 +1656,8 @@ async function runLoop(session: PiScanLive, link: SorterLink) {
                 "Duplicate card. Resume to accept it, or stop to remove it.",
                 "duplicate",
               ),
+            checkLighting: (outcome) =>
+              checkPiScanFoilLighting(session, context, outcome.matched),
             nudge: (outcome) =>
               checkPiScanFoil(
                 session,

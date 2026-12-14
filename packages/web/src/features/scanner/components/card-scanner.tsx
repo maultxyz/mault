@@ -1,3 +1,4 @@
+import { ScanPhoto } from "@/components/scan-photo";
 import { useDevice } from "@/features/calibration/api/use-device";
 import { StaleDeviceDialog } from "@/components/stale-device-dialog";
 import {
@@ -25,6 +26,7 @@ import {
 } from "@/features/scanner/api/use-pi-scan-mode";
 import { piScanStatusText } from "@/features/scanner/lib/pi-scan-status";
 import { useDesktopScannerControls } from "@/features/scanner/api/use-desktop-scanner-controls";
+import { useFoilLightingCheck } from "@/features/scanner/api/use-foil-lighting-check";
 import { useFoilNudgeCheck } from "@/features/scanner/api/use-foil-nudge-check";
 import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import { useDocumentScanArchive } from "@/features/scanner/api/use-document-scan-archive";
@@ -272,6 +274,7 @@ export function CardScanner({
     ),
   );
   const checkFoilByNudge = useFoilNudgeCheck();
+  const checkFoilByLighting = useFoilLightingCheck();
   const archiveDocumentScan = useDocumentScanArchive();
   const {
     status,
@@ -372,6 +375,7 @@ export function CardScanner({
     rotated: previewRotated,
     onControlCode: (command) => void applyControlCode(command),
     checkFoilByNudge: isRemoveModeActive ? undefined : checkFoilByNudge,
+    checkFoilByLighting: isRemoveModeActive ? undefined : checkFoilByLighting,
     autoCapture: handScanActive,
     skipDuplicateCheck: isRemoveModeActive,
   });
@@ -1275,10 +1279,11 @@ export function CardScanner({
                 side="right"
                 className="max-w-none overflow-hidden rounded-xl bg-popover p-0 text-popover-foreground shadow-popover ring-1 ring-border"
               >
-                <img
+                <ScanPhoto
                   src={debugImageUrl}
                   alt={t("cardScanner.lastSearchImageAlt")}
-                  className="w-48 aspect-[2.5/3.5] object-fill"
+                  loading="eager"
+                  className="w-48"
                 />
               </TooltipContent>
             </Tooltip>

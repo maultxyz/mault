@@ -59,7 +59,8 @@ export function WatchCardBrowser({
         purpose === "trade"
           ? {
               basePath: TRADE_OFFER_LINK_PATHS.collection,
-              token,
+              linkParams: { token },
+              draftKey: token,
               requiresGuestContact,
               requiresGuestAccount,
             }

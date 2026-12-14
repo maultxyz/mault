@@ -41,6 +41,7 @@ export const TCGPLAYER_PRODUCT_URL_ROOT = "https://www.tcgplayer.com/product";
 export const DIGIMON_DEFAULT_URL =`${TCGTRACKING_API_ROOT}/63`;
 export const ELESTRALS_DEFAULT_URL = `${TCGTRACKING_API_ROOT}/83`;
 export const UNION_ARENA_DEFAULT_URL = `${TCGTRACKING_API_ROOT}/81`;
+export const WEISS_SCHWARZ_DEFAULT_URL = `${TCGTRACKING_API_ROOT}/20`;
 export const RIFTBOUND_DEFAULT_URL = "https://api.riftcodex.com/cards";
 export const SORCERY_DEFAULT_URL = "https://api.sorcerytcg.com/api/cards";
 export const SCRYFALL_DEFAULT_URL = "https://api.scryfall.com/cards";

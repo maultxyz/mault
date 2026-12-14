@@ -112,7 +112,7 @@
     "games": {
       "title": "Tous les jeux que vous collectionnez",
       "summary": "Scannez et triez Magic, Pokémon, Yu-Gi-Oh!, Lorcana, One Piece et neuf autres jeux, en anglais ou dans d'autres langues.",
-      "body": "Mault reconnaît Magic: The Gathering, Pokémon, Yu-Gi-Oh!, Disney Lorcana, One Piece, Digimon, Flesh and Blood, Grand Archive, Gundam, Sorcery: Contested Realm, Star Wars: Unlimited, Union Arena, Riftbound et Elestrals. Chaque collection contient un jeu dans la langue choisie, et Reconnaître les cartes dans toutes les langues lui fait accepter les impressions dans toutes les langues de ce jeu.",
+      "body": "Mault reconnaît Magic: The Gathering, Pokémon, Yu-Gi-Oh!, Disney Lorcana, One Piece, Digimon, Flesh and Blood, Grand Archive, Gundam, Sorcery: Contested Realm, Star Wars: Unlimited, Union Arena, Weiß Schwarz, Riftbound et Elestrals. Chaque collection contient un jeu dans la langue choisie, et Reconnaître les cartes dans toutes les langues lui fait accepter les impressions dans toutes les langues de ce jeu.",
       "steps": [
         "Ouvrez Bibliothèque, puis Collections, et choisissez Nouvelle collection.",
         "Choisissez le jeu et sa langue.",
@@ -233,7 +233,7 @@
     "shopCatalogs": {
       "title": "Catalogues et réservations",
       "summary": "Affichez votre stock sur une tablette en boutique ou sur votre site, et laissez les clients réserver des cartes à retirer.",
-      "body": "Un catalogue montre les cartes des collections et emplacements choisis, avec ou sans prix. Les clients peuvent réserver une carte pendant la durée que vous fixez, et si elle est prise, ils rejoignent une file d'attente. Votre page de profil sur mault.xyz/@handle réunit vos liens, catalogues et cartes favorites.",
+      "body": "Un catalogue montre les cartes des collections et emplacements choisis, avec ou sans prix. Les clients peuvent réserver une carte pendant la durée que vous fixez, et si elle est prise, ils rejoignent une file d'attente. Activez Accepter les offres d'échange et les clients peuvent aussi proposer des cartes ou de l'argent pour les cartes du catalogue. Votre page de profil sur mault.xyz/@handle réunit vos liens, catalogues et cartes favorites.",
       "steps": [
         "Ouvrez Achat & vente, puis Catalogues, et choisissez Nouveau catalogue.",
         "Choisissez ses collections et emplacements, et s'il faut Afficher les prix.",
@@ -276,10 +276,10 @@
     "monitor": {
       "title": "Suivez depuis votre téléphone",
       "summary": "Suivez une session de scan en direct où que vous soyez, ou partagez un lien en lecture seule avec un ami.",
-      "body": "Un lien de suivi permet à n'importe qui de regarder sans se connecter. Personne ne peut rien modifier, et vous choisissez d'afficher ou non les prix et les photos de scan. Il existe aussi un lien d'affichage TV qui montre chaque carte en grand au moment du scan, idéal pour un stream ou un comptoir de boutique.",
+      "body": "Un lien de consultation permet à n'importe qui de regarder sans se connecter. Personne ne peut rien modifier, et vous choisissez d'afficher ou non les prix et les photos de scan. Il existe aussi un lien d'affichage TV qui montre chaque carte en grand au moment du scan, idéal pour un stream ou un comptoir de boutique.",
       "steps": [
         "Ouvrez une collection et appuyez sur Partager.",
-        "Choisissez Lien de suivi, sa durée de validité et l'affichage ou non des prix.",
+        "Choisissez Lien de consultation, sa durée de validité et l'affichage ou non des prix.",
         "Appuyez sur Créer le lien, puis copiez-le ou scannez le QR code.",
         "Utilisez Révoquer tous les liens pour couper tous les liens d'un coup."
       ]

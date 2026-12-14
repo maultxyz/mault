@@ -16,6 +16,14 @@ export const shareLinksQueryOptions = (
     enabled: !!orgId,
   });
 
+export const tradeShareLinksQueryOptions = (orgId: string | undefined) =>
+  queryOptions({
+    queryKey: [...SHARE_LINKS_QUERY_KEY, orgId, "trade"] as const,
+    queryFn: () =>
+      apiGet<Result<OrgShareLink[]>>("/api/share-links/trade").then((result) => result.data ?? []),
+    enabled: !!orgId,
+  });
+
 export function revokeShareLink(guid: string): Promise<Result<null>> {
   return apiPost<Result<null>>(`/api/share-links/${guid}/revoke`);
 }

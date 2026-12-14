@@ -8,7 +8,7 @@ const picture = (value: number) => sharp({ create: { width: 80, height: 80, chan
 test("waits through movement and returns a settled frame", async () => {
   const images = await Promise.all([0, 80, 160, 80, 81, 80, 81].map(picture));
   let grabs = 0;
-  const result = await grabSettledCameraFrame(async () => images[grabs++], async () => {});
+  const result = await grabSettledCameraFrame({ grab: async () => images[grabs++], pause: async () => {} });
   assert.equal(grabs, 7);
   assert.equal(result, images[6]);
 });
@@ -16,8 +16,22 @@ test("waits through movement and returns a settled frame", async () => {
 test("continued movement fails instead of submitting a blurred card", async () => {
   const images = await Promise.all([20, 160].map(picture));
   let grabs = 0;
-  await assert.rejects(grabSettledCameraFrame(async () => images[grabs++ % 2], async () => {}), /did not settle/);
+  await assert.rejects(grabSettledCameraFrame({ grab: async () => images[grabs++ % 2], pause: async () => {} }), /did not settle/);
   assert.equal(grabs, 30);
+});
+
+test("keeps watching until the minimum wait is over, even when the card is already still", async () => {
+  const still = await picture(100);
+  let clockMs = 0;
+  let grabs = 0;
+  await grabSettledCameraFrame({
+    minimumWaitMs: 500,
+    grab: async () => { grabs++; return still; },
+    pause: async (ms) => { clockMs += ms; },
+    now: () => clockMs,
+  });
+  assert.equal(grabs, 6);
+  assert.equal(clockMs, 500);
 });
 
 test("scanner requests a fresh JPEG rather than the buffered preview", async (t) => {

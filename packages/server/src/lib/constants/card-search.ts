@@ -203,6 +203,53 @@ export const UNION_ARENA_PRECIOUS_RARITY_PREFIX = "Precious ";
 export const UNION_ARENA_RARITY_NONE = "None";
 export const UNION_ARENA_LIST_SEPARATOR_PATTERN = /\s*;\s*/g;
 
+export const WEISS_SCHWARZ_TCGPLAYER_CATEGORY_ID = 20;
+export const WEISS_SCHWARZ_LANGUAGES = ["en"];
+export const WEISS_SCHWARZ_EXT_KEYS = {
+  cardType: ["CardType", "cardType", "Card Type"],
+  traits: ["Trait / Trait 2"],
+  firstTrait: ["Trait", "trait1"],
+  secondTrait: ["Trait 2", "trait2"],
+  color: ["Color", "color"],
+  level: ["Level", "level"],
+  power: ["Power", "power"],
+  text: ["CardText", "description", "Description"],
+} as const;
+const WEISS_SCHWARZ_SAME_ART_TAG_ALTERNATIVES =
+  "[^)]*[Ff]oil|[^)]*Stamp(?:ed)?|[^)]*Signature|Alternate Art[^)]*|Serial Numbered|[^)]*[Pp]romo|[^)]*(?:19|20)\\d{2}[^)]*|Parallel|PR-EX|Winner|Demo Deck Exclusive";
+export const WEISS_SCHWARZ_PRODUCT_VARIANT_TAG_PATTERN = new RegExp(
+  String.raw`(?:\s*\((?:(?:[A-Z]{1,5}|uR)[+*]{0,3}|[a-z](?: [A-Z]{2,5})?|\d+[a-z]?|E\d+[A-Z]?|Yellow|Red|Blue|Green|Tentative|${WEISS_SCHWARZ_SAME_ART_TAG_ALTERNATIVES})\))+$`,
+);
+export const WEISS_SCHWARZ_RARE_PRINTING_NAME_PATTERN = String.raw`\((?:(?!(?:C|U|R|RR|CC|CR|TD|N|TBA)\))[A-Z]{2,5}[+*]{0,3}|uR|[a-z] [A-Z]{2,5}|${WEISS_SCHWARZ_SAME_ART_TAG_ALTERNATIVES})\)`;
+export const WEISS_SCHWARZ_TEXT_LINE_BREAK_PATTERN = /[^\S\n]*\n\s*/g;
+export const WEISS_SCHWARZ_COLLECTOR_NUMBER_RARITY_SUFFIX_PATTERN = /\s.*$/;
+export const WEISS_SCHWARZ_COLLECTOR_NUMBER_SEPARATOR_PATTERN = /[/-]/;
+export const WEISS_SCHWARZ_SET_BEFORE_CARD_NUMBER_PATTERN = /^(.+)-[^-]+$/;
+export const WEISS_SCHWARZ_SET_WITHOUT_DASH_PATTERN = /^([^/]+\/[A-Z]+\d+)/;
+export const WEISS_SCHWARZ_SET_ABBREVIATION_TRAILING_SLASH_PATTERN = /\/+$/;
+export const WEISS_SCHWARZ_RARITY_NAMES: Record<string, string> = {
+  C: "Common",
+  U: "Uncommon",
+  R: "Rare",
+  RR: "Double Rare",
+  "RR+": "Double Rare Plus",
+  RRR: "Triple Rare",
+  "RRR+": "Triple Rare Plus",
+  SR: "Super Rare",
+  SP: "Special Rare",
+  SSP: "Super Special Rare",
+  SEC: "Secret Rare",
+  "SEC+": "Secret Rare Plus",
+  CC: "Climax Common",
+  CR: "Climax Rare",
+  TD: "Trial Deck",
+  PR: "Promo",
+  N: "Normal",
+  OFR: "Over-Frame Rare",
+  XR: "Extra Rare",
+  HR: "High Rare",
+};
+
 export const FAB_STANDARD_FOILING = "S";
 export const FAB_TCGPLAYER_FOIL_NAMES: Record<string, string> = {
   S: "Normal",
@@ -318,6 +365,10 @@ export const CARD_SETS_CACHE_TTL_MS = 15 * 60 * 1000;
 export const CARD_MATCH_LIMIT = 5;
 
 export const CARD_MATCH_RUNNER_UP_SEARCH_LIMIT = 20;
+
+export const CARD_MATCH_WIDE_RUNNER_UP_SEARCH_LIMIT = 200;
+
+export const REGULAR_PRINTING_MAX_ART_DISTANCE = 0.1;
 
 export const CARD_MATCH_INDEX_PAGE_SIZE = 10_000;
 export const CARD_MATCH_EMBEDDING_SEND_HEADER_BYTES = 4;

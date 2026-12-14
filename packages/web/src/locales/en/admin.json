@@ -518,8 +518,8 @@
         "description": "The sorter health panel on the Sorters page: status, cards sorted and alert history. Jam and offline alerts are still recorded and sent either way."
       },
       "longShareLinks": {
-        "label": "Longer monitor links",
-        "description": "Monitor links can last any of the day lengths set on the web in Admin > Share links. Without it they use the short length set there."
+        "label": "Longer view links",
+        "description": "View links can last any of the day lengths set on the web in Admin > Share links. Without it they use the short length set there."
       }
     },
     "limits": {
@@ -766,12 +766,12 @@
         "description": "The lengths people can pick for trade links, separated by commas. Up to {{maxOptions}} choices of 1 to {{max}} hours. The longest one also caps links already shared."
       },
       "restrictedShareLinkHours": {
-        "label": "Short monitor link choices (hours)",
-        "description": "The lengths plans without longer monitor links can pick from, separated by commas. Up to {{maxOptions}} choices of 1 to {{max}} hours. The longest one also caps links already shared."
+        "label": "Short view link choices (hours)",
+        "description": "The lengths plans without longer view links can pick from, separated by commas. Up to {{maxOptions}} choices of 1 to {{max}} hours. The longest one also caps links already shared."
       },
       "monitorLinkExpiryDays": {
-        "label": "Monitor link choices (days)",
-        "description": "The lengths plans with longer monitor links can pick from, separated by commas. Up to {{maxOptions}} choices of 1 to {{max}} days. The longest one also caps links already shared."
+        "label": "View link choices (days)",
+        "description": "The lengths plans with longer view links can pick from, separated by commas. Up to {{maxOptions}} choices of 1 to {{max}} days. The longest one also caps links already shared."
       }
     }
   },
@@ -982,7 +982,7 @@
       },
       "priceChangeHistory": {
         "name": "Price change history",
-        "description": "Adds the Pricing tab to the Buy and sell overview, listing each card's selling price changes from repricing, new cards and prices set by hand."
+        "description": "Adds the Pricing tab to the Buy and sell overview, listing each card's sell price changes from repricing, new cards and prices set by hand."
       },
       "shareLinkScanVisibility": {
         "name": "Scanned photo visibility on share links",
@@ -1011,6 +1011,14 @@
       "scanCalendar": {
         "name": "Scan calendar",
         "description": "Shows a year of daily scans as a calendar heatmap in the Scan activity section of Home, on the web and in the mobile app."
+      },
+      "foilLightingCheck": {
+        "name": "Foil lighting check",
+        "description": "A Check foils with the sorter lights switch in Scanning settings (desktop web and Raspberry Pi host, never together with nudging). When it is on, the scanner reads the printed foil star or dot when it can and otherwise lights the card with each half of the sorter's LED strip in turn, saving cards whose colours shift like foil as foil and marking unsure ones for review. Cards with a readable star or dot are still measured now and then to collect calibration data. Adds about a second per card. Needs firmware 2.15.0 and the Sorter LED lights flag."
+      },
+      "captureStillCardTimeout": {
+        "name": "Still card timeout",
+        "description": "A Still card timeout slider on the Camera calibration page: after the capture settle delay, how long the web and desktop scanner keep waiting for the card to hold still before capturing anyway (not used by the mobile app or Raspberry Pi host)."
       },
       "sorterLeds": {
         "name": "Sorter LED lights",
@@ -1227,6 +1235,26 @@
       "cardSyncQueue": {
         "name": "Card sync queue",
         "description": "Admins can queue up to two more card image vector syncs while one runs. Each starts on its own when the one before it ends, failed or cancelled ones included. The queue lives in the server process, so a restart empties it."
+      },
+      "tradePicks": {
+        "name": "Trades as picks",
+        "description": "On Business, accepting a trade offer asks whether to make a pick order: yes puts the cards they want in an ordinary pick linked to the trade, no removes them from inventory right away. Without Business, accepting removes the cards from inventory right away. Completing it records the cards as sold through Trade at their trade value. Trades already being picked keep their pick list. Works on the web and in the mobile app."
+      },
+      "catalogTradeOffers": {
+        "name": "Trade offers on shop catalogs",
+        "description": "Adds an Accept trade offers switch to shop catalogs, so customers can send a trade offer from the catalog page as well as reserve cards. Offers arrive in Trades like trade link offers. Checked for the catalog's organization. Works on the web and in the mobile app."
+      },
+      "tradeCounterOffers": {
+        "name": "Trade counter offers",
+        "description": "Owners can counter a trade offer from a signed-in sender on desktop. The sender accepts or declines it on the web or in the app, and accepting completes the trade."
+      },
+      "tradeDeclineAlerts": {
+        "name": "Declined trade alerts",
+        "description": "Signed-in senders see a notification in the bell when a shop declines their trade offer. Opening the offer or dismissing the notification clears it."
+      },
+      "tradeLinksList": {
+        "name": "Trade links list",
+        "description": "A Trade links button on the Trades page lists every active trade link in the organization, with copy, QR code and revoke."
       }
     }
   },

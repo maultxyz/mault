@@ -1,3 +1,4 @@
+import { IconCircleCheck, IconClock, IconLock, type Icon } from "@tabler/icons-react";
 import type { CardReservationStage, CardReservationStatus } from "@magic-vault/shared";
 
 export const PUBLIC_CARD_RESERVATIONS_QUERY_KEY = "public-card-reservations";
@@ -38,9 +39,10 @@ export const CARD_RESERVATION_STAGE_BADGE_VARIANTS: Record<
 export const CARD_RESERVATION_REQUEST_PARAM = "request";
 export const MY_CARD_RESERVATIONS_QUERY_KEY = "my-card-reservations";
 export const GUEST_CANCEL_REQUEST_KEY_PREFIX = "request:";
-
-export function myCardReservationRequestElementId(requestGuid: string): string {
-  return `my-reservation-request-${requestGuid}`;
-}
 export const CARD_RESERVATION_REQUEST_SKELETON_COUNT = 2;
 export const CARD_RESERVATION_REQUEST_SKELETON_CARD_COUNT = 2;
+export const MY_CARD_RESERVATION_STAGE_ICONS: Record<"readyForPickup" | "held" | "waiting", Icon> = {
+  readyForPickup: IconCircleCheck,
+  held: IconLock,
+  waiting: IconClock,
+};

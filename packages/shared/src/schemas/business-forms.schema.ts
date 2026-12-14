@@ -62,40 +62,6 @@ export const businessSettingsDraftSchema = z.object({
 
 export type BusinessSettingsDraftValues = z.infer<typeof businessSettingsDraftSchema>;
 
-export const intakeLotSchema = z
-  .object({
-    collectionMode: z.enum(["new", "existing"]),
-    collectionGuid: z.string(),
-    gameGuid: z.string(),
-    lang: z.string(),
-    customerName: z
-      .string()
-      .trim()
-      .min(1, formValidationMessage("customerNameRequired"))
-      .max(INTAKE_TEXT_MAX_LENGTH, formValidationMessage("nameTooLong", { max: INTAKE_TEXT_MAX_LENGTH })),
-    customerContact: z
-      .string()
-      .trim()
-      .max(INTAKE_TEXT_MAX_LENGTH, formValidationMessage("nameTooLong", { max: INTAKE_TEXT_MAX_LENGTH })),
-    notes: z
-      .string()
-      .trim()
-      .max(INTAKE_NOTES_MAX_LENGTH, formValidationMessage("nameTooLong", { max: INTAKE_NOTES_MAX_LENGTH })),
-  })
-  .superRefine((values, ctx) => {
-    if (values.collectionMode === "existing" && !values.collectionGuid) {
-      ctx.addIssue({ code: "custom", message: formValidationMessage("collectionRequired"), path: ["collectionGuid"] });
-    }
-    if (values.collectionMode === "new" && !values.gameGuid) {
-      ctx.addIssue({ code: "custom", message: formValidationMessage("gameRequired"), path: ["gameGuid"] });
-    }
-    if (values.collectionMode === "new" && !values.lang) {
-      ctx.addIssue({ code: "custom", message: formValidationMessage("languageRequired"), path: ["lang"] });
-    }
-  });
-
-export type IntakeLotFormValues = z.infer<typeof intakeLotSchema>;
-
 export const intakeAcceptSchema = z.object({
   payoutMethod: z.enum(["cash", "credit"]),
   useOverride: z.boolean(),

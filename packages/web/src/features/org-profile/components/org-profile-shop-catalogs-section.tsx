@@ -47,8 +47,13 @@ export function OrgProfileShopCatalogsSection({
                           )
                         }
                       />
-                      <label htmlFor={id} className="min-w-0 flex-1 truncate text-control">
-                        {choice.name}
+                      <label htmlFor={id} className="flex min-w-0 flex-1 flex-col">
+                        <span className="truncate text-control">{choice.name}</span>
+                        {!choice.isPublic && (
+                          <span className="text-xs text-foreground/70">
+                            {t("shopCatalogs.linkOnlyHint")}
+                          </span>
+                        )}
                       </label>
                       {choice.isPublic && (
                         <Badge variant="info">{t("shopCatalogs.publicBadge")}</Badge>

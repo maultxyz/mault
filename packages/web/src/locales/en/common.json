@@ -342,7 +342,7 @@
     "home": "Home",
     "scan": "Scan",
     "library": "Library",
-    "business": "Buy and sell"
+    "business": "Shop"
   },
   "pagination": {
     "previous": "Previous",
@@ -522,8 +522,8 @@
     "durationDays_one": "{{count}} day",
     "durationDays_other": "{{count}} days",
     "tradeLengthNote": "Trade links last {{duration}}.",
-    "monitorShortLengthNote": "Your plan includes monitor links that last {{duration}}. Enthusiast and Business can share them for up to {{longestDuration}}.",
-    "monitorShortLengthChoicesNote": "Your plan includes monitor links that last up to {{duration}}. Enthusiast and Business can share them for up to {{longestDuration}}.",
+    "monitorShortLengthNote": "Your plan includes view links that last {{duration}}. Enthusiast and Business can share them for up to {{longestDuration}}.",
+    "monitorShortLengthChoicesNote": "Your plan includes view links that last up to {{duration}}. Enthusiast and Business can share them for up to {{longestDuration}}.",
     "create": "Create link",
     "linkLabel": "Link",
     "copy": "Copy link",
@@ -545,7 +545,7 @@
     "requireGuestContact": "Require contact info",
     "requireGuestContactDescription": "Turn off to let people send a trade offer without leaving an email, phone or username.",
     "typeLabel": "Link type",
-    "monitorType": "Monitor link",
+    "monitorType": "View link",
     "tradeType": "Trade link",
     "monitorTypeDescription": "A view of the cards, live while you scan. Visitors can't send offers.",
     "tradeTypeDescription": "Visitors can pick cards and send you trade offers, which show up in your notifications.",
@@ -587,6 +587,7 @@
     "reviewTitle": "Trade offer from {{name}}",
     "reviewDescription": "Sent from {{source}} on {{date}}",
     "unknownSource": "a shared link",
+    "catalogSource": "Catalog: {{name}}",
     "decline": "Decline",
     "accept": "Accept",
     "contact": "Contact",
@@ -617,17 +618,9 @@
       "nothing": "Nothing",
       "cardCount_one": "{{count}} card",
       "cardCount_other": "{{count}} cards",
-      "balanceGain": "{{amount}} in your favor",
-      "balanceLose": "{{amount}} against you",
-      "balanceEven": "Even trade",
-      "balanceUnpriced": "Not priced",
       "receivedOn": "Received on {{date}}",
       "answeredOn": "Answered on {{date}}",
       "note": "“{{note}}”",
-      "stats": {
-        "heading": "Received offers",
-        "picking": "Being picked"
-      },
       "subtitle": "Trade offers sent through your trade links",
       "open": "Open",
       "answered": "Answered",
@@ -650,7 +643,13 @@
         "offered": "{{value}} offered",
         "picking_one": "{{count, compact}} picking",
         "picking_other": "{{count, compact}} picking"
-      }
+      },
+      "searchPlaceholder": "Search trades",
+      "noMatchesTitle": "No matching trades",
+      "noMatchesSearch": "No trades match \"{{query}}\".",
+      "noMatchesDescription": "No trades have this status.",
+      "selectTitle": "Select a trade",
+      "selectDescription": "Choose a trade from the list to see what they want and what they offer."
     },
     "cardList": {
       "cardCount_one": "{{count}} card",
@@ -752,7 +751,36 @@
         "pending": "Waiting",
         "accepted": "Accepted",
         "declined": "Declined"
-      }
+      },
+      "counter": {
+        "title": "{{name}} sent you a counter offer",
+        "description": "Sent on {{date}}. Accepting completes the trade with these terms. Declining ends it.",
+        "message": "Their message",
+        "youGet_one": "You get {{count}} card",
+        "youGet_other": "You get {{count}} cards",
+        "youGive_one": "You give {{count}} card",
+        "youGive_other": "You give {{count}} cards",
+        "accept": "Accept counter",
+        "decline": "Decline counter",
+        "acceptTitle": "Accept this counter offer?",
+        "acceptDescription": "The trade with {{name}} is agreed with these cards and cash. Contact them to arrange the swap.",
+        "declineTitle": "Decline this counter offer?",
+        "declineDescription": "The trade with {{name}} ends. You can send a new offer from their trade link.",
+        "accepted": "Counter offer accepted",
+        "declined": "Counter offer declined",
+        "failed": "Couldn't answer the counter offer. Try again.",
+        "originalTitle": "Your original offer",
+        "status": "Counter offer",
+        "waitingOnYou": "Waiting for your answer."
+      },
+      "declineAlerts": {
+        "trayHeading": "Trade offers you sent",
+        "message": "{{name}} declined your trade offer.",
+        "view": "View offer",
+        "dismiss": "Dismiss",
+        "dismissFor": "Dismiss declined trade offer to {{name}}"
+      },
+      "yourDetails": "Your details"
     },
     "newTrade": {
       "button": "New trade",
@@ -839,6 +867,99 @@
       "added_other": "Added {{count}} cards",
       "failed": "Couldn't add the cards",
       "noCollection": "Make a collection for this game first, then come back to add these cards."
+    },
+    "pickName": "Trade: {{name}}",
+    "pickCreated": "Trade accepted. Its cards are in a new pick.",
+    "openPick": "Open pick",
+    "acceptChoiceHint": "When you accept, choose whether the cards they want go into a pick or leave your inventory right away.",
+    "acceptRemovesHint": "Accepting removes the cards they want from your inventory and records them as sold through Trade.",
+    "acceptPickQuestion": "Make a pick order for these cards?",
+    "acceptPickYes": "Yes, make a pick",
+    "acceptPickNo": "No, remove them now",
+    "removeAcceptDescription_one": "The {{count}} card they want leaves your inventory now and is recorded as sold through Trade.",
+    "removeAcceptDescription_other": "The {{count}} cards they want leave your inventory now and are recorded as sold through Trade.",
+    "acceptedRemoved_one": "Trade accepted. {{count}} card removed from your inventory.",
+    "acceptedRemoved_other": "Trade accepted. {{count}} cards removed from your inventory.",
+    "pickAcceptDescription_one": "The {{count}} card they want goes into a new pick. It leaves your inventory when you complete the pick.",
+    "pickAcceptDescription_other": "The {{count}} cards they want go into a new pick. They leave your inventory when you complete the pick.",
+    "pickStatus": {
+      "open": "Pick open",
+      "fulfilled": "Pick completed",
+      "cancelled": "Pick cancelled"
+    },
+    "exchange": {
+      "youGive": "You give",
+      "youGet": "You get",
+      "youGain": "You come out {{amount}} ahead",
+      "youLose": "You give {{amount}} more than you get"
+    },
+    "counter": {
+      "button": "Counter",
+      "title": "Counter offer to {{name}}",
+      "titleFallback": "Counter offer",
+      "description": "Change what you give and what you ask for. {{name}} can accept it or decline it.",
+      "getDescription": "Cards you want from {{name}}",
+      "getEmpty": "Search to add cards you want from {{name}}.",
+      "searchCollection": "Search cards from",
+      "termsTitle": "Cash and message",
+      "termsDescription": "Optional. {{name}} sees your message with the counter offer.",
+      "noteLabel": "Message to {{name}}",
+      "whenAccepted": "When they accept",
+      "send": "Send counter offer",
+      "sent": "Counter offer sent to {{name}}",
+      "sendFailed": "Couldn't send the counter offer. Try again.",
+      "confirmTitle": "Send this counter offer?",
+      "confirmDescription": "If {{name}} accepts, the trade is done with these cards and cash.",
+      "readyHint": "Check both sides, then send it to {{name}}.",
+      "emptyHint": "Add cards or cash to make a counter offer.",
+      "waitingTitle": "You sent a counter offer",
+      "waitingDescription": "Sent on {{date}}. Waiting for {{name}} to accept or decline it. Declining the trade withdraws your counter.",
+      "yourNote": "Your message: “{{note}}”",
+      "badge": "Countered",
+      "tabs": {
+        "label": "Offer to show",
+        "counter": "Your counter",
+        "original": "Their offer"
+      }
+    },
+    "inbox": {
+      "listLabel": "Trades and reservations",
+      "kindLabel": "Show",
+      "stateLabel": "Status",
+      "allStates": "Open and closed",
+      "states": {
+        "open": "Open",
+        "closed": "Closed"
+      },
+      "kinds": {
+        "received": "Received",
+        "sent": "Sent",
+        "reservations": "Reservation"
+      },
+      "searchPlaceholder": "Search trades and reservations",
+      "emptyTitle": "No trades or reservations yet",
+      "emptyDescription": "Offers you receive or send and cards you reserve show up here.",
+      "loadFailed": {
+        "received": "Couldn't load received offers.",
+        "sent": "Couldn't load your sent offers.",
+        "reservations": "Couldn't load your reservations."
+      },
+      "filters": {
+        "all": "All",
+        "received": "Received",
+        "sent": "Sent",
+        "reservations": "Reservations"
+      }
+    },
+    "tradeLinks": {
+      "button": "Trade links",
+      "title": "Trade links",
+      "description": "Every active trade link in this organization. Copy one, show its QR code or revoke it.",
+      "qrDescription": "Share this link or let someone scan the QR code to open the trade page.",
+      "back": "All trade links",
+      "loadFailed": "Couldn't load trade links.",
+      "emptyTitle": "No active trade links",
+      "emptyDescription": "Make one with New trade, then Trade link."
     }
   },
   "labelSheets": {
@@ -931,7 +1052,8 @@
       "unavailable": "{{card}} at {{catalog}} is no longer available"
     },
     "dismiss": "Dismiss",
-    "dismissFor": "Dismiss the update about {{card}}"
+    "dismissFor": "Dismiss the update about {{card}}",
+    "stagesLabel": "Reservation status"
   },
   "statusMessages": {
     "tradeOffers": {
@@ -1012,7 +1134,9 @@
       "unblock": "Unblock",
       "unblockLabel": "Unblock {{name}}",
       "loadFailed": "Couldn't load blocked people."
-    }
+    },
+    "menuLabel": "Report or block sender",
+    "blockedBadge": "Blocked"
   },
   "bulkJobs": {
     "stopped": "Stopped",

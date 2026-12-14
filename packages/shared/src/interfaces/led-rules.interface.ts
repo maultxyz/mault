@@ -5,6 +5,7 @@ import type {
   LED_RULE_PIXEL_PRESETS,
   LED_RULE_TRIGGERS,
 } from "../constants/led-rules.constant";
+import type { FirmwareLedChannel } from "./firmware.interface";
 import type { BinRuleGroup } from "./sort-bins.interface";
 
 export type LedRuleTrigger = (typeof LED_RULE_TRIGGERS)[number];
@@ -24,6 +25,13 @@ export interface LedRuleStep {
   leds: number[];
   color: LedRuleColor;
   effect: LedRuleEffect;
+  durationMs: number;
+}
+
+export interface LedEffectLevelsStep {
+  leds: readonly number[];
+  effect: LedRuleEffect;
+  levels: Record<FirmwareLedChannel, number>;
   durationMs: number;
 }
 

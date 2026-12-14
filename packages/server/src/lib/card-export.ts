@@ -19,6 +19,7 @@ export async function buildCardExport({
   game,
   exportName,
   pricing,
+  listingPricesByEntryKey,
 }: CardExportInput): Promise<CardExportResult> {
   const adapter = allExportAdapters.find((candidate) => candidate.key === format);
   if (!adapter) return { success: false, message: "Unknown export format." };
@@ -31,6 +32,7 @@ export async function buildCardExport({
     gameKey: game?.key,
     gameName: game?.name,
     pricing,
+    listingPricesByEntryKey,
   };
   if (adapter.usesTcgplayerSkus) {
     const entries = groupExportCards(cards, adapter.groupBy, combineDuplicates);

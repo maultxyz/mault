@@ -8,12 +8,14 @@ import {
   collectorNumberOfRow,
   closestRegularPrinting,
   faceDistance,
+  facesWithLeaderNameWithin,
   flagOfCard,
   nearestCardFaces,
   nameOfRow,
   normalizedEmbedding,
   printedLanguageCodeOfRow,
   setCodeOfRow,
+  withExtraFaces,
 } from "../src/lib/card-match-search";
 import { MILO_EMBEDDING_DIM } from "../src/lib/constants/card-search";
 import type { CardMatchSourceRow } from "../src/lib/interfaces/card-match-index";
@@ -241,4 +243,29 @@ test("flagOfCard finds uuid and text card ids in the first segment that holds th
   assert.equal(flagOfCard([english, french], "swsh1-10", printedLanguageCodeOfRow), null);
   assert.equal(flagOfCard([english, french], "swsh1-2", printedLanguageCodeOfRow), true);
   assert.equal(flagOfCard([english, french], "swsh1", printedLanguageCodeOfRow), null);
+});
+
+test("every printing with the leader name near the leader joins the candidates, even past the search limit", () => {
+  const segment = buildCardMatchSegment("mtg", "en", [
+    sourceRow("plains-1", axisEmbedding(0), { name: "Plains" }),
+    sourceRow("plains-2", axisEmbedding(0, 0.05), { name: "Plains" }),
+    sourceRow("plains-3", axisEmbedding(0, 0.1), { name: "Plains" }),
+    sourceRow("plains-far", axisEmbedding(9), { name: "Plains" }),
+    sourceRow("island", axisEmbedding(0, 0.02), { name: "Island" }),
+  ]);
+  const query = normalizedEmbedding(axisEmbedding(0));
+  const nearest = nearestCardFaces([segment], query, 2);
+  const nearLeader = facesWithLeaderNameWithin([segment], nearest[0], query, nearest[0].distance + 0.05);
+  assert.deepEqual(
+    nearLeader.map((face) => cardIdOfRow(face.segment, face.row)).sort(),
+    ["plains-1", "plains-2", "plains-3"],
+  );
+  const merged = withExtraFaces(nearest, nearLeader);
+  assert.deepEqual(
+    merged.map((face) => cardIdOfRow(face.segment, face.row)).sort(),
+    ["island", "plains-1", "plains-2", "plains-3"],
+  );
+  for (let index = 1; index < merged.length; index++) {
+    assert.ok(merged[index - 1].distance <= merged[index].distance);
+  }
 });

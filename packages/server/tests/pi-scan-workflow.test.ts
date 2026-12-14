@@ -18,6 +18,7 @@ function scan(overrides: Partial<PiScanWorkflowPorts> = {}) {
     identify: async () => { events.push("identify"); return identified; },
     routeEarly: () => false,
     removal: async () => { events.push("remove"); },
+    checkLighting: async () => { events.push("lighting"); return null; },
     nudge: async () => { events.push("nudge"); return foil; },
     matched: async (outcome) => { events.push("route-save-matched"); assert.equal(outcome.matched.foilDetection, foil); },
     unmatched: async () => { events.push("route-save-unmatched"); },
@@ -42,7 +43,7 @@ test("Pi production workflow handles control cards before any motion and drops t
 test("Pi production workflow restores normal matching for ordinary QR and attaches nudge diagnostics before route/save", async () => {
   const current = scan({ readControl: async () => "https://example.com" });
   assert.equal(await current.run(), "matched");
-  assert.deepEqual(current.events, ["capture", "identify", "nudge", "route-save-matched"]);
+  assert.deepEqual(current.events, ["capture", "identify", "lighting", "nudge", "route-save-matched"]);
 });
 
 test("Pi production workflow removes cards without nudge or save or duplicate hold", async () => {
@@ -59,7 +60,7 @@ test("Pi production workflow pauses duplicate cards and refines foil after expli
   current.session.allowDuplicates = false;
   current.session.lastCardId = card.id;
   assert.equal(await current.run(), "duplicate");
-  assert.deepEqual(current.events, ["capture", "identify", "read-control", "hold-duplicate", "nudge", "route-save-matched"]);
+  assert.deepEqual(current.events, ["capture", "identify", "read-control", "hold-duplicate", "lighting", "nudge", "route-save-matched"]);
 });
 
 test("Pi production workflow does not route or save a duplicate stopped during its hold", async () => {

@@ -2,6 +2,9 @@ import {
   SHARE_LINK_GUEST_KEY_HEADER,
   TRADE_OFFERS_CHANGED_EVENT,
   TRADE_OFFER_SEARCH_QUERY_MAX_LENGTH,
+  TRADE_OFFER_SEARCH_SET_CODE_MAX_LENGTH,
+  CATALOG_SEARCH_GROUP_BY_NAME,
+  CATALOG_SEARCH_GROUP_BY_PARAM,
   tradeOfferQuoteRequestSchema,
   tradeOfferRequestSchema,
 } from "@magic-vault/shared";
@@ -20,6 +23,7 @@ import {
   TRADE_OFFER_OFFERED_NOT_FOUND_MESSAGE,
   TRADE_OFFER_ACCOUNT_REQUIRED_MESSAGE,
   TRADE_OFFER_OWN_ORG_MESSAGE,
+  TRADE_OFFER_PRINTINGS_NAME_MESSAGE,
   TRADE_OFFER_UNKNOWN_GAME_MESSAGE,
   TRADE_OFFER_WANTED_NOT_FOUND_MESSAGE,
   TRADE_OFFERS_NOT_ALLOWED_MESSAGE,
@@ -31,6 +35,9 @@ import {
   createTradeOffer,
   listGuestTradeOffers,
   quoteTradeOffer,
+  listTradeOfferCardPrintings,
+  searchTradeOfferCardNames,
+  searchTradeOfferCardSets,
   searchTradeOfferCards,
 } from "../../lib/trade-offers";
 import { requestGuestUserId } from "./guest-user";
@@ -63,12 +70,51 @@ export function createPublicTradeOffersRoute(
       if (!link.allowsTradeOffers) return notTradeLink(c);
       const query = (c.req.query("q") ?? "").trim().slice(0, TRADE_OFFER_SEARCH_QUERY_MAX_LENGTH);
       const offset = Math.max(Number.parseInt(c.req.query("offset") ?? "0", 10) || 0, 0);
+      const setCode = (c.req.query("set") ?? "").trim().slice(0, TRADE_OFFER_SEARCH_SET_CODE_MAX_LENGTH);
+      if (c.req.query(CATALOG_SEARCH_GROUP_BY_PARAM) === CATALOG_SEARCH_GROUP_BY_NAME) {
+        const names = await searchTradeOfferCardNames(
+          c.req.query("game") ?? "",
+          c.req.query("lang") || "en",
+          query,
+          offset,
+          setCode || undefined,
+        );
+        if (!names) {
+          return c.json({ success: false, message: TRADE_OFFER_UNKNOWN_GAME_MESSAGE }, 400);
+        }
+        return c.json({ success: true, data: names });
+      }
       const data = await searchTradeOfferCards(
         c.req.query("game") ?? "",
         c.req.query("lang") || "en",
         query,
         offset,
+        setCode || undefined,
       );
+      if (!data) {
+        return c.json({ success: false, message: TRADE_OFFER_UNKNOWN_GAME_MESSAGE }, 400);
+      }
+      return c.json({ success: true, data });
+    })
+    .get("/trade-offers/card-printings", async (c) => {
+      const link = await resolveLink(c);
+      if (!link) return invalidLink(c);
+      if (!link.allowsTradeOffers) return notTradeLink(c);
+      const cardName = (c.req.query("name") ?? "").trim().slice(0, TRADE_OFFER_SEARCH_QUERY_MAX_LENGTH);
+      if (!cardName) return c.json({ success: false, message: TRADE_OFFER_PRINTINGS_NAME_MESSAGE }, 400);
+      const offset = Math.max(Number.parseInt(c.req.query("offset") ?? "0", 10) || 0, 0);
+      const data = await listTradeOfferCardPrintings(c.req.query("game") ?? "", c.req.query("lang") || "en", cardName, offset);
+      if (!data) {
+        return c.json({ success: false, message: TRADE_OFFER_UNKNOWN_GAME_MESSAGE }, 400);
+      }
+      return c.json({ success: true, data });
+    })
+    .get("/trade-offers/card-search/sets", async (c) => {
+      const link = await resolveLink(c);
+      if (!link) return invalidLink(c);
+      if (!link.allowsTradeOffers) return notTradeLink(c);
+      const query = (c.req.query("q") ?? "").trim().slice(0, TRADE_OFFER_SEARCH_QUERY_MAX_LENGTH);
+      const data = await searchTradeOfferCardSets(c.req.query("game") ?? "", c.req.query("lang") || "en", query);
       if (!data) {
         return c.json({ success: false, message: TRADE_OFFER_UNKNOWN_GAME_MESSAGE }, 400);
       }

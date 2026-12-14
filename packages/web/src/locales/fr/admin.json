@@ -455,8 +455,8 @@
         "description": "Le panneau de santé de la page Trieuses : état, cartes triées et historique des alertes. Les alertes de bourrage et de déconnexion restent enregistrées et envoyées dans tous les cas."
       },
       "longShareLinks": {
-        "label": "Liens de suivi plus longs",
-        "description": "Les liens de suivi peuvent durer l'une des durées en jours définies sur le web dans Admin > Liens de partage. Sans cela, ils utilisent la durée courte définie là."
+        "label": "Liens de consultation plus longs",
+        "description": "Les liens de consultation peuvent durer l'une des durées en jours définies sur le web dans Admin > Liens de partage. Sans cela, ils utilisent la durée courte définie là."
       }
     },
     "limits": {
@@ -766,12 +766,12 @@
         "description": "Les durées proposées pour les liens d'échange, séparées par des virgules. Jusqu'à {{maxOptions}} choix de 1 à {{max}} heures. La plus longue limite aussi les liens déjà partagés."
       },
       "restrictedShareLinkHours": {
-        "label": "Choix pour les liens de suivi courts (heures)",
-        "description": "Les durées proposées aux offres sans liens de suivi plus longs, séparées par des virgules. Jusqu'à {{maxOptions}} choix de 1 à {{max}} heures. La plus longue limite aussi les liens déjà partagés."
+        "label": "Choix pour les liens de consultation courts (heures)",
+        "description": "Les durées proposées aux offres sans liens de consultation plus longs, séparées par des virgules. Jusqu'à {{maxOptions}} choix de 1 à {{max}} heures. La plus longue limite aussi les liens déjà partagés."
       },
       "monitorLinkExpiryDays": {
-        "label": "Choix pour les liens de suivi (jours)",
-        "description": "Les durées proposées aux offres avec des liens de suivi plus longs, séparées par des virgules. Jusqu'à {{maxOptions}} choix de 1 à {{max}} jours. La plus longue limite aussi les liens déjà partagés."
+        "label": "Choix pour les liens de consultation (jours)",
+        "description": "Les durées proposées aux offres avec des liens de consultation plus longs, séparées par des virgules. Jusqu'à {{maxOptions}} choix de 1 à {{max}} jours. La plus longue limite aussi les liens déjà partagés."
       }
     }
   },
@@ -1012,6 +1012,14 @@
         "name": "Calendrier des scans",
         "description": "Affiche une année de scans quotidiens sous forme de calendrier thermique dans la section Activité de scan de l'accueil, sur le web et dans l'application mobile."
       },
+      "foilLightingCheck": {
+        "name": "Contrôle foil par éclairage",
+        "description": "Un interrupteur Vérifier les foils avec l'éclairage du trieur dans les réglages de scan (web sur ordinateur et hôte Raspberry Pi, jamais avec le mouvement de la carte). Quand il est activé, le scanner lit l'étoile ou le point foil imprimé quand il le peut, et sinon éclaire la carte avec chaque moitié de la bande LED tour à tour. Les cartes dont les couleurs changent comme un foil sont enregistrées en foil, les cartes incertaines sont marquées à vérifier. Les cartes avec une étoile ou un point lisible sont tout de même mesurées de temps en temps pour collecter des données d'étalonnage. Ajoute environ une seconde par carte. Nécessite le firmware 2.15.0 et le flag des LED du trieur."
+      },
+      "captureStillCardTimeout": {
+        "name": "Délai max. carte immobile",
+        "description": "Un curseur Délai max. carte immobile sur la page Calibrage de la caméra : après le délai avant capture, combien de temps le scanner web et bureau attend encore que la carte soit immobile avant de capturer quand même (non utilisé par l'application mobile ni par l'hôte Raspberry Pi)."
+      },
       "sorterLeds": {
         "name": "Éclairage LED du trieur",
         "description": "Réglage de la luminosité des LED sur la page de calibration de la caméra, et allumage de la bande LED du trieur uniquement pendant un scan (web, application mobile et hôte Raspberry Pi)."
@@ -1227,6 +1235,26 @@
       "cardSyncQueue": {
         "name": "File de synchronisation des cartes",
         "description": "Les admins peuvent mettre en file jusqu'à deux synchronisations de vecteurs d'images de cartes pendant qu'une autre tourne. Chacune démarre seule à la fin de la précédente, y compris si celle-ci échoue ou est annulée. La file vit dans le processus serveur, un redémarrage la vide."
+      },
+      "tradePicks": {
+        "name": "Échanges en préparation",
+        "description": "Avec Business, accepter une offre d'échange demande s'il faut créer une préparation : oui place les cartes demandées dans une préparation ordinaire liée à l'échange, non les retire tout de suite de l'inventaire. Sans Business, accepter retire tout de suite les cartes de l'inventaire. La terminer enregistre les cartes comme vendues via Échange à leur valeur d'échange. Les échanges déjà en préparation gardent leur liste. Sur le web et dans l'application mobile."
+      },
+      "catalogTradeOffers": {
+        "name": "Offres d'échange dans les catalogues",
+        "description": "Ajoute aux catalogues de boutique l'interrupteur Accepter les offres d'échange, pour que les clients puissent envoyer une offre d'échange depuis la page du catalogue en plus de réserver des cartes. Les offres arrivent dans Échanges comme celles des liens d'échange. Vérifié pour l'organisation du catalogue. Sur le web et dans l'application mobile."
+      },
+      "tradeCounterOffers": {
+        "name": "Contre-offres d’échange",
+        "description": "Les propriétaires peuvent faire une contre-offre sur ordinateur à une offre d’échange d’un expéditeur connecté. L’expéditeur l’accepte ou la refuse sur le web ou dans l’app, et l’accepter conclut l’échange."
+      },
+      "tradeDeclineAlerts": {
+        "name": "Alertes d’échanges refusés",
+        "description": "Les expéditeurs connectés voient une notification dans la cloche quand une boutique refuse leur offre d’échange. Ouvrir l’offre ou masquer la notification la supprime."
+      },
+      "tradeLinksList": {
+        "name": "Liste des liens d'échange",
+        "description": "Un bouton Liens d'échange sur la page Échanges liste tous les liens d'échange actifs de l'organisation, avec copie, code QR et révocation."
       }
     }
   },

@@ -342,7 +342,7 @@
     "home": "Start",
     "scan": "Scannen",
     "library": "Bibliothek",
-    "business": "An- & Verkauf"
+    "business": "Shop"
   },
   "pagination": {
     "previous": "Zurück",
@@ -522,8 +522,8 @@
     "durationDays_one": "{{count}} Tag",
     "durationDays_other": "{{count}} Tage",
     "tradeLengthNote": "Tausch-Links gelten {{duration}}.",
-    "monitorShortLengthNote": "In deinem Tarif gelten Monitor-Links {{duration}}. Mit Enthusiast und Business bis zu {{longestDuration}}.",
-    "monitorShortLengthChoicesNote": "In deinem Tarif gelten Monitor-Links bis zu {{duration}}. Mit Enthusiast und Business bis zu {{longestDuration}}.",
+    "monitorShortLengthNote": "In deinem Tarif gelten Ansichtslinks {{duration}}. Mit Enthusiast und Business bis zu {{longestDuration}}.",
+    "monitorShortLengthChoicesNote": "In deinem Tarif gelten Ansichtslinks bis zu {{duration}}. Mit Enthusiast und Business bis zu {{longestDuration}}.",
     "create": "Link erstellen",
     "linkLabel": "Link",
     "copy": "Link kopieren",
@@ -545,7 +545,7 @@
     "requireGuestContact": "Kontaktdaten verlangen",
     "requireGuestContactDescription": "Ausschalten, damit man ein Tauschangebot ohne E-Mail, Telefon oder Benutzername senden kann.",
     "typeLabel": "Link-Typ",
-    "monitorType": "Monitor-Link",
+    "monitorType": "Ansichtslink",
     "tradeType": "Tausch-Link",
     "monitorTypeDescription": "Eine Ansicht der Karten, live während du scannst. Besucher können keine Angebote senden.",
     "tradeTypeDescription": "Besucher können Karten auswählen und dir Tauschangebote senden, die in deinen Benachrichtigungen erscheinen.",
@@ -587,6 +587,7 @@
     "reviewTitle": "Tauschangebot von {{name}}",
     "reviewDescription": "Gesendet über {{source}} am {{date}}",
     "unknownSource": "einen geteilten Link",
+    "catalogSource": "Katalog: {{name}}",
     "decline": "Ablehnen",
     "accept": "Annehmen",
     "contact": "Kontakt",
@@ -617,17 +618,9 @@
       "nothing": "Nichts",
       "cardCount_one": "{{count}} Karte",
       "cardCount_other": "{{count}} Karten",
-      "balanceGain": "{{amount}} zu deinen Gunsten",
-      "balanceLose": "{{amount}} zu deinen Ungunsten",
-      "balanceEven": "Ausgeglichener Tausch",
-      "balanceUnpriced": "Ohne Preise",
       "receivedOn": "Eingegangen am {{date}}",
       "answeredOn": "Beantwortet am {{date}}",
       "note": "„{{note}}“",
-      "stats": {
-        "heading": "Erhaltene Angebote",
-        "picking": "Wird gepickt"
-      },
       "subtitle": "Tauschangebote über deine Tauschlinks",
       "open": "Offen",
       "answered": "Beantwortet",
@@ -650,7 +643,13 @@
         "offered": "{{value}} angeboten",
         "picking_one": "{{count, compact}} wird gepickt",
         "picking_other": "{{count, compact}} werden gepickt"
-      }
+      },
+      "searchPlaceholder": "Tausche durchsuchen",
+      "noMatchesTitle": "Keine passenden Tausche",
+      "noMatchesSearch": "Keine Tausche passen zu „{{query}}“.",
+      "noMatchesDescription": "Keine Tausche haben diesen Status.",
+      "selectTitle": "Tausch auswählen",
+      "selectDescription": "Wähle einen Tausch aus der Liste, um zu sehen, was gewünscht und was angeboten wird."
     },
     "cardList": {
       "cardCount_one": "{{count}} Karte",
@@ -752,7 +751,36 @@
         "pending": "Ausstehend",
         "accepted": "Angenommen",
         "declined": "Abgelehnt"
-      }
+      },
+      "counter": {
+        "title": "{{name}} hat dir ein Gegenangebot gesendet",
+        "description": "Gesendet am {{date}}. Wenn du annimmst, ist der Tausch zu diesen Bedingungen abgeschlossen. Wenn du ablehnst, endet er.",
+        "message": "Nachricht",
+        "youGet_one": "Du bekommst {{count}} Karte",
+        "youGet_other": "Du bekommst {{count}} Karten",
+        "youGive_one": "Du gibst {{count}} Karte",
+        "youGive_other": "Du gibst {{count}} Karten",
+        "accept": "Gegenangebot annehmen",
+        "decline": "Gegenangebot ablehnen",
+        "acceptTitle": "Dieses Gegenangebot annehmen?",
+        "acceptDescription": "Der Tausch mit {{name}} ist mit diesen Karten und diesem Bargeld vereinbart. Melde dich, um die Übergabe abzusprechen.",
+        "declineTitle": "Dieses Gegenangebot ablehnen?",
+        "declineDescription": "Der Tausch mit {{name}} endet. Du kannst über den Tauschlink ein neues Angebot senden.",
+        "accepted": "Gegenangebot angenommen",
+        "declined": "Gegenangebot abgelehnt",
+        "failed": "Das Gegenangebot konnte nicht beantwortet werden. Versuche es erneut.",
+        "originalTitle": "Dein ursprüngliches Angebot",
+        "status": "Gegenangebot",
+        "waitingOnYou": "Wartet auf deine Antwort."
+      },
+      "declineAlerts": {
+        "trayHeading": "Gesendete Tauschangebote",
+        "message": "{{name}} hat dein Tauschangebot abgelehnt.",
+        "view": "Angebot ansehen",
+        "dismiss": "Ausblenden",
+        "dismissFor": "Abgelehntes Tauschangebot an {{name}} ausblenden"
+      },
+      "yourDetails": "Deine Angaben"
     },
     "newTrade": {
       "button": "Neuer Tausch",
@@ -839,6 +867,99 @@
       "added_other": "{{count}} Karten hinzugefügt",
       "failed": "Karten konnten nicht hinzugefügt werden",
       "noCollection": "Lege zuerst eine Sammlung für dieses Spiel an und füge die Karten dann hier hinzu."
+    },
+    "pickName": "Tausch: {{name}}",
+    "pickCreated": "Tausch angenommen. Die Karten sind in einer neuen Pickliste.",
+    "openPick": "Pickliste öffnen",
+    "acceptChoiceHint": "Beim Annehmen wählst du, ob die gewünschten Karten in eine Pickliste kommen oder sofort aus deinem Bestand entfernt werden.",
+    "acceptRemovesHint": "Beim Annehmen werden die gewünschten Karten aus deinem Bestand entfernt und als über Tausch verkauft erfasst.",
+    "acceptPickQuestion": "Eine Pickliste für diese Karten erstellen?",
+    "acceptPickYes": "Ja, Pickliste erstellen",
+    "acceptPickNo": "Nein, jetzt entfernen",
+    "removeAcceptDescription_one": "Die {{count}} gewünschte Karte wird jetzt aus deinem Bestand entfernt und als über Tausch verkauft erfasst.",
+    "removeAcceptDescription_other": "Die {{count}} gewünschten Karten werden jetzt aus deinem Bestand entfernt und als über Tausch verkauft erfasst.",
+    "acceptedRemoved_one": "Tausch angenommen. {{count}} Karte aus deinem Bestand entfernt.",
+    "acceptedRemoved_other": "Tausch angenommen. {{count}} Karten aus deinem Bestand entfernt.",
+    "pickAcceptDescription_one": "Die {{count}} gewünschte Karte kommt in eine neue Pickliste. Sie verlässt deinen Bestand, wenn du die Pickliste abschließt.",
+    "pickAcceptDescription_other": "Die {{count}} gewünschten Karten kommen in eine neue Pickliste. Sie verlassen deinen Bestand, wenn du die Pickliste abschließt.",
+    "pickStatus": {
+      "open": "Pickliste offen",
+      "fulfilled": "Pickliste abgeschlossen",
+      "cancelled": "Pickliste abgebrochen"
+    },
+    "exchange": {
+      "youGive": "Du gibst",
+      "youGet": "Du bekommst",
+      "youGain": "Du liegst {{amount}} vorn",
+      "youLose": "Du gibst {{amount}} mehr, als du bekommst"
+    },
+    "counter": {
+      "button": "Gegenangebot",
+      "title": "Gegenangebot an {{name}}",
+      "titleFallback": "Gegenangebot",
+      "description": "Ändere, was du gibst und was du dir wünschst. {{name}} kann es annehmen oder ablehnen.",
+      "getDescription": "Karten, die du von {{name}} möchtest",
+      "getEmpty": "Suche Karten, die du von {{name}} möchtest.",
+      "searchCollection": "Karten suchen in",
+      "termsTitle": "Bargeld und Nachricht",
+      "termsDescription": "Optional. {{name}} sieht deine Nachricht zusammen mit dem Gegenangebot.",
+      "noteLabel": "Nachricht an {{name}}",
+      "whenAccepted": "Bei Annahme",
+      "send": "Gegenangebot senden",
+      "sent": "Gegenangebot an {{name}} gesendet",
+      "sendFailed": "Das Gegenangebot konnte nicht gesendet werden. Versuche es erneut.",
+      "confirmTitle": "Dieses Gegenangebot senden?",
+      "confirmDescription": "Wenn {{name}} annimmt, ist der Tausch mit diesen Karten und diesem Bargeld abgeschlossen.",
+      "readyHint": "Prüfe beide Seiten und sende es dann an {{name}}.",
+      "emptyHint": "Füge Karten oder Bargeld hinzu, um ein Gegenangebot zu machen.",
+      "waitingTitle": "Du hast ein Gegenangebot gesendet",
+      "waitingDescription": "Gesendet am {{date}}. Warte darauf, dass {{name}} es annimmt oder ablehnt. Wenn du den Tausch ablehnst, ziehst du dein Gegenangebot zurück.",
+      "yourNote": "Deine Nachricht: „{{note}}“",
+      "badge": "Gegenangebot",
+      "tabs": {
+        "label": "Angezeigtes Angebot",
+        "counter": "Dein Gegenangebot",
+        "original": "Ursprüngliches Angebot"
+      }
+    },
+    "inbox": {
+      "listLabel": "Tausche und Reservierungen",
+      "kindLabel": "Anzeigen",
+      "stateLabel": "Status",
+      "allStates": "Offen und abgeschlossen",
+      "states": {
+        "open": "Offen",
+        "closed": "Abgeschlossen"
+      },
+      "kinds": {
+        "received": "Erhalten",
+        "sent": "Gesendet",
+        "reservations": "Reservierung"
+      },
+      "searchPlaceholder": "Tausche und Reservierungen durchsuchen",
+      "emptyTitle": "Noch keine Tausche oder Reservierungen",
+      "emptyDescription": "Hier erscheinen Angebote, die du erhältst oder sendest, und Karten, die du reservierst.",
+      "loadFailed": {
+        "received": "Erhaltene Angebote konnten nicht geladen werden.",
+        "sent": "Deine gesendeten Angebote konnten nicht geladen werden.",
+        "reservations": "Deine Reservierungen konnten nicht geladen werden."
+      },
+      "filters": {
+        "all": "Alle",
+        "received": "Erhalten",
+        "sent": "Gesendet",
+        "reservations": "Reservierungen"
+      }
+    },
+    "tradeLinks": {
+      "button": "Tauschlinks",
+      "title": "Tauschlinks",
+      "description": "Alle aktiven Tauschlinks dieser Organisation. Kopiere einen, zeige seinen QR-Code oder widerrufe ihn.",
+      "qrDescription": "Teile diesen Link oder lass jemanden den QR-Code scannen, um die Tauschseite zu öffnen.",
+      "back": "Alle Tauschlinks",
+      "loadFailed": "Tauschlinks konnten nicht geladen werden.",
+      "emptyTitle": "Keine aktiven Tauschlinks",
+      "emptyDescription": "Erstelle einen über Neuer Tausch und dann Tauschlink."
     }
   },
   "labelSheets": {
@@ -931,7 +1052,8 @@
       "unavailable": "{{card}} bei {{catalog}} ist nicht mehr verfügbar"
     },
     "dismiss": "Ausblenden",
-    "dismissFor": "Hinweis zu {{card}} ausblenden"
+    "dismissFor": "Hinweis zu {{card}} ausblenden",
+    "stagesLabel": "Reservierungsstatus"
   },
   "statusMessages": {
     "tradeOffers": {
@@ -1012,7 +1134,9 @@
       "unblock": "Freigeben",
       "unblockLabel": "{{name}} freigeben",
       "loadFailed": "Blockierte Personen konnten nicht geladen werden."
-    }
+    },
+    "menuLabel": "Absender melden oder blockieren",
+    "blockedBadge": "Blockiert"
   },
   "bulkJobs": {
     "stopped": "Angehalten",

@@ -103,6 +103,12 @@ export interface ShareLinkRowProps {
   isRevoking: boolean;
   onShowQr: (link: OrgShareLink) => void;
   onRevoke: (link: OrgShareLink) => void;
+  showsSubject?: boolean;
+}
+
+export interface TradeLinksDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
 export interface ShareLinkDetailsData {

@@ -18,6 +18,8 @@ import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import type { ShopCatalogPageContentProps } from "@/lib/interfaces/shop-catalogs";
+import type { TradeOfferLink } from "@/lib/interfaces/trade-offers";
+import { TRADE_OFFER_LINK_PATHS } from "@/lib/constants/trade-offers";
 
 export function ShopCatalogPageContent({ catalogGuid }: ShopCatalogPageContentProps) {
   const { t } = useTranslation("business");
@@ -33,6 +35,20 @@ export function ShopCatalogPageContent({ catalogGuid }: ShopCatalogPageContentPr
   });
   const lookingForSource = useMemo(() => shopCatalogLookingForSource(source), [source]);
   const validInfo = info?.catalogGuid === catalogGuid ? info : undefined;
+  const acceptsTradeOffers = validInfo?.acceptsTradeOffers === true;
+  const tradeOfferLink = useMemo<TradeOfferLink | undefined>(
+    () =>
+      acceptsTradeOffers && catalogGuid
+        ? {
+            basePath: TRADE_OFFER_LINK_PATHS.catalog,
+            linkParams: source.linkParams,
+            draftKey: catalogGuid,
+            requiresGuestContact: true,
+            requiresGuestAccount: false,
+          }
+        : undefined,
+    [acceptsTradeOffers, catalogGuid, source],
+  );
   const pricing = useMemo<OrgPricing | null>(
     () =>
       validInfo
@@ -74,6 +90,7 @@ export function ShopCatalogPageContent({ catalogGuid }: ShopCatalogPageContentPr
         title={validInfo.name}
         info={validInfo}
         lookingForSource={lookingForSource}
+        tradeOfferLink={tradeOfferLink}
         reservationHoldDays={
           validInfo.allowsReservations
             ? toCardReservationHoldDays(validInfo.reservationHoldDays)

@@ -462,6 +462,7 @@ export const devices = pgTable(
     scanOffsetX: integer("scan_offset_x"),
     scanOffsetY: integer("scan_offset_y"),
     captureSettleDelayMs: integer("capture_settle_delay_ms"),
+    captureStillCardTimeoutMs: integer("capture_still_card_timeout_ms"),
     matchesNeeded: integer("matches_needed"),
     feederStopPulse: integer("feeder_stop_pulse"),
     checkBothOrientations: boolean("check_both_orientations"),
@@ -1286,6 +1287,7 @@ export const tradeOffers = pgTable(
     linkKind: text("link_kind").notNull(),
     collectionId: integer("collection_id"),
     storageLocationId: integer("storage_location_id"),
+    shopCatalogId: integer("shop_catalog_id"),
     guestName: text("guest_name").notNull(),
     guestContact: text("guest_contact").notNull(),
     guestNote: text("guest_note"),
@@ -1301,8 +1303,22 @@ export const tradeOffers = pgTable(
     respondedAt: timestamp("responded_at"),
     respondedByUserId: text("responded_by_user_id"),
     remainingPickScanIds: text("remaining_pick_scan_ids").array(),
+    fulfilmentOrderId: integer("fulfilment_order_id"),
     statusMessagedAt: timestamp("status_messaged_at"),
     offeredCardsAddedAt: timestamp("offered_cards_added_at"),
+    counterWantedCards: jsonb("counter_wanted_cards"),
+    counterOfferedCards: jsonb("counter_offered_cards"),
+    counterOfferedCashAmount: doublePrecision("counter_offered_cash_amount"),
+    counterOfferedCashCurrency: text("counter_offered_cash_currency"),
+    counterGivenCashAmount: doublePrecision("counter_given_cash_amount"),
+    counterGivenCashCurrency: text("counter_given_cash_currency"),
+    counterNote: text("counter_note"),
+    counterRemovesWantedCardsWhenPicked: boolean("counter_removes_wanted_cards_when_picked").default(false).notNull(),
+    counterCreatesPick: boolean("counter_creates_pick").default(false).notNull(),
+    counterPickName: text("counter_pick_name"),
+    counteredAt: timestamp("countered_at"),
+    counteredByUserId: text("countered_by_user_id"),
+    declineAlertSeenAt: timestamp("decline_alert_seen_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
@@ -1314,6 +1330,8 @@ export const tradeOffers = pgTable(
     index("trade_offers_org_created_idx").on(table.orgId, table.createdAt),
     index("trade_offers_guest_idx").on(table.guestKeyHash),
     index("trade_offers_guest_user_idx").on(table.guestUserId, table.createdAt),
+    index("trade_offers_fulfilment_order_idx").on(table.fulfilmentOrderId),
+    index("trade_offers_shop_catalog_idx").on(table.shopCatalogId),
     crudPolicy({
       role: authenticatedRole,
       read: orgRls(table.orgId),
@@ -1378,6 +1396,7 @@ export const shopCatalogs = pgTable(
     isPublic: boolean("is_public").notNull().default(false),
     allowsReservations: boolean("allows_reservations").notNull().default(false),
     reservationsRequireAccount: boolean("reservations_require_account").notNull().default(false),
+    acceptsTradeOffers: boolean("accepts_trade_offers").notNull().default(false),
     isKiosk: boolean("is_kiosk").notNull().default(false),
     reservationHoldDays: integer("reservation_hold_days").notNull().default(3),
     shareLinkVersion: integer("share_link_version").notNull().default(0),
@@ -1614,9 +1633,9 @@ export const cardSales = pgTable(
   {
     id: serial().primaryKey(),
     guid: uuid("guid").defaultRandom(),
-    orderId: integer("order_id").references(() => fulfilmentOrders.id, {
-      onDelete: "set null",
-    }),
+    orderId: integer("order_id"),
+    salesChannel: text("sales_channel"),
+    soldThrough: text("sold_through"),
     scanId: uuid("scan_id"),
     orderRef: text("order_ref"),
     cardId: text("card_id").notNull(),
@@ -1950,6 +1969,9 @@ export const orgSettings = pgTable(
       .notNull()
       .default(false),
     foilStarDetectionEnabled: boolean("foil_star_detection_enabled")
+      .notNull()
+      .default(false),
+    foilLightingCheckEnabled: boolean("foil_lighting_check_enabled")
       .notNull()
       .default(false),
     sessionWrappedEnabled: boolean("session_wrapped_enabled")

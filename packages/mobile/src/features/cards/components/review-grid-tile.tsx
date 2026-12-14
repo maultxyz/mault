@@ -1,9 +1,9 @@
 import { LANGUAGE_LABELS } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
-import { Image } from "expo-image";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { ScanPhoto } from "@/components/cards/scan-photo";
 import { CardArt } from "@/components/cards/card-art";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
@@ -68,7 +68,7 @@ export function ReviewGridTile({ card, attributes, onAccept, onCorrect, onPickAt
           </AppText>
           <View style={imageFrame}>
             {capturedUrl ? (
-              <Image source={{ uri: capturedUrl }} style={{ flex: 1 }} contentFit="fill" accessibilityLabel={t("cardDetail.capturedScan")} />
+              <ScanPhoto imageUrl={capturedUrl} accessibilityLabel={t("cardDetail.capturedScan")} />
             ) : image.isPending ? (
               <Skeleton height="100%" radius={0} />
             ) : (

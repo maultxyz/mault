@@ -19,6 +19,7 @@ import { forgetShopCatalogReadsForOrg } from "../../lib/shop-catalogs";
 import { orgSettings } from "../../db/schema";
 import { eq } from "drizzle-orm";
 import { isFeatureEnabled } from "../../lib/feature-flags";
+import { exclusiveFoilCheckSettings } from "../../lib/foil-check-settings";
 import {
   isPlatformStaff,
   requireAuth,
@@ -41,6 +42,7 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       ocrEnabled?: boolean;
       highAccuracyScans?: boolean;
       foilDetectionEnabled?: boolean;
+      foilLightingCheckEnabled?: boolean;
       foilStarDetectionEnabled?: boolean;
       correctionBinPrompt?: boolean;
       confirmCardCorrections?: boolean;
@@ -79,16 +81,34 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
         400,
       );
     }
+    const isStaff = await isPlatformStaff(c.get("userId"));
     const isCorrectionConfirmationEnabled = isFeatureEnabled(
       "cardCorrectionConfirmation",
-      { orgId, isStaff: await isPlatformStaff(c.get("userId")) },
+      { orgId, isStaff },
     );
+    const isFoilLightingCheckEnabled = isFeatureEnabled("foilLightingCheck", {
+      orgId,
+      isStaff,
+    });
     const pricingChange: { savedPricing: OrgPricing | null } = { savedPricing: null };
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const existing = await tx.query.orgSettings.findFirst({
         where: eq(orgSettings.orgId, orgId),
       });
 
+      const foilChecks = exclusiveFoilCheckSettings(
+        {
+          foilDetectionEnabled:
+            "foilDetectionEnabled" in body
+              ? (body.foilDetectionEnabled ?? false)
+              : (existing?.foilDetectionEnabled ?? false),
+          foilLightingCheckEnabled:
+            isFoilLightingCheckEnabled && "foilLightingCheckEnabled" in body
+              ? (body.foilLightingCheckEnabled ?? false)
+              : (existing?.foilLightingCheckEnabled ?? false),
+        },
+        existing?.foilLightingCheckEnabled ?? false,
+      );
       const merged = {
         primaryColor:
           "primaryColor" in body
@@ -118,10 +138,7 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
           "highAccuracyScans" in body
             ? (body.highAccuracyScans ?? false)
             : (existing?.highAccuracyScans ?? false),
-        foilDetectionEnabled:
-          "foilDetectionEnabled" in body
-            ? (body.foilDetectionEnabled ?? false)
-            : (existing?.foilDetectionEnabled ?? false),
+        ...foilChecks,
         foilStarDetectionEnabled:
           "foilStarDetectionEnabled" in body
             ? (body.foilStarDetectionEnabled ?? false)
@@ -214,6 +231,9 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
           ocrEnabled: merged.ocrEnabled,
           highAccuracyScans: merged.highAccuracyScans,
           foilDetectionEnabled: merged.foilDetectionEnabled,
+          ...(isFoilLightingCheckEnabled && {
+            foilLightingCheckEnabled: merged.foilLightingCheckEnabled,
+          }),
           foilStarDetectionEnabled: merged.foilStarDetectionEnabled,
           correctionBinPrompt: merged.correctionBinPrompt,
           ...(isCorrectionConfirmationEnabled && {

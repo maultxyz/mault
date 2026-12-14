@@ -1,3 +1,4 @@
+import { ScanPhoto } from "@/components/scan-photo";
 import { Button } from "@/components/ui/button";
 import { useUnmatchedCardsInGrid } from "@/features/scanner/api/use-unmatched-cards-in-grid";
 import { useIsMobile } from "@/hooks/use-is-mobile";
@@ -56,10 +57,9 @@ export function UnmatchedCardsPanel({
   const tileContent = (entry: UnmatchedCard) => (
     <>
       {entry.capturedImageUrl ? (
-        <img
+        <ScanPhoto
           src={entry.capturedImageUrl}
           alt={t("unmatchedCardsPanel.imageAlt")}
-          className="w-full h-full object-fill"
         />
       ) : (
         <div className="w-full h-full flex items-center justify-center">

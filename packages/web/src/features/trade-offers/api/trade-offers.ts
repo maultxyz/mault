@@ -9,8 +9,12 @@ import {
   type AddedTradeOfferOfferedCards,
   type Result,
   type TradeOffer,
+  type TradeOfferAcceptResult,
   type TradeOfferPickResult,
 } from "@magic-vault/shared";
+import { useNavigate } from "react-router-dom";
+import { picksPath } from "@/lib/constants/business";
+import type { RespondToTradeOfferInput } from "@/lib/interfaces/trade-offers";
 import {
   queryOptions,
   useMutation,
@@ -57,18 +61,29 @@ export function usePendingTradeOffers() {
 export function useRespondToTradeOffer() {
   const { t } = useTranslation("common");
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   return useMutation({
-    mutationFn: async ({ guid, accepts }: { guid: string; accepts: boolean }) => {
+    mutationFn: async ({ guid, accepts, guestName, removesCardsNow }: RespondToTradeOfferInput) => {
       const result = accepts
-        ? await apiPost<Result<{ removedCount: number }>>(`/api/trade-offers/${guid}/accept`, {
-            removeWantedCardsWhenPicked: true,
+        ? await apiPost<Result<TradeOfferAcceptResult>>(`/api/trade-offers/${guid}/accept`, {
+            removeWantedCardsWhenPicked: !removesCardsNow,
+            pickName: t("tradeOffers.pickName", { name: guestName }),
           })
-        : await apiPost<Result<{ removedCount: number }>>(`/api/trade-offers/${guid}/decline`);
+        : await apiPost<Result<TradeOfferAcceptResult>>(`/api/trade-offers/${guid}/decline`);
       if (!result.success) throw new Error(result.message);
-      return { accepts };
+      return { accepts, removesCardsNow, removedCount: result.data?.removedCount ?? 0, pickGuid: result.data?.pickGuid ?? null };
     },
-    onSuccess: ({ accepts }) => {
-      toast.success(accepts ? t("tradeOffers.pickList.started") : t("tradeOffers.declined"));
+    onSuccess: ({ accepts, removesCardsNow, removedCount, pickGuid }) => {
+      toast.success(
+        !accepts
+          ? t("tradeOffers.declined")
+          : pickGuid
+            ? t("tradeOffers.pickCreated")
+            : removesCardsNow
+              ? t("tradeOffers.acceptedRemoved", { count: removedCount })
+              : t("tradeOffers.pickList.started"),
+      );
+      if (pickGuid) navigate(picksPath(pickGuid));
       return queryClient.invalidateQueries({ queryKey: [TRADE_OFFERS_QUERY_KEY] });
     },
     onError: (error: Error) => toast.error(error.message || t("tradeOffers.respondFailed")),

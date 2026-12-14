@@ -1,5 +1,6 @@
 import { LANGUAGE_LABELS } from "@magic-vault/shared";
 import { CardImage } from "@/components/card-image";
+import { ScanPhoto } from "@/components/scan-photo";
 import { EmptyState } from "@/components/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,6 @@ import {
 } from "@/features/public-cards/api/public-cards";
 import { DownloadScanImageButton } from "@/features/cards/components/download-scan-image-button";
 import { ReserveCardSection } from "@/features/card-reservations/components/reserve-card-section";
-import { CapturedImageThumb } from "@/features/cards/components/captured-image-thumb";
 import { CardDetailsList } from "@/features/cards/components/card-details-list";
 import { CardImageViewer } from "@/features/cards/components/card-image-viewer";
 import { CardPriceDetails } from "@/features/cards/components/card-price-details";
@@ -169,7 +169,7 @@ export function PublicCardDetailView({
             title={tCards("cardDetailPanel.enlargeImage")}
             className="relative aspect-[2.5/3.5] w-56 cursor-zoom-in overflow-hidden rounded-lg bg-muted transition-shadow hover:ring-2 hover:ring-primary/60 motion-reduce:transition-none max-md:w-full"
           >
-            <CapturedImageThumb
+            <ScanPhoto
               src={shownScanUrl}
               alt={
                 showsBackSide
@@ -264,7 +264,7 @@ export function PublicCardDetailView({
                 : t("tradeOffers.addToTradeOffer")}
             </Button>
           )}
-          <ReserveCardSection entry={detail} />
+          {!tradeOffer && <ReserveCardSection entry={detail} />}
         </div>
 
         <div className="grid gap-6 @3xl:grid-cols-[auto_minmax(0,1fr)]">

@@ -1,4 +1,4 @@
-import type { BusinessOverviewSalesChannel, SalesChannel } from "@magic-vault/shared";
+import type { BusinessOverviewSalesChannel, SalesChannel, SoldSalesChannel } from "@magic-vault/shared";
 import type { SelectToggleOptions } from "@/lib/interfaces/cards";
 import type { ICON_BADGE_TONE_CLASS } from "@/lib/constants/ui";
 import type {
@@ -818,7 +818,7 @@ export interface FleetHealthPanelProps {
 }
 
 export interface SalesChannelDotProps {
-  channel: SalesChannel | null;
+  channel: SoldSalesChannel | null;
   className?: string;
 }
 

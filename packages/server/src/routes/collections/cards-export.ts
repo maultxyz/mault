@@ -5,7 +5,10 @@ import { buildCardExport, csvResponse } from "../../lib/card-export";
 import { FULL_CARD_LIST_QUEUE_FULL_MESSAGE } from "../../lib/constants/org-request-queues";
 import { cardExportQueue } from "../../lib/org-request-queue";
 import { loadOrgPricing } from "../../lib/price-source";
+import { TCGPLAYER_EXPORT_FORMAT } from "../../lib/constants/tcgplayer-export";
+import { loadTcgplayerExportListing, recordTcgplayerExportListing } from "../../lib/tcgplayer-export";
 import {
+  isPlatformStaff,
   markRequestAsReadOnly,
   requireAuth,
   requireOrg,
@@ -26,6 +29,8 @@ export const exportCollectionCardsRoute = new Hono<AppEnv>()
     if (!input.success) {
       return c.json({ success: false, message: "Invalid export request." }, 400);
     }
+    const isStaff =
+      input.data.format === TCGPLAYER_EXPORT_FORMAT && (await isPlatformStaff(c.get("userId")));
     const queuedExport = cardExportQueue.tryRun(c.get("orgId"), async () => {
       const loaded = await authQuery(c.get("jwtClaims"), async (tx) => {
         const collection = await findCardsCollection(
@@ -34,15 +39,20 @@ export const exportCollectionCardsRoute = new Hono<AppEnv>()
           c.get("orgId"),
         );
         if (!collection) return null;
-        return {
-          collection,
-          cards: await loadAllCards(tx, collection, input.data.scanIds),
-          pricing: await loadOrgPricing(tx, c.get("orgId")),
-        };
+        const cards = await loadAllCards(tx, collection, input.data.scanIds);
+        const pricing = await loadOrgPricing(tx, c.get("orgId"));
+        const tcgplayerListing = await loadTcgplayerExportListing(tx, {
+          orgId: c.get("orgId"),
+          isStaff,
+          format: input.data.format,
+          cards,
+          pricing,
+        });
+        return { collection, cards, pricing, tcgplayerListing };
       });
       if (!loaded) return null;
-      const { collection, cards, pricing } = loaded;
-      return buildCardExport({
+      const { collection, cards, pricing, tcgplayerListing } = loaded;
+      const exported = await buildCardExport({
         format: input.data.format,
         combineDuplicates: input.data.combineDuplicates,
         cards,
@@ -56,7 +66,10 @@ export const exportCollectionCardsRoute = new Hono<AppEnv>()
           : null,
         exportName: collection.name,
         pricing,
+        listingPricesByEntryKey: tcgplayerListing?.pricesByEntryKey,
       });
+      if (exported.success && tcgplayerListing) await recordTcgplayerExportListing(c, tcgplayerListing);
+      return exported;
     });
     if (!queuedExport) {
       return c.json({ success: false, message: FULL_CARD_LIST_QUEUE_FULL_MESSAGE }, 429);

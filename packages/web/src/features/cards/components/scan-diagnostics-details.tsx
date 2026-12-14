@@ -92,9 +92,36 @@ export function ScanDiagnosticRows({ diagnostics }: ScanDiagnosticsProps) {
               method: t(
                 `technicalDetails.foilMethod.${diagnostics.foilDetection.method ?? "rainbow"}`,
               ),
-              score: diagnostics.foilDetection.foilScore.toFixed(2),
+              score: diagnostics.foilDetection.foilScore.toFixed(
+                diagnostics.foilDetection.method === "lighting" ? 3 : 2,
+              ),
             },
           )}
+        </TechnicalDetailRow>
+      )}
+      {diagnostics.foilDetection?.method === "lighting" &&
+        diagnostics.foilDetection.decidedBy && (
+          <TechnicalDetailRow label={t("technicalDetails.foilLightingDecision")}>
+            {t(
+              `technicalDetails.foilLightingDecisionValue.${
+                diagnostics.foilDetection.isFoilUncertain
+                  ? "uncertain"
+                  : diagnostics.foilDetection.decidedBy
+              }`,
+            )}
+          </TechnicalDetailRow>
+        )}
+      {diagnostics.foilLighting && (
+        <TechnicalDetailRow label={t("technicalDetails.foilLighting")}>
+          {t("technicalDetails.foilLightingValue", {
+            score: (
+              diagnostics.foilLighting.foilScore ??
+              diagnostics.foilLighting.change.colourOnlyChange
+            ).toFixed(3),
+            changedShare: Math.round(
+              diagnostics.foilLighting.change.changedCellShare * 100,
+            ),
+          })}
         </TechnicalDetailRow>
       )}
     </>

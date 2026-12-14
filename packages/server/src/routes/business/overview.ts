@@ -30,7 +30,7 @@ import { loadOrgPricing } from "../../lib/price-source";
 import { isFeatureEnabled, resolvedFeatureFlags } from "../../lib/feature-flags";
 import { isPlatformStaff, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { businessQuery, pricingCurrency } from "./shared";
-import { toSalesChannel } from "../../lib/sales-channels";
+import { toSoldSalesChannel } from "../../lib/sales-channels";
 
 async function loadIntakeOverview(tx: Transaction, orgId: string): Promise<BusinessOverview["intake"]> {
   const lots = await tx
@@ -177,18 +177,15 @@ async function loadSalesChannelsOverview(
   const currency = pricingCurrency(await loadOrgPricing(tx, orgId));
   const result = await tx.execute(sql`
     SELECT
-      ${fulfilmentOrders.salesChannel} AS channel,
+      ${cardSales.salesChannel} AS channel,
       count(${cardSales.id})::int AS card_count,
-      count(DISTINCT ${cardSales.orderId})::int AS order_count,
+      count(DISTINCT COALESCE(${cardSales.orderId}::text, ${cardSales.guid}::text))::int AS order_count,
       sum(${cardSales.salePrice}) FILTER (WHERE ${cardSales.currency} = ${currency}) AS revenue
     FROM ${cardSales}
-    LEFT JOIN ${fulfilmentOrders}
-      ON ${fulfilmentOrders.id} = ${cardSales.orderId}
-      AND ${fulfilmentOrders.orgId} = ${orgId}
     WHERE ${cardSales.orgId} = ${orgId}
       AND ${cardSales.soldAt} >= date_trunc('day', now() AT TIME ZONE 'UTC')
         - make_interval(days => ${BUSINESS_OVERVIEW_SALES_DAYS - 1}::int)
-    GROUP BY ${fulfilmentOrders.salesChannel}
+    GROUP BY ${cardSales.salesChannel}
   `);
   const byChannel = new Map<string, BusinessOverviewSalesChannel>();
   for (const row of result.rows as {
@@ -197,7 +194,7 @@ async function loadSalesChannelsOverview(
     order_count: number;
     revenue: string | number | null;
   }[]) {
-    const channel = toSalesChannel(row.channel);
+    const channel = toSoldSalesChannel(row.channel);
     const key = channel ?? "";
     const existing = byChannel.get(key) ?? { channel, revenue: 0, cardCount: 0, orderCount: 0 };
     byChannel.set(key, {

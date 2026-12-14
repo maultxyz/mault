@@ -480,6 +480,7 @@ export interface ScanRegionCalibrationPanelProps {
   cameraSettings: CameraSettingsDraft;
   scanRegion: ScanRegion;
   captureSettleDelayMs: number;
+  captureStillCardTimeoutMs: number;
   matchesNeeded: number;
   checkBothOrientations: boolean;
   flipCamera: boolean;
@@ -487,6 +488,7 @@ export interface ScanRegionCalibrationPanelProps {
   onRegionChange: (region: ScanRegion) => void;
   onResetRegion: () => void;
   onCaptureSettleChange: (value: number) => void;
+  onCaptureStillCardTimeoutChange: (value: number) => void;
   onMatchesNeededChange: (value: number) => void;
   onCheckBothOrientationsChange: (value: boolean) => void;
   onFlipCameraChange: (value: boolean) => void;

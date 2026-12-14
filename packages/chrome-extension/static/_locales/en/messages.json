@@ -63,7 +63,7 @@
     "message": "Update changed prices"
   },
   "mode_changedPrices_hint": {
-    "message": "Only listed cards whose Mault price changed since the last sync. Quantities stay the same."
+    "message": "Only listed cards whose sell price changed since the last sync. Quantities stay the same."
   },
   "loading": {
     "message": "Checking your inventory…"

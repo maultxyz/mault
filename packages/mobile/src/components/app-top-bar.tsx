@@ -21,6 +21,7 @@ import {
   PRICING_UPDATES_TAB,
 } from "@/lib/constants/business";
 import { myCardReservationsQueryOptions } from "@/features/card-reservations/api/my-card-reservations";
+import { outgoingTradeOffersQueryOptions } from "@/features/trade-offers/api/outgoing-trade-offers";
 import { useSession } from "@/lib/auth/session";
 import { ValidateMatchesTopBarButton } from "@/features/match-validations/components/validate-matches-top-bar-button";
 import { MATCH_VALIDATIONS_ENABLED } from "@/lib/constants/match-validations";
@@ -55,11 +56,17 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
   const canSwitchOrganization = organizations.length > 1;
   const { data: myReservations = [] } = useQuery(myCardReservationsQueryOptions(userId));
   const reservationAlerts = myReservations.filter((reservation) => reservation.guestAlert !== null);
+  const { data: outgoingTradeOffers = [] } = useQuery(outgoingTradeOffersQueryOptions(userId));
+  const declinedTradeOffers = outgoingTradeOffers.filter((offer) => offer.hasUnseenDecline === true);
   const reservationRequestsToPull = useReservationRequestsToPull();
   const priceUpdateCardCount = usePriceUpdateCardCount();
   const notificationCount =
     (priceUpdateCardCount > 0 ? 1 : 0) +
-    alerts.length + tradeOffers.length + reservationRequestsToPull.length + reservationAlerts.length;
+    alerts.length +
+    tradeOffers.length +
+    reservationRequestsToPull.length +
+    reservationAlerts.length +
+    declinedTradeOffers.length;
   const [openSheet, setOpenSheet] = useState<AppTopBarSheet | null>(null);
   const closeSheet = () => setOpenSheet(null);
   const openNotificationsFromLink = useGlobalSearchParams()[OPEN_NOTIFICATIONS_LINK_PARAM];
@@ -192,6 +199,7 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
         alerts={alerts}
         tradeOffers={tradeOffers}
         reservationAlerts={reservationAlerts}
+        declinedTradeOffers={declinedTradeOffers}
         reservationRequestsToPull={reservationRequestsToPull}
         priceUpdateCardCount={priceUpdateCardCount}
         onOpenPriceUpdates={() => {
@@ -209,6 +217,10 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
         onOpenTradeOffer={(guid) => {
           closeSheet();
           router.push({ pathname: "/trade-offer/[guid]", params: { guid } });
+        }}
+        onOpenSentTradeOffer={(guid) => {
+          closeSheet();
+          router.push({ pathname: "/sent-trade-offer/[guid]", params: { guid } });
         }}
         onClose={closeSheet}
       />
