@@ -46,6 +46,7 @@ export interface StartCardSyncInput {
   lang: string;
   forceResync: boolean;
   concurrency: number;
+  queueWhenRunning?: boolean;
 }
 
 export interface SyncCardByIdInput {

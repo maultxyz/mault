@@ -217,7 +217,16 @@
     "etaRemaining": "~{{duration}} remaining",
     "errorsCount": "{{count}} errors",
     "printingMarksLabel": "Printing marks progress",
-    "printingMarksCount": "Printing marks: {{done}} / {{total}} cards read"
+    "printingMarksCount": "Printing marks: {{done}} / {{total}} cards read",
+    "addToQueueButton": "Add to queue",
+    "queueOnComputerButton": "Queue on this computer",
+    "queueHeading": "Up next",
+    "queueEntryOnComputer": "on this computer",
+    "queueEntryForceResync": "full resync",
+    "queueEntryConcurrency": "{{count}} at a time",
+    "removeQueuedSync": "Remove {{source}} from the queue",
+    "removeQueuedSyncButton": "Remove",
+    "queueFull": "The queue is full. Up to {{count}} syncs can wait."
   },
   "log": {
     "heading": "Log",
@@ -1214,6 +1223,10 @@
       "reservationCatalogsHideListedCards": {
         "name": "Hide listed cards from reservation catalogs",
         "description": "Shop catalogs that take reservations stop showing copies tagged as listed on a marketplace (TCGplayer, Mana Pool and others), so a customer can't reserve a card that could sell online. Untagging a copy shows it again. Catalogs without reservations are unchanged. Checked for the catalog's organization."
+      },
+      "cardSyncQueue": {
+        "name": "Card sync queue",
+        "description": "Admins can queue up to two more card image vector syncs while one runs. Each starts on its own when the one before it ends, failed or cancelled ones included. The queue lives in the server process, so a restart empties it."
       }
     }
   },

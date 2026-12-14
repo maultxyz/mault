@@ -16,9 +16,11 @@ import { formatDuration } from "@/features/admin/lib/format-duration";
 import { browserSyncParallel } from "@/lib/constants/admin";
 import { SYNC_STATUS_COLORS } from "@/lib/constants/colors";
 import {
+  SYNC_QUEUE_MAX_ENTRIES,
   SYNC_VECTORIZE_CONCURRENCY_DEFAULT,
   SYNC_VECTORIZE_CONCURRENCY_OPTIONS,
 } from "@magic-vault/shared";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -36,6 +38,9 @@ export function CardSyncPanel() {
     embeddingCount,
     start,
     isStarting,
+    addToQueue,
+    isQueueing,
+    removeFromQueue,
     cancel,
     isCancelling,
   } = useCardSync();
@@ -55,6 +60,14 @@ export function CardSyncPanel() {
   }, [syncState.logs]);
 
   const selectedSource = sources.find((s) => s.gameKey === syncGameKey);
+  const queuedSyncs = syncState.queue ?? [];
+  const queueEnabled = useFeatureFlag("cardSyncQueue") && isRunning;
+  const queueIsFull = queuedSyncs.length >= SYNC_QUEUE_MAX_ENTRIES;
+  const showsSyncOptions = !isRunning || (queueEnabled && !queueIsFull);
+  const sourceLabel = (gameKey: string, lang: string) =>
+    `${sources.find((s) => s.gameKey === gameKey)?.label ?? gameKey}${
+      lang !== "en" ? ` (${LANGUAGE_LABELS[lang] ?? lang})` : ""
+    }`;
 
   return (
     <SettingsSection
@@ -66,22 +79,14 @@ export function CardSyncPanel() {
           style={{ color: SYNC_STATUS_COLORS[syncState.status] }}
         >
           {t(`cardImageVectors.syncStatus.${syncState.status}`)}
-          {isRunning &&
-            `: ${
-              sources.find((s) => s.gameKey === syncState.gameKey)?.label ??
-              syncState.gameKey
-            }${
-              syncState.lang !== "en"
-                ? ` (${LANGUAGE_LABELS[syncState.lang] ?? syncState.lang})`
-                : ""
-            }`}
+          {isRunning && `: ${sourceLabel(syncState.gameKey, syncState.lang)}`}
         </p>
       }
     >
       <div className="flex flex-col gap-4 md:gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-2 shrink-0">
-            {!isRunning && (
+            {showsSyncOptions && (
               <Select
                 value={syncGameKey}
                 onValueChange={(value) => {
@@ -109,7 +114,8 @@ export function CardSyncPanel() {
                 </SelectContent>
               </Select>
             )}
-            {!isRunning && (selectedSource?.languages.length ?? 0) > 1 && (
+            {showsSyncOptions &&
+              (selectedSource?.languages.length ?? 0) > 1 && (
               <Select
                 value={syncLang}
                 onValueChange={(value) => setSyncLang(value ?? "en")}
@@ -180,6 +186,88 @@ export function CardSyncPanel() {
           </div>
         </div>
 
+        {queueEnabled && !queueIsFull && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {piHost && (
+              <Button
+                variant="outline"
+                disabled={isQueueing || !syncGameKey}
+                onClick={() =>
+                  addToQueue(syncGameKey!, syncLang, false, concurrency, "browser")
+                }
+              >
+                {t("cardImageVectors.queueOnComputerButton")}
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              disabled={isQueueing || !syncGameKey}
+              onClick={() =>
+                addToQueue(syncGameKey!, syncLang, forceResync, concurrency)
+              }
+            >
+              {t("cardImageVectors.addToQueueButton")}
+            </Button>
+          </div>
+        )}
+
+        {queuedSyncs.length > 0 && (
+          <div className="flex flex-col gap-1">
+            <p className="text-xs font-medium text-foreground/70">
+              {t("cardImageVectors.queueHeading")}
+            </p>
+            <ol className="flex flex-col gap-1">
+              {queuedSyncs.map((entry) => {
+                const entryLabel = sourceLabel(entry.gameKey, entry.lang);
+                return (
+                  <li
+                    key={entry.id}
+                    className="flex items-center justify-between gap-2 rounded-lg bg-foreground/6 py-1 pl-3 pr-1"
+                  >
+                    <span className="min-w-0 truncate text-sm">
+                      {entryLabel}
+                      <span className="text-xs text-foreground/70">
+                        {[
+                          entry.vectorizeOn === "browser"
+                            ? t("cardImageVectors.queueEntryOnComputer")
+                            : null,
+                          entry.forceResync
+                            ? t("cardImageVectors.queueEntryForceResync")
+                            : null,
+                          entry.concurrency !== undefined
+                            ? t("cardImageVectors.queueEntryConcurrency", {
+                                count: entry.concurrency,
+                              })
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .map((detail) => ` · ${detail}`)
+                          .join("")}
+                      </span>
+                    </span>
+                    <Button
+                      variant="ghost"
+                      aria-label={t("cardImageVectors.removeQueuedSync", {
+                        source: entryLabel,
+                      })}
+                      onClick={() => removeFromQueue(entry.id)}
+                    >
+                      {t("cardImageVectors.removeQueuedSyncButton")}
+                    </Button>
+                  </li>
+                );
+              })}
+            </ol>
+            {queueEnabled && queueIsFull && (
+              <p className="text-xs text-foreground/70">
+                {t("cardImageVectors.queueFull", {
+                  count: SYNC_QUEUE_MAX_ENTRIES,
+                })}
+              </p>
+            )}
+          </div>
+        )}
+
         {isRunning && syncState.vectorizeOn === "browser" && (
           <p className="text-sm text-foreground/70" role="status">
             {t(syncState.printingMarksTotal ? "cardImageVectors.browserReadingPrintingMarks" : "cardImageVectors.browserWorking", {
@@ -188,7 +276,7 @@ export function CardSyncPanel() {
           </p>
         )}
 
-        {!isRunning && (
+        {showsSyncOptions && (
           <div className="flex flex-col gap-3 md:gap-2">
             <label className="flex items-center justify-between gap-3">
               <span className="text-sm">

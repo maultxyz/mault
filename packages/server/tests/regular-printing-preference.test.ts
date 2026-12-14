@@ -16,6 +16,7 @@ function candidate(overrides: Partial<CardMatchCandidate>): CardMatchCandidate {
     lang: "en",
     name: "Plains",
     setCode: "hob",
+    collectorNumber: null,
     rarePrinting: false,
     distance: 0.2,
     leaderDistance: 0.1,
@@ -23,11 +24,17 @@ function candidate(overrides: Partial<CardMatchCandidate>): CardMatchCandidate {
   };
 }
 
-test("a promo leader always gives way to a same-name regular printing, however much closer it is", () => {
+test("a promo leader gives way to a same-art regular printing, however much closer it is to the scan", () => {
   const promo = candidate({ cardId: "promo", setCode: "phob", rarePrinting: true, distance: 0.05, leaderDistance: 0 });
   const otherPromo = candidate({ cardId: "promo-2", rarePrinting: true, distance: 0.1 });
-  const regular = candidate({ distance: 0.35, leaderDistance: 0.3 });
+  const regular = candidate({ distance: 0.15, leaderDistance: 0.04 });
   assert.equal(regularPrintingAmongMatches([promo, otherPromo, regular])?.cardId, "regular");
+});
+
+test("a promo with its own art keeps the lead over a regular printing with different art", () => {
+  const promo = candidate({ cardId: "promo", setCode: "phob", rarePrinting: true, distance: 0.05, leaderDistance: 0 });
+  const regular = candidate({ distance: 0.35, leaderDistance: 0.3 });
+  assert.equal(regularPrintingAmongMatches([promo, regular]), undefined);
 });
 
 test("a regular printing of another card never replaces the leader", () => {

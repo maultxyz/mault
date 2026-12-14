@@ -1,7 +1,12 @@
+import { REGULAR_PRINTING_MAX_ART_DISTANCE } from "../constants/card-search";
 import type {
   CardMatchCandidate,
   TextRankedPrintingEvidence,
 } from "../interfaces/card-search";
+
+export function sharesLeaderArt(leaderDistance: number): boolean {
+  return leaderDistance <= REGULAR_PRINTING_MAX_ART_DISTANCE;
+}
 
 export function regularPrintingAmongMatches(
   matches: CardMatchCandidate[],
@@ -9,7 +14,10 @@ export function regularPrintingAmongMatches(
   const [leader] = matches;
   if (!leader?.rarePrinting) return undefined;
   return matches.find(
-    (match) => !match.rarePrinting && match.name === leader.name,
+    (match) =>
+      !match.rarePrinting &&
+      match.name === leader.name &&
+      sharesLeaderArt(match.leaderDistance),
   );
 }
 

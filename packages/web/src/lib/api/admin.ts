@@ -37,6 +37,7 @@ export async function startSync(
   forceResync: boolean = false,
   concurrency?: number,
   vectorizeOn: SyncVectorizeOn = "server",
+  queueWhenRunning: boolean = false,
 ): Promise<{
   success: boolean;
   data: SyncState;
@@ -47,7 +48,17 @@ export async function startSync(
     forceResync,
     concurrency,
     vectorizeOn,
+    queueWhenRunning,
   });
+}
+
+export async function removeQueuedSync(id: string): Promise<{
+  success: boolean;
+  data: SyncState;
+}> {
+  return apiDelete<{ success: boolean; data: SyncState }>(
+    `/api/admin/sync/queue/${encodeURIComponent(id)}`,
+  );
 }
 
 export async function claimBrowserSyncWork(

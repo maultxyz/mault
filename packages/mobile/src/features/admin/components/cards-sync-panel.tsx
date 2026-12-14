@@ -1,6 +1,6 @@
 import { LANGUAGE_LABELS } from "@magic-vault/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { SYNC_VECTORIZE_CONCURRENCY_DEFAULT, SYNC_VECTORIZE_CONCURRENCY_OPTIONS, type SyncState, type SyncStatus } from "@magic-vault/shared";
+import { SYNC_QUEUE_MAX_ENTRIES, SYNC_VECTORIZE_CONCURRENCY_DEFAULT, SYNC_VECTORIZE_CONCURRENCY_OPTIONS, type SyncState, type SyncStatus } from "@magic-vault/shared";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, View } from "react-native";
@@ -12,7 +12,9 @@ import { Pill } from "@/components/ui/pill";
 import { SelectField } from "@/components/ui/select-field";
 import { Surface } from "@/components/ui/surface";
 import { SwitchRow } from "@/components/ui/switch-row";
-import { cancelCardSync, startCardSync, syncSourcesQueryOptions, syncStatusQueryOptions } from "@/features/admin/api/cards-sync";
+import { cancelCardSync, removeQueuedCardSync, startCardSync, syncSourcesQueryOptions, syncStatusQueryOptions } from "@/features/admin/api/cards-sync";
+import { billingQueryOptions } from "@/features/org/api/billing";
+import { useActiveOrgId } from "@/hooks/use-org";
 import { computeCardSyncProgress, formatSyncDuration } from "@/features/admin/api/cards-sync-progress";
 import { CardsProgressBar } from "@/features/admin/components/cards-progress-bar";
 import { CardsSyncByIdPanel } from "@/features/admin/components/cards-sync-by-id-panel";
@@ -31,6 +33,7 @@ export function CardsSyncPanel() {
   const queryClient = useQueryClient();
   const sources = useQuery(syncSourcesQueryOptions);
   const syncStatus = useQuery(syncStatusQueryOptions);
+  const billing = useQuery(billingQueryOptions(useActiveOrgId()));
   const [selection, setSelection] = useState<CardsSyncSourceSelection>({ gameKey: null, lang: ADMIN_DEFAULT_SYNC_LANGUAGE });
   const [forceResync, setForceResync] = useState(false);
   const [concurrency, setConcurrency] = useState<number>(SYNC_VECTORIZE_CONCURRENCY_DEFAULT);
@@ -40,11 +43,16 @@ export function CardsSyncPanel() {
   const storeSyncState = (next: SyncState) => queryClient.setQueryData(syncStatusQueryOptions.queryKey, next);
   const start = useMutation({ mutationFn: startCardSync, onSuccess: storeSyncState });
   const cancel = useMutation({ mutationFn: cancelCardSync, onSuccess: storeSyncState });
+  const removeQueued = useMutation({ mutationFn: removeQueuedCardSync, onSuccess: storeSyncState });
 
   const syncState = syncStatus.data;
   const status = syncState?.status ?? "idle";
   const isRunning = status === "running";
   const statusLabel = t(`admin.cards.sync.status.${status}`);
+  const queuedSyncs = syncState?.queue ?? [];
+  const queueEnabled = billing.data?.featureFlags?.cardSyncQueue === true && isRunning;
+  const queueIsFull = queuedSyncs.length >= SYNC_QUEUE_MAX_ENTRIES;
+  const showsSyncOptions = !isRunning || (queueEnabled && !queueIsFull);
 
   useEffect(() => {
     if (!syncState) return;
@@ -56,14 +64,19 @@ export function CardsSyncPanel() {
 
   if (syncStatus.isLoading || sources.isLoading) return <CardsSyncPanelSkeleton />;
 
-  const runningSourceLabel = syncState
-    ? `${sources.data?.find((source) => source.gameKey === syncState.gameKey)?.label ?? syncState.gameKey}${
-        syncState.lang !== ADMIN_DEFAULT_SYNC_LANGUAGE ? ` (${LANGUAGE_LABELS[syncState.lang] ?? syncState.lang})` : ""
-      }`
-    : "";
+  const sourceLabel = (gameKey: string, lang: string) =>
+    `${sources.data?.find((source) => source.gameKey === gameKey)?.label ?? gameKey}${
+      lang !== ADMIN_DEFAULT_SYNC_LANGUAGE ? ` (${LANGUAGE_LABELS[lang] ?? lang})` : ""
+    }`;
+  const runningSourceLabel = syncState ? sourceLabel(syncState.gameKey, syncState.lang) : "";
   const progress = syncState ? computeCardSyncProgress(syncState, syncStatus.dataUpdatedAt) : null;
   const visibleLogLines = (syncState?.logs ?? []).slice(-ADMIN_SYNC_LOG_VISIBLE_LINES).reverse();
-  const mutationError = start.error ?? cancel.error;
+  const mutationError = start.error ?? cancel.error ?? removeQueued.error;
+  const mutationErrorTitle = start.error
+    ? "admin.cards.sync.startFailed"
+    : cancel.error
+      ? "admin.cards.sync.cancelFailed"
+      : "admin.cards.sync.queueRemoveFailed";
 
   return (
     <View style={{ gap: SPACING.lg }}>
@@ -84,7 +97,7 @@ export function CardsSyncPanel() {
           ) : null}
           {syncStatus.isError ? <Callout tone="destructive" title={t("admin.cards.sync.loadFailed")} error={syncStatus.error} /> : null}
           {mutationError ? (
-            <Callout tone="destructive" title={t(start.error ? "admin.cards.sync.startFailed" : "admin.cards.sync.cancelFailed")} description={mutationError.message} />
+            <Callout tone="destructive" title={t(mutationErrorTitle)} description={mutationError.message} />
           ) : null}
           {isRunning && progress?.isBrowserJob ? <Callout tone="info" title={t("admin.cards.sync.browserJobRunning")} /> : null}
 
@@ -95,7 +108,8 @@ export function CardsSyncPanel() {
               disabled={cancel.isPending}
               onPress={() => cancel.mutate()}
             />
-          ) : (
+          ) : null}
+          {showsSyncOptions ? (
             <>
               <CardsSyncSourceFields sources={sources.data ?? []} selection={selection} onChange={setSelection} />
               <SwitchRow title={t("admin.cards.sync.forceResyncLabel")} value={forceResync} onValueChange={setForceResync} />
@@ -111,16 +125,63 @@ export function CardsSyncPanel() {
                 </AppText>
               </View>
               <Button
-                label={start.isPending ? t("admin.cards.sync.starting") : t("admin.cards.sync.startButton")}
+                variant={isRunning ? "secondary" : "primary"}
+                label={
+                  isRunning
+                    ? t("admin.cards.sync.addToQueueButton")
+                    : start.isPending
+                      ? t("admin.cards.sync.starting")
+                      : t("admin.cards.sync.startButton")
+                }
                 loading={start.isPending}
                 disabled={!selection.gameKey || start.isPending}
                 onPress={() => {
                   if (!selection.gameKey) return;
-                  start.mutate({ gameKey: selection.gameKey, lang: selection.lang, forceResync, concurrency });
+                  start.mutate({ gameKey: selection.gameKey, lang: selection.lang, forceResync, concurrency, queueWhenRunning: isRunning });
                 }}
               />
             </>
-          )}
+          ) : null}
+
+          {queuedSyncs.length > 0 ? (
+            <View style={{ gap: SPACING.xs }}>
+              <AppText size="xs" tone="secondary" accessibilityRole="header">
+                {t("admin.cards.sync.queueHeading")}
+              </AppText>
+              {queuedSyncs.map((entry) => {
+                const entryLabel = sourceLabel(entry.gameKey, entry.lang);
+                const details = [
+                  entry.vectorizeOn === "browser" ? t("admin.cards.sync.queueEntryOnComputer") : null,
+                  entry.forceResync ? t("admin.cards.sync.queueEntryForceResync") : null,
+                  entry.concurrency !== undefined ? t("admin.cards.sync.queueEntryConcurrency", { count: entry.concurrency }) : null,
+                ].filter(Boolean);
+                return (
+                  <View key={entry.id} style={{ flexDirection: "row", alignItems: "center", gap: SPACING.sm }}>
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <AppText size="sm">{entryLabel}</AppText>
+                      {details.length > 0 ? (
+                        <AppText size="xs" tone="secondary">
+                          {details.join(" · ")}
+                        </AppText>
+                      ) : null}
+                    </View>
+                    <Button
+                      variant="ghost"
+                      label={t("admin.cards.sync.removeQueuedSyncButton")}
+                      accessibilityLabel={t("admin.cards.sync.removeQueuedSync", { source: entryLabel })}
+                      disabled={removeQueued.isPending}
+                      onPress={() => removeQueued.mutate(entry.id)}
+                    />
+                  </View>
+                );
+              })}
+              {queueEnabled && queueIsFull ? (
+                <AppText size="xs" tone="secondary">
+                  {t("admin.cards.sync.queueFull", { count: SYNC_QUEUE_MAX_ENTRIES })}
+                </AppText>
+              ) : null}
+            </View>
+          ) : null}
 
           {syncState && progress && progress.total > 0 ? (
             <View style={{ gap: SPACING.xs + 2 }}>

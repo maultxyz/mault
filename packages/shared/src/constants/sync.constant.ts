@@ -23,5 +23,7 @@ export const SYNC_VECTORIZE_CONCURRENCY_MAX = Math.max(
   ...SYNC_VECTORIZE_CONCURRENCY_OPTIONS,
 );
 
+export const SYNC_QUEUE_MAX_ENTRIES = 2;
+
 export const PRICE_SYNC_SCRIPT_COMMAND =
   "node packages/server/dist/scripts/sync-prices.js";

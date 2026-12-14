@@ -6,7 +6,7 @@ import type {
   SyncStartOutcome,
   SyncStartRequest,
 } from "../interfaces/sync-job";
-import { startSync } from "./index";
+import { isSyncWorkerRunning, queueSync, startSync } from "./index";
 import { SYNC_SOURCES } from "./sources";
 
 function parseConcurrency(value: unknown): number | undefined {
@@ -22,6 +22,7 @@ export function toSyncStartRequest(body: SyncStartBody): SyncStartRequest {
     forceResync: body.forceResync === true,
     concurrency: parseConcurrency(body.concurrency),
     vectorizeOn: body.vectorizeOn === "browser" ? "browser" : "server",
+    queueWhenRunning: false,
   };
 }
 
@@ -60,6 +61,26 @@ export async function requestSyncStart(
       message: `${source.label} does not support language: ${request.lang}`,
       status: 400,
     };
+  }
+
+  if (request.queueWhenRunning && isSyncWorkerRunning()) {
+    const queued = queueSync(orgId, {
+      gameKey: request.gameKey,
+      lang: request.lang,
+      forceResync: request.forceResync,
+      vectorizeOn: request.vectorizeOn,
+      ...(request.concurrency !== undefined
+        ? { concurrency: request.concurrency }
+        : {}),
+    });
+    if (!queued) {
+      return {
+        success: false,
+        message: "The sync queue is full.",
+        status: 409,
+      };
+    }
+    return { success: true };
   }
 
   startSync(

@@ -217,7 +217,16 @@
     "etaRemaining": "noch ~{{duration}}",
     "errorsCount": "{{count}} Fehler",
     "printingMarksLabel": "Fortschritt der Druckmerkmale",
-    "printingMarksCount": "Druckmerkmale: {{done}} / {{total}} Karten gelesen"
+    "printingMarksCount": "Druckmerkmale: {{done}} / {{total}} Karten gelesen",
+    "addToQueueButton": "Zur Warteschlange hinzufügen",
+    "queueOnComputerButton": "Auf diesem Computer einreihen",
+    "queueHeading": "Als Nächstes",
+    "queueEntryOnComputer": "auf diesem Computer",
+    "queueEntryForceResync": "vollständige Neusynchronisierung",
+    "queueEntryConcurrency": "{{count}} gleichzeitig",
+    "removeQueuedSync": "{{source}} aus der Warteschlange entfernen",
+    "removeQueuedSyncButton": "Entfernen",
+    "queueFull": "Die Warteschlange ist voll. Bis zu {{count}} Synchronisierungen können warten."
   },
   "log": {
     "heading": "Protokoll",
@@ -1214,6 +1223,10 @@
       "reservationCatalogsHideListedCards": {
         "name": "Gelistete Karten in Reservierungskatalogen ausblenden",
         "description": "Shop-Kataloge mit Reservierungen zeigen keine Exemplare mehr, die als auf einem Marktplatz gelistet markiert sind (TCGplayer, Mana Pool und andere), damit Kunden keine Karte reservieren, die online verkauft werden könnte. Wird die Markierung entfernt, erscheint das Exemplar wieder. Kataloge ohne Reservierungen bleiben unverändert. Wird für die Organisation des Katalogs geprüft."
+      },
+      "cardSyncQueue": {
+        "name": "Warteschlange für Kartensynchronisierung",
+        "description": "Admins können während einer laufenden Synchronisierung der Kartenbild-Vektoren bis zu zwei weitere einreihen. Jede startet von selbst, sobald die vorherige endet, auch wenn diese fehlschlägt oder abgebrochen wird. Die Warteschlange liegt im Serverprozess, ein Neustart leert sie."
       }
     }
   },

@@ -4,6 +4,7 @@ import type {
   CollectionMatchScope,
 } from "../interfaces/card-search";
 import { ADAPTERS_BY_GAME_KEY } from "./resolve";
+import { closestGameResult } from "./match-scopes";
 export { matchScopeForGame, matchScopesForGames, tagWithGame } from "./match-scopes";
 
 export function parseMatchGameKeys(value: unknown): string[] {
@@ -25,28 +26,15 @@ export function parseMatchGameKeys(value: unknown): string[] {
   ].slice(0, MATCH_GAME_KEYS_MAX);
 }
 
-function leadingDistance(result: CardMatchSearchResult): number {
-  return (
-    result.data?.[0]?.distance ??
-    result.nearestDistance ??
-    Number.POSITIVE_INFINITY
-  );
-}
-
 export async function findBestMatchAcrossGames<
   T extends CardMatchSearchResult,
 >(
   scopes: CollectionMatchScope[],
   search: (scope: CollectionMatchScope) => Promise<T>,
 ): Promise<{ result: T; scope: CollectionMatchScope }> {
-  const results = await Promise.all(
-    scopes.map(async (scope) => ({ scope, result: await search(scope) })),
-  );
-  const matched = results.filter(({ result }) => !!result.data?.length);
-  const pool = matched.length > 0 ? matched : results;
-  return pool.reduce((closest, candidate) =>
-    leadingDistance(candidate.result) < leadingDistance(closest.result)
-      ? candidate
-      : closest,
+  return closestGameResult(
+    await Promise.all(
+      scopes.map(async (scope) => ({ scope, result: await search(scope) })),
+    ),
   );
 }

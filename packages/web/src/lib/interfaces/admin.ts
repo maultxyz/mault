@@ -61,6 +61,14 @@ export interface BrowserSyncPace {
   embeddingCount: number;
 }
 
+export interface StartSyncInput {
+  gameKey: string;
+  lang: string;
+  forceResync?: boolean;
+  concurrency?: number;
+  vectorizeOn?: SyncVectorizeOn;
+}
+
 export interface CardSyncContextValue {
   syncState: SyncState;
   sources: SyncSourceInfo[];
@@ -80,6 +88,15 @@ export interface CardSyncContextValue {
     vectorizeOn?: SyncVectorizeOn,
   ) => void;
   isStarting: boolean;
+  addToQueue: (
+    gameKey: string,
+    lang: string,
+    forceResync?: boolean,
+    concurrency?: number,
+    vectorizeOn?: SyncVectorizeOn,
+  ) => void;
+  isQueueing: boolean;
+  removeFromQueue: (id: string) => void;
   cancel: () => void;
   isCancelling: boolean;
 }

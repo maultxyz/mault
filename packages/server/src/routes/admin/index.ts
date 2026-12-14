@@ -25,6 +25,7 @@ import { featureFlagsRoute } from "./feature-flags";
 import { subscriptionSummaryRoute } from "./subscription-summary";
 import { syncApiKeysRoute } from "./sync-api-keys";
 import { syncCancelRoute } from "./sync-cancel";
+import { syncQueueRoute } from "./sync-queue";
 import { syncSourcesRoute } from "./sync-sources";
 import { syncStartRoute } from "./sync-start";
 import { syncStatusRoute } from "./sync-status";
@@ -38,6 +39,7 @@ const router = new Hono<AppEnv>()
   .route("/", syncStartRoute)
   .route("/", syncWorkRoute)
   .route("/", syncCancelRoute)
+  .route("/", syncQueueRoute)
   .route("/", syncApiKeysRoute)
   .route("/", cardsListRoute)
   .route("/", cardsSyncRoute)

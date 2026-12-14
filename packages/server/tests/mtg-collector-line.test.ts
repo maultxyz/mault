@@ -85,3 +85,30 @@ test("a confirmed collector line still wins over a confident image printing, fla
   assert.equal(outcome.matchedBy, "ocr");
   assert.equal(outcome.lowConfidenceMatch, true);
 });
+
+test("a text pick that looks unlike the scan is used but flagged for review", async () => {
+  const unsureImage = search([
+    { cardId: "m12-154", distance: 0.2, confidence: 0.5 },
+    { cardId: "m21-159", distance: 0.22, confidence: 0.4 },
+  ]);
+  const identifyUnsure = (textDistance: number) =>
+    identifyScanImage({
+      checkBothOrientations: false,
+      ocrMode: "every-scan",
+      search: async (orientation: ScanOrientation) => ({
+        orientation,
+        result: unsureImage,
+        embedding: [1],
+      }),
+      readText: async (image) => ({
+        ...image,
+        result: search([{ cardId: "m21-200", distance: textDistance, confidence: 1 }]),
+        ocr: { printingConfirmed: true } as OcrDiagnostics,
+      }),
+    });
+  const far = await identifyUnsure(0.45);
+  assert.equal(far.pick.result.data?.[0].cardId, "m21-200");
+  assert.equal(far.lowConfidenceMatch, true);
+  const near = await identifyUnsure(0.25);
+  assert.equal(near.lowConfidenceMatch, false);
+});

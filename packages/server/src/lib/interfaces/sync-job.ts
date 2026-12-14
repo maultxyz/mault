@@ -2,6 +2,7 @@ import type {
   BrowserSyncWorkCard,
   BrowserSyncWorkFailure,
   BrowserSyncWorkResult,
+  SyncQueueEntry,
   SyncState,
   SyncVectorizeOn,
 } from "@magic-vault/shared";
@@ -136,6 +137,7 @@ export interface SyncStartBody {
   forceResync?: boolean;
   concurrency?: number;
   vectorizeOn?: SyncVectorizeOn;
+  queueWhenRunning?: boolean;
 }
 
 export interface SyncStartRequest {
@@ -144,6 +146,12 @@ export interface SyncStartRequest {
   forceResync: boolean;
   concurrency: number | undefined;
   vectorizeOn: SyncVectorizeOn;
+  queueWhenRunning: boolean;
+}
+
+export interface QueuedSync {
+  orgId: string | undefined;
+  entry: SyncQueueEntry;
 }
 
 export type SyncStartOutcome =
