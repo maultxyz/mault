@@ -69,6 +69,7 @@ import {
   maxCornerShift,
   runScanWorkflow,
   CARD_SETTLE_POLL_INTERVAL_MS,
+  CARD_SETTLE_MAX_WAIT_AFTER_DELAY_MS,
   createCardSettleTracker,
   type ScanOrientation,
   type PlayingCardWithDistance,
@@ -1048,7 +1049,10 @@ export function useCardScanner({
   }, []);
 
   const watchForSettledCard = useCallback(
-    (onSettled: (settled: SettledCardCapture | null) => void) => {
+    (
+      onSettled: (settled: SettledCardCapture | null) => void,
+      earliestCaptureAtMs: number,
+    ) => {
       const run = ++settleWatchRunRef.current;
       const isCurrent = () =>
         settleWatchRunRef.current === run && settleTimeoutRef.current !== null;
@@ -1084,13 +1088,16 @@ export function useCardScanner({
         } catch {
           return;
         }
-        if (isSettled) {
+        const msUntilCaptureAllowed = earliestCaptureAtMs - Date.now();
+        if (isSettled && msUntilCaptureAllowed <= 0) {
           onSettled(settled);
           return;
         }
         settleWatchTimerRef.current = setTimeout(
           () => void checkFrame(),
-          CARD_SETTLE_POLL_INTERVAL_MS,
+          isSettled
+            ? Math.min(CARD_SETTLE_POLL_INTERVAL_MS, msUntilCaptureAllowed)
+            : CARD_SETTLE_POLL_INTERVAL_MS,
         );
       };
       void checkFrame();
@@ -1123,17 +1130,14 @@ export function useCardScanner({
 
     if (cameraSource === "phone") {
       const phoneWaitsForCardToSettle = phoneCapturesWhenCardSettlesRef.current;
-      settleTimeoutRef.current = setTimeout(
-        () => {
-          settleTimeoutRef.current = null;
-          if (!phoneWaitsForCardToSettle) updateStatus("searching");
-          capturePhonePhotoThenSearch(
-            true,
-            phoneWaitsForCardToSettle ? captureSettleDelayMsRef.current : 0,
-          );
-        },
-        phoneWaitsForCardToSettle ? 0 : captureSettleDelayMsRef.current,
-      );
+      settleTimeoutRef.current = setTimeout(() => {
+        settleTimeoutRef.current = null;
+        if (!phoneWaitsForCardToSettle) updateStatus("searching");
+        capturePhonePhotoThenSearch(
+          true,
+          phoneWaitsForCardToSettle ? CARD_SETTLE_MAX_WAIT_AFTER_DELAY_MS : 0,
+        );
+      }, captureSettleDelayMsRef.current);
       return;
     }
 
@@ -1151,11 +1155,12 @@ export function useCardScanner({
       updateStatus("searching");
       performCapture(true, contour, true, undefined, settled);
     };
+    const settleDelayMs = captureSettleDelayMsRef.current;
     settleTimeoutRef.current = setTimeout(
       () => captureSettledCard(null),
-      captureSettleDelayMsRef.current,
+      settleDelayMs + CARD_SETTLE_MAX_WAIT_AFTER_DELAY_MS,
     );
-    watchForSettledCard(captureSettledCard);
+    watchForSettledCard(captureSettledCard, Date.now() + settleDelayMs);
   }, [
     updateStatus,
     performCapture,

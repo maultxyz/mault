@@ -271,3 +271,11 @@ export type PiScanRemovalQueue = Pick<
   PiScanLive,
   "removalBusy" | "removalEntries"
 >;
+
+export interface GrabSettledCameraFrameOptions {
+  cameraId?: string;
+  minimumWaitMs?: number;
+  grab?: () => Promise<Buffer>;
+  pause?: (ms: number) => Promise<void>;
+  now?: () => number;
+}

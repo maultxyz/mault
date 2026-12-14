@@ -663,7 +663,7 @@ async function matchUntilConsensus(
           initial = undefined;
           return earlyMatch;
         }
-        const frame = initial ?? (await grabSettledCameraFrame(undefined, undefined, session.cameraId));
+        const frame = initial ?? (await grabSettledCameraFrame({ cameraId: session.cameraId }));
         initial = undefined;
         return matchFrame(
           session,
@@ -1470,11 +1470,10 @@ async function runLoop(session: PiScanLive, link: SorterLink) {
     ) {
       return null;
     }
-    const frame = await grabSettledCameraFrame(
-      undefined,
-      undefined,
-      session.cameraId,
-    );
+    const frame = await grabSettledCameraFrame({
+      cameraId: session.cameraId,
+      minimumWaitMs: context.settleMs,
+    });
     const matchInputsKey = piMatchInputsKey(session, context);
     const match = await matchFrame(session, context, frame).catch(
       (error: unknown) => {
@@ -1609,7 +1608,10 @@ async function runLoop(session: PiScanLive, link: SorterLink) {
           const outcome = await runPiScanCardWorkflow(session, {
             capture: async () =>
               prefetched?.identified?.frame ??
-              grabSettledCameraFrame(undefined, undefined, session.cameraId),
+              grabSettledCameraFrame({
+                cameraId: session.cameraId,
+                minimumWaitMs: context.settleMs,
+              }),
             readControl: readPiScannerControlCode,
             applyControl: (command) =>
               applyControlCard(session, context, link, command),

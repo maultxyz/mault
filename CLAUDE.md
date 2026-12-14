@@ -256,7 +256,7 @@ Scan timing diagnostics are opt-in and org-scoped, retain at most 500 records in
 
 ### Identification flow
 
-- The settle delay is an upper bound: web captures once `createCardSettleTracker` sees a still card; the Pi host uses `grabSettledCameraFrame`.
+- The settle delay (`captureSettleDelayMs`) is a minimum: web and the Pi host (`grabSettledCameraFrame` `minimumWaitMs`) keep checking stillness during it, then capture at the first still frame after it (web falls back to capturing `CARD_SETTLE_MAX_WAIT_AFTER_DELAY_MS` later); phone-as-camera waits on the desktop first so store app versions need no change.
 - With both orientations on, search the last winning one first and skip the other only for a close match (`isConfidentOrientationMatch`).
 - Early route (`runScanWorkflow` `routeEarly`, web and Pi host, not Expo): an unsure image match may route before its text read when every close candidate plans the same bin. Never with removal, duplicate checks, foil nudge, consensus or a prefetched host match. An early-routed scan is committed and flags `lowConfidenceMatch` if the final card belonged elsewhere.
 - Control cards are never saved and win over early routes. `scanner-control-code.ts` owns the versioned `mault-control:` payload: unknown keys reject, so a new field bumps `SCANNER_CONTROL_CODE_VERSION` and goes in `SCANNER_CONTROL_CODE_PARAM_MIN_VERSIONS`; cards encode the lowest version they need.
