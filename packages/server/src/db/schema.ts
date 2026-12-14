@@ -462,6 +462,7 @@ export const devices = pgTable(
     scanOffsetX: integer("scan_offset_x"),
     scanOffsetY: integer("scan_offset_y"),
     captureSettleDelayMs: integer("capture_settle_delay_ms"),
+    captureStillCardTimeoutMs: integer("capture_still_card_timeout_ms"),
     matchesNeeded: integer("matches_needed"),
     feederStopPulse: integer("feeder_stop_pulse"),
     checkBothOrientations: boolean("check_both_orientations"),

@@ -72,3 +72,16 @@ test("a busy sorter is retried until it is idle, and a newer state cancels the r
   assert.equal(await result, false);
   assert.equal(superseded.sent.length, 0);
 });
+
+test("a reply that is not ok is retried instead of leaving the lights wrong", async () => {
+  const sent: object[] = [];
+  const link: SorterIdleCommandLink = {
+    runWhenIdle: async (task) => task(),
+    sendParsed: async (command) => {
+      sent.push(command);
+      return sent.length === 1 ? null : { status: "ok" };
+    },
+  };
+  assert.equal(await applySorterLedState(link, "2.14.2", { isOn: true, brightness: 64 }, () => true), true);
+  assert.equal(sent.length, 2);
+});

@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { resolveDeviceByHardwareId } from "../../lib/devices";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
-import { isSorterLedsEnabledFor, toDevice, withSorterLedFields } from "./shared";
+import { loadDeviceFieldFlags, toDevice, withFlaggedDeviceFields } from "./shared";
 import { HARDWARE_ID_PATTERN } from "../../lib/constants/validation";
 
 export const resolveDeviceRoute = new Hono<AppEnv>().post(
@@ -18,13 +18,13 @@ export const resolveDeviceRoute = new Hono<AppEnv>().post(
     if (!hardwareId || !HARDWARE_ID_PATTERN.test(hardwareId)) {
       return c.json({ success: false, message: "Invalid hardware id." }, 400);
     }
-    const isSorterLedsEnabled = await isSorterLedsEnabledFor(c);
+    const deviceFieldFlags = await loadDeviceFieldFlags(c);
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const device = await resolveDeviceByHardwareId(tx, orgId, hardwareId);
       return {
         success: true,
         message: "Resolved device.",
-        data: withSorterLedFields(toDevice(device), isSorterLedsEnabled),
+        data: withFlaggedDeviceFields(toDevice(device), deviceFieldFlags),
       };
     });
     return c.json(result);

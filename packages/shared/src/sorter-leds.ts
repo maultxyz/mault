@@ -64,7 +64,7 @@ export async function applySorterLedState(
       }
       return true;
     });
-    if (applied !== null) return applied;
+    if (applied === true) return true;
     await new Promise((resolve) => setTimeout(resolve, SORTER_LED_BUSY_RETRY_MS));
   }
   return false;

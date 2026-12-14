@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   animator: { cancel: vi.fn(), setTarget: vi.fn() },
 }));
 import {
-  CARD_SETTLE_MAX_WAIT_AFTER_DELAY_MS,
+  DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS,
   CARD_SETTLE_POLL_INTERVAL_MS,
   CARD_SETTLE_STABLE_TICKS,
   DEFAULT_CAPTURE_SETTLE_DELAY_MS,
@@ -325,7 +325,7 @@ it("waits the full settle delay even when the card is already still", async () =
       stillCard,
     );
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(CARD_SETTLE_MAX_WAIT_AFTER_DELAY_MS);
+      await vi.advanceTimersByTimeAsync(DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS);
     });
     expect(mocks.search).toHaveBeenCalledOnce();
   } finally {
@@ -346,7 +346,7 @@ it("captures anyway once the card stays unsettled past the delay", async () => {
     act(() => result.current.captureCard());
     await act(async () => {
       await vi.advanceTimersByTimeAsync(
-        DEFAULT_CAPTURE_SETTLE_DELAY_MS + CARD_SETTLE_MAX_WAIT_AFTER_DELAY_MS - 1,
+        DEFAULT_CAPTURE_SETTLE_DELAY_MS + DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS - 1,
       );
     });
     expect(mocks.search).not.toHaveBeenCalled();

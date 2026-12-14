@@ -7,6 +7,7 @@ export interface DevicePatch {
   hardwareId?: string | null;
   scanRegion?: ScanRegion | null;
   captureSettleDelayMs?: number | null;
+  captureStillCardTimeoutMs?: number | null;
   matchesNeeded?: number | null;
   feederStopPulse?: number | null;
   checkBothOrientations?: boolean | null;
@@ -26,6 +27,7 @@ export interface Device {
   hardwareId: string | null;
   scanRegion: ScanRegion;
   captureSettleDelayMs: number;
+  captureStillCardTimeoutMs?: number;
   matchesNeeded: number;
   feederStopPulse: number | null;
   checkBothOrientations: boolean;

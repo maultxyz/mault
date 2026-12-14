@@ -1,0 +1,1 @@
+ALTER TABLE "devices" ADD COLUMN "capture_still_card_timeout_ms" integer;

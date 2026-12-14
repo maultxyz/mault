@@ -1012,6 +1012,10 @@
         "name": "Scan-Kalender",
         "description": "Zeigt die täglichen Scans eines Jahres als Kalender-Heatmap im Bereich Scan-Aktivität auf der Startseite, im Web und in der mobilen App."
       },
+      "captureStillCardTimeout": {
+        "name": "Zeitlimit für ruhige Karte",
+        "description": "Ein Regler \"Zeitlimit für ruhige Karte\" auf der Seite Kamera-Kalibrierung: wie lange der Web- und Desktop-Scanner nach der Aufnahme-Verzögerung noch wartet, bis die Karte still liegt, bevor trotzdem aufgenommen wird (nicht in der mobilen App oder auf dem Raspberry Pi Host)."
+      },
       "sorterLeds": {
         "name": "LED-Beleuchtung des Sortierers",
         "description": "Kalibrierung der LED-Helligkeit auf der Kamera-Kalibrierungsseite und Einschalten des LED-Streifens nur während eines laufenden Scans (Web, mobile App und Raspberry-Pi-Host)."

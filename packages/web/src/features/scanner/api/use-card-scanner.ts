@@ -55,6 +55,7 @@ import type {
 import {
   CARD_SEARCH_ALL_LANGUAGES,
   DEFAULT_CAPTURE_SETTLE_DELAY_MS,
+  DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS,
   DEFAULT_CHECK_BOTH_ORIENTATIONS,
   DEFAULT_MATCHES_NEEDED,
   DEFAULT_SCAN_REGION,
@@ -69,7 +70,6 @@ import {
   maxCornerShift,
   runScanWorkflow,
   CARD_SETTLE_POLL_INTERVAL_MS,
-  CARD_SETTLE_MAX_WAIT_AFTER_DELAY_MS,
   createCardSettleTracker,
   type ScanOrientation,
   type PlayingCardWithDistance,
@@ -201,6 +201,9 @@ export function useCardScanner({
     device?.captureSettleDelayMs ?? DEFAULT_CAPTURE_SETTLE_DELAY_MS;
   const captureSettleDelayMsRef = useRef(captureSettleDelayMs);
   captureSettleDelayMsRef.current = captureSettleDelayMs;
+  const captureStillCardTimeoutMsRef = useRef(DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS);
+  captureStillCardTimeoutMsRef.current =
+    device?.captureStillCardTimeoutMs ?? DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS;
 
   const matchesNeeded = device?.matchesNeeded ?? DEFAULT_MATCHES_NEEDED;
   const matchesNeededRef = useRef(matchesNeeded);
@@ -1135,7 +1138,7 @@ export function useCardScanner({
         if (!phoneWaitsForCardToSettle) updateStatus("searching");
         capturePhonePhotoThenSearch(
           true,
-          phoneWaitsForCardToSettle ? CARD_SETTLE_MAX_WAIT_AFTER_DELAY_MS : 0,
+          phoneWaitsForCardToSettle ? captureStillCardTimeoutMsRef.current : 0,
         );
       }, captureSettleDelayMsRef.current);
       return;
@@ -1158,7 +1161,7 @@ export function useCardScanner({
     const settleDelayMs = captureSettleDelayMsRef.current;
     settleTimeoutRef.current = setTimeout(
       () => captureSettledCard(null),
-      settleDelayMs + CARD_SETTLE_MAX_WAIT_AFTER_DELAY_MS,
+      settleDelayMs + captureStillCardTimeoutMsRef.current,
     );
     watchForSettledCard(captureSettledCard, Date.now() + settleDelayMs);
   }, [

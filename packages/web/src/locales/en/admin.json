@@ -1012,6 +1012,10 @@
         "name": "Scan calendar",
         "description": "Shows a year of daily scans as a calendar heatmap in the Scan activity section of Home, on the web and in the mobile app."
       },
+      "captureStillCardTimeout": {
+        "name": "Still card timeout",
+        "description": "A Still card timeout slider on the Camera calibration page: after the capture settle delay, how long the web and desktop scanner keep waiting for the card to hold still before capturing anyway (not used by the mobile app or Raspberry Pi host)."
+      },
       "sorterLeds": {
         "name": "Sorter LED lights",
         "description": "LED brightness calibration on the Camera calibration page, and turning the sorter's LED strip on only while a scan is running (web, mobile app and Raspberry Pi host)."

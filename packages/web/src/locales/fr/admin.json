@@ -1012,6 +1012,10 @@
         "name": "Calendrier des scans",
         "description": "Affiche une année de scans quotidiens sous forme de calendrier thermique dans la section Activité de scan de l'accueil, sur le web et dans l'application mobile."
       },
+      "captureStillCardTimeout": {
+        "name": "Délai max. carte immobile",
+        "description": "Un curseur Délai max. carte immobile sur la page Calibrage de la caméra : après le délai avant capture, combien de temps le scanner web et bureau attend encore que la carte soit immobile avant de capturer quand même (non utilisé par l'application mobile ni par l'hôte Raspberry Pi)."
+      },
       "sorterLeds": {
         "name": "Éclairage LED du trieur",
         "description": "Réglage de la luminosité des LED sur la page de calibration de la caméra, et allumage de la bande LED du trieur uniquement pendant un scan (web, application mobile et hôte Raspberry Pi)."
