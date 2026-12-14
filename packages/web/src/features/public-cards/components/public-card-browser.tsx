@@ -1,4 +1,5 @@
 import { CountDot } from "@/components/count-dot";
+import { ShopPhoto } from "@/features/public-cards/components/shop-photo";
 import { ViewTabs } from "@/components/view-tabs";
 import { publicLookingForQueryOptions } from "@/features/looking-for-list/api/looking-for-list";
 import { PublicLookingForPanel } from "@/features/looking-for-list/components/public-looking-for-panel";
@@ -97,6 +98,7 @@ export function PublicCardBrowser({
   tradeOfferLink,
   reservationHoldDays = null,
   reservationsRequireAccount = false,
+  reservationsAreKiosk = false,
 }: PublicCardBrowserProps) {
   const { t } = useTranslation("cards");
   const isMobile = useIsMobile();
@@ -376,13 +378,7 @@ export function PublicCardBrowser({
     >
       <header className="grid shrink-0 grid-cols-1 items-center gap-3 border-b px-4 py-3 md:px-3 md:py-2 md:grid-cols-[minmax(0,1fr)_minmax(0,36rem)_minmax(0,1fr)]">
         <div className="flex min-w-0 items-center gap-3">
-          {info.shopPhotoUrl && (
-            <img
-              src={info.shopPhotoUrl}
-              alt=""
-              className="h-12 w-20 shrink-0 rounded-lg object-cover md:h-14 md:w-24"
-            />
-          )}
+          <ShopPhoto src={info.shopPhotoUrl} className="h-12 w-20 shrink-0 rounded-lg object-cover md:h-14 md:w-24" />
           <div className="flex min-w-0 flex-col">
             <div className="flex min-w-0 items-center gap-2">
               <h1 className={cn(PAGE_TITLE_CLASS, "truncate")}>{title}</h1>
@@ -554,6 +550,7 @@ export function PublicCardBrowser({
         source={source}
         holdDays={reservationHoldDays}
         requiresAccount={reservationsRequireAccount}
+        isKiosk={reservationsAreKiosk}
         onOpenComposer={openReservationComposer}
       >
         {pageWithRarityGame}

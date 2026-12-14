@@ -39,6 +39,7 @@ export interface PublicCardBrowserProps {
   tradeOfferLink?: TradeOfferLink;
   reservationHoldDays?: number | null;
   reservationsRequireAccount?: boolean;
+  reservationsAreKiosk?: boolean;
 }
 
 export interface PublicCardResultsProps {
@@ -146,4 +147,14 @@ export interface WatchDisplayProps {
 export interface WatchDisplayCardProps {
   entry: PublicCard;
   showsPrices: boolean;
+}
+
+export interface GuestDetailsFormValues {
+  guestName: string;
+  guestContact: string;
+}
+
+export interface ShopPhotoProps {
+  src: string | null | undefined;
+  className?: string;
 }

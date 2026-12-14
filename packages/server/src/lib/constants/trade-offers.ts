@@ -1,9 +1,10 @@
 export const TRADE_OFFER_NOT_PENDING_MESSAGE = "This trade offer was already answered or no longer exists.";
 export const TRADE_OFFER_WANTED_CARDS_HELD_MESSAGE = "Some cards in this offer are now on a pick list or reserved by a customer. Decline the offer, or free those cards first.";
+export const TRADE_OFFER_WANTED_CARDS_GONE_MESSAGE = "Some cards in this offer are no longer in your inventory. Decline the offer and ask for a new one.";
 export const TRADE_OFFER_INVALID_MESSAGE = "Invalid trade offer.";
 export const IN_PERSON_TRADE_INVALID_MESSAGE = "Add at least one card or cash amount, and pick a collection for the cards you get.";
 export const IN_PERSON_TRADE_COLLECTION_NOT_FOUND_MESSAGE = "The collection for the cards you get no longer exists.";
-export const IN_PERSON_TRADE_GIVEN_NOT_FOUND_MESSAGE = "A card you're giving is no longer in your inventory or is reserved for a pick.";
+export const IN_PERSON_TRADE_GIVEN_NOT_FOUND_MESSAGE = "A card you're giving is no longer in your inventory, is on a pick list or is reserved by a customer.";
 export const IN_PERSON_TRADE_RECEIVED_NOT_FOUND_MESSAGE = "A card you're getting couldn't be found in that collection's game.";
 export const TRADE_OFFER_CONTACT_REQUIRED_MESSAGE = "Add how the owner can reach you.";
 export const TRADE_OFFER_PRICES_HIDDEN_MESSAGE = "This link doesn't show prices.";

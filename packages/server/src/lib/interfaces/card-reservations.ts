@@ -51,7 +51,8 @@ export type CreateCardReservationsResult =
 export interface CancelGuestCardReservationInput {
   orgId: string;
   selection: CardReservationSelection;
-  guestKeyHash: string;
+  guestKeyHash: string | null;
+  guestUserId: string | null;
 }
 
 export interface ClaimMyCardReservationsInput {

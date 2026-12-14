@@ -1,6 +1,5 @@
-import { shareLinkGuestKey } from "@/features/trade-offers/lib/guest-identity";
+import { guestRequestHeaders } from "@/features/trade-offers/lib/guest-identity";
 import { publicGet } from "@/lib/api/client";
-import { getAuthSession } from "@/lib/auth/session";
 import { API_BASE } from "@/lib/constants/api";
 import {
   PUBLIC_GAMES_QUERY_KEY,
@@ -9,7 +8,6 @@ import {
 } from "@/lib/constants/trade-offers";
 import type { TradeOfferLink } from "@/lib/interfaces/trade-offers";
 import {
-  SHARE_LINK_GUEST_KEY_HEADER,
   type PublicGame,
   type PublicTradeOffer,
   type Result,
@@ -59,14 +57,12 @@ export const tradeOfferQuoteQueryOptions = (
     placeholderData: keepPreviousData,
   });
 
-export const guestTradeOffersQueryOptions = (link: TradeOfferLink) =>
+export const guestTradeOffersQueryOptions = (link: TradeOfferLink, accountId: string | null) =>
   queryOptions({
-    queryKey: publicTradeOffersKeys.mine(link),
+    queryKey: [...publicTradeOffersKeys.mine(link), accountId],
     queryFn: async () =>
       readResult<PublicTradeOffer[]>(
-        await fetch(tradeOffersUrl(link, ""), {
-          headers: { [SHARE_LINK_GUEST_KEY_HEADER]: shareLinkGuestKey() },
-        }),
+        await fetch(tradeOffersUrl(link, ""), { headers: await guestRequestHeaders() }),
       ),
   });
 
@@ -89,15 +85,10 @@ export async function submitTradeOffer(
   link: TradeOfferLink,
   request: TradeOfferRequest,
 ): Promise<{ guid: string }> {
-  const session = await getAuthSession().catch(() => null);
   return readResult<{ guid: string }>(
     await fetch(tradeOffersUrl(link, ""), {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        [SHARE_LINK_GUEST_KEY_HEADER]: shareLinkGuestKey(),
-        ...(session?.token ? { Authorization: `Bearer ${session.token}` } : {}),
-      },
+      headers: { "Content-Type": "application/json", ...(await guestRequestHeaders()) },
       body: JSON.stringify(request),
     }),
   );

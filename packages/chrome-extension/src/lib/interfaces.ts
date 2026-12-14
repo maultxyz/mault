@@ -130,4 +130,20 @@ export interface PopupState {
   draftApiKey: string;
   sellerLevel: number | null;
   recentlyListedBatches: TcgplayerRecentlyListed["batches"] | null;
+  stockRemovals: MarketplaceStockRemovalRow[] | null;
+  isMarkingStockRemoved: boolean;
+}
+
+export interface MarketplaceStockRemovalRow {
+  removal_ids: string[];
+  name: string;
+  set_name: string | null;
+  collector_number: string | null;
+  condition: string;
+  is_foil: boolean;
+  language: string | null;
+  quantity: number;
+  reason: "removed" | "held";
+  tcgplayer_product_id: string | null;
+  seller_listing_url: string | null;
 }

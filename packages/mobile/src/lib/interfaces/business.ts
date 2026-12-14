@@ -1,3 +1,4 @@
+import type { BusinessOverviewSalesChannel } from "@magic-vault/shared";
 import type { ReactNode } from "react";
 import type { Control } from "react-hook-form";
 import type { InfiniteData } from "@tanstack/react-query";
@@ -333,4 +334,8 @@ export interface MarketplacePriceUpdateRowProps {
 export interface PriceUpdatesQueryState {
   isAvailable: boolean;
   data: MarketplacePriceUpdates | undefined;
+}
+
+export interface BusinessSalesChannelMixProps {
+  channels: BusinessOverviewSalesChannel[];
 }

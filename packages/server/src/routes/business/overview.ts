@@ -9,6 +9,7 @@ import {
   type BusinessOverview,
   type BusinessOverviewReservations,
   type BusinessOverviewSales,
+  type BusinessOverviewSalesChannel,
 } from "@magic-vault/shared";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { bulkJobForSubjectSql } from "../../lib/bulk-jobs/jobs";
@@ -29,6 +30,7 @@ import { loadOrgPricing } from "../../lib/price-source";
 import { isFeatureEnabled, resolvedFeatureFlags } from "../../lib/feature-flags";
 import { isPlatformStaff, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { businessQuery, pricingCurrency } from "./shared";
+import { toSalesChannel } from "../../lib/sales-channels";
 
 async function loadIntakeOverview(tx: Transaction, orgId: string): Promise<BusinessOverview["intake"]> {
   const lots = await tx
@@ -168,6 +170,51 @@ async function loadSalesOverview(
   };
 }
 
+async function loadSalesChannelsOverview(
+  tx: Transaction,
+  orgId: string,
+): Promise<BusinessOverviewSalesChannel[]> {
+  const currency = pricingCurrency(await loadOrgPricing(tx, orgId));
+  const result = await tx.execute(sql`
+    SELECT
+      ${fulfilmentOrders.salesChannel} AS channel,
+      count(${cardSales.id})::int AS card_count,
+      count(DISTINCT ${cardSales.orderId})::int AS order_count,
+      sum(${cardSales.salePrice}) FILTER (WHERE ${cardSales.currency} = ${currency}) AS revenue
+    FROM ${cardSales}
+    LEFT JOIN ${fulfilmentOrders}
+      ON ${fulfilmentOrders.id} = ${cardSales.orderId}
+      AND ${fulfilmentOrders.orgId} = ${orgId}
+    WHERE ${cardSales.orgId} = ${orgId}
+      AND ${cardSales.soldAt} >= date_trunc('day', now() AT TIME ZONE 'UTC')
+        - make_interval(days => ${BUSINESS_OVERVIEW_SALES_DAYS - 1}::int)
+    GROUP BY ${fulfilmentOrders.salesChannel}
+  `);
+  const byChannel = new Map<string, BusinessOverviewSalesChannel>();
+  for (const row of result.rows as {
+    channel: string | null;
+    card_count: number;
+    order_count: number;
+    revenue: string | number | null;
+  }[]) {
+    const channel = toSalesChannel(row.channel);
+    const key = channel ?? "";
+    const existing = byChannel.get(key) ?? { channel, revenue: 0, cardCount: 0, orderCount: 0 };
+    byChannel.set(key, {
+      channel,
+      revenue: Math.round(((existing.revenue ?? 0) + Number(row.revenue ?? 0)) * 100) / 100,
+      cardCount: existing.cardCount + Number(row.card_count),
+      orderCount: existing.orderCount + Number(row.order_count),
+    });
+  }
+  return [...byChannel.values()].sort(
+    (a, b) =>
+      Number(a.channel === null) - Number(b.channel === null) ||
+      (b.revenue ?? 0) - (a.revenue ?? 0) ||
+      b.cardCount - a.cardCount,
+  );
+}
+
 async function loadMarketplaceOverviews(
   tx: Transaction,
   orgId: string,
@@ -244,6 +291,7 @@ async function loadBusinessOverview(
   orgId: string,
   includesReservations: boolean,
   includesMarketplaceListings: boolean,
+  includesSalesChannels: boolean,
 ): Promise<BusinessOverview> {
   return {
     intake: await loadIntakeOverview(tx, orgId),
@@ -251,6 +299,7 @@ async function loadBusinessOverview(
     reservations: includesReservations ? await loadReservationsOverview(tx, orgId) : null,
     sales: await loadSalesOverview(tx, orgId, true),
     ...(includesMarketplaceListings ? await loadMarketplaceOverviews(tx, orgId) : {}),
+    ...(includesSalesChannels ? { salesChannels: await loadSalesChannelsOverview(tx, orgId) } : {}),
   };
 }
 
@@ -260,10 +309,18 @@ export const overviewRoute = new Hono<AppEnv>().get("/overview", requireAuth, re
     const orgId = c.get("orgId");
     const includesReservations = access.canFulfilOrders;
     const includesMarketplaceListings = isFeatureEnabled("marketplaceListings", { orgId, isStaff });
+    const includesSalesChannels = isFeatureEnabled("salesChannels", { orgId, isStaff });
     const overview = await businessOverviewCache.get(
       orgId,
-      JSON.stringify([includesReservations, includesMarketplaceListings]),
-      () => loadBusinessOverview(tx, orgId, includesReservations, includesMarketplaceListings),
+      JSON.stringify([includesReservations, includesMarketplaceListings, includesSalesChannels]),
+      () =>
+        loadBusinessOverview(
+          tx,
+          orgId,
+          includesReservations,
+          includesMarketplaceListings,
+          includesSalesChannels,
+        ),
     );
     const releasedMarketplaceKeys = new Set<string>(
       releasedMarketplaces(resolvedFeatureFlags({ orgId, isStaff })).map((marketplace) => marketplace.key),
@@ -278,7 +335,18 @@ export const overviewRoute = new Hono<AppEnv>().get("/overview", requireAuth, re
       : overview;
     const data: BusinessOverview = access.canViewCosts
       ? withReleasedMarketplaces
-      : { ...withReleasedMarketplaces, sales: withoutSalesCosts(withReleasedMarketplaces.sales) };
+      : {
+          ...withReleasedMarketplaces,
+          sales: withoutSalesCosts(withReleasedMarketplaces.sales),
+          ...(withReleasedMarketplaces.salesChannels
+            ? {
+                salesChannels: withReleasedMarketplaces.salesChannels.map((channel) => ({
+                  ...channel,
+                  revenue: null,
+                })),
+              }
+            : {}),
+        };
     return { success: true, data };
   });
 });

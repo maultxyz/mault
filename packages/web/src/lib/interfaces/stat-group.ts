@@ -4,8 +4,10 @@ import type { ReactNode } from "react";
 export interface StatGroupTile {
   key: string;
   label: string;
+  labelAdornment?: ReactNode;
   value: ReactNode;
   detail?: string | null;
+  secondaryDetail?: string;
   icon?: Icon;
   onClick?: () => void;
   to?: string;

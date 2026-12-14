@@ -1135,6 +1135,18 @@
         "name": "Data and storage switches",
         "description": "Adds a Data and storage section to the admin App settings page (desktop web), where admins turn off scan photos, scan diagnostics, change history, price history, scan statistics or restorable deletes for the whole server to save database space. While this flag is off, every section stays on."
       },
+      "salesChannels": {
+        "name": "Sales channels",
+        "description": "Picks ask where the order was sold (TCGplayer, Cardmarket, Mana Pool, eBay, Shopify, in store or other), and the Buy and sell overview shows a sales channel mix for the last 30 days: item sales and share, orders and average card per channel (web and app). Imported TCGplayer, Shopify and Mana Pool picks and reservation pickups fill it in automatically; existing picks were backfilled the same way. Store app versions without the field keep creating picks with no channel."
+      },
+      "kioskCatalogs": {
+        "name": "Kiosk catalogs",
+        "description": "Adds a Kiosk mode switch to shop catalogs that take reservations (web and app). A kiosk catalog hides logging in, ignores any signed-in account, and keeps nothing on the device: each reservation gets a one-time guest key, so it isn't listed or cancellable from that device. Customers' names and contact details are still sent to the store. Checked for the catalog's organization."
+      },
+      "storefrontSignIn": {
+        "name": "Sign in on shop domains",
+        "description": "Lets customers sign in on an organization's subdomain or custom domain without leaving it. They confirm once on the main app, which hands the shop a one-time code (bound to that domain and the browser that asked) that it swaps for a one-hour customer token. That token only works for sending trade offers and reserving cards on that domain. Needs orgDomains and IMPERSONATION_SECRET. Roll out by organization: the flag is checked for the shop's organization, not the customer."
+      },
       "orgDomains": {
         "name": "Profile domains",
         "description": "Adds a Domains section to the profile page settings (web and app). Every organization with a published profile page gets an address like name.maultsorter.com; Business organizations can also connect their own domain with a CNAME record (hosted only, needs ORG_DOMAINS_ROOT_HOSTNAME, and Cloudflare for SaaS for custom domains). Subdomains and custom domains only answer for organizations this flag is on for; staff rollout alone shows nothing publicly."
@@ -1194,6 +1206,14 @@
       "unmatchedCardActions": {
         "name": "Unmatched card actions",
         "description": "Right-click or long-press an unmatched scan in the collection grid or the unmatched cards list to identify, select, retry or remove it, like a normal card. Works on desktop web, mobile web and the mobile app."
+      },
+      "marketplaceSync": {
+        "name": "Marketplace sync",
+        "description": "Settings > Marketplaces shows what Mault does on each marketplace (listing, price updates, order import, stock sync) and when each last ran. Keep stock in sync takes copies off other marketplaces when they sell elsewhere, are set aside for a pick, trade or reservation, or are deleted: automatically on Mana Pool, as a checklist (web, app and Chrome extension) for TCGplayer. Picks with a marketplace sales channel skip orders already imported."
+      },
+      "reservationCatalogsHideListedCards": {
+        "name": "Hide listed cards from reservation catalogs",
+        "description": "Shop catalogs that take reservations stop showing copies tagged as listed on a marketplace (TCGplayer, Mana Pool and others), so a customer can't reserve a card that could sell online. Untagging a copy shows it again. Catalogs without reservations are unchanged. Checked for the catalog's organization."
       }
     }
   },

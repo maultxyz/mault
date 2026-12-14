@@ -1,0 +1,13 @@
+export const STOREFRONT_AUTH_TOKEN_ISSUER = "mault-storefront";
+export const STOREFRONT_AUTH_CODE_ISSUER = "mault-storefront-code";
+export const STOREFRONT_AUTH_KEY_INFO = "mault-storefront-auth-v1";
+export const STOREFRONT_AUTH_KEY_LENGTH_BYTES = 32;
+export const STOREFRONT_AUTH_USED_CODES_MAX_ENTRIES = 50_000;
+export const STOREFRONT_AUTH_CODES_PER_USER_PER_MINUTE = 20;
+export const STOREFRONT_AUTH_SESSIONS_PER_HOST_PER_MINUTE = 120;
+export const STOREFRONT_AUTH_RATE_LIMIT_WINDOW_MS = 60_000;
+export const STOREFRONT_AUTH_RATE_LIMIT_MAX_ENTRIES = 10_000;
+export const STOREFRONT_AUTH_SIGN_IN_AUDIT_ACTION = "orgProfile.storefrontSignIn";
+export const STOREFRONT_AUTH_UNAVAILABLE_MESSAGE = "Signing in on this shop isn't available.";
+export const STOREFRONT_AUTH_INVALID_CODE_MESSAGE = "This sign-in link has expired. Log in again.";
+export const STOREFRONT_AUTH_RATE_LIMITED_MESSAGE = "Too many sign-in attempts. Try again in a minute.";

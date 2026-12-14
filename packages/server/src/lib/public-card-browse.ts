@@ -61,6 +61,7 @@ function publicCardsWhere(scope: PublicCardBrowseScope, gameKey: string | null =
     ${scope.inventoryOnly ? sql`AND ${INVENTORY_CARD_FILTER}` : sql``}
     ${scope.hidesCardsReservedByOpenPicks ? sql`AND ${notHeldForPickingSql(scope.orgId, sql`cc.guid`)}` : sql``}
     ${scope.hidesCardsHeldByReservations ? sql`AND ${notHeldByCardReservationsSql(scope.orgId, sql`cc.id`)}` : sql``}
+    ${scope.hidesMarketplaceListedCards ? sql`AND cc.marketplace_listings = '{}'::jsonb` : sql``}
     ${gameKey ? sql`AND g.key = ${gameKey}` : sql``}`;
 }
 

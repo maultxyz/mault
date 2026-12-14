@@ -1135,6 +1135,18 @@
         "name": "Schalter für Daten und Speicher",
         "description": "Fügt der Admin-Seite App-Einstellungen (Desktop-Web) den Bereich Daten und Speicher hinzu. Dort schalten Admins Scanfotos, Scandiagnosen, Änderungsverlauf, Preisverlauf, Scanstatistiken oder wiederherstellbares Löschen für den ganzen Server aus, um Datenbankspeicher zu sparen. Solange dieses Flag aus ist, bleiben alle Bereiche an."
       },
+      "salesChannels": {
+        "name": "Verkaufskanäle",
+        "description": "Picklisten fragen, wo die Bestellung verkauft wurde (TCGplayer, Cardmarket, Mana Pool, eBay, Shopify, im Laden oder Sonstiges), und die Übersicht von Kaufen und Verkaufen zeigt die Verteilung der letzten 30 Tage: Umsatz und Anteil, Bestellungen und Ø Karte je Kanal (Web und App). Importierte TCGplayer-, Shopify- und Mana-Pool-Picklisten sowie Reservierungsabholungen werden automatisch zugeordnet; bestehende Picklisten wurden genauso nachgetragen. App-Versionen ohne das Feld legen weiter Picklisten ohne Kanal an."
+      },
+      "kioskCatalogs": {
+        "name": "Kiosk-Kataloge",
+        "description": "Fügt Shop-Katalogen mit Reservierungen einen Schalter Kiosk-Modus hinzu (Web und App). Ein Kiosk-Katalog blendet das Anmelden aus, ignoriert angemeldete Konten und speichert nichts auf dem Gerät: Jede Reservierung bekommt einen einmaligen Gastschlüssel, sodass sie auf diesem Gerät weder angezeigt noch storniert werden kann. Namen und Kontaktdaten der Kunden gehen weiterhin an den Laden. Wird für die Organisation des Katalogs geprüft."
+      },
+      "storefrontSignIn": {
+        "name": "Anmelden auf Shop-Domains",
+        "description": "Kunden können sich auf der Subdomain oder eigenen Domain einer Organisation anmelden, ohne sie zu verlassen. Sie bestätigen einmal in der Haupt-App, die dem Shop einen Einmalcode gibt (an diese Domain und den anfragenden Browser gebunden), den er gegen ein Kunden-Token für eine Stunde tauscht. Das Token gilt nur für Tauschangebote und Kartenreservierungen auf dieser Domain. Braucht orgDomains und IMPERSONATION_SECRET. Nach Organisation ausrollen: Das Flag wird für die Organisation des Shops geprüft, nicht für den Kunden."
+      },
       "orgDomains": {
         "name": "Profil-Domains",
         "description": "Fügt den Einstellungen der Profilseite (Web und App) einen Bereich Domains hinzu. Jede Organisation mit veröffentlichter Profilseite bekommt eine Adresse wie name.maultsorter.com; Business-Organisationen können außerdem ihre eigene Domain mit einem CNAME-Eintrag verbinden (nur gehostet, braucht ORG_DOMAINS_ROOT_HOSTNAME und für eigene Domains Cloudflare for SaaS). Subdomains und eigene Domains antworten nur für Organisationen, für die dieses Flag an ist; ein Rollout nur für Mitarbeitende zeigt öffentlich nichts."
@@ -1194,6 +1206,14 @@
       "unmatchedCardActions": {
         "name": "Aktionen für nicht erkannte Karten",
         "description": "Ein nicht erkannter Scan im Kartenraster der Sammlung oder in der Liste nicht erkannter Karten lässt sich per Rechtsklick oder langem Drücken bestimmen, auswählen, erneut prüfen oder entfernen, wie eine normale Karte. Funktioniert im Desktop-Web, im mobilen Web und in der mobilen App."
+      },
+      "marketplaceSync": {
+        "name": "Marktplatz-Abgleich",
+        "description": "Einstellungen > Marktplätze zeigt, was Mault auf jedem Marktplatz erledigt (Einstellen, Preisaktualisierungen, Bestellimport, Bestandsabgleich) und wann es zuletzt lief. Bestand abgleichen nimmt Exemplare von anderen Marktplätzen, wenn sie anderswo verkauft, für einen Pick, Tausch oder eine Reservierung zurückgelegt oder gelöscht werden: automatisch auf Mana Pool, als Checkliste (Web, App und Chrome-Erweiterung) für TCGplayer. Picks mit einem Marktplatz als Verkaufskanal überspringen bereits importierte Bestellungen."
+      },
+      "reservationCatalogsHideListedCards": {
+        "name": "Gelistete Karten in Reservierungskatalogen ausblenden",
+        "description": "Shop-Kataloge mit Reservierungen zeigen keine Exemplare mehr, die als auf einem Marktplatz gelistet markiert sind (TCGplayer, Mana Pool und andere), damit Kunden keine Karte reservieren, die online verkauft werden könnte. Wird die Markierung entfernt, erscheint das Exemplar wieder. Kataloge ohne Reservierungen bleiben unverändert. Wird für die Organisation des Katalogs geprüft."
       }
     }
   },

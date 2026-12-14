@@ -259,6 +259,8 @@ export interface StatTileProps {
   value: string;
   exactValue?: string;
   hint?: string;
+  secondaryHint?: string;
+  dotColor?: string;
   icon?: IconName;
   onPress?: () => void;
 }

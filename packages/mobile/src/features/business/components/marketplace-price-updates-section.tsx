@@ -72,7 +72,7 @@ export function MarketplacePriceUpdatesSection() {
     );
   }
   const marketplaces = data.counts.map((count) => ({ ...count, marketplace: marketplaceByKey(count.marketplace) }));
-  const hasUpdatableMarketplace = marketplaces.some((count) => count.marketplace?.updatesPricesFromMault);
+  const hasUpdatableMarketplace = marketplaces.some((count) => count.marketplace?.integration.priceUpdates === "automatic");
   const hiddenUpdateCount = data.totalUpdateCount - data.updates.length;
   return (
     <SettingsSection
@@ -83,7 +83,7 @@ export function MarketplacePriceUpdatesSection() {
         {marketplaces.map(({ marketplace, copyCount }) => (
           <AppText key={marketplace?.key} size="sm" tone="secondary">
             {t("business.overview.priceUpdates.marketplaceCount", { marketplace: marketplace?.name, count: copyCount })}
-            {marketplace && !marketplace.updatesPricesFromMault
+            {marketplace && marketplace.integration.priceUpdates !== "automatic"
               ? ` ${t("business.overview.priceUpdates.pricingToolHint", { marketplace: marketplace.name })}`
               : ""}
           </AppText>

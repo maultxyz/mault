@@ -33,13 +33,12 @@ import {
   quoteTradeOffer,
   searchTradeOfferCards,
 } from "../../lib/trade-offers";
-import { optionalVerifiedUserId } from "../../lib/optional-auth";
+import { requestGuestUserId } from "./guest-user";
 import { loadPublicLookingForCards } from "../../lib/looking-for-list";
 import { watchCustomerOrgInBackground } from "../../lib/customer-stream";
 import { sendCreatedTradeOfferStatusMessageInBackground } from "../../lib/customer-status-messages";
 import {
   findOrgMembership,
-  verifyHardwareClientToken,
   type AppEnv,
 } from "../../middleware/auth";
 
@@ -94,9 +93,9 @@ export function createPublicTradeOffersRoute(
       if (!link) return invalidLink(c);
       if (!link.allowsTradeOffers) return notTradeLink(c);
       const guestKeyHash = guestKeyHashFromHeader(c.req.header(SHARE_LINK_GUEST_KEY_HEADER));
-      if (!guestKeyHash) return c.json({ success: true, data: [] });
+      const guestUserId = await requestGuestUserId(c);
       const data = await db.transaction((tx) =>
-        listGuestTradeOffers(tx, link.scope, guestKeyHash),
+        listGuestTradeOffers(tx, link.scope, guestKeyHash, guestUserId),
       );
       return c.json({ success: true, data });
     })
@@ -115,10 +114,7 @@ export function createPublicTradeOffersRoute(
       if (link.requiresGuestContact && parsed.data.guestContact === "") {
         return c.json({ success: false, message: TRADE_OFFER_CONTACT_REQUIRED_MESSAGE }, 400);
       }
-      const guestUserId = await optionalVerifiedUserId(
-        c.req.header("Authorization"),
-        verifyHardwareClientToken,
-      );
+      const guestUserId = await requestGuestUserId(c);
       if (link.requiresGuestAccount && !guestUserId) {
         return c.json({ success: false, message: TRADE_OFFER_ACCOUNT_REQUIRED_MESSAGE }, 401);
       }

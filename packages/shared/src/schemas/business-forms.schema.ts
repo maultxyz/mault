@@ -1,3 +1,4 @@
+import { SALES_CHANNEL_KEYS } from "../constants/sales-channels.constant";
 import { z } from "zod";
 import {
   BUSINESS_PERMISSION_KEYS,
@@ -143,7 +144,13 @@ export const orderDecklistSchema = z.object({
     ),
 });
 
-export type OrderDecklistFormValues = z.infer<typeof orderDecklistSchema>;
+export const salesChannelFieldSchema = z.enum(SALES_CHANNEL_KEYS).nullable();
+
+export const orderDecklistWithChannelSchema = orderDecklistSchema.extend({
+  salesChannel: salesChannelFieldSchema,
+});
+
+export type OrderDecklistFormValues = z.infer<typeof orderDecklistWithChannelSchema>;
 
 export const priceMarkupPercentSchema = z
   .number({ message: formValidationMessage("percentageRequired") })
@@ -203,3 +210,9 @@ export const buyStartSchema = z
   });
 
 export type BuyStartFormValues = z.infer<typeof buyStartSchema>;
+
+export const marketplaceSettingsFormSchema = z.object({
+  syncsStock: z.record(z.string(), z.boolean()),
+});
+
+export type MarketplaceSettingsFormValues = z.infer<typeof marketplaceSettingsFormSchema>;

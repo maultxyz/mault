@@ -1,5 +1,5 @@
 import { useAuthSession } from "@/lib/auth";
-import { signInPathReturningTo } from "@/lib/auth-redirect";
+import { openPublicSignIn } from "@/features/public-cards/lib/public-sign-in";
 import { MY_RESERVATIONS_PATH, SENT_TRADES_PATH } from "@/lib/constants/trade-offers";
 import type { GuestAccountKind } from "@/lib/interfaces/public-cards";
 import { toast } from "@/lib/toast";
@@ -24,7 +24,7 @@ export function useGuestAccount(kind: GuestAccountKind, isAccountRequired: boole
     toast.info(t(`${kind}.account.sentLogInPrompt`), {
       action: {
         label: t("publicBrowse.logIn"),
-        onClick: () => navigate(signInPathReturningTo(ACCOUNT_PAGE_BY_KIND[kind])),
+        onClick: () => void openPublicSignIn(ACCOUNT_PAGE_BY_KIND[kind], navigate),
       },
     });
   }, [isPending, isSignedIn, kind, navigate, t]);

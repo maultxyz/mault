@@ -543,7 +543,10 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
           </div>
           <p className="text-xs text-foreground/70">
             {t("orders.subtitle", {
-              source: t(`orders.sources.${order.source}`),
+              source:
+                order.salesChannel === undefined
+                  ? t(`orders.sources.${order.source}`)
+                  : t(`salesChannels.names.${order.salesChannel ?? "notSet"}`),
               date: formatDateTime(order.createdAt),
             })}
           </p>

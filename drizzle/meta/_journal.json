@@ -1912,6 +1912,27 @@
       "when": 1797097437390,
       "tag": "0272_cultured_vindicator",
       "breakpoints": true
+    },
+    {
+      "idx": 273,
+      "version": "7",
+      "when": 1797182679483,
+      "tag": "0273_condemned_leper_queen",
+      "breakpoints": true
+    },
+    {
+      "idx": 274,
+      "version": "7",
+      "when": 1797183295567,
+      "tag": "0274_rapid_nextwave",
+      "breakpoints": true
+    },
+    {
+      "idx": 275,
+      "version": "7",
+      "when": 1797184413629,
+      "tag": "0275_brief_blue_shield",
+      "breakpoints": true
     }
   ]
 }

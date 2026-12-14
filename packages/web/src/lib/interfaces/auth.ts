@@ -51,3 +51,8 @@ export interface LocalSessionSnapshot {
   data: { user: LocalSessionUser } | null;
   isPending: boolean;
 }
+
+export interface StorefrontSessionSnapshot {
+  data: { user: { id: string; name: string | null; email: string; role?: null } } | null;
+  isPending: boolean;
+}

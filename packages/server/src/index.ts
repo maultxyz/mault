@@ -13,6 +13,9 @@ import { setPiScanApi } from "./lib/pi-scan/api";
 import { localPiScanApi } from "./lib/pi-scan/local-api";
 import { priceUnpricedCardsSoon } from "./lib/new-card-pricing";
 import { onCollectionCardsChanged } from "./lib/session-stream";
+import { scheduleMarketplaceStockSync } from "./lib/marketplace-sync/stock-sync";
+import { MARKETPLACE_STOCK_SYNC_WRITE_PATHS } from "./lib/constants/marketplace-sync";
+import { syncMarketplaceStockAfterWrites } from "./middleware/marketplace-stock-sync";
 import { BLOCKED_GUESTS_PATH, PI_HOSTS_PATH, PI_LINK_DEVICE_PATH } from "@magic-vault/shared";
 import { piUpdateRouter } from "./routes/pi-update";
 import { createPiSerialRouter, createPiSorterRouter } from "./routes/pi-serial";
@@ -80,6 +83,7 @@ import { gamesRouter } from "./routes/games";
 import { impersonationRouter } from "./routes/impersonation";
 import { localAuthRouter } from "./routes/local-auth";
 import { meRouter } from "./routes/me";
+import { storefrontAuthRouter } from "./routes/storefront-auth";
 import { notificationsRouter } from "./routes/notifications";
 import { orgSettingsRouter } from "./routes/org-settings";
 import { orgDomainsRouter } from "./routes/org-domains";
@@ -167,6 +171,7 @@ if (process.env.AUTH_PROVIDER === "local") {
 
 app.route("/bot", botRouter);
 app.route("/me", meRouter);
+app.route("/storefront-auth", storefrontAuthRouter);
 app.route("/cards", cardRouter);
 app.route("/bins", sortBinsRouter);
 app.route("/preset-workflows", presetWorkflowsRouter);
@@ -194,6 +199,7 @@ app.route("/looking-for-list", lookingForListRouter);
 app.route("/sounds", soundsRouter);
 app.route("/led-rules", ledRulesRouter);
 app.route("/storage-locations", storageLocationsRouter);
+for (const path of MARKETPLACE_STOCK_SYNC_WRITE_PATHS) app.use(path, syncMarketplaceStockAfterWrites);
 app.route("/integrations", integrationsRouter);
 app.route("/manapool", manapoolRouter);
 app.route("/api-keys", apiKeysRouter);
@@ -250,6 +256,9 @@ startStatsSyncSchedule();
 startPiHostMachineStatusPublisher();
 setPiScanApi(localPiScanApi);
 onCollectionCardsChanged(priceUnpricedCardsSoon);
+onCollectionCardsChanged((orgId, cause) => {
+  if (!cause.isScanSave) scheduleMarketplaceStockSync(orgId);
+});
 
 const server = serve(
   { fetch: app.fetch, port: API_PORT, hostname: getApiHost() },

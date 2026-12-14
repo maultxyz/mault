@@ -1,3 +1,4 @@
+import { useAccountGuestDetails } from "@/features/public-cards/api/use-account-guest-details";
 import { MissingPrice } from "@/components/missing-price";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
@@ -98,6 +99,7 @@ export function TradeOfferPage({
       ...restoredDraft?.values,
     },
   });
+  useAccountGuestDetails(form);
   const keepDraftForSignIn = () =>
     saveTradeOfferDraft(link.token, { wanted, offered, values: form.getValues() });
   const { errors, isSubmitting } = form.formState;

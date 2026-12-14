@@ -16,6 +16,10 @@ import {
   apiTcgplayerListingListSchema,
   apiTcgplayerListingsQuerySchema,
   apiTcgplayerRecentlyListedSchema,
+  apiMarketplaceStockRemovalListSchema,
+  apiMarketplaceStockRemovalsQuerySchema,
+  apiMarketplaceStockRemovedBodySchema,
+  apiMarketplaceStockRemovedResultSchema,
 } from "../schemas/public-api.schema";
 
 export const PUBLIC_API_TITLE = "Mault API";
@@ -160,5 +164,29 @@ export const PUBLIC_API_ENDPOINTS = [
     description:
       "Copies marked as sent to TCGplayer in the last 24 hours, for staying under TCGplayer's daily listing limit. Copies deleted since (e.g. sold) aren't counted. Needs business tools.",
     response: apiTcgplayerRecentlyListedSchema,
+  },
+  {
+    operationId: "listMarketplaceStockRemovals",
+    scope: "read",
+    method: "get",
+    path: "/v1/marketplace-stock-removals",
+    tag: "Marketplaces",
+    summary: "List copies to take off a marketplace",
+    description:
+      "Copies that were listed on the marketplace and then sold elsewhere, removed or set aside, grouped by card, condition, finish and language. Only filled while stock sync is on for that marketplace. Needs business tools.",
+    query: apiMarketplaceStockRemovalsQuerySchema,
+    response: apiMarketplaceStockRemovalListSchema,
+  },
+  {
+    operationId: "markMarketplaceStockRemoved",
+    scope: "read_write",
+    method: "post",
+    path: "/v1/marketplace-stock-removals/removed",
+    tag: "Marketplaces",
+    summary: "Mark copies as taken off a marketplace",
+    description:
+      "Clears removals from the list once their quantity was lowered on the marketplace. Needs a read and write key.",
+    body: apiMarketplaceStockRemovedBodySchema,
+    response: apiMarketplaceStockRemovedResultSchema,
   },
 ] as const satisfies readonly PublicApiEndpoint[];

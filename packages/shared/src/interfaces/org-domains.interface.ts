@@ -64,4 +64,5 @@ export interface OrgStorefrontHost {
   name: string;
   handle: string | null;
   shopCatalogGuid: string | null;
+  supportsSignIn?: boolean;
 }

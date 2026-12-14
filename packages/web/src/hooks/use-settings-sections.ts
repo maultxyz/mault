@@ -8,6 +8,7 @@ export function useSettingsSections() {
   const enabledFeatureFlags = {
     ledRules: useFeatureFlag("ledRules"),
     lookingForList: useFeatureFlag("lookingForList"),
+    marketplaceSync: useFeatureFlag("marketplaceSync"),
   };
   return SETTINGS_SECTIONS.filter(
     (section) =>

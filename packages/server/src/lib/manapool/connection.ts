@@ -1,5 +1,6 @@
 import {
   MANAPOOL_ERROR_CODES,
+  MANAPOOL_MARKETPLACE_KEY,
   type ManapoolConnectionStatus,
   type ManapoolErrorCode,
 } from "@magic-vault/shared";
@@ -12,6 +13,7 @@ import {
   MANAPOOL_ORDERS_SCOPE,
 } from "../constants/manapool";
 import type { ManapoolOAuthConfig, ManapoolTokens } from "../interfaces/manapool";
+import { recordMarketplaceActivity } from "../marketplace-sync/org-marketplaces";
 import { ManapoolRequestError } from "./client";
 import { manapoolOAuthConfig, refreshManapoolTokens, revokeManapoolRefreshToken } from "./oauth";
 
@@ -158,6 +160,7 @@ export async function recordManapoolUpload(
       ...(uploadedCopyCount > 0 ? { lastUploadedAt: new Date() } : {}),
     })
     .where(eq(manapoolConnections.orgId, orgId));
+  await recordMarketplaceActivity(db, orgId, MANAPOOL_MARKETPLACE_KEY, "listing", errorCode);
 }
 
 export async function hasManapoolConnection(orgId: string): Promise<boolean> {

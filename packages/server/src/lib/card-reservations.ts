@@ -21,6 +21,7 @@ import {
   type PublicCardReservations,
 } from "@magic-vault/shared";
 import { randomUUID } from "node:crypto";
+import { RESERVATION_PICK_SALES_CHANNEL } from "@magic-vault/shared";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Transaction } from "../db";
 import {
@@ -66,6 +67,7 @@ import { loadCardSellPrices } from "./card-pricing";
 import { findPublicCardRowIds } from "./public-card-browse";
 import { lockOrgCardHolds } from "./card-reservation-sql";
 import { integerArraySql, uuidArraySql } from "./sql-arrays";
+import { ownedByGuestSql } from "./guest-keys";
 import { isBlockedGuest, loadBlockedGuests } from "./guest-moderation";
 import { loadCurrentWantedCards, storedCardPrice } from "./trade-offers";
 
@@ -212,6 +214,7 @@ export async function createCardReservations(
   }
   if (
     !input.guestUserId &&
+    !input.catalog.isKiosk &&
     ((recentForOrg?.recentAnonymous ?? 0) + scanIds.length > CARD_RESERVATIONS_ANONYMOUS_PER_ORG_HOURLY_MAX ||
       (recentForOrg?.activeAnonymous ?? 0) + scanIds.length > CARD_RESERVATIONS_ACTIVE_ANONYMOUS_PER_ORG_MAX)
   ) {
@@ -287,6 +290,7 @@ export async function listPublicCardReservations(
   tx: Transaction,
   catalog: ShopCatalogClaims,
   guestKeyHash: string | null,
+  guestUserId: string | null,
 ): Promise<PublicCardReservations> {
   await settleCardReservations(tx, catalog.orgId);
   const queues = cardReservationQueuesByCard(await loadActiveCardReservationRows(tx, catalog.orgId));
@@ -304,7 +308,8 @@ export async function listPublicCardReservations(
                 OR ${collectionCards.locationId} = ANY(${integerArraySql(catalog.storageLocationIds)}))`,
             ),
           );
-  const mineRows = guestKeyHash
+  const ownedByGuest = ownedByGuestSql(cardReservations, guestKeyHash, guestUserId);
+  const mineRows = ownedByGuest
     ? await tx
         .select({ reservation: cardReservations, scanId: collectionCards.guid })
         .from(cardReservations)
@@ -313,7 +318,7 @@ export async function listPublicCardReservations(
           and(
             eq(cardReservations.orgId, catalog.orgId),
             eq(cardReservations.shopCatalogId, catalog.catalogId),
-            eq(cardReservations.guestKeyHash, guestKeyHash),
+            ownedByGuest,
           ),
         )
         .orderBy(desc(cardReservations.createdAt), desc(cardReservations.id))
@@ -339,6 +344,8 @@ export async function cancelGuestCardReservation(
   tx: Transaction,
   input: CancelGuestCardReservationInput,
 ): Promise<boolean> {
+  const ownedByGuest = ownedByGuestSql(cardReservations, input.guestKeyHash, input.guestUserId);
+  if (!ownedByGuest) return false;
   await lockOrgCardHolds(tx, input.orgId);
   const now = new Date();
   const cancelled = await tx
@@ -348,7 +355,7 @@ export async function cancelGuestCardReservation(
       and(
         isActiveReservation(input.orgId),
         selectedReservationSql(input.selection),
-        eq(cardReservations.guestKeyHash, input.guestKeyHash),
+        ownedByGuest,
       ),
     )
     .returning({ id: cardReservations.id });
@@ -713,7 +720,14 @@ export async function createCardReservationPick(
   }));
   const [created] = await tx
     .insert(fulfilmentOrders)
-    .values({ orgId, name: input.name, source: "generic", lines, createdByUserId: input.userId })
+    .values({
+      orgId,
+      name: input.name,
+      source: "generic",
+      salesChannel: RESERVATION_PICK_SALES_CHANNEL,
+      lines,
+      createdByUserId: input.userId,
+    })
     .returning({ id: fulfilmentOrders.id, guid: fulfilmentOrders.guid });
   await tx
     .update(cardReservations)
@@ -754,6 +768,19 @@ export async function markReservedCardsReadyForPickup(
     RETURNING cc.guid::text AS scan_id
   `);
   return new Set((result.rows as { scan_id: string }[]).map((row) => row.scan_id));
+}
+
+export async function scanIdsOfReservationPick(
+  tx: Transaction,
+  orgId: string,
+  orderId: number,
+): Promise<Set<string>> {
+  const rows = await tx
+    .select({ scanId: collectionCards.guid })
+    .from(cardReservations)
+    .innerJoin(collectionCards, eq(collectionCards.id, cardReservations.collectionCardId))
+    .where(and(eq(cardReservations.orgId, orgId), eq(cardReservations.fulfilmentOrderId, orderId)));
+  return new Set(rows.flatMap((row) => (row.scanId ? [row.scanId] : [])));
 }
 
 export async function unlinkCardReservationPick(

@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 export interface CardReservationsContextValue {
   holdDays: number;
   requiresAccount: boolean;
+  isKiosk: boolean;
   cart: PublicCard[];
   isInCart: (scanId: string) => boolean;
   toggleInCart: (entry: PublicCard) => void;
@@ -30,6 +31,7 @@ export interface CardReservationsProviderProps {
   source: PublicCardsSource;
   holdDays: number;
   requiresAccount: boolean;
+  isKiosk: boolean;
   onOpenComposer: () => void;
   children: ReactNode;
 }
@@ -150,4 +152,13 @@ export interface GuestReservationRequestHeaderProps {
 export interface ReservationRequestsTraySectionProps {
   groups: CardReservationRequestGroup[];
   onNavigate: () => void;
+}
+
+export interface ReservationCartCardProps {
+  entry: PublicCard;
+  queueLength: number;
+  holdDays: number;
+  price: number | null;
+  showsPrices: boolean;
+  onRemove: () => void;
 }

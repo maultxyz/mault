@@ -8,6 +8,7 @@ import {
 import { Hono } from "hono";
 import { ORG_STOREFRONT_RATE_LIMIT_KEY_PREFIX } from "../../lib/constants/org-domains";
 import { resolveOrgStorefront } from "../../lib/org-domains";
+import { findStorefrontSignInOrgId } from "../../lib/storefront-auth";
 import { rejectWhenShareLinkRateLimited } from "../../lib/share-link-rate-limit";
 import type { AppEnv } from "../../middleware/auth";
 
@@ -27,6 +28,7 @@ export const publicOrgStorefrontRoute = new Hono<AppEnv>().get("/org-storefront"
       name: storefront.name,
       handle: storefront.handle,
       shopCatalogGuid: storefront.shopCatalogGuid,
+      ...((await findStorefrontSignInOrgId(host)) ? { supportsSignIn: true } : {}),
     },
   };
   return c.json(result);

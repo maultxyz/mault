@@ -18,6 +18,7 @@ import {
   BusinessInventoryValueChart,
   BusinessSalesChart,
 } from "@/features/business/components/business-overview-charts";
+import { BusinessSalesChannelMix } from "@/features/business/components/business-sales-channel-mix";
 import { BusinessOverviewOpenWork } from "@/features/business/components/business-overview-open-work";
 import { BusinessOverviewRow } from "@/features/business/components/business-overview-row";
 import { BusinessOverviewSetup } from "@/features/business/components/business-overview-setup";
@@ -252,6 +253,7 @@ function BusinessOverviewBody({ overview }: BusinessOverviewBodyProps) {
             tiles={salesTiles}
           />
           <BusinessSalesChart sales={sales} />
+          {overview.salesChannels && <BusinessSalesChannelMix channels={overview.salesChannels} />}
         </div>
 
         {stockTiles.length > 0 && (

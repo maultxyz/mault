@@ -14,6 +14,8 @@ import type {
 } from "../interfaces/card-export.interface";
 import type { CardCondition } from "../interfaces/card-condition.interface";
 import type { PlayingCardWithDistance } from "../interfaces/card.interface";
+import type { CardStorageLocation } from "../interfaces/storage-locations.interface";
+import { storageSlotParts } from "../storage-slot";
 
 export function supportsGame(
   adapter: ExportAdapter,
@@ -46,6 +48,14 @@ export function purchasePrice(card: PlayingCardWithDistance, isFoil: boolean) {
   return price != null ? price.toFixed(2) : "";
 }
 
+export function storageStackLabel(
+  location: CardStorageLocation | undefined,
+): string {
+  if (!location) return "";
+  const parts = storageSlotParts(location.position, location.batchSize);
+  return parts ? `${location.name} #${parts.batch}` : location.name;
+}
+
 export function exportEntryKey(
   entry: Pick<GroupedEntry, "isFoil" | "foilType" | "stamp" | "condition" | "language"> & {
     card: Pick<PlayingCardWithDistance, "id">;
@@ -58,6 +68,7 @@ export function groupExportCards(
   cards: ExportableCard[],
   groupBy: GroupBy,
   combineDuplicates: boolean,
+  splitByStorageStack = false,
 ): GroupedEntry[] {
   if (!combineDuplicates)
     return cards.map((entry) => ({
@@ -69,13 +80,15 @@ export function groupExportCards(
       condition: toCardCondition(entry.condition),
       language: scanLanguage(entry),
       binNumber: entry.binNumber,
+      storageStack: storageStackLabel(entry.storageLocation),
     }));
   const grouped = new Map<string, GroupedEntry>();
   for (const entry of cards) {
     const isFoil = !!entry.isFoil;
     const condition = toCardCondition(entry.condition);
     const language = scanLanguage(entry);
-    const key =
+    const storageStack = storageStackLabel(entry.storageLocation);
+    const cardKey =
       groupBy === "card-foil"
         ? exportEntryKey({
             card: entry.card,
@@ -86,6 +99,7 @@ export function groupExportCards(
             language,
           })
         : `${entry.card.id}:${entry.stamp ?? ""}:${condition}:${language}`;
+    const key = splitByStorageStack ? `${cardKey}:${storageStack}` : cardKey;
     const existing = grouped.get(key);
     if (existing) existing.quantity++;
     else
@@ -97,6 +111,7 @@ export function groupExportCards(
         stamp: entry.stamp,
         condition,
         language,
+        storageStack,
       });
   }
   return Array.from(grouped.values());
@@ -137,7 +152,12 @@ export function buildExportCsv(
     ? groupExportCards(oldestScanFirst(cards), adapter.groupBy, false)
     : mergeEntriesByRowKey(
         adapter,
-        groupExportCards(cards, adapter.groupBy, combineDuplicates),
+        groupExportCards(
+          cards,
+          adapter.groupBy,
+          combineDuplicates,
+          adapter.splitsRowsByStorageStack,
+        ),
         ctx,
       );
   return [

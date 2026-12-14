@@ -2968,6 +2968,10 @@
       "lookingFor": {
         "title": "Liste de recherche",
         "description": "Les cartes que vous recherchez, visibles sur vos liens d'échange et catalogues boutique"
+      },
+      "marketplaces": {
+        "title": "Places de marché",
+        "description": "Ce que Mault fait sur chaque place de marché, et synchro du stock"
       }
     },
     "appearance": {
@@ -3683,6 +3687,8 @@
       "reservationsOn": "Accepte les réservations",
       "reservationsRequireAccount": "Exiger un compte pour réserver",
       "reservationsRequireAccountDescription": "Seuls les clients connectés peuvent réserver des cartes. Ils reçoivent des mises à jour et voient leurs réservations sur tous leurs appareils.",
+      "isKiosk": "Mode borne",
+      "isKioskDescription": "Pour une tablette ou un ordinateur dans ta boutique. Les clients réservent en tant qu'invités et ne peuvent pas se connecter. Rien n'est gardé sur l'appareil, donc le client suivant repart de zéro et ne peut ni voir ni annuler les réservations précédentes.",
       "detailsHeading": "Détails",
       "visibilityHeading": "Qui peut le voir",
       "reservationsHeading": "Réservations",
@@ -4187,6 +4193,65 @@
         "persist": "Enregistrer le scan",
         "pauseOrRefresh": "Pause / actualisation des paramètres"
       }
+    },
+    "marketplaces": {
+      "unavailable": "Les places de marché demandent un forfait avec les outils d'achat et de vente, et l'autorisation de voir les commandes ou les réglages.",
+      "managersOnly": "Seuls les propriétaires et les admins peuvent modifier ces réglages.",
+      "errors": {
+        "notAllowed": "Seuls les propriétaires et les admins peuvent modifier ces réglages.",
+        "unknownMarketplace": "Cette place de marché n'est pas disponible pour ton organisation."
+      },
+      "description": "Ce que Mault fait sur {{marketplace}}, et quand ça a tourné pour la dernière fois.",
+      "linked": "Lié",
+      "notLinked": "Non lié",
+      "activities": {
+        "listing": "Mise en vente",
+        "priceUpdates": "Mises à jour des prix",
+        "orderImport": "Import des commandes",
+        "stockSync": "Synchro du stock"
+      },
+      "methods": {
+        "automatic": "Automatique",
+        "chromeExtension": "Extension Chrome",
+        "fileImport": "Import du fichier de commandes sur le web",
+        "byHand": "Liste ici et dans l'extension Chrome"
+      },
+      "lastSucceeded": "Fait le {{date}}",
+      "lastFailed": "Échec le {{date}}",
+      "neverRan": "Pas encore lancé",
+      "syncStock": "Garder le stock aligné",
+      "syncStockDescriptions": {
+        "automatic": "Quand un exemplaire en vente sur {{marketplace}} est vendu ailleurs, mis de côté pour un pick, un échange ou une réservation, ou supprimé, Mault baisse sa quantité sur {{marketplace}}.",
+        "checklist": "Quand un exemplaire en vente sur {{marketplace}} est vendu ailleurs, mis de côté pour un pick, un échange ou une réservation, ou supprimé, Mault l'ajoute à une liste d'exemplaires à retirer de {{marketplace}}. L'extension Chrome affiche la même liste."
+      },
+      "pending_one": "{{count}} exemplaire attend d'être retiré de {{marketplace}}.",
+      "pending_other": "{{count}} exemplaires attendent d'être retirés de {{marketplace}}.",
+      "nothingPending": "Rien n'attend d'être retiré de {{marketplace}}.",
+      "sendNow": "Envoyer maintenant",
+      "sent_one": "{{count}} exemplaire retiré de {{marketplace}}.",
+      "sent_other": "{{count}} exemplaires retirés de {{marketplace}}.",
+      "sendFailed": "Impossible de joindre {{marketplace}}. Mault réessaie après le prochain changement.",
+      "cancel": "Annuler",
+      "removals": {
+        "loadFailed": "Impossible de charger les exemplaires à retirer.",
+        "empty": "Rien à retirer de {{marketplace}}. Les exemplaires apparaissent ici quand ils sont vendus ailleurs ou mis de côté.",
+        "heading": "Retire-les de {{marketplace}}",
+        "open": "Ouvrir sur {{marketplace}}",
+        "markRemoved": "Marquer comme retiré",
+        "markAllRemoved": "Tout marquer comme retiré",
+        "markedRemoved_one": "{{count}} exemplaire marqué comme retiré.",
+        "markedRemoved_other": "{{count}} exemplaires marqués comme retirés.",
+        "markFailed": "Impossible de marquer ces exemplaires comme retirés.",
+        "foil": "Foil",
+        "quantity_one": "Retirer {{count}}",
+        "quantity_other": "Retirer {{count}}",
+        "more": "Affiche les {{shown}} plus anciens sur {{total}} exemplaires.",
+        "reasons": {
+          "removed": "Vendu ou supprimé",
+          "held": "Mis de côté"
+        },
+        "actionsHint": "Affiche les options pour ces exemplaires"
+      }
     }
   },
   "binCorrection": {
@@ -4432,7 +4497,8 @@
     "organizationIdInvalid": "Saisissez un identifiant d'organisation (lettres, chiffres, - ou _, au moins 8 caractères).",
     "piPairingCodeInvalid": "Saisissez le code à 8 caractères affiché par le Pi.",
     "pricingInputsRequired": "Choisissez un prix de départ.",
-    "rangeInvalid": "Cette valeur doit être au moins égale à la valeur basse."
+    "rangeInvalid": "Cette valeur doit être au moins égale à la valeur basse.",
+    "salesChannelRequired": "Choisis où cette commande a été vendue."
   },
   "cardTags": {
     "title": "Étiquettes",
@@ -6572,6 +6638,34 @@
       "trayMessage_one": "{{count}} carte en vente a besoin d'un nouveau prix",
       "trayMessage_other": "{{count}} cartes en vente ont besoin d'un nouveau prix",
       "trayReview": "Voir"
+    },
+    "salesChannels": {
+      "label": "Canal de vente",
+      "hint": "Où cette commande a été vendue, pour que l'aperçu montre d'où viennent tes ventes.",
+      "choose": "Choisir un canal",
+      "change": "Changer le canal de vente",
+      "changed": "Canal de vente modifié",
+      "names": {
+        "tcgplayer": "TCGplayer",
+        "cardmarket": "Cardmarket",
+        "manapool": "Mana Pool",
+        "ebay": "eBay",
+        "shopify": "Shopify",
+        "inStore": "En boutique",
+        "other": "Autre",
+        "notSet": "Non indiqué"
+      },
+      "mix": {
+        "title": "Canaux de vente",
+        "description": "Cartes vendues ces {{days}} derniers jours, selon le canal de leur liste de préparation.",
+        "emptyTitle": "Aucune vente pour l'instant",
+        "emptyDescription": "Termine des listes de préparation pour voir d'où viennent tes ventes.",
+        "orderCount_one": "{{count}} commande",
+        "orderCount_other": "{{count}} commandes",
+        "averageCardValue": "Carte moy. {{value}}",
+        "shareOfSales": "{{percent}} % des ventes",
+        "shareOfCards": "{{percent}} % des cartes vendues"
+      }
     }
   },
   "machines": {

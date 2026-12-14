@@ -31,6 +31,7 @@ import type {
 } from "./interfaces/in-person-trades";
 import { inventoryCardSql } from "./inventory-sql";
 import { notHeldForPickingSql } from "./order-reservations";
+import { lockOrgCardHolds, notHeldByCardReservationsSql } from "./card-reservation-sql";
 import { loadOrgPricing } from "./price-source";
 import { toSavedCardSnapshots } from "./saved-cards";
 import { uuidArraySql } from "./sql-arrays";
@@ -51,6 +52,7 @@ async function loadGivenStoredCards(tx: Transaction, orgId: string, scanIds: str
       eq(collections.isDeleted, false),
       inventoryCardSql(),
       notHeldForPickingSql(orgId, sql`${collectionCards.guid}`),
+      notHeldByCardReservationsSql(orgId, sql`${collectionCards.id}`),
     ),
   );
   return { rows, stored: await toStoredCards(rows, false), uniqueScanIds };
@@ -219,6 +221,7 @@ export async function recordInPersonTrade(
   const collection = await findReceiveCollection(tx, orgId, request.receiveCollectionGuid);
   if (request.received.length > 0 && !collection) return { status: "collection-not-found" };
 
+  if (request.givenScanIds.length > 0) await lockOrgCardHolds(tx, orgId);
   const given = await loadGivenStoredCards(tx, orgId, request.givenScanIds);
   if (given.rows.length !== given.uniqueScanIds.length) return { status: "given-not-found" };
   const givenCards: TradeOfferWantedCard[] = given.stored.map((entry, index) => ({
