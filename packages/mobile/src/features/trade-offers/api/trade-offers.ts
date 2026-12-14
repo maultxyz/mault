@@ -1,4 +1,4 @@
-import type { Result, TradeOffer, TradeOfferPickResult } from "@magic-vault/shared";
+import type { Result, TradeOffer, TradeOfferAcceptResult, TradeOfferPickResult } from "@magic-vault/shared";
 import { queryOptions } from "@tanstack/react-query";
 import { apiGet, apiPost, unwrap } from "@/lib/api/client";
 import { QUERY_STALE_MS } from "@/lib/constants/query";
@@ -21,9 +21,12 @@ export const tradeOffersQueryOptions = (orgId: string | null) =>
     staleTime: QUERY_STALE_MS,
   });
 
-export function acceptTradeOfferWithPickList(guid: string): Promise<unknown> {
+export function acceptTradeOfferWithPickList(guid: string, pickName: string): Promise<TradeOfferAcceptResult> {
   return unwrap(
-    apiPost<Result<unknown>>(`/api/trade-offers/${guid}/accept`, { removeWantedCardsWhenPicked: true }),
+    apiPost<Result<TradeOfferAcceptResult>>(`/api/trade-offers/${guid}/accept`, {
+      removeWantedCardsWhenPicked: true,
+      pickName,
+    }),
   );
 }
 

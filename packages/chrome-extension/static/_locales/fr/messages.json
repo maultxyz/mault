@@ -63,7 +63,7 @@
     "message": "Mettre à jour les prix modifiés"
   },
   "mode_changedPrices_hint": {
-    "message": "Seulement les cartes en vente dont le prix Mault a changé depuis la dernière synchronisation. Les quantités ne changent pas."
+    "message": "Seulement les cartes en vente dont le prix de vente a changé depuis la dernière synchronisation. Les quantités ne changent pas."
   },
   "loading": {
     "message": "Vérification de votre stock…"

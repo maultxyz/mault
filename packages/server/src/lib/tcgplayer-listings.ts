@@ -79,12 +79,6 @@ export function addCopyToTcgplayerListing(listing: TcgplayerListingDraft, copy: 
   if (copy.isListed) {
     listing.listed_card_ids.push(copy.scanId);
     listing.listedSentPrices.add(copy.sentPrice);
-    if (
-      copy.price != null &&
-      (copy.sentPrice == null || priceInCents(copy.sentPrice) !== priceInCents(copy.price))
-    ) {
-      listing.needs_price_update = true;
-    }
   } else {
     listing.unlisted_quantity += 1;
     listing.unlisted_card_ids.push(copy.scanId);
@@ -101,8 +95,14 @@ export function finishTcgplayerListing({
   ...listing
 }: TcgplayerListingDraft): TcgplayerListing {
   const [onlySentPrice] = listedSentPrices;
+  const sendsPrice = listing.price;
   return {
     ...listing,
+    needs_price_update:
+      sendsPrice != null &&
+      [...listedSentPrices].some(
+        (sentPrice) => sentPrice == null || priceInCents(sentPrice) !== priceInCents(sendsPrice),
+      ),
     has_mixed_prices: prices.size > 1,
     sent_price: listedSentPrices.size === 1 && onlySentPrice != null ? onlySentPrice : null,
   };

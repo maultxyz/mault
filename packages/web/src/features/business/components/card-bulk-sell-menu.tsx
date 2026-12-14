@@ -28,11 +28,11 @@ import { useTranslation } from "react-i18next";
 function CardBulkSellMenuForBusiness({ scanIds, buttonClassName, onMarkReadyToList }: CardBulkSellMenuProps) {
   const { t } = useTranslation("business");
   const { t: tCards } = useTranslation("cards");
-  const { access, settings } = useBusinessAccess();
+  const { access } = useBusinessAccess();
   const manapool = useManapoolActions();
   const isMobile = useIsMobile();
   const [isSetPricesOpen, setIsSetPricesOpen] = useState(false);
-  const setPricesTabs = setPricesTabsFor(access, !isMobile && (settings?.sell.rules.length ?? 0) > 0);
+  const setPricesTabs = setPricesTabsFor(access, !isMobile);
   const isManapoolBusy = manapool.upload.isPending || manapool.remove.isPending;
   if (setPricesTabs.length === 0 && !onMarkReadyToList && !manapool.canUpload) return null;
   return (

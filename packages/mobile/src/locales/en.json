@@ -156,9 +156,9 @@
     "deleteFailed": "Couldn't delete the collection",
     "actions": "Collection actions",
     "cancel": "Cancel",
-    "shareLink": "Share live view link",
-    "shareLinkWithCount_one": "Share live view link ({{count}} active)",
-    "shareLinkWithCount_other": "Share live view link ({{count}} active)",
+    "shareLink": "Share view link",
+    "shareLinkWithCount_one": "Share view link ({{count}} active)",
+    "shareLinkWithCount_other": "Share view link ({{count}} active)",
     "scanTarget": "Scanning here",
     "scanInto": "Scan into this collection",
     "scan": "Scan",
@@ -209,7 +209,7 @@
     }
   },
   "shareLink": {
-    "collectionTitle": "Share live view",
+    "collectionTitle": "Share view link",
     "collectionDescription": "Anyone with this link or QR code can watch this collection's scanning session without logging in. They can't change anything.",
     "storageTitle": "Share storage location",
     "storageDescription": "Anyone with this link or QR code can see the cards in this location without logging in. They can't change anything.",
@@ -221,8 +221,8 @@
     "durationDays_one": "{{count}} day",
     "durationDays_other": "{{count}} days",
     "tradeLengthNote": "Trade links last {{duration}}.",
-    "monitorShortLengthNote": "Your plan includes monitor links that last {{duration}}. Higher plans include links that last up to {{longestDuration}}.",
-    "monitorShortLengthChoicesNote": "Your plan includes monitor links that last up to {{duration}}. Higher plans include links that last up to {{longestDuration}}.",
+    "monitorShortLengthNote": "Your plan includes view links that last {{duration}}. Higher plans include links that last up to {{longestDuration}}.",
+    "monitorShortLengthChoicesNote": "Your plan includes view links that last up to {{duration}}. Higher plans include links that last up to {{longestDuration}}.",
     "create": "Create link",
     "created": "Link created. The QR code and Share button are below.",
     "createFailed": "Couldn't create a share link.",
@@ -296,7 +296,7 @@
     "scansHidden": "Scanned photos hidden",
     "clicks_one": "{{count}} click",
     "clicks_other": "{{count}} clicks",
-    "monitorLinkTitle": "Monitor link",
+    "monitorLinkTitle": "View link",
     "tradeLinkTitle": "Trade link",
     "copy": "Copy link",
     "copied": "Copied",
@@ -1114,7 +1114,7 @@
       "openHint": "Choose the collection and where scanned cards go",
       "collection": "Collection",
       "destination": "Destination",
-      "buy": "Buy",
+      "buy": "Intake",
       "removalQueue": "Removal queue",
       "removalBin": "Removed cards go to"
     },
@@ -1516,8 +1516,8 @@
       "minMatch": "Minimum match",
       "minMatchAny": "Any",
       "minMatchValue": "{{percent}}% or better",
-      "buy": "Buy",
-      "onlyThisBuy": "Only this buy",
+      "buy": "Intake",
+      "onlyThisBuy": "Only this intake",
       "colors": "Colors",
       "rarity": "Rarity",
       "foil": "Foil",
@@ -1714,8 +1714,8 @@
     "pricing": {
       "title": "Pricing",
       "market": "Market price",
-      "sell": "Listed price",
-      "cost": "Paid ({{currency}})",
+      "sell": "Sell price",
+      "cost": "Cost ({{currency}})",
       "intakeOffer": "Intake offer ({{currency}})",
       "intake": {
         "title": "Intake",
@@ -3165,7 +3165,7 @@
           "apiAccess": "API access",
           "businessTools": "Buy and sell",
           "reviewAutoCheck": "Review auto-check",
-          "longShareLinks": "Monitor links up to 30 days"
+          "longShareLinks": "View links up to 30 days"
         },
         "unlimited": "Unlimited",
         "included": "Included",
@@ -3598,8 +3598,8 @@
         "heading": "Member permissions",
         "description": "What members can do. Owners and admins can always do everything.",
         "viewCosts": {
-          "label": "See buy prices and costs",
-          "description": "Offers, cost basis and margins."
+          "label": "See intake offers and costs",
+          "description": "Offers, costs and margins."
         },
         "acceptIntake": {
           "label": "Finish or cancel intakes",
@@ -3685,13 +3685,17 @@
       "reservationHoldDays_other": "{{count}} days",
       "reservationHoldDescription": "After this, the reservation runs out and the next person in line gets the card.",
       "reservationsOn": "Takes reservations",
+      "tradeOffersOn": "Takes trade offers",
       "reservationsRequireAccount": "Require an account to reserve",
       "reservationsRequireAccountDescription": "Only customers who log in can reserve cards. They get updates and see their reservations on any device.",
       "isKiosk": "Kiosk mode",
       "isKioskDescription": "For a tablet or computer in your store. Customers reserve as guests and can't log in. Nothing is kept on the device, so the next customer starts fresh and can't see or cancel earlier reservations.",
+      "acceptsTradeOffers": "Accept trade offers",
+      "acceptsTradeOffersDescription": "Customers can pick cards from this catalog and offer cards or cash in return. You accept or decline each offer under Trades.",
       "detailsHeading": "Details",
       "visibilityHeading": "Who can see it",
       "reservationsHeading": "Reservations",
+      "tradeOffersHeading": "Trade offers",
       "contentsHeading": "What's in it",
       "notFound": "This catalog no longer exists.",
       "showScans": "Show scanned photos",
@@ -4852,8 +4856,8 @@
           "description": "The sorter health panel on the Sorters page: status, cards sorted and alert history. Jam and offline alerts are still recorded and sent either way."
         },
         "longShareLinks": {
-          "label": "Longer monitor links",
-          "description": "Monitor links can last any of the day lengths set on the web in Admin > Share links. Without it they use the short length set there."
+          "label": "Longer view links",
+          "description": "View links can last any of the day lengths set on the web in Admin > Share links. Without it they use the short length set there."
         }
       },
       "limits": {
@@ -5358,6 +5362,7 @@
     "loadFailed": "Couldn't load the trade offer",
     "reviewDescription": "Sent from {{source}} on {{date}}",
     "unknownSource": "a shared link",
+    "catalogSource": "Catalog: {{name}}",
     "contact": "Contact",
     "noContact": "No contact info given",
     "theyWant_one": "They want {{count}} card",
@@ -5574,6 +5579,17 @@
       "noResults": "No cards found",
       "editCardHint": "Change quantity, condition or foil",
       "remove": "Remove"
+    },
+    "pickName": "Trade: {{name}}",
+    "pickCreated": "Trade accepted. Its cards are in a new pick.",
+    "openPick": "Open pick",
+    "pickAcceptHint": "Accepting adds the cards they want to a pick in Picks. Completing the pick removes them from your inventory.",
+    "pickAcceptDescription_one": "The {{count}} card they want goes into a new pick. It leaves your inventory when you complete the pick.",
+    "pickAcceptDescription_other": "The {{count}} cards they want go into a new pick. They leave your inventory when you complete the pick.",
+    "pickStatus": {
+      "open": "Pick open",
+      "fulfilled": "Pick completed",
+      "cancelled": "Pick cancelled"
     }
   },
   "trade": {
@@ -5583,7 +5599,7 @@
     "sendFailed": "Couldn't send the trade offer. Try again.",
     "invalidLink": "This trade link isn't available",
     "invalidLinkDescription": "It may have expired or been removed. Ask for a new link.",
-    "notTradeLink": "This is a monitor link",
+    "notTradeLink": "This is a view link",
     "notTradeLinkDescription": "It shows the cards but doesn't take trade offers. Ask the owner for a trade link.",
     "detailsTitle": "Your details",
     "nameLabel": "Your name",
@@ -5975,7 +5991,7 @@
         "progress": "{{picked}} of {{total}} picked"
       },
       "margin": {
-        "costBasis": "Cost basis",
+        "costBasis": "Total cost",
         "unrealizedProfit": "Unrealized profit",
         "sellValueHint": "Sells for {{value}}"
       },
@@ -5991,7 +6007,7 @@
       },
       "stock": {
         "heading": "Your stock",
-        "profitIfSoldMargin": "{{percent}}% margin at your selling prices",
+        "profitIfSoldMargin": "{{percent}}% margin at your sell prices",
         "loadFailed": "Couldn't load your stock value"
       },
       "todo": {
@@ -6042,7 +6058,7 @@
     "status": {
       "open": "Open",
       "accepted": "Finished",
-      "fulfilled": "Done",
+      "fulfilled": "Completed",
       "cancelled": "Cancelled"
     },
     "intake": {
@@ -6102,8 +6118,8 @@
       "scanCards": "Scan cards into this intake",
       "accept": "Finish",
       "acceptTitle": "Finish this intake",
-      "acceptDescription_one": "Add {{count}} card from {{name}} to your stock. Each card's cost basis is set from its offer.",
-      "acceptDescription_other": "Add {{count}} cards from {{name}} to your stock. Each card's cost basis is set from its offer.",
+      "acceptDescription_one": "Add {{count}} card from {{name}} to your stock. Each card's cost is set from its offer.",
+      "acceptDescription_other": "Add {{count}} cards from {{name}} to your stock. Each card's cost is set from its offer.",
       "acceptConfirm": "Accept for {{amount}}",
       "accepted": "Intake finished",
       "acceptProgress": {
@@ -6113,7 +6129,7 @@
       },
       "overrideLabel": "Use a different total",
       "overrideAmount": "Cash total",
-      "costBasisNote": "Cost basis recorded: {{amount}}",
+      "costBasisNote": "Cost recorded: {{amount}}",
       "transfer": "Move cards into stock",
       "contact": "Contact",
       "notesTitle": "Notes",
@@ -6123,7 +6139,7 @@
       "noCardsClosed": "This intake was closed without any cards.",
       "cancelLot": "Cancel intake",
       "cancelTitle": "Cancel this intake",
-      "cancelDescription": "{{name}} keeps the cards and nothing is paid. Remove the scanned cards too if they leave with them.",
+      "cancelDescription": "{{name}} keeps the cards and nothing is paid. Remove the scanned cards too if they leave with them. Cards you don't remove stay in the collection as stock, with no cost.",
       "cancelKeepCards": "Cancel and keep cards",
       "cancelRemoveCards_one": "Cancel and remove {{count}} card",
       "cancelRemoveCards_other": "Cancel and remove {{count}} cards",
@@ -6546,7 +6562,7 @@
     },
     "pricingRules": {
       "heading": "Pricing rules",
-      "description": "Your shop's selling prices come from these rules, using live prices from TCGplayer, Cardmarket and Card Kingdom.",
+      "description": "Your shop's sell prices come from these rules, using live prices from TCGplayer, Cardmarket and Card Kingdom.",
       "off": "Off",
       "autoReprice": "Reprice automatically after the nightly price update",
       "autoRepriceHint": "Applies your rules to all inventory once new prices arrive. Each run shows up in Activity.",
@@ -6619,7 +6635,7 @@
       "cardCount": "Cards checked",
       "changedCount": "Prices that change",
       "unmatchedCount": "Cards without a price",
-      "listedValue": "Listed value",
+      "listedValue": "Sell value",
       "byRule": "Cards per rule",
       "cards_one": "{{count}} card",
       "cards_other": "{{count}} cards",
@@ -6651,7 +6667,7 @@
     },
     "salesChannels": {
       "label": "Sales channel",
-      "hint": "Where this order was sold, so the overview can show where your sales come from.",
+      "hint": "Where this pick's cards were sold, so the overview can show where your sales come from.",
       "choose": "Choose a channel",
       "change": "Change sales channel",
       "changed": "Sales channel changed",
@@ -6663,13 +6679,14 @@
         "shopify": "Shopify",
         "inStore": "In store",
         "other": "Other",
-        "notSet": "Not set"
+        "notSet": "Not set",
+        "trade": "Trade"
       },
       "mix": {
         "title": "Sales channels",
-        "description": "Sold cards in the last {{days}} days, by where their pick was sold.",
+        "description": "Sold cards in the last {{days}} days, by where they were sold.",
         "emptyTitle": "No sales yet",
-        "emptyDescription": "Complete picks to see which channels your sales come from.",
+        "emptyDescription": "Complete picks, reservation pickups or trades to see which channels your sales come from.",
         "orderCount_one": "{{count}} order",
         "orderCount_other": "{{count}} orders",
         "averageCardValue": "Avg card {{value}}",
@@ -7328,7 +7345,7 @@
     "guest": {
       "title": "Looking for",
       "offerTab": "Your offer",
-      "description": "Cards this collector wants most. Add any you have to your offer.",
+      "description": "Cards they're looking for most. Add any you have to your offer.",
       "inOffer": "In your offer: {{count}}",
       "addToOffer": "Add to offer",
       "addToOfferNamed": "Add {{name}} to your offer",

@@ -1,13 +1,27 @@
-import { SALES_CHANNEL_FOR_ORDER_SOURCE, SALES_CHANNEL_KEYS } from "./constants/sales-channels.constant";
-import type { OrderSource } from "./interfaces/business.interface";
+import { SALE_CHANNELS } from "./constants/business.constant";
+import {
+  SALES_CHANNEL_FOR_ORDER_SOURCE,
+  SALES_CHANNEL_KEYS,
+  TRADE_SALES_CHANNEL,
+} from "./constants/sales-channels.constant";
+import type { OrderSource, SaleChannel } from "./interfaces/business.interface";
 import type {
   BusinessOverviewSalesChannel,
   SalesChannel,
   SalesChannelMix,
+  SoldSalesChannel,
 } from "./interfaces/sales-channels.interface";
 
 export function isSalesChannel(value: unknown): value is SalesChannel {
   return typeof value === "string" && (SALES_CHANNEL_KEYS as readonly string[]).includes(value);
+}
+
+export function isSaleChannel(value: unknown): value is SaleChannel {
+  return typeof value === "string" && (SALE_CHANNELS as readonly string[]).includes(value);
+}
+
+export function isSoldSalesChannel(value: unknown): value is SoldSalesChannel {
+  return value === TRADE_SALES_CHANNEL || isSalesChannel(value);
 }
 
 export function salesChannelForOrderSource(source: OrderSource): SalesChannel | null {

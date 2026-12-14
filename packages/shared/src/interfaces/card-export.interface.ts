@@ -25,6 +25,7 @@ export interface ExportContext {
   gameName?: string;
   tcgplayerSkusByEntryKey?: Record<string, TcgplayerSkuMatch>;
   pricing?: OrgPricing;
+  listingPricesByEntryKey?: Record<string, number>;
 }
 
 export interface GroupedEntry {

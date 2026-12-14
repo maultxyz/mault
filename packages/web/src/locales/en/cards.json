@@ -65,7 +65,7 @@
     "catalogCardRemovedTitle": "Card no longer in the catalog",
     "catalogCardRemovedDescription": "The card this copy was matched to, {{name}}, was removed from the card database because its data was incorrect. Search for the correct printing so its price and details stay up to date.",
     "catalogCardRemovedAction": "Find the correct card",
-    "pricePaidSaveFailed": "Couldn't save the price paid.",
+    "pricePaidSaveFailed": "Couldn't save the cost.",
     "markCorrect": "Mark as correct",
     "markCorrectTitle": "Confirm this match is right. The card stays the same and is no longer flagged for review.",
     "backToList": "Back to card list",
@@ -807,6 +807,9 @@
     "referenceImage": "Reference image",
     "backToCards": "Back to cards",
     "tradeHint": "Tap + on a card or open it to add it to your trade offer",
+    "catalogModeLabel": "What do you want to do?",
+    "catalogModeReserve": "Reserve cards",
+    "catalogModeTrade": "Make a trade offer",
     "shopPrice": "Price",
     "logIn": "Log in",
     "myTradeOffers": "My trade offers",
@@ -892,7 +895,7 @@
     "copied": "Share link copied. Anyone with it can see this card.",
     "copyFailed": "Couldn't copy a share link for this card.",
     "sharedPage": {
-      "readOnly": "Shared card · Read-only view",
+      "readOnly": "Shared card · View only",
       "invalidTitle": "This link doesn't work anymore",
       "invalidDescription": "It may have been revoked, or the card was removed. Ask the person who shared it for a new link."
     }
@@ -1093,9 +1096,9 @@
   },
   "lookingFor": {
     "heading": "Looking for",
-    "description_one": "{{count}} card this collector wants most.",
-    "description_other": "{{count}} cards this collector wants most.",
-    "offerHint": "Cards this collector wants most. Add any you can offer.",
+    "description_one": "{{count}} card they're looking for most.",
+    "description_other": "{{count}} cards they're looking for most.",
+    "offerHint": "Cards they're looking for most. Add any you can offer.",
     "inOffer": "In your offer",
     "cardsTab": "Cards",
     "tabsLabel": "Cards and looking for list"

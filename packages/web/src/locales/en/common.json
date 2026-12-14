@@ -522,8 +522,8 @@
     "durationDays_one": "{{count}} day",
     "durationDays_other": "{{count}} days",
     "tradeLengthNote": "Trade links last {{duration}}.",
-    "monitorShortLengthNote": "Your plan includes monitor links that last {{duration}}. Enthusiast and Business can share them for up to {{longestDuration}}.",
-    "monitorShortLengthChoicesNote": "Your plan includes monitor links that last up to {{duration}}. Enthusiast and Business can share them for up to {{longestDuration}}.",
+    "monitorShortLengthNote": "Your plan includes view links that last {{duration}}. Enthusiast and Business can share them for up to {{longestDuration}}.",
+    "monitorShortLengthChoicesNote": "Your plan includes view links that last up to {{duration}}. Enthusiast and Business can share them for up to {{longestDuration}}.",
     "create": "Create link",
     "linkLabel": "Link",
     "copy": "Copy link",
@@ -545,7 +545,7 @@
     "requireGuestContact": "Require contact info",
     "requireGuestContactDescription": "Turn off to let people send a trade offer without leaving an email, phone or username.",
     "typeLabel": "Link type",
-    "monitorType": "Monitor link",
+    "monitorType": "View link",
     "tradeType": "Trade link",
     "monitorTypeDescription": "A view of the cards, live while you scan. Visitors can't send offers.",
     "tradeTypeDescription": "Visitors can pick cards and send you trade offers, which show up in your notifications.",
@@ -587,6 +587,7 @@
     "reviewTitle": "Trade offer from {{name}}",
     "reviewDescription": "Sent from {{source}} on {{date}}",
     "unknownSource": "a shared link",
+    "catalogSource": "Catalog: {{name}}",
     "decline": "Decline",
     "accept": "Accept",
     "contact": "Contact",
@@ -839,6 +840,17 @@
       "added_other": "Added {{count}} cards",
       "failed": "Couldn't add the cards",
       "noCollection": "Make a collection for this game first, then come back to add these cards."
+    },
+    "pickName": "Trade: {{name}}",
+    "pickCreated": "Trade accepted. Its cards are in a new pick.",
+    "openPick": "Open pick",
+    "pickAcceptHint": "Accepting adds the cards they want to a pick in Picks. Completing the pick removes them from your inventory.",
+    "pickAcceptDescription_one": "The {{count}} card they want goes into a new pick. It leaves your inventory when you complete the pick.",
+    "pickAcceptDescription_other": "The {{count}} cards they want go into a new pick. They leave your inventory when you complete the pick.",
+    "pickStatus": {
+      "open": "Pick open",
+      "fulfilled": "Pick completed",
+      "cancelled": "Pick cancelled"
     }
   },
   "labelSheets": {

@@ -249,7 +249,7 @@
       "apiAccess": "API-Zugriff und Webhooks: dein Onlineshop schlägt nach, in welcher Box und an welcher Stelle jede Karte liegt, und du wirst benachrichtigt, wenn Karten gescannt oder eingelagert werden oder ein Sortierer Hilfe braucht",
       "businessTools": "Kaufen und Verkaufen: Sammlungen mit Live-Angeboten und Beleg ankaufen, Bestand mit Preisregeln bepreisen, Online-Bestellungen aus deinen Boxen picken, Karten für Kunden reservieren, Shop-Kataloge veröffentlichen und Einkaufspreise sowie Margen verfolgen",
       "reviewAutoCheck": "Automatische Prüfung: prüft die Fotos wartender Karten erneut mit hoher Genauigkeit und bestätigt passende Karten",
-      "longShareLinks": "Freigabelinks bis 30 Tage: Teile eine Live-Ansicht einer Sammlung oder Box tagelang statt eine Stunde"
+      "longShareLinks": "Ansichtslinks bis 30 Tage: Teile eine Live-Ansicht einer Sammlung oder Box tagelang statt eine Stunde"
     },
     "compare": {
       "heading": "Alle Funktionen im Vergleich",
@@ -286,7 +286,7 @@
         "apiAccess": "API-Zugriff und Webhooks",
         "businessTools": "An- und Verkauf",
         "reviewAutoCheck": "Automatische Prüfung",
-        "longShareLinks": "Freigabelinks bis 30 Tage"
+        "longShareLinks": "Ansichtslinks bis 30 Tage"
       }
     }
   },

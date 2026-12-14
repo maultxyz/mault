@@ -63,7 +63,7 @@
     "message": "Geänderte Preise aktualisieren"
   },
   "mode_changedPrices_hint": {
-    "message": "Nur eingestellte Karten, deren Mault-Preis sich seit dem letzten Abgleich geändert hat. Die Mengen bleiben gleich."
+    "message": "Nur eingestellte Karten, deren Verkaufspreis sich seit dem letzten Abgleich geändert hat. Die Mengen bleiben gleich."
   },
   "loading": {
     "message": "Prüfe deinen Bestand…"

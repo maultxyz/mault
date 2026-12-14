@@ -230,6 +230,7 @@ export const shopCatalogFormSchema = shopCatalogFieldsSchema
   .extend({
     allowsReservations: z.boolean(),
     reservationsRequireAccount: z.boolean(),
+    acceptsTradeOffers: z.boolean(),
     isKiosk: z.boolean(),
     reservationHoldDays: shopCatalogReservationHoldDaysSchema,
   })
@@ -240,6 +241,7 @@ export const shopCatalogRequestSchema = shopCatalogFieldsSchema
     showsScans: z.boolean().optional(),
     allowsReservations: z.boolean().optional(),
     reservationsRequireAccount: z.boolean().optional(),
+    acceptsTradeOffers: z.boolean().optional(),
     isKiosk: z.boolean().optional(),
     reservationHoldDays: shopCatalogReservationHoldDaysSchema.optional(),
   })

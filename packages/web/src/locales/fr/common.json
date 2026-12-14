@@ -522,8 +522,8 @@
     "durationDays_one": "{{count}} jour",
     "durationDays_other": "{{count}} jours",
     "tradeLengthNote": "Les liens d'échange durent {{duration}}.",
-    "monitorShortLengthNote": "Avec votre offre, les liens de suivi durent {{duration}}. Enthusiast et Business permettent jusqu'à {{longestDuration}}.",
-    "monitorShortLengthChoicesNote": "Avec votre offre, les liens de suivi durent jusqu'à {{duration}}. Enthusiast et Business permettent jusqu'à {{longestDuration}}.",
+    "monitorShortLengthNote": "Avec votre offre, les liens de consultation durent {{duration}}. Enthusiast et Business permettent jusqu'à {{longestDuration}}.",
+    "monitorShortLengthChoicesNote": "Avec votre offre, les liens de consultation durent jusqu'à {{duration}}. Enthusiast et Business permettent jusqu'à {{longestDuration}}.",
     "create": "Créer le lien",
     "linkLabel": "Lien",
     "copy": "Copier le lien",
@@ -545,7 +545,7 @@
     "requireGuestContact": "Exiger des coordonnées",
     "requireGuestContactDescription": "Désactive pour permettre d'envoyer une offre d'échange sans e-mail, téléphone ni pseudo.",
     "typeLabel": "Type de lien",
-    "monitorType": "Lien de suivi",
+    "monitorType": "Lien de consultation",
     "tradeType": "Lien d'échange",
     "monitorTypeDescription": "Une vue des cartes, en direct pendant que vous scannez. Les visiteurs ne peuvent pas envoyer d'offres.",
     "tradeTypeDescription": "Les visiteurs peuvent choisir des cartes et vous envoyer des offres d'échange, qui apparaissent dans vos notifications.",
@@ -587,6 +587,7 @@
     "reviewTitle": "Offre d'échange de {{name}}",
     "reviewDescription": "Envoyée depuis {{source}} le {{date}}",
     "unknownSource": "un lien partagé",
+    "catalogSource": "Catalogue : {{name}}",
     "decline": "Refuser",
     "accept": "Accepter",
     "contact": "Contact",
@@ -839,6 +840,17 @@
       "added_other": "{{count}} cartes ajoutées",
       "failed": "Impossible d'ajouter les cartes",
       "noCollection": "Créez d'abord une collection pour ce jeu, puis revenez ajouter ces cartes."
+    },
+    "pickName": "Échange : {{name}}",
+    "pickCreated": "Échange accepté. Ses cartes sont dans une nouvelle préparation.",
+    "openPick": "Ouvrir la préparation",
+    "pickAcceptHint": "Accepter ajoute les cartes demandées à une préparation dans Préparations. Terminer la préparation les retire de votre inventaire.",
+    "pickAcceptDescription_one": "La {{count}} carte demandée va dans une nouvelle préparation. Elle quitte votre inventaire quand vous terminez la préparation.",
+    "pickAcceptDescription_other": "Les {{count}} cartes demandées vont dans une nouvelle préparation. Elles quittent votre inventaire quand vous terminez la préparation.",
+    "pickStatus": {
+      "open": "Préparation ouverte",
+      "fulfilled": "Préparation terminée",
+      "cancelled": "Préparation annulée"
     }
   },
   "labelSheets": {

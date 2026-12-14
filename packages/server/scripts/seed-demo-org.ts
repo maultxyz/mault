@@ -41,9 +41,11 @@ import {
   type OrderLineInput,
   type PlayingCard,
   type ScanRouteReason,
+  type SaleChannel,
   type SellPriceConfig,
   type TradeOfferOfferedCard,
   type TradeOfferWantedCard,
+  RESERVATION_PICK_SALES_CHANNEL,
 } from "@magic-vault/shared";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db, pool, type Transaction } from "../src/db";
@@ -1034,6 +1036,8 @@ async function createCardSales(
       acquisitionCost: roundCents(marketPrice * randomBetween(DEMO_ORG_COST_SHARE.min, DEMO_ORG_COST_SHARE.max)),
       currency: DEMO_ORG_CURRENCY,
       collectionName: DEMO_ORG_COLLECTIONS[collectionKey].name,
+      salesChannel: RESERVATION_PICK_SALES_CHANNEL,
+      soldThrough: "reservation" satisfies SaleChannel,
       soldByUserId: ownerUserId,
       soldAt,
       orgId,

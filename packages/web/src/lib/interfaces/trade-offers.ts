@@ -21,7 +21,8 @@ import type { ReactNode } from "react";
 
 export interface TradeOfferLink {
   basePath: string;
-  token: string;
+  linkParams: Record<string, string>;
+  draftKey: string;
   requiresGuestContact: boolean;
   requiresGuestAccount: boolean;
 }

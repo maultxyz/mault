@@ -8,7 +8,6 @@ import type {
   ActivityAction,
   BuylistConfig,
   BusinessPermissions,
-  IntakeCollectionMode,
   IntakePayoutMethod,
   OrderSource,
 } from "../interfaces/business.interface";
@@ -48,10 +47,6 @@ export const DEFAULT_BUSINESS_PERMISSIONS: BusinessPermissions = {
 export const INTAKE_PAYOUT_METHODS: readonly IntakePayoutMethod[] = [
   "cash",
   "credit",
-];
-export const INTAKE_COLLECTION_MODES: readonly IntakeCollectionMode[] = [
-  "new",
-  "existing",
 ];
 export const INTAKE_COLLECTION_NAME_PREFIX = "Intake:";
 export const INTAKE_COLLECTION_NAME_SUFFIX_ROOM = 5;
@@ -319,6 +314,7 @@ export const DEFAULT_SELL_PRICE_CONFIG: SellPriceConfig = {
 };
 
 export const BUY_SOURCE_TYPES = ["customer", "vendor", "opened"] as const;
+export const SALE_CHANNELS = ["pick", "reservation", "trade"] as const;
 export const SALES_REPORT_PAGE_SIZE = 50;
 export const SALES_REPORT_EXPORT_MAX_ROWS = 50_000;
 export const SALES_REPORT_FROM_PARAM = "from";

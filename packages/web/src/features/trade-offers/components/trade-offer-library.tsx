@@ -26,6 +26,7 @@ import type {
 import {
   formatCompactPriceInCurrency,
   formatPrice,
+  isTradeOfferAwaitingPick,
   isTradeOfferBeingPicked,
   PRICE_SOURCE_FIELDS,
   summarizeOpenTradeOffers,
@@ -125,7 +126,7 @@ function ReceivedTradeOfferList() {
   const offers = useTradeOffers();
   const allOffers = offers.data ?? [];
   const newestFirst = [...allOffers].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const isOpen = (offer: TradeOffer) => offer.status === "pending" || isTradeOfferBeingPicked(offer);
+  const isOpen = (offer: TradeOffer) => offer.status === "pending" || isTradeOfferAwaitingPick(offer);
   const openOffers = newestFirst.filter(isOpen);
   const answeredOffers = newestFirst.filter((offer) => !isOpen(offer));
   const openSummary = summarizeOpenTradeOffers(allOffers);

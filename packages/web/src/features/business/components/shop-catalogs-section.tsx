@@ -123,6 +123,9 @@ export function ShopCatalogsSection() {
                     {catalog.allowsReservations && (
                       <Badge variant="outline">{t("shopCatalogs.reservationsOn")}</Badge>
                     )}
+                    {catalog.acceptsTradeOffers && !catalog.isKiosk && (
+                      <Badge variant="outline">{t("shopCatalogs.tradeOffersOn")}</Badge>
+                    )}
                   </div>
                   <p className="line-clamp-2 text-xs text-foreground/70 md:line-clamp-1">
                     {sources || t("shopCatalogs.noLiveSources")}

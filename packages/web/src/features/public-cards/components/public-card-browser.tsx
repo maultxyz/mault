@@ -1,6 +1,7 @@
 import { CountDot } from "@/components/count-dot";
 import { ShopPhoto } from "@/features/public-cards/components/shop-photo";
 import { ViewTabs } from "@/components/view-tabs";
+import { ResponsiveSegmented } from "@/components/responsive-segmented";
 import { publicLookingForQueryOptions } from "@/features/looking-for-list/api/looking-for-list";
 import { PublicLookingForPanel } from "@/features/looking-for-list/components/public-looking-for-panel";
 import {
@@ -63,12 +64,15 @@ import {
   PUBLIC_CARD_SEARCH_QUERY_PARAM,
   PUBLIC_CARD_SORT_PARAM,
   PUBLIC_CARD_VIEW_STATE_PARAM_NAMES,
+  PUBLIC_CATALOG_MODE_PARAM,
+  PUBLIC_CATALOG_RESERVE_MODE,
+  PUBLIC_CATALOG_TRADE_MODE,
   PUBLIC_TRADE_OFFER_PARAM,
   PUBLIC_TRADE_OFFER_PARAM_VALUE,
 } from "@/lib/constants/public-cards";
 import { applyPrimaryColorName } from "@/lib/primary-color";
 import { cn } from "@/lib/utils";
-import type { PublicCardBrowserProps } from "@/lib/interfaces/public-cards";
+import type { PublicCardBrowserProps, PublicCatalogMode } from "@/lib/interfaces/public-cards";
 import {
   DEFAULT_PUBLIC_CARD_SORT,
   EMPTY_PUBLIC_CARD_FILTERS,
@@ -173,9 +177,16 @@ export function PublicCardBrowser({
   );
   const activeFilterCount = countActivePublicCardFilters(appliedFilters, gameKey);
   const openScanId = searchParams.get(PUBLIC_CARD_PARAM);
-  const showsTradeOffer =
-    !!tradeOfferLink && searchParams.get(PUBLIC_TRADE_OFFER_PARAM) === PUBLIC_TRADE_OFFER_PARAM_VALUE;
   const takesReservations = reservationHoldDays !== null;
+  const offersCatalogModes = !!tradeOfferLink && takesReservations;
+  const catalogMode: PublicCatalogMode =
+    !offersCatalogModes || searchParams.get(PUBLIC_CATALOG_MODE_PARAM) === PUBLIC_CATALOG_TRADE_MODE
+      ? PUBLIC_CATALOG_TRADE_MODE
+      : PUBLIC_CATALOG_RESERVE_MODE;
+  const activeTradeOfferLink = catalogMode === PUBLIC_CATALOG_TRADE_MODE ? tradeOfferLink : undefined;
+  const showsTradeOffer =
+    !!activeTradeOfferLink &&
+    searchParams.get(PUBLIC_TRADE_OFFER_PARAM) === PUBLIC_TRADE_OFFER_PARAM_VALUE;
   const showsReservationComposer =
     takesReservations &&
     searchParams.get(PUBLIC_RESERVATION_COMPOSER_PARAM) === PUBLIC_RESERVATION_COMPOSER_PARAM_VALUE;
@@ -221,6 +232,22 @@ export function PublicCardBrowser({
       next.delete(PUBLIC_RESERVATION_COMPOSER_PARAM);
       return next;
     });
+
+  const changeCatalogMode = (mode: PublicCatalogMode) =>
+    setSearchParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        if (mode === PUBLIC_CATALOG_TRADE_MODE) {
+          next.set(PUBLIC_CATALOG_MODE_PARAM, PUBLIC_CATALOG_TRADE_MODE);
+        } else {
+          next.delete(PUBLIC_CATALOG_MODE_PARAM);
+        }
+        next.delete(PUBLIC_TRADE_OFFER_PARAM);
+        next.delete(PUBLIC_RESERVATION_COMPOSER_PARAM);
+        return next;
+      },
+      { replace: true },
+    );
 
   const openCard = (scanId: string) => {
     if (!showsComposer) listScrollTop.current = resultsRef.current?.scrollTop ?? 0;
@@ -448,6 +475,19 @@ export function PublicCardBrowser({
             cards.isPlaceholderData && "opacity-60",
           )}
         >
+          {offersCatalogModes && (
+            <div className="mb-4 md:mb-2">
+              <ResponsiveSegmented<PublicCatalogMode>
+                label={t("publicBrowse.catalogModeLabel")}
+                items={[
+                  { key: PUBLIC_CATALOG_RESERVE_MODE, label: t("publicBrowse.catalogModeReserve") },
+                  { key: PUBLIC_CATALOG_TRADE_MODE, label: t("publicBrowse.catalogModeTrade") },
+                ]}
+                value={catalogMode}
+                onChange={changeCatalogMode}
+              />
+            </div>
+          )}
           {hasLookingForList && (
             <ViewTabs<PublicBrowseView>
               label={t("lookingFor.tabsLabel")}
@@ -478,10 +518,10 @@ export function PublicCardBrowser({
           )}
         </div>
       </div>
-      {tradeOfferLink && (
+      {activeTradeOfferLink && (
         <div className={cn("min-h-0 flex-1 overflow-y-auto", !showsTradeOffer && "hidden")}>
           <TradeOfferPage
-            link={tradeOfferLink}
+            link={activeTradeOfferLink}
             sourceName={title}
             defaultGameKey={info.games[0]?.key ?? null}
             cashCurrency={PRICE_SOURCE_FIELDS[info.priceSource].currency}
@@ -515,8 +555,10 @@ export function PublicCardBrowser({
           </div>
         </div>
       )}
-      {isMobile && tradeOfferLink && !showsTradeOffer && <TradeOfferReviewBar />}
-      {isMobile && takesReservations && !showsReservationComposer && <ReservationReviewBar />}
+      {isMobile && activeTradeOfferLink && !showsTradeOffer && <TradeOfferReviewBar />}
+      {isMobile && takesReservations && !activeTradeOfferLink && !showsReservationComposer && (
+        <ReservationReviewBar />
+      )}
       <DynamicDialog
         open={showsFilterDrawer}
         onOpenChange={setShowsFilterDrawer}
@@ -557,8 +599,8 @@ export function PublicCardBrowser({
       </CardReservationsProvider>
     );
 
-  return tradeOfferLink ? (
-    <TradeOfferProvider draftLinkToken={tradeOfferLink.token} onOpenComposer={openTradeOffer}>
+  return activeTradeOfferLink ? (
+    <TradeOfferProvider draftLinkToken={activeTradeOfferLink.draftKey} onOpenComposer={openTradeOffer}>
       {pageWithReservations}
     </TradeOfferProvider>
   ) : (

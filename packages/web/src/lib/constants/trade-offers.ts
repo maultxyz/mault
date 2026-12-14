@@ -6,6 +6,7 @@ export const PUBLIC_TRADE_OFFERS_QUERY_KEY = "public-trade-offers";
 export const TRADE_OFFER_LINK_PATHS = {
   collection: "monitor-link",
   storage: "storage-share-link",
+  catalog: "shop-catalog",
 } as const;
 export const TRADE_OFFER_STATUS_BADGE_VARIANTS: Record<
   TradeOfferStatus,

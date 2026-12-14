@@ -9,8 +9,11 @@ import {
   type AddedTradeOfferOfferedCards,
   type Result,
   type TradeOffer,
+  type TradeOfferAcceptResult,
   type TradeOfferPickResult,
 } from "@magic-vault/shared";
+import { useNavigate } from "react-router";
+import { picksPath } from "@/lib/constants/business";
 import {
   queryOptions,
   useMutation,
@@ -57,18 +60,27 @@ export function usePendingTradeOffers() {
 export function useRespondToTradeOffer() {
   const { t } = useTranslation("common");
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   return useMutation({
-    mutationFn: async ({ guid, accepts }: { guid: string; accepts: boolean }) => {
+    mutationFn: async ({ guid, accepts, guestName }: { guid: string; accepts: boolean; guestName: string }) => {
       const result = accepts
-        ? await apiPost<Result<{ removedCount: number }>>(`/api/trade-offers/${guid}/accept`, {
+        ? await apiPost<Result<TradeOfferAcceptResult>>(`/api/trade-offers/${guid}/accept`, {
             removeWantedCardsWhenPicked: true,
+            pickName: t("tradeOffers.pickName", { name: guestName }),
           })
-        : await apiPost<Result<{ removedCount: number }>>(`/api/trade-offers/${guid}/decline`);
+        : await apiPost<Result<TradeOfferAcceptResult>>(`/api/trade-offers/${guid}/decline`);
       if (!result.success) throw new Error(result.message);
-      return { accepts };
+      return { accepts, pickGuid: result.data?.pickGuid ?? null };
     },
-    onSuccess: ({ accepts }) => {
-      toast.success(accepts ? t("tradeOffers.pickList.started") : t("tradeOffers.declined"));
+    onSuccess: ({ accepts, pickGuid }) => {
+      toast.success(
+        !accepts
+          ? t("tradeOffers.declined")
+          : pickGuid
+            ? t("tradeOffers.pickCreated")
+            : t("tradeOffers.pickList.started"),
+      );
+      if (pickGuid) navigate(picksPath(pickGuid));
       return queryClient.invalidateQueries({ queryKey: [TRADE_OFFERS_QUERY_KEY] });
     },
     onError: (error: Error) => toast.error(error.message || t("tradeOffers.respondFailed")),

@@ -188,7 +188,7 @@
     },
     "insights": {
       "title": "Know what you own",
-      "summary": "See counts and value across your whole library, and on Business, cost basis, margins and daily value history.",
+      "summary": "See counts and value across your whole library, and on Business, costs, margins and daily value history.",
       "body": "With Buy and sell, the overview shows your stock value recorded every day and the profit you would make selling it at your prices. Stats adds what you paid and the margin for each collection. Costs come from finished intakes or can be set by hand.",
       "steps": [
         "Open Stats for charts across your collections.",
@@ -233,7 +233,7 @@
     "shopCatalogs": {
       "title": "Shop catalogs and holds",
       "summary": "Put your stock on a store tablet or your website, and let customers reserve cards to pick up.",
-      "body": "A shop catalog shows the cards in the collections and storage locations you pick, with prices shown or hidden. Customers can reserve a card for the hold time you set, and if it's taken they join a line. Your profile page at mault.xyz/@handle brings your links, catalogs and favorite cards together.",
+      "body": "A shop catalog shows the cards in the collections and storage locations you pick, with prices shown or hidden. Customers can reserve a card for the hold time you set, and if it's taken they join a line. Switch on Accept trade offers and customers can also offer cards or cash for cards in the catalog. Your profile page at mault.xyz/@handle brings your links, catalogs and favorite cards together.",
       "steps": [
         "Open Buy and sell, then Catalogs, and choose New catalog.",
         "Pick its collections and storage locations, and choose whether to Show prices.",
@@ -276,10 +276,10 @@
     "monitor": {
       "title": "Watch from your phone",
       "summary": "Follow a scan session live from anywhere, or share a read-only link with a friend.",
-      "body": "A monitor link lets anyone watch without signing in. They can't change anything, and you choose whether prices and scan photos are shown. There's also a TV display link that shows each card large as it's scanned, made for a stream or a shop counter.",
+      "body": "A view link lets anyone watch without signing in. They can't change anything, and you choose whether prices and scan photos are shown. There's also a TV display link that shows each card large as it's scanned, made for a stream or a shop counter.",
       "steps": [
         "Open a collection and press Share.",
-        "Choose Monitor link, how long it should last and whether to show prices.",
+        "Choose View link, how long it should last and whether to show prices.",
         "Press Create link, then copy it or scan the QR code.",
         "Use Revoke all links to cut every link off at once."
       ]

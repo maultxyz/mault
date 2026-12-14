@@ -1,4 +1,8 @@
-import { isSalesChannel, type FulfilmentOrder, type SalesChannel } from "@magic-vault/shared";
+import {
+  isSoldSalesChannel,
+  type FulfilmentOrder,
+  type SoldSalesChannel,
+} from "@magic-vault/shared";
 import type { Context } from "hono";
 import { isFeatureEnabled } from "./feature-flags";
 import { isPlatformStaff, type AppEnv } from "../middleware/auth";
@@ -10,10 +14,10 @@ export async function isSalesChannelsEnabled(c: Context<AppEnv>): Promise<boolea
   });
 }
 
-export function toSalesChannel(value: string | null): SalesChannel | null {
-  return isSalesChannel(value) ? value : null;
+export function toSoldSalesChannel(value: string | null): SoldSalesChannel | null {
+  return isSoldSalesChannel(value) ? value : null;
 }
 
 export function withSalesChannel<T extends FulfilmentOrder>(order: T, salesChannel: string | null): T {
-  return { ...order, salesChannel: toSalesChannel(salesChannel) };
+  return { ...order, salesChannel: toSoldSalesChannel(salesChannel) };
 }

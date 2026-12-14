@@ -43,6 +43,10 @@ export function shopCatalogHidesMarketplaceListedCards(
   );
 }
 
+export function isCatalogTradeOffersEnabled(orgId: string): boolean {
+  return isFeatureEnabled("catalogTradeOffers", { orgId, isStaff: false });
+}
+
 export function forgetShopCatalogLinks(catalogGuid: string): void {
   verifiedShopCatalogLinks.deleteWhere(
     (token) => verifiedShopCatalogLinks.get(token)?.catalogGuid === catalogGuid,
@@ -119,6 +123,8 @@ async function loadShopCatalogClaims(
     });
     if (!catalog || !accepts(catalog)) return null;
     if (!(await orgHasFeature(tx, catalog.orgId, "businessTools"))) return null;
+    const isKiosk =
+      catalog.isKiosk && isFeatureEnabled("kioskCatalogs", { orgId: catalog.orgId, isStaff: false });
     const sources = await loadShopCatalogSources(
       tx,
       catalog.orgId,
@@ -136,8 +142,8 @@ async function loadShopCatalogClaims(
       showsScans: catalog.showsScans,
       allowsReservations: catalog.allowsReservations,
       reservationsRequireAccount: catalog.reservationsRequireAccount,
-      isKiosk:
-        catalog.isKiosk && isFeatureEnabled("kioskCatalogs", { orgId: catalog.orgId, isStaff: false }),
+      acceptsTradeOffers: catalog.acceptsTradeOffers && !catalog.isKiosk,
+      isKiosk,
       reservationHoldDays: catalog.reservationHoldDays,
       hidesMarketplaceListedCards: shopCatalogHidesMarketplaceListedCards(catalog),
     };

@@ -28,7 +28,9 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   addOrderLines,
+  isSalesChannel,
   ORDER_LINE_QUANTITY_MAX,
+  TRADE_SALES_CHANNEL,
   orderLineLabel,
   parseOrderImport,
   toOrderLineInput,
@@ -45,7 +47,7 @@ export function OrderEditDialog({
 }: OrderEditDialogProps) {
   const { t } = useTranslation("business");
   const run = useBusinessAction();
-  const editsSalesChannel = useFeatureFlag("salesChannels");
+  const editsSalesChannel = useFeatureFlag("salesChannels") && order.salesChannel !== TRADE_SALES_CHANNEL;
   const form = useForm<OrderEditFormValues>({
     resolver: zodResolver(orderEditSchema),
     defaultValues: { name: "", salesChannel: null, lines: [], cardsToAdd: "" },
@@ -62,7 +64,7 @@ export function OrderEditDialog({
     if (!open) return;
     form.reset({
       name: order.name,
-      salesChannel: order.salesChannel ?? null,
+      salesChannel: isSalesChannel(order.salesChannel) ? order.salesChannel : null,
       lines: order.lines.map(toOrderLineInput),
       cardsToAdd: "",
     });

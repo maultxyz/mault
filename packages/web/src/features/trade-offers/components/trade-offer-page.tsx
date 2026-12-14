@@ -86,8 +86,8 @@ export function TradeOfferPage({
   const noteId = useId();
   const cashId = useId();
   const cashHintId = useId();
-  const [restoredDraft] = useState(() => readTradeOfferDraft(link.token));
-  useEffect(() => clearTradeOfferDraft(link.token), [link.token]);
+  const [restoredDraft] = useState(() => readTradeOfferDraft(link.draftKey));
+  useEffect(() => clearTradeOfferDraft(link.draftKey), [link.draftKey]);
   const [offered, setOffered] = useState<OfferedCardDraft[]>(restoredDraft?.offered ?? []);
   const form = useForm<TradeOfferFormValues>({
     resolver: zodResolver(tradeOfferFormSchemaFor(link.requiresGuestContact)),
@@ -101,7 +101,7 @@ export function TradeOfferPage({
   });
   useAccountGuestDetails(form);
   const keepDraftForSignIn = () =>
-    saveTradeOfferDraft(link.token, { wanted, offered, values: form.getValues() });
+    saveTradeOfferDraft(link.draftKey, { wanted, offered, values: form.getValues() });
   const { errors, isSubmitting } = form.formState;
   const lookingForSource = useMemo(() => tradeLinkLookingForSource(link), [link]);
   const addOfferedCard = (option: TradeOfferCardOption) =>

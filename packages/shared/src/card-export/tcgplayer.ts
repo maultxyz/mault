@@ -69,6 +69,11 @@ export function tcgplayerMarketPrice(entry: GroupedEntry, ctx: ExportContext): s
   return skuPrice != null ? skuPrice.toFixed(2) : marketPrice(entry);
 }
 
+function tcgplayerListingPrice(entry: GroupedEntry, ctx: ExportContext): string {
+  const listingPrice = ctx.listingPricesByEntryKey?.[exportEntryKey(entry)];
+  return listingPrice != null ? listingPrice.toFixed(2) : tcgplayerMarketPrice(entry, ctx);
+}
+
 export const tcgplayerAdapter: ExportAdapter = {
   key: "tcgplayer",
   label: "TCGPlayer",
@@ -89,7 +94,7 @@ export const tcgplayerAdapter: ExportAdapter = {
       csvEscape(product?.rarity ?? entry.card.rarity ?? ""),
       csvEscape(tcgplayerCondition(entry, ctx)),
       String(entry.quantity),
-      tcgplayerMarketPrice(entry, ctx),
+      tcgplayerListingPrice(entry, ctx),
     ];
   },
 };

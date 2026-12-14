@@ -11,6 +11,7 @@ import {
   TRADE_OFFER_GUEST_NAME_MAX_LENGTH,
   TRADE_OFFER_GUEST_NOTE_MAX_LENGTH,
   TRADE_OFFER_OFFERED_CARDS_MAX,
+  TRADE_OFFER_PICK_NAME_MAX_LENGTH,
   TRADE_OFFER_WANTED_CARDS_MAX,
 } from "../constants/trade-offers.constant";
 import { formValidationMessage } from "../form-validation";
@@ -114,6 +115,7 @@ export const inPersonTradeRequestSchema = inPersonTradeFormSchema
 
 export const tradeOfferAcceptRequestSchema = z.object({
   removeWantedCardsWhenPicked: z.boolean().optional(),
+  pickName: z.string().trim().max(TRADE_OFFER_PICK_NAME_MAX_LENGTH).optional(),
 });
 
 export const tradeOfferReceiveOfferedRequestSchema = z.object({

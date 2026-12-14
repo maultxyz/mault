@@ -4,14 +4,14 @@
     "label": "Collection",
     "sessionReleased": "Session released",
     "releaseFailed": "Failed to release session",
-    "monitorLinkCopied": "Share link copied",
+    "monitorLinkCopied": "View link copied",
     "monitorLinkCopiedDescription_one": "Anyone with this link can watch the session without logging in for {{count}} day.",
     "monitorLinkCopiedDescription_other": "Anyone with this link can watch the session without logging in for {{count}} days.",
     "copyLinkFailed": "Could not copy link",
     "noCollectionSelected": "No collection selected",
     "noCollection": "No collection",
     "manageCollections": "Manage collections",
-    "copyMonitorLink": "Copy share link",
+    "copyMonitorLink": "Copy view link",
     "giveUpSession": "Give up session",
     "noGamesHint": "Ask an admin to add a game before creating a collection"
   },
@@ -70,7 +70,7 @@
       "live": "Live now",
       "heading": "Overview"
     },
-    "shareLink": "Share live view link",
+    "shareLink": "Share view link",
     "printControlCard": "Print control card",
     "viewStats": "Stats",
     "actions": "Actions for {{name}}",
@@ -104,7 +104,7 @@
   "deleteCollection": "Delete collection",
   "shareMonitorLink": {
     "trigger": "Share",
-    "title": "Share live view",
+    "title": "Share view link",
     "description": "Anyone with this link can watch this collection's scanning session without logging in. They can't change anything.",
     "revoked": "Every shared link for this collection has stopped working."
   },

@@ -374,7 +374,7 @@
       "triggerTooltip": "How pricing rules work",
       "welcome": {
         "title": "Pricing rules set your prices",
-        "content": "Each rule picks some cards and says how to price them. Mault uses your rules to set the selling price of every card in your inventory."
+        "content": "Each rule picks some cards and says how to price them. Mault uses your rules to set the sell price of every card in your inventory."
       },
       "list": {
         "title": "Your rules, in order",
@@ -453,7 +453,7 @@
       },
       "margin": {
         "title": "Profit over what you paid",
-        "content": "Keeps the price at least this percentage above what you paid for the card. It only applies to cards where you entered a purchase price."
+        "content": "Keeps the price at least this percentage above what you paid for the card. It only applies to cards where you entered a cost."
       },
       "rounding": {
         "title": "Round prices",

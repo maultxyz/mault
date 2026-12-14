@@ -8,7 +8,9 @@ import {
   tradeOfferOfferedCash,
   initialTradeOfferPickScanIds,
   splitTradeOfferPickScanIds,
+  TRADE_SALES_CHANNEL,
   type PlayingCard,
+  type SaleChannel,
   type OrgPricing,
   type PublicTradeOffer,
   type StorageLocationCard,
@@ -21,15 +23,22 @@ import {
   type TradeOfferRequest,
   type TradeOfferStatus,
   type TradeOfferWantedCard,
+  type FulfilmentOrderStatus,
 } from "@magic-vault/shared";
 import { and, count, desc, eq, gt, inArray, sql } from "drizzle-orm";
 import type { Transaction } from "../db";
 import {
+  cardSales,
   collectionCards,
   collections,
+  fulfilmentOrders,
+  shopCatalogs,
   storageLocations,
   tradeOffers,
 } from "../db/schema";
+import { findPublicCardRowIds } from "./public-card-browse";
+import { tradeOfferSourceName, tradeOfferScopeColumns } from "./trade-offer-scopes";
+import { deleteSoldCards } from "./card-sales";
 import {
   selectStoredCards,
   selectStoredCardsWithPlacements,
@@ -66,18 +75,33 @@ import {
   TRADE_OFFER_PENDING_PER_ORG_WINDOW_MS,
 } from "./constants/trade-offers";
 
-function scopeColumns(scope: TradeOfferScope) {
-  return scope.kind === "collection"
-    ? { collectionId: scope.collectionId, storageLocationId: null }
-    : { collectionId: null, storageLocationId: scope.locationId };
-}
-
 function scopeTradeOffersSql(scope: TradeOfferScope) {
-  return scope.kind === "collection"
-    ? eq(tradeOffers.collectionId, scope.collectionId)
-    : eq(tradeOffers.storageLocationId, scope.locationId);
+  switch (scope.kind) {
+    case "collection":
+      return eq(tradeOffers.collectionId, scope.collectionId);
+    case "storage":
+      return eq(tradeOffers.storageLocationId, scope.locationId);
+    case "catalog":
+      return and(eq(tradeOffers.linkKind, "catalog"), eq(tradeOffers.shopCatalogId, scope.catalogId));
+  }
 }
 
+async function scopedWantedCardSql(
+  tx: Transaction,
+  scope: TradeOfferScope,
+  uniqueScanIds: string[],
+) {
+  switch (scope.kind) {
+    case "collection":
+      return eq(collectionCards.collectionId, scope.collectionId);
+    case "storage":
+      return eq(collectionCards.locationId, scope.locationId);
+    case "catalog": {
+      const rowIdByScanId = await findPublicCardRowIds(tx, scope.browseScope, uniqueScanIds);
+      return inArray(collectionCards.id, rowIdByScanId.size > 0 ? [...rowIdByScanId.values()] : [-1]);
+    }
+  }
+}
 
 async function loadScopedWantedStoredCards(
   tx: Transaction,
@@ -89,9 +113,7 @@ async function loadScopedWantedStoredCards(
       sql`${collectionCards.guid} = ANY(${uuidArraySql(uniqueScanIds)})`,
       eq(collections.orgId, scope.orgId),
       eq(collections.isDeleted, false),
-      scope.kind === "collection"
-        ? eq(collectionCards.collectionId, scope.collectionId)
-        : eq(collectionCards.locationId, scope.locationId),
+      await scopedWantedCardSql(tx, scope, uniqueScanIds),
       notHeldForPickingSql(scope.orgId, sql`${collectionCards.guid}`),
       notHeldByCardReservationsSql(scope.orgId, sql`${collectionCards.id}`),
     ),
@@ -221,7 +243,7 @@ export async function createTradeOffer(
     .values({
       orgId: scope.orgId,
       linkKind: scope.kind,
-      ...scopeColumns(scope),
+      ...tradeOfferScopeColumns(scope),
       guestName: request.guestName,
       guestContact: request.guestContact,
       guestNote: request.guestNote || null,
@@ -395,10 +417,18 @@ export async function listOwnerTradeOffers(
       offer: tradeOffers,
       collectionName: collections.name,
       locationName: storageLocations.name,
+      catalogName: shopCatalogs.name,
+      pickGuid: fulfilmentOrders.guid,
+      pickStatus: fulfilmentOrders.status,
     })
     .from(tradeOffers)
     .leftJoin(collections, eq(collections.id, tradeOffers.collectionId))
     .leftJoin(storageLocations, eq(storageLocations.id, tradeOffers.storageLocationId))
+    .leftJoin(shopCatalogs, eq(shopCatalogs.id, tradeOffers.shopCatalogId))
+    .leftJoin(
+      fulfilmentOrders,
+      and(eq(fulfilmentOrders.id, tradeOffers.fulfilmentOrderId), eq(fulfilmentOrders.isDeleted, false)),
+    )
     .where(
       and(
         eq(tradeOffers.orgId, orgId),
@@ -418,7 +448,7 @@ export async function listOwnerTradeOffers(
       loadCurrentWantedCards(tx, orgId, wantedScanIds),
       loadCurrentOfferedCards(offers.flatMap((entry) => entry.public.offered)),
     ]);
-  return offers.map(({ offer, collectionName, locationName, public: publicOffer }) => {
+  return offers.map(({ offer, collectionName, locationName, catalogName, pickGuid, pickStatus, public: publicOffer }) => {
     const wantedPrices = publicOffer.wanted.map((card) => {
       const current = wantedCards.get(card.scanId);
       return current ? storedCardPrice(current, pricing) : (card.priceAtTrade ?? null);
@@ -447,9 +477,12 @@ export async function listOwnerTradeOffers(
       isFromAccount: offer.guestUserId !== null,
       isGuestBlocked: offer.linkKind !== "inPerson" && isBlockedGuest(blockedGuests, offer),
       linkKind: offer.linkKind as TradeOffer["linkKind"],
-      sourceName: collectionName ?? locationName ?? null,
+      sourceName: tradeOfferSourceName(offer.linkKind, { collectionName, locationName, catalogName }),
       remainingPickScanIds: offer.remainingPickScanIds ?? null,
       offeredCardsAddedAt: offer.offeredCardsAddedAt?.toISOString() ?? null,
+      ...(pickGuid && pickStatus
+        ? { pick: { guid: pickGuid, status: pickStatus as FulfilmentOrderStatus } }
+        : {}),
     };
   });
 }
@@ -485,37 +518,50 @@ export async function removeTradeOfferWantedCards(
   input: RemoveTradeOfferWantedCardsInput,
 ): Promise<TradeOfferResponse> {
   if (input.scanIds.length === 0) return { removedCards: [], imageKeys: [] };
-  const removed = await tx
-    .delete(collectionCards)
-    .where(
-      and(
-        sql`${collectionCards.guid} = ANY(${uuidArraySql(input.scanIds)})`,
-        eq(collectionCards.orgId, input.orgId),
-      ),
-    )
-    .returning({
-      scanId: collectionCards.guid,
-      collectionId: collectionCards.collectionId,
-      imageKey: collectionCards.capturedImageKey,
-      backImageKey: collectionCards.capturedBackImageKey,
-    });
+  const pricing = await loadOrgPricing(tx, input.orgId);
+  const currency = PRICE_SOURCE_FIELDS[pricing.source].currency;
+  const { cardsByScanId } = await loadCurrentWantedCards(tx, input.orgId, input.scanIds);
+  const tradePriceByScanId = new Map(
+    [...cardsByScanId].map(([scanId, card]) => [scanId, storedCardPrice(card, pricing)]),
+  );
+  const removed = await deleteSoldCards(
+    tx,
+    input.orgId,
+    sql`cc.guid = ANY(${uuidArraySql(input.scanIds)})`,
+  );
   if (removed.length === 0) return { removedCards: [], imageKeys: [] };
-  const collectionRows = await tx
-    .select({ id: collections.id, guid: collections.guid })
-    .from(collections)
-    .where(inArray(collections.id, [...new Set(removed.map((row) => row.collectionId))]));
-  const collectionGuidById = new Map(collectionRows.map((row) => [row.id, row.guid]));
+  const soldAt = new Date();
+  await tx.insert(cardSales).values(
+    removed.map((card) => ({
+      orgId: input.orgId,
+      salesChannel: TRADE_SALES_CHANNEL,
+      soldThrough: "trade" satisfies SaleChannel,
+      scanId: card.scan_id,
+      cardId: card.card_id,
+      gameKey: card.game_key,
+      lang: card.lang,
+      cardName: card.name,
+      setCode: card.set_code,
+      collectorNumber: card.collector_number,
+      isFoil: card.is_foil,
+      condition: card.condition,
+      salePrice: tradePriceByScanId.get(card.scan_id) ?? null,
+      acquisitionCost: card.acquisition_currency === currency ? card.acquisition_cost : null,
+      intakeLotId: card.intake_lot_id,
+      currency,
+      collectionName: card.collection_name,
+      soldByUserId: input.userId,
+      soldAt,
+    })),
+  );
   await logActivity(audit, {
     action: "cards.deleted",
     summary: input.guestName,
     details: { count: removed.length, tradeOfferGuid: input.tradeOfferGuid },
   });
   return {
-    removedCards: removed.flatMap((row) => {
-      const collectionGuid = collectionGuidById.get(row.collectionId);
-      return row.scanId && collectionGuid ? [{ scanId: row.scanId, collectionGuid }] : [];
-    }),
-    imageKeys: removed.flatMap((row) => [row.imageKey, row.backImageKey]),
+    removedCards: removed.map((card) => ({ scanId: card.scan_id, collectionGuid: card.collection_guid })),
+    imageKeys: removed.flatMap((card) => [card.image_key, card.back_image_key]),
   };
 }
 
@@ -587,13 +633,21 @@ export async function respondToTradeOffer(
       status: input.status,
       respondedAt: new Date(),
       respondedByUserId: input.userId,
-      remainingPickScanIds: defersRemovalToPickList
-        ? initialTradeOfferPickScanIds(offer.wantedCards as TradeOfferWantedCard[])
-        : null,
+      remainingPickScanIds:
+        defersRemovalToPickList && !input.createsPick
+          ? initialTradeOfferPickScanIds(offer.wantedCards as TradeOfferWantedCard[])
+          : null,
     })
     .where(and(eq(tradeOffers.orgId, input.orgId), eq(tradeOffers.guid, input.tradeOfferGuid)));
   if (input.status !== "accepted" || defersRemovalToPickList) {
-    return { status: "responded", response: { removedCards: [], imageKeys: [] } };
+    return {
+      status: "responded",
+      response: { removedCards: [], imageKeys: [] },
+      pickFor:
+        defersRemovalToPickList && input.createsPick
+          ? { guestName: offer.guestName, scanIds: [...new Set(wantedScanIds)] }
+          : null,
+    };
   }
   const response = await removeTradeOfferWantedCards(tx, audit, {
     orgId: input.orgId,
@@ -602,7 +656,7 @@ export async function respondToTradeOffer(
     guestName: offer.guestName,
     scanIds: wantedScanIds,
   });
-  return { status: "responded", response };
+  return { status: "responded", response, pickFor: null };
 }
 
 export async function pickTradeOfferCards(

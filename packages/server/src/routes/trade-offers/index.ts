@@ -1,4 +1,5 @@
 import {
+  ORDERS_CHANGED_EVENT,
   OWNER_TRADE_OFFERS_LIMIT_PARAM,
   OWNER_TRADE_OFFERS_OFFSET_PARAM,
   SHARE_LINK_GUEST_KEY_HEADER,
@@ -13,6 +14,7 @@ import {
   type AddedTradeOfferOfferedCards,
   type ClaimOutgoingTradeOffersResult,
   type TradeOffer,
+  type TradeOfferAcceptResult,
   type TradeOfferPickResult,
   type TradeOfferStatus,
   type TradeOffersChangedEvent,
@@ -70,6 +72,7 @@ import {
 } from "../../lib/trade-offers";
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import { addTradeOfferOfferedCards } from "../../lib/trade-offer-received-cards";
+import { createTradeOfferPick } from "../../lib/trade-offer-picks";
 import {
   isPlatformStaff,
   markRequestAsReadOnly,
@@ -118,15 +121,33 @@ async function respond(
   if (!input.success) {
     return c.json({ success: false, message: TRADE_OFFER_INVALID_ACCEPT_MESSAGE }, 400);
   }
-  const result = await auditedQuery(c, (tx, audit) =>
-    respondToTradeOffer(tx, audit, {
+  const createsPick =
+    status === "accepted" &&
+    input.data.removeWantedCardsWhenPicked === true &&
+    isFeatureEnabled("tradePicks", { orgId, isStaff: await isPlatformStaff(c.get("userId")) });
+  const tradeOfferGuid = c.req.param("guid") ?? "";
+  let pickGuid: string | null = null;
+  const result = await auditedQuery(c, async (tx, audit) => {
+    const responded = await respondToTradeOffer(tx, audit, {
       orgId,
       userId: c.get("userId"),
-      tradeOfferGuid: c.req.param("guid") ?? "",
+      tradeOfferGuid,
       status,
       removeWantedCardsWhenPicked: input.data.removeWantedCardsWhenPicked === true,
-    }),
-  );
+      createsPick,
+    });
+    if (responded.status === "responded" && responded.pickFor) {
+      pickGuid = await createTradeOfferPick(tx, audit, {
+        orgId,
+        userId: c.get("userId"),
+        tradeOfferGuid,
+        guestName: responded.pickFor.guestName,
+        scanIds: responded.pickFor.scanIds,
+        pickName: input.data.pickName,
+      });
+    }
+    return responded;
+  });
   if (result.status === "not-pending") {
     return c.json({ success: false, message: TRADE_OFFER_NOT_PENDING_MESSAGE }, 404);
   }
@@ -137,7 +158,12 @@ async function respond(
     return c.json({ success: false, message: TRADE_OFFER_WANTED_CARDS_GONE_MESSAGE }, 409);
   }
   publishTradeOfferChanges(orgId, result.response);
-  return c.json({ success: true, data: { removedCount: result.response.removedCards.length } });
+  if (pickGuid) emitToOrg(orgId, ORDERS_CHANGED_EVENT, {});
+  const data: TradeOfferAcceptResult = {
+    removedCount: result.response.removedCards.length,
+    ...(createsPick ? { pickGuid } : {}),
+  };
+  return c.json({ success: true, data });
 }
 
 function withoutOfferedCardsAddedField(offers: TradeOffer[]): TradeOffer[] {

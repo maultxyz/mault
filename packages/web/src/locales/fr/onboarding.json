@@ -453,7 +453,7 @@
       },
       "margin": {
         "title": "Bénéfice sur le prix d'achat",
-        "content": "Garde le prix au moins à ce pourcentage au-dessus de ce que vous avez payé. Cela ne s'applique qu'aux cartes dont vous avez saisi le prix d'achat."
+        "content": "Garde le prix au moins à ce pourcentage au-dessus de ce que vous avez payé. Cela ne s'applique qu'aux cartes dont vous avez saisi le coût d'achat."
       },
       "rounding": {
         "title": "Arrondir les prix",

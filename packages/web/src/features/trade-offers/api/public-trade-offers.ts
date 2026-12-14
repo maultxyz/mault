@@ -19,7 +19,7 @@ import {
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 
 function tradeOffersUrl(link: TradeOfferLink, path: string, params: Record<string, string> = {}) {
-  const query = new URLSearchParams({ token: link.token, ...params });
+  const query = new URLSearchParams({ ...link.linkParams, ...params });
   return `${API_BASE}/api/public/${link.basePath}/trade-offers${path}?${query}`;
 }
 
@@ -30,7 +30,7 @@ async function readResult<T>(response: Response): Promise<T> {
 }
 
 export const publicTradeOffersKeys = {
-  root: (link: TradeOfferLink) => [PUBLIC_TRADE_OFFERS_QUERY_KEY, link.basePath, link.token] as const,
+  root: (link: TradeOfferLink) => [PUBLIC_TRADE_OFFERS_QUERY_KEY, link.basePath, link.draftKey] as const,
   mine: (link: TradeOfferLink) => [...publicTradeOffersKeys.root(link), "mine"] as const,
   search: (link: TradeOfferLink, gameKey: string, query: string) =>
     [...publicTradeOffersKeys.root(link), "search", gameKey, query] as const,

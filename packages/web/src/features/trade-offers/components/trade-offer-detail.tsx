@@ -27,6 +27,9 @@ import type {
   TradeOfferSide,
 } from "@/lib/interfaces/trade-offers";
 import { cn } from "@/lib/utils";
+import { picksPath } from "@/lib/constants/business";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { Link } from "react-router";
 import { tradeOfferSourceLabel } from "@/features/trade-offers/lib/trade-offer-source-label";
 import {
   TRADE_OFFER_THEY_OFFER_TITLE_KEYS,
@@ -36,7 +39,7 @@ import {
   tradeOfferPickProgress,
   formatTradeOfferCash,
 } from "@magic-vault/shared";
-import { IconCash, IconCheck, IconChecks, IconLoader2, IconX } from "@tabler/icons-react";
+import { IconCash, IconCheck, IconChecks, IconLoader2, IconTruckDelivery, IconX } from "@tabler/icons-react";
 import { useState } from "react";
 import { TradeLookingForUpdate } from "@/features/looking-for-list/components/trade-looking-for-update";
 import { TradeOfferReceivedCards } from "@/features/trade-offers/components/trade-offer-received-cards";
@@ -53,6 +56,7 @@ export function TradeOfferDetail({ offer }: TradeOfferDetailProps) {
   const [confirmation, setConfirmation] = useState<TradeOfferConfirmation>(null);
   const isPending = offer.status === "pending";
   const isPicking = isTradeOfferBeingPicked(offer);
+  const acceptsIntoPick = useFeatureFlag("tradePicks");
   const progress = tradeOfferPickProgress(offer.wanted, picking.remainingScanIds);
   const offeredCount = tradeOfferOfferedCardCount(offer);
   const formatDate = (value: string) =>
@@ -83,7 +87,7 @@ export function TradeOfferDetail({ offer }: TradeOfferDetailProps) {
       picking.finish.mutate(undefined, { onSettled: () => setConfirmation(null) });
     } else if (confirmation === "accept" || confirmation === "decline") {
       respond.mutate(
-        { guid: offer.guid, accepts: confirmation === "accept" },
+        { guid: offer.guid, accepts: confirmation === "accept", guestName: offer.guestName || t("tradeOffers.library.unnamedGuest") },
         { onSettled: () => setConfirmation(null) },
       );
     }
@@ -119,6 +123,16 @@ export function TradeOfferDetail({ offer }: TradeOfferDetailProps) {
         <IconChecks />
       )}
       {t("tradeOffers.pickList.finish")}
+    </Button>
+  ) : offer.pick ? (
+    <Button
+      variant={offer.pick.status === "open" ? "default" : "outline"}
+      className="max-md:flex-1"
+      nativeButton={false}
+      render={<Link to={picksPath(offer.pick.guid)} />}
+    >
+      <IconTruckDelivery />
+      {t("tradeOffers.openPick")}
     </Button>
   ) : null;
 
@@ -176,13 +190,20 @@ export function TradeOfferDetail({ offer }: TradeOfferDetailProps) {
             />
           )}
           {isPending ? (
-            <Callout variant="info">{t("tradeOffers.pickList.acceptHint")}</Callout>
+            <Callout variant="info">
+              {t(acceptsIntoPick ? "tradeOffers.pickAcceptHint" : "tradeOffers.pickList.acceptHint")}
+            </Callout>
           ) : (
             <p className="flex flex-wrap items-center gap-1.5 text-control">
               <Badge variant={TRADE_OFFER_STATUS_BADGE_VARIANTS[offer.status]}>
                 {t(`tradeOffers.library.status.${offer.status}`)}
               </Badge>
               {offer.respondedAt && formatDate(offer.respondedAt)}
+              {offer.pick && (
+                <span className="text-foreground/70">
+                  {t(`tradeOffers.pickStatus.${offer.pick.status}`)}
+                </span>
+              )}
             </p>
           )}
           {isPicking && (
@@ -262,7 +283,9 @@ export function TradeOfferDetail({ offer }: TradeOfferDetailProps) {
           ? t("tradeOffers.pickList.finishDescription", { count: picking.remainingScanIds.length })
           : confirmation === "decline"
             ? t("tradeOffers.declineDescription")
-            : t("tradeOffers.pickList.acceptDescription", { count: offer.wanted.length })
+            : t(acceptsIntoPick ? "tradeOffers.pickAcceptDescription" : "tradeOffers.pickList.acceptDescription", {
+                count: offer.wanted.length,
+              })
       }
       confirmLabel={
         confirmation === "finish"

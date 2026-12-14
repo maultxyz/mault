@@ -1,6 +1,7 @@
 import type { PublicCardBrowseScope } from "./interfaces/public-cards";
 import type { MonitorLinkClaims } from "./interfaces/monitor-links";
 import type { OrgProfileScopeSource } from "./interfaces/org-profiles";
+import type { PublicTradeOfferLink } from "./interfaces/trade-offers";
 import type {
   CardShareLinkClaims,
   ShopCatalogClaims,
@@ -68,6 +69,24 @@ export function shopCatalogScope(
     showsScans: claims.showsScans,
     usesSellPrices: true,
     readsCacheKey: `${claims.catalogGuid}|${claims.orgId}|${claims.showsScans ? "scans" : "no-scans"}|${claims.hidesMarketplaceListedCards ? "unlisted" : "all"}`,
+  };
+}
+
+export function shopCatalogTradeOfferLink(
+  claims: ShopCatalogClaims,
+  catalogTradeOffersEnabled: boolean,
+): PublicTradeOfferLink {
+  return {
+    allowsTradeOffers: catalogTradeOffersEnabled && claims.acceptsTradeOffers && !claims.isKiosk,
+    showsPrices: claims.showsPrices,
+    requiresGuestContact: true,
+    requiresGuestAccount: false,
+    scope: {
+      kind: "catalog",
+      orgId: claims.orgId,
+      catalogId: claims.catalogId,
+      browseScope: shopCatalogScope(claims),
+    },
   };
 }
 

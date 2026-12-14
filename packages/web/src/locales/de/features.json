@@ -233,7 +233,7 @@
     "shopCatalogs": {
       "title": "Shop-Kataloge und Reservierungen",
       "summary": "Zeig deinen Bestand auf einem Tablet im Laden oder auf deiner Website und lass Kunden Karten zur Abholung reservieren.",
-      "body": "Ein Shop-Katalog zeigt die Karten aus den gewählten Sammlungen und Lagerorten, mit oder ohne Preise. Kunden können eine Karte für die von dir festgelegte Haltezeit reservieren, und ist sie vergeben, stellen sie sich in eine Warteschlange. Deine Profilseite unter mault.xyz/@handle bündelt deine Links, Kataloge und Lieblingskarten.",
+      "body": "Ein Shop-Katalog zeigt die Karten aus den gewählten Sammlungen und Lagerorten, mit oder ohne Preise. Kunden können eine Karte für die von dir festgelegte Haltezeit reservieren, und ist sie vergeben, stellen sie sich in eine Warteschlange. Schaltest du Tauschangebote annehmen ein, können Kunden auch Karten oder Geld für Karten aus dem Katalog anbieten. Deine Profilseite unter mault.xyz/@handle bündelt deine Links, Kataloge und Lieblingskarten.",
       "steps": [
         "Öffne An- & Verkauf, dann Kataloge, und wähle Neuer Katalog.",
         "Wähle seine Sammlungen und Lagerorte und ob Preise angezeigt werden.",
@@ -276,10 +276,10 @@
     "monitor": {
       "title": "Vom Handy aus zusehen",
       "summary": "Verfolge eine Scan-Sitzung live von überall oder teile einen schreibgeschützten Link mit Freunden.",
-      "body": "Über einen Monitor-Link kann jeder ohne Anmeldung zusehen. Ändern kann niemand etwas, und du entscheidest, ob Preise und Scanfotos angezeigt werden. Außerdem gibt es einen Link zur TV-Anzeige, der jede gescannte Karte groß zeigt, gemacht für einen Stream oder den Ladentresen.",
+      "body": "Über einen Ansichtslink kann jeder ohne Anmeldung zusehen. Ändern kann niemand etwas, und du entscheidest, ob Preise und Scanfotos angezeigt werden. Außerdem gibt es einen Link zur TV-Anzeige, der jede gescannte Karte groß zeigt, gemacht für einen Stream oder den Ladentresen.",
       "steps": [
         "Öffne eine Sammlung und klicke auf Teilen.",
-        "Wähle Monitor-Link, wie lange er gelten soll und ob Preise angezeigt werden.",
+        "Wähle Ansichtslink, wie lange er gelten soll und ob Preise angezeigt werden.",
         "Klicke auf Link erstellen und kopiere ihn dann oder scanne den QR-Code.",
         "Mit Alle Links widerrufen machst du alle Links auf einmal ungültig."
       ]

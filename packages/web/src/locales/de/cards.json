@@ -65,7 +65,7 @@
     "catalogCardRemovedTitle": "Karte nicht mehr im Katalog",
     "catalogCardRemovedDescription": "Die Karte, der dieses Exemplar zugeordnet war ({{name}}), wurde aus der Kartendatenbank entfernt, weil ihre Daten fehlerhaft waren. Suche die richtige Druckversion, damit Preis und Details aktuell bleiben.",
     "catalogCardRemovedAction": "Richtige Karte suchen",
-    "pricePaidSaveFailed": "Der Kaufpreis konnte nicht gespeichert werden.",
+    "pricePaidSaveFailed": "Der Einkaufspreis konnte nicht gespeichert werden.",
     "markCorrect": "Als korrekt markieren",
     "markCorrectTitle": "Bestätige, dass dieser Treffer stimmt. Die Karte bleibt gleich und ist nicht mehr zur Prüfung markiert.",
     "backToList": "Zurück zur Kartenliste",
@@ -807,6 +807,9 @@
     "referenceImage": "Referenzbild",
     "backToCards": "Zurück zu den Karten",
     "tradeHint": "Tippe auf + bei einer Karte oder öffne sie, um sie zum Tauschangebot hinzuzufügen",
+    "catalogModeLabel": "Was möchtest du tun?",
+    "catalogModeReserve": "Karten reservieren",
+    "catalogModeTrade": "Tauschangebot machen",
     "shopPrice": "Preis",
     "logIn": "Anmelden",
     "myTradeOffers": "Meine Tauschangebote",
@@ -892,7 +895,7 @@
     "copied": "Freigabelink kopiert. Alle mit dem Link sehen diese Karte.",
     "copyFailed": "Der Freigabelink für diese Karte konnte nicht kopiert werden.",
     "sharedPage": {
-      "readOnly": "Geteilte Karte · Nur Ansicht",
+      "readOnly": "Geteilte Karte · Nur ansehen",
       "invalidTitle": "Dieser Link funktioniert nicht mehr",
       "invalidDescription": "Er wurde vielleicht widerrufen, oder die Karte wurde entfernt. Bitte die Person, die ihn geteilt hat, um einen neuen Link."
     }
@@ -1093,9 +1096,9 @@
   },
   "lookingFor": {
     "heading": "Gesucht",
-    "description_one": "{{count}} Karte, die dieser Sammler am meisten sucht.",
-    "description_other": "{{count}} Karten, die dieser Sammler am meisten sucht.",
-    "offerHint": "Karten, die dieser Sammler am meisten sucht. Füge hinzu, was du anbieten kannst.",
+    "description_one": "{{count}} Karte, die hier am meisten gesucht wird.",
+    "description_other": "{{count}} Karten, die hier am meisten gesucht werden.",
+    "offerHint": "Karten, die hier am meisten gesucht werden. Füge hinzu, was du anbieten kannst.",
     "inOffer": "In deinem Angebot",
     "cardsTab": "Karten",
     "tabsLabel": "Karten und Suchliste"

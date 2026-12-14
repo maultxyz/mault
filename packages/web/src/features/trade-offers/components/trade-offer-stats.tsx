@@ -1,12 +1,12 @@
 import { StatGroup } from "@/components/stat-group";
 import type { OutgoingTradeOfferStatsProps, TradeOfferStatsProps } from "@/lib/interfaces/trade-offers";
 import { countTradeOffersWithStatus as countWithStatus } from "@/features/trade-offers/lib/trade-offer-row-cards";
-import { isTradeOfferBeingPicked, TRADE_OFFER_STATUSES } from "@magic-vault/shared";
+import { isTradeOfferAwaitingPick, TRADE_OFFER_STATUSES } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
 export function TradeOfferStats({ offers }: TradeOfferStatsProps) {
   const { t } = useTranslation("common");
-  const pickingCount = offers.filter(isTradeOfferBeingPicked).length;
+  const pickingCount = offers.filter(isTradeOfferAwaitingPick).length;
   return (
     <StatGroup
       heading={t("tradeOffers.library.stats.heading")}

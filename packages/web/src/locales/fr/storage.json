@@ -82,7 +82,7 @@
       "collection": "Collection",
       "priceAtScan": "Prix au scan",
       "priceNow": "Prix actuel",
-      "purchasePrice": "Prix d'achat",
+      "purchasePrice": "Coût d'achat",
       "actions": "Actions"
     },
     "searchPlaceholder": "Rechercher des cartes dans cet emplacement",

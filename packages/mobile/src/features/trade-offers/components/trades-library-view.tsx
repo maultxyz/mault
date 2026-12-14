@@ -1,6 +1,7 @@
 import {
   formatCompactPriceInCurrency,
   formatPrice,
+  isTradeOfferAwaitingPick,
   isTradeOfferBeingPicked,
   PRICE_SOURCE_FIELDS,
   summarizeOpenTradeOffers,
@@ -42,6 +43,7 @@ import {
 } from "@/lib/constants/trade-offers";
 import type { LibraryViewProps } from "@/lib/interfaces/library";
 import type { NewTradeSheet, TradeOfferLibrarySectionProps, TradesBox } from "@/lib/interfaces/trade-offers";
+import { tradeOfferSourceLabel } from "@/features/trade-offers/lib/trade-offer-source-label";
 
 function TradeOfferLibrarySection({ title, offers }: TradeOfferLibrarySectionProps) {
   const { t, i18n } = useTranslation();
@@ -65,7 +67,7 @@ function TradeOfferLibrarySection({ title, offers }: TradeOfferLibrarySectionPro
                     received: offer.offered.reduce((sum, card) => sum + card.quantity, 0),
                   })
                 : t("tradeOffers.library.rowDetails", {
-                    source: offer.sourceName ?? t("tradeOffers.unknownSource"),
+                    source: tradeOfferSourceLabel(offer, t),
                     wanted: offer.wanted.length,
                     offered: offer.offered.reduce((sum, card) => sum + card.quantity, 0),
                   })
@@ -110,7 +112,7 @@ function ReceivedTradeOffers() {
   const orgId = useActiveOrgId();
   const offers = useQuery(tradeOffersQueryOptions(orgId));
   const newestFirst = [...(offers.data ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const isOpen = (offer: TradeOffer) => offer.status === "pending" || isTradeOfferBeingPicked(offer);
+  const isOpen = (offer: TradeOffer) => offer.status === "pending" || isTradeOfferAwaitingPick(offer);
   const openOffers = newestFirst.filter(isOpen);
   const answeredOffers = newestFirst.filter((offer) => !isOpen(offer));
 

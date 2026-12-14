@@ -36,6 +36,12 @@ export function isTradeOfferBeingPicked(
   return offer.status === "accepted" && (offer.remainingPickScanIds?.length ?? 0) > 0;
 }
 
+export function isTradeOfferAwaitingPick(
+  offer: Pick<TradeOffer, "status" | "remainingPickScanIds" | "pick">,
+): boolean {
+  return isTradeOfferBeingPicked(offer) || (offer.status === "accepted" && offer.pick?.status === "open");
+}
+
 export function tradeOfferPickProgress(
   wanted: Pick<TradeOfferWantedCard, "scanId">[],
   remainingScanIds: string[],

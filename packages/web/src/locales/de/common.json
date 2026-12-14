@@ -522,8 +522,8 @@
     "durationDays_one": "{{count}} Tag",
     "durationDays_other": "{{count}} Tage",
     "tradeLengthNote": "Tausch-Links gelten {{duration}}.",
-    "monitorShortLengthNote": "In deinem Tarif gelten Monitor-Links {{duration}}. Mit Enthusiast und Business bis zu {{longestDuration}}.",
-    "monitorShortLengthChoicesNote": "In deinem Tarif gelten Monitor-Links bis zu {{duration}}. Mit Enthusiast und Business bis zu {{longestDuration}}.",
+    "monitorShortLengthNote": "In deinem Tarif gelten Ansichtslinks {{duration}}. Mit Enthusiast und Business bis zu {{longestDuration}}.",
+    "monitorShortLengthChoicesNote": "In deinem Tarif gelten Ansichtslinks bis zu {{duration}}. Mit Enthusiast und Business bis zu {{longestDuration}}.",
     "create": "Link erstellen",
     "linkLabel": "Link",
     "copy": "Link kopieren",
@@ -545,7 +545,7 @@
     "requireGuestContact": "Kontaktdaten verlangen",
     "requireGuestContactDescription": "Ausschalten, damit man ein Tauschangebot ohne E-Mail, Telefon oder Benutzername senden kann.",
     "typeLabel": "Link-Typ",
-    "monitorType": "Monitor-Link",
+    "monitorType": "Ansichtslink",
     "tradeType": "Tausch-Link",
     "monitorTypeDescription": "Eine Ansicht der Karten, live während du scannst. Besucher können keine Angebote senden.",
     "tradeTypeDescription": "Besucher können Karten auswählen und dir Tauschangebote senden, die in deinen Benachrichtigungen erscheinen.",
@@ -587,6 +587,7 @@
     "reviewTitle": "Tauschangebot von {{name}}",
     "reviewDescription": "Gesendet über {{source}} am {{date}}",
     "unknownSource": "einen geteilten Link",
+    "catalogSource": "Katalog: {{name}}",
     "decline": "Ablehnen",
     "accept": "Annehmen",
     "contact": "Kontakt",
@@ -839,6 +840,17 @@
       "added_other": "{{count}} Karten hinzugefügt",
       "failed": "Karten konnten nicht hinzugefügt werden",
       "noCollection": "Lege zuerst eine Sammlung für dieses Spiel an und füge die Karten dann hier hinzu."
+    },
+    "pickName": "Tausch: {{name}}",
+    "pickCreated": "Tausch angenommen. Die Karten sind in einer neuen Pickliste.",
+    "openPick": "Pickliste öffnen",
+    "pickAcceptHint": "Beim Annehmen kommen die gewünschten Karten in eine Pickliste unter Picks. Beim Abschließen der Pickliste werden sie aus deinem Bestand entfernt.",
+    "pickAcceptDescription_one": "Die {{count}} gewünschte Karte kommt in eine neue Pickliste. Sie verlässt deinen Bestand, wenn du die Pickliste abschließt.",
+    "pickAcceptDescription_other": "Die {{count}} gewünschten Karten kommen in eine neue Pickliste. Sie verlassen deinen Bestand, wenn du die Pickliste abschließt.",
+    "pickStatus": {
+      "open": "Pickliste offen",
+      "fulfilled": "Pickliste abgeschlossen",
+      "cancelled": "Pickliste abgebrochen"
     }
   },
   "labelSheets": {

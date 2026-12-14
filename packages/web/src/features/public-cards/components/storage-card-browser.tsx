@@ -46,7 +46,8 @@ export function StorageCardBrowser({
         purpose === "trade"
           ? {
               basePath: TRADE_OFFER_LINK_PATHS.storage,
-              token,
+              linkParams: { token },
+              draftKey: token,
               requiresGuestContact,
               requiresGuestAccount,
             }

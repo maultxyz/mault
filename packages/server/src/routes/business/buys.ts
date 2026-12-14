@@ -1,5 +1,6 @@
 import {
   csvEscape,
+  isSaleChannel,
   SALES_REPORT_BUY_PARAM,
   SALES_REPORT_EXPORT_MAX_ROWS,
   SALES_REPORT_FROM_PARAM,
@@ -67,7 +68,14 @@ function sellValueSql(market: SQL, config: Parameters<typeof sellPriceSql>[1], c
 async function loadBuyPerformance(
   tx: Transaction,
   orgId: string,
-  lot: { id: number; paidTotal: number | null; cardCount: number | null; currency?: string | null },
+  lot: {
+    id: number;
+    paidTotal: number | null;
+    cashOffer: number | null;
+    payoutMethod: string | null;
+    cardCount: number | null;
+    currency?: string | null;
+  },
 ): Promise<BuyPerformance> {
   const pricing = await loadOrgPricing(tx, orgId);
   const currency = pricingCurrency(pricing);
@@ -105,6 +113,7 @@ async function loadBuyPerformance(
   const revenue = roundMoney(Number(sold?.revenue ?? 0));
   const costOfSold = roundMoney(Number(sold?.costOfSold ?? 0));
   const paidTotal = lot.paidTotal;
+  const cashCostTotal = lot.payoutMethod === "credit" && lot.cashOffer != null ? lot.cashOffer : paidTotal;
   return {
     currency,
     paidTotal,
@@ -113,7 +122,7 @@ async function loadBuyPerformance(
     revenue,
     costOfSold,
     profit: roundMoney(revenue - costOfSold),
-    returnPercent: paidTotal ? percentOf(revenue, paidTotal) : null,
+    returnPercent: cashCostTotal ? percentOf(revenue, cashCostTotal) : null,
     remainingCount: Number(remaining?.remainingCount ?? 0),
     remainingCost: roundMoney(Number(remaining?.remainingCost ?? 0)),
     remainingSellValue: roundMoney(Number(remaining?.remainingSellValue ?? 0)),
@@ -156,7 +165,11 @@ async function resolveBuyLotId(
 function toSaleRow(row: SaleQueryRow, canViewCosts: boolean): SaleRow {
   const salePrice = row.sale_price == null ? null : Number(row.sale_price);
   const cost = canViewCosts && row.acquisition_cost != null ? Number(row.acquisition_cost) : null;
-  const channel: SaleChannel = row.order_id == null ? "reservation" : "pick";
+  const channel: SaleChannel = isSaleChannel(row.sold_through)
+    ? row.sold_through
+    : row.order_id == null
+      ? "reservation"
+      : "pick";
   return {
     guid: row.guid,
     soldAt: new Date(row.sold_at).toISOString(),
@@ -184,7 +197,7 @@ const SALE_SELECT = sql`
   SELECT cs.guid::text AS guid, cs.sold_at, cs.card_id, cs.game_key, cs.lang, cat.image_small AS image_url,
     cs.card_name, cs.set_code, cs.collector_number,
     cs.is_foil, cs.condition, cs.sale_price, cs.acquisition_cost, cs.currency,
-    cs.collection_name, cs.order_id, il.guid::text AS buy_guid, il.customer_name AS buy_name
+    cs.collection_name, cs.order_id, cs.sold_through, il.guid::text AS buy_guid, il.customer_name AS buy_name
   FROM card_sales cs
   LEFT JOIN intake_lots il ON il.id = cs.intake_lot_id
   LEFT JOIN cards cat ON cat.game_key = cs.game_key AND cat.lang = cs.lang AND cat.card_id = cs.card_id`;
@@ -330,7 +343,7 @@ export const buysRoute = new Hono<AppEnv>()
         "Profit",
         "Currency",
         "Collection",
-        "Channel",
+        "Sold through",
         "Buy",
       ];
       const lines = (rows.rows as unknown as SaleQueryRow[]).map((row) => {

@@ -14,6 +14,7 @@ export interface CardExportInput {
   game: CardExportGame | null;
   exportName: string;
   pricing: OrgPricing;
+  listingPricesByEntryKey?: Record<string, number>;
 }
 
 export type CardExportResult =

@@ -101,6 +101,10 @@ function IntakeReceipt() {
   const showMoney = access?.canViewCosts ?? false;
   const isAccepted = lot.status === "accepted";
   const money = (value: number | null) => (value == null ? "-" : format(value));
+  const creditBonus =
+    lot.payoutMethod === "credit" && lot.cashOffer != null && lot.paidTotal != null
+      ? Math.round((lot.paidTotal - lot.cashOffer) * 100) / 100
+      : null;
 
   return (
     <main
@@ -180,6 +184,18 @@ function IntakeReceipt() {
             <span>{t("receipt.cards")}</span>
             <span className="tabular-nums">{lot.cardCount}</span>
           </div>
+          {showMoney && isAccepted && creditBonus != null && (
+            <>
+              <div className="flex justify-between border-t pt-1">
+                <span>{t("receipt.cardsTotal")}</span>
+                <span className="tabular-nums">{money(lot.cashOffer)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>{t("receipt.creditBonus")}</span>
+                <span className="tabular-nums">{money(creditBonus)}</span>
+              </div>
+            </>
+          )}
           {showMoney && isAccepted && (
             <div className="flex justify-between border-t pt-1 font-semibold">
               <span>

@@ -78,6 +78,15 @@ test("listed copies sent at different prices report no single sent price", () =>
   assert.equal(finished.needs_price_update, true);
 });
 
+test("copies of one SKU priced differently settle once the highest price was sent", () => {
+  const listing = draft();
+  addCopyToTcgplayerListing(listing, { scanId: CARD_A, isListed: true, price: 5, sentPrice: 5 });
+  addCopyToTcgplayerListing(listing, { scanId: CARD_C, isListed: true, price: 4, sentPrice: 5 });
+  const finished = finishTcgplayerListing(listing);
+  assert.equal(finished.price, 5);
+  assert.equal(finished.needs_price_update, false);
+});
+
 test("an unlisted copy never asks for a price update", () => {
   const listing = draft();
   addCopyToTcgplayerListing(listing, { scanId: CARD_B, isListed: false, price: 4.5, sentPrice: null });

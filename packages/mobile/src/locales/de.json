@@ -156,9 +156,9 @@
     "deleteFailed": "Die Sammlung konnte nicht gelöscht werden",
     "actions": "Sammlungsaktionen",
     "cancel": "Abbrechen",
-    "shareLink": "Link zur Live-Ansicht teilen",
-    "shareLinkWithCount_one": "Link zur Live-Ansicht teilen ({{count}} aktiv)",
-    "shareLinkWithCount_other": "Link zur Live-Ansicht teilen ({{count}} aktiv)",
+    "shareLink": "Ansichtslink teilen",
+    "shareLinkWithCount_one": "Ansichtslink teilen ({{count}} aktiv)",
+    "shareLinkWithCount_other": "Ansichtslink teilen ({{count}} aktiv)",
     "scanTarget": "Hier wird gescannt",
     "scanInto": "In diese Sammlung scannen",
     "scan": "Scannen",
@@ -209,7 +209,7 @@
     }
   },
   "shareLink": {
-    "collectionTitle": "Live-Ansicht teilen",
+    "collectionTitle": "Ansichtslink teilen",
     "collectionDescription": "Jeder mit diesem Link oder QR-Code kann die Scan-Sitzung dieser Sammlung ohne Anmeldung ansehen. Ändern kann er nichts.",
     "storageTitle": "Lagerort teilen",
     "storageDescription": "Jeder mit diesem Link oder QR-Code kann die Karten an diesem Lagerort ohne Anmeldung sehen. Ändern kann er nichts.",
@@ -221,8 +221,8 @@
     "durationDays_one": "{{count}} Tag",
     "durationDays_other": "{{count}} Tage",
     "tradeLengthNote": "Tausch-Links gelten {{duration}}.",
-    "monitorShortLengthNote": "In deinem Tarif gelten Monitor-Links {{duration}}. Höhere Tarife enthalten Links mit bis zu {{longestDuration}}.",
-    "monitorShortLengthChoicesNote": "In deinem Tarif gelten Monitor-Links bis zu {{duration}}. Höhere Tarife enthalten Links mit bis zu {{longestDuration}}.",
+    "monitorShortLengthNote": "In deinem Tarif gelten Ansichtslinks {{duration}}. Höhere Tarife enthalten Links mit bis zu {{longestDuration}}.",
+    "monitorShortLengthChoicesNote": "In deinem Tarif gelten Ansichtslinks bis zu {{duration}}. Höhere Tarife enthalten Links mit bis zu {{longestDuration}}.",
     "create": "Link erstellen",
     "created": "Link erstellt. QR-Code und Teilen-Taste findest du unten.",
     "createFailed": "Der Freigabelink konnte nicht erstellt werden.",
@@ -296,7 +296,7 @@
     "scansHidden": "Gescannte Fotos ausgeblendet",
     "clicks_one": "{{count}} Klick",
     "clicks_other": "{{count}} Klicks",
-    "monitorLinkTitle": "Monitor-Link",
+    "monitorLinkTitle": "Ansichtslink",
     "tradeLinkTitle": "Tausch-Link",
     "copy": "Link kopieren",
     "copied": "Kopiert",
@@ -1114,7 +1114,7 @@
       "openHint": "Wähle die Sammlung und wohin gescannte Karten kommen",
       "collection": "Sammlung",
       "destination": "Ziel",
-      "buy": "Ankauf",
+      "buy": "Wareneingang",
       "removalQueue": "Entfernen-Liste",
       "removalBin": "Entfernte Karten kommen in"
     },
@@ -1516,8 +1516,8 @@
       "minMatch": "Mindestübereinstimmung",
       "minMatchAny": "Alle",
       "minMatchValue": "{{percent}} % oder besser",
-      "buy": "Ankauf",
-      "onlyThisBuy": "Nur dieser Ankauf",
+      "buy": "Wareneingang",
+      "onlyThisBuy": "Nur dieser Wareneingang",
       "colors": "Farben",
       "rarity": "Seltenheit",
       "foil": "Foil",
@@ -1714,8 +1714,8 @@
     "pricing": {
       "title": "Preise",
       "market": "Marktpreis",
-      "sell": "Angebotspreis",
-      "cost": "Bezahlt ({{currency}})",
+      "sell": "Verkaufspreis",
+      "cost": "Einkaufspreis ({{currency}})",
       "intakeOffer": "Angebot im Wareneingang ({{currency}})",
       "intake": {
         "title": "Wareneingang",
@@ -3165,7 +3165,7 @@
           "apiAccess": "API-Zugriff",
           "businessTools": "Ankauf und Verkauf",
           "reviewAutoCheck": "Automatische Prüfung",
-          "longShareLinks": "Monitor-Links bis 30 Tage"
+          "longShareLinks": "Ansichtslinks bis 30 Tage"
         },
         "unlimited": "Unbegrenzt",
         "included": "Enthalten",
@@ -3598,7 +3598,7 @@
         "heading": "Rechte für Mitglieder",
         "description": "Was Mitglieder tun dürfen. Inhaber und Admins dürfen immer alles.",
         "viewCosts": {
-          "label": "Ankaufspreise und Kosten sehen",
+          "label": "Angebote im Wareneingang und Kosten sehen",
           "description": "Angebote, Einkaufspreise und Margen."
         },
         "acceptIntake": {
@@ -3685,13 +3685,17 @@
       "reservationHoldDays_other": "{{count}} Tage",
       "reservationHoldDescription": "Danach läuft die Reservierung ab und die nächste Person in der Reihe bekommt die Karte.",
       "reservationsOn": "Nimmt Reservierungen an",
+      "tradeOffersOn": "Nimmt Tauschangebote an",
       "reservationsRequireAccount": "Konto zum Reservieren verlangen",
       "reservationsRequireAccountDescription": "Nur angemeldete Kunden können Karten reservieren. Sie bekommen Updates und sehen ihre Reservierungen auf jedem Gerät.",
       "isKiosk": "Kiosk-Modus",
       "isKioskDescription": "Für ein Tablet oder einen Computer in deinem Laden. Kunden reservieren als Gäste und können sich nicht anmelden. Auf dem Gerät wird nichts gespeichert, also beginnt der nächste Kunde neu und kann frühere Reservierungen weder sehen noch stornieren.",
+      "acceptsTradeOffers": "Tauschangebote annehmen",
+      "acceptsTradeOffersDescription": "Kunden können Karten aus diesem Katalog auswählen und dafür Karten oder Geld anbieten. Du nimmst jedes Angebot unter Tausch an oder lehnst es ab.",
       "detailsHeading": "Details",
       "visibilityHeading": "Wer ihn sehen kann",
       "reservationsHeading": "Reservierungen",
+      "tradeOffersHeading": "Tauschangebote",
       "contentsHeading": "Inhalt",
       "notFound": "Diesen Katalog gibt es nicht mehr.",
       "showScans": "Gescannte Fotos zeigen",
@@ -4852,8 +4856,8 @@
           "description": "Das Zustandspanel auf der Sortierer-Seite: Status, sortierte Karten und Alarmverlauf. Stau- und Offline-Alarme werden in jedem Fall weiter erfasst und gesendet."
         },
         "longShareLinks": {
-          "label": "Längere Monitor-Links",
-          "description": "Monitor-Links können jede Laufzeit in Tagen haben, die im Web unter Admin > Freigabelinks festgelegt ist. Ohne diese Funktion gilt die dort festgelegte kurze Laufzeit."
+          "label": "Längere Ansichtslinks",
+          "description": "Ansichtslinks können jede Laufzeit in Tagen haben, die im Web unter Admin > Freigabelinks festgelegt ist. Ohne diese Funktion gilt die dort festgelegte kurze Laufzeit."
         }
       },
       "limits": {
@@ -5358,6 +5362,7 @@
     "loadFailed": "Das Tauschangebot konnte nicht geladen werden",
     "reviewDescription": "Gesendet über {{source}} am {{date}}",
     "unknownSource": "einen geteilten Link",
+    "catalogSource": "Katalog: {{name}}",
     "contact": "Kontakt",
     "noContact": "Keine Kontaktdaten angegeben",
     "theyWant_one": "Möchte {{count}} Karte",
@@ -5574,6 +5579,17 @@
       "noResults": "Keine Karten gefunden",
       "editCardHint": "Anzahl, Zustand oder Foil ändern",
       "remove": "Entfernen"
+    },
+    "pickName": "Tausch: {{name}}",
+    "pickCreated": "Tausch angenommen. Die Karten sind in einer neuen Pickliste.",
+    "openPick": "Pickliste öffnen",
+    "pickAcceptHint": "Beim Annehmen kommen die gewünschten Karten in eine Pickliste unter Picks. Beim Abschließen der Pickliste werden sie aus deinem Bestand entfernt.",
+    "pickAcceptDescription_one": "Die {{count}} gewünschte Karte kommt in eine neue Pickliste. Sie verlässt deinen Bestand, wenn du die Pickliste abschließt.",
+    "pickAcceptDescription_other": "Die {{count}} gewünschten Karten kommen in eine neue Pickliste. Sie verlassen deinen Bestand, wenn du die Pickliste abschließt.",
+    "pickStatus": {
+      "open": "Pickliste offen",
+      "fulfilled": "Pickliste abgeschlossen",
+      "cancelled": "Pickliste abgebrochen"
     }
   },
   "trade": {
@@ -5583,7 +5599,7 @@
     "sendFailed": "Tauschangebot konnte nicht gesendet werden. Versuch es noch einmal.",
     "invalidLink": "Dieser Tausch-Link ist nicht verfügbar",
     "invalidLinkDescription": "Er ist vielleicht abgelaufen oder wurde entfernt. Frag nach einem neuen Link.",
-    "notTradeLink": "Das ist ein Monitor-Link",
+    "notTradeLink": "Das ist ein Ansichtslink",
     "notTradeLinkDescription": "Er zeigt die Karten, nimmt aber keine Tauschangebote an. Frag den Besitzer nach einem Tausch-Link.",
     "detailsTitle": "Deine Angaben",
     "nameLabel": "Dein Name",
@@ -6123,7 +6139,7 @@
       "noCardsClosed": "Dieser Wareneingang wurde ohne Karten abgeschlossen.",
       "cancelLot": "Wareneingang abbrechen",
       "cancelTitle": "Wareneingang abbrechen",
-      "cancelDescription": "{{name}} behält die Karten und es wird nichts ausgezahlt. Entferne auch die gescannten Karten, wenn sie wieder mitgehen.",
+      "cancelDescription": "{{name}} behält die Karten und es wird nichts ausgezahlt. Entferne auch die gescannten Karten, wenn sie wieder mitgehen. Karten, die du nicht entfernst, bleiben als Bestand ohne Kosten in der Sammlung.",
       "cancelKeepCards": "Abbrechen, Karten behalten",
       "cancelRemoveCards_one": "Abbrechen und {{count}} Karte entfernen",
       "cancelRemoveCards_other": "Abbrechen und {{count}} Karten entfernen",
@@ -6619,7 +6635,7 @@
       "cardCount": "Geprüfte Karten",
       "changedCount": "Geänderte Preise",
       "unmatchedCount": "Karten ohne Preis",
-      "listedValue": "Gelisteter Wert",
+      "listedValue": "Verkaufswert",
       "byRule": "Karten pro Regel",
       "cards_one": "{{count}} Karte",
       "cards_other": "{{count}} Karten",
@@ -6651,7 +6667,7 @@
     },
     "salesChannels": {
       "label": "Verkaufskanal",
-      "hint": "Wo diese Bestellung verkauft wurde, damit die Übersicht zeigen kann, woher deine Verkäufe kommen.",
+      "hint": "Wo die Karten dieser Pickliste verkauft wurden, damit die Übersicht zeigen kann, woher deine Verkäufe kommen.",
       "choose": "Kanal wählen",
       "change": "Verkaufskanal ändern",
       "changed": "Verkaufskanal geändert",
@@ -6663,13 +6679,14 @@
         "shopify": "Shopify",
         "inStore": "Im Laden",
         "other": "Sonstiges",
-        "notSet": "Nicht angegeben"
+        "notSet": "Nicht angegeben",
+        "trade": "Tausch"
       },
       "mix": {
         "title": "Verkaufskanäle",
-        "description": "Verkaufte Karten der letzten {{days}} Tage, nach dem Kanal ihrer Pickliste.",
+        "description": "Verkaufte Karten der letzten {{days}} Tage, nach Verkaufsweg.",
         "emptyTitle": "Noch keine Verkäufe",
-        "emptyDescription": "Schließe Picklisten ab, um zu sehen, über welche Kanäle du verkaufst.",
+        "emptyDescription": "Schließe Picklisten, Reservierungsabholungen oder Tausche ab, um zu sehen, über welche Kanäle du verkaufst.",
         "orderCount_one": "{{count}} Bestellung",
         "orderCount_other": "{{count}} Bestellungen",
         "averageCardValue": "Ø Karte {{value}}",
@@ -7328,7 +7345,7 @@
     "guest": {
       "title": "Gesucht",
       "offerTab": "Dein Angebot",
-      "description": "Karten, die dieser Sammler am meisten sucht. Füge hinzu, was du anbieten kannst.",
+      "description": "Karten, die hier am meisten gesucht werden. Füge hinzu, was du anbieten kannst.",
       "inOffer": "In deinem Angebot: {{count}}",
       "addToOffer": "Zum Angebot",
       "addToOfferNamed": "{{name}} zu deinem Angebot hinzufügen",

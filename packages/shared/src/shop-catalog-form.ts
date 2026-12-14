@@ -7,7 +7,10 @@ import {
   DEFAULT_SHARE_LINK_SHOWS_PRICES,
   DEFAULT_SHARE_LINK_SHOWS_SCANS,
 } from "./constants/monitor-links.constant";
-import { DEFAULT_SHOP_CATALOG_IS_PUBLIC } from "./constants/shop-catalogs.constant";
+import {
+  DEFAULT_SHOP_CATALOG_ACCEPTS_TRADE_OFFERS,
+  DEFAULT_SHOP_CATALOG_IS_PUBLIC,
+} from "./constants/shop-catalogs.constant";
 import { toCardReservationHoldDays } from "./card-reservations";
 import type { ShopCatalogFormValues } from "./interfaces/form-schemas.interface";
 import type { ShopCatalog } from "./interfaces/shop-catalogs.interface";
@@ -21,6 +24,7 @@ export function toShopCatalogFormValues(catalog: ShopCatalog | null): ShopCatalo
     allowsReservations: catalog?.allowsReservations ?? DEFAULT_SHOP_CATALOG_ALLOWS_RESERVATIONS,
     reservationsRequireAccount:
       catalog?.reservationsRequireAccount ?? DEFAULT_SHOP_CATALOG_RESERVATIONS_REQUIRE_ACCOUNT,
+    acceptsTradeOffers: catalog?.acceptsTradeOffers ?? DEFAULT_SHOP_CATALOG_ACCEPTS_TRADE_OFFERS,
     isKiosk: catalog?.isKiosk ?? DEFAULT_SHOP_CATALOG_IS_KIOSK,
     reservationHoldDays: toCardReservationHoldDays(catalog?.reservationHoldDays),
     collectionGuids: catalog?.collections.map((source) => source.guid) ?? [],

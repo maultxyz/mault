@@ -607,7 +607,7 @@ export const DELETED_ITEM_SOURCES: Record<DeletedItemType, DeletedItemSource> =
           if (openLot) {
             return {
               success: false,
-              message: "That collection already has an open intake lot.",
+              message: "That collection already has an open intake.",
             };
           }
         }

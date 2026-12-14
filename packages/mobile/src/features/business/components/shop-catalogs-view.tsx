@@ -110,6 +110,7 @@ export function ShopCatalogsView() {
                   catalog.isPublic ? t("settings.shopCatalogs.publicBadge") : null,
                   catalog.showsPrices ? null : t("settings.shopCatalogs.pricesHidden"),
                   catalog.allowsReservations ? t("settings.shopCatalogs.reservationsOn") : null,
+                  catalog.acceptsTradeOffers && !catalog.isKiosk ? t("settings.shopCatalogs.tradeOffersOn") : null,
                 ]
                   .filter(Boolean)
                   .join("\n")}

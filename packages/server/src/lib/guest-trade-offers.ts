@@ -9,7 +9,8 @@ import {
 } from "@magic-vault/shared";
 import { and, desc, eq, isNull, type SQL } from "drizzle-orm";
 import type { Transaction } from "../db";
-import { collections, storageLocations, tradeOffers } from "../db/schema";
+import { collections, shopCatalogs, storageLocations, tradeOffers } from "../db/schema";
+import { tradeOfferSourceName } from "./trade-offer-scopes";
 import type { ClaimGuestTradeOffersInput, TradeOfferRow } from "./interfaces/trade-offers";
 
 export function toPublicTradeOffer(row: TradeOfferRow): PublicTradeOffer {
@@ -55,6 +56,7 @@ export async function listOutgoingTradeOffers(
       offer: tradeOffers,
       collectionName: collections.name,
       locationName: storageLocations.name,
+      catalogName: shopCatalogs.name,
     })
     .from(tradeOffers)
     .leftJoin(
@@ -73,11 +75,26 @@ export async function listOutgoingTradeOffers(
         eq(storageLocations.isDeleted, false),
       ),
     )
+    .leftJoin(
+      shopCatalogs,
+      and(
+        eq(shopCatalogs.id, tradeOffers.shopCatalogId),
+        eq(shopCatalogs.orgId, tradeOffers.orgId),
+        eq(shopCatalogs.isDeleted, false),
+      ),
+    )
     .where(outgoingTradeOffersFilter(guestUserId))
     .orderBy(desc(tradeOffers.createdAt))
     .limit(OUTGOING_TRADE_OFFERS_LIST_MAX);
   return rows.map((row) =>
-    toOutgoingTradeOffer(row.offer, row.collectionName ?? row.locationName ?? null),
+    toOutgoingTradeOffer(
+      row.offer,
+      tradeOfferSourceName(row.offer.linkKind, {
+        collectionName: row.collectionName,
+        locationName: row.locationName,
+        catalogName: row.catalogName,
+      }),
+    ),
   );
 }
 

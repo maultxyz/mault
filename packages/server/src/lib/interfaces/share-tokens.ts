@@ -135,6 +135,7 @@ export interface ShopCatalogClaims {
   showsScans: boolean;
   allowsReservations: boolean;
   reservationsRequireAccount: boolean;
+  acceptsTradeOffers: boolean;
   isKiosk: boolean;
   reservationHoldDays: number;
   hidesMarketplaceListedCards: boolean;

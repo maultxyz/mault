@@ -6,6 +6,7 @@ import type {
 } from "../constants/trade-offers.constant";
 import type { CardCondition } from "./card-condition.interface";
 import type { PriceSource } from "./price-source.interface";
+import type { FulfilmentOrderStatus } from "./business.interface";
 
 export type TradeOfferStatus = (typeof TRADE_OFFER_STATUSES)[number];
 
@@ -96,6 +97,7 @@ export interface TradeOffer extends PublicTradeOffer {
   wantedPrices: (number | null)[];
   wantedPlacements?: (TradeOfferWantedPlacement | null)[];
   remainingPickScanIds?: string[] | null;
+  pick?: TradeOfferPick;
   offeredCardsAddedAt?: string | null;
   offeredPrices: (number | null)[];
   wantedValue: number;
@@ -188,6 +190,16 @@ export interface TradeOfferPickProgress {
 export interface TradeOfferPickSplit {
   pickedScanIds: string[];
   remainingScanIds: string[];
+}
+
+export interface TradeOfferPick {
+  guid: string;
+  status: FulfilmentOrderStatus;
+}
+
+export interface TradeOfferAcceptResult {
+  removedCount: number;
+  pickGuid?: string | null;
 }
 
 export interface TradeOfferPickResult {

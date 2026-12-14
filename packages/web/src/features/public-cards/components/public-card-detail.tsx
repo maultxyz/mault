@@ -264,7 +264,7 @@ export function PublicCardDetailView({
                 : t("tradeOffers.addToTradeOffer")}
             </Button>
           )}
-          <ReserveCardSection entry={detail} />
+          {!tradeOffer && <ReserveCardSection entry={detail} />}
         </div>
 
         <div className="grid gap-6 @3xl:grid-cols-[auto_minmax(0,1fr)]">

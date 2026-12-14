@@ -4,7 +4,7 @@ import type {
 } from "../interfaces/trade-offers.interface";
 
 export const TRADE_OFFER_STATUSES = ["pending", "accepted", "declined"] as const;
-export const TRADE_OFFER_LINK_KINDS = ["collection", "storage", "inPerson"] as const;
+export const TRADE_OFFER_LINK_KINDS = ["collection", "storage", "inPerson", "catalog"] as const;
 export const IN_PERSON_TRADE_CASH_DIRECTIONS = ["received", "given"] as const;
 export const IN_PERSON_TRADE_GIVEN_CARDS_MAX = 200;
 export const IN_PERSON_TRADE_RECEIVED_CARDS_MAX = 200;
@@ -62,3 +62,4 @@ export const TRADE_OFFER_YOU_OFFERED_TITLE_KEYS: Record<TradeOfferOfferKind, str
   cardsAndCash: "tradeOffers.sent.youOffer",
   nothing: "tradeOffers.sent.youOfferNothing",
 };
+export const TRADE_OFFER_PICK_NAME_MAX_LENGTH = 120;

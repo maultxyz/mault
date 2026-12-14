@@ -137,7 +137,8 @@
   "shopCatalogs": {
     "heading": "Shop catalogs",
     "description": "Show buttons for these catalogs on your page. Up to {{max}}.",
-    "publicBadge": "Public"
+    "publicBadge": "Public",
+    "linkOnlyHint": "Link-only catalog. Profile visitors can open it."
   },
   "showcase": {
     "heading": "Showcase",
