@@ -138,7 +138,7 @@ export const CARD_DETAIL_SKELETON_SECTION_COUNT = 3;
 export const CONFIDENT_MATCH_PERCENT = 80;
 
 export const CARD_REVIEW_STATUS_BORDER_CLASS: Record<CardReviewStatus, string> = {
-  reviewed: "border-success-strong",
+  reviewed: "border-transparent",
   needsAttention: "border-dashed border-warning-strong",
 };
 
