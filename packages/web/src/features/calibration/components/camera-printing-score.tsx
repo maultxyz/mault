@@ -1,5 +1,6 @@
 import { Progress } from "@/components/ui/progress";
 import { CardImage } from "@/components/card-image";
+import { ScanPhoto } from "@/components/scan-photo";
 import { Callout } from "@/components/callout";
 import { Button } from "@/components/ui/button";
 import {
@@ -596,12 +597,11 @@ export function CameraPrintingScore({
                   {scanCheck && (
                     <div className="grid grid-cols-2 gap-2">
                       <figure className="flex flex-col gap-1">
-                        <CardImage
+                        <ScanPhoto
                           src={scanCheck.scannedImageUrl}
                           alt={t("cameraPrintingScore.scannedImageAlt")}
                           loading="eager"
-                          fit="fill"
-                          className="aspect-[2.5/3.5] h-auto rounded-md"
+                          className="rounded-md"
                         />
                         <figcaption className="text-2xs text-foreground/70">
                           {t("cameraPrintingScore.scannedImageCaption")}

@@ -1,8 +1,12 @@
 import { MobilePageHeader } from "@/components/mobile-page-header";
-import { PageHeader } from "@/components/page-header";
+import { Callout } from "@/components/callout";
 import { Badge } from "@/components/ui/badge";
+import { OutgoingTradeOfferExchangeBoard } from "@/features/trade-offers/components/trade-offer-exchange-board";
 import { ViewTabs } from "@/components/view-tabs";
+import { StatusMessagesSwitch } from "@/features/status-messages/components/status-messages-switch";
 import { TradeOfferOfferedCash } from "@/features/trade-offers/components/trade-offer-offered-cash";
+import { OutgoingTradeOfferCounter } from "@/features/trade-offers/components/outgoing-trade-offer-counter";
+import { useMarkTradeOfferDeclinesSeen } from "@/features/trade-offers/api/use-outgoing-trade-offers";
 import { TradeOfferReviewSide } from "@/features/trade-offers/components/trade-offer-review-side";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { MOBILE_PAGE_BODY_CLASS } from "@/lib/constants/nav";
@@ -18,14 +22,20 @@ import { cn } from "@/lib/utils";
 import {
   DEFAULT_PRICE_SOURCE,
   TRADE_OFFER_YOU_OFFERED_TITLE_KEYS,
+  isTradeOfferCountered,
   tradeOfferOfferKind,
   tradeOfferOfferedCardCount,
 } from "@magic-vault/shared";
-import { useMemo, useState } from "react";
+import { IconAddressBook, IconInfoCircle, IconMessage } from "@tabler/icons-react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export function OutgoingTradeOfferDetail({ offer }: OutgoingTradeOfferDetailProps) {
   const { t, i18n } = useTranslation("common");
+  const { mutate: markDeclinesSeen } = useMarkTradeOfferDeclinesSeen();
+  useEffect(() => {
+    if (offer.hasUnseenDecline) markDeclinesSeen([offer.guid]);
+  }, [offer.guid, offer.hasUnseenDecline, markDeclinesSeen]);
   const isMobile = useIsMobile();
   const [visibleSide, setVisibleSide] = useState<TradeOfferSide>("wanted");
   const offeredCount = tradeOfferOfferedCardCount(offer);
@@ -41,16 +51,26 @@ export function OutgoingTradeOfferDetail({ offer }: OutgoingTradeOfferDetailProp
   const sideClassName = (side: TradeOfferSide) =>
     cn("rounded-card bg-card p-3 md:p-2.5", visibleSide !== side && "max-md:hidden");
 
+  const counter = isTradeOfferCountered(offer) ? (offer.counter ?? null) : null;
+
   const body = (
     <>
+      {counter && <OutgoingTradeOfferCounter offer={offer} counter={counter} />}
+      {counter && <h2 className="font-heading text-sm font-semibold">{t("tradeOffers.sent.counter.originalTitle")}</h2>}
       <div className="flex flex-col gap-2 rounded-card bg-card p-3 md:p-2.5">
         <p className="flex flex-wrap items-center gap-1.5 text-control">
-          <Badge variant={TRADE_OFFER_STATUS_BADGE_VARIANTS[offer.status]}>
-            {t(`tradeOffers.sent.status.${offer.status}`)}
-          </Badge>
+          {counter ? (
+            <Badge variant="info">{t("tradeOffers.sent.counter.status")}</Badge>
+          ) : (
+            <Badge variant={TRADE_OFFER_STATUS_BADGE_VARIANTS[offer.status]}>
+              {t(`tradeOffers.sent.status.${offer.status}`)}
+            </Badge>
+          )}
           {offer.respondedAt
             ? t("tradeOffers.sent.answeredOn", { date: formatDate(offer.respondedAt) })
-            : t("tradeOffers.sent.waitingHint")}
+            : counter
+              ? t("tradeOffers.sent.counter.waitingOnYou")
+              : t("tradeOffers.sent.waitingHint")}
         </p>
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-control">
           <dt className="text-foreground/70">{t("tradeOffers.sent.yourName")}</dt>
@@ -103,6 +123,51 @@ export function OutgoingTradeOfferDetail({ offer }: OutgoingTradeOfferDetailProp
     </>
   );
 
+  const statusBadge = counter ? (
+    <Badge variant="info">{t("tradeOffers.sent.counter.status")}</Badge>
+  ) : (
+    <Badge variant={TRADE_OFFER_STATUS_BADGE_VARIANTS[offer.status]}>
+      {t(`tradeOffers.sent.status.${offer.status}`)}
+    </Badge>
+  );
+
+  const desktopBody = (
+    <>
+      <section aria-label={t("tradeOffers.sent.yourDetails")} className="flex min-w-0 flex-col gap-1">
+        <span className="text-sm font-semibold">{offer.guestName}</span>
+        <p className="flex items-center gap-1.5 text-control">
+          <IconAddressBook aria-hidden className="size-4 shrink-0 text-foreground/70" />
+          <span className="sr-only">{t("tradeOffers.contact")}: </span>
+          {offer.guestContact ? (
+            <span className="min-w-0 break-words">{offer.guestContact}</span>
+          ) : (
+            <span className="text-foreground/70">{t("tradeOffers.noContact")}</span>
+          )}
+        </p>
+        {offer.guestNote && (
+          <p className="flex items-start gap-1.5 text-control">
+            <IconMessage aria-hidden className="mt-0.5 size-4 shrink-0 text-foreground/70" />
+            <span className="sr-only">{t("tradeOffers.note")}: </span>
+            <span className="min-w-0 break-words whitespace-pre-line">{offer.guestNote}</span>
+          </p>
+        )}
+      </section>
+      {counter ? (
+        <OutgoingTradeOfferCounter offer={offer} counter={counter} />
+      ) : offer.status === "pending" ? (
+        <Callout variant="info" icon={IconInfoCircle}>
+          {t("tradeOffers.sent.waitingHint")}
+        </Callout>
+      ) : (
+        offer.respondedAt && (
+          <p className="text-control">{t("tradeOffers.sent.answeredOn", { date: formatDate(offer.respondedAt) })}</p>
+        )
+      )}
+      {counter && <h3 className="font-heading text-sm font-semibold">{t("tradeOffers.sent.counter.originalTitle")}</h3>}
+      <OutgoingTradeOfferExchangeBoard offer={offer} />
+    </>
+  );
+
   if (isMobile) {
     return (
       <div className="flex min-h-0 flex-1 flex-col">
@@ -115,16 +180,18 @@ export function OutgoingTradeOfferDetail({ offer }: OutgoingTradeOfferDetailProp
   }
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
-      <PageHeader
-        title={title}
-        description={description}
-        backTo={SENT_TRADES_PATH}
-        backLabel={t("tradeOffers.sent.backToSent")}
-      />
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 p-4 md:gap-2 md:px-3 md:py-2">
-        {body}
+    <div className="flex flex-col gap-3 md:gap-2">
+      <div className="sticky -top-2 z-10 -mx-3 -mt-2 flex flex-wrap items-center gap-1.5 border-b bg-background/80 p-2 pl-3 backdrop-blur-2xl">
+        <div className="mr-auto min-w-0">
+          <div className="flex items-center gap-2">
+            <h2 className="truncate font-heading text-lg font-semibold">{title}</h2>
+            {statusBadge}
+          </div>
+          <p className="text-xs text-foreground/70">{description}</p>
+        </div>
       </div>
+      {desktopBody}
+      <StatusMessagesSwitch kind="tradeOffers" />
     </div>
   );
 }

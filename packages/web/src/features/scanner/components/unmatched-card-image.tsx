@@ -1,3 +1,4 @@
+import { ScanPhoto } from "@/components/scan-photo";
 import type { UnmatchedCardImageProps } from "@/lib/interfaces/scanner";
 import { cn } from "@/lib/utils";
 import { IconPhotoOff } from "@tabler/icons-react";
@@ -18,15 +19,13 @@ export function UnmatchedCardImage({
       )}
     >
       {imageUrl ? (
-        <img
-          loading="lazy"
+        <ScanPhoto
           src={imageUrl}
           alt={
             showsBackSide
               ? t("unmatchedCardsPanel.backSideAlt")
               : t("unmatchedCardsPanel.imageAlt")
           }
-          className="h-full w-full object-fill"
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center">

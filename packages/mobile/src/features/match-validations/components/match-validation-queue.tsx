@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Image } from "expo-image";
+import { ScanPhoto } from "@/components/cards/scan-photo";
 import { CardArt } from "@/components/cards/card-art";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
@@ -114,11 +114,9 @@ export function MatchValidationQueue({ gameKey }: MatchValidationGameFilterProps
                 </AppText>
                 <View style={imageFrame}>
                   {scanUrl ? (
-                    <Image
+                    <ScanPhoto
                       key={current.scanId}
-                      source={{ uri: scanUrl }}
-                      style={{ flex: 1 }}
-                      contentFit="fill"
+                      imageUrl={scanUrl}
                       accessibilityLabel={t("matchValidations.scanPhotoAlt", { name: cardName })}
                     />
                   ) : null}

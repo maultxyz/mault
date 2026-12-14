@@ -69,6 +69,10 @@ async function scanHostContextFeatures(c: Context<AppEnv>): Promise<ScanHostCont
   return {
     isSorterLedsEnabled: await isSorterLedsEnabledFor(c),
     isLedRulesEnabled: await isLedRulesEnabledFor(c),
+    isFoilLightingCheckEnabled: isFeatureEnabled("foilLightingCheck", {
+      orgId: c.get("orgId"),
+      isStaff: await isPlatformStaff(c.get("userId")),
+    }),
     isCollectionCopyRulesEnabled: await isCollectionCopyRulesEnabledFor(c),
     isCardLanguageRulesEnabled: isFeatureEnabled("cardLanguageRules", {
       orgId: c.get("orgId"),

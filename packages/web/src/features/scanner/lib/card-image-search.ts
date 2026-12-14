@@ -171,6 +171,20 @@ export async function captureDewarpedCardImage(
   }
 }
 
+export function captureDewarpedCardImageAt(
+  canvas: HTMLCanvasElement,
+  refreshFrame: () => void,
+  cardContour: CardContour,
+): ImageData | null {
+  refreshFrame();
+  const dewarpedCanvas = dewarpCard(canvas, cardContour);
+  try {
+    return readCanvasPixels(dewarpedCanvas);
+  } finally {
+    releaseCanvases([dewarpedCanvas]);
+  }
+}
+
 function knownCardOnPage(
   canvas: HTMLCanvasElement,
   cardContour: CardContour,

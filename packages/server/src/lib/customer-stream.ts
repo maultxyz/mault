@@ -69,6 +69,7 @@ async function loadTradeOfferFingerprints(
       guid: tradeOffers.guid,
       status: tradeOffers.status,
       respondedAt: tradeOffers.respondedAt,
+      counteredAt: tradeOffers.counteredAt,
     })
     .from(tradeOffers)
     .where(and(eq(tradeOffers.orgId, orgId), inArray(tradeOffers.guestUserId, userIds)));
@@ -76,7 +77,14 @@ async function loadTradeOfferFingerprints(
   for (const row of rows) {
     if (!row.guestUserId) continue;
     const states = statesByUser.get(row.guestUserId) ?? [];
-    states.push(JSON.stringify([row.guid, row.status, row.respondedAt?.toISOString() ?? null]));
+    states.push(
+      JSON.stringify([
+        row.guid,
+        row.status,
+        row.respondedAt?.toISOString() ?? null,
+        row.counteredAt?.toISOString() ?? null,
+      ]),
+    );
     statesByUser.set(row.guestUserId, states);
   }
   return new Map(userIds.map((userId) => [userId, (statesByUser.get(userId) ?? []).sort().join("\n")]));

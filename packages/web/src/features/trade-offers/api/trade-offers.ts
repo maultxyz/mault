@@ -12,8 +12,9 @@ import {
   type TradeOfferAcceptResult,
   type TradeOfferPickResult,
 } from "@magic-vault/shared";
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 import { picksPath } from "@/lib/constants/business";
+import type { RespondToTradeOfferInput } from "@/lib/interfaces/trade-offers";
 import {
   queryOptions,
   useMutation,
@@ -62,23 +63,25 @@ export function useRespondToTradeOffer() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   return useMutation({
-    mutationFn: async ({ guid, accepts, guestName }: { guid: string; accepts: boolean; guestName: string }) => {
+    mutationFn: async ({ guid, accepts, guestName, removesCardsNow }: RespondToTradeOfferInput) => {
       const result = accepts
         ? await apiPost<Result<TradeOfferAcceptResult>>(`/api/trade-offers/${guid}/accept`, {
-            removeWantedCardsWhenPicked: true,
+            removeWantedCardsWhenPicked: !removesCardsNow,
             pickName: t("tradeOffers.pickName", { name: guestName }),
           })
         : await apiPost<Result<TradeOfferAcceptResult>>(`/api/trade-offers/${guid}/decline`);
       if (!result.success) throw new Error(result.message);
-      return { accepts, pickGuid: result.data?.pickGuid ?? null };
+      return { accepts, removesCardsNow, removedCount: result.data?.removedCount ?? 0, pickGuid: result.data?.pickGuid ?? null };
     },
-    onSuccess: ({ accepts, pickGuid }) => {
+    onSuccess: ({ accepts, removesCardsNow, removedCount, pickGuid }) => {
       toast.success(
         !accepts
           ? t("tradeOffers.declined")
           : pickGuid
             ? t("tradeOffers.pickCreated")
-            : t("tradeOffers.pickList.started"),
+            : removesCardsNow
+              ? t("tradeOffers.acceptedRemoved", { count: removedCount })
+              : t("tradeOffers.pickList.started"),
       );
       if (pickGuid) navigate(picksPath(pickGuid));
       return queryClient.invalidateQueries({ queryKey: [TRADE_OFFERS_QUERY_KEY] });

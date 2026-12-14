@@ -16,6 +16,13 @@ export type PublicCardsErrorKind = "notFound" | "unavailable";
 
 export type PublicCatalogMode = "reserve" | "trade";
 
+export interface PublicCartCardProps {
+  entry: PublicCard;
+  priceLabel: ReactNode;
+  status?: ReactNode;
+  onRemove: () => void;
+}
+
 export interface PublicCardsRequest {
   page: number;
   pageSize: number;

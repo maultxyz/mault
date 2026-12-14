@@ -12,12 +12,11 @@ import {
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { cn } from "@/lib/utils";
 import { formatTradeOfferCash, tradeOfferOfferedCash } from "@magic-vault/shared";
-import { Badge } from "@/components/ui/badge";
+import { OutgoingTradeOfferStatusBadge } from "@/features/trade-offers/components/outgoing-trade-offer-status-badge";
 import { Button } from "@/components/ui/button";
 import { useOutgoingTradeOffers } from "@/features/trade-offers/api/use-outgoing-trade-offers";
 import {
   TRADE_OFFER_ROW_GRID_CLASS,
-  TRADE_OFFER_STATUS_BADGE_VARIANTS,
   sentTradeOfferPath,
 } from "@/lib/constants/trade-offers";
 import type { OutgoingTradeOfferRowProps } from "@/lib/interfaces/trade-offers";
@@ -43,9 +42,7 @@ function OutgoingTradeOfferRow({ offer }: OutgoingTradeOfferRowProps) {
             <span className="truncate text-sm font-medium">
               {offer.sentToName ?? t("tradeOffers.sent.unknownRecipient")}
             </span>
-            <Badge variant={TRADE_OFFER_STATUS_BADGE_VARIANTS[offer.status]}>
-              {t(`tradeOffers.sent.status.${offer.status}`)}
-            </Badge>
+            <OutgoingTradeOfferStatusBadge offer={offer} />
           </span>
           <span className="truncate text-xs text-foreground/70">
             {t("tradeOffers.sent.rowDetails", {
@@ -80,9 +77,7 @@ function OutgoingTradeOfferDetailedRow({ offer }: OutgoingTradeOfferRowProps) {
             <span className="truncate text-sm font-medium">
               {offer.sentToName ?? t("tradeOffers.sent.unknownRecipient")}
             </span>
-            <Badge variant={TRADE_OFFER_STATUS_BADGE_VARIANTS[offer.status]}>
-              {t(`tradeOffers.sent.status.${offer.status}`)}
-            </Badge>
+            <OutgoingTradeOfferStatusBadge offer={offer} />
           </span>
           {offer.guestNote && (
             <span className="truncate text-xs text-foreground/70">

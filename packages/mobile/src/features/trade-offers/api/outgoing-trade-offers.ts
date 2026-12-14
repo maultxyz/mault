@@ -2,8 +2,12 @@ import {
   CLAIM_OUTGOING_TRADE_OFFERS_API_PATH,
   OUTGOING_TRADE_OFFERS_API_PATH,
   SHARE_LINK_GUEST_KEY_HEADER,
+  outgoingTradeOfferCounterAnswerPath,
+  SEEN_OUTGOING_TRADE_OFFER_DECLINES_API_PATH,
   type OutgoingTradeOffer,
   type Result,
+  type TradeOfferCounterAnswer,
+  type TradeOfferCounterAnswerResult,
 } from "@magic-vault/shared";
 import { queryOptions } from "@tanstack/react-query";
 import { tradeGuestKey } from "@/features/trade-offers/lib/guest-key";
@@ -49,3 +53,26 @@ export const outgoingTradeOffersQueryOptions = (userId: string | null) =>
     enabled: !!userId,
     staleTime: QUERY_STALE_MS,
   });
+
+export function answerTradeOfferCounter(
+  guid: string,
+  answer: TradeOfferCounterAnswer,
+): Promise<TradeOfferCounterAnswerResult> {
+  return unwrap(
+    apiRequest<Result<TradeOfferCounterAnswerResult>>(outgoingTradeOfferCounterAnswerPath(guid, answer), {
+      method: "POST",
+      body: {},
+      orgId: null,
+    }),
+  );
+}
+
+export function markOutgoingTradeOfferDeclinesSeen(guids: string[]): Promise<null> {
+  return unwrap(
+    apiRequest<Result<null>>(SEEN_OUTGOING_TRADE_OFFER_DECLINES_API_PATH, {
+      method: "POST",
+      body: { guids },
+      orgId: null,
+    }),
+  );
+}

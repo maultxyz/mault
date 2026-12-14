@@ -5500,6 +5500,34 @@
         "pending": "Waiting",
         "accepted": "Accepted",
         "declined": "Declined"
+      },
+      "counter": {
+        "title": "{{name}} sent you a counter offer",
+        "description": "Sent on {{date}}. Accepting completes the trade with these terms. Declining ends it.",
+        "message": "Their message",
+        "youGet_one": "You get {{count}} card",
+        "youGet_other": "You get {{count}} cards",
+        "youGive_one": "You give {{count}} card",
+        "youGive_other": "You give {{count}} cards",
+        "accept": "Accept counter",
+        "decline": "Decline counter",
+        "acceptTitle": "Accept this counter offer?",
+        "acceptDescription": "The trade with {{name}} is agreed with these cards and cash. Contact them to arrange the swap.",
+        "declineTitle": "Decline this counter offer?",
+        "declineDescription": "The trade with {{name}} ends. You can send a new offer from their trade link.",
+        "accepted": "Counter offer accepted",
+        "declined": "Counter offer declined",
+        "failed": "Couldn't answer the counter offer. Try again.",
+        "originalTitle": "Your original offer",
+        "status": "Counter offer",
+        "waitingOnYou": "Waiting for your answer."
+      },
+      "declineAlerts": {
+        "trayHeading": "Trade offers you sent",
+        "message": "{{name}} declined your trade offer.",
+        "view": "View offer",
+        "dismiss": "Dismiss",
+        "dismissFor": "Dismiss declined trade offer to {{name}}"
       }
     },
     "newTrade": {
@@ -5583,25 +5611,66 @@
     "pickName": "Trade: {{name}}",
     "pickCreated": "Trade accepted. Its cards are in a new pick.",
     "openPick": "Open pick",
-    "pickAcceptHint": "Accepting adds the cards they want to a pick in Picks. Completing the pick removes them from your inventory.",
+    "acceptChoiceHint": "When you accept, choose whether the cards they want go into a pick or leave your inventory right away.",
+    "acceptRemovesHint": "Accepting removes the cards they want from your inventory and records them as sold through Trade.",
+    "removeAcceptDescription_one": "The {{count}} card they want leaves your inventory now and is recorded as sold through Trade.",
+    "removeAcceptDescription_other": "The {{count}} cards they want leave your inventory now and are recorded as sold through Trade.",
+    "acceptPickYes": "Yes, make a pick",
+    "acceptPickNo": "No, remove them now",
+    "acceptPickMessage_one": "Make a pick order for the {{count}} card they want? Choose No to remove it from your inventory now.",
+    "acceptPickMessage_other": "Make a pick order for the {{count}} cards they want? Choose No to remove them from your inventory now.",
+    "acceptedRemoved_one": "Trade accepted. {{count}} card removed from your inventory.",
+    "acceptedRemoved_other": "Trade accepted. {{count}} cards removed from your inventory.",
     "pickAcceptDescription_one": "The {{count}} card they want goes into a new pick. It leaves your inventory when you complete the pick.",
     "pickAcceptDescription_other": "The {{count}} cards they want go into a new pick. They leave your inventory when you complete the pick.",
     "pickStatus": {
       "open": "Pick open",
       "fulfilled": "Pick completed",
       "cancelled": "Pick cancelled"
+    },
+    "counter": {
+      "waitingTitle": "You sent a counter offer",
+      "waitingDescription": "Sent on {{date}}. Waiting for {{name}} to accept or decline it. Declining the trade withdraws your counter.",
+      "yourNote": "Your message: “{{note}}”",
+      "badge": "Countered"
+    },
+    "inbox": {
+      "kindLabel": "Show",
+      "states": {
+        "open": "Open",
+        "closed": "Closed"
+      },
+      "kinds": {
+        "received": "Received",
+        "sent": "Sent",
+        "reservations": "Reservation"
+      },
+      "emptyTitle": "No trades or reservations yet",
+      "emptyDescription": "Offers you receive or send and cards you reserve show up here.",
+      "loadFailed": {
+        "received": "Couldn't load received offers.",
+        "sent": "Couldn't load your sent offers.",
+        "reservations": "Couldn't load your reservations."
+      },
+      "filters": {
+        "all": "All",
+        "received": "Received",
+        "sent": "Sent",
+        "reservations": "Reservations"
+      },
+      "noMatchesTitle": "Nothing here",
+      "noMatchesDescription": "Nothing matches this filter."
     }
   },
   "trade": {
     "title": "Trade offer",
-    "description": "Pick cards you want from {{source}}, add cards or cash you'll give in return (or nothing), and send it. The owner accepts or declines.",
+    "description": "Pick the cards you want from {{source}}, add what you'll give in return, then send it. The owner accepts or declines.",
     "sent": "Trade offer sent. The owner will get back to you.",
     "sendFailed": "Couldn't send the trade offer. Try again.",
     "invalidLink": "This trade link isn't available",
     "invalidLinkDescription": "It may have expired or been removed. Ask for a new link.",
     "notTradeLink": "This is a view link",
     "notTradeLinkDescription": "It shows the cards but doesn't take trade offers. Ask the owner for a trade link.",
-    "detailsTitle": "Your details",
     "nameLabel": "Your name",
     "contactLabel": "Email, phone or username",
     "contactLabelOptional": "Email, phone or username (optional)",
@@ -5615,7 +5684,7 @@
     "giveTitle_other": "You give ({{count}})",
     "giveDescription": "Scan your cards, pick them from your collection, or offer cash.",
     "cashLabel": "Cash in {{currency}} (optional)",
-    "cashHint": "Offer cash with your cards or on its own. Leave both empty to offer nothing in return.",
+    "cashHint": "Offer cash with your cards or on its own.",
     "scanCards": "Scan cards",
     "fromCollection": "From collection",
     "editCardHint": "Change quantity, condition or foil",
@@ -5683,7 +5752,15 @@
     "scanHint": "Hold one of your cards in the frame and tap the shutter to add it.",
     "scanButton": "Scan card",
     "scanNoMatch": "Couldn't recognise that card. Try again.",
-    "scanFailed": "Scanning failed. Try again."
+    "scanFailed": "Scanning failed. Try again.",
+    "sendTitle": "Send your offer",
+    "nothingInReturn": {
+      "title": "Send without giving anything?",
+      "description_one": "You're asking {{source}} for {{count}} card and offering nothing in return. Offers with cards or cash are more likely to be accepted.",
+      "description_other": "You're asking {{source}} for {{count}} cards and offering nothing in return. Offers with cards or cash are more likely to be accepted.",
+      "confirm": "Send anyway",
+      "cancel": "Add something"
+    }
   },
   "widgets": {
     "collectionValueTitle": "Collection value",

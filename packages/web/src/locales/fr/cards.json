@@ -421,6 +421,15 @@
     "copied": "JSON de la carte copié.",
     "copyFailed": "Impossible de copier le JSON de la carte.",
     "foilDetection": "Détection des foils",
+    "foilLighting": "Contrôle d'éclairage",
+    "foilLightingValue": "{{score}} de décalage de couleur entre les moitiés de LED, {{changedShare}} % de la carte a changé",
+    "foilLightingDecision": "Finition décidée par",
+    "foilLightingDecisionValue": {
+      "printedStar": "Foil, d'après l'étoile imprimée",
+      "printedDot": "Pas foil, d'après le point imprimé",
+      "lighting": "Le décalage de couleur à l'éclairage",
+      "uncertain": "Incertain, marqué à vérifier"
+    },
     "foilDetected": "Foil ({{method}} {{score}})",
     "foilNotDetected": "Pas foil ({{method}} {{score}})",
     "printingMarks": "Marques d'impression",
@@ -451,7 +460,8 @@
     "noStampDetected": "Aucun tampon trouvé",
     "foilMethod": {
       "rainbow": "score arc-en-ciel",
-      "nudge": "variation au déplacement"
+      "nudge": "variation au déplacement",
+      "lighting": "décalage de couleur à l'éclairage"
     }
   },
   "cardContextMenu": {
@@ -860,9 +870,7 @@
     "quickAdd": "Ajouter {{name}} à l'offre",
     "quickRemove": "Retirer {{name}} de l'offre",
     "wantedLimit": "Une offre peut demander jusqu'à {{max}} cartes.",
-    "pageDescription": "Choisissez des cartes dans {{source}}, ajoutez les cartes ou l'argent que vous donnez en échange (ou rien), puis envoyez. Le propriétaire accepte ou refuse.",
-    "detailsTitle": "Vos coordonnées",
-    "detailsDescription": "Pour que le propriétaire sache qui vous êtes et comment vous joindre.",
+    "pageDescription": "Choisissez les cartes que vous voulez dans {{source}}, ajoutez ce que vous donnez en échange, puis envoyez. Le propriétaire accepte ou refuse.",
     "getTitle_one": "Vous recevez ({{count}})",
     "getTitle_other": "Vous recevez ({{count}})",
     "getDescription": "Cartes de {{source}}",
@@ -873,8 +881,7 @@
     "giveTitle_other": "Vous donnez ({{count}})",
     "giveDescription": "Vos cartes de n'importe quel jeu, de l'argent, ou les deux",
     "cashLabel": "Argent en {{currency}} (facultatif)",
-    "cashHint": "Proposez de l'argent avec vos cartes ou seul. Laissez les deux vides pour ne rien proposer en échange.",
-    "giveEmpty": "Cherchez ci-dessus et ajoutez les cartes que vous proposez.",
+    "cashHint": "Seul ou avec vos cartes.",
     "summary": "Cartes reçues : {{get}} · Cartes données : {{give}}",
     "summaryWithCash": "Cartes reçues : {{get}} · Cartes données : {{give}} · Argent : {{cash}}",
     "summaryNothing": "Cartes reçues : {{get}} · Rien en échange",
@@ -888,7 +895,51 @@
       "signedInHint": "Les offres que vous envoyez apparaissent dans votre compte sous Échanges > Envoyées.",
       "logInRequiredHint": "Cette boutique vous demande de vous connecter avant d'envoyer une offre d'échange.",
       "sentLogInPrompt": "Connectez-vous pour suivre votre offre et la voir sur tous vos appareils."
-    }
+    },
+    "sendTitle": "Envoyer votre offre",
+    "sendDescription": "Pour que {{source}} sache qui vous êtes et comment vous joindre.",
+    "nothingInReturn": {
+      "title": "Envoyer sans rien donner ?",
+      "description_one": "Vous demandez {{count}} carte à {{source}} sans rien proposer en échange. Les offres avec des cartes ou de l'argent sont plus souvent acceptées.",
+      "description_other": "Vous demandez {{count}} cartes à {{source}} sans rien proposer en échange. Les offres avec des cartes ou de l'argent sont plus souvent acceptées.",
+      "confirm": "Envoyer quand même",
+      "cancel": "Ajouter quelque chose"
+    },
+    "addCard": {
+      "title": "Ajouter une carte à votre offre",
+      "description": "Cherchez par nom, puis choisissez la carte pour voir toutes ses impressions.",
+      "prompt": "Saisissez au moins {{count}} lettres du nom de la carte.",
+      "printings_one": "{{count}} impression",
+      "printings_other": "{{count}} impressions",
+      "choosePrinting": "Choisir {{name}}, {{printing}}",
+      "back": "Retour aux résultats",
+      "quantity": "Quantité",
+      "add": "Ajouter à l'offre",
+      "cancel": "Annuler",
+      "showMore": "Afficher plus de résultats",
+      "limitReached": "Vous pouvez proposer jusqu'à {{max}} cartes différentes.",
+      "setLabel": "Extension",
+      "allSets_one": "Toutes les extensions ({{count}})",
+      "allSets_other": "Toutes les extensions ({{count}})",
+      "setOption": "{{name}} ({{code}})",
+      "chooseCard_one": "{{name}}, {{count}} impression",
+      "chooseCard_other": "{{name}}, {{count}} impressions",
+      "printingsDescription_one": "{{count}} impression. Choisissez celle que vous avez, puis indiquez la quantité et l'état.",
+      "printingsDescription_other": "{{count}} impressions. Choisissez celle que vous avez, puis indiquez la quantité et l'état.",
+      "choosePrintingHint": "Choisissez une impression à gauche.",
+      "showMorePrintings": "Afficher plus d'impressions"
+    },
+    "giveCards": {
+      "title": "Donner des cartes",
+      "description": "Cherchez une carte et choisissez l'impression exacte que vous avez.",
+      "pick": "Choisir une carte",
+      "pickAnother": "Choisir une autre carte"
+    },
+    "giveCash": {
+      "title": "Donner de l'argent ({{currency}})"
+    },
+    "giveOr": "ou",
+    "giveAnd": "et"
   },
   "shareCardLink": {
     "action": "Copier le lien de partage",

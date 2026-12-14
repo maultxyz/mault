@@ -1,8 +1,8 @@
 import { CardImage } from "@/components/card-image";
+import { ScanPhoto } from "@/components/scan-photo";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useScanImage } from "@/features/cards/api/use-scan-image";
-import { CapturedImageThumb } from "@/features/cards/components/captured-image-thumb";
 import { CardTileCaption } from "@/features/cards/components/card-tile-caption";
 import { ReviewGridAttributeFields } from "@/features/cards/components/review-grid-attribute-fields";
 import { ReviewStatusIcon } from "@/features/cards/components/review-status-icon";
@@ -83,7 +83,7 @@ export function ReviewGridTile({
           </figcaption>
           <div className="relative aspect-[2.5/3.5] overflow-hidden rounded-lg bg-muted">
             {capturedImageUrl ? (
-              <CapturedImageThumb
+              <ScanPhoto
                 src={capturedImageUrl}
                 alt={t("cardPicker.scannedAlt")}
               />

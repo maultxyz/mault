@@ -61,6 +61,28 @@ export function savedCardFinish(
   return { isFoil: foilType !== null, foilType };
 }
 
+export function comesInFoilAndPlain(card: PlayingCard): boolean {
+  return !card.hasNoFoilPrinting && !card.foilOnlyFoilType;
+}
+
+export function isScanFoilFinishUncertain({
+  card,
+  sessionFoilType,
+  foilDetection,
+  isLightingFoilDetectionEnabled = false,
+}: Pick<
+  ScanFoilTypeInput,
+  "card" | "sessionFoilType" | "foilDetection" | "isLightingFoilDetectionEnabled"
+>): boolean {
+  return (
+    isLightingFoilDetectionEnabled &&
+    foilDetection?.method === "lighting" &&
+    foilDetection.isFoilUncertain === true &&
+    !sessionFoilType &&
+    comesInFoilAndPlain(card)
+  );
+}
+
 export function resolveScanFoilType({
   card,
   sessionFoilType,
@@ -69,11 +91,15 @@ export function resolveScanFoilType({
   gameKey,
   printedFoilMarker,
   isNudgeFoilDetectionEnabled,
+  isLightingFoilDetectionEnabled = false,
   isFoilStarDetectionEnabled,
 }: ScanFoilTypeInput): string | null {
   const isFoilDetected =
     !card.hasNoFoilPrinting &&
-    ((isNudgeFoilDetectionEnabled && foilDetection?.isFoilDetected === true) ||
+    (((foilDetection?.method === "lighting"
+      ? isLightingFoilDetectionEnabled
+      : isNudgeFoilDetectionEnabled) &&
+      foilDetection?.isFoilDetected === true) ||
       (isFoilStarDetectionEnabled && printedFoilMarker?.marker === "star"));
   if (sessionFoilType || card.foilOnlyFoilType || !isFoilDetected) {
     return scanFoilType(card, sessionFoilType);

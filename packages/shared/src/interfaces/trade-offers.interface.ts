@@ -1,8 +1,11 @@
+import type { MyCardReservation } from "./card-reservations.interface";
 import type {
   IN_PERSON_TRADE_CASH_DIRECTIONS,
   TRADE_OFFER_CARD_SORTS,
   TRADE_OFFER_LINK_KINDS,
   TRADE_OFFER_STATUSES,
+  TRADES_INBOX_KINDS,
+  TRADES_INBOX_STATES,
 } from "../constants/trade-offers.constant";
 import type { CardCondition } from "./card-condition.interface";
 import type { PriceSource } from "./price-source.interface";
@@ -67,6 +70,22 @@ export interface TradeOfferCardOptionPage {
   nextOffset: number | null;
 }
 
+export interface TradeOfferCardNameResult {
+  option: TradeOfferCardOption;
+  printingCount: number;
+}
+
+export interface TradeOfferCardNamePage {
+  results: TradeOfferCardNameResult[];
+  nextOffset: number | null;
+}
+
+export interface TradeOfferCardPrintingsPage {
+  cards: TradeOfferCardOption[];
+  totalCount: number;
+  nextOffset: number | null;
+}
+
 export interface TradeOfferCash {
   amount: number;
   currency: string;
@@ -111,6 +130,7 @@ export interface TradeOffer extends PublicTradeOffer {
   isGuestBlocked?: boolean;
   linkKind: TradeOfferLinkKind;
   sourceName: string | null;
+  counter?: TradeOfferCounter | null;
 }
 
 export interface OutgoingTradeOffer extends PublicTradeOffer {
@@ -119,6 +139,35 @@ export interface OutgoingTradeOffer extends PublicTradeOffer {
   guestName: string;
   guestContact: string;
   guestNote: string | null;
+  counter?: TradeOfferCounterTerms | null;
+  hasUnseenDecline?: boolean;
+}
+
+export interface TradeOfferCounterTerms {
+  wanted: TradeOfferWantedCard[];
+  offered: TradeOfferOfferedCard[];
+  offeredCash: TradeOfferCash | null;
+  givenCash: TradeOfferCash | null;
+  note: string | null;
+  counteredAt: string;
+}
+
+export interface TradeOfferCounter extends TradeOfferCounterTerms {
+  wantedPrices: (number | null)[];
+  wantedPlacements: (TradeOfferWantedPlacement | null)[];
+  offeredPrices: (number | null)[];
+  wantedValue: number;
+  offeredValue: number;
+}
+
+export type TradeOfferCounterAnswer = "accept" | "decline";
+
+export interface TradeOfferCounterAnswerResult {
+  status: TradeOfferStatus;
+}
+
+export interface CreatedTradeOfferCounter {
+  counteredAt: string;
 }
 
 export interface ClaimOutgoingTradeOffersResult {
@@ -197,6 +246,13 @@ export interface TradeOfferPick {
   status: FulfilmentOrderStatus;
 }
 
+export type TradeOfferAcceptMode = "pickList" | "askForPick" | "removeNow";
+
+export interface TradeOfferAcceptModeInput {
+  tradePicksEnabled: boolean;
+  hasBusinessTools: boolean;
+}
+
 export interface TradeOfferAcceptResult {
   removedCount: number;
   pickGuid?: string | null;
@@ -236,4 +292,25 @@ export interface OpenTradeOffersSummary {
   openCount: number;
   pickingCount: number;
   offeredValues: { currency: string; value: number }[];
+}
+
+export type TradesInboxKind = (typeof TRADES_INBOX_KINDS)[number];
+export type TradesInboxState = (typeof TRADES_INBOX_STATES)[number];
+
+interface TradesInboxItemBase {
+  key: string;
+  date: string;
+  isOpen: boolean;
+  searchText: (string | null | undefined)[];
+}
+
+export type TradesInboxItem =
+  | (TradesInboxItemBase & { kind: "received"; offer: TradeOffer })
+  | (TradesInboxItemBase & { kind: "sent"; offer: OutgoingTradeOffer })
+  | (TradesInboxItemBase & { kind: "reservations"; requestGuid: string; reservations: MyCardReservation[] });
+
+export interface TradesInboxFilters {
+  kind: TradesInboxKind | null;
+  state: TradesInboxState | null;
+  search: string;
 }

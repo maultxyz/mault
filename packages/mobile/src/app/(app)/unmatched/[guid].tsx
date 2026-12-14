@@ -1,10 +1,10 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Image } from "expo-image";
 import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { removeUnmatchedScans, UNMATCHED_BULK_SELECTION_MAX, type UnmatchedCard } from "@magic-vault/shared";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, FlatList, Pressable, View } from "react-native";
+import { ScanPhoto } from "@/components/cards/scan-photo";
 import { PullToRefreshControl } from "@/components/ui/pull-to-refresh-control";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
@@ -307,7 +307,7 @@ export default function UnmatchedCardsScreen() {
                 }}
               >
                 {imageUrl ? (
-                  <Image source={{ uri: imageUrl }} style={{ flex: 1 }} contentFit="fill" accessible={false} />
+                  <ScanPhoto imageUrl={imageUrl} />
                 ) : null}
                 {selection.isSelecting ? (
                   <View style={{ position: "absolute", top: SPACING.xs, right: SPACING.xs }}>

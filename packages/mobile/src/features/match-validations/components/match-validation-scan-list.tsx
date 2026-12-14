@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { Image } from "expo-image";
+import { ScanPhoto } from "@/components/cards/scan-photo";
 import { CardArt } from "@/components/cards/card-art";
 import { useTranslation } from "react-i18next";
 import { FlatList, View } from "react-native";
@@ -40,10 +40,9 @@ function MatchValidationScanRow({ scan, authHeaders }: MatchValidationScanRowPro
       <View style={{ flexDirection: "row", gap: SPACING.xs }}>
         <View style={thumbnailFrame}>
           {thumbnailUrl && authHeaders ? (
-            <Image
-              source={{ uri: thumbnailUrl, headers: authHeaders }}
-              style={{ flex: 1 }}
-              contentFit="fill"
+            <ScanPhoto
+              imageUrl={thumbnailUrl}
+              imageHeaders={authHeaders}
               accessibilityLabel={t("matchValidations.scanPhotoAlt", { name: cardName })}
             />
           ) : null}

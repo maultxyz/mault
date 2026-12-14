@@ -21,10 +21,14 @@ export const tradeOffersQueryOptions = (orgId: string | null) =>
     staleTime: QUERY_STALE_MS,
   });
 
-export function acceptTradeOfferWithPickList(guid: string, pickName: string): Promise<TradeOfferAcceptResult> {
+export function acceptTradeOffer(
+  guid: string,
+  pickName: string,
+  removesCardsNow: boolean,
+): Promise<TradeOfferAcceptResult> {
   return unwrap(
     apiPost<Result<TradeOfferAcceptResult>>(`/api/trade-offers/${guid}/accept`, {
-      removeWantedCardsWhenPicked: true,
+      removeWantedCardsWhenPicked: !removesCardsNow,
       pickName,
     }),
   );

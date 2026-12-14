@@ -618,17 +618,9 @@
       "nothing": "Rien",
       "cardCount_one": "{{count}} carte",
       "cardCount_other": "{{count}} cartes",
-      "balanceGain": "{{amount}} en votre faveur",
-      "balanceLose": "{{amount}} en votre défaveur",
-      "balanceEven": "Échange équilibré",
-      "balanceUnpriced": "Sans prix",
       "receivedOn": "Reçue le {{date}}",
       "answeredOn": "Répondue le {{date}}",
       "note": "« {{note}} »",
-      "stats": {
-        "heading": "Offres reçues",
-        "picking": "En préparation"
-      },
       "subtitle": "Offres d'échange reçues via vos liens d'échange",
       "open": "En cours",
       "answered": "Répondues",
@@ -651,7 +643,13 @@
         "offered": "{{value}} proposés",
         "picking_one": "{{count, compact}} en préparation",
         "picking_other": "{{count, compact}} en préparation"
-      }
+      },
+      "searchPlaceholder": "Rechercher des échanges",
+      "noMatchesTitle": "Aucun échange correspondant",
+      "noMatchesSearch": "Aucun échange ne correspond à « {{query}} ».",
+      "noMatchesDescription": "Aucun échange n’a ce statut.",
+      "selectTitle": "Sélectionnez un échange",
+      "selectDescription": "Choisissez un échange dans la liste pour voir ce qui est demandé et ce qui est proposé."
     },
     "cardList": {
       "cardCount_one": "{{count}} carte",
@@ -753,7 +751,36 @@
         "pending": "En attente",
         "accepted": "Acceptée",
         "declined": "Refusée"
-      }
+      },
+      "counter": {
+        "title": "{{name}} vous a envoyé une contre-offre",
+        "description": "Envoyée le {{date}}. Accepter conclut l’échange à ces conditions. Refuser y met fin.",
+        "message": "Son message",
+        "youGet_one": "Vous recevez {{count}} carte",
+        "youGet_other": "Vous recevez {{count}} cartes",
+        "youGive_one": "Vous donnez {{count}} carte",
+        "youGive_other": "Vous donnez {{count}} cartes",
+        "accept": "Accepter la contre-offre",
+        "decline": "Refuser la contre-offre",
+        "acceptTitle": "Accepter cette contre-offre ?",
+        "acceptDescription": "L’échange avec {{name}} est conclu avec ces cartes et cet argent. Contactez-les pour organiser l’échange.",
+        "declineTitle": "Refuser cette contre-offre ?",
+        "declineDescription": "L’échange avec {{name}} prend fin. Vous pouvez envoyer une nouvelle offre depuis leur lien d’échange.",
+        "accepted": "Contre-offre acceptée",
+        "declined": "Contre-offre refusée",
+        "failed": "Impossible de répondre à la contre-offre. Réessayez.",
+        "originalTitle": "Votre offre initiale",
+        "status": "Contre-offre",
+        "waitingOnYou": "En attente de votre réponse."
+      },
+      "declineAlerts": {
+        "trayHeading": "Offres d’échange envoyées",
+        "message": "{{name}} a refusé votre offre d’échange.",
+        "view": "Voir l’offre",
+        "dismiss": "Masquer",
+        "dismissFor": "Masquer l’offre d’échange refusée par {{name}}"
+      },
+      "yourDetails": "Vos coordonnées"
     },
     "newTrade": {
       "button": "Nouvel échange",
@@ -844,13 +871,85 @@
     "pickName": "Échange : {{name}}",
     "pickCreated": "Échange accepté. Ses cartes sont dans une nouvelle préparation.",
     "openPick": "Ouvrir la préparation",
-    "pickAcceptHint": "Accepter ajoute les cartes demandées à une préparation dans Préparations. Terminer la préparation les retire de votre inventaire.",
+    "acceptChoiceHint": "En acceptant, vous choisissez si les cartes demandées vont dans une préparation ou quittent votre inventaire tout de suite.",
+    "acceptRemovesHint": "Accepter retire les cartes demandées de votre inventaire et les enregistre comme vendues via Échange.",
+    "acceptPickQuestion": "Créer une préparation pour ces cartes ?",
+    "acceptPickYes": "Oui, créer une préparation",
+    "acceptPickNo": "Non, les retirer maintenant",
+    "removeAcceptDescription_one": "La {{count}} carte demandée quitte votre inventaire maintenant et est enregistrée comme vendue via Échange.",
+    "removeAcceptDescription_other": "Les {{count}} cartes demandées quittent votre inventaire maintenant et sont enregistrées comme vendues via Échange.",
+    "acceptedRemoved_one": "Échange accepté. {{count}} carte retirée de votre inventaire.",
+    "acceptedRemoved_other": "Échange accepté. {{count}} cartes retirées de votre inventaire.",
     "pickAcceptDescription_one": "La {{count}} carte demandée va dans une nouvelle préparation. Elle quitte votre inventaire quand vous terminez la préparation.",
     "pickAcceptDescription_other": "Les {{count}} cartes demandées vont dans une nouvelle préparation. Elles quittent votre inventaire quand vous terminez la préparation.",
     "pickStatus": {
       "open": "Préparation ouverte",
       "fulfilled": "Préparation terminée",
       "cancelled": "Préparation annulée"
+    },
+    "exchange": {
+      "youGive": "Vous donnez",
+      "youGet": "Vous recevez",
+      "youGain": "Vous êtes gagnant de {{amount}}",
+      "youLose": "Vous donnez {{amount}} de plus que ce que vous recevez"
+    },
+    "counter": {
+      "button": "Contre-offre",
+      "title": "Contre-offre à {{name}}",
+      "titleFallback": "Contre-offre",
+      "description": "Modifiez ce que vous donnez et ce que vous demandez. {{name}} peut l’accepter ou la refuser.",
+      "getDescription": "Cartes que vous voulez de {{name}}",
+      "getEmpty": "Recherchez les cartes que vous voulez de {{name}}.",
+      "searchCollection": "Rechercher des cartes dans",
+      "termsTitle": "Argent et message",
+      "termsDescription": "Facultatif. {{name}} voit votre message avec la contre-offre.",
+      "noteLabel": "Message à {{name}}",
+      "whenAccepted": "En cas d’acceptation",
+      "send": "Envoyer la contre-offre",
+      "sent": "Contre-offre envoyée à {{name}}",
+      "sendFailed": "Impossible d’envoyer la contre-offre. Réessayez.",
+      "confirmTitle": "Envoyer cette contre-offre ?",
+      "confirmDescription": "Si {{name}} accepte, l’échange est conclu avec ces cartes et cet argent.",
+      "readyHint": "Vérifiez les deux côtés, puis envoyez-la à {{name}}.",
+      "emptyHint": "Ajoutez des cartes ou de l’argent pour faire une contre-offre.",
+      "waitingTitle": "Vous avez envoyé une contre-offre",
+      "waitingDescription": "Envoyée le {{date}}. En attente de la réponse de {{name}}. Refuser l’échange retire votre contre-offre.",
+      "yourNote": "Votre message : « {{note}} »",
+      "badge": "Contre-offre",
+      "tabs": {
+        "label": "Offre affichée",
+        "counter": "Votre contre-offre",
+        "original": "Offre initiale"
+      }
+    },
+    "inbox": {
+      "listLabel": "Échanges et réservations",
+      "kindLabel": "Afficher",
+      "stateLabel": "Statut",
+      "allStates": "Ouverts et clos",
+      "states": {
+        "open": "Ouverts",
+        "closed": "Clos"
+      },
+      "kinds": {
+        "received": "Reçue",
+        "sent": "Envoyée",
+        "reservations": "Réservation"
+      },
+      "searchPlaceholder": "Rechercher des échanges et réservations",
+      "emptyTitle": "Aucun échange ni réservation pour l'instant",
+      "emptyDescription": "Les offres que vous recevez ou envoyez et les cartes que vous réservez apparaissent ici.",
+      "loadFailed": {
+        "received": "Impossible de charger les offres reçues.",
+        "sent": "Impossible de charger vos offres envoyées.",
+        "reservations": "Impossible de charger vos réservations."
+      },
+      "filters": {
+        "all": "Tout",
+        "received": "Reçues",
+        "sent": "Envoyées",
+        "reservations": "Réservations"
+      }
     }
   },
   "labelSheets": {
@@ -943,7 +1042,8 @@
       "unavailable": "{{card}} chez {{catalog}} n'est plus disponible"
     },
     "dismiss": "Masquer",
-    "dismissFor": "Masquer la notification pour {{card}}"
+    "dismissFor": "Masquer la notification pour {{card}}",
+    "stagesLabel": "Statut des réservations"
   },
   "statusMessages": {
     "tradeOffers": {
@@ -1024,7 +1124,9 @@
       "unblock": "Débloquer",
       "unblockLabel": "Débloquer {{name}}",
       "loadFailed": "Impossible de charger les personnes bloquées."
-    }
+    },
+    "menuLabel": "Signaler ou bloquer l’expéditeur",
+    "blockedBadge": "Bloqué"
   },
   "bulkJobs": {
     "stopped": "Interrompu",

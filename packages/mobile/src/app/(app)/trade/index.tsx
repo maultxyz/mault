@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { Alert, View } from "react-native";
 import {
   formatPrice,
   formatPriceInCurrency,
@@ -245,7 +245,20 @@ export default function TradeScreen() {
             label={t("trade.send")}
             disabled={!isReady}
             loading={send.isPending}
-            onPress={form.handleSubmit((values) => send.mutate(values))}
+            onPress={form.handleSubmit((values) => {
+              if (draft.offered.length > 0 || offeredCash != null) {
+                send.mutate(values);
+                return;
+              }
+              Alert.alert(
+                t("trade.nothingInReturn.title"),
+                t("trade.nothingInReturn.description", { count: draft.wanted.length, source: info.data?.name ?? "" }),
+                [
+                  { text: t("trade.nothingInReturn.cancel"), style: "cancel" },
+                  { text: t("trade.nothingInReturn.confirm"), onPress: () => send.mutate(values) },
+                ],
+              );
+            })}
           />
         </>
       }
@@ -258,59 +271,6 @@ export default function TradeScreen() {
             {t("trade.description", { source: info.data.name })}
           </AppText>
           {send.isError ? <Callout tone="destructive" title={send.error.message || t("trade.sendFailed")} /> : null}
-
-          <View style={{ gap: SPACING.sm }}>
-            <SectionHeader title={t("trade.detailsTitle")} />
-            <Surface style={{ gap: SPACING.md }}>
-              <Controller
-                control={form.control}
-                name="guestName"
-                render={({ field, fieldState }) => (
-                  <TextField
-                    label={t("trade.nameLabel")}
-                    value={field.value}
-                    onBlur={field.onBlur}
-                    onChangeText={field.onChange}
-                    autoComplete="name"
-                    textContentType="name"
-                    error={translateFormErrorMessage(t, fieldState.error?.message)}
-                  />
-                )}
-              />
-              <Controller
-                control={form.control}
-                name="guestContact"
-                render={({ field, fieldState }) => (
-                  <TextField
-                    label={
-                      info.data?.requiresGuestContact === false
-                        ? t("trade.contactLabelOptional")
-                        : t("trade.contactLabel")
-                    }
-                    value={field.value}
-                    onBlur={field.onBlur}
-                    onChangeText={field.onChange}
-                    autoCapitalize="none"
-                    error={translateFormErrorMessage(t, fieldState.error?.message)}
-                  />
-                )}
-              />
-              <Controller
-                control={form.control}
-                name="guestNote"
-                render={({ field, fieldState }) => (
-                  <TextField
-                    label={t("trade.noteLabel")}
-                    value={field.value}
-                    onBlur={field.onBlur}
-                    onChangeText={field.onChange}
-                    multiline
-                    error={translateFormErrorMessage(t, fieldState.error?.message)}
-                  />
-                )}
-              />
-            </Surface>
-          </View>
 
           <View style={{ gap: SPACING.sm }}>
             <SectionHeader title={t("trade.getTitle", { count: draft.wanted.length })} />
@@ -387,16 +347,68 @@ export default function TradeScreen() {
               </AppText>
             </Surface>
           </View>
+
+          <View style={{ gap: SPACING.sm }}>
+            <SectionHeader title={t("trade.sendTitle")} />
+            {balance && info.data ? (
+              <TradeGuestBalance
+                balance={balance}
+                priceSource={info.data.priceSource}
+                isUpdating={quote.isPlaceholderData || quote.isFetching}
+              />
+            ) : null}
+            <Surface style={{ gap: SPACING.md }}>
+              <Controller
+                control={form.control}
+                name="guestName"
+                render={({ field, fieldState }) => (
+                  <TextField
+                    label={t("trade.nameLabel")}
+                    value={field.value}
+                    onBlur={field.onBlur}
+                    onChangeText={field.onChange}
+                    autoComplete="name"
+                    textContentType="name"
+                    error={translateFormErrorMessage(t, fieldState.error?.message)}
+                  />
+                )}
+              />
+              <Controller
+                control={form.control}
+                name="guestContact"
+                render={({ field, fieldState }) => (
+                  <TextField
+                    label={
+                      info.data?.requiresGuestContact === false
+                        ? t("trade.contactLabelOptional")
+                        : t("trade.contactLabel")
+                    }
+                    value={field.value}
+                    onBlur={field.onBlur}
+                    onChangeText={field.onChange}
+                    autoCapitalize="none"
+                    error={translateFormErrorMessage(t, fieldState.error?.message)}
+                  />
+                )}
+              />
+              <Controller
+                control={form.control}
+                name="guestNote"
+                render={({ field, fieldState }) => (
+                  <TextField
+                    label={t("trade.noteLabel")}
+                    value={field.value}
+                    onBlur={field.onBlur}
+                    onChangeText={field.onChange}
+                    multiline
+                    error={translateFormErrorMessage(t, fieldState.error?.message)}
+                  />
+                )}
+              />
+            </Surface>
+          </View>
         </>
       )}
-
-      {balance && info.data ? (
-        <TradeGuestBalance
-          balance={balance}
-          priceSource={info.data.priceSource}
-          isUpdating={quote.isPlaceholderData || quote.isFetching}
-        />
-      ) : null}
 
       <OfferedTradeCardDetailsSheet
         card={editingCard}

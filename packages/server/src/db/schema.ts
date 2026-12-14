@@ -1306,6 +1306,19 @@ export const tradeOffers = pgTable(
     fulfilmentOrderId: integer("fulfilment_order_id"),
     statusMessagedAt: timestamp("status_messaged_at"),
     offeredCardsAddedAt: timestamp("offered_cards_added_at"),
+    counterWantedCards: jsonb("counter_wanted_cards"),
+    counterOfferedCards: jsonb("counter_offered_cards"),
+    counterOfferedCashAmount: doublePrecision("counter_offered_cash_amount"),
+    counterOfferedCashCurrency: text("counter_offered_cash_currency"),
+    counterGivenCashAmount: doublePrecision("counter_given_cash_amount"),
+    counterGivenCashCurrency: text("counter_given_cash_currency"),
+    counterNote: text("counter_note"),
+    counterRemovesWantedCardsWhenPicked: boolean("counter_removes_wanted_cards_when_picked").default(false).notNull(),
+    counterCreatesPick: boolean("counter_creates_pick").default(false).notNull(),
+    counterPickName: text("counter_pick_name"),
+    counteredAt: timestamp("countered_at"),
+    counteredByUserId: text("countered_by_user_id"),
+    declineAlertSeenAt: timestamp("decline_alert_seen_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
@@ -1956,6 +1969,9 @@ export const orgSettings = pgTable(
       .notNull()
       .default(false),
     foilStarDetectionEnabled: boolean("foil_star_detection_enabled")
+      .notNull()
+      .default(false),
+    foilLightingCheckEnabled: boolean("foil_lighting_check_enabled")
       .notNull()
       .default(false),
     sessionWrappedEnabled: boolean("session_wrapped_enabled")

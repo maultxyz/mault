@@ -78,6 +78,7 @@ export interface PiScanRunContext extends PiScanSorterConfiguration {
   matchAllLanguages: boolean;
   ocrEnabled: boolean;
   foilDetectionEnabled: boolean;
+  foilLightingCheckEnabled: boolean;
   isFoilStarDetectionEnabled: boolean;
   highAccuracyScans: boolean;
   cardThickness: number | null;
@@ -160,7 +161,9 @@ export interface PiScanFrameMatch {
   detection: ScanDetectionDiagnostics;
   stampDetection: StampDetection | null;
   printedFoilMarker: PrintedFoilMarkerDetection | null;
+  cardContour?: import("@magic-vault/shared").CardContour;
   foilDetection: import("@magic-vault/shared").FoilDetection | null;
+  foilLighting?: import("@magic-vault/shared").FoilLightingCheck | null;
 }
 
 export interface PiScanPrefetchedCard {
@@ -261,6 +264,9 @@ export interface PiScanWorkflowPorts {
   nudge(
     outcome: PiScanIdentification,
   ): Promise<import("@magic-vault/shared").FoilDetection | null>;
+  checkLighting(
+    outcome: PiScanIdentification,
+  ): Promise<import("@magic-vault/shared").FoilLightingOutcome | null>;
   matched(outcome: PiScanIdentification): Promise<void>;
   unmatched(outcome: PiScanIdentification): Promise<void>;
   holdDuplicate(): void;

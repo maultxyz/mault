@@ -1,15 +1,19 @@
 import {
+  buildTradesInboxItems,
+  filterTradesInboxItems,
   formatCompactPriceInCurrency,
   formatPrice,
-  isTradeOfferAwaitingPick,
+  guestCardReservationCounts,
   isTradeOfferBeingPicked,
+  isTradeOfferCountered,
   PRICE_SOURCE_FIELDS,
-  summarizeOpenTradeOffers,
-  type TradeOffer,
+  TRADES_INBOX_KINDS,
+  tradeOfferOfferedCardCount,
+  type TradesInboxKind,
 } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
@@ -26,167 +30,159 @@ import { Screen } from "@/components/ui/screen";
 import { SectionHeader } from "@/components/ui/section-header";
 import { SectionHeaderSkeleton } from "@/components/ui/section-header-skeleton";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { myCardReservationsQueryOptions } from "@/features/card-reservations/api/my-card-reservations";
+import {
+  MyCardReservationActionsSheet,
+  useMyCardReservationGroupSummary,
+  useMyCardReservationNewGuids,
+} from "@/features/card-reservations/components/my-card-reservation-actions";
+import { StatusMessagesSwitch } from "@/features/status-messages/components/status-messages-switch";
 import { outgoingTradeOffersQueryOptions } from "@/features/trade-offers/api/outgoing-trade-offers";
 import { tradeOffersQueryOptions } from "@/features/trade-offers/api/trade-offers";
 import { NewTradeSheets } from "@/features/trade-offers/components/new-trade-sheets";
-import { StatusMessagesSwitch } from "@/features/status-messages/components/status-messages-switch";
-import { guestKindLabelKey } from "@/lib/guest-kind";
+import { tradeOfferSourceLabel } from "@/features/trade-offers/lib/trade-offer-source-label";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { useSession } from "@/lib/auth/session";
-import { myCardReservationsQueryOptions } from "@/features/card-reservations/api/my-card-reservations";
-import { MyCardReservationsView } from "@/features/card-reservations/components/my-card-reservations-view";
+import { guestKindLabelKey } from "@/lib/guest-kind";
 import { SPACING } from "@/lib/constants/theme";
 import {
   TRADE_OFFER_STATUS_TONES,
   TRADE_OFFERS_SKELETON_ROWS,
-  TRADES_BOXES,
+  TRADES_INBOX_KIND_ALL,
 } from "@/lib/constants/trade-offers";
+import type { MyCardReservationGroup } from "@/lib/interfaces/card-reservations";
 import type { LibraryViewProps } from "@/lib/interfaces/library";
-import type { NewTradeSheet, TradeOfferLibrarySectionProps, TradesBox } from "@/lib/interfaces/trade-offers";
-import { tradeOfferSourceLabel } from "@/features/trade-offers/lib/trade-offer-source-label";
+import type { NewTradeSheet, TradesInboxRowProps, TradesInboxSectionProps } from "@/lib/interfaces/trade-offers";
 
-function TradeOfferLibrarySection({ title, offers }: TradeOfferLibrarySectionProps) {
+function TradesInboxRow({
+  item,
+  newReservationGuids,
+  onOpenReservation,
+}: TradesInboxRowProps) {
   const { t, i18n } = useTranslation();
-  if (offers.length === 0) return null;
+  const groupSummary = useMyCardReservationGroupSummary();
+  const date = new Date(item.date).toLocaleDateString(i18n.language, { dateStyle: "medium" });
+  const kindLabel = t(`tradeOffers.inbox.kinds.${item.kind}`);
+
+  if (item.kind === "received") {
+    const { offer } = item;
+    const offeredCount = offer.offered.reduce((sum, card) => sum + card.quantity, 0);
+    return (
+      <ListRow
+        icon="inbox"
+        title={
+          offer.guestName ||
+          (offer.linkKind === "inPerson" ? t("tradeOffers.inPerson.title") : t("tradeOffers.library.unnamedGuest"))
+        }
+        subtitle={`${
+          offer.linkKind === "inPerson"
+            ? t("tradeOffers.inPerson.rowDetails", { given: offer.wanted.length, received: offeredCount })
+            : t("tradeOffers.library.rowDetails", {
+                source: tradeOfferSourceLabel(offer, t),
+                wanted: offer.wanted.length,
+                offered: offeredCount,
+              })
+        }\n${[
+          kindLabel,
+          date,
+          offer.linkKind !== "inPerson" && offer.isFromAccount !== undefined
+            ? t(guestKindLabelKey(offer.isFromAccount))
+            : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")}`}
+        right={
+          <View style={{ alignItems: "flex-end", gap: SPACING.xs, flexShrink: 0 }}>
+            <AppText
+              weight="semibold"
+              numberOfLines={1}
+              accessibilityLabel={formatPrice(offer.offeredValue, offer.priceSource)}
+            >
+              {formatCompactPriceInCurrency(offer.offeredValue, PRICE_SOURCE_FIELDS[offer.priceSource].currency)}
+            </AppText>
+            {isTradeOfferBeingPicked(offer) ? (
+              <Pill
+                label={t("tradeOffers.library.picking", { count: offer.remainingPickScanIds?.length ?? 0 })}
+                tone="info"
+              />
+            ) : isTradeOfferCountered(offer) ? (
+              <Pill label={t("tradeOffers.counter.badge")} tone="info" />
+            ) : offer.status !== "pending" ? (
+              <Pill
+                label={t(`tradeOffers.library.status.${offer.status}`)}
+                tone={TRADE_OFFER_STATUS_TONES[offer.status]}
+              />
+            ) : null}
+          </View>
+        }
+        accessibilityHint={t("tradeOffers.review")}
+        onPress={() => router.push({ pathname: "/trade-offer/[guid]", params: { guid: offer.guid } })}
+      />
+    );
+  }
+
+  if (item.kind === "sent") {
+    const { offer } = item;
+    return (
+      <ListRow
+        icon="send"
+        title={offer.sentToName ?? t("tradeOffers.sent.unknownRecipient")}
+        subtitle={`${t("tradeOffers.sent.rowDetails", {
+          wanted: offer.wanted.length,
+          offered: tradeOfferOfferedCardCount(offer),
+        })}\n${kindLabel} · ${date}`}
+        right={
+          isTradeOfferCountered(offer) ? (
+            <Pill label={t("tradeOffers.sent.counter.status")} tone="info" />
+          ) : (
+            <Pill label={t(`tradeOffers.sent.status.${offer.status}`)} tone={TRADE_OFFER_STATUS_TONES[offer.status]} />
+          )
+        }
+        accessibilityHint={t("tradeOffers.sent.openHint")}
+        onPress={() => router.push({ pathname: "/sent-trade-offer/[guid]", params: { guid: offer.guid } })}
+      />
+    );
+  }
+
+  const group: MyCardReservationGroup = { requestGuid: item.requestGuid, reservations: item.reservations };
+  const hasNew = item.reservations.some((reservation) => newReservationGuids.has(reservation.guid));
+  const isReadyForPickup = guestCardReservationCounts(item.reservations).readyForPickup > 0;
+  return (
+    <ListRow
+      icon="bookmark"
+      title={item.reservations[0]?.catalogName ?? t("myReservations.unknownCatalog")}
+      subtitle={`${groupSummary(group)}\n${kindLabel} · ${date}`}
+      subtitleNumberOfLines={3}
+      right={
+        isReadyForPickup || hasNew ? (
+          <View style={{ alignItems: "flex-end", gap: SPACING.xs, flexShrink: 0 }}>
+            {isReadyForPickup ? <Pill label={t("myReservations.status.readyForPickup")} tone="success" /> : null}
+            {hasNew ? <Pill label={t("myReservations.new")} tone="primary" /> : null}
+          </View>
+        ) : undefined
+      }
+      accessibilityHint={t("myReservations.actionsHint")}
+      onPress={() => onOpenReservation(group)}
+    />
+  );
+}
+
+function TradesInboxSection({ title, items, newReservationGuids, onOpenReservation }: TradesInboxSectionProps) {
+  if (items.length === 0) return null;
   return (
     <View style={{ gap: SPACING.sm }}>
       <SectionHeader title={title} />
       <ListGroup>
-        {offers.map((offer) => (
-          <ListRow
-            key={offer.guid}
-            icon="transfer"
-            title={
-              offer.guestName ||
-              (offer.linkKind === "inPerson" ? t("tradeOffers.inPerson.title") : t("tradeOffers.library.unnamedGuest"))
-            }
-            subtitle={`${
-              offer.linkKind === "inPerson"
-                ? t("tradeOffers.inPerson.rowDetails", {
-                    given: offer.wanted.length,
-                    received: offer.offered.reduce((sum, card) => sum + card.quantity, 0),
-                  })
-                : t("tradeOffers.library.rowDetails", {
-                    source: tradeOfferSourceLabel(offer, t),
-                    wanted: offer.wanted.length,
-                    offered: offer.offered.reduce((sum, card) => sum + card.quantity, 0),
-                  })
-            }\n${[
-              new Date(offer.createdAt).toLocaleDateString(i18n.language, { dateStyle: "medium" }),
-              offer.linkKind !== "inPerson" && offer.isFromAccount !== undefined
-                ? t(guestKindLabelKey(offer.isFromAccount))
-                : null,
-            ]
-              .filter(Boolean)
-              .join(" · ")}`}
-            right={
-              <View style={{ alignItems: "flex-end", gap: SPACING.xs, flexShrink: 0 }}>
-                <AppText
-                  weight="semibold"
-                  numberOfLines={1}
-                  accessibilityLabel={formatPrice(offer.offeredValue, offer.priceSource)}
-                >
-                  {formatCompactPriceInCurrency(offer.offeredValue, PRICE_SOURCE_FIELDS[offer.priceSource].currency)}
-                </AppText>
-                {isTradeOfferBeingPicked(offer) ? (
-                  <Pill
-                    label={t("tradeOffers.library.picking", { count: offer.remainingPickScanIds?.length ?? 0 })}
-                    tone="info"
-                  />
-                ) : offer.status !== "pending" ? (
-                  <Pill label={t(`tradeOffers.library.status.${offer.status}`)} tone={TRADE_OFFER_STATUS_TONES[offer.status]} />
-                ) : null}
-              </View>
-            }
-            accessibilityHint={t("tradeOffers.review")}
-            onPress={() => router.push({ pathname: "/trade-offer/[guid]", params: { guid: offer.guid } })}
+        {items.map((item) => (
+          <TradesInboxRow
+            key={item.key}
+            item={item}
+            newReservationGuids={newReservationGuids}
+            onOpenReservation={onOpenReservation}
           />
         ))}
       </ListGroup>
     </View>
-  );
-}
-
-function ReceivedTradeOffers() {
-  const { t } = useTranslation();
-  const orgId = useActiveOrgId();
-  const offers = useQuery(tradeOffersQueryOptions(orgId));
-  const newestFirst = [...(offers.data ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const isOpen = (offer: TradeOffer) => offer.status === "pending" || isTradeOfferAwaitingPick(offer);
-  const openOffers = newestFirst.filter(isOpen);
-  const answeredOffers = newestFirst.filter((offer) => !isOpen(offer));
-
-  return offers.isPending ? (
-    <View style={{ gap: SPACING.sm }}>
-      <SectionHeaderSkeleton />
-      <ListSkeleton rows={TRADE_OFFERS_SKELETON_ROWS} hasSubtitle subtitleLines={2} />
-    </View>
-  ) : offers.isError ? (
-    <Callout
-      tone="destructive"
-      title={t("tradeOffers.library.loadFailed")}
-      action={
-        <Button
-          size="sm"
-          variant="secondary"
-          label={t("recovery.retry")}
-          loading={offers.isRefetching}
-          onPress={() => void offers.refetch()}
-        />
-      }
-    />
-  ) : newestFirst.length === 0 ? (
-    <EmptyState icon="transfer" title={t("tradeOffers.library.emptyTitle")} description={t("tradeOffers.library.emptyDescription")} />
-  ) : (
-    <>
-      <TradeOfferLibrarySection title={t("tradeOffers.library.open")} offers={openOffers} />
-      <TradeOfferLibrarySection title={t("tradeOffers.library.answered")} offers={answeredOffers} />
-    </>
-  );
-}
-
-function SentTradeOffers() {
-  const { t, i18n } = useTranslation();
-  const userId = useSession().user?.id ?? null;
-  const offers = useQuery(outgoingTradeOffersQueryOptions(userId));
-
-  return offers.isPending ? (
-    <ListSkeleton rows={TRADE_OFFERS_SKELETON_ROWS} hasSubtitle subtitleLines={2} />
-  ) : offers.isError ? (
-    <Callout
-      tone="destructive"
-      title={t("tradeOffers.sent.loadFailed")}
-      action={
-        <Button
-          size="sm"
-          variant="secondary"
-          label={t("recovery.retry")}
-          loading={offers.isRefetching}
-          onPress={() => void offers.refetch()}
-        />
-      }
-    />
-  ) : offers.data.length === 0 ? (
-    <EmptyState icon="send" title={t("tradeOffers.sent.emptyTitle")} description={t("tradeOffers.sent.emptyDescription")} />
-  ) : (
-    <ListGroup>
-      {offers.data.map((offer) => (
-        <ListRow
-          key={offer.guid}
-          icon="send"
-          title={offer.sentToName ?? t("tradeOffers.sent.unknownRecipient")}
-          subtitle={`${t("tradeOffers.sent.rowDetails", {
-            wanted: offer.wanted.length,
-            offered: offer.offered.reduce((sum, card) => sum + card.quantity, 0),
-          })}\n${new Date(offer.createdAt).toLocaleDateString(i18n.language, { dateStyle: "medium" })}`}
-          right={
-            <Pill label={t(`tradeOffers.sent.status.${offer.status}`)} tone={TRADE_OFFER_STATUS_TONES[offer.status]} />
-          }
-          accessibilityHint={t("tradeOffers.sent.openHint")}
-          onPress={() => router.push({ pathname: "/sent-trade-offer/[guid]", params: { guid: offer.guid } })}
-        />
-      ))}
-    </ListGroup>
   );
 }
 
@@ -195,37 +191,37 @@ export function TradesLibraryView({ title, viewSwitcher }: LibraryViewProps) {
   const orgId = useActiveOrgId();
   const userId = useSession().user?.id ?? null;
   const { box: boxParam } = useLocalSearchParams<{ box?: string }>();
-  const [box, setBox] = useState<TradesBox>(
-    TRADES_BOXES.find((candidate) => candidate === boxParam) ?? "received",
+  const [kind, setKind] = useState<TradesInboxKind | null>(
+    TRADES_INBOX_KINDS.find((candidate) => candidate === boxParam) ?? null,
   );
-  const myReservations = useQuery(myCardReservationsQueryOptions(userId));
   useEffect(() => {
-    const requestedBox = TRADES_BOXES.find((candidate) => candidate === boxParam);
-    if (requestedBox) setBox(requestedBox);
+    const requestedKind = TRADES_INBOX_KINDS.find((candidate) => candidate === boxParam);
+    if (requestedKind) setKind(requestedKind);
   }, [boxParam]);
   const receivedOffers = useQuery(tradeOffersQueryOptions(orgId));
   const sentOffers = useQuery(outgoingTradeOffersQueryOptions(userId));
-  const visibleOffers = box === "sent" ? sentOffers : box === "reservations" ? myReservations : receivedOffers;
-  const openSummary = summarizeOpenTradeOffers(receivedOffers.data ?? []);
-  const receivedSummary =
-    openSummary.openCount > 0
-      ? [
-          t("tradeOffers.library.summary.open", { count: openSummary.openCount }),
-          ...openSummary.offeredValues.map(({ currency, value }) =>
-            t("tradeOffers.library.summary.offered", { value: formatCompactPriceInCurrency(value, currency) }),
-          ),
-          openSummary.pickingCount > 0
-            ? t("tradeOffers.library.summary.picking", { count: openSummary.pickingCount })
-            : null,
-        ]
-          .filter(Boolean)
-          .join(" · ")
-      : null;
+  const myReservations = useQuery(myCardReservationsQueryOptions(userId));
+  const newReservationGuids = useMyCardReservationNewGuids();
+  const [openReservation, setOpenReservation] = useState<MyCardReservationGroup | null>(null);
   const [newTradeSheet, setNewTradeSheet] = useState<NewTradeSheet | null>(null);
+
+  const items = useMemo(
+    () => buildTradesInboxItems(receivedOffers.data ?? [], sentOffers.data ?? [], myReservations.data ?? []),
+    [receivedOffers.data, sentOffers.data, myReservations.data],
+  );
+  const listedItems = useMemo(() => filterTradesInboxItems(items, { kind, state: null, search: "" }), [items, kind]);
+  const isLoading = receivedOffers.isLoading || sentOffers.isLoading || myReservations.isLoading;
+  const failures = [
+    { kind: "received" as const, query: receivedOffers },
+    { kind: "sent" as const, query: sentOffers },
+    { kind: "reservations" as const, query: myReservations },
+  ].filter(({ query }) => query.isError);
 
   return (
     <Screen
-      onRefresh={() => visibleOffers.refetch()}
+      onRefresh={() =>
+        Promise.all([receivedOffers.refetch(), sentOffers.refetch(), myReservations.refetch()])
+      }
       header={
         <PageHeader
           title={title}
@@ -243,28 +239,59 @@ export function TradesLibraryView({ title, viewSwitcher }: LibraryViewProps) {
       }
     >
       <SegmentedControl
-        options={TRADES_BOXES.map((value) => ({ value, label: t(`tradeOffers.boxes.${value}`) }))}
-        value={box}
-        onChange={setBox}
+        options={[TRADES_INBOX_KIND_ALL, ...TRADES_INBOX_KINDS].map((value) => ({
+          value,
+          label: t(`tradeOffers.inbox.filters.${value}`),
+        }))}
+        value={kind ?? TRADES_INBOX_KIND_ALL}
+        onChange={(next) => setKind(TRADES_INBOX_KINDS.find((candidate) => candidate === next) ?? null)}
       />
-      {box === "received" && receivedSummary ? (
-        <AppText size="sm" tone="secondary" accessibilityLiveRegion="polite">
-          {receivedSummary}
-        </AppText>
-      ) : null}
-      {box === "sent" ? (
-        <>
-          <StatusMessagesSwitch kind="tradeOffers" />
-          <SentTradeOffers />
-        </>
-      ) : box === "reservations" ? (
-        <>
-          <StatusMessagesSwitch kind="cardReservations" />
-          <MyCardReservationsView />
-        </>
+      {kind === "sent" ? <StatusMessagesSwitch kind="tradeOffers" /> : null}
+      {kind === "reservations" ? <StatusMessagesSwitch kind="cardReservations" /> : null}
+      {failures.map(({ kind: failedKind, query }) => (
+        <Callout
+          key={failedKind}
+          tone="destructive"
+          title={t(`tradeOffers.inbox.loadFailed.${failedKind}`)}
+          action={
+            <Button
+              size="sm"
+              variant="secondary"
+              label={t("recovery.retry")}
+              loading={query.isRefetching}
+              onPress={() => void query.refetch()}
+            />
+          }
+        />
+      ))}
+      {isLoading ? (
+        <View style={{ gap: SPACING.sm }}>
+          <SectionHeaderSkeleton />
+          <ListSkeleton rows={TRADE_OFFERS_SKELETON_ROWS} hasSubtitle subtitleLines={2} />
+        </View>
+      ) : listedItems.length === 0 ? (
+        <EmptyState
+          icon="transfer"
+          title={kind ? t("tradeOffers.inbox.noMatchesTitle") : t("tradeOffers.inbox.emptyTitle")}
+          description={kind ? t("tradeOffers.inbox.noMatchesDescription") : t("tradeOffers.inbox.emptyDescription")}
+        />
       ) : (
-        <ReceivedTradeOffers />
+        <View style={{ gap: SPACING.lg }}>
+          <TradesInboxSection
+            title={t("tradeOffers.inbox.states.open")}
+            items={listedItems.filter((item) => item.isOpen)}
+            newReservationGuids={newReservationGuids}
+            onOpenReservation={setOpenReservation}
+          />
+          <TradesInboxSection
+            title={t("tradeOffers.inbox.states.closed")}
+            items={listedItems.filter((item) => !item.isOpen)}
+            newReservationGuids={newReservationGuids}
+            onOpenReservation={setOpenReservation}
+          />
+        </View>
       )}
+      <MyCardReservationActionsSheet group={openReservation} onClose={() => setOpenReservation(null)} />
       <NewTradeSheets openSheet={newTradeSheet} onOpenSheetChange={setNewTradeSheet} />
     </Screen>
   );

@@ -15,8 +15,14 @@ import {
   type PublicTradeOffer,
   type StorageLocationCard,
   type TradeOffer,
+  type TradeOfferCash,
+  type TradeOfferCounter,
+  type TradeOfferCounterTerms,
   type TradeOfferCardOption,
+  type CardSetOption,
+  type TradeOfferCardNamePage,
   type TradeOfferCardOptionPage,
+  type TradeOfferCardPrintingsPage,
   type TradeOfferOfferedCard,
   type TradeOfferQuote,
   type TradeOfferQuoteRequest,
@@ -25,7 +31,7 @@ import {
   type TradeOfferWantedCard,
   type FulfilmentOrderStatus,
 } from "@magic-vault/shared";
-import { and, count, desc, eq, gt, inArray, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import type { Transaction } from "../db";
 import {
   cardSales,
@@ -46,10 +52,16 @@ import {
 } from "../routes/storage-locations/shared";
 import { logActivity } from "./activity-log";
 import type { AuditRecorder } from "./interfaces/audit";
-import { toPublicTradeOffer } from "./guest-trade-offers";
+import { toPublicTradeOffer, toTradeOfferCounterTerms } from "./guest-trade-offers";
 import { loadOrgPricing } from "./price-source";
 import { resolveCardSearchForGame } from "./card-search/resolve";
-import { searchCards, searchCardsByIds } from "./card-search/stored-cards";
+import {
+  listCardPrintings,
+  searchCardSets,
+  searchCards,
+  searchCardsByIds,
+  searchCatalogCardsGroupedByName,
+} from "./card-search/stored-cards";
 import type {
   CreateTradeOfferInput,
   CurrentTradeOfferWantedCards,
@@ -439,21 +451,45 @@ export async function listOwnerTradeOffers(
   const rows = page
     ? await orderedRows.limit(page.limit).offset(page.offset)
     : await orderedRows;
-  const offers = rows.map((row) => ({ ...row, public: toPublicTradeOffer(row.offer) }));
+  const offers = rows.map((row) => ({
+    ...row,
+    public: toPublicTradeOffer(row.offer),
+    counterTerms: row.offer.status === "pending" ? toTradeOfferCounterTerms(row.offer) : null,
+  }));
   const pricing = await loadOrgPricing(tx, orgId);
   const blockedGuests = await loadBlockedGuests(tx, orgId);
-  const wantedScanIds = offers.flatMap((entry) => entry.public.wanted.map((card) => card.scanId));
+  const wantedScanIds = offers.flatMap((entry) => [
+    ...entry.public.wanted.map((card) => card.scanId),
+    ...(entry.counterTerms?.wanted.map((card) => card.scanId) ?? []),
+  ]);
   const [{ cardsByScanId: wantedCards, placementsByScanId: wantedPlacements }, offeredCards] =
     await Promise.all([
       loadCurrentWantedCards(tx, orgId, wantedScanIds),
-      loadCurrentOfferedCards(offers.flatMap((entry) => entry.public.offered)),
+      loadCurrentOfferedCards(
+        offers.flatMap((entry) => [...entry.public.offered, ...(entry.counterTerms?.offered ?? [])]),
+      ),
     ]);
-  return offers.map(({ offer, collectionName, locationName, catalogName, pickGuid, pickStatus, public: publicOffer }) => {
-    const wantedPrices = publicOffer.wanted.map((card) => {
+  const currency = PRICE_SOURCE_FIELDS[pricing.source].currency;
+  const pricesOfWanted = (cards: TradeOfferWantedCard[]) =>
+    cards.map((card) => {
       const current = wantedCards.get(card.scanId);
       return current ? storedCardPrice(current, pricing) : (card.priceAtTrade ?? null);
     });
-    const currency = PRICE_SOURCE_FIELDS[pricing.source].currency;
+  const cashIn = (cash: TradeOfferCash | null) => (cash && cash.currency === currency ? cash.amount : null);
+  const toCounter = (terms: TradeOfferCounterTerms): TradeOfferCounter => {
+    const counterWantedPrices = pricesOfWanted(terms.wanted);
+    const counterOfferedPrices = offeredCardPrices(terms.offered, offeredCards, pricing);
+    return {
+      ...terms,
+      wantedPrices: counterWantedPrices,
+      wantedPlacements: terms.wanted.map((card) => wantedPlacements.get(card.scanId) ?? null),
+      offeredPrices: counterOfferedPrices,
+      wantedValue: sumPrices([...counterWantedPrices, cashIn(terms.givenCash)]),
+      offeredValue: sumPrices([...counterOfferedPrices, cashIn(terms.offeredCash)]),
+    };
+  };
+  return offers.map(({ offer, collectionName, locationName, catalogName, pickGuid, pickStatus, public: publicOffer, counterTerms }) => {
+    const wantedPrices = pricesOfWanted(publicOffer.wanted);
     const givenCash =
       offer.givenCashAmount && offer.givenCashCurrency
         ? { amount: offer.givenCashAmount, currency: offer.givenCashCurrency }
@@ -480,6 +516,7 @@ export async function listOwnerTradeOffers(
       sourceName: tradeOfferSourceName(offer.linkKind, { collectionName, locationName, catalogName }),
       remainingPickScanIds: offer.remainingPickScanIds ?? null,
       offeredCardsAddedAt: offer.offeredCardsAddedAt?.toISOString() ?? null,
+      counter: counterTerms ? toCounter(counterTerms) : null,
       ...(pickGuid && pickStatus
         ? { pick: { guid: pickGuid, status: pickStatus as FulfilmentOrderStatus } }
         : {}),
@@ -565,7 +602,7 @@ export async function removeTradeOfferWantedCards(
   };
 }
 
-async function findGoneWantedScanIds(
+export async function findGoneWantedScanIds(
   tx: Transaction,
   orgId: string,
   wantedScanIds: string[],
@@ -582,7 +619,7 @@ async function findGoneWantedScanIds(
   return wantedScanIds.filter((scanId) => !remaining.has(scanId));
 }
 
-async function findHeldWantedScanIds(
+export async function findHeldWantedScanIds(
   tx: Transaction,
   orgId: string,
   wantedScanIds: string[],
@@ -615,6 +652,7 @@ export async function respondToTradeOffer(
         eq(tradeOffers.orgId, input.orgId),
         eq(tradeOffers.guid, input.tradeOfferGuid),
         eq(tradeOffers.status, "pending"),
+        input.status === "accepted" ? isNull(tradeOffers.counteredAt) : undefined,
       ),
     )
     .for("update");
@@ -697,13 +735,61 @@ export async function searchTradeOfferCards(
   lang: string,
   query: string,
   offset: number,
+  setCode?: string,
 ): Promise<TradeOfferCardOptionPage | null> {
   const resolved = resolveCardSearchForGame(gameKey, lang);
   if (!resolved) return null;
-  const result = await searchCards(resolved, query, offset);
+  const result = await searchCards(resolved, query, offset, setCode);
   if (!result.success || !result.data) return { cards: [], nextOffset: null };
   return {
     cards: result.data.cards.map((card) => toTradeOfferCardOption(card, gameKey)),
+    nextOffset: result.data.nextOffset,
+  };
+}
+
+export async function searchTradeOfferCardSets(
+  gameKey: string,
+  lang: string,
+  query: string,
+): Promise<CardSetOption[] | null> {
+  const resolved = resolveCardSearchForGame(gameKey, lang);
+  if (!resolved) return null;
+  return searchCardSets(resolved, query);
+}
+
+export async function searchTradeOfferCardNames(
+  gameKey: string,
+  lang: string,
+  query: string,
+  offset: number,
+  setCode?: string,
+): Promise<TradeOfferCardNamePage | null> {
+  const resolved = resolveCardSearchForGame(gameKey, lang);
+  if (!resolved) return null;
+  const result = await searchCatalogCardsGroupedByName(resolved, query, offset, setCode);
+  if (!result.success || !result.data) return { results: [], nextOffset: null };
+  return {
+    results: result.data.results.map((entry) => ({
+      option: toTradeOfferCardOption(entry.card, gameKey),
+      printingCount: entry.printingCount,
+    })),
+    nextOffset: result.data.nextOffset,
+  };
+}
+
+export async function listTradeOfferCardPrintings(
+  gameKey: string,
+  lang: string,
+  cardName: string,
+  offset: number,
+): Promise<TradeOfferCardPrintingsPage | null> {
+  const resolved = resolveCardSearchForGame(gameKey, lang);
+  if (!resolved) return null;
+  const result = await listCardPrintings(resolved, { cardName, offset });
+  if (!result.success || !result.data) return { cards: [], totalCount: 0, nextOffset: null };
+  return {
+    cards: result.data.cards.map((card) => toTradeOfferCardOption(card, gameKey)),
+    totalCount: result.data.totalCount,
     nextOffset: result.data.nextOffset,
   };
 }

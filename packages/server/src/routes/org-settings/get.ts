@@ -25,10 +25,15 @@ export const getOrgSettingsRoute = new Hono<AppEnv>().get(
   revalidateWithEtag,
   async (c) => {
     const orgId = c.get("orgId");
+    const isStaff = await isPlatformStaff(c.get("userId"));
     const isCorrectionConfirmationEnabled = isFeatureEnabled(
       "cardCorrectionConfirmation",
-      { orgId, isStaff: await isPlatformStaff(c.get("userId")) },
+      { orgId, isStaff },
     );
+    const isFoilLightingCheckEnabled = isFeatureEnabled("foilLightingCheck", {
+      orgId,
+      isStaff,
+    });
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const row = await tx.query.orgSettings.findFirst({
         where: eq(orgSettings.orgId, orgId),
@@ -47,6 +52,9 @@ export const getOrgSettingsRoute = new Hono<AppEnv>().get(
           ocrEnabled: row?.ocrEnabled ?? false,
           highAccuracyScans: row?.highAccuracyScans ?? false,
           foilDetectionEnabled: row?.foilDetectionEnabled ?? false,
+          ...(isFoilLightingCheckEnabled && {
+            foilLightingCheckEnabled: row?.foilLightingCheckEnabled ?? false,
+          }),
           foilStarDetectionEnabled: row?.foilStarDetectionEnabled ?? false,
           correctionBinPrompt: row?.correctionBinPrompt ?? true,
           ...(isCorrectionConfirmationEnabled && {

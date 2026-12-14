@@ -1012,6 +1012,10 @@
         "name": "Scan calendar",
         "description": "Shows a year of daily scans as a calendar heatmap in the Scan activity section of Home, on the web and in the mobile app."
       },
+      "foilLightingCheck": {
+        "name": "Foil lighting check",
+        "description": "A Check foils with the sorter lights switch in Scanning settings (desktop web and Raspberry Pi host, never together with nudging). When it is on, the scanner reads the printed foil star or dot when it can and otherwise lights the card with each half of the sorter's LED strip in turn, saving cards whose colours shift like foil as foil and marking unsure ones for review. Cards with a readable star or dot are still measured now and then to collect calibration data. Adds about a second per card. Needs firmware 2.15.0 and the Sorter LED lights flag."
+      },
       "captureStillCardTimeout": {
         "name": "Still card timeout",
         "description": "A Still card timeout slider on the Camera calibration page: after the capture settle delay, how long the web and desktop scanner keep waiting for the card to hold still before capturing anyway (not used by the mobile app or Raspberry Pi host)."
@@ -1234,11 +1238,19 @@
       },
       "tradePicks": {
         "name": "Trades as picks",
-        "description": "Accepting a trade offer puts the cards they want in an ordinary pick linked to the trade instead of the trade's own pick list. Completing it records the cards as sold through Trade at their trade value. Trades already being picked keep their pick list. Works on the web and in the mobile app."
+        "description": "On Business, accepting a trade offer asks whether to make a pick order: yes puts the cards they want in an ordinary pick linked to the trade, no removes them from inventory right away. Without Business, accepting removes the cards from inventory right away. Completing it records the cards as sold through Trade at their trade value. Trades already being picked keep their pick list. Works on the web and in the mobile app."
       },
       "catalogTradeOffers": {
         "name": "Trade offers on shop catalogs",
         "description": "Adds an Accept trade offers switch to shop catalogs, so customers can send a trade offer from the catalog page as well as reserve cards. Offers arrive in Trades like trade link offers. Checked for the catalog's organization. Works on the web and in the mobile app."
+      },
+      "tradeCounterOffers": {
+        "name": "Trade counter offers",
+        "description": "Owners can counter a trade offer from a signed-in sender on desktop. The sender accepts or declines it on the web or in the app, and accepting completes the trade."
+      },
+      "tradeDeclineAlerts": {
+        "name": "Declined trade alerts",
+        "description": "Signed-in senders see a notification in the bell when a shop declines their trade offer. Opening the offer or dismissing the notification clears it."
       }
     }
   },

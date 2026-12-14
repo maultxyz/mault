@@ -6,7 +6,11 @@ import type {
   PublicCard,
   TradeOffer,
   TradeOfferBalance,
+  TradeOfferCash,
+  TradeOfferCounterRequest,
+  TradeOfferCounterTerms,
   TradeOfferCardGroup,
+  TradeOfferCardNameResult,
   TradeOfferCardOption,
   TradeOfferPickListItem,
   TradeOfferReviewCard,
@@ -14,8 +18,11 @@ import type {
   TradeOfferOfferedCard,
   TradeOfferWantedCard,
   TradeOfferFormValues,
+  TradesInboxFilters,
+  TradesInboxItem,
+  TradesInboxKind,
 } from "@magic-vault/shared";
-import type { TRADE_OFFER_SIDES, TRADES_BOXES } from "@/lib/constants/trade-offers";
+import type { TRADE_OFFER_SIDES } from "@/lib/constants/trade-offers";
 import type { TFunction } from "i18next";
 import type { ReactNode } from "react";
 
@@ -49,17 +56,6 @@ export interface TradeOfferDraftSnapshot {
   wanted: PublicCard[];
   offered?: OfferedCardDraft[];
   values?: Partial<TradeOfferFormValues>;
-}
-
-export type TradesBox = (typeof TRADES_BOXES)[number];
-
-export interface TradesBoxSwitchProps {
-  box: TradesBox;
-  onChange: (box: TradesBox) => void;
-}
-
-export interface TradeOfferLibraryProps {
-  box: TradesBox;
 }
 
 export interface OutgoingTradeOfferRowProps {
@@ -96,15 +92,35 @@ export interface TradeOfferPanelProps {
   children: ReactNode;
 }
 
-export interface TradeOfferCardSearchProps {
+export interface TradeOfferAddCardDialogProps {
   link: TradeOfferLink;
   defaultGameKey: string | null;
-  onAdd: (option: TradeOfferCardOption) => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onAdd: (draft: OfferedCardDraft) => void;
 }
+
+export interface TradeOfferPrintingTileProps {
+  option: TradeOfferCardOption;
+  isSelected: boolean;
+  onSelect: (option: TradeOfferCardOption) => void;
+}
+
+export interface TradeOfferCardNameTileProps {
+  result: TradeOfferCardNameResult;
+  onOpen: (result: TradeOfferCardNameResult) => void;
+}
+
+export interface TradeOfferTileSkeletonsProps {
+  minWidthClassName: string;
+}
+
+export type TradeOfferOfferedRowLayout = "compact" | "cart";
 
 export interface TradeOfferOfferedRowProps {
   draft: OfferedCardDraft;
   priceLabel: ReactNode;
+  layout?: TradeOfferOfferedRowLayout;
   onChange: (draft: OfferedCardDraft) => void;
   onRemove: () => void;
 }
@@ -154,6 +170,71 @@ export interface TradeOfferValueSummaryProps {
   offer: TradeOffer;
 }
 
+export interface TradeOfferExchangeColumnProps {
+  label: string;
+  value: number | null;
+  cardCount: number;
+  cash: TradeOfferCash | null;
+  rows: TradeOfferCardGroup[];
+  priceSource: PriceSource;
+  isUnpriced: boolean;
+  showsPlacement: boolean;
+  children?: ReactNode;
+}
+
+export interface TradeOfferBalanceLineProps {
+  offer: TradeOffer;
+}
+
+export interface TradeOfferExchangeBoardProps {
+  offer: TradeOffer;
+  pickList?: ReactNode;
+}
+
+export interface OutgoingTradeOfferExchangeBoardProps {
+  offer: OutgoingTradeOffer;
+}
+
+export interface TradeOfferCardTileProps {
+  row: TradeOfferCardGroup;
+  priceSource: PriceSource;
+  showsPlacement: boolean;
+  showsPrice?: boolean;
+}
+
+export interface TradeOfferPartnerBarProps {
+  offer: TradeOffer;
+}
+
+export type TradeOfferTermsView = "counter" | "original";
+
+export interface SendTradeOfferCounterInput {
+  guid: string;
+  request: TradeOfferCounterRequest;
+}
+
+export interface TradeOfferCounterFormProps {
+  offer: TradeOffer;
+}
+
+export interface DeclinedTradeOfferTraySectionProps {
+  offers: OutgoingTradeOffer[];
+  onNavigate: () => void;
+}
+
+export interface OutgoingTradeOfferStatusBadgeProps {
+  offer: OutgoingTradeOffer;
+}
+
+export interface TradeOfferCounterCashProps {
+  cash: TradeOfferCash | null;
+}
+
+export interface OutgoingTradeOfferCounterProps {
+  offer: OutgoingTradeOffer;
+  counter: TradeOfferCounterTerms;
+}
+
 export interface TradeOfferOfferedCashProps {
   offer: Pick<PublicTradeOffer, "offered" | "offeredCash">;
 }
@@ -162,8 +243,49 @@ export interface GuestTradeOfferListProps {
   link: TradeOfferLink;
 }
 
-export interface TradeOfferLibraryRowProps {
+export interface TradeOfferRowBadgeProps {
   offer: TradeOffer;
+  hidesPending?: boolean;
+}
+
+export interface TradesInboxFailure {
+  kind: TradesInboxKind;
+  retry: () => void;
+}
+
+export interface TradesInbox {
+  items: TradesInboxItem[];
+  listedItems: TradesInboxItem[];
+  filters: TradesInboxFilters;
+  changeFilters: (changes: Partial<TradesInboxFilters>) => void;
+  isLoading: boolean;
+  failures: TradesInboxFailure[];
+  newReservationGuids: ReadonlySet<string>;
+}
+
+export interface TradesInboxViewProps {
+  inbox: TradesInbox;
+}
+
+export interface TradesInboxMobileSectionProps {
+  title: string;
+  items: TradesInboxItem[];
+  onOpenReservation: (key: string) => void;
+}
+
+export interface TradesInboxRowContentProps {
+  item: TradesInboxItem;
+}
+
+export interface TradesInboxDetailProps {
+  item: TradesInboxItem;
+  newReservationGuids: ReadonlySet<string>;
+}
+
+export interface TradesInboxReservationDrawerProps {
+  item: Extract<TradesInboxItem, { kind: "reservations" }> | null;
+  newReservationGuids: ReadonlySet<string>;
+  onClose: () => void;
 }
 
 export interface TradeOfferCardStackCard {
@@ -184,21 +306,8 @@ export interface TradeOfferRowSideProps {
   cash?: string | null;
 }
 
-export interface TradeOfferRowBalanceProps {
-  offer: TradeOffer;
-}
-
-export interface TradeOfferStatsProps {
-  offers: TradeOffer[];
-}
-
 export interface OutgoingTradeOfferStatsProps {
   offers: OutgoingTradeOffer[];
-}
-
-export interface TradeOfferLibrarySectionProps {
-  title: string;
-  offers: TradeOffer[];
 }
 
 export interface TradeOfferDetailProps {
@@ -252,6 +361,15 @@ export interface TradeOfferReviewRowProps {
 export type TradeOfferSide = (typeof TRADE_OFFER_SIDES)[number];
 
 export type TradeOfferConfirmation = "accept" | "decline" | "finish" | null;
+
+export type TradeOfferAcceptChoice = "pick" | "removeNow";
+
+export interface RespondToTradeOfferInput {
+  guid: string;
+  accepts: boolean;
+  guestName: string;
+  removesCardsNow: boolean;
+}
 
 export interface TradeOfferHeaderButtonProps {
   isIconOnly?: boolean;

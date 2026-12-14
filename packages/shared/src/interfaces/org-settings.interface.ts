@@ -10,6 +10,7 @@ export interface OrgSettings {
   ocrEnabled: boolean;
   highAccuracyScans: boolean;
   foilDetectionEnabled: boolean;
+  foilLightingCheckEnabled?: boolean;
   foilStarDetectionEnabled: boolean;
   correctionBinPrompt: boolean;
   confirmCardCorrections?: boolean;

@@ -6,6 +6,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSprin
 import { scheduleOnRN } from "react-native-worklets";
 import { canFixScanInPlace, MISSING_PRICE_TEXT } from "@magic-vault/shared";
 import { CardArt } from "@/components/cards/card-art";
+import { ScanPhoto } from "@/components/cards/scan-photo";
 import { AppText } from "@/components/ui/app-text";
 import { Icon } from "@/components/ui/icon";
 import { CameraNoticeAction } from "@/features/scanner/components/camera-notice-action";
@@ -64,6 +65,7 @@ export function ScanResultPanel({
   const art = card
     ? cardArtSources(card.image)
     : { imageUrl: absoluteUrl(entry.capturedImageUrl), placeholderUrl: null };
+  const artStyle = { width: SCAN_RESULT_PANEL_ART_WIDTH, aspectRatio: CARD_ASPECT_RATIO, borderRadius: CARD_THUMBNAIL_RADIUS };
   const binLabel = entry.binNumber != null ? t("scan.panel.bin", { number: entry.binNumber }) : null;
   const { width: screenWidth } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
@@ -137,16 +139,11 @@ export function ScanResultPanel({
           style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: SPACING.md, opacity: pressed ? PRESSED_OPACITY : 1 })}
         >
           <ScanGiftWrap scanId={entry.scanId} isVisible={isVisible}>
-            <CardArt
-              {...art}
-              accessible={false}
-              contentFit="cover"
-              style={{
-                width: SCAN_RESULT_PANEL_ART_WIDTH,
-                aspectRatio: CARD_ASPECT_RATIO,
-                borderRadius: CARD_THUMBNAIL_RADIUS,
-              }}
-            />
+            {card ? (
+              <CardArt {...art} accessible={false} contentFit="cover" style={artStyle} />
+            ) : (
+              <ScanPhoto imageUrl={art.imageUrl} style={artStyle} />
+            )}
           </ScanGiftWrap>
           <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
             {card ? (

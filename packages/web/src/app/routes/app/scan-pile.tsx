@@ -1,5 +1,6 @@
 import { Callout } from "@/components/callout";
 import { CardImage } from "@/components/card-image";
+import { ScanPhoto } from "@/components/scan-photo";
 import { EmptyState } from "@/components/empty-state";
 import { MobileListRow } from "@/components/mobile-list-row";
 import { MobilePageHeader } from "@/components/mobile-page-header";
@@ -167,11 +168,15 @@ export default function ScanPilePage() {
                       .join(" · ")}
                     leading={
                       <span className="relative block aspect-[5/7] w-9 shrink-0 overflow-hidden rounded-sm">
-                        <CardImage
-                          src={card.card.image?.small ?? card.card.image?.normal ?? card.capturedImageUrl}
-                          alt={card.card.name}
-                          className="absolute inset-0"
-                        />
+                        {card.card.image?.small || card.card.image?.normal ? (
+                          <CardImage
+                            src={card.card.image?.small || card.card.image?.normal}
+                            alt={card.card.name}
+                            className="absolute inset-0"
+                          />
+                        ) : (
+                          <ScanPhoto src={card.capturedImageUrl} alt={card.card.name} className="absolute inset-0" />
+                        )}
                       </span>
                     }
                     disabled={filing.progress != null}

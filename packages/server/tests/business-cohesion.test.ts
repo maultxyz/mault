@@ -7,6 +7,7 @@ import {
   isSalesChannel,
   isSoldSalesChannel,
   SALES_CHANNEL_COLORS,
+  tradeOfferAcceptMode,
 } from "@magic-vault/shared";
 
 test("an unchanged intake total keeps each card's own offer on every device", () => {
@@ -36,4 +37,11 @@ test("a trade with an open pick still counts as open", () => {
   assert.equal(isTradeOfferAwaitingPick({ ...accepted, pick: { guid: "p", status: "fulfilled" } }), false);
   assert.equal(isTradeOfferAwaitingPick({ ...accepted, remainingPickScanIds: ["a"] }), true);
   assert.equal(isTradeOfferAwaitingPick(accepted), false);
+});
+
+test("business orgs choose a pick, other orgs remove traded cards at once", () => {
+  assert.equal(tradeOfferAcceptMode({ tradePicksEnabled: true, hasBusinessTools: true }), "askForPick");
+  assert.equal(tradeOfferAcceptMode({ tradePicksEnabled: true, hasBusinessTools: false }), "removeNow");
+  assert.equal(tradeOfferAcceptMode({ tradePicksEnabled: false, hasBusinessTools: true }), "pickList");
+  assert.equal(tradeOfferAcceptMode({ tradePicksEnabled: false, hasBusinessTools: false }), "pickList");
 });

@@ -225,6 +225,7 @@ async function loadRunContext(
       highAccuracyScans: true,
       foilDetectionEnabled: true,
       foilStarDetectionEnabled: true,
+      foilLightingCheckEnabled: true,
     },
   });
   const feeder = await tx.query.feederConfigs.findFirst({
@@ -294,6 +295,11 @@ async function loadRunContext(
     matchAllLanguages: collection.matchAllLanguages,
     ocrEnabled: !collection.sortsByGame && settings?.ocrEnabled === true,
     foilDetectionEnabled: !collection.sortsByGame && settings?.foilDetectionEnabled === true,
+    foilLightingCheckEnabled:
+      features.isFoilLightingCheckEnabled &&
+      features.isSorterLedsEnabled &&
+      !collection.sortsByGame &&
+      settings?.foilLightingCheckEnabled === true,
     highAccuracyScans: settings?.highAccuracyScans === true,
     isFoilStarDetectionEnabled:
       !collection.sortsByGame && settings?.foilStarDetectionEnabled === true,

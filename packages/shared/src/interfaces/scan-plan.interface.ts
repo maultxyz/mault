@@ -33,6 +33,7 @@ export interface MatchedScanPlanInput extends ScanPlanInput {
   fallbackFoilTypes: string[];
   gameKey?: string | null;
   isNudgeFoilDetectionEnabled?: boolean;
+  isLightingFoilDetectionEnabled?: boolean;
   isFoilStarDetectionEnabled?: boolean;
   condition?: CardCondition;
   lowConfidenceMatch?: boolean;

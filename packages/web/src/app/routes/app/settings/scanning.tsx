@@ -15,7 +15,7 @@ import { usePiHost } from "@/hooks/use-pi-host";
 import { CorrectionAutoCloseSetting } from "@/features/scanner/components/correction-auto-close-setting";
 import { CONTROL_CARDS_PATH } from "@/lib/constants/control-cards";
 import { IconQrcode } from "@tabler/icons-react";
-import { Controller, useWatch } from "react-hook-form";
+import { Controller, useController, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -27,11 +27,20 @@ export default function SettingsScanningPage() {
   const isCorrectionConfirmationEnabled = useFeatureFlag(
     "cardCorrectionConfirmation",
   );
+  const isFoilLightingCheckEnabled = useFeatureFlag("foilLightingCheck");
   const disabled = draft.isLoading || draft.isSaving;
   const ocrEnabled = useWatch({ control: draft.control, name: "ocrEnabled" });
   const correctionBinPrompt = useWatch({
     control: draft.control,
     name: "correctionBinPrompt",
+  });
+  const { field: nudgeField } = useController({
+    control: draft.control,
+    name: "foilDetectionEnabled",
+  });
+  const { field: lightingField } = useController({
+    control: draft.control,
+    name: "foilLightingCheckEnabled",
   });
 
   return (
@@ -139,17 +148,35 @@ export default function SettingsScanningPage() {
                   {t("foilDetection.nudgeToggleDescription")}
                 </span>
               </span>
-              <Controller
-                control={draft.control}
-                name="foilDetectionEnabled"
-                render={({ field }) => (
-                  <Switch
-                    aria-label={t("foilDetection.toggleLabel")}
-                    checked={field.value}
-                    disabled={disabled}
-                    onCheckedChange={field.onChange}
-                  />
-                )}
+              <Switch
+                aria-label={t("foilDetection.toggleLabel")}
+                checked={nudgeField.value}
+                disabled={disabled}
+                onCheckedChange={(checked) => {
+                  nudgeField.onChange(checked);
+                  if (checked) lightingField.onChange(false);
+                }}
+              />
+            </label>
+          )}
+          {isFoilLightingCheckEnabled && (!isMobile || piHost) && (
+            <label className="flex items-center justify-between gap-3">
+              <span className="flex flex-col gap-0.5">
+                <span className="text-sm">
+                  {t("foilDetection.lightingToggleLabel")}
+                </span>
+                <span className="text-xs text-foreground/70">
+                  {t("foilDetection.lightingToggleDescription")}
+                </span>
+              </span>
+              <Switch
+                aria-label={t("foilDetection.lightingToggleLabel")}
+                checked={lightingField.value}
+                disabled={disabled}
+                onCheckedChange={(checked) => {
+                  lightingField.onChange(checked);
+                  if (checked) nudgeField.onChange(false);
+                }}
               />
             </label>
           )}

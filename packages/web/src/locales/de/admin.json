@@ -1012,6 +1012,10 @@
         "name": "Scan-Kalender",
         "description": "Zeigt die täglichen Scans eines Jahres als Kalender-Heatmap im Bereich Scan-Aktivität auf der Startseite, im Web und in der mobilen App."
       },
+      "foilLightingCheck": {
+        "name": "Foil-Lichtprüfung",
+        "description": "Ein Schalter Foils mit der Sortierer-Beleuchtung prüfen in den Scan-Einstellungen (Desktop-Web und Raspberry-Pi-Host, nie zusammen mit dem Anstoßen). Ist er an, liest der Scanner den gedruckten Foil-Stern oder -Punkt, wenn er kann, und beleuchtet die Karte sonst nacheinander mit jeder Hälfte des LED-Streifens. Karten, deren Farben sich wie bei einer Foil verschieben, werden als Foil gespeichert, unsichere zur Überprüfung markiert. Karten mit lesbarem Stern oder Punkt werden ab und zu trotzdem gemessen, um Kalibrierdaten zu sammeln. Dauert etwa eine Sekunde pro Karte. Benötigt Firmware 2.15.0 und das Flag für die Sortierer-LEDs."
+      },
       "captureStillCardTimeout": {
         "name": "Zeitlimit für ruhige Karte",
         "description": "Ein Regler \"Zeitlimit für ruhige Karte\" auf der Seite Kamera-Kalibrierung: wie lange der Web- und Desktop-Scanner nach der Aufnahme-Verzögerung noch wartet, bis die Karte still liegt, bevor trotzdem aufgenommen wird (nicht in der mobilen App oder auf dem Raspberry Pi Host)."
@@ -1234,11 +1238,19 @@
       },
       "tradePicks": {
         "name": "Tausch als Pickliste",
-        "description": "Wird ein Tauschangebot angenommen, kommen die gewünschten Karten in eine normale Pickliste, die mit dem Tausch verknüpft ist, statt in die eigene Pickliste des Tauschs. Beim Abschließen werden die Karten als über Tausch verkauft zum Tauschwert erfasst. Tausche, die schon gepickt werden, behalten ihre Pickliste. Im Web und in der mobilen App."
+        "description": "Mit Business fragt das Annehmen eines Tauschangebots, ob eine Pickliste erstellt werden soll: Ja legt die gewünschten Karten in eine normale, mit dem Tausch verknüpfte Pickliste, Nein entfernt sie sofort aus dem Bestand. Ohne Business entfernt das Annehmen die Karten sofort aus dem Bestand. Beim Abschließen werden die Karten als über Tausch verkauft zum Tauschwert erfasst. Tausche, die schon gepickt werden, behalten ihre Pickliste. Im Web und in der mobilen App."
       },
       "catalogTradeOffers": {
         "name": "Tauschangebote in Shop-Katalogen",
         "description": "Fügt Shop-Katalogen den Schalter Tauschangebote annehmen hinzu, damit Kunden auf der Katalogseite neben Reservierungen auch ein Tauschangebot senden können. Angebote landen wie bei Tauschlinks unter Tausch. Geprüft für die Organisation des Katalogs. Im Web und in der mobilen App."
+      },
+      "tradeCounterOffers": {
+        "name": "Gegenangebote bei Tauschen",
+        "description": "Inhaber können am Desktop ein Gegenangebot zu einem Tauschangebot eines angemeldeten Absenders machen. Der Absender nimmt es im Web oder in der App an oder lehnt es ab, und die Annahme schließt den Tausch ab."
+      },
+      "tradeDeclineAlerts": {
+        "name": "Hinweise zu abgelehnten Tauschen",
+        "description": "Angemeldete Absender sehen einen Hinweis in der Glocke, wenn ein Shop ihr Tauschangebot ablehnt. Das Öffnen des Angebots oder Ausblenden entfernt ihn."
       }
     }
   },

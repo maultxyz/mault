@@ -25,6 +25,6 @@ export const botMyItemsRoute = new Hono<AppEnv>()
     }
     const userId = await findUserIdByDiscordUser(discordUserId);
     if (!userId) return c.json({ success: false, message: "account_not_linked" }, 404);
-    const offers = await db.transaction((tx) => listOutgoingTradeOffers(tx, userId));
+    const offers = await db.transaction((tx) => listOutgoingTradeOffers(tx, userId, () => false));
     return c.json({ success: true, data: { embed: myTradeOffersEmbed(offers, getWebUrl()) } });
   });

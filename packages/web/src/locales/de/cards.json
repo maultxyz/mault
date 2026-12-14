@@ -421,6 +421,15 @@
     "copied": "Karten-JSON kopiert.",
     "copyFailed": "Karten-JSON konnte nicht kopiert werden.",
     "foilDetection": "Foil-Erkennung",
+    "foilLighting": "Lichtprüfung",
+    "foilLightingValue": "{{score}} Farbverschiebung zwischen den LED-Hälften, {{changedShare}} % der Karte verändert",
+    "foilLightingDecision": "Ausführung entschieden durch",
+    "foilLightingDecisionValue": {
+      "printedStar": "Foil, durch den gedruckten Stern",
+      "printedDot": "Keine Foil, durch den gedruckten Punkt",
+      "lighting": "Die Farbverschiebung bei Beleuchtung",
+      "uncertain": "Unsicher, zur Überprüfung markiert"
+    },
     "foilDetected": "Foil ({{method}} {{score}})",
     "foilNotDetected": "Kein Foil ({{method}} {{score}})",
     "printingMarks": "Druckmerkmale",
@@ -451,7 +460,8 @@
     "noStampDetected": "Kein Stempel gefunden",
     "foilMethod": {
       "rainbow": "Regenbogenwert",
-      "nudge": "Änderung beim Anstoßen"
+      "nudge": "Änderung beim Anstoßen",
+      "lighting": "Farbverschiebung bei Beleuchtung"
     }
   },
   "cardContextMenu": {
@@ -860,9 +870,7 @@
     "quickAdd": "{{name}} zum Tauschangebot hinzufügen",
     "quickRemove": "{{name}} aus dem Tauschangebot entfernen",
     "wantedLimit": "Ein Tauschangebot kann bis zu {{max}} Karten anfragen.",
-    "pageDescription": "Wähle Karten aus {{source}}, füge Karten oder Bargeld hinzu, die du dafür gibst (oder nichts), und sende das Angebot. Der Besitzer nimmt an oder lehnt ab.",
-    "detailsTitle": "Deine Angaben",
-    "detailsDescription": "Damit der Besitzer weiß, wer du bist und wie er dich erreicht.",
+    "pageDescription": "Wähle die Karten aus {{source}}, die du möchtest, füge hinzu, was du dafür gibst, und sende das Angebot. Der Besitzer nimmt an oder lehnt ab.",
     "getTitle_one": "Du bekommst ({{count}})",
     "getTitle_other": "Du bekommst ({{count}})",
     "getDescription": "Karten aus {{source}}",
@@ -873,8 +881,7 @@
     "giveTitle_other": "Du gibst ({{count}})",
     "giveDescription": "Deine Karten aus beliebigen Spielen, Bargeld oder beides",
     "cashLabel": "Bargeld in {{currency}} (optional)",
-    "cashHint": "Biete Bargeld zusätzlich zu deinen Karten oder allein an. Lass beides leer, um nichts im Gegenzug anzubieten.",
-    "giveEmpty": "Suche oben und füge die Karten hinzu, die du anbietest.",
+    "cashHint": "Allein oder zusätzlich zu deinen Karten.",
     "summary": "Karten, die du bekommst: {{get}} · Karten, die du gibst: {{give}}",
     "summaryWithCash": "Karten, die du bekommst: {{get}} · Karten, die du gibst: {{give}} · Bargeld: {{cash}}",
     "summaryNothing": "Karten, die du bekommst: {{get}} · Nichts im Gegenzug",
@@ -888,7 +895,51 @@
       "signedInHint": "Gesendete Angebote erscheinen in deinem Konto unter Tausch > Gesendet.",
       "logInRequiredHint": "Dieser Shop möchte, dass du dich anmeldest, bevor du ein Tauschangebot sendest.",
       "sentLogInPrompt": "Melde dich an, um Updates zu deinem Angebot zu bekommen und es auf jedem Gerät zu sehen."
-    }
+    },
+    "sendTitle": "Angebot senden",
+    "sendDescription": "Damit {{source}} weiß, wer du bist und wie du erreichbar bist.",
+    "nothingInReturn": {
+      "title": "Ohne Gegenleistung senden?",
+      "description_one": "Du möchtest {{count}} Karte von {{source}} und bietest nichts dafür an. Angebote mit Karten oder Bargeld werden eher angenommen.",
+      "description_other": "Du möchtest {{count}} Karten von {{source}} und bietest nichts dafür an. Angebote mit Karten oder Bargeld werden eher angenommen.",
+      "confirm": "Trotzdem senden",
+      "cancel": "Etwas hinzufügen"
+    },
+    "addCard": {
+      "title": "Karte zum Angebot hinzufügen",
+      "description": "Suche nach dem Namen und wähle dann die Karte, um alle Druckversionen zu sehen.",
+      "prompt": "Gib mindestens {{count}} Buchstaben des Kartennamens ein.",
+      "printings_one": "{{count}} Druckversion",
+      "printings_other": "{{count}} Druckversionen",
+      "choosePrinting": "{{name}} wählen, {{printing}}",
+      "back": "Zurück zu den Ergebnissen",
+      "quantity": "Anzahl",
+      "add": "Zum Angebot hinzufügen",
+      "cancel": "Abbrechen",
+      "showMore": "Weitere Ergebnisse anzeigen",
+      "limitReached": "Du kannst bis zu {{max}} verschiedene Karten anbieten.",
+      "setLabel": "Set",
+      "allSets_one": "Alle Sets ({{count}})",
+      "allSets_other": "Alle Sets ({{count}})",
+      "setOption": "{{name}} ({{code}})",
+      "chooseCard_one": "{{name}}, {{count}} Druckversion",
+      "chooseCard_other": "{{name}}, {{count}} Druckversionen",
+      "printingsDescription_one": "{{count}} Druckversion. Wähle die, die du hast, und lege Anzahl und Zustand fest.",
+      "printingsDescription_other": "{{count}} Druckversionen. Wähle die, die du hast, und lege Anzahl und Zustand fest.",
+      "choosePrintingHint": "Wähle links eine Druckversion.",
+      "showMorePrintings": "Weitere Druckversionen anzeigen"
+    },
+    "giveCards": {
+      "title": "Karten geben",
+      "description": "Suche eine Karte und wähle genau die Druckversion, die du hast.",
+      "pick": "Karte auswählen",
+      "pickAnother": "Weitere Karte auswählen"
+    },
+    "giveCash": {
+      "title": "Bargeld geben ({{currency}})"
+    },
+    "giveOr": "oder",
+    "giveAnd": "und"
   },
   "shareCardLink": {
     "action": "Freigabelink kopieren",

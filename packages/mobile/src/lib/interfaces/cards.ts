@@ -243,6 +243,7 @@ export interface CardImageViewerImage {
   title: string;
   imageUrl: string | null;
   placeholderUrl?: string | null;
+  isScanPhoto?: boolean;
   accessibilityLabel: string;
   onDownload?: () => void;
 }
@@ -307,11 +308,20 @@ export interface CardArtSources {
 export type CardArtProps = Omit<ImageProps, "source" | "placeholder" | "placeholderContentFit" | "transition"> & {
   imageUrl: string | null;
   placeholderUrl?: string | null;
+  imageHeaders?: Record<string, string>;
 };
+
+export interface ScanPhotoProps {
+  imageUrl: string | null;
+  imageHeaders?: Record<string, string>;
+  accessibilityLabel?: string;
+  style?: ImageProps["style"];
+}
 
 export interface CardThumbnailProps {
   imageUrl: string | null;
   placeholderUrl?: string | null;
+  isScanPhoto?: boolean;
   width?: number;
   accessibilityLabel?: string;
 }

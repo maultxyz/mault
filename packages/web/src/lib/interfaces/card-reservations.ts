@@ -116,19 +116,25 @@ export interface CardReservationRequestListProps {
   onSelect: (requestGuid: string) => void;
 }
 
-export interface MyCardReservationRowProps {
+export interface MyCardReservationTileProps {
   reservation: MyCardReservation;
   isNew: boolean;
   isCancelling: boolean;
   onCancel: (target: GuestCardReservationCancelTarget) => void;
 }
 
-export interface MyCardReservationSectionProps {
-  title: string;
-  groups: { requestGuid: string; reservations: MyCardReservation[] }[];
+export interface MyCardReservationRequestProps {
+  requestGuid: string;
+  reservations: MyCardReservation[];
   newGuids: ReadonlySet<string>;
-  isCancelling: (target: GuestCardReservationCancelTarget) => boolean;
-  onCancel: (target: GuestCardReservationCancelTarget) => void;
+  headingLevel?: "h2" | "h3";
+  hasStickyHeader?: boolean;
+}
+
+export interface MyCardReservationTilesProps {
+  title?: string;
+  reservations: MyCardReservation[];
+  newGuids: ReadonlySet<string>;
 }
 
 export interface MyCardReservationTraySectionProps {

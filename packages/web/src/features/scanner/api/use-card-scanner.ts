@@ -12,6 +12,7 @@ import { useCameraContext } from "@/features/scanner/api/use-camera";
 import { drawDetectionOverlay } from "@/features/scanner/lib/card-detection";
 import {
   captureDewarpedCardImage,
+  captureDewarpedCardImageAt,
   searchCardImageWithConsensus,
 } from "@/features/scanner/lib/card-image-search";
 import { copyFrameInto } from "@/features/scanner/lib/client-vectorize";
@@ -68,6 +69,7 @@ import {
   HAND_SCAN_REMOVAL_TICKS,
   HAND_SCAN_STABLE_TICKS,
   maxCornerShift,
+  comesInFoilAndPlain,
   runScanWorkflow,
   CARD_SETTLE_POLL_INTERVAL_MS,
   createCardSettleTracker,
@@ -121,6 +123,7 @@ export function useCardScanner({
   onRemoval,
   onRouteEarly,
   checkFoilByNudge,
+  checkFoilByLighting,
   onError,
   rotated = true,
   scanRegion: scanRegionProp,
@@ -262,6 +265,8 @@ export function useCardScanner({
   onRouteEarlyRef.current = onRouteEarly;
   const checkFoilByNudgeRef = useRef(checkFoilByNudge);
   checkFoilByNudgeRef.current = checkFoilByNudge;
+  const checkFoilByLightingRef = useRef(checkFoilByLighting);
+  checkFoilByLightingRef.current = checkFoilByLighting;
   const handleErrorRef = useRef<(msg: string) => void>(() => {});
 
   const [status, setStatus] = useState<ScannerStatus>("initializing");
@@ -537,31 +542,58 @@ export function useCardScanner({
             if (statusRef.current !== "paused") updateStatus("duplicate");
           },
           refineFoil: async (outcome) => {
-            const foilDetection =
+            const canCheckFoil =
               fromLiveVideo &&
               outcome.card &&
               outcome.matched &&
-              outcome.dewarpedCardImage
-                ? await checkFoilByNudgeRef.current?.(
-                    outcome.card,
-                    () =>
-                      captureDewarpedCardImage(canvas, drawLatestVideoFrame),
+              outcome.dewarpedCardImage;
+            const captureFoilCheckImage = () =>
+              captureDewarpedCardImage(canvas, drawLatestVideoFrame);
+            const isFoilCheckActive = () =>
+              cameraGenerationRef.current === cameraGeneration &&
+              statusRef.current !== "paused" &&
+              statusRef.current !== "initializing" &&
+              statusRef.current !== "error";
+            const lightingContour = outcome.detectedContour;
+            const lighting =
+              canCheckFoil &&
+              outcome.dewarpedCardImage &&
+              outcome.card &&
+              comesInFoilAndPlain(outcome.card)
+                ? await checkFoilByLightingRef.current?.(
+                    lightingContour
+                      ? async () =>
+                          captureDewarpedCardImageAt(
+                            canvas,
+                            drawLatestVideoFrame,
+                            lightingContour,
+                          )
+                      : captureFoilCheckImage,
                     outcome.dewarpedCardImage,
-                    () =>
-                      cameraGenerationRef.current === cameraGeneration &&
-                      statusRef.current !== "paused" &&
-                      statusRef.current !== "initializing" &&
-                      statusRef.current !== "error",
+                    outcome.matched?.diagnostics.printedFoilMarker?.marker ??
+                      null,
+                    isFoilCheckActive,
                   )
                 : null;
-            return foilDetection && outcome.matched
+            const foilLighting = lighting?.check ?? null;
+            const foilDetection =
+              (canCheckFoil && outcome.card && outcome.dewarpedCardImage
+                ? await checkFoilByNudgeRef.current?.(
+                    outcome.card,
+                    captureFoilCheckImage,
+                    outcome.dewarpedCardImage,
+                    isFoilCheckActive,
+                  )
+                : null) ?? lighting?.detection ?? null;
+            return (foilDetection || foilLighting) && outcome.matched
               ? {
                   ...outcome,
                   matched: {
                     ...outcome.matched,
                     diagnostics: {
                       ...outcome.matched.diagnostics,
-                      foilDetection,
+                      ...(foilDetection ? { foilDetection } : {}),
+                      ...(foilLighting ? { foilLighting } : {}),
                     },
                   },
                 }

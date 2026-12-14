@@ -265,6 +265,9 @@ export function ScannedCardsProvider({
   const isNudgeFoilDetectionEnabledRef = useRef(false);
   isNudgeFoilDetectionEnabledRef.current =
     orgSettings?.foilDetectionEnabled ?? false;
+  const isFoilLightingCheckEnabledRef = useRef(false);
+  isFoilLightingCheckEnabledRef.current =
+    orgSettings?.foilLightingCheckEnabled ?? false;
   const isFoilStarDetectionEnabledRef = useRef(false);
   isFoilStarDetectionEnabledRef.current =
     orgSettings?.foilStarDetectionEnabled ?? false;
@@ -841,6 +844,7 @@ export function ScannedCardsProvider({
       ...scan,
       gameKey: collection.game?.key,
       isNudgeFoilDetectionEnabled: isNudgeFoilDetectionEnabledRef.current,
+      isLightingFoilDetectionEnabled: isFoilLightingCheckEnabledRef.current,
       isFoilStarDetectionEnabled: isFoilStarDetectionEnabledRef.current,
       sessionFoilType: scanSettingsRef.current.foilType,
       foilDetection: details?.diagnostics.foilDetection,
@@ -860,7 +864,12 @@ export function ScannedCardsProvider({
       timing?: ScanTiming,
     ): EarlyRoutedScan | null => {
       const collection = activeCollectionRef.current;
-      if (!collection || isNudgeFoilDetectionEnabledRef.current) return null;
+      if (
+        !collection ||
+        isNudgeFoilDetectionEnabledRef.current ||
+        isFoilLightingCheckEnabledRef.current
+      )
+        return null;
       const lock = locksRef.current?.[collection.guid];
       if (lock && lock.userId !== currentUserIdRef.current) return null;
       if (

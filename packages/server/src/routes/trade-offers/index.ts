@@ -8,6 +8,13 @@ import {
   inPersonTradeQuoteRequestSchema,
   inPersonTradeRequestSchema,
   tradeOfferAcceptRequestSchema,
+  tradeOfferAcceptMode,
+  tradeOfferCounterRequestSchema,
+  seenOutgoingTradeOfferDeclinesRequestSchema,
+  tradeOfferQuoteRequestSchema,
+  type CreatedTradeOfferCounter,
+  type TradeOfferCounterAnswer,
+  type TradeOfferCounterAnswerResult,
   type CreatedInPersonTrade,
   tradeOfferPickedRequestSchema,
   tradeOfferReceiveOfferedRequestSchema,
@@ -48,13 +55,28 @@ import {
   TRADE_OFFER_WANTED_CARDS_HELD_MESSAGE,
   OWNER_TRADE_OFFERS_CACHE_MAX_ENTRIES,
   OWNER_TRADE_OFFERS_CACHE_TTL_MS,
+  TRADE_OFFER_COUNTER_CARDS_UNAVAILABLE_MESSAGE,
+  TRADE_OFFER_DECLINES_SEEN_INVALID_MESSAGE,
+  TRADE_OFFER_COUNTER_INVALID_MESSAGE,
+  TRADE_OFFER_COUNTER_NOT_FOUND_MESSAGE,
+  TRADE_OFFER_COUNTER_OFFERED_NOT_FOUND_MESSAGE,
+  TRADE_OFFER_COUNTER_WANTED_NOT_FOUND_MESSAGE,
+  TRADE_OFFER_NOT_COUNTERABLE_MESSAGE,
 } from "../../lib/constants/trade-offers";
+import {
+  acceptTradeOfferCounter,
+  createTradeOfferCounter,
+  declineTradeOfferCounter,
+  quoteTradeOfferCounter,
+} from "../../lib/trade-offer-counters";
+import { invalidateOrgReadCaches } from "../../lib/org-read-cache";
 import { createOrgReadCache } from "../../lib/org-read-cache";
 import { guestKeyHashFromHeader } from "../../lib/guest-keys";
 import { refreshCustomerOrgsInBackground } from "../../lib/customer-stream";
 import {
   claimGuestTradeOffers,
   listOutgoingTradeOffers,
+  markOutgoingTradeOfferDeclinesSeen,
 } from "../../lib/guest-trade-offers";
 import type { TradeOfferResponse } from "../../lib/interfaces/trade-offers";
 import { createRateLimiter } from "../../lib/public-api/rate-limit";
@@ -73,6 +95,7 @@ import {
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import { addTradeOfferOfferedCards } from "../../lib/trade-offer-received-cards";
 import { createTradeOfferPick } from "../../lib/trade-offer-picks";
+import { orgHasFeature } from "../../lib/plan-config";
 import {
   isPlatformStaff,
   markRequestAsReadOnly,
@@ -121,19 +144,26 @@ async function respond(
   if (!input.success) {
     return c.json({ success: false, message: TRADE_OFFER_INVALID_ACCEPT_MESSAGE }, 400);
   }
-  const createsPick =
+  const tradePicksEnabled =
     status === "accepted" &&
-    input.data.removeWantedCardsWhenPicked === true &&
     isFeatureEnabled("tradePicks", { orgId, isStaff: await isPlatformStaff(c.get("userId")) });
   const tradeOfferGuid = c.req.param("guid") ?? "";
   let pickGuid: string | null = null;
+  let createsPick = false;
   const result = await auditedQuery(c, async (tx, audit) => {
+    const acceptMode = tradeOfferAcceptMode({
+      tradePicksEnabled,
+      hasBusinessTools: tradePicksEnabled && (await orgHasFeature(tx, orgId, "businessTools")),
+    });
+    const removeWantedCardsWhenPicked =
+      acceptMode !== "removeNow" && input.data.removeWantedCardsWhenPicked === true;
+    createsPick = acceptMode === "askForPick" && removeWantedCardsWhenPicked;
     const responded = await respondToTradeOffer(tx, audit, {
       orgId,
       userId: c.get("userId"),
       tradeOfferGuid,
       status,
-      removeWantedCardsWhenPicked: input.data.removeWantedCardsWhenPicked === true,
+      removeWantedCardsWhenPicked,
       createsPick,
     });
     if (responded.status === "responded" && responded.pickFor) {
@@ -163,6 +193,84 @@ async function respond(
     removedCount: result.response.removedCards.length,
     ...(createsPick ? { pickGuid } : {}),
   };
+  return c.json({ success: true, data });
+}
+
+function withoutCounterField(offers: TradeOffer[]): TradeOffer[] {
+  return offers.map((offer) => {
+    const withoutField = { ...offer };
+    delete withoutField.counter;
+    return withoutField;
+  });
+}
+
+async function isCounterOffersEnabled(c: Context<AppEnv>): Promise<boolean> {
+  return isFeatureEnabled("tradeCounterOffers", {
+    orgId: c.get("orgId"),
+    isStaff: await isPlatformStaff(c.get("userId")),
+  });
+}
+
+async function createCounter(c: Context<AppEnv>) {
+  const orgId = c.get("orgId");
+  if (!(await isCounterOffersEnabled(c))) {
+    return c.json({ success: false, message: TRADE_OFFER_NOT_FOUND_MESSAGE }, 404);
+  }
+  const input = tradeOfferCounterRequestSchema.safeParse(await c.req.json().catch(() => null));
+  if (!input.success) {
+    return c.json({ success: false, message: TRADE_OFFER_COUNTER_INVALID_MESSAGE }, 400);
+  }
+  const tradePicksEnabled = isFeatureEnabled("tradePicks", {
+    orgId,
+    isStaff: await isPlatformStaff(c.get("userId")),
+  });
+  const result = await auditedQuery(c, async (tx) => {
+    const acceptMode = tradeOfferAcceptMode({
+      tradePicksEnabled,
+      hasBusinessTools: tradePicksEnabled && (await orgHasFeature(tx, orgId, "businessTools")),
+    });
+    const removeWantedCardsWhenPicked =
+      acceptMode !== "removeNow" && input.data.removeWantedCardsWhenPicked === true;
+    return createTradeOfferCounter(tx, {
+      orgId,
+      userId: c.get("userId"),
+      tradeOfferGuid: c.req.param("guid") ?? "",
+      request: input.data,
+      removeWantedCardsWhenPicked,
+      createsPick: acceptMode === "askForPick" && removeWantedCardsWhenPicked,
+    });
+  });
+  switch (result.status) {
+    case "not-counterable":
+      return c.json({ success: false, message: TRADE_OFFER_NOT_COUNTERABLE_MESSAGE }, 409);
+    case "wanted-not-found":
+      return c.json({ success: false, message: TRADE_OFFER_COUNTER_WANTED_NOT_FOUND_MESSAGE }, 409);
+    case "offered-not-found":
+      return c.json({ success: false, message: TRADE_OFFER_COUNTER_OFFERED_NOT_FOUND_MESSAGE }, 400);
+    case "countered": {
+      const changed: TradeOffersChangedEvent = { createdOffer: null };
+      emitToOrg(orgId, TRADE_OFFERS_CHANGED_EVENT, changed);
+      const data: CreatedTradeOfferCounter = { counteredAt: result.counteredAt };
+      return c.json({ success: true, data });
+    }
+  }
+}
+
+async function answerCounter(c: Context<AppEnv>, answer: TradeOfferCounterAnswer) {
+  const input = { guestUserId: c.get("userId"), tradeOfferGuid: c.req.param("guid") ?? "" };
+  const result = await db.transaction((tx) =>
+    answer === "accept" ? acceptTradeOfferCounter(tx, input) : declineTradeOfferCounter(tx, input),
+  );
+  if (result.status === "not-found") {
+    return c.json({ success: false, message: TRADE_OFFER_COUNTER_NOT_FOUND_MESSAGE }, 404);
+  }
+  if (result.status === "cards-unavailable") {
+    return c.json({ success: false, message: TRADE_OFFER_COUNTER_CARDS_UNAVAILABLE_MESSAGE }, 409);
+  }
+  invalidateOrgReadCaches(result.orgId);
+  publishTradeOfferChanges(result.orgId, result.response);
+  if (result.pickGuid) emitToOrg(result.orgId, ORDERS_CHANGED_EVENT, {});
+  const data: TradeOfferCounterAnswerResult = { status: answer === "accept" ? "accepted" : "declined" };
   return c.json({ success: true, data });
 }
 
@@ -213,8 +321,21 @@ async function pick(c: Context<AppEnv>, pickedScanIds: string[] | "all") {
 
 export const tradeOffersRouter = new Hono<AppEnv>()
   .get("/outgoing", requireAuth, async (c) => {
-    const data = await db.transaction((tx) => listOutgoingTradeOffers(tx, c.get("userId")));
+    const isStaff = await isPlatformStaff(c.get("userId"));
+    const data = await db.transaction((tx) =>
+      listOutgoingTradeOffers(tx, c.get("userId"), (orgId) =>
+        isFeatureEnabled("tradeDeclineAlerts", { orgId, isStaff }),
+      ),
+    );
     return c.json({ success: true, data });
+  })
+  .post("/outgoing/declines/seen", requireAuth, rejectWhileImpersonating, async (c) => {
+    const parsed = seenOutgoingTradeOfferDeclinesRequestSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) {
+      return c.json({ success: false, message: TRADE_OFFER_DECLINES_SEEN_INVALID_MESSAGE }, 400);
+    }
+    await db.transaction((tx) => markOutgoingTradeOfferDeclinesSeen(tx, c.get("userId"), parsed.data.guids));
+    return c.json({ success: true, data: null });
   })
   .post("/outgoing/claim", requireAuth, rejectWhileImpersonating, async (c) => {
     const rate = consumeClaimRateLimit(c.get("userId"));
@@ -231,6 +352,17 @@ export const tradeOffersRouter = new Hono<AppEnv>()
     );
     if (claimedCount > 0) refreshCustomerOrgsInBackground(c.get("userId"));
     const data: ClaimOutgoingTradeOffersResult = { claimedCount };
+    return c.json({ success: true, data });
+  })
+  .post("/outgoing/:guid/accept-counter", requireAuth, rejectWhileImpersonating, (c) => answerCounter(c, "accept"))
+  .post("/outgoing/:guid/decline-counter", requireAuth, rejectWhileImpersonating, (c) => answerCounter(c, "decline"))
+  .post("/counter-quote", requireAuth, requireOrg, markRequestAsReadOnly, async (c) => {
+    const input = tradeOfferQuoteRequestSchema.safeParse(await c.req.json().catch(() => null));
+    if (!input.success) {
+      return c.json({ success: false, message: TRADE_OFFER_COUNTER_INVALID_MESSAGE }, 400);
+    }
+    const orgId = c.get("orgId");
+    const data = await authQuery(c.get("jwtClaims"), (tx) => quoteTradeOfferCounter(tx, orgId, input.data));
     return c.json({ success: true, data });
   })
   .get("/", requireAuth, requireOrg, async (c) => {
@@ -250,12 +382,13 @@ export const tradeOffersRouter = new Hono<AppEnv>()
       () => authQuery(jwtClaims, (tx) => listOwnerTradeOffers(tx, orgId, status, page)),
     );
     const moderated = (await isGuestModerationEnabled(c)) ? offers : withoutGuestBlockedField(offers);
-    const data = isFeatureEnabled("tradeReceivedCards", {
+    const withReceivedCards = isFeatureEnabled("tradeReceivedCards", {
       orgId,
       isStaff: await isPlatformStaff(c.get("userId")),
     })
       ? moderated
       : withoutOfferedCardsAddedField(moderated);
+    const data = (await isCounterOffersEnabled(c)) ? withReceivedCards : withoutCounterField(withReceivedCards);
     return c.json({ success: true, data });
   })
   .post("/in-person/quote", requireAuth, requireOrg, markRequestAsReadOnly, async (c) => {
@@ -330,6 +463,7 @@ export const tradeOffersRouter = new Hono<AppEnv>()
       }
     }
   })
+  .post("/:guid/counter", requireAuth, requireOrg, createCounter)
   .post("/:guid/accept", requireAuth, requireOrg, (c) => respond(c, "accepted"))
   .post("/:guid/decline", requireAuth, requireOrg, (c) => respond(c, "declined"))
   .post("/:guid/picked", requireAuth, requireOrg, async (c) => {

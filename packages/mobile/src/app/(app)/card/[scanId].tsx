@@ -8,7 +8,6 @@ import {
 } from "@magic-vault/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Image } from "expo-image";
 import { router, useLocalSearchParams, useNavigation, usePreventRemove } from "expo-router";
 import { useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -36,6 +35,7 @@ import {
   scanDraftFormSchema,
   type ScanDraftFormValues,
 } from "@magic-vault/shared";
+import { ScanPhoto } from "@/components/cards/scan-photo";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -248,6 +248,7 @@ export default function CardDetailScreen() {
           {
             title: t("cardDetail.viewerScan"),
             imageUrl: frontCapturedUrl,
+            isScanPhoto: true,
             accessibilityLabel: t("cardDetail.capturedScan"),
             onDownload: () => downloadCapturedSide("front"),
           },
@@ -258,6 +259,7 @@ export default function CardDetailScreen() {
           {
             title: t("cardDetail.viewerScanBack"),
             imageUrl: capturedBackUrl,
+            isScanPhoto: true,
             accessibilityLabel: t("cardDetail.capturedBackSideAlt"),
             onDownload: () => downloadCapturedSide("back"),
           },
@@ -1017,7 +1019,7 @@ export default function CardDetailScreen() {
                       }
                     >
                       {capturedUrl ? (
-                        <Image source={{ uri: capturedUrl }} style={{ flex: 1 }} contentFit="fill" accessible={false} />
+                        <ScanPhoto imageUrl={capturedUrl} />
                       ) : (
                         <Skeleton height="100%" radius={0} />
                       )}

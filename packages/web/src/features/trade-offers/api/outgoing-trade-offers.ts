@@ -1,11 +1,12 @@
 import { shareLinkGuestKey } from "@/features/trade-offers/lib/guest-identity";
-import { apiGet } from "@/lib/api/client";
+import { apiGet, apiPost } from "@/lib/api/client";
 import { getAuthSession } from "@/lib/auth/session";
 import { API_BASE } from "@/lib/constants/api";
 import { OUTGOING_TRADE_OFFERS_QUERY_KEY } from "@/lib/constants/trade-offers";
 import {
   CLAIM_OUTGOING_TRADE_OFFERS_API_PATH,
   OUTGOING_TRADE_OFFERS_API_PATH,
+  SEEN_OUTGOING_TRADE_OFFER_DECLINES_API_PATH,
   SHARE_LINK_GUEST_KEY_HEADER,
   type OutgoingTradeOffer,
   type Result,
@@ -48,3 +49,8 @@ export const outgoingTradeOffersQueryOptions = (userId: string | undefined) =>
     },
     enabled: !!userId,
   });
+
+export async function markOutgoingTradeOfferDeclinesSeen(guids: string[]): Promise<void> {
+  const result = await apiPost<Result<null>>(SEEN_OUTGOING_TRADE_OFFER_DECLINES_API_PATH, { guids });
+  if (!result.success) throw new Error(result.message);
+}

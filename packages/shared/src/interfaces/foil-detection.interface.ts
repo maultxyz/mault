@@ -6,12 +6,16 @@ import type {
 } from "./foil-nudge.interface";
 import type { PrintedFoilMarkerDetection } from "./printed-foil-marker.interface";
 
-export type FoilDetectionMethod = "rainbow" | "nudge";
+export type FoilDetectionMethod = "rainbow" | "nudge" | "lighting";
+
+export type FoilLightingDecisionSource = "printedStar" | "printedDot" | "lighting";
 
 export interface FoilDetection {
   method: FoilDetectionMethod;
-  foilScore: number;
+  foilScore?: number;
   isFoilDetected: boolean;
+  isFoilUncertain?: boolean;
+  decidedBy?: FoilLightingDecisionSource;
   nudgeChange?: FoilNudgeMeasurement;
   nudgeChangesByDirection?: Partial<Record<FoilNudgeDirection, FoilNudgeMeasurement>>;
   nudgeImages?: FoilNudgeImages;
@@ -25,5 +29,6 @@ export interface ScanFoilTypeInput {
   gameKey: string | null | undefined;
   printedFoilMarker?: Pick<PrintedFoilMarkerDetection, "marker"> | null;
   isNudgeFoilDetectionEnabled: boolean;
+  isLightingFoilDetectionEnabled?: boolean;
   isFoilStarDetectionEnabled: boolean;
 }

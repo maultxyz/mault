@@ -5500,6 +5500,34 @@
         "pending": "En attente",
         "accepted": "Acceptée",
         "declined": "Refusée"
+      },
+      "counter": {
+        "title": "{{name}} vous a envoyé une contre-offre",
+        "description": "Envoyée le {{date}}. Accepter conclut l’échange à ces conditions. Refuser y met fin.",
+        "message": "Son message",
+        "youGet_one": "Vous recevez {{count}} carte",
+        "youGet_other": "Vous recevez {{count}} cartes",
+        "youGive_one": "Vous donnez {{count}} carte",
+        "youGive_other": "Vous donnez {{count}} cartes",
+        "accept": "Accepter la contre-offre",
+        "decline": "Refuser la contre-offre",
+        "acceptTitle": "Accepter cette contre-offre ?",
+        "acceptDescription": "L’échange avec {{name}} est conclu avec ces cartes et cet argent. Contactez-les pour organiser l’échange.",
+        "declineTitle": "Refuser cette contre-offre ?",
+        "declineDescription": "L’échange avec {{name}} prend fin. Vous pouvez envoyer une nouvelle offre depuis leur lien d’échange.",
+        "accepted": "Contre-offre acceptée",
+        "declined": "Contre-offre refusée",
+        "failed": "Impossible de répondre à la contre-offre. Réessayez.",
+        "originalTitle": "Votre offre initiale",
+        "status": "Contre-offre",
+        "waitingOnYou": "En attente de votre réponse."
+      },
+      "declineAlerts": {
+        "trayHeading": "Offres d’échange envoyées",
+        "message": "{{name}} a refusé votre offre d’échange.",
+        "view": "Voir l’offre",
+        "dismiss": "Masquer",
+        "dismissFor": "Masquer l’offre d’échange refusée par {{name}}"
       }
     },
     "newTrade": {
@@ -5583,25 +5611,66 @@
     "pickName": "Échange : {{name}}",
     "pickCreated": "Échange accepté. Ses cartes sont dans une nouvelle préparation.",
     "openPick": "Ouvrir la préparation",
-    "pickAcceptHint": "Accepter ajoute les cartes demandées à une préparation dans Préparations. Terminer la préparation les retire de votre inventaire.",
+    "acceptChoiceHint": "En acceptant, vous choisissez si les cartes demandées vont dans une préparation ou quittent votre inventaire tout de suite.",
+    "acceptRemovesHint": "Accepter retire les cartes demandées de votre inventaire et les enregistre comme vendues via Échange.",
+    "removeAcceptDescription_one": "La {{count}} carte demandée quitte votre inventaire maintenant et est enregistrée comme vendue via Échange.",
+    "removeAcceptDescription_other": "Les {{count}} cartes demandées quittent votre inventaire maintenant et sont enregistrées comme vendues via Échange.",
+    "acceptPickYes": "Oui, créer une préparation",
+    "acceptPickNo": "Non, les retirer maintenant",
+    "acceptPickMessage_one": "Créer une préparation pour la {{count}} carte demandée ? Choisissez Non pour la retirer de votre inventaire maintenant.",
+    "acceptPickMessage_other": "Créer une préparation pour les {{count}} cartes demandées ? Choisissez Non pour les retirer de votre inventaire maintenant.",
+    "acceptedRemoved_one": "Échange accepté. {{count}} carte retirée de votre inventaire.",
+    "acceptedRemoved_other": "Échange accepté. {{count}} cartes retirées de votre inventaire.",
     "pickAcceptDescription_one": "La {{count}} carte demandée va dans une nouvelle préparation. Elle quitte votre inventaire quand vous terminez la préparation.",
     "pickAcceptDescription_other": "Les {{count}} cartes demandées vont dans une nouvelle préparation. Elles quittent votre inventaire quand vous terminez la préparation.",
     "pickStatus": {
       "open": "Préparation ouverte",
       "fulfilled": "Préparation terminée",
       "cancelled": "Préparation annulée"
+    },
+    "counter": {
+      "waitingTitle": "Vous avez envoyé une contre-offre",
+      "waitingDescription": "Envoyée le {{date}}. En attente de la réponse de {{name}}. Refuser l’échange retire votre contre-offre.",
+      "yourNote": "Votre message : « {{note}} »",
+      "badge": "Contre-offre"
+    },
+    "inbox": {
+      "kindLabel": "Afficher",
+      "states": {
+        "open": "Ouverts",
+        "closed": "Clos"
+      },
+      "kinds": {
+        "received": "Reçue",
+        "sent": "Envoyée",
+        "reservations": "Réservation"
+      },
+      "emptyTitle": "Aucun échange ni réservation pour l'instant",
+      "emptyDescription": "Les offres que vous recevez ou envoyez et les cartes que vous réservez apparaissent ici.",
+      "loadFailed": {
+        "received": "Impossible de charger les offres reçues.",
+        "sent": "Impossible de charger vos offres envoyées.",
+        "reservations": "Impossible de charger vos réservations."
+      },
+      "filters": {
+        "all": "Tout",
+        "received": "Reçues",
+        "sent": "Envoyées",
+        "reservations": "Réservations"
+      },
+      "noMatchesTitle": "Rien ici",
+      "noMatchesDescription": "Rien ne correspond à ce filtre."
     }
   },
   "trade": {
     "title": "Offre d'échange",
-    "description": "Choisissez des cartes dans {{source}}, ajoutez les cartes ou l'argent que vous donnez en échange (ou rien), puis envoyez. Le propriétaire accepte ou refuse.",
+    "description": "Choisissez les cartes que vous voulez dans {{source}}, ajoutez ce que vous donnez en échange, puis envoyez. Le propriétaire accepte ou refuse.",
     "sent": "Offre envoyée. Le propriétaire vous répondra.",
     "sendFailed": "Impossible d'envoyer l'offre. Réessayez.",
     "invalidLink": "Ce lien d'échange n'est pas disponible",
     "invalidLinkDescription": "Il a peut-être expiré ou été supprimé. Demandez un nouveau lien.",
     "notTradeLink": "C'est un lien de consultation",
     "notTradeLinkDescription": "Il montre les cartes mais n'accepte pas d'offres. Demandez un lien d'échange au propriétaire.",
-    "detailsTitle": "Vos coordonnées",
     "nameLabel": "Votre nom",
     "contactLabel": "E-mail, téléphone ou pseudo",
     "contactLabelOptional": "E-mail, téléphone ou pseudo (facultatif)",
@@ -5615,7 +5684,7 @@
     "giveTitle_other": "Vous donnez ({{count}})",
     "giveDescription": "Scannez vos cartes, choisissez-les dans votre collection ou proposez de l'argent.",
     "cashLabel": "Argent en {{currency}} (facultatif)",
-    "cashHint": "Proposez de l'argent avec vos cartes ou seul. Laissez les deux vides pour ne rien proposer en échange.",
+    "cashHint": "Proposez de l'argent avec vos cartes ou seul.",
     "scanCards": "Scanner",
     "fromCollection": "Ma collection",
     "editCardHint": "Modifier la quantité, l'état ou le foil",
@@ -5683,7 +5752,15 @@
     "scanHint": "Tenez une de vos cartes dans le cadre et touchez le déclencheur pour l'ajouter.",
     "scanButton": "Scanner la carte",
     "scanNoMatch": "Carte non reconnue. Réessayez.",
-    "scanFailed": "Échec du scan. Réessayez."
+    "scanFailed": "Échec du scan. Réessayez.",
+    "sendTitle": "Envoyer votre offre",
+    "nothingInReturn": {
+      "title": "Envoyer sans rien donner ?",
+      "description_one": "Vous demandez {{count}} carte à {{source}} sans rien proposer en échange. Les offres avec des cartes ou de l'argent sont plus souvent acceptées.",
+      "description_other": "Vous demandez {{count}} cartes à {{source}} sans rien proposer en échange. Les offres avec des cartes ou de l'argent sont plus souvent acceptées.",
+      "confirm": "Envoyer quand même",
+      "cancel": "Ajouter quelque chose"
+    }
   },
   "widgets": {
     "collectionValueTitle": "Valeur de la collection",

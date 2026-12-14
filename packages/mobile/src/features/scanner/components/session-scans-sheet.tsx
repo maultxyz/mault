@@ -57,6 +57,7 @@ export function SessionScansSheet({ visible, entries, collectionGuid, onClose, o
                   .filter(Boolean)
                   .join(" · ")}
                 imageUrl={absoluteUrl(item.card?.image?.small ?? item.capturedImageUrl)}
+                isScanPhoto={!item.card?.image?.small}
                 price={price != null ? pricing.format(price) : null}
                 lowConfidence={item.lowConfidence}
                 onPress={
