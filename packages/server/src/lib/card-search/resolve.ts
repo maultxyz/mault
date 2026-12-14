@@ -15,6 +15,7 @@ import { pokemonJapanAdapter } from "../adapters/pokemon-japan/search";
 import { riftboundAdapter } from "../adapters/riftbound/search";
 import { swuAdapter } from "../adapters/swu/search";
 import { unionArenaAdapter } from "../adapters/union-arena/search";
+import { weissSchwarzAdapter } from "../adapters/weiss-schwarz/search";
 import { scryfallAdapter } from "../adapters/scryfall/search";
 import { sorceryAdapter } from "../adapters/sorcery/search";
 import { yugiohAdapter } from "../adapters/yugioh/search";
@@ -39,6 +40,7 @@ export const ADAPTERS_BY_GAME_KEY: Record<string, CardSearchAdapter> = {
   digimon: digimonAdapter,
   elestrals: elestralsAdapter,
   unionarena: unionArenaAdapter,
+  weissschwarz: weissSchwarzAdapter,
   lorcana: withTcgtracking("lorcana", lorcanaAdapter),
   onepiece: withTcgtracking("onepiece", onePieceAdapter),
   fab: withTcgtracking("fab", fabAdapter),

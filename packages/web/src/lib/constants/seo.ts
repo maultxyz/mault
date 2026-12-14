@@ -41,4 +41,5 @@ export const SUPPORTED_GAME_NAMES = [
   "Riftbound",
   "Elestrals",
   "Union Arena",
+  "Weiß Schwarz",
 ];

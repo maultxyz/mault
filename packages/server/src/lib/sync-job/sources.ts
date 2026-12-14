@@ -13,6 +13,7 @@ import { scryfallSyncSource } from "../adapters/scryfall/sync";
 import { sorcerySyncSource } from "../adapters/sorcery/sync";
 import { swuSyncSource } from "../adapters/swu/sync";
 import { unionArenaSyncSource } from "../adapters/union-arena/sync";
+import { weissSchwarzSyncSource } from "../adapters/weiss-schwarz/sync";
 import { yugiohSyncSource } from "../adapters/yugioh/sync";
 import type { SyncSource } from "../interfaces/card-search";
 import { withTcgtrackingSync } from "../tcgtracking/sync-source";
@@ -25,6 +26,7 @@ const BASE_SYNC_SOURCES: Record<string, SyncSource> = {
   digimon: digimonSyncSource,
   elestrals: elestralsSyncSource,
   unionarena: unionArenaSyncSource,
+  weissschwarz: weissSchwarzSyncSource,
   lorcana: lorcanaSyncSource,
   onepiece: onePieceSyncSource,
   fab: fabSyncSource,
