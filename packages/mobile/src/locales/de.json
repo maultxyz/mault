@@ -2948,9 +2948,9 @@
         "title": "Scan-Sounds",
         "description": "Spiele einen Clip ab, wenn eine sortierte Karte zu einer Regel passt"
       },
-      "ledRules": {
-        "title": "Sortierer-Licht",
-        "description": "Lass das Licht des Sortierers bei Karten und Ereignissen blinken"
+      "soundsAndLights": {
+        "title": "Sounds und LEDs",
+        "description": "Spiele einen Clip ab oder lass die LEDs des Sortierers für Karten und Ereignisse aufleuchten"
       },
       "webhooks": {
         "title": "Webhooks",
@@ -3409,6 +3409,8 @@
       "title": "Sounds",
       "subtitle": "Spiele einen Sound ab, wenn eine sortierte {{game}}-Karte zu einer Regel passt.",
       "subtitleNoGame": "Spiele einen Sound ab, wenn eine sortierte Karte zu einer Regel passt. Wähle eine Sammlung mit einem Spiel, um Regeln hinzuzufügen.",
+      "subtitleWithLights": "Sound-Regeln und LED-Kartenregeln gelten für {{game}}, das Spiel deiner aktiven Sammlung. LED-Ereignisregeln gelten für jedes Spiel.",
+      "subtitleWithLightsNoGame": "LED-Ereignisregeln gelten für jedes Spiel. Wähle eine Sammlung mit einem Spiel, um Sound- und Kartenregeln hinzuzufügen.",
       "library": {
         "heading": "Soundclips",
         "description": "Lade kurze Clips hoch (MP3, WAV, OGG, WebM, M4A oder AAC, bis 1 MB), um sie in deinen Regeln zu verwenden.",
@@ -3470,7 +3472,6 @@
       }
     },
     "ledRules": {
-      "subtitle": "Ändere die Lichtfarbe des Sortierers kurz, wenn beim Scannen etwas passiert. Die erste passende Regel gilt, danach geht das Licht wieder auf normal.",
       "unavailable": "Lichtregeln sind für deine Organisation noch nicht verfügbar.",
       "firmwareRequired": "Lichtregeln brauchen Sortierer-Firmware {{version}} oder neuer.",
       "eventsHeading": "Scanner-Ereignisse",

@@ -28,7 +28,6 @@ export interface SettingsSectionLink {
     | "/settings/organization"
     | "/settings/billing"
     | "/settings/sounds"
-    | "/settings/led-rules"
     | "/settings/notifications"
     | "/settings/webhooks"
     | "/settings/integrations"
@@ -36,8 +35,14 @@ export interface SettingsSectionLink {
     | "/settings/profile-page"
     | "/settings/looking-for";
   key: string;
+  keyWithLedRules?: string;
   icon: IconName;
   group: SettingsSectionGroup;
+}
+
+export interface SettingsMessage {
+  tone: "success" | "destructive";
+  text: string;
 }
 
 export type SettingsSectionGroup = (typeof SETTINGS_SECTION_GROUPS)[number];

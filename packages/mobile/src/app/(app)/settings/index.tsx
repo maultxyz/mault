@@ -17,12 +17,11 @@ import { useLookingForListEnabled } from "@/features/looking-for/api/use-looking
 import { useMarketplaceSyncEnabled } from "@/features/marketplaces/api/use-marketplace-sync-enabled";
 import { useActiveOrg } from "@/hooks/use-org";
 import { LOOKING_FOR_SETTINGS_KEY } from "@/lib/constants/looking-for";
+import { settingsSectionLinks } from "@/features/settings/lib/settings-section-links";
 import {
   BUSINESS_PRICING_SETTINGS_KEY,
-  LED_RULES_SETTINGS_KEY,
   MARKETPLACES_SETTINGS_KEY,
   SETTINGS_SECTION_GROUPS,
-  SETTINGS_SECTION_LINKS,
 } from "@/lib/constants/settings";
 
 export default function SettingsHubScreen() {
@@ -34,10 +33,9 @@ export default function SettingsHubScreen() {
   const isMarketplaceSyncEnabled = useMarketplaceSyncEnabled();
   const [searchQuery, setSearchQuery] = useState("");
   const needle = searchQuery.trim().toLowerCase();
-  const sectionLinks = SETTINGS_SECTION_LINKS.filter(
+  const sectionLinks = settingsSectionLinks(isLedRulesEnabled).filter(
     (section) =>
       (!hasBusinessTools || section.key !== BUSINESS_PRICING_SETTINGS_KEY) &&
-      (isLedRulesEnabled || section.key !== LED_RULES_SETTINGS_KEY) &&
       (isLookingForListEnabled || section.key !== LOOKING_FOR_SETTINGS_KEY) &&
       (isMarketplaceSyncEnabled || section.key !== MARKETPLACES_SETTINGS_KEY) &&
       (!needle ||

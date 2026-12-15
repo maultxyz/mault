@@ -32,7 +32,7 @@ export default function SettingsLayout() {
         {current ? (
           <MobilePageHeader
             title={t(current.labelKey)}
-            subtitle={t(`sectionIntros.${current.path}`)}
+            subtitle={t(current.introKey)}
             backTo={SETTINGS_PATHS.root}
           />
         ) : (
@@ -81,7 +81,7 @@ export default function SettingsLayout() {
             className="mb-2"
             title={current ? t(current.labelKey) : t("title")}
             description={
-              current ? t(`sectionIntros.${current.path}`) : t("subtitle")
+              current ? t(current.introKey) : t("subtitle")
             }
           />
           <Outlet />

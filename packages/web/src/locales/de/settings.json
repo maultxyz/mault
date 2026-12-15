@@ -23,7 +23,7 @@
     "business": "An- & Verkauf",
     "raspberryPis": "Raspberry Pis",
     "profile": "Profilseite",
-    "ledRules": "LED-Regeln",
+    "soundsAndLights": "Sounds und LEDs",
     "lookingFor": "Suchliste",
     "marketplaces": "Marktplätze"
   },
@@ -125,7 +125,7 @@
     "business": "Lege fest, was Mitglieder sehen und tun dürfen.",
     "raspberry-pis": "Verbinde einen Raspberry-Pi-Sortierer mit dieser Organisation und starte oder stoppe seine Scans von hier aus.",
     "profile": "Deine öffentliche Seite unter mault.xyz/@handle mit deinen Links, Shop-Katalogen und Lieblingskarten.",
-    "led-rules": "Lass die LEDs des Sortierers in einer Farbe leuchten, wenn eine Karte einer Regel entspricht oder beim Scannen etwas passiert.",
+    "soundsAndLights": "Spiele einen Sound ab oder lass die LEDs des Sortierers leuchten, wenn eine gescannte Karte einer Regel entspricht oder beim Scannen etwas passiert.",
     "looking-for": "Karten, die du suchst. Besucher sehen diese Liste auf deinen Tauschlinks und Shop-Katalogen.",
     "marketplaces": "Sieh, was Mault auf jedem Marktplatz erledigt, auf dem du verkaufst, und halte den Bestand abgeglichen, damit eine anderswo verkaufte Karte überall verschwindet."
   },

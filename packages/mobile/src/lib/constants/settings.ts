@@ -5,7 +5,6 @@ import type { SettingsSectionLink } from "@/lib/interfaces/settings";
 export const CONDITION_MULTIPLIER_INPUT_WIDTH = 96;
 
 export const BUSINESS_PRICING_SETTINGS_KEY = "pricing";
-export const LED_RULES_SETTINGS_KEY = "ledRules";
 export const MARKETPLACES_SETTINGS_KEY = "marketplaces";
 
 export const SETTINGS_SECTION_GROUPS = ["organization", "scanning", "selling", "connections"] as const;
@@ -19,8 +18,7 @@ export const SETTINGS_SECTION_LINKS: SettingsSectionLink[] = [
   { path: "/settings/profile-page", key: "profilePage", icon: "share", group: "organization" },
   { path: "/settings/looking-for", key: LOOKING_FOR_SETTINGS_KEY, icon: "search", group: "organization" },
   ...(IS_HOSTED_INSTANCE ? [{ path: "/settings/billing", key: "billing", icon: "plans", group: "organization" } as const] : []),
-  { path: "/settings/sounds", key: "sounds", icon: "music", group: "scanning" },
-  { path: "/settings/led-rules", key: "ledRules", icon: "torchOn", group: "scanning" },
+  { path: "/settings/sounds", key: "sounds", keyWithLedRules: "soundsAndLights", icon: "music", group: "scanning" },
   { path: "/settings/notifications", key: "notifications", icon: "discord", group: "connections" },
   { path: "/settings/integrations", key: "integrations", icon: "key", group: "connections" },
   { path: "/settings/webhooks", key: "webhooks", icon: "connection", group: "connections" },

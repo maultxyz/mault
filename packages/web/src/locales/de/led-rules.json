@@ -1,6 +1,4 @@
 {
-  "subtitle": "Ereignisregeln gelten für jedes Spiel. Kartenregeln gelten für {{game}}, das Spiel deiner aktiven Sammlung.",
-  "subtitleNoGame": "Ereignisregeln gelten für jedes Spiel. Wähle eine aktive Sammlung, um Kartenregeln hinzuzufügen.",
   "triggers": {
     "card": "Gescannte Karte",
     "event": "Scanner-Ereignis"

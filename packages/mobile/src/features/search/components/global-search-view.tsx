@@ -27,7 +27,7 @@ import { usePricing } from "@/hooks/use-pricing";
 import { useLedRulesEnabled } from "@/features/led-rules/api/use-led-rules-enabled";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { SEARCH_DEBOUNCE_MS } from "@/lib/constants/collections";
-import { LED_RULES_SETTINGS_KEY, SETTINGS_SECTION_LINKS } from "@/lib/constants/settings";
+import { settingsSectionLinks } from "@/features/settings/lib/settings-section-links";
 import { SPACING } from "@/lib/constants/theme";
 import { absoluteUrl } from "@/lib/url";
 import { Button } from "@/components/ui/button";
@@ -99,7 +99,7 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
         query,
         searchableCollections,
         locations.data ?? [],
-        SETTINGS_SECTION_LINKS.filter((section) => isLedRulesEnabled || section.key !== LED_RULES_SETTINGS_KEY),
+        settingsSectionLinks(isLedRulesEnabled),
         (section) => t(`settings.sections.${section.key}.title`),
       ),
     [query, searchableCollections, locations.data, t, isLedRulesEnabled],

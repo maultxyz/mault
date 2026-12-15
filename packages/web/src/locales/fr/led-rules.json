@@ -1,6 +1,4 @@
 {
-  "subtitle": "Les règles d'événement s'appliquent à tous les jeux. Les règles de carte s'appliquent à {{game}}, le jeu de ta collection active.",
-  "subtitleNoGame": "Les règles d'événement s'appliquent à tous les jeux. Choisis une collection active pour ajouter des règles de carte.",
   "triggers": {
     "card": "Carte scannée",
     "event": "Événement du scanner"

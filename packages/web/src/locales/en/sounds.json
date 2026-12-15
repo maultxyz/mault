@@ -2,6 +2,8 @@
   "title": "Sounds",
   "subtitle": "Play a sound when a {{game}} card being sorted matches a rule.",
   "subtitleNoGame": "Play a sound when a card being sorted matches a rule. Pick a collection with a game to add rules.",
+  "subtitleWithLights": "Sound rules and card light rules apply to {{game}}, the game of your active collection. Event light rules apply to every game.",
+  "subtitleWithLightsNoGame": "Event light rules apply to every game. Pick a collection with a game to add sound and card rules.",
   "library": {
     "heading": "Sound clips",
     "description": "Upload short clips (MP3, WAV, OGG, WebM, M4A or AAC, up to 1 MB) to use in your rules.",

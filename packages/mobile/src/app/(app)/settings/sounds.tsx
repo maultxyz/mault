@@ -23,6 +23,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
+import { useLedRulesSettings } from "@/features/led-rules/api/use-led-rules-settings";
+import { LedRulesSettingsSections } from "@/features/led-rules/components/led-rules-settings-sections";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { useRulesData } from "@/features/rules/api/use-rules-data";
 import { RuleEnabledSwitch } from "@/features/settings/components/rule-enabled-switch";
@@ -42,6 +44,7 @@ import { createClipPlayer, isPlayerActive, playSoundExclusively, stopSound } fro
 import { useActiveOrg } from "@/hooks/use-org";
 import { SOUND_CLIP_MIME_TYPES } from "@/lib/constants/sounds";
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
+import type { SettingsMessage } from "@/lib/interfaces/settings";
 
 export default function SoundsSettingsScreen() {
   const { t } = useTranslation();
@@ -54,11 +57,13 @@ export default function SoundsSettingsScreen() {
   const { data: billing } = useQuery(billingQueryOptions(orgId));
   const { data: totalRules = 0 } = useQuery(soundRuleCountQueryOptions(orgId));
   const rules = useMemo(() => rulesQuery.data ?? [], [rulesQuery.data]);
-  const isLoadError = (clips.isError && !clips.data) || (rulesQuery.isError && !rulesQuery.data);
+  const lights = useLedRulesSettings();
+  const isSoundsLoadError = (clips.isError && !clips.data) || (rulesQuery.isError && !rulesQuery.data);
+  const isLoadError = isSoundsLoadError || lights.isLoadError;
   const ruleLimit = billing?.maxSoundRules ?? null;
   const atRuleLimit = ruleLimit !== null && totalRules >= ruleLimit;
   const isUploadLocked = billing?.customSounds === false;
-  const [message, setMessage] = useState<{ tone: "success" | "destructive"; text: string } | null>(null);
+  const [message, setMessage] = useState<SettingsMessage | null>(null);
   const [saveError, setSaveError] = useState(false);
   const [clipActions, setClipActions] = useState<SoundClip | null>(null);
   const [ruleActions, setRuleActions] = useState<SoundRule | null>(null);
@@ -230,61 +235,35 @@ export default function SoundsSettingsScreen() {
 
   return (
     <SettingsPage
-      title={t("settings.sections.sounds.title")}
-      isLoading={clips.isLoading || rulesQuery.isLoading}
+      title={t(lights.isEnabled ? "settings.sections.soundsAndLights.title" : "settings.sections.sounds.title")}
+      isLoading={clips.isLoading || rulesQuery.isLoading || (lights.isEnabled && lights.rulesQuery.isLoading)}
       isLoadError={isLoadError}
-      isRetryingLoad={clips.isFetching || rulesQuery.isFetching}
+      isRetryingLoad={clips.isFetching || rulesQuery.isFetching || lights.rulesQuery.isFetching}
       onRetryLoad={() => {
         void clips.refetch();
         if (gameGuid) void rulesQuery.refetch();
+        if (lights.isEnabled) void lights.rulesQuery.refetch();
       }}
-      isDirty={!isLoadError && form.formState.isDirty}
-      isSaving={form.formState.isSubmitting}
-      saveError={saveError}
-      onSave={() => void form.handleSubmit(submit)()}
-      onDiscard={() => form.reset(values, DISCARD_RESET_OPTIONS)}
+      isDirty={(!isSoundsLoadError && form.formState.isDirty) || lights.isDirty}
+      isSaving={form.formState.isSubmitting || lights.isSaving}
+      saveError={saveError || lights.saveError}
+      onSave={() =>
+        void Promise.all([
+          form.formState.isDirty ? form.handleSubmit(submit)() : null,
+          lights.isDirty ? lights.save() : null,
+        ])
+      }
+      onDiscard={() => {
+        form.reset(values, DISCARD_RESET_OPTIONS);
+        lights.discard();
+      }}
     >
       <AppText size="sm" tone="secondary">
-        {collection?.game ? t("settings.sounds.subtitle", { game: collection.game.name }) : t("settings.sounds.subtitleNoGame")}
+        {collection?.game
+          ? t(lights.isEnabled ? "settings.sounds.subtitleWithLights" : "settings.sounds.subtitle", { game: collection.game.name })
+          : t(lights.isEnabled ? "settings.sounds.subtitleWithLightsNoGame" : "settings.sounds.subtitleNoGame")}
       </AppText>
       {message ? <Callout tone={message.tone} title={message.text} /> : null}
-
-      <SettingsSection title={t("settings.sounds.library.heading")} description={t("settings.sounds.library.description")}>
-        {clips.data && clips.data.length === 0 ? <EmptyState icon="music" title={t("settings.sounds.library.empty")} /> : null}
-        <ListGroup>
-          {(clips.data ?? []).map((clip) => {
-            const isPlaying = playingGuid === clip.guid;
-            const previewLabel = isPlaying
-              ? t("settings.sounds.library.stop", { name: clip.name })
-              : t("settings.sounds.library.play", { name: clip.name });
-            return (
-              <ListRow
-                key={clip.guid}
-                icon={isPlaying ? "stop" : "play"}
-                title={clip.name}
-                subtitle={[
-                  clip.isSystem ? t("settings.sounds.library.builtIn") : null,
-                  t("settings.sounds.library.size", { kb: Math.max(1, Math.round(clip.sizeBytes / 1024)) }),
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-                disabled={clip.isSystem && !clip.url}
-                onPress={clip.isSystem ? () => togglePreview(clip) : () => setClipActions(clip)}
-                onLongPress={clip.isSystem ? undefined : () => setClipActions(clip)}
-                longPressLabel={clip.isSystem ? undefined : previewLabel}
-              />
-            );
-          })}
-          <ListRow
-            icon="upload"
-            title={upload.isPending ? t("settings.sounds.library.uploading") : t("settings.sounds.library.upload")}
-            subtitle={isUploadLocked ? t("settings.sounds.library.notInPlan") : undefined}
-            subtitleNumberOfLines={3}
-            disabled={isUploadLocked || upload.isPending}
-            onPress={() => void pickClip()}
-          />
-        </ListGroup>
-      </SettingsSection>
 
       {gameGuid ? (
         <>
@@ -330,6 +309,45 @@ export default function SoundsSettingsScreen() {
           </SettingsSection>
         </>
       ) : null}
+
+      {lights.isEnabled ? <LedRulesSettingsSections settings={lights} /> : null}
+
+      <SettingsSection title={t("settings.sounds.library.heading")} description={t("settings.sounds.library.description")}>
+        {clips.data && clips.data.length === 0 ? <EmptyState icon="music" title={t("settings.sounds.library.empty")} /> : null}
+        <ListGroup>
+          {(clips.data ?? []).map((clip) => {
+            const isPlaying = playingGuid === clip.guid;
+            const previewLabel = isPlaying
+              ? t("settings.sounds.library.stop", { name: clip.name })
+              : t("settings.sounds.library.play", { name: clip.name });
+            return (
+              <ListRow
+                key={clip.guid}
+                icon={isPlaying ? "stop" : "play"}
+                title={clip.name}
+                subtitle={[
+                  clip.isSystem ? t("settings.sounds.library.builtIn") : null,
+                  t("settings.sounds.library.size", { kb: Math.max(1, Math.round(clip.sizeBytes / 1024)) }),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+                disabled={clip.isSystem && !clip.url}
+                onPress={clip.isSystem ? () => togglePreview(clip) : () => setClipActions(clip)}
+                onLongPress={clip.isSystem ? undefined : () => setClipActions(clip)}
+                longPressLabel={clip.isSystem ? undefined : previewLabel}
+              />
+            );
+          })}
+          <ListRow
+            icon="upload"
+            title={upload.isPending ? t("settings.sounds.library.uploading") : t("settings.sounds.library.upload")}
+            subtitle={isUploadLocked ? t("settings.sounds.library.notInPlan") : undefined}
+            subtitleNumberOfLines={3}
+            disabled={isUploadLocked || upload.isPending}
+            onPress={() => void pickClip()}
+          />
+        </ListGroup>
+      </SettingsSection>
 
       <OptionSheet
         visible={!!clipActions}

@@ -330,10 +330,7 @@ const SettingsLookingForPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/settings/looking-for"), ["org-profile"]),
 );
 const SettingsSoundsPage = lazyRoute(
-  withNamespaces(() => import("@/app/routes/app/settings/sounds"), ["sounds"]),
-);
-const SettingsLedRulesPage = lazyRoute(
-  withNamespaces(() => import("@/app/routes/app/settings/led-rules"), ["led-rules"]),
+  withNamespaces(() => import("@/app/routes/app/settings/sounds"), ["sounds", "led-rules"]),
 );
 const SettingsIntegrationsPage = lazyRoute(
   withNamespaces(
@@ -1047,7 +1044,10 @@ export const routes: RouteObject[] = [
                   { path: "profile", element: <SettingsProfilePage /> },
                   { path: "looking-for", element: <SettingsLookingForPage /> },
                   { path: "sounds", element: <SettingsSoundsPage /> },
-                  { path: "led-rules", element: <SettingsLedRulesPage /> },
+                  {
+                    path: "led-rules",
+                    element: <Navigate to={SETTINGS_PATHS.sounds} replace />,
+                  },
                   {
                     path: "notifications",
                     element: <SettingsNotificationsPage />,
