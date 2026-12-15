@@ -39,6 +39,7 @@ test("app settings only take client or server for vision work", () => {
       priceHistory: true,
       scanStats: true,
       restorableDeletes: true,
+      matchValidation: true,
     },
   };
   const visionWorkError = (visionWork: unknown) =>

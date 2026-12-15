@@ -36,7 +36,7 @@ import {
   getCatchAllBin,
   getChaosBins,
   getRepackPackBins,
-  hasMaxCopiesBins,
+  tracksBinCopies,
   getOrderSortProgress,
   isOrderSortMode,
   tracksScanBinContents,
@@ -279,7 +279,7 @@ export function useScanSession({
     }),
     [ledLightPlayer, soundRulePlayer],
   );
-  const needsBinContents = tracksScanBinContents(set, hasMaxCopiesBins(configs));
+  const needsBinContents = tracksScanBinContents(set, tracksBinCopies(configs));
   const needsCollectionCopies =
     isCollectionCopyRulesEnabled && usesCollectionCopyRules(configs);
   const collectionGuid = collection?.guid ?? null;
@@ -885,7 +885,7 @@ export function useScanSession({
         startsStorageBatch: (binNumber) =>
           storageBatchStartBinsRef.current.has(binNumber),
         collectionCopies: (copy) =>
-          collectionCopiesRef.current?.countsFor(copy) ?? null,
+          collectionCopiesRef.current?.countsWithNewCopy(copy) ?? null,
       };
       const plan = prepareMatchedScanPlan(
         {
@@ -1062,7 +1062,7 @@ export function useScanSession({
             );
             if (
               plan.binContent &&
-              tracksScanBinContents(ctx.set, hasMaxCopiesBins(configs))
+              tracksScanBinContents(ctx.set, tracksBinCopies(configs))
             ) {
               binContentsRef.current = [
                 plan.binContent,

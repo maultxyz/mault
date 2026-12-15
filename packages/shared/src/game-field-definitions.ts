@@ -71,7 +71,25 @@ export function withoutRuleFieldDeprecation(fieldDefinitions: FieldMeta[]): Fiel
 }
 
 export function offeredRuleFields(fieldDefinitions: FieldMeta[], currentField?: string): FieldMeta[] {
-  return fieldDefinitions.filter((definition) => !definition.isDeprecated || definition.field === currentField);
+  const offered = fieldDefinitions.filter((definition) => !definition.isDeprecated || definition.field === currentField);
+  const currentGroupKey = offered.find((definition) => definition.field === currentField)?.ruleFieldGroup?.key;
+  const shownGroups = new Set<string>();
+  return offered.flatMap((definition) => {
+    const group = definition.ruleFieldGroup;
+    if (!group) return [definition];
+    const isRepresentative =
+      group.key === currentGroupKey ? definition.field === currentField : !shownGroups.has(group.key);
+    if (!isRepresentative) return [];
+    shownGroups.add(group.key);
+    return [{ ...definition, label: group.label }];
+  });
+}
+
+export function ruleFieldGroupMembers(fieldDefinitions: FieldMeta[], field: string): FieldMeta[] {
+  const groupKey = fieldDefinitions.find((definition) => definition.field === field)?.ruleFieldGroup?.key;
+  return groupKey
+    ? fieldDefinitions.filter((definition) => definition.ruleFieldGroup?.key === groupKey && !definition.isDeprecated)
+    : [];
 }
 
 export function ruleBooleanValue(value: unknown): typeof RULE_BOOLEAN_TRUE_VALUE | typeof RULE_BOOLEAN_FALSE_VALUE | null {

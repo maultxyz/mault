@@ -842,6 +842,12 @@
         "description": "Bewahrt gelöschte Elemente eine Woche lang auf, damit das Team sie wiederherstellen kann. Wenn aus, werden gelöschte Elemente etwa 30 Sekunden nach dem Löschen endgültig entfernt.",
         "clear": "Gelöschte Elemente jetzt entfernen",
         "clearConfirm": "Alles, was in der letzten Woche gelöscht wurde, wird endgültig entfernt und lässt sich nicht mehr wiederherstellen. Das lässt sich nicht rückgängig machen."
+      },
+      "matchValidation": {
+        "label": "Treffer prüfen",
+        "description": "Angemeldete Nutzer können prüfen, ob Scans der richtigen Karte zugeordnet wurden. Ihre Antworten werden gespeichert, um die Erkennung zu verbessern. Ausgeschaltet sind die Seite „Treffer prüfen“ und ihre Schaltfläche in der oberen Leiste ausgeblendet, und neue Antworten werden nicht gespeichert.",
+        "clear": "Gespeicherte Trefferprüfungen löschen",
+        "clearConfirm": "Alle gespeicherten Trefferprüfungen werden gelöscht, ebenso Scanfotos, die nur für Trefferprüfungen aufbewahrt wurden. Das lässt sich nicht rückgängig machen."
       }
     }
   },
@@ -1114,7 +1120,7 @@
       },
       "collectionCopyRules": {
         "name": "Regeln für Kopien in der Sammlung",
-        "description": "Fügt Sortierregeln Bedingungen hinzu, wie viele Kopien einer Karte die Sammlung bereits enthält (gleicher Druck oder gleicher Name), damit weitere Kopien in ein anderes Fach gehen. Funktioniert im Web, in der mobilen App und auf Raspberry-Pi-Hosts."
+        "description": "Fügt Sortierregeln Bedingungen hinzu, wie viele Kopien einer Karte die Sammlung enthält, die gerade gescannte Karte mitgezählt (gleicher Druck oder gleicher Name). So behält „höchstens 4“ vier Kopien und schickt weitere in ein anderes Fach. Funktioniert im Web, in der mobilen App und auf Raspberry-Pi-Hosts."
       },
       "collectorNumberRules": {
         "name": "Sammlernummer-Regeln für alle Spiele",
@@ -1299,6 +1305,10 @@
       "exportSellPrices": {
         "name": "Verkaufspreise in Marktplatz-Exporten",
         "description": "CSV-Exporte für TCGplayer, TCG Quick Ship, Sort Swift und TCG Powertools führen jede Karte zu ihrem Verkaufspreis, für Organisationen mit Kaufen und Verkaufen, deren Preisquelle dieselbe Währung wie das Format nutzt (USD für TCGplayer, Quick Ship und Sort Swift, EUR für Powertools). Wird auf dem Server erstellt, gilt also für Web, mobiles Web und die mobile App. Planfunktion businessTools."
+      },
+      "binCopyRules": {
+        "name": "Kopienlimits je Behälter als Regeln",
+        "description": "Regeln erhalten Bedingungen für Kopien im Behälter mit gleichem Druck, Namen oder Wert eines Kartenfelds, einschließlich der gescannten Karte gezählt. Eine Karte, die eine davon nicht erfüllt, geht in den nächsten passenden Behälter oder den Sammelbehälter. Beim Öffnen eines Behälters wird sein altes Kopienlimit N zu „ist kleiner als N+1“, gespeichert mit dem Behälter; Behälter mit Überlaufbehälter behalten das alte Limit. Web, mobiles Web, die mobile App und der Pi-Host. Ältere App-Versionen ordnen einem mit diesen Bedingungen gespeicherten Behälter nie Karten zu."
       }
     }
   },

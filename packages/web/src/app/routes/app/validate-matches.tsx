@@ -2,6 +2,7 @@ import { MatchValidationProgress } from "@/components/match-validation-progress"
 import { MobilePageHeader } from "@/components/mobile-page-header";
 import { PageHeader } from "@/components/page-header";
 import { ViewTabs } from "@/components/view-tabs";
+import { useMatchValidationsEnabled } from "@/features/match-validations/api/use-match-validations-enabled";
 import { MatchValidationGuideButton } from "@/features/match-validations/components/match-validation-guide-button";
 import { MatchValidationGameSelect } from "@/features/match-validations/components/match-validation-game-select";
 import { MatchValidationQueue } from "@/features/match-validations/components/match-validation-queue";
@@ -14,14 +15,22 @@ import {
   MATCH_VALIDATION_VIEW_PARAM,
   MATCH_VALIDATION_VIEWS,
 } from "@/lib/constants/match-validations";
-import { MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
+import { HOME_PATH, MOBILE_NAV_SCROLL_PADDING_CLASS } from "@/lib/constants/nav";
 import type { MatchValidationView } from "@/lib/interfaces/match-validations";
 import { cn } from "@/lib/utils";
 import { MATCH_VALIDATION_REVIEWS_REQUIRED } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 
 export default function ValidateMatchesPage() {
+  return useMatchValidationsEnabled() ? (
+    <ValidateMatchesContent />
+  ) : (
+    <Navigate to={HOME_PATH} replace />
+  );
+}
+
+function ValidateMatchesContent() {
   const { t } = useTranslation("matchValidations");
   const isMobile = useIsMobile();
   const [params, setParams] = useSearchParams();

@@ -9,6 +9,7 @@ import type {
   BinConfig,
   BinRuleGroup,
   BinSet,
+  CopiesInBin,
   FieldMeta,
   RepackSlot,
 } from "./interfaces/sort-bins.interface";
@@ -31,6 +32,12 @@ import {
 import { SCAN_RULE_MATCH_PERCENT_FIELD } from "./constants/scan-rule-fields.constant";
 import { cardMatchPercent } from "./scan-rule-fields";
 import { storageLocationBinRoom } from "./storage-slot";
+import {
+  binCopyRuleFieldMeta,
+  ruleGroupBinCopiesBy,
+  usesBinCopyRules,
+  withBinCopies,
+} from "./bin-copy-rules";
 import { ruleBooleanValue, ruleDateValue } from "./game-field-definitions";
 
 export function getByPath(card: SourceCard, path: string): unknown {
@@ -75,7 +82,8 @@ export function getCardValue(
   field: BinCondition["field"],
   fieldDefinitions: FieldMeta[],
 ): string | number | string[] | null {
-  const meta = fieldDefinitions.find((f) => f.field === field);
+  const meta =
+    fieldDefinitions.find((f) => f.field === field) ?? binCopyRuleFieldMeta(field);
   if (!meta) return "";
 
   const rawRoot = getRawRoot(card);
@@ -238,15 +246,32 @@ export function evaluateRuleGroup(
 
 function hasReachedMaxCopies(
   bin: BinConfig,
-  copiesInBin: ((bin: BinConfig) => number) | undefined,
+  copiesInBin: CopiesInBin | undefined,
 ): boolean {
   return (
-    bin.maxCopies != null && !!copiesInBin && copiesInBin(bin) >= bin.maxCopies
+    bin.maxCopies != null &&
+    !!copiesInBin &&
+    copiesInBin(bin, bin.maxCopiesBy ?? REPACK_UNIQUE_BY_PRINTING) >= bin.maxCopies
   );
 }
 
-export function hasMaxCopiesBins(configs: BinConfig[]): boolean {
-  return configs.some((c) => !c.isCatchAll && c.maxCopies != null);
+function binRuleCard(
+  card: SourceCard,
+  bin: BinConfig,
+  copiesInBin: CopiesInBin | undefined,
+): SourceCard {
+  const copiesBy = ruleGroupBinCopiesBy(bin.rules);
+  if (copiesBy.length === 0) return card;
+  return withBinCopies(
+    card,
+    Object.fromEntries(
+      copiesBy.map((by) => [by, (copiesInBin?.(bin, by) ?? 0) + 1]),
+    ),
+  );
+}
+
+export function tracksBinCopies(configs: BinConfig[]): boolean {
+  return configs.some((c) => !c.isCatchAll && c.maxCopies != null) || usesBinCopyRules(configs);
 }
 
 export function getCatchAllBin(configs: BinConfig[]): BinConfig | undefined {
@@ -393,7 +418,7 @@ export function evaluateCardBin(
   card: SourceCard,
   configs: BinConfig[],
   fieldDefinitions: FieldMeta[],
-  copiesInBin?: (bin: BinConfig) => number,
+  copiesInBin?: CopiesInBin,
   cardsInBin?: (bin: BinConfig) => number,
   isBinFull?: (bin: BinConfig) => boolean,
 ): BinConfig | undefined {
@@ -404,7 +429,7 @@ export function explainCardBin(
   card: SourceCard,
   configs: BinConfig[],
   fieldDefinitions: FieldMeta[],
-  copiesInBin?: (bin: BinConfig) => number,
+  copiesInBin?: CopiesInBin,
   cardsInBin?: (bin: BinConfig) => number,
   isBinFull?: (bin: BinConfig) => boolean,
 ): ExplainedBin {
@@ -427,7 +452,7 @@ export function explainCardBin(
     ) {
       continue;
     }
-    if (!evaluateRuleGroup(card, config.rules, fieldDefinitions)) continue;
+    if (!evaluateRuleGroup(binRuleCard(card, config, copiesInBin), config.rules, fieldDefinitions)) continue;
     if (
       hasReachedMaxCopies(config, copiesInBin) &&
       !getOverflowTarget(config, configs)
@@ -464,7 +489,7 @@ function matchedBinReason(
   matched: BinConfig,
   target: BinConfig,
   skippedAtCopyLimit: BinConfig | undefined,
-  copiesInBin: ((bin: BinConfig) => number) | undefined,
+  copiesInBin: CopiesInBin | undefined,
 ): ScanRouteReason {
   if (target.binNumber !== matched.binNumber) {
     return {
@@ -537,8 +562,8 @@ export function countCopiesInBin(
   bin: Pick<BinConfig, "binNumber" | "lastEmptiedAt" | "maxCopiesBy">,
   card: SourceCard,
   fieldDefinitions: FieldMeta[],
+  copiesBy: string = bin.maxCopiesBy ?? REPACK_UNIQUE_BY_PRINTING,
 ): number {
-  const copiesBy = bin.maxCopiesBy ?? REPACK_UNIQUE_BY_PRINTING;
   const key = repackDuplicateKey(card, copiesBy, fieldDefinitions);
   if (key == null) return 0;
   return getCardsInBin(cards, bin).filter(

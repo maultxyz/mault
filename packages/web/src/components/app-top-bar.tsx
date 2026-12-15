@@ -1,7 +1,7 @@
 import { BrandBadge } from "@/components/brand-badge";
 import { NotificationsButton } from "@/components/notifications-button";
 import { ValidateMatchesPopover } from "@/components/validate-matches-popover";
-import { MATCH_VALIDATIONS_ENABLED } from "@/lib/constants/match-validations";
+import { useMatchValidationsEnabled } from "@/features/match-validations/api/use-match-validations-enabled";
 import { UserMenu } from "@/features/account/components/user-menu";
 import { FeatureHighlightsButton } from "@/features/feature-highlights/components/feature-highlights-button";
 import { PresetMenu } from "@/features/bins/components/preset-menu";
@@ -23,6 +23,7 @@ function BreadcrumbSeparator() {
 
 export function AppTopBar() {
   const isDesktopTitleBar = useDesktopTitleBar();
+  const showsMatchValidations = useMatchValidationsEnabled();
   return (
     <header
       className={cn(
@@ -41,7 +42,7 @@ export function AppTopBar() {
         <BreadcrumbSeparator />
         <PresetMenu />
       </div>
-      {MATCH_VALIDATIONS_ENABLED && (
+      {showsMatchValidations && (
         <div className="ml-auto flex shrink-0 items-center pr-1">
           <ValidateMatchesPopover />
         </div>

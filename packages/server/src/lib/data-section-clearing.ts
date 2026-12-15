@@ -115,6 +115,42 @@ async function clearChangeHistory(): Promise<void> {
   }
 }
 
+async function clearMatchValidations(): Promise<void> {
+  for (;;) {
+    const deleted = await db.execute<{ scan_id: string; captured_image_key: string | null }>(sql`
+      DELETE FROM ${platformMatchValidations}
+      WHERE ${platformMatchValidations.id} IN (
+        SELECT ${platformMatchValidations.id} FROM ${platformMatchValidations}
+        LIMIT ${DATA_SECTION_CLEARING_BATCH_SIZE}
+      )
+      RETURNING scan_id::text AS scan_id, captured_image_key
+    `);
+    if (deleted.rows.length === 0) break;
+    const imageKeysByScanId = new Map(
+      deleted.rows.flatMap((row) =>
+        row.captured_image_key ? [[row.scan_id, row.captured_image_key] as const] : [],
+      ),
+    );
+    if (imageKeysByScanId.size === 0) continue;
+    const scanIdList = sql.join(
+      [...imageKeysByScanId.keys()].map((scanId) => sql`${scanId}::uuid`),
+      sql`, `,
+    );
+    const keptByScans = await db.execute<{ key: string }>(sql`
+      SELECT ${collectionCards.capturedImageKey} AS key FROM ${collectionCards}
+      WHERE ${collectionCards.guid} IN (${scanIdList}) AND ${collectionCards.capturedImageKey} IS NOT NULL
+      UNION
+      SELECT ${platformMatchValidations.capturedImageKey} AS key FROM ${platformMatchValidations}
+      WHERE ${platformMatchValidations.scanId} IN (${scanIdList})
+        AND ${platformMatchValidations.capturedImageKey} IS NOT NULL
+    `);
+    const keptKeys = new Set(keptByScans.rows.map((row) => row.key));
+    const unusedKeys = [...new Set(imageKeysByScanId.values())].filter((key) => !keptKeys.has(key));
+    const usedElsewhere = await keysStillUsedElsewhere(unusedKeys);
+    await deleteObjectsAndWait(unusedKeys.filter((key) => !usedElsewhere.has(key)));
+  }
+}
+
 const clearSection: Record<DataSectionKey, () => Promise<void>> = {
   scanPhotos: clearScanPhotos,
   scanDiagnostics: clearScanDiagnostics,
@@ -126,6 +162,7 @@ const clearSection: Record<DataSectionKey, () => Promise<void>> = {
     await db.execute(sql`TRUNCATE ${scanStats}`);
   },
   restorableDeletes: purgeAllDeletedItemsNow,
+  matchValidation: clearMatchValidations,
 };
 
 export function isDataSectionBeingCleared(key: DataSectionKey): boolean {

@@ -151,8 +151,8 @@ function explainScanBin(
     fieldDefinitions,
     binSet?.autoAssignField
       ? undefined
-      : (bin) =>
-          countCopiesInBin(context.binContents, bin, card, fieldDefinitions),
+      : (bin, copiesBy) =>
+          countCopiesInBin(context.binContents, bin, card, fieldDefinitions, copiesBy),
     (bin) => context.countCardsInBin(bin.binNumber),
     isBinConfigFull,
   );

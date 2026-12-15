@@ -107,3 +107,23 @@ export const SCAN_RULE_FIELDS: ConditionField[] = [
   SCAN_RULE_LANGUAGE_FIELD,
   ...SCAN_RULE_COLLECTION_COPY_FIELDS,
 ];
+
+export const SCAN_RULE_BIN_COPIES_FIELD_PREFIX = "binCopies:";
+export const SCAN_RULE_BIN_COPIES_KEY = "binCopies";
+export const SCAN_RULE_BIN_COPIES_OPERATORS: {
+  value: ConditionOperator;
+  label: string;
+}[] = [
+  ...SCAN_RULE_NUMERIC_OPERATORS,
+  { value: "equals", label: "equals" },
+  { value: "not_equals", label: "does not equal" },
+];
+export const DEFAULT_BIN_COPY_RULE_FIELD_LABELS = {
+  copies: "Copies in bin",
+  samePrinting: "same printing",
+  sameName: "same name",
+  sameField: (fieldLabel: string) => `same ${fieldLabel}`,
+  printing: "Copies in bin with same printing",
+  name: "Copies in bin with same name",
+  field: (fieldLabel: string) => `Copies in bin with same ${fieldLabel}`,
+};

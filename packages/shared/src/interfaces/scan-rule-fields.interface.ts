@@ -36,3 +36,15 @@ export interface ScanRuleFieldLabels {
   collectionPrintingCopies?: string;
   collectionNameCopies?: string;
 }
+
+export interface BinCopyRuleFieldLabels {
+  copies: string;
+  printing: string;
+  name: string;
+  field: (fieldLabel: string) => string;
+  samePrinting: string;
+  sameName: string;
+  sameField: (fieldLabel: string) => string;
+}
+
+export type BinCopyCounts = Record<string, number | null>;

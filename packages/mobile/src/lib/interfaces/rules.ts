@@ -133,6 +133,7 @@ export interface RulesData {
   activeSet: BinSet | undefined;
   bins: BinConfig[];
   fieldDefinitions: FieldMeta[];
+  binFieldDefinitions: FieldMeta[];
   freeformOptions: boolean;
   isPending: boolean;
   isError: boolean;
@@ -140,7 +141,7 @@ export interface RulesData {
   isRefetching: boolean;
 }
 
-export type ConditionSheetStep = "field" | "details";
+export type ConditionSheetStep = "field" | "fieldGroup" | "details";
 
 export interface ConditionSheetProps {
   condition: BinCondition | null;

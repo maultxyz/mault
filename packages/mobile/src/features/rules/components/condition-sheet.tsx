@@ -12,6 +12,7 @@ import {
   ruleBuilderFields,
   ruleBuilderOperators,
   ruleDateValue,
+  ruleFieldGroupMembers,
   type BinCondition,
   type ConditionOperator,
   type FieldMeta,
@@ -93,6 +94,11 @@ export function ConditionSheet({
     !!draft && meta?.type === "date" && needsValue(draft.operator) && ruleDateValue(draft.value) === null;
   const sortedOptions = useMemo(() => (options ? [...options].sort((a, b) => a.label.localeCompare(b.label)) : []), [options]);
   const values = draft && Array.isArray(draft.value) ? draft.value : [];
+  const fieldGroup = meta?.ruleFieldGroup;
+  const fieldGroupMembers = useMemo(
+    () => (draft ? ruleFieldGroupMembers(fieldDefinitions, draft.field) : []),
+    [draft, fieldDefinitions],
+  );
 
   const chooseField = (field: string) => {
     if (!draft) return;
@@ -214,7 +220,14 @@ export function ConditionSheet({
     );
   };
 
-  const title = step === "field" ? t("rules.chooseField") : isNew ? t("rules.newCondition") : t("rules.editCondition");
+  const title =
+    step === "field"
+      ? t("rules.chooseField")
+      : step === "fieldGroup" && fieldGroup
+        ? t(`rules.scanRuleFields.${fieldGroup.key}ByLabel`)
+        : isNew
+          ? t("rules.newCondition")
+          : t("rules.editCondition");
 
   return (
     <Sheet
@@ -224,7 +237,7 @@ export function ConditionSheet({
       maxHeightRatio={CONDITION_SHEET_MAX_HEIGHT_RATIO}
       scrollable={false}
       footer={
-        step === "field" && !isNew ? (
+        step === "fieldGroup" || (step === "field" && !isNew) ? (
           <Button variant="secondary" label={t("common.back")} onPress={() => setStep("details")} />
         ) : undefined
       }
@@ -264,6 +277,20 @@ export function ConditionSheet({
             ) : null}
           </ScrollView>
         </View>
+      ) : step === "fieldGroup" && draft ? (
+        <ScrollView keyboardShouldPersistTaps="handled">
+          {fieldGroupMembers.map((member) => (
+            <ListRow
+              key={member.field}
+              title={member.ruleFieldGroup?.optionLabel ?? member.label}
+              selected={draft.field === member.field}
+              onPress={() => {
+                setDraft({ ...draft, field: member.field });
+                setStep("details");
+              }}
+            />
+          ))}
+        </ScrollView>
       ) : draft ? (
         <>
           <ScrollView
@@ -272,7 +299,18 @@ export function ConditionSheet({
             contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, gap: SPACING.lg, paddingBottom: SPACING.lg }}
           >
             <View style={{ marginHorizontal: -SCREEN_GUTTER }}>
-              <ListRow title={t("rules.field")} value={meta?.label ?? draft.field} onPress={() => setStep("field")} />
+              <ListRow
+                title={t("rules.field")}
+                value={fieldGroup?.label ?? meta?.label ?? draft.field}
+                onPress={() => setStep("field")}
+              />
+              {fieldGroup ? (
+                <ListRow
+                  title={t(`rules.scanRuleFields.${fieldGroup.key}ByLabel`)}
+                  value={fieldGroup.optionLabel}
+                  onPress={() => setStep("fieldGroup")}
+                />
+              ) : null}
             </View>
             {meta?.isDeprecated ? (
               <AppText size="sm" tone="secondary">

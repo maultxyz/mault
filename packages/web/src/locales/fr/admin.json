@@ -842,6 +842,12 @@
         "description": "Conserve les éléments supprimés pendant une semaine pour que l'équipe puisse les restaurer. Désactivé, les éléments supprimés sont effacés définitivement environ 30 secondes après leur suppression.",
         "clear": "Effacer les éléments supprimés maintenant",
         "clearConfirm": "Tout ce qui a été supprimé la semaine dernière est effacé définitivement et ne peut plus être restauré. Cette action est irréversible."
+      },
+      "matchValidation": {
+        "label": "Validation des correspondances",
+        "description": "Permet aux utilisateurs connectés de vérifier si les scans ont été associés à la bonne carte, et conserve leurs réponses pour améliorer la reconnaissance. Désactivée, la page de validation et son bouton dans la barre du haut sont masqués et aucune nouvelle réponse n'est enregistrée.",
+        "clear": "Supprimer les validations enregistrées",
+        "clearConfirm": "Toutes les validations enregistrées sont supprimées, ainsi que les photos de scans conservées uniquement pour elles. Cette action est irréversible."
       }
     }
   },
@@ -1114,7 +1120,7 @@
       },
       "collectionCopyRules": {
         "name": "Règles d’exemplaires dans la collection",
-        "description": "Ajoute aux règles de tri des conditions sur le nombre d’exemplaires d’une carte déjà présents dans la collection (même impression ou même nom), pour envoyer les exemplaires en trop dans un autre bac. Fonctionne sur le web, dans l’application mobile et sur les hôtes Raspberry Pi."
+        "description": "Ajoute aux règles de tri des conditions sur le nombre d’exemplaires d’une carte dans la collection, en comptant la carte scannée (même impression ou même nom). Ainsi « au plus 4 » garde quatre exemplaires et envoie les autres dans un autre bac. Fonctionne sur le web, dans l’application mobile et sur les hôtes Raspberry Pi."
       },
       "collectorNumberRules": {
         "name": "Règles de numéro de collection pour tous les jeux",
@@ -1299,6 +1305,10 @@
       "exportSellPrices": {
         "name": "Prix de vente dans les exports marketplace",
         "description": "Les exports CSV TCGplayer, TCG Quick Ship, Sort Swift et TCG Powertools indiquent chaque carte à son prix de vente, pour les organisations Achat et vente dont la source de prix utilise la même devise que le format (USD pour TCGplayer, Quick Ship et Sort Swift, EUR pour Powertools). Généré sur le serveur, donc valable sur le web, le web mobile et l’app mobile. Fonctionnalité de plan businessTools."
+      },
+      "binCopyRules": {
+        "name": "Limites d’exemplaires par bac en règles",
+        "description": "Les règles gagnent des conditions Exemplaires dans le bac avec la même impression, le même nom ou la même valeur d’un champ de carte, comptées en incluant la carte scannée. Une carte qui n’en remplit pas une va dans le bac suivant qui correspond ou dans le bac fourre-tout. Ouvrir un bac transforme son ancienne limite d’exemplaires N en « est inférieur à N+1 », enregistrée avec le bac ; les bacs avec un bac de débordement gardent l’ancienne limite. Web, web mobile, l’app mobile et l’hôte Pi. Les anciennes versions de l’app ne trient jamais de cartes vers un bac enregistré avec ces conditions."
       }
     }
   },

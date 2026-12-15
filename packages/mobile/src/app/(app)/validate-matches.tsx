@@ -8,6 +8,7 @@ import { OptionSheet } from "@/components/ui/option-sheet";
 import { PageHeader } from "@/components/ui/page-header";
 import { TabStrip } from "@/components/ui/tab-strip";
 import { matchValidationProgressQueryOptions } from "@/features/match-validations/api/match-validations";
+import { useMatchValidationsEnabled } from "@/features/match-validations/api/use-match-validations-enabled";
 import { MatchValidationGuideSheet } from "@/features/match-validations/components/match-validation-guide-sheet";
 import { MatchValidationQueue } from "@/features/match-validations/components/match-validation-queue";
 import { MatchValidationScanList } from "@/features/match-validations/components/match-validation-scan-list";
@@ -15,14 +16,13 @@ import { useTheme } from "@/hooks/use-theme";
 import {
   MATCH_VALIDATION_ALL_GAMES,
   MATCH_VALIDATION_VIEWS,
-  MATCH_VALIDATIONS_ENABLED,
 } from "@/lib/constants/match-validations";
 import { MATCH_VALIDATION_GUIDE_SEEN_KEY } from "@/lib/constants/storage-keys";
 import type { MatchValidationView } from "@/lib/interfaces/match-validations";
 import { readKv, writeKv } from "@/lib/storage/kv";
 
 export default function ValidateMatchesScreen() {
-  return MATCH_VALIDATIONS_ENABLED ? <ValidateMatchesContent /> : <Redirect href="/" />;
+  return useMatchValidationsEnabled() ? <ValidateMatchesContent /> : <Redirect href="/" />;
 }
 
 function ValidateMatchesContent() {

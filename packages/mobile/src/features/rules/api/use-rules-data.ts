@@ -14,6 +14,7 @@ import { configsFromSet } from "@/features/scanner/lib/bin-routing";
 import { useSorter } from "@/features/sorter/api/use-sorter";
 import { useActiveOrgId } from "@/hooks/use-org";
 import type { RulesData } from "@/lib/interfaces/rules";
+import { useWithBinCopyRuleFields } from "@/features/rules/api/use-bin-copy-rule-fields";
 import { useWithCollectionCopyRuleFields } from "@/features/rules/api/use-collection-copy-rule-fields";
 import { useWithCardLanguageRuleField } from "@/features/rules/api/use-card-language-rule-field";
 import { useCollectorNumberRulesEnabled } from "@/features/rules/api/use-collector-number-rules-enabled";
@@ -64,6 +65,11 @@ export function useRulesData(): RulesData {
       withCollectionCopyRuleFields,
     ],
   );
+  const withBinCopyRuleFields = useWithBinCopyRuleFields();
+  const binFieldDefinitions = useMemo(
+    () => withBinCopyRuleFields(fieldDefinitions),
+    [fieldDefinitions, withBinCopyRuleFields],
+  );
   const freeformOptions = !!collection?.lang && collection.lang !== "en";
 
   return {
@@ -73,6 +79,7 @@ export function useRulesData(): RulesData {
     activeSet,
     bins,
     fieldDefinitions,
+    binFieldDefinitions,
     freeformOptions,
     isPending: collections.isPending || binSets.isPending,
     isError: collections.isError || binSets.isError,

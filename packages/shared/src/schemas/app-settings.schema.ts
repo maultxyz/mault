@@ -26,6 +26,7 @@ export const dataSectionsSchema = z.object({
   priceHistory: z.boolean(),
   scanStats: z.boolean(),
   restorableDeletes: z.boolean(),
+  matchValidation: z.boolean(),
 });
 
 export const visionWorkLocationsSchema = z.object({

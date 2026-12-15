@@ -1807,6 +1807,15 @@
     "scanRuleFields": {
       "collectionPrintingCopies": "Kopien in der Sammlung (gleicher Druck)",
       "collectionNameCopies": "Kopien in der Sammlung (gleicher Name)",
+      "binPrintingCopies": "Kopien im Behälter mit gleichem Druck",
+      "binNameCopies": "Kopien im Behälter mit gleichem Namen",
+      "binFieldCopies": "Kopien im Behälter mit gleichem Wert für {{field}}",
+      "binCopies": "Kopien im Behälter",
+      "binCopiesWith": "mit",
+      "binCopiesByLabel": "Kopien zählen mit",
+      "binCopiesSamePrinting": "gleichem Druck",
+      "binCopiesSameName": "gleichem Namen",
+      "binCopiesSameField": "gleichem Wert für {{field}}",
       "language": "Sprache"
     },
     "languageNeedsEveryLanguage": "Aktiviere in den Einstellungen dieser Sammlung Karten in allen Sprachen erkennen, um nach Sprache zu sortieren.",

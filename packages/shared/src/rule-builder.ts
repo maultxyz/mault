@@ -6,6 +6,7 @@ import {
 } from "./constants/rule-builder.constant";
 import { SCAN_RULE_PRICE_CURRENCY_BY_FIELD } from "./constants/scan-rule-fields.constant";
 import { offeredRuleFields } from "./game-field-definitions";
+import { isBinCopyRuleField } from "./bin-copy-rules";
 import { COUNT_OPERATORS, MULTI_VALUE_OPERATORS } from "./constants/sort-bins.constant";
 import { isOverflowTarget, isOverrideBin, sortOverrideBins } from "./evaluate-bin";
 import type {
@@ -107,6 +108,7 @@ function rankOf(operators: ConditionOperator[], operator: ConditionOperator): nu
 }
 
 export function defaultRuleOperator(fieldMeta: FieldMeta): ConditionOperator {
+  if (isBinCopyRuleField(fieldMeta.field)) return "lt";
   const commonOperators = RULE_BUILDER_COMMON_OPERATORS_BY_FIELD_TYPE[fieldMeta.type];
   return (
     commonOperators.find((operator) => fieldMeta.operators.some((available) => available.value === operator)) ??

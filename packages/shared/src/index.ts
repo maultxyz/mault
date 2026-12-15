@@ -429,6 +429,7 @@ export * from "./scan-foil-nudge";
 export * from "./interfaces/scan-foil-nudge.interface";
 export * from "./scan-card";
 export * from "./collection-copy-counts";
+export * from "./bin-copy-rules";
 export * from "./scan-plan";
 export * from "./scan-gift-reveal";
 export * from "./scan-gift-wrap-store";

@@ -42,7 +42,7 @@ import {
   getCatchAllBin,
   getChaosBins,
   getRepackPackBins,
-  hasMaxCopiesBins,
+  tracksBinCopies,
   getOrderSortProgress,
   isOrderSortMode,
   tracksScanBinContents,
@@ -593,7 +593,7 @@ export function ScannedCardsProvider({
       startsStorageBatch: (binNumber) =>
         storageBatchStartBinsRef.current.has(binNumber),
       collectionCopies: (card) =>
-        collectionCopiesRef.current?.countsFor(card) ?? null,
+        collectionCopiesRef.current?.countsWithNewCopy(card) ?? null,
     }),
     [countCardsLocally, isBinFullLocally, binRoomLocally],
   );
@@ -649,7 +649,7 @@ export function ScannedCardsProvider({
         ...scanRoutingContext(),
         configs: rawBinConfigsRef.current,
         collectionCopies: (card) =>
-          collectionCopiesRef.current?.otherCopiesOf(card) ?? null,
+          collectionCopiesRef.current?.countsFor(card) ?? null,
       });
       return target.autoAssignTarget
         ? { ...target, bin: applyAutoAssign(target.autoAssignTarget) }
@@ -672,7 +672,7 @@ export function ScannedCardsProvider({
     () =>
       tracksScanBinContents(
         selectedSetRef.current,
-        hasMaxCopiesBins(binConfigsRef.current),
+        tracksBinCopies(binConfigsRef.current),
       ),
     [],
   );
@@ -789,7 +789,7 @@ export function ScannedCardsProvider({
 
   const needsBinContents = tracksScanBinContents(
     selectedSet,
-    hasMaxCopiesBins(binConfigs),
+    tracksBinCopies(binConfigs),
   );
   const binContentsWindowsKey = JSON.stringify(
     binConfigs

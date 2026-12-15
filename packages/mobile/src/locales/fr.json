@@ -1807,6 +1807,15 @@
     "scanRuleFields": {
       "collectionPrintingCopies": "Exemplaires dans la collection (même impression)",
       "collectionNameCopies": "Exemplaires dans la collection (même nom)",
+      "binPrintingCopies": "Exemplaires dans le bac avec la même impression",
+      "binNameCopies": "Exemplaires dans le bac avec le même nom",
+      "binFieldCopies": "Exemplaires dans le bac avec la même valeur de {{field}}",
+      "binCopies": "Exemplaires dans le bac",
+      "binCopiesWith": "avec",
+      "binCopiesByLabel": "Compter les exemplaires avec",
+      "binCopiesSamePrinting": "la même impression",
+      "binCopiesSameName": "le même nom",
+      "binCopiesSameField": "la même valeur de {{field}}",
       "language": "Langue"
     },
     "languageNeedsEveryLanguage": "Activez Reconnaître les cartes dans toutes les langues dans les paramètres de cette collection pour trier par langue.",

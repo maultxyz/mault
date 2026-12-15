@@ -28,6 +28,7 @@ import {
 import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { RuleGroupEditor } from "@/features/bins/components/rule-group-editor";
+import { CardOnlyRuleFields } from "@/features/bins/api/rule-field-scope";
 import {
   repackConfigSchema,
   type RepackConfigFormValues,
@@ -137,7 +138,7 @@ export function RepackPanel() {
   if (!effectiveMode.isRepackMode) return null;
 
   return (
-    <>
+    <CardOnlyRuleFields>
       <form
         id="repack-form"
         onSubmit={form.handleSubmit(handleSave)}
@@ -407,6 +408,6 @@ export function RepackPanel() {
         saveButtonDataTour="repack-save"
       />
       <UnsavedChangesGuard isDirty={form.formState.isDirty} />
-    </>
+    </CardOnlyRuleFields>
   );
 }

@@ -19,6 +19,7 @@ export const DATA_SECTION_KEYS = [
   "priceHistory",
   "scanStats",
   "restorableDeletes",
+  "matchValidation",
 ] as const;
 export const DEFAULT_DATA_SECTIONS: DataSections = {
   scanPhotos: true,
@@ -27,6 +28,7 @@ export const DEFAULT_DATA_SECTIONS: DataSections = {
   priceHistory: true,
   scanStats: true,
   restorableDeletes: true,
+  matchValidation: true,
 };
 export const VISION_WORK_LOCATIONS = ["client", "server"] as const;
 export const VISION_WORK_KINDS = ["embedding", "ocr"] as const;

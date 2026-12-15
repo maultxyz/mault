@@ -42,6 +42,7 @@ import type {
 import { isRuleGroup } from "./interfaces/sort-bins.interface";
 import type { PlayingCard } from "./interfaces/card.interface";
 import { cardPriceFor } from "./price-source";
+import { isBinCopyRuleField } from "./bin-copy-rules";
 import {
   CARD_LANGUAGES,
   LANGUAGE_LABELS,
@@ -70,7 +71,7 @@ export function isScanRuleField(
 ): boolean {
   const meta = fieldDefinitions.find((f) => f.field === field);
   return (
-    SCAN_RULE_FIELDS.includes(field) &&
+    (SCAN_RULE_FIELDS.includes(field) || isBinCopyRuleField(field)) &&
     !!meta?.path.startsWith(`${SCAN_RULE_ROOT}.`)
   );
 }
