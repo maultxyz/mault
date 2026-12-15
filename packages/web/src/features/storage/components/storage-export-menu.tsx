@@ -8,11 +8,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  allExportAdapters,
   downloadStorageLocationCsv,
-  supportsGame,
   type ExportAdapter,
 } from "@/features/cards/lib/export";
+import { useExportAdapters } from "@/features/csv-export-templates/api/use-export-adapters";
+import { ExportFormatMenuItems } from "@/features/csv-export-templates/components/export-format-menu-items";
 import { storageLocationExportSummaryQueryOptions } from "@/features/storage/api/storage-locations";
 import { useMarkStorageCardsDownloaded } from "@/features/storage/api/use-mark-storage-cards-downloaded";
 import type { StorageExportMenuProps } from "@/lib/interfaces/storage";
@@ -35,13 +35,8 @@ export function StorageExportMenu({ location }: StorageExportMenuProps) {
   const markCardsDownloaded = useMarkStorageCardsDownloaded(location.guid);
   const [exporting, setExporting] = useState(false);
 
-  const adapters = useMemo(
-    () =>
-      allExportAdapters.filter((adapter) =>
-        (summary?.gameKeys ?? []).every((key) => supportsGame(adapter, key ?? undefined)),
-      ),
-    [summary?.gameKeys],
-  );
+  const exportGameKeys = useMemo(() => summary?.gameKeys ?? [], [summary?.gameKeys]);
+  const adapters = useExportAdapters(exportGameKeys);
 
   const handleExport = async (adapter: ExportAdapter) => {
     if (!summary) return;
@@ -87,14 +82,7 @@ export function StorageExportMenu({ location }: StorageExportMenuProps) {
         </DropdownMenuCheckboxItem>
         <DropdownMenuSeparator />
         {summary ? (
-          adapters.map((adapter) => (
-            <DropdownMenuItem
-              key={adapter.key}
-              onClick={() => handleExport(adapter)}
-            >
-              {adapter.label}
-            </DropdownMenuItem>
-          ))
+          <ExportFormatMenuItems adapters={adapters} onSelect={(adapter) => void handleExport(adapter)} />
         ) : (
           <DropdownMenuItem disabled>{t("export.loading")}</DropdownMenuItem>
         )}

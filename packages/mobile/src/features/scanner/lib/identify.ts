@@ -8,6 +8,8 @@ import {
   detectPrintedFoilMarkerRgba,
   PRINTED_FOIL_MARKER_BANDS_BY_GAME_KEY,
   dewarpRgba,
+  FULL_RESOLUTION_SCAN_PHOTO_JPEG_QUALITY,
+  fullResolutionScanPhoto,
   getDefaultCardDewarpContour,
   identifyScanImage,
   identifyScanWithConsensus,
@@ -184,6 +186,10 @@ async function attemptOnce(
     orientation: pick.orientation,
     embedding: pick.embedding,
     pixels: pick.pixels,
+    fullResolutionPixels:
+      options.savesFullResolutionPhoto && cardContour
+        ? fullResolutionScanPhoto(frame.pixels, cardContour, pick.orientation)
+        : null,
     search: pick.result.diagnostics ?? null,
     topDistance:
       pick.result.data?.[0]?.distance ?? pick.result.nearestDistance ?? null,
@@ -214,12 +220,17 @@ async function toOutcome(
   attempts: ScanAttempt[],
   matchesNeeded: number,
 ): Promise<IdentifyOutcome> {
-  const capturedImageUrl = attempt.pixels
+  const capturedImageUrl = attempt.fullResolutionPixels
     ? await encodeJpegDataUrl(
-        attempt.pixels,
-        CAPTURED_IMAGE_JPEG_QUALITY,
+        attempt.fullResolutionPixels,
+        Math.round(FULL_RESOLUTION_SCAN_PHOTO_JPEG_QUALITY * 100),
       ).catch(() => null)
-    : null;
+    : attempt.pixels
+      ? await encodeJpegDataUrl(
+          attempt.pixels,
+          CAPTURED_IMAGE_JPEG_QUALITY,
+        ).catch(() => null)
+      : null;
   return {
     card: attempt.card,
     alternativeMatches: attempt.card ? attempt.alternativeMatches : [],

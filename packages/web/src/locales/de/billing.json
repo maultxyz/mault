@@ -37,7 +37,9 @@
       "apiAccess": "API-Zugriff",
       "businessTools": "Ankauf und Verkauf",
       "reviewAutoCheck": "Automatische Prüfung",
-      "longShareLinks": "Ansichtslinks bis 30 Tage"
+      "longShareLinks": "Ansichtslinks bis 30 Tage",
+      "fullResolutionScanPhotos": "Scanfotos in voller Auflösung",
+      "customCsvExports": "Eigene CSV-Exporte"
     },
     "unlimited": "Unbegrenzt",
     "included": "Enthalten",

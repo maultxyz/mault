@@ -45,3 +45,7 @@ export interface TradeLookingForUpdate {
   isSaving: boolean;
   removeMatchedCards: () => void;
 }
+
+export interface LookingForSettingsSectionsProps {
+  draft: LookingForListDraft;
+}

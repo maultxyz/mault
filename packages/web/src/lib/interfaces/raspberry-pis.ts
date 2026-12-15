@@ -6,6 +6,7 @@ import type {
   PiLinkLocalCalibrationContext,
   PiLinkLocalStatusResponse,
   MachineStatus,
+  PiScanResumeBody,
   PiScanSessionSettingsBody,
   PiScanSessionStartBody,
   PiSetupConfigFileInput,
@@ -90,7 +91,7 @@ export type RaspberryPiScanRequest =
   | { kind: "start"; body: PiScanSessionStartBody }
   | { kind: "settings"; body: PiScanSessionSettingsBody }
   | { kind: "stop" }
-  | { kind: "action"; action: PiHostScanAction };
+  | { kind: "action"; action: PiHostScanAction; body?: PiScanResumeBody };
 
 export interface RaspberryPiCamera {
   frame: string | null;

@@ -72,6 +72,10 @@ export interface PiScanRunContext extends PiScanSorterConfiguration {
   feedRetryCount: number;
   pipelinedFeed: boolean;
   ledBrightness: number | null;
+  sorterLedControls?: boolean;
+  lightsLedsWhileScanning?: boolean;
+  savesFullResolutionScanPhotos?: boolean;
+  secondAttempt?: import("@magic-vault/shared").ScanSecondAttemptSettings | null;
   checkBothOrientations: boolean;
   flipCamera: boolean;
   matchesNeeded: number;
@@ -115,8 +119,11 @@ export interface PiScanLive {
   soundEvents: { id: string; clipGuid: string; at: number }[];
   nudgeLimits: FoilNudgeFirmwareLimits | null;
   ledsOn: boolean;
+  ledManualOverride: boolean | null;
   pendingLedEvent: LedRuleEvent | null;
   nudgeCalibration: ServoCalibration | null;
+  secondAttemptHold: import("@magic-vault/shared").PiScanSecondAttemptHold | null;
+  secondAttemptChoice: import("@magic-vault/shared").PiScanResumeBody["secondAttempt"] | null;
   phase: PiScanSessionPhase;
   orgId: string;
   userId: string;
@@ -151,6 +158,7 @@ export interface PiScanLive {
 
 export interface PiScanFrameMatch {
   image: Buffer;
+  fullResolutionPhoto?: Buffer | null;
   orientation: "upright" | "rotated";
   result: CardMatchSearchResult;
   resolved: ResolvedCardSearchMatches;
@@ -270,6 +278,10 @@ export interface PiScanWorkflowPorts {
   matched(outcome: PiScanIdentification): Promise<void>;
   unmatched(outcome: PiScanIdentification): Promise<void>;
   holdDuplicate(): void;
+  holdForSecondAttempt(
+    outcome: PiScanIdentification,
+    reason: import("@magic-vault/shared").ScanSecondAttemptReason,
+  ): Promise<import("@magic-vault/shared").ScanSecondAttemptChoice>;
   checkpoint(): Promise<boolean>;
 }
 

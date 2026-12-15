@@ -23,4 +23,5 @@ export const DELETED_ITEM_TYPES = [
   "accuracyCheck",
   "shopCatalog",
   "importTemplate",
+  "csvExportTemplate",
 ] as const;

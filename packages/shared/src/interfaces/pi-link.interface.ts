@@ -76,6 +76,7 @@ export interface PiHostScanControls {
   canResume: boolean;
   canStop: boolean;
   canEmergencyStop: boolean;
+  secondAttemptHold: import("./pi-scan.interface").PiScanSecondAttemptHold | null;
 }
 
 export interface PiLinkPairingCreated {

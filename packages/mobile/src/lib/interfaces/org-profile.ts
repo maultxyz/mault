@@ -93,3 +93,7 @@ export interface ReorderButtonsProps {
   onMoveDown: () => void;
   onRemove: () => void;
 }
+
+export interface OrgProfileSettingsSectionsProps {
+  draft: OrgProfileDraft;
+}

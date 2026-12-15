@@ -54,6 +54,7 @@ import { useCameraChoice } from "@/features/scanner/api/use-camera-choice";
 import { useCameraTorch } from "@/features/scanner/api/use-camera-torch";
 import { TorchBrightness } from "@/features/scanner/components/torch-brightness";
 import { TorchToggle } from "@/features/scanner/components/torch-toggle";
+import { SorterLedToggle } from "@/features/scanner/components/sorter-led-toggle";
 import { useScanSession } from "@/features/scanner/api/use-scan-session";
 import { useScanPile } from "@/features/scanner/api/use-scan-pile";
 import { openCatalogCard } from "@/features/search/lib/open-catalog-card";
@@ -95,6 +96,7 @@ import {
   LIVE_DETECTION_PAUSED_PHASES,
   NOT_FOIL_OPTION_VALUE,
   PAUSE_TONES,
+  SECOND_ATTEMPT_PAUSE_REASON_VALUES,
   RUNNING_PHASES,
   SCAN_REMOVAL_NOTICE_TONES,
   SORTER_MOVING_PHASES,
@@ -711,6 +713,14 @@ export default function ScanScreen() {
             onAction: confirmMarkFullBinsEmpty,
           }
         : {})}
+      {...(SECOND_ATTEMPT_PAUSE_REASON_VALUES.includes(session.pauseReason)
+        ? {
+            actionLabel: t("scan.secondAttempt.tryAgain"),
+            onAction: session.tryScanAgain,
+            secondaryActionLabel: t("scan.secondAttempt.sortAnyway"),
+            onSecondaryAction: session.resume,
+          }
+        : {})}
     />
   ) : null;
   const notices: CameraNoticeStackItem[] = [
@@ -992,6 +1002,7 @@ export default function ScanScreen() {
             />
           </View>
           <TorchToggle torch={torch} />
+          <SorterLedToggle leds={session.leds} />
           <IconButton
             icon="more"
             variant="camera"

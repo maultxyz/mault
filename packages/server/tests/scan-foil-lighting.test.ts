@@ -169,6 +169,26 @@ test("averaging two passes keeps matching frames and falls back to the later fra
   assert.equal(averageFoilLightingImages({ firstHalf: dark }, { firstHalf: small }).firstHalf, small);
 });
 
+test("averaging keeps the size of browser ImageData, whose dimensions are prototype getters", () => {
+  class GetterImage implements RgbaImage {
+    constructor(private readonly source: RgbaImage) {}
+    get width() {
+      return this.source.width;
+    }
+    get height() {
+      return this.source.height;
+    }
+    get data() {
+      return this.source.data;
+    }
+  }
+  const dark = new GetterImage(image(() => [40, 40, 40]));
+  const bright = new GetterImage(image(() => [200, 200, 200]));
+  const averaged = averageFoilLightingImages({ firstHalf: dark }, { firstHalf: bright }).firstHalf!;
+  assert.equal(averaged.width, WIDTH);
+  assert.equal(averaged.height, HEIGHT);
+});
+
 test("the lighting check gives up and still ends the effect when a pattern is not confirmed", async () => {
   const { input, commands } = fixture([printedCard(0.8), printedCard(0.8)]);
   input.sendCommand = async (command) => {

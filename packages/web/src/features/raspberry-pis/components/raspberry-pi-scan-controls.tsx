@@ -11,6 +11,7 @@ import {
   IconPlayerStop,
   IconPlayerTrackNext,
 } from "@tabler/icons-react";
+import { SecondAttemptActions } from "@/features/scanner/components/second-attempt-actions";
 import { useTranslation } from "react-i18next";
 
 export function RaspberryPiScanControls({ host, onStartRun }: RaspberryPiScanControlsProps) {
@@ -54,16 +55,28 @@ export function RaspberryPiScanControls({ host, onStartRun }: RaspberryPiScanCon
             {t("raspberryPis.pause")}
           </Button>
         )}
-        {controls.canResume && (
-          <Button
-            type="button"
-            variant="outline"
+        {controls.secondAttemptHold ? (
+          <SecondAttemptActions
             disabled={isBusy}
-            onClick={() => scan.mutate({ kind: "action", action: "resume" })}
-          >
-            <IconPlayerPlay />
-            {t("raspberryPis.resume")}
-          </Button>
+            onTryAgain={() =>
+              scan.mutate({ kind: "action", action: "resume", body: { secondAttempt: "tryAgain" } })
+            }
+            onSortAnyway={() =>
+              scan.mutate({ kind: "action", action: "resume", body: { secondAttempt: "sortAnyway" } })
+            }
+          />
+        ) : (
+          controls.canResume && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isBusy}
+              onClick={() => scan.mutate({ kind: "action", action: "resume" })}
+            >
+              <IconPlayerPlay />
+              {t("raspberryPis.resume")}
+            </Button>
+          )
         )}
         {controls.canPause && scanState && !scanState.autoFeed && (
           <Button

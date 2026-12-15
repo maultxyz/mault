@@ -23,9 +23,14 @@
     "business": "Achat & vente",
     "raspberryPis": "Raspberry Pi",
     "profile": "Page de profil",
-    "ledRules": "Règles LED",
+    "soundsAndLights": "Sons et lumières",
     "lookingFor": "Recherché",
-    "marketplaces": "Places de marché"
+    "marketplaces": "Places de marché",
+    "preferences": "Préférences",
+    "members": "Membres",
+    "publicPage": "Page publique",
+    "sorter": "Trieuse",
+    "exports": "Exports CSV"
   },
   "organizations": {
     "heading": "Organisations"
@@ -79,6 +84,16 @@
     "lightingToggleDescription": "Nécessite un trieur avec une bande LED et le firmware 2.15.0 ou plus récent. Chaque moitié de la bande éclaire la carte tour à tour pendant qu'elle reste immobile. L'étoile ou le point foil imprimé décide de la finition quand le scanner peut le lire ; sinon une carte dont les couleurs changent comme un foil est enregistrée en foil, et une carte incertaine est vérifiée une seconde fois puis marquée à vérifier. Seules les impressions qui existent dans les deux finitions sont vérifiées. Cette option ne peut pas être utilisée en même temps que le mouvement de la carte. Ajoute environ une seconde par carte.",
     "badge": "Aperçu"
   },
+  "sorterLeds": {
+    "heading": "Éclairage du trieur",
+    "description": "Éclaire la carte avec la bande LED du trieur pendant un scan. Quand vous lancez le scan, l'éclairage s'allume une demi-seconde avant la première carte, pour laisser la caméra s'adapter. La luminosité de chaque trieur se règle lors de l'étalonnage de sa caméra.",
+    "toggleLabel": "Utiliser l'éclairage du trieur pendant le scan"
+  },
+  "fullResolutionScanPhotos": {
+    "heading": "Photos de scan haute qualité",
+    "description": "Enregistre la photo de chaque carte à la pleine résolution de la caméra, découpée le long des bords de la carte, au lieu de la petite image carrée utilisée pour la reconnaissance. Pratique pour les photos d'annonce. Les photos prennent plus de stockage et chaque scan prend un peu plus de temps.",
+    "toggleLabel": "Enregistrer les photos de scan en pleine résolution"
+  },
   "draft": {
     "saved": "Paramètres enregistrés.",
     "saveFailed": "Impossible d'enregistrer tes paramètres. Réessaie."
@@ -98,6 +113,12 @@
     "seconds_one": "{{count}} seconde",
     "seconds_other": "{{count}} secondes"
   },
+  "secondAttempt": {
+    "heading": "Scans incertains",
+    "description": "Avec une trieuse automatique, s'arrêter avant de trier une carte dont le scan est incertain. La carte reste dans le module 1 : vous pouvez la redresser et réessayer, ou la trier quand même.",
+    "unidentifiedLabel": "Mettre en pause sur les cartes non identifiées",
+    "ambiguousLabel": "Mettre en pause sur les correspondances incertaines"
+  },
   "deployPause": {
     "heading": "Mises à jour",
     "description": "Pendant une mise à jour de Mault, les trieuses en cours de scan sont mises en pause et une invite en explique la raison, pour qu'aucune carte ne soit perdue si un enregistrement échoue pendant la mise à jour. Vous pouvez reprendre immédiatement depuis l'invite.",
@@ -107,6 +128,11 @@
     "heading": "Classement",
     "description": "Chaque organisation est classée selon le nombre de cartes scannées dans le classement des statistiques et dans le bot Discord. Les organisations qui ne l'activent pas apparaissent anonymement.",
     "toggleLabel": "Afficher le nom de mon organisation dans le classement"
+  },
+  "scanImageWatermark": {
+    "heading": "Téléchargement des photos de scan",
+    "description": "Les photos de scan téléchargées reçoivent une bande Mault en bas. Désactivez-la pour télécharger la photo telle qu'elle a été enregistrée, y compris depuis vos liens partagés et pages de boutique.",
+    "toggleLabel": "Ajouter la bande Mault aux photos de scan téléchargées"
   },
   "sectionIntros": {
     "general": "Ta langue, ta couleur d'accent et la disposition du scanner, et si le nom de ton organisation apparaît dans le classement.",
@@ -120,9 +146,16 @@
     "business": "Choisissez ce que les membres peuvent voir et faire.",
     "raspberry-pis": "Associez un trieur Raspberry Pi à cette organisation, puis lancez et arrêtez ses scans depuis cette page.",
     "profile": "Votre page publique sur mault.xyz/@handle avec vos liens, catalogues de boutique et cartes favorites.",
-    "led-rules": "Allume les LED du trieur dans une couleur quand une carte correspond à une règle ou quand un événement survient pendant le scan.",
+    "soundsAndLights": "Joue un son ou allume les LED du trieur quand une carte scannée correspond à une règle ou quand un événement survient pendant le scan.",
     "looking-for": "Les cartes que vous recherchez. Les visiteurs voient cette liste sur vos liens d'échange et vos catalogues boutique.",
-    "marketplaces": "Vois ce que Mault fait sur chaque place de marché où tu vends, et garde le stock aligné pour qu'une carte vendue à un endroit disparaisse des autres."
+    "marketplaces": "Vois ce que Mault fait sur chaque place de marché où tu vends, et garde le stock aligné pour qu'une carte vendue à un endroit disparaisse des autres.",
+    "preferences": "Votre couleur d'accent, la disposition du scanner et la langue.",
+    "organizationRegrouped": "Renommez votre organisation, choisissez ce qu'elle partage hors de l'app, et supprimez-la.",
+    "members": "Voyez qui fait partie de votre organisation, invitez des personnes et choisissez ce que chaque membre peut faire.",
+    "public-page": "Votre page de profil publique, les cartes que vous recherchez, vos domaines et votre photo de boutique, et les invités que vous avez bloqués.",
+    "scanningRegrouped": "Choisissez comment les cartes sont identifiées et photographiées, comment les foils sont vérifiées et ce qui se passe quand un scan doit être corrigé.",
+    "sorter": "L'éclairage et les cartes de contrôle de votre trieuse, la pause pendant les mises à jour de l'app et les Raspberry Pi liés.",
+    "exports": "Crée tes propres modèles d'export CSV : choisis les colonnes, leur ordre et leurs en-têtes, puis choisis le modèle depuis n'importe quel menu d'export."
   },
   "invites": {
     "heading": "Invitations"
@@ -372,6 +405,84 @@
         "removed": "Vendu ou supprimé",
         "held": "Mis de côté"
       }
+    }
+  },
+  "settingsGroups": {
+    "recognition": "Reconnaissance",
+    "photos": "Photos",
+    "foil": "Foil",
+    "corrections": "Corrections",
+    "sessions": "Sessions",
+    "profile": "Page de profil",
+    "lookingFor": "Recherché",
+    "domains": "Domaines et photo de boutique",
+    "guests": "Invités"
+  },
+  "jumpList": {
+    "label": "Sur cette page"
+  },
+  "organizationName": {
+    "heading": "Nom"
+  },
+  "membersPage": {
+    "heading": "Personnes"
+  },
+  "csvExports": {
+    "list": {
+      "heading": "Modèles d'export",
+      "description": "Chaque modèle appartient à un jeu et apparaît dans les menus d'export des collections et des emplacements de ce jeu, sur le web et dans l'application mobile.",
+      "add": "Nouveau modèle",
+      "emptyTitle": "Aucun modèle d'export pour l'instant",
+      "emptyDescription": "Crées-en un pour exporter exactement les colonnes dont ton tableur ou ta boutique a besoin.",
+      "edit": "Modifier {{name}}",
+      "delete": "Supprimer {{name}}",
+      "deleteTitle": "Supprimer ce modèle d'export ?",
+      "deleteDescription": "{{name}} n'apparaîtra plus dans les menus d'export.",
+      "deleteFailed": "Impossible de supprimer le modèle d'export.",
+      "loadFailed": "Impossible de charger tes modèles d'export.",
+      "planLocked": "Les exports CSV personnalisés ne sont pas inclus dans ton forfait. Les modèles déjà créés continuent de fonctionner.",
+      "upgrade": "Voir les forfaits",
+      "moreColumns_one": "et {{count}} de plus",
+      "moreColumns_other": "et {{count}} de plus"
+    },
+    "dialog": {
+      "addTitle": "Nouveau modèle d'export",
+      "editTitle": "Modifier le modèle d'export",
+      "description": "Choisis les colonnes du fichier CSV dans l'ordre où elles doivent apparaître. Laisse un en-tête vide pour utiliser celui affiché.",
+      "name": "Nom",
+      "game": "Jeu",
+      "gameLocked": "Le jeu d'un modèle ne peut pas être modifié.",
+      "columnsHeading": "Colonnes",
+      "columnsDescription": "Chaque ligne est une colonne du fichier, de gauche à droite.",
+      "headerFor": "En-tête pour {{column}}",
+      "moveUp": "Monter {{column}}",
+      "moveDown": "Descendre {{column}}",
+      "remove": "Retirer {{column}}",
+      "addColumn": "Ajouter une colonne",
+      "addColumnPlaceholder": "Choisis une colonne",
+      "columnsFull": "Impossible d'ajouter plus de colonnes",
+      "copyColumnsGroup": "Carte et exemplaire",
+      "fieldColumnsGroup": "Champs de {{game}}",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "saveFailed": "Impossible d'enregistrer le modèle d'export."
+    },
+    "copyColumns": {
+      "quantity": "Quantité",
+      "name": "Nom de la carte",
+      "setCode": "Code de l'extension",
+      "setName": "Nom de l'extension",
+      "collectorNumber": "Numéro de collection",
+      "rarity": "Rareté",
+      "finish": "Finition",
+      "foil": "Foil (True ou False)",
+      "condition": "État",
+      "language": "Langue",
+      "stamp": "Tampon",
+      "price": "Prix du marché (ta source de prix)",
+      "storageLocation": "Emplacement",
+      "binNumber": "Numéro de bac (seulement si les exemplaires ne sont pas regroupés)",
+      "cardId": "ID de la carte"
     }
   }
 }

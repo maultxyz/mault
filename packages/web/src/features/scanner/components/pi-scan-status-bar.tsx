@@ -40,6 +40,8 @@ import {
   IconPlayerPlay,
   IconPlayerStop,
 } from "@tabler/icons-react";
+import { SecondAttemptActions } from "@/features/scanner/components/second-attempt-actions";
+import { secondAttemptHoldText } from "@/features/scanner/lib/second-attempt";
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
@@ -158,10 +160,18 @@ export function PiScanStatusBar() {
   );
   const status = piScanStatusText(t, state);
   const paused = state.phase === "paused";
+  const secondAttemptHold = paused ? (state.secondAttemptHold ?? null) : null;
 
   const onPause = () => {
     void settlePiScanSessionRequest(
       paused ? resumePiScanSession() : pausePiScanSession(),
+      t("piScan.requestFailed"),
+    );
+  };
+
+  const resumeHeldCard = (secondAttempt: "tryAgain" | "sortAnyway") => {
+    void settlePiScanSessionRequest(
+      resumePiScanSession({ secondAttempt }),
       t("piScan.requestFailed"),
     );
   };
@@ -202,6 +212,11 @@ export function PiScanStatusBar() {
         >
           {collection ? `${collection.name} · ${status}` : status}
         </p>
+        {secondAttemptHold && (
+          <p className="truncate text-2xs text-foreground/70">
+            {secondAttemptHoldText(t, secondAttemptHold)}
+          </p>
+        )}
         <p className="text-2xs text-foreground/70">
           {t("piScan.count", { count: state.cardsScanned })}
         </p>
@@ -215,10 +230,18 @@ export function PiScanStatusBar() {
           {t("piScan.openScanner")}
         </Button>
       )}
-      <Button variant="outline" onClick={onPause} disabled={state.stopping}>
-        {paused ? <IconPlayerPlay /> : <IconPlayerPause />}
-        {paused ? t("piScan.resume") : t("piScan.pause")}
-      </Button>
+      {secondAttemptHold ? (
+        <SecondAttemptActions
+          disabled={state.stopping}
+          onTryAgain={() => resumeHeldCard("tryAgain")}
+          onSortAnyway={() => resumeHeldCard("sortAnyway")}
+        />
+      ) : (
+        <Button variant="outline" onClick={onPause} disabled={state.stopping}>
+          {paused ? <IconPlayerPlay /> : <IconPlayerPause />}
+          {paused ? t("piScan.resume") : t("piScan.pause")}
+        </Button>
+      )}
       <Button variant="outline" onClick={onStop} disabled={state.stopping}>
         <IconPlayerStop />
         {t("piScan.stop")}

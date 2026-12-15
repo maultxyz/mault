@@ -13,6 +13,7 @@ import {
   binSets,
   bins,
   collections,
+  csvExportTemplates,
   devices,
   featureHighlights,
   fulfilmentOrders,
@@ -62,7 +63,8 @@ type FlagRestorableTable =
   | typeof notificationRules
   | typeof fulfilmentOrders
   | typeof accuracyChecks
-  | typeof importTemplates;
+  | typeof importTemplates
+  | typeof csvExportTemplates;
 
 async function deletedRows<
   Row extends { guid: string | null; updatedAt: Date; orgId?: string | null },
@@ -707,5 +709,25 @@ export const DELETED_ITEM_SOURCES: Record<DeletedItemType, DeletedItemSource> =
           (r) => r.name,
         ),
       restore: restoreByFlag(importTemplates),
+    },
+    csvExportTemplate: {
+      list: () =>
+        deletedRows(
+          "csvExportTemplate",
+          db
+            .select({
+              guid: csvExportTemplates.guid,
+              name: csvExportTemplates.name,
+              gameName: games.name,
+              orgId: csvExportTemplates.orgId,
+              updatedAt: csvExportTemplates.updatedAt,
+            })
+            .from(csvExportTemplates)
+            .leftJoin(games, eq(games.id, csvExportTemplates.gameId))
+            .where(eq(csvExportTemplates.isDeleted, true)),
+          (r) => r.name,
+          (r) => r.gameName,
+        ),
+      restore: restoreByFlag(csvExportTemplates),
     },
   };

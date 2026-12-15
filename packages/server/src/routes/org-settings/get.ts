@@ -10,6 +10,7 @@ import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { orgSettings } from "../../db/schema";
 import { isFeatureEnabled } from "../../lib/feature-flags";
+import { orgHasFeature } from "../../lib/plan-config";
 import {
   isPlatformStaff,
   requireAuth,
@@ -34,10 +35,28 @@ export const getOrgSettingsRoute = new Hono<AppEnv>().get(
       orgId,
       isStaff,
     });
+    const isSorterLedControlsEnabled = isFeatureEnabled("sorterLedControls", {
+      orgId,
+      isStaff,
+    });
+    const isFullResolutionScanPhotosEnabled = isFeatureEnabled("fullResolutionScanPhotos", {
+      orgId,
+      isStaff,
+    });
+    const isScanImageWatermarkSettingEnabled = isFeatureEnabled("scanImageWatermarkSetting", {
+      orgId,
+      isStaff,
+    });
+    const isScanSecondAttemptEnabled = isFeatureEnabled("scanSecondAttempt", {
+      orgId,
+      isStaff,
+    });
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const row = await tx.query.orgSettings.findFirst({
         where: eq(orgSettings.orgId, orgId),
       });
+      const canSaveFullResolutionScanPhotos =
+        isFullResolutionScanPhotosEnabled && (await orgHasFeature(tx, orgId, "fullResolutionScanPhotos"));
 
       return {
         success: true,
@@ -56,11 +75,24 @@ export const getOrgSettingsRoute = new Hono<AppEnv>().get(
             foilLightingCheckEnabled: row?.foilLightingCheckEnabled ?? false,
           }),
           foilStarDetectionEnabled: row?.foilStarDetectionEnabled ?? false,
+          ...(isSorterLedControlsEnabled && {
+            scanLedsEnabled: row?.scanLedsEnabled ?? true,
+          }),
+          ...(canSaveFullResolutionScanPhotos && {
+            saveFullResolutionScanPhotos: row?.saveFullResolutionScanPhotos ?? false,
+          }),
+          ...(isScanImageWatermarkSettingEnabled && {
+            watermarkScanImageDownloads: row?.watermarkScanImageDownloads ?? true,
+          }),
           correctionBinPrompt: row?.correctionBinPrompt ?? true,
           ...(isCorrectionConfirmationEnabled && {
             confirmCardCorrections: row?.confirmCardCorrections ?? true,
           }),
           pauseScanningOnDeploy: row?.pauseScanningOnDeploy ?? true,
+          ...(isScanSecondAttemptEnabled && {
+            pauseOnUnidentifiedScans: row?.pauseOnUnidentifiedScans ?? false,
+            pauseOnAmbiguousScans: row?.pauseOnAmbiguousScans ?? false,
+          }),
           leaderboardOptIn: row?.leaderboardOptIn ?? false,
           unmatchedCardsInGrid: row?.unmatchedCardsInGrid ?? false,
           correctionAutoCloseSeconds: toCorrectionAutoCloseSeconds(

@@ -13,7 +13,7 @@ import type {
   CardLanguagePrintingAvailability,
 } from "./interfaces/card-language.interface";
 import type { Result } from "./interfaces/result.interface";
-import type { PlayingCard } from "./interfaces/card.interface";
+import type { CardSearchScope, PlayingCard } from "./interfaces/card.interface";
 
 export function isCardLanguage(value: unknown): value is CardLanguage {
   return CARD_LANGUAGES.includes(value as CardLanguage);
@@ -38,6 +38,16 @@ export function cardSearchLanguageOrCollectionDefault(
   if (requestedLanguage === CARD_SEARCH_ALL_LANGUAGES) return undefined;
   if (isCardLanguage(requestedLanguage)) return requestedLanguage;
   return isCardLanguage(collectionLanguage) ? collectionLanguage : undefined;
+}
+
+export function cardSearchScopeParams(scope: CardSearchScope): Record<string, string> {
+  return "collectionGuid" in scope
+    ? { collectionGuid: scope.collectionGuid }
+    : { gameKey: scope.gameKey };
+}
+
+export function cardSearchScopeAllowsAllLanguages(scope: CardSearchScope): boolean {
+  return "collectionGuid" in scope;
 }
 
 export function scanLanguage(scan: {

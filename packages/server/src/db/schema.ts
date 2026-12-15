@@ -1884,6 +1884,33 @@ export const ledRules = pgTable(
   ],
 ).enableRLS();
 
+export const csvExportTemplates = pgTable(
+  "csv_export_templates",
+  {
+    id: serial().primaryKey(),
+    guid: uuid("guid").notNull().defaultRandom(),
+    name: text("name").notNull(),
+    gameId: integer("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    columns: jsonb("columns").notNull().default([]),
+    orgId: text("org_id").notNull(),
+    isDeleted: boolean("is_deleted").notNull().default(false),
+    deletedAt: timestamp("deleted_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    unique("csv_export_templates_guid_idx").on(table.guid),
+    index("csv_export_templates_org_idx").on(table.orgId),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
+  ],
+).enableRLS();
+
 export const soundRules = pgTable(
   "sound_rules",
   {
@@ -1971,6 +1998,9 @@ export const orgSettings = pgTable(
     foilStarDetectionEnabled: boolean("foil_star_detection_enabled")
       .notNull()
       .default(false),
+    scanLedsEnabled: boolean("scan_leds_enabled").notNull().default(true),
+    saveFullResolutionScanPhotos: boolean("save_full_resolution_scan_photos").notNull().default(false),
+    watermarkScanImageDownloads: boolean("watermark_scan_image_downloads").notNull().default(true),
     foilLightingCheckEnabled: boolean("foil_lighting_check_enabled")
       .notNull()
       .default(false),
@@ -1987,6 +2017,12 @@ export const orgSettings = pgTable(
     pauseScanningOnDeploy: boolean("pause_scanning_on_deploy")
       .notNull()
       .default(true),
+    pauseOnUnidentifiedScans: boolean("pause_on_unidentified_scans")
+      .notNull()
+      .default(false),
+    pauseOnAmbiguousScans: boolean("pause_on_ambiguous_scans")
+      .notNull()
+      .default(false),
     leaderboardOptIn: boolean("leaderboard_opt_in").notNull().default(false),
     unmatchedCardsInGrid: boolean("unmatched_cards_in_grid")
       .notNull()

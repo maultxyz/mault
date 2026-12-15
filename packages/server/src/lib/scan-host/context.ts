@@ -1,5 +1,7 @@
 import {
   SORTER_LED_DEFAULT_BRIGHTNESS,
+  lightsSorterLedsWhileScanning,
+  savesFullResolutionScanPhotos,
   CHANNEL_OFFSET,
   DEFAULT_CAPTURE_SETTLE_DELAY_MS,
   DEFAULT_CHANNEL_LAYOUT,
@@ -34,6 +36,7 @@ import {
 import { toScanRegion } from "../../routes/org-settings/shared";
 import { loadSoundRules } from "../../routes/sounds/shared";
 import { loadLedRules } from "../../routes/led-rules/shared";
+import { orgHasFeature } from "../plan-config";
 import type { PiScanBinCard, PiScanRunContext } from "../interfaces/pi-scan";
 import type {
   ScanHostContextFeatures,
@@ -226,6 +229,10 @@ async function loadRunContext(
       foilDetectionEnabled: true,
       foilStarDetectionEnabled: true,
       foilLightingCheckEnabled: true,
+      scanLedsEnabled: true,
+      saveFullResolutionScanPhotos: true,
+      pauseOnUnidentifiedScans: true,
+      pauseOnAmbiguousScans: true,
     },
   });
   const feeder = await tx.query.feederConfigs.findFirst({
@@ -283,6 +290,22 @@ async function loadRunContext(
     pipelinedFeed: device.pipelinedFeed,
     ledBrightness: features.isSorterLedsEnabled
       ? (device.ledBrightness ?? SORTER_LED_DEFAULT_BRIGHTNESS)
+      : null,
+    sorterLedControls: features.isSorterLedControlsEnabled,
+    lightsLedsWhileScanning: lightsSorterLedsWhileScanning(
+      features.isSorterLedControlsEnabled,
+      settings?.scanLedsEnabled,
+    ),
+    savesFullResolutionScanPhotos: savesFullResolutionScanPhotos(
+      features.isFullResolutionScanPhotosEnabled,
+      await orgHasFeature(tx, orgId, "fullResolutionScanPhotos"),
+      settings?.saveFullResolutionScanPhotos,
+    ),
+    secondAttempt: features.isScanSecondAttemptEnabled
+      ? {
+          pauseOnUnidentifiedScans: settings?.pauseOnUnidentifiedScans === true,
+          pauseOnAmbiguousScans: settings?.pauseOnAmbiguousScans === true,
+        }
       : null,
     region: toScanRegion(device),
     settleMs: device.captureSettleDelayMs ?? DEFAULT_CAPTURE_SETTLE_DELAY_MS,

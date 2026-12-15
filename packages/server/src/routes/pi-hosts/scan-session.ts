@@ -42,6 +42,8 @@ async function relayPiScanAction(c: Context<AppEnv>, action: PiLinkScanAction, b
 }
 
 const readBody = (c: Context<AppEnv>) => c.req.json<unknown>();
+const readOptionalBody = (c: Context<AppEnv>) =>
+  c.req.json<unknown>().catch(() => undefined);
 
 export const piHostScanSessionRouter = new Hono<AppEnv>()
   .get("/", requireAuth, requireOrg, async (c) => {
@@ -82,8 +84,8 @@ export const piHostScanSessionRouter = new Hono<AppEnv>()
   .post("/pause", requireAuth, requireOrg, rejectWhileImpersonating, (c) =>
     relayPiScanAction(c, "pause"),
   )
-  .post("/resume", requireAuth, requireOrg, rejectWhileImpersonating, (c) =>
-    relayPiScanAction(c, "resume"),
+  .post("/resume", requireAuth, requireOrg, rejectWhileImpersonating, async (c) =>
+    relayPiScanAction(c, "resume", await readOptionalBody(c)),
   )
   .post("/emergency-stop", requireAuth, requireOrg, rejectWhileImpersonating, (c) =>
     relayPiScanAction(c, "emergencyStop"),

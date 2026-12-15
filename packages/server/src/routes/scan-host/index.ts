@@ -68,6 +68,10 @@ async function collectionBelongsToOrg(c: Context<AppEnv>, collectionGuid: string
 async function scanHostContextFeatures(c: Context<AppEnv>): Promise<ScanHostContextFeatures> {
   return {
     isSorterLedsEnabled: await isSorterLedsEnabledFor(c),
+    isSorterLedControlsEnabled: isFeatureEnabled("sorterLedControls", {
+      orgId: c.get("orgId"),
+      isStaff: await isPlatformStaff(c.get("userId")),
+    }),
     isLedRulesEnabled: await isLedRulesEnabledFor(c),
     isFoilLightingCheckEnabled: isFeatureEnabled("foilLightingCheck", {
       orgId: c.get("orgId"),
@@ -75,6 +79,14 @@ async function scanHostContextFeatures(c: Context<AppEnv>): Promise<ScanHostCont
     }),
     isCollectionCopyRulesEnabled: await isCollectionCopyRulesEnabledFor(c),
     isCardLanguageRulesEnabled: isFeatureEnabled("cardLanguageRules", {
+      orgId: c.get("orgId"),
+      isStaff: await isPlatformStaff(c.get("userId")),
+    }),
+    isFullResolutionScanPhotosEnabled: isFeatureEnabled("fullResolutionScanPhotos", {
+      orgId: c.get("orgId"),
+      isStaff: await isPlatformStaff(c.get("userId")),
+    }),
+    isScanSecondAttemptEnabled: isFeatureEnabled("scanSecondAttempt", {
       orgId: c.get("orgId"),
       isStaff: await isPlatformStaff(c.get("userId")),
     }),

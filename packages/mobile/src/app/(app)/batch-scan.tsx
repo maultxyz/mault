@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Camera, type CameraRef, useCameraPermission, usePhotoOutput } from "react-native-vision-camera";
+import { CARD_SEARCH_ALL_LANGUAGES } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
 import { BottomActionBar } from "@/components/ui/bottom-action-bar";
 import { Button } from "@/components/ui/button";
@@ -86,6 +87,11 @@ export default function BatchScanScreen() {
     />
   );
   const correcting = batch.cards.find((card) => card.key === correctingKey) ?? null;
+  const correctionScope = batch.pileScope
+    ? { gameKey: batch.pileScope.gameKey }
+    : batch.collection
+      ? { collectionGuid: batch.collection.guid }
+      : null;
   const isReviewing = !!batch.photo;
   const active = cameraMounted && appState === "active" && permission.hasPermission && !!device && !isReviewing;
   const isProcessing = !!batch.progress;
@@ -209,7 +215,7 @@ export default function BatchScanScreen() {
                     card={card}
                     isRemoveMode={isRemoveMode}
                     onToggleIncluded={() => batch.toggleIncluded(card.key)}
-                    onCorrect={batch.collection && !batch.pileScope ? () => setCorrectingKey(card.key) : undefined}
+                    onCorrect={correctionScope ? () => setCorrectingKey(card.key) : undefined}
                   />
                 </View>
               ))}
@@ -250,10 +256,15 @@ export default function BatchScanScreen() {
             />
           )}
         </BottomActionBar>
-        {batch.collection && !batch.pileScope ? (
+        {correctionScope ? (
           <BatchScanCorrectionSheet
             card={correcting}
-            collectionGuid={batch.collection.guid}
+            scope={correctionScope}
+            defaultLanguage={
+              batch.pileScope && batch.pileScope.lang !== CARD_SEARCH_ALL_LANGUAGES
+                ? batch.pileScope.lang
+                : (correcting?.correctedCard?.lang ?? correcting?.outcome?.card?.lang)
+            }
             onSelect={(selected) => {
               if (correctingKey) batch.correctCard(correctingKey, selected);
               setCorrectingKey(null);

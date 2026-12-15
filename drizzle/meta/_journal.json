@@ -1989,6 +1989,41 @@
       "when": 1797281843924,
       "tag": "0283_many_rawhide_kid",
       "breakpoints": true
+    },
+    {
+      "idx": 284,
+      "version": "7",
+      "when": 1797295233425,
+      "tag": "0284_wonderful_blur",
+      "breakpoints": true
+    },
+    {
+      "idx": 285,
+      "version": "7",
+      "when": 1797312906091,
+      "tag": "0285_full_resolution_scan_photos",
+      "breakpoints": true
+    },
+    {
+      "idx": 286,
+      "version": "7",
+      "when": 1797313593276,
+      "tag": "0286_scan_second_attempt",
+      "breakpoints": true
+    },
+    {
+      "idx": 287,
+      "version": "7",
+      "when": 1797343939658,
+      "tag": "0287_scan_image_watermark_setting",
+      "breakpoints": true
+    },
+    {
+      "idx": 288,
+      "version": "7",
+      "when": 1797352219328,
+      "tag": "0288_hesitant_thunderball",
+      "breakpoints": true
     }
   ]
 }

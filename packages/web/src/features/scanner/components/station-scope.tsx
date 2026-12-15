@@ -22,7 +22,7 @@ import { StationOverviewTile } from "@/features/scanner/components/station-overv
 import { StationPanel } from "@/features/scanner/components/station-panel";
 import { StationSummaryReporter } from "@/features/scanner/components/station-summary-reporter";
 import { MachineStatusPublisher } from "@/features/machines/components/machine-status-publisher";
-import { SorterLedSync } from "@/features/scanner/components/sorter-led-sync";
+import { SorterLedControlProvider } from "@/features/scanner/api/use-sorter-led-control";
 import { usePiHost } from "@/hooks/use-pi-host";
 import type { StationState } from "@/lib/interfaces/stations";
 import { useMemo } from "react";
@@ -76,30 +76,33 @@ export function StationScope({
                               <ScanRemovalProvider>
                                 <OfflineCalibrationProvider>
                                   <SetupWizardProvider>
-                                    {isActive && children}
-                                    {isActive && <DeviceSetupWizard />}
-                                    {connectedStationIds.has(station.id) && (
-                                      <StationSummaryReporter />
-                                    )}
-                                    {connectedStationIds.has(station.id) &&
-                                      !(piHost && index === 0) && (
-                                        <MachineStatusPublisher />
+                                    <SorterLedControlProvider
+                                      syncsLeds={
+                                        connectedStationIds.has(station.id) &&
+                                        !(piHost && index === 0)
+                                      }
+                                    >
+                                      {isActive && children}
+                                      {isActive && <DeviceSetupWizard />}
+                                      {connectedStationIds.has(station.id) && (
+                                        <StationSummaryReporter />
                                       )}
-                                    {connectedStationIds.has(station.id) &&
-                                      !(piHost && index === 0) && (
-                                        <SorterLedSync />
-                                      )}
-                                    {panelLayout &&
-                                      showsPanel &&
-                                      createPortal(
-                                        <StationPanel layout={panelLayout} />,
-                                        getPanelElement(station.id),
-                                      )}
-                                    {showsOverviewTile &&
-                                      createPortal(
-                                        <StationOverviewTile />,
-                                        getOverviewTileElement(station.id),
-                                      )}
+                                      {connectedStationIds.has(station.id) &&
+                                        !(piHost && index === 0) && (
+                                          <MachineStatusPublisher />
+                                        )}
+                                      {panelLayout &&
+                                        showsPanel &&
+                                        createPortal(
+                                          <StationPanel layout={panelLayout} />,
+                                          getPanelElement(station.id),
+                                        )}
+                                      {showsOverviewTile &&
+                                        createPortal(
+                                          <StationOverviewTile />,
+                                          getOverviewTileElement(station.id),
+                                        )}
+                                    </SorterLedControlProvider>
                                   </SetupWizardProvider>
                                 </OfflineCalibrationProvider>
                               </ScanRemovalProvider>

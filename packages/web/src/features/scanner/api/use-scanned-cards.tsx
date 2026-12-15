@@ -1164,6 +1164,8 @@ export function ScannedCardsProvider({
         },
         assign: (decision) => {
           if (decision.action !== "route") return;
+          setTimeout(() => playSoundForCard(decision.ruleCard), 0);
+          ledRulePlayer.playForCard(decision.ruleCard);
           if (decision.autoAssignTarget)
             applyAutoAssign(decision.autoAssignTarget);
           const record = decision.record;
@@ -1339,10 +1341,7 @@ export function ScannedCardsProvider({
         persist: async () => {
           await savingScan;
         },
-        complete: ({ ruleCard }) => {
-          setTimeout(() => playSoundForCard(ruleCard), 0);
-          ledRulePlayer.playForCard(ruleCard);
-        },
+        complete: () => {},
       }).then(
         (result) => timing?.finish(result === "complete" ? "matched" : "stopped"),
         (error: unknown) => { timing?.finish("failed"); console.error("Scan disposition failed:", error); },

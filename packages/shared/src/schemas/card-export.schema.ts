@@ -1,10 +1,14 @@
 import { z } from "zod";
-import { allExportAdapters } from "../card-export";
+import { allExportAdapters, customExportTemplateGuid } from "../card-export";
 import { BULK_SCAN_IDS_MAX } from "../constants/collection-cards.constant";
 
 const exportFormatSchema = z
   .string()
-  .refine((format) => allExportAdapters.some((adapter) => adapter.key === format));
+  .refine(
+    (format) =>
+      allExportAdapters.some((adapter) => adapter.key === format) ||
+      customExportTemplateGuid(format) !== null,
+  );
 
 export const storageLocationCsvExportRequestSchema = z.object({
   format: exportFormatSchema,

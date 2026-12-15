@@ -2,6 +2,8 @@
   "title": "Sons",
   "subtitle": "Joue un son quand une carte {{game}} en cours de tri correspond à une règle.",
   "subtitleNoGame": "Joue un son quand une carte en cours de tri correspond à une règle. Choisis une collection avec un jeu pour ajouter des règles.",
+  "subtitleWithLights": "Les règles de son et les règles de carte pour les LED s'appliquent à {{game}}, le jeu de ta collection active. Les règles d'événement pour les LED s'appliquent à tous les jeux.",
+  "subtitleWithLightsNoGame": "Les règles d'événement pour les LED s'appliquent à tous les jeux. Choisis une collection avec un jeu pour ajouter des règles de son et de carte.",
   "library": {
     "heading": "Clips sonores",
     "description": "Importe des clips courts (MP3, WAV, OGG, WebM, M4A ou AAC, 1 Mo maximum) à utiliser dans tes règles.",

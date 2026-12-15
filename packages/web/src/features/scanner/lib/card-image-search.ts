@@ -22,6 +22,7 @@ import { appendDesktopOcrReadouts } from "@/features/scanner/lib/desktop-vision"
 import { detectPrintedFoilMarker } from "@/features/scanner/lib/printed-foil-marker";
 import { printingMarksSampler } from "@/features/scanner/lib/printing-marks";
 import { dewarpCard } from "@/features/scanner/lib/perspective-warp";
+import { fullResolutionScanPhotoDataUrl } from "@/features/scanner/lib/full-resolution-scan-photo";
 import { releaseCanvases } from "@/features/scanner/lib/scan-canvas";
 import {
   embedCanvas,
@@ -294,7 +295,7 @@ async function runCardImageSearch(
   gameKey: string | undefined,
   preferredOrientation: ScanOrientation | null,
   knownCardContour: CardContour | null,
-  { settledCapture, onImageMatchBeforeText, timing }: CardImageSearchExtras,
+  { settledCapture, onImageMatchBeforeText, timing, savesFullResolutionPhoto }: CardImageSearchExtras,
 ): Promise<ScanAttemptOutcome> {
   let fallbackReason = "card not detected";
   let detection: ScanDetectionDiagnostics = {
@@ -446,7 +447,7 @@ async function runCardImageSearch(
         pick.orientation,
         gameKey,
       );
-      return toAttemptOutcome(pick, scope, true, {
+      const outcome = await toAttemptOutcome(pick, scope, true, {
         printedFoilMarker,
         detectedContour: corners.contour,
         dewarpedCardImage: readCanvasPixels(dewarpedCanvas),
@@ -456,6 +457,12 @@ async function runCardImageSearch(
         lowConfidenceMatch: identified.lowConfidenceMatch,
         matchedBy: identified.matchedBy,
       });
+      return savesFullResolutionPhoto && cardContour
+        ? {
+            ...outcome,
+            fullResolutionImageUrl: fullResolutionScanPhotoDataUrl(frame, cardContour, pick.orientation),
+          }
+        : outcome;
     }
     fallbackReason = `card not detected (cardPresent=${corners.cardPresent}, sharpness=${corners.sharpness ?? "n/a"})`;
   } catch (err) {
@@ -507,6 +514,7 @@ function toScanOutcome(
   const {
     card,
     debugImageUrl,
+    fullResolutionImageUrl,
     detectedContour,
     vectorizedOn,
     dewarpedCardImage,
@@ -515,6 +523,7 @@ function toScanOutcome(
     card,
     alternativeMatches: card ? outcome.alternativeMatches : [],
     debugImageUrl,
+    fullResolutionImageUrl,
     detectedContour,
     vectorizedOn,
     dewarpedCardImage,
@@ -553,6 +562,7 @@ export async function searchCardImageWithConsensus(
         knownCardContour,
         {
           timing: extras.timing,
+          savesFullResolutionPhoto: extras.savesFullResolutionPhoto,
           settledCapture: settledCaptureForAttempt,
           onImageMatchBeforeText:
             matchesNeeded <= 1 ? extras.onImageMatchBeforeText : undefined,

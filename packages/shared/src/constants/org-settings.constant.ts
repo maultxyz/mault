@@ -14,9 +14,14 @@ export const DEFAULT_ORG_SETTINGS: OrgSettings = {
   foilDetectionEnabled: false,
   foilLightingCheckEnabled: false,
   foilStarDetectionEnabled: false,
+  scanLedsEnabled: true,
+  saveFullResolutionScanPhotos: false,
+  watermarkScanImageDownloads: true,
   correctionBinPrompt: true,
   confirmCardCorrections: true,
   pauseScanningOnDeploy: true,
+  pauseOnUnidentifiedScans: false,
+  pauseOnAmbiguousScans: false,
   leaderboardOptIn: false,
   unmatchedCardsInGrid: false,
   correctionAutoCloseSeconds: null,
@@ -29,6 +34,7 @@ export const ORG_SETTINGS_MANAGER_ROLES: readonly OrgRole[] = ["owner", "admin"]
 
 export const ORG_SETTINGS_MANAGER_ONLY_KEYS = [
   "leaderboardOptIn",
+  "watermarkScanImageDownloads",
   "discordNotifyOnScan",
   "discordScanUseThreads",
   "priceSource",

@@ -884,7 +884,7 @@ export default function CardDetailScreen() {
 
         {editing && card ? (
           <CardCorrectionSearch
-            collectionGuid={guid}
+            scope={{ collectionGuid: guid }}
             initialQuery={card.name}
             disabled={correction.isPending}
             onSelect={(selected) => void applyCorrection(selected)}
@@ -1100,7 +1100,7 @@ export default function CardDetailScreen() {
                 <CardCorrectionSearch
                   key={`${scanId}:${entry.card.id}`}
                   inline
-                  collectionGuid={guid}
+                  scope={{ collectionGuid: guid }}
                   initialQuery={entry.card.name}
                   disabled={correction.isPending}
                   onSelect={(selected) => void applyCorrection(selected)}

@@ -923,6 +923,10 @@
     },
     "start": "Start",
     "resume": "Resume",
+    "secondAttempt": {
+      "tryAgain": "Try again",
+      "sortAnyway": "Sort anyway"
+    },
     "pause": {
       "user": {
         "title": "Paused",
@@ -995,6 +999,14 @@
       "duplicate": {
         "title": "Same card scanned again",
         "description": "Tap Resume to add it anyway, or turn on Allow duplicates in scan options."
+      },
+      "second-attempt-unidentified": {
+        "title": "Card not identified",
+        "description": "Couldn't identify this card. Straighten it and try again, or sort it anyway."
+      },
+      "second-attempt-ambiguous": {
+        "title": "Unsure match",
+        "description": "Unsure match: {{detail}}. Straighten the card and try again, or sort it anyway."
       },
       "repack-complete": {
         "title": "Packs complete",
@@ -1383,6 +1395,9 @@
       "moreMissing_other": "{{count}} more lines not shown",
       "stopFirst": "Pause scanning to change the RI pass.",
       "close": "Close"
+    },
+    "sorterLeds": {
+      "label": "Sorter lights"
     }
   },
   "home": {
@@ -2945,9 +2960,9 @@
         "title": "Scan sounds",
         "description": "Play a clip when a sorted card matches a rule"
       },
-      "ledRules": {
-        "title": "Sorter lights",
-        "description": "Flash the sorter's lights for cards and events"
+      "soundsAndLights": {
+        "title": "Sounds and lights",
+        "description": "Play a clip or flash the sorter's lights for cards and events"
       },
       "webhooks": {
         "title": "Webhooks",
@@ -2972,6 +2987,30 @@
       "marketplaces": {
         "title": "Marketplaces",
         "description": "What Mault does on each marketplace, and stock sync"
+      },
+      "preferences": {
+        "title": "Preferences",
+        "description": "Accent color"
+      },
+      "organizationRegrouped": {
+        "title": "Organization",
+        "description": "Name, leaderboard, photo downloads and deleting"
+      },
+      "members": {
+        "title": "Members",
+        "description": "People, roles and invites"
+      },
+      "publicPage": {
+        "title": "Public page",
+        "description": "Profile, looking for, domains and blocked guests"
+      },
+      "scanningRegrouped": {
+        "title": "Scanning",
+        "description": "Recognition, photos, foil and corrections"
+      },
+      "sorter": {
+        "title": "Sorter",
+        "description": "Lights, update pauses and Raspberry Pis"
       }
     },
     "appearance": {
@@ -3022,6 +3061,21 @@
       "starToggleLabel": "Read the Magic foil star",
       "starToggleDescription": "Mark Magic cards as foil when the collector line shows the ★ printed on foils. Works on every device and adds no time."
     },
+    "sorterLeds": {
+      "heading": "Sorter lights",
+      "description": "Light the card with the sorter's LED strip while a scan runs. When you press play, the lights come on half a second before the first card is fed, so the camera has time to adjust. Each sorter's brightness is set when you calibrate its camera.",
+      "toggleLabel": "Use the sorter lights while scanning"
+    },
+    "fullResolutionScanPhotos": {
+      "heading": "High-quality scan photos",
+      "description": "Save each card's photo at the camera's full resolution, cut out along the card's edges, instead of the small square image used for matching. Useful for listing photos. Photos take more storage and each scan takes a little longer.",
+      "toggleLabel": "Save full-resolution scan photos"
+    },
+    "scanImageWatermark": {
+      "heading": "Scan photo downloads",
+      "description": "Downloaded scan photos get a Mault strip along the bottom. Turn it off to download the photo as it was saved, including on your shared links and shop pages.",
+      "toggleLabel": "Add the Mault strip to downloaded scan photos"
+    },
     "correctionConfirmation": {
       "heading": "Correction confirmation",
       "description": "Asks before a card is changed to a different match, so a stray click or tap doesn't swap a correct card.",
@@ -3036,6 +3090,14 @@
       "secondsLabel": "Close after",
       "seconds_one": "{{count}} second",
       "seconds_other": "{{count}} seconds"
+    },
+    "scanSecondAttempt": {
+      "heading": "Second attempts",
+      "description": "Stop the sorter before an unsure card reaches a bin, so you can check it.",
+      "unidentifiedLabel": "Pause on unidentified cards",
+      "unidentifiedDescription": "With an automatic sorter, stop before sorting a card that could not be identified, so you can straighten it and try again.",
+      "ambiguousLabel": "Pause on unsure matches",
+      "ambiguousDescription": "With an automatic sorter, stop before sorting a card whose match is unsure, so you can straighten it and try again."
     },
     "deployPause": {
       "heading": "Updates",
@@ -3165,7 +3227,9 @@
           "apiAccess": "API access",
           "businessTools": "Buy and sell",
           "reviewAutoCheck": "Review auto-check",
-          "longShareLinks": "View links up to 30 days"
+          "longShareLinks": "View links up to 30 days",
+          "fullResolutionScanPhotos": "Full-resolution scan photos",
+          "customCsvExports": "Custom CSV exports"
         },
         "unlimited": "Unlimited",
         "included": "Included",
@@ -3401,6 +3465,8 @@
       "title": "Sounds",
       "subtitle": "Play a sound when a {{game}} card being sorted matches a rule.",
       "subtitleNoGame": "Play a sound when a card being sorted matches a rule. Pick a collection with a game to add rules.",
+      "subtitleWithLights": "Sound rules and card light rules apply to {{game}}, the game of your active collection. Event light rules apply to every game.",
+      "subtitleWithLightsNoGame": "Event light rules apply to every game. Pick a collection with a game to add sound and card rules.",
       "library": {
         "heading": "Sound clips",
         "description": "Upload short clips (MP3, WAV, OGG, WebM, M4A or AAC, up to 1 MB) to use in your rules.",
@@ -3462,7 +3528,6 @@
       }
     },
     "ledRules": {
-      "subtitle": "Change the sorter's light color for a moment when something happens while scanning. The first matching rule wins, then the lights go back to normal.",
       "unavailable": "Light rules aren't available for your organization yet.",
       "firmwareRequired": "Light rules need sorter firmware {{version}} or newer.",
       "eventsHeading": "Scanner events",
@@ -4047,6 +4112,8 @@
       "offlineHint": "Check that the Pi is turned on and connected to the internet.",
       "pause": "Pause",
       "resume": "Resume",
+      "tryAgain": "Try again",
+      "sortAnyway": "Sort anyway",
       "stop": "Stop",
       "emergencyStop": "Emergency stop",
       "startFailed": "Couldn't start the scan",
@@ -4256,6 +4323,17 @@
         },
         "actionsHint": "Shows options for these copies"
       }
+    },
+    "settingsGroups": {
+      "recognition": "Recognition",
+      "photos": "Photos",
+      "foil": "Foil",
+      "corrections": "Corrections",
+      "sessions": "Sessions",
+      "profile": "Profile page",
+      "lookingFor": "Looking for",
+      "domains": "Domains and shop photo",
+      "guests": "Guests"
     }
   },
   "binCorrection": {
@@ -4405,7 +4483,9 @@
     "loading": "Loading cards",
     "combineDuplicates": "Combine duplicates",
     "failed": "Couldn't export the cards",
-    "exporting": "Exporting"
+    "exporting": "Exporting",
+    "builtInFormats": "Built in",
+    "customFormats": "Custom"
   },
   "alerts": {
     "title": "Notifications",
@@ -4763,7 +4843,8 @@
         "intakeLot": "Intake",
         "fulfilmentOrder": "Order",
         "accuracyCheck": "Spot check",
-        "shopCatalog": "Shop catalog"
+        "shopCatalog": "Shop catalog",
+        "csvExportTemplate": "Export template"
       },
       "restored": "Restored {{name}}",
       "restoreError": "Couldn't restore that item",
@@ -4858,6 +4939,14 @@
         "longShareLinks": {
           "label": "Longer view links",
           "description": "View links can last any of the day lengths set on the web in Admin > Share links. Without it they use the short length set there."
+        },
+        "fullResolutionScanPhotos": {
+          "label": "Full-resolution scan photos",
+          "description": "The Settings > Scanning switch that saves each scan photo at the camera's full resolution, cut out along the card's edges. Turning it off stops new full-resolution photos; photos already saved stay."
+        },
+        "customCsvExports": {
+          "label": "Custom CSV exports",
+          "description": "Create export templates on the web in Settings > CSV exports. Turning it off only stops new templates. Templates already made keep exporting."
         }
       },
       "limits": {
@@ -7452,6 +7541,7 @@
   "scanPile": {
     "title": "Pile",
     "cardDetails": "Card details",
+    "searchForCard": "Search for the right card",
     "chip": "{{game}} pile",
     "barCards_one": "Pile: {{count}} card",
     "barCards_other": "Pile: {{count}} cards",

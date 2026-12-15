@@ -26,6 +26,8 @@ async function respondWithPiScanAction(
 }
 
 const readBody = (c: Context<AppEnv>) => c.req.json<unknown>();
+const readOptionalBody = (c: Context<AppEnv>) =>
+  c.req.json<unknown>().catch(() => undefined);
 
 export const piScanRouter = new Hono<AppEnv>()
   .use("*", async (c, next) => (isPiHost() ? next() : c.notFound()))
@@ -39,8 +41,8 @@ export const piScanRouter = new Hono<AppEnv>()
   .post("/emergency-stop", requireAuth, requireOrg, rejectWhileImpersonating, (c) =>
     respondWithPiScanAction(c, "emergencyStop"),
   )
-  .post("/resume", requireAuth, requireOrg, rejectWhileImpersonating, (c) =>
-    respondWithPiScanAction(c, "resume"),
+  .post("/resume", requireAuth, requireOrg, rejectWhileImpersonating, async (c) =>
+    respondWithPiScanAction(c, "resume", await readOptionalBody(c)),
   )
   .post("/settings", requireAuth, requireOrg, rejectWhileImpersonating, async (c) =>
     respondWithPiScanAction(c, "settings", await readBody(c)),

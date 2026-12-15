@@ -110,6 +110,11 @@
     },
     "checkboxAriaLabel": "J'ai {{qty}} pièce",
     "buyAriaLabel": "Acheter {{part}}",
+    "buyConfirm": {
+      "title": "Vérifie l'annonce avant d'acheter",
+      "cancel": "Annuler",
+      "continue": "Ouvrir l'annonce"
+    },
     "groups": {
       "electronics": {
         "title": "Électronique",
@@ -136,7 +141,8 @@
           },
           "mg90sContinuous": {
             "part": "Servo MG90S, rotation continue 360°",
-            "notes": "Chargeur - fait sortir les cartes de la trémie vers le module 1"
+            "notes": "Chargeur - fait sortir les cartes de la trémie vers le module 1",
+            "buyConfirmation": "Vérifie que tu choisis la version à rotation continue 360°. Quand elle est en rupture de stock, Amazon passe souvent à la version positionnelle 180°, qui ne peut pas entraîner le chargeur. Vérifie l'option sélectionnée et le titre du produit avant de l'ajouter à ton panier."
           }
         }
       },
@@ -501,7 +507,8 @@
         "steps": {
           "printSortingModule": {
             "text": "Imprime la plaque 1 \"Sorting Module - Print to Need\" {{count}} fois, une par module de tri, depuis le <mesh>modèle MakerWorld</mesh> (ou réexporte depuis <source>Card Sorter.f3d</source>). Chaque impression donne un module complet : sorting module base, card platform, bottom paddle, left paddle, right paddle, card pusher left, card pusher right, bottom paddle linkage, left paddle linkage, right paddle linkage, 2 pusher linkage, bottom paddle servo horn, side paddles servo horn (no spline) et pusher servo horn.",
-            "alternativesNote": "Optionnel : la plaque 2 \"Alternative Horns\" a des versions lâches (loose fit) et serrées (snug fit) de chaque palonnier, pour les servos sur l'axe desquels les palonniers standards sont trop serrés ou trop lâches."
+            "alternativesNote": "Optionnel : la plaque 2 \"Alternative Horns\" a des versions lâches (loose fit) et serrées (snug fit) de chaque palonnier, pour les servos sur l'axe desquels les palonniers standards sont trop serrés ou trop lâches.",
+            "autoFeederAlert": "Tu as choisi un chargeur automatique, donc les pièces ici n'incluent pas le chargeur imprimé, son carénage ni la colonne de supports de base la plus haute. La plateforme de scanner sur laquelle pose ton chargeur a ses propres étapes d'impression plus bas, juste avant l'essai à sec."
           },
           "printFeederModule": {
             "text": "Imprime la plaque 3 \"Feeder Module\" une fois, quel que soit le nombre de modules : feeder base (flat), roller, roller servo horn (MG90S), hopper, hopper idler roller (small), hopper adjustable wall (side-print version) et feeder ramp (steep). La feeder ramp est indispensable pour une alimentation fiable, alors imprime-la même si c'est une pièce séparée.",

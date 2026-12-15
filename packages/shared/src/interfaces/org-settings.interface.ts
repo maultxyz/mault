@@ -12,9 +12,14 @@ export interface OrgSettings {
   foilDetectionEnabled: boolean;
   foilLightingCheckEnabled?: boolean;
   foilStarDetectionEnabled: boolean;
+  scanLedsEnabled?: boolean;
+  saveFullResolutionScanPhotos?: boolean;
+  watermarkScanImageDownloads?: boolean;
   correctionBinPrompt: boolean;
   confirmCardCorrections?: boolean;
   pauseScanningOnDeploy: boolean;
+  pauseOnUnidentifiedScans?: boolean;
+  pauseOnAmbiguousScans?: boolean;
   leaderboardOptIn: boolean;
   unmatchedCardsInGrid: boolean;
   correctionAutoCloseSeconds: number | null;

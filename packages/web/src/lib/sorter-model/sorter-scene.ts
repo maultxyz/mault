@@ -159,6 +159,7 @@ export class SorterScene {
   private hotspots = new Map<string, SorterHotspotAnchor>();
   private readonly printMaterials = new Map<string, MeshStandardMaterial>();
   private breakoutHeight: number | null = null;
+  private hasFeederColumn = true;
   private isolatedPart: SorterPrintPart | null = null;
   private readonly printMaterialParts = new Map<Material, SorterPrintPart>();
   private xray = false;
@@ -232,6 +233,17 @@ export class SorterScene {
   setBreakoutHeight(height: number | null) {
     if (height === this.breakoutHeight) return;
     this.breakoutHeight = height;
+    if (this.template) {
+      this.buildBase(this.moduleCount);
+      this.applyOpacity();
+      this.applyVisibility();
+    }
+    this.needsRender = true;
+  }
+
+  setHasFeederColumn(hasFeederColumn: boolean) {
+    if (hasFeederColumn === this.hasFeederColumn) return;
+    this.hasFeederColumn = hasFeederColumn;
     if (this.template) {
       this.buildBase(this.moduleCount);
       this.applyOpacity();
@@ -528,7 +540,7 @@ export class SorterScene {
     place("groundEnd", count, ground);
 
     const blocks = baseSupportBlocks(count, this.breakoutHeight);
-    for (let column = 0; column <= count; column++) {
+    for (let column = this.hasFeederColumn ? 0 : 1; column <= count; column++) {
       for (
         let level = -extra;
         level <= SORTER_MODEL_CAD_MODULE_COUNT - column;

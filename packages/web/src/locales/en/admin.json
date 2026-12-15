@@ -520,6 +520,14 @@
       "longShareLinks": {
         "label": "Longer view links",
         "description": "View links can last any of the day lengths set on the web in Admin > Share links. Without it they use the short length set there."
+      },
+      "fullResolutionScanPhotos": {
+        "label": "Full-resolution scan photos",
+        "description": "The Settings > Scanning switch that saves each scan photo at the camera's full resolution, cut out along the card's edges. Turning it off stops new full-resolution photos; photos already saved stay."
+      },
+      "customCsvExports": {
+        "label": "Custom CSV exports",
+        "description": "Create export templates in Settings > CSV exports. Turning it off only stops new templates. Templates already made keep exporting."
       }
     },
     "limits": {
@@ -611,7 +619,8 @@
       "fulfilmentOrder": "Order",
       "accuracyCheck": "Spot check",
       "shopCatalog": "Shop catalog",
-      "featureHighlight": "What's new highlight"
+      "featureHighlight": "What's new highlight",
+      "csvExportTemplate": "Export template"
     },
     "toasts": {
       "restored": "Restored {{name}}",
@@ -1255,6 +1264,30 @@
       "tradeLinksList": {
         "name": "Trade links list",
         "description": "A Trade links button on the Trades page lists every active trade link in the organization, with copy, QR code and revoke."
+      },
+      "sorterLedControls": {
+        "name": "Sorter light controls",
+        "description": "A Settings > Scanning switch to scan without the sorter's LED strip, and a button on the scanner to turn the lights on or off. When play turns the lights on, the first card is fed half a second later."
+      },
+      "fullResolutionScanPhotos": {
+        "name": "Full-resolution scan photos",
+        "description": "A Settings > Scanning switch for plans with Full-resolution scan photos (set per plan in Admin > Plans) that saves each scan photo at the camera's full resolution, cut out along the card's edges, instead of the 448 px square."
+      },
+      "scanImageWatermarkSetting": {
+        "name": "Scan photo watermark setting",
+        "description": "A Settings > General switch (owners and admins) that turns off the Mault strip on downloaded scan photos, in the app and on public links, so the stored photo downloads as it was saved."
+      },
+      "scanSecondAttempt": {
+        "name": "Pause on unsure scans",
+        "description": "Settings > Scanning switches that stop an automatic sorter before sorting an unidentified card or an unsure match, so the card can be straightened and scanned again, or sorted anyway. Browser stations, Pi hosts and the mobile app."
+      },
+      "settingsRegroup": {
+        "name": "Regrouped settings",
+        "description": "Settings split into clearer pages (Preferences, Organization, Members, Public page, Scanning, Sorter) with group headings in the menu and a jump list on long pages. Old settings addresses redirect to the new pages."
+      },
+      "customCsvExports": {
+        "name": "Custom CSV exports",
+        "description": "Settings page (desktop web) for export templates with your own columns, order and headers, listed in every CSV export menu of their game (web, mobile web and mobile app). Plan feature customCsvExports."
       }
     }
   },

@@ -23,9 +23,14 @@
     "business": "Buy and sell",
     "raspberryPis": "Raspberry Pis",
     "profile": "Profile page",
-    "ledRules": "LED rules",
+    "soundsAndLights": "Sounds and lights",
     "lookingFor": "Looking for",
-    "marketplaces": "Marketplaces"
+    "marketplaces": "Marketplaces",
+    "preferences": "Preferences",
+    "members": "Members",
+    "publicPage": "Public page",
+    "sorter": "Sorter",
+    "exports": "CSV exports"
   },
   "organizations": {
     "heading": "Organizations"
@@ -85,6 +90,16 @@
     "lightingToggleDescription": "Needs a sorter with an LED strip and firmware 2.15.0 or later. Each half of the strip lights the card in turn while it stays still. A printed foil star or dot decides the finish when the scanner can read it; otherwise a card whose colours shift like foil is saved as foil, and a card it can't be sure about gets a second look and is then marked for review. Only printings that come in both finishes are checked. It can't be used together with nudging. Adds about a second per card.",
     "badge": "Preview"
   },
+  "sorterLeds": {
+    "heading": "Sorter lights",
+    "description": "Light the card with the sorter's LED strip while a scan runs. When you press play, the lights come on half a second before the first card is fed, so the camera has time to adjust. Each sorter's brightness is set when you calibrate its camera.",
+    "toggleLabel": "Use the sorter lights while scanning"
+  },
+  "fullResolutionScanPhotos": {
+    "heading": "High-quality scan photos",
+    "description": "Save each card's photo at the camera's full resolution, cut out along the card's edges, instead of the small square image used for matching. Useful for listing photos. Photos take more storage and each scan takes a little longer.",
+    "toggleLabel": "Save full-resolution scan photos"
+  },
   "draft": {
     "saved": "Settings saved.",
     "saveFailed": "Couldn't save your settings. Try again."
@@ -104,6 +119,12 @@
     "seconds_one": "{{count}} second",
     "seconds_other": "{{count}} seconds"
   },
+  "secondAttempt": {
+    "heading": "Unsure scans",
+    "description": "With an automatic sorter, stop before a card is sorted when its scan is unsure. The card stays in module 1, so you can straighten it and try again, or sort it anyway.",
+    "unidentifiedLabel": "Pause on unidentified cards",
+    "ambiguousLabel": "Pause on unsure matches"
+  },
   "deployPause": {
     "heading": "Updates",
     "description": "When Mault is being updated, any sorter that's scanning is paused and a prompt explains why, so no cards are lost if a save fails mid-update. You can resume straight away from the prompt.",
@@ -113,6 +134,11 @@
     "heading": "Leaderboard",
     "description": "Every organization is ranked by how many cards it has scanned on the leaderboard in Stats and in the Discord bot. Organizations that don't opt in show as anonymous.",
     "toggleLabel": "Show my organization's name on the leaderboard"
+  },
+  "scanImageWatermark": {
+    "heading": "Scan photo downloads",
+    "description": "Downloaded scan photos get a Mault strip along the bottom. Turn it off to download the photo as it was saved, including on your shared links and shop pages.",
+    "toggleLabel": "Add the Mault strip to downloaded scan photos"
   },
   "sectionIntros": {
     "general": "Your language, accent color and scanner layout, and whether your organization's name shows on the leaderboard.",
@@ -126,9 +152,16 @@
     "business": "Choose what members can see and do.",
     "raspberry-pis": "Link a Raspberry Pi sorter to this organization, then start and stop its scans from here.",
     "profile": "Your public page at mault.xyz/@handle with your links, shop catalogs and favorite cards.",
-    "led-rules": "Light the sorter's LEDs in a color when a card matches a rule or something happens while scanning.",
+    "soundsAndLights": "Play a sound or light the sorter's LEDs when a scanned card matches a rule or something happens while scanning.",
     "looking-for": "Cards you want. People see this list on your trade links and shop catalogs.",
-    "marketplaces": "See what Mault does on each marketplace you sell on, and keep stock in step so a card that sells in one place comes off the others."
+    "marketplaces": "See what Mault does on each marketplace you sell on, and keep stock in step so a card that sells in one place comes off the others.",
+    "preferences": "Your accent color, scanner layout and language.",
+    "organizationRegrouped": "Rename your organization, choose what it shares outside the app, and delete it.",
+    "members": "See who is in your organization, invite people and choose what each member can do.",
+    "public-page": "Your public profile page, the cards you are looking for, your domains and shop photo, and guests you have blocked.",
+    "scanningRegrouped": "Choose how cards are identified and photographed, how foils are checked, and what happens when a scan needs a correction.",
+    "sorter": "Your sorter lights and control cards, pausing for app updates, and linked Raspberry Pis.",
+    "exports": "Build your own CSV export templates: pick the columns, their order and their headers, then choose the template from any export menu."
   },
   "controlCards": {
     "heading": "Control cards",
@@ -372,6 +405,84 @@
         "removed": "Sold or removed",
         "held": "Set aside"
       }
+    }
+  },
+  "settingsGroups": {
+    "recognition": "Recognition",
+    "photos": "Photos",
+    "foil": "Foil",
+    "corrections": "Corrections",
+    "sessions": "Sessions",
+    "profile": "Profile page",
+    "lookingFor": "Looking for",
+    "domains": "Domains and shop photo",
+    "guests": "Guests"
+  },
+  "jumpList": {
+    "label": "On this page"
+  },
+  "organizationName": {
+    "heading": "Name"
+  },
+  "membersPage": {
+    "heading": "People"
+  },
+  "csvExports": {
+    "list": {
+      "heading": "Export templates",
+      "description": "Each template belongs to one game and shows up in the export menus of that game's collections and storage locations, on the web and in the mobile app.",
+      "add": "New template",
+      "emptyTitle": "No export templates yet",
+      "emptyDescription": "Create one to export exactly the columns your spreadsheet or store needs.",
+      "edit": "Edit {{name}}",
+      "delete": "Delete {{name}}",
+      "deleteTitle": "Delete this export template?",
+      "deleteDescription": "{{name}} will no longer show up in export menus.",
+      "deleteFailed": "Couldn't delete the export template.",
+      "loadFailed": "Couldn't load your export templates.",
+      "planLocked": "Custom CSV exports aren't included in your plan. Templates you already made keep working.",
+      "upgrade": "See plans",
+      "moreColumns_one": "and {{count}} more",
+      "moreColumns_other": "and {{count}} more"
+    },
+    "dialog": {
+      "addTitle": "New export template",
+      "editTitle": "Edit export template",
+      "description": "Choose the columns of the CSV file in the order they should appear. Leave a header empty to use the one shown.",
+      "name": "Name",
+      "game": "Game",
+      "gameLocked": "A template's game can't be changed.",
+      "columnsHeading": "Columns",
+      "columnsDescription": "Each row is one column of the file, from left to right.",
+      "headerFor": "Header for {{column}}",
+      "moveUp": "Move {{column}} up",
+      "moveDown": "Move {{column}} down",
+      "remove": "Remove {{column}}",
+      "addColumn": "Add a column",
+      "addColumnPlaceholder": "Choose a column",
+      "columnsFull": "No more columns can be added",
+      "copyColumnsGroup": "Card and copy",
+      "fieldColumnsGroup": "{{game}} fields",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saveFailed": "Couldn't save the export template."
+    },
+    "copyColumns": {
+      "quantity": "Quantity",
+      "name": "Card name",
+      "setCode": "Set code",
+      "setName": "Set name",
+      "collectorNumber": "Collector number",
+      "rarity": "Rarity",
+      "finish": "Finish",
+      "foil": "Foil (True or False)",
+      "condition": "Condition",
+      "language": "Language",
+      "stamp": "Stamp",
+      "price": "Market price (your price source)",
+      "storageLocation": "Storage location",
+      "binNumber": "Bin number (only when copies aren't combined)",
+      "cardId": "Card ID"
     }
   }
 }

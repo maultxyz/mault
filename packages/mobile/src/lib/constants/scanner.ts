@@ -1,5 +1,5 @@
 import { Platform } from "react-native";
-import type { ScanSaveState } from "@magic-vault/shared";
+import type { ScanSaveState, ScanSecondAttemptReason } from "@magic-vault/shared";
 import type { IconName } from "@/lib/interfaces/ui";
 import type { ScannerPauseReason, ScannerPhase, ScannerTip, ScanRemovalNoticeKind } from "@/lib/interfaces/scanner";
 import type { CardScanNoticeKind } from "@/lib/interfaces/storage";
@@ -22,6 +22,8 @@ export const SORT_DESTINATION_OPTION = "__sort-with-rules__";
 export const PAUSE_TONES = {
   user: "info",
   duplicate: "warning",
+  "second-attempt-unidentified": "warning",
+  "second-attempt-ambiguous": "warning",
   "repack-complete": "success",
   "order-sort-not-on-list": "warning",
   "order-sort-extra-copy": "warning",
@@ -51,6 +53,13 @@ export const PAUSE_TONES = {
   "control-card-no-collection": "destructive",
   "control-card-switch-failed": "destructive",
 } as const satisfies Record<ScannerPauseReason, string>;
+export const SECOND_ATTEMPT_PAUSE_REASONS = {
+  unidentified: "second-attempt-unidentified",
+  ambiguous: "second-attempt-ambiguous",
+} as const satisfies Record<ScanSecondAttemptReason, ScannerPauseReason>;
+export const SECOND_ATTEMPT_PAUSE_REASON_VALUES: readonly ScannerPauseReason[] = Object.values(
+  SECOND_ATTEMPT_PAUSE_REASONS,
+);
 export const SCAN_REGION_MASK_OPACITY = 0.4;
 export const SCAN_REGION_STROKE_OPACITY = 0.9;
 export const SCAN_REGION_VIRTUAL_HEIGHT = 1000;

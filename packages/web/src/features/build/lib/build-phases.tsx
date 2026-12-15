@@ -71,9 +71,9 @@ export function buildPhases(
   const isEsp32Breakout = boardType === "esp32" && mountType === "breakout";
   const usesAutoFeeder = feederType === "autoFeeder";
   const sortingModules = moduleCount;
-  const baseSupportPieces = countBaseSupportPieces(moduleCount);
+  const baseSupportPieces = countBaseSupportPieces(moduleCount, !usesAutoFeeder);
   const genericBase = Math.max(0, moduleCount - 2);
-  const modulePins = countModulePins(moduleCount);
+  const modulePins = countModulePins(moduleCount, !usesAutoFeeder);
   const breakoutSupportHeight =
     isEsp32Breakout && !usesAutoFeeder ? breakoutHeightFor(moduleCount) : null;
   const scannerPlatformPrintSteps: BuildStep[] = usesAutoFeeder
@@ -170,6 +170,9 @@ export function buildPhases(
             />
           ),
           note: t("assembly.phases.print.steps.printSortingModule.alternativesNote"),
+          alert: usesAutoFeeder
+            ? t("assembly.phases.print.steps.printSortingModule.autoFeederAlert")
+            : undefined,
         },
         {
           key: "print-feeder-module",
@@ -182,7 +185,6 @@ export function buildPhases(
           modelParts: ["shroud"],
           text: t("assembly.phases.print.steps.printSortingModuleShroud.text"),
         },
-        ...scannerPlatformPrintSteps,
         {
           key: "print-plate-base",
           modelParts: [
@@ -268,6 +270,7 @@ export function buildPhases(
           modelParts: ["optionalPlate"],
           text: t("assembly.phases.print.steps.printOptionalPlates.text"),
         },
+        ...scannerPlatformPrintSteps,
         {
           key: "dry-fit",
           text: t("assembly.phases.print.steps.dryFit.text"),

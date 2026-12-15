@@ -169,7 +169,7 @@ export default function UnmatchedCardScreen() {
             </AppText>
             <CardCorrectionSearch
               key={scanId}
-              collectionGuid={guid}
+              scope={{ collectionGuid: guid }}
               initialQuery=""
               disabled={isBusy}
               onSelect={(card) => identify.mutate(card)}

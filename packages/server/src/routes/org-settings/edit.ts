@@ -19,6 +19,7 @@ import { forgetShopCatalogReadsForOrg } from "../../lib/shop-catalogs";
 import { orgSettings } from "../../db/schema";
 import { eq } from "drizzle-orm";
 import { isFeatureEnabled } from "../../lib/feature-flags";
+import { orgHasFeature } from "../../lib/plan-config";
 import { exclusiveFoilCheckSettings } from "../../lib/foil-check-settings";
 import {
   isPlatformStaff,
@@ -44,9 +45,14 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       foilDetectionEnabled?: boolean;
       foilLightingCheckEnabled?: boolean;
       foilStarDetectionEnabled?: boolean;
+      scanLedsEnabled?: boolean;
+      saveFullResolutionScanPhotos?: boolean;
+      watermarkScanImageDownloads?: boolean;
       correctionBinPrompt?: boolean;
       confirmCardCorrections?: boolean;
       pauseScanningOnDeploy?: boolean;
+      pauseOnUnidentifiedScans?: boolean;
+      pauseOnAmbiguousScans?: boolean;
       leaderboardOptIn?: boolean;
       unmatchedCardsInGrid?: boolean;
       correctionAutoCloseSeconds?: number | null;
@@ -90,11 +96,29 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       orgId,
       isStaff,
     });
-    const pricingChange: { savedPricing: OrgPricing | null } = { savedPricing: null };
+    const isSorterLedControlsEnabled = isFeatureEnabled("sorterLedControls", {
+      orgId,
+      isStaff,
+    });
+    const isFullResolutionScanPhotosEnabled = isFeatureEnabled("fullResolutionScanPhotos", {
+      orgId,
+      isStaff,
+    });
+    const isScanImageWatermarkSettingEnabled = isFeatureEnabled("scanImageWatermarkSetting", {
+      orgId,
+      isStaff,
+    });
+    const isScanSecondAttemptEnabled = isFeatureEnabled("scanSecondAttempt", {
+      orgId,
+      isStaff,
+    });
+    const pricingChange:{ savedPricing: OrgPricing | null } = { savedPricing: null };
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const existing = await tx.query.orgSettings.findFirst({
         where: eq(orgSettings.orgId, orgId),
       });
+      const canSaveFullResolutionScanPhotos =
+        isFullResolutionScanPhotosEnabled && (await orgHasFeature(tx, orgId, "fullResolutionScanPhotos"));
 
       const foilChecks = exclusiveFoilCheckSettings(
         {
@@ -143,6 +167,18 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
           "foilStarDetectionEnabled" in body
             ? (body.foilStarDetectionEnabled ?? false)
             : (existing?.foilStarDetectionEnabled ?? false),
+        scanLedsEnabled:
+          isSorterLedControlsEnabled && "scanLedsEnabled" in body
+            ? (body.scanLedsEnabled ?? true)
+            : (existing?.scanLedsEnabled ?? true),
+        saveFullResolutionScanPhotos:
+          canSaveFullResolutionScanPhotos && "saveFullResolutionScanPhotos" in body
+            ? (body.saveFullResolutionScanPhotos ?? false)
+            : (existing?.saveFullResolutionScanPhotos ?? false),
+        watermarkScanImageDownloads:
+          isScanImageWatermarkSettingEnabled && "watermarkScanImageDownloads" in body
+            ? (body.watermarkScanImageDownloads ?? true)
+            : (existing?.watermarkScanImageDownloads ?? true),
         correctionBinPrompt:
           "correctionBinPrompt" in body
             ? (body.correctionBinPrompt ?? true)
@@ -155,6 +191,14 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
           "pauseScanningOnDeploy" in body
             ? (body.pauseScanningOnDeploy ?? true)
             : (existing?.pauseScanningOnDeploy ?? true),
+        pauseOnUnidentifiedScans:
+          isScanSecondAttemptEnabled && "pauseOnUnidentifiedScans" in body
+            ? (body.pauseOnUnidentifiedScans ?? false)
+            : (existing?.pauseOnUnidentifiedScans ?? false),
+        pauseOnAmbiguousScans:
+          isScanSecondAttemptEnabled && "pauseOnAmbiguousScans" in body
+            ? (body.pauseOnAmbiguousScans ?? false)
+            : (existing?.pauseOnAmbiguousScans ?? false),
         leaderboardOptIn:
           "leaderboardOptIn" in body
             ? (body.leaderboardOptIn ?? false)
@@ -179,6 +223,8 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       };
       const current = {
         leaderboardOptIn: existing?.leaderboardOptIn ?? DEFAULT_ORG_SETTINGS.leaderboardOptIn,
+        watermarkScanImageDownloads:
+          existing?.watermarkScanImageDownloads ?? DEFAULT_ORG_SETTINGS.watermarkScanImageDownloads,
         discordNotifyOnScan:
           existing?.discordNotifyOnScan ?? DEFAULT_ORG_SETTINGS.discordNotifyOnScan,
         discordScanUseThreads:
@@ -235,11 +281,24 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
             foilLightingCheckEnabled: merged.foilLightingCheckEnabled,
           }),
           foilStarDetectionEnabled: merged.foilStarDetectionEnabled,
+          ...(isSorterLedControlsEnabled && {
+            scanLedsEnabled: merged.scanLedsEnabled,
+          }),
+          ...(canSaveFullResolutionScanPhotos && {
+            saveFullResolutionScanPhotos: merged.saveFullResolutionScanPhotos,
+          }),
+          ...(isScanImageWatermarkSettingEnabled && {
+            watermarkScanImageDownloads: merged.watermarkScanImageDownloads,
+          }),
           correctionBinPrompt: merged.correctionBinPrompt,
           ...(isCorrectionConfirmationEnabled && {
             confirmCardCorrections: merged.confirmCardCorrections,
           }),
           pauseScanningOnDeploy: merged.pauseScanningOnDeploy,
+          ...(isScanSecondAttemptEnabled && {
+            pauseOnUnidentifiedScans: merged.pauseOnUnidentifiedScans,
+            pauseOnAmbiguousScans: merged.pauseOnAmbiguousScans,
+          }),
           leaderboardOptIn: merged.leaderboardOptIn,
           unmatchedCardsInGrid: merged.unmatchedCardsInGrid,
           correctionAutoCloseSeconds: merged.correctionAutoCloseSeconds,

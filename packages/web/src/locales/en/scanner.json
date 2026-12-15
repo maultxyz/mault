@@ -37,6 +37,12 @@
     "hide": "Hide until you return to Mault",
     "showSorter": "Show {{name}}"
   },
+  "secondAttempt": {
+    "unidentified": "Couldn't identify this card. Straighten it in module 1 and try again, or sort it anyway.",
+    "ambiguous": "Unsure match: {{name}}. Straighten the card in module 1 and try again, or sort it anyway.",
+    "tryAgain": "Try again",
+    "sortAnyway": "Sort anyway"
+  },
   "piScan": {
     "preview": "Live view of the sorter",
     "starting": "Starting the scan on the Pi",
@@ -370,6 +376,8 @@
     "startTooltip": "Feed the first card and start scanning",
     "autoFeedOnTooltip": "Auto-feed on, next card feeds automatically after each scan",
     "autoFeedOffTooltip": "Auto-feed off, feed each card manually",
+    "ledsOnTooltip": "Sorter lights on, click to turn them off",
+    "ledsOffTooltip": "Sorter lights off, click to turn them on",
     "clearDeviceTooltip": "Clear device (opens all bottom paddles)",
     "retractCardTooltip": "Retract card (runs the feeder backward)",
     "stopPiScan": "Stop scanning and release the sorter",
@@ -1085,6 +1093,7 @@
     "scanningInto": "Scanning into {{name}}",
     "collection": "Collection",
     "options": "Scan options",
+    "sorterLeds": "Sorter lights",
     "autoFeed": "Auto-feed",
     "autoFeedDescription": "Feed the next card as soon as one is sorted",
     "allowDuplicates": "Allow duplicates",
@@ -1552,6 +1561,7 @@
   "scanPile": {
     "title": "Pile",
     "cardDetails": "Card details",
+    "searchForCard": "Search for the right card",
     "chip": "{{game}} pile",
     "barCards_one": "Pile: {{count}} card",
     "barCards_other": "Pile: {{count}} cards",

@@ -604,3 +604,6 @@ export const FEEDER_CALIBRATION_STARTING_VALUES: readonly CalibrationStartingVal
     ],
   },
 ];
+
+export const BOM_BUY_LINK_CLASS =
+  "inline-flex items-center text-foreground/70 transition-colors hover:text-foreground";

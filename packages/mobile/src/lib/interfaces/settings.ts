@@ -7,6 +7,7 @@ import { type OrgSettingsDraftFormValues } from "@magic-vault/shared";
 export interface OrgSettingsDraft {
   control: Control<OrgSettingsDraftFormValues>;
   savedPrimaryColor: string | null;
+  canManageOrgSettings: boolean;
   isLoading: boolean;
   isLoadError: boolean;
   isRetryingLoad: boolean;
@@ -28,16 +29,26 @@ export interface SettingsSectionLink {
     | "/settings/organization"
     | "/settings/billing"
     | "/settings/sounds"
-    | "/settings/led-rules"
     | "/settings/notifications"
     | "/settings/webhooks"
     | "/settings/integrations"
     | "/settings/business"
     | "/settings/profile-page"
-    | "/settings/looking-for";
+    | "/settings/looking-for"
+    | "/settings/preferences"
+    | "/settings/members"
+    | "/settings/public-page"
+    | "/settings/sorter"
+    | "/settings/marketplaces";
   key: string;
+  keyWithLedRules?: string;
   icon: IconName;
   group: SettingsSectionGroup;
+}
+
+export interface SettingsMessage {
+  tone: "success" | "destructive";
+  text: string;
 }
 
 export type SettingsSectionGroup = (typeof SETTINGS_SECTION_GROUPS)[number];
@@ -144,4 +155,18 @@ export interface SecretRevealProps {
   copyFailedLabel: string;
   shareLabel: string;
   doneLabel: string;
+}
+
+export interface OrgSettingsDraftSectionProps {
+  draft: OrgSettingsDraft;
+}
+
+export interface SettingsGroupHeaderProps {
+  title: string;
+}
+
+export type OrganizationSettingsPart = "all" | "organization" | "members";
+
+export interface OrganizationSettingsProps {
+  part: OrganizationSettingsPart;
 }

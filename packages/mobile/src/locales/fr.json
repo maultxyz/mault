@@ -923,6 +923,10 @@
     },
     "start": "Démarrer",
     "resume": "Reprendre",
+    "secondAttempt": {
+      "tryAgain": "Réessayer",
+      "sortAnyway": "Trier quand même"
+    },
     "pause": {
       "user": {
         "title": "En pause",
@@ -995,6 +999,14 @@
       "duplicate": {
         "title": "Même carte scannée à nouveau",
         "description": "Touche Reprendre pour l'ajouter quand même, ou active Autoriser les doublons dans les options de scan."
+      },
+      "second-attempt-unidentified": {
+        "title": "Carte non identifiée",
+        "description": "Impossible d'identifier cette carte. Redresse-la et réessaie, ou trie-la quand même."
+      },
+      "second-attempt-ambiguous": {
+        "title": "Correspondance incertaine",
+        "description": "Correspondance incertaine : {{detail}}. Redresse la carte et réessaie, ou trie-la quand même."
       },
       "repack-complete": {
         "title": "Paquets terminés",
@@ -1383,6 +1395,9 @@
       "moreMissing_other": "{{count}} autres lignes non affichées",
       "stopFirst": "Mets le scan en pause pour changer de passage de RI.",
       "close": "Fermer"
+    },
+    "sorterLeds": {
+      "label": "Éclairage du trieur"
     }
   },
   "home": {
@@ -2945,9 +2960,9 @@
         "title": "Sons de scan",
         "description": "Joue un extrait quand une carte triée correspond à une règle"
       },
-      "ledRules": {
-        "title": "Lumières du trieur",
-        "description": "Fais clignoter les lumières du trieur pour des cartes et des événements"
+      "soundsAndLights": {
+        "title": "Sons et lumières",
+        "description": "Joue un clip ou fais clignoter les LED du trieur pour les cartes et les événements"
       },
       "webhooks": {
         "title": "Webhooks",
@@ -2972,6 +2987,30 @@
       "marketplaces": {
         "title": "Places de marché",
         "description": "Ce que Mault fait sur chaque place de marché, et synchro du stock"
+      },
+      "preferences": {
+        "title": "Préférences",
+        "description": "Couleur d'accent"
+      },
+      "organizationRegrouped": {
+        "title": "Organisation",
+        "description": "Nom, classement, téléchargements de photos et suppression"
+      },
+      "members": {
+        "title": "Membres",
+        "description": "Personnes, rôles et invitations"
+      },
+      "publicPage": {
+        "title": "Page publique",
+        "description": "Profil, recherché, domaines et invités bloqués"
+      },
+      "scanningRegrouped": {
+        "title": "Scan",
+        "description": "Reconnaissance, photos, foil et corrections"
+      },
+      "sorter": {
+        "title": "Trieuse",
+        "description": "Éclairage, pauses de mise à jour et Raspberry Pi"
       }
     },
     "appearance": {
@@ -3022,6 +3061,21 @@
       "starToggleLabel": "Lire l'étoile foil de Magic",
       "starToggleDescription": "Marque les cartes Magic comme foil quand la ligne de collection montre l'étoile ★ imprimée sur les foils. Fonctionne sur tous les appareils, sans temps supplémentaire."
     },
+    "sorterLeds": {
+      "heading": "Éclairage du trieur",
+      "description": "Éclaire la carte avec la bande LED du trieur pendant un scan. Quand vous lancez le scan, l'éclairage s'allume une demi-seconde avant la première carte, pour laisser la caméra s'adapter. La luminosité de chaque trieur se règle lors de l'étalonnage de sa caméra.",
+      "toggleLabel": "Utiliser l'éclairage du trieur pendant le scan"
+    },
+    "fullResolutionScanPhotos": {
+      "heading": "Photos de scan haute qualité",
+      "description": "Enregistre la photo de chaque carte à la pleine résolution de la caméra, découpée le long des bords de la carte, au lieu de la petite image carrée utilisée pour la reconnaissance. Pratique pour les photos d'annonce. Les photos prennent plus de stockage et chaque scan prend un peu plus de temps.",
+      "toggleLabel": "Enregistrer les photos de scan en pleine résolution"
+    },
+    "scanImageWatermark": {
+      "heading": "Téléchargement des photos de scan",
+      "description": "Les photos de scan téléchargées reçoivent une bande Mault en bas. Désactivez-la pour télécharger la photo telle qu'elle a été enregistrée, y compris depuis vos liens partagés et pages de boutique.",
+      "toggleLabel": "Ajouter la bande Mault aux photos de scan téléchargées"
+    },
     "correctionConfirmation": {
       "heading": "Confirmation des corrections",
       "description": "Demande une confirmation avant de remplacer une carte par une autre correspondance, pour qu'un clic ou un toucher accidentel ne change pas une carte correcte.",
@@ -3036,6 +3090,14 @@
       "secondsLabel": "Fermer après",
       "seconds_one": "{{count}} seconde",
       "seconds_other": "{{count}} secondes"
+    },
+    "scanSecondAttempt": {
+      "heading": "Deuxième essai",
+      "description": "Le trieur s’arrête avant qu’une carte incertaine n’arrive dans un bac, pour que vous puissiez la vérifier.",
+      "unidentifiedLabel": "Pause sur les cartes non identifiées",
+      "unidentifiedDescription": "Avec un trieur automatique, s’arrêter avant de trier une carte non identifiée, pour que vous puissiez la redresser et réessayer.",
+      "ambiguousLabel": "Pause sur les correspondances incertaines",
+      "ambiguousDescription": "Avec un trieur automatique, s’arrêter avant de trier une carte dont la correspondance est incertaine, pour que vous puissiez la redresser et réessayer."
     },
     "deployPause": {
       "heading": "Mises à jour",
@@ -3165,7 +3227,9 @@
           "apiAccess": "Accès API",
           "businessTools": "Achat et vente",
           "reviewAutoCheck": "Vérification auto",
-          "longShareLinks": "Liens de consultation jusqu'à 30 jours"
+          "longShareLinks": "Liens de consultation jusqu'à 30 jours",
+          "fullResolutionScanPhotos": "Photos de scan en pleine résolution",
+          "customCsvExports": "Exports CSV personnalisés"
         },
         "unlimited": "Illimité",
         "included": "Inclus",
@@ -3401,6 +3465,8 @@
       "title": "Sons",
       "subtitle": "Joue un son quand une carte {{game}} en cours de tri correspond à une règle.",
       "subtitleNoGame": "Joue un son quand une carte en cours de tri correspond à une règle. Choisis une collection avec un jeu pour ajouter des règles.",
+      "subtitleWithLights": "Les règles de son et les règles de carte pour les LED s'appliquent à {{game}}, le jeu de ta collection active. Les règles d'événement pour les LED s'appliquent à tous les jeux.",
+      "subtitleWithLightsNoGame": "Les règles d'événement pour les LED s'appliquent à tous les jeux. Choisis une collection avec un jeu pour ajouter des règles de son et de carte.",
       "library": {
         "heading": "Clips sonores",
         "description": "Importe des clips courts (MP3, WAV, OGG, WebM, M4A ou AAC, 1 Mo maximum) à utiliser dans tes règles.",
@@ -3462,7 +3528,6 @@
       }
     },
     "ledRules": {
-      "subtitle": "Change un instant la couleur des lumières du trieur quand quelque chose se passe pendant le scan. La première règle correspondante s'applique, puis les lumières reviennent à la normale.",
       "unavailable": "Les règles de lumière ne sont pas encore disponibles pour ton organisation.",
       "firmwareRequired": "Les règles de lumière nécessitent le firmware {{version}} ou plus récent sur le trieur.",
       "eventsHeading": "Événements du scanner",
@@ -4047,6 +4112,8 @@
       "offlineHint": "Vérifiez que le Pi est allumé et connecté à Internet.",
       "pause": "Pause",
       "resume": "Reprendre",
+      "tryAgain": "Réessayer",
+      "sortAnyway": "Trier quand même",
       "stop": "Arrêter",
       "emergencyStop": "Arrêt d'urgence",
       "startFailed": "Impossible de démarrer le scan",
@@ -4256,6 +4323,17 @@
         },
         "actionsHint": "Affiche les options pour ces exemplaires"
       }
+    },
+    "settingsGroups": {
+      "recognition": "Reconnaissance",
+      "photos": "Photos",
+      "foil": "Foil",
+      "corrections": "Corrections",
+      "sessions": "Sessions",
+      "profile": "Page de profil",
+      "lookingFor": "Recherché",
+      "domains": "Domaines et photo de boutique",
+      "guests": "Invités"
     }
   },
   "binCorrection": {
@@ -4405,7 +4483,9 @@
     "loading": "Chargement des cartes",
     "combineDuplicates": "Regrouper les doublons",
     "failed": "Impossible d'exporter les cartes",
-    "exporting": "Export en cours"
+    "exporting": "Export en cours",
+    "builtInFormats": "Intégrés",
+    "customFormats": "Personnalisés"
   },
   "alerts": {
     "title": "Notifications",
@@ -4763,7 +4843,8 @@
         "intakeLot": "Entrée de stock",
         "fulfilmentOrder": "Commande",
         "accuracyCheck": "Contrôle",
-        "shopCatalog": "Catalogue boutique"
+        "shopCatalog": "Catalogue boutique",
+        "csvExportTemplate": "Modèle d'export"
       },
       "restored": "{{name}} restauré",
       "restoreError": "Impossible de restaurer cet élément",
@@ -4858,6 +4939,14 @@
         "longShareLinks": {
           "label": "Liens de consultation plus longs",
           "description": "Les liens de consultation peuvent durer l'une des durées en jours définies sur le web dans Admin > Liens de partage. Sans cela, ils utilisent la durée courte définie là."
+        },
+        "fullResolutionScanPhotos": {
+          "label": "Photos de scan en pleine résolution",
+          "description": "L'interrupteur de Paramètres > Scan qui enregistre chaque photo de scan à la pleine résolution de la caméra, découpée le long des bords de la carte. Le désactiver arrête les nouvelles photos en pleine résolution ; les photos déjà enregistrées restent."
+        },
+        "customCsvExports": {
+          "label": "Exports CSV personnalisés",
+          "description": "Créer des modèles d'export sur le web dans Paramètres > Exports CSV. Le désactiver empêche seulement les nouveaux modèles. Les modèles déjà créés continuent d'exporter."
         }
       },
       "limits": {
@@ -7452,6 +7541,7 @@
   "scanPile": {
     "title": "Pile",
     "cardDetails": "Détails de la carte",
+    "searchForCard": "Rechercher la bonne carte",
     "chip": "Pile {{game}}",
     "barCards_one": "Pile : {{count}} carte",
     "barCards_other": "Pile : {{count}} cartes",

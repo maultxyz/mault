@@ -15,21 +15,29 @@ function columnPieces(height: number) {
   ];
 }
 
+export function baseSupportColumnCount(moduleCount: number, hasFeederColumn = true) {
+  return hasFeederColumn ? moduleCount + 1 : moduleCount;
+}
+
 export function countBaseSupportPieces(
   moduleCount: number,
+  hasFeederColumn = true,
 ): SorterBaseSupportCounts {
   let threeTall = 0;
   let oneTall = 0;
-  for (let tier = 1; tier <= moduleCount + 1; tier++) {
+  for (let tier = 1; tier <= baseSupportColumnCount(moduleCount, hasFeederColumn); tier++) {
     threeTall += Math.floor(tier / 3);
     oneTall += tier % 3;
   }
   return { threeTall, oneTall };
 }
 
-export function countModulePins(moduleCount: number): SorterModulePinCounts {
-  const { threeTall, oneTall } = countBaseSupportPieces(moduleCount);
-  const columns = moduleCount + 1;
+export function countModulePins(
+  moduleCount: number,
+  hasFeederColumn = true,
+): SorterModulePinCounts {
+  const { threeTall, oneTall } = countBaseSupportPieces(moduleCount, hasFeederColumn);
+  const columns = baseSupportColumnCount(moduleCount, hasFeederColumn);
   const units = (columns * (columns + 1)) / 2;
   const front = MODULE_PINS_PER_UNIT_FRONT * (units - columns);
   const top = MODULE_PINS_PER_PIECE_TOP * (threeTall + oneTall);

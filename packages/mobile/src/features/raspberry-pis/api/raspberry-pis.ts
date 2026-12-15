@@ -6,6 +6,7 @@ import {
   piHostUpdatePath,
   type PiHostClaimFormValues,
   type PiHostScanAction,
+  type PiScanResumeBody,
   type PiHostSetupCodeCreated,
   type PiHostSummary,
   type PiScanSessionResult,
@@ -59,6 +60,10 @@ export function updateRaspberryPiScanSettings(guid: string, body: PiScanSessionS
 
 export function runRaspberryPiScanAction(guid: string, action: PiHostScanAction) {
   return sendPiHostRequest<PiScanSessionResult>("POST", piHostScanSessionPath(guid, action), {});
+}
+
+export function resumeRaspberryPiScan(guid: string, body: PiScanResumeBody) {
+  return sendPiHostRequest<PiScanSessionResult>("POST", piHostScanSessionPath(guid, "resume"), body);
 }
 
 export function stopRaspberryPiScan(guid: string) {

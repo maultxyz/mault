@@ -8,7 +8,8 @@ import {
   resolveBackScanImageUrl,
   resolveScanImageUrl,
 } from "../../lib/scan-images";
-import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import { watermarksScanImageDownloads } from "../../lib/scan-image-watermark";
+import { isPlatformStaff, requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 
 export const collectionCardImageRoute = new Hono<AppEnv>().get(
   "/:guid/cards/:scanId/image",
@@ -66,8 +67,9 @@ export const collectionCardImageRoute = new Hono<AppEnv>().get(
     const orgId = c.get("orgId");
     const scanId = c.req.param("scanId");
     const side = parseScanImageSide(c.req.query(SCAN_IMAGE_SIDE_QUERY_PARAM));
-    const existing = await authQuery(c.get("jwtClaims"), (tx) =>
-      tx.query.collectionCards.findFirst({
+    const isStaff = await isPlatformStaff(c.get("userId"));
+    const { existing, watermarksDownload } = await authQuery(c.get("jwtClaims"), async (tx) => ({
+      existing: await tx.query.collectionCards.findFirst({
         where: (t, { eq, and }) => and(eq(t.guid, scanId), eq(t.orgId, orgId)),
         columns: {
           capturedImageDataUrl: true,
@@ -76,10 +78,12 @@ export const collectionCardImageRoute = new Hono<AppEnv>().get(
           capturedBackImageKey: true,
         },
       }),
-    );
+      watermarksDownload: await watermarksScanImageDownloads(tx, orgId, isStaff),
+    }));
     return brandedScanImageResponse(
       c,
       existing ? await loadScanImageSide(existing, side) : null,
+      watermarksDownload,
     );
   },
 );

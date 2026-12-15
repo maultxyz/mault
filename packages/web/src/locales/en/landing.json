@@ -249,7 +249,9 @@
       "apiAccess": "API access and webhooks: let your online shop look up which box and position every card is in, and get notified when cards are scanned or stored or a sorter needs attention",
       "businessTools": "Buy and sell: buy collections with live buylist offers and receipts, price your stock with pricing rules, pick online orders from your boxes, hold cards for customers, publish shop catalogs, and track costs and margins",
       "reviewAutoCheck": "Review auto-check: rescan the photos of cards waiting for review with high accuracy and accept the ones that match",
-      "longShareLinks": "View links up to 30 days: share a live view of a collection or storage box for days instead of an hour"
+      "longShareLinks": "View links up to 30 days: share a live view of a collection or storage box for days instead of an hour",
+      "fullResolutionScanPhotos": "Full-resolution scan photos: save each card's photo at the camera's full resolution, ready for listing photos",
+      "customCsvExports": "Custom CSV exports: build export templates with the columns, order and headers your spreadsheet or store needs"
     },
     "compare": {
       "heading": "Compare every feature",
@@ -286,7 +288,9 @@
         "apiAccess": "API access and webhooks",
         "businessTools": "Buy and sell",
         "reviewAutoCheck": "Review auto-check",
-        "longShareLinks": "View links up to 30 days"
+        "longShareLinks": "View links up to 30 days",
+        "fullResolutionScanPhotos": "Full-resolution scan photos",
+        "customCsvExports": "Custom CSV exports"
       }
     }
   },

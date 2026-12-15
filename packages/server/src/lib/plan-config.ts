@@ -55,6 +55,8 @@ export function defaultPlanConfig(): PlanConfig {
         businessTools: false,
         reviewAutoCheck: false,
         longShareLinks: false,
+        fullResolutionScanPhotos: false,
+        customCsvExports: false,
       },
       limits: {
         dailyScans: FREE_PLAN_DAILY_SCAN_LIMIT,
@@ -79,6 +81,8 @@ export function defaultPlanConfig(): PlanConfig {
         businessTools: false,
         reviewAutoCheck: false,
         longShareLinks: true,
+        fullResolutionScanPhotos: false,
+        customCsvExports: true,
       },
       limits: {
         dailyScans: ENTHUSIAST_PLAN_DAILY_SCAN_LIMIT,
@@ -103,6 +107,8 @@ export function defaultPlanConfig(): PlanConfig {
         businessTools: true,
         reviewAutoCheck: true,
         longShareLinks: true,
+        fullResolutionScanPhotos: true,
+        customCsvExports: true,
       },
       limits: {
         dailyScans: null,
@@ -127,6 +133,8 @@ export function defaultPlanConfig(): PlanConfig {
         businessTools: true,
         reviewAutoCheck: true,
         longShareLinks: true,
+        fullResolutionScanPhotos: true,
+        customCsvExports: true,
       },
       limits: {
         dailyScans: null,

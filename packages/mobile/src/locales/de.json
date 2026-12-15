@@ -923,6 +923,10 @@
     },
     "start": "Start",
     "resume": "Fortsetzen",
+    "secondAttempt": {
+      "tryAgain": "Erneut versuchen",
+      "sortAnyway": "Trotzdem sortieren"
+    },
     "pause": {
       "user": {
         "title": "Pausiert",
@@ -995,6 +999,14 @@
       "duplicate": {
         "title": "Dieselbe Karte erneut gescannt",
         "description": "Tippe auf Fortsetzen, um sie trotzdem hinzuzufügen, oder aktiviere Duplikate erlauben in den Scan-Optionen."
+      },
+      "second-attempt-unidentified": {
+        "title": "Karte nicht erkannt",
+        "description": "Diese Karte wurde nicht erkannt. Lege sie gerade und versuche es erneut, oder sortiere sie trotzdem."
+      },
+      "second-attempt-ambiguous": {
+        "title": "Unsicherer Treffer",
+        "description": "Unsicherer Treffer: {{detail}}. Lege die Karte gerade und versuche es erneut, oder sortiere sie trotzdem."
       },
       "repack-complete": {
         "title": "Packs vollständig",
@@ -1383,6 +1395,9 @@
       "moreMissing_other": "{{count}} weitere Zeilen nicht angezeigt",
       "stopFirst": "Pausiere das Scannen, um den RI-Durchgang zu ändern.",
       "close": "Schließen"
+    },
+    "sorterLeds": {
+      "label": "Sortierer-Beleuchtung"
     }
   },
   "home": {
@@ -2945,9 +2960,9 @@
         "title": "Scan-Sounds",
         "description": "Spiele einen Clip ab, wenn eine sortierte Karte zu einer Regel passt"
       },
-      "ledRules": {
-        "title": "Sortierer-Licht",
-        "description": "Lass das Licht des Sortierers bei Karten und Ereignissen blinken"
+      "soundsAndLights": {
+        "title": "Sounds und LEDs",
+        "description": "Spiele einen Clip ab oder lass die LEDs des Sortierers für Karten und Ereignisse aufleuchten"
       },
       "webhooks": {
         "title": "Webhooks",
@@ -2972,6 +2987,30 @@
       "marketplaces": {
         "title": "Marktplätze",
         "description": "Was Mault auf jedem Marktplatz erledigt, und Bestandsabgleich"
+      },
+      "preferences": {
+        "title": "Darstellung",
+        "description": "Akzentfarbe"
+      },
+      "organizationRegrouped": {
+        "title": "Organisation",
+        "description": "Name, Bestenliste, Foto-Downloads und Löschen"
+      },
+      "members": {
+        "title": "Mitglieder",
+        "description": "Personen, Rollen und Einladungen"
+      },
+      "publicPage": {
+        "title": "Öffentliche Seite",
+        "description": "Profil, Suchliste, Domains und blockierte Gäste"
+      },
+      "scanningRegrouped": {
+        "title": "Scannen",
+        "description": "Erkennung, Fotos, Foil und Korrekturen"
+      },
+      "sorter": {
+        "title": "Sortierer",
+        "description": "Beleuchtung, Update-Pausen und Raspberry Pis"
       }
     },
     "appearance": {
@@ -3022,6 +3061,21 @@
       "starToggleLabel": "Magic-Foil-Stern lesen",
       "starToggleDescription": "Markiert Magic-Karten als Foil, wenn die Sammlerzeile den ★ zeigt, der auf Foils gedruckt ist. Funktioniert auf jedem Gerät und kostet keine Zeit."
     },
+    "sorterLeds": {
+      "heading": "Sortierer-Beleuchtung",
+      "description": "Beleuchtet die Karte mit dem LED-Streifen des Sortierers, während ein Scan läuft. Beim Start gehen die Lichter eine halbe Sekunde vor der ersten Karte an, damit sich die Kamera anpassen kann. Die Helligkeit stellst du für jeden Sortierer beim Kalibrieren seiner Kamera ein.",
+      "toggleLabel": "Sortierer-Beleuchtung beim Scannen verwenden"
+    },
+    "fullResolutionScanPhotos": {
+      "heading": "Scanfotos in hoher Qualität",
+      "description": "Speichere das Foto jeder Karte in der vollen Auflösung der Kamera, entlang der Kartenränder ausgeschnitten, statt des kleinen quadratischen Bilds für den Abgleich. Praktisch für Angebotsfotos. Die Fotos brauchen mehr Speicher und jeder Scan dauert etwas länger.",
+      "toggleLabel": "Scanfotos in voller Auflösung speichern"
+    },
+    "scanImageWatermark": {
+      "heading": "Downloads von Scanfotos",
+      "description": "Heruntergeladene Scanfotos bekommen unten einen Mault-Streifen. Schalte ihn aus, um das Foto so herunterzuladen, wie es gespeichert wurde, auch über deine geteilten Links und Shopseiten.",
+      "toggleLabel": "Mault-Streifen zu heruntergeladenen Scanfotos hinzufügen"
+    },
     "correctionConfirmation": {
       "heading": "Korrekturbestätigung",
       "description": "Fragt nach, bevor eine Karte durch einen anderen Treffer ersetzt wird, damit ein versehentlicher Klick oder Tipp keine richtige Karte austauscht.",
@@ -3036,6 +3090,14 @@
       "secondsLabel": "Schließen nach",
       "seconds_one": "{{count}} Sekunde",
       "seconds_other": "{{count}} Sekunden"
+    },
+    "scanSecondAttempt": {
+      "heading": "Zweiter Versuch",
+      "description": "Der Sortierer hält an, bevor eine unsichere Karte in ein Fach kommt, damit du sie prüfen kannst.",
+      "unidentifiedLabel": "Bei nicht erkannten Karten anhalten",
+      "unidentifiedDescription": "Mit einem automatischen Sortierer vor dem Sortieren einer nicht erkannten Karte anhalten, damit du sie gerade legen und es erneut versuchen kannst.",
+      "ambiguousLabel": "Bei unsicheren Treffern anhalten",
+      "ambiguousDescription": "Mit einem automatischen Sortierer vor dem Sortieren einer Karte mit unsicherem Treffer anhalten, damit du sie gerade legen und es erneut versuchen kannst."
     },
     "deployPause": {
       "heading": "Updates",
@@ -3165,7 +3227,9 @@
           "apiAccess": "API-Zugriff",
           "businessTools": "Ankauf und Verkauf",
           "reviewAutoCheck": "Automatische Prüfung",
-          "longShareLinks": "Ansichtslinks bis 30 Tage"
+          "longShareLinks": "Ansichtslinks bis 30 Tage",
+          "fullResolutionScanPhotos": "Scanfotos in voller Auflösung",
+          "customCsvExports": "Eigene CSV-Exporte"
         },
         "unlimited": "Unbegrenzt",
         "included": "Enthalten",
@@ -3401,6 +3465,8 @@
       "title": "Sounds",
       "subtitle": "Spiele einen Sound ab, wenn eine sortierte {{game}}-Karte zu einer Regel passt.",
       "subtitleNoGame": "Spiele einen Sound ab, wenn eine sortierte Karte zu einer Regel passt. Wähle eine Sammlung mit einem Spiel, um Regeln hinzuzufügen.",
+      "subtitleWithLights": "Sound-Regeln und LED-Kartenregeln gelten für {{game}}, das Spiel deiner aktiven Sammlung. LED-Ereignisregeln gelten für jedes Spiel.",
+      "subtitleWithLightsNoGame": "LED-Ereignisregeln gelten für jedes Spiel. Wähle eine Sammlung mit einem Spiel, um Sound- und Kartenregeln hinzuzufügen.",
       "library": {
         "heading": "Soundclips",
         "description": "Lade kurze Clips hoch (MP3, WAV, OGG, WebM, M4A oder AAC, bis 1 MB), um sie in deinen Regeln zu verwenden.",
@@ -3462,7 +3528,6 @@
       }
     },
     "ledRules": {
-      "subtitle": "Ändere die Lichtfarbe des Sortierers kurz, wenn beim Scannen etwas passiert. Die erste passende Regel gilt, danach geht das Licht wieder auf normal.",
       "unavailable": "Lichtregeln sind für deine Organisation noch nicht verfügbar.",
       "firmwareRequired": "Lichtregeln brauchen Sortierer-Firmware {{version}} oder neuer.",
       "eventsHeading": "Scanner-Ereignisse",
@@ -4047,6 +4112,8 @@
       "offlineHint": "Prüfe, ob der Pi eingeschaltet und mit dem Internet verbunden ist.",
       "pause": "Pausieren",
       "resume": "Fortsetzen",
+      "tryAgain": "Erneut versuchen",
+      "sortAnyway": "Trotzdem sortieren",
       "stop": "Stoppen",
       "emergencyStop": "Notstopp",
       "startFailed": "Der Scan konnte nicht gestartet werden",
@@ -4256,6 +4323,17 @@
         },
         "actionsHint": "Zeigt Optionen für diese Exemplare"
       }
+    },
+    "settingsGroups": {
+      "recognition": "Erkennung",
+      "photos": "Fotos",
+      "foil": "Foil",
+      "corrections": "Korrekturen",
+      "sessions": "Sitzungen",
+      "profile": "Profilseite",
+      "lookingFor": "Suchliste",
+      "domains": "Domains und Shopfoto",
+      "guests": "Gäste"
     }
   },
   "binCorrection": {
@@ -4405,7 +4483,9 @@
     "loading": "Karten werden geladen",
     "combineDuplicates": "Duplikate zusammenfassen",
     "failed": "Die Karten konnten nicht exportiert werden",
-    "exporting": "Wird exportiert"
+    "exporting": "Wird exportiert",
+    "builtInFormats": "Integriert",
+    "customFormats": "Eigene"
   },
   "alerts": {
     "title": "Benachrichtigungen",
@@ -4763,7 +4843,8 @@
         "intakeLot": "Wareneingang",
         "fulfilmentOrder": "Bestellung",
         "accuracyCheck": "Stichprobe",
-        "shopCatalog": "Shop-Katalog"
+        "shopCatalog": "Shop-Katalog",
+        "csvExportTemplate": "Exportvorlage"
       },
       "restored": "{{name}} wiederhergestellt",
       "restoreError": "Das Element konnte nicht wiederhergestellt werden",
@@ -4858,6 +4939,14 @@
         "longShareLinks": {
           "label": "Längere Ansichtslinks",
           "description": "Ansichtslinks können jede Laufzeit in Tagen haben, die im Web unter Admin > Freigabelinks festgelegt ist. Ohne diese Funktion gilt die dort festgelegte kurze Laufzeit."
+        },
+        "fullResolutionScanPhotos": {
+          "label": "Scanfotos in voller Auflösung",
+          "description": "Der Schalter unter Einstellungen > Scannen, der jedes Scanfoto in der vollen Auflösung der Kamera speichert, entlang der Kartenränder ausgeschnitten. Ausschalten stoppt neue Fotos in voller Auflösung; bereits gespeicherte Fotos bleiben."
+        },
+        "customCsvExports": {
+          "label": "Eigene CSV-Exporte",
+          "description": "Exportvorlagen im Web unter Einstellungen > CSV-Exporte erstellen. Ausschalten verhindert nur neue Vorlagen. Bereits erstellte Vorlagen exportieren weiter."
         }
       },
       "limits": {
@@ -7452,6 +7541,7 @@
   "scanPile": {
     "title": "Stapel",
     "cardDetails": "Kartendetails",
+    "searchForCard": "Richtige Karte suchen",
     "chip": "{{game}}-Stapel",
     "barCards_one": "Stapel: {{count}} Karte",
     "barCards_other": "Stapel: {{count}} Karten",

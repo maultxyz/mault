@@ -29,6 +29,8 @@ import { DOWNLOAD_PATH } from "@/lib/constants/download";
 import { ConnectSorterMenuItems } from "@/features/scanner/components/connect-sorter-menu-items";
 import { CameraMenuItems } from "@/features/scanner/components/camera-menu-items";
 import { flatbedInstruction } from "@/features/scanner/lib/flatbed-instruction";
+import { secondAttemptHoldText } from "@/features/scanner/lib/second-attempt";
+import { SecondAttemptActions } from "@/features/scanner/components/second-attempt-actions";
 import {
   CATCH_ALL_WARNING_HIDDEN_STATUSES,
   FLATBED_OVERRIDDEN_STATUSES,
@@ -82,6 +84,7 @@ export function ScannerOverlay({
   hasCatchAll,
   pauseReason,
   pauseFix,
+  secondAttemptHold,
   autoFeed,
   cameraSource,
   phonePairingStatus,
@@ -368,6 +371,17 @@ export function ScannerOverlay({
   }
 
   function renderScanStatus() {
+    if (secondAttemptHold) {
+      return (
+        <StatusPill placement={pillPlacement} variant="warning">
+          <IconAlertTriangle className="size-3.5 shrink-0" />
+          <span className="flex-1">
+            {secondAttemptHoldText(t, secondAttemptHold)}
+          </span>
+          <SecondAttemptActions {...secondAttemptHold} />
+        </StatusPill>
+      );
+    }
     if (flatbedScan && !FLATBED_OVERRIDDEN_STATUSES.includes(status)) {
       const isBusy =
         flatbedScan.step === "scanning" || flatbedScan.step === "identifying";

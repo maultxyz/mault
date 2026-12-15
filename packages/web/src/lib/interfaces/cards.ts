@@ -93,6 +93,7 @@ export interface CardSearchSetSelectProps {
 export interface CardSearchLanguageSelectProps {
   value: string;
   onChange: (language: string) => void;
+  includeAllLanguages?: boolean;
 }
 
 export interface CardSortOptionProps {
@@ -926,6 +927,8 @@ export interface CardCorrectionOptions {
 
 export interface CardCorrectionSearchProps {
   collectionGuid: string | undefined;
+  gameKey?: string;
+  defaultLanguage?: string;
   initialQuery?: string;
   inline?: boolean;
   capturedImage?: ReactNode;

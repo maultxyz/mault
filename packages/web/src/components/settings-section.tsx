@@ -2,11 +2,21 @@ import type {
   SettingsSectionProps,
   SettingsSectionsProps,
 } from "@/lib/interfaces/settings-section";
-import { SettingsSectionLayoutContext } from "@/lib/settings-section-context";
+import {
+  SettingsSectionHeadingLevelContext,
+  SettingsSectionLayoutContext,
+} from "@/lib/settings-section-context";
+import { SETTINGS_GROUPED_ITEM_CLASS_NAME } from "@/lib/constants/settings";
 import { cn } from "@/lib/utils";
 import { useContext } from "react";
 
 export function SettingsSections({ children }: SettingsSectionsProps) {
+  const layout = useContext(SettingsSectionLayoutContext);
+  if (layout === "grouped") {
+    return (
+      <div className={cn("flex flex-col gap-4 md:gap-2.5", SETTINGS_GROUPED_ITEM_CLASS_NAME)}>{children}</div>
+    );
+  }
   return (
     <SettingsSectionLayoutContext value="card">
       <div className="flex flex-col gap-4 md:gap-2">{children}</div>
@@ -24,12 +34,13 @@ export function SettingsSection({
   children,
 }: SettingsSectionProps) {
   const layout = useContext(SettingsSectionLayoutContext);
+  const Heading = useContext(SettingsSectionHeadingLevelContext) === 3 ? "h3" : "h2";
 
   const title = (
     <div className="flex flex-wrap items-center gap-2">
-      <h2 className="font-heading text-sm font-semibold">
+      <Heading className="font-heading text-sm font-semibold">
         {heading}
-      </h2>
+      </Heading>
       {badge}
     </div>
   );
@@ -42,9 +53,9 @@ export function SettingsSection({
       data-tour={dataTour}
       className={cn(
         "flex flex-col gap-4 md:gap-2",
-        layout === "flat"
-          ? "border-t pt-6 first:border-t-0 first:pt-0"
-          : "rounded-card bg-card p-5 md:p-2.5",
+        layout === "flat" && "border-t pt-6 first:border-t-0 first:pt-0",
+        layout === "grouped" && SETTINGS_GROUPED_ITEM_CLASS_NAME,
+        layout === "card" && "rounded-card bg-card p-5 md:p-2.5",
         className,
       )}
     >

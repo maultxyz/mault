@@ -31,8 +31,21 @@ export interface PiScanPendingSave {
   };
 }
 
+export interface PiScanSecondAttemptHold {
+  reason: import("./scan-workflow.interface").ScanSecondAttemptReason;
+  cardName: string | null;
+}
+
+export interface PiScanResumeBody {
+  secondAttempt?: Exclude<
+    import("./scan-workflow.interface").ScanSecondAttemptChoice,
+    "stopped"
+  >;
+}
+
 export interface PiScanSessionState {
   orderSortProgress?: OrderSortProgress | null;
+  secondAttemptHold?: PiScanSecondAttemptHold | null;
   emergencyStopped?: boolean;
   controllerId?: string;
   cameraId?: string;
@@ -58,6 +71,7 @@ export interface PiScanSessionState {
   pausedMs: number;
   pausedAt: string | null;
   autoFeed: boolean;
+  ledsOn?: boolean;
 }
 
 export interface PiScanSessionStartBody {
@@ -81,6 +95,7 @@ export interface PiScanSessionSettingsBody {
   foilType?: string | null;
   preferredSetCodes?: string[];
   autoFeed?: boolean;
+  ledsOn?: boolean;
 }
 
 export type PiScanSessionStartCode =

@@ -5,13 +5,33 @@ import {
   SORTER_LED_BRIGHTNESS_MIN,
   SORTER_LED_BUSY_RETRY_ATTEMPTS,
   SORTER_LED_BUSY_RETRY_MS,
+  SORTER_LED_WARM_UP_MS,
   isFirmwareFeatureSupported,
 } from "./constants/firmware.constant";
 import type { SorterIdleCommandLink } from "./interfaces/devices.interface";
 import type {
   FirmwareLedUpdate,
   SorterLedState,
+  SorterLedWish,
 } from "./interfaces/firmware.interface";
+
+export function lightsSorterLedsWhileScanning(
+  isLedControlsFlagOn: boolean,
+  scanLedsEnabled: boolean | undefined,
+): boolean {
+  return !isLedControlsFlagOn || scanLedsEnabled !== false;
+}
+
+export function wantsSorterLedsOn(wish: SorterLedWish): boolean {
+  return wish.manualOverride ?? (wish.isScanning && wish.lightsWhileScanning);
+}
+
+export function sorterLedWarmUpRemainingMs(
+  litAt: number | null,
+  now: number,
+): number {
+  return litAt == null ? 0 : Math.max(0, litAt + SORTER_LED_WARM_UP_MS - now);
+}
 
 export function supportsSorterLeds(
   firmwareVersion: string | null | undefined,

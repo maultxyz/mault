@@ -294,7 +294,7 @@ export function GlobalSearchCommand() {
                           value={`settings-${section.path}`}
                           onSelect={() => openPath(SETTINGS_PATHS[section.path])}
                           title={t(`settings:${section.labelKey}`)}
-                          subtitle={t(`settings:sectionIntros.${section.path}`)}
+                          subtitle={t(`settings:${section.introKey}`)}
                           leading={<SearchResultIcon icon={section.icon} />}
                         />
                       ))}

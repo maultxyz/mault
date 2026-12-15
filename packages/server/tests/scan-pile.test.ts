@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  cardSearchScopeAllowsAllLanguages,
+  cardSearchScopeParams,
+  correctedScanPileCard,
   defaultScanPileCollectionGuid,
   fileScanPile,
   scanPileCollectionsFor,
@@ -149,4 +152,25 @@ test("swapping a pile card keeps the old match as an alternative", () => {
   assert.equal(swapped?.lowConfidenceMatch, undefined);
   assert.deepEqual(swapped?.alternativeMatches?.map((match) => match.id), ["first"]);
   assert.equal(swappedScanPileCard(original, "missing:"), null);
+});
+
+test("correcting a pile card to a searched card keeps the old match as an alternative", () => {
+  const original = {
+    ...pileCard("scan", "en"),
+    card: { id: "first", name: "First", lang: "en" } as never,
+    lowConfidenceMatch: true,
+  };
+  const corrected = correctedScanPileCard(original, { id: "searched", name: "Searched", lang: "de" } as never);
+  assert.equal(corrected.card?.id, "searched");
+  assert.equal(corrected.lang, "de");
+  assert.equal(corrected.lowConfidenceMatch, undefined);
+  assert.deepEqual(corrected.alternativeMatches?.map((match) => match.id), ["first"]);
+  assert.equal(correctedScanPileCard(original, { id: "searched", name: "Searched" } as never).lang, "en");
+});
+
+test("a card search is scoped to a collection or to a whole game", () => {
+  assert.deepEqual(cardSearchScopeParams({ collectionGuid: "c1" }), { collectionGuid: "c1" });
+  assert.deepEqual(cardSearchScopeParams({ gameKey: "mtg" }), { gameKey: "mtg" });
+  assert.equal(cardSearchScopeAllowsAllLanguages({ collectionGuid: "c1" }), true);
+  assert.equal(cardSearchScopeAllowsAllLanguages({ gameKey: "mtg" }), false);
 });

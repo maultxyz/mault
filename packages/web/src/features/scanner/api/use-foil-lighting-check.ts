@@ -3,6 +3,7 @@ import { orgSettingsQueryOptions } from "@/features/companies/api/org-settings";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useSerial } from "@/features/scanner/api/use-serial";
+import { useSorterLedControl } from "@/features/scanner/api/use-sorter-led-control";
 import { encodeImageAsJpeg } from "@/features/scanner/lib/encode-image-data";
 import {
   FOIL_NUDGE_DIAGNOSTIC_IMAGE_WIDTH,
@@ -26,6 +27,7 @@ export function useFoilLightingCheck(): CheckFoilByLighting {
   const isMobile = useIsMobile();
   const { activeOrg } = useOrg();
   const { data: orgSettings } = useQuery(orgSettingsQueryOptions(activeOrg?.id));
+  const { isOn: areLedsOn } = useSorterLedControl();
 
   const latest = {
     isReady,
@@ -35,6 +37,7 @@ export function useFoilLightingCheck(): CheckFoilByLighting {
     isEnabled:
       isFoilLightingCheckEnabled &&
       isSorterLedsEnabled &&
+      areLedsOn &&
       !isMobile &&
       orgSettings?.foilLightingCheckEnabled === true &&
       !!activeCollection?.game?.key,

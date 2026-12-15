@@ -58,6 +58,8 @@ import {
   IconAdjustments,
   IconBulb,
   IconBulbFilled,
+  IconSun,
+  IconSunOff,
   IconCamera,
   IconChevronRight,
   IconDots,
@@ -67,6 +69,8 @@ import {
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { SecondAttemptActions } from "@/features/scanner/components/second-attempt-actions";
+import { secondAttemptHoldText } from "@/features/scanner/lib/second-attempt";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -462,6 +466,21 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
                 )}
               </button>
             )}
+            {chrome.leds && (
+              <button
+                type="button"
+                aria-label={t("mobileScan.sorterLeds")}
+                aria-pressed={chrome.leds.isOn}
+                onClick={chrome.leds.toggle}
+                className={cn(MOBILE_SCAN_CHIP_CLASS, "shrink-0 justify-center px-0")}
+              >
+                {chrome.leds.isOn ? (
+                  <IconSun className="size-5" />
+                ) : (
+                  <IconSunOff className="size-5" />
+                )}
+              </button>
+            )}
             <button
               type="button"
               aria-label={t("mobileScan.options")}
@@ -502,6 +521,17 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
         </div>
 
         <div className="flex flex-col gap-3 px-4 pt-6 pb-[calc(var(--mobile-nav-space,0px)+1rem)]">
+          {chrome.secondAttemptHold && (
+            <div
+              role="alert"
+              className="pointer-events-auto flex flex-col gap-2 rounded-card bg-card p-3 text-sm text-foreground shadow-popover ring-1 ring-border"
+            >
+              <p>{secondAttemptHoldText(t, chrome.secondAttemptHold)}</p>
+              <div className="flex flex-wrap gap-1.5">
+                <SecondAttemptActions {...chrome.secondAttemptHold} />
+              </div>
+            </div>
+          )}
           {showsEmergencyStop && (
             <div className="flex">
               <Button

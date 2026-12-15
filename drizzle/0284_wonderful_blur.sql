@@ -1,0 +1,1 @@
+ALTER TABLE "org_settings" ADD COLUMN "scan_leds_enabled" boolean DEFAULT true NOT NULL;

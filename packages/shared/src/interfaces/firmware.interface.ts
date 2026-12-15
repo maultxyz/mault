@@ -36,6 +36,12 @@ export interface SorterLedState {
   brightness: number;
 }
 
+export interface SorterLedWish {
+  manualOverride: boolean | null;
+  isScanning: boolean;
+  lightsWhileScanning: boolean;
+}
+
 export interface FirmwareLedUpdate extends Partial<FirmwareLedState> {
   strip: number;
   led?: number;
