@@ -6,7 +6,8 @@ import { Switch } from "@/components/ui/switch";
 import { clearDataSection } from "@/features/admin/api/app-settings";
 import type { DataSectionSwitchesProps } from "@/lib/interfaces/admin";
 import { requestWithToasts } from "@/lib/request-with-toasts";
-import { DATA_SECTION_KEYS, type DataSectionKey } from "@magic-vault/shared";
+import { ADMIN_DATA_SECTION_KEYS } from "@/lib/constants/match-validations";
+import type { DataSectionKey } from "@magic-vault/shared";
 import { IconRestore, IconTrash } from "@tabler/icons-react";
 import { useId, useState } from "react";
 import { Controller } from "react-hook-form";
@@ -43,7 +44,7 @@ export function DataSectionSwitches({
         </Button>
       }
     >
-      {DATA_SECTION_KEYS.map((key) => {
+      {ADMIN_DATA_SECTION_KEYS.map((key) => {
         const switchId = `${idPrefix}-${key}`;
         const descriptionId = `${switchId}-description`;
         const isSavedAsOff = savedDataSections?.[key] === false;

@@ -19,6 +19,7 @@ import {
   platformMatchValidations,
 } from "../../db/schema";
 import { createCachedValue } from "../../lib/cached-value";
+import { dataSectionIsOn } from "../../lib/data-sections";
 import { cardCatalogJoinSql } from "../../lib/card-catalog-sql";
 import { CC_ALIAS_SQL_COLUMNS } from "../../lib/constants/card-prices";
 import {
@@ -75,6 +76,12 @@ const matchValidationProgressCache = createCachedValue(
 );
 
 const router = new Hono<AppEnv>()
+  .use(async (c, next) => {
+    if (!dataSectionIsOn("matchValidation")) {
+      return c.json({ success: false, message: "Match validation is turned off." }, 404);
+    }
+    await next();
+  })
   .get("/progress", requireAuth, async (c) => {
     const data = await matchValidationProgressCache.get(
       MATCH_VALIDATION_PROGRESS_MAX_AGE_MS,

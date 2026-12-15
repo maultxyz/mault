@@ -842,6 +842,12 @@
         "description": "Keeps deleted items for a week so staff can restore them. When off, deleted items are removed for good about 30 seconds after they're deleted.",
         "clear": "Remove deleted items now",
         "clearConfirm": "Everything deleted in the last week is removed for good and can no longer be restored. This can't be undone."
+      },
+      "matchValidation": {
+        "label": "Match validation",
+        "description": "Lets signed-in users check whether scans were matched to the right card, and keeps their answers to improve matching. When off, the Validate matches page and its top bar button are hidden and no new answers are saved.",
+        "clear": "Delete stored match checks",
+        "clearConfirm": "Every saved match check is deleted, and scan photos kept only for match checks are removed. This can't be undone."
       }
     }
   },

@@ -842,6 +842,12 @@
         "description": "Conserve les éléments supprimés pendant une semaine pour que l'équipe puisse les restaurer. Désactivé, les éléments supprimés sont effacés définitivement environ 30 secondes après leur suppression.",
         "clear": "Effacer les éléments supprimés maintenant",
         "clearConfirm": "Tout ce qui a été supprimé la semaine dernière est effacé définitivement et ne peut plus être restauré. Cette action est irréversible."
+      },
+      "matchValidation": {
+        "label": "Validation des correspondances",
+        "description": "Permet aux utilisateurs connectés de vérifier si les scans ont été associés à la bonne carte, et conserve leurs réponses pour améliorer la reconnaissance. Désactivée, la page de validation et son bouton dans la barre du haut sont masqués et aucune nouvelle réponse n'est enregistrée.",
+        "clear": "Supprimer les validations enregistrées",
+        "clearConfirm": "Toutes les validations enregistrées sont supprimées, ainsi que les photos de scans conservées uniquement pour elles. Cette action est irréversible."
       }
     }
   },

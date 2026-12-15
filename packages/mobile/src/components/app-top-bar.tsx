@@ -24,7 +24,7 @@ import { myCardReservationsQueryOptions } from "@/features/card-reservations/api
 import { outgoingTradeOffersQueryOptions } from "@/features/trade-offers/api/outgoing-trade-offers";
 import { useSession } from "@/lib/auth/session";
 import { ValidateMatchesTopBarButton } from "@/features/match-validations/components/validate-matches-top-bar-button";
-import { MATCH_VALIDATIONS_ENABLED } from "@/lib/constants/match-validations";
+import { useMatchValidationsEnabled } from "@/features/match-validations/api/use-match-validations-enabled";
 import { PlanPreviewTopBarChip } from "@/features/admin/components/plan-preview-top-bar-chip";
 import { useActiveOrg, useSwitchOrg } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
@@ -49,6 +49,7 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
   const org = useActiveOrg();
   const orgId = org?.id ?? null;
   const alerts = useAppAlerts();
+  const showsMatchValidations = useMatchValidationsEnabled();
   const { data: tradeOffers = [] } = useQuery(pendingTradeOffersQueryOptions(orgId));
   const { user, organizations } = useSession();
   const userId = user?.id ?? null;
@@ -122,7 +123,7 @@ export function AppTopBar({ opensNotificationsFromWidgetLink = false, showsMenuB
         ) : null}
       </View>
       <PlanPreviewTopBarChip />
-      {MATCH_VALIDATIONS_ENABLED ? <ValidateMatchesTopBarButton /> : null}
+      {showsMatchValidations ? <ValidateMatchesTopBarButton /> : null}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={notificationCount > 0 ? `${t("alerts.title")}, ${notificationCount}` : t("alerts.title")}

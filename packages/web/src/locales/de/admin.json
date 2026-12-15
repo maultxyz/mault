@@ -842,6 +842,12 @@
         "description": "Bewahrt gelöschte Elemente eine Woche lang auf, damit das Team sie wiederherstellen kann. Wenn aus, werden gelöschte Elemente etwa 30 Sekunden nach dem Löschen endgültig entfernt.",
         "clear": "Gelöschte Elemente jetzt entfernen",
         "clearConfirm": "Alles, was in der letzten Woche gelöscht wurde, wird endgültig entfernt und lässt sich nicht mehr wiederherstellen. Das lässt sich nicht rückgängig machen."
+      },
+      "matchValidation": {
+        "label": "Treffer prüfen",
+        "description": "Angemeldete Nutzer können prüfen, ob Scans der richtigen Karte zugeordnet wurden. Ihre Antworten werden gespeichert, um die Erkennung zu verbessern. Ausgeschaltet sind die Seite „Treffer prüfen“ und ihre Schaltfläche in der oberen Leiste ausgeblendet, und neue Antworten werden nicht gespeichert.",
+        "clear": "Gespeicherte Trefferprüfungen löschen",
+        "clearConfirm": "Alle gespeicherten Trefferprüfungen werden gelöscht, ebenso Scanfotos, die nur für Trefferprüfungen aufbewahrt wurden. Das lässt sich nicht rückgängig machen."
       }
     }
   },

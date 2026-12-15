@@ -9,10 +9,13 @@ import {
   IconPhotoOff,
   IconPlayerSkipForward,
 } from "@tabler/icons-react";
-import type { MatchValidationStatus } from "@magic-vault/shared";
+import { DATA_SECTION_KEYS, type MatchValidationStatus } from "@magic-vault/shared";
 
 export const MATCH_VALIDATIONS_PATH = "/app/validate-matches";
 export const MATCH_VALIDATIONS_ENABLED = IS_HOSTED_INSTANCE;
+export const ADMIN_DATA_SECTION_KEYS = DATA_SECTION_KEYS.filter(
+  (key) => MATCH_VALIDATIONS_ENABLED || key !== "matchValidation",
+);
 
 export const MATCH_VALIDATION_VIEW_PARAM = "view";
 export const MATCH_VALIDATION_GAME_PARAM = "game";
