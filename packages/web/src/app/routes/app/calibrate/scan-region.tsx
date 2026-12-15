@@ -27,6 +27,7 @@ function CameraSettingsPage() {
   const {
     scanRegion,
     captureSettleDelayMs,
+    captureStillCardTimeoutMs,
     matchesNeeded,
     checkBothOrientations,
     flipCamera,
@@ -34,6 +35,7 @@ function CameraSettingsPage() {
     handleScanRegionChange,
     handleResetScanRegion,
     handleCaptureSettleChange,
+    handleCaptureStillCardTimeoutChange,
     handleMatchesNeededChange,
     handleCheckBothOrientationsChange,
     handleFlipCameraChange,
@@ -72,6 +74,7 @@ function CameraSettingsPage() {
         cameraSettings={cameraSettings}
         scanRegion={scanRegion}
         captureSettleDelayMs={captureSettleDelayMs}
+        captureStillCardTimeoutMs={captureStillCardTimeoutMs}
         matchesNeeded={matchesNeeded}
         checkBothOrientations={checkBothOrientations}
         flipCamera={flipCamera}
@@ -79,6 +82,7 @@ function CameraSettingsPage() {
         onRegionChange={handleScanRegionChange}
         onResetRegion={handleResetScanRegion}
         onCaptureSettleChange={handleCaptureSettleChange}
+        onCaptureStillCardTimeoutChange={handleCaptureStillCardTimeoutChange}
         onMatchesNeededChange={handleMatchesNeededChange}
         onCheckBothOrientationsChange={handleCheckBothOrientationsChange}
         onFlipCameraChange={handleFlipCameraChange}

@@ -106,6 +106,7 @@ export interface BillingStatus {
   businessTools?: boolean;
   reviewAutoCheck?: boolean;
   longShareLinks?: boolean;
+  fullResolutionScanPhotos?: boolean;
   shareLinkLengths?: BillingShareLinkLengths;
   featureFlags?: ResolvedFeatureFlags;
   dataSections?: DataSections;

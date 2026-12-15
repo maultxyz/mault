@@ -100,6 +100,9 @@ export const getBillingRoute = new Hono<AppEnv>().get(
         businessTools: planHasFeature(plan, "businessTools"),
         reviewAutoCheck: planHasFeature(plan, "reviewAutoCheck"),
         longShareLinks: planHasFeature(plan, "longShareLinks"),
+        ...(isFeatureEnabled("fullResolutionScanPhotos", { orgId, isStaff })
+          ? { fullResolutionScanPhotos: planHasFeature(plan, "fullResolutionScanPhotos") }
+          : {}),
         shareLinkLengths: billingShareLinkLengths(getShareLinkLengths()),
         featureFlags: featureFlagsWithDataSections(resolvedFeatureFlags({ orgId, isStaff })),
         dataSections: getDataSections(),

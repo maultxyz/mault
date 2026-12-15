@@ -1,5 +1,11 @@
-import type { ConditionMultipliers, PriceSource } from "@magic-vault/shared";
+import type {
+  ConditionMultipliers,
+  OrgSettingsDraftFormValues,
+  PriceSource,
+} from "@magic-vault/shared";
+import type { ReactNode } from "react";
 import type { useOrgSettingsDraft } from "@/features/companies/api/use-org-settings-draft";
+import type { REGROUPED_SETTINGS_REDIRECTS } from "@/lib/constants/settings";
 
 export interface PrimaryColorPickerProps {
   value: string | null;
@@ -37,4 +43,38 @@ export interface MarketPricingSectionsProps {
 
 export interface ScanningSettingsHintProps {
   onNavigate: () => void;
+}
+
+export type OrgSettingsDraft = ReturnType<typeof useOrgSettingsDraft>;
+
+export type OrgSettingsDraftSwitchName = {
+  [Key in keyof OrgSettingsDraftFormValues]: OrgSettingsDraftFormValues[Key] extends boolean ? Key : never;
+}[keyof OrgSettingsDraftFormValues];
+
+export interface OrgSettingsDraftSectionProps {
+  draft: OrgSettingsDraft;
+}
+
+export interface OrgSettingSwitchSectionProps extends OrgSettingsDraftSectionProps {
+  name: OrgSettingsDraftSwitchName;
+  heading: ReactNode;
+  description?: ReactNode;
+  toggleLabel: string;
+  isManagersOnly?: boolean;
+}
+
+export interface ScanningSettingsVisibility {
+  showsTiming: boolean;
+  showsFoilMachineChecks: boolean;
+  showsFoilLightingCheck: boolean;
+  showsSorterLeds: boolean;
+  showsFullResolutionPhotos: boolean;
+  showsCorrectionConfirmation: boolean;
+  showsControlCards: boolean;
+  showsSecondAttempt: boolean;
+}
+
+export interface RegroupedSettingsRouteProps {
+  legacyPath: keyof typeof REGROUPED_SETTINGS_REDIRECTS;
+  children: ReactNode;
 }

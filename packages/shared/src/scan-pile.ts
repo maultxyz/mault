@@ -59,11 +59,15 @@ export function swappedScanPileCard(card: ScanPileCard, alternativeKey: string):
     (candidate) => scanPileAlternativeKey(candidate) === alternativeKey,
   );
   if (!alternative) return null;
+  return correctedScanPileCard(card, alternative);
+}
+
+export function correctedScanPileCard(card: ScanPileCard, chosen: PlayingCard): Partial<ScanPileCard> {
   return {
-    card: { ...alternative, distance: 0, confidence: 1 },
-    lang: alternative.lang ?? card.lang,
+    card: { ...chosen, distance: 0, confidence: 1 },
+    lang: chosen.lang ?? card.lang,
     lowConfidenceMatch: undefined,
-    alternativeMatches: scanPanelAlternatives(alternative, [card.card, ...(card.alternativeMatches ?? [])]),
+    alternativeMatches: scanPanelAlternatives(chosen, [card.card, ...(card.alternativeMatches ?? [])]),
   };
 }
 

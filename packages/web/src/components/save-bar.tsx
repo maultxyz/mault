@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { MOBILE_SAVE_BAR_CLASS } from "@/lib/constants/nav";
 import { useHotkeys } from "@/hooks/use-hotkeys";
+import { useSaveBarClearance } from "@/hooks/use-save-bar-clearance";
 import { cn } from "@/lib/utils";
 import { IconLoader2 } from "@tabler/icons-react";
 import { useContext, useEffect, useId, useRef } from "react";
@@ -58,6 +59,8 @@ export function SaveBarView({
   const { t } = useTranslation("common");
   const isMobile = useIsMobile();
   const saveButtonRef = useRef<HTMLButtonElement>(null);
+  const saveBarRef = useRef<HTMLDivElement>(null);
+  useSaveBarClearance(saveBarRef, show);
   useHotkeys({
     save:
       show && !isSaving
@@ -69,6 +72,7 @@ export function SaveBarView({
 
   return createPortal(
     <div
+      ref={saveBarRef}
       role="region"
       aria-label={t("unsavedChanges.message")}
       data-vaul-no-drag

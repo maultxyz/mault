@@ -42,7 +42,7 @@ import {
   sumPrices,
 } from "./trade-offers";
 
-async function loadGivenStoredCards(tx: Transaction, orgId: string, scanIds: string[]) {
+export async function loadGivenStoredCards(tx: Transaction, orgId: string, scanIds: string[]) {
   const uniqueScanIds = [...new Set(scanIds)];
   const rows = await selectStoredCards(tx).where(
     and(

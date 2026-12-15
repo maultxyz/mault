@@ -1,11 +1,13 @@
 import {
   DEFAULT_CAPTURE_SETTLE_DELAY_MS,
+  DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS,
   DEFAULT_CHECK_BOTH_ORIENTATIONS,
   DEFAULT_MATCHES_NEEDED,
   SORTER_LED_DEFAULT_BRIGHTNESS,
 } from "@magic-vault/shared";
 import type { Context } from "hono";
 import { isFeatureEnabled } from "../../lib/feature-flags";
+import type { DeviceFieldFlags } from "../../lib/interfaces/devices";
 import { isPlatformStaff, type AppEnv } from "../../middleware/auth";
 import { toScanRegion } from "../org-settings/shared";
 
@@ -16,12 +18,34 @@ export async function isSorterLedsEnabledFor(c: Context<AppEnv>) {
   });
 }
 
-export function withSorterLedFields<T extends { ledBrightness: number }>(
-  device: T,
-  isSorterLedsEnabled: boolean,
-): T | Omit<T, "ledBrightness"> {
-  const { ledBrightness, ...withoutLedFields } = device;
-  return isSorterLedsEnabled ? { ...withoutLedFields, ledBrightness } : withoutLedFields;
+export async function loadDeviceFieldFlags(
+  c: Context<AppEnv>,
+): Promise<DeviceFieldFlags> {
+  const audience = {
+    orgId: c.get("orgId"),
+    isStaff: await isPlatformStaff(c.get("userId")),
+  };
+  return {
+    isSorterLedsEnabled: isFeatureEnabled("sorterLeds", audience),
+    isCaptureStillCardTimeoutEnabled: isFeatureEnabled(
+      "captureStillCardTimeout",
+      audience,
+    ),
+  };
+}
+
+export function withFlaggedDeviceFields<
+  T extends { ledBrightness: number; captureStillCardTimeoutMs: number },
+>(device: T, flags: DeviceFieldFlags) {
+  const { ledBrightness, captureStillCardTimeoutMs, ...withoutFlaggedFields } =
+    device;
+  return {
+    ...withoutFlaggedFields,
+    ...(flags.isSorterLedsEnabled ? { ledBrightness } : {}),
+    ...(flags.isCaptureStillCardTimeoutEnabled
+      ? { captureStillCardTimeoutMs }
+      : {}),
+  };
 }
 
 export function toDevice(row: {
@@ -32,6 +56,7 @@ export function toDevice(row: {
   scanOffsetX: number | null;
   scanOffsetY: number | null;
   captureSettleDelayMs: number | null;
+  captureStillCardTimeoutMs: number | null;
   matchesNeeded: number | null;
   feederStopPulse: number | null;
   checkBothOrientations: boolean | null;
@@ -53,6 +78,8 @@ export function toDevice(row: {
     scanRegion: toScanRegion(row),
     captureSettleDelayMs:
       row.captureSettleDelayMs ?? DEFAULT_CAPTURE_SETTLE_DELAY_MS,
+    captureStillCardTimeoutMs:
+      row.captureStillCardTimeoutMs ?? DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS,
     matchesNeeded: row.matchesNeeded ?? DEFAULT_MATCHES_NEEDED,
     feederStopPulse: row.feederStopPulse,
     checkBothOrientations:

@@ -72,12 +72,17 @@ export interface PiScanRunContext extends PiScanSorterConfiguration {
   feedRetryCount: number;
   pipelinedFeed: boolean;
   ledBrightness: number | null;
+  sorterLedControls?: boolean;
+  lightsLedsWhileScanning?: boolean;
+  savesFullResolutionScanPhotos?: boolean;
+  secondAttempt?: import("@magic-vault/shared").ScanSecondAttemptSettings | null;
   checkBothOrientations: boolean;
   flipCamera: boolean;
   matchesNeeded: number;
   matchAllLanguages: boolean;
   ocrEnabled: boolean;
   foilDetectionEnabled: boolean;
+  foilLightingCheckEnabled: boolean;
   isFoilStarDetectionEnabled: boolean;
   highAccuracyScans: boolean;
   cardThickness: number | null;
@@ -114,8 +119,11 @@ export interface PiScanLive {
   soundEvents: { id: string; clipGuid: string; at: number }[];
   nudgeLimits: FoilNudgeFirmwareLimits | null;
   ledsOn: boolean;
+  ledManualOverride: boolean | null;
   pendingLedEvent: LedRuleEvent | null;
   nudgeCalibration: ServoCalibration | null;
+  secondAttemptHold: import("@magic-vault/shared").PiScanSecondAttemptHold | null;
+  secondAttemptChoice: import("@magic-vault/shared").PiScanResumeBody["secondAttempt"] | null;
   phase: PiScanSessionPhase;
   orgId: string;
   userId: string;
@@ -150,6 +158,7 @@ export interface PiScanLive {
 
 export interface PiScanFrameMatch {
   image: Buffer;
+  fullResolutionPhoto?: Buffer | null;
   orientation: "upright" | "rotated";
   result: CardMatchSearchResult;
   resolved: ResolvedCardSearchMatches;
@@ -160,7 +169,9 @@ export interface PiScanFrameMatch {
   detection: ScanDetectionDiagnostics;
   stampDetection: StampDetection | null;
   printedFoilMarker: PrintedFoilMarkerDetection | null;
+  cardContour?: import("@magic-vault/shared").CardContour;
   foilDetection: import("@magic-vault/shared").FoilDetection | null;
+  foilLighting?: import("@magic-vault/shared").FoilLightingCheck | null;
 }
 
 export interface PiScanPrefetchedCard {
@@ -261,9 +272,16 @@ export interface PiScanWorkflowPorts {
   nudge(
     outcome: PiScanIdentification,
   ): Promise<import("@magic-vault/shared").FoilDetection | null>;
+  checkLighting(
+    outcome: PiScanIdentification,
+  ): Promise<import("@magic-vault/shared").FoilLightingOutcome | null>;
   matched(outcome: PiScanIdentification): Promise<void>;
   unmatched(outcome: PiScanIdentification): Promise<void>;
   holdDuplicate(): void;
+  holdForSecondAttempt(
+    outcome: PiScanIdentification,
+    reason: import("@magic-vault/shared").ScanSecondAttemptReason,
+  ): Promise<import("@magic-vault/shared").ScanSecondAttemptChoice>;
   checkpoint(): Promise<boolean>;
 }
 
@@ -271,3 +289,11 @@ export type PiScanRemovalQueue = Pick<
   PiScanLive,
   "removalBusy" | "removalEntries"
 >;
+
+export interface GrabSettledCameraFrameOptions {
+  cameraId?: string;
+  minimumWaitMs?: number;
+  grab?: () => Promise<Buffer>;
+  pause?: (ms: number) => Promise<void>;
+  now?: () => number;
+}

@@ -16,6 +16,7 @@ export function ShareLinkRow({
   isRevoking,
   onShowQr,
   onRevoke,
+  showsSubject = false,
 }: ShareLinkRowProps) {
   const { t } = useTranslation("share-links");
   const isMobile = useIsMobile();
@@ -30,8 +31,10 @@ export function ShareLinkRow({
       )}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        {link.label && (
-          <p className="truncate text-sm font-medium">{link.label}</p>
+        {(link.label || showsSubject) && (
+          <p className="truncate text-sm font-medium">
+            {showsSubject ? [link.label, link.subjectName].filter(Boolean).join(" · ") : link.label}
+          </p>
         )}
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <Badge variant="outline">

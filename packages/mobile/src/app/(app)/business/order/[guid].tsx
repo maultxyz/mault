@@ -1,4 +1,11 @@
-import { isSalesChannel, orderLineLabel, toOrderLineInput, type OrderLine, type PullSheetEntry } from "@magic-vault/shared";
+import {
+  isSalesChannel,
+  orderLineLabel,
+  toOrderLineInput,
+  TRADE_SALES_CHANNEL,
+  type OrderLine,
+  type PullSheetEntry,
+} from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
@@ -177,7 +184,7 @@ export default function OrderScreen() {
           label: t("business.order.reallocate"),
           description: t("business.order.reallocateHint"),
         },
-        ...(editsSalesChannel
+        ...(editsSalesChannel && detail?.salesChannel !== TRADE_SALES_CHANNEL
           ? [
               {
                 value: ORDER_ACTION_SALES_CHANNEL,

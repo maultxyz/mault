@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useCardResultKeyboardNav } from "@/features/cards/api/use-card-result-keyboard-nav";
 import { useCardSearch } from "@/features/cards/api/use-card-search";
+import { useGameCardSearch } from "@/features/cards/api/use-game-card-search";
 import { useCollectionCardSearchLanguage } from "@/features/cards/api/use-collection-card-search-language";
 import { CardSearchLanguageSelect } from "@/features/cards/components/card-search-language-select";
 import { CardSearchResultSkeletonGrid } from "@/features/cards/components/card-search-result-skeleton-grid";
@@ -20,10 +21,12 @@ import { cn } from "@/lib/utils";
 import { IconLoader2, IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { cardSearchResultKey } from "@magic-vault/shared";
+import { cardSearchResultKey, DEFAULT_CARD_LANGUAGE } from "@magic-vault/shared";
 
 export function CardCorrectionSearch({
   collectionGuid,
+  gameKey,
+  defaultLanguage = DEFAULT_CARD_LANGUAGE,
   initialQuery = "",
   inline = false,
   capturedImage,
@@ -36,9 +39,24 @@ export function CardCorrectionSearch({
   const [selectedSet, setSelectedSet] = useState<string>(CARD_SEARCH_ALL_SETS);
   const collectionLanguage = useCollectionCardSearchLanguage(collectionGuid);
   const [chosenLanguage, setChosenLanguage] = useState<string | null>(null);
-  const selectedLanguage = chosenLanguage ?? collectionLanguage;
+  const searchesWholeGame = !!gameKey;
+  const selectedLanguage =
+    chosenLanguage ?? (searchesWholeGame ? defaultLanguage : collectionLanguage);
   const debouncedQuery = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
-
+  const setCode = selectedSet !== CARD_SEARCH_ALL_SETS ? selectedSet : undefined;
+  const collectionSearch = useCardSearch(
+    searchesWholeGame ? "" : debouncedQuery,
+    collectionGuid,
+    setCode,
+    selectedLanguage,
+    { keepResultsWhileRefreshing: inline },
+  );
+  const gameSearch = useGameCardSearch(
+    debouncedQuery,
+    gameKey ?? null,
+    selectedLanguage,
+    setCode,
+  );
   const {
     results,
     sets,
@@ -47,13 +65,7 @@ export function CardCorrectionSearch({
     hasMore,
     isLoadingMore,
     loadMore,
-  } = useCardSearch(
-    debouncedQuery,
-    collectionGuid,
-    selectedSet !== CARD_SEARCH_ALL_SETS ? selectedSet : undefined,
-    selectedLanguage,
-    { keepResultsWhileRefreshing: inline },
-  );
+  } = searchesWholeGame ? gameSearch : collectionSearch;
 
   const { inputRef, gridRef, onInputKeyDown, onResultKeyDown } =
     useCardResultKeyboardNav({
@@ -101,6 +113,7 @@ export function CardCorrectionSearch({
         </div>
         <CardSearchLanguageSelect
           value={selectedLanguage}
+          includeAllLanguages={!searchesWholeGame}
           onChange={(language) => {
             setChosenLanguage(language);
             setSelectedSet(CARD_SEARCH_ALL_SETS);

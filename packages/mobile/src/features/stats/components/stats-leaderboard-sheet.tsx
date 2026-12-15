@@ -26,6 +26,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { Surface } from "@/components/ui/surface";
 import { SwitchRow } from "@/components/ui/switch-row";
 import { TabStrip } from "@/components/ui/tab-strip";
+import { useSettingsRegroupEnabled } from "@/features/settings/api/use-settings-regroup-enabled";
 import { leaderboardQueryOptions } from "@/features/stats/api/stats";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { IS_HOSTED_INSTANCE, WEB_URL } from "@/lib/constants/config";
@@ -35,6 +36,7 @@ import type { StatsLeaderboardSheetProps } from "@/lib/interfaces/stats";
 
 export function StatsLeaderboardSheet({ visible, onClose }: StatsLeaderboardSheetProps) {
   const { t, i18n } = useTranslation();
+  const isSettingsRegroupEnabled = useSettingsRegroupEnabled();
   const orgId = useActiveOrgId();
   const [metric, setMetric] = useState<LeaderboardMetric>(DEFAULT_LEADERBOARD_METRIC);
   const [period, setPeriod] = useState<LeaderboardPeriod>(DEFAULT_LEADERBOARD_PERIOD);
@@ -89,7 +91,7 @@ export function StatsLeaderboardSheet({ visible, onClose }: StatsLeaderboardShee
                   label={t("stats.leaderboard.optIn.action")}
                   onPress={() => {
                     onClose();
-                    router.push("/settings/general");
+                    router.push(isSettingsRegroupEnabled ? "/settings/organization" : "/settings/general");
                   }}
                 />
               }

@@ -6,6 +6,7 @@ import { getAuthHeaders, getRequestAuth } from "@/lib/api/client";
 import {
   type PiScanSessionResult,
   type PiScanRemovalAction,
+  type PiScanResumeBody,
   type PiScanSessionSettingsBody,
   type PiScanSessionStartBody,
   type PiScanSessionState,
@@ -80,8 +81,10 @@ export function pausePiScanSession(): Promise<PiScanSessionResult> {
   return send("POST", piScanSessionApiPath("pause"));
 }
 
-export function resumePiScanSession(): Promise<PiScanSessionResult> {
-  return send("POST", piScanSessionApiPath("resume"));
+export function resumePiScanSession(
+  body?: PiScanResumeBody,
+): Promise<PiScanSessionResult> {
+  return send("POST", piScanSessionApiPath("resume"), body);
 }
 
 export function emergencyStopPiScanSession(): Promise<PiScanSessionResult> {

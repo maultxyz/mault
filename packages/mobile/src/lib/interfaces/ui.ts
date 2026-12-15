@@ -270,6 +270,7 @@ export interface CardRowProps {
   subtitle: string;
   imageUrl: string | null;
   placeholderUrl?: string | null;
+  isScanPhoto?: boolean;
   quantity?: number;
   price?: string | null;
   foilPrice?: string | null;
@@ -366,6 +367,8 @@ export interface CameraNoticeProps {
   description?: string;
   actionLabel?: string;
   onAction?: () => void;
+  secondaryActionLabel?: string;
+  onSecondaryAction?: () => void;
 }
 
 export interface ShutterButtonProps {

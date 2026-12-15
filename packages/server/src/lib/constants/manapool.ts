@@ -72,5 +72,7 @@ export const MANAPOOL_INVALID_REMOVAL_MESSAGE = "Choose the cards to remove from
 export const MANAPOOL_NOT_CONFIGURED_MESSAGE = "This server has no Mana Pool app configured.";
 export const MANAPOOL_MANAGERS_ONLY_MESSAGE = "Only organization owners and admins can manage Mana Pool.";
 export const MANAPOOL_NOT_CONNECTED_MESSAGE = "Link a Mana Pool account first.";
+export const MANAPOOL_UNTAG_FAILED_MESSAGE =
+  "Couldn't remove these cards from Mana Pool, so they stay tagged Listed on Mana Pool. Try again in a moment.";
 
 export const MANAPOOL_PRODUCT_ID_KINDS: ManapoolProductIdKind[] = ["tcgplayer_id", "scryfall_id"];

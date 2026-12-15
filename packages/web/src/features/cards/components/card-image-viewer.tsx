@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { DownloadScanImageButton } from "@/features/cards/components/download-scan-image-button";
 import { CardImage } from "@/components/card-image";
+import { ScanPhoto } from "@/components/scan-photo";
 import { ViewTabs } from "@/components/view-tabs";
-import { CapturedImageThumb } from "@/features/cards/components/captured-image-thumb";
 import { OcrRegionCrops } from "@/features/cards/components/ocr-region-crops";
 import { OcrRegionOverlay } from "@/features/cards/components/ocr-region-overlay";
 import type { CardImageViewerProps } from "@/lib/interfaces/cards";
@@ -106,7 +106,7 @@ export function CardImageViewer({
           />
         )}
         <div className="flex flex-col gap-4 md:gap-2 md:flex-row md:items-start">
-          <div className="relative mx-auto h-[min(75dvh,36rem)] max-w-full aspect-[2.5/3.5] shrink-0 rounded-lg overflow-hidden border">
+          <div className="relative mx-auto w-[min(100%,calc(min(75dvh,36rem)*5/7))] aspect-[2.5/3.5] shrink-0 rounded-lg overflow-hidden border">
             {showsReference ? (
               <CardImage
                 key={showsReferenceBack && referenceBackImageUrl ? "back" : "front"}
@@ -119,7 +119,7 @@ export function CardImageViewer({
                 loading="eager"
               />
             ) : (
-              <CapturedImageThumb
+              <ScanPhoto
                 src={capturedImageUrl ?? ""}
                 alt={t("cardPicker.scannedAlt")}
               />

@@ -283,6 +283,22 @@ export const OCR_REGIONS_BY_GAME_KEY: Record<string, OcrRegion[]> = {
       height: 0.035,
     },
   ],
+  weissschwarz: [
+    {
+      field: "name",
+      x: 0.34,
+      y: 0.882,
+      width: 0.52,
+      height: 0.052,
+    },
+    {
+      field: "setLine",
+      x: 0.085,
+      y: 0.876,
+      width: 0.255,
+      height: 0.036,
+    },
+  ],
   gundam: [
     {
       field: "name",

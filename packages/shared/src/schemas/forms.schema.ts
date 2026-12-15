@@ -230,6 +230,7 @@ export const shopCatalogFormSchema = shopCatalogFieldsSchema
   .extend({
     allowsReservations: z.boolean(),
     reservationsRequireAccount: z.boolean(),
+    acceptsTradeOffers: z.boolean(),
     isKiosk: z.boolean(),
     reservationHoldDays: shopCatalogReservationHoldDaysSchema,
   })
@@ -240,6 +241,7 @@ export const shopCatalogRequestSchema = shopCatalogFieldsSchema
     showsScans: z.boolean().optional(),
     allowsReservations: z.boolean().optional(),
     reservationsRequireAccount: z.boolean().optional(),
+    acceptsTradeOffers: z.boolean().optional(),
     isKiosk: z.boolean().optional(),
     reservationHoldDays: shopCatalogReservationHoldDaysSchema.optional(),
   })
@@ -378,10 +380,16 @@ export const orgSettingsDraftFormSchema = z.object({
   ocrEnabled: z.boolean(),
   highAccuracyScans: z.boolean(),
   foilDetectionEnabled: z.boolean(),
+  foilLightingCheckEnabled: z.boolean(),
   foilStarDetectionEnabled: z.boolean(),
+  scanLedsEnabled: z.boolean(),
+  saveFullResolutionScanPhotos: z.boolean(),
+  watermarkScanImageDownloads: z.boolean(),
   correctionBinPrompt: z.boolean(),
   confirmCardCorrections: z.boolean(),
   pauseScanningOnDeploy: z.boolean(),
+  pauseOnUnidentifiedScans: z.boolean(),
+  pauseOnAmbiguousScans: z.boolean(),
   leaderboardOptIn: z.boolean(),
   correctionAutoCloseSeconds: z.number().int().positive().nullable(),
   conditionMultipliers: z.custom<ConditionMultipliers>(

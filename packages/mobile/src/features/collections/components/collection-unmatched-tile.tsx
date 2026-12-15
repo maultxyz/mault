@@ -1,7 +1,7 @@
-import { Image } from "expo-image";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
+import { ScanPhoto } from "@/components/cards/scan-photo";
 import { AppText } from "@/components/ui/app-text";
 import { Icon } from "@/components/ui/icon";
 import { useTheme } from "@/hooks/use-theme";
@@ -43,7 +43,7 @@ export const CollectionUnmatchedTile = memo(function CollectionUnmatchedTile({
           }}
         >
           {imageUrl ? (
-            <Image source={{ uri: imageUrl }} style={{ flex: 1 }} contentFit="fill" accessible={false} />
+            <ScanPhoto imageUrl={imageUrl} />
           ) : null}
           <View
             style={{

@@ -3,19 +3,11 @@ import {
   FULFILMENT_ORDER_LIST_FILTERS,
   FULFILMENT_ORDER_READY_FILTER,
   type OrderFulfilResult,
-  buildOrderSortPresetBins,
   computeBinCount,
-  hasEveryOrderBin,
   ORDER_NAME_MAX_LENGTH,
   ORDER_SOURCES,
   orderBinsError,
-  orderSortRefsOf,
-  orderSortPresetGameKeys,
-  pickOrderGroups,
-  SET_NAME_MAX_LENGTH,
   type OrderBinsInput,
-  type OrderSortPreset,
-  type OrderSortPresetResult,
   type FulfilmentOrder,
   type FulfilmentOrderDetail,
   type PagedList,
@@ -41,6 +33,7 @@ import {
   isSalesChannel,
   marketplaceByKey,
   salesChannelForOrderSource,
+  type SaleChannel,
 } from "@magic-vault/shared";
 import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import {
@@ -54,11 +47,8 @@ import { Hono } from "hono";
 import type { Transaction } from "../../db";
 import type { AuditRecorder } from "../../lib/interfaces/audit";
 import {
-  bins,
-  binSets,
   cardSales,
   fulfilmentOrders,
-  games,
 } from "../../db/schema";
 import { logActivity } from "../../lib/activity-log";
 import {
@@ -69,7 +59,8 @@ import {
   unlinkCardReservationPick,
 } from "../../lib/card-reservations";
 import { UUID_PATTERN } from "../../lib/constants/validation";
-import type { SoldCardRow } from "../../lib/interfaces/business";
+import { deleteSoldCards } from "../../lib/card-sales";
+import { isTradeOfferPick } from "../../lib/trade-offer-picks";
 import {
   allocateOrderLines,
   carryOverOrderAllocations,
@@ -88,16 +79,7 @@ import {
   loadOrderLineProductNames,
   withOrderLineNames,
 } from "../../lib/order-line-products";
-import { deactivatePresetWorkflows } from "../../lib/preset-workflows";
-import { binSetCreationLimitMessage } from "../../lib/bin-set-limits";
-import {
-  activeBinSetWhere,
-  binInsertValues,
-  binSetNameTaken,
-  emptyRules,
-  getModuleCount,
-  normalizeOverflowBins,
-} from "../bins/shared";
+import { getModuleCount } from "../bins/shared";
 import { parsePageParams, resolvePageWindow } from "../../lib/paging";
 import { loadOrgPricing } from "../../lib/price-source";
 import { deleteScanImages } from "../../lib/scan-images";
@@ -571,33 +553,18 @@ export const ordersRoute = new Hono<AppEnv>()
       const sellPriceByScanId = await loadCardSellPrices(tx, orgId, ids);
       if (ids.length > 0) await setAsideHeldListedCopies(tx, audit, orgId);
       const sold = ids.length
-        ? ((
-            await tx.execute(sql`
-              DELETE FROM collection_cards cc
-              USING collections col
-              WHERE col.id = cc.collection_id
-                AND cc.org_id = ${orgId}
-                AND cc.guid = ANY(${uuidArraySql(ids)})
-              RETURNING cc.guid::text AS scan_id, cc.card_id,
-                (SELECT g.key FROM games g WHERE g.id = col.game_id) AS game_key,
-                coalesce(cc.card_lang, col.lang) AS lang,
-                cc.card_name AS name,
-                cc.card_set AS set_code,
-                cc.card_collector_number AS collector_number,
-                cc.is_foil, cc.condition, cc.acquisition_cost, cc.intake_lot_id,
-                cc.acquisition_currency, cc.captured_image_key AS image_key,
-                cc.captured_back_image_key AS back_image_key,
-                col.guid::text AS collection_guid, col.name AS collection_name
-            `)
-          ).rows as unknown as SoldCardRow[])
+        ? await deleteSoldCards(tx, orgId, sql`cc.guid = ANY(${uuidArraySql(ids)})`)
         : [];
       if (sold.length > 0) {
+        const soldThrough: SaleChannel = (await isTradeOfferPick(tx, orgId, row.id)) ? "trade" : "pick";
         const lineUnitPriceOf = (scanId: string) =>
           lines[lineOf.get(scanId) ?? 0]?.unitPrice ?? null;
         await tx.insert(cardSales).values(
           sold.map((card) => ({
             orgId,
             orderId: row.id,
+            salesChannel: row.salesChannel,
+            soldThrough,
             scanId: card.scan_id,
             orderRef: lines[lineOf.get(card.scan_id) ?? 0]?.orderRef ?? null,
             cardId: card.card_id,
@@ -717,95 +684,6 @@ export const ordersRoute = new Hono<AppEnv>()
         details: { orderGuid: row.guid, orderBins },
       });
       return { success: true, data: null };
-    });
-  })
-  .post("/orders/:guid/sort-preset", requireAuth, requireOrg, async (c) => {
-    const assignmentEnabled = await isPickAssignmentEnabled(c);
-    return businessQuery(c, async (tx, access, audit) => {
-      if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
-      if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
-      const orgId = c.get("orgId");
-      const row = await findOrderForUpdate(tx, orgId, c.req.param("guid"));
-      if (!row) return notFound(PICK_NOT_FOUND_MESSAGE);
-      if (row.status !== "open") {
-        return { success: false, message: "This pick is closed." };
-      }
-      const assignmentFailure = assignmentEnabled
-        ? await claimPicksForPicking(tx, audit, [row], c.get("userId"))
-        : null;
-      if (assignmentFailure) return { success: false, message: assignmentFailure };
-      const lines = toOrderLines(row.lines);
-      const orderBins = toOrderBins(row.orderBins, lines);
-      const binCount = computeBinCount(await getModuleCount(tx, orgId));
-      if (
-        !hasEveryOrderBin(orderSortRefsOf(lines), orderBins) ||
-        orderBinsError(orderBins, binCount)
-      ) {
-        return { success: false, message: "Give every order a sorter bin first." };
-      }
-      const groups = pickOrderGroups(
-        lines,
-        await loadPullSheet(tx, orgId, lines),
-        orderBins,
-      );
-      const gameKeys = orderSortPresetGameKeys(groups);
-      if (gameKeys.length === 0) {
-        return { success: false, message: "None of the orders have cards in stock." };
-      }
-      const presetLimitMessage = await binSetCreationLimitMessage(tx, orgId, gameKeys.length);
-      if (presetLimitMessage) return { success: false, message: presetLimitMessage };
-      const gameRows = await tx
-        .select({ id: games.id, key: games.key, name: games.name })
-        .from(games)
-        .where(and(inArray(games.key, gameKeys), eq(games.isDeleted, false)));
-      const presets: OrderSortPreset[] = [];
-      for (const gameKey of gameKeys) {
-        const game = gameRows.find((candidate) => candidate.key === gameKey);
-        if (!game) continue;
-        const baseName = (
-          gameKeys.length > 1 ? `${row.name} ${game.name}` : row.name
-        ).slice(0, SET_NAME_MAX_LENGTH);
-        let name = baseName;
-        for (
-          let copy = 2;
-          await binSetNameTaken(tx, orgId, game.id, name);
-          copy++
-        ) {
-          const suffix = ` (${copy})`;
-          name = `${baseName.slice(0, SET_NAME_MAX_LENGTH - suffix.length)}${suffix}`;
-        }
-        await tx
-          .update(binSets)
-          .set({ isActive: false })
-          .where(activeBinSetWhere(binSets, orgId, game.id));
-        await deactivatePresetWorkflows(tx, orgId, game.id);
-        const [preset] = await tx
-          .insert(binSets)
-          .values({ name, isActive: true, skipSaving: true, gameId: game.id, orgId })
-          .returning({ id: binSets.id, guid: binSets.guid });
-        await tx.insert(bins).values(
-          buildOrderSortPresetBins(groups, gameKey, binCount).map((bin) => ({
-            ...binInsertValues(
-              { binNumber: bin.binNumber, isCatchAll: bin.isCatchAll, rules: emptyRules() },
-              preset.id,
-              orgId,
-            ),
-            pickList: bin.pickList,
-          })),
-        );
-        await normalizeOverflowBins(tx, preset.id);
-        presets.push({ guid: preset.guid!, name, gameKey });
-      }
-      await logActivity(audit, {
-        action: "order.sortPresetCreated",
-        summary: row.name,
-        details: {
-          orderGuid: row.guid,
-          presetGuids: presets.map((preset) => preset.guid),
-        },
-      });
-      const data: OrderSortPresetResult = { presets };
-      return { success: true, data };
     });
   })
   .post("/orders/:guid/cancel", requireAuth, requireOrg, async (c) => {

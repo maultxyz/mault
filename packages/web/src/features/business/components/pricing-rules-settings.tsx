@@ -42,9 +42,8 @@ export function PricingRulesSettings({
   const rules = useWatch({ control, name: "sell.rules" });
   const [isRepriceOpen, setIsRepriceOpen] = useState(false);
   const canEdit = !disabled && !isMobile;
-  const savedRuleCount = settings?.sell.rules.length ?? 0;
   const rulesChanged =
-    savedRuleCount > 0 &&
+    !!settings &&
     hasRulesChangedSinceReprice(
       settings?.sell.rulesUpdatedAt ?? null,
       settings?.sell.lastRepricedAt ?? null,
@@ -211,7 +210,7 @@ export function PricingRulesSettings({
           </div>
         )}
       />
-      {access?.canManageSettings && savedRuleCount > 0 && (
+      {access?.canManageSettings && (
         <div className="flex flex-col gap-1">
           <div>
             <Button

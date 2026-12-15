@@ -1,3 +1,4 @@
+import { ScanPhoto } from "@/components/scan-photo";
 import { StatGroup } from "@/components/stat-group";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -139,10 +140,9 @@ export function SpotCheckRunner({ guid, onClose }: SpotCheckRunnerProps) {
               </figcaption>
               <div className="aspect-[2.5/3.5] overflow-hidden rounded-md bg-muted">
                 {sample.capturedImageUrl && (
-                  <img
+                  <ScanPhoto
                     src={sample.capturedImageUrl}
                     alt={t("accuracy.scanned")}
-                    className="size-full object-fill"
                   />
                 )}
               </div>

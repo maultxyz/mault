@@ -1,4 +1,4 @@
-import type { MarketplaceKey, ScannedCard } from "@magic-vault/shared";
+import { exportEntryKey, groupExportCards, type MarketplaceKey, type ScannedCard } from "@magic-vault/shared";
 import type { MarketplaceListingPrices, MarketplacePriceUpdater } from "./interfaces/marketplace-price-updates";
 import { planManapoolListings } from "./manapool/listings";
 import { updateManapoolPrices } from "./manapool/price-update";
@@ -12,17 +12,25 @@ function manapoolListingPrices(cards: ScannedCard[], sellPrices: ReadonlyMap<str
   );
 }
 
-function copyListingPrices(cards: ScannedCard[], sellPrices: ReadonlyMap<string, number | null>): Map<string, number> {
+function tcgplayerListingPrices(cards: ScannedCard[], sellPrices: ReadonlyMap<string, number | null>): Map<string, number> {
+  const entries = groupExportCards(cards, "card-foil", false);
+  const highestByKey = new Map<string, number>();
+  cards.forEach((card, index) => {
+    const price = sellPrices.get(card.scanId);
+    if (price == null) return;
+    const key = exportEntryKey(entries[index]);
+    highestByKey.set(key, Math.max(highestByKey.get(key) ?? price, price));
+  });
   return new Map(
-    cards.flatMap((card) => {
-      const price = sellPrices.get(card.scanId);
+    cards.flatMap((card, index) => {
+      const price = highestByKey.get(exportEntryKey(entries[index]));
       return price == null ? [] : [[card.scanId, price] as const];
     }),
   );
 }
 
 export const MARKETPLACE_LISTING_PRICES: Record<MarketplaceKey, MarketplaceListingPrices> = {
-  tcgplayer: copyListingPrices,
+  tcgplayer: tcgplayerListingPrices,
   manapool: manapoolListingPrices,
 };
 

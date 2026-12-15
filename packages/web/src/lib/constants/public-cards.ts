@@ -1,4 +1,5 @@
 import { WATCH_DISPLAY_PATH_SEGMENT, WATCH_PATH_PREFIX } from "@magic-vault/shared";
+import type { PublicCatalogMode } from "@/lib/interfaces/public-cards";
 export const ALL_PUBLIC_CARD_GAMES = "all";
 export const PUBLIC_CARD_FILTER_LEGEND_CLASS = "mb-1.5 text-xs font-semibold text-foreground/70";
 export const PUBLIC_CARD_FILTER_LABEL_CLASS = "flex min-w-0 flex-1 items-center gap-2 text-control";
@@ -19,6 +20,9 @@ export const PUBLIC_CARDS_QUERY_KEY = "public-cards";
 export const PUBLIC_CARD_QUERY_KINDS_REFRESHED_BY_SCANS = ["cards", "facets"];
 export const PUBLIC_TRADE_OFFER_PARAM = "trade";
 export const PUBLIC_TRADE_OFFER_PARAM_VALUE = "1";
+export const PUBLIC_CATALOG_MODE_PARAM = "mode";
+export const PUBLIC_CATALOG_TRADE_MODE: PublicCatalogMode = "trade";
+export const PUBLIC_CATALOG_RESERVE_MODE: PublicCatalogMode = "reserve";
 export const PUBLIC_CARD_SEARCH_QUERY_PARAM = "q";
 export const PUBLIC_CARD_SORT_PARAM = "sort";
 export const PUBLIC_CARD_GAME_PARAM = "game";

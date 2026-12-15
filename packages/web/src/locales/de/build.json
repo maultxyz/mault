@@ -110,6 +110,11 @@
     },
     "checkboxAriaLabel": "{{qty}} Teil vorhanden",
     "buyAriaLabel": "{{part}} kaufen",
+    "buyConfirm": {
+      "title": "Prüfe das Angebot vor dem Kauf",
+      "cancel": "Abbrechen",
+      "continue": "Angebot öffnen"
+    },
     "groups": {
       "electronics": {
         "title": "Elektronik",
@@ -136,7 +141,8 @@
           },
           "mg90sContinuous": {
             "part": "MG90S-Servo, 360° Dauerdrehung",
-            "notes": "Zuführung – befördert Karten aus dem Trichter in Modul 1"
+            "notes": "Zuführung – befördert Karten aus dem Trichter in Modul 1",
+            "buyConfirmation": "Achte darauf, die Version mit 360° Dauerdrehung zu wählen. Wenn sie ausverkauft ist, wechselt Amazon oft zur positionierenden 180°-Version, die die Zuführung nicht antreiben kann. Prüfe die gewählte Option und den Produkttitel, bevor du sie in den Warenkorb legst."
           }
         }
       },
@@ -501,7 +507,8 @@
         "steps": {
           "printSortingModule": {
             "text": "Drucke Platte 1 \"Sorting Module - Print to Need\" {{count}}-mal, einmal pro Sortiermodul, aus dem <mesh>MakerWorld-Modell</mesh> (oder exportiere neu aus <source>Card Sorter.f3d</source>). Jeder Druck ist ein komplettes Modul: sorting module base, card platform, bottom paddle, left paddle, right paddle, card pusher left, card pusher right, bottom paddle linkage, left paddle linkage, right paddle linkage, 2 pusher linkage, bottom paddle servo horn, side paddles servo horn (no spline) und pusher servo horn.",
-            "alternativesNote": "Optional: Platte 2 \"Alternative Horns\" hat lockere (loose fit) und straffe (snug fit) Versionen aller Servohörner, für Servos, auf deren Welle die Standardhörner zu fest oder zu locker sitzen."
+            "alternativesNote": "Optional: Platte 2 \"Alternative Horns\" hat lockere (loose fit) und straffe (snug fit) Versionen aller Servohörner, für Servos, auf deren Welle die Standardhörner zu fest oder zu locker sitzen.",
+            "autoFeederAlert": "Du hast einen automatischen Einzug gewählt, daher fehlen hier der gedruckte Einzug, seine Abdeckung und die höchste Säule der Basisstützen. Die Scannerplattform, auf der dein Einzug steht, hat eigene Druckschritte weiter unten, direkt vor der Trockenanpassung."
           },
           "printFeederModule": {
             "text": "Drucke Platte 3 \"Feeder Module\" einmal, egal wie viele Module: feeder base (flat), roller, roller servo horn (MG90S), hopper, hopper idler roller (small), hopper adjustable wall (side-print version) und feeder ramp (steep). Die feeder ramp ist für eine zuverlässige Zuführung nötig, drucke sie also auf jeden Fall mit, auch wenn sie ein eigenes Teil ist.",

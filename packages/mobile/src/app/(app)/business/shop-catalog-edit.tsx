@@ -26,6 +26,7 @@ import { useShareLinkScanVisibilityEnabled } from "@/features/share-links/api/us
 import { SwitchRowSkeleton } from "@/components/ui/switch-row-skeleton";
 import { TextField } from "@/components/ui/text-field";
 import { useKioskCatalogsEnabled } from "@/features/business/api/use-kiosk-catalogs-enabled";
+import { useCatalogTradeOffersEnabled } from "@/features/business/api/use-catalog-trade-offers-enabled";
 import { createShopCatalog, shopCatalogsQueryOptions, updateShopCatalog } from "@/features/business/api/shop-catalogs";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
@@ -91,6 +92,7 @@ export default function ShopCatalogEditScreen() {
   const allowsReservations = form.watch("allowsReservations");
   const canUseKiosk = useKioskCatalogsEnabled();
   const isKiosk = form.watch("isKiosk") && canUseKiosk;
+  const canAcceptTradeOffers = useCatalogTradeOffersEnabled();
   const { leaveWithoutGuard } = useDiscardChangesGuard(form.formState.isDirty);
 
   const save = useMutation({
@@ -269,6 +271,22 @@ export default function ShopCatalogEditScreen() {
               />
             ) : null}
           </SettingsSection>
+          {canAcceptTradeOffers && !isKiosk ? (
+            <SettingsSection title={t("settings.shopCatalogs.tradeOffersHeading")}>
+              <Controller
+                control={form.control}
+                name="acceptsTradeOffers"
+                render={({ field }) => (
+                  <SwitchRow
+                    title={t("settings.shopCatalogs.acceptsTradeOffers")}
+                    description={t("settings.shopCatalogs.acceptsTradeOffersDescription")}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  />
+                )}
+              />
+            </SettingsSection>
+          ) : null}
           <SettingsSection
             title={t("settings.shopCatalogs.contentsHeading")}
             description={t("settings.shopCatalogs.dialogDescription")}

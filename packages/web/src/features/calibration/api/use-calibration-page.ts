@@ -50,6 +50,7 @@ import {
   computeBinCount,
   DEFAULT_CALIBRATION,
   DEFAULT_CAPTURE_SETTLE_DELAY_MS,
+  DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS,
   DEFAULT_CHECK_BOTH_ORIENTATIONS,
   DEFAULT_MATCHES_NEEDED,
   DEFAULT_SCAN_REGION,
@@ -170,11 +171,14 @@ export function useCalibrationPage() {
   const [captureSettleDraft, setCaptureSettleDraft] = useState<number | null>(
     null,
   );
+  const [captureStillCardTimeoutDraft, setCaptureStillCardTimeoutDraft] =
+    useState<number | null>(null);
   const [matchesNeededDraft, setMatchesNeededDraft] = useState<number | null>(
     null,
   );
   const isScanRegionDirty = scanRegionDraft !== null;
   const isCaptureSettleDirty = captureSettleDraft !== null;
+  const isCaptureStillCardTimeoutDirty = captureStillCardTimeoutDraft !== null;
   const [checkBothOrientationsDraft, setCheckBothOrientationsDraft] = useState<
     boolean | null
   >(null);
@@ -187,6 +191,10 @@ export function useCalibrationPage() {
     captureSettleDraft ??
     device?.captureSettleDelayMs ??
     DEFAULT_CAPTURE_SETTLE_DELAY_MS;
+  const captureStillCardTimeoutMs =
+    captureStillCardTimeoutDraft ??
+    device?.captureStillCardTimeoutMs ??
+    DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS;
   const matchesNeeded =
     matchesNeededDraft ?? device?.matchesNeeded ?? DEFAULT_MATCHES_NEEDED;
   const checkBothOrientations =
@@ -205,6 +213,10 @@ export function useCalibrationPage() {
 
   const handleCaptureSettleChange = useCallback((value: number) => {
     setCaptureSettleDraft(value);
+  }, []);
+
+  const handleCaptureStillCardTimeoutChange = useCallback((value: number) => {
+    setCaptureStillCardTimeoutDraft(value);
   }, []);
 
   const handleMatchesNeededChange = useCallback((value: number) => {
@@ -717,6 +729,7 @@ export function useCalibrationPage() {
   const isScanRegionSectionDirty =
     isScanRegionDirty ||
     isCaptureSettleDirty ||
+    isCaptureStillCardTimeoutDirty ||
     isMatchesNeededDirty ||
     isCheckBothOrientationsDirty ||
     isFlipCameraDirty;
@@ -835,6 +848,7 @@ export function useCalibrationPage() {
       await saveDevice(device.guid, {
         ...(isScanRegionDirty ? { scanRegion } : {}),
         ...(isCaptureSettleDirty ? { captureSettleDelayMs } : {}),
+        ...(isCaptureStillCardTimeoutDirty ? { captureStillCardTimeoutMs } : {}),
         ...(isMatchesNeededDirty ? { matchesNeeded } : {}),
         ...(isCheckBothOrientationsDirty ? { checkBothOrientations } : {}),
         ...(isFlipCameraDirty ? { flipCamera } : {}),
@@ -844,6 +858,7 @@ export function useCalibrationPage() {
       });
       setScanRegionDraft(null);
       setCaptureSettleDraft(null);
+      setCaptureStillCardTimeoutDraft(null);
       setMatchesNeededDraft(null);
       setCheckBothOrientationsDraft(null);
       setFlipCameraDraft(null);
@@ -858,11 +873,13 @@ export function useCalibrationPage() {
     device,
     isScanRegionDirty,
     isCaptureSettleDirty,
+    isCaptureStillCardTimeoutDirty,
     isMatchesNeededDirty,
     isCheckBothOrientationsDirty,
     isFlipCameraDirty,
     scanRegion,
     captureSettleDelayMs,
+    captureStillCardTimeoutMs,
     matchesNeeded,
     checkBothOrientations,
     flipCamera,
@@ -874,6 +891,7 @@ export function useCalibrationPage() {
   const handleDiscardScanRegion = useCallback(() => {
     setScanRegionDraft(null);
     setCaptureSettleDraft(null);
+    setCaptureStillCardTimeoutDraft(null);
     setMatchesNeededDraft(null);
     setCheckBothOrientationsDraft(null);
     setFlipCameraDraft(null);
@@ -1063,6 +1081,7 @@ export function useCalibrationPage() {
     feederTest,
     scanRegion,
     captureSettleDelayMs,
+    captureStillCardTimeoutMs,
     matchesNeeded,
     checkBothOrientations,
     flipCamera,
@@ -1070,6 +1089,7 @@ export function useCalibrationPage() {
     handleScanRegionChange,
     handleResetScanRegion,
     handleCaptureSettleChange,
+    handleCaptureStillCardTimeoutChange,
     handleMatchesNeededChange,
     handleCheckBothOrientationsChange,
     handleFlipCameraChange,

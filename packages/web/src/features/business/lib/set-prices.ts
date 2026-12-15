@@ -3,13 +3,13 @@ import type { BusinessAccess, CardSellRule, SellPriceMode } from "@magic-vault/s
 
 export function setPricesTabsFor(
   access: BusinessAccess | null,
-  hasPricingRules: boolean,
+  offersRepriceTab: boolean,
 ): SetPricesTab[] {
   if (!access || access.isLocked) return [];
   const tabs: SetPricesTab[] = [];
   if (access.canManageSettings) tabs.push("sell");
   if (access.canViewCosts) tabs.push("cost");
-  if (access.canManageSettings && hasPricingRules) tabs.push("reprice");
+  if (access.canManageSettings && offersRepriceTab) tabs.push("reprice");
   return tabs;
 }
 

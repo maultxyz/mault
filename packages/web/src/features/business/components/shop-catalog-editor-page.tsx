@@ -69,6 +69,9 @@ function ShopCatalogEditorForm({ catalog, isSaving, onSubmit }: ShopCatalogEdito
   const isKioskId = useId();
   const isKioskDescriptionId = useId();
   const canUseKiosk = useFeatureFlag("kioskCatalogs");
+  const acceptsTradeOffersId = useId();
+  const acceptsTradeOffersDescriptionId = useId();
+  const canAcceptTradeOffers = useFeatureFlag("catalogTradeOffers");
   const sourcesId = useId();
   const { data: collections = [] } = useQuery(collectionsQueryOptions);
   const { data: storageLocations = [] } = useQuery(storageLocationsQueryOptions(activeOrg?.id));
@@ -266,6 +269,33 @@ function ShopCatalogEditorForm({ catalog, isSaving, onSubmit }: ShopCatalogEdito
             />
           )}
         </SettingsSection>
+
+        {canAcceptTradeOffers && !isKiosk && (
+          <SettingsSection heading={t("shopCatalogs.editor.tradeOffersHeading")}>
+            <Controller
+              control={form.control}
+              name="acceptsTradeOffers"
+              render={({ field }) => (
+                <Field orientation="horizontal">
+                  <FieldContent>
+                    <FieldLabel htmlFor={acceptsTradeOffersId}>
+                      {t("shopCatalogs.acceptsTradeOffers")}
+                    </FieldLabel>
+                    <FieldDescription id={acceptsTradeOffersDescriptionId}>
+                      {t("shopCatalogs.acceptsTradeOffersDescription")}
+                    </FieldDescription>
+                  </FieldContent>
+                  <Switch
+                    id={acceptsTradeOffersId}
+                    aria-describedby={acceptsTradeOffersDescriptionId}
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </Field>
+              )}
+            />
+          </SettingsSection>
+        )}
 
         <SettingsSection
           heading={t("shopCatalogs.editor.contentsHeading")}

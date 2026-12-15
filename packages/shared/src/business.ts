@@ -112,6 +112,16 @@ export function creditOfferFor(cashOffer: number, config: BuylistConfig): number
   return roundCurrency(cashOffer * (1 + config.creditBonusPercent / 100));
 }
 
+export function intakeAcceptTotalOverride(input: {
+  isOpenedProduct: boolean;
+  totalPaid: number | null;
+  offeredTotal: number | null;
+}): number | null {
+  if (input.totalPaid == null || !Number.isFinite(input.totalPaid)) return null;
+  if (input.isOpenedProduct) return input.totalPaid;
+  return roundCurrency(input.totalPaid) === roundCurrency(input.offeredTotal ?? 0) ? null : input.totalPaid;
+}
+
 export function spreadTotal(weights: number[], total: number): number[] {
   if (weights.length === 0) return [];
   const sum = weights.reduce((acc, w) => acc + Math.max(w, 0), 0);

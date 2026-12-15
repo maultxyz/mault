@@ -1,4 +1,5 @@
 import { formatStorageSlot, hasAlternativeMatches, LANGUAGE_LABELS } from "@magic-vault/shared";
+import { ScanPhoto } from "@/components/scan-photo";
 import { FoilFinishBadge } from "@/features/cards/components/foil-finish-badge";
 import { useCardAlternativeMatches } from "@/features/collections/api/use-card-alternative-matches";
 import { useFoilOptions } from "@/features/cards/api/use-foil-options";
@@ -43,7 +44,6 @@ import {
   useScanBackImage,
   useScanImage,
 } from "@/features/cards/api/use-scan-image";
-import { CapturedImageThumb } from "@/features/cards/components/captured-image-thumb";
 import { CardCorrectionSearch } from "@/features/cards/components/card-correction-search";
 import { CardSearchResultTile } from "@/features/cards/components/card-search-result-tile";
 import {
@@ -770,7 +770,7 @@ export function CardDetailPanel({
   );
 
   const capturedImage = shownCapturedImageUrl ? (
-    <CapturedImageThumb
+    <ScanPhoto
       src={shownCapturedImageUrl}
       alt={
         showsCapturedBackSide

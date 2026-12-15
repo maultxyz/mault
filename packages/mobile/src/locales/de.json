@@ -42,7 +42,7 @@
     "trades": "Tausch",
     "home": "Start",
     "library": "Bibliothek",
-    "business": "An- & Verkauf"
+    "business": "Shop"
   },
   "topBar": {
     "openMenu": "Menü öffnen",
@@ -156,9 +156,9 @@
     "deleteFailed": "Die Sammlung konnte nicht gelöscht werden",
     "actions": "Sammlungsaktionen",
     "cancel": "Abbrechen",
-    "shareLink": "Link zur Live-Ansicht teilen",
-    "shareLinkWithCount_one": "Link zur Live-Ansicht teilen ({{count}} aktiv)",
-    "shareLinkWithCount_other": "Link zur Live-Ansicht teilen ({{count}} aktiv)",
+    "shareLink": "Ansichtslink teilen",
+    "shareLinkWithCount_one": "Ansichtslink teilen ({{count}} aktiv)",
+    "shareLinkWithCount_other": "Ansichtslink teilen ({{count}} aktiv)",
     "scanTarget": "Hier wird gescannt",
     "scanInto": "In diese Sammlung scannen",
     "scan": "Scannen",
@@ -209,7 +209,7 @@
     }
   },
   "shareLink": {
-    "collectionTitle": "Live-Ansicht teilen",
+    "collectionTitle": "Ansichtslink teilen",
     "collectionDescription": "Jeder mit diesem Link oder QR-Code kann die Scan-Sitzung dieser Sammlung ohne Anmeldung ansehen. Ändern kann er nichts.",
     "storageTitle": "Lagerort teilen",
     "storageDescription": "Jeder mit diesem Link oder QR-Code kann die Karten an diesem Lagerort ohne Anmeldung sehen. Ändern kann er nichts.",
@@ -221,8 +221,8 @@
     "durationDays_one": "{{count}} Tag",
     "durationDays_other": "{{count}} Tage",
     "tradeLengthNote": "Tausch-Links gelten {{duration}}.",
-    "monitorShortLengthNote": "In deinem Tarif gelten Monitor-Links {{duration}}. Höhere Tarife enthalten Links mit bis zu {{longestDuration}}.",
-    "monitorShortLengthChoicesNote": "In deinem Tarif gelten Monitor-Links bis zu {{duration}}. Höhere Tarife enthalten Links mit bis zu {{longestDuration}}.",
+    "monitorShortLengthNote": "In deinem Tarif gelten Ansichtslinks {{duration}}. Höhere Tarife enthalten Links mit bis zu {{longestDuration}}.",
+    "monitorShortLengthChoicesNote": "In deinem Tarif gelten Ansichtslinks bis zu {{duration}}. Höhere Tarife enthalten Links mit bis zu {{longestDuration}}.",
     "create": "Link erstellen",
     "created": "Link erstellt. QR-Code und Teilen-Taste findest du unten.",
     "createFailed": "Der Freigabelink konnte nicht erstellt werden.",
@@ -296,7 +296,7 @@
     "scansHidden": "Gescannte Fotos ausgeblendet",
     "clicks_one": "{{count}} Klick",
     "clicks_other": "{{count}} Klicks",
-    "monitorLinkTitle": "Monitor-Link",
+    "monitorLinkTitle": "Ansichtslink",
     "tradeLinkTitle": "Tausch-Link",
     "copy": "Link kopieren",
     "copied": "Kopiert",
@@ -923,6 +923,10 @@
     },
     "start": "Start",
     "resume": "Fortsetzen",
+    "secondAttempt": {
+      "tryAgain": "Erneut versuchen",
+      "sortAnyway": "Trotzdem sortieren"
+    },
     "pause": {
       "user": {
         "title": "Pausiert",
@@ -995,6 +999,14 @@
       "duplicate": {
         "title": "Dieselbe Karte erneut gescannt",
         "description": "Tippe auf Fortsetzen, um sie trotzdem hinzuzufügen, oder aktiviere Duplikate erlauben in den Scan-Optionen."
+      },
+      "second-attempt-unidentified": {
+        "title": "Karte nicht erkannt",
+        "description": "Diese Karte wurde nicht erkannt. Lege sie gerade und versuche es erneut, oder sortiere sie trotzdem."
+      },
+      "second-attempt-ambiguous": {
+        "title": "Unsicherer Treffer",
+        "description": "Unsicherer Treffer: {{detail}}. Lege die Karte gerade und versuche es erneut, oder sortiere sie trotzdem."
       },
       "repack-complete": {
         "title": "Packs vollständig",
@@ -1114,7 +1126,7 @@
       "openHint": "Wähle die Sammlung und wohin gescannte Karten kommen",
       "collection": "Sammlung",
       "destination": "Ziel",
-      "buy": "Ankauf",
+      "buy": "Wareneingang",
       "removalQueue": "Entfernen-Liste",
       "removalBin": "Entfernte Karten kommen in"
     },
@@ -1383,6 +1395,9 @@
       "moreMissing_other": "{{count}} weitere Zeilen nicht angezeigt",
       "stopFirst": "Pausiere das Scannen, um den RI-Durchgang zu ändern.",
       "close": "Schließen"
+    },
+    "sorterLeds": {
+      "label": "Sortierer-Beleuchtung"
     }
   },
   "home": {
@@ -1516,8 +1531,8 @@
       "minMatch": "Mindestübereinstimmung",
       "minMatchAny": "Alle",
       "minMatchValue": "{{percent}} % oder besser",
-      "buy": "Ankauf",
-      "onlyThisBuy": "Nur dieser Ankauf",
+      "buy": "Wareneingang",
+      "onlyThisBuy": "Nur dieser Wareneingang",
       "colors": "Farben",
       "rarity": "Seltenheit",
       "foil": "Foil",
@@ -1714,8 +1729,8 @@
     "pricing": {
       "title": "Preise",
       "market": "Marktpreis",
-      "sell": "Angebotspreis",
-      "cost": "Bezahlt ({{currency}})",
+      "sell": "Verkaufspreis",
+      "cost": "Einkaufspreis ({{currency}})",
       "intakeOffer": "Angebot im Wareneingang ({{currency}})",
       "intake": {
         "title": "Wareneingang",
@@ -2945,9 +2960,9 @@
         "title": "Scan-Sounds",
         "description": "Spiele einen Clip ab, wenn eine sortierte Karte zu einer Regel passt"
       },
-      "ledRules": {
-        "title": "Sortierer-Licht",
-        "description": "Lass das Licht des Sortierers bei Karten und Ereignissen blinken"
+      "soundsAndLights": {
+        "title": "Sounds und LEDs",
+        "description": "Spiele einen Clip ab oder lass die LEDs des Sortierers für Karten und Ereignisse aufleuchten"
       },
       "webhooks": {
         "title": "Webhooks",
@@ -2972,6 +2987,30 @@
       "marketplaces": {
         "title": "Marktplätze",
         "description": "Was Mault auf jedem Marktplatz erledigt, und Bestandsabgleich"
+      },
+      "preferences": {
+        "title": "Darstellung",
+        "description": "Akzentfarbe"
+      },
+      "organizationRegrouped": {
+        "title": "Organisation",
+        "description": "Name, Bestenliste, Foto-Downloads und Löschen"
+      },
+      "members": {
+        "title": "Mitglieder",
+        "description": "Personen, Rollen und Einladungen"
+      },
+      "publicPage": {
+        "title": "Öffentliche Seite",
+        "description": "Profil, Suchliste, Domains und blockierte Gäste"
+      },
+      "scanningRegrouped": {
+        "title": "Scannen",
+        "description": "Erkennung, Fotos, Foil und Korrekturen"
+      },
+      "sorter": {
+        "title": "Sortierer",
+        "description": "Beleuchtung, Update-Pausen und Raspberry Pis"
       }
     },
     "appearance": {
@@ -3022,6 +3061,21 @@
       "starToggleLabel": "Magic-Foil-Stern lesen",
       "starToggleDescription": "Markiert Magic-Karten als Foil, wenn die Sammlerzeile den ★ zeigt, der auf Foils gedruckt ist. Funktioniert auf jedem Gerät und kostet keine Zeit."
     },
+    "sorterLeds": {
+      "heading": "Sortierer-Beleuchtung",
+      "description": "Beleuchtet die Karte mit dem LED-Streifen des Sortierers, während ein Scan läuft. Beim Start gehen die Lichter eine halbe Sekunde vor der ersten Karte an, damit sich die Kamera anpassen kann. Die Helligkeit stellst du für jeden Sortierer beim Kalibrieren seiner Kamera ein.",
+      "toggleLabel": "Sortierer-Beleuchtung beim Scannen verwenden"
+    },
+    "fullResolutionScanPhotos": {
+      "heading": "Scanfotos in hoher Qualität",
+      "description": "Speichere das Foto jeder Karte in der vollen Auflösung der Kamera, entlang der Kartenränder ausgeschnitten, statt des kleinen quadratischen Bilds für den Abgleich. Praktisch für Angebotsfotos. Die Fotos brauchen mehr Speicher und jeder Scan dauert etwas länger.",
+      "toggleLabel": "Scanfotos in voller Auflösung speichern"
+    },
+    "scanImageWatermark": {
+      "heading": "Downloads von Scanfotos",
+      "description": "Heruntergeladene Scanfotos bekommen unten einen Mault-Streifen. Schalte ihn aus, um das Foto so herunterzuladen, wie es gespeichert wurde, auch über deine geteilten Links und Shopseiten.",
+      "toggleLabel": "Mault-Streifen zu heruntergeladenen Scanfotos hinzufügen"
+    },
     "correctionConfirmation": {
       "heading": "Korrekturbestätigung",
       "description": "Fragt nach, bevor eine Karte durch einen anderen Treffer ersetzt wird, damit ein versehentlicher Klick oder Tipp keine richtige Karte austauscht.",
@@ -3036,6 +3090,14 @@
       "secondsLabel": "Schließen nach",
       "seconds_one": "{{count}} Sekunde",
       "seconds_other": "{{count}} Sekunden"
+    },
+    "scanSecondAttempt": {
+      "heading": "Zweiter Versuch",
+      "description": "Der Sortierer hält an, bevor eine unsichere Karte in ein Fach kommt, damit du sie prüfen kannst.",
+      "unidentifiedLabel": "Bei nicht erkannten Karten anhalten",
+      "unidentifiedDescription": "Mit einem automatischen Sortierer vor dem Sortieren einer nicht erkannten Karte anhalten, damit du sie gerade legen und es erneut versuchen kannst.",
+      "ambiguousLabel": "Bei unsicheren Treffern anhalten",
+      "ambiguousDescription": "Mit einem automatischen Sortierer vor dem Sortieren einer Karte mit unsicherem Treffer anhalten, damit du sie gerade legen und es erneut versuchen kannst."
     },
     "deployPause": {
       "heading": "Updates",
@@ -3165,7 +3227,8 @@
           "apiAccess": "API-Zugriff",
           "businessTools": "Ankauf und Verkauf",
           "reviewAutoCheck": "Automatische Prüfung",
-          "longShareLinks": "Monitor-Links bis 30 Tage"
+          "longShareLinks": "Ansichtslinks bis 30 Tage",
+          "fullResolutionScanPhotos": "Scanfotos in voller Auflösung"
         },
         "unlimited": "Unbegrenzt",
         "included": "Enthalten",
@@ -3401,6 +3464,8 @@
       "title": "Sounds",
       "subtitle": "Spiele einen Sound ab, wenn eine sortierte {{game}}-Karte zu einer Regel passt.",
       "subtitleNoGame": "Spiele einen Sound ab, wenn eine sortierte Karte zu einer Regel passt. Wähle eine Sammlung mit einem Spiel, um Regeln hinzuzufügen.",
+      "subtitleWithLights": "Sound-Regeln und LED-Kartenregeln gelten für {{game}}, das Spiel deiner aktiven Sammlung. LED-Ereignisregeln gelten für jedes Spiel.",
+      "subtitleWithLightsNoGame": "LED-Ereignisregeln gelten für jedes Spiel. Wähle eine Sammlung mit einem Spiel, um Sound- und Kartenregeln hinzuzufügen.",
       "library": {
         "heading": "Soundclips",
         "description": "Lade kurze Clips hoch (MP3, WAV, OGG, WebM, M4A oder AAC, bis 1 MB), um sie in deinen Regeln zu verwenden.",
@@ -3462,7 +3527,6 @@
       }
     },
     "ledRules": {
-      "subtitle": "Ändere die Lichtfarbe des Sortierers kurz, wenn beim Scannen etwas passiert. Die erste passende Regel gilt, danach geht das Licht wieder auf normal.",
       "unavailable": "Lichtregeln sind für deine Organisation noch nicht verfügbar.",
       "firmwareRequired": "Lichtregeln brauchen Sortierer-Firmware {{version}} oder neuer.",
       "eventsHeading": "Scanner-Ereignisse",
@@ -3598,7 +3662,7 @@
         "heading": "Rechte für Mitglieder",
         "description": "Was Mitglieder tun dürfen. Inhaber und Admins dürfen immer alles.",
         "viewCosts": {
-          "label": "Ankaufspreise und Kosten sehen",
+          "label": "Angebote im Wareneingang und Kosten sehen",
           "description": "Angebote, Einkaufspreise und Margen."
         },
         "acceptIntake": {
@@ -3685,13 +3749,17 @@
       "reservationHoldDays_other": "{{count}} Tage",
       "reservationHoldDescription": "Danach läuft die Reservierung ab und die nächste Person in der Reihe bekommt die Karte.",
       "reservationsOn": "Nimmt Reservierungen an",
+      "tradeOffersOn": "Nimmt Tauschangebote an",
       "reservationsRequireAccount": "Konto zum Reservieren verlangen",
       "reservationsRequireAccountDescription": "Nur angemeldete Kunden können Karten reservieren. Sie bekommen Updates und sehen ihre Reservierungen auf jedem Gerät.",
       "isKiosk": "Kiosk-Modus",
       "isKioskDescription": "Für ein Tablet oder einen Computer in deinem Laden. Kunden reservieren als Gäste und können sich nicht anmelden. Auf dem Gerät wird nichts gespeichert, also beginnt der nächste Kunde neu und kann frühere Reservierungen weder sehen noch stornieren.",
+      "acceptsTradeOffers": "Tauschangebote annehmen",
+      "acceptsTradeOffersDescription": "Kunden können Karten aus diesem Katalog auswählen und dafür Karten oder Geld anbieten. Du nimmst jedes Angebot unter Tausch an oder lehnst es ab.",
       "detailsHeading": "Details",
       "visibilityHeading": "Wer ihn sehen kann",
       "reservationsHeading": "Reservierungen",
+      "tradeOffersHeading": "Tauschangebote",
       "contentsHeading": "Inhalt",
       "notFound": "Diesen Katalog gibt es nicht mehr.",
       "showScans": "Gescannte Fotos zeigen",
@@ -4043,6 +4111,8 @@
       "offlineHint": "Prüfe, ob der Pi eingeschaltet und mit dem Internet verbunden ist.",
       "pause": "Pausieren",
       "resume": "Fortsetzen",
+      "tryAgain": "Erneut versuchen",
+      "sortAnyway": "Trotzdem sortieren",
       "stop": "Stoppen",
       "emergencyStop": "Notstopp",
       "startFailed": "Der Scan konnte nicht gestartet werden",
@@ -4252,6 +4322,17 @@
         },
         "actionsHint": "Zeigt Optionen für diese Exemplare"
       }
+    },
+    "settingsGroups": {
+      "recognition": "Erkennung",
+      "photos": "Fotos",
+      "foil": "Foil",
+      "corrections": "Korrekturen",
+      "sessions": "Sitzungen",
+      "profile": "Profilseite",
+      "lookingFor": "Suchliste",
+      "domains": "Domains und Shopfoto",
+      "guests": "Gäste"
     }
   },
   "binCorrection": {
@@ -4852,8 +4933,12 @@
           "description": "Das Zustandspanel auf der Sortierer-Seite: Status, sortierte Karten und Alarmverlauf. Stau- und Offline-Alarme werden in jedem Fall weiter erfasst und gesendet."
         },
         "longShareLinks": {
-          "label": "Längere Monitor-Links",
-          "description": "Monitor-Links können jede Laufzeit in Tagen haben, die im Web unter Admin > Freigabelinks festgelegt ist. Ohne diese Funktion gilt die dort festgelegte kurze Laufzeit."
+          "label": "Längere Ansichtslinks",
+          "description": "Ansichtslinks können jede Laufzeit in Tagen haben, die im Web unter Admin > Freigabelinks festgelegt ist. Ohne diese Funktion gilt die dort festgelegte kurze Laufzeit."
+        },
+        "fullResolutionScanPhotos": {
+          "label": "Scanfotos in voller Auflösung",
+          "description": "Der Schalter unter Einstellungen > Scannen, der jedes Scanfoto in der vollen Auflösung der Kamera speichert, entlang der Kartenränder ausgeschnitten. Ausschalten stoppt neue Fotos in voller Auflösung; bereits gespeicherte Fotos bleiben."
         }
       },
       "limits": {
@@ -5358,6 +5443,7 @@
     "loadFailed": "Das Tauschangebot konnte nicht geladen werden",
     "reviewDescription": "Gesendet über {{source}} am {{date}}",
     "unknownSource": "einen geteilten Link",
+    "catalogSource": "Katalog: {{name}}",
     "contact": "Kontakt",
     "noContact": "Keine Kontaktdaten angegeben",
     "theyWant_one": "Möchte {{count}} Karte",
@@ -5495,6 +5581,34 @@
         "pending": "Ausstehend",
         "accepted": "Angenommen",
         "declined": "Abgelehnt"
+      },
+      "counter": {
+        "title": "{{name}} hat dir ein Gegenangebot gesendet",
+        "description": "Gesendet am {{date}}. Wenn du annimmst, ist der Tausch zu diesen Bedingungen abgeschlossen. Wenn du ablehnst, endet er.",
+        "message": "Nachricht",
+        "youGet_one": "Du bekommst {{count}} Karte",
+        "youGet_other": "Du bekommst {{count}} Karten",
+        "youGive_one": "Du gibst {{count}} Karte",
+        "youGive_other": "Du gibst {{count}} Karten",
+        "accept": "Gegenangebot annehmen",
+        "decline": "Gegenangebot ablehnen",
+        "acceptTitle": "Dieses Gegenangebot annehmen?",
+        "acceptDescription": "Der Tausch mit {{name}} ist mit diesen Karten und diesem Bargeld vereinbart. Melde dich, um die Übergabe abzusprechen.",
+        "declineTitle": "Dieses Gegenangebot ablehnen?",
+        "declineDescription": "Der Tausch mit {{name}} endet. Du kannst über den Tauschlink ein neues Angebot senden.",
+        "accepted": "Gegenangebot angenommen",
+        "declined": "Gegenangebot abgelehnt",
+        "failed": "Das Gegenangebot konnte nicht beantwortet werden. Versuche es erneut.",
+        "originalTitle": "Dein ursprüngliches Angebot",
+        "status": "Gegenangebot",
+        "waitingOnYou": "Wartet auf deine Antwort."
+      },
+      "declineAlerts": {
+        "trayHeading": "Gesendete Tauschangebote",
+        "message": "{{name}} hat dein Tauschangebot abgelehnt.",
+        "view": "Angebot ansehen",
+        "dismiss": "Ausblenden",
+        "dismissFor": "Abgelehntes Tauschangebot an {{name}} ausblenden"
       }
     },
     "newTrade": {
@@ -5574,18 +5688,78 @@
       "noResults": "Keine Karten gefunden",
       "editCardHint": "Anzahl, Zustand oder Foil ändern",
       "remove": "Entfernen"
+    },
+    "pickName": "Tausch: {{name}}",
+    "pickCreated": "Tausch angenommen. Die Karten sind in einer neuen Pickliste.",
+    "openPick": "Pickliste öffnen",
+    "acceptChoiceHint": "Beim Annehmen wählst du, ob die gewünschten Karten in eine Pickliste kommen oder sofort aus deinem Bestand entfernt werden.",
+    "acceptRemovesHint": "Beim Annehmen werden die gewünschten Karten aus deinem Bestand entfernt und als über Tausch verkauft erfasst.",
+    "removeAcceptDescription_one": "Die {{count}} gewünschte Karte wird jetzt aus deinem Bestand entfernt und als über Tausch verkauft erfasst.",
+    "removeAcceptDescription_other": "Die {{count}} gewünschten Karten werden jetzt aus deinem Bestand entfernt und als über Tausch verkauft erfasst.",
+    "acceptPickYes": "Ja, Pickliste erstellen",
+    "acceptPickNo": "Nein, jetzt entfernen",
+    "acceptPickMessage_one": "Eine Pickliste für die {{count}} gewünschte Karte erstellen? Wähle Nein, um sie jetzt aus deinem Bestand zu entfernen.",
+    "acceptPickMessage_other": "Eine Pickliste für die {{count}} gewünschten Karten erstellen? Wähle Nein, um sie jetzt aus deinem Bestand zu entfernen.",
+    "acceptedRemoved_one": "Tausch angenommen. {{count}} Karte aus deinem Bestand entfernt.",
+    "acceptedRemoved_other": "Tausch angenommen. {{count}} Karten aus deinem Bestand entfernt.",
+    "pickAcceptDescription_one": "Die {{count}} gewünschte Karte kommt in eine neue Pickliste. Sie verlässt deinen Bestand, wenn du die Pickliste abschließt.",
+    "pickAcceptDescription_other": "Die {{count}} gewünschten Karten kommen in eine neue Pickliste. Sie verlassen deinen Bestand, wenn du die Pickliste abschließt.",
+    "pickStatus": {
+      "open": "Pickliste offen",
+      "fulfilled": "Pickliste abgeschlossen",
+      "cancelled": "Pickliste abgebrochen"
+    },
+    "counter": {
+      "waitingTitle": "Du hast ein Gegenangebot gesendet",
+      "waitingDescription": "Gesendet am {{date}}. Warte darauf, dass {{name}} es annimmt oder ablehnt. Wenn du den Tausch ablehnst, ziehst du dein Gegenangebot zurück.",
+      "yourNote": "Deine Nachricht: „{{note}}“",
+      "badge": "Gegenangebot"
+    },
+    "inbox": {
+      "kindLabel": "Anzeigen",
+      "states": {
+        "open": "Offen",
+        "closed": "Abgeschlossen"
+      },
+      "kinds": {
+        "received": "Erhalten",
+        "sent": "Gesendet",
+        "reservations": "Reservierung"
+      },
+      "emptyTitle": "Noch keine Tausche oder Reservierungen",
+      "emptyDescription": "Hier erscheinen Angebote, die du erhältst oder sendest, und Karten, die du reservierst.",
+      "loadFailed": {
+        "received": "Erhaltene Angebote konnten nicht geladen werden.",
+        "sent": "Deine gesendeten Angebote konnten nicht geladen werden.",
+        "reservations": "Deine Reservierungen konnten nicht geladen werden."
+      },
+      "filters": {
+        "all": "Alle",
+        "received": "Erhalten",
+        "sent": "Gesendet",
+        "reservations": "Reservierungen"
+      },
+      "noMatchesTitle": "Nichts gefunden",
+      "noMatchesDescription": "Nichts passt zu diesem Filter."
+    },
+    "tradeLinks": {
+      "button": "Tauschlinks",
+      "title": "Tauschlinks",
+      "description": "Alle aktiven Tauschlinks dieser Organisation. Kopiere einen, zeige seinen QR-Code oder widerrufe ihn.",
+      "loadFailed": "Tauschlinks konnten nicht geladen werden.",
+      "emptyTitle": "Keine aktiven Tauschlinks",
+      "emptyDescription": "Erstelle einen über Neuer Tausch und dann Tauschlink."
     }
   },
   "trade": {
     "title": "Tauschangebot",
-    "description": "Wähle Karten aus {{source}}, füge Karten oder Bargeld hinzu, die du dafür gibst (oder nichts), und sende das Angebot. Der Besitzer nimmt an oder lehnt ab.",
+    "description": "Wähle die Karten aus {{source}}, die du möchtest, füge hinzu, was du dafür gibst, und sende das Angebot. Der Besitzer nimmt an oder lehnt ab.",
     "sent": "Tauschangebot gesendet. Der Besitzer meldet sich bei dir.",
     "sendFailed": "Tauschangebot konnte nicht gesendet werden. Versuch es noch einmal.",
     "invalidLink": "Dieser Tausch-Link ist nicht verfügbar",
     "invalidLinkDescription": "Er ist vielleicht abgelaufen oder wurde entfernt. Frag nach einem neuen Link.",
-    "notTradeLink": "Das ist ein Monitor-Link",
+    "notTradeLink": "Das ist ein Ansichtslink",
     "notTradeLinkDescription": "Er zeigt die Karten, nimmt aber keine Tauschangebote an. Frag den Besitzer nach einem Tausch-Link.",
-    "detailsTitle": "Deine Angaben",
     "nameLabel": "Dein Name",
     "contactLabel": "E-Mail, Telefon oder Benutzername",
     "contactLabelOptional": "E-Mail, Telefon oder Benutzername (optional)",
@@ -5599,7 +5773,7 @@
     "giveTitle_other": "Du gibst ({{count}})",
     "giveDescription": "Scanne deine Karten, wähle sie aus deiner Sammlung oder biete Bargeld an.",
     "cashLabel": "Bargeld in {{currency}} (optional)",
-    "cashHint": "Biete Bargeld zusätzlich zu deinen Karten oder allein an. Lass beides leer, um nichts im Gegenzug anzubieten.",
+    "cashHint": "Biete Bargeld zusätzlich zu deinen Karten oder allein an.",
     "scanCards": "Karten scannen",
     "fromCollection": "Aus der Sammlung",
     "editCardHint": "Anzahl, Zustand oder Foil ändern",
@@ -5667,7 +5841,15 @@
     "scanHint": "Halte eine deiner Karten in den Rahmen und tippe auf den Auslöser, um sie hinzuzufügen.",
     "scanButton": "Karte scannen",
     "scanNoMatch": "Karte nicht erkannt. Versuch es noch einmal.",
-    "scanFailed": "Scannen fehlgeschlagen. Versuch es noch einmal."
+    "scanFailed": "Scannen fehlgeschlagen. Versuch es noch einmal.",
+    "sendTitle": "Angebot senden",
+    "nothingInReturn": {
+      "title": "Ohne Gegenleistung senden?",
+      "description_one": "Du möchtest {{count}} Karte von {{source}} und bietest nichts dafür an. Angebote mit Karten oder Bargeld werden eher angenommen.",
+      "description_other": "Du möchtest {{count}} Karten von {{source}} und bietest nichts dafür an. Angebote mit Karten oder Bargeld werden eher angenommen.",
+      "confirm": "Trotzdem senden",
+      "cancel": "Etwas hinzufügen"
+    }
   },
   "widgets": {
     "collectionValueTitle": "Sammlungswert",
@@ -6123,7 +6305,7 @@
       "noCardsClosed": "Dieser Wareneingang wurde ohne Karten abgeschlossen.",
       "cancelLot": "Wareneingang abbrechen",
       "cancelTitle": "Wareneingang abbrechen",
-      "cancelDescription": "{{name}} behält die Karten und es wird nichts ausgezahlt. Entferne auch die gescannten Karten, wenn sie wieder mitgehen.",
+      "cancelDescription": "{{name}} behält die Karten und es wird nichts ausgezahlt. Entferne auch die gescannten Karten, wenn sie wieder mitgehen. Karten, die du nicht entfernst, bleiben als Bestand ohne Kosten in der Sammlung.",
       "cancelKeepCards": "Abbrechen, Karten behalten",
       "cancelRemoveCards_one": "Abbrechen und {{count}} Karte entfernen",
       "cancelRemoveCards_other": "Abbrechen und {{count}} Karten entfernen",
@@ -6619,7 +6801,7 @@
       "cardCount": "Geprüfte Karten",
       "changedCount": "Geänderte Preise",
       "unmatchedCount": "Karten ohne Preis",
-      "listedValue": "Gelisteter Wert",
+      "listedValue": "Verkaufswert",
       "byRule": "Karten pro Regel",
       "cards_one": "{{count}} Karte",
       "cards_other": "{{count}} Karten",
@@ -6651,7 +6833,7 @@
     },
     "salesChannels": {
       "label": "Verkaufskanal",
-      "hint": "Wo diese Bestellung verkauft wurde, damit die Übersicht zeigen kann, woher deine Verkäufe kommen.",
+      "hint": "Wo die Karten dieser Pickliste verkauft wurden, damit die Übersicht zeigen kann, woher deine Verkäufe kommen.",
       "choose": "Kanal wählen",
       "change": "Verkaufskanal ändern",
       "changed": "Verkaufskanal geändert",
@@ -6663,13 +6845,14 @@
         "shopify": "Shopify",
         "inStore": "Im Laden",
         "other": "Sonstiges",
-        "notSet": "Nicht angegeben"
+        "notSet": "Nicht angegeben",
+        "trade": "Tausch"
       },
       "mix": {
         "title": "Verkaufskanäle",
-        "description": "Verkaufte Karten der letzten {{days}} Tage, nach dem Kanal ihrer Pickliste.",
+        "description": "Verkaufte Karten der letzten {{days}} Tage, nach Verkaufsweg.",
         "emptyTitle": "Noch keine Verkäufe",
-        "emptyDescription": "Schließe Picklisten ab, um zu sehen, über welche Kanäle du verkaufst.",
+        "emptyDescription": "Schließe Picklisten, Reservierungsabholungen oder Tausche ab, um zu sehen, über welche Kanäle du verkaufst.",
         "orderCount_one": "{{count}} Bestellung",
         "orderCount_other": "{{count}} Bestellungen",
         "averageCardValue": "Ø Karte {{value}}",
@@ -7328,7 +7511,7 @@
     "guest": {
       "title": "Gesucht",
       "offerTab": "Dein Angebot",
-      "description": "Karten, die dieser Sammler am meisten sucht. Füge hinzu, was du anbieten kannst.",
+      "description": "Karten, die hier am meisten gesucht werden. Füge hinzu, was du anbieten kannst.",
       "inOffer": "In deinem Angebot: {{count}}",
       "addToOffer": "Zum Angebot",
       "addToOfferNamed": "{{name}} zu deinem Angebot hinzufügen",
@@ -7350,6 +7533,7 @@
   "scanPile": {
     "title": "Stapel",
     "cardDetails": "Kartendetails",
+    "searchForCard": "Richtige Karte suchen",
     "chip": "{{game}}-Stapel",
     "barCards_one": "Stapel: {{count}} Karte",
     "barCards_other": "Stapel: {{count}} Karten",

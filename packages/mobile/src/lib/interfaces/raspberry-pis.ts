@@ -2,6 +2,7 @@ import type {
   MachineStatus,
   PiHostScanAction,
   PiHostSummary,
+  PiScanResumeBody,
   PiScanSessionSettingsBody,
   PiScanSessionStartBody,
   PiSetupConfigFileInput,
@@ -16,6 +17,7 @@ export type RaspberryPiScanRequest =
   | { kind: "start"; body: PiScanSessionStartBody }
   | { kind: "settings"; body: PiScanSessionSettingsBody }
   | { kind: "stop" }
+  | { kind: "resume"; body: PiScanResumeBody }
   | { kind: "action"; action: PiHostScanAction };
 
 export interface RaspberryPiSetupResult {

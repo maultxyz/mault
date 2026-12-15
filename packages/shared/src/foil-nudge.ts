@@ -80,18 +80,22 @@ export function isFoilNudgeReplyOk(line: string): boolean {
   }
 }
 
-function cellMeans(image: RgbaImage): Float64Array {
+function cellMeans(
+  image: RgbaImage,
+  columns: number = FOIL_NUDGE_GRID_COLUMNS,
+  rows: number = FOIL_NUDGE_GRID_ROWS,
+): Float64Array {
   const [redOffset, greenOffset, blueOffset] =
     image.channelOrder === "bgra" ? [2, 1, 0] : [0, 1, 2];
   const left = image.width * FOIL_NUDGE_INSET_RATIO;
   const top = image.height * FOIL_NUDGE_INSET_RATIO;
-  const cellWidth = (image.width * (1 - 2 * FOIL_NUDGE_INSET_RATIO)) / FOIL_NUDGE_GRID_COLUMNS;
-  const cellHeight = (image.height * (1 - 2 * FOIL_NUDGE_INSET_RATIO)) / FOIL_NUDGE_GRID_ROWS;
+  const cellWidth = (image.width * (1 - 2 * FOIL_NUDGE_INSET_RATIO)) / columns;
+  const cellHeight = (image.height * (1 - 2 * FOIL_NUDGE_INSET_RATIO)) / rows;
   const samples = FOIL_NUDGE_SAMPLES_PER_CELL_SIDE;
-  const means = new Float64Array(FOIL_NUDGE_GRID_COLUMNS * FOIL_NUDGE_GRID_ROWS * 3);
-  for (let row = 0; row < FOIL_NUDGE_GRID_ROWS; row++) {
-    for (let column = 0; column < FOIL_NUDGE_GRID_COLUMNS; column++) {
-      const cell = (row * FOIL_NUDGE_GRID_COLUMNS + column) * 3;
+  const means = new Float64Array(columns * rows * 3);
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      const cell = (row * columns + column) * 3;
       for (let sampleY = 0; sampleY < samples; sampleY++) {
         const y = Math.min(
           image.height - 1,
@@ -147,26 +151,109 @@ function colourChangeUnexplainedByBrightnessAndGlare(
   return Math.sqrt(squaredResidual / 3);
 }
 
+function normalizedCellChanges(
+  beforeMeans: Float64Array,
+  afterMeans: Float64Array,
+): Float64Array {
+  const beforeCells = normalizeByChannelMeans(beforeMeans);
+  const afterCells = normalizeByChannelMeans(afterMeans);
+  const changes = new Float64Array(beforeCells.length / 3);
+  for (let cell = 0; cell < changes.length; cell++) {
+    let change = 0;
+    for (let channel = 0; channel < 3; channel++) {
+      change += Math.abs(afterCells[cell * 3 + channel] - beforeCells[cell * 3 + channel]);
+    }
+    changes[cell] = change / 3;
+  }
+  return changes;
+}
+
+export function foilCellChangeMap(before: RgbaImage, after: RgbaImage): number[] {
+  return Array.from(normalizedCellChanges(cellMeans(before), cellMeans(after)));
+}
+
+export function foilCheckImageBrightness(image: RgbaImage): number {
+  const means = cellMeans(image);
+  let luminanceSum = 0;
+  for (let cell = 0; cell < means.length; cell += 3) {
+    luminanceSum += 0.299 * means[cell] + 0.587 * means[cell + 1] + 0.114 * means[cell + 2];
+  }
+  return luminanceSum / (means.length / 3) / 255;
+}
+
+function balancedToMatch(
+  before: Float64Array,
+  after: Float64Array,
+  channelBalance: { passes: number; keptCellShare: number },
+): Float64Array {
+  const cellCount = before.length / 3;
+  let keptCells = Array.from({ length: cellCount }, (_, cell) => cell);
+  let gains = [1, 1, 1];
+  for (let pass = 0; pass < channelBalance.passes; pass++) {
+    gains = [0, 1, 2].map((channel) => {
+      let beforeTimesAfter = 0;
+      let beforeSquared = 0;
+      for (const cell of keptCells) {
+        beforeTimesAfter += before[cell * 3 + channel] * after[cell * 3 + channel];
+        beforeSquared += before[cell * 3 + channel] ** 2;
+      }
+      return beforeSquared > 0 ? beforeTimesAfter / beforeSquared : 1;
+    });
+    const misfit = Array.from({ length: cellCount }, (_, cell) =>
+      [0, 1, 2].reduce(
+        (total, channel) =>
+          total + (after[cell * 3 + channel] - gains[channel] * before[cell * 3 + channel]) ** 2,
+        0,
+      ),
+    );
+    const cutoff = [...misfit].sort((first, second) => first - second)[
+      Math.min(cellCount - 1, Math.floor(cellCount * channelBalance.keptCellShare))
+    ];
+    keptCells = keptCells.length
+      ? Array.from({ length: cellCount }, (_, cell) => cell).filter((cell) => misfit[cell] <= cutoff)
+      : keptCells;
+  }
+  return before.map((value, index) => value * gains[index % 3]);
+}
+
+export function colourShiftOfStrongestCells(
+  before: RgbaImage,
+  after: RgbaImage,
+  grid: { columns: number; rows: number },
+  strongestCellShare: number,
+  channelBalance: { passes: number; keptCellShare: number },
+): number {
+  const afterMeans = cellMeans(after, grid.columns, grid.rows);
+  const beforeMeans = balancedToMatch(
+    cellMeans(before, grid.columns, grid.rows),
+    afterMeans,
+    channelBalance,
+  );
+  const cellCount = grid.columns * grid.rows;
+  const shifts: number[] = [];
+  for (let cell = 0; cell < cellCount; cell++) {
+    shifts.push(colourChangeUnexplainedByBrightnessAndGlare(beforeMeans, afterMeans, cell));
+  }
+  const count = Math.max(1, Math.round(cellCount * strongestCellShare));
+  const strongest = shifts.sort((first, second) => second - first).slice(0, count);
+  return strongest.reduce((total, shift) => total + shift, 0) / count;
+}
+
 export function measureFoilNudgeChange(
   before: RgbaImage,
   after: RgbaImage,
 ): FoilNudgeMeasurement {
   const beforeMeans = cellMeans(before);
   const afterMeans = cellMeans(after);
-  const beforeCells = normalizeByChannelMeans(beforeMeans);
-  const afterCells = normalizeByChannelMeans(afterMeans);
-  const cellCount = beforeCells.length / 3;
+  const changes = normalizedCellChanges(beforeMeans, afterMeans);
+  const cellCount = changes.length;
   let changeSum = 0;
   let changedCells = 0;
   let maxCellChange = 0;
   let colourOnlyChangeSum = 0;
   for (let cell = 0; cell < cellCount; cell++) {
     colourOnlyChangeSum += colourChangeUnexplainedByBrightnessAndGlare(beforeMeans, afterMeans, cell);
-    let change = 0;
-    for (let channel = 0; channel < 3; channel++) {
-      change += Math.abs(afterCells[cell * 3 + channel] - beforeCells[cell * 3 + channel]);
-    }
-    change /= 3;
+    const change = changes[cell];
     changeSum += change;
     if (change >= FOIL_NUDGE_CHANGED_CELL_MIN_CHANGE) changedCells++;
     maxCellChange = Math.max(maxCellChange, change);
@@ -183,9 +270,19 @@ export function measureAlignedFoilNudgeChange(
   before: RgbaImage,
   after: RgbaImage,
 ): FoilNudgeMeasurement {
+  return alignedFoilCheck(before, after).change;
+}
+
+export function alignedFoilCheck(
+  before: RgbaImage,
+  after: RgbaImage,
+): { after: RgbaImage; change: FoilNudgeMeasurement } {
+  const turnedAroundImage = rotateRgba180(after);
   const asCaptured = measureFoilNudgeChange(before, after);
-  const turnedAround = measureFoilNudgeChange(before, rotateRgba180(after));
-  return turnedAround.meanCellChange < asCaptured.meanCellChange ? turnedAround : asCaptured;
+  const turnedAround = measureFoilNudgeChange(before, turnedAroundImage);
+  return turnedAround.meanCellChange < asCaptured.meanCellChange
+    ? { after: turnedAroundImage, change: turnedAround }
+    : { after, change: asCaptured };
 }
 
 export function detectFoilFromNudges(

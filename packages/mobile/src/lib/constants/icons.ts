@@ -7,6 +7,7 @@ import IconArrowDown from "@tabler/icons-react-native/IconArrowDown";
 import IconArrowsSplit2 from "@tabler/icons-react-native/IconArrowsSplit2";
 import IconBell from "@tabler/icons-react-native/IconBell";
 import IconSend from "@tabler/icons-react-native/IconSend";
+import IconLink from "@tabler/icons-react-native/IconLink";
 import IconShoppingBag from "@tabler/icons-react-native/IconShoppingBag";
 import IconFlag from "@tabler/icons-react-native/IconFlag";
 import IconBan from "@tabler/icons-react-native/IconBan";
@@ -27,6 +28,8 @@ import IconBuildingStore from "@tabler/icons-react-native/IconBuildingStore";
 import IconBookmark from "@tabler/icons-react-native/IconBookmark";
 import IconBolt from "@tabler/icons-react-native/IconBolt";
 import IconBoltOff from "@tabler/icons-react-native/IconBoltOff";
+import IconSun from "@tabler/icons-react-native/IconSun";
+import IconSunOff from "@tabler/icons-react-native/IconSunOff";
 import IconStar from "@tabler/icons-react-native/IconStar";
 import IconClock from "@tabler/icons-react-native/IconClock";
 import IconArrowsShuffle from "@tabler/icons-react-native/IconArrowsShuffle";
@@ -138,6 +141,8 @@ export const ICONS = {
   bookmark: IconBookmark,
   torchOn: IconBolt,
   torchOff: IconBoltOff,
+  sorterLedsOn: IconSun,
+  sorterLedsOff: IconSunOff,
   check: IconCheck,
   checkAll: IconChecks,
   pickList: IconListCheck,
@@ -202,6 +207,7 @@ export const ICONS = {
   users: IconUsers,
   game: IconDeviceGamepad2,
   send: IconSend,
+  link: IconLink,
   shoppingBag: IconShoppingBag,
   flag: IconFlag,
   ban: IconBan,

@@ -88,6 +88,10 @@ export interface SoldCardRow {
   collection_name: string;
 }
 
+export interface DeletedSoldCardRow extends SoldCardRow {
+  row_id: number | string;
+}
+
 export interface InventoryRow {
   guid: string;
   name: string;
@@ -147,6 +151,7 @@ export interface SaleQueryRow {
   currency: string;
   collection_name: string | null;
   order_id: number | null;
+  sold_through: string | null;
   buy_guid: string | null;
   buy_name: string | null;
 }

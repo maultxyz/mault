@@ -44,7 +44,23 @@ export function RaspberryPiScanControls({ host, showsStartRun = false }: Raspber
             onPress={() => scan.mutate({ kind: "action", action: "pause" })}
           />
         ) : null}
-        {controls.canResume ? (
+        {controls.canResume && controls.secondAttemptHold ? (
+          <>
+            <Button
+              icon="refresh"
+              label={t("settings.raspberryPis.tryAgain")}
+              disabled={scan.isPending}
+              onPress={() => scan.mutate({ kind: "resume", body: { secondAttempt: "tryAgain" } })}
+            />
+            <Button
+              variant="secondary"
+              icon="arrowRight"
+              label={t("settings.raspberryPis.sortAnyway")}
+              disabled={scan.isPending}
+              onPress={() => scan.mutate({ kind: "resume", body: { secondAttempt: "sortAnyway" } })}
+            />
+          </>
+        ) : controls.canResume ? (
           <Button
             variant="secondary"
             icon="play"

@@ -19,6 +19,7 @@ import {
   type StorageLocationCard,
   type StorageLocationCardReference,
   type StorageLocationExportCard,
+  type ExportableCard,
   type StorageLocationExportSummary,
   type StorageLocationSort,
   type StorageLocationsSummary,
@@ -418,6 +419,17 @@ export async function loadLocations(
     batchSize: r.batch_size,
     usedSlots: Number(r.used_slots),
   }));
+}
+
+export function exportableStorageCard(card: StorageLocationExportCard): ExportableCard {
+  return {
+    card: card.card,
+    isFoil: card.isFoil,
+    foilType: card.foilType ?? undefined,
+    stamp: card.stamp ?? undefined,
+    condition: card.condition,
+    language: card.language ?? undefined,
+  };
 }
 
 export async function loadStorageLocationExportCards(

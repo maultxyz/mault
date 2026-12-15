@@ -100,6 +100,7 @@ export const TCGPLAYER_PRODUCT_LINES: Record<string, string> = {
   digimon: "Digimon Card Game",
   elestrals: "Elestrals",
   unionarena: "Union Arena",
+  weissschwarz: "Weiss Schwarz",
 };
 
 export const SORTSWIFT_CONDITION_CODES: Record<CardCondition, string> = {

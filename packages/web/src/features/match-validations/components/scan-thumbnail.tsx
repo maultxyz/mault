@@ -1,3 +1,4 @@
+import { ScanPhoto } from "@/components/scan-photo";
 import { matchValidationThumbnailQueryOptions } from "@/features/match-validations/api/match-validations";
 import type { ScanThumbnailProps } from "@/lib/interfaces/match-validations";
 import { useQuery } from "@tanstack/react-query";
@@ -15,5 +16,5 @@ export function ScanThumbnail({ scanId, alt }: ScanThumbnailProps) {
   }, [thumbnail]);
 
   if (!objectUrl) return null;
-  return <img src={objectUrl} alt={alt} className="h-full w-full object-fill" />;
+  return <ScanPhoto src={objectUrl} alt={alt} />;
 }

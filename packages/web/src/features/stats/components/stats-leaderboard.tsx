@@ -1,3 +1,4 @@
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import {
   buildLeaderboardRows,
   DEFAULT_LEADERBOARD_METRIC,
@@ -54,6 +55,7 @@ function StatsLeaderboardContent({
 }: StatsLeaderboardContentProps) {
   const { t, i18n } = useTranslation("stats");
   const { activeOrg } = useOrg();
+  const isSettingsRegrouped = useFeatureFlag("settingsRegroup");
   const numberFormat = new Intl.NumberFormat(i18n.language);
   const [period, setPeriod] = useState<LeaderboardPeriod>(
     DEFAULT_LEADERBOARD_PERIOD,
@@ -155,7 +157,7 @@ function StatsLeaderboardContent({
             <Button
               variant="outline"
               nativeButton={false}
-              render={<Link to={SETTINGS_PATHS.general} />}
+              render={<Link to={isSettingsRegrouped ? SETTINGS_PATHS.organization : SETTINGS_PATHS.general} />}
             >
               {t("leaderboard.optIn.action")}
             </Button>

@@ -1,5 +1,6 @@
 import { buildMatchedScanRecord, resolveScanCard } from "./scan-card";
 import { isCardFromOtherGame } from "./match-games";
+import { isScanFoilFinishUncertain } from "./foil-detection";
 import {
   isScanFillingLastRepackPack,
   resolveUnmatchedScanBin,
@@ -89,6 +90,7 @@ export function prepareMatchedScanPlan(
     condition: input.condition,
     lowConfidenceMatch:
       input.lowConfidenceMatch ||
+      isScanFoilFinishUncertain(input) ||
       wasRoutedToAnotherBin ||
       (decision.action === "route" && decision.isLowMatch),
     routeReason:

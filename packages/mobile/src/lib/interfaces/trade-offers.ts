@@ -5,17 +5,29 @@ import type {
   PublicTradeOffer,
   TradeOffer,
   TradeOfferCardGroup,
+  TradeOfferCash,
+  TradeOfferCounterTerms,
   TradeOfferPickListItem,
   TradeOfferReviewCard,
   TradeOfferStatus,
   TradeOfferWantedPlacement,
+  TradesInboxItem,
 } from "@magic-vault/shared";
-import type { TRADE_OFFER_SIDES, TRADES_BOXES } from "@/lib/constants/trade-offers";
+import type { MyCardReservationGroup } from "@/lib/interfaces/card-reservations";
+import type { TRADE_OFFER_SIDES } from "@/lib/constants/trade-offers";
 import type { StatusTone } from "@/lib/interfaces/theme";
 
-export interface TradeOfferLibrarySectionProps {
+export interface TradesInboxRowProps {
+  item: TradesInboxItem;
+  newReservationGuids: ReadonlySet<string>;
+  onOpenReservation: (group: MyCardReservationGroup) => void;
+}
+
+export interface TradesInboxSectionProps {
   title: string;
-  offers: TradeOffer[];
+  items: TradesInboxItem[];
+  newReservationGuids: ReadonlySet<string>;
+  onOpenReservation: (group: MyCardReservationGroup) => void;
 }
 
 export type TradeOfferStatusTones = Record<TradeOfferStatus, StatusTone>;
@@ -75,10 +87,22 @@ export interface TradeOfferReviewProps {
   offer: TradeOffer;
 }
 
-export type TradesBox = (typeof TRADES_BOXES)[number];
-
 export interface OutgoingTradeOfferReviewProps {
   offer: OutgoingTradeOffer;
+}
+
+export interface DeclinedTradeOfferAlertsProps {
+  offers: OutgoingTradeOffer[];
+  onOpenSentTradeOffer: (guid: string) => void;
+}
+
+export interface OutgoingTradeOfferCounterProps {
+  offer: OutgoingTradeOffer;
+  counter: TradeOfferCounterTerms;
+}
+
+export interface TradeOfferCounterCashProps {
+  cash: TradeOfferCash | null;
 }
 
 export type NewTradeSheet = "kind" | "source";
@@ -97,4 +121,9 @@ export interface InPersonGivenTradeCard {
 
 export interface TradeOfferReviewSkeletonProps {
   hasValueSummary: boolean;
+}
+
+export interface TradeOfferResponseChoice {
+  accepts: boolean;
+  removesCardsNow: boolean;
 }

@@ -42,7 +42,7 @@
     "trades": "Échanges",
     "home": "Accueil",
     "library": "Bibliothèque",
-    "business": "Achat & vente"
+    "business": "Boutique"
   },
   "topBar": {
     "openMenu": "Ouvrir le menu",
@@ -156,9 +156,9 @@
     "deleteFailed": "Impossible de supprimer la collection",
     "actions": "Actions de la collection",
     "cancel": "Annuler",
-    "shareLink": "Partager le lien de la vue en direct",
-    "shareLinkWithCount_one": "Partager le lien de la vue en direct ({{count}} actif)",
-    "shareLinkWithCount_other": "Partager le lien de la vue en direct ({{count}} actifs)",
+    "shareLink": "Partager un lien de consultation",
+    "shareLinkWithCount_one": "Partager un lien de consultation ({{count}} actif)",
+    "shareLinkWithCount_other": "Partager un lien de consultation ({{count}} actifs)",
     "scanTarget": "Scans ajoutés ici",
     "scanInto": "Scanner dans cette collection",
     "scan": "Scanner",
@@ -209,7 +209,7 @@
     }
   },
   "shareLink": {
-    "collectionTitle": "Partager la vue en direct",
+    "collectionTitle": "Partager un lien de consultation",
     "collectionDescription": "Toute personne disposant de ce lien ou de ce code QR peut suivre la session de scan de cette collection sans se connecter. Elle ne peut rien modifier.",
     "storageTitle": "Partager l'emplacement de stockage",
     "storageDescription": "Toute personne disposant de ce lien ou de ce code QR peut voir les cartes de cet emplacement sans se connecter. Elle ne peut rien modifier.",
@@ -221,8 +221,8 @@
     "durationDays_one": "{{count}} jour",
     "durationDays_other": "{{count}} jours",
     "tradeLengthNote": "Les liens d'échange durent {{duration}}.",
-    "monitorShortLengthNote": "Avec votre offre, les liens de suivi durent {{duration}}. Les offres supérieures incluent des liens jusqu'à {{longestDuration}}.",
-    "monitorShortLengthChoicesNote": "Avec votre offre, les liens de suivi durent jusqu'à {{duration}}. Les offres supérieures incluent des liens jusqu'à {{longestDuration}}.",
+    "monitorShortLengthNote": "Avec votre offre, les liens de consultation durent {{duration}}. Les offres supérieures incluent des liens jusqu'à {{longestDuration}}.",
+    "monitorShortLengthChoicesNote": "Avec votre offre, les liens de consultation durent jusqu'à {{duration}}. Les offres supérieures incluent des liens jusqu'à {{longestDuration}}.",
     "create": "Créer le lien",
     "created": "Lien créé. Le code QR et le bouton Partager sont plus bas.",
     "createFailed": "Impossible de créer le lien de partage.",
@@ -296,7 +296,7 @@
     "scansHidden": "Photos scannées masquées",
     "clicks_one": "{{count}} clic",
     "clicks_other": "{{count}} clics",
-    "monitorLinkTitle": "Lien de suivi",
+    "monitorLinkTitle": "Lien de consultation",
     "tradeLinkTitle": "Lien d'échange",
     "copy": "Copier le lien",
     "copied": "Copié",
@@ -923,6 +923,10 @@
     },
     "start": "Démarrer",
     "resume": "Reprendre",
+    "secondAttempt": {
+      "tryAgain": "Réessayer",
+      "sortAnyway": "Trier quand même"
+    },
     "pause": {
       "user": {
         "title": "En pause",
@@ -995,6 +999,14 @@
       "duplicate": {
         "title": "Même carte scannée à nouveau",
         "description": "Touche Reprendre pour l'ajouter quand même, ou active Autoriser les doublons dans les options de scan."
+      },
+      "second-attempt-unidentified": {
+        "title": "Carte non identifiée",
+        "description": "Impossible d'identifier cette carte. Redresse-la et réessaie, ou trie-la quand même."
+      },
+      "second-attempt-ambiguous": {
+        "title": "Correspondance incertaine",
+        "description": "Correspondance incertaine : {{detail}}. Redresse la carte et réessaie, ou trie-la quand même."
       },
       "repack-complete": {
         "title": "Paquets terminés",
@@ -1114,7 +1126,7 @@
       "openHint": "Choisis la collection et la destination des cartes scannées",
       "collection": "Collection",
       "destination": "Destination",
-      "buy": "Achat",
+      "buy": "Entrée de stock",
       "removalQueue": "File de retrait",
       "removalBin": "Les cartes retirées vont dans"
     },
@@ -1383,6 +1395,9 @@
       "moreMissing_other": "{{count}} autres lignes non affichées",
       "stopFirst": "Mets le scan en pause pour changer de passage de RI.",
       "close": "Fermer"
+    },
+    "sorterLeds": {
+      "label": "Éclairage du trieur"
     }
   },
   "home": {
@@ -1516,8 +1531,8 @@
       "minMatch": "Correspondance minimale",
       "minMatchAny": "Toutes",
       "minMatchValue": "{{percent}} % ou mieux",
-      "buy": "Achat",
-      "onlyThisBuy": "Seulement cet achat",
+      "buy": "Entrée de stock",
+      "onlyThisBuy": "Seulement cette entrée de stock",
       "colors": "Couleurs",
       "rarity": "Rareté",
       "foil": "Foil",
@@ -1714,8 +1729,8 @@
     "pricing": {
       "title": "Prix",
       "market": "Prix du marché",
-      "sell": "Prix affiché",
-      "cost": "Payé ({{currency}})",
+      "sell": "Prix de vente",
+      "cost": "Coût d'achat ({{currency}})",
       "intakeOffer": "Offre de l'entrée de stock ({{currency}})",
       "intake": {
         "title": "Entrée de stock",
@@ -2945,9 +2960,9 @@
         "title": "Sons de scan",
         "description": "Joue un extrait quand une carte triée correspond à une règle"
       },
-      "ledRules": {
-        "title": "Lumières du trieur",
-        "description": "Fais clignoter les lumières du trieur pour des cartes et des événements"
+      "soundsAndLights": {
+        "title": "Sons et lumières",
+        "description": "Joue un clip ou fais clignoter les LED du trieur pour les cartes et les événements"
       },
       "webhooks": {
         "title": "Webhooks",
@@ -2972,6 +2987,30 @@
       "marketplaces": {
         "title": "Places de marché",
         "description": "Ce que Mault fait sur chaque place de marché, et synchro du stock"
+      },
+      "preferences": {
+        "title": "Préférences",
+        "description": "Couleur d'accent"
+      },
+      "organizationRegrouped": {
+        "title": "Organisation",
+        "description": "Nom, classement, téléchargements de photos et suppression"
+      },
+      "members": {
+        "title": "Membres",
+        "description": "Personnes, rôles et invitations"
+      },
+      "publicPage": {
+        "title": "Page publique",
+        "description": "Profil, recherché, domaines et invités bloqués"
+      },
+      "scanningRegrouped": {
+        "title": "Scan",
+        "description": "Reconnaissance, photos, foil et corrections"
+      },
+      "sorter": {
+        "title": "Trieuse",
+        "description": "Éclairage, pauses de mise à jour et Raspberry Pi"
       }
     },
     "appearance": {
@@ -3022,6 +3061,21 @@
       "starToggleLabel": "Lire l'étoile foil de Magic",
       "starToggleDescription": "Marque les cartes Magic comme foil quand la ligne de collection montre l'étoile ★ imprimée sur les foils. Fonctionne sur tous les appareils, sans temps supplémentaire."
     },
+    "sorterLeds": {
+      "heading": "Éclairage du trieur",
+      "description": "Éclaire la carte avec la bande LED du trieur pendant un scan. Quand vous lancez le scan, l'éclairage s'allume une demi-seconde avant la première carte, pour laisser la caméra s'adapter. La luminosité de chaque trieur se règle lors de l'étalonnage de sa caméra.",
+      "toggleLabel": "Utiliser l'éclairage du trieur pendant le scan"
+    },
+    "fullResolutionScanPhotos": {
+      "heading": "Photos de scan haute qualité",
+      "description": "Enregistre la photo de chaque carte à la pleine résolution de la caméra, découpée le long des bords de la carte, au lieu de la petite image carrée utilisée pour la reconnaissance. Pratique pour les photos d'annonce. Les photos prennent plus de stockage et chaque scan prend un peu plus de temps.",
+      "toggleLabel": "Enregistrer les photos de scan en pleine résolution"
+    },
+    "scanImageWatermark": {
+      "heading": "Téléchargement des photos de scan",
+      "description": "Les photos de scan téléchargées reçoivent une bande Mault en bas. Désactivez-la pour télécharger la photo telle qu'elle a été enregistrée, y compris depuis vos liens partagés et pages de boutique.",
+      "toggleLabel": "Ajouter la bande Mault aux photos de scan téléchargées"
+    },
     "correctionConfirmation": {
       "heading": "Confirmation des corrections",
       "description": "Demande une confirmation avant de remplacer une carte par une autre correspondance, pour qu'un clic ou un toucher accidentel ne change pas une carte correcte.",
@@ -3036,6 +3090,14 @@
       "secondsLabel": "Fermer après",
       "seconds_one": "{{count}} seconde",
       "seconds_other": "{{count}} secondes"
+    },
+    "scanSecondAttempt": {
+      "heading": "Deuxième essai",
+      "description": "Le trieur s’arrête avant qu’une carte incertaine n’arrive dans un bac, pour que vous puissiez la vérifier.",
+      "unidentifiedLabel": "Pause sur les cartes non identifiées",
+      "unidentifiedDescription": "Avec un trieur automatique, s’arrêter avant de trier une carte non identifiée, pour que vous puissiez la redresser et réessayer.",
+      "ambiguousLabel": "Pause sur les correspondances incertaines",
+      "ambiguousDescription": "Avec un trieur automatique, s’arrêter avant de trier une carte dont la correspondance est incertaine, pour que vous puissiez la redresser et réessayer."
     },
     "deployPause": {
       "heading": "Mises à jour",
@@ -3165,7 +3227,8 @@
           "apiAccess": "Accès API",
           "businessTools": "Achat et vente",
           "reviewAutoCheck": "Vérification auto",
-          "longShareLinks": "Liens de suivi jusqu'à 30 jours"
+          "longShareLinks": "Liens de consultation jusqu'à 30 jours",
+          "fullResolutionScanPhotos": "Photos de scan en pleine résolution"
         },
         "unlimited": "Illimité",
         "included": "Inclus",
@@ -3401,6 +3464,8 @@
       "title": "Sons",
       "subtitle": "Joue un son quand une carte {{game}} en cours de tri correspond à une règle.",
       "subtitleNoGame": "Joue un son quand une carte en cours de tri correspond à une règle. Choisis une collection avec un jeu pour ajouter des règles.",
+      "subtitleWithLights": "Les règles de son et les règles de carte pour les LED s'appliquent à {{game}}, le jeu de ta collection active. Les règles d'événement pour les LED s'appliquent à tous les jeux.",
+      "subtitleWithLightsNoGame": "Les règles d'événement pour les LED s'appliquent à tous les jeux. Choisis une collection avec un jeu pour ajouter des règles de son et de carte.",
       "library": {
         "heading": "Clips sonores",
         "description": "Importe des clips courts (MP3, WAV, OGG, WebM, M4A ou AAC, 1 Mo maximum) à utiliser dans tes règles.",
@@ -3462,7 +3527,6 @@
       }
     },
     "ledRules": {
-      "subtitle": "Change un instant la couleur des lumières du trieur quand quelque chose se passe pendant le scan. La première règle correspondante s'applique, puis les lumières reviennent à la normale.",
       "unavailable": "Les règles de lumière ne sont pas encore disponibles pour ton organisation.",
       "firmwareRequired": "Les règles de lumière nécessitent le firmware {{version}} ou plus récent sur le trieur.",
       "eventsHeading": "Événements du scanner",
@@ -3598,7 +3662,7 @@
         "heading": "Droits des membres",
         "description": "Ce que les membres peuvent faire. Les propriétaires et les admins peuvent toujours tout faire.",
         "viewCosts": {
-          "label": "Voir les prix de rachat et les coûts",
+          "label": "Voir les offres des entrées de stock et les coûts",
           "description": "Offres, coûts d'achat et marges."
         },
         "acceptIntake": {
@@ -3685,13 +3749,17 @@
       "reservationHoldDays_other": "{{count}} jours",
       "reservationHoldDescription": "Passé ce délai, la réservation expire et la personne suivante dans la file obtient la carte.",
       "reservationsOn": "Accepte les réservations",
+      "tradeOffersOn": "Accepte les offres d'échange",
       "reservationsRequireAccount": "Exiger un compte pour réserver",
       "reservationsRequireAccountDescription": "Seuls les clients connectés peuvent réserver des cartes. Ils reçoivent des mises à jour et voient leurs réservations sur tous leurs appareils.",
       "isKiosk": "Mode borne",
       "isKioskDescription": "Pour une tablette ou un ordinateur dans ta boutique. Les clients réservent en tant qu'invités et ne peuvent pas se connecter. Rien n'est gardé sur l'appareil, donc le client suivant repart de zéro et ne peut ni voir ni annuler les réservations précédentes.",
+      "acceptsTradeOffers": "Accepter les offres d'échange",
+      "acceptsTradeOffersDescription": "Les clients peuvent choisir des cartes de ce catalogue et proposer des cartes ou de l'argent en échange. Tu acceptes ou refuses chaque offre dans Échanges.",
       "detailsHeading": "Détails",
       "visibilityHeading": "Qui peut le voir",
       "reservationsHeading": "Réservations",
+      "tradeOffersHeading": "Offres d'échange",
       "contentsHeading": "Contenu",
       "notFound": "Ce catalogue n'existe plus.",
       "showScans": "Afficher les photos scannées",
@@ -4043,6 +4111,8 @@
       "offlineHint": "Vérifiez que le Pi est allumé et connecté à Internet.",
       "pause": "Pause",
       "resume": "Reprendre",
+      "tryAgain": "Réessayer",
+      "sortAnyway": "Trier quand même",
       "stop": "Arrêter",
       "emergencyStop": "Arrêt d'urgence",
       "startFailed": "Impossible de démarrer le scan",
@@ -4252,6 +4322,17 @@
         },
         "actionsHint": "Affiche les options pour ces exemplaires"
       }
+    },
+    "settingsGroups": {
+      "recognition": "Reconnaissance",
+      "photos": "Photos",
+      "foil": "Foil",
+      "corrections": "Corrections",
+      "sessions": "Sessions",
+      "profile": "Page de profil",
+      "lookingFor": "Recherché",
+      "domains": "Domaines et photo de boutique",
+      "guests": "Invités"
     }
   },
   "binCorrection": {
@@ -4852,8 +4933,12 @@
           "description": "Le panneau de santé de la page Trieuses : état, cartes triées et historique des alertes. Les alertes de bourrage et de déconnexion restent enregistrées et envoyées dans tous les cas."
         },
         "longShareLinks": {
-          "label": "Liens de suivi plus longs",
-          "description": "Les liens de suivi peuvent durer l'une des durées en jours définies sur le web dans Admin > Liens de partage. Sans cela, ils utilisent la durée courte définie là."
+          "label": "Liens de consultation plus longs",
+          "description": "Les liens de consultation peuvent durer l'une des durées en jours définies sur le web dans Admin > Liens de partage. Sans cela, ils utilisent la durée courte définie là."
+        },
+        "fullResolutionScanPhotos": {
+          "label": "Photos de scan en pleine résolution",
+          "description": "L'interrupteur de Paramètres > Scan qui enregistre chaque photo de scan à la pleine résolution de la caméra, découpée le long des bords de la carte. Le désactiver arrête les nouvelles photos en pleine résolution ; les photos déjà enregistrées restent."
         }
       },
       "limits": {
@@ -5358,6 +5443,7 @@
     "loadFailed": "Impossible de charger l'offre d'échange",
     "reviewDescription": "Envoyée depuis {{source}} le {{date}}",
     "unknownSource": "un lien partagé",
+    "catalogSource": "Catalogue : {{name}}",
     "contact": "Contact",
     "noContact": "Aucune coordonnée fournie",
     "theyWant_one": "Demande {{count}} carte",
@@ -5495,6 +5581,34 @@
         "pending": "En attente",
         "accepted": "Acceptée",
         "declined": "Refusée"
+      },
+      "counter": {
+        "title": "{{name}} vous a envoyé une contre-offre",
+        "description": "Envoyée le {{date}}. Accepter conclut l’échange à ces conditions. Refuser y met fin.",
+        "message": "Son message",
+        "youGet_one": "Vous recevez {{count}} carte",
+        "youGet_other": "Vous recevez {{count}} cartes",
+        "youGive_one": "Vous donnez {{count}} carte",
+        "youGive_other": "Vous donnez {{count}} cartes",
+        "accept": "Accepter la contre-offre",
+        "decline": "Refuser la contre-offre",
+        "acceptTitle": "Accepter cette contre-offre ?",
+        "acceptDescription": "L’échange avec {{name}} est conclu avec ces cartes et cet argent. Contactez-les pour organiser l’échange.",
+        "declineTitle": "Refuser cette contre-offre ?",
+        "declineDescription": "L’échange avec {{name}} prend fin. Vous pouvez envoyer une nouvelle offre depuis leur lien d’échange.",
+        "accepted": "Contre-offre acceptée",
+        "declined": "Contre-offre refusée",
+        "failed": "Impossible de répondre à la contre-offre. Réessayez.",
+        "originalTitle": "Votre offre initiale",
+        "status": "Contre-offre",
+        "waitingOnYou": "En attente de votre réponse."
+      },
+      "declineAlerts": {
+        "trayHeading": "Offres d’échange envoyées",
+        "message": "{{name}} a refusé votre offre d’échange.",
+        "view": "Voir l’offre",
+        "dismiss": "Masquer",
+        "dismissFor": "Masquer l’offre d’échange refusée par {{name}}"
       }
     },
     "newTrade": {
@@ -5574,18 +5688,78 @@
       "noResults": "Aucune carte trouvée",
       "editCardHint": "Modifier la quantité, l'état ou le foil",
       "remove": "Retirer"
+    },
+    "pickName": "Échange : {{name}}",
+    "pickCreated": "Échange accepté. Ses cartes sont dans une nouvelle préparation.",
+    "openPick": "Ouvrir la préparation",
+    "acceptChoiceHint": "En acceptant, vous choisissez si les cartes demandées vont dans une préparation ou quittent votre inventaire tout de suite.",
+    "acceptRemovesHint": "Accepter retire les cartes demandées de votre inventaire et les enregistre comme vendues via Échange.",
+    "removeAcceptDescription_one": "La {{count}} carte demandée quitte votre inventaire maintenant et est enregistrée comme vendue via Échange.",
+    "removeAcceptDescription_other": "Les {{count}} cartes demandées quittent votre inventaire maintenant et sont enregistrées comme vendues via Échange.",
+    "acceptPickYes": "Oui, créer une préparation",
+    "acceptPickNo": "Non, les retirer maintenant",
+    "acceptPickMessage_one": "Créer une préparation pour la {{count}} carte demandée ? Choisissez Non pour la retirer de votre inventaire maintenant.",
+    "acceptPickMessage_other": "Créer une préparation pour les {{count}} cartes demandées ? Choisissez Non pour les retirer de votre inventaire maintenant.",
+    "acceptedRemoved_one": "Échange accepté. {{count}} carte retirée de votre inventaire.",
+    "acceptedRemoved_other": "Échange accepté. {{count}} cartes retirées de votre inventaire.",
+    "pickAcceptDescription_one": "La {{count}} carte demandée va dans une nouvelle préparation. Elle quitte votre inventaire quand vous terminez la préparation.",
+    "pickAcceptDescription_other": "Les {{count}} cartes demandées vont dans une nouvelle préparation. Elles quittent votre inventaire quand vous terminez la préparation.",
+    "pickStatus": {
+      "open": "Préparation ouverte",
+      "fulfilled": "Préparation terminée",
+      "cancelled": "Préparation annulée"
+    },
+    "counter": {
+      "waitingTitle": "Vous avez envoyé une contre-offre",
+      "waitingDescription": "Envoyée le {{date}}. En attente de la réponse de {{name}}. Refuser l’échange retire votre contre-offre.",
+      "yourNote": "Votre message : « {{note}} »",
+      "badge": "Contre-offre"
+    },
+    "inbox": {
+      "kindLabel": "Afficher",
+      "states": {
+        "open": "Ouverts",
+        "closed": "Clos"
+      },
+      "kinds": {
+        "received": "Reçue",
+        "sent": "Envoyée",
+        "reservations": "Réservation"
+      },
+      "emptyTitle": "Aucun échange ni réservation pour l'instant",
+      "emptyDescription": "Les offres que vous recevez ou envoyez et les cartes que vous réservez apparaissent ici.",
+      "loadFailed": {
+        "received": "Impossible de charger les offres reçues.",
+        "sent": "Impossible de charger vos offres envoyées.",
+        "reservations": "Impossible de charger vos réservations."
+      },
+      "filters": {
+        "all": "Tout",
+        "received": "Reçues",
+        "sent": "Envoyées",
+        "reservations": "Réservations"
+      },
+      "noMatchesTitle": "Rien ici",
+      "noMatchesDescription": "Rien ne correspond à ce filtre."
+    },
+    "tradeLinks": {
+      "button": "Liens d'échange",
+      "title": "Liens d'échange",
+      "description": "Tous les liens d'échange actifs de cette organisation. Copiez-en un, affichez son code QR ou révoquez-le.",
+      "loadFailed": "Impossible de charger les liens d'échange.",
+      "emptyTitle": "Aucun lien d'échange actif",
+      "emptyDescription": "Créez-en un avec Nouvel échange, puis Lien d'échange."
     }
   },
   "trade": {
     "title": "Offre d'échange",
-    "description": "Choisissez des cartes dans {{source}}, ajoutez les cartes ou l'argent que vous donnez en échange (ou rien), puis envoyez. Le propriétaire accepte ou refuse.",
+    "description": "Choisissez les cartes que vous voulez dans {{source}}, ajoutez ce que vous donnez en échange, puis envoyez. Le propriétaire accepte ou refuse.",
     "sent": "Offre envoyée. Le propriétaire vous répondra.",
     "sendFailed": "Impossible d'envoyer l'offre. Réessayez.",
     "invalidLink": "Ce lien d'échange n'est pas disponible",
     "invalidLinkDescription": "Il a peut-être expiré ou été supprimé. Demandez un nouveau lien.",
-    "notTradeLink": "C'est un lien de suivi",
+    "notTradeLink": "C'est un lien de consultation",
     "notTradeLinkDescription": "Il montre les cartes mais n'accepte pas d'offres. Demandez un lien d'échange au propriétaire.",
-    "detailsTitle": "Vos coordonnées",
     "nameLabel": "Votre nom",
     "contactLabel": "E-mail, téléphone ou pseudo",
     "contactLabelOptional": "E-mail, téléphone ou pseudo (facultatif)",
@@ -5599,7 +5773,7 @@
     "giveTitle_other": "Vous donnez ({{count}})",
     "giveDescription": "Scannez vos cartes, choisissez-les dans votre collection ou proposez de l'argent.",
     "cashLabel": "Argent en {{currency}} (facultatif)",
-    "cashHint": "Proposez de l'argent avec vos cartes ou seul. Laissez les deux vides pour ne rien proposer en échange.",
+    "cashHint": "Proposez de l'argent avec vos cartes ou seul.",
     "scanCards": "Scanner",
     "fromCollection": "Ma collection",
     "editCardHint": "Modifier la quantité, l'état ou le foil",
@@ -5667,7 +5841,15 @@
     "scanHint": "Tenez une de vos cartes dans le cadre et touchez le déclencheur pour l'ajouter.",
     "scanButton": "Scanner la carte",
     "scanNoMatch": "Carte non reconnue. Réessayez.",
-    "scanFailed": "Échec du scan. Réessayez."
+    "scanFailed": "Échec du scan. Réessayez.",
+    "sendTitle": "Envoyer votre offre",
+    "nothingInReturn": {
+      "title": "Envoyer sans rien donner ?",
+      "description_one": "Vous demandez {{count}} carte à {{source}} sans rien proposer en échange. Les offres avec des cartes ou de l'argent sont plus souvent acceptées.",
+      "description_other": "Vous demandez {{count}} cartes à {{source}} sans rien proposer en échange. Les offres avec des cartes ou de l'argent sont plus souvent acceptées.",
+      "confirm": "Envoyer quand même",
+      "cancel": "Ajouter quelque chose"
+    }
   },
   "widgets": {
     "collectionValueTitle": "Valeur de la collection",
@@ -5975,7 +6157,7 @@
         "progress": "{{picked}} sur {{total}} préparées"
       },
       "margin": {
-        "costBasis": "Coût d'achat",
+        "costBasis": "Coût d'achat total",
         "unrealizedProfit": "Bénéfice latent",
         "sellValueHint": "Se vend {{value}}"
       },
@@ -6123,7 +6305,7 @@
       "noCardsClosed": "Cette entrée de stock a été clôturée sans aucune carte.",
       "cancelLot": "Annuler l'entrée de stock",
       "cancelTitle": "Annuler cette entrée de stock",
-      "cancelDescription": "{{name}} garde ses cartes et rien n'est payé. Retirez aussi les cartes scannées si elles repartent.",
+      "cancelDescription": "{{name}} garde ses cartes et rien n'est payé. Retirez aussi les cartes scannées si elles repartent. Les cartes que vous ne retirez pas restent dans la collection comme stock, sans coût.",
       "cancelKeepCards": "Annuler et garder les cartes",
       "cancelRemoveCards_one": "Annuler et retirer {{count}} carte",
       "cancelRemoveCards_other": "Annuler et retirer {{count}} cartes",
@@ -6619,7 +6801,7 @@
       "cardCount": "Cartes vérifiées",
       "changedCount": "Prix modifiés",
       "unmatchedCount": "Cartes sans prix",
-      "listedValue": "Valeur affichée",
+      "listedValue": "Valeur de vente",
       "byRule": "Cartes par règle",
       "cards_one": "{{count}} carte",
       "cards_other": "{{count}} cartes",
@@ -6651,7 +6833,7 @@
     },
     "salesChannels": {
       "label": "Canal de vente",
-      "hint": "Où cette commande a été vendue, pour que l'aperçu montre d'où viennent tes ventes.",
+      "hint": "Où les cartes de cette liste de préparation ont été vendues, pour que l'aperçu montre d'où viennent tes ventes.",
       "choose": "Choisir un canal",
       "change": "Changer le canal de vente",
       "changed": "Canal de vente modifié",
@@ -6663,13 +6845,14 @@
         "shopify": "Shopify",
         "inStore": "En boutique",
         "other": "Autre",
-        "notSet": "Non indiqué"
+        "notSet": "Non indiqué",
+        "trade": "Échange"
       },
       "mix": {
         "title": "Canaux de vente",
-        "description": "Cartes vendues ces {{days}} derniers jours, selon le canal de leur liste de préparation.",
+        "description": "Cartes vendues ces {{days}} derniers jours, selon l'endroit où elles ont été vendues.",
         "emptyTitle": "Aucune vente pour l'instant",
-        "emptyDescription": "Termine des listes de préparation pour voir d'où viennent tes ventes.",
+        "emptyDescription": "Termine des listes de préparation, des retraits de réservation ou des échanges pour voir d'où viennent tes ventes.",
         "orderCount_one": "{{count}} commande",
         "orderCount_other": "{{count}} commandes",
         "averageCardValue": "Carte moy. {{value}}",
@@ -7328,7 +7511,7 @@
     "guest": {
       "title": "Recherché",
       "offerTab": "Votre offre",
-      "description": "Les cartes que ce collectionneur recherche le plus. Ajoutez celles que vous pouvez proposer.",
+      "description": "Les cartes les plus recherchées ici. Ajoutez celles que vous pouvez proposer.",
       "inOffer": "Dans votre offre : {{count}}",
       "addToOffer": "Ajouter à l'offre",
       "addToOfferNamed": "Ajouter {{name}} à votre offre",
@@ -7350,6 +7533,7 @@
   "scanPile": {
     "title": "Pile",
     "cardDetails": "Détails de la carte",
+    "searchForCard": "Rechercher la bonne carte",
     "chip": "Pile {{game}}",
     "barCards_one": "Pile : {{count}} carte",
     "barCards_other": "Pile : {{count}} cartes",

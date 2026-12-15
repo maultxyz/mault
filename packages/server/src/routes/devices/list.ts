@@ -3,7 +3,7 @@ import { authQuery } from "../../db";
 import { listOrgDevices } from "../../lib/devices";
 import { readOrgResource } from "../../lib/org-resource-read-cache";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
-import { isSorterLedsEnabledFor, toDevice, withSorterLedFields } from "./shared";
+import { loadDeviceFieldFlags, toDevice, withFlaggedDeviceFields } from "./shared";
 
 export const listDevicesRoute = new Hono<AppEnv>().get(
   "/",
@@ -21,10 +21,10 @@ export const listDevicesRoute = new Hono<AppEnv>().get(
         };
       }),
     );
-    const isSorterLedsEnabled = await isSorterLedsEnabledFor(c);
+    const deviceFieldFlags = await loadDeviceFieldFlags(c);
     return c.json({
       ...result,
-      data: result.data.map((device) => withSorterLedFields(device, isSorterLedsEnabled)),
+      data: result.data.map((device) => withFlaggedDeviceFields(device, deviceFieldFlags)),
     });
   },
 );

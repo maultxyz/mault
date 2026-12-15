@@ -21,10 +21,6 @@ export function offeredCardCount(cards: TradeOfferOfferedCard[]): number {
   return cards.reduce((sum, card) => sum + card.quantity, 0);
 }
 
-export function isUnpricedTradeSide(prices: (number | null)[], value: number): boolean {
-  return prices.length > 0 && value === 0 && prices.every((price) => price == null);
-}
-
 export function countTradeOffersWithStatus(
   offers: { status: TradeOfferStatus }[],
   status: TradeOfferStatus,

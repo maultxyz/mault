@@ -1,3 +1,4 @@
+import { ScanPhoto } from "@/components/scan-photo";
 import { EmptyState } from "@/components/empty-state";
 import { HotkeyHint } from "@/components/hotkey-hint";
 import { Badge } from "@/components/ui/badge";
@@ -141,11 +142,10 @@ export function MatchValidationQueue({ gameKey }: MatchValidationGameFilterProps
                 </figcaption>
                 <div className="relative aspect-[2.5/3.5] overflow-hidden rounded-lg bg-muted">
                   {current.capturedImageUrl && (
-                    <img
+                    <ScanPhoto
                       key={current.scanId}
                       src={current.capturedImageUrl}
                       alt={t("scanPhotoAlt", { name: cardName })}
-                      className="h-full w-full object-fill"
                     />
                   )}
                   <OcrRegionOverlay regions={scanOcrRegions} />

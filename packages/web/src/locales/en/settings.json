@@ -23,9 +23,13 @@
     "business": "Buy and sell",
     "raspberryPis": "Raspberry Pis",
     "profile": "Profile page",
-    "ledRules": "LED rules",
+    "soundsAndLights": "Sounds and lights",
     "lookingFor": "Looking for",
-    "marketplaces": "Marketplaces"
+    "marketplaces": "Marketplaces",
+    "preferences": "Preferences",
+    "members": "Members",
+    "publicPage": "Public page",
+    "sorter": "Sorter"
   },
   "organizations": {
     "heading": "Organizations"
@@ -81,7 +85,19 @@
     "starToggleDescription": "Mark Magic cards as foil when the collector line shows the ★ printed on foils. Works on every device and adds no time.",
     "toggleLabel": "Detect foils by nudging the card",
     "nudgeToggleDescription": "Works for every game while a sorter with up-to-date firmware is connected. The sorter gently rocks the card a little to each side while it stays in place, and photos show whether its shine changes. Adds about a second per card.",
+    "lightingToggleLabel": "Check foils with the sorter lights",
+    "lightingToggleDescription": "Needs a sorter with an LED strip and firmware 2.15.0 or later. Each half of the strip lights the card in turn while it stays still. A printed foil star or dot decides the finish when the scanner can read it; otherwise a card whose colours shift like foil is saved as foil, and a card it can't be sure about gets a second look and is then marked for review. Only printings that come in both finishes are checked. It can't be used together with nudging. Adds about a second per card.",
     "badge": "Preview"
+  },
+  "sorterLeds": {
+    "heading": "Sorter lights",
+    "description": "Light the card with the sorter's LED strip while a scan runs. When you press play, the lights come on half a second before the first card is fed, so the camera has time to adjust. Each sorter's brightness is set when you calibrate its camera.",
+    "toggleLabel": "Use the sorter lights while scanning"
+  },
+  "fullResolutionScanPhotos": {
+    "heading": "High-quality scan photos",
+    "description": "Save each card's photo at the camera's full resolution, cut out along the card's edges, instead of the small square image used for matching. Useful for listing photos. Photos take more storage and each scan takes a little longer.",
+    "toggleLabel": "Save full-resolution scan photos"
   },
   "draft": {
     "saved": "Settings saved.",
@@ -102,6 +118,12 @@
     "seconds_one": "{{count}} second",
     "seconds_other": "{{count}} seconds"
   },
+  "secondAttempt": {
+    "heading": "Unsure scans",
+    "description": "With an automatic sorter, stop before a card is sorted when its scan is unsure. The card stays in module 1, so you can straighten it and try again, or sort it anyway.",
+    "unidentifiedLabel": "Pause on unidentified cards",
+    "ambiguousLabel": "Pause on unsure matches"
+  },
   "deployPause": {
     "heading": "Updates",
     "description": "When Mault is being updated, any sorter that's scanning is paused and a prompt explains why, so no cards are lost if a save fails mid-update. You can resume straight away from the prompt.",
@@ -111,6 +133,11 @@
     "heading": "Leaderboard",
     "description": "Every organization is ranked by how many cards it has scanned on the leaderboard in Stats and in the Discord bot. Organizations that don't opt in show as anonymous.",
     "toggleLabel": "Show my organization's name on the leaderboard"
+  },
+  "scanImageWatermark": {
+    "heading": "Scan photo downloads",
+    "description": "Downloaded scan photos get a Mault strip along the bottom. Turn it off to download the photo as it was saved, including on your shared links and shop pages.",
+    "toggleLabel": "Add the Mault strip to downloaded scan photos"
   },
   "sectionIntros": {
     "general": "Your language, accent color and scanner layout, and whether your organization's name shows on the leaderboard.",
@@ -124,9 +151,15 @@
     "business": "Choose what members can see and do.",
     "raspberry-pis": "Link a Raspberry Pi sorter to this organization, then start and stop its scans from here.",
     "profile": "Your public page at mault.xyz/@handle with your links, shop catalogs and favorite cards.",
-    "led-rules": "Light the sorter's LEDs in a color when a card matches a rule or something happens while scanning.",
+    "soundsAndLights": "Play a sound or light the sorter's LEDs when a scanned card matches a rule or something happens while scanning.",
     "looking-for": "Cards you want. People see this list on your trade links and shop catalogs.",
-    "marketplaces": "See what Mault does on each marketplace you sell on, and keep stock in step so a card that sells in one place comes off the others."
+    "marketplaces": "See what Mault does on each marketplace you sell on, and keep stock in step so a card that sells in one place comes off the others.",
+    "preferences": "Your accent color, scanner layout and language.",
+    "organizationRegrouped": "Rename your organization, choose what it shares outside the app, and delete it.",
+    "members": "See who is in your organization, invite people and choose what each member can do.",
+    "public-page": "Your public profile page, the cards you are looking for, your domains and shop photo, and guests you have blocked.",
+    "scanningRegrouped": "Choose how cards are identified and photographed, how foils are checked, and what happens when a scan needs a correction.",
+    "sorter": "Your sorter lights and control cards, pausing for app updates, and linked Raspberry Pis."
   },
   "controlCards": {
     "heading": "Control cards",
@@ -371,5 +404,25 @@
         "held": "Set aside"
       }
     }
+  },
+  "settingsGroups": {
+    "recognition": "Recognition",
+    "photos": "Photos",
+    "foil": "Foil",
+    "corrections": "Corrections",
+    "sessions": "Sessions",
+    "profile": "Profile page",
+    "lookingFor": "Looking for",
+    "domains": "Domains and shop photo",
+    "guests": "Guests"
+  },
+  "jumpList": {
+    "label": "On this page"
+  },
+  "organizationName": {
+    "heading": "Name"
+  },
+  "membersPage": {
+    "heading": "People"
   }
 }

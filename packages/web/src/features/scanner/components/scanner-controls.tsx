@@ -45,6 +45,8 @@ import {
   IconRefresh,
   IconRotateClockwise2,
   IconStackPop,
+  IconSun,
+  IconSunOff,
 } from "@tabler/icons-react";
 import { formatElapsed } from "@/lib/format";
 import { FLATBED_IDLE_STEPS } from "@/lib/constants/scanner";
@@ -105,6 +107,7 @@ export function ScannerControls({
   onResetAfterEmergencyStop,
   isResettingSorter = false,
   onAutoFeedChange,
+  ledToggle,
   flatbedScan,
   onCalibrateFlatbed,
   onSetUpFeederCard,
@@ -360,6 +363,19 @@ export function ScannerControls({
                       <IconBolt />
                     </ScannerControlButton>
                   </>
+                )}
+                {ledToggle && (
+                  <ScannerControlButton
+                    tooltip={
+                      ledToggle.isOn
+                        ? t("scannerControls.ledsOnTooltip")
+                        : t("scannerControls.ledsOffTooltip")
+                    }
+                    onClick={ledToggle.toggle}
+                    selected={ledToggle.isOn}
+                  >
+                    {ledToggle.isOn ? <IconSun /> : <IconSunOff />}
+                  </ScannerControlButton>
                 )}
                 {(isConnected || sessionFeed) && (
                   <>

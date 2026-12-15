@@ -4,6 +4,7 @@ import {
   availableCardFinishes,
   cardFinishPricesFor,
   correctedScanFoilType,
+  isScanFoilFinishUncertain,
   resolveScanFoilType,
   savedCardFinish,
   type FoilDetection,
@@ -75,6 +76,34 @@ test("a printed foil star counts as a detected foil", () => {
     resolve({ sessionFoilType: "Etched", printedFoilMarker: { marker: "star" } }),
     "Etched",
   );
+});
+
+test("a lighting detection only counts while the lighting check is on, never through the nudge setting", () => {
+  const lightingFoil: FoilDetection = { method: "lighting", foilScore: 0.06, isFoilDetected: true };
+  assert.equal(resolve({ foilDetection: lightingFoil }), null);
+  assert.equal(
+    resolve({
+      foilDetection: lightingFoil,
+      isNudgeFoilDetectionEnabled: false,
+      isLightingFoilDetectionEnabled: true,
+    }),
+    "Traditional",
+  );
+  assert.equal(
+    resolve({ foilDetection: detectedFoil, isNudgeFoilDetectionEnabled: false, isLightingFoilDetectionEnabled: true }),
+    null,
+  );
+});
+
+test("an unsure lighting result marks the card for review only when its finish depends on it", () => {
+  const unsure: FoilDetection = { method: "lighting", isFoilDetected: false, isFoilUncertain: true, decidedBy: "lighting" };
+  const base = { card, sessionFoilType: null, foilDetection: unsure, isLightingFoilDetectionEnabled: true };
+  assert.equal(isScanFoilFinishUncertain(base), true);
+  assert.equal(isScanFoilFinishUncertain({ ...base, isLightingFoilDetectionEnabled: false }), false);
+  assert.equal(isScanFoilFinishUncertain({ ...base, sessionFoilType: "Etched" }), false);
+  assert.equal(isScanFoilFinishUncertain({ ...base, card: { ...card, foilOnlyFoilType: "Holo" } as PlayingCard }), false);
+  assert.equal(isScanFoilFinishUncertain({ ...base, card: { ...card, hasNoFoilPrinting: true } as PlayingCard }), false);
+  assert.equal(isScanFoilFinishUncertain({ ...base, foilDetection: { ...unsure, method: "nudge" } }), false);
 });
 
 test("the nudge and the printed star each only count while their own setting is on", () => {

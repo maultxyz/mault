@@ -8,6 +8,7 @@ import { evaluateRuleGroup } from "./evaluate-bin";
 import type { PlayingCard } from "./interfaces/card.interface";
 import type { SorterIdleCommandLink } from "./interfaces/devices.interface";
 import type {
+  LedEffectLevelsStep,
   LedRule,
   LedRuleEvent,
   LedRuleStep,
@@ -70,20 +71,28 @@ function hexDigits(value: number, length: number): string {
   return value.toString(16).padStart(length, "0");
 }
 
+export function ledEffectStepHex(step: LedEffectLevelsStep): string {
+  return [
+    hexDigits(ledPixelMask(step.leds), 4),
+    hexDigits(LED_RULE_EFFECTS.indexOf(step.effect), 1),
+    hexDigits(step.levels.red, 2),
+    hexDigits(step.levels.green, 2),
+    hexDigits(step.levels.blue, 2),
+    hexDigits(step.levels.white, 2),
+    hexDigits(step.durationMs, 4),
+  ].join("");
+}
+
 export function ledEffectStepsHex(steps: readonly LedRuleStep[]): string {
   return steps
-    .map((step) => {
-      const levels = LED_RULE_COLOR_LEVELS[step.color];
-      return [
-        hexDigits(ledPixelMask(step.leds), 4),
-        hexDigits(LED_RULE_EFFECTS.indexOf(step.effect), 1),
-        hexDigits(levels.red, 2),
-        hexDigits(levels.green, 2),
-        hexDigits(levels.blue, 2),
-        hexDigits(levels.white, 2),
-        hexDigits(step.durationMs, 4),
-      ].join("");
-    })
+    .map((step) =>
+      ledEffectStepHex({
+        leds: step.leds,
+        effect: step.effect,
+        levels: LED_RULE_COLOR_LEVELS[step.color],
+        durationMs: step.durationMs,
+      }),
+    )
     .join("");
 }
 

@@ -12,6 +12,7 @@ import { useCameraContext } from "@/features/scanner/api/use-camera";
 import { drawDetectionOverlay } from "@/features/scanner/lib/card-detection";
 import {
   captureDewarpedCardImage,
+  captureDewarpedCardImageAt,
   searchCardImageWithConsensus,
 } from "@/features/scanner/lib/card-image-search";
 import { copyFrameInto } from "@/features/scanner/lib/client-vectorize";
@@ -49,12 +50,14 @@ import type {
   CardScannerOptions,
   DocumentScanSavedImages,
   EarlyRoutedScan,
+  ScanSecondAttemptHoldView,
   SettledCardCapture,
   VideoPreviewLoop,
 } from "@/lib/interfaces/scanner";
 import {
   CARD_SEARCH_ALL_LANGUAGES,
   DEFAULT_CAPTURE_SETTLE_DELAY_MS,
+  DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS,
   DEFAULT_CHECK_BOTH_ORIENTATIONS,
   DEFAULT_MATCHES_NEEDED,
   DEFAULT_SCAN_REGION,
@@ -67,7 +70,10 @@ import {
   HAND_SCAN_REMOVAL_TICKS,
   HAND_SCAN_STABLE_TICKS,
   maxCornerShift,
+  comesInFoilAndPlain,
   runScanWorkflow,
+  scanSecondAttemptSettings,
+  type ScanSecondAttemptChoice,
   CARD_SETTLE_POLL_INTERVAL_MS,
   createCardSettleTracker,
   type ScanOrientation,
@@ -120,12 +126,14 @@ export function useCardScanner({
   onRemoval,
   onRouteEarly,
   checkFoilByNudge,
+  checkFoilByLighting,
   onError,
   rotated = true,
   scanRegion: scanRegionProp,
   autoCapture = false,
   skipDuplicateCheck = false,
   pileScope = null,
+  pausesForSecondAttempt = false,
 }: CardScannerOptions = {}) {
   const { t } = useTranslation("scanner");
   const {
@@ -200,6 +208,9 @@ export function useCardScanner({
     device?.captureSettleDelayMs ?? DEFAULT_CAPTURE_SETTLE_DELAY_MS;
   const captureSettleDelayMsRef = useRef(captureSettleDelayMs);
   captureSettleDelayMsRef.current = captureSettleDelayMs;
+  const captureStillCardTimeoutMsRef = useRef(DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS);
+  captureStillCardTimeoutMsRef.current =
+    device?.captureStillCardTimeoutMs ?? DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS;
 
   const matchesNeeded = device?.matchesNeeded ?? DEFAULT_MATCHES_NEEDED;
   const matchesNeededRef = useRef(matchesNeeded);
@@ -258,6 +269,8 @@ export function useCardScanner({
   onRouteEarlyRef.current = onRouteEarly;
   const checkFoilByNudgeRef = useRef(checkFoilByNudge);
   checkFoilByNudgeRef.current = checkFoilByNudge;
+  const checkFoilByLightingRef = useRef(checkFoilByLighting);
+  checkFoilByLightingRef.current = checkFoilByLighting;
   const handleErrorRef = useRef<(msg: string) => void>(() => {});
 
   const [status, setStatus] = useState<ScannerStatus>("initializing");
@@ -271,6 +284,31 @@ export function useCardScanner({
   const [allowDuplicates, setAllowDuplicates] = useState(true);
   const { data: orgSettings } = useQuery(
     orgSettingsQueryOptions(activeOrg?.id),
+  );
+  const secondAttemptSettingsRef = useRef(scanSecondAttemptSettings(null));
+  secondAttemptSettingsRef.current = pausesForSecondAttempt
+    ? scanSecondAttemptSettings(orgSettings)
+    : null;
+  const [secondAttemptHold, setSecondAttemptHold] =
+    useState<ScanSecondAttemptHoldView | null>(null);
+  const resolveSecondAttemptRef = useRef<
+    ((choice: ScanSecondAttemptChoice) => void) | null
+  >(null);
+  const resolveSecondAttempt = useCallback(
+    (choice: ScanSecondAttemptChoice) => {
+      const resolve = resolveSecondAttemptRef.current;
+      resolveSecondAttemptRef.current = null;
+      setSecondAttemptHold(null);
+      resolve?.(choice);
+    },
+    [],
+  );
+  useEffect(() => {
+    if (!pausesForSecondAttempt) resolveSecondAttempt("stopped");
+  }, [pausesForSecondAttempt, resolveSecondAttempt]);
+  useEffect(
+    () => () => resolveSecondAttemptRef.current?.("stopped"),
+    [],
   );
   const scanGameKey = pileScope ? pileScope.gameKey : activeCollection?.game?.key;
   const ocrSupported =
@@ -287,6 +325,8 @@ export function useCardScanner({
       scanGameKey,
     ),
   );
+  const savesFullResolutionPhotoRef = useRef(false);
+  savesFullResolutionPhotoRef.current = orgSettings?.saveFullResolutionScanPhotos === true;
   const [hasStillPhoto, setHasStillPhoto] = useState(false);
 
   useEffect(() => {
@@ -412,6 +452,7 @@ export function useCardScanner({
               card,
               alternativeMatches,
               debugImageUrl,
+              fullResolutionImageUrl,
               detectedContour,
               vectorizedOn,
               dewarpedCardImage,
@@ -440,6 +481,7 @@ export function useCardScanner({
               {
                 settledCapture,
                 timing,
+                savesFullResolutionPhoto: !isDocumentScan && savesFullResolutionPhotoRef.current,
                 onImageMatchBeforeText: fromLiveVideo
                   ? (provisional) =>
                       offerEarlyRoute({
@@ -456,13 +498,15 @@ export function useCardScanner({
                   : undefined,
               },
             );
-            const images = await orientDocumentScanImages(
-              savedImageUrl,
-              scannedBackImageUrl,
-              matched ? debugImageUrl : null,
-              debugImageUrl,
-              backMirrorAxis,
-            );
+            const images = fullResolutionImageUrl
+              ? { capturedImageUrl: fullResolutionImageUrl, capturedBackImageUrl: undefined }
+              : await orientDocumentScanImages(
+                  savedImageUrl,
+                  scannedBackImageUrl,
+                  matched ? debugImageUrl : null,
+                  debugImageUrl,
+                  backMirrorAxis,
+                );
             if (!isControlHandled) {
               if (fromLiveVideo && matchedOrientation)
                 preferredOrientationRef.current = matchedOrientation;
@@ -493,10 +537,36 @@ export function useCardScanner({
               capturedBackImageUrl: images.capturedBackImageUrl,
               vectorizedOn,
               dewarpedCardImage,
+              detectedContour,
               matched,
               noMatch,
             };
           },
+          ...(fromLiveVideo &&
+            secondAttemptSettingsRef.current && {
+              secondAttempt: {
+                ...secondAttemptSettingsRef.current,
+                isAmbiguous: (outcome) =>
+                  outcome.matched?.lowConfidenceMatch === true,
+                hold: async (outcome, reason) => {
+                  resolveSecondAttemptRef.current?.("stopped");
+                  playDingSound();
+                  playLedRuleEvent(reason === "unidentified" ? "noMatch" : "attention");
+                  const choice = await new Promise<ScanSecondAttemptChoice>(
+                    (resolve) => {
+                      resolveSecondAttemptRef.current = resolve;
+                      setSecondAttemptHold({
+                        reason,
+                        cardName: outcome.card?.name ?? null,
+                      });
+                    },
+                  );
+                  if (choice === "stopped" && statusRef.current !== "paused")
+                    updateStatus("paused");
+                  return choice;
+                },
+              },
+            }),
           card: (outcome) => outcome.card,
           routeEarly: (provisional) => {
             if (
@@ -533,31 +603,58 @@ export function useCardScanner({
             if (statusRef.current !== "paused") updateStatus("duplicate");
           },
           refineFoil: async (outcome) => {
-            const foilDetection =
+            const canCheckFoil =
               fromLiveVideo &&
               outcome.card &&
               outcome.matched &&
-              outcome.dewarpedCardImage
-                ? await checkFoilByNudgeRef.current?.(
-                    outcome.card,
-                    () =>
-                      captureDewarpedCardImage(canvas, drawLatestVideoFrame),
+              outcome.dewarpedCardImage;
+            const captureFoilCheckImage = () =>
+              captureDewarpedCardImage(canvas, drawLatestVideoFrame);
+            const isFoilCheckActive = () =>
+              cameraGenerationRef.current === cameraGeneration &&
+              statusRef.current !== "paused" &&
+              statusRef.current !== "initializing" &&
+              statusRef.current !== "error";
+            const lightingContour = outcome.detectedContour;
+            const lighting =
+              canCheckFoil &&
+              outcome.dewarpedCardImage &&
+              outcome.card &&
+              comesInFoilAndPlain(outcome.card)
+                ? await checkFoilByLightingRef.current?.(
+                    lightingContour
+                      ? async () =>
+                          captureDewarpedCardImageAt(
+                            canvas,
+                            drawLatestVideoFrame,
+                            lightingContour,
+                          )
+                      : captureFoilCheckImage,
                     outcome.dewarpedCardImage,
-                    () =>
-                      cameraGenerationRef.current === cameraGeneration &&
-                      statusRef.current !== "paused" &&
-                      statusRef.current !== "initializing" &&
-                      statusRef.current !== "error",
+                    outcome.matched?.diagnostics.printedFoilMarker?.marker ??
+                      null,
+                    isFoilCheckActive,
                   )
                 : null;
-            return foilDetection && outcome.matched
+            const foilLighting = lighting?.check ?? null;
+            const foilDetection =
+              (canCheckFoil && outcome.card && outcome.dewarpedCardImage
+                ? await checkFoilByNudgeRef.current?.(
+                    outcome.card,
+                    captureFoilCheckImage,
+                    outcome.dewarpedCardImage,
+                    isFoilCheckActive,
+                  )
+                : null) ?? lighting?.detection ?? null;
+            return (foilDetection || foilLighting) && outcome.matched
               ? {
                   ...outcome,
                   matched: {
                     ...outcome.matched,
                     diagnostics: {
                       ...outcome.matched.diagnostics,
-                      foilDetection,
+                      ...(foilDetection ? { foilDetection } : {}),
+                      ...(foilLighting ? { foilLighting } : {}),
                     },
                   },
                 }
@@ -1048,7 +1145,10 @@ export function useCardScanner({
   }, []);
 
   const watchForSettledCard = useCallback(
-    (onSettled: (settled: SettledCardCapture | null) => void) => {
+    (
+      onSettled: (settled: SettledCardCapture | null) => void,
+      earliestCaptureAtMs: number,
+    ) => {
       const run = ++settleWatchRunRef.current;
       const isCurrent = () =>
         settleWatchRunRef.current === run && settleTimeoutRef.current !== null;
@@ -1084,13 +1184,16 @@ export function useCardScanner({
         } catch {
           return;
         }
-        if (isSettled) {
+        const msUntilCaptureAllowed = earliestCaptureAtMs - Date.now();
+        if (isSettled && msUntilCaptureAllowed <= 0) {
           onSettled(settled);
           return;
         }
         settleWatchTimerRef.current = setTimeout(
           () => void checkFrame(),
-          CARD_SETTLE_POLL_INTERVAL_MS,
+          isSettled
+            ? Math.min(CARD_SETTLE_POLL_INTERVAL_MS, msUntilCaptureAllowed)
+            : CARD_SETTLE_POLL_INTERVAL_MS,
         );
       };
       void checkFrame();
@@ -1123,17 +1226,14 @@ export function useCardScanner({
 
     if (cameraSource === "phone") {
       const phoneWaitsForCardToSettle = phoneCapturesWhenCardSettlesRef.current;
-      settleTimeoutRef.current = setTimeout(
-        () => {
-          settleTimeoutRef.current = null;
-          if (!phoneWaitsForCardToSettle) updateStatus("searching");
-          capturePhonePhotoThenSearch(
-            true,
-            phoneWaitsForCardToSettle ? captureSettleDelayMsRef.current : 0,
-          );
-        },
-        phoneWaitsForCardToSettle ? 0 : captureSettleDelayMsRef.current,
-      );
+      settleTimeoutRef.current = setTimeout(() => {
+        settleTimeoutRef.current = null;
+        if (!phoneWaitsForCardToSettle) updateStatus("searching");
+        capturePhonePhotoThenSearch(
+          true,
+          phoneWaitsForCardToSettle ? captureStillCardTimeoutMsRef.current : 0,
+        );
+      }, captureSettleDelayMsRef.current);
       return;
     }
 
@@ -1151,11 +1251,12 @@ export function useCardScanner({
       updateStatus("searching");
       performCapture(true, contour, true, undefined, settled);
     };
+    const settleDelayMs = captureSettleDelayMsRef.current;
     settleTimeoutRef.current = setTimeout(
       () => captureSettledCard(null),
-      captureSettleDelayMsRef.current,
+      settleDelayMs + captureStillCardTimeoutMsRef.current,
     );
-    watchForSettledCard(captureSettledCard);
+    watchForSettledCard(captureSettledCard, Date.now() + settleDelayMs);
   }, [
     updateStatus,
     performCapture,
@@ -1180,9 +1281,10 @@ export function useCardScanner({
   }, [updateStatus]);
 
   const handleStopCamera = useCallback(() => {
+    resolveSecondAttempt("stopped");
     cameraGenerationRef.current += 1;
     stopCamera();
-  }, [stopCamera]);
+  }, [stopCamera, resolveSecondAttempt]);
 
   const handlePause = useCallback(() => {
     setDuplicateCard(null);
@@ -1225,6 +1327,8 @@ export function useCardScanner({
     handleResume,
     handleRetryError,
     handleStopCamera,
+    secondAttemptHold,
+    resolveSecondAttempt,
     isCameraActive:
       cameraSource === "phone"
         ? phonePairingStatus === "connected"

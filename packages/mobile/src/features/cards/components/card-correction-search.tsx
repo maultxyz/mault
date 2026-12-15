@@ -27,11 +27,14 @@ import {
   CARD_SEARCH_ALL_LANGUAGES,
   cardSearchResultKey,
   cardSearchResultLabel,
+  cardSearchScopeAllowsAllLanguages,
+  DEFAULT_CARD_LANGUAGE,
   CATALOG_SEARCH_MIN_QUERY_LENGTH,
 } from "@magic-vault/shared";
 
 export function CardCorrectionSearch({
-  collectionGuid,
+  scope,
+  defaultLanguage = DEFAULT_CARD_LANGUAGE,
   initialQuery,
   inline = false,
   disabled = false,
@@ -40,14 +43,15 @@ export function CardCorrectionSearch({
   const { t } = useTranslation();
   const finishPricesText = useFinishPricesText();
   const [query, setQuery] = useState(initialQuery);
-  const collectionLanguage = useCollectionCardSearchLanguage(collectionGuid);
+  const collectionLanguage = useCollectionCardSearchLanguage("collectionGuid" in scope ? scope.collectionGuid : null);
   const [chosenLanguage, setLanguage] = useState<string | null>(null);
-  const language = chosenLanguage ?? collectionLanguage;
+  const allowsAllLanguages = cardSearchScopeAllowsAllLanguages(scope);
+  const language = chosenLanguage ?? (allowsAllLanguages ? collectionLanguage : defaultLanguage);
   const [openPicker, setOpenPicker] = useState<"language" | "set" | null>(null);
   const [setCode, setSetCode] = useState<string | null>(null);
   const debounced = useDebouncedValue(query.trim(), SEARCH_DEBOUNCE_MS);
-  const search = useInfiniteQuery(cardSearchQueryOptions(debounced, collectionGuid, language, setCode));
-  const cardSets = useQuery(cardSearchSetsQueryOptions(collectionGuid, debounced, language));
+  const search = useInfiniteQuery(cardSearchQueryOptions(debounced, scope, language, setCode));
+  const cardSets = useQuery(cardSearchSetsQueryOptions(scope, debounced, language));
   const sets = cardSets.data ?? [];
   const selectedSetName = setCode ? (sets.find((set) => set.code === setCode)?.name ?? setCode.toUpperCase()) : null;
   const languageLabel = (value: string) =>
@@ -123,7 +127,7 @@ export function CardCorrectionSearch({
       <OptionSheet
         visible={openPicker === "language"}
         title={t("cardDetail.language")}
-        options={[CARD_SEARCH_ALL_LANGUAGES, ...CARD_LANGUAGES].map((value) => ({ value, label: languageLabel(value) }))}
+        options={[...(allowsAllLanguages ? [CARD_SEARCH_ALL_LANGUAGES] : []), ...CARD_LANGUAGES].map((value) => ({ value, label: languageLabel(value) }))}
         selected={[language]}
         onSelect={(value) => {
           setLanguage(value);

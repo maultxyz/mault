@@ -51,6 +51,7 @@ import {
   IN_PERSON_TRADE_PATH,
   SENT_TRADE_OFFER_PATH,
   TRADE_OFFER_PATH,
+  TRADE_OFFER_COUNTER_PATH,
   TRADES_PATH,
 } from "@/lib/constants/trade-offers";
 import { STATS_PATH } from "@/lib/constants/stats";
@@ -77,6 +78,7 @@ import {
 } from "react-router-dom";
 import { PRESET_WORKFLOW_PATH, SORTING_RULES_PATH } from "@/lib/constants/bins";
 import { SETTINGS_PATHS } from "@/lib/constants/settings";
+import { RegroupedSettingsRoute } from "@/components/regrouped-settings-route";
 import { ORG_PROFILE_ROUTE_PATH } from "@/lib/constants/org-profile";
 import { AUTH_PROVIDER } from "@/lib/constants/auth";
 import { SERVED_FROM_PI_BUNDLE } from "@/lib/constants/pi-bundle";
@@ -329,10 +331,7 @@ const SettingsLookingForPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/settings/looking-for"), ["org-profile"]),
 );
 const SettingsSoundsPage = lazyRoute(
-  withNamespaces(() => import("@/app/routes/app/settings/sounds"), ["sounds"]),
-);
-const SettingsLedRulesPage = lazyRoute(
-  withNamespaces(() => import("@/app/routes/app/settings/led-rules"), ["led-rules"]),
+  withNamespaces(() => import("@/app/routes/app/settings/sounds"), ["sounds", "led-rules"]),
 );
 const SettingsIntegrationsPage = lazyRoute(
   withNamespaces(
@@ -341,6 +340,18 @@ const SettingsIntegrationsPage = lazyRoute(
   ),
 );
 const SettingsMarketplacesPage = lazyRoute(() => import("@/app/routes/app/settings/marketplaces"));
+const SettingsPreferencesPage = lazyRoute(
+  () => import("@/app/routes/app/settings/preferences"),
+);
+const SettingsMembersPage = lazyRoute(
+  () => import("@/app/routes/app/settings/members"),
+);
+const SettingsPublicPage = lazyRoute(
+  withNamespaces(() => import("@/app/routes/app/settings/public-page"), ["org-profile"]),
+);
+const SettingsSorterPage = lazyRoute(
+  withNamespaces(() => import("@/app/routes/app/settings/sorter"), ["cards"]),
+);
 const SettingsRaspberryPisPage = lazyRoute(
   withNamespaces(() => import("@/app/routes/app/settings/raspberry-pis"), ["cards"]),
 );
@@ -365,6 +376,7 @@ const InPersonTradePage = lazyRoute(
   () => import("@/app/routes/app/in-person-trade"),
 );
 const TradeOfferRoutePage = lazyRoute(() => import("@/app/routes/app/trade-offer"));
+const TradeOfferCounterPage = lazyRoute(() => import("@/app/routes/app/trade-offer-counter"));
 const SentTradeOfferRoutePage = lazyRoute(
   () => import("@/app/routes/app/sent-trade-offer"),
 );
@@ -931,6 +943,10 @@ export const routes: RouteObject[] = [
                 element: <TradeOfferRoutePage />,
               },
               {
+                path: TRADE_OFFER_COUNTER_PATH,
+                element: <TradeOfferCounterPage />,
+              },
+              {
                 path: SENT_TRADE_OFFER_PATH,
                 element: <SentTradeOfferRoutePage />,
               },
@@ -1028,7 +1044,18 @@ export const routes: RouteObject[] = [
                 element: <SettingsLayout />,
                 children: [
                   { index: true, element: <SettingsIndexRedirect /> },
-                  { path: "general", element: <SettingsGeneralPage /> },
+                  {
+                    path: "general",
+                    element: (
+                      <RegroupedSettingsRoute legacyPath="general">
+                        <SettingsGeneralPage />
+                      </RegroupedSettingsRoute>
+                    ),
+                  },
+                  { path: "preferences", element: <SettingsPreferencesPage /> },
+                  { path: "members", element: <SettingsMembersPage /> },
+                  { path: "public-page", element: <SettingsPublicPage /> },
+                  { path: "sorter", element: <SettingsSorterPage /> },
                   {
                     path: "organization",
                     element: <SettingsOrganizationPage />,
@@ -1038,10 +1065,27 @@ export const routes: RouteObject[] = [
                   { path: "pricing", element: <SettingsPricingPage /> },
                   { path: "business", element: <SettingsBusinessPage /> },
                   { path: "marketplaces", element: <SettingsMarketplacesPage /> },
-                  { path: "profile", element: <SettingsProfilePage /> },
-                  { path: "looking-for", element: <SettingsLookingForPage /> },
+                  {
+                    path: "profile",
+                    element: (
+                      <RegroupedSettingsRoute legacyPath="profile">
+                        <SettingsProfilePage />
+                      </RegroupedSettingsRoute>
+                    ),
+                  },
+                  {
+                    path: "looking-for",
+                    element: (
+                      <RegroupedSettingsRoute legacyPath="looking-for">
+                        <SettingsLookingForPage />
+                      </RegroupedSettingsRoute>
+                    ),
+                  },
                   { path: "sounds", element: <SettingsSoundsPage /> },
-                  { path: "led-rules", element: <SettingsLedRulesPage /> },
+                  {
+                    path: "led-rules",
+                    element: <Navigate to={SETTINGS_PATHS.sounds} replace />,
+                  },
                   {
                     path: "notifications",
                     element: <SettingsNotificationsPage />,
@@ -1052,7 +1096,11 @@ export const routes: RouteObject[] = [
                   },
                   {
                     path: "raspberry-pis",
-                    element: <SettingsRaspberryPisPage />,
+                    element: (
+                      <RegroupedSettingsRoute legacyPath="raspberry-pis">
+                        <SettingsRaspberryPisPage />
+                      </RegroupedSettingsRoute>
+                    ),
                   },
                 ],
               },

@@ -21,7 +21,7 @@ import {
   type PublicCardReservations,
 } from "@magic-vault/shared";
 import { randomUUID } from "node:crypto";
-import { RESERVATION_PICK_SALES_CHANNEL } from "@magic-vault/shared";
+import { RESERVATION_PICK_SALES_CHANNEL, type SaleChannel } from "@magic-vault/shared";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Transaction } from "../db";
 import {
@@ -60,7 +60,8 @@ import {
   cardReservationSettlementHasChanges,
   planCardReservationSettlement,
 } from "./card-reservation-settlement";
-import type { SoldCardRow } from "./interfaces/business";
+import { deleteSoldCards } from "./card-sales";
+import { endPicksOfClosedReservations } from "./reservation-pick-cleanup";
 import type { ShopCatalogClaims } from "./interfaces/share-tokens";
 import { loadOrgPricing } from "./price-source";
 import { loadCardSellPrices } from "./card-pricing";
@@ -131,7 +132,8 @@ async function settleWhileLocked(tx: Transaction, orgId: string, now: Date): Pro
       })
       .where(eq(cardReservations.id, promotion.id));
   }
-  return cardReservationSettlementHasChanges(plan);
+  const endedPicks = await endPicksOfClosedReservations(tx, orgId, now);
+  return cardReservationSettlementHasChanges(plan) || endedPicks;
 }
 
 export async function settleCardReservations(tx: Transaction, orgId: string): Promise<boolean> {
@@ -556,31 +558,15 @@ export async function collectCardReservations(
       reservedPriceByRowId.get(row.rowId) ?? storedCardPrice(stored[index], pricing),
     ]),
   );
-  const sold = (
-    await tx.execute(sql`
-      DELETE FROM collection_cards cc
-      USING collections col
-      WHERE col.id = cc.collection_id
-        AND cc.org_id = ${orgId}
-        AND cc.id = ANY(${integerArraySql(heldRowIds)})
-      RETURNING cc.id AS row_id, cc.guid::text AS scan_id, cc.card_id,
-        (SELECT g.key FROM games g WHERE g.id = col.game_id) AS game_key,
-        coalesce(cc.card_lang, col.lang) AS lang,
-        cc.card_name AS name,
-        cc.card_set AS set_code,
-        cc.card_collector_number AS collector_number,
-        cc.is_foil, cc.condition, cc.acquisition_cost, cc.intake_lot_id,
-        cc.acquisition_currency, cc.captured_image_key AS image_key,
-        cc.captured_back_image_key AS back_image_key,
-        col.guid::text AS collection_guid, col.name AS collection_name
-    `)
-  ).rows as unknown as (SoldCardRow & { row_id: number | string })[];
+  const sold = await deleteSoldCards(tx, orgId, sql`cc.id = ANY(${integerArraySql(heldRowIds)})`);
   if (sold.length === 0) return { status: "card-gone" };
   const salePriceOf = (card: (typeof sold)[number]) =>
     salePriceByRowId.get(Number(card.row_id)) ?? null;
   await tx.insert(cardSales).values(
     sold.map((card) => ({
       orgId,
+      salesChannel: RESERVATION_PICK_SALES_CHANNEL,
+      soldThrough: "reservation" satisfies SaleChannel,
       scanId: card.scan_id,
       cardId: card.card_id,
       gameKey: card.game_key,

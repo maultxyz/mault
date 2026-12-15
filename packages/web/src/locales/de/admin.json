@@ -455,8 +455,12 @@
         "description": "Das Zustandspanel auf der Sortierer-Seite: Status, sortierte Karten und Alarmverlauf. Stau- und Offline-Alarme werden in jedem Fall weiter erfasst und gesendet."
       },
       "longShareLinks": {
-        "label": "Längere Monitor-Links",
-        "description": "Monitor-Links können jede Laufzeit in Tagen haben, die im Web unter Admin > Freigabelinks festgelegt ist. Ohne diese Funktion gilt die dort festgelegte kurze Laufzeit."
+        "label": "Längere Ansichtslinks",
+        "description": "Ansichtslinks können jede Laufzeit in Tagen haben, die im Web unter Admin > Freigabelinks festgelegt ist. Ohne diese Funktion gilt die dort festgelegte kurze Laufzeit."
+      },
+      "fullResolutionScanPhotos": {
+        "label": "Scanfotos in voller Auflösung",
+        "description": "Der Schalter unter Einstellungen > Scannen, der jedes Scanfoto in der vollen Auflösung der Kamera speichert, entlang der Kartenränder ausgeschnitten. Ausschalten stoppt neue Fotos in voller Auflösung; bereits gespeicherte Fotos bleiben."
       }
     },
     "limits": {
@@ -766,12 +770,12 @@
         "description": "Die Laufzeiten, aus denen bei Tausch-Links gewählt werden kann, durch Kommas getrennt. Bis zu {{maxOptions}} Werte von 1 bis {{max}} Stunden. Die längste begrenzt auch bereits geteilte Links."
       },
       "restrictedShareLinkHours": {
-        "label": "Auswahl für kurze Monitor-Links (Stunden)",
-        "description": "Die Laufzeiten, aus denen Tarife ohne längere Monitor-Links wählen, durch Kommas getrennt. Bis zu {{maxOptions}} Werte von 1 bis {{max}} Stunden. Die längste begrenzt auch bereits geteilte Links."
+        "label": "Auswahl für kurze Ansichtslinks (Stunden)",
+        "description": "Die Laufzeiten, aus denen Tarife ohne längere Ansichtslinks wählen, durch Kommas getrennt. Bis zu {{maxOptions}} Werte von 1 bis {{max}} Stunden. Die längste begrenzt auch bereits geteilte Links."
       },
       "monitorLinkExpiryDays": {
-        "label": "Auswahl für Monitor-Links (Tage)",
-        "description": "Die Laufzeiten, aus denen Tarife mit längeren Monitor-Links wählen, durch Kommas getrennt. Bis zu {{maxOptions}} Werte von 1 bis {{max}} Tagen. Die längste begrenzt auch bereits geteilte Links."
+        "label": "Auswahl für Ansichtslinks (Tage)",
+        "description": "Die Laufzeiten, aus denen Tarife mit längeren Ansichtslinks wählen, durch Kommas getrennt. Bis zu {{maxOptions}} Werte von 1 bis {{max}} Tagen. Die längste begrenzt auch bereits geteilte Links."
       }
     }
   },
@@ -1012,6 +1016,14 @@
         "name": "Scan-Kalender",
         "description": "Zeigt die täglichen Scans eines Jahres als Kalender-Heatmap im Bereich Scan-Aktivität auf der Startseite, im Web und in der mobilen App."
       },
+      "foilLightingCheck": {
+        "name": "Foil-Lichtprüfung",
+        "description": "Ein Schalter Foils mit der Sortierer-Beleuchtung prüfen in den Scan-Einstellungen (Desktop-Web und Raspberry-Pi-Host, nie zusammen mit dem Anstoßen). Ist er an, liest der Scanner den gedruckten Foil-Stern oder -Punkt, wenn er kann, und beleuchtet die Karte sonst nacheinander mit jeder Hälfte des LED-Streifens. Karten, deren Farben sich wie bei einer Foil verschieben, werden als Foil gespeichert, unsichere zur Überprüfung markiert. Karten mit lesbarem Stern oder Punkt werden ab und zu trotzdem gemessen, um Kalibrierdaten zu sammeln. Dauert etwa eine Sekunde pro Karte. Benötigt Firmware 2.15.0 und das Flag für die Sortierer-LEDs."
+      },
+      "captureStillCardTimeout": {
+        "name": "Zeitlimit für ruhige Karte",
+        "description": "Ein Regler \"Zeitlimit für ruhige Karte\" auf der Seite Kamera-Kalibrierung: wie lange der Web- und Desktop-Scanner nach der Aufnahme-Verzögerung noch wartet, bis die Karte still liegt, bevor trotzdem aufgenommen wird (nicht in der mobilen App oder auf dem Raspberry Pi Host)."
+      },
       "sorterLeds": {
         "name": "LED-Beleuchtung des Sortierers",
         "description": "Kalibrierung der LED-Helligkeit auf der Kamera-Kalibrierungsseite und Einschalten des LED-Streifens nur während eines laufenden Scans (Web, mobile App und Raspberry-Pi-Host)."
@@ -1227,6 +1239,46 @@
       "cardSyncQueue": {
         "name": "Warteschlange für Kartensynchronisierung",
         "description": "Admins können während einer laufenden Synchronisierung der Kartenbild-Vektoren bis zu zwei weitere einreihen. Jede startet von selbst, sobald die vorherige endet, auch wenn diese fehlschlägt oder abgebrochen wird. Die Warteschlange liegt im Serverprozess, ein Neustart leert sie."
+      },
+      "tradePicks": {
+        "name": "Tausch als Pickliste",
+        "description": "Mit Business fragt das Annehmen eines Tauschangebots, ob eine Pickliste erstellt werden soll: Ja legt die gewünschten Karten in eine normale, mit dem Tausch verknüpfte Pickliste, Nein entfernt sie sofort aus dem Bestand. Ohne Business entfernt das Annehmen die Karten sofort aus dem Bestand. Beim Abschließen werden die Karten als über Tausch verkauft zum Tauschwert erfasst. Tausche, die schon gepickt werden, behalten ihre Pickliste. Im Web und in der mobilen App."
+      },
+      "catalogTradeOffers": {
+        "name": "Tauschangebote in Shop-Katalogen",
+        "description": "Fügt Shop-Katalogen den Schalter Tauschangebote annehmen hinzu, damit Kunden auf der Katalogseite neben Reservierungen auch ein Tauschangebot senden können. Angebote landen wie bei Tauschlinks unter Tausch. Geprüft für die Organisation des Katalogs. Im Web und in der mobilen App."
+      },
+      "tradeCounterOffers": {
+        "name": "Gegenangebote bei Tauschen",
+        "description": "Inhaber können am Desktop ein Gegenangebot zu einem Tauschangebot eines angemeldeten Absenders machen. Der Absender nimmt es im Web oder in der App an oder lehnt es ab, und die Annahme schließt den Tausch ab."
+      },
+      "tradeDeclineAlerts": {
+        "name": "Hinweise zu abgelehnten Tauschen",
+        "description": "Angemeldete Absender sehen einen Hinweis in der Glocke, wenn ein Shop ihr Tauschangebot ablehnt. Das Öffnen des Angebots oder Ausblenden entfernt ihn."
+      },
+      "tradeLinksList": {
+        "name": "Liste der Tauschlinks",
+        "description": "Eine Schaltfläche Tauschlinks auf der Tauschseite listet alle aktiven Tauschlinks der Organisation, mit Kopieren, QR-Code und Widerrufen."
+      },
+      "sorterLedControls": {
+        "name": "Steuerung der Sortierer-Beleuchtung",
+        "description": "Ein Schalter unter Einstellungen > Scannen, um ohne den LED-Streifen des Sortierers zu scannen, und eine Taste am Scanner, um die Beleuchtung ein- oder auszuschalten. Wenn der Start die Beleuchtung einschaltet, wird die erste Karte eine halbe Sekunde später zugeführt."
+      },
+      "fullResolutionScanPhotos": {
+        "name": "Scanfotos in voller Auflösung",
+        "description": "Ein Schalter unter Einstellungen > Scannen für Pläne mit Scanfotos in voller Auflösung (pro Plan unter Admin > Tarife festgelegt), der jedes Scanfoto in der vollen Auflösung der Kamera speichert, entlang der Kartenränder ausgeschnitten, statt als 448-px-Quadrat."
+      },
+      "scanImageWatermarkSetting": {
+        "name": "Einstellung für das Wasserzeichen auf Scanfotos",
+        "description": "Ein Schalter unter Einstellungen > Allgemein (Inhaber und Admins), der den Mault-Streifen auf heruntergeladenen Scanfotos abschaltet, in der App und auf öffentlichen Links, sodass das Foto so heruntergeladen wird, wie es gespeichert wurde."
+      },
+      "scanSecondAttempt": {
+        "name": "Bei unsicheren Scans pausieren",
+        "description": "Schalter unter Einstellungen > Scannen, die einen automatischen Sortierer vor dem Sortieren einer nicht erkannten Karte oder eines unsicheren Treffers anhalten, damit die Karte gerade gerückt und erneut gescannt oder trotzdem sortiert werden kann. Browser-Stationen, Pi-Hosts und die mobile App."
+      },
+      "settingsRegroup": {
+        "name": "Neu gruppierte Einstellungen",
+        "description": "Einstellungen auf klarere Seiten aufgeteilt (Darstellung, Organisation, Mitglieder, Öffentliche Seite, Scannen, Sortierer), mit Gruppenüberschriften im Menü und einer Sprungliste auf langen Seiten. Alte Einstellungsadressen leiten auf die neuen Seiten weiter."
       }
     }
   },

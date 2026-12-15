@@ -238,7 +238,7 @@ export const intakeRoute = new Hono<AppEnv>()
     const validExisting =
       typeof collectionGuid === "string" && UUID_PATTERN.test(collectionGuid);
     if (!customerName || validNew === validExisting) {
-      return c.json({ success: false, message: "Invalid intake lot." }, 400);
+      return c.json({ success: false, message: "Invalid intake." }, 400);
     }
     let createdCollection = false;
     const response = await businessQuery(c, async (tx, access, audit) => {
@@ -434,7 +434,7 @@ export const intakeRoute = new Hono<AppEnv>()
       const row = await findIntakeLot(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
       if (row.status !== "open") {
-        return { success: false, message: "This lot is already closed." };
+        return { success: false, message: "This intake is already closed." };
       }
       const runningJob = await findBulkJobForSubject(tx, orgId, row.guid!, INTAKE_LOCKING_BULK_JOB_KINDS);
       if (runningJob) {
@@ -538,7 +538,7 @@ export const intakeRoute = new Hono<AppEnv>()
       const row = await findIntakeLot(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
       if (row.status !== "accepted") {
-        return { success: false, message: "Accept the lot before moving its cards." };
+        return { success: false, message: "Finish the intake before moving its cards." };
       }
       const runningJob = await findBulkJobForSubject(tx, orgId, row.guid!, ["intakeTransfer"]);
       if (runningJob) {
@@ -707,7 +707,7 @@ export const intakeRoute = new Hono<AppEnv>()
       const row = await findIntakeLot(tx, orgId, c.req.param("guid"));
       if (!row) return notFound(INTAKE_LOT_NOT_FOUND_MESSAGE);
       if (row.status !== "open") {
-        return { success: false, message: "This lot is already closed." };
+        return { success: false, message: "This intake is already closed." };
       }
       const runningJob = await findBulkJobForSubject(tx, orgId, row.guid!, INTAKE_LOCKING_BULK_JOB_KINDS);
       if (runningJob) {
@@ -761,6 +761,11 @@ export const intakeRoute = new Hono<AppEnv>()
           collectionGuid: row.collectionGuid!,
           scanIds: deleted.map((d) => d.guid!),
         };
+      } else {
+        await tx
+          .update(collectionCards)
+          .set({ intakeLotId: null, updatedAt: now })
+          .where(lotCardsWhere);
       }
       if (row.ownsCollection) {
         await retireIntakeCollection(tx, orgId, row.collectionId);
@@ -807,7 +812,7 @@ export const intakeRoute = new Hono<AppEnv>()
       if (row.status === "open") {
         return {
           success: false,
-          message: "Accept or cancel the lot before deleting it.",
+          message: "Finish or cancel the intake before deleting it.",
         };
       }
       await tx

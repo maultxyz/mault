@@ -72,7 +72,7 @@
       "heading": "Droits des membres",
       "description": "Ce que les membres peuvent faire. Les propriétaires et les admins peuvent toujours tout faire.",
       "viewCosts": {
-        "label": "Voir les prix de rachat et les coûts",
+        "label": "Voir les offres des entrées de stock et les coûts",
         "description": "Offres, coûts d'achat et marges."
       },
       "acceptIntake": {
@@ -264,7 +264,7 @@
       "finished_other": "Les {{count}} cartes ont maintenant leur coût enregistré et comptent dans le stock."
     },
     "cancelTitle": "Annuler cette entrée de stock",
-    "cancelDescription": "{{name}} garde ses cartes et rien n'est payé.",
+    "cancelDescription": "{{name}} garde ses cartes et rien n'est payé. Les cartes que vous ne retirez pas restent dans la collection comme stock, sans coût.",
     "removeCards_one": "Retirer la {{count}} carte scannée",
     "removeCards_other": "Retirer les {{count}} cartes scannées",
     "removeCardsHint": "Les sort de la collection, puisqu'elles repartent avec le client.",
@@ -369,7 +369,9 @@
     "cards": "Cartes",
     "paid": "Payé ({{method}})",
     "customerSignature": "Signature du client",
-    "staffSignature": "Signature du vendeur"
+    "staffSignature": "Signature du vendeur",
+    "cardsTotal": "Valeur des cartes",
+    "creditBonus": "Bonus d'avoir"
   },
   "orders": {
     "description": "Sortez les cartes des commandes et réservations avec la boîte et la position de chaque carte.",
@@ -448,8 +450,8 @@
       "moreSpots_other": "+{{count}} autres"
     },
     "fulfilTitle": "Terminer cette préparation",
-    "fulfilDescription_one": "Retire {{count}} carte du stock, puisqu'elle part avec la commande.",
-    "fulfilDescription_other": "Retire {{count}} cartes du stock, puisqu'elles partent avec la commande.",
+    "fulfilDescription_one": "Retire {{count}} carte du stock et enregistre la vente.",
+    "fulfilDescription_other": "Retire {{count}} cartes du stock et enregistre les ventes.",
     "fulfilled": "Préparation terminée",
     "reservationPrompt": {
       "title_one": "Ouvrir la réservation ?",
@@ -568,8 +570,8 @@
       "completeHint": "Cochez toutes les cartes d'une préparation pour la terminer.",
       "completeTitle_one": "Terminer {{count}} préparation ?",
       "completeTitle_other": "Terminer {{count}} préparations ?",
-      "completeDescription_one": "Les cartes préparées quittent le stock avec les commandes : {{names}}",
-      "completeDescription_other": "Les cartes préparées quittent le stock avec les commandes : {{names}}",
+      "completeDescription_one": "Retire les cartes préparées du stock et enregistre les ventes : {{names}}",
+      "completeDescription_other": "Retire les cartes préparées du stock et enregistre les ventes : {{names}}",
       "completed_one": "{{count}} préparation terminée",
       "completed_other": "{{count}} préparations terminées",
       "resume_one": "Reprendre la préparation ({{count}} prélèvement)",
@@ -759,7 +761,7 @@
   "reports": {
     "noCostAccess": "Votre rôle ne permet pas de voir les coûts et les marges. Demandez à un propriétaire ou un admin de l'autoriser dans Réglages > Business.",
     "inventory": {
-      "costBasis": "Coût d'achat",
+      "costBasis": "Coût d'achat total",
       "costedCards": "{{percent}} des cartes avec un coût",
       "unrealized": "Marge latente",
       "uncostedNote_one": "{{count}} carte n'a pas de coût d'achat, donc les marges ne comptent que les cartes qui en ont un. Sélectionnez des cartes dans une collection et utilisez Définir les prix pour le compléter.",
@@ -1051,14 +1053,18 @@
     "reservationHoldDays_other": "{{count}} jours",
     "reservationHoldDescription": "Passé ce délai, la réservation expire et la personne suivante dans la file obtient la carte.",
     "reservationsOn": "Accepte les réservations",
+    "tradeOffersOn": "Accepte les offres d'échange",
     "reservationsRequireAccount": "Exiger un compte pour réserver",
     "reservationsRequireAccountDescription": "Seuls les clients connectés peuvent réserver des cartes. Ils reçoivent des mises à jour et voient leurs réservations sur tous leurs appareils.",
     "isKiosk": "Mode borne",
     "isKioskDescription": "Pour une tablette ou un ordinateur dans ta boutique. Les clients réservent en tant qu'invités et ne peuvent pas se connecter. Rien n'est gardé sur l'appareil, donc le client suivant repart de zéro et ne peut ni voir ni annuler les réservations précédentes.",
+    "acceptsTradeOffers": "Accepter les offres d'échange",
+    "acceptsTradeOffersDescription": "Les clients peuvent choisir des cartes de ce catalogue et proposer des cartes ou de l'argent en échange. Tu acceptes ou refuses chaque offre dans Échanges.",
     "editor": {
       "detailsHeading": "Détails",
       "visibilityHeading": "Qui peut le voir",
       "reservationsHeading": "Réservations",
+      "tradeOffersHeading": "Offres d'échange",
       "contentsHeading": "Contenu",
       "notFound": "Ce catalogue n'existe plus."
     },
@@ -1298,7 +1304,7 @@
     },
     "heading": "Prix",
     "market": "Prix du marché",
-    "sell": "Prix affiché",
+    "sell": "Prix de vente",
     "rules": {
       "markup": "Marché {{percent}}",
       "fixed": "Prix fixe",
@@ -1306,7 +1312,7 @@
       "everythingElse": "Règle Tout le reste"
     },
     "editSellPrice": "Modifier le prix de vente",
-    "costLabel": "Payé ({{currency}})",
+    "costLabel": "Coût d'achat ({{currency}})",
     "intakeOfferLabel": "Offre de l'entrée de stock ({{currency}})",
     "noCost": "Non défini"
   },
@@ -1324,15 +1330,16 @@
     "columns": {
       "soldAt": "Vendue le",
       "card": "Carte",
-      "salePrice": "Prix de vente",
+      "salePrice": "Montant de la vente",
       "cost": "Coût",
       "profit": "Bénéfice",
-      "channel": "Canal",
+      "channel": "Vendue via",
       "buy": "Entrée de stock"
     },
     "channels": {
       "pick": "Préparation",
-      "reservation": "Réservation"
+      "reservation": "Réservation",
+      "trade": "Échange"
     },
     "boughtIn": "Depuis l'entrée de stock",
     "profitShort": "Bénéfice {{value}}",
@@ -1614,8 +1621,8 @@
         "margin": "Bénéfice sur le prix d'achat (%)",
         "marginHint": "S'applique seulement aux cartes dont vous avez saisi le prix d'achat.",
         "rounding": "Arrondir les prix",
-        "floorCost": "Prix d'achat",
-        "floorCostHint": "Ce que vous avez payé la carte. Les cartes sans prix d'achat ne sont pas limitées."
+        "floorCost": "Coût d'achat",
+        "floorCostHint": "Ce que vous avez payé la carte. Les cartes sans coût d'achat ne sont pas limitées."
       },
       "fallbackTitle": "Modifier Tout le reste",
       "fallbackDescription": "Cette règle fixe le prix de toute carte qu'aucune autre règle ne couvre.",
@@ -1632,7 +1639,7 @@
     "cardCount": "Cartes vérifiées",
     "changedCount": "Prix modifiés",
     "unmatchedCount": "Cartes sans prix",
-    "listedValue": "Valeur affichée",
+    "listedValue": "Valeur de vente",
     "becomes": "devient",
     "byRule": "Cartes par règle",
     "cards_one": "{{count}} carte",
@@ -1746,7 +1753,7 @@
   },
   "salesChannels": {
     "label": "Canal de vente",
-    "hint": "Où cette commande a été vendue, pour que l'aperçu montre d'où viennent tes ventes.",
+    "hint": "Où les cartes de cette liste de préparation ont été vendues, pour que l'aperçu montre d'où viennent tes ventes.",
     "choose": "Choisir un canal",
     "names": {
       "tcgplayer": "TCGplayer",
@@ -1756,13 +1763,14 @@
       "shopify": "Shopify",
       "inStore": "En boutique",
       "other": "Autre",
-      "notSet": "Non indiqué"
+      "notSet": "Non indiqué",
+      "trade": "Échange"
     },
     "mix": {
       "title": "Canaux de vente",
-      "description": "Cartes vendues ces {{days}} derniers jours, selon le canal de leur liste de préparation.",
+      "description": "Cartes vendues ces {{days}} derniers jours, selon l'endroit où elles ont été vendues.",
       "emptyTitle": "Aucune vente pour l'instant",
-      "emptyDescription": "Termine des listes de préparation pour voir d'où viennent tes ventes.",
+      "emptyDescription": "Termine des listes de préparation, des retraits de réservation ou des échanges pour voir d'où viennent tes ventes.",
       "shareOfSales": "{{percent}} % des ventes",
       "shareOfCards": "{{percent}} % des cartes vendues",
       "orderCount_one": "{{count}} commande",

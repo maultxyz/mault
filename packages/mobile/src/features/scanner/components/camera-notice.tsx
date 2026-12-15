@@ -7,7 +7,15 @@ import { useTheme } from "@/hooks/use-theme";
 import { RADIUS, SPACING } from "@/lib/constants/theme";
 import type { CameraNoticeProps } from "@/lib/interfaces/ui";
 
-export function CameraNotice({ tone, title, description, actionLabel, onAction }: CameraNoticeProps) {
+export function CameraNotice({
+  tone,
+  title,
+  description,
+  actionLabel,
+  onAction,
+  secondaryActionLabel,
+  onSecondaryAction,
+}: CameraNoticeProps) {
   const colors = useTheme();
   const accent = {
     info: { color: colors.info, icon: "info" },
@@ -45,6 +53,9 @@ export function CameraNotice({ tone, title, description, actionLabel, onAction }
           </AppText>
         ) : null}
       </View>
+      {secondaryActionLabel && onSecondaryAction ? (
+        <CameraNoticeAction label={secondaryActionLabel} onPress={onSecondaryAction} />
+      ) : null}
       {actionLabel && onAction ? (
         <CameraNoticeAction label={actionLabel} onPress={onAction} />
       ) : null}

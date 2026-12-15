@@ -5,11 +5,13 @@ import { useTranslation } from "react-i18next";
 import { Alert, FlatList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
+  correctedScanPileCard,
   LANGUAGE_LABELS,
   scanPileAlternativeKey,
   scanPileGroupKey,
   summarizeScanSession,
   swappedScanPileCard,
+  type PlayingCard,
   type ScanPileCard,
 } from "@magic-vault/shared";
 import { CardRow } from "@/components/cards/card-row";
@@ -23,9 +25,11 @@ import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { PageHeader } from "@/components/ui/page-header";
 import { ProgressBar } from "@/components/ui/progress-bar";
+import { Sheet } from "@/components/ui/sheet";
 import { Surface } from "@/components/ui/surface";
 import { useToast } from "@/components/ui/toast-provider";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { CardCorrectionSearch } from "@/features/cards/components/card-correction-search";
 import { gamesQueryOptions } from "@/features/games/api/games";
 import { useScanPile } from "@/features/scanner/api/use-scan-pile";
 import { useScanPileFiling } from "@/features/scanner/api/use-scan-pile-filing";
@@ -33,6 +37,7 @@ import { openCatalogCard } from "@/features/search/lib/open-catalog-card";
 import { usePricing } from "@/hooks/use-pricing";
 import { useTheme } from "@/hooks/use-theme";
 import { NO_STORAGE_LOCATION_OPTION_VALUE } from "@/lib/constants/scan-pile";
+import { BATCH_SCAN_CORRECTION_SHEET_MAX_HEIGHT_RATIO } from "@/lib/constants/scanner";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import { absoluteUrl } from "@/lib/url";
 
@@ -52,7 +57,9 @@ export default function ScanPileScreen() {
   const [selectedScanId, setSelectedScanId] = useState<string | null>(null);
   const choosingGroup =
     filing.groups.find((group) => scanPileGroupKey(group.gameKey, group.lang) === choosingGroupKey) ?? null;
+  const [correctingScanId, setCorrectingScanId] = useState<string | null>(null);
   const selectedCard = pile.cards.find((card) => card.scanId === selectedScanId) ?? null;
+  const correctingCard = pile.cards.find((card) => card.scanId === correctingScanId) ?? null;
   const gameName = (gameKey: string) => games.find((game) => game.key === gameKey)?.name ?? gameKey;
   const languageName = (lang: string) => LANGUAGE_LABELS[lang] ?? lang;
   const priceOfCard = (card: ScanPileCard) =>
@@ -77,6 +84,12 @@ export default function ScanPileScreen() {
       message: t("scanPile.removed", { name: card.card.name }),
       action: { label: t("scanPile.undo"), onPress: () => pile.restore(removed) },
     });
+  };
+
+  const correctCard = (card: ScanPileCard, chosen: PlayingCard) => {
+    setCorrectingScanId(null);
+    pile.replace(card.scanId, correctedScanPileCard(card, chosen));
+    showToast({ message: t("scan.panel.swapped", { name: chosen.name }), tone: "success" });
   };
 
   const swapCard = (card: ScanPileCard, alternativeKey: string) => {
@@ -191,6 +204,7 @@ export default function ScanPileScreen() {
                       .filter(Boolean)
                       .join(" · ")}
                     imageUrl={absoluteUrl(item.card.image?.small ?? item.capturedImageUrl)}
+                    isScanPhoto={!item.card.image?.small}
                     price={price != null ? pricing.format(price) : null}
                     lowConfidence={item.lowConfidenceMatch}
                     onPress={filing.progress ? undefined : () => setSelectedScanId(item.scanId)}
@@ -288,6 +302,15 @@ export default function ScanPileScreen() {
             <View style={{ gap: SPACING.sm }}>
               <Button
                 variant="secondary"
+                icon="search"
+                label={t("scanPile.searchForCard")}
+                onPress={() => {
+                  setSelectedScanId(null);
+                  setCorrectingScanId(selectedCard.scanId);
+                }}
+              />
+              <Button
+                variant="secondary"
                 icon="info"
                 label={t("scanPile.cardDetails")}
                 onPress={() => {
@@ -305,6 +328,23 @@ export default function ScanPileScreen() {
           ) : undefined
         }
       />
+      <Sheet
+        visible={!!correctingCard}
+        onClose={() => setCorrectingScanId(null)}
+        title={t("scanPile.searchForCard")}
+        description={correctingCard?.card.name ?? null}
+        maxHeightRatio={BATCH_SCAN_CORRECTION_SHEET_MAX_HEIGHT_RATIO}
+      >
+        {correctingCard ? (
+          <CardCorrectionSearch
+            key={correctingCard.scanId}
+            scope={{ gameKey: correctingCard.gameKey }}
+            defaultLanguage={correctingCard.lang}
+            initialQuery={correctingCard.card.name}
+            onSelect={(chosen) => correctCard(correctingCard, chosen)}
+          />
+        ) : null}
+      </Sheet>
     </View>
   );
 }

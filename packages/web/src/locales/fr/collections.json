@@ -4,14 +4,14 @@
     "label": "Collection",
     "sessionReleased": "Session libérée",
     "releaseFailed": "Échec de la libération de la session",
-    "monitorLinkCopied": "Lien de partage copié",
+    "monitorLinkCopied": "Lien de consultation copié",
     "monitorLinkCopiedDescription_one": "Toute personne disposant de ce lien peut suivre la session sans se connecter pendant {{count}} jour.",
     "monitorLinkCopiedDescription_other": "Toute personne disposant de ce lien peut suivre la session sans se connecter pendant {{count}} jours.",
     "copyLinkFailed": "Impossible de copier le lien",
     "noCollectionSelected": "Aucune collection sélectionnée",
     "noCollection": "Aucune collection",
     "manageCollections": "Gérer les collections",
-    "copyMonitorLink": "Copier le lien de partage",
+    "copyMonitorLink": "Copier le lien de consultation",
     "giveUpSession": "Abandonner la session",
     "noGamesHint": "Demande à un admin d'ajouter un jeu avant de créer une collection"
   },
@@ -70,7 +70,7 @@
       "live": "En direct",
       "heading": "Aperçu"
     },
-    "shareLink": "Partager le lien de la vue en direct",
+    "shareLink": "Partager un lien de consultation",
     "printControlCard": "Imprimer une carte de contrôle",
     "viewStats": "Statistiques",
     "actions": "Actions pour {{name}}",
@@ -104,7 +104,7 @@
   "deleteCollection": "Supprimer la collection",
   "shareMonitorLink": {
     "trigger": "Partager",
-    "title": "Partager la vue en direct",
+    "title": "Partager un lien de consultation",
     "description": "Toute personne disposant de ce lien peut suivre la session de scan de cette collection sans se connecter. Elle ne peut rien modifier.",
     "revoked": "Tous les liens partagés de cette collection ne fonctionnent plus."
   },

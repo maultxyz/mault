@@ -1,7 +1,7 @@
+import { ScanPhoto } from "@/components/scan-photo";
 import { DynamicDialog } from "@/components/ui/responsive-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useScanImage } from "@/features/cards/api/use-scan-image";
-import { CapturedImageThumb } from "@/features/cards/components/captured-image-thumb";
 import { CardCorrectionSearch } from "@/features/cards/components/card-correction-search";
 import type { ReviewGridCorrectionDialogProps } from "@/lib/interfaces/cards";
 import { useTranslation } from "react-i18next";
@@ -15,7 +15,7 @@ export function ReviewGridCorrectionDialog({
   const { data: capturedImageUrl, isLoading: isCapturedImageLoading } =
     useScanImage(card?.collectionGuid, card?.scanId);
   const capturedImage = capturedImageUrl ? (
-    <CapturedImageThumb
+    <ScanPhoto
       src={capturedImageUrl}
       alt={t("cardPicker.scannedAlt")}
     />

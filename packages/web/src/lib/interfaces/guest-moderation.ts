@@ -15,6 +15,8 @@ export interface GuestReportSubmission {
   report: GuestReportFormValues;
 }
 
+export type GuestModerationMenuProps = GuestModerationActionsProps;
+
 export interface GuestModerationActionsProps {
   target: GuestModerationTarget;
   guestName: string;

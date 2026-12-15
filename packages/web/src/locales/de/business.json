@@ -72,7 +72,7 @@
       "heading": "Rechte für Mitglieder",
       "description": "Was Mitglieder tun dürfen. Inhaber und Admins dürfen immer alles.",
       "viewCosts": {
-        "label": "Ankaufspreise und Kosten sehen",
+        "label": "Angebote im Wareneingang und Kosten sehen",
         "description": "Angebote, Einkaufspreise und Margen."
       },
       "acceptIntake": {
@@ -264,7 +264,7 @@
       "finished_other": "Alle {{count}} Karten haben jetzt ihren Einkaufspreis und zählen zum Bestand."
     },
     "cancelTitle": "Wareneingang abbrechen",
-    "cancelDescription": "{{name}} behält die Karten und es wird nichts ausgezahlt.",
+    "cancelDescription": "{{name}} behält die Karten und es wird nichts ausgezahlt. Karten, die du nicht entfernst, bleiben als Bestand ohne Kosten in der Sammlung.",
     "removeCards_one": "Die {{count}} gescannte Karte entfernen",
     "removeCards_other": "Die {{count}} gescannten Karten entfernen",
     "removeCardsHint": "Nimmt sie aus der Sammlung, weil sie mit dem Kunden wieder gehen.",
@@ -369,7 +369,9 @@
     "cards": "Karten",
     "paid": "Bezahlt ({{method}})",
     "customerSignature": "Unterschrift Kunde",
-    "staffSignature": "Unterschrift Mitarbeiter"
+    "staffSignature": "Unterschrift Mitarbeiter",
+    "cardsTotal": "Kartenwert",
+    "creditBonus": "Guthabenbonus"
   },
   "orders": {
     "description": "Ziehe Karten für Bestellungen und Reservierungen mit Box und Position jeder Karte.",
@@ -448,8 +450,8 @@
       "moreSpots_other": "+{{count}} weitere"
     },
     "fulfilTitle": "Pick abschließen",
-    "fulfilDescription_one": "Entfernt {{count}} Karte aus dem Bestand, weil sie mit der Bestellung rausgeht.",
-    "fulfilDescription_other": "Entfernt {{count}} Karten aus dem Bestand, weil sie mit der Bestellung rausgehen.",
+    "fulfilDescription_one": "Entfernt {{count}} Karte aus dem Bestand und erfasst den Verkauf.",
+    "fulfilDescription_other": "Entfernt {{count}} Karten aus dem Bestand und erfasst die Verkäufe.",
     "fulfilled": "Pick abgeschlossen",
     "reservationPrompt": {
       "title_one": "Reservierung öffnen?",
@@ -568,8 +570,8 @@
       "completeHint": "Hake alle Karten eines Picks ab, um ihn abzuschließen.",
       "completeTitle_one": "{{count}} Pick abschließen?",
       "completeTitle_other": "{{count}} Picks abschließen?",
-      "completeDescription_one": "Die gepickten Karten gehen mit den Bestellungen aus dem Bestand: {{names}}",
-      "completeDescription_other": "Die gepickten Karten gehen mit den Bestellungen aus dem Bestand: {{names}}",
+      "completeDescription_one": "Entfernt die gepickten Karten aus dem Bestand und erfasst die Verkäufe: {{names}}",
+      "completeDescription_other": "Entfernt die gepickten Karten aus dem Bestand und erfasst die Verkäufe: {{names}}",
       "completed_one": "{{count}} Pick abgeschlossen",
       "completed_other": "{{count}} Picks abgeschlossen",
       "resume_one": "Zusammen picken fortsetzen ({{count}} Pick)",
@@ -1051,14 +1053,18 @@
     "reservationHoldDays_other": "{{count}} Tage",
     "reservationHoldDescription": "Danach läuft die Reservierung ab und die nächste Person in der Reihe bekommt die Karte.",
     "reservationsOn": "Nimmt Reservierungen an",
+    "tradeOffersOn": "Nimmt Tauschangebote an",
     "reservationsRequireAccount": "Konto zum Reservieren verlangen",
     "reservationsRequireAccountDescription": "Nur angemeldete Kunden können Karten reservieren. Sie bekommen Updates und sehen ihre Reservierungen auf jedem Gerät.",
     "isKiosk": "Kiosk-Modus",
     "isKioskDescription": "Für ein Tablet oder einen Computer in deinem Laden. Kunden reservieren als Gäste und können sich nicht anmelden. Auf dem Gerät wird nichts gespeichert, also beginnt der nächste Kunde neu und kann frühere Reservierungen weder sehen noch stornieren.",
+    "acceptsTradeOffers": "Tauschangebote annehmen",
+    "acceptsTradeOffersDescription": "Kunden können Karten aus diesem Katalog auswählen und dafür Karten oder Geld anbieten. Du nimmst jedes Angebot unter Tausch an oder lehnst es ab.",
     "editor": {
       "detailsHeading": "Details",
       "visibilityHeading": "Wer ihn sehen kann",
       "reservationsHeading": "Reservierungen",
+      "tradeOffersHeading": "Tauschangebote",
       "contentsHeading": "Inhalt",
       "notFound": "Diesen Katalog gibt es nicht mehr."
     },
@@ -1298,7 +1304,7 @@
     },
     "heading": "Preise",
     "market": "Marktpreis",
-    "sell": "Angebotspreis",
+    "sell": "Verkaufspreis",
     "rules": {
       "markup": "Markt {{percent}}",
       "fixed": "Festpreis",
@@ -1306,7 +1312,7 @@
       "everythingElse": "Regel Alles andere"
     },
     "editSellPrice": "Verkaufspreis bearbeiten",
-    "costLabel": "Bezahlt ({{currency}})",
+    "costLabel": "Einkaufspreis ({{currency}})",
     "intakeOfferLabel": "Angebot im Wareneingang ({{currency}})",
     "noCost": "Nicht festgelegt"
   },
@@ -1324,15 +1330,16 @@
     "columns": {
       "soldAt": "Verkauft",
       "card": "Karte",
-      "salePrice": "Verkaufspreis",
+      "salePrice": "Erlös",
       "cost": "Einkauf",
       "profit": "Gewinn",
-      "channel": "Weg",
+      "channel": "Verkauft über",
       "buy": "Wareneingang"
     },
     "channels": {
       "pick": "Pick",
-      "reservation": "Reservierung"
+      "reservation": "Reservierung",
+      "trade": "Tausch"
     },
     "boughtIn": "Aus Wareneingang",
     "profitShort": "Gewinn {{value}}",
@@ -1632,7 +1639,7 @@
     "cardCount": "Geprüfte Karten",
     "changedCount": "Geänderte Preise",
     "unmatchedCount": "Karten ohne Preis",
-    "listedValue": "Gelisteter Wert",
+    "listedValue": "Verkaufswert",
     "becomes": "wird zu",
     "byRule": "Karten pro Regel",
     "cards_one": "{{count}} Karte",
@@ -1746,7 +1753,7 @@
   },
   "salesChannels": {
     "label": "Verkaufskanal",
-    "hint": "Wo diese Bestellung verkauft wurde, damit die Übersicht zeigen kann, woher deine Verkäufe kommen.",
+    "hint": "Wo die Karten dieser Pickliste verkauft wurden, damit die Übersicht zeigen kann, woher deine Verkäufe kommen.",
     "choose": "Kanal wählen",
     "names": {
       "tcgplayer": "TCGplayer",
@@ -1756,13 +1763,14 @@
       "shopify": "Shopify",
       "inStore": "Im Laden",
       "other": "Sonstiges",
-      "notSet": "Nicht angegeben"
+      "notSet": "Nicht angegeben",
+      "trade": "Tausch"
     },
     "mix": {
       "title": "Verkaufskanäle",
-      "description": "Verkaufte Karten der letzten {{days}} Tage, nach dem Kanal ihrer Pickliste.",
+      "description": "Verkaufte Karten der letzten {{days}} Tage, nach Verkaufsweg.",
       "emptyTitle": "Noch keine Verkäufe",
-      "emptyDescription": "Schließe Picklisten ab, um zu sehen, über welche Kanäle du verkaufst.",
+      "emptyDescription": "Schließe Picklisten, Reservierungsabholungen oder Tausche ab, um zu sehen, über welche Kanäle du verkaufst.",
       "shareOfSales": "{{percent}} % des Umsatzes",
       "shareOfCards": "{{percent}} % der verkauften Karten",
       "orderCount_one": "{{count}} Bestellung",

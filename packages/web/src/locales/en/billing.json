@@ -37,7 +37,8 @@
       "apiAccess": "API access",
       "businessTools": "Buy and sell",
       "reviewAutoCheck": "Review auto-check",
-      "longShareLinks": "Monitor links up to 30 days"
+      "longShareLinks": "View links up to 30 days",
+      "fullResolutionScanPhotos": "Full-resolution scan photos"
     },
     "unlimited": "Unlimited",
     "included": "Included",

@@ -1,6 +1,4 @@
 {
-  "subtitle": "Event rules apply to every game. Card rules apply to {{game}}, the game of your active collection.",
-  "subtitleNoGame": "Event rules apply to every game. Pick an active collection to add card rules.",
   "triggers": {
     "card": "Scanned card",
     "event": "Scanner event"

@@ -1,5 +1,6 @@
 import type { LedRuleColor, LedRuleEvent, LedRuleFormValues, LedRuleStep, PlayingCard } from "@magic-vault/shared";
 import type { Control } from "react-hook-form";
+import type { useLedRulesSettings } from "@/features/led-rules/api/use-led-rules-settings";
 
 export interface LedRulePlayer {
   flashForCard: (card: PlayingCard) => void;
@@ -36,4 +37,10 @@ export interface LedStepChipsProps {
   canAddStep: boolean;
   onSelect: (index: number) => void;
   onAdd: () => void;
+}
+
+export type LedRulesSettings = ReturnType<typeof useLedRulesSettings>;
+
+export interface LedRulesSettingsSectionsProps {
+  settings: LedRulesSettings;
 }

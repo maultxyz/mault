@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { DynamicPopover } from "@/components/ui/responsive-popover";
 import { usePendingTradeOffers } from "@/features/trade-offers/api/trade-offers";
+import { useDeclinedTradeOfferAlerts } from "@/features/trade-offers/api/use-outgoing-trade-offers";
+import { DeclinedTradeOfferTraySection } from "@/features/trade-offers/components/declined-trade-offer-tray-section";
 import { useMyCardReservationAlerts } from "@/features/card-reservations/api/use-my-card-reservations";
 import { MyCardReservationTraySection } from "@/features/card-reservations/components/my-card-reservation-tray-section";
 import { useReservationRequestsToPull } from "@/features/card-reservations/api/use-reservation-requests-to-pull";
@@ -71,12 +73,14 @@ export function AlertTrayTrigger({
   const { trayAlerts } = useAppAlertsContext();
   const tradeOffers = usePendingTradeOffers();
   const reservationAlerts = useMyCardReservationAlerts();
+  const declinedTradeOffers = useDeclinedTradeOfferAlerts();
   const reservationRequestsToPull = useReservationRequestsToPull();
   const trayItemCount =
     trayAlerts.length +
     tradeOffers.length +
     reservationRequestsToPull.length +
-    reservationAlerts.length;
+    reservationAlerts.length +
+    declinedTradeOffers.length;
   const [isTrayOpen, setIsTrayOpen] = useState(false);
   const { refresh, isRefreshing } = useAlertTrayRefresh();
   const [refreshStatus, setRefreshStatus] = useState("");
@@ -155,6 +159,10 @@ export function AlertTrayTrigger({
       )}
       <ReservationRequestsTraySection
         groups={reservationRequestsToPull}
+        onNavigate={() => setIsTrayOpen(false)}
+      />
+      <DeclinedTradeOfferTraySection
+        offers={declinedTradeOffers}
         onNavigate={() => setIsTrayOpen(false)}
       />
       <MyCardReservationTraySection

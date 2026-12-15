@@ -1,3 +1,4 @@
+import { ScanPhoto } from "@/components/scan-photo";
 import { useDevice } from "@/features/calibration/api/use-device";
 import { StaleDeviceDialog } from "@/components/stale-device-dialog";
 import {
@@ -25,6 +26,7 @@ import {
 } from "@/features/scanner/api/use-pi-scan-mode";
 import { piScanStatusText } from "@/features/scanner/lib/pi-scan-status";
 import { useDesktopScannerControls } from "@/features/scanner/api/use-desktop-scanner-controls";
+import { useFoilLightingCheck } from "@/features/scanner/api/use-foil-lighting-check";
 import { useFoilNudgeCheck } from "@/features/scanner/api/use-foil-nudge-check";
 import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import { useDocumentScanArchive } from "@/features/scanner/api/use-document-scan-archive";
@@ -58,6 +60,8 @@ import { cn } from "@/lib/utils";
 import type {
   CardScannerComponentProps,
   ScannerOverlayProps,
+  ScanSecondAttemptHoldControls,
+  SorterLedToggle,
 } from "@/lib/interfaces/scanner";
 import {
   consecutiveUnmatchedScansAfter,
@@ -92,6 +96,7 @@ import {
 import { isWebBluetoothSupported } from "@/lib/web-bluetooth";
 import { PausedTabHiddenToastBody } from "@/features/scanner/components/paused-tab-hidden-toast-body";
 import { useCameraTorch } from "@/features/scanner/api/use-camera-torch";
+import { useSorterLedControl } from "@/features/scanner/api/use-sorter-led-control";
 
 export function CardScanner({
   className,
@@ -272,6 +277,7 @@ export function CardScanner({
     ),
   );
   const checkFoilByNudge = useFoilNudgeCheck();
+  const checkFoilByLighting = useFoilLightingCheck();
   const archiveDocumentScan = useDocumentScanArchive();
   const {
     status,
@@ -289,6 +295,8 @@ export function CardScanner({
     handleResume,
     handleRetryError,
     handleStopCamera,
+    secondAttemptHold: browserSecondAttemptHold,
+    resolveSecondAttempt,
     cameras,
     selectedCameraId,
     selectCamera,
@@ -372,10 +380,13 @@ export function CardScanner({
     rotated: previewRotated,
     onControlCode: (command) => void applyControlCode(command),
     checkFoilByNudge: isRemoveModeActive ? undefined : checkFoilByNudge,
+    checkFoilByLighting: isRemoveModeActive ? undefined : checkFoilByLighting,
     autoCapture: handScanActive,
     skipDuplicateCheck: isRemoveModeActive,
+    pausesForSecondAttempt: isReady && !handScanActive && !scansIntoPile,
   });
   const torch = useCameraTorch(videoRef, isBrowserCameraActive);
+  const ledControl = useSorterLedControl();
   const isCameraActive = piRemote ? piScan.cameraReady : isBrowserCameraActive;
   const piScanLive =
     piScan.state.phase === "running" || piScan.state.phase === "paused";
@@ -386,6 +397,12 @@ export function CardScanner({
     : piRemote && piScan.cameraReady
       ? "paused"
       : status;
+  const piScanLedsOn = piScan.state.ledsOn;
+  const ledToggle: SorterLedToggle | null = piScan.cameraReady
+    ? piScanLive && piScanLedsOn !== undefined
+      ? { isOn: piScanLedsOn, toggle: () => piScan.setLedsOn(!piScanLedsOn) }
+      : null
+    : ledControl.toggle;
   const allowDuplicates = piScanLive
     ? (piScan.state.allowDuplicates ?? true)
     : browserAllowDuplicates;
@@ -846,7 +863,10 @@ export function CardScanner({
       return;
     }
     handleResume();
-    if (autoFeed) void handleFeed();
+    if (!autoFeed) return;
+    await ledControl.lightBeforeFirstFeed();
+    if (isFeedHalted()) return;
+    void handleFeed();
   }, [
     piRemote,
     piScan.cameraReady,
@@ -858,6 +878,8 @@ export function CardScanner({
     handleResume,
     handleFeed,
     autoFeed,
+    ledControl,
+    isFeedHalted,
   ]);
 
   useDesktopScannerControls({
@@ -981,6 +1003,7 @@ export function CardScanner({
       }
       isResettingSorter={isResettingSorter}
       onAutoFeedChange={changeAutoFeed}
+      ledToggle={ledToggle}
     />
   );
 
@@ -1056,6 +1079,21 @@ export function CardScanner({
     </>
   );
 
+  const piSecondAttemptHold = piScanLive ? piScan.state.secondAttemptHold : null;
+  const secondAttemptHold: ScanSecondAttemptHoldControls | null = piSecondAttemptHold
+    ? {
+        ...piSecondAttemptHold,
+        onTryAgain: () => void piScan.resume({ secondAttempt: "tryAgain" }),
+        onSortAnyway: () => void piScan.resume({ secondAttempt: "sortAnyway" }),
+      }
+    : browserSecondAttemptHold
+      ? {
+          ...browserSecondAttemptHold,
+          onTryAgain: () => resolveSecondAttempt("tryAgain"),
+          onSortAnyway: () => resolveSecondAttempt("sortAnyway"),
+        }
+      : null;
+
   if (renderChrome) {
     return (
       <div
@@ -1088,6 +1126,7 @@ export function CardScanner({
         <CameraConnectingOverlay />
         {renderChrome({
           status: displayStatus,
+          secondAttemptHold,
           errorMessage,
           isCameraActive,
           isConnected: isConnected || piScanLive,
@@ -1143,6 +1182,7 @@ export function CardScanner({
           handScanBins,
           onHandScanBinsChange: setHandScanBins,
           torch,
+          leds: ledToggle,
         })}
         {dialogs}
       </div>
@@ -1153,6 +1193,7 @@ export function CardScanner({
   const attentionFix = attention ? STATION_ATTENTION_FIXES[attention.kind] : null;
   const overlayProps: ScannerOverlayProps = {
     status: displayStatus,
+    secondAttemptHold,
     pauseReason: attention ? attentionLabel(attention) : undefined,
     pauseFix:
       attention?.kind === "jam"
@@ -1275,10 +1316,11 @@ export function CardScanner({
                 side="right"
                 className="max-w-none overflow-hidden rounded-xl bg-popover p-0 text-popover-foreground shadow-popover ring-1 ring-border"
               >
-                <img
+                <ScanPhoto
                   src={debugImageUrl}
                   alt={t("cardScanner.lastSearchImageAlt")}
-                  className="w-48 aspect-[2.5/3.5] object-fill"
+                  loading="eager"
+                  className="w-48"
                 />
               </TooltipContent>
             </Tooltip>

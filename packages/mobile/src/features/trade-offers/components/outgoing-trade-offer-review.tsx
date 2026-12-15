@@ -1,12 +1,22 @@
 import {
   DEFAULT_PRICE_SOURCE,
   TRADE_OFFER_YOU_OFFERED_TITLE_KEYS,
+  isTradeOfferCountered,
+  type TradeOfferCounterAnswer,
   tradeOfferOfferKind,
   tradeOfferOfferedCardCount,
 } from "@magic-vault/shared";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useWindowDimensions, View } from "react-native";
+import { AccessibilityInfo, Alert, useWindowDimensions, View } from "react-native";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
+import {
+  answerTradeOfferCounter,
+  markOutgoingTradeOfferDeclinesSeen,
+} from "@/features/trade-offers/api/outgoing-trade-offers";
+import { OutgoingTradeOfferCounter } from "@/features/trade-offers/components/outgoing-trade-offer-counter";
 import { AppText } from "@/components/ui/app-text";
 import { Pill } from "@/components/ui/pill";
 import { PinnedActionsLayout } from "@/components/ui/pinned-actions-layout";
@@ -17,6 +27,7 @@ import { TradeOfferOfferedCash } from "@/features/trade-offers/components/trade-
 import { TradeOfferReviewSide } from "@/features/trade-offers/components/trade-offer-review-side";
 import { SPACING } from "@/lib/constants/theme";
 import {
+  OUTGOING_TRADE_OFFERS_QUERY_KEY,
   TRADE_OFFER_STATUS_TONES,
   TRADE_OFFER_TWO_COLUMN_MIN_WINDOW_WIDTH,
 } from "@/lib/constants/trade-offers";
@@ -24,6 +35,43 @@ import type { OutgoingTradeOfferReviewProps, TradeOfferSide } from "@/lib/interf
 
 export function OutgoingTradeOfferReview({ offer }: OutgoingTradeOfferReviewProps) {
   const { t, i18n } = useTranslation();
+  const queryClient = useQueryClient();
+  const { mutate: markDeclinesSeen } = useMutation({
+    mutationFn: markOutgoingTradeOfferDeclinesSeen,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [OUTGOING_TRADE_OFFERS_QUERY_KEY] }),
+  });
+  useEffect(() => {
+    if (offer.hasUnseenDecline) markDeclinesSeen([offer.guid]);
+  }, [offer.guid, offer.hasUnseenDecline, markDeclinesSeen]);
+  const counter = isTradeOfferCountered(offer) ? (offer.counter ?? null) : null;
+  const shopName = offer.sentToName ?? t("tradeOffers.sent.unknownRecipient");
+  const answer = useMutation({
+    mutationFn: (choice: TradeOfferCounterAnswer) => answerTradeOfferCounter(offer.guid, choice),
+    onSuccess: (_result, choice) => {
+      AccessibilityInfo.announceForAccessibility(
+        t(choice === "accept" ? "tradeOffers.sent.counter.accepted" : "tradeOffers.sent.counter.declined"),
+      );
+      return queryClient.invalidateQueries({ queryKey: [OUTGOING_TRADE_OFFERS_QUERY_KEY] });
+    },
+  });
+  const confirmAnswer = (choice: TradeOfferCounterAnswer) =>
+    Alert.alert(
+      t(choice === "accept" ? "tradeOffers.sent.counter.acceptTitle" : "tradeOffers.sent.counter.declineTitle"),
+      t(
+        choice === "accept"
+          ? "tradeOffers.sent.counter.acceptDescription"
+          : "tradeOffers.sent.counter.declineDescription",
+        { name: shopName },
+      ),
+      [
+        { text: t("tradeOffers.cancel"), style: "cancel" },
+        {
+          text: t(choice === "accept" ? "tradeOffers.sent.counter.accept" : "tradeOffers.sent.counter.decline"),
+          style: choice === "decline" ? "destructive" : "default",
+          onPress: () => answer.mutate(choice),
+        },
+      ],
+    );
   const { width } = useWindowDimensions();
   const showsTwoColumns = width >= TRADE_OFFER_TWO_COLUMN_MIN_WINDOW_WIDTH;
   const [visibleSide, setVisibleSide] = useState<TradeOfferSide>("wanted");
@@ -54,14 +102,46 @@ export function OutgoingTradeOfferReview({ offer }: OutgoingTradeOfferReviewProp
   );
 
   return (
-    <PinnedActionsLayout>
-      <Pill label={t(`tradeOffers.sent.status.${offer.status}`)} tone={TRADE_OFFER_STATUS_TONES[offer.status]} />
+    <PinnedActionsLayout
+      actionsDirection="row"
+      actions={
+        counter ? (
+          <>
+            <Button
+              style={{ flex: 1 }}
+              variant="secondary"
+              label={t("tradeOffers.sent.counter.decline")}
+              loading={answer.isPending && answer.variables === "decline"}
+              disabled={answer.isPending}
+              onPress={() => confirmAnswer("decline")}
+            />
+            <Button
+              style={{ flex: 1 }}
+              label={t("tradeOffers.sent.counter.accept")}
+              loading={answer.isPending && answer.variables === "accept"}
+              disabled={answer.isPending}
+              onPress={() => confirmAnswer("accept")}
+            />
+          </>
+        ) : undefined
+      }
+    >
+      {answer.isError ? (
+        <Callout tone="destructive" title={t("tradeOffers.sent.counter.failed")} error={answer.error} />
+      ) : null}
+      {counter ? <OutgoingTradeOfferCounter offer={offer} counter={counter} /> : null}
+      <Pill
+        label={counter ? t("tradeOffers.sent.counter.status") : t(`tradeOffers.sent.status.${offer.status}`)}
+        tone={counter ? "info" : TRADE_OFFER_STATUS_TONES[offer.status]}
+      />
       <AppText size="sm" tone="secondary">
         {[
           t("tradeOffers.sent.detailDescription", { date: formatDate(offer.createdAt) }),
           offer.respondedAt
             ? t("tradeOffers.sent.answeredOn", { date: formatDate(offer.respondedAt) })
-            : t("tradeOffers.sent.waitingHint"),
+            : counter
+              ? t("tradeOffers.sent.counter.waitingOnYou")
+              : t("tradeOffers.sent.waitingHint"),
         ].join("\n")}
       </AppText>
       <View style={{ gap: SPACING.sm }}>

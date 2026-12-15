@@ -15,6 +15,7 @@ export function CardRow({
   subtitle,
   imageUrl,
   placeholderUrl,
+  isScanPhoto,
   quantity,
   price,
   foilPrice,
@@ -59,7 +60,7 @@ export function CardRow({
       })}
     >
       {checked !== undefined ? <CheckboxIndicator checked={checked} /> : null}
-      <CardThumbnail imageUrl={imageUrl} placeholderUrl={placeholderUrl} />
+      <CardThumbnail imageUrl={imageUrl} placeholderUrl={placeholderUrl} isScanPhoto={isScanPhoto} />
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
         <AppText weight="medium" numberOfLines={1}>
           {name}

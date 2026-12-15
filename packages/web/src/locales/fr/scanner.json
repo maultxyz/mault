@@ -37,6 +37,12 @@
     "hide": "Masquer jusqu'à votre retour dans Mault",
     "showSorter": "Afficher {{name}}"
   },
+  "secondAttempt": {
+    "unidentified": "Cette carte n'a pas été identifiée. Redressez-la dans le module 1 et réessayez, ou triez-la quand même.",
+    "ambiguous": "Correspondance incertaine : {{name}}. Redressez la carte dans le module 1 et réessayez, ou triez-la quand même.",
+    "tryAgain": "Réessayer",
+    "sortAnyway": "Trier quand même"
+  },
   "piScan": {
     "preview": "Vue en direct de la trieuse",
     "starting": "Démarrage du scan sur le Pi",
@@ -370,6 +376,8 @@
     "startTooltip": "Alimenter la première carte et démarrer le scan",
     "autoFeedOnTooltip": "Alimentation auto activée, la prochaine carte est alimentée automatiquement après chaque scan",
     "autoFeedOffTooltip": "Alimentation auto désactivée, alimenter chaque carte manuellement",
+    "ledsOnTooltip": "Éclairage du trieur allumé, cliquez pour l'éteindre",
+    "ledsOffTooltip": "Éclairage du trieur éteint, cliquez pour l'allumer",
     "clearDeviceTooltip": "Vider l'appareil (ouvre toutes les trappes inférieures)",
     "retractCardTooltip": "Retirer la carte (fait tourner l'alimentation à l'envers)",
     "stopPiScan": "Arrêter le tri et libérer le trieur",
@@ -1085,6 +1093,7 @@
     "scanningInto": "Scan dans {{name}}",
     "collection": "Collection",
     "options": "Options de scan",
+    "sorterLeds": "Éclairage du trieur",
     "autoFeed": "Alimentation auto",
     "autoFeedDescription": "Charger la carte suivante dès qu'une carte est triée",
     "allowDuplicates": "Autoriser les doublons",
@@ -1552,6 +1561,7 @@
   "scanPile": {
     "title": "Pile",
     "cardDetails": "Détails de la carte",
+    "searchForCard": "Rechercher la bonne carte",
     "chip": "Pile {{game}}",
     "barCards_one": "Pile : {{count}} carte",
     "barCards_other": "Pile : {{count}} cartes",

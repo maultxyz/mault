@@ -34,6 +34,7 @@ export const PLAN_FEATURE_KEYS = [
   "businessTools",
   "reviewAutoCheck",
   "longShareLinks",
+  "fullResolutionScanPhotos",
 ] as const;
 
 export const PLAN_LIMIT_KEYS = [
@@ -51,6 +52,7 @@ export const PLAN_KEY_RELEASE_FLAGS: PlanKeyReleaseFlags = {
   ledRules: "ledRules",
   orderSort: "orderSort",
   organizations: "organizationMembershipLimit",
+  fullResolutionScanPhotos: "fullResolutionScanPhotos",
 };
 
 export const PLAN_LIMIT_MAX = 1_000_000;

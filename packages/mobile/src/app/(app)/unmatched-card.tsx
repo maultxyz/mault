@@ -1,10 +1,10 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, View } from "react-native";
 import type { PlayingCard } from "@magic-vault/shared";
+import { ScanPhoto } from "@/components/cards/scan-photo";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -142,10 +142,8 @@ export default function UnmatchedCardScreen() {
               }}
             >
               {imageUrl ? (
-                <Image
-                  source={{ uri: imageUrl }}
-                  style={{ flex: 1 }}
-                  contentFit="fill"
+                <ScanPhoto
+                  imageUrl={imageUrl}
                   accessibilityLabel={showsBackSide ? t("cardDetail.capturedBackSideAlt") : t("cardDetail.capturedScan")}
                 />
               ) : (
@@ -171,7 +169,7 @@ export default function UnmatchedCardScreen() {
             </AppText>
             <CardCorrectionSearch
               key={scanId}
-              collectionGuid={guid}
+              scope={{ collectionGuid: guid }}
               initialQuery=""
               disabled={isBusy}
               onSelect={(card) => identify.mutate(card)}

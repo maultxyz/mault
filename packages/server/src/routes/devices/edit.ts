@@ -18,7 +18,7 @@ import {
   requireOrg,
   type AppEnv,
 } from "../../middleware/auth";
-import { isSorterLedsEnabledFor, toDevice, withSorterLedFields } from "./shared";
+import { loadDeviceFieldFlags, toDevice, withFlaggedDeviceFields } from "./shared";
 
 export const editDeviceRoute = new Hono<AppEnv>().put(
   "/:guid",
@@ -37,6 +37,7 @@ export const editDeviceRoute = new Hono<AppEnv>().put(
         offsetY: number;
       } | null;
       captureSettleDelayMs?: number | null;
+      captureStillCardTimeoutMs?: number | null;
       matchesNeeded?: number | null;
       feederStopPulse?: number | null;
       checkBothOrientations?: boolean | null;
@@ -49,9 +50,9 @@ export const editDeviceRoute = new Hono<AppEnv>().put(
       testOnConnect?: boolean;
       ledBrightness?: number;
     }>();
-    const isSorterLedsEnabled = await isSorterLedsEnabledFor(c);
+    const deviceFieldFlags = await loadDeviceFieldFlags(c);
     const ledBrightness =
-      isSorterLedsEnabled && Number.isFinite(body.ledBrightness)
+      deviceFieldFlags.isSorterLedsEnabled && Number.isFinite(body.ledBrightness)
         ? clampSorterLedBrightness(body.ledBrightness!)
         : null;
     if (
@@ -117,6 +118,13 @@ export const editDeviceRoute = new Hono<AppEnv>().put(
           "captureSettleDelayMs" in body
             ? (body.captureSettleDelayMs ?? null)
             : device.captureSettleDelayMs,
+        captureStillCardTimeoutMs:
+          deviceFieldFlags.isCaptureStillCardTimeoutEnabled &&
+          "captureStillCardTimeoutMs" in body
+            ? Number.isFinite(body.captureStillCardTimeoutMs)
+              ? Math.max(0, Math.round(body.captureStillCardTimeoutMs!))
+              : null
+            : device.captureStillCardTimeoutMs,
         matchesNeeded:
           "matchesNeeded" in body
             ? (body.matchesNeeded ?? null)
@@ -207,9 +215,9 @@ export const editDeviceRoute = new Hono<AppEnv>().put(
       return {
         success: true,
         message: "Saved device.",
-        data: withSorterLedFields(
+        data: withFlaggedDeviceFields(
           toDevice({ ...device, ...merged, updatedAt }),
-          isSorterLedsEnabled,
+          deviceFieldFlags,
         ),
       };
     });

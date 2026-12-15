@@ -65,7 +65,7 @@
     "catalogCardRemovedTitle": "Card no longer in the catalog",
     "catalogCardRemovedDescription": "The card this copy was matched to, {{name}}, was removed from the card database because its data was incorrect. Search for the correct printing so its price and details stay up to date.",
     "catalogCardRemovedAction": "Find the correct card",
-    "pricePaidSaveFailed": "Couldn't save the price paid.",
+    "pricePaidSaveFailed": "Couldn't save the cost.",
     "markCorrect": "Mark as correct",
     "markCorrectTitle": "Confirm this match is right. The card stays the same and is no longer flagged for review.",
     "backToList": "Back to card list",
@@ -421,6 +421,15 @@
     "copied": "Card JSON copied.",
     "copyFailed": "Couldn't copy the card JSON.",
     "foilDetection": "Foil detection",
+    "foilLighting": "Lighting check",
+    "foilLightingValue": "{{score}} colour shift between the LED halves, {{changedShare}}% of the card changed",
+    "foilLightingDecision": "Finish decided by",
+    "foilLightingDecisionValue": {
+      "printedStar": "Foil, from the printed star",
+      "printedDot": "Not foil, from the printed dot",
+      "lighting": "The lighting colour shift",
+      "uncertain": "Unsure, marked for review"
+    },
     "foilDetected": "Foil ({{method}} {{score}})",
     "foilNotDetected": "Not foil ({{method}} {{score}})",
     "printingMarks": "Printing marks",
@@ -451,7 +460,8 @@
     "noStampDetected": "No stamp found",
     "foilMethod": {
       "rainbow": "rainbow score",
-      "nudge": "nudge change"
+      "nudge": "nudge change",
+      "lighting": "lighting colour shift"
     }
   },
   "cardContextMenu": {
@@ -807,6 +817,9 @@
     "referenceImage": "Reference image",
     "backToCards": "Back to cards",
     "tradeHint": "Tap + on a card or open it to add it to your trade offer",
+    "catalogModeLabel": "What do you want to do?",
+    "catalogModeReserve": "Reserve cards",
+    "catalogModeTrade": "Make a trade offer",
     "shopPrice": "Price",
     "logIn": "Log in",
     "myTradeOffers": "My trade offers",
@@ -857,9 +870,7 @@
     "quickAdd": "Add {{name}} to trade offer",
     "quickRemove": "Remove {{name}} from trade offer",
     "wantedLimit": "A trade offer can ask for up to {{max}} cards.",
-    "pageDescription": "Pick cards you want from {{source}}, add cards or cash you'll give in return (or nothing), and send it. The owner accepts or declines.",
-    "detailsTitle": "Your details",
-    "detailsDescription": "So the owner knows who you are and how to reach you.",
+    "pageDescription": "Pick the cards you want from {{source}}, add what you'll give in return, then send it. The owner accepts or declines.",
     "getTitle_one": "You get ({{count}})",
     "getTitle_other": "You get ({{count}})",
     "getDescription": "Cards from {{source}}",
@@ -870,8 +881,7 @@
     "giveTitle_other": "You give ({{count}})",
     "giveDescription": "Your cards from any game, cash, or both",
     "cashLabel": "Cash in {{currency}} (optional)",
-    "cashHint": "Offer cash with your cards or on its own. Leave both empty to offer nothing in return.",
-    "giveEmpty": "Search above and add the cards you're offering.",
+    "cashHint": "On its own or with your cards.",
     "summary": "Cards you get: {{get}} · Cards you give: {{give}}",
     "summaryWithCash": "Cards you get: {{get}} · Cards you give: {{give}} · Cash: {{cash}}",
     "summaryNothing": "Cards you get: {{get}} · Nothing in return",
@@ -885,14 +895,58 @@
       "signedInHint": "Offers you send show up under Trades > Sent in your account.",
       "logInRequiredHint": "This shop asks you to log in before you send a trade offer.",
       "sentLogInPrompt": "Log in to get updates on your offer and see it on any device."
-    }
+    },
+    "sendTitle": "Send your offer",
+    "sendDescription": "So {{source}} knows who you are and how to reach you.",
+    "nothingInReturn": {
+      "title": "Send without giving anything?",
+      "description_one": "You're asking {{source}} for {{count}} card and offering nothing in return. Offers with cards or cash are more likely to be accepted.",
+      "description_other": "You're asking {{source}} for {{count}} cards and offering nothing in return. Offers with cards or cash are more likely to be accepted.",
+      "confirm": "Send anyway",
+      "cancel": "Add something"
+    },
+    "addCard": {
+      "title": "Add a card to your offer",
+      "description": "Search by name, then pick the card to see all its printings.",
+      "prompt": "Type at least {{count}} letters of the card name.",
+      "printings_one": "{{count}} printing",
+      "printings_other": "{{count}} printings",
+      "choosePrinting": "Choose {{name}}, {{printing}}",
+      "back": "Back to results",
+      "quantity": "Quantity",
+      "add": "Add to offer",
+      "cancel": "Cancel",
+      "showMore": "Show more results",
+      "limitReached": "You can offer up to {{max}} different cards.",
+      "setLabel": "Set",
+      "allSets_one": "All sets ({{count}})",
+      "allSets_other": "All sets ({{count}})",
+      "setOption": "{{name}} ({{code}})",
+      "chooseCard_one": "{{name}}, {{count}} printing",
+      "chooseCard_other": "{{name}}, {{count}} printings",
+      "printingsDescription_one": "{{count}} printing. Pick the one you have, then set how many and their condition.",
+      "printingsDescription_other": "{{count}} printings. Pick the one you have, then set how many and their condition.",
+      "choosePrintingHint": "Pick a printing on the left.",
+      "showMorePrintings": "Show more printings"
+    },
+    "giveCards": {
+      "title": "Give cards",
+      "description": "Search for a card and pick the exact printing you have.",
+      "pick": "Pick a card",
+      "pickAnother": "Pick another card"
+    },
+    "giveCash": {
+      "title": "Give cash ({{currency}})"
+    },
+    "giveOr": "or",
+    "giveAnd": "and"
   },
   "shareCardLink": {
     "action": "Copy share link",
     "copied": "Share link copied. Anyone with it can see this card.",
     "copyFailed": "Couldn't copy a share link for this card.",
     "sharedPage": {
-      "readOnly": "Shared card · Read-only view",
+      "readOnly": "Shared card · View only",
       "invalidTitle": "This link doesn't work anymore",
       "invalidDescription": "It may have been revoked, or the card was removed. Ask the person who shared it for a new link."
     }
@@ -1093,9 +1147,9 @@
   },
   "lookingFor": {
     "heading": "Looking for",
-    "description_one": "{{count}} card this collector wants most.",
-    "description_other": "{{count}} cards this collector wants most.",
-    "offerHint": "Cards this collector wants most. Add any you can offer.",
+    "description_one": "{{count}} card they're looking for most.",
+    "description_other": "{{count}} cards they're looking for most.",
+    "offerHint": "Cards they're looking for most. Add any you can offer.",
     "inOffer": "In your offer",
     "cardsTab": "Cards",
     "tabsLabel": "Cards and looking for list"

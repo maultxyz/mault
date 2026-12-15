@@ -6,9 +6,11 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-g
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ScanPhoto } from "@/components/cards/scan-photo";
 import { IconButton } from "@/components/ui/icon-button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { CARD_IMAGE_VIEWER_DOUBLE_TAP_SCALE, CARD_IMAGE_VIEWER_MAX_SCALE } from "@/lib/constants/cards";
+import { CARD_ASPECT_RATIO } from "@/lib/constants/collections";
 import { SPACING } from "@/lib/constants/theme";
 import type { CardImageViewerProps } from "@/lib/interfaces/cards";
 
@@ -23,6 +25,9 @@ export function CardImageViewer({ visible, images, initialIndex = 0, onClose }: 
   const savedTranslateX = useSharedValue(0);
   const savedTranslateY = useSharedValue(0);
   const shown = images[Math.min(index, images.length - 1)];
+  const [imageArea, setImageArea] = useState({ width: 0, height: 0 });
+  const scanPhotoWidth = Math.min(imageArea.width, imageArea.height * CARD_ASPECT_RATIO);
+  const scanPhotoSize = { width: scanPhotoWidth, height: scanPhotoWidth / CARD_ASPECT_RATIO };
 
   const resetZoom = () => {
     scale.value = withTiming(1);
@@ -111,17 +116,29 @@ export function CardImageViewer({ visible, images, initialIndex = 0, onClose }: 
               imageStyle,
             ]}
           >
-            {shown?.imageUrl ? (
-              <Image
-                key={shown.imageUrl}
-                source={{ uri: shown.imageUrl }}
-                placeholder={shown.placeholderUrl ? { uri: shown.placeholderUrl } : undefined}
-                placeholderContentFit="contain"
-                contentFit="contain"
-                accessibilityLabel={shown.accessibilityLabel}
-                style={{ flex: 1 }}
-              />
-            ) : null}
+            <View
+              style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
+              onLayout={(event) => setImageArea(event.nativeEvent.layout)}
+            >
+              {shown?.imageUrl && shown.isScanPhoto ? (
+                <ScanPhoto
+                  key={shown.imageUrl}
+                  imageUrl={shown.imageUrl}
+                  accessibilityLabel={shown.accessibilityLabel}
+                  style={scanPhotoSize}
+                />
+              ) : shown?.imageUrl ? (
+                <Image
+                  key={shown.imageUrl}
+                  source={{ uri: shown.imageUrl }}
+                  placeholder={shown.placeholderUrl ? { uri: shown.placeholderUrl } : undefined}
+                  placeholderContentFit="contain"
+                  contentFit="contain"
+                  accessibilityLabel={shown.accessibilityLabel}
+                  style={{ alignSelf: "stretch", flex: 1 }}
+                />
+              ) : null}
+            </View>
           </Animated.View>
         </GestureDetector>
         <View

@@ -5,6 +5,7 @@ import {
   DEFAULT_BUYLIST_CONFIG,
   INTAKE_PAYOUT_METHODS,
   intakeAcceptSchema,
+  intakeAcceptTotalOverride,
   type IntakeAcceptFormValues,
   type IntakePayoutMethod,
 } from "@magic-vault/shared";
@@ -72,7 +73,11 @@ export default function FinishBuyScreen() {
     mutationFn: (values: IntakeAcceptFormValues) =>
       acceptIntakeLot(guid, {
         payoutMethod: isCustomerBuy ? values.payoutMethod : "cash",
-        totalOverride: values.totalOverride,
+        totalOverride: intakeAcceptTotalOverride({
+          isOpenedProduct,
+          totalPaid: values.totalOverride,
+          offeredTotal: lot?.cashOffer ?? null,
+        }),
       }),
     onSuccess: (result) => {
       if (!result?.queuedJob && lot?.ownsCollection) {

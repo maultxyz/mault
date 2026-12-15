@@ -136,7 +136,7 @@ export function useRaspberryPiScan(hostGuid: string) {
           ? await updateRaspberryPiScanSettings(hostGuid, request.body)
           : request.kind === "stop"
             ? await stopRaspberryPiScan(hostGuid)
-            : await runRaspberryPiScanAction(hostGuid, request.action);
+            : await runRaspberryPiScanAction(hostGuid, request.action, request.body);
       if (!result.success) throw new Error(result.message || t("raspberryPis.scanFailed"));
       return result.data ?? null;
     },

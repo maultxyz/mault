@@ -23,9 +23,13 @@
     "business": "An- & Verkauf",
     "raspberryPis": "Raspberry Pis",
     "profile": "Profilseite",
-    "ledRules": "LED-Regeln",
+    "soundsAndLights": "Sounds und LEDs",
     "lookingFor": "Suchliste",
-    "marketplaces": "Marktplätze"
+    "marketplaces": "Marktplätze",
+    "preferences": "Darstellung",
+    "members": "Mitglieder",
+    "publicPage": "Öffentliche Seite",
+    "sorter": "Sortierer"
   },
   "organizations": {
     "heading": "Organisationen"
@@ -75,7 +79,19 @@
     "starToggleDescription": "Markiert Magic-Karten als Foil, wenn die Sammlerzeile den ★ zeigt, der auf Foils gedruckt ist. Funktioniert auf jedem Gerät und kostet keine Zeit.",
     "toggleLabel": "Foils durch Anstoßen der Karte erkennen",
     "nudgeToggleDescription": "Funktioniert bei jedem Spiel, solange ein Sortierer mit aktueller Firmware verbunden ist. Der Sortierer bewegt die Karte sanft ein kleines Stück nach beiden Seiten, ohne dass sie ihren Platz verlässt, und Fotos zeigen, ob sich ihr Glanz ändert. Dauert etwa eine Sekunde pro Karte.",
+    "lightingToggleLabel": "Foils mit der Sortierer-Beleuchtung prüfen",
+    "lightingToggleDescription": "Benötigt einen Sortierer mit LED-Streifen und Firmware 2.15.0 oder neuer. Jede Hälfte des Streifens beleuchtet die Karte nacheinander, während sie still liegt. Ein gedruckter Foil-Stern oder -Punkt entscheidet über die Ausführung, wenn der Scanner ihn lesen kann; sonst wird eine Karte, deren Farben sich wie bei einer Foil verschieben, als Foil gespeichert, und eine unsichere Karte wird ein zweites Mal geprüft und dann zur Überprüfung markiert. Geprüft werden nur Drucke, die es in beiden Ausführungen gibt. Lässt sich nicht zusammen mit dem Anstoßen nutzen. Dauert etwa eine Sekunde pro Karte.",
     "badge": "Vorschau"
+  },
+  "sorterLeds": {
+    "heading": "Sortierer-Beleuchtung",
+    "description": "Beleuchtet die Karte mit dem LED-Streifen des Sortierers, während ein Scan läuft. Beim Start gehen die Lichter eine halbe Sekunde vor der ersten Karte an, damit sich die Kamera anpassen kann. Die Helligkeit stellst du für jeden Sortierer beim Kalibrieren seiner Kamera ein.",
+    "toggleLabel": "Sortierer-Beleuchtung beim Scannen verwenden"
+  },
+  "fullResolutionScanPhotos": {
+    "heading": "Scanfotos in hoher Qualität",
+    "description": "Speichere das Foto jeder Karte in der vollen Auflösung der Kamera, entlang der Kartenränder ausgeschnitten, statt des kleinen quadratischen Bilds für den Abgleich. Praktisch für Angebotsfotos. Die Fotos brauchen mehr Speicher und jeder Scan dauert etwas länger.",
+    "toggleLabel": "Scanfotos in voller Auflösung speichern"
   },
   "draft": {
     "saved": "Einstellungen gespeichert.",
@@ -96,6 +112,12 @@
     "seconds_one": "{{count}} Sekunde",
     "seconds_other": "{{count}} Sekunden"
   },
+  "secondAttempt": {
+    "heading": "Unsichere Scans",
+    "description": "Mit einem automatischen Sortierer wird angehalten, bevor eine Karte mit unsicherem Scan sortiert wird. Die Karte bleibt in Modul 1, sodass du sie gerade rücken und erneut versuchen oder trotzdem sortieren kannst.",
+    "unidentifiedLabel": "Bei nicht erkannten Karten pausieren",
+    "ambiguousLabel": "Bei unsicheren Treffern pausieren"
+  },
   "deployPause": {
     "heading": "Updates",
     "description": "Während Mault aktualisiert wird, werden scannende Sortierer pausiert und ein Hinweis erklärt den Grund, damit keine Karten verloren gehen, falls ein Speichern während des Updates fehlschlägt. Über den Hinweis kannst du sofort fortfahren.",
@@ -105,6 +127,11 @@
     "heading": "Bestenliste",
     "description": "Jede Organisation wird in der Bestenliste unter Statistiken und im Discord-Bot nach der Anzahl gescannter Karten gereiht. Organisationen ohne Zustimmung erscheinen anonym.",
     "toggleLabel": "Den Namen meiner Organisation in der Bestenliste zeigen"
+  },
+  "scanImageWatermark": {
+    "heading": "Downloads von Scanfotos",
+    "description": "Heruntergeladene Scanfotos bekommen unten einen Mault-Streifen. Schalte ihn aus, um das Foto so herunterzuladen, wie es gespeichert wurde, auch über deine geteilten Links und Shopseiten.",
+    "toggleLabel": "Mault-Streifen zu heruntergeladenen Scanfotos hinzufügen"
   },
   "sectionIntros": {
     "general": "Deine Sprache, Akzentfarbe und Scanner-Anordnung und ob der Name deiner Organisation in der Bestenliste erscheint.",
@@ -118,9 +145,15 @@
     "business": "Lege fest, was Mitglieder sehen und tun dürfen.",
     "raspberry-pis": "Verbinde einen Raspberry-Pi-Sortierer mit dieser Organisation und starte oder stoppe seine Scans von hier aus.",
     "profile": "Deine öffentliche Seite unter mault.xyz/@handle mit deinen Links, Shop-Katalogen und Lieblingskarten.",
-    "led-rules": "Lass die LEDs des Sortierers in einer Farbe leuchten, wenn eine Karte einer Regel entspricht oder beim Scannen etwas passiert.",
+    "soundsAndLights": "Spiele einen Sound ab oder lass die LEDs des Sortierers leuchten, wenn eine gescannte Karte einer Regel entspricht oder beim Scannen etwas passiert.",
     "looking-for": "Karten, die du suchst. Besucher sehen diese Liste auf deinen Tauschlinks und Shop-Katalogen.",
-    "marketplaces": "Sieh, was Mault auf jedem Marktplatz erledigt, auf dem du verkaufst, und halte den Bestand abgeglichen, damit eine anderswo verkaufte Karte überall verschwindet."
+    "marketplaces": "Sieh, was Mault auf jedem Marktplatz erledigt, auf dem du verkaufst, und halte den Bestand abgeglichen, damit eine anderswo verkaufte Karte überall verschwindet.",
+    "preferences": "Deine Akzentfarbe, das Scanner-Layout und die Sprache.",
+    "organizationRegrouped": "Benenne deine Organisation um, lege fest, was sie außerhalb der App teilt, und lösche sie.",
+    "members": "Sieh, wer in deiner Organisation ist, lade Leute ein und lege fest, was jedes Mitglied darf.",
+    "public-page": "Deine öffentliche Profilseite, die Karten, die du suchst, deine Domains und dein Shopfoto sowie Gäste, die du blockiert hast.",
+    "scanningRegrouped": "Lege fest, wie Karten erkannt und fotografiert werden, wie Foils geprüft werden und was passiert, wenn ein Scan korrigiert werden muss.",
+    "sorter": "Die Beleuchtung und Steuerkarten deines Sortierers, Pausen für App-Updates und verknüpfte Raspberry Pis."
   },
   "invites": {
     "heading": "Einladungen"
@@ -371,5 +404,25 @@
         "held": "Zurückgelegt"
       }
     }
+  },
+  "settingsGroups": {
+    "recognition": "Erkennung",
+    "photos": "Fotos",
+    "foil": "Foil",
+    "corrections": "Korrekturen",
+    "sessions": "Sitzungen",
+    "profile": "Profilseite",
+    "lookingFor": "Suchliste",
+    "domains": "Domains und Shopfoto",
+    "guests": "Gäste"
+  },
+  "jumpList": {
+    "label": "Auf dieser Seite"
+  },
+  "organizationName": {
+    "heading": "Name"
+  },
+  "membersPage": {
+    "heading": "Personen"
   }
 }

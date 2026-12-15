@@ -24,6 +24,7 @@ import {
   BRANDED_SCAN_IMAGE_STRIP_HEIGHT_RATIO,
   BRANDED_SCAN_IMAGE_STRIP_PADDING_RATIO,
   BRANDED_SCAN_IMAGE_TEXT_HEIGHT_RATIO,
+  UNBRANDED_SCAN_IMAGE_CARD_ASPECT_TOLERANCE,
 } from "./constants/branded-scan-image";
 
 function brandStripSvg(width: number, height: number): string {
@@ -93,11 +94,32 @@ export async function renderBrandedScanImage(image: Buffer): Promise<Buffer> {
   });
 }
 
-export async function brandedScanImageResponse(c: Context<AppEnv>, image: Buffer | null) {
+export async function renderUnbrandedScanImage(image: Buffer): Promise<Buffer> {
+  const metadata = await sharpImage(image).metadata();
+  const width = metadata.autoOrient?.width ?? metadata.width ?? 0;
+  const height = metadata.autoOrient?.height ?? metadata.height ?? 0;
+  const isCardShaped =
+    height > 0 &&
+    Math.abs(width / height - BRANDED_SCAN_IMAGE_CARD_ASPECT_RATIO) <=
+      UNBRANDED_SCAN_IMAGE_CARD_ASPECT_TOLERANCE;
+  if (isCardShaped && metadata.format === "jpeg") return image;
+  const cardWidth = Math.max(BRANDED_SCAN_IMAGE_MIN_WIDTH, width);
+  return sharp(await squishToBrandedCard(image, cardWidth))
+    .jpeg({ quality: BRANDED_SCAN_IMAGE_JPEG_QUALITY })
+    .toBuffer();
+}
+
+export async function brandedScanImageResponse(
+  c: Context<AppEnv>,
+  image: Buffer | null,
+  watermarksDownload = true,
+) {
   if (!image) {
     return c.json({ success: false, message: BRANDED_SCAN_IMAGE_NOT_FOUND_MESSAGE }, 404);
   }
-  const branded = await renderBrandedScanImage(image);
+  const branded = watermarksDownload
+    ? await renderBrandedScanImage(image)
+    : await renderUnbrandedScanImage(image);
   return c.body(new Uint8Array(branded), 200, {
     "Content-Type": "image/jpeg",
     "Cache-Control": "private, no-store",

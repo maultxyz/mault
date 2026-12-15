@@ -9,6 +9,11 @@ export interface ShopCatalogSourceRows {
   storageLocations: ShopCatalogSourceRow[];
 }
 
+export interface ShopCatalogFeatureSwitches {
+  includesKiosk: boolean;
+  includesTradeOffers: boolean;
+}
+
 export interface StoredShopPhotoRow {
   shopPhotoKey: string | null;
   shopPhotoDataUrl: string | null;

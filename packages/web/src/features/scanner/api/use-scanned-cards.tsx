@@ -265,6 +265,9 @@ export function ScannedCardsProvider({
   const isNudgeFoilDetectionEnabledRef = useRef(false);
   isNudgeFoilDetectionEnabledRef.current =
     orgSettings?.foilDetectionEnabled ?? false;
+  const isFoilLightingCheckEnabledRef = useRef(false);
+  isFoilLightingCheckEnabledRef.current =
+    orgSettings?.foilLightingCheckEnabled ?? false;
   const isFoilStarDetectionEnabledRef = useRef(false);
   isFoilStarDetectionEnabledRef.current =
     orgSettings?.foilStarDetectionEnabled ?? false;
@@ -841,6 +844,7 @@ export function ScannedCardsProvider({
       ...scan,
       gameKey: collection.game?.key,
       isNudgeFoilDetectionEnabled: isNudgeFoilDetectionEnabledRef.current,
+      isLightingFoilDetectionEnabled: isFoilLightingCheckEnabledRef.current,
       isFoilStarDetectionEnabled: isFoilStarDetectionEnabledRef.current,
       sessionFoilType: scanSettingsRef.current.foilType,
       foilDetection: details?.diagnostics.foilDetection,
@@ -860,7 +864,12 @@ export function ScannedCardsProvider({
       timing?: ScanTiming,
     ): EarlyRoutedScan | null => {
       const collection = activeCollectionRef.current;
-      if (!collection || isNudgeFoilDetectionEnabledRef.current) return null;
+      if (
+        !collection ||
+        isNudgeFoilDetectionEnabledRef.current ||
+        isFoilLightingCheckEnabledRef.current
+      )
+        return null;
       const lock = locksRef.current?.[collection.guid];
       if (lock && lock.userId !== currentUserIdRef.current) return null;
       if (
@@ -1155,6 +1164,8 @@ export function ScannedCardsProvider({
         },
         assign: (decision) => {
           if (decision.action !== "route") return;
+          setTimeout(() => playSoundForCard(decision.ruleCard), 0);
+          ledRulePlayer.playForCard(decision.ruleCard);
           if (decision.autoAssignTarget)
             applyAutoAssign(decision.autoAssignTarget);
           const record = decision.record;
@@ -1330,10 +1341,7 @@ export function ScannedCardsProvider({
         persist: async () => {
           await savingScan;
         },
-        complete: ({ ruleCard }) => {
-          setTimeout(() => playSoundForCard(ruleCard), 0);
-          ledRulePlayer.playForCard(ruleCard);
-        },
+        complete: () => {},
       }).then(
         (result) => timing?.finish(result === "complete" ? "matched" : "stopped"),
         (error: unknown) => { timing?.finish("failed"); console.error("Scan disposition failed:", error); },

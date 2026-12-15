@@ -39,6 +39,7 @@ export interface SectionNavItem {
   label: string;
   lockTag?: string;
   disabled?: boolean;
+  groupLabel?: string;
 }
 
 export interface SectionNavProps {

@@ -11,10 +11,10 @@ import { useTranslation } from "react-i18next";
 
 function SetPricesActionForBusiness({ scanIds, buttonClassName }: SetPricesActionProps) {
   const { t } = useTranslation("business");
-  const { access, settings } = useBusinessAccess();
+  const { access } = useBusinessAccess();
   const [open, setOpen] = useState(false);
   const isMobile = useIsMobile();
-  const tabs = setPricesTabsFor(access, !isMobile && (settings?.sell.rules.length ?? 0) > 0);
+  const tabs = setPricesTabsFor(access, !isMobile);
 
   if (tabs.length === 0) return null;
 

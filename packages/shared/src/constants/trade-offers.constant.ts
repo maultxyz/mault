@@ -4,7 +4,7 @@ import type {
 } from "../interfaces/trade-offers.interface";
 
 export const TRADE_OFFER_STATUSES = ["pending", "accepted", "declined"] as const;
-export const TRADE_OFFER_LINK_KINDS = ["collection", "storage", "inPerson"] as const;
+export const TRADE_OFFER_LINK_KINDS = ["collection", "storage", "inPerson", "catalog"] as const;
 export const IN_PERSON_TRADE_CASH_DIRECTIONS = ["received", "given"] as const;
 export const IN_PERSON_TRADE_GIVEN_CARDS_MAX = 200;
 export const IN_PERSON_TRADE_RECEIVED_CARDS_MAX = 200;
@@ -13,6 +13,9 @@ export const MY_TRADE_OFFERS_CHANGED_EVENT = "my_trade_offers_changed";
 export const SHARE_LINK_GUEST_KEY_HEADER = "X-Guest-Key";
 export const OUTGOING_TRADE_OFFERS_API_PATH = "/api/trade-offers/outgoing";
 export const CLAIM_OUTGOING_TRADE_OFFERS_API_PATH = "/api/trade-offers/outgoing/claim";
+export const SEEN_OUTGOING_TRADE_OFFER_DECLINES_API_PATH = "/api/trade-offers/outgoing/declines/seen";
+export const OUTGOING_TRADE_OFFER_DECLINES_SEEN_MAX = 100;
+export const TRADE_OFFER_COUNTER_QUOTE_API_PATH = "/api/trade-offers/counter-quote";
 export const OUTGOING_TRADE_OFFERS_LIST_MAX = 100;
 export const OWNER_TRADE_OFFERS_LIMIT_PARAM = "limit";
 export const OWNER_TRADE_OFFERS_OFFSET_PARAM = "offset";
@@ -27,6 +30,7 @@ export const TRADE_OFFER_CASH_AMOUNT_MAX = 100_000;
 export const TRADE_OFFER_CASH_INPUT_PATTERN = /^\d+([.,]\d{1,2})?$/;
 export const TRADE_OFFER_PENDING_PER_GUEST_MAX = 5;
 export const TRADE_OFFER_SEARCH_QUERY_MAX_LENGTH = 100;
+export const TRADE_OFFER_SEARCH_SET_CODE_MAX_LENGTH = 20;
 export const TRADE_OFFER_CARD_SORTS = ["value", "name", "set"] as const;
 export const DEFAULT_TRADE_OFFER_CARD_SORT = "value";
 export const PRICE_TRADE_OFFER_CARD_SORT = "value";
@@ -62,3 +66,6 @@ export const TRADE_OFFER_YOU_OFFERED_TITLE_KEYS: Record<TradeOfferOfferKind, str
   cardsAndCash: "tradeOffers.sent.youOffer",
   nothing: "tradeOffers.sent.youOfferNothing",
 };
+export const TRADE_OFFER_PICK_NAME_MAX_LENGTH = 120;
+export const TRADES_INBOX_KINDS = ["received", "sent", "reservations"] as const;
+export const TRADES_INBOX_STATES = ["open", "closed"] as const;

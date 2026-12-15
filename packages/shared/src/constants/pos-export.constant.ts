@@ -14,6 +14,7 @@ export const CARD_SKU_GAME_PREFIXES: Record<string, string> = {
   digimon: "DGM",
   elestrals: "ELS",
   unionarena: "UA",
+  weissschwarz: "WS",
   lorcana: "LOR",
   onepiece: "OP",
   fab: "FAB",

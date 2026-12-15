@@ -1,7 +1,8 @@
-import type { BusinessOverviewSalesChannel, SalesChannel } from "./sales-channels.interface";
+import type { BusinessOverviewSalesChannel, SalesChannel, SoldSalesChannel } from "./sales-channels.interface";
 import type {
   BUY_SOURCE_TYPES,
   CARD_COST_MODES,
+  SALE_CHANNELS,
   SELL_PRICE_MODES,
 } from "../constants/business.constant";
 import type { BulkJob } from "./bulk-jobs.interface";
@@ -137,7 +138,6 @@ export interface IntakeLotReceipt extends IntakeLotDetail {
   cards: IntakeLotCard[];
 }
 
-export type IntakeCollectionMode = "new" | "existing";
 
 export interface IntakeNewCollectionInput {
   gameGuid: string;
@@ -269,7 +269,7 @@ export interface FulfilmentOrder {
   guid: string;
   name: string;
   source: OrderSource;
-  salesChannel?: SalesChannel | null;
+  salesChannel?: SoldSalesChannel | null;
   status: FulfilmentOrderStatus;
   lineCount: number;
   quantity: number;
@@ -858,7 +858,7 @@ export interface UnmovedBuy {
   cardCount: number;
 }
 
-export type SaleChannel = "pick" | "reservation";
+export type SaleChannel = (typeof SALE_CHANNELS)[number];
 
 export interface SaleRow {
   guid: string;

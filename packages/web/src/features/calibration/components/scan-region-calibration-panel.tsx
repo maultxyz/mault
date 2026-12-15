@@ -47,6 +47,7 @@ import {
   IconRotate,
 } from "@tabler/icons-react";
 import { useIsLinkedPiLocalSession } from "@/hooks/use-linked-pi-local-session";
+import { usePiHost } from "@/hooks/use-pi-host";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { OnnxExecutionProviderPreference } from "@/lib/interfaces/scanner";
@@ -58,6 +59,7 @@ export function ScanRegionCalibrationPanel({
   cameraSettings,
   scanRegion: region,
   captureSettleDelayMs: captureSettleDelayMsValue,
+  captureStillCardTimeoutMs,
   matchesNeeded,
   checkBothOrientations,
   flipCamera,
@@ -65,6 +67,7 @@ export function ScanRegionCalibrationPanel({
   onRegionChange,
   onResetRegion,
   onCaptureSettleChange,
+  onCaptureStillCardTimeoutChange,
   onMatchesNeededChange,
   onCheckBothOrientationsChange,
   onFlipCameraChange,
@@ -96,6 +99,10 @@ export function ScanRegionCalibrationPanel({
   const { linkedPi } = usePiScanMode();
   const linkedPiCalibrationOn = useFeatureFlag("linkedPiCameraCalibration");
   const isLinkedPiLocalSession = useIsLinkedPiLocalSession();
+  const isStillCardTimeoutEnabled = useFeatureFlag("captureStillCardTimeout");
+  const piHost = usePiHost();
+  const showsStillCardTimeout =
+    isStillCardTimeoutEnabled && !piHost && !linkedPi && !isLinkedPiLocalSession;
   const linkedPiShown = linkedPiCalibrationOn && !!linkedPi;
   const linkedPiNotice =
     linkedPiShown && !linkedPiCameraGuid
@@ -542,6 +549,31 @@ export function ScanRegionCalibrationPanel({
             value={captureSettleDelayMsValue}
             onValueChange={onCaptureSettleChange}
           />
+
+          {showsStillCardTimeout && (
+            <SliderField
+              className="pt-2 border-t"
+              label={t("scanRegionCalibrationPanel.stillCardTimeoutLabel")}
+              description={t(
+                "scanRegionCalibrationPanel.stillCardTimeoutDescription",
+              )}
+              valueLabel={
+                isLoading ? (
+                  <Skeleton className="h-5 w-12 rounded-sm" />
+                ) : (
+                  t("msValue", { value: captureStillCardTimeoutMs })
+                )
+              }
+              min={0}
+              max={sliderMax(
+                captureStillCardTimeoutMs,
+                CAPTURE_SETTLE_DELAY_SLIDER_MAX,
+              )}
+              step={10}
+              value={captureStillCardTimeoutMs}
+              onValueChange={onCaptureStillCardTimeoutChange}
+            />
+          )}
 
           {isCameraActive && <CameraZoomControl className="pt-2 border-t" />}
 
