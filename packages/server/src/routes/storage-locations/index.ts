@@ -777,7 +777,7 @@ const router = new Hono<AppEnv>()
       const location = await tx.query.storageLocations.findFirst({
         where: (t, { eq, and }) =>
           and(eq(t.guid, guid), eq(t.orgId, orgId), eq(t.isDeleted, false)),
-        columns: { id: true, name: true },
+        columns: { id: true, name: true, batchSize: true },
       });
       if (!location) return null;
       const locationCards = await loadStorageLocationExportCards(tx, location.id);
@@ -816,7 +816,15 @@ const router = new Hono<AppEnv>()
     const result = await buildCardExport({
       format: input.data.format,
       combineDuplicates: input.data.combineDuplicates,
-      cards: cards.map(exportableStorageCard),
+      cards: cards.map((card) => ({
+        ...exportableStorageCard(card),
+        storageLocation: {
+          guid,
+          name: location.name,
+          position: card.position,
+          batchSize: location.batchSize,
+        },
+      })),
       gameKeys,
       game: game
         ? {

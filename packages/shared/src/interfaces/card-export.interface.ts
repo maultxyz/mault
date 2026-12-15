@@ -37,12 +37,13 @@ export interface GroupedEntry {
   condition: CardCondition;
   language: string;
   binNumber?: number;
+  storageStack?: string;
 }
 
 export type GroupBy = "card" | "card-foil";
 
 export type ExportableCard = Pick<ScannedCard, "card" | "isFoil" | "foilType" | "stamp" | "condition" | "language"> &
-  Partial<Pick<ScannedCard, "scannedAt" | "binNumber">>;
+  Partial<Pick<ScannedCard, "scannedAt" | "binNumber" | "storageLocation">>;
 
 export interface ExportAdapter {
   key: string;
@@ -52,6 +53,7 @@ export interface ExportAdapter {
   games: "all" | string[];
   usesTcgplayerSkus?: boolean;
   exportsEachCopyInScanOrder?: boolean;
+  splitsRowsByStorageStack?: boolean;
   rowKey?: (entry: GroupedEntry, ctx: ExportContext) => string;
   headers: (ctx: ExportContext) => string[];
   row: (entry: GroupedEntry, ctx: ExportContext, rowIndex: number) => string[];
