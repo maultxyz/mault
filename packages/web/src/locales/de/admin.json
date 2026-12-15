@@ -1114,7 +1114,7 @@
       },
       "collectionCopyRules": {
         "name": "Regeln für Kopien in der Sammlung",
-        "description": "Fügt Sortierregeln Bedingungen hinzu, wie viele Kopien einer Karte die Sammlung bereits enthält (gleicher Druck oder gleicher Name), damit weitere Kopien in ein anderes Fach gehen. Funktioniert im Web, in der mobilen App und auf Raspberry-Pi-Hosts."
+        "description": "Fügt Sortierregeln Bedingungen hinzu, wie viele Kopien einer Karte die Sammlung enthält, die gerade gescannte Karte mitgezählt (gleicher Druck oder gleicher Name). So behält „höchstens 4“ vier Kopien und schickt weitere in ein anderes Fach. Funktioniert im Web, in der mobilen App und auf Raspberry-Pi-Hosts."
       },
       "collectorNumberRules": {
         "name": "Sammlernummer-Regeln für alle Spiele",

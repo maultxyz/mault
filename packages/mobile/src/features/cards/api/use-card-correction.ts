@@ -99,7 +99,7 @@ export function useCardCorrection(guid: string): CardCorrection {
       isBinFull: () => false,
       binRoom: () => Number.POSITIVE_INFINITY,
       createRuleId: () => Crypto.randomUUID(),
-      collectionCopies: (copy) => collectionCopies?.otherCopiesOf(copy) ?? null,
+      collectionCopies: (copy) => collectionCopies?.countsFor(copy) ?? null,
     };
     const corrected = resolveCorrectedScanBin(ruleCard, currentBin, routingContext);
     if (corrected.bin && corrected.autoAssignTarget) saveAutoAssign(corrected.bin, corrected.autoAssignTarget);

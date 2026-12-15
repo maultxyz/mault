@@ -943,7 +943,7 @@ function routingContext(
         : capacity(bin)! - (context.counts.get(bin) ?? 0),
     createRuleId: randomUUID,
     startsStorageBatch: (bin) => storageBatchStartBins.has(bin),
-    collectionCopies: (card) => context.collectionCopies?.countsFor(card) ?? null,
+    collectionCopies: (card) => context.collectionCopies?.countsWithNewCopy(card) ?? null,
   };
 }
 

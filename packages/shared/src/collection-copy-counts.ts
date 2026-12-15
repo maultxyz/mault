@@ -45,11 +45,11 @@ export class CollectionCopyCounter {
     };
   }
 
-  otherCopiesOf(card: SourceCard): CollectionCopyCounts {
+  countsWithNewCopy(card: SourceCard): CollectionCopyCounts {
     const counts = this.countsFor(card);
     return {
-      printing: Math.max(0, counts.printing - 1),
-      name: Math.max(0, counts.name - 1),
+      printing: printingKeyOf(card) == null ? 0 : counts.printing + 1,
+      name: nameKeyOf(card) == null ? 0 : counts.name + 1,
     };
   }
 

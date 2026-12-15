@@ -15,16 +15,16 @@ import {
   type ScanRoutingContext,
 } from "@magic-vault/shared";
 
-const fewerThanFourByName: BinRuleGroup = {
+const atMostFourByName: BinRuleGroup = {
   id: "keep",
   combinator: "and",
   conditions: [
-    { id: "copies", field: SCAN_RULE_COLLECTION_NAME_COPIES_FIELD, operator: "lt", value: 4 },
+    { id: "copies", field: SCAN_RULE_COLLECTION_NAME_COPIES_FIELD, operator: "lte", value: 4 },
   ],
 };
 
 const bins: BinConfig[] = [
-  { guid: "keep", binNumber: 1, rules: fewerThanFourByName },
+  { guid: "keep", binNumber: 1, rules: atMostFourByName },
   {
     guid: "extras",
     binNumber: 2,
@@ -47,7 +47,7 @@ function routingContext(counter: CollectionCopyCounter | null): ScanRoutingConte
     isBinFull: () => false,
     binRoom: () => Infinity,
     createRuleId: () => "rule",
-    collectionCopies: counter ? (copy) => counter.countsFor(copy) : undefined,
+    collectionCopies: counter ? (copy) => counter.countsWithNewCopy(copy) : undefined,
   };
 }
 
@@ -67,7 +67,7 @@ test("copy counts merge saved names case-insensitively and follow tracked scans"
   assert.deepEqual(counter.countsFor(bolt), { printing: 2, name: 3 });
   counter.track("scan-1", bolt);
   assert.deepEqual(counter.countsFor(bolt), { printing: 3, name: 4 });
-  assert.deepEqual(counter.otherCopiesOf(bolt), { printing: 2, name: 3 });
+  assert.deepEqual(counter.countsWithNewCopy(bolt), { printing: 4, name: 5 });
   assert.deepEqual(counter.untrack(["scan-1", "unknown"]), [["scan-1", bolt]]);
   assert.deepEqual(counter.countsFor(bolt), { printing: 2, name: 3 });
   counter.remove("saved-scan", bolt);
@@ -75,14 +75,14 @@ test("copy counts merge saved names case-insensitively and follow tracked scans"
   assert.deepEqual(counter.countsFor(card("b-1", "Shock")), { printing: 0, name: 0 });
 });
 
-test("a rule on copies in the collection sends copies past the limit to the next bin", () => {
+test("copies in the collection count the scanned card, so at most 4 keeps exactly four", () => {
   const counter = new CollectionCopyCounter({ printings: [], names: [["Lightning Bolt", 2]] });
   const context = routingContext(counter);
   const bolt = card("a-1", "Lightning Bolt");
   assert.equal(routedBin(bolt, context), 1);
-  counter.track("scan-1", bolt);
+  counter.track("scan-3", bolt);
   assert.equal(routedBin(card("a-2", "Lightning Bolt"), context), 1);
-  counter.track("scan-2", card("a-2", "Lightning Bolt"));
+  counter.track("scan-4", card("a-2", "Lightning Bolt"));
   assert.equal(routedBin(bolt, context), 2);
   assert.equal(routedBin(card("b-1", "Shock"), context), 1);
 });
@@ -91,11 +91,11 @@ test("unknown copy counts never satisfy a copy rule", () => {
   assert.equal(routedBin(card("a-1", "Lightning Bolt"), routingContext(null)), 2);
 });
 
-test("corrected cards are routed by the copies the routing context reports", () => {
+test("a corrected card is already counted, so it is not counted twice", () => {
   const counter = new CollectionCopyCounter({ printings: [], names: [["Shock", 4]] });
   const context = {
     ...routingContext(counter),
-    collectionCopies: (copy: object) => counter.otherCopiesOf(copy),
+    collectionCopies: (copy: object) => counter.countsFor(copy),
   };
   assert.equal(resolveCorrectedScanBin(toRuleCard(card("b-1", "Shock"), {}), 1, context).bin?.binNumber, 1);
   counter.track("scan-1", card("b-2", "Shock"));

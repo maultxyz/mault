@@ -1114,7 +1114,7 @@
       },
       "collectionCopyRules": {
         "name": "Collection copy rules",
-        "description": "Adds sorting rule conditions for how many copies of a card the collection already holds (same printing or same name), so extra copies can go to another bin. Works on the web, in the mobile app and on Raspberry Pi hosts."
+        "description": "Adds sorting rule conditions for how many copies of a card the collection holds, counting the card being scanned (same printing or same name), so \"at most 4\" keeps four copies and sends the rest to another bin. Works on the web, in the mobile app and on Raspberry Pi hosts."
       },
       "collectorNumberRules": {
         "name": "Collector number rules for every game",

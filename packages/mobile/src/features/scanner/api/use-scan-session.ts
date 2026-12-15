@@ -885,7 +885,7 @@ export function useScanSession({
         startsStorageBatch: (binNumber) =>
           storageBatchStartBinsRef.current.has(binNumber),
         collectionCopies: (copy) =>
-          collectionCopiesRef.current?.countsFor(copy) ?? null,
+          collectionCopiesRef.current?.countsWithNewCopy(copy) ?? null,
       };
       const plan = prepareMatchedScanPlan(
         {
