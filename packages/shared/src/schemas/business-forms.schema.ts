@@ -17,7 +17,7 @@ import {
   PRICE_MARKUP_PERCENT_MAX,
   PRICE_MARKUP_PERCENT_MIN,
 } from "../constants/business.constant";
-import { BULK_SCAN_IDS_MAX } from "../constants/collection-cards.constant";
+import { BULK_SCAN_IDS_MAX, LIST_SELL_PRICES_MAX_SCAN_IDS } from "../constants/collection-cards.constant";
 import { SET_NAME_MAX_LENGTH } from "../constants/sort-bins.constant";
 import { formValidationMessage } from "../form-validation";
 import { pricingRuleSchema, pricingRulesSchema } from "./pricing-rules.schema";
@@ -146,6 +146,12 @@ export const cardSellPriceRequestSchema = z.discriminatedUnion("mode", [
 ]);
 
 export type CardSellPriceRequest = z.infer<typeof cardSellPriceRequestSchema>;
+
+export const cardSellPricesRequestSchema = z.object({
+  scanIds: z.array(z.string().uuid()).min(1).max(LIST_SELL_PRICES_MAX_SCAN_IDS),
+});
+
+export type CardSellPricesRequest = z.infer<typeof cardSellPricesRequestSchema>;
 
 export const cardCostRequestSchema = z.object({
   scanIds: scanIdsSchema,

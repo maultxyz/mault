@@ -83,7 +83,8 @@
       "priceAtScan": "Price at scan",
       "priceNow": "Price now",
       "purchasePrice": "Cost",
-      "actions": "Actions"
+      "actions": "Actions",
+      "sellPrice": "Sell price"
     },
     "searchPlaceholder": "Search cards in this location",
     "positionOrder": "Position in the box",

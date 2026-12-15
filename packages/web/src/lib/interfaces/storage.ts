@@ -325,6 +325,7 @@ export interface StorageCardListProps extends StoredCardSelectionProps {
   entries: StorageLocationSearchResult[];
   onOpenLocation?: (guid: string) => void;
   onOpenCard: (entry: StorageLocationSearchResult) => void;
+  stickyHeaderTop?: string;
 }
 
 export interface StorageSearchResultsProps {

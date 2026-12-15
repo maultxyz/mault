@@ -62,3 +62,4 @@ export const COLLECTION_CARDS_RAW_CARD_DATA_MAIN_ONLY = "mainOnly";
 
 export const COLLECTION_CARDS_RAW_CARD_DATA_NONE = "none";
 export const BULK_SCAN_IDS_MAX = 50_000;
+export const LIST_SELL_PRICES_MAX_SCAN_IDS = 500;

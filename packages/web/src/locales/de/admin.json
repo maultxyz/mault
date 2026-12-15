@@ -1291,6 +1291,10 @@
       "soundAndLightRules": {
         "name": "Sound- und Lichtregeln",
         "description": "Sound-Regeln und Lichtregeln werden in Einstellungen > Sounds und Licht zu einer Liste: Jede Regel spielt einen Sound ab, lässt den Sortierer leuchten oder beides, für eine gescannte Karte oder ein Scanner-Ereignis (Web, mobiles Web, mobile App und Pi-Hosts). Braucht auch LED-Regeln."
+      },
+      "listSellPrices": {
+        "name": "Verkaufspreise in Kartenlisten",
+        "description": "Fügt der Listenansicht von Sammlungen und der Kartenliste von Lagerorten eine Spalte Verkaufspreis hinzu, für Organisationen mit Kaufen und Verkaufen (Desktop-Web). Planfunktion businessTools."
       }
     }
   },

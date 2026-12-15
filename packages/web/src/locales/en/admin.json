@@ -1291,6 +1291,10 @@
       "soundAndLightRules": {
         "name": "Sound and light rules",
         "description": "Sound rules and light rules become one list in Settings > Sounds and lights: each rule plays a sound, lights the sorter, or both, for a scanned card or a scanner event (web, mobile web, mobile app and Pi hosts). Needs LED rules on as well."
+      },
+      "listSellPrices": {
+        "name": "Sell prices in card lists",
+        "description": "Adds a Sell price column to the collection list view and the storage location card list for Buy and sell organizations (desktop web). Plan feature businessTools."
       }
     }
   },

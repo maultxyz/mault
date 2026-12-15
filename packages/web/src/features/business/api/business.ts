@@ -27,6 +27,7 @@ import type {
   CardPricesUpdateResult,
   CardPricing,
   CardSellPriceRequest,
+  CardSellPrices,
   BusinessSettings,
   BusinessSettingsResponse,
   BusinessSettingsUpdate,
@@ -101,6 +102,8 @@ export const businessKeys = {
     [...businessKeys.root(), "card-cost", orgId, scanId] as const,
   cardPricing: (orgId: string | undefined, scanId: string | undefined) =>
     [...businessKeys.root(), "card-pricing", orgId, scanId] as const,
+  cardSellPrices: (orgId: string | undefined, scanIds: readonly string[]) =>
+    [...businessKeys.root(), "card-sell-prices", orgId, scanIds] as const,
   overview: (orgId: string | undefined) =>
     [...businessKeys.root(), "overview", orgId] as const,
   marketplacePriceUpdates: (orgId: string | undefined) =>
@@ -217,6 +220,18 @@ export const cardPricingQueryOptions = (
         (result) => (result.success ? (result.data ?? null) : null),
       ),
     enabled: !!orgId && !!scanId,
+  });
+
+export const cardSellPricesQueryOptions = (
+  orgId: string | undefined,
+  scanIds: string[],
+) =>
+  queryOptions({
+    queryKey: businessKeys.cardSellPrices(orgId, scanIds),
+    queryFn: () =>
+      apiPost<Result<CardSellPrices>>("/api/business/cards/sell-prices", { scanIds }).then((result) => (result.success ? (result.data?.sellPrices ?? null) : null)),
+    enabled: !!orgId && scanIds.length > 0,
+    placeholderData: keepPreviousData,
   });
 
 export function setCardSellPrice(request: CardSellPriceRequest) {

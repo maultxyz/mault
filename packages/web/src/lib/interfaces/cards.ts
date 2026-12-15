@@ -563,6 +563,7 @@ export interface ScannedCardTableProps {
   rows: ScannedCardTableRow[];
   showQuantity?: boolean;
   showBinLocation?: boolean;
+  stickyHeaderTop?: string;
   onOpen?: (row: ScannedCardTableRow) => void;
   onToggleSelect?: (
     row: ScannedCardTableRow,

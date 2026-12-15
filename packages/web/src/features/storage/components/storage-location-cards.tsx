@@ -16,11 +16,12 @@ import {
   storedCardKey,
   storedCardScanIds,
 } from "@/features/storage/lib/stored-card-selection";
+import { useElementHeight } from "@/hooks/use-element-height";
 import { useHotkeys } from "@/hooks/use-hotkeys";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useScanSelection } from "@/hooks/use-scan-selection";
 import type { SelectToggleOptions } from "@/lib/interfaces/cards";
-import { STORAGE_PAGE_SEARCH_PARAM } from "@/lib/constants/storage";
+import { STORAGE_PAGE_SEARCH_PARAM, STORAGE_TOOLBAR_TOP_CSS_VARIABLE } from "@/lib/constants/storage";
 import type {
   StorageLocationCardsProps,
   StoredCardSelectionProps,
@@ -108,6 +109,8 @@ export function StorageLocationCards({
     clearSelection: selectedIds.size > 0 ? clearSelection : undefined,
   });
   const topRef = useRef<HTMLDivElement>(null);
+  const [toolbarElement, setToolbarElement] = useState<HTMLDivElement | null>(null);
+  const toolbarHeight = useElementHeight(toolbarElement);
   const total = data?.total ?? 0;
   const pageSize = data?.pageSize ?? 1;
   const page = data?.page ?? 1;
@@ -210,7 +213,7 @@ export function StorageLocationCards({
 
   return (
     <div ref={topRef} className="flex scroll-mt-20 flex-col gap-4 md:gap-2">
-      <div className="sticky top-[var(--storage-toolbar-top,0px)] z-50 -mx-4 border-b bg-background/80 px-4 py-2 backdrop-blur-2xl md:-mx-3 md:px-3">
+      <div ref={setToolbarElement} className="sticky top-[var(--storage-toolbar-top,0px)] z-50 -mx-4 border-b bg-background/80 px-4 py-2 backdrop-blur-2xl md:-mx-3 md:px-3">
         <StorageCardQueryToolbar
           cardQuery={cardQuery}
           allSelected={allSelected}
@@ -257,6 +260,7 @@ export function StorageLocationCards({
         <StorageCardList
           entries={entries}
           onOpenCard={onOpenCard}
+          stickyHeaderTop={`calc(var(${STORAGE_TOOLBAR_TOP_CSS_VARIABLE}, 0px) + ${toolbarHeight}px)`}
           {...selectionProps}
         />
       )}

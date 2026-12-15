@@ -10,6 +10,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ReviewStatusIcon } from "@/features/cards/components/review-status-icon";
+import { useListSellPrices } from "@/features/business/api/use-list-sell-prices";
+import { ListSellPrice } from "@/features/business/components/list-sell-price";
 import { useRemoveCardFromLocation } from "@/features/storage/api/use-storage-locations";
 import { MobileStorageCardList } from "@/features/storage/components/mobile-storage-card-list";
 import { RemoveFromLocationDialog } from "@/features/storage/components/remove-from-location-dialog";
@@ -34,6 +36,7 @@ export function StorageCardList({
   isSelected,
   onToggleSelect,
   onTogglePageSelect,
+  stickyHeaderTop,
 }: StorageCardListProps) {
   const { t } = useTranslation("storage");
   const { t: tCards } = useTranslation("cards");
@@ -42,6 +45,9 @@ export function StorageCardList({
   const [pendingRemoval, setPendingRemoval] =
     useState<StorageLocationSearchResult | null>(null);
   const isMobile = useIsMobile();
+  const { showsSellPrices, sellPriceOf } = useListSellPrices(
+    isMobile ? [] : entries.map((entry) => entry.scanId),
+  );
   const { onMouseDown: onSelectMouseDown, consumeShift } = useShiftClick();
   const selectedOnPageCount = isSelected
     ? entries.filter((entry) => isSelected(entry)).length
@@ -64,7 +70,7 @@ export function StorageCardList({
   return (
     <>
       <div>
-        <Table>
+        <Table stickyHeaderTop={stickyHeaderTop}>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               {onToggleSelect && (
@@ -108,6 +114,11 @@ export function StorageCardList({
               <TableHead className="text-right">
                 {t("cards.columns.priceNow")}
               </TableHead>
+              {showsSellPrices && (
+                <TableHead className="text-right">
+                  {t("cards.columns.sellPrice")}
+                </TableHead>
+              )}
               <TableHead className="text-right">
                 {t("cards.columns.purchasePrice")}
               </TableHead>
@@ -228,6 +239,11 @@ export function StorageCardList({
                   <TableCell className="text-right text-xs tabular-nums">
                     {price != null ? format(price) : "-"}
                   </TableCell>
+                  {showsSellPrices && (
+                    <TableCell className="text-right text-xs font-medium tabular-nums">
+                      <ListSellPrice sellPrice={sellPriceOf(entry.scanId)} />
+                    </TableCell>
+                  )}
                   <TableCell className="text-right text-xs tabular-nums text-foreground/70">
                     {entry.acquisitionCost != null && entry.acquisitionCurrency
                       ? formatPriceInCurrency(

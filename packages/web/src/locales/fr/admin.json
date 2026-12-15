@@ -1291,6 +1291,10 @@
       "soundAndLightRules": {
         "name": "Règles de son et de lumière",
         "description": "Les règles de son et de lumière deviennent une seule liste dans Paramètres > Sons et lumières : chaque règle joue un son, allume le trieur, ou les deux, pour une carte scannée ou un événement du scanner (web, web mobile, app mobile et hôtes Pi). Nécessite aussi les règles LED."
+      },
+      "listSellPrices": {
+        "name": "Prix de vente dans les listes de cartes",
+        "description": "Ajoute une colonne Prix de vente à la vue en liste des collections et à la liste des cartes des emplacements de rangement, pour les organisations Achat et vente (web sur ordinateur). Fonctionnalité de plan businessTools."
       }
     }
   },
