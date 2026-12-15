@@ -20,6 +20,7 @@ import { usePendingSaves } from "@/features/scanner/api/use-pending-saves";
 import { useScanDestination } from "@/features/scanner/api/use-scan-destination";
 import { useScanRemoval } from "@/features/scanner/api/use-scan-removal";
 import { useScanPile } from "@/features/scanner/api/use-scan-pile";
+import { canIncludeBatchScanCard } from "@/features/scanner/lib/batch-scan";
 import { imageToJpegTempFile } from "@/features/scanner/lib/frame";
 import { findCardsInFrame, identifyCardInFrame } from "@/features/scanner/lib/multi-card";
 import { useActiveOrgId } from "@/hooks/use-org";
@@ -131,19 +132,13 @@ export function useBatchScan(initialMode: BatchScanMode) {
     setProgress(null);
   }, []);
 
- const toggleIncluded = (key: string) =>
-  setCards((current) =>
-    current.map((card) => {
-      const canToggle =
-        card.status === "done" &&
-        (mode !== "remove" || !!(card.correctedCard ?? card.outcome?.card));
+  const toggleIncluded = (key: string) =>
+    setCards((current) =>
+      current.map((card) =>
+        card.key === key && canIncludeBatchScanCard(card, mode === "remove") ? { ...card, included: !card.included } : card,
+      ),
+    );
 
-      return card.key === key && canToggle
-        ? { ...card, included: !card.included }
-        : card;
-    }),
-  );
-  
   const correctCard = (key: string, correctedCard: PlayingCard) =>
     updateCard(key, { correctedCard, included: true });
 

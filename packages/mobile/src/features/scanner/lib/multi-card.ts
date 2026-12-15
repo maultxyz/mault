@@ -17,17 +17,14 @@ import { imageToRgba } from "./frame";
 import { identifyCard } from "./identify";
 import { detectCornersInImage } from "./inference";
 
-const MIN_CANDIDATE_CONFIDENCE = 0.65;
-
 function cropImage(image: Image, box: PixelBox): Promise<Image> {
   return image.cropAsync(box.x, box.y, box.x + box.width, box.y + box.height);
 }
 
-
 async function detectCompleteCardInWindow(frame: CapturedFrame, window: PixelBox): Promise<MultiCardCandidate | null> {
   const crop = await cropImage(frame.image, window);
   const detection = await detectCornersInImage(crop, window.width, window.height);
-  if (!detection.cardPresent || detection.confidence < MIN_CANDIDATE_CONFIDENCE || !detection.contour) return null;
+  if (!detection.cardPresent || !detection.contour) return null;
   if (!isCompleteCardInWindow(detection.contour, window.width, window.height)) return null;
   return { contour: offsetContour(detection.contour, window), confidence: detection.confidence };
 }
@@ -63,8 +60,7 @@ export async function findCardsInFrame(
     if (candidate) verified.push(candidate);
     onProgress(windows.length + index + 1, total);
   }
-  const merged = mergeCardCandidates(verified);
-  return merged.map((candidate) => candidate.contour);
+  return mergeCardCandidates(verified).map((candidate) => candidate.contour);
 }
 
 export async function identifyCardInFrame(

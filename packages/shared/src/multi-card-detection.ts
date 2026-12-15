@@ -3,8 +3,8 @@ import {
   MULTI_CARD_ASPECT_MIN,
   MULTI_CARD_EDGE_MARGIN_RATIO,
   MULTI_CARD_MAX_CARDS,
-  MULTI_CARD_MERGE_IOMIN,
   MULTI_CARD_MERGE_IOU,
+  MULTI_CARD_MERGE_SMALLER_AREA_OVERLAP,
   MULTI_CARD_MIN_AREA_RATIO,
   MULTI_CARD_VERIFY_MIN_IOU,
   MULTI_CARD_VERIFY_WINDOW_SCALE,
@@ -80,18 +80,20 @@ export function isCompleteCardInWindow(contour: CardContour, windowWidth: number
   return quadArea(contourToPoints(contour)) >= windowWidth * windowHeight * MULTI_CARD_MIN_AREA_RATIO;
 }
 
-export function boxIntersectionOverUnion(a: PixelBox, b: PixelBox): number {
+function boxOverlapArea(a: PixelBox, b: PixelBox): number {
   const overlapWidth = Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x));
   const overlapHeight = Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
-  const overlap = overlapWidth * overlapHeight;
+  return overlapWidth * overlapHeight;
+}
+
+export function boxIntersectionOverUnion(a: PixelBox, b: PixelBox): number {
+  const overlap = boxOverlapArea(a, b);
   const union = a.width * a.height + b.width * b.height - overlap;
   return union > 0 ? overlap / union : 0;
 }
 
-function boxIntersectionOverMinArea(a: PixelBox, b: PixelBox): number {
-  const overlapWidth = Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x));
-  const overlapHeight = Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
-  const overlap = overlapWidth * overlapHeight;
+function boxIntersectionOverSmallerArea(a: PixelBox, b: PixelBox): number {
+  const overlap = boxOverlapArea(a, b);
   const minArea = Math.min(a.width * a.height, b.width * b.height);
   return minArea > 0 ? overlap / minArea : 0;
 }
@@ -113,7 +115,7 @@ export function mergeCardCandidates(candidates: MultiCardCandidate[]): MultiCard
     const duplicate = kept.some(
       (existing) =>
         boxIntersectionOverUnion(existing.bounds, bounds) > MULTI_CARD_MERGE_IOU ||
-        boxIntersectionOverMinArea(existing.bounds, bounds) > MULTI_CARD_MERGE_IOMIN ||
+        boxIntersectionOverSmallerArea(existing.bounds, bounds) > MULTI_CARD_MERGE_SMALLER_AREA_OVERLAP ||
         boxContainsPoint(existing.bounds, center) ||
         boxContainsPoint(bounds, boxCenter(existing.bounds)),
     );

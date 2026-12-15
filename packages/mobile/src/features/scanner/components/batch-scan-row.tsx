@@ -6,6 +6,7 @@ import { CheckboxIndicator } from "@/components/ui/checkbox-indicator";
 import { Icon } from "@/components/ui/icon";
 import { Pill } from "@/components/ui/pill";
 import { Skeleton } from "@/components/ui/skeleton";
+import { canIncludeBatchScanCard } from "@/features/scanner/lib/batch-scan";
 import { useTheme } from "@/hooks/use-theme";
 import { CARD_ASPECT_RATIO } from "@/lib/constants/collections";
 import { BATCH_SCAN_THUMBNAIL_WIDTH } from "@/lib/constants/scanner";
@@ -34,7 +35,7 @@ export function BatchScanRow({ index, card, isRemoveMode, onToggleIncluded, onCo
       ? t("batchScan.lowConfidence")
       : null;
   const rowAccessibilityLabel = [`${index + 1}. ${title}`, subtitle, statusPillLabel].filter(Boolean).join(", ");
-  const canInclude = !isWorking && card.status !== "failed" && (!isRemoveMode || !!matchedCard);
+  const canInclude = canIncludeBatchScanCard(card, isRemoveMode);
 
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md, paddingHorizontal: SCREEN_GUTTER, paddingVertical: SPACING.sm }}>
