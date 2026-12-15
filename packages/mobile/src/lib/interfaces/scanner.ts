@@ -535,6 +535,7 @@ export interface BatchScanPhotoInfo {
 export interface BatchScanPhotoProps {
   photo: BatchScanPhotoInfo;
   cards: BatchScanCard[];
+  onToggleIncluded?: (key: string) => void;
 }
 
 export interface BatchScanRowProps {
