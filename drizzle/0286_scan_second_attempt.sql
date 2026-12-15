@@ -1,0 +1,2 @@
+ALTER TABLE "org_settings" ADD COLUMN "pause_on_unidentified_scans" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "org_settings" ADD COLUMN "pause_on_ambiguous_scans" boolean DEFAULT false NOT NULL;

@@ -84,6 +84,11 @@
     "description": "Éclaire la carte avec la bande LED du trieur pendant un scan. Quand vous lancez le scan, l'éclairage s'allume une demi-seconde avant la première carte, pour laisser la caméra s'adapter. La luminosité de chaque trieur se règle lors de l'étalonnage de sa caméra.",
     "toggleLabel": "Utiliser l'éclairage du trieur pendant le scan"
   },
+  "fullResolutionScanPhotos": {
+    "heading": "Photos de scan haute qualité",
+    "description": "Enregistre la photo de chaque carte à la pleine résolution de la caméra, découpée le long des bords de la carte, au lieu de la petite image carrée utilisée pour la reconnaissance. Pratique pour les photos d'annonce. Les photos prennent plus de stockage et chaque scan prend un peu plus de temps.",
+    "toggleLabel": "Enregistrer les photos de scan en pleine résolution"
+  },
   "draft": {
     "saved": "Paramètres enregistrés.",
     "saveFailed": "Impossible d'enregistrer tes paramètres. Réessaie."
@@ -102,6 +107,12 @@
     "secondsLabel": "Fermer après",
     "seconds_one": "{{count}} seconde",
     "seconds_other": "{{count}} secondes"
+  },
+  "secondAttempt": {
+    "heading": "Scans incertains",
+    "description": "Avec une trieuse automatique, s'arrêter avant de trier une carte dont le scan est incertain. La carte reste dans le module 1 : vous pouvez la redresser et réessayer, ou la trier quand même.",
+    "unidentifiedLabel": "Mettre en pause sur les cartes non identifiées",
+    "ambiguousLabel": "Mettre en pause sur les correspondances incertaines"
   },
   "deployPause": {
     "heading": "Mises à jour",

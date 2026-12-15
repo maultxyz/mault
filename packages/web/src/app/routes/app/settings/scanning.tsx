@@ -8,12 +8,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
+import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
 import { useOrgSettingsDraft } from "@/features/companies/api/use-org-settings-draft";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { usePiHost } from "@/hooks/use-pi-host";
 import { CorrectionAutoCloseSetting } from "@/features/scanner/components/correction-auto-close-setting";
 import { CONTROL_CARDS_PATH } from "@/lib/constants/control-cards";
+import { SECOND_ATTEMPT_SETTING_FIELDS } from "@/lib/constants/settings";
 import { IconQrcode } from "@tabler/icons-react";
 import { Controller, useController, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -30,6 +32,9 @@ export default function SettingsScanningPage() {
   const isFoilLightingCheckEnabled = useFeatureFlag("foilLightingCheck");
   const isSorterLedsEnabled = useFeatureFlag("sorterLeds");
   const isSorterLedControlsEnabled = useFeatureFlag("sorterLedControls");
+  const isFullResolutionScanPhotosEnabled = useFeatureFlag("fullResolutionScanPhotos");
+  const isScanSecondAttemptEnabled = useFeatureFlag("scanSecondAttempt");
+  const hasBusinessTools = useHasBusinessTools();
   const disabled = draft.isLoading || draft.isSaving;
   const ocrEnabled = useWatch({ control: draft.control, name: "ocrEnabled" });
   const correctionBinPrompt = useWatch({
@@ -206,6 +211,28 @@ export default function SettingsScanningPage() {
           </label>
         </SettingsSection>
       )}
+      {isFullResolutionScanPhotosEnabled && hasBusinessTools && (
+        <SettingsSection
+          heading={t("fullResolutionScanPhotos.heading")}
+          description={t("fullResolutionScanPhotos.description")}
+        >
+          <label className="flex items-center justify-between gap-3">
+            <span className="text-sm">{t("fullResolutionScanPhotos.toggleLabel")}</span>
+            <Controller
+              control={draft.control}
+              name="saveFullResolutionScanPhotos"
+              render={({ field }) => (
+                <Switch
+                  aria-label={t("fullResolutionScanPhotos.toggleLabel")}
+                  checked={field.value}
+                  disabled={disabled}
+                  onCheckedChange={field.onChange}
+                />
+              )}
+            />
+          </label>
+        </SettingsSection>
+      )}
       {isCorrectionConfirmationEnabled && (
         <SettingsSection
           heading={t("correctionConfirmation.heading")}
@@ -286,6 +313,30 @@ export default function SettingsScanningPage() {
             <IconQrcode />
             {t("controlCards.action")}
           </Button>
+        </SettingsSection>
+      )}
+      {isScanSecondAttemptEnabled && (
+        <SettingsSection
+          heading={t("secondAttempt.heading")}
+          description={t("secondAttempt.description")}
+        >
+          {SECOND_ATTEMPT_SETTING_FIELDS.map(({ name, labelKey }) => (
+            <label key={name} className="flex items-center justify-between gap-3">
+              <span className="text-sm">{t(labelKey)}</span>
+              <Controller
+                control={draft.control}
+                name={name}
+                render={({ field }) => (
+                  <Switch
+                    aria-label={t(labelKey)}
+                    checked={field.value}
+                    disabled={disabled}
+                    onCheckedChange={field.onChange}
+                  />
+                )}
+              />
+            </label>
+          ))}
         </SettingsSection>
       )}
       <SettingsSection

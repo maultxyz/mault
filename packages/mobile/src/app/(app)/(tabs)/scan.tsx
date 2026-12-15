@@ -96,6 +96,7 @@ import {
   LIVE_DETECTION_PAUSED_PHASES,
   NOT_FOIL_OPTION_VALUE,
   PAUSE_TONES,
+  SECOND_ATTEMPT_PAUSE_REASON_VALUES,
   RUNNING_PHASES,
   SCAN_REMOVAL_NOTICE_TONES,
   SORTER_MOVING_PHASES,
@@ -710,6 +711,14 @@ export default function ScanScreen() {
         ? {
             actionLabel: emptiesCompletePacks ? t("scan.emptyBin.emptyAllAction") : t("scan.emptyBin.action"),
             onAction: confirmMarkFullBinsEmpty,
+          }
+        : {})}
+      {...(SECOND_ATTEMPT_PAUSE_REASON_VALUES.includes(session.pauseReason)
+        ? {
+            actionLabel: t("scan.secondAttempt.tryAgain"),
+            onAction: session.tryScanAgain,
+            secondaryActionLabel: t("scan.secondAttempt.sortAnyway"),
+            onSecondaryAction: session.resume,
           }
         : {})}
     />

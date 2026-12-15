@@ -1996,6 +1996,20 @@
       "when": 1797295233425,
       "tag": "0284_wonderful_blur",
       "breakpoints": true
+    },
+    {
+      "idx": 285,
+      "version": "7",
+      "when": 1797312906091,
+      "tag": "0285_full_resolution_scan_photos",
+      "breakpoints": true
+    },
+    {
+      "idx": 286,
+      "version": "7",
+      "when": 1797313593276,
+      "tag": "0286_scan_second_attempt",
+      "breakpoints": true
     }
   ]
 }

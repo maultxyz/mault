@@ -50,6 +50,7 @@ import type {
   CardScannerOptions,
   DocumentScanSavedImages,
   EarlyRoutedScan,
+  ScanSecondAttemptHoldView,
   SettledCardCapture,
   VideoPreviewLoop,
 } from "@/lib/interfaces/scanner";
@@ -71,6 +72,8 @@ import {
   maxCornerShift,
   comesInFoilAndPlain,
   runScanWorkflow,
+  scanSecondAttemptSettings,
+  type ScanSecondAttemptChoice,
   CARD_SETTLE_POLL_INTERVAL_MS,
   createCardSettleTracker,
   type ScanOrientation,
@@ -130,6 +133,7 @@ export function useCardScanner({
   autoCapture = false,
   skipDuplicateCheck = false,
   pileScope = null,
+  pausesForSecondAttempt = false,
 }: CardScannerOptions = {}) {
   const { t } = useTranslation("scanner");
   const {
@@ -281,6 +285,31 @@ export function useCardScanner({
   const { data: orgSettings } = useQuery(
     orgSettingsQueryOptions(activeOrg?.id),
   );
+  const secondAttemptSettingsRef = useRef(scanSecondAttemptSettings(null));
+  secondAttemptSettingsRef.current = pausesForSecondAttempt
+    ? scanSecondAttemptSettings(orgSettings)
+    : null;
+  const [secondAttemptHold, setSecondAttemptHold] =
+    useState<ScanSecondAttemptHoldView | null>(null);
+  const resolveSecondAttemptRef = useRef<
+    ((choice: ScanSecondAttemptChoice) => void) | null
+  >(null);
+  const resolveSecondAttempt = useCallback(
+    (choice: ScanSecondAttemptChoice) => {
+      const resolve = resolveSecondAttemptRef.current;
+      resolveSecondAttemptRef.current = null;
+      setSecondAttemptHold(null);
+      resolve?.(choice);
+    },
+    [],
+  );
+  useEffect(() => {
+    if (!pausesForSecondAttempt) resolveSecondAttempt("stopped");
+  }, [pausesForSecondAttempt, resolveSecondAttempt]);
+  useEffect(
+    () => () => resolveSecondAttemptRef.current?.("stopped"),
+    [],
+  );
   const scanGameKey = pileScope ? pileScope.gameKey : activeCollection?.game?.key;
   const ocrSupported =
     (pileScope != null || !activeCollection?.sortsByGame) &&
@@ -296,6 +325,8 @@ export function useCardScanner({
       scanGameKey,
     ),
   );
+  const savesFullResolutionPhotoRef = useRef(false);
+  savesFullResolutionPhotoRef.current = orgSettings?.saveFullResolutionScanPhotos === true;
   const [hasStillPhoto, setHasStillPhoto] = useState(false);
 
   useEffect(() => {
@@ -421,6 +452,7 @@ export function useCardScanner({
               card,
               alternativeMatches,
               debugImageUrl,
+              fullResolutionImageUrl,
               detectedContour,
               vectorizedOn,
               dewarpedCardImage,
@@ -449,6 +481,7 @@ export function useCardScanner({
               {
                 settledCapture,
                 timing,
+                savesFullResolutionPhoto: !isDocumentScan && savesFullResolutionPhotoRef.current,
                 onImageMatchBeforeText: fromLiveVideo
                   ? (provisional) =>
                       offerEarlyRoute({
@@ -465,13 +498,15 @@ export function useCardScanner({
                   : undefined,
               },
             );
-            const images = await orientDocumentScanImages(
-              savedImageUrl,
-              scannedBackImageUrl,
-              matched ? debugImageUrl : null,
-              debugImageUrl,
-              backMirrorAxis,
-            );
+            const images = fullResolutionImageUrl
+              ? { capturedImageUrl: fullResolutionImageUrl, capturedBackImageUrl: undefined }
+              : await orientDocumentScanImages(
+                  savedImageUrl,
+                  scannedBackImageUrl,
+                  matched ? debugImageUrl : null,
+                  debugImageUrl,
+                  backMirrorAxis,
+                );
             if (!isControlHandled) {
               if (fromLiveVideo && matchedOrientation)
                 preferredOrientationRef.current = matchedOrientation;
@@ -506,6 +541,31 @@ export function useCardScanner({
               noMatch,
             };
           },
+          ...(fromLiveVideo &&
+            secondAttemptSettingsRef.current && {
+              secondAttempt: {
+                ...secondAttemptSettingsRef.current,
+                isAmbiguous: (outcome) =>
+                  outcome.matched?.lowConfidenceMatch === true,
+                hold: async (outcome, reason) => {
+                  resolveSecondAttemptRef.current?.("stopped");
+                  playDingSound();
+                  playLedRuleEvent(reason === "unidentified" ? "noMatch" : "attention");
+                  const choice = await new Promise<ScanSecondAttemptChoice>(
+                    (resolve) => {
+                      resolveSecondAttemptRef.current = resolve;
+                      setSecondAttemptHold({
+                        reason,
+                        cardName: outcome.card?.name ?? null,
+                      });
+                    },
+                  );
+                  if (choice === "stopped" && statusRef.current !== "paused")
+                    updateStatus("paused");
+                  return choice;
+                },
+              },
+            }),
           card: (outcome) => outcome.card,
           routeEarly: (provisional) => {
             if (
@@ -1220,9 +1280,10 @@ export function useCardScanner({
   }, [updateStatus]);
 
   const handleStopCamera = useCallback(() => {
+    resolveSecondAttempt("stopped");
     cameraGenerationRef.current += 1;
     stopCamera();
-  }, [stopCamera]);
+  }, [stopCamera, resolveSecondAttempt]);
 
   const handlePause = useCallback(() => {
     setDuplicateCard(null);
@@ -1265,6 +1326,8 @@ export function useCardScanner({
     handleResume,
     handleRetryError,
     handleStopCamera,
+    secondAttemptHold,
+    resolveSecondAttempt,
     isCameraActive:
       cameraSource === "phone"
         ? phonePairingStatus === "connected"

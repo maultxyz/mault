@@ -25,6 +25,7 @@ import {
   resolveControlCardBinNumber,
   runScanWorkflow,
   runScanDisposition,
+  scanSecondAttemptSettings,
   parsePublicShareLinkUrl,
   parseShareLinkUrl,
   parseShortLinkUrl,
@@ -60,6 +61,8 @@ import {
   type BinRoute,
   type BinWindow,
   type ScanCompletionPauseReason,
+  type ScanSecondAttemptChoice,
+  type ScanSecondAttemptReason,
   type ScanPickListUpdate,
   type ScannerControlCommand,
   type ScanRoutingContext,
@@ -123,6 +126,7 @@ import { useActiveOrgId } from "@/hooks/use-org";
 import {
   BIN_DATA_RETRY_MS,
   CONTROL_CARD_NOTICE_DURATION_MS,
+  SECOND_ATTEMPT_PAUSE_REASONS,
   SCAN_MODEL_DOWNLOAD_PROGRESS_STEP_PERCENT,
   SESSION_FEED_IMAGE_LIMIT,
   SESSION_FEED_LIMIT,
@@ -293,6 +297,7 @@ export function useScanSession({
   const binStorageBatchStartsRef = useRef(new Map<number, number[]>());
   const sorterCardOrientationRef = useRef<Orientation | null>(null);
   const pendingDuplicateRef = useRef<IdentifyOutcome | null>(null);
+  const secondAttemptResolverRef = useRef<((choice: ScanSecondAttemptChoice) => void) | null>(null);
   const binContentsRef = useRef<BinContentCard[]>([]);
   const [orderSortBinContents, setOrderSortBinContents] = useState<BinContentCard[]>([]);
   const collectionCopiesRef = useRef<CollectionCopyCounter | null>(null);
@@ -345,6 +350,12 @@ export function useScanSession({
   const pause = useCallback(
     (reason: ScannerPauseReason, detail?: string, binNumbers: number[] = []) => {
       if (emergencyStoppedRef.current && reason !== "emergency-stop") return;
+      const secondAttemptResolver = secondAttemptResolverRef.current;
+      if (secondAttemptResolver) {
+        secondAttemptResolverRef.current = null;
+        if (reason !== "emergency-stop") heldArrivalRef.current = true;
+        secondAttemptResolver("stopped");
+      }
       runningRef.current = false;
       setIsRunning(false);
       setPauseReason(reason);
@@ -1421,6 +1432,10 @@ export function useScanSession({
     setPhase("identifying");
     const gameKey = ctx.scanGame?.key ?? "";
     const pileScope = ctx.scansIntoPile ? ctx.scanPile.scope : null;
+    const secondAttemptSettings =
+      ctx.sorter.isReady && !ctx.handScanActive && !ctx.scansIntoPile
+        ? scanSecondAttemptSettings(ctx.orgSettings)
+        : null;
     try {
       await runScanWorkflow<{ frame: CapturedFrame | null }, IdentifyOutcome>({
         controlStage: "after-miss",
@@ -1477,6 +1492,7 @@ export function useScanSession({
               ),
               gameKey: gameKey || null,
               preferredOrientation: isSorterScan ? sorterCardOrientationRef.current : "upright",
+              savesFullResolutionPhoto: ctx.orgSettings?.saveFullResolutionScanPhotos === true,
             },
             device?.scanRegion ?? DEFAULT_SCAN_REGION,
           );
@@ -1515,6 +1531,18 @@ export function useScanSession({
           pendingDuplicateRef.current = outcome;
           pause("duplicate");
         },
+        ...(secondAttemptSettings && {
+            secondAttempt: {
+              ...secondAttemptSettings,
+              isAmbiguous: (outcome: IdentifyOutcome) => outcome.matched?.lowConfidenceMatch === true,
+              hold: (outcome: IdentifyOutcome, reason: ScanSecondAttemptReason) => {
+                pause(SECOND_ATTEMPT_PAUSE_REASONS[reason], outcome.card?.name);
+                return new Promise<ScanSecondAttemptChoice>((resolve) => {
+                  secondAttemptResolverRef.current = resolve;
+                });
+              },
+            },
+          }),
         matched: (outcome) => handleMatched(outcome),
         unmatched: handleUnmatched,
       });
@@ -1645,6 +1673,13 @@ export function useScanSession({
     setIsRunning(true);
     setPauseReason(null);
     setPauseDetail(null);
+    const secondAttemptResolver = secondAttemptResolverRef.current;
+    if (secondAttemptResolver) {
+      secondAttemptResolverRef.current = null;
+      setPhase("identifying");
+      secondAttemptResolver("sortAnyway");
+      return;
+    }
     const duplicate = pendingDuplicateRef.current;
     if (duplicate) {
       pendingDuplicateRef.current = null;
@@ -1672,6 +1707,26 @@ export function useScanSession({
   }, [handleMatched, runCapture, setPhase, triggerFeed]);
 
   const pauseByUser = useCallback(() => pause("user"), [pause]);
+
+  const tryScanAgain = useCallback(() => {
+    const secondAttemptResolver = secondAttemptResolverRef.current;
+    if (!secondAttemptResolver || emergencyStoppedRef.current) return;
+    secondAttemptResolverRef.current = null;
+    runningRef.current = true;
+    setIsRunning(true);
+    setPauseReason(null);
+    setPauseDetail(null);
+    setPhase("capturing");
+    secondAttemptResolver("tryAgain");
+  }, [setPhase]);
+
+  useEffect(
+    () => () => {
+      secondAttemptResolverRef.current?.("stopped");
+      secondAttemptResolverRef.current = null;
+    },
+    [],
+  );
 
   const emergencyStop = useCallback(async () => {
     const { sorter: s } = latestRef.current;
@@ -1824,6 +1879,7 @@ export function useScanSession({
     start,
     pause: pauseByUser,
     resume: start,
+    tryScanAgain,
     emergencyStop,
     resetAfterEmergencyStop,
     scanOnce,

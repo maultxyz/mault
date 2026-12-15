@@ -21,6 +21,12 @@ export const PI_SCAN_EMERGENCY_STOP_UNCONFIRMED_MESSAGE =
   "Scanning stopped, but the sorter did not confirm the emergency stop, so the current card may still be sorted. Update the sorter firmware.";
 export const PI_SCAN_CARD_STUCK_IN_MODULE_ONE_MESSAGE =
   "A card is stuck in module 1. Remove it, then resume.";
+export const PI_SCAN_SECOND_ATTEMPT_MESSAGES = {
+  unidentified:
+    "The card could not be identified. Straighten it in module 1 and try again, or sort it anyway.",
+  ambiguous:
+    "The match is unsure. Straighten the card in module 1 and try again, or sort it anyway.",
+} as const;
 
 export const PI_SCAN_SESSION_START_CODES = ["running", "busy", "missing", "unsupported", "invalid"] as const;
 

@@ -37,6 +37,12 @@
     "hide": "Hide until you return to Mault",
     "showSorter": "Show {{name}}"
   },
+  "secondAttempt": {
+    "unidentified": "Couldn't identify this card. Straighten it in module 1 and try again, or sort it anyway.",
+    "ambiguous": "Unsure match: {{name}}. Straighten the card in module 1 and try again, or sort it anyway.",
+    "tryAgain": "Try again",
+    "sortAnyway": "Sort anyway"
+  },
   "piScan": {
     "preview": "Live view of the sorter",
     "starting": "Starting the scan on the Pi",

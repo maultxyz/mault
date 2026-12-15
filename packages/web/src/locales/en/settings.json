@@ -90,6 +90,11 @@
     "description": "Light the card with the sorter's LED strip while a scan runs. When you press play, the lights come on half a second before the first card is fed, so the camera has time to adjust. Each sorter's brightness is set when you calibrate its camera.",
     "toggleLabel": "Use the sorter lights while scanning"
   },
+  "fullResolutionScanPhotos": {
+    "heading": "High-quality scan photos",
+    "description": "Save each card's photo at the camera's full resolution, cut out along the card's edges, instead of the small square image used for matching. Useful for listing photos. Photos take more storage and each scan takes a little longer.",
+    "toggleLabel": "Save full-resolution scan photos"
+  },
   "draft": {
     "saved": "Settings saved.",
     "saveFailed": "Couldn't save your settings. Try again."
@@ -108,6 +113,12 @@
     "secondsLabel": "Close after",
     "seconds_one": "{{count}} second",
     "seconds_other": "{{count}} seconds"
+  },
+  "secondAttempt": {
+    "heading": "Unsure scans",
+    "description": "With an automatic sorter, stop before a card is sorted when its scan is unsure. The card stays in module 1, so you can straighten it and try again, or sort it anyway.",
+    "unidentifiedLabel": "Pause on unidentified cards",
+    "ambiguousLabel": "Pause on unsure matches"
   },
   "deployPause": {
     "heading": "Updates",

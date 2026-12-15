@@ -35,6 +35,8 @@ import {
   IconSettings,
 } from "@tabler/icons-react";
 import { useState } from "react";
+import { SecondAttemptActions } from "@/features/scanner/components/second-attempt-actions";
+import { secondAttemptHoldText } from "@/features/scanner/lib/second-attempt";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
@@ -77,12 +79,14 @@ export function RaspberryPiHubCard({ entry }: RaspberryPiHubCardProps) {
     machine?.collectionName ?? collections.find((collection) => collection.guid === collectionGuid)?.name;
   const totalCount = useCollectionCardCount(collectionGuid ?? undefined);
   const isBusy = scan.isPending;
-  const attentionLabel = machine?.attention
+  const attentionLabel = controls.secondAttemptHold
+    ? secondAttemptHoldText(tScanner, controls.secondAttemptHold)
+    : machine?.attention
     ? statusLabel(machine)
     : scanState?.phase === "error"
       ? (scanState.message ?? tScanner("stations.attention.needsAttention"))
       : undefined;
-  const helpText = !attentionLabel
+  const helpText = !attentionLabel || controls.secondAttemptHold
     ? null
     : scanState?.phase === "error"
       ? tScanner("stations.attention.howToFix.piStopped")
@@ -122,15 +126,27 @@ export function RaspberryPiHubCard({ entry }: RaspberryPiHubCardProps) {
                 {tSettings("raspberryPis.startRun")}
               </Button>
             )}
-            {controls.canResume && (
-              <Button
-                variant="outline"
+            {controls.secondAttemptHold ? (
+              <SecondAttemptActions
                 disabled={actionsDisabled}
-                onClick={() => scan.mutate({ kind: "action", action: "resume" })}
-              >
-                <IconPlayerPlay />
-                {tSettings("raspberryPis.resume")}
-              </Button>
+                onTryAgain={() =>
+                  scan.mutate({ kind: "action", action: "resume", body: { secondAttempt: "tryAgain" } })
+                }
+                onSortAnyway={() =>
+                  scan.mutate({ kind: "action", action: "resume", body: { secondAttempt: "sortAnyway" } })
+                }
+              />
+            ) : (
+              controls.canResume && (
+                <Button
+                  variant="outline"
+                  disabled={actionsDisabled}
+                  onClick={() => scan.mutate({ kind: "action", action: "resume" })}
+                >
+                  <IconPlayerPlay />
+                  {tSettings("raspberryPis.resume")}
+                </Button>
+              )
             )}
             {controls.canPause && (
               <Button

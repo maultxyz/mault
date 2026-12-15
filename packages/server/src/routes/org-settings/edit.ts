@@ -19,6 +19,7 @@ import { forgetShopCatalogReadsForOrg } from "../../lib/shop-catalogs";
 import { orgSettings } from "../../db/schema";
 import { eq } from "drizzle-orm";
 import { isFeatureEnabled } from "../../lib/feature-flags";
+import { orgHasFeature } from "../../lib/plan-config";
 import { exclusiveFoilCheckSettings } from "../../lib/foil-check-settings";
 import {
   isPlatformStaff,
@@ -45,9 +46,12 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       foilLightingCheckEnabled?: boolean;
       foilStarDetectionEnabled?: boolean;
       scanLedsEnabled?: boolean;
+      saveFullResolutionScanPhotos?: boolean;
       correctionBinPrompt?: boolean;
       confirmCardCorrections?: boolean;
       pauseScanningOnDeploy?: boolean;
+      pauseOnUnidentifiedScans?: boolean;
+      pauseOnAmbiguousScans?: boolean;
       leaderboardOptIn?: boolean;
       unmatchedCardsInGrid?: boolean;
       correctionAutoCloseSeconds?: number | null;
@@ -95,11 +99,21 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       orgId,
       isStaff,
     });
+    const isFullResolutionScanPhotosEnabled = isFeatureEnabled("fullResolutionScanPhotos", {
+      orgId,
+      isStaff,
+    });
+    const isScanSecondAttemptEnabled = isFeatureEnabled("scanSecondAttempt", {
+      orgId,
+      isStaff,
+    });
     const pricingChange:{ savedPricing: OrgPricing | null } = { savedPricing: null };
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const existing = await tx.query.orgSettings.findFirst({
         where: eq(orgSettings.orgId, orgId),
       });
+      const canSaveFullResolutionScanPhotos =
+        isFullResolutionScanPhotosEnabled && (await orgHasFeature(tx, orgId, "businessTools"));
 
       const foilChecks = exclusiveFoilCheckSettings(
         {
@@ -152,6 +166,10 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
           isSorterLedControlsEnabled && "scanLedsEnabled" in body
             ? (body.scanLedsEnabled ?? true)
             : (existing?.scanLedsEnabled ?? true),
+        saveFullResolutionScanPhotos:
+          canSaveFullResolutionScanPhotos && "saveFullResolutionScanPhotos" in body
+            ? (body.saveFullResolutionScanPhotos ?? false)
+            : (existing?.saveFullResolutionScanPhotos ?? false),
         correctionBinPrompt:
           "correctionBinPrompt" in body
             ? (body.correctionBinPrompt ?? true)
@@ -164,6 +182,14 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
           "pauseScanningOnDeploy" in body
             ? (body.pauseScanningOnDeploy ?? true)
             : (existing?.pauseScanningOnDeploy ?? true),
+        pauseOnUnidentifiedScans:
+          isScanSecondAttemptEnabled && "pauseOnUnidentifiedScans" in body
+            ? (body.pauseOnUnidentifiedScans ?? false)
+            : (existing?.pauseOnUnidentifiedScans ?? false),
+        pauseOnAmbiguousScans:
+          isScanSecondAttemptEnabled && "pauseOnAmbiguousScans" in body
+            ? (body.pauseOnAmbiguousScans ?? false)
+            : (existing?.pauseOnAmbiguousScans ?? false),
         leaderboardOptIn:
           "leaderboardOptIn" in body
             ? (body.leaderboardOptIn ?? false)
@@ -247,11 +273,18 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
           ...(isSorterLedControlsEnabled && {
             scanLedsEnabled: merged.scanLedsEnabled,
           }),
+          ...(canSaveFullResolutionScanPhotos && {
+            saveFullResolutionScanPhotos: merged.saveFullResolutionScanPhotos,
+          }),
           correctionBinPrompt: merged.correctionBinPrompt,
           ...(isCorrectionConfirmationEnabled && {
             confirmCardCorrections: merged.confirmCardCorrections,
           }),
           pauseScanningOnDeploy: merged.pauseScanningOnDeploy,
+          ...(isScanSecondAttemptEnabled && {
+            pauseOnUnidentifiedScans: merged.pauseOnUnidentifiedScans,
+            pauseOnAmbiguousScans: merged.pauseOnAmbiguousScans,
+          }),
           leaderboardOptIn: merged.leaderboardOptIn,
           unmatchedCardsInGrid: merged.unmatchedCardsInGrid,
           correctionAutoCloseSeconds: merged.correctionAutoCloseSeconds,

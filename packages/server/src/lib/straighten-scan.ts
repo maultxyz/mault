@@ -70,10 +70,10 @@ export async function detectScanCorners(image: RgbaImage): Promise<CornerDetecti
   );
 }
 
-export function rgbaToJpeg(image: RgbaImage): Promise<Buffer> {
+export function rgbaToJpeg(image: RgbaImage, quality?: number): Promise<Buffer> {
   return sharp(Buffer.from(image.data), {
     raw: { width: image.width, height: image.height, channels: 4 },
   })
-    .jpeg()
+    .jpeg(quality === undefined ? undefined : { quality: Math.round(quality * 100) })
     .toBuffer();
 }

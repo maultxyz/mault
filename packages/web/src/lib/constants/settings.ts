@@ -96,3 +96,8 @@ export const SETTINGS_SECTIONS = [
 ] as const;
 
 export const BILLING_RETURN_PARAM = "billing";
+
+export const SECOND_ATTEMPT_SETTING_FIELDS = [
+  { name: "pauseOnUnidentifiedScans", labelKey: "secondAttempt.unidentifiedLabel" },
+  { name: "pauseOnAmbiguousScans", labelKey: "secondAttempt.ambiguousLabel" },
+] as const;

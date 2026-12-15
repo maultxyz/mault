@@ -367,6 +367,8 @@ export interface CameraNoticeProps {
   description?: string;
   actionLabel?: string;
   onAction?: () => void;
+  secondaryActionLabel?: string;
+  onSecondaryAction?: () => void;
 }
 
 export interface ShutterButtonProps {

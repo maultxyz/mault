@@ -11,6 +11,7 @@ import {
   removeRaspberryPi,
   renameRaspberryPi,
   runRaspberryPiScanAction,
+  resumeRaspberryPiScan,
   startRaspberryPiScan,
   updateRaspberryPiScanSettings,
   stopRaspberryPiScan,
@@ -83,7 +84,9 @@ export function useRaspberryPiScan(hostGuid: string) {
           ? await updateRaspberryPiScanSettings(hostGuid, request.body)
           : request.kind === "stop"
             ? await stopRaspberryPiScan(hostGuid)
-            : await runRaspberryPiScanAction(hostGuid, request.action);
+            : request.kind === "resume"
+              ? await resumeRaspberryPiScan(hostGuid, request.body)
+              : await runRaspberryPiScanAction(hostGuid, request.action);
       if (!result.success) throw new Error(result.message || t("settings.raspberryPis.scanFailed"));
       return result.data ?? null;
     },

@@ -922,7 +922,11 @@
       "brightness": "Flash brightness"
     },
     "start": "Start",
-    "resume": "Resume",
+    "resume": "Resume",
+    "secondAttempt": {
+      "tryAgain": "Try again",
+      "sortAnyway": "Sort anyway"
+    },
     "pause": {
       "user": {
         "title": "Paused",
@@ -995,6 +999,14 @@
       "duplicate": {
         "title": "Same card scanned again",
         "description": "Tap Resume to add it anyway, or turn on Allow duplicates in scan options."
+      },
+      "second-attempt-unidentified": {
+        "title": "Card not identified",
+        "description": "Couldn't identify this card. Straighten it and try again, or sort it anyway."
+      },
+      "second-attempt-ambiguous": {
+        "title": "Unsure match",
+        "description": "Unsure match: {{detail}}. Straighten the card and try again, or sort it anyway."
       },
       "repack-complete": {
         "title": "Packs complete",
@@ -3030,6 +3042,11 @@
       "description": "Light the card with the sorter's LED strip while a scan runs. When you press play, the lights come on half a second before the first card is fed, so the camera has time to adjust. Each sorter's brightness is set when you calibrate its camera.",
       "toggleLabel": "Use the sorter lights while scanning"
     },
+    "fullResolutionScanPhotos": {
+      "heading": "High-quality scan photos",
+      "description": "Save each card's photo at the camera's full resolution, cut out along the card's edges, instead of the small square image used for matching. Useful for listing photos. Photos take more storage and each scan takes a little longer.",
+      "toggleLabel": "Save full-resolution scan photos"
+    },
     "correctionConfirmation": {
       "heading": "Correction confirmation",
       "description": "Asks before a card is changed to a different match, so a stray click or tap doesn't swap a correct card.",
@@ -3044,6 +3061,14 @@
       "secondsLabel": "Close after",
       "seconds_one": "{{count}} second",
       "seconds_other": "{{count}} seconds"
+    },
+    "scanSecondAttempt": {
+      "heading": "Second attempts",
+      "description": "Stop the sorter before an unsure card reaches a bin, so you can check it.",
+      "unidentifiedLabel": "Pause on unidentified cards",
+      "unidentifiedDescription": "With an automatic sorter, stop before sorting a card that could not be identified, so you can straighten it and try again.",
+      "ambiguousLabel": "Pause on unsure matches",
+      "ambiguousDescription": "With an automatic sorter, stop before sorting a card whose match is unsure, so you can straighten it and try again."
     },
     "deployPause": {
       "heading": "Updates",
@@ -4056,6 +4081,8 @@
       "offlineHint": "Check that the Pi is turned on and connected to the internet.",
       "pause": "Pause",
       "resume": "Resume",
+      "tryAgain": "Try again",
+      "sortAnyway": "Sort anyway",
       "stop": "Stop",
       "emergencyStop": "Emergency stop",
       "startFailed": "Couldn't start the scan",

@@ -1259,6 +1259,14 @@
       "sorterLedControls": {
         "name": "Steuerung der Sortierer-Beleuchtung",
         "description": "Ein Schalter unter Einstellungen > Scannen, um ohne den LED-Streifen des Sortierers zu scannen, und eine Taste am Scanner, um die Beleuchtung ein- oder auszuschalten. Wenn der Start die Beleuchtung einschaltet, wird die erste Karte eine halbe Sekunde später zugeführt."
+      },
+      "fullResolutionScanPhotos": {
+        "name": "Scanfotos in voller Auflösung",
+        "description": "Ein Schalter unter Einstellungen > Scannen für Organisationen mit Kaufen und Verkaufen, der jedes Scanfoto in der vollen Auflösung der Kamera speichert, entlang der Kartenränder ausgeschnitten, statt als 448-px-Quadrat."
+      },
+      "scanSecondAttempt": {
+        "name": "Bei unsicheren Scans pausieren",
+        "description": "Schalter unter Einstellungen > Scannen, die einen automatischen Sortierer vor dem Sortieren einer nicht erkannten Karte oder eines unsicheren Treffers anhalten, damit die Karte gerade gerückt und erneut gescannt oder trotzdem sortiert werden kann. Browser-Stationen, Pi-Hosts und die mobile App."
       }
     }
   },

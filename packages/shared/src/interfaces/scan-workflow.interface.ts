@@ -10,6 +10,24 @@ export type ScanWorkflowResult =
   | "unmatched"
   | "stopped";
 
+export type ScanSecondAttemptReason = "unidentified" | "ambiguous";
+
+export type ScanSecondAttemptChoice = "tryAgain" | "sortAnyway" | "stopped";
+
+export interface ScanSecondAttemptSettings {
+  pauseOnUnidentifiedScans: boolean;
+  pauseOnAmbiguousScans: boolean;
+}
+
+export interface ScanSecondAttemptAdapter<Outcome>
+  extends ScanSecondAttemptSettings {
+  isAmbiguous(outcome: Outcome): boolean;
+  hold(
+    outcome: Outcome,
+    reason: ScanSecondAttemptReason,
+  ): Promise<ScanSecondAttemptChoice>;
+}
+
 export interface ScanWorkflowAdapter<Frame, Outcome> {
   timing?: ScanTiming;
   controlStage: "before-identify" | "during-identify" | "after-miss";
@@ -22,6 +40,7 @@ export interface ScanWorkflowAdapter<Frame, Outcome> {
     offerEarlyRoute: (provisional: Outcome) => void,
   ): Promise<Outcome>;
   routeEarly?(provisional: Outcome): boolean;
+  secondAttempt?: ScanSecondAttemptAdapter<Outcome>;
   card(outcome: Outcome): PlayingCardWithDistance | null;
   isRemoval(): boolean;
   remove(outcome: Outcome): Promise<void> | void;

@@ -82,6 +82,14 @@ async function scanHostContextFeatures(c: Context<AppEnv>): Promise<ScanHostCont
       orgId: c.get("orgId"),
       isStaff: await isPlatformStaff(c.get("userId")),
     }),
+    isFullResolutionScanPhotosEnabled: isFeatureEnabled("fullResolutionScanPhotos", {
+      orgId: c.get("orgId"),
+      isStaff: await isPlatformStaff(c.get("userId")),
+    }),
+    isScanSecondAttemptEnabled: isFeatureEnabled("scanSecondAttempt", {
+      orgId: c.get("orgId"),
+      isStaff: await isPlatformStaff(c.get("userId")),
+    }),
   };
 }
 

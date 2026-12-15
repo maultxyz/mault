@@ -1,0 +1,1 @@
+ALTER TABLE "org_settings" ADD COLUMN "save_full_resolution_scan_photos" boolean DEFAULT false NOT NULL;

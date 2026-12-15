@@ -922,7 +922,11 @@
       "brightness": "Luminosité du flash"
     },
     "start": "Démarrer",
-    "resume": "Reprendre",
+    "resume": "Reprendre",
+    "secondAttempt": {
+      "tryAgain": "Réessayer",
+      "sortAnyway": "Trier quand même"
+    },
     "pause": {
       "user": {
         "title": "En pause",
@@ -995,6 +999,14 @@
       "duplicate": {
         "title": "Même carte scannée à nouveau",
         "description": "Touche Reprendre pour l'ajouter quand même, ou active Autoriser les doublons dans les options de scan."
+      },
+      "second-attempt-unidentified": {
+        "title": "Carte non identifiée",
+        "description": "Impossible d'identifier cette carte. Redresse-la et réessaie, ou trie-la quand même."
+      },
+      "second-attempt-ambiguous": {
+        "title": "Correspondance incertaine",
+        "description": "Correspondance incertaine : {{detail}}. Redresse la carte et réessaie, ou trie-la quand même."
       },
       "repack-complete": {
         "title": "Paquets terminés",
@@ -3030,6 +3042,11 @@
       "description": "Éclaire la carte avec la bande LED du trieur pendant un scan. Quand vous lancez le scan, l'éclairage s'allume une demi-seconde avant la première carte, pour laisser la caméra s'adapter. La luminosité de chaque trieur se règle lors de l'étalonnage de sa caméra.",
       "toggleLabel": "Utiliser l'éclairage du trieur pendant le scan"
     },
+    "fullResolutionScanPhotos": {
+      "heading": "Photos de scan haute qualité",
+      "description": "Enregistre la photo de chaque carte à la pleine résolution de la caméra, découpée le long des bords de la carte, au lieu de la petite image carrée utilisée pour la reconnaissance. Pratique pour les photos d'annonce. Les photos prennent plus de stockage et chaque scan prend un peu plus de temps.",
+      "toggleLabel": "Enregistrer les photos de scan en pleine résolution"
+    },
     "correctionConfirmation": {
       "heading": "Confirmation des corrections",
       "description": "Demande une confirmation avant de remplacer une carte par une autre correspondance, pour qu'un clic ou un toucher accidentel ne change pas une carte correcte.",
@@ -3044,6 +3061,14 @@
       "secondsLabel": "Fermer après",
       "seconds_one": "{{count}} seconde",
       "seconds_other": "{{count}} secondes"
+    },
+    "scanSecondAttempt": {
+      "heading": "Deuxième essai",
+      "description": "Le trieur s’arrête avant qu’une carte incertaine n’arrive dans un bac, pour que vous puissiez la vérifier.",
+      "unidentifiedLabel": "Pause sur les cartes non identifiées",
+      "unidentifiedDescription": "Avec un trieur automatique, s’arrêter avant de trier une carte non identifiée, pour que vous puissiez la redresser et réessayer.",
+      "ambiguousLabel": "Pause sur les correspondances incertaines",
+      "ambiguousDescription": "Avec un trieur automatique, s’arrêter avant de trier une carte dont la correspondance est incertaine, pour que vous puissiez la redresser et réessayer."
     },
     "deployPause": {
       "heading": "Mises à jour",
@@ -4056,6 +4081,8 @@
       "offlineHint": "Vérifiez que le Pi est allumé et connecté à Internet.",
       "pause": "Pause",
       "resume": "Reprendre",
+      "tryAgain": "Réessayer",
+      "sortAnyway": "Trier quand même",
       "stop": "Arrêter",
       "emergencyStop": "Arrêt d'urgence",
       "startFailed": "Impossible de démarrer le scan",

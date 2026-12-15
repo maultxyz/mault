@@ -77,6 +77,7 @@ export function piHostScanControls(host: Pick<PiHostSummary, "connected" | "scan
       canResume: false,
       canStop: false,
       canEmergencyStop: false,
+      secondAttemptHold: null,
     };
   const isActive = state?.phase === "running" || state?.phase === "paused";
   const statusKey = state?.stopping
@@ -90,6 +91,10 @@ export function piHostScanControls(host: Pick<PiHostSummary, "connected" | "scan
     canResume: state?.phase === "paused" && !state.stopping,
     canStop: isActive && !state?.stopping,
     canEmergencyStop: isActive,
+    secondAttemptHold:
+      state?.phase === "paused" && !state.stopping
+        ? (state.secondAttemptHold ?? null)
+        : null,
   };
 }
 

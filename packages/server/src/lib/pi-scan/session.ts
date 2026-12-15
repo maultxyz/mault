@@ -91,6 +91,7 @@ import type {
 } from "../interfaces/pi-scan";
 import {
   PI_SCAN_CARD_STUCK_IN_MODULE_ONE_MESSAGE,
+  PI_SCAN_SECOND_ATTEMPT_MESSAGES,
   PI_SCAN_EMERGENCY_STOP_MESSAGE,
   PI_SCAN_EMERGENCY_STOP_UNCONFIRMED_MESSAGE,
   PI_SCAN_FEED_TIMEOUT_MS,
@@ -135,6 +136,11 @@ import {
   wantsSorterLedsOn,
   type LedRule,
   type LedRuleEvent,
+  type PiScanResumeBody,
+  type ScanSecondAttemptChoice,
+  type ScanSecondAttemptReason,
+  FULL_RESOLUTION_SCAN_PHOTO_JPEG_QUALITY,
+  fullResolutionScanPhoto,
 } from "@magic-vault/shared";
 import {
   applyScanTargetThroughRoute,
@@ -229,6 +235,9 @@ function publicState(session: PiScanLive | undefined): PiScanSessionState {
     foilType: session.foilType,
     preferredSetCodes: [...session.preferredSetCodes],
     orderSortProgress: piScanOrderSortProgress(session),
+    ...(session.context?.secondAttempt && {
+      secondAttemptHold: session.secondAttemptHold,
+    }),
     ...(canTogglePiScanLeds(session) && { ledsOn: wantsPiScanLeds(session) }),
   };
 }
@@ -629,11 +638,19 @@ async function matchFrame(
         }
       : undefined,
   });
-  return frameMatchFor(identified.pick, {
+  const matched = await frameMatchFor(identified.pick, {
     ocr: identified.ocr,
     matchedBy: identified.matchedBy,
     lowConfidenceFromOcr: identified.lowConfidenceMatch,
   });
+  if (!context.savesFullResolutionScanPhotos || !corners.contour) return matched;
+  return {
+    ...matched,
+    fullResolutionPhoto: await rgbaToJpeg(
+      fullResolutionScanPhoto(source, corners.contour, matched.orientation),
+      FULL_RESOLUTION_SCAN_PHOTO_JPEG_QUALITY,
+    ),
+  };
 }
 
 function orientedOcrCrop(
@@ -855,6 +872,21 @@ async function routeScannedPiCard(
   });
 }
 
+async function holdForSecondAttempt(
+  session: PiScanLive,
+  cardName: string | null,
+  reason: ScanSecondAttemptReason,
+): Promise<ScanSecondAttemptChoice> {
+  session.secondAttemptHold = { reason, cardName };
+  session.secondAttemptChoice = null;
+  holdCard(session, PI_SCAN_SECOND_ATTEMPT_MESSAGES[reason]);
+  const resumed = await waitForResume(session);
+  const choice = session.secondAttemptChoice ?? "sortAnyway";
+  session.secondAttemptHold = null;
+  session.secondAttemptChoice = null;
+  return resumed ? choice : "stopped";
+}
+
 function holdCard(
   session: PiScanLive,
   message: string,
@@ -944,7 +976,7 @@ function matchedScanPlanInput(
   };
   return {
     ...scan,
-    capturedImageUrl: jpegDataUrl(matched.image),
+    capturedImageUrl: jpegDataUrl(matched.fullResolutionPhoto ?? matched.image),
     alternativeMatches: matched.resolved.alternativeMatches,
     condition: session.condition,
     sessionFoilType: session.foilType,
@@ -1205,7 +1237,7 @@ async function processUnmatched(
         {
           scanId,
           scannedAt,
-          capturedImageUrl: jpegDataUrl(matched.image),
+          capturedImageUrl: jpegDataUrl(matched.fullResolutionPhoto ?? matched.image),
           vectorizedOn: "server",
           embedding: matched.embedding,
           diagnostics: {
@@ -1644,9 +1676,10 @@ async function runLoop(session: PiScanLive, link: SorterLink) {
           }
 
           let earlyRoute: PiScanEarlyRoute | null = null;
+          let captureCount = 0;
           const outcome = await runPiScanCardWorkflow(session, {
             capture: async () =>
-              prefetched?.identified?.frame ??
+              (captureCount++ === 0 ? prefetched?.identified?.frame : undefined) ??
               grabSettledCameraFrame({
                 cameraId: session.cameraId,
                 minimumWaitMs: context.settleMs,
@@ -1691,6 +1724,8 @@ async function runLoop(session: PiScanLive, link: SorterLink) {
                 "Duplicate card. Resume to accept it, or stop to remove it.",
                 "duplicate",
               ),
+            holdForSecondAttempt: (outcome, reason) =>
+              holdForSecondAttempt(session, outcome.card?.name ?? null, reason),
             checkLighting: (outcome) =>
               checkPiScanFoilLighting(session, context, outcome.matched),
             nudge: (outcome) =>
@@ -1905,6 +1940,8 @@ function createSession(
     ledManualOverride: null,
     pendingLedEvent: null,
     nudgeCalibration: null,
+    secondAttemptHold: null,
+    secondAttemptChoice: null,
     phase: "running",
     orgId,
     userId,
@@ -2021,9 +2058,15 @@ export function pausePiScanSession(orgId: string): PiScanSessionState | null {
   return publicState(session);
 }
 
-export function resumePiScanSession(orgId: string): PiScanSessionState | null {
+export function resumePiScanSession(
+  orgId: string,
+  body?: PiScanResumeBody,
+): PiScanSessionState | null {
   const session = sessions.get(orgId);
   if (!session || session.phase !== "paused") return null;
+  if (session.secondAttemptHold)
+    session.secondAttemptChoice =
+      body?.secondAttempt === "tryAgain" ? "tryAgain" : "sortAnyway";
   releaseClock(session);
   session.pauseRequested = false;
   session.ledManualOverride = null;

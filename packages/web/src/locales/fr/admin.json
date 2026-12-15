@@ -1259,6 +1259,14 @@
       "sorterLedControls": {
         "name": "Commandes de l'éclairage du trieur",
         "description": "Un interrupteur dans Paramètres > Scan pour scanner sans la bande LED du trieur, et un bouton sur le scanner pour allumer ou éteindre l'éclairage. Quand le lancement allume l'éclairage, la première carte est alimentée une demi-seconde plus tard."
+      },
+      "fullResolutionScanPhotos": {
+        "name": "Photos de scan en pleine résolution",
+        "description": "Un interrupteur dans Paramètres > Scan pour les organisations Achat et vente, qui enregistre chaque photo de scan à la pleine résolution de la caméra, découpée le long des bords de la carte, au lieu du carré de 448 px."
+      },
+      "scanSecondAttempt": {
+        "name": "Pause sur les scans incertains",
+        "description": "Interrupteurs dans Paramètres > Scan qui arrêtent une trieuse automatique avant de trier une carte non identifiée ou une correspondance incertaine, pour pouvoir redresser la carte et la scanner à nouveau, ou la trier quand même. Stations navigateur, hôtes Pi et application mobile."
       }
     }
   },

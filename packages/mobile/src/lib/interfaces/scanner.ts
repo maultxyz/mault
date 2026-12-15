@@ -72,6 +72,7 @@ export interface OrientedPick {
 export interface ScanAttempt extends ScanAttemptResult {
   contour: CardContour | null;
   pixels: RgbaImage | null;
+  fullResolutionPixels?: RgbaImage | null;
 }
 
 export interface IdentifyOptions {
@@ -82,6 +83,7 @@ export interface IdentifyOptions {
   ocrMode: ScanOcrMode;
   gameKey: string | null;
   minSharpness?: number;
+  savesFullResolutionPhoto?: boolean;
 }
 
 export interface IdentifyOutcome {
@@ -125,6 +127,8 @@ export type ScannerPauseReason =
   | "sorter-disconnected"
   | "no-match"
   | "duplicate"
+  | "second-attempt-unidentified"
+  | "second-attempt-ambiguous"
   | "repack-complete"
   | "order-sort-not-on-list"
   | "order-sort-extra-copy"
@@ -268,6 +272,7 @@ export interface ScanSessionValue extends ScanSessionState {
   start: () => void;
   pause: () => void;
   resume: () => void;
+  tryScanAgain: () => void;
   emergencyStop: () => Promise<void>;
   resetAfterEmergencyStop: () => Promise<boolean>;
   scanOnce: () => void;

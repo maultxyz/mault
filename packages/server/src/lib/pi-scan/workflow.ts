@@ -21,7 +21,7 @@ export function runPiScanCardWorkflow(
   session: PiScanLive,
   ports: PiScanWorkflowPorts,
 ) {
-  return runScanWorkflow({
+  return runScanWorkflow<Buffer, PiScanIdentification>({
     controlStage: "during-identify",
     capture: ports.capture,
     readControl: (frame) => measurePiScan("readControl", () => ports.readControl(frame)),
@@ -44,6 +44,13 @@ export function runPiScanCardWorkflow(
       if (outcome.card) await refinePiScanFoil(ports, outcome);
       return outcome;
     },
+    ...(session.context?.secondAttempt && {
+      secondAttempt: {
+        ...session.context.secondAttempt,
+        isAmbiguous: (outcome) => outcome.matched.lowConfidenceFromOcr,
+        hold: ports.holdForSecondAttempt,
+      },
+    }),
     matched: ports.matched,
     unmatched: ports.unmatched,
     checkpoint: ports.checkpoint,

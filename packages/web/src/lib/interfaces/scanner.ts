@@ -698,10 +698,26 @@ export interface CameraMenuItemsProps {
   onOpenPhonePairing: () => void;
 }
 
+export interface ScanSecondAttemptHoldView {
+  reason: import("@magic-vault/shared").ScanSecondAttemptReason;
+  cardName: string | null;
+}
+
+export interface SecondAttemptActionsProps {
+  onTryAgain: () => void;
+  onSortAnyway: () => void;
+  disabled?: boolean;
+}
+
+export interface ScanSecondAttemptHoldControls
+  extends ScanSecondAttemptHoldView,
+    SecondAttemptActionsProps {}
+
 export interface ScannerOverlayProps {
   status: ScannerStatus;
   pauseReason?: string;
   pauseFix?: { label: string; onClick: () => void };
+  secondAttemptHold?: ScanSecondAttemptHoldControls | null;
   errorMessage: string;
   isCameraActive: boolean;
   isConnected: boolean;
@@ -1007,6 +1023,7 @@ export interface CardScannerComponentProps extends CardScannerProps {
 
 export interface ScannerChromeContext {
   status: ScannerStatus;
+  secondAttemptHold: ScanSecondAttemptHoldControls | null;
   errorMessage: string;
   isCameraActive: boolean;
   isConnected: boolean;
@@ -1087,6 +1104,7 @@ export interface OrientedSearchPick extends OrientedCandidate {
 
 export interface ScanAttemptOutcome extends ScanAttemptResult {
   debugImageUrl: string;
+  fullResolutionImageUrl?: string | null;
   detectedContour: CardContour | null;
   vectorizedOn: ScanVectorizeSource;
   dewarpedCardImage: ImageData | null;
@@ -1096,6 +1114,7 @@ export interface ScanOutcome {
   card: PlayingCardWithDistance | null;
   alternativeMatches: PlayingCardWithDistance[];
   debugImageUrl: string;
+  fullResolutionImageUrl?: string | null;
   detectedContour: CardContour | null;
   vectorizedOn: ScanVectorizeSource;
   dewarpedCardImage: ImageData | null;
@@ -1331,6 +1350,7 @@ export interface CardImageSearchExtras {
   timing?: ScanTiming;
   settledCapture?: SettledCardCapture | null;
   onImageMatchBeforeText?: (outcome: ScanOutcome) => void;
+  savesFullResolutionPhoto?: boolean;
 }
 
 export interface EarlyRoutedScan {
@@ -1375,6 +1395,7 @@ export interface CardScannerOptions
   autoCapture?: boolean;
   skipDuplicateCheck?: boolean;
   pileScope?: ScanPileScope | null;
+  pausesForSecondAttempt?: boolean;
 }
 
 export interface RouteCardToBinParams {

@@ -37,6 +37,12 @@
     "hide": "Masquer jusqu'à votre retour dans Mault",
     "showSorter": "Afficher {{name}}"
   },
+  "secondAttempt": {
+    "unidentified": "Cette carte n'a pas été identifiée. Redressez-la dans le module 1 et réessayez, ou triez-la quand même.",
+    "ambiguous": "Correspondance incertaine : {{name}}. Redressez la carte dans le module 1 et réessayez, ou triez-la quand même.",
+    "tryAgain": "Réessayer",
+    "sortAnyway": "Trier quand même"
+  },
   "piScan": {
     "preview": "Vue en direct de la trieuse",
     "starting": "Démarrage du scan sur le Pi",

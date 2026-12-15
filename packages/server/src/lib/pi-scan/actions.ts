@@ -2,6 +2,7 @@ import type {
   PiLinkScanAction,
   PiLinkScanActionResult,
   PiScanRemovalAction,
+  PiScanResumeBody,
   PiScanSessionSettingsBody,
   PiScanSessionStartBody,
   PiScanSessionState,
@@ -63,7 +64,10 @@ export async function runPiScanAction(
     case "pause":
       return refused(pausePiScanSession(orgId), "No scan is running.");
     case "resume":
-      return refused(resumePiScanSession(orgId), "No scan is paused.");
+      return refused(
+        resumePiScanSession(orgId, (body ?? undefined) as PiScanResumeBody | undefined),
+        "No scan is paused.",
+      );
     case "stop":
       return succeeded(stopPiScanSession(orgId));
     case "emergencyStop":

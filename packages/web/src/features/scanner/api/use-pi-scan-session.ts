@@ -11,6 +11,7 @@ import {
   stopPiScanSession,
   updatePiScanSettings,
 } from "@/features/scanner/api/pi-scan-session";
+import type { PiScanResumeBody } from "@magic-vault/shared";
 import { useScannedCards } from "@/features/scanner/api/use-scanned-cards";
 import { useStation } from "@/features/scanner/api/use-stations";
 import { PI_CAMERA_DEVICE_ID } from "@/lib/constants/scanner";
@@ -139,7 +140,8 @@ export function usePiScanSession(getAllowDuplicates?: () => boolean) {
   );
 
   const resume = useCallback(
-    () => settlePiScanSessionRequest(resumePiScanSession(), unreachableMessage),
+    (body?: PiScanResumeBody) =>
+      settlePiScanSessionRequest(resumePiScanSession(body), unreachableMessage),
     [unreachableMessage],
   );
 
@@ -202,6 +204,7 @@ export function usePiScanSession(getAllowDuplicates?: () => boolean) {
     starting,
     state,
     startOrResume,
+    resume,
     pause,
     stop,
     emergencyStop,

@@ -37,6 +37,12 @@
     "hide": "Bis zur Rückkehr zu Mault ausblenden",
     "showSorter": "{{name}} anzeigen"
   },
+  "secondAttempt": {
+    "unidentified": "Diese Karte wurde nicht erkannt. Rücke sie in Modul 1 gerade und versuche es erneut, oder sortiere sie trotzdem.",
+    "ambiguous": "Unsicherer Treffer: {{name}}. Rücke die Karte in Modul 1 gerade und versuche es erneut, oder sortiere sie trotzdem.",
+    "tryAgain": "Erneut versuchen",
+    "sortAnyway": "Trotzdem sortieren"
+  },
   "piScan": {
     "preview": "Live-Bild des Sortierers",
     "starting": "Scan wird auf dem Pi gestartet",

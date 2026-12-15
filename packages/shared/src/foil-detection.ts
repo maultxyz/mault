@@ -72,8 +72,9 @@ export function isScanFoilFinishUncertain({
   isLightingFoilDetectionEnabled = false,
 }: Pick<
   ScanFoilTypeInput,
-  "card" | "sessionFoilType" | "foilDetection" | "isLightingFoilDetectionEnabled"
->): boolean {
+  "card" | "sessionFoilType" | "isLightingFoilDetectionEnabled"
+> &
+  Partial<Pick<ScanFoilTypeInput, "foilDetection">>): boolean {
   return (
     isLightingFoilDetectionEnabled &&
     foilDetection?.method === "lighting" &&

@@ -922,7 +922,11 @@
       "brightness": "Blitzhelligkeit"
     },
     "start": "Start",
-    "resume": "Fortsetzen",
+    "resume": "Fortsetzen",
+    "secondAttempt": {
+      "tryAgain": "Erneut versuchen",
+      "sortAnyway": "Trotzdem sortieren"
+    },
     "pause": {
       "user": {
         "title": "Pausiert",
@@ -995,6 +999,14 @@
       "duplicate": {
         "title": "Dieselbe Karte erneut gescannt",
         "description": "Tippe auf Fortsetzen, um sie trotzdem hinzuzufügen, oder aktiviere Duplikate erlauben in den Scan-Optionen."
+      },
+      "second-attempt-unidentified": {
+        "title": "Karte nicht erkannt",
+        "description": "Diese Karte wurde nicht erkannt. Lege sie gerade und versuche es erneut, oder sortiere sie trotzdem."
+      },
+      "second-attempt-ambiguous": {
+        "title": "Unsicherer Treffer",
+        "description": "Unsicherer Treffer: {{detail}}. Lege die Karte gerade und versuche es erneut, oder sortiere sie trotzdem."
       },
       "repack-complete": {
         "title": "Packs vollständig",
@@ -3030,6 +3042,11 @@
       "description": "Beleuchtet die Karte mit dem LED-Streifen des Sortierers, während ein Scan läuft. Beim Start gehen die Lichter eine halbe Sekunde vor der ersten Karte an, damit sich die Kamera anpassen kann. Die Helligkeit stellst du für jeden Sortierer beim Kalibrieren seiner Kamera ein.",
       "toggleLabel": "Sortierer-Beleuchtung beim Scannen verwenden"
     },
+    "fullResolutionScanPhotos": {
+      "heading": "Scanfotos in hoher Qualität",
+      "description": "Speichere das Foto jeder Karte in der vollen Auflösung der Kamera, entlang der Kartenränder ausgeschnitten, statt des kleinen quadratischen Bilds für den Abgleich. Praktisch für Angebotsfotos. Die Fotos brauchen mehr Speicher und jeder Scan dauert etwas länger.",
+      "toggleLabel": "Scanfotos in voller Auflösung speichern"
+    },
     "correctionConfirmation": {
       "heading": "Korrekturbestätigung",
       "description": "Fragt nach, bevor eine Karte durch einen anderen Treffer ersetzt wird, damit ein versehentlicher Klick oder Tipp keine richtige Karte austauscht.",
@@ -3044,6 +3061,14 @@
       "secondsLabel": "Schließen nach",
       "seconds_one": "{{count}} Sekunde",
       "seconds_other": "{{count}} Sekunden"
+    },
+    "scanSecondAttempt": {
+      "heading": "Zweiter Versuch",
+      "description": "Der Sortierer hält an, bevor eine unsichere Karte in ein Fach kommt, damit du sie prüfen kannst.",
+      "unidentifiedLabel": "Bei nicht erkannten Karten anhalten",
+      "unidentifiedDescription": "Mit einem automatischen Sortierer vor dem Sortieren einer nicht erkannten Karte anhalten, damit du sie gerade legen und es erneut versuchen kannst.",
+      "ambiguousLabel": "Bei unsicheren Treffern anhalten",
+      "ambiguousDescription": "Mit einem automatischen Sortierer vor dem Sortieren einer Karte mit unsicherem Treffer anhalten, damit du sie gerade legen und es erneut versuchen kannst."
     },
     "deployPause": {
       "heading": "Updates",
@@ -4056,6 +4081,8 @@
       "offlineHint": "Prüfe, ob der Pi eingeschaltet und mit dem Internet verbunden ist.",
       "pause": "Pausieren",
       "resume": "Fortsetzen",
+      "tryAgain": "Erneut versuchen",
+      "sortAnyway": "Trotzdem sortieren",
       "stop": "Stoppen",
       "emergencyStop": "Notstopp",
       "startFailed": "Der Scan konnte nicht gestartet werden",

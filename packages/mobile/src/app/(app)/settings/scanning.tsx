@@ -7,6 +7,7 @@ import { CORRECTION_AUTO_CLOSE_SECONDS_OPTIONS, DEFAULT_CORRECTION_AUTO_CLOSE_SE
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { SelectField } from "@/components/ui/select-field";
 import { SwitchRow } from "@/components/ui/switch-row";
+import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { useOrgSettingsDraft } from "@/features/settings/api/use-org-settings-draft";
 import { SettingsPage } from "@/features/settings/components/settings-page";
@@ -21,6 +22,10 @@ export default function ScanningSettingsScreen() {
   const isCorrectionConfirmationEnabled = billing.data?.featureFlags?.cardCorrectionConfirmation === true;
   const isSorterLedSettingShown =
     billing.data?.featureFlags?.sorterLeds === true && billing.data?.featureFlags?.sorterLedControls === true;
+  const hasBusinessTools = useHasBusinessTools();
+  const isFullResolutionScanPhotosSettingShown =
+    billing.data?.featureFlags?.fullResolutionScanPhotos === true && hasBusinessTools;
+  const isScanSecondAttemptSettingShown = billing.data?.featureFlags?.scanSecondAttempt === true;
   const disabled = draft.isLoading || draft.isSaving;
   const correctionBinPrompt = useWatch({ control: draft.control, name: "correctionBinPrompt" });
   const ocrEnabled = useWatch({ control: draft.control, name: "ocrEnabled" });
@@ -107,6 +112,25 @@ export default function ScanningSettingsScreen() {
           />
         </SettingsSection>
       ) : null}
+      {isFullResolutionScanPhotosSettingShown ? (
+        <SettingsSection
+          title={t("settings.fullResolutionScanPhotos.heading")}
+          description={t("settings.fullResolutionScanPhotos.description")}
+        >
+          <Controller
+            control={draft.control}
+            name="saveFullResolutionScanPhotos"
+            render={({ field }) => (
+              <SwitchRow
+                title={t("settings.fullResolutionScanPhotos.toggleLabel")}
+                value={field.value}
+                disabled={disabled}
+                onValueChange={field.onChange}
+              />
+            )}
+          />
+        </SettingsSection>
+      ) : null}
       {isCorrectionConfirmationEnabled ? (
         <SettingsSection
           title={t("settings.correctionConfirmation.heading")}
@@ -180,6 +204,39 @@ export default function ScanningSettingsScreen() {
           />
         ) : null}
       </SettingsSection>
+      {isScanSecondAttemptSettingShown ? (
+        <SettingsSection
+          title={t("settings.scanSecondAttempt.heading")}
+          description={t("settings.scanSecondAttempt.description")}
+        >
+          <Controller
+            control={draft.control}
+            name="pauseOnUnidentifiedScans"
+            render={({ field }) => (
+              <SwitchRow
+                title={t("settings.scanSecondAttempt.unidentifiedLabel")}
+                description={t("settings.scanSecondAttempt.unidentifiedDescription")}
+                value={field.value}
+                disabled={disabled}
+                onValueChange={field.onChange}
+              />
+            )}
+          />
+          <Controller
+            control={draft.control}
+            name="pauseOnAmbiguousScans"
+            render={({ field }) => (
+              <SwitchRow
+                title={t("settings.scanSecondAttempt.ambiguousLabel")}
+                description={t("settings.scanSecondAttempt.ambiguousDescription")}
+                value={field.value}
+                disabled={disabled}
+                onValueChange={field.onChange}
+              />
+            )}
+          />
+        </SettingsSection>
+      ) : null}
       <SettingsSection title={t("settings.deployPause.heading")} description={t("settings.deployPause.description")}>
         <Controller
           control={draft.control}

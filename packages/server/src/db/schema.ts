@@ -1972,6 +1972,7 @@ export const orgSettings = pgTable(
       .notNull()
       .default(false),
     scanLedsEnabled: boolean("scan_leds_enabled").notNull().default(true),
+    saveFullResolutionScanPhotos: boolean("save_full_resolution_scan_photos").notNull().default(false),
     foilLightingCheckEnabled: boolean("foil_lighting_check_enabled")
       .notNull()
       .default(false),
@@ -1988,6 +1989,12 @@ export const orgSettings = pgTable(
     pauseScanningOnDeploy: boolean("pause_scanning_on_deploy")
       .notNull()
       .default(true),
+    pauseOnUnidentifiedScans: boolean("pause_on_unidentified_scans")
+      .notNull()
+      .default(false),
+    pauseOnAmbiguousScans: boolean("pause_on_ambiguous_scans")
+      .notNull()
+      .default(false),
     leaderboardOptIn: boolean("leaderboard_opt_in").notNull().default(false),
     unmatchedCardsInGrid: boolean("unmatched_cards_in_grid")
       .notNull()
