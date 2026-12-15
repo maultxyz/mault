@@ -544,8 +544,8 @@
         "description": "Sound rules across all games. Only checked when adding a rule."
       },
       "ledRules": {
-        "label": "LED rules",
-        "description": "LED rules across all games. Only checked when adding a rule."
+        "label": "Light rules",
+        "description": "Light rules across all games. Only checked when adding a rule."
       },
       "notificationRules": {
         "label": "Notification rules",
@@ -610,8 +610,7 @@
       "moduleConfig": "Module calibration",
       "storageLocation": "Storage location",
       "soundClip": "Sound clip",
-      "ledRule": "LED rule",
-      "soundRule": "Sound rule",
+      "ledRule": "Sound and light rule",
       "notificationRule": "Notification rule",
       "game": "Game",
       "announcement": "Announcement",
@@ -1288,6 +1287,10 @@
       "customCsvExports": {
         "name": "Custom CSV exports",
         "description": "Settings page (desktop web) for export templates with your own columns, order and headers, listed in every CSV export menu of their game (web, mobile web and mobile app). Plan feature customCsvExports."
+      },
+      "soundAndLightRules": {
+        "name": "Sound and light rules",
+        "description": "Sound rules and light rules become one list in Settings > Sounds and lights: each rule plays a sound, lights the sorter, or both, for a scanned card or a scanner event (web, mobile web, mobile app and Pi hosts). Needs LED rules on as well."
       }
     }
   },

@@ -371,6 +371,19 @@ export interface PresetActionDialogsProps {
   onOpenDialogChange: (dialog: PresetDialog | null) => void;
 }
 
+export interface RuleLogicBuilderProps {
+  group: BinRuleGroup;
+  onChange: (group: BinRuleGroup) => void;
+  openConditionId: string | null;
+  onOpenConditionChange: (conditionId: string | null) => void;
+  onAddCondition: (fieldMeta: FieldMeta) => BinCondition;
+}
+
+export interface RuleConditionsEditorProps {
+  group: BinRuleGroup;
+  onChange: (group: BinRuleGroup) => void;
+}
+
 export interface RuleGroupEditorProps {
   group: BinRuleGroup;
   onChange: (updated: BinRuleGroup) => void;

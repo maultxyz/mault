@@ -2,23 +2,17 @@ import { Callout } from "@/components/callout";
 import { Button } from "@/components/ui/button";
 import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
 import { useFlowEditor } from "@/features/bins/api/flow-editor";
-import { AddConditionMenu } from "@/features/bins/components/add-condition-menu";
 import { BinConfigPanel } from "@/features/bins/components/bin-config-panel";
 import { BinMatchPreview } from "@/features/bins/components/bin-match-preview";
-import { LogicDiagram } from "@/features/bins/components/logic-diagram";
+import { RuleLogicBuilder } from "@/features/bins/components/rule-logic-builder";
 import { isClaimedOverflowBin } from "@/features/bins/lib/bin-drafts";
 import { ruleWarningText } from "@/features/bins/lib/rule-warning-text";
-import { RULE_GROUP_MAX_NESTING } from "@/lib/constants/bins";
 import {
-  addConditionToRuleGroup,
   binCheckOrder,
   findRuleWarnings,
   isPickListBin,
   moveCheckStep,
-  ruleGroupDepth,
-  type BinRuleGroup,
   type CheckFirstMoveDirection,
-  type FieldMeta,
 } from "@magic-vault/shared";
 import {
   IconAlertTriangle,
@@ -60,20 +54,6 @@ export function FlowQuestionEditor() {
     !isPickListBin(config) &&
     !isClaimedOverflowBin(draftConfigs, config.binNumber);
 
-  const addToQuestion = (
-    combinator: BinRuleGroup["combinator"],
-    fieldMeta: FieldMeta,
-  ) =>
-    updateRules(selectedBin, (rules) =>
-      addConditionToRuleGroup(
-        rules,
-        createCondition(fieldMeta),
-        combinator,
-        RULE_GROUP_MAX_NESTING,
-        () => crypto.randomUUID(),
-      ),
-    );
-
   const moveQuestion = (direction: CheckFirstMoveDirection) => {
     const priorities = moveCheckStep(draftConfigs, selectedBin, direction);
     if (!priorities) return;
@@ -85,11 +65,6 @@ export function FlowQuestionEditor() {
       }));
     }
   };
-
-  const canAdd = (rules: BinRuleGroup, combinator: BinRuleGroup["combinator"]) =>
-    rules.conditions.length <= 1 ||
-    rules.combinator === combinator ||
-    ruleGroupDepth(rules) < RULE_GROUP_MAX_NESTING;
 
   return (
     <div className="flex flex-col gap-2" data-tour="flow-question">
@@ -149,65 +124,13 @@ export function FlowQuestionEditor() {
               </div>
             )}
           </div>
-          {config.rules.conditions.length === 0 ? (
-            <p className="text-xs text-foreground/70">
-              {t("ruleBuilder.flow.emptyQuestion")}
-            </p>
-          ) : (
-            <LogicDiagram
-              group={config.rules}
-              openConditionId={openConditionId}
-              onOpenConditionChange={setOpenConditionId}
-              onChange={(rules) => updateRules(config.binNumber, () => rules)}
-              onAddCondition={createCondition}
-            />
-          )}
-          <div className="flex flex-wrap gap-1.5">
-            {config.rules.conditions.length === 0 ? (
-              <AddConditionMenu
-                label={t("ruleBuilder.flow.addStep")}
-                ariaLabel={t("ruleBuilder.flow.addStep")}
-                onPick={(fieldMeta) => addToQuestion("and", fieldMeta)}
-              />
-            ) : (
-              <>
-                {canAdd(config.rules, "and") && (
-                  <AddConditionMenu
-                    variant="ghost"
-                    label={t("ruleBuilder.flow.addAnd")}
-                    ariaLabel={t("ruleBuilder.flow.addAndTo")}
-                    onPick={(fieldMeta) => addToQuestion("and", fieldMeta)}
-                  />
-                )}
-                {canAdd(config.rules, "or") && (
-                  <AddConditionMenu
-                    variant="ghost"
-                    label={t("ruleBuilder.flow.addOr")}
-                    ariaLabel={t("ruleBuilder.flow.addOrTo")}
-                    onPick={(fieldMeta) => addToQuestion("or", fieldMeta)}
-                  />
-                )}
-                <AddConditionMenu
-                  variant="ghost"
-                  label={t("ruleBuilder.flow.addGroup")}
-                  ariaLabel={t("ruleBuilder.flow.addGroupTo")}
-                  onPick={(fieldMeta) =>
-                    updateRules(selectedBin, (rules) => ({
-                      ...rules,
-                      conditions: [
-                        ...rules.conditions,
-                        {
-                          id: crypto.randomUUID(),
-                          combinator: rules.combinator === "or" ? "and" : "or",
-                          conditions: [createCondition(fieldMeta)],
-                        },
-                      ],
-                    }))
-                  }
-                />
-              </>
-            )}
-          </div>
+          <RuleLogicBuilder
+            group={config.rules}
+            onChange={(rules) => updateRules(config.binNumber, () => rules)}
+            openConditionId={openConditionId}
+            onOpenConditionChange={setOpenConditionId}
+            onAddCondition={createCondition}
+          />
           <BinMatchPreview binNumber={config.binNumber} />
         </section>
       )}

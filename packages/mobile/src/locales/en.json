@@ -3215,7 +3215,7 @@
           "membersPerOrg": "Members per organization",
           "connectedSorters": "Sorters connected at once",
           "soundRules": "Sound rules",
-          "ledRules": "LED rules",
+          "ledRules": "Light rules",
           "notificationRules": "Discord notification rules",
           "collections": "Collections",
           "chaosSort": "Chaos sort",
@@ -3525,17 +3525,19 @@
         "cancel": "Cancel",
         "save": "Save",
         "saveFailed": "Couldn't save the sound rule."
-      }
+      },
+      "subtitleUnified": "Card rules apply to {{game}}, the game of your active collection. Scanner event rules apply to every game.",
+      "subtitleUnifiedNoGame": "Scanner event rules apply to every game. Pick a collection with a game to add card rules."
     },
     "ledRules": {
       "unavailable": "Light rules aren't available for your organization yet.",
       "firmwareRequired": "Light rules need sorter firmware {{version}} or newer.",
       "eventsHeading": "Scanner events",
-      "eventsDescription": "Flash the lights when the scanner needs you or can't place a card.",
+      "eventsDescription": "Flash the lights when the scanner needs you or can't place a card. Only the top rule for each event plays.",
       "eventsEmpty": "No event rules yet",
       "addEvent": "Add event rule",
       "cardsHeading": "Card rules",
-      "cardsDescription": "Flash the lights when a scanned {{game}} card matches the conditions.",
+      "cardsDescription": "Flash the lights when a scanned {{game}} card matches the conditions. The first matching rule wins.",
       "cardsNoGame": "Pick a collection with a game to add card rules.",
       "cardsEmpty": "No card rules yet",
       "addCard": "Add card rule",
@@ -3602,8 +3604,8 @@
       "save": "Save rule",
       "previewOffline": "Connect a sorter to play it there too.",
       "previewFailed": "The sorter didn't play the preview. Check that it's connected and idle.",
-      "limitReached_one": "Your plan includes {{count}} LED rule. Higher plans include more.",
-      "limitReached_other": "Your plan includes {{count}} LED rules. Higher plans include more.",
+      "limitReached_one": "Your plan includes {{count}} light rule. Higher plans include more.",
+      "limitReached_other": "Your plan includes {{count}} light rules. Higher plans include more.",
       "stepsDescription": "Each step plays in order, then the lights go back to normal.",
       "stepTitle": "Step {{number}}",
       "ledLabel": "LED {{led}}",
@@ -3637,7 +3639,28 @@
       "stepChip": "Step {{number}}, {{seconds}}",
       "stepOptions": "Step {{number}} options",
       "moveStepEarlier": "Move earlier",
-      "moveStepLater": "Move later"
+      "moveStepLater": "Move later",
+      "shadowed": "Won't play: a rule above it already covers this event.",
+      "unified": {
+        "eventsDescription": "Play a sound, flash the lights, or both when the scanner needs you or can't place a card. The top rule with a sound plays it, and the top rule with lights shows them.",
+        "cardsDescription": "Play a sound, flash the lights, or both when a sorted {{game}} card matches. The first matching rule with a sound plays it, and the first with lights shows them.",
+        "addTitle": "Add sound and light rule",
+        "editTitle": "Edit sound and light rule",
+        "dialogDescription": "Choose when the rule plays, then pick a sound, lights, or both.",
+        "sound": "Sound",
+        "noSound": "No sound",
+        "lightsSwitch": "Flash the lights",
+        "plays": "Plays {{clip}}",
+        "clipDeleted": "Sound clip was deleted",
+        "deleteConfirm": "This rule stops playing its sound and lighting up the sorter.",
+        "saveFailed": "Couldn't save the rules.",
+        "saved": "Rules saved.",
+        "soundLimitReached_one": "Your plan includes {{count}} rule with a sound. Higher plans include more.",
+        "soundLimitReached_other": "Your plan includes {{count}} rules with a sound. Higher plans include more.",
+        "soundDescription": "Play a clip from your sound library on the scanning device.",
+        "lightsDescription": "Show colors and effects on the sorter's light strip.",
+        "lightsOff": "Turn on to light the sorter when this rule plays."
+      }
     },
     "business": {
       "description": "Choose what members can see and do.",
@@ -4582,7 +4605,8 @@
     "piPairingCodeInvalid": "Enter the 8-character code shown on the Pi.",
     "pricingInputsRequired": "Pick a price to start from.",
     "rangeInvalid": "Make this at least the lower value.",
-    "salesChannelRequired": "Choose where this order was sold."
+    "salesChannelRequired": "Choose where this order was sold.",
+    "ruleOutputRequired": "Pick a sound or turn on the lights."
   },
   "cardTags": {
     "title": "Tags",
@@ -4834,8 +4858,7 @@
         "moduleConfig": "Module calibration",
         "storageLocation": "Storage location",
         "soundClip": "Sound clip",
-        "ledRule": "LED rule",
-        "soundRule": "Sound rule",
+        "ledRule": "Sound and light rule",
         "notificationRule": "Notification rule",
         "game": "Game",
         "announcement": "Announcement",
@@ -4963,8 +4986,8 @@
           "description": "Sound rules across all games. Only checked when adding a rule."
         },
         "ledRules": {
-          "label": "LED rules",
-          "description": "LED rules across all games. Only checked when adding a rule."
+          "label": "Light rules",
+          "description": "Light rules across all games. Only checked when adding a rule."
         },
         "notificationRules": {
           "label": "Notification rules",

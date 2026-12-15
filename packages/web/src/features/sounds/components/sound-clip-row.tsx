@@ -78,6 +78,7 @@ export function SoundClipRow({
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: clipsQueryKey });
       void queryClient.invalidateQueries({ queryKey: ["sound-rules"] });
+      void queryClient.invalidateQueries({ queryKey: ["led-rules"] });
     },
     onError: () => toast.error(t("library.deleteFailed")),
   });

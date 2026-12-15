@@ -2,6 +2,7 @@ import { useDevice } from "@/features/calibration/api/use-device";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { ledRulesQueryOptions } from "@/features/led-rules/api/led-rules";
+import { useSoundAndLightRulesEnabled } from "@/features/led-rules/api/use-sound-and-light-rules-enabled";
 import { useSorterLeds } from "@/features/scanner/api/use-sorter-leds";
 import { useStation } from "@/features/scanner/api/use-stations";
 import { usePiHost } from "@/hooks/use-pi-host";
@@ -24,6 +25,7 @@ export function useLedRulePlayer(
   fieldDefinitions: FieldMeta[],
 ) {
   const isEnabled = useFeatureFlag("ledRules");
+  const withSounds = useSoundAndLightRulesEnabled();
   const { activeOrg } = useOrg();
   const areSecondaryRequestsEnabled = useSecondaryRequestsEnabled();
   const piHost = usePiHost();
@@ -32,7 +34,7 @@ export function useLedRulePlayer(
   const device = useDevice();
   const { canPlayEffects, playFlash } = useSorterLeds();
   const { data: rules = [] } = useQuery({
-    ...ledRulesQueryOptions(activeOrg?.id, gameGuid),
+    ...ledRulesQueryOptions(activeOrg?.id, gameGuid, withSounds),
     enabled:
       isEnabled &&
       !!activeOrg?.id &&

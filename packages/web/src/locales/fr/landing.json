@@ -224,9 +224,9 @@
         "unlimited": "Règles sonores illimitées"
       },
       "ledRules": {
-        "limited_one": "{{count}} règle LED",
-        "limited_other": "{{count}} règles LED",
-        "unlimited": "Règles LED illimitées"
+        "limited_one": "{{count}} règle de lumière",
+        "limited_other": "{{count}} règles de lumière",
+        "unlimited": "Règles de lumière illimitées"
       },
       "notificationRules": {
         "limited_one": "{{count}} règle de notification Discord",
@@ -274,7 +274,7 @@
         "membersPerOrg": "Membres par organisation",
         "connectedSorters": "Trieuses connectées simultanément",
         "soundRules": "Règles sonores",
-        "ledRules": "Règles LED",
+        "ledRules": "Règles de lumière",
         "notificationRules": "Règles de notification Discord",
         "collections": "Collections"
       },

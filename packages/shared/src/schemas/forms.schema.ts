@@ -451,7 +451,8 @@ export const ledRuleFormSchema = z
     trigger: z.enum(LED_RULE_TRIGGERS),
     event: z.enum(LED_RULE_EVENTS).nullable(),
     rules: z.custom<BinRuleGroup>(),
-    steps: z.array(ledRuleStepFormSchema).min(1).max(LED_RULE_STEPS_MAX),
+    soundClipGuid: z.string().nullable(),
+    steps: z.array(ledRuleStepFormSchema).max(LED_RULE_STEPS_MAX),
   })
   .superRefine((value, context) => {
     const totalMs = value.steps.reduce((total, step) => total + step.durationMs, 0);
@@ -462,6 +463,13 @@ export const ledRuleFormSchema = z
         message: formValidationMessage("ledStepsTooLong", {
           max: LED_RULE_TOTAL_DURATION_MS_MAX / 1000,
         }),
+      });
+    }
+    if (value.steps.length === 0 && !value.soundClipGuid) {
+      context.addIssue({
+        code: "custom",
+        path: ["steps"],
+        message: formValidationMessage("ruleOutputRequired"),
       });
     }
     if (value.trigger === "event" && !value.event) {

@@ -131,6 +131,7 @@ import {
   ledRuleFlash,
   selectCardLedRule,
   selectEventLedRule,
+  selectEventRuleSound,
   SORTER_LED_DEFAULT_BRIGHTNESS,
   SORTER_LED_WARM_UP_MS,
   wantsSorterLedsOn,
@@ -828,15 +829,28 @@ async function flashPiScanLeds(
   }
 }
 
+function queuePiScanSound(session: PiScanLive, id: string, clipGuid: string | null) {
+  if (!clipGuid) return;
+  session.soundEvents = [
+    ...session.soundEvents.filter((event) => event.at > Date.now() - 10_000),
+    { id, clipGuid, at: Date.now() },
+  ].slice(-20);
+}
+
+async function playPiScanRuleEvent(
+  session: PiScanLive,
+  link: SorterLink,
+  event: LedRuleEvent,
+) {
+  const rules = session.context?.ledRules ?? [];
+  queuePiScanSound(session, randomUUID(), selectEventRuleSound(event, rules));
+  await flashPiScanLeds(session, link, selectEventLedRule(event, rules));
+}
+
 async function flashPendingPiScanEvent(session: PiScanLive, link: SorterLink) {
   const event = session.pendingLedEvent;
   session.pendingLedEvent = null;
-  if (event)
-    await flashPiScanLeds(
-      session,
-      link,
-      selectEventLedRule(event, session.context?.ledRules ?? []),
-    );
+  if (event) await playPiScanRuleEvent(session, link, event);
 }
 
 async function waitForResume(session: PiScanLive): Promise<boolean> {
@@ -1070,18 +1084,11 @@ async function processMatched(
     },
     assign: async (decision) => {
       if (decision.action !== "route") return;
-      const clipGuid = selectScanSound(
-        decision.ruleCard,
-        context.soundRules,
-        context.fieldDefinitions,
+      queuePiScanSound(
+        session,
+        scanId,
+        selectScanSound(decision.ruleCard, context.soundRules, context.fieldDefinitions),
       );
-      if (clipGuid)
-        session.soundEvents = [
-          ...session.soundEvents.filter(
-            (event) => event.at > Date.now() - 10_000,
-          ),
-          { id: scanId, clipGuid, at: Date.now() },
-        ].slice(-20);
       await flashPiScanLeds(
         session,
         link,
@@ -1266,11 +1273,7 @@ async function processUnmatched(
     assign: () => {},
     pick: () => {},
     route: async (decision) => {
-      await flashPiScanLeds(
-        session,
-        link,
-        selectEventLedRule("noMatch", context.ledRules ?? []),
-      );
+      await playPiScanRuleEvent(session, link, "noMatch");
       showCard(session, null, decision.bin!.binNumber, false);
       session.lastScannedCardBinNumber = decision.bin!.binNumber;
       claimStorageBatchStart(

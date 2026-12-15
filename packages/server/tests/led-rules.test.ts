@@ -12,6 +12,9 @@ import {
   playSorterLedFlash,
   selectCardLedRule,
   selectEventLedRule,
+  selectCardRuleSound,
+  selectEventRuleSound,
+  isEventLedRuleShadowed,
   type FieldMeta,
   type LedRule,
   type PlayingCard,
@@ -99,6 +102,7 @@ test("the rule form needs an event for event rules and conditions for card rules
     name: "Rule",
     isEnabled: true,
     steps: [{ leds: [0], color: "green", effect: "solid", durationMs: 1500 }],
+    soundClipGuid: null,
     rules: { id: "root", combinator: "and", conditions: [] },
   };
   assert.equal(ledRuleFormSchema.safeParse({ ...base, trigger: "event", event: null }).success, false);
@@ -112,6 +116,7 @@ test("the rule form needs LEDs in every step and at most 30 seconds in total", (
     isEnabled: true,
     trigger: "event",
     event: "noMatch",
+    soundClipGuid: null,
     rules: { id: "root", combinator: "and", conditions: [] },
   };
   const step = { leds: [0], color: "green", effect: "solid", durationMs: 10000 };
@@ -119,6 +124,38 @@ test("the rule form needs LEDs in every step and at most 30 seconds in total", (
   assert.equal(ledRuleFormSchema.safeParse({ ...base, steps: [step, step, step] }).success, true);
   assert.equal(ledRuleFormSchema.safeParse({ ...base, steps: [step, step, step, { ...step, durationMs: 100 }] }).success, false);
   assert.equal(ledRuleFormSchema.safeParse({ ...base, steps: [] }).success, false);
+  assert.equal(ledRuleFormSchema.safeParse({ ...base, steps: [], soundClipGuid: "clip" }).success, true);
+});
+
+test("sounds and lights each play from the first matching rule that has them", () => {
+  const mythic = { rarity: "mythic" } as unknown as PlayingCard;
+  const rules = [
+    rule({ guid: "sound-only", steps: [], soundClipGuid: "chime" }),
+    rule({ guid: "lights-only" }),
+    rule({ guid: "both", soundClipGuid: "bell" }),
+  ];
+  assert.equal(selectCardLedRule(mythic, rules, "game", fields)?.guid, "lights-only");
+  assert.equal(selectCardRuleSound(mythic, rules, "game", fields), "chime");
+  const eventRules = [
+    rule({ guid: "lights", trigger: "event", event: "noMatch", gameGuid: null, rules: null }),
+    rule({ guid: "sound", trigger: "event", event: "noMatch", gameGuid: null, rules: null, steps: [], soundClipGuid: "buzz" }),
+  ];
+  assert.equal(selectEventLedRule("noMatch", eventRules)?.guid, "lights");
+  assert.equal(selectEventRuleSound("noMatch", eventRules), "buzz");
+  assert.equal(selectEventRuleSound("duplicate", eventRules), null);
+});
+
+test("an event rule is shadowed only when rules above it already play everything it plays", () => {
+  const event = { trigger: "event" as const, event: "noMatch" as const, gameGuid: null, rules: null };
+  const lights = rule({ ...event, guid: "lights" });
+  const sound = rule({ ...event, guid: "sound", steps: [], soundClipGuid: "buzz" });
+  const both = rule({ ...event, guid: "both", soundClipGuid: "bell" });
+  const isEnabled = (candidate: LedRule) => candidate.isEnabled;
+  assert.equal(isEventLedRuleShadowed(lights, [lights, sound, both], isEnabled), false);
+  assert.equal(isEventLedRuleShadowed(sound, [lights, sound, both], isEnabled), false);
+  assert.equal(isEventLedRuleShadowed(both, [lights, sound, both], isEnabled), true);
+  assert.equal(isEventLedRuleShadowed(both, [lights, both], isEnabled), false);
+  assert.equal(isEventLedRuleShadowed(both, [lights, sound, both], (candidate) => candidate.guid !== "sound"), false);
 });
 
 test("LED selections map to the matching preset, anything else is custom", () => {

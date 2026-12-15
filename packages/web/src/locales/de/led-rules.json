@@ -6,13 +6,13 @@
   "sections": {
     "event": {
       "heading": "Scanner-Ereignisse",
-      "description": "Lass die LEDs leuchten, wenn beim Scannen etwas passiert.",
+      "description": "Lass den Sortierer leuchten, wenn beim Scannen etwas passiert. Pro Ereignis spielt nur die oberste Regel.",
       "add": "Ereignisregel hinzufügen",
       "empty": "Noch keine Ereignisregeln."
     },
     "card": {
       "heading": "Kartenregeln",
-      "description": "Lass die LEDs leuchten, wenn eine gescannte Karte passt. Die erste passende Regel gewinnt.",
+      "description": "Lass den Sortierer leuchten, wenn eine gescannte Karte passt. Die erste passende Regel gewinnt.",
       "add": "Kartenregel hinzufügen",
       "empty": "Noch keine Kartenregeln."
     }
@@ -25,18 +25,19 @@
     "enabled": "{{name}} ein- oder ausschalten",
     "edit": "{{name}} bearbeiten",
     "delete": "{{name}} löschen",
-    "deleteConfirmTitle": "LED-Regel löschen?",
-    "deleteConfirmDescription": "„{{name}}“ lässt die LEDs dann nicht mehr leuchten.",
-    "loadFailed": "LED-Regeln konnten nicht geladen werden.",
-    "saveFailed": "LED-Regeln konnten nicht gespeichert werden.",
-    "saved": "LED-Regeln gespeichert.",
-    "limitReached_one": "Dein Tarif enthält {{count}} LED-Regel. Wechsle den Tarif für mehr LED-Regeln.",
-    "limitReached_other": "Dein Tarif enthält {{count}} LED-Regeln. Wechsle den Tarif für mehr LED-Regeln.",
-    "upgrade": "Upgraden"
+    "deleteConfirmTitle": "Lichtregel löschen?",
+    "deleteConfirmDescription": "„{{name}}“ lässt den Sortierer dann nicht mehr leuchten.",
+    "loadFailed": "Lichtregeln konnten nicht geladen werden.",
+    "saveFailed": "Lichtregeln konnten nicht gespeichert werden.",
+    "saved": "Lichtregeln gespeichert.",
+    "limitReached_one": "Dein Tarif enthält {{count}} Lichtregel. Wechsle den Tarif für mehr Lichtregeln.",
+    "limitReached_other": "Dein Tarif enthält {{count}} Lichtregeln. Wechsle den Tarif für mehr Lichtregeln.",
+    "upgrade": "Upgraden",
+    "shadowed": "Spielt nicht: Eine Regel darüber deckt dieses Ereignis schon ab."
   },
   "ruleDialog": {
-    "addTitle": "LED-Regel hinzufügen",
-    "editTitle": "LED-Regel bearbeiten",
+    "addTitle": "Lichtregel hinzufügen",
+    "editTitle": "Lichtregel bearbeiten",
     "description": "Wähle, wann die Lichter reagieren und was sie zeigen.",
     "name": "Name",
     "event": "Ereignis",
@@ -48,10 +49,10 @@
     "seconds": "{{value}} s",
     "enabled": "Regel ist aktiv",
     "previewFailed": "Vorschau auf dem Sortierer nicht möglich.",
-    "firmwareRequired": "Dein Sortierer braucht Firmware {{version}} oder neuer für LED-Regeln.",
+    "firmwareRequired": "Dein Sortierer braucht Firmware {{version}} oder neuer für Lichtregeln.",
     "cancel": "Abbrechen",
     "save": "Speichern",
-    "saveFailed": "Diese LED-Regel konnte nicht gespeichert werden.",
+    "saveFailed": "Diese Lichtregel konnte nicht gespeichert werden.",
     "whenHeading": "Wann",
     "lightsHeading": "Lichter"
   },
@@ -132,5 +133,42 @@
     "playOnSorter": "Am Sortierer zeigen",
     "stepLabel": "Schritt {{number}} von {{count}}: {{description}}",
     "empty": "Keine Lichter"
+  },
+  "unified": {
+    "sections": {
+      "event": {
+        "description": "Spiele einen Sound ab, lass den Sortierer leuchten oder beides, wenn beim Scannen etwas passiert. Die oberste Regel mit Sound spielt ihn ab, die oberste Regel mit Licht zeigt es."
+      },
+      "card": {
+        "description": "Spiele einen Sound ab, lass den Sortierer leuchten oder beides, wenn eine sortierte Karte passt. Die erste passende Regel mit Sound spielt ihn ab, die erste mit Licht zeigt es."
+      }
+    },
+    "addTitle": "Sound- und Lichtregel hinzufügen",
+    "editTitle": "Sound- und Lichtregel bearbeiten",
+    "description": "Wähle, wann die Regel greift, und dann einen Sound, Licht oder beides.",
+    "sound": "Sound",
+    "noSound": "Kein Sound",
+    "lightsSwitch": "Sortierer leuchten lassen",
+    "plays": "Spielt {{clip}}",
+    "clipDeleted": "Der Soundclip wurde gelöscht",
+    "deleteConfirmTitle": "Diese Regel löschen?",
+    "deleteConfirmDescription": "„{{name}}“ spielt dann keinen Sound mehr ab und lässt den Sortierer nicht mehr leuchten.",
+    "saveFailed": "Diese Regel konnte nicht gespeichert werden.",
+    "listSaveFailed": "Die Regeln konnten nicht gespeichert werden.",
+    "saved": "Regeln gespeichert.",
+    "loadFailed": "Die Regeln konnten nicht geladen werden.",
+    "soundLimitReached_one": "Dein Tarif enthält {{count}} Regel mit Sound. Wechsle den Tarif für mehr.",
+    "soundLimitReached_other": "Dein Tarif enthält {{count}} Regeln mit Sound. Wechsle den Tarif für mehr.",
+    "thenHeading": "Dann",
+    "thenDescription": "Spiele einen Sound ab, lass den Sortierer leuchten oder beides.",
+    "soundPanel": {
+      "title": "Sound",
+      "description": "Spiele einen Clip aus deiner Sound-Bibliothek auf dem scannenden Gerät ab."
+    },
+    "lightsPanel": {
+      "title": "Licht",
+      "description": "Zeige Farben und Effekte auf dem Lichtstreifen des Sortierers.",
+      "off": "Einschalten, damit der Sortierer bei dieser Regel leuchtet."
+    }
   }
 }

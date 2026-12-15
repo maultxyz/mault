@@ -146,7 +146,7 @@
     "business": "Choisissez ce que les membres peuvent voir et faire.",
     "raspberry-pis": "Associez un trieur Raspberry Pi à cette organisation, puis lancez et arrêtez ses scans depuis cette page.",
     "profile": "Votre page publique sur mault.xyz/@handle avec vos liens, catalogues de boutique et cartes favorites.",
-    "soundsAndLights": "Joue un son ou allume les LED du trieur quand une carte scannée correspond à une règle ou quand un événement survient pendant le scan.",
+    "soundsAndLights": "Joue un son ou allume le trieur quand une carte scannée correspond à une règle ou quand un événement survient pendant le scan.",
     "looking-for": "Les cartes que vous recherchez. Les visiteurs voient cette liste sur vos liens d'échange et vos catalogues boutique.",
     "marketplaces": "Vois ce que Mault fait sur chaque place de marché où tu vends, et garde le stock aligné pour qu'une carte vendue à un endroit disparaisse des autres.",
     "preferences": "Votre couleur d'accent, la disposition du scanner et la langue.",

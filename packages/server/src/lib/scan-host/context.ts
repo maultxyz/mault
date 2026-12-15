@@ -275,7 +275,9 @@ async function loadRunContext(
     feederCalibration: feeder ?? null,
     nudgeCalibration,
     soundRules,
-    ledRules: features.isLedRulesEnabled ? await loadLedRules(tx, orgId, collection.gameId) : [],
+    ledRules: features.isLedRulesEnabled ? await loadLedRules(tx, orgId, collection.gameId, {
+          includeSounds: features.isSoundAndLightRulesEnabled,
+        }) : [],
     hardwareId,
     collectionId: collection.id,
     collectionName: collection.name,

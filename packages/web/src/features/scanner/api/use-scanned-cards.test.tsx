@@ -37,7 +37,7 @@ const mocks = vi.hoisted(() => ({
   pause: vi.fn(),
   pauseForAttention: vi.fn(),
   reportStationAttention: vi.fn(),
-  sound: vi.fn(),
+  sound: { playForCard: vi.fn(), playForEvent: vi.fn() },
   queryClient: {
     setQueryData: vi.fn(),
     invalidateQueries: vi.fn(),

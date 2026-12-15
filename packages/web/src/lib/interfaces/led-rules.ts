@@ -5,7 +5,10 @@ import type {
   LedRuleStep,
   LedRuleTrigger,
   LedSequencePixel,
+  SoundClip,
 } from "@magic-vault/shared";
+import type { Icon } from "@tabler/icons-react";
+import type { ReactNode } from "react";
 import type { Control, FieldErrors } from "react-hook-form";
 
 export interface LedRuleDialogProps {
@@ -14,11 +17,15 @@ export interface LedRuleDialogProps {
   rule: LedRule | null;
   trigger: LedRuleTrigger;
   gameGuid: string | undefined;
+  withSounds: boolean;
+  clips: SoundClip[];
 }
 
 export interface LedRuleSectionProps {
   trigger: LedRuleTrigger;
   rules: LedRule[];
+  withSounds: boolean;
+  clips: SoundClip[];
   isLoading: boolean;
   isLocked: boolean;
   canAdd: boolean;
@@ -80,6 +87,14 @@ export interface LedSequencePlayback {
   isPlaying: boolean;
   play: () => void;
   stop: () => void;
+}
+
+export interface RuleOutputPanelProps {
+  icon: Icon;
+  title: string;
+  description: string;
+  action?: ReactNode;
+  children?: ReactNode;
 }
 
 export interface LedRuleStepsSummaryProps {

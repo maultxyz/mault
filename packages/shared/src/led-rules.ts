@@ -17,6 +17,33 @@ import type {
 import type { FieldMeta } from "./interfaces/sort-bins.interface";
 import { clampSorterLedBrightness } from "./sorter-leds";
 
+export function ledRuleHasLights(rule: Pick<LedRule, "steps">): boolean {
+  return rule.steps.length > 0;
+}
+
+export function ledRuleHasSound(rule: Pick<LedRule, "soundClipGuid">): boolean {
+  return !!rule.soundClipGuid;
+}
+
+function cardRuleMatches(
+  rule: LedRule,
+  card: PlayingCard,
+  gameGuid: string | null | undefined,
+  fields: FieldMeta[],
+): boolean {
+  return (
+    rule.isEnabled &&
+    rule.trigger === "card" &&
+    rule.gameGuid === gameGuid &&
+    !!rule.rules &&
+    evaluateRuleGroup(card, rule.rules, fields)
+  );
+}
+
+function eventRuleMatches(rule: LedRule, event: LedRuleEvent): boolean {
+  return rule.isEnabled && rule.trigger === "event" && rule.event === event;
+}
+
 export function selectCardLedRule(
   card: PlayingCard,
   rules: readonly LedRule[],
@@ -25,12 +52,7 @@ export function selectCardLedRule(
 ): LedRule | null {
   return (
     rules.find(
-      (rule) =>
-        rule.isEnabled &&
-        rule.trigger === "card" &&
-        rule.gameGuid === gameGuid &&
-        !!rule.rules &&
-        evaluateRuleGroup(card, rule.rules, fields),
+      (rule) => ledRuleHasLights(rule) && cardRuleMatches(rule, card, gameGuid, fields),
     ) ?? null
   );
 }
@@ -40,10 +62,48 @@ export function selectEventLedRule(
   rules: readonly LedRule[],
 ): LedRule | null {
   return (
-    rules.find(
-      (rule) => rule.isEnabled && rule.trigger === "event" && rule.event === event,
-    ) ?? null
+    rules.find((rule) => ledRuleHasLights(rule) && eventRuleMatches(rule, event)) ?? null
   );
+}
+
+export function selectCardRuleSound(
+  card: PlayingCard,
+  rules: readonly LedRule[],
+  gameGuid: string | null | undefined,
+  fields: FieldMeta[],
+): string | null {
+  return (
+    rules.find(
+      (rule) => ledRuleHasSound(rule) && cardRuleMatches(rule, card, gameGuid, fields),
+    )?.soundClipGuid ?? null
+  );
+}
+
+export function selectEventRuleSound(
+  event: LedRuleEvent,
+  rules: readonly LedRule[],
+): string | null {
+  return (
+    rules.find((rule) => ledRuleHasSound(rule) && eventRuleMatches(rule, event))
+      ?.soundClipGuid ?? null
+  );
+}
+
+export function isEventLedRuleShadowed(
+  rule: LedRule,
+  orderedRules: readonly LedRule[],
+  isRuleEnabled: (rule: LedRule) => boolean,
+): boolean {
+  if (rule.trigger !== "event" || !isRuleEnabled(rule)) return false;
+  const earlier = orderedRules
+    .slice(0, orderedRules.findIndex((other) => other.guid === rule.guid))
+    .filter(
+      (other) =>
+        other.trigger === "event" && other.event === rule.event && isRuleEnabled(other),
+    );
+  const lightsCovered = !ledRuleHasLights(rule) || earlier.some(ledRuleHasLights);
+  const soundCovered = !ledRuleHasSound(rule) || earlier.some(ledRuleHasSound);
+  return earlier.length > 0 && lightsCovered && soundCovered;
 }
 
 export function ledRuleFlash(

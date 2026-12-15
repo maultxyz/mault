@@ -121,6 +121,7 @@ import { useSorter, useSorterMessage } from "@/features/sorter/api/use-sorter";
 import { useDeployNotice } from "@/features/stream/api/use-app-stream";
 import { useSoundRulePlayer } from "@/features/sounds/api/use-sound-rule-player";
 import { useLedRulePlayer } from "@/features/led-rules/api/use-led-rule-player";
+import type { LedRulePlayer } from "@/lib/interfaces/led-rules";
 import { ledRuleEventForPause } from "@/features/led-rules/lib/led-rules-draft";
 import { useActiveOrgId } from "@/hooks/use-org";
 import {
@@ -259,13 +260,24 @@ export function useScanSession({
       withCollectionCopyRuleFields,
     ],
   );
-  const playSoundForCard = useSoundRulePlayer(
+  const soundRulePlayer = useSoundRulePlayer(
     scanGame?.guid,
     fieldDefinitions,
   );
-  const ledRulePlayer = useLedRulePlayer(
+  const playSoundForCard = soundRulePlayer.playForCard;
+  const ledLightPlayer = useLedRulePlayer(
     scanGame?.guid,
     fieldDefinitions,
+  );
+  const ledRulePlayer = useMemo<LedRulePlayer>(
+    () => ({
+      flashForCard: ledLightPlayer.flashForCard,
+      flashForEvent: (event) => {
+        ledLightPlayer.flashForEvent(event);
+        soundRulePlayer.playForEvent(event);
+      },
+    }),
+    [ledLightPlayer, soundRulePlayer],
   );
   const needsBinContents = tracksScanBinContents(set, hasMaxCopiesBins(configs));
   const needsCollectionCopies =

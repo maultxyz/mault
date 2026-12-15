@@ -3,3 +3,5 @@ export const LED_RULE_SECONDS_PER_MS = 1 / 1000;
 export const LED_RULE_SECONDS_FRACTION_DIGITS = 1;
 export const LED_RULE_UNLIT_DOT_OPACITY = 0.15;
 export const LED_RULE_LIT_DOT_MIN_OPACITY = 0.2;
+
+export const LED_RULE_NO_SOUND_VALUE = "none";

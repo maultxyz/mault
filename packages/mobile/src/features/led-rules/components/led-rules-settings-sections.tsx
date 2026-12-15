@@ -2,13 +2,19 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
-import { FIRMWARE_FEATURE_MIN_VERSIONS, type LedRule, ledRuleTotalDurationMs } from "@magic-vault/shared";
+import {
+  FIRMWARE_FEATURE_MIN_VERSIONS,
+  isEventLedRuleShadowed,
+  type LedRule,
+  ledRuleTotalDurationMs,
+} from "@magic-vault/shared";
 import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { ledStepText } from "@/features/led-rules/lib/led-step-text";
+import { summarizeRulesPlainly } from "@/features/rules/lib/rules";
 import { RuleEnabledSwitch } from "@/features/settings/components/rule-enabled-switch";
 import { SettingsSection } from "@/features/settings/components/settings-section";
 import { useSorter } from "@/features/sorter/api/use-sorter";
@@ -18,7 +24,21 @@ export function LedRulesSettingsSections({ settings }: LedRulesSettingsSectionsP
   const { t } = useTranslation();
   const sorter = useSorter();
   const [ruleActions, setRuleActions] = useState<LedRule | null>(null);
-  const { orderedRules, rulesQuery, atRuleLimit, ruleLimit, collection, gameGuid } = settings;
+  const {
+    orderedRules,
+    rulesQuery,
+    atRuleLimit,
+    atLightRuleLimit,
+    ruleLimit,
+    atSoundRuleLimit,
+    soundRuleLimit,
+    collection,
+    gameGuid,
+    withSounds,
+    clips,
+    fieldDefinitions,
+  } = settings;
+  const copyKey = withSounds ? "settings.ledRules.unified" : "settings.ledRules";
   const eventRules = orderedRules.filter((rule) => rule.trigger === "event");
   const cardRules = orderedRules.filter((rule) => rule.trigger === "card");
 
@@ -36,7 +56,7 @@ export function LedRulesSettingsSections({ settings }: LedRulesSettingsSectionsP
     else if (action === "move-up") settings.move(rule, -1);
     else if (action === "move-down") settings.move(rule, 1);
     else if (action === "delete") {
-      Alert.alert(t("settings.ledRules.delete", { name: rule.name }), t("settings.ledRules.deleteConfirm"), [
+      Alert.alert(t("settings.ledRules.delete", { name: rule.name }), t(`${copyKey}.deleteConfirm`), [
         { text: t("settings.ledRules.cancel"), style: "cancel" },
         { text: t("cardDetail.remove"), style: "destructive", onPress: () => settings.removeRule(rule.guid) },
       ]);
@@ -45,7 +65,8 @@ export function LedRulesSettingsSections({ settings }: LedRulesSettingsSectionsP
 
   const stepSummary = (rule: LedRule) => {
     const [step] = rule.steps;
-    return rule.steps.length === 1 && step
+    if (!step) return null;
+    return rule.steps.length === 1
       ? ledStepText(t, step)
       : t("settings.ledRules.stepsSummary", {
           count: rule.steps.length,
@@ -53,19 +74,32 @@ export function LedRulesSettingsSections({ settings }: LedRulesSettingsSectionsP
         });
   };
 
-  const ruleSubtitle = (rule: LedRule) =>
+  const soundSummary = (rule: LedRule) => {
+    if (!withSounds || (rule.steps.length > 0 && !rule.soundClipGuid)) return null;
+    const clip = clips.find((candidate) => candidate.guid === rule.soundClipGuid);
+    return clip ? t("settings.ledRules.unified.plays", { clip: clip.name }) : t("settings.ledRules.unified.clipDeleted");
+  };
+
+  const ruleSubtitle = (rule: LedRule, rulesInSection: LedRule[]) =>
     [
-      rule.trigger === "event" ? t(`settings.ledRules.events.${rule.event ?? "attention"}.title`) : null,
+      rule.trigger === "event"
+        ? t(`settings.ledRules.events.${rule.event ?? "attention"}.title`)
+        : rule.rules
+          ? summarizeRulesPlainly(rule.rules, fieldDefinitions, t)
+          : null,
+      soundSummary(rule),
       stepSummary(rule),
+      isEventLedRuleShadowed(rule, rulesInSection, settings.isRuleEnabled) ? t("settings.ledRules.shadowed") : null,
     ]
       .filter(Boolean)
       .join(" · ");
 
-  const renderRule = (rule: LedRule) => (
+  const renderRule = (rule: LedRule, _index: number, rulesInSection: LedRule[]) => (
     <ListRow
       key={rule.guid}
       title={rule.name}
-      subtitle={ruleSubtitle(rule)}
+      subtitle={ruleSubtitle(rule, rulesInSection)}
+      subtitleNumberOfLines={3}
       onPress={() => openRule(rule)}
       onLongPress={() => setRuleActions(rule)}
       longPressLabel={t("settings.ledRules.edit", { name: rule.name })}
@@ -86,8 +120,11 @@ export function LedRulesSettingsSections({ settings }: LedRulesSettingsSectionsP
   return (
     <>
       {settings.message ? <Callout tone={settings.message.tone} title={settings.message.text} /> : null}
-      {atRuleLimit && ruleLimit !== null ? (
+      {atLightRuleLimit && ruleLimit !== null ? (
         <Callout tone="info" title={t("settings.ledRules.limitReached", { count: ruleLimit })} />
+      ) : null}
+      {atSoundRuleLimit && soundRuleLimit !== null ? (
+        <Callout tone="info" title={t("settings.ledRules.unified.soundLimitReached", { count: soundRuleLimit })} />
       ) : null}
       {sorter.canControlLeds && !sorter.canPlayLedEffects ? (
         <Callout
@@ -96,7 +133,7 @@ export function LedRulesSettingsSections({ settings }: LedRulesSettingsSectionsP
         />
       ) : null}
 
-      <SettingsSection title={t("settings.ledRules.eventsHeading")} description={t("settings.ledRules.eventsDescription")}>
+      <SettingsSection title={t("settings.ledRules.eventsHeading")} description={t(`${copyKey}.eventsDescription`)}>
         {rulesQuery.data && eventRules.length === 0 ? (
           <EmptyState icon="bell" title={t("settings.ledRules.eventsEmpty")} />
         ) : null}
@@ -110,7 +147,7 @@ export function LedRulesSettingsSections({ settings }: LedRulesSettingsSectionsP
         title={t("settings.ledRules.cardsHeading")}
         description={
           collection?.game
-            ? t("settings.ledRules.cardsDescription", { game: collection.game.name })
+            ? t(`${copyKey}.cardsDescription`, { game: collection.game.name })
             : t("settings.ledRules.cardsNoGame")
         }
       >

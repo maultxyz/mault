@@ -3215,7 +3215,7 @@
           "membersPerOrg": "Mitglieder pro Organisation",
           "connectedSorters": "Gleichzeitig verbundene Sortierer",
           "soundRules": "Sound-Regeln",
-          "ledRules": "LED-Regeln",
+          "ledRules": "Lichtregeln",
           "notificationRules": "Discord-Benachrichtigungsregeln",
           "collections": "Sammlungen",
           "chaosSort": "Chaos-Sortierung",
@@ -3465,8 +3465,8 @@
       "title": "Sounds",
       "subtitle": "Spiele einen Sound ab, wenn eine sortierte {{game}}-Karte zu einer Regel passt.",
       "subtitleNoGame": "Spiele einen Sound ab, wenn eine sortierte Karte zu einer Regel passt. Wähle eine Sammlung mit einem Spiel, um Regeln hinzuzufügen.",
-      "subtitleWithLights": "Sound-Regeln und LED-Kartenregeln gelten für {{game}}, das Spiel deiner aktiven Sammlung. LED-Ereignisregeln gelten für jedes Spiel.",
-      "subtitleWithLightsNoGame": "LED-Ereignisregeln gelten für jedes Spiel. Wähle eine Sammlung mit einem Spiel, um Sound- und Kartenregeln hinzuzufügen.",
+      "subtitleWithLights": "Sound-Regeln und Kartenregeln für Licht gelten für {{game}}, das Spiel deiner aktiven Sammlung. Ereignisregeln für Licht gelten für jedes Spiel.",
+      "subtitleWithLightsNoGame": "Ereignisregeln für Licht gelten für jedes Spiel. Wähle eine Sammlung mit einem Spiel, um Sound- und Kartenregeln hinzuzufügen.",
       "library": {
         "heading": "Soundclips",
         "description": "Lade kurze Clips hoch (MP3, WAV, OGG, WebM, M4A oder AAC, bis 1 MB), um sie in deinen Regeln zu verwenden.",
@@ -3525,17 +3525,19 @@
         "cancel": "Abbrechen",
         "save": "Speichern",
         "saveFailed": "Die Soundregel konnte nicht gespeichert werden."
-      }
+      },
+      "subtitleUnified": "Kartenregeln gelten für {{game}}, das Spiel deiner aktiven Sammlung. Regeln für Scanner-Ereignisse gelten für alle Spiele.",
+      "subtitleUnifiedNoGame": "Regeln für Scanner-Ereignisse gelten für alle Spiele. Wähle eine Sammlung mit einem Spiel, um Kartenregeln hinzuzufügen."
     },
     "ledRules": {
       "unavailable": "Lichtregeln sind für deine Organisation noch nicht verfügbar.",
       "firmwareRequired": "Lichtregeln brauchen Sortierer-Firmware {{version}} oder neuer.",
       "eventsHeading": "Scanner-Ereignisse",
-      "eventsDescription": "Lass das Licht blinken, wenn der Scanner dich braucht oder eine Karte nicht einordnen kann.",
+      "eventsDescription": "Lass das Licht blinken, wenn der Scanner dich braucht oder eine Karte nicht einordnen kann. Pro Ereignis spielt nur die oberste Regel.",
       "eventsEmpty": "Noch keine Ereignisregeln",
       "addEvent": "Ereignisregel hinzufügen",
       "cardsHeading": "Kartenregeln",
-      "cardsDescription": "Lass das Licht blinken, wenn eine gescannte {{game}}-Karte die Bedingungen erfüllt.",
+      "cardsDescription": "Lass das Licht blinken, wenn eine gescannte {{game}}-Karte die Bedingungen erfüllt. Die erste passende Regel gewinnt.",
       "cardsNoGame": "Wähle eine Sammlung mit einem Spiel, um Kartenregeln hinzuzufügen.",
       "cardsEmpty": "Noch keine Kartenregeln",
       "addCard": "Kartenregel hinzufügen",
@@ -3602,8 +3604,8 @@
       "save": "Regel speichern",
       "previewOffline": "Verbinde einen Sortierer, um es auch dort zu zeigen.",
       "previewFailed": "Der Sortierer hat die Vorschau nicht gezeigt. Prüfe, ob er verbunden und untätig ist.",
-      "limitReached_one": "Dein Tarif enthält {{count}} LED-Regel. Höhere Tarife enthalten mehr.",
-      "limitReached_other": "Dein Tarif enthält {{count}} LED-Regeln. Höhere Tarife enthalten mehr.",
+      "limitReached_one": "Dein Tarif enthält {{count}} Lichtregel. Höhere Tarife enthalten mehr.",
+      "limitReached_other": "Dein Tarif enthält {{count}} Lichtregeln. Höhere Tarife enthalten mehr.",
       "stepsDescription": "Die Schritte laufen nacheinander ab, danach leuchten die Lichter wieder normal.",
       "stepTitle": "Schritt {{number}}",
       "ledLabel": "LED {{led}}",
@@ -3637,7 +3639,28 @@
       "stepChip": "Schritt {{number}}, {{seconds}}",
       "stepOptions": "Optionen für Schritt {{number}}",
       "moveStepEarlier": "Nach vorne",
-      "moveStepLater": "Nach hinten"
+      "moveStepLater": "Nach hinten",
+      "shadowed": "Spielt nicht: Eine Regel darüber deckt dieses Ereignis schon ab.",
+      "unified": {
+        "eventsDescription": "Spiele einen Sound ab, lass das Licht blinken oder beides, wenn der Scanner dich braucht oder eine Karte nicht einordnen kann. Die oberste Regel mit Sound spielt ihn ab, die oberste Regel mit Licht zeigt es.",
+        "cardsDescription": "Spiele einen Sound ab, lass das Licht blinken oder beides, wenn eine sortierte {{game}}-Karte passt. Die erste passende Regel mit Sound spielt ihn ab, die erste mit Licht zeigt es.",
+        "addTitle": "Sound- und Lichtregel hinzufügen",
+        "editTitle": "Sound- und Lichtregel bearbeiten",
+        "dialogDescription": "Wähle, wann die Regel greift, und dann einen Sound, Licht oder beides.",
+        "sound": "Sound",
+        "noSound": "Kein Sound",
+        "lightsSwitch": "Licht blinken lassen",
+        "plays": "Spielt {{clip}}",
+        "clipDeleted": "Der Soundclip wurde gelöscht",
+        "deleteConfirm": "Diese Regel spielt dann keinen Sound mehr ab und lässt das Licht des Sortierers nicht mehr aufleuchten.",
+        "saveFailed": "Die Regeln konnten nicht gespeichert werden.",
+        "saved": "Regeln gespeichert.",
+        "soundLimitReached_one": "Dein Tarif enthält {{count}} Regel mit Sound. Höhere Tarife enthalten mehr.",
+        "soundLimitReached_other": "Dein Tarif enthält {{count}} Regeln mit Sound. Höhere Tarife enthalten mehr.",
+        "soundDescription": "Spiele einen Clip aus deiner Sound-Bibliothek auf dem scannenden Gerät ab.",
+        "lightsDescription": "Zeige Farben und Effekte auf dem Lichtstreifen des Sortierers.",
+        "lightsOff": "Einschalten, damit der Sortierer bei dieser Regel leuchtet."
+      }
     },
     "business": {
       "description": "Bestimme, was Mitglieder sehen und tun dürfen.",
@@ -4582,7 +4605,8 @@
     "piPairingCodeInvalid": "Gib den 8-stelligen Code ein, den der Pi anzeigt.",
     "pricingInputsRequired": "Wähle einen Ausgangspreis.",
     "rangeInvalid": "Dieser Wert muss mindestens so groß wie der untere Wert sein.",
-    "salesChannelRequired": "Wähle, wo diese Bestellung verkauft wurde."
+    "salesChannelRequired": "Wähle, wo diese Bestellung verkauft wurde.",
+    "ruleOutputRequired": "Wähle einen Sound oder schalte das Licht ein."
   },
   "cardTags": {
     "title": "Markierungen",
@@ -4834,8 +4858,7 @@
         "moduleConfig": "Modulkalibrierung",
         "storageLocation": "Lagerort",
         "soundClip": "Soundclip",
-        "ledRule": "LED-Regel",
-        "soundRule": "Sound-Regel",
+        "ledRule": "Sound- und Lichtregel",
         "notificationRule": "Benachrichtigungsregel",
         "game": "Spiel",
         "announcement": "Ankündigung",
@@ -4963,8 +4986,8 @@
           "description": "Soundregeln über alle Spiele. Wird nur beim Hinzufügen geprüft."
         },
         "ledRules": {
-          "label": "LED-Regeln",
-          "description": "LED-Regeln über alle Spiele. Wird nur beim Hinzufügen einer Regel geprüft."
+          "label": "Lichtregeln",
+          "description": "Lichtregeln über alle Spiele. Wird nur beim Hinzufügen einer Regel geprüft."
         },
         "notificationRules": {
           "label": "Benachrichtigungsregeln",

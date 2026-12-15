@@ -6,13 +6,13 @@
   "sections": {
     "event": {
       "heading": "Scanner events",
-      "description": "Light the LEDs when something happens while scanning.",
+      "description": "Light the sorter when something happens while scanning. Only the top rule for each event plays.",
       "add": "Add event rule",
       "empty": "No event rules yet."
     },
     "card": {
       "heading": "Card rules",
-      "description": "Light the LEDs when a scanned card matches. The first matching rule wins.",
+      "description": "Light the sorter when a scanned card matches. The first matching rule wins.",
       "add": "Add card rule",
       "empty": "No card rules yet."
     }
@@ -25,18 +25,19 @@
     "enabled": "Turn {{name}} on or off",
     "edit": "Edit {{name}}",
     "delete": "Delete {{name}}",
-    "deleteConfirmTitle": "Delete LED rule?",
-    "deleteConfirmDescription": "\"{{name}}\" will stop lighting the LEDs.",
-    "loadFailed": "Couldn't load LED rules.",
-    "saveFailed": "Couldn't save LED rules.",
-    "saved": "LED rules saved.",
-    "limitReached_one": "Your plan includes {{count}} LED rule. Upgrade your plan for more LED rules.",
-    "limitReached_other": "Your plan includes {{count}} LED rules. Upgrade your plan for more LED rules.",
-    "upgrade": "Upgrade"
+    "deleteConfirmTitle": "Delete light rule?",
+    "deleteConfirmDescription": "\"{{name}}\" will stop lighting the sorter.",
+    "loadFailed": "Couldn't load light rules.",
+    "saveFailed": "Couldn't save light rules.",
+    "saved": "Light rules saved.",
+    "limitReached_one": "Your plan includes {{count}} light rule. Upgrade your plan for more light rules.",
+    "limitReached_other": "Your plan includes {{count}} light rules. Upgrade your plan for more light rules.",
+    "upgrade": "Upgrade",
+    "shadowed": "Won't play: a rule above it already covers this event."
   },
   "ruleDialog": {
-    "addTitle": "Add LED rule",
-    "editTitle": "Edit LED rule",
+    "addTitle": "Add light rule",
+    "editTitle": "Edit light rule",
     "description": "Choose when the lights react and what they show.",
     "name": "Name",
     "event": "Event",
@@ -48,10 +49,10 @@
     "seconds": "{{value}} s",
     "enabled": "Rule is on",
     "previewFailed": "Couldn't preview on the sorter.",
-    "firmwareRequired": "Your sorter needs firmware {{version}} or newer to show LED rules.",
+    "firmwareRequired": "Your sorter needs firmware {{version}} or newer to show light rules.",
     "cancel": "Cancel",
     "save": "Save",
-    "saveFailed": "Couldn't save this LED rule.",
+    "saveFailed": "Couldn't save this light rule.",
     "whenHeading": "When",
     "lightsHeading": "Lights"
   },
@@ -132,5 +133,42 @@
     "playOnSorter": "Play on sorter",
     "stepLabel": "Step {{number}} of {{count}}: {{description}}",
     "empty": "No lights"
+  },
+  "unified": {
+    "sections": {
+      "event": {
+        "description": "Play a sound, light the sorter, or both when something happens while scanning. The top rule with a sound plays it, and the top rule with lights shows them."
+      },
+      "card": {
+        "description": "Play a sound, light the sorter, or both when a sorted card matches. The first matching rule with a sound plays it, and the first with lights shows them."
+      }
+    },
+    "addTitle": "Add sound and light rule",
+    "editTitle": "Edit sound and light rule",
+    "description": "Choose when the rule plays, then pick a sound, lights, or both.",
+    "sound": "Sound",
+    "noSound": "No sound",
+    "lightsSwitch": "Light the sorter",
+    "plays": "Plays {{clip}}",
+    "clipDeleted": "Sound clip was deleted",
+    "deleteConfirmTitle": "Delete this rule?",
+    "deleteConfirmDescription": "\"{{name}}\" will stop playing its sound and lighting the sorter.",
+    "saveFailed": "Couldn't save this rule.",
+    "listSaveFailed": "Couldn't save the rules.",
+    "saved": "Rules saved.",
+    "loadFailed": "Couldn't load the rules.",
+    "soundLimitReached_one": "Your plan includes {{count}} rule with a sound. Upgrade your plan for more.",
+    "soundLimitReached_other": "Your plan includes {{count}} rules with a sound. Upgrade your plan for more.",
+    "thenHeading": "Then",
+    "thenDescription": "Play a sound, light the sorter, or both.",
+    "soundPanel": {
+      "title": "Sound",
+      "description": "Play a clip from your sound library on the scanning device."
+    },
+    "lightsPanel": {
+      "title": "Lights",
+      "description": "Show colors and effects on the sorter's light strip.",
+      "off": "Turn on to light the sorter when this rule plays."
+    }
   }
 }

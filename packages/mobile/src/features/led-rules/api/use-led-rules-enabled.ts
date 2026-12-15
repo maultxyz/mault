@@ -6,3 +6,8 @@ export function useLedRulesEnabled(): boolean {
   const billing = useQuery(billingQueryOptions(useActiveOrgId()));
   return billing.data?.featureFlags?.ledRules === true;
 }
+
+export function useSoundAndLightRulesEnabled(): boolean {
+  const billing = useQuery(billingQueryOptions(useActiveOrgId()));
+  return billing.data?.featureFlags?.ledRules === true && billing.data.featureFlags.soundAndLightRules === true;
+}

@@ -3,7 +3,7 @@ import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { Field, FieldError } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { RuleGroupEditor } from "@/features/bins/components/rule-group-editor";
+import { RuleConditionsEditor } from "@/features/bins/components/rule-conditions-editor";
 import type {
   RuleDialogFieldsProps,
   RuleDialogFormBase,
@@ -39,7 +39,7 @@ export function RuleDialogFields<T extends RuleDialogFormBase>({
             control={baseControl}
             name="rules"
             render={({ field }) => (
-              <RuleGroupEditor group={field.value} onChange={field.onChange} />
+              <RuleConditionsEditor group={field.value} onChange={field.onChange} />
             )}
           />
         </div>

@@ -24,7 +24,8 @@ import {
   updateSoundRule,
 } from "@/features/sounds/api/sounds";
 import type { SoundRuleDialogProps } from "@/lib/interfaces/sounds";
-import { emptyRuleGroup } from "@/lib/rule-groups";
+import { newRuleGroup } from "@/lib/rule-groups";
+import { useUsesRuleLogicBuilder } from "@/features/bins/api/use-uses-rule-logic-builder";
 import { toast } from "@/lib/toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -37,12 +38,16 @@ import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-function emptyValues(rule: SoundRuleDialogProps["rule"]): SoundRuleFormValues {
+function emptyValues(
+  rule: SoundRuleDialogProps["rule"],
+  firstClipGuid: string | undefined,
+  usesRuleLogicBuilder: boolean,
+): SoundRuleFormValues {
   return {
     name: rule?.name ?? "",
-    clipGuid: rule?.clipGuid ?? "",
+    clipGuid: rule?.clipGuid ?? firstClipGuid ?? "",
     isEnabled: rule?.isEnabled ?? true,
-    rules: rule?.rules ?? emptyRuleGroup(),
+    rules: rule?.rules ?? newRuleGroup(usesRuleLogicBuilder),
   };
 }
 
@@ -56,6 +61,8 @@ export function SoundRuleDialog({
   const { t } = useTranslation("sounds");
   const { activeOrg } = useOrg();
   const queryClient = useQueryClient();
+  const firstClipGuid = clips[0]?.guid;
+  const usesRuleLogicBuilder = useUsesRuleLogicBuilder();
   const {
     control,
     register,
@@ -64,12 +71,12 @@ export function SoundRuleDialog({
     formState: { errors },
   } = useForm<SoundRuleFormValues>({
     resolver: zodResolver(soundRuleFormSchema),
-    defaultValues: emptyValues(rule),
+    defaultValues: emptyValues(rule, firstClipGuid, usesRuleLogicBuilder),
   });
 
   useEffect(() => {
-    if (open) reset(emptyValues(rule));
-  }, [open, rule, reset]);
+    if (open) reset(emptyValues(rule, firstClipGuid, usesRuleLogicBuilder));
+  }, [open, rule, firstClipGuid, usesRuleLogicBuilder, reset]);
 
   const save = useMutation({
     mutationFn: (input: SoundRuleInput) =>

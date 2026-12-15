@@ -5,6 +5,7 @@ import {
   toLedRuleInput,
   updateLedRule,
 } from "@/features/led-rules/api/led-rules";
+import { storeLedRulesResult } from "@/features/led-rules/api/rule-caches";
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 import { toast } from "@/lib/toast";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -33,12 +34,17 @@ function orderLedRules(rules: LedRule[], order: string[]): LedRule[] {
   return [...ordered, ...rules.filter((rule) => !placed.has(rule.guid))];
 }
 
-export function useLedRulesDraft(gameGuid: string | undefined, rules: LedRule[]) {
+export function useLedRulesDraft(
+  gameGuid: string | undefined,
+  rules: LedRule[],
+  withSounds: boolean,
+) {
   const { t } = useTranslation("led-rules");
   const { activeOrg } = useOrg();
   const queryClient = useQueryClient();
-  const rulesOpts = ledRulesQueryOptions(activeOrg?.id, gameGuid);
+  const rulesOpts = ledRulesQueryOptions(activeOrg?.id, gameGuid, withSounds);
   const values = useMemo(() => toDraft(rules), [rules]);
+  const saveFailedKey = withSounds ? "unified.listSaveFailed" : "rules.saveFailed";
 
   const form = useForm<LedRulesDraftFormValues>({
     resolver: zodResolver(ledRulesDraftFormSchema),
@@ -56,10 +62,18 @@ export function useLedRulesDraft(gameGuid: string | undefined, rules: LedRule[])
           draft.enabled[rule.guid] !== undefined &&
           draft.enabled[rule.guid] !== rule.isEnabled,
       )
-      .map((rule) => () => updateLedRule(rule.guid, toLedRuleInput(rule, draft.enabled[rule.guid])));
+      .map(
+        (rule) => () =>
+          updateLedRule(
+            rule.guid,
+            toLedRuleInput(rule, draft.enabled[rule.guid]),
+            gameGuid,
+            withSounds,
+          ),
+      );
     const nextOrder = orderLedRules(rules, draft.order).map((rule) => rule.guid);
     if (nextOrder.some((guid, index) => guid !== rules[index]?.guid)) {
-      requests.push(() => reorderLedRules(gameGuid, nextOrder));
+      requests.push(() => reorderLedRules(gameGuid, nextOrder, withSounds));
     }
 
     let latest: LedRule[] | null = null;
@@ -67,23 +81,23 @@ export function useLedRulesDraft(gameGuid: string | undefined, rules: LedRule[])
       for (const request of requests) {
         const result = await request();
         if (!result.success || !result.data) {
-          toast.error(result.message || t("rules.saveFailed"));
+          toast.error(result.message || t(saveFailedKey));
           void queryClient.invalidateQueries({ queryKey: rulesOpts.queryKey });
           return;
         }
         latest = result.data;
       }
     } catch {
-      toast.error(t("rules.saveFailed"));
+      toast.error(t(saveFailedKey));
       void queryClient.invalidateQueries({ queryKey: rulesOpts.queryKey });
       return;
     }
 
     if (latest) {
-      queryClient.setQueryData(rulesOpts.queryKey, latest);
+      storeLedRulesResult(queryClient, activeOrg?.id, rulesOpts.queryKey, latest);
       form.reset(toDraft(latest));
     }
-    toast.success(t("rules.saved"));
+    toast.success(t(withSounds ? "unified.saved" : "rules.saved"));
   };
 
   return {

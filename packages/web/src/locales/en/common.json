@@ -440,7 +440,8 @@
     "piPairingCodeInvalid": "Enter the 8-character code shown on the Pi.",
     "pricingInputsRequired": "Pick a price to start from.",
     "rangeInvalid": "Make this at least the lower value.",
-    "salesChannelRequired": "Choose where this order was sold."
+    "salesChannelRequired": "Choose where this order was sold.",
+    "ruleOutputRequired": "Pick a sound or turn on the lights."
   },
   "memberSeatLock": {
     "title": "This organization is over its member limit",

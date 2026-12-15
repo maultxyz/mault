@@ -6,27 +6,11 @@ import { SentenceConditionRow } from "@/features/bins/components/sentence-condit
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { SORTING_RULES_BUILDER_FLAG } from "@/lib/constants/bins";
 import type { RuleGroupEditorProps } from "@/lib/interfaces/bins";
+import { createRuleCondition, ruleGroupWithOneCondition } from "@/lib/rule-groups";
 import { BinCondition, BinRuleGroup, isRuleGroup } from "@magic-vault/shared";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
-
-function createCondition(): BinCondition {
-  return {
-    id: crypto.randomUUID(),
-    field: "rarity",
-    operator: "in",
-    value: [],
-  };
-}
-
-function createGroup(): BinRuleGroup {
-  return {
-    id: crypto.randomUUID(),
-    combinator: "and",
-    conditions: [createCondition()],
-  };
-}
 
 export function RuleGroupEditor({
   group,
@@ -57,14 +41,14 @@ export function RuleGroupEditor({
   const addCondition = useCallback(() => {
     onChange({
       ...group,
-      conditions: [...group.conditions, createCondition()],
+      conditions: [...group.conditions, createRuleCondition()],
     });
   }, [group, onChange]);
 
   const addGroup = useCallback(() => {
     onChange({
       ...group,
-      conditions: [...group.conditions, createGroup()],
+      conditions: [...group.conditions, ruleGroupWithOneCondition()],
     });
   }, [group, onChange]);
 
