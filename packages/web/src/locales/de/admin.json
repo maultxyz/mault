@@ -1299,6 +1299,10 @@
       "exportSellPrices": {
         "name": "Verkaufspreise in Marktplatz-Exporten",
         "description": "CSV-Exporte für TCGplayer, TCG Quick Ship, Sort Swift und TCG Powertools führen jede Karte zu ihrem Verkaufspreis, für Organisationen mit Kaufen und Verkaufen, deren Preisquelle dieselbe Währung wie das Format nutzt (USD für TCGplayer, Quick Ship und Sort Swift, EUR für Powertools). Wird auf dem Server erstellt, gilt also für Web, mobiles Web und die mobile App. Planfunktion businessTools."
+      },
+      "binCopyRules": {
+        "name": "Kopienlimits je Behälter als Regeln",
+        "description": "Regeln erhalten Bedingungen für Kopien im Behälter mit gleichem Druck, Namen oder Wert eines Kartenfelds, einschließlich der gescannten Karte gezählt. Eine Karte, die eine davon nicht erfüllt, geht in den nächsten passenden Behälter oder den Sammelbehälter. Beim Öffnen eines Behälters wird sein altes Kopienlimit N zu „ist kleiner als N+1“, gespeichert mit dem Behälter; Behälter mit Überlaufbehälter behalten das alte Limit. Web, mobiles Web, die mobile App und der Pi-Host. Ältere App-Versionen ordnen einem mit diesen Bedingungen gespeicherten Behälter nie Karten zu."
       }
     }
   },

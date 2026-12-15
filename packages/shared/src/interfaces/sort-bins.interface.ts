@@ -59,6 +59,13 @@ export interface FieldMeta {
   missingCountsAsZero?: boolean;
   unavailableReason?: string;
   isDeprecated?: boolean;
+  ruleFieldGroup?: RuleFieldGroup;
+}
+
+export interface RuleFieldGroup {
+  key: string;
+  label: string;
+  optionLabel: string;
 }
 
 export function isRuleGroup(
@@ -265,3 +272,5 @@ export interface EmptyAllBinsOptions {
 export interface EmptyAllBinsInput extends EmptyAllBinsOptions {
   binNumbers: number[];
 }
+
+export type CopiesInBin = (bin: BinConfig, copiesBy: string) => number;

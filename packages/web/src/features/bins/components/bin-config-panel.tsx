@@ -110,6 +110,7 @@ export function BinConfigPanel({
     draftConfigs: configs,
     keepsBinDrafts,
     usesRuleBuilder,
+    usesBinCopyRules,
     binDrafts,
     setBinDraft,
     clearBinDrafts,
@@ -739,7 +740,10 @@ export function BinConfigPanel({
     />
   );
 
-  const copiesRow = !autoAssignField && !isCatchAll && !isClaimedOverflow && (
+  const copiesRow = !autoAssignField &&
+    !isCatchAll &&
+    !isClaimedOverflow &&
+    (!usesBinCopyRules || config.maxCopies != null) && (
     <BinSettingRow
       key="copies"
       id="bin-copies-by"

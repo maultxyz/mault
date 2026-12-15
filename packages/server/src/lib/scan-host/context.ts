@@ -9,7 +9,7 @@ import {
   DEFAULT_FEEDER_CALIBRATION,
   DEFAULT_MATCHES_NEEDED,
   createDefaultBinRoutes,
-  hasMaxCopiesBins,
+  tracksBinCopies,
   isRulesMode,
   presetMatchGameKeys,
   presetMatchedGameOptions,
@@ -212,7 +212,7 @@ async function loadRunContext(
   const fieldDefinitions = features.isCollectionCopyRulesEnabled
     ? withCollectionCopyRuleFields(languageRuleFields)
     : languageRuleFields;
-  const trackContents = active.isRepackMode || hasMaxCopiesBins(active.bins);
+  const trackContents = active.isRepackMode || tracksBinCopies(active.bins);
   const windows = trackContents
     ? active.bins
         .filter((bin) => !bin.isCatchAll)

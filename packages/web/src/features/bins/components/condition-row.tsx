@@ -1,3 +1,4 @@
+import { RuleFieldGroupSelect } from "@/features/bins/components/rule-field-group-select";
 import type { ConditionRowProps } from "@/lib/interfaces/bins";
 import {
   COUNT_OPERATORS,
@@ -24,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
+import { useOfferedRuleFieldDefinitions } from "@/features/bins/api/rule-field-scope";
 import { ConditionValueInput } from "@/features/bins/components/condition-value-input";
 import { UnavailableRuleFieldLabel } from "@/features/bins/components/unavailable-rule-field-label";
 import { useCollections } from "@/features/collections/api/use-collections";
@@ -51,7 +52,7 @@ export function ConditionRow({
   onRemove,
 }: ConditionRowProps) {
   const { t } = useTranslation("bins");
-  const { ruleFieldDefinitions: fieldDefinitions } = useBinConfigs();
+  const fieldDefinitions = useOfferedRuleFieldDefinitions();
   const { activeCollection } = useCollections();
   const fieldMeta = getFieldMeta(condition.field, fieldDefinitions);
   const sortedFields = useMemo(
@@ -110,7 +111,11 @@ export function ConditionRow({
     >
       <Combobox
         items={sortedFields}
-        value={fieldMeta ?? null}
+        value={
+          sortedFields.find((meta) => meta.field === condition.field) ??
+          fieldMeta ??
+          null
+        }
         onValueChange={(meta: FieldMeta | null) => {
           if (meta) handleFieldChange(meta.field);
         }}
@@ -140,6 +145,15 @@ export function ConditionRow({
           </ComboboxList>
         </ComboboxContent>
       </Combobox>
+
+      {fieldMeta && (
+        <RuleFieldGroupSelect
+          condition={condition}
+          fieldDefinitions={fieldDefinitions}
+          onChange={onChange}
+          className={cn("min-w-28", CONDITION_SELECT_TRIGGER_CLASS)}
+        />
+      )}
 
       {fieldMeta && (
         <Select

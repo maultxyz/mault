@@ -1,3 +1,4 @@
+import { RuleFieldGroupSelect } from "@/features/bins/components/rule-field-group-select";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -66,9 +67,21 @@ export function ConditionChip({
           {sentence}
         </PopoverTrigger>
         <PopoverContent align="start" className="w-80 gap-2">
-          <PopoverTitle>{fieldMeta?.label ?? condition.field}</PopoverTitle>
+          <PopoverTitle>
+            {fieldMeta?.ruleFieldGroup?.label ?? fieldMeta?.label ?? condition.field}
+          </PopoverTitle>
           {fieldMeta && (
             <>
+              {fieldMeta.ruleFieldGroup && (
+                <div className="flex items-center gap-1.5">
+                  <RuleFieldGroupSelect
+                    condition={condition}
+                    fieldDefinitions={ruleFieldDefinitions}
+                    onChange={onChange}
+                    className="min-w-0 flex-1"
+                  />
+                </div>
+              )}
               <ConditionOperatorSelect
                 condition={condition}
                 fieldMeta={fieldMeta}

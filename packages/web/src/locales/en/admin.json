@@ -1299,6 +1299,10 @@
       "exportSellPrices": {
         "name": "Sell prices in marketplace exports",
         "description": "TCGplayer, TCG Quick Ship, Sort Swift and TCG Powertools CSV exports list each card at its sell price for Buy and sell organizations whose price source uses the same currency as the format (USD for TCGplayer, Quick Ship and Sort Swift, EUR for Powertools). Built on the server, so web, mobile web and the mobile app all get it. Plan feature businessTools."
+      },
+      "binCopyRules": {
+        "name": "Bin copy limits as rules",
+        "description": "Rules gain Copies in bin with same printing, name or any card field conditions, counted including the scanned card. A card that fails one goes to the next matching bin or the catch-all. Opening a bin turns its old Copies limit N into is less than N+1, saved when the bin is saved; bins with an overflow bin keep the old limit. Web, mobile web, the mobile app and the Pi host. Older app versions never match a bin saved with these conditions."
       }
     }
   },

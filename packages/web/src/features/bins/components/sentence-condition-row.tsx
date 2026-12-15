@@ -1,3 +1,4 @@
+import { RuleFieldGroupSelect } from "@/features/bins/components/rule-field-group-select";
 import { Button } from "@/components/ui/button";
 import {
   Combobox,
@@ -7,7 +8,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
-import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
+import { useOfferedRuleFieldDefinitions } from "@/features/bins/api/rule-field-scope";
 import { ConditionOperatorSelect } from "@/features/bins/components/condition-operator-select";
 import { ConditionValueInput } from "@/features/bins/components/condition-value-input";
 import { UnavailableRuleFieldLabel } from "@/features/bins/components/unavailable-rule-field-label";
@@ -37,7 +38,7 @@ export function SentenceConditionRow({
   onRemove,
 }: ConditionRowProps) {
   const { t } = useTranslation("bins");
-  const { ruleFieldDefinitions: fieldDefinitions } = useBinConfigs();
+  const fieldDefinitions = useOfferedRuleFieldDefinitions();
   const { activeCollection } = useCollections();
   const fieldMeta = fieldDefinitions.find(
     (definition) => definition.field === condition.field,
@@ -73,7 +74,11 @@ export function SentenceConditionRow({
       <div className="flex flex-wrap items-start gap-1.5 max-md:rounded-lg max-md:bg-card max-md:p-2 max-md:ring-1 max-md:ring-border">
         <Combobox
           items={orderedFields}
-          value={fieldMeta ?? null}
+          value={
+            orderedFields.find((meta) => meta.field === condition.field) ??
+            fieldMeta ??
+            null
+          }
           onValueChange={(meta: FieldMeta | null) => {
             if (meta) changeField(meta);
           }}
@@ -108,6 +113,15 @@ export function SentenceConditionRow({
             </ComboboxList>
           </ComboboxContent>
         </Combobox>
+
+        {fieldMeta && (
+          <RuleFieldGroupSelect
+            condition={condition}
+            fieldDefinitions={fieldDefinitions}
+            onChange={onChange}
+            className={cn("min-w-28", CONDITION_SELECT_TRIGGER_CLASS)}
+          />
+        )}
 
         {fieldMeta && (
           <ConditionOperatorSelect

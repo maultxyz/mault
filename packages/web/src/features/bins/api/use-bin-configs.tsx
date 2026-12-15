@@ -37,6 +37,8 @@ import {
   type ScanOnlyConfig,
   presetMatchGameKeys,
   presetMatchedGameOptions,
+  withBinCopyLimitsAsRules,
+  withBinCopyRuleFields,
   withCollectionCopyRuleFields,
   withCardLanguageRuleField,
   gameSortBinRules,
@@ -96,6 +98,7 @@ import { applyBinDrafts } from "@/features/bins/lib/bin-drafts";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
+  BIN_COPY_RULES_FLAG,
   CARD_LANGUAGE_RULES_FLAG,
   COLLECTION_COPY_RULES_FLAG,
   COLLECTOR_NUMBER_RULES_FLAG,
@@ -155,6 +158,7 @@ export function BinConfigsProvider({
   const [pendingBinNumber, setPendingBinNumber] = useState<number | null>(null);
   const usesRuleBuilder = useFeatureFlag(SORTING_RULES_BUILDER_FLAG);
   const usesCollectionCopyRules = useFeatureFlag(COLLECTION_COPY_RULES_FLAG);
+  const usesBinCopyRules = useFeatureFlag(BIN_COPY_RULES_FLAG);
   const usesCollectorNumberRules = useFeatureFlag(COLLECTOR_NUMBER_RULES_FLAG);
   const usesCardLanguageRules = useFeatureFlag(CARD_LANGUAGE_RULES_FLAG);
   const usesDeprecatedRuleFields = useFeatureFlag(DEPRECATED_RULE_FIELDS_FLAG);
@@ -266,10 +270,22 @@ export function BinConfigsProvider({
               : t("ruleBuilder.languageNeedsEveryLanguage"),
           })
         : scanRuleFields;
-    return usesCollectionCopyRules
+    const copyRuleFields = usesCollectionCopyRules
       ? withCollectionCopyRuleFields(languageRuleFields, labels)
       : languageRuleFields;
+    return usesBinCopyRules
+      ? withBinCopyRuleFields(copyRuleFields, {
+          printing: t("scanRuleFields.binPrintingCopies"),
+          name: t("scanRuleFields.binNameCopies"),
+          field: (field) => t("scanRuleFields.binFieldCopies", { field }),
+          copies: t("scanRuleFields.binCopies"),
+          samePrinting: t("scanRuleFields.binCopiesSamePrinting"),
+          sameName: t("scanRuleFields.binCopiesSameName"),
+          sameField: (field) => t("scanRuleFields.binCopiesSameField", { field }),
+        })
+      : copyRuleFields;
   }, [
+    usesBinCopyRules,
     fieldDefinitions,
     foilTypes,
     gameKey,
@@ -294,14 +310,15 @@ export function BinConfigsProvider({
     [],
   );
 
-  const configs = useMemo(
-    () =>
-      withBinsEmptiedLocally(
-        configsFromSet(selectedSet, computeBinCount(moduleCount)),
-        binsEmptiedLocallyAt,
-      ),
-    [selectedSet, moduleCount, binsEmptiedLocallyAt],
-  );
+  const configs = useMemo(() => {
+    const savedConfigs = configsFromSet(selectedSet, computeBinCount(moduleCount));
+    return withBinsEmptiedLocally(
+      usesBinCopyRules && !selectedSet?.autoAssignField
+        ? withBinCopyLimitsAsRules(savedConfigs)
+        : savedConfigs,
+      binsEmptiedLocallyAt,
+    );
+  }, [selectedSet, moduleCount, binsEmptiedLocallyAt, usesBinCopyRules]);
 
   const draftConfigs = useMemo(
     () => applyBinDrafts(configs, binDrafts),
@@ -1152,6 +1169,7 @@ export function BinConfigsProvider({
         save,
         saveAsync,
         usesRuleBuilder,
+        usesBinCopyRules,
         keepsBinDrafts,
         binDrafts,
         draftConfigs,

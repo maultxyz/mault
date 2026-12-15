@@ -40,7 +40,7 @@ import { SPACING } from "@/lib/constants/theme";
 export default function RulesScreen() {
   const { t } = useTranslation();
   const data = useRulesData();
-  const { collection, sets, activeSet, bins, fieldDefinitions } = data;
+  const { collection, sets, activeSet, bins, binFieldDefinitions: fieldDefinitions } = data;
   const mode = binSetMode(activeSet);
   const summaries = binModeSummaries(activeSet, mode, bins, t);
   const usesBuilder = useRulesBuilderEnabled();

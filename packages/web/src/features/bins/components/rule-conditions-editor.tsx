@@ -4,12 +4,20 @@ import { RuleLogicBuilder } from "@/features/bins/components/rule-logic-builder"
 import type { RuleConditionsEditorProps } from "@/lib/interfaces/bins";
 import { ruleConditionFor } from "@/lib/rule-groups";
 import { useState } from "react";
+import { CardOnlyRuleFields } from "@/features/bins/api/rule-field-scope";
 
 export function RuleConditionsEditor({ group, onChange }: RuleConditionsEditorProps) {
   const usesRuleLogicBuilder = useUsesRuleLogicBuilder();
   const [openConditionId, setOpenConditionId] = useState<string | null>(null);
-  if (!usesRuleLogicBuilder) return <RuleGroupEditor group={group} onChange={onChange} />;
+  if (!usesRuleLogicBuilder) {
+    return (
+      <CardOnlyRuleFields>
+        <RuleGroupEditor group={group} onChange={onChange} />
+      </CardOnlyRuleFields>
+    );
+  }
   return (
+    <CardOnlyRuleFields>
     <div className="flex flex-col gap-2">
       <RuleLogicBuilder
         group={group}
@@ -23,5 +31,6 @@ export function RuleConditionsEditor({ group, onChange }: RuleConditionsEditorPr
         }}
       />
     </div>
+    </CardOnlyRuleFields>
   );
 }

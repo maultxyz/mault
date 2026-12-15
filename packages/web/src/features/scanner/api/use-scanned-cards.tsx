@@ -42,7 +42,7 @@ import {
   getCatchAllBin,
   getChaosBins,
   getRepackPackBins,
-  hasMaxCopiesBins,
+  tracksBinCopies,
   getOrderSortProgress,
   isOrderSortMode,
   tracksScanBinContents,
@@ -672,7 +672,7 @@ export function ScannedCardsProvider({
     () =>
       tracksScanBinContents(
         selectedSetRef.current,
-        hasMaxCopiesBins(binConfigsRef.current),
+        tracksBinCopies(binConfigsRef.current),
       ),
     [],
   );
@@ -789,7 +789,7 @@ export function ScannedCardsProvider({
 
   const needsBinContents = tracksScanBinContents(
     selectedSet,
-    hasMaxCopiesBins(binConfigs),
+    tracksBinCopies(binConfigs),
   );
   const binContentsWindowsKey = JSON.stringify(
     binConfigs

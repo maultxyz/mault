@@ -295,6 +295,7 @@ export interface BinConfigsContextValue {
     options?: EmptyAllBinsOptions,
   ) => Promise<boolean>;
   usesRuleBuilder: boolean;
+  usesBinCopyRules: boolean;
   keepsBinDrafts: boolean;
   binDrafts: BinDrafts;
   draftConfigs: BinConfig[];
@@ -461,6 +462,13 @@ export interface BinConfigPanelProps {
 
 export interface BinBoardProps {
   onOpenBin: (binNumber: number) => void;
+}
+
+export interface RuleFieldGroupSelectProps {
+  condition: BinCondition;
+  fieldDefinitions: FieldMeta[];
+  onChange: (condition: BinCondition) => void;
+  className?: string;
 }
 
 export interface ConditionOperatorSelectProps {

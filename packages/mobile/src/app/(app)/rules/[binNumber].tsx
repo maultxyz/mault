@@ -40,7 +40,9 @@ import {
   REPACK_UNIQUE_BY_NAME,
   REPACK_UNIQUE_BY_PRINTING,
   type BinConfig,
+  withBinCopyLimitsAsRules,
 } from "@magic-vault/shared";
+import { useBinCopyRulesEnabled } from "@/features/rules/api/use-bin-copy-rule-fields";
 import { BinNumberSettingRow } from "@/features/rules/components/bin-number-setting-row";
 import { ALLOW_DUPLICATES_OPTION, DEFAULT_MAX_COPIES } from "@/lib/constants/rules";
 import { binSaveInputWithRules } from "@/features/rules/lib/bin-rule-transfer";
@@ -60,14 +62,21 @@ export default function BinEditorScreen() {
     collection,
     gameGuid,
     activeSet,
-    bins,
-    fieldDefinitions,
+    bins: savedBins,
+    fieldDefinitions: cardFieldDefinitions,
+    binFieldDefinitions: fieldDefinitions,
     freeformOptions,
     isPending: isRulesDataPending,
     isError: isRulesDataError,
     refetch: refetchRulesData,
     isRefetching: isRefetchingRulesData,
   } = useRulesData();
+  const usesBinCopyRules = useBinCopyRulesEnabled();
+  const bins = useMemo(
+    () =>
+      usesBinCopyRules && binSetMode(activeSet) !== "auto-assign" ? withBinCopyLimitsAsRules(savedBins) : savedBins,
+    [activeSet, savedBins, usesBinCopyRules],
+  );
   const bin = bins.find((b) => b.binNumber === binNumber);
   const [overflowOpen, setOverflowOpen] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
@@ -157,13 +166,19 @@ export default function BinEditorScreen() {
     !modeLocksRules &&
     !isScanOnly &&
     ((isCatchAll && (draftRules?.conditions.length ?? 0) > 0) || (canOverride && isOverride));
-  const showsCopies = !isCatchAll && !isAutoAssign && !modeLocksRules && !isScanOnly && !pickList;
+  const showsCopies =
+    !isCatchAll &&
+    !isAutoAssign &&
+    !modeLocksRules &&
+    !isScanOnly &&
+    !pickList &&
+    (!usesBinCopyRules || bin?.maxCopies != null);
   const copiesSelection = maxCopies == null ? ALLOW_DUPLICATES_OPTION : maxCopiesBy;
   const copiesOptions = [
     { value: ALLOW_DUPLICATES_OPTION, label: t("rules.advanced.copiesAllow") },
     { value: REPACK_UNIQUE_BY_PRINTING, label: t("rules.advanced.copiesByPrinting") },
     { value: REPACK_UNIQUE_BY_NAME, label: t("rules.advanced.copiesByName") },
-    ...fieldDefinitions
+    ...cardFieldDefinitions
       .filter((field) => field.field !== "name")
       .map((field) => ({ value: field.field, label: t("rules.advanced.copiesByField", { field: field.label }) })),
   ];

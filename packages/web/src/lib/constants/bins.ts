@@ -126,6 +126,7 @@ export const ALPHABET_IGNORED_WORDS_DESCRIPTION_ID = "alphabet-ignored-words-des
 
 export const SORTING_RULES_BUILDER_FLAG: FeatureFlagKey = "sortingRulesBuilder";
 export const COLLECTION_COPY_RULES_FLAG: FeatureFlagKey = "collectionCopyRules";
+export const BIN_COPY_RULES_FLAG: FeatureFlagKey = "binCopyRules";
 export const COLLECTOR_NUMBER_RULES_FLAG: FeatureFlagKey = "collectorNumberRules";
 export const NO_BINS_EMPTIED_LOCALLY: ReadonlyMap<number, number> = new Map();
 export const CARD_LANGUAGE_RULES_FLAG: FeatureFlagKey = "cardLanguageRules";

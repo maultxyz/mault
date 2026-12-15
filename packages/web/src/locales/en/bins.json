@@ -450,7 +450,16 @@
     "stamp": "Stamp",
     "language": "Language",
     "collectionPrintingCopies": "Copies in collection (same printing)",
-    "collectionNameCopies": "Copies in collection (same name)"
+    "collectionNameCopies": "Copies in collection (same name)",
+    "binPrintingCopies": "Copies in bin with same printing",
+    "binNameCopies": "Copies in bin with same name",
+    "binFieldCopies": "Copies in bin with same {{field}}",
+    "binCopies": "Copies in bin",
+    "binCopiesWith": "with",
+    "binCopiesByLabel": "Count copies with",
+    "binCopiesSamePrinting": "same printing",
+    "binCopiesSameName": "same name",
+    "binCopiesSameField": "same {{field}}"
   },
   "pickList": {
     "modeLabel": "When a card is found",

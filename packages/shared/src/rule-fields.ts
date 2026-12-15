@@ -5,6 +5,7 @@ import {
   type ConditionField,
   type FieldRenames,
 } from "./interfaces/sort-bins.interface";
+import { binCopiesByOfField, binCopiesField } from "./bin-copy-rules";
 
 export function renamedField(
   field: ConditionField,
@@ -19,7 +20,11 @@ function renameCondition(
   condition: BinCondition,
   renames: FieldRenames,
 ): BinCondition {
-  const field = renamedField(condition.field, renames);
+  const copiesBy = binCopiesByOfField(condition.field);
+  const field =
+    copiesBy === null
+      ? renamedField(condition.field, renames)
+      : binCopiesField(renamedField(copiesBy, renames));
   return field === condition.field ? condition : { ...condition, field };
 }
 

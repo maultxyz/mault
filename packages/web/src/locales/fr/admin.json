@@ -1299,6 +1299,10 @@
       "exportSellPrices": {
         "name": "Prix de vente dans les exports marketplace",
         "description": "Les exports CSV TCGplayer, TCG Quick Ship, Sort Swift et TCG Powertools indiquent chaque carte à son prix de vente, pour les organisations Achat et vente dont la source de prix utilise la même devise que le format (USD pour TCGplayer, Quick Ship et Sort Swift, EUR pour Powertools). Généré sur le serveur, donc valable sur le web, le web mobile et l’app mobile. Fonctionnalité de plan businessTools."
+      },
+      "binCopyRules": {
+        "name": "Limites d’exemplaires par bac en règles",
+        "description": "Les règles gagnent des conditions Exemplaires dans le bac avec la même impression, le même nom ou la même valeur d’un champ de carte, comptées en incluant la carte scannée. Une carte qui n’en remplit pas une va dans le bac suivant qui correspond ou dans le bac fourre-tout. Ouvrir un bac transforme son ancienne limite d’exemplaires N en « est inférieur à N+1 », enregistrée avec le bac ; les bacs avec un bac de débordement gardent l’ancienne limite. Web, web mobile, l’app mobile et l’hôte Pi. Les anciennes versions de l’app ne trient jamais de cartes vers un bac enregistré avec ces conditions."
       }
     }
   },

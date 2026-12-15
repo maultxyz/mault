@@ -11,7 +11,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useBinConfigs } from "@/features/bins/api/use-bin-configs";
+import { useOfferedRuleFieldDefinitions } from "@/features/bins/api/rule-field-scope";
 import type { AddConditionMenuProps } from "@/lib/interfaces/bins";
 import { ruleBuilderFields, type FieldMeta } from "@magic-vault/shared";
 import { IconPlus } from "@tabler/icons-react";
@@ -26,7 +26,7 @@ export function AddConditionMenu({
   onPick,
 }: AddConditionMenuProps) {
   const { t } = useTranslation("bins");
-  const { ruleFieldDefinitions } = useBinConfigs();
+  const ruleFieldDefinitions = useOfferedRuleFieldDefinitions();
   const menuId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
