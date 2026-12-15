@@ -2,7 +2,10 @@ import type {
   SettingsSectionProps,
   SettingsSectionsProps,
 } from "@/lib/interfaces/settings-section";
-import { SettingsSectionLayoutContext } from "@/lib/settings-section-context";
+import {
+  SettingsSectionHeadingLevelContext,
+  SettingsSectionLayoutContext,
+} from "@/lib/settings-section-context";
 import { cn } from "@/lib/utils";
 import { useContext } from "react";
 
@@ -24,12 +27,13 @@ export function SettingsSection({
   children,
 }: SettingsSectionProps) {
   const layout = useContext(SettingsSectionLayoutContext);
+  const Heading = useContext(SettingsSectionHeadingLevelContext) === 3 ? "h3" : "h2";
 
   const title = (
     <div className="flex flex-wrap items-center gap-2">
-      <h2 className="font-heading text-sm font-semibold">
+      <Heading className="font-heading text-sm font-semibold">
         {heading}
-      </h2>
+      </Heading>
       {badge}
     </div>
   );

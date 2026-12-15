@@ -1275,6 +1275,10 @@
       "scanSecondAttempt": {
         "name": "Bei unsicheren Scans pausieren",
         "description": "Schalter unter Einstellungen > Scannen, die einen automatischen Sortierer vor dem Sortieren einer nicht erkannten Karte oder eines unsicheren Treffers anhalten, damit die Karte gerade gerückt und erneut gescannt oder trotzdem sortiert werden kann. Browser-Stationen, Pi-Hosts und die mobile App."
+      },
+      "settingsRegroup": {
+        "name": "Neu gruppierte Einstellungen",
+        "description": "Einstellungen auf klarere Seiten aufgeteilt (Darstellung, Organisation, Mitglieder, Öffentliche Seite, Scannen, Sortierer), mit Gruppenüberschriften im Menü und einer Sprungliste auf langen Seiten. Alte Einstellungsadressen leiten auf die neuen Seiten weiter."
       }
     }
   },

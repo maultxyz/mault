@@ -2987,6 +2987,30 @@
       "marketplaces": {
         "title": "Marktplätze",
         "description": "Was Mault auf jedem Marktplatz erledigt, und Bestandsabgleich"
+      },
+      "preferences": {
+        "title": "Darstellung",
+        "description": "Akzentfarbe"
+      },
+      "organizationRegrouped": {
+        "title": "Organisation",
+        "description": "Name, Bestenliste, Foto-Downloads und Löschen"
+      },
+      "members": {
+        "title": "Mitglieder",
+        "description": "Personen, Rollen und Einladungen"
+      },
+      "publicPage": {
+        "title": "Öffentliche Seite",
+        "description": "Profil, Suchliste, Domains und blockierte Gäste"
+      },
+      "scanningRegrouped": {
+        "title": "Scannen",
+        "description": "Erkennung, Fotos, Foil und Korrekturen"
+      },
+      "sorter": {
+        "title": "Sortierer",
+        "description": "Beleuchtung, Update-Pausen und Raspberry Pis"
       }
     },
     "appearance": {
@@ -4298,6 +4322,17 @@
         },
         "actionsHint": "Zeigt Optionen für diese Exemplare"
       }
+    },
+    "settingsGroups": {
+      "recognition": "Erkennung",
+      "photos": "Fotos",
+      "foil": "Foil",
+      "corrections": "Korrekturen",
+      "sessions": "Sitzungen",
+      "profile": "Profilseite",
+      "lookingFor": "Suchliste",
+      "domains": "Domains und Shopfoto",
+      "guests": "Gäste"
     }
   },
   "binCorrection": {

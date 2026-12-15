@@ -10,6 +10,7 @@ import { useBillingCheckoutReturn } from "@/features/billing/api/use-billing-che
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { usePlanLockedPath } from "@/hooks/use-plan-locked-path";
 import { useSettingsSections } from "@/hooks/use-settings-sections";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { SETTINGS_PATHS } from "@/lib/constants/settings";
 import { useTranslation } from "react-i18next";
 import { Outlet, useLocation } from "react-router-dom";
@@ -19,6 +20,7 @@ export default function SettingsLayout() {
   const { pathname } = useLocation();
   const isMobile = useIsMobile();
   const sections = useSettingsSections();
+  const isRegrouped = useFeatureFlag("settingsRegroup");
   const { planLockFor } = usePlanLockedPath();
   useBillingCheckoutReturn();
 
@@ -61,9 +63,11 @@ export default function SettingsLayout() {
       <SectionNav
         title={t("title")}
         subtitle={t("subtitle")}
-        items={sections.map((section) => {
+        items={sections.map((section, index) => {
           const lock = planLockFor(`${SETTINGS_PATHS.root}/${section.path}`);
+          const startsGroup = isRegrouped && sections[index - 1]?.group !== section.group;
           return {
+            groupLabel: startsGroup ? t(`groups.${section.group}`) : undefined,
             to: section.path,
             icon: <section.icon size={16} />,
             label: t(section.labelKey),

@@ -25,7 +25,11 @@
     "profile": "Profile page",
     "soundsAndLights": "Sounds and lights",
     "lookingFor": "Looking for",
-    "marketplaces": "Marketplaces"
+    "marketplaces": "Marketplaces",
+    "preferences": "Preferences",
+    "members": "Members",
+    "publicPage": "Public page",
+    "sorter": "Sorter"
   },
   "organizations": {
     "heading": "Organizations"
@@ -149,7 +153,13 @@
     "profile": "Your public page at mault.xyz/@handle with your links, shop catalogs and favorite cards.",
     "soundsAndLights": "Play a sound or light the sorter's LEDs when a scanned card matches a rule or something happens while scanning.",
     "looking-for": "Cards you want. People see this list on your trade links and shop catalogs.",
-    "marketplaces": "See what Mault does on each marketplace you sell on, and keep stock in step so a card that sells in one place comes off the others."
+    "marketplaces": "See what Mault does on each marketplace you sell on, and keep stock in step so a card that sells in one place comes off the others.",
+    "preferences": "Your accent color, scanner layout and language.",
+    "organizationRegrouped": "Rename your organization, choose what it shares outside the app, and delete it.",
+    "members": "See who is in your organization, invite people and choose what each member can do.",
+    "public-page": "Your public profile page, the cards you are looking for, your domains and shop photo, and guests you have blocked.",
+    "scanningRegrouped": "Choose how cards are identified and photographed, how foils are checked, and what happens when a scan needs a correction.",
+    "sorter": "Your sorter lights and control cards, pausing for app updates, and linked Raspberry Pis."
   },
   "controlCards": {
     "heading": "Control cards",
@@ -394,5 +404,25 @@
         "held": "Set aside"
       }
     }
+  },
+  "settingsGroups": {
+    "recognition": "Recognition",
+    "photos": "Photos",
+    "foil": "Foil",
+    "corrections": "Corrections",
+    "sessions": "Sessions",
+    "profile": "Profile page",
+    "lookingFor": "Looking for",
+    "domains": "Domains and shop photo",
+    "guests": "Guests"
+  },
+  "jumpList": {
+    "label": "On this page"
+  },
+  "organizationName": {
+    "heading": "Name"
+  },
+  "membersPage": {
+    "heading": "People"
   }
 }

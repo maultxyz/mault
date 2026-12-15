@@ -17,6 +17,7 @@ import { useLookingForListEnabled } from "@/features/looking-for/api/use-looking
 import { useMarketplaceSyncEnabled } from "@/features/marketplaces/api/use-marketplace-sync-enabled";
 import { useActiveOrg } from "@/hooks/use-org";
 import { LOOKING_FOR_SETTINGS_KEY } from "@/lib/constants/looking-for";
+import { useSettingsRegroupEnabled } from "@/features/settings/api/use-settings-regroup-enabled";
 import { settingsSectionLinks } from "@/features/settings/lib/settings-section-links";
 import {
   BUSINESS_PRICING_SETTINGS_KEY,
@@ -29,11 +30,12 @@ export default function SettingsHubScreen() {
   const org = useActiveOrg();
   const hasBusinessTools = useHasBusinessTools();
   const isLedRulesEnabled = useLedRulesEnabled();
+  const isSettingsRegroupEnabled = useSettingsRegroupEnabled();
   const isLookingForListEnabled = useLookingForListEnabled();
   const isMarketplaceSyncEnabled = useMarketplaceSyncEnabled();
   const [searchQuery, setSearchQuery] = useState("");
   const needle = searchQuery.trim().toLowerCase();
-  const sectionLinks = settingsSectionLinks(isLedRulesEnabled).filter(
+  const sectionLinks = settingsSectionLinks(isLedRulesEnabled, isSettingsRegroupEnabled).filter(
     (section) =>
       (!hasBusinessTools || section.key !== BUSINESS_PRICING_SETTINGS_KEY) &&
       (isLookingForListEnabled || section.key !== LOOKING_FOR_SETTINGS_KEY) &&

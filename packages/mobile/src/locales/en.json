@@ -2987,6 +2987,30 @@
       "marketplaces": {
         "title": "Marketplaces",
         "description": "What Mault does on each marketplace, and stock sync"
+      },
+      "preferences": {
+        "title": "Preferences",
+        "description": "Accent color"
+      },
+      "organizationRegrouped": {
+        "title": "Organization",
+        "description": "Name, leaderboard, photo downloads and deleting"
+      },
+      "members": {
+        "title": "Members",
+        "description": "People, roles and invites"
+      },
+      "publicPage": {
+        "title": "Public page",
+        "description": "Profile, looking for, domains and blocked guests"
+      },
+      "scanningRegrouped": {
+        "title": "Scanning",
+        "description": "Recognition, photos, foil and corrections"
+      },
+      "sorter": {
+        "title": "Sorter",
+        "description": "Lights, update pauses and Raspberry Pis"
       }
     },
     "appearance": {
@@ -4298,6 +4322,17 @@
         },
         "actionsHint": "Shows options for these copies"
       }
+    },
+    "settingsGroups": {
+      "recognition": "Recognition",
+      "photos": "Photos",
+      "foil": "Foil",
+      "corrections": "Corrections",
+      "sessions": "Sessions",
+      "profile": "Profile page",
+      "lookingFor": "Looking for",
+      "domains": "Domains and shop photo",
+      "guests": "Guests"
     }
   },
   "binCorrection": {

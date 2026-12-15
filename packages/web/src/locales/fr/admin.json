@@ -1275,6 +1275,10 @@
       "scanSecondAttempt": {
         "name": "Pause sur les scans incertains",
         "description": "Interrupteurs dans Paramètres > Scan qui arrêtent une trieuse automatique avant de trier une carte non identifiée ou une correspondance incertaine, pour pouvoir redresser la carte et la scanner à nouveau, ou la trier quand même. Stations navigateur, hôtes Pi et application mobile."
+      },
+      "settingsRegroup": {
+        "name": "Paramètres regroupés",
+        "description": "Paramètres répartis sur des pages plus claires (Préférences, Organisation, Membres, Page publique, Scan, Trieuse), avec des titres de groupe dans le menu et une liste de raccourcis sur les pages longues. Les anciennes adresses des paramètres redirigent vers les nouvelles pages."
       }
     }
   },

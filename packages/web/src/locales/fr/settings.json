@@ -25,7 +25,11 @@
     "profile": "Page de profil",
     "soundsAndLights": "Sons et lumières",
     "lookingFor": "Recherché",
-    "marketplaces": "Places de marché"
+    "marketplaces": "Places de marché",
+    "preferences": "Préférences",
+    "members": "Membres",
+    "publicPage": "Page publique",
+    "sorter": "Trieuse"
   },
   "organizations": {
     "heading": "Organisations"
@@ -143,7 +147,13 @@
     "profile": "Votre page publique sur mault.xyz/@handle avec vos liens, catalogues de boutique et cartes favorites.",
     "soundsAndLights": "Joue un son ou allume les LED du trieur quand une carte scannée correspond à une règle ou quand un événement survient pendant le scan.",
     "looking-for": "Les cartes que vous recherchez. Les visiteurs voient cette liste sur vos liens d'échange et vos catalogues boutique.",
-    "marketplaces": "Vois ce que Mault fait sur chaque place de marché où tu vends, et garde le stock aligné pour qu'une carte vendue à un endroit disparaisse des autres."
+    "marketplaces": "Vois ce que Mault fait sur chaque place de marché où tu vends, et garde le stock aligné pour qu'une carte vendue à un endroit disparaisse des autres.",
+    "preferences": "Votre couleur d'accent, la disposition du scanner et la langue.",
+    "organizationRegrouped": "Renommez votre organisation, choisissez ce qu'elle partage hors de l'app, et supprimez-la.",
+    "members": "Voyez qui fait partie de votre organisation, invitez des personnes et choisissez ce que chaque membre peut faire.",
+    "public-page": "Votre page de profil publique, les cartes que vous recherchez, vos domaines et votre photo de boutique, et les invités que vous avez bloqués.",
+    "scanningRegrouped": "Choisissez comment les cartes sont identifiées et photographiées, comment les foils sont vérifiées et ce qui se passe quand un scan doit être corrigé.",
+    "sorter": "L'éclairage et les cartes de contrôle de votre trieuse, la pause pendant les mises à jour de l'app et les Raspberry Pi liés."
   },
   "invites": {
     "heading": "Invitations"
@@ -394,5 +404,25 @@
         "held": "Mis de côté"
       }
     }
+  },
+  "settingsGroups": {
+    "recognition": "Reconnaissance",
+    "photos": "Photos",
+    "foil": "Foil",
+    "corrections": "Corrections",
+    "sessions": "Sessions",
+    "profile": "Page de profil",
+    "lookingFor": "Recherché",
+    "domains": "Domaines et photo de boutique",
+    "guests": "Invités"
+  },
+  "jumpList": {
+    "label": "Sur cette page"
+  },
+  "organizationName": {
+    "heading": "Nom"
+  },
+  "membersPage": {
+    "heading": "Personnes"
   }
 }

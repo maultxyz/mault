@@ -37,9 +37,12 @@ import {
   type OrganizationNameFormValues,
   type OrgRole,
 } from "@magic-vault/shared";
+import type { OrgSettingsProps } from "@/lib/interfaces/companies";
 
-
-export function OrgSettings() {
+export function OrgSettings({ part = "all" }: OrgSettingsProps) {
+  const showsName = part === "all" || part === "name";
+  const showsMembers = part === "all" || part === "members";
+  const showsDangerZone = part === "all" || part === "dangerZone";
   const { t } = useTranslation("companies");
   const ROLE_LABELS: Record<OrgRole, string> = {
     owner: t("orgSettings.roleOwner"),
@@ -265,7 +268,7 @@ export function OrgSettings() {
 
         {activeOrg && (
           <>
-            {canManage && (
+            {showsName && canManage && (
               <>
                 <form
                   id="org-rename-form"
@@ -288,6 +291,10 @@ export function OrgSettings() {
                     <FieldError errors={[renameForm.formState.errors.name]} />
                   </Field>
                 </form>
+              </>
+            )}
+            {(showsName || showsMembers) && canManage && (
+              <>
                 <SaveBar
                   show={isDirty}
                   isSaving={isSaving}
@@ -301,6 +308,7 @@ export function OrgSettings() {
               </>
             )}
 
+            {showsMembers && (
             <div className="flex flex-col gap-2">
               <h3 className="font-heading text-sm font-semibold">
                 {t("orgSettings.membersHeading")}
@@ -378,8 +386,9 @@ export function OrgSettings() {
                 ))}
               </div>
             </div>
+            )}
 
-            {canManage && (
+            {showsMembers && canManage && (
               <div className="flex flex-col gap-3 md:gap-2">
                 <h3 className="font-heading text-sm font-semibold">
                   {t("orgSettings.inviteMemberHeading")}
@@ -481,7 +490,7 @@ export function OrgSettings() {
               </div>
             )}
 
-            {isOwner && (
+            {showsDangerZone && isOwner && (
               <div className="flex flex-col gap-3 md:gap-2 bg-destructive rounded-lg p-4 text-destructive-foreground">
                 <h3 className="font-heading text-sm font-semibold">
                   {t("orgSettings.dangerZoneHeading")}

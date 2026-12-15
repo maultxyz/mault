@@ -2987,6 +2987,30 @@
       "marketplaces": {
         "title": "Places de marché",
         "description": "Ce que Mault fait sur chaque place de marché, et synchro du stock"
+      },
+      "preferences": {
+        "title": "Préférences",
+        "description": "Couleur d'accent"
+      },
+      "organizationRegrouped": {
+        "title": "Organisation",
+        "description": "Nom, classement, téléchargements de photos et suppression"
+      },
+      "members": {
+        "title": "Membres",
+        "description": "Personnes, rôles et invitations"
+      },
+      "publicPage": {
+        "title": "Page publique",
+        "description": "Profil, recherché, domaines et invités bloqués"
+      },
+      "scanningRegrouped": {
+        "title": "Scan",
+        "description": "Reconnaissance, photos, foil et corrections"
+      },
+      "sorter": {
+        "title": "Trieuse",
+        "description": "Éclairage, pauses de mise à jour et Raspberry Pi"
       }
     },
     "appearance": {
@@ -4298,6 +4322,17 @@
         },
         "actionsHint": "Affiche les options pour ces exemplaires"
       }
+    },
+    "settingsGroups": {
+      "recognition": "Reconnaissance",
+      "photos": "Photos",
+      "foil": "Foil",
+      "corrections": "Corrections",
+      "sessions": "Sessions",
+      "profile": "Page de profil",
+      "lookingFor": "Recherché",
+      "domains": "Domaines et photo de boutique",
+      "guests": "Invités"
     }
   },
   "binCorrection": {

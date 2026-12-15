@@ -25,7 +25,11 @@
     "profile": "Profilseite",
     "soundsAndLights": "Sounds und LEDs",
     "lookingFor": "Suchliste",
-    "marketplaces": "Marktplätze"
+    "marketplaces": "Marktplätze",
+    "preferences": "Darstellung",
+    "members": "Mitglieder",
+    "publicPage": "Öffentliche Seite",
+    "sorter": "Sortierer"
   },
   "organizations": {
     "heading": "Organisationen"
@@ -143,7 +147,13 @@
     "profile": "Deine öffentliche Seite unter mault.xyz/@handle mit deinen Links, Shop-Katalogen und Lieblingskarten.",
     "soundsAndLights": "Spiele einen Sound ab oder lass die LEDs des Sortierers leuchten, wenn eine gescannte Karte einer Regel entspricht oder beim Scannen etwas passiert.",
     "looking-for": "Karten, die du suchst. Besucher sehen diese Liste auf deinen Tauschlinks und Shop-Katalogen.",
-    "marketplaces": "Sieh, was Mault auf jedem Marktplatz erledigt, auf dem du verkaufst, und halte den Bestand abgeglichen, damit eine anderswo verkaufte Karte überall verschwindet."
+    "marketplaces": "Sieh, was Mault auf jedem Marktplatz erledigt, auf dem du verkaufst, und halte den Bestand abgeglichen, damit eine anderswo verkaufte Karte überall verschwindet.",
+    "preferences": "Deine Akzentfarbe, das Scanner-Layout und die Sprache.",
+    "organizationRegrouped": "Benenne deine Organisation um, lege fest, was sie außerhalb der App teilt, und lösche sie.",
+    "members": "Sieh, wer in deiner Organisation ist, lade Leute ein und lege fest, was jedes Mitglied darf.",
+    "public-page": "Deine öffentliche Profilseite, die Karten, die du suchst, deine Domains und dein Shopfoto sowie Gäste, die du blockiert hast.",
+    "scanningRegrouped": "Lege fest, wie Karten erkannt und fotografiert werden, wie Foils geprüft werden und was passiert, wenn ein Scan korrigiert werden muss.",
+    "sorter": "Die Beleuchtung und Steuerkarten deines Sortierers, Pausen für App-Updates und verknüpfte Raspberry Pis."
   },
   "invites": {
     "heading": "Einladungen"
@@ -394,5 +404,25 @@
         "held": "Zurückgelegt"
       }
     }
+  },
+  "settingsGroups": {
+    "recognition": "Erkennung",
+    "photos": "Fotos",
+    "foil": "Foil",
+    "corrections": "Korrekturen",
+    "sessions": "Sitzungen",
+    "profile": "Profilseite",
+    "lookingFor": "Suchliste",
+    "domains": "Domains und Shopfoto",
+    "guests": "Gäste"
+  },
+  "jumpList": {
+    "label": "Auf dieser Seite"
+  },
+  "organizationName": {
+    "heading": "Name"
+  },
+  "membersPage": {
+    "heading": "Personen"
   }
 }

@@ -15,3 +15,20 @@ export interface SettingsSectionsProps {
 }
 
 export type SettingsSectionLayout = "card" | "flat";
+
+export type SettingsSectionHeadingLevel = 2 | 3;
+
+export interface SettingsGroupProps {
+  id: string;
+  heading: ReactNode;
+  children: ReactNode;
+}
+
+export interface SettingsJumpListItem {
+  id: string;
+  label: string;
+}
+
+export interface SettingsJumpListProps {
+  items: SettingsJumpListItem[];
+}

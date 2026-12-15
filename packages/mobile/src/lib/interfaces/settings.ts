@@ -7,6 +7,7 @@ import { type OrgSettingsDraftFormValues } from "@magic-vault/shared";
 export interface OrgSettingsDraft {
   control: Control<OrgSettingsDraftFormValues>;
   savedPrimaryColor: string | null;
+  canManageOrgSettings: boolean;
   isLoading: boolean;
   isLoadError: boolean;
   isRetryingLoad: boolean;
@@ -33,7 +34,12 @@ export interface SettingsSectionLink {
     | "/settings/integrations"
     | "/settings/business"
     | "/settings/profile-page"
-    | "/settings/looking-for";
+    | "/settings/looking-for"
+    | "/settings/preferences"
+    | "/settings/members"
+    | "/settings/public-page"
+    | "/settings/sorter"
+    | "/settings/marketplaces";
   key: string;
   keyWithLedRules?: string;
   icon: IconName;
@@ -149,4 +155,18 @@ export interface SecretRevealProps {
   copyFailedLabel: string;
   shareLabel: string;
   doneLabel: string;
+}
+
+export interface OrgSettingsDraftSectionProps {
+  draft: OrgSettingsDraft;
+}
+
+export interface SettingsGroupHeaderProps {
+  title: string;
+}
+
+export type OrganizationSettingsPart = "all" | "organization" | "members";
+
+export interface OrganizationSettingsProps {
+  part: OrganizationSettingsPart;
 }

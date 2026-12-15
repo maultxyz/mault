@@ -1275,6 +1275,10 @@
       "scanSecondAttempt": {
         "name": "Pause on unsure scans",
         "description": "Settings > Scanning switches that stop an automatic sorter before sorting an unidentified card or an unsure match, so the card can be straightened and scanned again, or sorted anyway. Browser stations, Pi hosts and the mobile app."
+      },
+      "settingsRegroup": {
+        "name": "Regrouped settings",
+        "description": "Settings split into clearer pages (Preferences, Organization, Members, Public page, Scanning, Sorter) with group headings in the menu and a jump list on long pages. Old settings addresses redirect to the new pages."
       }
     }
   },

@@ -25,6 +25,7 @@ import { storageLocationsQueryOptions } from "@/features/storage/api/storage";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { usePricing } from "@/hooks/use-pricing";
 import { useLedRulesEnabled } from "@/features/led-rules/api/use-led-rules-enabled";
+import { useSettingsRegroupEnabled } from "@/features/settings/api/use-settings-regroup-enabled";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { SEARCH_DEBOUNCE_MS } from "@/lib/constants/collections";
 import { settingsSectionLinks } from "@/features/settings/lib/settings-section-links";
@@ -93,16 +94,17 @@ export function GlobalSearchView({ onBack }: GlobalSearchViewProps) {
   const locations = useQuery(storageLocationsQueryOptions(orgId, true));
   const cards = useInfiniteQuery(ownedCardSearchQueryOptions(orgId, debouncedQuery, selectedGameKey, searchesCards));
   const isLedRulesEnabled = useLedRulesEnabled();
+  const isSettingsRegroupEnabled = useSettingsRegroupEnabled();
   const localResults = useMemo(
     () =>
       searchLocally(
         query,
         searchableCollections,
         locations.data ?? [],
-        settingsSectionLinks(isLedRulesEnabled),
+        settingsSectionLinks(isLedRulesEnabled, isSettingsRegroupEnabled),
         (section) => t(`settings.sections.${section.key}.title`),
       ),
-    [query, searchableCollections, locations.data, t, isLedRulesEnabled],
+    [query, searchableCollections, locations.data, t, isLedRulesEnabled, isSettingsRegroupEnabled],
   );
   const cardResults = searchesCards ? (cards.data?.pages.flatMap((page) => page.results) ?? []) : [];
   const catalogResults = searchesCatalog ? catalog.results : [];
