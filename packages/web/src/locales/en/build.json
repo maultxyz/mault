@@ -110,6 +110,11 @@
     },
     "checkboxAriaLabel": "Have {{qty}} part",
     "buyAriaLabel": "Buy {{part}}",
+    "buyConfirm": {
+      "title": "Check the listing before you buy",
+      "cancel": "Cancel",
+      "continue": "Open the listing"
+    },
     "groups": {
       "electronics": {
         "title": "Electronics",
@@ -136,7 +141,8 @@
           },
           "mg90sContinuous": {
             "part": "MG90S servo, 360° continuous rotation",
-            "notes": "Feeder, drives cards out of the hopper into module 1"
+            "notes": "Feeder, drives cards out of the hopper into module 1",
+            "buyConfirmation": "Make sure you pick the 360° continuous rotation version. When it is out of stock, Amazon often switches the listing to the 180° positional version, which can't drive the feeder. Check the selected option and the product title before you add it to your cart."
           }
         }
       },
@@ -501,7 +507,8 @@
         "steps": {
           "printSortingModule": {
             "text": "Print Plate 1 \"Sorting Module - Print to Need\" {{count}} times, once per sorting module, from the <mesh>MakerWorld model</mesh> (or re-export from <source>Card Sorter.f3d</source>). Each print is one complete module: sorting module base, card platform, bottom paddle, left paddle, right paddle, card pusher left, card pusher right, bottom paddle linkage, left paddle linkage, right paddle linkage, 2 pusher linkage, bottom paddle servo horn, side paddles servo horn (no spline) and pusher servo horn.",
-            "alternativesNote": "Optional: Plate 2 \"Alternative Horns\" has loose fit and snug fit versions of every servo horn, for servos whose shafts fit the standard horns too tightly or too loosely."
+            "alternativesNote": "Optional: Plate 2 \"Alternative Horns\" has loose fit and snug fit versions of every servo horn, for servos whose shafts fit the standard horns too tightly or too loosely.",
+            "autoFeederAlert": "You chose an auto feeder, so the parts here leave out the printed feeder, its shroud and the tallest column of base supports. The scanner platform your feeder sits on has its own print steps further down, just before the dry fit."
           },
           "printFeederModule": {
             "text": "Print Plate 3 \"Feeder Module\" once, regardless of module count: feeder base (flat), roller, roller servo horn (MG90S), hopper, hopper idler roller (small), hopper adjustable wall (side-print version) and feeder ramp (steep). The feeder ramp is required for reliable feeding, so print it even though it's a separate piece.",

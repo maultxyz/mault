@@ -7,13 +7,14 @@ import {
 } from "@/lib/constants/build";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AnchorLinkButton } from "@/components/guide/anchor-link-button";
+import { BomBuyLink } from "@/features/build/components/bom-buy-link";
 import { bomGroupAnchorId } from "@/features/build/lib/anchors";
 import {
   resolveRowBuyUrl,
   resolveRowName,
 } from "@/features/build/lib/bom-parts";
 import { cn } from "@/lib/utils";
-import { IconAlertTriangle, IconExternalLink } from "@tabler/icons-react";
+import { IconAlertTriangle } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import type { BoardType, BomGroup } from "@/lib/interfaces/build";
 
@@ -62,6 +63,7 @@ export function BomGroupTable({
           <tbody>
             {group.rows.map((row, i) => {
               const qty = row.qty(moduleCount);
+              const buyUrl = resolveRowBuyUrl(row, boardType);
               return (
                 <tr
                   key={row.key}
@@ -109,18 +111,12 @@ export function BomGroupTable({
                     )}
                   </td>
                   <td className="px-2.5 py-1.5">
-                    {resolveRowBuyUrl(row, boardType) && (
-                      <a
-                        href={resolveRowBuyUrl(row, boardType)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={t("bom.buyAriaLabel", {
-                          part: resolveRowName(row, boardType),
-                        })}
-                        className="inline-flex items-center text-foreground/70 transition-colors hover:text-foreground"
-                      >
-                        <IconExternalLink size={14} />
-                      </a>
+                    {buyUrl && (
+                      <BomBuyLink
+                        url={buyUrl}
+                        partName={resolveRowName(row, boardType)}
+                        confirmation={row.buyConfirmation?.(t)}
+                      />
                     )}
                   </td>
                 </tr>

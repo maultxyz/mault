@@ -59,6 +59,7 @@ export function PrintPartsModel() {
           moduleCount={moduleCount}
           breakoutHeight={breakoutHeight}
           isBreakoutBoard={isBreakoutBoard}
+          hasFeederColumn={!usesAutoFeeder}
           entries={entries}
         />
       </Suspense>

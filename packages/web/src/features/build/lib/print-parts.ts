@@ -32,7 +32,7 @@ export function printPartEntries(
   isBreakoutBoard: boolean,
   usesAutoFeeder: boolean,
 ): PrintPartEntry[] {
-  const { threeTall, oneTall } = countBaseSupportPieces(moduleCount);
+  const { threeTall, oneTall } = countBaseSupportPieces(moduleCount, !usesAutoFeeder);
   const entries: PrintPartEntry[] = [
     { part: "sortingModule", plate: 1, count: moduleCount },
     { part: "feederModule", plate: 3, count: 1 },

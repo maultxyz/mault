@@ -28,6 +28,7 @@ export default function PrintPartsViewer({
   moduleCount,
   breakoutHeight,
   isBreakoutBoard,
+  hasFeederColumn,
   entries,
 }: PrintPartsViewerProps) {
   const { t } = useTranslation("build");
@@ -40,8 +41,8 @@ export default function PrintPartsViewer({
   const [requestedVisibleScope, setRequestedVisibleScope] = useState<SorterVisibleScope>({
     kind: "all",
   });
-  const setupRef = useRef({ moduleCount, breakoutHeight });
-  setupRef.current = { moduleCount, breakoutHeight };
+  const setupRef = useRef({ moduleCount, breakoutHeight, hasFeederColumn });
+  setupRef.current = { moduleCount, breakoutHeight, hasFeederColumn };
 
   const listed = (part: SorterPrintPart | null) =>
     part !== null && entries.some((entry) => entry.part === part) ? part : null;
@@ -76,6 +77,7 @@ export default function PrintPartsViewer({
     }
     scene.setModuleCount(setupRef.current.moduleCount);
     scene.setBreakoutHeight(setupRef.current.breakoutHeight);
+    scene.setHasFeederColumn(setupRef.current.hasFeederColumn);
     sceneRef.current = scene;
     return () => {
       scene.dispose();
@@ -90,6 +92,10 @@ export default function PrintPartsViewer({
   useEffect(() => {
     sceneRef.current?.setBreakoutHeight(breakoutHeight);
   }, [breakoutHeight]);
+
+  useEffect(() => {
+    sceneRef.current?.setHasFeederColumn(hasFeederColumn);
+  }, [hasFeederColumn]);
 
   useEffect(() => {
     sceneRef.current?.setCoverVisible(true);
@@ -113,7 +119,7 @@ export default function PrintPartsViewer({
     printPartImagesStore.setImages(
       scene.capturePartImages(PRINT_PART_IMAGE_PARTS, PRINT_PART_IMAGE_SIZE),
     );
-  }, [status, moduleCount, breakoutHeight]);
+  }, [status, moduleCount, breakoutHeight, hasFeederColumn]);
 
   return (
     <div className="flex flex-col gap-3">
