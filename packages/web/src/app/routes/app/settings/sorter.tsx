@@ -1,3 +1,4 @@
+import { SettingsGroupCard } from "@/components/settings-group-card";
 import { SaveBar } from "@/components/save-bar";
 import { SettingsSections } from "@/components/settings-section";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
@@ -16,24 +17,26 @@ export default function SettingsSorterPage() {
 
   return (
     <SettingsSections>
-      {visibility.showsSorterLeds && (
+      <SettingsGroupCard>
+        {visibility.showsSorterLeds && (
+          <OrgSettingSwitchSection
+            draft={draft}
+            name="scanLedsEnabled"
+            heading={t("sorterLeds.heading")}
+            description={t("sorterLeds.description")}
+            toggleLabel={t("sorterLeds.toggleLabel")}
+          />
+        )}
         <OrgSettingSwitchSection
           draft={draft}
-          name="scanLedsEnabled"
-          heading={t("sorterLeds.heading")}
-          description={t("sorterLeds.description")}
-          toggleLabel={t("sorterLeds.toggleLabel")}
+          name="pauseScanningOnDeploy"
+          heading={t("deployPause.heading")}
+          description={t("deployPause.description")}
+          toggleLabel={t("deployPause.toggleLabel")}
         />
-      )}
-      <OrgSettingSwitchSection
-        draft={draft}
-        name="pauseScanningOnDeploy"
-        heading={t("deployPause.heading")}
-        description={t("deployPause.description")}
-        toggleLabel={t("deployPause.toggleLabel")}
-      />
-      {visibility.showsControlCards && <ControlCardsSettingSection />}
-      {IS_HOSTED_INSTANCE && <RaspberryPisSettings />}
+        {visibility.showsControlCards && <ControlCardsSettingSection />}
+        {IS_HOSTED_INSTANCE && <RaspberryPisSettings />}
+      </SettingsGroupCard>
       <SaveBar show={draft.isDirty} isSaving={draft.isSaving} onSave={draft.save} onDiscard={draft.discard} />
       <UnsavedChangesGuard isDirty={draft.isDirty} onDiscard={draft.discard} />
     </SettingsSections>

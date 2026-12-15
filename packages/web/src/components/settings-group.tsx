@@ -1,3 +1,4 @@
+import { SettingsGroupCard } from "@/components/settings-group-card";
 import type { SettingsGroupProps } from "@/lib/interfaces/settings-section";
 import { SettingsSectionHeadingLevelContext } from "@/lib/settings-section-context";
 import { Children } from "react";
@@ -14,7 +15,7 @@ export function SettingsGroup({ id, heading, children }: SettingsGroupProps) {
         {heading}
       </h2>
       <SettingsSectionHeadingLevelContext value={3}>
-        <div className="flex flex-col gap-4 md:gap-2">{children}</div>
+        <SettingsGroupCard>{children}</SettingsGroupCard>
       </SettingsSectionHeadingLevelContext>
     </section>
   );

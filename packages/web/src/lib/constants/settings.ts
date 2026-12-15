@@ -232,3 +232,5 @@ export const SECOND_ATTEMPT_SETTING_FIELDS = [
   { name: "pauseOnUnidentifiedScans", labelKey: "secondAttempt.unidentifiedLabel" },
   { name: "pauseOnAmbiguousScans", labelKey: "secondAttempt.ambiguousLabel" },
 ] as const;
+
+export const SETTINGS_GROUPED_ITEM_CLASS_NAME = "not-first:border-t not-first:pt-4 md:not-first:pt-2.5";

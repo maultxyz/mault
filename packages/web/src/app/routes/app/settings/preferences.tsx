@@ -1,3 +1,4 @@
+import { SettingsGroupCard } from "@/components/settings-group-card";
 import { SaveBar } from "@/components/save-bar";
 import { SettingsSections } from "@/components/settings-section";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
@@ -9,7 +10,9 @@ export default function SettingsPreferencesPage() {
 
   return (
     <SettingsSections>
-      <AppearanceSettingSections draft={draft} />
+      <SettingsGroupCard>
+        <AppearanceSettingSections draft={draft} />
+      </SettingsGroupCard>
       <SaveBar show={draft.isDirty} isSaving={draft.isSaving} onSave={draft.save} onDiscard={draft.discard} />
       <UnsavedChangesGuard isDirty={draft.isDirty} onDiscard={draft.discard} />
     </SettingsSections>

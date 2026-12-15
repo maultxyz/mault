@@ -1,3 +1,4 @@
+import { SettingsGroupCard } from "@/components/settings-group-card";
 import { SaveBarGroup } from "@/components/save-bar-group";
 import { SaveBar } from "@/components/save-bar";
 import {
@@ -25,14 +26,16 @@ function RegroupedOrganizationSettings() {
   return (
     <SaveBarGroup>
       <SettingsSections>
-        {AUTH_PROVIDER === "local" ? (
-          <LocalOrgSettings />
-        ) : (
-          <SettingsSection heading={t("organizationName.heading")}>
-            <OrgSettings part="name" />
-          </SettingsSection>
-        )}
-        <OrgVisibilitySettingSections draft={draft} />
+        <SettingsGroupCard>
+          {AUTH_PROVIDER === "local" ? (
+            <LocalOrgSettings />
+          ) : (
+            <SettingsSection heading={t("organizationName.heading")}>
+              <OrgSettings part="name" />
+            </SettingsSection>
+          )}
+          <OrgVisibilitySettingSections draft={draft} />
+        </SettingsGroupCard>
         {AUTH_PROVIDER !== "local" && <OrgSettings part="dangerZone" />}
         <SaveBar show={draft.isDirty} isSaving={draft.isSaving} onSave={draft.save} onDiscard={draft.discard} />
         <UnsavedChangesGuard isDirty={draft.isDirty} onDiscard={draft.discard} />

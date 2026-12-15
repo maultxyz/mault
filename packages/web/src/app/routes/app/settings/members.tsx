@@ -1,3 +1,4 @@
+import { SettingsGroupCard } from "@/components/settings-group-card";
 import {
   SettingsSection,
   SettingsSections,
@@ -22,13 +23,13 @@ export default function SettingsMembersPage() {
   }
 
   return (
-    <SettingsSections>
+    <SettingsGroupCard>
       <SettingsSection heading={t("invites.heading")}>
         <LocalOrgInvites />
       </SettingsSection>
       <SettingsSection heading={t("auditLog.heading")}>
         <LocalAuditLog />
       </SettingsSection>
-    </SettingsSections>
+    </SettingsGroupCard>
   );
 }
