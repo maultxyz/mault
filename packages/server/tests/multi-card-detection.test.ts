@@ -88,6 +88,52 @@ test("proposal windows share the frame shape and leave no card-sized gaps", () =
   }
 });
 
+test("small cards, seven across a portrait photo, still fit fully inside a window", () => {
+  const windows = multiCardProposalWindows(1500, 2000);
+  for (let top = 20; top + 265 <= 1980; top += 40) {
+    for (let left = 20; left + 190 <= 1480; left += 40) {
+      const card = cardAt(left, top, 190, 265);
+      const covered = windows.some((window) =>
+        isCompleteCardInWindow(offsetContour(card, { x: -window.x, y: -window.y }), window.width, window.height),
+      );
+      assert.ok(covered, `small card at ${left},${top} is never fully inside a window`);
+    }
+  }
+});
+
+function tiltedCardAt(centerX: number, centerY: number, degrees: number, width = 63, height = 88): CardContour {
+  const radians = (degrees * Math.PI) / 180;
+  const corner = (dx: number, dy: number) => ({
+    x: centerX + dx * Math.cos(radians) - dy * Math.sin(radians),
+    y: centerY + dx * Math.sin(radians) + dy * Math.cos(radians),
+  });
+  return {
+    topLeft: corner(-width / 2, -height / 2),
+    topRight: corner(width / 2, -height / 2),
+    bottomRight: corner(width / 2, height / 2),
+    bottomLeft: corner(-width / 2, height / 2),
+  };
+}
+
+test("a detection shifted half a card onto another merges into the more confident one", () => {
+  const merged = mergeCardCandidates([
+    { contour: cardAt(100, 100), confidence: 0.9 },
+    { contour: cardAt(134, 100), confidence: 0.7 },
+  ]);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].confidence, 0.9);
+});
+
+test("tilted cards lying side by side stay separate", () => {
+  const merged = mergeCardCandidates([
+    { contour: tiltedCardAt(200, 200, 15), confidence: 0.9 },
+    { contour: tiltedCardAt(288, 200, 15), confidence: 0.9 },
+    { contour: tiltedCardAt(200, 300, -15), confidence: 0.9 },
+    { contour: tiltedCardAt(288, 300, -15), confidence: 0.9 },
+  ]);
+  assert.equal(merged.length, 4);
+});
+
 test("verify window centers the card with frame-shaped padding inside the frame", () => {
   const window = multiCardVerifyWindow(cardAt(600, 800, 260, 360), 1500, 2000);
   assert.ok(Math.abs(window.width / window.height - 0.75) < 0.01);

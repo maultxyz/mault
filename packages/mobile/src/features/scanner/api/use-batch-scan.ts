@@ -20,6 +20,7 @@ import { usePendingSaves } from "@/features/scanner/api/use-pending-saves";
 import { useScanDestination } from "@/features/scanner/api/use-scan-destination";
 import { useScanRemoval } from "@/features/scanner/api/use-scan-removal";
 import { useScanPile } from "@/features/scanner/api/use-scan-pile";
+import { canIncludeBatchScanCard } from "@/features/scanner/lib/batch-scan";
 import { imageToJpegTempFile } from "@/features/scanner/lib/frame";
 import { findCardsInFrame, identifyCardInFrame } from "@/features/scanner/lib/multi-card";
 import { useActiveOrgId } from "@/hooks/use-org";
@@ -106,7 +107,15 @@ export function useBatchScan(initialMode: BatchScanMode) {
         updateCard(card.key, { status: "identifying" });
         try {
           const outcome = await identifyCardInFrame(frame, card.contour, options, DEFAULT_SCAN_REGION);
-          if (isCurrentRun()) updateCard(card.key, { status: "done", outcome, included: !!outcome.card });
+          const hasMatch = Boolean(outcome.card);
+          const isLowConfidence = Boolean(outcome.matched?.lowConfidenceMatch);
+          if (isCurrentRun()) {
+            updateCard(card.key, {
+              status: "done",
+              outcome,
+              included: hasMatch && !isLowConfidence,
+            });
+          }
         } catch {
           if (isCurrentRun()) updateCard(card.key, { status: "failed" });
         }
@@ -124,7 +133,11 @@ export function useBatchScan(initialMode: BatchScanMode) {
   }, []);
 
   const toggleIncluded = (key: string) =>
-    setCards((current) => current.map((card) => (card.key === key ? { ...card, included: !card.included } : card)));
+    setCards((current) =>
+      current.map((card) =>
+        card.key === key && canIncludeBatchScanCard(card, mode === "remove") ? { ...card, included: !card.included } : card,
+      ),
+    );
 
   const correctCard = (key: string, correctedCard: PlayingCard) =>
     updateCard(key, { correctedCard, included: true });

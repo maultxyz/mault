@@ -1,8 +1,8 @@
-import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
-import { soundRules } from "../../db/schema";
+import { auditedQuery } from "../../lib/audit/audited-query";
+import { CONFIG_AUDIT_ACTIONS } from "../../lib/constants/audit";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import { reorderLedRulesWithinTheirSlots } from "../led-rules/shared";
 import { findGameId, loadSoundRules } from "./shared";
 
 export const orderSoundRulesRoute = new Hono<AppEnv>().put(
@@ -22,22 +22,24 @@ export const orderSoundRulesRoute = new Hono<AppEnv>().put(
     ) {
       return c.json({ success: false, message: "Invalid order." }, 400);
     }
-    const result = await authQuery(c.get("jwtClaims"), async (tx) => {
+    const result = await auditedQuery(c, async (tx, audit) => {
       const gameId = await findGameId(tx, gameGuid);
       if (gameId === null)
         return { success: false as const, message: "Game not found." };
-      for (const [position, guid] of (guids as string[]).entries()) {
-        await tx
-          .update(soundRules)
-          .set({ position })
-          .where(
-            and(
-              eq(soundRules.guid, guid),
-              eq(soundRules.orgId, orgId),
-              eq(soundRules.gameId, gameId),
-            ),
-          );
-      }
+      const soundRuleGuids = new Set(
+        (await loadSoundRules(tx, orgId, gameId)).map((rule) => rule.guid),
+      );
+      await reorderLedRulesWithinTheirSlots(
+        tx,
+        orgId,
+        (guids as string[]).filter((guid) => soundRuleGuids.has(guid)),
+      );
+      await audit.record({
+        entityType: "ledRule",
+        entityId: gameGuid,
+        action: CONFIG_AUDIT_ACTIONS.ledRule.reordered,
+        after: guids,
+      });
       return {
         success: true as const,
         data: await loadSoundRules(tx, orgId, gameId),

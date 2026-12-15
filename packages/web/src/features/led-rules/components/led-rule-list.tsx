@@ -1,17 +1,23 @@
 import { DeleteDialog } from "@/components/delete-dialog";
 import { LoadErrorCallout } from "@/components/load-error-callout";
+import { PlanNotice } from "@/components/plan-notice";
 import { SaveBar } from "@/components/save-bar";
 import { SettingsSections } from "@/components/settings-section";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
+import { billingQueryOptions } from "@/features/billing/api/billing";
 import { useOrg } from "@/features/companies/api/use-organization";
 import { deleteLedRule, ledRulesQueryOptions } from "@/features/led-rules/api/led-rules";
+import { storeLedRulesResult } from "@/features/led-rules/api/rule-caches";
 import { useLedRulesDraft } from "@/features/led-rules/api/use-led-rules-draft";
+import { useSoundAndLightRulesEnabled } from "@/features/led-rules/api/use-sound-and-light-rules-enabled";
 import { LedRuleDialog } from "@/features/led-rules/components/led-rule-dialog";
 import { LedRuleSection } from "@/features/led-rules/components/led-rule-section";
+import {
+  soundClipsQueryOptions,
+  soundRuleCountQueryOptions,
+} from "@/features/sounds/api/sounds";
 import type { LedRuleListProps } from "@/lib/interfaces/led-rules";
 import { toast } from "@/lib/toast";
-import { billingQueryOptions } from "@/features/billing/api/billing";
-import { PlanNotice } from "@/components/plan-notice";
 import {
   type LedRule,
   type LedRuleTrigger,
@@ -25,32 +31,44 @@ export function LedRuleList({ gameGuid }: LedRuleListProps) {
   const { t } = useTranslation("led-rules");
   const { activeOrg } = useOrg();
   const queryClient = useQueryClient();
-  const rulesOpts = ledRulesQueryOptions(activeOrg?.id, gameGuid);
+  const withSounds = useSoundAndLightRulesEnabled();
+  const rulesOpts = ledRulesQueryOptions(activeOrg?.id, gameGuid, withSounds);
   const { data: rules = [], isLoading, isError, refetch } = useQuery(rulesOpts);
+  const { data: clips = [] } = useQuery({
+    ...soundClipsQueryOptions(activeOrg?.id),
+    enabled: !!activeOrg?.id && withSounds,
+  });
+  const { data: soundRuleCount = 0 } = useQuery({
+    ...soundRuleCountQueryOptions(activeOrg?.id),
+    enabled: !!activeOrg?.id && withSounds,
+  });
   const [dialogTrigger, setDialogTrigger] = useState<LedRuleTrigger | null>(null);
   const [editing, setEditing] = useState<LedRule | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<LedRule | null>(null);
+  const copyKey = withSounds ? "unified" : "rules";
 
   const remove = useMutation({
-    mutationFn: (guid: string): Promise<Result<LedRule[]>> => deleteLedRule(guid),
+    mutationFn: (guid: string): Promise<Result<LedRule[]>> =>
+      deleteLedRule(guid, gameGuid, withSounds),
     onSuccess: (result) => {
       if (!result.success || !result.data) {
-        toast.error(result.message || t("rules.saveFailed"));
+        toast.error(result.message || t(withSounds ? "unified.listSaveFailed" : "rules.saveFailed"));
         return;
       }
-      queryClient.setQueryData(rulesOpts.queryKey, result.data);
-      void queryClient.invalidateQueries({
-        queryKey: billingQueryOptions(activeOrg?.id).queryKey,
-      });
+      storeLedRulesResult(queryClient, activeOrg?.id, rulesOpts.queryKey, result.data);
     },
-    onError: () => toast.error(t("rules.saveFailed")),
+    onError: () => toast.error(t(withSounds ? "unified.listSaveFailed" : "rules.saveFailed")),
   });
 
-  const draft = useLedRulesDraft(gameGuid, rules);
+  const draft = useLedRulesDraft(gameGuid, rules, withSounds);
   const isLocked = remove.isPending || draft.isSaving;
   const { data: billing } = useQuery(billingQueryOptions(activeOrg?.id));
-  const ruleLimit = billing?.maxLedRules ?? null;
-  const atRuleLimit = ruleLimit !== null && (billing?.ledRuleCount ?? 0) >= ruleLimit;
+  const lightRuleLimit = billing?.maxLedRules ?? null;
+  const atLightRuleLimit =
+    lightRuleLimit !== null && (billing?.ledRuleCount ?? 0) >= lightRuleLimit;
+  const soundRuleLimit = withSounds ? (billing?.maxSoundRules ?? null) : null;
+  const atSoundRuleLimit = soundRuleLimit !== null && soundRuleCount >= soundRuleLimit;
+  const atRuleLimit = withSounds ? atLightRuleLimit && atSoundRuleLimit : atLightRuleLimit;
   const canAdd = !isLoading && !isError && !atRuleLimit;
 
   const openDialog = (trigger: LedRuleTrigger, rule: LedRule | null) => {
@@ -59,6 +77,8 @@ export function LedRuleList({ gameGuid }: LedRuleListProps) {
   };
 
   const sectionProps = {
+    withSounds,
+    clips,
     isLoading,
     isLocked,
     isEnabled: draft.isEnabled,
@@ -70,14 +90,23 @@ export function LedRuleList({ gameGuid }: LedRuleListProps) {
 
   return (
     <>
-      {atRuleLimit && (
+      {atLightRuleLimit && (
         <PlanNotice
-          message={t("rules.limitReached", { count: ruleLimit })}
+          message={t("rules.limitReached", { count: lightRuleLimit })}
+          linkLabel={t("rules.upgrade")}
+        />
+      )}
+      {atSoundRuleLimit && (
+        <PlanNotice
+          message={t("unified.soundLimitReached", { count: soundRuleLimit })}
           linkLabel={t("rules.upgrade")}
         />
       )}
       {isError && (
-        <LoadErrorCallout message={t("rules.loadFailed")} onRetry={() => void refetch()} />
+        <LoadErrorCallout
+          message={t(withSounds ? "unified.loadFailed" : "rules.loadFailed")}
+          onRetry={() => void refetch()}
+        />
       )}
       <SettingsSections>
         <LedRuleSection
@@ -103,8 +132,8 @@ export function LedRuleList({ gameGuid }: LedRuleListProps) {
         onOpenChange={(open) => {
           if (!open) setDeleteTarget(null);
         }}
-        title={t("rules.deleteConfirmTitle")}
-        description={t("rules.deleteConfirmDescription", { name: deleteTarget?.name })}
+        title={t(`${copyKey}.deleteConfirmTitle`)}
+        description={t(`${copyKey}.deleteConfirmDescription`, { name: deleteTarget?.name })}
         onConfirm={() => {
           if (deleteTarget) remove.mutate(deleteTarget.guid);
         }}
@@ -117,6 +146,8 @@ export function LedRuleList({ gameGuid }: LedRuleListProps) {
         rule={editing}
         trigger={dialogTrigger ?? "event"}
         gameGuid={gameGuid}
+        withSounds={withSounds}
+        clips={clips}
       />
       <SaveBar
         show={draft.isDirty}

@@ -1,10 +1,21 @@
 import { cn } from "@/lib/utils"
+import type { TableProps } from "@/lib/interfaces/table"
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+function Table({ className, stickyHeaderTop, ...props }: TableProps) {
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-x-auto rounded-card border bg-card"
+      className={cn(
+        "relative w-full rounded-card border bg-card",
+        stickyHeaderTop === undefined
+          ? "overflow-x-auto"
+          : "overflow-clip [&_[data-slot=table-header]]:sticky [&_[data-slot=table-header]]:top-(--table-header-top) [&_[data-slot=table-header]]:z-10 [&_[data-slot=table-header]]:bg-card [&_[data-slot=table-head]]:shadow-[inset_0_-1px_0_var(--border)]"
+      )}
+      style={
+        stickyHeaderTop === undefined
+          ? undefined
+          : ({ "--table-header-top": stickyHeaderTop } as React.CSSProperties)
+      }
     >
       <table
         data-slot="table"

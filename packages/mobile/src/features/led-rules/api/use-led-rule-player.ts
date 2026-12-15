@@ -11,7 +11,7 @@ import {
   type PlayingCard,
 } from "@magic-vault/shared";
 import { ledRulesQueryOptions } from "@/features/led-rules/api/led-rules";
-import { useLedRulesEnabled } from "@/features/led-rules/api/use-led-rules-enabled";
+import { useLedRulesEnabled, useSoundAndLightRulesEnabled } from "@/features/led-rules/api/use-led-rules-enabled";
 import { useSorter } from "@/features/sorter/api/use-sorter";
 import { useActiveOrgId } from "@/hooks/use-org";
 import type { LedRulePlayer } from "@/lib/interfaces/led-rules";
@@ -19,7 +19,8 @@ import type { LedRulePlayer } from "@/lib/interfaces/led-rules";
 export function useLedRulePlayer(gameGuid: string | undefined, fieldDefinitions: FieldMeta[]): LedRulePlayer {
   const orgId = useActiveOrgId();
   const isEnabled = useLedRulesEnabled();
-  const { data: rules = [] } = useQuery(ledRulesQueryOptions(orgId, gameGuid, isEnabled));
+  const withSounds = useSoundAndLightRulesEnabled();
+  const { data: rules = [] } = useQuery(ledRulesQueryOptions(orgId, gameGuid, isEnabled, withSounds));
   const { device, canPlayLedEffects, playLedFlash } = useSorter();
   const latestRef = useRef({ rules, gameGuid, fieldDefinitions, canPlayLedEffects, playLedFlash, brightness: 0 });
   latestRef.current = {

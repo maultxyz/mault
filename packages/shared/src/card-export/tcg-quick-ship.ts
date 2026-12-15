@@ -1,4 +1,4 @@
-import { conditionLabel, csvEscape } from "./base";
+import { conditionLabel, csvEscape, listingPriceOr } from "./base";
 import {
   skuMatchFor,
   tcgplayerMarketPrice,
@@ -14,6 +14,7 @@ export const tcgQuickShipAdapter: ExportAdapter = {
   groupBy: "card-foil",
   games: "all",
   usesTcgplayerSkus: true,
+  listingPriceCurrency: "USD",
   exportsEachCopyInScanOrder: true,
   headers: () => [
     "Card Name",
@@ -39,7 +40,7 @@ export const tcgQuickShipAdapter: ExportAdapter = {
       csvEscape(tcgplayerPrinting(entry, ctx)),
       csvEscape(CARD_LANGUAGE_NAMES[entry.language] ?? entry.language.toUpperCase()),
       csvEscape(product?.rarity ?? entry.card.rarity ?? ""),
-      tcgplayerMarketPrice(entry, ctx),
+      listingPriceOr(entry, ctx, tcgplayerMarketPrice(entry, ctx)),
       String(entry.quantity),
       String(rowIndex + 1),
       entry.binNumber != null ? `Bin${entry.binNumber}` : "",

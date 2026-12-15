@@ -25,7 +25,6 @@ import {
   presetWorkflows,
   soundClips,
   shopCatalogs,
-  soundRules,
   ledRules,
   storageLocations,
 } from "../../db/schema";
@@ -58,7 +57,6 @@ type FlagRestorableTable =
   | typeof binHeights
   | typeof moduleConfigs
   | typeof soundClips
-  | typeof soundRules
   | typeof ledRules
   | typeof notificationRules
   | typeof fulfilmentOrders
@@ -410,26 +408,6 @@ export const DELETED_ITEM_SOURCES: Record<DeletedItemType, DeletedItemSource> =
           (r) => r.name,
         ),
       restore: restoreByFlag(soundClips),
-    },
-    soundRule: {
-      list: () =>
-        deletedRows(
-          "soundRule",
-          db
-            .select({
-              guid: soundRules.guid,
-              name: soundRules.name,
-              gameName: games.name,
-              orgId: soundRules.orgId,
-              updatedAt: soundRules.updatedAt,
-            })
-            .from(soundRules)
-            .innerJoin(games, eq(games.id, soundRules.gameId))
-            .where(eq(soundRules.isDeleted, true)),
-          (r) => r.name,
-          (r) => r.gameName,
-        ),
-      restore: restoreByFlag(soundRules),
     },
     ledRule: {
       list: () =>

@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Controller, useFieldArray, useForm, useWatch, type FieldErrors } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Alert, View } from "react-native";
@@ -21,6 +21,7 @@ import {
   ledRuleTotalDurationMs,
   type LedRule,
   type LedRuleFormValues,
+  type LedRuleStep,
   type LedRuleTrigger,
 } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
@@ -36,7 +37,8 @@ import { SelectField } from "@/components/ui/select-field";
 import { SwitchRow } from "@/components/ui/switch-row";
 import { TextField } from "@/components/ui/text-field";
 import { addLedRule, deleteLedRule, ledRulesQueryOptions, updateLedRule } from "@/features/led-rules/api/led-rules";
-import { useLedRulesEnabled } from "@/features/led-rules/api/use-led-rules-enabled";
+import { useLedRulesEnabled, useSoundAndLightRulesEnabled } from "@/features/led-rules/api/use-led-rules-enabled";
+import { soundClipsQueryOptions } from "@/features/sounds/api/sounds";
 import { LedRuleStepEditor } from "@/features/led-rules/components/led-rule-step-editor";
 import { LedStepChips } from "@/features/led-rules/components/led-step-chips";
 import { LedStripPreview } from "@/features/led-rules/components/led-strip-preview";
@@ -71,9 +73,14 @@ export default function LedRuleScreen() {
   const org = useActiveOrg();
   const orgId = org?.id ?? null;
   const isEnabled = useLedRulesEnabled();
+  const withSounds = useSoundAndLightRulesEnabled();
+  const copyKey = withSounds ? "settings.ledRules.unified" : "settings.ledRules";
   const sorter = useSorter();
   const { gameGuid, fieldDefinitions, freeformOptions } = useRulesData();
-  const rulesOptions = ledRulesQueryOptions(orgId, gameGuid, isEnabled);
+  const rulesOptions = ledRulesQueryOptions(orgId, gameGuid, isEnabled, withSounds);
+  const clips = useQuery({ ...soundClipsQueryOptions(orgId), enabled: !!orgId && withSounds }).data ?? [];
+  const [soundOpen, setSoundOpen] = useState(false);
+  const stepsBeforeLightsOffRef = useRef<LedRuleStep[] | null>(null);
   const rules = useQuery(rulesOptions);
   const existing = params.guid ? rules.data?.find((rule) => rule.guid === params.guid) : undefined;
   const initialTrigger: LedRuleTrigger = params.trigger === "card" && gameGuid ? "card" : "event";
@@ -92,6 +99,7 @@ export default function LedRuleScreen() {
             trigger: existing.trigger,
             event: existing.event,
             rules: existing.rules ?? createGroup(fieldDefinitions),
+            soundClipGuid: existing.soundClipGuid ?? null,
             steps: existing.steps,
           }
         : {
@@ -100,6 +108,7 @@ export default function LedRuleScreen() {
             trigger: initialTrigger,
             event: initialTrigger === "event" ? LED_RULE_EVENTS[0] : null,
             rules: createGroup(fieldDefinitions),
+            soundClipGuid: null,
             steps: [defaultLedRuleStep()],
           },
     [existing, initialTrigger, fieldDefinitions],
@@ -113,6 +122,16 @@ export default function LedRuleScreen() {
   const event = useWatch({ control: form.control, name: "event" });
   const steps = useFieldArray({ control: form.control, name: "steps" });
   const watchedSteps = useWatch({ control: form.control, name: "steps" });
+  const soundClipGuid = useWatch({ control: form.control, name: "soundClipGuid" });
+  const hasLights = !withSounds || (watchedSteps?.length ?? 0) > 0;
+  const soundLabel = soundClipGuid
+    ? (clips.find((clip) => clip.guid === soundClipGuid)?.name ?? t("settings.ledRules.unified.clipDeleted"))
+    : t("settings.ledRules.unified.noSound");
+  const setLights = (isOn: boolean) => {
+    if (!isOn) stepsBeforeLightsOffRef.current = form.getValues("steps");
+    steps.replace(isOn ? (stepsBeforeLightsOffRef.current ?? [defaultLedRuleStep()]) : []);
+    setSelectedStep(0);
+  };
   const totalMs = ledRuleTotalDurationMs(watchedSteps ?? []);
   const canAddStep =
     steps.fields.length < LED_RULE_STEPS_MAX && totalMs + LED_RULE_DURATION_MS_MIN <= LED_RULE_TOTAL_DURATION_MS_MAX;
@@ -144,35 +163,40 @@ export default function LedRuleScreen() {
   const { leaveWithoutGuard } = useDiscardChangesGuard(form.formState.isDirty);
 
   const finish = (latest: LedRule[]) => {
-    queryClient.setQueryData(rulesOptions.queryKey, latest);
+    void queryClient.invalidateQueries({ queryKey: ["led-rules", orgId], refetchType: "none" });
+    void queryClient.invalidateQueries({ queryKey: ["sound-rules", orgId] });
     void queryClient.invalidateQueries({ queryKey: billingQueryOptions(orgId).queryKey });
+    queryClient.setQueryData(rulesOptions.queryKey, latest);
     leaveWithoutGuard();
   };
 
   const save = useMutation({
-    mutationFn: (draft: LedRuleFormValues) => {
+    mutationFn: ({ soundClipGuid: draftSoundClipGuid, ...draft }: LedRuleFormValues) => {
       const input = {
         ...draft,
+        ...(withSounds && { soundClipGuid: draftSoundClipGuid }),
         name: draft.name.trim(),
         gameGuid: draft.trigger === "card" ? (gameGuid ?? null) : null,
         event: draft.trigger === "event" ? draft.event : null,
         rules: draft.trigger === "card" ? draft.rules : null,
       };
-      return existing ? updateLedRule(existing.guid, input) : addLedRule(input);
+      return existing
+        ? updateLedRule(existing.guid, input, gameGuid, withSounds)
+        : addLedRule(input, gameGuid, withSounds);
     },
     onSuccess: (latest, draft) => {
       form.reset(draft);
       finish(latest);
     },
-    onError: (err: Error) => setError(err.message || t("settings.ledRules.saveFailed")),
+    onError: (err: Error) => setError(err.message || t(`${copyKey}.saveFailed`)),
   });
   const remove = useMutation({
-    mutationFn: () => deleteLedRule(existing?.guid ?? ""),
+    mutationFn: () => deleteLedRule(existing?.guid ?? "", gameGuid, withSounds),
     onSuccess: (latest) => {
       form.reset(values, DISCARD_RESET_OPTIONS);
       finish(latest);
     },
-    onError: (err: Error) => setError(err.message || t("settings.ledRules.saveFailed")),
+    onError: (err: Error) => setError(err.message || t(`${copyKey}.saveFailed`)),
   });
 
   const submit = form.handleSubmit(
@@ -189,7 +213,7 @@ export default function LedRuleScreen() {
         translateFormErrorMessage(
           t,
           (errors.name ?? errors.event ?? errors.rules)?.message ?? stepsErrorMessage(errors),
-        ) ?? t("settings.ledRules.saveFailed"),
+        ) ?? t(`${copyKey}.saveFailed`),
       );
     },
   );
@@ -204,7 +228,7 @@ export default function LedRuleScreen() {
   };
 
   const confirmDelete = () =>
-    Alert.alert(t("settings.ledRules.delete", { name: existing?.name ?? "" }), t("settings.ledRules.deleteConfirm"), [
+    Alert.alert(t("settings.ledRules.delete", { name: existing?.name ?? "" }), t(`${copyKey}.deleteConfirm`), [
       { text: t("settings.ledRules.cancel"), style: "cancel" },
       { text: t("cardDetail.remove"), style: "destructive", onPress: () => remove.mutate() },
     ]);
@@ -217,8 +241,8 @@ export default function LedRuleScreen() {
   return (
     <View collapsable={false} style={{ flex: 1, backgroundColor: colors.background }}>
       <PageHeader
-        title={existing ? t("settings.ledRules.editTitle") : t("settings.ledRules.addTitle")}
-        subtitle={t("settings.ledRules.dialogDescription")}
+        title={existing ? t(`${copyKey}.editTitle`) : t(`${copyKey}.addTitle`)}
+        subtitle={t(`${copyKey}.dialogDescription`)}
       />
       <PinnedActionsLayout
         actionsDirection="row"
@@ -309,10 +333,38 @@ export default function LedRuleScreen() {
               )}
             </SettingsSection>
 
+            {withSounds ? (
+              <SettingsSection
+                title={t("settings.ledRules.unified.sound")}
+                description={t("settings.ledRules.unified.soundDescription")}
+              >
+                <SelectField
+                  label={t("settings.ledRules.unified.sound")}
+                  value={soundLabel}
+                  placeholder={t("settings.ledRules.unified.noSound")}
+                  onPress={() => setSoundOpen(true)}
+                />
+              </SettingsSection>
+            ) : null}
             <SettingsSection
               title={t("settings.ledRules.lightsHeading")}
-              description={t("settings.ledRules.stepsDescription")}
+              description={
+                !withSounds
+                  ? t("settings.ledRules.stepsDescription")
+                  : hasLights
+                    ? t("settings.ledRules.unified.lightsDescription")
+                    : t("settings.ledRules.unified.lightsOff")
+              }
             >
+              {withSounds ? (
+                <SwitchRow
+                  title={t("settings.ledRules.unified.lightsSwitch")}
+                  value={hasLights}
+                  onValueChange={setLights}
+                />
+              ) : null}
+              {hasLights ? (
+              <>
               <LedStripPreview steps={watchedSteps ?? []} selectedStep={shownStep} />
               <Button
                 variant="secondary"
@@ -335,9 +387,11 @@ export default function LedRuleScreen() {
                   {t("settings.ledRules.previewFailed")}
                 </AppText>
               ) : null}
+              </>
+              ) : null}
             </SettingsSection>
 
-            {stepCount > 1 ? (
+            {hasLights && stepCount > 1 ? (
               <LedStepChips
                 steps={watchedSteps ?? []}
                 selectedStep={shownStep}
@@ -346,7 +400,7 @@ export default function LedRuleScreen() {
                 onAdd={addStep}
               />
             ) : null}
-            {stepCount > 1 ? (
+            {hasLights && stepCount > 1 ? (
               <SectionHeader
                 title={t("settings.ledRules.stepTitle", { number: shownStep + 1 })}
                 action={
@@ -358,7 +412,7 @@ export default function LedRuleScreen() {
                 }
               />
             ) : null}
-            {steps.fields[shownStep] ? (
+            {hasLights && steps.fields[shownStep] ? (
               <LedRuleStepEditor
                 key={steps.fields[shownStep].id}
                 control={form.control}
@@ -366,7 +420,7 @@ export default function LedRuleScreen() {
                 ledsError={form.formState.errors.steps?.[shownStep]?.leds?.message}
               />
             ) : null}
-            {stepCount === 1 ? (
+            {hasLights && stepCount === 1 ? (
               <View style={{ gap: SPACING.xs }}>
                 <Button
                   variant="secondary"
@@ -399,6 +453,20 @@ export default function LedRuleScreen() {
         selected={[]}
         onSelect={runStepOption}
         onClose={() => setStepOptionsOpen(false)}
+      />
+      <OptionSheet
+        visible={soundOpen}
+        title={t("settings.ledRules.unified.sound")}
+        options={[
+          { value: "", label: t("settings.ledRules.unified.noSound") },
+          ...clips.map((clip) => ({ value: clip.guid, label: clip.name })),
+        ]}
+        selected={[soundClipGuid ?? ""]}
+        onSelect={(value) => {
+          setSoundOpen(false);
+          form.setValue("soundClipGuid", value || null, { shouldDirty: true, shouldValidate: form.formState.isSubmitted });
+        }}
+        onClose={() => setSoundOpen(false)}
       />
       <OptionSheet
         visible={eventOpen}

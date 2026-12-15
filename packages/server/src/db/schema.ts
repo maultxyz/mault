@@ -1865,6 +1865,9 @@ export const ledRules = pgTable(
     gameId: integer("game_id").references(() => games.id, { onDelete: "cascade" }),
     rules: jsonb("rules"),
     steps: jsonb("steps").notNull().default([]),
+    soundClipId: integer("sound_clip_id").references(() => soundClips.id, {
+      onDelete: "set null",
+    }),
     position: integer("position").notNull().default(0),
     isEnabled: boolean("is_enabled").notNull().default(true),
     orgId: text("org_id").notNull(),

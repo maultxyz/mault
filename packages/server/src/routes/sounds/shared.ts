@@ -9,7 +9,8 @@ import {
 import { and, asc, eq, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 import type { Transaction } from "../../db";
-import { games, soundClips, soundRules } from "../../db/schema";
+import { games, ledRules, soundClips } from "../../db/schema";
+import { ledRuleHasSoundSql } from "../led-rules/shared";
 import type { SoundClipUploadParseResult } from "../../lib/interfaces/sounds";
 import { findGameId, ruleGroupSchema } from "../../lib/rule-groups";
 import { resolveSoundClipUrl } from "../../lib/sound-clips";
@@ -128,30 +129,29 @@ export async function loadSoundRules(
 ): Promise<SoundRule[]> {
   const rows = await tx
     .select({
-      guid: soundRules.guid,
+      guid: ledRules.guid,
       gameGuid: games.guid,
-      name: soundRules.name,
-      position: soundRules.position,
-      isEnabled: soundRules.isEnabled,
-      rules: soundRules.rules,
+      name: ledRules.name,
+      position: ledRules.position,
+      isEnabled: ledRules.isEnabled,
+      rules: ledRules.rules,
       clipGuid: soundClips.guid,
     })
-    .from(soundRules)
-    .innerJoin(games, eq(games.id, soundRules.gameId))
+    .from(ledRules)
+    .innerJoin(games, eq(games.id, ledRules.gameId))
     .leftJoin(
       soundClips,
-      and(
-        eq(soundClips.id, soundRules.clipId),
-        eq(soundClips.isDeleted, false),
-      ),
+      and(eq(soundClips.id, ledRules.soundClipId), eq(soundClips.isDeleted, false)),
     )
     .where(
       and(
-        eq(soundRules.orgId, orgId),
-        eq(soundRules.gameId, gameId),
-        eq(soundRules.isDeleted, false),
+        eq(ledRules.orgId, orgId),
+        eq(ledRules.gameId, gameId),
+        eq(ledRules.trigger, "card"),
+        eq(ledRules.isDeleted, false),
+        ledRuleHasSoundSql,
       ),
     )
-    .orderBy(asc(soundRules.position), asc(soundRules.id));
+    .orderBy(asc(ledRules.position), asc(ledRules.id));
   return rows.map(toSoundRule);
 }

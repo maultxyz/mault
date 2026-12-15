@@ -481,8 +481,8 @@
         "description": "Règles sonores tous jeux confondus. Vérifié uniquement à l'ajout d'une règle."
       },
       "ledRules": {
-        "label": "Règles LED",
-        "description": "Règles LED pour tous les jeux. Vérifié uniquement lors de l'ajout d'une règle."
+        "label": "Règles de lumière",
+        "description": "Règles de lumière pour tous les jeux. Vérifié uniquement lors de l'ajout d'une règle."
       },
       "notificationRules": {
         "label": "Règles de notification",
@@ -547,8 +547,7 @@
       "moduleConfig": "Calibration de module",
       "storageLocation": "Emplacement de stockage",
       "soundClip": "Clip sonore",
-      "ledRule": "Règle LED",
-      "soundRule": "Règle sonore",
+      "ledRule": "Règle de son et de lumière",
       "notificationRule": "Règle de notification",
       "game": "Jeu",
       "announcement": "Annonce",
@@ -1288,6 +1287,18 @@
       "customCsvExports": {
         "name": "Exports CSV personnalisés",
         "description": "Page de paramètres (web sur ordinateur) pour des modèles d'export avec leurs propres colonnes, ordre et en-têtes, listés dans chaque menu d'export CSV de leur jeu (web, web mobile et application mobile). Fonctionnalité de forfait customCsvExports."
+      },
+      "soundAndLightRules": {
+        "name": "Règles de son et de lumière",
+        "description": "Les règles de son et de lumière deviennent une seule liste dans Paramètres > Sons et lumières : chaque règle joue un son, allume le trieur, ou les deux, pour une carte scannée ou un événement du scanner (web, web mobile, app mobile et hôtes Pi). Nécessite aussi les règles LED."
+      },
+      "listSellPrices": {
+        "name": "Prix de vente dans les listes de cartes",
+        "description": "Ajoute une colonne Prix de vente à la vue en liste des collections et à la liste des cartes des emplacements de rangement, pour les organisations Achat et vente (web sur ordinateur). Fonctionnalité de plan businessTools."
+      },
+      "exportSellPrices": {
+        "name": "Prix de vente dans les exports marketplace",
+        "description": "Les exports CSV TCGplayer, TCG Quick Ship, Sort Swift et TCG Powertools indiquent chaque carte à son prix de vente, pour les organisations Achat et vente dont la source de prix utilise la même devise que le format (USD pour TCGplayer, Quick Ship et Sort Swift, EUR pour Powertools). Généré sur le serveur, donc valable sur le web, le web mobile et l’app mobile. Fonctionnalité de plan businessTools."
       }
     }
   },

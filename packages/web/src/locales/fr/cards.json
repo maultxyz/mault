@@ -297,7 +297,8 @@
     "quantity": "Qté",
     "match": "Correspondance",
     "bin": "Bac",
-    "price": "Prix"
+    "price": "Prix",
+    "sellPrice": "Prix de vente"
   },
   "sessionSummaryDialog": {
     "title": "Résumé de la session",

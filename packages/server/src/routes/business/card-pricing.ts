@@ -1,15 +1,18 @@
 import {
   cardCostRequestSchema,
   cardSellPriceRequestSchema,
+  cardSellPricesRequestSchema,
   spreadTotal,
   type CardPricesUpdateResult,
+  type CardSellPrices,
 } from "@magic-vault/shared";
 import { and, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { collectionCards, intakeLots } from "../../db/schema";
 import { logActivity } from "../../lib/activity-log";
 import { scannedCardPriceSql } from "../../lib/card-price-sql";
-import { loadCardPricing, loadSellPriceConfig } from "../../lib/card-pricing";
+import { loadCardPricing, loadCardSellPrices, loadSellPriceConfig } from "../../lib/card-pricing";
+import { isFeatureEnabled } from "../../lib/feature-flags";
 import { recordManualSellPriceChanges } from "../../lib/card-price-changes";
 import { loadEffectiveSellPrices } from "../../lib/reprice";
 import {
@@ -19,7 +22,13 @@ import {
 import { UUID_PATTERN } from "../../lib/constants/validation";
 import { loadOrgPricing } from "../../lib/price-source";
 import { uuidArraySql } from "../../lib/sql-arrays";
-import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
+import {
+  isPlatformStaff,
+  markRequestAsReadOnly,
+  requireAuth,
+  requireOrg,
+  type AppEnv,
+} from "../../middleware/auth";
 import { businessQuery, notFound, pricingCurrency, updateAcquisitionCosts } from "./shared";
 
 export const cardPricingRoute = new Hono<AppEnv>()
@@ -31,6 +40,22 @@ export const cardPricingRoute = new Hono<AppEnv>()
     return businessQuery(c, async (tx, access, audit) => {
       const data = await loadCardPricing(tx, c.get("orgId"), scanId, access.canViewCosts);
       return data ? { success: true, data } : notFound("Card not found.");
+    });
+  })
+  .post("/cards/sell-prices", requireAuth, requireOrg, markRequestAsReadOnly, async (c) => {
+    const orgId = c.get("orgId");
+    if (!isFeatureEnabled("listSellPrices", { orgId, isStaff: await isPlatformStaff(c.get("userId")) })) {
+      return c.json({ success: false, message: "Not found." }, 404);
+    }
+    const parsed = cardSellPricesRequestSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) {
+      return c.json({ success: false, message: "Invalid request." }, 400);
+    }
+    return businessQuery(c, async (tx, access) => {
+      if (access.isLocked) return BUSINESS_UPGRADE_REQUIRED_RESULT;
+      const prices = await loadCardSellPrices(tx, orgId, parsed.data.scanIds);
+      const data: CardSellPrices = { sellPrices: Object.fromEntries(prices) };
+      return { success: true, data };
     });
   })
   .put("/cards/sell-price", requireAuth, requireOrg, async (c) => {

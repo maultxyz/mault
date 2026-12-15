@@ -45,6 +45,7 @@ export interface LedRule {
   event: LedRuleEvent | null;
   rules: BinRuleGroup | null;
   steps: LedRuleStep[];
+  soundClipGuid?: string | null;
 }
 
 export interface LedRuleInput {
@@ -55,6 +56,7 @@ export interface LedRuleInput {
   event: LedRuleEvent | null;
   rules: BinRuleGroup | null;
   steps: LedRuleStep[];
+  soundClipGuid?: string | null;
 }
 
 export interface SorterLedFlash {

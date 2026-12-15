@@ -12,7 +12,6 @@ export const DELETED_ITEM_TYPES = [
   "moduleConfig",
   "storageLocation",
   "soundClip",
-  "soundRule",
   "ledRule",
   "notificationRule",
   "game",

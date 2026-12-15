@@ -833,3 +833,12 @@ export interface SalesChannelSelectProps {
 export interface BusinessSalesChannelMixProps {
   channels: BusinessOverviewSalesChannel[];
 }
+
+export interface ListSellPrices {
+  showsSellPrices: boolean;
+  sellPriceOf: (scanId: string) => number | null | undefined;
+}
+
+export interface ListSellPriceProps {
+  sellPrice: number | null | undefined;
+}

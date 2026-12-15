@@ -83,7 +83,8 @@
       "priceAtScan": "Prix au scan",
       "priceNow": "Prix actuel",
       "purchasePrice": "Coût d'achat",
-      "actions": "Actions"
+      "actions": "Actions",
+      "sellPrice": "Prix de vente"
     },
     "searchPlaceholder": "Rechercher des cartes dans cet emplacement",
     "positionOrder": "Place dans la boîte",

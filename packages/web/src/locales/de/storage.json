@@ -83,7 +83,8 @@
       "priceAtScan": "Preis beim Scan",
       "priceNow": "Aktueller Preis",
       "purchasePrice": "Einkaufspreis",
-      "actions": "Aktionen"
+      "actions": "Aktionen",
+      "sellPrice": "Verkaufspreis"
     },
     "searchPlaceholder": "Karten in diesem Lagerort suchen",
     "positionOrder": "Platz in der Box",

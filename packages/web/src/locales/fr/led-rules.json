@@ -6,13 +6,13 @@
   "sections": {
     "event": {
       "heading": "Événements du scanner",
-      "description": "Allume les LED quand un événement survient pendant le scan.",
+      "description": "Allume le trieur quand un événement survient pendant le scan. Seule la règle la plus haute joue pour chaque événement.",
       "add": "Ajouter une règle d'événement",
       "empty": "Aucune règle d'événement pour l'instant."
     },
     "card": {
       "heading": "Règles de carte",
-      "description": "Allume les LED quand une carte scannée correspond. La première règle qui correspond l'emporte.",
+      "description": "Allume le trieur quand une carte scannée correspond. La première règle qui correspond l'emporte.",
       "add": "Ajouter une règle de carte",
       "empty": "Aucune règle de carte pour l'instant."
     }
@@ -25,18 +25,19 @@
     "enabled": "Activer ou désactiver {{name}}",
     "edit": "Modifier {{name}}",
     "delete": "Supprimer {{name}}",
-    "deleteConfirmTitle": "Supprimer la règle LED ?",
-    "deleteConfirmDescription": "« {{name}} » n'allumera plus les LED.",
-    "loadFailed": "Impossible de charger les règles LED.",
-    "saveFailed": "Impossible d'enregistrer les règles LED.",
-    "saved": "Règles LED enregistrées.",
-    "limitReached_one": "Ton forfait inclut {{count}} règle LED. Change de forfait pour en avoir plus.",
-    "limitReached_other": "Ton forfait inclut {{count}} règles LED. Change de forfait pour en avoir plus.",
-    "upgrade": "Voir les offres"
+    "deleteConfirmTitle": "Supprimer la règle de lumière ?",
+    "deleteConfirmDescription": "« {{name}} » n'allumera plus le trieur.",
+    "loadFailed": "Impossible de charger les règles de lumière.",
+    "saveFailed": "Impossible d'enregistrer les règles de lumière.",
+    "saved": "Règles de lumière enregistrées.",
+    "limitReached_one": "Ton forfait inclut {{count}} règle de lumière. Change de forfait pour en avoir plus.",
+    "limitReached_other": "Ton forfait inclut {{count}} règles de lumière. Change de forfait pour en avoir plus.",
+    "upgrade": "Voir les offres",
+    "shadowed": "Ne jouera pas : une règle au-dessus couvre déjà cet événement."
   },
   "ruleDialog": {
-    "addTitle": "Ajouter une règle LED",
-    "editTitle": "Modifier la règle LED",
+    "addTitle": "Ajouter une règle de lumière",
+    "editTitle": "Modifier la règle de lumière",
     "description": "Choisis quand les lumières réagissent et ce qu'elles affichent.",
     "name": "Nom",
     "event": "Événement",
@@ -48,10 +49,10 @@
     "seconds": "{{value}} s",
     "enabled": "Règle active",
     "previewFailed": "Impossible d'afficher l'aperçu sur le trieur.",
-    "firmwareRequired": "Ton trieur a besoin du firmware {{version}} ou plus récent pour les règles LED.",
+    "firmwareRequired": "Ton trieur a besoin du firmware {{version}} ou plus récent pour les règles de lumière.",
     "cancel": "Annuler",
     "save": "Enregistrer",
-    "saveFailed": "Impossible d'enregistrer cette règle LED.",
+    "saveFailed": "Impossible d'enregistrer cette règle de lumière.",
     "whenHeading": "Quand",
     "lightsHeading": "Lumières"
   },
@@ -132,5 +133,42 @@
     "playOnSorter": "Lire sur le trieur",
     "stepLabel": "Étape {{number}} sur {{count}} : {{description}}",
     "empty": "Aucune lumière"
+  },
+  "unified": {
+    "sections": {
+      "event": {
+        "description": "Joue un son, allume le trieur, ou les deux quand un événement survient pendant le scan. La règle la plus haute avec un son le joue, et la plus haute avec des lumières les affiche."
+      },
+      "card": {
+        "description": "Joue un son, allume le trieur, ou les deux quand une carte triée correspond. La première règle qui correspond avec un son le joue, et la première avec des lumières les affiche."
+      }
+    },
+    "addTitle": "Ajouter une règle de son et de lumière",
+    "editTitle": "Modifier la règle de son et de lumière",
+    "description": "Choisis quand la règle s'applique, puis un son, des lumières, ou les deux.",
+    "sound": "Son",
+    "noSound": "Aucun son",
+    "lightsSwitch": "Allumer le trieur",
+    "plays": "Joue {{clip}}",
+    "clipDeleted": "Le clip sonore a été supprimé",
+    "deleteConfirmTitle": "Supprimer cette règle ?",
+    "deleteConfirmDescription": "« {{name}} » ne jouera plus son son et n'allumera plus le trieur.",
+    "saveFailed": "Impossible d'enregistrer cette règle.",
+    "listSaveFailed": "Impossible d'enregistrer les règles.",
+    "saved": "Règles enregistrées.",
+    "loadFailed": "Impossible de charger les règles.",
+    "soundLimitReached_one": "Ton forfait inclut {{count}} règle avec un son. Change de forfait pour en avoir plus.",
+    "soundLimitReached_other": "Ton forfait inclut {{count}} règles avec un son. Change de forfait pour en avoir plus.",
+    "thenHeading": "Ensuite",
+    "thenDescription": "Joue un son, allume le trieur, ou les deux.",
+    "soundPanel": {
+      "title": "Son",
+      "description": "Joue un clip de ta bibliothèque de sons sur l'appareil qui scanne."
+    },
+    "lightsPanel": {
+      "title": "Lumières",
+      "description": "Affiche des couleurs et des effets sur la bande lumineuse du trieur.",
+      "off": "Active pour allumer le trieur quand cette règle s'applique."
+    }
   }
 }

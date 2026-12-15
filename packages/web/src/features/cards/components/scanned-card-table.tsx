@@ -19,6 +19,9 @@ import { BinLocationDiagram } from "@/features/bins/components/bin-location-diag
 import { ReviewStatusIcon } from "@/features/cards/components/review-status-icon";
 import { StorageLocationBadge } from "@/features/cards/components/storage-location-badge";
 import { MarketplaceListedBadges } from "@/features/cards/components/marketplace-listed-badge";
+import { useListSellPrices } from "@/features/business/api/use-list-sell-prices";
+import { ListSellPrice } from "@/features/business/components/list-sell-price";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useShiftClick } from "@/hooks/use-shift-click";
 import { usePriceSource } from "@/hooks/use-price-source";
 import type { ScannedCardTableProps } from "@/lib/interfaces/cards";
@@ -35,6 +38,7 @@ export function ScannedCardTable({
   rows,
   showQuantity = false,
   showBinLocation = true,
+  stickyHeaderTop,
   onOpen,
   onToggleSelect,
   onTogglePageSelect,
@@ -47,9 +51,13 @@ export function ScannedCardTable({
   const selectedCount = rows.filter((row) => row.isSelected).length;
   const allSelected = rows.length > 0 && selectedCount === rows.length;
   const someSelected = selectedCount > 0 && !allSelected;
+  const isMobile = useIsMobile();
+  const { showsSellPrices, sellPriceOf } = useListSellPrices(
+    isMobile ? [] : rows.map((row) => row.scanId),
+  );
 
   return (
-    <Table>
+    <Table stickyHeaderTop={stickyHeaderTop}>
       <TableHeader>
         <TableRow className="hover:bg-transparent">
           {selectable && (
@@ -86,6 +94,11 @@ export function ScannedCardTable({
           <TableHead className="text-right">
             {t("scannedCardTable.price")}
           </TableHead>
+          {showsSellPrices && (
+            <TableHead className="hidden text-right md:table-cell">
+              {t("scannedCardTable.sellPrice")}
+            </TableHead>
+          )}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -242,6 +255,11 @@ export function ScannedCardTable({
               <TableCell className="text-right text-xs font-medium tabular-nums">
                 {displayPrice != null ? format(displayPrice) : "-"}
               </TableCell>
+              {showsSellPrices && (
+                <TableCell className="hidden text-right text-xs font-medium tabular-nums md:table-cell">
+                  <ListSellPrice sellPrice={sellPriceOf(row.scanId)} />
+                </TableCell>
+              )}
             </TableRow>
           );
         })}

@@ -6,9 +6,9 @@ import {
   notificationRules,
   orgBilling,
   orgDailyScanUsage,
-  soundRules,
   storageLocations,
 } from "../db/schema";
+import { ledRuleHasLightsSql, ledRuleHasSoundSql } from "../routes/led-rules/shared";
 import type { BillingOverview, BillingOverviewRow } from "./interfaces/billing-overview";
 import { todayUtc } from "./scan-usage";
 
@@ -31,10 +31,10 @@ export async function loadBillingOverview(
         WHERE c.org_id = ${orgId} AND c.is_deleted = false)::int AS collection_count,
       (SELECT count(*) FROM ${storageLocations} s
         WHERE s.org_id = ${orgId} AND s.is_deleted = false)::int AS storage_location_count,
-      (SELECT count(*) FROM ${soundRules} r
-        WHERE r.org_id = ${orgId} AND r.is_deleted = false)::int AS sound_rule_count,
-      (SELECT count(*) FROM ${ledRules} r
-        WHERE r.org_id = ${orgId} AND r.is_deleted = false)::int AS led_rule_count,
+      (SELECT count(*) FROM ${ledRules}
+        WHERE ${ledRules.orgId} = ${orgId} AND ${ledRules.isDeleted} = false AND ${ledRuleHasSoundSql})::int AS sound_rule_count,
+      (SELECT count(*) FROM ${ledRules}
+        WHERE ${ledRules.orgId} = ${orgId} AND ${ledRules.isDeleted} = false AND ${ledRuleHasLightsSql})::int AS led_rule_count,
       (SELECT count(*) FROM ${notificationRules} r
         WHERE r.org_id = ${orgId} AND r.is_deleted = false)::int AS notification_rule_count
     FROM (SELECT 1) AS billing_scope

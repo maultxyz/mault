@@ -53,6 +53,7 @@ import {
   withCardTags,
   withRawCardDataForRules,
   type CardTag,
+  type LedRuleEvent,
   scanGiftRevealOf,
   scanPanelAlternatives,
 } from "@magic-vault/shared";
@@ -233,7 +234,7 @@ export function ScannedCardsProvider({
     "emergencyStop",
   );
   const { activeCollection, emptyCollection } = useCollections();
-  const playSoundForCard = useSoundRulePlayer(
+  const soundRulePlayer = useSoundRulePlayer(
     activeCollection?.game?.guid,
     fieldDefinitions,
   );
@@ -473,7 +474,15 @@ export function ScannedCardsProvider({
     () => reportStationAttention(currentStation.id, attention),
     [reportStationAttention, currentStation.id, attention],
   );
-  const { playForEvent: playLedRuleEvent } = ledRulePlayer;
+  const { playForEvent: playLedRuleEventLights } = ledRulePlayer;
+  const { playForEvent: playRuleEventSound } = soundRulePlayer;
+  const playLedRuleEvent = useCallback(
+    (event: LedRuleEvent) => {
+      playLedRuleEventLights(event);
+      playRuleEventSound(event);
+    },
+    [playLedRuleEventLights, playRuleEventSound],
+  );
   useEffect(() => {
     if (!attention) return;
     playLedRuleEvent(attention.kind === "hopperEmpty" ? "hopperEmpty" : "attention");
@@ -1164,7 +1173,7 @@ export function ScannedCardsProvider({
         },
         assign: (decision) => {
           if (decision.action !== "route") return;
-          setTimeout(() => playSoundForCard(decision.ruleCard), 0);
+          setTimeout(() => soundRulePlayer.playForCard(decision.ruleCard), 0);
           ledRulePlayer.playForCard(decision.ruleCard);
           if (decision.autoAssignTarget)
             applyAutoAssign(decision.autoAssignTarget);
@@ -1370,7 +1379,7 @@ export function ScannedCardsProvider({
       trackPendingBinCard,
       settlePendingBinCard,
       forgetPendingBinCard,
-      playSoundForCard,
+      soundRulePlayer,
       setFullBins,
       pauseForCompletePacks,
       saveCard,
@@ -1642,6 +1651,7 @@ export function ScannedCardsProvider({
         route: async (plan) => {
           if (plan.bin && timing) timing.metadata.binNumber = plan.bin.binNumber;
           ledRulePlayer.playForEvent("noMatch");
+          soundRulePlayer.playForEvent("noMatch");
           const routed =
             !plan.bin ||
             (await routeToBin(
@@ -1691,6 +1701,7 @@ export function ScannedCardsProvider({
       forgetPendingBinCard,
       queryClient,
       ledRulePlayer,
+      soundRulePlayer,
     ],
   );
 

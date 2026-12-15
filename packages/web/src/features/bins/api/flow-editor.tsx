@@ -4,13 +4,8 @@ import {
   binFormValuesMatch,
 } from "@/features/bins/lib/bin-drafts";
 import type { FlowEditor } from "@/lib/interfaces/bins";
-import {
-  defaultRuleOperator,
-  emptyRuleValue,
-  withoutEmptyRuleGroups,
-  type BinCondition,
-  type BinRuleGroup,
-} from "@magic-vault/shared";
+import { ruleConditionFor } from "@/lib/rule-groups";
+import { withoutEmptyRuleGroups, type BinRuleGroup } from "@magic-vault/shared";
 import { createContext, useContext, useState, type ReactNode } from "react";
 
 const FlowEditorContext = createContext<FlowEditor | null>(null);
@@ -36,13 +31,7 @@ export function FlowEditorProvider({ children }: { children: ReactNode }) {
     });
 
   const createCondition: FlowEditor["createCondition"] = (fieldMeta) => {
-    const operator = defaultRuleOperator(fieldMeta);
-    const condition: BinCondition = {
-      id: crypto.randomUUID(),
-      field: fieldMeta.field,
-      operator,
-      value: emptyRuleValue(fieldMeta, operator),
-    };
+    const condition = ruleConditionFor(fieldMeta);
     setOpenConditionId(condition.id);
     return condition;
   };

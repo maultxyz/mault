@@ -48,6 +48,11 @@ export function purchasePrice(card: PlayingCardWithDistance, isFoil: boolean) {
   return price != null ? price.toFixed(2) : "";
 }
 
+export function listingPriceOr(entry: GroupedEntry, ctx: ExportContext, fallback: string): string {
+  const listingPrice = ctx.listingPricesByEntryKey?.[exportEntryKey(entry)];
+  return listingPrice != null ? listingPrice.toFixed(2) : fallback;
+}
+
 export function storageStackLabel(
   location: CardStorageLocation | undefined,
 ): string {

@@ -835,6 +835,10 @@ export interface CardPricesUpdateResult {
   updated: number;
 }
 
+export interface CardSellPrices {
+  sellPrices: Record<string, number | null>;
+}
+
 export interface BuyPerformance {
   currency: string;
   paidTotal: number | null;

@@ -1219,10 +1219,14 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
     );
   };
 
-  const renderCardList = (entries: GroupedScannedCard[]) => (
-    <div className="overflow-hidden rounded-card bg-card">
+  const renderCardList = (
+    entries: GroupedScannedCard[],
+    stickyHeaderTop?: string,
+  ) => (
+    <div className="rounded-card bg-card">
       <ScannedCardTable
         rows={entries.map(toCardTableRow)}
+        stickyHeaderTop={stickyHeaderTop}
         showQuantity={groupDuplicates && !scanTimelineGrouping}
         onOpen={(row) => setOpenScanId(row.scanId)}
         onToggleSelect={(row, options) => handleSelect(row.scanId, options)}
@@ -1375,7 +1379,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
               onPageIntent={prefetchCardPage}
             />
             {viewMode === "list" ? (
-              renderCardList(pagedCards)
+              renderCardList(pagedCards, `${toolbarHeight}px`)
             ) : (
               <div className={CARD_GRID_DENSITY_CLASS[density]}>
                 {visiblePendingScanCards.map((pendingScanCard) => (

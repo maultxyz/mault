@@ -297,7 +297,8 @@
     "quantity": "Qty",
     "match": "Match",
     "bin": "Bin",
-    "price": "Price"
+    "price": "Price",
+    "sellPrice": "Sell price"
   },
   "sessionSummaryDialog": {
     "title": "Session Summary",

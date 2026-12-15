@@ -65,5 +65,7 @@
     "cancel": "Cancel",
     "save": "Save",
     "saveFailed": "Couldn't save the sound rule."
-  }
+  },
+  "subtitleUnified": "Card rules apply to {{game}}, the game of your active collection. Scanner event rules apply to every game.",
+  "subtitleUnifiedNoGame": "Scanner event rules apply to every game. Pick a collection with a game to add card rules."
 }

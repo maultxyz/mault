@@ -297,7 +297,8 @@
     "quantity": "Anz.",
     "match": "Treffer",
     "bin": "Fach",
-    "price": "Preis"
+    "price": "Preis",
+    "sellPrice": "Verkaufspreis"
   },
   "sessionSummaryDialog": {
     "title": "Sitzungsübersicht",

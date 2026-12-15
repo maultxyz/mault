@@ -1,4 +1,6 @@
 import { useOrg } from "@/features/companies/api/use-organization";
+import { ledRulesQueryOptions } from "@/features/led-rules/api/led-rules";
+import { useSoundAndLightRulesEnabled } from "@/features/led-rules/api/use-sound-and-light-rules-enabled";
 import {
   soundClipsQueryOptions,
   soundRulesQueryOptions,
@@ -9,8 +11,10 @@ import {
 } from "@/features/sounds/lib/sound-playback";
 import { useSecondaryRequestsEnabled } from "@/lib/initial-load-context";
 import {
+  selectEventRuleSound,
   selectScanSound,
   type FieldMeta,
+  type LedRuleEvent,
   type PlayingCard,
 } from "@magic-vault/shared";
 import { useQuery } from "@tanstack/react-query";
@@ -22,18 +26,26 @@ export function useSoundRulePlayer(
 ) {
   const { activeOrg } = useOrg();
   const areSecondaryRequestsEnabled = useSecondaryRequestsEnabled();
+  const hasEventSounds = useSoundAndLightRulesEnabled();
   const { data: rules = [] } = useQuery({
     ...soundRulesQueryOptions(activeOrg?.id, gameGuid),
     enabled: !!activeOrg?.id && !!gameGuid && areSecondaryRequestsEnabled,
   });
+  const { data: eventRules = [] } = useQuery({
+    ...ledRulesQueryOptions(activeOrg?.id, gameGuid, true),
+    enabled: !!activeOrg?.id && hasEventSounds && areSecondaryRequestsEnabled,
+  });
   const clipGuidsUsedByEnabledRules = useMemo(
     () =>
-      new Set(
-        rules
+      new Set([
+        ...rules
           .filter((rule) => rule.isEnabled && rule.clipGuid)
           .map((rule) => rule.clipGuid!),
-      ),
-    [rules],
+        ...(hasEventSounds ? eventRules : [])
+          .filter((rule) => rule.isEnabled && rule.trigger === "event" && rule.soundClipGuid)
+          .map((rule) => rule.soundClipGuid!),
+      ]),
+    [rules, eventRules, hasEventSounds],
   );
   const { data: clips = [] } = useQuery({
     ...soundClipsQueryOptions(activeOrg?.id),
@@ -57,15 +69,30 @@ export function useSoundRulePlayer(
     audioByClipRef.current = next;
   }, [clips, clipGuidsUsedByEnabledRules]);
 
-  const latestRef = useRef({ rules, fieldDefinitions });
-  latestRef.current = { rules, fieldDefinitions };
+  const latestRef = useRef({ rules, eventRules, hasEventSounds, fieldDefinitions });
+  latestRef.current = { rules, eventRules, hasEventSounds, fieldDefinitions };
 
-  return useCallback((card: PlayingCard) => {
+  const playClip = useCallback((clipGuid: string | null) => {
     if (isSoundPlaying()) return;
-    const { rules: currentRules, fieldDefinitions: fields } =
-      latestRef.current;
-    const clipGuid = selectScanSound(card, currentRules, fields);
     const audio = clipGuid ? audioByClipRef.current.get(clipGuid) : undefined;
     if (audio) playSoundExclusively(audio);
   }, []);
+
+  const playForCard = useCallback(
+    (card: PlayingCard) => {
+      const { rules: currentRules, fieldDefinitions: fields } = latestRef.current;
+      playClip(selectScanSound(card, currentRules, fields));
+    },
+    [playClip],
+  );
+
+  const playForEvent = useCallback(
+    (event: LedRuleEvent) => {
+      const latest = latestRef.current;
+      if (latest.hasEventSounds) playClip(selectEventRuleSound(event, latest.eventRules));
+    },
+    [playClip],
+  );
+
+  return useMemo(() => ({ playForCard, playForEvent }), [playForCard, playForEvent]);
 }

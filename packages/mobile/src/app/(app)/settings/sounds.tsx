@@ -58,6 +58,12 @@ export default function SoundsSettingsScreen() {
   const { data: totalRules = 0 } = useQuery(soundRuleCountQueryOptions(orgId));
   const rules = useMemo(() => rulesQuery.data ?? [], [rulesQuery.data]);
   const lights = useLedRulesSettings();
+  const showsSoundRules = !!gameGuid && !lights.withSounds;
+  const subtitleKeys = lights.withSounds
+    ? { withGame: "settings.sounds.subtitleUnified", noGame: "settings.sounds.subtitleUnifiedNoGame" }
+    : lights.isEnabled
+      ? { withGame: "settings.sounds.subtitleWithLights", noGame: "settings.sounds.subtitleWithLightsNoGame" }
+      : { withGame: "settings.sounds.subtitle", noGame: "settings.sounds.subtitleNoGame" };
   const isSoundsLoadError = (clips.isError && !clips.data) || (rulesQuery.isError && !rulesQuery.data);
   const isLoadError = isSoundsLoadError || lights.isLoadError;
   const ruleLimit = billing?.maxSoundRules ?? null;
@@ -111,6 +117,7 @@ export default function SoundsSettingsScreen() {
     onSettled: () => {
       refreshClips();
       void queryClient.invalidateQueries({ queryKey: ["sound-rules", orgId] });
+      void queryClient.invalidateQueries({ queryKey: ["led-rules", orgId] });
     },
   });
 
@@ -260,12 +267,12 @@ export default function SoundsSettingsScreen() {
     >
       <AppText size="sm" tone="secondary">
         {collection?.game
-          ? t(lights.isEnabled ? "settings.sounds.subtitleWithLights" : "settings.sounds.subtitle", { game: collection.game.name })
-          : t(lights.isEnabled ? "settings.sounds.subtitleWithLightsNoGame" : "settings.sounds.subtitleNoGame")}
+          ? t(subtitleKeys.withGame, { game: collection.game.name })
+          : t(subtitleKeys.noGame)}
       </AppText>
       {message ? <Callout tone={message.tone} title={message.text} /> : null}
 
-      {gameGuid ? (
+      {showsSoundRules ? (
         <>
           <SettingsSection title={t("settings.sounds.rules.heading")} description={t("settings.sounds.rules.description")}>
             {atRuleLimit && ruleLimit !== null ? (

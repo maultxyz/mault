@@ -11,10 +11,11 @@ import {
   reorderLedRules,
   updateLedRule,
 } from "@/features/led-rules/api/led-rules";
-import { useLedRulesEnabled } from "@/features/led-rules/api/use-led-rules-enabled";
+import { useLedRulesEnabled, useSoundAndLightRulesEnabled } from "@/features/led-rules/api/use-led-rules-enabled";
 import { moveLedRuleWithinTrigger, orderLedRules, toLedRulesDraft } from "@/features/led-rules/lib/led-rules-draft";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { useRulesData } from "@/features/rules/api/use-rules-data";
+import { soundClipsQueryOptions, soundRuleCountQueryOptions } from "@/features/sounds/api/sounds";
 import { useActiveOrg } from "@/hooks/use-org";
 import { DISCARD_RESET_OPTIONS } from "@/lib/constants/forms";
 import type { SettingsMessage } from "@/lib/interfaces/settings";
@@ -25,13 +26,20 @@ export function useLedRulesSettings() {
   const org = useActiveOrg();
   const orgId = org?.id ?? null;
   const isEnabled = useLedRulesEnabled();
-  const { collection, gameGuid } = useRulesData();
-  const rulesOptions = ledRulesQueryOptions(orgId, gameGuid, isEnabled);
+  const withSounds = useSoundAndLightRulesEnabled();
+  const { collection, gameGuid, fieldDefinitions } = useRulesData();
+  const rulesOptions = ledRulesQueryOptions(orgId, gameGuid, isEnabled, withSounds);
   const rulesQuery = useQuery(rulesOptions);
   const rules = useMemo(() => rulesQuery.data ?? [], [rulesQuery.data]);
   const billing = useQuery(billingQueryOptions(orgId)).data;
+  const clips = useQuery({ ...soundClipsQueryOptions(orgId), enabled: !!orgId && withSounds }).data ?? [];
+  const soundRuleCount = useQuery({ ...soundRuleCountQueryOptions(orgId), enabled: !!orgId && withSounds }).data ?? 0;
   const ruleLimit = billing?.maxLedRules ?? null;
-  const atRuleLimit = ruleLimit !== null && (billing?.ledRuleCount ?? 0) >= ruleLimit;
+  const atLightRuleLimit = ruleLimit !== null && (billing?.ledRuleCount ?? 0) >= ruleLimit;
+  const soundRuleLimit = withSounds ? (billing?.maxSoundRules ?? null) : null;
+  const atSoundRuleLimit = soundRuleLimit !== null && soundRuleCount >= soundRuleLimit;
+  const atRuleLimit = withSounds ? atLightRuleLimit && atSoundRuleLimit : atLightRuleLimit;
+  const copyKey = withSounds ? "settings.ledRules.unified" : "settings.ledRules";
   const isLoadError = isEnabled && rulesQuery.isError && !rulesQuery.data;
   const [message, setMessage] = useState<SettingsMessage | null>(null);
   const [saveError, setSaveError] = useState(false);
@@ -46,10 +54,17 @@ export function useLedRulesSettings() {
   const enabled = useWatch({ control: form.control, name: "enabled" });
   const orderedRules = useMemo(() => orderLedRules(rules, order ?? []), [rules, order]);
 
+  const storeRules = (latest: LedRule[]) => {
+    void queryClient.invalidateQueries({ queryKey: ["led-rules", orgId], refetchType: "none" });
+    void queryClient.invalidateQueries({ queryKey: ["sound-rules", orgId] });
+    void queryClient.invalidateQueries({ queryKey: billingQueryOptions(orgId).queryKey });
+    queryClient.setQueryData(rulesOptions.queryKey, latest);
+  };
+
   const removeRule = useMutation({
-    mutationFn: deleteLedRule,
-    onSuccess: (latest) => queryClient.setQueryData(rulesOptions.queryKey, latest),
-    onError: () => setMessage({ tone: "destructive", text: t("settings.ledRules.saveFailed") }),
+    mutationFn: (guid: string) => deleteLedRule(guid, gameGuid, withSounds),
+    onSuccess: storeRules,
+    onError: () => setMessage({ tone: "destructive", text: t(`${copyKey}.saveFailed`) }),
   });
 
   const submit = async (draft: LedRulesDraftFormValues) => {
@@ -59,19 +74,19 @@ export function useLedRulesSettings() {
       for (const rule of rules) {
         const next = draft.enabled[rule.guid];
         if (next === undefined || next === rule.isEnabled) continue;
-        latest = await updateLedRule(rule.guid, ledRuleInputOf(rule, next));
+        latest = await updateLedRule(rule.guid, ledRuleInputOf(rule, next), gameGuid, withSounds);
       }
       const nextOrder = orderLedRules(rules, draft.order).map((rule) => rule.guid);
       if (nextOrder.some((guid, index) => guid !== rules[index]?.guid)) {
-        latest = await reorderLedRules(gameGuid, nextOrder);
+        latest = await reorderLedRules(gameGuid, nextOrder, withSounds);
       }
       if (latest) {
-        queryClient.setQueryData(rulesOptions.queryKey, latest);
+        storeRules(latest);
         form.reset(toLedRulesDraft(latest));
       } else {
         form.reset(draft);
       }
-      setMessage({ tone: "success", text: t("settings.ledRules.saved") });
+      setMessage({ tone: "success", text: t(withSounds ? "settings.ledRules.unified.saved" : "settings.ledRules.saved") });
     } catch {
       setSaveError(true);
       void queryClient.invalidateQueries({ queryKey: ["led-rules", orgId] });
@@ -80,12 +95,18 @@ export function useLedRulesSettings() {
 
   return {
     isEnabled,
+    withSounds,
+    clips,
+    fieldDefinitions,
     collection,
     gameGuid,
     rulesQuery,
     orderedRules,
     ruleLimit,
     atRuleLimit,
+    atLightRuleLimit,
+    soundRuleLimit,
+    atSoundRuleLimit,
     isLoadError,
     message,
     saveError,

@@ -481,8 +481,8 @@
         "description": "Soundregeln über alle Spiele. Wird nur beim Hinzufügen geprüft."
       },
       "ledRules": {
-        "label": "LED-Regeln",
-        "description": "LED-Regeln über alle Spiele. Wird nur beim Hinzufügen einer Regel geprüft."
+        "label": "Lichtregeln",
+        "description": "Lichtregeln über alle Spiele. Wird nur beim Hinzufügen einer Regel geprüft."
       },
       "notificationRules": {
         "label": "Benachrichtigungsregeln",
@@ -547,8 +547,7 @@
       "moduleConfig": "Modulkalibrierung",
       "storageLocation": "Lagerort",
       "soundClip": "Soundclip",
-      "ledRule": "LED-Regel",
-      "soundRule": "Sound-Regel",
+      "ledRule": "Sound- und Lichtregel",
       "notificationRule": "Benachrichtigungsregel",
       "game": "Spiel",
       "announcement": "Ankündigung",
@@ -1288,6 +1287,18 @@
       "customCsvExports": {
         "name": "Eigene CSV-Exporte",
         "description": "Einstellungsseite (Desktop-Web) für Exportvorlagen mit eigenen Spalten, Reihenfolge und Überschriften, die in jedem CSV-Exportmenü ihres Spiels erscheinen (Web, mobiles Web und mobile App). Tarif-Funktion customCsvExports."
+      },
+      "soundAndLightRules": {
+        "name": "Sound- und Lichtregeln",
+        "description": "Sound-Regeln und Lichtregeln werden in Einstellungen > Sounds und Licht zu einer Liste: Jede Regel spielt einen Sound ab, lässt den Sortierer leuchten oder beides, für eine gescannte Karte oder ein Scanner-Ereignis (Web, mobiles Web, mobile App und Pi-Hosts). Braucht auch LED-Regeln."
+      },
+      "listSellPrices": {
+        "name": "Verkaufspreise in Kartenlisten",
+        "description": "Fügt der Listenansicht von Sammlungen und der Kartenliste von Lagerorten eine Spalte Verkaufspreis hinzu, für Organisationen mit Kaufen und Verkaufen (Desktop-Web). Planfunktion businessTools."
+      },
+      "exportSellPrices": {
+        "name": "Verkaufspreise in Marktplatz-Exporten",
+        "description": "CSV-Exporte für TCGplayer, TCG Quick Ship, Sort Swift und TCG Powertools führen jede Karte zu ihrem Verkaufspreis, für Organisationen mit Kaufen und Verkaufen, deren Preisquelle dieselbe Währung wie das Format nutzt (USD für TCGplayer, Quick Ship und Sort Swift, EUR für Powertools). Wird auf dem Server erstellt, gilt also für Web, mobiles Web und die mobile App. Planfunktion businessTools."
       }
     }
   },

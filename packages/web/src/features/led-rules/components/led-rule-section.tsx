@@ -11,15 +11,19 @@ import {
   IconArrowDown,
   IconArrowUp,
   IconBulb,
+  IconMusic,
   IconPencil,
   IconPlus,
   IconTrash,
 } from "@tabler/icons-react";
+import { isEventLedRuleShadowed, type LedRule } from "@magic-vault/shared";
 import { useTranslation } from "react-i18next";
 
 export function LedRuleSection({
   trigger,
   rules,
+  withSounds,
+  clips,
   isLoading,
   isLocked,
   canAdd,
@@ -31,11 +35,17 @@ export function LedRuleSection({
   onDelete,
 }: LedRuleSectionProps) {
   const { t } = useTranslation("led-rules");
+  const sectionKey = withSounds ? `unified.sections.${trigger}` : `sections.${trigger}`;
+  const soundText = (rule: LedRule) => {
+    if (!withSounds || (rule.steps.length > 0 && !rule.soundClipGuid)) return null;
+    const clip = clips.find((candidate) => candidate.guid === rule.soundClipGuid);
+    return clip ? t("unified.plays", { clip: clip.name }) : t("unified.clipDeleted");
+  };
 
   return (
     <SettingsSection
       heading={t(`sections.${trigger}.heading`)}
-      description={t(`sections.${trigger}.description`)}
+      description={t(`${sectionKey}.description`)}
       action={
         <Button onClick={onAdd} disabled={!canAdd}>
           <IconPlus />
@@ -74,6 +84,12 @@ export function LedRuleSection({
             </ButtonGroup>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{rule.name}</p>
+              {soundText(rule) && (
+                <p className="flex min-w-0 items-center gap-1.5 text-sm text-foreground/70">
+                  <IconMusic aria-hidden className="size-4 shrink-0" />
+                  <span className="truncate">{soundText(rule)}</span>
+                </p>
+              )}
               <LedRuleStepsSummary steps={rule.steps} />
               {rule.trigger === "event" && rule.event ? (
                 <p className="truncate text-xs text-foreground/70">
@@ -81,6 +97,9 @@ export function LedRuleSection({
                 </p>
               ) : (
                 rule.rules && <RuleSummary rules={rule.rules} />
+              )}
+              {isEventLedRuleShadowed(rule, rules, isEnabled) && (
+                <p className="text-xs text-foreground/70">{t("rules.shadowed")}</p>
               )}
             </div>
             <Switch

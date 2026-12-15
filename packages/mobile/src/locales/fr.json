@@ -3215,7 +3215,7 @@
           "membersPerOrg": "Membres par organisation",
           "connectedSorters": "Trieuses connectées en même temps",
           "soundRules": "Règles sonores",
-          "ledRules": "Règles LED",
+          "ledRules": "Règles de lumière",
           "notificationRules": "Règles de notification Discord",
           "collections": "Collections",
           "chaosSort": "Tri chaos",
@@ -3465,8 +3465,8 @@
       "title": "Sons",
       "subtitle": "Joue un son quand une carte {{game}} en cours de tri correspond à une règle.",
       "subtitleNoGame": "Joue un son quand une carte en cours de tri correspond à une règle. Choisis une collection avec un jeu pour ajouter des règles.",
-      "subtitleWithLights": "Les règles de son et les règles de carte pour les LED s'appliquent à {{game}}, le jeu de ta collection active. Les règles d'événement pour les LED s'appliquent à tous les jeux.",
-      "subtitleWithLightsNoGame": "Les règles d'événement pour les LED s'appliquent à tous les jeux. Choisis une collection avec un jeu pour ajouter des règles de son et de carte.",
+      "subtitleWithLights": "Les règles de son et les règles de lumière pour les cartes s'appliquent à {{game}}, le jeu de ta collection active. Les règles de lumière pour les événements s'appliquent à tous les jeux.",
+      "subtitleWithLightsNoGame": "Les règles de lumière pour les événements s'appliquent à tous les jeux. Choisis une collection avec un jeu pour ajouter des règles de son et de carte.",
       "library": {
         "heading": "Clips sonores",
         "description": "Importe des clips courts (MP3, WAV, OGG, WebM, M4A ou AAC, 1 Mo maximum) à utiliser dans tes règles.",
@@ -3525,17 +3525,19 @@
         "cancel": "Annuler",
         "save": "Enregistrer",
         "saveFailed": "Impossible d'enregistrer la règle sonore."
-      }
+      },
+      "subtitleUnified": "Les règles de carte s'appliquent à {{game}}, le jeu de ta collection active. Les règles d'événement du scanner s'appliquent à tous les jeux.",
+      "subtitleUnifiedNoGame": "Les règles d'événement du scanner s'appliquent à tous les jeux. Choisis une collection avec un jeu pour ajouter des règles de carte."
     },
     "ledRules": {
       "unavailable": "Les règles de lumière ne sont pas encore disponibles pour ton organisation.",
       "firmwareRequired": "Les règles de lumière nécessitent le firmware {{version}} ou plus récent sur le trieur.",
       "eventsHeading": "Événements du scanner",
-      "eventsDescription": "Fais clignoter les lumières quand le scanner a besoin de toi ou ne peut pas placer une carte.",
+      "eventsDescription": "Fais clignoter les lumières quand le scanner a besoin de toi ou ne peut pas placer une carte. Seule la règle la plus haute joue pour chaque événement.",
       "eventsEmpty": "Aucune règle d'événement",
       "addEvent": "Ajouter une règle d'événement",
       "cardsHeading": "Règles de cartes",
-      "cardsDescription": "Fais clignoter les lumières quand une carte {{game}} scannée remplit les conditions.",
+      "cardsDescription": "Fais clignoter les lumières quand une carte {{game}} scannée remplit les conditions. La première règle qui correspond l'emporte.",
       "cardsNoGame": "Choisis une collection avec un jeu pour ajouter des règles de cartes.",
       "cardsEmpty": "Aucune règle de carte",
       "addCard": "Ajouter une règle de carte",
@@ -3602,8 +3604,8 @@
       "save": "Enregistrer la règle",
       "previewOffline": "Connecte un trieur pour la voir aussi dessus.",
       "previewFailed": "Le trieur n'a pas joué l'aperçu. Vérifie qu'il est connecté et inactif.",
-      "limitReached_one": "Ton forfait inclut {{count}} règle LED. Les forfaits supérieurs en incluent plus.",
-      "limitReached_other": "Ton forfait inclut {{count}} règles LED. Les forfaits supérieurs en incluent plus.",
+      "limitReached_one": "Ton forfait inclut {{count}} règle de lumière. Les forfaits supérieurs en incluent plus.",
+      "limitReached_other": "Ton forfait inclut {{count}} règles de lumière. Les forfaits supérieurs en incluent plus.",
       "stepsDescription": "Les étapes s'enchaînent dans l'ordre, puis les lumières reviennent à la normale.",
       "stepTitle": "Étape {{number}}",
       "ledLabel": "LED {{led}}",
@@ -3637,7 +3639,28 @@
       "stepChip": "Étape {{number}}, {{seconds}}",
       "stepOptions": "Options de l'étape {{number}}",
       "moveStepEarlier": "Avancer",
-      "moveStepLater": "Reculer"
+      "moveStepLater": "Reculer",
+      "shadowed": "Ne jouera pas : une règle au-dessus couvre déjà cet événement.",
+      "unified": {
+        "eventsDescription": "Joue un son, fais clignoter les lumières, ou les deux quand le scanner a besoin de toi ou ne peut pas placer une carte. La règle la plus haute avec un son le joue, et la plus haute avec des lumières les affiche.",
+        "cardsDescription": "Joue un son, fais clignoter les lumières, ou les deux quand une carte {{game}} triée correspond. La première règle qui correspond avec un son le joue, et la première avec des lumières les affiche.",
+        "addTitle": "Ajouter une règle de son et de lumière",
+        "editTitle": "Modifier la règle de son et de lumière",
+        "dialogDescription": "Choisis quand la règle s'applique, puis un son, des lumières, ou les deux.",
+        "sound": "Son",
+        "noSound": "Aucun son",
+        "lightsSwitch": "Faire clignoter les lumières",
+        "plays": "Joue {{clip}}",
+        "clipDeleted": "Le clip sonore a été supprimé",
+        "deleteConfirm": "Cette règle ne jouera plus son son et n'allumera plus les lumières du trieur.",
+        "saveFailed": "Impossible d'enregistrer les règles.",
+        "saved": "Règles enregistrées.",
+        "soundLimitReached_one": "Ton forfait inclut {{count}} règle avec un son. Les forfaits supérieurs en incluent davantage.",
+        "soundLimitReached_other": "Ton forfait inclut {{count}} règles avec un son. Les forfaits supérieurs en incluent davantage.",
+        "soundDescription": "Joue un clip de ta bibliothèque de sons sur l'appareil qui scanne.",
+        "lightsDescription": "Affiche des couleurs et des effets sur la bande lumineuse du trieur.",
+        "lightsOff": "Active pour allumer le trieur quand cette règle s'applique."
+      }
     },
     "business": {
       "description": "Choisissez ce que les membres peuvent voir et faire.",
@@ -4582,7 +4605,8 @@
     "piPairingCodeInvalid": "Saisissez le code à 8 caractères affiché par le Pi.",
     "pricingInputsRequired": "Choisissez un prix de départ.",
     "rangeInvalid": "Cette valeur doit être au moins égale à la valeur basse.",
-    "salesChannelRequired": "Choisis où cette commande a été vendue."
+    "salesChannelRequired": "Choisis où cette commande a été vendue.",
+    "ruleOutputRequired": "Choisis un son ou allume les lumières."
   },
   "cardTags": {
     "title": "Étiquettes",
@@ -4834,8 +4858,7 @@
         "moduleConfig": "Calibration de module",
         "storageLocation": "Emplacement de stockage",
         "soundClip": "Clip sonore",
-        "ledRule": "Règle LED",
-        "soundRule": "Règle sonore",
+        "ledRule": "Règle de son et de lumière",
         "notificationRule": "Règle de notification",
         "game": "Jeu",
         "announcement": "Annonce",
@@ -4963,8 +4986,8 @@
           "description": "Règles sonores tous jeux confondus. Vérifié uniquement à l'ajout d'une règle."
         },
         "ledRules": {
-          "label": "Règles LED",
-          "description": "Règles LED pour tous les jeux. Vérifié uniquement lors de l'ajout d'une règle."
+          "label": "Règles de lumière",
+          "description": "Règles de lumière pour tous les jeux. Vérifié uniquement lors de l'ajout d'une règle."
         },
         "notificationRules": {
           "label": "Règles de notification",
