@@ -7,6 +7,7 @@ import {
   IconCpu,
   IconCreditCard,
   IconCurrencyDollar,
+  IconFileExport,
   IconListSearch,
   IconPlug,
   IconScan,
@@ -35,6 +36,7 @@ export const SETTINGS_PATHS = {
   members: "/app/settings/members",
   "public-page": "/app/settings/public-page",
   sorter: "/app/settings/sorter",
+  exports: "/app/settings/exports",
 } as const;
 
 export const SETTINGS_SECTION_GROUPS = [
@@ -99,6 +101,14 @@ export const SETTINGS_SECTIONS = [
     group: "connections",
   },
   { path: "integrations", icon: IconPlug, labelKey: "sections.integrations", group: "connections" },
+  {
+    path: "exports",
+    icon: IconFileExport,
+    labelKey: "sections.exports",
+    group: "connections",
+    featureFlag: "customCsvExports",
+    desktopOnly: true,
+  },
 ] as const;
 
 export const REGROUPED_SETTINGS_SECTIONS = [
@@ -196,6 +206,15 @@ export const REGROUPED_SETTINGS_SECTIONS = [
     labelKey: "sections.integrations",
     introKey: "sectionIntros.integrations",
     group: "connections",
+  },
+  {
+    path: "exports",
+    icon: IconFileExport,
+    labelKey: "sections.exports",
+    introKey: "sectionIntros.exports",
+    group: "connections",
+    featureFlag: "customCsvExports",
+    desktopOnly: true,
   },
 ] as const;
 

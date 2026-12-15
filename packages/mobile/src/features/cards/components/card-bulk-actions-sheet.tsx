@@ -7,10 +7,12 @@ import { ListRow } from "@/components/ui/list-row";
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { Sheet } from "@/components/ui/sheet";
 import { useCardBulkActions } from "@/features/cards/api/use-card-bulk-actions";
+import { ExportFormatGroups } from "@/features/cards/components/export-format-groups";
 import { useManapoolActions } from "@/features/integrations/api/use-manapool-actions";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { storageLocationsQueryOptions } from "@/features/storage/api/storage";
 import { useActiveOrgId } from "@/hooks/use-org";
+import { SPACING } from "@/lib/constants/theme";
 import type { CardBulkActionsPicker, CardBulkActionsSheetProps } from "@/lib/interfaces/cards";
 
 export function CardBulkActionsSheet({
@@ -127,17 +129,17 @@ export function CardBulkActionsSheet({
           />
         </ListGroup>
       </Sheet>
-      <OptionSheet
+      <Sheet
         visible={picker === "export"}
-        title={t("export.button")}
-        options={bulk.exportAdapters.map((adapter) => ({ value: adapter.key, label: adapter.label }))}
-        selected={[]}
-        onSelect={(key) => {
-          const adapter = bulk.exportAdapters.find((candidate) => candidate.key === key);
-          if (adapter) choose(() => bulk.exportCsv(adapter));
-        }}
         onClose={() => setPicker(null)}
-      />
+        title={t("export.button")}
+        contentContainerStyle={{ gap: SPACING.md }}
+      >
+        <ExportFormatGroups
+          adapters={bulk.exportAdapters}
+          onExport={(adapter) => choose(() => bulk.exportCsv(adapter))}
+        />
+      </Sheet>
       <OptionSheet
         visible={picker === "foil"}
         title={t("cardDetail.foil")}

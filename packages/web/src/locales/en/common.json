@@ -1242,5 +1242,9 @@
     "alertMessage_one": "{{count}} listed card needs a new price. Send the new prices to keep your listings current.",
     "alertMessage_other": "{{count}} listed cards need a new price. Send the new prices to keep your listings current.",
     "alertAction": "Review prices"
+  },
+  "exportFormats": {
+    "builtIn": "Built in",
+    "custom": "Custom"
   }
 }

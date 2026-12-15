@@ -32,6 +32,7 @@ function settings({
       reviewAutoCheck: false,
       longShareLinks: false,
       fullResolutionScanPhotos: false,
+      customCsvExports: false,
     },
     limits: {
       dailyScans: null,

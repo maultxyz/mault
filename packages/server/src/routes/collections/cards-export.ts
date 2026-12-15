@@ -1,7 +1,11 @@
-import { collectionCsvExportRequestSchema } from "@magic-vault/shared";
+import { collectionCsvExportRequestSchema, customExportTemplateGuid } from "@magic-vault/shared";
 import { Hono } from "hono";
 import { authQuery } from "../../db";
 import { buildCardExport, csvResponse } from "../../lib/card-export";
+import {
+  isCsvExportTemplatesEnabledFor,
+  loadCsvExportTemplateForFormat,
+} from "../../lib/csv-export-templates";
 import { FULL_CARD_LIST_QUEUE_FULL_MESSAGE } from "../../lib/constants/org-request-queues";
 import { cardExportQueue } from "../../lib/org-request-queue";
 import { loadOrgPricing } from "../../lib/price-source";
@@ -29,8 +33,12 @@ export const exportCollectionCardsRoute = new Hono<AppEnv>()
     if (!input.success) {
       return c.json({ success: false, message: "Invalid export request." }, 400);
     }
+    const isCustomFormat = customExportTemplateGuid(input.data.format) !== null;
     const isStaff =
-      input.data.format === TCGPLAYER_EXPORT_FORMAT && (await isPlatformStaff(c.get("userId")));
+      (input.data.format === TCGPLAYER_EXPORT_FORMAT || isCustomFormat) &&
+      (await isPlatformStaff(c.get("userId")));
+    const loadsCustomTemplate =
+      isCustomFormat && isCsvExportTemplatesEnabledFor(c.get("orgId"), isStaff);
     const queuedExport = cardExportQueue.tryRun(c.get("orgId"), async () => {
       const loaded = await authQuery(c.get("jwtClaims"), async (tx) => {
         const collection = await findCardsCollection(
@@ -39,6 +47,9 @@ export const exportCollectionCardsRoute = new Hono<AppEnv>()
           c.get("orgId"),
         );
         if (!collection) return null;
+        const customTemplate = loadsCustomTemplate
+          ? await loadCsvExportTemplateForFormat(tx, c.get("orgId"), input.data.format)
+          : null;
         const cards = await loadAllCards(tx, collection, input.data.scanIds);
         const pricing = await loadOrgPricing(tx, c.get("orgId"));
         const tcgplayerListing = await loadTcgplayerExportListing(tx, {
@@ -48,12 +59,13 @@ export const exportCollectionCardsRoute = new Hono<AppEnv>()
           cards,
           pricing,
         });
-        return { collection, cards, pricing, tcgplayerListing };
+        return { collection, customTemplate, cards, pricing, tcgplayerListing };
       });
       if (!loaded) return null;
-      const { collection, cards, pricing, tcgplayerListing } = loaded;
+      const { collection, customTemplate, cards, pricing, tcgplayerListing } = loaded;
       const exported = await buildCardExport({
         format: input.data.format,
+        customTemplate,
         combineDuplicates: input.data.combineDuplicates,
         cards,
         gameKeys: [collection.gameKey],

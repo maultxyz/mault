@@ -1,13 +1,16 @@
 import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { IS_HOSTED_INSTANCE } from "@/lib/constants/hosting";
 import { REGROUPED_SETTINGS_SECTIONS, SETTINGS_SECTIONS } from "@/lib/constants/settings";
 
 export function useSettingsSections() {
   const hasBusinessTools = useHasBusinessTools();
+  const isMobile = useIsMobile();
   const enabledFeatureFlags = {
     lookingForList: useFeatureFlag("lookingForList"),
     marketplaceSync: useFeatureFlag("marketplaceSync"),
+    customCsvExports: useFeatureFlag("customCsvExports"),
   };
   const isLedRulesEnabled = useFeatureFlag("ledRules");
   const isRegrouped = useFeatureFlag("settingsRegroup");
@@ -22,7 +25,8 @@ export function useSettingsSections() {
       (section) =>
         (!("hostedOnly" in section) || IS_HOSTED_INSTANCE) &&
         (section.path !== "pricing" || !hasBusinessTools) &&
-        (!("featureFlag" in section) || enabledFeatureFlags[section.featureFlag]),
+        (!("featureFlag" in section) || enabledFeatureFlags[section.featureFlag]) &&
+        (!("desktopOnly" in section) || !isMobile),
     )
     .map((section) =>
       "ledRulesLabelKey" in section && isLedRulesEnabled

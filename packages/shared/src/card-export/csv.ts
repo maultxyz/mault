@@ -31,7 +31,7 @@ function primaryPriceHeader(ctx: ExportContext): string {
   return `${PRICE_SOURCE_EXPORT_LABELS[source]} Price (${PRICE_SOURCE_FIELDS[source].currency})`;
 }
 
-function primaryPriceValue(
+export function primaryPriceValue(
   { card, isFoil, foilType, stamp, condition }: GroupedEntry,
   ctx: ExportContext,
 ): string {

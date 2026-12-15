@@ -9,6 +9,7 @@ export const AUDIT_ENTITY_TYPES = [
   "binRoute",
   "binSet",
   "ledRule",
+  "csvExportTemplate",
   "orgProfile",
 ] as const;
 
@@ -55,6 +56,11 @@ export const CONFIG_AUDIT_ACTIONS = {
     updated: "ledRule.updated",
     deleted: "ledRule.deleted",
     reordered: "ledRule.reordered",
+  },
+  csvExportTemplate: {
+    created: "csvExportTemplate.created",
+    updated: "csvExportTemplate.updated",
+    deleted: "csvExportTemplate.deleted",
   },
 } as const;
 

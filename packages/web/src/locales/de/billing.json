@@ -38,7 +38,8 @@
       "businessTools": "Ankauf und Verkauf",
       "reviewAutoCheck": "Automatische Prüfung",
       "longShareLinks": "Ansichtslinks bis 30 Tage",
-      "fullResolutionScanPhotos": "Scanfotos in voller Auflösung"
+      "fullResolutionScanPhotos": "Scanfotos in voller Auflösung",
+      "customCsvExports": "Eigene CSV-Exporte"
     },
     "unlimited": "Unbegrenzt",
     "included": "Enthalten",

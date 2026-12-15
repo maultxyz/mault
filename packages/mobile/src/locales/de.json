@@ -3228,7 +3228,8 @@
           "businessTools": "Ankauf und Verkauf",
           "reviewAutoCheck": "Automatische Prüfung",
           "longShareLinks": "Ansichtslinks bis 30 Tage",
-          "fullResolutionScanPhotos": "Scanfotos in voller Auflösung"
+          "fullResolutionScanPhotos": "Scanfotos in voller Auflösung",
+          "customCsvExports": "Eigene CSV-Exporte"
         },
         "unlimited": "Unbegrenzt",
         "included": "Enthalten",
@@ -4482,7 +4483,9 @@
     "loading": "Karten werden geladen",
     "combineDuplicates": "Duplikate zusammenfassen",
     "failed": "Die Karten konnten nicht exportiert werden",
-    "exporting": "Wird exportiert"
+    "exporting": "Wird exportiert",
+    "builtInFormats": "Integriert",
+    "customFormats": "Eigene"
   },
   "alerts": {
     "title": "Benachrichtigungen",
@@ -4840,7 +4843,8 @@
         "intakeLot": "Wareneingang",
         "fulfilmentOrder": "Bestellung",
         "accuracyCheck": "Stichprobe",
-        "shopCatalog": "Shop-Katalog"
+        "shopCatalog": "Shop-Katalog",
+        "csvExportTemplate": "Exportvorlage"
       },
       "restored": "{{name}} wiederhergestellt",
       "restoreError": "Das Element konnte nicht wiederhergestellt werden",
@@ -4939,6 +4943,10 @@
         "fullResolutionScanPhotos": {
           "label": "Scanfotos in voller Auflösung",
           "description": "Der Schalter unter Einstellungen > Scannen, der jedes Scanfoto in der vollen Auflösung der Kamera speichert, entlang der Kartenränder ausgeschnitten. Ausschalten stoppt neue Fotos in voller Auflösung; bereits gespeicherte Fotos bleiben."
+        },
+        "customCsvExports": {
+          "label": "Eigene CSV-Exporte",
+          "description": "Exportvorlagen im Web unter Einstellungen > CSV-Exporte erstellen. Ausschalten verhindert nur neue Vorlagen. Bereits erstellte Vorlagen exportieren weiter."
         }
       },
       "limits": {

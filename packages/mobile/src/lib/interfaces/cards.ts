@@ -159,6 +159,12 @@ export interface ExportSheetProps {
   onClose: () => void;
 }
 
+export interface ExportFormatGroupsProps {
+  adapters: ExportAdapter[];
+  disabled?: boolean;
+  onExport: (adapter: ExportAdapter) => void;
+}
+
 export interface CardDetailPrefetchTarget {
   collectionGuid: string;
   reviewMode: boolean;

@@ -3228,7 +3228,8 @@
           "businessTools": "Achat et vente",
           "reviewAutoCheck": "Vérification auto",
           "longShareLinks": "Liens de consultation jusqu'à 30 jours",
-          "fullResolutionScanPhotos": "Photos de scan en pleine résolution"
+          "fullResolutionScanPhotos": "Photos de scan en pleine résolution",
+          "customCsvExports": "Exports CSV personnalisés"
         },
         "unlimited": "Illimité",
         "included": "Inclus",
@@ -4482,7 +4483,9 @@
     "loading": "Chargement des cartes",
     "combineDuplicates": "Regrouper les doublons",
     "failed": "Impossible d'exporter les cartes",
-    "exporting": "Export en cours"
+    "exporting": "Export en cours",
+    "builtInFormats": "Intégrés",
+    "customFormats": "Personnalisés"
   },
   "alerts": {
     "title": "Notifications",
@@ -4840,7 +4843,8 @@
         "intakeLot": "Entrée de stock",
         "fulfilmentOrder": "Commande",
         "accuracyCheck": "Contrôle",
-        "shopCatalog": "Catalogue boutique"
+        "shopCatalog": "Catalogue boutique",
+        "csvExportTemplate": "Modèle d'export"
       },
       "restored": "{{name}} restauré",
       "restoreError": "Impossible de restaurer cet élément",
@@ -4939,6 +4943,10 @@
         "fullResolutionScanPhotos": {
           "label": "Photos de scan en pleine résolution",
           "description": "L'interrupteur de Paramètres > Scan qui enregistre chaque photo de scan à la pleine résolution de la caméra, découpée le long des bords de la carte. Le désactiver arrête les nouvelles photos en pleine résolution ; les photos déjà enregistrées restent."
+        },
+        "customCsvExports": {
+          "label": "Exports CSV personnalisés",
+          "description": "Créer des modèles d'export sur le web dans Paramètres > Exports CSV. Le désactiver empêche seulement les nouveaux modèles. Les modèles déjà créés continuent d'exporter."
         }
       },
       "limits": {

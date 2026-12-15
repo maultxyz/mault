@@ -4,15 +4,14 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  allExportAdapters,
   downloadStorageLocationCsv,
-  supportsGame,
   type ExportAdapter,
 } from "@/features/cards/lib/export";
+import { useExportAdapters } from "@/features/csv-export-templates/api/use-export-adapters";
+import { ExportFormatMenuItems } from "@/features/csv-export-templates/components/export-format-menu-items";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
 import { useMoveTargetCollections } from "@/features/collections/api/use-move-target-collections";
 import { useMarkStorageCardsDownloaded } from "@/features/storage/api/use-mark-storage-cards-downloaded";
@@ -81,13 +80,8 @@ export function StorageCardSelectionBar({
     return [...gamesByKey.values()];
   }, [collections, selectedCollectionGuids]);
 
-  const exportAdapters = useMemo(
-    () =>
-      allExportAdapters.filter((adapter) =>
-        selectedGames.every((game) => supportsGame(adapter, game.key)),
-      ),
-    [selectedGames],
-  );
+  const exportGameKeys = useMemo(() => selectedGames.map((game) => game.key), [selectedGames]);
+  const exportAdapters = useExportAdapters(exportGameKeys);
 
   const singleGame = selectedGames.length === 1 ? selectedGames[0] : null;
   const foilOptions = singleGame
@@ -160,14 +154,10 @@ export function StorageCardSelectionBar({
             <IconChevronDown />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="center" side="top">
-            {exportAdapters.map((adapter) => (
-              <DropdownMenuItem
-                key={adapter.key}
-                onClick={() => void exportSelected(adapter)}
-              >
-                {adapter.label}
-              </DropdownMenuItem>
-            ))}
+            <ExportFormatMenuItems
+              adapters={exportAdapters}
+              onSelect={(adapter) => void exportSelected(adapter)}
+            />
           </DropdownMenuContent>
         </DropdownMenu>
         <CardBulkEditMenu

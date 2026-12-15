@@ -461,6 +461,10 @@
       "fullResolutionScanPhotos": {
         "label": "Scanfotos in voller Auflösung",
         "description": "Der Schalter unter Einstellungen > Scannen, der jedes Scanfoto in der vollen Auflösung der Kamera speichert, entlang der Kartenränder ausgeschnitten. Ausschalten stoppt neue Fotos in voller Auflösung; bereits gespeicherte Fotos bleiben."
+      },
+      "customCsvExports": {
+        "label": "Eigene CSV-Exporte",
+        "description": "Exportvorlagen unter Einstellungen > CSV-Exporte erstellen. Ausschalten verhindert nur neue Vorlagen. Bereits erstellte Vorlagen exportieren weiter."
       }
     },
     "limits": {
@@ -552,7 +556,8 @@
       "fulfilmentOrder": "Bestellung",
       "accuracyCheck": "Stichprobe",
       "shopCatalog": "Shop-Katalog",
-      "featureHighlight": "Neuigkeit"
+      "featureHighlight": "Neuigkeit",
+      "csvExportTemplate": "Exportvorlage"
     },
     "toasts": {
       "restored": "{{name}} wiederhergestellt",
@@ -1279,6 +1284,10 @@
       "settingsRegroup": {
         "name": "Neu gruppierte Einstellungen",
         "description": "Einstellungen auf klarere Seiten aufgeteilt (Darstellung, Organisation, Mitglieder, Öffentliche Seite, Scannen, Sortierer), mit Gruppenüberschriften im Menü und einer Sprungliste auf langen Seiten. Alte Einstellungsadressen leiten auf die neuen Seiten weiter."
+      },
+      "customCsvExports": {
+        "name": "Eigene CSV-Exporte",
+        "description": "Einstellungsseite (Desktop-Web) für Exportvorlagen mit eigenen Spalten, Reihenfolge und Überschriften, die in jedem CSV-Exportmenü ihres Spiels erscheinen (Web, mobiles Web und mobile App). Tarif-Funktion customCsvExports."
       }
     }
   },

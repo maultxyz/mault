@@ -3,6 +3,7 @@ import { renderHook } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 
 const flags: Record<string, boolean> = {};
+const isMobile = { current: false };
 
 vi.mock("@/features/feature-flags/api/use-feature-flag", () => ({
   useFeatureFlag: (key: string) => flags[key] === true,
@@ -10,9 +11,13 @@ vi.mock("@/features/feature-flags/api/use-feature-flag", () => ({
 vi.mock("@/features/business/api/use-has-business-tools", () => ({
   useHasBusinessTools: () => false,
 }));
+vi.mock("@/hooks/use-is-mobile", () => ({
+  useIsMobile: () => isMobile.current,
+}));
 
 beforeEach(() => {
   for (const key of Object.keys(flags)) delete flags[key];
+  isMobile.current = false;
 });
 
 test("the old settings pages stay while regrouped settings are off", () => {
@@ -33,4 +38,12 @@ test("regrouped settings list the new pages in group order", () => {
   const groups = result.current.map((section) => section.group);
   const groupStarts = groups.filter((group, index) => groups[index - 1] !== group);
   expect(groupStarts).toEqual([...new Set(groups)]);
+});
+
+test("the exports page is listed on desktop only while its flag is on", () => {
+  expect(renderHook(() => useSettingsSections()).result.current.map((section) => section.path)).not.toContain("exports");
+  flags.customCsvExports = true;
+  expect(renderHook(() => useSettingsSections()).result.current.map((section) => section.path)).toContain("exports");
+  isMobile.current = true;
+  expect(renderHook(() => useSettingsSections()).result.current.map((section) => section.path)).not.toContain("exports");
 });

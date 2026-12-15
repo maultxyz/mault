@@ -6,11 +6,9 @@ import { FlatList, View } from "react-native";
 import { PullToRefreshControl } from "@/components/ui/pull-to-refresh-control";
 import {
   cardReviewStatus,
-  allExportAdapters,
   DEFAULT_CARD_SORT,
   EMPTY_CARD_FILTERS,
   exportFilename,
-  supportsGame,
   type CardFilters,
   type ExportAdapter,
   formatStorageSlot,
@@ -42,6 +40,7 @@ import {
 } from "@/features/storage/api/storage";
 import { useStorageLocationActions } from "@/features/storage/api/use-storage-location-actions";
 import { ExportSheet } from "@/features/cards/components/export-sheet";
+import { useExportAdapters } from "@/features/csv-export-templates/api/use-export-adapters";
 import { useToast } from "@/components/ui/toast-provider";
 import { useCardSelection } from "@/features/cards/api/use-card-selection";
 import { CardBulkActionsSheet } from "@/features/cards/components/card-bulk-actions-sheet";
@@ -149,13 +148,8 @@ export default function StorageLocationScreen() {
   const [combineDuplicates, setCombineDuplicates] = useState(true);
   const [notice, setNotice] = useState<{ tone: "info" | "destructive"; text: string } | null>(null);
   const exportSummary = useQuery(storageLocationExportSummaryQueryOptions(guid, exportOpen));
-  const adapters = useMemo(
-    () =>
-      allExportAdapters.filter((adapter) =>
-        (exportSummary.data?.gameKeys ?? []).every((key) => supportsGame(adapter, key ?? undefined)),
-      ),
-    [exportSummary.data?.gameKeys],
-  );
+  const exportGameKeys = useMemo(() => exportSummary.data?.gameKeys ?? [], [exportSummary.data?.gameKeys]);
+  const adapters = useExportAdapters(exportGameKeys);
 
   const runExport = useMutation({
     mutationFn: async (adapter: ExportAdapter) => {

@@ -461,6 +461,10 @@
       "fullResolutionScanPhotos": {
         "label": "Photos de scan en pleine résolution",
         "description": "L'interrupteur de Paramètres > Scan qui enregistre chaque photo de scan à la pleine résolution de la caméra, découpée le long des bords de la carte. Le désactiver arrête les nouvelles photos en pleine résolution ; les photos déjà enregistrées restent."
+      },
+      "customCsvExports": {
+        "label": "Exports CSV personnalisés",
+        "description": "Créer des modèles d'export dans Paramètres > Exports CSV. Le désactiver empêche seulement les nouveaux modèles. Les modèles déjà créés continuent d'exporter."
       }
     },
     "limits": {
@@ -552,7 +556,8 @@
       "fulfilmentOrder": "Commande",
       "accuracyCheck": "Contrôle",
       "shopCatalog": "Catalogue boutique",
-      "featureHighlight": "Nouveauté"
+      "featureHighlight": "Nouveauté",
+      "csvExportTemplate": "Modèle d'export"
     },
     "toasts": {
       "restored": "{{name}} restauré",
@@ -1279,6 +1284,10 @@
       "settingsRegroup": {
         "name": "Paramètres regroupés",
         "description": "Paramètres répartis sur des pages plus claires (Préférences, Organisation, Membres, Page publique, Scan, Trieuse), avec des titres de groupe dans le menu et une liste de raccourcis sur les pages longues. Les anciennes adresses des paramètres redirigent vers les nouvelles pages."
+      },
+      "customCsvExports": {
+        "name": "Exports CSV personnalisés",
+        "description": "Page de paramètres (web sur ordinateur) pour des modèles d'export avec leurs propres colonnes, ordre et en-têtes, listés dans chaque menu d'export CSV de leur jeu (web, web mobile et application mobile). Fonctionnalité de forfait customCsvExports."
       }
     }
   },
