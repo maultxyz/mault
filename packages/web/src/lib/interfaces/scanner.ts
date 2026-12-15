@@ -1325,6 +1325,7 @@ export interface BrowserScanOutcome {
   capturedBackImageUrl: string | undefined;
   vectorizedOn: ScanVectorizeSource;
   dewarpedCardImage: ImageData | null;
+  detectedContour?: CardContour | null;
   matched: MatchedScanDetails | null;
   noMatch: UnmatchedScanDetails | null;
 }

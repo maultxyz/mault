@@ -3,14 +3,14 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 
-const addLedRule = vi.fn(async () => ({ success: true, data: [] }));
+const addLedRule = vi.fn(async (_rule: unknown) => ({ success: true, data: [] }));
 const flags = { sentenceRows: false };
 
 vi.mock("@/features/feature-flags/api/use-feature-flag", () => ({
   useFeatureFlag: (key: string) => (key === "sortingRulesBuilder" ? flags.sentenceRows : true),
 }));
 vi.mock("@/features/led-rules/api/led-rules", () => ({
-  addLedRule: (...args: unknown[]) => addLedRule(...(args as [])),
+  addLedRule: (rule: unknown) => addLedRule(rule),
   updateLedRule: vi.fn(),
   ledRulesQueryOptions: () => ({ queryKey: ["led-rules"] }),
 }));
@@ -120,7 +120,7 @@ test("a card rule saves after switching the trigger to event and back", async ()
   fireEvent.click(await screen.findByRole("button", { name: "ruleDialog.save" }));
   await vi.waitFor(() => expect(addLedRule).toHaveBeenCalled());
   expect(addLedRule.mock.calls[0][0]).toMatchObject({ trigger: "card", event: null });
-  expect((addLedRule.mock.calls[0][0] as { rules: { conditions: unknown[] } }).rules.conditions).toHaveLength(1);
+  expect(addLedRule.mock.calls[0][0]).toMatchObject({ rules: { conditions: [expect.anything()] } });
 });
 
 test("saving a card rule without a condition moves focus to the conditions", async () => {

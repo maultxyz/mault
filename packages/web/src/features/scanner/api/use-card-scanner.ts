@@ -537,6 +537,7 @@ export function useCardScanner({
               capturedBackImageUrl: images.capturedBackImageUrl,
               vectorizedOn,
               dewarpedCardImage,
+              detectedContour,
               matched,
               noMatch,
             };
