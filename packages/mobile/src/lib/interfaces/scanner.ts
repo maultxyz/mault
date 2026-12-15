@@ -11,6 +11,7 @@ import type {
   CardContour,
   PersistedScanSettings,
   CardSearchResult,
+  CardSearchScope,
   CardTextSearchResult,
   MatchedScanDetails,
   OrderSortProgress,
@@ -541,7 +542,8 @@ export interface BatchScanRowProps {
 
 export interface BatchScanCorrectionSheetProps {
   card: BatchScanCard | null;
-  collectionGuid: string;
+  scope: CardSearchScope;
+  defaultLanguage?: string;
   onSelect: (card: PlayingCard) => void;
   onClose: () => void;
 }
@@ -760,4 +762,24 @@ export interface OrderSortProgressSheetProps {
   progress: OrderSortProgress;
   isScanRunning: boolean;
   onClose: () => void;
+}
+
+export interface SorterLedToggle {
+  isOn: boolean;
+  toggle: () => void;
+}
+
+export interface SorterLedControl {
+  isOn: boolean;
+  toggle: SorterLedToggle | null;
+  lightBeforeFirstFeed: () => Promise<void>;
+}
+
+export interface AppliedSorterLedState {
+  isOn: boolean;
+  brightness: number;
+}
+
+export interface SorterLedToggleButtonProps {
+  leds: SorterLedToggle | null;
 }

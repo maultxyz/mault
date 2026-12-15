@@ -54,6 +54,7 @@ import { useCameraChoice } from "@/features/scanner/api/use-camera-choice";
 import { useCameraTorch } from "@/features/scanner/api/use-camera-torch";
 import { TorchBrightness } from "@/features/scanner/components/torch-brightness";
 import { TorchToggle } from "@/features/scanner/components/torch-toggle";
+import { SorterLedToggle } from "@/features/scanner/components/sorter-led-toggle";
 import { useScanSession } from "@/features/scanner/api/use-scan-session";
 import { useScanPile } from "@/features/scanner/api/use-scan-pile";
 import { openCatalogCard } from "@/features/search/lib/open-catalog-card";
@@ -992,6 +993,7 @@ export default function ScanScreen() {
             />
           </View>
           <TorchToggle torch={torch} />
+          <SorterLedToggle leds={session.leds} />
           <IconButton
             icon="more"
             variant="camera"

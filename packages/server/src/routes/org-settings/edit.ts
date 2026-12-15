@@ -44,6 +44,7 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       foilDetectionEnabled?: boolean;
       foilLightingCheckEnabled?: boolean;
       foilStarDetectionEnabled?: boolean;
+      scanLedsEnabled?: boolean;
       correctionBinPrompt?: boolean;
       confirmCardCorrections?: boolean;
       pauseScanningOnDeploy?: boolean;
@@ -90,7 +91,11 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       orgId,
       isStaff,
     });
-    const pricingChange: { savedPricing: OrgPricing | null } = { savedPricing: null };
+    const isSorterLedControlsEnabled = isFeatureEnabled("sorterLedControls", {
+      orgId,
+      isStaff,
+    });
+    const pricingChange:{ savedPricing: OrgPricing | null } = { savedPricing: null };
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const existing = await tx.query.orgSettings.findFirst({
         where: eq(orgSettings.orgId, orgId),
@@ -143,6 +148,10 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
           "foilStarDetectionEnabled" in body
             ? (body.foilStarDetectionEnabled ?? false)
             : (existing?.foilStarDetectionEnabled ?? false),
+        scanLedsEnabled:
+          isSorterLedControlsEnabled && "scanLedsEnabled" in body
+            ? (body.scanLedsEnabled ?? true)
+            : (existing?.scanLedsEnabled ?? true),
         correctionBinPrompt:
           "correctionBinPrompt" in body
             ? (body.correctionBinPrompt ?? true)
@@ -235,6 +244,9 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
             foilLightingCheckEnabled: merged.foilLightingCheckEnabled,
           }),
           foilStarDetectionEnabled: merged.foilStarDetectionEnabled,
+          ...(isSorterLedControlsEnabled && {
+            scanLedsEnabled: merged.scanLedsEnabled,
+          }),
           correctionBinPrompt: merged.correctionBinPrompt,
           ...(isCorrectionConfirmationEnabled && {
             confirmCardCorrections: merged.confirmCardCorrections,

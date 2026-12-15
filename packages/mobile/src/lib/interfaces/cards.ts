@@ -4,6 +4,7 @@ import type { CARD_DETAIL_MENU_SHEETS } from "@/lib/constants/cards";
 import type { IconName } from "@/lib/interfaces/ui";
 import type {
   CardCondition,
+  CardSearchScope,
   CardTag,
   CollectionCardPosition,
   ExportAdapter,
@@ -67,7 +68,8 @@ export interface CardUpdateBody {
 }
 
 export interface CardCorrectionSearchProps {
-  collectionGuid: string;
+  scope: CardSearchScope;
+  defaultLanguage?: string;
   initialQuery: string;
   inline?: boolean;
   disabled?: boolean;

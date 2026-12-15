@@ -28,6 +28,8 @@ export default function SettingsScanningPage() {
     "cardCorrectionConfirmation",
   );
   const isFoilLightingCheckEnabled = useFeatureFlag("foilLightingCheck");
+  const isSorterLedsEnabled = useFeatureFlag("sorterLeds");
+  const isSorterLedControlsEnabled = useFeatureFlag("sorterLedControls");
   const disabled = draft.isLoading || draft.isSaving;
   const ocrEnabled = useWatch({ control: draft.control, name: "ocrEnabled" });
   const correctionBinPrompt = useWatch({
@@ -182,6 +184,28 @@ export default function SettingsScanningPage() {
           )}
         </div>
       </SettingsSection>
+      {isSorterLedsEnabled && isSorterLedControlsEnabled && (
+        <SettingsSection
+          heading={t("sorterLeds.heading")}
+          description={t("sorterLeds.description")}
+        >
+          <label className="flex items-center justify-between gap-3">
+            <span className="text-sm">{t("sorterLeds.toggleLabel")}</span>
+            <Controller
+              control={draft.control}
+              name="scanLedsEnabled"
+              render={({ field }) => (
+                <Switch
+                  aria-label={t("sorterLeds.toggleLabel")}
+                  checked={field.value}
+                  disabled={disabled}
+                  onCheckedChange={field.onChange}
+                />
+              )}
+            />
+          </label>
+        </SettingsSection>
+      )}
       {isCorrectionConfirmationEnabled && (
         <SettingsSection
           heading={t("correctionConfirmation.heading")}

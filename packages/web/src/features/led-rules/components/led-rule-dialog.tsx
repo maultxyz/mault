@@ -48,7 +48,7 @@ import {
   type LedRuleStep,
 } from "@magic-vault/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Controller, useForm, useWatch, type FieldErrors } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -82,6 +82,8 @@ export function LedRuleDialog({
   const whenHeadingId = useId();
   const lightsHeadingId = useId();
   const [selectedStep, setSelectedStep] = useState(0);
+  const eventFieldRef = useRef<HTMLDivElement>(null);
+  const conditionsFieldRef = useRef<HTMLDivElement>(null);
   const {
     control,
     register,
@@ -133,6 +135,15 @@ export function LedRuleDialog({
     });
 
   const onInvalid = (invalid: FieldErrors<LedRuleFormValues>) => {
+    const invalidWhenField = invalid.event ? eventFieldRef : invalid.rules ? conditionsFieldRef : null;
+    if (!invalid.name && invalidWhenField) {
+      setTimeout(() =>
+        invalidWhenField.current
+          ?.querySelector<HTMLElement>("button:not(:disabled), input:not(:disabled)")
+          ?.focus(),
+      );
+      return;
+    }
     const stepErrors = invalid.steps;
     if (!Array.isArray(stepErrors)) return;
     const firstInvalidStep = stepErrors.findIndex(Boolean);
@@ -196,8 +207,8 @@ export function LedRuleDialog({
                 />
               )}
             />
-            {currentTrigger === "event" ? (
-              <Field data-invalid={!!errors.event}>
+            <div hidden={currentTrigger !== "event"}>
+              <Field ref={eventFieldRef} data-invalid={!!errors.event}>
                 <Label>{t("ruleDialog.event")}</Label>
                 <Controller
                   control={control}
@@ -229,8 +240,13 @@ export function LedRuleDialog({
                 )}
                 <FieldError errors={[errors.event]} />
               </Field>
-            ) : (
-              <Field data-invalid={!!errors.rules} aria-labelledby={conditionsLabelId}>
+            </div>
+            <div hidden={currentTrigger !== "card"}>
+              <Field
+                ref={conditionsFieldRef}
+                data-invalid={!!errors.rules}
+                aria-labelledby={conditionsLabelId}
+              >
                 <Label id={conditionsLabelId}>{t("ruleDialog.conditions")}</Label>
                 <Controller
                   control={control}
@@ -241,7 +257,7 @@ export function LedRuleDialog({
                 />
                 <FieldError errors={[errors.rules]} />
               </Field>
-            )}
+            </div>
           </section>
 
           <section aria-labelledby={lightsHeadingId} className="flex flex-col gap-3 md:gap-2">

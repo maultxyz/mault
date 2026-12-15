@@ -665,6 +665,7 @@ export interface ScannerControlsProps {
   onResetAfterEmergencyStop?: () => void;
   isResettingSorter?: boolean;
   onAutoFeedChange?: (enabled: boolean) => void;
+  ledToggle?: SorterLedToggle | null;
   flatbedScan?: FlatbedScanFlow;
   onCalibrateFlatbed?: () => void;
   onSetUpFeederCard?: () => void;
@@ -1045,6 +1046,7 @@ export interface ScannerChromeContext {
   handScanBins: boolean;
   onHandScanBinsChange: (value: boolean) => void;
   torch: CameraTorchControl;
+  leds: SorterLedToggle | null;
 }
 
 
@@ -2222,4 +2224,21 @@ export interface MonitorCardPages {
   firstPage: CollectionCardsPage | undefined;
   isFirstPagePending: boolean;
   isLoadingMoreCards: boolean;
+}
+
+export interface SorterLedToggle {
+  isOn: boolean;
+  toggle: () => void;
+}
+
+export interface SorterLedControl {
+  isOn: boolean;
+  toggle: SorterLedToggle | null;
+  lightBeforeFirstFeed: () => Promise<void>;
+  resync: () => void;
+}
+
+export interface AppliedSorterLedState {
+  isOn: boolean;
+  brightness: number;
 }

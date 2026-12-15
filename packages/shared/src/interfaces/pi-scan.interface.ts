@@ -58,6 +58,7 @@ export interface PiScanSessionState {
   pausedMs: number;
   pausedAt: string | null;
   autoFeed: boolean;
+  ledsOn?: boolean;
 }
 
 export interface PiScanSessionStartBody {
@@ -81,6 +82,7 @@ export interface PiScanSessionSettingsBody {
   foilType?: string | null;
   preferredSetCodes?: string[];
   autoFeed?: boolean;
+  ledsOn?: boolean;
 }
 
 export type PiScanSessionStartCode =

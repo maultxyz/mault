@@ -1971,6 +1971,7 @@ export const orgSettings = pgTable(
     foilStarDetectionEnabled: boolean("foil_star_detection_enabled")
       .notNull()
       .default(false),
+    scanLedsEnabled: boolean("scan_leds_enabled").notNull().default(true),
     foilLightingCheckEnabled: boolean("foil_lighting_check_enabled")
       .notNull()
       .default(false),

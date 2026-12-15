@@ -14,6 +14,7 @@ export const DEFAULT_ORG_SETTINGS: OrgSettings = {
   foilDetectionEnabled: false,
   foilLightingCheckEnabled: false,
   foilStarDetectionEnabled: false,
+  scanLedsEnabled: true,
   correctionBinPrompt: true,
   confirmCardCorrections: true,
   pauseScanningOnDeploy: true,

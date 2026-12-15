@@ -1255,6 +1255,10 @@
       "tradeLinksList": {
         "name": "Liste der Tauschlinks",
         "description": "Eine Schaltfläche Tauschlinks auf der Tauschseite listet alle aktiven Tauschlinks der Organisation, mit Kopieren, QR-Code und Widerrufen."
+      },
+      "sorterLedControls": {
+        "name": "Steuerung der Sortierer-Beleuchtung",
+        "description": "Ein Schalter unter Einstellungen > Scannen, um ohne den LED-Streifen des Sortierers zu scannen, und eine Taste am Scanner, um die Beleuchtung ein- oder auszuschalten. Wenn der Start die Beleuchtung einschaltet, wird die erste Karte eine halbe Sekunde später zugeführt."
       }
     }
   },

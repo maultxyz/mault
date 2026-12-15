@@ -1,5 +1,6 @@
 import {
   SORTER_LED_DEFAULT_BRIGHTNESS,
+  lightsSorterLedsWhileScanning,
   CHANNEL_OFFSET,
   DEFAULT_CAPTURE_SETTLE_DELAY_MS,
   DEFAULT_CHANNEL_LAYOUT,
@@ -226,6 +227,7 @@ async function loadRunContext(
       foilDetectionEnabled: true,
       foilStarDetectionEnabled: true,
       foilLightingCheckEnabled: true,
+      scanLedsEnabled: true,
     },
   });
   const feeder = await tx.query.feederConfigs.findFirst({
@@ -284,6 +286,11 @@ async function loadRunContext(
     ledBrightness: features.isSorterLedsEnabled
       ? (device.ledBrightness ?? SORTER_LED_DEFAULT_BRIGHTNESS)
       : null,
+    sorterLedControls: features.isSorterLedControlsEnabled,
+    lightsLedsWhileScanning: lightsSorterLedsWhileScanning(
+      features.isSorterLedControlsEnabled,
+      settings?.scanLedsEnabled,
+    ),
     region: toScanRegion(device),
     settleMs: device.captureSettleDelayMs ?? DEFAULT_CAPTURE_SETTLE_DELAY_MS,
     feedRetryCount:

@@ -79,6 +79,11 @@
     "lightingToggleDescription": "Benötigt einen Sortierer mit LED-Streifen und Firmware 2.15.0 oder neuer. Jede Hälfte des Streifens beleuchtet die Karte nacheinander, während sie still liegt. Ein gedruckter Foil-Stern oder -Punkt entscheidet über die Ausführung, wenn der Scanner ihn lesen kann; sonst wird eine Karte, deren Farben sich wie bei einer Foil verschieben, als Foil gespeichert, und eine unsichere Karte wird ein zweites Mal geprüft und dann zur Überprüfung markiert. Geprüft werden nur Drucke, die es in beiden Ausführungen gibt. Lässt sich nicht zusammen mit dem Anstoßen nutzen. Dauert etwa eine Sekunde pro Karte.",
     "badge": "Vorschau"
   },
+  "sorterLeds": {
+    "heading": "Sortierer-Beleuchtung",
+    "description": "Beleuchtet die Karte mit dem LED-Streifen des Sortierers, während ein Scan läuft. Beim Start gehen die Lichter eine halbe Sekunde vor der ersten Karte an, damit sich die Kamera anpassen kann. Die Helligkeit stellst du für jeden Sortierer beim Kalibrieren seiner Kamera ein.",
+    "toggleLabel": "Sortierer-Beleuchtung beim Scannen verwenden"
+  },
   "draft": {
     "saved": "Einstellungen gespeichert.",
     "saveFailed": "Deine Einstellungen konnten nicht gespeichert werden. Versuch es erneut."

@@ -3,6 +3,10 @@ import { test } from "node:test";
 import {
   applySorterLedState,
   clampSorterLedBrightness,
+  lightsSorterLedsWhileScanning,
+  SORTER_LED_WARM_UP_MS,
+  sorterLedWarmUpRemainingMs,
+  wantsSorterLedsOn,
   sorterLedBrightnessPercent,
   sorterLedCommands,
   type SorterIdleCommandLink,
@@ -84,4 +88,26 @@ test("a reply that is not ok is retried instead of leaving the lights wrong", as
   };
   assert.equal(await applySorterLedState(link, "2.14.2", { isOn: true, brightness: 64 }, () => true), true);
   assert.equal(sent.length, 2);
+});
+
+test("the scan LED setting only applies while the controls flag is on", () => {
+  assert.equal(lightsSorterLedsWhileScanning(false, false), true);
+  assert.equal(lightsSorterLedsWhileScanning(true, undefined), true);
+  assert.equal(lightsSorterLedsWhileScanning(true, true), true);
+  assert.equal(lightsSorterLedsWhileScanning(true, false), false);
+});
+
+test("LEDs follow scanning unless someone switched them by hand", () => {
+  assert.equal(wantsSorterLedsOn({ manualOverride: null, isScanning: true, lightsWhileScanning: true }), true);
+  assert.equal(wantsSorterLedsOn({ manualOverride: null, isScanning: false, lightsWhileScanning: true }), false);
+  assert.equal(wantsSorterLedsOn({ manualOverride: null, isScanning: true, lightsWhileScanning: false }), false);
+  assert.equal(wantsSorterLedsOn({ manualOverride: false, isScanning: true, lightsWhileScanning: true }), false);
+  assert.equal(wantsSorterLedsOn({ manualOverride: true, isScanning: false, lightsWhileScanning: false }), true);
+});
+
+test("the first feed waits until the LEDs have been on for the warm-up time", () => {
+  assert.equal(sorterLedWarmUpRemainingMs(null, 1_000), 0);
+  assert.equal(sorterLedWarmUpRemainingMs(1_000, 1_000), SORTER_LED_WARM_UP_MS);
+  assert.equal(sorterLedWarmUpRemainingMs(1_000, 1_200), SORTER_LED_WARM_UP_MS - 200);
+  assert.equal(sorterLedWarmUpRemainingMs(1_000, 1_000 + SORTER_LED_WARM_UP_MS + 1), 0);
 });

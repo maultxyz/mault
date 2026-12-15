@@ -131,6 +131,8 @@ import {
   selectCardLedRule,
   selectEventLedRule,
   SORTER_LED_DEFAULT_BRIGHTNESS,
+  SORTER_LED_WARM_UP_MS,
+  wantsSorterLedsOn,
   type LedRule,
   type LedRuleEvent,
 } from "@magic-vault/shared";
@@ -227,7 +229,24 @@ function publicState(session: PiScanLive | undefined): PiScanSessionState {
     foilType: session.foilType,
     preferredSetCodes: [...session.preferredSetCodes],
     orderSortProgress: piScanOrderSortProgress(session),
+    ...(canTogglePiScanLeds(session) && { ledsOn: wantsPiScanLeds(session) }),
   };
+}
+
+function canTogglePiScanLeds(session: PiScanLive): boolean {
+  return (
+    session.context?.sorterLedControls === true &&
+    session.context.ledBrightness != null &&
+    supportsSorterLeds(session.link?.firmwareVersion)
+  );
+}
+
+function wantsPiScanLeds(session: PiScanLive): boolean {
+  return wantsSorterLedsOn({
+    manualOverride: session.ledManualOverride,
+    isScanning: !session.pauseRequested && !session.stopRequested,
+    lightsWhileScanning: session.context?.lightsLedsWhileScanning !== false,
+  });
 }
 
 function piScanOrderSortProgress(session: PiScanLive): OrderSortProgress | null {
@@ -761,6 +780,17 @@ async function switchPiScanLeds(
   }
 }
 
+async function syncPiScanLeds(
+  session: PiScanLive,
+  link: SorterLink,
+  waitsForCameraToAdjust: boolean,
+) {
+  const wasOn = session.ledsOn;
+  await switchPiScanLeds(session, link, wantsPiScanLeds(session));
+  if (waitsForCameraToAdjust && !wasOn && session.ledsOn)
+    await sleep(SORTER_LED_WARM_UP_MS);
+}
+
 async function flashPiScanLeds(
   session: PiScanLive,
   link: SorterLink,
@@ -796,16 +826,20 @@ async function waitForResume(session: PiScanLive): Promise<boolean> {
   const link = session.link;
   if (link) await flashPendingPiScanEvent(session, link);
   if (link && session.pauseRequested && !session.stopRequested)
-    await switchPiScanLeds(session, link, false);
-  const resume = () => waitForPiScanResume(session, async (context) => {
-    const fresh = await loadContext(session, context.hardwareId);
-    session.configurationVersion += 1;
-    return fresh;
-  });
+    await syncPiScanLeds(session, link, false);
+  const resume = () => waitForPiScanResume(
+    session,
+    async (context) => {
+      const fresh = await loadContext(session, context.hardwareId);
+      session.configurationVersion += 1;
+      return fresh;
+    },
+    link ? () => syncPiScanLeds(session, link, false) : undefined,
+  );
   const resumed = await (session.pauseRequested || session.refreshRequested
     ? measurePiScan("pauseOrRefresh", resume)
     : resume());
-  if (link && resumed) await switchPiScanLeds(session, link, true);
+  if (link && resumed) await syncPiScanLeds(session, link, true);
   return resumed;
 }
 
@@ -1003,7 +1037,30 @@ async function processMatched(
       return waitForResume(session);
     },
     assign: async (decision) => {
-      if (decision.action === "route" && decision.autoAssignTarget) {
+      if (decision.action !== "route") return;
+      const clipGuid = selectScanSound(
+        decision.ruleCard,
+        context.soundRules,
+        context.fieldDefinitions,
+      );
+      if (clipGuid)
+        session.soundEvents = [
+          ...session.soundEvents.filter(
+            (event) => event.at > Date.now() - 10_000,
+          ),
+          { id: scanId, clipGuid, at: Date.now() },
+        ].slice(-20);
+      await flashPiScanLeds(
+        session,
+        link,
+        selectCardLedRule(
+          decision.ruleCard,
+          context.ledRules ?? [],
+          context.gameGuid,
+          context.fieldDefinitions,
+        ),
+      );
+      if (decision.autoAssignTarget) {
         await rememberAutoAssign(
           session,
           context,
@@ -1107,28 +1164,6 @@ async function processMatched(
       if (decision.persistence.kind === "cards")
         context.collectionCopies?.track(decision.record.scanId, decision.record.card);
       session.cardsScanned += 1;
-      const clipGuid = selectScanSound(
-        decision.ruleCard,
-        context.soundRules,
-        context.fieldDefinitions,
-      );
-      await flashPiScanLeds(
-        session,
-        link,
-        selectCardLedRule(
-          decision.ruleCard,
-          context.ledRules ?? [],
-          context.gameGuid,
-          context.fieldDefinitions,
-        ),
-      );
-      if (clipGuid)
-        session.soundEvents = [
-          ...session.soundEvents.filter(
-            (event) => event.at > Date.now() - 10_000,
-          ),
-          { id: scanId, clipGuid, at: Date.now() },
-        ].slice(-20);
       const completionPauseReason = scanCompletionPauseReason(decision, routingContext(context));
       if (completionPauseReason === "all-packs-complete") {
         while (scanCompletionPauseReason(decision, routingContext(context))) {
@@ -1867,6 +1902,7 @@ function createSession(
     soundEvents: [],
     nudgeLimits: null,
     ledsOn: false,
+    ledManualOverride: null,
     pendingLedEvent: null,
     nudgeCalibration: null,
     phase: "running",
@@ -1979,6 +2015,7 @@ export function pausePiScanSession(orgId: string): PiScanSessionState | null {
     return null;
   }
   session.pauseRequested = true;
+  session.ledManualOverride = null;
   session.phase = "paused";
   holdClock(session);
   return publicState(session);
@@ -1989,6 +2026,7 @@ export function resumePiScanSession(orgId: string): PiScanSessionState | null {
   if (!session || session.phase !== "paused") return null;
   releaseClock(session);
   session.pauseRequested = false;
+  session.ledManualOverride = null;
   session.refreshRequested = true;
   session.phase = "running";
   return publicState(session);
@@ -2040,6 +2078,7 @@ export function updatePiScanSettings(
     allowDuplicates?: boolean;
     removalEnabled?: boolean;
     removalBinNumber?: number | null;
+    ledsOn?: boolean;
   },
 ): PiScanSessionState | null {
   const session = sessions.get(orgId);
@@ -2062,6 +2101,8 @@ export function updatePiScanSettings(
     session.preferredSetCodes = cleanSetCodes(preferredSetCodes);
   }
   if (typeof autoFeed === "boolean") session.autoFeed = autoFeed;
+  if (typeof workflowSettings?.ledsOn === "boolean" && canTogglePiScanLeds(session))
+    session.ledManualOverride = workflowSettings.ledsOn;
   return publicState(session);
 }
 
@@ -2089,6 +2130,7 @@ export function requestPiScanFeed(orgId: string): PiScanSessionState | null {
   if (session.pauseRequested) {
     releaseClock(session);
     session.pauseRequested = false;
+    session.ledManualOverride = null;
     session.refreshRequested = true;
     session.phase = "running";
   }

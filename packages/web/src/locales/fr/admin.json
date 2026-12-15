@@ -1255,6 +1255,10 @@
       "tradeLinksList": {
         "name": "Liste des liens d'échange",
         "description": "Un bouton Liens d'échange sur la page Échanges liste tous les liens d'échange actifs de l'organisation, avec copie, code QR et révocation."
+      },
+      "sorterLedControls": {
+        "name": "Commandes de l'éclairage du trieur",
+        "description": "Un interrupteur dans Paramètres > Scan pour scanner sans la bande LED du trieur, et un bouton sur le scanner pour allumer ou éteindre l'éclairage. Quand le lancement allume l'éclairage, la première carte est alimentée une demi-seconde plus tard."
       }
     }
   },

@@ -19,6 +19,8 @@ export default function ScanningSettingsScreen() {
   const draft = useOrgSettingsDraft();
   const billing = useQuery(billingQueryOptions(useActiveOrgId()));
   const isCorrectionConfirmationEnabled = billing.data?.featureFlags?.cardCorrectionConfirmation === true;
+  const isSorterLedSettingShown =
+    billing.data?.featureFlags?.sorterLeds === true && billing.data?.featureFlags?.sorterLedControls === true;
   const disabled = draft.isLoading || draft.isSaving;
   const correctionBinPrompt = useWatch({ control: draft.control, name: "correctionBinPrompt" });
   const ocrEnabled = useWatch({ control: draft.control, name: "ocrEnabled" });
@@ -89,6 +91,22 @@ export default function ScanningSettingsScreen() {
           )}
         />
       </SettingsSection>
+      {isSorterLedSettingShown ? (
+        <SettingsSection title={t("settings.sorterLeds.heading")} description={t("settings.sorterLeds.description")}>
+          <Controller
+            control={draft.control}
+            name="scanLedsEnabled"
+            render={({ field }) => (
+              <SwitchRow
+                title={t("settings.sorterLeds.toggleLabel")}
+                value={field.value}
+                disabled={disabled}
+                onValueChange={field.onChange}
+              />
+            )}
+          />
+        </SettingsSection>
+      ) : null}
       {isCorrectionConfirmationEnabled ? (
         <SettingsSection
           title={t("settings.correctionConfirmation.heading")}

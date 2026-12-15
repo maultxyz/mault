@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
@@ -37,26 +38,32 @@ export function ListRow({
   const colors = useTheme();
   const destructive = tone === "destructive";
   const longPressHandlers = longPressProps(onLongPress, longPressLabel);
-  const row = (
+  const [isPressed, setIsPressed] = useState(false);
+  const interactiveRight = rightIsInteractive && right ? right : null;
+  const pressable = (
     <Pressable
-      accessible={!rightIsInteractive}
       accessibilityRole={checked != null ? "checkbox" : onPress ? "button" : undefined}
       accessibilityHint={accessibilityHint ?? actionLabel}
       accessibilityState={{ disabled, selected: selected ?? undefined, checked }}
       disabled={(!onPress && !onLongPress) || disabled}
       onPress={onPress}
-      onPressIn={onPressIn}
+      onPressIn={() => {
+        setIsPressed(true);
+        onPressIn?.();
+      }}
+      onPressOut={() => setIsPressed(false)}
       {...longPressHandlers}
-      style={({ pressed }) => ({
+      style={{
+        flex: 1,
+        minWidth: 0,
         flexDirection: "row",
         alignItems: "center",
         gap: SPACING.md,
         minHeight: LIST_ROW_MIN_HEIGHT,
-        paddingHorizontal: SCREEN_GUTTER,
+        paddingLeft: SCREEN_GUTTER,
+        paddingRight: interactiveRight ? 0 : SCREEN_GUTTER,
         paddingVertical: SPACING.sm,
-        backgroundColor: selected ? colors.primarySelected : pressed ? colors.tonal : "transparent",
-        opacity: disabled ? DISABLED_OPACITY : 1,
-      })}
+      }}
     >
       {leading ?? (icon ? <IconBadge name={icon} tone={destructive ? "destructive" : "neutral"} size={LIST_ROW_ICON_SIZE} /> : null)}
       <View style={{ flex: 1, minWidth: 0 }}>
@@ -79,7 +86,7 @@ export function ListRow({
           {value}
         </AppText>
       ) : null}
-      {right}
+      {interactiveRight ? null : right}
       {selected ? <Icon name="check" size={16} color={colors.primaryText} /> : null}
       {actionLabel ? (
         <AppText
@@ -97,6 +104,21 @@ export function ListRow({
         <Icon name="chevron" size={16} color={colors.foregroundSecondary} />
       ) : null}
     </Pressable>
+  );
+  const row = (
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: SPACING.md,
+        paddingRight: interactiveRight ? SCREEN_GUTTER : 0,
+        backgroundColor: selected ? colors.primarySelected : isPressed ? colors.tonal : "transparent",
+        opacity: disabled ? DISABLED_OPACITY : 1,
+      }}
+    >
+      {pressable}
+      {interactiveRight}
+    </View>
   );
   if (disabled) return row;
   return (

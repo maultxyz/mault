@@ -6,6 +6,8 @@ import { MobileListRow } from "@/components/mobile-list-row";
 import { MobilePageHeader } from "@/components/mobile-page-header";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { CardCorrectionSearch } from "@/features/cards/components/card-correction-search";
 import { CreateCollectionDialog } from "@/features/collections/components/create-collection-dialog";
 import { gamesQueryOptions } from "@/features/games/api/games";
 import { useScanPile } from "@/features/scanner/api/use-scan-pile";
@@ -22,13 +24,15 @@ import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import {
   CARD_SEARCH_ALL_LANGUAGES,
+  correctedScanPileCard,
   LANGUAGE_LABELS,
   scanPileAlternativeKey,
   scanPileGroupKey,
   swappedScanPileCard,
+  type PlayingCard,
   type ScanPileCard,
 } from "@magic-vault/shared";
-import { IconAlbum, IconBox, IconCards, IconPlus } from "@tabler/icons-react";
+import { IconAlbum, IconBox, IconCards, IconPlus, IconSearch } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -44,6 +48,7 @@ export default function ScanPilePage() {
   const [choosingGroupKey, setChoosingGroupKey] = useState<string | null>(null);
   const [choosingLocation, setChoosingLocation] = useState(false);
   const [openCardScanId, setOpenCardScanId] = useState<string | null>(null);
+  const [correctingScanId, setCorrectingScanId] = useState<string | null>(null);
   const [collectionPrefill, setCollectionPrefill] = useState<CreateCollectionPrefill | null>(null);
 
   if (!isMobile) return <Navigate to="/app" replace />;
@@ -64,6 +69,7 @@ export default function ScanPilePage() {
   const choosingGroup =
     filing.groups.find((group) => scanPileGroupKey(group.gameKey, group.lang) === choosingGroupKey) ?? null;
   const openCard = cards.find((card) => card.scanId === openCardScanId) ?? null;
+  const correctingCard = cards.find((card) => card.scanId === correctingScanId) ?? null;
   const storageLocationName =
     filing.storageLocations.find((location) => location.guid === filing.storageLocationGuid)?.name ??
     t("scanPile.noStorageLocation");
@@ -81,6 +87,12 @@ export default function ScanPilePage() {
     toast.success(t("scanPile.removed", { name: card.card.name }), {
       action: { label: t("scanPile.undo"), onClick: () => scanPile.restore(removed) },
     });
+  };
+
+  const correctCard = (card: ScanPileCard, chosen: PlayingCard) => {
+    setCorrectingScanId(null);
+    scanPile.replace(card.scanId, correctedScanPileCard(card, chosen));
+    toast.success(t("scanPile.swapped", { name: chosen.name }));
   };
 
   const fileTheCards = async () => {
@@ -265,6 +277,16 @@ export default function ScanPilePage() {
             <>
               <Button
                 variant="secondary"
+                onClick={() => {
+                  setOpenCardScanId(null);
+                  setCorrectingScanId(openCard.scanId);
+                }}
+              >
+                <IconSearch />
+                {t("scanPile.searchForCard")}
+              </Button>
+              <Button
+                variant="secondary"
                 render={<Link to={catalogCardPath(openCard.gameKey, openCard.card.id, "")} />}
               >
                 {t("scanPile.cardDetails")}
@@ -276,6 +298,31 @@ export default function ScanPilePage() {
           )
         }
       />
+      <Dialog
+        drawerOnMobile={false}
+        open={correctingCard != null}
+        onOpenChange={(open) => {
+          if (!open) setCorrectingScanId(null);
+        }}
+      >
+        <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{t("scanPile.searchForCard")}</DialogTitle>
+            {correctingCard && <DialogDescription>{correctingCard.card.name}</DialogDescription>}
+          </DialogHeader>
+          {correctingCard && (
+            <CardCorrectionSearch
+              key={correctingCard.scanId}
+              collectionGuid={undefined}
+              gameKey={correctingCard.gameKey}
+              defaultLanguage={correctingCard.lang}
+              initialQuery={correctingCard.card.name}
+              onSelect={(chosen) => correctCard(correctingCard, chosen)}
+              onCancel={() => setCorrectingScanId(null)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
       <CreateCollectionDialog
         open={collectionPrefill != null}
         onOpenChange={(open) => {

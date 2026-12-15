@@ -4,7 +4,7 @@ import { CardCorrectionSearch } from "@/features/cards/components/card-correctio
 import { BATCH_SCAN_CORRECTION_SHEET_MAX_HEIGHT_RATIO } from "@/lib/constants/scanner";
 import type { BatchScanCorrectionSheetProps } from "@/lib/interfaces/scanner";
 
-export function BatchScanCorrectionSheet({ card, collectionGuid, onSelect, onClose }: BatchScanCorrectionSheetProps) {
+export function BatchScanCorrectionSheet({ card, scope, defaultLanguage, onSelect, onClose }: BatchScanCorrectionSheetProps) {
   const { t } = useTranslation();
   const currentName = card?.correctedCard?.name ?? card?.outcome?.card?.name ?? "";
 
@@ -17,7 +17,13 @@ export function BatchScanCorrectionSheet({ card, collectionGuid, onSelect, onClo
       maxHeightRatio={BATCH_SCAN_CORRECTION_SHEET_MAX_HEIGHT_RATIO}
     >
       {card ? (
-        <CardCorrectionSearch key={card.key} collectionGuid={collectionGuid} initialQuery={currentName} onSelect={onSelect} />
+        <CardCorrectionSearch
+          key={card.key}
+          scope={scope}
+          defaultLanguage={defaultLanguage}
+          initialQuery={currentName}
+          onSelect={onSelect}
+        />
       ) : null}
     </Sheet>
   );

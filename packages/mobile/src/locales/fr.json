@@ -1383,6 +1383,9 @@
       "moreMissing_other": "{{count}} autres lignes non affichées",
       "stopFirst": "Mets le scan en pause pour changer de passage de RI.",
       "close": "Fermer"
+    },
+    "sorterLeds": {
+      "label": "Éclairage du trieur"
     }
   },
   "home": {
@@ -3021,6 +3024,11 @@
       "description": "Marque automatiquement un scan comme foil. Uniquement pour les impressions qui existent en foil et en non-foil, et seulement quand le réglage foil du scanner est désactivé.",
       "starToggleLabel": "Lire l'étoile foil de Magic",
       "starToggleDescription": "Marque les cartes Magic comme foil quand la ligne de collection montre l'étoile ★ imprimée sur les foils. Fonctionne sur tous les appareils, sans temps supplémentaire."
+    },
+    "sorterLeds": {
+      "heading": "Éclairage du trieur",
+      "description": "Éclaire la carte avec la bande LED du trieur pendant un scan. Quand vous lancez le scan, l'éclairage s'allume une demi-seconde avant la première carte, pour laisser la caméra s'adapter. La luminosité de chaque trieur se règle lors de l'étalonnage de sa caméra.",
+      "toggleLabel": "Utiliser l'éclairage du trieur pendant le scan"
     },
     "correctionConfirmation": {
       "heading": "Confirmation des corrections",
@@ -7452,6 +7460,7 @@
   "scanPile": {
     "title": "Pile",
     "cardDetails": "Détails de la carte",
+    "searchForCard": "Rechercher la bonne carte",
     "chip": "Pile {{game}}",
     "barCards_one": "Pile : {{count}} carte",
     "barCards_other": "Pile : {{count}} cartes",

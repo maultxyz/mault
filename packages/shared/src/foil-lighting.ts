@@ -151,7 +151,12 @@ export function averageFoilLightingImages(
     const data = new Uint8ClampedArray(first.data.length);
     for (let index = 0; index < data.length; index++)
       data[index] = (first.data[index] + second.data[index] + 1) >> 1;
-    averaged[pattern.key] = { ...first, data };
+    averaged[pattern.key] = {
+      width: first.width,
+      height: first.height,
+      data,
+      ...(first.channelOrder ? { channelOrder: first.channelOrder } : {}),
+    };
   }
   return averaged;
 }

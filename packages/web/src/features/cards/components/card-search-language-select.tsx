@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 export function CardSearchLanguageSelect({
   value,
   onChange,
+  includeAllLanguages = true,
 }: CardSearchLanguageSelectProps) {
   const { t } = useTranslation("cards");
   const labelFor = (language: string) =>
@@ -31,7 +32,7 @@ export function CardSearchLanguageSelect({
         <SelectValue>{labelFor(value)}</SelectValue>
       </SelectTrigger>
       <SelectContent>
-        {[CARD_SEARCH_ALL_LANGUAGES, ...CARD_LANGUAGES].map((language) => (
+        {[...(includeAllLanguages ? [CARD_SEARCH_ALL_LANGUAGES] : []), ...CARD_LANGUAGES].map((language) => (
           <SelectItem key={language} value={language}>
             {labelFor(language)}
           </SelectItem>

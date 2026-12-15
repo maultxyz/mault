@@ -58,6 +58,8 @@ import {
   IconAdjustments,
   IconBulb,
   IconBulbFilled,
+  IconSun,
+  IconSunOff,
   IconCamera,
   IconChevronRight,
   IconDots,
@@ -459,6 +461,21 @@ export function MobileScanChrome({ chrome }: MobileScanChromeProps) {
                   <IconBulbFilled className="size-5" />
                 ) : (
                   <IconBulb className="size-5" />
+                )}
+              </button>
+            )}
+            {chrome.leds && (
+              <button
+                type="button"
+                aria-label={t("mobileScan.sorterLeds")}
+                aria-pressed={chrome.leds.isOn}
+                onClick={chrome.leds.toggle}
+                className={cn(MOBILE_SCAN_CHIP_CLASS, "shrink-0 justify-center px-0")}
+              >
+                {chrome.leds.isOn ? (
+                  <IconSun className="size-5" />
+                ) : (
+                  <IconSunOff className="size-5" />
                 )}
               </button>
             )}

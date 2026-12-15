@@ -168,6 +168,17 @@ export function usePiScanSession(getAllowDuplicates?: () => boolean) {
     [state, unreachableMessage],
   );
 
+  const setLedsOn = useCallback(
+    (isOn: boolean) => {
+      if (!piScanHoldsPort(state)) return;
+      void settlePiScanSessionRequest(
+        updatePiScanSettings({ ledsOn: isOn }),
+        unreachableMessage,
+      );
+    },
+    [state, unreachableMessage],
+  );
+
   const feed = useCallback(() => {
     if (!piScanHoldsPort(state)) return;
     void settlePiScanSessionRequest(feedPiScanSession(), unreachableMessage);
@@ -196,5 +207,6 @@ export function usePiScanSession(getAllowDuplicates?: () => boolean) {
     emergencyStop,
     feed,
     setAutoFeed,
+    setLedsOn,
   };
 }

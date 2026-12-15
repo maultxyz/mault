@@ -187,7 +187,8 @@ export function useScanSession({
   const [modelError, setModelError] = useState<string | null>(null);
   const [modelDownloadPercent, setModelDownloadPercent] = useState<number | null>(null);
   const [isRunning, setIsRunning] = useState(false);
-  useSorterLedSync(isRunning);
+  const leds = useSorterLedSync(isRunning);
+  const firstFeedRequestRef = useRef(0);
   const [autoFeed, setAutoFeedState] = useState(true);
   const [allowDuplicates, setAllowDuplicates] = useState(true);
   const [handScan, setHandScanState] = useState(
@@ -320,6 +321,7 @@ export function useScanSession({
     saveUnmatched,
     playSoundForCard,
     ledRulePlayer,
+    leds,
     autoFeed,
     allowDuplicates,
     handScanActive,
@@ -1662,7 +1664,11 @@ export function useScanSession({
       setPhase("ready");
       return;
     }
-    triggerFeed();
+    const feedRequest = ++firstFeedRequestRef.current;
+    setPhase("feeding");
+    void ctx.leds.lightBeforeFirstFeed().then(() => {
+      if (feedRequest === firstFeedRequestRef.current && runningRef.current) triggerFeed();
+    });
   }, [handleMatched, runCapture, setPhase, triggerFeed]);
 
   const pauseByUser = useCallback(() => pause("user"), [pause]);
@@ -1824,6 +1830,7 @@ export function useScanSession({
     feedOnce,
     autoFeed,
     setAutoFeed,
+    leds: leds.toggle,
     allowDuplicates,
     setAllowDuplicates,
     handScan,

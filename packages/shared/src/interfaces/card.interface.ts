@@ -124,6 +124,8 @@ export interface CardSearchPage {
   nextOffset: number | null;
 }
 
+export type CardSearchScope = { collectionGuid: string } | { gameKey: string };
+
 export interface PlayingCardWithDistance extends PlayingCard {
   distance: number;
   confidence?: number;

@@ -9,9 +9,11 @@ import type {
 export async function waitForPiScanResume(
   session: PiScanRecoveryState,
   reload: (context: PiScanRunContext) => Promise<PiScanRunContext>,
+  whilePaused?: () => Promise<void>,
 ): Promise<boolean> {
   while (session.pauseRequested && !session.stopRequested) {
     session.phase = "paused";
+    await whilePaused?.();
     await new Promise((resolve) => setTimeout(resolve, PI_SCAN_POLL_MS));
   }
   if (session.stopRequested) return false;
@@ -24,7 +26,7 @@ export async function waitForPiScanResume(
     session.message = null;
   }
   // A second pause or stop may arrive while the reload is in flight.
-  if (session.pauseRequested) return waitForPiScanResume(session, reload);
+  if (session.pauseRequested) return waitForPiScanResume(session, reload, whilePaused);
   return !session.stopRequested;
 }
 

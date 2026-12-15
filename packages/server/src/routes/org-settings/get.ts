@@ -34,6 +34,10 @@ export const getOrgSettingsRoute = new Hono<AppEnv>().get(
       orgId,
       isStaff,
     });
+    const isSorterLedControlsEnabled = isFeatureEnabled("sorterLedControls", {
+      orgId,
+      isStaff,
+    });
     const result = await authQuery(c.get("jwtClaims"), async (tx) => {
       const row = await tx.query.orgSettings.findFirst({
         where: eq(orgSettings.orgId, orgId),
@@ -56,6 +60,9 @@ export const getOrgSettingsRoute = new Hono<AppEnv>().get(
             foilLightingCheckEnabled: row?.foilLightingCheckEnabled ?? false,
           }),
           foilStarDetectionEnabled: row?.foilStarDetectionEnabled ?? false,
+          ...(isSorterLedControlsEnabled && {
+            scanLedsEnabled: row?.scanLedsEnabled ?? true,
+          }),
           correctionBinPrompt: row?.correctionBinPrompt ?? true,
           ...(isCorrectionConfirmationEnabled && {
             confirmCardCorrections: row?.confirmCardCorrections ?? true,

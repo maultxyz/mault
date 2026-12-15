@@ -382,6 +382,7 @@ export const orgSettingsDraftFormSchema = z.object({
   foilDetectionEnabled: z.boolean(),
   foilLightingCheckEnabled: z.boolean(),
   foilStarDetectionEnabled: z.boolean(),
+  scanLedsEnabled: z.boolean(),
   correctionBinPrompt: z.boolean(),
   confirmCardCorrections: z.boolean(),
   pauseScanningOnDeploy: z.boolean(),

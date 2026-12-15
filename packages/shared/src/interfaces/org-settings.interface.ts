@@ -12,6 +12,7 @@ export interface OrgSettings {
   foilDetectionEnabled: boolean;
   foilLightingCheckEnabled?: boolean;
   foilStarDetectionEnabled: boolean;
+  scanLedsEnabled?: boolean;
   correctionBinPrompt: boolean;
   confirmCardCorrections?: boolean;
   pauseScanningOnDeploy: boolean;

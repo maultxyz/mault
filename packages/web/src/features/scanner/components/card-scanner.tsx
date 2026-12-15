@@ -60,6 +60,7 @@ import { cn } from "@/lib/utils";
 import type {
   CardScannerComponentProps,
   ScannerOverlayProps,
+  SorterLedToggle,
 } from "@/lib/interfaces/scanner";
 import {
   consecutiveUnmatchedScansAfter,
@@ -94,6 +95,7 @@ import {
 import { isWebBluetoothSupported } from "@/lib/web-bluetooth";
 import { PausedTabHiddenToastBody } from "@/features/scanner/components/paused-tab-hidden-toast-body";
 import { useCameraTorch } from "@/features/scanner/api/use-camera-torch";
+import { useSorterLedControl } from "@/features/scanner/api/use-sorter-led-control";
 
 export function CardScanner({
   className,
@@ -380,6 +382,7 @@ export function CardScanner({
     skipDuplicateCheck: isRemoveModeActive,
   });
   const torch = useCameraTorch(videoRef, isBrowserCameraActive);
+  const ledControl = useSorterLedControl();
   const isCameraActive = piRemote ? piScan.cameraReady : isBrowserCameraActive;
   const piScanLive =
     piScan.state.phase === "running" || piScan.state.phase === "paused";
@@ -390,6 +393,12 @@ export function CardScanner({
     : piRemote && piScan.cameraReady
       ? "paused"
       : status;
+  const piScanLedsOn = piScan.state.ledsOn;
+  const ledToggle: SorterLedToggle | null = piScan.cameraReady
+    ? piScanLive && piScanLedsOn !== undefined
+      ? { isOn: piScanLedsOn, toggle: () => piScan.setLedsOn(!piScanLedsOn) }
+      : null
+    : ledControl.toggle;
   const allowDuplicates = piScanLive
     ? (piScan.state.allowDuplicates ?? true)
     : browserAllowDuplicates;
@@ -850,7 +859,10 @@ export function CardScanner({
       return;
     }
     handleResume();
-    if (autoFeed) void handleFeed();
+    if (!autoFeed) return;
+    await ledControl.lightBeforeFirstFeed();
+    if (isFeedHalted()) return;
+    void handleFeed();
   }, [
     piRemote,
     piScan.cameraReady,
@@ -862,6 +874,8 @@ export function CardScanner({
     handleResume,
     handleFeed,
     autoFeed,
+    ledControl,
+    isFeedHalted,
   ]);
 
   useDesktopScannerControls({
@@ -985,6 +999,7 @@ export function CardScanner({
       }
       isResettingSorter={isResettingSorter}
       onAutoFeedChange={changeAutoFeed}
+      ledToggle={ledToggle}
     />
   );
 
@@ -1147,6 +1162,7 @@ export function CardScanner({
           handScanBins,
           onHandScanBinsChange: setHandScanBins,
           torch,
+          leds: ledToggle,
         })}
         {dialogs}
       </div>

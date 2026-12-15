@@ -1383,6 +1383,9 @@
       "moreMissing_other": "{{count}} more lines not shown",
       "stopFirst": "Pause scanning to change the RI pass.",
       "close": "Close"
+    },
+    "sorterLeds": {
+      "label": "Sorter lights"
     }
   },
   "home": {
@@ -3021,6 +3024,11 @@
       "description": "Mark a scan as foil automatically. Only used for printings that come in both foil and non-foil, and only while the scanner's foil setting is off.",
       "starToggleLabel": "Read the Magic foil star",
       "starToggleDescription": "Mark Magic cards as foil when the collector line shows the ★ printed on foils. Works on every device and adds no time."
+    },
+    "sorterLeds": {
+      "heading": "Sorter lights",
+      "description": "Light the card with the sorter's LED strip while a scan runs. When you press play, the lights come on half a second before the first card is fed, so the camera has time to adjust. Each sorter's brightness is set when you calibrate its camera.",
+      "toggleLabel": "Use the sorter lights while scanning"
     },
     "correctionConfirmation": {
       "heading": "Correction confirmation",
@@ -7452,6 +7460,7 @@
   "scanPile": {
     "title": "Pile",
     "cardDetails": "Card details",
+    "searchForCard": "Search for the right card",
     "chip": "{{game}} pile",
     "barCards_one": "Pile: {{count}} card",
     "barCards_other": "Pile: {{count}} cards",

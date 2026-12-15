@@ -72,6 +72,8 @@ export interface PiScanRunContext extends PiScanSorterConfiguration {
   feedRetryCount: number;
   pipelinedFeed: boolean;
   ledBrightness: number | null;
+  sorterLedControls?: boolean;
+  lightsLedsWhileScanning?: boolean;
   checkBothOrientations: boolean;
   flipCamera: boolean;
   matchesNeeded: number;
@@ -115,6 +117,7 @@ export interface PiScanLive {
   soundEvents: { id: string; clipGuid: string; at: number }[];
   nudgeLimits: FoilNudgeFirmwareLimits | null;
   ledsOn: boolean;
+  ledManualOverride: boolean | null;
   pendingLedEvent: LedRuleEvent | null;
   nudgeCalibration: ServoCalibration | null;
   phase: PiScanSessionPhase;
