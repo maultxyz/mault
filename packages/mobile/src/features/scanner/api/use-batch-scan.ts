@@ -106,7 +106,15 @@ export function useBatchScan(initialMode: BatchScanMode) {
         updateCard(card.key, { status: "identifying" });
         try {
           const outcome = await identifyCardInFrame(frame, card.contour, options, DEFAULT_SCAN_REGION);
-          if (isCurrentRun()) updateCard(card.key, { status: "done", outcome, included: !!outcome.card });
+          const hasMatch = Boolean(outcome.card);
+          const isLowConfidence = Boolean(outcome.matched?.lowConfidenceMatch);
+          if (isCurrentRun()) {
+            updateCard(card.key, {
+              status: "done",
+              outcome,
+              included: hasMatch && !isLowConfidence,
+            });
+          }
         } catch {
           if (isCurrentRun()) updateCard(card.key, { status: "failed" });
         }
@@ -123,9 +131,19 @@ export function useBatchScan(initialMode: BatchScanMode) {
     setProgress(null);
   }, []);
 
-  const toggleIncluded = (key: string) =>
-    setCards((current) => current.map((card) => (card.key === key ? { ...card, included: !card.included } : card)));
+ const toggleIncluded = (key: string) =>
+  setCards((current) =>
+    current.map((card) => {
+      const canToggle =
+        card.status === "done" &&
+        (mode !== "remove" || !!(card.correctedCard ?? card.outcome?.card));
 
+      return card.key === key && canToggle
+        ? { ...card, included: !card.included }
+        : card;
+    }),
+  );
+  
   const correctCard = (key: string, correctedCard: PlayingCard) =>
     updateCard(key, { correctedCard, included: true });
 

@@ -9,7 +9,7 @@ import { SURFACE_RADIUS } from "@/lib/constants/theme";
 import { BATCH_SCAN_LABEL_RADIUS } from "@/lib/constants/scanner";
 import type { BatchScanPhotoProps } from "@/lib/interfaces/scanner";
 
-export function BatchScanPhoto({ photo, cards }: BatchScanPhotoProps) {
+export function BatchScanPhoto({ photo, cards, onToggleIncluded }: BatchScanPhotoProps) {
   const { t } = useTranslation();
   const colors = useTheme();
   const [width, setWidth] = useState(0);
@@ -39,11 +39,11 @@ export function BatchScanPhoto({ photo, cards }: BatchScanPhotoProps) {
           {cards.map((card, index) => {
             const points = contourToPoints(card.contour).map((point) => ({ x: point.x * scale, y: point.y * scale }));
             const path = `M${points.map((point) => `${point.x},${point.y}`).join(" L")} Z`;
-            const label = points[0];
+            const label = points.reduce((best, pt) => (pt.x + pt.y < best.x + best.y ? pt : best), points[0]);
             const stroke = card.included ? colors.primary : colors.onCamera;
             return (
-              <G key={card.key}>
-                <Path d={path} fill="none" stroke={stroke} strokeWidth={2.5} strokeLinejoin="round" opacity={card.included ? 1 : 0.5} />
+              <G key={card.key} onPress={onToggleIncluded ? () => onToggleIncluded(card.key) : undefined}>
+                <Path d={path} fill="transparent" stroke={stroke} strokeWidth={2.5} strokeLinejoin="round" opacity={card.included ? 1 : 0.5} />
                 <Circle cx={label.x} cy={label.y} r={BATCH_SCAN_LABEL_RADIUS} fill={stroke} />
                 <SvgText
                   x={label.x}
