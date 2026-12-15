@@ -1,4 +1,4 @@
-import { csvEscape, exportEntryKey } from "./base";
+import { csvEscape, exportEntryKey, listingPriceOr } from "./base";
 import { marketPrice, productLine, tcgplayerId, tcgplayerPrinting } from "./tcgplayer";
 import {
   SORTSWIFT_CONDITION_CODES,
@@ -23,6 +23,7 @@ export const sortswiftAdapter: ExportAdapter = {
   groupBy: "card-foil",
   games: "all",
   usesTcgplayerSkus: true,
+  listingPriceCurrency: "USD",
   headers: () => [
     "Stock Item ID",
     "Game",
@@ -57,6 +58,7 @@ export const sortswiftAdapter: ExportAdapter = {
   row: (entry, ctx) => {
     const skuMatch = ctx.tcgplayerSkusByEntryKey?.[exportEntryKey(entry)];
     const price = marketPrice(entry);
+    const listingPrice = listingPriceOr(entry, ctx, price);
     return [
       "",
       csvEscape(productLine(ctx)),
@@ -84,8 +86,8 @@ export const sortswiftAdapter: ExportAdapter = {
       "",
       "",
       "",
-      price,
-      ...SORTSWIFT_PRICE_HEADERS.map(() => price),
+      listingPrice,
+      ...SORTSWIFT_PRICE_HEADERS.map(() => listingPrice),
       ...SORTSWIFT_OVERRIDE_PRICE_HEADERS.map(() => ""),
     ];
   },

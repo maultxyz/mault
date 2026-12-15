@@ -1295,6 +1295,10 @@
       "listSellPrices": {
         "name": "Verkaufspreise in Kartenlisten",
         "description": "Fügt der Listenansicht von Sammlungen und der Kartenliste von Lagerorten eine Spalte Verkaufspreis hinzu, für Organisationen mit Kaufen und Verkaufen (Desktop-Web). Planfunktion businessTools."
+      },
+      "exportSellPrices": {
+        "name": "Verkaufspreise in Marktplatz-Exporten",
+        "description": "CSV-Exporte für TCGplayer, TCG Quick Ship, Sort Swift und TCG Powertools führen jede Karte zu ihrem Verkaufspreis, für Organisationen mit Kaufen und Verkaufen, deren Preisquelle dieselbe Währung wie das Format nutzt (USD für TCGplayer, Quick Ship und Sort Swift, EUR für Powertools). Wird auf dem Server erstellt, gilt also für Web, mobiles Web und die mobile App. Planfunktion businessTools."
       }
     }
   },

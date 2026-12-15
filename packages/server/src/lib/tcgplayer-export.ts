@@ -1,43 +1,24 @@
-import { exportEntryKey, groupExportCards, type OrgPricing } from "@magic-vault/shared";
+import { exportEntryKey, groupExportCards } from "@magic-vault/shared";
 import type { Context } from "hono";
 import type { Transaction } from "../db";
 import type { AppEnv } from "../middleware/auth";
 import { auditedQuery } from "./audit/audited-query";
 import { loadCardSellPrices, pricingCurrency } from "./card-pricing";
+import { highestSellPriceByEntryKey } from "./export-listing-prices";
 import {
   TCGPLAYER_EXPORT_FORMAT,
   TCGPLAYER_EXPORT_LISTING_CURRENCY,
 } from "./constants/tcgplayer-export";
 import { isFeatureEnabled } from "./feature-flags";
-import type { TcgplayerExportCard, TcgplayerExportListing } from "./interfaces/tcgplayer-export";
+import type { ExportListingPricesInput } from "./interfaces/export-listing-prices";
+import type { TcgplayerExportListing } from "./interfaces/tcgplayer-export";
 import { orgHasFeature } from "./plan-config";
 import { emitCollectionCardsChanged } from "./session-stream";
 import { markTcgplayerListed, recordTcgplayerPricesSent } from "./tcgplayer-listings";
 
-function highestPriceByEntryKey(
-  cards: TcgplayerExportCard[],
-  sellPrices: ReadonlyMap<string, number | null>,
-): Map<string, number> {
-  const entries = groupExportCards(cards, "card-foil", false);
-  const highestByKey = new Map<string, number>();
-  cards.forEach((card, index) => {
-    const price = sellPrices.get(card.scanId);
-    if (price == null) return;
-    const key = exportEntryKey(entries[index]);
-    highestByKey.set(key, Math.max(highestByKey.get(key) ?? price, price));
-  });
-  return highestByKey;
-}
-
 export async function loadTcgplayerExportListing(
   tx: Transaction,
-  input: {
-    orgId: string;
-    isStaff: boolean;
-    format: string;
-    cards: TcgplayerExportCard[];
-    pricing: OrgPricing;
-  },
+  input: ExportListingPricesInput,
 ): Promise<TcgplayerExportListing | null> {
   if (input.format !== TCGPLAYER_EXPORT_FORMAT || input.cards.length === 0) return null;
   if (pricingCurrency(input.pricing) !== TCGPLAYER_EXPORT_LISTING_CURRENCY) return null;
@@ -49,7 +30,7 @@ export async function loadTcgplayerExportListing(
     input.cards.map((card) => card.scanId),
     input.pricing,
   );
-  const pricesByEntryKey = highestPriceByEntryKey(input.cards, sellPrices);
+  const pricesByEntryKey = highestSellPriceByEntryKey(input.cards, sellPrices);
   const entries = groupExportCards(input.cards, "card-foil", false);
   const scanIdsByPrice = new Map<number, string[]>();
   input.cards.forEach((card, index) => {

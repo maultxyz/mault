@@ -52,6 +52,7 @@ export interface ExportAdapter {
   groupBy: GroupBy;
   games: "all" | string[];
   usesTcgplayerSkus?: boolean;
+  listingPriceCurrency?: string;
   exportsEachCopyInScanOrder?: boolean;
   splitsRowsByStorageStack?: boolean;
   rowKey?: (entry: GroupedEntry, ctx: ExportContext) => string;

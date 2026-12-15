@@ -6,7 +6,7 @@ import {
 } from "../constants/card-export.constant";
 import type { PlayingCardWithDistance } from "../interfaces/card.interface";
 import type { ExportAdapter } from "../interfaces/card-export.interface";
-import { csvEscape } from "./base";
+import { csvEscape, listingPriceOr } from "./base";
 
 const FINISH_PATTERN_MATCH = /\s*\(([^)]*)\)$/;
 const REGULAR_FINISH_TOKEN = "Regular";
@@ -70,6 +70,7 @@ export const powertoolsAdapter: ExportAdapter = {
   filenameSlug: "powertools",
   groupBy: "card-foil",
   games: ["pokemon"],
+  listingPriceCurrency: "EUR",
   headers: () => [
     "cardmarketId",
     "quantity",
@@ -86,7 +87,8 @@ export const powertoolsAdapter: ExportAdapter = {
     "finishType",
     "buyPrice",
   ],
-  row: ({ card, quantity, isFoil, foilType, condition, language }) => {
+  row: (entry, ctx) => {
+    const { card, quantity, isFoil, foilType, condition, language } = entry;
     const raw = card.raw as PowertoolsCardRaw | undefined;
     const finishType = powertoolsFinishType(isFoil, foilType);
     return [
@@ -100,7 +102,7 @@ export const powertoolsAdapter: ExportAdapter = {
       raw?.variants?.firstEdition ? "true" : "",
       finishType.startsWith("Reverse") ? "true" : "",
       "",
-      powertoolsPrice(card, isFoil),
+      listingPriceOr(entry, ctx, powertoolsPrice(card, isFoil)),
       "",
       finishType,
       "",

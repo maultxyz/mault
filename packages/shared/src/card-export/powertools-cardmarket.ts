@@ -5,7 +5,7 @@ import {
 } from "../constants/card-export.constant";
 import type { ExportAdapter, GroupedEntry } from "../interfaces/card-export.interface";
 import { cardPriceFor } from "../price-source";
-import { csvEscape } from "./base";
+import { csvEscape, listingPriceOr } from "./base";
 
 const FOIL_FINISH_TYPE = "Foil";
 const REGULAR_FINISH_TYPE = "Regular";
@@ -39,6 +39,7 @@ export const powertoolsCardmarketAdapter: ExportAdapter = {
   groupBy: "card-foil",
   splitsRowsByStorageStack: true,
   games: POWERTOOLS_CARDMARKET_GAME_KEYS,
+  listingPriceCurrency: "EUR",
   headers: () => [
     "cardmarketId",
     "quantity",
@@ -53,7 +54,7 @@ export const powertoolsCardmarketAdapter: ExportAdapter = {
     "buyPrice",
     "location",
   ],
-  row: (entry) => [
+  row: (entry, ctx) => [
     cardmarketId(entry),
     String(entry.quantity),
     csvEscape(entry.card.name),
@@ -61,7 +62,7 @@ export const powertoolsCardmarketAdapter: ExportAdapter = {
     POWERTOOLS_CONDITION_CODES[entry.condition],
     CARD_LANGUAGE_NAMES[entry.language] ?? entry.language,
     "false",
-    cardmarketPrice(entry),
+    listingPriceOr(entry, ctx, cardmarketPrice(entry)),
     "",
     entry.isFoil ? FOIL_FINISH_TYPE : REGULAR_FINISH_TYPE,
     "",

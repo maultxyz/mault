@@ -1295,6 +1295,10 @@
       "listSellPrices": {
         "name": "Prix de vente dans les listes de cartes",
         "description": "Ajoute une colonne Prix de vente à la vue en liste des collections et à la liste des cartes des emplacements de rangement, pour les organisations Achat et vente (web sur ordinateur). Fonctionnalité de plan businessTools."
+      },
+      "exportSellPrices": {
+        "name": "Prix de vente dans les exports marketplace",
+        "description": "Les exports CSV TCGplayer, TCG Quick Ship, Sort Swift et TCG Powertools indiquent chaque carte à son prix de vente, pour les organisations Achat et vente dont la source de prix utilise la même devise que le format (USD pour TCGplayer, Quick Ship et Sort Swift, EUR pour Powertools). Généré sur le serveur, donc valable sur le web, le web mobile et l’app mobile. Fonctionnalité de plan businessTools."
       }
     }
   },
