@@ -7,7 +7,6 @@ import { CORRECTION_AUTO_CLOSE_SECONDS_OPTIONS, DEFAULT_CORRECTION_AUTO_CLOSE_SE
 import { OptionSheet } from "@/components/ui/option-sheet";
 import { SelectField } from "@/components/ui/select-field";
 import { SwitchRow } from "@/components/ui/switch-row";
-import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { useOrgSettingsDraft } from "@/features/settings/api/use-org-settings-draft";
 import { SettingsPage } from "@/features/settings/components/settings-page";
@@ -22,9 +21,8 @@ export default function ScanningSettingsScreen() {
   const isCorrectionConfirmationEnabled = billing.data?.featureFlags?.cardCorrectionConfirmation === true;
   const isSorterLedSettingShown =
     billing.data?.featureFlags?.sorterLeds === true && billing.data?.featureFlags?.sorterLedControls === true;
-  const hasBusinessTools = useHasBusinessTools();
   const isFullResolutionScanPhotosSettingShown =
-    billing.data?.featureFlags?.fullResolutionScanPhotos === true && hasBusinessTools;
+    billing.data?.featureFlags?.fullResolutionScanPhotos === true && billing.data?.fullResolutionScanPhotos === true;
   const isScanSecondAttemptSettingShown = billing.data?.featureFlags?.scanSecondAttempt === true;
   const disabled = draft.isLoading || draft.isSaving;
   const correctionBinPrompt = useWatch({ control: draft.control, name: "correctionBinPrompt" });

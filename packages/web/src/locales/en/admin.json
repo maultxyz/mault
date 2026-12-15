@@ -520,6 +520,10 @@
       "longShareLinks": {
         "label": "Longer view links",
         "description": "View links can last any of the day lengths set on the web in Admin > Share links. Without it they use the short length set there."
+      },
+      "fullResolutionScanPhotos": {
+        "label": "Full-resolution scan photos",
+        "description": "The Settings > Scanning switch that saves each scan photo at the camera's full resolution, cut out along the card's edges. Turning it off stops new full-resolution photos; photos already saved stay."
       }
     },
     "limits": {
@@ -1262,7 +1266,11 @@
       },
       "fullResolutionScanPhotos": {
         "name": "Full-resolution scan photos",
-        "description": "A Settings > Scanning switch for Buy and sell organizations that saves each scan photo at the camera's full resolution, cut out along the card's edges, instead of the 448 px square."
+        "description": "A Settings > Scanning switch for plans with Full-resolution scan photos (set per plan in Admin > Plans) that saves each scan photo at the camera's full resolution, cut out along the card's edges, instead of the 448 px square."
+      },
+      "scanImageWatermarkSetting": {
+        "name": "Scan photo watermark setting",
+        "description": "A Settings > General switch (owners and admins) that turns off the Mault strip on downloaded scan photos, in the app and on public links, so the stored photo downloads as it was saved."
       },
       "scanSecondAttempt": {
         "name": "Pause on unsure scans",

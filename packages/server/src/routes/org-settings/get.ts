@@ -43,6 +43,10 @@ export const getOrgSettingsRoute = new Hono<AppEnv>().get(
       orgId,
       isStaff,
     });
+    const isScanImageWatermarkSettingEnabled = isFeatureEnabled("scanImageWatermarkSetting", {
+      orgId,
+      isStaff,
+    });
     const isScanSecondAttemptEnabled = isFeatureEnabled("scanSecondAttempt", {
       orgId,
       isStaff,
@@ -52,7 +56,7 @@ export const getOrgSettingsRoute = new Hono<AppEnv>().get(
         where: eq(orgSettings.orgId, orgId),
       });
       const canSaveFullResolutionScanPhotos =
-        isFullResolutionScanPhotosEnabled && (await orgHasFeature(tx, orgId, "businessTools"));
+        isFullResolutionScanPhotosEnabled && (await orgHasFeature(tx, orgId, "fullResolutionScanPhotos"));
 
       return {
         success: true,
@@ -76,6 +80,9 @@ export const getOrgSettingsRoute = new Hono<AppEnv>().get(
           }),
           ...(canSaveFullResolutionScanPhotos && {
             saveFullResolutionScanPhotos: row?.saveFullResolutionScanPhotos ?? false,
+          }),
+          ...(isScanImageWatermarkSettingEnabled && {
+            watermarkScanImageDownloads: row?.watermarkScanImageDownloads ?? true,
           }),
           correctionBinPrompt: row?.correctionBinPrompt ?? true,
           ...(isCorrectionConfirmationEnabled && {

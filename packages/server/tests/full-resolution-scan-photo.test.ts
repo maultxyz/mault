@@ -39,7 +39,7 @@ test("a rotated card is turned upright in the full-resolution photo", () => {
   assert.ok(rotated.data[(rotated.height - 1) * rotated.width * 4] > upright.data[(upright.height - 1) * upright.width * 4]);
 });
 
-test("full-resolution photos need the flag, Buy and sell and the setting", () => {
+test("full-resolution photos need the flag, the plan feature and the setting", () => {
   assert.equal(savesFullResolutionScanPhotos(true, true, true), true);
   assert.equal(savesFullResolutionScanPhotos(false, true, true), false);
   assert.equal(savesFullResolutionScanPhotos(true, false, true), false);

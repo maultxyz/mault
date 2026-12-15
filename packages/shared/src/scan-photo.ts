@@ -30,8 +30,8 @@ export function fullResolutionScanPhoto(
 
 export function savesFullResolutionScanPhotos(
   isFlagOn: boolean,
-  hasBusinessTools: boolean,
+  hasPlanFeature: boolean,
   isSettingOn: boolean | undefined,
 ): boolean {
-  return isFlagOn && hasBusinessTools && isSettingOn === true;
+  return isFlagOn && hasPlanFeature && isSettingOn === true;
 }

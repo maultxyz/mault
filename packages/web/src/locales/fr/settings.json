@@ -124,6 +124,11 @@
     "description": "Chaque organisation est classée selon le nombre de cartes scannées dans le classement des statistiques et dans le bot Discord. Les organisations qui ne l'activent pas apparaissent anonymement.",
     "toggleLabel": "Afficher le nom de mon organisation dans le classement"
   },
+  "scanImageWatermark": {
+    "heading": "Téléchargement des photos de scan",
+    "description": "Les photos de scan téléchargées reçoivent une bande Mault en bas. Désactivez-la pour télécharger la photo telle qu'elle a été enregistrée, y compris depuis vos liens partagés et pages de boutique.",
+    "toggleLabel": "Ajouter la bande Mault aux photos de scan téléchargées"
+  },
   "sectionIntros": {
     "general": "Ta langue, ta couleur d'accent et la disposition du scanner, et si le nom de ton organisation apparaît dans le classement.",
     "organization": "Renomme ton organisation, invite des personnes et choisis ce que chaque membre peut faire.",

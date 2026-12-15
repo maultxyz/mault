@@ -14,6 +14,7 @@ export interface OrgSettings {
   foilStarDetectionEnabled: boolean;
   scanLedsEnabled?: boolean;
   saveFullResolutionScanPhotos?: boolean;
+  watermarkScanImageDownloads?: boolean;
   correctionBinPrompt: boolean;
   confirmCardCorrections?: boolean;
   pauseScanningOnDeploy: boolean;

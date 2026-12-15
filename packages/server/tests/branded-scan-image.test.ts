@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseScanImageSide, scanImageDownloadFileName } from "@magic-vault/shared";
 import sharp from "sharp";
-import { brandedCardHeight, renderBrandedScanImage } from "../src/lib/branded-scan-image";
+import {
+  brandedCardHeight,
+  renderBrandedScanImage,
+  renderUnbrandedScanImage,
+} from "../src/lib/branded-scan-image";
 import { renderScanNotificationImage } from "../src/lib/discord/scan-notification-image";
 import { SCAN_NOTIFICATION_IMAGE_CARD_WIDTH } from "../src/lib/constants/discord";
 import {
@@ -34,6 +38,27 @@ test("branded scan image upscales small photos to the minimum width", async () =
     .toBuffer();
   const { width } = await sharp(await renderBrandedScanImage(photo)).metadata();
   assert.equal(width, BRANDED_SCAN_IMAGE_MIN_WIDTH);
+});
+
+test("an unbranded download of a card-shaped JPEG is the saved file", async () => {
+  const photo = await sharp({
+    create: { width: 1714, height: 2400, channels: 3, background: "#3366aa" },
+  })
+    .jpeg()
+    .toBuffer();
+  assert.equal(await renderUnbrandedScanImage(photo), photo);
+});
+
+test("an unbranded download of a square photo is stretched to card proportions with no strip", async () => {
+  const photo = await sharp({
+    create: { width: 448, height: 448, channels: 3, background: "#3366aa" },
+  })
+    .jpeg()
+    .toBuffer();
+  const { width, height, format } = await sharp(await renderUnbrandedScanImage(photo)).metadata();
+  assert.equal(format, "jpeg");
+  assert.equal(width, BRANDED_SCAN_IMAGE_MIN_WIDTH);
+  assert.equal(height, brandedCardHeight(BRANDED_SCAN_IMAGE_MIN_WIDTH));
 });
 
 test("scan image download names are slugged per side", () => {

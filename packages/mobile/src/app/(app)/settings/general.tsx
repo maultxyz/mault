@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
@@ -7,9 +8,11 @@ import { Icon } from "@/components/ui/icon";
 import { ListGroup } from "@/components/ui/list-group";
 import { ListRow } from "@/components/ui/list-row";
 import { SwitchRow } from "@/components/ui/switch-row";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import { useOrgSettingsDraft } from "@/features/settings/api/use-org-settings-draft";
 import { SettingsPage } from "@/features/settings/components/settings-page";
 import { SettingsSection } from "@/features/settings/components/settings-section";
+import { useActiveOrgId } from "@/hooks/use-org";
 import { useTheme } from "@/hooks/use-theme";
 import { ORG_THEME_COLORS } from "@magic-vault/shared";
 import { CONTROL_RADIUS, SPACING } from "@/lib/constants/theme";
@@ -19,6 +22,8 @@ export default function GeneralSettingsScreen() {
   const colors = useTheme();
   const draft = useOrgSettingsDraft();
   const disabled = draft.isLoading || draft.isSaving;
+  const billing = useQuery(billingQueryOptions(useActiveOrgId()));
+  const isScanImageWatermarkSettingEnabled = billing.data?.featureFlags?.scanImageWatermarkSetting === true;
   return (
     <SettingsPage
       title={t("settings.sections.general.title")}
@@ -94,6 +99,28 @@ export default function GeneralSettingsScreen() {
           )}
         />
       </SettingsSection>
+      {isScanImageWatermarkSettingEnabled ? (
+        <SettingsSection
+          title={t("settings.scanImageWatermark.heading")}
+          description={t("settings.scanImageWatermark.description")}
+        >
+          {!draft.isLoading && !draft.canManageOrgSettings ? (
+            <Callout tone="info" title={t("settings.business.managersOnly")} />
+          ) : null}
+          <Controller
+            control={draft.control}
+            name="watermarkScanImageDownloads"
+            render={({ field }) => (
+              <SwitchRow
+                title={t("settings.scanImageWatermark.toggleLabel")}
+                value={field.value}
+                disabled={disabled || !draft.canManageOrgSettings}
+                onValueChange={field.onChange}
+              />
+            )}
+          />
+        </SettingsSection>
+      ) : null}
     </SettingsPage>
   );
 }

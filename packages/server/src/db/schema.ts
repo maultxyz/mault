@@ -1973,6 +1973,7 @@ export const orgSettings = pgTable(
       .default(false),
     scanLedsEnabled: boolean("scan_leds_enabled").notNull().default(true),
     saveFullResolutionScanPhotos: boolean("save_full_resolution_scan_photos").notNull().default(false),
+    watermarkScanImageDownloads: boolean("watermark_scan_image_downloads").notNull().default(true),
     foilLightingCheckEnabled: boolean("foil_lighting_check_enabled")
       .notNull()
       .default(false),

@@ -47,6 +47,7 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       foilStarDetectionEnabled?: boolean;
       scanLedsEnabled?: boolean;
       saveFullResolutionScanPhotos?: boolean;
+      watermarkScanImageDownloads?: boolean;
       correctionBinPrompt?: boolean;
       confirmCardCorrections?: boolean;
       pauseScanningOnDeploy?: boolean;
@@ -103,6 +104,10 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       orgId,
       isStaff,
     });
+    const isScanImageWatermarkSettingEnabled = isFeatureEnabled("scanImageWatermarkSetting", {
+      orgId,
+      isStaff,
+    });
     const isScanSecondAttemptEnabled = isFeatureEnabled("scanSecondAttempt", {
       orgId,
       isStaff,
@@ -113,7 +118,7 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
         where: eq(orgSettings.orgId, orgId),
       });
       const canSaveFullResolutionScanPhotos =
-        isFullResolutionScanPhotosEnabled && (await orgHasFeature(tx, orgId, "businessTools"));
+        isFullResolutionScanPhotosEnabled && (await orgHasFeature(tx, orgId, "fullResolutionScanPhotos"));
 
       const foilChecks = exclusiveFoilCheckSettings(
         {
@@ -170,6 +175,10 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
           canSaveFullResolutionScanPhotos && "saveFullResolutionScanPhotos" in body
             ? (body.saveFullResolutionScanPhotos ?? false)
             : (existing?.saveFullResolutionScanPhotos ?? false),
+        watermarkScanImageDownloads:
+          isScanImageWatermarkSettingEnabled && "watermarkScanImageDownloads" in body
+            ? (body.watermarkScanImageDownloads ?? true)
+            : (existing?.watermarkScanImageDownloads ?? true),
         correctionBinPrompt:
           "correctionBinPrompt" in body
             ? (body.correctionBinPrompt ?? true)
@@ -214,6 +223,8 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
       };
       const current = {
         leaderboardOptIn: existing?.leaderboardOptIn ?? DEFAULT_ORG_SETTINGS.leaderboardOptIn,
+        watermarkScanImageDownloads:
+          existing?.watermarkScanImageDownloads ?? DEFAULT_ORG_SETTINGS.watermarkScanImageDownloads,
         discordNotifyOnScan:
           existing?.discordNotifyOnScan ?? DEFAULT_ORG_SETTINGS.discordNotifyOnScan,
         discordScanUseThreads:
@@ -275,6 +286,9 @@ export const editOrgSettingsRoute = new Hono<AppEnv>().put(
           }),
           ...(canSaveFullResolutionScanPhotos && {
             saveFullResolutionScanPhotos: merged.saveFullResolutionScanPhotos,
+          }),
+          ...(isScanImageWatermarkSettingEnabled && {
+            watermarkScanImageDownloads: merged.watermarkScanImageDownloads,
           }),
           correctionBinPrompt: merged.correctionBinPrompt,
           ...(isCorrectionConfirmationEnabled && {

@@ -922,7 +922,7 @@
       "brightness": "Flash brightness"
     },
     "start": "Start",
-    "resume": "Resume",
+    "resume": "Resume",
     "secondAttempt": {
       "tryAgain": "Try again",
       "sortAnyway": "Sort anyway"
@@ -3047,6 +3047,11 @@
       "description": "Save each card's photo at the camera's full resolution, cut out along the card's edges, instead of the small square image used for matching. Useful for listing photos. Photos take more storage and each scan takes a little longer.",
       "toggleLabel": "Save full-resolution scan photos"
     },
+    "scanImageWatermark": {
+      "heading": "Scan photo downloads",
+      "description": "Downloaded scan photos get a Mault strip along the bottom. Turn it off to download the photo as it was saved, including on your shared links and shop pages.",
+      "toggleLabel": "Add the Mault strip to downloaded scan photos"
+    },
     "correctionConfirmation": {
       "heading": "Correction confirmation",
       "description": "Asks before a card is changed to a different match, so a stray click or tap doesn't swap a correct card.",
@@ -3198,7 +3203,8 @@
           "apiAccess": "API access",
           "businessTools": "Buy and sell",
           "reviewAutoCheck": "Review auto-check",
-          "longShareLinks": "View links up to 30 days"
+          "longShareLinks": "View links up to 30 days",
+          "fullResolutionScanPhotos": "Full-resolution scan photos"
         },
         "unlimited": "Unlimited",
         "included": "Included",
@@ -4894,6 +4900,10 @@
         "longShareLinks": {
           "label": "Longer view links",
           "description": "View links can last any of the day lengths set on the web in Admin > Share links. Without it they use the short length set there."
+        },
+        "fullResolutionScanPhotos": {
+          "label": "Full-resolution scan photos",
+          "description": "The Settings > Scanning switch that saves each scan photo at the camera's full resolution, cut out along the card's edges. Turning it off stops new full-resolution photos; photos already saved stay."
         }
       },
       "limits": {

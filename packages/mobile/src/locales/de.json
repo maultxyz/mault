@@ -922,7 +922,7 @@
       "brightness": "Blitzhelligkeit"
     },
     "start": "Start",
-    "resume": "Fortsetzen",
+    "resume": "Fortsetzen",
     "secondAttempt": {
       "tryAgain": "Erneut versuchen",
       "sortAnyway": "Trotzdem sortieren"
@@ -3047,6 +3047,11 @@
       "description": "Speichere das Foto jeder Karte in der vollen Auflösung der Kamera, entlang der Kartenränder ausgeschnitten, statt des kleinen quadratischen Bilds für den Abgleich. Praktisch für Angebotsfotos. Die Fotos brauchen mehr Speicher und jeder Scan dauert etwas länger.",
       "toggleLabel": "Scanfotos in voller Auflösung speichern"
     },
+    "scanImageWatermark": {
+      "heading": "Downloads von Scanfotos",
+      "description": "Heruntergeladene Scanfotos bekommen unten einen Mault-Streifen. Schalte ihn aus, um das Foto so herunterzuladen, wie es gespeichert wurde, auch über deine geteilten Links und Shopseiten.",
+      "toggleLabel": "Mault-Streifen zu heruntergeladenen Scanfotos hinzufügen"
+    },
     "correctionConfirmation": {
       "heading": "Korrekturbestätigung",
       "description": "Fragt nach, bevor eine Karte durch einen anderen Treffer ersetzt wird, damit ein versehentlicher Klick oder Tipp keine richtige Karte austauscht.",
@@ -3198,7 +3203,8 @@
           "apiAccess": "API-Zugriff",
           "businessTools": "Ankauf und Verkauf",
           "reviewAutoCheck": "Automatische Prüfung",
-          "longShareLinks": "Ansichtslinks bis 30 Tage"
+          "longShareLinks": "Ansichtslinks bis 30 Tage",
+          "fullResolutionScanPhotos": "Scanfotos in voller Auflösung"
         },
         "unlimited": "Unbegrenzt",
         "included": "Enthalten",
@@ -4894,6 +4900,10 @@
         "longShareLinks": {
           "label": "Längere Ansichtslinks",
           "description": "Ansichtslinks können jede Laufzeit in Tagen haben, die im Web unter Admin > Freigabelinks festgelegt ist. Ohne diese Funktion gilt die dort festgelegte kurze Laufzeit."
+        },
+        "fullResolutionScanPhotos": {
+          "label": "Scanfotos in voller Auflösung",
+          "description": "Der Schalter unter Einstellungen > Scannen, der jedes Scanfoto in der vollen Auflösung der Kamera speichert, entlang der Kartenränder ausgeschnitten. Ausschalten stoppt neue Fotos in voller Auflösung; bereits gespeicherte Fotos bleiben."
         }
       },
       "limits": {

@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { useOrgSettingsDraft } from "@/features/companies/api/use-org-settings-draft";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { ORG_THEME_COLORS } from "@magic-vault/shared";
 import { Controller } from "react-hook-form";
@@ -22,6 +23,7 @@ export default function SettingsGeneralPage() {
   const isMobile = useIsMobile();
   const draft = useOrgSettingsDraft();
   const disabled = draft.isLoading || draft.isSaving;
+  const isScanImageWatermarkSettingEnabled = useFeatureFlag("scanImageWatermarkSetting");
 
   return (
     <SettingsSections>
@@ -100,6 +102,29 @@ export default function SettingsGeneralPage() {
           />
         </label>
       </SettingsSection>
+      {isScanImageWatermarkSettingEnabled && (
+        <SettingsSection
+          heading={t("scanImageWatermark.heading")}
+          description={t("scanImageWatermark.description")}
+        >
+          {!draft.isLoading && !draft.canManageOrgSettings && <ManagersOnlyNote />}
+          <label className="flex items-center justify-between gap-3">
+            <span className="text-sm">{t("scanImageWatermark.toggleLabel")}</span>
+            <Controller
+              control={draft.control}
+              name="watermarkScanImageDownloads"
+              render={({ field }) => (
+                <Switch
+                  aria-label={t("scanImageWatermark.toggleLabel")}
+                  checked={field.value}
+                  disabled={disabled || !draft.canManageOrgSettings}
+                  onCheckedChange={field.onChange}
+                />
+              )}
+            />
+          </label>
+        </SettingsSection>
+      )}
       <SaveBar
         show={draft.isDirty}
         isSaving={draft.isSaving}

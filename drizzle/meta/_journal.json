@@ -2010,6 +2010,13 @@
       "when": 1797313593276,
       "tag": "0286_scan_second_attempt",
       "breakpoints": true
+    },
+    {
+      "idx": 287,
+      "version": "7",
+      "when": 1797343939658,
+      "tag": "0287_scan_image_watermark_setting",
+      "breakpoints": true
     }
   ]
 }

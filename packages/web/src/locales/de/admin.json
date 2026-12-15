@@ -457,6 +457,10 @@
       "longShareLinks": {
         "label": "Längere Ansichtslinks",
         "description": "Ansichtslinks können jede Laufzeit in Tagen haben, die im Web unter Admin > Freigabelinks festgelegt ist. Ohne diese Funktion gilt die dort festgelegte kurze Laufzeit."
+      },
+      "fullResolutionScanPhotos": {
+        "label": "Scanfotos in voller Auflösung",
+        "description": "Der Schalter unter Einstellungen > Scannen, der jedes Scanfoto in der vollen Auflösung der Kamera speichert, entlang der Kartenränder ausgeschnitten. Ausschalten stoppt neue Fotos in voller Auflösung; bereits gespeicherte Fotos bleiben."
       }
     },
     "limits": {
@@ -1262,7 +1266,11 @@
       },
       "fullResolutionScanPhotos": {
         "name": "Scanfotos in voller Auflösung",
-        "description": "Ein Schalter unter Einstellungen > Scannen für Organisationen mit Kaufen und Verkaufen, der jedes Scanfoto in der vollen Auflösung der Kamera speichert, entlang der Kartenränder ausgeschnitten, statt als 448-px-Quadrat."
+        "description": "Ein Schalter unter Einstellungen > Scannen für Pläne mit Scanfotos in voller Auflösung (pro Plan unter Admin > Tarife festgelegt), der jedes Scanfoto in der vollen Auflösung der Kamera speichert, entlang der Kartenränder ausgeschnitten, statt als 448-px-Quadrat."
+      },
+      "scanImageWatermarkSetting": {
+        "name": "Einstellung für das Wasserzeichen auf Scanfotos",
+        "description": "Ein Schalter unter Einstellungen > Allgemein (Inhaber und Admins), der den Mault-Streifen auf heruntergeladenen Scanfotos abschaltet, in der App und auf öffentlichen Links, sodass das Foto so heruntergeladen wird, wie es gespeichert wurde."
       },
       "scanSecondAttempt": {
         "name": "Bei unsicheren Scans pausieren",

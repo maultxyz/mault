@@ -26,6 +26,7 @@ function toDraft(settings: OrgSettings): OrgSettingsDraftFormValues {
     foilStarDetectionEnabled: settings.foilStarDetectionEnabled,
     scanLedsEnabled: settings.scanLedsEnabled ?? true,
     saveFullResolutionScanPhotos: settings.saveFullResolutionScanPhotos ?? false,
+    watermarkScanImageDownloads: settings.watermarkScanImageDownloads ?? true,
     correctionBinPrompt: settings.correctionBinPrompt,
     confirmCardCorrections: settings.confirmCardCorrections ?? true,
     pauseScanningOnDeploy: settings.pauseScanningOnDeploy,

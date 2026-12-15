@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
-import { useHasBusinessTools } from "@/features/business/api/use-has-business-tools";
+import { useBilling } from "@/features/billing/api/use-billing";
 import { useOrgSettingsDraft } from "@/features/companies/api/use-org-settings-draft";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useIsMobile } from "@/hooks/use-is-mobile";
@@ -34,7 +34,7 @@ export default function SettingsScanningPage() {
   const isSorterLedControlsEnabled = useFeatureFlag("sorterLedControls");
   const isFullResolutionScanPhotosEnabled = useFeatureFlag("fullResolutionScanPhotos");
   const isScanSecondAttemptEnabled = useFeatureFlag("scanSecondAttempt");
-  const hasBusinessTools = useHasBusinessTools();
+  const { billing } = useBilling();
   const disabled = draft.isLoading || draft.isSaving;
   const ocrEnabled = useWatch({ control: draft.control, name: "ocrEnabled" });
   const correctionBinPrompt = useWatch({
@@ -211,7 +211,7 @@ export default function SettingsScanningPage() {
           </label>
         </SettingsSection>
       )}
-      {isFullResolutionScanPhotosEnabled && hasBusinessTools && (
+      {isFullResolutionScanPhotosEnabled && billing?.fullResolutionScanPhotos === true && (
         <SettingsSection
           heading={t("fullResolutionScanPhotos.heading")}
           description={t("fullResolutionScanPhotos.description")}

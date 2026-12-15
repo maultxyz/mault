@@ -298,7 +298,7 @@ async function loadRunContext(
     ),
     savesFullResolutionScanPhotos: savesFullResolutionScanPhotos(
       features.isFullResolutionScanPhotosEnabled,
-      await orgHasFeature(tx, orgId, "businessTools"),
+      await orgHasFeature(tx, orgId, "fullResolutionScanPhotos"),
       settings?.saveFullResolutionScanPhotos,
     ),
     secondAttempt: features.isScanSecondAttemptEnabled

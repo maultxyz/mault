@@ -1,0 +1,1 @@
+ALTER TABLE "org_settings" ADD COLUMN "watermark_scan_image_downloads" boolean DEFAULT true NOT NULL;

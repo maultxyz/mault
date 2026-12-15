@@ -31,6 +31,7 @@ function settings({
       businessTools,
       reviewAutoCheck: false,
       longShareLinks: false,
+      fullResolutionScanPhotos: false,
     },
     limits: {
       dailyScans: null,

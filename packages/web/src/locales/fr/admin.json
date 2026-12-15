@@ -457,6 +457,10 @@
       "longShareLinks": {
         "label": "Liens de consultation plus longs",
         "description": "Les liens de consultation peuvent durer l'une des durées en jours définies sur le web dans Admin > Liens de partage. Sans cela, ils utilisent la durée courte définie là."
+      },
+      "fullResolutionScanPhotos": {
+        "label": "Photos de scan en pleine résolution",
+        "description": "L'interrupteur de Paramètres > Scan qui enregistre chaque photo de scan à la pleine résolution de la caméra, découpée le long des bords de la carte. Le désactiver arrête les nouvelles photos en pleine résolution ; les photos déjà enregistrées restent."
       }
     },
     "limits": {
@@ -1262,7 +1266,11 @@
       },
       "fullResolutionScanPhotos": {
         "name": "Photos de scan en pleine résolution",
-        "description": "Un interrupteur dans Paramètres > Scan pour les organisations Achat et vente, qui enregistre chaque photo de scan à la pleine résolution de la caméra, découpée le long des bords de la carte, au lieu du carré de 448 px."
+        "description": "Un interrupteur dans Paramètres > Scan pour les forfaits avec Photos de scan en pleine résolution (réglé par forfait dans Admin > Offres), qui enregistre chaque photo de scan à la pleine résolution de la caméra, découpée le long des bords de la carte, au lieu du carré de 448 px."
+      },
+      "scanImageWatermarkSetting": {
+        "name": "Réglage du filigrane des photos de scan",
+        "description": "Un interrupteur dans Paramètres > Général (propriétaires et admins) qui retire la bande Mault des photos de scan téléchargées, dans l'app et sur les liens publics, pour télécharger la photo telle qu'elle a été enregistrée."
       },
       "scanSecondAttempt": {
         "name": "Pause sur les scans incertains",

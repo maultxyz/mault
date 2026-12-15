@@ -124,6 +124,11 @@
     "description": "Jede Organisation wird in der Bestenliste unter Statistiken und im Discord-Bot nach der Anzahl gescannter Karten gereiht. Organisationen ohne Zustimmung erscheinen anonym.",
     "toggleLabel": "Den Namen meiner Organisation in der Bestenliste zeigen"
   },
+  "scanImageWatermark": {
+    "heading": "Downloads von Scanfotos",
+    "description": "Heruntergeladene Scanfotos bekommen unten einen Mault-Streifen. Schalte ihn aus, um das Foto so herunterzuladen, wie es gespeichert wurde, auch über deine geteilten Links und Shopseiten.",
+    "toggleLabel": "Mault-Streifen zu heruntergeladenen Scanfotos hinzufügen"
+  },
   "sectionIntros": {
     "general": "Deine Sprache, Akzentfarbe und Scanner-Anordnung und ob der Name deiner Organisation in der Bestenliste erscheint.",
     "organization": "Benenne deine Organisation um, lade Leute ein und lege fest, was jedes Mitglied darf.",

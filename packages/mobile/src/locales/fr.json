@@ -922,7 +922,7 @@
       "brightness": "Luminosité du flash"
     },
     "start": "Démarrer",
-    "resume": "Reprendre",
+    "resume": "Reprendre",
     "secondAttempt": {
       "tryAgain": "Réessayer",
       "sortAnyway": "Trier quand même"
@@ -3047,6 +3047,11 @@
       "description": "Enregistre la photo de chaque carte à la pleine résolution de la caméra, découpée le long des bords de la carte, au lieu de la petite image carrée utilisée pour la reconnaissance. Pratique pour les photos d'annonce. Les photos prennent plus de stockage et chaque scan prend un peu plus de temps.",
       "toggleLabel": "Enregistrer les photos de scan en pleine résolution"
     },
+    "scanImageWatermark": {
+      "heading": "Téléchargement des photos de scan",
+      "description": "Les photos de scan téléchargées reçoivent une bande Mault en bas. Désactivez-la pour télécharger la photo telle qu'elle a été enregistrée, y compris depuis vos liens partagés et pages de boutique.",
+      "toggleLabel": "Ajouter la bande Mault aux photos de scan téléchargées"
+    },
     "correctionConfirmation": {
       "heading": "Confirmation des corrections",
       "description": "Demande une confirmation avant de remplacer une carte par une autre correspondance, pour qu'un clic ou un toucher accidentel ne change pas une carte correcte.",
@@ -3198,7 +3203,8 @@
           "apiAccess": "Accès API",
           "businessTools": "Achat et vente",
           "reviewAutoCheck": "Vérification auto",
-          "longShareLinks": "Liens de consultation jusqu'à 30 jours"
+          "longShareLinks": "Liens de consultation jusqu'à 30 jours",
+          "fullResolutionScanPhotos": "Photos de scan en pleine résolution"
         },
         "unlimited": "Illimité",
         "included": "Inclus",
@@ -4894,6 +4900,10 @@
         "longShareLinks": {
           "label": "Liens de consultation plus longs",
           "description": "Les liens de consultation peuvent durer l'une des durées en jours définies sur le web dans Admin > Liens de partage. Sans cela, ils utilisent la durée courte définie là."
+        },
+        "fullResolutionScanPhotos": {
+          "label": "Photos de scan en pleine résolution",
+          "description": "L'interrupteur de Paramètres > Scan qui enregistre chaque photo de scan à la pleine résolution de la caméra, découpée le long des bords de la carte. Le désactiver arrête les nouvelles photos en pleine résolution ; les photos déjà enregistrées restent."
         }
       },
       "limits": {

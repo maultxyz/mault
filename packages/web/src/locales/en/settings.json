@@ -130,6 +130,11 @@
     "description": "Every organization is ranked by how many cards it has scanned on the leaderboard in Stats and in the Discord bot. Organizations that don't opt in show as anonymous.",
     "toggleLabel": "Show my organization's name on the leaderboard"
   },
+  "scanImageWatermark": {
+    "heading": "Scan photo downloads",
+    "description": "Downloaded scan photos get a Mault strip along the bottom. Turn it off to download the photo as it was saved, including on your shared links and shop pages.",
+    "toggleLabel": "Add the Mault strip to downloaded scan photos"
+  },
   "sectionIntros": {
     "general": "Your language, accent color and scanner layout, and whether your organization's name shows on the leaderboard.",
     "organization": "Rename your organization, invite people and choose what each member can do.",

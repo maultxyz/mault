@@ -26,6 +26,7 @@ import { loadShopPhotoRow, resolveShopPhotoUrl } from "../../lib/shop-photo";
 import type { AppEnv } from "../../middleware/auth";
 import { isUuid } from "../collections/cards-query";
 import { orgHasFeature } from "../../lib/plan-config";
+import { watermarksScanImageDownloads } from "../../lib/scan-image-watermark";
 
 export function createPublicCardBrowseRoute({
   resolveScope,
@@ -111,7 +112,12 @@ export function createPublicCardBrowseRoute({
       const scanId = c.req.param("scanId");
       if (!isUuid(scanId)) return brandedScanImageResponse(c, null);
       const side = parseScanImageSide(c.req.query(SCAN_IMAGE_SIDE_QUERY_PARAM));
-      return brandedScanImageResponse(c, await loadPublicCardScanImage(scope, scanId, side));
+      const image = await loadPublicCardScanImage(scope, scanId, side);
+      return brandedScanImageResponse(
+        c,
+        image,
+        image ? await watermarksScanImageDownloads(db, scope.orgId, false) : true,
+      );
     })
     .get("/cards", async (c) => {
       const scope = await resolveStorefrontScope(c);
