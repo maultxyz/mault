@@ -29,7 +29,8 @@
     "preferences": "Preferences",
     "members": "Members",
     "publicPage": "Public page",
-    "sorter": "Sorter"
+    "sorter": "Sorter",
+    "exports": "CSV exports"
   },
   "organizations": {
     "heading": "Organizations"
@@ -159,7 +160,8 @@
     "members": "See who is in your organization, invite people and choose what each member can do.",
     "public-page": "Your public profile page, the cards you are looking for, your domains and shop photo, and guests you have blocked.",
     "scanningRegrouped": "Choose how cards are identified and photographed, how foils are checked, and what happens when a scan needs a correction.",
-    "sorter": "Your sorter lights and control cards, pausing for app updates, and linked Raspberry Pis."
+    "sorter": "Your sorter lights and control cards, pausing for app updates, and linked Raspberry Pis.",
+    "exports": "Build your own CSV export templates: pick the columns, their order and their headers, then choose the template from any export menu."
   },
   "controlCards": {
     "heading": "Control cards",
@@ -424,5 +426,63 @@
   },
   "membersPage": {
     "heading": "People"
+  },
+  "csvExports": {
+    "list": {
+      "heading": "Export templates",
+      "description": "Each template belongs to one game and shows up in the export menus of that game's collections and storage locations, on the web and in the mobile app.",
+      "add": "New template",
+      "emptyTitle": "No export templates yet",
+      "emptyDescription": "Create one to export exactly the columns your spreadsheet or store needs.",
+      "edit": "Edit {{name}}",
+      "delete": "Delete {{name}}",
+      "deleteTitle": "Delete this export template?",
+      "deleteDescription": "{{name}} will no longer show up in export menus.",
+      "deleteFailed": "Couldn't delete the export template.",
+      "loadFailed": "Couldn't load your export templates.",
+      "planLocked": "Custom CSV exports aren't included in your plan. Templates you already made keep working.",
+      "upgrade": "See plans",
+      "moreColumns_one": "and {{count}} more",
+      "moreColumns_other": "and {{count}} more"
+    },
+    "dialog": {
+      "addTitle": "New export template",
+      "editTitle": "Edit export template",
+      "description": "Choose the columns of the CSV file in the order they should appear. Leave a header empty to use the one shown.",
+      "name": "Name",
+      "game": "Game",
+      "gameLocked": "A template's game can't be changed.",
+      "columnsHeading": "Columns",
+      "columnsDescription": "Each row is one column of the file, from left to right.",
+      "headerFor": "Header for {{column}}",
+      "moveUp": "Move {{column}} up",
+      "moveDown": "Move {{column}} down",
+      "remove": "Remove {{column}}",
+      "addColumn": "Add a column",
+      "addColumnPlaceholder": "Choose a column",
+      "columnsFull": "No more columns can be added",
+      "copyColumnsGroup": "Card and copy",
+      "fieldColumnsGroup": "{{game}} fields",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saveFailed": "Couldn't save the export template."
+    },
+    "copyColumns": {
+      "quantity": "Quantity",
+      "name": "Card name",
+      "setCode": "Set code",
+      "setName": "Set name",
+      "collectorNumber": "Collector number",
+      "rarity": "Rarity",
+      "finish": "Finish",
+      "foil": "Foil (True or False)",
+      "condition": "Condition",
+      "language": "Language",
+      "stamp": "Stamp",
+      "price": "Market price (your price source)",
+      "storageLocation": "Storage location",
+      "binNumber": "Bin number (only when copies aren't combined)",
+      "cardId": "Card ID"
+    }
   }
 }

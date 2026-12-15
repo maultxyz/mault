@@ -2,11 +2,10 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { AppText } from "@/components/ui/app-text";
 import { Callout } from "@/components/ui/callout";
-import { ListGroup } from "@/components/ui/list-group";
-import { ListRow } from "@/components/ui/list-row";
 import { Sheet } from "@/components/ui/sheet";
 import { SwitchRow } from "@/components/ui/switch-row";
 import { LoadingLogo } from "@/components/ui/loading-logo";
+import { ExportFormatGroups } from "@/features/cards/components/export-format-groups";
 import { LOADING_LOGO_INLINE_SIZE } from "@/lib/constants/loading";
 import { SPACING } from "@/lib/constants/theme";
 import type { ExportSheetProps } from "@/lib/interfaces/cards";
@@ -41,17 +40,7 @@ export function ExportSheet({
           </AppText>
         </View>
       ) : (
-        <ListGroup>
-          {adapters.map((adapter) => (
-            <ListRow
-              key={adapter.key}
-              icon="upload"
-              title={adapter.label}
-              disabled={exporting}
-              onPress={() => onExport(adapter)}
-            />
-          ))}
-        </ListGroup>
+        <ExportFormatGroups adapters={adapters} disabled={exporting} onExport={onExport} />
       )}
     </Sheet>
   );

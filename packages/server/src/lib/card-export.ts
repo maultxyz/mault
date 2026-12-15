@@ -1,6 +1,7 @@
 import {
   allExportAdapters,
   buildExportCsv,
+  customExportAdapter,
   exportFilename,
   groupExportCards,
   exportEntryKey,
@@ -13,6 +14,7 @@ import { resolveTcgplayerSkus } from "./tcgplayer-skus";
 
 export async function buildCardExport({
   format,
+  customTemplate,
   combineDuplicates,
   cards,
   gameKeys,
@@ -21,7 +23,9 @@ export async function buildCardExport({
   pricing,
   listingPricesByEntryKey,
 }: CardExportInput): Promise<CardExportResult> {
-  const adapter = allExportAdapters.find((candidate) => candidate.key === format);
+  const adapter = customTemplate
+    ? customExportAdapter(customTemplate)
+    : allExportAdapters.find((candidate) => candidate.key === format);
   if (!adapter) return { success: false, message: "Unknown export format." };
   if (!gameKeys.every((key) => supportsGame(adapter, key ?? undefined))) {
     return { success: false, message: "This export format doesn't support these cards." };

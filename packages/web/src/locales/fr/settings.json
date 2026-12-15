@@ -29,7 +29,8 @@
     "preferences": "Préférences",
     "members": "Membres",
     "publicPage": "Page publique",
-    "sorter": "Trieuse"
+    "sorter": "Trieuse",
+    "exports": "Exports CSV"
   },
   "organizations": {
     "heading": "Organisations"
@@ -153,7 +154,8 @@
     "members": "Voyez qui fait partie de votre organisation, invitez des personnes et choisissez ce que chaque membre peut faire.",
     "public-page": "Votre page de profil publique, les cartes que vous recherchez, vos domaines et votre photo de boutique, et les invités que vous avez bloqués.",
     "scanningRegrouped": "Choisissez comment les cartes sont identifiées et photographiées, comment les foils sont vérifiées et ce qui se passe quand un scan doit être corrigé.",
-    "sorter": "L'éclairage et les cartes de contrôle de votre trieuse, la pause pendant les mises à jour de l'app et les Raspberry Pi liés."
+    "sorter": "L'éclairage et les cartes de contrôle de votre trieuse, la pause pendant les mises à jour de l'app et les Raspberry Pi liés.",
+    "exports": "Crée tes propres modèles d'export CSV : choisis les colonnes, leur ordre et leurs en-têtes, puis choisis le modèle depuis n'importe quel menu d'export."
   },
   "invites": {
     "heading": "Invitations"
@@ -424,5 +426,63 @@
   },
   "membersPage": {
     "heading": "Personnes"
+  },
+  "csvExports": {
+    "list": {
+      "heading": "Modèles d'export",
+      "description": "Chaque modèle appartient à un jeu et apparaît dans les menus d'export des collections et des emplacements de ce jeu, sur le web et dans l'application mobile.",
+      "add": "Nouveau modèle",
+      "emptyTitle": "Aucun modèle d'export pour l'instant",
+      "emptyDescription": "Crées-en un pour exporter exactement les colonnes dont ton tableur ou ta boutique a besoin.",
+      "edit": "Modifier {{name}}",
+      "delete": "Supprimer {{name}}",
+      "deleteTitle": "Supprimer ce modèle d'export ?",
+      "deleteDescription": "{{name}} n'apparaîtra plus dans les menus d'export.",
+      "deleteFailed": "Impossible de supprimer le modèle d'export.",
+      "loadFailed": "Impossible de charger tes modèles d'export.",
+      "planLocked": "Les exports CSV personnalisés ne sont pas inclus dans ton forfait. Les modèles déjà créés continuent de fonctionner.",
+      "upgrade": "Voir les forfaits",
+      "moreColumns_one": "et {{count}} de plus",
+      "moreColumns_other": "et {{count}} de plus"
+    },
+    "dialog": {
+      "addTitle": "Nouveau modèle d'export",
+      "editTitle": "Modifier le modèle d'export",
+      "description": "Choisis les colonnes du fichier CSV dans l'ordre où elles doivent apparaître. Laisse un en-tête vide pour utiliser celui affiché.",
+      "name": "Nom",
+      "game": "Jeu",
+      "gameLocked": "Le jeu d'un modèle ne peut pas être modifié.",
+      "columnsHeading": "Colonnes",
+      "columnsDescription": "Chaque ligne est une colonne du fichier, de gauche à droite.",
+      "headerFor": "En-tête pour {{column}}",
+      "moveUp": "Monter {{column}}",
+      "moveDown": "Descendre {{column}}",
+      "remove": "Retirer {{column}}",
+      "addColumn": "Ajouter une colonne",
+      "addColumnPlaceholder": "Choisis une colonne",
+      "columnsFull": "Impossible d'ajouter plus de colonnes",
+      "copyColumnsGroup": "Carte et exemplaire",
+      "fieldColumnsGroup": "Champs de {{game}}",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "saveFailed": "Impossible d'enregistrer le modèle d'export."
+    },
+    "copyColumns": {
+      "quantity": "Quantité",
+      "name": "Nom de la carte",
+      "setCode": "Code de l'extension",
+      "setName": "Nom de l'extension",
+      "collectorNumber": "Numéro de collection",
+      "rarity": "Rareté",
+      "finish": "Finition",
+      "foil": "Foil (True ou False)",
+      "condition": "État",
+      "language": "Langue",
+      "stamp": "Tampon",
+      "price": "Prix du marché (ta source de prix)",
+      "storageLocation": "Emplacement",
+      "binNumber": "Numéro de bac (seulement si les exemplaires ne sont pas regroupés)",
+      "cardId": "ID de la carte"
+    }
   }
 }

@@ -8,17 +8,16 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
 import { SessionWrappedToggle } from "@/components/session-wrapped-toggle";
 import {
-  allExportAdapters,
   downloadCollectionCsv,
-  supportsGame,
   type ExportAdapter,
 } from "@/features/cards/lib/export";
+import { useExportAdapters } from "@/features/csv-export-templates/api/use-export-adapters";
+import { ExportFormatMenuItems } from "@/features/csv-export-templates/components/export-format-menu-items";
 import { buildWrappedSlides } from "@/features/cards/lib/wrapped-slides";
 import {
   collectionCardsCountQueryOptions,
@@ -464,9 +463,8 @@ export function SessionSummaryDialog({
   const wrappedEnabled = orgSettings?.sessionWrappedEnabled ?? true;
 
   const gameKey = activeCollection?.game?.key;
-  const exportAdapters: ExportAdapter[] = allExportAdapters.filter((adapter) =>
-    supportsGame(adapter, gameKey),
-  );
+  const exportGameKeys = useMemo(() => [gameKey], [gameKey]);
+  const exportAdapters = useExportAdapters(exportGameKeys);
 
   const slides = useMemo(
     () =>
@@ -728,14 +726,10 @@ export function SessionSummaryDialog({
           <IconChevronDown />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="center">
-          {exportAdapters.map((adapter) => (
-            <DropdownMenuItem
-              key={adapter.key}
-              onClick={() => void handleDownload(adapter)}
-            >
-              {adapter.label}
-            </DropdownMenuItem>
-          ))}
+          <ExportFormatMenuItems
+            adapters={exportAdapters}
+            onSelect={(adapter) => void handleDownload(adapter)}
+          />
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

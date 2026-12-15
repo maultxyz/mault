@@ -14,6 +14,7 @@ import {
   BULK_SCAN_IDS_MAX,
   STORAGE_SEARCH_QUERY_MAX_LENGTH,
   STORAGE_SEARCH_RESULT_LIMIT,
+  customExportTemplateGuid,
   normalizePickListEntries,
   storageLocationCsvExportRequestSchema,
   storagePickListRequestSchema,
@@ -71,6 +72,10 @@ import { emitToSession } from "../../lib/session-stream";
 import { uuidArraySql } from "../../lib/sql-arrays";
 import { containsLikePattern } from "../../lib/sql-like";
 import { buildCardExport, csvResponse } from "../../lib/card-export";
+import {
+  isCsvExportTemplatesEnabledFor,
+  loadCsvExportTemplateForFormat,
+} from "../../lib/csv-export-templates";
 import { FULL_CARD_LIST_QUEUE_FULL_MESSAGE } from "../../lib/constants/org-request-queues";
 import { cardExportQueue, cardIdListQueue } from "../../lib/org-request-queue";
 import {
@@ -771,8 +776,11 @@ const router = new Hono<AppEnv>()
     if (!input.success) {
       return c.json({ success: false, message: "Invalid export request." }, 400);
     }
+    const isCustomFormat = customExportTemplateGuid(input.data.format) !== null;
     const isStaff =
-      input.data.format === TCGPLAYER_EXPORT_FORMAT && (await isPlatformStaff(c.get("userId")));
+      (input.data.format === TCGPLAYER_EXPORT_FORMAT || isCustomFormat) &&
+      (await isPlatformStaff(c.get("userId")));
+    const loadsCustomTemplate = isCustomFormat && isCsvExportTemplatesEnabledFor(orgId, isStaff);
     const queuedLoad = cardExportQueue.tryRun(orgId, () => authQuery(c.get("jwtClaims"), async (tx) => {
       const location = await tx.query.storageLocations.findFirst({
         where: (t, { eq, and }) =>
@@ -780,6 +788,9 @@ const router = new Hono<AppEnv>()
         columns: { id: true, name: true, batchSize: true },
       });
       if (!location) return null;
+      const customTemplate = loadsCustomTemplate
+        ? await loadCsvExportTemplateForFormat(tx, orgId, input.data.format)
+        : null;
       const locationCards = await loadStorageLocationExportCards(tx, location.id);
       const selectedScanIds = input.data.scanIds
         ? new Set(input.data.scanIds)
@@ -803,7 +814,7 @@ const router = new Hono<AppEnv>()
         cards: cards.map((card) => ({ ...exportableStorageCard(card), scanId: card.scanId })),
         pricing,
       });
-      return { location, cards, gameKeys, game, pricing, tcgplayerListing };
+      return { location, customTemplate, cards, gameKeys, game, pricing, tcgplayerListing };
     }));
     if (!queuedLoad) {
       return c.json({ success: false, message: FULL_CARD_LIST_QUEUE_FULL_MESSAGE }, 429);
@@ -812,9 +823,10 @@ const router = new Hono<AppEnv>()
     if (!loaded) {
       return c.json({ success: false, message: STORAGE_LOCATION_NOT_FOUND_MESSAGE }, 404);
     }
-    const { location, cards, gameKeys, game, pricing, tcgplayerListing } = loaded;
+    const { location, customTemplate, cards, gameKeys, game, pricing, tcgplayerListing } = loaded;
     const result = await buildCardExport({
       format: input.data.format,
+      customTemplate,
       combineDuplicates: input.data.combineDuplicates,
       cards: cards.map((card) => ({
         ...exportableStorageCard(card),

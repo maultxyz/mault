@@ -3228,7 +3228,8 @@
           "businessTools": "Buy and sell",
           "reviewAutoCheck": "Review auto-check",
           "longShareLinks": "View links up to 30 days",
-          "fullResolutionScanPhotos": "Full-resolution scan photos"
+          "fullResolutionScanPhotos": "Full-resolution scan photos",
+          "customCsvExports": "Custom CSV exports"
         },
         "unlimited": "Unlimited",
         "included": "Included",
@@ -4482,7 +4483,9 @@
     "loading": "Loading cards",
     "combineDuplicates": "Combine duplicates",
     "failed": "Couldn't export the cards",
-    "exporting": "Exporting"
+    "exporting": "Exporting",
+    "builtInFormats": "Built in",
+    "customFormats": "Custom"
   },
   "alerts": {
     "title": "Notifications",
@@ -4840,7 +4843,8 @@
         "intakeLot": "Intake",
         "fulfilmentOrder": "Order",
         "accuracyCheck": "Spot check",
-        "shopCatalog": "Shop catalog"
+        "shopCatalog": "Shop catalog",
+        "csvExportTemplate": "Export template"
       },
       "restored": "Restored {{name}}",
       "restoreError": "Couldn't restore that item",
@@ -4939,6 +4943,10 @@
         "fullResolutionScanPhotos": {
           "label": "Full-resolution scan photos",
           "description": "The Settings > Scanning switch that saves each scan photo at the camera's full resolution, cut out along the card's edges. Turning it off stops new full-resolution photos; photos already saved stay."
+        },
+        "customCsvExports": {
+          "label": "Custom CSV exports",
+          "description": "Create export templates on the web in Settings > CSV exports. Turning it off only stops new templates. Templates already made keep exporting."
         }
       },
       "limits": {

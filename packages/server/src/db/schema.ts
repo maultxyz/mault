@@ -1884,6 +1884,33 @@ export const ledRules = pgTable(
   ],
 ).enableRLS();
 
+export const csvExportTemplates = pgTable(
+  "csv_export_templates",
+  {
+    id: serial().primaryKey(),
+    guid: uuid("guid").notNull().defaultRandom(),
+    name: text("name").notNull(),
+    gameId: integer("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    columns: jsonb("columns").notNull().default([]),
+    orgId: text("org_id").notNull(),
+    isDeleted: boolean("is_deleted").notNull().default(false),
+    deletedAt: timestamp("deleted_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    unique("csv_export_templates_guid_idx").on(table.guid),
+    index("csv_export_templates_org_idx").on(table.orgId),
+    crudPolicy({
+      role: authenticatedRole,
+      read: orgRls(table.orgId),
+      modify: orgRls(table.orgId),
+    }),
+  ],
+).enableRLS();
+
 export const soundRules = pgTable(
   "sound_rules",
   {

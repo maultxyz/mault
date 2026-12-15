@@ -2017,6 +2017,13 @@
       "when": 1797343939658,
       "tag": "0287_scan_image_watermark_setting",
       "breakpoints": true
+    },
+    {
+      "idx": 288,
+      "version": "7",
+      "when": 1797352219328,
+      "tag": "0288_hesitant_thunderball",
+      "breakpoints": true
     }
   ]
 }

@@ -2,13 +2,21 @@ import {
   renamedField,
   renameRuleFields,
   type BinRuleGroup,
+  type CsvExportTemplateColumn,
   type FieldMeta,
   type FieldRenames,
   type RepackSlot,
 } from "@magic-vault/shared";
 import { eq } from "drizzle-orm";
 import type { Transaction } from "../db";
-import { bins, binSets, ledRules, notificationRules, soundRules } from "../db/schema";
+import {
+  bins,
+  binSets,
+  csvExportTemplates,
+  ledRules,
+  notificationRules,
+  soundRules,
+} from "../db/schema";
 
 export function validFieldRenames(
   requested: FieldRenames | undefined,
@@ -124,6 +132,21 @@ export async function applyFieldRenames(
       .update(ledRules)
       .set({ rules, updatedAt: new Date() })
       .where(eq(ledRules.id, led.id));
+  }
+
+  const exportTemplates = await tx.query.csvExportTemplates.findMany({
+    where: eq(csvExportTemplates.gameId, gameId),
+    columns: { id: true, columns: true },
+  });
+  for (const template of exportTemplates) {
+    const columns = (template.columns as CsvExportTemplateColumn[]).map((column) =>
+      column.source === "field" ? { ...column, key: renamedField(column.key, renames) } : column,
+    );
+    if (JSON.stringify(columns) === JSON.stringify(template.columns)) continue;
+    await tx
+      .update(csvExportTemplates)
+      .set({ columns, updatedAt: new Date() })
+      .where(eq(csvExportTemplates.id, template.id));
   }
 
   const notifications = await tx.query.notificationRules.findMany({

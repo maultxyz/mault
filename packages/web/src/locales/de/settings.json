@@ -29,7 +29,8 @@
     "preferences": "Darstellung",
     "members": "Mitglieder",
     "publicPage": "Öffentliche Seite",
-    "sorter": "Sortierer"
+    "sorter": "Sortierer",
+    "exports": "CSV-Exporte"
   },
   "organizations": {
     "heading": "Organisationen"
@@ -153,7 +154,8 @@
     "members": "Sieh, wer in deiner Organisation ist, lade Leute ein und lege fest, was jedes Mitglied darf.",
     "public-page": "Deine öffentliche Profilseite, die Karten, die du suchst, deine Domains und dein Shopfoto sowie Gäste, die du blockiert hast.",
     "scanningRegrouped": "Lege fest, wie Karten erkannt und fotografiert werden, wie Foils geprüft werden und was passiert, wenn ein Scan korrigiert werden muss.",
-    "sorter": "Die Beleuchtung und Steuerkarten deines Sortierers, Pausen für App-Updates und verknüpfte Raspberry Pis."
+    "sorter": "Die Beleuchtung und Steuerkarten deines Sortierers, Pausen für App-Updates und verknüpfte Raspberry Pis.",
+    "exports": "Stelle eigene CSV-Exportvorlagen zusammen: wähle Spalten, Reihenfolge und Überschriften und nutze die Vorlage dann in jedem Exportmenü."
   },
   "invites": {
     "heading": "Einladungen"
@@ -424,5 +426,63 @@
   },
   "membersPage": {
     "heading": "Personen"
+  },
+  "csvExports": {
+    "list": {
+      "heading": "Exportvorlagen",
+      "description": "Jede Vorlage gehört zu einem Spiel und erscheint in den Exportmenüs der Sammlungen und Lagerorte dieses Spiels, im Web und in der mobilen App.",
+      "add": "Neue Vorlage",
+      "emptyTitle": "Noch keine Exportvorlagen",
+      "emptyDescription": "Erstelle eine, um genau die Spalten zu exportieren, die deine Tabelle oder dein Shop braucht.",
+      "edit": "{{name}} bearbeiten",
+      "delete": "{{name}} löschen",
+      "deleteTitle": "Diese Exportvorlage löschen?",
+      "deleteDescription": "{{name}} erscheint nicht mehr in den Exportmenüs.",
+      "deleteFailed": "Die Exportvorlage konnte nicht gelöscht werden.",
+      "loadFailed": "Deine Exportvorlagen konnten nicht geladen werden.",
+      "planLocked": "Eigene CSV-Exporte sind in deinem Tarif nicht enthalten. Bereits erstellte Vorlagen funktionieren weiter.",
+      "upgrade": "Tarife ansehen",
+      "moreColumns_one": "und {{count}} weitere",
+      "moreColumns_other": "und {{count}} weitere"
+    },
+    "dialog": {
+      "addTitle": "Neue Exportvorlage",
+      "editTitle": "Exportvorlage bearbeiten",
+      "description": "Wähle die Spalten der CSV-Datei in der Reihenfolge, in der sie erscheinen sollen. Lass eine Überschrift leer, um die angezeigte zu verwenden.",
+      "name": "Name",
+      "game": "Spiel",
+      "gameLocked": "Das Spiel einer Vorlage lässt sich nicht ändern.",
+      "columnsHeading": "Spalten",
+      "columnsDescription": "Jede Zeile ist eine Spalte der Datei, von links nach rechts.",
+      "headerFor": "Überschrift für {{column}}",
+      "moveUp": "{{column}} nach oben verschieben",
+      "moveDown": "{{column}} nach unten verschieben",
+      "remove": "{{column}} entfernen",
+      "addColumn": "Spalte hinzufügen",
+      "addColumnPlaceholder": "Spalte auswählen",
+      "columnsFull": "Es können keine weiteren Spalten hinzugefügt werden",
+      "copyColumnsGroup": "Karte und Exemplar",
+      "fieldColumnsGroup": "Felder von {{game}}",
+      "cancel": "Abbrechen",
+      "save": "Speichern",
+      "saveFailed": "Die Exportvorlage konnte nicht gespeichert werden."
+    },
+    "copyColumns": {
+      "quantity": "Anzahl",
+      "name": "Kartenname",
+      "setCode": "Set-Code",
+      "setName": "Set-Name",
+      "collectorNumber": "Sammlernummer",
+      "rarity": "Seltenheit",
+      "finish": "Finish",
+      "foil": "Foil (True oder False)",
+      "condition": "Zustand",
+      "language": "Sprache",
+      "stamp": "Stempel",
+      "price": "Marktpreis (deine Preisquelle)",
+      "storageLocation": "Lagerort",
+      "binNumber": "Fachnummer (nur wenn Exemplare nicht zusammengefasst werden)",
+      "cardId": "Karten-ID"
+    }
   }
 }

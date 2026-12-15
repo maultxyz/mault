@@ -250,7 +250,8 @@
       "businessTools": "Achat et vente : racheter des collections avec des offres en direct et un reçu, fixer vos prix avec des règles de prix, préparer les commandes depuis vos boîtes, réserver des cartes pour vos clients, publier des catalogues de boutique, et suivre coûts d'achat et marges",
       "reviewAutoCheck": "Vérification auto : analyse à nouveau en haute précision les photos des cartes à revoir et valide celles qui correspondent",
       "longShareLinks": "Liens de consultation jusqu'à 30 jours : partagez une vue en direct d'une collection ou d'une boîte pendant des jours au lieu d'une heure",
-      "fullResolutionScanPhotos": "Photos de scan en pleine résolution : enregistrez la photo de chaque carte à la pleine résolution de la caméra, prête pour vos annonces"
+      "fullResolutionScanPhotos": "Photos de scan en pleine résolution : enregistrez la photo de chaque carte à la pleine résolution de la caméra, prête pour vos annonces",
+      "customCsvExports": "Exports CSV personnalisés : créez des modèles d'export avec les colonnes, l'ordre et les en-têtes dont votre tableur ou votre boutique a besoin"
     },
     "compare": {
       "heading": "Comparer toutes les fonctionnalités",
@@ -288,7 +289,8 @@
         "businessTools": "Achat et vente",
         "reviewAutoCheck": "Vérification auto",
         "longShareLinks": "Liens de consultation jusqu'à 30 jours",
-        "fullResolutionScanPhotos": "Photos de scan en pleine résolution"
+        "fullResolutionScanPhotos": "Photos de scan en pleine résolution",
+        "customCsvExports": "Exports CSV personnalisés"
       }
     }
   },

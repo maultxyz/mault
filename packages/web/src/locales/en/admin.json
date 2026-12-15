@@ -524,6 +524,10 @@
       "fullResolutionScanPhotos": {
         "label": "Full-resolution scan photos",
         "description": "The Settings > Scanning switch that saves each scan photo at the camera's full resolution, cut out along the card's edges. Turning it off stops new full-resolution photos; photos already saved stay."
+      },
+      "customCsvExports": {
+        "label": "Custom CSV exports",
+        "description": "Create export templates in Settings > CSV exports. Turning it off only stops new templates. Templates already made keep exporting."
       }
     },
     "limits": {
@@ -615,7 +619,8 @@
       "fulfilmentOrder": "Order",
       "accuracyCheck": "Spot check",
       "shopCatalog": "Shop catalog",
-      "featureHighlight": "What's new highlight"
+      "featureHighlight": "What's new highlight",
+      "csvExportTemplate": "Export template"
     },
     "toasts": {
       "restored": "Restored {{name}}",
@@ -1279,6 +1284,10 @@
       "settingsRegroup": {
         "name": "Regrouped settings",
         "description": "Settings split into clearer pages (Preferences, Organization, Members, Public page, Scanning, Sorter) with group headings in the menu and a jump list on long pages. Old settings addresses redirect to the new pages."
+      },
+      "customCsvExports": {
+        "name": "Custom CSV exports",
+        "description": "Settings page (desktop web) for export templates with your own columns, order and headers, listed in every CSV export menu of their game (web, mobile web and mobile app). Plan feature customCsvExports."
       }
     }
   },

@@ -38,7 +38,8 @@
       "businessTools": "Achat et vente",
       "reviewAutoCheck": "Vérification auto",
       "longShareLinks": "Liens de consultation jusqu'à 30 jours",
-      "fullResolutionScanPhotos": "Photos de scan en pleine résolution"
+      "fullResolutionScanPhotos": "Photos de scan en pleine résolution",
+      "customCsvExports": "Exports CSV personnalisés"
     },
     "unlimited": "Illimité",
     "included": "Inclus",

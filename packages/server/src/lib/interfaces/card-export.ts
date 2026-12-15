@@ -1,4 +1,4 @@
-import type { ExportableCard, FieldMeta, OrgPricing } from "@magic-vault/shared";
+import type { CsvExportTemplate, ExportableCard, FieldMeta, OrgPricing } from "@magic-vault/shared";
 
 export interface CardExportGame {
   key: string;
@@ -8,6 +8,7 @@ export interface CardExportGame {
 
 export interface CardExportInput {
   format: string;
+  customTemplate: CsvExportTemplate | null;
   combineDuplicates: boolean;
   cards: ExportableCard[];
   gameKeys: (string | null)[];

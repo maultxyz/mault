@@ -1242,5 +1242,9 @@
     "alertMessage_one": "{{count}} gelistete Karte braucht einen neuen Preis. Sende die neuen Preise, damit deine Angebote aktuell bleiben.",
     "alertMessage_other": "{{count}} gelistete Karten brauchen einen neuen Preis. Sende die neuen Preise, damit deine Angebote aktuell bleiben.",
     "alertAction": "Preise prüfen"
+  },
+  "exportFormats": {
+    "builtIn": "Integriert",
+    "custom": "Eigene"
   }
 }

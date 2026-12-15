@@ -3,9 +3,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
 import {
-  allExportAdapters,
   exportFilename,
-  supportsGame,
   type CardCondition,
   type CardTag,
   type ExportAdapter,
@@ -23,6 +21,7 @@ import {
   setCollectionCardsFoilType,
 } from "@/features/collections/api/collection-cards";
 import { collectionsQueryOptions } from "@/features/collections/api/collections";
+import { useExportAdapters } from "@/features/csv-export-templates/api/use-export-adapters";
 import {
   downloadStorageLocationCsv,
   markStorageLocationCardsDownloaded,
@@ -62,13 +61,11 @@ export function useCardBulkActions({ references, storageLocationGuid, exportName
       ? singleGameFoilTypes
       : [t("cardDetail.foil")]
     : null;
-  const exportAdapters = useMemo(
-    () =>
-      allExportAdapters.filter((adapter) =>
-        selectedCollections.every((collection) => supportsGame(adapter, collection.game?.key)),
-      ),
+  const exportGameKeys = useMemo(
+    () => selectedCollections.map((collection) => collection.game?.key),
     [selectedCollections],
   );
+  const exportAdapters = useExportAdapters(exportGameKeys);
   const targetCollections = hasSingleGame
     ? (collections.data ?? []).filter(
         (collection) =>

@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ListSkeleton } from "@/components/list-skeleton";
@@ -62,11 +61,11 @@ import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useMoveTargetCollections } from "@/features/collections/api/use-move-target-collections";
 import { MoveToLocationDialog } from "@/features/storage/components/move-to-location-dialog";
 import {
-  allExportAdapters,
   downloadCollectionCsv,
-  supportsGame,
   type ExportAdapter,
 } from "@/features/cards/lib/export";
+import { useExportAdapters } from "@/features/csv-export-templates/api/use-export-adapters";
+import { ExportFormatMenuItems } from "@/features/csv-export-templates/components/export-format-menu-items";
 import {
   collectionCardGridPageQueryOptions,
   collectionCardPositionQueryOptions,
@@ -764,11 +763,8 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
 
 
   const gameKey = viewedCollection?.game?.key;
-  const exportAdapters = useMemo(
-    () =>
-      allExportAdapters.filter((adapter) => supportsGame(adapter, gameKey)),
-    [gameKey],
-  );
+  const exportGameKeys = useMemo(() => [gameKey], [gameKey]);
+  const exportAdapters = useExportAdapters(exportGameKeys);
   const [exportingSelected, setExportingSelected] = useState(false);
   const [exportedScanIds, setExportedScanIds] = useState<string[] | null>(
     null,
@@ -1437,14 +1433,7 @@ export function CardGrid({ toolbarLeading }: CardGridProps = {}) {
               <IconChevronDown />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="center" side="top">
-              {exportAdapters.map((adapter) => (
-                <DropdownMenuItem
-                  key={adapter.key}
-                  onClick={() => handleExportSelected(adapter)}
-                >
-                  {adapter.label}
-                </DropdownMenuItem>
-              ))}
+              <ExportFormatMenuItems adapters={exportAdapters} onSelect={handleExportSelected} />
             </DropdownMenuContent>
           </DropdownMenu>
           <>
