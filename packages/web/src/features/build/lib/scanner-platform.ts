@@ -1,6 +1,8 @@
 import {
+  SCANNER_PLATFORM_BASE_CORNER_PANELS_PER_PART,
   SCANNER_PLATFORM_BOARD_PANELS,
   SCANNER_PLATFORM_CORNER_PANELS_PER_PART,
+  SCANNER_PLATFORM_DECK_PANEL_KEYS,
   SCANNER_PLATFORM_FRAME_PART_KEYS,
   SCANNER_PLATFORM_FRAME_PARTS,
   SCANNER_PLATFORM_GIRDER_RUNS,
@@ -22,6 +24,7 @@ import type {
   BoardType,
   Esp32MountType,
   ScannerPlatformBoardPanel,
+  ScannerPlatformDeckPanelKey,
   ScannerPlatformFramePartCount,
   ScannerPlatformFramePartKey,
   ScannerPlatformLayoutCell,
@@ -75,8 +78,10 @@ export function planScannerPlatform(
       : neededAlongLength;
 
   const fullGridCounts: Record<ScannerPlatformPanelKey, number> = {
-    cornerA: SCANNER_PLATFORM_CORNER_PANELS_PER_PART,
-    cornerB: SCANNER_PLATFORM_CORNER_PANELS_PER_PART,
+    sorterJoinCornerSideOne: SCANNER_PLATFORM_BASE_CORNER_PANELS_PER_PART,
+    sorterJoinCornerSideTwo: SCANNER_PLATFORM_BASE_CORNER_PANELS_PER_PART,
+    cornerA: SCANNER_PLATFORM_BASE_CORNER_PANELS_PER_PART,
+    cornerB: SCANNER_PLATFORM_BASE_CORNER_PANELS_PER_PART,
     endEdge: panelsAcrossWidth - 2,
     sideEdge: 2 * (panelsAlongLength - 2),
     interior: (panelsAlongLength - 1) * (panelsAcrossWidth - 2),
@@ -85,7 +90,7 @@ export function planScannerPlatform(
     ...fullGridCounts,
     [boardPanel.replaces]: fullGridCounts[boardPanel.replaces] - 1,
   };
-  const deckCounts: Record<ScannerPlatformPanelKey, number> = {
+  const deckCounts: Record<ScannerPlatformDeckPanelKey, number> = {
     cornerA: SCANNER_PLATFORM_CORNER_PANELS_PER_PART,
     cornerB: SCANNER_PLATFORM_CORNER_PANELS_PER_PART,
     endEdge: 2 * (panelsAcrossWidth - 2),
@@ -105,7 +110,7 @@ export function planScannerPlatform(
     grewForBoardPanel: panelsAlongLength !== neededAlongLength,
     totalPanels: panelsAlongLength * panelsAcrossWidth,
     baseParts: [
-      ...partCounts(SCANNER_PLATFORM_PANELS, baseCounts),
+      ...partCounts(SCANNER_PLATFORM_PANEL_KEYS, SCANNER_PLATFORM_PANELS, baseCounts),
       {
         key: "board",
         partName: boardPanel.partName,
@@ -114,7 +119,11 @@ export function planScannerPlatform(
       },
     ],
     frameParts: frameParts(panelsAcrossWidth, panelsAlongLength),
-    shelfParts: partCounts(SCANNER_PLATFORM_SHELF_PANELS, deckCounts),
+    shelfParts: partCounts(
+      SCANNER_PLATFORM_DECK_PANEL_KEYS,
+      SCANNER_PLATFORM_SHELF_PANELS,
+      deckCounts,
+    ),
   };
 }
 
@@ -173,11 +182,12 @@ function frameParts(
   })).filter((part) => part.count > 0);
 }
 
-function partCounts(
-  printedParts: Record<ScannerPlatformPanelKey, ScannerPlatformPrintedPart>,
-  counts: Record<ScannerPlatformPanelKey, number>,
+function partCounts<PanelKey extends ScannerPlatformPanelKey>(
+  keys: PanelKey[],
+  printedParts: Record<PanelKey, ScannerPlatformPrintedPart>,
+  counts: Record<PanelKey, number>,
 ): ScannerPlatformPartCount[] {
-  return SCANNER_PLATFORM_PANEL_KEYS.map((key) => ({
+  return keys.map((key) => ({
     key,
     ...printedParts[key],
     count: counts[key],
@@ -189,18 +199,22 @@ function regularPanelAt(
   column: number,
   rows: number,
   columns: number,
-  sorterEndHasEdges: boolean,
+  isDeck: boolean,
 ): ScannerPlatformLayoutCell {
   const isFarEnd = row === 0;
   const isSorterEnd = row === rows - 1;
   const isSideOne = column === 0;
   const isSideTwo = column === columns - 1;
+  if (!isDeck && isSorterEnd && isSideOne)
+    return { key: "sorterJoinCornerSideOne", isTurned: false };
+  if (!isDeck && isSorterEnd && isSideTwo)
+    return { key: "sorterJoinCornerSideTwo", isTurned: false };
   if (isSorterEnd && isSideOne) return { key: "cornerA", isTurned: false };
   if (isFarEnd && isSideTwo) return { key: "cornerA", isTurned: true };
   if (isFarEnd && isSideOne) return { key: "cornerB", isTurned: false };
   if (isSorterEnd && isSideTwo) return { key: "cornerB", isTurned: true };
   if (isFarEnd) return { key: "endEdge", isTurned: false };
-  if (isSorterEnd && sorterEndHasEdges)
+  if (isSorterEnd && isDeck)
     return { key: "endEdge", isTurned: true };
   if (isSideOne) return { key: "sideEdge", isTurned: false };
   if (isSideTwo) return { key: "sideEdge", isTurned: true };

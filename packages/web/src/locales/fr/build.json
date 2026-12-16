@@ -265,13 +265,9 @@
       "optional": {
         "title": "Optionnel",
         "items": {
-          "webcam": {
-            "part": "Webcam Logitech C920",
-            "notes": "C'est celle que j'utilise - n'importe quelle webcam fonctionne tant que tu peux régler manuellement la mise au point, la luminosité, etc. (le réglage automatique peut fausser les scans)"
-          },
           "ankerC200": {
             "part": "Webcam Anker PowerConf C200",
-            "notes": "Alternative recommandée à la C920. Elle permet aussi de régler manuellement la mise au point, la luminosité, etc."
+            "notes": "N'importe quelle webcam fonctionne tant que tu peux régler manuellement la mise au point, la luminosité, etc. (le réglage automatique peut fausser les scans)"
           },
           "cameraMountScrew": {
             "part": "Vis de fixation caméra 1/4\"-20",
@@ -628,11 +624,11 @@
             "note": "Ils donnent au rouleau de l'adhérence sur la carte - espace-les uniformément sur la longueur du rouleau."
           },
           "mountRollerHorn": {
-            "text": "Enfonce roller servo horn (MG90S) (plaque 3) sur l'axe du servo de chargeur à rotation continue et fixe-le avec la vis de palonnier.",
+            "text": "Place roller servo horn (MG90S) (plaque 3) dans le trou de feeder base (flat). De l'autre côté, enfonce l'axe du servo de chargeur à rotation continue dans le palonnier et visse-les ensemble avec la vis de palonnier.",
             "note": "Le palonnier est la petite pièce qui s'emboîte sur l'axe du servo. Aucune des deux pièces du rouleau ne porte l'inscription \"servo\"."
           },
           "mountFeederServo": {
-            "text": "Passe le palonnier, maintenant sur le servo, dans le trou de feeder base (flat), puis glisse le roller sur le palonnier. Le palonnier se loge dans le rouleau pour que le servo le fasse tourner."
+            "text": "Glisse le roller, la plus grande pièce, sur le palonnier et pousse-le jusqu'à ce qu'il soit bien en place, pour que le servo le fasse tourner. Visse ensuite le servo sur feeder base (flat)."
           },
           "fitHopperRollerOrings": {
             "text": "Monte les 4 joints toriques de la trémie (9,2 mm de diamètre intérieur) sur le hopper idler roller (small) (plaque 3).",
@@ -799,7 +795,7 @@
       "count": "À imprimer"
     },
     "partGuide": {
-      "corners": "<name>Coins</name> (plaque 21) : chaque plateforme en a 4. Imprime le coin A deux fois et le coin B deux fois. Le coin A va à un coin côté trieur et, tourné de 180°, au coin opposé à l'extrémité opposée. Le coin B occupe les deux autres.",
+      "corners": "<name>Coins</name> (plaque 21) : chaque plateforme en a 4, un de chaque. Les deux coins contre le trieur sont les coins de jonction : \"sorter join corner, side 1\" côté 1 et \"sorter join corner, side 2\" côté 2. À l'extrémité opposée, le coin B va côté 1 et le coin A, tourné de 180°, côté 2.",
       "endEdges": "<name>Bords de l'extrémité opposée</name> (plaque 22, \"far end edge\") : remplissent l'extrémité opposée entre les coins.",
       "sideEdges": "<name>Bords latéraux</name> (plaque 22, \"side edge\") : remplissent les deux côtés entre les coins. Tourne ceux du deuxième côté de 180°.",
       "interior": "<name>Intérieur</name> (plaque 22, \"interior\") : remplit tout l'espace à l'intérieur des bords, y compris la rangée côté trieur entre les coins, qui reste au ras du trieur.",
@@ -809,6 +805,8 @@
       "shelf": "<name>Plateau</name> (plaques 27 et 28, \"scanner deck\") : le niveau supérieur sur lequel repose ton chargeur, de la même taille que la base. Les coins et les bords ont un rebord qui repose sur le cadre : bords d'extrémité aux deux extrémités, tournés de 180° côté trieur, bords latéraux des deux côtés et panneaux intérieurs au milieu. Le plateau n'a pas de panneau de carte."
     },
     "codes": {
+      "sorterJoinCornerSideOne": "J1",
+      "sorterJoinCornerSideTwo": "J2",
       "cornerA": "A",
       "cornerB": "B",
       "endEdge": "E",

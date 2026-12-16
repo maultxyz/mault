@@ -374,14 +374,6 @@ export const GROUPS: BomGroup[] = [
     key: "optional",
     rows: [
       {
-        key: "webcam",
-        qty: () => "1",
-        name: "Webcam",
-        part: (t) => t("bom.groups.optional.items.webcam.part"),
-        notes: (t) => t("bom.groups.optional.items.webcam.notes"),
-        buyUrl: "https://amzn.to/4h8B6Mp",
-      },
-      {
         key: "anker-c200",
         qty: () => "1",
         name: "Anker PowerConf C200",

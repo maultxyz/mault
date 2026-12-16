@@ -265,13 +265,9 @@
       "optional": {
         "title": "Optional",
         "items": {
-          "webcam": {
-            "part": "Logitech C920 webcam",
-            "notes": "This is the one I use. Any webcam works as long as you can manually adjust focus, brightness, etc. (auto-adjusting can throw off scans)"
-          },
           "ankerC200": {
             "part": "Anker PowerConf C200 webcam",
-            "notes": "Recommended alternative to the C920. Also lets you manually adjust focus, brightness, etc."
+            "notes": "Any webcam works as long as you can manually adjust focus, brightness, etc. (auto-adjusting can throw off scans)"
           },
           "cameraMountScrew": {
             "part": "1/4\"-20 camera mount screw",
@@ -628,11 +624,11 @@
             "note": "These give the roller grip on the card face. Space them evenly along the roller's length."
           },
           "mountRollerHorn": {
-            "text": "Press roller servo horn (MG90S) (Plate 3) onto the shaft of the continuous-rotation feeder servo and secure it with the horn screw.",
+            "text": "Put roller servo horn (MG90S) (Plate 3) into the hole in feeder base (flat). From the other side, press the shaft of the continuous-rotation feeder servo into the horn and screw them together with the horn screw.",
             "note": "The horn is the small piece that fits the servo shaft. Neither roller part has \"servo\" printed on it."
           },
           "mountFeederServo": {
-            "text": "Pass the horn, now on the servo, through the hole in feeder base (flat), then slide the roller onto the horn. The horn seats inside the roller so the servo turns it."
+            "text": "Slide the roller, the larger part, onto the horn and push it until it seats in place, so the servo turns it. Then screw the servo to feeder base (flat)."
           },
           "fitHopperRollerOrings": {
             "text": "Fit the 4 hopper O-rings (9.2 mm ID) onto the hopper idler roller (small) (Plate 3).",
@@ -799,7 +795,7 @@
       "count": "Print"
     },
     "partGuide": {
-      "corners": "<name>Corners</name> (Plate 21): every platform has 4. Print corner A twice and corner B twice. Corner A goes at one sorter end corner and, turned 180°, at the opposite far end corner. Corner B fills the other two.",
+      "corners": "<name>Corners</name> (Plate 21): every platform has 4, one of each. The two corners against the sorter are the sorter join corners: \"sorter join corner, side 1\" on side 1 and \"sorter join corner, side 2\" on side 2. At the far end, corner B goes on side 1 and corner A, turned 180°, on side 2.",
       "endEdges": "<name>Far end edges</name> (Plate 22, \"far end edge\"): fill the far end between the corners.",
       "sideEdges": "<name>Side edges</name> (Plate 22, \"side edge\"): fill both sides between the corners. Turn the ones on the second side 180°.",
       "interior": "<name>Interior</name> (Plate 22, \"interior\"): fill everything inside the edges, including the sorter end row between the corners, which sits flush against the sorter.",
@@ -809,6 +805,8 @@
       "shelf": "<name>Deck</name> (Plates 27 and 28, \"scanner deck\"): the top layer your feeder sits on, the same size as the base. Its corners and edges have a rim that sits over the frame: end edges along both ends, turned 180° at the sorter end, side edges along both sides and interior panels in the middle. The deck has no board panel."
     },
     "codes": {
+      "sorterJoinCornerSideOne": "J1",
+      "sorterJoinCornerSideTwo": "J2",
       "cornerA": "A",
       "cornerB": "B",
       "endEdge": "F",

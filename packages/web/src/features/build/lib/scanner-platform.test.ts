@@ -39,8 +39,10 @@ describe("planScannerPlatform", () => {
     expect(plan.panelsAlongLength).toBe(3);
     expect(plan.grewForBoardPanel).toBe(false);
     expect(countsByKey(plan)).toEqual({
-      cornerA: 2,
-      cornerB: 2,
+      sorterJoinCornerSideOne: 1,
+      sorterJoinCornerSideTwo: 1,
+      cornerA: 1,
+      cornerB: 1,
       endEdge: 2,
       sideEdge: 2,
       interior: 6,
@@ -153,8 +155,10 @@ describe("planScannerPlatform", () => {
     expect(farEndPlan.panelsAlongLength).toBe(2);
     expect(farEndPlan.grewForBoardPanel).toBe(false);
     expect(countsByKey(farEndPlan)).toEqual({
-      cornerA: 2,
-      cornerB: 2,
+      sorterJoinCornerSideOne: 1,
+      sorterJoinCornerSideTwo: 1,
+      cornerA: 1,
+      cornerB: 1,
       interior: 1,
       board: 1,
     });
@@ -168,8 +172,10 @@ describe("planScannerPlatform", () => {
     expect(sidePlan.panelsAlongLength).toBe(3);
     expect(sidePlan.grewForBoardPanel).toBe(true);
     expect(countsByKey(sidePlan)).toEqual({
-      cornerA: 2,
-      cornerB: 2,
+      sorterJoinCornerSideOne: 1,
+      sorterJoinCornerSideTwo: 1,
+      cornerA: 1,
+      cornerB: 1,
       endEdge: 1,
       sideEdge: 1,
       interior: 2,
@@ -184,8 +190,10 @@ describe("planScannerPlatform", () => {
     expect(plan.panelsAcrossWidth).toBe(3);
     expect(plan.panelsAlongLength).toBe(2);
     expect(countsByKey(plan)).toEqual({
-      cornerA: 2,
-      cornerB: 2,
+      sorterJoinCornerSideOne: 1,
+      sorterJoinCornerSideTwo: 1,
+      cornerA: 1,
+      cornerB: 1,
       endEdge: 1,
       board: 1,
     });
@@ -206,8 +214,9 @@ describe("planScannerPlatform", () => {
     expect(fi7160Plan.panelsAlongLength).toBe(2);
     expect(fi7160Plan.grewForBoardPanel).toBe(false);
     expect(countsByKey(fi7160Plan)).toEqual({
-      cornerA: 2,
-      cornerB: 1,
+      sorterJoinCornerSideOne: 1,
+      sorterJoinCornerSideTwo: 1,
+      cornerA: 1,
       endEdge: 1,
       interior: 1,
       board: 1,
@@ -218,7 +227,7 @@ describe("planScannerPlatform", () => {
       ),
     ).toEqual([
       ["board", "endEdge", "cornerA"],
-      ["cornerA", "interior", "cornerB"],
+      ["sorterJoinCornerSideOne", "interior", "sorterJoinCornerSideTwo"],
     ]);
 
     const sideTwoCornerLayout = layoutScannerPlatform(
@@ -233,8 +242,10 @@ describe("planScannerPlatform", () => {
 
     const sideOne = breakoutPanelAt("sideOneEdge");
     expect(countsByKey(planScannerPlatform(310, 170, sideOne))).toEqual({
-      cornerA: 2,
-      cornerB: 2,
+      sorterJoinCornerSideOne: 1,
+      sorterJoinCornerSideTwo: 1,
+      cornerA: 1,
+      cornerB: 1,
       endEdge: 3,
       sideEdge: 1,
       interior: 6,
@@ -302,7 +313,7 @@ describe("layoutScannerPlatform", () => {
     ]);
   });
 
-  it("puts corner A at the sorter end of side 1 and turns the opposite corners", () => {
+  it("puts the sorter join corners at the sorter end and turns corner A at the far end", () => {
     const sideOne = breakoutPanelAt("sideOneEdge");
     const layout = layoutScannerPlatform(
       planScannerPlatform(310, 170, sideOne),
@@ -312,10 +323,16 @@ describe("layoutScannerPlatform", () => {
     expect(layout.map((row) => row.map((cell) => cell.key))).toEqual([
       ["cornerB", "endEdge", "endEdge", "endEdge", "cornerA"],
       ["board", "interior", "interior", "interior", "sideEdge"],
-      ["cornerA", "interior", "interior", "interior", "cornerB"],
+      [
+        "sorterJoinCornerSideOne",
+        "interior",
+        "interior",
+        "interior",
+        "sorterJoinCornerSideTwo",
+      ],
     ]);
     expect(layout[0][4].isTurned).toBe(true);
-    expect(layout[2][4].isTurned).toBe(true);
+    expect(layout[2][4].isTurned).toBe(false);
     expect(layout[2][0].isTurned).toBe(false);
   });
 });
