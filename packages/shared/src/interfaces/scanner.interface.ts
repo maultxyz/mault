@@ -234,6 +234,7 @@ export interface ScanSaveRequestFields {
   isRetry?: boolean;
   storageLocationGuid?: string;
   startsStorageBatch?: boolean;
+  scannedWithSorter?: boolean;
 }
 
 export type ScanDestination =

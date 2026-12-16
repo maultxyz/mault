@@ -178,6 +178,7 @@ export function useScanImageImport(
           });
           const result = await saveCard({
             ...scanTarget,
+            scannedWithSorter: false,
             record: {
               scanId,
               card: outcome.card,

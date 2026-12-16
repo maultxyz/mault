@@ -21,14 +21,14 @@ export function SelectionActionBar({
   return (
     <div
       className={cn(
-        "sticky bottom-4 z-50 mx-auto mb-4 flex w-fit max-w-full shrink-0 items-center gap-3 rounded-lg bg-foreground py-1.5 pr-1.5 pl-3 text-xs text-background shadow-popover ring-1 ring-border animate-in fade-in-0 slide-in-from-bottom-4 duration-150 motion-reduce:animate-none",
+        "sticky bottom-4 z-50 mx-3 mb-4 flex shrink-0 flex-col items-stretch gap-1.5 rounded-lg bg-foreground p-1.5 text-xs text-background shadow-popover ring-1 ring-border animate-in fade-in-0 slide-in-from-bottom-4 duration-150 motion-reduce:animate-none md:mx-auto md:w-fit md:max-w-full md:flex-row md:items-center md:gap-3 md:pl-3",
         className,
       )}
     >
-      <span role="status" className="shrink-0 font-medium">
+      <span role="status" className="shrink-0 px-1.5 pt-0.5 font-medium md:p-0">
         {selectionLabel ?? t("cardGrid.cardsSelected", { count: selectedCount })}
       </span>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-1.5 max-md:*:flex-1">
         <Button
           variant="ghost"
           className={SELECTION_ACTION_BAR_BUTTON_CLASS}

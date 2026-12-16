@@ -206,7 +206,10 @@
       "description": "Sortiert Karten nur nach Spiel in die Fächer. Karten werden weder erkannt noch gespeichert.",
       "emptyTitle": "Diese Sammlung sortiert nur nach Spiel",
       "emptyDescription": "Gescannte Karten landen im Fach ihres Spiels und werden hier nie gespeichert. Scanne danach jedes Fach in die Sammlung seines Spiels."
-    }
+    },
+    "giveUpSession": "Sitzung abgeben",
+    "sessionReleased": "Sitzung freigegeben",
+    "releaseFailed": "Sitzung konnte nicht freigegeben werden"
   },
   "shareLink": {
     "collectionTitle": "Ansichtslink teilen",

@@ -1,19 +1,41 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
-import { collectionsQueryOptions, deleteCollection, emptyCollection } from "@/features/collections/api/collections";
+import {
+  collectionsQueryOptions,
+  deleteCollection,
+  emptyCollection,
+  releaseScanLock,
+} from "@/features/collections/api/collections";
 import { useScanTarget } from "@/features/collections/api/use-scan-target";
+import { billingQueryOptions } from "@/features/org/api/billing";
 import { useActiveShareLinkCount } from "@/features/share-links/api/use-active-share-link-count";
+import { useScanLocks } from "@/features/stream/api/use-app-stream";
+import { useToast } from "@/components/ui/toast-provider";
+import { useSession } from "@/lib/auth/session";
+import { errorMessageWithReason } from "@/lib/error-reason";
 import { useActiveOrgId } from "@/hooks/use-org";
 import type { CollectionActionsOptions, CollectionActionTarget } from "@/lib/interfaces/collections";
 import type { OptionItem } from "@/lib/interfaces/ui";
 
-export function useCollectionActions({ includesScanInto = false, onDeleted, shareLinkCountGuid }: CollectionActionsOptions = {}) {
+export function useCollectionActions({
+  includesScanInto = false,
+  onDeleted,
+  shareLinkCountGuid,
+  sessionCollectionGuid,
+}: CollectionActionsOptions = {}) {
   const { t } = useTranslation();
   const activeShareLinkCount = useActiveShareLinkCount(shareLinkCountGuid);
   const queryClient = useQueryClient();
-  const collectionsOptions = collectionsQueryOptions(useActiveOrgId());
+  const orgId = useActiveOrgId();
+  const collectionsOptions = collectionsQueryOptions(orgId);
+  const canGiveUpSession = useQuery(billingQueryOptions(orgId)).data?.featureFlags?.mobileGiveUpSession === true;
+  const locks = useScanLocks();
+  const { user } = useSession();
+  const { showToast } = useToast();
+  const ownsSession =
+    canGiveUpSession && !!sessionCollectionGuid && !!user && locks[sessionCollectionGuid]?.userId === user.id;
   const { setScanTargetGuid } = useScanTarget();
   const empty = useMutation({
     mutationFn: (guid: string) => emptyCollection(guid),
@@ -33,8 +55,16 @@ export function useCollectionActions({ includesScanInto = false, onDeleted, shar
     },
   });
 
+  const giveUpSession = useMutation({
+    mutationFn: (guid: string) => releaseScanLock(guid),
+    onSuccess: () => showToast({ message: t("collections.sessionReleased"), tone: "success" }),
+    onError: (error) =>
+      showToast({ message: errorMessageWithReason(t("collections.releaseFailed"), error, t), tone: "destructive" }),
+  });
+
   const options: OptionItem[] = [
     ...(includesScanInto ? [{ value: "scanInto", label: t("collections.scanInto") }] : []),
+    ...(ownsSession ? [{ value: "giveUpSession", label: t("collections.giveUpSession") }] : []),
     {
       value: "share",
       label: activeShareLinkCount > 0
@@ -52,6 +82,8 @@ export function useCollectionActions({ includesScanInto = false, onDeleted, shar
     if (action === "scanInto") {
       setScanTargetGuid(collection.guid);
       router.navigate("/scan");
+    } else if (action === "giveUpSession") {
+      giveUpSession.mutate(collection.guid);
     } else if (action === "addCard") {
       router.push({ pathname: "/add-card", params: { addToCollection: collection.guid } });
     } else if (action === "edit") {

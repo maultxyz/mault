@@ -14,7 +14,11 @@ export const COLLECTION_TILE_SELECTED_CLASS =
   "border-primary ring-2 ring-primary";
 
 export const COLLECTION_SELECTION_ISLAND_CLASS =
-  "fixed inset-x-0 bottom-[calc(var(--mobile-nav-space,0px)+1.5rem)] z-50 mx-auto flex w-fit items-center gap-3 rounded-lg bg-foreground px-1.5 py-1.5 pl-3 text-xs text-background shadow-popover ring-1 ring-border animate-in fade-in-0 slide-in-from-bottom-4 duration-150 motion-reduce:animate-none";
+  "fixed inset-x-3 bottom-[calc(var(--mobile-nav-space,0px)+1.5rem)] z-50 flex flex-col items-stretch gap-1.5 rounded-lg bg-foreground p-1.5 text-xs text-background shadow-popover ring-1 ring-border animate-in fade-in-0 slide-in-from-bottom-4 duration-150 motion-reduce:animate-none md:inset-x-0 md:mx-auto md:w-fit md:flex-row md:items-center md:gap-3 md:pl-3";
+
+export const COLLECTION_SELECTION_ISLAND_LABEL_CLASS = "px-1.5 pt-0.5 font-medium md:p-0";
+
+export const COLLECTION_SELECTION_ISLAND_ACTIONS_CLASS = "flex flex-wrap gap-1.5 max-md:*:flex-1";
 
 export const COLLECTION_SELECTION_ISLAND_BUTTON_CLASS =
   "text-background hover:bg-background/15 hover:text-background dark:hover:bg-background/15";

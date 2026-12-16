@@ -180,7 +180,11 @@ export default function CollectionScreen() {
   const stream = useSessionStream(guid);
   const { setScanTargetGuid } = useScanTarget();
   const [actionsOpen, setActionsOpen] = useState(false);
-  const collectionActions = useCollectionActions({ onDeleted: () => router.back(), shareLinkCountGuid: guid });
+  const collectionActions = useCollectionActions({
+    onDeleted: () => router.back(),
+    shareLinkCountGuid: guid,
+    sessionCollectionGuid: guid,
+  });
   const { empty, remove } = collectionActions;
   const { showToast } = useToast();
   const selection = useCardSelection();

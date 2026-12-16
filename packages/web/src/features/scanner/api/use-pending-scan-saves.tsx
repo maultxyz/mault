@@ -49,6 +49,7 @@ function sendPendingSave(
     ? addCollectionCard(save.collectionGuid, save.record, {
         ...options,
         storageLocationGuid: save.storageLocationGuid,
+        scannedWithSorter: save.scannedWithSorter,
       })
     : addUnmatchedCard(save.collectionGuid, save.record, options);
 }

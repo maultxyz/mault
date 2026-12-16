@@ -16,7 +16,11 @@ import type {
   MobileCollectionActionsMenuProps,
 } from "@/lib/interfaces/collections";
 import type { Collection } from "@magic-vault/shared";
-import { IconDots, IconEdit, IconEraser, IconTrash } from "@tabler/icons-react";
+import { releaseScanLock } from "@/features/collections/api/collections";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { useCollectionLocks } from "@/lib/app-stream";
+import { toast } from "@/lib/toast";
+import { IconDots, IconEdit, IconEraser, IconLockOpen, IconTrash } from "@tabler/icons-react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -55,6 +59,19 @@ export function MobileCollectionActionsMenu({
   const target = collection
     ? { guid: collection.guid, name: collection.name }
     : null;
+  const canGiveUpSession = useFeatureFlag("mobileGiveUpSession");
+  const { locks, currentUserId } = useCollectionLocks();
+  const ownsSession =
+    canGiveUpSession && !!collection && locks[collection.guid]?.userId === currentUserId;
+  const giveUpSession = async () => {
+    if (!collection) return;
+    try {
+      await releaseScanLock(collection.guid);
+      toast.success(t("switcher.sessionReleased"));
+    } catch {
+      toast.error(t("switcher.releaseFailed"));
+    }
+  };
 
   return (
     <>
@@ -73,6 +90,15 @@ export function MobileCollectionActionsMenu({
           <IconDots />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-60">
+          {ownsSession && (
+            <>
+              <DropdownMenuItem onClick={() => void giveUpSession()}>
+                <IconLockOpen />
+                {t("switcher.giveUpSession")}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            </>
+          )}
           <DropdownMenuItem onClick={() => setEditTarget(collection ?? null)}>
             <IconEdit />
             {t("page.edit")}

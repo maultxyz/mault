@@ -85,7 +85,11 @@ export function CollectionsLibraryView({ title, viewSwitcher }: LibraryViewProps
   const [sortSheetOpen, setSortSheetOpen] = useState(false);
   const collectionValues = overview.data?.collectionValues;
   const [actionsCollection, setActionsCollection] = useState<CollectionActionTarget | null>(null);
-  const collectionActions = useCollectionActions({ includesScanInto: true, shareLinkCountGuid: actionsCollection?.guid });
+  const collectionActions = useCollectionActions({
+    includesScanInto: true,
+    shareLinkCountGuid: actionsCollection?.guid,
+    sessionCollectionGuid: actionsCollection?.guid,
+  });
 
   const sorted = useMemo(
     () =>

@@ -87,6 +87,7 @@ export function useScanPileFiling(pile: ScanPileState): ScanPileFilingState {
             orgId,
             collectionGuid,
             storageLocationGuid: storageLocationGuid ?? undefined,
+            scannedWithSorter: false,
             record: { ...record, capturedImageUrl },
           },
           { onQueued: () => resolve({ kind: "filed" }) },

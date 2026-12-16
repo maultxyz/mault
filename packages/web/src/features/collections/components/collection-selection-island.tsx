@@ -1,7 +1,9 @@
 import { Button } from "@/components/ui/button";
 import {
+  COLLECTION_SELECTION_ISLAND_ACTIONS_CLASS,
   COLLECTION_SELECTION_ISLAND_BUTTON_CLASS,
   COLLECTION_SELECTION_ISLAND_CLASS,
+  COLLECTION_SELECTION_ISLAND_LABEL_CLASS,
 } from "@/lib/constants/collections";
 import type { CollectionSelectionIslandProps } from "@/lib/interfaces/collections";
 import { IconEraser, IconTrash } from "@tabler/icons-react";
@@ -21,10 +23,10 @@ export function CollectionSelectionIsland({
   if (selectedCount === 0) return null;
   return createPortal(
     <div role="status" className={COLLECTION_SELECTION_ISLAND_CLASS}>
-      <span className="font-medium">
+      <span className={COLLECTION_SELECTION_ISLAND_LABEL_CLASS}>
         {t("selection.selected", { count: selectedCount })}
       </span>
-      <div className="flex gap-1.5">
+      <div className={COLLECTION_SELECTION_ISLAND_ACTIONS_CLASS}>
         <Button
           variant="ghost"
           className={COLLECTION_SELECTION_ISLAND_BUTTON_CLASS}

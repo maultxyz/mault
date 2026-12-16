@@ -222,6 +222,7 @@ export interface PendingCardSave {
   collectionGuid: string;
   deviceGuid?: string;
   storageLocationGuid?: string;
+  scannedWithSorter?: boolean;
   record: ScannedCard;
   attempts: number;
 }

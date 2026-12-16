@@ -1309,6 +1309,14 @@
       "binCopyRules": {
         "name": "Limites d’exemplaires par bac en règles",
         "description": "Les règles gagnent des conditions Exemplaires dans le bac avec la même impression, le même nom ou la même valeur d’un champ de carte, comptées en incluant la carte scannée. Une carte qui n’en remplit pas une va dans le bac suivant qui correspond ou dans le bac fourre-tout. Ouvrir un bac transforme son ancienne limite d’exemplaires N en « est inférieur à N+1 », enregistrée avec le bac ; les bacs avec un bac de débordement gardent l’ancienne limite. Web, web mobile, l’app mobile et l’hôte Pi. Les anciennes versions de l’app ne trient jamais de cartes vers un bac enregistré avec ces conditions."
+      },
+      "mobileGiveUpSession": {
+        "name": "Abandonner la session sur téléphone",
+        "description": "Ajoute Abandonner la session au menu de la collection sur le web mobile et dans l'application, pour libérer une collection dans laquelle vous scannez sans attendre l'expiration du verrou."
+      },
+      "sorterOnlyScanLocks": {
+        "name": "Seuls les trieurs verrouillent les collections",
+        "description": "Les scans à la main, depuis un téléphone et les piles classées ne verrouillent plus la collection et ne comptent plus comme un trieur connecté. Seuls les scans d'un trieur connecté verrouillent la collection. Le verrou du trieur d'un autre membre bloque toujours les enregistrements des autres."
       }
     }
   },

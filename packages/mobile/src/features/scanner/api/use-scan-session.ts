@@ -972,6 +972,7 @@ export function useScanSession({
                   collectionGuid,
                   deviceGuid: ctx.sorter.device?.guid,
                   storageLocationGuid: ctx.storageLocationGuid,
+                  scannedWithSorter: ctx.sorter.isReady,
                   record: plan.persistence.record,
                 },
                 {

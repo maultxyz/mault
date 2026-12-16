@@ -54,6 +54,8 @@ export async function sendScanSave(
           isRetry,
           storageLocationGuid:
             save.kind === "card" ? save.storageLocationGuid : undefined,
+          scannedWithSorter:
+            save.kind === "card" ? save.scannedWithSorter : undefined,
         }),
       ),
     },
