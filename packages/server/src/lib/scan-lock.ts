@@ -66,6 +66,11 @@ export function acquireLock(
   return { ok: true, isNewSession: true };
 }
 
+export function isLockedByOtherUser(guid: string, userId: string): boolean {
+  const existing = locks.get(guid);
+  return !!existing && existing.userId !== userId;
+}
+
 export function releaseLock(guid: string, userId: string): boolean {
   const existing = locks.get(guid);
   if (!existing || existing.userId !== userId || hostHeldLocks.has(guid))

@@ -93,6 +93,7 @@ export function useScanPileFiling(pile: ScanPileState): ScanPileFilingState {
             collectionGuid,
             storageLocationGuid: storageLocationGuid ?? undefined,
             record: scanPileSaveRecord(card),
+            scannedWithSorter: false,
           },
           { onQueued: () => resolve({ kind: "filed" }) },
         )

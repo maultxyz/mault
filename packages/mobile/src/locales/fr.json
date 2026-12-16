@@ -206,7 +206,10 @@
       "description": "Trie les cartes dans les bacs uniquement par jeu. Les cartes ne sont ni identifiées ni enregistrées.",
       "emptyTitle": "Cette collection trie seulement par jeu",
       "emptyDescription": "Les cartes scannées vont dans le bac de leur jeu et ne sont jamais enregistrées ici. Scanne ensuite chaque bac dans la collection de son jeu."
-    }
+    },
+    "giveUpSession": "Abandonner la session",
+    "sessionReleased": "Session libérée",
+    "releaseFailed": "Impossible de libérer la session"
   },
   "shareLink": {
     "collectionTitle": "Partager un lien de consultation",

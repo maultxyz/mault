@@ -1309,6 +1309,14 @@
       "binCopyRules": {
         "name": "Bin copy limits as rules",
         "description": "Rules gain Copies in bin with same printing, name or any card field conditions, counted including the scanned card. A card that fails one goes to the next matching bin or the catch-all. Opening a bin turns its old Copies limit N into is less than N+1, saved when the bin is saved; bins with an overflow bin keep the old limit. Web, mobile web, the mobile app and the Pi host. Older app versions never match a bin saved with these conditions."
+      },
+      "mobileGiveUpSession": {
+        "name": "Give up session on phones",
+        "description": "Adds Give up session to the collection menu on mobile web and in the mobile app, so you can release a collection you're scanning into without waiting for the lock to expire."
+      },
+      "sorterOnlyScanLocks": {
+        "name": "Only sorters lock collections",
+        "description": "Hand scans, phone scans and piles filed into a collection no longer lock it or count as a connected sorter. Only scans from a connected sorter lock the collection. Someone else's sorter lock still keeps other members' saves out."
       }
     }
   },

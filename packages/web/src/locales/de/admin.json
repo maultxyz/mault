@@ -1309,6 +1309,14 @@
       "binCopyRules": {
         "name": "Kopienlimits je Behälter als Regeln",
         "description": "Regeln erhalten Bedingungen für Kopien im Behälter mit gleichem Druck, Namen oder Wert eines Kartenfelds, einschließlich der gescannten Karte gezählt. Eine Karte, die eine davon nicht erfüllt, geht in den nächsten passenden Behälter oder den Sammelbehälter. Beim Öffnen eines Behälters wird sein altes Kopienlimit N zu „ist kleiner als N+1“, gespeichert mit dem Behälter; Behälter mit Überlaufbehälter behalten das alte Limit. Web, mobiles Web, die mobile App und der Pi-Host. Ältere App-Versionen ordnen einem mit diesen Bedingungen gespeicherten Behälter nie Karten zu."
+      },
+      "mobileGiveUpSession": {
+        "name": "Sitzung abgeben auf dem Handy",
+        "description": "Fügt „Sitzung abgeben“ zum Sammlungsmenü im mobilen Web und in der App hinzu, damit du eine Sammlung freigeben kannst, in die du scannst, ohne auf das Ablaufen der Sperre zu warten."
+      },
+      "sorterOnlyScanLocks": {
+        "name": "Nur Sortierer sperren Sammlungen",
+        "description": "Handscans, Handyscans und abgelegte Stapel sperren eine Sammlung nicht mehr und zählen nicht als verbundener Sortierer. Nur Scans von einem verbundenen Sortierer sperren die Sammlung. Die Sortierersperre eines anderen Mitglieds hält weiterhin Speicherungen anderer fern."
       }
     }
   },

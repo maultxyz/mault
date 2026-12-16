@@ -17,7 +17,7 @@ import {
   acquireDeviceLease,
   UNIDENTIFIED_SORTER_LEASE_KEY,
 } from "../../lib/device-leases";
-import { acquireLock } from "../../lib/scan-lock";
+import { acquireLock, isLockedByOtherUser } from "../../lib/scan-lock";
 import { deleteScanImages, storeScanImage } from "../../lib/scan-images";
 import { recordDeviceSorted } from "../../lib/device-alerts";
 import { loadScanSaveContext } from "../../lib/scan-save-context";
@@ -95,6 +95,7 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
       pickListUpdate,
       storageLocationGuid,
       startsStorageBatch,
+      scannedWithSorter,
     } = await c.req.json<ScannedCard & ScanSaveRequestFields>();
     saveTimer.markStage("requestBodyRead");
     if (pickListUpdate !== undefined && !isScanSavePickListUpdate(pickListUpdate))
@@ -103,14 +104,13 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
       return c.json({ success: false, message: "Invalid storage location." }, 400);
     const condition = toCardCondition(requestedCondition ?? DEFAULT_CARD_CONDITION);
     const parsedRouteReason = binNumber != null ? parseScanRouteReason(requestedRouteReason) : null;
+    const isStaff = await isPlatformStaff(userId);
     const routeReason =
-      parsedRouteReason &&
-      isFeatureEnabled("routeReasons", {
-        orgId,
-        isStaff: await isPlatformStaff(userId),
-      })
+      parsedRouteReason && isFeatureEnabled("routeReasons", { orgId, isStaff })
         ? parsedRouteReason
         : null;
+    const isSorterScan =
+      scannedWithSorter !== false || !isFeatureEnabled("sorterOnlyScanLocks", { orgId, isStaff });
 
     if (
       isRetry &&
@@ -124,12 +124,9 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
 
     saveTimer.markStage("retryCheckDone");
     const displayName = await getUserDisplayName(userId);
-    const { ok: lockOk, isNewSession } = acquireLock(
-      guid,
-      userId,
-      orgId,
-      displayName,
-    );
+    const { ok: lockOk, isNewSession } = isSorterScan
+      ? acquireLock(guid, userId, orgId, displayName)
+      : { ok: !isLockedByOtherUser(guid, userId), isNewSession: false };
     if (!lockOk) {
       return c.json(
         {
@@ -281,6 +278,7 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
 
         const sorterLimit = connectedSorterLimitForPlan(plan);
         if (
+          isSorterScan &&
           !acquireDeviceLease(
             orgId,
             deviceGuid ?? UNIDENTIFIED_SORTER_LEASE_KEY,

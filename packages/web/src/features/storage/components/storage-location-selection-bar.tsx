@@ -5,8 +5,10 @@ import { StorageLocationBulkSizesDialog } from "@/features/storage/components/st
 import { StoragePlanMembershipDialog } from "@/features/storage/components/storage-plan-membership-dialog";
 import { StoragePlanDeleteWarning } from "@/features/storage/components/storage-plan-delete-warning";
 import {
+  COLLECTION_SELECTION_ISLAND_ACTIONS_CLASS,
   COLLECTION_SELECTION_ISLAND_BUTTON_CLASS,
   COLLECTION_SELECTION_ISLAND_CLASS,
+  COLLECTION_SELECTION_ISLAND_LABEL_CLASS,
 } from "@/lib/constants/collections";
 import { storageLabelsPath } from "@/lib/constants/storage";
 import type {
@@ -49,11 +51,11 @@ export function StorageLocationSelectionBar({
   return (
     <>
       {createPortal(
-        <div className={cn(COLLECTION_SELECTION_ISLAND_CLASS, "max-w-[calc(100vw-2rem)] flex-wrap")}>
-          <span role="status" className="font-medium">
+        <div className={COLLECTION_SELECTION_ISLAND_CLASS}>
+          <span role="status" className={COLLECTION_SELECTION_ISLAND_LABEL_CLASS}>
             {t("bulk.selected", { count })}
           </span>
-          <div className="flex flex-wrap gap-1.5">
+          <div className={COLLECTION_SELECTION_ISLAND_ACTIONS_CLASS}>
             <Button
               variant="ghost"
               className={COLLECTION_SELECTION_ISLAND_BUTTON_CLASS}

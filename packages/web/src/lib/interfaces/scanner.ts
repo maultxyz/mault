@@ -1627,6 +1627,7 @@ export interface ScanSaveOptions {
   orgId?: string | null;
   isRetry?: boolean;
   storageLocationGuid?: string;
+  scannedWithSorter?: boolean;
 }
 
 export type CardSaveResult = Result<ScannedCard> & {
@@ -1651,6 +1652,7 @@ interface ScanSaveTarget {
 export interface CardScanSave extends ScanSaveTarget {
   record: ScannedCard;
   storageLocationGuid?: string;
+  scannedWithSorter: boolean;
 }
 
 export interface UnmatchedScanSave extends ScanSaveTarget {

@@ -168,6 +168,7 @@ export interface CollectionActionTarget {
 export interface CollectionActionsOptions {
   includesScanInto?: boolean;
   shareLinkCountGuid?: string | null;
+  sessionCollectionGuid?: string | null;
   onDeleted?: () => void;
 }
 

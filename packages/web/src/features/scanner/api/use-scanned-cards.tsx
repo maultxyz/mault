@@ -1042,6 +1042,7 @@ export function ScannedCardsProvider({
             collectionGuid: collection.guid,
             deviceGuid: deviceGuidRef.current,
             record: decision.persistence.record,
+            scannedWithSorter: serialRef.current.isReady,
           },
           {
             onQueued: () =>

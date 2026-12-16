@@ -210,6 +210,7 @@ export function useBatchScan(initialMode: BatchScanMode) {
             orgId,
             collectionGuid: collection.guid,
             storageLocationGuid,
+            scannedWithSorter: false,
             record: { ...record, diagnostics: outcome?.matched?.diagnostics },
           });
         }
