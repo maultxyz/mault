@@ -1317,6 +1317,14 @@
       "sorterOnlyScanLocks": {
         "name": "Nur Sortierer sperren Sammlungen",
         "description": "Handscans, Handyscans und abgelegte Stapel sperren eine Sammlung nicht mehr und zählen nicht als verbundener Sortierer. Nur Scans von einem verbundenen Sortierer sperren die Sammlung. Die Sortierersperre eines anderen Mitglieds hält weiterhin Speicherungen anderer fern."
+      },
+      "pushNotifications": {
+        "name": "Push-Benachrichtigungen",
+        "description": "Die mobile App kann sich für Push-Benachrichtigungen registrieren. Jede Person wählt in der App unter Einstellungen > Benachrichtigungen, welche sie erhält: neue Tauschangebote, Gegenangebote und abgelehnte eigene Angebote, Reservierungsanfragen, neue Marktplatzverkäufe und Sortierer-Warnungen. Nur in der mobilen App."
+      },
+      "mobileShopTools": {
+        "name": "Shop-Werkzeuge auf dem Handy",
+        "description": "Bringt Stichproben, Gegenangebote, Preisetiketten und Lieferscheine in die mobile App und ins mobile Web. Gegenangebote brauchen zusätzlich Gegenangebote, Thermorollen-Etiketten zusätzlich Thermorollen-Etiketten."
       }
     }
   },

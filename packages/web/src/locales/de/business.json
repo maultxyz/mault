@@ -192,7 +192,8 @@
     "reservations": "Reservierungen",
     "sales": "Verkäufe",
     "catalogs": "Kataloge",
-    "pricing": "Preise"
+    "pricing": "Preise",
+    "accuracy": "Stichproben"
   },
   "offerEditor": {
     "title": "Angebot für {{name}}",
@@ -893,6 +894,7 @@
     }
   },
   "accuracy": {
+    "description": "Vergleiche eine Auswahl von Scans mit ihren Treffern, um zu schätzen, wie genau eine Sammlung ist.",
     "pickCollection": "Wähle eine Sammlung zum Prüfen",
     "startButton": "Stichprobe starten",
     "startTitle": "Stichprobe starten",
@@ -914,6 +916,7 @@
     },
     "statsNote": "Korrekturen zählen nur Fehler, die jemand bemerkt hat. Eine Stichprobe schätzt die, die sich noch niemand angesehen hat.",
     "checks": "Stichproben",
+    "checkRowSubtitle": "{{person}} · {{checked}}/{{total}} geprüft · Genauigkeit {{estimate}} ({{range}})",
     "noChecks": "Noch keine Stichproben",
     "noChecksDescription": "Prüfe eine Stichprobe, bevor du eine Charge einstellst, damit du weißt, wie sehr du ihr trauen kannst.",
     "checked": "Geprüft",

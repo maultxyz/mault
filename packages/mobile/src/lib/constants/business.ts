@@ -1,6 +1,7 @@
 import type { OrderDecklistFormValues } from "@magic-vault/shared";
 import type { RepriceScope } from "@magic-vault/shared";
 import type {
+  AccuracyCheckStatus,
   BuySourceType,
   BuyStartFormValues,
   CardReservationStage,
@@ -29,6 +30,19 @@ export const BUSINESS_CATALOGS_VIEW = "catalogs";
 export const BUSINESS_PRICING_PATH = "/business/pricing";
 export const BUSINESS_TAB_PATHNAME = "/buy-and-sell";
 export const BUSINESS_PRICING_SECTION = "pricing";
+export const BUSINESS_LABELS_SECTION = "labels";
+export const BUSINESS_ACCURACY_SECTION = "accuracy";
+export const BUSINESS_ACCURACY_PATH = "/business/accuracy";
+export const BUSINESS_ACCURACY_START_PATH = "/business/accuracy-start";
+export const BUSINESS_ACCURACY_CHECK_PATH = "/business/accuracy-check/[guid]";
+export const BUSINESS_ACCURACY_QUERY_KEY = [...BUSINESS_QUERY_KEY, "accuracy"] as const;
+export const ACCURACY_STATUS_TONES: Record<AccuracyCheckStatus, NonNullable<PillProps["tone"]>> = {
+  open: "info",
+  completed: "success",
+};
+export const ACCURACY_STAT_TILE_COUNT = 6;
+export const ACCURACY_PROGRESS_TILE_COUNT = 4;
+export const ACCURACY_MISSING_VALUE_TEXT = "-";
 export const BUSINESS_VIEWS = [
   BUSINESS_OVERVIEW_VIEW,
   BUSINESS_INTAKE_VIEW,
@@ -44,6 +58,8 @@ export const BUSINESS_HUB_SECTIONS = [
   BUSINESS_RESERVATIONS_VIEW,
   BUSINESS_SALES_VIEW,
   BUSINESS_PRICING_SECTION,
+  BUSINESS_LABELS_SECTION,
+  BUSINESS_ACCURACY_SECTION,
   BUSINESS_CATALOGS_VIEW,
 ] as const;
 export const BUSINESS_SALES_QUERY_KEY = [...BUSINESS_QUERY_KEY, "sales"] as const;
@@ -102,6 +118,7 @@ export const BUY_SOURCE_ICONS: Record<BuySourceType, IconName> = {
 };
 export const ORDER_DECKLIST_DEFAULT_VALUES: OrderDecklistFormValues = { name: "", decklist: "", salesChannel: null };
 export const ORDER_ACTION_SALES_CHANNEL = "salesChannel";
+export const ORDER_ACTION_PACKING_SLIP = "packingSlip";
 export const BUSINESS_STATUS_TONES: Record<IntakeLotStatus | FulfilmentOrderStatus, NonNullable<PillProps["tone"]>> = {
   open: "info",
   accepted: "success",

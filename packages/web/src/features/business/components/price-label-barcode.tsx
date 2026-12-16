@@ -1,6 +1,9 @@
-import { encodeCode128 } from "@/lib/code128";
-import { PRICE_LABEL_BARCODE_BAR_RATIO, PRICE_LABEL_LINE_HEIGHT } from "@/lib/constants/price-labels";
 import type { PriceLabelBarcodeProps } from "@/lib/interfaces/price-labels";
+import {
+  encodeCode128,
+  PRICE_LABEL_BARCODE_BAR_RATIO,
+  PRICE_LABEL_LINE_HEIGHT,
+} from "@magic-vault/shared";
 import { useMemo } from "react";
 
 export function PriceLabelBarcode({ sku, height, skuFontSize }: PriceLabelBarcodeProps) {

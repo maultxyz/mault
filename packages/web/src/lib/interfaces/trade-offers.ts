@@ -362,7 +362,7 @@ export type TradeOfferSide = (typeof TRADE_OFFER_SIDES)[number];
 
 export type TradeOfferConfirmation = "accept" | "decline" | "finish" | null;
 
-export type TradeOfferAcceptChoice = "pick" | "removeNow";
+export type { TradeOfferAcceptChoice } from "@magic-vault/shared";
 
 export interface RespondToTradeOfferInput {
   guid: string;

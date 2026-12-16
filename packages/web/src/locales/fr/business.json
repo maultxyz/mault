@@ -192,7 +192,8 @@
     "reservations": "Réservations",
     "sales": "Ventes",
     "catalogs": "Catalogues",
-    "pricing": "Prix"
+    "pricing": "Prix",
+    "accuracy": "Contrôles"
   },
   "offerEditor": {
     "title": "Offre pour {{name}}",
@@ -893,6 +894,7 @@
     }
   },
   "accuracy": {
+    "description": "Comparez un échantillon de scans à leurs correspondances pour estimer la précision d'une collection.",
     "pickCollection": "Choisissez une collection à contrôler",
     "startButton": "Lancer un contrôle",
     "startTitle": "Lancer un contrôle par échantillon",
@@ -914,6 +916,7 @@
     },
     "statsNote": "Les corrections ne comptent que les erreurs remarquées. Un contrôle par échantillon estime celles que personne n'a encore vues.",
     "checks": "Contrôles",
+    "checkRowSubtitle": "{{person}} · {{checked}}/{{total}} contrôlées · Précision {{estimate}} ({{range}})",
     "noChecks": "Aucun contrôle",
     "noChecksDescription": "Contrôlez un échantillon avant de mettre un lot en vente pour savoir à quel point vous pouvez vous y fier.",
     "checked": "Contrôlées",

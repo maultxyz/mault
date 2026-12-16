@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/table";
 import { CardThumbnail } from "@/components/card-thumbnail";
 import { formatDateTime } from "@/features/business/lib/format";
-import { packingSlipSubtotal } from "@/features/business/lib/packing-slips";
+import { packingSlipItemCount, packingSlipSetText, packingSlipSubtotal } from "@magic-vault/shared";
 import { usePriceSource } from "@/hooks/use-price-source";
 import type { PackingSlipProps } from "@/lib/interfaces/business";
 import { useTranslation } from "react-i18next";
@@ -26,7 +26,7 @@ export function PackingSlip({
   const subtotal = packingSlipSubtotal(slip);
   const showsPriceColumns = showsPrices && subtotal !== null;
   const showsImageColumn = showsImages && slip.rows.some((row) => row.image !== null);
-  const itemCount = slip.rows.reduce((sum, row) => sum + row.quantity, 0);
+  const itemCount = packingSlipItemCount(slip);
   return (
     <section
       aria-label={t("orders.packingSlips.slipLabel", { order: slip.orderRef ?? slip.pickName })}
@@ -93,9 +93,7 @@ export function PackingSlip({
                 {row.isFoil ? ` (${t("table.foil")})` : ""}
               </TableCell>
               <TableCell>
-                {row.setCode
-                  ? `${row.setCode.toUpperCase()}${row.collectorNumber ? ` ${row.collectorNumber}` : ""}`
-                  : "-"}
+                {packingSlipSetText(row) ?? "-"}
               </TableCell>
               <TableCell>{row.condition ?? "-"}</TableCell>
               {showsPriceColumns && (

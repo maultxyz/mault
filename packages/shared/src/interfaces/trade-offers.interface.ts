@@ -10,6 +10,7 @@ import type {
 import type { CardCondition } from "./card-condition.interface";
 import type { PriceSource } from "./price-source.interface";
 import type { FulfilmentOrderStatus } from "./business.interface";
+import type { TradeOfferQuoteRequest } from "../schemas/trade-offers.schema";
 
 export type TradeOfferStatus = (typeof TRADE_OFFER_STATUSES)[number];
 
@@ -247,6 +248,37 @@ export interface TradeOfferPick {
 }
 
 export type TradeOfferAcceptMode = "pickList" | "askForPick" | "removeNow";
+
+export type TradeOfferAcceptChoice = "pick" | "removeNow";
+
+export interface TradeOfferCounterCreationFlags {
+  tradeCounterOffers: boolean;
+  mobileShopTools: boolean;
+  isPhone: boolean;
+}
+
+export interface TradeOfferCounterGivenCard {
+  scanId: string;
+  name: string;
+  subtitle: string;
+  imageUrl: string | null;
+}
+
+export interface TradeOfferCounterReceivedCard {
+  option: TradeOfferCardOption;
+  quantity: number;
+  condition: CardCondition;
+  isFoil: boolean;
+}
+
+export interface TradeOfferCounterRequestInput {
+  quote: TradeOfferQuoteRequest;
+  cash: string;
+  cashDirection: InPersonTradeCashDirection;
+  note: string;
+  removeWantedCardsWhenPicked: boolean;
+  pickName: string;
+}
 
 export interface TradeOfferAcceptModeInput {
   tradePicksEnabled: boolean;

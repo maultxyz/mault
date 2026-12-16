@@ -8,7 +8,8 @@ import { ListRow } from "@/components/ui/list-row";
 import { SectionHeader } from "@/components/ui/section-header";
 import { useSwitchOrg } from "@/hooks/use-org";
 import { clearOrgAccessLock } from "@/lib/api/org-access-lock";
-import { signOut, useSession } from "@/lib/auth/session";
+import { signOutAndForgetPushDevice } from "@/features/push-notifications/lib/sign-out";
+import { useSession } from "@/lib/auth/session";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import type { OrgAccessLockedProps } from "@/lib/interfaces/api";
 import { ORGANIZATION_MEMBERSHIP_LIMIT_ERROR_CODE } from "@magic-vault/shared";
@@ -55,7 +56,7 @@ export function OrgAccessLocked({ lock }: OrgAccessLockedProps) {
           title={t("account.signOut")}
           onPress={() => {
             queryClient.clear();
-            void signOut();
+            void signOutAndForgetPushDevice();
           }}
         />
       </ListGroup>

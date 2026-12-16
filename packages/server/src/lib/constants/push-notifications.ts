@@ -1,0 +1,100 @@
+import type { PushMessageTable } from "../interfaces/push-notifications";
+
+export const EXPO_PUSH_SEND_URL = "https://exp.host/--/api/v2/push/send";
+export const EXPO_PUSH_MESSAGES_PER_REQUEST = 100;
+export const EXPO_PUSH_REQUEST_TIMEOUT_MS = 15_000;
+export const EXPO_PUSH_DEVICE_NOT_REGISTERED_ERROR = "DeviceNotRegistered";
+
+export const PUSH_NOTIFICATION_RESERVATIONS_PATH = "/buy-and-sell?view=reservations";
+export const PUSH_NOTIFICATION_SORTER_ALERTS_PATH = "/machines";
+export const PUSH_NOTIFICATION_RECEIVED_TRADE_OFFER_PATH_PREFIX = "/trade-offer/";
+export const PUSH_NOTIFICATION_SENT_TRADE_OFFER_PATH_PREFIX = "/sent-trade-offer/";
+export const PUSH_NOTIFICATION_PICK_PATH_PREFIX = "/business/order/";
+
+export const PUSH_NOTIFICATION_MESSAGES: PushMessageTable = {
+  en: {
+    tradeOfferReceived: {
+      title: "New trade offer",
+      body: "{guestName} sent you a trade offer.",
+    },
+    tradeOfferCountered: {
+      title: "Counter offer",
+      body: "{orgName} sent you a counter offer. Open it to accept or decline.",
+    },
+    tradeOfferDeclined: {
+      title: "Trade offer declined",
+      body: "{orgName} declined your trade offer.",
+    },
+    reservationRequested: {
+      title: "New reservation",
+      body: "{guestName} reserved {cardCount} cards.",
+      bodyForOne: "{guestName} reserved 1 card.",
+    },
+    marketplaceSale: {
+      title: "New Mana Pool sale",
+      body: "{orderName} is ready to pick.",
+    },
+    sorterAlert: {
+      title: "Sorter alert",
+      body: "{details}",
+    },
+  },
+  de: {
+    tradeOfferReceived: {
+      title: "Neues Tauschangebot",
+      body: "{guestName} hat dir ein Tauschangebot geschickt.",
+    },
+    tradeOfferCountered: {
+      title: "Gegenangebot",
+      body: "{orgName} hat dir ein Gegenangebot geschickt. Öffne es, um es anzunehmen oder abzulehnen.",
+    },
+    tradeOfferDeclined: {
+      title: "Tauschangebot abgelehnt",
+      body: "{orgName} hat dein Tauschangebot abgelehnt.",
+    },
+    reservationRequested: {
+      title: "Neue Reservierung",
+      body: "{guestName} hat {cardCount} Karten reserviert.",
+      bodyForOne: "{guestName} hat 1 Karte reserviert.",
+    },
+    marketplaceSale: {
+      title: "Neuer Verkauf auf Mana Pool",
+      body: "{orderName} ist bereit zum Picken.",
+    },
+    sorterAlert: {
+      title: "Sortierer-Warnung",
+      body: "{details}",
+    },
+  },
+  fr: {
+    tradeOfferReceived: {
+      title: "Nouvelle offre d'échange",
+      body: "{guestName} vous a envoyé une offre d'échange.",
+    },
+    tradeOfferCountered: {
+      title: "Contre-offre",
+      body: "{orgName} vous a envoyé une contre-offre. Ouvrez-la pour l'accepter ou la refuser.",
+    },
+    tradeOfferDeclined: {
+      title: "Offre d'échange refusée",
+      body: "{orgName} a refusé votre offre d'échange.",
+    },
+    reservationRequested: {
+      title: "Nouvelle réservation",
+      body: "{guestName} a réservé {cardCount} cartes.",
+      bodyForOne: "{guestName} a réservé 1 carte.",
+    },
+    marketplaceSale: {
+      title: "Nouvelle vente sur Mana Pool",
+      body: "{orderName} est prête à être préparée.",
+    },
+    sorterAlert: {
+      title: "Alerte de la trieuse",
+      body: "{details}",
+    },
+  },
+};
+
+export const PUSH_DEVICE_INVALID_MESSAGE = "Invalid push notification device.";
+export const PUSH_DEVICE_IMPERSONATING_MESSAGE = "Push notifications can't be set up while impersonating.";
+export const PUSH_NOTIFICATIONS_UNAVAILABLE_MESSAGE = "Push notifications aren't available.";

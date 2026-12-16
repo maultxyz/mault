@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PriceLabelCard } from "@magic-vault/shared";
-import { buildPriceLabelItems, toPriceLabelSource } from "./price-labels";
+import { buildPriceLabelItems, toPriceLabelSource, type PriceLabelCard } from "@magic-vault/shared";
 
 const card = (scanId: string, sellPrice: number | null): PriceLabelCard => ({
   scanId,

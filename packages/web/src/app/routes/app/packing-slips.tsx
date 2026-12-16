@@ -2,6 +2,7 @@ import { PAGE_TITLE_CLASS } from "@/lib/constants/nav";
 import { BaseProviders } from "@/app/providers";
 import { EmptyState } from "@/components/empty-state";
 import { LoadErrorCallout } from "@/components/load-error-callout";
+import { MobilePageHeader } from "@/components/mobile-page-header";
 import { SkeletonStatus } from "@/components/skeleton-status";
 import { TableSkeleton } from "@/components/table-skeleton";
 import { Button } from "@/components/ui/button";
@@ -14,14 +15,14 @@ import {
 } from "@/features/business/api/shop-catalogs";
 import { PackingSlip } from "@/features/business/components/packing-slip";
 import {
-  buildPackingSlips,
   readPackingSlipPrintOptions,
   writePackingSlipPrintOptions,
-  type PackingSlipPrintOptions,
 } from "@/features/business/lib/packing-slips";
+import { buildPackingSlips, type PackingSlipPrintOptions } from "@magic-vault/shared";
 import { useOrg } from "@/features/companies/api/use-organization";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { MAIN_CONTENT_ID } from "@/lib/constants/a11y";
-import { ORDER_PARAM } from "@/lib/constants/business";
+import { ORDER_PARAM, PICKS_PATH } from "@/lib/constants/business";
 import {
   PACKING_SLIP_SKELETON_COLUMNS,
   PACKING_SLIP_SKELETON_ROWS,
@@ -31,12 +32,15 @@ import { IconPackage, IconPrinter } from "@tabler/icons-react";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 function PackingSlips() {
   const { t } = useTranslation("business");
   const { activeOrg } = useOrg();
   const [searchParams] = useSearchParams();
+  const isMobile = useIsMobile();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [options, setOptions] = useState<PackingSlipPrintOptions>(
     () => readPackingSlipPrintOptions(),
   );
@@ -81,41 +85,71 @@ function PackingSlips() {
     });
   };
 
+  const goBack = () => {
+    if (location.key !== "default") navigate(-1);
+    else navigate(PICKS_PATH);
+  };
+
+  const printOptions = (
+    <>
+      <Label className="flex items-center gap-2 text-sm font-normal">
+        <Switch
+          checked={options.showsImages}
+          onCheckedChange={(checked) => changeOption("showsImages", checked)}
+        />
+        {t("orders.packingSlips.showImages")}
+      </Label>
+      <Label className="flex items-center gap-2 text-sm font-normal">
+        <Switch
+          checked={options.showsPrices}
+          onCheckedChange={(checked) => changeOption("showsPrices", checked)}
+        />
+        {t("orders.packingSlips.showPrices")}
+      </Label>
+    </>
+  );
+  const printButton = (
+    <Button disabled={slips.length === 0} onClick={() => window.print()}>
+      <IconPrinter />
+      {t("orders.packingSlips.printButton")}
+    </Button>
+  );
+
   return (
     <main
       id={MAIN_CONTENT_ID}
       tabIndex={-1}
       className="min-h-dvh bg-background text-foreground outline-none print:bg-white"
     >
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-6 md:gap-2 print:max-w-none print:gap-0 print:p-0">
-        <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
-          <div>
-            <h1 className={PAGE_TITLE_CLASS}>{t("orders.packingSlips.pageTitle")}</h1>
-            <p className="text-sm text-foreground/70">
-              {t("orders.packingSlips.count", { count: slips.length })}
-            </p>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Label className="flex items-center gap-2 text-sm font-normal">
-              <Switch
-                checked={options.showsImages}
-                onCheckedChange={(checked) => changeOption("showsImages", checked)}
-              />
-              {t("orders.packingSlips.showImages")}
-            </Label>
-            <Label className="flex items-center gap-2 text-sm font-normal">
-              <Switch
-                checked={options.showsPrices}
-                onCheckedChange={(checked) => changeOption("showsPrices", checked)}
-              />
-              {t("orders.packingSlips.showPrices")}
-            </Label>
-            <Button disabled={slips.length === 0} onClick={() => window.print()}>
-              <IconPrinter />
-              {t("orders.packingSlips.printButton")}
-            </Button>
-          </div>
+      {isMobile && (
+        <div className="print:hidden">
+          <MobilePageHeader
+            title={t("orders.packingSlips.pageTitle")}
+            subtitle={t("orders.packingSlips.count", { count: slips.length })}
+            onBack={goBack}
+          >
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">{printOptions}</div>
+              {printButton}
+            </div>
+          </MobilePageHeader>
         </div>
+      )}
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 md:gap-2 md:p-6 print:max-w-none print:gap-0 print:p-0">
+        {!isMobile && (
+          <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
+            <div>
+              <h1 className={PAGE_TITLE_CLASS}>{t("orders.packingSlips.pageTitle")}</h1>
+              <p className="text-sm text-foreground/70">
+                {t("orders.packingSlips.count", { count: slips.length })}
+              </p>
+            </div>
+            <div className="flex items-center gap-1.5">
+              {printOptions}
+              {printButton}
+            </div>
+          </div>
+        )}
         {isPending ? (
           <SkeletonStatus className="flex flex-col gap-4 md:gap-2">
             {Array.from({

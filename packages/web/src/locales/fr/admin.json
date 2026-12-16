@@ -1317,6 +1317,14 @@
       "sorterOnlyScanLocks": {
         "name": "Seuls les trieurs verrouillent les collections",
         "description": "Les scans à la main, depuis un téléphone et les piles classées ne verrouillent plus la collection et ne comptent plus comme un trieur connecté. Seuls les scans d'un trieur connecté verrouillent la collection. Le verrou du trieur d'un autre membre bloque toujours les enregistrements des autres."
+      },
+      "pushNotifications": {
+        "name": "Notifications push",
+        "description": "L'application mobile peut s'inscrire aux notifications push. Chaque personne choisit lesquelles elle reçoit dans l'application sous Paramètres > Notifications : nouvelles offres d'échange, contre-offres et offres envoyées refusées, demandes de réservation, nouvelles ventes sur les places de marché et alertes du trieur. Application mobile uniquement."
+      },
+      "mobileShopTools": {
+        "name": "Outils de boutique sur téléphone",
+        "description": "Apporte les contrôles par échantillon, les contre-offres, les étiquettes de prix et les bordereaux d'expédition à l'application mobile et au web mobile. Les contre-offres demandent aussi Contre-offres, et les étiquettes en rouleau thermique demandent Étiquettes en rouleau thermique."
       }
     }
   },

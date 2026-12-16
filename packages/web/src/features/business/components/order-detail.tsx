@@ -95,10 +95,14 @@ import { useQuery } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { useNavigate } from "react-router-dom";
 
 export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
   const { t } = useTranslation("business");
   const isMobile = useIsMobile();
+  const navigate = useNavigate();
+  const hasMobileShopTools = useFeatureFlag("mobileShopTools");
   const { format } = usePriceSource();
   const { access } = useBusinessAccess();
   const run = useBusinessAction();
@@ -551,7 +555,7 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
             })}
           </p>
         </div>
-        {(!isMobile || canAct) && (
+        {(!isMobile || canAct || (hasMobileShopTools && order.status !== "cancelled")) && (
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
@@ -572,9 +576,13 @@ export function OrderDetail({ guid, onDeleted }: OrderDetailProps) {
                   {t("orders.copyDecklist")}
                 </DropdownMenuItem>
               )}
-              {!isMobile && order.status !== "cancelled" && (
+              {(!isMobile || hasMobileShopTools) && order.status !== "cancelled" && (
                 <DropdownMenuItem
-                  onClick={() => window.open(packingSlipsPath([order.guid]), "_blank")}
+                  onClick={() =>
+                    isMobile
+                      ? navigate(packingSlipsPath([order.guid]))
+                      : window.open(packingSlipsPath([order.guid]), "_blank")
+                  }
                 >
                   <IconPrinter />
                   {t("orders.packingSlips.print")}

@@ -30,3 +30,31 @@ export interface PriceLabelCardsResponse {
   total: number;
   cards: PriceLabelCard[];
 }
+
+export interface PriceLabelItem {
+  card: PriceLabelCard;
+  labelPrice: number | null;
+  hasCustomPrice: boolean;
+}
+
+export interface PriceLabelLayout {
+  padding: number;
+  contentWidth: number;
+  contentHeight: number;
+  barcodeHeight: number;
+  barcodeBarHeight: number;
+  skuFontSize: number;
+  priceWidth: number;
+  textWidth: number;
+  priceText: string;
+  nameFontSize: number;
+  nameMaxLines: number;
+  priceFontSize: number;
+  detailFontSize: number;
+}
+
+export interface PriceLabelLayoutOptions {
+  showsPrices: boolean;
+  showsBarcodes: boolean;
+  formatLabelPrice: (price: number) => string;
+}

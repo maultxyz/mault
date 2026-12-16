@@ -1317,6 +1317,14 @@
       "sorterOnlyScanLocks": {
         "name": "Only sorters lock collections",
         "description": "Hand scans, phone scans and piles filed into a collection no longer lock it or count as a connected sorter. Only scans from a connected sorter lock the collection. Someone else's sorter lock still keeps other members' saves out."
+      },
+      "pushNotifications": {
+        "name": "Push notifications",
+        "description": "The mobile app can register for push notifications. Each person picks which ones they get in the app under Settings > Notifications: new trade offers, counter offers and declined offers they sent, reservation requests, new marketplace sales and sorter alerts. Mobile app only."
+      },
+      "mobileShopTools": {
+        "name": "Shop tools on phones",
+        "description": "Brings spot checks, counter offers, price labels and packing slips to the mobile app and mobile web. Counter offers also need Counter offers on, and thermal roll labels need Thermal roll labels."
       }
     }
   },

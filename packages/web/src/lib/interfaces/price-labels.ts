@@ -1,13 +1,11 @@
-import type { LabelSheetPageRange, LabelSheetTemplate } from "@/lib/interfaces/label-sheets";
-import type { PriceLabelOptionsFormValues } from "@/schemas/price-labels.schema";
-import type { PosExportRequest, PriceLabelCard } from "@magic-vault/shared";
+import type { LabelSheetPageRange } from "@/lib/interfaces/label-sheets";
+import type {
+  LabelSheetTemplate,
+  PosExportRequest,
+  PriceLabelItem,
+  PriceLabelOptionsFormValues,
+} from "@magic-vault/shared";
 import type { UseFormReturn } from "react-hook-form";
-
-export interface PriceLabelItem {
-  card: PriceLabelCard;
-  labelPrice: number | null;
-  hasCustomPrice: boolean;
-}
 
 export interface PriceLabelSourceOption {
   guid: string;

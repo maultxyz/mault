@@ -1,34 +1,6 @@
-import type { LABEL_SHEET_TEMPLATE_IDS } from "@/lib/constants/label-sheets";
+import type { LabelSheetTemplate, LabelSheetTemplateId } from "@magic-vault/shared";
 import type { PaginationControls } from "@/lib/interfaces/pagination";
 import type { ReactNode } from "react";
-
-export type LabelSheetTemplateId = (typeof LABEL_SHEET_TEMPLATE_IDS)[number];
-
-export interface LabelSheetTemplate {
-  id: LabelSheetTemplateId;
-  pageWidth: number;
-  pageHeight: number;
-  columns: number;
-  rows: number;
-  labelWidth: number;
-  labelHeight: number;
-  marginLeft: number;
-  marginTop: number;
-  horizontalPitch: number;
-  verticalPitch: number;
-  contentPadding: number;
-}
-
-export interface LabelSheetPlacement {
-  x: number;
-  y: number;
-  itemIndex: number;
-}
-
-export interface LabelSheetPage {
-  pageNumber: number;
-  placements: LabelSheetPlacement[];
-}
 
 export interface LabelSheetProps {
   template: LabelSheetTemplate;
@@ -59,11 +31,6 @@ export interface LabelSheetPreviewPagerProps {
 export interface LabelSheetPrinting {
   rendersAllSheets: boolean;
   printAllSheets: () => void;
-}
-
-export interface LabelSheetOptionValues {
-  templateId: LabelSheetTemplateId;
-  startPosition: number;
 }
 
 export interface LabelSheetOptionFieldsProps {

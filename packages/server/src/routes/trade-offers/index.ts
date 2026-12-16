@@ -95,6 +95,7 @@ import {
 import { isFeatureEnabled } from "../../lib/feature-flags";
 import { addTradeOfferOfferedCards } from "../../lib/trade-offer-received-cards";
 import { createTradeOfferPick } from "../../lib/trade-offer-picks";
+import { notifyTradeOfferCountered, notifyTradeOfferDeclined } from "../../lib/push-notifications/notify";
 import { orgHasFeature } from "../../lib/plan-config";
 import {
   isPlatformStaff,
@@ -189,6 +190,7 @@ async function respond(
   }
   publishTradeOfferChanges(orgId, result.response);
   if (pickGuid) emitToOrg(orgId, ORDERS_CHANGED_EVENT, {});
+  if (status === "declined") notifyTradeOfferDeclined(orgId, tradeOfferGuid);
   const data: TradeOfferAcceptResult = {
     removedCount: result.response.removedCards.length,
     ...(createsPick ? { pickGuid } : {}),
@@ -250,6 +252,7 @@ async function createCounter(c: Context<AppEnv>) {
     case "countered": {
       const changed: TradeOffersChangedEvent = { createdOffer: null };
       emitToOrg(orgId, TRADE_OFFERS_CHANGED_EVENT, changed);
+      notifyTradeOfferCountered(orgId, c.req.param("guid") ?? "");
       const data: CreatedTradeOfferCounter = { counteredAt: result.counteredAt };
       return c.json({ success: true, data });
     }

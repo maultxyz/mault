@@ -14,8 +14,7 @@ import type {
   StorageLabelProps,
   StorageLabelSheetProps,
 } from "@/lib/interfaces/storage-labels";
-import { fittedLabelFontSize } from "@/lib/label-sheet";
-import { buildStorageLabelQrUrl } from "@magic-vault/shared";
+import { buildStorageLabelQrUrl, fittedLabelFontSize } from "@magic-vault/shared";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 

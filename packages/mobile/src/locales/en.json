@@ -3105,6 +3105,37 @@
     "deleteInPlans": "It is in the storage plan of: {{presets}}. It will be removed from those plans."
   },
   "settings": {
+    "pushNotifications": {
+      "heading": "Push notifications on this phone",
+      "description": "Choose what this phone alerts you about. Turning one on asks for permission to send notifications.",
+      "androidChannelName": "Alerts",
+      "permissionDenied": {
+        "title": "Notifications are turned off for Mault",
+        "description": "Allow notifications for Mault in your phone's settings to get these alerts."
+      },
+      "kinds": {
+        "tradeOffers": {
+          "title": "New trade offers",
+          "description": "Someone sends a trade offer through a trade link or catalog."
+        },
+        "tradeOfferReplies": {
+          "title": "Replies to my trade offers",
+          "description": "A shop counters or declines a trade offer you sent."
+        },
+        "cardReservations": {
+          "title": "New reservations",
+          "description": "Someone reserves cards from a catalog."
+        },
+        "marketplaceSales": {
+          "title": "Marketplace sales",
+          "description": "A new Mana Pool sale arrives as a pick."
+        },
+        "sorterAlerts": {
+          "title": "Sorter alerts",
+          "description": "A sorter jams, runs out of cards, goes offline or needs maintenance."
+        }
+      }
+    },
     "search": {
       "placeholder": "Search settings",
       "noResults": "No settings match \"{{query}}\""
@@ -5937,7 +5968,27 @@
       "waitingTitle": "You sent a counter offer",
       "waitingDescription": "Sent on {{date}}. Waiting for {{name}} to accept or decline it. Declining the trade withdraws your counter.",
       "yourNote": "Your message: “{{note}}”",
-      "badge": "Countered"
+      "badge": "Countered",
+      "button": "Counter",
+      "title": "Counter offer to {{name}}",
+      "titleFallback": "Counter offer",
+      "description": "Change what you give and what you ask for. {{name}} can accept it or decline it.",
+      "getDescription": "Cards you want from {{name}}",
+      "getEmpty": "Search to add cards you want from {{name}}.",
+      "searchCollection": "Search cards from",
+      "termsTitle": "Cash and message",
+      "termsDescription": "Optional. {{name}} sees your message with the counter offer.",
+      "noteLabel": "Message to {{name}}",
+      "whenAccepted": "When they accept",
+      "send": "Send counter offer",
+      "sent": "Counter offer sent to {{name}}",
+      "sendFailed": "Couldn't send the counter offer. Try again.",
+      "confirmTitle": "Send this counter offer?",
+      "confirmDescription": "If {{name}} accepts, the trade is done with these cards and cash.",
+      "readyHint": "Check both sides, then send it to {{name}}.",
+      "emptyHint": "Add cards or cash to make a counter offer.",
+      "discardDescription": "The changes you made to this counter offer will be lost.",
+      "unavailable": "This offer can't be countered anymore."
     },
     "inbox": {
       "kindLabel": "Show",
@@ -6312,6 +6363,111 @@
     }
   },
   "business": {
+    "priceLabels": {
+      "title": "Price labels",
+      "description": "Print price stickers for cards from a collection, storage location or intake.",
+      "printForLot": "Print price labels",
+      "print": "Print",
+      "sharePdf": "Share PDF",
+      "printFailed": "Couldn't print the labels. Try again.",
+      "shareFailed": "Couldn't make the PDF. Try again.",
+      "setupTitle": "Labels",
+      "printTip": "Print at 100% scale (actual size) with no margins so the labels line up with the sticker sheet.",
+      "rollPrintTip": "Choose your label printer, set the paper size to 40 x 30 mm with no margins and print at 100% scale. Each label prints as its own page.",
+      "form": {
+        "source": "Cards from",
+        "template": "Label type",
+        "startPosition": "Start at label",
+        "startPositionHint": "Skip labels already used on a partial sheet. Labels count left to right, top to bottom.",
+        "showPrices": "Show prices",
+        "showPricesHint": "Turn off to print labels with the card and its storage code only.",
+        "showBarcodes": "Show barcodes",
+        "showBarcodesHint": "Prints a Code 128 barcode of the card's SKU, so you can scan labels at the register.",
+        "sellPriceHint": "Labels print each card's sell price from Buy and sell > Pricing. Tap a card's price to print a different one."
+      },
+      "sources": {
+        "collection": "Collection",
+        "location": "Storage location",
+        "lot": "Intake"
+      },
+      "sourceItems": {
+        "collection": "Collection",
+        "location": "Storage location",
+        "lot": "Intake"
+      },
+      "sourcePlaceholders": {
+        "collection": "Choose a collection",
+        "location": "Choose a location",
+        "lot": "Choose an intake"
+      },
+      "sourceEmpty": {
+        "collection": "No collections yet.",
+        "location": "No storage locations yet.",
+        "lot": "No intakes yet."
+      },
+      "templates": {
+        "avery-5160": "Avery 5160 (30 per sheet, 2.625 x 1 in)",
+        "avery-5163": "Avery 5163 (10 per sheet, 4 x 2 in)",
+        "avery-5164": "Avery 5164 (6 per sheet, 4 x 3.33 in)",
+        "thermal-40x30": "Thermal roll (40 x 30 mm)"
+      },
+      "cards": {
+        "title": "Cards to label",
+        "selected_one": "{{count}} of {{total}} card selected",
+        "selected_other": "{{count}} of {{total}} cards selected",
+        "selectAll": "Select all",
+        "selectNone": "Select none",
+        "include": "Turns this card's label on or off",
+        "labelPriceFor": "Label price for {{name}}: {{price}}",
+        "customPriceFor": "Custom label price for {{name}}: {{price}}",
+        "editPriceHint": "Changes the price printed on this label",
+        "noPrice": "no price",
+        "truncated": "Showing the first {{shown}} of {{total}} cards. Print labels from a storage location or intake to label the rest."
+      },
+      "customPrice": {
+        "title": "Label price for {{name}}",
+        "description": "Prints on this label only. The card's sell price doesn't change.",
+        "label": "Custom price ({{currency}})",
+        "useSellPrice": "Use sell price",
+        "sellPrice": "Sell price: {{price}}",
+        "noSellPrice": "This card has no sell price."
+      },
+      "empty": {
+        "pickSourceTitle": "Choose where the cards come from",
+        "pickSourceDescription": "Pick a collection, storage location or intake to list its cards.",
+        "noCardsTitle": "No cards here",
+        "noCardsDescription": "Scan or add cards first, then print their labels."
+      }
+    },
+    "packingSlips": {
+      "print": "Print packing slip",
+      "title": "Packing slip",
+      "pageTitle": "Packing slips",
+      "count_one": "{{count}} slip, one per marketplace order",
+      "count_other": "{{count}} slips, one per marketplace order",
+      "showPrices": "Show prices",
+      "showImages": "Show images",
+      "printButton": "Print",
+      "sharePdf": "Share PDF",
+      "printFailed": "Couldn't print the packing slip. Try again.",
+      "shareFailed": "Couldn't make the PDF. Try again.",
+      "orderRef": "Order {{order}}",
+      "quantity": "Qty",
+      "image": "Card image",
+      "card": "Card",
+      "set": "Set",
+      "condition": "Condition",
+      "unitPrice": "Each",
+      "lineTotal": "Total",
+      "items": "Items",
+      "subtotal": "Subtotal",
+      "unavailableTitle": "Not included",
+      "unavailableLine_one": "{{count}} x {{name}}",
+      "unavailableLine_other": "{{count}} x {{name}}",
+      "thanks": "Thank you for your order!",
+      "emptyTitle": "No packing slips",
+      "emptyDescription": "Cancelled picks don't get packing slips."
+    },
     "viewSwitcher": "Buy and sell sections",
     "title": "Buy and sell",
     "locked": "Buy and sell is part of a higher plan",
@@ -6437,13 +6593,71 @@
       }
     },
     "views": {
+      "labels": "Labels",
       "overview": "Overview",
       "intake": "Intake",
       "picks": "Picks",
       "reservations": "Reservations",
       "sales": "Sales",
       "catalogs": "Catalogs",
-      "pricing": "Pricing"
+      "pricing": "Pricing",
+      "accuracy": "Spot checks"
+    },
+    "accuracy": {
+      "description": "Compare a sample of scans with their matches to estimate how accurate a collection is.",
+      "collection": "Collection",
+      "pickCollection": "Choose a collection to check",
+      "startButton": "Start spot check",
+      "startTitle": "Start a spot check",
+      "startDescription": "Picks random cards from {{name}} for you to compare against the match. The result estimates how accurate the whole batch is.",
+      "sampleSize": "Sample size",
+      "sampleCards_one": "{{count}} card",
+      "sampleCards_other": "{{count}} cards",
+      "sampleHint": "More cards give a tighter estimate.",
+      "unreviewedOnly": "Only cards nobody has reviewed",
+      "start": "Start",
+      "startFailed": "Couldn't start the spot check",
+      "batchHeading": "Batch",
+      "stats": {
+        "cards": "Cards",
+        "corrected": "Corrected",
+        "lowConfidence": "Low confidence",
+        "alternatives": "Had alternatives",
+        "reviewed": "Reviewed",
+        "unmatched": "Unmatched"
+      },
+      "statsNote": "Corrections only count mistakes someone noticed. A spot check estimates the ones nobody has looked at yet.",
+      "checks": "Spot checks",
+      "noChecks": "No spot checks yet",
+      "noChecksDescription": "Check a sample before listing a batch to know how much to trust it.",
+      "checkRowSubtitle": "{{person}} · {{checked}}/{{total}} checked · Accuracy {{estimate}} ({{range}})",
+      "unknownPerson": "Someone",
+      "status": {
+        "open": "Open",
+        "completed": "Finished"
+      },
+      "loadFailed": "Couldn't load spot checks",
+      "checkLoadFailed": "Couldn't load the spot check",
+      "checked": "Checked",
+      "wrong": "Wrong",
+      "estimate": "Accuracy",
+      "range": "95% range",
+      "checkTitle": "Spot check: {{name}}",
+      "finish": "Finish",
+      "finished": "Spot check finished",
+      "saveFailed": "Couldn't save the answer",
+      "progress": "Progress",
+      "position": "Card {{current}} of {{total}}",
+      "previous": "Previous card",
+      "next": "Next card",
+      "scanned": "Scanned",
+      "matched": "Matched as",
+      "cardGone": "This card is no longer in the collection.",
+      "markWrong": "Wrong",
+      "markCorrect": "Correct",
+      "wrongList": "Wrong matches",
+      "fix": "Fix",
+      "fixHint": "Opens the card so you can correct the match"
     },
     "status": {
       "open": "Open",

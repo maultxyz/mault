@@ -34,6 +34,8 @@ export const IOS_SYMBOLS: Record<IconName, IosSymbolName> = {
   apple: "apple.logo",
   camera: "camera",
   share: "square.and.arrow.up",
+  printer: "printer",
+  tag: "tag",
   store: "storefront",
   torchOn: "bolt.fill",
   torchOff: "bolt.slash.fill",

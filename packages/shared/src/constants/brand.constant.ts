@@ -1,3 +1,5 @@
+export const BRAND_NAME = "Mault";
+
 export const BRAND_ICON_VIEW_BOX = "0 0 235 217";
 
 export const BRAND_ICON_TIGHT_VIEW_BOX = "29.6 52 183.7 112.5";

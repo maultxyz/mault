@@ -8,6 +8,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { Screen } from "@/components/ui/screen";
 import { businessAccessQueryOptions } from "@/features/business/api/business-access";
+import { useMobileShopToolsEnabled } from "@/features/business/api/use-mobile-shop-tools-enabled";
 import { BusinessTipsButton } from "@/features/business/components/business-tips-button";
 import { BusinessTipsSheet } from "@/features/business/components/business-tips-sheet";
 import { BusinessOverviewView } from "@/features/business/components/business-overview-view";
@@ -21,9 +22,12 @@ import { FilterChip } from "@/features/collections/components/filter-chip";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { SCREEN_GUTTER, SPACING } from "@/lib/constants/theme";
 import {
+  BUSINESS_ACCURACY_PATH,
+  BUSINESS_ACCURACY_SECTION,
   BUSINESS_CATALOGS_VIEW,
   BUSINESS_HUB_SECTIONS,
   BUSINESS_INTAKE_VIEW,
+  BUSINESS_LABELS_SECTION,
   BUSINESS_OVERVIEW_VIEW,
   BUSINESS_PRICING_PATH,
   BUSINESS_PRICING_SECTION,
@@ -33,6 +37,7 @@ import {
   BUSINESS_TIPS_TOPIC_BY_VIEW,
   BUSINESS_VIEWS,
 } from "@/lib/constants/business";
+import { PRICE_LABELS_PATHNAME } from "@/lib/constants/price-labels";
 import type { BusinessHubProps, BusinessHubSection, BusinessView } from "@/lib/interfaces/business";
 
 export function BusinessHub({ onBack }: BusinessHubProps) {
@@ -55,12 +60,22 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
   const isCatalogs = view === BUSINESS_CATALOGS_VIEW;
   const tipsTopic = BUSINESS_TIPS_TOPIC_BY_VIEW[view];
   const tips = useBusinessTips(tipsTopic, !!access.data && !isLocked);
+  const isMobileShopToolsEnabled = useMobileShopToolsEnabled();
   const shownSections = BUSINESS_HUB_SECTIONS.filter(
-    (candidate) => candidate !== BUSINESS_CATALOGS_VIEW || !!access.data?.canManageSettings,
+    (candidate) =>
+      (candidate !== BUSINESS_CATALOGS_VIEW || !!access.data?.canManageSettings) &&
+      (candidate !== BUSINESS_ACCURACY_SECTION || isMobileShopToolsEnabled) &&
+      (candidate !== BUSINESS_LABELS_SECTION || isMobileShopToolsEnabled),
   );
   const openView = (nextView: BusinessView) => router.setParams({ view: nextView });
   const openSection = (section: BusinessHubSection) =>
-    section === BUSINESS_PRICING_SECTION ? router.push(BUSINESS_PRICING_PATH) : openView(section);
+    section === BUSINESS_PRICING_SECTION
+      ? router.push(BUSINESS_PRICING_PATH)
+      : section === BUSINESS_ACCURACY_SECTION
+        ? router.push(BUSINESS_ACCURACY_PATH)
+        : section === BUSINESS_LABELS_SECTION
+          ? router.push(PRICE_LABELS_PATHNAME)
+          : openView(section);
   const showCreateAction =
     !isReservations && !isOverview && !isSales && !isCatalogs && (isIntake ? canCreateIntake : canCreatePick);
 
@@ -96,7 +111,7 @@ export function BusinessHub({ onBack }: BusinessHubProps) {
               <FilterChip
                 key={section}
                 label={t(`business.views.${section}`)}
-                selectionRole={section === BUSINESS_PRICING_SECTION ? "button" : "radio"}
+                selectionRole={section === BUSINESS_PRICING_SECTION || section === BUSINESS_ACCURACY_SECTION ? "button" : "radio"}
                 selected={section === view}
                 onPress={() => openSection(section)}
               />

@@ -109,7 +109,9 @@ export const BUSINESS_OVERVIEW_RANGE_PARAM = "range";
 export const BUSINESS_OVERVIEW_COLLECTION_PARAM = "collection";
 export const BUSINESS_OVERVIEW_CHECK_PARAM = "check";
 export const BUSINESS_OVERVIEW_MAIN_VIEW = "overview";
-export const BUSINESS_OVERVIEW_VIEWS = [BUSINESS_OVERVIEW_MAIN_VIEW, "staff", "accuracy"] as const;
+export const BUSINESS_OVERVIEW_ACCURACY_VIEW = "accuracy";
+export const BUSINESS_OVERVIEW_VIEWS = [BUSINESS_OVERVIEW_MAIN_VIEW, "staff", BUSINESS_OVERVIEW_ACCURACY_VIEW] as const;
+export const BUSINESS_ACCURACY_PATH = `${ORDERS_PATH}?${BUSINESS_OVERVIEW_VIEW_PARAM}=${BUSINESS_OVERVIEW_ACCURACY_VIEW}`;
 export const BUSINESS_SALES_METRICS = ["count", "revenue"] as const;
 export const BUSINESS_ATTENTION_ICONS = {
   readyForPickup: IconBookmark,
@@ -151,10 +153,13 @@ export const BUSINESS_MOBILE_PAGE_VIEWS = [
   BUSINESS_RESERVATIONS_VIEW,
   BUSINESS_SALES_VIEW,
   BUSINESS_PRICING_VIEW,
+  BUSINESS_LABELS_VIEW,
+  BUSINESS_OVERVIEW_ACCURACY_VIEW,
   BUSINESS_CATALOGS_VIEW,
 ] as const;
 export const BUSINESS_PAGE_VIEW_PATHS = {
   [BUSINESS_OVERVIEW_MAIN_VIEW]: ORDERS_PATH,
+  [BUSINESS_OVERVIEW_ACCURACY_VIEW]: BUSINESS_ACCURACY_PATH,
   ...BUSINESS_VIEW_PATHS,
 } as const;
 export const ORDER_PARAM = ORDER_PICK_SEARCH_PARAM;
@@ -248,6 +253,7 @@ export const salesPath = (buyGuid?: string | null) =>
 export const SALES_DEFAULT_RANGE_DAYS = 30;
 export const SALES_TABLE_SKELETON_ROWS = 8;
 export const BUY_START_MEMORY_STORAGE_KEY = "mault:buy-start";
+export const PACKING_SLIP_PRINT_OPTIONS_KEY = "packing-slips:print";
 export const BUY_NO_STORAGE_LOCATION_OPTION = "none";
 export const BUY_START_DEFAULT_VALUES: BuyStartFormValues = {
   sourceType: "customer",

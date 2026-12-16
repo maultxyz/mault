@@ -31,6 +31,8 @@ import { BusinessDetailSkeleton } from "@/features/business/components/business-
 import { BusinessTipsButton } from "@/features/business/components/business-tips-button";
 import { BusinessTipsSheet } from "@/features/business/components/business-tips-sheet";
 import { useBusinessTips } from "@/features/business/lib/use-business-tips";
+import { useMobileShopToolsEnabled } from "@/features/business/api/use-mobile-shop-tools-enabled";
+import { PRICE_LABELS_PATHNAME } from "@/lib/constants/price-labels";
 import { useBusinessAction } from "@/features/business/api/use-business-action";
 import { useIntakeCardEdits } from "@/features/business/api/use-intake-card-edits";
 import { IntakeLotCardRow } from "@/features/business/components/intake-lot-card-row";
@@ -69,6 +71,7 @@ export default function IntakeLotScreen() {
   const isOpenedProduct = lot?.sourceType === "opened";
   const cards = useInfiniteQuery(intakeLotCardsQueryOptions(guid));
   const access = useQuery(businessAccessQueryOptions(orgId));
+  const isMobileShopToolsEnabled = useMobileShopToolsEnabled();
   const tips = useBusinessTips("buys", !!access.data && !access.data.isLocked);
   const canAccept = !!access.data?.canAcceptIntake;
   const showMoney = !!access.data?.canViewCosts;
@@ -151,6 +154,9 @@ export default function IntakeLotScreen() {
       : []),
     ...(canChangeLot && canAccept ? [{ value: "cancel", label: t("business.intake.cancelLot") }] : []),
     ...(!isOpen && canAccept ? [{ value: "delete", label: t("business.delete") }] : []),
+    ...(lot && isMobileShopToolsEnabled && access.data && !access.data.isLocked
+      ? [{ value: "priceLabels", label: t("business.priceLabels.printForLot") }]
+      : []),
     ...(lot && !lot.collectionDeleted ? [{ value: "collection", label: t("business.intake.openCollection") }] : []),
   ];
   const chooseMenuAction = (action: string) => {
@@ -164,6 +170,9 @@ export default function IntakeLotScreen() {
     }
     if (action === "cancel") confirmCancel();
     if (action === "delete") confirmDelete();
+    if (action === "priceLabels" && lot) {
+      router.push({ pathname: PRICE_LABELS_PATHNAME, params: { source: "lot", guid: lot.guid } });
+    }
     if (action === "collection" && lot) router.push({ pathname: "/collection/[guid]", params: { guid: lot.collectionGuid } });
   };
 

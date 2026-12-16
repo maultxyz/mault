@@ -23,6 +23,7 @@ export const SCAN_PILE_DIR = "scan-pile";
 export const SCAN_PILE_FILE_NAME = "pile.json";
 export const SCAN_PILE_FILING_CHOICES_KEY = "mault.scan-pile-filing-choices";
 export const BUY_START_DEFAULTS_KEY = "mault.buy-start-defaults";
+export const PACKING_SLIP_PRINT_OPTIONS_KEY = "mault.packing-slip-print-options";
 export const SCAN_SETTINGS_KEY_PREFIX = "mault.scan-settings.";
 export const MATCH_VALIDATION_GUIDE_SEEN_KEY = "mault.match-validation-guide-seen";
 export const TORCH_STRENGTH_PERCENT_KEY = "mault.torch-strength-percent";

@@ -11,4 +11,5 @@ export const AUTH_PROVIDER: AuthProvider =
   extra.authProvider === "local" ? "local" : "neon";
 export const IS_HOSTED_INSTANCE = resolveMaultHosting(extra.maultHosting, AUTH_PROVIDER) === "hosted";
 export const NEON_AUTH_URL = (extra.neonAuthUrl ?? "").replace(/\/$/, "");
+export const EAS_PROJECT_ID = extra.eas?.projectId ?? Constants.easConfig?.projectId ?? null;
 export const PUBLIC_VERSION_INFO_QUERY_KEY = ["public-version-info"] as const;

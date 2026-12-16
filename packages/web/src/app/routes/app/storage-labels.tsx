@@ -23,7 +23,8 @@ import { StorageLabelSelection } from "@/features/storage-labels/components/stor
 import { StorageLabelSetup } from "@/features/storage-labels/components/storage-label-setup";
 import { StorageLabelSheet } from "@/features/storage-labels/components/storage-label-sheet";
 import { LabelPrintRoot } from "@/components/label-print-root";
-import { isLabelRoll, labelSheetPageCount, labelSheetPrintPageStyle } from "@/lib/label-sheet";
+import { labelSheetPrintPageStyle } from "@/lib/label-sheet";
+import { isLabelRoll, LABEL_SHEET_TEMPLATES, labelSheetPageCount, LETTER_PAGE } from "@magic-vault/shared";
 import { StorageLabelSelectionSkeleton } from "@/features/storage-labels/components/storage-labels-skeletons";
 import { planBatchDividers } from "@/features/storage-labels/lib/batch-dividers";
 import { useIsMobile } from "@/hooks/use-is-mobile";
@@ -37,10 +38,6 @@ import {
   STORAGE_LOCATION_SEARCH_PARAM,
   STORAGE_PATH,
 } from "@/lib/constants/storage";
-import {
-  LETTER_PAGE,
-  LABEL_SHEET_TEMPLATES,
-} from "@/lib/constants/label-sheets";
 import {
   BATCH_DIVIDERS_PER_PAGE,
   STORAGE_LABEL_DEFAULT_VALUES,

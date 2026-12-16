@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppTopBar } from "@/components/app-top-bar";
 import { GradientBurst } from "@/components/ui/gradient-burst";
 import { OrgAccessLocked } from "@/features/org/components/org-access-locked";
+import { PushNotificationSync } from "@/features/push-notifications/components/push-notification-sync";
 import { ScanGiftRevealAnnouncer } from "@/features/scanner/components/scan-gift-reveal-announcer";
 import { StoredCalibrationPrompt } from "@/features/sorter/components/stored-calibration-prompt";
 import { useConnectivityAnnouncements } from "@/hooks/use-connectivity-announcements";
@@ -39,6 +40,7 @@ export default function AppLayout() {
         paddingTop: showsShellChrome ? insets.top : 0,
       }}
     >
+      <PushNotificationSync />
       {showsShellChrome ? <GradientBurst /> : null}
       {showsShellChrome ? <AppTopBar /> : null}
       {accessLock ? (
@@ -119,12 +121,15 @@ export default function AppLayout() {
           <Stack.Screen name="business/reprice" options={sheetOptions} />
           <Stack.Screen name="business/intake/[guid]" />
           <Stack.Screen name="business/order/[guid]" />
+          <Stack.Screen name="business/price-labels" />
+          <Stack.Screen name="business/packing-slip" options={sheetOptions} />
           <Stack.Screen name="business/pick" />
           <Stack.Screen name="business/intake-new" options={sheetOptions} />
           <Stack.Screen name="business/intake-accept" options={sheetOptions} />
           <Stack.Screen name="business/intake-transfer" options={sheetOptions} />
           <Stack.Screen name="business/pick-new" options={sheetOptions} />
           <Stack.Screen name="business/substitute" options={sheetOptions} />
+          <Stack.Screen name="business/accuracy-start" options={sheetOptions} />
           <Stack.Screen name="batch-scan" options={{ contentStyle: { backgroundColor: colors.background } }} />
           <Stack.Screen name="scan-pile" options={{ contentStyle: { backgroundColor: colors.background } }} />
           <Stack.Screen
@@ -134,6 +139,7 @@ export default function AppLayout() {
           <Stack.Screen name="shared-link" />
           <Stack.Screen name="add-card" />
           <Stack.Screen name="in-person-trade" />
+          <Stack.Screen name="trade-offer-counter/[guid]" />
           <Stack.Screen name="trade/index" />
           <Stack.Screen name="trade/browse" />
           <Stack.Screen name="trade/collection" />

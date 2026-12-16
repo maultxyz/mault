@@ -42,6 +42,8 @@ import {
 } from "@/features/integrations/lib/discord-settings";
 import { billingQueryOptions } from "@/features/org/api/billing";
 import { orgSettingsQueryOptions, saveOrgSettings } from "@/features/org/api/org-settings";
+import { usePushNotificationSettingsDraft } from "@/features/push-notifications/api/use-push-notification-settings";
+import { PushNotificationSettingsSection } from "@/features/push-notifications/components/push-notification-settings-section";
 import { useRulesData } from "@/features/rules/api/use-rules-data";
 import { RuleEnabledSwitch } from "@/features/settings/components/rule-enabled-switch";
 import { SettingsPage } from "@/features/settings/components/settings-page";
@@ -79,6 +81,7 @@ export default function NotificationsSettingsScreen() {
   const [saveError, setSaveError] = useState(false);
   const [overrideActions, setOverrideActions] = useState<string | null>(null);
   const [ruleActions, setRuleActions] = useState<{ guid: string; name: string } | null>(null);
+  const pushNotifications = usePushNotificationSettingsDraft();
 
   const values = useMemo(
     () => toDiscordSettingsDraft(integration.data, rules.data ?? [], settings.data),
@@ -200,6 +203,17 @@ export default function NotificationsSettingsScreen() {
     }
     form.reset(draft);
     setMessage({ tone: "success", text: t("settings.discord.draft.saved") });
+  };
+
+  const saveAll = async () => {
+    const savesDiscordSettings = form.formState.isDirty;
+    if (savesDiscordSettings) await form.handleSubmit(submit)();
+    if (!pushNotifications.isDirty) return;
+    if (!(await pushNotifications.save())) {
+      setSaveError(true);
+      return;
+    }
+    if (!savesDiscordSettings) setMessage({ tone: "success", text: t("settings.discord.draft.saved") });
   };
 
   const pickerChannelOptions = (emptyLabel: string) => [
@@ -349,11 +363,14 @@ export default function NotificationsSettingsScreen() {
         if (gameGuid) void rules.refetch();
       }}
       onRefresh={() => integration.refetch()}
-      isDirty={!isLoadError && form.formState.isDirty}
-      isSaving={form.formState.isSubmitting}
+      isDirty={(!isLoadError && form.formState.isDirty) || pushNotifications.isDirty}
+      isSaving={form.formState.isSubmitting || pushNotifications.isSaving}
       saveError={saveError}
-      onSave={() => void form.handleSubmit(submit)()}
-      onDiscard={() => form.reset(values, DISCARD_RESET_OPTIONS)}
+      onSave={() => void saveAll()}
+      onDiscard={() => {
+        form.reset(values, DISCARD_RESET_OPTIONS);
+        pushNotifications.discard();
+      }}
     >
       <AppText size="sm" tone="secondary">
         {t("settings.discord.discord.description")}
@@ -366,6 +383,8 @@ export default function NotificationsSettingsScreen() {
           error={integration.error}
         />
       ) : null}
+
+      <PushNotificationSettingsSection draft={pushNotifications} />
 
       <SettingsSection title={t("settings.discord.bot.heading")}>
         <ListGroup>

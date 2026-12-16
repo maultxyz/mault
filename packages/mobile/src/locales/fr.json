@@ -3105,6 +3105,37 @@
     "deleteInPlans": "Il fait partie du plan de rangement de : {{presets}}. Il sera retiré de ces plans."
   },
   "settings": {
+    "pushNotifications": {
+      "heading": "Notifications push sur ce téléphone",
+      "description": "Choisissez les alertes que reçoit ce téléphone. En activer une demande l'autorisation d'envoyer des notifications.",
+      "androidChannelName": "Alertes",
+      "permissionDenied": {
+        "title": "Les notifications sont désactivées pour Mault",
+        "description": "Autorisez les notifications pour Mault dans les réglages de votre téléphone pour recevoir ces alertes."
+      },
+      "kinds": {
+        "tradeOffers": {
+          "title": "Nouvelles offres d'échange",
+          "description": "Quelqu'un envoie une offre d'échange via un lien d'échange ou un catalogue."
+        },
+        "tradeOfferReplies": {
+          "title": "Réponses à mes offres d'échange",
+          "description": "Une boutique fait une contre-offre ou refuse une offre d'échange que vous avez envoyée."
+        },
+        "cardReservations": {
+          "title": "Nouvelles réservations",
+          "description": "Quelqu'un réserve des cartes depuis un catalogue."
+        },
+        "marketplaceSales": {
+          "title": "Ventes sur les places de marché",
+          "description": "Une nouvelle vente Mana Pool arrive comme préparation."
+        },
+        "sorterAlerts": {
+          "title": "Alertes de la trieuse",
+          "description": "Une trieuse se bloque, n'a plus de cartes, se déconnecte ou a besoin d'entretien."
+        }
+      }
+    },
     "search": {
       "placeholder": "Rechercher dans les paramètres",
       "noResults": "Aucun paramètre ne correspond à « {{query}} »"
@@ -5937,7 +5968,27 @@
       "waitingTitle": "Vous avez envoyé une contre-offre",
       "waitingDescription": "Envoyée le {{date}}. En attente de la réponse de {{name}}. Refuser l’échange retire votre contre-offre.",
       "yourNote": "Votre message : « {{note}} »",
-      "badge": "Contre-offre"
+      "badge": "Contre-offre",
+      "button": "Contre-offre",
+      "title": "Contre-offre à {{name}}",
+      "titleFallback": "Contre-offre",
+      "description": "Modifiez ce que vous donnez et ce que vous demandez. {{name}} peut l’accepter ou la refuser.",
+      "getDescription": "Cartes que vous voulez de {{name}}",
+      "getEmpty": "Recherchez les cartes que vous voulez de {{name}}.",
+      "searchCollection": "Rechercher des cartes dans",
+      "termsTitle": "Argent et message",
+      "termsDescription": "Facultatif. {{name}} voit votre message avec la contre-offre.",
+      "noteLabel": "Message à {{name}}",
+      "whenAccepted": "En cas d’acceptation",
+      "send": "Envoyer la contre-offre",
+      "sent": "Contre-offre envoyée à {{name}}",
+      "sendFailed": "Impossible d’envoyer la contre-offre. Réessayez.",
+      "confirmTitle": "Envoyer cette contre-offre ?",
+      "confirmDescription": "Si {{name}} accepte, l’échange est conclu avec ces cartes et cet argent.",
+      "readyHint": "Vérifiez les deux côtés, puis envoyez-la à {{name}}.",
+      "emptyHint": "Ajoutez des cartes ou de l’argent pour faire une contre-offre.",
+      "discardDescription": "Les modifications apportées à cette contre-offre seront perdues.",
+      "unavailable": "Cette offre ne peut plus recevoir de contre-offre."
     },
     "inbox": {
       "kindLabel": "Afficher",
@@ -6312,6 +6363,111 @@
     }
   },
   "business": {
+    "priceLabels": {
+      "title": "Étiquettes de prix",
+      "description": "Imprimez des étiquettes de prix pour les cartes d'une collection, d'un emplacement de rangement ou d'une entrée de stock.",
+      "printForLot": "Imprimer les étiquettes de prix",
+      "print": "Imprimer",
+      "sharePdf": "Partager le PDF",
+      "printFailed": "Impossible d'imprimer les étiquettes. Réessayez.",
+      "shareFailed": "Impossible de créer le PDF. Réessayez.",
+      "setupTitle": "Étiquettes",
+      "printTip": "Imprimez à l'échelle 100 % (taille réelle) sans marges pour que les étiquettes s'alignent sur la planche.",
+      "rollPrintTip": "Choisissez votre imprimante d'étiquettes, réglez le format du papier sur 40 x 30 mm sans marges et imprimez à l'échelle 100 %. Chaque étiquette s'imprime sur sa propre page.",
+      "form": {
+        "source": "Cartes de",
+        "template": "Type d'étiquette",
+        "startPosition": "Commencer à l'étiquette",
+        "startPositionHint": "Ignorez les étiquettes déjà utilisées sur une planche entamée. Elles se comptent de gauche à droite, de haut en bas.",
+        "showPrices": "Afficher les prix",
+        "showPricesHint": "Désactivez pour imprimer des étiquettes avec seulement la carte et son code de rangement.",
+        "showBarcodes": "Afficher les codes-barres",
+        "showBarcodesHint": "Imprime un code-barres Code 128 avec le SKU de la carte, pour scanner les étiquettes en caisse.",
+        "sellPriceHint": "Les étiquettes affichent le prix de vente de chaque carte défini dans Achat & vente > Prix. Touchez le prix d'une carte pour en imprimer un autre."
+      },
+      "sources": {
+        "collection": "Collection",
+        "location": "Emplacement de rangement",
+        "lot": "Entrée de stock"
+      },
+      "sourceItems": {
+        "collection": "Collection",
+        "location": "Emplacement de rangement",
+        "lot": "Entrée de stock"
+      },
+      "sourcePlaceholders": {
+        "collection": "Choisissez une collection",
+        "location": "Choisissez un emplacement",
+        "lot": "Choisissez une entrée de stock"
+      },
+      "sourceEmpty": {
+        "collection": "Aucune collection pour l'instant.",
+        "location": "Aucun emplacement de rangement pour l'instant.",
+        "lot": "Aucune entrée de stock pour l'instant."
+      },
+      "templates": {
+        "avery-5160": "Avery 5160 (30 par planche, 2,625 x 1 po)",
+        "avery-5163": "Avery 5163 (10 par planche, 4 x 2 po)",
+        "avery-5164": "Avery 5164 (6 par planche, 4 x 3,33 po)",
+        "thermal-40x30": "Rouleau thermique (40 x 30 mm)"
+      },
+      "cards": {
+        "title": "Cartes à étiqueter",
+        "selected_one": "{{count}} carte sur {{total}} sélectionnée",
+        "selected_other": "{{count}} cartes sur {{total}} sélectionnées",
+        "selectAll": "Tout sélectionner",
+        "selectNone": "Tout désélectionner",
+        "include": "Active ou désactive l'étiquette de cette carte",
+        "labelPriceFor": "Prix de l'étiquette pour {{name}} : {{price}}",
+        "customPriceFor": "Prix personnalisé pour {{name}} : {{price}}",
+        "editPriceHint": "Modifie le prix imprimé sur cette étiquette",
+        "noPrice": "aucun prix",
+        "truncated": "Affichage des {{shown}} premières cartes sur {{total}}. Imprimez les étiquettes des autres depuis un emplacement de rangement ou une entrée de stock."
+      },
+      "customPrice": {
+        "title": "Prix de l'étiquette pour {{name}}",
+        "description": "S'imprime uniquement sur cette étiquette. Le prix de vente de la carte ne change pas.",
+        "label": "Prix personnalisé ({{currency}})",
+        "useSellPrice": "Utiliser le prix de vente",
+        "sellPrice": "Prix de vente : {{price}}",
+        "noSellPrice": "Cette carte n'a pas de prix de vente."
+      },
+      "empty": {
+        "pickSourceTitle": "Choisissez d'où viennent les cartes",
+        "pickSourceDescription": "Choisissez une collection, un emplacement de rangement ou une entrée de stock pour lister ses cartes.",
+        "noCardsTitle": "Aucune carte ici",
+        "noCardsDescription": "Scannez ou ajoutez d'abord des cartes, puis imprimez leurs étiquettes."
+      }
+    },
+    "packingSlips": {
+      "print": "Imprimer le bon de livraison",
+      "title": "Bon de livraison",
+      "pageTitle": "Bons de livraison",
+      "count_one": "{{count}} bon, un par commande de la place de marché",
+      "count_other": "{{count}} bons, un par commande de la place de marché",
+      "showPrices": "Afficher les prix",
+      "showImages": "Afficher les images",
+      "printButton": "Imprimer",
+      "sharePdf": "Partager le PDF",
+      "printFailed": "Impossible d'imprimer le bon de livraison. Réessayez.",
+      "shareFailed": "Impossible de créer le PDF. Réessayez.",
+      "orderRef": "Commande {{order}}",
+      "quantity": "Qté",
+      "image": "Image de la carte",
+      "card": "Carte",
+      "set": "Édition",
+      "condition": "État",
+      "unitPrice": "Unité",
+      "lineTotal": "Total",
+      "items": "Articles",
+      "subtotal": "Sous-total",
+      "unavailableTitle": "Non inclus",
+      "unavailableLine_one": "{{count}} x {{name}}",
+      "unavailableLine_other": "{{count}} x {{name}}",
+      "thanks": "Merci pour votre commande !",
+      "emptyTitle": "Aucun bon de livraison",
+      "emptyDescription": "Les préparations annulées n'ont pas de bon de livraison."
+    },
     "viewSwitcher": "Sections Achat et vente",
     "title": "Achat et vente",
     "locked": "L'achat et la vente font partie d'une offre supérieure",
@@ -6437,13 +6593,71 @@
       }
     },
     "views": {
+      "labels": "Étiquettes",
       "overview": "Vue d’ensemble",
       "intake": "Entrées de stock",
       "picks": "Préparations",
       "reservations": "Réservations",
       "sales": "Ventes",
       "catalogs": "Catalogues",
-      "pricing": "Tarifs"
+      "pricing": "Tarifs",
+      "accuracy": "Contrôles"
+    },
+    "accuracy": {
+      "description": "Comparez un échantillon de scans à leurs correspondances pour estimer la précision d'une collection.",
+      "collection": "Collection",
+      "pickCollection": "Choisissez une collection à contrôler",
+      "startButton": "Lancer un contrôle",
+      "startTitle": "Lancer un contrôle par échantillon",
+      "startDescription": "Tire des cartes au hasard dans {{name}} pour que vous les compariez à la correspondance trouvée. Le résultat estime la précision de tout le lot.",
+      "sampleSize": "Taille de l'échantillon",
+      "sampleCards_one": "{{count}} carte",
+      "sampleCards_other": "{{count}} cartes",
+      "sampleHint": "Plus de cartes donnent une estimation plus précise.",
+      "unreviewedOnly": "Seulement les cartes que personne n'a vérifiées",
+      "start": "Lancer",
+      "startFailed": "Impossible de lancer le contrôle",
+      "batchHeading": "Lot",
+      "stats": {
+        "cards": "Cartes",
+        "corrected": "Corrigées",
+        "lowConfidence": "Peu sûres",
+        "alternatives": "Avec alternatives",
+        "reviewed": "Vérifiées",
+        "unmatched": "Non reconnues"
+      },
+      "statsNote": "Les corrections ne comptent que les erreurs remarquées. Un contrôle par échantillon estime celles que personne n'a encore vues.",
+      "checks": "Contrôles",
+      "noChecks": "Aucun contrôle",
+      "noChecksDescription": "Contrôlez un échantillon avant de mettre un lot en vente pour savoir à quel point vous pouvez vous y fier.",
+      "checkRowSubtitle": "{{person}} · {{checked}}/{{total}} contrôlées · Précision {{estimate}} ({{range}})",
+      "unknownPerson": "Quelqu'un",
+      "status": {
+        "open": "Ouvert",
+        "completed": "Terminé"
+      },
+      "loadFailed": "Impossible de charger les contrôles",
+      "checkLoadFailed": "Impossible de charger le contrôle",
+      "checked": "Contrôlées",
+      "wrong": "Erreurs",
+      "estimate": "Précision",
+      "range": "Intervalle à 95 %",
+      "checkTitle": "Contrôle : {{name}}",
+      "finish": "Terminer",
+      "finished": "Contrôle terminé",
+      "saveFailed": "Impossible d'enregistrer la réponse",
+      "progress": "Progression",
+      "position": "Carte {{current}} sur {{total}}",
+      "previous": "Carte précédente",
+      "next": "Carte suivante",
+      "scanned": "Scannée",
+      "matched": "Reconnue comme",
+      "cardGone": "Cette carte n'est plus dans la collection.",
+      "markWrong": "Erreur",
+      "markCorrect": "Correcte",
+      "wrongList": "Mauvaises correspondances",
+      "fix": "Corriger",
+      "fixHint": "Ouvre la carte pour corriger la correspondance"
     },
     "status": {
       "open": "Ouvert",

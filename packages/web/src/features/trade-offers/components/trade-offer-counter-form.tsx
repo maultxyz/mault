@@ -27,10 +27,6 @@ import { TradeOfferGuestBalance } from "@/features/trade-offers/components/trade
 import { TradeOfferOfferedRow } from "@/features/trade-offers/components/trade-offer-offered-row";
 import { TradeOfferPanel } from "@/features/trade-offers/components/trade-offer-panel";
 import { toOfferedCardInput } from "@/features/trade-offers/lib/offered-card-input";
-import {
-  counterGivenCardDrafts,
-  counterReceivedCardDrafts,
-} from "@/features/trade-offers/lib/trade-offer-counter-drafts";
 import { tradeOfferGuestLabel } from "@/features/trade-offers/lib/trade-offer-row-text";
 import { usePriceSource } from "@/hooks/use-price-source";
 import { receivedTradeOfferPath } from "@/lib/constants/trade-offers";
@@ -47,12 +43,16 @@ import {
   PRICE_SOURCE_FIELDS,
   TRADE_OFFER_OFFERED_CARDS_MAX,
   TRADE_OFFER_WANTED_CARDS_MAX,
+  buildTradeOfferCounterRequest,
   formatPrice,
   formatPriceInCurrency,
   inPersonTradeBalance,
   parseTradeOfferCashInput,
   tradeOfferAcceptMode,
   tradeOfferCounterFormSchema,
+  tradeOfferCounterGivenCards,
+  tradeOfferCounterReceivedCards,
+  tradeOfferCounterRemovesWantedCardsWhenPicked,
   type InPersonTradeCashDirection,
   type TradeOfferCounterFormValues,
   type TradeOfferQuoteRequest,
@@ -81,8 +81,8 @@ export function TradeOfferCounterForm({ offer }: TradeOfferCounterFormProps) {
     hasBusinessTools: useHasBusinessTools(),
   });
   const [acceptChoice, setAcceptChoice] = useState<TradeOfferAcceptChoice>("pick");
-  const [given, setGiven] = useState<InPersonGivenCardDraft[]>(() => counterGivenCardDrafts(offer, tCards("foil")));
-  const [received, setReceived] = useState<OfferedCardDraft[]>(() => counterReceivedCardDrafts(offer));
+  const [given, setGiven] = useState<InPersonGivenCardDraft[]>(() => tradeOfferCounterGivenCards(offer, tCards("foil")));
+  const [received, setReceived] = useState<OfferedCardDraft[]>(() => tradeOfferCounterReceivedCards(offer));
   const offerGameKey = offer.offered[0]?.gameKey ?? offer.wanted[0]?.gameKey ?? null;
   const defaultSearchCollection =
     collections.find((collection) => collection.game?.key === offerGameKey) ?? collections[0] ?? null;
@@ -129,21 +129,16 @@ export function TradeOfferCounterForm({ offer }: TradeOfferCounterFormProps) {
   const announceCardLimit = (limit: number) =>
     toast.error(t("tradeOffers.inPerson.cardLimitReached", { count: limit }));
 
-  const sendCounter = async ({ cash, cashDirection: direction, note }: TradeOfferCounterFormValues) => {
-    const parsedCash = parseTradeOfferCashInput(cash);
-    const removeWantedCardsWhenPicked =
-      acceptMode === "pickList" || (acceptMode === "askForPick" && acceptChoice === "pick");
+  const sendCounter = async (values: TradeOfferCounterFormValues) => {
     try {
       await send.mutateAsync({
         guid: offer.guid,
-        request: {
-          ...quoteRequest,
-          ...(parsedCash != null && direction === "received" ? { offeredCashAmount: parsedCash } : {}),
-          ...(parsedCash != null && direction === "given" ? { givenCashAmount: parsedCash } : {}),
-          ...(note ? { note } : {}),
-          removeWantedCardsWhenPicked,
+        request: buildTradeOfferCounterRequest({
+          ...values,
+          quote: quoteRequest,
+          removeWantedCardsWhenPicked: tradeOfferCounterRemovesWantedCardsWhenPicked(acceptMode, acceptChoice),
           pickName: t("tradeOffers.pickName", { name: guestName }),
-        },
+        }),
       });
       toast.success(t("tradeOffers.counter.sent", { name: guestName }));
       setConfirmingValues(null);
@@ -188,8 +183,8 @@ export function TradeOfferCounterForm({ offer }: TradeOfferCounterFormProps) {
           if (confirmingValues) void sendCounter(confirmingValues);
         }}
       />
-      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-2 px-3 py-2">
-        <div className="grid items-stretch gap-1.5 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 p-4 md:gap-2 md:px-3 md:py-2">
+        <div className="grid items-stretch gap-5 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-1.5">
           <TradeOfferPanel
             step={1}
             headingId={`${formId}-give`}
@@ -320,7 +315,7 @@ export function TradeOfferCounterForm({ offer }: TradeOfferCounterFormProps) {
           title={t("tradeOffers.counter.termsTitle")}
           description={t("tradeOffers.counter.termsDescription", { name: guestName })}
         >
-          <div className="flex flex-wrap items-end gap-1.5">
+          <div className="flex flex-wrap items-end gap-1.5 max-md:flex-col max-md:items-stretch max-md:gap-3">
             <Controller
               name="cashDirection"
               control={form.control}
@@ -336,7 +331,7 @@ export function TradeOfferCounterForm({ offer }: TradeOfferCounterFormProps) {
                 />
               )}
             />
-            <Field data-invalid={!!errors.cash} className="w-40">
+            <Field data-invalid={!!errors.cash} className="md:w-40">
               <FieldLabel htmlFor={cashId}>{tCards("tradeOffers.cashLabel", { currency: cashCurrency })}</FieldLabel>
               <Input id={cashId} inputMode="decimal" autoComplete="off" placeholder="0.00" {...form.register("cash")} />
               <FieldError errors={[errors.cash]} />
@@ -363,7 +358,7 @@ export function TradeOfferCounterForm({ offer }: TradeOfferCounterFormProps) {
 
       <div className="sticky bottom-0 border-t bg-background/80 backdrop-blur-2xl">
         {balance && (
-          <div className="mx-auto w-full max-w-5xl px-3 pt-2">
+          <div className="mx-auto w-full max-w-5xl px-4 pt-3 md:px-3 md:pt-2">
             <TradeOfferGuestBalance
               balance={balance}
               priceSource={priceSource}
@@ -371,7 +366,7 @@ export function TradeOfferCounterForm({ offer }: TradeOfferCounterFormProps) {
             />
           </div>
         )}
-        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-3 py-2">
+        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3 max-md:flex-col max-md:items-stretch md:px-3 md:py-2">
           <p role="status" className="text-control">
             {hasContent ? t("tradeOffers.counter.readyHint", { name: guestName }) : t("tradeOffers.counter.emptyHint")}
           </p>

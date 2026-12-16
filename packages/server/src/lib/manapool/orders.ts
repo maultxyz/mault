@@ -61,9 +61,9 @@ export async function createManapoolOrderPick(
   orgId: string,
   createdByUserId: string | null,
   order: ManapoolOrder,
-): Promise<boolean> {
+): Promise<{ guid: string; name: string } | null> {
   const lines = manapoolOrderLines(order);
-  if (lines.length === 0) return false;
+  if (lines.length === 0) return null;
   const name = `${MANAPOOL_ORDER_NAME_PREFIX} ${order.label}`;
   const [created] = await tx
     .insert(fulfilmentOrders)
@@ -78,7 +78,7 @@ export async function createManapoolOrderPick(
     })
     .onConflictDoNothing()
     .returning({ guid: fulfilmentOrders.guid });
-  if (!created) return false;
+  if (!created) return null;
   await logActivity(audit, {
     action: "order.created",
     summary: name,
@@ -88,5 +88,5 @@ export async function createManapoolOrderPick(
       quantity: lines.reduce((sum, line) => sum + line.quantity, 0),
     },
   });
-  return true;
+  return { guid: created.guid, name };
 }

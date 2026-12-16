@@ -1,8 +1,12 @@
 import { describe, expect, it, beforeEach } from "vitest";
-import type { FulfilmentOrderDetail, OrderLine, PullSheetEntry } from "@magic-vault/shared";
 import {
   buildPackingSlips,
   packingSlipSubtotal,
+  type FulfilmentOrderDetail,
+  type OrderLine,
+  type PullSheetEntry,
+} from "@magic-vault/shared";
+import {
   readPackingSlipPrintOptions,
   writePackingSlipPrintOptions,
 } from "./packing-slips";

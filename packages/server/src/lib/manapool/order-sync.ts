@@ -22,6 +22,7 @@ import {
 import { withManapoolAccessToken } from "./connection";
 import { checkManapoolListingsAutomatically } from "./listing-check";
 import { createManapoolOrderPick, importedManapoolOrderIds } from "./orders";
+import { notifyMarketplaceSales } from "../push-notifications/notify";
 
 export function hasManapoolOrdersScope(scopes: string): boolean {
   return scopes.split(" ").includes(MANAPOOL_ORDERS_SCOPE);
@@ -132,14 +133,17 @@ export async function importManapoolOrderFromWebhook(
 ): Promise<void> {
   if (!(await isManapoolAvailableFor(orgId, await isPlatformStaff(connectedBy)))) return;
   const orders = await loadNewManapoolOrders(orgId, [orderId]);
-  let importedOrderCount = 0;
-  await db.transaction(async (tx) => {
+  const createdPicks = await db.transaction(async (tx) => {
     const audit = automaticAuditRecorder(tx, orgId);
+    const picks: { guid: string; name: string }[] = [];
     for (const order of orders) {
-      if (await createManapoolOrderPick(tx, audit, orgId, null, order)) importedOrderCount += 1;
+      const pick = await createManapoolOrderPick(tx, audit, orgId, null, order);
+      if (pick) picks.push(pick);
     }
+    return picks;
   });
-  await recordManapoolOrderImport(orgId, importedOrderCount, null);
+  notifyMarketplaceSales(orgId, createdPicks);
+  await recordManapoolOrderImport(orgId, createdPicks.length, null);
   await checkManapoolListingsAutomatically(orgId).catch((error: unknown) => {
     if (!(error instanceof ManapoolRequestError)) throw error;
   });

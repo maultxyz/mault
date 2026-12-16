@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, Alert, useWindowDimensions, View } from "react-native";
 import {
   TRADE_OFFER_THEY_OFFER_TITLE_KEYS,
+  canCounterTradeOffer,
   formatPrice,
   formatTradeOfferCash,
   isTradeOfferBeingPicked,
@@ -30,6 +31,7 @@ import {
 } from "@/features/trade-offers/api/trade-offers";
 import { useTradeOfferPicking } from "@/features/trade-offers/api/use-trade-offer-picking";
 import { useTradeOfferAcceptMode } from "@/features/trade-offers/api/use-trade-offer-accept-mode";
+import { useTradeOfferCountersEnabled } from "@/features/trade-offers/api/use-trade-offer-counters-enabled";
 import { TradeLookingForUpdate } from "@/features/looking-for/components/trade-looking-for-update";
 import { GuestModerationRows } from "@/features/guest-moderation/components/guest-moderation-rows";
 import { TradeOfferOfferedCash } from "@/features/trade-offers/components/trade-offer-offered-cash";
@@ -58,6 +60,11 @@ export function TradeOfferReview({ offer }: TradeOfferReviewProps) {
   const isPicking = isTradeOfferBeingPicked(offer);
   const counter = isTradeOfferCountered(offer) ? (offer.counter ?? null) : null;
   const acceptMode = useTradeOfferAcceptMode();
+  const canCounter = useTradeOfferCountersEnabled() && canCounterTradeOffer(offer);
+  const openCounter = () => {
+    router.back();
+    router.push({ pathname: "/trade-offer-counter/[guid]", params: { guid: offer.guid } });
+  };
   const openPick = (pickGuid: string) => router.push({ pathname: "/business/order/[guid]", params: { guid: pickGuid } });
   const progress = tradeOfferPickProgress(offer.wanted, picking.remainingScanIds);
   const offeredCount = tradeOfferOfferedCardCount(offer);
@@ -196,6 +203,15 @@ export function TradeOfferReview({ offer }: TradeOfferReviewProps) {
               disabled={respond.isPending}
               onPress={confirmDecline}
             />
+            {canCounter ? (
+              <Button
+                style={{ flex: 1 }}
+                variant="secondary"
+                label={t("tradeOffers.counter.button")}
+                disabled={respond.isPending}
+                onPress={openCounter}
+              />
+            ) : null}
             {counter ? null : (
               <Button
                 style={{ flex: 1 }}

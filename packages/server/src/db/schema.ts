@@ -324,6 +324,27 @@ export const featureHighlightViews = pgTable(
   ],
 ).enableRLS();
 
+export const pushDevices = pgTable(
+  "push_devices",
+  {
+    token: text("token").primaryKey(),
+    userId: text("user_id").notNull(),
+    platform: text("platform").notNull(),
+    locale: text("locale").notNull(),
+    kinds: text("kinds").array().notNull().default(sql`'{}'::text[]`),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("push_devices_user_idx").on(table.userId),
+    crudPolicy({
+      role: authenticatedRole,
+      read: sql`${table.userId} = ${claimedUserIdSql}`,
+      modify: sql`${table.userId} = ${claimedUserIdSql}`,
+    }),
+  ],
+).enableRLS();
+
 export const planSettings = pgTable(
   "plan_settings",
   {

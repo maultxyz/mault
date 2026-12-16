@@ -8,12 +8,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useAvailableLabelSheetTemplateIds } from "@/hooks/use-available-label-sheet-template-ids";
-import { LABEL_SHEET_TEMPLATES } from "@/lib/constants/label-sheets";
-import { isLabelRoll } from "@/lib/label-sheet";
-import type {
-  LabelSheetOptionFieldsProps,
-  LabelSheetTemplateId,
-} from "@/lib/interfaces/label-sheets";
+import type { LabelSheetOptionFieldsProps } from "@/lib/interfaces/label-sheets";
+import { isLabelRoll, LABEL_SHEET_TEMPLATES, type LabelSheetTemplateId } from "@magic-vault/shared";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
