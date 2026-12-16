@@ -205,6 +205,8 @@ export const SCANNER_BACKGROUND_PREVIEW_INTERVAL_MS = 1000;
 export const SCANNER_PREVIEW_FRAME_TOLERANCE_MS = 8;
 export const CPU_INFERENCE_MAX_CONNECTED_SORTERS = 1;
 export const INFERENCE_WASM_MAX_THREADS = 4;
+export const BROWSER_OCR_LANCZOS_LOBES = 3;
+export const BROWSER_OCR_READ_TIMEOUT_MS = 20_000;
 export const INFERENCE_WORKERS_PER_MODEL: Record<
   OnnxExecutionProviderPreference,
   number

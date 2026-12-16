@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { OCR_REGIONS_BY_GAME_KEY } from "@magic-vault/shared";
 import {
+  OCR_REGIONS_BY_GAME_KEY,
   acceptsLineText,
   anchorRegion,
   isIgnoredLine,
-} from "../src/lib/ocr-anchor";
-import { toPageLines } from "../src/lib/ocr";
+  toPageLines,
+} from "@magic-vault/shared";
 
 const [pokemonNameRegion, , pokemonNumberRegion, pokemonFallbackNumberRegion] =
   OCR_REGIONS_BY_GAME_KEY.pokemon;

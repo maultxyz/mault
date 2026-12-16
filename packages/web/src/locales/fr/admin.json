@@ -865,7 +865,7 @@
       },
       "ocr": {
         "label": "Lecture du texte des cartes (OCR)",
-        "description": "Où le texte des cartes est lu pendant le scan et la vérification automatique. Client nécessite l’app de bureau Mault : dans un navigateur classique, le serveur lit toujours le texte."
+        "description": "Où le texte des cartes est lu pendant le scan et la vérification automatique. Client le lit dans le navigateur ou l’app de bureau sur un ordinateur (l’app de bureau est plus rapide) ; sur téléphone, le serveur le lit toujours. Les premiers scans après le chargement de la page passent encore par le serveur pendant le téléchargement des modèles de texte."
       }
     }
   },

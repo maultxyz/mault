@@ -9,6 +9,7 @@ import type {
   ScanPileScope,
   ScanSaveState,
   ScanSessionSummary,
+  OcrRegionReadouts,
 } from "@magic-vault/shared";
 import type { HotkeyId } from "@/lib/interfaces/hotkeys";
 import type { AppToast } from "@/lib/interfaces/toast";
@@ -1476,6 +1477,40 @@ export interface OnnxRuntimeWasmPaths {
 
 export interface VisionModelRunOptions {
   alwaysRunOnCpu?: boolean;
+}
+
+export interface BrowserOcrWorkerInitRequest {
+  type: "init";
+  detectionModel: ArrayBuffer;
+  recognitionModel: ArrayBuffer;
+  dictionary: ArrayBuffer;
+}
+
+export interface BrowserOcrWorkerReadRequest {
+  type: "read";
+  readId: number;
+  gameKey: string;
+  pixels: ArrayBuffer;
+  width: number;
+  height: number;
+}
+
+export type BrowserOcrWorkerRequest = BrowserOcrWorkerInitRequest | BrowserOcrWorkerReadRequest;
+
+export type BrowserOcrWorkerMessage =
+  | { type: "ready" }
+  | { type: "init-error"; message: string }
+  | { type: "result"; readId: number; readouts: OcrRegionReadouts | null }
+  | { type: "read-error"; readId: number; message: string };
+
+export interface BrowserOcrWorkerScope {
+  onmessage: ((event: MessageEvent<BrowserOcrWorkerRequest>) => void) | null;
+  postMessage(message: BrowserOcrWorkerMessage): void;
+}
+
+export interface PendingBrowserOcrRead {
+  resolve: (readouts: OcrRegionReadouts | null) => void;
+  reject: (error: Error) => void;
 }
 
 export interface DesktopVisionFeatures {

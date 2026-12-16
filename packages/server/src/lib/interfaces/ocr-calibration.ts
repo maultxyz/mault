@@ -1,26 +1,11 @@
-import type { OcrField, OcrRegion } from "@magic-vault/shared";
+import type { OcrBox, OcrField, OcrRegion } from "@magic-vault/shared";
 
-export interface OcrBox {
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-}
+export type { OcrBox, OcrPageLine, OcrPageWord } from "@magic-vault/shared";
 
 export interface OcrPagePixels {
   data: Buffer;
   width: number;
   height: number;
-}
-
-export interface OcrPageWord {
-  text: string;
-  box: OcrBox;
-}
-
-export interface OcrPageLine {
-  words: OcrPageWord[];
-  box: OcrBox;
 }
 
 export interface OcrCalibrationTarget {

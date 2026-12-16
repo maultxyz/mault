@@ -865,7 +865,7 @@
       },
       "ocr": {
         "label": "Kartentext lesen (OCR)",
-        "description": "Wo Kartentext beim Scannen und bei der automatischen Prüfung gelesen wird. Client braucht die Mault-Desktop-App: In einem normalen Browser liest weiterhin der Server den Text."
+        "description": "Wo Kartentext beim Scannen und bei der automatischen Prüfung gelesen wird. Client liest ihn im Browser oder in der Desktop-App auf einem Computer (die Desktop-App ist schneller); auf Telefonen liest immer der Server. Die ersten Scans nach dem Laden der Seite gehen noch an den Server, während die Textmodelle geladen werden."
       }
     }
   },

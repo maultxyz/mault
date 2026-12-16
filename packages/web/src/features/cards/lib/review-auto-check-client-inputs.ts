@@ -1,5 +1,4 @@
-import { canvasToBlob } from "@/features/scanner/lib/card-detection";
-import { readDesktopCardText } from "@/features/scanner/lib/desktop-vision";
+import { readClientCardText } from "@/features/scanner/lib/client-card-text";
 import { embedCanvas } from "@/features/scanner/lib/milo-client";
 import { releaseCanvases } from "@/features/scanner/lib/scan-canvas";
 import { fetchWithAuthRetry } from "@/lib/api/client";
@@ -54,7 +53,7 @@ async function ocrReadoutsFor(
 ): Promise<ReviewAutoCheckClientInput["ocrReadouts"]> {
   const canvas = ocrImageCanvas(bitmap);
   canvases.push(canvas);
-  return (await readDesktopCardText(await canvasToBlob(canvas), gameKey)) ?? undefined;
+  return (await readClientCardText(canvas, gameKey)) ?? undefined;
 }
 
 async function clientInputFor(

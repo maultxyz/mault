@@ -5,13 +5,11 @@ import path from "node:path";
 import {
   CORNER_DETECTOR_MODEL,
   MILO_MODEL,
-  type PinnedModel,
-} from "@magic-vault/shared";
-import {
   PADDLE_OCR_DETECTION_MODEL,
   PADDLE_OCR_DICTIONARY,
   PADDLE_OCR_RECOGNITION_MODEL,
-} from "../constants/ocr";
+  type PinnedModel,
+} from "@magic-vault/shared";
 
 function cacheRoot(): string {
   return (

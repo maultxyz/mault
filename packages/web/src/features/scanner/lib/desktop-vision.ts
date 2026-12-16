@@ -1,6 +1,4 @@
 import {
-  OCR_READOUTS_FORM_FIELD,
-  OCR_READOUTS_GAME_KEY_FORM_FIELD,
   type OcrRegionReadouts,
   type PinnedModel,
 } from "@magic-vault/shared";
@@ -98,15 +96,4 @@ export async function readDesktopCardText(
     localOcrFailed = true;
     return null;
   }
-}
-
-export async function appendDesktopOcrReadouts(
-  formData: FormData,
-  image: Blob,
-  gameKey: string | undefined,
-): Promise<void> {
-  const readouts = await readDesktopCardText(image, gameKey);
-  if (!readouts || !gameKey) return;
-  formData.append(OCR_READOUTS_FORM_FIELD, JSON.stringify(readouts));
-  formData.append(OCR_READOUTS_GAME_KEY_FORM_FIELD, gameKey);
 }

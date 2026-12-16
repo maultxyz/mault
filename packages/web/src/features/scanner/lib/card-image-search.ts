@@ -18,7 +18,7 @@ import {
   dewarpSettledCard,
 } from "@/features/scanner/lib/client-vectorize";
 import { detectStamp } from "@/features/scanner/lib/card-stamp";
-import { appendDesktopOcrReadouts } from "@/features/scanner/lib/desktop-vision";
+import { appendClientOcrReadouts } from "@/features/scanner/lib/client-card-text";
 import { detectPrintedFoilMarker } from "@/features/scanner/lib/printed-foil-marker";
 import { printingMarksSampler } from "@/features/scanner/lib/printing-marks";
 import { dewarpCard } from "@/features/scanner/lib/perspective-warp";
@@ -132,10 +132,11 @@ async function searchOrientationText(
     const formData = buildSearchFormData(embedding, scope, image, printingMarks);
     if (resolvedGameKey)
       formData.append(RESOLVED_GAME_KEY_FORM_FIELD, resolvedGameKey);
-    await appendDesktopOcrReadouts(
+    await appendClientOcrReadouts(
       formData,
-      image,
+      crop,
       resolvedGameKey ?? collectionGameKey,
+      image,
     );
     const result = await requestIdentifyWithRetries(() =>
       searchByText(formData, IDENTIFY_REQUEST_OPTIONS),

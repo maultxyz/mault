@@ -865,7 +865,7 @@
       },
       "ocr": {
         "label": "Card text reading (OCR)",
-        "description": "Where card text is read during scanning and auto-check. Client needs the Mault desktop app: in a plain browser the server still reads the text."
+        "description": "Where card text is read during scanning and auto-check. Client reads it in the browser or desktop app on a computer (the desktop app is faster); phones always leave it to the server. The first scans after a page load still go to the server while the text models download."
       }
     }
   },
