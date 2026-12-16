@@ -1,4 +1,7 @@
-import { STANDALONE_DOCUMENT_FEED_STATUSES } from "@/lib/constants/scanner";
+import {
+  STANDALONE_DOCUMENT_FEED_STATUSES,
+  STANDALONE_DOCUMENT_PREFETCH_STATUSES,
+} from "@/lib/constants/scanner";
 import type { StandaloneDocumentFeederOptions } from "@/lib/interfaces/scanner";
 import { scanLog } from "@/lib/scan-log";
 import type { DesktopDocumentScannerFeedResult } from "@magic-vault/shared";
@@ -9,6 +12,8 @@ export function useStandaloneDocumentFeeder({
   isAutoFeedEnabled,
   scannerStatus,
   feedDocumentScannerCard,
+  prefetchDocumentScannerCard,
+  discardPrefetchedDocumentScannerCard,
   discardDocumentScannerPage,
   onCardReady,
   onHopperEmpty,
@@ -20,6 +25,8 @@ export function useStandaloneDocumentFeeder({
   isEnabledRef.current = isEnabled;
   const latest = {
     feedDocumentScannerCard,
+    prefetchDocumentScannerCard,
+    discardPrefetchedDocumentScannerCard,
     discardDocumentScannerPage,
     onCardReady,
     onHopperEmpty,
@@ -66,6 +73,19 @@ export function useStandaloneDocumentFeeder({
     if (!STANDALONE_DOCUMENT_FEED_STATUSES.includes(scannerStatus)) return;
     void feedOneCard();
   }, [isEnabled, isAutoFeedEnabled, scannerStatus, feedOneCard]);
+
+  const prefetchesNextCard =
+    isEnabled && isAutoFeedEnabled && !!prefetchDocumentScannerCard && !isFeeding;
+  useEffect(() => {
+    if (!prefetchesNextCard) return;
+    if (!STANDALONE_DOCUMENT_PREFETCH_STATUSES.includes(scannerStatus)) return;
+    latestRef.current.prefetchDocumentScannerCard?.();
+  }, [prefetchesNextCard, scannerStatus]);
+
+  useEffect(() => {
+    if (isEnabled && isAutoFeedEnabled) return;
+    latestRef.current.discardPrefetchedDocumentScannerCard?.();
+  }, [isEnabled, isAutoFeedEnabled]);
 
   return {
     isFeeding,

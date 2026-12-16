@@ -1,6 +1,8 @@
 export type ScanTimingStage =
   | "plan"
   | "feed"
+  | "documentScanner"
+  | "cardLanding"
   | "captureAndSettle"
   | "decode"
   | "detectCorners"

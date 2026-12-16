@@ -1,5 +1,6 @@
 import { detectCardCorners } from "@/features/scanner/lib/cornelius";
 import { releaseCanvases } from "@/features/scanner/lib/scan-canvas";
+import { withScanPageBitmap } from "@/features/scanner/lib/scan-page-source";
 import {
   scanPageBackgroundLuminance,
   scanPageLuminance,
@@ -19,6 +20,7 @@ import type {
   ScanImageRegion,
   ScanPageMirrorAxis,
   ScanPageOtherSideCard,
+  ScanPageSource,
   StraightCardCrop,
 } from "@/lib/interfaces/scanner";
 import type { CardContour, Point } from "@magic-vault/shared";
@@ -336,12 +338,12 @@ async function bestOtherSideCardOnPage(
   };
 }
 
-export async function drawScanPageCardRegion(
-  file: File,
+export function drawScanPageCardRegion(
+  pageSource: ScanPageSource,
   otherSideCard?: ScanPageOtherSideCard,
+  detectsCardOnce = false,
 ): Promise<ScanImageCanvas> {
-  const bitmap = await createImageBitmap(file);
-  try {
+  return withScanPageBitmap(pageSource, async (bitmap) => {
     const page = wholeImageRegion(bitmap);
     const drawnPage = drawScanImageRegion(bitmap, page);
     const detection = await detectCardCorners(drawnPage.canvas).catch(() => null);
@@ -363,18 +365,17 @@ export async function drawScanPageCardRegion(
     const regionOnPage = scanPageRegionAroundCard(roughCardOnPage, regionCorners(page), page);
     const cardRegion = drawScanImageRegion(bitmap, regionOnPage);
     const roughCardOnRegion = contourOnDrawnRegion(roughCardOnPage, regionOnPage, cardRegion);
-    const cardContour = otherSideCard
-      ? snapContourInRegion(cardRegion, roughCardOnRegion)
-      : await findCardContourInRegion(cardRegion);
+    const cardContour =
+      otherSideCard || detectsCardOnce
+        ? snapContourInRegion(cardRegion, roughCardOnRegion)
+        : await findCardContourInRegion(cardRegion);
     return {
       ...cardRegion,
       cardContour,
       cardContourOnPage: cardContour && contourOnPage(cardContour, regionOnPage, cardRegion),
       otherSideMirrorAxis: otherSide?.mirrorAxis,
     };
-  } finally {
-    bitmap.close();
-  }
+  });
 }
 
 function snapContourInRegion(region: ScanImageCanvas, roughContour: CardContour): CardContour {

@@ -27,6 +27,7 @@ import {
 import { readScannerControlCode } from "@/features/scanner/lib/scanner-control-code";
 import { releaseCanvases } from "@/features/scanner/lib/scan-canvas";
 import { drawScanPageCardRegion } from "@/features/scanner/lib/scan-image-file";
+import { releaseDocumentScannerPages } from "@/features/scanner/lib/scan-page-source";
 import {
   orientDocumentScanImages,
   scanPageCardCropDataUrl,
@@ -37,6 +38,7 @@ import {
   HAND_SCAN_REARM_FINGERPRINT_DIFF,
   HAND_SCAN_TRACKING_STATUSES,
   SCANNABLE_STATUSES,
+  SCANNER_HELPER_DPI,
   SCANNER_LIVE_DETECTION_INTERVAL_MS,
   LIVE_DETECTION_STATUSES,
 } from "@/lib/constants/scanner";
@@ -48,6 +50,7 @@ import {
 import type {
   BrowserScanOutcome,
   CardScannerOptions,
+  DocumentScannerFeedTiming,
   DocumentScanSavedImages,
   EarlyRoutedScan,
   ScanSecondAttemptHoldView,
@@ -65,6 +68,7 @@ import {
   OCR_REGIONS_BY_GAME_KEY,
   type CardContour,
   type CornerDetection,
+  type ScanTiming,
   HAND_SCAN_MAX_CORNER_SHIFT_RATIO,
   HAND_SCAN_REARM_SHIFT_RATIO,
   HAND_SCAN_REMOVAL_TICKS,
@@ -171,6 +175,36 @@ export function useCardScanner({
   timingConfigurationRef.current = { orgId: activeOrg?.id, enabled: timingSettings?.enabled ?? false };
   const timingSessionRef = useRef(`${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`);
   const pendingTimingCaptureRef = useRef<BrowserScanTimingCapture | null>(null);
+  const pendingFeedTimingRef = useRef<ScanTiming | null>(null);
+  const beginDocumentScannerFeedTiming = useCallback((): DocumentScannerFeedTiming | null => {
+    const configuration = timingConfigurationRef.current;
+    if (!configuration.enabled || !configuration.orgId) return null;
+    const timing = createBrowserScanTiming(configuration.orgId, timingSessionRef.current);
+    const finishFeed = timing.start("feed");
+    return {
+      finish: (result) => {
+        finishFeed(result.type === "page" ? "ok" : "failed");
+        if (result.type !== "page") return;
+        const scannerTimings = result.scannerTimings;
+        if (scannerTimings) {
+          timing.recordSpanEndingNow(
+            "documentScanner",
+            scannerTimings.waitedForPageMs + scannerTimings.savedPageMs,
+          );
+        }
+        pendingFeedTimingRef.current = timing;
+      },
+    };
+  }, []);
+  const measureDocumentScannerCardLanding = useCallback((landing: Promise<boolean>) => {
+    const timing = pendingFeedTimingRef.current;
+    if (!timing) return;
+    const finishLanding = timing.start("cardLanding");
+    landing.then(
+      (arrived) => finishLanding(arrived ? "ok" : "failed"),
+      () => finishLanding("failed"),
+    );
+  }, []);
 
   const device = useDevice();
   const { isActive: isActiveStation } = useStation();
@@ -258,6 +292,7 @@ export function useCardScanner({
   const settleFrameRef = useRef<HTMLCanvasElement | null>(null);
   const cardArrivedWhileCapturingRef = useRef(false);
   const preferredOrientationRef = useRef<ScanOrientation | null>(null);
+  const preferredDocumentScanOrientationRef = useRef<ScanOrientation | null>(null);
   const onSearchResultsRef = useRef(onSearchResults);
   const onNoMatchRef = useRef(onNoMatch);
   const onControlCodeRef = useRef(onControlCode);
@@ -410,6 +445,10 @@ export function useCardScanner({
       settledCapture: SettledCardCapture | null = null,
     ) => {
       const isDocumentScan = !!documentScanImages;
+      const searchesLikeLiveVideo = fromLiveVideo || isDocumentScan;
+      const orientationRef = isDocumentScan
+        ? preferredDocumentScanOrientationRef
+        : preferredOrientationRef;
       const {
         savedImageUrl,
         capturedBackImageUrl: scannedBackImageUrl,
@@ -476,13 +515,13 @@ export function useCardScanner({
               matchesNeededRef.current,
               isDocumentScan || checkBothOrientationsRef.current,
               gameKeyRef.current,
-              fromLiveVideo ? preferredOrientationRef.current : null,
+              searchesLikeLiveVideo ? orientationRef.current : null,
               documentScanImages?.cardContour ?? null,
               {
                 settledCapture,
                 timing,
                 savesFullResolutionPhoto: !isDocumentScan && savesFullResolutionPhotoRef.current,
-                onImageMatchBeforeText: fromLiveVideo
+                onImageMatchBeforeText: searchesLikeLiveVideo
                   ? (provisional) =>
                       offerEarlyRoute({
                         card: provisional.card,
@@ -508,8 +547,8 @@ export function useCardScanner({
                   backMirrorAxis,
                 );
             if (!isControlHandled) {
-              if (fromLiveVideo && matchedOrientation)
-                preferredOrientationRef.current = matchedOrientation;
+              if (searchesLikeLiveVideo && matchedOrientation)
+                orientationRef.current = matchedOrientation;
               setDebugImageUrl(debugImageUrl);
               capturedImageUrlRef.current = images.capturedImageUrl;
               capturedBackImageUrlRef.current = images.capturedBackImageUrl;
@@ -1048,23 +1087,39 @@ export function useCardScanner({
         handleErrorRef.current(t("scanEngine.documentScannerNoPage"));
         return;
       }
-      const source = await drawScanPageCardRegion(pages.face).catch(() => null);
-      if (!source) {
+      const dpi = pages.dpi ?? SCANNER_HELPER_DPI;
+      const processed = await (async () => {
+        try {
+          const source = await drawScanPageCardRegion(
+            pages.face,
+            undefined,
+            pages.detectsCardOnce,
+          ).catch(() => null);
+          if (!source) return null;
+          if (source.cardContourOnPage) pages.reportCardPosition?.(source.cardContourOnPage);
+          const savedImageUrl = source.cardContourOnPage
+            ? await scanPageCardCropDataUrl(pages.face, source.cardContourOnPage, dpi)
+            : await scanPageImageDataUrl(pages.face);
+          const backSide = pages.otherSide
+            ? await scanPageCardImageDataUrl(
+                pages.otherSide,
+                source.cardContourOnPage && pages.otherSideMirrorAxis
+                  ? { cardOnPage: source.cardContourOnPage, mirrorAxis: pages.otherSideMirrorAxis }
+                  : undefined,
+                dpi,
+              )
+            : null;
+          return { source, savedImageUrl, backSide };
+        } finally {
+          releaseDocumentScannerPages(pages);
+        }
+      })();
+      if (!processed) {
         isCapturingRef.current = false;
         handleErrorRef.current(t("scanEngine.documentScannerPageUnreadable"));
         return;
       }
-      const savedImageUrl = source.cardContourOnPage
-        ? await scanPageCardCropDataUrl(pages.face, source.cardContourOnPage)
-        : await scanPageImageDataUrl(pages.face);
-      const backSide = pages.otherSide
-        ? await scanPageCardImageDataUrl(
-            pages.otherSide,
-            source.cardContourOnPage && pages.otherSideMirrorAxis
-              ? { cardOnPage: source.cardContourOnPage, mirrorAxis: pages.otherSideMirrorAxis }
-              : undefined,
-          )
-        : null;
+      const { source, savedImageUrl, backSide } = processed;
       const contour = showStillImage(
         source.canvas,
         source.canvas.width,
@@ -1211,8 +1266,11 @@ export function useCardScanner({
 
     isCapturingRef.current = true;
     const timingConfiguration = timingConfigurationRef.current;
+    const feedTiming = cameraSource === "document-scanner" ? pendingFeedTimingRef.current : null;
+    pendingFeedTimingRef.current = null;
     if (timingConfiguration.enabled && timingConfiguration.orgId) {
-      const timing = createBrowserScanTiming(timingConfiguration.orgId, timingSessionRef.current);
+      const timing =
+        feedTiming ?? createBrowserScanTiming(timingConfiguration.orgId, timingSessionRef.current);
       pendingTimingCaptureRef.current = { timing, finishCapture: timing.start("captureAndSettle") };
     }
 
@@ -1345,5 +1403,7 @@ export function useCardScanner({
     stopPhonePairing,
     hasStillPhoto,
     isAtScanLimit,
+    beginDocumentScannerFeedTiming,
+    measureDocumentScannerCardLanding,
   };
 }

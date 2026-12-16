@@ -7,6 +7,8 @@ export const SCAN_TIMING_ORG_LIMIT = 20;
 export const SCAN_TIMING_MAX_DURATION_MS = 7 * 24 * 60 * 60 * 1_000;
 export const SCAN_TIMING_STAGES: readonly ScanTimingStage[] = [
   "feed",
+  "documentScanner",
+  "cardLanding",
   "captureAndSettle",
   "decode",
   "detectCorners",

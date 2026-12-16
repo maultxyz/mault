@@ -1,8 +1,15 @@
 import { Callout } from "@/components/callout";
 import { ResponsiveSegmented } from "@/components/responsive-segmented";
 import { Button } from "@/components/ui/button";
-import { Field, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+} from "@/components/ui/field";
 import { DynamicDialog } from "@/components/ui/responsive-dialog";
+import { Switch } from "@/components/ui/switch";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useCameraContext } from "@/features/scanner/api/use-camera";
 import { documentScanErrorMessage } from "@/features/scanner/lib/document-scan-errors";
 import {
@@ -10,6 +17,8 @@ import {
   rotateScanPage,
 } from "@/features/scanner/lib/feeder-card-setup";
 import {
+  DOCUMENT_SCANNER_CONTINUOUS_FEED_FLAG,
+  DOCUMENT_SCANNER_SPEEDUPS_FLAG,
   FEEDER_CARD_FEED_EDGES,
   FEEDER_CARD_SETUP_FORM_ID,
   FEEDER_CARD_SHEET_SIDES,
@@ -25,7 +34,7 @@ import {
 } from "@/schemas/feeder-card-setup.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IconLoader2, IconScan } from "@tabler/icons-react";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -37,6 +46,14 @@ export function FeederCardSetupDialog({ open, onOpenChange }: FeederCardSetupDia
     saveFeederCardSetup,
     testFeederCardSetup,
   } = useCameraContext();
+  const isDocumentScannerSpeedupsEnabled = useFeatureFlag(DOCUMENT_SCANNER_SPEEDUPS_FLAG);
+  const isDocumentScannerContinuousFeedEnabled = useFeatureFlag(
+    DOCUMENT_SCANNER_CONTINUOUS_FEED_FLAG,
+  );
+  const canChooseBackPhoto =
+    isDocumentScannerSpeedupsEnabled || isDocumentScannerContinuousFeedEnabled;
+  const savesBackPhotoId = useId();
+  const savesBackPhotoDescriptionId = useId();
   const form = useForm<FeederCardSetupFormValues>({
     resolver: zodResolver(feederCardSetupSchema),
     defaultValues: feederCardSetup,
@@ -194,6 +211,30 @@ export function FeederCardSetupDialog({ open, onOpenChange }: FeederCardSetupDia
               </Field>
             )}
           />
+          {canChooseBackPhoto && (
+            <Controller
+              control={form.control}
+              name="savesBackPhoto"
+              render={({ field }) => (
+                <Field orientation="horizontal">
+                  <FieldContent>
+                    <FieldLabel htmlFor={savesBackPhotoId}>
+                      {t("feederCardSetup.savesBackPhoto.label")}
+                    </FieldLabel>
+                    <FieldDescription id={savesBackPhotoDescriptionId}>
+                      {t("feederCardSetup.savesBackPhoto.description")}
+                    </FieldDescription>
+                  </FieldContent>
+                  <Switch
+                    id={savesBackPhotoId}
+                    aria-describedby={savesBackPhotoDescriptionId}
+                    checked={!!field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </Field>
+              )}
+            />
+          )}
           <Callout variant="info">{t("feederCardSetup.testInstructions")}</Callout>
           {testErrorMessage && <Callout variant="error">{testErrorMessage}</Callout>}
           <Button

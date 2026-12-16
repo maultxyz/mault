@@ -126,6 +126,7 @@ export type DesktopDocumentScanEvent =
 export interface DesktopDocumentScannerSessionRequest {
   sessionId: string;
   scanner: DesktopDocumentScannerSelection;
+  keepsFeederJobOpen?: boolean;
 }
 
 export type DesktopDocumentScannerPaperSource = "feeder" | "flatbed";
@@ -142,9 +143,18 @@ export type DesktopDocumentScannerCaptureRequest =
   | {
       kind: "feeder";
       sheetSide?: DesktopDocumentScannerSheetSide;
+      scansOtherSide?: boolean;
+      dpi?: number;
+      scanWidthMm?: number;
     }
   | { kind: "flatbed"; scanHeightMm: number }
   | { kind: "flatbed-preview" };
+
+export interface DesktopDocumentScannerTimings {
+  waitedForPageMs: number;
+  savedPageMs: number;
+  openedJobForPage: boolean;
+}
 
 export type DesktopDocumentScannerFeedResult =
   | {
@@ -155,7 +165,9 @@ export type DesktopDocumentScannerFeedResult =
       paperSource?: DesktopDocumentScannerPaperSource;
       scanWidthMm?: number;
       scanHeightMm?: number;
+      dpi?: number;
       otherSide?: DesktopDocumentScannerSheetImage;
+      scannerTimings?: DesktopDocumentScannerTimings;
     }
   | {
       type: "error";

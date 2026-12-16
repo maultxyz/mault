@@ -1409,6 +1409,10 @@
   "feederCardSetup": {
     "title": "Face et orientation de la carte",
     "description": "Indiquez de quel côté de la feuille se trouve la face de la carte et comment la carte sort du scanner.",
+    "savesBackPhoto": {
+      "label": "Enregistrer une photo du dos de la carte",
+      "description": "Numérise les deux faces de chaque carte. Laissez désactivé pour ne numériser que la face de la carte, c'est plus rapide."
+    },
     "sheetSide": {
       "label": "Côté numérisé",
       "options": {

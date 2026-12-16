@@ -2,6 +2,7 @@ import { delay } from "@/lib/delay";
 import {
   DOCUMENT_SCANNER_CARD_ARRIVAL_POLL_MS,
   DOCUMENT_SCANNER_CARD_ARRIVAL_TIMEOUT_MS,
+  DOCUMENT_SCANNER_FEEDER_CARD_ARRIVAL_POLL_MS,
   DOCUMENT_SCANNER_FLATBED_CARD_ARRIVAL_TIMEOUT_MS,
   DOCUMENT_SCANNER_IGNORED_IR_DROP_WAIT_MS,
 } from "@/lib/constants/scanner";
@@ -27,8 +28,12 @@ export async function feedCardFromDocumentScanner({
   onFlatbedPageScanned,
   cardDidNotArriveMessage,
   moduleOneNotEmptyMessage,
+  moduleOneIsClear,
+  identifiesBeforeCardLands,
+  onCardArrivalPending,
+  onCardLanding,
 }: DocumentScannerFeedParams): Promise<SerialRequestResult> {
-  if (!ignoreIrSensors && (await isModuleOneLoaded(readIR))) {
+  if (!ignoreIrSensors && !moduleOneIsClear && (await isModuleOneLoaded(readIR))) {
     return feedReply({ error: moduleOneNotEmptyMessage });
   }
 
@@ -50,15 +55,46 @@ export async function feedCardFromDocumentScanner({
   }
 
   const isFlatbedPage = result.paperSource === "flatbed";
-  if (isFlatbedPage) onFlatbedPageScanned();
-  const deadline =
-    Date.now() +
-    (isFlatbedPage
-      ? DOCUMENT_SCANNER_FLATBED_CARD_ARRIVAL_TIMEOUT_MS
-      : DOCUMENT_SCANNER_CARD_ARRIVAL_TIMEOUT_MS);
-  while (Date.now() < deadline) {
-    if (await isModuleOneLoaded(readIR)) return feedReply({ detected: true });
-    await delay(DOCUMENT_SCANNER_CARD_ARRIVAL_POLL_MS);
+  if (isFlatbedPage) {
+    onFlatbedPageScanned();
+    return (await waitForCardInModuleOne(
+      readIR,
+      DOCUMENT_SCANNER_FLATBED_CARD_ARRIVAL_TIMEOUT_MS,
+      DOCUMENT_SCANNER_CARD_ARRIVAL_POLL_MS,
+    ))
+      ? feedReply({ detected: true })
+      : feedReply({ error: cardDidNotArriveMessage });
   }
-  return feedReply({ error: cardDidNotArriveMessage });
+
+  const landing = waitForCardInModuleOne(
+    readIR,
+    DOCUMENT_SCANNER_CARD_ARRIVAL_TIMEOUT_MS,
+    DOCUMENT_SCANNER_FEEDER_CARD_ARRIVAL_POLL_MS,
+  );
+  onCardLanding?.(landing);
+  if (identifiesBeforeCardLands && onCardArrivalPending) {
+    onCardArrivalPending(
+      landing.then(
+        (arrived) => (arrived ? null : cardDidNotArriveMessage),
+        (error: unknown) => (error instanceof Error ? error.message : cardDidNotArriveMessage),
+      ),
+    );
+    return feedReply({ detected: true });
+  }
+  return (await landing)
+    ? feedReply({ detected: true })
+    : feedReply({ error: cardDidNotArriveMessage });
+}
+
+async function waitForCardInModuleOne(
+  readIR: DocumentScannerFeedParams["readIR"],
+  timeoutMs: number,
+  pollMs: number,
+): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (await isModuleOneLoaded(readIR)) return true;
+    await delay(pollMs);
+  }
+  return false;
 }

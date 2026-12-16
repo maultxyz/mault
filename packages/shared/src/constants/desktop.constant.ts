@@ -26,3 +26,9 @@ export const DESKTOP_TITLE_BAR_THEMES: readonly DesktopTitleBarTheme[] = ["light
 export const DESKTOP_PIP_FRAME_NAME = "mault-scanner-pip";
 
 export const DESKTOP_DOCUMENT_SCAN_DRIVERS: readonly DesktopDocumentScanDriver[] = ["wia"];
+
+export const DESKTOP_DOCUMENT_SCANNER_DPIS: readonly number[] = [200, 300];
+
+export const DESKTOP_DOCUMENT_SCANNER_MIN_FEED_WIDTH_MM = 70;
+
+export const DESKTOP_DOCUMENT_SCANNER_MAX_FEED_WIDTH_MM = 330;

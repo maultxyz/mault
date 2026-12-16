@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using NAPS2.Images;
 using NAPS2.Images.Gdi;
@@ -27,7 +28,7 @@ public static class Program
             {
                 "list" => await ListScanners(controller),
                 "scan" => await Scan(controller, ScanArguments.Parse(arguments.Skip(1).ToList())),
-                "session" => await RunSession(controller, ScanArguments.Parse(arguments.Skip(1).ToList())),
+                "session" => await RunSession(scanningContext, controller, ScanArguments.Parse(arguments.Skip(1).ToList())),
                 var command => throw new ArgumentException($"Unknown command: {command}"),
             };
         }
@@ -114,7 +115,8 @@ public static class Program
         var options = CreateFeederOptions(
             scanArguments,
             (await ReadFeederCapabilities(controller, CreateDevice(scanArguments))).WidthMm,
-            scansBothSides: false);
+            scansBothSides: false,
+            ScanDpi);
         var pageCount = 0;
         try
         {
@@ -139,63 +141,157 @@ public static class Program
         return 0;
     }
 
-    private static async Task<int> RunSession(ScanController controller, ScanArguments scanArguments)
+    private static async Task<int> RunSession(
+        ScanningContext scanningContext,
+        ScanController controller,
+        ScanArguments scanArguments)
     {
         Directory.CreateDirectory(scanArguments.OutputDirectory);
         var device = CreateDevice(scanArguments);
         PageSize? flatbedGlass = null;
         FeederCapabilities? feederCapabilities = null;
+        ContinuousFeederJob? continuousJob = null;
         var scannerDeliversBackSides = true;
         var pageCount = 0;
         HelperOutput.Write(new SessionReadyMessage("ready"));
-        while (Console.In.ReadLine() is { } line)
+        try
         {
-            var commandParts = line.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            var command = commandParts.FirstOrDefault();
-            if (command == "close") break;
-
-            ScanOptions options;
-            var faceIsBackOfSheet = false;
-            if (command == "feed")
+            while (Console.In.ReadLine() is { } line)
             {
-                faceIsBackOfSheet = commandParts.ElementAtOrDefault(1) == "back";
-                if (faceIsBackOfSheet && !scannerDeliversBackSides)
+                var commandParts = line.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                var command = commandParts.FirstOrDefault();
+                if (command == "close") break;
+
+                ScanOptions options;
+                var faceIsBackOfSheet = false;
+                if (command == "feed")
                 {
-                    HelperOutput.WriteError(NoBackSideReason, NoBackSideMessage);
+                    var feedRequest = FeedRequest.Parse(commandParts);
+                    faceIsBackOfSheet = feedRequest.FaceIsBackOfSheet;
+                    if (faceIsBackOfSheet && !scannerDeliversBackSides)
+                    {
+                        HelperOutput.WriteError(NoBackSideReason, NoBackSideMessage);
+                        continue;
+                    }
+
+                    feederCapabilities ??= await ReadFeederCapabilities(controller, device);
+                    var scansBothSides = scannerDeliversBackSides &&
+                                         (faceIsBackOfSheet ||
+                                          (feederCapabilities.SupportsDuplex && feedRequest.ScansOtherSide != false));
+                    options = CreateFeederOptions(
+                        scanArguments,
+                        FeederScanWidthMm(feedRequest, feederCapabilities),
+                        scansBothSides,
+                        feedRequest.Dpi ?? ScanDpi);
+                    options.WiaOptions = new WiaOptions { WiaApiVersion = WiaApiVersion.Wia10 };
+                    if (scanArguments.KeepsFeederJobOpen && !scansBothSides)
+                    {
+                        var continuousFeed = await FeedFromContinuousJob(
+                            scanningContext,
+                            continuousJob,
+                            options,
+                            scanArguments.OutputDirectory,
+                            pageCount);
+                        continuousJob = continuousFeed.Job;
+                        if (continuousFeed.WasDelivered) pageCount++;
+                        continue;
+                    }
+                }
+                else if (command == "flatbed" && commandParts.Length == 2 &&
+                         decimal.TryParse(commandParts[1], NumberStyles.Number, CultureInfo.InvariantCulture, out var scanHeightMm))
+                {
+                    flatbedGlass ??= await ReadFlatbedGlass(controller, device);
+                    options = CreateFlatbedOptions(scanArguments, flatbedGlass, scanHeightMm, ScanDpi);
+                }
+                else if (command == "preview")
+                {
+                    flatbedGlass ??= await ReadFlatbedGlass(controller, device);
+                    options = CreateFlatbedOptions(scanArguments, flatbedGlass, flatbedGlass.HeightInMm, FlatbedPreviewDpi);
+                }
+                else
+                {
+                    HelperOutput.WriteError("unknown", $"Unknown session command: {line.Trim()}");
                     continue;
                 }
 
-                feederCapabilities ??= await ReadFeederCapabilities(controller, device);
-                options = CreateFeederOptions(
-                    scanArguments,
-                    feederCapabilities.WidthMm,
-                    scansBothSides: scannerDeliversBackSides &&
-                                    (feederCapabilities.SupportsDuplex || faceIsBackOfSheet));
-                options.WiaOptions = new WiaOptions { WiaApiVersion = WiaApiVersion.Wia10 };
-            }
-            else if (command == "flatbed" && commandParts.Length == 2 &&
-                     decimal.TryParse(commandParts[1], NumberStyles.Number, CultureInfo.InvariantCulture, out var scanHeightMm))
-            {
-                flatbedGlass ??= await ReadFlatbedGlass(controller, device);
-                options = CreateFlatbedOptions(scanArguments, flatbedGlass, scanHeightMm, ScanDpi);
-            }
-            else if (command == "preview")
-            {
-                flatbedGlass ??= await ReadFlatbedGlass(controller, device);
-                options = CreateFlatbedOptions(scanArguments, flatbedGlass, flatbedGlass.HeightInMm, FlatbedPreviewDpi);
-            }
-            else
-            {
-                HelperOutput.WriteError("unknown", $"Unknown session command: {line.Trim()}");
-                continue;
-            }
+                if (continuousJob is not null)
+                {
+                    await continuousJob.DisposeAsync();
+                    continuousJob = null;
+                }
 
-            var sheetScan = await ScanOneSheet(controller, options, scanArguments.OutputDirectory, pageCount, faceIsBackOfSheet);
-            if (sheetScan.BackSideWasMissing) scannerDeliversBackSides = false;
-            if (sheetScan.WasDelivered) pageCount++;
+                var sheetScan = await ScanOneSheet(controller, options, scanArguments.OutputDirectory, pageCount, faceIsBackOfSheet);
+                if (sheetScan.BackSideWasMissing) scannerDeliversBackSides = false;
+                if (sheetScan.WasDelivered) pageCount++;
+            }
+        }
+        finally
+        {
+            if (continuousJob is not null) await continuousJob.DisposeAsync();
         }
 
         return 0;
+    }
+
+    private static decimal FeederScanWidthMm(FeedRequest feedRequest, FeederCapabilities feederCapabilities) =>
+        feedRequest.WidthMm is { } requestedWidthMm
+            ? Math.Min(requestedWidthMm, feederCapabilities.WidthMm)
+            : feederCapabilities.WidthMm;
+
+    private static async Task<(ContinuousFeederJob? Job, bool WasDelivered)> FeedFromContinuousJob(
+        ScanningContext scanningContext,
+        ContinuousFeederJob? job,
+        ScanOptions options,
+        string outputDirectory,
+        int pageIndex)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        if (job is not null && (job.HasEnded || !job.Matches(options)))
+        {
+            await job.DisposeAsync();
+            job = null;
+        }
+
+        var openedJobForPage = job is null;
+        job ??= new ContinuousFeederJob(scanningContext, options);
+        var feederEvent = await job.RequestPage();
+        if (feederEvent.Image is null && feederEvent.Error is null && job.EndedWhileIdle && !openedJobForPage)
+        {
+            await job.DisposeAsync();
+            job = new ContinuousFeederJob(scanningContext, options);
+            openedJobForPage = true;
+            feederEvent = await job.RequestPage();
+        }
+
+        if (feederEvent.Image is not { } image)
+        {
+            await job.DisposeAsync();
+            if (feederEvent.Error is { } error)
+            {
+                HelperOutput.WriteError(ScanErrorReasons.FromException(error), error.Message);
+            }
+            else
+            {
+                HelperOutput.WriteError("feeder_empty", "The scanner did not feed a card");
+            }
+
+            return (null, false);
+        }
+
+        var waitedForPageMs = stopwatch.ElapsedMilliseconds;
+        string filePath;
+        using (image)
+        {
+            filePath = SaveImage(image, outputDirectory, pageIndex, "front");
+        }
+
+        WritePageMessage(
+            filePath,
+            pageIndex,
+            options,
+            null,
+            new ScannerTimings(waitedForPageMs, stopwatch.ElapsedMilliseconds - waitedForPageMs, openedJobForPage));
+        return (job, true);
     }
 
     private static async Task<SheetScanResult> ScanOneSheet(
@@ -205,6 +301,9 @@ public static class Program
         int pageIndex,
         bool faceIsBackOfSheet)
     {
+        var stopwatch = Stopwatch.StartNew();
+        long waitedForPageMs = 0;
+        var pageWasWritten = false;
         using var cancellation = new CancellationTokenSource();
         var sideCount = options.PaperSource == PaperSource.Duplex ? 2 : 1;
         var sideFilePaths = new List<string>();
@@ -214,6 +313,9 @@ public static class Program
             if (Interlocked.Increment(ref deliveredSideCount) >= sideCount) cancellation.Cancel();
         }
 
+        ScannerTimings TimingsSoFar() =>
+            new(waitedForPageMs, stopwatch.ElapsedMilliseconds - waitedForPageMs, OpenedJobForPage: true);
+
         controller.PageEnd += CancelOnceSheetIsDelivered;
         try
         {
@@ -221,6 +323,7 @@ public static class Program
             {
                 using (image)
                 {
+                    if (sideFilePaths.Count == 0) waitedForPageMs = stopwatch.ElapsedMilliseconds;
                     var side = sideFilePaths.Count == 0 ? "front" : "back";
                     sideFilePaths.Add(SaveImage(image, outputDirectory, pageIndex, side));
                 }
@@ -231,6 +334,8 @@ public static class Program
                     continue;
                 }
 
+                WriteSheetPageMessage(sideFilePaths, pageIndex, options, faceIsBackOfSheet, TimingsSoFar());
+                pageWasWritten = true;
                 cancellation.Cancel();
                 break;
             }
@@ -240,13 +345,22 @@ public static class Program
         }
         catch (Exception error)
         {
-            HelperOutput.WriteError(ScanErrorReasons.FromException(error), error.Message);
-            return SheetScanResult.NotDelivered;
+            if (!pageWasWritten)
+            {
+                HelperOutput.WriteError(ScanErrorReasons.FromException(error), error.Message);
+                return SheetScanResult.NotDelivered;
+            }
+
+            Console.Error.WriteLine($"Ending the scan job after its page failed: {error.Message}");
         }
         finally
         {
             controller.PageEnd -= CancelOnceSheetIsDelivered;
         }
+
+        Console.Error.WriteLine(
+            $"Scan job: page after {waitedForPageMs} ms, job ended after {stopwatch.ElapsedMilliseconds} ms");
+        if (pageWasWritten) return new SheetScanResult(WasDelivered: true, BackSideWasMissing: false);
 
         if (sideFilePaths.Count == 0)
         {
@@ -254,23 +368,28 @@ public static class Program
             return SheetScanResult.NotDelivered;
         }
 
-        var backSideWasMissing = sideFilePaths.Count < sideCount;
-        if (backSideWasMissing)
-        {
-            Console.Error.WriteLine("The scanner sent no back side, so this session scans one side per card");
-        }
-
-        if (backSideWasMissing && faceIsBackOfSheet)
+        Console.Error.WriteLine("The scanner sent no back side, so this session scans one side per card");
+        if (faceIsBackOfSheet)
         {
             File.Delete(sideFilePaths[0]);
             HelperOutput.WriteError(NoBackSideReason, NoBackSideMessage);
             return new SheetScanResult(WasDelivered: false, BackSideWasMissing: true);
         }
 
+        WriteSheetPageMessage(sideFilePaths, pageIndex, options, faceIsBackOfSheet, TimingsSoFar());
+        return new SheetScanResult(WasDelivered: true, BackSideWasMissing: true);
+    }
+
+    private static void WriteSheetPageMessage(
+        IReadOnlyList<string> sideFilePaths,
+        int pageIndex,
+        ScanOptions options,
+        bool faceIsBackOfSheet,
+        ScannerTimings scannerTimings)
+    {
         var faceIndex = faceIsBackOfSheet && sideFilePaths.Count > 1 ? 1 : 0;
         var otherSideFilePath = sideFilePaths.Count > 1 ? sideFilePaths[1 - faceIndex] : null;
-        WritePageMessage(sideFilePaths[faceIndex], pageIndex, options, otherSideFilePath);
-        return new SheetScanResult(WasDelivered: true, BackSideWasMissing: backSideWasMissing);
+        WritePageMessage(sideFilePaths[faceIndex], pageIndex, options, otherSideFilePath, scannerTimings);
     }
 
     private static ScanDevice CreateDevice(ScanArguments scanArguments) =>
@@ -279,12 +398,13 @@ public static class Program
     private static ScanOptions CreateFeederOptions(
         ScanArguments scanArguments,
         decimal feederWidthMm,
-        bool scansBothSides) => new()
+        bool scansBothSides,
+        int dpi) => new()
     {
         Driver = scanArguments.Driver,
         Device = CreateDevice(scanArguments),
         PaperSource = scansBothSides ? PaperSource.Duplex : PaperSource.Feeder,
-        Dpi = ScanDpi,
+        Dpi = dpi,
         PageSize = new PageSize(feederWidthMm, CardFeedHeightMm, PageSizeUnit.Millimetre),
         PageAlign = HorizontalAlign.Center,
         BitDepth = BitDepth.Color,
@@ -311,7 +431,7 @@ public static class Program
     };
 
     private static void SavePage(ProcessedImage image, string outputDirectory, int pageIndex, ScanOptions options) =>
-        WritePageMessage(SaveImage(image, outputDirectory, pageIndex, "front"), pageIndex, options, null);
+        WritePageMessage(SaveImage(image, outputDirectory, pageIndex, "front"), pageIndex, options, null, null);
 
     private static string SaveImage(ProcessedImage image, string outputDirectory, int pageIndex, string sheetSide)
     {
@@ -325,7 +445,8 @@ public static class Program
         string filePath,
         int pageIndex,
         ScanOptions options,
-        string? otherSideFilePath) =>
+        string? otherSideFilePath,
+        ScannerTimings? scannerTimings) =>
         HelperOutput.Write(new PageMessage(
             "page",
             pageIndex,
@@ -333,7 +454,9 @@ public static class Program
             options.PaperSource == PaperSource.Flatbed ? "flatbed" : "feeder",
             (double)options.PageSize!.WidthInMm,
             (double)options.PageSize.HeightInMm,
-            otherSideFilePath));
+            options.Dpi,
+            otherSideFilePath,
+            scannerTimings));
 
     private static void CancelWhenParentStops(CancellationTokenSource cancellation)
     {

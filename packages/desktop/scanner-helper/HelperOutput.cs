@@ -32,7 +32,11 @@ public sealed record PageMessage(
     string PaperSource,
     double ScanWidthMm,
     double ScanHeightMm,
-    string? OtherSideFilePath = null);
+    int Dpi,
+    string? OtherSideFilePath = null,
+    ScannerTimings? ScannerTimings = null);
+
+public sealed record ScannerTimings(long WaitedForPageMs, long SavedPageMs, bool OpenedJobForPage);
 
 public sealed record SessionReadyMessage(string Type);
 

@@ -1409,6 +1409,10 @@
   "feederCardSetup": {
     "title": "Kartenseite und Ausrichtung",
     "description": "Lege fest, auf welcher Seite des Blatts die Vorderseite der Karte liegt und wie die Karte aus dem Scanner kommt.",
+    "savesBackPhoto": {
+      "label": "Foto der Kartenrückseite speichern",
+      "description": "Scannt beide Seiten jeder Karte. Lass es aus, um nur die Vorderseite zu scannen, das geht schneller."
+    },
     "sheetSide": {
       "label": "Gescannte Seite",
       "options": {

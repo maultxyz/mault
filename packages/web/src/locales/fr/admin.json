@@ -978,6 +978,18 @@
       "none": "Aucune organisation ajoutée."
     },
     "flags": {
+      "documentScannerSpeedups": {
+        "name": "Scanner de documents plus rapide",
+        "description": "Reconnaît une carte du scanner de documents pendant qu'elle tombe dans le trieur, ne numérise que la face à 200 DPI dans une bande plus étroite apprise des cartes précédentes, lit chaque page une seule fois et numérise la carte suivante à l'avance sans trieur (web sur ordinateur et application)."
+      },
+      "documentScannerContinuousFeed": {
+        "name": "Alimentation continue du scanner de documents",
+        "description": "Garde une seule tâche de numérisation du chargeur ouverte pendant toute la session au lieu d'en lancer une par carte, ce qui réduit le temps de démarrage du scanner pour chaque carte (application de bureau). À tester sur chaque modèle de scanner."
+      },
+      "documentScannerEarlyFeed": {
+        "name": "Alimentation anticipée du scanner de documents",
+        "description": "Fait passer la carte suivante du scanner de documents dès que le module 1 est libre, au lieu d'attendre que la carte triée atteigne son bac (web sur ordinateur et application, micrologiciel 2.16.0 ou plus récent)."
+      },
       "rollerCleaning": {
         "name": "Nettoyage des rouleaux",
         "description": "Un bouton Nettoyer les rouleaux dans la barre de Réglage du trieur, qui fait tourner l'alimentation jusqu'à ce que vous l'arrêtiez pour pouvoir essuyer les rouleaux (web, application mobile et hôte Raspberry Pi)."

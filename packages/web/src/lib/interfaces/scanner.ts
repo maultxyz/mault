@@ -127,6 +127,11 @@ export type CameraTrackSettings = MediaTrackSettings & {
   zoom?: number;
 };
 
+export interface CameraResolution {
+  width: number;
+  height: number;
+}
+
 export type CameraTrackCapabilities = MediaTrackCapabilities & {
   focusMode?: string[];
   focusDistance?: CameraRange;
@@ -167,6 +172,8 @@ export interface CameraContextValue {
   documentScannerMode: DocumentScannerMode | null;
   isSimulatedDocumentScanner: boolean;
   feedDocumentScannerCard: () => Promise<DesktopDocumentScannerFeedResult>;
+  prefetchDocumentScannerCard: () => void;
+  discardPrefetchedDocumentScannerCard: () => void;
   scanFlatbedCard: () => Promise<DesktopDocumentScannerFeedResult>;
   previewFlatbedGlass: () => Promise<DesktopDocumentScannerFeedResult>;
   flatbedPlacement: FlatbedPlacement | null;
@@ -186,10 +193,40 @@ export interface DocumentScanSavedImages {
   cardContour?: CardContour;
 }
 
+export type ScanPageSource = File | ImageBitmap;
+
 export interface DocumentScannerPages {
-  face: File;
-  otherSide: File | null;
+  face: ScanPageSource;
+  otherSide: ScanPageSource | null;
   otherSideMirrorAxis?: ScanPageMirrorAxis;
+  dpi?: number;
+  detectsCardOnce?: boolean;
+  reportCardPosition?: (cardOnPage: CardContour) => void;
+}
+
+export interface FeederScanLaneState {
+  observedCardCount: number;
+  halfWidthMm: number;
+  widthMm: number | null;
+  hasFailed: boolean;
+}
+
+export interface FeederCardSpan {
+  leftMm: number;
+  rightMm: number;
+  pageWidthMm: number;
+}
+
+export interface FeederCardSpanInput {
+  cardOnPage: CardContour;
+  pageWidthPx: number;
+  pageHeightPx: number;
+  rotationDegrees: FeederCardRotationDegrees;
+  dpi: number;
+}
+
+export interface DocumentScannerFeedTiming {
+  finish: (result: DesktopDocumentScannerFeedResult) => void;
 }
 
 export interface MatchScope {
@@ -472,7 +509,8 @@ export interface ScannedCardsContextValue {
   dismissFullBins: () => void;
   countCardsInBin: (binNumber: number) => number;
   registerCardArrivedHook: (fn: () => void) => () => void;
-  registerFeedSource: (feedSource: FeedSource) => () => void;
+  registerFeedSource: (feedSource: FeedSource, options?: FeedSourceOptions) => () => void;
+  setPendingCardArrival: (arrival: Promise<string | null>) => void;
   feedOneCard: () => Promise<SerialRequestResult>;
   registerPauseHook: (fn: () => void) => () => void;
   registerResumeHook: (fn: () => void) => () => void;
@@ -1418,6 +1456,13 @@ export interface RouteCardToBinParams {
   deferNextFeed?: (feedNextCard: () => Promise<void>) => void;
   onJam: (options: JamToastOptions) => void;
   onRouted?: () => void;
+  feedCoordination?: RouteFeedCoordination;
+}
+
+export interface RouteFeedCoordination {
+  waitForCardToLand: () => Promise<string | null>;
+  beginRoute: (feedNext: boolean) => boolean;
+  finishRoute: () => boolean;
 }
 
 export type OnnxExecutionProviderPreference = "webgpu" | "wasm";
@@ -1892,7 +1937,15 @@ export interface ScanImageImportDialogProps {
   documentScan: DocumentScan;
 }
 
-export type FeedSource = () => Promise<SerialRequestResult>;
+export interface FeedRequestOptions {
+  moduleOneIsClear?: boolean;
+}
+
+export type FeedSource = (options?: FeedRequestOptions) => Promise<SerialRequestResult>;
+
+export interface FeedSourceOptions {
+  feedsEarlyWhenModuleOneClears?: boolean;
+}
 
 export type DocumentScannerSessionBridge = Required<
   Pick<
@@ -1984,6 +2037,7 @@ export interface FeederCardSetup {
   sheetSide: DesktopDocumentScannerSheetSide;
   feedEdge: FeederCardFeedEdge;
   cardTop: FeederCardTop;
+  savesBackPhoto?: boolean;
 }
 
 export interface FeederCardSetupTestPage {
@@ -2022,6 +2076,11 @@ export interface FlatbedPreview {
   glassHeightMm: number;
 }
 
+export interface DeferredScanPublication {
+  defer: (publish: () => void) => void;
+  flush: () => void;
+}
+
 export interface DocumentScannerFeedParams {
   feedDocumentScannerCard: () => Promise<DesktopDocumentScannerFeedResult>;
   readIR: () => Promise<boolean[] | null>;
@@ -2031,6 +2090,10 @@ export interface DocumentScannerFeedParams {
   onFlatbedPageScanned: () => void;
   cardDidNotArriveMessage: string;
   moduleOneNotEmptyMessage: string;
+  moduleOneIsClear?: boolean;
+  identifiesBeforeCardLands?: boolean;
+  onCardArrivalPending?: (arrival: Promise<string | null>) => void;
+  onCardLanding?: (landing: Promise<boolean>) => void;
 }
 
 export interface StandaloneDocumentFeederOptions {
@@ -2038,10 +2101,17 @@ export interface StandaloneDocumentFeederOptions {
   isAutoFeedEnabled: boolean;
   scannerStatus: ScannerStatus;
   feedDocumentScannerCard: () => Promise<DesktopDocumentScannerFeedResult>;
+  prefetchDocumentScannerCard?: () => void;
+  discardPrefetchedDocumentScannerCard?: () => void;
   discardDocumentScannerPage: () => void;
   onCardReady: () => void;
   onHopperEmpty: () => void;
   onFeedFailed: (reason: DesktopDocumentScanErrorReason) => void;
+}
+
+export interface FeederCapture {
+  result: DesktopDocumentScannerFeedResult;
+  pages: DocumentScannerPages | null;
 }
 
 export type DocumentScanBridge = Required<

@@ -5,7 +5,7 @@ import type {
   StationStatus,
 } from "@/lib/interfaces/stations";
 import { PI_SCAN_SESSION_PATH } from "@magic-vault/shared";
-import type { ContourCornerName } from "@/lib/interfaces/scanner";
+import type { CameraResolution, ContourCornerName } from "@/lib/interfaces/scanner";
 import { ALL_CARDS_QUERY } from "@/lib/constants/card-filters";
 import { CARD_REVIEW_SEARCH_PARAM } from "@/lib/constants/cards";
 import { collectionViewPath } from "@/lib/constants/collections";
@@ -19,8 +19,10 @@ import {
 import type { ApiPostFormOptions } from "@/lib/interfaces/api-client";
 import { runtimeEnv } from "@/lib/runtime-env";
 import type { CommLogEntry, DesktopScannerIcon, ScanSaveState } from "@magic-vault/shared";
+import type { FeatureFlagKey } from "@magic-vault/shared";
 import type {
   FeederCardSetup,
+  FeederScanLaneState,
   FlatbedPlacement,
   FlatbedScanStep,
   OnnxExecutionProviderPreference,
@@ -85,6 +87,14 @@ export const STALE_DEVICE_ACKNOWLEDGED_STORAGE_KEY_PREFIX = "mault:stale-device-
 
 export const CAMERA_IDEAL_WIDTH = 1920;
 export const CAMERA_IDEAL_HEIGHT = 1080;
+export const CAMERA_STANDARD_RESOLUTION: CameraResolution = {
+  width: CAMERA_IDEAL_WIDTH,
+  height: CAMERA_IDEAL_HEIGHT,
+};
+export const CAMERA_FULL_RESOLUTION_PHOTO_RESOLUTION: CameraResolution = {
+  width: 3840,
+  height: 2160,
+};
 export const CAMERA_BUSY_RETRY_DELAYS_MS = [150, 400, 800];
 export const CAMERA_FALLBACK_RESOLUTIONS = [
   { width: 1280, height: 720 },
@@ -324,8 +334,23 @@ export const DOCUMENT_SCANNER_CAMERA_ID_PREFIX = "document-scanner:";
 export const DOCUMENT_SCANNER_CARD_ARRIVAL_TIMEOUT_MS = 4000;
 export const DOCUMENT_SCANNER_FLATBED_CARD_ARRIVAL_TIMEOUT_MS = 30000;
 export const DOCUMENT_SCANNER_CARD_ARRIVAL_POLL_MS = 150;
+export const DOCUMENT_SCANNER_FEEDER_CARD_ARRIVAL_POLL_MS = 40;
 export const DOCUMENT_SCANNER_IGNORED_IR_DROP_WAIT_MS = 1500;
 export const DOCUMENT_SCANNER_MODES = ["feeder", "flatbed"] as const;
+export const DOCUMENT_SCANNER_SPEEDUPS_FLAG: FeatureFlagKey = "documentScannerSpeedups";
+export const DOCUMENT_SCANNER_CONTINUOUS_FEED_FLAG: FeatureFlagKey = "documentScannerContinuousFeed";
+export const DOCUMENT_SCANNER_EARLY_FEED_FLAG: FeatureFlagKey = "documentScannerEarlyFeed";
+export const DOCUMENT_SCANNER_FAST_DPI = 200;
+export const FEEDER_SCAN_LANE_MARGIN_MM = 8;
+export const FEEDER_SCAN_LANE_EDGE_MARGIN_MM = 1.5;
+export const FEEDER_SCAN_LANE_STEP_MM = 5;
+export const FEEDER_SCAN_LANE_LEARNING_CARD_COUNT = 3;
+export const FEEDER_SCAN_LANE_INITIAL_STATE: FeederScanLaneState = {
+  observedCardCount: 0,
+  halfWidthMm: 0,
+  widthMm: null,
+  hasFailed: false,
+};
 export const FLATBED_DEFAULT_PLACEMENT: FlatbedPlacement = {
   leftMm: 0,
   topMm: 0,
@@ -372,6 +397,11 @@ export const SCAN_PAGE_SAVED_IMAGE_MAX_DIMENSION_PX = 1200;
 export const SCAN_PAGE_SAVED_IMAGE_QUALITY = 0.85;
 export const SCAN_PAGE_ORIENTATION_SAMPLE_WIDTH_PX = 24;
 export const SCAN_PAGE_ORIENTATION_SAMPLE_HEIGHT_PX = 34;
+export const STANDALONE_DOCUMENT_PREFETCH_STATUSES: readonly ScannerStatus[] = [
+  "settling",
+  "searching",
+  "captured",
+];
 export const STANDALONE_DOCUMENT_FEED_STATUSES: readonly ScannerStatus[] = [
   "scanning",
   "no-match",

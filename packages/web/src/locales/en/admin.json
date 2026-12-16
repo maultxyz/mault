@@ -978,6 +978,18 @@
       "none": "No organizations added."
     },
     "flags": {
+      "documentScannerSpeedups": {
+        "name": "Faster document scanner",
+        "description": "Recognizes a document scanner card while it drops into the sorter, scans the face only at 200 DPI in a narrower strip learned from earlier cards, reads each page once and fetches the next card early without a sorter (desktop web and app)."
+      },
+      "documentScannerContinuousFeed": {
+        "name": "Continuous document scanner feed",
+        "description": "Keeps one feeder scan job open for the whole session instead of starting a new one for every card, cutting the scanner's per-card startup time (desktop app). Needs testing on each scanner model."
+      },
+      "documentScannerEarlyFeed": {
+        "name": "Early document scanner feed",
+        "description": "Feeds the next card from the document scanner as soon as module 1 is clear, instead of waiting for the routed card to reach its bin (desktop web and app, firmware 2.16.0 or later)."
+      },
       "rollerCleaning": {
         "name": "Roller cleaning",
         "description": "A Clean rollers button in the Sorter setup toolbar that spins the feeder until you stop it, so the rollers can be wiped (web, mobile app and Raspberry Pi host)."

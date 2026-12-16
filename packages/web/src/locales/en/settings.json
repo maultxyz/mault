@@ -326,6 +326,8 @@
     "stages": {
       "feed": "Feed / buffered feed pickup",
       "captureAndSettle": "Camera capture and settling",
+      "documentScanner": "Document scanner (scan and save)",
+      "cardLanding": "Card drop into the sorter",
       "decode": "Decode camera image",
       "detectCorners": "Detect card corners",
       "dewarpAndEncode": "Straighten and encode image",

@@ -3,6 +3,7 @@ import type {
   DesktopDocumentScanner,
   DesktopDocumentScannerCaptureRequest,
   DesktopDocumentScannerFeedResult,
+  DesktopDocumentScannerTimings,
 } from "@magic-vault/shared";
 import type { BrowserWindow, WebContents } from "electron";
 
@@ -99,7 +100,9 @@ export type ScannerHelperMessage =
       paperSource?: string;
       scanWidthMm?: number;
       scanHeightMm?: number;
+      dpi?: number;
       otherSideFilePath?: string | null;
+      scannerTimings?: DesktopDocumentScannerTimings | null;
     }
   | { type: "error"; reason: DesktopDocumentScanErrorReason; message: string }
   | { type: "finished"; pageCount: number };
@@ -116,6 +119,10 @@ export interface StoredDocumentScanFolder {
 
 export interface StoredDocumentScanArchiveFolder {
   folderPath: string;
+}
+
+export interface DocumentScannerSessionOptions {
+  keepsFeederJobOpen: boolean;
 }
 
 export interface DocumentScannerSession {

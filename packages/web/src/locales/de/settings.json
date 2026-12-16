@@ -326,6 +326,8 @@
     "stages": {
       "feed": "Zuführung / gepuffertes Ergebnis",
       "captureAndSettle": "Kameraaufnahme und Beruhigung",
+      "documentScanner": "Dokumentenscanner (Scannen und Speichern)",
+      "cardLanding": "Karte fällt in den Sortierer",
       "decode": "Kamerabild dekodieren",
       "detectCorners": "Kartenecken erkennen",
       "dewarpAndEncode": "Bild entzerren und kodieren",

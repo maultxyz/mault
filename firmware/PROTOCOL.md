@@ -92,7 +92,9 @@ a serial connection to the device can drive it by following this spec
   the next module in time (see `route` below).
 - A `route` sent with `"feedNext": true` (firmware 2.1.0+) also emits one
   `{"event":"fed",...}` line **before** its own response (see `route`
-  below). Any line carrying an `event` key is never a command's
+  below). A `route` sent with `"announceClear": true` (firmware 2.16.0+)
+  can likewise emit `{"event":"moduleOneClear"}` before its response.
+  Any line carrying an `event` key is never a command's
   response, so a client correlating responses positionally must skip it.
 
 - Every build runs a watchdog: the Uno R4's hardware WDT (about 4s) and,
@@ -817,10 +819,11 @@ count the user picked.
 - Runs the feeder first, then routes the card: opens every preceding
   module's bottom together (`SERVO_STAGGER_MS` apart) so the card falls
   straight through to the target module, whose bottom stays closed, and
-  waits up to 3s for the target's IR sensor to see it. If it doesn't,
-  the firmware finds the last preceding module whose sensor still sees
-  the card, flaps that module's paddle (the same recovery `jam` handling
-  uses) and waits another 3s, at most once per preceding module, before
+  waits up to 1.5s (3s before firmware 2.16.1) for the target's IR sensor
+  to see it. If it doesn't, the firmware finds the last preceding module
+  whose sensor still sees the card, flaps that module's paddle (the same
+  recovery `jam` handling uses) and waits another 3s, at most once per
+  preceding module, before
   reporting `timeout: no card detected at module N` (N is the module
   below the one the card is caught in). Then it either opens the target
   module's paddle and drives its pusher in the requested direction
@@ -887,6 +890,30 @@ the route itself fails after the mid-route feed, the `fed` event has
 already been sent and the next card is sitting in module 1. Allow extra
 response time for the feed (the web client waits 25s instead of 15s).
 
+#### `announceClear` (firmware 2.16.0+)
+```json
+{"route": {"module": 3, "direction": "left", "announceClear": true}}
+```
+For cards that reach module 1 from outside the sorter, such as a document
+scanner whose output drops straight into module 1. At the same safe point
+where `feedNext` would run the feeder (the routed card has reached its
+target module and module 1's sensor reads clear), the firmware tells module
+1's bottom to close, runs nothing and prints one extra line before the final
+response. From firmware 2.16.1 the line goes out as soon as the close is
+commanded, without the 200 ms the feeder waits for it: a card from outside
+takes far longer than that to arrive, so it still lands on a closed bottom.
+
+- `{"event":"moduleOneClear"}`
+
+The client can then send the next card into module 1 while this route is
+still pushing. The route itself goes on unchanged and its final response is
+the usual `{"status":"routed",...}`. When `feedNext` is also set, `feedNext`
+wins and no `moduleOneClear` is printed. Routes to module 1, and routes
+whose module 1 sensor never clears within 3s, print nothing, so a client
+must still start the next card from the final response when no event came.
+Older firmware ignores the flag, so only send it to a version that supports
+it.
+
 ## Error responses
 
 | Response | When |
@@ -898,7 +925,7 @@ response time for the feed (the web client waits 25s instead of 15s).
 | `{"error":"direction must be left, right, or bottom"}` | invalid `direction` in `route` |
 | `{"error":"empty: feeder hopper is out of cards","empty":true}` | feed attempted with no cards in the hopper |
 | `{"error":"timeout: feeder did not deliver card to module 1","empty":false}` | feeder ran its full configured `duration` without module 1's IR triggering |
-| `{"error":"timeout: no card detected at module N"}` | during routing, a card didn't advance to module *N* in time (3s, plus one paddle-flap retry and another 3s per module whose sensor still sees it; a card no sensor sees, caught between two modules, gets every module on the way flapped once, top down, then 1s more) |
+| `{"error":"timeout: no card detected at module N"}` | during routing, a card didn't advance to module *N* in time (1.5s, 3s before 2.16.1, plus one paddle-flap retry and another 3s per module whose sensor still sees it; a card no sensor sees, caught between two modules, gets every module on the way flapped once, top down, then 1s more) |
 | `{"error":"no card loaded at module 1","noLoadedCard":true}` | 2.13.4+: `route` with `requireLoaded` while module 1's sensor reads empty; nothing moved |
 | `{"error":"module 1 still holds a card","moduleOneLoaded":true}` | 2.13.4+: `feeder` with `requireEmptyModuleOne` while module 1's sensor reads a card; nothing moved |
 | `{"error":"servo driver not detected - ...","servoDriver":"missing"}` | firmware 2.9.0+: `test` while the PCA9685 doesn't answer on I2C |

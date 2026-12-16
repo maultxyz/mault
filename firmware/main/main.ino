@@ -30,7 +30,7 @@
 // (WROOM/WROVER) and the Uno R4 Minima have no native USB either way and
 // are unaffected - Serial there is always the UART bridge chip.
 
-#define FIRMWARE_VERSION "2.15.0"
+#define FIRMWARE_VERSION "2.16.1"
 
 // Reported in getStatus/boot so the app knows how (or whether) it can
 // update the device - only the ESP32 build can be reflashed from the
@@ -287,6 +287,11 @@ const int IR_PINS[MAX_MODULES] = {2, 3, 4, 6, 7, 8, 9, 10, 11, 12};
 // loose lands well within this, and a shorter wait keeps a 4-module jam
 // inside the app's 15s route timeout.
 #define UNSEEN_CARD_ARRIVAL_WAIT_MS 1000
+// How long a route waits for the falling card before it starts flapping
+// paddles. A card that drops cleanly lands in well under a second; one that
+// hasn't after this is caught, and waiting the full IR_TIMEOUT_MS first only
+// held the whole sorter up. Waits after a flap stay at IR_TIMEOUT_MS.
+#define FIRST_ARRIVAL_WAIT_MS 1500
 #define SERIAL_CONNECT_WAIT_MS 1500
 
 // Every blocking wait goes through waitMs(), which keeps the watchdog fed,
@@ -1515,7 +1520,17 @@ void printRoutedResponse(int module, const char* direction, bool feedNext, Print
 // its trailing edge between modules 1 and 2, out of every sensor's view.
 // DELAY_CARD_ENTER counts from the card's arrival, so the close and the feed
 // already cover it and the push doesn't wait it out again.
-void routeCard(int targetModule, const char* direction, bool feedNext, Print& reply) {
+//
+// announceClear (2.16.0+) is for cards that come from outside the sorter (a
+// document scanner dropping straight into module 1): at the same safe point
+// where feedNext would run the feeder, module 1's bottom is told to close and
+// the firmware prints {"event":"moduleOneClear"} at once, without the 200 ms
+// the feeder waits for the bottom: a scanner takes about a second to deliver
+// its card, so the bottom has long closed by then. The client can start the
+// next card while this one is still being pushed. feedNext wins when both
+// are set. Routes to module 1 never print it (module 1 is busy until the end).
+void routeCard(int targetModule, const char* direction, bool feedNext,
+               bool announceClear, Print& reply) {
   ensureServoDriver();
   if (!feedNextCard(reply)) return;
 
@@ -1537,11 +1552,14 @@ void routeCard(int targetModule, const char* direction, bool feedNext, Print& re
       setAllNeutral();
       return;
     }
-    if (feedNext && waitForClear(1)) {
+    if ((feedNext || announceClear) && waitForClear(1)) {
       setModuleNeutral(1, 0);
+      if (!feedNext) reply.println(F("{\"event\":\"moduleOneClear\"}"));
       waitMs(200);
-      feedAndReportEvent(reply);
-      nextFed = true;
+      if (feedNext) {
+        feedAndReportEvent(reply);
+        nextFed = true;
+      }
     }
     unsigned long sinceArrival = millis() - arrivedAt;
     if (sinceArrival < DELAY_CARD_ENTER) waitMs(DELAY_CARD_ENTER - sinceArrival);
@@ -1573,7 +1591,7 @@ void routeCard(int targetModule, const char* direction, bool feedNext, Print& re
 // flapped once, top down, until the target sees the card. That happens once
 // per route, followed by a short wait (UNSEEN_CARD_ARRIVAL_WAIT_MS).
 int dropCardThroughToModule(int targetModule) {
-  if (waitForCard(targetModule)) return 0;
+  if (waitForCard(targetModule, FIRST_ARRIVAL_WAIT_MS)) return 0;
   bool flappedForUnseenCard = false;
   for (int attempt = 1; attempt < targetModule; attempt++) {
     int stuckModule = findCardBeforeModule(targetModule);
@@ -2230,7 +2248,7 @@ void runCommand(JsonDocument& doc, Print& reply) {
     return;
   }
 
-  // {"route": {"module": N, "direction": "left"|"right"|"bottom", "feedNext": bool}} — see routeCard()
+  // {"route": {"module": N, "direction": "left"|"right"|"bottom", "feedNext": bool, "announceClear": bool}}, see routeCard()
   if (!doc["route"].isNull()) {
     JsonObjectConst route = doc["route"];
     int module = route["module"] | 0;
@@ -2248,7 +2266,7 @@ void runCommand(JsonDocument& doc, Print& reply) {
       reply.println(F("{\"error\":\"no card loaded at module 1\",\"noLoadedCard\":true}"));
       return;
     }
-    routeCard(module, direction, route["feedNext"] | false, reply);
+    routeCard(module, direction, route["feedNext"] | false, isTrue(route["announceClear"]), reply);
     return;
   }
 

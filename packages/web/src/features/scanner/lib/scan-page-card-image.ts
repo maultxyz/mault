@@ -3,6 +3,7 @@ import {
   drawScanPageCardRegion,
   straightCardCropOnPage,
 } from "@/features/scanner/lib/scan-image-file";
+import { withScanPageBitmap } from "@/features/scanner/lib/scan-page-source";
 import { scanLog } from "@/lib/scan-log";
 import {
   MM_PER_INCH,
@@ -20,11 +21,15 @@ import type {
   ScanPageMirrorAxis,
   ScanPageOtherSideCard,
   ScanPageOtherSideImage,
+  ScanPageSource,
 } from "@/lib/interfaces/scanner";
 import type { CardContour } from "@magic-vault/shared";
 
-export async function scanPageImageDataUrl(page: File): Promise<string | undefined> {
-  const bitmap = await createImageBitmap(page);
+export function scanPageImageDataUrl(page: ScanPageSource): Promise<string | undefined> {
+  return withScanPageBitmap(page, (bitmap) => drawScanPageImageDataUrl(bitmap));
+}
+
+function drawScanPageImageDataUrl(bitmap: ImageBitmap): string | undefined {
   const canvas = document.createElement("canvas");
   try {
     const scale = Math.min(
@@ -41,21 +46,28 @@ export async function scanPageImageDataUrl(page: File): Promise<string | undefin
     console.error("[scanner] encoding the scanned page failed:", error);
     return undefined;
   } finally {
-    bitmap.close();
     releaseCanvases([canvas]);
   }
 }
 
-export async function scanPageCardCropDataUrl(
-  page: File,
+export function scanPageCardCropDataUrl(
+  page: ScanPageSource,
   cardOnPage: CardContour,
+  dpi: number = SCANNER_HELPER_DPI,
 ): Promise<string | undefined> {
-  const bitmap = await createImageBitmap(page);
+  return withScanPageBitmap(page, (bitmap) => drawScanPageCardCropDataUrl(bitmap, cardOnPage, dpi));
+}
+
+function drawScanPageCardCropDataUrl(
+  bitmap: ImageBitmap,
+  cardOnPage: CardContour,
+  dpi: number,
+): string | undefined {
   const canvas = document.createElement("canvas");
   try {
     const crop = straightCardCropOnPage(
       cardOnPage,
-      (SCAN_PAGE_CARD_CROP_MARGIN_MM / MM_PER_INCH) * SCANNER_HELPER_DPI,
+      (SCAN_PAGE_CARD_CROP_MARGIN_MM / MM_PER_INCH) * dpi,
     );
     const scale = Math.min(
       1,
@@ -64,7 +76,7 @@ export async function scanPageCardCropDataUrl(
     canvas.width = Math.max(1, Math.round(crop.width * scale));
     canvas.height = Math.max(1, Math.round(crop.height * scale));
     const context = canvas.getContext("2d");
-    if (!context) return await scanPageImageDataUrl(page);
+    if (!context) return drawScanPageImageDataUrl(bitmap);
     context.fillStyle = scanPageBackgroundColor(bitmap);
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.imageSmoothingQuality = "high";
@@ -73,7 +85,6 @@ export async function scanPageCardCropDataUrl(
     context.drawImage(bitmap, -crop.center.x, -crop.center.y);
     return canvas.toDataURL("image/jpeg", SCAN_PAGE_SAVED_IMAGE_QUALITY);
   } finally {
-    bitmap.close();
     releaseCanvases([canvas]);
   }
 }
@@ -104,15 +115,16 @@ function scanPageBackgroundColor(bitmap: ImageBitmap): string {
 }
 
 export async function scanPageCardImageDataUrl(
-  page: File,
+  page: ScanPageSource,
   otherSideCard?: ScanPageOtherSideCard,
+  dpi: number = SCANNER_HELPER_DPI,
 ): Promise<ScanPageOtherSideImage> {
   try {
     const region = await drawScanPageCardRegion(page, otherSideCard);
     releaseCanvases([region.canvas]);
     return {
       imageUrl: region.cardContourOnPage
-        ? await scanPageCardCropDataUrl(page, region.cardContourOnPage)
+        ? await scanPageCardCropDataUrl(page, region.cardContourOnPage, dpi)
         : await scanPageImageDataUrl(page),
       mirrorAxis: region.otherSideMirrorAxis,
     };
@@ -136,10 +148,11 @@ export async function logScannedPageSize(
   requestedWidthMm: number | undefined,
   requestedHeightMm: number | undefined,
   hasBackSide: boolean,
+  dpi: number,
 ): Promise<void> {
   if (!SHOW_SCAN_LOGS) return;
   const bitmap = await createImageBitmap(page);
-  const toMm = (pixels: number) => ((pixels / SCANNER_HELPER_DPI) * MM_PER_INCH).toFixed(0);
+  const toMm = (pixels: number) => ((pixels / dpi) * MM_PER_INCH).toFixed(0);
   scanLog(
     `[document-scan] scanner returned ${toMm(bitmap.width)} x ${toMm(bitmap.height)} mm ` +
       `(requested ${requestedWidthMm ?? "?"} x ${requestedHeightMm ?? "?"} mm), ` +

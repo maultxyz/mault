@@ -54,6 +54,67 @@ describe("feedCardFromDocumentScanner", () => {
     expect(parsedReply(result)).toEqual({ detected: true });
   });
 
+  it("answers as soon as the page arrives and reports the landing separately", async () => {
+    const readIR = vi
+      .fn()
+      .mockResolvedValueOnce([false, false, false])
+      .mockResolvedValueOnce([false, false, false])
+      .mockResolvedValue([true, false, false]);
+    const onCardArrivalPending = vi.fn();
+    const params = feedParams({ readIR, identifiesBeforeCardLands: true, onCardArrivalPending });
+
+    const result = await feedCardFromDocumentScanner(params);
+    expect(parsedReply(result)).toEqual({ detected: true });
+    expect(onCardArrivalPending).toHaveBeenCalledTimes(1);
+
+    const arrival = onCardArrivalPending.mock.calls[0][0] as Promise<string | null>;
+    await vi.runAllTimersAsync();
+    await expect(arrival).resolves.toBeNull();
+  });
+
+  it("reports a card that never lands through the pending arrival", async () => {
+    const onCardArrivalPending = vi.fn();
+    const params = feedParams({ identifiesBeforeCardLands: true, onCardArrivalPending });
+
+    await feedCardFromDocumentScanner(params);
+    const arrival = onCardArrivalPending.mock.calls[0][0] as Promise<string | null>;
+    await vi.runAllTimersAsync();
+
+    await expect(arrival).resolves.toBe("card did not arrive");
+  });
+
+  it("hands the landing to the timing report and polls module 1 every 40 ms", async () => {
+    const readIR = vi
+      .fn()
+      .mockResolvedValueOnce([false, false, false])
+      .mockResolvedValueOnce([false, false, false])
+      .mockResolvedValue([true, false, false]);
+    const onCardLanding = vi.fn();
+    const params = feedParams({ readIR, onCardLanding });
+
+    const resultPromise = feedCardFromDocumentScanner(params);
+    await vi.advanceTimersByTimeAsync(40);
+
+    expect(parsedReply(await resultPromise)).toEqual({ detected: true });
+    expect(readIR).toHaveBeenCalledTimes(3);
+    expect(onCardLanding).toHaveBeenCalledTimes(1);
+    await expect(onCardLanding.mock.calls[0][0]).resolves.toBe(true);
+  });
+
+  it("skips the module 1 check when the sorter announced it is clear", async () => {
+    const readIR = vi
+      .fn()
+      .mockResolvedValueOnce([false, false, false])
+      .mockResolvedValue([true, false, false]);
+    const params = feedParams({ readIR, moduleOneIsClear: true });
+
+    const resultPromise = feedCardFromDocumentScanner(params);
+    await vi.runAllTimersAsync();
+
+    expect(parsedReply(await resultPromise)).toEqual({ detected: true });
+    expect(params.feedDocumentScannerCard).toHaveBeenCalledTimes(1);
+  });
+
   it("refuses to feed while a card is already sitting in module 1", async () => {
     const params = feedParams({
       readIR: vi.fn().mockResolvedValue([true, false, false]),

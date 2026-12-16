@@ -66,6 +66,22 @@ export class ScanTiming {
     };
   }
 
+  recordSpanEndingNow(stage: ScanTimingStage, durationMs: number) {
+    if (this.finished) return;
+    if (this.spans.length >= SCAN_TIMING_SPAN_LIMIT) {
+      this.truncated = true;
+      return;
+    }
+    const end = this.now();
+    const start = Math.max(this.startedAt, end - Math.max(0, durationMs));
+    this.spans.push({
+      stage,
+      startMs: this.round(start - this.startedAt),
+      durationMs: this.round(end - start),
+      outcome: "ok",
+    });
+  }
+
   confirmSorted() {
     if (!this.finished)
       this.sortedAtMs = this.round(this.now() - this.startedAt);

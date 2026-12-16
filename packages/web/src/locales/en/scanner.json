@@ -1409,6 +1409,10 @@
   "feederCardSetup": {
     "title": "Card side and orientation",
     "description": "Tell the app which side of the sheet has the card face and how the card comes out of the scanner.",
+    "savesBackPhoto": {
+      "label": "Save a photo of the card back",
+      "description": "Scans both sides of every card. Leave this off to scan only the card face, which is faster."
+    },
     "sheetSide": {
       "label": "Scanned side",
       "options": {

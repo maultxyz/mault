@@ -173,3 +173,19 @@ test("a route waits for a running command instead of failing", async () => {
   assert.equal(((await routed) as Record<string, unknown>).status, "routed");
   assert.equal(sent.length, 1);
 });
+
+test("a route asks firmware to announce module 1 clearing only without a pipelined feed", async () => {
+  const { session, sent } = sessionWith(() => ({
+    status: "routed",
+    module: 2,
+    direction: "left",
+  }));
+  await session.sendRoute(route, { announceModuleOneClear: true });
+  await session.sendRoute(route, { announceModuleOneClear: true, feedNext: true });
+  await session.sendRoute({ binNumber: 1, module: 1, direction: "left" }, { announceModuleOneClear: true });
+  const routes = sent.map((command) => command.route as Record<string, unknown>);
+  assert.equal(routes[0].announceClear, true);
+  assert.equal(routes[1].announceClear, undefined);
+  assert.equal(routes[1].feedNext, true);
+  assert.equal(routes[2].announceClear, undefined);
+});
