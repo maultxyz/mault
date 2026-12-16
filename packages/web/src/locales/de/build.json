@@ -265,13 +265,9 @@
       "optional": {
         "title": "Optional",
         "items": {
-          "webcam": {
-            "part": "Logitech C920 Webcam",
-            "notes": "Das ist die, die ich verwende - jede Webcam funktioniert, solange sich Fokus, Helligkeit usw. manuell einstellen lassen (automatische Anpassung kann Scans verfälschen)"
-          },
           "ankerC200": {
             "part": "Anker PowerConf C200 Webcam",
-            "notes": "Empfohlene Alternative zur C920. Fokus, Helligkeit usw. lassen sich ebenfalls manuell einstellen."
+            "notes": "Jede Webcam funktioniert, solange sich Fokus, Helligkeit usw. manuell einstellen lassen (automatische Anpassung kann Scans verfälschen)"
           },
           "cameraMountScrew": {
             "part": "1/4\"-20 Kamera-Befestigungsschraube",
@@ -628,11 +624,11 @@
             "note": "Diese geben der Rolle Griffigkeit auf der Kartenoberfläche – verteile sie gleichmäßig über die Länge der Rolle."
           },
           "mountRollerHorn": {
-            "text": "Drücke roller servo horn (MG90S) (Platte 3) auf die Welle des Dauerdreh-Zuführservos und sichere es mit der Hornschraube.",
+            "text": "Setze roller servo horn (MG90S) (Platte 3) in das Loch in feeder base (flat). Drücke von der anderen Seite die Welle des Dauerdreh-Zuführservos in das Horn und verschraube beide mit der Hornschraube.",
             "note": "Das Horn ist das kleine Teil, das auf die Servowelle passt. Auf keinem der beiden Rollenteile steht \"servo\"."
           },
           "mountFeederServo": {
-            "text": "Führe das Horn, das jetzt auf dem Servo sitzt, durch das Loch in feeder base (flat) und schiebe dann die roller auf das Horn. Das Horn sitzt in der Rolle, sodass der Servo sie dreht."
+            "text": "Schiebe die roller, das größere Teil, auf das Horn und drücke sie an, bis sie fest sitzt, sodass der Servo sie dreht. Schraube dann den Servo an feeder base (flat)."
           },
           "fitHopperRollerOrings": {
             "text": "Ziehe die 4 Trichter-O-Ringe (9,2 mm Innendurchmesser) auf die hopper idler roller (small) (Platte 3).",
@@ -799,7 +795,7 @@
       "count": "Drucken"
     },
     "partGuide": {
-      "corners": "<name>Ecken</name> (Platte 21): Jede Plattform hat 4. Drucke Ecke A zweimal und Ecke B zweimal. Ecke A kommt an eine Ecke am Sortiererende und, um 180° gedreht, an die gegenüberliegende Ecke am hinteren Ende. Ecke B füllt die anderen beiden.",
+      "corners": "<name>Ecken</name> (Platte 21): Jede Plattform hat 4, von jeder eine. Die beiden Ecken am Sortierer sind die Verbindungsecken: \"sorter join corner, side 1\" auf Seite 1 und \"sorter join corner, side 2\" auf Seite 2. Am hinteren Ende kommt Ecke B auf Seite 1 und Ecke A, um 180° gedreht, auf Seite 2.",
       "endEdges": "<name>Kanten am hinteren Ende</name> (Platte 22, \"far end edge\"): füllen das hintere Ende zwischen den Ecken.",
       "sideEdges": "<name>Seitenkanten</name> (Platte 22, \"side edge\"): füllen beide Seiten zwischen den Ecken. Drehe die Teile auf der zweiten Seite um 180°.",
       "interior": "<name>Innenteile</name> (Platte 22, \"interior\"): füllen alles innerhalb der Kanten, auch die Reihe am Sortiererende zwischen den Ecken, die bündig am Sortierer anliegt.",
@@ -809,6 +805,8 @@
       "shelf": "<name>Deck</name> (Platten 27 und 28, \"scanner deck\"): die oberste Ebene, auf der dein Einzug steht, gleich groß wie die Basis. Ecken und Kanten haben einen Rand, der auf dem Rahmen sitzt: Endkanten an beiden Enden, am Sortiererende um 180° gedreht, Seitenkanten an beiden Seiten und Innenteile in der Mitte. Das Deck hat kein Platinenteil."
     },
     "codes": {
+      "sorterJoinCornerSideOne": "V1",
+      "sorterJoinCornerSideTwo": "V2",
       "cornerA": "A",
       "cornerB": "B",
       "endEdge": "H",

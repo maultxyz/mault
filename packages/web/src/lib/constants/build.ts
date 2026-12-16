@@ -21,6 +21,7 @@ import type {
   FeederType,
   ScannerPlatformBoardKey,
   ScannerPlatformBoardPanel,
+  ScannerPlatformDeckPanelKey,
   ScannerPlatformFramePartKey,
   ScannerPlatformPanelKey,
   ScannerPlatformPartKey,
@@ -252,6 +253,7 @@ export const SCANNER_PLATFORM_PANEL_LENGTH_MM = 78.4;
 export const SCANNER_PLATFORM_PANEL_WIDTH_MM = 98;
 export const SCANNER_PLATFORM_MIN_PANELS_PER_SIDE = 2;
 export const SCANNER_PLATFORM_CORNER_PANELS_PER_PART = 2;
+export const SCANNER_PLATFORM_BASE_CORNER_PANELS_PER_PART = 1;
 export const SCANNER_PLATFORM_ROUNDING_TOLERANCE_MM = 0.001;
 export const SCANNER_PLATFORM_MAX_FEEDER_OVERHANG_PER_SIDE_MM = 6;
 
@@ -278,6 +280,10 @@ export const SCANNER_PLATFORM_PART_CELL_CLASSES: Record<
 > = {
   cornerA: "bg-amber-400/25 text-amber-900 dark:text-amber-200",
   cornerB: "bg-rose-400/25 text-rose-900 dark:text-rose-200",
+  sorterJoinCornerSideOne:
+    "bg-violet-400/25 text-violet-900 dark:text-violet-200",
+  sorterJoinCornerSideTwo:
+    "bg-orange-400/25 text-orange-900 dark:text-orange-200",
   endEdge: "bg-sky-400/25 text-sky-900 dark:text-sky-200",
   sideEdge: "bg-emerald-400/25 text-emerald-900 dark:text-emerald-200",
   interior: "bg-card text-foreground/70",
@@ -296,7 +302,7 @@ export const SCANNER_PLATFORM_PART_GUIDE_KEYS = [
   "shelf",
 ] as const;
 
-export const SCANNER_PLATFORM_PANEL_KEYS: ScannerPlatformPanelKey[] = [
+export const SCANNER_PLATFORM_DECK_PANEL_KEYS: ScannerPlatformDeckPanelKey[] = [
   "cornerA",
   "cornerB",
   "endEdge",
@@ -304,10 +310,24 @@ export const SCANNER_PLATFORM_PANEL_KEYS: ScannerPlatformPanelKey[] = [
   "interior",
 ];
 
+export const SCANNER_PLATFORM_PANEL_KEYS: ScannerPlatformPanelKey[] = [
+  "sorterJoinCornerSideOne",
+  "sorterJoinCornerSideTwo",
+  ...SCANNER_PLATFORM_DECK_PANEL_KEYS,
+];
+
 export const SCANNER_PLATFORM_PANELS: Record<
   ScannerPlatformPanelKey,
   ScannerPlatformPrintedPart
 > = {
+  sorterJoinCornerSideOne: {
+    partName: "scanner base panel - sorter join corner, side 1",
+    plate: 21,
+  },
+  sorterJoinCornerSideTwo: {
+    partName: "scanner base panel - sorter join corner, side 2",
+    plate: 21,
+  },
   cornerA: {
     partName:
       "scanner base panel - corner A (sorter end side 1, far end side 2)",
@@ -324,7 +344,7 @@ export const SCANNER_PLATFORM_PANELS: Record<
 };
 
 export const SCANNER_PLATFORM_SHELF_PANELS: Record<
-  ScannerPlatformPanelKey,
+  ScannerPlatformDeckPanelKey,
   ScannerPlatformPrintedPart
 > = {
   cornerA: { partName: "scanner deck - corner A", plate: 27 },

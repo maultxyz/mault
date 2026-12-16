@@ -93,12 +93,17 @@ export type Esp32MountType = "breakout" | "bare";
 
 export type FeederType = "hopper" | "autoFeeder";
 
-export type ScannerPlatformPanelKey =
+export type ScannerPlatformDeckPanelKey =
   | "cornerA"
   | "cornerB"
   | "endEdge"
   | "sideEdge"
   | "interior";
+
+export type ScannerPlatformPanelKey =
+  | ScannerPlatformDeckPanelKey
+  | "sorterJoinCornerSideOne"
+  | "sorterJoinCornerSideTwo";
 
 export type ScannerPlatformBoardKey = "arduino" | "esp32" | "esp32Breakout" | "pi";
 
