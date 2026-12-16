@@ -8,6 +8,7 @@ import {
   isFirmwareFeatureSupported,
   pulseToDirectionalSpeed,
   pulseToSignedPercent,
+  SERVO_PULSE_CENTER,
   SERVO_PULSE_MAX,
   SERVO_PULSE_MIN,
   signedPercentToPulse,
@@ -23,6 +24,7 @@ import {
   FEEDER_PULSE_DURATION_SLIDER_MAX,
   FEEDER_REVERSE_DURATION_SLIDER_MAX,
   FEEDER_SETTLE_DURATION_SLIDER_MAX,
+  FEEDER_STOP_PULSE_SLIDER_RANGE,
   sliderMax,
 } from "@/lib/constants/calibration";
 import { SPACING } from "@/lib/constants/theme";
@@ -33,10 +35,12 @@ export function FeederPanel({ state, firmwareVersion }: FeederPanelProps) {
   const { t } = useTranslation();
   const [advanced, setAdvanced] = useState(false);
   const values = state.feederValues;
+  const stopPulse = state.feederStopPulse;
+  const center = stopPulse ?? SERVO_PULSE_CENTER;
   const disabled = !state.canCalibrate;
   const ms = (value: number) => t("calibration.msValue", { value });
   const speedLabel = (pulse: number) => {
-    const speed = pulseToDirectionalSpeed(pulse);
+    const speed = pulseToDirectionalSpeed(pulse, center);
     return `${t(`calibration.feeder.${speed.direction}`)} ${speed.magnitude}%`;
   };
   const rollbackSupported = isFirmwareFeatureSupported(firmwareVersion, "feederRollback");
@@ -84,8 +88,8 @@ export function FeederPanel({ state, firmwareVersion }: FeederPanelProps) {
       min={-100}
       max={100}
       disabled={disabled}
-      value={pulseToSignedPercent(values[field])}
-      onValueChange={(value) => state.handleFeederChange(field, signedPercentToPulse(value))}
+      value={pulseToSignedPercent(values[field], center)}
+      onValueChange={(value) => state.handleFeederChange(field, signedPercentToPulse(value, center))}
     >
       {advanced ? (
         <StepperRow
@@ -117,6 +121,39 @@ export function FeederPanel({ state, firmwareVersion }: FeederPanelProps) {
       />
       <Surface style={{ gap: SPACING.xl }}>
         {speed("speed", "calibration.feeder.speedLabel", t("calibration.feeder.speedTooltip"))}
+        <SliderField
+          label={t("calibration.feeder.stopPulseLabel")}
+          description={t("calibration.feeder.stopPulseDescription")}
+          valueLabel={
+            stopPulse === null ? t("calibration.feeder.stopPulseDefault", { pulse: SERVO_PULSE_CENTER }) : String(stopPulse)
+          }
+          accessibilityLabel={t("calibration.feeder.stopPulseLabel")}
+          min={SERVO_PULSE_CENTER - FEEDER_STOP_PULSE_SLIDER_RANGE}
+          max={SERVO_PULSE_CENTER + FEEDER_STOP_PULSE_SLIDER_RANGE}
+          disabled={disabled}
+          value={center}
+          onValueChange={state.handleFeederStopPulseChange}
+        >
+          <StepperRow
+            value={center}
+            min={SERVO_PULSE_MIN}
+            max={SERVO_PULSE_MAX}
+            bigStep={10}
+            smallStep={1}
+            disabled={disabled}
+            valueLabel={String(center)}
+            onChange={state.handleFeederStopPulseChange}
+          />
+          {stopPulse !== null ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              label={t("calibration.feeder.resetStopPulse")}
+              disabled={disabled}
+              onPress={state.handleResetFeederStopPulse}
+            />
+          ) : null}
+        </SliderField>
         {timing("duration", "calibration.feeder.timeoutLabel", 10, FEEDER_DURATION_SLIDER_MAX, ms(values.duration))}
         <SliderField
           label={t("calibration.feeder.feedRetryCountLabel")}

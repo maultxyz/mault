@@ -11,8 +11,19 @@ import {
   type ReactNode,
 } from "react";
 import {
+  adoptedModuleNumbers,
+  adoptStoredModules,
+  type CalibrationConflict,
+  type CalibrationDifference,
+  type CalibrationSource,
   CHANNEL_OFFSET,
   type CommLogEntry,
+  type DeviceCalibration,
+  diffCalibration,
+  differencesTouchFeeder,
+  isStoredCalibrationInSync,
+  readStoredCalibration,
+  type StoredCalibration,
   DEFAULT_CHANNEL_LAYOUT,
   DEVICE_LEASE_HEARTBEAT_MS,
   JAM_CLEAR_DEVICE_TIMEOUT_MS,
@@ -55,7 +66,13 @@ import {
   releaseDeviceLease,
   resolveDevice,
 } from "@/features/devices/api/devices";
-import { saveDevice } from "@/features/calibration/api/calibration-configs";
+import {
+  feederConfigQueryOptions,
+  moduleConfigsQueryOptions,
+  saveDevice,
+  saveFeederConfig,
+  saveModuleConfig,
+} from "@/features/calibration/api/calibration-configs";
 import { State } from "react-native-ble-plx";
 import { ensureBlePermissions } from "@/features/sorter/lib/ble-permissions";
 import { BleTransport, getBleManager, settledBleState } from "@/features/sorter/lib/ble-transport";
@@ -86,6 +103,8 @@ import type {
   SorterNotice,
   SorterPhase,
   SorterStatusReply,
+  StoredCalibrationOutcome,
+  SyncCalibrationOptions,
   TestOutcome,
 } from "@/lib/interfaces/sorter";
 import { readKv, readKvJson, writeKv, writeKvJson } from "@/lib/storage/kv";
@@ -124,6 +143,9 @@ export function SorterProvider({ children }: { children: ReactNode }) {
   const [clearingSensor, setClearingSensor] = useState(false);
   const [resettingEmergencyStop, setResettingEmergencyStop] = useState(false);
   const [discovered, setDiscovered] = useState<DiscoveredSorter[]>([]);
+  const [calibrationConflict, setCalibrationConflict] = useState<CalibrationConflict | null>(null);
+  const [storedCalibrationOutcome, setStoredCalibrationOutcome] = useState<StoredCalibrationOutcome | null>(null);
+  const resolveCalibrationConflictRef = useRef<((source: CalibrationSource | null) => void) | null>(null);
   const [storedRecentSorters, setStoredRecentSorters] = useState<RecentSorter[]>([]);
   const { data: orgDevices } = useQuery(devicesQueryOptions(orgId));
   const advertisedNameRef = useRef<string | null>(null);
@@ -169,6 +191,9 @@ export function SorterProvider({ children }: { children: ReactNode }) {
     uptimeRef.current = null;
     versionRef.current = null;
     advertisedNameRef.current = null;
+    resolveCalibrationConflictRef.current?.(null);
+    resolveCalibrationConflictRef.current = null;
+    setCalibrationConflict(null);
     setDevice(null);
     setFirmwareVersion(null);
     setBoard(null);
@@ -258,21 +283,89 @@ export function SorterProvider({ children }: { children: ReactNode }) {
     return null;
   }, []);
 
-  const syncCalibration = useCallback(async (target: Device, version: string | null) => {
-    const channelOffset = CHANNEL_OFFSET[target.channelLayout ?? DEFAULT_CHANNEL_LAYOUT];
-    await link.sendParsed({ setChannelOffset: channelOffset });
-    const [modules, feeder] = await Promise.all([
-      fetchModuleConfigs(target.guid),
-      fetchFeederConfig(target.guid),
-    ]);
-    for (const config of modules) {
-      await link.sendParsed({ setConfig: { module: config.moduleNumber, ...config.calibration } });
-    }
-    await link.sendParsed({ setFeederConfig: feeder });
-    if (isFirmwareFeatureSupported(version, "storedCalibration")) {
-      await link.sendParsed({ storeConfig: true }, STORE_CONFIG_TIMEOUT_MS);
-    }
+  const fetchSavedCalibration = useCallback(async (deviceGuid: string): Promise<DeviceCalibration> => {
+    const [modules, feeder] = await Promise.all([fetchModuleConfigs(deviceGuid), fetchFeederConfig(deviceGuid)]);
+    return { modules, feeder };
   }, []);
+
+  const askForCalibrationSource = useCallback(
+    (next: CalibrationConflict) =>
+      new Promise<CalibrationSource | null>((resolve) => {
+        resolveCalibrationConflictRef.current = resolve;
+        setCalibrationConflict(next);
+      }),
+    [],
+  );
+
+  const resolveCalibrationConflict = useCallback((source: CalibrationSource) => {
+    const resolve = resolveCalibrationConflictRef.current;
+    resolveCalibrationConflictRef.current = null;
+    setCalibrationConflict(null);
+    resolve?.(source);
+  }, []);
+
+  const adoptStoredCalibration = useCallback(
+    async (
+      target: Device,
+      app: DeviceCalibration,
+      stored: StoredCalibration,
+      differences: CalibrationDifference[],
+    ): Promise<DeviceCalibration> => {
+      const moduleNumbers = adoptedModuleNumbers(differences);
+      const feederChanged = differencesTouchFeeder(differences);
+      const adopted: DeviceCalibration = {
+        modules: adoptStoredModules(app.modules, stored, moduleNumbers),
+        feeder: feederChanged ? { ...app.feeder, ...stored.feeder } : app.feeder,
+      };
+      try {
+        for (const config of adopted.modules) {
+          if (!moduleNumbers.includes(config.moduleNumber)) continue;
+          await saveModuleConfig(target.guid, config.moduleNumber, config.calibration);
+        }
+        if (feederChanged) await saveFeederConfig(target.guid, adopted.feeder);
+      } catch {
+        setStoredCalibrationOutcome("adoptFailed");
+        return fetchSavedCalibration(target.guid);
+      }
+      queryClient.setQueryData(moduleConfigsQueryOptions(target.guid).queryKey, adopted.modules);
+      queryClient.setQueryData(feederConfigQueryOptions(target.guid).queryKey, adopted.feeder);
+      setStoredCalibrationOutcome("adopted");
+      return adopted;
+    },
+    [fetchSavedCalibration, queryClient],
+  );
+
+  const syncCalibration = useCallback(
+    async (target: Device, version: string | null, { checkStoredCalibration }: SyncCalibrationOptions) => {
+      const channelOffset = CHANNEL_OFFSET[target.channelLayout ?? DEFAULT_CHANNEL_LAYOUT];
+      let calibration = await fetchSavedCalibration(target.guid);
+      let storesCalibration = isFirmwareFeatureSupported(version, "storedCalibration");
+      if (checkStoredCalibration) {
+        const stored = await readStoredCalibration((command) => link.sendParsed(command), target.moduleCount);
+        storesCalibration = stored.status !== "unsupported";
+        if (stored.status === "stored") {
+          const differences = diffCalibration(calibration, stored.calibration, target.moduleCount);
+          if (isStoredCalibrationInSync(differences, stored.calibration, channelOffset)) return;
+          if (differences.length > 0) {
+            const source = await askForCalibrationSource({ deviceName: target.name, differences });
+            if (source === null) return;
+            if (source === "device") {
+              calibration = await adoptStoredCalibration(target, calibration, stored.calibration, differences);
+            }
+          }
+        }
+      }
+      await link.sendParsed({ setChannelOffset: channelOffset });
+      for (const config of calibration.modules) {
+        await link.sendParsed({ setConfig: { module: config.moduleNumber, ...config.calibration } });
+      }
+      await link.sendParsed({ setFeederConfig: calibration.feeder });
+      if (storesCalibration) {
+        await link.sendParsed({ storeConfig: true }, STORE_CONFIG_TIMEOUT_MS);
+      }
+    },
+    [adoptStoredCalibration, askForCalibrationSource, fetchSavedCalibration],
+  );
 
   const runSelfTest = useCallback(async (): Promise<boolean> => {
     setSensorNote(null);
@@ -413,7 +506,7 @@ export function SorterProvider({ children }: { children: ReactNode }) {
         };
 
         setPhase("syncing");
-        await syncCalibration(bound, status.version ?? null);
+        await syncCalibration(bound, status.version ?? null, { checkStoredCalibration: true });
         if (stale()) return;
         if (!bound.setupCompletedAt) {
           fail({ code: "setup-incomplete" });
@@ -522,7 +615,7 @@ export function SorterProvider({ children }: { children: ReactNode }) {
       setError(null);
       setPhase("syncing");
       try {
-        await syncCalibration(bound, versionRef.current);
+        await syncCalibration(bound, versionRef.current, { checkStoredCalibration: true });
         if (stale()) return;
         if (bound.testOnConnect) {
           await runSelfTest();
@@ -607,10 +700,9 @@ export function SorterProvider({ children }: { children: ReactNode }) {
     const reply = await link.sendParsed({ clearDevice: true }, JAM_CLEAR_DEVICE_TIMEOUT_MS);
     return !!reply && !reply.error;
   }, []);
-  const completeSetup = useCallback(async (): Promise<boolean> => {
+  const markSetupComplete = useCallback(async (): Promise<boolean> => {
     const bound = deviceRef.current;
-    if (!bound || !link.transport) return false;
-    if (!(await runSelfTest())) return false;
+    if (!bound) return false;
     try {
       const saved = await saveDevice(bound.guid, { setupCompleted: true });
       if (deviceRef.current?.guid === saved.guid) {
@@ -622,7 +714,7 @@ export function SorterProvider({ children }: { children: ReactNode }) {
     } catch {
       return false;
     }
-  }, [queryClient, runSelfTest]);
+  }, [queryClient]);
   const sendCommand = useCallback((command: object) => {
     void link.sendCommand(command);
   }, []);
@@ -635,7 +727,7 @@ export function SorterProvider({ children }: { children: ReactNode }) {
   const applySavedCalibration = useCallback(async () => {
     const bound = deviceRef.current;
     if (!bound || !link.transport) return;
-    await syncCalibration(bound, versionRef.current);
+    await syncCalibration(bound, versionRef.current, { checkStoredCalibration: false });
   }, [syncCalibration]);
   const subscribe = useCallback<SorterContextValue["subscribe"]>(
     (listener) => link.subscribe(listener),
@@ -643,6 +735,7 @@ export function SorterProvider({ children }: { children: ReactNode }) {
   );
 
   const dismissNotice = useCallback(() => setNotice(null), []);
+  const dismissStoredCalibrationOutcome = useCallback(() => setStoredCalibrationOutcome(null), []);
 
   const dropBlockedCard = useCallback(async () => {
     if (clearingSensor) return;
@@ -765,10 +858,14 @@ export function SorterProvider({ children }: { children: ReactNode }) {
       sendEmergencyStop,
       clearDevice,
       dropCard,
-      completeSetup,
+      markSetupComplete,
       retractCard,
       sendCommand,
       applySavedCalibration,
+      calibrationConflict,
+      resolveCalibrationConflict,
+      storedCalibrationOutcome,
+      dismissStoredCalibrationOutcome,
       updateDevice,
       subscribe,
       canControlLeds,
@@ -809,10 +906,14 @@ export function SorterProvider({ children }: { children: ReactNode }) {
       sendEmergencyStop,
       clearDevice,
       dropCard,
-      completeSetup,
+      markSetupComplete,
       retractCard,
       sendCommand,
       applySavedCalibration,
+      calibrationConflict,
+      resolveCalibrationConflict,
+      storedCalibrationOutcome,
+      dismissStoredCalibrationOutcome,
       updateDevice,
       subscribe,
       isReady,

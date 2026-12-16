@@ -45,6 +45,15 @@ export default function CalibrationHubScreen() {
           />
         ))}
       </ListGroup>
+      <ListGroup>
+        <ListRow
+          icon="selfTest"
+          title={t("calibration.setupWizard.entryTitle")}
+          subtitle={t("calibration.setupWizard.entrySubtitle")}
+          disabled={!sorter.isConnected}
+          onPress={() => router.push("/sorter-setup")}
+        />
+      </ListGroup>
     </Screen>
   );
 }

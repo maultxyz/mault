@@ -73,17 +73,6 @@ export default function SorterScreen() {
     void sorter.sendEmergencyStop();
   };
   const needsSetup = connected && !!sorter.device && !sorter.device.setupCompletedAt;
-  const [isCompletingSetup, setIsCompletingSetup] = useState(false);
-  const [setupCompletionFailed, setSetupCompletionFailed] = useState(false);
-  const completeSetup = async () => {
-    setIsCompletingSetup(true);
-    setSetupCompletionFailed(false);
-    try {
-      setSetupCompletionFailed(!(await sorter.completeSetup()));
-    } finally {
-      setIsCompletingSetup(false);
-    }
-  };
   const [runningManualCommand, setRunningManualCommand] = useState<ManualSorterCommand | null>(null);
   const runManualCommand = async (command: ManualSorterCommand) => {
     setRunningManualCommand(command);
@@ -156,16 +145,15 @@ export default function SorterScreen() {
         <Callout
           tone="warning"
           title={t("sorter.setup.title")}
-          description={setupCompletionFailed ? t("sorter.setup.failed") : t("sorter.setup.description")}
+          description={t("sorter.setup.description")}
           action={
             <Button
               size="sm"
               variant="secondary"
-              icon="check"
-              label={t("sorter.setup.finish")}
-              loading={isCompletingSetup}
+              icon="adjust"
+              label={t("sorter.setup.start")}
               disabled={busy}
-              onPress={() => void completeSetup()}
+              onPress={() => router.push("/sorter-setup")}
             />
           }
         />

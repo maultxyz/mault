@@ -8,7 +8,14 @@ import type {
   SerialRequestResult,
   SerialResetReason,
 } from "@magic-vault/shared";
-import type { Device, RecentSorter, SorterLedFlash, SorterLedState } from "@magic-vault/shared";
+import type {
+  CalibrationConflict,
+  CalibrationSource,
+  Device,
+  RecentSorter,
+  SorterLedFlash,
+  SorterLedState,
+} from "@magic-vault/shared";
 
 export interface ByteTransport {
   readonly id: string;
@@ -88,6 +95,12 @@ export interface SorterStatusReply {
   wifi?: string;
 }
 
+export type StoredCalibrationOutcome = "adopted" | "adoptFailed";
+
+export interface SyncCalibrationOptions {
+  checkStoredCalibration: boolean;
+}
+
 export interface SorterContextValue {
   phase: SorterPhase;
   error: SorterError | null;
@@ -123,10 +136,14 @@ export interface SorterContextValue {
   sendEmergencyStop: () => Promise<boolean>;
   clearDevice: () => Promise<void>;
   dropCard: () => Promise<boolean>;
-  completeSetup: () => Promise<boolean>;
+  markSetupComplete: () => Promise<boolean>;
   retractCard: () => Promise<RetractCardOutcome>;
   sendCommand: (command: object) => void;
   applySavedCalibration: () => Promise<void>;
+  calibrationConflict: CalibrationConflict | null;
+  resolveCalibrationConflict: (source: CalibrationSource) => void;
+  storedCalibrationOutcome: StoredCalibrationOutcome | null;
+  dismissStoredCalibrationOutcome: () => void;
   updateDevice: (device: Device) => void;
   subscribe: (listener: SerialMessageListener) => () => void;
   canControlLeds: boolean;

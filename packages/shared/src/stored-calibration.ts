@@ -1,19 +1,21 @@
+import { DEFAULT_CALIBRATION } from "./constants/module-configs.constant";
 import {
   FEEDER_CALIBRATION_FIELDS,
   SERVO_CALIBRATION_FIELDS,
   STORED_SERVO_CALIBRATION_OPTIONAL_FIELDS,
-} from "@/lib/constants/calibration";
+} from "./constants/stored-calibration.constant";
+import type {
+  FeederCalibration,
+  ModuleConfig,
+  ServoCalibration,
+} from "./interfaces/module-configs.interface";
 import type {
   CalibrationDifference,
   DeviceCalibration,
   StoredCalibration,
-} from "@/lib/interfaces/calibration";
-import {
-  DEFAULT_CALIBRATION,
-  type FeederCalibration,
-  type ModuleConfig,
-  type ServoCalibration,
-} from "@magic-vault/shared";
+  StoredCalibrationRead,
+  StoredCalibrationRequest,
+} from "./interfaces/stored-calibration.interface";
 
 function pickNumbers<K extends string>(
   source: unknown,
@@ -47,6 +49,35 @@ export function parseStoredFeeder(reply: unknown): FeederCalibration | null {
     (reply as Record<string, unknown>).feeder,
     FEEDER_CALIBRATION_FIELDS,
   );
+}
+
+export async function readStoredCalibration(
+  request: StoredCalibrationRequest,
+  moduleCount: number,
+): Promise<StoredCalibrationRead> {
+  const summary = await request({ getStoredConfig: true });
+  if (typeof summary?.stored !== "boolean") return { status: "unsupported" };
+  if (!summary.stored) return { status: "empty" };
+  const storedCount = Math.min(moduleCount, Number(summary.modules) || 0);
+  const modules: ModuleConfig[] = [];
+  for (let moduleNumber = 1; moduleNumber <= storedCount; moduleNumber++) {
+    const calibration = parseStoredModule(
+      await request({ getStoredConfig: moduleNumber }),
+    );
+    if (!calibration) return { status: "empty" };
+    modules.push({ moduleNumber, calibration });
+  }
+  const feeder = parseStoredFeeder(await request({ getStoredConfig: "feeder" }));
+  if (!feeder) return { status: "empty" };
+  return {
+    status: "stored",
+    calibration: {
+      channelOffset: Number(summary.channelOffset),
+      dirty: summary.dirty === true,
+      modules,
+      feeder,
+    },
+  };
 }
 
 function moduleCalibration(
@@ -89,6 +120,18 @@ export function diffCalibration(
   return differences;
 }
 
+export function isStoredCalibrationInSync(
+  differences: CalibrationDifference[],
+  stored: StoredCalibration,
+  channelOffset: number,
+): boolean {
+  return (
+    differences.length === 0 &&
+    !stored.dirty &&
+    stored.channelOffset === channelOffset
+  );
+}
+
 export function mergeCalibrationChanges(
   base: Partial<DeviceCalibration>,
   next: Partial<DeviceCalibration>,
@@ -126,6 +169,24 @@ export function adoptStoredModules(
     (c) => !adopted.some((a) => a.moduleNumber === c.moduleNumber),
   );
   return [...kept, ...adopted].sort((a, b) => a.moduleNumber - b.moduleNumber);
+}
+
+export function adoptedModuleNumbers(
+  differences: CalibrationDifference[],
+): number[] {
+  return [
+    ...new Set(
+      differences.flatMap((d) =>
+        d.moduleNumber === null ? [] : [d.moduleNumber],
+      ),
+    ),
+  ];
+}
+
+export function differencesTouchFeeder(
+  differences: CalibrationDifference[],
+): boolean {
+  return differences.some((d) => d.moduleNumber === null);
 }
 
 export function groupDifferences(

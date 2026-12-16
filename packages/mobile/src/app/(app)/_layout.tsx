@@ -5,6 +5,7 @@ import { AppTopBar } from "@/components/app-top-bar";
 import { GradientBurst } from "@/components/ui/gradient-burst";
 import { OrgAccessLocked } from "@/features/org/components/org-access-locked";
 import { ScanGiftRevealAnnouncer } from "@/features/scanner/components/scan-gift-reveal-announcer";
+import { StoredCalibrationPrompt } from "@/features/sorter/components/stored-calibration-prompt";
 import { useConnectivityAnnouncements } from "@/hooks/use-connectivity-announcements";
 import { useActiveOrgId } from "@/hooks/use-org";
 import { useShellPanelStyle } from "@/hooks/use-shell-panel-style";
@@ -88,6 +89,8 @@ export default function AppLayout() {
           <Stack.Screen name="preset-description" options={sheetOptions} />
           <Stack.Screen name="sorter-name" options={sheetOptions} />
           <Stack.Screen name="sorter-wifi" options={sheetOptions} />
+          <Stack.Screen name="sorter-calibration-conflict" options={{ ...sheetOptions, gestureEnabled: false }} />
+          <Stack.Screen name="sorter-setup" options={{ gestureEnabled: false }} />
           <Stack.Screen name="share-link" options={sheetOptions} />
           <Stack.Screen name="trade-links" options={sheetOptions} />
           <Stack.Screen name="settings/invite-member" options={sheetOptions} />
@@ -145,6 +148,7 @@ export default function AppLayout() {
         </Stack>
       </View>
       <ScanGiftRevealAnnouncer />
+      <StoredCalibrationPrompt />
     </View>
   );
 }

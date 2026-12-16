@@ -32,6 +32,99 @@ export interface SetupServoPosition {
   servo: ServoName;
   position: string;
   calKey: keyof ServoCalibration;
+  restKey: keyof ServoCalibration;
+}
+
+export type SetupWizardStep =
+  | { kind: "intro" }
+  | { kind: "moduleCount" }
+  | { kind: "servo"; module: number; position: SetupServoPosition }
+  | { kind: "moduleDelays"; module: number }
+  | { kind: "irSensors" }
+  | { kind: "feederStop" }
+  | { kind: "feeder" }
+  | { kind: "test" };
+
+export type SetupIntroPart = "feeder" | "module" | ServoName;
+
+export interface SetupIntroPartConfig {
+  key: SetupIntroPart;
+  icon: IconName;
+}
+
+export interface SetupIrReading {
+  modules: boolean[];
+  hopper: boolean;
+}
+
+export interface SetupIrSeen {
+  modules: Set<number>;
+  hopper: boolean;
+}
+
+export interface SetupIrSensor {
+  key: string;
+  label: string;
+  hint: string;
+  present: boolean;
+  seen: boolean;
+}
+
+export type SetupTestState = "idle" | "running" | "passed" | "failed";
+
+export interface SetupFeederSpeedAnchor {
+  center: number;
+  speed: number;
+}
+
+export interface SetupWizardState {
+  steps: SetupWizardStep[];
+  step: SetupWizardStep;
+  stepIndex: number;
+  isLast: boolean;
+  isAdvancing: boolean;
+  advanceFailed: boolean;
+  layout: LayoutDraft;
+  detection: DetectModuleCountState;
+  calibrationFor: (module: number) => ServoCalibration;
+  feederStopPulse: number;
+  feederSpeed: number;
+  irReading: SetupIrReading | null;
+  irSeen: SetupIrSeen;
+  pushTestingModule: number | null;
+  testState: SetupTestState;
+  isFinishing: boolean;
+  finishFailed: boolean;
+  setServoValue: (value: number) => void;
+  setDelay: (module: number, field: ModuleDelayField, value: number) => void;
+  pushTest: (module: number, direction: "left" | "right") => Promise<void>;
+  setFeederStopPulse: (pulse: number) => void;
+  setFeederSpeedPercent: (signedPercent: number) => void;
+  runTest: () => Promise<void>;
+  next: () => Promise<void>;
+  back: () => void;
+  finish: () => Promise<boolean>;
+  skip: () => Promise<boolean>;
+}
+
+export interface SetupServoStepProps {
+  wizard: SetupWizardState;
+  module: number;
+  position: SetupServoPosition;
+}
+
+export interface SetupWizardStepProps {
+  wizard: SetupWizardState;
+}
+
+export interface SetupModuleStepProps {
+  wizard: SetupWizardState;
+  module: number;
+}
+
+export interface SetupStepHeadingProps {
+  title: string;
+  body?: string;
 }
 
 export interface CalibrationState {
@@ -49,6 +142,7 @@ export interface CalibrationState {
   isTesting: boolean;
   isUnconfigured: boolean;
   feederValues: FeederCalibration;
+  feederStopPulse: number | null;
   isDirty: boolean;
   isSaving: boolean;
   saveError: boolean;
@@ -58,6 +152,8 @@ export interface CalibrationState {
   handlePushTest: (module: number, direction: "left" | "right") => Promise<void>;
   handleModuleDelayChange: (module: number, field: ModuleDelayField, value: number) => void;
   handleFeederChange: (field: keyof FeederCalibration, value: number) => void;
+  handleFeederStopPulseChange: (value: number) => void;
+  handleResetFeederStopPulse: () => void;
   handleTest: () => Promise<void>;
   handleFeed: () => Promise<void>;
   handleDropCard: () => void;
@@ -65,6 +161,12 @@ export interface CalibrationState {
   handleResetServosToDefaults: () => void;
   save: () => Promise<void>;
   discard: () => void;
+}
+
+export interface FeederSpeedAnchor {
+  center: number;
+  speed: number;
+  reverseSpeed: number;
 }
 
 export interface ServoControlProps {

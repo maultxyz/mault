@@ -796,9 +796,8 @@
     },
     "setup": {
       "title": "Schließe die Einrichtung dieses Sortierers ab",
-      "description": "Kalibriere zuerst die Servos unter Kalibrierung. Tippe dann auf Einrichtung abschließen: Der Sortierer führt einen Selbsttest aus und ist nach bestandenem Test bereit zum Scannen.",
-      "failed": "Die Einrichtung wurde nicht abgeschlossen. Prüfe, ob der Selbsttest besteht und du online bist, und versuch es noch einmal.",
-      "finish": "Einrichtung abschließen"
+      "description": "Kalibriere diesen Sortierer mit dem Einrichtungsassistenten. Am Ende führt er einen Selbsttest aus und ist nach bestandenem Test bereit zum Scannen.",
+      "start": "Sortierer einrichten"
     },
     "runSelfTest": "Selbsttest ausführen",
     "startScanning": "Scannen starten",
@@ -2451,7 +2450,11 @@
       "reverseDurationLabel": "Nach dem Einzug zurückrollen (ms)",
       "reverseDurationDescription": "Sobald eine Karte Modul 1 erreicht, dreht die Rolle so lange rückwärts, damit die nächste Karte im Magazin zurückgezogen wird, statt nachzurutschen und doppelt eingezogen zu werden. 0 schaltet es aus.",
       "reverseSpeedLabel": "Rückrollgeschwindigkeit",
-      "off": "Aus"
+      "off": "Aus",
+      "stopPulseLabel": "Haltepunkt",
+      "stopPulseDescription": "Der Impuls, bei dem dieser Zuführmotor stillsteht. Er unterscheidet sich etwas von Servo zu Servo. Stelle ihn so ein, dass sich die Zuführung bei der kurzen Vorschau nicht mehr bewegt; die Geschwindigkeitsprozente werden dann von hier aus gemessen.",
+      "stopPulseDefault": "Standard ({{pulse}})",
+      "resetStopPulse": "Haltepunkt zurücksetzen"
     },
     "feederTest": {
       "heading": "Zuführungstest",
@@ -2706,6 +2709,184 @@
       },
       "timings": "Typisch {{typical}} ms, erster Durchlauf {{first}} ms",
       "finished": "Benchmark abgeschlossen"
+    },
+    "storedCalibration": {
+      "title": "Kalibrierung weicht vom Sortierer ab",
+      "description": "Auf {{name}} ist eine Kalibrierung gespeichert, die nicht mit der in der App gespeicherten übereinstimmt. Wähle, welche du behalten möchtest.",
+      "setting": "Einstellung",
+      "app": "App",
+      "sorter": "Sortierer",
+      "module": "Modul {{module}}",
+      "feeder": "Zuführung",
+      "hint": "Mit der Kalibrierung der App wird die des Sortierers überschrieben. Mit der des Sortierers werden seine Werte in der App gespeichert.",
+      "useSorter": "Vom Sortierer",
+      "useApp": "Aus der App",
+      "rowLabel": "{{setting}}: App {{app}}, Sortierer {{sorter}}",
+      "fields": {
+        "bottomClosed": "Boden geschlossen",
+        "bottomOpen": "Boden offen",
+        "paddleClosed": "Klappen geschlossen",
+        "paddleOpen": "Klappen offen",
+        "pusherLeft": "Schieber links",
+        "pusherNeutral": "Schieber neutral",
+        "pusherRight": "Schieber rechts",
+        "pusherHoldDuration": "Haltezeit Schieber (ms)",
+        "paddleCloseDelay": "Schließverzögerung Klappen (ms)",
+        "paddleOpenDelay": "Öffnungsverzögerung Klappen (ms)",
+        "speed": "Geschwindigkeit",
+        "duration": "Zeitlimit (ms)",
+        "pulseDuration": "Impuls (ms)",
+        "pauseDuration": "Pause (ms)",
+        "settleDuration": "Verzögerung letzte Erkennung (ms)",
+        "reverseSpeed": "Rücklaufgeschwindigkeit",
+        "reverseDuration": "Rücklaufzeit (ms)"
+      },
+      "toasts": {
+        "adopted": "Kalibrierung des Sortierers in der App gespeichert",
+        "adoptFailed": "Kalibrierung des Sortierers konnte nicht gespeichert werden, die der App wird verwendet"
+      }
+    },
+    "setupWizard": {
+      "completeFailed": "Der Abschluss der Einrichtung konnte nicht gespeichert werden. Versuche es noch einmal.",
+      "title": "Sortierer einrichten",
+      "stepCounter": "Schritt {{current}} von {{total}}",
+      "skip": "Einrichtung überspringen",
+      "back": "Zurück",
+      "next": "Weiter",
+      "finish": "Fertig",
+      "percent": "{{value}} %",
+      "positionLabel": "Position",
+      "intro": {
+        "heading": "Lass uns diesen Sortierer kalibrieren",
+        "body": "Jeder Servo hält an einer leicht anderen Stelle, deshalb muss jede Position einmal eingestellt werden, bevor dieser Sortierer laufen kann. Hier gehst du sie nacheinander durch. Jeder Schieberegler bewegt den echten Servo, während du ziehst, also behalte den Sortierer beim Einstellen im Blick.",
+        "parts": {
+          "feeder": {
+            "name": "Zuführung",
+            "desc": "Die Rolle unter dem Trichter, die jeweils eine Karte in Modul 1 zieht."
+          },
+          "module": {
+            "name": "Module",
+            "desc": "Die gestapelten Sortierstufen. Jedes fängt die Karte auf und schiebt sie in eines seiner zwei Fächer oder lässt sie ins Modul darunter fallen."
+          },
+          "bottom": {
+            "name": "Bodenklappe",
+            "desc": "Die Klappe am Boden jedes Moduls. Geschlossen hält sie die Karte, offen lässt sie sie ins nächste Modul fallen."
+          },
+          "paddle": {
+            "name": "Paddel",
+            "desc": "Die seitlichen Tore. Sie halten die Karte und öffnen sich, damit sie hinausgeschoben werden kann."
+          },
+          "pusher": {
+            "name": "Schieber",
+            "desc": "Der Arm, der die Karte seitlich in ein Fach schiebt."
+          }
+        },
+        "skipNote": "Du kannst das überspringen und später unter Kalibrierung kalibrieren."
+      },
+      "moduleCount": {
+        "heading": "Wie viele Module hat dieser Sortierer?",
+        "body": "Zähle die gestapelten Sortiermodule, ohne die Zuführung. Jedes Modul bringt zwei Fächer."
+      },
+      "servos": {
+        "bottom": "Die Bodenklappe ist der Boden des Moduls. Sie hält die Karte, während das Modul entscheidet, wohin sie geht.",
+        "paddle": "Die Paddel sind die seitlichen Tore. Sie halten die Karte, bis sie in ein Fach geschoben wird.",
+        "pusher": "Der Schieber ist der Arm, der die Karte seitlich aus dem Modul in eines seiner zwei Fächer schiebt."
+      },
+      "positions": {
+        "bottomClosed": {
+          "title": "Bodenklappe: geschlossen",
+          "body": "Ziehe, bis die Bodenklappe den Boden des Moduls verschließt, sodass eine aufliegende Karte nicht durchfallen kann. Sie muss nicht ganz waagerecht sein. Hör auf, sobald sie zu ist; weiter drücken belastet den Servo."
+        },
+        "bottomOpen": {
+          "title": "Bodenklappe: offen",
+          "body": "Ziehe, bis die Bodenklappe ganz aufschwingt und eine Karte sauber ins Modul darunter fallen würde. Hör dort auf, wo sie sich nicht mehr bewegt."
+        },
+        "paddleClosed": {
+          "title": "Paddel: geschlossen",
+          "body": "Ziehe, bis die Paddel zugehen und eine Karte festhalten, ohne sie einzuklemmen."
+        },
+        "paddleOpen": {
+          "title": "Paddel: offen",
+          "body": "Ziehe, bis die Paddel weit genug offen sind, damit eine Karte seitlich hinausgleiten kann."
+        },
+        "pusherNeutral": {
+          "title": "Schieber: neutral",
+          "body": "Ziehe, bis der Arm mittig und außerhalb des Kartenwegs steht, sodass Karten gerade an ihm vorbeifallen."
+        },
+        "pusherLeft": {
+          "title": "Schieber: links",
+          "body": "Ziehe, bis der Arm zur Innenwand des Moduls schwingt und eine Karte, von vorne gesehen, rechts hinausschiebt. Stoppe, bevor der Arm die Wand berührt, etwa {{min}}-{{max}}% von neutral entfernt. Der Schieber muss die Wand nicht treffen, um die Karte hinauszuschleudern, und Druck dagegen belastet den Servo."
+        },
+        "pusherRight": {
+          "title": "Schieber: rechts",
+          "body": "Jetzt in die andere Richtung: Ziehe, bis der Arm zur Innenwand auf der anderen Seite schwingt und eine Karte, von vorne gesehen, links hinausschiebt. Stoppe auch hier, bevor er die Wand berührt, etwa {{min}}-{{max}}% von neutral entfernt."
+        }
+      },
+      "irSensors": {
+        "heading": "Sensoren prüfen",
+        "body": "Jedes Modul hat am Tor einen Infrarotsensor, der erkennt, wenn eine Karte ankommt, und ein weiterer im Trichter erkennt, ob Karten warten. Halte nacheinander eine Karte vor jeden Sensor und beobachte, wie seine Zeile aufleuchtet. Jeder Sensor bekommt einen Haken, sobald er eine Karte erkannt hat.",
+        "moduleSensor": "Tor von Modul {{module}}",
+        "moduleHint": "Halte eine Karte dorthin, wo die Karte in diesem Modul liegt.",
+        "hopperSensor": "Trichter",
+        "hopperHint": "Lege ein paar Karten in den Trichter.",
+        "present": "Karte",
+        "clear": "Frei",
+        "verified": "Sensor geprüft",
+        "waiting": "Warte auf den ersten Messwert vom Sortierer…",
+        "footnote": "Ein Sensor, der nie aufleuchtet, ist meist nicht eingesteckt, am falschen Pin angeschlossen oder zeigt nicht auf den Kartenweg. Du kannst weitermachen und das später beheben. Leuchtet ein Sensor auf, obwohl nichts vor ihm ist, oder erkennt er eine Karte nur direkt davor, drehe an der Schraube in seinem blauen Gehäuse (dem Potentiometer), bis er eine Karte in 2,5 cm Entfernung erkennt."
+      },
+      "feederStop": {
+        "heading": "Haltepunkt der Zuführung",
+        "body": "Jeder Zuführmotor hat einen etwas anderen Punkt, an dem er stillsteht. Bei jeder Änderung läuft die Rolle kurz mit 0 % Geschwindigkeit, am richtigen Haltepunkt bewegt sie sich also gar nicht.",
+        "pulseLabel": "Halteimpuls",
+        "hint": "Mit den Tasten gehst du jeweils einen Impuls weiter.",
+        "guide": {
+          "zero": "Beobachte die Rolle nach jeder Änderung. Dieser Schritt lässt sie immer mit 0 % Geschwindigkeit laufen.",
+          "stops": "Verschiebe den Haltepunkt, bis die Rolle stillsteht. Merke dir diesen Wert, zum Beispiel 330.",
+          "starts": "Mach in dieselbe Richtung weiter, bis sich die Rolle wieder bewegt. Merke dir auch diesen Wert, zum Beispiel 344.",
+          "middle": "Stelle den Haltepunkt genau in die Mitte der beiden Werte. Bei 330 und 344 ist das 337."
+        }
+      },
+      "feeder": {
+        "heading": "Zuführgeschwindigkeit",
+        "body": "Die Zuführrolle zieht die unterste Karte aus dem Trichter in Modul 1. Ziehe, bis sie in die Richtung dreht, die Karten hineinzieht, mit gleichmäßiger Geschwindigkeit.",
+        "speedLabel": "Geschwindigkeit",
+        "hint": "0 % ist Stillstand. Ziehe in eine Richtung, um sie so drehen zu lassen. Sie stoppt ein paar Sekunden nach dem Loslassen von selbst."
+      },
+      "test": {
+        "heading": "Selbsttest ausführen",
+        "body": "Der Sortierer öffnet jede Bodenklappe und jedes Paddel, schwenkt jeden Schieber in beide Richtungen und dreht kurz die Zuführung. Achte darauf, dass keine Karten in den Modulen sind, und starte ihn dann.",
+        "run": "Test ausführen",
+        "running": "Test läuft…",
+        "passed": "Test bestanden. Dieser Sortierer ist einsatzbereit.",
+        "failed": "Test fehlgeschlagen",
+        "failedHint": "Geh zurück, stelle jede Position nach, die sich nicht sauber bewegt hat, und führe den Test erneut aus."
+      },
+      "sections": {
+        "intro": "Erste Schritte",
+        "moduleCount": "Dein Sortierer",
+        "module": "Modul {{module}} von {{total}} · {{servo}}",
+        "irSensors": "Sensoren",
+        "feederStop": "Haltepunkt der Zuführung",
+        "feeder": "Zuführung",
+        "test": "Selbsttest",
+        "moduleDelays": "Modul {{module}} von {{total}} · Timing"
+      },
+      "partsHeading": "Die Teile, die du einstellst",
+      "aboutPart": "Über: {{servo}}",
+      "howToSet": "So stellst du es ein",
+      "moduleDelays": {
+        "heading": "Timing",
+        "body": "Diese Verzögerungen steuern, wie eine Karte von diesem Modul geschoben wird. Die Standardwerte passen für die meisten Sortierer. Ändere sie nur, wenn Karten geschoben werden, bevor die Klappe unten ist, oder der Schieber zu früh zurückfährt.",
+        "testHint": "Mit dem Schiebetest siehst du einen kompletten Schiebevorgang mit diesen Werten. Er läuft auf einem leeren Modul."
+      },
+      "finished": "Sortierer eingerichtet. Richte als Nächstes die Kamera auf die Karte aus und lege dann fest, welche Karten in welches Fach kommen.",
+      "entryTitle": "Einrichtungsassistent",
+      "entrySubtitle": "Gehe Schritt für Schritt durch jeden Servo, die Sensoren und die Zuführung",
+      "pushTestFailed": "Schiebetest fehlgeschlagen: {{detail}}",
+      "pushTestUnsupported": "Diese Firmware unterstützt keine Schiebetests. Aktualisiere die Sortierer-Firmware.",
+      "noResponse": "Keine Antwort vom Sortierer.",
+      "saveFailed": "Dieser Schritt konnte nicht gespeichert werden. Prüfe, ob du online bist, und versuch es noch einmal."
     }
   },
   "storage": {

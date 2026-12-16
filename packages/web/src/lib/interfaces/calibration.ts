@@ -3,6 +3,9 @@ import type { ReactNode, RefObject } from "react";
 import type {
   BinHeight,
   BinRoute,
+  CalibrationConflict,
+  CalibrationSource,
+  DeviceCalibration,
   FeederCalibration,
   ModuleConfig,
   ServoCalibration,
@@ -281,37 +284,6 @@ export interface FeederTestControls {
 export interface FeederTestPanelProps {
   feederTest: FeederTestControls;
   isBlockedByRoutingTest: boolean;
-}
-
-export interface StoredCalibration {
-  channelOffset: number;
-  dirty: boolean;
-  modules: ModuleConfig[];
-  feeder: FeederCalibration;
-}
-
-export type StoredCalibrationRead =
-  | { status: "unsupported" }
-  | { status: "empty" }
-  | { status: "stored"; calibration: StoredCalibration };
-
-export type CalibrationSource = "app" | "device";
-
-export interface CalibrationDifference {
-  moduleNumber: number | null;
-  field: keyof ServoCalibration | keyof FeederCalibration;
-  appValue: number;
-  deviceValue: number;
-}
-
-export interface CalibrationConflict {
-  deviceName: string;
-  differences: CalibrationDifference[];
-}
-
-export interface DeviceCalibration {
-  modules: ModuleConfig[];
-  feeder: FeederCalibration;
 }
 
 export interface QueuedDeviceApply {
