@@ -194,6 +194,11 @@ export function findOrgMembership(
   );
 }
 
+function startOrgMembershipLookup(userId: string, orgId: string | undefined): void {
+  if (!orgId) return;
+  findOrgMembership(userId, orgId).catch(() => undefined);
+}
+
 export async function getUserDisplayName(userId: string): Promise<string> {
   return cachedDisplayName(userId, (id) => authProvider.getUserDisplayName(id));
 }
@@ -211,6 +216,7 @@ export const requireAuth = createMiddleware<AppEnv>(async (c, next) => {
 
   const impersonation = actor ? null : await verifyImpersonationToken(token);
   if (impersonation) {
+    startOrgMembershipLookup(impersonation.sub, c.req.header("X-Org-Id"));
     const role = await getUserRole(impersonation.sub);
     c.set(
       "jwtClaims",
@@ -226,6 +232,7 @@ export const requireAuth = createMiddleware<AppEnv>(async (c, next) => {
   const payload = actor ? { sub: actor.userId } : await verifyToken(token);
   if (!payload?.sub)
     return c.json({ success: false, message: "Unauthorized" }, 401);
+  startOrgMembershipLookup(payload.sub, c.req.header("X-Org-Id"));
   const role = await getUserRole(payload.sub);
   c.set(
     "jwtClaims",
@@ -265,9 +272,7 @@ function createRequireOrg({
     }
 
     const userId = c.get("userId");
-    const member = await orgMembershipCache.get(`${userId}:${orgId}`, () =>
-      authProvider.resolveOrgMembership(userId, orgId),
-    );
+    const member = await findOrgMembership(userId, orgId);
 
     if (!member) {
       return c.json(

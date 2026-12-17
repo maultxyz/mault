@@ -1,3 +1,4 @@
+export const READ_ONLY_TRANSACTION_ERROR_CODE = "25006";
 export const ROW_LEVEL_SECURITY_OFF_VALUE = "off";
 
 export const ROLE_SWITCH_REFUSED_ERROR_CODES: ReadonlySet<string> = new Set(["42501", "42704", "22023"]);

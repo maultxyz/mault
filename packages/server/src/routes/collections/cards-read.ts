@@ -193,7 +193,7 @@ export async function readCardsPage(
     },
   );
   const pricedItems = await applyStoredPricesToScans(
-    collection.gameKey,
+    { gameKey: collection.gameKey, lang: collection.lang },
     hydratedItems,
     storedPrices,
   );

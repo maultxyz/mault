@@ -10,7 +10,10 @@ import {
 import { AUTH_LOOKUP_CACHE_TTL_MS } from "./constants/timing";
 import { registerMapCache } from "./cache-registry";
 import { isFeatureEnabled } from "./feature-flags";
-import type { OrganizationMembershipUsage } from "./interfaces/organization-membership-limit";
+import type {
+  OrganizationMembershipLockResult,
+  OrganizationMembershipUsage,
+} from "./interfaces/organization-membership-limit";
 import { createKeyedCache } from "./keyed-cache";
 import { lockedOrganizationMembershipLimit } from "./organization-membership-order";
 import { loadPlanForOrg, planLimit } from "./plan-config";
@@ -20,7 +23,7 @@ import { isBillingEnabled } from "./stripe";
 const grantedMembershipKeys = new Map<string, true>();
 registerMapCache("org.membershipGrants", grantedMembershipKeys);
 
-const lockCache = createKeyedCache<number | null>(
+const lockCache = createKeyedCache<OrganizationMembershipLockResult>(
   "org.membershipLimitLocks",
   AUTH_LOOKUP_CACHE_TTL_MS,
   ORGANIZATION_MEMBERSHIP_LOCK_CACHE_MAX_ENTRIES,
@@ -111,7 +114,10 @@ export async function findOrganizationMembershipLock(
   if (!appliesMembershipLimit()) return null;
   const key = membershipKey(userId, orgId);
   if (grantedMembershipKeys.has(key)) return null;
-  return lockCache.get(key, () => readMembershipLock(userId, orgId, isStaff));
+  const { lockedLimit } = await lockCache.get(key, async () => ({
+    lockedLimit: await readMembershipLock(userId, orgId, isStaff),
+  }));
+  return lockedLimit;
 }
 
 export async function loadOrganizationMembershipUsage(

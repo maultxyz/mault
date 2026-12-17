@@ -13,6 +13,9 @@ import {
   type MachineStatus,
   ORDERS_CHANGED_EVENT,
   PICK_LIST_CHANGED_EVENT,
+  binSetsWithBinPickList,
+  type BinSet,
+  type PickListChangedEvent,
   TRADE_OFFERS_CHANGED_EVENT,
   CARD_RESERVATIONS_CHANGED_EVENT,
   MY_CARD_RESERVATIONS_CHANGED_EVENT,
@@ -37,6 +40,7 @@ import {
   type IntakeLot,
   type IntakeLotDetail,
 } from "@magic-vault/shared";
+import { binSetsQueryOptions } from "@/features/devices/api/devices";
 import {
   BUSINESS_INTAKE_QUERY_KEY,
   BUSINESS_ORDERS_QUERY_KEY,
@@ -181,7 +185,13 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
         }
         if (outcome !== "progress" && wasBulkJobStartedHere(job.guid)) setBulkJobNotice(event);
       });
-      on(PICK_LIST_CHANGED_EVENT, () => void queryClient.invalidateQueries({ queryKey: ["bin-sets", activeOrgId] }));
+      on(PICK_LIST_CHANGED_EVENT, (data) => {
+        const changed = parse<PickListChangedEvent>(data);
+        if (!changed?.binGuid) return;
+        queryClient.setQueryData<BinSet[]>(binSetsQueryOptions(activeOrgId).queryKey, (old) =>
+          binSetsWithBinPickList(old, changed.binGuid, changed.pickList),
+        );
+      });
       on(TRADE_OFFERS_CHANGED_EVENT, () => void queryClient.invalidateQueries({ queryKey: [TRADE_OFFERS_QUERY_KEY] }));
       on(
         CARD_RESERVATIONS_CHANGED_EVENT,

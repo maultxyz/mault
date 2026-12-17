@@ -3,6 +3,10 @@ export interface OrganizationMembershipUsage {
   newOrganizationStartsLocked: boolean;
 }
 
+export interface OrganizationMembershipLockResult {
+  lockedLimit: number | null;
+}
+
 export interface OrgAccessLockOptions {
   orgId: string;
   userId: string;

@@ -16,7 +16,7 @@ import type {
   PickListMatch,
   PickListTotals,
 } from "./interfaces/pick-list.interface";
-import type { BinConfig } from "./interfaces/sort-bins.interface";
+import type { BinConfig, BinSet } from "./interfaces/sort-bins.interface";
 
 export function pickListNameKey(name: string): string {
   return name
@@ -400,5 +400,17 @@ export function getPickListTotals(pickList: PickList): PickListTotals {
         (untilFound ? Math.min(entry.found, entry.quantity) : entry.found),
     }),
     { wanted: 0, found: 0 },
+  );
+}
+
+export function binSetsWithBinPickList(
+  sets: BinSet[] | undefined,
+  binGuid: string,
+  pickList: PickList | null,
+): BinSet[] | undefined {
+  return sets?.map((set) =>
+    set.bins.some((bin) => bin.guid === binGuid)
+      ? { ...set, bins: set.bins.map((bin) => (bin.guid === binGuid ? { ...bin, pickList } : bin)) }
+      : set,
   );
 }

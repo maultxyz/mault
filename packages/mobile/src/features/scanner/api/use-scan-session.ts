@@ -981,8 +981,10 @@ export function useScanSession({
                 },
               );
         const keepsCard = plan.persistence.kind === "cards";
+        let isSaved = false;
         void saving
           .then((result) => {
+            isSaved = result.success;
             if (keepsCard)
               updateFeedEntry(record.scanId, {
                 saveState: result.success ? "saved" : "failed",
@@ -1027,7 +1029,7 @@ export function useScanSession({
             pause("save-failed");
           })
           .finally(() => {
-            if (plan.pickListUpdate)
+            if (plan.pickListUpdate && !(keepsCard && isSaved))
               void queryClient.invalidateQueries({
                 queryKey: binSetsQueryOptions(ctx.orgId).queryKey,
               });

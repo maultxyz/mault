@@ -1,6 +1,7 @@
 import type { PiScanRemovalAction } from "@magic-vault/shared";
 
 export const PI_CAMERA_FRAME_URL = "http://127.0.0.1:8765/frame";
+export const PI_CAMERA_FRAME_TIMEOUT_MS = 15_000;
 
 export const PI_SCAN_FEED_TIMEOUT_MS = 20_000;
 export const PI_SCAN_ROUTE_TIMEOUT_MS = 45_000;

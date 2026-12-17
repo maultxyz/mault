@@ -24,6 +24,8 @@ export const PUBLIC_METRICS_CACHE_CONTROL = `public, max-age=${PUBLIC_METRICS_MA
 export const ADMIN_SCAN_METRICS_MAX_AGE_MS = 60_000;
 export const PUBLIC_GAMES_MAX_AGE_MS = ONE_DAY_MS;
 export const PUBLIC_GAMES_CACHE_CONTROL = `public, max-age=${PUBLIC_GAMES_MAX_AGE_MS / 1000}`;
+export const PUBLIC_PRICING_CACHE_CONTROL = "public, max-age=300";
+export const PUBLIC_FIRMWARE_RELEASES_CACHE_CONTROL = "public, max-age=300";
 export const FIRMWARE_RELEASES_MAX_AGE_MS = 10 * 60 * 1000;
 export const FIRMWARE_BINARY_CACHE_MAX_AGE_SECONDS = 24 * 60 * 60;
 export const ANNOUNCEMENTS_CACHE_MAX_AGE_MS = 60 * 60 * 1000;

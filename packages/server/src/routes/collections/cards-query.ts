@@ -51,6 +51,7 @@ import type {
   GroupedCardRankingPage,
   GroupedCardRankingRow,
   GroupedCardRepresentativeRow,
+  LoadAllCardsOptions,
   ParsedCardSort,
   UnhydratedCardsPageOptions,
 } from "../../lib/interfaces/collections";
@@ -988,13 +989,14 @@ export async function loadAllCards(
   tx: Transaction,
   collection: { id: number; gameKey: string | null; lang: string },
   onlyScanIds?: string[],
+  { includesAlternativeMatches = true }: LoadAllCardsOptions = {},
 ) {
   const result = await tx.execute(sql`
     SELECT cc.guid, (cc.card || COALESCE(${joinedCardPricesJsonSql()}, '{}'::jsonb)) AS card,
       ${SCANNED_AT_MS} AS scanned_at_ms, cc.bin_number,
       cc.bin_emptied_at IS NOT NULL AS is_bin_emptied,
       cc.is_foil, cc.foil_type, cc.stamp, cc.condition, cc.language, cc.is_downloaded, cc.marketplace_listings, cc.ready_to_list_at IS NOT NULL AS is_ready_to_list,
-      cc.alternative_matches, cc.is_corrected, cc.low_confidence_match, cc.route_reason, cc.is_reviewed, cc.is_auto_reviewed,
+      ${includesAlternativeMatches ? sql`cc.alternative_matches` : sql`NULL::jsonb`} AS alternative_matches, cc.is_corrected, cc.low_confidence_match, cc.route_reason, cc.is_reviewed, cc.is_auto_reviewed,
       cc.location_position, sl.guid::text AS location_guid, sl.name AS location_name,
       sl.batch_size AS location_batch_size
     FROM collection_cards cc

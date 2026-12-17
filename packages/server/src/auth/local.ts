@@ -195,7 +195,7 @@ export const localAuthProvider: AuthProvider = {
       sql`
         SELECT organisation_id::text AS id
         FROM own_auth_organisation_members
-        WHERE user_id::text = ${userId} AND status = active
+        WHERE user_id::text = ${userId} AND status = 'active'
         ORDER BY created_at, id
       `,
     );

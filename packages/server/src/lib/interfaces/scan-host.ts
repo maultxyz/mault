@@ -4,7 +4,7 @@ import type {
   PiScanPendingSave,
   PiScanSessionStartCode,
   PrintingMarkScanGrids,
-  ScannedCard,
+  ScanGiftRevealScan,
 } from "@magic-vault/shared";
 import type { ClientPrintingMarks, CollectionMatchScope } from "./card-search";
 import type { PiScanRunContext } from "./pi-scan";
@@ -66,7 +66,7 @@ export interface ScanHostLockRequest {
 
 export interface ScanHostGiftRevealRequest {
   collectionGuid: string;
-  record: ScannedCard;
+  record: ScanGiftRevealScan;
 }
 
 export type ScanHostPendingSaveRequest = PiScanPendingSave;

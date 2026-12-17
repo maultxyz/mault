@@ -6,6 +6,7 @@ import {
 import { toast } from "@/lib/toast";
 import {
   applyPickListFound,
+  binSetsWithBinPickList,
   type BinSet,
   type PickList,
   type PickListCard,
@@ -20,16 +21,7 @@ export function setBinPickListInCache(
   pickList: PickList | null,
 ) {
   queryClient.setQueryData<BinSet[]>(binsQueryOptions.queryKey, (old) =>
-    old?.map((set) =>
-      set.bins.some((bin) => bin.guid === binGuid)
-        ? {
-            ...set,
-            bins: set.bins.map((bin) =>
-              bin.guid === binGuid ? { ...bin, pickList } : bin,
-            ),
-          }
-        : set,
-    ),
+    binSetsWithBinPickList(old, binGuid, pickList),
   );
 }
 

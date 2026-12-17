@@ -1,3 +1,4 @@
+import { afterTransactionCommit } from "../db/after-commit";
 import { CARD_RESERVATION_ACTIVE_STATUSES, ORDERS_CHANGED_EVENT, type OrderLine } from "@magic-vault/shared";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Transaction } from "../db";
@@ -95,6 +96,6 @@ export async function endPicksOfClosedReservations(tx: Transaction, orgId: strin
     .update(cardReservations)
     .set({ fulfilmentOrderId: null })
     .where(inArray(cardReservations.id, links.map((link) => Number(link.reservation_id))));
-  emitToOrg(orgId, ORDERS_CHANGED_EVENT, {});
+  afterTransactionCommit(tx, () => emitToOrg(orgId, ORDERS_CHANGED_EVENT, {}));
   return true;
 }

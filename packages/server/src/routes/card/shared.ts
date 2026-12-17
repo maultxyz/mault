@@ -427,25 +427,19 @@ export async function findCardMatches({
     ? loadedCardMatchSegments(scope)
     : await measure("index", () => cardMatchSegments(scope));
   const query = normalizedEmbedding(embeddings.embedding);
-  let nearest = await measure("nearest", () =>
+  const wideNearest = await measure("nearest", () =>
     nearestCardFacesOffMainThread(
       segments,
       query,
-      CARD_MATCH_RUNNER_UP_SEARCH_LIMIT,
+      CARD_MATCH_WIDE_RUNNER_UP_SEARCH_LIMIT,
     ),
   );
-  if (
-    nearest.length === CARD_MATCH_RUNNER_UP_SEARCH_LIMIT &&
-    sameCardAsLeaderFlags(matchCandidatesOf(nearest)).every(Boolean)
-  ) {
-    nearest = await measure("wideNearest", () =>
-      nearestCardFacesOffMainThread(
-        segments,
-        query,
-        CARD_MATCH_WIDE_RUNNER_UP_SEARCH_LIMIT,
-      ),
-    );
-  }
+  const closeNearest = wideNearest.slice(0, CARD_MATCH_RUNNER_UP_SEARCH_LIMIT);
+  let nearest =
+    closeNearest.length === CARD_MATCH_RUNNER_UP_SEARCH_LIMIT &&
+    sameCardAsLeaderFlags(matchCandidatesOf(closeNearest)).every(Boolean)
+      ? wideNearest
+      : closeNearest;
   const leaderFace = nearest[0];
   if (leaderFace) {
     nearest = await measure("sameName", () =>

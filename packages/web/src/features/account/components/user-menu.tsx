@@ -17,6 +17,7 @@ import {
 import { useSignOut } from "@/features/account/api/use-sign-out";
 import { usePublishedOrgProfileUrl } from "@/features/org-profile/api/use-published-org-profile-url";
 import { useAuthSession } from "@/lib/auth";
+import { useState } from "react";
 import {
   LANGUAGE_NATIVE_NAMES,
   SUPPORTED_LANGUAGES,
@@ -45,10 +46,11 @@ export function UserMenu() {
   const email = data?.user?.email;
 
   const handleSignOut = useSignOut();
-  const publicProfileUrl = usePublishedOrgProfileUrl();
+  const [isOpen, setIsOpen] = useState(false);
+  const publicProfileUrl = usePublishedOrgProfileUrl(isOpen);
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenuTrigger
         render={
           <Button

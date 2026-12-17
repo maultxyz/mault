@@ -247,18 +247,24 @@ export const ordersRoute = new Hono<AppEnv>()
             )
           : undefined,
       );
-      const ordered = await tx
-        .select({ guid: fulfilmentOrders.guid, lines: fulfilmentOrders.lines })
-        .from(fulfilmentOrders)
-        .where(scope)
-        .orderBy(desc(fulfilmentOrders.createdAt), desc(fulfilmentOrders.id));
-      const window = resolvePageWindow(
-        params,
-        (onlyReadyToComplete
-          ? ordered.filter((row) => isOrderReadyToComplete(toOrderLines(row.lines)))
-          : ordered
-        ).map((row) => row.guid),
-      );
+      const orderedGuids = onlyReadyToComplete
+        ? (
+            await tx
+              .select({ guid: fulfilmentOrders.guid, lines: fulfilmentOrders.lines })
+              .from(fulfilmentOrders)
+              .where(scope)
+              .orderBy(desc(fulfilmentOrders.createdAt), desc(fulfilmentOrders.id))
+          )
+            .filter((row) => isOrderReadyToComplete(toOrderLines(row.lines)))
+            .map((row) => row.guid)
+        : (
+            await tx
+              .select({ guid: fulfilmentOrders.guid })
+              .from(fulfilmentOrders)
+              .where(scope)
+              .orderBy(desc(fulfilmentOrders.createdAt), desc(fulfilmentOrders.id))
+          ).map((row) => row.guid);
+      const window = resolvePageWindow(params, orderedGuids);
       const rows = window.guids.length
         ? await tx
             .select()

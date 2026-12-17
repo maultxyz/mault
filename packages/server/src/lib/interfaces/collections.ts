@@ -201,3 +201,7 @@ export interface InlineUnmatchedCardRow
 export type CollectionCardIdsResult =
   | { success: true; data: string[] }
   | { success: false; message: string };
+
+export interface LoadAllCardsOptions {
+  includesAlternativeMatches?: boolean;
+}

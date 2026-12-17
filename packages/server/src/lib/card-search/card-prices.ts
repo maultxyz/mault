@@ -3,7 +3,7 @@ import {
   type PlayingCard,
   type ScannedCard,
 } from "@magic-vault/shared";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, or } from "drizzle-orm";
 import { db, type Transaction } from "../../db";
 import { cardPrices } from "../../db/schema";
 import type {
@@ -110,16 +110,17 @@ export async function applyLoadedCardPrices<T extends PlayingCard>(
   adapter: CardSearchAdapter,
   cards: T[],
   stored: Map<string, StoredCardPrices>,
+  priceKeyOf: (card: T) => string = (card) => card.id,
 ): Promise<T[]> {
   if (cards.length === 0) return cards;
-  const needsLive = (card: T) => !stored.has(card.id) && card.raw != null;
+  const needsLive = (card: T) => !stored.has(priceKeyOf(card)) && card.raw != null;
   const live = cards.filter(needsLive);
   const priced =
     live.length > 0 ? await resolveLiveCardPrices(adapter, live) : [];
 
   let next = 0;
   return cards.map((card) => {
-    const prices = stored.get(card.id);
+    const prices = stored.get(priceKeyOf(card));
     const pricedCard = prices
       ? withStoredPrices(card, prices)
       : needsLive(card)
@@ -137,6 +138,14 @@ export async function applyLoadedCardPrices<T extends PlayingCard>(
   });
 }
 
+function storedScanPriceKey(lang: string, cardId: string): string {
+  return `${lang}\u0000${cardId}`;
+}
+
+function scanPriceLang(card: Pick<PlayingCard, "lang">, collectionLang: string): string {
+  return card.lang ?? collectionLang;
+}
+
 export async function loadStoredScanPrices(
   reader: Pick<Transaction, "select">,
   gameKey: string | null | undefined,
@@ -144,15 +153,44 @@ export async function loadStoredScanPrices(
   scans: Pick<ScannedCard, "card">[],
 ): Promise<Map<string, StoredCardPrices> | null> {
   if (!gameKey || !ADAPTERS_BY_GAME_KEY[gameKey]) return null;
-  return loadStoredCardPrices(
-    { gameKey, lang },
-    scans.map((scan) => scan.card.id),
-    reader,
+  const idsByLang = new Map<string, Set<string>>();
+  for (const { card } of scans) {
+    const cardLang = scanPriceLang(card, lang);
+    const ids = idsByLang.get(cardLang) ?? new Set<string>();
+    ids.add(card.id);
+    idsByLang.set(cardLang, ids);
+  }
+  if (idsByLang.size === 0) return new Map();
+  const rows = await reader
+    .select({
+      lang: cardPrices.lang,
+      cardId: cardPrices.cardId,
+      price: cardPrices.price,
+      priceFoil: cardPrices.priceFoil,
+      priceEur: cardPrices.priceEur,
+      priceEurFoil: cardPrices.priceEurFoil,
+      priceCardKingdom: cardPrices.priceCardKingdom,
+      priceCardKingdomFoil: cardPrices.priceCardKingdomFoil,
+      details: cardPrices.details,
+    })
+    .from(cardPrices)
+    .where(
+      and(
+        eq(cardPrices.gameKey, gameKey),
+        or(
+          ...[...idsByLang].map(([cardLang, ids]) =>
+            and(eq(cardPrices.lang, cardLang), inArray(cardPrices.cardId, [...ids])),
+          ),
+        ),
+      ),
+    );
+  return new Map(
+    rows.map(({ lang: rowLang, cardId, ...prices }) => [storedScanPriceKey(rowLang, cardId), prices]),
   );
 }
 
 export async function applyStoredPricesToScans<T extends ScannedCard>(
-  gameKey: string | null | undefined,
+  { gameKey, lang }: { gameKey: string | null | undefined; lang: string },
   scans: T[],
   stored: Map<string, StoredCardPrices> | null,
 ): Promise<T[]> {
@@ -165,6 +203,7 @@ export async function applyStoredPricesToScans<T extends ScannedCard>(
       pricesAtScan: cardPricesAtScan(scan.card),
     })),
     stored,
+    (card) => storedScanPriceKey(scanPriceLang(card, lang), card.id),
   );
   return scans.map((scan, i) => ({ ...scan, card: cards[i] }));
 }
@@ -175,7 +214,7 @@ export async function applyCardPricesToScans<T extends ScannedCard>(
   scans: T[],
 ): Promise<T[]> {
   return applyStoredPricesToScans(
-    gameKey,
+    { gameKey, lang },
     scans,
     await loadStoredScanPrices(db, gameKey, lang, scans),
   );

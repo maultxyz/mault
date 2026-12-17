@@ -104,6 +104,9 @@ pnpm + Turborepo, one root `.env`:
 - Hosted must run `auth.user_id()` in the same statement before `set_config('request.jwt.claims', ...)`: `pg_session_jwt` loading inside the membership check wipes the claims.
 - Under RLS only leakproof operators become index conditions: compare a `timestamp` column to a `timestamp`, never a `date`. Reads of `collection_cards` by collection also state `cc.org_id` as a literal; the `collection_cards_collection_org_dependency` statistic (created in a migration, not in `schema.ts`) keeps the policy's `org_id` clause from collapsing row estimates.
 - Never spread a request body into `.set()`/`.values()`: list fields explicitly (`pickCalibrationValues`).
+- `runConfiguredTransaction` sends BEGIN and the claims with the transaction's first statement (`db/transaction-start.ts`), and a transaction that never sends one skips BEGIN and COMMIT; Drizzle must only reach the connection through that client.
+- Hot GET reads use `authReadQuery` (`BEGIN READ ONLY`, answers before a background COMMIT); one that writes fails with 25006 and reruns through `authQuery` with a warning, so fix the route rather than relying on it.
+- Stream events and other effects of a transaction's writes go through `afterTransactionCommit(tx, ...)`, never `emitToOrg` mid-transaction.
 - A request holds at most one pooled connection: run cached aggregates before or after its transaction, never in parallel. Single statements issued while a transaction may be open use `singleStatementDb`, never `db`.
 - Neon scales to zero after ~5 idle minutes, so nothing may poll the DB on a timer. `/public/health` only runs `select 1` while the pool already holds connections; uptime monitors use `/public/version` and monitored endpoints never touch the database.
 
@@ -298,6 +301,7 @@ Scan timing diagnostics are opt-in and org-scoped, retain at most 500 records in
 - Never use the Asyncify ORT build for WASM (iOS 26 Safari uses gigabytes compiling it, WebKit bug 304810); it's only for WebGPU models (`inference-webgpu.worker.ts`).
 - Multithreading needs cross-origin isolation (COOP `same-origin` + COEP `credentialless`), so cross-origin iframes need `credentialless` and auth/checkout can't rely on popups. Threaded workers load ORT glue from its own file; the bundled copy hangs.
 - The web detector runs on WASM (`alwaysRunOnCpu`) at the default optimization level; server and mobile keep `disabled` (onnxruntime-node 1.21 crashes in `GatherSliceToSplitFusion`).
+- Server ONNX sessions (detector, Milo, PaddleOCR) take `hostOnnxSessionOptions()`: on a Pi host a fixed intra-op thread count with spinning off, so models, card-match workers and the camera helper share four cores.
 - ORT versions are exact pins (web 1.30.0, Expo iOS/Android 1.30.0, node 1.31.1 on server and desktop): change one deliberately and check embeddings still match across web, mobile and server.
 - Mobile Safari reloads canvas-heavy tabs: reuse scratch canvases, free per-scan ones with `releaseCanvases`, warp on the CPU (`warpRgba`), never WebGL.
 - Scan elapsed time is read through `useScanElapsedMs`, never the `useScannedCards()` context.
@@ -377,6 +381,7 @@ Camera:
 - Desktop Pi MJPEG relays are acquired only while calibration, overview or picture-in-picture consumers claim them; releasing a relay never stops the host camera or scan.
 - Camera calibration previews never persist: Discard/unmount restores the saved camera and focus; await restoration before leaving.
 - UVC focus readback can lie: force manual writes through an adjacent value and reapply after a startup settle.
+- The camera helper stops ffmpeg after `IDLE_STOP_AFTER_S` with no requests or open streams and restarts it on the next request (a few seconds with focus restore and warmup), so callers on the Pi wait at least `PI_CAMERA_FRAME_TIMEOUT_MS` for a frame.
 
 Install, updates and privileges:
 

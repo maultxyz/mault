@@ -4,7 +4,7 @@ import {
   LEGACY_BUSINESS_REPORTED_PLAN,
 } from "@magic-vault/shared";
 import { Hono } from "hono";
-import { authQuery } from "../../db";
+import { authReadQuery } from "../../db";
 import { loadBillingOverview } from "../../lib/billing-overview";
 import { loadMemberSeats, memberLimitForPlan } from "../../lib/member-seat-limit";
 import { loadOrganizationMembershipUsage } from "../../lib/organization-membership-limit";
@@ -28,7 +28,7 @@ async function loadBillingReads(jwtClaims: string, userId: string, orgId: string
   const memberSeats = await loadMemberSeats(orgId);
   const isStaff = await isPlatformStaff(userId);
   const organizationMembershipUsage = await loadOrganizationMembershipUsage(userId, orgId, isStaff);
-  const overview = await authQuery(jwtClaims, (tx) => loadBillingOverview(tx, orgId));
+  const overview = await authReadQuery(jwtClaims, (tx) => loadBillingOverview(tx, orgId));
   return { organizationMembershipUsage, memberCount: memberSeats.seatedUserIds.length, isStaff, overview };
 }
 

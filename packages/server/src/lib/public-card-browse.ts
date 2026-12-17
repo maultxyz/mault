@@ -53,10 +53,20 @@ import { loadRankedIdPage } from "./ranked-id-page";
 import { summarizePublicCardFacetRows } from "./public-card-facets";
 import { integerArraySql, pgTextArray, uuidArraySql } from "./sql-arrays";
 
+function publicCardsSourceSql(scope: PublicCardBrowseScope): SQL {
+  const inCollections = sql`cc.collection_id = ANY(${integerArraySql(scope.collectionIds)})`;
+  const inLocations = sql`cc.location_id = ANY(${integerArraySql(scope.storageLocationIds)})`;
+  if (scope.collectionIds.length > 0 && scope.storageLocationIds.length > 0) {
+    return sql`(${inCollections} OR ${inLocations})`;
+  }
+  if (scope.collectionIds.length > 0) return inCollections;
+  if (scope.storageLocationIds.length > 0) return inLocations;
+  return sql`false`;
+}
+
 function publicCardsWhere(scope: PublicCardBrowseScope, gameKey: string | null = null): SQL {
   return sql`cc.org_id = ${scope.orgId}
-    AND (cc.collection_id = ANY(${integerArraySql(scope.collectionIds)})
-      OR cc.location_id = ANY(${integerArraySql(scope.storageLocationIds)}))
+    AND ${publicCardsSourceSql(scope)}
     ${scope.collectionCardIds ? sql`AND cc.id = ANY(${integerArraySql(scope.collectionCardIds)})` : sql``}
     ${scope.inventoryOnly ? sql`AND ${INVENTORY_CARD_FILTER}` : sql``}
     ${scope.hidesCardsReservedByOpenPicks ? sql`AND ${notHeldForPickingSql(scope.orgId, sql`cc.guid`)}` : sql``}

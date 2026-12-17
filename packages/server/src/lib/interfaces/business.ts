@@ -125,6 +125,13 @@ export interface IntakeLotCardPrice {
   manualOffer: number | null;
 }
 
+export interface IntakeLotPriceGroup {
+  lotId: number;
+  marketPrice: number | null;
+  manualOffer: number | null;
+  copyCount: number;
+}
+
 export interface OrderSubstituteCandidateRow {
   scan_id: string;
   set_code: string | null;

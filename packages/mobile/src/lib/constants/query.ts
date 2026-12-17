@@ -20,3 +20,4 @@ export const PERSISTED_ORG_QUERY_ROOT_KEYS: ReadonlySet<string> = new Set([
 export const PERSISTED_GLOBAL_QUERY_ROOT_KEYS: ReadonlySet<string> = new Set(["games"]);
 export const QUERY_CACHE_SNAPSHOT_MAX_AGE_MS = 7 * 24 * 60 * 60_000;
 export const QUERY_CACHE_SNAPSHOT_WRITE_DELAY_MS = 2000;
+export const BILLING_STALE_MS = 5 * 60_000;
