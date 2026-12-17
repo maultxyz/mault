@@ -899,7 +899,24 @@
         "emergencyStopped": "Stelle sicher, dass nichts im Sortierer feststeckt, und setze dann den Not-Stopp zurück.",
         "piStopped": "Der Lauf wurde beendet. Behebe, was die Meldung sagt, und starte dann einen neuen Lauf."
       }
-    }
+    },
+    "quickSwitch": {
+      "label": "Verbundene Sortierer",
+      "tabTitle": "Zu {{name}} wechseln (G, dann {{number}})",
+      "status": {
+        "sorting": "Sortiert",
+        "paused": "Pausiert",
+        "ready": "Bereit",
+        "attention": "Braucht dich",
+        "offline": "Offline"
+      }
+    },
+    "autoConnect": {
+      "label": "{{name}} automatisch neu verbinden",
+      "saveFailed": "Die Einstellung zum Neuverbinden konnte nicht gespeichert werden"
+    },
+    "connectLast": "{{name}} verbinden",
+    "otherConnections": "Andere Verbindungswege"
   },
   "watchPage": {
     "liveBadge": "Live",

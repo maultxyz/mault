@@ -9,11 +9,13 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useHotkeys } from "@/hooks/use-hotkeys";
 import { useRole } from "@/hooks/use-role";
 import {
   HOTKEY_GROUP_ORDER,
   HOTKEYS,
+  SORTER_SWITCH_HOTKEY_IDS,
 } from "@/lib/constants/hotkeys";
 import { isHotkeyActive } from "@/lib/hotkeys";
 import type { HotkeyId } from "@/lib/interfaces/hotkeys";
@@ -34,8 +36,12 @@ export function KeyboardShortcutsButton() {
 
   useHotkeys({ showShortcuts: () => setOpen(true) });
 
+  const canSwitchSorters = useFeatureFlag("sorterConnectFlow");
+  const sorterSwitchIds: readonly HotkeyId[] = SORTER_SWITCH_HOTKEY_IDS;
   const ids = (Object.keys(HOTKEYS) as HotkeyId[]).filter(
-    (id) => isStaff || id !== "goAdmin",
+    (id) =>
+      (isStaff || id !== "goAdmin") &&
+      (canSwitchSorters || !sorterSwitchIds.includes(id)),
   );
   const groups = HOTKEY_GROUP_ORDER.filter((group) =>
     ids.some((id) => HOTKEYS[id].group === group),

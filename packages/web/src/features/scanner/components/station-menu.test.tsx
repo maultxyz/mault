@@ -11,7 +11,14 @@ const mocks = vi.hoisted(() => ({
   disconnect: vi.fn(),
   settle: vi.fn(),
 }));
-vi.mock("@/hooks/use-pi-host", () => ({ usePiHost: () => mocks.piHost }));
+vi.mock("@/hooks/use-pi-host", () => ({
+  usePiHost: () => mocks.piHost,
+  usePiHostState: () => ({ piHost: mocks.piHost, piSorter: false }),
+}));
+vi.mock("@/features/feature-flags/api/use-feature-flag", () => ({ useFeatureFlag: () => false }));
+vi.mock("../api/use-device-auto-connect", () => ({
+  useDeviceAutoConnect: () => ({ device: null, autoConnect: false, isSaving: false, setAutoConnect: vi.fn() }),
+}));
 vi.mock("../api/use-stations", () => ({
   useStations: () => ({
     stations: [{ id: "host", deviceGuid: "device" }],

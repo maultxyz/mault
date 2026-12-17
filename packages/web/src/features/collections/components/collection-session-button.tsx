@@ -13,12 +13,14 @@ export function CollectionSessionButton() {
   return (
     <Button
       variant="ghost"
+      size="icon"
       className="shrink-0 text-warning-foreground hover:bg-sidebar-accent hover:text-warning-foreground"
+      aria-label={t("switcher.giveUpSession")}
+      title={t("switcher.giveUpSession")}
       disabled={isReleasing}
       onClick={() => void releaseScanSession()}
     >
       {isReleasing ? <IconLoader2 className="animate-spin" /> : <IconLockOpen />}
-      {t("switcher.giveUpSession")}
     </Button>
   );
 }

@@ -1,4 +1,7 @@
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
+import { useConnectedStations } from "@/features/scanner/api/use-connected-stations";
 import { useNextSorterNeedingAttention } from "@/features/scanner/api/use-next-sorter-needing-attention";
+import { useStations } from "@/features/scanner/api/use-stations";
 import { useHotkeys } from "@/hooks/use-hotkeys";
 import { useRole } from "@/hooks/use-role";
 import {
@@ -15,6 +18,14 @@ export function AppHotkeys() {
   const { isStaff } = useRole();
   const go = (route: string) => () => navigate(route);
   const { goToNextSorterNeedingAttention } = useNextSorterNeedingAttention();
+  const canSwitchSorters = useFeatureFlag("sorterConnectFlow");
+  const { setActiveStation } = useStations();
+  const connectedStations = useConnectedStations();
+  const goSorter = (index: number) => {
+    const station = connectedStations[index];
+    if (!canSwitchSorters || !station) return undefined;
+    return () => setActiveStation(station.id);
+  };
 
   useHotkeys({
     focusSearch: () => {
@@ -29,6 +40,9 @@ export function AppHotkeys() {
     goSettings: go(HOTKEY_ROUTES.goSettings),
     goAdmin: isStaff ? go(HOTKEY_ROUTES.goAdmin) : undefined,
     goNextSorterNeedingAttention: goToNextSorterNeedingAttention,
+    goSorter1: goSorter(0),
+    goSorter2: goSorter(1),
+    goSorter3: goSorter(2),
   });
 
   return null;

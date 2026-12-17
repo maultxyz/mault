@@ -116,6 +116,8 @@ export interface StationMenuItemProps extends StationIdentityProps {
   isActive: boolean;
 }
 
+export type StationQuickSwitchTabProps = StationMenuItemProps;
+
 export type StationStatus = "sorting" | "paused" | "ready" | "attention" | "offline";
 
 export interface StationStatusDotProps {

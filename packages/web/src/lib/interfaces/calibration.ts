@@ -135,6 +135,7 @@ export interface SetupServoPosition {
 }
 
 export type SetupWizardStep =
+  | { kind: "sorter" }
   | { kind: "intro" }
   | { kind: "moduleCount" }
   | { kind: "servo"; module: number; position: SetupServoPosition }

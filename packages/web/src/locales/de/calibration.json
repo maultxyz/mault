@@ -564,7 +564,8 @@
       "feederStop": "Haltepunkt der Zuführung",
       "feeder": "Zuführung",
       "test": "Selbsttest",
-      "moduleDelays": "Modul {{module}} von {{total}} · Timing"
+      "moduleDelays": "Modul {{module}} von {{total}} · Timing",
+      "sorter": "Sortierer"
     },
     "partsHeading": "Die Teile, die du einstellst",
     "aboutPart": "Über: {{servo}}",
@@ -580,6 +581,17 @@
       "description": "Richte als Nächstes die Kamera auf die Karte aus und lege dann fest, welche Karten in welches Fach kommen.",
       "cameraSettings": "Kameraeinstellungen",
       "sortingRules": "Sortierregeln"
+    },
+    "sorter": {
+      "heading": "Sortierer benennen",
+      "body": "Gib ihm einen Namen, den du in der Sortierer-Liste wiedererkennst, und lege fest, ob er sich von selbst neu verbindet.",
+      "name": "Name des Sortierers",
+      "autoConnect": "Automatisch neu verbinden",
+      "autoConnectDescription": "Verbindet diesen Sortierer, wenn die App geöffnet oder der Sortierer eingesteckt oder eingeschaltet wird. Du kannst das im Sortierer-Menü ändern.",
+      "firmwareCurrent": "Firmware v{{version}}, aktuell.",
+      "firmwareOutdatedTitle": "Firmware v{{version}} ist älter als v{{latest}}",
+      "firmwareOutdatedBody": "Du kannst weitermachen. Aktualisiere sie später über das Banner oben auf der Seite.",
+      "saveFailed": "Der Name des Sortierers konnte nicht gespeichert werden"
     }
   },
   "connectionSettings": {

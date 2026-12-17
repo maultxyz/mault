@@ -2388,3 +2388,10 @@ export interface LocalVisionRecovery {
   recordFailure: () => void;
   stop: () => void;
 }
+
+export interface ConnectSorterButtonsProps {
+  onConnectUsb: (recentDeviceGuid?: string) => void;
+  onConnectBluetooth: (bluetoothDevice?: BluetoothDevice) => void;
+  onConnectCloud: (deviceGuid: string) => void;
+  offersOtherConnections: boolean;
+}

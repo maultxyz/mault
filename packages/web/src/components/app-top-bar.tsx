@@ -9,6 +9,7 @@ import { CollectionMenu } from "@/features/collections/components/collection-men
 import { CollectionSessionButton } from "@/features/collections/components/collection-session-button";
 import { StationAttentionButton } from "@/features/scanner/components/station-attention-button";
 import { StationMenu } from "@/features/scanner/components/station-menu";
+import { StationQuickSwitch } from "@/features/scanner/components/station-quick-switch";
 import { OrgSwitcher } from "@/features/companies/components/org-switcher";
 import { useDesktopTitleBar } from "@/hooks/use-desktop-title-bar";
 import { DESKTOP_TITLE_BAR_CLASS } from "@/lib/constants/ui";
@@ -37,6 +38,7 @@ export function AppTopBar() {
         <OrgSwitcher />
         <BreadcrumbSeparator />
         <StationMenu />
+        <StationQuickSwitch />
         <StationAttentionButton />
         <BreadcrumbSeparator />
         <CollectionMenu />
