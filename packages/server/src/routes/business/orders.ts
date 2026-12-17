@@ -23,7 +23,10 @@ import {
   type OrderLineSubstitute,
   type OrderLineSubstituteInput,
   ORDERS_CHANGED_EVENT,
+  ORDER_PICKED_CARDS_MAX_ORDERS,
+  type OrderPickedBatchInput,
   type OrderPickedInput,
+  type OrdersChangedEvent,
   FULFILMENT_ORDER_ASSIGNED_TO_ME,
   FULFILMENT_ORDER_ASSIGNEE_PARAM,
   type BusinessAccess,
@@ -95,6 +98,8 @@ import {
 import {
   BUSINESS_FORBIDDEN_RESULT,
   BUSINESS_UPGRADE_REQUIRED_RESULT,
+  ORDER_PATHS_WITHOUT_RESERVATION_CHANGES_PATTERN,
+  ORDER_PICK_PROGRESS_PATH_PATTERN,
   PICK_NOT_FOUND_MESSAGE,
 } from "../../lib/constants/business";
 import {
@@ -214,8 +219,13 @@ export const ordersRoute = new Hono<AppEnv>()
     await next();
     const orgId = c.get("orgId");
     if (c.req.method !== "GET" && c.res.status === 200 && orgId) {
-      emitToOrg(orgId, ORDERS_CHANGED_EVENT, {});
-      emitToOrg(orgId, CARD_RESERVATIONS_CHANGED_EVENT, { createdReservation: null });
+      const ordersChanged: OrdersChangedEvent = ORDER_PICK_PROGRESS_PATH_PATTERN.test(c.req.path)
+        ? { onlyPickProgress: true }
+        : {};
+      emitToOrg(orgId, ORDERS_CHANGED_EVENT, ordersChanged);
+      if (!ORDER_PATHS_WITHOUT_RESERVATION_CHANGES_PATTERN.test(c.req.path)) {
+        emitToOrg(orgId, CARD_RESERVATIONS_CHANGED_EVENT, { createdReservation: null });
+      }
     }
   })
   .get("/orders", requireAuth, requireOrg, async (c) => {
@@ -657,6 +667,47 @@ export const ordersRoute = new Hono<AppEnv>()
         .update(fulfilmentOrders)
         .set({ lines, updatedAt: new Date() })
         .where(eq(fulfilmentOrders.id, row.id));
+      return { success: true, data: null };
+    });
+  })
+  .post("/orders/picked-cards", requireAuth, requireOrg, async (c) => {
+    const body = await readJson<OrderPickedBatchInput>(c);
+    const changes = Array.isArray(body.changes)
+      ? body.changes
+          .filter((change) => typeof change?.orderGuid === "string" && UUID_PATTERN.test(change.orderGuid))
+          .map((change) => ({ orderGuid: change.orderGuid, scanIds: validScanIds(change.scanIds) }))
+          .filter((change) => change.scanIds.size > 0)
+          .sort((left, right) => left.orderGuid.localeCompare(right.orderGuid))
+      : [];
+    if (
+      changes.length === 0 ||
+      changes.length > ORDER_PICKED_CARDS_MAX_ORDERS ||
+      new Set(changes.map((change) => change.orderGuid)).size !== changes.length ||
+      typeof body.isPicked !== "boolean"
+    ) {
+      return c.json({ success: false, message: "Invalid picked cards." }, 400);
+    }
+    const isPicked = body.isPicked;
+    const assignmentEnabled = await isPickAssignmentEnabled(c);
+    return businessQuery(c, async (tx, access, audit) => {
+      if (!access.canFulfilOrders) return BUSINESS_FORBIDDEN_RESULT;
+      const rows = [];
+      for (const change of changes) {
+        const row = await findOrderForUpdate(tx, c.get("orgId"), change.orderGuid);
+        if (!row) return notFound(PICK_NOT_FOUND_MESSAGE);
+        if (row.status !== "open") return { success: false, message: PICK_CLOSED_MESSAGE };
+        rows.push({ row, scanIds: change.scanIds });
+      }
+      const assignmentFailure = assignmentEnabled
+        ? await claimPicksForPicking(tx, audit, rows.map(({ row }) => row), c.get("userId"))
+        : null;
+      if (assignmentFailure) return { success: false, message: assignmentFailure };
+      for (const { row, scanIds } of rows) {
+        await tx
+          .update(fulfilmentOrders)
+          .set({ lines: orderLinesWithPicks(toOrderLines(row.lines), scanIds, isPicked), updatedAt: new Date() })
+          .where(eq(fulfilmentOrders.id, row.id));
+      }
       return { success: true, data: null };
     });
   })

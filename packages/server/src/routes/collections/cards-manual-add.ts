@@ -26,7 +26,7 @@ import { emitCardsStoredWebhook } from "../../lib/webhooks/events";
 import { requireAuth, requireOrg, type AppEnv } from "../../middleware/auth";
 import { findLocationId } from "../storage-locations/shared";
 import { toScannedCard } from "./shared";
-import { toSavedCardSnapshots } from "../../lib/saved-cards";
+import { toSavedCardSnapshots, withoutRawCardData } from "../../lib/saved-cards";
 import { orgHasFeature } from "../../lib/plan-config";
 import { STORAGE_UPGRADE_MESSAGE } from "../../lib/constants/plan-access";
 import { STORAGE_LOCATION_NOT_FOUND_MESSAGE } from "../../lib/constants/storage-locations";
@@ -187,7 +187,7 @@ export const addManualCollectionCardRoute = new Hono<AppEnv>().post(
       );
     }
 
-    for (const addedCard of outcome.cards) {
+    for (const addedCard of withoutRawCardData(outcome.cards)) {
       emitToSession(orgId, guid, "card_added", addedCard);
     }
     emitCollectionCardsChanged(orgId, guid);

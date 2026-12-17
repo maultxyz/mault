@@ -146,6 +146,17 @@ function scanPriceLang(card: Pick<PlayingCard, "lang">, collectionLang: string):
   return card.lang ?? collectionLang;
 }
 
+export function storedScanPricesFromRows(
+  collectionLang: string,
+  rows: { card: Pick<PlayingCard, "id" | "lang">; prices: StoredCardPrices | null }[],
+): Map<string, StoredCardPrices> {
+  const prices = new Map<string, StoredCardPrices>();
+  for (const { card, prices: stored } of rows) {
+    if (stored) prices.set(storedScanPriceKey(scanPriceLang(card, collectionLang), card.id), stored);
+  }
+  return prices;
+}
+
 export async function loadStoredScanPrices(
   reader: Pick<Transaction, "select">,
   gameKey: string | null | undefined,

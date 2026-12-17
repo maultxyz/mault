@@ -32,7 +32,10 @@ import {
   PUBLIC_CARD_JOINS,
   PUBLIC_CARD_LANGUAGE,
   PUBLIC_CARD_LINK_QUERY_PARAMS,
+  PUBLIC_VIEW_LINK_FACETS_CACHE_TTL_MS,
 } from "./constants/public-cards";
+import { SHARE_LINK_CACHE_MAX_ENTRIES } from "./constants/api-keys";
+import { createTtlCache } from "./ttl-cache";
 import {
   INVENTORY_CARD_FILTER,
   STORED_CARD_CATALOG_SCOPE,
@@ -415,16 +418,37 @@ export async function loadPublicCardPage(
   return pricesForShareLink(cardPage, scope.showsPrices);
 }
 
-export function publicCardReadsKey(
-  scope: PublicCardBrowseScope,
+function publicCardReadsKeyFrom(
+  cacheKey: string | null | undefined,
   read: string,
   query: Record<string, string>,
 ): string | null {
-  if (!scope.readsCacheKey) return null;
+  if (!cacheKey) return null;
   const parameters = Object.entries(query)
     .filter(([name]) => !PUBLIC_CARD_LINK_QUERY_PARAMS.includes(name))
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([name, value]) => `${name}=${value}`)
     .join("&");
-  return `${scope.readsCacheKey}|${read}|${parameters}`;
+  return `${cacheKey}|${read}|${parameters}`;
 }
+
+export function publicCardReadsKey(
+  scope: PublicCardBrowseScope,
+  read: string,
+  query: Record<string, string>,
+): string | null {
+  return publicCardReadsKeyFrom(scope.readsCacheKey, read, query);
+}
+
+export function publicCardFacetsCacheKey(
+  scope: PublicCardBrowseScope,
+  query: Record<string, string>,
+): string | null {
+  return publicCardReadsKeyFrom(scope.facetsCacheKey, "facets", query);
+}
+
+export const publicCardFacetsCache = createTtlCache<unknown>({
+  name: "publicCards.viewLinkFacets",
+  ttlMs: PUBLIC_VIEW_LINK_FACETS_CACHE_TTL_MS,
+  maxEntries: SHARE_LINK_CACHE_MAX_ENTRIES,
+});

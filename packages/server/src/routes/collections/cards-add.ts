@@ -18,7 +18,11 @@ import {
   UNIDENTIFIED_SORTER_LEASE_KEY,
 } from "../../lib/device-leases";
 import { acquireLock, isLockedByOtherUser } from "../../lib/scan-lock";
-import { deleteScanImages, storeScanImage } from "../../lib/scan-images";
+import {
+  deleteScanImages,
+  resolveScanImageUrl,
+  storeScanImage,
+} from "../../lib/scan-images";
 import { recordDeviceSorted } from "../../lib/device-alerts";
 import { loadScanSaveContext } from "../../lib/scan-save-context";
 import { GAME_SORT_SAVE_REFUSED_MESSAGE } from "../../lib/constants/game-sort";
@@ -49,7 +53,7 @@ import { loadOrgPlan } from "./scan-limit";
 import { databaseErrorResponse } from "../../lib/database-error-response";
 import { startScanSaveTimer } from "../../lib/scan-save-timing";
 import { SCAN_SAVE_TRANSACTION_SETTINGS } from "../../lib/constants/timing";
-import { toSavedCardSnapshots } from "../../lib/saved-cards";
+import { toSavedCardSnapshots, withoutRawCardData } from "../../lib/saved-cards";
 import { loadCachedCollectionScope } from "../../lib/collection-scope-read-cache";
 import { findCardToResort, moveResortedCard } from "../../lib/resort-scan";
 import {
@@ -465,6 +469,16 @@ export const addCollectionCardRoute = new Hono<AppEnv>().post(
         await deleteStoredImages();
       }
       if (result.success) {
+        const [slimCard] = withoutRawCardData([result.data]);
+        result.data = {
+          ...slimCard,
+          capturedImageUrl: keepOnlyExistingImage
+            ? undefined
+            : await resolveScanImageUrl({
+                capturedImageKey: storedImage.key,
+                capturedImageDataUrl: storedImage.dataUrl,
+              }),
+        };
         if (countsDailyScanAfterCommit) {
           consumeDailyScan(orgId, dailyScanPlan).catch((err) => {
             console.error("[scan-usage] Failed to count daily scan:", err);

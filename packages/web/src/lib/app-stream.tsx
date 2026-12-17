@@ -67,7 +67,13 @@ import {
   ORG_OVERVIEW_QUERY_KEY,
   WIDGET_SUMMARY_QUERY_KEY,
 } from "@/lib/constants/home";
-import { createKeyedRefreshThrottle, ORG_CARD_STATS_REFRESHED_EVENT } from "@magic-vault/shared";
+import {
+  createKeyedRefreshThrottle,
+  ORDER_PICK_PROGRESS_REFRESH_KEY,
+  ORDER_PICK_PROGRESS_REFRESH_MS,
+  ORG_CARD_STATS_REFRESHED_EVENT,
+  type OrdersChangedEvent,
+} from "@magic-vault/shared";
 
 const throttleScanSaveCollectionsRefresh = createKeyedRefreshThrottle(
   SCAN_SAVE_COLLECTIONS_REFRESH_MS,
@@ -75,6 +81,10 @@ const throttleScanSaveCollectionsRefresh = createKeyedRefreshThrottle(
 
 const throttleOrgOverviewRefresh = createKeyedRefreshThrottle(
   ORG_OVERVIEW_REFRESH_MS,
+);
+
+const throttleOrderPickProgressRefresh = createKeyedRefreshThrottle(
+  ORDER_PICK_PROGRESS_REFRESH_MS,
 );
 
 const AppStreamSourceContext = createContext<AppStreamSourceContextValue>({
@@ -291,7 +301,14 @@ export function AppStreamProvider({ children }: { children: React.ReactNode }) {
             );
           }
         });
-        es.addEventListener(ORDERS_CHANGED_EVENT, () => {
+        es.addEventListener(ORDERS_CHANGED_EVENT, (e) => {
+          const changed = JSON.parse((e as MessageEvent).data || "{}") as OrdersChangedEvent;
+          if (changed.onlyPickProgress) {
+            throttleOrderPickProgressRefresh(ORDER_PICK_PROGRESS_REFRESH_KEY, () => {
+              void queryClient.invalidateQueries({ queryKey: businessKeys.ordersRoot() });
+            });
+            return;
+          }
           queryClient.invalidateQueries({ queryKey: businessKeys.ordersRoot() });
           queryClient.invalidateQueries({ queryKey: businessKeys.overview(orgId) });
           queryClient.invalidateQueries({ queryKey: businessKeys.salesRoot() });

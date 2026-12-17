@@ -917,6 +917,7 @@ export interface SessionMonitorState {
   cardsVersion: number;
   scannedCardsVersion: number;
   unmatchedVersion: number;
+  unmatchedScanVersion: number;
   unmatchedCards: UnmatchedCard[];
   unmatchedCount: number;
   viewers: SessionViewer[];

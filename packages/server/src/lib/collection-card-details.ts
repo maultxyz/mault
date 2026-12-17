@@ -4,7 +4,6 @@ import {
   type CardScanOrigin,
   type CardStorageLocation,
   type CollectionCardDetails,
-  type CollectionCardScanImageUrls,
   type MatchedScanDiagnostics,
   type OrgRole,
   type PlayingCard,
@@ -26,35 +25,11 @@ import { canViewCardCosts } from "./business-access";
 import type {
   CardAlternativeMatchesRow,
   CardScanOriginRow,
+  LoadedCollectionCardDetails,
 } from "./interfaces/collection-card-details";
 import { loadOrgPricing } from "./price-source";
 import { hydrateSavedScans } from "./saved-cards";
 import { resolveBackScanImageUrl, resolveScanImageUrl } from "./scan-images";
-
-export async function loadCardDiagnosticsAndImages(
-  tx: Transaction,
-  orgId: string,
-  scanId: string,
-): Promise<{ diagnostics: MatchedScanDiagnostics | null; images: CollectionCardScanImageUrls } | null> {
-  const existing = await tx.query.collectionCards.findFirst({
-    where: (t, { eq: equals, and: both }) => both(equals(t.guid, scanId), equals(t.orgId, orgId)),
-    columns: {
-      diagnostics: true,
-      capturedImageDataUrl: true,
-      capturedImageKey: true,
-      capturedBackImageDataUrl: true,
-      capturedBackImageKey: true,
-    },
-  });
-  if (!existing) return null;
-  return {
-    diagnostics: (existing.diagnostics as MatchedScanDiagnostics | null) ?? null,
-    images: {
-      capturedImageUrl: await resolveScanImageUrl(existing),
-      capturedBackImageUrl: await resolveBackScanImageUrl(existing),
-    },
-  };
-}
 
 export async function loadCardStorageLocation(
   tx: Transaction,
@@ -142,79 +117,92 @@ export async function toCardScanOrigin(
   };
 }
 
-async function loadVisibleCardAcquisitionCost(
-  tx: Transaction,
-  orgId: string,
-  orgRole: OrgRole,
-  scanId: string,
-): Promise<CardAcquisitionCost | null> {
-  if (!(await canViewCardCosts(tx, orgId, orgRole))) return null;
-  const [card] = await tx
-    .select({
-      cost: sql<number | null>`CASE WHEN ${intakeLots.status} = 'open' THEN ${collectionCards.intakeOffer} ELSE ${collectionCards.acquisitionCost} END`,
-      currency: sql<string | null>`CASE WHEN ${intakeLots.status} = 'open' THEN ${collectionCards.intakeOfferCurrency} ELSE ${collectionCards.acquisitionCurrency} END`,
-    })
-    .from(collectionCards)
-    .innerJoin(collections, eq(collections.id, collectionCards.collectionId))
-    .leftJoin(intakeLots, eq(intakeLots.id, collectionCards.intakeLotId))
-    .where(
-      and(
-        eq(collectionCards.guid, scanId),
-        eq(collectionCards.orgId, orgId),
-        eq(collections.isDeleted, false),
-      ),
-    )
-    .limit(1);
-  if (!card) return null;
-  const currency =
-    card.cost !== null && card.currency
-      ? card.currency
-      : PRICE_SOURCE_FIELDS[(await loadOrgPricing(tx, orgId)).source].currency;
-  return { cost: card.cost, currency };
-}
-
 export async function loadCollectionCardDetails(
   tx: Transaction,
   orgId: string,
   orgRole: OrgRole,
   scanId: string,
-): Promise<{ details: Omit<CollectionCardDetails, "origin">; originRow: CardScanOriginRow | null } | null> {
-  const diagnosticsAndImages = await loadCardDiagnosticsAndImages(tx, orgId, scanId);
-  if (!diagnosticsAndImages) return null;
-  return {
-    details: {
-      ...diagnosticsAndImages,
-      location: await loadCardStorageLocation(tx, orgId, scanId),
-      cost: await loadVisibleCardAcquisitionCost(tx, orgId, orgRole, scanId),
-    },
-    originRow: await loadCardScanOriginRow(tx, orgId, scanId),
-  };
-}
-
-export async function loadCardAlternativeMatchesRow(
-  tx: Transaction,
-  orgId: string,
-  scanId: string,
-): Promise<CardAlternativeMatchesRow | null> {
+): Promise<LoadedCollectionCardDetails | null> {
+  const canViewCosts = await canViewCardCosts(tx, orgId, orgRole);
   const [row] = await tx
     .select({
+      diagnostics: collectionCards.diagnostics,
+      capturedImageDataUrl: collectionCards.capturedImageDataUrl,
+      capturedImageKey: collectionCards.capturedImageKey,
+      capturedBackImageDataUrl: collectionCards.capturedBackImageDataUrl,
+      capturedBackImageKey: collectionCards.capturedBackImageKey,
+      locationGuid: storageLocations.guid,
+      locationName: storageLocations.name,
+      locationPosition: collectionCards.locationPosition,
+      locationBatchSize: storageLocations.batchSize,
+      userId: collectionCards.scannedByUserId,
+      scannedAt: collectionCards.scannedAt,
+      deviceGuid: devices.guid,
+      deviceName: devices.name,
+      deviceIsDeleted: devices.isDeleted,
       card: collectionCards.card,
       alternativeMatches: collectionCards.alternativeMatches,
       gameKey: games.key,
       lang: collections.lang,
+      isInLiveCollection: sql<boolean>`${collections.isDeleted} = false`,
+      cost: sql<number | null>`CASE WHEN ${intakeLots.status} = 'open' THEN ${collectionCards.intakeOffer} ELSE ${collectionCards.acquisitionCost} END`,
+      costCurrency: sql<string | null>`CASE WHEN ${intakeLots.status} = 'open' THEN ${collectionCards.intakeOfferCurrency} ELSE ${collectionCards.acquisitionCurrency} END`,
     })
     .from(collectionCards)
-    .innerJoin(collections, eq(collections.id, collectionCards.collectionId))
+    .leftJoin(collections, eq(collections.id, collectionCards.collectionId))
     .leftJoin(games, eq(games.id, collections.gameId))
-    .where(and(eq(collectionCards.guid, scanId), eq(collectionCards.orgId, orgId)));
-  if (!row || !Array.isArray(row.alternativeMatches) || row.alternativeMatches.length === 0) {
-    return null;
-  }
+    .leftJoin(
+      storageLocations,
+      and(eq(storageLocations.id, collectionCards.locationId), eq(storageLocations.isDeleted, false)),
+    )
+    .leftJoin(devices, eq(devices.id, collectionCards.scannedByDeviceId))
+    .leftJoin(intakeLots, eq(intakeLots.id, collectionCards.intakeLotId))
+    .where(and(eq(collectionCards.guid, scanId), eq(collectionCards.orgId, orgId)))
+    .limit(1);
+  if (!row) return null;
+  const showsCost = canViewCosts && row.isInLiveCollection === true;
+  const cost: CardAcquisitionCost | null = showsCost
+    ? {
+        cost: row.cost,
+        currency:
+          row.cost !== null && row.costCurrency
+            ? row.costCurrency
+            : PRICE_SOURCE_FIELDS[(await loadOrgPricing(tx, orgId)).source].currency,
+      }
+    : null;
   return {
-    card: row.card as PlayingCard,
-    alternativeMatches: row.alternativeMatches as PlayingCardWithDistance[],
-    gameKey: row.gameKey,
-    lang: row.lang,
+    details: {
+      diagnostics: (row.diagnostics as MatchedScanDiagnostics | null) ?? null,
+      images: {
+        capturedImageUrl: await resolveScanImageUrl(row),
+        capturedBackImageUrl: await resolveBackScanImageUrl(row),
+      },
+      location: row.locationGuid
+        ? {
+            guid: row.locationGuid,
+            name: row.locationName ?? "",
+            position: row.locationPosition ?? 0,
+            batchSize: row.locationBatchSize,
+          }
+        : null,
+      cost,
+    },
+    originRow: {
+      userId: row.userId,
+      scannedAt: row.scannedAt,
+      deviceGuid: row.deviceGuid,
+      deviceName: row.deviceName,
+      deviceIsDeleted: row.deviceIsDeleted,
+    },
+    alternativeMatchesRow:
+      row.lang !== null && Array.isArray(row.alternativeMatches) && row.alternativeMatches.length > 0
+        ? {
+            card: row.card as PlayingCard,
+            alternativeMatches: row.alternativeMatches as PlayingCardWithDistance[],
+            gameKey: row.gameKey,
+            lang: row.lang,
+          }
+        : null,
   };
 }
 

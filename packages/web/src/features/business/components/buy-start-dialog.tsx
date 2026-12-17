@@ -111,6 +111,7 @@ export function BuyStartDialog({
           notes: values.notes || null,
         }),
       t("intake.created"),
+      { refreshes: ["intake"] },
     );
     if (!result?.data) return;
     writeBuyStartMemory(orgId, {

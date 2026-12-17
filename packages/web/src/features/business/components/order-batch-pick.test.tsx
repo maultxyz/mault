@@ -89,7 +89,7 @@ vi.mock("@/features/business/api/business", () => ({
     queryKey: ["business", "order", guid],
     queryFn: async () => mockOrders[guid],
   }),
-  setOrderPicked: vi.fn().mockResolvedValue({ success: true, data: null }),
+  setOrdersPicked: vi.fn().mockResolvedValue({ success: true, data: null }),
   updateOrder: (...args: unknown[]) => updateOrderMock(...args),
   fulfilOrder: vi.fn().mockResolvedValue({ success: true, data: null }),
   createSorterPickRun: (...args: unknown[]) => createSorterPickRunMock(...args),

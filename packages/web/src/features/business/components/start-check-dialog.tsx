@@ -49,8 +49,10 @@ export function StartCheckDialog({
   }, [open, form]);
 
   const submit = async (values: AccuracyCheckFormValues) => {
-    const result = await run(() =>
-      createAccuracyCheck({ collectionGuid, intakeLotGuid: null, ...values }),
+    const result = await run(
+      () => createAccuracyCheck({ collectionGuid, intakeLotGuid: null, ...values }),
+      undefined,
+      { refreshes: ["accuracy"] },
     );
     if (result?.data) {
       onOpenChange(false);

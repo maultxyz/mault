@@ -5,6 +5,7 @@ import {
   disabled as disabledModifier,
   tint,
 } from "@expo/ui/swift-ui/modifiers";
+import { useNativeColorScheme } from "@/hooks/use-native-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import type { SliderProps } from "@/lib/interfaces/ui";
 
@@ -19,6 +20,7 @@ export function Slider({
   onValueChange,
 }: SliderProps) {
   const colors = useTheme();
+  const colorScheme = useNativeColorScheme();
   const changeValue = (next: number) => {
     const stepped = Number((Math.round((next - min) / step) * step + min).toFixed(6));
     const clamped = Math.min(max, Math.max(min, stepped));
@@ -26,7 +28,7 @@ export function Slider({
   };
 
   return (
-    <Host matchContents={{ vertical: true }} style={{ alignSelf: "stretch" }}>
+    <Host colorScheme={colorScheme} matchContents={{ vertical: true }} style={{ alignSelf: "stretch" }}>
       <SwiftUISlider
         value={value}
         min={min}

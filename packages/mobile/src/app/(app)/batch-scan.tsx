@@ -26,6 +26,7 @@ import { TorchToggle } from "@/features/scanner/components/torch-toggle";
 import { BatchScanCorrectionSheet } from "@/features/scanner/components/batch-scan-correction-sheet";
 import { BatchScanPhoto } from "@/features/scanner/components/batch-scan-photo";
 import { BatchScanRow } from "@/features/scanner/components/batch-scan-row";
+import { CameraColorScope } from "@/features/scanner/components/camera-color-scope";
 import { CameraChip } from "@/features/scanner/components/camera-chip";
 import { CameraEmptyStateFrame } from "@/features/scanner/components/camera-empty-state-frame";
 import { CameraNotice } from "@/features/scanner/components/camera-notice";
@@ -320,76 +321,78 @@ export default function BatchScanScreen() {
         </CameraEmptyStateFrame>
       )}
 
-      <View
-        pointerEvents="box-none"
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          gap: SPACING.sm,
-          paddingTop: insets.top + SPACING.md,
-          paddingHorizontal: SCREEN_GUTTER,
-        }}
-      >
-        <IconButton icon="back" variant="camera" accessibilityLabel={t("common.back")} onPress={() => router.back()} />
-        <View style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>
-          <CameraChip
-            icon="multiCard"
-            dotColor={isRemoveMode ? colors.destructive : undefined}
-            label={
-              canScanBatch
-                ? isRemoveMode && batch.collection
-                  ? t("scan.removal.title", { collection: batch.collection.name })
-                  : (destinationName ?? batch.collection?.name ?? "")
-                : t("batchScan.title")
-            }
-            onPress={openDestinationPicker}
+      <CameraColorScope>
+        <View
+          pointerEvents="box-none"
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: SPACING.sm,
+            paddingTop: insets.top + SPACING.md,
+            paddingHorizontal: SCREEN_GUTTER,
+          }}
+        >
+          <IconButton icon="back" variant="camera" accessibilityLabel={t("common.back")} onPress={() => router.back()} />
+          <View style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>
+            <CameraChip
+              icon="multiCard"
+              dotColor={isRemoveMode ? colors.destructive : undefined}
+              label={
+                canScanBatch
+                  ? isRemoveMode && batch.collection
+                    ? t("scan.removal.title", { collection: batch.collection.name })
+                    : (destinationName ?? batch.collection?.name ?? "")
+                  : t("batchScan.title")
+              }
+              onPress={openDestinationPicker}
+            />
+          </View>
+          <TorchToggle torch={torch} />
+        </View>
+        <View pointerEvents="box-none" style={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: SPACING.sm }}>
+          <TorchBrightness torch={torch} />
+        </View>
+
+        <View
+          style={{
+            position: "absolute",
+            left: SCREEN_GUTTER,
+            right: SCREEN_GUTTER,
+            bottom: insets.bottom + SPACING.lg,
+            gap: SPACING.md,
+            alignItems: "center",
+          }}
+        >
+          {modelError ? (
+            <CameraNotice tone="destructive" title={t("scan.modelErrorTitle")} description={modelError} />
+          ) : !canScanBatch ? (
+            <CameraNotice tone="warning" title={t("scan.noCollectionTitle")} description={t("scan.noCollectionDescription")} />
+          ) : (
+            <View style={{ alignItems: "center", gap: SPACING.xs }}>
+              <AppText
+                accessibilityRole="header"
+                size="lg"
+                heading
+                weight="semibold"
+                style={{ color: colors.onCamera, textAlign: "center" }}
+              >
+                {t("batchScan.title")}
+              </AppText>
+              <AppText size="sm" accessibilityLiveRegion="polite" style={{ color: colors.onCamera, textAlign: "center" }}>
+                {modelsReady ? t("batchScan.hint") : t("batchScan.loadingModels")}
+              </AppText>
+            </View>
+          )}
+          {modeControl}
+          <ShutterButton
+            running={isCapturing}
+            icon="camera"
+            label={t("batchScan.takePhoto")}
+            disabled={!active || !modelsReady || !!modelError || isCapturing || !canScanBatch}
+            onPress={() => void takePhoto()}
           />
         </View>
-        <TorchToggle torch={torch} />
-      </View>
-      <View pointerEvents="box-none" style={{ paddingHorizontal: SCREEN_GUTTER, paddingTop: SPACING.sm }}>
-        <TorchBrightness torch={torch} />
-      </View>
-
-      <View
-        style={{
-          position: "absolute",
-          left: SCREEN_GUTTER,
-          right: SCREEN_GUTTER,
-          bottom: insets.bottom + SPACING.lg,
-          gap: SPACING.md,
-          alignItems: "center",
-        }}
-      >
-        {modelError ? (
-          <CameraNotice tone="destructive" title={t("scan.modelErrorTitle")} description={modelError} />
-        ) : !canScanBatch ? (
-          <CameraNotice tone="warning" title={t("scan.noCollectionTitle")} description={t("scan.noCollectionDescription")} />
-        ) : (
-          <View style={{ alignItems: "center", gap: SPACING.xs }}>
-            <AppText
-              accessibilityRole="header"
-              size="lg"
-              heading
-              weight="semibold"
-              style={{ color: colors.onCamera, textAlign: "center" }}
-            >
-              {t("batchScan.title")}
-            </AppText>
-            <AppText size="sm" accessibilityLiveRegion="polite" style={{ color: colors.onCamera, textAlign: "center" }}>
-              {modelsReady ? t("batchScan.hint") : t("batchScan.loadingModels")}
-            </AppText>
-          </View>
-        )}
-        {modeControl}
-        <ShutterButton
-          running={isCapturing}
-          icon="camera"
-          label={t("batchScan.takePhoto")}
-          disabled={!active || !modelsReady || !!modelError || isCapturing || !canScanBatch}
-          onPress={() => void takePhoto()}
-        />
-      </View>
+      </CameraColorScope>
       {destinationSheet}
     </View>
   );

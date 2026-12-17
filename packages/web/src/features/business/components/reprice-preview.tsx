@@ -86,12 +86,15 @@ export function RepricePreview({ scope, onDone }: RepricePreviewProps) {
 
   const apply = async () => {
     setIsApplying(true);
-    const result = await run(() =>
-      applyReprice(
-        isReviewEnabled && keptScanIds.size > 0
-          ? { ...scope, keepScanIds: [...keptScanIds] }
-          : scope,
-      ),
+    const result = await run(
+      () =>
+        applyReprice(
+          isReviewEnabled && keptScanIds.size > 0
+            ? { ...scope, keepScanIds: [...keptScanIds] }
+            : scope,
+        ),
+      undefined,
+      { refreshes: ["pricing", "cards"] },
     );
     setIsApplying(false);
     if (!result?.data) return;
@@ -107,7 +110,9 @@ export function RepricePreview({ scope, onDone }: RepricePreviewProps) {
             action: {
               label: t("reprice.undo"),
               onClick: () =>
-                void run(() => revertReprice(runId), t("reprice.undone", { count: changedCount })),
+                void run(() => revertReprice(runId), t("reprice.undone", { count: changedCount }), {
+                  refreshes: ["pricing", "cards"],
+                }),
             },
             cancel: seeChanges,
           }

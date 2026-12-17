@@ -104,6 +104,7 @@ import {
   invalidateCollectionCards,
   invalidateUnmatchedCards,
   refreshCollectionCardsAfterScanSave,
+  refreshUnmatchedCardsAfterScanSave,
   removeFromCardPages,
   updateInCardPages,
 } from "@/features/collections/lib/card-page-cache";
@@ -1603,8 +1604,7 @@ export function ScannedCardsProvider({
           })
           .finally(() => {
             settlePendingBinCard(record.scanId);
-            void invalidateBinCounts(queryClient, collection.guid);
-            void invalidateUnmatchedCards(queryClient, collection.guid);
+            refreshUnmatchedCardsAfterScanSave(queryClient, collection.guid);
           });
       });
       void runScanDisposition({

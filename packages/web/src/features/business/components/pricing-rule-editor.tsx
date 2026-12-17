@@ -76,10 +76,13 @@ export function PricingRuleEditor({ ruleId, rule, currency }: PricingRuleEditorP
   };
 
   const submit = async (formValues: PricingRuleFormValues) => {
-    const result = await run(() =>
-      savePricingRule(
-        formValuesToPricingRule(ruleId, isFallback ? { ...formValues, coversAllCards: true, isEnabled: true } : formValues),
-      ),
+    const result = await run(
+      () =>
+        savePricingRule(
+          formValuesToPricingRule(ruleId, isFallback ? { ...formValues, coversAllCards: true, isEnabled: true } : formValues),
+        ),
+      undefined,
+      { refreshes: ["pricing", "cards"] },
     );
     if (!result) return;
     toast.success(
@@ -92,7 +95,9 @@ export function PricingRuleEditor({ ruleId, rule, currency }: PricingRuleEditorP
 
   const remove = async () => {
     setIsDeleting(true);
-    const result = await run(() => deletePricingRule(ruleId));
+    const result = await run(() => deletePricingRule(ruleId), undefined, {
+      refreshes: ["pricing", "cards"],
+    });
     setIsDeleting(false);
     if (!result) return;
     toast.success(t("pricingRules.editor.deleted", { name: rule?.name ?? "" }));

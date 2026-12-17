@@ -69,6 +69,7 @@ import { CameraNoticeStack } from "@/features/scanner/components/camera-notice-s
 import { ScanSessionBar } from "@/features/scanner/components/scan-session-bar";
 import { ScanTargetSheet } from "@/features/scanner/components/scan-target-sheet";
 import { CameraEmptyStateFrame } from "@/features/scanner/components/camera-empty-state-frame";
+import { CameraColorScope } from "@/features/scanner/components/camera-color-scope";
 import { CameraNotice } from "@/features/scanner/components/camera-notice";
 import { CameraPermissionEmptyState } from "@/features/scanner/components/camera-permission-empty-state";
 import { LiveCardOutline } from "@/features/scanner/components/live-card-outline";
@@ -973,211 +974,213 @@ export default function ScanScreen() {
         />
       ) : null}
 
-      <View
-        pointerEvents="box-none"
-        style={{
-          paddingTop: SPACING.md,
-          paddingBottom: SPACING.xl,
-          paddingHorizontal: SCREEN_GUTTER,
-          gap: SPACING.md,
-          experimental_backgroundImage: CAMERA_TOP_SCRIM_GRADIENT,
-        }}
-      >
-        <View pointerEvents="box-none" style={{ flexDirection: "row", alignItems: "center", gap: SPACING.sm }}>
-          <View pointerEvents="box-none" style={{ flex: 1, minWidth: 0 }}>
-            <CameraTextRow
-              emphasis="title"
-              icon={session.removal.isEnabled ? "trash" : undefined}
-              label={targetSummary}
-              accessibilityLabel={
-                inPile || collection ? `${t("scan.target.title")}: ${targetSummary}` : t("scan.chooseCollection")
-              }
-              onPress={
-                inPile || collection
-                  ? () => setTargetSheetOpen(true)
-                  : collections.length === 0 && !collectionsQuery.isPending
-                    ? () => router.push("/collection-new")
-                    : () => setCollectionPickerOpen(true)
-              }
-            />
-          </View>
-          <TorchToggle torch={torch} />
-          <SorterLedToggle leds={session.leds} />
-          <IconButton
-            icon="more"
-            variant="camera"
-            size={CAMERA_CONTROL_SIZE}
-            accessibilityLabel={t("scan.options.title")}
-            onPress={() => setOptionsOpen(true)}
-          />
-        </View>
-        <View
-          pointerEvents="box-none"
-          style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACING.sm }}
-        >
-          {(collection || inPile) && !session.removal.isEnabled ? (
-            <CameraSessionChip
-              label={session.scanCondition}
-              accessibilityLabel={`${t("scan.options.condition")}: ${t(`cardDetail.conditions.${session.scanCondition}`)}`}
-              onPress={() => setConditionPickerOpen(true)}
-            />
-          ) : null}
-          {(collection || inPile) && !session.removal.isEnabled && foilTypes.length > 0 ? (
-            <CameraSessionChip
-              label={session.forcedFoilType ?? t("scan.options.notFoil")}
-              accessibilityLabel={`${t("scan.options.foilType")}: ${session.forcedFoilType ?? t("scan.options.notFoil")}`}
-              onPress={() => setFoilPickerOpen(true)}
-            />
-          ) : null}
-          <View
-            pointerEvents="box-none"
-            accessibilityLiveRegion="polite"
-            style={{ flex: 1, minWidth: CAMERA_STATUS_MIN_WIDTH, alignItems: "flex-end" }}
-          >
-            <CameraTextRow emphasis="status" dotColor={phaseColor} label={statusText} />
-          </View>
-        </View>
-        {orderSortProgress ? (
-          <View pointerEvents="box-none" style={{ flexDirection: "row" }}>
-            <CameraSessionChip
-              label={t("scan.orderSort.chip", {
-                scanned: orderSortProgress.scannedCount,
-                count: orderSortProgress.expectedCount,
-              })}
-              accessibilityLabel={t("scan.orderSort.chipLabel", {
-                scanned: orderSortProgress.scannedCount,
-                count: orderSortProgress.expectedCount,
-                missing: orderSortProgress.missingCount,
-              })}
-              onPress={() => setOrderSortProgressOpen(true)}
-            />
-          </View>
-        ) : null}
-        {showsOpenBuyLine && openBuy ? (
-          <ScanBuyChip
-            buy={openBuy}
-            onPress={isSorterSessionRunning ? explainSorterSessionLock : () => openBuySheet(openBuy)}
-          />
-        ) : null}
-        <TorchBrightness torch={torch} />
-        <CameraNoticeStack notices={notices} />
-      </View>
-
-      <TabBottomSafeAreaView
-        pointerEvents="box-none"
-        style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}
-      >
+      <CameraColorScope>
         <View
           pointerEvents="box-none"
           style={{
+            paddingTop: SPACING.md,
+            paddingBottom: SPACING.xl,
             paddingHorizontal: SCREEN_GUTTER,
-            paddingTop: SPACING.xl,
-            paddingBottom: SPACING.lg,
             gap: SPACING.md,
+            experimental_backgroundImage: CAMERA_TOP_SCRIM_GRADIENT,
           }}
         >
-          {showsEmergencyStop ? (
-            <View pointerEvents="box-none" style={{ flexDirection: "row" }}>
-              <Button
-                variant="destructive"
-                icon="handStop"
-                label={t("scan.emergencyStop")}
-                accessibilityHint={t("scan.emergencyStopHint")}
-                onPress={stopSorter}
-              />
-            </View>
-          ) : null}
-          {showsScanPanel && latestFeedEntry ? (
-            <ScanResultPanel
-              entry={latestFeedEntry}
-              isVisible={focused}
-              canRetry={!sorterDriven && canScanOnce && !RUNNING_PHASES.includes(session.phase)}
-              isSwapping={swappingScanId === latestFeedEntry.scanId}
-              showsAlternatives={!!latestFeedEntry.lowConfidence || alternativesOpenScanId === latestFeedEntry.scanId}
-              showsFinish={foilTypes.length > 0}
-              onFix={() => fixScan(latestFeedEntry)}
-              onUndo={() => undoScan(latestFeedEntry)}
-              onRetry={session.scanOnce}
-              onSearchByName={() => {
-                holdHandScanWhileAway();
-                router.push({
-                  pathname: "/unmatched-card",
-                  params: { guid: latestFeedEntry.collectionGuid ?? "", scanId: latestFeedEntry.scanId },
-                });
-              }}
-              onPickAlternative={(alternative) => void swapToAlternative(latestFeedEntry, alternative)}
-              onDismiss={() => setDismissedScanId(latestFeedEntry.scanId)}
-              onOpenCard={scannedCardOpener(latestFeedEntry)}
-            />
-          ) : null}
-          <View pointerEvents="box-none" style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
-            <View pointerEvents="box-none" style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>
-              {inPile && pileSummary.count > 0 ? (
-                <ScanSessionBar
-                  summary={pileSummary}
-                  waitingToUploadCount={pendingCount}
-                  formattedValue={pileSummary.value != null ? formatPrice(pileSummary.value) : null}
-                  isPile
-                  onPress={openPile}
-                />
-              ) : sessionSummary.count > 0 || pendingCount > 0 ? (
-                <ScanSessionBar
-                  summary={sessionSummary}
-                  waitingToUploadCount={pendingCount}
-                  formattedValue={formattedSessionValue}
-                  onPress={() => setSessionOpen(true)}
-                />
-              ) : null}
-            </View>
-            {sorterDriven ? (
-              <ShutterButton
-                running={session.isRunning}
-                icon={session.isRunning ? "pause" : "play"}
-                label={
-                  session.isRunning ? t("scan.pauseAction") : session.phase === "paused" ? t("scan.resume") : t("scan.start")
+          <View pointerEvents="box-none" style={{ flexDirection: "row", alignItems: "center", gap: SPACING.sm }}>
+            <View pointerEvents="box-none" style={{ flex: 1, minWidth: 0 }}>
+              <CameraTextRow
+                emphasis="title"
+                icon={session.removal.isEnabled ? "trash" : undefined}
+                label={targetSummary}
+                accessibilityLabel={
+                  inPile || collection ? `${t("scan.target.title")}: ${targetSummary}` : t("scan.chooseCollection")
                 }
-                disabled={emergencyStopped || (!session.isRunning && !session.canStart)}
                 onPress={
-                  session.isRunning ? session.pause : session.phase === "paused" ? session.resume : session.start
+                  inPile || collection
+                    ? () => setTargetSheetOpen(true)
+                    : collections.length === 0 && !collectionsQuery.isPending
+                      ? () => router.push("/collection-new")
+                      : () => setCollectionPickerOpen(true)
                 }
               />
-            ) : (
-              <ShutterButton
-                running={false}
-                icon="camera"
-                label={t("scan.scanOnce")}
-                disabled={!canScanOnce || RUNNING_PHASES.includes(session.phase)}
-                onPress={session.scanOnce}
+            </View>
+            <TorchToggle torch={torch} />
+            <SorterLedToggle leds={session.leds} />
+            <IconButton
+              icon="more"
+              variant="camera"
+              size={CAMERA_CONTROL_SIZE}
+              accessibilityLabel={t("scan.options.title")}
+              onPress={() => setOptionsOpen(true)}
+            />
+          </View>
+          <View
+            pointerEvents="box-none"
+            style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACING.sm }}
+          >
+            {(collection || inPile) && !session.removal.isEnabled ? (
+              <CameraSessionChip
+                label={session.scanCondition}
+                accessibilityLabel={`${t("scan.options.condition")}: ${t(`cardDetail.conditions.${session.scanCondition}`)}`}
+                onPress={() => setConditionPickerOpen(true)}
               />
-            )}
-            <View pointerEvents="box-none" style={{ flex: 1, alignItems: "flex-end" }}>
-              {sorter.isConnected ? (
-                <IconButton
-                  icon="adjust"
-                  variant="camera"
-                  size={CAMERA_CONTROL_SIZE}
-                  accessibilityLabel={t("scan.controls.open")}
-                  onPress={() => setControlsOpen(true)}
-                />
-              ) : null}
-              {(inPile || (collection && !collection.sortsByGame)) && !sorter.isConnected && !isSorterSessionRunning ? (
-                <IconButton
-                  icon="multiCard"
-                  variant="camera"
-                  size={CAMERA_CONTROL_SIZE}
-                  accessibilityLabel={t("batchScan.open")}
-                  onPress={() =>
-                    router.push({
-                      pathname: "/batch-scan",
-                      params: { mode: session.removal.isEnabled ? "remove" : "add" },
-                    })
-                  }
-                />
-              ) : null}
+            ) : null}
+            {(collection || inPile) && !session.removal.isEnabled && foilTypes.length > 0 ? (
+              <CameraSessionChip
+                label={session.forcedFoilType ?? t("scan.options.notFoil")}
+                accessibilityLabel={`${t("scan.options.foilType")}: ${session.forcedFoilType ?? t("scan.options.notFoil")}`}
+                onPress={() => setFoilPickerOpen(true)}
+              />
+            ) : null}
+            <View
+              pointerEvents="box-none"
+              accessibilityLiveRegion="polite"
+              style={{ flex: 1, minWidth: CAMERA_STATUS_MIN_WIDTH, alignItems: "flex-end" }}
+            >
+              <CameraTextRow emphasis="status" dotColor={phaseColor} label={statusText} />
             </View>
           </View>
+          {orderSortProgress ? (
+            <View pointerEvents="box-none" style={{ flexDirection: "row" }}>
+              <CameraSessionChip
+                label={t("scan.orderSort.chip", {
+                  scanned: orderSortProgress.scannedCount,
+                  count: orderSortProgress.expectedCount,
+                })}
+                accessibilityLabel={t("scan.orderSort.chipLabel", {
+                  scanned: orderSortProgress.scannedCount,
+                  count: orderSortProgress.expectedCount,
+                  missing: orderSortProgress.missingCount,
+                })}
+                onPress={() => setOrderSortProgressOpen(true)}
+              />
+            </View>
+          ) : null}
+          {showsOpenBuyLine && openBuy ? (
+            <ScanBuyChip
+              buy={openBuy}
+              onPress={isSorterSessionRunning ? explainSorterSessionLock : () => openBuySheet(openBuy)}
+            />
+          ) : null}
+          <TorchBrightness torch={torch} />
+          <CameraNoticeStack notices={notices} />
         </View>
-      </TabBottomSafeAreaView>
+
+        <TabBottomSafeAreaView
+          pointerEvents="box-none"
+          style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}
+        >
+          <View
+            pointerEvents="box-none"
+            style={{
+              paddingHorizontal: SCREEN_GUTTER,
+              paddingTop: SPACING.xl,
+              paddingBottom: SPACING.lg,
+              gap: SPACING.md,
+            }}
+          >
+            {showsEmergencyStop ? (
+              <View pointerEvents="box-none" style={{ flexDirection: "row" }}>
+                <Button
+                  variant="destructive"
+                  icon="handStop"
+                  label={t("scan.emergencyStop")}
+                  accessibilityHint={t("scan.emergencyStopHint")}
+                  onPress={stopSorter}
+                />
+              </View>
+            ) : null}
+            {showsScanPanel && latestFeedEntry ? (
+              <ScanResultPanel
+                entry={latestFeedEntry}
+                isVisible={focused}
+                canRetry={!sorterDriven && canScanOnce && !RUNNING_PHASES.includes(session.phase)}
+                isSwapping={swappingScanId === latestFeedEntry.scanId}
+                showsAlternatives={!!latestFeedEntry.lowConfidence || alternativesOpenScanId === latestFeedEntry.scanId}
+                showsFinish={foilTypes.length > 0}
+                onFix={() => fixScan(latestFeedEntry)}
+                onUndo={() => undoScan(latestFeedEntry)}
+                onRetry={session.scanOnce}
+                onSearchByName={() => {
+                  holdHandScanWhileAway();
+                  router.push({
+                    pathname: "/unmatched-card",
+                    params: { guid: latestFeedEntry.collectionGuid ?? "", scanId: latestFeedEntry.scanId },
+                  });
+                }}
+                onPickAlternative={(alternative) => void swapToAlternative(latestFeedEntry, alternative)}
+                onDismiss={() => setDismissedScanId(latestFeedEntry.scanId)}
+                onOpenCard={scannedCardOpener(latestFeedEntry)}
+              />
+            ) : null}
+            <View pointerEvents="box-none" style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
+              <View pointerEvents="box-none" style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>
+                {inPile && pileSummary.count > 0 ? (
+                  <ScanSessionBar
+                    summary={pileSummary}
+                    waitingToUploadCount={pendingCount}
+                    formattedValue={pileSummary.value != null ? formatPrice(pileSummary.value) : null}
+                    isPile
+                    onPress={openPile}
+                  />
+                ) : sessionSummary.count > 0 || pendingCount > 0 ? (
+                  <ScanSessionBar
+                    summary={sessionSummary}
+                    waitingToUploadCount={pendingCount}
+                    formattedValue={formattedSessionValue}
+                    onPress={() => setSessionOpen(true)}
+                  />
+                ) : null}
+              </View>
+              {sorterDriven ? (
+                <ShutterButton
+                  running={session.isRunning}
+                  icon={session.isRunning ? "pause" : "play"}
+                  label={
+                    session.isRunning ? t("scan.pauseAction") : session.phase === "paused" ? t("scan.resume") : t("scan.start")
+                  }
+                  disabled={emergencyStopped || (!session.isRunning && !session.canStart)}
+                  onPress={
+                    session.isRunning ? session.pause : session.phase === "paused" ? session.resume : session.start
+                  }
+                />
+              ) : (
+                <ShutterButton
+                  running={false}
+                  icon="camera"
+                  label={t("scan.scanOnce")}
+                  disabled={!canScanOnce || RUNNING_PHASES.includes(session.phase)}
+                  onPress={session.scanOnce}
+                />
+              )}
+              <View pointerEvents="box-none" style={{ flex: 1, alignItems: "flex-end" }}>
+                {sorter.isConnected ? (
+                  <IconButton
+                    icon="adjust"
+                    variant="camera"
+                    size={CAMERA_CONTROL_SIZE}
+                    accessibilityLabel={t("scan.controls.open")}
+                    onPress={() => setControlsOpen(true)}
+                  />
+                ) : null}
+                {(inPile || (collection && !collection.sortsByGame)) && !sorter.isConnected && !isSorterSessionRunning ? (
+                  <IconButton
+                    icon="multiCard"
+                    variant="camera"
+                    size={CAMERA_CONTROL_SIZE}
+                    accessibilityLabel={t("batchScan.open")}
+                    onPress={() =>
+                      router.push({
+                        pathname: "/batch-scan",
+                        params: { mode: session.removal.isEnabled ? "remove" : "add" },
+                      })
+                    }
+                  />
+                ) : null}
+              </View>
+            </View>
+          </View>
+        </TabBottomSafeAreaView>
+      </CameraColorScope>
       <ScanTargetSheet visible={targetSheetOpen} rows={targetRows} onClose={() => setTargetSheetOpen(false)} />
       <ScanTipsSheet visible={tipsOpen && focused} onClose={closeTips} />
       <ScanOptionsSheet

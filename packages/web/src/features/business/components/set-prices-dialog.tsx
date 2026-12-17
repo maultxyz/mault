@@ -68,7 +68,9 @@ function SellPriceForm({ scanIds, sellRule, onDone }: SetPricesTabFormProps) {
   const fixedPrice = useWatch({ control: form.control, name: "fixedPrice" });
 
   const submit = async (values: SellPriceFormValues) => {
-    const result = await run(() => setCardSellPrice(sellPriceRequestOf(scanIds, values)));
+    const result = await run(() => setCardSellPrice(sellPriceRequestOf(scanIds, values)), undefined, {
+      refreshes: ["pricing", "cards"],
+    });
     if (!result) return;
     toast.success(t("setPrices.sell.applied", { count: result.data?.updated ?? scanIds.length }));
     onDone();
@@ -154,7 +156,9 @@ function CardCostForm({ scanIds, onDone }: SetPricesTabFormProps) {
   const costMode = useWatch({ control: form.control, name: "mode" });
 
   const submit = async (values: CardCostFormValues) => {
-    const result = await run(() => setCardCost({ scanIds, ...values }));
+    const result = await run(() => setCardCost({ scanIds, ...values }), undefined, {
+      refreshes: ["pricing", "intake", "cards"],
+    });
     if (!result) return;
     toast.success(t("setPrices.cost.applied", { count: result.data?.updated ?? 0 }));
     onDone();

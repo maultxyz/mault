@@ -12,6 +12,9 @@ import {
   upsertMachineStatus,
   type MachineStatus,
   ORDERS_CHANGED_EVENT,
+  ORDER_PICK_PROGRESS_REFRESH_KEY,
+  ORDER_PICK_PROGRESS_REFRESH_MS,
+  type OrdersChangedEvent,
   PICK_LIST_CHANGED_EVENT,
   binSetsWithBinPickList,
   type BinSet,
@@ -69,6 +72,7 @@ const MachineStatusesContext = createContext<MachineStatus[]>([]);
 const BulkJobNoticeContext = createContext<BulkJobProgressEvent | null>(null);
 
 const throttleScanSaveCollectionsRefresh = createKeyedRefreshThrottle(SCAN_SAVE_COLLECTIONS_REFRESH_MS);
+const throttleOrderPickProgressRefresh = createKeyedRefreshThrottle(ORDER_PICK_PROGRESS_REFRESH_MS);
 
 function parse<T>(data: string | null | undefined): T | null {
   if (!data) return null;
@@ -161,7 +165,14 @@ export function AppStreamProvider({ children }: { children: ReactNode }) {
         void queryClient.invalidateQueries({ queryKey: ["org-overview"] });
         void queryClient.invalidateQueries({ queryKey: [WIDGET_SUMMARY_QUERY_KEY] });
       });
-      on(ORDERS_CHANGED_EVENT, () => void queryClient.invalidateQueries({ queryKey: BUSINESS_ORDERS_QUERY_KEY }));
+      on(ORDERS_CHANGED_EVENT, (data) => {
+        const refreshOrders = () => void queryClient.invalidateQueries({ queryKey: BUSINESS_ORDERS_QUERY_KEY });
+        if (parse<OrdersChangedEvent>(data)?.onlyPickProgress) {
+          throttleOrderPickProgressRefresh(ORDER_PICK_PROGRESS_REFRESH_KEY, refreshOrders);
+          return;
+        }
+        refreshOrders();
+      });
       on(BULK_JOB_PROGRESS_EVENT, (data) => {
         const event = parse<BulkJobProgressEvent>(data);
         if (!event) return;

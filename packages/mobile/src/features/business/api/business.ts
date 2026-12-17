@@ -36,7 +36,7 @@ import {
   type OrderFulfilInput,
   type OrderLineSubstitute,
   type OrderLineSubstituteInput,
-  type OrderPickedInput,
+  type OrderPickedBatchInput,
   type OrderAssigneeInput,
   type PickAssignee,
   FULFILMENT_ORDER_ASSIGNED_TO_ME,
@@ -281,8 +281,8 @@ export function assignOrder(guid: string, input: OrderAssigneeInput): Promise<nu
   return unwrapOr(apiPut<Result<null>>(`/api/business/orders/${guid}/assignee`, input), null);
 }
 
-export function setOrderPicked(guid: string, input: OrderPickedInput): Promise<null> {
-  return unwrapOr(apiPut<Result<null>>(`/api/business/orders/${guid}/picked`, input), null);
+export function setOrdersPicked(input: OrderPickedBatchInput): Promise<null> {
+  return unwrap(apiPost<Result<null>>("/api/business/orders/picked-cards", input));
 }
 
 export function substituteOrderLine(guid: string, input: OrderLineSubstituteInput): Promise<null> {

@@ -56,3 +56,8 @@ export const INVENTORY_MARGIN_CACHE_TTL_MS = 120_000;
 export const INVENTORY_MARGIN_CACHE_MAX_ENTRIES = 500;
 export const INVENTORY_MARGIN_MIN_MS_BETWEEN_LOADS = 15_000;
 export const ISO_DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+export const ORDER_PICK_PROGRESS_PATH_PATTERN = /\/orders\/(?:[^/]+\/picked|picked-cards)$/;
+
+export const ORDER_PATHS_WITHOUT_RESERVATION_CHANGES_PATTERN =
+  /\/orders\/(?:[^/]+\/(?:picked|assignee|order-bins)|picked-cards|bulk-assignee)$/;

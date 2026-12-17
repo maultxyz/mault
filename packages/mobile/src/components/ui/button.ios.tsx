@@ -21,6 +21,7 @@ import {
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { LoadingLogo } from "@/components/ui/loading-logo";
+import { useNativeColorScheme } from "@/hooks/use-native-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import { IOS_SYMBOLS } from "@/lib/constants/ios-symbols";
 import { SPACING } from "@/lib/constants/theme";
@@ -47,6 +48,7 @@ export function Button({
   accessibilityHint,
 }: ButtonProps) {
   const colors = useTheme();
+  const colorScheme = useNativeColorScheme();
   const appearance = {
     primary: { tintColor: colors.primary, foregroundColor: colors.primaryForeground },
     secondary: { tintColor: colors.primaryText, foregroundColor: colors.foreground },
@@ -86,7 +88,7 @@ export function Button({
           </Text>
         )}
       </View>
-      <Host
+      <Host colorScheme={colorScheme}
         alignment="center"
         style={StyleSheet.absoluteFill}
         onLayoutContent={({ nativeEvent }) =>
