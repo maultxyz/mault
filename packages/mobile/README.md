@@ -32,7 +32,7 @@ Not on the phone yet: firmware flashing, calibration history and import/export, 
 | `MOBILE_ANDROID_PACKAGE` | | Required to build. Same rule as the iOS bundle ID. |
 | `EAS_PROJECT_ID` | | Required for EAS builds; no default is committed. Copy it from expo.dev (project > Project ID) into the root `.env`. |
 
-On EAS, set these as EAS environment variables, because the root `.env` isn't uploaded. `EAS_PROJECT_ID` is the exception: EAS CLI needs it on the machine running `eas build` before it can fetch EAS variables, so it comes from the root `.env` locally and from the `EAS_PROJECT_ID` GitHub environment variable in `mobile-release.yml`.
+On EAS, set these as EAS environment variables, because the root `.env` isn't uploaded. `EAS_PROJECT_ID` is needed in both places: EAS CLI needs it on the machine running `eas build` before it can fetch EAS variables (the root `.env` locally, the `EAS_PROJECT_ID` GitHub environment variable in `mobile-release.yml`), and the build server needs it as an EAS variable too, because it evaluates `app.config.ts` again and push notifications read the project ID from the built app. Without the EAS variable, turning on push notifications fails with "Push notifications need an EAS project id."
 
 ## Running it
 

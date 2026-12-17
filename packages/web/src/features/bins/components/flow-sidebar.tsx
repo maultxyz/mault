@@ -97,7 +97,7 @@ export function FlowSidebar() {
     <div className="flex min-h-0 flex-col gap-2 overflow-y-auto" data-tour="flow-sidebar">
       <SortTestButton disabled={false} />
       <p className="text-xs text-foreground/70">{t("ruleBuilder.flow.hint")}</p>
-      <ol className="flex flex-col divide-y divide-border overflow-hidden rounded-card bg-card">
+      <ol className="flex shrink-0 flex-col divide-y divide-border overflow-hidden rounded-card bg-card">
         {rows.map((row) => {
           if ("config" in row) {
             const { config } = row;
