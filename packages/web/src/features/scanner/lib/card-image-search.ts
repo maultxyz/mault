@@ -440,6 +440,7 @@ async function runCardImageSearch(
           };
         }),
         readText: async (candidate) => {
+          if (!candidate.embedding) return null;
           const result = await readText(
             candidate.orientation,
             candidate.embedding,
