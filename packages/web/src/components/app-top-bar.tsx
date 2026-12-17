@@ -6,6 +6,7 @@ import { UserMenu } from "@/features/account/components/user-menu";
 import { FeatureHighlightsButton } from "@/features/feature-highlights/components/feature-highlights-button";
 import { PresetMenu } from "@/features/bins/components/preset-menu";
 import { CollectionMenu } from "@/features/collections/components/collection-menu";
+import { CollectionSessionButton } from "@/features/collections/components/collection-session-button";
 import { StationAttentionButton } from "@/features/scanner/components/station-attention-button";
 import { StationMenu } from "@/features/scanner/components/station-menu";
 import { OrgSwitcher } from "@/features/companies/components/org-switcher";
@@ -39,6 +40,7 @@ export function AppTopBar() {
         <StationAttentionButton />
         <BreadcrumbSeparator />
         <CollectionMenu />
+        <CollectionSessionButton />
         <BreadcrumbSeparator />
         <PresetMenu />
       </div>
