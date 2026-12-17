@@ -964,16 +964,19 @@ export function CardScanner({
 
   const canScan = isCameraActive;
   const wasReadyRef = useRef(canScan);
+  const pausedByCameraLossRef = useRef(false);
   useEffect(() => {
     if (piScan.cameraReady) {
       wasReadyRef.current = canScan;
       return;
     }
     if (!canScan && wasReadyRef.current) {
+      pausedByCameraLossRef.current = status !== "paused";
       handlePause();
     }
-    if (canScan && !wasReadyRef.current && status === "paused") {
-      handleResume();
+    if (canScan && !wasReadyRef.current) {
+      if (status === "paused" && pausedByCameraLossRef.current) handleResume();
+      pausedByCameraLossRef.current = false;
     }
     wasReadyRef.current = canScan;
   }, [canScan, handlePause, handleResume, piScan.cameraReady, status]);
