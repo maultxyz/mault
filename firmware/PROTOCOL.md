@@ -902,6 +902,11 @@ target module and module 1's sensor reads clear), the firmware tells module
 response. From firmware 2.16.1 the line goes out as soon as the close is
 commanded, without the 200 ms the feeder waits for it: a card from outside
 takes far longer than that to arrive, so it still lands on a closed bottom.
+From firmware 2.16.2 the line goes out earlier still: once module 1's sensor
+has read clear for 120 ms while the routed card falls toward its target, the
+firmware closes module 1's bottom and prints the line, before that card
+lands. If the routed card jams on the way, the next card may already be on
+its way, so treat the route error as a stop.
 
 - `{"event":"moduleOneClear"}`
 

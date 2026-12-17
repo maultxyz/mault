@@ -13,9 +13,13 @@ import {
 } from "@magic-vault/shared";
 import { fetchPinnedModel } from "./model-fetch";
 import { getOnnxRuntimeFailure } from "./onnx-runtime";
+import { createLocalVisionRecovery } from "./local-vision-recovery";
 
 let isEnabled = false;
 let hasFailed = false;
+const readRecovery = createLocalVisionRecovery("browserTextReading");
+
+class BrowserOcrReadTimeoutError extends Error {}
 let worker: Worker | null = null;
 let isWorkerReady = false;
 let nextReadId = 1;
@@ -26,19 +30,36 @@ export function setBrowserCardTextReading(enabled: boolean): void {
 }
 
 export function browserReadsCardText(): boolean {
-  return isEnabled && !hasFailed && !getOnnxRuntimeFailure() && typeof Worker !== "undefined";
+  return (
+    isEnabled &&
+    !hasFailed &&
+    readRecovery.isAvailable() &&
+    !getOnnxRuntimeFailure() &&
+    typeof Worker !== "undefined"
+  );
 }
 
-function stopAfterFailure(error: unknown): void {
-  if (hasFailed) return;
-  console.warn("[browser-ocr] text reading in the browser failed, the server reads the text:", error);
-  hasFailed = true;
+function stopWorker(error: unknown): void {
   isWorkerReady = false;
   worker?.terminate();
   worker = null;
   const failure = error instanceof Error ? error : new Error(String(error));
   for (const pending of pendingReads.values()) pending.reject(failure);
   pendingReads.clear();
+}
+
+function stopAfterFailure(error: unknown): void {
+  if (hasFailed) return;
+  console.warn("[browser-ocr] text reading in the browser failed, the server reads the text:", error);
+  hasFailed = true;
+  stopWorker(error);
+  readRecovery.stop();
+}
+
+function pauseAfterTimeout(error: BrowserOcrReadTimeoutError): void {
+  console.warn("[browser-ocr] text reading in the browser took too long, the server reads the text for now:", error);
+  stopWorker(error);
+  readRecovery.recordFailure();
 }
 
 function handleMessage(message: BrowserOcrWorkerMessage): void {
@@ -90,7 +111,7 @@ function readWithWorker(
   const pixels = imageData.data.buffer as ArrayBuffer;
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(
-      () => reject(new Error("Text reading in the browser took too long.")),
+      () => reject(new BrowserOcrReadTimeoutError("Text reading in the browser took too long.")),
       BROWSER_OCR_READ_TIMEOUT_MS,
     );
     pendingReads.set(readId, {
@@ -129,9 +150,12 @@ export async function readBrowserCardText(
   const imageData = canvas.getContext("2d")?.getImageData(0, 0, canvas.width, canvas.height);
   if (!imageData?.width || !imageData.height) return null;
   try {
-    return await readWithWorker(worker, imageData, gameKey);
+    const readouts = await readWithWorker(worker, imageData, gameKey);
+    readRecovery.recordSuccess();
+    return readouts;
   } catch (error) {
-    stopAfterFailure(error);
+    if (error instanceof BrowserOcrReadTimeoutError) pauseAfterTimeout(error);
+    else stopAfterFailure(error);
     return null;
   }
 }

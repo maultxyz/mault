@@ -33,7 +33,10 @@ export interface OutlineAnimationState {
   opacity: number;
 }
 
-export type CornerRejectReason = "not_present" | "unusable_quad";
+export type CornerRejectReason =
+  | "not_present"
+  | "unusable_quad"
+  | "implausible_outline";
 
 export interface CornerDetection {
   cardPresent: boolean;

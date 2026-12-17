@@ -22,6 +22,7 @@ import type {
 } from "./interfaces/api.interface";
 import type { PlayingCardWithDistance } from "./interfaces/card.interface";
 import type {
+  IdentifyRequestAttempt,
   IdentifyRequestRetryOptions,
   LookupMatchedCard,
   OrientedSearchCandidate,
@@ -355,6 +356,18 @@ export function toScanMatchDetails(
   };
 }
 
+export function isUnsureImageMatch(result: CardSearchResult): boolean {
+  return hasCardMatch(result) && needsTextSearch(result);
+}
+
+function isSureImageMatch(result: CardSearchResult): boolean {
+  return (
+    hasCardMatch(result) &&
+    !needsTextSearch(result) &&
+    !isCardBackResult(result)
+  );
+}
+
 export function isConfidentOrientationMatch(result: CardSearchResult): boolean {
   const leader = result.data?.[0];
   return leader != null && leader.distance <= PREFERRED_ORIENTATION_MAX_DISTANCE;
@@ -438,16 +451,20 @@ export function isRetryableIdentifyError(error: unknown): boolean {
 }
 
 export async function requestIdentifyWithRetries<T>(
-  send: () => Promise<T>,
+  send: (request: IdentifyRequestAttempt) => Promise<T>,
   {
     retryDelaysMs = IDENTIFY_REQUEST_RETRY_DELAYS_MS,
+    timeoutsMs,
     wait = (delayMs) =>
       new Promise<void>((resolve) => setTimeout(resolve, delayMs)),
   }: IdentifyRequestRetryOptions = {},
 ): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {
-      return await send();
+      return await send({
+        attempt,
+        timeoutMs: timeoutsMs?.[Math.min(attempt, timeoutsMs.length - 1)],
+      });
     } catch (error) {
       if (attempt >= retryDelaysMs.length || !isRetryableIdentifyError(error))
         throw new ScanIdentifyRequestError(error);
@@ -481,10 +498,43 @@ export async function identifyScanImage<T extends ScanImageCandidate>(
     ScanOrientation,
     Promise<(T & { ocr: OcrDiagnostics | null }) | null>
   >();
+  const routesEarlyBeforeEveryScanText =
+    !!options.routesEarlyBeforeEveryScanText &&
+    !!options.onImageMatchBeforeText;
+  let routedEarly = false;
+  const routeEarlyWhenSure = (
+    orientation: ScanOrientation,
+    imageResult: CardSearchResult,
+    candidate: T | undefined,
+  ) => {
+    if (
+      routedEarly ||
+      !routesEarlyBeforeEveryScanText ||
+      !candidate ||
+      !isSureImageMatch(imageResult) ||
+      (options.checkBothOrientations &&
+        (orientation !== preferredOrientation ||
+          !isConfidentOrientationMatch(imageResult)))
+    )
+      return;
+    routedEarly = true;
+    options.onImageMatchBeforeText?.({
+      ...candidate,
+      result: imageResult,
+      alternate: null,
+    });
+  };
   const image = await searchScanOrientations<T>(
     options.checkBothOrientations,
     async (orientation, reportImageResult) => {
-      const candidate = await options.search(orientation, reportImageResult);
+      const candidate = await options.search(
+        orientation,
+        (imageResult, candidate) => {
+          reportImageResult(imageResult);
+          if (options.ocrMode === "every-scan")
+            routeEarlyWhenSure(orientation, imageResult, candidate);
+        },
+      );
       if (
         readsTextWhenUnsure &&
         options.readText &&
@@ -514,11 +564,17 @@ export async function identifyScanImage<T extends ScanImageCandidate>(
       alternate: image.alternate,
       ocr: null,
       matchedBy: "embedding",
-      lowConfidenceMatch: false,
+      lowConfidenceMatch: isUnsureImageMatch(image.result),
     };
   }
   if (mode === "when-unsure" && hasCardMatch(image.result))
     options.onImageMatchBeforeText?.(image);
+  if (
+    mode === "every-scan" &&
+    image.alternate === null &&
+    image.textResult === undefined
+  )
+    routeEarlyWhenSure(image.orientation, image.result, image);
   const candidates: T[] = [image];
   if (
     image.alternate &&
@@ -572,6 +628,12 @@ export async function identifyScanImage<T extends ScanImageCandidate>(
   const textPickLooksUnlikeScan =
     usesText &&
     (text?.result.data?.[0]?.distance ?? 0) >= DISTANCE_THRESHOLD;
+  const textAgreesWithImage =
+    !!text &&
+    hasCardMatch(text.result) &&
+    text.result.data?.[0]?.cardId === image.result.data?.[0]?.cardId;
+  const unsureImageMatchStands =
+    !usesText && isUnsureImageMatch(image.result) && !textAgreesWithImage;
   return {
     pick: usesText ? text : image,
     alternate: image.alternate,
@@ -580,6 +642,7 @@ export async function identifyScanImage<T extends ScanImageCandidate>(
     lowConfidenceMatch:
       signalsDisagree ||
       textPickLooksUnlikeScan ||
+      unsureImageMatchStands ||
       (usesText && !hasCardMatch(image.result)),
   };
 }

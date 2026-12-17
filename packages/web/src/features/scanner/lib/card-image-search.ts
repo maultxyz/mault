@@ -49,6 +49,8 @@ import {
   identifyScanWithConsensus,
   imageResultWithParallelText,
   hasCardMatch,
+  IDENTIFY_IMAGE_REQUEST_TIMEOUTS_MS,
+  isUnsureImageMatch,
   requestIdentifyWithRetries,
   resolveCardSearchMatches,
   RESOLVED_GAME_KEY_FORM_FIELD,
@@ -296,8 +298,21 @@ async function runCardImageSearch(
   gameKey: string | undefined,
   preferredOrientation: ScanOrientation | null,
   knownCardContour: CardContour | null,
-  { settledCapture, onImageMatchBeforeText, timing, savesFullResolutionPhoto }: CardImageSearchExtras,
+  {
+    settledCapture,
+    onImageMatchBeforeText,
+    timing,
+    savesFullResolutionPhoto,
+    captureFullResolutionFrame,
+    routesEarlyBeforeEveryScanText,
+  }: CardImageSearchExtras,
 ): Promise<ScanAttemptOutcome> {
+  let fullResolutionFrame = settledCapture?.fullResolutionFrame ?? null;
+  const refreshFrameForPhoto = () => {
+    refreshFrame();
+    if (savesFullResolutionPhoto && captureFullResolutionFrame)
+      fullResolutionFrame = captureFullResolutionFrame();
+  };
   let fallbackReason = "card not detected";
   let detection: ScanDetectionDiagnostics = {
     cardDetected: false,
@@ -314,7 +329,7 @@ async function runCardImageSearch(
       ? knownCardOnPage(canvas, knownCardContour)
       : settledCapture
         ? dewarpSettledCard(settledCapture)
-        : await detectAndDewarpCard(canvas, refreshFrame));
+        : await detectAndDewarpCard(canvas, refreshFrameForPhoto));
     detection = {
       cardDetected: corners.cardPresent,
       sharpness: corners.sharpness,
@@ -362,17 +377,35 @@ async function runCardImageSearch(
           : Promise.resolve(null));
       };
       const readsTextWithImage = ocrMode === "every-scan" && !!cardContour;
-      const identified = await identifyScanImage({
+      const orientedEmbeddings = new Map<
+        ScanOrientation,
+        { canvas: HTMLCanvasElement; embedding: Promise<number[]> }
+      >();
+      const orientedEmbedding = (orientation: ScanOrientation) => {
+        const existing = orientedEmbeddings.get(orientation);
+        if (existing) return existing;
+        const oriented =
+          orientation === "rotated"
+            ? rotateCanvas180(dewarpedCanvas)
+            : dewarpedCanvas;
+        if (oriented !== dewarpedCanvas) created.push(oriented);
+        const embedding = measureScanTiming(timing, "embedding", () => embedCanvas(oriented));
+        embedding.catch(() => undefined);
+        const entry = { canvas: oriented, embedding };
+        orientedEmbeddings.set(orientation, entry);
+        return entry;
+      };
+      const identified = await identifyScanImage<OrientedCandidate>({
         checkBothOrientations,
         preferredOrientation,
         ocrMode,
+        routesEarlyBeforeEveryScanText,
         search: (orientation, reportImageResult) => measureScanTiming(timing, "imageSearch", async () => {
-          const oriented =
-            orientation === "rotated"
-              ? rotateCanvas180(dewarpedCanvas)
-              : dewarpedCanvas;
-          created.push(oriented);
-          const embedding = await measureScanTiming(timing, "embedding", () => embedCanvas(oriented));
+          const { canvas: oriented, embedding: embeddingRequest } =
+            orientedEmbedding(orientation);
+          const embedding = await embeddingRequest;
+          if (checkBothOrientations)
+            orientedEmbedding(orientation === "rotated" ? "upright" : "rotated");
           const vectorFormData = buildSearchFormData(
             embedding,
             scope,
@@ -380,10 +413,20 @@ async function runCardImageSearch(
             printingMarksFor(orientation),
           );
           const [result, textResult] = await imageResultWithParallelText(
-            requestIdentifyWithRetries(() =>
-              searchByVector(vectorFormData, IDENTIFY_REQUEST_OPTIONS),
+            requestIdentifyWithRetries(
+              ({ timeoutMs }) =>
+                searchByVector(vectorFormData, {
+                  ...IDENTIFY_REQUEST_OPTIONS,
+                  ...(timeoutMs ? { timeoutMs } : {}),
+                }),
+              { timeoutsMs: IDENTIFY_IMAGE_REQUEST_TIMEOUTS_MS },
             ).then((imageResult) => {
-              reportImageResult(imageResult);
+              reportImageResult(imageResult, {
+                canvas: oriented,
+                orientation,
+                result: imageResult,
+                embedding,
+              });
               return imageResult;
             }),
             readsTextWithImage ? readText(orientation, embedding) : undefined,
@@ -461,7 +504,12 @@ async function runCardImageSearch(
       return savesFullResolutionPhoto && cardContour
         ? {
             ...outcome,
-            fullResolutionImageUrl: fullResolutionScanPhotoDataUrl(frame, cardContour, pick.orientation),
+            fullResolutionImageUrl: fullResolutionScanPhotoDataUrl(
+              frame,
+              fullResolutionFrame,
+              cardContour,
+              pick.orientation,
+            ),
           }
         : outcome;
     }
@@ -502,7 +550,7 @@ async function runCardImageSearch(
     vectorizedOn: "server",
     detection: { ...detection, fallbackReason },
     ocr: null,
-    lowConfidenceMatch: false,
+    lowConfidenceMatch: isUnsureImageMatch(best.result),
     matchedBy: "embedding",
   });
 }
@@ -564,9 +612,11 @@ export async function searchCardImageWithConsensus(
         {
           timing: extras.timing,
           savesFullResolutionPhoto: extras.savesFullResolutionPhoto,
+          captureFullResolutionFrame: extras.captureFullResolutionFrame,
           settledCapture: settledCaptureForAttempt,
           onImageMatchBeforeText:
             matchesNeeded <= 1 ? extras.onImageMatchBeforeText : undefined,
+          routesEarlyBeforeEveryScanText: extras.routesEarlyBeforeEveryScanText,
         },
       );
     },

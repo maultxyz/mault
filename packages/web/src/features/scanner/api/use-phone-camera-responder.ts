@@ -5,12 +5,13 @@ import { detectCardCorners } from "@/features/scanner/lib/cornelius";
 import { PHONE_CAMERA_JPEG_QUALITY as JPEG_QUALITY } from "@/lib/constants/scanner";
 import { HEARTBEAT_INTERVAL_MS } from "@/lib/constants/timing";
 import {
+  createSharpnessBaseline,
   waitUntilCardSettles,
   type PhoneCameraCardObservation,
   type PhoneCameraMessage,
   type ScanRegion,
 } from "@magic-vault/shared";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 async function observeCardOnCanvas(
   canvas: HTMLCanvasElement,
@@ -21,6 +22,7 @@ async function observeCardOnCanvas(
     cardPresent: detection.cardPresent,
     contour: detection.contour,
     frameLongSidePx: Math.max(canvas.width, canvas.height),
+    sharpness: detection.sharpness,
   };
 }
 
@@ -39,6 +41,7 @@ export function usePhoneCameraResponder(
   const onScanRegionUpdateRef = useRef(onScanRegionUpdate);
   onScanRegionUpdateRef.current = onScanRegionUpdate;
   const latestRequestIdRef = useRef<string | null>(null);
+  const [sharpnessBaseline] = useState(createSharpnessBaseline);
 
   const respondToCapture = useCallback(
     async (requestId: string, maxCardSettleWaitMs: number) => {
@@ -53,6 +56,7 @@ export function usePhoneCameraResponder(
           },
           maxWaitMs: maxCardSettleWaitMs,
           isCancelled: isSuperseded,
+          sharpnessBaseline,
         });
         if (isSuperseded()) return;
       }
@@ -62,7 +66,7 @@ export function usePhoneCameraResponder(
       onCaptureRef.current?.();
       await uploadPhoneCameraCapture(collectionGuid, requestId, image);
     },
-    [collectionGuid, canvasRef],
+    [collectionGuid, canvasRef, sharpnessBaseline],
   );
 
   const handleMessage = useCallback(

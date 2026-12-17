@@ -491,7 +491,7 @@ export const devices = pgTable(
     moduleCount: integer("module_count").notNull().default(3),
     channelLayout: text("channel_layout"),
     setupCompletedAt: timestamp("setup_completed_at"),
-    pipelinedFeed: boolean("pipelined_feed").notNull().default(false),
+    pipelinedFeed: boolean("pipelined_feed").notNull().default(true),
     autoConnect: boolean("auto_connect").notNull().default(false),
     testOnConnect: boolean("test_on_connect").notNull().default(true),
     ledBrightness: integer("led_brightness"),

@@ -1,5 +1,6 @@
 import {
   appendPrintingMarksFormFields,
+  IDENTIFY_IMAGE_REQUEST_TIMEOUTS_MS,
   IDENTIFY_REQUEST_TIMEOUT_MS,
   requestIdentifyWithRetries,
   RESOLVED_GAME_KEY_FORM_FIELD,
@@ -38,8 +39,14 @@ export function searchByVector(
 ): Promise<CardSearchResult> {
   const form = scopeForm(embedding, scope);
   appendPrintingMarksFormFields(form, printingMarks);
-  return requestIdentifyWithRetries(() =>
-    apiPostForm<CardSearchResult>("/api/cards/by-vector", form, IDENTIFY_REQUEST_TIMEOUT_MS),
+  return requestIdentifyWithRetries(
+    ({ timeoutMs }) =>
+      apiPostForm<CardSearchResult>(
+        "/api/cards/by-vector",
+        form,
+        timeoutMs ?? IDENTIFY_REQUEST_TIMEOUT_MS,
+      ),
+    { timeoutsMs: IDENTIFY_IMAGE_REQUEST_TIMEOUTS_MS },
   );
 }
 

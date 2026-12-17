@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   search: vi.fn(),
   control: vi.fn(),
   animator: { cancel: vi.fn(), setTarget: vi.fn() },
+  device: null as { captureSettleDelayMs: number } | null,
 }));
 import {
   DEFAULT_CAPTURE_STILL_CARD_TIMEOUT_MS,
@@ -37,7 +38,7 @@ vi.mock("@/features/companies/api/use-organization", () => ({
   useOrg: () => ({}),
 }));
 vi.mock("@/features/calibration/api/use-device", () => ({
-  useDevice: () => null,
+  useDevice: () => mocks.device,
 }));
 vi.mock("@/features/collections/api/use-collections", () => ({
   useCollections: () => ({
@@ -306,6 +307,8 @@ it("browser matched capture refines foil before delivering the scan", async () =
 
 it("waits the full settle delay even when the card is already still", async () => {
   vi.useFakeTimers();
+  const captureSettleDelayMs = 500;
+  mocks.device = { captureSettleDelayMs };
   try {
     vi.mocked(detectCardCorners).mockResolvedValue(stillCard);
     const { result } = renderHook(() => useCardScanner({}));
@@ -318,7 +321,7 @@ it("waits the full settle delay even when the card is already still", async () =
     });
     expect(mocks.search).not.toHaveBeenCalled();
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(DEFAULT_CAPTURE_SETTLE_DELAY_MS);
+      await vi.advanceTimersByTimeAsync(captureSettleDelayMs);
     });
     expect(mocks.search).toHaveBeenCalledOnce();
     expect(mocks.search.mock.calls[0][10].settledCapture.detection).toBe(
@@ -329,6 +332,7 @@ it("waits the full settle delay even when the card is already still", async () =
     });
     expect(mocks.search).toHaveBeenCalledOnce();
   } finally {
+    mocks.device = null;
     vi.useRealTimers();
   }
 });

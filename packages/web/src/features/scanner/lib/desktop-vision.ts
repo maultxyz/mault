@@ -7,15 +7,17 @@ import type {
   DesktopVisionFeatures,
   VisionModelOutputs,
 } from "@/lib/interfaces/scanner";
+import { createLocalVisionRecovery } from "./local-vision-recovery";
 
 let features: DesktopVisionFeatures = { nativeInference: false, localOcr: false };
-let nativeInferenceFailed = false;
-let localOcrFailed = false;
 const listeners = new Set<() => void>();
 
 function notify(): void {
   listeners.forEach((listener) => listener());
 }
+
+const nativeInferenceRecovery = createLocalVisionRecovery("recognition", notify);
+const localOcrRecovery = createLocalVisionRecovery("textReading");
 
 export function setDesktopVisionFeatures(next: DesktopVisionFeatures): void {
   if (
@@ -31,7 +33,7 @@ export function setDesktopVisionFeatures(next: DesktopVisionFeatures): void {
 function desktopRunsVisionModels(): boolean {
   return (
     features.nativeInference &&
-    !nativeInferenceFailed &&
+    nativeInferenceRecovery.isAvailable() &&
     typeof window !== "undefined" &&
     !!window.maultDesktop?.runVisionModel
   );
@@ -57,16 +59,17 @@ export async function runDesktopVisionModel(
     : undefined;
   if (!runVisionModel) return null;
   try {
-    return await runVisionModel({
+    const outputs = await runVisionModel({
       model,
       pixels: new Uint8Array(imageData.data.buffer),
       width: imageData.width,
       height: imageData.height,
     });
+    nativeInferenceRecovery.recordSuccess();
+    return outputs;
   } catch (error) {
     console.warn("[desktop-vision] native card recognition failed, using the browser runtime:", error);
-    nativeInferenceFailed = true;
-    notify();
+    nativeInferenceRecovery.recordFailure();
     return null;
   }
 }
@@ -74,7 +77,7 @@ export async function runDesktopVisionModel(
 export function desktopReadsCardText(): boolean {
   return (
     features.localOcr &&
-    !localOcrFailed &&
+    localOcrRecovery.isAvailable() &&
     typeof window !== "undefined" &&
     !!window.maultDesktop?.readCardText
   );
@@ -87,13 +90,15 @@ export async function readDesktopCardText(
   const readCardText = desktopReadsCardText() ? window.maultDesktop?.readCardText : undefined;
   if (!readCardText || !gameKey) return null;
   try {
-    return await readCardText({
+    const readouts = await readCardText({
       gameKey,
       image: new Uint8Array(await image.arrayBuffer()),
     });
+    localOcrRecovery.recordSuccess();
+    return readouts;
   } catch (error) {
     console.warn("[desktop-vision] local text reading failed, the server reads the text:", error);
-    localOcrFailed = true;
+    localOcrRecovery.recordFailure();
     return null;
   }
 }

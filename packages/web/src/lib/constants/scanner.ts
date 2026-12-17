@@ -95,6 +95,7 @@ export const CAMERA_FULL_RESOLUTION_PHOTO_RESOLUTION: CameraResolution = {
   width: 3840,
   height: 2160,
 };
+export const LIVE_SCAN_FRAME_MAX_EDGE = CAMERA_IDEAL_WIDTH;
 export const CAMERA_BUSY_RETRY_DELAYS_MS = [150, 400, 800];
 export const CAMERA_FALLBACK_RESOLUTIONS = [
   { width: 1280, height: 720 },
@@ -206,7 +207,9 @@ export const SCANNER_PREVIEW_FRAME_TOLERANCE_MS = 8;
 export const CPU_INFERENCE_MAX_CONNECTED_SORTERS = 1;
 export const INFERENCE_WASM_MAX_THREADS = 4;
 export const BROWSER_OCR_LANCZOS_LOBES = 3;
-export const BROWSER_OCR_READ_TIMEOUT_MS = 20_000;
+export const BROWSER_OCR_READ_TIMEOUT_MS = 5_000;
+export const LOCAL_VISION_RETRY_AFTER_FAILURE_MS = 30_000;
+export const LOCAL_VISION_MAX_CONSECUTIVE_FAILURES = 3;
 export const INFERENCE_WORKERS_PER_MODEL: Record<
   OnnxExecutionProviderPreference,
   number

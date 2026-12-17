@@ -1384,6 +1384,7 @@ export interface MatchedScanPlanSource {
 export interface SettledCardCapture {
   frame: HTMLCanvasElement;
   detection: CornerDetection;
+  fullResolutionFrame?: HTMLCanvasElement | null;
 }
 
 export interface CardImageSearchExtras {
@@ -1391,6 +1392,8 @@ export interface CardImageSearchExtras {
   settledCapture?: SettledCardCapture | null;
   onImageMatchBeforeText?: (outcome: ScanOutcome) => void;
   savesFullResolutionPhoto?: boolean;
+  captureFullResolutionFrame?: () => HTMLCanvasElement | null;
+  routesEarlyBeforeEveryScanText?: boolean;
 }
 
 export interface EarlyRoutedScan {
@@ -2370,4 +2373,18 @@ export interface SorterLedControl {
 export interface AppliedSorterLedState {
   isOn: boolean;
   brightness: number;
+}
+
+export type LocalVisionKind = "recognition" | "textReading" | "browserTextReading";
+
+export interface LocalVisionFallbackEvent {
+  kind: LocalVisionKind;
+  isPermanent: boolean;
+}
+
+export interface LocalVisionRecovery {
+  isAvailable: () => boolean;
+  recordSuccess: () => void;
+  recordFailure: () => void;
+  stop: () => void;
 }

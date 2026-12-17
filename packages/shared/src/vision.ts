@@ -1,4 +1,9 @@
 import {
+  CARD_OUTLINE_MAX_ASPECT_RATIO,
+  CARD_OUTLINE_MAX_CORNER_ANGLE_DEGREES,
+  CARD_OUTLINE_MIN_ASPECT_RATIO,
+  CARD_OUTLINE_MIN_CORNER_ANGLE_DEGREES,
+  CARD_OUTLINE_MIN_OPPOSITE_EDGE_RATIO,
   CARD_PRESENCE_THRESHOLD,
   MIN_CORNER_DISTANCE_SQ,
   MIN_USABLE_QUAD_AREA,
@@ -11,8 +16,6 @@ import {
   OUTLINE_SMOOTHING_MS,
   OUTLINE_SNAP_OPACITY,
 } from "./constants/scanner.constant";
-import type {
-} from "./interfaces/ocr-region.interface";
 import type {
   CardContour,
   CornerDetection,
@@ -100,6 +103,45 @@ export function isUsableQuad(points: Point[]): boolean {
   return !(pos > 0 && neg > 0);
 }
 
+export function isPlausibleCardOutline(points: Point[]): boolean {
+  if (points.length !== 4) return false;
+  const edges = points.map((point, index) => {
+    const next = points[(index + 1) % 4];
+    return Math.hypot(next.x - point.x, next.y - point.y);
+  });
+  if (edges.some((edge) => edge <= 0)) return false;
+  const oppositeEdgeRatio = (a: number, b: number) => Math.min(a, b) / Math.max(a, b);
+  if (
+    oppositeEdgeRatio(edges[0], edges[2]) < CARD_OUTLINE_MIN_OPPOSITE_EDGE_RATIO ||
+    oppositeEdgeRatio(edges[1], edges[3]) < CARD_OUTLINE_MIN_OPPOSITE_EDGE_RATIO
+  )
+    return false;
+  const aspectRatio = oppositeEdgeRatio(
+    edges[0] + edges[2],
+    edges[1] + edges[3],
+  );
+  if (
+    aspectRatio < CARD_OUTLINE_MIN_ASPECT_RATIO ||
+    aspectRatio > CARD_OUTLINE_MAX_ASPECT_RATIO
+  )
+    return false;
+  return points.every((point, index) => {
+    const previous = points[(index + 3) % 4];
+    const next = points[(index + 1) % 4];
+    const towardPrevious = { x: previous.x - point.x, y: previous.y - point.y };
+    const towardNext = { x: next.x - point.x, y: next.y - point.y };
+    const cosine =
+      (towardPrevious.x * towardNext.x + towardPrevious.y * towardNext.y) /
+      (Math.hypot(towardPrevious.x, towardPrevious.y) *
+        Math.hypot(towardNext.x, towardNext.y));
+    const degrees = (Math.acos(Math.min(1, Math.max(-1, cosine))) * 180) / Math.PI;
+    return (
+      degrees >= CARD_OUTLINE_MIN_CORNER_ANGLE_DEGREES &&
+      degrees <= CARD_OUTLINE_MAX_CORNER_ANGLE_DEGREES
+    );
+  });
+}
+
 export function parseCornerDetection(
   outputs: CornerModelOutputs,
   width: number,
@@ -147,6 +189,16 @@ export function parseCornerDetection(
       sharpness,
       contour: null,
       rejectReason: "unusable_quad",
+    };
+  }
+
+  if (!isPlausibleCardOutline(orderedPixel)) {
+    return {
+      cardPresent: false,
+      confidence,
+      sharpness,
+      contour: null,
+      rejectReason: "implausible_outline",
     };
   }
 

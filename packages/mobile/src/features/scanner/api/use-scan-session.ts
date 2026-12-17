@@ -15,7 +15,7 @@ import {
   computeBinCount,
   consecutiveUnmatchedScansAfter,
   pausesForConsecutiveUnmatchedScans,
-  DEFAULT_CAPTURE_SETTLE_DELAY_MS,
+  DEFAULT_FIXED_CAPTURE_SETTLE_DELAY_MS,
   DEFAULT_FEEDER_CALIBRATION,
   feedNextCardAfterRoutedCard,
   feedWithRetries,
@@ -1440,7 +1440,7 @@ export function useScanSession({
     setPhase("capturing");
     if (ctx.sorter.isReady)
       await delay(
-        device?.captureSettleDelayMs ?? DEFAULT_CAPTURE_SETTLE_DELAY_MS,
+        device?.captureSettleDelayMs ?? DEFAULT_FIXED_CAPTURE_SETTLE_DELAY_MS,
       );
     setPhase("identifying");
     const gameKey = ctx.scanGame?.key ?? "";

@@ -1,4 +1,7 @@
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { toast } from "@/lib/toast";
+import { subscribeLocalVisionFallback } from "@/features/scanner/lib/local-vision-recovery";
 import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { useVisionWorkLocation } from "@/features/vision-work/api/use-vision-work-location";
 import { setBrowserCardTextReading } from "@/features/scanner/lib/browser-ocr";
@@ -13,6 +16,17 @@ export function DesktopFeatureSync() {
   const isLocalOcrEnabled = isLocalOcrFlagOn || ocrWorkLocation === "client";
   const isBrowserOcrEnabled = ocrWorkLocation === "client" && !isMobile;
   const isCloseToTrayEnabled = useFeatureFlag("desktopCloseToTray");
+  const { t } = useTranslation("common");
+
+  useEffect(
+    () =>
+      subscribeLocalVisionFallback(({ kind, isPermanent }) => {
+        toast.warning(
+          t(`localVision.${kind}.${isPermanent ? "stopped" : "paused"}`),
+        );
+      }),
+    [t],
+  );
 
   useEffect(() => {
     setDesktopVisionFeatures({

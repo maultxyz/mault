@@ -38,3 +38,4 @@ export const PI_SCAN_REMOVAL_ACTIONS: PiScanRemovalAction["action"][] = [
 ];
 
 export const PI_SCAN_PENDING_SAVE_EVENT = "pi_scan_pending_save";
+export const PI_SCAN_BLURRY_FRAME_RETAKES = 2;

@@ -4,18 +4,22 @@ import {
   PHONE_CAMERA_CARD_SETTLE_MIN_GAP_MS,
 } from "./constants/scanner.constant";
 import type { WaitUntilCardSettlesOptions } from "./interfaces/phone-camera.interface";
-import type { CardSettleTracker } from "./interfaces/scan-identify.interface";
+import type {
+  CardSettleTracker,
+  SharpnessBaseline,
+} from "./interfaces/scan-identify.interface";
 import type { CardContour } from "./interfaces/scanner.interface";
 import { maxCornerShift } from "./vision";
 
 export function createCardSettleTracker(
   stableTicksNeeded = CARD_SETTLE_STABLE_TICKS,
   maxCornerShiftRatio = CARD_SETTLE_MAX_CORNER_SHIFT_RATIO,
+  sharpnessBaseline: SharpnessBaseline | null = null,
 ): CardSettleTracker {
   let previous: CardContour | null = null;
   let stableTicks = 0;
   return {
-    observe({ cardPresent, contour }, frameLongSidePx) {
+    observe({ cardPresent, contour, sharpness }, frameLongSidePx) {
       if (!cardPresent || !contour) {
         previous = null;
         stableTicks = 0;
@@ -27,7 +31,9 @@ export function createCardSettleTracker(
           frameLongSidePx * maxCornerShiftRatio;
       previous = contour;
       stableTicks = isStill ? stableTicks + 1 : 0;
-      return stableTicks >= stableTicksNeeded;
+      const isSharpEnough = sharpnessBaseline?.isSharpEnough(sharpness) ?? true;
+      sharpnessBaseline?.record(sharpness);
+      return stableTicks >= stableTicksNeeded && isSharpEnough;
     },
     settlesOnNextStillFrame() {
       return previous !== null && stableTicks >= stableTicksNeeded - 1;
@@ -48,8 +54,13 @@ export async function waitUntilCardSettles({
   maxWaitMs,
   isCancelled = () => false,
   minimumGapBetweenObservationsMs = PHONE_CAMERA_CARD_SETTLE_MIN_GAP_MS,
+  sharpnessBaseline,
 }: WaitUntilCardSettlesOptions): Promise<boolean> {
-  const tracker = createCardSettleTracker();
+  const tracker = createCardSettleTracker(
+    CARD_SETTLE_STABLE_TICKS,
+    CARD_SETTLE_MAX_CORNER_SHIFT_RATIO,
+    sharpnessBaseline ?? null,
+  );
   const deadline = Date.now() + maxWaitMs;
   while (!isCancelled()) {
     const remainingMs = deadline - Date.now();

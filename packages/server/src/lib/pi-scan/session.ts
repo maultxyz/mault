@@ -97,6 +97,7 @@ import {
   PI_SCAN_FEED_TIMEOUT_MS,
   PI_SCAN_NEUTRAL_TIMEOUT_MS,
   PI_SCAN_PORT_DRAIN_MS,
+  PI_SCAN_BLURRY_FRAME_RETAKES,
   PI_SCAN_POLL_MS,
   PI_SCAN_STATUS_TIMEOUT_MS,
 } from "../constants/pi-scan";
@@ -115,12 +116,13 @@ import { GAME_ONLY_MATCH_MESSAGE } from "../constants/card-search";
 import { piGameOnlyMatchRequest, piMatchScopes, sortsOnlyByGame } from "./game-sort";
 import type { CardMatchSearchResult, CollectionMatchScope } from "../interfaces/card-search";
 import type { ServerScanActor } from "../interfaces/scan-actor";
-import { grabSettledCameraFrame } from "./camera";
+import { grabCameraFrame, grabSettledCameraFrame } from "./camera";
 import {
   resolveCardSearchMatches,
   identifyScanImage,
   identifyScanWithConsensus,
   consensusMissReason,
+  createSharpnessBaseline,
   readsPrintedLanguageEveryScan,
   scanOcrMode,
   routeForBin,
@@ -471,27 +473,49 @@ async function searchOrientation(
   });
 }
 
+async function detectFrameCorners(
+  context: PiScanRunContext,
+  frame: Buffer,
+): Promise<{ source: RgbaImage; corners: CornerDetection; detectorError: string | null }> {
+  const read = await measurePiScan("decode", () => readScanImage(frame));
+  const source = context.flipCamera ? rotateRgba180(read) : read;
+  try {
+    const corners = await measurePiScan("detectCorners", () => detectScanCorners(source));
+    return { source, corners, detectorError: null };
+  } catch (error) {
+    console.error("[pi-scan] using fallback scan region:", error);
+    return {
+      source,
+      corners: { cardPresent: false, confidence: 0, sharpness: null, contour: null },
+      detectorError: `card detection failed: ${error instanceof Error ? error.message : String(error)}`,
+    };
+  }
+}
+
 async function matchFrame(
   session: PiScanLive,
   context: PiScanRunContext,
   frame: Buffer,
   onImageMatchBeforeText?: (provisional: PiScanFrameMatch) => void,
 ): Promise<PiScanFrameMatch> {
-  const read = await measurePiScan("decode", () => readScanImage(frame));
-  const source = context.flipCamera ? rotateRgba180(read) : read;
-  let corners: CornerDetection;
-  let detectorError: string | null = null;
-  try {
-    corners = await measurePiScan("detectCorners", () => detectScanCorners(source));
-  } catch (error) {
-    detectorError = `card detection failed: ${error instanceof Error ? error.message : String(error)}`;
-    corners = {
-      cardPresent: false,
-      confidence: 0,
-      sharpness: null,
-      contour: null,
-    };
-    console.error("[pi-scan] using fallback scan region:", error);
+  let { source, corners, detectorError } = await detectFrameCorners(context, frame);
+  session.sharpnessBaseline.record(corners.sharpness);
+  for (
+    let retake = 0;
+    retake < PI_SCAN_BLURRY_FRAME_RETAKES &&
+    corners.cardPresent &&
+    !session.sharpnessBaseline.isSharpEnough(corners.sharpness);
+    retake++
+  ) {
+    const retaken = await grabCameraFrame(session.cameraId)
+      .then((retakenFrame) => detectFrameCorners(context, retakenFrame))
+      .catch(() => null);
+    session.sharpnessBaseline.record(retaken?.corners.sharpness);
+    if (
+      retaken?.corners.cardPresent &&
+      (retaken.corners.sharpness ?? 0) > (corners.sharpness ?? 0)
+    )
+      ({ source, corners, detectorError } = retaken);
   }
   const contour =
     corners.contour ??
@@ -617,6 +641,9 @@ async function matchFrame(
         return null;
       }
     }),
+    routesEarlyBeforeEveryScanText: !piMatchScopes(context).some((scope) =>
+      readsPrintedLanguageEveryScan(scope, scope.gameKey),
+    ),
     onImageMatchBeforeText: onImageMatchBeforeText
       ? (image) => {
           if (
@@ -1927,6 +1954,7 @@ function createSession(
     pendingSave: null,
     configurationVersion: 0,
     lastMatchedOrientation: null,
+    sharpnessBaseline: createSharpnessBaseline(),
     allowDuplicates: body.allowDuplicates !== false,
     lastCardId: null,
     lastScannedCardBinNumber: null,

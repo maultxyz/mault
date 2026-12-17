@@ -241,6 +241,7 @@ export * from "./unmatched-retry";
 export * from "./card-grid-tiles";
 export * from "./card-review-status";
 export * from "./card-settle";
+export * from "./sharpness-baseline";
 export * from "./phone-camera";
 export * from "./serial-session";
 export * from "./sorter-link-connection";

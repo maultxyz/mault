@@ -29,6 +29,7 @@ import {
 } from "./shared";
 import { databaseErrorResponse } from "../../lib/database-error-response";
 import { CardMatchIndexLoadingError } from "../../lib/card-match-index";
+import { createServerTiming, withServerTiming } from "../../lib/server-timing";
 
 export const searchByVectorRoute = new Hono<AppEnv>().post(
   "/by-vector",
@@ -47,14 +48,18 @@ export const searchByVectorRoute = new Hono<AppEnv>().post(
       return c.json({ success: false, message: "No embedding provided." }, 400);
     }
     const embeddings: CardSearchEmbeddings = { embedding };
-    const audience = {
-      orgId: c.get("orgId"),
-      isStaff: await isPlatformStaff(c.get("userId")),
-    };
+    const timing = createServerTiming();
+    const [isStaff, sortsByGame] = await timing.measure("access", () =>
+      Promise.all([
+        isPlatformStaff(c.get("userId")),
+        resolveCollectionSortsByGame(c.get("jwtClaims"), collectionGuid),
+      ]),
+    );
+    const audience = { orgId: c.get("orgId"), isStaff };
 
-    if (await resolveCollectionSortsByGame(c.get("jwtClaims"), collectionGuid)) {
+    if (sortsByGame) {
       const gameKeys = parseMatchGameKeys(body["matchGameKeys"]);
-      return c.json(
+      const result = await timing.measure("match", async () =>
         (await findCardBack({
           gameKeys,
           lang: null,
@@ -63,8 +68,11 @@ export const searchByVectorRoute = new Hono<AppEnv>().post(
           audience,
         })) ?? (await findGameOnlyMatch(gameKeys, embeddings)),
       );
+      return withServerTiming(c, timing, "by-vector", () => c.json(result));
     }
-    const resolved = await resolveScanMatchScope(c.get("jwtClaims"), collectionGuid, body);
+    const resolved = await timing.measure("scope", () =>
+      resolveScanMatchScope(c.get("jwtClaims"), collectionGuid, body),
+    );
     if (!resolved) {
       return c.json(
         { success: false, message: "No game configured for this collection." },
@@ -75,35 +83,38 @@ export const searchByVectorRoute = new Hono<AppEnv>().post(
       resolved,
       parseMatchGameKeys(body["matchGameKeys"]),
     );
-    const cardBack = await findCardBack({
-      gameKeys: scopes.map((scope) => scope.gameKey),
-      lang: resolved.lang,
-      embedding,
-      includesEmbedding: false,
-      audience,
-    });
-    if (cardBack) return c.json(cardBack);
+    const cardBack = await timing.measure("cardBack", () =>
+      findCardBack({
+        gameKeys: scopes.map((scope) => scope.gameKey),
+        lang: resolved.lang,
+        embedding,
+        includesEmbedding: false,
+        audience,
+      }),
+    );
+    if (cardBack) return withServerTiming(c, timing, "by-vector", () => c.json(cardBack));
     const preferredSetCodes = parsePreferredSetCodes(body);
 
     try {
-      const { result, scope } = await findBestMatchAcrossGames(
-        scopes,
-        (matchScope) =>
+      const { result, scope } = await timing.measure("match", () =>
+        findBestMatchAcrossGames(scopes, (matchScope) =>
           findCardMatches({
             ...matchScope,
             embeddings,
             preferredSetCodes,
             skipsUnloadedIndex: matchScope.gameKey !== resolved.gameKey,
+            timing: scopes.length === 1 ? timing : undefined,
             ...parseClientPrintingMarks(body, matchScope.gameKey),
           }),
+        ),
       );
-      const attached = await attachMatchedCards(
-        result,
-        scope.gameKey,
-        scope.lang,
+      const attached = await timing.measure("cards", () =>
+        attachMatchedCards(result, scope.gameKey, scope.lang),
       );
-      return c.json(
-        scopes.length > 1 ? tagWithGame(attached, scope.gameKey) : attached,
+      return withServerTiming(c, timing, "by-vector", () =>
+        c.json(
+          scopes.length > 1 ? tagWithGame(attached, scope.gameKey) : attached,
+        ),
       );
     } catch (err) {
       if (err instanceof CardMatchIndexLoadingError) throw err;

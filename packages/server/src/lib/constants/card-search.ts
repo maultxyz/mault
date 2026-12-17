@@ -402,8 +402,9 @@ export const GAME_ONLY_TEXT_SEARCH_MESSAGE = "This collection sorts by game and 
 export const CATALOG_RELEASE_DATE_PATTERN = "^[0-9]{4}-[0-9]{2}-[0-9]{2}";
 
 export const CATALOG_LEADING_COLLECTOR_NUMBER_PATTERN = "^[0-9]{1,9}";
-export const STORED_CARD_CACHE_TTL_MS = 60_000;
-export const STORED_CARD_CACHE_MAX_ENTRIES = 2_000;
+export const STORED_CARD_CACHE_TTL_MS = 10 * 60_000;
+export const STORED_CARD_CACHE_MAX_ENTRIES = 5_000;
+export const SLOW_IDENTIFY_REQUEST_LOG_MS = 250;
 export const CATALOG_SEARCH_CACHE_TTL_MS = 60_000;
 export const CATALOG_SEARCH_CACHE_MAX_ENTRIES = 300;
 export const GAMES_LIST_CACHE_MAX_AGE_MS = 60_000;

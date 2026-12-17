@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, Alert, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Camera, type CameraRef, useCameraPermission, usePhotoOutput } from "react-native-vision-camera";
-import { DEFAULT_SCAN_REGION, waitUntilCardSettles } from "@magic-vault/shared";
+import { createSharpnessBaseline, DEFAULT_SCAN_REGION, waitUntilCardSettles } from "@magic-vault/shared";
 import { AppText } from "@/components/ui/app-text";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -56,6 +56,7 @@ export default function DesktopCameraScreen() {
   const [flash, setFlash] = useState(false);
   const [frameAspect, setFrameAspect] = useState(CAMERA_ASPECT_RATIO);
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [sharpnessBaseline] = useState(createSharpnessBaseline);
   const active = cameraMounted && appState === "active" && permission.hasPermission && !!device;
 
   const capture = useCallback(
@@ -69,10 +70,12 @@ export default function DesktopCameraScreen() {
               cardPresent: detection.cardPresent,
               contour: detection.contour,
               frameLongSidePx: Math.max(image.width, image.height),
+              sharpness: detection.sharpness,
             };
           },
           maxWaitMs: maxCardSettleWaitMs,
           isCancelled: isSuperseded,
+          sharpnessBaseline,
         });
         if (isSuperseded()) return null;
       }
@@ -84,7 +87,7 @@ export default function DesktopCameraScreen() {
       flashTimer.current = setTimeout(() => setFlash(false), CAPTURE_FLASH_MS);
       return imageToJpegTempFile(image, PHONE_CAMERA_JPEG_QUALITY);
     },
-    [photoOutput, grabLiveFrame],
+    [photoOutput, grabLiveFrame, sharpnessBaseline],
   );
 
   const responder = usePhoneCameraResponder({ collectionGuid: guid, enabled: active, capture });

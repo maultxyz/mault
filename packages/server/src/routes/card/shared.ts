@@ -114,6 +114,7 @@ import { rankByPrintingMarks } from "../../lib/printing-marks/ranking";
 import { printingMarkContenderFaces } from "../../lib/printing-marks/contenders";
 import { preferClosestNameMissingUnreadWords } from "../../lib/ocr-name-choice";
 import { stripLeadingZeros } from "../../lib/ocr-calibration/match";
+import type { ServerTiming } from "../../lib/interfaces/server-timing";
 
 export function normalizeForMatch(text: string): string {
   return text.toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -408,8 +409,10 @@ export async function findCardMatches({
   printingMarkGrids,
   printedLanguageCode = null,
   playPokemonStamp = null,
+  timing,
   ...scope
 }: CollectionMatchScope & {
+  timing?: ServerTiming;
   embeddings: CardSearchEmbeddings;
   preferredSetCodes?: string[];
   skipsUnloadedIndex?: boolean;
@@ -418,33 +421,42 @@ export async function findCardMatches({
   playPokemonStamp?: boolean | null;
 }): Promise<CardMatchSearchResult> {
   const { gameKey, lang } = scope;
+  const measure = <T>(name: string, run: () => Promise<T> | T) =>
+    timing ? timing.measure(name, run) : Promise.resolve(run());
   const segments = skipsUnloadedIndex
     ? loadedCardMatchSegments(scope)
-    : await cardMatchSegments(scope);
+    : await measure("index", () => cardMatchSegments(scope));
   const query = normalizedEmbedding(embeddings.embedding);
-  let nearest = await nearestCardFacesOffMainThread(
-    segments,
-    query,
-    CARD_MATCH_RUNNER_UP_SEARCH_LIMIT,
+  let nearest = await measure("nearest", () =>
+    nearestCardFacesOffMainThread(
+      segments,
+      query,
+      CARD_MATCH_RUNNER_UP_SEARCH_LIMIT,
+    ),
   );
   if (
     nearest.length === CARD_MATCH_RUNNER_UP_SEARCH_LIMIT &&
     sameCardAsLeaderFlags(matchCandidatesOf(nearest)).every(Boolean)
   ) {
-    nearest = await nearestCardFacesOffMainThread(
-      segments,
-      query,
-      CARD_MATCH_WIDE_RUNNER_UP_SEARCH_LIMIT,
+    nearest = await measure("wideNearest", () =>
+      nearestCardFacesOffMainThread(
+        segments,
+        query,
+        CARD_MATCH_WIDE_RUNNER_UP_SEARCH_LIMIT,
+      ),
     );
   }
-  if (nearest[0]) {
-    nearest = withExtraFaces(
-      nearest,
-      facesWithLeaderNameWithin(
-        segments,
-        nearest[0],
-        query,
-        nearest[0].distance + PRINTING_MARK_MAX_LEADER_DISTANCE_GAP,
+  const leaderFace = nearest[0];
+  if (leaderFace) {
+    nearest = await measure("sameName", () =>
+      withExtraFaces(
+        nearest,
+        facesWithLeaderNameWithin(
+          segments,
+          leaderFace,
+          query,
+          leaderFace.distance + PRINTING_MARK_MAX_LEADER_DISTANCE_GAP,
+        ),
       ),
     );
   }
@@ -516,11 +528,13 @@ export async function findCardMatches({
 
   const regularPrinting = regularPrintingOf(matches, nearest, segments, query);
   const regularMatch = regularPrinting?.match;
-  const markRanking = await rankFacesByPrintingMarks(
-    gameKey,
-    printingMarkGrids,
-    nearest,
-    regularPrinting?.face,
+  const markRanking = await measure("printingMarks", () =>
+    rankFacesByPrintingMarks(
+      gameKey,
+      printingMarkGrids,
+      nearest,
+      regularPrinting?.face,
+    ),
   );
   const markWinner = markRanking.winnerCardId
     ? matches.find((match) => match.cardId === markRanking.winnerCardId)

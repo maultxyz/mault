@@ -2,7 +2,7 @@ import { clampRegion } from "@magic-vault/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import {
-  DEFAULT_CAPTURE_SETTLE_DELAY_MS,
+  DEFAULT_FIXED_CAPTURE_SETTLE_DELAY_MS,
   DEFAULT_CHECK_BOTH_ORIENTATIONS,
   DEFAULT_MATCHES_NEEDED,
   DEFAULT_SCAN_REGION,
@@ -26,7 +26,7 @@ export function useScanSettingsDraft(): ScanSettingsDraft {
   const [saveError, setSaveError] = useState(false);
 
   const region = regionDraft ?? device?.scanRegion ?? DEFAULT_SCAN_REGION;
-  const captureSettleDelayMs = settleDraft ?? device?.captureSettleDelayMs ?? DEFAULT_CAPTURE_SETTLE_DELAY_MS;
+  const captureSettleDelayMs = settleDraft ?? device?.captureSettleDelayMs ?? DEFAULT_FIXED_CAPTURE_SETTLE_DELAY_MS;
   const matchesNeeded = matchesDraft ?? device?.matchesNeeded ?? DEFAULT_MATCHES_NEEDED;
   const checkBothOrientations = bothDraft ?? device?.checkBothOrientations ?? DEFAULT_CHECK_BOTH_ORIENTATIONS;
   const ledBrightness = ledBrightnessDraft ?? device?.ledBrightness ?? SORTER_LED_DEFAULT_BRIGHTNESS;

@@ -213,8 +213,8 @@ export function ScannedCardsProvider({
   const { feederConfig } = useFeederConfig();
   const feedRetryCountRef = useRef(feederConfig.feedRetryCount);
   feedRetryCountRef.current = feederConfig.feedRetryCount;
-  const pipelinedFeedRef = useRef(device?.pipelinedFeed ?? false);
-  pipelinedFeedRef.current = device?.pipelinedFeed ?? false;
+  const pipelinedFeedRef = useRef(device?.pipelinedFeed ?? true);
+  pipelinedFeedRef.current = device?.pipelinedFeed ?? true;
   const hasCustomFeedSourceRef = useRef<() => boolean>(() => false);
   const isPipelinedFeedEnabled = useCallback(
     () => pipelinedFeedRef.current && !hasCustomFeedSourceRef.current(),
