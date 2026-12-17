@@ -543,8 +543,8 @@ export interface BatchScanRowProps {
   index: number;
   card: BatchScanCard;
   isRemoveMode: boolean;
-  onToggleIncluded: () => void;
-  onCorrect?: () => void;
+  onToggleIncluded: (key: string) => void;
+  onCorrect?: (key: string) => void;
 }
 
 export interface BatchScanCorrectionSheetProps {
