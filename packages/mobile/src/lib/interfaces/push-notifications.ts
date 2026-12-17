@@ -19,6 +19,7 @@ export interface PushNotificationSettingsDraft {
   isRequestingPermission: boolean;
   isDirty: boolean;
   isSaving: boolean;
+  saveErrorMessage: string | null;
   setKindEnabled: (kind: PushNotificationKind, isEnabled: boolean) => Promise<void>;
   save: () => Promise<boolean>;
   discard: () => void;

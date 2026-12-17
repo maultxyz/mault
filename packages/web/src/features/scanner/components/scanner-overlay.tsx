@@ -270,20 +270,26 @@ export function ScannerOverlay({
 
     if (!isConnected && !handScanActive && !piReady) {
       return (
-        <StatusPill placement={pillPlacement} variant="warning">
+        <StatusPill
+          placement={pillPlacement}
+          variant="warning"
+          className="flex-wrap"
+        >
           <IconDeviceUsb className="size-3.5 shrink-0" />
-          <span className="flex-1">
+          <span className="min-w-0 flex-1 basis-32">
             {t("scannerOverlay.scannerNotConnected")}
           </span>
-          <ConnectSorterButtons
-            onConnectUsb={onConnectScanner}
-            onConnectBluetooth={onConnectScannerBluetooth}
-            onConnectCloud={onConnectScannerCloud}
-            offersOtherConnections={!!bluetoothSupported || hasWifiSorters}
-          />
-          <Button variant="secondary" onClick={onEnableHandScan}>
-            {t("scannerOverlay.scanByHand")}
-          </Button>
+          <div className="ms-auto flex flex-wrap gap-1.5">
+            <ConnectSorterButtons
+              onConnectUsb={onConnectScanner}
+              onConnectBluetooth={onConnectScannerBluetooth}
+              onConnectCloud={onConnectScannerCloud}
+              offersOtherConnections={!!bluetoothSupported || hasWifiSorters}
+            />
+            <Button variant="secondary" onClick={onEnableHandScan}>
+              {t("scannerOverlay.scanByHand")}
+            </Button>
+          </div>
         </StatusPill>
       );
     }

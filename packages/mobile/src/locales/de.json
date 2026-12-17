@@ -3108,6 +3108,11 @@
     "pushNotifications": {
       "heading": "Push-Benachrichtigungen auf diesem Handy",
       "description": "Wähle, worüber dich dieses Handy informiert. Beim Einschalten wird um die Erlaubnis für Benachrichtigungen gebeten.",
+      "saveFailed": {
+        "token": "Dieses Telefon hat kein Push-Token von Apple erhalten: {{reason}}",
+        "server": "Mault konnte die Benachrichtigungen dieses Telefons nicht speichern: {{reason}}",
+        "other": "Benachrichtigungen konnten nicht aktiviert werden: {{reason}}"
+      },
       "androidChannelName": "Hinweise",
       "permissionDenied": {
         "title": "Benachrichtigungen für Mault sind ausgeschaltet",
