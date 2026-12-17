@@ -1,0 +1,6 @@
+export const SCRYFALL_SYMBOL_SET_DATA_KEY = "scryfall_symbol_set";
+export const SCRYFALL_SET_LIST_TIMEOUT_MS = 15_000;
+export const SCRYFALL_SET_LIST_ATTEMPTS = 3;
+export const SCRYFALL_SET_LIST_RETRY_WAIT_MS = 2000;
+export const SCRYFALL_SYMBOL_SET_INDEX_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+export const SCRYFALL_SYMBOL_SET_MAX_PARENT_DEPTH = 5;

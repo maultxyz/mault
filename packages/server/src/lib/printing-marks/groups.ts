@@ -25,7 +25,7 @@ export function scryfallPrintingMarkGroups(
       frame,
       border,
       (raw.frame_effects ?? []).join("+"),
-      raw.set,
+      raw.scryfall_symbol_set ?? raw.set,
       raw.rarity ?? "",
     ].join("|"),
   };
