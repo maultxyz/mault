@@ -21,6 +21,15 @@ export function loadFeederCardSetup(scannerKey: string): FeederCardSetup {
   }
 }
 
+export function hasStoredFeederCardSetup(scannerKey: string): boolean {
+  try {
+    const raw = localStorage.getItem(FEEDER_CARD_SETUP_STORAGE_KEY_PREFIX + scannerKey);
+    return !!raw && feederCardSetupSchema.safeParse(JSON.parse(raw)).success;
+  } catch {
+    return false;
+  }
+}
+
 export function storeFeederCardSetup(scannerKey: string, setup: FeederCardSetup) {
   try {
     localStorage.setItem(

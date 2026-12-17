@@ -55,6 +55,7 @@ import {
   decodeRotatedScanPage,
   feederCardRotationDegrees,
   otherSideMirrorAxis,
+  hasStoredFeederCardSetup,
   loadFeederCardSetup,
   rotateScanPage,
   storeFeederCardSetup,
@@ -268,6 +269,9 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
         : FEEDER_CARD_DEFAULT_SETUP,
     [selectedScannerKey, feederSetupsByScanner],
   );
+  const isFeederCardSetupSaved =
+    !!selectedScannerKey &&
+    (selectedScannerKey in feederSetupsByScanner || hasStoredFeederCardSetup(selectedScannerKey));
   const feederCardSetupRef = useRef(feederCardSetup);
   feederCardSetupRef.current = feederCardSetup;
   const activeCollection = useOptionalActiveCollection();
@@ -1042,6 +1046,7 @@ export function CameraProvider({ children }: { children: React.ReactNode }) {
         flatbedPlacement,
         saveFlatbedPlacement,
         feederCardSetup,
+        isFeederCardSetupSaved,
         saveFeederCardSetup,
         testFeederCardSetup,
         takeDocumentScannerPages,

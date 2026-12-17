@@ -1345,6 +1345,10 @@
       "sorterConnectFlow": {
         "name": "Connexion des trieuses simplifiée",
         "description": "Web sur ordinateur : une première étape de configuration pour nommer une nouvelle trieuse et la reconnecter automatiquement, une option Reconnecter automatiquement dans le menu des trieuses, un bouton Connecter en un clic pour la dernière trieuse et des onglets de trieuses dans la barre du haut (G puis 1 à 3) quand plusieurs sont connectées."
+      },
+      "feederSetupPrompt": {
+        "name": "Invite de configuration du chargeur",
+        "description": "App de bureau : ouvre la configuration des cartes du chargeur (face de la feuille, bord d'entrée et orientation de la carte) la première fois qu'un scanner de documents est utilisé en mode chargeur, comme l'étape de position de la carte sur la vitre."
       }
     },
     "rolloutAge": {

@@ -1345,6 +1345,10 @@
       "sorterConnectFlow": {
         "name": "Einfacheres Verbinden von Sortierern",
         "description": "Desktop-Web: ein erster Einrichtungsschritt, um einen neuen Sortierer zu benennen und automatisch neu zu verbinden, ein Schalter Automatisch neu verbinden im Sortierer-Menü, eine Verbinden-Schaltfläche mit einem Klick für den letzten Sortierer und Sortierer-Tabs in der oberen Leiste (G, dann 1 bis 3), wenn mehrere verbunden sind."
+      },
+      "feederSetupPrompt": {
+        "name": "Hinweis zur Einzugseinrichtung",
+        "description": "Desktop-App: öffnet die Karteneinrichtung für den Einzug (Blattseite, Einzugskante und Kartenausrichtung), wenn ein Dokumentenscanner zum ersten Mal im Einzugsmodus verwendet wird, wie den Schritt für die Kartenposition auf dem Flachbett."
       }
     },
     "rolloutAge": {

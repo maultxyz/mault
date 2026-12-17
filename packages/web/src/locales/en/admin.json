@@ -1345,6 +1345,10 @@
       "sorterConnectFlow": {
         "name": "Easier sorter connecting",
         "description": "Desktop web: a first setup step to name a new sorter and keep it reconnecting automatically, a Reconnect automatically toggle in the sorter menu, a one-click Connect button for the last sorter, and sorter tabs in the top bar (G then 1 to 3) when several are connected."
+      },
+      "feederSetupPrompt": {
+        "name": "Feeder setup prompt",
+        "description": "Desktop app: opens the feeder card setup (sheet side, feed edge and card orientation) the first time a document scanner is used in feeder mode, like the flatbed card position step."
       }
     },
     "rolloutAge": {

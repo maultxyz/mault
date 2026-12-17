@@ -345,6 +345,7 @@ export const DOCUMENT_SCANNER_MODES = ["feeder", "flatbed"] as const;
 export const DOCUMENT_SCANNER_SPEEDUPS_FLAG: FeatureFlagKey = "documentScannerSpeedups";
 export const DOCUMENT_SCANNER_CONTINUOUS_FEED_FLAG: FeatureFlagKey = "documentScannerContinuousFeed";
 export const DOCUMENT_SCANNER_EARLY_FEED_FLAG: FeatureFlagKey = "documentScannerEarlyFeed";
+export const FEEDER_SETUP_PROMPT_FLAG: FeatureFlagKey = "feederSetupPrompt";
 export const DOCUMENT_SCANNER_FAST_DPI = 200;
 export const FEEDER_SCAN_LANE_MARGIN_MM = 8;
 export const FEEDER_SCAN_LANE_EDGE_MARGIN_MM = 1.5;

@@ -58,6 +58,7 @@ import {
   PAUSED_TAB_HIDDEN_TOAST_ID,
   SESSION_TIMER_RUNNING_STATUSES,
   STATION_ATTENTION_FIXES,
+  FEEDER_SETUP_PROMPT_FLAG,
 } from "@/lib/constants/scanner";
 import { cn } from "@/lib/utils";
 import type {
@@ -188,7 +189,10 @@ export function CardScanner({
     scanFlatbedCard,
     takeDocumentScannerPages,
     flatbedPlacement,
+    isFeederCardSetupSaved,
   } = useCameraContext();
+  const promptsFeederSetup = useFeatureFlag(FEEDER_SETUP_PROMPT_FLAG);
+  const feederCardSetupPromptedRef = useRef<string | null>(null);
   const { t: tCards } = useTranslation("cards");
   const [flatbedPlacementOpen, setFlatbedPlacementOpen] = useState(false);
   const [feederCardSetupOpen, setFeederCardSetupOpen] = useState(false);
@@ -789,6 +793,13 @@ export function CardScanner({
     documentScannerMode === "feeder" &&
     isCameraActive;
   const isStandaloneFeederMode = isFeederMode && !isConnected;
+
+  useEffect(() => {
+    if (!promptsFeederSetup || !isFeederMode || isFeederCardSetupSaved || !selectedCameraId) return;
+    if (feederCardSetupPromptedRef.current === selectedCameraId) return;
+    feederCardSetupPromptedRef.current = selectedCameraId;
+    setFeederCardSetupOpen(true);
+  }, [promptsFeederSetup, isFeederMode, isFeederCardSetupSaved, selectedCameraId]);
 
   const standaloneFeeder = useStandaloneDocumentFeeder({
     isEnabled: isStandaloneFeederMode,

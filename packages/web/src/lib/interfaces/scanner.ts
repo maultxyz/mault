@@ -180,6 +180,7 @@ export interface CameraContextValue {
   flatbedPlacement: FlatbedPlacement | null;
   saveFlatbedPlacement: (placement: FlatbedPlacement) => void;
   feederCardSetup: FeederCardSetup;
+  isFeederCardSetupSaved: boolean;
   saveFeederCardSetup: (setup: FeederCardSetup) => void;
   testFeederCardSetup: (
     setup: FeederCardSetup,
