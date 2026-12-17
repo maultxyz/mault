@@ -592,6 +592,7 @@ export function CardScanner({
         feedOneCard,
         (result) => (result.sent ? parseSerialReply(result.line) : null),
         ignoreIrSensors ? 0 : feederConfig.feedRetryCount,
+        isFeedHalted,
       );
       if (!sent) {
         toast.error(t("cardScanner.feedFailed.title"), {
@@ -656,6 +657,7 @@ export function CardScanner({
             deviceGuid: device?.guid,
           });
         } else if (parsed.detected === false && !ignoreIrSensors) {
+          if (isFeedHalted()) return;
           pauseForAttention({ kind: "noCardDetected" });
           toast.error(t("cardScanner.noCardDetected.title"), {
             description: t("cardScanner.noCardDetected.description"),
@@ -693,6 +695,7 @@ export function CardScanner({
     feederConfig.feedRetryCount,
     prepareDevice,
     feedOneCard,
+    isFeedHalted,
     handleCardArrived,
     pauseForAttention,
     t,

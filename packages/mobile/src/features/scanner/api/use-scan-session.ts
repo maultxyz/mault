@@ -1574,6 +1574,11 @@ export function useScanSession({
     setPhase,
   ]);
 
+  const isFeedStopRequested = useCallback(
+    () => emergencyStoppedRef.current || phaseRef.current === "paused",
+    [],
+  );
+
   const handleFeedResult = useCallback(
     (reply: SerialReply | null, command: FeedCommand = "auto-feed") => {
       if (emergencyStoppedRef.current) return;
@@ -1587,13 +1592,14 @@ export function useScanSession({
         onCardArrivedRef.current();
         return;
       }
+      if (outcome.kind === "noCardDetected" && isFeedStopRequested()) return;
       reportSorterEvent({ command, sent: true, response: reply });
       if (outcome.kind === "hopperEmpty") pause("feeder-empty");
       else if (outcome.kind === "error") pause("feed-failed", outcome.message);
       else if (outcome.kind === "noCardDetected") pause("no-card");
       else pause("feed-failed");
     },
-    [pause, reportSorterEvent],
+    [isFeedStopRequested, pause, reportSorterEvent],
   );
 
   const feedWithConfiguredRetries = useCallback(
@@ -1602,8 +1608,9 @@ export function useScanSession({
         () => latestRef.current.sorter.feed(),
         (reply) => reply,
         retryCount,
+        isFeedStopRequested,
       ),
-    [],
+    [isFeedStopRequested],
   );
 
   const triggerFeed = useCallback(() => {
@@ -1628,6 +1635,7 @@ export function useScanSession({
         : undefined,
       replyOf: (reply) => reply,
       retryCount: latestRef.current.feedRetryCount,
+      isStopRequested: isFeedStopRequested,
     }), "feeding").then((outcome) => {
       if (outcome.kind === "stuckInModuleOne") {
         pause("card-stuck-in-module-one");

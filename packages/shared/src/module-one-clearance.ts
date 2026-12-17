@@ -29,6 +29,7 @@ export async function feedNextCardAfterRoutedCard<TFeedResult>({
   feedOnceRequiringEmptyModuleOne,
   replyOf,
   retryCount,
+  isStopRequested,
 }: FeedNextCardAfterRoutedCardOptions<TFeedResult>): Promise<
   FeedNextCardAfterRoutedCardOutcome<TFeedResult>
 > {
@@ -47,6 +48,7 @@ export async function feedNextCardAfterRoutedCard<TFeedResult>({
         },
         replyOf,
         retryCount,
+        isStopRequested,
       ),
     };
   }
@@ -54,6 +56,6 @@ export async function feedNextCardAfterRoutedCard<TFeedResult>({
   if (isModuleOneStillLoaded(sensors)) return { kind: "stuckInModuleOne" };
   return {
     kind: "fed",
-    result: await feedWithRetries(feedOnce, replyOf, retryCount),
+    result: await feedWithRetries(feedOnce, replyOf, retryCount, isStopRequested),
   };
 }
