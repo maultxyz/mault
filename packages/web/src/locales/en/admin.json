@@ -1337,7 +1337,27 @@
       "mobileShopTools": {
         "name": "Shop tools on phones",
         "description": "Brings spot checks, counter offers, price labels and packing slips to the mobile app and mobile web. Counter offers also need Counter offers on, and thermal roll labels need Thermal roll labels."
+      },
+      "ledRulesTransfer": {
+        "name": "Export and import light rules",
+        "description": "Copy, export and import light rules as a file on Sounds and lights settings (web and mobile app), to move them to another organization or keep a backup."
       }
+    },
+    "rolloutAge": {
+      "days_one": "{{rollout}} for {{count}} day",
+      "days_other": "{{rollout}} for {{count}} days",
+      "today": "{{rollout}} since today",
+      "untracked": "{{rollout}} since before change tracking started"
+    },
+    "removalReport": {
+      "heading": "Ready to remove",
+      "description_one": "Flags on for everyone for at least {{count}} day. Delete each key and its checks.",
+      "description_other": "Flags on for everyone for at least {{count}} days. Delete each key and its checks.",
+      "empty": "No flags have been on for everyone long enough to remove yet.",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "untracked_one": "{{count}} more flag is on for everyone, set before change tracking started. Its age shows after its next rollout change.",
+      "untracked_other": "{{count}} more flags are on for everyone, set before change tracking started. Their ages show after their next rollout change."
     }
   },
   "organizations": {

@@ -1337,7 +1337,27 @@
       "mobileShopTools": {
         "name": "Outils de boutique sur téléphone",
         "description": "Apporte les contrôles par échantillon, les contre-offres, les étiquettes de prix et les bordereaux d'expédition à l'application mobile et au web mobile. Les contre-offres demandent aussi Contre-offres, et les étiquettes en rouleau thermique demandent Étiquettes en rouleau thermique."
+      },
+      "ledRulesTransfer": {
+        "name": "Exporter et importer les règles lumineuses",
+        "description": "Copier, exporter et importer les règles lumineuses sous forme de fichier dans les réglages Sons et lumières (web et application mobile), pour les déplacer vers une autre organisation ou en garder une sauvegarde."
       }
+    },
+    "rolloutAge": {
+      "days_one": "{{rollout}} depuis {{count}} jour",
+      "days_other": "{{rollout}} depuis {{count}} jours",
+      "today": "{{rollout}} depuis aujourd'hui",
+      "untracked": "{{rollout}} depuis avant le début du suivi des changements"
+    },
+    "removalReport": {
+      "heading": "Prêts à supprimer",
+      "description_one": "Flags activés pour tous depuis au moins {{count}} jour. Supprimez chaque clé et ses vérifications.",
+      "description_other": "Flags activés pour tous depuis au moins {{count}} jours. Supprimez chaque clé et ses vérifications.",
+      "empty": "Aucun flag n'est activé pour tous depuis assez longtemps pour être supprimé.",
+      "days_one": "{{count}} jour",
+      "days_other": "{{count}} jours",
+      "untracked_one": "{{count}} autre flag est activé pour tous depuis avant le début du suivi des changements. Son ancienneté s'affichera après son prochain changement de diffusion.",
+      "untracked_other": "{{count}} autres flags sont activés pour tous depuis avant le début du suivi des changements. Leur ancienneté s'affichera après leur prochain changement de diffusion."
     }
   },
   "organizations": {

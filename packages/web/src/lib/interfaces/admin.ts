@@ -3,7 +3,9 @@ import type {
   CustomShortLink,
   DataSections,
   DeletedItemType,
+  FeatureFlagKey,
   FeatureFlagRollout,
+  FeatureFlagRolloutChangedAt,
   PlatformDiscordChannelKey,
   PlatformDiscordGuildSummary,
   SyncState,
@@ -18,6 +20,12 @@ import type { UseFormReturn } from "react-hook-form";
 export type DeletedItemTypeFilter = DeletedItemType | "all";
 
 export type FeatureFlagRolloutFilter = FeatureFlagRollout | "all";
+
+export interface FeatureFlagRemovalReportProps {
+  savedRolloutOf: (key: FeatureFlagKey) => FeatureFlagRollout;
+  rolloutChangedAt: FeatureFlagRolloutChangedAt;
+  now: number;
+}
 
 export interface AdminCard {
   id: number;

@@ -47,6 +47,13 @@ export interface LedRuleSwatchProps {
   color: LedRuleColor;
 }
 
+export interface LedRulesTransferSectionProps {
+  rules: LedRule[];
+  gameGuid: string | undefined;
+  withSounds: boolean;
+  canImport: boolean;
+}
+
 export interface LedRuleListProps {
   gameGuid: string | undefined;
 }

@@ -44,3 +44,15 @@ export type LedRulesSettings = ReturnType<typeof useLedRulesSettings>;
 export interface LedRulesSettingsSectionsProps {
   settings: LedRulesSettings;
 }
+
+export type LedRulesImportOutcome =
+  | { status: "cancelled" }
+  | { status: "invalid" }
+  | { status: "nothingToImport"; skippedCardRuleCount: number }
+  | {
+      status: "imported";
+      importedCount: number;
+      totalCount: number;
+      skippedCardRuleCount: number;
+      failure: unknown;
+    };

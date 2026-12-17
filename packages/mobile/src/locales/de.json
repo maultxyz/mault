@@ -3884,6 +3884,27 @@
         "soundDescription": "Spiele einen Clip aus deiner Sound-Bibliothek auf dem scannenden Gerät ab.",
         "lightsDescription": "Zeige Farben und Effekte auf dem Lichtstreifen des Sortierers.",
         "lightsOff": "Einschalten, damit der Sortierer bei dieser Regel leuchtet."
+      },
+      "transfer": {
+        "heading": "Lichtregeln teilen",
+        "description": "Kopiere oder exportiere deine Lichtregeln, um sie in einer anderen Organisation zu nutzen oder zu sichern. Beim Import werden die Regeln aus der Datei zu deinen hinzugefügt. Töne sind nicht enthalten, und Kartenregeln lassen sich nur in eine Sammlung desselben Spiels importieren.",
+        "copy": "Regeln kopieren",
+        "export": "Regeln exportieren",
+        "import": "Aus Datei importieren",
+        "importing": "Wird importiert…",
+        "toasts": {
+          "copied": "Lichtregeln kopiert",
+          "copyFailed": "Lichtregeln konnten nicht kopiert werden",
+          "invalid": "Das ist keine gültige Lichtregel-Datei",
+          "nothingToImport": "Die Datei enthält keine Lichtregeln, die diese Sammlung nutzen kann",
+          "importFailed": "Lichtregeln konnten nicht importiert werden",
+          "imported_one": "{{count}} Lichtregel importiert",
+          "imported_other": "{{count}} Lichtregeln importiert",
+          "importedSome": "{{imported}} von {{total}} Lichtregeln importiert",
+          "cardRulesSkipped_one": "{{count}} Kartenregel wurde übersprungen, weil sie für ein anderes Spiel ist.",
+          "cardRulesSkipped_other": "{{count}} Kartenregeln wurden übersprungen, weil sie für ein anderes Spiel sind.",
+          "exportFailed": "Lichtregeln konnten nicht exportiert werden"
+        }
       }
     },
     "business": {

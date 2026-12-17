@@ -11,3 +11,8 @@ export function useSoundAndLightRulesEnabled(): boolean {
   const billing = useQuery(billingQueryOptions(useActiveOrgId()));
   return billing.data?.featureFlags?.ledRules === true && billing.data.featureFlags.soundAndLightRules === true;
 }
+
+export function useLedRulesTransferEnabled(): boolean {
+  const billing = useQuery(billingQueryOptions(useActiveOrgId()));
+  return billing.data?.featureFlags?.ledRules === true && billing.data.featureFlags.ledRulesTransfer === true;
+}

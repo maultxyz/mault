@@ -1337,7 +1337,27 @@
       "mobileShopTools": {
         "name": "Shop-Werkzeuge auf dem Handy",
         "description": "Bringt Stichproben, Gegenangebote, Preisetiketten und Lieferscheine in die mobile App und ins mobile Web. Gegenangebote brauchen zusätzlich Gegenangebote, Thermorollen-Etiketten zusätzlich Thermorollen-Etiketten."
+      },
+      "ledRulesTransfer": {
+        "name": "Lichtregeln exportieren und importieren",
+        "description": "Lichtregeln in den Einstellungen für Töne und Licht als Datei kopieren, exportieren und importieren (Web und mobile App), um sie in eine andere Organisation zu übernehmen oder zu sichern."
       }
+    },
+    "rolloutAge": {
+      "days_one": "{{rollout}} seit {{count}} Tag",
+      "days_other": "{{rollout}} seit {{count}} Tagen",
+      "today": "{{rollout}} seit heute",
+      "untracked": "{{rollout}} seit vor Beginn der Änderungsverfolgung"
+    },
+    "removalReport": {
+      "heading": "Bereit zum Entfernen",
+      "description_one": "Flags, die seit mindestens {{count}} Tag für alle aktiv sind. Lösche jeweils den Schlüssel und seine Prüfungen.",
+      "description_other": "Flags, die seit mindestens {{count}} Tagen für alle aktiv sind. Lösche jeweils den Schlüssel und seine Prüfungen.",
+      "empty": "Noch kein Flag ist lange genug für alle aktiv, um es zu entfernen.",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage",
+      "untracked_one": "{{count}} weiteres Flag ist für alle aktiv und wurde vor Beginn der Änderungsverfolgung gesetzt. Sein Alter erscheint nach der nächsten Änderung der Freigabe.",
+      "untracked_other": "{{count}} weitere Flags sind für alle aktiv und wurden vor Beginn der Änderungsverfolgung gesetzt. Ihr Alter erscheint nach der nächsten Änderung der Freigabe."
     }
   },
   "organizations": {

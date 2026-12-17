@@ -6,12 +6,14 @@ import { SettingsSections } from "@/components/settings-section";
 import { UnsavedChangesGuard } from "@/components/unsaved-changes-guard";
 import { billingQueryOptions } from "@/features/billing/api/billing";
 import { useOrg } from "@/features/companies/api/use-organization";
+import { useFeatureFlag } from "@/features/feature-flags/api/use-feature-flag";
 import { deleteLedRule, ledRulesQueryOptions } from "@/features/led-rules/api/led-rules";
 import { storeLedRulesResult } from "@/features/led-rules/api/rule-caches";
 import { useLedRulesDraft } from "@/features/led-rules/api/use-led-rules-draft";
 import { useSoundAndLightRulesEnabled } from "@/features/led-rules/api/use-sound-and-light-rules-enabled";
 import { LedRuleDialog } from "@/features/led-rules/components/led-rule-dialog";
 import { LedRuleSection } from "@/features/led-rules/components/led-rule-section";
+import { LedRulesTransferSection } from "@/features/led-rules/components/led-rules-transfer-section";
 import {
   soundClipsQueryOptions,
   soundRuleCountQueryOptions,
@@ -32,6 +34,7 @@ export function LedRuleList({ gameGuid }: LedRuleListProps) {
   const { activeOrg } = useOrg();
   const queryClient = useQueryClient();
   const withSounds = useSoundAndLightRulesEnabled();
+  const canTransferRules = useFeatureFlag("ledRulesTransfer");
   const rulesOpts = ledRulesQueryOptions(activeOrg?.id, gameGuid, withSounds);
   const { data: rules = [], isLoading, isError, refetch } = useQuery(rulesOpts);
   const { data: clips = [] } = useQuery({
@@ -123,6 +126,14 @@ export function LedRuleList({ gameGuid }: LedRuleListProps) {
             rules={draft.orderedRules.filter((rule) => rule.trigger === "card")}
             canAdd={canAdd}
             onAdd={() => openDialog("card", null)}
+          />
+        )}
+        {canTransferRules && (
+          <LedRulesTransferSection
+            rules={rules}
+            gameGuid={gameGuid}
+            withSounds={withSounds}
+            canImport={!isLoading && !isError && !atLightRuleLimit && !isLocked}
           />
         )}
       </SettingsSections>

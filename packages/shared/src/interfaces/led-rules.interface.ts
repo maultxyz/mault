@@ -59,6 +59,11 @@ export interface LedRuleInput {
   soundClipGuid?: string | null;
 }
 
+export interface LedRulesImportPlan {
+  inputs: LedRuleInput[];
+  skippedCardRuleCount: number;
+}
+
 export interface SorterLedFlash {
   steps: LedRuleStep[];
   brightness: number;

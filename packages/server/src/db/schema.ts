@@ -2539,6 +2539,7 @@ export const platformFeatureFlags = pgTable("platform_feature_flags", {
   key: text("key").primaryKey(),
   rollout: text("rollout").notNull(),
   organizationIds: text("organization_ids").array().notNull(),
+  rolloutChangedAt: timestamp("rollout_changed_at"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 

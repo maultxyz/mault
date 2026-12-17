@@ -170,5 +170,25 @@
       "description": "Affiche des couleurs et des effets sur la bande lumineuse du trieur.",
       "off": "Active pour allumer le trieur quand cette règle s'applique."
     }
+  },
+  "transfer": {
+    "heading": "Partager les règles lumineuses",
+    "description": "Copiez ou exportez vos règles lumineuses pour les utiliser dans une autre organisation ou en garder une sauvegarde. L'import ajoute les règles du fichier aux vôtres. Les sons ne sont pas inclus, et les règles de cartes ne s'importent que dans une collection du même jeu.",
+    "copy": "Copier les règles",
+    "export": "Exporter dans un fichier",
+    "import": "Importer depuis un fichier",
+    "importing": "Importation…",
+    "toasts": {
+      "copied": "Règles lumineuses copiées",
+      "copyFailed": "Impossible de copier les règles lumineuses",
+      "invalid": "Ce fichier n'est pas un fichier de règles lumineuses valide",
+      "nothingToImport": "Ce fichier ne contient aucune règle lumineuse utilisable par cette collection",
+      "importFailed": "Impossible d'importer les règles lumineuses",
+      "imported_one": "{{count}} règle lumineuse importée",
+      "imported_other": "{{count}} règles lumineuses importées",
+      "importedSome": "{{imported}} règles lumineuses importées sur {{total}}",
+      "cardRulesSkipped_one": "{{count}} règle de carte a été ignorée car elle concerne un autre jeu.",
+      "cardRulesSkipped_other": "{{count}} règles de cartes ont été ignorées car elles concernent un autre jeu."
+    }
   }
 }
